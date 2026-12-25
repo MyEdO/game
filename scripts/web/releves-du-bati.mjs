@@ -1,6 +1,7 @@
 // Le relevé du bâti des villes d'une page construite (`src/noyau/monde/bati/releve.ts`), déposé en `releve/bati.json` à côté de
-// chacune : la page l'y lit au lieu de calculer toute la ville avant de l'ouvrir. Chaque morceau garde le sien sous
-// `node_modules/.cache/releves-du-bati/`, au nom de ce dont il dépend : l'atelier du bâti et lui-même. MyEdO/game#7374
+// chacune, et ses dessins de loin et de près (`dessinsServis.ts`), compressés sous `releve/dessins/` au nom de leur contenu : la
+// page les lit au lieu de calculer la ville. Chaque morceau garde les siens sous `node_modules/.cache/releves-du-bati/`, au nom de
+// ce dont il dépend : l'atelier du bâti et lui-même. MyEdO/game#7374
 // Usage : node scripts/web/releves-du-bati.mjs dist/<page> [projets/<projet>], sans projet pour toutes les villes
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -10,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Worker } from 'node:worker_threads'
 import { build } from 'vite'
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs'
+import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { villesDImmersion } from './construire-une-page.mjs'
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs'
 
@@ -33,14 +35,17 @@ async function paqueterLAtelier() {
   return { atelier, paquet, empreinte: createHash('sha256').update(readFileSync(paquet)).digest('hex').slice(0, 16) }
 }
 
-/** Le relevé de chacun des `morceaux`, en JSON, ceux du cache relus. */
+/** Ce que le cache garde d'un morceau : ses dessins, puis son relevé, dont la présence dit le morceau complet. */
+const PARTS = ['ebauche', 'detail', 'releve']
+
+/** Le fichier de chaque part (`PARTS`) de chacun des `morceaux`, ceux qui manquent au cache calculés. */
 async function relever(morceaux) {
   mkdirSync(CACHE, { recursive: true })
   const { atelier, paquet, empreinte } = await paqueterLAtelier()
-  for (const f of readdirSync(CACHE)) if (f.endsWith('.json') && !f.startsWith(empreinte)) rmSync(join(CACHE, f), { force: true })
+  for (const f of readdirSync(CACHE)) if (!f.startsWith(empreinte) && !/^atelier-|\.\d+$/.test(f)) rmSync(join(CACHE, f), { force: true })
   const ranges = morceaux.map((morceau) => join(CACHE, `${empreinte}-${createHash('sha256')
-    .update(JSON.stringify(morceau, (_, v) => (v instanceof Set ? [...v] : v))).digest('hex')}.json`))
-  const aFaire = morceaux.map((_, i) => i).filter((i) => !existsSync(ranges[i]))
+    .update(JSON.stringify(morceau, (_, v) => (v instanceof Set ? [...v] : v))).digest('hex')}`))
+  const aFaire = morceaux.map((_, i) => i).filter((i) => !existsSync(`${ranges[i]}.releve`))
     .sort((i, j) => (morceaux[j][0].emprises?.length ?? 0) - (morceaux[i][0].emprises?.length ?? 0))
   const nombre = Math.min(aFaire.length, availableParallelism(), Math.max(1, Math.floor(totalmem() / MEMOIRE_D_UN_FIL)))
   const fils = Array.from({ length: nombre }, () => new Worker(FIL, { workerData: pathToFileURL(paquet).href, resourceLimits: { maxOldGenerationSizeMb: TAS_D_UN_FIL_MO } }))
@@ -53,9 +58,11 @@ async function relever(morceaux) {
         else fil.postMessage(morceaux[i])
       }
       fil.on('error', refuser)
-      fil.on('message', (releve) => {
-        writeFileSync(`${ranges[i]}.${process.pid}`, releve)
-        renameSync(`${ranges[i]}.${process.pid}`, ranges[i])
+      fil.on('message', (parts) => {
+        for (const part of PARTS) {
+          writeFileSync(`${ranges[i]}.${process.pid}`, parts[part])
+          renameSync(`${ranges[i]}.${process.pid}`, `${ranges[i]}.${part}`)
+        }
         suivant()
       })
       suivant()
@@ -64,7 +71,7 @@ async function relever(morceaux) {
     await Promise.all(fils.map((fil) => fil.terminate()))
     rmSync(atelier, { recursive: true, force: true })
   }
-  return ranges.map((fichier) => readFileSync(fichier, 'utf8'))
+  return ranges.map((range) => tableTotale(PARTS, (part) => `${range}.${part}`))
 }
 
 /** Dépose sous `sortie` le relevé du bâti de chacune des `villes` à relevé (`villesDImmersion`). */
@@ -77,7 +84,16 @@ async function deposerLesRelevesDuBati(sortie, villes) {
     if (!source) continue
     const { scene, catalogue } = preparerVilleDuCommun(JSON.parse(readFileSync(geometrie, 'utf8'))).ouvrir().etat()
     const decors = decorsDuBati(scene, catalogue), morceaux = await relever(morceauxDuBati(scene, decors))
-    writeFileSync(join(sortie, base, 'releve/bati.json'), `{"empreinte":${empreinteDuBati(scene, decors)},"morceaux":[${morceaux.join(',')}]}`)
+    const releve = join(sortie, base, 'releve'), dessins = join(releve, 'dessins')
+    rmSync(dessins, { recursive: true, force: true })
+    mkdirSync(dessins, { recursive: true })
+    const deposer = (fichier) => {
+      const octets = readFileSync(fichier), nom = `${createHash('sha256').update(octets).digest('hex').slice(0, 16)}.bin`
+      writeFileSync(join(dessins, nom), octets)
+      return nom
+    }
+    const noms = morceaux.map(({ ebauche, detail }) => ({ ebauche: deposer(ebauche), detail: deposer(detail) }))
+    writeFileSync(join(releve, 'bati.json'), `{"empreinte":${empreinteDuBati(scene, decors)},"dessins":${JSON.stringify(noms)},"morceaux":[${morceaux.map((m) => readFileSync(m.releve, 'utf8')).join(',')}]}`)
   }
 }
 

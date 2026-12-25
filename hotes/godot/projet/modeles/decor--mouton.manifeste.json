@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "mouton"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "toison",
+      "palette": "corps",
+      "matiere": "prop--plume"
+    },
+    {
+      "nom": "crins",
+      "palette": "accent",
+      "matiere": "prop--crin"
+    }
+  ],
+  "glb": {
+    "sha256": "190600d35827c83ff13d187bc8c8c042e1008c0b9801d4f2a61d9b82757615a5",
+    "octets": 15248
+  }
+}
