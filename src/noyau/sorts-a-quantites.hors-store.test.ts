@@ -41,7 +41,6 @@ describe('Le journal dit la quantité obtenue', () => {
     ['invitation', 'systèmes de verrouillage', 1, 4, 3],
     ['crevasse-lumiere', 'augmenter la longueur et la profondeur', 3, 4, 5],
     ['shyish-a-decouvert', 'ajoute un mois à cet intervalle', 1, 5, 6],
-    ['coffre-en-bois', 'La cible peut peser', 1, 5, 6],
   ])('%s, « %s » : %i, puis à +%i DR %i', (id, fragment, base, dr, apres) => {
     expect([nombres(id, fragment), nombres(id, fragment, { dr })]).toEqual([[base], [apres]]);
   });
