@@ -57,6 +57,8 @@ export function penalitesEnVigueur(c: PorteurDePieces, cat: Catalogue = catalogu
   const duType = new Map<string, PenaliteEnVigueur>();
   for (const piece of c.items ?? []) {
     if (!piece.equipped || piece.kind !== 'armor') continue;
+    const [propres, duGroupe] = [penalitesDeLaPiece(piece, cat), penalitesDuType(piece, cat)];
+    if (!propres.length && !duGroupe.length) continue;
     const caps = resolveQualities(piece, cat).flatMap((r) => r.caps ?? []);
     const modulations = caps.flatMap((c) => c.penalitesDePort ?? []);
     const levees = new Set<string>(caps.flatMap((c) => c.penalitesDePortLevees ?? []));
@@ -67,8 +69,8 @@ export function penalitesEnVigueur(c: PorteurDePieces, cat: Catalogue = catalogu
       // La pièce portée nomme la ligne du jet ; une pièce sans fiche se nomme par son libellé.
       return value ? [{ competence: p.competence, value, unite, label: piece.label, ...(piece.trappingId ? { src: { category: 'trappings', id: piece.trappingId } } : {}) }] : [];
     });
-    out.push(...enVigueur(penalitesDeLaPiece(piece, cat)));
-    for (const p of enVigueur(penalitesDuType(piece, cat))) {
+    out.push(...enVigueur(propres));
+    for (const p of enVigueur(duGroupe)) {
       const cle = `${piece.subType}|${p.competence.id}`;
       if (p.value < (duType.get(cle)?.value ?? 0)) duType.set(cle, p);
     }

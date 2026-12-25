@@ -33,6 +33,7 @@ script au nom différent du doc est entre parenthèses.
 | Détail d'un livre source | `docs/sources-vf.md` |
 | Valider un écran Godot | `.claude/rules/ecrans-godot.md` et `.claude/rules/hote-godot.md` |
 | Jouer le noyau sans navigateur | `docs/hote-texte.md` (`docs:hote-texte`) |
+| Fichier `signalement-….txt` d’un joueur | `scripts/recette/signalement.ts` |
 | Passif, corruption | `docs/systeme-passifs.md` (`docs:passifs`) |
 | Triggers / événements de combat | `docs/combat-events-coherence.md` |
 | Ajouter/curer une donnée | `docs/donnees.md`, `docs/ajouter-une-donnee.md` (`docs:ajouter-donnee`) |

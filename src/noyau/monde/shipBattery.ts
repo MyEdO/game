@@ -5,10 +5,10 @@ import type { Combatant, ShipPoste, FireArc } from '../../engine/types';
  *  la proue/poupe sont des postes de CHASSE étroits — départage stable à effectif égal. */
 export const SHIP_ARC_PREF: FireArc[] = ['tribord', 'babord', 'proue', 'poupe'];
 
-/** Le bord le PLUS ARMÉ d'une coque (pièces CHARGÉES), départagé par `SHIP_ARC_PREF`. `null` si aucune pièce chargée. PUR. */
-export function mostArmedSide(ship: Combatant): FireArc | null {
+/** Le bord que `pieces` arment le PLUS, départagé par `SHIP_ARC_PREF`. `null` sans pièce montée sur un bord. PUR. */
+export function mostArmedSide(pieces: readonly ShipPoste[]): FireArc | null {
   const counts = new Map<FireArc, number>();
-  for (const p of postesPretsAFaireFeu(ship)) if (p.side) counts.set(p.side, (counts.get(p.side) ?? 0) + 1);
+  for (const p of pieces) if (p.side) counts.set(p.side, (counts.get(p.side) ?? 0) + 1);
   let best: FireArc | null = null;
   let bestN = 0;
   for (const s of SHIP_ARC_PREF) { const n = counts.get(s) ?? 0; if (n > bestN) { best = s; bestN = n; } }

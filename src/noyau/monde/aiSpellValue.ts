@@ -113,6 +113,7 @@ import { elanDe, poserLElan } from '../../engine/elan';
 import { prixSurLElan } from '../../engine/creatureAttacks';
 import { adversairesEngages } from '../combat/surnombre';
 import { adversairesADesigner } from './combatGeometry';
+import { SANS_VOILE } from './lineOfSight';
 import type { Scene } from './scene';
 import { vehiculeDeBord } from './shipPostes';
 import {
@@ -630,7 +631,7 @@ function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Comba
   if (typeof n.qui !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat));
   const { nombre, portee, ...qui } = n.qui.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, (de) => totalDuDe(de, de.n * (de.sides + 1) / 2), cat, undefined, undefined, undefined, undefined, drsMedians(cat))));
-  const designables = adversairesADesigner({ scene, combatants, fumees: [] }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cat);
+  const designables = adversairesADesigner({ scene, combatants, voile: SANS_VOILE }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cat);
   return parValeurAttendue(n.faire, auteur, designables, { catalogue: cat, combatants, scene }).slice(0, quantite(nombre));
 }
 

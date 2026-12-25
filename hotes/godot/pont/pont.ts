@@ -252,6 +252,7 @@ import {
   type RosterDuJeu,
   type RosterMontre,
 } from '../../../src/hote/roster';
+import { ecouterLesErreurs, type ErreurDePage } from '../../../src/lib/tracesDePage';
 import { garanti } from '../../../src/lib/garanti';
 import { libelleDeLaSource, texteDeLaMarque } from '../../../src/hote/journal';
 import type { PlayerText } from '../../../src/i18n/playerText';
@@ -273,10 +274,7 @@ type Reponse = ({ ok: true } & Record<string, unknown>) | { ok: false; erreur: {
 export type ReseauDuPont = Pick<PortsDuSalon, 'relais' | 'fetch' | 'socket' | 'minuterie' | 'compression' | 'stockage'>;
 
 /** Une erreur de la page (`error`, `unhandledrejection`) ou du réseau, relevée entre deux appels de `erreursGlobales`. */
-interface ErreurGlobale {
-  message: string;
-  source: string | null;
-}
+type ErreurGlobale = Omit<ErreurDePage, 'pile'>;
 
 /**
  * @contrat Corps d'un combattant
@@ -2379,15 +2377,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     },
   };
 
-  const page = globalThis as { addEventListener?: (type: string, ecouteur: (ev: unknown) => void) => void };
-  page.addEventListener?.('error', (ev) => {
-    const e = ev as { message?: string; filename?: string; lineno?: number };
-    erreurs.push({ message: e.message ?? String(ev), source: e.filename ? `${e.filename}:${e.lineno ?? 0}` : null });
-  });
-  page.addEventListener?.('unhandledrejection', (ev) => {
-    const raison = (ev as { reason?: unknown }).reason;
-    erreurs.push({ message: raison instanceof Error ? raison.message : String(raison), source: 'unhandledrejection' });
-  });
+  ecouterLesErreurs(({ message, source }) => { erreurs.push({ message, source }); });
 
   /**
    * @contrat Transport

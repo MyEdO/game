@@ -110,7 +110,7 @@ interface Monde {
 }
 /** Le banc à 10 h du premier jour, le groupe au lieu `position` (défaut : nulle part), une autre compagnie `autre`. */
 function monter({ party = [heros('temoin')], reserve = [], autre, detenu, position = null, betes }: Monde, coeur: Coeur = '4e', regles?: LivreDeTest['regles']): Banc {
-  const banc = ouvrirLeBanc({ catalogue: regles ? catalogueDe(coeur, regles) : CATALOGUES[coeur], cadence: 'manuel', etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ catalogue: regles ? catalogueDe(coeur, regles) : CATALOGUES[coeur], cadence: 'manuel' });
   banc.getState().creerLaCompagnie('Bande');
   const [groupe, bande] = banc.getState().compagnies;
   const gameTime = 10 * H;

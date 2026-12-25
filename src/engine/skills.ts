@@ -299,12 +299,15 @@ export function skillToolMod(
  *  elle ne se déduit pas de la Compétence (surcharge de Domaine pour Langue (Magick) —
  *  `magic.castingBaseValue`), jamais un recalcul parallèle de la formule. `skill` absent = Test de
  *  PURE Caractéristique (`explicitChar` seule, aucune Augmentation) — même porte que `testValue`,
- *  qui accepte la même forme ; ni compétence ni caractéristique ⇒ 0 (rien à tester). */
-export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): number {
+ *  qui accepte la même forme ; ni compétence ni caractéristique ⇒ 0 (rien à tester). `lire` : la valeur effective d'une
+ *  Caractéristique de `c` (défaut : `effectiveChar`). */
+export function skillBaseValue(
+  c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus(), lire: (k: CharKey) => number = (k) => effectiveChar(c, k, cat),
+): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
   const adv = ref ? augmentationsDe(c, ref, cat) : 0;
-  return effectiveChar(c, effectiveSkillCharKey(c, sujet, undefined, cat), cat) + adv;
+  return lire(effectiveSkillCharKey(c, sujet, undefined, cat)) + adv;
 }
 
 /** Valeur de Test « brute » pour un Test de COMBAT : `testValue` PRIVÉE de la pénalité d'États HORS combat
@@ -338,10 +341,10 @@ function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue, contexte?
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const augmentee = (c.skills?.find((s) => competenceCouverte(ref, s, cat))?.advances ?? 0) > 0;
-  if (augmentee || competencesDeBase(c, ref, cat, contexte).length > 0) return true;
-  if (specIsolee(ref.id, ref.spec, cat)) return false;
+  if (augmentee) return true;
   const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => competenceCouverte({ id: ref.id }, s, cat) && (s.advances ?? 0) > 0);
-  return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || soeurAugmentee;
+  const deBase = sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || soeurAugmentee;
+  return (deBase && !specIsolee(ref.id, ref.spec, cat)) || competencesDeBase(c, ref, cat, contexte).length > 0;
 }
 
 type CompetenceDeBase = Extract<GameOp, { op: 'competenceDeBase' }>;

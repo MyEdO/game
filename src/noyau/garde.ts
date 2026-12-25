@@ -28,6 +28,7 @@ import {
 } from '../engine/effectifs';
 import { apresLesMontees, montees, recrueDe, type Montee } from '../engine/metierDesHommes';
 import { soldeDuRole } from '../engine/crewMorale';
+import { estRival } from '../engine/vieDeChef';
 import { passifsDesJauges } from '../engine/jauges';
 import { memeVille, tenantDe } from '../engine/factions';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -54,6 +55,7 @@ import {
 } from './compagnies';
 import { jouerPourLIA } from './cascade';
 import { WORLD_STEP_OWNER } from './pendings';
+import { ecrireActeur } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 import { designeLeLieu, ecrireLaCarte, lieuxParDistance, placeById } from './worldMap';
@@ -108,16 +110,18 @@ export const postesRefuses = (s: Pick<Jeu, 'postesDesLieux'> & Partial<Catalogue
 
 /** La garde du lieu `lieu`, telle qu'elle se mettrait sur pied : une compagnie de ses hommes en armes à cette saison (`effectifEnArmes`), ceux de ses
  *  travaux compris, hors d'un Guet d'une autre faction et d'un poste qui refuse de servir (`postesRefuses`), sous la faction de son tenant (`factionDuTenant`) ; `undefined` : il n'a personne en armes, ou
- *  nulle faction ne les commande. PUR. */
+ *  ni faction ni compagnie ne les commande. PUR. */
 export function gardeDuLieu(s: EtatDesGardes, lieu: IdDeLieu): Compagnie | undefined {
   const place = s.worldMap ? placeById(s.worldMap, lieu) : undefined;
   const hommes = hommesDuLieuEntier(s, lieu);
   if (!place || !hommes || nombreDHommes(hommes) === 0) return undefined;
   const faction = factionDuTenant(s, lieu);
+  const sert = s.compagnies.find((c) => tenantEnPersonne(s, lieu, c))?.id;
+  const siens: PosteDuLieu[] = faction === undefined && sert !== undefined ? ['garnison', ...(place.guet?.faction ? [] : ['guet' as const])] : postesDeLaFaction(s, faction, lieu);
   const refusent = postesRefuses(s, lieu);
-  const effectif = auxPostes(effectifEnArmes(hommes, currentSeason(s.gameTime, catalogueDu(s))), [...postesDeLaFaction(s, faction, lieu), 'milice' as const].filter((p) => !refusent.includes(p)));
-  return faction === undefined || nombreDHommes(effectif) === 0 ? undefined
-    : { id: `garde-${lieu}`, label: t('tour.garde', { lieu: place.label }), reserve: [], position: { lieu }, richesseVersee: true, garde: true, faction, effectif };
+  const effectif = auxPostes(effectifEnArmes(hommes, currentSeason(s.gameTime, catalogueDu(s))), [...siens, 'milice' as const].filter((p) => !refusent.includes(p)));
+  return (faction === undefined && sert === undefined) || nombreDHommes(effectif) === 0 ? undefined
+    : { id: `garde-${lieu}`, label: t('tour.garde', { lieu: place.label }), reserve: [], position: { lieu }, richesseVersee: true, garde: true, ...(sert === undefined ? {} : { sert }), ...(faction === undefined ? {} : { faction }), effectif };
 }
 
 /** Écrit les hommes que compte le lieu `lieu` : SEUL écrivain de `MapPlace.effectif`. */
@@ -171,7 +175,7 @@ export function viderLePoste(get: Get, set: Set, lieu: IdDeLieu, poste: PosteDuL
   const chef = chefDuPoste(s, lieu, poste);
   if (!chef || chef.vacantDepuis !== undefined) return;
   const tenu = chef.heros ? placeDuHeros(s, chef.heros.id)?.heros.label : chef.nom;
-  nommerLeChef(get, set, lieu, poste, { id: chef.id, vacantDepuis: s.gameTime, ...(mort ? { mort } : {}) });
+  nommerLeChef(get, set, lieu, poste, { id: chef.id, vacantDepuis: s.gameTime, ...(mort ? { mort } : chef.vie ? { vie: chef.vie } : {}) });
   if (s.tourDeCampagne) s.ecrireAuJournal({ sorte: 'tour', fait: { genre: 'poste-vacant', numero: s.tourDeCampagne.numero, lieu: designeLeLieu(s.worldMap, lieu), poste, ...(tenu === undefined ? {} : { chef: tenu }) } });
 }
 
@@ -187,18 +191,19 @@ export function mettreSurPied(get: Get, set: Set, lieu: IdDeLieu, camps: readonl
   for (const poste of POSTES_DU_LIEU) {
     const chef = chefDuPoste(get(), lieu, poste);
     if (!chef || chef.heros || chef.vacantDepuis !== undefined || !nombreDHommes(garde.effectif, poste)) continue;
-    engagerEnFiche(get, set, garde.id, chef.id, (m) => ({ ...m, heros: { ...m.heros, label: chef.nom ?? m.heros.label }, chef: poste }));
+    engagerEnFiche(get, set, garde.id, chef.id, { ...(chef.nom === undefined ? {} : { nom: chef.nom }), chef: poste });
   }
 }
 
-/** Engage en fiche, au siège du monde, un combattant du profil `ref` dans la compagnie `id`, membre écrit par `marquer` ;
- *  rend faux si le recrutement le refuse. */
-export function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: HommeDuLieu['id'], marquer: (m: MembreDeLaReserve) => MembreDeLaReserve): boolean {
-  const nombreDeMembres = (): number => compagnieParId(get(), id)?.reserve.length ?? 0;
-  const avant = nombreDeMembres();
+/** Engage en fiche, au siège du monde, un combattant du profil `ref` dans la compagnie `id`, sous le nom `nom`, absent : le sien, et, dans sa réserve, d'où il vient (`homme`) ou le poste
+ *  qu'il commande (`chef`) ; rend faux si le recrutement le refuse. */
+export function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: HommeDuLieu['id'], { nom, ...marque }: { nom?: string } & Pick<MembreDeLaReserve, 'homme' | 'chef'>): boolean {
+  const avant = new Set(effectifDeLaCompagnie(get(), id).map((h) => h.id));
   const refus = jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros({ fiche: { ref } }, id));
-  if (refus !== null || nombreDeMembres() === avant) return false;
-  set((s: Jeu) => ({ compagnies: avecLaReserve(s.compagnies, id, (reserve) => reserve.map((m, rang) => (rang === avant ? marquer(m) : m))) }));
+  const recrue = effectifDeLaCompagnie(get(), id).find((h) => !avant.has(h.id));
+  if (refus !== null || !recrue) return false;
+  if (nom !== undefined) set((s: Jeu) => ecrireActeur(s, [recrue.id], (h) => ({ ...h, label: nom })));
+  set((s: Jeu) => ({ compagnies: avecLaReserve(s.compagnies, id, (reserve) => reserve.map((m) => (m.heros.id === recrue.id ? { ...m, ...marque } : m))) }));
   return true;
 }
 
@@ -207,13 +212,15 @@ export const hommesEnNombre = (s: Pick<Jeu, 'compagnies'>, ids: readonly IdDeCom
   ids.flatMap((id) => troupesDe(compagnieParId(s, id)?.effectif)).map(({ id: ref, nombre }) => ({ homme: spawnEnemy({ ref }, ref, undefined, sourceDeLaGraine, undefined, cat), nombre }));
 
 /** Engage en fiches, au siège du monde, les hommes en nombre de chaque compagnie de `camps`, si aucun des deux camps ne passe
- *  `HOMMES_AU_PLATEAU` ; un homme que le recrutement refuse y reste en nombre. */
+ *  `HOMMES_AU_PLATEAU` ni n'est celui du groupe à la tête d'hommes en nombre, qui n'ont pas de place parmi ses héros ; un homme que le recrutement refuse y reste en nombre. */
 export function engagerAuPlateau(get: Get, set: Set, camps: readonly (readonly IdDeCompagnie[])[]): void {
   if (camps.some((camp) => camp.reduce((n, id) => n + hommesDebout(get(), id), 0) > HOMMES_AU_PLATEAU)) return;
+  const groupe = get().compagnieDuGroupe;
+  if (camps.flat().includes(groupe) && nombreDHommes(compagnieParId(get(), groupe)?.effectif) > 0) return;
   for (const id of camps.flat()) {
     for (const { nombre, ...homme } of troupesDe(compagnieParId(get(), id)?.effectif)) {
       for (let i = 0; i < nombre; i++) {
-        if (!engagerEnFiche(get, set, id, homme.id, (m) => ({ ...m, homme }))) continue;
+        if (!engagerEnFiche(get, set, id, homme.id, { homme })) continue;
         set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, effectif: avecLesHommes(c.effectif!, homme, -1) })) }));
       }
     }
@@ -230,9 +237,9 @@ export const compteLesSiens = (s: EtatDesGardes, faction: Id<'faction'> | undefi
   !!s.worldMap?.places.some((p) => postesDeLaFaction(s, faction, p.id).length > 0);
 
 /** Le lieu où la faction `faction` compte les siens (`postesDeLaFaction`), le plus proche de `depuis` par les routes, lui
- *  compris (`lieuxParDistance`) ; `undefined` : aucun. PUR. */
-const refugeDe = (s: EtatDesGardes, faction: Id<'faction'> | undefined, depuis: IdDeLieu): IdDeLieu | undefined =>
-  (faction === undefined || !s.worldMap ? undefined : lieuxParDistance(s.worldMap, depuis).find((l) => postesDeLaFaction(s, faction, l).length > 0));
+ *  compris (`lieuxParDistance`), hors de `sauf` ; `undefined` : aucun. PUR. */
+const refugeDe = (s: EtatDesGardes, faction: Id<'faction'> | undefined, depuis: IdDeLieu, sauf?: IdDeLieu): IdDeLieu | undefined =>
+  (faction === undefined || !s.worldMap ? undefined : lieuxParDistance(s.worldMap, depuis).find((l) => l !== sauf && postesDeLaFaction(s, faction, l).length > 0));
 
 /** Les hommes `hommes` de la faction `faction`, chacun à son poste au lieu `lieu` si elle l'y compte, sinon au premier des
  *  siens. PUR. */
@@ -257,10 +264,10 @@ const mortsEnFiches = (c: Compagnie): EffectifDuLieu =>
   c.reserve.reduce<EffectifDuLieu>((e, { heros, homme }) => (homme && heros.dead ? avecLesHommes(e, homme, 1) : e), {});
 
 /** Les hommes `hommes` de la faction `faction`, partis de `depuis`, rejoignent le plus proche par les routes, `depuis`
- *  compris (`refugeDe`), des lieux où elle compte les siens, chacun à son poste (`aLeurPoste`) ; rend ce lieu, `undefined` : aucun, ils se dispersent. Valeur maison : la route ne se joue pas. */
-export function rejoindreUnLieu(get: Get, set: Set, faction: Id<'faction'> | undefined, depuis: IdDeLieu, hommes: EffectifDuLieu): IdDeLieu | undefined {
+ *  compris (`refugeDe`), des lieux où elle compte les siens, hors du fief `sauf`, chacun à son poste (`aLeurPoste`) ; rend ce lieu, `undefined` : aucun, ils se dispersent. Valeur maison : la route ne se joue pas. */
+export function rejoindreUnLieu(get: Get, set: Set, faction: Id<'faction'> | undefined, depuis: IdDeLieu, hommes: EffectifDuLieu, sauf?: IdDeLieu): IdDeLieu | undefined {
   const s = get();
-  const lieu = refugeDe(s, faction, depuis);
+  const lieu = refugeDe(s, faction, depuis, sauf);
   if (lieu !== undefined) ecrireLEffectif(get, set, lieu, (e) => reunis(e, aLeurPoste(s, faction, lieu, hommes)));
   return lieu;
 }
@@ -298,7 +305,8 @@ export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: bo
   const lot = (hommes: EffectifDuLieu, chef?: LotDePrisonniers['chef']): LotDePrisonniers => ({ id: get().forgerUnId('prisonniers'), faction: { id: faction }, depuis: get().gameTime, hommes, ...(chef ? { chef } : {}) });
   const seul: EffectifDuLieu = capitaine ? avecLesHommes({}, { poste: 'garnison', id: garanti(chefDuPoste(get(), lieu, 'garnison'), lieu, 'chef de la garnison').id }, 1) : {};
   const chefPris = capitaine !== undefined && captifs && (seRend || !debout.has(capitaine.id));
-  const lots = [...(chefPris ? [lot(seul, { lieu, poste: 'garnison', nom: capitaine.label })] : []), ...(nombreDHommes(pris) > 0 ? [lot(pris)] : [])];
+  const vie = chefDuPoste(get(), lieu, 'garnison')?.vie;
+  const lots = [...(chefPris ? [lot(seul, { lieu, poste: 'garnison', nom: capitaine.label, ...(vie ? { vie } : {}) })] : []), ...(nombreDHommes(pris) > 0 ? [lot(pris)] : [])];
   if (lots.length) ecrireLesPrisonniers(get, set, lieu, (l) => [...l, ...lots]);
   const replies = reunis(manquantsEntre(garnison, pris), chefPris ? {} : seul);
   const hommes = nombreDHommes(replies);
@@ -307,11 +315,11 @@ export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: bo
 
 /** Le chef `chef`, de la faction `faction`, revient à son poste : si les siens tiennent encore le lieu et qu'un héros ne l'a pas pris, il le reprend, et l'homme qui lui
  *  a succédé rentre dans le rang ; faux : sa place n'est plus à lui. MyEdO/game#7707 */
-export function reprendreSonPoste(get: Get, set: Set, faction: Id<'faction'>, { lieu, poste, nom }: NonNullable<LotDePrisonniers['chef']>): boolean {
+export function reprendreSonPoste(get: Get, set: Set, faction: Id<'faction'>, { lieu, poste, nom, vie }: NonNullable<LotDePrisonniers['chef']>): boolean {
   const s = get();
   const chef = chefDuPoste(s, lieu, poste);
   if (!chef || chef.heros || factionDuTenant(s, lieu) !== faction) return false;
-  nommerLeChef(get, set, lieu, poste, { id: chef.id, nom });
+  nommerLeChef(get, set, lieu, poste, { id: chef.id, nom, ...(vie ? { vie } : {}) });
   if (chef.vacantDepuis === undefined) ecrireLEffectif(get, set, lieu, (e) => avecLesHommes(e, { poste, id: (e[poste]?.[0] ?? chef).id }, 1));
   return true;
 }
@@ -326,18 +334,23 @@ export function rentrerAuLieu(get: Get, set: Set, c: Compagnie, vers: IdDeLieu |
 }
 
 /** Les hommes où la compagnie `c` prend les siens : ceux de sa faction au lieu où elle se tient (`postesDeLaFaction`), hors
- *  d'un poste qui attend un chef, où nul ne donne l'ordre de partir, ou qui refuse de servir (`postesRefuses`) ; `undefined` : ce lieu ne les compte pas. PUR. */
-function effectifAMobiliser(s: EtatDesGardes, c: Pick<Compagnie, 'faction' | 'position'>): EffectifDuLieu | undefined {
+ *  d'un poste qui attend un chef, où nul ne donne l'ordre de partir, dont le chef la tient pour rivale (`estRival`), ou qui refuse de servir (`postesRefuses`) ; `undefined` : ce lieu ne les compte pas. PUR. */
+function effectifAMobiliser(s: EtatDesGardes, c: Pick<Compagnie, 'faction' | 'position'> & { readonly id?: IdDeCompagnie }): EffectifDuLieu | undefined {
   if (!c.position || !s.worldMap) return undefined;
   const postes = postesDeLaFaction(s, c.faction, c.position.lieu);
   const { lieu } = c.position;
   const refusent = postesRefuses(s, lieu);
-  return postes.length ? auxPostes(placeById(s.worldMap, lieu)!.effectif!, postes.filter((p) => chefDuPoste(s, lieu, p)?.vacantDepuis === undefined && !refusent.includes(p))) : undefined;
+  const obeit = (p: PosteDuLieu) => chefDuPoste(s, lieu, p)?.vacantDepuis === undefined && !chefRival(s, lieu, p, c.id) && !refusent.includes(p);
+  return postes.length ? auxPostes(placeById(s.worldMap, lieu)!.effectif!, postes.filter(obeit)) : undefined;
 }
+
+/** Le chef du poste `poste` du lieu `lieu` tient-il la compagnie `id` pour rivale : ses hommes ne lui obéissent pas. PUR. */
+const chefRival = (s: EtatDesGardes, lieu: IdDeLieu, poste: PosteDuLieu, id: IdDeCompagnie | undefined): boolean =>
+  id !== undefined && estRival(chefDuPoste(s, lieu, poste)?.vie, id, catalogueDu(s));
 
 /** Le nombre d'hommes que le lieu où se tient la compagnie `c` peut encore lui donner ; `Infinity` : ce lieu ne compte
  *  pas les siens. PUR. */
-export function hommesAMobiliser(s: EtatDesGardes, c: Pick<Compagnie, 'faction' | 'position'>): number {
+export function hommesAMobiliser(s: EtatDesGardes, c: Pick<Compagnie, 'faction' | 'position'> & { readonly id?: IdDeCompagnie }): number {
   const e = effectifAMobiliser(s, c);
   return e ? nombreDHommes(e) : Infinity;
 }
@@ -438,7 +451,7 @@ function auPoste(s: Jeu & CatalogueDeLaPartie, c: Compagnie, profil: HommeDuLieu
 
 /** Ce qui refuse l'affectation `a` à la compagnie `id` : en combat, sous une rencontre révélée, inconnue, en route ou hors carte ; un lieu hors de la
  *  ville où elle se tient, ou dont elle n'est ni le tenant, elle ou l'un des siens, ni le chef du poste (`commandeLePoste`) ; la milice menée hors de son lieu, ou
- *  hors de ses saisons (`effectifEnArmes`) ; un Guet que le lieu n'a pas, ou d'une autre faction ; un poste qui refuse de servir (`postesRefuses`), sauf à
+ *  hors de ses saisons (`effectifEnArmes`) ; un Guet que le lieu n'a pas, ou d'une autre faction ; un poste dont le chef la tient pour rivale (`estRival`) ; un poste qui refuse de servir (`postesRefuses`), sauf à
  *  quitter un travail ; un rôle que le bord refuse (`refusDuBord`), un travail impossible (`refusDuTravail`) ; plus d'hommes que le poste
  *  n'en a ; `null` : elle les affecte. PUR. MSRC 13 l.276-278 ; Middenheim 01 l.752 */
 export function refusDAffecter(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, a: Affectation): RaisonDuRefus | null {
@@ -460,6 +473,7 @@ export function refusDAffecter(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, 
     const guet = lieu !== undefined && poste === 'guet' ? placeById(s.worldMap, lieu)?.guet : undefined;
     if (lieu !== undefined && poste === 'guet' && (!guet || (guet.faction && guet.faction.id !== c.faction))) return { motif: 'guetNonCommande' };
   }
+  if (rangs.some(({ lieu, poste }) => chefRival(s, lieu, poste, id))) return { motif: 'chefRival' };
   if (a.de.lieu !== undefined && a.de.travail === undefined && postesRefuses(s, a.de.lieu).includes(a.de.poste)) return { motif: 'posteRefuseDeServir', poste: a.de.poste };
   const hommes = a.de.role === undefined ? auPoste(s, c, a.profil, a.de) : (s.vessel?.crew ?? []).reduce((n, h) => n + (h.roleId === a.de.role ? h.count : 0), 0);
   return refusDuBord(s, c, a) ?? refusDuTravail(s, a) ?? (hommes < a.nombre ? { motif: 'hommesManquants', hommes } : null);

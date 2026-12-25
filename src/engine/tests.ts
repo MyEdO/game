@@ -81,7 +81,8 @@ export type Verdict = boolean & { readonly [MARQUE_VERDICT]: true };
  *  part de DR qu'une réussite seule reçoit (`reussite`, LDB 10 l.19), le drapeau d'un Test de Melee ou de Ranged fait en
  *  combat (`CRB 036 l.72-74`), les sources d'Avantage et de Désavantage qu'elle porte sans porteur qui les tienne
  *  (`LigneDeSource`) et le DR qu'une réussite ne dépasse pas (`plafondDR`). Opaque : seuls `cibleDuTest`,
- *  `cibleDuJetDeCombat`, `cibleDe`, `cibleBrute`, `avecModificateur`, `avecSource` et `avecPlafond` en fabriquent. */
+ *  `cibleDuJetDeCombat`, `cibleDe`, `cibleBrute`, `avecModificateur`, `avecDR`, `avecSource` et `avecPlafond`
+ *  en fabriquent. */
 export interface Cible {
   readonly valeur: number;
   readonly dr: DR;
@@ -362,6 +363,12 @@ export function moduleParLeSolde(roll: number, cible: Cible, solde: number, poli
   return { roll: inversion ? reverseRoll(roll) : roll, dr: solde > 0 ? solde - 1 : drCompte(cible, solde + 1) };
 }
 
+/** L'issue du d100 `roll` contre `cible` sous le solde net `solde` (`moduleParLeSolde`). CRB 024 l.50-54 */
+export function issueSousLeSolde(roll: number, cible: Cible, solde: number, policy: TestPolicy): TestResult {
+  const m = moduleParLeSolde(roll, cible, solde, policy);
+  return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr }), undefined, policy);
+}
+
 /** L'issue qu'aurait eue le jet posé `t` sans la ligne `ligne` de sa cible : sa valeur ou son DR retirés, ou la source de
  *  Désavantage retirée de la cible et du solde pris, l'Avantage et le Désavantage rejoués sur le dé naturel
  *  (`moduleParLeSolde`), sans relire aucun porteur ; le DR que `t` compte hors de sa cible (`bumpSL` au `4e`) le suit.
@@ -371,10 +378,7 @@ export function moduleParLeSolde(roll: number, cible: Cible, solde: number, poli
 export function rejeuSansLaLigne(
   t: JetPose, ligne: Exclude<LigneDeModificateur, LigneDeSource> | (LigneDeSource & { sens: 'desavantage' }), policy: TestPolicy = getTestPolicy(),
 ): TestResult {
-  const rejoue = (cible: Cible, solde: number): TestResult => {
-    const m = moduleParLeSolde(t.deNaturel ?? t.roll, cible, solde, policy);
-    return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr }), undefined, policy);
-  };
+  const rejoue = (cible: Cible, solde: number): TestResult => issueSousLeSolde(t.deNaturel ?? t.roll, cible, solde, policy);
   const avec = fabriquerCible({ ...cibleDe({ ...t, drDeSequelle: undefined }), reussite: t.drDeReussite });
   const solde = t.soldeDAvantage ?? 0;
   if (!('sens' in ligne) && porteSansMalus(t) && montantDe(ligne) < 0) return rejoue(avec, solde);
@@ -660,6 +664,11 @@ export function issueAgregee(sl: number, success: boolean): Pick<TestResult, 'sl
 /** La `cible` décalée de `modifier` sur sa valeur : ce qu'elle aurait été sans (ou avec) un modificateur. */
 export function avecModificateur(cible: Cible, modifier: number): Cible {
   return fabriquerCible({ ...cible, valeur: cible.valeur + modifier });
+}
+
+/** La `cible` et `dr` modificateurs de DR de plus. CRB 024 l.58-63 */
+export function avecDR(cible: Cible, dr: number): Cible {
+  return fabriquerCible({ ...cible, dr: cible.dr + dr });
 }
 
 /** Le verdict NATUREL d'un jet rangé (son dé contre sa cible ; un jet forcé est réussi), quand sa rangée en porte un

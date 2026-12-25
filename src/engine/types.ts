@@ -553,8 +553,8 @@ export interface ConditionInstance {
     regenerable?: string;
     /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
     armeQuiEntrave?: string;
-    /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`), ou la règle qui l'a posé ; sans suite
-     *  propre. CRB 040 l.5-7 ; LSS 38 l.15 */
+    /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`), ou la règle qui l'a posé, dont la suspension
+     *  tait ses pénalités aux Tests (`passiveMods`) ; sans suite propre. CRB 040 l.5-7 ; Lustria 83 l.72 ; LSS 38 l.15 */
     source?: EffectSource;
     /** Ce que la source de ce pion oppose à qui s'en libère ; sans suite propre. LDB 16 l.66 */
     entrave?: Entrave;
@@ -1016,8 +1016,9 @@ export interface ActiveEffect {
    *  soin la voit (`releaseConditionLocks`). CRB 042 l.137 */
   etatMisDeCote?: ConditionInstance;
   /** Le groupe du porteur se nourrit et s'abreuve sans entamer ses vivres (op `vivresAssures`), lu par l'entretien
-   *  quotidien (`noyau/upkeep.ts`). Lustria 88 l.68 */
-  vivresAssures?: true;
+   *  quotidien (`noyau/upkeep.ts`) ; `etapes` : celles qu'ils couvrent encore en expédition (`entamerLesVivresAssures`).
+   *  Lustria 88 l.68 */
+  vivresAssures?: { etapes?: number };
   /** Le groupe du porteur s'abreuve (op `vivresAssures`, `eauSeule`), lu par l'entretien quotidien (`noyau/upkeep.ts`).
    *  LSS 36 l.15 */
   eauAssuree?: true;
@@ -1759,9 +1760,10 @@ export interface Combatant {
   patron?: string;
   /** Le contrat d'un membre engagé à gages : la dernière semaine payée (`semainesCompletes`), la marque de la semaine
    *  en cours devenue dangereuse, dont la paie double, et, pour un héros qui l'a pris en quittant la réserve de la
-   *  compagnie du groupe sans être à gages, cette compagnie, d'où il est détaché (`transfert`, `src/noyau/partyFlow.ts`).
+   *  compagnie du groupe sans être à gages, cette compagnie, d'où il est détaché (`transfert`, `src/noyau/partyFlow.ts`) ; les gages
+   *  de la semaine que lui a promis l'affiche qui l'a amené, en sous de cuivre (`gagesConvenus`).
    *  LDB 75 l.5, l.7 ; CRB 101 l.13 ; MyEdO/game#7018 */
-  gages?: { payeeJusqua: number; dangereuse?: true; detacheDe?: string };
+  gages?: { payeeJusqua: number; dangereuse?: true; detacheDe?: string; promis?: number };
   /** La rangée de la Conscience professionnelle d'un employé (`conscienceDe`), tirée une fois à son premier emploi, qu'il garde
    *  chez tout employeur. AA 09 l.450-471 */
   conscience?: string;
@@ -2382,15 +2384,16 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
  *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid`, `chaleur` (`ExposureKind`) SWC 06 l.81, l.107, RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
- *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `mensonge` LDB 10 l.790, CRB 021 l.113 ; `foule` LDB 10 l.520, CRB 021 l.490. */
+ *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `mensonge` LDB 10 l.790, CRB 021 l.113 ; `foule` LDB 10 l.520, CRB 021 l.490 ;
+ *  `rencontreDExpedition` Lustria 88 l.60. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
-  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'oppose' | 'mendicite' | 'reparation' | 'tourbillonADeuxArmes' | 'mensonge' | 'foule' | 'potDeVin' | Amateur;
+  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'oppose' | 'mendicite' | 'reparation' | 'tourbillonADeuxArmes' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
  *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `sort` : le sort dont c'est
- *  le Test de lancement. */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; sort?: string;
+ *  le Test de lancement. `allies` : ceux dont un jeton `cessible` sert aussi ce Test (Lustria 88 l.60). */
+export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; suiteDeRencontre?: true; horsAventure?: true; activite?: string; sort?: string; allies?: () => readonly Combatant[];
   /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé. CRB 115 l.58 */
   elanEngage?: number }
 
@@ -2402,7 +2405,7 @@ export type SensDuJeton = 'avantage' | 'desavantage';
  *  offerte au joueur (LDB 23 l.209/218) ; avec `sens`, c'est une source d'Avantage ou de Désavantage que la porte des
  *  jets applique d'office (CRB 024 l.50-54). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41).
  *  `sort` : il ne vaut qu'au Test de lancement de ce sort (Lustria 88 l.27). `competenceDeGain` : il ne vaut qu'aux Tests
- *  de la Compétence de gain du porteur (LSS 41 l.129). */
+ *  de la Compétence de gain du porteur (LSS 41 l.129). `cessible` : il sert aussi le Test d'un allié (Lustria 88 l.60). */
 export interface JetonDInversion extends SujetDuJet {
   /** CRB 038 l.181+185 */
   movementOnly?: true;
@@ -2413,6 +2416,7 @@ export interface JetonDInversion extends SujetDuJet {
   entreDeuxAventures?: true;
   sort?: string;
   competenceDeGain?: true;
+  cessible?: true;
 }
 
 /** FORME DÉCLARÉE d'un texte d'ENJEU (#1117) : `verbatim` = contigu au Source, bloc par bloc ;

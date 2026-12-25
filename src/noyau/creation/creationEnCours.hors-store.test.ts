@@ -566,7 +566,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     banc.setState({ tailleDuGroupe: banc.getState().party.length });
     const suite = banc.getState().suiteDesBrouillons;
     const journal = capterLeJournal(banc);
-    banc.getState().ouvrirLaCreation({ ...ENTREE, compagnie: banc.getState().compagnieDuGroupe });
+    banc.getState().ouvrirLaCreation({ idDeLEntree: rosterDeTest('session')(GENRE_DU_HEROS) });
     expect([journal, banc.getState().refus?.raison, banc.getState().creation, banc.getState().suiteDesBrouillons]).toEqual([[], { motif: 'partyFull', max: 0 }, null, suite]);
   });
 

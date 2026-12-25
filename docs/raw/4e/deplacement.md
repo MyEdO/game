@@ -1090,10 +1090,12 @@ résultat au-delà de 100 donne la météo la plus rude de la saison.
 > (`weather.json` `physicalTestChars` : CC/CT/F/E/Ag/Dex). **Différé (STOP-and-report, seams identifiés) :**
 > (a) mod « Tests physiques » sur les Tests d'ACTIVITÉ non-combat (les rangées BATCH d'Activité n'exposent
 > pas de breakdown de mods — surface UI à créer) ; (b) éclairs → montures Nerveux (couture `fireTriggers(onStartled, 'noise')` existante, mais la CADENCE
-> d'un éclair est RAW-indéfinie et il n'y a pas de contexte de combat pendant la marche) ; (c) plafond de
-> visibilité en mètres sur la portée du tir (donnée `visibiliteM` posée ; le cap sur `porteeDeTir`
-> attend la résolution de l'échelle tuile↔mètre). Le Blizzard/la Pluie diluvienne (visibilité ≈ 0) sont
-> déjà neutralisés côté tir par `rangedUseless` / le −20.
+> d'un éclair est RAW-indéfinie et il n'y a pas de contexte de combat pendant la marche).
+> **Visibilité :** la portée du temps (`visibiliteM`) borne la vue du groupe, celle des ennemis et toute Ligne de
+> Vue du combat, tir et Sort compris (`VoileDeVue`, `src/noyau/monde/lineOfSight.ts`) ; « proche de zéro » vaut 5 m,
+> valeur maison, la portée de la Purée de pois (MDG 13 l.241-243). La poudre exposée est la charge de l'arme tenue à
+> l'ouverture d'un combat : elle est perdue, toutes les munitions en chambre
+> comprises.
 
 ### Option « Attraper Froid »
 

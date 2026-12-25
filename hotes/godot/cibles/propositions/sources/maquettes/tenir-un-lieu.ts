@@ -40,6 +40,15 @@ const travail = (id: string, nom: string, dessin: string, exige: string, prix: s
 /** Un chef de poste : son nom ou sa vacance. */
 const chef = (id: string, poste: string, sous: string, etat: string): Entite => entite(`chef/${id}`, poste, [ligne('sous', sous), puce('prix', '', etat)]);
 
+/** Un chef dans la scène : son caractère, sa loyauté envers qui il sert, ce qu'il pense du groupe. */
+const portrait = (nom: string, sous: string, palier: string, loyaute: number, estime: number): Entite =>
+  ({ ...entite('chef', nom, [ligne('sous', sous), jauge('loyaute', `Loyauté · ${palier}`, loyaute, 100), jauge('estime', 'Estime pour vous', estime, 100)]), icone: 'objet/couronne' });
+/** Ce que ses dernières semaines ont fait à un chef. */
+const memoire = (...faits: [string, string][]): Entite => ({ ...entite('memoire', 'Ces dernières semaines', faits.map(([nom, effet], i) => puce(`fait-${i}`, nom, effet))), icone: 'journal/dialogue' });
+/** Un geste envers un chef : ce qu'il demande, ce qu'il coûte ou vaut. */
+const envers = (id: string, nom: string, dessin: string, exige: string, prix: string, presse = false, refus: string | null = null): Bouton =>
+  ({ ...bouton(id, nom, { type: 'traiterAvecLeChef', args: [id] }, presse, refus), dessin, exige, prix, detail: exige });
+
 export default {
   etats: [
     tenir('lieu-hommes', 'hommes', hommes(15, 5), entite('page', 'Grünburg', [
@@ -66,6 +75,35 @@ export default {
       puce('effet', 'Le chef du Guet commande', '17 hommes'),
       bouton('prendre', 'Aldric prend le poste', { type: 'prendreLePoste', args: ['groupe', 'aldric', 'guet'] }), bouton('quitter', 'Quitter un poste', { type: 'quitterLeCommandement', args: ['groupe', 'greta'] }),
     ]), { choisi: 'chef/guet' }),
+    tenir('chef-mecontent', 'chefs', [portrait('Konrad Weiss', 'Garnison · sert par orgueil', 'entamée', 44, 52), memoire(['Battu sans secours', '−23'], ['Ses soldats mis aux travaux', '−14'], ['Une victoire', '+6'])], entite('page', 'Grünburg', [
+      ligne('titre', 'Le commandement'), ligne('sous', 'Un chef par poste'), ligne('note', 'À bout de loyauté, un chef change de camp avec ses hommes.'),
+      chef('garnison', 'Garnison', 'Konrad Weiss', 'Entamée'), chef('guet', 'Guet', 'Hanna Sievers', 'Solide'), chef('milice', 'Milice', 'Chef de la Garde', 'Solide'),
+      choix('voies', 'Ce chef', [
+        envers('parler', 'Parler', 'journal/dialogue', 'Charme · Intermédiaire (+0) · une fois par semaine', '52 %'),
+        envers('present', 'Faire un présent', 'ressource/bourse', 'Une fois par semaine', '2 CO', true),
+        envers('appel', 'Demander des hommes', 'action/commander', 'Un chef ami en envoie', '', false, 'Il faut 65 d’estime pour vous.'),
+        envers('promouvoir', 'Promouvoir', 'objet/couronne', 'À un poste vacant', '', false, 'Nul poste au-dessus du sien n’est vacant.'),
+        envers('relever', 'Relever de son poste', 'interface/verrou', 'C’est un affront', '7 hommes partiraient'),
+      ]),
+    ]), { choisi: 'chef/garnison', pied: 'Votre compagnie tient ce lieu.' }),
+    tenir('chef-ami', 'chefs', [portrait('Hanna Sievers', 'Garnison · sert par devoir', 'solide', 81, 72), memoire(['Une victoire à vos côtés', '+9'], ['Un présent', '+8'])], entite('page', 'Grünburg', [
+      ligne('titre', 'Le commandement'), ligne('sous', 'Un chef par poste'), ligne('note', 'Ses hommes vous rejoignent, et son estime redescend.'),
+      chef('garnison', 'Garnison', 'Hanna Sievers', 'Solide'), chef('guet', 'Guet', 'Capitaine du Guet', 'Solide'), chef('milice', 'Milice', 'Chef de la Garde', 'Solide'),
+      choix('voies', 'Ce chef', [
+        envers('parler', 'Parler', 'journal/dialogue', 'Vous lui avez parlé cette semaine', '', false, 'Vous lui avez parlé cette semaine.'),
+        envers('present', 'Faire un présent', 'ressource/bourse', 'Une fois par semaine', '2 CO'),
+        envers('appel', 'Demander des hommes', 'action/commander', 'Le quart de ses soldats vous rejoint', '5 hommes', true),
+      ]),
+    ]), { choisi: 'chef/garnison', pied: 'L’armée régulière du Reikland tient ce lieu.' }),
+    tenir('chef-a-debaucher', 'chefs', [portrait('Otto Krebs', 'Bande de Sterk · sert par intérêt', 'ébranlée', 18, 44), memoire(['Une semaine sans solde', '−24'], ['Une défaite', '−8'])], entite('page', 'Grünburg', [
+      ligne('titre', 'Le commandement'), ligne('sous', 'Chefs présents au lieu'), ligne('note', 'La loyauté va à la bourse la plus remplie.'),
+      chef('garnison', 'Garnison', 'Konrad Weiss', 'Solide'), chef('guet', 'Guet', 'Capitaine du Guet', 'Solide'), chef('sterk', 'Bande de Sterk', 'Otto Krebs', 'Ébranlée'),
+      choix('voies', 'Ce chef', [
+        envers('parler', 'Parler', 'journal/dialogue', 'Charme · Intermédiaire (+0) · une fois par semaine', '52 %'),
+        envers('present', 'Faire un présent', 'ressource/bourse', 'Compte double pour qui sert par intérêt', '1 CO 4/–'),
+        envers('debaucher', 'Débaucher', 'journal/reddition', 'Passe à votre camp avec ses hommes', '14 CO', true),
+      ]),
+    ]), { choisi: 'chef/sterk', pied: 'L’armée régulière du Reikland tient ce lieu.' }),
     tenir('lieu-habitants', 'habitants', [
       { ...entite('humeur', 'L’humeur du lieu', [ligne('sous', 'Des manifestations'), jauge('popularite', 'Popularité', 44, 100)]), icone: 'scenario/village' },
       hommes(15, 5)[1],

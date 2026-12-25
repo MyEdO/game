@@ -514,7 +514,9 @@
     "id": "caserne",
     "type": "lieux-services",
     "label": "Caserne",
-    "icon": "objet/bouclier"
+    "icon": "objet/bouclier",
+    "nourritLesSiens": true,
+    "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer."
   },
   {
     "id": "poste-du-guet",
@@ -571,7 +573,17 @@
     "id": "camp-armee",
     "type": "lieux-services",
     "label": "Camp de l’armée",
-    "icon": "repos/campement"
+    "icon": "repos/campement",
+    "nourritLesSiens": true,
+    "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer."
+  },
+  {
+    "id": "campement",
+    "type": "lieux-services",
+    "label": "Campement",
+    "icon": "repos/campement",
+    "nourritLesSiens": true,
+    "maison": "MyEdO/game#7616 : le gîte d’une tribu, d’une harde ou d’une bande hors des lieux habités, qui loge et nourrit les siens de ce qu’elle chasse et pille alentour."
   },
   {
     "id": "tableau-d-annonces",
@@ -7487,7 +7499,7 @@
       "page": 101,
       "note": "DSLF 099 l.43-51 ; DSLF 100 l.5-9"
     },
-    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467). Une bande compte quatre hommes, pour en envoyer deux sur les routes et en garder deux, le moins qui fasse une bande ; un fief en compte huit (DSLF 099 l.43 ; DSLF 100 l.5 ; MyEdO/game#7728).",
+    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467). La bande loge et nourrit les siens (MyEdO/game#7616). Une bande compte quatre hommes, pour en envoyer deux sur les routes et en garder deux, le moins qui fasse une bande ; un fief en compte huit (DSLF 099 l.43 ; DSLF 100 l.5 ; MyEdO/game#7728).",
     "niveaux": [
       {
         "cout": {
@@ -7572,7 +7584,8 @@
         "label": "Repaire"
       }
     ],
-    "quotaParNiveau": 1
+    "quotaParNiveau": 1,
+    "nourritLesSiens": true
   },
   {
     "id": "guilde-de-chasseurs-de-primes",

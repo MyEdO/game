@@ -18,7 +18,6 @@ export const contenu: ContenuDUnJeu = {
   formatDuContenu: null,
   successionDuPatron: null,
   offreLesPretires: true,
-  tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: {}, reglageDuTour: null,
   composition: { regles: { 'mener-une-bande': false } },

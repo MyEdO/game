@@ -46,7 +46,7 @@ const navire = (ownerId: string): PossessionInput => ({
 /** Un engagé `g` au groupe, un réserviste `r` de la compagnie « Candidats » ; `g` a un cheval et un poney qui porte un
  *  objet, `r` une mule qui porte un bagage, et un navire. Toutes les entrées sont celles de `CAT`. */
 function bancDeDeuxCompagnies() {
-  const banc = ouvrirLeBanc({ catalogue: CAT, etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ catalogue: CAT });
   banc.getState().creerLaCompagnie('Candidats');
   const candidats = banc.getState().compagnies.find((c) => c.id !== banc.getState().compagnieDuGroupe)!.id;
   banc.getState().recruterLeHeros(engage('g'));

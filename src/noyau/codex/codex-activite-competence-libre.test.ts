@@ -29,7 +29,7 @@ describe('Codex — Activité de fourrage : la fiche rend la prose du cœur jou�
   const cles = (['4e', '5e'] as const).flatMap((coeur) => [true, false].map((outils) => ({ coeur, outils })));
   it.each(cles)('$coeur, « fourrage-outils » $outils', ({ coeur, outils }) => {
     const cat = composer(BIBLIOTHEQUE, { coeur, regles: { 'fourrage-outils': outils } });
-    const fourrages = collectionDuCatalogue('activities', cat).filter((a) => a.resolver === 'forage').map((a) => a.id);
+    const fourrages = collectionDuCatalogue('activities', cat).filter((a) => a.resolver === 'forage' && a.source.book !== 'lustria').map((a) => a.id);
     expect(fourrages).toEqual(['chasser-et-pecher', 'pieger', 'approvisionnement']);
     for (const id of fourrages) {
       const fiche = codexLookupById('activities', id, BIBLIOTHEQUE, cat);

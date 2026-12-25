@@ -261,6 +261,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   baremeHorsFourchette: [{ poste: 'bonus', min: 25, max: 50 }],
   carriereInconnue: [{ id: 'absente' }],
   enginInconnu: [{ id: 'absent' }],
+  vehiculeInconnu: [{ id: 'absent' }],
   especeInconnue: [{ id: 'absente' }],
   especeSansCarriere: [{ espece: { id: 'humains-reiklander' }, carriere: { id: 'alchimiste' } }],
   ordresPoids: [{ but: 'chasser', poids: -0.5 }],
@@ -597,7 +598,7 @@ describe('la composition du groupe, la table et l’engagement rendent leur rais
       refusDeLancer({ ...etat(), net: { ...initialNet(), mode: 'invite' } }),
       refusDeLancer({ ...etat(), party: [] }),
       refusComposition({ battle: {} as Jeu['battle'] }),
-      refusDeMettreEnReserve({ ...etat(), party: [HEROS], tientUneReserve: true }, 'absent'),
+      refusDeMettreEnReserve({ ...etat(), party: [HEROS] }, 'absent'),
     ]).toEqual([{ motif: 'lancementParLHote' }, { motif: 'groupeVide' }, { motif: 'partyInCombat' }, { motif: 'herosAbsentDuGroupe' }]);
   });
 

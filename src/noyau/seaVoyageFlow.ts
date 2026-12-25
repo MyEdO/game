@@ -29,6 +29,7 @@
  * l'effectif minimal → Manque de bras (MDG 14 l.55). En combat, l'équipage est réel
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
+import { meteoDuLieu } from './meteoDuLieu';
 import { journaliser } from './combatLog';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
@@ -144,7 +145,7 @@ import { diviseurDeReparation } from '../engine/repair';
 import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/items';
 import { valeurLiee } from '../engine/formule';
 import { applyOps, entreeSansObjet, type Formula, type GameOp, type OpsCtx, type PairedSense } from '../engine/ops';
-import { damageHull, healHull } from './monde/shipDamage';
+import { damageHull, healHull, type LotDeCoque } from './monde/shipDamage';
 import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesCompletes, termineUneSemaine } from '../engine/clock';
 import { currentSeason, temperatureDef } from '../engine/travelStages';
 import { distanceDeRoute } from '../engine/travel';
@@ -653,12 +654,12 @@ export function setVesselHull(get: Get, set: Set, current: number, max: number):
   if (plan && coque) set({ travelPlan: { ...plan, vehicle: { ...coque, wounds: blessuresPosees(coque, max, reste, get().catalogue) } } });
 }
 
-/** Inflige `amount` Dégâts, `reduits` ou non par BE et PA, à la coque de TRAJET (`hull`, `travelPlan.vehicle`) et PERSISTE aussitôt sur
+/** Inflige `amount` Dégâts à la coque de TRAJET (`hull`, `travelPlan.vehicle`) et PERSISTE aussitôt sur
  *  `vessel.wounds` (#296) — UNE écriture, jamais un `damageHull` orphelin de sa persistance (c'était le
  *  double chemin : certains sites persistaient au coup par coup, d'autres seulement en fin de jour, la
  *  fenêtre entre les deux pouvait écraser une valeur plus fraîche écrite ailleurs, ex. fin de combat naval). */
-export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: Pick<OpsCtx, 'label' | 'source'>, reduits = false): EntreeDuJournal[] {
-  const j = damageHull(hull, amount, { ...lot, idNeuf: get().forgerUnId }, reduits);
+export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: LotDeCoque): EntreeDuJournal[] {
+  const j = damageHull(hull, amount, { ...lot, idNeuf: get().forgerUnId });
   const plan = get().travelPlan;
   if (plan) set({ travelPlan: { ...plan } }); // bump de référence : la mutation en place de `hull` doit se voir
   persistHullWounds(get, set);
@@ -2131,7 +2132,7 @@ function buildSeasicknessSteps(get: Get, set: Set, sea: SeaVoyageState): BuiltCa
   const contexte = badWeather ? 'tempeteEnMer' as const : 'premierJourEnMer' as const;
   const bande = (id: string, label: PlayerText, diseaseId: string): BuiltCascadeStep | undefined => {
     const porteurs = party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && expositionDue(h, diseaseId, dayIndex(get().gameTime), catalogue)).flatMap((h) => {
-      const ligne = ligneDeContraction(h, diseaseId, catalogue);
+      const ligne = ligneDeContraction(h, diseaseId, meteoDuLieu(get()).subi, catalogue);
       const difficulty = difficulteDeContraction(diseaseId, h, catalogue);
       const test = { ...ligne.test, contexte, menace: 'maladie' as const };
       const talent = talentQuiDispense(h, test, difficulty, conditionsTenues(get()), catalogue);
@@ -2478,9 +2479,7 @@ function jouerLaMancheDeTourbillon(get: Get, set: Set, issue: { success: boolean
   // LDB 12 l.174 ; MDG 13 l.528, l.533-537 ; CRB 076 l.113 ; #6162 (maison)
   const { total, done, echoue } = extendedTestStep(c.progress, { success: issue.success, sl: issue.sl + w.manDR, isDouble: issue.isDouble }, c.need, getTestPolicy(get().catalogue));
   const progress = echoue ? 0 : total;
-  const hull = plan!.vehicle!;
-  const dmg = Math.max(0, w.ic - Math.floor(effectiveChar(hull, 'endurance', get().catalogue) / 10));
-  const faits = damageVesselHull(get, set, hull, dmg, { label: w.label });
+  const faits = damageVesselHull(get, set, plan!.vehicle!, w.ic, { label: w.label });
   const evasion = { sorte: 'etendu', test: 'evasion', objet: dataLabel(w.label), cible: c.need } as const;
   const j: EntreeDuJournal[] = [echoue ? { ...evasion, cumul: 0, echoue: true } : { ...evasion, cumul: progress }, ...faits];
   if (done) patchSea(get, set, { crisis: undefined });
@@ -2880,7 +2879,7 @@ function compterLUsure(get: Get, set: Set, avant: number): void {
 }
 
 /** Le navire HEURTE le péril `hazardId` (op `perilDeMer`) : Dégâts = Indice de Collision du péril + M du
- *  navire − BE de coque, puis la chance d'empêtrement ou d'Échouage que la donnée du péril porte, au dé du monde ; un
+ *  navire, puis la chance d'empêtrement ou d'Échouage que la donnée du péril porte, au dé du monde ; un
  *  modificateur du navire qui l'évite (`navireMod.evite`) l'écarte. Rend les lignes. MDG 13 l.446, l.471-499 ;
  *  MDG 15 l.151, l.172 */
 export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: string): EntreeDuJournal[] {
@@ -2889,9 +2888,8 @@ export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: s
   if (evite) return [entreeSansObjet(coque, { op: 'perilDeMer', peril: hazard.id, evitePar: dataLabel(evite.label) })];
   garanti(get().travelPlan?.sea, hazardId, 'navire en mer');
   const eff = effectiveSeaM(get);
-  const dmg = Math.max(0, hazard.ic + (eff.m ?? 1) - Math.floor(effectiveChar(coque, 'endurance', get().catalogue) / 10));
   // MDG 13 l.446/475-499
-  const j = damageVesselHull(get, set, coque, dmg, { label: hazard.label });
+  const j = damageVesselHull(get, set, coque, hazard.ic + (eff.m ?? 1), { label: hazard.label });
   const [kind, cible, risque] = hazard.entangleChancePct != null
     ? [CHANCE_D_EMPETREMENT, hazard.entangleChancePct, t('step.empetrement')] as const // MDG 13 l.485
     : [CHANCE_D_ECHOUAGE, hazard.strandChancePct, t('step.echouage')] as const; // MDG 13 l.497, l.499
@@ -3958,7 +3956,7 @@ export const TABLES = {
       const hull = coqueParId(get(), String(step.meta?.hullId));
       if (!hull) return { applique: [entreeDeConsequencePerdue({ libelle: t('sv.reparationTemporaireDegats') }, 'cible')] };
       const n = Math.max(0, step.de.result.total);
-      const faits = damageVesselHull(get, set, hull, n, { label: String(step.label) });
+      const faits = damageVesselHull(get, set, hull, n, { label: String(step.label), sansDeduction: true });
       set(touchActors(get()));
       noteSeaLine(get, set, faits);
       return { applique: faits };

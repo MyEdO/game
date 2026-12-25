@@ -1827,6 +1827,8 @@ export type Cloture =
   /** La fin du trajet de la compagnie `compagnie` du tour, après la fin de sa dernière Étape (`tourDeCampagne.ts`).
    *  EDOC 08 l.90 ; EDOC 09 l.19 ; MyEdO/game#7127 */
   | { verbe: 'finirLeTrajet'; compagnie: string }
+  /** La suite du tour après ses bras de fer : les rixes qui en restent, sinon sa clôture (`tourDeCampagne.ts`). MyEdO/game#7194 */
+  | { verbe: 'cloreApresLesRixes' }
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
   | { verbe: 'cloreLeTour' }
   /** La solde des troupes du tour, avant sa clôture (`noyau/soldeDesTroupes.ts`). ADE II 08 l.55-56 ; MyEdO/game#7672 */
@@ -2332,6 +2334,12 @@ export interface CascadeStepMeta {
   traque?: import('./chasse').ActeDeTraque;
   /** Le captif de guerre que l'étape tente d'enrôler (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
   captif?: string;
+  /** Le chef à qui parle la compagnie de l'étape (`noyau/chefs.ts`). MyEdO/game#7711 */
+  chef?: string;
+  /** L'accord que propose la compagnie de l'étape, à qui, et si elle en devrait le dû (`noyau/accords.ts`). MyEdO/game#7712 */
+  accord?: string;
+  faction?: string;
+  doit?: boolean;
   /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
   embuscade?: import('./embuscade').ActeDEmbuscade;
   /** La créature qui transmet la maladie que juge l'étape. MSRC 04 l.227 */
@@ -2698,11 +2706,13 @@ export type CascadeTableDecl = CascadeDeTirage & {
    *  critiques, LDB 18 l.17 : « avec un résultat minimum de 01 »), `'plage'` à la première ou à la dernière (le jet de
    *  météo d'étape décalé par la région, MyEdO/game#5490). Sans borne, un dé effectif hors de la table est un fail-fast. */
   clamp?: 'minimum' | 'plage';
+  /** Les dizaines et les unités du dé NATUREL s'échangent avant le lookup. Lustria 83 l.80 */
+  inverse?: true;
   result?: CascadeTableResult | null;
 };
 
 /** Issue d'un tirage sur table (posée par `rollTableStep`) : le dé NATUREL, le dé EFFECTIF qui a servi
- *  au lookup (`roll + mod`), l'id STABLE de la ligne trouvée (toute logique s'y attache — jamais le
+ *  au lookup (`roll + mod`, le dé inversé sous `inverse`), l'id STABLE de la ligne trouvée (toute logique s'y attache — jamais le
  *  libellé) et les lignes de l'entrée (la 1ʳᵉ va sur la rangée `TableRollLine`). */
 export interface CascadeTableResult {
   roll: number;

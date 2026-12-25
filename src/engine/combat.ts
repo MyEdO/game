@@ -1808,7 +1808,7 @@ export function belowMinRangeBand(distanceTiles: number, rangeMeters: number, mi
 }
 
 /** L'arme arrose-t-elle en jet (capacité `jet`) ? EW 19 l.66 */
-export const enJet = (weapon: Weapon, cat: Catalogue): boolean => resolveQualities(weapon, cat).some((r) => r.caps?.jet);
+export const enJet = (weapon: Pick<Weapon, 'qualities'>, cat: Catalogue): boolean => resolveQualities(weapon, cat).some((r) => r.caps?.jet);
 
 /** Les Dégâts de l'arme de `attaquant` au jet `roll` gagné de `dr`. LDB 13 l.153 ; LDB 62 l.244, l.266 */
 export function degatsAuDR(attaquant: Combatant, arme: Weapon, roll: number, dr: number, cat: Catalogue): number {

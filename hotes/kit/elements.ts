@@ -44,10 +44,31 @@ export const refDesMotifs = (cles: readonly string[], prefixe: string): Readonly
 export const symbolesDesMotifs = (ref: ReadonlyMap<string, string>, motifs: MotifsDuProjet): string =>
   [...ref].map(([cle, id]) => `<symbol id="${esc(id)}" viewBox="0 0 ${motifs.largeur} ${motifs.hauteur}">${motifs.dessins[cle]}</symbol>`).join('');
 
-/** Le groupe du décor `decor` d'un plan au cadre `L` × `H` : ses fragments tels quels, puis chaque pose à la largeur
- *  `cote` d'un symbole à son échelle, citant son dessin par `ref`. */
-export const groupeDuDecor = (decor: Plan['decor'], ref: ReadonlyMap<string, string>, motifs: MotifsDuProjet, L: number, H: number, cote: number): string =>
-  `<g class="decor">${decor.fragments.join('')}${decor.poses.map((p) => poseDuSymbole(ref.get(p.symbole)!, motifs, p.x * L, p.y * H, cote * p.echelle, p.miroir)).join('')}</g>`;
+/** Le nombre de poses du décor qu'une image tient. */
+const POSES_PAR_IMAGE = 250;
+
+/** Les poses `poses` d'un décor au cadre `L` × `H` en une image à leur emprise, chacune à la largeur `cote` d'un symbole
+ *  à son échelle, son dessin posé une fois, les jetons de couleur à leur valeur dans la page : le navigateur en garde
+ *  le dessin, sans un nœud par pose. */
+function imageDesPoses(poses: Plan['decor']['poses'], motifs: MotifsDuProjet, L: number, H: number, cote: number): string {
+  const ref = refDesMotifs(poses.map((p) => p.symbole), '');
+  const demi = (p: Plan['decor']['poses'][number]) => (cote * p.echelle) / 2;
+  const forme = motifs.hauteur / motifs.largeur;
+  const [x, y] = [Math.min(...poses.map((p) => p.x * L - demi(p))), Math.min(...poses.map((p) => p.y * H - demi(p) * forme))];
+  const [l, h] = [Math.max(...poses.map((p) => p.x * L + demi(p))) - x, Math.max(...poses.map((p) => p.y * H + demi(p) * forme)) - y];
+  const jetons = getComputedStyle(document.documentElement);
+  const dessin = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${l} ${h}"><defs>${symbolesDesMotifs(ref, motifs)}</defs>${poses.map((p) => poseDuSymbole(ref.get(p.symbole)!, motifs, p.x * L, p.y * H, cote * p.echelle, p.miroir)).join('')}</svg>`
+    .replace(/var\((--[\w-]+)\)/g, (_, jeton: string) => jetons.getPropertyValue(jeton).trim());
+  return `<image x="${x}" y="${y}" width="${l}" height="${h}" href="data:image/svg+xml,${encodeURIComponent(dessin)}"/>`;
+}
+
+/** Le groupe du décor `decor` d'un plan au cadre `L` × `H` : ses fragments tels quels, puis ses poses dans leur ordre,
+ *  à la largeur `cote` d'un symbole, en images de `POSES_PAR_IMAGE` (`imageDesPoses`). */
+export const groupeDuDecor = (decor: Plan['decor'], motifs: MotifsDuProjet, L: number, H: number, cote: number): string => {
+  const images: string[] = [];
+  for (let n = 0; n < decor.poses.length; n += POSES_PAR_IMAGE) images.push(imageDesPoses(decor.poses.slice(n, n + POSES_PAR_IMAGE), motifs, L, H, cote));
+  return `<g class="decor">${decor.fragments.join('')}${images.join('')}</g>`;
+};
 
 /** Les éléments que prend une place de zones `zones` : ceux de sa `zone`, de ses `ids` s'il en nomme, un id fini par `/`
  *  nommant chaque id qui commence par lui, le seul de rang `rang` parmi eux s'il en a un (`elements_de`,
@@ -234,7 +255,7 @@ function plan(p: Plan, d: DessinsDeLHote): string {
   const { largeur: L, hauteur: H } = d.decor;
   const { motifs } = d;
   const cote = p.symbole * L;
-  const ref = refDesMotifs([...p.points.flatMap((x) => (x.symbole ? [x.symbole] : [])), ...p.decor.poses.map((x) => x.symbole)], `${p.id}/`);
+  const ref = refDesMotifs(p.points.flatMap((x) => (x.symbole ? [x.symbole] : [])), `${p.id}/`);
   const point = new Map(p.points.map((x) => [x.id, [x.x * L, x.y * H] as const]));
   const traits = p.traits.map((t) => `<polyline data-id="${esc(t.id)}" data-ton="${t.ton}"${t.voie ? ` data-voie="${t.voie}"` : ''} fill="none" points="${pointsAuCadre(t.trace, L, H)}"/>`);
   const points = p.points.map((x) => {
@@ -243,7 +264,7 @@ function plan(p: Plan, d: DessinsDeLHote): string {
   });
   const esquisse = p.esquisse ? `<polyline data-esquisse="${p.esquisse.outil}" points="${pointsAuCadre(p.esquisse.points, L, H)}"/>` : '';
   const svg = `<svg viewBox="0 0 ${L} ${H}" role="img">`
-    + `<defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(p.decor, ref, motifs, L, H, cote)}`
+    + `<defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(p.decor, motifs, L, H, cote)}`
     + `<g>${traits.join('')}</g><g>${points.join('')}</g>${esquisse}${p.surligne ?? ''}</svg>`;
   const sous = p.points.filter((x) => x.elements.length).map((x) => `<div ${designe('point', x.id, x.ton)}>${nom({ texte: esc(x.nom), taille: 'petit' })}${dessinerLesElements(x.elements, d)}</div>`);
   return `<div ${designe('plan', p.id)}>${svg}${sous.join('')}</div>`;

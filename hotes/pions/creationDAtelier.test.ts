@@ -7,7 +7,7 @@ import { newDraft, refusDeLEdition, humanizeRefus } from '../../src/noyau';
 import { creationDAtelier } from './creationDAtelier';
 
 const JEU: JeuOuvert = {
-  tailleDuGroupe: 1, formatDuContenu: null, successionDuPatron: null, offreLesPretires: false, tientUneReserve: false, richesseDeDepartDeCompagnie: null,
+  tailleDuGroupe: 1, formatDuContenu: null, successionDuPatron: null, offreLesPretires: false, richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: {}, reglageDuTour: null, composition: { coeur: '5e', regles: {} },
 };
 

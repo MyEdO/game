@@ -23,6 +23,7 @@ export const MOTIFS_DE_DEPENSE = {
   auberge: true,
   soins: true,
   passage: true,
+  peage: true,
   jeuDeTaverne: false,
   service: false,
   depot: false,
