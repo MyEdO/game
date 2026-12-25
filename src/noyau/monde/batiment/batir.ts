@@ -16,7 +16,7 @@ import { boutsDeVolee, dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe,
 /** Le parement d'un mur du dedans : sa matière du volume et sa teinte. */
 export const PAREMENTS: Readonly<Record<PlanDuBatiment['matiere'], { mat: string; teinte: number }>> = {
   mortar: { mat: 'mortar', teinte: 0xe7d5b9 }, worn: { mat: 'worn', teinte: 0xa87f58 }, stone: { mat: 'stone', teinte: 0xb9afa1 },
-  lime: { mat: 'lime', teinte: 0xeadfc8 }, lambris: { mat: 'lime', teinte: 0xe3d6ba },
+  platre: { mat: 'platre', teinte: 0xeadfc8 }, lambris: { mat: 'platre', teinte: 0xe3d6ba },
 };
 /** Le lambris d'un mur : sa hauteur, le pas de ses montants (m) et ses teintes de chêne. */
 export const LAMBRIS = { hauteurM: 1.02, pasM: 0.62, montantM: 0.08, panneau: 0x7d5534, cadre: 0x64432a } as const;

@@ -46,7 +46,8 @@ Trois rôles, séparés nettement :
 | **Machinerie** | les hooks (table `crochetsDeCombat`, `order`) | Règles universelles de l'arène qui ne nomment AUCUNE entité |
 
 **Le dispatcher (`fireTriggers`) réunit toutes les sources** : `effectsOf` (Traits + Talents +
-Atouts d'arme) **ET** `fireConditionEffects` (États, avec leurs pions). Conséquence : un **État**
+Atouts d'arme) **ET** `declenchesDesSorts` (`declenches` des sorts dont dépend l'événement) **ET** `fireConditionEffects`
+(États, avec leurs pions). Conséquence : un **État**
 authoré avec `effects:[{trigger:'onHit'|'onKill'|'onTurnStart'|'onWoundLoss'|'onRoundStart'|…}]` réagit
 **partout** où le trigger est émis, **exactement comme un Trait** — plus aucun câblage par-trigger à se
 rappeler. **Maladies/Mutations** réagissent par **composition** (elles octroient un Trait/État, déjà
@@ -94,6 +95,19 @@ bête, le choix de sa survie. Au naufrage, la bête sombre quand le sort de son 
 (`src/noyau/shipwreck.ts`) : noyés tous deux, aucun n'est éprouvé. La bête dont un Trait porte
 `capabilities.lienAuMaitre` sans `lienDeVie` ne survit pas à son propriétaire : elle quitte la rencontre et le registre
 (`detruireLaPossession`), sans déclencheur ni Trauma (VDM 13 l.374).
+
+**Réduit à 0 Blessure, Mutation gagnée, `declenches` d'un Sort (#6249).** `onZeroWounds` part du même balayage, avant
+`onSlain`, une fois par chute des Blessures à 0 (`Combatant.reduitAZero`, que `basculerHorsDeCombat` écrit avec la source
+que son appelant lui passe et que `notifySlain` consomme), Destin tranché ; il ne demande pas la mise hors de combat.
+`onMutation` part de `finishMutation` (`src/noyau/corruptionFlow.ts`), une fois la mutation de Corruption attachée ; la
+source du gain y voyage par `SuiteDeCorruption`, du Test de seuil (`pendingCorruption`, `corruptionQueue`,
+`pendingRenounce`) à l'étape de table (`PendingMutationStep`). Pour ces deux événements et `onDeath`, `TriggerCtx.cause`
+porte le sort lancé (`EffectSource.lancer`) qui les cause.
+Les `declenches` d'un Sort (`src/data/schemas/defs/spells.ts`) n'ont pas de porteur : `fireTriggers` les réunit par
+`declenchesDesSorts` (`src/noyau/triggeredEffects.ts`), pour le sort qui cause l'événement et pour ceux à qui un pion d'État
+du combattant est dû (`sortsDesEtatsDe`, `src/engine/actorView.ts`), chacun une fois par lanceur, au DR de son lancer, le
+lanceur pour référent et auteur. La Condition `parCeSort` dit lequel des deux liens joue : sans `etat`, la cause de
+l'événement ; avec, l'État dû à ce sort.
 
 **Cadavre rencontré (#5576).** `onCorpseFound` part à la fin du tour du porteur, juste avant `onTurnEnd`
 (`fireTurnEndTriggers`, `src/noyau/combat/turnHooks.ts`), une fois par tour, quand il finit au contact

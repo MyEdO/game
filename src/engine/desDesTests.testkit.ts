@@ -18,11 +18,11 @@ export function poserLesDes(des: Readonly<Record<string, number | number[]>>): s
   rendreLesDes();
   const jets: string[] = [];
   pose = true;
-  precedent = poserLeModulateurDesJets((jet, roll, cible) => {
+  precedent = poserLeModulateurDesJets((jet, roll, cible, origine) => {
     const competence = 'skill' in jet.teste ? jet.teste.skill?.id : undefined;
     const pour = competence === undefined ? undefined : des[competence];
     const de = Array.isArray(pour) ? pour.shift() : pour;
-    if (competence === undefined || de === undefined) return precedent?.(jet, roll, cible);
+    if (competence === undefined || de === undefined) return precedent?.(jet, roll, cible, origine);
     jets.push(competence);
     return { roll: de, dr: 0, solde: 0 };
   });

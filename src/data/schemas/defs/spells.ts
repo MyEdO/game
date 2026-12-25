@@ -19,6 +19,7 @@ import {
   perSLSchema,
   portesSansDuree,
   sujetDuJetSchema,
+  triggeredEffectSchema,
   mecaniqueDe,
   objetsDuPrixSchema,
   REGIMES_DES_EFFETS_DECLENCHES,
@@ -28,14 +29,15 @@ import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
 import { opsRetenues } from '../../../engine/flowCore';
 import { ancreDeLaZdE } from '../../../engine/spellRange';
-import { effetsDeSortSchema, refuserLesPosesEnTrop, spellDurationSchema, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
+import { effetsDeSortSchema, refuserLesPosesEnTrop, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
+import { spellDurationSchema } from '../grammaire/valeurs';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 
 export const file = 'spells.json';
 export const famille = 'entite';
 
-/** Le Flow d'un temps du Rituel, joué sur son lanceur par le walker de combat, en combat comme hors combat. */
+/** Le Flow d'un temps du Rituel ou d'une Incantation ratée, joué sur son lanceur par le walker de combat, en combat comme hors combat. */
 const flowDuRituel = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow;
 
 /** VDM 02 l.377-393 */
@@ -157,8 +159,17 @@ const champs = {
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
   effects: effetsDeSortSchema.optional(),
+  /** Joués quand l'événement est causé par ce sort, ou vécu par qui porte un État dû à lui, Instantané compris, le lanceur pour
+   *  référent (`declenchesDesSorts`). EDOC 13 l.443 ; VDM 10 l.518 */
+  declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
+  /** Joué sur le lanceur quand l'Incantation échoue, au point visé. EDOC 13 l.327 */
+  echec: flowDuRituel.optional(),
+  /** LDB 46 l.119 */
+  plusieursExemplaires: z.literal(true).optional(),
+  /** VDM 07 l.366 */
+  unSeulParCible: z.literal(true).optional(),
   editionExclusive: z.literal(true).optional(),
   /** LDB 48 l.588 ; CRB 071 l.507 */
   protection: z.literal(true).optional(),
@@ -166,7 +177,7 @@ const champs = {
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'contactALaMain'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'surincantation', 'contactALaMain'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
@@ -213,7 +224,11 @@ const doc = document(
     titreVO: { label: 'Titre VO', hint: 'Titre VO d’un sort qu’un livre fan traduit : sa VF officielle le remplacera' },
     livreVO: { label: 'Livre VO', hint: 'Livre VO que le livre fan nomme pour ce sort' },
     effects: { label: 'Effets déclenchés' },
+    declenches: { label: 'À la suite du sort', hint: 'Effets joués quand le sort, ou un État qu’il a posé, réduit à 0 Blessure, tue ou fait muter' },
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
+    echec: { label: 'Incantation ratée', hint: 'Effets joués quand le Test d’Incantation échoue' },
+    plusieursExemplaires: { label: 'Plusieurs exemplaires', hint: 'Son texte permet de le relancer tant qu’il est actif' },
+    unSeulParCible: { label: 'Un seul par cible', hint: 'Son lanceur ne peut pas viser une cible qui le porte déjà de lui' },
     protection: { label: 'Sort de protection', hint: 'Sort qui garde des coups, des tirs ou de la magie : ce que lisent les attributs de Domaine' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre ce Sort.' },
   },
@@ -224,7 +239,7 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
-    nullables: ['damagePerSL'],
+    nullables: ['damagePerSL', 'surincantation'],
     espace: { discriminant: 'family', marqueurs: ['cn'] },
     /** LDB 48 l.495 */
     affinerEntree: (entree) =>
@@ -260,7 +275,14 @@ const doc = document(
           ctx.addIssue({ code: 'custom', path: ['damagePerSL'], message: 'des Dégâts par DR sont ceux de l’option (« de: option ») d’un Projectile magique (« missile »).' });
         }
         const { range, target, breathAttack } = v as Parameters<typeof ancreDeLaZdE>[0] & { breathAttack?: true };
-        for (const { sort, chemin } of options) {
+        for (const { sort, ajoute, chemin } of options) {
+          const attendre = (quoi: 'zone' | 'cibles' | 'duree', tenu: boolean, valeur: string): void => {
+            if (ajoute?.[quoi] !== undefined && !tenu) ctx.addIssue({ code: 'custom', path: [...chemin, 'ajoute', quoi], message: `« ajoute.${quoi} » augmente ${valeur}, que le sort n’a pas sous cette option.` });
+          };
+          const cible = sort?.target ?? target;
+          attendre('zone', cible?.kind === 'area', 'une zone chiffrée');
+          attendre('cibles', cible?.kind === 'count', 'un nombre de cibles');
+          attendre('duree', [e, ...(e.variants ?? [])].every((forme) => ['rounds', 'clock'].includes((sort?.duration ?? forme.duration ?? e.duration)?.kind ?? '')), 'une Durée chiffrée');
           if (!sort) continue;
           if (ancreDeLaZdE({ range: sort.range ?? range, target: sort.target ?? target }) !== ancreDeLaZdE({ range, target })) {
             ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.target ? 'target' : 'range'], message: 'une option garde l’ancrage de la Cible du sort : sans zone, zone au lanceur, zone à la cible ou zone à un point.' });
@@ -290,9 +312,9 @@ const doc = document(
           if (forme.duration != null && forme.duration.kind !== 'instant' && forme.duration.kind !== 'special') continue;
           const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: [...forme.chemin, 'effects'], message });
           // #6043
-          if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry').next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
-          // LRCC 23 l.245 ; un Rituel sans durée pose ses effets à demeure (LSS 55 l.49)
-          if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches').next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.');
+          if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry' && n.durationRounds === undefined).next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
+          // LRCC 23 l.245 ; VDM 11 l.280 ; un Rituel sans durée pose ses effets à demeure (LSS 55 l.49)
+          if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches' && !n.sansEcheance && !n.jusquALaFinDuTourDuPorteur).next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf « sansEcheance » ou « jusquALaFinDuTourDuPorteur ».');
           // #1695 ; #6723
           for (const message of portesSansDuree(forme.effects)) refuser(message);
         }

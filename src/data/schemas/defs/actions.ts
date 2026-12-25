@@ -44,7 +44,7 @@ export const GATES_D_ACTION = [
   'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'poste-servi',
   'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
   'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
-  'desarmement-connu', 'coup-bas-connu', 'a-mains-nues', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'dressage-en-combat', 'animal-a-dresser', 'rang-a-transmettre', 'manoeuvre-ouverte', 'casque-a-visiere',
+  'desarmement-connu', 'coup-bas-connu', 'a-mains-nues', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'dressage-en-combat', 'animal-a-dresser', 'emprise-en-combat', 'animal-a-influencer', 'rang-a-transmettre', 'manoeuvre-ouverte', 'casque-a-visiere',
   'plateau-a-quitter', 'sortie-possible', 'passage-a-ramper', 'gouffre-a-sauter', 'saut-possible',
 ] as const;
 export type GateDAction = (typeof GATES_D_ACTION)[number];

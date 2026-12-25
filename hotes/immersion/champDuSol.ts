@@ -27,14 +27,15 @@ const TEXEL_M = 0.3, TEXELS_AU_PLUS = 2048, MARGE_M = 30;
 export const BORD_AU_PLUS_M = 1;
 /** La distance (m) mesurée au segment, puis celle où s'arrête le relevé. */
 const EXACTE_M = 5, PORTEE_M = 24;
-/** Hors des sols tracés, le terrain de la ville s'étend à cette distance (m) de ses murs ; la campagne au-delà. */
+/** Hors des sols tracés, le terrain de la ville s'étend à cette distance (m) de ses murs et sur les places qu'ils ferment ;
+ *  la campagne au-delà. */
 export const ABORDS_M = 13;
 /** La demi-largeur (m) d'une rue ; un passage plus étroit, et la cour où il mène, gardent la terre du lieu. */
 const RUE_M = 1.3;
 const USURE = 0.5;
 
 /** Le champ des murs `contours` et des sols `traces` (m du relevé), un sol couvrant ceux qui le précèdent ; hors d'eux, le
- *  terrain `ville` dans les rues, `cour` dans les cours et leurs passages, `campagne` loin des murs. */
+ *  terrain `ville` dans les rues et les places, `cour` dans les cours et leurs passages, `campagne` loin des murs. */
 export function champDuSol(contours: readonly (readonly Plan[])[], traces: readonly SolTrace[], { ville, cour, campagne }: { ville: string; cour: string; campagne: string }): ChampDuSol {
   const points = contours.flat();
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
@@ -92,9 +93,9 @@ export function champDuSol(contours: readonly (readonly Plan[])[], traces: reado
 
   const terrains = [...new Set([ville, cour, campagne, ...traces.map((t) => t.terrain)])];
   const [enVille, enCour, auLoin] = [ville, cour, campagne].map((t) => terrains.indexOf(t));
-  const abords = abordsDesRues(distances, cote, pas);
+  const abords = abordsDesRues(distances, cote, pas), loin = depuisLeDehors(cote, (k) => distances[k] > ABORDS_M);
   const bords = new Float32Array(cote * cote).fill(Infinity);
-  for (let k = 0; k < rangs.length; k++) rangs[k] = distances[k] > ABORDS_M ? auLoin : abords[k] ? enVille : enCour;
+  for (let k = 0; k < rangs.length; k++) rangs[k] = loin[k] ? auLoin : abords[k] ? enVille : enCour;
   for (const { terrain, usure, contour } of traces) {
     const rang = terrains.indexOf(terrain);
     remplir(contour, (k) => { rangs[k] = rang; usures[k] = usure; bords[k] = BORD_AU_PLUS_M; });
@@ -104,19 +105,33 @@ export function champDuSol(contours: readonly (readonly Plan[])[], traces: reado
   return { cote, x, z, largeurM, distances, usures, rangs, bords, terrains };
 }
 
+/** Les texels voisins de `k`, par un côté. */
+const voisinsDe = (k: number, cote: number) => [k % cote ? k - 1 : -1, (k + 1) % cote ? k + 1 : -1, k - cote, k + cote].filter((v) => v >= 0 && v < cote * cote);
+
+/** Par texel : s'il se gagne de proche en proche, par des texels `libre`, depuis le coin du relevé, hors de la ville. */
+function depuisLeDehors(cote: number, libre: (k: number) => boolean): Uint8Array {
+  const vus = new Uint8Array(cote * cote), pile = new Int32Array(cote * cote);
+  let haut = 1;
+  vus[0] = 1;
+  const gagner = (k: number) => { if (!vus[k] && libre(k)) { vus[k] = 1; pile[haut++] = k; } };
+  while (haut) {
+    const k = pile[--haut], i = k % cote;
+    if (i) gagner(k - 1);
+    if (i < cote - 1) gagner(k + 1);
+    if (k >= cote) gagner(k - cote);
+    if (k < vus.length - cote) gagner(k + cote);
+  }
+  return vus;
+}
+
 /** Par texel : s'il est dans une rue, un passage large de deux `RUE_M` jusqu'au dehors, ou à son bord. */
 function abordsDesRues(distances: Float32Array, cote: number, pas: number): Uint8Array {
-  const vus = new Uint8Array(distances.length);
-  const voisins = (k: number) => [k % cote ? k - 1 : -1, (k + 1) % cote ? k + 1 : -1, k - cote, k + cote].filter((v) => v >= 0 && v < vus.length);
-  const gagner = (front: number[], libre: (k: number) => boolean) => {
+  const vus = depuisLeDehors(cote, (k) => distances[k] >= RUE_M);
+  let front = Array.from(vus.keys()).filter((k) => vus[k] && voisinsDe(k, cote).some((v) => !vus[v]));
+  for (let m = 0; m < 2 * RUE_M; m += pas) {
     const suivants: number[] = [];
-    for (const k of front) for (const v of voisins(k)) if (!vus[v] && libre(v)) { vus[v] = 1; suivants.push(v); }
-    return suivants;
-  };
-  vus[0] = 1;
-  let front = [0];
-  while (front.length) front = gagner(front, (k) => distances[k] >= RUE_M);
-  front = Array.from(vus.keys()).filter((k) => vus[k] && voisins(k).some((v) => !vus[v]));
-  for (let m = 0; m < 2 * RUE_M; m += pas) front = gagner(front, (k) => distances[k] > 0);
+    for (const k of front) for (const v of voisinsDe(k, cote)) if (!vus[v] && distances[v] > 0) { vus[v] = 1; suivants.push(v); }
+    front = suivants;
+  }
   return vus;
 }

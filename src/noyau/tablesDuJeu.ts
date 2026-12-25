@@ -46,6 +46,7 @@ import { TABLES as shipwreck } from './shipwreck';
 import { TABLES as roundHooks } from './combat/roundHooks';
 import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
 import { TABLES as turnHooks } from './combat/turnHooks';
+import { TABLES as vortex } from './combat/vortex';
 import { TABLES as agonie } from './combat/agonie';
 import { TABLES as cibleAcquise } from './cibleAcquise';
 import { TABLES as hitModifiers } from './combat/hitModifiers';
@@ -211,6 +212,7 @@ function assembler() {
     turnHooks.appliers,
     usureDArmure.appliers,
     ventVariable.appliers,
+    vortex.appliers,
   );
   const clotures = disjointes('clotures',
     combatEffects.clotures,

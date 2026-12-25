@@ -202,7 +202,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
   });
 
   it.each([
-    ['un choix', { kind: 'choix', invite: 'Vendre ?', oui: PAIE, non: PAIE }],
+    ['un choix', { kind: 'choix', invite: 'Vendre ?', options: [{ id: 'oui', label: 'Oui', flow: PAIE }, { id: 'non', label: 'Non', flow: PAIE }] }],
     ['des volontaires', { kind: 'effet', effet: { ...or, on: { volontaires: 'Qui garde la caisse ?' } } }],
   ] as [string, FlowDeScene][])('deux lieux à même question, %s : chacune se pose et se paie', (_nom, rapporte) => {
     const o = lancer({ [A]: { faction: GUILDE, rapporte }, [B]: { faction: GUILDE, rapporte } }, [heros('meneur', 40, [])]);

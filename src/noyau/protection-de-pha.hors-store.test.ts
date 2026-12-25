@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { barrierTilesFor, type BattleZone } from './monde/zones';
 import { isProfane } from '../engine/corruption';
 import { hasCondition, stacks, COND } from '../engine/conditions';
+import { flowPorteUneOp } from '../engine/flowCore';
 import { makeRNG } from '../engine/dice';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combatFlow';
@@ -14,7 +15,10 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
-import { passerUnRoundDansLesZones } from './monde/zones.testkit';
+import {
+  surLOccupant,
+  passerUnRoundDansLesZones,
+} from './monde/zones.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,7 +39,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 
 const ward = (over: Partial<BattleZone> = {}): BattleZone => ({
   label: 'Protection de Phâ', tiles: [{ x: 5, y: 5 }], rounds: 3, barrier: {}, gate: 'profane',
-  perRound: [{ op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }], noCorruption: true, ...over,
+  perRound: surLOccupant({ op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }), noCorruption: true, ...over,
 });
 
 describe('isProfane (LDB 48 l.393)', () => {
@@ -106,7 +110,7 @@ describe('Protection de Phâ — incantation pose la Zone (intégration applyCas
     expect(z.barrier).toBeTruthy();
     expect(z.gate).toBe('profane');
     expect(z.noCorruption).toBe(true);
-    expect(z.perRound?.some((o) => o.op === 'condition' && o.id.id === 'brise')).toBe(true);
+    expect(flowPorteUneOp(z.perRound!, (o) => o.op === 'condition' && o.id.id === 'brise')).toBe(true);
     expect(z.rounds).toBe(4); // (BFM 4) Rounds
     expect(z.casterId).toBe(caster.id);
     expect(z.tiles.some((t) => t.x === 7 && t.y === 7)).toBe(true); // centrée sur le lanceur (range self)

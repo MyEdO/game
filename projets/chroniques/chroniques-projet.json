@@ -89323,28 +89323,38 @@
          "reussite": {
           "kind": "choix",
           "invite": "Lui offrir un verre de schnaps",
-          "prix": {
-           "montant": {
-            "brass": 4
-           },
-           "payeur": "groupe"
-          },
-          "oui": {
-           "kind": "effet",
-           "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-             {
-              "op": "leverDesCompagnies",
-              "faction": {
-               "id": "recherches"
-              },
-              "count": 1
+          "options": [
+           {
+            "id": "oui",
+            "label": "Oui",
+            "prix": {
+             "montant": {
+              "brass": 4
+             },
+             "payeur": "groupe"
+            },
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+               {
+                "op": "leverDesCompagnies",
+                "faction": {
+                 "id": "recherches"
+                },
+                "count": 1
+               }
+              ]
              }
-            ]
+            }
+           },
+           {
+            "id": "non",
+            "label": "Non"
            }
-          }
+          ]
          },
          "echec": {
           "kind": "sequence",
@@ -91199,28 +91209,38 @@
          "reussite": {
           "kind": "choix",
           "invite": "Lui offrir un verre de schnaps",
-          "prix": {
-           "montant": {
-            "brass": 4
-           },
-           "payeur": "groupe"
-          },
-          "oui": {
-           "kind": "effet",
-           "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-             {
-              "op": "leverDesCompagnies",
-              "faction": {
-               "id": "recherches"
-              },
-              "count": 1
+          "options": [
+           {
+            "id": "oui",
+            "label": "Oui",
+            "prix": {
+             "montant": {
+              "brass": 4
+             },
+             "payeur": "groupe"
+            },
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+               {
+                "op": "leverDesCompagnies",
+                "faction": {
+                 "id": "recherches"
+                },
+                "count": 1
+               }
+              ]
              }
-            ]
+            }
+           },
+           {
+            "id": "non",
+            "label": "Non"
            }
-          }
+          ]
          },
          "echec": {
           "kind": "sequence",

@@ -72,6 +72,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
     case 'elanEnJeu': return { kind: 'elanEnJeu' };
+    case 'parCeSort': return cond.kind === kind ? cond : { kind };
     case 'sortEnJeu': return { kind: 'sortEnJeu', est: 'durable' };
     case 'astreVisible': {
       if (cond.kind === kind) return cond;

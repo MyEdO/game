@@ -65,6 +65,9 @@ describe('tilesBetween — cases strictement entre deux points', () => {
   it('diagonal', () => {
     expect(tilesBetween({ x: 0, y: 0 }, { x: 2, y: 2 })).toEqual([{ x: 1, y: 1 }]);
   });
+  it('garde l’étage du départ', () => {
+    expect(tilesBetween({ x: 0, y: 0, z: 1 }, { x: 3, y: 0, z: 1 })).toEqual([{ x: 1, y: 0, z: 1 }, { x: 2, y: 0, z: 1 }]);
+  });
   it('adjacent → aucune case intermédiaire', () => {
     expect(tilesBetween({ x: 0, y: 0 }, { x: 1, y: 0 })).toEqual([]);
   });

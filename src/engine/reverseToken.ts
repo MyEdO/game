@@ -23,7 +23,7 @@
  * succès ») et annoncée est celle de la RANGÉE du flux (`EvaluationDeRangee` : ré-opposition, +DR), la
  * même que celle qu'elle écrit.
  */
-import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, JetonDInversion, ReverseQuery, SensDuJeton } from './types';
+import type { ActiveEffect, CharKey, Combatant, JetonDInversion, ReverseQuery, SensDuJeton } from './types';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import {
   avecDR,
@@ -72,15 +72,6 @@ function caracDuTest(c: Combatant, q: ReverseQuery, cat: Catalogue): CharKey | u
   return q.skill ? effectiveSkillCharKey(c, { skill: q.skill }, undefined, cat) : q.characteristic;
 }
 
-/** Contexte PLUS LARGE qu'un contexte inclut : un amateur de théâtre est un amateur d'art (décision de
- *  règle ACE 12 l.60-62 ; 2026-11-03). */
-const CONTEXTE_INCLUS_DANS: Partial<Record<ContexteDeTest, ContexteDeTest>> = { amateurDeTheatre: 'amateurDArt' };
-
-/** Le contexte d'un jeton couvre-t-il celui du Test ? */
-function contexteCouvre(jeton: ContexteDeTest, q: ReverseQuery, cat: Catalogue): boolean {
-  return contexteTenu(jeton, q, cat) || (q.contexte != null && CONTEXTE_INCLUS_DANS[q.contexte] === jeton);
-}
-
 /** Un jeton d'inversion couvre-t-il le Test `q` de `c` ? Aucun hors d'une aventure (LDB 23 l.209/218 :
  *  « pendant votre prochaine aventure »). Activité, puis sort (Lustria 88 l.27), puis contexte (un jeton à contexte ne vaut que dans ce
  *  contexte, ADE II 09 l.33), puis Compétence : `skill` absent sur le jeton = tout Test (l.218) ; sinon
@@ -90,12 +81,22 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
   if (tok.movementOnly && !isMovementSkill(q.skill?.id, cat)) return false;
   if (tok.activite != null && tok.activite !== q.activite) return false;
   if (tok.sort != null && tok.sort !== q.sort) return false;
-  if (tok.contexte != null && !contexteCouvre(tok.contexte, q, cat) && !(tok.contexte === 'rencontreDExpedition' && q.suiteDeRencontre)) return false;
+  if (tok.domaines && !(q.domaine && tok.domaines.includes(q.domaine))) return false;
+  if (tok.competences && !(q.skill && tok.competences.includes(q.skill.id))) return false;
+  if (tok.contexte != null && !contexteTenu(tok.contexte, q, cat) && !(tok.contexte === 'rencontreDExpedition' && q.suiteDeRencontre)) return false;
   if (tok.characteristic != null && tok.characteristic !== caracDuTest(c, q, cat)) return false;
   if (tok.competenceDeGain && !competenceDeGain(c, cat)?.options.some((o) => o.optionId !== undefined && refCouvre({ id: o.optionId, ...(o.spec ? { spec: o.spec } : {}) }, q.skill ?? {}))) return false;
   if (tok.skill == null) return true;
   return refCouvre(tok.skill, q.skill ?? {});
 }
+
+/** Le jeton ajoute-t-il d'office des DR ou des points de d100 au Test (`dr`, `de`) ? */
+export const ajouteAuTest = (tok: Pick<JetonDInversion, 'dr' | 'de'>): boolean => tok.dr !== undefined || tok.de !== undefined;
+
+/** Les effets de `c` qui ajoutent au Test `q` (`ajouteAuTest`) : ceux que nul Test n'a pris, ou les `entame`s, que le
+ *  Test en cours a pris. VDM 05 l.435, l.486 */
+export const apportsAuProchainTest = (c: Combatant, q: ReverseQuery, entame: boolean, cat: Catalogue): ActiveEffect[] =>
+  effetsAgissants(c).filter((e) => e.reverseToken && ajouteAuTest(e.reverseToken) && !!e.reverseToken.entame === entame && tokenMatches(c, e.reverseToken, q, cat));
 
 /** Rang d'un jeton : l'illimité d'abord (rien ne se brûle), puis contexte, Compétence, Spécialisation. */
 function specificite(tok: JetonDInversion): number {
@@ -113,7 +114,7 @@ function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue, unique =
   for (const porteur of [c, ...(q.allies?.() ?? []).filter((a) => a.id !== c.id && !a.dead)]) {
     for (const effet of effetsAgissants(porteur)) {
       const jeton = effet.reverseToken;
-      if (!jeton || jeton.sens || (unique && jeton.illimite) || (porteur !== c && !jeton.cessible) || !tokenMatches(c, jeton, q, cat)) continue;
+      if (!jeton || jeton.sens || ajouteAuTest(jeton) || (unique && jeton.illimite) || (porteur !== c && !jeton.cessible) || !tokenMatches(c, jeton, q, cat)) continue;
       if (!best || specificite(jeton) > specificite(best.effet.reverseToken!)) best = { porteur, effet };
     }
   }

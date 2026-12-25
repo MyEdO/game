@@ -71,7 +71,14 @@ import {
   inBattleId,
   maitreDuPorteur,
 } from './monde/combatants';
-import { capsDePousseeEnAttente, choixDeCiblesEnAttente, domainesEnAttente, formesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
+import {
+  capsDePousseeEnAttente,
+  choixDeCiblesEnAttente,
+  optionsDuSortEnAttente,
+  optionsDeSurincantationEnAttente,
+  formesEnAttente,
+  domainesEnAttente,
+} from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
@@ -156,6 +163,8 @@ export type IdDeChanson = string;
 export type IdDeFormeConjuree = string;
 /** Un choix de cibles déclaré par le sort en attente. */
 export type IdDeChoixDeCibles = string;
+/** Une option de l'effet racine `choix` du sort en attente (`optionsDuSortEnAttente`). VDM 09 l.311 */
+export type IdDOptionDuSort = string;
 /** Un Domaine offert au sort en attente (`domainesEnAttente`). HEPG 35 l.29 */
 export type IdDeDomaineDuLancement = string;
 /** Un cap offert aux poussées au choix du sort en attente (`capsDePousseeEnAttente`). VDM 06 l.427 */
@@ -211,6 +220,8 @@ export type IdDOffreDeCargaison = string;
 export type IdDeDepot = string;
 /** Un sort du catalogue (`spells.json`). */
 export type IdDeSort = string;
+/** Un Domaine de Magie du catalogue (`domains.json`). */
+export type IdDeDomaine = string;
 /** Un sort à apprendre : son id, ou sa clé sous le Domaine où un héros le retiendrait (`cleDuSortAApprendre`). HEPG 35 l.27 */
 export type IdDeSortAApprendre = string;
 /** Une préparation d'un objet que le jeu connaît (`preparationSchema`). MSRC 04 l.77-93 */
@@ -393,7 +404,7 @@ const indexe = <T>(xs: readonly T[], cle: (x: T) => string, nommer: (x: T) => st
 const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.compagnies.flatMap((c) => echoppesDuLieu(s, c.id));
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
-const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
+const designationDeCollection = (cle: 'pregens' | 'spells' | 'domains' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
   'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille' | 'accords' | 'factions'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
@@ -568,6 +579,11 @@ export const DESIGNATIONS = {
     lire: (s) => ids(choixDeCiblesEnAttente(s)),
     nom: (s) => parLabel(choixDeCiblesEnAttente(s)),
   },
+  IdDOptionDuSort: {
+    mot: 'id d’option du sort',
+    lire: (s) => ids(optionsDuSortEnAttente(s)),
+    nom: (s) => parLabel(optionsDuSortEnAttente(s)),
+  },
   IdDeDomaineDuLancement: {
     mot: 'id de Domaine du lancement',
     lire: (s) => ids(domainesEnAttente(s)),
@@ -642,6 +658,7 @@ export const DESIGNATIONS = {
     ),
   },
   IdDeSort: { mot: 'id de sort', ...designationDeCollection('spells') },
+  IdDeDomaine: { mot: 'id de Domaine', ...designationDeCollection('domains') },
   IdDeSortAApprendre: {
     mot: 'clé de sort à apprendre',
     lire: (s) => sansDoublon([...ids(collectionDuCatalogue('spells', catalogueDu(s))), ...porteursDAvancement(s).flatMap((h) => learnableSpells(h, catalogueDu(s), maitreDuPorteur(s, h.id)).map(cleDuSortAApprendre))]),

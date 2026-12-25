@@ -67,6 +67,7 @@ import {
   cibleBrute,
   sansCibleMesuree,
   cibleDe,
+  forcerSansDe,
   relancer,
   jeterLeDe,
   avecLaSourceDuPorteur,
@@ -1024,6 +1025,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   };
   /** Le flux offre « +1 DR » sur ce slot (lentille, ou `bonus` sans garde ou dont la garde l'admet). */
   const bonusOffert = (slot: Slot): boolean => !!L || (!!spec.bonus && (!spec.bonus.guard || spec.bonus.guard(slot)));
+  /** Le forçage `fn` du slot, son Test neuf si aucun dé ne l'a jugé (`forcerSansDe`). LDB 17 l.68 */
+  const forcerLeJet = <T>(s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, fn: () => T): T => (spec.rolled(slot, s) ? fn() : forcerSansDe(fn));
   /** Force le slot `pid` par la Résilience, sans juger sa fenêtre : son appelant l'a jugée (`fermetureDuForcage`). Vrai
    *  quand un point est dépensé. */
   const forcer = (get: Get, set: Set, pid?: string): boolean => {
@@ -1046,7 +1049,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         }
       : () => spec.resolve(s, loc.slot, actor, get, {}, p);
     const reserve = garanti(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)).forcerLaReussite?.reserve, actor.id, 'réserve du forçage');
-    return opForceSuccess(actor, reserve, () => auChefDeGuerre(get, loc.slot, actor, resolveForced), get, set, loc.commit);
+    return opForceSuccess(actor, reserve, () => auChefDeGuerre(get, loc.slot, actor, () => forcerLeJet(s, loc.slot, resolveForced)), get, set, loc.commit);
   };
   const handlers: RollFlowHandlers = {
     fermetures(get, pid) {
@@ -1246,9 +1249,9 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const { de, sl } = offre;
       const cur = L?.actorTR(loc.slot);
       // Le jet POSÉ fait foi (`lensDieTarget`) : `dieTarget` s'éteint sur un Test réussi.
-      const patch = auChefDeGuerre(get, loc.slot, actor, () => (L
+      const patch = auChefDeGuerre(get, loc.slot, actor, () => forcerLeJet(s, loc.slot, () => (L
         ? L.applyRoll(s, loc.slot, actor!, get, deciderLeTest(jetDuSlot(s, actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), lensDieTarget(loc.slot, actor, s) ?? cibleDuTest(0), { issue, sl }, cur?.base), p)
-        : spec.resolve(s, loc.slot, actor, get, { decidee: { issue, sl } }, p)));
+        : spec.resolve(s, loc.slot, actor, get, { decidee: { issue, sl } }, p))));
       if (patch && loc.commit({ ...patch, decidee: { issue, de } }, { touch: true, ...(de ? { depense: () => prendreLUsageDeSeance(actor!, de) } : {}) }) && de) journaliser(get, set, [entreeDUsage(actor!, de)], 'information', { actorId: actor!.id });
     },
     annuler(get, set) {

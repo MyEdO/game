@@ -42,7 +42,7 @@ const OBJETS = [
 ];
 const avecLesObjets = (coeur: '4e' | '5e') => {
   const livre = livreDe(coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc());
-  return catalogueDeTest({ ...livre, coeur, 'trappings.json': [...(livre['trappings.json'] ?? []), ...OBJETS] });
+  return catalogueDeTest({ ...livre, 'trappings.json': [...(livre['trappings.json'] ?? []), ...OBJETS] });
 };
 
 describe.each(['4e', '5e'] as const)('le remède administré, cœur %s', (coeur) => {
