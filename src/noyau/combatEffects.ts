@@ -1772,7 +1772,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
-  sort: [{ on: 'target', label: 'La cible' }, { on: 'caster', label: 'Le lanceur' }, { on: 'ciblesDuSort', label: libelleDeValeur(cibleDeFeuilleSchema, 'ciblesDuSort') }],
+  sort: [{ on: 'target', label: 'La cible' }, { on: 'caster', label: 'Le lanceur' }, { on: 'ciblesDuSort', label: libelleDeValeur(cibleDeFeuilleSchema, 'ciblesDuSort') }, { on: 'navire', label: libelleDeValeur(cibleDeFeuilleSchema, 'navire') }],
   declenche: [{ on: 'target', label: 'La cible du déclencheur' }, { on: 'caster', label: 'Le porteur' }, { on: 'compagnonsTemoins', label: libelleDeValeur(cibleDeFeuilleSchema, 'compagnonsTemoins') }],
   critique: [{ on: 'target', label: 'La victime' }],
   maladie: [{ on: 'target', label: 'Le malade' }],

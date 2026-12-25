@@ -8482,6 +8482,7 @@ export const fr = {
   'codex.op.attenuationSubie': "annule les Dégâts qu'il subit",
   'codex.op.attenuationSubie.magie': ' (sauf attaques magiques)',
   'codex.op.attenuationSubie.degats': 'réduit de {n} les Dégâts de toute attaque subie',
+  'codex.op.attenuationSubie.degatsEnPlus': 'augmente de {n} les Dégâts de toute attaque subie',
   'codex.op.attenuationSubie.degats.distanceOuSort': 'réduit de {n} les Dégâts des attaques à distance et des Sorts subis',
   'codex.op.attenuationSubie.degats.type': 'réduit de {n} les Dégâts subis de ce Type : {type}',
   'codex.op.attenuationSubie.plafond': 'ne perd jamais plus de {n} Blessures à la fois',

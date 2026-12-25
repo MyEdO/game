@@ -60,11 +60,12 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'freeReroll': case 'reserveDeChance': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
     case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'assiseFerme': case 'deathWard': case 'ranimer': case 'retirerLIvresse': case 'consacrerLeCorps': case 'conditionWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'parerLesTirs': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
-    case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
+    case 'lifeSteal': case 'grantFreeAttack': case 'removePsychTrait':
     case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle': case 'inapercu': case 'percer': case 'regardDepuis':
     case 'grantCareerSkill': case 'grantCareerTalent': case 'fuiteSansRiposte': case 'reportDesBlessures': case 'disponibiliteAuTroc': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'dissipeParForceMentale': case 'dissipationSansPortee': case 'imposeLeDe': case 'maladresseEvitable': case 'blessuresContreDR': case 'statutAuxTests': case 'statutDouble': case 'disponibilite': case 'reussiteDOffice': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti': case 'issueDeSeance':
       return true;
     case 'issueDuTest': return issueFavorable(op);
+    case 'mitigateIncoming': return op.mode !== 'degats' || op.amount > 0;
     case 'augmentWeapon': return !degradeLArme(op);
     case 'tantQue': return op.passive.length > 0 && op.passive.every((o) => opIsBeneficial(o, cat));
     case 'confereDesQualites': return op.qualites.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
@@ -122,6 +123,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;
     case 'testMod': return montantSigne({ amount: op.amount }, cat) < 0;
     case 'diseaseTestMod': return op.amount < 0;
+    case 'mitigateIncoming': return op.mode === 'degats' && op.amount < 0;
     case 'gainResource': return montantSigne(op, cat) < 0;
     case 'ap': return montantSigne({ amount: op.amount }, cat) < 0;
     case 'castPenalty': return (op.mod ?? 0) < 0 || op.blocked === true || op.maxZeroDR === true;

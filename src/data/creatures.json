@@ -125738,5 +125738,71 @@
       "maison": "Ver né d’un Sort : jamais rencontré au hasard."
     },
     "sansRecolte": "De la magie : le ver ne laisse aucun reste (VDM 11 l.509)."
+  },
+  {
+    "id": "albatros-de-manann",
+    "type": "creatures",
+    "label": "Albatros",
+    "title": null,
+    "folder": "Créatures magiques (Mer des Griffes)",
+    "char": {
+      "M": 2,
+      "capacite-de-combat": 15,
+      "capacite-de-tir": null,
+      "force": 5,
+      "endurance": 15,
+      "initiative": 25,
+      "agilite": 40,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 20,
+      "sociabilite": 10,
+      "B": 3
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 0,
+        "natural": true
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "nerveux"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "vol",
+        "value": 100
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 87,
+      "note": "MDG 10 l.250"
+    },
+    "appearance": {
+      "species": "pigeon"
+    },
+    "grantGroups": [
+      "bete"
+    ],
+    "sansRecolte": "Oiseau sacré de Manann, qu’un Miracle envoie (MDG 10 l.250).",
+    "milieux": [
+      "mer",
+      "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Oiseau de haute mer (MDG 10 l.250)."
+    }
   }
 ]

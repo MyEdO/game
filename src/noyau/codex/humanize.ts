@@ -1554,7 +1554,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return t(perte ? 'codex.op.bonusDeBF.perd' : 'codex.op.bonusDeBF', { n });
     }
     case 'attackKeyword': return t('codex.op.motCleDAttaque');
-    case 'mitigateIncoming': return o.mode === 'degats' ? `${t(o.contre ? 'codex.op.attenuationSubie.degats.distanceOuSort' : o.typeDeDegats ? 'codex.op.attenuationSubie.degats.type' : 'codex.op.attenuationSubie.degats', { n: o.amount, type: o.typeDeDegats ? refLabel('damageTypes', o.typeDeDegats, undefined, cat) : '' })}${o.coupNulSansBlessure ? t('codex.op.attenuationSubie.coupSansDegats') : ''}`
+    case 'mitigateIncoming': return o.mode === 'degats' ? `${t(o.contre ? 'codex.op.attenuationSubie.degats.distanceOuSort' : o.typeDeDegats ? 'codex.op.attenuationSubie.degats.type' : o.amount < 0 ? 'codex.op.attenuationSubie.degatsEnPlus' : 'codex.op.attenuationSubie.degats', { n: Math.abs(o.amount), type: o.typeDeDegats ? refLabel('damageTypes', o.typeDeDegats, undefined, cat) : '' })}${o.coupNulSansBlessure ? t('codex.op.attenuationSubie.coupSansDegats') : ''}`
       : o.mode === 'blessures' ? t('codex.op.attenuationSubie.blessures', { de: formatDice(o.dice) })
       : o.mode === 'plafond' ? t('codex.op.attenuationSubie.plafond', { n: o.blessures })
       : o.mode === 'diviser' ? t('codex.op.attenuationSubie.creature', { n: o.par, nom: refLabel('groups', { id: o.groupe.id }, undefined, cat) })

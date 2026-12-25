@@ -10217,8 +10217,27 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Bénédiction de l'albatros : Tant que l'albatros est présent, le navire ne peut pas couler, quelle que soit la quantité de Dégâts qu'il subit."
+                  "op": "conditionWard",
+                  "etats": [
+                    "naufrage"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "albatros-de-manann"
+                  },
+                  "count": 1,
+                  "camp": "lanceur"
                 },
                 {
                   "op": "narrative",
@@ -10286,8 +10305,15 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Contre-courants : Le bateau subit –1 M et –1 DR sur sa caractéristique Man."
+                  "op": "moveMod",
+                  "mod": -1
+                },
+                {
+                  "op": "skillDRBonus",
+                  "testType": {
+                    "id": "manoeuvre"
+                  },
+                  "bonus": -1
                 }
               ]
             }
@@ -10310,8 +10336,30 @@
               "on": "target",
               "ops": [
                 {
+                  "op": "aura",
+                  "rangeMeters": 0,
+                  "affects": "allies",
+                  "groupes": [
+                    "chaos",
+                    "cultiste",
+                    "mutants",
+                    "stromfelsien",
+                    "peau-verte",
+                    "skaven",
+                    "homme-bete",
+                    "demon"
+                  ],
+                  "passive": [
+                    {
+                      "op": "mitigateIncoming",
+                      "mode": "degats",
+                      "amount": -2
+                    }
+                  ]
+                },
+                {
                   "op": "narrative",
-                  "text": "Malédiction de la mer : Si l'équipage du navire ciblé est composé d'êtres qui ne méritent pas le respect de Manann (des suivants du Chaos, des adorateurs de Stromfels, des orcs et des gobelins, des skavens ou des membres d'équipage dont le score d'Humeur de Manann est négatif), il subit une malédiction. Ajoutez 2 aux Dégâts de tous les coups reçus par l'équipage tant que le Miracle fait effet."
+                  "text": "Malédiction de la mer : des membres d'équipage dont le score d'Humeur de Manann est négatif"
                 }
               ]
             }
@@ -10331,7 +10379,29 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "navire",
+              "ops": [
+                {
+                  "op": "jauge",
+                  "jauge": {
+                    "id": "humeur-de-manann"
+                  },
+                  "delta": {
+                    "sign": 1,
+                    "dice": {
+                      "n": 2,
+                      "sides": 10
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
               "ops": [
                 {
                   "op": "narrative",
@@ -10339,7 +10409,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "Navigation bénie : Son Humeur s'améliore de 2d10, –1 par Point de Péché que vous avez actuellement."
+                  "text": "Navigation bénie : –1 par Point de Péché que vous avez actuellement."
                 }
               ]
             }
@@ -10362,8 +10432,55 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Repousser une créature marine : Pendant toute la durée du Miracle, la créature n'effectue aucune action hostile si elle ne subit ni Dégâts ni États nuisibles."
+                  "op": "restriction",
+                  "gating": {
+                    "interdit": [
+                      "all"
+                    ]
+                  }
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onWoundLoss",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "repousser-une-creature-marine"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onGainCondition",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "repousser-une-creature-marine"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -10410,8 +10527,14 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Flairer le sang : Vous pouvez suivre la piste du blessé sur la terre comme sur l'eau en réussissant un Test de **Pistage Facile (+40)**."
+                  "op": "testMod",
+                  "amount": 40,
+                  "skills": [
+                    {
+                      "id": "pistage"
+                    }
+                  ],
+                  "contexte": "pisteDeBlesse"
                 }
               ]
             }
@@ -10434,8 +10557,10 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Lame de fond : La vague est considérée comme ayant un IC de 15 (voir *Indice de Collision* page 111)."
+                  "op": "wounds",
+                  "amount": 15,
+                  "ignoreTB": false,
+                  "ignoreAP": false
                 }
               ]
             }
@@ -10482,8 +10607,15 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Sacrifice à Stromfels : Doublez l'Indice de Voie d'eau du navire ciblé (voir page 117)."
+                  "op": "condition",
+                  "id": {
+                    "id": "voie-d-eau"
+                  },
+                  "value": {
+                    "surLaCible": {
+                      "condition": "voie-d-eau"
+                    }
+                  }
                 }
               ]
             }
@@ -10506,8 +10638,8 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Vents de tempête : Augmentez l'intensité du vent d'un cran pendant toute la durée du Miracle (voir page 107). La direction du vent n'est pas affectée."
+                  "op": "vent",
+                  "cran": 1
                 }
               ]
             }
@@ -10530,8 +10662,15 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Bourbier vivant : Tant qu'il est pris dans le bourbier, le bateau subit -2 à sa Caractéristique de Mouvement et ajuste sa Caractéristique de Manœuvre de -3 DR."
+                  "op": "moveMod",
+                  "mod": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "testType": {
+                    "id": "manoeuvre"
+                  },
+                  "bonus": -3
                 },
                 {
                   "op": "narrative",
@@ -10606,8 +10745,10 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Mer d'huile : L'effet Calme plat du tableau Effet du vent (voir page 107) s'applique pendant toute la durée du Sort."
+                  "op": "vent",
+                  "force": {
+                    "id": "calme-plat"
+                  }
                 }
               ]
             }
@@ -10630,8 +10771,11 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Solution de tir optimal de Niezlib : Pendant toute la durée du Sort, les Tests effectués pour tirer avec un canon bénéficient de +1 DR."
+                  "op": "skillDRBonus",
+                  "testType": {
+                    "id": "batterie"
+                  },
+                  "bonus": 1
                 }
               ]
             }
@@ -21987,8 +22131,67 @@
                     "bonus": -2
                   },
                   {
-                    "op": "narrative",
-                    "text": "the target suffers –2 SL to any Language (Magick) or Channelling Tests made to cast spells from the Lores of Witchcraft, Necromancy, Daemonology, or any Chaos Lore for the duration."
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "domaine": {
+                      "id": "ruine"
+                    },
+                    "bonus": -2
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "domaine": {
+                      "id": "peste"
+                    },
+                    "bonus": -2
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "domaine": {
+                      "id": "ruse"
+                    },
+                    "bonus": -2
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "focalisation"
+                    },
+                    "domaine": {
+                      "id": "ruine"
+                    },
+                    "bonus": -2
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "focalisation"
+                    },
+                    "domaine": {
+                      "id": "peste"
+                    },
+                    "bonus": -2
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "focalisation"
+                    },
+                    "domaine": {
+                      "id": "ruse"
+                    },
+                    "bonus": -2
                   }
                 ]
               }
