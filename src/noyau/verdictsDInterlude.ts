@@ -54,8 +54,8 @@ import { levelsForCareer, ligneDuHeros, niveauVise, premierNiveau, type NiveauDe
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import {
   niveauNeuf,
-  passageOuvert,
   secretFerme,
+  passageOuvert,
 } from '../engine/advancement';
 import { genreDArtefactDe, prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { demasqueLeFaux } from '../engine/fauxEtMorts';

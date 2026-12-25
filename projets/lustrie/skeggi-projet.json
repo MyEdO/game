@@ -595,7 +595,7 @@
         "roublards"
        ]
       },
-      "texte": "Vous avez vu l’homme prendre le sac. C’était bien fait, d’ailleurs."
+      "desc": "Vous avez vu l’homme prendre le sac. C’était bien fait, d’ailleurs."
      },
      {
       "when": {
@@ -604,7 +604,7 @@
         "guerriers"
        ]
       },
-      "texte": "Vous avez toujours votre arme. Les gens s’en aperçoivent et s’écartent un peu."
+      "desc": "Vous avez toujours votre arme. Les gens s’en aperçoivent et s’écartent un peu."
      },
      {
       "when": {
@@ -613,7 +613,7 @@
         "lettres"
        ]
       },
-      "texte": "Tous vos livres sont dans ce sac."
+      "desc": "Tous vos livres sont dans ce sac."
      },
      {
       "when": {
@@ -623,13 +623,13 @@
         "cotiers"
        ]
       },
-      "texte": "Trois mois de mer sans rien perdre, et on vous prend votre sac le premier jour à terre."
+      "desc": "Trois mois de mer sans rien perdre, et on vous prend votre sac le premier jour à terre."
      },
      {
       "when": {
        "kind": "always"
       },
-      "texte": "Personne ne vous connaît, ici. Vous pouvez tout recommencer."
+      "desc": "Personne ne vous connaît, ici. Vous pouvez tout recommencer."
      }
     ],
     "flow": {
@@ -667,7 +667,7 @@
         "cotiers"
        ]
       },
-      "texte": "Vous étiez sur le pont. Un navire noir a surgi de la brume, votre capitaine a voulu l’éviter, et il a touché le récif."
+      "desc": "Vous étiez sur le pont. Un navire noir a surgi de la brume, votre capitaine a voulu l’éviter, et il a touché le récif."
      },
      {
       "when": {
@@ -677,7 +677,7 @@
         "courtisans"
        ]
       },
-      "texte": "Votre nom est gravé dans le couvercle du coffre."
+      "desc": "Votre nom est gravé dans le couvercle du coffre."
      },
      {
       "when": {
@@ -686,13 +686,13 @@
         "guerriers"
        ]
       },
-      "texte": "Vous avez nagé toute la nuit sans lâcher votre arme."
+      "desc": "Vous avez nagé toute la nuit sans lâcher votre arme."
      },
      {
       "when": {
        "kind": "always"
       },
-      "texte": "Vous êtes en vie. C’est plus que les autres."
+      "desc": "Vous êtes en vie. C’est plus que les autres."
      }
     ],
     "flow": {
@@ -761,7 +761,7 @@
         "guerriers"
        ]
       },
-      "texte": "Vous avez déjà monté la garde sur la palissade, un hiver."
+      "desc": "Vous avez déjà monté la garde sur la palissade, un hiver."
      },
      {
       "when": {
@@ -770,7 +770,7 @@
         "roublards"
        ]
       },
-      "texte": "Vous avez vidé le coffre de Hallvard l’an dernier. Il s’en doute, mais il n’a pas de preuve."
+      "desc": "Vous avez vidé le coffre de Hallvard l’an dernier. Il s’en doute, mais il n’a pas de preuve."
      },
      {
       "when": {
@@ -780,13 +780,13 @@
         "cotiers"
        ]
       },
-      "texte": "Quand vous étiez enfant, vous regardiez les autres grimper le Scarp."
+      "desc": "Quand vous étiez enfant, vous regardiez les autres grimper le Scarp."
      },
      {
       "when": {
        "kind": "always"
       },
-      "texte": "Tout le monde connaît votre nom, ici. C’est le nom d’une famille pauvre."
+      "desc": "Tout le monde connaît votre nom, ici. C’est le nom d’une famille pauvre."
      }
     ],
     "flow": {
@@ -858,7 +858,7 @@
         }
        ]
       },
-      "texte": "Vous avez prié pour comprendre. Votre dieu ne vous a pas répondu."
+      "desc": "Vous avez prié pour comprendre. Votre dieu ne vous a pas répondu."
      },
      {
       "when": {
@@ -890,7 +890,7 @@
         }
        ]
       },
-      "texte": "Ce n’est pas de la magie que vous connaissez. Vous avez vérifié."
+      "desc": "Ce n’est pas de la magie que vous connaissez. Vous avez vérifié."
      },
      {
       "when": {
@@ -918,13 +918,13 @@
         }
        ]
       },
-      "texte": "Vous vendez de fausses visions depuis des années. Celle-ci est vraie, et elle vous fait peur."
+      "desc": "Vous vendez de fausses visions depuis des années. Celle-ci est vraie, et elle vous fait peur."
      },
      {
       "when": {
        "kind": "always"
       },
-      "texte": "Vous n’êtes ni prêtre ni devin. Ce départ est plus dangereux que les autres : ce rêve peut laisser des traces."
+      "desc": "Vous n’êtes ni prêtre ni devin. Ce départ est plus dangereux que les autres : ce rêve peut laisser des traces."
      }
     ],
     "flow": {
@@ -991,7 +991,7 @@
         }
        ]
       },
-      "texte": "Vous aviez repéré la cachette dès le premier jour."
+      "desc": "Vous aviez repéré la cachette dès le premier jour."
      },
      {
       "when": {
@@ -1001,13 +1001,13 @@
         "cotiers"
        ]
       },
-      "texte": "Un marin ne dénonce pas ceux qui sont à bord. Mais le guet paie bien."
+      "desc": "Un marin ne dénonce pas ceux qui sont à bord. Mais le guet paie bien."
      },
      {
       "when": {
        "kind": "always"
       },
-      "texte": "Ce ne sont pas vos affaires. Mais on va vous poser la question."
+      "desc": "Ce ne sont pas vos affaires. Mais on va vous poser la question."
      }
     ],
     "flow": {

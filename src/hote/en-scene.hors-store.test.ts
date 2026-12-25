@@ -18,6 +18,7 @@ import { departVers } from '../noyau/tourDeCampagne';
 import { avecLaPosition } from '../noyau/compagnies';
 import { ecrireActeur } from '../noyau/monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { chebyshev } from '../engine/grid';
 import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { plateauEnVue } from './projection';
@@ -62,7 +63,7 @@ const AMBITION = (id: string): Ambition => ({
   etapes: [{ id: `${id}-fin`, desc: 'La fin.', quand: { kind: 'flag', expr: `${id}-fin` } }],
 });
 const ORIGINES = [
-  { id: 'ouverte', titre: 'Ouverte', desc: 'Le récit.', selonLePersonnage: [{ when: { kind: 'flag', expr: 'jamais' }, texte: 'Non.' }, { when: { kind: 'flag', expr: '!jamais' }, texte: 'Pour vous.' }] },
+  { id: 'ouverte', titre: 'Ouverte', desc: 'Le récit.', selonLePersonnage: [{ when: { kind: 'flag', expr: 'jamais' }, desc: 'Non.' }, { when: { kind: 'flag', expr: '!jamais' }, desc: 'Pour vous.' }] },
   { id: 'reservee', titre: 'Réservée', desc: 'Le récit.', when: { kind: 'flag', expr: 'initie' }, refus: { texte: 'Il faut être initié.' } },
 ] as unknown as Origine[];
 
@@ -131,7 +132,7 @@ describe('les sorties de la scène', () => {
       for (const y of [1, 2, 3, 4]) port.entities.push({ id: `tonneau-${y}`, kind: 'prop', pos: { x: 6, y }, decor: { id: 'tonneau' } } as SceneEntity);
     });
     const [{ pos }] = sorties(banc);
-    expect(banc.getState().scene!.entities.some((e) => Math.max(Math.abs(e.pos.x - pos.x), Math.abs(e.pos.y - pos.y)) <= 1 && e.kind === 'prop'), JSON.stringify(pos)).toBe(false);
+    expect(banc.getState().scene!.entities.some((e) => chebyshev(e.pos, pos) <= 1 && e.kind === 'prop'), JSON.stringify(pos)).toBe(false);
   });
 
   it('le groupe qui rejoint la scène d’un lieu y entre du côté du lieu dont il vient', () => {

@@ -45,6 +45,8 @@ import { contenu, partie } from '../skeggi';
 const [campagne] = contenu.campagnes;
 const CATALOGUE = catalogueDeLaPartie(contenu.scenarios);
 const [PLAYA, STOCKADE, PAHUAX] = ['playa', 'stockade', 'pahuax'];
+/** Où il quitte son employeur, sa prise en poche, avant que la cité-temple ne la reprenne à la compagnie : le campement du bout de la piste, sinon la Playa. */
+const ESCALES = ['cast-away', PLAYA];
 const EMPLOYEUR = 'defricheurs-du-cap';
 /** Le contrat que la prise faite à la cité-temple ouvre au Stockade. */
 const CONTRAT = 'garde';
@@ -120,13 +122,8 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
     /** Le pilleur de nouveau à son compte : les siens sont morts ou l'ont laissé. */
     const seul = () => etat().compagnieDuGroupe !== employeur && reserveDuHeros(etat(), h)?.compagnie !== employeur && !(r.affaire && 'visite' in r.affaire);
     const debout = () => { const { heros } = placeDuHeros(etat(), h)!; return !isOutOfAction(heros, etat().catalogue); };
-    for (let visites = 0, aPahuax = false; !aPahuax || !butin(); visites++) {
-      if (visites === EXPEDITIONS) throw new Error('aucun butin de l’expédition');
-      for (let n = 0; n < TOURS && !r.affaire && !seul(); n++) tour();
-      if (seul()) break;
-      if (!r.affaire || !('visite' in r.affaire)) throw new Error('aucune visite');
-      const ici = r.affaire.visite === PAHUAX;
-      aPahuax ||= ici;
+    /** La visite ouverte, jouée et rendue ; à Pahuax (`ici`), il y fouille. */
+    const visiter = (ici: boolean) => {
       jouer('entrerAuSite');
       for (;;) {
         const [suite] = ouverts([...poursuitesEnVue(etat()), ...(ici ? fouillesDuPilleur() : [])]);
@@ -135,9 +132,21 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
       }
       jouer('quitterLeSite');
       jouer(RENDRE_LA_VISITE);
+    };
+    for (let visites = 0, aPahuax = false; !aPahuax || !butin(); visites++) {
+      if (visites === EXPEDITIONS) throw new Error('aucun butin de l’expédition');
+      for (let n = 0; n < TOURS && !r.affaire && !seul(); n++) tour();
+      if (seul()) break;
+      if (!r.affaire || !('visite' in r.affaire)) throw new Error('aucune visite');
+      const ici = r.affaire.visite === PAHUAX;
+      aPahuax ||= ici;
+      visiter(ici);
     }
     if (!seul()) {
-      for (let n = 0; n < TOURS && !seul() && !(debout() && compagnieParId(etat(), employeur)?.position?.lieu === PLAYA); n++) tour();
+      for (let n = 0; n < TOURS && !seul() && !(debout() && ESCALES.includes(compagnieParId(etat(), employeur)?.position?.lieu ?? '')); n++) {
+        if (r.affaire && 'visite' in r.affaire) visiter(r.affaire.visite === PAHUAX);
+        else tour();
+      }
       if (!seul()) jouer('changerDeCompagnie', h, etat().compagnieDuGroupe);
     }
     for (let n = 0; n < TOURS && !membresDebout(etat(), etat().compagnieDuGroupe).length; n++) tour();

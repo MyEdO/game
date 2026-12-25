@@ -20,7 +20,7 @@ export const sousTitreDOrigineSchema = structureDuDomaine(
 
 /** Ce qu'une origine devient pour le personnage que `when` reconnaît. */
 export const varianteDOrigineSchema = structureDuDomaine(
-  proseNommee(nommerChamps(z.strictObject({ when: conditionCondCtxSchema }), { when: { label: 'condition' } }), 'narratif.origines[].selonLePersonnage[].texte'),
+  proseNommee(nommerChamps(z.strictObject({ when: conditionCondCtxSchema }), { when: { label: 'condition' } }), 'narratif.origines[].selonLePersonnage[].desc'),
   { raison: 'le récit d’une origine selon le personnage, que seul le récit d’une campagne compose', ticket: 7827 },
 );
 

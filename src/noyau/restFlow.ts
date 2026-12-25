@@ -769,7 +769,8 @@ function effectuerLEntretienDeLaNuitReglee(
   const contagion = [...exposition];
   const deferred: DeferredUpkeepTest[] = [];
   const camps: BuiltCascadeStep[] = [];
-  runDailyUpkeep(get, set, { ...couvert, reposDepuis: pas.debut, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
+  const jeuneurs = new Set(get().party.filter((h) => p.perHero[h.id]?.food === 'rien' && foodOptions(p, get().party).includes('ration')).map((h) => h.id));
+  runDailyUpkeep(get, set, { ...couvert, jeuneurs, reposDepuis: pas.debut, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
     // Le camp de cette aube se joue après le sommeil (`construireLesEtapesDeLaNuitReglee`).
     onCamp: (campeurs, day) => { if (day !== dayIndex(pas.fin)) camps.push(...etapesDuCampDuGroupe(get, campeurs, day)); } });
   const s = get();
@@ -1198,7 +1199,7 @@ function dormir(get: Get, set: Set): void {
     const cfg = p.perHero[h.id];
     if (!cfg || h.dead) continue;
     repas.push(...servirLaPitance(h, cfg.food));
-    // 'ration' : consommée par l'entretien quotidien (#T3) ; 'rien' : la Faim suivra son cours.
+    // La ration se consomme à l'entretien quotidien ; qui n'en veut pas y jeûne (`runDailyUpkeep`, `jeuneurs`).
     extraContagion.push(...contagionsDesCouchages(p, cfg, h, dayIndex(get().gameTime), s.catalogue));
   }
   if (repas.length) get().ecrireAuJournal(repas);

@@ -757,7 +757,8 @@ export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[
 /** Livre chaque ligne de `lignes` à son destinataire (`destinataires`, par `uid` de ligne ; défaut : le premier du groupe,
  *  `choisirHeros`), dans l'ordre des lignes. Une ligne `transfert` change son lot de porteur par le cœur de
  *  `transmettreLObjet` (`patchDuTransfert`), son porteur écrit s'il est encore en jeu ; une
- *  ligne `effect` donne son objet (`remettreLeDon`) ; le journal les dit de `titre`. Dépouiller un mort est une profanation (`chatierLeProfanateur`). */
+ *  ligne `effect` donne son objet (`remettreLeDon`) ; le journal les dit de `titre`. Dépouiller un mort est une profanation
+ *  (`chatierLeProfanateur`). */
 export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], destinataires: Readonly<Record<string, string>> = {}, titre: string = t('fenetre.butin')): void {
   const parReceveur = new Map<string, { receveur: Combatant; transferts: NonNullable<LootGear['transfert']>[] }>();
   for (const g of lignes) {

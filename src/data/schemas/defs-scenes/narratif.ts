@@ -227,7 +227,7 @@ const formeNarratif = nommerChamps(z.strictObject({
   origines: listeCle(origineSchema, 'id'),
   clotures: listeCle(clotureSchema, 'id'),
   ouverture: ouvertureSchema.optional(),
-  recits: listeCle(recitDeRangeeSchema, 'rangee').optional(),
+  recits: listeCle(recitDeRangeeSchema, { nom: 'rangée', de: (r) => r.rangee }).optional(),
   ecartes: listeCle(ecartSchema, 'entree').optional(),
 }), { affaires: { label: "affaires" }, indices: { label: "indices" }, presetsPnj: { label: "PNJ précomposés" }, objets: { label: "objets" , texte: { regime: "atelier",usage: "objets embarqués au profil fixe"} }, documents: { label: "documents" }, etats: { label: "états de campagne" }, ambitions: { label: "Ambitions" }, origines: { label: "origines" }, clotures: { label: "fins de la campagne" }, ouverture: { label: "ouverture" }, recits: { label: "récits des rencontres" }, ecartes: { label: "écarts" } });
 

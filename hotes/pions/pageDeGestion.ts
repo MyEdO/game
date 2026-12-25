@@ -137,7 +137,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (combatOuvert()) return fermerLeCombat();
     if (!pause.hidden) return void (ev.preventDefault(), poserLaPause(false));
     if (!(ev.target as Element).closest('input, textarea, select')) {
-      const fermer = [...racine.querySelectorAll<HTMLElement>('[data-a="fermer-panneau"], [data-piece="fermer"], [data-geste="scene"]')].find((b) => !b.closest('[hidden]'));
+      const visible = (motif: string) => [...racine.querySelectorAll<HTMLElement>(motif)].find((b) => !b.closest('[hidden]'));
+      const fermer = visible('[data-a="fermer-panneau"], [data-piece="fermer"]') ?? visible('[data-geste="scene"]');
       if (!fermer) return;
       ev.preventDefault();
       fermer.click();

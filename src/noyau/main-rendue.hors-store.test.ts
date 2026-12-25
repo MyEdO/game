@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vites
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from '../hote/partie';
-import { auSiege } from '../hote/geste.testkit';
+import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { draineCascade } from './cascade.testkit';
@@ -42,8 +42,8 @@ const vers = (route: number, lieu: string): OrdreDeCampagne => ({ verbe: 'deplac
 /** Le tour résolu depuis l'écran du lieu, sa séquence drainée. */
 function resoudre(o: PartieAuGroupe): void {
   if (!o.partie.etat().lieuOuvert) o.partie.etat().ouvrirLeLieu();
-  auSiege(o, 'resoudreLeTour');
-  draineCascade(() => o.partie.etat());
+  resoudreAuSiege(o);
+  draineLeTour(o);
 }
 function marcher(o: PartieAuGroupe, route: number, lieu: string): void {
   expect(ordonnerAuSiege(o, o.partie.etat().compagnieDuGroupe, vers(route, lieu)).issue).toBe('appliquee');

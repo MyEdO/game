@@ -2,8 +2,7 @@ import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
 import { skillAdvantageCap, combatAdvantageSkills, combatSubstitute, fearsBy } from './skillCombatApps';
-import { defenseValue, defenseModifiers, rollMeleeDefender, finishMelee, type ModLine } from './combat';
-import { skillBaseValue } from './skills';
+import { defenseValue, defenseModifiers, rollMeleeDefender, finishMelee, substitutionJetee, type ModLine } from './combat';
 import { makeRNG } from './dice';
 import { ligneDe } from './modLine.testkit';
 import { refDeRegle } from './reglesChiffrees';
@@ -74,22 +73,19 @@ describe('Applications de combat — substitution sociale (LDB 09 l.204-207, l.2
     expect([fearsBy(attacker('dresser'), defender(), 'dresser'), fearsBy(attacker(undefined), defender(), 'dresser'), fearsBy(attacker('intimider'), defender(), 'dresser')]).toEqual([true, false, false]);
   });
   it('Intimidation substitue Corps à corps face à qui a peur du personnage, quelle qu’en soit la cause (LDB 09 l.287)', () => {
-    for (const cause of [undefined, 'intimider']) expect(combatSubstitute(defender(), attacker(cause), 'defense', cat)?.skillId, String(cause)).toBe('intimidation');
-    expect(combatSubstitute(defender(), attacker(undefined), 'defense', cat)?.value).toBe(44); // F 40 + 4 Augmentations
+    for (const cause of [undefined, 'intimider']) expect(combatSubstitute(defender(), attacker(cause), 'defense', cat), String(cause)).toContainEqual({ skillId: 'intimidation', gate: 'peur' });
   });
   it('Dressage ne substitue que contre la cible à qui Dresser a instillé la peur (LDB 09 l.204-207)', () => {
     const dresseur = () => mk({ id: 'def', skills: [{ id: 'dressage', spec: 'chien', advances: 4 } as never] });
-    expect(combatSubstitute(dresseur(), attacker('dresser'), 'defense', cat)?.skillId).toBe('dressage');
-    expect(combatSubstitute(dresseur(), attacker(undefined), 'defense', cat)).toBeNull();
-    expect(combatSubstitute(dresseur(), attacker('intimider'), 'defense', cat)).toBeNull();
+    const dressage = (cause?: string) => combatSubstitute(dresseur(), attacker(cause), 'defense', cat).filter((s) => s.skillId === 'dressage');
+    expect([dressage('dresser'), dressage(undefined), dressage('intimider')]).toEqual([[{ skillId: 'dressage', gate: 'peur' }], [], []]);
   });
-  it('pas de peur, ou pas la Compétence → pas de substitution', () => {
-    expect(combatSubstitute(defender(), attacker(), 'defense', cat)).toBeNull();
-    expect(combatSubstitute(mk({ id: 'def' }), attacker(undefined), 'defense', cat)).toBeNull();
+  it('chaque Compétence ouverte est rendue ; pas de peur, aucune (LDB 09 l.204-207, l.287)', () => {
+    expect(combatSubstitute(defender(), attacker('dresser'), 'defense', cat).map((s) => s.skillId)).toEqual(['intimidation', 'dressage']);
+    expect(combatSubstitute(defender(), attacker(), 'defense', cat)).toEqual([]);
   });
-  it('la valeur de substitution == skillBaseValue (source UNIQUE offre==résolution)', () => {
-    const d = defender();
-    expect(combatSubstitute(d, attacker(undefined), 'defense', cat)!.value).toBe(skillBaseValue(d, { skill: { id: 'intimidation' } }, cat));
+  it('sans Augmentation, la Compétence de base substitue, l’avancée non (LDB 09 l.25, l.30)', () => {
+    expect(combatSubstitute(mk({ id: 'def' }), attacker('dresser'), 'defense', cat).map((s) => s.skillId)).toEqual(['intimidation']);
   });
 });
 
@@ -111,14 +107,14 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
   });
   it('finishMelee(social) : le breakdown défenseur porte le libellé, la base et l’id de la Compétence', () => {
     const def = defender(); const atk = attacker();
-    const sub = combatSubstitute(def, atk, 'defense', cat)!;
-    const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), undefined, undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, cat);
+    const sub = substitutionJetee(def, 'intimidation', cat);
+    const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), undefined, undefined, atk.weapons[0], sub, cat);
     const aRoll = { roll: 55, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false };
-    const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', {}, undefined, [], undefined, undefined, undefined, false, { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, undefined, undefined, cat);
+    const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', {}, undefined, [], undefined, undefined, undefined, false, sub, undefined, undefined, cat);
     expect(res.defenderDetail?.mode).toBe('social');
     expect(res.defenderDetail?.substituteSkillId).toBe('intimidation');
-    expect(res.defenderDetail?.label).toBe('Intimidation');
-    expect(res.defenderDetail?.base).toBe(sub.value); // = F + Augmentations d'Intimidation
+    expect(res.defenderDetail?.label).toBe('Compétence intimidation');
+    expect(res.defenderDetail?.base).toBe(44); // Force 40 + 4 Augmentations
   });
 });
 
