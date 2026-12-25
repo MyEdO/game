@@ -20,6 +20,8 @@ import { climbMovementCost } from '../engine/movement';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { t } from '../i18n';
 import type { Pt } from './monde/path';
+import type { BattleZone } from './monde/zones';
+import { surLOccupant } from './monde/zones.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -105,6 +107,38 @@ const aAgi = (id: string, de: Pt): boolean => {
   const p = g().battle!.combatants.find((c) => c.id === id)!.pos!;
   return p.x !== de.x || p.y !== de.y;
 };
+
+describe('une zone à l’arrivée prend qui y grimpe, y saute ou enjambe (LDB 47 l.15)', () => {
+  const zoneEn = (vers: Pt): BattleZone => ({ label: 'Zone (fixture)', tiles: [{ ...vers }], duration: { scale: 'permanent' }, onCross: surLOccupant({ op: 'condition', id: { id: 'assourdi' }, durationRounds: 3 } as never) } as unknown as BattleZone);
+  const poserLaZone = (vers: Pt): void => banc.setState((s) => ({ battle: { ...s.battle!, zones: [zoneEn(vers)] } }));
+  const etatsDe = (id: string) => g().battle!.combatants.find((c) => c.id === id)!.conditions.map((c) => c.id);
+  it.each(CAS)('$geste', ({ scene, de, vers, agir }) => {
+    const { H } = combat(scene(), de);
+    poserLaZone(vers);
+    agir(vers);
+    draineCascade(g);
+    expect(etatsDe(H.id)).toContain('assourdi');
+  });
+  it('escalade à Test, réussie', () => {
+    const { H } = combat(falaise({ kind: 'surface' }), foot);
+    poserLaZone(top);
+    g().franchirLArete(top, 'escalade');
+    expect(etatsDe(H.id)).not.toContain('assourdi');
+    g().jetLancer('test');
+    g().jetImposerLeResultat('test', 1);
+    g().jetValider('test');
+    draineCascade(g);
+    expect([g().battle!.combatants.find((c) => c.id === H.id)!.pos, etatsDe(H.id).includes('assourdi')]).toMatchObject([top, true]);
+  });
+  it('hors combat, une barrière refuse le geste avant son Test', () => {
+    combat(falaise({ kind: 'surface' }), foot);
+    banc.setState({ battle: null, mode: 'exploration', partyPos: foot });
+    banc.setState((s) => ({ scene: { ...s.scene!, zonesPosees: [{ ...zoneEn(top), id: 'mur', barriere: {} }] } }));
+    g().franchirLArete(top, 'escalade');
+    dit({ motif: 'horsDePas' });
+    expect([g().partyPos, g().pendingTest]).toEqual([foot, null]);
+  });
+});
 
 describe('Engagé (LDB 15 l.43-49) : les TROIS gestes refusent, et se rouvrent au Désengagement', () => {
   for (const c of CAS) {

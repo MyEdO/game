@@ -6,7 +6,11 @@
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
-import { Scene, heightAt, sansLesEntites } from './monde/scene';
+import { Scene, hauteurDe, heightAt, sansLesEntites } from './monde/scene';
+import { terrainEntree } from './monde/terrain';
+import { openWaterExposure, ouvrirChute } from './combatEffects';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { mouvementDeVol } from '../engine/encumbrance';
 import { gradeBetween } from './monde/relief';
 import {
   Pt,
@@ -28,7 +32,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
-import { chuteDe, type OpsCtx } from '../engine/ops';
+import { chuteDe, requiredTerrains, type OpsCtx } from '../engine/ops';
 import type { Applique } from '../engine/faits';
 import {
   avecLesZonesPosees,
@@ -49,8 +53,8 @@ import { trajetSubi } from './monde/lineOfSight';
 import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
-import { placerLeCouple } from './monde/spawn';
-import { casesParcourues, combatGeomOf, corpsQuiRecule, mountMovement } from './mount';
+import { placerLeCouple, terrainSousLeCorps } from './monde/spawn';
+import { casesParcourues, combatGeomOf, corpsQuiPorte, corpsQuiRecule, mountMovement } from './mount';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
@@ -313,11 +317,40 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
   return eprouvees.length > 0;
 }
 
-/** Écrit les zones en jeu (`zonesEnJeu`) : celles du combat, sinon celles que garde la scène. */
+/** Le corps qui porte `c` (`corpsQuiPorte`) peut-il voler (`mouvementDeVol`) : sans sol sous lui, il se pose au lieu de
+ *  tomber. LDB 85 l.433-435 ; CRB 115 l.108 */
+export const peutSePoser = ({ battle, catalogue }: Pick<Jeu, 'battle'> & CatalogueDeLaPartie, c: Combatant): boolean =>
+  mouvementDeVol(battle ? corpsQuiPorte(battle.combatants, c) : c, catalogue) !== null;
+
+/** Ouvre la chute de `c` sur `metres` (`ouvrirChute`), sauf quand il peut se poser (`peutSePoser`). LDB 15 l.80 */
+export function tomberOuSePoser(get: Get, set: SetFn, c: Combatant, metres: number): void {
+  if (!peutSePoser(get(), c)) ouvrirChute(get, set, c, metres);
+}
+
+/** Chacun de `corps`, à sa place `pos`, perd le sol que lui donnait la scène `avant` : il tombe de la hauteur perdue, ou s'immerge
+ *  dans le terrain infranchissable qui la remplace. LDB 15 l.80 ; MSRC 16 l.7-9 ; VDM 04 l.329 */
+export function subirLaPerteDuSol(get: Get, set: SetFn, avant: Scene, corps: readonly { c: Combatant; pos: Pt }[]): void {
+  const { scene, catalogue: cat } = get();
+  if (!scene) return;
+  const immerges: Combatant[] = [];
+  for (const { c, pos } of corps) {
+    if (c.dead) continue;
+    const perte = hauteurDe(avant, pos) - hauteurDe(scene, pos), sol = terrainSousLeCorps(scene, pos, cat);
+    if (perte > 0) tomberOuSePoser(get, set, c, perte);
+    if (sol !== terrainSousLeCorps(avant, pos, cat) && !terrainEntree(sol, cat)?.walkable && !requiredTerrains(c, cat).includes(sol)) immerges.push(c);
+  }
+  openWaterExposure(get, set, immerges, { mode: 'immersion' });
+}
+
+/** Écrit les zones en jeu (`zonesEnJeu`) : celles du combat, sinon celles que garde la scène, où le groupe que portait le sol d'une
+ *  zone retirée le perd (`subirLaPerteDuSol`). */
 export function ecrireLesZones(get: Get, set: SetFn, zones: BattleZone[]): void {
-  const { battle, scene } = get();
+  const { battle, scene, party, partyPos } = get();
   if (battle) set({ battle: { ...battle, zones } });
-  else if (scene) set({ scene: avecLesZonesPosees(scene, zones) });
+  else if (scene) {
+    set({ scene: avecLesZonesPosees(scene, zones) });
+    if (scene.zonesPosees?.some((z) => !zones.includes(z))) subirLaPerteDuSol(get, set, scene, party.map((c) => ({ c, pos: partyPos })));
+  }
 }
 
 /** Dissipe les zones que la scène garde posées à leur échéance. LDB 47 l.15 */

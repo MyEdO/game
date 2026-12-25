@@ -106,7 +106,8 @@ export function applyMutation(base: Scene, mutation: SceneMutation | undefined, 
   const assise = mutation?.seatAssignments === undefined ? {} : { seatAssignments: mutation.seatAssignments };
   const integrite = mutation?.integrite && { integrite: mutation.integrite };
   const zones = mutation?.zonesPosees && { zonesPosees: structuredClone(mutation.zonesPosees) }; // #2097
-  const out: Scene = poserLesSols({ ...sans, entities, flags, ...assise, ...integrite, ...zones }, mutation?.solsPoses ?? sans.solsPoses?.poses ?? []);
+  const sols = mutation?.solsPoses && structuredClone(mutation.solsPoses); // #2097
+  const out: Scene = poserLesSols({ ...sans, entities, flags, ...assise, ...integrite, ...zones }, sols ?? sans.solsPoses?.poses ?? []);
   return partySize === undefined ? out : { ...out, seatAssignments: pruneSeatAssignments(out, partySize, cat) };
 }
 

@@ -91,6 +91,12 @@ describe('Cible « navire »', () => {
     expect(lancer(COURANTS.id)).toMatchObject({ motif: 'conditionDeLancement' });
   });
 
+  it('à quai, la coque sans trajet ne se vise pas, et la feuille du navire se joue au navire de campagne (MDG 11 l.225)', () => {
+    banc.setState({ travelPlan: null });
+    const humeur = () => etatDeLaJauge(g().vessel!.jauges, entreeDe('jauges', 'humeur-de-manann', g().catalogue)!).score, avant = humeur();
+    expect([lancer(HUMEUR.id), humeur() - avant, lancer(VOILES.id)]).toMatchObject([null, 3, { motif: 'conditionDeLancement' }]);
+  });
+
   it('« affects » trie les coques', () => {
     expect(lancer(VOIE.id, coque().id)).toMatchObject({ motif: 'cibleAbsente' });
     expect(parserSousCatalogue(spellTargetSchema, { kind: 'navire', affects: { kind: 'navire', who: 'target' } }, g().catalogue).success).toBe(true);

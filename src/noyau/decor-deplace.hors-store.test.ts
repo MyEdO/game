@@ -42,7 +42,7 @@ function ouvrir(entities: SceneEntity[]): Banc {
   return banc;
 }
 const ou = (b: Banc, id: string) => { const e = b.getState().scene!.entities.find((x) => x.id === id)!; return [e.pos.x, e.pos.y]; };
-const lu = (b: Banc, id: string) => b.getState().battle!.combatants.find((c) => c.id === id)!;
+const lu = (b: Banc, id: string) => (b.getState().battle?.combatants ?? b.getState().party).find((c) => c.id === id)!;
 function lancer(b: Banc, cible: string, sort: { id: string }, dr = 0): void {
   const spell = b.getState().catalogue['spells.json']!.find((s) => s.id === sort.id) as SpellData;
   applyCast(b.getState, b.setState, lu(b, 'mage'), [decorVise(b.getState().scene, cible, cat)!], spell, { cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
@@ -65,6 +65,12 @@ describe('un décor visé par un Sort', () => {
     const b = ouvrir([prop('large', 8, 8, { decor: { id: large.id } })]);
     lancer(b, 'large', POUSSER);
     expect(ou(b, 'large')).toEqual([10, 8]);
+  });
+  it('hors combat, il glisse de même ; le groupe et les personnes de la scène l’arrêtent', () => {
+    const b = ouvrir([prop('libre', 5, 3), prop('retenu', 5, 8), { id: 'garde', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 7, y: 8 } } as unknown as SceneEntity]);
+    b.setState({ battle: null, mode: 'exploration', partyPos: { x: 2, y: 5 } });
+    for (const id of ['libre', 'retenu']) lancer(b, id, POUSSER);
+    expect([ou(b, 'libre'), ou(b, 'retenu')]).toEqual([[8, 3], [6, 8]]);
   });
   it('au-delà de la taille que le DR permet, rien ne bouge', () => {
     const b = ouvrir([prop('caisse', 5, 3)]);
@@ -92,7 +98,9 @@ describe('un bâtiment téléporté', () => {
     const b = ouvrir([prop('coffre', 5, 6)]), nue = b.getState().scene!;
     const dalles = nue.layers[0].tiles.map((t, i) => { const x = i % 20, y = Math.floor(i / 20); return x >= 4 && x <= 6 && y >= 4 && y <= 6 ? 'dalle' : t; });
     const walls = [{ x: 3, y: 5, side: 'E', door: true, structure: 'porte' }, { x: 4, y: 4, side: 'N' }, { x: 17, y: 8, side: 'E' }] as unknown as WallSeg[];
-    const scene = { ...nue, layers: [{ ...nue.layers[0], tiles: dalles }], walls, flags: { ...nue.flags, [doorKey(3, 5, 'E')]: true }, architecture: [{ id: 'maison', storeys: [{ id: 'z0', z: 0, parts: [{ id: 'p', foot: { x: 4, y: 4, w: 3, h: 3 } }], roomZoneIds: [] }], facades: [], masses: [] }] } as unknown as Scene;
+    const emprise = (id: string, x: number) => ({ id, style: 'maison', graine: 1, repere: { x, z: 5, angle: 0 }, contour: [{ x: x - 1, y: 4 }, { x: x + 1, y: 4 }, { x: x + 1, y: 6 }, { x: x - 1, y: 6 }] });
+    const repos = (x: number) => ({ rect: { x, y: 5, w: 1, h: 1 }, places: {} });
+    const scene = { ...nue, emprises: [emprise('sienne', 5), emprise('autre', 16)], restZones: [repos(5), repos(16)], layers: [{ ...nue.layers[0], tiles: dalles }], walls, flags: { ...nue.flags, [doorKey(3, 5, 'E')]: true }, architecture: [{ id: 'maison', storeys: [{ id: 'z0', z: 0, parts: [{ id: 'p', foot: { x: 4, y: 4, w: 3, h: 3 } }], roomZoneIds: [] }], facades: [], masses: [] }] } as unknown as Scene;
     const w = walls[0], porte = { ...structureCombatant(entreeDe('structures', 'porte', cat)!, idDeLaStructure(w), cat), pos: { x: w.x, y: w.y }, structureEdge: { x: w.x, y: w.y, side: w.side, z: 0 } } as Combatant;
     const battle = b.getState().battle!;
     b.setState({ scene, battle: { ...battle, combatants: [...battle.combatants, porte] } });
@@ -110,7 +118,10 @@ describe('un bâtiment téléporté', () => {
     expect([tileAt(s, 10, 5, 0, cat), tileAt(s, 8, 4, 0, cat), tileAt(s, 4, 4, 0, cat)]).toEqual(['dalle', 'dalle', auteur.layers[0].tiles[0]]);
     expect(s.walls?.map((w) => [w.x, w.y, w.side])).toEqual([[7, 5, 'E'], [8, 4, 'N'], [17, 8, 'E']]);
     expect([s.flags[doorKey(7, 5, 'E')], s.flags[doorKey(3, 5, 'E')], s.architecture?.[0].storeys?.[0].parts[0].foot, ou(b, 'coffre'), lu(b, 'assis').pos, !!lu(b, 'structure-7-5-E-0')]).toEqual([true, undefined, { x: 8, y: 4, w: 3, h: 3 }, [9, 6], { x: 10, y: 5 }, true]);
+    const [sienne, autre] = s.emprises!;
+    expect([sienne.contour[0], sienne.repere, autre, s.restZones!.map((z) => z.rect.x)]).toEqual([{ x: 8, y: 4 }, { x: 9, z: 5, angle: 0 }, auteur.emprises![1], [9, 16]]);
     const rendue = sceneDeLaMutation(auteur, mutationDeLaScene(s, auteur, cat), undefined, cat);
+    expect([rendue.emprises, rendue.restZones]).toEqual([s.emprises, s.restZones]);
     expect([rendue.walls, rendue.layers, rendue.architecture, rendue.flags, rendue.entities, rendue.batimentsDeplaces]).toEqual([s.walls, s.layers, s.architecture, s.flags, s.entities, s.batimentsDeplaces]);
   });
 });

@@ -313,6 +313,7 @@ import {
   maneuverEffects,
   freeAttackSourcesOf,
   jouerLIssueDuTest,
+  jouerLeDelit,
   ciblesDeLEffet,
   figerLEvenement,
   flowOffert,
@@ -527,7 +528,6 @@ import {
   incomingAttackLines,
   type Formula,
   type SortDeLIllusion,
-  requiredTerrains,
 } from '../engine/ops';
 import {
   applySummon,
@@ -1250,6 +1250,9 @@ import {
   emettreLeDeplacement,
   ancreSurLaCaseLiberee,
   reculPerturbant,
+  peutSePoser,
+  subirLaPerteDuSol,
+  tomberOuSePoser,
 } from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaTargets } from './combatArea';
@@ -1296,7 +1299,6 @@ import {
   adjacentAuMeneur,
   soutiensPossibles,
   type SignalDeSuite,
-  openWaterExposure,
 } from './combatEffects';
 import { sonParvient } from '../engine/voix';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
@@ -3118,13 +3120,14 @@ function fuiteDeLaMontureNonDressee(get: Get, set: SetFn, monture: Combatant): v
 
 /** Joue à l'ouverture de son tour le déplacement que son tour impose à `c` (`mouvementImpose`) : tout son Mouvement y passe.
  *  `errer` le mène dans une direction de la Dispersion, tirée à la porte des dés (`ouvrirLaDispersion`, `faireErrer`) ;
- *  `rejoindre`, à la case de son Mouvement la plus proche du contact de sa cible. Engagé, il ne bouge pas. LDB 15 l.43-49 ;
- *  VDM 08 l.345 ; PDTC 27 l.192 */
+ *  `rejoindre`, à la case de sa Course (`reserveDeCourse`) la plus proche du contact de sa cible. Engagé, il ne bouge pas.
+ *  LDB 15 l.43-49, l.68 ; VDM 08 l.345 ; VDM 11 l.278 ; PDTC 27 l.192 */
 function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void {
   const { battle, scene, catalogue: cat } = get();
   const impose = battle && !isOutOfAction(c, cat) ? mouvementImpose(battle, c, cat) : undefined;
   if (!battle || !scene || !c.pos || !impose || refusDeLaMontureEmportee(battle, c, cat)) return;
-  const cases = casesDuMouvement(scene, battle, c, cat);
+  const allure = impose.op.geste === 'rejoindre' ? { runBudget: reserveDeCourse(battle, c, 0, echelleDe(scene), cat).total } : {};
+  const cases = casesDuMouvement(scene, { ...battle, ...allure }, c, cat);
   const metres = movementRemaining(battle, c, echelleDe(scene), cat) * sceneMetresPerTile(scene);
   set({ battle: { ...battle, ...mouvementDonne(scene, battle, c, cat), moveSnapshot: null } });
   if (!cases.size || adversairesEngages({ active: c, battle }, cat).length) return;
@@ -3150,7 +3153,7 @@ function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void {
 }
 
 /** `c` erre de `metres` au plus dans la direction de la rangée `direction` de la Dispersion : il s'arrête à l'obstacle, à
- *  l'occupant et au bord d'une chute. VDM 08 l.345 */
+ *  l'occupant, au bord d'une chute et où son Mouvement s'épuise (`arretSurLeChemin`). VDM 08 l.345 */
 function faireErrer(get: Get, set: SetFn, c: Combatant, direction: number, metres: number): void {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene || !c.pos || isOutOfAction(c, cat)) return;
@@ -3162,9 +3165,8 @@ function faireErrer(get: Get, set: SetFn, c: Combatant, direction: number, metre
   const { chemin, chute } = pushAway(scene, { gx: dx, gy: dy }, c.pos, cases, env, cat);
   const { x, y } = c.pos;
   const pas = (chute === undefined ? chemin : chemin.slice(0, -1)).filter((p) => p.x !== x || p.y !== y);
-  const dehors = pas.findIndex((p) => !portee.has(tileKey(p.x, p.y, p.z ?? 0)));
-  const marche = dehors < 0 ? pas : pas.slice(0, dehors);
-  if (marche.length) acheverLeMouvementImpose(get, set, c, [{ ...c.pos }, ...marche]);
+  const arret = arretSurLeChemin(scene, [{ ...c.pos }, ...pas], portee, cases, env, cat);
+  if (arret && arret.chemin.length > 1) acheverLeMouvementImpose(get, set, c, arret.chemin);
 }
 
 /** Mène `c` au bout de `chemin` (`menerLeCouple`) et juge l'issue du combat que ses traversées ont pu clore. */
@@ -5262,6 +5264,7 @@ function appliquerLaTouche(
 ): AttackResult | null {
   const { critiques: decides = [], suite } = coup;
   const deferAttackerAdvantage = suite?.deferAttackerAdvantage;
+  const inconscient = hasCondition(target, COND.inconscient) ? [attacker.id, sourceDeLEtat(target, COND.inconscient)] : [];
   leverParLaTrahison(get, set, attacker, target);
   // SEAM du télégraphe (#1143) : cette fonction est l'entonnoir UNIQUE de résolution d'une attaque —
   // toutes ses sorties écrivent la ligne de journal du geste, que le bandeau prend alors. Le réticule
@@ -5503,6 +5506,11 @@ function appliquerLaTouche(
   emitCombatEvent('onAttackResolved', { get, set, battle, self: attacker, weapon, res, ...(objetDuCoup ? { objet: objetDuCoup } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}), sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, ...(maladroit ? { maladresse: true } : {}) } });
   // Le visé réagit à l'attaque, touché ou non, l'attaquant en `victim`, les faits de son arme à plat. LDB 48 l.134
   emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue) } });
+  // LDB 43 l.281
+  for (const id of new Set(inconscient)) {
+    const delinquant = inBattleId(battle, id ?? undefined);
+    if (delinquant) enfilerAuJournal(get, set, jouerLeDelit(get, set, delinquant), delinquant.id);
+  }
   // Une passe d'armes porte deux Tests : l'attaque de l'ATTAQUANT et la défense du DÉFENSEUR, chacun jouant sa propre
   // issue. Cadence-aware (`set` → héros : le FM de palier 2 en cascade ; PNJ inline). MSRC 16 l.152 ; LDB 17 l.81
   const { attackerDetail: attaque, defenderDetail: parade } = res;
@@ -5737,19 +5745,8 @@ const SUITES_DU_MODE: Readonly<Record<SuiteDuMode, (get: Get, set: SetFn, attack
   coupBas: infligerLeCoupBas,
 };
 
-/** Le corps qui porte `c` (`corpsQuiPorte`) peut-il voler (`mouvementDeVol`) : sans sol sous lui, il se pose au lieu de
- *  tomber. LDB 85 l.433-435 ; CRB 115 l.108 */
-const peutSePoser = ({ battle, catalogue }: Pick<Jeu, 'battle'> & CatalogueDeLaPartie, c: Combatant): boolean =>
-  mouvementDeVol(battle ? corpsQuiPorte(battle.combatants, c) : c, catalogue) !== null;
-
-/** Ouvre la chute de `c` sur `metres` (`ouvrirChute`), sauf quand il peut se poser (`peutSePoser`). LDB 15 l.80 */
-function tomberOuSePoser(get: Get, set: SetFn, c: Combatant, metres: number): void {
-  if (!peutSePoser(get(), c)) ouvrirChute(get, set, c, metres);
-}
-
 /** Accorde les sols de la scène aux zones en jeu (`solsDesZones`), la pose permanente `neuve` en plus, et y repose les corps dont
- *  le sol change. À la fin d'une zone, qui perd son appui tombe ; qui se trouve dans un terrain infranchissable s'y immerge.
- *  LDB 15 l.80 ; MSRC 16 l.7-9 ; VDM 04 l.329 */
+ *  le sol change ; à la fin d'une zone, ils le perdent (`subirLaPerteDuSol`). VDM 04 l.329 */
 function accorderLesSols(get: Get, set: SetFn, cause: 'pose' | 'fin', neuve?: SolPose): void {
   const { scene, battle, catalogue: cat } = get();
   if (!scene) return;
@@ -5757,18 +5754,10 @@ function accorderLesSols(get: Get, set: SetFn, cause: 'pose' | 'fin', neuve?: So
   const apres = neuve ? poserLesSols(accordee, [...(accordee.solsPoses?.poses ?? []), neuve]) : accordee;
   if (apres === scene) return;
   set({ scene: apres });
-  const immerges: Combatant[] = [];
-  for (const c of battle?.combatants ?? []) {
-    if (!c.pos || isStructure(c)) continue;
-    const perte = hauteurDe(scene, c.pos) - hauteurDe(apres, c.pos), sol = terrainSousLeCorps(apres, c.pos, cat);
-    const change = sol !== terrainSousLeCorps(scene, c.pos, cat);
-    if (!perte && !change) continue;
-    placeCombatant(c, apres, c.pos, cat);
-    if (cause === 'pose' || c.dead) continue;
-    if (perte > 0) tomberOuSePoser(get, set, c, perte);
-    if (change && !terrainEntree(sol, cat)?.walkable && !requiredTerrains(c, cat).includes(sol)) immerges.push(c);
-  }
-  openWaterExposure(get, set, immerges, { mode: 'immersion' });
+  const corps = (battle?.combatants ?? []).flatMap((c) => (c.pos && !isStructure(c) ? [{ c, pos: { ...c.pos } }] : []));
+  for (const { c, pos } of corps)
+    if (hauteurDe(scene, pos) !== hauteurDe(apres, pos) || terrainSousLeCorps(scene, pos, cat) !== terrainSousLeCorps(apres, pos, cat)) placeCombatant(c, apres, pos, cat);
+  if (cause === 'fin') subirLaPerteDuSol(get, set, scene, corps);
   bus.emit(EVT.SCENE_DIRTY);
 }
 
@@ -10722,10 +10711,10 @@ const toucheDuLancer = (lancer: LancerDuSort, cible: Combatant, mres: ToucheDePr
 };
 
 /** Le Projectile `lancer` sur `cible` hors de la touche initiale : le même jet, évalué contre elle. LDB 47 l.28-31 */
-function toucherParLeLancer(get: Get, set: SetFn, caster: Combatant, cible: Combatant, lancer: LancerDuSort, portee: PorteeDuSort): EntreeDuJournal[] {
+function toucherParLeLancer(get: Get, set: SetFn, caster: Combatant, cible: Combatant, lancer: LancerDuSort, portee: PorteeDuSort, objetVise: string | undefined): EntreeDuJournal[] {
   const cat = get().catalogue;
   const mres = evaluateMissile(caster, cible, lancer.spell, lancer.res, undefined, lancer.overcastDamageSteps, cat);
-  return appliquerTouchePourCible(get, set, cible, toucheDuLancer(lancer, cible, mres, modDeZoneContre(portee, cible, cat))).lignes;
+  return appliquerTouchePourCible(get, set, cible, { ...toucheDuLancer(lancer, cible, mres, modDeZoneContre(portee, cible, cat)), ...(objetVise ? { objetVise } : {}) }).lignes;
 }
 
 /** Le Sort non Projectile `lancer` sur `cible`. L'opposition résolue dans la modale : la cible qui l'a emportée résiste ; sinon
@@ -10756,8 +10745,9 @@ export function toucherLesCouverts(get: Get, set: SetFn, caster: Combatant, lanc
   const lignes: EntreeDuJournal[] = [...resistance];
   for (const c of cibles) {
     if (projectile) markAttacked(caster, c);
+    const objetVise = objetsQueViseLeSort(get(), caster, c, spell, { issue: issueDeMarge(res.sl), drDIncantation: res.sl, drDOption: lancer.drDOption })[0]?.uid;
     const touche: LancerDuSort = { ...lancer, res, ...(coeur?.cibles.includes(c) ? { coeur: structuredClone(coeur.effets) } : {}) }; // #2097
-    lignes.push(...(projectile ? toucherParLeLancer : appliquerLeLancerSurCible)(get, set, caster, c, touche, portee));
+    lignes.push(...(projectile ? toucherParLeLancer(get, set, caster, c, touche, portee, objetVise) : appliquerLeLancerSurCible(get, set, caster, c, touche, portee, { objetVise })));
     if (projectile && !isOutOfAction(c, cat)) emitCombatEvent('onStartled', { get, set, battle: get().battle, self: c, sink: (e) => lignes.push(e), triggerCtx: { startleCause: 'magic' } });
   }
   if (coeur) for (const c of coeur.cibles.filter((x) => !cibles.includes(x))) {
@@ -11796,8 +11786,8 @@ function pousserLeDecor(get: Get, set: SetFn, corps: Combatant, r: ReturnType<ty
 }
 
 /** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, est
- *  traînée vers lui, ou suit le cap que l'op fixe (`pushAway`, `poserLeRecul`). Hors grille, ou porté par la scène
- *  (`porteParLaScene`), rien ne bouge ni n'est heurté. LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465 ; TOS 19 l.60 */
+ *  traînée vers lui, ou suit le cap que l'op fixe (`pushAway`, `poserLeRecul`). Hors combat, seul un décor glisse, qu'arrêtent le
+ *  groupe et les personnes de la scène ; porté par la scène (`porteParLaScene`), rien ne bouge ni n'est heurté. LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465 ; TOS 19 l.60 */
 export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onPoussee'>> {
   return {
     onPoussee: (op, metres, cible, ctx) => {
@@ -11805,18 +11795,19 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       const battle = get().battle;
       const scene = get().scene;
       const immobile = { parcourus: 0, heurte: null };
-      const corps = battle && (corpsQuiRecule(battle.combatants, cible) ?? decorVise(scene, cible.id, get().catalogue));
+      const corps = (battle && corpsQuiRecule(battle.combatants, cible)) ?? decorVise(scene, cible.id, get().catalogue);
       const decor = !!corps && !inBattleId(battle, corps.id);
-      if (!battle || !scene || !corps?.pos || (!decor && isOutOfAction(cible, get().catalogue)) || porteParLaScene(corps, get().catalogue)) return immobile;
-      const auteur = ctx.caster?.pos;
-      const sens = op.direction === 'versLePlusProche' ? sensDuPlusProche(battle, scene, corps, get().catalogue)
+      if (!scene || !corps?.pos || (!decor && isOutOfAction(cible, get().catalogue)) || porteParLaScene(corps, get().catalogue)) return immobile;
+      const auteur = ctx.caster && caseOuSeTient(get(), ctx.caster);
+      const sens = op.direction === 'versLePlusProche' ? battle && sensDuPlusProche(battle, scene, corps, get().catalogue)
         : op.direction === 'lanceur' ? auteur && sensDepuis(corps.pos, auteur)
         : op.direction && op.direction !== 'auChoix' && op.direction !== 'auHasard' ? DIR8_DELTA[op.direction]
         : auteur && sensDepuis(auteur, corps.pos, echelleDe(scene));
       if (!sens) return immobile;
       const aire = decor ? sansLeDecor(scene, corps.id) : scene;
-      const r = pushAway(aire, sens, corps.pos, casesDansLaPortee(metres, echelleDe(scene)), moveEnv(aire, battle, corps, get().catalogue), get().catalogue);
-      if (decor) return pousserLeDecor(get, set, corps, r);
+      const env = battle ? moveEnv(aire, battle, corps, get().catalogue) : { blocked: new Set([get().partyPos, ...scene.entities.filter((e) => e.kind === 'personnage').map((e) => ({ ...e.pos, z: e.z }))].map((p) => tileKey(p.x, p.y, p.z))) };
+      const r = pushAway(aire, sens, corps.pos, casesDansLaPortee(metres, echelleDe(scene)), env, get().catalogue);
+      if (!battle || decor) return pousserLeDecor(get, set, corps, r);
       const bouge = r.pushed > 0 && poserLeRecul(get, set, cible, r).bouge;
       if (r.heurte === 'occupant' && op.impact?.attaque) {
         const enFace = { ...corps.pos, x: corps.pos.x + sens.gx, y: corps.pos.y + sens.gy };
@@ -14425,7 +14416,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Dispella
   return 'refus' in jet ? etape : avecLaLigneDe(etape, jet);
 }
 
-/** Le Sort `spellId` de `casterId` prend fin sur `porteurs` : ses effets et ses États, ses zones, ses invoqués, puis la fin de ses
+/** Le Sort `spellId` de `casterId` prend fin sur `porteurs` : ses effets et ses États, ses zones, celles des scènes quittées comprises, ses invoqués, puis la fin de ses
  *  effets (`jouerLesFinsDEffet`) et ce qu'elle pose encore de lui. LDB 46 l.160 ; LRCC 23 l.69 ; ADE3 27 l.21 */
 export function leverLeSort(get: Get, set: SetFn, porteurs: readonly Combatant[], { spellId, casterId }: { spellId: string; casterId?: string }, dissipe: boolean): Applique {
   const lignes: Applique = [];
@@ -14437,6 +14428,8 @@ export function leverLeSort(get: Get, set: SetFn, porteurs: readonly Combatant[]
     lignes.push(...siennes.map((z) => entreeDeZone(z, 'dissipee')));
     if (siennes.length && battle) battle.zones = battle.zones?.filter((z) => !duSort(z));
     else if (siennes.length) ecrireLesZones(get, set, zonesEnJeu(get()).filter((z) => !duSort(z)));
+    const { sceneInstances } = get(), quittees = Object.entries(sceneInstances).filter(([, m]) => m.zonesPosees?.some(duSort));
+    if (quittees.length) set({ sceneInstances: { ...sceneInstances, ...Object.fromEntries(quittees.map(([id, m]) => [id, { ...m, zonesPosees: m.zonesPosees?.filter((z) => !duSort(z)) }])) } });
     accorderLesSols(get, set, 'fin');
     if (!battle) return;
     lignes.push(...retirerLesInvocations(get, set, battle, invoque));

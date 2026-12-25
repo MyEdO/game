@@ -43,6 +43,7 @@ import { condCtx } from './bourseFlow';
 import { combatConditionCtx } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';
 import { placeCombatant } from './monde/spawn';
+import { applyZoneCrossings } from './combatPlacement';
 import { t } from '../i18n';
 import { touchActors } from './combatOrParty';
 import { arriveeOccupee } from './monde/combatGeometry';
@@ -51,7 +52,7 @@ import { refuserGeste } from './refusVisible';
 import { avecLeContexteDEtat } from '../engine/flowCore';
 import { hasAutoClimb, hasClimbFullSpeed } from '../engine/traits/dispatch';
 import { planClimb } from './monde/climbMove';
-import { gesteDuPortail, poserLeGroupe, type GesteDuPortail } from './marcheDuGroupe';
+import { barreAuGroupe, gesteDuPortail, poserLeGroupe, type GesteDuPortail } from './marcheDuGroupe';
 import { evDuGeste, prolonger } from './combatLog';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { effectiveTalents } from '../engine/talentEffects';
@@ -177,8 +178,10 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   }
   bus.emit(EVT.SCENE_DIRTY);
   if (mode === 'battle') {
-    for (const { c } of chutes) placeCombatant(c, scene, chute.to, catalogue);
+    const departs = chutes.map(({ c }) => ({ c, depart: { ...garanti(c.pos, c.id, 'case du sauteur') } }));
+    for (const { c } of departs) placeCombatant(c, scene, chute.to, catalogue);
     set(touchActors(get()));
+    for (const { c, depart } of departs) applyZoneCrossings(get, set, c, [{ ...chute.to }], depart);
   } else poserLeGroupe(get, set, { ...chute.to });
   // Les 1d10 de TOUS les tombants s'ouvrent ENSEMBLE (`ouvrirLesDegatsDeChute`, patron de l'Effet `fall` à plusieurs
   // cibles et de `collapseStructure`) : la séquence compte d'emblée chaque dé de la chute.
@@ -320,6 +323,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
         : battle.log;
       set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cost, cat, fuit), log, acted: plan.kind === 'test' || battle.acted, action: null, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
+      if (plan.kind === 'free') applyZoneCrossings(get, set, mover, [to], from);
     } else if (plan.kind === 'free') {
       poserLeGroupe(get, set, to);
     }
@@ -390,6 +394,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'rebord' })]);
     set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cout, cat, fuit), log, action: null, reachable: new Map(), preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
+    applyZoneCrossings(get, set, mover, [plan.to], from);
   },
 };
 
@@ -399,6 +404,7 @@ export function creerActionsDeFranchissement(get: Get, set: Set) {
       const verdict = gesteDArete(get());
       if ('refus' in verdict) return void refuserGeste(get, set, verdict.refus);
       const de = verdict.case;
+      if (!verdict.battle && barreAuGroupe(get(), vers)) return void refuserGeste(get, set, { motif: 'horsDePas' });
       if (capacitesDuPas(verdict.scene, de, vers, verdict.mobile).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
       const plan = planFranchissement(verdict.scene, de, vers, get().catalogue, verdict.mobile);
       refuserGeste(get, set, { motif: plan.kind === 'none' ? REFUS_FRANCHISSEMENT[plan.raison] : 'franchissementNonOffert' });

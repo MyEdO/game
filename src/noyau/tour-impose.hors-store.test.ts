@@ -18,6 +18,7 @@ import { garanti } from '../lib/garanti';
 import { testScene } from '../scenes/test-fixture';
 import { ACTION_GATES } from './actionRegistry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { auContact } from './monde/footprint';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import {
@@ -183,6 +184,17 @@ describe('l’errance (`errer`)', () => {
     expect(lu('h1').pos).toMatchObject({ x: 11, y: 6 });
   });
 
+  it('au déplacement libre, il marche de tout son Mouvement et s’arrête à l’occupant', () => {
+    lancer('egarement', 'h1');
+    const scene = { ...s().scene!, deplacement: 'libre' as const };
+    banc.setState({ scene });
+    ouvrir('h1', rangee(1, 0));
+    expect([lu('h1').pos!.x - 10, lu('h1').pos!.y]).toEqual([expect.closeTo(lu('h1').movement, 3), expect.closeTo(6, 3)]);
+    places({ h1: [10, 6], [e1]: [13, 6] });
+    ouvrir('h1', rangee(1, 0));
+    expect([lu('h1').pos!.x > 10.5, lu('h1').pos!.x < 13]).toEqual([true, true]);
+  });
+
   it('la rangée sans direction se rejette, l’ennemi erre de même', () => {
     lancer('egarement', e1);
     let n = 0;
@@ -214,10 +226,23 @@ describe('la marche imposée (`rejoindre`)', () => {
     expect([computeMoveReach(banc.getState).size, s().battle!.acted]).toEqual([0, false]);
   });
 
-  it('va vers son lanceur, de tout son Mouvement', () => {
+  it('va vers son lanceur à sa vitesse maximale, la distance de Course (PDTC 27 l.192 ; LDB 15 l.68)', () => {
+    places({ h1: [19, 10], h2: [3, 10], [e1]: [20, 3], [e2]: [22, 3] });
     lancer('appel', 'h1', 'h2');
     ouvrir('h1');
-    expect(lu('h1').pos!.x).toBe(10 - lu('h1').movement);
+    expect([lu('h1').pos!.x, s().battle!.acted, computeMoveReach(banc.getState).size]).toEqual([19 - 2 * lu('h1').movement, false, 0]);
+  });
+
+  it('au déplacement libre, il court de même et s’arrête au contact', () => {
+    banc.setState((x) => ({ scene: { ...x.scene!, deplacement: 'libre' } }));
+    places({ h1: [19, 10], h2: [3, 10], [e1]: [20, 3], [e2]: [22, 3] });
+    lancer('appel', 'h1', 'h2');
+    ouvrir('h1');
+    const parcouru = 19 - lu('h1').pos!.x;
+    expect([parcouru > lu('h1').movement, parcouru <= 2 * lu('h1').movement + 1e-6]).toEqual([true, true]);
+    places({ h1: [10, 10] });
+    ouvrir('h1');
+    expect(auContact(s().scene!, lu('h1'), lu('h2'), CAT)).toBe(true);
   });
 });
 

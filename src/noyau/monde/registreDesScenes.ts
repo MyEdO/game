@@ -7,6 +7,7 @@
 import type { Scene } from './scene';
 import { sceneEnJeu, type SceneEnJeu } from '../lisiere';
 import { sceneDeLaMutation } from './sceneInstance';
+import { avecLesZonesPosees, solsDesZones, zoneEpuisee } from './zones';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -40,10 +41,14 @@ export function sceneAuteurDuRegistre(id: string): Scene | undefined {
 }
 
 /** La scène `id` telle que la partie `s` y entre : l'auteur du registre sous ce qu'elle y a changé (`sceneInstances`,
- *  `sceneDeLaMutation`) ; `undefined` si aucun paquet ne l'a enregistrée. */
-export function sceneOuLOnEntre(s: Pick<Jeu, 'sceneInstances' | 'party'> & Partial<CatalogueDeLaPartie>, id: string): Scene | undefined {
+ *  `sceneDeLaMutation`), hors des zones échues depuis (`zoneEpuisee`) et de leurs sols ; `undefined` si aucun paquet ne l'a
+ *  enregistrée. LDB 47 l.15 */
+export function sceneOuLOnEntre(s: Pick<Jeu, 'sceneInstances' | 'party' | 'gameTime'> & Partial<CatalogueDeLaPartie>, id: string): Scene | undefined {
   const auteur = sceneAuteurDuRegistre(id);
-  return auteur && sceneDeLaMutation(auteur, s.sceneInstances[id], s.party.length, catalogueDu(s));
+  const scene = auteur && sceneDeLaMutation(auteur, s.sceneInstances[id], s.party.length, catalogueDu(s));
+  if (!scene?.zonesPosees) return scene;
+  const zones = scene.zonesPosees.filter((z) => !zoneEpuisee(z, s.gameTime));
+  return solsDesZones(avecLesZonesPosees(scene, zones), zones);
 }
 
 /** Vide le `sceneRegistry` : le retrait d'une partie suspendue (`retirerLeRegistre`) ; en test (#777), un « registre

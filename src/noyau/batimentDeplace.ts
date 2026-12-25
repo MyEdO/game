@@ -1,9 +1,10 @@
 /**
  * Un bâtiment d'arêtes changé de place en jeu : son corps d'architecture, ses tuiles et leurs hauteurs, ses murs, portes et
- * drapeaux, ses zones et ce qui s'y trouve suivent un même décalage de cases ; le sol qu'il quitte et celui qu'il couvre
+ * drapeaux, ses emprises, ses zones d'effet et de repos, et ce qui s'y trouve suivent un même décalage de cases ; le sol qu'il quitte et celui qu'il couvre
  * s'échangent. La scène garde ses déplacements (`Scene.batimentsDeplaces`), rejoués sur sa base au retour. VDM 08 l.403
  */
 import { architectureBodySchema, sceneSchema } from '../data/schemas/defs-scenes/scene';
+import { empriseSchema } from '../data/schemas/grammaire/bati';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { structureFaceCells } from '../engine/structures';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -26,6 +27,12 @@ const mursDe = ({ walls = [] }: Pick<Scene, 'walls'>, cases: ReadonlySet<string>
 /** Le corps d'architecture que borde l'arête `w`. */
 export const batimentDeLArete = (scene: Pick<Scene, 'architecture'>, w: Pick<WallSeg, 'x' | 'y' | 'side'>): string | undefined =>
   scene.architecture?.find((b) => { const cases = bodyFootCells(b); return casesDuMur(w).some((c) => cases.has(cle(c.x, c.y))); })?.id;
+
+/** La case du centre de l'emprise `e`. */
+const centreDuContour = ({ contour }: Pick<NonNullable<Scene['emprises']>[number], 'contour'>): { x: number; y: number } => {
+  const milieu = (cle: 'x' | 'y'): number => Math.round((Math.min(...contour.map((p) => p[cle])) + Math.max(...contour.map((p) => p[cle]))) / 2);
+  return { x: milieu('x'), y: milieu('y') };
+};
 
 /** Les cases du bâtiment `id`, tous étages confondus. */
 export const casesDuBatiment = (scene: Pick<Scene, 'architecture'>, id: string): ReadonlySet<string> => { const b = corpsDe(scene, id); return b ? bodyFootCells(b) : new Set(); };
@@ -82,6 +89,14 @@ export function deplacerLeBatiment(scene: Scene, deplacement: BatimentDeplace, c
       const { facing: _cap, ...porte } = porterLEntite(e, carte, 0, mpt, cat);
       return { ...porte, ...(e.facing && { facing: e.facing }) };
     }),
+    ...(scene.emprises ? {
+      emprises: scene.emprises.map((e) => {
+        if (!dedans(centreDuContour(e))) return e;
+        const portee = porterLesCases(empriseSchema, e, carte);
+        return e.repere ? { ...portee, repere: { ...e.repere, x: e.repere.x + dx * mpt, z: e.repere.z + dy * mpt } } : portee;
+      }),
+    } : {}),
+    ...(scene.restZones ? { restZones: scene.restZones.map((z) => (dedans(z.rect) ? { ...z, rect: { ...z.rect, x: z.rect.x + dx, y: z.rect.y + dy } } : z)) } : {}),
     ...(scene.effectZones ? { effectZones: scene.effectZones.map((z) => (zone(z) ? porterLesCases(sceneSchema.shape.effectZones, [z], carte)[0] : z)) } : {}),
     flags: Object.fromEntries(Object.entries(scene.flags ?? {}).map(([k, v]) => [cles.get(k) ?? k, v])),
     batimentsDeplaces: [...(scene.batimentsDeplaces ?? []), deplacement],
