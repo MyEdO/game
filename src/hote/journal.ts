@@ -1090,6 +1090,7 @@ function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: Playe
   switch (i.id) {
     case 'tirDansLeTas': return t('cf.touchePerdue', { name: visee(), rescued: i.reussiteDueAuBonus ? t('cf.reussiteDueAuBonus') : '' });
     case 'tirDevieDansLaMelee': return t('cf.touchePerdueEnMelee', { name: visee() });
+    case 'renvoi': return i.sur ? t('cf.coupRenvoye', { name: i.sur }) : t('cf.coupRenvoyePerdu');
     case 'riposte': return t('cf.riposte', { name: attaquant });
     case 'reactionDeBouclier': return t('cf.reactionDeBouclierDegats', { name: attaquant, foe: visee() });
     case 'reveil': return t('cf.reveilDuDormeur', { name: attaquant, foe: visee() });

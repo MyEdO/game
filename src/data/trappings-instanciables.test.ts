@@ -170,7 +170,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   poserLeDataset('qualities', (livre) => [...livre, qualite(ATTAQUE_MAGIQUE, { magic: true }), qualite(OBJET_MAGIQUE, { objetMagique: true })]);
   poserLeDataset('traits', (livre) => [...livre, {
     id: IMMATERIEL, type: 'traits', label: IMMATERIEL, desc: 'Trait de fixture.', source: SOURCE,
-    passive: [{ op: 'mitigateIncoming', mode: 'nullify', unlessKeyword: 'magic' }],
+    passive: [{ op: 'mitigateIncoming', mode: 'nullify', contre: { magique: false } }],
   }]);
   poserLeDataset('trappings', (livre) => [...livre, armeDeFixture(ARME_DE_JET, 'distance', ATTAQUE_MAGIQUE), armeDeFixture(ARME_DE_MELEE, 'melee', OBJET_MAGIQUE)]);
 

@@ -289,7 +289,7 @@ describe('les navires', () => {
     lancer(b, 'malediction-de-la-mer', { sur: ['nef'] });
     const { scene, battle } = b.getState();
     const auras = aurasDuCombat(scene, battle!.combatants, [], [], cat(b));
-    const subis = (id: string) => degatsReduits({ ...lu(b, id), passifsProjetes: auras.get(id) }, 10, { types: [], distanceOuSort: false }, cat(b)).degats;
+    const subis = (id: string) => degatsReduits({ ...lu(b, id), passifsProjetes: auras.get(id) }, 10, { types: [], magique: false, provenance: 'melee' }, cat(b)).degats;
     expect(['gob', 'pie', 'aterre'].map(subis)).toEqual([12, 10, 10]);
   });
   it('Bénédiction de l’albatros : la coque ne naufrage plus, et l’albatros vole au camp du prêtre', () => {

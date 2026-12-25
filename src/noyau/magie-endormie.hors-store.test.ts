@@ -11,6 +11,7 @@ import { compareEquip } from '../engine/equipCompare';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout, weaponWithAmmo } from '../engine/items';
 import { incomingDamageNullified } from '../engine/mitigation';
+import { sourceDuCoup } from '../engine/typesDeDegats';
 import { estMagique, qualiteSuperflue } from '../engine/qualities/dispatch';
 import { effectiveTalents } from '../engine/talentEffects';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
@@ -46,7 +47,7 @@ const cat = catalogueAvec({
     { id: astre('lune-du-banc'), type: 'astres', label: 'Lune du banc', source, deNuit: true },
     { id: astre('soleil-du-banc'), type: 'astres', label: 'Soleil du banc', source, deNuit: false },
   ],
-  'traits.json': [{ id: 'spectral', type: 'traits', label: 'Spectral', source, passive: [{ op: 'mitigateIncoming', mode: 'nullify', unlessKeyword: 'magic' }], valeur: { base: 1 }, provenanceDeLaValeur: { maison: 'fixture' } } as never],
+  'traits.json': [{ id: 'spectral', type: 'traits', label: 'Spectral', source, passive: [{ op: 'mitigateIncoming', mode: 'nullify', contre: { magique: false } }], valeur: { base: 1 }, provenanceDeLaValeur: { maison: 'fixture' } } as never],
   'qualities.json': [
     qualite('ardente', { capabilities: { objetMagique: true }, passive: plusVingt } as never),
     qualite('solide-du-banc', { passive: [{ op: 'charMod', characteristic: 'agilite', mod: 5 }] } as never),
@@ -107,7 +108,7 @@ describe('ce qui dort n’agit plus, le reste agit', () => {
   it('arme : ses Dégâts et ce qu’elle blesse par sa seule magie', () => {
     const b = partie(heros([mordu('lame')]));
     const spectre = combattantDeTest({ id: 's', kind: 'ennemi', traits: [{ id: 'spectral' }] });
-    const lu = () => { const c = porteur(b); return { bf: bonusDeForce(c, cat), agilite: effectiveChar(c, 'agilite', cat), magique: estMagique(c.weapons[0], cat), sansEffet: incomingDamageNullified(spectre, c, estMagique(c.weapons[0], cat), cat) }; };
+    const lu = () => { const c = porteur(b); return { bf: bonusDeForce(c, cat), agilite: effectiveChar(c, 'agilite', cat), magique: estMagique(c.weapons[0], cat), sansEffet: incomingDamageNullified(spectre, sourceDuCoup(c.weapons[0], c, cat), cat) }; };
     const jour = lu();
     b.setState({ gameTime: MINUIT });
     const nuit = lu();

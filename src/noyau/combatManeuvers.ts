@@ -99,9 +99,10 @@ import { sourcesEnVue } from './monde/porteurs';
 import { chefDe, membresDe } from './deroute';
 import { touchActors } from './combatOrParty';
 import type { CascadeStep, PendingDefense, ToucheDeManoeuvre } from './pendings';
-import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
+import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin, pousserSauvegarde, seuilsContre } from './combat/hitModifiers';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
 import { effectiveSize, sizeGap } from '../engine/size';
+import { typesDesFlux } from '../engine/typesDeDegats';
 import { EFFET_BATTU } from '../engine/effetsActifs';
 import { suspendSource, suspensionDe } from '../engine/suspension';
 import { prendreToutLeMouvement } from './mount';
@@ -264,14 +265,23 @@ function acheverLaManoeuvre(
 const cleDesFrappes = (def: Pick<ManeuverDef, 'id'>): string => `frappe:${def.id}`;
 
 /** LA TOUCHE D'UNE MANŒUVRE SUR UNE CIBLE, RÉ-ENTRANTE (#6166) : une attaque qui la touche, son Destin s'offre avant les
- *  effets (`destinAvantLesDegats`) et la reprise de sa fenêtre la rappelle avec la décision ; niée, la manœuvre n'a aucun
+ *  effets (`destinAvantLesDegats`) et la reprise de sa fenêtre la rappelle avec la décision ; sauvée (`seuilsContre`) ou niée, la manœuvre n'a aucun
  *  effet sur elle, sinon `applyManeuverEffects`. Lu par la voie silencieuse et par l'applier `defenseDeManoeuvre`.
  *  CRB 025 l.25 ; LDB 85 */
 export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: ToucheDeManoeuvre): EntreeDuJournal[] {
   const attacker = inBattleId(get().battle, touche.attackerId);
   const tgt = inBattleId(get().battle, touche.targetId);
   if (!attacker || !tgt) return [entreeDeConsequencePerdue({ libelle: dataLabel(touche.def.label) }, 'cible')];
-  const destin = destinAvantLesDegats(tgt, touche.destin, get().catalogue);
+  const cat = get().catalogue;
+  if (touche.sauvegarde?.sauve) return [];
+  const seuils = touche.sauvegarde ? [] : seuilsContre(tgt, {
+    types: typesDesFlux(effetsDeLaTouche(touche.def, cat).map((e) => e.flow), cat), magique: !!touche.def.magic, provenance: 'autre', attaquant: attacker,
+  }, cat);
+  if (seuils.length) {
+    pousserSauvegarde(set, tgt.id, seuils, { mode: 'manoeuvre', touche });
+    return [];
+  }
+  const destin = destinAvantLesDegats(tgt, touche.destin, cat);
   if (destin === 'offert') {
     ouvrirLaFenetreDuDestin(get, set, { heroId: tgt.id, source: 'avantLesDegats', suite: { mode: 'manoeuvre', touche }, cause: { genre: 'coup', assaillantId: attacker.id } });
     return [];

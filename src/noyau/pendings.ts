@@ -68,6 +68,7 @@ import type { Maladresse } from '../engine/oups';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import type { MiscastResult } from '../engine/miscast';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
+import type { AmortiParTest } from '../engine/mitigation';
 import type { ManeuverDef, StakeRef, SpellData } from '../data';
 import type { AuxValeursInitiales } from '../engine/overcast';
 import type { CleDOption } from '../engine/optionsDuLancement';
@@ -1133,6 +1134,7 @@ export interface ToucheDeManoeuvre {
   def: ManoeuvreComposee;
   indice: number;
   margin?: number;
+  sauvegarde?: AttackResult['sauvegarde'];
   destin?: AttackResult['destin'];
 }
 
@@ -1149,6 +1151,20 @@ export interface PendingWardSave {
 export interface PendingAbsorption {
   objet: string;
   suite: SauvegardeSuite;
+}
+
+/** CHARGE d'une étape de Test qui AMORTIT un coup d'arme : ce que la réussite en retranche, et la suite du coup, suspendue
+ *  avant toute mutation de la cible. VDM 11 l.288 */
+export interface PendingAmorti {
+  op: AmortiParTest;
+  suite: Extract<SauvegardeSuite, { mode: 'melee' }>;
+}
+
+/** CHARGE de l'étape dont le dé tire le corps où part le coup renvoyé : le coup suspendu, son `amorti` à 0 Dégât, et les ids des
+ *  corps, dans l'ordre des faces. VDM 11 l.288 */
+export interface RenvoiDuCoup extends Pick<PendingAmorti, 'suite'> {
+  amorti: AttackResult;
+  corps: string[];
 }
 
 /** L'APRÈS-COUP d'un coup appliqué (#1508 T3b-4) — UNE liste ordonnée de temps, jouée par
@@ -2329,6 +2345,9 @@ export interface CascadeStepMeta {
   expositionDue?: import('./contagion').ContagionSpec;
   /** LDB 47 l.509 ; LDB 51 l.17 */
   souffleDeSort?: SouffleDeSort;
+  /** VDM 11 l.288 */
+  amortiDuCoup?: PendingAmorti;
+  renvoiDuCoup?: RenvoiDuCoup;
   /** Le coup que le Test de l'étape retient, et la main gatée qu'il teste. LDB 41 l.142 ; AA 07 l.117 */
   coupRetenu?: CoupRetenu;
   /** L'incantation que retient l'étape (`noyau/contactDuSort.ts`), et la cible qu'elle tranche. LDB 46 l.105 ; CRB 071 l.65, l.444 */

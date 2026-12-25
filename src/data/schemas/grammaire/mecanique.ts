@@ -777,17 +777,50 @@ const META_DU_MILIEU = { environments: { label: 'environnements', hint: 'Absents
  *  part des Blessures qu'inflige un membre d'un Groupe. ADE II 04 l.468, l.481, l.483 */
 const champsDeLAttenuation = { op: z.literal('mitigateIncoming') };
 const metaDeLAttenuation = { op: { label: 'opération' }, mode: { label: 'mode' } } as const;
+/** Ce contre quoi une atténuation joue : l'un de ces Types, aucun de ceux-là, le magique ou le reste, et d'où vient le coup.
+ *  LDB 85 l.134 ; DPG 34 l.149, l.201 ; VDM 04 l.495 ; VDM 06 l.315, l.484 */
+const porteeDeLAttenuationSchema = nommerChamps(z.strictObject({
+  types: refs('damageType', { min: 1 }).optional(),
+  saufTypes: refs('damageType', { min: 1 }).optional(),
+  magique: z.boolean().optional(),
+  provenance: enumNomme({ coup: 'porté par une arme', distanceOuSort: 'à distance ou par un Sort', autre: 'ni attaque d’arme ni Sort' }).optional(),
+}).refine((v) => Object.values(v).some((x) => x !== undefined), 'une portée nomme au moins un critère'), {
+  types: { label: 'Types de Dégâts', hint: 'Absents : tout Type', texte: { regime: 'technique' } }, saufTypes: { label: 'sauf ces Types', texte: { regime: 'technique' } },
+  magique: { label: 'Dégâts magiques', hint: 'Absent : magiques ou non' }, provenance: { label: 'provenance', hint: 'Absente : toute provenance' },
+});
+/** Le Test qui amortit un coup d'arme. VDM 11 l.288 */
+const testDAmortiSchema = nommerChamps(z.strictObject({ ...sujetDuJetSchema.shape, difficulty: difficultySchema }).superRefine((v, ctx) => {
+  nommerCeQueTesteLeJet(v, ctx);
+}), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' } });
+const champContre = { contre: porteeDeLAttenuationSchema.optional() };
+const metaDuContre = { contre: { label: 'contre ce qui blesse', hint: 'Absent : tout' } } as const;
 const attenuationSubieSchema = z.discriminatedUnion('mode', [
   variante('Annuler', nommerChamps(z.strictObject({
-    ...champsDeLAttenuation, mode: z.literal('nullify'), unlessKeyword: motCleDAttaqueSchema.optional(),
-  }), { ...metaDeLAttenuation, unlessKeyword: { label: 'sauf mot-clé' } })),
+    ...champsDeLAttenuation, mode: z.literal('nullify'), ...champContre,
+  }), { ...metaDeLAttenuation, ...metaDuContre })),
   variante('Dégâts en moins', nommerChamps(z.strictObject({
-    ...champsDeLAttenuation, mode: z.literal('degats'), amount: z.int().refine((n) => n !== 0, 'un montant nul ne change rien'), coupNulSansBlessure: z.literal(true).optional(),
-    /** DPG 34 l.149 */
-    contre: enumNomme({ distanceOuSort: 'à distance ou par un Sort' }).optional(),
-    /** DPG 34 l.201 */
-    typeDeDegats: ref('damageType').optional(),
-  }), { ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, contre: { label: 'contre ce qui blesse', hint: 'Absent : toute attaque' }, typeDeDegats: { label: 'Type de Dégâts', hint: 'Absent : tout Type' } })),
+    ...champsDeLAttenuation, mode: z.literal('degats'), amount: formuleAuDRSchema, coupNulSansBlessure: z.literal(true).optional(), ...champContre,
+    test: testDAmortiSchema.optional(), renvoi: z.literal(true).optional(),
+  }).superRefine((o, ctx) => {
+    if (o.amount === 0) ctx.addIssue({ code: 'custom', path: ['amount'], message: 'un montant nul ne change rien' });
+    refuserLesLecturesDuDR(ctx, 'amount', o.amount, !!o.test);
+    if (o.test && o.contre?.provenance !== 'coup') ctx.addIssue({ code: 'custom', path: ['contre'], message: 'un Test n’amortit que ce que porte une arme : « provenance: coup »' });
+    if (o.renvoi && !o.test) ctx.addIssue({ code: 'custom', path: ['renvoi'], message: 'seul un coup amorti par un Test se renvoie' });
+  }), {
+    ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, ...metaDuContre,
+    test: { label: 'au prix d’un Test', hint: 'Absent : d’office' }, renvoi: { label: 'un coup à 0 Dégât est renvoyé' },
+  })),
+  /** VDM 04 l.495 */
+  variante('Le DR seul', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('drSeul'), ...champContre,
+  }), { ...metaDeLAttenuation, ...metaDuContre })),
+  /** LDB 48 l.262 ; CRB 071 l.153 */
+  variante('Sauvegarde', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('sauvegarde'), trait: traitInstanceSchema, contre: porteeDeLAttenuationSchema,
+  }).superRefine((o, ctx) => {
+    refuserLaFourchette(o.trait, ctx, ['trait']);
+    if (o.trait.value === undefined) ctx.addIssue({ code: 'custom', path: ['trait', 'value'], message: `Sauvegarde : le Trait « ${o.trait.id} » porte son Indice (LDB 85 l.278).` });
+  }), { ...metaDeLAttenuation, trait: { label: 'Trait' }, contre: { label: 'contre ce qui blesse' } })),
   variante('Blessures en moins', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('blessures'), dice: diceSpecSchema,
   }), { ...metaDeLAttenuation, dice: { label: 'Blessures en moins' } })),
@@ -5629,6 +5662,8 @@ export const effectTriggerSchema = enumNomme({
   /** Le PORTEUR est touché en mêlée alors que son Test opposé de défense a réussi (`jouerLApresCoup`) ; `elanEnJeu` dit s'il
    *  avait le Momentum avant la touche. CRB 021 l.522 */
   onToucheMalgreLaDefense: 'Touché malgré sa défense réussie',
+  /** LDB 48 l.434 */
+  onSauvegarde: 'En ignorant un coup par une sauvegarde',
   /** Le PORTEUR vient d'ÉCHOUER un Test (n'importe lequel : combat, scène, entretien) — `ctx.margin` = le
    *  DR de l'échec (négatif). Les paliers de gravité s'expriment en DONNÉE via la Condition `slThreshold`
    *  (jamais de bande codée en dur au moteur) : Crampes abdominales (MSRC 16 l.152-158) réagissent à

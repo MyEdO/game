@@ -19,7 +19,7 @@ const catalogue = catalogueDeTest({ 'traits.json': [
 describe('seuilsDeSauvegarde — le coup magique', () => {
   const attaquant = combattantDeTest({ id: 'a' });
   const cible = combattantDeTest({ id: 'c', traits: [{ id: 'sauf-magie', value: 8 }, { id: 'tout-coup', value: 9 }] });
-  const seuils = (coupMagique: boolean) => seuilsDeSauvegarde([attaquant, cible], attaquant, cible, 'melee', null, coupMagique, 'corps', catalogue).map((s) => s.indice);
+  const seuils = (coupMagique: boolean) => seuilsDeSauvegarde([attaquant, cible], attaquant, cible, 'melee', null, { types: [], magique: coupMagique, provenance: 'melee' }, 'corps', catalogue).map((s) => s.indice);
 
   it('un coup ordinaire : les deux sauvegardes s’offrent', () => expect(seuils(false)).toEqual([8, 9]));
   it('un coup magique : seule s’offre celle qui ne l’exclut pas', () => expect(seuils(true)).toEqual([9]));
@@ -32,7 +32,7 @@ describe('la touche dit son coup magique', () => {
   const sauvegarde: HitModifier = TABLES.modificateursDeTouche.find((m) => m.id === 'ward-saves')!;
   const seuils = (l: Pick<LectureDeTouche, 'attaque' | 'weapon'>, traits: { id: string }[] = []) => sauvegarde.toucher({
     ...l, attacker: combattantDeTest({ id: 'a', traits }), target: cible, differe: false, etat: { battle: null, scene: null, catalogue: jeu } as unknown as LectureDeTouche['etat'],
-    res: { hit: true, attackerRoll: 11, netSL: 1, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 3 } as unknown as LectureDeTouche['res'],
+    res: { hit: true, attackerRoll: 11, netSL: 1, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 3, issue: { id: 'manque' } } as unknown as LectureDeTouche['res'],
   }).seuils?.length ?? 0;
 
   it('l’arme, l’auteur ou le Projectile magique perce la sauvegarde du Démoniaque ; un coup ordinaire, non', () => {
@@ -48,7 +48,7 @@ describe('seuilsDeSauvegarde — au contact du porteur d’un Trait redouté', (
   const autre = combattantDeTest({ id: 'a' });
   const seuils = (engagedWith: string[], traits = [{ id: 'tout-coup', value: 8 }, { id: 'proie' }]) => {
     const cible = combattantDeTest({ id: 'c', traits, engagedWith });
-    return seuilsDeSauvegarde([marque, autre, cible], autre, cible, 'melee', null, false, 'corps', catalogue).map((s) => s.indice);
+    return seuilsDeSauvegarde([marque, autre, cible], autre, cible, 'melee', null, { types: [], magique: false, provenance: 'melee' }, 'corps', catalogue).map((s) => s.indice);
   };
 
   it('Engagée avec lui, la cible perd sa sauvegarde, contre tout attaquant', () => expect(seuils(['m'])).toEqual([]));

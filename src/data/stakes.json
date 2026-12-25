@@ -3354,6 +3354,23 @@
     }
   },
   {
+    "id": "combat-coup-amorti",
+    "type": "stakes",
+    "label": "Coup amorti",
+    "cascade": "combat",
+    "template": "Réussite : les Dégâts du coup sont réduits.",
+    "form": "descripteur",
+    "rule": {
+      "id": "calme",
+      "type": "skill"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 146,
+      "note": "VDM 11 l.288"
+    }
+  },
+  {
     "id": "combat-deroute",
     "type": "stakes",
     "label": "Déroute",

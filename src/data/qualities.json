@@ -9705,7 +9705,9 @@
         "mode": "degats",
         "amount": 2,
         "coupNulSansBlessure": true,
-        "contre": "distanceOuSort"
+        "contre": {
+          "provenance": "distanceOuSort"
+        }
       }
     ]
   },
@@ -10122,8 +10124,10 @@
         "op": "mitigateIncoming",
         "mode": "degats",
         "amount": 4,
-        "typeDeDegats": {
-          "id": "feu"
+        "contre": {
+          "types": [
+            "feu"
+          ]
         }
       }
     ]

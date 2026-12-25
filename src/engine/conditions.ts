@@ -725,7 +725,10 @@ export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => (c
 export function pionsQuiBlessent(c: Combatant, id: string, cat: Catalogue): number {
   const inst = c.conditions?.find((x) => x.id === id);
   if (!inst || degatsDeLEtatIgnores(c.traits, id, cat)) return 0;
-  const [epargne, nullifie] = [!!exceptionDeLEtat(c, id, cat), incomingDamageNullified(c, undefined, false, cat)];
+  const epargne = !!exceptionDeLEtat(c, id, cat);
+  const type = entreeDe('etats', id, cat)?.typeDeDegats?.id;
+  const [nullifie, nullifieLaMagie] = [false, true].map((magique) => incomingDamageNullified(c, { types: type ? [type] : [], magique, provenance: 'autre' }, cat));
+  if (nullifie && nullifieLaMagie) return 0;
   return epargne || nullifie ? inst.pionsLies?.filter((p) => (!epargne || p.blesse) && (!nullifie || p.magique)).length ?? 0 : inst.value ?? 1;
 }
 
@@ -2373,7 +2376,7 @@ export function loseWounds(
   c: Combatant, amount: number, auteur: string | null, a: Applique, mitigation: MitigationDesBlessures | null,
   cat: Catalogue = catalogueDuProcessus(), cause?: 'maladresseDeSoin', source?: SourceDuFait, types: readonly string[] = [],
 ): number {
-  if (amount <= 0 || c.wounds.current <= 0 || incomingDamageNullified(c, undefined, true, cat)) return 0; // VDM 11 l.509
+  if (amount <= 0 || c.wounds.current <= 0 || incomingDamageNullified(c, undefined, cat)) return 0; // VDM 11 l.509
   const perdues = oterLesBlessures(c, amount, auteur, types, cat, { cause, source: source?.entite });
   a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }, source));
   const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat) : null; // LDB 14 l.219 ; CRB 037 l.17
@@ -2394,7 +2397,7 @@ export const perteSansCritique = (cat: Catalogue): NonNullable<OpsCtx['onPerteHo
 export function reconcilierLesBlessures(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   const avant = c.wounds.current;
   const w = blessuresReconciliees(c, cat);
-  if (w.current >= avant || incomingDamageNullified(c, undefined, true, cat)) {
+  if (w.current >= avant || incomingDamageNullified(c, undefined, cat)) {
     c.wounds = w;
     return;
   }

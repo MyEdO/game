@@ -67,6 +67,9 @@
           "flat": 3
         }
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -1077,7 +1080,10 @@
     },
     "rangement": {
       "id": "ceinture_g"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "pique-d-armes",
@@ -1304,6 +1310,9 @@
           "brass": 0
         }
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -1494,6 +1503,9 @@
         "page": 57,
         "quote": "Draich"
       }
+    ],
+    "typesDeDegats": [
+      "hache"
     ]
   },
   {
@@ -1571,6 +1583,9 @@
         },
         "reach": "Longue"
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -1875,7 +1890,10 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "marteau-nain",
@@ -1949,6 +1967,9 @@
         "enc": 1,
         "availability": "commune"
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -2009,7 +2030,10 @@
       "id": "dos"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "hachoir-de-mamie",
@@ -2162,7 +2186,10 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "lames-tournoyantes-de-la-mort",
@@ -2265,7 +2292,10 @@
       "id": "dos"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "grand-marteau-nain",
@@ -2310,7 +2340,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "pioche-naine",
@@ -2448,7 +2481,10 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "gantelet-a-vapeur",
@@ -2772,6 +2808,9 @@
           "flat": 4
         }
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -2845,6 +2884,9 @@
         "enc": 2,
         "hands": 2
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -2926,6 +2968,9 @@
         },
         "enc": 3
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -4551,7 +4596,10 @@
         "availability": "limitee"
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "hache-de-lancer-naine",
@@ -4594,7 +4642,10 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "javelot",
@@ -22195,7 +22246,10 @@
     },
     "shape": {
       "id": "massue"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "cape-2",
@@ -22454,7 +22508,10 @@
       "empaleuse",
       "assommante"
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "pertuisane-fauchard",
@@ -25668,7 +25725,10 @@
         }
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "boulet",
@@ -25718,7 +25778,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "baiser-de-la-vouivre",
@@ -29076,7 +29139,10 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "poing-de-fer",
@@ -29193,7 +29259,10 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "lance-harpon",
@@ -30501,6 +30570,9 @@
         "effects": [],
         "maison": "Le bâton est porté quand il est tenu en main (CRB 099 l.20) : le Sort lu au grimoire, qui prend les deux mains (CRB 070 l.123), ne lui doit rien."
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -32919,7 +32991,10 @@
     "rangement": {
       "id": "ceinture_g"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "hache-de-fureur-incessante",
@@ -32970,7 +33045,10 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "pistolet-de-solitude-involontaire",
@@ -35896,7 +35974,10 @@
     },
     "rangement": {
       "id": "ceinture_g"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "masse-cloutee-d-obsinite",
@@ -35953,7 +36034,10 @@
     },
     "rangement": {
       "id": "ceinture_g"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "pectoral-de-qotl",
@@ -36202,7 +36286,10 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "miroir-de-divination",
@@ -38253,7 +38340,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "ghal-maraz-regenere",
@@ -38390,7 +38480,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "imitation-de-ghal-maraz",
@@ -38489,7 +38582,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "elthrai-cadaith",
@@ -38748,7 +38844,10 @@
       "id": "dos"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "hache"
+    ]
   },
   {
     "id": "plateloup",
@@ -43643,6 +43742,9 @@
           }
         ]
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
@@ -44727,7 +44829,10 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "typesDeDegats": [
+      "contondant"
+    ]
   },
   {
     "id": "balle-anti-magie",
@@ -45395,6 +45500,9 @@
           }
         }
       }
+    ],
+    "typesDeDegats": [
+      "contondant"
     ]
   },
   {
