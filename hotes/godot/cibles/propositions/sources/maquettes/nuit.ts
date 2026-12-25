@@ -3,7 +3,7 @@
  * de la soirée, la table de jeu de la maison ; à la halte, le campement. Un seul panneau dit qui dort où : les lits d'une
  * chambre ou les places sous une tente, ceux qui restent dehors à part (`../../lieux-et-nuit.md`, section `nuit`).
  * L'auberge, un état par qualité de l'établissement : prix LDB 66 l.5, l.12-16, l.28 ; voleurs LDB 66 l.26 ; quartiers
- * EDO 10 l.179, l.293, l.515-517.
+ * EDO 10 l.181, l.295, l.517-519.
  */
 import type { Element, Entite, Puce } from '../../../../../../src/hote/elements.ts';
 import { groupeAuBandeau, type Id } from './compagnie.ts';

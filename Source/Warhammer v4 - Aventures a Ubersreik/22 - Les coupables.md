@@ -523,9 +523,15 @@ Jan estime que la diligence est récupérable, car les roues avant sont intactes
 
 À condition que les Personnages soient tous d'accord et réussissent des Tests de **Résistance Complexe (-10)** (compte tenu de l'équipement supplémentaire qu'ils transportent), ils se rendent à la prochaine auberge-relais sans autre incident. Cependant, si des Tests de **Résistance** échouent, les Personnages sont retardés, la nuit tombe et le groupe attire l'attention d'un trio de pillards ungors.
 
-**Les pillards ungors**
+#### LES PILLARDS UNGORS
 
-nocturne
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 35 | 30 | 30 | 35 | 30 | 35 | 25  | 25  | 25 | 25  | 11 |
+
+**Traits :** À Distance +7 (25), Arboricole, Arme +6, Vision nocturne
+
+#### **Les pillards ungors**
 
 Les trois ungors, efflanqués et galeux, ressemblent à des faunes : le bas de leurs corps est semblable à des chèvres, avec des sabots fendus et une fourrure brune hirsute. Sur leurs poitrines nues, on peut compter chacune de leurs côtes. Leurs têtes portent des cornes courtes et pointues, et des touffes de poils éparses jaillissent sur leur menton. Leurs bouches, aux dents acérées de carnivores, dégoulinent de bave, mais une lueur d'intelligence luit tout de même dans leurs yeux de caprins prédateurs.
 
@@ -552,7 +558,6 @@ Les Personnages ont trois opportunités de repérer le site de l'accident ou les
 La position marquée (11) sur la route est l'endroit où le coche de L'Express impérial a quitté la route. Un certain nombre de sillons marquent la route et la végétation est endommagée là où les chevaux paniqués ont fait un écart puis ont galopé dans la forêt pour échapper aux loups.
 
 Tout Personnage qui cherche attentivement le coche pourra repérer les dégâts et la voiture renversée dans les sous-bois en réussissant un Test de **Perception Accessible (+20)**. Si ce Test échoue et que votre coche poursuit son chemin, effectuez un Test de **Perception** pour l'archer gobelin le plus proche des Personnages (Perception 20). Si ce Test est réussi, il repère le groupe et garde un œil sur ses agissements.
-
 
 <span id="page-122-0"></span>À la position marquée (2) sur la carte, le coche est suffisamment proche du camp pour que la fumée du feu des gobelins puisse être repérée. Les Personnages doivent faire un Test de **Perception Complexe (-10)**, pour remarquer la colonne de fumée qui s'en élève.
 
@@ -589,7 +594,6 @@ Les gobelins sans arc se précipitent vers l'enclos des loups, les montent, puis
 Les huit loups montés par les gobelins de la Gueule Tordue sont des bêtes redoutables, mais peu loyaux envers leurs maîtres cruels. Leur motivation première est de s'échapper. Si un gobelin atteint l'enclos, il peut contrôler et monter un loup. Si l'alarme est déclenchée, tous les gobelins non engagés avec un Personnage commencent à courir vers l'enclos et montent les loups en les maîtrisant, ce qui signifie qu'aucun ne s'échappe.
 
 Si les gobelins sont surpris par les assaillants, ils paniquent. Ceux qui ne sont pas directement engagés avec les Personnages courent vers l'enclos et montent leurs loups, mais tous les loups en surplus s'échappent dans la confusion.
-
 
 <span id="page-123-0"></span>Si un Personnage atteint l'enclos avant les gobelins, il peut libérer les loups, qui en profitent pour s'enfuir dans les bois (bien qu'ils attaquent tout Personnage en travers de leur chemin).
 
@@ -640,7 +644,6 @@ Les PJ trouveront peu de butin dans le camp. Après l'assaut du coche, Gobrat a 
 
 Cependant, quiconque fouille dans les tas de fourrures en lambeaux qui tapissent le sol de la yourte de Gobrat peut trouver de la monnaie en vrac et de petits bibelots d'une valeur totale de 6 pistoles.
 
-
 # <span id="page-124-0"></span>**PARTIE 4 : RÉUNION AVEC ANDREAS**
 
 La ville de Bruckthin est l'une des dernières étapes avant Altdorf. Les Haches croisées est une auberge très ancienne à proximité de la porte ouest de la ville. L'origine du nom est incertaine, mais il pourrait y avoir un lien avec une ancienne alliance entre les nains et les adeptes d'Ulric. Le signe de l'auberge représente certainement Blitzbeil posé sur une hache runique naine.
@@ -676,7 +679,6 @@ Si les Personnages ne présentent aucune preuve, Andreas rumine pendant un momen
 Cependant, Gershwin n'a rien prévu de tel. « *Payer ces gens ? Andreas, tu m'as promis qu'ils dénonceraient Elicha Hochs. Ils n'ont rien fait de tel. D'après ce que je comprends, ils ont compromis le marché par toutes sortes d'actes ineptes et criminels. Cette association menace la bonne réputation du Cannon Ball ! Je n'autoriserai pas la dépense d'un seul sou supplémentaire dans cette entreprise malvenue !* »
 
 Gershwin sort en trombe de la pièce et passe la porte d'entrée de l'auberge, suivi par Frau Bastel qui se confond en excuses. Ils montent dans la voiture richement ornée et se dirigent vers Altdorf.
-
 
 <span id="page-125-0"></span>Andreas semble extrêmement embarrassé par toute cette affaire. Il s'excuse abondamment auprès des Personnages, promettant que s'ils attendent un peu, il leur trouvera une compensation quelconque. Il descend ensuite dans la cour où un domestique de l'auberge a gardé son cheval, le monte et file aussi vite que possible en direction d'Altdorf.
 

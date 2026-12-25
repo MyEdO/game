@@ -167,7 +167,7 @@ export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly 
     porteeM = Math.max(porteeM, p * facteur);
     extensionM = Math.max(extensionM, e * facteur);
   }
-  // MDG 06 l.263 ; DPG 34 l.195
+  // MDG 06 l.265 ; DPG 34 l.195
   const auLoinM = ambientScalar(scene, gameTime, null, cat) < regle('eclairage-seuil-pleine-lumiere', cat) ? 0
     : Math.max(0, ...porteurs.flatMap((c) => passiveMods(c, cat).map(({ op }) => (op.op === 'visionLointaine' ? op.porteeM : 0))));
   const base = Math.max(baseSightTiles(scene, gameTime, cat), rayonEnCases(auLoinM, mpt));

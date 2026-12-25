@@ -1,4 +1,4 @@
-/** MDG 14 l.143, l.151-179. */
+/** MDG 14 l.143, l.151-178. */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
@@ -32,7 +32,7 @@ describe('crew-morale.json — le bord et la jauge du Moral', () => {
     expect(fautes({ circonstances: [{ fait: 'maladie', facteur: { id: 'inconnu' } }] })).toEqual(['circonstances.0.facteur.id']);
   });
 
-  it('refuse un palier d’officiers dont le facteur n’est pas de la jauge, et des paliers qui ne sont pas d’un seul tenant (MDG 14 l.169, l.179)', () => {
+  it('refuse un palier d’officiers dont le facteur n’est pas de la jauge, et des paliers qui ne sont pas d’un seul tenant (MDG 14 l.169, l.178)', () => {
     const paliers = (...p: object[]) => fautes({ encadrement: { officier: { id: 'officier-de-test' }, paliers: p } });
     const facteur = { id: 'solde-de-test' };
     expect(paliers({ min: null, max: 50 }, { min: 51, max: null, facteur })).toEqual([]);

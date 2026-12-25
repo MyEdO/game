@@ -501,7 +501,7 @@ export const TABLES = {
       },
     },
     {
-      id: 'zones-round-tick', // VDM 10 l.278, l.481 ; VDM 15 l.353 ; LDB 48 l.100 ; EDOC 13 l.321-325
+      id: 'zones-round-tick', // VDM 10 l.278, l.481 ; VDM 15 l.359 ; LDB 48 l.100 ; EDOC 13 l.321-325
       phase: 'onRoundEnd',
       order: 77,
       run: ({ get, set, battle, sink }) => {

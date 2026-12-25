@@ -73,7 +73,7 @@ export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'co
 
 /** Le voile de la vue de `regard` au lieu : ce que lui bloquent les zones en jeu (`zonesEnJeu`), hors les vapeurs qu'il perce (de
  *  personne, toutes), et la portée où le temps la borne. SOURCE UNIQUE de l'exploration et du combat. EDOC 08 l.76, l.82 ;
- *  Lustria 83 l.48, l.56 ; MDG 06 l.259 ; DPG 34 l.183 */
+ *  Lustria 83 l.48, l.56 ; MDG 06 l.261 ; DPG 34 l.183 */
 export function voileDuLieu(etat: EtatDeLaMeteo & { battle: Pick<BattleState, 'zones'> | null }, regard: Combatant | null): VoileDeVue {
   const zones = zonesEnJeu(etat);
   const percees = regard && zones?.some((z) => z.vapeur) ? vapeursPercees(regard, catalogueDu(etat)) : null;

@@ -60,7 +60,7 @@ export interface BattleZone {
   /** Ce qu'elle dure, comme un effet actif : permanente si elle est authorée dans la scène. LDB 47 l.15 */
   duration: Duration;
   blocksLoS?: boolean;
-  /** Une vapeur, qu'un regard peut percer (`vapeursPercees`) ; magique si un Sort l'a posée. MDG 06 l.259 ; DPG 34 l.183 */
+  /** Une vapeur, qu'un regard peut percer (`vapeursPercees`) ; magique si un Sort l'a posée. MDG 06 l.261 ; DPG 34 l.183 */
   vapeur?: boolean;
   /** `onCross` : Flow joué sur qui passe dans la zone, ou n'en franchit le bord que dans le sens `franchit` ; `perRound` : Flow
    *  joué sur chaque occupant à chaque fin de Round (cf. `op:'zone'`). LDB 48 l.286, l.749 ; VDM 10 l.278 */
@@ -298,7 +298,7 @@ export const voilesDe = (scene: Scene, parts: readonly PartDeZone[], cat: Catalo
   return { cordes: cordesDeLaPart(t), bas, haut: bas + METRES_PER_LEVEL };
 });
 
-/** Le regard qui perce les vapeurs `percees` voit-il au travers de la zone `z` ? MDG 06 l.259 ; DPG 34 l.183 */
+/** Le regard qui perce les vapeurs `percees` voit-il au travers de la zone `z` ? MDG 06 l.261 ; DPG 34 l.183 */
 const percee = (z: BattleZone, percees: VapeursPercees | null): boolean =>
   !!z.vapeur && (percees === 'toutes' || (percees === 'naturelles' && z.source?.kind !== 'sort'));
 

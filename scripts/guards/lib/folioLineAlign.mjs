@@ -53,7 +53,7 @@ export function parseLineCitation(cite) {
 }
 
 /** Les réfs à la ligne d'une `note` d'item `alsoIn[]`, une par segment séparé de `;` qui en est une
- *  (« MDG 16 l.515 ; MDG 16 l.534 » → deux réfs). PUR. @param {unknown} note @returns {string[]} */
+ *  (« MDG 16 l.517 ; MDG 16 l.536 » → deux réfs). PUR. @param {unknown} note @returns {string[]} */
 export function refsALaLigne(note) {
   if (typeof note !== 'string') return []
   return note.split(';').map((r) => r.trim()).filter((r) => parseLineCitation(r))

@@ -28,19 +28,19 @@ export function environnementDe(regle: CourseComplexe, milieux: readonly string[
   return dense ?? garanti(regle.environnements.find((e) => e.evasion === regle.evasionParDefaut), String(regle.evasionParDefaut), 'environnement par défaut');
 }
 
-/** Le DR que lit le tableau de progression, où +0 et −0 ne tiennent pas la même rangée. AA 10 l.333-344, l.434 */
+/** Le DR que lit le tableau de progression, où +0 et −0 ne tiennent pas la même rangée. AA 10 l.333-343, l.434 */
 export const drDeProgression = ({ success, sl }: Pick<TestResult, 'success' | 'sl'>): number => (sl === 0 && !success ? -1 : sl);
 
-/** La rangée du tableau de progression à `dr`. AA 10 l.333-344 */
+/** La rangée du tableau de progression à `dr`. AA 10 l.333-343 */
 export const rangeeDeProgression = (regle: CourseComplexe, dr: number): CourseComplexe['progression'][number] =>
   regle.progression.find((r) => r.dr === undefined || dr >= r.dr) ?? regle.progression[regle.progression.length - 1];
 
 /** Les points que couvre en un Round un coureur au Mouvement `mouvement`, à la course ou, une bête `auPas`, à la marche :
- *  au moins 1. AA 10 l.338, l.384 ; LDB 15 l.18-31 */
+ *  au moins 1. AA 10 l.339, l.384 ; LDB 15 l.18-31 */
 export const pointsParRound = (regle: CourseComplexe, mouvement: number, auPas: boolean): number =>
   Math.max(1, Math.floor((mouvement * (auPas ? 2 : 4)) / regle.metresParPoint));
 
-/** Les points que la rangée `r` donne à un coureur qui en couvre `points` : aucun quand il s'arrête ou tombe. AA 10 l.333-344 */
+/** Les points que la rangée `r` donne à un coureur qui en couvre `points` : aucun quand il s'arrête ou tombe. AA 10 l.333-343 */
 export const pointsDeLaRangee = (r: CourseComplexe['progression'][number], points: number): number => (r.ecart === undefined ? 0 : Math.max(0, points + r.ecart));
 
 /** L'Obstacle qui arrête `id` : le plus proche qu'il n'a pas derrière lui, là où il se tient. AA 10 l.361 */

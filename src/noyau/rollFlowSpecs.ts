@@ -901,7 +901,7 @@ const jetDuTestDeScene = (p: PendingTest): JetDeTest | null => {
   return teste ? { porteur: p.actorId, teste, ...contexteDuJet(p) } : null;
 };
 
-/** Issue d'avant l'outil d'un dé `d` du Test de scène `p` : Capricieux (MSRC 15 l.149-159). */
+/** Issue d'avant l'outil d'un dé `d` du Test de scène `p` : Capricieux (MSRC 15 l.160-170). */
 const avantLOutil = (p: PendingTest, d: TestResult): TestResult => bumpSL(d, drCompte(d, p.capriciousDR ?? 0));
 
 /** Issue EFFECTIVE d'un dé `d` du Test de scène `p` (évalué contre `p.target`) — SOURCE UNIQUE du jet naturel, du dé

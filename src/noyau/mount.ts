@@ -413,7 +413,7 @@ export function echelleDeMarche(battle: BattleState, c: Combatant, echelle: Eche
 
 /** Les mètres que couvre la Fuite de `c`, son Mouvement augmenté de `fleeMovementBonus` : le Mouvement du tour quand il se
  *  court (`allure`, fiche `mouvement`), sinon la Course de la table et ses Traits (`runMultiplier`), Rampant n'interdisant
- *  que l'Action de Course (MSRC 15 l.171). LDB 15 l.68 ; CRB 035 l.55 */
+ *  que l'Action de Course (MSRC 15 l.182). LDB 15 l.68 ; CRB 035 l.55 */
 export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue): number {
   const geom = mountOf(battle, c) ?? c;
   const m = mouvementDeMarche(battle, c, cat) + fleeMovementBonus(c, cat);

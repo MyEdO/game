@@ -30,7 +30,7 @@ const MAX_CTX = 8 // rayon max (voisins non-vides) pour lever une ambiguïté de
 // relocaliserait vers un contenu tout aussi hors-sujet. Exclues du ré-ancrage automatique pour ne pas
 // maquiller le défaut derrière une réf qui a l'air juste ; rendues NON RÉSOLUES au rapport.
 export const KNOWN_PREEXISTING_MISMATCH = new Set([
-  'ZI 01 l.79-80', // topic "Redoutable (Indice)" ; l.79-80 d'origine = titre "L'OMBRE DU FLEUVE"
+  'ZI 01 l.101-102', // topic "Redoutable (Indice)" ; l.101-102 d'origine = titre "L'OMBRE DU FLEUVE"
 ])
 
 // Anchors de structure ajoutés par le bakage de folio (absents de l'origine) : à ignorer comme le vide.
