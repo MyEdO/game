@@ -15,7 +15,7 @@
  * LIMITE MESURÉE : seules les sources qui s'ANNONCENT (`PassiveMod.src`) sont suspendables. Les
  * séquelles émettent SANS `src` (`engine/trauma.ts`) — rien ne les suspend par ce canal.
  */
-import { effectRef, type Combatant, type ActiveEffect, type ConditionInstance } from './types';
+import { effectRef, type Combatant, type ActiveEffect, type CharKey, type ConditionInstance } from './types';
 import type { Duration } from './duration';
 import type { GameOp } from './ops';
 import type { CodexTarget } from './ruleRefs';
@@ -65,6 +65,15 @@ export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | '
 /** L'effet `e` agit-il où se tient `c` : partout, ou sur la seule case où il fut posé (`surPlace`). DPG 26 l.31 */
 export const effetEnPlace = (c: { readonly pos?: ActiveEffect['surPlace'] }, e: Pick<ActiveEffect, 'surPlace'>): boolean =>
   !e.surPlace || (!!c.pos && c.pos.x === e.surPlace.x && c.pos.y === e.surPlace.y && (c.pos.z ?? 0) === (e.surPlace.z ?? 0));
+
+/** Les Caractéristiques des pensées. LDB 48 l.329 (maison) */
+const DES_PENSEES: readonly CharKey[] = ['intelligence', 'force-mentale', 'sociabilite'];
+
+/** Un effet de `c` tait-il le modificateur `valeur` au Test de la Caractéristique `key` : un malus, sur ses pensées (op
+ *  `ignoreStatePenalties.pensees`) ? LDB 48 l.329 */
+export const malusTu = (c: Pick<Combatant, 'activeEffects' | 'pos'>, key: CharKey | undefined, valeur: number): boolean =>
+  valeur < 0 && key !== undefined && DES_PENSEES.includes(key)
+  && effetsAgissants(c).some((e) => e.passive?.some((o) => o.op === 'ignoreStatePenalties' && o.pensees));
 
 /** Les effets actifs de `c` qui agissent : tous, hors ceux qui ne sont plus en place (`effetEnPlace`) et ceux dont la
  *  source est suspendue (`sourceSuspended`) ; l'effet qui porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de

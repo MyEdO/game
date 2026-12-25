@@ -313,7 +313,7 @@ import { refusDAmorcerLaBataille } from './massBattleFlow';
 import { porteUneAura, refusDeLaBoutique, refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
 import { chatierLeProfanateur } from '../engine/fauxEtMorts';
-import { echeanceTombee, traumaAvecConvalescence, poserLesSequelles } from '../engine/trauma';
+import { echeanceTombee, traumaAvecConvalescence, poserLesSequelles, opsDuPorteur } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import {
@@ -2133,7 +2133,7 @@ function preparerLeTestDeScene(
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sources: (acteur: Combatant) => [...duRegard(acteur).filter((l) => 'sens' in l), ...sociauxPsy(acteur).sources, ...duStatut(acteur).sources],
     surLeDR: (acteur: Combatant) => [...duRegard(acteur).filter(estLigneDeDR), ...sociauxPsy(acteur).modsDR, ...duStatut(acteur).modsDR, ...lignesDuJeteur(spec, acteur, ccDuTesteur(cc, acteur, cat), cat).surLeDR],
-    sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, vsStatus: spec.vsStatus, autrePartie: entiteInterlocutrice(s)?.id, monde: cc.monde, pont: activeSeaPrecipitation(() => s), temps: (acteur: Combatant) => tempsSubiPar(s, acteur.id), // MDG 13 l.185 ; EDOC 08 l.82
+    sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, vsStatus: spec.vsStatus, etat: spec.etat, autrePartie: entiteInterlocutrice(s)?.id, monde: cc.monde, pont: activeSeaPrecipitation(() => s), temps: (acteur: Combatant) => tempsSubiPar(s, acteur.id), // MDG 13 l.185 ; EDOC 08 l.82
     whenHolds: conditionsTenues(s),
   }, cat);
   if (!jeu) return undefined;
@@ -2296,7 +2296,7 @@ export function openSkillTest(
       itemUid: def.itemUid, roll: null, ...ISSUE_AVANT_LE_JET,
       support: def.support, easedBy,
       capriciousRoll: capricieuxTire, capriciousDR: capDR || undefined,
-      ...contexteDuJet({ contexte: contrepartie ?? spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups }),
+      ...contexteDuJet({ contexte: contrepartie ?? spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, vsStatus: spec.vsStatus, etat: spec.etat }),
       ...structuredClone({ onSuccess, onFailure }), // #2097
       ...(opts?.issueTue ? { issueTue: true } : {}),
       ...(opts?.combatAdvantage ? { combatAdvantage: opts.combatAdvantage } : {}),
@@ -2507,6 +2507,14 @@ export function offreAuDecideur(ouvertes: readonly OptionOuverte[], decideur: Co
   return { options, optionsDuChoix, defaultChoice: (options.find((o) => !o.refus) ?? options[options.length - 1]).key };
 }
 
+/** `branche`, que prend `decideur` : quand elle lui vaut d'emblée un Péché, au prix du Test que lui demande
+ *  `testAvantLePeche`, dont l'échec la laisse injouée ; `surUnAutre` : la branche vise une autre cible que lui. LDB 41 l.76 ; CRB 066 l.77 */
+function avantLePeche(branche: Flow, decideur: Combatant | undefined, surUnAutre: boolean, cat: Catalogue): Flow {
+  const peche = flowEffects(branche).some((e) => e.type === 'giveSin' || (e.type === 'ops' && e.ops.some((o) => o.op === 'sinMod' && o.amount > 0)));
+  const garde = decideur && peche ? opsDuPorteur(decideur, 'testAvantLePeche', cat)[0] : undefined;
+  return garde ? testFlow({ ...garde.test, noSupport: true, ...(surUnAutre ? { jeteur: 'auteur' as const } : {}), label: t('step.testAvantLePeche') }, branche, EMPTY_FLOW) : branche;
+}
+
 /** Ce que joue une étape de choix de Flow : l'effet de l'option prise (`optionPrise`), `undefined` sans clé connue. Un choix
  *  dû (`choixDu`) dont cette option ne se paie plus (`refusDeLaBranche`, jugé sur `decideur` au moment de jouer) se repose
  *  tant qu'une autre se paie. VDM 02 l.612 */
@@ -2519,7 +2527,8 @@ export function brancheDeLEtape(step: Pick<BuiltCascadeStep, 'id' | 'chosen' | '
     options: offertes.map(({ id, flow }) => ({ id, label: garanti(step.options?.find((o) => o.key === id), id, 'option offerte').label, ...(flow ? { flow } : {}) })),
   };
   const seRepose = decideur && choixDu(offertes) && refusDeLaBranche(prise.flow, decideur, cat) && !refusDeLaBranche(noeud, decideur, cat);
-  return seRepose ? noeud : prise.flow ?? EMPTY_FLOW;
+  const visee = step.meta?.choiceTargetId;
+  return seRepose ? noeud : avantLePeche(prise.flow ?? EMPTY_FLOW, decideur, visee !== undefined && visee !== decideur?.id, cat);
 }
 
 /**
@@ -2623,7 +2632,7 @@ export function voieDuHeros(s: Jeu, heros: Combatant, voies: readonly VoieDeFlux
 /** Le Test que lit la ligne de son jeteur : son sujet `sujet`, et ce que le nœud `test` dit de sa situation (sens, modificateurs,
  *  groupes, Statut, monde), face à `autrePartie`. LDB 12 l.137 */
 const testEnSituation = (test: FlowTest, sujet: ReturnType<typeof resoudreFlowTest>['sujet'], { monde }: ConditionCtx, autrePartie: string | undefined) => ({
-  ...sujet, sense: test.sense, modificateurs: test.modificateurs, vsGroups: test.vsGroups, vsStatus: test.vsStatus, monde, autrePartie,
+  ...sujet, sense: test.sense, modificateurs: test.modificateurs, vsGroups: test.vsGroups, vsStatus: test.vsStatus, etat: test.etat, monde, autrePartie,
 });
 
 /** Ouvre le Test que fait l'interlocuteur du dialogue (`FlowTest.interlocuteur`), à sa fiche de scène : une rangée de

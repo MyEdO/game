@@ -39,7 +39,7 @@ import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
 import { continueAirDayAfterCascade, continueAirDayAfterHealth } from './airVoyageFlow';
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc, type RangRapide } from '../engine/types';
-import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, sourceSansDe, temoinSiSansJet } from './rollSeam';
+import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, pushMono, sourceSansDe, temoinSiSansJet } from './rollSeam';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { battleRng } from './battleRng';
 import {
@@ -107,6 +107,7 @@ import {
   resoudreLeSortDeZone,
   contreSortAttendu,
   hoteDIncantation,
+  testAvantLePeche,
   pousserLeContreSort,
   deDeLaDureeDu,
   pousserLeDeDeLaDuree,
@@ -3631,6 +3632,16 @@ export function cloturesDuCombat(get: Get, set: Set) {
         const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
         sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
           pousserLeContreSort(get, set, candidats);
+          pushHost(get, set, (index) => hoteDIncantation(get, caster, `incantation-${caster.id}-${index}`));
+        });
+        return;
+      }
+      // Prière étendue par Surincantation à une cible déjà priée. LDB 41 l.17, l.76
+      const epreuve = testAvantLePeche(get);
+      if (epreuve) {
+        const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
+        sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
+          pushMono(set, () => epreuve, get().catalogue);
           pushHost(get, set, (index) => hoteDIncantation(get, caster, `incantation-${caster.id}-${index}`));
         });
         return;

@@ -105,7 +105,7 @@ export function evaluer<J>(
   if ('mouvement' in f) return ref.mouvement?.() ?? 0;
   if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
   if ('niveauDuTalent' in f) return ref.niveauDuTalent?.(f.niveauDuTalent.id) ?? 0;
-  if ('tailleDuLieu' in f || 'mise' in f) return 0;
+  if ('tailleDuLieu' in f || 'presents' in f || 'mise' in f) return 0;
   if ('standing' in f) return ref.standing?.() ?? 0;
   if ('condition' in f) return ref.condition?.(f.condition) ?? 0;
   if ('surLaCible' in f) return evaluer((f as { surLaCible: FormuleDe<J> }).surLaCible, ref.cible ?? cibleNonLiee(), jet, indice, stacks, gap, woundsDealt, cat);

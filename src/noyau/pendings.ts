@@ -21,6 +21,7 @@ import type {
   LigneDeDR,
   LigneDeModificateur,
 } from '../engine/types';
+import type { Status } from '../engine/money';
 import type { DiceSpec, FacesDeNaissance } from '../engine/dice';
 import type {
   ActiviteDuTest,
@@ -324,6 +325,12 @@ export interface PendingTest extends CibleMesuree, Pick<PendingBase, 'decidee'> 
   menace?: MenaceId;
   /** Groupes de l'interlocuteur (`FlowTest.vsGroups`). DPG 34 l.249 */
   vsGroups?: readonly string[];
+  /** Statut de l'interlocuteur (`FlowTest.vsStatus`). ADE3 34 l.55 */
+  vsStatus?: Status;
+  /** L'État que sa réussite retire (`FlowTest.etat`). LDB 48 l.353 */
+  etat?: string;
+  /** Le Domaine où le jet lance ou focalise un Sort, ou celui du Sort qu'il dissipe (`JetDeTest.domaine`). */
+  domaine?: string;
   /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.160-170), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
   capriciousRoll?: number;
@@ -1542,6 +1549,8 @@ export interface PendingCast {
    *  (`jetValider('incantation')`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
    *  figé (`RollFlowSpec.jetFige`). LDB 46 l.156 */
   counterspellRouted?: boolean;
+  /** Le lanceur a réussi le Test que lui vaut sa Prière répétée (op `testAvantLePeche`). LDB 41 l.76 */
+  commandementRompu?: true;
   /** Le dé tombé de la durée du Sort (`dureeDuSort`), un pour toutes les cibles du lancer. VDM 05 l.302 */
   deDeDuree?: number;
 }
@@ -2919,8 +2928,6 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   psych?: string;
   /** Le Test de l'étape défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
   enDefense?: true;
-  /** Le Domaine où l'étape lance ou focalise un Sort (`JetDeTest.domaine`). */
-  domaine?: string;
   /** Le DR exigé du Test de l'étape (`FlowTest.requireSL`), lu par la suite (`auDRRequis`) ; le verdict du d100 reste
    *  l'issue du jet. LDB 12 l.92-94 ; ZI 02 l.176 */
   requireSL?: number;

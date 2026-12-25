@@ -62,6 +62,7 @@ import {
   effetsAgissants,
   passifsSousCondition,
   effetEnPlace,
+  malusTu,
 } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
@@ -1252,11 +1253,13 @@ export function passiveMods(
   // `incomingAttackMod`, échelle de Mouvement…) émis kind `etat` (pool NON-CUMUL, le pire seul, LDB 16 l.13).
   // La magnitude d'un `testMod` est multipliée par les pions quand l'entrée porte `perStack` (LDB 16 l.11) ;
   // le gate de combat `ignoreStatePenalties` est appliqué au point de LECTURE (combatTestPenalty).
+  const sansLesMagiques = new Set<string>((c.activeEffects ?? []).flatMap((e) => (e.passive ?? []).flatMap((op) => (op.op === 'ignoreStatePenalties' && op.saufMagiques && op.etats ? op.etats : []))));
   for (const cond of etats) {
     const ed = entreeDe('etats', cond.id, cat);
     if (!ed?.passive?.length) continue;
     const ignores = pionsIgnores(c, cond.id, 'penalites', cat); // DPG 21 l.187
-    const pions = Math.max(1, cond.value ?? 1) - ignores;
+    const magiques = sansLesMagiques.has(cond.id) ? (cond.pionsLies ?? []).filter((p) => p.magique).length : Infinity; // RM 48 l.167
+    const pions = Math.min(Math.max(1, cond.value ?? 1) - ignores, magiques);
     if (pions <= 0) continue;
     const tus = (cond.pionsLies ?? []).filter((p) => p.source && sourceSuspended(c, effectRef(p))).length; // Lustria 83 l.72
     for (const op of ed.passive) {
@@ -1320,11 +1323,14 @@ export function passiveMods(
   // `src` (séquelles) ne sont pas suspendables : rien ne les nomme.
   // (#1695) Une fenêtre de Détermination NOMME l'État qu'elle écarte (LDB 17 l.61, « Retirez un État ») :
   // le mod interrogé porte son id quand c'est une op `condition`, et lui seul tombe.
-  const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
+  const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && !op.saufMagiques && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
   const suspend = !!c.activeEffects?.some((e) => e.suppressedSource);
   const muettes = c.psychState?.length ? psychologiesMuettes([...out, ...(c.passifsProjetes ?? [])], cat) : undefined; // LDB 48 l.808
-  if (!suspend && !ignores.size && !muettes?.size) return out;
-  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !(m.src?.category === 'psychologies' && muettes?.has(m.src.id))
+  // Une mutation physique ne pèse pas sur les pensées. LDB 48 l.329
+  const tu = ({ op, src }: PassiveMod): boolean => (op.op === 'charMod' || (op.op === 'testMod' && op.characteristic !== undefined))
+    && malusTu(c, op.characteristic, op.op === 'charMod' ? op.mod : op.unite === 'desavantage' ? -1 : op.amount) && !(src?.category === 'mutations' && entreeDe('mutations', src.id, cat)?.kind === 'physique');
+  if (!suspend && !ignores.size && !muettes?.size && !c.activeEffects?.length) return out;
+  return out.filter((m) => !tu(m) && !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !(m.src?.category === 'psychologies' && muettes?.has(m.src.id))
     && !(suspend && sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined)));
 }
 
@@ -1419,7 +1425,7 @@ export const montantDuTestMod = (m: PassiveMod): number => (m.op as Extract<OpPa
 /** Le `testMod` `op` se borne-t-il à certains Tests que seul leur contexte désigne (`etatScopeApplies`, conditions.ts) : un sens,
  *  des Compétences, une attaque, une maladie, un déplacement, une Condition, un seul usage ? LDB 16 l.29, l.35, l.52, l.105 ; CRB 036 l.169 */
 export const testModRestreint = (op: Extract<GameOp, { op: 'testMod' }>): boolean =>
-  !!(op.sense ?? op.contexte ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases ?? op.quand ?? op.usage) || !!op.movementOnly;
+  !!(op.sense ?? op.contexte ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases ?? op.quand ?? op.usage ?? op.surReussite) || !!op.movementOnly;
 
 /** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite` ni autre borne, `testModRestreint`) pour la Caractéristique `charKey` — mutation
  *  (Visage inversé −20 Soc), objet (Laid), symptôme (Fièvre, LDB 20 l.170), séquelle (Cécité, LDB 18 l.273).
@@ -1519,6 +1525,7 @@ export function skillModParts(c: Combatant, skill: RefDesignee | undefined, test
   const duTest = (mods: readonly PassiveMod[], pool: (m: PassiveMod) => string | undefined) => mods.flatMap((m) =>
     (m.op.op === 'skillMod' && refCouvre(m.op.skill, skill) && senseMatches(m.op.sense, testSense) ? [{ ...passivePartLine(m, m.op.mod, cat), pool: pool(m) }] : []));
   return retenirParPool([...duTest(passiveMods(c, cat), (m) => poolDeNonCumul(m.src, cat)), ...duTest(auras, () => 'aura')])
+    .filter((l) => !malusTu(c, entreeDe('skills', skill.id, cat)?.characteristic, l.value))
     .map(({ pool: _pool, ...ligne }) => ligne);
 }
 
