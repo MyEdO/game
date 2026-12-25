@@ -40,6 +40,7 @@ import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { t } from '../i18n';
+import { arreterLesDefautsEchus } from './defautsDeRune';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
@@ -53,6 +54,7 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
     avancerLHorloge: (minutes) => {
       const echeances = echeancesDuPas(get, minutes);
       const depuis = get().gameTime;
+      arreterLesDefautsEchus(get, set, depuis + minutes);
       tenirLExpositionDesEtapes(get(), depuis + minutes);
       set({ gameTime: depuis + minutes });
       vieillirAuNouvelAn(get, set, depuis);
@@ -214,7 +216,7 @@ function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: E
   // L'entretien du jour précède le prochain Test d'Exposition, même à heure égale.
   let fin = borne;
   for (const h of groupe) {
-    if (isWeatherWarded(h)) {
+    if (isWeatherWarded(h, def.exposure, s.catalogue)) {
       delete h.attenteExposee;
       for (const e of h.activeEffects ?? []) {
         if (e.weatherImmune && e.duration.scale === 'clock' && e.duration.until > s.gameTime) fin = Math.min(fin, e.duration.until);

@@ -43,7 +43,7 @@ export function voiceCommandRangeM(): number {
 }
 
 /** La voix de `a` parvient-elle à `b` : à portée, et qu'aucune aura n'étouffe (`sonParvient`) ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). */
-function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): boolean {
+export function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): boolean {
   return !!a.pos && !!b.pos && distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM() && sonParvient(a, b);
 }
 

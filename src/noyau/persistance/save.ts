@@ -29,6 +29,7 @@ import { designeLaCompagnie, herosPlaces } from '../compagnies';
 import { integriteDuLieuSchema } from '../../data/schemas/grammaire/integrite';
 import { geoleSchema, graviteSchema } from '../../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../../data/schemas/grammaire/contacts';
+import { exemplairesDeLaPossession } from '../../engine/possession';
 import { memeContact } from '../../engine/contacts';
 import { INTEGRITE } from '../../engine/persuasion';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
@@ -492,7 +493,7 @@ const mesuresSchema = z.strictObject({
 /** Un jour de campagne (`dayIndex`) persisté : un entier positif ou nul. MyEdO/game#7023 */
 const jourSchema = z.int().nonnegative();
 
-/** Un objet d'un combattant, d'une possession ou du sol de `data` est-il refusé : son grief par sa porte (`griefSchema`), une
+/** Un objet d'un combattant, d'une possession, du navire de campagne ou du sol de `data` est-il refusé : son grief par sa porte (`griefSchema`), une
  *  puissance lésée absente du catalogue, une activité sans poursuite, ou un site hors de la carte de l'état ; le jour de
  *  son sujet (`ItemInstance.jourDuSujet`) par sa porte (`jourSchema`), sans sujet ou après le jour de la save ; ses
  *  mesures par la leur (`mesuresSchema`) ? Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7023 */
@@ -502,7 +503,7 @@ function objetsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
     portes.push(c);
     return c;
   });
-  const objets = [...portes.flatMap((c) => c.items ?? []), ...(data.possessions ?? []).flatMap((p) => p.items), ...Object.values(data.objetsAuSol ?? {}).flat()];
+  const objets = [...portes.flatMap((c) => c.items ?? []), ...(data.possessions ?? []).flatMap(exemplairesDeLaPossession), ...(data.vessel?.pieces ?? []).map((p) => p.item), ...Object.values(data.objetsAuSol ?? {}).flat()];
   return objets.some(({ grief, spec, jourDuSujet, mesures }) => {
     if (mesures !== undefined && !mesuresSchema.safeParse(mesures).success) return true;
     if (jourDuSujet !== undefined && (!jourSchema.safeParse(jourDuSujet).success || spec === undefined || jourDuSujet > dayIndex(data.gameTime))) return true;

@@ -209,7 +209,7 @@ import {
 } from './partyFlow';
 import { engagerLEffectifDeDepart, recompenserLaCompagnie } from './piloteDesCompagnies';
 import { delitsDe, delitsRecents, impunite, lieuxAPatrouiller, jugerLeTour } from './justiceDuTour';
-import { appliquerLesOpsDuTour, jouerLesOpsDuTour } from './opsDuTour';
+import { applyOpsDuTour, jouerLesOpsDuTour } from './opsDuTour';
 import { remettreALaCompagnie, reprendreLesDetenus, tableauLePlusProche } from './justiceFlow';
 import { chasserLeTour, jugerLaChasse, jugerLaTraque, remplirAuCombat } from './chasse';
 import { detrousser, jugerLEmbuscade, prendreLaCargaison, tendreLEmbuscade } from './embuscade';
@@ -3214,7 +3214,7 @@ export const TABLES = {
     embuscade: (get, set, step, _hero, ctx) => jugerLEmbuscade(get, set, step, ctx, ({ bande, proie, route }) =>
       poserLesRencontres(get, set, [{ route, minute: get().gameTime, camps: garanti(campsDe(get(), [bande, proie].map((id) => garanti(compagnieParId(get(), id), id, 'compagnie de l’embuscade')), () => true), route, 'camps de l’embuscade') }])),
     /** Les ops d'un héros au tour (`jouerLesOpsDuTour`). MyEdO/game#7420 */
-    opsDuTour: (get, set, step) => appliquerLesOpsDuTour(get, set, step),
+    opsDuTour: (get, set, step) => applyOpsDuTour(get, set, step),
     /** La levée de l'étape reprend à la cachette de rang tombé (`tirerLaCachette`). MyEdO/game#7467 ; #7589 */
     [CACHETTE]: (get, set, step) => {
       const [levee] = garanti(step.meta?.leveeCachee, step.id, 'levée à cacher');

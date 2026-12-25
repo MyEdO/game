@@ -98,7 +98,7 @@ function acheter(get: Get, set: Set, r: RumeurQuiVoyage, de: IdDeCompagnie, prix
   const receveur = garanti(membresDebout(get(), de)[0], de, 'receveur du prix');
   const debits = garanti(payFromGroup(get, set, montant, { motif: 'service' }, cotisationDeLaCompagnie(get(), r.porteur)), r.porteur, 'prix payé');
   get().ecrireAuJournal(encaisserLePaiement(get, set, debits, { id: receveur.id, montant }, { libelle: t('rumeur.achat') }));
-  apprendre(get, set, r, de, 'argent');
+  apprendre(get, set, r, de, 'paiement');
 }
 
 /** À chaque lieu, chaque compagnie en lice dit à celles qui lui parlent (`seParlent`) ce qu'elles ignorent (`aApprendre`), pour rien ou

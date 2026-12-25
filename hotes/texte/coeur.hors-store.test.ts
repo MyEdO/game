@@ -250,7 +250,7 @@ describe('une réponse dit ce qui attendait le geste suivant, et qui tient la ma
     expect(apercu.erreur, apercu.texte).toBeNull();
     expect(apercu.texte).toMatch(/^aperçu : charge → enemy-enc-dome-1 \(le même clic confirme\)$/m);
     const charge = t.jouer(clic).texte;
-    const cible = /^enemy-enc-dome-1 (.+?) · ennemi/m.exec(charge)?.[1];
+    const cible = /^enemy-enc-dome-1 (.+?) · ennemi/m.exec(apercu.texte)?.[1];
     expect(cible, charge).toBeTruthy();
     expect(charge, 'la Charge nomme sa cible comme la vue la nomme').toContain(
       redigerLEntree(entreeDeGeste({ id: 'sorciere', nom: 'Ilyanwe la Voilée' }, { verbe: 'joue', entite: { kind: 'action', id: 'charge' }, cible: { id: 'enemy-enc-dome-1', nom: cible! } })));

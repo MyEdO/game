@@ -255,6 +255,8 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'torche-plantee', 'paletuvier', 'nid-de-rapace', 'mais',
       // #7553 — les décors qui manquaient aux plateaux du duché d'Ubersreik.
       'chevalement-de-mine', 'wagonnet-de-mine', 'tas-de-charbon', 'gibier-pendu', 'affut-de-chasse',
+      // MyEdO/game#7464 : l'Enclume du Destin, au corps de l'enclume.
+      'enclume-du-destin',
       // #7260 — la nef du Grand Temple de Sigmar, à Ubersreik.
       'pilier-de-nef',
       // #7260 — les boutiques d'Ubersreik.

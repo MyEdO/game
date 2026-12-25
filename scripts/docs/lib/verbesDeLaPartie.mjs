@@ -138,8 +138,8 @@ function reference(type, ou, refs) {
 
 /** La forme JSON de `type`, au chemin `ou`, à toute profondeur : un type déjà ouvert sur le chemin (`pile`) se lit en
  *  référence (`reference`), une signature d'index à clé chaîne en dictionnaire, une chaîne marquée en chaîne ; un type
- *  sans forme JSON qui le contrôle (fonction, `any`, `unknown`, `{}`, gabarit de chaîne, intersection d'objets) lève en
- *  nommant son chemin. */
+ *  sans forme JSON qui le contrôle (fonction, `any`, `unknown`, `{}`, intersection d'objets) lève en nommant son chemin.
+ *  Un gabarit de chaîne se lit en chaîne : sa désignation, que `chainesNues` exige, en contrôle la valeur. */
 function forme(checker, type, designes, refs, ou, pile = new Set(), subst = AUCUNE) {
   const f = type.flags
   const indescriptible = (quoi) => { throw new Error(`verbesDeLaPartie : ${ou} : ${quoi} (\`${checker.typeToString(type)}\`) n'a pas de forme JSON`) }
@@ -147,7 +147,6 @@ function forme(checker, type, designes, refs, ou, pile = new Set(), subst = AUCU
   if (f & TypeFlags.StringLiteral) return { genre: 'litteral', valeur: type.value }
   if (f & TypeFlags.NumberLiteral) return { genre: 'litteral', valeur: type.value }
   if (f & TypeFlags.BooleanLiteral) return { genre: 'litteral', valeur: checker.typeToString(type) === 'true' }
-  if (f & (TypeFlags.TemplateLiteral | TypeFlags.StringMapping)) indescriptible('gabarit de chaîne')
   if (f & TypeFlags.StringLike) return { genre: 'chaine' }
   if (f & TypeFlags.NumberLike) return { genre: 'nombre' }
   if (f & TypeFlags.BooleanLike) return { genre: 'booleen' }

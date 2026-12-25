@@ -365,6 +365,33 @@
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
   },
   {
+    "id": "4e/runes-naines#maitres-des-runes-propriete-des-objets-et-runes-temporaires",
+    "type": "raw.manifest",
+    "label": "Maîtres des runes, propriété des objets et runes temporaires",
+    "bloque": "topic documentaire (cadre de la guilde ; les runes temporaires y sont nommées sans règle, DPG 32 l.35), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/runes-naines#talismans-runiques-runic-talismans",
+    "type": "raw.manifest",
+    "label": "Talismans runiques (Runic Talismans)",
+    "ticket": "#6222",
+    "bloque": "En partie : `rune-de-verite` ne révèle que la marchandise altérée et la fausse monnaie, aucune mécanique ne portant l’illusion, le double magique ni le procédé d’un faux."
+  },
+  {
+    "id": "4e/runes-naines#runes-de-protection-protection-runes",
+    "type": "raw.manifest",
+    "label": "Runes de protection (Protection Runes)",
+    "ticket": "#6207",
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-decouverte` (rien ne déclare le métal ni la gemme qu’elle cherche : `matiere` ne vaut que `metal` dans `trappings.json`, sur des armes ; `cargoes.json` n’a que `metal` et `metaux` ; un gisement ou une veine de `lieux-services.json` ne nomme pas ce qu’il donne). En partie : `rune-de-verrouillage` s’arrête à deux runes, aucune serrure n’ayant de clé à refuser ; le message de trois `rune-d-alarme` n’atteint que le graveur, non son plus proche descendant, faute de parenté suivie."
+  },
+  {
+    "id": "4e/runes-naines#runes-nommees-par-les-livres-vf",
+    "type": "raw.manifest",
+    "label": "Runes nommées par les livres VF",
+    "ticket": "#6255",
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-distance` (aucune parole ne passe entre des compagnies séparées). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.347, ACE 08 l.30)."
+  },
+  {
     "id": "4e/elfes#sanctuaires-et-pretres-elfes",
     "type": "raw.manifest",
     "label": "Sanctuaires et prêtres elfes",

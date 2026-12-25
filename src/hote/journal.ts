@@ -21,6 +21,7 @@ import {
   nomDeSource,
   surUnePieceDArmure,
   refLabel,
+  nomDeLObjetOuvre,
   codexLookupById,
   seuilDePerteBancaire,
   tauxDInteretBancaire,
@@ -64,6 +65,7 @@ import {
   humanizeRefus,
   distanceEnMots,
   humanizeSansObjet,
+  humanizeSommeil,
   libelleDeLEntite,
   MINUTES_PER_DAY,
   type CritiqueDuCombattant,
@@ -107,6 +109,7 @@ import {
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { graviteSchema } from '../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
+import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { signalDuPortSchema } from '../data/schemas/defs/naval-ports';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
@@ -206,6 +209,9 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'grappin': return texteDuGrappin(e.fait);
     case 'effondrementDeStructure': return t('structCrit.collapse', { name: e.structure });
     case 'chuteDeLaPasserelle': return t(e.enVol ? 'cf.effondrementDeLaPasserelleEnVol' : e.sansSurface ? 'cf.effondrementDeLaPasserelleSansSurface' : 'cf.effondrementDeLaPasserelle', { name: e.nom });
+    case 'sommeilDeRune': return e.sommeil
+      ? t(`journal.sommeilDeRune.${e.sommeil.motif}`, { objet: e.objet, raison: humanizeSommeil(e.sommeil) })
+      : t('journal.sommeilDeRune.eveil', { objet: e.objet });
     case 'jetCache': return t('journal.jetCache', { nom: e.nom, test: libelleDuTeste(e.test, catalogueDu({})) });
     case 'mefiance': return t('mefiance.marchand', { marchand: e.marchand });
     case 'recolteVide': return t('recolte.rien', { name: e.preneur });
@@ -1067,6 +1073,13 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'rangeeCommune': return ponctuee(t('eff.tirageCommun.ligne', { roll: detail.jet, label: detail.libelle }));
     case 'employeDisparu': return t('gages.depart.escroc', { name: libelle() });
     case 'conscienceTiree': return t('gages.conscience', { name: detail.nom, roll: detail.jet, label: libelle() });
+    case 'defautDeRune': {
+      const noms = { objet: detail.objet, rune: cible.category === 'qualities' ? libelle() : t('rune.inconnue') };
+      if (detail.moment === 'revele') return t('rune.defaut.revele', { ...noms, issue: t(`rune.defaut.${detail.issue}`), jet: detail.jet ?? 0 });
+      if (detail.moment === 'reveil') return t('rune.defaut.reveil', noms);
+      if (detail.moment === 'usure') return t(detail.brise ? 'rune.defaut.brise' : 'rune.defaut.degat', noms);
+      return t(detail.issue === 'consumee' ? 'rune.defaut.fin.consumee' : 'rune.defaut.fin', noms);
+    }
     case 'recolteSansRegion': return t('if.marcheRegionInconnue');
     case 'prixDesAlimentsSansRegion': return t('refus.prixDesAlimentsRegionInconnue');
     case 'prose': return codexLookupById(cible.category, cible.id)?.desc ?? libelle();
@@ -1196,7 +1209,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'fait': case 'differe': return tonDuFait(e.fait);
     case 'plaie': return 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'dePose': case 'lotDeDes': case 'tirages': case 'usageDeSeance': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'repasDuTalent': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'repasDuTalent': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'sommeilDeRune': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'etendu': return e.echoue ? 'echec' : 'neutre';
     case 'testDEquipage': return e.reussi ? 'reussite' : 'echec';
@@ -1565,7 +1578,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'activites': return t('if.activitesDeLaPeriode', { name, n: avecSigne(f.valeur), event: nomDeSource({ label: source }) });
     case 'px': return t('op.px', { name, sens: f.valeur > 0 ? t('op.argent.gagne') : t('op.argent.perd'), n: Math.abs(f.valeur), src: nomDeSource({ label: source }) });
     case 'ouvrage': {
-      const label = 'ouvrage' in f ? refLabel('trappings', f.ouvrage) : refLabel('activities', f.activite);
+      const label = 'ouvrage' in f ? nomDeLObjetOuvre(f.ouvrage) : refLabel('activities', f.activite);
       if (f.etape === 'abandonne') return t('journal.ouvrage.abandonne', { name, label });
       if (f.etape === 'perdu') return t('journal.ouvrage.perdu', { name, label });
       if (f.etape === 'commence') return t('journal.ouvrage.commence', { name, label, dr: f.dr });
@@ -1588,6 +1601,8 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
         const effet = libelleDeLaSource(f.effetActif);
         return f.valeur === 0 ? t('journal.effet.prolonge', { name, effet, duree }) : t(f.demeure ? 'journal.effet.finPartielle' : 'journal.effet.fin', { name, effet });
       }
+      if (f.arme && f.op.op === 'poserDesQualites' && f.op.qualites?.length)
+        return t('journal.effet.qualites', { name, arme: f.arme.nom, qualites: f.op.qualites.map((q) => qualityRefLabel(q, catalogueDu({}))).join(', '), duree, src: nomDeSource({ label: source }) });
       const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.envers && f.op.op === 'grantPsychTrait' ? { ...f.op, cible: undefined } : f.op);
       const src = nomDeSource({ label: source });
       const envers = f.envers ? t('journal.effet.envers', { envers: f.envers.nom }) : '';

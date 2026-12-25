@@ -91,6 +91,7 @@ import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
 import type * as conscience from './conscience';
+import type * as defautsDeRune from './defautsDeRune';
 import type * as amenagements from './amenagements';
 import type * as surmenage from './surmenage';
 import type * as personnel from './personnel';
@@ -193,6 +194,7 @@ export type GenreDEtape =
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]
   | (typeof conscience.GENRES_D_ETAPE)[number]
+  | (typeof defautsDeRune.GENRES_D_ETAPE)[number]
   | (typeof surmenage.GENRES_D_ETAPE)[number]
   | (typeof gages.GENRES_D_ETAPE)[number]
   | (typeof gainDesRevenus.GENRES_D_ETAPE)[number]

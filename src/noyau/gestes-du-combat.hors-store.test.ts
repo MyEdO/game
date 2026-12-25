@@ -10,7 +10,15 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { approachFearTrigger, declarerLaCharge, etapeDeDissipation, etapeDeFrenesie, finishPlayerAction, resolveFreeAttacks, runEnemyAI } from './combatFlow';
+import {
+  approachFearTrigger,
+  declarerLaCharge,
+  ouvertureDeLaDissipation,
+  etapeDeFrenesie,
+  finishPlayerAction,
+  resolveFreeAttacks,
+  runEnemyAI,
+} from './combatFlow';
 import { ouvrirLEtape } from './rollSeam';
 import { entiteDeLaLigne } from './combatLog';
 import { heroDuDuel, ouvrirLeCombat, poser } from './combatDeTest.testkit';
@@ -193,7 +201,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     poser(banc, [combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, skills: langue, talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), maudit], 'e');
     deDeCombat(5);
     const e = g().battle!.combatants.find((c) => c.id === 'e')!;
-    ouvrirLEtape(g, banc.setState, etapeDeDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, 'Dissipation');
+    ouvrirLEtape(g, banc.setState, ouvertureDeLaDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, 'Dissipation');
     expect(gestes(), 'le jet et la dissipation').toEqual([['e', action('dissipation-sort')], ['e', action('dissipation-sort')]]);
   });
 
@@ -272,7 +280,7 @@ describe('le coût de l’étape d’un geste suit le `coutAction` de son action
     poser(banc, [combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, skills: langue, talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }] as never }), combattant({ id: 'h', pos: { x: 9, y: 9 } })], 'e');
     deDeCombat(5);
     const e = g().battle!.combatants.find((c) => c.id === 'e')!;
-    ouvrirLEtape(g, banc.setState, etapeDeDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, 'Dissipation');
+    ouvrirLEtape(g, banc.setState, ouvertureDeLaDissipation(g, e, { spellId: 'malefice', casterId: 'x', ni: 9, label: 'Maléfice' } as never)!, 'Dissipation');
     draineCascade(g, 5);
     expect(cout()).toEqual([true, 0]);
   });

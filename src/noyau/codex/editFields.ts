@@ -631,6 +631,7 @@ export function inferFields(entries: Record<string, unknown>[], regime: RegimeDe
   const ferme = ouverts([regime.noeud]);
   const declares = regime.niveau === 'profondeur' ? ferme.map((n) => libellesDesCles(n, cat)).find((m) => m !== undefined) : undefined;
   const keys = declares && vues.every((k) => Object.prototype.hasOwnProperty.call(declares, k)) ? Object.keys(declares) : vues;
+  const enfants = ferme.flatMap(enfantsDe);
   return keys.map((key) => {
     let sample: unknown;
     let sawNull = false;
@@ -654,7 +655,7 @@ export function inferFields(entries: Record<string, unknown>[], regime: RegimeDe
     // (`valeursSous`, #1694), jamais de la donnée observée — une valeur qu'aucune entrée ne porte encore
     // reste proposable, et une valeur inconnue de l'enum n'est pas proposée. Le NŒUD vaut à TOUTE
     // profondeur : un champ énuméré de sous-formulaire se nomme comme un champ de racine.
-    const noeud = ferme.flatMap(enfantsDe).find((e) => e.cle === key)?.noeud;
+    const noeud = enfants.find((e) => e.cle === key)?.noeud;
     const valeurs = valeursSous(noeud, cat);
     // Le VIDABLE et la valeur vide se lisent sur le NŒUD ; l'échantillon ne tranche qu'un champ hors schéma.
     const absence = absenceDuNoeud(noeud);

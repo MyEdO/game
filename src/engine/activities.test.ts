@@ -56,7 +56,13 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
 import { JUNGLE, LIVRE_DES_PROFILS } from './profilsDeVoyageDeTest.testkit';
-import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  catalogueDeTest,
+  idDeFixtureSousCatalogue,
+  livreDe,
+  REGLES_DES_FLUX,
+  type LivreDeTest,
+} from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { BAREME_DE_TEST } from './ouvrages.testkit';
 import { auxDes, desEnSuite } from './dice.testkit';
@@ -113,6 +119,10 @@ const cat = catalogueDeTest({
     talent('destinee-5e', { max: 1, editionExclusive: true, source: { book: 'livre-5e', page: 1 } }),
   ],
   'advancementCosts.json': [{ id: 'adv-0-5', type: 'advancementCosts', label: '0–5', min: 0, max: 5, coutCarac: 25, coutCompetence: 10, source }],
+  'qualities.json': [
+    { id: 'atout-d-objet', type: 'qualities', label: 'Atout de test', polarite: 'atout', subType: 'objet', source },
+    { id: 'defaut-d-objet', type: 'qualities', label: 'Défaut de test', polarite: 'defaut', subType: 'objet', source },
+  ],
   'trappings.json': [
     objet('objet-commun', 'commune', { gold: 0, silver: 5, brass: 0 }),
     objet('objet-exotique', 'exotique', { gold: 2, silver: 0, brass: 0 }),
@@ -193,10 +203,9 @@ describe('statusIncome — « Gagner de l’argent grâce au Statut » (LDB 08 l
 // ── Catalogues UI (sélecteurs alimentés par la donnée — audit POC→produit) ──────────────────
 
 describe('craftSpecOf — dérivation partagée flux/catalogue', () => {
-  it('matériaux = ¼ du prix (ch.23 l.66), gamme par pièce dominante', () => {
+  it('prix de la fiche, gamme par pièce dominante', () => {
     const spec = craftSpecOf({ price: { gold: 0, silver: 16, brass: 0 }, availability: 'commune' })!;
-    expect(spec.materialsBrass).toBe(Math.max(1, Math.floor(spec.priceBrass / 4)));
-    expect(spec.tier).toBe('argent');
+    expect(spec).toEqual({ tier: 'argent', avail: 'commune', priceBrass: 16 * 12, materialsBrass: 4 * 12, atouts: 0 });
   });
   it('les 4 classes RAW (LDB 59 l.15) donnent une spec ; la Disponibilité est reportée telle quelle', () => {
     for (const av of AVAILABILITIES) {
@@ -218,6 +227,7 @@ describe('craftCatalog / orderCatalog', () => {
     for (const o of fabricables) {
       expect(o.priceBrass).toBeGreaterThan(0);
       expect(o.dr).toBeGreaterThanOrEqual(1);
+      expect(o.materialsBrass, 'la part du prix que dit le barème').toBe(o.priceBrass! / 2);
     }
   });
   it('Passer commande : la marchandise chiffrée que les boutiques ne tiennent pas, Exotique ou sans Disponibilité (LDB 23 l.180 ; LDB 59 l.21 ; VDM 12 l.42)', () => {

@@ -8,6 +8,7 @@ test('le guide se compose de l’Atlas et du Compendium du dépôt', async () =>
   const compendium = await compendiumParEdition()
   assert.deepEqual(violationsDuLecteur((lecteur) => {
     const { chapitres, listes } = composerLeGuide(compendium, lecteur)
-    return chapitres.length && listes.length ? [] : ['guide vide']
+    const maison = [...JSON.stringify([chapitres, listes]).matchAll(/.{0,80}(?:règle|valeur|lecture|arbitrage|adaptation) maison.{0,40}/gi)].map(([ou]) => `maison au guide : ${ou}`)
+    return chapitres.length && listes.length ? maison : ['guide vide']
   }), [])
 })

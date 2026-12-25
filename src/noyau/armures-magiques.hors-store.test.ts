@@ -23,9 +23,9 @@ import { applyAttackResult, applyCast, perdreDesBlessures, subirUneBlessureCriti
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { refusDePorter } from './partyFlow';
-import { capacitesDeLOuvrage } from './verdictsDInterlude';
 import { fireTriggers } from './triggeredEffects';
 import { purgeClockEffects } from './upkeep';
+import { capacitesDeLOuvrage } from './verdictsDInterlude';
 
 const porter = (qualite: string, ...ids: string[]): ItemInstance[] =>
   ids.map((id) => { const o = itemFromTrappingById(id, idsDeTest)!; return { ...o, equipped: true, qualities: [...o.qualities, { id: qualite }] }; });

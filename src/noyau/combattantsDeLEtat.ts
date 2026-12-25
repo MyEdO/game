@@ -52,3 +52,8 @@ export function combattantsReecrits<E extends Readonly<Record<ChampAuxCombattant
   }
   return ecriture as Partial<E>;
 }
+
+/** L'écriture de `etat` où `f` a muté EN PLACE chaque combattant qu'elle dit changé (`ECRIT_EN_PLACE`). `avant` comme
+ *  `combattantsReecrits`. */
+export const combattantsMutes = <E extends Readonly<Record<ChampAuxCombattants, unknown>>>(etat: E, f: (c: Combatant) => boolean, avant?: E): Partial<Pick<E, ChampAuxCombattants>> =>
+  combattantsReecrits(etat, (c) => (f(c) ? ECRIT_EN_PLACE : c), avant);

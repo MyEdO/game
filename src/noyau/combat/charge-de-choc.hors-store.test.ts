@@ -109,7 +109,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
   const porter = (id: string, cases: number) => {
     for (let m = 1; m < 20; m++) {
       vif('monture').movement = m;
-      if (budgetDeCharge(banc.getState().battle!, vif(id), echelleDe(banc.getState().scene), cat) >= cases) return budgetDeCharge(banc.getState().battle!, vif(id), echelleDe(banc.getState().scene), cat);
+      if (budgetDeCharge(banc.getState().battle!, vif(id), null, echelleDe(banc.getState().scene), cat) >= cases) return budgetDeCharge(banc.getState().battle!, vif(id), null, echelleDe(banc.getState().scene), cat);
     }
     throw new Error('aucun Mouvement ne porte si loin');
   };
