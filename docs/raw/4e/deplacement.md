@@ -432,7 +432,7 @@ valeurs maison, écrites au champ `maison` des entrées de `src/data/critiques-d
 
 > « mieux vaut utiliser les règles de **L'Ennemi dans l'Ombre - Compagnon** (pour les Dégâts infligés aux véhicules) et de **Mort sur le Reik - Compagnon** (pour les Dégâts infligés aux navires). » — `AA 10 l.13-14`
 
-Navires : MDG 13 l.656.
+Navires : MDG 13 l.656. Chars, charrettes et diligences en combat : [Attaques contre un char et lieux touchés](chars.md#attaques-contre-un-char-et-lieux-touchés).
 
 **Voir aussi :** [Tableau des Problèmes de Véhicule (1d100)](#tableau-des-problèmes-de-véhicule-1d100).
 

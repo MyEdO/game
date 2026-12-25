@@ -1826,6 +1826,7 @@ export function ecoulerLeTourDe(c: Combatant, parId: string, moment: 'debut' | '
  * Décrément des DURÉES à la frontière de Round — SOURCE UNIQUE (effets magiques temporisés, États de
  * sort, contrecoups d'incantation en Rounds, réserve de Focalisation aboutie) : un SEUL point décrémente les
  * `roundsLeft`, appelé par `endOfRound` (hook `end-of-round`, order 10, après les ops récurrentes).
+ * L'État à durée dont l'entrée déclare `aLEcheance` rend sa fin parmi les effets échus.
  * RNG-FREE (décrément + filtre + retraits) → n'altère pas le flux déterministe.
  * Rejoué hors combat par `outOfCombatUpkeep` (les durées en Rounds tickent aussi à l'horloge).
  */
@@ -1856,6 +1857,11 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     for (const x of inscriptible(c).conditions) if (x.roundsLeft != null) x.roundsLeft -= 1;
     const echu = (x: ConditionInstance) => x.roundsLeft != null && x.roundsLeft <= 0;
     differerReveilDuDormeur(c, echu, cat);
+    // EDOC 07 l.280, l.284
+    for (const { id } of c.conditions.filter(echu)) {
+      const etat = entreeDe('etats', id, cat);
+      if (etat?.aLEcheance) echus.push({ label: etat.label, bonus: 0, duration: { scale: 'rounds', left: 0 }, source: { kind: 'etat', id }, flowAtExpiry: etat.aLEcheance });
+    }
     log.push(...purgerLesEtats(c, echu, cat));
   }
   // Contrecoups d'incantation à durée en Rounds (tables d'Imparfaites/Colère, LDB 46/40).

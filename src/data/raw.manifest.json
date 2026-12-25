@@ -136,7 +136,7 @@
     "type": "raw.manifest",
     "label": "Dégâts infligés aux véhicules (EDOC)",
     "ticket": "#673",
-    "bloque": "Harnachement visé (EDOC 07 l.338) : la rangée du Critique se mémorise, son Problème Incontrôlable n'est pas joué, aucune coque routière ne bouge au combat. Sièges/chargement (EDOC 07 l.347) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse. Test de Conduite d'attelage Difficile (-20) du conducteur d'un véhicule en mouvement après un Critique ou à 0 Blessures (EDOC 07 l.334) : aucun état « en mouvement » d'une coque routière au combat."
+    "bloque": "Sièges/chargement (EDOC 07 l.347) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse."
   },
   {
     "id": "4e/maladies#maladie-type",
@@ -343,7 +343,7 @@
     "type": "raw.manifest",
     "label": "Attaques contre un char et lieux touchés",
     "ticket": "#7491",
-    "bloque": "Restent la touche d’office à l’arrêt et l’attaque ciblée à −20 (SWC 05 l.49), la défense du conducteur à la Conduite d’attelage (l.49), le Test de contrôle au Critique (l.55) et le −4 DR du harnais (l.63) ; les Critiques d’un véhicule terrestre suivent les tables d’EDOC."
+    "bloque": "Restent la touche d’office à l’arrêt et l’attaque ciblée à −20 (SWC 05 l.49) et la défense du conducteur à la Conduite d’attelage (l.49) ; les Critiques d’un véhicule terrestre suivent les tables d’EDOC."
   },
   {
     "id": "4e/chars#test-de-man-uvre",

@@ -7,7 +7,7 @@
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { hasCondition, isOutOfAction } from '../engine/conditions';
+import { hasCondition, isOutOfAction, retirerLEtat } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import type { FlowTestNode } from '../engine/flowCore';
 import { entreeDeConsequencePerdue, entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
@@ -25,10 +25,11 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { comptePorteursDeSuite, confierLaSuite, ctxRepris, drainPendingLog, enfilerAuJournal, entreesDe, jouerDesOps, porterOpsCtx } from './combatEffects';
+import { emitCombatEvent } from './combatEvents';
 import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import type { Get, Set } from './flowTypes';
-import { actorIn, porteurParId } from './monde/combatants';
+import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { vehiculeDeBord } from './monde/shipPostes';
 import type { Cloture } from './pendings';
 import { tableStep } from './rollSeam';
@@ -125,16 +126,18 @@ function eprouverLesVictimes(get: Get, set: Set, { id, victimes, test, ctx, hors
 }
 
 /** `vehicule` subit la rangée `id` avec les siens (`gens` : ceux qu'il porte et ceux qui le tirent), dite après `avant` ; ses
- *  dés s'ouvrent à la porte. EDOC 07 l.266-286 ; SWC 05 l.95, l.165, l.171-174 */
-export function infligerLeProbleme(get: Get, set: Set, vehicule: Combatant, gens: readonly Combatant[], id: string, avant: readonly EntreeDuJournal[]): EntreeDuJournal[] {
+ *  dés s'ouvrent à la porte. Hors du combat, où nul ne tient de station, `conducteur` est la victime qu'une rangée y vise.
+ *  EDOC 07 l.266-286 ; SWC 05 l.95, l.165, l.171-174 */
+export function infligerLeProbleme(get: Get, set: Set, vehicule: Combatant, gens: readonly Combatant[], id: string, avant: readonly EntreeDuJournal[], conducteur?: Combatant): EntreeDuJournal[] {
   const cat = get().catalogue;
   const { rangee, entree } = problemeDuVehicule(get, vehicule, id);
   const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, label: rangee.label };
   if (rangee.arrete && vehicule.conduite) vehicule.conduite = { ...vehicule.conduite, allure: 0 };
-  const lignes = entreesDe(get, set, () => [...avant, entree, ...jouerDesOps(get, set, vehicule, rangee.vehicleOps ?? [], ctx),
+  const repris = rangee.arrete ? vehicule.conditions.filter((e) => entreeDe('etats', e.id, cat)?.gating?.action === 'none').flatMap((e) => retirerLEtat(vehicule, e.id, 'tous', cat)) : [];
+  const lignes = entreesDe(get, set, () => [...avant, entree, ...repris, ...jouerDesOps(get, set, vehicule, rangee.vehicleOps ?? [], ctx),
     ...(rangee.victimes ?? []).flatMap((victime, i) => {
       const { victims, ops, testFlow } = applyCrewHit(vehicule, [...gens], coupDeRangee(victime, { category: 'problemesVehicule', id }, 'vehicule-coup-aux-siens', cat), undefined, cat);
-      const victimes = victims.flatMap((v) => gens.find((c) => c.id === v) ?? []);
+      const victimes = conducteur && 'stations' in victime.crewTarget && !victims.length ? [conducteur] : victims.flatMap((v) => gens.find((c) => c.id === v) ?? []);
       return jouerLesVictimes(get, set, { id: `probleme-${vehicule.id}-${id}-${i}`, victimes, ops, ctx, testFlow, ctxDeLEpreuve: ctx });
     })]);
   const { travelPlan, party } = get();
@@ -147,14 +150,23 @@ export function infligerLeProbleme(get: Get, set: Set, vehicule: Combatant, gens
 const gensDuVehicule = (combatants: readonly Combatant[], coque: Combatant): Combatant[] =>
   combatants.filter((c) => !c.dead && !c.outOfRencontre && !!coque.crewIds?.some((id) => id === c.id || id === c.mountId));
 
-/** Le véhicule de `unit`, ou `unit` s'il en est un, subit la rangée que nomme l'op `subirUnProbleme`, ou en tire une ; rend
- *  `true` quand un dé ou une épreuve attend à la porte. SWC 05 l.95, l.171-174 */
+/** `coque` subit en combat, à son allure, la rangée tirée ou nommée `id`, ou, `nonMaitrise`, sa suite faute de reprise.
+ *  EDOC 07 l.274-286 */
+function subirLaRangee(get: Get, set: Set, coque: Combatant, combatants: readonly Combatant[], id: string, nonMaitrise = false): EntreeDuJournal[] {
+  const { subie, aMaitriser, dites } = suiteDuProbleme(get, coque, id, auPasEnCombat(coque, get().catalogue));
+  const enGarde = aMaitriser && !nonMaitrise;
+  return infligerLeProbleme(get, set, coque, gensDuVehicule(combatants, coque), enGarde ? id : subie, enGarde || nonMaitrise ? [] : dites);
+}
+
+/** Le véhicule de `unit`, ou `unit` s'il en est un, subit la rangée que nomme l'op `subirUnProbleme`, ou en tire une ; hors
+ *  d'usage, il n'en subit plus, et à l'arrêt, il n'y a rien à reprendre (`nonMaitrise`) ; rend `true` quand un dé ou une épreuve
+ *  attend à la porte. SWC 05 l.95, l.171-174 ; EDOC 07 l.274-286 */
 export function subirUnProbleme(get: Get, set: Set, unit: Combatant, op: Extract<GameOp, { op: 'subirUnProbleme' }>): boolean {
   const { battle, catalogue: cat } = get();
   const coque = battle && (isVehicle(unit) ? unit : vehiculeDeBord(battle.combatants, unit, cat));
-  if (!coque) return false;
+  if (!coque || vehiculeHorsDUsage(coque, cat) || (op.nonMaitrise && !coque.conduite?.allure)) return false;
   const avant = comptePorteursDeSuite(get());
-  if (op.id) enfilerAuJournal(get, set, infligerLeProbleme(get, set, coque, gensDuVehicule(battle.combatants, coque), op.id.id, []), coque.id);
+  if (op.id) enfilerAuJournal(get, set, subirLaRangee(get, set, coque, battle.combatants, op.id.id, op.nonMaitrise), coque.id);
   else pushStep(set, (index) => tableStep({
     id: `probleme-de-vehicule-${coque.id}-${index}`, kind: 'problemeDeVehicule', actorId: coque.id, icon: 'voyage/charrette', label: t('step.problemeDeVehicule'),
     table: { tableId: PROBLEMES_DE_VEHICULE }, stake: stakeRef('voyage', 'route-probleme-vehicule', undefined, cat), meta: { differeLaSuite: true },
@@ -163,8 +175,19 @@ export function subirUnProbleme(get: Get, set: Set, unit: Combatant, op: Extract
 }
 
 /** `coque` roule-t-elle au pas, sous la deuxième bande d'allure de `conduite-de-coque` ? SWC 05 l.33-43 */
-const auPasEnCombat = (coque: Combatant, cat: Catalogue): boolean =>
+export const auPasEnCombat = (coque: Pick<Combatant, 'conduite'>, cat: Catalogue): boolean =>
   (coque.conduite?.allure ?? 0) < garanti(rangeesDeRegle('conduite-de-coque', cat)[1]?.seuil, 'conduite-de-coque', 'seuil de la deuxième allure');
+
+/** Un coup vient de briser le véhicule `coqueId`, ses effets tombés : en marche, ses gens en état l'apprennent, dont celui qui
+ *  le conduit (`onVehiculeBrise`). SWC 05 l.55 ; EDOC 07 l.334 */
+function eprouverLaConduite(get: Get, set: Set, { coqueId }: Extract<Cloture, { verbe: 'eprouverLaConduite' }>): void {
+  const { battle, catalogue: cat } = get();
+  const coque = battle && inBattleId(battle, coqueId);
+  if (!battle || battle.over || !coque?.conduite?.allure) return;
+  const audience = gensDuVehicule(battle.combatants, coque).filter((c) => !isOutOfAction(c, cat));
+  emitCombatEvent('onVehiculeBrise', { get, set, battle, audience, triggerCtx: { victim: coque }, sink: (e, porteur) => enfilerAuJournal(get, set, [e], (porteur ?? coque).id) });
+  journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
+}
 
 /** Le groupe finit à pied le trajet d'un véhicule qui ne se conduit plus. EDOC 07 l.268, l.274 */
 export function finirAPied(get: Get, set: Set): void {
@@ -177,17 +200,15 @@ export const GENRES_D_ETAPE = ['problemeDeVehicule'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
-  clotures: { eprouverLesVictimes },
+  clotures: { eprouverLesVictimes, eprouverLaConduite },
   appliers: {
     /** EDOC 07 l.259-286 */
     problemeDeVehicule: (get, set, step) => {
-      const { battle, catalogue: cat } = get();
+      const { battle } = get();
       const coque = step.actorId === undefined ? undefined : actorIn(get(), step.actorId);
       if (!battle || !coque || !step.table?.result) return;
       const { id } = garanti(step.table.result, step.id, 'Problème tiré');
-      const { subie, aMaitriser, dites } = suiteDuProbleme(get, coque, id, auPasEnCombat(coque, cat));
-      const gens = gensDuVehicule(battle.combatants, coque);
-      return { applique: infligerLeProbleme(get, set, coque, gens, aMaitriser ? id : subie, aMaitriser ? [] : dites) };
+      return { applique: subirLaRangee(get, set, coque, battle.combatants, id) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tableDesProblemes],

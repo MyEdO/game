@@ -46,17 +46,22 @@ describe('persistence — classement RAW des États', () => {
   });
   it('PARITÉ : les États déclarés persistants dans `etats.json` sont EXACTEMENT ceux du classement RAW', () => {
     // Le catalogue brut inclut Besmirched, conservé jusqu’au nettoyage (CRB 042 l.47-49), et Paniqué (EER 084 l.77-85).
-    // Les États d'une coque : MDG 13 l.651, l.670-676 ; MSRC 07 l.72-105 ; de son moteur : MDG 12 l.324-349 ; MSRC 12 l.255-264.
+    // Les États d'une coque : MDG 13 l.651, l.670-676 ; MSRC 07 l.72-105 ; de son moteur : MDG 12 l.324-349 ; MSRC 12 l.255-264 ; d'un véhicule : EDOC 07 l.280.
     const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
     expect(declares).toEqual([
       'besmirched', 'brise', 'empoisonne', 'en-flammes', 'extenue', 'hemorragique', 'inconscient', 'munition-logee', 'panique',
       'en-flammes-navire', 'voie-d-eau', 'inondation', 'alourdi', 'naufrage', 'derive', 'gouvernail-brise', 'echoue', 'empetre-navire', 'hors-de-controle', 'chavire', 'reparation-temporaire',
       'charbon-humide', 'foyer-noye', 'moteur-a-reparer', 'moteur-a-reparer-fluvial', 'moteur-qui-broute', 'moteur-qui-broute-fluvial', 'moteur-qui-refroidit', 'pression-perdue', 'pression-qui-remonte', 'reservoir-rompu', 'reservoir-rompu-fluvial',
+      'vehicule-endommage', 'vehicule-force',
     ].sort());
   });
 });
 
 describe('persistence — carryOverState', () => {
+  it('un véhicule endommagé que l’on a forcé garde son délai (EDOC 07 l.280)', () => {
+    const c = baseCombatant({ conditions: [{ id: 'vehicule-endommage', value: 1 }, { id: 'vehicule-force', value: 1, roundsLeft: 3 }, { id: 'vehicule-incontrolable', value: 1, roundsLeft: 3 }] });
+    expect(carryOverState(c, [], cat).conditions).toEqual([{ id: 'vehicule-endommage', value: 1 }, { id: 'vehicule-force', value: 1, roundsLeft: 3 }]);
+  });
   it('conserve Blessures, critiques, mort et les États persistants ; jette le transitoire', () => {
     const c = baseCombatant({
       wounds: blessuresDeBase(12, 4),

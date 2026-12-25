@@ -120,6 +120,7 @@ import { issuesSelonLaTaille } from '../../engine/combat';
 import { jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { avancerLaCoque, conduire } from '../conduiteDeCoque';
 import { subirUnProbleme } from '../problemeDeVehicule';
+import { drDuCritiqueDeNavire } from '../../engine/shipCritical';
 import { combatConditionCtx, runPureFlowLines } from './flowEval';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, CascadeStep, OpposedFreeze, PendingTest, Cloture } from '../pendings';
@@ -395,16 +396,19 @@ export function entreeDuTestDeclenche(c: Combatant, teste: TestDesigne, ft: Flow
 }
 
 /** La ligne de DR que le jeteur d'un Test NON opposé ajoute à son jet (`FlowTest.bonusSL`), à la fiche du foyer de règle de
- *  son enjeu (`regleDeLEnjeu`), et, au contexte `conduite`, celles de l'allure et de la Manœuvrabilité du véhicule où `c` tient une station ; sous
- *  opposition, ce bonus entre à la résolution de l'opposition. CRB 086 l.272 ; LDB 62 l.280 ; SWC 05 l.33-45 */
+ *  son enjeu (`regleDeLEnjeu`), et, au contexte `conduite`, celles de l'allure et de la Manœuvrabilité du véhicule où `c` tient une station ; celle de
+ *  ses avaries (`drDuCritiqueDeNavire`) pèse sur tout Test de `c` quand il se conduit ; sous opposition, ce bonus entre à la résolution de l'opposition. CRB 086 l.272 ; LDB 62 l.280 ; SWC 05 l.33-45, l.63 */
 export function surLeDRDuJeteur(ft: FlowTest, c: Combatant | undefined, battle: Pick<BattleState, 'combatants'> | null, cat: Catalogue): { surLeDR?: LigneDeDR[] } {
   if (ft.opposed) return {};
-  const coque = ft.contexte === 'conduite' && c && battle ? vehiculeDeBord(battle.combatants, c, cat) : undefined;
+  const bord = c?.station && battle ? vehiculeDeBord(battle.combatants, c, cat) : undefined;
+  const coque = ft.contexte === 'conduite' ? bord : undefined;
   const vehicule = coque && entreeDe('vehicles', coque.creatureId, cat);
+  const brise = bord && ft.skill && (coque || bord.conduite) ? drDuCritiqueDeNavire(bord, ft.skill, cat) : 0;
   const allure = coque && ligneParSeuil('conduite-de-coque', coque.conduite?.allure ?? 0, cat);
   const lignes: LigneDeDR[] = [
     ...(ft.bonusSL ? [{ label: t('roll.bonusDeDR'), famille: 'jet' as const, dr: ft.bonusSL, ref: ft.stake && regleDeLEnjeu(ft.stake) }] : []),
     ...(allure && estLigneDeDR(allure) ? [allure] : []),
+    ...(brise ? [{ label: t('step.critiqueNavire'), famille: 'circonstance' as const, dr: brise, ref: { category: 'vehicles' as const, id: garanti(bord?.creatureId, 'vehicles', 'véhicule brisé') } }] : []),
     ...(vehicule?.manoeuvre ? [{ label: dataLabel(vehicule.label), famille: 'circonstance' as const, dr: vehicule.manoeuvre, ref: { category: 'vehicles' as const, id: vehicule.id } }] : []),
   ];
   return lignes.length ? { surLeDR: lignes } : {};

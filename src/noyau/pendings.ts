@@ -1837,6 +1837,9 @@ export type Cloture =
   /** L'épreuve `test` d'un coup à plusieurs `victimes`, une fois tombés les dés de ses Dégâts (`problemeDeVehicule.ts`).
    *  SWC 05 l.95, l.173-174 */
   | { verbe: 'eprouverLesVictimes'; id: string; victimes: string[]; test: import('../engine/flowCore').FlowTestNode; ctx: OpsCtxPorte; horsOrdres?: true }
+  /** Un coup a brisé en marche le véhicule `coqueId` : qui le conduit l'éprouve (`problemeDeVehicule.ts`). SWC 05 l.55 ;
+   *  EDOC 07 l.334 */
+  | { verbe: 'eprouverLaConduite'; coqueId: string }
   /** La manche que l'équipage joue contre les États de la coque `meta.hullId`, en voyage (`combatFlow.ts`). MDG 13 l.672-676 ;
    *  MDG 12 l.329-348 */
   | { verbe: 'secourirLaCoque'; meta: CascadeStepMeta }

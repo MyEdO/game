@@ -951,6 +951,7 @@ import { ouvrirLUsure } from './usureDArmure';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { manoeuvrerParLeBarreur, viragesAdmis } from './shipManeuver';
 import { armeDeChoc, avancerLesCoquesLancees } from './conduiteDeCoque';
+import { auPasEnCombat } from './problemeDeVehicule';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachineCrew';
 import { machineEnMarche, machineSansEmploi, pushCrewOk } from './siegePush';
@@ -4457,13 +4458,15 @@ interface ApplicationDesCritiques {
  *  chaque décision dans l'ordre — Dévier (LDB 63 l.30 ; son échec applique la Blessure) ou Subir —, la
  *  casse de la pièce Bâclée après le Coup Critique. S'arrête à la première Blessure létale (LDB 18 l.53).
  *  Rend le d100 nu du tableau du Coup Critique, quand une table l'a tiré : LDB 10 l.773 ; LDB 18 l.53.
- *  Rend `infligees`, le nombre de Blessures critiques appliquées : LDB 63 l.30, l.32. */
+ *  Rend `infligees`, le nombre de Blessures critiques appliquées : LDB 63 l.30, l.32.
+ *  Un véhicule en marche, d'un coup critique ou à 0 Blessure, fait passer un seul Test à qui le conduit. */
 function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: number; infligees: number } {
   const { target, log, ctx } = a;
   const cat = a.get().catalogue;
   const { compte, lieu: touche, lieuDuDouble, coupCritique } = a.compte;
   const heroConcerne = target.kind === 'heros' || ctx.attackerKind === 'heros';
   const suspendreSesEtapes = releverLesEtapesDuCoup(a.get, a.set, target.id, a.avantLeCoup);
+  const porteurs = comptePorteursDeSuite(a.get());
   if (compte.mortSubite) appliquerMortSubite(target, a.auteur?.id ?? null, log, cat);
   // LDB 60 l.50 ; #1595 c.6225326419 : la casse suit le Coup Critique, dévié, subi ou ignoré.
   let bacle = coupCritique;
@@ -4502,6 +4505,10 @@ function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: 
     finirLesCritiques(a.get, a.set, target, finsDuCoup, log);
   }
   suspendreSesEtapes();
+  // SWC 05 l.55 ; EDOC 07 l.334
+  if (target.conduite?.allure && (compte.critiques.some((c) => estUnCoupCritique(c.origine)) || (a.avantLeCoup.wounds.current > 0 && target.wounds.current <= 0))) {
+    cloturer(a.get, a.set, comptePorteursDeSuite(a.get()) > porteurs ? MAIN_RENDUE : undefined, [{ verbe: 'eprouverLaConduite', coqueId: target.id }]);
+  }
   return lancerDuTableau == null ? { infligees } : { lancerDuTableau, infligees };
 }
 
@@ -11829,6 +11836,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
       // Franchissement de Round : upkeep (dégâts périodiques + 0 PB→Inconscient), puis la résolution
       // (morts lentes avec sauvetage par Destin) est déléguée à resolveRoundBoundary — résumable,
       // car elle peut suspendre (pendingFateSave / pendingRoundStart).
+      const porteurs = comptePorteursDeSuite(get());
       avancerLesCoquesLancees(get, set);
       battle = get().battle;
       if (!battle || battle.over) return;
@@ -11849,6 +11857,8 @@ export function franchirLeTour(get: Get, set: SetFn): void {
         battle.order = ordreDuRound(battle.baseOrder, battle.combatants, catalogue);
       }
       for (const c of battle.combatants) if (c.actLastNextRound) { c.actLastNextRound = false; battle.log = prolonger(get(), battle.log, [evDuGeste('detail', { id: c.id, nom: nomDe(c) }, { verbe: 'agirEnDernier' }, OUPS)]); }
+      // Ce qu'un véhicule lancé a ouvert à la porte passe avant la fin du Round.
+      if (comptePorteursDeSuite(get()) > porteurs && confierLaBorne(get, set, { repriseDuRound: { round, lignes: [] } })) return;
       jouerLaFinDuRound(get, set, { round, lignes: [] });
       return;
     }
@@ -13728,6 +13738,14 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
     if (combatAdvanceBlocked(get())) return;
     if (!rienNaBouge(get, enemy, avant)) return armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
   }
+  // Son véhicule endommagé ne va pas plus vite que le pas (`maison`). EDOC 07 l.280
+  const arret = arretVoulu(get, enemy);
+  if (arret) {
+    const avant = etatDuGeste(get, enemy);
+    jouerSousLePiloteIA(get, enemy, (a) => a.manoeuvrerSurSoi(arret));
+    if (combatAdvanceBlocked(get())) return;
+    if (!rienNaBouge(get, enemy, avant)) return armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
+  }
   // Combat monté (LDB 14 l.175-187) : un PNJ à pied, non Engagé, au Mouvement encore entier, adjacent à une monture
   // libre de son camp, l'enfourche par le geste du joueur (`monterEnSelle`), qui consomme son Mouvement. Le groupe
   // choisit sa monture hors combat (#4804).
@@ -14275,9 +14293,9 @@ const saggrave = (etat: string, cat: Catalogue): boolean => !!entreeDe('etats', 
 const ralentit = (etat: string, cat: Catalogue): boolean =>
   !!entreeDe('etats', etat, cat)?.passive?.some((op) => (op.op === 'moveMod' && op.mod < 0) || (op.op === 'moveScale' && op.num < op.den));
 
-/** L'État `etat` s'aggrave, ou retarde le navire jusqu'au Test qui le lève : son équipage le combat sans attendre.
- *  MDG 13 l.588, l.672 ; MDG 12 l.329-348 */
-const presse = (etat: string, cat: Catalogue): boolean => saggrave(etat, cat) || (!!entreeDe('etats', etat, cat)?.recover && ralentit(etat, cat));
+/** L'État `etat` s'aggrave, y compris à son échéance, ou retarde le navire jusqu'au Test qui le lève : son équipage le combat
+ *  sans attendre. MDG 13 l.588, l.672 ; MDG 12 l.329-348 ; EDOC 07 l.284 */
+const presse = (etat: string, cat: Catalogue): boolean => saggrave(etat, cat) || !!entreeDe('etats', etat, cat)?.aLEcheance || (!!entreeDe('etats', etat, cat)?.recover && ralentit(etat, cat));
 
 /** Les minutes de jeu que dure encore l'État `etat`, à l'heure `now` ; `undefined` : aucune échéance. */
 const resteDeLEtat = ({ roundsLeft, untilTime }: ConditionInstance, now: number): number | undefined =>
@@ -14354,6 +14372,18 @@ function secoursVoulu(get: Get, active: Combatant): { marin: string; etat: strin
   const offerts = offresDeLActif({ active, battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s })
     .flatMap(({ gate, args: { crewId, afflictionId, shipId } }) => (gate.ok && crewId && afflictionId && shipId && presse(afflictionId, s.catalogue) ? [{ marin: crewId, etat: afflictionId, coque: shipId }] : []));
   return offerts.find((o) => inBattleId(s.battle, o.marin)?.tache?.etat === o.etat) ?? offerts[0];
+}
+
+/** La manœuvre offerte par laquelle `conducteur` arrête, sans l'avancer, un véhicule qui paierait son allure plus vive que le
+ *  pas ; `undefined` s'il ne la craint pas. EDOC 07 l.280 ; SWC 05 l.107 */
+function arretVoulu(get: Get, conducteur: Combatant): string | undefined {
+  const s = get(), { battle, catalogue: cat } = s;
+  const coque = conducteur.station && battle ? vehiculeDeBord(battle.combatants, conducteur, cat) : undefined;
+  if (!battle || !coque || auPasEnCombat(coque, cat) || !coque.conditions.some(({ id }) => entreeDe('etats', id, cat)?.effects?.some((e) => e.trigger === 'onAllureForcee'))) return undefined;
+  const offertes = offresDeLActif({ active: conducteur, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).flatMap((o) => (o.gate.ok && o.args.maneuverId ? [o.args.maneuverId] : []));
+  const porte = (def: ManeuverDef, pred: (op: GameOp) => boolean): boolean => maneuverEffects(def).some((e) => flowPorteUneOp(e.flow, pred));
+  return selfManeuversOf(traitsPortes(conducteur, cat), cat)
+    .find((def) => offertes.includes(def.id) && porte(def, (o) => o.op === 'conduire' && !!o.arret) && !porte(def, (o) => o.op === 'avancerLaCoque'))?.id;
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */

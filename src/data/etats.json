@@ -146,6 +146,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -247,6 +248,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -325,6 +327,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -499,6 +502,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -814,6 +818,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": [],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -935,6 +940,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -1228,6 +1234,7 @@
             }
           }
         ],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -1408,6 +1415,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": [
@@ -1504,6 +1512,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -1617,6 +1626,7 @@
         },
         "passive": [],
         "aLaSortie": [],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "condition": true,
@@ -1697,6 +1707,7 @@
             }
           }
         ],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "condition": null,
@@ -1857,6 +1868,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": 3,
         "aLaSortie": [],
+        "aLEcheance": null,
         "revientSiSaCauseTient": true,
         "retireAvec": null,
         "grantGroups": null,
@@ -2159,6 +2171,7 @@
             "durationMinutes": 5
           }
         ],
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -2333,6 +2346,7 @@
         "persistsAfterCombat": null,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
@@ -3426,7 +3440,141 @@
         }
       ]
     },
+    "effects": [
+      {
+        "trigger": "onAllureForcee",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "vehicule-force"
+                },
+                "durationRounds": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "unlessCondition": {
+                  "id": "vehicule-force"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
     "marqueCouleur": "#9a7a5a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true
+  },
+  {
+    "id": "vehicule-force",
+    "type": "etats",
+    "label": "Véhicule près de casser",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 07 l.280"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "endommage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4b46677ad691af4f"
+        }
+      ]
+    },
+    "maison": "Le délai court du premier départ à une allure plus vive que le pas ; ralentir ensuite ne l’arrête pas, le livre ne le dit pas.",
+    "aLEcheance": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "subirUnProbleme",
+            "id": {
+              "id": "casse"
+            }
+          }
+        ]
+      }
+    },
+    "marqueCouleur": "#8a5a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "retireAvec": [
+      "vehicule-endommage"
+    ]
+  },
+  {
+    "id": "vehicule-incontrolable",
+    "type": "etats",
+    "label": "Véhicule incontrôlable",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 07 l.284-286"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "incontrolable",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c5a8f94eccf2fc3f"
+        }
+      ]
+    },
+    "maison": "Un obstacle qui arrête le véhicule vaut l’échéance ; à l’arrêt sans dommage, il n’est plus incontrôlable.",
+    "gating": {
+      "action": "none"
+    },
+    "recover": {
+      "skill": {
+        "id": "conduite-d-attelage"
+      },
+      "difficulty": "intermediaire",
+      "enjeu": "Test de Conduite d’attelage Intermédiaire (+0), par qui conduit le véhicule : réussi, il le reprend. Jusque-là, le véhicule file droit devant à son allure, et aucune manœuvre ne se tente.",
+      "form": "descripteur",
+      "stations": [
+        "conduite"
+      ]
+    },
+    "aLEcheance": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "subirUnProbleme",
+            "id": {
+              "id": "incontrolable"
+            },
+            "nonMaitrise": true
+          }
+        ]
+      }
+    },
+    "marqueCouleur": "#a8503a",
     "nonCumulable": true
   },
   {
@@ -3573,6 +3721,7 @@
         "persistsAfterCombat": true,
         "heuresParDefaut": null,
         "aLaSortie": null,
+        "aLEcheance": null,
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,

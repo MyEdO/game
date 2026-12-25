@@ -43,7 +43,7 @@ import {
 import { jetSansPorteur } from '../testSansFenetre';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
-import { rollFrozenOpposedAttacker } from './triggeredTest';
+import { rollFrozenOpposedAttacker, surLeDRDuJeteur } from './triggeredTest';
 import { garanti } from '../../lib/garanti';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -203,9 +203,10 @@ export function etapeDeRecuperation(
     const commun = { ...carte, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat), meta: { ...carte.meta, etat, hullId: porteur.id } };
     const cible = entreeDe('etats', etat, cat)?.recover?.drCible;
     const etendu = cible === undefined ? {} : { extendedDrTarget: cible };
-    if (testeurs.length === 1) return monoStep({ ...commun, ...etendu, actor: testeurs[0], ligne: { test: rt.teste, pont } }, cat);
+    const ligneDe = (actor: Combatant) => ({ test: rt.teste, pont, ...surLeDRDuJeteur({ ...rt.teste, difficulty: rt.difficulty }, actor, battle, cat) });
+    if (testeurs.length === 1) return monoStep({ ...commun, ...etendu, actor: testeurs[0], ligne: ligneDe(testeurs[0]) }, cat);
     return cible === undefined
-      ? buildBand(get, { ...commun, porteurs: testeurs.map((actor) => ({ actor, ligne: { test: rt.teste, pont } })) })
+      ? buildBand(get, { ...commun, porteurs: testeurs.map((actor) => ({ actor, ligne: ligneDe(actor) })) })
       : monoStep({ ...commun, ...etendu, groupe: { membres: testeurs }, test: rt.teste, ligne: { pont } }, cat);
   }
   const entrave = rt.opposition;

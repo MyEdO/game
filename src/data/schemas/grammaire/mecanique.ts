@@ -2658,8 +2658,11 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('subirUnProbleme'),
     id: ref('problemeDeVehicule').optional(),
     tirage: z.literal(true).optional(),
-  }).refine((o) => (o.id === undefined) === !!o.tirage, 'subirUnProbleme : un problème nommé (« id ») ou tiré (« tirage »), l’un ou l’autre.'),
-  { op: { label: "opération" }, id: { label: "problème" }, tirage: { label: "tiré à la table" } }),
+    /** EDOC 07 l.284 */
+    nonMaitrise: z.literal(true).optional(),
+  }).refine((o) => (o.id === undefined) === !!o.tirage, 'subirUnProbleme : un problème nommé (« id ») ou tiré (« tirage »), l’un ou l’autre.')
+    .refine((o) => !o.nonMaitrise || !!o.id, 'subirUnProbleme : « nonMaitrise » joue la suite d’un problème nommé (« id »).'),
+  { op: { label: "opération" }, id: { label: "problème" }, tirage: { label: "tiré à la table" }, nonMaitrise: { label: "la suite, faute de reprise" } }),
   scheduleRespawn: nommerChamps(z.strictObject({
     op: z.literal('scheduleRespawn'),
     creature: ref(ouReserve(idDe('creature'), SELF_REF)),
@@ -4645,6 +4648,11 @@ export const effectTriggerSchema = enumNomme({
   /** La réserve du PORTEUR, un véhicule, est hors de sa plage sûre (`Jauge.surete`) : au passage pendant un Tour, au geste
    *  d'un servant qui l'en éloigne, et au début de chaque Round (`noyau/combat/roundHooks.ts`). EW 18 l.13-15 */
   onHorsSurete: 'Sa réserve hors de sa plage sûre',
+  /** Le véhicule du PORTEUR, la victime, vient de subir en marche un coup critique ou de tomber à 0 Blessure, une fois par coup
+   *  (`eprouverLaConduite`, `noyau/problemeDeVehicule.ts`). SWC 05 l.55 ; EDOC 07 l.334 */
+  onVehiculeBrise: 'Son véhicule brisé en marche',
+  /** Le PORTEUR, un véhicule, est lancé ou roule plus vite que le pas (`forcer`, `noyau/conduiteDeCoque.ts`). EDOC 07 l.280 */
+  onAllureForcee: 'Lancé plus vite que le pas',
   /** Le PORTEUR vient de désarmer la victime, dont l'arme tenue (`armeVisee`) tombe par `onLacher` (`jouerLeDesarmement`). CRB 021 l.195 */
   onDesarmement: 'En désarmant un adversaire',
   /** Le PORTEUR vient de désarmer la victime et saisit au vol son arme tenue (`armeVisee`). CRB 021 l.195 */

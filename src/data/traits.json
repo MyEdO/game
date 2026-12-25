@@ -10730,6 +10730,180 @@
         "id": "pietiner-et-ecraser"
       }
     ],
+    "maison": "Manqué de moins de 6, le Test d’un véhicule brisé en marche prend l’avance du Round : le véhicule va tout droit, et ce qui suit se joue de là où il arrive.",
+    "effects": [
+      {
+        "trigger": "onVehiculeBrise",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "conduite-d-attelage"
+            },
+            "difficulty": "difficile",
+            "contexte": "conduite"
+          },
+          "reussite": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 0
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": -6
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "subirUnProbleme",
+                      "id": {
+                        "id": "renverse"
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "victime",
+                    "field": "woundsCurrent"
+                  },
+                  "op": "<=",
+                  "value": 0
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "subirUnProbleme",
+                        "tirage": true
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "avancerLaCoque"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -6
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "subirUnProbleme",
+                    "id": {
+                      "id": "renverse"
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "victime",
+                  "field": "woundsCurrent"
+                },
+                "op": "<=",
+                "value": 0
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "subirUnProbleme",
+                      "tirage": true
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "avancerLaCoque"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onSlain",
+        "on": {
+          "station": {
+            "id": "conduite"
+          },
+          "enMarche": true,
+          "vacante": true
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "subirUnProbleme",
+                "id": {
+                  "id": "incontrolable"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
     "rendu": null
   },
   {

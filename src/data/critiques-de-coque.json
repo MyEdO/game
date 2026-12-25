@@ -1712,7 +1712,24 @@
       {
         "id": "harnachement-rompu",
         "label": "Harnachement",
-        "note": "Les brancards sont brisés, les brides coupées, ou les bêtes sont séparées du véhicule d'une autre manière. Traitez cela comme un Problème de véhicule Incontrôlable."
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "conduite-d-attelage"
+            },
+            "bonus": -4
+          }
+        ],
+        "note": "Les brancards sont brisés, les brides coupées, ou les bêtes sont séparées du véhicule d'une autre manière."
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "sea-wardens-of-cothique",
+        "page": 77,
+        "note": "SWC 05 l.63",
+        "quote": "Drive Tests suffer from –4 SL from now on."
       }
     ]
   },

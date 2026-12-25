@@ -1953,7 +1953,7 @@ const mouvementEnJetons = ([restant, total]: readonly [number, number], echelle:
 });
 
 /** Le véhicule où l'actif `c` est à bord : sa réserve sur son maximum, les places tenues de chaque bord, puis la pièce qu'il
- *  sert, son prix, et pourquoi elle ne tire pas (`refusDeLaPiece`). EW 16 l.11-31 ; EW 18 l.7-15 ; EW 19 l.5-9 */
+ *  sert, son prix, et pourquoi elle ne tire pas (`refusDeLaPiece`) ; chacun de ses États, ce qui en reste et ce qui le lève. EW 16 l.11-31 ; EW 18 l.7-15 ; EW 19 l.5-9 */
 function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue): Element[] {
   const coque = vehiculeDeBord(combatants, c, cat);
   if (!coque) return [];
@@ -1967,6 +1967,11 @@ function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue)
     ...(fiche?.bords ?? []).map((b) => puce(`bord/${b.id}`, t(b.ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), t('ecran.jauge', { courant: tenues(b.id), max: b.places }))),
     ...(piece?.cout ? [puce('piece', piece.item.label, `${piece.cout.points} ${entreeDe('jauges', piece.cout.en.id, cat)?.label}`, null, refus ? 'alerte' : 'neutre')] : []),
     ...(refus ? [ligne('piece/refus', refus, 'alerte')] : []),
+    ...etatsEnPuces(coque.conditions.map((e) => ({ id: e.id, valeur: e.value })), cat).map((p, i) => {
+      const { id, roundsLeft: n } = coque.conditions[i];
+      const dits = [n && t('ecran.vehicule.etat.rounds', { n, s: n > 1 ? 's' : '' }), entreeDe('etats', id, cat)?.recover?.enjeu].filter(Boolean);
+      return { ...p, id: `vehicule/${p.id}`, detail: dits.length ? dits.join(' ') : null };
+    }),
   ];
 }
 

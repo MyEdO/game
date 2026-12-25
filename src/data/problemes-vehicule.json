@@ -31,7 +31,24 @@
         ]
       },
       "nonMaitrise": "accident",
-      "nonMaitriseAuPas": "endommage"
+      "nonMaitriseAuPas": "endommage",
+      "vehicleOps": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "vehicule-incontrolable"
+          },
+          "durationRounds": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          },
+          "unlessCondition": {
+            "id": "vehicule-incontrolable"
+          }
+        }
+      ]
     },
     {
       "min": 51,
@@ -101,7 +118,43 @@
           }
         }
       ],
+      "arrete": true,
       "victimes": [
+        {
+          "crewTarget": {
+            "stations": [
+              "conduite"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "metres": 2
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
         {
           "crewTarget": {
             "occupants": "tous"
@@ -156,6 +209,7 @@
           }
         }
       ],
+      "arrete": true,
       "victimes": [
         {
           "crewTarget": {

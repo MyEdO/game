@@ -661,7 +661,7 @@ const inserer = (...etapes: (BuiltCascadeStep | undefined)[]): BuiltCascadeStep[
  *  (`suivreLAttelage`), puis `suite`. EDOC 07 l.266-286 */
 function briserLeVehicule(get: Get, set: Set, id: string, rangee: string, avant: readonly EntreeDuJournal[], suite: Suite) {
   const bord = [id, ...(laCourse(get).attelage?.passagers ?? [])];
-  const applique = infligerLeProbleme(get, set, garanti(get().travelPlan?.vehicle, id, 'véhicule du trajet'), porteurs(get(), laCourse(get), bord.map((x) => ({ id: x }))), rangee, avant);
+  const applique = infligerLeProbleme(get, set, garanti(get().travelPlan?.vehicle, id, 'véhicule du trajet'), porteurs(get(), laCourse(get), bord.map((x) => ({ id: x }))), rangee, avant, coureur(get, id).h);
   return { applique, suite: [{ verbe: 'suivreLAttelage', cocher: id }, ...suite] satisfies Suite };
 }
 

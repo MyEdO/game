@@ -86,11 +86,12 @@ L’allure d’un Round est la distance parcourue, 1 M valant 2 yards par Tour (
 - **Plate-forme** : un trou, et la moitié des Dégâts à un passager au hasard (l.59). **Harnais** : −4 DR à la Conduite d’attelage (l.63). **Roues** : plus d’avance avant réparation ; en mouvement, c’est un renversement (l.67).
 
 > **Verbatim** (`SWC 05 l.49`) : « melee attacks made against a stationary chariot automatically hit. If the chariot is moving, or a creature wishes to attack a specific, difficult-to-hit spot, count the attack as a Called Shot at –20. »
+> **Verbatim** (`SWC 05 l.55`) : « if the vehicle is in motion when a Critical Hit is suffered, the driver must make a **Hard (–20) Manoeuvre** Test to retain control. »
 > **Verbatim** (`SWC 05 l.63`) : « The shafts are shattered, the traces cut, or the team is separated from the vehicle in some other way. Drive Tests suffer from –4 SL from now on. »
 
 **Implémente :** [État calculé](../implemente.generated.md#4echarsattaques-contre-un-char-et-lieux-touches)
 
-**Voir aussi :** [Test de manœuvre](#test-de-manœuvre), [Véhicules et profil d’un char](#véhicules-et-profil-dun-char)
+**Voir aussi :** [Dégâts infligés aux véhicules (EDOC)](deplacement.md#dégâts-infligés-aux-véhicules-edoc), qui étend le Test à qui tombe à 0 Blessure et où le harnais rompu vaut un *Incontrôlable*, [Test de manœuvre](#test-de-manœuvre), [Véhicules et profil d’un char](#véhicules-et-profil-dun-char)
 
 ---
 

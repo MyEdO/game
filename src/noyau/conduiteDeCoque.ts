@@ -6,7 +6,7 @@
  * l.141, l.161 ; #7491
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction, retirerLEtat } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import { caracDuCombattant, valeurSansTirage } from '../engine/formule';
 import { buildWeapon } from '../engine/items';
@@ -26,6 +26,10 @@ import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
+import { emitCombatEvent } from './combatEvents';
+import { humanizeFlow } from './codex/humanize';
+import { runCombatFlow } from './combat/triggeredTest';
+import { enfilerAuJournal } from './combatEffects';
 import { evDuGeste, journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import type { BattleState } from './etat';
@@ -37,7 +41,7 @@ import { inBattleId } from './monde/combatants';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { corpsQuiPorte } from './mount';
 import { capEnCombat } from './planDeNavire';
-import { vehiculeHorsDUsage } from './problemeDeVehicule';
+import { auPasEnCombat, vehiculeHorsDUsage } from './problemeDeVehicule';
 import { pushChoice, surfaceOf } from './rollSeam';
 import { refuserGeste } from './refusVisible';
 import { laCoqueTient, porterLaCoque, viragesAdmis } from './shipManeuver';
@@ -74,6 +78,46 @@ const casesDeLAllure = (scene: Scene | null, allure: number): number =>
 const allureTenue = (battle: Pick<BattleState, 'combatants'>, coque: Combatant, cat: Catalogue): number =>
   Math.min(coque.conduite?.allure ?? 0, allureMaximale(battle, coque, cat));
 
+/** `coque`, lancée ou menée plus vite que le pas, le paie si son état le veut (`onAllureForcee`). EDOC 07 l.280 */
+function forcer(get: Get, set: Set, coque: Combatant): void {
+  const { battle, catalogue: cat } = get();
+  if (battle && !auPasEnCombat(coque, cat)) emitCombatEvent('onAllureForcee', { get, set, battle, self: coque, sink: (e) => enfilerAuJournal(get, set, [e], coque.id) });
+}
+
+/** L'allure `quoi`, plus vive que le pas, dite avec ce que les États de `coque` y paient (`onAllureForcee`). EDOC 07 l.280 */
+const allurePayee = (coque: Combatant, quoi: PlayerText, cat: Catalogue): PlayerText =>
+  coque.conditions.flatMap(({ id }) => entreeDe('etats', id, cat) ?? []).reduce((dit, { label, effects }) =>
+    (effects ?? []).filter((e) => e.trigger === 'onAllureForcee').reduce((d, { flow }) => t('opt.conduite.forcee', { allure: d, etat: dataLabel(label), effet: humanizeFlow(flow, [], cat) }), dit), quoi);
+
+/** Les États de `coque` qui ferment sa conduite (`gating.action`). EDOC 07 l.284 */
+const emballements = (coque: Combatant, cat: Catalogue) =>
+  coque.conditions.flatMap(({ id }) => entreeDe('etats', id, cat) ?? []).filter(({ gating }) => gating?.action === 'none');
+
+/** `coque` à l'arrêt : nul n'a plus à la reprendre (`maison`). EDOC 07 l.284 */
+function arreter(get: Get, set: Set, coque: Combatant): void {
+  coque.conduite = { ...coque.conduite, allure: 0 };
+  for (const { id } of emballements(coque, get().catalogue)) enfilerAuJournal(get, set, retirerLEtat(coque, id, 'tous', get().catalogue), coque.id);
+}
+
+/** Un obstacle arrête `coque`, que nul n'a reprise : elle subit la fin de l'État à cette allure (`maison`). EDOC 07 l.284 */
+function heurter(get: Get, set: Set, coque: Combatant): void {
+  const { catalogue: cat } = get();
+  for (const { id, label, aLEcheance } of emballements(coque, cat)) {
+    enfilerAuJournal(get, set, retirerLEtat(coque, id, 'tous', cat), coque.id);
+    if (aLEcheance) runCombatFlow({ get, set, target: coque, caster: coque, label, opsCtx: { label, source: { kind: 'etat', id } } }, aLEcheance);
+  }
+}
+
+/** `coque` finit au Round `round` son avance à `allure` ; ce qui l'arrête (`arretee`) la laisse à l'arrêt (`maison`).
+ *  SWC 05 l.101 */
+function acheverLAvance(get: Get, set: Set, coque: Combatant, round: number, allure: number, arretee: boolean): void {
+  coque.conduite = { allure, avanceAuRound: round };
+  if (arretee) heurter(get, set, coque);
+  if (arretee || !allure) arreter(get, set, coque);
+  else forcer(get, set, coque);
+  set(touchActors(get()));
+}
+
 /** `coque` avance de son allure une fois par Round, le long de son cap ; ce qui l'arrête, ou un attelage incomplet, la laisse à
  *  l'arrêt (`maison`). SWC 05 l.101-105, l.161 */
 function avancer(get: Get, set: Set, coque: Combatant): void {
@@ -82,8 +126,7 @@ function avancer(get: Get, set: Set, coque: Combatant): void {
   const allure = allureTenue(battle, coque, cat);
   const cases = casesDeLAllure(get().scene, allure);
   const parcourues = cases > 0 ? get().avancerLeNavire(coque.id, cases) : 0;
-  coque.conduite = { allure: parcourues < cases ? 0 : allure, avanceAuRound: battle.round };
-  set(touchActors(get()));
+  acheverLAvance(get, set, coque, battle.round, allure, parcourues < cases);
 }
 
 type Visee = NonNullable<Extract<GameOp, { op: 'avancerLaCoque' }>['vers']>;
@@ -162,6 +205,7 @@ function commencerLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant
   if (route.virage) get().virerLeNavire(coque.id, route.virage);
   const parcouru = route.cases > 0 ? get().avancerLeNavire(coque.id, route.cases) : 0;
   coque.conduite = { allure: allureTenue(battle, coque, cat), avanceAuRound: battle.round, parcouru };
+  forcer(get, set, coque);
   set(touchActors(get()));
 }
 
@@ -172,8 +216,7 @@ function finirLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant | u
   if (!battle || conduite?.parcouru === undefined || conduite.avanceAuRound !== battle.round) return;
   const allure = allureTenue(battle, coque, cat), reste = casesDeLAllure(scene, allure) - conduite.parcouru;
   const parcourues = reste > 0 ? get().avancerLeNavire(coque.id, reste, cible?.id) : 0;
-  coque.conduite = { allure: parcourues < reste ? 0 : allure, avanceAuRound: battle.round };
-  set(touchActors(get()));
+  acheverLAvance(get, set, coque, battle.round, allure, parcourues < reste);
 }
 
 /** Le véhicule où `conducteur` tient une station avance (op `avancerLaCoque`) : de son allure, jusqu'à `cible` (`vers`), ou de ce
@@ -230,19 +273,24 @@ function choixOuverts(get: Get, coque: Combatant, op: Extract<GameOp, { op: 'con
     ...virages.map((n) => ({ key: `virage:${n}` as const, label: t('opt.conduite.virage', { n: degres(n), cap: versLe(n) }) })),
     ...ecarts.map((n) => ({ key: `ecart:${n}` as const, label: t('opt.conduite.ecart', { distance: t('distance.metres', { m: footprintN(coque, cat) * sceneMetresPerTile(scene) }), cap: versLe(2 * n) }) })),
   ];
-  const deLAllure: Option[] = bandes.map((b) => ({ key: `allure:${b.haut}` as const, label: t('opt.conduite.accelerer', { bande: b.label, distance: t('distance.metres', { m: METRES_PAR_POINT_DE_MOUVEMENT * b.haut }) }) }));
+  const aLAllureDe = (n: number, quoi: PlayerText): PlayerText => (auPasEnCombat({ conduite: { allure: n } }, cat) ? quoi : allurePayee(coque, quoi, cat));
+  const deLAllure: Option[] = bandes.map((b) => ({ key: `allure:${b.haut}` as const, label: aLAllureDe(b.haut, t('opt.conduite.accelerer', { bande: b.label, distance: t('distance.metres', { m: METRES_PAR_POINT_DE_MOUVEMENT * b.haut }) })) }));
   const arret: Option[] = op.arret && allure > 0 ? [{ key: ARRET, label: t('opt.conduite.arret') }] : [];
   if (op.allure !== 'changer') return [[...deLAllure, ...duCap, ...arret]].filter((c) => c.length);
   return [
     [{ key: 'virage:0' as const, label: t('opt.conduite.garderLeCap', { cap: versLe(0) }) }, ...duCap],
-    [{ key: `allure:${allure}` as const, label: t('opt.conduite.garderLAllure') }, ...deLAllure, ...arret],
+    [{ key: `allure:${allure}` as const, label: aLAllureDe(allure, t('opt.conduite.garderLAllure')) }, ...deLAllure, ...arret],
   ].filter((c) => c.length > 1);
 }
 
 /** Applique `changement` à `coque`. SWC 05 l.105-111 */
 function changer(get: Get, set: Set, coque: Combatant, changement: Changement): void {
   const [quoi, valeur] = changement.split(':'), n = Number(valeur);
-  if (quoi === 'allure') coque.conduite = { ...coque.conduite, allure: n };
+  if (changement === ARRET) arreter(get, set, coque);
+  else if (quoi === 'allure') {
+    coque.conduite = { ...coque.conduite, allure: n };
+    forcer(get, set, coque);
+  }
   else if (n && quoi === 'virage') get().virerLeNavire(coque.id, n);
   else if (n) secarter(get, set, coque, n);
   set(touchActors(get()));

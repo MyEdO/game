@@ -43,6 +43,12 @@ describe('variante complète', () => {
     expect(messages(parserSousCatalogue(psychologiesSchema, psy(incomplete), cat))).toContain('variante incomplète : déclare stake');
   });
 
+  it('un État à échéance qui se cumule ne se charge pas', () => {
+    const echeance = (plus: object) => [{ id: 'x', type: 'etats', label: 'X', desc: 'x', source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#ffffff', aLEcheance: { kind: 'sequence', etapes: [] }, ...plus }];
+    expect(messages(parserSousCatalogue(etatsSchema, echeance({ nonCumulable: true }), cat))).toBe('');
+    expect(messages(parserSousCatalogue(etatsSchema, echeance({}), cat))).toContain('« nonCumulable » manque');
+  });
+
   it('un modificateur de Test sans unité dans une variante d’État du cœur 5e ne se charge pas (CRB 042 l.13)', () => {
     const passive = (op: Record<string, unknown>) => etat({ ...varianteDEtat, passive: [{ op: 'testMod', amount: -1, ...op }] });
     expect(messages(parserSousCatalogue(etatsSchema, passive({ unite: 'dr' }), cat))).toBe('');
