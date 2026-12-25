@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { TIME_COST } from '../engine/timeCost';
-import { advanceTurn, applyCast, etatDeTourNeuf } from './combatFlow';
+import { advanceTurn, applyCast, etatDeTourNeuf, leverLeSort } from './combatFlow';
 import { emptyScene, heightAt, isWalkable, poserLesSols, tileAt, type Scene } from './monde/scene';
 import { mutationDeLaScene, sceneDeLaMutation } from './monde/sceneInstance';
 import { moveEnv } from './monde/combatGeometry';
@@ -61,15 +61,18 @@ const TERTRE = sort('sol-tertre', { hauteurM: 5 }), BUTTE = sort('sol-butte', { 
 const MARE = sort('sol-mare', { terrain: { id: 'eau' } }, { kind: 'rounds', value: 3 });
 poserLesSorts(TERTRE, BUTTE, FOSSE, MARE);
 
+/** `mage` lance le Sort `id` sur lui-même. */
+function jouer(banc: Banc, id: string, mage: Combatant): void {
+  const spell = banc.getState().catalogue['spells.json']!.find((s) => s.id === id) as SpellData;
+  applyCast(banc.getState, banc.setState, mage, [mage], spell, { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
+  draineCascade(banc.getState, 20);
+}
 function lancer(id: string, x = 6): Banc {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), desFixes: true });
   const pion = (nom: string, kind: 'heros' | 'ennemi', px: number): Combatant => combattantDeTest({ id: nom, label: nom, kind, pos: { x: px, y: 5 }, fate: 0, wounds: blessuresDeBase(40), ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}) });
   const combatants = [pion('mage', 'heros', x), pion('e', 'ennemi', 15)], order = combatants.map((c) => c.id);
   banc.setState({ mode: 'battle', scene: plaine(), party: [combatants[0]], battle: { ...etatDeTourNeuf(), combatants, order, baseOrder: order, turn: 1, round: 1, log: [], over: null } });
-  const mage = banc.getState().battle!.combatants[0];
-  const spell = banc.getState().catalogue['spells.json']!.find((s) => s.id === id) as SpellData;
-  applyCast(banc.getState, banc.setState, mage, [mage], spell, { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, {});
-  draineCascade(banc.getState, 20);
+  jouer(banc, id, banc.getState().battle!.combatants[0]);
   return banc;
 }
 const sol = (b: Banc) => heightAt(b.getState().scene!, 6, 5);
@@ -105,6 +108,35 @@ describe('`zone.sol`', () => {
     expect([sol(b), b.getState().scene!.zonesPosees?.length]).toEqual([5, 1]);
     b.getState().avancerLHorloge(left * TIME_COST.combatRound);
     expect([sol(b), b.getState().scene!.zonesPosees, b.getState().scene!.solsPoses]).toEqual([0, undefined, undefined]);
+  });
+  it('hors combat, qui perd son sol tombe de même, à l’échéance et au Sort levé', () => {
+    const fins: ((b: Banc) => void)[] = [
+      (b) => b.getState().avancerLHorloge(60),
+      (b) => void leverLeSort(b.getState, b.setState, b.getState().party, { spellId: TERTRE.id, casterId: 'mage' }, true),
+    ];
+    for (const finir of fins) {
+      const b = lancer(TERTRE.id);
+      b.setState({ battle: null, mode: 'exploration', partyPos: { x: 6, y: 5 } });
+      expect(sol(b)).toBe(5);
+      finir(b);
+      draineCascade(b.getState, 20);
+      expect([sol(b), b.getState().party[0].wounds.current < 40]).toEqual([0, true]);
+    }
+  });
+  it('posé hors combat, il naît, passe au combat et en revient, et part avec sa zone', () => {
+    const b = lancer(TERTRE.id);
+    b.setState({ battle: null, mode: 'exploration', partyPos: { x: 6, y: 5 } });
+    b.setState({ scene: plaine() });
+    jouer(b, TERTRE.id, b.getState().party[0]);
+    const posees = () => [sol(b), b.getState().battle?.zones?.length ?? 0, b.getState().scene!.zonesPosees?.length ?? 0];
+    expect(posees()).toEqual([5, 0, 1]);
+    const mage = { ...structuredClone(b.getState().party[0]), pos: { x: 6, y: 5 } };
+    b.setState({ mode: 'battle', battle: { ...SANS_COMBATTANT, combatants: [mage], order: ['mage'], baseOrder: ['mage'], zones: b.getState().scene!.zonesPosees } });
+    expect(posees()).toEqual([5, 1, 0]);
+    b.setState({ battle: null, mode: 'exploration' });
+    expect(posees()).toEqual([5, 0, 1]);
+    b.getState().avancerLHorloge(60);
+    expect([...posees(), b.getState().scene!.solsPoses]).toEqual([0, 0, 0, undefined]);
   });
   it('une mare posée ferme ses cases au chemin, qui la contourne', () => {
     const b = lancer(MARE.id), { scene, battle } = b.getState();

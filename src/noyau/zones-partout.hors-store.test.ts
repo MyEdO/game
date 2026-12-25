@@ -10,6 +10,7 @@ import { attackModifiers } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { hasCondition, tickDurations } from '../engine/conditions';
 import type { Flow, FlowTest } from '../engine/flowCore';
+import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { CastResult } from '../engine/magic';
@@ -18,11 +19,12 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyCast, etatDeTourNeuf, maybeRunEnemyTurn, menerLeCouple } from './combatFlow';
+import { advanceTurn, applyCast, etatDeTourNeuf, leverLeSort, maybeRunEnemyTurn, menerLeCouple } from './combatFlow';
 import { frapperAuBout, menerAuBout } from './combat/approche';
 import { voileDuLieu } from './meteoDuLieu';
 import { distanceDeCombat, losClear } from './monde/lineOfSight';
-import { emptyScene, type Scene, type SceneEffectZone } from './monde/scene';
+import { poserLeGroupe } from './marcheDuGroupe';
+import { emptyScene, heightAt, type Scene, type SceneEffectZone } from './monde/scene';
 import { placerLeCouple } from './monde/spawn';
 import { discTiles, sceneZonesToBattle, zonesEnJeu, type BattleZone } from './monde/zones';
 import { surLOccupant } from './monde/zones.testkit';
@@ -86,6 +88,10 @@ const lancer = (banc: Banc, sort: { id: string }): void => {
   applyCast(banc.getState, banc.setState, qui(banc, 'mage'), [qui(banc, 'mage')], spell, REUSSI, false, undefined, {});
   draineCascade(banc.getState, 20);
 };
+
+const VENT = { op: 'feuDuDecor', geste: 'eteindre', portes: true } as const satisfies GameOp;
+const SOUFFLE = sortDeTest('souffle-de-fixture', { range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'instant' }, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [VENT] } } } as unknown as Partial<SpellData>);
+poserLesSorts(SOUFFLE);
 
 describe('ceux qu’une zone a pris', () => {
   const horreur = zone({ id: 'horreur', onCross: RATE_BLESSE, franchit: 'entree', passiveDesPris: PASSIF });
@@ -281,6 +287,35 @@ describe('l’altitude', () => {
   });
 });
 
+describe('la fin d’une altitude (VDM 04 l.316)', () => {
+  const COLLET = sortDeTest('collet-de-fixture', {
+    range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'rounds', value: 2 },
+    effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
+      { op: 'altitude', m: 8 }, { op: 'atExpiry', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'fall', hauteur: { metres: 8 } }] } } },
+    ] } },
+  } as unknown as Partial<SpellData>);
+  poserLesSorts(COLLET);
+  const fins: [string, (banc: Banc) => void][] = [
+    ['à l’échéance', (banc) => {
+      for (let i = 0; i < 2; i++) {
+        banc.setState((s) => ({ battle: { ...s.battle!, turn: s.battle!.order.length - 1 } }));
+        advanceTurn(banc.getState, banc.setState);
+        draineCascade(banc.getState, 40);
+        if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
+      }
+    }],
+    ['à la dissipation', (banc) => { leverLeSort(banc.getState, banc.setState, banc.getState().battle!.combatants, { spellId: COLLET.id, casterId: 'mage' }, true); draineCascade(banc.getState, 40); }],
+  ];
+  it.each(fins)('%s, le porteur redescend et tombe', (_cas, finir) => {
+    const banc = combat([], pion('e', 'ennemi', 15));
+    lancer(banc, COLLET);
+    expect([qui(banc, 'mage').pos?.h, pv(banc, 'mage')]).toEqual([8, 40]);
+    finir(banc);
+    publier(banc);
+    expect([qui(banc, 'mage').pos?.h ?? 0, pv(banc, 'mage') < 40]).toEqual([0, true]);
+  });
+});
+
 describe('une brume qui laisse voir de près', () => {
   it('la vue la perce jusqu’à `vueMaxM`, pas au-delà', () => {
     const banc = combat([zone({ vueMaxM: 4 }, discTiles({ x: 8, y: 5 }, 3))], pion('h', 'heros', 6));
@@ -302,14 +337,93 @@ describe('la lumière qui perce les ténèbres', () => {
 });
 
 describe('les flammes que l’on porte', () => {
-  const VENT = { op: 'feuDuDecor', geste: 'eteindre', portes: true } as const satisfies GameOp;
-  const SOUFFLE = sortDeTest('souffle-de-fixture', { range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'instant' }, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [VENT] } } } as unknown as Partial<SpellData>);
-  poserLesSorts(SOUFFLE);
   it('une flamme nue s’éteint, une lumière sans flamme reste', () => {
     const effet = (feu?: true) => ({ label: 'lueur', bonus: 0, duration: { scale: 'permanent' }, light: { radiusM: 5, ...(feu ? { feu } : {}) } });
     const banc = combat([], pion('h', 'heros', 1, { activeEffects: [effet(true), effet()] } as unknown as Partial<Combatant>));
     lancer(banc, SOUFFLE);
     expect(qui(banc, 'h').activeEffects!.map((e) => !!e.light)).toEqual([false, true]);
   });
+  it('la torche tenue s’éteint et se range, la lanterne reste en main (ISS 12 l.19 ; LDB 74 l.56)', () => {
+    const tenir = (id: string): boolean => {
+      const banc = promenade(6), h = structuredClone(qui(banc, 'h')), objet = { ...itemFromTrappingById(id, idsDeTest)!, uid: id, equipped: true };
+      h.items = [objet];
+      recomputeLoadout(h, banc.getState().catalogue);
+      banc.setState((s) => ({ party: s.party.map((x) => (x.id === 'h' ? h : x)) }));
+      lancer(banc, SOUFFLE);
+      return !!qui(banc, 'h').items!.find((i) => i.uid === id)!.equipped;
+    };
+    expect([tenir('torche'), tenir('chandelle-de-veille'), tenir('lanterne')]).toEqual([false, false, true]);
+  });
 });
 
+describe('un Sort à plusieurs zones', () => {
+  const DOUBLE = sortDeTest('double-de-fixture', {
+    range: { kind: 'self' }, target: { kind: 'area', span: 'radius', meters: 2, anchor: 'caster' }, duration: { kind: 'clock', value: 90, unit: 'minutes' },
+    effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', passive: [MALUS] }, { op: 'zone', shape: 'disc', passive: [{ op: 'charMod', characteristic: 'dexterite', mod: -10 }] }] } },
+  } as unknown as Partial<SpellData>);
+  poserLesSorts(DOUBLE);
+  it('les pose toutes et les lève ensemble', () => {
+    const banc = promenade(6), dexterite = () => effectiveChar(qui(banc, 'h'), 'dexterite', banc.getState().catalogue), nu = [sociabilite(banc, 'h'), dexterite()];
+    lancer(banc, DOUBLE);
+    expect([enJeu(banc).length, sociabilite(banc, 'h') - nu[0], dexterite() - nu[1]]).toEqual([2, -20, -10]);
+    leverLeSort(banc.getState, banc.setState, banc.getState().party, { spellId: DOUBLE.id, casterId: 'mage' }, true);
+    expect([enJeu(banc), sociabilite(banc, 'h'), dexterite()]).toEqual([[], ...nu]);
+  });
+});
+
+describe('la scène quittée garde ses zones', () => {
+  const depart = [{ id: 'depart', kind: 'heroStart', pos: { x: 6, y: 5 } }] as unknown as Scene['entities'];
+  const TERTRE = sortDeZone('tertre-de-fixture', { kind: 'clock', value: 90, unit: 'minutes' }, { sol: { hauteurM: 5 } });
+  poserLesSorts(TERTRE);
+  /** Le groupe a posé `sort` dans la première des deux scènes de sa campagne, puis l'a quittée. */
+  const quitter = (sort: { id: string }): { banc: Banc; ici: string; aller: (id: string) => void } => {
+    const banc = promenade(6), { party } = banc.getState(), scene = { ...banc.getState().scene!, entities: depart }, { id: ici } = scene;
+    banc.getState().chargerLeProjet({ scenes: [scene as never, { ...SCENE(), id: 'ailleurs', entities: depart } as never], entryId: ici, projet: null });
+    banc.setState({ party, partyPos: { x: 6, y: 5 } });
+    const aller = (id: string): void => { banc.getState().quitterLaScene(id); draineCascade(banc.getState, 20); };
+    lancer(banc, sort);
+    aller('ailleurs');
+    return { banc, ici, aller };
+  };
+  it('au retour, la zone, son passif et son sol sont là', () => {
+    for (const sort of [HEURE, TERTRE]) {
+      const { banc, ici, aller } = quitter(sort);
+      expect([enJeu(banc), banc.getState().sceneInstances[ici]?.zonesPosees?.length]).toEqual([[], 1]);
+      aller(ici);
+      expect([enJeu(banc).length, heightAt(banc.getState().scene!, 6, 5)]).toEqual([1, sort === TERTRE ? 5 : 0]);
+    }
+  });
+  it.each([
+    ['échue', (banc: Banc) => banc.getState().avancerLHorloge(91)],
+    ['son Sort levé', (banc: Banc) => void leverLeSort(banc.getState, banc.setState, banc.getState().party, { spellId: TERTRE.id, casterId: 'mage' }, true)],
+  ])('%s au loin, elle n’y est plus, ni son sol', (_cas, finir) => {
+    const { banc, ici, aller } = quitter(TERTRE);
+    finir(banc);
+    aller(ici);
+    expect([enJeu(banc), heightAt(banc.getState().scene!, 6, 5), banc.getState().scene!.solsPoses]).toEqual([[], 0, undefined]);
+    expect(banc.getState().scene).not.toHaveProperty('zonesPosees');
+  });
+});
+
+describe('le groupe qui saute ou se téléporte', () => {
+  const posee = (plus: Partial<BattleZone>) => ({ scene: { zonesPosees: [zone(plus)] } });
+  it('est pris par la zone où il arrive, et une barrière l’arrête', () => {
+    const pris = promenade(2, posee({ onCross: BLESSE }));
+    expect(poserLeGroupe(pris.getState, pris.setState, { x: 6, y: 5 })).toBe(true);
+    draineCascade(pris.getState, 20);
+    expect([40 - pv(pris, 'mage'), 40 - pv(pris, 'h')]).toEqual([3, 3]);
+    const barre = promenade(2, posee({ id: 'mur', barriere: {} }));
+    expect([poserLeGroupe(barre.getState, barre.setState, { x: 6, y: 5 }), barre.getState().partyPos, barre.getState().refus?.raison.motif]).toEqual([false, { x: 2, y: 5 }, 'horsDePas']);
+  });
+});
+
+describe('une flamme que rien n’éteint (ISS 15 l.55 ; VDM 10 l.431)', () => {
+  it('la lumière d’un Sort sans flamme nue survit au souffle, au sol comme au poing', () => {
+    const banc = promenade(6, { scene: { zonesPosees: [zone({ lumiere: { centre: { x: 6, y: 5 }, radiusM: 5 } })] } });
+    const h = structuredClone(qui(banc, 'h'));
+    applyOps(h, [{ op: 'light', radiusM: 10 }], { idNeuf: idsDeTest, auteurId: 'mage', catalogue: banc.getState().catalogue, label: 'lueur', defaultDurationRounds: 5 });
+    banc.setState((s) => ({ party: s.party.map((x) => (x.id === 'h' ? h : x)) }));
+    lancer(banc, SOUFFLE);
+    expect([qui(banc, 'h').activeEffects!.filter((e) => e.light).length, enJeu(banc).length]).toEqual([1, 1]);
+  });
+});

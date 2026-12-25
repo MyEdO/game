@@ -71,6 +71,18 @@ describe('`reportDesBlessures` (DSLF 024 l.11)', () => {
     expect([frapper(H, E, 0), frapper(H, E, 3), frapper(H, E, 3)]).toEqual([0, 10, 3]);
   });
 
+  it('frapper un inconscient est un délit, de qui frappe et de qui l’a rendu inconscient (LDB 43 l.281)', () => {
+    poser(H, { op: 'effetsDeclenches', effects: [{ trigger: 'onDelit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'sinMod', amount: 1 }] } } }] } as unknown as GameOp);
+    const allie = banc.getState().battle!.combatants.find((c) => c.id !== H.id && c.id !== E.id)!, peches = () => reluDans(banc.getState, H).sinPoints ?? 0;
+    frapper(H, E, 1);
+    const avant = peches();
+    applyOps(reluDans(banc.getState, E), [{ op: 'condition', id: { id: 'inconscient' } }], { ...CONTEXTE, auteurId: H.id, label: 'Sort de fixture', defaultDurationRounds: 9 });
+    frapper(H, E, 1);
+    const siens = peches();
+    frapper(allie, E, 1);
+    expect([avant, siens, peches()]).toEqual([0, 1, 2]);
+  });
+
   it('une perte d’après la reddition se garde à son tour', () => {
     poser(H, { op: 'reportDesBlessures' });
     frapper(E, H, 5); frapper(H, E, 1); frapper(E, H, 2);
@@ -249,6 +261,13 @@ describe('`gesteOffert.cumul` (RM 48 l.83)', () => {
     expect([cible, suivre(banc, 90), suivre(banc, 21), joue(banc)]).toEqual([6, 0, 3, false]);
     expect(banc.getState().gameTime - debut).toBe(120);
     expect([suivre(banc, 21), joue(banc), geste(banc)]).toEqual([undefined, true, undefined]);
+  });
+
+  it('le geste est à celui que le Sort vise, à nul autre, et il le joue sans le lanceur', () => {
+    const banc = sourcier();
+    expect([offresDesGestesOfferts(banc.getState(), 'mage'), membre(banc, 'mage').activeEffects ?? []]).toEqual([[], []]);
+    banc.setState((s) => ({ party: s.party.filter((h) => h.id !== 'mage') }));
+    expect([suivre(banc, 21), suivre(banc, 21), joue(banc)]).toEqual([3, undefined, true]);
   });
 
   it('l’effet fini avant la cible, rien ne se joue', () => {

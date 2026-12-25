@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { applyCast, castTargetBlock } from './combatFlow';
+import { applyCast, castTargetBlock, toucherLesCouverts } from './combatFlow';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { devisDeTroc, optionsDeTroc, sellGain, type DemandeDeTroc, type MerchantState } from './merchantFlow';
@@ -95,7 +95,7 @@ describe('`cibleObjet` : le filtre des objets visés', () => {
     expect(uids(8)).toContain('hallebarde');
     expect(uids(0)).not.toContain('hallebarde');
   });
-  it('le verre et l’organique : VDM 09 l.427 ; CRB 071 l.444', () => {
+  it('le verre et l’organique : VDM 07 l.412 ; CRB 071 l.444', () => {
     const c = pion('a', 'heros', 1, [objet('miroir-a-main'), objet('bottes'), objet('cape'), objet('dague')]);
     const de = (matiere: 'verre' | 'organique') => objetsVisables(c, { dans: 'possessions', matiere }, catalogueDuJeu5e()).map((x) => x.uid).sort();
     expect([de('verre'), de('organique')]).toEqual([['miroir-a-main'], ['bottes', 'cape']]);
@@ -141,6 +141,14 @@ describe('l’objet visé, détruit ou remis en état', () => {
     lancer(banc, 'a', ROUILLE);
     expect([item(banc, 'a', 'epee')!.destroyed, item(banc, 'a', 'dague')!.destroyed]).toEqual([true, undefined]);
     expect(lu(banc, 'a').weapons.some((w) => w.uid === 'epee')).toBe(false);
+  });
+  it('un groupe désigné ou un vortex qui le couvre le vise de même : CRB 071 l.444', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, [objet('dague')])]);
+    toucherLesCouverts(banc.getState, banc.setState, lu(banc, 'mage'), {
+      casterId: 'mage', spell: sort(banc, ROUILLE), res: jet(), critWound: false, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0, duree: {},
+    } as never, [lu(banc, 'a')]);
+    draineCascade(banc.getState);
+    expect(item(banc, 'a', 'dague')!.destroyed).toBe(true);
   });
   it('la réparation rend son état d’origine à l’armure usée, puis à l’objet brisé : VDM 05 l.488 ; ISS 09 l.47', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, [objet('dague'), objet('plastron', { equipped: true, usure: { corps: 1 } }), objet('epee', { destroyed: true, damageTaken: 2 })]), pion('e', 'ennemi', 9)]);

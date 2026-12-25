@@ -46454,7 +46454,8 @@
         "radiusM": 10,
         "tone": {
           "id": "chandelle"
-        }
+        },
+        "feu": true
       }
     ],
     "maison": "Lumière de la bougie ordinaire ; la flamme bleue n’est qu’un dire."
