@@ -9727,10 +9727,11 @@ export function surincantationRejugee(s: JeuAvecCatalogue, pc: PendingCast): Pen
   };
 }
 
-/** L'op dont `effects` poserait plus d'une : une zone ou un rebond par Sort. LDB 47 l.28, l.340 */
-export function poseEnDouble(effects: Flow | undefined): 'zone' | 'chain' | null {
-  const ops = spellOps(effects, 'caster');
-  return (['zone', 'chain'] as const).find((op) => ops.filter((o) => o.op === op).length > 1) ?? null;
+/** L'op dont `effects` poserait plus d'une, au-delà de celles que le Sort pose sans option (`propres`) : une zone ou un rebond
+ *  par Sort. LDB 47 l.28, l.340 ; VDM 04 l.375-382 */
+export function poseEnDouble(effects: Flow | undefined, propres: Flow | undefined): 'zone' | 'chain' | null {
+  const nombre = (flow: Flow | undefined, op: 'zone' | 'chain') => spellOps(flow, 'caster').filter((o) => o.op === op).length;
+  return (['zone', 'chain'] as const).find((op) => nombre(effects, op) > Math.max(1, nombre(propres, op))) ?? null;
 }
 
 /** La Surincantation que le moteur dépense pour le lanceur `caster` qu'il conduit, sur le jet `res` de `pc` ({} pour un
@@ -9818,7 +9819,7 @@ export function aiOvercastPlan(
     const payables = groupes.filter((g) => g.ouvert).flatMap((g) => g.options)
       .filter((o) => nombreDePrises(clesDe(prises), o.cle) < prisesAuPlus(o, caster, cat) && o.dr <= drRestantsDeSurincantation(source, surplus, {}, prises, cat))
       .map((o) => ({ dr: o.dr, avec: optionsPrises(groupes, [...clesDe(prises), o.cle]) }))
-      .filter(({ avec }) => survitAuPrix(avec) && !poseEnDouble(sousOptions(avec).effects));
+      .filter(({ avec }) => survitAuPrix(avec) && !poseEnDouble(sousOptions(avec).effects, spell.effects));
     if (!payables.length) break;
     const acquis = valeur(prises);
     const gains = payables.map(({ dr, avec }) => ({ avec, parDR: (valeur(avec) - acquis) / dr })).filter((g) => g.parDR > 0);
@@ -11100,7 +11101,7 @@ export function applyCast(
   if (castInfoIsPrayer(spell) && res.isFumble) logLines.push(...contrecoup('colere')); // LDB 40 l.46
 
   // Un Rituel joue le sien quand il finit (`poursuivreLeRituel`). LDB 43 l.91 ; EDOC 13 l.519 ; VDM 02 l.391
-  if (!res.cast && !res.dispelled && !rituel) {
+  if (spell.echec && !res.cast && !res.dispelled && !rituel) {
     const passe: PasseDuLancer = { sl: res.sl, maladresse: res.isFumble, critique, drDOption, duree: dureeDuLancer(get, caster, spell, res.sl), centreDeZone: extras?.pose?.centre, casesDeZone: extras?.pose?.cases, ...(sourceSpell ? { sourceSpell } : {}) };
     if (spellOps(spell.echec, 'target').length) for (const t of targets) logLines.push(...runCastFlow(get, set, t, caster, spellFlowFor(spell.echec, 'target'), ctxDuLancer(get, set, caster, spell, passe)));
     if (spellOps(spell.echec, 'caster').length) logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.echec, 'caster'), { ...ctxDuLancer(get, set, caster, spell, passe), ...(targets[0] ? { victime: targets[0] } : {}) }));

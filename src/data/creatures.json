@@ -124986,5 +124986,61 @@
       "rarity": "rare",
       "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.372)."
     }
+  },
+  {
+    "id": "mains-surgies-de-karkora",
+    "type": "creatures",
+    "label": "Mains de Karkora",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 0,
+      "capacite-de-combat": null,
+      "capacite-de-tir": null,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": null,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "insensible-a-la-douleur"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mains-de-karkora",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "e6742f96309cf511"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 65
+    },
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Mains surgies d’un Sort : jamais rencontrées au hasard."
+    },
+    "sansRecolte": "Mains de magie, sans chair ni organe."
   }
 ]

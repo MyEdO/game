@@ -12564,5 +12564,36 @@
         "id": "priere"
       }
     }
+  },
+  {
+    "id": "etreinte-etouffante",
+    "type": "traits",
+    "label": "Étreinte étouffante",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 65,
+      "note": "VDM 04 l.483"
+    },
+    "maison": "Trait maison des mains qui entraînent sous terre : leur prise n’ouvre que la Suffocation (VDM 04 l.483). MyEdO/game#6255",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mains-de-karkora",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "e6742f96309cf511"
+        }
+      ]
+    },
+    "horsDeLaCreation": true,
+    "capabilities": {
+      "issuesDEmpoignade": [
+        "etrangler"
+      ]
+    }
   }
 ]

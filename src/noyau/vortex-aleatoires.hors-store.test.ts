@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { findSpellById } from '../data';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { effectiveChar } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
@@ -755,7 +756,7 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.30
   it('les deux Sorts écrivent les mêmes clauses', () => {
     const [clauses, zone] = effetsDe(GLOBE).etapes;
     const jouees = (flow: unknown) => JSON.parse(JSON.stringify(flow), (_cle, v) => (Array.isArray(v) ? v.filter((o) => o?.op !== 'narrative') : v));
-    expect(jouees(clauses)).toEqual(jouees(effetsDe('contact-dore').etapes[0]));
+    expect(JSON.stringify(jouees(clauses)).replaceAll(GLOBE, 'contact-dore')).toBe(JSON.stringify(jouees(effetsDe('contact-dore').etapes[0])));
     expect(zone).toMatchObject({ kind: 'effet' });
   });
 
@@ -770,6 +771,7 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.30
   it('statue : ni vue ni ouïe, ni souffle, ni Action ni Mouvement, Round après Round', () => {
     const { banc, lu, etats } = sousLeGlobe(95);
     expect(etats()).toEqual(['assourdi', 'aveugle']);
+    expect(effectiveChar(lu('statufie'), 'endurance', banc.getState().catalogue)).toBe(100);
     expect(lu('statufie').activeEffects?.some((e) => e.noBreath)).toBe(true);
     expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
     lu('statufie').loseNextAction = lu('statufie').loseNextMovement = undefined;
