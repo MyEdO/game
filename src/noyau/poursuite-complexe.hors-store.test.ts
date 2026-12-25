@@ -390,14 +390,14 @@ describe('en selle (AA 10 l.328, l.383 ; EDOC 07 l.176-182, l.253)', () => {
   it('désarçonné sur un Échec Stupéfiant, le pied peut rester pris : la bête le traîne, puis il tire trois DR pour l’en dégager', () => {
     cavalier();
     const vues = round({ dr: () => -6, adverse: () => -3 });
-    expect(genres(vues)).toContain('courseEtrier');
-    expect(course().etrier).toEqual({ a: 0 });
+    const pied = () => acteur('a').conditions.find((c) => c.id === 'pied-dans-l-etrier');
+    expect(vues.map((e) => e.teste)).toContainEqual({ skill: { id: 'esquive' } });
+    expect(pied()).toBeDefined();
     expect(acteur('a').wounds.current).toBeLessThan(acteur('a').wounds.max);
-    expect(genres(round({ dr: () => 1, adverse: () => -3 }))[0]).toBe('courseEtrierDegagement');
-    expect(course().etrier.a).toBeGreaterThan(0);
-    ecrire({ etrier: { a: 2 } });
-    round({ dr: () => 1, adverse: () => -3 });
-    expect(course().etrier).toEqual({});
+    expect(genres(round({ dr: () => 1, adverse: () => -3 }))[0]).toBe('courseLiberation');
+    expect(pied()?.drCumule).toBeGreaterThan(0);
+    for (let i = 0; i < 3 && pied(); i++) round({ dr: () => 1, adverse: () => -3 });
+    expect(pied()).toBeUndefined();
     expect(genres(round({ adverse: () => -3 }))[0]).toBe('courseRelevement');
   });
 });

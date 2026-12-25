@@ -231,7 +231,9 @@ import {
 import { isVehicle } from '../../engine/coque';
 import { ouvrirLesCritiques } from '../critiqueDeNavire';
 import { ralentirLaCharge } from './chargeDeChoc';
-import { desarconner, quitterLaRencontre, sAccrocher, subirEnSelle } from './desarconnement';
+import { prendreLePied } from './etrier';
+import { desarconner, prendreLaSelle, quitterLaRencontre, sAccrocher, subirEnSelle } from './desarconnement';
+import { lacherPrise } from './paroi';
 import {
   campDuJet,
   entreeDeConsequencePerdue,
@@ -832,9 +834,11 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       // Op IMPURE `interruptFocus` (LDB 46 l.144) : `applyFocusInterruption` (combatFlow) résout l'interruption
       // sur `unit` (le focaliseur) — perte des DR + Imparfaite Mineure (qui peut appender sa propre étape).
       for (const op of node.effet.ops) if (op.op === 'interruptFocus') applyFocusInterruption(ctx.get, ctx.set, unit, op.sansContrecoup);
-      // AA 09 l.88, l.116-136
+      // AA 09 l.88, l.116-136 ; EDOC 07 l.180-182, l.328
       for (const op of node.effet.ops) {
-        if (op.op === 'desarconner') desarconner(ctx.get, ctx.set, unit, 'cavalier');
+        if (op.op === 'desarconner') desarconner(ctx.get, ctx.set, unit, 'cavalier', false, ctx.opsCtx?.issue);
+        if (op.op === 'prendreLaSelle' && ctx.caster) prendreLaSelle(ctx.get, ctx.set, unit, ctx.caster, ctx.opsCtx?.issue);
+        if (op.op === 'prendreLePiedDansLEtrier' && ctx.caster) prendreLePied(ctx.get, ctx.set, unit, ctx.caster, !!op.auPas);
         if (op.op === 'tenirEnSelle') sAccrocher(ctx.get, unit);
         if (op.op === 'ralentirLaCharge') ralentirLaCharge(ctx.get, ctx.caster);
         if (op.op === 'quitterLaRencontre') quitterLaRencontre(ctx.get, ctx.set, unit);
@@ -1432,6 +1436,7 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
     enfilerAuJournal(get, set, lines, c.id);
     if (battle) interrompreParUnEtat(get, set, c, name);
     subirEnSelle(get, set, c, name, faits.source);
+    lacherPrise(get, set, c, name);
   } finally {
     enCours.delete(name);
     if (!enCours.size) etatsEnNotification.delete(c);

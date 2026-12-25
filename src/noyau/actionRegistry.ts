@@ -71,6 +71,7 @@ import {
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
 import { consommableDe, isConsumable, usageDeLObjet, usagesAuChoix, type UsageVise } from '../engine/consumables';
+import { refusDeLaRecuperation } from './combat/recover';
 import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat';
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
@@ -104,7 +105,9 @@ import {
   ciblesDirigees,
   dirigeLibrement,
   mountOf,
+  sautVers,
 } from './mount';
+import { isSkittishMount } from '../engine/traits/dispatch';
 import { inBattleId } from './monde/combatants';
 import {
   coutDeLAction,
@@ -388,7 +391,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     if (!inst) return no({ motif: 'etatNonPorte' });
     if (isOutOfAction(ctx.active, cat)) return no({ motif: 'unableToAct' });
     const verrou = raisonVerrouEtat(inst, ctx.active, cat);
-    return verrou ? no(verrou) : ok;
+    return verdict(verrou ?? refusDeLaRecuperation(ctx.active, inst.id, ctx.battle.combatants, cat, ctx.def?.autrement));
   },
   /** L'État se retire-t-il par un TEST ? Prérequis du verbe `seRemettre` (`EtatData.recover`),
    *  pas une propriété du remède : un remède-GESTE ne le porte pas. */
@@ -982,14 +985,21 @@ export function offreArmee(etat: Pick<Jeu, 'battle' | 'localIntent'>, def: Actio
   return !!def.armed && !!b && b.action === def.mode && (!args.spellId || (b.selectedSpellId === args.spellId && b.selectedSupportUid === args.itemUid));
 }
 
-/** `acte`, dit avec le Test et la chute que coûte le véhicule en marche que son geste rejoint ou quitte. EDOC 07 l.326-330 */
+/** `acte`, dit avec les Tests et la chute que coûte le véhicule ou la monture en marche que son geste rejoint ou quitte.
+ *  EDOC 07 l.326-330 */
 function ditAvecSonSaut(acte: string, ctx: ActionCtx, def: ActionDef): string {
   const cat = catalogueDu(ctx), place = placeVisee(ctx);
-  const saut = def.run === 'mettrePiedATerre' ? seDeplace(vehiculeDeBord(ctx.battle.combatants, ctx.active, cat)) && 'allure-differente' : place && 'saut' in place && place.saut;
+  const monture = def.run === 'monterEnSelle' ? inBattleId(ctx.battle, ctx.args?.targetId) : undefined;
+  const saut = def.run === 'mettrePiedATerre' ? seDeplace(vehiculeDeBord(ctx.battle.combatants, ctx.active, cat)) && 'allure-differente' : monture ? sautVers(ctx.battle.combatants, ctx.active, monture, cat) : place && 'saut' in place && place.saut;
   if (!saut) return acte;
   const test = testDeRegle('sauter-en-marche', saut, cat);
   const metres = garanti(entreeDe('regles', 'sauter-en-marche', cat)?.chuteDuSautManque, 'sauter-en-marche', 'chute du saut manqué');
-  return t('offre.saut', { acte, test: garanti(testSkillLabel(test, cat), def.id, 'Compétence du saut'), difficulte: difficultyText(test.difficulty), distance: t('distance.metres', { m: metres }) });
+  const ensuite = monture && (monture.riderId ? 'monture-montee' : isSkittishMount(monture.traits, cat) ? 'monture-nerveuse' : undefined);
+  const suite = ensuite && testDeRegle('sauter-en-marche', ensuite, cat);
+  return t(!suite ? 'offre.saut' : ensuite === 'monture-montee' ? 'offre.saut.contreLeCavalier' : 'offre.saut.nerveuse', {
+    acte, test: garanti(testSkillLabel(test, cat), def.id, 'Compétence du saut'), difficulte: difficultyText(test.difficulty), distance: t('distance.metres', { m: metres }),
+    ...(suite ? { suite: garanti(testSkillLabel(suite, cat), def.id, 'Compétence de la selle'), difficulteDeLaSuite: difficultyText(suite.difficulty) } : {}),
+  });
 }
 
 /** Ce que l'acte prend dans l'économie du tour, en toutes lettres, dit à l'endroit du geste (spec HUD zone 4 :
@@ -1214,7 +1224,7 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
   /** L'affliction est l'État que l'ENTRÉE déclare, l'effet porté que sa case désigne (`candidates`), ou l'État du véhicule
    *  `shipId` que combat `crewId`. */
   seRemettre: duTour((o) => avec(o.def.candidates ? o.args.afflictionId : etatDeclare(o.def), (a) => (o.args.shipId && o.args.crewId
-    ? geste('seRemettre', o.args.crewId, a, o.args.shipId) : geste('seRemettre', idDeLActif(o), a)))),
+    ? geste('seRemettre', o.args.crewId, a, o.args.shipId) : o.def.autrement ? geste('seRemettre', idDeLActif(o), a, null, true) : geste('seRemettre', idDeLActif(o), a)))),
   dissiperLeSort: duTour((o) => (o.args.spellId && o.args.casterId ? geste('dissiperLeSort', idDeLActif(o), o.args.spellId, o.args.casterId) : null)),
   prendreLaPanoplie: duTour((o) => avec(o.args.loadoutId, (id) => geste('prendreLaPanoplie', idDeLActif(o), id))),
   basculerLaVisiere: duTour((o) => avec(o.active && casqueAVisiere(o.active, catalogueDu(o.etat))?.uid, (uid) => geste('basculerLaVisiere', uid))),
@@ -1496,7 +1506,7 @@ export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
     const cost = actionCostLabel(economie), auSaut = (acte: string) => ditAvecSonSaut(acte, { ...contexte, args }, def);
     return {
       actionId: def.id, def, label: def.label, ...(p ? { porteurId: p.porteurId, candidat: p.label && auSaut(p.label) } : {}),
-      icon: def.icon, economie, cost: cost !== null && !p ? auSaut(cost) : cost, args, gate: actionGate(def.id, { ...contexte, args }), geste: gesteSurLActif(etat, ctx.active, def, args),
+      icon: def.icon, economie, cost: cost !== null && !p?.label ? auSaut(cost) : cost, args, gate: actionGate(def.id, { ...contexte, args }), geste: gesteSurLActif(etat, ctx.active, def, args),
     };
   };
   return collectionDuCatalogue('actions', cat).flatMap((def): Offre[] => {

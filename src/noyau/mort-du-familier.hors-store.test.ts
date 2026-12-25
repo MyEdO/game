@@ -76,8 +76,8 @@ const tuer = (id: string) => {
   constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
 };
 const etapes = (): readonly CascadeStep[] => g().pendingCascade?.participants ?? [];
-/** L'épreuve : l'étape d'un Test déclenché en rencontre, celle d'un Test subi hors d'elle. */
-const estLEpreuve = (e: CascadeStep) => e.kind === 'testDeclenche' || e.jet === 'test';
+/** L'épreuve : l'étape d'un Test de Calme déclenché en rencontre, celle d'un Test subi hors d'elle. */
+const estLEpreuve = (e: CascadeStep) => (e.kind === 'testDeclenche' && !!e.teste && 'skill' in e.teste && e.teste.skill?.id === 'calme') || e.jet === 'test';
 const SUITES = ['traitDeTraumatisme', 'destinDeLaSurvivante'];
 const nommees = (id: string, de: readonly CascadeStep[]) => de.filter((e) => e.actorId === id && (estLEpreuve(e) || SUITES.includes(e.kind))).map((e) => (estLEpreuve(e) ? 'epreuve' : e.kind));
 const duLien = (id: string) => nommees(id, etapes());

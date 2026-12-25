@@ -302,6 +302,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   bouclierDEquipe: true,
   indirect: true,
   bladed: true,
+  formesALame: true,
   organicProjectile: true,
   matiere: true,
   onHitEffects: true,
@@ -376,6 +377,7 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   perteSansEquipe?: ConsequenceDeManiement;
   indirect?: boolean;
   bladed?: boolean;
+  formesALame?: string[];
   organicProjectile?: boolean;
   onHitEffects?: TriggeredEffect[];
   minRangeBand?: RangeBandId;
@@ -466,6 +468,10 @@ export const bouclierUtilisable = (c: Pick<Combatant, 'weapons' | 'items' | 'bou
   const sangle = profilDuBouclierSangle(c, cat);
   return sangle && !bouclierQuiAFrappe(c, sangle) ? sangle : undefined;
 };
+
+/** L'arme ou l'objet `x` porte-t-il une lame, par lui-même ou par sa forme ? LDB 62 l.278 ; EDOC 07 l.182 */
+export const porteUneLame = (x: Pick<Weapon, 'bladed' | 'formesALame' | 'shape'>): boolean =>
+  !!x.bladed || !!x.formesALame?.some((id) => id === x.shape?.id);
 
 /** #2967 */
 export type SourceDeForme = Pick<Weapon, 'shape' | 'apparence' | 'natural' | 'trappingId'>;
@@ -2000,6 +2006,15 @@ const PREFIXE_DE_SET = 'lo';
 /** Id d'un set d'armes neuf de `c` : libre parmi les ids de SES sets (`nextEntityId`). PUR. */
 export function newLoadoutId(c: Combatant): string {
   return nextEntityId(PREFIXE_DE_SET, (c.loadouts ?? []).map((l) => l.id));
+}
+
+/** Le set sans arme de `c`, créé s'il n'en a pas. LDB 13 l.106 */
+export function loadoutVide(c: Combatant): WeaponLoadout {
+  const connu = c.loadouts?.find((l) => !l.main && !l.secondaire);
+  if (connu) return connu;
+  const neuf: WeaponLoadout = { id: newLoadoutId(c) };
+  c.loadouts = [...(c.loadouts ?? []), neuf];
+  return neuf;
 }
 
 /** Crée un loadout vide, le rend actif, et renvoie son id. */

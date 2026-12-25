@@ -950,6 +950,102 @@
     ]
   },
   {
+    "id": "pied-dans-l-etrier",
+    "type": "etats",
+    "label": "Pied pris dans l’étrier",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 26,
+      "note": "EDOC 07 l.180-182"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "traine-au-sol",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "a24bd364dac7ff1d"
+        }
+      ]
+    },
+    "maison": "La lame tranche la sangle depuis l’équipement que le cavalier porte encore, en main ou non : le livre dit « à portée de main ». La monture morte, ou hors de combat, vaut une monture immobile.",
+    "nonCumulable": true,
+    "gating": {
+      "movement": "none"
+    },
+    "recover": {
+      "skill": {
+        "id": "athletisme"
+      },
+      "difficulty": "intermediaire",
+      "drCible": 3,
+      "exige": "sourceALArret",
+      "enjeu": "Test étendu d’Athlétisme Intermédiaire (+0), la monture à l’arrêt : au total de 3 DR, le pied sort de l’étrier.",
+      "form": "descripteur",
+      "autrement": {
+        "characteristic": "capacite-de-combat",
+        "difficulty": "tresDifficile",
+        "exige": "lameAPortee",
+        "enjeu": "Test de Capacité de Combat Très Difficile (–30) : réussi, la lame tranche la sangle de l’étrier.",
+        "form": "descripteur"
+      }
+    },
+    "icon": "etat/empetre",
+    "severity": 62,
+    "aiThreat": 5,
+    "marqueCouleur": "#8a6a3a",
+    "marqueVisuel": "liens"
+  },
+  {
+    "id": "traine-au-sol",
+    "type": "etats",
+    "label": "Traîné au sol",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 26,
+      "note": "EDOC 07 l.182"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "traine-au-sol",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "abf503fdf6a2df08"
+        }
+      ]
+    },
+    "nonCumulable": true,
+    "passive": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "empetre"
+        },
+        "value": 1
+      }
+    ],
+    "gating": {
+      "movement": "none"
+    },
+    "icon": "etat/empetre",
+    "severity": 64,
+    "aiThreat": 5,
+    "marqueCouleur": "#8a6a3a",
+    "marqueVisuel": "liens",
+    "retireAvec": [
+      "pied-dans-l-etrier"
+    ]
+  },
+  {
     "id": "empoisonne",
     "type": "etats",
     "label": "Empoisonné",

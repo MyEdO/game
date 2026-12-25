@@ -46,7 +46,9 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   poursuite: { 'a-pied': ['chevaucher', 'difficile'], 'en-selle': ['athletisme', 'complexe'], 'a-l-attelage': ['escalade', 'complexe'] },
   'traitement-des-maladies': { 'protection-du-soignant': ['soin-aux-animaux', 'difficile'] },
   'creation-d-artefact': { enchanter: ['recherche', 'difficile'], 'achever-la-magie': ['evaluation', 'complexe'], 'achever-l-ouvrage': ['perception', 'difficile'] },
-  'sauter-en-marche': { 'meme-allure': ['escalade', 'complexe'], 'allure-differente': ['esquive', 'tresDifficile'] },
+  'sauter-en-marche': { 'meme-allure': ['escalade', 'complexe'], 'allure-differente': ['esquive', 'tresDifficile'], 'monture-nerveuse': ['escalade', 'difficile'], 'monture-montee': ['escalade', 'complexe'] },
+  'traine-au-sol': { 'sortir-son-pied': ['escalade', 'difficile'] },
+  escalade: { echelle: ['athletisme', 'complexe'] },
   'sort-de-contact': { toucher: ['escamotage', 'complexe'] },
 };
 

@@ -482,6 +482,10 @@
       "marteau_guerre",
       "demi_lance"
     ],
+    "formesALame": [
+      "epee",
+      "hache"
+    ],
     "rangement": {
       "id": "ceinture_g"
     },
@@ -544,6 +548,7 @@
     "rangement": {
       "id": "ceinture_g"
     },
+    "bladed": true,
     "matiere": "metal",
     "editionExclusive": true
   },

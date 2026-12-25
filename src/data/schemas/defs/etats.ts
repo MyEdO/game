@@ -11,7 +11,10 @@ import { POLITIQUES_DU_COEUR } from '../../../engine/politiqueDuCoeur';
 import { cibleEtendueSchema, difficultySchema, formulaSchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import {
+  autreSortieSchema,
   conditionSurLaVue,
+  exigenceDeSortieSchema,
+  META_DE_L_EXIGENCE,
   executeesDe,
   jetSchema,
   mecaniqueDe,
@@ -48,6 +51,9 @@ const recoverSchema = nommerChamps(z.strictObject({
   ensuite: executeesDe().optional(),
   /** SWC 05 l.101 ; EDOC 07 l.284 ; EW 17 l.20 */
   stations: refs('station', { min: 1 }).optional(),
+  exige: exigenceDeSortieSchema.optional(),
+  /** L'autre Test qui retire l'État entier. EDOC 07 l.182 */
+  autrement: autreSortieSchema.optional(),
 }), {
   ...metaDesChamps(jetSchema, { exigees: true }),
   opposedBy: { label: 'opposition' },
@@ -60,6 +66,8 @@ const recoverSchema = nommerChamps(z.strictObject({
   rounds: { label: 'Rounds consacrés avant le Test', hint: 'Absent : aucun' },
   ensuite: { label: 'ensuite', hint: 'Effets joués sur le porteur quand un Test réussi retire l’État entier, avec les DR de ce Test' },
   stations: { label: 'stations qui le tentent', hint: 'Sur un véhicule, qui tient l’une d’elles passe seul le Test ; absent : tout l’équipage' },
+  exige: META_DE_L_EXIGENCE,
+  autrement: { label: 'autre Test', hint: 'Un second Test, au choix, qui retire l’État entier' },
 });
 
 const doc = document(

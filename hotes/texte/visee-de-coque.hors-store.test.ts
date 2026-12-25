@@ -74,7 +74,7 @@ describe('viser une charrette par l’hôte texte', () => {
     expect(refus.texte).toContain('roues');
     expect(t.fichier()).toBe(avant);
     jouer(verbe('jetRegler', 'attaque', 'localisation', 'roues'));
-    expect(lireLeTexte(t.fichier(), (s) => s.pendingAttack)).toMatchObject({ emplacement: 'roues', location: null });
+    expect(lireLeTexte(t.fichier(), (s) => s.pendingAttack)).toMatchObject({ emplacement: { id: 'roues' }, location: null });
     jouer(verbe('jetLancer', 'attaque'), verbe('jetImposerLeResultat', 'attaque', 11), verbe('jetValider', 'attaque'));
     const cascade = () => lireLeTexte(t.fichier(), (s) => s.pendingCascade?.participants[s.pendingCascade.cursor] ?? null);
     for (let e = cascade(), n = 0; e; e = cascade(), n++) {

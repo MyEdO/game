@@ -764,6 +764,47 @@
     "rendu": null
   },
   {
+    "id": "degagement-de-l-etrier",
+    "type": "actions",
+    "label": "Dégager son pied",
+    "icon": "action/se-liberer",
+    "surface": "situation",
+    "gate": [
+      "action-libre",
+      "etat-porte",
+      "etat-recuperable-par-test",
+      "remede-atteignable"
+    ],
+    "run": "seRemettre",
+    "coutAction": "action",
+    "rule": {
+      "id": "pied-dans-l-etrier",
+      "type": "etat"
+    },
+    "rendu": null
+  },
+  {
+    "id": "sangle-tranchee",
+    "type": "actions",
+    "label": "Trancher la sangle",
+    "icon": "action/se-liberer",
+    "surface": "situation",
+    "gate": [
+      "action-libre",
+      "etat-porte",
+      "etat-recuperable-par-test",
+      "remede-atteignable"
+    ],
+    "run": "seRemettre",
+    "coutAction": "action",
+    "rule": {
+      "id": "pied-dans-l-etrier",
+      "type": "etat"
+    },
+    "autrement": true,
+    "rendu": null
+  },
+  {
     "id": "remise-d-un-effet",
     "type": "actions",
     "label": "Se remettre d’un effet",
@@ -1051,7 +1092,7 @@
     "run": "monterEnSelle",
     "candidates": "montures-adjacentes",
     "coutAction": "mouvement",
-    "maison": "enfourcher n’exige aucun Test : l’imputation au Mouvement est notre arbitrage (la guideline ne tranche que les actes à Test).",
+    "maison": "enfourcher n’exige aucun Test : l’imputation au Mouvement est notre arbitrage (la guideline ne tranche que les actes à Test). En marche, la règle « Sauter en marche » s’applique.",
     "rule": {
       "id": "combat-monte",
       "type": "regle"

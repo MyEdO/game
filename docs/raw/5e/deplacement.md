@@ -171,6 +171,12 @@ La chute réduite se résout ensuite par **Falling** ([combat.md](combat.md#fall
 
 **Lecture maison révisable** (#6790) : « half rate » est la moitié de la **Walk** movement, pas de la Run ; l'exemple du même passage fait gravir Movement + SL yards à qui dépense son Action. Un personnage de Movement 4 gravit donc 4 yards de tout son Move.
 
+> « If you want to climb more quickly, spend your Action to make an **Average**  **(+2 SL) Climb** Test. You will Climb an extra Movement + SL yards. » — `CRB 032 l.13`
+
+> « If both hands are free, you can climb other surfaces with suitable handholds with a Climb Test using your Action for the Turn. You ascend or descend at a rate of ½ Movement + SL in yards. » — `CRB 032 l.15`
+
+**[au MJ]** La Difficulté d'une paroi est celle que sa scène lui donne, et certaines exigent le Talent *Scale Sheer Surface* (`CRB 032 l.17`).
+
 **Implémente :** [État calculé](../implemente.generated.md#5edeplacementclimbing-la-vitesse-sur-une-echelle)
 
 ## Pursuits — les poursuites

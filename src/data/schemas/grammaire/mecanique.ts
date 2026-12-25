@@ -117,6 +117,7 @@ import {
   idDIconeSchema,
   lesionEnConvalescenceSchema,
   enumNomme,
+  stakeFormSchema,
   genreDExpositionSchema,
   exposureLevelSchema,
   formulaSchema,
@@ -1017,6 +1018,10 @@ const DECLARATIONS_D_OPS = {
   tenirEnSelle: nommerChamps(z.strictObject({ op: z.literal('tenirEnSelle') }), { op: { label: "opération" } }),
   ralentirLaCharge: nommerChamps(z.strictObject({ op: z.literal('ralentirLaCharge') }), { op: { label: "opération" } }),
   quitterLaRencontre: nommerChamps(z.strictObject({ op: z.literal('quitterLaRencontre') }), { op: { label: "opération" } }),
+  /** EDOC 07 l.328 */
+  prendreLaSelle: nommerChamps(z.strictObject({ op: z.literal('prendreLaSelle') }), { op: { label: "opération" } }),
+  /** EDOC 07 l.180-182 */
+  prendreLePiedDansLEtrier: nommerChamps(z.strictObject({ op: z.literal('prendreLePiedDansLEtrier'), auPas: z.literal(true).optional() }), { op: { label: "opération" }, auPas: { label: 'monture au pas' } }),
   /** Jouée par `applyMiscast` (`crochetDImparfaite`) sur la table de la partie (`miscastTableId`). ADE II 04 l.162 */
   incantationImparfaite: nommerChamps(z.strictObject({ op: z.literal('incantationImparfaite'), gravite: enumNomme({ mineure: 'Mineure' }) }), { op: { label: "opération" }, gravite: { label: 'gravité' } }),
   martyr: nommerChamps(z.strictObject({ op: z.literal('martyr') }), { op: { label: "opération" } }),
@@ -4011,6 +4016,17 @@ export const jetSchema = nommerChamps(z.strictObject({
   difficulty: difficultySchema.optional(),
 }), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' } });
 
+/** Ce qu'une sortie d'État demande, hors son Test. EDOC 07 l.180-182 */
+export const exigenceDeSortieSchema = enumNomme({ sourceALArret: 'Celui qui le retient à l’arrêt', lameAPortee: 'Une lame à portée de main' });
+export const META_DE_L_EXIGENCE = { label: 'demande', hint: 'Ce qu’il faut pour tenter le Test ; absent : rien' };
+
+/** L'autre Test qui retire un État entier, au choix de qui le porte. EDOC 07 l.182 */
+export const autreSortieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ...jetSchema.shape, enjeu: z.string(), form: stakeFormSchema, exige: exigenceDeSortieSchema.optional(),
+}), {
+  ...metaDesChamps(jetSchema, { exigees: true }), enjeu: { label: 'enjeu', texte: { regime: 'designation' } }, form: { label: 'forme' }, exige: META_DE_L_EXIGENCE,
+}), { raison: 'le second Test qu’offre un État, que seule sa Guérison compose', ticket: 4884 });
+
 /** Tag `menace` d'un Test : une spécialisation de l'entrée `resistance` de `talents.json`
  *  (`MenaceId`, `engine/menace.ts`). */
 export const menaceSchema = specFermeeDe('talent', 'resistance');
@@ -4963,6 +4979,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   tenirEnSelle: 'S’accrocher à sa monture', // marqueur combat-interne (`tomber-d-une-monture`)
   ralentirLaCharge: 'Ralentir la Charge', // marqueur combat-interne (`cavalerie-de-choc`)
   quitterLaRencontre: 'Quitter la rencontre', // marqueur combat-interne (`tomber-d-une-monture`)
+  prendreLaSelle: 'Prendre la selle', // marqueur combat-interne (`sauter-en-marche`)
+  prendreLePiedDansLEtrier: 'Garder le pied dans l’étrier', // marqueur combat-interne (`traine-au-sol`)
   breakBlade: 'Désarmer / briser la lame', // marqueur combat-interne (victoire du Test de Piège-lame) — non author-pickable
   push: 'Poussée (repousser de N m)',
   teleport: 'Téléportation du lanceur',

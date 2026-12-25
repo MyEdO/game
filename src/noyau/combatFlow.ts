@@ -639,6 +639,7 @@ import {
   profilDArmeDuGabarit,
   type JetPourToucher,
   mannedPosteWeapon,
+  porteUneLame,
 } from '../engine/items';
 import { etatDeLaJauge, jaugeDuCatalogue } from '../engine/jauges';
 import type { FormuleSansTirage } from '../engine/ops';
@@ -1172,6 +1173,8 @@ import {
   jouerLesFinsDEffet,
 } from './combat/triggeredTest';
 import { defaireLesCouples } from './combat/desarconnement';
+import { apresLaMarche, finirLaMarche, lacherLesTraines, sortieDeLEtrier } from './combat/etrier';
+import { lacherPrise } from './combat/paroi';
 import { gardesQuiVoient, sentinelleQuiAlerte } from './combat/sentinelle';
 import { eviterLePremier } from '../engine/premierEvite';
 // Sauvegardes post-touche en registre `HitModifier` ordonné (noyau/combat/hitModifiers, module FEUILLE) : SITE UNIQUE
@@ -2452,6 +2455,7 @@ export type MovementBlockReason =
   | 'mouvementEpuise'
   | 'mouvementEntrelace'
   | 'piedATerreRequis'
+  | 'surLaParoi'
   | 'horsDePortee'
   | 'sansChemin'
   | 'courseNonArmee'
@@ -2462,7 +2466,7 @@ export type MovementResolution =
   | { status: 'bloque'; reason: MovementBlockReason };
 
 /** Les refus du PRÉFIXE commun à tout déplacement de combat (`mobileDuTour`). */
-export type RefusDuTour = Extract<MovementBlockReason, 'combatFini' | 'designation' | 'sansActeur' | 'nonControle' | 'montureEnFuite' | 'engage' | 'mouvementEpuise' | 'mouvementEntrelace' | 'piedATerreRequis'>;
+export type RefusDuTour = Extract<MovementBlockReason, 'combatFini' | 'designation' | 'sansActeur' | 'nonControle' | 'montureEnFuite' | 'engage' | 'mouvementEpuise' | 'mouvementEntrelace' | 'piedATerreRequis' | 'surLaParoi'>;
 
 /** Les refus du préfixe de tout déplacement de combat (`mobileDuTour`) qui nomment son mobile. */
 const REFUS_DU_MOBILE = {
@@ -2471,6 +2475,7 @@ const REFUS_DU_MOBILE = {
   engage: 'doitSeDesengager',
   mouvementEpuise: 'mouvementEpuise',
   mouvementEntrelace: 'mouvementEntrelace',
+  surLaParoi: 'surLaParoi',
 } as const satisfies Record<Exclude<RefusDuTour, 'combatFini' | 'designation' | 'sansActeur' | 'piedATerreRequis'>, RaisonDuRefus['motif']>;
 
 /** Le refus du tour (`actifDuTour`, `mobileDuTour`), dit au joueur. */
@@ -2498,8 +2503,9 @@ export function actifDuTour(s: Jeu, battle: BattleState):
  * PRÉFIXE de tout déplacement de combat : le combattant actif, piloté à la main par ce siège, peut-il
  * quitter sa case maintenant ? Partagé par le clic-sol (`resolveMovement`) et les gestes d'arête
  * (`noyau/gesteDArete.ts`). Engagé : LDB 15 l.43-49. `mobile` accompagne le refus dès qu'il existe.
+ * `enGrimpant` : l'Action y supplée le Mouvement (LDB 15 l.57), et la paroi tient hors du contact.
  */
-export function mobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, battle: BattleState):
+export function mobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, battle: BattleState, enGrimpant = false):
   | { mobile: Combatant; case: Pt }
   | { refus: RefusDuTour; mobile?: Combatant } {
   const tour = actifDuTour(s, battle);
@@ -2508,8 +2514,8 @@ export function mobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, battle: Batt
   const { mobile: active } = tour;
   if (refusDeLaMontureEmportee(battle, active, catalogueDu(s))) return { refus: 'montureEnFuite', mobile: active };
   if (vehiculeDeBord(battle.combatants, active, catalogueDu(s))) return { refus: 'piedATerreRequis', mobile: active };
-  if (adversairesEngages({ active, battle }, catalogueDu(s)).length) return { refus: 'engage', mobile: active };
-  const mouvement = refusDuMouvement(battle, active, echelleDe(s.scene), catalogueDu(s));
+  if (!(enGrimpant && active.escalade) && adversairesEngages({ active, battle }, catalogueDu(s)).length) return { refus: 'engage', mobile: active };
+  const mouvement = enGrimpant && !battle.acted ? null : refusDuMouvement(battle, active, echelleDe(s.scene), catalogueDu(s), enGrimpant);
   if (mouvement) return { refus: mouvement, mobile: active };
   return tour;
 }
@@ -4069,12 +4075,6 @@ function ecarterLeCritique(victime: Combatant, loc: HitLocation, log: EntreeDuJo
   breakBacleArmour(victime, loc, log, cat);
 }
 
-/** « Arme possédant une lame » (Piège-lame, LDB 62 l.278) — flag maison éditable (le RAW ne liste
- *  pas les armes), keyé par id (`Weapon.bladed`), jamais par le libellé. */
-export function weaponHasBlade(w: Weapon | undefined): boolean {
-  return w?.type === 'melee' && !!w.bladed;
-}
-
 /** Blessure critique « sèche » de cause `cause` : le double d'un Test opposé (LDB 14 l.3), l'Incantation Critique
  *  d'un Sort à Dégâts hors Projectile (LDB 46 l.30). Sa Localisation, quand le compte la relance, se tire à la porte
  *  (`localisationDuCritiqueSansTouche`, LDB 18 l.53), puis `infligerLeCritiqueSansTouche`. Critique « sec » → aucune composante de Dégâts de base (overkill=0). La
@@ -4515,7 +4515,7 @@ function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: 
   }
   suspendreSesEtapes();
   // SWC 05 l.55 ; EDOC 07 l.334
-  if (seDeplace(target) && (compte.critiques.some((c) => estUnCoupCritique(c.origine)) || (a.avantLeCoup.wounds.current > 0 && target.wounds.current <= 0))) {
+  if (isVehicle(target) && seDeplace(target) && (compte.critiques.some((c) => estUnCoupCritique(c.origine)) || (a.avantLeCoup.wounds.current > 0 && target.wounds.current <= 0))) {
     cloturer(a.get, a.set, comptePorteursDeSuite(a.get()) > porteurs ? MAIN_RENDUE : undefined, [{ verbe: 'eprouverLaConduite', coqueId: target.id }]);
   }
   return lancerDuTableau == null ? { infligees } : { lancerDuTableau, infligees };
@@ -4953,7 +4953,7 @@ function appliquerLaTouche(
       acquerirLesCorruptions(get, set, attacker.id);
       const regime = hasBladeTrap(res.parryWeapon, get().catalogue);
       // CRB 086 l.270
-      if (regime && weaponHasBlade(weapon) && (regime === 'opposeDeForce' || sizeGap(target.size, attacker.size, get().catalogue) >= 0)) {
+      if (regime && weapon.type === 'melee' && porteUneLame(weapon) && (regime === 'opposeDeForce' || sizeGap(target.size, attacker.size, get().catalogue) >= 0)) {
         const pbt: PendingBladeTrap = { defenderId: target.id, attackerId: attacker.id, weapon, parryWeaponUid: res.parryWeapon.uid!, defSL: dd.sl, roll: dd.roll };
         proposerLePiegeALame(get, set, pbt, target, attacker, res.parryWeapon);
       } else {
@@ -8836,6 +8836,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     },
     cibleDeFrenesie,
     sansAction: !!refusActionIndisponible(battle, enemy, get().catalogue),
+    sortieDeLEtrier: sortieDeLEtrier(battle, enemy, get().catalogue),
     smoke, flying: mouvementDeVol(geom) != null, perceived, facing: get().facing, squad,
     combatants: battle.combatants,
     // Mémo de Ligne de Vue de CETTE décision : posé ici parce que c'est ici que la scène et les fumées de
@@ -11475,6 +11476,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     balaye = true;
   };
   // AA 09 l.124 ; #6388
+  lacherLesTraines(get, set);
+  for (const c of battle.combatants) if (c.dead && c.escalade) lacherPrise(get, set, c);
   if (defaireLesCouples(get, set)) verser(drainPendingLog(get, set).map((e) => e.entree));
   if (scene) verser(evacuerLesVehicules(battle, scene, { idNeuf: get().forgerUnId, catalogue: get().catalogue }));
   // Navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
@@ -11841,6 +11844,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   remettreLesAttaquesAchetees(battle.combatants, get().catalogue);
   if (prevActive) ecoulerLeTour(get, set, prevActive.id, 'fin');
   if (prevActive?.pendingFreeAttacks) prevActive.pendingFreeAttacks = undefined; // la file des gratuites de créature se pose une fois par tour
+  if (prevActive) finirLaMarche(get, set, prevActive);
   fireTurnEndTriggers(get, set, prevActive); // effets de bord « fin de tour » authorés (inerte sans donnée)
   if (passerLOccasion(get, set, prevActive) && checkBattleOver(get, set)) return;
 
@@ -12727,6 +12731,7 @@ export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], 
   const corps = corpsDuCouple(battle, c);
   placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], get().catalogue);
   displaceSmaller(get, mountOf(battle, c) ?? c); // un grand « dégage » les plus petits sous son empreinte (85 l.373-374)
+  apresLaMarche(get, c, chemin);
   for (const k of corps) get().orienterSelonLeChemin(k.id, chemin);
   for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: chemin });
   applyZoneCrossings(get, set, c, traversees); // Mur de feu & co (L11) : traverser coûte
@@ -13192,6 +13197,7 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
     placerLeCouple(battle, scene, c, stop, get().catalogue);
     noteApproachMove(c, from); // LDB 21 l.27
     displaceSmaller(get, geom);
+    apresLaMarche(get, c, sub);
     for (const k of corps) get().orienterSelonLeChemin(k.id, sub);
     for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: sub, allure: 'course' });
     const dest = chemin[chemin.length - 1];
@@ -13626,7 +13632,7 @@ function describeAiAction(a: EnemyAction): string {
     case 'saut': return `saut→${a.thenTargetId}@${a.arrivee.x},${a.arrivee.y}`;
     case 'ouvrirLaPorte': return `ouvrirLaPorte ${a.porte}→${a.thenTargetId}`;
     case 'rechargement': return 'rechargement';
-    case 'liberation': return `liberation ${a.state}`;
+    case 'liberation': return `liberation ${a.state}${a.autrement ? ' autrement' : ''}`;
     case 'depenseDeRessource': return `depenseDeRessource ${a.resource}→${a.id}`;
     case 'empoignade': return `empoignade ${a.resolution}→${a.targetId}`;
     case 'servirLePoste': return `servirLePoste ${a.hullId}/${a.posteUid}`;
@@ -14265,7 +14271,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       // reprend le tour à sa clôture.
       if (!canAct) return advanceTurn(get, set);
       const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, (a) => a.seRemettre(enemy.id, action.state));
+      jouerSousLePiloteIA(get, enemy, (a) => a.seRemettre(enemy.id, action.state, null, !!action.autrement));
       if (combatAdvanceBlocked(get())) return;
       if (rienNaBouge(get, enemy, avant)) return advanceTurn(get, set);
       armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));

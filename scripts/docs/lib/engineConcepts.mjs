@@ -240,7 +240,6 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/suiviDesCritiques.ts', 'Suivi individuel des Blessures critiques et de leur guérison'],
   ['src/engine/trauma.ts', 'Traumatisme, passifs collectés'],
   ['src/engine/travel.ts', 'Voyage'],
-  ['src/engine/mountedManeuvers.ts', 'Manœuvres montées'],
   ['src/engine/travelEncounter.ts', 'Rencontre de voyage'],
   ['src/engine/travelStages.ts', 'Étapes de voyage'],
   ['src/engine/travelTables.ts', 'Tables de voyage'],

@@ -3227,6 +3227,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'tenirEnSelle':
       case 'ralentirLaCharge':
       case 'quitterLaRencontre':
+      case 'prendreLaSelle':
+      case 'prendreLePiedDansLEtrier':
       case 'chain':
       case 'delayed':
       case 'shipCritical':

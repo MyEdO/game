@@ -581,6 +581,8 @@ const NOMMES = [
   'avant|main',
   'cavalier-surpris|cavalier-sonne|monture-surprise|monture-empetree',
   'cavalier|monture',
+  // `exigenceDeSortieSchema` : ce qu'une sortie d'État demande. EDOC 07 l.180-182
+  'sourceALArret|lameAPortee',
   // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne ; `porteurs`, Lustria 87 l.51.
   'groupe|porteurs|heros|navire|membreAuHasard|participants|compagnonsTemoins|target|caster',
   // `payeurSchema` (`grammaire/mecanique.ts`, #5468) : qui paie un prix.

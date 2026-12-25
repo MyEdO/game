@@ -3505,6 +3505,40 @@
     }
   },
   {
+    "id": "escalade-du-tour",
+    "type": "stakes",
+    "label": "Escalade d’un Tour",
+    "cascade": "combat",
+    "template": "Une réussite vous fait gagner {gain} m, et 1 m de plus par DR, sur les {reste} m qui restent. Un échec à −4 DR ou moins ou une Maladresse entraîne {metres} m de chute. Sur les autres échecs, vous ne bougez pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "escalade",
+      "type": "skill"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 165,
+      "note": "LDB 15 l.53-57 (Escalade) · CRB 032 l.13-15 · LDB 15 l.80-84 (dégâts de chute) · arbitrage #4188 du 2026-11-22 (règle maison)"
+    }
+  },
+  {
+    "id": "escalade-du-tour-sans-chute",
+    "type": "stakes",
+    "label": "Escalade d’un Tour",
+    "cascade": "combat",
+    "template": "Une réussite vous fait gagner {gain} m, et 1 m de plus par DR, sur les {reste} m qui restent. Sur un échec, vous ne bougez pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "escalade",
+      "type": "skill"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 165,
+      "note": "LDB 15 l.53-57 (Escalade) · CRB 032 l.13-15 · LDB 15 l.80-84 (dégâts de chute) · arbitrage #4188 du 2026-11-22 (règle maison)"
+    }
+  },
+  {
     "id": "saut-test",
     "type": "stakes",
     "label": "Saut au-delà de la portée libre",

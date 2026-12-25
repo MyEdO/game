@@ -20,7 +20,6 @@ import {
 } from '../engine/courseComplexe';
 import { itemLabel, retirerLesUnites } from '../engine/items';
 import { entreeDeCompte, entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
-import { resolveDraggedByStirrup, STIRRUP_FREE_DR } from '../engine/mountedManeuvers';
 import { mountProfileById } from '../engine/mountTravel';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
@@ -37,6 +36,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import type { CascadeApplier } from './cascade';
+import { risquerLEtrier } from './combat/etrier';
 import { etapeDeRecuperation, issueDeLaRecuperation } from './combat/recover';
 import { applyLeafOps, MAIN_RENDUE } from './combatEffects';
 import { touchActors } from './combatOrParty';
@@ -48,7 +48,6 @@ import type { Get, Set } from './flowTypes';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import type { CascadeStep, Cloture, Suite } from './pendings';
-import { progresDeLEtape } from './progresEtendu';
 import {
   CONDUITE_D_ATTELAGE,
   DIFFICULTE_DE_REPRISE,
@@ -98,8 +97,6 @@ export interface CourseEnPoints extends CampsDePoursuite, PositionsDeCourse {
   aPied: string[];
   /** Les enlisés, sur quelle rangée d'Obstacle et depuis combien de Rounds. AA 10 l.398 */
   enlises: Record<string, { rangee: string; rounds: number }>;
-  /** Le pied pris dans l'étrier, et le DR cumulé pour l'en tirer. EDOC 07 l.180 */
-  etrier: Record<string, number>;
   /** Les poursuivis que chaque poursuivant a dépassés. AA 10 l.346 */
   depasses: Record<string, string[]>;
   /** Le coureur qui mène le véhicule du trajet, la fiche de ses bêtes, et ceux qu'il transporte. AA 10 l.328 */
@@ -125,7 +122,7 @@ declare module './sequenceContract' {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'courseRupture', 'courseRound', 'courseRelevement', 'courseLiberation', 'courseEtreinte', 'courseCalme', 'courseNoyade', 'courseEtrier', 'courseEtrierDegagement', 'courseVehicule', 'courseControle',
+  'courseRupture', 'courseRound', 'courseRelevement', 'courseLiberation', 'courseEtreinte', 'courseCalme', 'courseNoyade', 'courseVehicule', 'courseControle',
   'coursePerception', 'courseDevantLObstacle', 'courseFranchir', 'courseEpreuve', 'courseCasse', 'courseRattrapage', 'courseCreer', 'courseChercher', 'coursePoser', 'courseEpuisement',
   'courseRelancer', 'courseObstacle', 'courseDistance', 'courseTrouver',
 ] as const;
@@ -180,25 +177,25 @@ const tous = (s: JeuLu, p: CourseEnPoints): Coureur[] => [...camp(s, p, 'fleeing
 const coureur = (get: Get, id: string | undefined): Coureur => coureurDe(get(), laCourse(get), garanti(porteurParId(get(), id ?? ''), id ?? '', 'coureur'));
 
 /** Les États de `c` qui l'empêchent de se déplacer librement : au sol, sur place, ou sans Action. AA 10 l.351-353 ;
- *  LDB 16 l.35, l.66, l.125, l.135 */
+ *  LDB 16 l.35, l.66, l.125, l.135 ; EDOC 07 l.180 */
 const entraves = (c: Combatant, cat: Catalogue): Combatant['conditions'][number][] =>
   c.conditions.filter((e) => { const g = entreeDe('etats', e.id, cat)?.gating; return g?.action === 'none' || g?.movement === 'crawl' || g?.movement === 'none'; });
 
 /** L'État qui tient `c` en place et dont il se libère par un Test (`recover`). AA 10 l.351-353 ; LDB 16 l.66 */
 const prise = (c: Combatant, cat: Catalogue): Combatant['conditions'][number] | undefined => entraves(c, cat).find((e) => entreeDe('etats', e.id, cat)?.recover);
 
-/** `c` ne se déplace plus librement : un État l'entrave, chez lui ou sous lui, ou son pied reste pris. AA 10 l.351-353 */
-const gene = (p: CourseEnPoints, { h, corps }: Coureur, cat: Catalogue): boolean =>
-  p.etrier[h.id] !== undefined || [h, corps].some((c) => entraves(c, cat).length > 0);
+/** `c` ne se déplace plus librement : un État l'entrave, chez lui ou sous lui. AA 10 l.351-353 */
+const gene = ({ h, corps }: Coureur, cat: Catalogue): boolean =>
+  [h, corps].some((c) => entraves(c, cat).length > 0);
 
 /** `c` ne peut plus reprendre la course : terrassé, ou entravé par un État qu'aucun geste ne lève. LDB 18 l.15 */
 const horsDeCourse = ({ h, corps }: Coureur, cat: Catalogue): boolean =>
   [h, corps].some((c) => estTerrasse(c, cat) || entraves(c, cat).some((e) => isConditionLocked(e, c, cat)));
 
-const libre = (p: CourseEnPoints, c: Coureur, cat: Catalogue): boolean => !horsDeCourse(c, cat) && !gene(p, c, cat);
+const libre = (c: Coureur, cat: Catalogue): boolean => !horsDeCourse(c, cat) && !gene(c, cat);
 
 /** Les coureurs libres de leur Mouvement. */
-const libres = (s: JeuLu, p: CourseEnPoints, role?: RoleDansLaPoursuite): Coureur[] => (role ? camp(s, p, role) : tous(s, p)).filter((c) => libre(p, c, catalogueDu(s)));
+const libres = (s: JeuLu, p: CourseEnPoints, role?: RoleDansLaPoursuite): Coureur[] => (role ? camp(s, p, role) : tous(s, p)).filter((c) => libre(c, catalogueDu(s)));
 
 /** L'écart d'un poursuivi au plus proche des poursuivants qui ne l'ont pas dépassé, `Infinity` quand ils l'ont tous fait.
  *  AA 10 l.310, l.346 */
@@ -314,7 +311,7 @@ export function ouvrirLaPoursuiteComplexe(get: Get, set: Set, camps: CampsDePour
   if (rompu && parRupture !== undefined) positions[rompu.id] = avance(parRupture);
   const p: CourseEnPoints = {
     ...camps, ...attelage, phase: 'course', round: 1, evasion, policy, positions, reste: {}, obstacles: [], arretes: [], foulees: {},
-    auPas: attelage.attelage && s.travelPlan && vehiculeAuPas(s.travelPlan, catalogueDu(s)) ? [attelage.attelage.cocher] : [], aPied: [], enlises: {}, etrier: {}, depasses: {},
+    auPas: attelage.attelage && s.travelPlan && vehiculeAuPas(s.travelPlan, catalogueDu(s)) ? [attelage.attelage.cocher] : [], aPied: [], enlises: {}, depasses: {},
     prochain: 1,
   };
   const enRoute: CourseEnPoints = rompu?.rupture.voie === 'fuite' ? { ...p, phase: 'rupture', round: 0, rompu: { id: rompu.id, coup: !rompu.rupture.sansCoup } } : ouvrirLeRound(s, p, 1);
@@ -340,14 +337,10 @@ function difficulteDeCourse(s: JeuLu, c: Coureur, mouvement: number): Difficulty
 
 const mouvementDe = (s: JeuLu, c: Coureur): number => mouvementDeCourse(s, c.h, c.role, c.skill);
 
-/** Ce que fait de son Round un coureur entravé : tirer son pied de l'étrier, se libérer, ou se relever. AA 10 l.351-353 ;
- *  EDOC 07 l.180 */
-function etapeDeLEntrave(get: Get, p: CourseEnPoints, c: Coureur): BuiltCascadeStep | undefined {
+/** Ce que fait de son Round un coureur entravé : se libérer, ou se relever. AA 10 l.351-353 ; EDOC 07 l.180 */
+function etapeDeLEntrave(get: Get, c: Coureur): BuiltCascadeStep | undefined {
   const cat = catalogueDu(get());
   const nom = nomDe(c.h);
-  if (p.etrier[c.h.id] !== undefined) {
-    return monoStep({ ...carte(get, 'courseEtrierDegagement', c.h.id), label: t('step.course.etrierDegage', { nom }), ...testDe(c.h), test: { skill: { id: 'athletisme' } }, difficulty: 'intermediaire', stake: enjeu(cat) }, cat);
-  }
   const pris = [c.h, c.corps].find((x) => prise(x, cat));
   const etat = pris && prise(pris, cat);
   return etat ? etapeDeRecuperation(get, pris, etat.id, { ...carte(get, 'courseLiberation', c.h.id), label: t('step.course.libere', { nom: nomDe(pris) }) })
@@ -359,9 +352,9 @@ function etapesDeLaCourse(get: Get, p: CourseEnPoints): (BuiltCascadeStep | unde
   const s = get();
   const cat = catalogueDu(s);
   const ordre = tous(s, p).filter((c) => !horsDeCourse(c, cat)).sort((a, b) => comparerEn4e(a.h, b.h, cat));
-  const rangees = ordre.filter((c) => libre(p, c, cat)).map((c) => rangeeDeCourse(s, c.h, c.role, c.skill, { propre: c.teste, difficulty: difficulteDeCourse(s, c, mouvementDe(s, c)) }));
+  const rangees = ordre.filter((c) => libre(c, cat)).map((c) => rangeeDeCourse(s, c.h, c.role, c.skill, { propre: c.teste, difficulty: difficulteDeCourse(s, c, mouvementDe(s, c)) }));
   return [
-    ...ordre.filter((c) => gene(p, c, cat)).map((c) => etapeDeLEntrave(get, p, c)),
+    ...ordre.filter((c) => gene(c, cat)).map((c) => etapeDeLEntrave(get, c)),
     bandStep({
       ...carte(get, 'courseRound', String(p.round)), label: t('step.course.manche'),
       stake: combatStakeRef('poursuite-course', { values: { distance: distanceDeLaCourse(p), evasion: p.evasion } }, cat),
@@ -693,11 +686,8 @@ function tomber(get: Get, set: Set, step: CascadeStep, id: string, r: JetPose): 
   if (c.allure === 'attele' && laCourse(get).attelage?.cocher === id && s.travelPlan?.vehicle && stupefiant(r, cat)) {
     return { lignes, suite: tableStep({ ...carte(get, 'courseVehicule', id), id: `${step.id}-probleme-${id}`, label: t('step.problemeDeVehicule'), actorId: id, table: { tableId: PROBLEMES_DE_VEHICULE }, stake: stakeRef('voyage', 'route-probleme-vehicule', undefined, cat) }) };
   }
-  return {
-    lignes, ...(c.allure === 'enSelle' && stupefiant(r, cat) ? {
-      suite: monoStep({ ...carte(get, 'courseEtrier', id), id: `${step.id}-etrier-${id}`, label: t('step.course.etrier', { nom: nomDe(c.h) }), ...testDe(c.h), test: { skill: { id: 'esquive' } }, difficulty: 'intermediaire', stake: enjeu(cat) }, cat),
-    } : {}),
-  };
+  if (c.allure === 'enSelle') risquerLEtrier(get, set, c.h, c.corps, { reussi: r.success, sl: r.sl }, laCourse(get).auPas.includes(id));
+  return { lignes };
 }
 
 /** Le Test, celui du coureur ou d'un passant, qu'un Obstacle raté impose encore. AA 10 l.403-404 */
@@ -837,22 +827,6 @@ export const TABLES = {
       if (r.success) return {};
       const o = obstacleDe(get(), String(step.meta?.rangee));
       return { applique: infliger(get, set, prisDe(get, step), garanti(o.enlisement, o.id, 'enlisement').noyade.echec, dataLabel(o.label)) };
-    }),
-    /** Le pied pris, la monture lancée traîne son cavalier jusqu'au bout de son élan, puis s'arrête (valeur maison, #451).
-     *  EDOC 07 l.180-182 */
-    courseEtrier: auTest((get, set, _step, r, id) => {
-      const { h, corps } = coureur(get, id);
-      const { piedPris, degatsParRound } = resolveDraggedByStirrup({ esquive: r, allure: laCourse(get).auPas.includes(id) ? 'pas' : 'galop', mouvementMonture: corps.movement });
-      if (!piedPris) return {};
-      changer(get, set, (p) => ({ etrier: { ...p.etrier, [id]: 0 } }));
-      return { applique: infliger(get, set, h, [{ op: 'wounds', amount: degatsParRound, ignoreTB: false, ignoreAP: false }]) };
-    }),
-    /** EDOC 07 l.180 */
-    courseEtrierDegagement: auTest((get, set, _step, r, id) => {
-      souffler(get, set, id);
-      const { total, done } = progresDeLEtape(r, laCourse(get).etrier[id] ?? 0, STIRRUP_FREE_DR, catalogueDu(get()));
-      changer(get, set, (p) => ({ etrier: done ? sans(p.etrier, id) : { ...p.etrier, [id]: total } }));
-      return {};
     }),
     /** EDOC 07 l.253-286 */
     courseVehicule: (get, set, step) => {

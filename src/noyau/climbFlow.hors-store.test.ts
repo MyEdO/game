@@ -145,7 +145,7 @@ describe('franchirLArete, escalade — combat', () => {
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject(foot);
     expect(b.acted).toBe(true);
-    expect(b.movementUsed).toBeGreaterThan(0);
+    expect(b.movementUsed).toBe(0);
     resoudreLeTest(28, 2, true);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos).toMatchObject(top);
   });
@@ -227,7 +227,7 @@ describe('franchirLArete, escalade — combat', () => {
 
     banc.getState().franchirLArete(arrivee, 'escalade');
     const pc = banc.getState().pendingCascade;
-    expect(pc?.participants[pc.cursor]?.stake).toMatchObject({ key: { kind: 'escalade-test-sans-chute' } });
+    expect(pc?.participants[pc.cursor]?.stake).toMatchObject({ key: { kind: 'escalade-du-tour-sans-chute' } });
     resoudreLeTest(84, -4);
     expect(H.pos).toMatchObject(depart);
     expect(allie.pos && memeCase(allie.pos, { ...foot, z: 0 })).toBe(true);

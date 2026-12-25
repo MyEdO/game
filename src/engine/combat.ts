@@ -1082,7 +1082,7 @@ export function attackModifiers(
   if (weapon.crewTeamIncomplete) verser(out, ligneDeRegle('equipe-incomplete-machine-de-guerre', 'equipe-incomplete', undefined, cat));
   const visee = opts.emplacement?.id ?? localisationDuCoup(attacker, weapon, opts.location);
   // SWC 05 l.49-51 ; EDOC 07 l.314 ; AA 10 l.96
-  if (visee || (opts.kind === 'melee' && target && seDeplace(target))) verser(out, ligneDeLocalisationVisee(attacker, target, weapon, visee, opts.solde, cat));
+  if (visee || (opts.kind === 'melee' && target && isVehicle(target) && seDeplace(target))) verser(out, ligneDeLocalisationVisee(attacker, target, weapon, visee, opts.solde, cat));
   verser(out, ligneDArmeHorsDeSaTaille(attacker, weapon, cat));
   // Main secondaire (LDB 14 l.78 ; CRB 036 l.170) ; Ambidextre la réduit via le registre combatFeatures.
   if (weapon.hand === 'secondaire') verser(out, penaliteDeMainSecondaire(attacker, cat, opts.kind));

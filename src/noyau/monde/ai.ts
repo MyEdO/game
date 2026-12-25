@@ -192,7 +192,7 @@ export type EnemyAction =
   | { kind: 'franchir'; vers: Pt; geste: Franchissement['geste']; thenTargetId: string } // geste d'arête du joueur (`franchirLArete`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'saut'; arrivee: Pt; thenTargetId: string } // saut du joueur (`sautsDuTour`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'ouvrirLaPorte'; porte: IdDePorte; thenTargetId: string } // la porte fermée au contact (`actionnerLaPorte`) qui ouvre la route ; l'IA re-décide ensuite
-  | { kind: 'liberation'; state: 'empetre' | 'en-flammes' } // se libérer / se rouler au sol (LDB 16 l.66/84)
+  | { kind: 'liberation'; state: string; autrement?: true } // l'État, par son Test ou l'autre (LDB 16 l.66/84 ; EDOC 07 l.180-182)
   | { kind: 'depenseDeRessource'; resource: 'determination'; via: 'retirerEtat'; id: string } // dépense PROACTIVE de Détermination pour retirer un État verrouillant (Brisé) et se ressaisir (LDB 17 l.57-61)
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
   | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 12) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
@@ -231,6 +231,9 @@ export interface EnemyTurnInput {
   /** L'Action de ce tour est prise ou hors d'atteinte (`refusActionDepensee`, `refusHorsDEtatDAgir`) : seuls les gestes
    *  qui ne la coûtent pas restent candidats (`SANS_L_ACTION`). LDB 13 l.14 ; LDB 16 l.125. ABSENT = libre. */
   sansAction?: boolean;
+  /** Le Test que l'étrier où son pied est pris lui laisse (`recover.exige`), posé par l'appelant ; ABSENT : son pied est libre, ou
+   *  aucun Test ne s'ouvre. EDOC 07 l.180-182 */
+  sortieDeLEtrier?: { state: string; autrement?: true };
   /** La cible que la Frénésie impose au joueur (`frenzyTarget`, LDB 21 l.33), posée par l'appelant ; `null` ou ABSENT :
    *  aucune contrainte. */
   cibleDeFrenesie?: Combatant | null;
@@ -920,6 +923,12 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     return proche ? { kind: 'deplacement', to: proche.place, thenTargetId: target.id } : null;
   };
 
+  /** Le Tour laisse-t-il de quoi jouer `f` : le Mouvement de tout le geste, l'Action d'une paroi, ou l'un des deux sur une
+   *  échelle, gravie en plusieurs fois ? Le Grimpant n'a que son Mouvement. LDB 15 l.55-57 ; LDB 85 l.162 */
+  const grimpable = (f: Franchissement): boolean => {
+    if (f.geste !== 'escalade' || hasAutoClimb(enemy.traits, input.catalogue)) return f.mouvement <= input.movement;
+    return !input.sansAction || (!f.parAction && input.movement > 0);
+  };
   /** Les pas d'approche de `target` depuis sa case, sa route restante mesurée par son approche : chaque case atteignable qui vaut
    *  son pas (`approcheUtile`), chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
    *  chaque saut ouvert qui la raccourcit plus que toute case où il marche. Un combattant de mêlée ne retient jamais une case
@@ -934,7 +943,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
       pas.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, arrivee: to, reste, mouvement });
     }
     for (const f of franchissementsDeLaScene(scene, input.catalogue, input.echelleDeMarche)) {
-      if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || f.mouvement > input.movement) continue;
+      if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || !grimpable(f)) continue;
       const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
       if (reste === undefined || (ici !== undefined && reste >= ici)) continue;
       pas.push({ action: { kind: 'franchir', vers: f.vers, geste: f.geste, thenTargetId: target.id }, arrivee: f.arrivee, reste, mouvement: f.mouvement });
@@ -1474,6 +1483,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const chosen = argmax(priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables);
   if (chosen) return { action: chosen.action, utilite: chosen.utility };
 
+  if (input.sortieDeLEtrier && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', ...input.sortieDeLEtrier }, utilite: 0 };
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,
   // plutôt que perdre son tour (Test opposé de Force contre la source, l.66). Sinon, passe la main.
   if (hasCondition(enemy, 'empetre', cat) && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', state: 'empetre' }, utilite: 0 };

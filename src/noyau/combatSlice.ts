@@ -116,7 +116,6 @@ import {
   surincantationRejugee,
   applySurprise,
   rentrerDansLOrdre,
-  sortirDeLOrdre,
   resolveMovement,
   retenuParLaPeur,
   etapeDeCourse,
@@ -200,7 +199,7 @@ import {
   dismount,
   mountOf,
   mountablesNear,
-  sansTourPropre,
+  sautVers,
   chevaucher,
   ciblesDirigees,
   DIRIGER,
@@ -402,6 +401,7 @@ import { resolveVolley } from '../engine/volley';
 import type { ShipManeuverParticipant } from './pendings';
 import { estNavire, isVehicle, seDeplace, voieEnVigueur } from '../engine/coque';
 import type { TestDe } from '../engine/ruleRefs';
+import { monterSur, sauterEnSelle } from './combat/desarconnement';
 import { estAmarree, poserLesGrappins } from './grappins';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { sceneZonesToBattle } from './monde/zones';
@@ -601,7 +601,7 @@ function refusDuSortIndisponible(lanceur: Combatant, sort: SpellData, cat: Catal
  *  tour (`refusDuTourDe`), puis l'entrée du registre qui l'offre ; hors combat, un effet seulement, son porteur en état
  *  d'agir. `coqueId` : le véhicule qui porte l'État, au tour de `porteur` ou à celui du véhicule quand il n'en a pas. Verdict
  *  UNIQUE de `seRemettre` et de son offre (`gestesDeRachat`). LDB 16 l.66, l.84 ; MSRC 04 l.211 ; MDG 13 l.491, l.588, l.676 */
-function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, affliction: string, coqueId?: string): RaisonDuRefus | null {
+function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, affliction: string, coqueId?: string, autrement = false): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const etat = entreeDe('etats', affliction, cat) !== undefined;
   const { battle } = s;
@@ -613,7 +613,7 @@ function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Comba
   const horsDuTour = refusDuTourDe(s, auTour, { motif: 'horsDuTour', qui: nomDe(porteur) });
   if (horsDuTour) return horsDuTour;
   const cases = coqueId !== undefined ? 'etats-de-la-coque' : etat ? undefined : 'rachats-portes';
-  const entree = collectionDuCatalogue('actions', cat).find((a) => a.run === 'seRemettre' && a.candidates === cases && (cases !== undefined || a.rule?.id === affliction));
+  const entree = collectionDuCatalogue('actions', cat).find((a) => a.run === 'seRemettre' && a.candidates === cases && (cases !== undefined || (a.rule?.id === affliction && !!a.autrement === autrement)));
   if (!entree) return { motif: 'sansEntree' };
   const verdict = actionGate(entree.id, { active: garanti(actorIn(s, auTour), auTour, 'actif du geste'), battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: cat, campaignNarratif: s.campaignNarratif, args: coqueId !== undefined ? { crewId: porteur.id, afflictionId: affliction, shipId: coqueId } : etat ? {} : { afflictionId: affliction } });
   return verdict.ok ? null : garanti(verdict.reason, entree.id, 'raison du refus de se remettre');
@@ -627,12 +627,13 @@ export function gestesDeRachat(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId:
   })) : [];
 }
 
-/** Ouvre l'étape du Test qui retire l'État `etat` de l'actif `active`, (`etapeDeRecuperation`). LDB 16 l.66, l.84 */
-function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat: string): void {
+/** Ouvre l'étape du Test, ou de l'`autrement`, qui retire l'État `etat` de l'actif `active` (`etapeDeRecuperation`).
+ *  LDB 16 l.66, l.84 ; EDOC 07 l.180-182 */
+function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat: string, autrement: boolean): void {
   const step = etapeDeRecuperation(get, active, etat, {
     id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'),
-    meta: { source: entiteDAction(actionDuVerbe(get().catalogue, 'seRemettre', etat)) }, annulable: {},
-  });
+    meta: { source: entiteDAction(actionDuVerbe(get().catalogue, 'seRemettre', etat, autrement)) }, annulable: {},
+  }, undefined, autrement);
   if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
 }
 
@@ -877,6 +878,7 @@ const REFUS_DEPLACEMENT: Partial<Record<MovementBlockReason, (get: Get, active: 
   mouvementEpuise: (_get, active) => ({ motif: 'mouvementEpuise', qui: nomDe(active) }),
   mouvementEntrelace: (_get, active) => ({ motif: 'mouvementEntrelace', qui: nomDe(active) }),
   piedATerreRequis: () => ({ motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } }),
+  surLaParoi: (_get, active) => ({ motif: 'surLaParoi', qui: nomDe(active) }),
   sansChemin: () => ({ motif: 'caseSansChemin' }),
   courseNonArmee: () => ({ motif: 'courseNonArmee' }),
   frenesieEloigne: (get, active) => ({ motif: 'frenesieDoitCharger', qui: nomDe(active), cible: nomDe(garanti(frenzyTarget(get, active), active.id, 'cible de Frénésie')) }),
@@ -1303,6 +1305,32 @@ export function createCombatSlice(get: Get, set: Set) {
     return true;
   };
 
+  /** L'actif `active` donne tout son Mouvement du Tour pour une monture, dit par `entrees`. LDB 14 l.182 ; EDOC 07 l.328 */
+  const prendreLaMonture = (active: Combatant, entrees: CombatEvent[]): void => {
+    const battle = garanti(get().battle, active.id, 'combat de la mise en selle');
+    set({ battle: { ...battle, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), get().catalogue), moveSnapshot: null, action: null, reachable: new Map(), log: prolonger(get(), battle.log, entrees) } });
+  };
+
+  /** L'actif `active` quitte son bord ou sa selle, puis saute sur `monture` en marche (`sauterEnSelle`), pour son Mouvement.
+   *  EDOC 07 l.328-330 */
+  const sauterSurLaMonture = (active: Combatant, monture: Combatant, cle: TestDe<'sauter-en-marche'>): void => {
+    const battle = garanti(get().battle, active.id, 'combat du saut en selle'), scene = garanti(get().scene, active.id, 'scène du saut en selle'), { catalogue, forgerUnId } = get();
+    const quittee = mountOf(battle, active), faits: Applique = [];
+    if (quittee) {
+      dismount(battle, scene, active, faits);
+      rentrerDansLOrdre(battle, quittee.id);
+    } else if (vehiculeDeBord(battle.combatants, active, catalogue)) {
+      const bord = descendreDuBord(battle, scene, active, { idNeuf: forgerUnId, catalogue });
+      if (!bord) return void refuserGesteDuSiege(get, set, { motif: 'caseHorsDAtteinte' });
+      faits.push(...bord);
+    }
+    const saut = evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'mise-en-selle' }, cible: { id: monture.id, nom: nomDe(monture) } });
+    prendreLaMonture(active, [saut, ...evLines(faits, 'etat', active.id)]);
+    bus.emit(EVT.SCENE_DIRTY);
+    sauterEnSelle(get, set, active, monture, cle);
+    journaliser(get, set, [], 'deplacement', { extra: drainPendingLog(get, set) });
+  };
+
   return {
     // ── Combat monté : Monter / Descendre — MAISON [entériné 2026-07-17] (« Met les en Maison pour le
     // moment », #526) : aucune clause de coût citable (LDB 14/15/09 + AA 9 fouillés en entier) ;
@@ -1314,18 +1342,16 @@ export function createCombatSlice(get: Get, set: Set) {
       const { battle, scene } = get();
       if (!battle || !scene || battle.over || battle.movementUsed > 0) return;
       const active = activeCombatant(battle);
-      if (!active || active.mountId) return;
+      if (!active) return;
       const montures = mountablesNear(get(), battle, scene, active);
       // Monture EXPLICITE (pastille de CETTE monture) → elle, et seulement si elle est enfourchable ;
       // sinon (touche du registre) → la plus proche. Même patron que `servirLePoste`.
       const mount = mountId ? montures.find((m) => m.id === mountId) : montures[0];
       if (!mount) return;
-      const lien: Applique = [];
-      mountUp(active, mount, lien);
-      // LDB 14 l.182 ; CRB 115 l.274
-      if (sansTourPropre(battle.combatants, mount, get().catalogue)) sortirDeLOrdre(get, set, battle, new Set([mount.id]));
-      const apres = get().battle!;
-      set({ battle: { ...apres, ...prendreToutLeMouvement(apres, active, echelleDe(get().scene), get().catalogue), action: null, reachable: new Map(), log: prolonger(get(), apres.log, lien.map((e) => evDAction('deplacement', 'mise-en-selle', e, active.id))) } });
+      const saut = sautVers(battle.combatants, active, mount, get().catalogue);
+      if (saut) return sauterSurLaMonture(active, mount, saut);
+      const lien = monterSur(get, set, active, mount);
+      prendreLaMonture(active, lien.map((e) => evDAction('deplacement', 'mise-en-selle', e, active.id)));
       bus.emit(EVT.SCENE_DIRTY);
     },
     mettrePiedATerre: () => {
@@ -1530,6 +1556,7 @@ export function createCombatSlice(get: Get, set: Set) {
         const pose = c.loseNextMovement;
         c.loseNextMovement = snap.loseNextMovement?.[c.id] ?? undefined;
         if (c.id in snap.visee) c.aiming = snap.visee[c.id]; // CRB 036 l.175
+        if (c.id in snap.allures) c.conduite = snap.allures[c.id];
         if (pose && !c.loseNextMovement) {
           rendus.push(ev('detail', entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn', what: 'movement' }, valeur: -1 }, { entite: pose }), c.id));
         }
@@ -2740,18 +2767,18 @@ export function createCombatSlice(get: Get, set: Set) {
       finishPlayerAction(get, set, { auteur: lanceur.id, action: 'evacuation-de-l-energie' }, [ligne], 'focalisation');
     },
 
-    seRemettre: (porteurId: string, affliction: string, coqueId?: string) => {
-      const s = get();
+    seRemettre: (porteurId: string, affliction: string, coque?: string | null, autrement = false) => {
+      const s = get(), coqueId = coque ?? undefined;
       const porteur = actorIn(s, porteurId);
       if (!porteur) return;
-      const refus = refusDeSeRemettre(s, porteur, affliction, coqueId);
+      const refus = refusDeSeRemettre(s, porteur, affliction, coqueId, autrement);
       if (refus) {
         if (controlsCombatant(s, porteur)) refuserGesteDuSiege(get, set, refus);
         return;
       }
       if (coqueId !== undefined) return secourirLaCoque(get, set, porteur, affliction, garanti(inBattleId(s.battle, coqueId), coqueId, 'véhicule secouru'));
       const rachat = rachatsPortes(porteur).find((r) => r.id === affliction);
-      if (!rachat) return ouvrirLaRecuperation(get, set, porteur, affliction);
+      if (!rachat) return ouvrirLaRecuperation(get, set, porteur, affliction, autrement);
       if (s.battle) set({ battle: { ...markActed(get, set), action: null } });
       jouerLeRachat(get, set, porteur, rachat);
       const b = get().battle;

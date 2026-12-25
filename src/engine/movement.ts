@@ -1,15 +1,13 @@
 /**
  * Règles de déplacement étendu — Livre de base, ch.15 « Déplacement ».
  */
-import { RNG } from './dice';
 import { effectiveChar } from './characteristics';
 import type { MitigationDesBlessures } from './faits';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type EffectSource } from './types';
-import { easeDifficulty, rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type JetPose } from './tests';
+import type { Combatant, Difficulty, EffectSource } from './types';
+import { easeDifficulty, cibleMesuree, type CibleMesuree, type JetPose } from './tests';
 import { effectiveMovement } from './encumbrance';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, enUnites } from './grid';
-import type { Echelle } from '../geometry/grid';
-import { getTestPolicy } from './testPolicy';
+import { estContinue, type Echelle } from '../geometry/grid';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -83,45 +81,20 @@ export function difficulteDuSaut(base: Difficulty, movement: number, cat: Catalo
   return easeDifficulty(base, movement <= mesure.plusDurJusqua ? -1 : movement >= mesure.plusFacileDes ? 1 : 0);
 }
 
-/**
- * Surface d'escalade trop difficile pour qui ne possède pas le Talent Grimpeur (LDB 15 l.57) : gate PUR,
- * partagé par `resolveSurfaceClimb` (moteur) et la résolution de scène (`noyau/monde/climbMove`).
- */
+/** Surface d'escalade fermée à qui n'a pas le Talent Grimpeur. LDB 15 l.57 */
 export function surfaceClimbImpossible(requiresGrimpeur: boolean, hasGrimpeur: boolean): boolean {
   return requiresGrimpeur && !hasGrimpeur;
 }
 
-/**
- * Coût en CASES de Mouvement pour gravir `metres` de hauteur à la MOITIÉ de la vitesse (LDB 15 l.55 :
- * « vous vous déplacez à la moitié de votre vitesse » ; CRB 032 l.13), celle de la Marche. Une case de budget vaut
- * `echelleDeMarche` m de Marche (`noyau/mount.ts`) ; à ½ vitesse, franchir `metres` de dénivelé en dépense
- * `2·metres` (arrondi supérieur — un dénivelé entamé coûte une case pleine). Pur.
- */
+/** Coût en cases de Mouvement pour gravir `metres` de hauteur à l'échelle `echelleDeMarche` de sa Marche
+ *  (`noyau/mount.ts`), une case entamée comptée pleine. LDB 15 l.55 ; CRB 032 l.13 */
 export function climbMovementCost(metres: number, echelleDeMarche: Echelle): number {
   return enUnites(2 * Math.max(0, metres), echelleDeMarche, Math.ceil);
 }
 
-/**
- * Escalade d'une surface À PRISES, deux mains libres (LDB 15 l.57) : « en utilisant votre Action du tour et
- * en réussissant un Test d'Escalade. Votre vitesse (de monte ou de descente) est (½ Mouvement + DR) mètres.
- * La difficulté du Test est définie par le MJ… Certaines escalades seront bien trop compliquées pour la
- * plupart des Personnages qui ne possèdent pas le Talent Grimpeur. » `tooHard` (surface exigeant Grimpeur) +
- * absence du Talent ⇒ escalade IMPOSSIBLE (0 m). Sur un échec de Test : aucune progression. Pur.
- */
-export function resolveSurfaceClimb(
-  jet: JetDeTest,
-  escalade: number,
-  movement: number,
-  rng: RNG,
-  opts: { difficulty?: Difficulty; requiresGrimpeur?: boolean; hasGrimpeur?: boolean } = {},
-  cat: Catalogue = catalogueDuProcessus(),
-): { success: boolean; roll: number; target: number; dr: number; metres: number; impossible: boolean } {
-  if (surfaceClimbImpossible(!!opts.requiresGrimpeur, !!opts.hasGrimpeur)) {
-    return { success: false, roll: 0, target: 0, dr: 0, metres: 0, impossible: true };
-  }
-  const t = rollTest(jet, escalade, opts.difficulty ?? DIFFICULTE_PAR_DEFAUT, rng, 0, getTestPolicy(cat));
-  return { success: t.success, roll: t.roll, target: t.target, dr: t.sl, metres: t.success ? Math.max(0, Math.floor(movement / 2) + t.sl) : 0, impossible: false };
-}
+/** Les mètres de dénivelé que gravit `mouvement` à la moitié de sa vitesse (`climbMovementCost`). LDB 15 l.55 ; CRB 032 l.13 */
+export const metresGravis = (mouvement: number, echelleDeMarche: Echelle): number =>
+  (mouvement * (estContinue(echelleDeMarche) ? echelleDeMarche.metresParUnite : echelleDeMarche)) / 2;
 
 /** Issue rangée d'une chute volontaire : le jet (cible mesurée) et la hauteur effective. */
 export type IssueDeChute = { success: boolean; roll: number; dr: number; effectiveMetres: number } & CibleMesuree;

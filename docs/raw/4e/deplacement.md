@@ -24,6 +24,7 @@
 - [Montures : allures, endurance, incidents, sellerie](#montures)
 - [Véhicules tirés : conduite, incidents, tableau](#véhicules)
 - [Dégâts infligés aux véhicules (EDOC)](#dégâts-infligés-aux-véhicules-edoc)
+- [Traîné au sol (EDOC)](#traîné-au-sol-edoc)
 - [Sauter sur un véhicule ou une monture en mouvement (EDOC)](#sauter-sur-un-véhicule-ou-une-monture-en-mouvement-edoc)
 - [Encombrement et fatigue de voyage](#encombrement-et-fatigue-de-voyage)
 - [Péripéties de voyage (LdB)](#péripéties-ldb)
@@ -404,7 +405,8 @@ plus vite : Cassé après 1d10 rounds. EDOC 07 l.278-280.
 
 **Cassé** : harnais/roue/essieu brisé. Véhicule immobilisé. Conducteur : Test **Athlétisme
 Intermédiaire (+0)** pour ne pas être arraché ; échec = chute, « et peut-être d'être *Traîné au sol*, selon le
-problème rencontré ».
+problème rencontré ». Le jeu tranche : il n’est pas traîné, le véhicule s’arrête (maison, champ `maison` de
+l’entrée `traine-au-sol` de `src/data/regles.json`).
 EDOC 07 l.270-276.
 
 **Accident** : collision violente. Occupants : 2d10 Blessures (−BE, −PA, min 1). Véhicule : 2d10
@@ -446,6 +448,29 @@ Navires : MDG 13 l.656. Chars, charrettes et diligences en combat : [Attaques co
 
 ---
 
+## Traîné au sol (EDOC)
+
+**Source :** EDOC 07 l.176-182
+
+| Moment | Règle |
+|---|---|
+| Tombé de sa monture à cause d'un **Échec Stupéfiant** | Test d'**Esquive Intermédiaire (+0)** ; raté, un pied reste dans l'étrier (l.180) |
+| La monture demeure immobile | Test étendu d'**Athlétisme Intermédiaire (+0)** à **3 DR** pour dégager le pied (l.180) |
+| La monture marche | *À Terre* et *Empêtré*, **1 Dégât** par Round (l.182) |
+| Elle est au trot ou au galop | *À Terre* et *Empêtré*, son **Mouvement** en Dégâts par Round (l.182) |
+| Une arme tranchante à portée de main | **Capacité de Combat Très Difficile (−30)** pour trancher la sangle (l.182) |
+
+> « Il n'y a pas de Test de **Force** pour rompre les liens » — `EDOC 07 l.182`
+
+Le livre ne chiffre pas le pas d'une monture, ne dit pas si les Dégâts se réduisent, ni combien de Rounds dure la scène hors du
+combat : valeurs maison, écrites au champ `maison` de l'entrée `traine-au-sol` de `src/data/regles.json`.
+
+**Voir aussi :** [Montures](#montures).
+
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementtraine-au-sol-edoc)
+
+---
+
 ## Sauter sur un véhicule ou une monture en mouvement (EDOC)
 
 **Source :** EDOC 07 l.326-330 (« On ne s'arrête pas ! »)
@@ -461,8 +486,8 @@ Navires : MDG 13 l.656. Chars, charrettes et diligences en combat : [Attaques co
 
 > « Ces règles supposent que vous sautez d'une monture ou d'un véhicule dont la vitesse correspond à celle de votre cible. Sinon, tenter l'une ou l'autre de ces manœuvres depuis une position à l'arrêt augmente le malus de Difficulté à -20. » — `EDOC 07 l.330`
 
-Le livre ne chiffre pas la vitesse qui « correspond », et ne dit rien de qui quitte un véhicule en marche : deux valeurs maison,
-écrites au champ `maison` de l'entrée `sauter-en-marche` de `src/data/regles.json`.
+Le livre ne chiffre pas la vitesse qui « correspond », et ne dit rien de qui quitte un véhicule en marche, de qui rate son Test
+de Chevaucher, ni d’une égalité entre les deux cavaliers : autant de valeurs maison, écrites au champ `maison` de l'entrée `sauter-en-marche` de `src/data/regles.json`.
 
 **Voir aussi :** [Montures](#montures), [Dégâts infligés aux véhicules (EDOC)](#dégâts-infligés-aux-véhicules-edoc).
 

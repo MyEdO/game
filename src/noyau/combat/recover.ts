@@ -35,7 +35,10 @@ import type { Get, Set } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
 import type { CascadeRoll, CascadeStep } from '../pendings';
 import { progresDeLEtape } from '../progresEtendu';
+import { porteUneLame } from '../../engine/items';
 import { corpsQuiForce } from '../mount';
+import { seDeplace } from '../../engine/coque';
+import type { RaisonDuRefus } from '../../engine/journal';
 import {
   buildBand,
   monoStep,
@@ -106,16 +109,21 @@ const memeEntrave = (a: Entrave, b: Entrave | undefined): boolean =>
  * Résout les paramètres du Test de récupération d'un État pour `actor` — depuis `EtatData.recover`.
  * `opposedBy:'source'` (Empêtré) : contre l'entrave la plus dure (`entraveLaPlusDure`), son `escapeThreshold` d'abord (ZI 02 l.176),
  * sinon son `escapeStrength`, sinon la Force de sa source en état d'agir ; à défaut, Test simple. Renvoie `null` si l'État ne
- * déclare pas de `recover` (non récupérable par Action).
+ * déclare pas de `recover` (non récupérable par Action). `autrement` : l'autre Test que l'État offre. EDOC 07 l.182
  */
 export function resolveRecoverTest(
   actor: Combatant,
   state: string,
   battle: { combatants: Combatant[] } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
+  autrement = false,
 ): RecoverResolution | null {
   const etat = entreeDe('etats', state, cat);
   if (!etat?.recover) return null;
+  if (autrement) {
+    const autre = garanti(etat.recover.autrement, state, 'autre Test de récupération');
+    return { teste: designeGaranti(autre, state), difficulty: autre.difficulty ?? DIFFICULTE_PAR_DEFAUT };
+  }
   const rec = etat.recover;
   let opposition: RecoverOpposition | undefined, requireSL: number | undefined;
   let entrave: Entrave | undefined, struggleDamage: number | undefined;
@@ -131,6 +139,21 @@ export function resolveRecoverTest(
     if (degats.length) struggleDamage = Math.max(...degats);
   }
   return { teste: designeGaranti(rec, state), difficulty: rec.difficulty ?? DIFFICULTE_PAR_DEFAUT, opposition, requireSL, entrave, struggleDamage };
+}
+
+/** Ce qui ferme à `porteur` le Test qui retire son État `etat`, ou l'autre (`autrement`) : ce que la donnée demande
+ *  (`recover.exige`). EDOC 07 l.180-182 */
+export function refusDeLaRecuperation(porteur: Combatant, etat: string, combattants: readonly Combatant[], cat: Catalogue, autrement = false): RaisonDuRefus | null {
+  const recover = entreeDe('etats', etat, cat)?.recover;
+  switch ((autrement ? recover?.autrement : recover)?.exige) {
+    case undefined: return null;
+    case 'sourceALArret': {
+      const source = combattants.find((c) => c.id === sourceDeLEtat(porteur, etat));
+      return source && seDeplace(source) && !isOutOfAction(source, cat) ? { motif: 'sourceEnMouvement', qui: nomDe(source) } : null;
+    }
+    case 'lameAPortee':
+      return porteur.weapons.some((w) => w.type === 'melee' && porteUneLame(w)) || porteur.items?.some((i) => porteUneLame(i) && !i.destroyed) ? null : { motif: 'sansLameAPortee', qui: nomDe(porteur) };
+  }
 }
 
 /** L'issue d'une tentative de récupération, joueur ou IA, et ce que l'entrave affrontée y attache. */
@@ -191,18 +214,18 @@ function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step:
  *  LDB 16 l.66, l.84 ; LDB 12 l.160, l.166 ; MDG 13 l.185, l.491, l.676 ; LDB 09 l.30 */
 export function etapeDeRecuperation(
   get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta' | 'annulable'>,
-  equipage?: { membres: readonly Combatant[]; pont?: string },
+  equipage?: { membres: readonly Combatant[]; pont?: string }, autrement = false,
 ): BuiltCascadeStep | undefined {
   const { battle } = get();
   const cat = get().catalogue;
-  const rt = garanti(resolveRecoverTest(porteur, etat, battle ?? undefined, cat), etat, 'Test de récupération admis');
+  const rt = garanti(resolveRecoverTest(porteur, etat, battle ?? undefined, cat, autrement), etat, 'Test de récupération admis');
+  const cible = autrement ? undefined : entreeDe('etats', etat, cat)?.recover?.drCible;
+  const etendu = cible === undefined ? {} : { extendedDrTarget: cible };
   if (equipage) {
     const testeurs = equipage.membres.filter((c) => peutTenter(c, rt.teste, cat));
     if (!testeurs.length) return undefined;
     const { pont } = equipage;
     const commun = { ...carte, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat), meta: { ...carte.meta, etat, hullId: porteur.id } };
-    const cible = entreeDe('etats', etat, cat)?.recover?.drCible;
-    const etendu = cible === undefined ? {} : { extendedDrTarget: cible };
     const ligneDe = (actor: Combatant) => ({ test: rt.teste, pont, ...surLeDRDuJeteur({ ...rt.teste, difficulty: rt.difficulty }, actor, battle, cat) });
     if (testeurs.length === 1) return monoStep({ ...commun, ...etendu, actor: testeurs[0], ligne: ligneDe(testeurs[0]) }, cat);
     return cible === undefined
@@ -216,9 +239,9 @@ export function etapeDeRecuperation(
     ? { ...jetSansPorteur(get, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
     : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), cat));
   return monoStep({
-    ...carte, actor: porteur, ligne: { test: { ...rt.teste, contexte: 'etat' } }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),
+    ...carte, ...etendu, actor: porteur, ligne: { test: { ...rt.teste, contexte: 'etat' } }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),
     ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
-    meta: { ...carte.meta, etat, ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true, ...(selonLaTaille ? { selonLaTaille } : {}) } } : {}) },
+    meta: { ...carte.meta, etat, ...(autrement ? { autrement } : {}), ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true, ...(selonLaTaille ? { selonLaTaille } : {}) } } : {}) },
   }, cat);
 }
 
@@ -227,7 +250,7 @@ export function etapeDeRecuperation(
 export function issueDeLaRecuperation(get: Get, set: Set, porteur: Combatant, step: CascadeStep & { result: CascadeRoll }): Applique {
   const etat = String(step.meta?.etat);
   if (step.extendedDrTarget != null) return reunirLesDR(get, set, porteur, etat, step, step.extendedDrTarget);
-  const fige = resolveRecoverTest(porteur, etat, get().battle ?? undefined, get().catalogue);
+  const fige = resolveRecoverTest(porteur, etat, get().battle ?? undefined, get().catalogue, step.meta?.autrement);
   const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);
   return appliquerLaRecuperation(get, set, porteur, etat, { entrave: fige?.entrave, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL }, step.meta?.source);
 }

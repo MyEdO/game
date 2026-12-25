@@ -127,6 +127,8 @@ const champs = {
 
   /** Dette BLOQUANTE : l'action est déclarée mais aucun verbe ne la joue encore. */
   blocked: blocageDeLivraison.optional(),
+  /** L'action joue l'autre Test qui retire l'État de `rule` (`EtatData.recover.autrement`). EDOC 07 l.182 */
+  autrement: z.literal(true).optional(),
   /** SORTIE D'INTERLUDE ATTEIGNABLE À ÉCHAP (`surface: 'interlude'` uniquement) : `false` = son
    *  geste COMMET quelque chose (un renoncement, un placement) — la touche d'annulation ne
    *  doit jamais le déclencher, seul le clic explicite le fait. `true` = la sortie ne perd rien
@@ -180,6 +182,7 @@ const doc = document(
     coutAction: { label: 'Coût en Action', hint: 'Ce que l’acte consomme dans l’économie du Tour (Action/Mouvement/gratuit/aucun)' },
     coutDuCavalier: { label: 'Coût du cavalier', hint: 'Ce que l’acte consomme quand l’acteur est monté ; vide : le même coût' },
     rule: { label: 'Règle associée', hint: 'Entrée Codex qui porte la règle' },
+    autrement: { label: 'Autre Test', hint: 'L’action joue le second Test qui retire l’État, au lieu du premier' },
     blocked: { label: 'Dette bloquante', hint: 'Action déclarée sans verbe qui la joue' },
     exitSafe: { label: 'Sortie sans perte', hint: 'La touche d’annulation peut déclencher cette sortie sans rien commettre' },
     role: { label: 'Rôle de la sortie', hint: 'Valide le geste, ou y renonce — la proéminence du bouton s’en déduit' },

@@ -16,6 +16,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { TableStepDef } from './cascade';
+import { risquerLEtrier } from './combat/etrier';
 import { ouvrirChute } from './combatEffects';
 import { touchActors } from './combatOrParty';
 import type { Get, Set } from './flowTypes';
@@ -159,11 +160,15 @@ export const TABLES = {
       }, cat));
       return { applique, insert };
     },
-    /** EDOC 07 l.167, l.174 */
+    /** EDOC 07 l.167, l.174, l.180 */
     rythmeEnSelleChute: (get, set, step, cavalier) => {
       if (!step.result || !cavalier) return;
-      if (!step.result.success) ouvrirChute(get, set, cavalier, Number(garanti(step.meta?.chuteMetres, step.id, 'hauteur de la chute')));
-      return suiteDeLHeure(get, set, garanti(step.meta?.beteLiee, step.id, 'bête en selle'), Number(garanti(step.meta?.hours, step.id, 'heures à courir')));
+      const uid = garanti(step.meta?.beteLiee, step.id, 'bête en selle');
+      if (!step.result.success) {
+        ouvrirChute(get, set, cavalier, Number(garanti(step.meta?.chuteMetres, step.id, 'hauteur de la chute')));
+        risquerLEtrier(get, set, cavalier, laBete(get, uid), { reussi: step.result.success, sl: step.result.sl }, get().travelPlan?.allure === 'pas');
+      }
+      return suiteDeLHeure(get, set, uid, Number(garanti(step.meta?.hours, step.id, 'heures à courir')));
     },
     /** EDOC 07 l.146 */
     rythmeEnSelleEpuisement: (get, set, step) => {

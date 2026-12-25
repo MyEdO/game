@@ -11,8 +11,7 @@ import { recomputeLoadout } from '../engine/items';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { nomDe } from '../engine/nom';
 import { applyOps, type OpsCtx } from '../engine/ops';
-import { isVehicle, seDeplace } from '../engine/coque';
-import { rangeesDeRegle } from '../engine/reglesChiffrees';
+import { isVehicle } from '../engine/coque';
 import { campOf } from '../engine/relations';
 import type { TestDe } from '../engine/ruleRefs';
 import { exposedCrew, stationOuverte } from '../engine/shipCritical';
@@ -24,7 +23,7 @@ import { distanceDeContact } from './monde/footprint';
 import type { Scene } from './monde/scene';
 import { leaveChef, serveAtPoste, shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
-import { insertByInitiative, mountMovement, nearestFreeFoot, sansTourPropre } from './mount';
+import { insertByInitiative, mountMovement, nearestFreeFoot, sansTourPropre, sautVers } from './mount';
 
 type CtxDeStation = Pick<OpsCtx, 'idNeuf'> & { catalogue: Catalogue };
 
@@ -55,14 +54,6 @@ export function stationsAPrendre(battle: Pick<BattleState, 'combatants'>, scene:
       .map((station) => ({ vehicule, station })));
 }
 
-/** Le Test que `c` passe pour sauter à bord de `vehicule` (règle `sauter-en-marche`) : aucun à l'arrêt ou depuis son bord ;
- *  à la même allure quand le véhicule qu'il quitte tient la même bande de `conduite-de-coque` (`maison`). EDOC 07 l.328-330 */
-function sautVers(combatants: readonly Combatant[], c: Combatant, vehicule: Combatant, cat: Catalogue): TestDe<'sauter-en-marche'> | undefined {
-  if (!seDeplace(vehicule) || vehicule.crewIds?.includes(c.id)) return undefined;
-  const bande = (v: Combatant | undefined) => rangeesDeRegle('conduite-de-coque', cat).filter(({ seuil }) => (seuil ?? 0) <= (v?.conduite?.allure ?? 0)).length;
-  return bande(vehiculeDeBord(combatants, c, cat)) === bande(vehicule) ? 'meme-allure' : 'allure-differente';
-}
-
 /** La place que `c` prend à `station` à bord de `vehicule`, pour y servir `piece` si elle est dite : libre, ou `avec` l'allié
  *  qui la tient et prend la sienne ; sinon ce qui la ferme. Seuls comptent ceux qui se tiennent à bord en état ; un bord compte ses
  *  places pour la Taille Moyenne au plus. `saut` : le Test à passer pour rejoindre un véhicule en marche (`sautVers`).
@@ -78,7 +69,7 @@ export function placeAPrendre(battle: BattleState, scene: Scene | null, c: Comba
   const autres = exposedCrew(battle.combatants.filter((x) => x.id !== c.id && vehicule.crewIds?.includes(x.id) && !isOutOfAction(x, cat)));
   const [ligne, bord] = [ligneDe(station.id), bordDeLa(station.id)];
   const tenants = autres.filter((x) => x.station === station.id);
-  if (tenants.length < (ligne?.nombre ?? Infinity)) return bord && autres.filter((x) => bordDeLa(x.station) === bord).length >= bord.places ? { refus: { motif: 'sansPlaceLibre' } } : { saut: sautVers(battle.combatants, c, vehicule, cat) };
+  if (tenants.length < (ligne?.nombre ?? Infinity)) return bord && autres.filter((x) => bordDeLa(x.station) === bord).length >= bord.places ? { refus: { motif: 'sansPlaceLibre' } } : { saut: vehicule.crewIds?.includes(c.id) ? undefined : sautVers(battle.combatants, c, vehicule, cat) };
   if (shipOfCrew(battle.combatants, c.id) !== vehicule || !c.station) return { refus: { motif: 'sansPlaceLibre' } };
   const allies = tenants.filter((x) => campOf(x) === campOf(c) && (!piece || x.mannedPoste?.item.uid === piece.item.uid));
   const retenu = (x: Combatant): RaisonDuRefus | null => refusVerrouDAction(x, cat) || mountMovement(battle, x, echelleDe(scene), cat) <= 0

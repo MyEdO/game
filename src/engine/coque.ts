@@ -45,7 +45,7 @@ export function isVehicle(c: Pick<Combatant, 'bodyShape'>): boolean {
   return c.bodyShape === 'vehicule';
 }
 
-/** `c` est-il un véhicule attelé en marche ? SWC 05 l.49, l.101 ; EDOC 07 l.314 */
+/** `c` est-il un véhicule attelé, ou une monture, en marche ? SWC 05 l.49, l.101 ; EDOC 07 l.314, l.330 */
 export const seDeplace = (c: Pick<Combatant, 'conduite'> | undefined): boolean => !!c?.conduite?.allure;
 
 /** EDOC 07 l.184-186 */
