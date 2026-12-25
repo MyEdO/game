@@ -22,8 +22,11 @@ import { caseSousLePoint, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, type
 
 type Etat = ReturnType<PartieDeLHote['partie']['etat']>;
 
-/** La hauteur de vue des maquettes, et l'échelle du plateau à cette hauteur : à l'ouverture, au plus loin, au plus près. */
-const VUE = { hauteur: 1080, ouverture: 2.1, loin: 0.9, pres: 3.4 };
+/** La hauteur de vue des maquettes, la largeur en deçà de laquelle un écran étroit recule la vue, et l'échelle du plateau à
+ *  cette hauteur : à l'ouverture, au plus loin, au plus près. */
+const VUE = { hauteur: 1080, largeur: 720, ouverture: 2.1, loin: 0.9, pres: 3.4 };
+/** Le corps du texte de la scène, en cotes : ce qui en rend l'unité (`--u` de `grandeScene.css`). */
+const CORPS = 21;
 /** Le rapport d'un cran de molette. */
 const CRAN = 1.18;
 /** Où se tient le meneur dans la hauteur de l'écran : au milieu, remonté quand la conversation en prend le pied. */
@@ -81,10 +84,10 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
   // La marche en cours : ce qui la finit d'un coup, ce qui reste au meneur à parcourir, et ce qui attend son arrivée.
   let marche: { finir: () => void; arreter: () => Pas[]; attendue: boolean; puis: (() => void) | null } | null = null;
   let nette: ReturnType<typeof setTimeout> | undefined;
-  const zoom = () => Math.min(VUE.pres, Math.max(VUE.loin, VUE.ouverture * cran)) * (racine.clientHeight / VUE.hauteur || 1);
+  const zoom = () => Math.min(VUE.pres, Math.max(VUE.loin, VUE.ouverture * cran)) * (Math.min(racine.clientHeight / VUE.hauteur, racine.clientWidth / VUE.largeur) || 1);
   /** Pose chaque sortie à sa case, au bord de l'écran quand la vue ne la montre pas, à l'écart des autres. */
   const poserLesSorties = (x: number, y: number, k: number) => {
-    const u = Math.min(racine.clientWidth / 1920, racine.clientHeight / 1080);
+    const u = (parseFloat(getComputedStyle(racine).fontSize) || 0) / CORPS;
     const posees: { x: number; y: number }[] = [];
     for (const { bouton, px, py } of [...seuils].sort((a, b) => a.py - b.py)) {
       const vrai = [x + px * k, y + (py + SEUIL.demi) * k + SEUIL.nom * u];

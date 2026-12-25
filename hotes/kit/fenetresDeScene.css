@@ -116,22 +116,38 @@
     [data-theme-du-kit] .en-scene #bandeau::before { display: none; }
     /* la carte : le plan seul, son titre peint, ses gestes ; le reste se demande */
     [data-theme-du-kit] .en-scene .ecran-de-la-carte .hud::before { content: ""; position: fixed; left: -90px; top: -90px; width: 620px; height: 300px; background: radial-gradient(closest-side, #0a161ae6, #0a161aa0 55%, transparent); pointer-events: none; }
-    [data-theme-du-kit] .en-scene :is(.mini-carte, .socle-compagnie:has(> .fond > .vide)) { display: none; }
+  }
+  [data-theme-du-kit] .en-scene :is(.mini-carte, .socle-compagnie:has(> .fond > .vide)) { display: none; }
+  @media (max-width: 899px) {
+    [data-theme-du-kit] .en-scene .cadre.de-titre .n { font-size: 30px !important; line-height: 34px !important; white-space: normal; }
+    [data-theme-du-kit] .en-scene .ecran-de-la-carte .hud::before { content: ""; position: absolute; inset: 0 0 auto; height: 170px; background: linear-gradient(#0a161af0 40%, transparent); pointer-events: none; }
+    [data-theme-du-kit] .en-scene #affaire .entree > .tete { margin-bottom: 14px; }
+    [data-theme-du-kit] .en-scene #sections > .onglets { margin-top: 16px; }
   }
   /* l'écran titre : le nom peint en grand, les entrées en lettres peintes sous l'auvent rayé, la première en bande rouge */
   [data-theme-du-kit="nuit"] .accueil-de-campagne {
-    & .titre-libre .place > .nom { font-size: 112px; font-weight: 500; }
+    & .titre-libre .place > .nom { font-weight: 500; }
     & .titre-libre .campagne { font-size: 30px; color: #f6e6c6; }
     & .titre-libre .sur { font-size: 17px; letter-spacing: normal; }
     & .titre-libre .filet { visibility: hidden; }
     & [data-piece="entrees"]::before { content: ""; position: absolute; left: 0; top: -5px; width: 330px; height: 5px; background: repeating-linear-gradient(115deg, #c23b2a 0 15px, #efe3c8 15px 30px); }
-    & [data-piece="entrees"] [data-place="entrees/autres"] { gap: 0; margin-top: -36px; }
-    & [data-piece="entrees"]:has(.reprise) [data-place="entrees/autres"] { margin-top: 0; }
+    & [data-piece="entrees"] [data-place="entrees/autres"] { gap: 0; }
     & [data-piece="entrees"] .plaque { border-radius: 0; background: rgba(10, 22, 26, .84); box-shadow: none; }
     & [data-piece="entrees"] .plaque > div { gap: 14px; background: none; font: 500 26px/1 "Grenze Gotisch", serif; }
     & [data-piece="entrees"] .plaque:hover:enabled { background: #7d2f27; }
     & [data-piece="entrees"] .plaque.armee { background: #c23b2a; }
     & [data-piece="entrees"] .plaque.armee:hover:enabled { background: #d64b38; }
     & [data-piece="outils"] .bouton-rond { background: rgba(10, 22, 26, .84); }
+  }
+  @media (min-width: 900px) {
+    [data-theme-du-kit="nuit"] .accueil-de-campagne {
+      & .titre-libre .place > .nom { font-size: 112px; }
+      & [data-piece="entrees"]:not(:has(.reprise)) [data-place="entrees/autres"] { margin-top: -36px; }
+    }
+  }
+  @media (max-width: 899px) {
+    [data-theme-du-kit="nuit"] .accueil-de-campagne .titre-libre .place > .nom { font-size: 80px; line-height: 100px; }
+    [data-theme-du-kit="nuit"] .accueil-de-campagne [data-piece="entrees"]::before { width: auto; right: 0; }
+    [data-theme-du-kit="nuit"] .accueil-de-campagne [data-piece="entrees"] > .place + .place { margin-top: 0; }
   }
 }

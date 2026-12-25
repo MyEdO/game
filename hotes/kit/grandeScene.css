@@ -1,5 +1,6 @@
 /* La grande scène et le choix d'une origine (`grandeScene.ts`, `origines.ts`, MyEdO/game#7827) : le plateau en plein écran,
-   ce qui s'en dit autour. Toute cote est une cote de la maquette 1920 × 1080, fois l'unité `--u` de la fenêtre. */
+   ce qui s'en dit autour. Toute cote est une cote de la maquette 1920 × 1080, fois l'unité `--u` de la fenêtre ;
+   un téléphone a la sienne, et range autrement ce qui se lit (à la fin). */
 .grande-scene {
   --u: min(100vw / 1920, 100vh / 1080);
   --gs-nuit: #0c1a1e; --gs-fond: 10, 22, 26; --gs-os: #f1e9d8; --gs-os-2: #b9bfb4; --gs-voile: #c23b2a; --gs-toile: #efe3c8; --gs-lune: #7fb9b2; --gs-or: #e9b757; --gs-perte: #ffb9a6;
@@ -213,3 +214,70 @@
 .gs-role.choisi { background: var(--gs-voile); }
 .gs-role.choisi small { color: #ffe9df; }
 .gs-role[aria-disabled="true"] { color: #8d9892; }
+/* un téléphone tenu droit : 720 cotes de large, tout s'y empile */
+@media (max-width: 899px) and (orientation: portrait) {
+  .grande-scene, .gs-voile { --u: calc(100vw / 720); }
+  .gs-touche { display: none; }
+  .gs-chrome > .gs-outils { left: calc(14 * var(--u)); right: calc(14 * var(--u)); top: calc(8 * var(--u)); justify-content: space-between; gap: 0; }
+  .gs-outils .gs-outil { padding: calc(22 * var(--u)) calc(14 * var(--u)); font-size: calc(23 * var(--u)); }
+  .gs-fil { left: calc(28 * var(--u)); top: calc(94 * var(--u)); }
+  .gs-lieu { right: calc(14 * var(--u)); bottom: calc(18 * var(--u)); }
+  .gs-lieu :is(h1, p) { margin-right: calc(14 * var(--u)); }
+  .gs-lieu .gs-outils { margin-top: 0; }
+  .gs-equipe { left: calc(24 * var(--u)); }
+  .gs-chrome:has(.gs-membre:nth-child(3)) > .gs-lieu { bottom: calc(190 * var(--u)); }
+  .gs-nouvelles { bottom: calc(260 * var(--u)); width: calc(640 * var(--u)); }
+  .gs-conversation, .gs-conversation.sans-visage { left: 0; right: 0; bottom: 0; grid-template-columns: 1fr; min-height: 0; }
+  .gs-visage { left: calc(16 * var(--u)); bottom: 100%; width: calc(226 * var(--u)); height: calc(260 * var(--u)); }
+  .gs-dit, .sans-visage .gs-dit { padding: calc(28 * var(--u)) calc(36 * var(--u)) calc(20 * var(--u)); }
+  .gs-reponses { max-height: 44vh; padding-block: calc(8 * var(--u)) calc(24 * var(--u)); overflow: auto; }
+  .gs-reponses .gs-reponse { grid-template-columns: 1fr auto; padding: calc(16 * var(--u)) calc(36 * var(--u)); font-size: calc(25 * var(--u)); }
+  .gs-reponse small { grid-column: 1 / 3; font-size: calc(20 * var(--u)); }
+  .gs-page { box-sizing: border-box; width: calc(680 * var(--u)); max-height: 94vh; padding: calc(48 * var(--u)) calc(40 * var(--u)); overflow: auto; }
+  .gs-page h1 { font-size: calc(58 * var(--u)); }
+  .grande-scene.au-depart > .gs-ombre { background: rgba(var(--gs-fond), .8); }
+  .gs-origines { display: flex; flex-direction: column; box-sizing: border-box; padding: calc(28 * var(--u)) 0; }
+  .gs-origines > :is(h1, .gs-debuts, article, .gs-commencer) { position: static; width: auto; }
+  .gs-origines > :is(h1, article, .gs-commencer) { margin-inline: calc(36 * var(--u)); }
+  .gs-origines > .gs-debuts { flex: 0 1 auto; min-height: calc(200 * var(--u)); margin-block: calc(18 * var(--u)); }
+  .gs-debuts :is(.gs-debut, p) { padding-inline: calc(36 * var(--u)); margin-left: 0; }
+  .gs-debut:not(.choisi) span, .gs-debuts > p, .gs-debut.ferme, .gs-qui { display: none; }
+  .gs-origines > article { flex: 1 1 0; min-height: calc(420 * var(--u)); font-size: calc(26 * var(--u)); }
+  .gs-origines > .gs-commencer { flex: none; margin-top: calc(18 * var(--u)); }
+  .gs-commencer .gs-discret { padding: calc(12 * var(--u)); font-size: calc(24 * var(--u)); }
+  .gs-origines > .gs-heros { left: auto; right: calc(10 * var(--u)); top: calc(20 * var(--u)); bottom: auto; width: calc(250 * var(--u)); height: calc(370 * var(--u)); pointer-events: none; }
+  .gs-origines:has(> .gs-heros) > .gs-debuts { min-height: calc(320 * var(--u)); margin-right: calc(260 * var(--u)); }
+  .gs-fond { display: none; }
+  .gs-compagnie > .gs-outils { justify-content: flex-end; }
+  .gs-compagnie > h1 { left: calc(28 * var(--u)); }
+  .gs-compagnie > .gs-bagages { left: calc(30 * var(--u)); }
+  .gs-rang { left: calc(14 * var(--u)); right: calc(14 * var(--u)); top: calc(150 * var(--u)); bottom: 60%; }
+  .gs-pied { height: calc(290 * var(--u)); }
+  .gs-ordres { left: 0; right: 0; top: 41%; bottom: 0; width: auto; max-height: none; }
+}
+/* couché : 760 cotes de haut */
+@media (max-height: 500px) and (orientation: landscape) {
+  .grande-scene, .gs-voile { --u: calc(100vh / 760); }
+  .gs-touche { display: none; }
+  .gs-chrome > .gs-outils { top: calc(12 * var(--u)); gap: 0; }
+  .gs-outils .gs-outil { padding: calc(20 * var(--u)) calc(16 * var(--u)); font-size: calc(23 * var(--u)); }
+  .gs-nouvelles { bottom: calc(40 * var(--u)); width: calc(620 * var(--u)); }
+  .gs-conversation { left: calc(260 * var(--u)); right: 0; bottom: 0; grid-template-columns: 1fr 1fr; min-height: calc(330 * var(--u)); }
+  .gs-conversation.sans-visage { left: 0; }
+  .gs-visage { width: calc(330 * var(--u)); height: calc(380 * var(--u)); }
+  .gs-dit { padding-left: calc(100 * var(--u)); }
+  .gs-reponses { max-height: 80vh; overflow: auto; }
+  .gs-page { max-height: 96vh; box-sizing: border-box; overflow: auto; }
+  .gs-origines > h1 { top: calc(24 * var(--u)); }
+  .gs-debuts { top: calc(100 * var(--u)); bottom: calc(16 * var(--u)); width: calc(520 * var(--u)); }
+  .gs-debut:not(.choisi) span { display: none; }
+  .gs-heros { left: calc(520 * var(--u)); bottom: calc(150 * var(--u)); width: calc(360 * var(--u)); height: calc(520 * var(--u)); }
+  .gs-qui { left: calc(500 * var(--u)); bottom: calc(40 * var(--u)); width: calc(400 * var(--u)); }
+  .gs-qui span { display: none; }
+  .gs-origines article { left: auto; width: calc(580 * var(--u)); top: calc(36 * var(--u)); bottom: calc(190 * var(--u)); }
+  .gs-commencer { width: calc(580 * var(--u)); bottom: calc(24 * var(--u)); }
+  .gs-fond { display: none; }
+  .gs-rang { top: calc(150 * var(--u)); bottom: calc(20 * var(--u)); }
+  .gs-pied { height: calc(360 * var(--u)); }
+  .gs-ordres { top: calc(90 * var(--u)); max-height: calc(650 * var(--u)); box-sizing: border-box; }
+}
