@@ -158,6 +158,7 @@ const NOMMES = [
   'feu|flammeche|lueur',
   // `visuelDeMarqueSchema` (#5808, #5876) : la marque d'une entité qui dure, visuels de lumière compris (`grammaire/marque.ts`).
   'feu|flammeche|lueur|etoiles|sommeil|effroi|sursaut|voile|bourdonnement|liens|souffle-court|saignement|bulles|rage|mire|garde|concentration',
+  'finDuTour|prochaineIncantation',
   // `windModifiers[].tests` (#3614) : les Tests qu'un modificateur de Vent porte (VDM 04-11).
   'incantation|focalisation|seconde-vue',
   // `perSLSchema.de` : `drLuSchema`, et le DR du Test de l'auteur. #7491
@@ -614,7 +615,7 @@ const NOMMES = [
   'cavalier-surpris|cavalier-sonne|monture-surprise|monture-empetree',
   'cavalier|monture',
   // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne ; `porteurs`, Lustria 87 l.51.
-  'groupe|porteurs|heros|navire|membreAuHasard|participants|compagnonsTemoins|target|caster',
+  'groupe|porteurs|heros|navire|membreAuHasard|participants|compagnonsTemoins|ciblesDuSort|target|caster',
   // `payeurSchema` (`grammaire/mecanique.ts`, #5468) : qui paie un prix.
   'groupe|heros|compagnie',
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).

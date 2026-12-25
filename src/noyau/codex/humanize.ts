@@ -1223,6 +1223,11 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'perRound': return t('codex.op.parRound', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'atExpiry': return o.durationRounds === undefined ? t(o.surDissipation ? 'codex.op.finDeDuree.dissipation' : 'codex.op.finDeDuree', { flow: humanizeFlow(o.flow, [], cat) }) : t('codex.op.finDeDuree.duree', { n: humanizeFormula(o.durationRounds, cat), flow: humanizeFlow(o.flow, [], cat) });
     case 'fermerLeGesteOffert': return t('codex.op.fermerLeGesteOffert');
+    case 'deplacerLaZone': return t('codex.op.deplacerLaZone');
+    case 'retirerDuJeu': return t('codex.op.retirerDuJeu', {
+      terme: o.jusqua ? t(`codex.op.retirerDuJeu.${o.jusqua}`) : t(o.durationRounds === undefined ? 'codex.op.retirerDuJeu.duree.autre' : 'codex.op.retirerDuJeu.duree.round', { n: humanizeFormula(o.durationRounds ?? o.durationHours ?? 0, cat) }),
+      retour: (o.retour ? t('codex.op.retirerDuJeu.retour', { flow: humanizeFlow(o.retour, [], cat) }) : '') + (o.siLanceurMort ? t('codex.op.retirerDuJeu.siLanceurMort', { flow: humanizeFlow(o.siLanceurMort, [], cat) }) : ''),
+    });
     case 'gesteOffert': return t('codex.op.gesteOffert', {
       cout: t(`codex.op.gesteOffert.${o.cout ?? 'action'}`), cible: o.viseUnAdversaire ? t('codex.op.gesteOffert.cible') : '',
       flow: humanizeFlow(o.flow, [], cat), delai: o.minutes === undefined ? '' : t('codex.op.gesteOffert.duree', { n: o.minutes }),

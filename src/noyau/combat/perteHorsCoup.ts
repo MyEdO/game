@@ -7,16 +7,16 @@
 import type { OpsCtx } from '../../engine/ops';
 import { loseWounds } from '../../engine/conditions';
 import { jeuDeCritique, REGIMES_DE_CRITIQUE } from '../../engine/critical';
-import { dispellableSpellsOn, dissipateSpell } from '../../engine/dispel';
+import { dispellableSpellsOn } from '../../engine/dispel';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
 import type { Get, Set } from '../flowTypes';
-import { crochetDuProjectile, instantaneAvantLeCoup, perdreDesBlessures, subirUneBlessureCritique } from '../combatFlow';
+import { crochetDuProjectile, instantaneAvantLeCoup, leverLeSort, perdreDesBlessures, subirUneBlessureCritique } from '../combatFlow';
 import { ouvrirLUsure } from '../usureDArmure';
 import { rattraperLaChute } from '../combatEffects';
 import { crochetDeMaladie } from '../maladiesALaPorte';
-import { jouerLesFinsDEffet, routeTriggeredTest } from './triggeredTest';
+import { routeTriggeredTest } from './triggeredTest';
 
 /** Sous un régime de Critiques qui compte la perte hors coup, `perdreDesBlessures` sur le porteur tel qu'avant elle ;
  *  sinon la perte seule. CRB 038 l.9 */
@@ -37,10 +37,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
         const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort dissipé');
         return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && spellIsOffensive(sort, cat); // RM 48 l.45
       });
-      for (const { spellId, casterId } of vises) {
-        const retraits = dissipateSpell([cible], spellId, casterId, sortie, cat);
-        for (const { porteur, echus } of retraits) sortie.push(...jouerLesFinsDEffet(get, set, porteur, echus, true, retraits));
-      }
+      for (const sort of vises) sortie.push(...leverLeSort(get, set, [cible], sort, true));
     },
     onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source }),
     onPieceMenacee: (cible, fait) => ouvrirLUsure(get, set, cible, fait),

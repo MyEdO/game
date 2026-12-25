@@ -363,6 +363,9 @@ const perSLEnFormuleSchema = nommerChamps(z.strictObject({ ...perSLSchema.shape,
 /** La part du tour que prend un geste offert, hors l'Action, son défaut. LDB 13 l.106 ; LDB 15 l.35 */
 const coutDuGesteOffertSchema = enumNomme({ mouvement: 'Mouvement', gratuit: 'Gratuit' });
 
+/** Le terme d'un retrait du jeu qui n'est ni en Rounds ni en heures. VDM 07 l.260 ; VDM 09 l.386 */
+const termeDuRetraitSchema = enumNomme({ finDuTour: 'La fin de son tour', prochaineIncantation: 'L’incantation suivante du même Sort' });
+
 /** La quantité qu'un Test accorde : une part à la réussite, une part par DR (`PerSL`). LDB 15 l.82 ; CRB 032 l.43 ; LDB 09 l.265 ;
  *  CRB 039 l.201 ; LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
 export const quantiteDuTestSchema = structureDuDomaine(nommerChamps(z.strictObject({ aLaReussite: z.number().int().nonnegative(), perSL: perSLSchema }), {
@@ -2703,6 +2706,9 @@ const DECLARATIONS_D_OPS = {
   oublierLeSort: nommerChamps(z.strictObject({ op: z.literal('oublierLeSort') }), { op: { label: "opération" } }),
   /** Tout ce que l'objet `origine` a posé sur le porteur se tait pour la durée du contexte (`suspendSource`). MSRC 04 l.211 */
   suspendreLObjet: nommerChamps(z.strictObject({ op: z.literal('suspendreLObjet'), origine: ref('trapping') }), { op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } } }),
+  /** Les zones du Sort qui offre le geste vont à la case que choisit son lanceur, à portée du Sort. LDB 48 l.100 ; LRCC 23 l.269 ;
+   *  VDM 07 l.402 */
+  deplacerLaZone: nommerChamps(z.strictObject({ op: z.literal('deplacerLaZone') }), { op: { label: "opération" } }),
   /** Le geste offert par l'origine est résolu : il ne se rejoue pas pendant la durée du contexte. MSRC 04 l.211 */
   fermerLeGesteOffert: nommerChamps(z.strictObject({ op: z.literal('fermerLeGesteOffert') }), { op: { label: "opération" } }),
   /** La première Maladresse que le porteur subirait est ignorée, puis l'effet tombe. CRB 047 l.21 */
@@ -3254,6 +3260,17 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     minutes: { label: "durée en minutes", hint: "Durée de ce qu’il pose, pendant laquelle il ne se rejoue pas" }, sansEcheance: { label: "à volonté", hint: "Ouvert tant que dure l’effet, et rejoué aussitôt" },
     durationRounds: META_D_ECHEANCE.durationRounds, effet: { label: "effet durable" },
   }), 'declarationsDOpsRecursives', 'gesteOffert'),
+  /** Le porteur quitte le jeu jusqu'à une seule échéance : ses Rounds, ses heures, ou `jusqua` ; il revient à sa place, puis `retour` se
+   *  joue sur lui. `siLanceurMort` : ce qu'il subit à la place quand la mort du lanceur le rend. VDM 06 l.405 ; VDM 07 l.260 ;
+   *  VDM 09 l.385-391 */
+  retirerDuJeu: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('retirerDuJeu'), durationRounds: formulaSchema.optional(), durationHours: formulaSchema.optional(), jusqua: termeDuRetraitSchema.optional(),
+    retour: liens.flowDuWalker().optional(), siLanceurMort: liens.flowDuWalker().optional(),
+  }).refine((o) => [o.durationRounds, o.durationHours, o.jusqua].filter((x) => x !== undefined).length === 1, { path: ['jusqua'], message: 'Un retrait du jeu a une seule échéance : ses Rounds, ses heures ou « jusqua ».' })
+    .refine((o) => o.siLanceurMort === undefined || o.jusqua === 'prochaineIncantation', { path: ['siLanceurMort'], message: '« siLanceurMort » accompagne un retrait tenu jusqu’à l’incantation suivante.' }), {
+    op: { label: "opération" }, durationRounds: META_D_ECHEANCE.durationRounds, durationHours: META_DE_DUREE_D_OBJET.durationHours,
+    jusqua: { label: "jusqu’à" }, retour: { label: "à son retour" }, siLanceurMort: { label: "à la mort du lanceur" },
+  }), 'declarationsDOpsRecursives', 'retirerDuJeu'),
   /** Le Flow joué sur le cavalier de la monture visée ; sans effet sans lui. VDM 11 l.263 */
   auCavalier: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('auCavalier'), flow: liens.flowDuWalker() }), { op: { label: "opération" }, flow: { label: "sur son cavalier" } }), 'declarationsDOpsRecursives', 'auCavalier'),
   /** CRB 048 l.76, l.96 : `competences`, la relance ne vaut que pour un Test de ces Compétences ; PDTC 35 l.13 : `attaque`,
@@ -3711,7 +3728,9 @@ type RegimeDuFlow = typeof PAR_ADVERSAIRE_ENGAGE | typeof REPETITIONS | typeof C
 /** Régime d'un Flow dont une feuille vise les témoins de l'événement (`on: 'compagnonsTemoins'`) : celui d'un effet déclenché, que
  *  `figerLEvenement` (`noyau/triggeredEffects.ts`) relève à l'événement. GMB 23 l.23 */
 const TEMOINS_DE_L_EVENEMENT = 'compagnonsTemoins';
-type RegimeDesTemoins = typeof TEMOINS_DE_L_EVENEMENT;
+/** Régime d'un Flow dont un geste offert vise la cible du Sort qui l'offre (`on: 'ciblesDuSort'`) : celui d'un Sort. LDB 49 l.43 */
+const CIBLES_DU_SORT = 'ciblesDuSort';
+type RegimeDesTemoins = typeof TEMOINS_DE_L_EVENEMENT | typeof CIBLES_DU_SORT;
 
 /** Régime d'un Flow dont la source donne sa durée à ce que ses ops portent : celui d'un Sort (`duration`), d'un
  *  consommable (`consumableDuration`) et d'une rangée de contrecoup (`duree`), que leur document juge (`portesSansDuree`) ; hors de lui, l'op dit la sienne. #6723 */
@@ -3866,7 +3885,7 @@ export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
 
 /** Cible d'une feuille `ops` nommée par une chaîne (`EffectOp.on`, `engine/flowCore.ts`) : celles d'une scène
  *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/combatEffects.ts`), puis l'acteur du déclenché. */
-export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
+export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', ciblesDuSort: 'La cible du Sort', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
 
 /** `Relation | Camp` (`src/engine/relations.ts`) — union complète lue par la Condition `relation`.
  *  Resserré depuis `z.string()` (variantes `domains`/`talents`/`etats`/`spells`) : les 9 JSON ne
@@ -5417,6 +5436,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   ignoreAnimosity: 'Ignore Préjugés/Animosités',
   weatherWard: 'Immunité aux intempéries',
   auCavalier: 'Jouer sur le cavalier de la monture',
+  retirerDuJeu: 'Retirer du jeu un temps',
   deathWard: 'Suspendre la mort',
   ranimer: 'Ramener un mort à la vie',
   critiqueFatal: 'Prochain Critique subi à « 00 »',
@@ -5434,6 +5454,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   effetsDeclenches: 'Effets déclenchés pendant la durée',
   gesteOffert: 'Geste offert au porteur',
   fermerLeGesteOffert: 'Fermer le geste offert',
+  deplacerLaZone: 'Déplacer la zone du Sort',
   summon: 'Invoquer une créature',
   scheduleRespawn: 'Reconstitution différée (à la mort)', // marqueur de DONNÉE (op onSlain, non author-pickable)
   zone: 'Zone persistante (mur / disque)',
@@ -6059,6 +6080,7 @@ function effetDOperations<S extends z.ZodType>(operations: S, regimes: Regimes) 
   }).refine((v) => v.untilTime === undefined || v.pendantJours === undefined, { message: 'durée EXCLUSIVE : « untilTime » (échéance bakée) OU « pendantJours » (jours tirés à l’application), jamais les deux.' })
     .refine((v) => v.on !== 'participants' || v.heroId === undefined, { path: ['heroId'], message: 'cible EXCLUSIVE : « participants » vise les héros qui ont participé au Test, sans « heroId ».' })
     .refine((v) => v.on !== TEMOINS_DE_L_EVENEMENT || regimes[TEMOINS_DE_L_EVENEMENT] === 'admis', { path: ['on'], message: 'cible « compagnonsTemoins » hors d’un effet déclenché : elle vise les compagnons qui voient l’événement.' })
+    .refine((v) => v.on !== CIBLES_DU_SORT || regimes[CIBLES_DU_SORT] === 'admis', { path: ['on'], message: 'cible « ciblesDuSort » hors d’un Sort : elle vise la cible du Sort qui offre le geste.' })
     .check(controlerLaCibleDeLaFeuille(regimes)), { type: { label: "type"  }, ops: { label: "opérations" }, on: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, portee: { label: "Membres hors scène" }, untilTime: { label: "échéance" }, label: { label: "libellé" , texte: { regime: "designation"} }, pendantJours: { label: "pendant (jours)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), 'construire', 'effectOp');
 }
 
@@ -6178,7 +6200,7 @@ export function mecaniqueDe(regimes: Regimes): FamilleMecanique {
   const entrees = (Object.entries(regimes) as [string, RegimeDePorteur | 'admis' | undefined][])
     .filter(([, r]) => r !== undefined && r !== 'specSeule')
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST, JETEUR_DU_TEST, PAR_ADVERSAIRE_ENGAGE, REPETITIONS, CHOIX_DE_LA_CIBLE, TEMOINS_DE_L_EVENEMENT, DUREE_DE_LA_SOURCE, REPARTITIONS];
+  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST, JETEUR_DU_TEST, PAR_ADVERSAIRE_ENGAGE, REPETITIONS, CHOIX_DE_LA_CIBLE, TEMOINS_DE_L_EVENEMENT, CIBLES_DU_SORT, DUREE_DE_LA_SOURCE, REPARTITIONS];
   for (const [champ] of entrees) {
     if (!declares.includes(champ)) {
       throw new Error(`mecaniqueDe : « ${champ} » n'est aucun régime déclaré (${declares.join(', ')}).`);

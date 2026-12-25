@@ -548,7 +548,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
     // d'applicabilité (déjà transformé) empêche le spam. `endTransform` (reprendre sa forme) → jamais un gain.
     case 'transform':
       return marginalBuff(subject, op, ctx, cat) + op.ops.filter((o) => o.op === 'grantTrait').length * 2;
-    case 'endTransform': case 'reveler': case 'prixFeint': case 'horsDuMonde':
+    case 'endTransform': case 'deplacerLaZone': case 'reveler': case 'prixFeint': case 'horsDuMonde':
       return 0;
     default:
       return null;

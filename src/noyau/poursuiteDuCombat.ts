@@ -170,7 +170,7 @@ function jouerLaFuite(get: Get, set: Set, { moverId, foeId, frappe }: Extract<Cl
 
 /** Pose `c`, et sa monture sous lui, à la case libre la plus proche de `centre`, `centre` même quand elle est libre ; au
  *  déplacement libre, `placesEnCercles`. */
-function poserPresDe(scene: Scene, battle: BattleState, c: Combatant, centre: NonNullable<Combatant['pos']>, cat: Catalogue): void {
+export function poserPresDe(scene: Scene, battle: BattleState, c: Combatant, centre: NonNullable<Combatant['pos']>, cat: Catalogue): void {
   const corps = mountOf(battle, c) ?? c;
   const place = (): Pt | undefined => {
     if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDuCorps(corps, sceneMetresPerTile(scene), cat)], corpsEnPlace(scene, battle.combatants, (o) => o !== c && o !== corps, cat), cat)[0];

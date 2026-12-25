@@ -231,6 +231,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'percer': return { op: 'percer', quoi: ['invisible'] };
     case 'tempsSuspendu': return { op: 'tempsSuspendu' };
     case 'revele': return { op: 'revele' };
+    case 'retirerDuJeu': return { op: 'retirerDuJeu', jusqua: 'finDuTour' };
+    case 'deplacerLaZone': return { op: 'deplacerLaZone' };
     case 'reveler': return { op: 'reveler', quoi: 'personne', champs: ['corruption'] };
     case 'prixFeint': return { op: 'prixFeint', facteur: 2 };
     case 'horsDuMonde': return { op: 'horsDuMonde' };

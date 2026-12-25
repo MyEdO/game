@@ -19,7 +19,9 @@ import { applyCast, buildAiInput } from './combatFlow';
 import { offresDesGestesOfferts } from './combatSlice';
 import type { Jeu } from './etat';
 import { chooseEnemyAction } from './monde/ai';
+import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 
 const modele = garanti(findSpellById('alerte'), 'alerte', 'sort modèle');
@@ -117,6 +119,18 @@ describe('le geste offert pendant les Rounds du Sort', () => {
     for (const s of [GRATUIT, A_L_ACTION]) lancer('mage', s);
     const mage = lu('mage');
     banc.setState({ battle: null, mode: 'exploration', party: [mage] } as never);
+    expect(offresDesGestesOfferts(g(), 'mage').map((o) => [o.id, o.refus])).toEqual([[geste(GRATUIT), null]]);
+    banc.actions.jouerLeGesteOffert('mage', geste(GRATUIT));
+    expect(g().party[0].wounds.current).toBe(12);
+  });
+
+  it('hors combat, une sauvegarde le garde avec l’effet qui l’offre, et son lanceur le joue encore', () => {
+    lancer('mage', GRATUIT);
+    const mage = lu('mage');
+    banc.setState({ battle: null, mode: 'exploration', party: [mage], scene: emptyScene('scene-du-geste', 12, 12) } as never);
+    const texte = sauverLeBanc(banc);
+    banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'manuel', desFixes: true });
+    chargerSurLeBanc(banc, texte);
     expect(offresDesGestesOfferts(g(), 'mage').map((o) => [o.id, o.refus])).toEqual([[geste(GRATUIT), null]]);
     banc.actions.jouerLeGesteOffert('mage', geste(GRATUIT));
     expect(g().party[0].wounds.current).toBe(12);

@@ -2221,6 +2221,13 @@ export function sortirDeLaRencontre(c: Combatant, raison: RaisonDuRetrait, auteu
 /** `c` a-t-il quitté la rencontre debout : en fuyant, ou à la poursuite de qui fuyait ? LDB 15 l.88-94 ; CRB 032 l.79-126 */
 export const partiDebout = (c: Pick<Combatant, 'exitReason'>): boolean => c.exitReason === 'fuite' || c.exitReason === 'poursuite';
 
+/** `c` est-il hors du jeu pour un temps (op `retirerDuJeu`) ? VDM 09 l.383 */
+export const absentDuMonde = (c: Pick<Combatant, 'exitReason'>): boolean => c.exitReason === 'horsDuMonde';
+
+/** `c`, hors du jeu, y revient-il en Rounds ou à la fin d'un tour : la rencontre l'attend. VDM 09 l.385-391 */
+export const reviendraDansLaRencontre = (c: Pick<Combatant, 'exitReason' | 'activeEffects'>): boolean =>
+  absentDuMonde(c) && !!c.activeEffects?.some((e) => e.retireDuJeu && (e.duration.scale === 'rounds' || e.duration.scale === 'tours'));
+
 /** Le retour dans la rencontre de qui en était sorti vivant (`sortirDeLaRencontre`). MDG 13 l.674 ; LDB 15 l.94 */
 export function rentrerDansLaRencontre(c: Combatant): void {
   c.outOfRencontre = false;
@@ -2294,12 +2301,13 @@ export function poserInconscientDeSaignement(c: Combatant, auteur: string | null
 
 /** Perte de Blessures : LDB 18 l.13, l.15 ; LDB 14 l.219 ; AA 11 l.44. Rend les PB réellement perdus et émet dans `a`,
  *  dans l'ordre, le fait de Blessures de la perte réelle, celui de l'Avantage perdu, puis ceux des États posés à 0 PB.
- *  `mitigation` : ce que la perte a déduit ; `null` pour un coup d'arme, qui l'a déjà compté. */
+ *  `mitigation` : ce que la perte a déduit ; `null` pour un coup d'arme, qui l'a déjà compté. Rien ne blesse, même par magie, qui
+ *  nullifie tout sans exception (`incomingDamageNullified`). */
 export function loseWounds(
   c: Combatant, amount: number, auteur: string | null, a: Applique, mitigation: MitigationDesBlessures | null,
   cat: Catalogue = catalogueDuProcessus(), cause?: 'maladresseDeSoin', source?: SourceDuFait,
 ): number {
-  if (amount <= 0 || c.wounds.current <= 0) return 0;
+  if (amount <= 0 || c.wounds.current <= 0 || incomingDamageNullified(c, undefined, true, cat)) return 0; // VDM 11 l.510
   const perdues = Math.min(amount, c.wounds.current);
   basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; }, cat, { cause, source: source?.entite });
   a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }, source));
@@ -2316,7 +2324,7 @@ export function loseWounds(
 export function reconcilierLesBlessures(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   const avant = c.wounds.current;
   const w = blessuresReconciliees(c, cat);
-  if (w.current >= avant) {
+  if (w.current >= avant || incomingDamageNullified(c, undefined, true, cat)) {
     c.wounds = w;
     return;
   }

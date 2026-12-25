@@ -50,7 +50,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
   switch (op.op) {
     case 'dissiperLesMalefices': return op.portee === undefined;
     case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease': case 'abregerLaFracture':
-    case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'gesteOffert': case 'fermerLeGesteOffert': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
+    case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'gesteOffert': case 'fermerLeGesteOffert': case 'deplacerLaZone': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
     case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
     case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage': case 'gainFocus':
     case 'freeReroll': case 'reserveDeChance': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
@@ -93,7 +93,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'kill': case 'sansDefense':
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
     case 'blessureCritique': case 'fracturer': case 'damageArmour': case 'damageWornGear': case 'objetPerdu': case 'deityBan': case 'prayerForAction': case 'push':
-    case 'auCavalier': case 'critiqueFatal': case 'soulever': case 'interruptFocus':
+    case 'auCavalier': case 'retirerDuJeu': case 'critiqueFatal': case 'soulever': case 'interruptFocus':
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'frappeEnDernier':
     case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
     case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':

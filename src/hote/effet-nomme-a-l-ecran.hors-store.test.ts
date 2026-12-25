@@ -88,7 +88,7 @@ describe('l’op posée se rédige par le Codex', () => {
         return [`incantationImparfaite/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : rangee.text, rangee.t === 'ref' ? rangee.badge ?? null : null, f.arme?.nom ?? null];
       }));
       expect(puces.filter((p) => p.detail !== null).map((p) => p.detail), 'l’arme visée en détail de sa puce').toEqual([
-        'Épée de la matrice', 'Épée de la matrice', 'Épée de la matrice', 'Épée de la matrice', 'Arme de la matrice', 'Arme de la matrice (Rapière de la matrice)',
+        ...Array<string>(6).fill('Épée de la matrice'), 'Arme de la matrice', 'Arme de la matrice (Rapière de la matrice)',
       ]);
     } finally {
       partie.fermer();

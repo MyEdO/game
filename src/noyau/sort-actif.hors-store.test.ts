@@ -63,7 +63,7 @@ const REUSSI = { cast: true, roll: 12, target: 80, sl: 5, niRequired: 2 } as Cas
 /** `id` lance `sortId`, réussi, sur lui-même ; une zone se pose en (9,10), un vortex part de 10 m vers l'est. */
 function lancer(banc: Banc, sortId: string, id = 'a'): void {
   const zone = JSON.stringify(sort(banc, sortId).effects).includes('"op":"zone"') && sortId !== TORNADE;
-  applyCast(banc.getState, banc.setState, lu(banc, id), [lu(banc, id)], sort(banc, sortId), REUSSI, false, undefined, zone ? { pose: { centre: { x: 9, y: 10 }, cases: [{ x: 9, y: 10 }] } } : {});
+  applyCast(banc.getState, banc.setState, lu(banc, id), [lu(banc, id)], sort(banc, sortId), REUSSI, false, undefined, zone ? { pose: { centre: { x: 9, y: 10 }, cases: [{ x: 9, y: 10 }], forme: { kind: 'disque', rayon: 0 } } } : {});
   draineEtapes(banc.getState, 60, (e) => (e.kind === 'vortexTrajectoire' ? 5 : e.kind === 'vortexDistance' ? 10 : undefined), (e) => (e.kind === 'vortexCap' ? 'E' : undefined));
   if (banc.getState().battle) banc.setState({ battle: { ...banc.getState().battle!, turn: 0, acted: false, action: null } });
 }

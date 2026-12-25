@@ -203,6 +203,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   teleportations: 'admis',
   rebonds: 'admis',
   jeteurDuTest: 'admis',
+  ciblesDuSort: 'admis',
   repetitions: 'admis',
   choixDeLaCible: 'admis',
   dureeDeLaSource: 'admis',

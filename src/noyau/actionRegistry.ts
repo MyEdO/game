@@ -1146,6 +1146,7 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
     switch (pz.source) {
       case 'incantation': return geste('jetRegler', 'incantation', 'carte', null);
       case 'siege': return geste('fenetreFermer', 'viseeDeSiege');
+      case 'deplacement': return geste('fenetreFermer', 'zoneADeplacer');
       default: return pz.source satisfies never;
     }
   }),

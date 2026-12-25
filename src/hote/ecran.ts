@@ -66,7 +66,8 @@ import {
   accueilDeLArrivee,
   compagnieTenante,
   employeurDuGroupe,
-  detenusDuGroupe,
+  estDetention,
+  retenusDuGroupe,
   herosDuGroupeEmployes,
   libreAuTerme,
   lieuEnVue,
@@ -2257,9 +2258,10 @@ function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string,
   return { ...e, apercu: { nom: depense.label, ...(gratuite ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(`ecran.jet.cout.${reserve}`) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
 }
 
-/** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, ou son terme au jour impérial, qui le libère
+/** Où le retenu `d` est gardé, hors du jeu ou en geôle, et ce qui l'en sort : le montant à payer, ou son terme au jour impérial, qui le libère
  *  (`libreAuTerme`) ou décide de son sort. MyEdO/game#7658 */
 function ligneDeLaGeole(etat: Jeu & { readonly catalogue?: Catalogue }, d: Jeu['detenus'][number]): Element {
+  if (!estDetention(d)) return ligne('geole', d.terme === undefined ? t('ecran.horsDuMonde') : t('ecran.horsDuMonde.terme', { jour: formatJourImperial(d.terme, catalogueDu(etat)) }), 'alerte');
   const { lieu, terme, amende } = d;
   const place = etat.worldMap?.places.find((p) => p.id === lieu.lieu);
   const ou = [place?.services?.find((sv) => sv.id === lieu.etablissement)?.label, place?.label].filter(Boolean).join(', ');
@@ -2268,7 +2270,7 @@ function ligneDeLaGeole(etat: Jeu & { readonly catalogue?: Catalogue }, d: Jeu['
 }
 
 /** Chaque héros du groupe, ou le temps qu'une compagnie l'emploie, chacun de ceux qu'elle emploie (`employeurDuGroupe`),
- *  ceux que l'IA tient (`compagnieTenante`) après les autres, puis ses détenus (`detenusDuGroupe`), en carte (`heros/`) : son portrait, son nom, sa carrière en ligne s'il en a une, ses Blessures
+ *  ceux que l'IA tient (`compagnieTenante`) après les autres, puis ses retenus (`retenusDuGroupe`), en carte (`heros/`) : son portrait, son nom, sa carrière en ligne s'il en a une, ses Blessures
  *  en jauge, le bouton qui ouvre sa fiche, pressé quand elle est ouverte, qui la ferme alors, ses États en puces, ou sa mort, puis
  *  ce que la fenêtre dit de lui (`surLesCartes`) et les gestes qui le désignent (`gestesDesCartes`), `gestes` ; en `alerte` quand l'un d'eux a le
  *  focus : c'est à lui d'agir ; tant qu'aucune partie n'est en cours (`partieEnCours`), hors du repos, le bouton qui le renvoie,
@@ -2278,7 +2280,7 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: R
   const employeur = employeurDuGroupe(etat);
   const heros = employeur ? herosDuGroupeEmployes(etat, employeur.id) : etat.party;
   const [auSiegeMeme, tenusParLIA] = [heros.filter((h) => !compagnieTenante(etat, h.id)), heros.filter((h) => compagnieTenante(etat, h.id))];
-  const captifs = new Map(detenusDuGroupe(etat).map((d) => [d.heros.id, d]));
+  const captifs = new Map(retenusDuGroupe(etat).map((d) => [d.heros.id, d]));
   return [...auSiegeMeme, ...tenusParLIA, ...[...captifs.values()].map((d) => d.heros)].map((h): Entite => {
     const f = garanti(enTeteDuPorteur(etat, h.id), h.id, 'héros du groupe');
     const presse = ouverte?.porteur === h.id;

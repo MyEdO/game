@@ -10,7 +10,7 @@ import type { Flow } from '../engine/flowCore';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { coupSansJet } from '../engine/combat';
-import { COND, drPassifs, hasCondition, peutPrendrePourCible, stacks } from '../engine/conditions';
+import { COND, drPassifs, hasCondition, inattaquable, loseWounds, peutPrendrePourCible, stacks } from '../engine/conditions';
 import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -26,7 +26,10 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { applyCast, buildAiInput, castTargetBlock, ciblesDuBalayage, cleaveTargets } from './combatFlow';
+import type { Applique } from '../engine/faits';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { applyCast, buildAiInput, castTargetBlock, ciblesDuBalayage, cleaveTargets, leverLeSort } from './combatFlow';
 import { runCombatHooks } from './combatHooks';
 import { combatantClickActs, touchActors } from './combatOrParty';
 import { humanizeOp } from './codex/humanize';
@@ -34,6 +37,7 @@ import type { BattleState } from './etat';
 import { adversairesDe, chooseEnemyAction } from './monde/ai';
 import { opValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
+import { discTiles } from './monde/zones';
 import { applySummon, purgeExpiredSummons, type SummonOpts } from './summonFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
@@ -57,8 +61,16 @@ const SORT_DE_ZONE = sort('zone-du-banc', 'caster', { op: 'summon', creature: { 
 const SORT_DE_PRISE = sort('prise-du-banc', 'target', { op: 'summon', creature: { id: VER }, count: 1, empoigne: true, caracteristiques: { force: 50 } }, {
   target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unit: 'm' },
 });
+/** Un Sort qui pose à la fois un effet sur sa cible, une zone et une invocation. */
+const SORT_COMPLET = sort('complet-du-banc', 'caster', { op: 'summon', creature: { id: CREATURE }, count: 1 }, {
+  target: { kind: 'area', span: 'radius', meters: 2 }, range: { kind: 'distance', value: 60, unit: 'm' },
+  effects: { kind: 'sequence', etapes: [
+    { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: CREATURE }, count: 1 }, { op: 'zone', shape: 'disc' }] } },
+    { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'testMod', amount: -10 }] } },
+  ] },
+});
 const CAT = catalogueAvec({
-  'spells.json': [SORT_DE_ZONE, SORT_DE_PRISE],
+  'spells.json': [SORT_DE_ZONE, SORT_DE_PRISE, SORT_COMPLET],
   'traits.json': [
     trait('indestructible-du-banc', { passive: [{ op: 'mitigateIncoming', mode: 'nullify' }] }),
     trait('hors-d-atteinte-du-banc', { capabilities: { inattaquable: true } }),
@@ -205,7 +217,86 @@ describe('les Blessures nullifiées', () => {
   });
 });
 
+describe('la perte de Blessures hors coup', () => {
+  const porteur = (...ids: string[]) => combattantDeTest({ id: 'porteur', kind: 'ennemi', wounds: blessuresDeBase(20), traits: ids.map((id) => ({ id })) as never });
+
+  it('l’indestructible n’en perd aucune, l’Éthéré, qu’un Sort blesse, la subit', () => {
+    const perte = (...ids: string[]): number[] => { const c = porteur(...ids); return [loseWounds(c, 5, null, [], null, CAT), c.wounds.current]; };
+    expect([perte('indestructible-du-banc'), perte('ethere'), perte()]).toEqual([[0, 20], [5, 15], [5, 15]]);
+  });
+});
+
+describe('ce qu’un Sort garde cesse ensemble (LDB 46 l.160 ; LRCC 23 l.69)', () => {
+  const lancerTout = (qui: string, sur: string): void => {
+    const centre = lu(sur).pos!;
+    applyCast(g, banc.setState, lu(qui), [lu(sur)], SORT_COMPLET, incantation(), false, undefined, { pose: { centre, cases: discTiles(centre, 1), forme: { kind: 'disque', rayon: 1 } } });
+  };
+  const tenu = () => [lu('cible').activeEffects?.filter((e) => e.sourceSpellId === SORT_COMPLET.id).length ?? 0, g().battle!.zones?.length ?? 0, invoques().length];
+
+  it('les maléfices dissipés de la cible emportent la zone et l’invocation du même lancer', () => {
+    lancerTout('lanceur', 'cible');
+    expect(tenu()).toEqual([1, 1, 1]);
+    const lignes: Applique = [];
+    crochetsDeBlessure(g, banc.setState).onDissiperLesMalefices(lu('cible'), 'tous', lignes);
+    expect(tenu()).toEqual([0, 0, 0]);
+    expect(lignes.some((l) => l.sorte === 'zone' && l.issue === 'dissipee')).toBe(true);
+  });
+
+  it('le même Sort d’un autre lanceur garde les siens', () => {
+    lancerTout('cible', 'lanceur');
+    lancerTout('lanceur', 'cible');
+    leverLeSort(g, banc.setState, g().battle!.combatants, { spellId: SORT_COMPLET.id, casterId: 'lanceur' }, true);
+    expect([g().battle!.zones!.map((z) => z.casterId), invoques().map((c) => c.summon!.byId)]).toEqual([['cible'], ['cible']]);
+  });
+});
+
+describe('l’invocation hors combat (LDB 46 l.93, l.160)', () => {
+  const enScene = () => g().scene!.entities.filter((e) => e.creature?.id === CREATURE);
+  const lancerHorsCombat = (): number => {
+    const lanceur = structuredClone(lu('lanceur')) as Combatant;
+    banc.setState({ battle: null, mode: 'exploration', party: [lanceur], partyPos: { x: 5, y: 5 } } as never);
+    applyCast(g, banc.setState, g().party[0], [], { ...SORT_DE_ZONE, target: { kind: 'self' } } as never, incantation(), false, undefined, {});
+    return g().gameTime;
+  };
+
+  it('se pose près du groupe, survit à une sauvegarde et s’en va à l’échéance du Sort', () => {
+    lancerHorsCombat();
+    expect(enScene().map((e) => chebyshev(e.pos, { x: 5, y: 5 }))).toEqual([1, 1, 1]);
+    const texte = sauverLeBanc(banc);
+    banc = ouvrirLeBanc({ catalogue: CAT });
+    chargerSurLeBanc(banc, texte);
+    g().avancerLeTemps(4);
+    expect(enScene()).toHaveLength(3);
+    g().avancerLeTemps(1);
+    expect([enScene(), g().fichesDesPnj]).toEqual([[], []]);
+  });
+
+  it('le Sort levé l’emporte ; celui d’un autre lanceur la laisse', () => {
+    lancerHorsCombat();
+    const lever = (casterId: string) => { leverLeSort(g, banc.setState, g().party, { spellId: SORT_DE_ZONE.id, casterId }, true); return enScene().length; };
+    expect([lever('un-autre'), lever('lanceur')]).toEqual([3, 0]);
+  });
+
+  it('dans une scène quittée, elle s’en va aussi', () => {
+    lancerHorsCombat();
+    const { scene } = g();
+    banc.setState({ scene: emptyScene('scene-suivante', 12, 12) });
+    g().avancerLeTemps(5);
+    expect([g().fichesDesPnj, g().sceneInstances[scene!.id]?.removedEntityIds?.length]).toEqual([[], 3]);
+  });
+});
+
 describe('les capacités de la créature (VDM 09 l.434)', () => {
+  it('l’inattaquable l’est par son Trait ou par le temps suspendu, par rien d’autre', () => {
+    const c = combattantDeTest({ id: 'c', kind: 'ennemi' });
+    expect(inattaquable(c, CAT)).toBe(false);
+    expect(inattaquable({ ...c, traits: [{ id: 'hors-d-atteinte-du-banc' }] as never }, CAT)).toBe(true);
+    expect(inattaquable({ ...c, traits: [{ id: 'sans-elan-du-banc' }] as never }, CAT)).toBe(false);
+    applyOps(c, [{ op: 'tempsSuspendu' }], { idNeuf: g().forgerUnId, auteurId: null, catalogue: CAT, defaultDurationRounds: 2 });
+    expect(inattaquable(c, CAT)).toBe(true);
+  });
+
+
   it('sans gain d’Avantage, l’élan ne monte pas', () => {
     const gain = (ids: string[]) => {
       const c = combattantDeTest({ id: 'c', kind: 'ennemi', advantage: elanFixe(0), traits: ids.map((id) => ({ id })) as never });

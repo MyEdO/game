@@ -14,6 +14,7 @@ import {
   positionDuGroupe,
   type EtatDesParticipants,
   placeDuHeros,
+  detentionDe,
 } from './compagnies';
 import type { ModLine } from '../engine/combat';
 import { touchActors } from './combatOrParty';
@@ -2027,7 +2028,7 @@ export function orderItem(get: Get, set: Set, heroId: string, articleId: IdDArti
 /** Paie le tuteur de l'Activité `source` : son prix `tuteur`, ou la Faveur que lui doit un détenu (`enGeole.faveur`).
  *  DSLF 094 l.9-11 */
 function payerLeTuteur(get: Get, set: Set, heroId: string, tuteur: PrixResolu, source: SourceDuFait | undefined): void {
-  const detenu = get().detenus.find((d) => d.heros.id === heroId);
+  const detenu = detentionDe(get(), heroId);
   if (!detenu) return void payerLePrix(get, set, tuteur, source);
   const faveur = source?.entite ? activityById(source.entite.id, get().catalogue)?.enGeole?.faveur : undefined;
   if (faveur) get().accorderLaFaveur(heroId, faveur, t('favor.tuteurDeGeole.owedTo', { lieu: nomDuLieu(get().worldMap, detenu.lieu.lieu) }), t('favor.tuteurDeGeole.desc'), 'due');

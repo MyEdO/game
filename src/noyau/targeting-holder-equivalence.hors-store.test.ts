@@ -331,7 +331,8 @@ describe('détenteur du ciblage : possession, aiguilleur et gabarit sur la matri
 
   it('chaque TARGETING_HOLDERS est produit par un état et inscrit à HORS_MODAL', () => {
     const produits = new Set<string>();
-    for (const { s } of etats()) {
+    const zoneADeplacer = { pendingZoneADeplacer: { casterId: 'g', spellId: 'nuee' }, battle: null } as unknown as Jeu;
+    for (const s of [...Array.from(etats(), (e) => e.s), zoneADeplacer]) {
       const h = targetingHolder(s);
       if (h) produits.add(h);
     }

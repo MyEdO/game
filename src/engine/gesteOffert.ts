@@ -2,6 +2,7 @@
  * GESTE qu'un effet offre à son porteur tant qu'il dure : un Flow joué à son gré pour une Action, un Mouvement ou un geste
  * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 04 l.211 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.398
  */
+import { walkFlow, type Flow } from './flowCore';
 import type { RaisonDuRefus } from './journal';
 import type { CodexTarget } from './ruleRefs';
 import { memeSource } from './suspension';
@@ -10,6 +11,10 @@ import { effectRef, type ActiveEffect, type Combatant } from './types';
 /** Un geste porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte et la minute de jeu où un
  *  geste résolu le laisse rejouer (`rouvre`). */
 export interface GesteOffertPorte { id: string; ref: CodexTarget; effet: ActiveEffect & Required<Pick<ActiveEffect, 'gesteOffert'>>; rouvre?: number }
+
+/** Le Flow `flow` d'un geste agit-il sur les cibles du Sort qui l'offre (`on: 'ciblesDuSort'`) ? LDB 49 l.43 */
+export const viseLesCiblesDuSort = (flow: Flow): boolean =>
+  !walkFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.on === 'ciblesDuSort' ? 'stop' : undefined));
 
 /** Le temps qu'il reste à l'effet, de ses Rounds à l'horloge, puis sans fin. */
 const reste = ({ duration: d }: ActiveEffect): readonly [number, number] =>
