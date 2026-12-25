@@ -2680,7 +2680,7 @@
         "label": "Ami",
         "desc": "Il vous envoie des hommes quand vous lui en demandez.",
         "conduite": "donneDesHommes",
-        "source": {
+        "adapteDe": {
           "book": "deft-steps-light-fingers",
           "page": 52,
           "note": "DSLF 052"
@@ -2692,7 +2692,7 @@
         "id": "mesuree",
         "label": "Mesurée",
         "desc": "Il vous écoute et reçoit vos présents, sans rien vous devoir.",
-        "source": {
+        "adapteDe": {
           "book": "deft-steps-light-fingers",
           "page": 52,
           "note": "DSLF 052"
@@ -2705,7 +2705,7 @@
         "label": "Rival",
         "desc": "Ses hommes ne vous obéissent plus, et il refuse votre or.",
         "conduite": "nObeitPlus",
-        "source": {
+        "adapteDe": {
           "book": "deft-steps-light-fingers",
           "page": 52,
           "note": "DSLF 052"
