@@ -63,7 +63,7 @@ const ETENDUE_DES_PARTIES: Readonly<Record<PartiesDuChantier[number], Plan>> = {
 
 export interface Devantures {
   /** Le corps par côté de `dressLanes` pour une maison marchande sans annexe, au niveau proche. */
-  dressLanes(emprise: Emprise, scene: SceneDuReleve): void;
+  dressLanes(emprise: Emprise, scene: SceneDuReleve, entreeTracee: boolean): void;
   /** `habillerAiles` pour une maison marchande d'annexe `aile`. */
   habillerAiles(emprise: Emprise, scene: SceneDuReleve): void;
   readonly menuiserie: Menuiserie;
@@ -330,7 +330,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
     }
   }
 
-  function dressLanes(emprise: Emprise, scene: SceneDuReleve) {
+  function dressLanes(emprise: Emprise, scene: SceneDuReleve, entreeTracee: boolean) {
     const { maison, repere, ring, niveaux, color, comble } = lotDe(emprise, scene);
     const annexe = maison.aile || maison.gabarit;
     if (annexe && !niveaux && !emprise.ajouts?.some((p) => p.type === 'portail' || p.type === 'enseigneSuspendue')) return;
@@ -432,7 +432,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
           return { count, span, bays };
         };
         const pied = longueur(0);
-        if (pied > 3.1 && floors > 1) {
+        if (!entreeTracee && pied > 3.1 && floors > 1) {
           const { span, bays } = travees(pied);
           const doorX = pied / 2 - (span * (Math.floor(bays / 2) + 0.5)) / bays;
           const debut = atelier.pieces.length;

@@ -77,7 +77,7 @@ export function morceauxDuBati(scene: Scene, decors: DecorsDuBati): MorceauDeBat
   const nommeesDe = (i: number) => nommees(emprises[i]).flatMap((id) => (id === undefined ? undefined : rang.get(id)) ?? []);
   emprises.forEach((_, i) => { for (const j of nommeesDe(i)) ouvrages.lier(i, j); });
   for (const { emprises: ids } of scene.batiments ?? []) for (const id of ids) ouvrages.lier(rang.get(ids[0])!, rang.get(id));
-  const proches = indexDeBoites(emprises.map((e, i) => [boiteDe(e.contour), i] as const), pas);
+  const proches = indexDeBoites(emprises.map((e, i) => [boiteDe([...e.contour, ...contourAuNiveau(e, 0, mpc)]), i] as const), pas);
   const approchees = (i: number, si: (j: number) => boolean, jusqua = jour) => {
     const { x0, y0, x1, y1 } = boiteDe(emprises[i].contour, jusqua), trouvees: number[] = [];
     proches({ x: x0, y: y0 }, { x: x1, y: y1 }, (j) => {

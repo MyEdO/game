@@ -105,7 +105,7 @@ export function poserBanniere(atelier: AtelierDeBati, b: Banniere) {
       continue;
     }
     bande('flat', or, zero, orle);
-    bande('flat', couleur(b.couleur), orle, fond);
+    bande('flat', couleur(m > 50 && b.parti || b.couleur), orle, fond);
     const section = ombres.map((o) => sectionDeLOmbre(o, m)).find((s) => s !== null);
     if (section) {
       const [o1, o2] = section;

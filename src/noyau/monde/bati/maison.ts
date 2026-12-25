@@ -14,7 +14,7 @@ import type { MaisonMarchande } from './comble';
 import { couvrirDePlanches } from './couverture';
 import { ornerLeFaitage } from './garnitures';
 import { girouette } from './girouette';
-import { couronner } from './couronnes';
+import { couronner, taluter } from './couronnes';
 import { rapiecer } from './toitRapiece';
 import { appareilDe, couleur, F, lotDe, type NiveauDeFacade, type Plan, W } from './lot';
 import { baieDePignon } from './menuiserie';
@@ -150,7 +150,7 @@ function baiesDeLaTravee({ floors, story, h }: MaisonMarchande, span: number): B
   }).flat()].map(({ milieu, large, bas, haut }) => ({ g: (milieu - large / 2) * span, d: (milieu + large / 2) * span, bas, haut }));
 }
 
-export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTile' | 'origineDuReleve'>, atelier: AtelierDeBati, toiture: Pick<Toiture, 'crest' | 'flue' | 'finishRoof'>): void {
+export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTile' | 'origineDuReleve'>, atelier: AtelierDeBati, toiture: Pick<Toiture, 'crest' | 'flue' | 'finishRoof'>, entreeTracee: boolean): void {
   const { maison, repere, ring, niveaux, color, comble } = lotDe(emprise, scene);
   const i = emprise.graine;
   const { x, z, a } = repere;
@@ -325,12 +325,12 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
         }
       } else if (span < 2.87 || small) {
         strip(appareil ?? 'lime', appareil ? rock : plaster, 0, h, 0, 1, 0, span / 3, h / 3);
-        if (span >= 2.41 && j === 0) strip('door', 0xad957f, 0, 2.4, 0.5 - 0.76 / span, 0.5 + 0.76 / span, 0.038);
+        if (!entreeTracee && span >= 2.41 && j === 0) strip('door', 0xad957f, 0, 2.4, 0.5 - 0.76 / span, 0.5 + 0.76 / span, 0.038);
       } else if (appareil) {
         strip(appareil, rock, 0, h, 0, 1, 0, span / 3.5, h / 3.5);
         const bays = Math.max(1, Math.round(span / (military ? 3.67 : 2.87)));
         for (let f = 0; f < floors; f++) for (let m = 0; m < bays; m++) {
-          const mid = (m + 0.5) / bays, door = f === 0 && m === Math.floor(bays / 2) && j === 0;
+          const mid = (m + 0.5) / bays, door = !entreeTracee && f === 0 && m === Math.floor(bays / 2) && j === 0;
           const hw = (door ? (dwarf ? 1.09 : 0.85) : military ? 0.33 : villa ? 0.67 : 0.49) / span;
           if (door) strip('door', dwarf ? 0xbb9a6a : 0xdfbf9c, 0, dwarf ? 2.3 : 2.86, mid - hw, mid + hw, 0.038);
           else if (fenetresGenerees) strip('baie', W, f * story + 1 + 0.28 * (story - 1.34), f * story + 1 + 0.957 * (story - 1.34), mid - 0.668 * hw, mid + 0.668 * hw, 0.046);
@@ -428,8 +428,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
     atelier.rattacher(emprise.id, null, 'habillage');
     rapiecer(atelier, versants, maison.toitRapiece, i);
   }
-  if (maison.couronne) {
-    atelier.rattacher(emprise.id, null, 'habillage');
-    couronner(atelier, maison, repere, ring);
-  }
+  if (maison.couronne || maison.talus) atelier.rattacher(emprise.id, null, 'habillage');
+  if (maison.couronne) couronner(atelier, maison, repere, ring);
+  if (maison.talus) taluter(atelier, maison, repere, ring);
 }

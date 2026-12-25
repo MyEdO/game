@@ -13,14 +13,16 @@ import { emprisesDuBati, reglerLesAngles } from './angles';
 import { poserLesCroisees, vitreAuLoin } from './croisees';
 import { facesAuLoin } from './auLoin';
 import type { DessinDeMorceau } from './dessinsServis';
-import { portesDuBati, type PorteDuBati } from './portesDuBati';
+import { emprisesAuxEntreesTracees, portesDuBati, type PorteDuBati } from './portesDuBati';
 import { coteDuPalier, escaliersDuBati, HAUTEUR_RAMPE } from './escaliersDuBati';
 import { ouvrirLeBati } from './ouvertures';
 import { tracerRondes } from './ronde';
 import { poserOuvragesFluviaux } from './ouvragesFluviaux';
 import { hersesDesPassages } from './archesFluviales';
+import { piedsDuTalus } from './couronnes';
 import { bouchesDesTourelles, poserLesTourelles, toitureDuLogis } from './tourelles';
-import { poserLesCheminees, releverLesVitres } from './cheminees';
+import { poserLesCheminees } from './cheminees';
+import { releverLesVitres } from './vitres';
 import { silhouettesDe } from './silhouette';
 import { portailsDesClotures, poserClotures } from './clotures';
 import { batirLaCage, pleinDeLaCage } from '../batiment/ascenseur';
@@ -68,31 +70,32 @@ export function reunirLeBati(morceaux: readonly BatiDUnMorceau[]): BatiDUnMorcea
 }
 export type BatiDUnMorceau = ReturnType<typeof atelierDuMorceau>;
 
-/** Les murs et les toits des maisons de `scene`, et leurs devantures si `habiller` ; sinon, la seule baie de leurs fenêtres. */
+const PORTE_AU_LOIN = 0xdfbf9c;
+/** Les murs et les toits des maisons de `scene`, et leurs devantures si `habiller` ; sinon, la seule baie de leurs fenêtres et de leurs portes. */
 function batirLesMaisons(scene: Scene, habiller: boolean) {
-  const atelier = atelierDeBati(), toiture = roofscape(atelier), devanture = devantures(atelier);
+  const atelier = atelierDeBati(), toiture = roofscape(atelier), devanture = devantures(atelier), tracees = emprisesAuxEntreesTracees(scene);
   for (const e of scene.emprises ?? []) {
     const b = e.batisseur;
     if (b?.type !== 'maisonMarchande') continue;
-    merchantHouse(e, scene, atelier, toitureDuLogis(e, scene, toiture));
+    merchantHouse(e, scene, atelier, toitureDuLogis(e, scene, toiture), tracees.has(e.id));
     if (!habiller || b.visExterieure) {
       const { ring, repere } = lotDe(e, scene);
       for (const p of e.ajouts ?? []) {
-        if (p.type !== (habiller ? 'porteDeFacade' : 'fenetre') || p.cote === undefined) continue;
+        if ((p.type !== 'porteDeFacade' && (habiller || p.type !== 'fenetre')) || p.cote === undefined) continue;
         const [u, v] = ring[p.cote], [U, V] = ring[(p.cote + 1) % ring.length];
         atelier.rattacher(e.id, p.cote, habiller ? 'habillage' : 'masse');
         atelier.base(repere.x, repere.z, repere.a);
         const [x, , z] = atelier.pt((u + U) / 2, 0, (v + V) / 2);
         atelier.base(x, z, repere.a + Math.atan2(v - V, u - U));
-        if (p.type === 'porteDeFacade') devanture.menuiserie.porteDeFacade(p.modele, porteAPoser(p));
-        else if (p.type === 'fenetre') {
+        if (p.type === 'fenetre') {
           const clos = p.volets === 'clos';
           atelier.panel(clos ? 'worn' : 'baie', clos ? couleur(p.couleur) : 0, p.x, p.y - p.h / 2, clos ? 0.08 : 0.02, p.w, p.h);
-        }
+        } else if (habiller) devanture.menuiserie.porteDeFacade(p.modele, porteAPoser(p));
+        else atelier.panel('door', PORTE_AU_LOIN, p.x, 0, 0.038, p.largeur, p.hauteur);
       }
       continue;
     }
-    devanture.dressLanes(e, scene);
+    devanture.dressLanes(e, scene, tracees.has(e.id));
     devanture.habillerAiles(e, scene);
   }
   return { atelier, toiture, menuiserie: devanture.menuiserie };
@@ -159,7 +162,7 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   const croisees = etape(poserLesCroisees(angles.pieces, scene, atelier, menuiserie, portes));
   const dehors = batirLeDehors(scene);
   const vis = etape(escaliersDuBati(scene, portes, dehors));
-  const vitres = releverLesVitres(croisees.pieces, emprisesDuBati(scene));
+  const contours = emprisesDuBati(scene), vitres = releverLesVitres(croisees.pieces, contours);
   const { batiments, plans, tourelles, sansAcces } = etape(dedansDesMaisons(scene, portes, { vitres, souches: toiture.souches }));
   const escaliers = [...vis, ...tourelles];
   const debutDuDedans = dehors.pieces.length;
@@ -177,6 +180,8 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   const pieces = etape(ouvrirLeBati(scene, exterieur, portes, vis, tourelles, ronde.baies, plans));
   const siennes = { ...ronde, travees: ronde.travees.filter((t) => sienne(t.emprise)) };
   const { solsFluviaux, courtines, pleins } = poserOuvragesFluviaux(dehors, scene, siennes);
+  for (const { id, batisseur: b } of scene.emprises ?? []) if (b?.type === 'maisonMarchande' && b.talus && sienne(id))
+    courtines.push(...piedsDuTalus(b.talus, contours.get(id)!.anneau).map((pied) => pied.map(([x, y]) => ({ x, y }))));
   const portails = portailsDesClotures(scene, dehors);
   for (const p of dehors.pieces) pieces.push(p);
   const { conduits, cheminees: sorties } = etape(poserLesCheminees(scene, decors, toiture.souches, pieces, portes, escaliers, plans));

@@ -226,11 +226,17 @@ function choisirLesGonds(portes: PorteDuBati[]) {
   }
 }
 
-/** Les emprises dont l'entrée est tracée : une porte à leur façade, à celle d'une emprise du même bâtiment, ou son ascenseur. */
-function emprisesAuxEntreesTracees({ emprises = [], batiments = [] }: Scene) {
+/** Les emprises dont l'entrée est tracée : une porte à leur façade, à celle d'une emprise du même bâtiment ou d'une tour
+ *  que rejoint leur chemin de ronde, ou un ascenseur. */
+export function emprisesAuxEntreesTracees({ emprises = [], batiments = [] }: Scene) {
   const tracees = new Set(emprises.filter((e) => e.ajouts?.some((a) => a.cote !== undefined && (a.type === 'porteDeFacade' || a.type === 'portail'))).map((e) => e.id));
   for (const b of batiments)
     if (b.emprises.some((id) => tracees.has(id)) || b.passages?.some((p) => p.type === 'baie' && p.ascenseur)) for (const id of b.emprises) tracees.add(id);
+  const rondes = emprises.flatMap(({ id, batisseur: b }) => b?.type === 'maisonMarchande' ? (b.courtines ?? []).filter((c) => !c.sansRonde).map((c) => [id, c.vers]) : []);
+  for (let n = -1; n < tracees.size;) {
+    n = tracees.size;
+    for (const liees of rondes) if (liees.some((id) => tracees.has(id))) for (const id of liees) tracees.add(id);
+  }
   return tracees;
 }
 
@@ -262,7 +268,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
     }
     const seuil = seuilDe(piece);
     if (!seuil) continue;
-    if ((!piece.seuil || seuil.maconnerie) && entreesTracees.has(piece.emprise)) continue;
+    if (!piece.seuil && entreesTracees.has(piece.emprise)) continue;
     const pan = pans.get(piece.emprise)?.[piece.cote];
     if (!pan || voisins(pan).length) continue;
     const { milieu: m, longueur, portes } = pan;

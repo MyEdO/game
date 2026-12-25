@@ -8,17 +8,76 @@ const pierre = 0xb5ab9b, chaperon = 0xd3cbbd, fer = 0x433c33, acier = 0x756e63, 
 /** Sur l'eau, la clé et les bandeaux tiennent entre le sommet de l'arche et la ronde. */
 function archeDeLaTravee({ type, l, r, sol }: TraveeDeRonde) {
   if (type === 'passage') {
-    const naissance = 4.65, place = sol - naissance;
+    const naissance = 0.42 * sol, place = sol - naissance;
     return { naissance, fleche: Math.min((r - l) / 2 * 0.86, place * 0.3, place - 2.2) };
   }
   const sommet = sol - 2.25, naissance = sommet * 10.1 / 14.75;
   return { naissance, fleche: sommet - naissance };
 }
 
+/** Les travées que rythment les arcs aveugles et les contreforts d'un mur. */
+const traveesDuMur = (l: number, r: number) => Math.max(1, Math.round((r - l) / 4.5));
+
+/** Les contreforts d'une courtine, qui montent plus haut que ses créneaux. */
+function contreforts(a: AtelierDeBati, l: number, r: number, sol: number) {
+  const n = traveesDuMur(l, r), h = sol + 1.95;
+  for (const s of [-1, 1]) for (let i = 0; i <= n; i++) {
+    const x = l + i * (r - l) / n;
+    a.box(x, h / 2, s * 2.32, 0.5, h, 0.36, 'stone', 0xafa492);
+    a.box(x, h + 0.08, s * 2.32, 0.66, 0.16, 0.5, 'stone', chaperon);
+  }
+}
+
+/** De part et d'autre d'une porte : le rayon et l'axe de ses deux tourelles, et ce qui les écarte de la baie. */
+const TOURELLE = { rayonM: 0.8, axeM: 2.45, retraitM: 0.7, teteM: 3.4, flecheM: 4.4 };
+const TUILE = 0x8a4a3a, JOUR = 0x17130f;
+/** Le mur qu'il faut (m) entre l'arche et la ronde pour loger la bretèche. */
+const PLACE_D_UNE_BRETECHE_M = 6;
+
+/** Les deux tourelles d'une porte de la ville sous leurs flèches, et sa bretèche au-dessus de l'arche. */
+function tetesDeLaPorte(a: AtelierDeBati, l: number, r: number, sommet: number, sol: number) {
+  const { rayonM, axeM, retraitM, teteM, flecheM } = TOURELLE, haut = sol + teteM;
+  for (const s of [-1, 1]) {
+    for (const x of [l - retraitM, r + retraitM]) {
+      a.cyl(x, 0, s * axeM, rayonM, haut, 'stone', 0xc2b7a4, rayonM, 12);
+      for (const y of [0.42 * sol, sol - 0.4, haut - 0.3]) a.cyl(x, y, s * axeM, rayonM + 0.1, 0.3, 'stone', chaperon, rayonM + 0.1, 12);
+      for (const y of [sol - 3.4, sol + 1.2]) a.box(x, y, s * (axeM + rayonM * Math.cos(Math.PI / 12)), 0.16, 0.8, 0.04, 'flat', JOUR);
+      a.cyl(x, haut, s * axeM, rayonM + 0.35, 0.9, 'roof', TUILE, 0.72 * rayonM, 12);
+      a.cyl(x, haut + 0.9, s * axeM, 0.72 * rayonM, flecheM - 0.9, 'roof', TUILE, 0.03, 12);
+    }
+    const x = (l + r) / 2, demi = Math.min(1.3, 0.28 * (r - l)), bas = sommet + 1.5, egout = sol + 2.3, faite = egout + 1.7, dos = 2, nez = 3.15, milieu = (dos + nez) / 2;
+    a.box(x, (bas + egout) / 2, s * milieu, 2 * demi, egout - bas, nez - dos, 'stone', 0xcac0af);
+    a.box(x, bas + 0.12, s * milieu, 2 * demi + 0.24, 0.24, nez - dos + 0.24, 'stone', chaperon);
+    for (const u of [-0.7, 0, 0.7]) a.box(x + u * demi, bas - 0.35, s * (dos + 0.4), 0.28, 0.7, 0.8, 'stone', pierre);
+    for (const u of [-0.45, 0.45]) a.box(x + u * demi, sol + 0.6, s * nez, 0.2, 1, 0.04, 'flat', JOUR);
+    const pan = (mat: string, c: number, pts: PointDeBati[], w: number, h: number) => a.face(mat, c, s > 0 ? pts : pts.reverse(), w / 3, h / 3);
+    pan('stone', 0xcac0af, [[x - demi, egout, s * nez], [x + demi, egout, s * nez], [x, faite, s * nez]], 2 * demi, faite - egout);
+    const bord = demi + 0.25, pied = egout - 0.33, avance = nez + 0.3;
+    for (const c of [-1, 1]) {
+      const pts: PointDeBati[] = [[x + c * bord, pied, s * dos], [x + c * bord, pied, s * avance], [x, faite, s * avance], [x, faite, s * dos]];
+      pan('roof', TUILE, c < 0 ? pts : pts.reverse(), avance - dos, Math.hypot(bord, faite - pied));
+    }
+  }
+}
+
+const porteUneBreteche = (travee: TraveeDeRonde) => {
+  const { naissance, fleche } = archeDeLaTravee(travee);
+  return travee.type === 'passage' && travee.sol - naissance - fleche >= PLACE_D_UNE_BRETECHE_M;
+};
+
+/** Les vantaux de chêne ferré, repliés contre les jambages. */
+function vantauxReplies(a: AtelierDeBati, l: number, r: number, hauteur: number) {
+  for (const [x, c] of [[l, 1], [r, -1]]) for (const s of [-1, 1]) {
+    a.box(x + c * 0.09, hauteur / 2, s * 1.08, 0.14, hauteur, 1.66, 'oak', 0x6a462d);
+    const bandes = Math.max(3, Math.round(hauteur / 1.1));
+    for (let i = 0; i < bandes; i++) a.box(x + c * 0.17, (i + 0.5) * hauteur / bandes, s * 1.08, 0.05, 0.13, 1.66, 'iron', fer);
+    for (const z of [0.5, 1.08, 1.66]) a.box(x + c * 0.17, hauteur / 2, s * z, 0.04, hauteur, 0.09, 'iron', fer);
+  }
+}
+
 function arcatures(a: AtelierDeBati, l: number, r: number, sol: number, pied = 0) {
-  const nombre = Math.max(1, pied ? Math.round((r - l) / 4.5) : Math.floor((r - l) / 5.8));
-  const hauteur = sol - pied;
-  if ((!pied && (r - l < 3.6 || hauteur < 7)) || hauteur < 5) return;
+  const nombre = traveesDuMur(l, r), hauteur = sol - pied;
+  if ((!pied && r - l < 3.6) || hauteur < 5) return;
   const pas = (r - l) / nombre, rayon = pas / 2 - 0.42;
   const fleche = Math.min(rayon, hauteur * 0.23), naissance = sol - 2.45 - fleche;
   for (const s of [-1, 1]) {
@@ -56,6 +115,7 @@ function nuancer(a: AtelierDeBati, pierre: string): AtelierDeBati {
   return {
     ...a,
     face: (mat, c, ...reste) => a.face(mat, nuance(mat, c), ...reste),
+    cyl: (x, y, z, r, h, mat, c, ...reste) => a.cyl(x, y, z, r, h, mat, nuance(mat, c), ...reste),
     box: (x, y, z, w, h, d, mat, c, ...reste) => a.box(x, y, z, w, h, d, mat, c && nuance(mat, c), ...reste),
   };
 }
@@ -86,7 +146,12 @@ function maconnerie(atelier: AtelierDeBati, travee: TraveeDeRonde) {
     bandeau(-2, 2, 0, ronde, pierre);
     const gauche = Math.max(l, Math.max(...coupes.map(debut)) + 0.56);
     const droite = Math.min(r, Math.min(...coupes.map(fin)) - 0.56);
-    if (droite > gauche) arcatures(a, gauche, droite, sol);
+    if (droite > gauche) {
+      const milieu = 0.55 * sol;
+      arcatures(a, gauche, droite, milieu);
+      bandeau(-2.14, 2.14, milieu - 0.3, milieu, chaperon);
+      contreforts(a, gauche, droite, sol);
+    }
   } else {
     const terrestre = travee.type === 'passage';
     const { naissance, fleche } = archeDeLaTravee(travee);
@@ -139,7 +204,9 @@ function maconnerie(atelier: AtelierDeBati, travee: TraveeDeRonde) {
         box(x, naissance / 2, sens * 0.17, 0.16, naissance, 0.085, 'iron', fer);
       }
       const larmier = sommet + 1.78;
-      if (larmier < sol - 1.25) {
+      vantauxReplies(a, l, r, imposte);
+      if (porteUneBreteche(travee)) tetesDeLaPorte(a, l, r, sommet, sol);
+      else if (larmier < sol - 1.25) {
         bandeau(-2.16, 2.16, larmier - 0.41, larmier - 0.13, 0xbeb39f);
         const n = Math.ceil((r - l) / 1.65);
         for (const s of [-1, 1]) {
@@ -369,6 +436,9 @@ export function poserArchesFluviales(atelier: AtelierDeBati, ronde: Pick<PlanDeR
       if (travee.type === 'passage') {
         courtines.push([...zs.map(pied(() => travee.l)), ...retour.map(pied(travee.gauche))],
           [...zs.map(pied(travee.droite)), ...retour.map(pied(() => travee.r))]);
+        const { rayonM: q, axeM, retraitM } = TOURELLE;
+        if (porteUneBreteche(travee)) for (const x of [travee.l - retraitM, travee.r + retraitM]) for (const s of [-1, 1])
+          courtines.push([[-q, -q], [q, -q], [q, q], [-q, q]].map(([u, v]) => { const [X, , y] = atelier.pt(x + u, 0, s * axeM + v); return { x: X, y }; }));
       } else courtines.push([...zs.map(pied(travee.droite)), ...retour.map(pied(travee.gauche))]);
     }
   }

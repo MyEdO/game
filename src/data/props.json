@@ -38430,7 +38430,7 @@
             "yM": 0.22,
             "hM": 2.43
           },
-          "material": "pierre-atre"
+          "material": "verre"
         }
       ]
     }
@@ -39013,6 +39013,7 @@
     "solid": true,
     "opaque": true,
     "cover": "totale",
+    "maison": "couvert maison : un manteau d’âtre maçonné s’apparente au mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et il coupe la vue",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -39760,6 +39761,7 @@
     "solid": true,
     "opaque": true,
     "cover": "totale",
+    "maison": "couvert maison : des rayonnages pleins de livres, plus hauts qu’un homme, masquent tout le corps et la vue — l’étalon TOTAL du mur de pierre (LDB 14 l.86)",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -40306,6 +40308,7 @@
     "solid": true,
     "opaque": true,
     "cover": "totale",
+    "maison": "couvert maison : un panneau pleine hauteur masque tout le corps et la vue — l’étalon TOTAL du mur de pierre (LDB 14 l.86), en bien plus fragile",
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -40722,7 +40725,7 @@
             "hM": 1.57
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.115,
             "hM": 1.5
           },
@@ -40760,7 +40763,7 @@
             "hM": 1.57
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.115,
             "hM": 1.5
           },
@@ -40798,7 +40801,7 @@
             "hM": 1.57
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.115,
             "hM": 1.5
           },
@@ -40836,7 +40839,7 @@
             "hM": 1.57
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.115,
             "hM": 1.5
           },
@@ -40874,7 +40877,7 @@
             "hM": 1.57
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.115,
             "hM": 1.5
           },
@@ -40912,7 +40915,7 @@
             "hM": 1.57
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.115,
             "hM": 1.5
           },
@@ -40950,7 +40953,7 @@
             "hM": 1.57
           },
           "size": {
-            "xM": 1.0,
+            "xM": 1,
             "yM": 0.115,
             "hM": 1.5
           },

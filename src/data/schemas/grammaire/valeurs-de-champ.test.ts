@@ -678,7 +678,7 @@ const NOMMES = [
   'coudees',
   'solives|consoles',
   'legere|forte',
-  'machicoulis|hourd',
+  'machicoulis|hourd|poivriere',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|stone|platre|lambris',
   'ferme|ouvert',

@@ -18,6 +18,7 @@ import { aUnCorpsSolide } from '../sceneRules';
 import { ancreDuDecor } from '../footprint';
 import { piedDuDecor, solDEtage, solDuDecor } from '../poseDuDecor';
 import { contourAuNiveau, passageEntreConduits, toucheLaVis, toucheLeBati, type ContourDeDecor, type DecorsDuBati } from './partsDesCases';
+import { propMaterial } from './matieres';
 import { buildPropVolumes, decorEnVolume } from './propVolumes';
 
 type Point = Emprise['contour'][number];
@@ -44,7 +45,7 @@ function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number, retenu = 
 
 /** Le départ de fumée de chaque foyer à conduit (`PropData.conduit`), au sol et aux étages des maisons : le contour et la cote de sa primitive la plus haute. */
 function departsDeFumee(scene: Scene, cat: Catalogue): ContourDeDecor[] {
-  return etagesDesDecors(scene, cat).flatMap((z) => [...primitivesDesDecors(scene, cat, z)]).filter(({ prop }) => prop.conduit).map(({ pose, sol, primitives }) => {
+  return etagesDesDecors(scene, cat).flatMap((z) => [...primitivesDesDecors(scene, cat, z, (e, prop) => !!prop.conduit && aUnCorpsSolide(scene, e, cat))]).map(({ pose, sol, primitives }) => {
     const sommets = primitives.map((faces) => Math.max(...faces.flatMap(({ poly }) => poly.map((p) => p.h))));
     const haut = Math.max(...sommets);
     return Object.assign(enveloppeConvexe(primitives[sommets.indexOf(haut)].flatMap(({ poly }) => poly.map(({ x, y }) => ({ x, y })))), { decor: pose, solM: sol, sommetM: haut - sol });
@@ -64,12 +65,29 @@ const etagesDesDecors = (scene: Scene, cat: Catalogue): number[] => [...new Set(
 
 /** Les décors du rez et des étages de maison qui couvrent ou cachent (`PropData.cover`, `PropData.opaque`), primitive par
  *  primitive, sur toute leur hauteur. */
-export const prismesDesDecors = (scene: Scene, cat: Catalogue): PrismeDeDecor[] => etagesDesDecors(scene, cat)
-  .flatMap((z) => [...primitivesDesDecors(scene, cat, z, (_, prop) => !!prop.opaque || !!prop.cover)])
-  .flatMap(({ pose, prop, primitives }) => primitives.map((faces) => {
+export const prismesDesDecors = (scene: Scene, cat: Catalogue): PrismeDeDecor[] => prismesParDecor(scene, cat, (_, prop) => !!prop.opaque || !!prop.cover)
+  .flatMap(({ pose, prop, prismes }) => prismes.map((prisme) => ({ pose, prop, ...prisme })));
+
+const prismesParDecor = (scene: Scene, cat: Catalogue, retenu: (e: SceneEntity, prop: PropData) => boolean) => etagesDesDecors(scene, cat)
+  .flatMap((z) => [...primitivesDesDecors(scene, cat, z, retenu)])
+  .map(({ primitives, ...decor }) => ({ ...decor, prismes: primitives.map((faces) => {
     const points = faces.flatMap(({ poly }) => poly), cotes = points.map((p) => p.h);
-    return { pose, prop, contour: enveloppeConvexe(points), bas: Math.min(...cotes), haut: Math.max(...cotes) };
-  }));
+    return { contour: enveloppeConvexe(points), bas: Math.min(...cotes), haut: Math.max(...cotes) };
+  }) }));
+
+/** D'où (m) un décor pend au mur ou au plafond, compté du sol : au-dessus d'un plateau de table. */
+const ACCROCHE_M = 1;
+/** Ce que les décors du rez et des étages cachent derrière eux, en mètres du relevé : chaque primitive d'un meuble, l'enveloppe d'un
+ *  décor accroché ; le verre à part. */
+export function ecransDesDecors(scene: Scene, cat: Catalogue): { decor: string; bas: number; haut: number; contour: Point[] }[] {
+  const { enReleve } = reperesDuReleve(scene);
+  return prismesParDecor(scene, cat, () => true).flatMap(({ pose, prop, sol, prismes }) => {
+    const pleins = prismes.filter((_, i) => propMaterial(prop.volume.primitives[i].material, cat).opacity === undefined);
+    const bas = Math.min(...pleins.map((p) => p.bas)), haut = Math.max(...pleins.map((p) => p.haut));
+    const ecrans = bas - sol < ACCROCHE_M || !pleins.length ? pleins : [{ bas, haut, contour: enveloppeConvexe(pleins.flatMap((p) => p.contour)) }];
+    return ecrans.map((e) => ({ decor: pose, bas: e.bas, haut: e.haut, contour: e.contour.map(enReleve) }));
+  });
+}
 
 function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number): ContourDeDecor[] {
   const contours: ContourDeDecor[] = [];
