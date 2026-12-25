@@ -787,7 +787,7 @@ export const regles = datasetDe<typeof reglesDef>(reglesJson);
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
 export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJson);
-/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 13 l.276-316, l.388-405 */
+/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 13 l.275-316, l.388-405 */
 export const recolte = datasetDe<typeof recolteDef>(recolteJson);
 /** Maladie (LDB 20), son id fermé sur l'union générée (`Id<'maladie'>`) ; le cycle vit dans `engine/disease`. */
 export type DiseaseDef = EntreeDe<typeof maladiesDef>;
@@ -995,7 +995,7 @@ export const airNavigation = datasetDe<typeof airNavigationDef>(airNavigationJso
  *  `engine/landCargo.ts` et `engine/cargo.ts`. */
 export type SeaCargoData = DatasetDe<typeof seaCargoDef>;
 export const seaCargo = datasetDe<typeof seaCargoDef>(seaCargoJson);
-/** Paies et constats du bord qui déplacent le Moral d'équipage. MDG 14 l.133-179 */
+/** Paies et constats du bord qui déplacent le Moral d'équipage. MDG 14 l.133-178 */
 export const crewMorale = datasetDe<typeof crewMoraleDef>(crewMoraleJson);
 export const landCargo = datasetDe<typeof landCargoDef>(landCargoJson);
 /** Règles de la contrebande. Salzenmund 69 l.35-42 ; Salzenmund 71 l.9-113 */
@@ -1289,7 +1289,7 @@ export function tableDesRacesAleatoires(races: ReadonlySet<string>): (typeof esp
   return creationSousCatalogue.tableDesRacesAleatoires(races, catalogueDuProcessus());
 }
 /** Les documents du tableau corps ou esprit de la mutation, un par race (LDB 19 l.76-81 ; ADE II 02 l.172-177 ;
- *  NADJ 15 l.173) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
+ *  NADJ 15 l.174) — app-owned éditable au Codex (`setDataset`), même référence ; chaque rangée tire l'une des deux
  *  natures (`affinerDataset` de `schemas/defs/mutation-nature.ts`). */
 export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(mutationNatureJson);
 /** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ;
@@ -1610,7 +1610,7 @@ export function choixDeLaSpec(feuille: FeuilleDeSpec): { id: string; label: stri
  *  une entrée résolue par le filtre déclaré de l'univers, campagne comprise. Une source de lieux n'a ni pool, ni entrée :
  *  son sujet se pose en jeu. Le pool borne le CHOIX joueur ;
  *  l'univers (⊇ pool) est le catalogue de l'entrée qui la déclare (`catalogueSpecs`, `grammaire/ref.ts`), le
- *  Triton compris (MDG 16 l.301). */
+ *  Triton compris (MDG 16 l.303). */
 export const SPEC_SOURCES = tableTotale(
   Object.keys(SOURCES_DE_SPECS) as SpecsSource[],
   (src): { pool(): string[]; label(id: string): string; entree(id: string): Readonly<Record<string, unknown>> | undefined; admetEntree(entree: { readonly id: string }): boolean } => {

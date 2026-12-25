@@ -31,7 +31,7 @@ Les cendres d'une cockatrice brûlée sont particulièrement prisées des alchim
 
 **Griffes cruelles :** les serres d'une cockatrice ont le Trait Venin (Difficile).
 
-**Facultatifs :** Effrayé (Belettes), Infecté, Souffle
+**Facultatifs :** Effrayé (Belettes), Infecté, Souffle (Corrosion) +9
 
 
 

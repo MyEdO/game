@@ -1310,6 +1310,31 @@
     "ciblesDetournees": true
   },
   {
+    "id": "charme-en-combat",
+    "type": "regles",
+    "label": "Charme en combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mendier",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "c93b747989dd7982"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 119,
+      "note": "LDB 09 l.101-108"
+    },
+    "ciblesDetournees": true
+  },
+  {
     "id": "sur-la-defensive",
     "type": "regles",
     "label": "Sur la défensive",
@@ -6869,7 +6894,7 @@
               "secOcc": 1,
               "b0": 0,
               "b1": 12,
-              "sum": "13a027d0df36c4e9"
+              "sum": "3708e8d77d3bd9c4"
             },
             {
               "kind": "blocs",

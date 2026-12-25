@@ -76,7 +76,6 @@ import {
   type LigneDeModificateur,
   avecDR,
   type AireDEffet,
-  type CharKey,
 } from '../engine/types';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { brasDeLaMain } from '../engine/localisations';
@@ -1258,6 +1257,7 @@ import {
   type SignalDeSuite,
 } from './combatEffects';
 import { sonParvient } from '../engine/voix';
+import { noterLInfluence, passerLeRoundDesInfluences, type IssueDInfluence } from '../engine/influence';
 import { refusDeRachat } from '../engine/rachat';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
@@ -1333,6 +1333,7 @@ import {
   distraireFoes,
   adversairesADesarmer,
   adversairesAIntimider,
+  ciblesGagnees,
   meilleurTestDuDistraire,
   resolveDistraire,
   resolveBattement,
@@ -1995,7 +1996,7 @@ export function withAttackerAt(battle: BattleState, attacker: Combatant): Battle
 }
 
 /** Les malus de la Visibilité du lieu au tir de `tireur`, aucun s'il perce le brouillard (`vapeursPercees`). MDG 13 l.234-243 ;
- *  MDG 06 l.259 */
+ *  MDG 06 l.261 */
 export function modificateursDeVisibiliteDuTir(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, tireur: Combatant, distanceM: number): LigneDeDR[] {
   const etat = get();
   if (vapeursPercees(tireur, catalogueDu(etat))) return [];
@@ -5152,13 +5153,25 @@ export function applyAttackResult(
   return jouerLApresCoup(get, set, queue) ? MAIN_RENDUE : undefined;
 }
 
-/** La défense de `defenseur` perdue dans la Compétence substituée `skillId` : chez tous les combattants, la Peur que
- *  l'action `leveSurEchec` de cette Compétence a causée de la part de `defenseur` prend fin. LDB 09 l.287 */
-function leverLaPeurDeLAction(get: Get, defenseur: Combatant, skillId: string): EntreeDuJournal[] {
+/** Chez tous les combattants, ce que l'action `actionId` d'`auteur` y tient prend fin : sa Peur, et l'interdit de l'attaquer.
+ *  LDB 09 l.108, l.219, l.287 */
+function leverLEffetDeLAction(get: Get, auteur: Combatant, actionId: Id<'action'>): EntreeDuJournal[] {
   const { battle, catalogue: cat } = get();
-  const cause = entreeDe('skills', skillId, cat)?.combatSubstitute?.leveSurEchec;
-  if (!battle || !cause) return [];
-  return opsDeLAction(get, battle, battle.combatants, { op: 'endPsych', type: { id: PSY.peur }, sourceId: defenseur.id, cause }, defenseur, cause.id);
+  if (!battle) return [];
+  const sortie: Applique = [];
+  for (const c of battle.combatants) {
+    const leves = removeActiveEffects(c, (e) => e.detournement?.de === auteur.id && e.source?.kind === 'action' && e.source.id === actionId, sortie, cat);
+    sortie.push(...leves.map((e) => finDEffet(c, e)));
+  }
+  return [...opsDeLAction(get, battle, battle.combatants, { op: 'endPsych', type: { id: PSY.peur }, sourceId: auteur.id, cause: { id: actionId } }, auteur, actionId), ...sortie];
+}
+
+/** L'essai de l'influence `actionId` d'`auteur` sur `cibles`, d'issue `issue` : gagné, elles ne l'attaquent plus de ce Round ;
+ *  perdu, plus personne n'en est détourné. Couture UNIQUE de l'action et de la défense. LDB 09 l.105-108, l.219 ; LDB 12 l.160 */
+export function jouerLInfluence(get: Get, battle: BattleState, auteur: Combatant, actionId: Id<'action'>, cibles: readonly Combatant[], issue: IssueDInfluence): EntreeDuJournal[] {
+  noterLInfluence(auteur, actionId, issue);
+  if (issue === 'gagne') return opsDeLAction(get, battle, cibles, { op: 'detourneDeLAuteur' }, auteur, actionId, 1);
+  return issue === 'perdu' ? leverLEffetDeLAction(get, auteur, actionId) : [];
 }
 
 /** L'op `op` de l'action `actionId` de `auteur`, appliquée à chacune des `cibles`, pour `rounds` Rounds quand l'action les
@@ -5440,8 +5453,11 @@ function appliquerLaTouche(
   // Salve (Aux Armes p.126) : un héros qui tire une arme à Salve gardant des tirs (chambered > 0) ne
   // consomme PAS son Action — il peut tirer encore ce tour (chaque tir suivant à −10 cumulatif).
   const salvoContinues = tireSesMunitions(attacker) && weapon.type === 'distance' && qualiteACapacite(weapon, 'salvo', cat) !== undefined && (loadRegister(attacker, weapon).chambered ?? 0) > 0;
-  // LDB 09 l.287
-  if (res.hit && res.defenderDetail?.substituteSkillId) log.push(...evLines(leverLaPeurDeLAction(get, target, res.defenderDetail.substituteSkillId), 'peur', target.id));
+  // LDB 09 l.103-108, l.287 ; LDB 12 l.160
+  const { joueLAction, leveSurEchec } = entreeDe('skills', res.defenderDetail?.substituteSkillId, cat)?.combatSubstitute ?? {};
+  if (battle && joueLAction) {
+    log.push(...evLines(jouerLInfluence(get, battle, target, joueLAction.id, [attacker], res.advantageTo === 'defenseur' ? 'gagne' : res.hit ? 'perdu' : 'statuQuo'), 'etat', target.id));
+  } else if (res.hit && leveSurEchec) log.push(...evLines(leverLEffetDeLAction(get, target, leveSurEchec.id), 'peur', target.id));
   // Effet déclenché « après résolution de l'attaque » (touche OU raté) — dispatcher générique via le bus.
   // Point d'émission = fin de résolution d'attaque (LDB 14, Test de combat résolu). Inerte sans donnée.
   emitCombatEvent('onAttackResolved', { get, set, battle, self: attacker, weapon, res, ...(objetDuCoup ? { objet: objetDuCoup } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}), sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, ...(maladroit ? { maladresse: true } : {}) } });
@@ -8582,7 +8598,7 @@ export function renoncerALIncantation(get: Get, set: SetFn): void {
 /** Refus d'incanter `spell`, AVANT toute modale, sinon null — porte UNIQUE de `castSpell` et de
  *  `castZoneSpell` : Sort quand l'Action est due à une Prière (LDB 40 l.74), contrecoup bloquant
  *  (« Propos ésotériques », « Vous abusez de ma patience »…, LDB 46/40), Talent de Prière que le lanceur ne possède pas (LDB 10 l.109, l.625), Talent suspendu (CRB 070 l.193), verrou de Péché du
- *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 11 l.148), Sort sans NI chiffré (VDM 02 l.567, l.620, l.718 ; VDM 15 l.402), composant
+ *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 11 l.148), Sort sans NI chiffré (VDM 02 l.567, l.620, l.718 ; VDM 15 l.407), composant
  *  que son Domaine exige (`composant.requis`, CRB 072 l.9), sauf de qui lit le Sort sur l'objet `supportUid` et d'un PNJ, et Sort ou
  *  Prière déjà actif (`refusDuSortActif`). */
 export function refusDIncanter(s: JeuAvecCatalogue, caster: Combatant, spell: SpellData, supportUid?: string): RaisonDuRefus | null {
@@ -13014,6 +13030,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
       if (!groupAdvantage(catalogue) && !isOutOfAction(c, catalogue) && elanDe(c) > 0 && !corps.some((x) => x.gainedAdvThisRound)) perdreLElan(c, 1, 'finDeRound', catalogue);
       if (!corps.some((x) => x.meleeThisRound?.length)) perdreLElan(c, 'tout', 'pauseDuCombat', catalogue);
     }
+    passerLeRoundDesInfluences(c); // LDB 09 l.108, l.219
     c.usedShieldReactionRound = false; // Porte-Bouclier (variante AA 13 l.84) : « une fois par Round »
     c.ripostesThisRound = undefined; // LDB 10 l.1037
     c.freeAttacksThisRound = undefined; // CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500
@@ -15476,11 +15493,10 @@ export const TABLES = {
       const target = garanti(porteurParId(get(), lancer.targetId), step.id, 'cible du Sort garanti');
       return { applique: lancerLeSortGaranti(get, set, caster, target, lancer.spellId, de) };
     },
-    // L'issue de la règle de l'action (`rule`) au DR net de l'opposition figée, sur chaque cible, les Bonus + DR premières
-    // quand l'étape le dit (`parBonusDe`) : la Peur (`peurInfligee`), de sa cause, de qui ne l'ignore pas (`immuniseALaPeurDe`), ou
-    // l'interdit d'attaquer l'auteur (`ciblesDetournees`) jusqu'à la fin du Round ; +1 Avantage au gagnant sous
-    // `testOpposeGagne` ; puis l'Action (`payerLesActions`). LDB 09 l.204, l.217-219, l.273, l.287 ;
-    // LDB 14 l.208 ; LDB 85 l.179 ; CRB 037 l.33-35 ; CRB 041 l.17
+    // L'issue de la règle de l'action (`rule`) au DR net de l'opposition figée, sur les cibles qu'il gagne (`ciblesGagnees`) :
+    // la Peur (`peurInfligee`), de sa cause, de qui ne l'ignore pas (`immuniseALaPeurDe`), ou l'influence
+    // (`ciblesDetournees`, `jouerLInfluence`) ; l'Avantage du gagnant et les pertes du perdant ; puis l'Action
+    // (`payerLesActions`). LDB 09 l.105-108, l.204, l.217-219, l.273, l.287 ; LDB 12 l.160 ; LDB 14 l.208, l.219 ; LDB 85 l.179 ; CRB 037 l.33-35 ; CRB 041 l.17
     intimider: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat d’Intimider');
@@ -15491,14 +15507,16 @@ export const TABLES = {
       const action = garanti(entreeDe('actions', garanti(step.meta?.source, step.id, 'action d’Intimider').id, cat), step.id, 'action d’Intimider');
       const regle = garanti(entreeDe('regles', garanti(action.rule, action.id, 'règle de l’action').id, cat), step.id, 'règle d’Intimider');
       const visees = (garanti(step.meta?.cibles, step.id, 'cibles d’Intimider') as string[]).flatMap((id) => inBattleId(battle, id) ?? []);
-      const cibles = !step.result.success ? [] : step.meta?.parBonusDe ? visees.slice(0, Math.max(0, bonusDe(mover, step.meta.parBonusDe as CharKey, undefined, cat) + net)) : visees;
-      const poses = regle.ciblesDetournees ? opsDeLAction(get, battle, cibles, { op: 'detourneDeLAuteur' }, mover, action.id, 1)
+      const { statuQuo, success } = step.result;
+      const cibles = success ? ciblesGagnees(action.id, visees, mover, net, cat) : [];
+      const poses = regle.ciblesDetournees ? jouerLInfluence(get, battle, mover, action.id, cibles, statuQuo ? 'statuQuo' : success ? 'gagne' : 'perdu')
         : opsDeLAction(get, battle, cibles.filter((c) => !immuniseALaPeurDe(battle, c, mover, cat)),
           opPsy.peurInfligee(garanti(regle.peurInfligee, step.id, 'Peur d’Intimider'), mover.id, net, action.id), mover, action.id);
-      const gagnant = step.result.success ? mover : opposant;
-      const gain = step.result.statuQuo ? null : campGain(get, gagnant, 1, 'testOpposeGagne');
+      const [gagnant, perdant] = success ? [mover, opposant] : [opposant, mover];
+      const gain = statuQuo ? null : campGain(get, gagnant, 1, 'testOpposeGagne');
+      const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
       set(touchActors(get()));
-      return { applique: [...poses, ...(gain ? [entreeDeFait(gagnant, gain, { entite: { kind: 'action', id: action.id } })] : []), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
+      return { applique: [...poses, ...(gain ? [entreeDeFait(gagnant, gain, { entite: { kind: 'action', id: action.id } })] : []), ...pertes.map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
     // `resolveBattement` au Test jeté, puis l'Action (`payerLesActions`). LDB 10 l.103 ; AA 13 l.17
     battement: (get, set, step) => {

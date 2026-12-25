@@ -318,10 +318,10 @@ export interface PendingTest extends CibleMesuree, Pick<PendingBase, 'decidee'> 
   menace?: MenaceId;
   /** Groupes de l'interlocuteur (`FlowTest.vsGroups`). DPG 34 l.249 */
   vsGroups?: readonly string[];
-  /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.149-159), UNE fois par Test, seedé —
+  /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.160-170), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
   capriciousRoll?: number;
-  /** Delta de DR de la table Capricieux (`drDuCapricieux`, MSRC 15 l.149-159) : appliqué au DR du Test
+  /** Delta de DR de la table Capricieux (`drDuCapricieux`, MSRC 15 l.160-170) : appliqué au DR du Test
    *  RÉSOLU (`FLOWS.test.resolve`), jamais à `skillValue`/`target`. */
   capriciousDR?: number;
   /** Outil utilisé (uid résolu sur l'acteur) : ses qualités d'artisanat entrent au DR du Test (`modsDR`) et sa casse
@@ -1271,9 +1271,9 @@ export interface PendingDefense {
   mode: DefenseMode; // réaction choisie (défaut = bestDefenseMode) ; 'social' = substitution sociale (mêlée)
   /** Arme de parade choisie (uid d'ItemInstance) ; absent = main principale (weapons[0]). */
   parryWeaponUid?: string;
-  /** Substitution sociale (`mode:'social'`, LDB 09 l.207/287) : id de la Compétence substituée à Corps
-   *  à corps (Intimidation/Dressage), figé au choix de l'option. Sa valeur de Test est re-dérivée à
-   *  l'affichage/résolution (`skillBaseValue`) — le gate `fear` n'est vérifié qu'à l'OFFRE de l'option. */
+  /** Substitution sociale (`mode:'social'`, LDB 09 l.105/207/287) : id de la Compétence substituée à Corps
+   *  à corps, figé au choix de l'option. Sa valeur de Test est re-dérivée à l'affichage/résolution
+   *  (`skillBaseValue`) ; ce qui l'ouvre (`combatSubstitute`) se juge au choix. */
   substituteSkillId?: string;
   /** Modes de réaction AUTORISÉS — limite le segmented control de la modale : contre un tir (LDB 14 l.40/44, 62 l.307 :
    *  Esquive seule à Bout Portant, Parade seule avec bouclier Protectrice 2+), ou en mêlée pour un défenseur battu
@@ -2504,7 +2504,7 @@ export interface CascadeStepMeta {
   /** Le total jusqu'où le dé d'une étape `agonie` tue. LDB 16 l.105 ; CRB 042 l.55 */
   seuilDAgonie?: number;
   /** Le Test social qu'attend le dé `cle` d'une étape `deDuTestSocial`, ses testeurs et ses dés déjà tombés
-   *  (`combatEffects.ouvrirLeTestDuFlow`). LDB 08 l.38-46 ; MSRC 15 l.149-159 */
+   *  (`combatEffects.ouvrirLeTestDuFlow`). LDB 08 l.38-46 ; MSRC 15 l.160-170 */
   testSocial?: import('./combatEffects').TestSocialEnAttente;
   /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
    *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */

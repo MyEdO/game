@@ -381,7 +381,7 @@ function forcedOpposedAtk(p: PendingDefense, def: TestResult): TestResult {
   return p.atk.sl >= minimum ? p.atk : bumpSL(p.atk, minimum - p.atk.sl);
 }
 
-/** Descripteur de la défense par SUBSTITUTION sociale (Intimidation/Dressage, LDB 09 l.207/287), ou
+/** Descripteur de la défense par SUBSTITUTION sociale (LDB 09 l.105/207/287), ou
  *  `undefined` hors mode 'social'. Base = valeur de Test de la Compétence figée au choix
  *  (`substituteSkillId`, `skillBaseValue`) ; libellé = son nom d'affichage. */
 export function defenseSubOf(defender: Combatant, p: PendingDefense, cat: Catalogue = catalogueDuProcessus()): SubstitutionJetee | undefined {
@@ -830,7 +830,7 @@ const jetDuTestDeScene = (p: PendingTest): JetDeTest | null => {
   return teste ? { porteur: p.actorId, teste, ...contexteDuJet(p) } : null;
 };
 
-/** Issue d'avant l'outil d'un dé `d` du Test de scène `p` : Capricieux (MSRC 15 l.149-159). */
+/** Issue d'avant l'outil d'un dé `d` du Test de scène `p` : Capricieux (MSRC 15 l.160-170). */
 const avantLOutil = (p: PendingTest, d: TestResult): TestResult => bumpSL(d, drCompte(d, p.capriciousDR ?? 0));
 
 /** Issue EFFECTIVE d'un dé `d` du Test de scène `p` (évalué contre `p.target`) — SOURCE UNIQUE du jet naturel, du dé

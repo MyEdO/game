@@ -192,15 +192,15 @@ Si vous avez besoin de générer une arme magique aléatoirement, effectuez un l
 
 ## TABLEAU DES ARMES MAGIQUES
 
-| Résultat    | d100                                | Résultat          |
-|-------------|-------------------------------------|-------------------|
-| Arme simple | 76–78                               | Grande hache      |
-| Dague       | 79–83                               | Marteau de guerre |
-| Rapière     | 84–85                               | Zweihänder        |
-|             |                                     | Hache de lancer   |
-|             |                                     | Arc               |
-|             | 99–00                               | Arbalète          |
-|             | Hallebarde<br>Lance<br>Épée bâtarde | 86–90<br>91–98    |
+| d100  | Résultat     | d100  | Résultat          |
+|-------|--------------|-------|-------------------|
+| 01–50 | Arme simple  | 76–78 | Grande hache      |
+| 51–60 | Dague        | 79–83 | Marteau de guerre |
+| 61–65 | Rapière      | 84–85 | Zweihänder        |
+| 66–68 | Hallebarde   | 86–90 | Hache de lancer   |
+| 69–72 | Lance        | 91–98 | Arc               |
+| 73–75 | Épée bâtarde | 99–00 | Arbalète          |
+
 
 
 #### ATOUTS D'ARMES MAGIQUES

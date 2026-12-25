@@ -53,7 +53,7 @@ export interface BattleZone {
   /** Zone PERMANENTE (piège/hasard authoré dans la scène) : ignore le TTL — ne se dissipe jamais. */
   permanent?: boolean;
   blocksLoS?: boolean;
-  /** Une vapeur, qu'un regard peut percer (`vapeursPercees`) ; magique si un Sort l'a posée. MDG 06 l.259 ; DPG 34 l.183 */
+  /** Une vapeur, qu'un regard peut percer (`vapeursPercees`) ; magique si un Sort l'a posée. MDG 06 l.261 ; DPG 34 l.183 */
   vapeur?: boolean;
   /** `onCross` : ops appliquées à la traversée ; `perRound` : Flow joué sur chaque occupant à chaque fin de Round
    *  (cf. `op:'zone'`). VDM 10 l.278 */
@@ -277,7 +277,7 @@ export const voilesDe = (scene: Scene, parts: readonly PartDeZone[], cat: Catalo
   return { cordes: cordesDeLaPart(t), bas, haut: bas + METRES_PER_LEVEL };
 });
 
-/** Le regard qui perce les vapeurs `percees` voit-il au travers de la zone `z` ? MDG 06 l.259 ; DPG 34 l.183 */
+/** Le regard qui perce les vapeurs `percees` voit-il au travers de la zone `z` ? MDG 06 l.261 ; DPG 34 l.183 */
 const percee = (z: BattleZone, percees: VapeursPercees | null): boolean =>
   !!z.vapeur && (percees === 'toutes' || (percees === 'naturelles' && z.source?.kind !== 'sort'));
 
