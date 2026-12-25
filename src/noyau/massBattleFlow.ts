@@ -36,9 +36,21 @@ import type { Jeu } from './etat';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type ModLine } from '../engine/types';
 import { ecrireActeur } from './monde/combatants';
 import { isOutOfAction } from '../engine/conditions';
+import { compteursDeRencontreRemis } from '../engine/persistence';
 import { meilleurTestDe, peutTenter, type TestDesigne } from '../engine/skills';
 import { isStructure } from '../engine/structures';
-import { dieStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, ouvrirLEtape, participantsDuJet, rollStep, tableStep } from './rollSeam';
+import {
+  choiceStep,
+  dieStep,
+  idDansLaSequence,
+  libelleDuTeste,
+  monoStep,
+  openSequence,
+  ouvrirLEtape,
+  participantsDuJet,
+  rollStep,
+  tableStep,
+} from './rollSeam';
 import { issueEntiere, oppositionDeLEtape, type TableStepDef } from './cascade';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeRoll, CascadeSecondRead, CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
@@ -156,9 +168,9 @@ export interface MassBattleCombatScene {
  *  DR, sa réussite, et la Puissance qu'il ôte à l'adversaire. ADE II 08 l.120 */
 export interface ChocDUneArmee { puissance: number; bonus: number; jet: number; dr: number; reussi: boolean; ote: number }
 
-/** Ce que rend une bataille finie : son issue, la Puissance de départ et finale de chaque armée, et si le général ennemi y est
- *  tombé. ADE II 08 l.19, l.124, l.208, l.225 */
-export interface BatailleRendue { issue: IssueDeLaBataille; puissances: Readonly<Record<Equipe, { depart: number; finale: number }>>; generalAbattu: boolean }
+/** Ce que rend une bataille finie : son issue, la Puissance de départ et finale de chaque armée, si le général ennemi y est
+ *  tombé, et si l'armée alliée vaincue a tenu. ADE II 08 l.19, l.124, l.208, l.225 */
+export interface BatailleRendue { issue: IssueDeLaBataille; puissances: Readonly<Record<Equipe, { depart: number; finale: number }>>; generalAbattu: boolean; aTenu: boolean }
 
 /** La suite d'une bataille ouverte par une rencontre du tour (clôture `suivreLaBataille`) : la scène `retour` que le groupe y
  *  retrouve, absente s'il ne l'a pas quittée, et ce que son issue lit du monde d'avant elle (`avantLaRencontre`,
@@ -220,12 +232,14 @@ export interface MassBattleState {
   assignment: Record<string, string[]>;
   /** PJ ayant tenté le Rassemblement CE Round (l.122). */
   ralliedHeroes: string[];
-  /** Post-clash : en attente du Rassemblement / passage au Round suivant. */
+  /** Post-clash : en attente du Rassemblement, puis du Round suivant ou de l'issue. */
   awaitingNext?: boolean;
   /** Le Test spectaculaire joué CE Round, gardé jusqu'au suivant. ADE II 08 l.120 */
   choc?: Readonly<Record<'allie' | 'ennemi', ChocDUneArmee>>;
   /** Issue finale (phase 'over'). */
   outcome?: IssueDeLaBataille;
+  /** L'armée alliée vaincue a tenu : elle est détruite. ADE II 08 l.124 */
+  aTenu?: true;
   /** Scène de combat tactique en attente de reprise (lancerLeCombat). */
   combatScene?: MassBattleCombatScene;
   /** Rencontres de la scène à démarrer pour les Scènes de COMBAT/MENACE (par id de Scène). */
@@ -383,19 +397,20 @@ export function engagerLaBataille(get: Get, set: Set): void {
 
 /** Les genres d'étape de la bataille : le dé des Scènes du Round, l'Activité de préparation, la Scène de Test, la Scène
  *  « Tenez votre position » (le Test des PJ, puis celui de l'armée ennemie), le Test spectaculaire de Puissance de chaque
- *  armée, le Rassemblement et le facteur environnemental. ADE II 08 l.65-128, l.161-163, l.309-322 */
+ *  armée, le choix de l'armée vaincue, le Rassemblement et le facteur environnemental. ADE II 08 l.65-128, l.161-163, l.309-322 */
 const BATTLE_SITUATION_KIND = 'bataille-ouverture';
 const BATTLE_PREP_KIND = 'bataille-preparation';
 const BATTLE_SCENE_KIND = 'bataille-scene';
 const BATTLE_HOLD_KIND = 'bataille-tenue';
 const BATTLE_ENEMY_HOLD_KIND = 'bataille-tenue-ennemi';
 const BATTLE_CLASH_KIND = 'bataille-puissance';
+const BATTLE_ROUT_KIND = 'bataille-cloture';
 const BATTLE_RALLY_KIND = 'bataille-rassemblement';
 const BATTLE_HAZARD_KIND = 'bataille-alea';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  BATTLE_SITUATION_KIND, BATTLE_PREP_KIND, BATTLE_SCENE_KIND, BATTLE_ENEMY_HOLD_KIND, BATTLE_HOLD_KIND, BATTLE_CLASH_KIND, BATTLE_RALLY_KIND, BATTLE_HAZARD_KIND,
+  BATTLE_SITUATION_KIND, BATTLE_PREP_KIND, BATTLE_SCENE_KIND, BATTLE_ENEMY_HOLD_KIND, BATTLE_HOLD_KIND, BATTLE_CLASH_KIND, BATTLE_ROUT_KIND, BATTLE_RALLY_KIND, BATTLE_HAZARD_KIND,
 ] as const;
 
 /** Le Test de Puissance de l'armée `armee`, à sa Puissance courante, sous `surLaCible`. ADE II 08 l.120, l.161 */
@@ -993,33 +1008,65 @@ function jouerLeTestSpectaculaire(get: Get, set: Set): void {
 }
 
 /** L'issue du Test spectaculaire de Puissance, `allie` et `ennemi` jetés : chaque armée perd la réduction de l'autre
- *  (`mightReduction`), en même temps ; puis la bataille finit, ou attend le Rassemblement et le Round suivant.
- *  ADE II 08 l.120-124 */
+ *  (`mightReduction`), en même temps ; puis vient le Rassemblement, une rencontre pour les soins et les doses des héros
+ *  (`compteursDeRencontreRemis`). ADE II 08 l.120-122 */
 function appliquerLeChoc(get: Get, set: Set, allie: CascadeRoll, ennemi: CascadeRoll): Applique {
   const mb = garanti(get().massBattle, BATTLE_CLASH_KIND, 'bataille du Test spectaculaire');
-  const { catalogue: cat, forgerUnId } = get();
+  const { catalogue: cat, forgerUnId, party } = get();
   const pertes = { allie: mightReduction(ennemi.sl), ennemi: mightReduction(allie.sl) };
-  const ally = armyWithMightDelta(mb.allie, -pertes.allie, forgerUnId, cat);
-  const enemy = armyWithMightDelta(mb.ennemi, -pertes.ennemi, forgerUnId, cat);
-  const lines: EntreeDuJournal[] = [entreeDeCompte({ flux: 'batailleDeMasse', quoi: 'choc', round: mb.round, pertes })];
   const joue = ({ roll, sl, success }: CascadeRoll, armee: MassBattleArmy, bonus: number, ote: number): ChocDUneArmee => ({ puissance: armyMight(armee), bonus, jet: roll, dr: sl, reussi: success, ote });
-  let next: MassBattleState = {
-    ...mb, allie: ally, ennemi: enemy,
-    choc: { allie: joue(allie, mb.allie, bonusDuChoc(mb, 'allie'), pertes.ennemi), ennemi: joue(ennemi, mb.ennemi, bonusDuChoc(mb, 'ennemi'), pertes.allie) },
-  };
-  const destroyed = isDestroyed(armyMight(ally)) || isDestroyed(armyMight(enemy));
-  if (destroyed || mb.round >= mb.plannedRounds) {
-    const outcome = battleOutcome(armyMight(ally), armyMight(enemy));
-    next = { ...next, phase: 'over', outcome };
-    lines.push(entreeDeJalon({
-      flux: 'batailleDeMasse', moment: 'cloture', issue: outcome,
-      allie: { id: next.allie.combatant.id, nom: next.allie.label }, ennemi: { id: next.ennemi.combatant.id, nom: next.ennemi.label }, detruite: destroyed,
-    }));
-  } else {
-    next = { ...next, awaitingNext: true };
-  }
-  set({ massBattle: next });
-  return lines;
+  set({
+    massBattle: {
+      ...mb, awaitingNext: true,
+      allie: armyWithMightDelta(mb.allie, -pertes.allie, forgerUnId, cat), ennemi: armyWithMightDelta(mb.ennemi, -pertes.ennemi, forgerUnId, cat),
+      choc: { allie: joue(allie, mb.allie, bonusDuChoc(mb, 'allie'), pertes.ennemi), ennemi: joue(ennemi, mb.ennemi, bonusDuChoc(mb, 'ennemi'), pertes.allie) },
+    },
+    party: party.map((h) => compteursDeRencontreRemis(h, cat)),
+  });
+  return [entreeDeCompte({ flux: 'batailleDeMasse', quoi: 'choc', round: mb.round, pertes })];
+}
+
+/** Une armée de la bataille `mb` est-elle détruite ? ADE II 08 l.19, l.124 */
+const uneArmeeDetruite = (mb: MassBattleState): boolean => isDestroyed(armyMight(mb.allie)) || isDestroyed(armyMight(mb.ennemi));
+
+/** Le Round joué de la bataille `mb` est-il son dernier ? ADE II 08 l.124 */
+export const dernierRoundJoue = (mb: MassBattleState): boolean => !!mb.awaitingNext && (mb.round >= mb.plannedRounds || uneArmeeDetruite(mb));
+
+/** Termine la bataille sur son issue ; l'armée alliée vaincue choisit de fuir ou de tenir (`choixDuVaincu`). ADE II 08 l.124 */
+function terminerLaBataille(get: Get, set: Set): void {
+  const mb = get().massBattle!;
+  const finie: MassBattleState = { ...mb, awaitingNext: false, phase: 'over', outcome: battleOutcome(armyMight(mb.allie), armyMight(mb.ennemi)) };
+  set({ massBattle: finie });
+  const choix = finie.outcome === 'ennemi' && !uneArmeeDetruite(finie) ? choixDuVaincu(get) : undefined;
+  if (choix) ouvrirLEtape(get, set, choix, t('mbf.choixDuVaincu'));
+  else get().ecrireAuJournal(clotureDeLaBataille(finie, uneArmeeDetruite(finie)));
+}
+
+/** La clôture de la bataille `mb` au journal, son armée vaincue `detruite` ou en fuite. ADE II 08 l.124 */
+const clotureDeLaBataille = (mb: MassBattleState, detruite: boolean): EntreeDuJournal => entreeDeJalon({
+  flux: 'batailleDeMasse', moment: 'cloture', issue: garanti(mb.outcome, BATTLE_ROUT_KIND, 'issue de la bataille'),
+  allie: { id: mb.allie.combatant.id, nom: mb.allie.label }, ennemi: { id: mb.ennemi.combatant.id, nom: mb.ennemi.label }, detruite,
+});
+
+/** Le choix de l'armée alliée vaincue, que prend le premier héros vivant ; `undefined` sans lui : elle fuit. ADE II 08 l.124 */
+function choixDuVaincu(get: Get): BuiltCascadeStep | undefined {
+  const meneur = get().party.find((h) => !h.dead);
+  return meneur && choiceStep({
+    id: idDansLaSequence(get, BATTLE_ROUT_KIND, 'test'), kind: BATTLE_ROUT_KIND, actorId: meneur.id, icon: 'objet/arme', label: t('mbf.choixDuVaincu'),
+    options: [
+      { key: 'fuir', label: t('mbf.fuir'), detail: t('mbf.fuir.detail') },
+      { key: 'tenir', label: t('mbf.tenir'), detail: t('mbf.tenir.detail') },
+    ],
+    defaultChoice: 'fuir', stakeRule: { category: 'regles', id: 'cloture-de-la-bataille' },
+  });
+}
+
+/** L'armée alliée vaincue tient, et elle est détruite, ou fuit avec la Puissance qui lui reste. ADE II 08 l.124 */
+function appliquerLeChoixDuVaincu(get: Get, set: Set, tient: boolean): Applique {
+  const mb = garanti(get().massBattle, BATTLE_ROUT_KIND, 'bataille perdue');
+  const finie = tient ? { ...applyDelta(mb, 'allie', -armyMight(mb.allie), get().forgerUnId, get().catalogue), aTenu: true as const } : mb;
+  set({ massBattle: finie });
+  return [clotureDeLaBataille(finie, tient)];
 }
 
 /** Ce qui ferme le passage au Round suivant, la validation de la bataille : la préparation, la bataille terminée, ou
@@ -1041,18 +1088,18 @@ function passerAuRoundSuivant(get: Get, set: Set): void {
   configurerLeTerrain(get, set);
 }
 
-/** La validation de la bataille : le Round suivant (`fermetureDuRoundSuivant`). ADE II 08 l.124 */
+/** La validation de la bataille (`fermetureDuRoundSuivant`) : le Round suivant, ou après le dernier son issue. ADE II 08 l.124 */
 export function validationsDeBatailleDeMasse(get: Get, set: Set) {
-  return { batailleDeMasse: () => passerAuRoundSuivant(get, set) } satisfies Partial<ValidationsDeFenetre>;
+  return { batailleDeMasse: () => (dernierRoundJoue(get().massBattle!) ? terminerLaBataille : passerAuRoundSuivant)(get, set) } satisfies Partial<ValidationsDeFenetre>;
 }
 
 /** Ferme la bataille et revient au jeu, puis joue sa suite (`MassBattleState.suite`). */
 function cloreLaBataille(get: Get, set: Set): void {
-  const { allie, ennemi, outcome, suite, generalAbattu = false } = garanti(get().massBattle, 'massBattle', 'bataille à clore');
+  const { allie, ennemi, outcome, suite, generalAbattu = false, aTenu = false } = garanti(get().massBattle, 'massBattle', 'bataille à clore');
   set({ massBattle: null, screen: get().scene ? 'campaign' : 'menu' });
   if (!suite) return;
   const lue = (a: MassBattleArmy) => ({ depart: armyStartMight(a), finale: armyMight(a) });
-  jouerLesClotures(get, set, [{ verbe: 'suivreLaBataille', ...suite, issue: garanti(outcome, 'outcome', 'issue de la bataille'), puissances: { allie: lue(allie), ennemi: lue(ennemi) }, generalAbattu }]);
+  jouerLesClotures(get, set, [{ verbe: 'suivreLaBataille', ...suite, issue: garanti(outcome, 'outcome', 'issue de la bataille'), puissances: { allie: lue(allie), ennemi: lue(ennemi) }, generalAbattu, aTenu }]);
 }
 
 // ── Sélecteurs pour la vue ───────────────────────────────────────────────────────────────────────
@@ -1120,6 +1167,7 @@ export const TABLES = {
       if (allie?.kind !== BATTLE_CLASH_KIND || !estJete(allie.result) || !estJete(step.result)) return {};
       return { applique: appliquerLeChoc(get, set, allie.result, step.result) };
     },
+    [BATTLE_ROUT_KIND]: (get, set, step) => ({ applique: appliquerLeChoixDuVaincu(get, set, step.chosen === 'tenir') }),
     [BATTLE_HAZARD_KIND]: (get, set, step) => {
       poserLAlea(get, set, battleHazard(garanti(step.table?.result, step.id, 'facteur environnemental tiré').die, get().catalogue));
     },

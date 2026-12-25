@@ -4674,7 +4674,8 @@
         "effet": "tu regagnes autant de Blessures que ton DR plus ton Bonus d'Endurance."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "maison": "Entre deux Rounds de bataille, chaque Personnage peut recevoir un nouveau Test de Guérison et une nouvelle dose, comme après une rencontre : il regagne le Bonus d’Intelligence du soigneur plus son DR, en plus de son propre Test de Résistance."
   },
   {
     "id": "dressage",

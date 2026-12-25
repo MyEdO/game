@@ -14,7 +14,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
-  armyMight, armyStartMight, battleSceneById, bonusDuChoc, battleSceneEffectLabel, heroDuRassemblement, herosLibres, massBattleThreatPenalty, testDuPoste,
+  armyMight, armyStartMight, battleSceneById, bonusDuChoc, battleSceneEffectLabel, dernierRoundJoue, heroDuRassemblement, herosLibres, massBattleThreatPenalty, testDuPoste,
   type ChocDUneArmee, type MassBattleState,
 } from './massBattleFlow';
 import { deDAleaDeBataille, MIGHT_MAX } from '../engine/massBattle';
@@ -123,7 +123,7 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
     gestes: !enRound ? [] : mb.awaitingNext
       ? [
           { ...gesteDeBataille(s, t('mbf.rallyLabel'), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'rallier', true] }), heros: heroDuRassemblement(mb, s.party)?.id },
-          gesteDeBataille(s, t('mbf.roundSuivant'), { verbe: 'fenetreValider', args: ['batailleDeMasse'] }),
+          gesteDeBataille(s, t(dernierRoundJoue(mb) ? 'mbf.finDeLaBataille' : 'mbf.roundSuivant'), { verbe: 'fenetreValider', args: ['batailleDeMasse'] }),
         ]
       : [gesteDeBataille(s, t('mbf.testSpectaculaire'), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'engager', true] })],
     issue: mb.phase === 'over' ? issueDe(mb) : null,

@@ -27,6 +27,9 @@ import { campOf } from '../engine/relations';
 import { poserLEtat } from '../engine/conditions';
 import { blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { refusDeSoins } from './medicFlow';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { brancherLeCatalogue } from '../engine/policy';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
@@ -97,6 +100,11 @@ const catalogueDeBataille = catalogueDeTest({
     id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee', subType: null,
     availability: null, qualities: [], price: null, unarmed: true, damage: { plusBF: true, flat: 0 },
     source: { book: 'livre-de-base', page: 294 },
+  }, {
+    id: 'potion-du-banc', type: 'trappings', label: 'Potion', accord: 'feminin', categorie: 'trapping', subType: null,
+    availability: null, qualities: [], price: null, dose: 'rencontre',
+    consumable: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'heal', amount: { bonusOf: 'endurance' } }] } },
+    source: { book: 'livre-de-base', page: 307 },
   }],
   'stakes.json': [
     ...['bataille-preparation', 'bataille-scene', 'bataille-tenue', 'bataille-rassemblement'].map((id) => ({ id, entryCategory: 'activities' })),
@@ -122,6 +130,7 @@ const catalogueDeBataille = catalogueDeTest({
     competenceDeBataille('divertissement', 'sociabilite'),
     competenceDeBataille('projectiles', 'capacite-de-tir'),
     competenceDeBataille('resistance', 'endurance'),
+    competenceDeBataille('guerison', 'intelligence'),
   ],
   'activities.json': [
     preparation('inspire', 'Discours inspirant', {
@@ -302,6 +311,9 @@ const choquer = (deAllie = 50, deEnnemi = 50): void => {
   jeter(deAllie);
   jeter(deEnnemi);
 };
+
+/** Quitte le Rassemblement du dernier Round pour l'issue de la bataille. */
+const finir = (): void => { banc.getState().fenetreValider('batailleDeMasse'); };
 
 /** L'entrée du compte `compte`, la Scène ou l'Activité `id` par sa donnée, et les seules entrées `compte` d'un relevé. */
 const C = (compte: CompteDeFlux): EntreeDuJournal => ({ sorte: 'compte', compte });
@@ -996,6 +1008,7 @@ describe('jalons de la bataille de masse (C18, #7051)', () => {
     auRound();
     const entrees = capterLesEntrees(banc);
     choquer();
+    finir();
     const mb = mbState();
     expect(jalonsDe(entrees)).toEqual([entreeDeJalon({
       flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie',
@@ -1334,6 +1347,46 @@ describe('Rassemblement (ADE II 8 l.122)', () => {
     expect(blessuresDe(heroId)).toBe(hero.wounds.max);
   });
 
+  it('entre deux Rounds, un héros déjà soigné à une rencontre passée l’est encore, une fois par Round', () => {
+    start({ plannedRounds: 3, situations: [['motivation']] });
+    auRound();
+    const [blesse, soigneur] = banc.getState().party;
+    const blesser = (h: Combatant) => blessuresSurLeProfil({ ...h, wounds: { ...h.wounds, current: 1 } });
+    banc.setState({ party: [blesser({ ...blesse, soinRencontreUtilise: true }), aguerri(soigneur, 'guerison', 60)] });
+    choquer();
+    banc.getState().ouvrirLeMedecin(blesse.id);
+    expect(banc.getState().pendingHeal).toMatchObject({ mode: 'blessures', healerId: soigneur.id, targetId: blesse.id });
+    seedBattleRng(1234);
+    banc.getState().jetLancer('soins');
+    banc.getState().jetValider('soins');
+    expect(blessuresDe(blesse.id)).toBeGreaterThan(1);
+    banc.getState().fenetreFermer('infirmerie');
+    banc.setState({ party: banc.getState().party.map((h) => (h.id === blesse.id ? blesser(h) : h)) });
+    expect(refusDeSoins(banc.getState(), blesse.id)).toMatchObject({ motif: 'soinDejaRecu' });
+    banc.getState().fenetreValider('batailleDeMasse');
+    choquer();
+    expect(refusDeSoins(banc.getState(), blesse.id)).toBeNull();
+  });
+
+  it('entre deux Rounds, un héros boit une potion de son sac, et une autre au Round suivant', () => {
+    start({ plannedRounds: 3, situations: [['motivation']] });
+    auRound();
+    const [blesse, autre] = banc.getState().party;
+    const potion = (uid: string) => ({ ...itemFromTrappingById('potion-du-banc', idsDeTest, undefined, undefined, banc.getState().catalogue)!, uid });
+    banc.setState({ party: [
+      blessuresSurLeProfil({ ...blesse, wounds: { ...blesse.wounds, current: 1 }, items: [potion('p1'), potion('p2')] }), autre,
+    ] });
+    const sac = () => banc.getState().party[0].items!.map((o) => o.uid);
+    choquer();
+    banc.getState().utiliserLObjet('p1');
+    banc.getState().utiliserLObjet('p2');
+    expect([blessuresDe(blesse.id), sac()]).toEqual([1 + bonus(blesse.characteristics.endurance!), ['p2']]);
+    banc.getState().fenetreValider('batailleDeMasse');
+    choquer();
+    banc.getState().utiliserLObjet('p2');
+    expect(sac()).toEqual([]);
+  });
+
   it('« tous les Personnages » (l.122) : un PJ NON blessé ouvre aussi son Rassemblement', () => {
     start({ situations: [['motivation']] });
     banc.setState({ massBattle: { ...mbState(), phase: 'round', awaitingNext: true }, screen: 'massBattle' });
@@ -1441,17 +1494,77 @@ describe('Test spectaculaire, avancement & issue (l.120/124)', () => {
     expect(mb.actedHeroes).toEqual([]);
     expect(mb.situation).toEqual(['ligne-de-mire']);
     choquer();
+    finir();
     expect(mbState().phase).toBe('over');
   });
 
-  it('une armée réduite à 0 est détruite immédiatement', () => {
+  it('une armée réduite à 0 est détruite, sans jouer les Rounds suivants', () => {
     start({ plannedRounds: 5, puissanceEnnemie: 5 });
     auRound();
     choquer();
+    finir();
     const mb = mbState();
     expect(armyMight(mb.ennemi)).toBe(0);
     expect(mb.phase).toBe('over');
     expect(mb.outcome).toBe('allie');
+  });
+});
+
+describe('Clôture (ADE II 08 l.124)', () => {
+  it('le Rassemblement se tient après le dernier Round, avant l’issue', () => {
+    start({ plannedRounds: 1 });
+    auRound();
+    choquer();
+    expect(mbState()).toMatchObject({ phase: 'round', awaitingNext: true });
+    expect(batailleEnVue(banc.getState())!.gestes.map((g) => [g.libelle, g.refus])).toEqual([['Rassemblement', null], ['Finir la bataille', null]]);
+    finir();
+    expect(mbState()).toMatchObject({ phase: 'over', awaitingNext: false });
+  });
+
+  /** Joue le dernier Round d'une bataille que l'armée alliée perd sans y être détruite. */
+  const perdre = () => {
+    start({ plannedRounds: 1, puissanceAlliee: 40, puissanceEnnemie: 60 });
+    auRound();
+    const entrees = capterLesEntrees(banc);
+    choquer();
+    finir();
+    return { entrees, reste: armyMight(mbState().allie) };
+  };
+  const clotures = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'batailleDeMasse' ? [e.jalon.detruite] : []));
+
+  it('l’armée alliée vaincue choisit de fuir ou de tenir, et fuit d’office', () => {
+    const { entrees, reste } = perdre();
+    expect(reste).toBeGreaterThan(0);
+    expect(mbState()).toMatchObject({ phase: 'over', outcome: 'ennemi' });
+    expect(etape()).toMatchObject({ kind: 'bataille-cloture', actorId: banc.getState().party[0].id, defaultChoice: 'fuir', options: [{ key: 'fuir' }, { key: 'tenir' }] });
+    expect(clotures(entrees), 'la clôture attend le choix').toEqual([]);
+  });
+
+  it.each([
+    { choix: 'fuir', detruite: false },
+    { choix: 'tenir', detruite: true },
+  ])('$choix : l’armée garde sa Puissance ou la perd toute', ({ choix, detruite }) => {
+    const { entrees, reste } = perdre();
+    banc.getState().jetRegler('cascade', 'choix', choix, etape()!.id);
+    banc.getState().jetValider('cascade');
+    expect(etape()).toBeNull();
+    expect(armyMight(mbState().allie)).toBe(detruite ? 0 : reste);
+    expect(clotures(entrees)).toEqual([detruite]);
+  });
+
+  it.each([
+    { cas: 'l’ennemi vaincu fuit', spec: { puissanceAlliee: 60, puissanceEnnemie: 40 }, outcome: 'allie' },
+    { cas: 'à Puissance égale, personne ne fuit', spec: { puissanceAlliee: 40, puissanceEnnemie: 40 }, outcome: 'egalite' },
+    { cas: 'l’armée alliée à 0 est déjà détruite', spec: { puissanceAlliee: 5, puissanceEnnemie: 60 }, outcome: 'ennemi' },
+  ])('$cas : aucun choix ne s’ouvre', ({ spec, outcome }) => {
+    start({ plannedRounds: 1, ...spec });
+    auRound();
+    const entrees = capterLesEntrees(banc);
+    choquer();
+    finir();
+    expect(mbState()).toMatchObject({ phase: 'over', outcome });
+    expect(etape()).toBeNull();
+    expect(clotures(entrees)).toHaveLength(1);
   });
 });
 
@@ -1650,15 +1763,16 @@ describe('C18 — les jalons d’une bataille de masse (#7051)', () => {
 
   it.each([
     { cas: 'une armée détruite', spec: { plannedRounds: 5, puissanceEnnemie: 5 }, issue: 'allie', detruite: true },
-    { cas: 'le dernier Round prévu', spec: { plannedRounds: 1 }, issue: undefined, detruite: false },
+    { cas: 'le dernier Round prévu', spec: { plannedRounds: 1, puissanceAlliee: 80 }, issue: 'allie', detruite: false },
   ] as const)('$cas clôt la bataille sur son issue et ses deux armées', ({ spec, issue, detruite }) => {
     start(spec);
     auRound();
     const entrees = capterLesEntrees(banc);
     choquer();
-    const { allie, ennemi, outcome } = mbState();
+    finir();
+    const { allie, ennemi } = mbState();
     expect(jalons(entrees)).toEqual([entreeDeJalon({
-      flux: 'batailleDeMasse', moment: 'cloture', issue: issue ?? garanti(outcome, 'bataille', 'issue de la bataille'),
+      flux: 'batailleDeMasse', moment: 'cloture', issue,
       allie: { id: allie.combatant.id, nom: allie.label }, ennemi: { id: ennemi.combatant.id, nom: ennemi.label }, detruite,
     })]);
   });
