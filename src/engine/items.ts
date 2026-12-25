@@ -2604,7 +2604,7 @@ export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogu
 export function armureAUser(c: Combatant, visee: Extract<GameOp, { op: 'damageArmour' }>, cat: Catalogue = catalogueDuProcessus(), exemplaire?: string): { loc: HitLocation; piece?: ItemInstance } | undefined {
   for (const piece of c.items ?? []) {
     if (piece.kind !== 'armor' || (exemplaire === undefined || !visee.objet ? !piece.equipped : piece.uid !== exemplaire)) continue;
-    if (visee.objet ? piece.trappingId !== visee.objet.id : matiereDuGroupe(piece.subType, cat) !== 'leather' || isUnbreakable(pieceEtendue(c.items, piece, cat), cat)) continue;
+    if ((visee.objet ? piece.trappingId !== visee.objet.id : matiereDuGroupe(piece.subType, cat) !== 'leather') || isUnbreakable(pieceEtendue(c.items, piece, cat), cat)) continue;
     const loc = (piece.locs ?? []).find((l) => armureUtilisableA(piece, l, cat) && paNette(piece, l, cat) > 0);
     if (loc) return { loc, piece };
   }

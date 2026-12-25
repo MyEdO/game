@@ -3658,8 +3658,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 47,
-      "note": "VDM 03 « PSYCHOMÉTRIE (INT) »"
-    }
+      "note": "VDM 03 l.585, l.611"
+    },
+    "races": [
+      "humain"
+    ]
   },
   {
     "id": "forgeage-de-runes",

@@ -126,6 +126,7 @@ import {
   isWearable,
   sertLeDomaine,
 } from './items';
+import { passifsDeLaFiche } from './qualities/dispatch';
 import { isHeld } from './weaponLoad';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
@@ -1366,7 +1367,7 @@ const affaiblitContreLaCible = (op: OpDeResistance, sort: SortSubi | undefined):
 
 /** Le modificateur de DR le plus fort parmi les objets qui servent `c`. HEPG 09 l.184 */
 function objetSpellDRMod(c: Combatant, cat: Catalogue, sort: SortSubi | undefined): number {
-  return (c.items ?? []).filter((it) => sertAuPorteur(c, it, cat)).flatMap((it) => it.passive ?? []).reduce((fort, op) =>
+  return (c.items ?? []).filter((it) => sertAuPorteur(c, it, cat)).flatMap(passifsDeLaFiche).reduce((fort, op) =>
     (op.op === 'incomingSpellDRMod' && affaiblitContreLaCible(op, sort) ? Math.min(fort, valeurSansTirage(op.amount, c, cat)) : fort), 0);
 }
 
