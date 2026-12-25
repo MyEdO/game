@@ -5,6 +5,7 @@
  * § 3.2). Factions de fixture : `factionsDeTest.testkit.ts`. La partie s'ouvre chez l'hôte (`ouvrirLeLancement`), que le
  * noyau n'importe pas : chaque suite la lance sur `ENTREES`, `JEU` et les scènes de `sceneDu`.
  */
+import massBattle from '../data/mass-battle.json';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -39,6 +40,11 @@ export const MARCHEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { 
 /** Les conquérants à deux recrues, un soldat puis un chasseur. */
 export const RECRUTEURS: ProfilDeCompagnie = { ...CONQUERANTS, effectif: 2, recrues: [CONQUERANTS.recrues[0], { ...CONQUERANTS.recrues[0], carriere: 'chasseur' }] };
 const SOURCE_DE_LA_BATAILLE = { book: 'archives-de-l-empire-2', page: 82 };
+/** Les aléas d'une bataille de fixture : dix rangées d'un dé de 10, à la prose de la première rangée du livre. */
+export const ALEAS_DE_FIXTURE = {
+  die: { n: 1, sides: 10 },
+  entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, descRef: massBattle.hazards.entries[0].descRef, source: SOURCE_DE_LA_BATAILLE })),
+};
 /** La table des Puissances de bataille d'une fixture, posée par la bibliothèque de l'hôte : la force égale 50 contre 50,
  *  et l'écrasante 160 contre 30, qui décide l'issue (l.47) d'une rencontre résumée. ADE II 08 l.28-34 */
 export const BATAILLE_DE_FIXTURE = {
@@ -49,10 +55,7 @@ export const BATAILLE_DE_FIXTURE = {
     { id: 'ecrasante', label: 'Écrasante', allie: 160, ennemi: 30, seuil: 200, example: '', source: SOURCE_DE_LA_BATAILLE },
   ],
   mightModifiers: [], warMachines: [], structures: [], travaux: [],
-  hazards: {
-    die: { n: 1, sides: 10 },
-    entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source: SOURCE_DE_LA_BATAILLE })),
-  },
+  hazards: ALEAS_DE_FIXTURE,
 };
 /** Le jeu du tour sous le réglage `reglageDuTour`, ses profils les conquérants, les marcheurs et les recruteurs. */
 export const jeu = (reglageDuTour: ReglageDuTour | null) => ({

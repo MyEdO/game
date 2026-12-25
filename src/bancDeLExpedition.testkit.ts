@@ -26,7 +26,7 @@ import { lireSave, snapshotSave, type SaveGame } from './noyau/persistance/save'
 import { placesOffertes } from './noyau/creation/engagement';
 import { engage } from './noyau/creation/engagement.testkit';
 import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites, poserLesRangees } from './noyau/sites.testkit';
-import { CONQUERANTS, ENTREES, REGLAGE, REGLES, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
+import { ALEAS_DE_FIXTURE, CONQUERANTS, ENTREES, REGLAGE, REGLES, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './noyau/profilsDeCompagnie';
 import type { ReglageDuTour } from './noyau/tourDeCampagne';
 import type { WorldMap } from './noyau/worldMap';
@@ -43,7 +43,7 @@ const BATAILLE = {
     { id: 'superieure', label: 'Supérieure', allie: 50, ennemi: 10, seuil: 200, example: '', source },
   ],
   mightModifiers: [], warMachines: [], structures: [], travaux: [],
-  hazards: { die: { n: 1, sides: 10 }, entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source })) },
+  hazards: ALEAS_DE_FIXTURE,
 };
 
 /** Pose, pour chaque test du fichier ou du bloc, la table des sites de fixture, gardes comprises si `gardes`, la rangée

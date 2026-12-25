@@ -38,6 +38,7 @@ function ouverte(pose: Partial<PoseDuScenario>, victoryCondition?: VictoryCondit
   for (const id of ADVERSES) get().recruterLeHeros(engage(id), candidats);
   get().lancerLaScene(plateau(victoryCondition));
   get().lancerLeCombat('duel', undefined, { camps: { groupe: [{ compagnie: get().compagnieDuGroupe, membres: GROUPE }], adverses: [{ compagnie: candidats, membres: ADVERSES }] }, scenario: { label: 'Fixture', annonce: { groupe: 'Faites.', ennemis: 'Faites.' }, objets: [], aFouiller: [], ...pose } });
+  draineCascade(get);
   const de = (id: string) => get().battle!.combatants.find((c) => c.id === id)!;
   return {
     banc, get, de,

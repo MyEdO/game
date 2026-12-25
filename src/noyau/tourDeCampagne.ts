@@ -228,7 +228,7 @@ import { corruptionGain } from '../engine/corruption';
 import { fateSaveOrDie, survivreParLeDestin } from '../engine/fortune';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { Applique } from '../engine/faits';
+import { estUnBien, type Applique } from '../engine/faits';
 import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -2780,8 +2780,11 @@ function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCo
   const inconnus = new Set(autres.filter((h) => !vues.has(h.id)).map((h) => h.id));
   const connus = new Set(rapport.compagnies.flatMap((c) => effectifDeLaCompagnie(etat, c.id)).filter((h) => !inconnus.has(h.id)).map((h) => h.label));
   const noms = new Set(autres.filter((h) => inconnus.has(h.id) && !connus.has(h.label)).map((h) => h.label));
-  const aUnAutre = (e: EntreeDuJournal): boolean =>
-    e.sorte === 'fait' && (e.fait.genre === 'possession' || e.fait.genre === 'argent') && autres.some((h) => h.id === (e.fait as { cible: string }).cible);
+  const aUnAutre = (e: EntreeDuJournal): boolean => {
+    if (e.sorte !== 'fait' || !estUnBien(e.fait)) return false;
+    const { cible } = e.fait;
+    return autres.some((h) => h.id === cible);
+  };
   const { rencontres: [rencontre] } = garanti(s.tourDeCampagne, compagnie, 'tour de l’affaire');
   const enFace = 'camps' in rencontre && rencontre.camps[1].some((id) => participantDeLaCompagnie(s, id) === participant);
   return pourLeLecteur(rapport.journal.filter((e) => !aUnAutre(e)), sansLesNoms(noms, enFace && rapport.introductions ? [rapport.introductions] : []));

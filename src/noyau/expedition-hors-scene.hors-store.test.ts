@@ -146,7 +146,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
   }, 60_000);
 
   it('deux compagnies au même site inconnu à la même minute : une seule rangée tirée, la seconde visite la suit, ses fouilles closes restées closes (MyEdO/game#7201)', () => {
-    const o = lancer(carteAuSite({}), jeuDeLExpedition());
+    const o = lancer(carteAuSite({}), jeuDeLExpedition(), {}, { graine: 7 });
     try {
       const c1 = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, GUILDE, 'explorateurs');
       const c2 = poserSous(o, 'Arpenteurs', ['d2'], COMPTOIR, GUILDE, 'explorateurs');
