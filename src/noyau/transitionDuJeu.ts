@@ -84,7 +84,7 @@ const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'posses
  * la scène, le combat ou le voyage juge les objets de tout combattant de l'état ; une autre, ceux des champs qu'elle a
  * remplacés. Objet reçu, équipé, identifié ou enchanté, Péché, repos, rechargement : aucun écrivain n'a à le dire. Le
  * jugement (`synchroniserLaMagieDesObjets`, `synchroniserLesPiecesRecoltees`, `synchroniserLaChanceDesObjets`) écrit EN PLACE, comme les auras : un flux qui tient un combattant le garde ;
- * seul le champ qui le porte est rendu, copié en surface. Rejouée sans changement, l'observation ne rend rien.
+ * seul le champ qui le porte est rendu, son conteneur neuf. Rejouée sans changement, l'observation ne rend rien.
  */
 function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   const ou = circonstancesDuGroupe(s);
