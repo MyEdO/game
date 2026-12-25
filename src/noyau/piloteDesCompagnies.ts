@@ -203,8 +203,9 @@ export function recompenserLaCompagnie(get: Get, set: Set, compagnie: IdDeCompag
  *  période AVANT le tour qu'il date (un verbe du tour qui fait passer le temps ne rejoue pas la même période) ; chaque
  *  recrue que le tour engage loge au lieu de sa compagnie (`logerLaCompagnieASonLieu`). Le tour ne
  *  se joue que s'il est jouable (`tourJouable`), relu avant chaque tour : sinon ce tour et les suivants, de toutes les
- *  compagnies, attendent l'entretien suivant, leur date gardée. */
-export function jouerLesToursDesCompagnies(get: Get, set: Set): void {
+ *  compagnies, attendent l'entretien suivant, leur date gardée. Cède après chaque tour joué.
+ *  MyEdO/game#5982 */
+export function* toursDesCompagnies(get: Get, set: Set): Generator<void, void> {
   for (const { id } of get().compagnies) {
     for (;;) {
       const s = get();
@@ -221,6 +222,7 @@ export function jouerLesToursDesCompagnies(get: Get, set: Set): void {
       const recrues = effectifDeLaCompagnie(get(), id).map((h) => h.id).filter((m) => !avant.has(m));
       if (recrues.length) mobiliser(get, set, id);
       logerLaCompagnieASonLieu(get, set, id, recrues);
+      yield;
     }
   }
 }

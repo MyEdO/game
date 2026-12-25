@@ -4,7 +4,6 @@
  */
 import { afterAll, beforeAll, expect } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from './hote/partie';
-import { auSiege } from './hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './hote/catalogue';
 import { BIBLIOTHEQUE } from './data/_racines-vivantes.generated';
 import { LIVRE_DES_FACTIONS } from './engine/factionsDeTest.testkit';
@@ -21,12 +20,12 @@ import { lireSave, snapshotSave } from './noyau/persistance/save';
 import type { EffectifDuLieu } from './data/schemas/grammaire/effectif';
 import { lancementDuProjet } from './noyau/lancementDeScenario';
 import { emptyNarratif } from './noyau/monde/campaignNarratif';
-import { draineCascade } from './noyau/cascade.testkit';
 import { buildScene } from './noyau/mapSpec';
 import type { Jeu } from './noyau/etat';
 import type { MapPlace, WorldMap } from './noyau/worldMap';
 import type { FaitDuTour } from './engine/journal';
 import { A, B, ENTREES, LIEUX, REGLAGE, carte, jeu, jouerLesOps, ordonnerAuSiege, sceneDu } from './noyau/tourDeCampagne.testkit';
+import { draineLeTour, resoudreAuSiege } from './tourAuSiege.testkit';
 
 export const SOLDAT = 'soldat' as NonNullable<EffectifDuLieu['garnison']>[number]['id'];
 export const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
@@ -121,8 +120,8 @@ export const fermer = <T>(o: PartieAuGroupe, f: () => T): T => {
 /** Résout un tour où les compagnies `tiennent` tiennent leur place, dés compris. */
 export function tour(o: PartieAuGroupe, ...tiennent: string[]): void {
   for (const id of tiennent) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
-  auSiege(o, 'resoudreLeTour');
-  draineCascade(() => o.partie.etat());
+  resoudreAuSiege(o);
+  draineLeTour(o);
 }
 
 export const noms = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i}`);

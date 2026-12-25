@@ -73,7 +73,9 @@ import {
   membresARefaire,
   leveeAuPlafond,
 } from './compagnies';
+import { avanceAvecEntretien } from './horloge';
 import { checkPartyWiped } from './partyWipe';
+import { programmer } from './plateforme';
 import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
 import {
   arcsDesRoutes,
@@ -1334,19 +1336,27 @@ function traverserLaVille(get: Get, set: Set, id: IdDeCompagnie, ordre: Extract<
   entrerAuLieu(get, set, id, ordre.vers, journaliserLOrdre(get, id, ordre));
 }
 
+/** Joue `travail`, puis `suite`, une reprise programmée (`programmer`) à chaque pas qu'il cède : l'hôte reste vivant entre
+ *  deux. MyEdO/game#5982 */
+function parReprise(travail: Iterator<void, void>, suite: () => void): void {
+  const reprendre = (): void => void programmer(() => (travail.next().done ? suite() : reprendre()), 0);
+  reprendre();
+}
+
 /** Étape 1 : chaque compagnie pilotée sans ordre que l'offre admet, celles dont le profil pèse `detrousser` après les autres, dont elles lisent la marche (`marchesAnnoncees`) : son motif (`ordreDeLIA`) devient le motif gardé de
  *  son pilotage (`Compagnie.pilotage.motif`), retiré sans motif, et elle donne son ordre par `jouerPourLIA` et le verbe
  *  `ordonner`, au siège du monde (`WORLD_STEP_OWNER`) ; son expédition non visitée dont le motif quitte le site
  *  (`Compagnie.pilotage.expedition`) est retirée, sans fait ; le grief qui l'a levée (`Compagnie.pilotage.grief`) reste.
  *  Une marche dans sa ville faite sur-le-champ (`traverserLaVille`), elle donne le suivant, tenir plutôt que revenir
- *  à un lieu quitté.
- *  MyEdO/game#7024, MyEdO/game#7013, MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7224 */
-function donnerLesOrdresDeLIA(get: Get, set: Set): void {
+ *  à un lieu quitté. Cède après chaque compagnie.
+ *  MyEdO/game#5982, MyEdO/game#7024, MyEdO/game#7013, MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7224 */
+function* donnerLesOrdresDeLIA(get: Get, set: Set): Generator<void, void> {
   const { compagnies, profilsDeCompagnie } = get();
   const guette = (c: Compagnie) => ((c.pilotage && profilsDeCompagnie[c.pilotage.profil]?.ordres?.buts.detrousser) ?? 0) > 0;
   for (const { id } of [...compagnies.filter((c) => !guette(c)), ...compagnies.filter(guette)]) {
     const quittes: IdDeLieu[] = [];
     while (donnerLOrdreDeLIA(get, set, id, quittes));
+    yield;
   }
 }
 
@@ -1418,10 +1428,11 @@ function prendreUneOffre(get: Get, id: IdDeCompagnie): void {
  *  arrivée à la minute où elle a marché les heures du plan de ce devis (`minuteDeMarche`), quitte son logement
  *  (`quitterLeLogement`) et prend la route ; partie au motif `explorer` sans expédition en cours, elle part en expédition
  *  vers sa cible (`partirEnExpedition`), à l'origine de son ordre.
- *  LDB 51 l.172, l.178 ; plan § 3.18 ; MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7126,
+ *  Cède avant chaque compagnie. LDB 51 l.172, l.178 ; plan § 3.18 ; MyEdO/game#5982, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7126,
  *  MyEdO/game#7346 */
-function revelerEtPartir(get: Get, set: Set): void {
+function* revelerEtPartir(get: Get, set: Set): Generator<void, void> {
   for (const { id } of get().compagnies) {
+    yield;
     const s = get();
     const { numero, ordres } = s.tourDeCampagne!;
     const recu = ordres[id];
@@ -1488,7 +1499,7 @@ function visiterOuAttendre(get: Get, set: Set, id: IdDeCompagnie, lieu: RefDeLie
  *  elle peut l'être (`resumerLaRencontre`), dont l'issue de la dernière reprend le pas (`suivreLIssue`) ; une embuscade échue (`embuscadesDuTour`) ouvre sa séquence (`tomberDansLEmbuscade`) ; avant la fin du tour, le temps avance au prochain pas
  *  (`minuteDuProchainPas`), et si cette avance ouvre une suite, le pas suivant lui est confié (`confierLaSuite`, clôture
  *  `reprendreLeTour`, avec les morts d'avant son pas) ; à la fin du tour, les morts de son temps depuis `morts`, puis sa
- *  clôture (`cloreLeTempsDuTour`). plan § 3.13, § 3.17 */
+ *  clôture (`cloreLeTempsDuTour`). L'avance se joue par reprises (`parReprise`). plan § 3.13, § 3.17 ; MyEdO/game#5982 */
 function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsDesCompagnies(get())): void {
   const suite = (): void => confierLaSuite(set, [{ verbe: 'reprendreLeTour', morts: [...morts] }]);
   for (;;) {
@@ -1518,8 +1529,7 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
       return cloreLeTempsDuTour(get, set);
     }
     const avant = comptePorteursDeSuite(get());
-    get().avancerLeTemps(pas - get().gameTime);
-    if (comptePorteursDeSuite(get()) > avant) return suite();
+    return parReprise(avanceAvecEntretien(get, set, pas - get().gameTime), () => (comptePorteursDeSuite(get()) > avant ? suite() : reprendreLeTour(get, set, morts)));
   }
 }
 
@@ -2576,9 +2586,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
     resoudreLeTour: () => {
       const refus = refusDeResoudreLeTour(get());
       if (refus) return void refuserGeste(get, set, refus);
-      donnerLesOrdresDeLIA(get, set);
-      revelerEtPartir(get, set);
-      reprendreLeTour(get, set);
+      parReprise(donnerLesOrdresDeLIA(get, set), () => parReprise(revelerEtPartir(get, set), () => reprendreLeTour(get, set)));
     },
   } satisfies FabriqueDuNoyau;
 }

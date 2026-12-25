@@ -59,6 +59,7 @@ import {
   poserSous,
   sceneDu,
 } from './tourDeCampagne.testkit';
+import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { FaitDuTour } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { GameOp } from '../engine/ops';
@@ -548,6 +549,7 @@ describe('le recherché caché', () => {
         const { numero } = banc.getState().tourDeCampagne!;
         banc.getState().ouvrirLeLieu();
         banc.getState().resoudreLeTour();
+        banc.reprendreTout();
         expect(banc.getState().refus).toBeNull();
         avanceJusquAuGenre(banc.getState, 'cacherLaLevee');
         expect([banc.getState().tourDeCampagne!.numero, caches(banc)]).toEqual([numero, []]);
@@ -614,7 +616,7 @@ describe('au tour de campagne', () => {
     try { corps(p, larrons, limiers); } finally { p.partie.fermer(); }
   }
   const poser = (o: PartieAuGroupe, profil: 'servants' | 'tapis', faction: string, lieu: string, ...membres: string[]) => poserSous(o, profil, membres, lieu, faction, profil, o.partie.etat().catalogue);
-  const tour = (o: PartieAuGroupe) => auSiege(o, 'resoudreLeTour');
+  const tour = (o: PartieAuGroupe) => resoudreAuSiege(o);
   const issues = (o: PartieAuGroupe) => faitsDuTour(o).flatMap((f) => (f.genre === 'chasse' ? [f.issue] : []));
 
   it('la compagnie de l’IA au but `servir` prend l’avis, gagne le lieu de sa cible, la prend et touche la prime', () => {
@@ -652,7 +654,7 @@ describe('au tour de campagne', () => {
         const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
         expect('camps' in rencontre && rencontre.camps).toEqual([[larrons], [limiers]]);
         poserLesDes({ intimidation: [99], calme: [1] });
-        expect(o.partie.rendreLaRencontre({ ...rapportDeLaRencontre(o.partie.etat(), issue), enfuis, journal: [] }).issue).toBe('appliquee');
+        expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapportDeLaRencontre(o.partie.etat(), issue), enfuis, journal: [] })).issue).toBe('appliquee');
         expect(issues(o)).toEqual(attendu);
         expect(o.partie.etat().objectives.some((x) => x.mandat?.cible === 'r1')).toBe(attendu[1] === 'refus');
       });

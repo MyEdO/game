@@ -34,9 +34,10 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
-import { jouerLesToursDesCompagnies } from './piloteDesCompagnies';
+import { toursDesCompagnies } from './piloteDesCompagnies';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
+import { jusquAuBout } from '../lib/jusquAuBout';
 import { t } from '../i18n';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
@@ -109,8 +110,9 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number,
 /** CRB 038 l.13+31, CRB 039 l.173-175. Une avance directe (chantier naval, par
  *  exemple) ne doit pas préparer deux clôtures sur la même fiche. Les Rounds,
  *  puis les effets programmés, peuvent rendre la main avant l'entretien du jour.
- *  La reprise distingue les minutes déjà avancées de celles encore à jouer. */
-function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): void {
+ *  La reprise distingue les minutes déjà avancées de celles encore à jouer. Cède après chaque
+ *  tour de compagnie (`avancerAvecEntretien` avance d'une traite). MyEdO/game#5982 */
+export function* avanceAvecEntretien(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): Generator<void, void> {
   while (reprise || restantes > 0) {
     const s = get();
     const avant = comptePorteursDeSuite(s);
@@ -143,12 +145,15 @@ function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: E
     }
     reprise = undefined;
     terminerLePasDHorloge(get, set, minutes, contagion);
+    yield* toursDesCompagnies(get, set);
     if (restantes > 0 && (comptePorteursDeSuite(get()) > avant || compteurDeSequence(get(), 'upkeep') > entretien)) {
       confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: restantes }]);
       return;
     }
   }
 }
+
+const avancerAvecEntretien = (...args: Parameters<typeof avanceAvecEntretien>): void => jusquAuBout(avanceAvecEntretien(...args));
 
 function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: readonly ContagionSpec[]): void {
   const { steps, log } = preparerLEntretienQuotidien(get, set, minutes, contagion);
@@ -164,7 +169,6 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: r
     }
   }
   checkPartyWiped(get, set);
-  jouerLesToursDesCompagnies(get, set);
 }
 
 /** Refus du verbe `laisserPasserLeTemps` : en combat (le temps s'y compte en Rounds), sous un tour de campagne (le temps

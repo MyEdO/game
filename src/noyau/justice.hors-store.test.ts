@@ -7,7 +7,6 @@
  * Carte (`tourDeCampagne.testkit.ts`), sortes d'établissement, tables et factions DÉCLARÉES.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { ouvrirLeLancement, type PartieAuGroupe } from '../hote/partie';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -51,6 +50,7 @@ import {
   poserSous,
   sceneDu,
 } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { FaitDuTour } from '../engine/journal';
 import type { GameOp } from '../engine/ops';
 import type { IdDeCompagnie } from './designations';
@@ -357,7 +357,7 @@ describe('le tour de campagne', () => {
     try { corps(o); } finally { o.partie.fermer(); }
   }
   const poser = (o: PartieAuGroupe, profil: 'sevissants' | 'patrouille', faction: string, lieu: string, ...membres: string[]) => poserSous(o, profil, membres, lieu, faction, profil, o.partie.etat().catalogue);
-  const tour = (o: PartieAuGroupe) => auSiege(o, 'resoudreLeTour');
+  const tour = (o: PartieAuGroupe) => resoudreAuSiege(o);
   const delits = (o: PartieAuGroupe) => faitsDuTour(o).filter((f): f is Extract<FaitDuTour, { genre: 'delit' }> => f.genre === 'delit');
 
   it('la compagnie à délits sévit au lieu où le Guet est le plus rare, dans l’ombre ; la garde y vient, et elle s’en va', () => {

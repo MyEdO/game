@@ -224,6 +224,10 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       recus.push(...c.resultats);
       recevoir(c.resultats);
     };
+    /** Joue le tour du monde, par à-coups. MyEdO/game#5982 */
+    const jouerLeTour = function* (): Generator<void, void> {
+      poserLeCoup(yield* joueur.tourSuivant(panneau));
+    };
     /** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran
      *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */
     const jouerLAffaire = function* (): Generator<void, void> {
@@ -268,8 +272,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     };
     /** Joue `agir`, un calcul long du tour, une fois peinte la carte qui l'annonce : par à-coups, entre lesquels la page
      *  reste vivante, d'une traite sans `Worker` (jsdom). MyEdO/game#7392 ; MyEdO/game#7689 */
-    const calculer = (agir: () => Iterator<void, void> | void) => {
-      let travail: Iterator<void, void> | void;
+    const calculer = (agir: () => Iterator<void, void>) => {
+      let travail: Iterator<void, void> | undefined;
       calculDu = true;
       if (section.getAttribute('aria-busy') !== 'true') rendre();
       const suivre = () => {
@@ -278,7 +282,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         calculDu = false;
         try {
           travail ??= agir();
-          do if (!travail || travail.next().done) suite = () => {};
+          do if (travail.next().done) suite = () => {};
           while (!suite && performance.now() < fin);
         } catch (e) {
           suite = () => { throw e; };
@@ -361,7 +365,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         joueur.commencer(poserLeCoup);
         commencee = true;
       });
-      if (cible.closest('[data-tour]')) return prendre(() => calculer(() => poserLeCoup(joueur.tourSuivant(panneau))));
+      if (cible.closest('[data-tour]')) return prendre(() => calculer(jouerLeTour));
       if (cible.closest('[data-repartir]:enabled')) return tenter(repartir);
       if (cible.closest('[data-interlude]')) tenter(() => {
         if (fermerLeLieu) poserLeCoup(jouerLeJeu(o, fermerLeLieu, panneau));

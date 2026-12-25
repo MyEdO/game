@@ -7,7 +7,6 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, type PartieAuGroupe } from '../hote/partie';
-import { auSiege } from '../hote/geste.testkit';
 import { rouverteChangee } from '../hote/sauvegardes.testkit';
 import { choisirSansJoueur, rencontreParReprise } from '../hote/rencontre';
 import { rencontreDuMonde } from '../hote/tour';
@@ -33,6 +32,7 @@ import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import type { MapPlace } from './worldMap';
 import { A, B, C, D, E, ENTREES, JEU, LIEUX, carte, faitsDuTour, jouerLesOps, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -75,7 +75,7 @@ const changer = (qui: string, par: (h: Combatant) => Combatant) => jeuBranche()!
 const clore = (o: PartieAuGroupe, ...tiennent: string[]) => {
   for (const id of tiennent) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
   if (o.partie.etat().party.length && !o.partie.etat().lieuOuvert) o.partie.etat().ouvrirLeLieu();
-  auSiege(o, 'resoudreLeTour');
+  resoudreAuSiege(o);
   expect(o.partie.etat().refus ?? null, 'le tour se résout').toBeNull();
 };
 /** Le groupe du joueur rallié à la guilde. */

@@ -22,6 +22,7 @@ import { refusDePrendreLePoste } from './chefsDePoste';
 import { lignesDeLaSolde, refusDeFixerLaSolde, soldeDuJour } from './soldeDesTroupes';
 import { RESUMEES, SOLDAT, auLieu, deJours, faits, gardes, garnison, groupeDe, noms, partie, sousLesFactionsDeTest, tour } from '../bancDeLaGarde.testkit';
 import { A, D, E, jouerLesOps, ordonnerAuSiege, poserSous } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 
 sousLesFactionsDeTest();
 
@@ -213,7 +214,7 @@ describe('le duel contre le chef adverse (ADE II 08 l.225)', () => {
       const o = rouvrirLaSauvegarde(save, RESUMEES, () => {}, 0, { cadence: 'auto', desFixes: false });
       try {
         const s = () => o.partie.etat();
-        const recus = [auSiege(o, 'ouvrirLeLieu'), ...[groupe, l].map((id) => auSiege(o, 'ordonner', [id, { verbe: 'tenir' }])), auSiege(o, 'resoudreLeTour')];
+        const recus = [auSiege(o, 'ouvrirLeLieu'), ...[groupe, l].map((id) => auSiege(o, 'ordonner', [id, { verbe: 'tenir' }])), resoudreAuSiege(o)];
         jouerLesGestesAttendus(o, recus, {}, () => null);
         expect(Object.keys(s().massBattle!.sceneEncounters!)).toContain('duel');
         expect(s().scene!.encounters.map((e) => e.members?.length), 'la troupe, puis le chef').toEqual([2, 1]);

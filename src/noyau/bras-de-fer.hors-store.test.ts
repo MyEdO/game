@@ -10,7 +10,6 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
-import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { redigerLEntree } from '../hote/journal';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -43,6 +42,7 @@ import {
   poserSous,
   sceneDu,
 } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 
 const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
 const JOUEES = jeu(REGLAGE);
@@ -90,7 +90,7 @@ function arriveeAD(o: PartieAuGroupe, tenante: string, arrivante: string) {
   const arrive = poserSous(o, 'Arrivante', ['a1'], C, arrivante, undefined, sous);
   ordonner(o, tient, { verbe: 'tenir' });
   ordonner(o, arrive, vers(C, D));
-  auSiege(o, 'resoudreLeTour');
+  resoudreAuSiege(o);
   return { tient, arrive };
 }
 
@@ -137,7 +137,7 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
       const g = poserSous(o, 'Guilde', ['g1'], D, GUILDE, undefined);
       const l = poserSous(o, 'Ligue', ['l1'], D, LIGUE, undefined);
       for (const id of [g, l]) ordonner(o, id, { verbe: 'tenir' });
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       expect([genre(o, 'bras-de-fer'), jets, o.partie.etat().tourDeCampagne!.numero]).toEqual([[], [], 2]);
     } finally {
       fermer();
@@ -186,7 +186,7 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
       ordonner(o, g, { verbe: 'tenir' });
       ordonner(o, groupe, vers(A, B));
       o.partie.etat().ouvrirLeLieu();
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       const p = o.partie.etat().pendingCascade;
       expect(p?.participants.map((x) => x.actorId), 'le meneur jette l’Intimidation, la guilde le Calme').toEqual(['meneur', 'g1']);
       expect([o.partie.etat().tourDeCampagne!.numero, genre(o, 'cloture')], 'le tour attend').toEqual([1, []]);
@@ -212,7 +212,7 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
       ordonner(o, groupe, vers(A, B));
       ordonner(o, bel, vers(C, D));
       o.partie.etat().ouvrirLeLieu();
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       expect(o.partie.etat().pendingCascade?.participants.map((x) => x.actorId), 'le meneur jette l’Intimidation, la guilde de B le Calme').toEqual(['meneur', 'gb']);
       expect([o.partie.etat().tourDeCampagne!.numero, genre(o, 'cloture')], 'le tour attend').toEqual([1, []]);
       draineCascade(() => o.partie.etat());

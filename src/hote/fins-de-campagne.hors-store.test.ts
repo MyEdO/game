@@ -22,6 +22,7 @@ import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { A, C, E, ENTREES, JEU, LIEUX, REGLAGE, carte, poserSous, sceneDu } from '../noyau/tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -57,7 +58,7 @@ function sauverEtRouvrir(o: PartieAuGroupe): PartieAuGroupe {
   onTestFinished(() => rouverte.partie.fermer());
   return rouverte;
 }
-const resoudre = (o: PartieAuGroupe) => o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+const resoudre = (o: PartieAuGroupe) => resoudreAuSiege(o);
 
 /** Le monde aux fins `clotures` où la guilde et la ligue, l'une vers l'autre, attendent leur rencontre, une autre
  *  compagnie de la ligue, non pilotée, en A. */
