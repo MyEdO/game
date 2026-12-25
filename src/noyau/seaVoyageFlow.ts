@@ -112,7 +112,7 @@ import type { AuthoredEnemy } from './monde/encounterAuthoring';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { vehicleCombatant } from '../engine/vehicle';
 import type { StakeRef, VoyageStakeId, SteamBreakdownEntry } from '../data';
-import { hullShipSize, premiereVoie, procedureDeLaVoie, profilNavalDe, voieEnVigueur } from '../engine/coque';
+import { hullShipSize, metresParPoint, premiereVoie, procedureDeLaVoie, profilNavalDe, voieEnVigueur } from '../engine/coque';
 import { cargoTotalEnc, findCargoById, removeCargo, spoilCargoByPct, type CargoLot } from '../engine/cargo';
 import {
   installAmount,
@@ -2306,8 +2306,10 @@ function jouerLaMancheDePoursuite(get: Get, set: Set, dr: { equipage: number; po
   const cat = get().catalogue;
   const eff = effectiveSeaM(get);
   const myM = eff.m ?? 1;
-  const avance = eff.propulsion.avarie.bloque ? 0 : pursuitDistanceGain(myM, dr.equipage + pursuitLowMPenalty(myM, cat), cat);
-  const gain = avance - pursuitDistanceGain(c.foeM, dr.poursuivant + pursuitLowMPenalty(c.foeM, cat), cat);
+  const plan = get().travelPlan!;
+  const parPoint = metresParPoint(voieEnVigueur(plan.vehicle!, plan, cat), cat);
+  const avance = eff.propulsion.avarie.bloque ? 0 : pursuitDistanceGain(myM, dr.equipage + pursuitLowMPenalty(myM, cat), parPoint, cat);
+  const gain = avance - pursuitDistanceGain(c.foeM, dr.poursuivant + pursuitLowMPenalty(c.foeM, cat), parPoint, cat);
   const distance = c.distance + gain;
   const j: EntreeDuJournal[] = [entreeDeCompte({ flux: 'poursuite', quoi: 'manche', enMer: true, ecart: gain })];
   const outcome = pursuitOutcome(distance, c.escapeAt);

@@ -2594,6 +2594,7 @@ const CODEX_SPECS = {
     build: (bibliotheque, cat) => collectionDuCatalogue('voiesDeDeplacement', cat).map((v) => depuisEnveloppe(v, {
       meta: facts(
         fact(tr('codex.fiche.procedure'), libelleDeValeur(procedureDeVoieSchema, v.procedure)),
+        fact(tr('codex.fiche.metresParPoint'), `${v.metresParPoint} m`),
         fact(tr('codex.genre.tablesDeCoque'), v.tableDeCoque && refLabelAuCatalogue('tablesDeCoque', v.tableDeCoque, undefined, cat)),
       ),
       sections: sections(...reverseSections('voiesDeDeplacement', v.id, bibliotheque, cat)),

@@ -9,6 +9,7 @@
       "note": "LDB 51 l.178-189"
     },
     "procedure": "route",
+    "metresParPoint": 2,
     "tableDeCoque": {
       "id": "vehicule-a-quatre-roues"
     },
@@ -36,6 +37,7 @@
       "note": "MSRC 07 l.11-17, l.48-58, l.72-94"
     },
     "procedure": "fleuve",
+    "metresParPoint": 2,
     "tableDeCoque": {
       "id": "navire-fluvial"
     },
@@ -58,6 +60,7 @@
       "note": "MDG 13 l.13, l.568-582, l.656-699"
     },
     "procedure": "mer",
+    "metresParPoint": 2,
     "tableDeCoque": {
       "id": "navire"
     },
@@ -84,9 +87,15 @@
         "book": "guide-des-nains",
         "page": 107,
         "quote": "Skycraft"
+      },
+      {
+        "book": "guide-des-nains",
+        "page": 105,
+        "quote": "Movement details how many yards-per-Turn it moves in combat"
       }
     ],
     "procedure": "air",
+    "metresParPoint": 1,
     "tableDeCoque": {
       "id": "dirigeable"
     },

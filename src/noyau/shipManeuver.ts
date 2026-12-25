@@ -24,7 +24,6 @@ import { refusPersonneNePeutTenter } from '../engine/skills';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
-import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { estUnAeronef } from '../engine/airNavigation';
 import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, capToSuccesMinime, crewTestSuccess, difficulteDuRole, jetDuRole } from '../engine/crewMorale';
@@ -45,13 +44,18 @@ import type { CrewRoleData } from '../data';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { procedureDeLaVoie, profilNavalDe, estNavire, voieEnVigueur } from '../engine/coque';
-import { navigationDuNavire, propulsionEnJeu } from './shipCrew';
+import { metresParPoint, procedureDeLaVoie, profilNavalDe, estNavire, voieEnVigueur } from '../engine/coque';
+import { navigationDuNavire, propulsionEnJeu, withCrewActed } from './shipCrew';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type { Get, Set } from './flowTypes';
+import type { BattleState, Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
+import { libelleDuReglage } from './libelles';
+import { gesteDuReglage, type QuantiteNommee } from './reglages';
 import type { ShipManeuverParticipant } from './pendings';
 
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
@@ -176,14 +180,15 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
     propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voie, ship.critEntriesSuffered, retenue, cat),
     ship.creatureId, 'propulsion du navire',
   );
-  // Répartition des pièces (MDG 12 l.432-433) : un bord surchargé pénalise −1/−2 M, Man ET DR de Navigation
+  const procedure = procedureDeLaVoie(voie, cat);
+  // Répartition des pièces, hors de la voie des airs (MDG 12 l.432-433 ; DPG 29 l.34-40) : un bord surchargé pénalise −1/−2 M, Man ET DR de Navigation
   // (trois colonnes RAW DISTINCTES → cumulées). Sans Contenance connue → aucune pénalité.
-  const place = vd?.capacity
+  const place = vd?.capacity && procedure !== 'air'
     ? placementPenalty((ship.postes ?? []).flatMap((p) => (p.side ? [{ side: p.side, weight: p.item.enc }] : [])), vd.capacity)
     : { m: 0, man: 0, navDR: 0 };
   // SURCHARGE de la cale (MDG 12 l.70-75, DISTINCT du déséquilibre de bord) : −1/−2/−3 M ET DR Manœuvre par
   // palier d'Encombrement supplémentaire (`ship.cargoEnc` recopié de `CampaignVessel.cargo`). Cumulée aux autres.
-  const overload = vd?.capacity ? cargoOverload(ship.cargoEnc ?? 0, vd.capacity, procedureDeLaVoie(voie, cat), cat) : null;
+  const overload = vd?.capacity ? cargoOverload(ship.cargoEnc ?? 0, vd.capacity, procedure, cat) : null;
   // « Lissage » → op `moveMod` (M +1, l.293) ; « Peu maniable » → op `skillDRBonus` (Voile/Ramer, −1/niveau,
   // l.173, DISTINCT du Man) — lus en GameOp (`naval-traits.json`, langue unique) sur Traits+Améliorations.
   // #221 : op `skillDRBonus` ciblée par `testType` (ex. « manoeuvre ») — agnostique de skillId, cumulée.
@@ -232,18 +237,51 @@ export function maneuverSansJet(ship: Combatant, voie: string | undefined, cat: 
   return { ...out, success: ECHEC_SANS_JET.success };
 }
 
+/** L'entrée d'action qui manœuvre `ship` : celle de l'aéronef, qui prend le Mouvement de son pilote, ou celle du navire.
+ *  MDG 14 l.13 ; DPG 29 l.52, l.58 */
+export const entreeDeManoeuvre = (ship: Pick<Combatant, 'creatureId'>, cat: Catalogue): string =>
+  (estUnAeronef(ship.creatureId, cat) ? 'manoeuvre-de-l-appareil' : 'manoeuvre-du-navire');
+
+/** L'aéronef `coque` a-t-il fait sa manœuvre de ce Round (`applyShipManeuver`) ? DPG 28 l.19 */
+export const appareilAManoeuvre = (battle: Pick<BattleState, 'crewActed'>, coque: Combatant): boolean => !!battle.crewActed?.[coque.id]?.includes(coque.id);
+
+/** Les mètres du Mouvement en vigueur de l'aéronef `coque` : la plus grande avance que choisit son pilote. DPG 28 l.19 */
+export function distanceMaximaleEnVol(get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant): number {
+  const { travelPlan, catalogue: cat } = get();
+  const voie = voieEnVigueur(coque, travelPlan, cat);
+  const { baseM, propulsionBloquee, facteurDeVitesse } = shipManeuverParams(coque, voie, cat, propulsionEnJeu(get, coque).propulsion.id);
+  return propulsionBloquee ? 0 : Math.floor(baseM * facteurDeVitesse * metresParPoint(voie, cat));
+}
+
+/** L'avance que choisit le pilote de la manœuvre en attente, de 0 (vol stationnaire) à `distanceMaximaleEnVol`, d'une case
+ *  à l'autre ; `null` hors de la manœuvre d'un aéronef. DPG 28 l.19 ; DPG 29 l.54 */
+export function fenetreDeManoeuvre(s: Jeu & Partial<CatalogueDeLaPartie>): { distance: QuantiteNommee } | null {
+  const p = s.pendingShipManeuver;
+  const coque = inBattleId(s.battle, p?.shipId);
+  if (p?.distance === undefined || !coque) return null;
+  const catalogue = catalogueDu(s);
+  const max = distanceMaximaleEnVol(() => ({ ...s, catalogue }), coque);
+  return { distance: {
+    geste: gesteDuReglage('manoeuvreDuNavire', 'distance'), libelle: libelleDuReglage('manoeuvreDuNavire', 'distance', catalogue), courante: p.distance,
+    bornes: { min: 0, max, pas: Math.max(1, Math.min(sceneMetresPerTile(s.scene), max)) },
+  } };
+}
+
 /** Applique une manœuvre : la réussite vire de `turnSteps` crans (`virerLeNavire`), et le navire avance le long de son cap
- *  dans tous les cas (`avancerLeNavire`). MDG 13 l.49-75, l.651 ; MSRC 7 l.117 */
-export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult, turnSteps: number): void {
+ *  dans tous les cas (`avancerLeNavire`), un aéronef d'au plus `distance` mètres, sa manœuvre du Round faite
+ *  (`appareilAManoeuvre`). MDG 13 l.49-75, l.651 ; MSRC 7 l.117 ; DPG 28 l.19 ; DPG 29 l.54 */
+export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult, turnSteps: number, distance = Infinity): void {
+  const { travelPlan, catalogue: cat } = get();
   const ship = garanti(inBattleId(get().battle, shipId), shipId, 'applyShipManeuver');
   if (result.success) get().virerLeNavire(shipId, turnSteps);
-  get().avancerLeNavire(shipId, casesDansLaPortee(METRES_PAR_POINT_DE_MOUVEMENT * result.movement, sceneMetresPerTile(get().scene)));
+  get().avancerLeNavire(shipId, casesDansLaPortee(Math.min(distance, metresParPoint(voieEnVigueur(ship, travelPlan, cat), cat) * result.movement), sceneMetresPerTile(get().scene)));
+  if (estUnAeronef(ship.creatureId, cat)) set((s) => ({ battle: s.battle && { ...s.battle, crewActed: withCrewActed(s.battle.crewActed, shipId, [shipId]) } }));
   reparationTemporaireApresLaManoeuvre(get, set, ship);
 }
 
-/** Le Test de Manœuvre du navire `shipId` par son meilleur barreur (`bestHelmsman`), pour virer de `turnSteps` crans ; sans
+/** Le Test de Manœuvre du navire `shipId` par son meilleur barreur (`bestHelmsman`), pour virer de `turnSteps` crans et avancer d'au plus `distance` mètres ; sans
  *  barreur, le refus est dit et la manœuvre échoue sans jet. MDG 13 l.115-119 ; LDB 09 l.30 */
-export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnSteps: number): void {
+export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnSteps: number, distance?: number): void {
   const { battle, catalogue, travelPlan } = get();
   const ship = garanti(inBattleId(battle, shipId), shipId, 'manoeuvrerParLeBarreur');
   const test = { skill: navigationDuNavire(get, ship) };
@@ -251,13 +289,13 @@ export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnS
   const barreur = bestHelmsman(equipage, test.skill, catalogue);
   if (!barreur) {
     journaliser(get, set, [entreeDeRefus(refusPersonneNePeutTenter(test))], 'deplacement', { actorId: shipId });
-    applyShipManeuver(get, set, shipId, maneuverSansJet(ship, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id), turnSteps);
+    applyShipManeuver(get, set, shipId, maneuverSansJet(ship, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id), turnSteps, distance);
     return;
   }
   openRoll(get, set, {
-    side: { actorId: barreur.id }, test, difficulty: 'intermediaire', actionLabel: refLabel('actions', { id: 'manoeuvre-du-navire' }, undefined, catalogue),
+    side: { actorId: barreur.id }, test, difficulty: 'intermediaire', actionLabel: refLabel('actions', { id: entreeDeManoeuvre(ship, catalogue) }, undefined, catalogue),
     stake: stakeRef('combat', MANOEUVRE_DU_BARREUR, undefined, catalogue),
-  }, MANOEUVRE_DU_BARREUR, { hullId: shipId, turnSteps });
+  }, MANOEUVRE_DU_BARREUR, { hullId: shipId, turnSteps, ...(distance === undefined ? {} : { distance }) });
 }
 
 const MANOEUVRE_DU_BARREUR = 'manoeuvre-du-barreur';
@@ -273,7 +311,7 @@ export const TABLES = {
       const { battle, catalogue, travelPlan } = get();
       const ship = inBattleId(battle, String(step.meta?.hullId));
       if (!ship || !step.result) return;
-      applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id), Number(step.meta?.turnSteps));
+      applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id), Number(step.meta?.turnSteps), step.meta?.distance === undefined ? undefined : Number(step.meta.distance));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

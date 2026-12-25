@@ -49,7 +49,7 @@ yards par Tour au combat et en miles par heure en voyage (DPG 28 l.19).
 
 ## Piloter un aéronef
 
-**Source :** EER 014 l.7 · DPG 21 l.27-33 · DPG 29 l.21, l.58
+**Source :** EER 014 l.7 · DPG 21 l.27-33 · DPG 28 l.19 · DPG 29 l.21, l.52-58
 
 La Compétence est **Voile (Aéronef)** (DPG 21 l.27-33) :
 
@@ -73,6 +73,19 @@ imprimé :
 
 **Lecture du jeu** (maison, révisable, #7421). Tout aéronef suit la phrase du gyrocoptère : en combat, le pilote prend son
 Mouvement et fait le Test ; raté, l'appareil reste où il est. Au sol, il n'avance pas et ne manœuvre pas.
+
+En combat, le pilote mène aussi le canon à vapeur, et l'appareil tient l'air sur place :
+
+> « The typical gyrocopter is an open frame of metal and wood with a seat for one pilot, who also operates the steam cannon. » — DPG 29 l.52
+
+> « Gyrocopters take-off vertically, and are capable of hovering in place. » — DPG 29 l.54
+
+> « Movement details how many yards-per-Turn it moves in combat » — DPG 28 l.19
+
+**Lecture du jeu** (maison, révisable, #7421). Seul un pilote manœuvre un aéronef, de son Mouvement : son Action lui reste. Tant
+qu'il est apte et à bord, l'appareil n'a pas de tour à lui, sauf en mer, où l'équipage n'en a pas. Une seule manœuvre par appareil
+et par Round, d'un mètre par point de Mouvement : le pilote choisit d'avancer de 0 à tout le Mouvement, et le Test de Manœuvre
+borne ce qu'il en fait. Les pièces d'un seul bord ne déséquilibrent pas un appareil (MDG 12 l.432-433 vaut pour les bateaux).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefspiloter-un-aeronef)
 

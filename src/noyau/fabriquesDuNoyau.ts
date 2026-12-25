@@ -264,6 +264,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'annoncer'
   | 'annulation'
   | 'apercu'
+  | 'appareil'
   | 'apport'
   | 'approche'
   | 'apres'

@@ -39,6 +39,8 @@ import { ouvrirLesCritiques, TABLES as CRITIQUES, type FileDeCritiques } from '.
 import { ecraser } from './ecrasement';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { BattleState, Jeu } from './etat';
+import { prendreToutLeMouvement } from './mount';
+import type { Echelle } from '../geometry/grid';
 import type { Get, Set } from './flowTypes';
 import { equipageApte, inBattleId } from './monde/combatants';
 import { poserLAltitude, shipOfCrew } from './monde/shipPostes';
@@ -707,6 +709,15 @@ export function appareilAuxCommandes(battle: Pick<BattleState, 'combatants'>, ac
   const pilotes = equipageApte(membres).filter((c) => possesses(c, competence, cat));
   return pilotes.length ? { coque, pilotes } : undefined;
 }
+
+/** `c` est-il un aéronef qu'un pilote apte mène de son propre tour (`appareilAuxCommandes`) : il n'en a pas à lui. En mer,
+ *  où l'équipage n'a pas de tour (`isPassengerInBattle`), il garde le sien. DPG 29 l.52 ; LDB 14 l.182 */
+export const estMeneeParSonPilote = (combatants: Combatant[], c: Combatant, merScale: boolean, cat: Catalogue): boolean =>
+  !merScale && appareilAuxCommandes({ combatants }, c, cat)?.coque === c;
+
+/** Ce que mener l'appareil prend à `pilote` : tout son Mouvement du Tour. DPG 29 l.58 */
+export const prendreLeMouvementDuPilote = (battle: BattleState, pilote: Combatant, echelle: Echelle, cat: Catalogue): Pick<BattleState, 'movementUsed' | 'action' | 'preview' | 'reachable'> =>
+  ({ movementUsed: Math.max(1, prendreToutLeMouvement(battle, pilote, echelle, cat).movementUsed), action: null, preview: null, reachable: new Map() });
 
 /** Le Test qui porte l'appareil `coque` de la bataille à `pieds` du sol, par un pilote de `membres`, sur la fenêtre d'une
  *  étape seule ; raté, l'appareil reste où il est. DPG 29 l.21, l.58 */

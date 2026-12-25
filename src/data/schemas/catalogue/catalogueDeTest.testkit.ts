@@ -50,9 +50,9 @@ export const NAVIGATION_DE_TEST = {
     { id: 'navire-fluvial', type: 'tables-de-coque', label: 'Navire fluvial', source: SOURCE_DE_NAVIRE, critiqueAZero: 'toutCoup', comparaisonDesTailles: true },
   ],
   'voies-de-deplacement.json': [
-    { id: 'terrestre', type: 'voies-de-deplacement', label: 'Terrestre', source: SOURCE_DE_NAVIRE, procedure: 'route', decor: decorDeVoie },
-    { id: 'fluvial', type: 'voies-de-deplacement', label: 'Fluviale', source: SOURCE_DE_NAVIRE, procedure: 'fleuve', tableDeCoque: { id: 'navire-fluvial' }, decor: { ...decorDeVoie, equipage: 'barge' } },
-    { id: 'maritime', type: 'voies-de-deplacement', label: 'Maritime', source: SOURCE_DE_NAVIRE, procedure: 'mer', tableDeCoque: { id: 'navire' }, decor: { ...decorDeVoie, equipage: 'navire' } },
+    { id: 'terrestre', type: 'voies-de-deplacement', label: 'Terrestre', source: SOURCE_DE_NAVIRE, procedure: 'route', metresParPoint: 2, decor: decorDeVoie },
+    { id: 'fluvial', type: 'voies-de-deplacement', label: 'Fluviale', source: SOURCE_DE_NAVIRE, procedure: 'fleuve', metresParPoint: 2, tableDeCoque: { id: 'navire-fluvial' }, decor: { ...decorDeVoie, equipage: 'barge' } },
+    { id: 'maritime', type: 'voies-de-deplacement', label: 'Maritime', source: SOURCE_DE_NAVIRE, procedure: 'mer', metresParPoint: 2, tableDeCoque: { id: 'navire' }, decor: { ...decorDeVoie, equipage: 'navire' } },
   ],
 } satisfies LivreDeTest;
 

@@ -73,7 +73,7 @@ const cat = catalogueDeTest({
   'propulsions.json': [...NAVIGATION_DE_TEST['propulsions.json'], propulsion(CHAUFFERIE), propulsion(MEMBRANES)],
   'voies-de-deplacement.json': [
     ...NAVIGATION_DE_TEST['voies-de-deplacement.json'],
-    { id: CIEL, type: 'voies-de-deplacement', label: 'Ciel', source, procedure: 'air', decor: { relief: [], avant: [] } },
+    { id: CIEL, type: 'voies-de-deplacement', label: 'Ciel', source, procedure: 'air', metresParPoint: 1, decor: { relief: [], avant: [] } },
   ],
   'vehicles.json': [
     {

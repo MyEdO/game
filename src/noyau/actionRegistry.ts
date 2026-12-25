@@ -44,6 +44,8 @@ import type {
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
 import { appareilAuxCommandes } from './airVoyageFlow';
+import { appareilAManoeuvre } from './shipManeuver';
+import { estUnAeronef } from '../engine/airNavigation';
 import { entityPickables } from './combatEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
@@ -521,10 +523,10 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return dirigeLibrement(ctx.active, monture, cat) === (ctx.def?.coutAction === 'gratuit') ? ok : no({ motif: 'offreAbsente', action: { id: garanti(ctx.def, ctx.active.id, 'entrée de la monture dirigée').id } });
   },
   'poste-servi': ({ active }) => (active.mannedPoste ? ok : no({ motif: 'noPosteManned' })),
-  /** La barre d'un navire : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
+  /** La barre d'un navire, non d'un aéronef (`appareilAuxCommandes`) : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
   'a-la-barre': (ctx) => {
     const { active, battle } = ctx;
-    const navire = [active, shipOfCrew(battle.combatants, active.id)].some((c) => c && estNavire(c, catalogueDu(ctx)));
+    const navire = [active, shipOfCrew(battle.combatants, active.id)].some((c) => c && estNavire(c, catalogueDu(ctx)) && !estUnAeronef(c.creatureId, catalogueDu(ctx)));
     return navire ? ok : no({ motif: 'notAtHelm' });
   },
   /** L'aéronef que mène l'actif est au sol. DPG 29 l.58 */
@@ -536,6 +538,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'appareil-en-vol': (ctx) => {
     const vol = appareilAuxCommandes(ctx.battle, ctx.active, catalogueDu(ctx));
     return !vol ? no({ motif: 'notAtHelm' }) : vol.coque.altitude ? ok : no({ motif: 'auSol', qui: nomDe(vol.coque) });
+  },
+  /** `appareilAManoeuvre` : DPG 28 l.19. */
+  'appareil-a-manoeuvrer': (ctx) => {
+    const vol = appareilAuxCommandes(ctx.battle, ctx.active, catalogueDu(ctx));
+    return !vol ? no({ motif: 'notAtHelm' }) : appareilAManoeuvre(ctx.battle, vol.coque) ? no({ motif: 'appareilDejaManoeuvre', qui: nomDe(vol.coque) }) : ok;
   },
   /** La coque qui porte l'actif brûle, et il a de quoi l'éteindre (`gestesDExtinction`). EER 014 l.79, l.105 */
   'bord-en-flammes': (ctx) => {

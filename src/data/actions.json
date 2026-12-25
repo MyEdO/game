@@ -1505,6 +1505,32 @@
     "rendu": null
   },
   {
+    "id": "manoeuvre-de-l-appareil",
+    "type": "actions",
+    "label": "Manœuvrer l’appareil",
+    "icon": "action/tenir-la-barre",
+    "surface": "geste-d-etat",
+    "gate": [
+      "appareil-en-vol",
+      "appareil-a-manoeuvrer",
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "manoeuvrerLeNavire",
+    "coutAction": "mouvement",
+    "maison": "Le pilote d’un gyrocoptère tient aussi son canon (DPG 29 l.52) : manœuvrer prend son Mouvement, comme décoller ou se poser (l.58), et lui laisse son Action. Tout aéronef le suit, une seule manœuvre par appareil et par Round. #7421",
+    "rule": {
+      "id": "test-equipage-manoeuvre",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.58, l.52"
+    },
+    "rendu": null
+  },
+  {
     "id": "manoeuvre-du-navire",
     "type": "actions",
     "label": "Manœuvrer",

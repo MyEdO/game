@@ -976,8 +976,8 @@ import { avecLesCapsDuGeste } from './orientation';
 import { capEnCombat, provenanceDesNavires, provenanceDuCoup } from './planDeNavire';
 import { ouvrirLUsure } from './usureDArmure';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
-import { manoeuvrerParLeBarreur, viragesAdmis } from './shipManeuver';
-import { altitudeDuDecollage } from './airVoyageFlow';
+import { distanceMaximaleEnVol, entreeDeManoeuvre, manoeuvrerParLeBarreur, viragesAdmis } from './shipManeuver';
+import { altitudeDuDecollage, appareilAuxCommandes, estMeneeParSonPilote, prendreLeMouvementDuPilote } from './airVoyageFlow';
 import { estUnAeronef } from '../engine/airNavigation';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachineCrew';
@@ -11675,6 +11675,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   // AA 09 l.124 ; #6388
   if (defaireLesCouples(get, set)) verser(drainPendingLog(get, set).map((e) => e.entree));
   if (scene) verser(evacuerLesVehicules(battle, scene, { idNeuf: get().forgerUnId, catalogue: get().catalogue }));
+  if (accorderLOrdreDesAppareils(get, set)) balaye = true;
   // Navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
   // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 15 l.142, l.148
   const balayerLesNavires = (b: BattleState): EntreeDuJournal[] =>
@@ -12088,6 +12089,20 @@ export function rentrerDansLOrdre(battle: BattleState, id: string): void {
   battle.order = insertByInitiative(battle.order, battle.combatants, id);
   battle.baseOrder = insertByInitiative(base, battle.combatants, id);
   if (actif !== undefined) Object.assign(battle, pointeurDeplace(battle, actif, battle.order.indexOf(actif)));
+}
+
+/** Chaque aéronef de la bataille, l'actif excepté, sort de l'ordre du Round quand un pilote apte le mène
+ *  (`estMeneeParSonPilote`), y rentre quand il n'en reste aucun. Rend `true` si l'ordre a changé. DPG 29 l.52 ; LDB 14 l.182 */
+export function accorderLOrdreDesAppareils(get: Get, set: SetFn): boolean {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle?.order.length) return false;
+  const avant = battle.order;
+  for (const c of battle.combatants) {
+    if (c.id === battle.order[battle.turn] || !estUnAeronef(c.creatureId, cat) || isOutOfAction(c, cat)) continue;
+    if (!estMeneeParSonPilote(battle.combatants, c, isMerScene(scene), cat)) rentrerDansLOrdre(battle, c.id);
+    else if (battle.order.includes(c.id)) sortirDeLOrdre(get, set, battle, new Set([c.id]));
+  }
+  return battle.order !== avant;
 }
 
 export function franchirLeTour(get: Get, set: SetFn): void {
@@ -13935,20 +13950,26 @@ function endShipTurn(get: Get, set: SetFn, ship: Combatant, delay?: number): voi
   armerLaSuite(get, set, ship, { kind: 'poursuivre' }, delay ?? beatHold(get, 'enemyAdvance'));
 }
 
-/** Le tour d'une coque que mène l'IA. MDG 13 l.49-75 ; MDG 14 l.128 ; DPG 29 l.21, l.58 */
+/** Le tour d'une coque que mène l'IA (`menerLaCoque`). */
 function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
+  endShipTurn(get, set, ship, menerLaCoque(get, set, ship, ship) ? TEMPO.aimTelegraph : undefined);
+}
+
+/** L'IA mène la coque `ship` au tour de `meneur`, elle-même ou le pilote d'un aéronef : sa bordée, sinon sa manœuvre. Rend
+ *  `true` quand la bordée est partie. MDG 13 l.49-75 ; MDG 14 l.128 ; DPG 29 l.21, l.52-58 */
+function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): boolean {
   const battle = get().battle!;
   const scene = get().scene!;
   const campAdverse = campOf(ship) === 'hostile' ? 'groupe' : 'hostile';
   const cat = get().catalogue;
   const appareil = estUnAeronef(ship.creatureId, cat);
   if (appareil && !ship.altitude) {
-    if (altitudeDuDecollage(ship, cat)) jouerSousLePiloteIA(get, ship, (a) => a.decoller());
-    return endShipTurn(get, set, ship);
+    if (altitudeDuDecollage(ship, cat)) jouerSousLePiloteIA(get, meneur, (a) => a.decoller());
+    return false;
   }
   const surTerre = appareil && !isMerScene(scene);
   const targets = battle.combatants.filter((c) => campOf(c) === campAdverse && (surTerre || isVehicle(c)) && !isOutOfAction(c, cat) && c.pos);
-  if (!ship.pos || !targets.length) return endShipTurn(get, set, ship);
+  if (!ship.pos || !targets.length) return false;
   const target = targets.reduce((a, b) => (distanceDeCombat(scene, ship, b, cat) < distanceDeCombat(scene, ship, a, cat) ? b : a));
   const mpt = sceneMetresPerTile(scene);
   const heading = capEnCombat(get(), ship.id) ?? 'N';
@@ -13957,21 +13978,26 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   // 1) Le bord qui porte (cap courant) est-il armé ET la cible à portée de ses pièces ? → FEU.
   const side = targetArc(heading, vers);
   const bearingRange = Math.max(0, ...bearingPostes(ship, side).map(posteRangeM));
-  if (bearingRange > 0 && distMetres <= bearingRange && get().tirerLaBordee(ship.id, target.id)) {
-    return endShipTurn(get, set, ship, TEMPO.aimTelegraph);
-  }
-  if (estAmarree(battle, ship.id)) return endShipTurn(get, set, ship); // MSRC 14 l.161
-  if (surTerre && !ship.postes?.length) {
-    const equipage = battle.combatants.filter((c) => ship.crewIds?.includes(c.id) && campOf(c) === campOf(ship) && !isOutOfAction(c, cat));
-    const portee = Math.max(0, ...equipage.flatMap((c) => c.weapons.filter((w) => w.type === 'distance').map((w) => porteeDeTir(objetDuNarratif(get().campaignNarratif, cat), c, w, cat) ?? 0)));
-    if (distMetres <= portee) return endShipTurn(get, set, ship);
-  }
+  if (bearingRange > 0 && distMetres <= bearingRange && get().tirerLaBordee(ship.id, target.id)) return true;
+  if (estAmarree(battle, ship.id)) return false; // MSRC 14 l.161
+  const equipage = surTerre ? battle.combatants.filter((c) => ship.crewIds?.includes(c.id) && campOf(c) === campOf(ship) && !isOutOfAction(c, cat)) : [];
+  const porteeDeLEquipage = Math.max(0, ...equipage.flatMap((c) => c.weapons.filter((w) => w.type === 'distance').map((w) => porteeDeTir(objetDuNarratif(get().campaignNarratif, cat), c, w, cat) ?? 0)));
+  if (surTerre && !ship.postes?.length && distMetres <= porteeDeLEquipage) return false;
   // 2) MANŒUVRE : aligner le bord le plus armé (si à portée) ou fermer la distance (hors portée).
   const primary = mostArmedSide(ship);
   const inRange = shipMaxPosteRange(ship) > 0 && distMetres <= shipMaxPosteRange(ship);
   const desired = inRange && primary ? headingToBear(primary, secteurDe(vers)) : secteurDe(vers);
-  manoeuvrerParLeBarreur(get, set, ship.id, shipTurnToward(viragesAdmis(scene, ship.id, get().catalogue), heading, desired));
-  endShipTurn(get, set, ship);
+  const virage = shipTurnToward(viragesAdmis(scene, ship.id, get().catalogue), heading, desired);
+  if (!appareil) {
+    manoeuvrerParLeBarreur(get, set, ship.id, virage);
+    return false;
+  }
+  const { net, gameTime } = get();
+  if (!actionGate(entreeDeManoeuvre(ship, cat), { active: meneur, battle, scene, netMode: net.mode, gameTime, catalogue: cat }).ok) return false;
+  set({ battle: { ...battle, ...prendreLeMouvementDuPilote(battle, meneur, echelleDe(scene), cat) } });
+  const ecart = distMetres - Math.max(shipMaxPosteRange(ship), porteeDeLEquipage);
+  manoeuvrerParLeBarreur(get, set, ship.id, virage, ecart > 0 ? Math.min(porteeEnCases(ecart, mpt) * mpt, distanceMaximaleEnVol(get, ship)) : 0);
+  return false;
 }
 
 /** `c` marche-t-il jusqu'au contact d'une de `cibles`, debout ou `aTerre` (`terrainsFermesA`) ? */
@@ -14028,6 +14054,11 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   if (heroes.length === 0) {
     if (checkBattleOver(get, set)) return;
     if (!ciblesDeStructureIA(get().battle!, enemy, get().catalogue).length) return advanceTurn(get, set);
+  }
+  const vol = isMerScene(scene) ? undefined : appareilAuxCommandes(battle, enemy, get().catalogue);
+  if (vol) {
+    menerLaCoque(get, set, vol.coque, enemy);
+    if (checkBattleOver(get, set) || combatAdvanceBlocked(get()) || !tientLeTour(get().battle!, enemyId)) return;
   }
   // Combat monté (LDB 14 l.175-187) : un PNJ à pied, non Engagé, au Mouvement encore entier, adjacent à une monture
   // libre de son camp, l'enfourche par le geste du joueur (`monterEnSelle`), qui consomme son Mouvement. Le groupe

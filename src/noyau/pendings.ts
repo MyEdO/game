@@ -576,6 +576,9 @@ export interface PendingShipManeuver extends MultiPending<ShipManeuverParticipan
   /** Virage choisi parmi ceux qu'admet la pose du navire (`viragesAdmis`) : >0 tribord, <0 bâbord, 0 tout droit, en
    *  crans d'octant. */
   turnSteps: number;
+  /** La distance choisie par le pilote d'un aéronef, en mètres (`distanceMaximaleEnVol`) ; absente d'un bateau.
+   *  DPG 28 l.19 ; DPG 29 l.54 */
+  distance?: number;
   /** id du rôle essentiel (DR ×2) — lu du type de Test 'manoeuvre'. */
   essentialRoleId?: string;
   /** Manque de bras global (MDG 14 l.55) : −2 DR/tranche de 10 % manquant + plafond Succès Minime. */

@@ -175,6 +175,8 @@ export interface ReglagesDuJet {
   manoeuvreDuNavire: {
     /** MDG 13 ; crans d'octant, un des `viragesAdmis`. */
     virage: number;
+    /** En mètres, de 0 à `distanceMaximaleEnVol`. DPG 28 l.19 ; DPG 29 l.54 */
+    distance: number;
   };
   enfoncerLaPorte: {
     /** EDO 11 l.93 ; `null` : à mains nues. */
@@ -294,7 +296,7 @@ export const REGLAGES_DU_JET = {
   chansonDeMarin: { chanson: avant },
   test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
-  manoeuvreDuNavire: { virage: horsDuJet },
+  manoeuvreDuNavire: { virage: horsDuJet, distance: { ...avant, offre: (s) => (s.pendingShipManeuver?.distance === undefined ? 'nonOffert' : null) } },
   enfoncerLaPorte: { arme: { ...avant, portee: 'rangee' } },
 } as const satisfies { [F in FluxRegle]: { [K in ReglageDu<F>]: DeclarationDuReglage } };
 
