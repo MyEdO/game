@@ -16,18 +16,20 @@ import type { Combatant, ItemInstance } from './types';
 type OpDAttenuation = Extract<OpPassive, { op: 'mitigateIncoming' }>;
 type Mode = OpDAttenuation['mode'];
 
-/** Une atténuation de mode `M`, et l'objet porté qui la donne (absent : un Trait). */
+/** Une atténuation de mode `M`, et l'objet porté qui la donne (absent : un Trait ou une aura). */
 export interface Attenuation<M extends Mode> {
   op: Extract<OpDAttenuation, { mode: M }>;
   objet?: ItemInstance;
 }
 
-/** Les atténuations de mode `mode` que portent les Traits et les objets portés ou tenus de `c`. */
+/** Les atténuations de mode `mode` que portent les Traits et les objets portés ou tenus de `c`, ou que projettent sur lui les auras
+ *  subies (`passifsProjetes`). MDG 10 l.278 */
 export function attenuationsSubies<M extends Mode>(c: Combatant, mode: M, cat: Catalogue = catalogueDuProcessus()): Attenuation<M>[] {
   const estDuMode = (op: OpPassive): op is Extract<OpDAttenuation, { mode: M }> => op.op === 'mitigateIncoming' && op.mode === mode;
   return [
     ...(c.traits ?? []).flatMap((t) => (entreeDe('traits', t.id, cat)?.passive ?? []).filter(estDuMode).map((op) => ({ op }))),
     ...passifsDesObjetsPortes(c, cat).flatMap(({ objet, ops }) => ops.filter(estDuMode).map((op) => ({ op, objet }))),
+    ...(c.passifsProjetes ?? []).flatMap(({ op }) => (estDuMode(op) ? [{ op }] : [])),
   ];
 }
 

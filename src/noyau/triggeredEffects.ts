@@ -146,6 +146,7 @@ import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView, sortsDesEtatsDe } from '../engine/actorView';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { invocationsEnScene } from './summonFlow';
 import {
   ancreDuDeclencheur,
   applyTriggeredTestBranch,
@@ -420,15 +421,15 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   if (on === 'soi') return { cibles: [actor] };
   if (on === 'victime') return { cibles: victim ? [victim] : [] };
   if (on === 'maitre') return { cibles: possessionEnJeu(get(), actor.id) ? autresDuLien(get(), actor) : [] };
-  const battle = get().battle;
+  const { battle } = get();
+  if (on === 'invocation') { // LSS 55 l.49 ; ADE3 64 l.27
+    return { cibles: [...(battle?.combatants ?? []), ...invocationsEnScene(get())].filter((c) => c.summon?.byId === actor.id && (source?.kind === 'sort' || source?.kind === 'priere') && c.summon.spellId === source.id) };
+  }
   if (!battle) return { cibles: [] };
   if (on === 'cavalier') return { cibles: battle.combatants.filter((c) => c.id === actor.riderId) };
   if (on === 'empoigne') { // les adversaires EMPOIGNÉS par le porteur (`grapplingWith`) — la victime absorbée
     const held = new Set(actor.grapplingWith ?? []);
     return { cibles: battle.combatants.filter((c) => held.has(c.id)) };
-  }
-  if (on === 'invocation') { // LSS 55 l.49
-    return { cibles: battle.combatants.filter((c) => c.summon?.byId === actor.id && source?.kind === 'sort' && c.summon.spellId === source.id) };
   }
   if (on === 'temoins') {
     const { scene } = get();

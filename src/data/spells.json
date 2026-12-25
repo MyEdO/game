@@ -33325,8 +33325,16 @@
     "subType": "Manann",
     "cn": null,
     "range": {
-      "kind": "special",
-      "text": "(Sociabilité) mètres × 10"
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "sociabilite"
+          },
+          "factor": 10
+        }
+      },
+      "unit": "m"
     },
     "target": {
       "kind": "special",
@@ -33387,8 +33395,7 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "special",
-      "text": "Un navire"
+      "kind": "navire"
     },
     "duration": {
       "kind": "clock",
@@ -33421,8 +33428,27 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Bénédiction de l'albatros : Tant que l'albatros est présent, le navire ne peut pas couler, quelle que soit la quantité de Dégâts qu'il subit."
+                "op": "conditionWard",
+                "etats": [
+                  "naufrage"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "summon",
+                "creature": {
+                  "id": "albatros-de-manann"
+                },
+                "count": 1,
+                "camp": "lanceur"
               },
               {
                 "op": "narrative",
@@ -33521,12 +33547,19 @@
     "subType": "Manann",
     "cn": null,
     "range": {
-      "kind": "special",
-      "text": "(Sociabilité) mètres × 10"
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "sociabilite"
+          },
+          "factor": 10
+        }
+      },
+      "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Un navire"
+      "kind": "navire"
     },
     "duration": {
       "kind": "rounds",
@@ -33558,8 +33591,15 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Contre-courants : Le bateau subit –1 M et –1 DR sur sa caractéristique Man."
+                "op": "moveMod",
+                "mod": -1
+              },
+              {
+                "op": "skillDRBonus",
+                "testType": {
+                  "id": "manoeuvre"
+                },
+                "bonus": -1
               }
             ]
           }
@@ -33580,12 +33620,19 @@
     "subType": "Manann",
     "cn": null,
     "range": {
-      "kind": "special",
-      "text": "(Sociabilité) mètres × 10"
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "sociabilite"
+          },
+          "factor": 10
+        }
+      },
+      "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Un navire"
+      "kind": "navire"
     },
     "duration": {
       "kind": "rounds",
@@ -33617,8 +33664,30 @@
             "on": "target",
             "ops": [
               {
+                "op": "aura",
+                "rangeMeters": 0,
+                "affects": "allies",
+                "groupes": [
+                  "chaos",
+                  "cultiste",
+                  "mutants",
+                  "stromfelsien",
+                  "peau-verte",
+                  "skaven",
+                  "homme-bete",
+                  "demon"
+                ],
+                "passive": [
+                  {
+                    "op": "mitigateIncoming",
+                    "mode": "degats",
+                    "amount": -2
+                  }
+                ]
+              },
+              {
                 "op": "narrative",
-                "text": "Malédiction de la mer : Si l'équipage du navire ciblé est composé d'êtres qui ne méritent pas le respect de Manann (des suivants du Chaos, des adorateurs de Stromfels, des orcs et des gobelins, des skavens ou des membres d'équipage dont le score d'Humeur de Manann est négatif), il subit une malédiction. Ajoutez 2 aux Dégâts de tous les coups reçus par l'équipage tant que le Miracle fait effet."
+                "text": "Malédiction de la mer : des membres d'équipage dont le score d'Humeur de Manann est négatif"
               }
             ]
           }
@@ -33629,7 +33698,8 @@
       "book": "mer-des-griffes",
       "page": 87
     },
-    "family": "invocation"
+    "family": "invocation",
+    "maison": "Valeur maison : les suivants du Chaos sont les membres des Groupes Chaos, Cultiste, Mutants, Homme-bête et Démon (MDG 10 l.278), #6255."
   },
   {
     "id": "navigation-benie",
@@ -33642,8 +33712,7 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "special",
-      "text": "Un navire"
+      "kind": "navire"
     },
     "duration": {
       "kind": "instant"
@@ -33669,7 +33738,29 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "humeur-de-manann"
+                },
+                "delta": {
+                  "sign": 1,
+                  "dice": {
+                    "n": 2,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
             "ops": [
               {
                 "op": "narrative",
@@ -33677,7 +33768,7 @@
               },
               {
                 "op": "narrative",
-                "text": "Navigation bénie : Son Humeur s'améliore de 2d10, –1 par Point de Péché que vous avez actuellement."
+                "text": "Navigation bénie : –1 par Point de Péché que vous avez actuellement."
               }
             ]
           }
@@ -33698,12 +33789,20 @@
     "subType": "Manann",
     "cn": null,
     "range": {
-      "kind": "special",
-      "text": "(Sociabilité) mètres × 10"
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "sociabilite"
+          },
+          "factor": 10
+        }
+      },
+      "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Une créature possédant le Trait Aquatique (voir page 90 du Compagnon de Mort sur le Reik) ou le Trait Créature marine (voir page 140)"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
       "kind": "rounds",
@@ -33735,8 +33834,55 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Repousser une créature marine : Pendant toute la durée du Miracle, la créature n'effectue aucune action hostile si elle ne subit ni Dégâts ni États nuisibles."
+                "op": "restriction",
+                "gating": {
+                  "interdit": [
+                    "all"
+                  ]
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onWoundLoss",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "repousser-une-creature-marine"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onGainCondition",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "repousser-une-creature-marine"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -33747,7 +33893,28 @@
       "book": "mer-des-griffes",
       "page": 87
     },
-    "family": "invocation"
+    "family": "invocation",
+    "conditionDeLancement": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "has",
+          "who": "target",
+          "what": "trait",
+          "ref": {
+            "id": "aquatique"
+          }
+        },
+        {
+          "kind": "has",
+          "who": "target",
+          "what": "trait",
+          "ref": {
+            "id": "creature-marine"
+          }
+        }
+      ]
+    }
   },
   {
     "id": "respiration-aquatique",
@@ -33911,8 +34078,14 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Flairer le sang : Vous pouvez suivre la piste du blessé sur la terre comme sur l'eau en réussissant un Test de **Pistage Facile (+40)**."
+                "op": "testMod",
+                "amount": 40,
+                "skills": [
+                  {
+                    "id": "pistage"
+                  }
+                ],
+                "contexte": "pisteDeBlesse"
               }
             ]
           }
@@ -33933,12 +34106,20 @@
     "subType": "Stromfels",
     "cn": null,
     "range": {
-      "kind": "special",
-      "text": "(Force) mètres × 10"
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "force"
+          },
+          "factor": 10
+        }
+      },
+      "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
       "kind": "instant"
@@ -33967,8 +34148,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Lame de fond : La vague est considérée comme ayant un IC de 15 (voir *Indice de Collision* page 111)."
+                "op": "wounds",
+                "amount": 15,
+                "ignoreTB": false,
+                "ignoreAP": false
               }
             ]
           }
@@ -33979,7 +34162,28 @@
       "book": "mer-des-griffes",
       "page": 91
     },
-    "family": "invocation"
+    "family": "invocation",
+    "conditionDeLancement": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "terrain",
+          "who": "target",
+          "est": [
+            "eau"
+          ]
+        },
+        {
+          "kind": "milieu",
+          "est": [
+            "mer",
+            "lac",
+            "riviere",
+            "regions-cotieres"
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "mal-de-mer",
@@ -34110,12 +34314,28 @@
     "subType": "Stromfels",
     "cn": null,
     "range": {
-      "kind": "special",
-      "text": "(Force) mètres × 10"
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "force"
+          },
+          "factor": 10
+        }
+      },
+      "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "1 navire avec au moins un Indice de Voie d'eau"
+      "kind": "navire",
+      "affects": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "condition": "voie-d-eau"
+        },
+        "op": ">=",
+        "value": 1
+      }
     },
     "duration": {
       "kind": "instant"
@@ -34144,8 +34364,15 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Sacrifice à Stromfels : Doublez l'Indice de Voie d'eau du navire ciblé (voir page 117)."
+                "op": "condition",
+                "id": {
+                  "id": "voie-d-eau"
+                },
+                "value": {
+                  "surLaCible": {
+                    "condition": "voie-d-eau"
+                  }
+                }
               }
             ]
           }
@@ -34166,12 +34393,19 @@
     "subType": "Stromfels",
     "cn": null,
     "range": {
-      "kind": "special",
-      "text": "(Force) mètres × 10"
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "force"
+          },
+          "factor": 10
+        }
+      },
+      "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "1 navire"
+      "kind": "navire"
     },
     "duration": {
       "kind": "clock",
@@ -34204,8 +34438,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Vents de tempête : Augmentez l'intensité du vent d'un cran pendant toute la durée du Miracle (voir page 107). La direction du vent n'est pas affectée."
+                "op": "vent",
+                "cran": 1
               }
             ]
           }
@@ -34226,12 +34460,19 @@
     "subType": "Vie",
     "cn": 8,
     "range": {
-      "kind": "special",
-      "text": "(Force Mentale) mètres × 10"
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "force-mentale"
+          },
+          "factor": 10
+        }
+      },
+      "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Un navire"
+      "kind": "navire"
     },
     "duration": {
       "kind": "clock",
@@ -34264,8 +34505,15 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Bourbier vivant : Tant qu'il est pris dans le bourbier, le bateau subit -2 à sa Caractéristique de Mouvement et ajuste sa Caractéristique de Manœuvre de -3 DR."
+                "op": "moveMod",
+                "mod": -2
+              },
+              {
+                "op": "skillDRBonus",
+                "testType": {
+                  "id": "manoeuvre"
+                },
+                "bonus": -3
               },
               {
                 "op": "narrative",
@@ -34351,8 +34599,16 @@
     "subType": "Vie",
     "cn": 6,
     "range": {
-      "kind": "special",
-      "text": "(Force Mentale) mètres × 10"
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "force-mentale"
+          },
+          "factor": 10
+        }
+      },
+      "unit": "m"
     },
     "target": {
       "kind": "special",
@@ -34480,8 +34736,20 @@
       "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "ZdE (Bonus de Force Mentale) milles"
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 1852
+        }
+      },
+      "affects": {
+        "kind": "navire",
+        "who": "target"
+      }
     },
     "duration": {
       "kind": "clock",
@@ -34514,8 +34782,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Mer d'huile : L'effet Calme plat du tableau Effet du vent (voir page 107) s'applique pendant toute la durée du Sort."
+                "op": "vent",
+                "force": {
+                  "id": "calme-plat"
+                }
               }
             ]
           }
@@ -34529,7 +34799,8 @@
     "family": "arcane",
     "domainId": {
       "id": "cieux"
-    }
+    },
+    "maison": "Valeur maison : le mille est le mille marin de 1 852 m, #6255."
   },
   {
     "id": "solution-de-tir-optimal-de-niezlib",
@@ -34546,8 +34817,7 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Un navire"
+      "kind": "navire"
     },
     "duration": {
       "kind": "rounds",
@@ -34577,8 +34847,11 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Solution de tir optimal de Niezlib : Pendant toute la durée du Sort, les Tests effectués pour tirer avec un canon bénéficient de +1 DR."
+                "op": "skillDRBonus",
+                "testType": {
+                  "id": "batterie"
+                },
+                "bonus": 1
               }
             ]
           }
@@ -68521,28 +68794,65 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "You may change an item's Availability by one level (Common becomes Scarce, Exotic becomes Rare, etc.) to affect its Bartering Ratio"
+      "kind": "test",
+      "test": {
+        "jeteur": "auteur",
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "difficile"
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "reussite": {
+        "kind": "choix",
+        "invite": "Quelle disponibilité changer ?",
+        "options": [
+          {
+            "id": "abondance",
+            "label": "Un article à acquérir devient plus courant",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "disponibiliteAuTroc",
+                    "crans": -1
+                  }
+                ]
               }
-            ]
+            }
+          },
+          {
+            "id": "penurie",
+            "label": "Un bien à céder devient plus rare",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "disponibiliteAuTroc",
+                    "crans": 1
+                  }
+                ]
+              }
+            }
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 47,
       "note": "ADE3 34 l.39"
-    }
+    },
+    "maison": "Valeur maison : le Test de Ragot Difficile (−10) se joue à l’invocation (ADE3 34 l.47), #6255."
   },
   {
     "id": "ruissellement",
@@ -68595,8 +68905,22 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "A successful **Charm** Test while speaking to people of lower Status gains +1 SL for every SL of the Pray Test to invoke this Miracle."
+                "op": "testMod",
+                "amount": {
+                  "sl": "incantation"
+                },
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "charme"
+                  }
+                ],
+                "quand": {
+                  "kind": "ecartAvecLInterlocuteur",
+                  "ecart": "statut",
+                  "op": ">=",
+                  "value": 1
+                }
               }
             ]
           }
@@ -68646,28 +68970,139 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+      "kind": "si",
+      "condition": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "chance"
+        },
+        "op": ">=",
+        "value": 1
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "characteristic": "sociabilite",
+          "difficulty": "intermediaire",
+          "menace": "magie",
+          "opposed": {
+            "attacker": "sociabilite",
+            "attackerSkill": {
+              "id": "priere"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
               {
-                "op": "narrative",
-                "text": "You may spend 1 point of the target's Fortune as though it were your own. However, they may choose to contest this by making a **Challenging (+0) Fellowship** Test against your SL."
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 4
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "caster",
+                  "field": "chance"
+                },
+                "op": ">=",
+                "value": 1
+              }
+            ]
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Retourner le revers de fortune ?",
+            "options": [
+              {
+                "id": "prendre",
+                "label": "Prendre 1 Point de Chance au prêtre",
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "gainResource",
+                            "resource": "fortune",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "gainResource",
+                            "resource": "fortune",
+                            "amount": -1
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "laisser",
+                "label": "Garder le sien"
               }
             ]
           }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "gainResource",
+                    "resource": "fortune",
+                    "amount": -1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "gainResource",
+                    "resource": "fortune",
+                    "amount": 1
+                  }
+                ]
+              }
+            }
+          ]
         }
-      ]
+      }
     },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 47,
       "note": "ADE3 34 l.57"
-    }
+    },
+    "maison": "Valeur maison : contester la Prière est un Test opposé à la Prière du prêtre (ADE3 34 l.65), #6255."
   },
   {
     "id": "purete-absolue",
@@ -68759,6 +69194,24 @@
                 "ref": {
                   "id": "magie-mineure"
                 }
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "peche"
+                },
+                "op": ">",
+                "value": 0
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "corruption"
+                },
+                "op": ">",
+                "value": 0
               }
             ]
           },
@@ -68781,19 +69234,6 @@
                 }
               ]
             }
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "any Sin or Corruption points"
-              }
-            ]
           }
         }
       ]
@@ -69088,11 +69528,36 @@
             "on": "target",
             "ops": [
               {
+                "op": "tempsSuspendu"
+              },
+              {
                 "op": "loseTurn"
               },
               {
-                "op": "narrative",
-                "text": "anything affected by the passing of time (falling objects, missiles, injuries, Conditions, etc.) will pause until the end of the Duration."
+                "op": "moveScale",
+                "num": 0,
+                "den": 1
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onRoundStart",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "loseTurn"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -69157,12 +69622,23 @@
             "on": "target",
             "ops": [
               {
+                "op": "dissiperLesMalefices",
+                "portee": "tous"
+              },
+              {
                 "op": "castPenalty",
                 "blocked": true
               },
               {
+                "op": "augmentWeapon",
+                "suppressEnchants": true,
+                "removeQualities": [
+                  "magique"
+                ]
+              },
+              {
                 "op": "narrative",
-                "text": "all magic is dispelled, magic items temporarily lose their magical qualities"
+                "text": "magic items temporarily lose their magical qualities"
               }
             ]
           }
@@ -69247,6 +69723,18 @@
       "span": "radius",
       "meters": {
         "bonusOf": "sociabilite"
+      },
+      "excludesCaster": true,
+      "affects": {
+        "kind": "not",
+        "of": {
+          "kind": "has",
+          "who": "target",
+          "what": "trait",
+          "ref": {
+            "id": "bestial"
+          }
+        }
       }
     },
     "duration": {
@@ -69308,7 +69796,8 @@
       "book": "archives-de-l-empire-3",
       "page": 74,
       "note": "ADE3 64 l.13"
-    }
+    },
+    "maison": "Valeur maison : une créature humanoïde est ici toute créature sans le Trait Bestial, et la prêtresse, qui honore Rhya, s’excepte (ADE3 64 l.19), #6255."
   },
   {
     "id": "domination-de-rhya",
@@ -69352,11 +69841,110 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "If the Miracle is successful, the spirit appears and will complete one task in the name of Rhya."
+                "op": "summon",
+                "creature": {
+                  "id": "esprit-des-bois"
+                },
+                "count": 1,
+                "camp": "lanceur"
+              },
+              {
+                "op": "effetsDeclenches",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onHorloge",
+                    "tousLes": {
+                      "minutes": 1
+                    },
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "time",
+                            "window": {
+                              "afterHour": 5,
+                              "beforeHour": 5,
+                              "beforeMinute": 1
+                            }
+                          },
+                          {
+                            "kind": "time",
+                            "window": {
+                              "afterHour": 22,
+                              "beforeHour": 22,
+                              "beforeMinute": 1
+                            }
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "banish"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onHorloge",
+                    "tousLes": {
+                      "minutes": 1
+                    },
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "time",
+                            "window": {
+                              "afterHour": 5,
+                              "beforeHour": 5,
+                              "beforeMinute": 1
+                            }
+                          },
+                          {
+                            "kind": "time",
+                            "window": {
+                              "afterHour": 22,
+                              "beforeHour": 22,
+                              "beforeMinute": 1
+                            }
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "domination-de-rhya"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -69367,7 +69955,8 @@
       "book": "archives-de-l-empire-3",
       "page": 74,
       "note": "ADE3 64 l.23"
-    }
+    },
+    "maison": "Valeur maison : l’esprit de la nature a la fiche de l’Esprit des bois (Salzenmund 59), et le soleil se lève à 5 h et se couche à 22 h (`NIGHT_WINDOW`), #6255."
   },
   {
     "id": "troupeau-de-rhya",
@@ -69385,8 +69974,20 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "sociabilite"
+      },
+      "affects": {
+        "kind": "has",
+        "who": "target",
+        "what": "group",
+        "ref": {
+          "id": "animaux-domestiques"
+        }
+      },
+      "maison": "Valeur maison : le troupeau tient dans un rayon de (Bonus de Sociabilité) mètres (ADE3 64 l.35), #6255."
     },
     "duration": {
       "kind": "rounds",
@@ -69418,8 +70019,21 @@
             "on": "target",
             "ops": [
               {
+                "op": "allegeance",
+                "conduite": "lanceur"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
                 "op": "narrative",
-                "text": "A flock, herd, or pack of domesticated animals submits to your will, answering ancient commands heard by their ancestors."
+                "text": "You can sense the mood of the animals and see through their eyes."
               }
             ]
           }
@@ -69466,28 +70080,125 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
+      "kind": "si",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "bestial"
+            }
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "animaux-sauvages"
+            }
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "corruption"
+              }
+            }
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "size"
+            },
+            "op": "<=",
+            "value": 4
+          }
+        ]
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "jeteur": "auteur",
+          "skill": {
+            "id": "emprise-sur-les-animaux"
+          },
+          "difficulty": "accessible"
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "reussite": {
           "kind": "effet",
           "effet": {
             "type": "ops",
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Take an **Average (+20) Charm Animal** Test to domesticate any uncorrupted, wild animal of Large Size or smaller."
+                "op": "restriction",
+                "gating": {
+                  "interdit": [
+                    "all"
+                  ]
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onHorloge",
+                    "tousLes": {
+                      "minutes": 1
+                    },
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "time",
+                        "window": {
+                          "afterHour": 22,
+                          "beforeHour": 22,
+                          "beforeMinute": 1
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "apprivoisement-de-rhya"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
         }
-      ]
+      }
     },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 74,
       "note": "ADE3 64 l.41"
-    }
+    },
+    "maison": "Valeur maison : la bête docile n’attaque personne, et le soleil se couche à 22 h (`NIGHT_WINDOW`) (ADE3 64 l.47), #6255."
   },
   {
     "id": "rage-de-rhya",
@@ -69563,10 +70274,19 @@
                 "op": "charDRBonus",
                 "characteristic": "endurance",
                 "bonus": 2
-              },
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
               {
                 "op": "narrative",
-                "text": "This Miracle can be cast only when you are defending children or a home or farmstead occupied by its inhabitants."
+                "text": "This Miracle can be cast only when you are defending children"
               }
             ]
           }
@@ -69577,7 +70297,15 @@
       "book": "archives-de-l-empire-3",
       "page": 74,
       "note": "ADE3 64 l.49"
-    }
+    },
+    "conditionDeLancement": {
+      "kind": "milieu",
+      "est": [
+        "village",
+        "ville"
+      ]
+    },
+    "maison": "Valeur maison : un foyer ou une ferme qu’occupent ses habitants se défend au village ou en ville (ADE3 64 l.55), #6255."
   },
   {
     "id": "dague-de-l-art",
@@ -69632,11 +70360,56 @@
                 "plusBF": true,
                 "qualities": [
                   "magique"
+                ],
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "trait",
+                            "ref": {
+                              "id": "ethere"
+                            }
+                          },
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "trait",
+                            "ref": {
+                              "id": "corruption"
+                            }
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": 6,
+                              "ignoreTB": true,
+                              "ignoreAP": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
                 ]
               },
               {
                 "op": "narrative",
-                "text": "It inflicts Damage of SB + 8 to these foes. You can retain the Dagger of the Art after the duration ends by passing a **Challenging (+0) Channelling** Test each round thereafter."
+                "text": "You can retain the Dagger of the Art after the duration ends by passing a **Challenging (+0) Channelling** Test each round thereafter."
               }
             ]
           }
@@ -69661,16 +70434,17 @@
     },
     "cn": 9,
     "range": {
-      "kind": "special",
-      "text": "Voir texte"
+      "kind": "touch"
     },
     "target": {
-      "kind": "special",
-      "text": "Voir texte"
+      "kind": "area",
+      "span": "radius",
+      "meters": 100
     },
     "duration": {
-      "kind": "special",
-      "text": "1 mois"
+      "kind": "clock",
+      "value": 1,
+      "unit": "months"
     },
     "descRef": {
       "book": "archives-de-l-empire-3",
@@ -69687,19 +70461,392 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Contre quelles créatures dresser le Pieu ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "If any creature matching your chosen type draws within 100 yards, they must make a **Challenging (+0) Cool** Test or receive a *Broken* Condition."
-              }
-            ]
+          "id": "hommes-betes",
+          "label": "Les Hommes-bêtes",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "homme-bete"
+                    }
+                  },
+                  "franchit": "entree",
+                  "onCross": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "brise"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "demons",
+          "label": "Les Démons",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "demon"
+                    }
+                  },
+                  "franchit": "entree",
+                  "onCross": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "brise"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "peaux-vertes",
+          "label": "Les Orques et les Gobelins",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "peau-verte"
+                    }
+                  },
+                  "franchit": "entree",
+                  "onCross": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "brise"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "ogres",
+          "label": "Les Ogres",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "ogre"
+                    }
+                  },
+                  "franchit": "entree",
+                  "onCross": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "brise"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "fimirs",
+          "label": "Les Fimirs",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "fimir"
+                    }
+                  },
+                  "franchit": "entree",
+                  "onCross": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "brise"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "trolls",
+          "label": "Les Trolls",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "trolls"
+                    }
+                  },
+                  "franchit": "entree",
+                  "onCross": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "brise"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "morts-vivants",
+          "label": "Les Morts-vivants",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  },
+                  "franchit": "entree",
+                  "onCross": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "brise"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -69759,8 +70906,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "The target ignores all *Fatigued* Conditions for the duration."
+                "op": "ignoreStatePenalties",
+                "etats": [
+                  "extenue"
+                ]
               }
             ]
           }
@@ -69788,8 +70937,8 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
       "kind": "special",
@@ -69819,8 +70968,60 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "If someone drinks the philtre, it causes them to fall in love with the first person they would find romantically appealing, if any at all."
+                "op": "grantPsychTrait",
+                "psychType": {
+                  "id": "amour"
+                },
+                "envers": "personneChoisie",
+                "durationHours": 24
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onHorloge",
+                    "tousLes": {
+                      "minutes": 1
+                    },
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "time",
+                        "window": {
+                          "afterHour": 0,
+                          "beforeHour": 0,
+                          "beforeMinute": 1
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "lien-d-amour"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -69848,12 +71049,20 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
-      "kind": "special",
-      "text": "1 semaine + 1 semaine par DR"
+      "kind": "clock",
+      "value": {
+        "sum": [
+          1,
+          {
+            "sl": true
+          }
+        ]
+      },
+      "unit": "weeks"
     },
     "descRef": {
       "book": "archives-de-l-empire-3",
@@ -69879,16 +71088,48 @@
             "on": "target",
             "ops": [
               {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "calme"
+                  }
+                ],
+                "menace": "magie"
+              },
+              {
+                "op": "testMod",
+                "amount": 1,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "calme"
+                  }
+                ],
+                "contexte": "psych",
+                "psych": [
+                  "peur",
+                  "terreur"
+                ],
+                "groupes": [
+                  "mort-vivant",
+                  "demon"
+                ]
+              },
+              {
                 "op": "diseaseTestMod",
                 "amount": 10
               },
               {
-                "op": "narrative",
-                "text": "they benefit from +1 SL to any Cool Tests they make to resist supernatural effects, including *Fear and Terror* caused by Undead creatures and Daemons."
-              },
-              {
-                "op": "narrative",
-                "text": "or suffering from *Poisoned* Conditions."
+                "op": "testMod",
+                "amount": 10,
+                "skills": [
+                  {
+                    "id": "resistance"
+                  }
+                ],
+                "menace": "poison"
               }
             ]
           }
@@ -69954,8 +71195,22 @@
                 "dissipation": true
               },
               {
+                "op": "testMod",
+                "amount": 2,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "discretion"
+                  }
+                ],
+                "groupes": [
+                  "demon",
+                  "morts-vivants-etheres"
+                ]
+              },
+              {
                 "op": "narrative",
-                "text": "Those with the *Magical Sense* Talent notice nothing strange about you, and you gain a bonus of +2 SL to any Stealth Tests you make to hide from Daemons, spirits, and ethereal creatures."
+                "text": "Those with the *Magical Sense* Talent notice nothing strange about you"
               }
             ]
           }
@@ -70297,8 +71552,67 @@
                   "bonus": -2
                 },
                 {
-                  "op": "narrative",
-                  "text": "the target suffers –2 SL to any Language (Magick) or Channelling Tests made to cast spells from the Lores of Witchcraft, Necromancy, Daemonology, or any Chaos Lore for the duration."
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "langue",
+                    "spec": "magick"
+                  },
+                  "domaine": {
+                    "id": "ruine"
+                  },
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "langue",
+                    "spec": "magick"
+                  },
+                  "domaine": {
+                    "id": "peste"
+                  },
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "langue",
+                    "spec": "magick"
+                  },
+                  "domaine": {
+                    "id": "ruse"
+                  },
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "focalisation"
+                  },
+                  "domaine": {
+                    "id": "ruine"
+                  },
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "focalisation"
+                  },
+                  "domaine": {
+                    "id": "peste"
+                  },
+                  "bonus": -2
+                },
+                {
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "focalisation"
+                  },
+                  "domaine": {
+                    "id": "ruse"
+                  },
+                  "bonus": -2
                 }
               ]
             }
@@ -71289,10 +72603,31 @@
                 "vers": {
                   "id": "haine"
                 }
-              },
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
               {
-                "op": "narrative",
-                "text": "this spell often also draws malicious spirits from the surrounding area"
+                "op": "summon",
+                "creature": {
+                  "id": "fantome"
+                },
+                "camp": "adverse",
+                "count": {
+                  "parTranche": 6,
+                  "of": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  }
+                }
               }
             ]
           }
@@ -71303,7 +72638,8 @@
       "book": "reikland-miscellanea",
       "page": 119,
       "note": "RM 48 l.9"
-    }
+    },
+    "maison": "Valeur maison : « often » vaut 6 et plus sur 1d10, et l’esprit malveillant a la fiche du Fantôme (RM 48 l.21), #6255."
   },
   {
     "id": "rebouteux",
@@ -71450,8 +72786,8 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "count",
-      "n": 1
+      "kind": "special",
+      "text": "Un champ"
     },
     "duration": {
       "kind": "instant"
@@ -71477,11 +72813,15 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Regardless of inclement weather, pests, barren earth or other mitigating circumstances, the harvest is guaranteed to be at least average for the field in question."
+                "op": "poserLaTerre",
+                "terre": "garantie",
+                "duree": {
+                  "n": 1,
+                  "unite": "saisons"
+                }
               }
             ]
           }
@@ -71492,7 +72832,8 @@
       "book": "reikland-miscellanea",
       "page": 120,
       "note": "RM 48 l.55"
-    }
+    },
+    "maison": "Valeur maison : la moisson garantie est celle de la saison prochaine (RM 48 l.67), #6255."
   },
   {
     "id": "quete-de-l-entrave",
