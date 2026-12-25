@@ -2,12 +2,12 @@
  * Migration #6255 — une chute, une arme contondante et une hache disent le Type de leurs Dégâts.
  *
  * GESTE, une entrée ou un champ absent se pose, un champ présent demeure : les Types `chute`, `contondant` et `hache` de
- * `damage-types.json` ; `degatsDeChute.typeDeDegats` de la règle `chute`, variante comprise ; `typesDeDegats` des armes ci-dessous,
+ * `damage-types.json`, chacun avec son premier porteur ; `degatsDeChute.typeDeDegats` de la règle `chute`, variante comprise ; `typesDeDegats` des armes ci-dessous,
  * valeur maison (une arme à lame n'écrase pas). LDB 15 l.80 ; CRB 037 l.45 ; VDM 06 l.315, l.484.
  *
  * ENTRÉES : `src/data/{damage-types,regles,trappings}.json`.
  *
- * GARDE D'ENTRÉE : un fichier hors de son formatage, ou une arme absente : ARRÊT nominatif (exit 1), AUCUNE écriture.
+ * GARDE D'ENTRÉE : un fichier hors de son formatage : ARRÊT nominatif (exit 1), AUCUNE écriture. Une entrée retirée depuis se passe.
  * IDEMPOTENT : rejouée sur l'arbre migré, 0 geste, rien ne s'écrit.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -42,17 +42,20 @@ const lire = (nom) => {
 };
 const [types, regles, armes] = ['damage-types', 'regles', 'trappings'].map(lire);
 
-types.doc.push(...TYPES.filter((t) => !types.doc.some((x) => x.id === t.id)));
+const employes = new Set();
 const chute = regles.doc.find((r) => r.id === 'chute');
-if (!chute) arrets.push('regles.json : `chute` absente');
 for (const porteur of chute ? [chute, ...(chute.variants ?? [])] : []) {
-  if (porteur.degatsDeChute) porteur.degatsDeChute.typeDeDegats ??= { id: 'chute' };
+  if (!porteur.degatsDeChute || porteur.degatsDeChute.typeDeDegats) continue;
+  porteur.degatsDeChute.typeDeDegats = { id: 'chute' };
+  employes.add('chute');
 }
 for (const [type, ids] of Object.entries(ARMES)) for (const id of ids) {
   const arme = armes.doc.find((t) => t.id === id);
-  if (!arme) arrets.push(`trappings.json : « ${id} » absente`);
-  else arme.typesDeDegats ??= [type];
+  if (!arme || arme.typesDeDegats) continue;
+  arme.typesDeDegats = [type];
+  employes.add(type);
 }
+types.doc.push(...TYPES.filter((t) => employes.has(t.id) && !types.doc.some((x) => x.id === t.id)));
 if (arrets.length) {
   console.error(`ARRÊT — ${arrets.length} anomalie(s), AUCUNE écriture :`);
   for (const a of arrets) console.error(`  ${a}`);
