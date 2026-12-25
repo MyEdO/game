@@ -5362,7 +5362,7 @@ const CLASSES_DES_RANGEES = ['opsDuWalkerDeCombat', 'poussees', 'teleportations'
 function opsAuRegimeDuConteneur(regimes: Regimes): Readonly<Record<string, z.ZodType>> {
   const navire = regimes.opsDuNavire === 'admis';
   const admises = CLASSES_DES_RANGEES.filter((classe) => regimes[classe] === 'admis');
-  const rangee: Regimes = { ...(navire ? REGIMES_D_UNE_RANGEE_DU_NAVIRE : {}), ...Object.fromEntries(admises.map((classe) => [classe, 'admis'])) };
+  const rangee: Regimes = { ...(navire ? REGIMES_D_UNE_RANGEE_DU_NAVIRE : {}), ...tableTotale(admises, () => 'admis') };
   return {
     ...(navire ? OPS_AU_REGIME_DU_NAVIRE : {}),
     ...(admises.length ? { rollTable: rollTableDe(z.lazy((): z.ZodType => mecaniqueDe(rangee).gameOp)) } : {}),

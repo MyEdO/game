@@ -20,7 +20,7 @@ const CATALOGUE = catalogueDeLaPartie([]);
 
 describe('Colérique à l’hôte texte (#4017)', () => {
   it('pagine les choix connus et joue le nom déjà vu après avoir restauré la partie', () => {
-    const { suspendue, choix, etapeId, cibleId, connueId } = surUnBancHorsTest((banc) => {
+    const { suspendue, choix, etapeId, lanceurId, cibleId, connueId } = surUnBancHorsTest((banc) => {
       const [lanceur, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
       lanceur.spells = [...(lanceur.spells ?? []), 'colerique'];
       banc.setState({ party: [lanceur, cible] });
@@ -84,7 +84,7 @@ describe('Colérique à l’hôte texte (#4017)', () => {
 
       const suspendue = lireSave(exporterLaSauvegarde(snapshotSave(etat, '2026-11-22T09:04:00Z')), null);
       if (typeof suspendue === 'string') throw new Error(suspendue);
-      return { suspendue, choix: choix!, etapeId: etape!.id, cibleId: cible.id, connueId: connue.id };
+      return { suspendue, choix: choix!, etapeId: etape!.id, lanceurId: lanceur.id, cibleId: cible.id, connueId: connue.id };
     });
     const partie = creerPartie(chargerLaSave(suspendue).etat, { ...ENTREES_DU_BANC, graine: 7 });
     const rejouee: PartieRejouee = {
@@ -95,7 +95,7 @@ describe('Colérique à l’hôte texte (#4017)', () => {
       jouerUnGeste(rejouee, { type: 'jetValider', args: ['cascade'] });
       expect(rejouee.gestes.map((g) => g.type)).toEqual(['jetRegler', 'jetValider']);
       const traits = partie.etat().party.find((c) => c.id === cibleId)!.psychTraits;
-      expect(traits).toContainEqual({ type: 'prejuge', cible: ciblePsy.individu(connueId), src: { kind: 'sort', id: 'colerique' } });
+      expect(traits).toContainEqual({ type: 'prejuge', cible: ciblePsy.individu(connueId), src: { kind: 'sort', id: 'colerique', lancer: { dr: 2, parId: lanceurId } } });
     } finally {
       partie.fermer();
     }
