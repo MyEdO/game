@@ -54,6 +54,8 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['absorption', 'engloutissement de fin de Round MÉCANISÉ 100% data-driven (`absorption.effects` : onRoundEnd Empêtré×BF + Empoigné + Digéré ; digestion drain BF ignore PA/BE + créature guérit ; redirection onWoundLoss ; un/Round ; purge à la mort) — dispatché par `fireTriggers`, cf. `absorption.test.ts` (EDO 11 l.222)'],
   ['vampirique', 'drain de PB sur Morsure — `effects` AUTHORÉ du trait (Condition Flow `attackKind: morsure` + op `lifeSteal`, fireTriggers onHit)'],
   ['attaquant-immobile', 'confère Immunité Psychologique (`confereTrait`, `idsDesTraitsGagnes`) ; immobilité, allonge et embuscade restent en desc (Lustria 166)'],
+  ['etreinte-etouffante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 04 l.483)'],
+  ['prive-d-avantage', '`capabilities.pasDeGainDElan` lu par `peutGagnerLElan` (LDB 48 l.530)'],
   ['se-cabrer','Piétinement payé par l’Action de Mouvement — `capabilities.freeTrample` lu par `freeAttackCost` (LDB 85 l.314)'],
   // Bestiaire fluvial (MSRC 15) — mécanique AUTHORÉE en `effects` (fireTriggers), comme Constricteur/Venin.
   ['s-accrocher-pour-se-nourrir', 'attache post-Morsure + drain 1 PB/Round — `effects` AUTHORÉ (condition empetre grapple onHit + wounds onRoundStart on grappled, fireTriggers)'],

@@ -756,7 +756,7 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.30
   it('les deux Sorts écrivent les mêmes clauses', () => {
     const [clauses, zone] = effetsDe(GLOBE).etapes;
     const jouees = (flow: unknown) => JSON.parse(JSON.stringify(flow), (_cle, v) => (Array.isArray(v) ? v.filter((o) => o?.op !== 'narrative') : v));
-    expect(JSON.stringify(jouees(clauses)).replaceAll(GLOBE, 'contact-dore')).toBe(JSON.stringify(jouees(effetsDe('contact-dore').etapes[0])));
+    expect(JSON.stringify(jouees(clauses)).split(GLOBE).join('contact-dore')).toBe(JSON.stringify(jouees(effetsDe('contact-dore').etapes[0])));
     expect(zone).toMatchObject({ kind: 'effet' });
   });
 

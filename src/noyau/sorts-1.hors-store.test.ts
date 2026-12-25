@@ -230,7 +230,7 @@ describe('Chamon, le Domaine du Métal', () => {
       return lancer(combat, 'reparer-du-metal', { cible: 'c', choix }).qui('c').items!;
     };
     expect(degatsSubis(sur('reparer')[0])).toBe(0);
-    expect(sur('fritter').map((i) => ['peu-fiable', 'volumineux'].map((q) => hasQuality(i, q, CAT)))).toEqual([[true, true], [false, false]]);
+    expect(sur('fritter').map((i) => (['peu-fiable', 'volumineux'] as const).map((q) => hasQuality(i, q, CAT)))).toEqual([[true, true], [false, false]]);
   });
 });
 
