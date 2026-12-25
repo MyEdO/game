@@ -154,6 +154,7 @@ import {
   type LieuMisEnPage,
   type PlanDeLaCarte,
   type PlanMisEnPage,
+  type PorteParole,
   type GesteDuNoyau,
   type FenetreDAttaque,
   type FenetreDIncantation,
@@ -986,6 +987,20 @@ function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
   return { type: 'entite', id: `offre/${g.id}`, ton: 'neutre', nom: g.libelle, elements: [...engage, boutonDeGeste('prendre', t('lieu.prendre'), g.geste, refus)] };
 }
 
+/** Ce que dit d'abord le porte-parole de `parole` : un capitaine, s'il se rendrait et à quelle condition ; un envoyé, ce qu'il apporte ou réclame. MyEdO/game#7712 */
+export const repliqueDuPorteParole = (parole: PorteParole['parole']): string => (parole.de === 'capitaine'
+  ? t(parole.offre === null ? 'ecran.porteParole.capitaine' : `ecran.porteParole.capitaine.${parole.offre}`)
+  : parole.pour === 'proposition' ? t('ecran.porteParole.envoye.proposition', { parole: parole.parole, faction: parole.faction })
+    : t('ecran.porteParole.envoye.du', { faction: parole.faction }));
+
+/** Le geste `g` envers qui parle au lieu : son bouton et son prix, puis son Test avec ses chances et ce qu'il engage. */
+const gesteDePourparler = (g: GesteDuService, cat: Catalogue): Element[] => {
+  const note = [
+    g.test && [testSkillLabel(g.test), g.test.chances === undefined ? '' : t('ecran.enScene.chances', { chances: g.test.chances })].filter(Boolean).join(' '), g.note,
+  ].filter(Boolean).join(' · ');
+  return [boutonDeGeste(g.id, avecLeMontant(g.libelle, g.prix), g.geste, humanizeRefus(g.refus, cat)), ...(note ? [ligne(`${g.id}/note`, note)] : [])];
+};
+
 /** Ce qui vaut son accueil au héros de `v` : son écart, l'étiquette qui lui manque, et la source de la règle. GMB 33 l.23-25 */
 export const detailDeLAccueil = (v: VisiteurEnVue): string => [
   t('ecran.lieu.ecart', { n: v.ecart, s: pluriel(v.ecart) }), ...(v.etiquette === null ? [] : [t('ecran.lieu.sansEtiquette', { etiquette: v.etiquette })]), ...(v.source === null ? [] : [v.source]),
@@ -996,7 +1011,7 @@ export const detailDeLAccueil = (v: VisiteurEnVue): string => [
  *  qui ouvre la carte (`lieu/carte`) ; sous leur titre (`lieu/services`), chacun de ses services en entité, son fond
  *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`), chaque rangée vue de son tirage (`vue/<étape>`), son texte au détail, l'accueil réservé à chaque héros (`accueil/<héros>`, `detailDeLAccueil`), et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
  *  entrée ; son site (`site`), ses fouilles puis l'entrée ou la sortie ; sous leur titre (`lieu/compagnies`), chaque
- *  compagnie auprès de qui le groupe joue (`compagnie/<id>`), ce qu'elle fait (`but`) et ses gestes ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
+ *  compagnie auprès de qui le groupe joue (`compagnie/<id>`), ce qu'elle fait (`but`) et ses gestes (`gesteDePourparler`) ; chaque porte-parole (`porteParole/<id>`), pour qui il parle (`role`), ce qu'il dit (`parole`) et les siens ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
  *  (`departDuTrajet`), chaque lieu lointain et ses préparatifs (`expeditionEnEntite`), et sous le leur (`lieu/marche`) les rôles de marche de chaque membre du groupe (`marche/<héros>`),
  *  le sien pressé, ceux où il pratique une Compétence à part (`pratique`). */
 function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): Element[] {
@@ -1025,7 +1040,8 @@ function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projecti
     })),
     ...(l.site ? [entite('site', l.site.nom, l.site.gestes.map((g) => boutonDuNoyau(g.id, g, cat)))] : []),
     ...(l.compagnies.length ? [ligne('lieu/compagnies', t('ecran.lieu.compagnies'))] : []),
-    ...l.compagnies.map((c) => entite(`compagnie/${c.id}`, c.nom, [...(c.but === null ? [] : [ligne('but', t(`lieu.but.${c.but}`))]), ...c.gestes.map((g) => boutonDuNoyau(g.id, g, cat))])),
+    ...l.compagnies.map((c) => entite(`compagnie/${c.id}`, c.nom, [...(c.but === null ? [] : [ligne('but', t(`lieu.but.${c.but}`))]), ...c.gestes.flatMap((g) => gesteDePourparler(g, cat))])),
+    ...l.porteParole.map((p) => entite(`porteParole/${p.id}`, p.nom, [ligne('role', p.role), ligne('parole', repliqueDuPorteParole(p.parole)), ...p.gestes.flatMap((g) => gesteDePourparler(g, cat))])),
     ...(l.trajets.length ? [ligne('lieu/trajets', t('ecran.lieu.trajets'))] : []),
     ...l.trajets.map((tr) => trajetEnEntite(tr, cat)),
     ...l.expeditions.map((x) => expeditionEnEntite(x, cat)),

@@ -391,7 +391,7 @@ export const joursDuTour = (s: Pick<Jeu, 'reglageDuTour'> & CatalogueDeLaPartie)
 const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
 const TRAVAILLER: OrdreDeCampagne = { verbe: 'travailler' };
 const REJOINDRE: OrdreDeCampagne = { verbe: 'rejoindre' };
-const ASSAILLIR: OrdreDeCampagne = { verbe: 'assaillir' };
+export const ASSAILLIR: OrdreDeCampagne = { verbe: 'assaillir' };
 /** L'ordre d'une compagnie dont une offre prend le tour (`offreDEtablissementSchema.prendLeTour`) : elle tient, et n'en
  *  reçoit plus d'autre ce tour. MyEdO/game#7467 */
 export const OCCUPER_LE_TOUR: OrdreDeCampagne = { verbe: 'tenir', occupee: true };

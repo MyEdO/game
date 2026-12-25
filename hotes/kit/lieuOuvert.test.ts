@@ -69,6 +69,14 @@ describe('lieuOuvert', () => {
     expect([lus('bavarde', '.rang'), lus('bavarde', '.gestes')]).toEqual([['rejoindre'], ['acheter', 'vendre']]);
   });
 
+  it('qui parle au lieu dit pour qui, puis ce qu’il offre, et chaque geste ce qu’il engage', () => {
+    const page = poser([entite('porteParole/capitaine', 'Officier', [ligne('role', 'Garnison'), ligne('parole', 'Que voulez-vous ?'), bouton('sommer', 'Sommer', 'fenetreChoisir'), ligne('sommer/note', 'Ses hommes partent.')])]);
+    const lui = page.querySelector('[data-id="porteParole/capitaine"]')!;
+    expect([lui.querySelector('.rang')!.textContent!.trim(), lui.querySelector('.rang button')]).toEqual([expect.stringMatching(/Officier\s*Garnison$/), null]);
+    expect(lui.textContent!.indexOf('Que voulez-vous')).toBeLessThan(lui.textContent!.indexOf('Sommer'));
+    expect(lui.querySelector('.gestes')!.textContent).toContain('Ses hommes partent.');
+  });
+
   it('la carte s’ouvre d’un rond, sauf quand la page pose sa sortie', () => {
     const carte = bouton('lieu/carte', 'Ouvrir la carte', 'ouvrirLaCarte');
     const ouvre = (o?: PagesDuLieu) => poser([carte], o).querySelectorAll('[data-jeu*="ouvrirLaCarte"]').length;

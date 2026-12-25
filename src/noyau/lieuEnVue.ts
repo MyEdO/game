@@ -57,6 +57,7 @@ import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe } from '../engine/jo
 import { compagnieParId, compagnieTenante } from './compagnies';
 import { affichesLues, gestesAupresDesCompagnies, peutSOffrir } from './compagnieRejointe';
 import { gestesDeRumeur, type GesteDeRumeur } from './passageDesRumeurs';
+import { gestesEnversLeChef, porteParoleAuLieu, type PorteParole } from './porteParole';
 import { cleDeLaRumeur } from './rumeurs';
 import { etablissementDuLieu } from './justiceFlow';
 import { afficheEnVue, type AfficheEnVue } from './recrutement';
@@ -72,8 +73,8 @@ export interface EngagementDeLOffre { recit?: string; poseur?: Designe; delaiJou
 
 /** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), le
  *  prix et le Test de l'offre qu'il prend, ce qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif ou engage à gages, ou l'affiche à laquelle il répond et,
- *  quand elle lui est proposée, le geste qui la décline. */
-export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; prix?: Money; test?: TestAnnonce; engage?: EngagementDeLOffre; affiche?: AfficheEnVue; decliner?: Pick<GesteDuService, 'libelle' | 'geste'> }
+ *  quand elle lui est proposée, le geste qui la décline ; `note` : ce que ce geste engage. */
+export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; note?: string; prix?: Money; test?: TestAnnonce; engage?: EngagementDeLOffre; affiche?: AfficheEnVue; decliner?: Pick<GesteDuService, 'libelle' | 'geste'> }
 
 /** La rangée tirée d'une étape que le générateur d'un établissement montre (`vues`) : l'étape, son libellé, celui de la
  *  rangée et sa prose, `null` sans elle. MyEdO/game#7489 */
@@ -89,7 +90,7 @@ export interface PointDInteretEnVue { id: string; nom: string; geste: GesteDuSer
 
 /** Une compagnie du lieu auprès de qui le groupe joue : son nom, ce qu'elle fait d'abord (`premierBut`), `null` si elle ne suit
  *  aucun ordre, et ses gestes, la rejoindre ou la quitter (`gestesAupresDesCompagnies`), lui acheter ou lui céder une rumeur
- *  (`gestesDeRumeur`). MyEdO/game#7024 ; MyEdO/game#7128 */
+ *  (`gestesDeRumeur`), traiter avec son chef (`gestesEnversLeChef`). MyEdO/game#7024 ; MyEdO/game#7128 ; MyEdO/game#7712 */
 export interface CompagnieAuLieu { id: IdDeCompagnie; nom: string; but: Exclude<ButDeCampagne, 'replier'> | null; gestes: GesteDuService[] }
 
 /** Le site où se tient le groupe : son nom, ses fouilles ou la poursuite qui les précède, un geste par héros que l'IA ne
@@ -99,7 +100,7 @@ export interface SiteAuLieu { nom: string; gestes: GesteDuService[] }
 /** L'écran du lieu : son nom, sa description (`descriptionDuLieu`), le plan de la carte vu d'ici et le geste qui ouvre
  *  la carte, ses services, ses points d'intérêt, les compagnies qu'on y rejoint, son site, ses trajets et les lieux lointains où l'on part en expédition (`expeditionsDepuis`), aucun quand l'IA mène la compagnie du groupe, et le rôle de marche de chaque membre du groupe
  *  (`marcheursEnVue`), sous un tour de campagne, quand l'un d'eux prend des jours (`TrajetEnVue`). */
-export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[]; expeditions: ExpeditionEnVue[]; marcheurs: MarcheurEnVue[]; compagnies: CompagnieAuLieu[]; site: SiteAuLieu | null }
+export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[]; expeditions: ExpeditionEnVue[]; marcheurs: MarcheurEnVue[]; compagnies: CompagnieAuLieu[]; porteParole: PorteParole[]; site: SiteAuLieu | null }
 
 /** La description du lieu `ici` : sa prose, ou à défaut le dirigeant du port qu'il référence (`naval-ports.json`),
  *  nommée pour la partie `s`. MyEdO/game#7031 */
@@ -215,8 +216,8 @@ function libelleDeLaRumeur(s: Jeu, { axe, heros, rumeur, prix }: GesteDeRumeur):
 const idDuGesteDeRumeur = (g: GesteDeRumeur): string =>
   [g.axe, ...(g.axe === 'cederLaRumeur' ? [cleDeLaRumeur(g.rumeur)] : g.heros === undefined ? [] : [g.heros])].join('/');
 
-/** Les compagnies du lieu où le groupe joue un geste (`gestesAupresDesCompagnies`, `gestesDeRumeur`). */
-export function compagniesAuLieu(s: Jeu): CompagnieAuLieu[] {
+/** Les compagnies du lieu où le groupe joue un geste (`gestesAupresDesCompagnies`, `gestesDeRumeur`, `gestesEnversLeChef`). */
+export function compagniesAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>): CompagnieAuLieu[] {
   const gestes = [
     ...gestesAupresDesCompagnies(s).map(({ compagnie, axe, refus }) => ({
       compagnie, geste: { id: axe, libelle: libelleDuChoix('ecranDuLieu', axe), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', axe, compagnie] }, refus } satisfies GesteDuService,
@@ -226,8 +227,9 @@ export function compagniesAuLieu(s: Jeu): CompagnieAuLieu[] {
       geste: { id: idDuGesteDeRumeur(g), libelle: libelleDeLaRumeur(s, g), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', g.axe, g.valeur, ...(g.heros === undefined ? [] : [g.heros])] }, refus: g.refus } satisfies GesteDuService,
     })),
   ];
+  const enJeu = { ...s, catalogue: catalogueDu(s) };
   return s.compagnies.flatMap((c) => {
-    const siens = gestes.filter((g) => g.compagnie === c.id).map((g) => g.geste);
+    const siens = [...gestes.filter((g) => g.compagnie === c.id).map((g) => g.geste), ...gestesEnversLeChef(enJeu, c)];
     const but = premierBut(s, c);
     return siens.length ? [{ id: c.id, nom: c.label, but, gestes: siens }] : [];
   });
@@ -295,5 +297,5 @@ export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | nu
   const trajets = mene ? [] : trajetsDepuis(s, s.worldMap, ici);
   const expeditions = mene ? [] : expeditionsDepuis({ ...s, catalogue: catalogueDu(s) }, ici.id);
   const prose = descriptionDuLieu(s, ici, catalogueDu(s));
-  return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU, cadreDe(s.worldMap, { lieu: ici.id })), carte, services, pointsDInteret, compagnies: compagniesAuLieu(s), site: siteAuLieu(s), trajets, expeditions, marcheurs: s.tourDeCampagne && trajets.some((tr) => tr.modes.some((m) => m.jours !== null)) ? marcheursEnVue(s) : [] };
+  return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU, cadreDe(s.worldMap, { lieu: ici.id })), carte, services, pointsDInteret, compagnies: compagniesAuLieu(s), porteParole: porteParoleAuLieu({ ...s, catalogue: catalogueDu(s) }), site: siteAuLieu(s), trajets, expeditions, marcheurs: s.tourDeCampagne && trajets.some((tr) => tr.modes.some((m) => m.jours !== null)) ? marcheursEnVue(s) : [] };
 }

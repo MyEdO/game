@@ -11,7 +11,7 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { draineCascade } from '../noyau/cascade.testkit';
-import { compagniesEnScene } from '../noyau/compagniesEnScene';
+import { interlocuteursEnScene } from '../noyau/interlocuteursEnScene';
 import { engage } from '../noyau/creation/engagement.testkit';
 import type { Jeu } from '../noyau/etat';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
@@ -129,12 +129,12 @@ describe('la compagnie de passage', () => {
       const c = defricheurs(o, false);
       o.partie.etat().recruterLeHeros(engage('r1'));
       const s = () => o.partie.etat() as unknown as Jeu;
-      const [passante] = compagniesEnScene(s());
+      const [passante] = interlocuteursEnScene(s());
       expect([passante.id, Math.max(Math.abs(passante.pos.x - passante.devant.x), Math.abs(passante.pos.y - passante.devant.y))]).toEqual([c, 1]);
-      expect(enScene(s())!.porteurs).toContainEqual(expect.objectContaining({ id: passante.meneur.id, personne: true, role: passante.nom }));
+      expect(enScene(s())!.porteurs).toContainEqual(expect.objectContaining({ id: passante.heros.id, personne: true, role: passante.nom }));
       o.partie.etat().ouvrirLeLieu();
-      const { orateur, reponses } = enScene(s(), passante.meneur.id)!.conversation!;
-      expect(orateur?.id).toBe(passante.meneur.id);
+      const { orateur, reponses } = enScene(s(), passante.heros.id)!.conversation!;
+      expect(orateur?.id).toBe(passante.heros.id);
       expect(reponses.length).toBe(passante.gestes.length + 1);
     } finally {
       o.partie.fermer();
