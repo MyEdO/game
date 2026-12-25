@@ -467,8 +467,7 @@ export type PendingAttack = {
    *  d'infliger des Dégâts », pose l'Empoignade (les deux) + l'État *Empêtré* (cible), sans Dégâts. MAINS
    *  NUES seulement (cf. `SuiteDeCoup.grapple`). */
   grapple?: boolean;
-  /** La défense SURFACÉE du défenseur a déjà été jouée (fenêtre `pendingDefense` refermée, `jetValider('defense')`
-   *  résout le coup avec le résultat OPPOSÉ, `combatSlice.resoudreLeCoup`) : l'interposition ne se repose pas. */
+  /** Le défenseur a renoncé à s'opposer à sa fenêtre : l'échange ne porte aucune défense, et aucune n'est plus due. CRB 036 l.187 */
   defended?: boolean;
   /** Le tourbillon, déclaré AVANT le jet : la touche frappe tous les Engagés de l'attaquant, sans Coup Critique, contre des
    *  Points de Chance (`tourbillonOffert`). DPG 21 l.203 */
@@ -952,7 +951,9 @@ export interface ToucheDeProjectile {
  *    l'attaquant, frappe du Maniement de deux armes ;
  *  - `bordee` : les coups RESTANTS d'une bordée (MDG 14 l.128), posés par `jouerLesTirsDeBordee` ;
  *  - `apresCoup` : la frappe passive d'un défenseur (`jouerLaFrappePassive`) rend la main à l'après-coup
- *    du coup qui l'a provoquée, au temps porté par `queue`. LDB 10 l.1037 ; LDB 85 l.71.
+ *    du coup qui l'a provoquée, au temps porté par `queue`. LDB 10 l.1037 ; LDB 85 l.71 ;
+ *  - `defenseVisee` : la défense de la cible visée d'un tir porté sur un autre, `queue` son échange et l'enchaînement
+ *    déclaré, posé par la seule `suiteSurLaVictime`. LDB 14 l.116 ;
  *  - `subie` : les attaques RESTANTES de la série d'attaques subies hors bataille (`EtatDeJeu.serieSubie`),
  *    posé sur chacun de ses coups par `ouvrirLaSerieSubie` puis `poursuivreLaSerie`. MDG 15 l.145, l.149.
  */
@@ -965,6 +966,7 @@ export type EnchainementDuCoup =
   | { mode: 'tirRapide'; faits: string[] }
   | { mode: 'aucun' }
   | { mode: 'apresCoup'; queue: QueueDuCoup }
+  | { mode: 'defenseVisee'; queue: QueueDuCoup }
   | { mode: 'subie' };
 
 /** Tirs d'une bordée dont le coup reste à faire naître, dans l'ordre des pièces (MDG 14 l.128). `actedAvant` : l'`acted` du

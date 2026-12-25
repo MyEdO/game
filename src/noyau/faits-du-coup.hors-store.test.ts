@@ -237,7 +237,7 @@ describe('la touche se prévoit sur le plan des Blessures critiques que l’appl
   });
 
   it('mort automatique (LDB 16 l.113) : la cible perd ses Blessures courantes, l’armure reste', () => {
-    poserLAttaque(hardi(), brute({ wounds: blessuresDeBase(30, 12) }), { ...TOUCHE, autoKill: true, advantageTo: null, defenderDetail: undefined });
+    poserLAttaque(hardi(), brute({ wounds: blessuresDeBase(30, 12), conditions: [{ id: 'inconscient', value: 1 }] }), { ...TOUCHE, autoKill: true, advantageTo: null, defenderDetail: undefined });
     const { faits, applique } = preverPuisValider();
     expect(faits).toEqual([LOC('corps'), { genre: 'blessures', ...sur('e1', 'hostile'), valeur: -12 }]);
     expect(applique).toEqual(annonces(faits, false));

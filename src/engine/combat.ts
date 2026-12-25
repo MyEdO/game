@@ -16,7 +16,9 @@ import {
   rollTest,
   jeterLeDe,
   forcedTR,
+  rejeuSansLaLigne,
   resolveOpposed,
+  type OpposedResult,
   cibleDe,
   cibleDuTest,
   cibleDuJetDeCombat,
@@ -746,8 +748,8 @@ export interface AttackResult {
   jetDePiece?: JetDePiece;
   /** Détail du jet de défense en Test opposé (cible, d100, DR) — absent si non opposé. */
   defenderDetail?: RollBreakdown;
-  /** L'échange manqué contre la cible visée, sa défense comprise, d'un tir dévié sur un autre. LDB 14 l.116 ; CRB 036 l.203 */
-  echangeVise?: AttackResult;
+  /** L'échange contre la cible visée `cibleId`, sa défense comprise, d'un tir porté sur un autre. LDB 14 l.106, l.116 ; CRB 036 l.203 */
+  echangeVise?: AttackResult & { cibleId: string };
   /** Frappe Mortelle (LDB 14 l.9 / 85 l.299) : touche de mêlée réussie d'un attaquant plus grand
    *  → balayage possible vers un autre adversaire à portée. Orchestré par le store/combatFlow. */
   cleave?: boolean;
@@ -1568,6 +1570,36 @@ export function finishMelee(
   return combineOpposed(attacker, defender, weapon, atk, def, defenseMode, atkBd, derivation, { location, dmgProxy, parryWeapon, defenseEnv, withhold, sub, bouclierDuBinome }, cat);
 }
 
+/** Le départage du Test opposé d'un coup, ajustements de DR hors lignes compris.
+ *  LDB 12 l.160 ; LDB 62 l.223, l.240, l.331 */
+function departagerLeCoup(
+  attacker: Combatant, defender: Combatant, weapon: Weapon,
+  { atk, atkBd, def, defBd, mode, parryWeapon, bouclierDuBinome }: { atk: TestResult; atkBd: RollBreakdown; def: TestResult; defBd: RollBreakdown; mode: DefenseMode; parryWeapon: Weapon | undefined; bouclierDuBinome: Weapon | undefined },
+  cat: Catalogue,
+): OpposedResult {
+  const atkSL = attackTestDR(attacker, defender, weapon, atkBd, cat);
+  const defSL = defBd.sl + vsDefenseDRAdjust(weapon, cat) + drContreLeRalenti(attacker) + bonusDOpposition(defender, mode, bouclierDuBinome, weapon.type, cat)
+    + (mode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, defBd.success, cat) : 0);
+  const policy = getTestPolicy(cat);
+  const auDR = (t: TestResult, ligne: RollBreakdown, dr: number) => bumpSL(t, sommeDesDRComptes(t, ligne.modsDR) + dr - ligne.sl, policy);
+  return resolveOpposed(auDR(atk, atkBd, atkSL), auDR(def, defBd, defSL), policy);
+}
+
+/** Le jet d'attaque de l'échange `res` rejoué sans la ligne `ligne` (`rejeuSansLaLigne`), s'il touche alors `defender`, sa
+ *  défense figée comprise ; `null` sinon. LDB 14 l.116 ; CRB 036 l.203 */
+export function toucheSansLaLigne(
+  attacker: Combatant, defender: Combatant, weapon: Weapon, res: AttackResult, ligne: Parameters<typeof rejeuSansLaLigne>[1], bouclierDuBinome: Weapon | undefined, cat: Catalogue,
+): TestResult | null {
+  const { attackerDetail: ad, defenderDetail: defBd, parryWeapon } = res;
+  if (!ad) return null;
+  const pose = hydrateAttackTR(ad, cat);
+  const atk = { ...rejeuSansLaLigne(pose, ligne, getTestPolicy(cat)), base: pose.base };
+  const atkBd = bd(ad.label, ad.base, atk, frozenDifficulty(ad), cat);
+  // LDB 14 l.13 ; CRB 024 l.81
+  if (!defBd) return atkBd.success ? atk : null;
+  return departagerLeCoup(attacker, defender, weapon, { atk, atkBd, def: hydrateAttackTR(defBd, cat), defBd, mode: defBd.mode!, parryWeapon, bouclierDuBinome }, cat).attackerWins ? atk : null;
+}
+
 /**
  * Cœur PARTAGÉ du Test OPPOSÉ — à partir des jets d'attaque/défense DÉJÀ obtenus + du breakdown
  * d'attaque `atkBd` (libellé « Corps à corps » vs « Projectiles », construit par l'appelant avec SES
@@ -1595,12 +1627,7 @@ function combineOpposed(
   // Rapide compris) — sans lui, la ligne résolue annoncerait une Difficulté que la cible contredit. Son DR compté
   // (`modsDR`) est celui qu'oppose la défense. CRB 024 l.58-75
   const defBd = { ...bd(defLabel, defenseValue(defender, defenseMode, parryWeapon, opts.sub?.base, cat), def, composeAttack(defenseTargetMods(defender, defenseMode, opts.defenseEnv, parryWeapon, weapon, cat), cat), cat, defenseMode), ...(opts.sub ? { substituteSkillId: opts.sub.skillId } : {}) };
-  const atkSL = attackTestDR(attacker, defender, weapon, atkBd, cat);
-  const defSL = defBd.sl + vsDefenseDRAdjust(weapon, cat) + drContreLeRalenti(attacker) + bonusDOpposition(defender, defenseMode, opts.bouclierDuBinome, weapon.type, cat)
-    + (defenseMode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, defBd.success, cat) : 0);
-  const policy = getTestPolicy(cat);
-  const auDR = (t: TestResult, ligne: RollBreakdown, dr: number) => bumpSL(t, sommeDesDRComptes(t, ligne.modsDR) + dr - ligne.sl, policy);
-  const opp = resolveOpposed(auDR(atk, atkBd, atkSL), auDR(def, defBd, defSL), policy);
+  const opp = departagerLeCoup(attacker, defender, weapon, { atk, atkBd, def, defBd, mode: defenseMode, parryWeapon, bouclierDuBinome: opts.bouclierDuBinome }, cat);
   const usedParry = defenseMode === 'parade' ? parryWeapon : undefined; // arme de parade (Critiques opposés / Piège-lame)
   // Z5c — la RAISON du départage (LDB 12 l.160) va sur la LIGNE du camp qu'elle explique : le
   // résolveur la dit une fois, l'affichage n'a rien à déduire ni à recomparer.
@@ -1992,8 +2019,7 @@ export function finishRanged(
 /**
  * Touche « accidentelle » de Projectiles sur une autre victime que la cible (Tir dans la mêlée, LDB 14 l.116 ; Tirer
  * dans le tas, LDB 14 l.106) : la touche `atk` que le jet d'origine aurait eue (`rejeuSansLaLigne`), sans le DR des
- * lignes de DR de son origine, que son détail compte — sans relancer (la touche était acquise) ; dégâts recalculés sur
- * la victime.
+ * lignes de DR de son origine, que son détail compte. LDB 13 l.183 ; LDB 14 l.13, l.116 ; CRB 024 l.81 ; CRB 036 l.72
  */
 export function resolveStrayRangedHit(
   attacker: Combatant,
@@ -2017,14 +2043,12 @@ export function resolveStrayRangedHit(
     mods: devie ? [...src.mods, { label: 'Tir dévié', value: devie, famille: 'jet', ref: refDeRegle('tir-dans-un-combat-au-corps-a-corps') }] : src.mods,
   };
   const atkBd = bd(`${attackTestLabel(attacker, weapon, 'distance', cat)} (dévié)`, base, atk, compo, cat);
-  const res = toucheAuJetPose(attacker, victim, weapon, atkBd, Math.max(0, atkBd.sl), derivation, withhold);
-  return res;
+  return applyHit(attacker, victim, weapon, atkBd, Math.max(0, atkBd.sl), atk.isDouble && origine.success, derivation, undefined, undefined, undefined, withhold);
 }
 
 /**
- * Touche dont le jet pour toucher est DÉJÀ POSÉ (`atkBd`) : tir dévié (LDB 14 l.136), pièce d'une bordée
- * (MDG 14 l.128), tourbillon (DPG 21 l.203). Réussi → `applyHit` à la Localisation `lieu`, celle du dé par défaut ;
- * Critique : LDB 13 l.183, MDG 13 l.656.
+ * Touche dont le jet pour toucher est DÉJÀ POSÉ (`atkBd`) : pièce d'une bordée (MDG 14 l.128), tourbillon
+ * (DPG 21 l.203). Réussi → `applyHit` à la Localisation `lieu`, celle du dé par défaut ; Critique : LDB 13 l.183, MDG 13 l.656.
  */
 export function toucheAuJetPose(attacker: Combatant, defender: Combatant, weapon: Weapon, atkBd: RollBreakdown | JetDePiece, dr: number, derivation: DerivationDeTir, withhold = false, dmgProxy?: AttackOptions['dmgProxy'], lieu?: HitLocation): AttackResult {
   // Arbitrage A6 du 2026-10-13 (#1765, commentaire 6142721431).

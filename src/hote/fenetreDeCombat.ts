@@ -84,7 +84,7 @@ function doubleRate(etat: Partie): { libelle: string; resultat: string } | null 
   const reprise = etape?.kind === 'jetDeMaladresse' ? etape.casse?.reprise : undefined;
   const coup = reprise?.mode === 'oups' ? reprise.coup : undefined;
   if (!etape || !coup) return null;
-  const jete = etape.actorId === coup.attackerId ? coup.res.attackerDetail : coup.res.defenderDetail;
+  const jete = etape.actorId === coup.attackerId ? (coup.res.echangeVise ?? coup.res).attackerDetail : coup.res.defenderDetail;
   return jete ? { libelle: jete.label, resultat: String(jete.roll) } : null;
 }
 
