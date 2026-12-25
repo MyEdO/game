@@ -212,11 +212,11 @@ describe('le conducteur attaqué en mêlée', () => {
     if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', hero());
     lesDesA(5, 20, () => { g().jetLancer('attaque'); g().jetValider('attaque'); });
     const f = garanti(fenetreDeDefense(g()), 'défense', 'fenêtre');
-    expect(f.reaction!.options.map((o) => o.valeur).includes('substituee')).toBe(offerte);
-    expect(f.reaction!.choisie === 'substituee').toBe(offerte);
+    expect(f.reaction!.options.map((o) => o.valeur).includes('substituee:conduite-d-attelage')).toBe(offerte);
+    expect(f.reaction!.choisie === 'substituee:conduite-d-attelage').toBe(offerte);
     if (!offerte) return;
     g().jetRegler('defense', 'reaction', 'esquive');
-    g().jetRegler('defense', 'reaction', 'substituee');
+    g().jetRegler('defense', 'reaction', 'substituee:conduite-d-attelage');
     lesDesA(5, 20, () => { g().jetLancer('defense'); });
     expect(g().pendingDefense!.result!.defenderDetail!.competenceSubstituee).toEqual({ id: 'conduite-d-attelage' });
   });

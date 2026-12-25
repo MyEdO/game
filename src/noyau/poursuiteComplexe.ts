@@ -222,7 +222,7 @@ function infliger(get: Get, set: Set, c: Combatant, ops: readonly GameOp[], labe
 
 const A_TERRE: GameOp = { op: 'condition', id: { id: COND.aTerre }, value: 1 };
 
-/** Une chute de `metres` mètres, à Terre au bout. AA 10 l.341 ; EDOC 07 l.178 */
+/** Une chute de `metres` mètres, à Terre au bout. AA 10 l.343 ; EDOC 07 l.178 */
 const chute = (metres: number): GameOp[] => [{ op: 'fall', hauteur: { metres } }, A_TERRE];
 
 /** Les ops d'un Obstacle que le corps subit ; les autres vont à qui le mène. */
@@ -677,7 +677,7 @@ function suivreLAttelage(get: Get, set: Set, { cocher: id }: Extract<Cloture, { 
 }
 
 /** La chute que vaut la dernière rangée du tableau de progression : à pied, À Terre ; en selle ou du véhicule, de haut, et un
- *  Échec Stupéfiant y prend le pied dans l'étrier ou tire un Problème de véhicule. AA 10 l.341 ; EDOC 07 l.178-182, l.253 */
+ *  Échec Stupéfiant y prend le pied dans l'étrier ou tire un Problème de véhicule. AA 10 l.343 ; EDOC 07 l.178-182, l.253 */
 function tomber(get: Get, set: Set, step: CascadeStep, id: string, r: JetPose): { lignes: EntreeDuJournal[]; suite?: BuiltCascadeStep } {
   const s = get();
   const cat = catalogueDu(s);

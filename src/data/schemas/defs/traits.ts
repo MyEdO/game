@@ -281,7 +281,7 @@ const doc = document(
     /** LDB 16 l.70 ; MDG 16 l.226 */
     difficulte: z.boolean().optional(),
     specsSource: specsSourceSchema.optional(),
-    /** LDB 79 l.67 ; LDB 50 l.9 ; #3045 */
+    /** LDB 79 l.73 ; LDB 50 l.9 ; #3045 */
     grantSpecGroups: z.literal(true).optional(),
     specsOpen: z.boolean().optional(),
     /** LDB 85 l.9, l.33, l.39 ; #6003 */

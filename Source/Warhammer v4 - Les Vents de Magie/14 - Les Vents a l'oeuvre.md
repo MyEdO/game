@@ -102,8 +102,8 @@ Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 
 | 5    | Domaine du Métal                  |  |  |  |
 | 6    | Domaine de la Vie                 |  |  |  |
 | 7    | Domaine de la Lumière             |  |  |  |
-| 8    | Domaine des Ombres<br>Sorcellerie |  |  |  |
-| 9    |                                   |  |  |  |
+| 8    | Domaine des Ombres                |  |  |  |
+| 9    | Sorcellerie                       |  |  |  |
 | 10   | Magie noire et Magie du Chaos     |  |  |  |
 
 # **Règles environnementales**

@@ -127,8 +127,8 @@ Boris a nettoyé des porcheries pendant douze ans. Un jour, alors qu'il transpor
 
 #### ACCROCHE D'AVENTURE : DU LARD OU DU COCHON
 
-<span id="page-82-0" data-folio="83"></span>
-#### **Reginhard Vieth**
+Les Personnages croisent Isabelle Landsmaan, la sœur de Boris, qui leur fait signe depuis la rive du fleuve. Elle les supplie de l'aider à convaincre son frère Boris de quitter la bande, qui les attend de pied ferme. Elle leur propose le peu d'argent qu'elle possède et « autant de cochons que vous pouvez en mettre sur cette barge ». Boris est disposé à l'écouter, du moins jusqu'à ce que sa sœur mentionne qu'il manque aussi aux cochons...
+#### <span id="page-82-0" data-folio="83"></span>**Reginhard Vieth**
 
 Reginhard Vieth a fait enfermer plus de pirates que la plupart des gens n'en verront jamais, les traînant dans les cellules sous le château Reikguard ou laissant la rivière emporter leurs corps. Pourquoi n'aurait-il pas été autorisé à garder un peu de leur butin pour lui ? Le salaire d'un patrouilleur fluvial était une somme dérisoire comparée à l'argent et aux marchandises qu'il pouvait dérober à ses proies. De telles pensées rongeaient Reginhard, jusqu'à ce qu'un marchand ingrat de trop soit témoin de la nouvelle vie de Vieth et de ses plus loyaux officiers : ils étaient bien déterminés à commencer une nouvelle vie de l'autre côté de la loi. Aujourd'hui, Vieth est la terreur de son tronçon des voies navigables de l'Empire et la honte de ses camarades patrouilleurs fluviaux.
 

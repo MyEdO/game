@@ -2512,7 +2512,7 @@ Localisation des coups au bateau : `MSRC 07 l.52-58`.
 
 **Un péage tous les 30 à 50 km**, plus souvent sur les terres de plusieurs petits seigneurs. De quelques pistoles à 1 CO pour une petite barge, jusqu'à 6 ou 7 CO pour un grand bateau. (MSRC 06 l.44, MSRC 06 l.48)
 
-**Un contrôle.** Contrebande confisquée, et 5 à 10 CO d'amende. Le MJ peut y ajouter une taxe de 1 % de la valeur de la cargaison. (MSRC 06 l.124)
+**Un contrôle.** Contrebande confisquée, et 5 à 10 CO d'amende. Le MJ peut y ajouter une taxe de 1 % de la valeur de la cargaison. (MSRC 06 l.126)
 
 #### Écluses et péages › Entrer dans une écluse
 
@@ -2640,15 +2640,16 @@ Un Personnage tenant un rôle lance pour tous ceux du même rôle ; si les PJ ti
 - **+1d10** : de quoi plaire à Manann ; un bon présage ; un officier pour 10 marins ou moins ; un capitaine vaillant ; mieux que des rations de base ; une paie régulière ; une permission à terre. (MDG 14 l.153-159)
 - **−1d10** : trop peu de bras ; pas de port depuis une semaine ; un mauvais présage ; une paie irrégulière ; des eaux inconnues ; un monstre marin en vue ; rien que des biscuits de mer. (MDG 14 l.160-166)
 - **−2d10** : un port sans permission à terre ; des eaux hostiles ; moins d'un officier pour 30 marins ; de quoi déplaire à Manann ; pas assez à manger ; la maladie à bord ; un capitaine lâche, irrespectueux ou incompétent ; une paie chiche. (MDG 14 l.167-176)
-- **−3d10** : pas de paie ; moins d'un officier pour 50 marins. (MDG 14 l.177-179)
+- **−3d10** : pas de paie ; moins d'un officier pour 50 marins. (MDG 14 l.177-178)
+- **−4d10** : plus rien à manger. (MDG 14 l.179)
 
 ### Preuves
 
 Le **Moral** mesure la confiance de l'équipage envers son capitaine ; on peut l'ignorer si la majorité est très investie (ex. PJ ou dévotion fervente). Il débute en général à **75** et est **recalculé une fois par semaine**. `MDG 14 l.135-143`
 
-Modificateurs (extrait) : paie généreuse / capitaine compétent → **+2d10** ; faveur de Manann probable, ≥1 officier pour 10, capitaine vaillant, nourriture > rations, bon présage, paie régulière, relâche à terre → **+1d10** ; manque de bras, pas de port depuis une semaine, mauvais présage, paie irrégulière, eaux non cartographiées, monstre marin vu, biscuits seuls → **–1d10** ; pas de relâche après accostage, eaux hostiles, < 1 officier pour 30, déplaisir de Manann, sous-ration, maladie, capitaine lâche/irrespectueux/incompétent, paie chiche → **–2d10** ; pas de paie, < 1 officier pour 50 → **–3d10**. `MDG 14 l.149-179`
+Modificateurs (extrait) : paie généreuse / capitaine compétent → **+2d10** ; faveur de Manann probable, ≥1 officier pour 10, capitaine vaillant, nourriture > rations, bon présage, paie régulière, relâche à terre → **+1d10** ; manque de bras, pas de port depuis une semaine, mauvais présage, paie irrégulière, eaux non cartographiées, monstre marin vu, biscuits seuls → **–1d10** ; pas de relâche après accostage, eaux hostiles, < 1 officier pour 30, déplaisir de Manann, sous-ration, maladie, capitaine lâche/irrespectueux/incompétent, paie chiche → **–2d10** ; pas de paie, < 1 officier pour 50 → **–3d10** ; famine → **–4d10**. `MDG 14 l.149-179`
 
-**Nourriture** : les trois facteurs de la nourriture s'excluent ; le repas du dernier jour avant le recalcul les choisit : « La nourriture ne se résume pas à de simples rations de base | +1d10 » (`MDG 14 l.156`) quand le seul frais de la cale nourrit tout l'équipage, « La nourriture est uniquement composée de biscuits de mer | –1d10 » (`MDG 14 l.166`) quand ce sont les seuls biscuits, « La nourriture n'est même pas suffisante pour constituer une ration de base | –2d10 » (`MDG 14 l.171`) quand la cale est à court. Règle maison : la dernière nourriture de la semaine compte seule (`groupe` de `jauges.json`), le livre ne disant pas de quel jour elle se juge.
+**Nourriture** : les quatre facteurs de la nourriture s'excluent ; le repas du dernier jour avant le recalcul les choisit : « La nourriture ne se résume pas à de simples rations de base | +1d10 » (`MDG 14 l.156`) quand le seul frais de la cale nourrit tout l'équipage, « La nourriture est uniquement composée de biscuits de mer | –1d10 » (`MDG 14 l.166`) quand ce sont les seuls biscuits, « La nourriture n'est même pas suffisante pour constituer une ration de base | –2d10 » (`MDG 14 l.171`) quand la cale est à court, « L'équipage souffre de la famine | –4d10 » (`MDG 14 l.179`) quand elle ne donne rien. Règles maison : la famine se juge au jour sans aucune ration, le livre ne disant pas où elle commence ; la dernière nourriture de la semaine compte seule (`groupe` de `jauges.json`), le livre ne disant pas de quel jour elle se juge.
 
 **Paie** : le livre ne chiffre que son effet de Moral ; son coût, en multiple de la solde (généreuse 2, régulière 1, chiche 0,5, aucune 0), est une valeur maison (`maison` de `crew-morale.json`). `MDG 14 l.151-177`
 

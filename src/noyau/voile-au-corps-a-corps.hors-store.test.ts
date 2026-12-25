@@ -3,7 +3,11 @@
  * canon à vapeur prennent au charbon. DPG 28 l.23 ; EER 014 l.43 ; DPG 29 l.52 ; #7421
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { recomputeLoadout } from '../engine/items';
+import { applyOps, type GameOp } from '../engine/ops';
+import { combatSubstitute } from '../engine/skillCombatApps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { COND, poserLEtat } from '../engine/conditions';
 import { elanFixe } from '../engine/elan.testkit';
@@ -192,6 +196,30 @@ describe('le pilote d’une coque en marche jette sa Voile (DPG 28 l.23)', () =>
     expect(quiDefend(g(), lu(GUERRIER_AMI), lu(ADVERSE)), 'le Round d’après').toBeUndefined();
   });
 
+  it('4. l’attaquant qui a peur du pilote : l’Intimidation ne s’offre pas, sa Voile seule, que rien ne remplace', () => {
+    lancer({ xAmie: 26 });
+    manoeuvrer(PILOTE_AMI, AMIE);
+    applyOps(lu(GUERRIER_ADVERSE), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: PILOTE_AMI, cause: { id: 'intimider' }, indice: 1 } as GameOp], { auteurId: PILOTE_AMI, idNeuf: idsDeTest, catalogue: g().catalogue });
+    expect(combatSubstitute(lu(PILOTE_AMI), lu(GUERRIER_ADVERSE), 'defense', g().catalogue), 'prémisse').toContainEqual({ skillId: 'intimidation', gate: 'peur' });
+    lIAFrappe(GUERRIER_ADVERSE, AMIE, 12);
+    const avant = g().pendingDefense!;
+    expect(fenetreDeDefense(g())).toMatchObject({ substituees: [{ valeur: 'substituee:voile', gate: null }], reaction: { choisie: 'substituee:voile' } });
+    expect(fenetreDeDefense(g())!.reaction!.options.map((o) => o.valeur)).toEqual(['substituee:voile']);
+    for (const reaction of ['parade', 'esquive', 'substituee:intimidation', 'renoncement'] as const) g().jetRegler('defense', 'reaction', reaction);
+    expect(g().pendingDefense).toEqual(avant);
+  });
+
+  it('4. son jet perdu joue sur lui la fin de l’influence de sa Compétence, jamais sur la coque (LDB 09 l.108)', () => {
+    const cat = g().catalogue;
+    const skills = collectionDuCatalogue('skills', cat).map((s) => (s.id === 'voile' ? { ...s, combatSubstitute: { role: 'defense' as const, gate: 'sensible' as const, joueLAction: { id: 'charmer' as const } } } : s));
+    banc.recomposer(catalogueDeTest({ ...livreDe(cat), 'skills.json': skills }));
+    lancer();
+    manoeuvrer(PILOTE_ADVERSE, ADVERSE);
+    expect(frapper(GUERRIER_AMI, ADVERSE, 2).opposant).toBe(PILOTE_ADVERSE);
+    valider();
+    expect([PILOTE_ADVERSE, ADVERSE].map((id) => lu(id).influencesDeRencontre)).toEqual([{ charmer: 'sansIncidence' }, {}]);
+  });
+
   it('4. le pilote du joueur : sa fenêtre, sa Chance, les Dégâts à la coque', () => {
     lancer({ xAmie: 26 });
     manoeuvrer(PILOTE_AMI, AMIE);
@@ -199,7 +227,7 @@ describe('le pilote d’une coque en marche jette sa Voile (DPG 28 l.23)', () =>
     lu(PILOTE_AMI).fate = 1;
     lIAFrappe(GUERRIER_ADVERSE, AMIE, 12);
     expect(g().pendingDefense).toMatchObject({ attackerId: GUERRIER_ADVERSE, defenderId: PILOTE_AMI, cibleId: AMIE, mode: 'substituee' });
-    expect(fenetreDeDefense(g())).toMatchObject({ defenseurId: PILOTE_AMI, cibleId: AMIE, substituee: { libelle: 'Voile (Aéronef)' }, armeDeParade: null, porteBouclier: null, riposte: null, renonce: false });
+    expect(fenetreDeDefense(g())).toMatchObject({ defenseurId: PILOTE_AMI, cibleId: AMIE, substituees: [{ libelle: 'Voile (Aéronef)', gate: null }], armeDeParade: null, porteBouclier: null, riposte: null, renonce: false });
     imposerLesD100(RATE);
     g().jetLancer('defense');
     const avant = g().pendingDefense!.result!;

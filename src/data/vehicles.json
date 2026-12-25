@@ -7963,7 +7963,7 @@
       },
       "availability": "limitee"
     },
-    "maison": "Disponibilité, longueur, Encombrement et Mouvement à l’échelle fluviale non imprimés : ceux de la Barque (LDB 70), la longueur au prorata."
+    "maison": "Disponibilité et Encombrement non imprimés, ni la longueur et le Mouvement à l’échelle fluviale : ceux de la Barque (LDB 70), la longueur au prorata."
   },
   {
     "id": "peniche-strigani",
@@ -8061,7 +8061,7 @@
       },
       "availability": "rare"
     },
-    "maison": "Disponibilité, longueur, Encombrement et Mouvement à l’échelle fluviale non imprimés : ceux de la Grande barge (MSRC 07), le Mouvement un cran au-dessus."
+    "maison": "Disponibilité et Encombrement non imprimés, ni la longueur et le Mouvement à l’échelle fluviale : ceux de la Grande barge (MSRC 07), le Mouvement un cran au-dessus."
   },
   {
     "id": "navire-dragon",

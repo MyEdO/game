@@ -14,7 +14,14 @@ import { traitsPortes } from '../engine/talentsPossedes';
 import { campOf, type Camp } from '../engine/relations';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
-import { Combatant, DIFFICULTE_PAR_DEFAUT, type CharKey, type Difficulty, type ShipPoste, type Weapon, CHAR_LABELS } from '../engine/types';
+import {
+  Combatant,
+  DIFFICULTE_PAR_DEFAUT,
+  type Difficulty,
+  type ShipPoste,
+  type Weapon,
+  CHAR_LABELS,
+} from '../engine/types';
 import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
@@ -90,6 +97,7 @@ import { jetDeLOpposition, oppositionDeLEtape, startCascade } from './cascade';
 import { tenuParUnHumain } from './sieges';
 import { choiceStep, entreeDOppositionFigee, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
+import { maxBy } from '../engine/pick';
 import { garanti } from '../lib/garanti';
 import { designeGaranti } from './ligneDeJet';
 import { defenseSurfaced } from './netOwnership';
@@ -119,7 +127,9 @@ import type { IdDIntimidation } from './designations';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { profilDuPorteur } from '../engine/statblock';
 import { combatSubstitute, fearsBy } from '../engine/skillCombatApps';
-import { valeurDuChefDeGuerre } from './monde/commandTeam';
+import { valeurDuChefDeGuerre, withinVoice } from './monde/commandTeam';
+import { influenceOuverte, sensibleAuCharme } from '../engine/influence';
+import { auditoireGagne } from '../engine/persuasion';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { tileKey, type Pt } from './monde/path';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
@@ -1115,9 +1125,9 @@ export function bestDefenseMode(defender: Combatant, cat: Catalogue = catalogueD
 }
 
 /** La Compétence en laquelle la station que `defender` tient d'un véhicule en marche lui permet de se défendre
- *  (`combatSubstitute`), sa valeur jointe. EDOC 07 l.314 */
-const substitutDeLaStation = (defender: Combatant, combatants: readonly Combatant[], cat: Catalogue): ReturnType<typeof combatSubstitute> =>
-  combatSubstitute(defender, null, 'defense', cat, vehiculeDeBord(combatants, defender, cat));
+ *  (`combatSubstitute`), sa valeur jointe : la plus haute, `undefined` sans aucune. EDOC 07 l.314 */
+const substitutDeLaStation = (defender: Combatant, combatants: readonly Combatant[], cat: Catalogue): { skillId: string; value: number } | undefined =>
+  maxBy(combatSubstitute(defender, null, 'defense', cat, vehiculeDeBord(combatants, defender, cat)).map(({ skillId }) => ({ skillId, value: testValue(defender, { skill: { id: skillId } }, undefined, cat) })), (x) => x.value)?.item;
 
 /** La Compétence en laquelle `defender` défend la Melee Attack de `attacker` qui le feinte : celle du Talent de
  *  `attacker` (`feinteDe`), quand `attacker` a le Momentum et `defender` non ; `undefined` sinon. CRB 021 l.262 */
@@ -1149,7 +1159,7 @@ const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<PendingDefe
 export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue, combatants: readonly Combatant[]): Pick<PendingDefense, 'mode' | 'modes' | 'competenceSubstituee' | 'feinte'> => {
   if (feinte) return { mode: 'substituee', competenceSubstituee: { ...feinte }, feinte: true };
   const mode = bestDefenseMode(defender, cat, combatants);
-  const station = mode === 'substituee' ? substitutDeLaStation(defender, combatants, cat) : null;
+  const station = mode === 'substituee' ? substitutDeLaStation(defender, combatants, cat) : undefined;
   return { mode, ...(station ? { competenceSubstituee: { id: station.skillId } } : {}), ...reactionsDeMelee(defender, cat) };
 };
 
@@ -1361,8 +1371,6 @@ export interface IntimidationEngagee {
   test: TestDesigne;
   difficulty: Difficulty;
   stake: CascadeStep['stake'];
-  /** La réussite ne touche que ce Bonus + DR des cibles. LDB 09 l.217, l.273 */
-  parBonusDe?: CharKey;
 }
 
 /** L'étape qui ouvre l'intimidation `engagee` de `mover`, opposée par `opposition` : le Test de l'opposant dans sa fenêtre
@@ -1389,14 +1397,14 @@ function etapeDIntimider(get: Get, mover: Combatant, engagee: Omit<IntimidationE
 }
 
 /** L'étape du Test de l'intimidateur `mover` contre le jet posé `aT` de l'opposant. */
-function etapeDeLIntimidateur(get: Get, mover: Combatant, { action, cibles, test, difficulty, stake, parBonusDe }: Omit<IntimidationEngagee, 'mover'>, { opposant, test: oppose }: { opposant: Combatant; test: TestDesigne }, aT: TestResult): BuiltCascadeStep | undefined {
+function etapeDeLIntimidateur(get: Get, mover: Combatant, { action, cibles, test, difficulty, stake }: Omit<IntimidationEngagee, 'mover'>, { opposant, test: oppose }: { opposant: Combatant; test: TestDesigne }, aT: TestResult): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   return monoStep({
     id: idDansLaSequence(get, 'intimider'), kind: 'intimider', label: titreDeLIntimidation(action, cat), actor: mover,
     ligne: { test }, difficulty,
     stake,
     meta: {
-      source: entiteDAction(action), cibles, ...(parBonusDe ? { parBonusDe } : {}),
+      source: entiteDAction(action), cibles,
       opposed: { aT, attackerId: opposant.id, attackerName: nomDe(opposant), test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true },
     },
     ...(tenuParUnHumain(get(), opposant.id) ? {} : { annulable: {} }),
@@ -1407,6 +1415,8 @@ function etapeDeLIntimidateur(get: Get, mover: Combatant, { action, cibles, test
 interface Intimidation {
   options: (get: Get, mover: Combatant) => { key: string; label: PlayerText }[];
   etape: (get: Get, mover: Combatant, cle: string) => BuiltCascadeStep | undefined;
+  /** Combien de ses cibles, dans leur ordre, une réussite de `dr` DR touche au plus ; absent, toutes. */
+  plafond?: (mover: Combatant, dr: number, cat: Catalogue) => number;
 }
 
 /** Le titre des fenêtres de l'action d'intimidation `action` : son libellé. */
@@ -1435,7 +1445,7 @@ function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep
     const seul = { action: 'intimider', test: INTIMIDATION, difficulty: DIFFICULTE_PAR_DEFAUT, stake: enjeu } as const;
     if (!regleDElanJoue('commandementDuLDB', cat)) return etapeDIntimider(get, mover, { ...seul, cibles: [foe.id] }, { opposant: foe, test: CALME });
     const cibles = leChoisiPuisLesPlusProches(get, mover, foe, foes);
-    return etapeDIntimider(get, mover, { ...seul, cibles: cibles.map((c) => c.id), parBonusDe: 'force' }, { opposant: garanti(membreAuTest(cibles, CALME, 'meilleur', cat), mover.id, 'cibles d’Intimider'), test: CALME });
+    return etapeDIntimider(get, mover, { ...seul, cibles: cibles.map((c) => c.id) }, { opposant: garanti(membreAuTest(cibles, CALME, 'meilleur', cat), mover.id, 'cibles d’Intimider'), test: CALME });
   }
   const camp = cle.slice(CLE_DE_BANDE.length) as Camp;
   const bande = foes.filter((c) => campOf(c) === camp);
@@ -1466,7 +1476,21 @@ export function animauxAdversesEnVue(battle: BattleState, scene: Scene | null, v
 export const animauxAInfluencer = (battle: BattleState, scene: Scene | null, voile: VoileDeVue, mover: Combatant, cat: Catalogue): Combatant[] =>
   animauxAdversesEnVue(battle, scene, voile, mover, cat).filter((c) => !detourneDe(c, mover, battle.combatants, cat));
 
-/** Les actions d'intimidation, par leur id (`IdDIntimidation`). LDB 09 l.204, l.217-219, l.273 ; CRB 037 l.31-37 */
+/** Les adversaires de `mover` en vue et à portée de sa voix, sensibles à son Charme (`sensibleAuCharme`), de la plus faible
+ *  Force Mentale à la plus forte, le plus proche d'abord à égalité. LDB 09 l.91, l.101-105 */
+export function adversairesSensibles(battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, mover: Combatant, cat: Catalogue): Combatant[] {
+  if (!battle || !scene) return [];
+  const distance = (c: Combatant) => distanceEntre(echelleDe(scene), mover.pos!, c.pos!); // `withinVoice` : l'un et l'autre placés
+  const fm = (c: Combatant) => effectiveChar(c, 'force-mentale', cat);
+  return [...sourcesEnVue(battle, scene, voile, mover, (s) => campOf(s) !== 'neutre' && withinVoice(scene, mover, s) && sensibleAuCharme(mover, s, cat), cat)]
+    .sort((a, b) => fm(a) - fm(b) || distance(a) - distance(b));
+}
+
+/** Ceux d'entre eux qu'il n'a pas déjà détournés de lui (`detourneDe`). LDB 09 l.108 */
+export const sensiblesACharmer = (battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, mover: Combatant, cat: Catalogue): Combatant[] =>
+  adversairesSensibles(battle, scene, voile, mover, cat).filter((c) => !detourneDe(c, mover, battle!.combatants, cat));
+
+/** Les actions d'intimidation, par leur id (`IdDIntimidation`). LDB 09 l.101-108, l.204, l.217-219, l.273 ; CRB 037 l.31-37 */
 const INTIMIDATIONS: Readonly<Partial<Record<IdDIntimidation, Intimidation>>> = {
   intimider: {
     // Sous `commandementDuCRB`, les bandes d'au moins deux en vue. CRB 037 l.35
@@ -1480,6 +1504,7 @@ const INTIMIDATIONS: Readonly<Partial<Record<IdDIntimidation, Intimidation>>> = 
       ];
     },
     etape: etapeDeLaCle,
+    plafond: (mover, dr, cat) => (regleDElanJoue('commandementDuLDB', cat) ? bonusDe(mover, 'force', undefined, cat) + dr : Infinity),
   },
   // Un Test opposé de Dressage, à la Spécialisation de l'animal, contre sa Force Mentale. LDB 09 l.204
   dresser: {
@@ -1502,15 +1527,37 @@ const INTIMIDATIONS: Readonly<Partial<Record<IdDIntimidation, Intimidation>>> = 
       const cibles = leChoisiPuisLesPlusProches(get, mover, choisi, animaux);
       return etapeDIntimider(get, mover, {
         action: 'emprise-sur-les-animaux', cibles: cibles.map((c) => c.id), test: { skill: { id: 'emprise-sur-les-animaux' } }, difficulty: DIFFICULTE_PAR_DEFAUT,
-        stake: enjeuDeLaRegle('emprise-sur-les-animaux', cat), parBonusDe: 'force-mentale',
+        stake: enjeuDeLaRegle('emprise-sur-les-animaux', cat),
       }, { opposant: garanti(membreAuTest(cibles, FORCE_MENTALE, 'meilleur', cat), mover.id, 'cibles de l’Emprise'), test: FORCE_MENTALE });
     },
+    plafond: (mover, dr, cat) => bonusDe(mover, 'force-mentale', undefined, cat) + dr,
+  },
+  // Un seul Test opposé, contre le Calme le plus proche de la moyenne des sensibles. LDB 09 l.91-93, l.101-108
+  charmer: {
+    options: (get, mover) => sensiblesACharmer(get().battle, get().scene, voileDuLieu(get(), mover), mover, get().catalogue).slice(0, 1).map((c) => ({ key: c.id, label: nomDe(c) })),
+    etape: (get, mover, cle) => {
+      const cat = get().catalogue;
+      const cibles = sensiblesACharmer(get().battle, get().scene, voileDuLieu(get(), mover), mover, cat);
+      if (!cibles.some((c) => c.id === cle)) return undefined;
+      return etapeDIntimider(get, mover, {
+        action: 'charmer', cibles: cibles.map((c) => c.id), test: { skill: { id: 'charme' } }, difficulty: DIFFICULTE_PAR_DEFAUT, stake: enjeuDeLaRegle('charmer', cat),
+      }, { opposant: garanti(membreAuTest(cibles, CALME, 'moyen', cat), mover.id, 'cibles du Charme'), test: CALME });
+    },
+    plafond: auditoireGagne,
   },
 };
+
+/** Parmi les `visees` de l'action `action` de `mover`, dans leur ordre, celles que touche sa réussite de `dr` DR
+ *  (`Intimidation.plafond`). LDB 09 l.105, l.217, l.273 */
+export function ciblesGagnees(action: IdDIntimidation, visees: Combatant[], mover: Combatant, dr: number, cat: Catalogue): Combatant[] {
+  const { plafond } = garanti(INTIMIDATIONS[action], action, 'action d’intimidation');
+  return plafond ? visees.slice(0, Math.max(0, plafond(mover, dr, cat))) : visees;
+}
 
 /** Ouvre l'action d'intimidation `action` de `mover` contre la cible de clé `cle`, sinon le choix parmi les cibles qu'elle
  *  offre, la première par défaut. LDB 09 l.204, l.273 ; CRB 037 l.31-37 */
 export function startIntimider(get: Get, set: SetFn, mover: Combatant, action: IdDIntimidation, cle?: string): void {
+  if (!influenceOuverte(mover, action)) return; // LDB 09 l.108, l.219
   const intimidation = garanti(INTIMIDATIONS[action], action, 'action d’intimidation');
   const titre = titreDeLIntimidation(action, get().catalogue);
   const options = intimidation.options(get, mover);

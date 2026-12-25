@@ -81,6 +81,28 @@ La section suivante de l'aventure se concentre sur les actions des deux groupes 
 
 La colonne « Jour » fonctionne comme une montre qui mesure la progression des adeptes dans leur quête de la dernière clef nécessaire pour pénétrer dans la bibliothèque secrète de Dagmar sous la tour à signaux. Une aide est disponible à la fin du livre pour vous aider à suivre la progression de votre groupe. Si les joueurs flânent trop, ou s'ils se laissent distraire par des événements secondaires, vous pouvez leur faire comprendre qu'ils perdent du temps, en leur faisant remarquer un ou deux adeptes qui observent leur groupe de loin. Cette surveillance s'intensifie alors que Heidlemann se rapproche de son but. Si les aventuriers sont trop lents, n'hésitez pas à faire en sorte que Heidlemann arrive à la tour avant eux, et qu'il soit déjà en possession de la sixième clef. Le groupe doit alors tenter de l'empêcher d'atteindre la bibliothèque secrète.
 
+#### SUR LA PISTE DE LA COURONNE ROUGE
+
+| Jour | Lieu/Événement                                                                                                                           |
+|------|------------------------------------------------------------------------------------------------------------------------------------------|
+| 1    | Heidlemann quitte Altdorf en charrette.                                                                                                  |
+| 3    | Heidlemann arrive à Grünburg.                                                                                                            |
+| 4    | Heidlemann quitte Grünburg en charrette.                                                                                                 |
+| 7    | Heidlemann arrive à Kemperbad, traverse le Reik en bac, et passe la nuit dans la ville.                                                  |
+| 8    | Heidlemann quitte Kemperbad en charrette.                                                                                                |
+| 11   | Heidlemann arrive à Grissenwald, et se rend immédiatement aux Crêtes Noires.                                                             |
+| 13   | Herzen et Heidlemann quittent les Crêtes Noires à cheval.                                                                                |
+| 15   | Ils arrivent à Kemperbad...                                                                                                              |
+| 16   | ...et engagent deux voyous.                                                                                                              |
+| 17   | Le petit groupe quitte Kemperbad à cheval.                                                                                               |
+| 20   | Ils traversent le Stir et la Narn au-dessus des Chutes Jumelles, et partent pour la Cuvette du Diable.                                   |
+| 23   | Ils atteignent la Cuvette du Diable.                                                                                                     |
+| 24   | Ils se rendent compte que la météorite n'est plus là depuis longtemps et repartent, frustrés.                                            |
+| 26   | Ils traversent les deux cours d'eau dans le sens inverse, toujours au-dessus des Chutes Jumelles, perdent un cheval dans l'entreprise... |
+| 29   | ...et arrivent à Kemperbad.                                                                                                              |
+| 31   | Après une courte pause dans la ville, le groupe part vers le nord en quête de l'observatoire de Dagmar von Wittgenstein.                 |
+| 36   | Les adeptes arrivent à la tour à signaux, de préférence peu de temps avant les aventuriers.                                              |
+
 <span id="page-26-0" data-folio="27"></span>
 ### **VOYAGE VERS GRISSENWALD**
 
@@ -227,8 +249,6 @@ Cette pièce est protégée par un zombie qui attaquera toute personne qui ne po
 Les tiroirs du bureau peuvent être ouverts avec un Test de **Crochetage accessible (+20)**, DR 2, ou de façon moins subtile, avec un Test de **Force Facile (+40)**. Si un aventurier choisit la force, il se retrouvera aspergé d'encre. C'est parfaitement inoffensif, mais, vous n'êtes pas obligé de le dire à vos joueurs ! À l'intérieur, ils trouveront des plumes, des flacons d'encre (dont la plupart ont séché) et du parchemin. Il y a également un carnet usé aux pages jaunissantes, rempli de calculs et de notes écrites en pattes de mouche. Tout aventurier disposant de la Compétence Savoir (Magie) se rend vite compte que les calculs ont un rapport avec l'orbite de la lune du Chaos, Morrslieb. Aucun Test n'est nécessaire pour ça, puisque la lune est mentionnée explicitement à plusieurs reprises.
 
 L'armoire à tiroirs contient plusieurs cartes anciennes qui représentent différentes régions de l'Empire, notamment le Reikland et la zone ouest du Talabecland. Donnez aux joueurs le *Document 5* (plus bas). Sur toutes les cartes, on peut voir un réseau de lignes minutieusement tracées. Aux Collines Stériles, les lignes forment un triangle dont l'extrémité sud a été entourée plusieurs fois. Les aventuriers qui ont lu et compris les calculs du carnet peuvent faire un Test d'**Intelligence Complexe (-10)** : ceux qui réussissent se rendent compte que les lignes du triangle retracent l'orbite erratique de Morrslieb. Vous pouvez leur accorder un bonus de +10 si un des aventuriers a la Compétence Orientation, ou s'ils sont plus d'un à avoir la Compétence Savoir (Magie). Par contre, ils ne seront pas plus avancés sur la signification du cercle.
-
-
 
 <span id="page-31-0" data-folio="32"></span>
 Il n'y a rien sur la table à dessin elle-même. Les portraits représentent divers membres de la famille Wittgenstein, mais leur nom n'est pas indiqué. Les aventuriers ne les reconnaîtront pas avant d'être allés au château Wittgenstein. La ressemblance entre tous les sujets est pourtant évidente : ils ont le nez aquilin, le front haut, et les sourcils épais et broussailleux.

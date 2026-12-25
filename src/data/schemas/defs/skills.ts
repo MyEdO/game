@@ -55,18 +55,21 @@ const doc = document(
     }).optional(),
     combatAdvantage: nommerChamps(z.strictObject({ cap: charKeySchema }), { cap: { label: 'Plafond' } }).nullable().optional(),
     /** `gate` : l'adversaire a Peur du porteur, celle que l'action `peurDeLAction` du porteur a causée quand elle est
-     *  nommée ; `leveSurEchec` : la défense perdue dans la Compétence lève, chez tous, la Peur que cette action du porteur
-     *  a causée. LDB 09 l.204-207, l.287. `enMarche` : le porteur tient `station` d'un véhicule qui se déplace. EDOC 07 l.314 */
+     *  nommée, ou il est sensible à ses paroles (`sensibleAuCharme`) ; `enMarche` : le porteur tient `station` d'un véhicule qui
+     *  se déplace ; `joueLAction` : la défense dans la Compétence joue cette action sur l'attaquant, du verdict du Test ;
+     *  `leveSurEchec` : la défense perdue lève, chez tous, la Peur que cette action du porteur a causée. LDB 09 l.103-108,
+     *  l.204-207, l.287 ; EDOC 07 l.314 */
     combatSubstitute: nommerChamps(z.strictObject({
       role: z.enum(['defense', 'attaque', 'lesDeux']),
-      gate: enumNomme({ peur: 'Peur du porteur', enMarche: 'Véhicule en marche' }),
+      gate: enumNomme({ peur: 'A peur du porteur', sensible: 'Sensible à ses paroles', enMarche: 'Véhicule en marche' }),
       station: ref('station').optional(),
       peurDeLAction: ref('action').optional(),
+      joueLAction: ref('action').optional(),
       leveSurEchec: ref('action').optional(),
     }).superRefine((s, ctx) => {
       if ((s.gate === 'enMarche') !== !!s.station)
         ctx.addIssue({ code: 'custom', path: ['station'], message: 'La station se nomme avec l’accès « enMarche », et avec lui seul.' });
-    }), { role: { label: 'Rôle' }, gate: { label: 'Condition d’accès' }, station: { label: 'Station tenue', hint: 'La station du véhicule en marche qui ouvre la substitution' }, peurDeLAction: { label: 'Peur causée par l’action' }, leveSurEchec: { label: 'Peur levée sur un échec' } }).nullable().optional(),
+    }), { role: { label: 'Rôle' }, gate: { label: 'Condition d’accès' }, station: { label: 'Station tenue', hint: 'La station du véhicule en marche qui ouvre la substitution' }, peurDeLAction: { label: 'Peur causée par l’action' }, joueLAction: { label: 'Action que joue la défense' }, leveSurEchec: { label: 'Peur levée sur un échec' } }).nullable().optional(),
     /** `capability` = une clé des capacités d'objet (`capabilities`, `schemas/defs/trappings.ts`). */
     tool: nommerChamps(z.strictObject({ capability: capaciteDObjetSchema, withoutMod: z.number() }), { capability: { label: 'Capacité' }, withoutMod: { label: 'Modificateur sans outil' } }).optional(),
     /** Compétence que compte la valeur d'un combattant (`valeurDuCombattant`). MyEdO/game#6609 */
@@ -105,7 +108,7 @@ const doc = document(
     },
     combatSubstitute: {
       label: 'Substitution en combat',
-      hint: 'Compétence substituable à une Compétence de combat, sous sa condition d’accès',
+      hint: 'Compétence substituable à une Compétence de combat : contre une cible qui craint le porteur ou sensible à ses paroles, ou à sa station d’un véhicule en marche',
     },
     tool: { label: 'Outil requis', hint: 'Capacité d’objet requise, avec pénalité si absente' },
     compteALaValeur: { label: 'Comptée dans la valeur', hint: 'Les Augmentations de la Compétence pèsent sur la valeur d’un combattant' },
