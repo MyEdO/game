@@ -7,6 +7,7 @@ import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import type { CoutDuChoix } from '../../data/schemas/grammaire/mecanique';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { effectiveChar } from '../../engine/characteristics';
 import { elanDe, poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { applyOps } from '../../engine/ops';
@@ -29,6 +30,7 @@ const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 
 const etat = (id: string) => ops({ op: 'condition', id: { id } });
 const choix = (cout: CoutDuChoix, oui: object, non: object) => ({ kind: 'choix', invite: 'Sans Test', options: [{ id: 'oui', label: 'Oui', cout, flow: oui }, { id: 'non', label: 'Non', flow: non }] });
 const TEST = { kind: 'test', test: { characteristic: 'force-mentale' }, reussite: etat('empoisonne'), echec: etat('assourdi') };
+const FORCE = ops({ op: 'charMod', characteristic: 'force', mod: 20, durationRounds: 3 });
 const UNE_CHANCE = { en: 'fortune', points: 1 } as const;
 const don = (id: string, flow: object, plus: object = {}) => ({
   id, type: 'maneuvers', label: id, kind: 'technique', activation: 'free', coutEnAvantage: 0, ciblage: 'soi',
@@ -41,6 +43,8 @@ const DONS = {
   khaine: marque('premier-don-de-test'),
   autre: marque('second-don-de-test'),
   double: don('don-a-deux-de-test', choix({ en: 'fortune', points: 2 }, etat('empoisonne'), TEST)),
+  meilleur: don('don-qui-le-vaut-de-test', choix(UNE_CHANCE, FORCE, { ...TEST, reussite: FORCE })),
+  pire: don('don-qui-ne-le-vaut-pas-de-test', choix(UNE_CHANCE, etat('empoisonne'), { ...TEST, reussite: FORCE, echec: etat('assourdi') })),
   avantage: don('don-a-avantage-de-test', choix({ en: 'avantage', points: 2 }, ops({ op: 'grantTrait', trait: { id: MARQUE }, durationRounds: 1 }), etat('assourdi'))),
 };
 poserLeDataset('maneuvers', (livre) => [...livre, ...Object.values(DONS)] as never);
@@ -67,6 +71,7 @@ beforeEach(() => {
 const etats = (c: Combatant): string[] => reluDans(g, c).conditions.map((x) => x.id);
 const invoque = (c: Combatant): boolean => traitsPortes(reluDans(g, c), g().catalogue).some((x) => x.id === MARQUE);
 const etape = () => g().pendingCascade!.participants[g().pendingCascade!.cursor]!;
+const forceEnPlus = (c: Combatant): number => effectiveChar(reluDans(g, c), 'force', g().catalogue) - reluDans(g, c).characteristics.force;
 const genres = () => (g().pendingCascade?.participants ?? []).map((s) => s.kind);
 const refusDuOui = () => { const r = etape().options!.find((o) => o.key === 'oui')!.refus; return r && humanizeRefus(r, g().catalogue); };
 function choisir(cle: 'oui' | 'non'): void {
@@ -124,17 +129,34 @@ describe('la dispense d’un Test contre un Point de Chance', () => {
     expect([etats(H), reluDans(g, H).fortune]).toEqual([['empoisonne'], 1]);
   });
 
-  it('d’office, le Test se joue et la Chance reste : un ennemi, et un héros en cadence rapide', () => {
-    lesDesA(5, 99, () => jouerLaManoeuvre(g, banc.setState, E, { def: DONS.khaine as never, indice: 0 }, null, 0, E));
-    expect([genres(), etats(E), reluDans(g, E).fortune]).toEqual([[], ['assourdi'], 2]);
-    setCadence('rapide');
-    lesDesA(5, 99, () => g().manoeuvrerSurSoi(DONS.khaine.id));
-    expect([genres(), etats(H), reluDans(g, H).fortune]).toEqual([[], ['assourdi'], 2]);
+  const jouerPourE = (def: object) => lesDesA(5, 99, () => jouerLaManoeuvre(g, banc.setState, E, { def: def as never, indice: 0 }, null, 0, E));
+
+  it('d’office, un ennemi paie sa Chance quand le oui vaut mieux que le Test, et la garde sinon', () => {
+    jouerPourE(DONS.pire);
+    expect([etats(E), reluDans(g, E).fortune], 'le oui ne vaut pas mieux').toEqual([['assourdi'], 2]);
+    jouerPourE(DONS.meilleur);
+    expect([genres(), forceEnPlus(E), reluDans(g, E).fortune], 'le oui vaut mieux').toEqual([[], 20, 1]);
   });
 
-  it('l’IA en attend le Test', () => {
+  it.each([
+    ['à sec', (): void => { E.fortune = 0; }, 0],
+    ['interdite', (): void => { interdireLaChance(E); }, 2],
+  ])('Chance %s : un ennemi joue le Test', (_nom, poser, reste) => {
+    poser();
+    jouerPourE(DONS.meilleur);
+    expect([etats(E), forceEnPlus(E), reluDans(g, E).fortune]).toEqual([['assourdi'], 0, reste]);
+  });
+
+  it('d’office, un héros en cadence rapide joue le Test, sa Chance gardée à son joueur', () => {
+    setCadence('rapide');
+    lesDesA(5, 99, () => g().manoeuvrerSurSoi(DONS.meilleur.id));
+    expect([genres(), etats(H), forceEnPlus(H), reluDans(g, H).fortune]).toEqual([[], ['assourdi'], 0, 2]);
+  });
+
+  it('l’IA en attend ce qu’elle jouera : le oui qui mérite sa Chance, sinon le Test', () => {
     const etatsAttendus = (m: { effects: unknown }) => issuesDeLaManoeuvre(m as never, E, E, 5, g().catalogue).map((i) => i.ops.map(({ op }) => (op.op === 'condition' ? op.id.id : op.op)));
-    expect(etatsAttendus(DONS.double)).toEqual([['empoisonne'], ['assourdi']]);
+    expect(etatsAttendus(DONS.pire)).toEqual([['charMod'], ['assourdi']]);
+    expect(etatsAttendus(DONS.meilleur)).toEqual([['charMod']]);
     expect(etatsAttendus(DONS.avantage), 'l’Avantage qu’elle a').toEqual([['grantTrait']]);
   });
 });

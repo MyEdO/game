@@ -1,7 +1,7 @@
 /**
- * LA SORTIE D'UN ÉTAT À SON TEST (MyEdO/game#7415) : le Test qu'un État demande à son porteur en fin de Round, et qui le
- * retire. Dans sa fenêtre, le porteur peut le quitter autrement (`fenetreDeDetermination`, l'infirmerie du Round
- * `ouvrirLeMedecin`) ; l'État parti, le Test est sans objet. LDB 16 l.70-76 ; LDB 17 l.61 ; Lustria 83 l.125
+ * LA SORTIE D'UN ÉTAT À SON TEST (MyEdO/game#7415) : le Test qu'un État demande à son porteur en fin de Round, ou celui de
+ * son Action (`etapeDeLiberation`), et qui le retire. Dans sa fenêtre, le porteur peut le quitter autrement
+ * (`fenetreDeDetermination`, l'infirmerie du Round `ouvrirLeMedecin`) ; l'État parti, le Test est sans objet. LDB 16 l.70-76 ; LDB 17 l.61 ; Lustria 83 l.125
  */
 import type { Combatant } from '../engine/types';
 import type { CascadeStep, PendingCascade } from './pendings';
@@ -14,9 +14,11 @@ import { hasCondition } from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
 import { porteurParId } from './monde/combatants';
 import { TIME_COST } from '../engine/timeCost';
+import { garanti } from '../lib/garanti';
 
 /** L'État dont l'étape `etape`, avant son jet, est le Test de sortie ; `null` : elle n'en est pas un. */
 export function etatDuTestDeSortie(etape: CascadeStep | undefined): IdDeCondition | null {
+  if (etape?.kind === 'liberation' && !etape.committed && !etape.result) return garanti(etape.meta?.etat, etape.id, 'État à retirer') as IdDeCondition;
   const source = etape?.meta?.opsDeCtx?.gele.source;
   if (etape?.kind !== 'testDeclenche' || etape.committed || etape.result || source?.kind !== 'etat') return null;
   return spellOps(etape.meta?.onSuccess, 'target').some((op) => op.op === 'removeCondition' && op.id?.id === source.id) ? source.id : null;

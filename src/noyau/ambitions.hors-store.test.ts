@@ -605,8 +605,8 @@ describe('l’Ambition d’un emplacement se fixe au carnet (LDB 05 l.732, l.812
     banc.getState().fixerLAmbition('livre', 'a1');
     expect(deA1()).toEqual([['dette-payee', 'livre-faite'], [['dette', ['cheval']], ['livre', ['cheval']]]]);
     const { choisir: changerLivre } = carnetEnVue(banc.getState()).choix.find((c) => c.tenue === 'livre')!.offertes[0];
-    expect(changerLivre).toEqual({ verbe: 'fixerLAmbition', args: ['cheval', 'a1', 'livre'] });
-    banc.getState().fixerLAmbition('cheval', 'a1', 'livre');
+    expect(changerLivre).toEqual({ verbe: 'fixerLAmbition', args: ['cheval', 'a1', 'ambition-courte', 'livre'] });
+    banc.getState().fixerLAmbition('cheval', 'a1', 'ambition-courte', 'livre');
     expect(deA1()).toEqual([['dette-payee', 'cheval-faite'], [['dette', ['livre']], ['cheval', ['livre']]]]);
   });
 
@@ -616,7 +616,7 @@ describe('l’Ambition d’un emplacement se fixe au carnet (LDB 05 l.732, l.812
     banc.getState().fixerLAmbition('dette', 'a1');
     applyEffects(banc.getState, banc.setState, meteoRadieuse);
     drapeau(banc, 'dette');
-    expect(emplacementsDAmbition(banc.getState()).filter((e) => e.heros?.id === 'a1' && e.place.id === 'ambition-courte').map((e) => [e.entamee, !!e.recue])).toEqual([[true, false]]);
+    expect(emplacementsDAmbition(banc.getState()).filter((e) => e.heros?.id === 'a1' && e.place.id === 'ambition-courte').map((e) => [e.refus?.motif, !!e.recue])).toEqual([['ambitionEntamee', false]]);
     finDeSeance(banc);
     expect(banc.getState().placesDAmbition).toHaveLength(1);
   });

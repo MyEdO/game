@@ -29,9 +29,17 @@ const documents = [
 
 const PROMESSE = { invite: 'Comment répondre de la Faveur due ?', reste: [['promettre', 'Promettre de l’acquitter pendant la prochaine aventure'], ['refuser', 'Refuser, au prix d’un point de Standing']] };
 const acquitter = (n) => ({ invite: PROMESSE.invite, options: [['acquitter', `L’acquitter (${n})`], ...PROMESSE.reste] });
+const niveaux = (n) => (n === 1 ? 'un niveau' : `${n} niveaux`);
+const garder = (n) => [`Garder ${niveaux(n)} de Seigneur de guerre et ${n === 1 ? 'tous les DR' : 'le reste'} en Rounds (sinon : un niveau de plus)`, {
+  invite: 'Comment partager vos DR ?', options: [['garder', `Garder ${niveaux(n)} de Seigneur de guerre et ${n === 1 ? 'tous les DR' : 'le reste'} en Rounds`], ['monter', 'Prendre un niveau de plus']],
+}];
 
 /** Les alternatives nommées : l'invite de tête d'avant → l'invite et les options d'après, dans l'ordre des branches. */
 const NOMMES = {
+  'Accomplir le Rituel au lever du soleil, vers le Clair (sinon : au coucher, vers le Sombre)': {
+    invite: 'Quand accomplir le Rituel ?', options: [['lever', 'Au lever du soleil, vers le Clair'], ['coucher', 'Au coucher du soleil, vers le Sombre']],
+  },
+  ...Object.fromEntries([1, 2, 3, 4, 5].map(garder)),
   'Augmenter votre Force Mentale de +10 (sinon : Capacité de Combat, Capacité de Tir, Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)': {
     invite: 'Quelle Caractéristique augmenter de +10 ?',
     options: [['force-mentale', 'Force Mentale'], ['capacite-de-combat', 'Capacité de Combat'], ['capacite-de-tir', 'Capacité de Tir'], ['force', 'Force'], ['endurance', 'Endurance'],

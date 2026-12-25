@@ -12,6 +12,7 @@ export interface WeaponLoadState {
   loadedAmmoUid?: string;
   loaded?: boolean;
   reloadProgress?: number;
+  degagement?: number;
   chambered?: number;
 }
 

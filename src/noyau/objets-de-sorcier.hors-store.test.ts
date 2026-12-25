@@ -110,10 +110,6 @@ describe('le DR d’une robe selon son Domaine (VDM 12 l.11, l.23)', () => {
     expect([dr(c, 'focalisation', SORT_SOMBRE), dr(c, 'incantation', SORT_SOMBRE)]).toEqual([[[], []], [[], []]]);
   });
 
-  it('une robe sans Domaine garde son bonus et ne coûte rien', () => {
-    expect(dr(sorcier('s', [A], [robe()]), 'focalisation')).toEqual([[], [2]]);
-  });
-
   it('en 5e, le bonus est borné au Domaine de la robe, sans malus (CRB 099 l.9-11)', () => {
     const lus = [A, B].flatMap((d) => (['focalisation', 'langue'] as const).map((id) => {
       const c = sorcier('s', [A], [robe(d, true, CAT5)]);

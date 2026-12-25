@@ -973,5 +973,50 @@
     "date": "2026-12-23",
     "empreinte": "d471912298d3da78c33df847721f91c8dba42e89db9b059839c156dfa44b8815",
     "accord": "https://github.com/MyEdO/game/issues/7318#issuecomment-7987870275"
+  },
+  "tenir-un-lieu-lieu-hommes": {
+    "date": "2026-12-24",
+    "empreinte": "80ad4b7785cd711fa8a0ec2e04a84e8a2b1b88cbcc5bb3b17e8025aea570f942",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "tenir-un-lieu-lieu-travaux": {
+    "date": "2026-12-24",
+    "empreinte": "87ba145a8118d551eeee50fdda1955497a0af68c4e8716f670a5bff907549eee",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "tenir-un-lieu-lieu-chefs": {
+    "date": "2026-12-24",
+    "empreinte": "a593b61b950f9fc9083eae1cef74e4a12dd990bd351b78034d5fa4cc903e5f9d",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "tenir-un-lieu-lieu-habitants": {
+    "date": "2026-12-24",
+    "empreinte": "de390cda9415e74b296aedbf4bbab9fc1996e63e59d9b61c2fd302b9980d1324",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "tenir-un-lieu-lieu-vu-du-dehors": {
+    "date": "2026-12-24",
+    "empreinte": "496c3118613373693b8444fc6399ef61f10ed47cafd20df92216b3875a4c81ee",
+    "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "gouverner-une-ville-charge-a-prendre": {
+    "date": "2026-12-24",
+    "empreinte": "8ef7b0af523f45f50a9691cbf6046d2466fb3d0b77da089b24dd87dc79256410",
+    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+  },
+  "gouverner-une-ville-conseil-qui-vote": {
+    "date": "2026-12-24",
+    "empreinte": "e8b34f5133afc541c9319ee04d417bea6ce451195e2dc81838ab907cf2de806a",
+    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+  },
+  "gouverner-une-ville-seigneur-sous-influence": {
+    "date": "2026-12-24",
+    "empreinte": "65765fe3a7103dba72270597516232ebaa531187995d055d1ab11b3632e622a2",
+    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+  },
+  "gouverner-une-ville-ville-que-l-on-gouverne": {
+    "date": "2026-12-24",
+    "empreinte": "7999842ca2110fffd4e1d3e5cfeb690108e7ea3891b3d6e9bba57b4477267fe7",
+    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
   }
 }

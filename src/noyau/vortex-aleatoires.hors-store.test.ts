@@ -22,6 +22,7 @@ import { structureCombatant } from '../engine/structures';
 import { manqueDAir } from '../engine/suffocation';
 import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { bus, EVT } from './bus';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import { decayZones, type BattleZone } from './monde/zones';
@@ -113,7 +114,11 @@ describe('Vortex aléatoires : la pose et le premier déplacement', () => {
   it('Test réussi : 2d10 m dans la direction choisie, chaque cible touchée une fois, le lanceur épargné (VDM 02 l.79)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('proche', 13, 10), ennemi('chemin', 16, 11), ennemi('hors', 10, 16));
     lancer(banc, CENDRE);
+    const domaines: unknown[] = [];
+    const off = bus.on(EVT.ANIM_AOE, (z) => { domaines.push(z.domaine); });
     jouer(banc);
+    off();
+    expect(domaines, 'son passage se peint au Domaine du Sort').toEqual([entreeDe('spells', CENDRE, banc.getState().catalogue)!.domainId!.id]);
     expect(vortex()[0].vortex?.centre).toMatchObject({ x: 18, y: 10 });
     // 8 Dégâts, moins le Bonus d'Endurance 2.
     expect([perdu(lu('proche')), perdu(lu('chemin')), perdu(lu('hors')), perdu(lu('lanceur'))]).toEqual([6, 6, 0, 0]);
@@ -536,6 +541,8 @@ describe('Vortex aléatoires : le cœur suit le sort de la touche (CRB 025 l.25)
     const { banc, lu } = sousLeSoleil();
     banc.getState().fenetreChoisir('destin', 'issue', 'accepter');
     const etapes = jouer(banc);
+    expect(banc.getState().pendingFateSave, 'la mort du cœur offre le Destin').toMatchObject({ heroId: 'h2' });
+    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
     expect(perdu(lu('h2'))).toBe(6);
     expect(etapes.filter((e) => e.kind === 'testDeclenche')).toHaveLength(1);
     expect([lu('h2').exitReason, lu('h2').fate]).toEqual(['destin', 1]);

@@ -11,9 +11,9 @@
 .ligne-b i{font-style:normal;font-size:13px;color:var(--rouille)}
 .lignes-b.pertes{padding-left:0;border-left:0;display:flex;flex-direction:column}
 .pertes .defile{flex:1;min-height:0}
-#jet .pertes .ligne-b{height:26px}
+#jet .pertes .ligne-b{height:auto;min-height:26px}
 .pertes .ligne-b i{font-size:14px;text-align:right}
-#jet .pertes .ligne-b.plusieurs{height:auto;align-items:flex-start;padding:4px 0;line-height:20px}
+#jet .pertes .ligne-b.plusieurs{align-items:flex-start;padding:4px 0;line-height:20px}
 .lignes-b.objets{display:flex;flex-direction:column}
 .objets .defile{flex:1;min-height:0}
 #jet .objets .ligne-b{height:auto;min-height:29px;display:grid;grid-template-columns:minmax(min-content,1fr) minmax(0,172px);align-items:center}

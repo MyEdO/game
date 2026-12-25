@@ -122,8 +122,10 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
 8. **Hôtes** : la garde d'un lieu, ses chefs, ses travaux et l'humeur de ses habitants au registre des lieux, commun à la carte et à
    l'interlude (`src/noyau/gardeEnVue.ts`, `src/hote/domaines.ts`) ; un habitant en armes d'Ubersreik porte son lieu et son poste
    (`emploi`, `projets/ubersreik/releve/habitants.json`) et ne se rencontre que tant que la partie l'y garde (`tientSonPoste`,
-   #7259, #7264) ; la troupe à bord au détail des marins. Mobiliser, affecter, prendre un poste et indemniser à l'écran « Tenir un
-   lieu », maquette validée d'abord.
+   #7259, #7264) ; la troupe à bord au détail des marins. L'écran « Tenir un lieu », maquette validée
+   le 2026-12-24 (`tenir-un-lieu`, `hotes/godot/cibles/propositions/commerce.md`) : la plaque de l'écran du lieu l'ouvre, on y
+   mobilise et laisse des hommes, compose l'équipe d'un travail, prend ou quitte un poste, indemnise les habitants
+   (`src/noyau/lieuTenuEnVue.ts`, `src/hote/lieuTenu.ts`).
 
 ## Preuves du lot 1
 

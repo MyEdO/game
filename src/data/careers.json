@@ -767,6 +767,9 @@
     },
     "sansDevoirsDuPouvoir": {
       "id": "interlude-tueur-sans-devoirs"
+    },
+    "sansProtection": {
+      "id": "tueur-sans-protection"
     }
   },
   {
@@ -1013,7 +1016,41 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 90
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "descRef": {
+          "book": "guide-des-nains",
+          "ch": "20",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "karak-ranger",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3a60b153587fd806"
+            },
+            {
+              "kind": "blocs",
+              "sec": "ranger-captain-silver-4",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 5,
+              "sum": "1baf4b12dbf60633"
+            }
+          ]
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 72,
+          "note": "DPG 20 l.632"
+        }
+      }
+    ]
   },
   {
     "id": "patrouilleur-routier",
@@ -5783,7 +5820,10 @@
         "quote": "Slayer"
       }
     ],
-    "coeur": "5e"
+    "coeur": "5e",
+    "sansProtection": {
+      "id": "tueur-sans-protection"
+    }
   },
   {
     "id": "contrebandier-5e",
@@ -6484,7 +6524,41 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 81
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "descRef": {
+          "book": "guide-des-nains",
+          "ch": "20",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "ironbreaker",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "dfadaaa5a63ab9cc"
+            },
+            {
+              "kind": "blocs",
+              "sec": "ironbeard-gold-2",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 5,
+              "sum": "5675898f223cc854"
+            }
+          ]
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 70,
+          "note": "DPG 20 l.574"
+        }
+      }
+    ]
   },
   {
     "id": "pretre-voleur",
@@ -6933,7 +7007,24 @@
       "book": "lustria",
       "page": 194,
       "note": "Lustria 82 l.124"
-    }
+    },
+    "aLaPlaceDe": {
+      "id": "juriste"
+    },
+    "especesALaPlaceDe": [
+      "nains",
+      "nains-altdorf",
+      "nains-norse",
+      "nains-karaz-a-karak",
+      "nains-barak-varr",
+      "nains-karak-azul",
+      "nains-karak-aux-huit-pics",
+      "nains-karak-kadrin",
+      "nains-zhufbar",
+      "nains-karak-hirn",
+      "nains-karak-izor",
+      "nains-karak-norn"
+    ]
   },
   {
     "id": "oracle",
@@ -6999,7 +7090,24 @@
       "book": "lustria",
       "page": 198,
       "note": "Lustria 82 l.290"
-    }
+    },
+    "aLaPlaceDe": {
+      "id": "colporteur"
+    },
+    "especesALaPlaceDe": [
+      "nains",
+      "nains-altdorf",
+      "nains-norse",
+      "nains-karaz-a-karak",
+      "nains-barak-varr",
+      "nains-karak-azul",
+      "nains-karak-aux-huit-pics",
+      "nains-karak-kadrin",
+      "nains-zhufbar",
+      "nains-karak-hirn",
+      "nains-karak-izor",
+      "nains-karak-norn"
+    ]
   },
   {
     "id": "defricheur",
@@ -7034,7 +7142,24 @@
       "book": "lustria",
       "page": 200,
       "note": "Lustria 82 l.386"
-    }
+    },
+    "aLaPlaceDe": {
+      "id": "cocher"
+    },
+    "especesALaPlaceDe": [
+      "nains",
+      "nains-altdorf",
+      "nains-norse",
+      "nains-karaz-a-karak",
+      "nains-barak-varr",
+      "nains-karak-azul",
+      "nains-karak-aux-huit-pics",
+      "nains-karak-kadrin",
+      "nains-zhufbar",
+      "nains-karak-hirn",
+      "nains-karak-izor",
+      "nains-karak-norn"
+    ]
   },
   {
     "id": "magus-du-culte-de-tzeentch",
@@ -7203,5 +7328,223 @@
       "note": "VDM 13 l.561-625 ; VDM 13 l.290"
     },
     "maison": "Classe et Statut que le livre ne donne que par défaut (VDM 13 l.448-450, l.458) : Lettrés et Bronze 1 aux quatre Niveaux ; valeur d’adaptation du ticket MyEdO/game#7465"
+  },
+  {
+    "id": "mage",
+    "type": "careers",
+    "label": "Mage",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "coeur": "4e",
+    "seuilsDesDomaines": {
+      "augmentations": 10,
+      "sorts": 4
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "eb6c3788dc9d1073"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 90,
+      "note": "HEPG 43 l.3"
+    }
+  },
+  {
+    "id": "brasseur",
+    "type": "careers",
+    "label": "Brasseur",
+    "labelF": "Brasseuse",
+    "class": {
+      "id": "citadins"
+    },
+    "races": [
+      "nain"
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brewer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "948f5d9f334c695c"
+        },
+        {
+          "kind": "blocs",
+          "sec": "chief-victualler-gold-3",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "0b69a9c436e281ed"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 62,
+      "note": "DPG 20 l.313"
+    }
+  },
+  {
+    "id": "martelier",
+    "type": "careers",
+    "label": "Martelier",
+    "labelF": "Martelière",
+    "class": {
+      "id": "guerriers"
+    },
+    "races": [
+      "nain"
+    ],
+    "grantGroups": [
+      "figures-symboles-de-guerre"
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hammerer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "93c29eb89bcf371f"
+        },
+        {
+          "kind": "blocs",
+          "sec": "shieldbearer-gold-2",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 6,
+          "sum": "7a7ec9ae5a05dafd"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 68,
+      "note": "DPG 20 l.516"
+    }
+  },
+  {
+    "id": "scribe-des-runes",
+    "type": "careers",
+    "label": "Scribe des runes",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "nain"
+    ],
+    "aLaPlaceDe": {
+      "id": "erudit"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "runescribe",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6dbe24dd782138c8"
+        },
+        {
+          "kind": "blocs",
+          "sec": "loremaster-gold-2",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "96e4c38c808c332f"
+        },
+        {
+          "kind": "blocs",
+          "sec": "scholarly-pursuits",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "dbf5d58a399e6a79"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 74,
+      "note": "DPG 20 l.690"
+    }
+  },
+  {
+    "id": "thane",
+    "type": "careers",
+    "label": "Thane",
+    "class": {
+      "id": "courtisans"
+    },
+    "races": [
+      "nain"
+    ],
+    "aLaPlaceDe": {
+      "id": "noble"
+    },
+    "grantGroups": [
+      "noble",
+      "figures-symboles-d-autorite"
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thane",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7b6f6bbd91446fd6"
+        },
+        {
+          "kind": "blocs",
+          "sec": "karak-lord-gold-8",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 7,
+          "sum": "242a13091280f69c"
+        },
+        {
+          "kind": "blocs",
+          "sec": "dwarf-nobility",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e172867ec46b3221"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 78,
+      "note": "DPG 20 l.783"
+    }
   }
 ]

@@ -302,7 +302,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     const fate = T!.fate ?? 0;
     expect(fate, 'chemin : un Point de Destin à dépenser').toBeGreaterThan(0);
     const posDuGroupe = structuredClone(g().party.find((h) => h.id === T!.id)!.pos);
-    imposerLesD100(1, 100);
+    imposerLesD100(1, 50, 1, 100); // le Critique de la perte, son Test, puis la Localisation et le Critique de l'incantation
     applyCast(g, banc.setState, H, [T!, E], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
     draineCascade(g);
     expect(g().pendingFateSave, 'chemin : la mort de l’allié suspendue au Destin').toMatchObject({ heroId: T!.id, source: 'hit' });
@@ -487,7 +487,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
     const dus: string[] = [];
     banc.setState({ gameTime: g().gameTime + 24 * 60 });
     expect(betesALEntretien(g()).map((b) => b.id)).toEqual(['pos-a']);
-    runDailyUpkeep(g, banc.setState, { fedDaily: 'offert', onDeferTest: ({ heroId }) => { dus.push(heroId); }, onContagion: () => {} });
+    runDailyUpkeep(g, banc.setState, { fedDaily: 'offert', onDeferTest: ({ heroId }) => { dus.push(heroId); }, onContagion: () => {}, onCamp: () => {} });
     if (coeur === '5e') expect(dus).toEqual(expect.arrayContaining(ids));
     expect(possession().corps!.recuperationsEnAttente ?? []).toHaveLength(coeur === '5e' ? 1 : 0);
     expect(ids.map((id) => deTerrain(id).recuperationsEnAttente ?? [])).toEqual([[], []]);

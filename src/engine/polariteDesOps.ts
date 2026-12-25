@@ -13,6 +13,7 @@ import { CHAR_KEYS, type ArmourPoints, type Combatant } from './types';
 import { blessuresPosees } from './characteristics';
 import { formulaExpectation, type Formula, type GameOp } from './ops';
 import { opsContreUnAdversaire, spellOps } from './flowCore';
+import { psychResolution } from './psychology';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -45,22 +46,23 @@ export function opIsDamage(op: GameOp): boolean {
  *  d'un sort (`spellAffinity`). #6023 #6035 */
 export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
   switch (op.op) {
-    case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease': case 'abregerLaFracture': case 'dissiperLesMalefices':
+    case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease': case 'remedeDeMaladie': case 'abregerLaFracture': case 'dissiperLesMalefices':
     case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'rachat': case 'fermerLeRachat': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
     case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
     case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage': case 'gainFocus':
     case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
-    case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'deathWard': case 'retirerLIvresse': case 'consacrerLeCorps': case 'conditionWard': case 'castWard': case 'arrowWard':
-    case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
+    case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'assiseFerme': case 'deathWard': case 'retirerLIvresse': case 'consacrerLeCorps': case 'conditionWard': case 'castWard': case 'arrowWard':
+    case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'parerLesTirs': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
     case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle':
-    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR': case 'statutAuxTests': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti':
+    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR': case 'statutAuxTests': case 'statutDouble': case 'disponibilite': case 'reussiteDOffice': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti': case 'issueDeSeance':
       return true;
     case 'poserDesQualites': return op.auChoix === 'atout' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
     case 'castingNumberMod': return (op.modificateur.delta ?? 0) < 0 || (op.modificateur.divide ?? 1) > 1;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) > 0;
     case 'charMod': return op.mod > 0;
+    case 'initiativeContre': return op.amount > 0;
     case 'tailleEnForceOpposee': return op.crans > 0;
     case 'severiteSubie': return op.amount < 0;
     case 'paliersDeCharge': return !!op.aucun;
@@ -80,6 +82,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
 export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (op.op) {
     case 'condition': return true;
+    case 'beginPsych': return psychResolution(op.type.id, cat).mode === 'terreur';
     case 'corruption': return montantSigne(op, cat) > 0;
     case 'kill': case 'sansDefense':
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
@@ -87,7 +90,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'auCavalier': case 'critiqueFatal': case 'soulever': case 'interruptFocus':
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'frappeEnDernier':
     case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
-    case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
+    case 'incantationImparfaite': case 'oups': case 'empriseDeLOccupant': case 'sortDeLOccupant':
     case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'detourneDeLAuteur':
       return true;
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');

@@ -6,7 +6,7 @@
  * l.98
  */
 import { collectionDuCatalogue, entreeDe, regle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { Id } from '../data/schemas/grammaire/ref';
+import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ApportDuNiveau, MarqueDeSorte, NiveauDEtablissement, SourceDeRevenu } from '../data/schemas/grammaire/etablissement';
 import { conscienceDe } from './gages';
 import { statusMeets } from './social';
@@ -25,11 +25,11 @@ export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques
  *  de cuivre ; `membres`, les héros qui lui doivent un quota sans le tenir ; `recels`, ce que son receleur a écoulé dans le
  *  mois pour chacun des siens ; `exploitation`, ce que son exploitation a noté depuis son dernier règlement ; `tiragesDus`,
  *  les Événements échus qu'il reste à tirer (`evenementDInterlude.tousLes`) ; `ordre`, ses gens mis au travail jusqu'à la
- *  clôture de l'interlude (op `mettreAuTravail`). DSLF 060 ; DSLF 061 l.11 ; DSLF 066 l.31-35 ; Salzenmund 65 l.74-95 ;
+ *  clôture de l'interlude (op `mettreAuTravail`) ; `miracle`, le Miracle de son dieu qu'il ouvre. ADE3 13 l.27 ; DSLF 060 ; DSLF 061 l.11 ; DSLF 066 l.31-35 ; Salzenmund 65 l.74-95 ;
  *  AA 09 l.467 */
 export interface EtatDeLEtablissement {
   readonly marques?: readonly MarquePosee[]; readonly dernierCout?: number; readonly membres?: readonly Membre[]; readonly recels?: readonly Recel[];
-  readonly exploitation?: readonly CompteDExploitation[]; readonly tiragesDus?: number; readonly ordre?: true;
+  readonly exploitation?: readonly CompteDExploitation[]; readonly tiragesDus?: number; readonly ordre?: true; readonly miracle?: { readonly id: Id<'spell'> };
 }
 
 /** Ce qu'a noté la ligne `ligne` de la marque `marque` (`LigneDExploitation`) sous la part du profit `part` : ses `unites`,
@@ -40,8 +40,16 @@ export interface CompteDExploitation { readonly marque: string; readonly ligne: 
 /** Une marque posée sur un établissement (`EtatDeLEtablissement.marques`) : son compte, ce qui en reste, `attente` tant qu'elle
  *  n'agit pas, et la rangée de Conscience professionnelle qu'ont tirée les gens d'un poste ; ceux d'un même poste se comptent
  *  à part sous chacune, et absents (`attente`) ; `recrue` : ils remplacent des perdus depuis le dernier appel, auquel ils ne
- *  répondent pas. DSLF 060 ; AA 09 l.450-471 */
-export interface MarquePosee { id: string; compte?: number; reste?: number; attente?: true; conscience?: string; recrue?: true }
+ *  répondent pas ; `competence` : la Compétence d'une Source qu'ils ont apprise, ou celle que sert l'atelier d'un aménagement.
+ *  Un aménagement (`amenagements`) dit le choix `origine` qui l'a posé et les investisseurs qui ont reçu ses pièces (`servis`).
+ *  DSLF 060 ; AA 09 l.450-471 ; ADE3 06 l.42 ; ADE3 09 l.91 */
+export interface MarquePosee {
+  id: string; compte?: number; reste?: number; attente?: true; conscience?: string; recrue?: true; competence?: RefDesignee;
+  origine?: OrigineDAmenagement; servis?: string[];
+}
+
+/** Le choix `choix` (`amenagements`) du niveau `niveau` qui a posé un aménagement. ADE3 10 l.19-27 */
+export interface OrigineDAmenagement { niveau: number; choix: string }
 
 /** Un héros membre d'un établissement (`EtatDeLEtablissement.membres`), `quota` : le rang du mois jusqu'où son quota est
  *  payé (`rangDuMois`). DSLF 061 l.11 */
@@ -161,15 +169,47 @@ export function etablissementsBatis<E extends EtablissementCompte>(place: { read
     && (entreeDe('lieuxServices', s.kind.id, cat)?.niveaux === undefined || (s.niveau ?? 0) >= 1));
 }
 
+/** Un aménagement posé sur un établissement : sa déclaration, et sa pose. */
+export interface Amenagement { readonly marque: MarqueDeSorte; readonly posee: MarquePosee & { readonly origine: OrigineDAmenagement } }
+
+/** L'aménagement posé `m` sert-il l'établissement `s` à son niveau `niveau` : un niveau de ce rang au plus l'a posé, et aucun
+ *  plus haut, de ce rang au plus, n'a refait son choix. PUR. ADE3 09 l.11 ; ADE3 10 l.27 */
+export const amenagementSert = (s: Pick<EtablissementCompte, 'marques'>, { origine }: MarquePosee, niveau: number): boolean => !!origine && origine.niveau <= niveau
+  && !(s.marques ?? []).some((x) => x.origine?.choix === origine.choix && x.origine.niveau > origine.niveau && x.origine.niveau <= niveau);
+
+/** Les aménagements de l'établissement `s` qui servent au niveau `niveau` (`amenagementSert`). PUR. ADE3 06 l.42 */
+export const amenagementsActifs = (s: Pick<EtablissementCompte, 'kind' | 'marques'>, niveau: number, cat: Catalogue): Amenagement[] =>
+  marquesActives(s).flatMap(({ origine, ...posee }) => {
+    const marque = origine && amenagementSert(s, { ...posee, origine }, niveau) ? marqueDeLaSorte(s.kind.id, posee.id, cat) : undefined;
+    return marque && origine ? [{ marque, posee: { ...posee, origine } }] : [];
+  });
+
+/** Ce qu'apportent à l'établissement `s` les niveaux 1 à `niveau` d'une sorte aux `niveaux`, chacun suivi de ses
+ *  aménagements (`amenagementsActifs`). SEULE lecture de tout ce qui s'y cumule. PUR. ADE3 06 l.40-46 */
+export function apportsActifs(niveaux: readonly NiveauDEtablissement[] | undefined, niveau: number | undefined, s: Pick<EtablissementCompte, 'kind' | 'marques'>, cat: Catalogue): { niveau: number; apporte: ApportDuNiveau; competence?: RefDesignee }[] {
+  const amenages = amenagementsActifs(s, niveau ?? 0, cat);
+  return (niveaux ?? []).slice(0, niveau ?? 0).flatMap((n, k) => [
+    ...(n.apporte ? [{ niveau: k + 1, apporte: n.apporte }] : []),
+    ...amenages.flatMap(({ marque, posee }) => (posee.origine.niveau === k + 1 && marque.apporte ? [{ niveau: k + 1, apporte: marque.apporte, ...(posee.competence ? { competence: posee.competence } : {}) }] : [])),
+  ]);
+}
+
 /** Les gens que le niveau `niveau` d'une sorte aux `niveaux` emploie en tout, par poste, pour `investisseurs` investisseurs :
- *  ceux que déclare le plus haut niveau atteint qui en déclare (`personnel`). PUR. ADE3 06 l.42 ; ADE3 11 l.21 */
-export const gensDuNiveau = (niveaux: readonly NiveauDEtablissement[], niveau: number, investisseurs: number): ReadonlyMap<string, number> =>
-  new Map((niveaux.slice(0, niveau).flatMap((n) => (n.personnel ? [n.personnel] : [])).slice(-1)[0] ?? []).map((p) => [p.id, p.nombre * (p.parInvestisseur ? investisseurs : 1)]));
+ *  ceux que déclare le plus haut niveau atteint qui en déclare (`personnel`), et ceux de chacun des `amenagements` (`gens`). PUR.
+ *  ADE3 06 l.42 ; ADE3 11 l.21 ; ADE3 12 l.27 */
+export function gensDuNiveau(niveaux: readonly NiveauDEtablissement[], niveau: number, investisseurs: number, amenagements: readonly Amenagement[]): ReadonlyMap<string, number> {
+  const gens = new Map<string, number>();
+  const propres = niveaux.slice(0, niveau).flatMap((n) => (n.personnel ? [n.personnel] : [])).slice(-1)[0] ?? [];
+  for (const p of [...propres, ...amenagements.flatMap(({ marque, posee }) => (posee.origine.niveau <= niveau ? marque.gens ?? [] : []))]) {
+    gens.set(p.id, (gens.get(p.id) ?? 0) + p.nombre * (p.parInvestisseur ? investisseurs : 1));
+  }
+  return gens;
+}
 
 /** L'apport `cle` du niveau atteint `niveau` d'une sorte aux `niveaux` : celui que fixe le plus haut niveau atteint qui en
  *  déclare un (`apporte`) ; `undefined` sans. SEULE lecture d'un apport de niveau qui ÉCRASE celui des niveaux inférieurs ;
- *  les Sources de revenu (`sources`, `releves`, `releveAuChoix`), qui se CUMULENT, se lisent par `sourcesAtteintes`. Lustria 86 l.30 */
-export const apportAtteint = <K extends Exclude<keyof ApportDuNiveau, 'sources' | 'releves' | 'releveAuChoix'>>(niveaux: readonly NiveauDEtablissement[] | undefined, niveau: number | undefined, cle: K): ApportDuNiveau[K] | undefined =>
+ *  ce qui se CUMULE se lit par `apportsActifs`. Lustria 86 l.30 */
+export const apportAtteint = <K extends 'ravitaillement' | 'auSejour'>(niveaux: readonly NiveauDEtablissement[] | undefined, niveau: number | undefined, cle: K): ApportDuNiveau[K] | undefined =>
   (niveaux ?? []).slice(0, niveau ?? 0).reduce<ApportDuNiveau[K] | undefined>((apport, n) => n.apporte?.[cle] ?? apport, undefined);
 
 /** Une Source de revenu d'un établissement au niveau qu'il atteint : son nom, ses Tests de gain, son Statut, si elle ne
@@ -177,12 +217,12 @@ export const apportAtteint = <K extends Exclude<keyof ApportDuNiveau, 'sources' 
  *  ADE3 09 l.67 */
 export type SourceAtteinte = SourceDeRevenu & { mod?: { mod: number; rangee: string } };
 
-/** Les Sources de revenu du niveau atteint `niveau` d'une sorte aux `niveaux`, dont la Source que relève au choix chaque
- *  niveau qui en relève une est `relevesChoisis[k]` (niveau k) : celles que les niveaux 1 à `niveau` ouvrent, dans leur
- *  ordre, chacune au meilleur de son Statut et des Statuts auxquels ces niveaux la relèvent, jamais baissé (`statusMeets`).
+/** Les Sources de revenu des `apports` d'un établissement (`apportsActifs`), dont la Source que relève au choix chaque
+ *  niveau qui en relève une est `relevesChoisis[k]` (niveau k) : celles qu'ils ouvrent, dans leur
+ *  ordre, chacune au meilleur de son Statut et des Statuts auxquels ils la relèvent, jamais baissé (`statusMeets`).
  *  SEULE lecture des Sources d'un niveau. PUR. ADE3 06 l.40, l.46 */
 export function sourcesAtteintes(
-  niveaux: readonly NiveauDEtablissement[] | undefined, niveau: number | undefined, relevesChoisis: Readonly<Partial<Record<number, string>>> = {},
+  apports: ReturnType<typeof apportsActifs>, relevesChoisis: Readonly<Partial<Record<number, string>>> = {},
 ): SourceAtteinte[] {
   const meilleur = (a: Status, b: Status): Status => (statusMeets(a, b) ? a : b);
   const parId = new Map<string, SourceAtteinte>();
@@ -190,29 +230,34 @@ export function sourcesAtteintes(
     const source = id === undefined ? undefined : parId.get(id);
     if (source && statut) parId.set(source.id, { ...source, statut: meilleur(source.statut, statut) });
   };
-  (niveaux ?? []).slice(0, niveau ?? 0).forEach((n, k) => {
-    for (const s of n.apporte?.sources ?? []) parId.set(s.id, { id: s.id, label: s.label, tests: s.tests, statut: s.statut, ...(s.alterne ? { alterne: true } : {}) });
-    for (const r of n.apporte?.releves ?? []) relever(r.id, r.statut);
-    relever(relevesChoisis[k + 1], n.apporte?.releveAuChoix);
-  });
+  for (const { niveau, apporte } of apports) {
+    for (const s of apporte.sources ?? []) parId.set(s.id, { ...s });
+    for (const r of apporte.releves ?? []) relever(r.id, r.statut);
+    relever(relevesChoisis[niveau], apporte.releveAuChoix);
+  }
   return [...parId.values()];
 }
 
-/** Les Sources de revenu qu'ouvrent les niveaux des sortes d'établissement du catalogue `cat` (`apporte.sources`), dans
+/** Les Sources de revenu qu'ouvrent les niveaux et les marques des sortes d'établissement du catalogue `cat` (`apporte.sources`), dans
  *  l'ordre du catalogue. SEULE lecture des Sources du catalogue. PUR. ADE3 06 l.40 ; ADE3 15 l.27 ; ADE3 19 l.29 */
 export const sourcesDuCatalogue = (cat: Catalogue): SourceDeRevenu[] =>
-  collectionDuCatalogue('lieuxServices', cat).flatMap((sorte) => (sorte.niveaux ?? []).flatMap((n) => n.apporte?.sources ?? []));
+  collectionDuCatalogue('lieuxServices', cat).flatMap((sorte) => [...(sorte.niveaux ?? []), ...(sorte.marques ?? [])].flatMap((n) => n.apporte?.sources ?? []));
 
 /** L'op `o` laisse-t-elle son sort à la Bénédiction d'un établissement (`PlaceService.benediction`) : un `sortOuvert` sans
  *  `spell`, un jeton `deLaBenediction`. Lustria 86 l.82 ; Lustria 88 l.27 */
 export const laisseLaBenediction = (o: GameOp): boolean =>
-  (o.op === 'sortOuvert' && o.spell === undefined) || (o.op === 'grantReverseToken' && o.deLaBenediction === true);
+  (o.op === 'sortOuvert' && o.spell === undefined && !o.duMiracle) || (o.op === 'grantReverseToken' && o.deLaBenediction === true);
 
 /** La sorte `sorte` lit-elle la Bénédiction de l'établissement : un séjour de l'un de ses niveaux laisse son sort à la
  *  Bénédiction (`laisseLaBenediction`). SEULE lecture, du validateur de l'établissement et de la composition qui le bâtit.
  *  Lustria 86 l.82 */
 export const litLaBenediction = (sorte: string, cat: Catalogue): boolean =>
   (entreeDe('lieuxServices', sorte, cat)?.niveaux ?? []).some((n) => (n.apporte?.auSejour?.ops ?? []).some(laisseLaBenediction));
+
+/** La sorte `sorte` se consacre-t-elle à un dieu que choisissent ses investisseurs (`amenagements.consacre`) ?
+ *  ADE3 13 l.19 */
+export const seConsacre = (sorte: string, cat: Catalogue): boolean =>
+  (entreeDe('lieuxServices', sorte, cat)?.niveaux ?? []).some((n) => n.amenagements?.some((a) => a.consacre));
 
 /** Les ops `ops` où la Bénédiction `benediction` (id de sort) d'un établissement nomme le sort qu'elles lui laissent
  *  (`laisseLaBenediction`), le sort ouvert prié sous sa divinité `dieu`. Lustria 86 l.82 ; Lustria 88 l.27 ; #6733 */

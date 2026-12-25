@@ -476,10 +476,10 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   qu'elle pose (`faitsDesPoses`, `src/engine/conditions.ts`) au lieu d'une phrase composée (`trv.fatigue`), pour le
   groupe (`travelFlow.ts`) comme pour la compagnie ; le stock de `ligneDeTexte` ne grandit pas
   (`src/ligne-de-texte-counter.test.ts`).
-- **Le camp** : une compagnie au monde autre que celle du groupe, dont des membres vivants ne sont pas logés, campe à
-  chaque aube franchie. La compagnie du groupe en est exclue : `party` a la nuit de `restFlow`, et ses réservistes sont
-  surfacés (`estMembreHorsGroupe` faux), si bien que leur Test ne peut se jouer dans l'itération de l'aube ; ils
-  gardent leur sac, et leur camp va à #5859 avec celui du groupe. C'est la règle de base de Survie en extérieur à chaque camp (LDB 09
+- **Le camp** : une compagnie au monde, dont des membres vivants ne sont pas logés, campe à chaque aube franchie. Celui
+  de la compagnie du groupe est surfacé (`estMembreHorsGroupe` faux) : `runDailyUpkeep` le remet à `onCamp`, et il
+  s'ouvre à ses sièges avec les Tests différés du pas d'horloge ; sa nuit réglée (`restFlow`) le joue elle-même, le
+  groupe qui dort dehors et ses réservistes non logés en un seul camp (#5859, ci-dessous). C'est la règle de base de Survie en extérieur à chaque camp (LDB 09
   l.554), et non l'option « Trouver de la nourriture » (l.558-564) que cite le ticket : le rendement est le même, mais
   la compagnie campe chaque nuit, et l'option demande deux heures prises sur la marche. Chaque campeur qui peut tenter
   et que le DR d'un autre n'a pas pourvu fait son propre Test (MyEdO/game#6112) : une étape d'un genre propre au camp,
@@ -500,10 +500,20 @@ de nourriture ne touche une compagnie ; une compagnie tenue par l'IA mange par l
   combat), puis les plus faibles valeurs de Survie en extérieur, l'ordre de l'effectif à égalité.
 - **La règle maison `compagnies-vivent-sur-le-pays` tombe** avec son lecteur (`vitSurLePays`) : la compagnie tenue par
   l'IA, comme celle du groupe, vit de son sac et de son camp.
-- **Hors de ce lot** : la nuit du groupe ne fait le Test du campement que sous une météo rude et sans tente
-  (`src/noyau/restFlow.ts:533-553`) et n'en tire aucune nourriture, alors que LDB 09 l.554 le fait à chaque camp ; ce
-  défaut du groupe va à #5859. Le groupe roule encore sa marche forcée hors de la porte (`rollMarchEager`,
-  `travelFlow.ts:941`) : même ticket.
+- **Le camp du groupe** (#5859) : la même chaîne, à chaque camp, par beau temps comme sous la pluie, avec ou sans Tente.
+  Sa difficulté suit le temps de son lieu (`meteoDuLieu`) : Intermédiaire sous une température difficile (pluie, neige),
+  Difficile sous une extrême (pluie diluvienne, blizzard), LDB 09 l.554 ; sans rudesse, la valeur maison. Un « Plein
+  air » réussi dispense de l'Exposition (EDOC 08 l.141), pas de la rudesse du Test. Le succès abrite ceux qu'il nourrit :
+  à la fin de la chaîne, l'Exposition de la nuit se joue par campeur, abrité (Test du camp ou Tente) ou non
+  (`expositionDuCamp`). Le camp vient après la récupération de la nuit, comme pour la réserve : un Exténué du camp manqué
+  n'est pas guéri par le sommeil qu'il a gâché. En péril mortel d'Exposition, le camp se joue au coucher (CRB 037 l.57-59)
+  et la Résistance de ses échecs attend l'aube. À bord, personne ne campe.
+  Une attente de plusieurs jours s'arrête à chaque aube où la compagnie du groupe campe (`prochaineAubeDuCamp`), si bien
+  que son camp nourrit le minuit suivant ; elle reprend à la clôture. En route (`travelPlan`), la compagnie du groupe est
+  au monde : ses réservistes sans logement campent et dorment à la halte avec le groupe. L'Exposition de la nuit réglée
+  ne touche que le groupe engagé, comme à toute aube d'une compagnie : sa Tente et son péril ne se lisent que sur lui
+  (`expositionDeLaNuit`, `protegerAuCoucher`). Au cœur 5e, la cueillette et le camp distincts du CRB (CRB 030 l.25, l.31)
+  sont à #6362.
 
 ### 3.18 Les modes de voyage des compagnies (#5894)
 

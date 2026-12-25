@@ -18,6 +18,7 @@ import { advanceTurn, constaterLesMisesHorsDeCombat, finalizeBattle, finalizeHer
 import { touchActors } from './combatOrParty';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { refusGestePossession } from './possessionsFlow';
+import { draineEtapes } from './cascade.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -43,6 +44,7 @@ const poser = (maitre: Combatant, betes: Bete[], enCombat = false) => {
   banc.setState({ possessions: betes });
   if (!enCombat) return;
   g().lancerLeCombat('enc-mutants');
+  draineEtapes(g);
   g().fenetreValider('debutDuRound');
   banc.abandonner();
 };

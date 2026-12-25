@@ -119,7 +119,7 @@ export function consumeReverseToken(c: Combatant, q: ReverseQuery, recueil: Appl
 
 /** Capacité PERMANENTE d'inverser un Test RATÉ de `c` : un Talent (LDB 10), ou le Trait À sang-froid
  *  sur un Test de Force Mentale (LDB 85 l.13). Son plafond de DR éventuel, `null` si aucune. */
-function capacitePermanente(c: Combatant, q: ReverseQuery, cat: Catalogue): { capDR?: number } | null {
+function capacitePermanente(c: Combatant, q: ReverseQuery, cat: Catalogue): { capDR?: number; libre?: true } | null {
   return talentReverseFailed(c, q, cat) ?? (isColdBlooded(c.traits, cat) && caracDuTest(c, q, cat) === 'force-mentale' ? {} : null);
 }
 
@@ -136,11 +136,12 @@ function voieTalent(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, e
 }
 
 /** Le Test naturel que l'inversion pose et sa voie, `null` si aucune n'est offerte. Le jeton est LIBRE
- *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition). */
+ *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition), comme la capacité `libre` (DPG 21 l.205). */
 function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: TestResult; viaTalent: boolean } | null {
   const pol = policy ?? getTestPolicy(cat);
   const talent = voieTalent(c, q, roll, cible, evaluer, pol, cat);
   if (talent) return { tr: talent, viaTalent: true };
+  if (capacitePermanente(c, q, cat)?.libre) return { tr: naturel(reverseRoll(roll), cible, pol), viaTalent: true };
   return jetonApplicable(c, q, cat) ? { tr: naturel(reverseRoll(roll), cible, pol), viaTalent: false } : null;
 }
 

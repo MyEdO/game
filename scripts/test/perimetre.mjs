@@ -138,8 +138,8 @@ const FAMILLES = Object.freeze(['vitest', 'node'])
  * - node : lexical sur le chemin au séparateur NATIF `separateur` (node v22, `internal/test_runner/runner`
  *   `createTestFileList` → `ArrayPrototypeSort` des chemins du glob).
  * - vitest : durée décroissante (`BaseSequencer.sort` de Vitest),
- *   puis groupée par environnement (`environnementDe(test)`, `null` s'il ne se lit pas) comme le séquenceur de
- *   `vitest.config.ts` (`grouperParEnvironnement`, #3412) ; les autres clés de `BaseSequencer.sort` — échec au run
+ *   puis groupée par environnement (`environnementDe(test)`, `null` s'il ne se lit pas), qui borne le réemploi d'un
+ *   worker (`grouperParEnvironnement`, #3412) ; les autres clés de `BaseSequencer.sort` — échec au run
  *   précédent d'abord, fichier sans résultat en cache d'abord, puis par taille — lisent le cache de Vitest, absent des
  *   mesures : non reproduites.
  */

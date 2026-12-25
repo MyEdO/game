@@ -28,8 +28,8 @@ export interface PartieDuPorteur {
 }
 
 /** Le Test que lisent les jetons du porteur du jet `jet`. */
-const testDesJetons = ({ teste, contexte, domaine, elanEngage }: Pick<JetDUneFiche, 'teste' | 'contexte' | 'domaine' | 'elanEngage'>, interlude: PartieDuPorteur['interlude']): ReverseQuery =>
-  ({ ...teste, ...(contexte ? { contexte } : {}), ...(domaine ? { domaine } : {}), ...interlude, ...(elanEngage ? { elanEngage } : {}) });
+const testDesJetons = ({ teste, contexte, psych, domaine, elanEngage }: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'elanEngage'>, interlude: PartieDuPorteur['interlude']): ReverseQuery =>
+  ({ ...teste, ...(contexte ? { contexte } : {}), ...(psych ? { psych } : {}), ...(domaine ? { domaine } : {}), ...interlude, ...(elanEngage ? { elanEngage } : {}) });
 
 /** Le jet de `c` tel que sa fiche le lit : la Caractéristique testée, et ce que ses séquelles y font (`sequellesDuTest`). */
 function lectureDuJet(c: Combatant, { teste }: Pick<JetDUneFiche, 'teste'>, combat: boolean, cat: Catalogue) {

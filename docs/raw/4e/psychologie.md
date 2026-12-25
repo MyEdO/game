@@ -21,6 +21,8 @@
   - [Phobie](#phobie)
   - [Trauma](#trauma)
   - [Yenlui](#yenlui)
+  - [Obsessions](#obsessions)
+  - [Rêves](#rêves)
 - [Traits de créature psychologiques](#traits-de-créature-psychologiques)
   - [Animosité (Cible) — créature](#animosité-cible--créature)
   - [Belliqueux](#belliqueux)
@@ -56,9 +58,9 @@ Les instincts et émotions influencent fortement la façon dont les personnages 
 - Lieu, lecture recommandée, révisable (#3045) : une scène porte des Groupes (`Scene.groups`) et en est la source, en vue partout dans la scène, en combat comme hors combat (`etiquetteDeScene`) ; elle n'a ni Taille, ni Indice de statbloc, ni hostilité, ni menace, et ni un Groupe joker ni un Groupe relatif ne la visent. Lecture contraire : seuls les personnes et les créatures sont des sources.
 - Objet possédé, lecture recommandée, révisable (#3045, Q4) : la fiche de la possession porte ses Groupes. Sa présence en vue déclenche la Psychologie quand un autre personnage le porte sur lui ou tient l’arme dans son set actif. Un objet dans un contenant ou détruit est absent de cette vue. Le personnage qui le porte conserve ses propres Groupes. Les Tests d’approche d’une Peur due à cette possession prennent pour position celle de son porteur tant que la possession est exposée et en vue (`LDB 21 l.27`). Un Symbole religieux porte Figures/Symboles religieux (`LDB 65 l.27`) et l’Insigne de milice porte Figures/Symboles d’autorité (`LDB 08 l.541`, `EDOC 12 l.178-179`).
 - Emprises plus fines, lectures révisables sans porteur (#3045) : la magie d'une zone de sort (Q1), le feu des zones de sort (Q3), l'eau d'un terrain (Q8) et l'élément qui a presque tué le porteur d'une Animosité acquise (Q16, `ADE II 09 l.15`) n'ont aucun porteur ; le lieu porte l'étiquette par `Scene.groups`.
-- Cibles de conduite, lecture révisable sans porteur de catalogue (#3629) : les Groupes qu'un statbloc définit par la conduite ou le jugement de son porteur, comme les maigrichons (`LDB 77 l.66`), les nains lâches (`MCLB 02 l.2014`), les Ulricains pas assez zélés (`MCLB 03 l.108`), les créanciers, les réactionnaires et les utilisateurs de mystracine (`MCLB 07 l.299`), n'ont aucun porteur de catalogue : l'auteur les pose sur le statbloc (`CustomStatblock.groups`), et la lumière (`ZI 05 l.298`) ou le sel (`MSRC 15 l.40`) sur le lieu (`Scene.groups`). Lecture contraire : un porteur se déduit de sa carrière ou de ses possessions.
+- Cibles de conduite, lecture révisable sans porteur de catalogue (#3629) : les Groupes qu'un statbloc définit par la conduite ou le jugement de son porteur, comme les maigrichons (`LDB 77 l.66`), les nains lâches (`MCLB 02 l.2014`), les Ulricains pas assez zélés (`MCLB 03 l.108`), les créanciers, les réactionnaires et les utilisateurs de mystracine (`MCLB 07 l.299`), n'ont aucun porteur de catalogue : l'auteur les pose sur le statbloc (`CustomStatblock.groups`), et la lumière (`ZI 05 l.309`) ou le sel (`MSRC 15 l.40`) sur le lieu (`Scene.groups`). Lecture contraire : un porteur se déduit de sa carrière ou de ses possessions.
 - Porteurs de catalogue, lecture recommandée, révisable (#3045) : les carrières de guerre, d'autorité et religieuses portent les Figures/Symboles du même nom (Q14 A) ; les carrières religieuses, chaque culte qui accorde des Bénédictions (par le Talent Béni), le Trait Béni et Traudl Bauer portent `religion` ; Sorcier dissident, Sorcier de village et Johen portent `sorcieres` (`LDB 08 l.1867`) ; les Humains de Middenheim et du Middenland portent `teutogen` ; les Traits Dressé, les animaux de `LDB 70 l.13-26` (chevaux, chiens, mule, poney, poulet, singe, pigeon) et le mouton et le cochon du coût de l'animal (`EDOC 07 l.100-101`) portent `animaux-domestiques` (Q7 A) ; une liste fermée de bêtes (loup, ours, araignée géante, serpent, griffon, demigriffon, vouivre, manticore, hydre, chimère, chat sauvage, lion de guerre de Chrace), avec les créatures de leur genre, porte `predateur` (`LDB 79 l.160`). La prose `maison` de chaque entrée de `groups.json` nomme ses porteurs. Lecture contraire : seule une donnée d'auteur (statbloc de scène) range un combattant dans ces Groupes.
-- Porteurs du bestiaire, lecture recommandée, révisable (#3045) : chaque créature porte le Groupe de nature que son livre lui donne, sur son entrée ou par son `genre` ; hors des bêtes monstrueuses de `LDB 79`, `monstres` va à une liste fermée : arachnarok, razorgor, gueule d'effroi, preyton, cockatrice, chimère, grand taurus, léviathan, sirène, wyrm des mers, volée de noctecorbes, expérience unique du clan Moulder, et les créatures fantastiques des Terres du Sud (stégadon, cornu, carnosaure, `ZI 10 l.34`) au Zoo impérial ; baudroye, crabe boxeur, anguille mâcheprise, gargantuan, kharibde, sangsue des abysses, léviathan-phare, léviathan noir (`MDG 16 l.5`) et l'hydre d'os, bête elle aussi (`MDG 16 l.215`), en Mer des Griffes. Hors de cette liste : le stylet, poisson comestible (`MDG 16 l.75`), la syrène bleue, morte-vivante, et le brochet du Stir, le rat-loup et le rat ogre briseur d'os, que leur texte dit monstres en passant (`ZI 04 l.59`, `l.158`, `l.194`). Une nuée porte les Groupes de ses membres ; un PNJ au profil humain sans espèce écrite porte `humain` ; le rat géant porte `rats`, le rhinox `grandes-betes` (`ADE II 02 l.986`). Sans Groupe de nature : l'amibe (`ZI 05 l.11`), le Triton, les esprits de la nature, les élémentaires, ce qui est fabriqué par magie et les familiers, dont l'auteur pose le Groupe de leur forme sur le statbloc (`CustomStatblock.groups`). Lecture contraire : `monstres` réservé aux bêtes monstrueuses de `LDB 79`.
+- Porteurs du bestiaire, lecture recommandée, révisable (#3045) : chaque créature porte le Groupe de nature que son livre lui donne, sur son entrée ou par son `genre` ; hors des bêtes monstrueuses de `LDB 79`, `monstres` va à une liste fermée : arachnarok, razorgor, gueule d'effroi, preyton, cockatrice, chimère, grand taurus, léviathan, sirène, wyrm des mers, volée de noctecorbes, expérience unique du clan Moulder, et les créatures fantastiques des Terres du Sud (stégadon, cornu, carnosaure, `ZI 10 l.30`) au Zoo impérial ; baudroye, crabe boxeur, anguille mâcheprise, gargantuan, kharibde, sangsue des abysses, léviathan-phare, léviathan noir (`MDG 16 l.5`) et l'hydre d'os, bête elle aussi (`MDG 16 l.215`), en Mer des Griffes. Hors de cette liste : le stylet, poisson comestible (`MDG 16 l.75`), la syrène bleue, morte-vivante, et le brochet du Stir, le rat-loup et le rat ogre briseur d'os, que leur texte dit monstres en passant (`ZI 04 l.59`, `l.160`, `l.194`). Une nuée porte les Groupes de ses membres ; un PNJ au profil humain sans espèce écrite porte `humain` ; le rat géant porte `rats`, le rhinox `grandes-betes` (`ADE II 02 l.986`). Sans Groupe de nature : l'amibe (`ZI 05 l.11`), le Triton, les esprits de la nature, les élémentaires, ce qui est fabriqué par magie et les familiers, dont l'auteur pose le Groupe de leur forme sur le statbloc (`CustomStatblock.groups`). Lecture contraire : `monstres` réservé aux bêtes monstrueuses de `LDB 79`.
 - Porteurs de fiche, lecture recommandée, révisable (#3045) : qui lance des sorts porte `magie` (Talents Magie des Arcanes, Magie mineure, Sorcier !, Magie du Chaos, Bénédiction de Tzeentch (`EDOC 13 l.85`), Trait Lanceur de Sorts, et Triton (`MDG 16 l.309`) ; Q1 A) ; la Magie du Chaos porte aussi le Groupe des suivants de son Dieu (Khorne, Nurgle, Slaanesh, Tzeentch) ; le porteur d'une maladie déclarée porte `maladie`, symptômes suspendus compris (Q2 A) ; un combattant *En flammes* et l'Élémentaire incarné du Feu portent `feu` (Q3 A) ; qui pratique la Démonologie, Magie des Arcanes ou Lanceur de Sorts qui nomme ce Domaine (`EDOC 13 l.198`, `LDB 79 l.67`, `LDB 50 l.9`), porte `demonologue` (`EDOC 13 l.606`) ; le Trait Béni porte les Groupes de son culte, comme le Talent. Un État ou une maladie porte son Groupe tant qu'il dure (`groupesDe`). Coupé : le Démoniste (`LDB 08 l.3343`), qui n'octroie pas le Domaine. Un sorcier qui se cache reste perçu `magie` (`groupesPercus` ne retire que les Groupes des Traits dissimulés). Lecture contraire : seuls les Traits de créature portent ces Groupes.
 
 **Sources RAW** :
@@ -458,6 +460,59 @@ Conséquence d'une expérience traumatisante. Peut se manifester de diverses fa�
 - `HEPG 16 l.54-74` — elfes âgés
 
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologieyenlui)
+
+---
+
+### Obsessions
+
+Une Ambition à long terme prise comme une fixation (même règle optionnelle `yenlui`) : elle rapporte ce que rapporte l'Ambition à long terme, donne un bénéfice une fois par séance, et a son revers.
+
+> « When selecting a Long-term Ambition, you may, with the GM's approval, make it an Obsession instead. » — `HEPG 17 l.9`
+
+> « Once per session, a player may point out that passing or failing a Psychology Test would go against the spirit of their Obsession. Provided the GM agrees, the player may decide on the result of that Psychology Test without needing to roll. » — `HEPG 17 l.21`
+
+> « The GM may impose a penalty of –2 SL on any Test a Character takes that they feel ought to be compromised by the Obsession. » — `HEPG 17 l.42`
+
+| État de Yenlui (`HEPG 17 l.15-17`) | Bénéfice | Revers |
+|---|---|---|
+| Clair | oui | aucun |
+| Équilibré | oui | un pour chaque bénéfice pris |
+| Sombre | oui | possible même sans bénéfice pris |
+
+> « Unlike a Long-term Ambition, an Obsession cannot be freely discarded once a character has one. » — `HEPG 17 l.48`
+
+**Jeu sans meneur** (valeurs maison, `src/data/traits.json`, `src/data/sortesDAmbition.json`, `src/data/activities.json`) : tout Test de Psychologie se décide ainsi une fois par séance ; le Test compromis est le suivant du héros ; en Yenlui sombre, un de plus par semaine. S'en défaire coûte une Activité et un Test de **Calme Complexe (-10)** réussi.
+
+**Voir aussi** : Ambition à long terme, [`creation.md`](creation.md#ambitions)
+
+**Sources RAW** :
+- `HEPG 17 l.3-9` — nature, prise à la place d'une Ambition à long terme
+- `HEPG 17 l.11-21` — états et bénéfice
+- `HEPG 17 l.23-36` — dix exemples
+- `HEPG 17 l.40-44` — revers
+- `HEPG 17 l.46-48` — abandon
+
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologieobsessions)
+
+---
+
+### Rêves
+
+Le rêve prémonitoire d'un haut-elfe (même règle optionnelle `yenlui`) prend la place de son Ambition à court terme.
+
+> « If the Character chooses, they can replace their current Short-term Ambition with the Dream. Otherwise, it is forgotten. » — `HEPG 18 l.7`
+
+> « During the foretold events, any successful Tests made by the Character benefit from an additional +1 SL. The length of time this period lasts should be no shorter than an encounter and no longer than a day. » — `HEPG 18 l.9`
+
+> « After a Character's Dream comes true, they may choose a new Short-term Ambition at the end of the session. » — `HEPG 18 l.11`
+
+**Jeu sans meneur** (valeurs maison, `src/data/sortesDAmbition.json`) : le rêve s'offre au carnet, le joueur le prend ou non et dit quand il se réalise ; le bénéfice dure un jour. En 5e, qui n'a pas d'Ambition à court terme, il prend la place de l'Ambition à long terme.
+
+**Sources RAW** :
+- `HEPG 18 l.3-13` — règle
+- `HEPG 18 l.15-28` — dix exemples
+
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologiereves)
 
 ---
 

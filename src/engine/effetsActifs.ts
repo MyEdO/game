@@ -33,12 +33,13 @@ export function ignoreLesVentsDefavorables(c: Pick<Combatant, 'activeEffects' | 
   return !!effet && (src?.kind !== 'objet' || (c.items ?? []).some((it) => it.trappingId === src.id && objetAgissant(c, it) && !magieDeFicheEndormie(it)));
 }
 
-/** Pose `effect`, à la place de ceux qu'un autre lancer du même sort par le même lanceur a posés sur la même
- *  Caractéristique. LDB 46 l.119 ; LDB 47 l.17 */
-export function applyActiveEffect(target: Combatant, effect: ActiveEffect, a: Applique, cat: Catalogue = catalogueDuProcessus()) {
-  const { spell: sp, lancement } = effect;
-  const remplace = (e: ActiveEffect): boolean => !!sp && e.characteristic === effect.characteristic && e.spell?.spellId === sp.spellId && e.spell.casterId === sp.casterId
-    && (lancement === undefined || e.lancement !== lancement);
+/** Pose `effect`, à la place de ceux qu'un autre lancer du même sort par le même lanceur a posés, et, `sansCumul`, de celui de
+ *  la même source, sur la même Caractéristique. LDB 46 l.119 ; LDB 47 l.17 ; DPG 21 l.127 */
+export function applyActiveEffect(target: Combatant, effect: ActiveEffect, a: Applique, cat: Catalogue = catalogueDuProcessus(), sansCumul = false) {
+  const { spell: sp, lancement, source: src } = effect;
+  const remplace = (e: ActiveEffect): boolean => e.characteristic === effect.characteristic && (sp
+    ? e.spell?.spellId === sp.spellId && e.spell.casterId === sp.casterId && (lancement === undefined || e.lancement !== lancement)
+    : sansCumul && !!src && e.source?.kind === src.kind && e.source.id === src.id);
   target.activeEffects = [...(target.activeEffects ?? []).filter((e) => !remplace(e)), effect];
   reconcilierLesBlessures(target, a, cat);
 }

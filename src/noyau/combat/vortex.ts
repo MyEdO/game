@@ -15,7 +15,6 @@ import { entreeDeLaCollection, type Catalogue } from '../../data/schemas/catalog
 import type { Combatant } from '../../engine/types';
 import { nomDe } from '../../engine/nom';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
-import { getTestPolicy } from '../../engine/testPolicy';
 import { testValue } from '../../engine/skills';
 import { deplacementDuVortex, findEffectTableById } from '../../data/schemas/catalogue/effectTables';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -27,7 +26,7 @@ import { t } from '../../i18n';
 import { bus, EVT } from '../bus';
 import { battleRng } from '../battleRng';
 import { revealPurpose } from '../combatEffects';
-import { collapseStructure, toucherLesCouverts } from '../combatFlow';
+import { collapseStructure, domaineDe, toucherLesCouverts } from '../combatFlow';
 import { journaliser } from '../combatLog';
 import { touchActors } from '../combatOrParty';
 import { designeGaranti } from '../ligneDeJet';
@@ -124,7 +123,7 @@ function lancerVers(get: Get, set: SetFn, id: string, cap: Dir8): EntreeDuJourna
   return rollSansPilote(get, lanceur, teste, testValue(lanceur, test, undefined, cat), difficulty, battleRng(), (jet) => {
     suivreLaTrajectoire(get, set, { zoneId: id, cap }, jet.success);
     return [{ sorte: 'jet', camp: campDuJet(nomDe(lanceur), { teste, difficulte: difficulty }, jet), reussi: jet.success }];
-  }, 0, getTestPolicy(cat));
+  });
 }
 
 /** Le Test réussi garde le cap choisi ; raté, le Tableau de mouvements le tire. VDM 02 l.79 */
@@ -205,7 +204,7 @@ function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres
   const coeur = mouvement.coeur && { effets: mouvement.coeur.effets, cibles: auCoeur(scene, [...presents, ...obstacles], trajet, rayonDuCoeur(scene, mouvement.coeur, lanceur, cat), cat) };
   const arrivee: ZoneVortex = { ...zone, tiles, vortex: { ...zone.vortex, centre, deplaceAu: round, touches: couverts.map((c) => c.id), ...(coeur ? { touchesAuCoeur: coeur.cibles.map((c) => c.id) } : {}) } };
   const lignes = [entreeDeDeplacement(zone, cap, metres), ...changerLaZone(get, set, zone, tiles.length && !ephemere ? arrivee : null)];
-  bus.emit(EVT.ANIM_AOE, { de: lanceur.id, centre, tiles: surLaCarte(trajet), sort: lancer.spell.id });
+  bus.emit(EVT.ANIM_AOE, { de: lanceur.id, centre, tiles: surLaCarte(trajet), sort: lancer.spell.id, ...domaineDe(lancer.spell) });
   lignes.push(...toucherLesCouverts(get, set, lanceur, lancer, couverts, coeur));
   for (const o of obstacles.filter((x) => x.effondree)) collapseStructure(get, set, o);
   const petits = mouvement.petits;

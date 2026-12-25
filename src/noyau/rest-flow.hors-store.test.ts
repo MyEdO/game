@@ -14,7 +14,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, rationsRecues, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { couchagesDeLAubergeDeScene } from './worldMap';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
@@ -86,7 +86,7 @@ function walkCascade(): string[] {
   return kinds;
 }
 
-/** Force l'abri de fortune à ÉCHOUER (pour exercer l'Exposition) : verrouille un échec sur l'étape
+/** Force les Tests du camp à ÉCHOUER (pour exercer l'Exposition) : verrouille un échec sur l'étape
  *  courante avant de la valider. Renvoie, par étape traversée, son `kind` et son nombre de RANGÉES. */
 function walkCascadeAbriFails(): { kind: string; rows: number }[] {
   const seen: { kind: string; rows: number }[] = [];
@@ -130,13 +130,11 @@ describe('ouvrirLeRepos / choix par héros', () => {
     // Coût : 1 chambre privée (couvre 2, ici 1 occupant) 10 pa + 1 repas 1 pa = 132 sc.
     banc.getState().fenetreValider('repos');
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(480 - 120 - 12);
-    // Nuit UNIQUE → CASCADE (plus de bilan) : météo clémente → seulement les jets de récupération.
+    // Nuit UNIQUE → CASCADE (plus de bilan) : la récupération, puis le camp de celui qui dort dehors (LDB 09 l.554).
     expect(banc.getState().pendingRest).toBeNull();
     const cas = banc.getState().pendingCascade!;
     // UNE fenêtre « Récupération » (#1117 L3), une RANGÉE par héros à soigner (8/12 PB).
-    expect(cas.participants.length).toBe(1);
-    expect(cas.participants[0].kind).toBe('recuperation');
-    expect(cas.participants[0].participants!.map((r) => r.id)).toEqual(['h1', 'h2']);
+    expect(cas.participants.map((s) => [s.kind, s.participants!.map((r) => r.id)])).toEqual([['recuperation', ['h1', 'h2']], ['campement', ['h2']]]);
     walkCascade();
     expect(banc.getState().pendingCascade).toBeNull(); // cascade terminée
   });
@@ -160,23 +158,53 @@ describe('ouvrirLeRepos / choix par héros', () => {
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(5);
   });
 
-  it('campement sous la pluie sans tente : ABRI raté → l’Exposition est INSÉRÉE (2 VAGUES, 2 campeurs par vague)', () => {
+  it('campement sous la pluie sans tente : chaque campeur rate son Test du camp → l’Exposition est INSÉRÉE (2 VAGUES, 2 campeurs par vague)', () => {
     const sc = emptyScene('scene-test', 10, 10);
     sc.weather = { id: 'pluie' }; // difficile → 2 Tests/nuit si pas d'abri
     banc.setState({ scene: sc });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     banc.getState().fenetreValider('repos');
     const cas = banc.getState().pendingCascade!;
-    expect(cas.participants[0].kind).toBe('abri-de-fortune'); // l'abri de fortune ouvre la séquence
-    // LDB 12 l.187-200 : un Test de groupe, une étape et ses candidats, jamais une bande de rangées.
-    expect(cas.participants[0].participants).toBeUndefined();
-    expect(cas.participants[0].candidats?.map((c) => c.id)).toEqual(banc.getState().party.map((h) => h.id));
-    // L'Exposition n'est insérée qu'à la validation de l'abri (dépendance) — absente avant.
+    expect(cas.participants.map((s) => s.kind), 'le camp vient après la récupération de la nuit (LDB 16 l.92)').toEqual(['recuperation', 'campement']);
+    expect(cas.participants[1].participants!.map((r) => [r.id, r.difficulty]), 'LDB 09 l.554').toEqual([['h1', 'intermediaire']]);
+    // L'Exposition n'est insérée qu'au dernier Test du camp (dépendance) — absente avant.
     expect(cas.participants.some((s) => s.kind === 'exposition-nocturne')).toBe(false);
-    const seen = walkCascadeAbriFails(); // abri raté → campement exposé
+    const seen = walkCascadeAbriFails(); // camps ratés → campement exposé
+    expect(seen.filter((s) => s.kind.startsWith('campement')).map((s) => s.kind)).toEqual(['campement', 'campement-resistance', 'campement', 'campement-resistance']);
     // 2 Tests RAW (pluie, sans abri) = 2 VAGUES successives, chacune UNE fenêtre à 2 rangées (2 campeurs) :
     // les 4 jets RAW sont tous là, mais en DEUX fenêtres au lieu de quatre.
     expect(seen.filter((s) => s.kind === 'exposition-nocturne').map((s) => s.rows)).toEqual([2, 2]);
+  });
+
+  /** Une nuit au camp sous le temps `temps`, sans pitance, les Tests du camp de `h1` puis `h2` aux d100 `camp`, tout autre dé
+   *  réussi : les étapes du camp et de l'Exposition jouées, chacune avec ses rangées et sa Difficulté. */
+  const nuitAuCamp = (temps: 'beau' | 'pluie' | 'pluie-diluvienne', camp: Record<string, number>) => {
+    banc.setState({ scene: { ...emptyScene('scene-test', 10, 10), weather: { id: temps } } });
+    banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
+    for (const id of ['h1', 'h2']) banc.getState().fenetreChoisir('repos', 'pitance', 'rien', id);
+    banc.getState().fenetreValider('repos');
+    return draineEtapes(banc.getState, 60, (e, rangee) => (e.kind === 'campement' && rangee ? camp[rangee.id] : 1))
+      .filter((e) => e.kind.startsWith('campement') || e.kind === 'exposition-nocturne')
+      .map((e) => [e.kind, e.participants!.map((r) => r.id).join('+'), e.participants![0].difficulty]);
+  };
+
+  it('camp par beau temps : le Test se fait à chaque camp, un succès nourrit son testeur et un campeur de plus par DR (LDB 09 l.554)', () => {
+    expect(nuitAuCamp('beau', { h1: 40 }), 'cible 50 : DR 1').toEqual([['campement', 'h1', 'accessible']]);
+    expect(rationsRecues(banc.getState().journal)).toEqual([['h1', 1], ['h2', 1]]);
+  });
+
+  it('camp sous la pluie : le campeur que le Test abrite ne subit aucune Exposition, l’autre joue les deux Tests de sa nuit (LDB 09 l.554 ; LDB 18 l.328)', () => {
+    expect(nuitAuCamp('pluie', { h1: 30, h2: 100 }), 'h1 réussit à DR 0, h2 échoue').toEqual([
+      ['campement', 'h1', 'intermediaire'], ['campement', 'h2', 'intermediaire'], ['campement-resistance', 'h2', 'intermediaire'],
+      ['exposition-nocturne', 'h2', 'intermediaire'], ['exposition-nocturne', 'h2', 'intermediaire'],
+    ]);
+  });
+
+  it('camp sous la tempête : l’abrité garde la cadence difficile, l’autre l’extrême (LDB 18 l.328 ; règles maison `exposition-tests-nuit-*`)', () => {
+    const etapes = nuitAuCamp('pluie-diluvienne', { h1: 10, h2: 100 });
+    expect(etapes.filter(([kind]) => kind === 'campement')).toEqual([['campement', 'h1', 'difficile'], ['campement', 'h2', 'difficile']]);
+    const tests = (id: string) => etapes.filter(([kind, qui]) => kind === 'exposition-nocturne' && qui === id).length;
+    expect([tests('h1'), tests('h2')]).toEqual([2, 4]);
   });
 
   it('cascade : valider un TEST QUOTIDIEN de maladie raté applique son `onFail` (applicateur maladie-test-quotidien, #674)', () => {
@@ -287,7 +315,7 @@ describe('couchage À BORD (MDG) — le navire n’est pas un bivouac', () => {
     expect(banc.getState().pendingRest!.perHero['h1'].lodging).toBe('bord'); // défaut = à bord
     banc.getState().fenetreValider('repos');
     const cas = banc.getState().pendingCascade!;
-    expect(cas.participants.some((s) => s.kind === 'exposition-nocturne' || s.kind === 'abri-de-fortune')).toBe(false);
+    expect(cas.participants.some((s) => s.kind === 'exposition-nocturne' || s.kind === 'campement')).toBe(false);
     expect(cas.participants.every((s) => s.kind === 'recuperation')).toBe(true); // récupération (Résistance +20) inchangée
     walkCascade();
     expect(banc.getState().pendingCascade).toBeNull();
@@ -344,12 +372,15 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
     expect(banc.getState().party[0].hunger!.tests).toBe(1);
     expect(banc.getState().party[0].hunger!.failures).toBe(1); // 1er échec (l.422)
 
+    // Le camp de la nuit 1, manqué : aucune ration (LDB 09 l.554).
+    while (banc.getState().pendingCascade?.restNights?.nightsLeft === 3) avanceEtapeCascade(banc.getState, () => 99);
+
     // Nuit 2 (jour 2→3) : la chaîne a enchaîné SEULE (dispatchCascadeDone → continueRestNights) — la
     // cascade de la nuit SUIVANTE s'ouvre automatiquement (jamais un bilan silencieux entre les deux).
-    const cas2 = banc.getState().pendingCascade;
-    // jour 2→3 : days%2 != 0 → pas de Test de Faim cette nuit-ci (cadence RAW, l.422) → 0 étape → la
-    // chaîne enchaîne DIRECTEMENT (silencieusement pour cette nuit SANS jet, jamais un jet tissé).
-    if (cas2) expect(cas2.restNights?.nightsLeft).toBeLessThan(3);
+    const cas2 = banc.getState().pendingCascade!;
+    // jour 2→3 : days%2 != 0 → pas de Test de Faim cette nuit-ci (cadence RAW, l.422), le camp seul.
+    expect(cas2.restNights?.nightsLeft).toBe(2);
+    expect(cas2.participants.map((s) => s.kind)).toEqual(['campement']);
   });
 
   it('trois nuits au logis, sa pitance comprise : chaque nuit nourrit, aucun jour de faim ni Test (LDB 18 l.337-343)', () => {

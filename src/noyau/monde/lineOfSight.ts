@@ -231,7 +231,7 @@ export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, ci
 }
 
 /** Un corps vu ou visé : où il se tient, et son rayon (m) au déplacement libre. */
-type CorpsVise = PiedPose & { rayonM?: number };
+export type CorpsVise = PiedPose & { rayonM?: number };
 
 /** Le corps posé `c`, son rayon joint. */
 const corpsVise = (scene: Scene, c: Pick<Combatant, 'size' | 'footprint'> & { pos: PiedPose }, cat: Catalogue): CorpsVise =>

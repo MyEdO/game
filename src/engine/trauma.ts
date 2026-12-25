@@ -10,10 +10,11 @@
  * defenseModifiers — et ne s'applique qu'aux jets d'arme qui IMPLIQUENT la main blessée (jamais un charMod
  * CC/CT global). Le trauma est enregistré (label+note) même sans effet modélisé.
  */
+import { malusAuPlancher } from './characteristics';
 import { decompterUnCritiqueGueri, solderLesCritiques } from './suiviDesCritiques';
 import { perdreLaBase } from './perteDeBase';
 import { pertesDesPieds } from './jambes';
-import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
+import { partieDuBrasInutilisable, partiePerdue, prosthesisCancels } from './bras';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { poolDeNonCumul, retenirParPool } from './characteristics';
 import { joursParSemaine, MINUTES_PER_DAY } from './clock';
@@ -53,9 +54,10 @@ import { entreeDuCodex, refLabel as libelleDeRef } from '../data/schemas/catalog
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { CodexTarget } from './ruleRefs';
 import { refDeRegle } from './reglesChiffrees';
+import { pionsIgnores } from './combatFeatures/dispatch';
 import { talentPassiveMods, traitsPortes } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { sourceSuspended, effetsAgissants } from './suspension';
+import { sourceSuspended, effetEnPlace, effetsAgissants } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
 import { qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
@@ -514,33 +516,32 @@ export function weaponUsesHand(weapon: Weapon, main: Main): boolean {
   return (weapon.hand ?? 'main') === main;
 }
 
-/** Doigts perdus (trauma `doigt-ampute`) à la Localisation `loc` (brasG/brasD) — comptage cumulé. Source
+/** Doigts perdus (`partiePerdue`) à la Localisation `loc` (brasG/brasD) — comptage cumulé. Source
  *  UNIQUE, lue par `amputationCombatPenalty` et l'escalade de Maladresse par doigt perdu (#144, LDB 18 l.251). */
-export function fingersLost(c: Combatant, loc: HitLocation): number {
+export function fingersLost(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): number {
   const traumas = c.traumas ?? [];
-  return traumas.filter((t) => t.traumaId === 'doigt-ampute' && t.location === loc).reduce((s, t) => s + (t.count ?? 1), 0);
+  return traumas.filter((t) => t.location === loc && partiePerdue(t, cat) === 'doigts').reduce((s, t) => s + (t.count ?? 1), 0);
 }
 
 /** Doigts perdus sur la main la PLUS affectée qu'IMPLIQUE `weapon` (`weaponUsesHand`) — 0 si aucune main
  *  impliquée n'a de doigt perdu. Base de l'escalade de Maladresse par doigt perdu (LDB 18 l.251, #144) :
  *  lue par `attackerFumbled`/`defenderFumbled` (combatFlow.ts), jamais un recomptage dupliqué. */
-export function maxFingersLostForWeapon(c: Combatant, weapon: Weapon): number {
-  if (c.traumas?.some((t) => t.atteinte === 'doigts')) return 0;
+export function maxFingersLostForWeapon(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): number {
+  if (c.traumas?.some((t) => t.crb && partiePerdue(t, cat) === 'doigts')) return 0;
   let max = 0;
   for (const main of MAINS) {
-    if (weaponUsesHand(weapon, main)) max = Math.max(max, fingersLost(c, brasDeLaMain(main)));
+    if (weaponUsesHand(weapon, main)) max = Math.max(max, fingersLost(c, brasDeLaMain(main), cat));
   }
   return max;
 }
 
 /** Pénalité d'amputation à un JET D'ARME (attaque/parade) — LDB 18 l.251 (Doigts : −5/doigt aux Tests qui
- *  IMPLIQUENT cette main) / l.263 (Main : −20 aux Tests qui UTILISENT cette main ; + −20 additionnel aux Tests
- *  d'Arme de la main SECONDAIRE si la main PRINCIPALE est perdue). Ne s'applique qu'aux mains que `weapon` tient
- *  (`weaponUsesHand`), au bras de chaque main (`brasDeLaMain`). ≤ 0. Lue par attack/defenseModifiers. */
-export function amputationCombatPenalty(c: Combatant, weapon: Weapon): number {
+ *  IMPLIQUENT cette main) / l.263 (Main : −20 aux Tests qui UTILISENT cette main). Ne s'applique qu'aux mains que
+ *  `weapon` tient (`weaponUsesHand`), au bras de chaque main (`brasDeLaMain`). ≤ 0. Lue par attack/defenseModifiers. */
+export function amputationCombatPenalty(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): number {
   const traumas = c.traumas ?? [];
-  if (traumas.some((t) => t.atteinte === 'doigts' || t.atteinte === 'main')) return 0;
-  const handAmputated = (loc: HitLocation) => traumas.some((t) => t.traumaId === 'main-bras-ampute' && t.location === loc);
+  if (traumas.some((t) => t.crb && ['doigts', 'main'].includes(partiePerdue(t, cat) ?? ''))) return 0;
+  const handAmputated = (loc: HitLocation) => traumas.some((t) => t.location === loc && partiePerdue(t, cat) === 'main' && !prosthesisCancels(c, t, 'all')); // LDB 73 l.25
   // Rachat GRADUÉ par prothèse entraînée (LDB 73 l.19) : chaque tranche acquise se SOUSTRAIT de la
   // pénalité de main perdue, jusqu'à l'annuler entièrement (400 PX). Déclaré en donnée, jamais ici.
   const rachat = prosthesisPenaltyBuyback(c);
@@ -550,9 +551,8 @@ export function amputationCombatPenalty(c: Combatant, weapon: Weapon): number {
     if (!weaponUsesHand(weapon, main)) continue;
     const bras = brasDeLaMain(main);
     if (handAmputated(bras)) penalty -= mainPerdue;
-    else penalty -= 5 * fingersLost(c, bras);
+    else penalty -= 5 * fingersLost(c, bras, cat);
   }
-  if (handAmputated(brasDeLaMain('main')) && weaponUsesHand(weapon, 'secondaire')) penalty -= mainPerdue; // clause l.263 : main principale perdue → main secondaire à −20
   return penalty;
 }
 
@@ -919,14 +919,21 @@ export function surgeryTraumas(c: Combatant): Trauma[] {
   return (c.traumas ?? []).filter((t) => t.needsSurgery);
 }
 
+/** L'extraction que demande la séquelle `uid` de `c`, `undefined` pour une plaie. RM 31 l.33 */
+export function extractionDe(c: Combatant, uid: string | undefined, cat: Catalogue): TraumaFiche['extraction'] {
+  const fiche = c.traumas?.find((t) => t.uid === uid)?.traumaId;
+  return fiche === undefined ? undefined : traumaFicheById(fiche, cat).extraction;
+}
+
 /** Retire le trauma chirurgical d'`uid` donné PARMI les blessures chirurgicales (le joueur choisit
  *  quelle Blessure Critique opérer s'il y en a plusieurs), opération réussie ;
  *  décrémente `criticalWounds`. Mute `c`, rend le fait de sa guérison. Les dégâts et l'Infection de l'opération (LDB 10 l.184)
  *  sont appliqués par l'appelant (`medicFlow`) : ils dépendent de `loseWounds`/`poserLEtat`, hors de ce module pur. */
 export function removeSurgicalTrauma(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): Applique {
   const t = garanti(surgeryTraumas(c).find((x) => x.uid === uid), uid, 'plaie opérée');
+  const extraite = extractionDe(c, uid, cat);
   c.traumas = (c.traumas ?? []).filter((x) => x !== t);
-  if (!t.critiqueId && !t.cosmetic) decompterUnCritiqueGueri(c); // une cicatrice n'est pas une Blessure critique comptée (déjà décomptée à la guérison)
+  if (!t.critiqueId && !t.cosmetic && !extraite) decompterUnCritiqueGueri(c); // une cicatrice n'est pas une Blessure critique comptée (déjà décomptée à la guérison)
   return [entreeDeGuerison(c, t), ...(t.critiqueId ? solderLesCritiques(c, cat) : [])];
 }
 
@@ -1159,11 +1166,12 @@ function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, t?: Trauma
   return true;
 }
 
-/** Multiplie la magnitude d'une op d'État par le nombre de pions (perStack — Exténué −10/pion). Seul
- *  `testMod` (la pénalité par pion) est mis à l'échelle ; les autres ops d'État ne sont pas perStack. */
+/** Multiplie la magnitude d'une op d'État par le nombre de pions (perStack — Exténué −10/pion) : `testMod` et `moveMod`
+ *  seuls ; les autres ops d'État ne sont pas perStack. LDB 16 l.90 ; DPG 21 l.109 */
 function scaleEtatOp(op: OpPassive, mult: number): OpPassive {
-  if (mult === 1 || op.op !== 'testMod') return op;
-  return { ...op, amount: op.amount * mult };
+  if (mult === 1) return op;
+  if (op.op === 'testMod') return { ...op, amount: op.amount * mult };
+  return op.op === 'moveMod' ? { ...op, mod: op.mod * mult } : op;
 }
 
 /** Ops PASSIVES des SÉQUELLES seules (`c.traumas`), `kind` résolu (surcharge de fiche > `traumaOpKind`) et
@@ -1201,9 +1209,10 @@ function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
  * (via les helpers ci-dessous), filtré par type d'op. Gating UNIFORME par `kind` (table `PASSIVE_CANCELLERS`) :
  *  - séquelle : `kind` dérivé du type d'op (`traumaOpKind`) ;
  *  - sort (ActiveEffect) : kind `magique` (expire, non annulable).
+ * `domaine` : celui du lancement jugé, que prend un objet lié sans Domaine nommé (`argumentDeLObjet`).
  * Le charMod de SORT reste lu par effectiveChar (e.characteristic/e.bonus) → non émis ici (pas de double comptage).
  */
-export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(), domaine?: string): PassiveMod[] {
   const out: PassiveMod[] = [];
   out.push(...traumaPassiveMods(c, cat));
   // LDB 20 l.157-159 ; LDB 18 l.340, l.342
@@ -1226,7 +1235,10 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   for (const cond of c.conditions ?? []) {
     const ed = entreeDe('etats', cond.id, cat);
     if (!ed?.passive?.length) continue;
-    const mult = ed.perStack ? Math.max(1, cond.value ?? 1) : 1; // Exténué −10/pion (LDB 16 l.90)
+    const ignores = pionsIgnores(c, cond.id, 'penalites', cat); // DPG 21 l.187
+    const pions = Math.max(1, cond.value ?? 1) - ignores;
+    if (pions <= 0) continue;
+    const mult = ed.perStack ? pions : 1; // Exténué −10/pion (LDB 16 l.90)
     for (const op of ed.passive) out.push({ op: scaleEtatOp(op, mult), kind: 'etat', src: { category: 'etats', id: cond.id } });
   }
   // États PSYCHOLOGIQUES ACTIFS (LDB 21, `psychology.json`) : leur `passive` émis dans le MÊME pool `etat` que les
@@ -1252,7 +1264,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // (skillMod des Bésicles…) émis kind 'intrinseque' — comme les mutations. Les objets RANGÉS (inside) ne
   // comptent pas (ni equipped ni tenus). Lu par `skillModSum` → `testValue`.
   for (const { objet, src, ops } of passifsDeFicheDesObjets(c)) {
-    const instance = argumentDeLObjet(objet, entreeDe('trappings', src.id, cat), cat, c);
+    const instance = argumentDeLObjet(objet, entreeDe('trappings', src.id, cat), cat, c, domaine);
     for (const gabarit of ops) {
       const op = opAvecLArgument(gabarit, instance);
       if (op) out.push({ op, kind: 'intrinseque', src: { category: 'trappings', id: src.id }, label: objet.label });
@@ -1274,6 +1286,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
     // Canal UNIQUE des passifs d'effet (#1695, `ActiveEffect.passive`) : toute op qu'un effet porte
     // s'annonce ICI au nom de l'effet, donc suspendable (`sourceSuspended`). Une op `condition` y devient
     // un pion DÉRIVÉ que la réconciliation pose et retire AVEC l'effet (LDB 48 l.495).
+    if (!effetEnPlace(c, e)) continue;
     for (const op of e.passive ?? []) out.push({ op, kind: 'magique', src: effectRef(e), label: e.label, duration: e.duration });
   }
   // SUSPENSION d'une source (`engine/suspension.ts`) : tout ce qu'une source suspendue émet est écarté
@@ -1350,9 +1363,12 @@ export function sommeCharModsAdditifs(mods: readonly PassiveMod[], key: CharKey)
 }
 
 /** Σ de TOUS les `moveMod` (modif ADDITIVE de Mouvement — mutation `intrinseque` + sort `magique`), additifs
- *  par nature quel que soit le kind. Lu par `effectiveMovement` (sommé avant tout demi-Mouvement). */
+ *  par nature quel que soit le kind, ceux à `plancher` comptés après les autres et bornés par lui. Lu par
+ *  `effectiveMovement` (sommé avant tout demi-Mouvement). DPG 21 l.109 */
 export function passiveMoveMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return pmods(c, 'moveMod', undefined, cat).reduce((s, o) => s + o.mod, 0);
+  const mods = pmods(c, 'moveMod', undefined, cat);
+  const libres = mods.reduce((s, o) => (o.plancher === undefined ? s + o.mod : s), 0);
+  return mods.reduce((s, o) => (o.plancher === undefined ? s : s + malusAuPlancher(o.mod, o.plancher, c.movement + s)), libres);
 }
 
 /** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite`) pour la Caractéristique `charKey` — mutation

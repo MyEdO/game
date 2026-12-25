@@ -105,7 +105,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
     c.spells = ['alerte', 'bruits']; // 2 connus < BFM → toujours inclus (ids de sort runtime)
     expect(spellCost(c, sp('flechette'), CAT)).toBe(0);
     c.spells = ['alerte', 'bruits', 'choc']; // BFM atteint → payant : « Jusqu'à BFM ×1 » = 50
-    expect(knownCount(c, 'mineure', CAT)).toBe(3);
+    expect(knownCount(c.spells, 'mineure', CAT)).toBe(3);
     expect(spellCost(c, sp('flechette'), CAT)).toBe(50);
     c.spells = [...c.spells, 'flechette']; // 4 connus → « Jusqu'à BFM ×2 » = 100
     expect(spellCost(c, sp('drain'), CAT)).toBe(100);

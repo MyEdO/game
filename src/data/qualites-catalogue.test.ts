@@ -40,7 +40,7 @@ describe('mécaniques déclarées dans le catalogue des qualités', () => {
     expect(test.test.characteristic).toBe('force');
     expect(test.test.skill).toEqual({ id: 'athletisme' });
     expect(test.test.opposed?.attacker).toBe('force');
-    expect(test.test.opposed?.attackerSkill).toBe('athletisme');
+    expect(test.test.opposed?.attackerSkill).toEqual({ id: 'athletisme' });
     expect(test.echec.kind).toBe('effet');
     if (test.echec.kind !== 'effet' || test.echec.effet.type !== 'ops') throw new Error('fail doit poser un État');
     expect(test.echec.effet.ops[0]).toMatchObject({ op: 'condition', id: { id: 'a-terre' } });

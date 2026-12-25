@@ -2,9 +2,9 @@
 
 ## **Amibe**
 
-Camper le long des rives des cours d'eau de l'Empire serait assurément bien plus plaisant si l'on ne courait pas le risque de voir une horreur informe,
 
-généralement connue des riverains sous le nom de « diable gluant », faire fondre notre visage alors que l'on somnole. Malheureusement, on sait que ces créatures, dont la désignation correcte est « amibes », menacent les rives de nombre de nos cours d'eau. Elles semblent avoir une préférence particulière pour les nombreux marais et zones humides du Reik, mais on les rencontre parfois dans les endroits les plus improbables. Peu d'obstacles peuvent barrer la route à leurs corps informes, qui se montrent capables d'infiltrer même les plus infimes des fissures.
+
+Camper le long des rives des cours d'eau de l'Empire serait assurément bien plus plaisant si l'on ne courait pas le risque de voir une horreur informe, généralement connue des riverains sous le nom de « diable gluant », faire fondre notre visage alors que l'on somnole. Malheureusement, on sait que ces créatures, dont la désignation correcte est « amibes », menacent les rives de nombre de nos cours d'eau. Elles semblent avoir une préférence particulière pour les nombreux marais et zones humides du Reik, mais on les rencontre parfois dans les endroits les plus improbables. Peu d'obstacles peuvent barrer la route à leurs corps informes, qui se montrent capables d'infiltrer même les plus infimes des fissures.
 
 Les amibes sont des créatures dénuées de squelette, dont l'aspect n'évoque rien d'autre qu'une sorte de gelée hostile. Ce sont des « organismes unicellulaires », m'ont affirmé des gens plus érudits qui savent ce que cela signifie. Pour ma part, j'ai observé qu'elles n'étaient guère intelligentes, leur existence se limitant à consommer toute matière organique qu'elles parviennent à recouvrir. Elles sont capables d'étendre un ou plusieurs longs tentacules appelés « pseudopodes », qu'elles utilisent pour engloutir leur proie, mais elles ne paraissent démontrer aucune préférence pour les créatures vivantes par rapport aux plantes, ou même aux tissus morts. Du moment qu'il s'agit d'une matière organique, les amibes la consommeront. Elles craignent le feu, et le froid peut leur être nuisible, ou du moins les affliger d'une étrange torpeur dont elles semblent se détourner par instinct. Maître Immelman, l'un des gardiens respectés du Zoo Impérial, m'a montré une série d'évents à vapeur plutôt astucieux qu'il utilise pour maintenir plusieurs amibes exposées au zoo dans une sorte d'« enclos ».
 
@@ -16,7 +16,7 @@ Quelle que soit la véracité de cette histoire, je recommanderais fortement à 
 
 Malheureusement, les sécrétions des amibes deviennent rapidement inertes lorsqu'elles sont extraites d'un spécimen vivant. Certains joailliers nains gardent une petite amibe à disposition pour nettoyer parfaitement les pièces anciennes. Elles retirent intégralement les ternissures organiques, ne laissant que les gemmes et les pièces forgées. Les caisses en verre impénétrables utilisées pour garder les amibes en cage, et les mécanismes astucieux qui permettent de les sceller, constituent en eux-mêmes de remarquables ouvrages d'ingénierie.
 
-**44**
+
 
 <span id="page-47-0" data-folio="45"></span>
 #### AMIBE
@@ -60,9 +60,9 @@ Malheureusement, les sécrétions des amibes deviennent rapidement inertes lorsq
 
 ### **Amphisbaena**
 
-Le Vieux Monde comporte de nombreuses créatures venimeuses, et les terres de l'Empire abritent assurément toutes sortes de reptiles. Peu sont
 
-aussi rares ou aussi étranges que l'amphisbaena, celui que l'on surnomme le « Serpent des prophètes ». L'amphisbaena est un énorme serpent à deux têtes, une à chaque extrémité de son corps, et toutes deux dotées de l'un des poisons les plus mortels connus des alchimistes. On raconte que leurs yeux brillent comme des lampes scintillantes dans l'obscurité, éclairant les alentours et attirant les créatures imprudentes vers leur trépas. En effet, les amphisbaenas pourraient être à l'origine des contes de « feux follets » qui poussent certains à se perdre dans les marais. Ils possèdent souvent des écailles étonnamment colorées, beaucoup affichant des motifs asymétriques pourpres et bleu ciel brillants sur toute leur longueur. Bien qu'étant des animaux à sang froid, comme de nombreux reptiles, il semblerait que le froid ne les affecte pas comme les autres serpents. Des témoins ont pu voir des amphisbaenas sur des pics montagneux gelés, ainsi que dans des marais fétides. Cela en a poussé certains à rechercher le cuir de l'amphisbaena. Selon ses partisans, le porter directement contre la peau, sous ses autres vêtements, est efficace contre le froid.
+
+Le Vieux Monde comporte de nombreuses créatures venimeuses, et les terres de l'Empire abritent assurément toutes sortes de reptiles. Peu sont aussi rares ou aussi étranges que l'amphisbaena, celui que l'on surnomme le « Serpent des prophètes ». L'amphisbaena est un énorme serpent à deux têtes, une à chaque extrémité de son corps, et toutes deux dotées de l'un des poisons les plus mortels connus des alchimistes. On raconte que leurs yeux brillent comme des lampes scintillantes dans l'obscurité, éclairant les alentours et attirant les créatures imprudentes vers leur trépas. En effet, les amphisbaenas pourraient être à l'origine des contes de « feux follets » qui poussent certains à se perdre dans les marais. Ils possèdent souvent des écailles étonnamment colorées, beaucoup affichant des motifs asymétriques pourpres et bleu ciel brillants sur toute leur longueur. Bien qu'étant des animaux à sang froid, comme de nombreux reptiles, il semblerait que le froid ne les affecte pas comme les autres serpents. Des témoins ont pu voir des amphisbaenas sur des pics montagneux gelés, ainsi que dans des marais fétides. Cela en a poussé certains à rechercher le cuir de l'amphisbaena. Selon ses partisans, le porter directement contre la peau, sous ses autres vêtements, est efficace contre le froid.
 
 La « Mort du noble », couramment appelée le Brise-coeur, constitue l'un des poisons les plus subtils, les plus mortels et les plus coûteux, et est obtenu à partir d'un mélange létal des venins de l'amphisbaena et du jabberslyhe. Les archives de mon peuple indiquent que les amphisbaenas étaient autrefois bien plus communs, mais sont devenues beaucoup plus rares suite à leur chasse excessive en raison de leurs nombreuses propriétés (que celles-ci soient réelles ou pure fantaisie). On dit qu'acquérir un amphisbaena vivant est une tâche excessivement difficile, sans parler de l'entretien qu'il nécessite, mais un serpent vivant peut offrir une source constante de venin sans qu'il soit nécessaire de le tuer.
 
@@ -90,9 +90,9 @@ Les villageois des marais du Furdienst affirment que les amphisbaenas éprouvent
 
 ### **Troll des rivières**
 
-Les trolls, comme vous l'expliquera n'importe quel enfant de l'Empire, sont des créatures effroyablement grandes et étonnamment stupides,
 
-dotées d'un appétit immense, et mangeant absolument de tout. Un troll avalera littéralement *n'importe quoi*, du moins c'est ce que l'on raconte. Bien qu'ayant assurément une préférence pour la chair et les os, il consommera sans sourciller du bois, de la pierre ou de l'acier ; tout ce qu'il parvient à fourrer dans sa gueule, en vérité. Peut-être en raison de leurs habitudes alimentaires, les trolls possèdent des sucs digestifs extrêmement puissants, capables, si on leur en laisse le temps, de digérer à peu près n'importe quoi. Cela s'avère particulièrement dangereux pour leurs ennemis, car les trolls semblent en mesure de vomir le contenu de leur estomac à volonté, provoquant des blessures horribles (et vraiment dégoûtantes).
+
+Les trolls, comme vous l'expliquera n'importe quel enfant de l'Empire, sont des créatures effroyablement grandes et étonnamment stupides, dotées d'un appétit immense, et mangeant absolument de tout. Un troll avalera littéralement *n'importe quoi*, du moins c'est ce que l'on raconte. Bien qu'ayant assurément une préférence pour la chair et les os, il consommera sans sourciller du bois, de la pierre ou de l'acier ; tout ce qu'il parvient à fourrer dans sa gueule, en vérité. Peut-être en raison de leurs habitudes alimentaires, les trolls possèdent des sucs digestifs extrêmement puissants, capables, si on leur en laisse le temps, de digérer à peu près n'importe quoi. Cela s'avère particulièrement dangereux pour leurs ennemis, car les trolls semblent en mesure de vomir le contenu de leur estomac à volonté, provoquant des blessures horribles (et vraiment dégoûtantes).
 
 La caractéristique la plus célèbre (et fréquemment déplorée) des trolls est leur capacité à guérir de presque n'importe quelle blessure à une rapidité stupéfiante, au bout de quelques secondes à peine. Cette régénération est si puissante qu'elle permet à des membres tranchés de repousser. Les récits de trolls étant parvenus à se régénérer à partir de quelques traces de sang et lambeaux de chair ne manquent pas. Le feu semble être la seule chose dont les trolls ne parviennent pas facilement à guérir.
 
@@ -100,9 +100,9 @@ Le sang de troll est précieux, et utilisé dans une grande variété de potions
 
 Dans son ouvrage très populaire intitulé *Chasser les chasseurs*, Sorge Krause, pisteur réputé, a avancé pour la première fois ce qu'il appelle sa « théorie de l'évitement des marais ». Sa thèse, qu'il explore çà et là à travers ses nombreux ouvrages sur la chasse, peut être résumée comme suit : les marais sont horribles ; tout ce qui s'y trouve aspire à vous dévorer, mais a très mauvais goût ; ne mettez jamais les pieds dans les marais. Ayant passé de nombreuses soirées à boire avec Sorge, je tiens de source sûre que les trolls (et les pieuvres des tourbières) constituent en réalité la principale motivation derrière cette théorie.
 
-Il existe de nombreuses espèces de trolls, ceux-ci paraissant démontrer une grande capacité d'adaptation. Les pires, de mon point de vue, sont les trolls qui résident dans les marais. D'une manière ou d'une
 
-autre, les cours d'eau et les marais de l'Empire subissent les ravages causés par les trolls. Ma détestation provient peut-être du fait que, comme beaucoup de citoyens de l'Empire, j'aime m'imaginer que nos cours d'eau offrent l'un des modes de transport les plus « sûrs ». Les trolls des rivières mettent à mal cette notion, arrachant en pleine nuit les voyageurs à leurs barges et les condamnant à un sort terrible. Ou peut-être est-ce simplement dû à leur aspect infâme. La couleur de leur peau varie du vert herbeux au bleu bilieux, mais absolument tous empestent la végétation en décomposition, le poisson putride et la vase rance. Ces trolls aiment que leur viande soit « affinée par l'eau » et stockent régulièrement des cadavres de tous types dans des marécages ou les immobilisent sous l'eau, sous des rochers suffisamment lourds.
+
+Il existe de nombreuses espèces de trolls, ceux-ci paraissant démontrer une grande capacité d'adaptation. Les pires, de mon point de vue, sont les trolls qui résident dans les marais. D'une manière ou d'une autre, les cours d'eau et les marais de l'Empire subissent les ravages causés par les trolls. Ma détestation provient peut-être du fait que, comme beaucoup de citoyens de l'Empire, j'aime m'imaginer que nos cours d'eau offrent l'un des modes de transport les plus « sûrs ». Les trolls des rivières mettent à mal cette notion, arrachant en pleine nuit les voyageurs à leurs barges et les condamnant à un sort terrible. Ou peut-être est-ce simplement dû à leur aspect infâme. La couleur de leur peau varie du vert herbeux au bleu bilieux, mais absolument tous empestent la végétation en décomposition, le poisson putride et la vase rance. Ces trolls aiment que leur viande soit « affinée par l'eau » et stockent régulièrement des cadavres de tous types dans des marécages ou les immobilisent sous l'eau, sous des rochers suffisamment lourds.
 
 Aussi dangereux que soient les trolls, ils le sont encore beaucoup plus en raison de leurs matriarches, heureusement rares (Sigmar soit loué !), les sorcières trolls. Malfaisantes, cruelles et dotées d'une intelligence inquiétante, ces sorcières émergent parfois des profondeurs des marais les plus traîtres pour mener leurs semblables dans des offensives en période de vaches maigres, bien qu'elles puissent également être stimulées par une Waaagh ! de peaux-vertes. Les sorcières trolls des rivières pratiquent des arts mystiques obscurs et l'on raconte qu'elles maudissent leurs ennemis à coups d'invectives trolls effroyables, bien qu'incohérentes. Celles-ci sont peut-être inintelligibles, mais elles seraient, semble-t-il, d'une grande efficacité. Pire encore, les sorcières trolls sont des créatures immenses, dépassant largement leurs homologues masculins. Il n'y a pas assez de couronnes d'or dans tout le Reikland pour me convaincre d'étudier les pratiques d'accouplement des trolls.
 
@@ -148,13 +148,13 @@ J'adorais ces bottes.
 
 ### **Sangsue caméléon**
 
-De toutes les étranges créatures qui peuplent l'aile des Curiosités de la nature du Zoo Impérial, aucune n'est aussi célèbre, ni aussi incomprise, que
 
-la sangsue caméléon. En surface, elles ressemblent à de simples sangsues géantes parées de couleurs étranges, les plus petites mesurant la largeur d'une main et les plus grandes approchant la longueur d'un pas. Elles chassent le long des rives des cours d'eau, sans doute pour garder humide leur peau sensible. Comme toutes les sangsues, ce sont des buveuses de sang. Dénuées d'yeux, elles recourent à d'autres sens, des organes étranges capables de détecter la chaleur et le mouvement, pour localiser leurs proies. En dehors de ces quelques similarités, elles sont bien différentes des autres sangsues. Plutôt que d'attraper leurs proies de manière furtive comme le font les sangsues plus communes, les sangsues caméléons les attirent grâce à leur extraordinaire capacité à créer des hallucinations captivantes reflétant les désirs profonds de leur cible. Leur morsure est indolore, et la victime captivée ne remarque pas le moment où la créature fixe sur elle sa gueule circulaire aux dents aiguisées et commence à se nourrir. Il est possible de survivre à l'attaque d'une seule sangsue caméléon, car elle est bien vite rassasiée et abandonne sa proie. Mais ces créatures chassent en groupes de trois ou plus, atteignant parfois une dizaine, ce qui peut facilement mener à une mort « plaisante ». Les autres prédateurs, y compris certains trolls des rivières sacrément intelligents, ont appris qu'une victime captivée par une illusion de sangsue caméléon constituait une proie facile, et ils peuvent donc établir leur tanière à proximité.
 
-Certains des citoyens les plus douteux de notre bel Empire ont compris il y a bien longtemps comment
+De toutes les étranges créatures qui peuplent l'aile des Curiosités de la nature du Zoo Impérial, aucune n'est aussi célèbre, ni aussi incomprise, que la sangsue caméléon. En surface, elles ressemblent à de simples sangsues géantes parées de couleurs étranges, les plus petites mesurant la largeur d'une main et les plus grandes approchant la longueur d'un pas. Elles chassent le long des rives des cours d'eau, sans doute pour garder humide leur peau sensible. Comme toutes les sangsues, ce sont des buveuses de sang. Dénuées d'yeux, elles recourent à d'autres sens, des organes étranges capables de détecter la chaleur et le mouvement, pour localiser leurs proies. En dehors de ces quelques similarités, elles sont bien différentes des autres sangsues. Plutôt que d'attraper leurs proies de manière furtive comme le font les sangsues plus communes, les sangsues caméléons les attirent grâce à leur extraordinaire capacité à créer des hallucinations captivantes reflétant les désirs profonds de leur cible. Leur morsure est indolore, et la victime captivée ne remarque pas le moment où la créature fixe sur elle sa gueule circulaire aux dents aiguisées et commence à se nourrir. Il est possible de survivre à l'attaque d'une seule sangsue caméléon, car elle est bien vite rassasiée et abandonne sa proie. Mais ces créatures chassent en groupes de trois ou plus, atteignant parfois une dizaine, ce qui peut facilement mener à une mort « plaisante ». Les autres prédateurs, y compris certains trolls des rivières sacrément intelligents, ont appris qu'une victime captivée par une illusion de sangsue caméléon constituait une proie facile, et ils peuvent donc établir leur tanière à proximité.
 
-récolter les glandes de sangsues caméléons. Ils les utilisent pour créer des drogues hallucinogènes puissantes communément appelées « Bave » dans les rues d'Altdorf. Détenir des sangsues caméléons vivantes s'avère assez difficile et, sans surprise, assez dangereux. Par conséquent, la Bave est coûteuse et difficile à se procurer. Les personnes fortunées qui souhaitent vivre cette expérience dans un environnement sécurisé peuvent visiter le zoo pendant l'une de ses expositions « Rêves étranges » semestrielles. Au cours de celles-ci, les hôtes sont exposés à de l'air pompé et filtré à partir de réservoirs scellés contenant des sangsues caméléons. J'ai entendu dire que l'expérience était assez plaisante.
+
+
+Certains des citoyens les plus douteux de notre bel Empire ont compris il y a bien longtemps comment récolter les glandes de sangsues caméléons. Ils les utilisent pour créer des drogues hallucinogènes puissantes communément appelées « Bave » dans les rues d'Altdorf. Détenir des sangsues caméléons vivantes s'avère assez difficile et, sans surprise, assez dangereux. Par conséquent, la Bave est coûteuse et difficile à se procurer. Les personnes fortunées qui souhaitent vivre cette expérience dans un environnement sécurisé peuvent visiter le zoo pendant l'une de ses expositions « Rêves étranges » semestrielles. Au cours de celles-ci, les hôtes sont exposés à de l'air pompé et filtré à partir de réservoirs scellés contenant des sangsues caméléons. J'ai entendu dire que l'expérience était assez plaisante.
 
 Alors que nous voyagions le long du Reik, nous avons rencontré quelques riverains qui ont juré que les sangsues caméléons pouvaient en réalité créer des illusions (des apparitions perceptibles par tous) qui allaient au-delà des simples hallucinations causées par leurs émanations. Un nautonier d'Essel a affirmé que les sangsues caméléons étaient bien plus intelligentes qu'on ne le pensait généralement et se montraient capables de prendre l'apparence du terrain ou même de personnes quelconques. Les sangsues caméléons en captivité au Zoo Impérial n'ont jamais démontré cette capacité. Mais il faut dire que ces créatures choyées et bien nourries n'en ont sans doute jamais ressenti le besoin.
 
@@ -166,9 +166,9 @@ Alors que nous voyagions le long du Reik, nous avons rencontré quelques riverai
 
 **Compétences :** Discrétion (Rurale) 60
 
-**Traits :** Amphibie, Bestial, Immunité Psychologique,
 
-Limicole, Taille (Petite)
+
+**Traits :** Amphibie, Bestial, Immunité Psychologique, Limicole, Taille (Petite)
 
 **Traits d'attaque :** Arme (Morsure de dents aiguisées) +5
 
@@ -181,24 +181,24 @@ Limicole, Taille (Petite)
 <span id="page-53-0" data-folio="51"></span>
 Je connais un marchand qui vend, disons, des expériences inhabituelles. Il possède des marchandises pour tous les goûts, et la Bave fait assurément partie de son catalogue. Mais il m'a un jour expliqué quelque chose d'intrigant : la qualité et les effets de la Bave pourraient varier grandement selon comment la sangsue caméléon se nourrit. Apparemment, les variations sont si importantes qu'il existerait des « experts » de la Bave et des marchands qui se spécialisent dans des « variétés » particulières de l'hallucinogène. Quand je lui ai demandé quels repas provoquaient ce type de changements, il est devenu nerveux et a changé de sujet.
 
-*Au sein des cercles de savants, le débat continue de faire rage pour savoir si les « dons » de la sangsue caméléon relèvent simplement de la science naturelle, ou s'ils sont affectés par les Vents de Magie. Un groupe d'érudits de l'Université d'Altdorf, dirigé par le professeur Hans Pfaff, <sup>s</sup>'est penché sérieusement sur la question. Assurément, si les hallucinations qu'elles provoquent dépassent le simple effet chimique, si elles peuvent en réalité produire des images visibles par toutes les personnes présentes, cela suggère fortement qu'elles seraient capables de canaliser le Vent gris d'une manière ou d'une autre. Les preuves crédibles à ce sujet s'avèrent particulièrement difficiles à obtenir, ce qui, je dois bien l'admettre non sans un certain amusement, est assurément fidèle à la nature d'Ulgu !*
+*Au sein des cercles de savants, le débat continue de faire rage pour savoir si les « dons » de la sangsue caméléon relèvent simplement de la science naturelle, ou s'ils sont affectés par les Vents de Magie. Un groupe d'érudits de l'Université d'Altdorf, dirigé par le professeur Hans Pfaff, s'est penché sérieusement sur la question. Assurément, si les hallucinations qu'elles provoquent dépassent le simple effet chimique, si elles peuvent en réalité produire des images visibles par toutes les personnes présentes, cela suggère fortement qu'elles seraient capables de canaliser le Vent gris d'une manière ou d'une autre. Les preuves crédibles à ce sujet s'avèrent particulièrement difficiles à obtenir, ce qui, je dois bien l'admettre non sans un certain amusement, est assurément fidèle à la nature d'Ulgu !*
 
 <span id="page-54-0" data-folio="52"></span>
 
 
 ### **Ver des marais**
 
-Le plus puissant des serpents du Vieux Monde, le ver des marais est une créature immense, dont les plus petits spécimens atteignent une longueur équivalente
 
-à trois bons mètres à l'âge adulte. De nombreuses vieilles histoires évoquent des vers des marais atteignant trente mètres ou plus de la tête à la queue. Si ces titans continuent de ramper dans les marais de l'Empire, ils sont clairement devenus des créatures insaisissables, aucun spécimen aussi grand n'ayant été observé depuis de nombreuses générations. Peut-être à cause de leur taille massive, les vers des marais ne sont présents que dans les sols marécageux auxquels ils doivent leur nom et évitent les terres sèches, sur lesquelles il leur est difficile de se mouvoir. Le Zoo Impérial a déployé des efforts considérables pour créer un « marais clos » adapté à Dame Écailles, que les enfants d'Altdorf adorent. Je dois bien admettre que je ne considère plus les cochons ou les serpents de la même manière après l'avoir vue en broyer et en dévorer plusieurs au cours de l'un de ses repas bimensuels.
+
+Le plus puissant des serpents du Vieux Monde, le ver des marais est une créature immense, dont les plus petits spécimens atteignent une longueur équivalente à trois bons mètres à l'âge adulte. De nombreuses vieilles histoires évoquent des vers des marais atteignant trente mètres ou plus de la tête à la queue. Si ces titans continuent de ramper dans les marais de l'Empire, ils sont clairement devenus des créatures insaisissables, aucun spécimen aussi grand n'ayant été observé depuis de nombreuses générations. Peut-être à cause de leur taille massive, les vers des marais ne sont présents que dans les sols marécageux auxquels ils doivent leur nom et évitent les terres sèches, sur lesquelles il leur est difficile de se mouvoir. Le Zoo Impérial a déployé des efforts considérables pour créer un « marais clos » adapté à Dame Écailles, que les enfants d'Altdorf adorent. Je dois bien admettre que je ne considère plus les cochons ou les serpents de la même manière après l'avoir vue en broyer et en dévorer plusieurs au cours de l'un de ses repas bimensuels.
 
 Certaines légendes très obscures associent les vers des marais à la Foi antique, la religion ancienne qui dominait autrefois les terres où l'Empire se trouve à présent. On trouve encore des représentations de serpents enroulés sans fin sur certains des menhirs les plus anciens associés à la Foi antique, qui demeurent encore aujourd'hui, accumulant lentement la mousse et le lichen dans les profondeurs de nos forêts. On raconte que les fidèles de Rhya et de Taal pratiquent encore certains rites qui associent les serpents à la fertilité. Lorsque je les ai interrogés à ce sujet, plusieurs prêtres m'ont affirmé que je me trompais et ont ensuite refusé de m'adresser la parole. Sentant qu'il y avait là plus que ce qu'ils ne voulaient m'en dire, j'ai commencé à discrètement mener l'enquête alors que nous voyagions le long du Reik.
 
 J'ai découvert d'étranges histoires qui se murmurent et affirment que cette croyance n'avait pas disparu, comme certains voudraient le faire croire. Une « herboriste » particulièrement intéressante d'Uhland m'a parlé d'un ancien schisme dans la foi, qui a donné naissance à la fois à des factions inoffensives et à d'autres totalement corrompues. On m'avait déjà évoqué avec effroi (et en faisant le signe du marteau pour repousser le mal) l'existence d'une créature appelée le « Ver pâle », en laissant supposer qu'il s'agirait d'une sorte de ver des marais. C'était une affirmation assez étonnante, car ces créatures ont presque toujours des écailles aux pointillés bruns ou verts, avec des motifs bigarrés qui leur permettent de se fondre dans la végétation des marais. Lorsque j'ai interrogé l'herboriste à ce sujet, elle est devenue elle-même assez pâle et a répondu que *« certains croient à tort que la douleur est une nécessité pour garantir la prospérité »*. Puis, comme les prêtres avant elle, a refusé d'en dire plus.
 
-Dans une petite boutique à Schilderheim, j'ai découvert une sculpture étrange qui me semblait représenter un ver des marais. Elle comportait
 
-certaines marques que j'avais fini par associer à la Foi antique, mais elle était étrangement déformée. Des sortes de longues protubérances, semblables à des tentacules, entouraient sa gueule. Lorsque je l'ai interrogée à ce sujet, la marchande a promis de se renseigner pour moi, auprès du propriétaire. Lorsque je suis revenu le jour suivant, la sculpture avait disparu et la marchande s'est montrée particulièrement fermée à la discussion. Elle a ignoré mes demandes et a rapidement menacé d'appeler le Guet si je ne déguerpissais pas sur-le-champ.
+
+Dans une petite boutique à Schilderheim, j'ai découvert une sculpture étrange qui me semblait représenter un ver des marais. Elle comportait certaines marques que j'avais fini par associer à la Foi antique, mais elle était étrangement déformée. Des sortes de longues protubérances, semblables à des tentacules, entouraient sa gueule. Lorsque je l'ai interrogée à ce sujet, la marchande a promis de se renseigner pour moi, auprès du propriétaire. Lorsque je suis revenu le jour suivant, la sculpture avait disparu et la marchande s'est montrée particulièrement fermée à la discussion. Elle a ignoré mes demandes et a rapidement menacé d'appeler le Guet si je ne déguerpissais pas sur-le-champ.
 
 #### VER DES MARAIS
 
@@ -206,9 +206,9 @@ certaines marques que j'avais fini par associer à la Foi antique, mais elle ét
 |---|-------|---|----|----|----|----|-----|-----|--------|---|----|
 | 3 | 50    | - | 60 | 55 | 10 | 30 | -   | 30  | 45     | - | 80 |
 
-**Compétences :** Discrétion (Rural) 50 (+3 DR grâce à Furtif) **Traits :** À sang-froid, Armure 2 (7), Bestial, Furtif,
+**Compétences :** Discrétion (Rural) 50 (+3 DR grâce à Furtif)
 
-Infravision, Limicole, Taille (Énorme)
+**Traits :** À sang-froid, Armure 2 (7), Bestial, Furtif, Infravision, Limicole, Taille (Énorme)
 
 **Traits d'attaque :** Arme (Enroulement écrasant) +10, Constricteur
 
@@ -216,21 +216,18 @@ Infravision, Limicole, Taille (Énorme)
 
 **Facultatifs :** Insensible à la douleur, Taille (Monstrueuse), 4 x Tentacules +10, Terreur 1
 
-**52**
-
 <span id="page-55-0" data-folio="53"></span>
+Atharti, la Dame du Désir, compte parmi les dieux auxquels mon peuple ne fait pas appel à la légère ; c'est qu'une fois nos passions libérées, il n'est guère aisé de les récupérer. Les serpents sont sacrés pour Atharti et ces « vers des marais », comme vous les appelez, lui sont depuis longtemps associés. Une secte de ses fidèles porte un symbole composé de deux vers des marais de couleur rouge sang enroulés en spirale. Les membres de Sa secte sont des êtres sauvages et capricieux, et ne sont absolument pas les bienvenus chez les Asrais.
+
 <span id="page-56-0" data-folio="54"></span>
-**54**
 
 ### **Le déchiqueteur de cadavres de Carroburg**
 
-Un vieux proverbe sylvanien affirme que *« Seul le Mal persiste. Tout le reste finit par disparaître. »* Bien que je soupçonne qu'ils avaient autre chose à l'esprit la
-
-première fois qu'ils l'ont prononcé, les Sylvaniens auraient très bien pu parler de l'hydre connue sous le nom de déchiqueteur de cadavres de Carroburg. Ce monstre rôde depuis des siècles entre le Furdienst et les Landes Miroirs du Middenland, bien qu'ayant été « tué » à plusieurs reprises. Les hydres sont des monstruosités reptiliennes qui errent dans les marais lugubres de l'Empire, consommant tout ce qu'elles attrapent. Elles sont célèbres pour leurs multiples têtes, leur appétit vorace et, dans certains cas notoires, pour leur refus apparent de rester mortes.
+Un vieux proverbe sylvanien affirme que *« Seul le Mal persiste. Tout le reste finit par disparaître. »* Bien que je soupçonne qu'ils avaient autre chose à l'esprit la première fois qu'ils l'ont prononcé, les Sylvaniens auraient très bien pu parler de l'hydre connue sous le nom de déchiqueteur de cadavres de Carroburg. Ce monstre rôde depuis des siècles entre le Furdienst et les Landes Miroirs du Middenland, bien qu'ayant été « tué » à plusieurs reprises. Les hydres sont des monstruosités reptiliennes qui errent dans les marais lugubres de l'Empire, consommant tout ce qu'elles attrapent. Elles sont célèbres pour leurs multiples têtes, leur appétit vorace et, dans certains cas notoires, pour leur refus apparent de rester mortes.
 
 Le déchiqueteur de cadavres est une bête à l'agressivité légendaire, qui refuse de reculer quel que soit l'ennemi auquel elle fait face. Selon certains récits, il s'en serait pris à des bandes d'ogres et de chevaliers chevauchant des demigriffons, et aurait une fois tenté de dévorer un char à vapeur impérial. Il ravage rapidement la zone aux alentours de la tanière qu'il s'est choisie, finissant par consommer toutes les autres formes de vie qui ne prennent pas la fuite. Sa préférence pour les marais pourrait être directement liée à son immense appétit, ceux de l'Empire regorgeant d'animaux sauvages. Sans surprise, Krause note que le déchiqueteur de cadavres est une autre excellente raison d'éviter les marais. En dehors de l'Empire, on retrouve souvent des hydres dans les cavernes montagneuses, bien que la manière dont elles parviennent à s'y nourrir demeure quelque peu mystérieuse. Peut-être apprécient-elles le goût des squigs des cavernes.
 
-*Au sein de mon Ordre, la rare capacité qu'auraient certaines hydres à revenir d'entre les morts est largement acceptée. Quant à savoir pourquoi certaines en sont capables tandis que d'autres périssent, il <sup>s</sup>'agit là d'un secret difficile à percer et dont beaucoup d'érudits paieraient cher pour connaître la réponse. Peut-être ces créatures sont-elles en mesure de se régénérer à partir de très peu de sang. Sans doute ont-elles un lien plus puissant avec le Vent d'Améthyste que n'importe quelle autre bête vivante. Voilà en tout cas ce que je puis affirmer : le corps du déchiqueteur de cadavres a été amené au Collège de Jade il y a un siècle de cela et il y demeure encore, et ce même si la bête est « revenue » une vingtaine d'années plus tard, puis cinq ans après, puis sept ans après et ainsi de suite.*
+*Au sein de mon Ordre, la rare capacité qu'auraient certaines hydres à revenir d'entre les morts est largement acceptée. Quant à savoir pourquoi certaines en sont capables tandis que d'autres périssent, il s'agit là d'un secret difficile à percer et dont beaucoup d'érudits paieraient cher pour connaître la réponse. Peut-être ces créatures sont-elles en mesure de se régénérer à partir de très peu de sang. Sans doute ont-elles un lien plus puissant avec le Vent d'Améthyste que n'importe quelle autre bête vivante. Voilà en tout cas ce que je puis affirmer : le corps du déchiqueteur de cadavres a été amené au Collège de Jade il y a un siècle de cela et il y demeure encore, et ce même si la bête est « revenue » une vingtaine d'années plus tard, puis cinq ans après, puis sept ans après et ainsi de suite.*
 
 Bien que les hydres récupèrent rapidement de leurs blessures si elles ne sont pas tuées, la capacité à revenir d'entre les morts s'avère heureusement rare. Le fléau pourpre de Zhufbar chasse dans les marais autour du Lac Noir et des Montagnes du Bord du Monde depuis plus de mille ans. Comme le déchiqueteur de cadavres, le fléau a été « confirmé éradiqué » par des guerriers, des mercenaires et de nombreux tueurs. Et pourtant, il continue de revenir causer des massacres. Certains érudits ont suggéré avec prudence, de peur d'éveiller la colère des nains, l'idée selon laquelle les hydres pourraient peut-être produire des descendants ressemblant en tous points à leur géniteur. J'ai discuté directement et à plusieurs occasions avec deux tueurs ayant combattu le fléau pourpre « jusqu'à la mort », et tous deux affirment qu'il s'agissait de la même bête, qui était revenue.
 
@@ -260,9 +257,7 @@ Les hydres semblent particulièrement sujettes aux mutations, les comptes-rendus
 
 ### **Pégase noir**
 
-Bien qu'il soit toujours dangereux d'avancer des généralités sur un peuple entier, il faut bien admettre qu'il est difficile de trouver un Bretonnien qui
-
-n'aime pas les chevaux. Bien sûr, il doit y avoir des exceptions, mais je pense que les personnes concernées évitent de le faire savoir, pour éviter d'être reniées par leurs proches. On raconte que les habitants du Duché de Couronne apprendraient à monter à cheval avant même d'apprendre à marcher ; une rumeur que nombre de voyageurs, y compris un Couronnien, m'ont confirmée, après avoir traversé les Montagnes Grises en passant par la Brèche de Gisoreux. En effet, beaucoup affirment que les éleveurs de chevaux du Duché de Couronne produisent les meilleurs destriers que le Vieux Monde peut offrir. Des clients de plusieurs tavernes de Gisoreux m'ont assuré que les Couronniens étaient tous déterminés à élever les étalons les plus rapides possible, les courses étant une véritable obsession dans tout le duché. Malheureusement, un tel entêtement peut mener au désastre et j'ai découvert ici les racines d'une histoire bien plus sinistre…
+Bien qu'il soit toujours dangereux d'avancer des généralités sur un peuple entier, il faut bien admettre qu'il est difficile de trouver un Bretonnien qui n'aime pas les chevaux. Bien sûr, il doit y avoir des exceptions, mais je pense que les personnes concernées évitent de le faire savoir, pour éviter d'être reniées par leurs proches. On raconte que les habitants du Duché de Couronne apprendraient à monter à cheval avant même d'apprendre à marcher ; une rumeur que nombre de voyageurs, y compris un Couronnien, m'ont confirmée, après avoir traversé les Montagnes Grises en passant par la Brèche de Gisoreux. En effet, beaucoup affirment que les éleveurs de chevaux du Duché de Couronne produisent les meilleurs destriers que le Vieux Monde peut offrir. Des clients de plusieurs tavernes de Gisoreux m'ont assuré que les Couronniens étaient tous déterminés à élever les étalons les plus rapides possible, les courses étant une véritable obsession dans tout le duché. Malheureusement, un tel entêtement peut mener au désastre et j'ai découvert ici les racines d'une histoire bien plus sinistre…
 
 De nombreuses créatures féroces rôdent dans les hauteurs des Montagnes Grises et des Sœurs Blanches, au nord. Un vieux trappeur m'a juré *« sur la Dame elle-même, monsieur »* (un serment assurément sérieux pour un Bretonnien) qu'il avait aperçu un squig colossal, *« aussi gros qu'une maison »*, sauter entre deux des plus petits pics des Sœurs Blanches. Selon de nombreux récits, de légendaires et terribles basilics rôdent encore dans les hautes vallées (laissant derrière eux, on l'espère, des statues de peaux-vertes). Parmi les bêtes qui errent dans les hauteurs, celles qui intéressent le plus les Bretonniens sont celles qui pourraient être équipées d'une selle, s'il venait à quelqu'un l'envie de les monter. Les plus célèbres d'entre elles se trouvent être des ennemis mortels réciproques : les nobles pégases et les féroces hippogriffes.
 
@@ -275,19 +270,35 @@ Les pégases et les hippogriffes s'affrontent parmi les pics des Montagnes Grise
 Les créatures ainsi obtenues étaient aussi rapides qu'un hippogriffe : des pégases aux couleurs sombres avec de grandes ailes semblables à celles d'une chauve-souris et des cornes en dents de scie irrégulières. Malheureusement, il s'agissait également de chasseurs cruels et rusés, aimant tendre des embuscades dévastatrices aux ennemis imprudents ou affaiblis. Ces pégases « déchus » ou « noirs » s'en prirent bien vite à leurs éleveurs et, au bout du compte, furent poussés vers le nord, de l'autre côté de la mer. On dit qu'aucun ne vivrait aujourd'hui à l'intérieur des frontières de la Bretonnie, mais il existe des cavernes dans les montagnes qui recèlent de nombreux secrets. Selon des rumeurs persistantes, certains éleveurs pratiqueraient encore des activités infâmes que l'on évite de mentionner à portée de voix d'un chevalier.
 
 <span id="page-59-0" data-folio="57"></span>
+#### PÉGASE NOIR
+
+| M | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | B |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 8 | 45 | - | 45 | 40 | 25 | 40 | - | 15 | 25 | - | 28 |
+
+**Traits :** Belliqueux, Bestial, Infravision, Taille (Grande), Vol 120
+
+**Traits d'attaque :** Arme (Cornes en dents de scie) +8, Cornes +8
+
+**Attaque impitoyable :** lors du Round où un pégase noir charge, toutes ses attaques ont les Atouts Empaleuse et Perforante.
+
+**Facultatifs :** Dressé (Dompté, Guerre, Magie, Monture), Mutation
+
 <span id="page-60-0" data-folio="58"></span>
 <span id="page-61-0" data-folio="59"></span>
 
 
 ### **Noctecorbe**
 
-Alors que nous séjournions dans la ville de Gisoreux, capitale du Duché de Gisoreux, j'ai remarqué une pratique des plus étranges. À l'extérieur de chaque
-
-maison, tous les deux ou trois jours, les occupants placent une nouvelle torche, généralement dans un support en céramique. Je n'ai jamais vu quiconque les utiliser ; on se contente de les entretenir régulièrement. Les habitants sont des gens tout à fait charmants, amicaux envers les voyageurs, et j'ai noué de bonnes relations avec plusieurs d'entre eux, c'est pourquoi j'ai fini par les interroger au sujet des torches. Je dois bien admettre que je n'étais aucunement préparé à entendre ce qu'ils m'ont raconté.
+Alors que nous séjournions dans la ville de Gisoreux, capitale du Duché de Gisoreux, j'ai remarqué une pratique des plus étranges. À l'extérieur de chaque maison, tous les deux ou trois jours, les occupants placent une nouvelle torche, généralement dans un support en céramique. Je n'ai jamais vu quiconque les utiliser ; on se contente de les entretenir régulièrement. Les habitants sont des gens tout à fait charmants, amicaux envers les voyageurs, et j'ai noué de bonnes relations avec plusieurs d'entre eux, c'est pourquoi j'ai fini par les interroger au sujet des torches. Je dois bien admettre que je n'étais aucunement préparé à entendre ce qu'ils m'ont raconté.
 
 Les Duchés de Gisoreux, d'Artois et de Bastogne étaient autrefois tourmentés par des créatures terribles appelées les noctecorbes. Ressemblant davantage à des monstres qu'à des rapaces déformés, les noctecorbes descendaient en volées rapides déchiquetant les imprudents, réduisant leurs victimes à l'état d'ossements en moins de trente secondes. Ces créatures semblables à des oiseaux craignaient la lumière, n'attaquant que lorsqu'aucune des lunes n'apparaissait dans le ciel, mais rien d'autre ne les effrayait. La dévastation qu'ils causaient était si terrible que le Duc de Gisoreux finit par ordonner que de nouvelles torches soient placées régulièrement devant chaque maison dans toute la ville. Il donna également comme ordre strict de ne pas les utiliser pour quoi que ce soit d'autre, afin qu'elles soient prêtes à être utilisées en cas de nécessité pour repousser une attaque de noctecorbes.
 
-Tout cela me paraissait tout à fait sensé, et c'est ce que je leur répondis, mais je remarquai également que je n'avais jamais entendu parler des noctecorbes ou d'attaques de ce genre. Cela me semblait être le type d'informations dont mon groupe aurait certainement eu vent. Mes nouveaux amis de Gisorieux acquiescèrent et me racontèrent que le légendaire seigneur Thorpas aurait soi-disant anéanti la dernière volée de
+Tout cela me paraissait tout à fait sensé, et c'est ce que je leur répondis, mais je remarquai également que je n'avais jamais entendu parler des noctecorbes ou d'attaques de ce genre. Cela me semblait être le type d'informations dont mon groupe aurait certainement eu vent. Mes nouveaux amis de Gisorieux acquiescèrent et me racontèrent que le légendaire seigneur Thorpas aurait soi-disant anéanti la dernière volée de noctecorbes il y a de cela cinq siècles. Apparemment, le décret du Duc n'avait jamais été abrogé, et les chevaliers bretonniens, désireux de bien faire comprendre aux paysans quelle était leur place, vérifiaient de temps à autre que ces torches étaient toujours bien en place. Ce fut le bon moment pour une tournée de boissons et je crus l'affaire close, mais je me trompais.
+
+L'une des personnes avec lesquelles je buvais, un tonnelier dénommé Ferragus, m'approcha discrètement après que les autres se furent retirés pour la soirée. Il me raconta les croyances de certains selon laquelle les noctecorbes étaient encore bien présents, et qu'ils étaient simplement devenus beaucoup plus rusés, tuant leurs victimes sans être détectés dans les profondeurs de la Forêt d'Arden ou dans les vallons de montagnes solitaires au milieu des Montagnes Grises. Pire encore, après avoir bu plusieurs coupes, il marmonna une histoire perturbante au sujet d'un culte secret de sorciers qui invoquerait des volées de noctecorbes pour attaquer ses ennemis. Tous les chevaliers bretonniens avec lesquels je me suis entretenu ont qualifié cette dernière histoire de *« sottises de paysan »*. La réaction des villageois me sembla quant à elle plus révélatrice. Ils refusèrent totalement d'en parler, répondant qu'il valait mieux ne pas discuter de ce genre de choses maléfiques, au risque d'attirer leur attention.
+
+*Il y a de puissants sorciers au Collège d'Ambre capables de lancer un enchantement terrible invoquant une nuée mystique de sombres rapaces pour ravager leurs ennemis. Il est possible que des sorciers en Bretonnie aient accès à un rituel similaire. La paysannerie bretonnienne, ignorante de ces choses-là, pourrait croire qu'il s'agit de noctecorbes. Cela dit, si ces noctecorbes existent, on raconte que des rituels anciens permettent de lier ces créatures, mais ils sont périlleux.*
 
 #### VOLÉE DE NOCTECORBES
 
@@ -303,28 +314,14 @@ Tout cela me paraissait tout à fait sensé, et c'est ce que je leur répondis, 
 
 **Facultatifs :** Infecté, Instable, Magique
 
-noctecorbes il y a de cela cinq siècles. Apparemment, le décret du Duc n'avait jamais été abrogé, et les chevaliers bretonniens, désireux de bien faire comprendre aux paysans quelle était leur place, vérifiaient de temps à autre que ces torches étaient toujours bien en place. Ce fut le bon moment pour une tournée de boissons et je crus l'affaire close, mais je me trompais.
-
-L'une des personnes avec lesquelles je buvais, un tonnelier dénommé Ferragus, m'approcha discrètement après que les autres se furent retirés pour la soirée. Il me raconta les croyances de certains selon laquelle les noctecorbes étaient encore bien présents, et qu'ils étaient simplement devenus beaucoup plus rusés, tuant leurs victimes sans être détectés dans les profondeurs de la Forêt d'Arden ou dans les vallons de montagnes solitaires au milieu des Montagnes Grises. Pire encore, après avoir bu plusieurs coupes, il marmonna une histoire perturbante au sujet d'un culte secret de sorciers qui invoquerait des volées de noctecorbes pour attaquer ses ennemis. Tous les chevaliers bretonniens avec lesquels je me suis entretenu ont qualifié cette dernière histoire de *« sottises de paysan »*. La réaction des villageois me sembla quant à elle plus révélatrice. Ils refusèrent totalement d'en parler, répondant qu'il valait mieux ne pas discuter de ce genre de choses maléfiques, au risque d'attirer leur attention.
-
-*Il y a de puissants sorciers au Collège d'Ambre capables de lancer un enchantement terrible invoquant une nuée mystique de sombres rapaces pour ravager leurs ennemis. Il est possible que des sorciers en Bretonnie aient accès à un rituel similaire. La paysannerie bretonnienne, ignorante de ces choses-là, pourrait croire qu'il s'agit de noctecorbes. Cela dit, si ces noctecorbes existent, on raconte que des rituels anciens permettent de lier ces créatures, mais ils sont périlleux.*
-
 <span id="page-62-0" data-folio="60"></span>
-**60**
-
 ### **Preyton**
 
-La Forêt d'Arden jouit d'une terrible réputation qui s'étend au-delà des frontières de la Bretonnie. À l'instar de la Forêt des Ombres ou de la Drakwald,
+La Forêt d'Arden jouit d'une terrible réputation qui s'étend au-delà des frontières de la Bretonnie. À l'instar de la Forêt des Ombres ou de la Drakwald, les profondeurs de la Forêt d'Arden sont remplies de mutants, d'hommes-bêtes à tête de cerf et de choses bien pires encore. La forêt s'étend sur cinq duchés différents, mais seules ses bordures extérieures abritent d'importantes communautés. On raconte que les quelques villages situés à l'intérieur de la forêt seraient si isolés que des générations entières y vivent et y meurent sans jamais rencontrer d'étranger.
 
-les profondeurs de la Forêt d'Arden sont remplies de mutants, d'hommes-bêtes à tête de cerf et de choses bien pires encore. La forêt s'étend sur cinq duchés différents, mais seules ses bordures extérieures abritent d'importantes communautés. On raconte que les quelques villages situés à l'intérieur de la forêt seraient si isolés que des générations entières y vivent et y meurent sans jamais rencontrer d'étranger.
+À vrai dire, c'est l'une des terreurs légendaires de la Forêt d'Arden qui est partiellement responsable de notre excursion en Bretonnie. Le preyton est une bête tristement célèbre, à l'aspect flétri et bouillant de rage. Féroce et impitoyable, détruisant tout ce qui l'entoure, il n'est pas sans rappeler les razorgors. Mais contrairement à ces sangliers venus tout droit des enfers, les preytons tuent pour le plaisir. Ils laissent derrière eux des cadavres déchiquetés, dont ils ne prennent même pas la peine de se nourrir. Ce sont des créatures torses, dont les pattes avant et le corps évoquent un cerf difforme et couvert d'écailles, et dont l'arrière-train se termine par des pattes courbées et des griffes de lion. Leur tête équine est arbore des ramures acérées et noircies, des yeux rouges furieux et leur gueule est garnie de plusieurs rangées de crocs dentelés. Ils portent des ailes déchiquetées semblables à celles d'un grand rapace, mais volent rarement au-dessus de la canopée de la forêt, préférant traquer leurs proies sous les arbres.
 
-À vrai dire, c'est l'une des terreurs légendaires de la Forêt d'Arden qui est partiellement responsable de notre excursion en Bretonnie. Le preyton est une bête tristement célèbre, à l'aspect flétri et bouillant de rage. Féroce et impitoyable, détruisant tout ce qui l'entoure, il n'est pas sans rappeler les razorgors. Mais contrairement à ces sangliers
-
-eux des cadavres déchiquetés, dont ils ne prennent même pas la peine de se nourrir. Ce sont des créatures torses, dont les pattes avant et le corps évoquent un cerf difforme et couvert d'écailles, et dont l'arrière-train se termine par des pattes courbées et des griffes de lion. Leur tête équine est arbore des ramures acérées et noircies, des yeux rouges furieux et leur gueule est garnie de plusieurs rangées de crocs dentelés. Ils portent des ailes déchiquetées semblables à celles d'un grand rapace, mais volent rarement au-dessus de la canopée de la forêt, préférant traquer leurs proies sous les arbres.
-
-Regimius Braun, un prêtre de Taal, m'a narré une sombre histoire au sujet des preytons, que plusieurs notables au Zoo Impérial m'ont demandé d'étudier plus en détail lorsque je l'ai évoquée auprès d'eux. Braun m'a expliqué que certains membres de son culte pensent que le preyton n'est ni une créature naturelle, ni une bête née directement du Chaos. Ils croient que les
-
-monstres sont créés lors de rituels
+Regimius Braun, un prêtre de Taal, m'a narré une sombre histoire au sujet des preytons, que plusieurs notables au Zoo Impérial m'ont demandé d'étudier plus en détail lorsque je l'ai évoquée auprès d'eux. Braun m'a expliqué que certains membres de son culte pensent que le preyton n'est ni une créature naturelle, ni une bête née directement du Chaos. Ils croient que les monstres sont créés lors de rituels infâmes d'hommes-bêtes, à partir du cadavre d'un
 
 <span id="page-63-0" data-folio="61"></span>
 cerf géant. Leur existence n'est que douleur intense et souvenirs épars de revenant, qui leur laissent constamment entrevoir ce qu'ils étaient autrefois, les poussant à une folie destructrice. Si Chantenuit ne se trompe pas au sujet des cerfs géants, le récit du prêtre est fortement suspect. Malheureusement, obtenir des informations fiables sur les preytons s'est avéré une entreprise frustrante. Nous avons passé plus d'un mois à Gisoreux, à la recherche d'un guide. Lorsqu'ils ont appris que nous comptions nous rendre quelque temps à l'intérieur de la Forêt d'Arden pour y mener des recherches, la plupart des gens que nous avons rencontrés se sont d'abord esclaffés. Après avoir réalisé que le reste du groupe et moi-même étions tout à fait sérieux, ils ont immédiatement prié leur Dame pour le salut de nos âmes, tout en nous suppliant de renoncer à cette folie.
@@ -348,10 +345,18 @@ Nous avons finalement trouvé un village avec une palissade solide le long de la
 **Facultatifs :** Mutation, Parasité
 
 <span id="page-64-0" data-folio="62"></span>
+### **Grand rapace des Montagnes Grises**
+
+La haute muraille imposante des Montagnes Grises est pratiquement impénétrable, à l'exception de quelques cols chargés d'histoire et d'autres tristement célèbres. Les pentes les plus hautes des Montagnes Grises sont couvertes de glace toute l'année durant, tandis que des nuages épais obscurcissent leurs hauts sommets. C'est là, loin au-dessus du monde, que les grands aigles établissent leurs nids. On raconte que les grands aigles, les plus imposants rapaces du Vieux Monde, auraient vécu dans les hauts sommets, bien avant l'apparition des premiers humains. Ce sont d'immenses créatures, dont l'envergure dépasse fréquemment les neuf mètres. Malgré cela, ils se montrent capables de se déplacer à une vitesse fulgurante. Leur vue est la plus perçante que l'on puisse trouver chez des créatures mortelles : ils peuvent fixer le soleil sans ciller, ou étudier les mouvements d'un lapin de l'autre côté des champs du Vorbergland depuis leur nid. Leurs serres sont aussi longues qu'un bras d'homme et peuvent aisément perforer une armure. Beaucoup de Bretonniens pensent que les grands aigles ne peuvent pas mourir de vieillesse ou de maladie, qu'ils rajeunissent en volant loin au-dessus des nuages pour brûler leurs vieilles plumes à la chaleur du soleil, avant de plonger dans les profondeurs du Grand Océan pour en émerger régénérés.
+
+Les grands aigles seraient une espèce noble, mais de regrettables précédents les ont amenés à se méfier des autres. Seuls les elfes ont appris à déchiffrer quelque peu leur langue difficile et composée de sifflements. Selon une rumeur persistante, certains grands aigles seraient capables de parler d'autres langues, mais ils en ressentent rarement le besoin. Ils vouent assurément une détestation féroce aux races de peaux-vertes et, des deux côtés des Montagnes Grises, nombreux sont les récits faisant état de grands aigles ayant fondu depuis un ciel clair sur un groupe d'orques ou de gobelins en embuscade, alertant ainsi les soldats à proximité de la présence des assaillants. Les guerriers de la Bretonnie et de l'Empire leur vouent tous un immense respect, et quiconque oserait s'en prendre à un grand aigle attirerait sur lui le mauvais œil. Bien que ces oiseaux redoutables subsistent principalement en chassant le gibier sauvage, les paysans qui vivent près des montagnes s'agacent de les voir s'attaquer occasionnellement à leurs moutons. Ils trouvent encore plus exaspérant le manque de compassion des autres habitants envers leurs doléances.
+
 
 
 <span id="page-65-0" data-folio="63"></span>
 Pour des raisons inconnues des érudits, les Montagnes Grises abritent de nombreuses grandes espèces aviaires en plus des grands aigles. Veangthur l'Érudit, de l'Université d'Altdorf, a suggéré dans son ouvrage phare, *Modèles remarquables, naturels ou non*, que la chaîne de montagnes pourrait avoir une propriété, encore non identifiée, qui entrainerait la croissance prodigieuse des oiseaux. Les faucons et les pies-grièches, bien qu'ils n'égalent pas les dimensions impressionnantes des grands aigles, peuvent atteindre de très grandes tailles, avec des envergures moyennes approchant les cinq ou six mètres. Les Bretonniens tiennent les faucons en haute estime, en raison de leur extraordinaire bravoure. J'ai entendu plusieurs récits remarquables qui illustrent le courage dont ils font preuve. De manière notable, ils attaquent fréquemment les hippogriffes qui osent pénétrer sur leur territoire, repoussant même ces prédateurs bien plus imposants avec une détermination remarquable. J'ai rencontré un négociant nain de Karak Azgaraz qui m'a juré que certains elfes chevauchaient les plus grands faucons au combat, une rumeur que les elfes de la Forêt de Loren, trop secrets, n'ont jamais daigné confirmer (ni même nier).
+
+#### GRAND AIGLE
 
 | M | CC CT |   | F  | E  | I  | Ag | Dex | Int |    | FM Soc | B  |
 |---|-------|---|----|----|----|----|-----|-----|----|--------|----|
@@ -359,30 +364,27 @@ Pour des raisons inconnues des érudits, les Montagnes Grises abritent de nombre
 
 **Compétences :** Perception 85
 
-**Traits :** Armure 1 (5), Taille (Énorme), Vision nocturne,
+**Traits :** Armure 1 (5), Taille (Énorme), Vision nocturne, Vol 120
 
-Vol 120
+**Traits d'attaque :** Arme (Serres) +10, Morsure (Bec) +9
 
-**Traits d'attaque :** Arme (Serres) +10, Morsure (Bec) +9 **Éclair tombé d'un ciel clair :** toutes les attaques du grand
-
-aigle ont les Atouts Rapide et Perforante.
+**Éclair tombé d'un ciel clair :** toutes les attaques du grand aigle ont les Atouts Rapide et Perforante.
 
 **Facultatifs :** Rage, Régénération, Langue (*Au choix*) 50
 
-| FAUCON DES MONTAGNES GRISES |       |   |    |    |    |    |     |     |        |   |    |
-|-----------------------------|-------|---|----|----|----|----|-----|-----|--------|---|----|
-| M                           | CC CT |   | F  | E  | I  | Ag | Dex | Int | FM Soc |   | B  |
-| 2                           | 35    | - | 35 | 40 | 45 | 50 | -   | 20  | 55     | - | 32 |
+#### FAUCON DES MONTAGNES GRISES
+
+| M | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | B |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 35 | - | 35 | 40 | 45 | 50 | - | 20 | 55 | - | 32 |
 
 **Traits :** Bestial, Taille (Grande), Territorial, Vision nocturne, Vol 100
 
-**Traits d'attaque :** Arme (Serres) +7, Morsure (Bec) +6 **Facultatifs :** Dressé (Dompté, Guerre, Magie, Monture),
+**Traits d'attaque :** Arme (Serres) +7, Morsure (Bec) +6
 
-Frénésie
+**Facultatifs :** Dressé (Dompté, Guerre, Magie, Monture), Frénésie
 
-Si mes lointains cousins choisissent de ne pas se prononcer sur un sujet, c'est assurément qu'ils ont leurs raisons. J'ajouterai ceci : les Montagnes Grises ne sont pas le seul endroit où résident de puissants rapaces. Dans les profondeurs de la Laurelorn, on trouve de merveilleux bosquets avec des arbres anciens qui abritent les heomreths, que vous appelleriez sans doute « hiboux géants », Schreiber. Ce sont des créatures anciennes, d'une grande
-
-sagesse et aux dons mystiques, mais bien souvent insondables.
+Si mes lointains cousins choisissent de ne pas se prononcer sur un sujet, c'est assurément qu'ils ont leurs raisons. J'ajouterai ceci : les Montagnes Grises ne sont pas le seul endroit où résident de puissants rapaces. Dans les profondeurs de la Laurelorn, on trouve de merveilleux bosquets avec des arbres anciens qui abritent les heomreths, que vous appelleriez sans doute « hiboux géants », Schreiber. Ce sont des créatures anciennes, d'une grande sagesse et aux dons mystiques, mais bien souvent insondables.
 
 #### HEOMRETH
 
@@ -396,8 +398,6 @@ sagesse et aux dons mystiques, mais bien souvent insondables.
 
 **Traits d'attaque :** Arme (Serres) +9
 
-**Facultatifs :** Béni (Verena), Miracles (Verena), Peur,
-
-Protection 8+
+**Facultatifs :** Béni (Verena), Miracles (Verena), Peur, Protection 8+
 
 <span id="page-66-0" data-folio="64"></span>

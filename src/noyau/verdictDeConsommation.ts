@@ -7,12 +7,13 @@ import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import {
   cleDeDose,
   doseDejaPrise,
-  refusDUsage,
   seDepece,
+  usagePayeDuMouvement,
+  type PeriodeDeDose,
+  refusDUsage,
   preparationVisee,
   usageBrutDe,
   usageDeLObjet,
-  type PeriodeDeDose,
   type UsageVise,
 } from '../engine/consumables';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -28,6 +29,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { refusHorsDAction } from './refusDuTour';
 import { buildActorView } from '../engine/actorView';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
+import { refusMouvementEntame, refusSansMouvement } from './refusDuTour';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -147,8 +149,9 @@ export const libelleDeLUsage = (vise: UsageVise, cat: Catalogue): string =>
   preparationVisee(vise) ? libelleDeValeur(preparationSchema, vise) : dataLabel(entreeDe('trappings', vise, cat)?.label ?? vise);
 
 /** Refus de prendre `item` par son porteur `hero` : hors du jeu (`refusHorsDuJeu`), hors combat son porteur mort ou Inconscient (`refusHorsDAction`), un gibier à dépecer en plein combat (`seDepece`), trop peu de pièces récoltées (`usageBrutDe`),
+ *  un usage payé du Mouvement (`usagePayeDuMouvement`) hors combat ou sans le Mouvement entier,
  *  un objet ni porté, ni tenu, ni chargé (`refusDUsage`), une préparation périmée (`refusDeLaForme`), ou sans usage sur lui (`refusDUsageSur`). Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation. */
-export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, flow: Flow, vise?: UsageVise): RaisonDuRefus | null {
+export function refusDeConsommer(s: EtatDeConsommation & Pick<Jeu, 'scene'>, hero: Combatant, item: ItemInstance, flow: Flow, vise?: UsageVise): RaisonDuRefus | null {
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
@@ -157,5 +160,9 @@ export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: I
   if (s.battle && seDepece(item, resoudre)) return { motif: 'depecageEnCombat' };
   const brut = usageBrutDe(item, catalogueDu(s), vise);
   if (brut && item.spec && unitesDeLObjet(item) < brut.unites) return { motif: 'composantManquant', qui: nomDe(hero), objet: { id: brut.produit }, creatures: [item.spec], unites: brut.unites };
+  if (usagePayeDuMouvement(item, resoudre)) {
+    const refus = s.battle ? refusSansMouvement(s.scene, s.battle, hero) ?? refusMouvementEntame(s.battle) : { motif: 'usageHorsCombat' as const };
+    if (refus) return refus;
+  }
   return refusDUsage(hero, item, s.gameTime, resoudre, catalogueDu(s)) ?? refusDeLaForme(s, item, vise) ?? refusDUsageSur(s, hero, item, flow, vise);
 }

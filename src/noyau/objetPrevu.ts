@@ -10,13 +10,13 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { featuresOf } from '../engine/combatFeatures/talents';
 import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../engine/faits';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
+import { peutDepenserLaChance } from '../engine/fortune';
 import { avecObjet, contexteDeNaissanceDObjet, itemFromTrappingById, unitesDeLObjet } from '../engine/items';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { toBrass, type Money } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { facteurDePrixALaNaissance } from '../engine/size';
-import { chanceInterdite } from '../engine/skills';
-import { valeurDeLaReserve, varierLaReserve } from '../engine/talentEffects';
+import { varierLaReserve } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
 import { prendreLUsageDeSeance, usagesDeSeancePris } from '../engine/usagesDeSeance';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -60,7 +60,7 @@ function refusDeLaPrevoyance(hero: Combatant, p: Prevoyance | null, cat: Catalog
   const horsDEtat = refusHorsDEtatDAgir(hero, cat);
   if (horsDEtat) return horsDEtat;
   if (p.chance === 0) return null;
-  return p.chance === null || chanceInterdite(hero, undefined, cat) || valeurDeLaReserve(hero, 'fortune') < p.chance ? { motif: 'objetPrevuEpuise', qui: nomDe(hero) } : null;
+  return p.chance === null || !peutDepenserLaChance(hero, p.chance, cat) ? { motif: 'objetPrevuEpuise', qui: nomDe(hero) } : null;
 }
 
 /** Refus de tirer de ses poches l'objet `trappingId`, ou `null`. Verdict UNIQUE de `prendreDansSesPoches` et de son offre
@@ -119,7 +119,7 @@ function prendreDansSesPoches(get: Get, set: Set, membreId: string, trappingId: 
   }));
   const source = { entite: { kind: 'talent', id: de.id } } as const;
   get().ecrireAuJournal([
-    { sorte: 'usageDeSeance', nom: nomDe(hero), talent: de }, ...dits,
+    { sorte: 'usageDeSeance', nom: nomDe(hero), source: { category: 'talents', ...de } }, ...dits,
     entreeDeFait(hero, faitDArgent(hero, -toBrass(prix)), source), entreeDeFait(hero, faitDePossession(hero, objetPossede(objet), unitesDeLObjet(objet)), source),
   ]);
 }

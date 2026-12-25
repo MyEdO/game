@@ -155,10 +155,10 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
     });
 }
 
-/** Les Domaines arcaniques que `c` pratique : la spécialisation de chacun de ses Talents de lanceur `arcane`, dans leur ordre.
- *  LDB 46 l.12-14 */
-export const domainesPratiques = (c: PorteurDeTalents, cat: Catalogue): string[] =>
-  effectiveTalents(c, cat).flatMap((t) => (t.spec && entreeDe('talents', t.talentId, cat)?.combat?.castingKind === 'arcane' ? [t.spec] : []));
+/** Le niveau auquel `c` porte le Talent `id`, toutes ses spécialisations comprises ; 0 sans lui. DPG 21 l.55, l.79 */
+export function niveauDuTalent(c: Combatant, id: string, cat: Catalogue): number {
+  return effectiveTalents(c, cat).reduce((n, t) => n + (t.talentId === id ? t.times ?? 1 : 0), 0);
+}
 
 /** Le juge des Conditions `when` d'une ligne « Tests », pour le porteur du Talent. */
 export type JugeDesConditions = (cond: Condition, porteur: Combatant) => boolean;

@@ -1,0 +1,1285 @@
+{
+ "format": "atelier-des-pnj",
+ "version": 5,
+ "pnj": [
+  {
+   "entite": {
+    "id": "pnj-1",
+    "kind": "personnage",
+    "pos": {
+     "x": 0,
+     "y": 0
+    },
+    "heros": {
+     "species": {
+      "id": "humains-reiklander"
+     },
+     "carrieres": {
+      "bourgeois": 1
+     },
+     "initiales": {
+      "capacite-de-combat": 29,
+      "capacite-de-tir": 26,
+      "force": 33,
+      "endurance": 27,
+      "initiative": 26,
+      "agilite": 23,
+      "dexterite": 33,
+      "intelligence": 37,
+      "force-mentale": 31,
+      "sociabilite": 35
+     },
+     "charAdvances": {
+      "agilite": 1,
+      "intelligence": 1,
+      "sociabilite": 3
+     },
+     "skills": [
+      {
+       "id": "charme",
+       "advances": 10
+      },
+      {
+       "id": "conduite-d-attelage",
+       "advances": 5
+      },
+      {
+       "id": "escalade",
+       "advances": 5
+      },
+      {
+       "id": "esquive",
+       "advances": 5
+      },
+      {
+       "id": "marchandage",
+       "advances": 5
+      },
+      {
+       "id": "pari",
+       "advances": 5
+      },
+      {
+       "id": "ragot",
+       "advances": 5
+      },
+      {
+       "id": "resistance-a-l-alcool",
+       "advances": 5
+      },
+      {
+       "id": "calme",
+       "advances": 5
+      },
+      {
+       "id": "commandement",
+       "advances": 5
+      },
+      {
+       "id": "corps-a-corps",
+       "spec": "base",
+       "advances": 3
+      },
+      {
+       "id": "evaluation",
+       "advances": 3
+      },
+      {
+       "id": "langue",
+       "spec": "bretonnien",
+       "advances": 3
+      }
+     ],
+     "talents": [
+      {
+       "id": "affable",
+       "times": 1
+      },
+      {
+       "id": "destinee",
+       "times": 1
+      },
+      {
+       "id": "sixieme-sens",
+       "times": 1
+      },
+      {
+       "id": "linguistique",
+       "times": 1
+      },
+      {
+       "id": "chat-de-gouttiere",
+       "times": 1
+      },
+      {
+       "id": "ferveur-ardente",
+       "times": 1
+      }
+     ],
+     "trappings": [
+      {
+       "id": "cape"
+      },
+      {
+       "id": "vetements"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "chapeau"
+      },
+      {
+       "id": "bourse"
+      },
+      {
+       "id": "besace"
+      },
+      {
+       "id": "dejeuner"
+      },
+      {
+       "id": "chaussures",
+       "spec": "bonnes"
+      }
+     ],
+     "spells": [],
+     "fate": 5,
+     "resilience": 1
+    },
+    "important": true,
+    "label": "Créé 1"
+   },
+   "brouillon": {
+    "procedure": "4e",
+    "seed": 3,
+    "speciesId": "humains-reiklander",
+    "careerId": "bourgeois",
+    "ignoreRestrictions": false,
+    "coastalSwap": false,
+    "careerRolls": [],
+    "dotationsDuNiveauSuivant": [],
+    "charMode": "tire",
+    "charFaces": [
+     8,
+     1,
+     5,
+     1,
+     8,
+     5,
+     5,
+     2,
+     3,
+     6,
+     2,
+     1,
+     8,
+     5,
+     8,
+     9,
+     4,
+     7,
+     3,
+     7
+    ],
+    "charRerolls": 0,
+    "assignment": {
+     "capacite-de-combat": 0,
+     "capacite-de-tir": 1,
+     "force": 2,
+     "endurance": 3,
+     "initiative": 4,
+     "agilite": 5,
+     "dexterite": 6,
+     "intelligence": 7,
+     "force-mentale": 8,
+     "sociabilite": 9
+    },
+    "pointBuy": {
+     "capacite-de-combat": 10,
+     "capacite-de-tir": 10,
+     "force": 10,
+     "endurance": 10,
+     "initiative": 10,
+     "agilite": 10,
+     "dexterite": 10,
+     "intelligence": 10,
+     "force-mentale": 10,
+     "sociabilite": 10
+    },
+    "charAdvancesAlloc": {
+     "agilite": 1,
+     "intelligence": 1,
+     "sociabilite": 3
+    },
+    "fateSplit": {
+     "fate": 3,
+     "resilience": 0
+    },
+    "speciesPlus5": [
+     {
+      "id": "calme"
+     },
+     {
+      "id": "charme"
+     },
+     {
+      "id": "commandement"
+     }
+    ],
+    "speciesPlus3": [
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "evaluation"
+     },
+     {
+      "id": "langue",
+      "spec": "bretonnien"
+     }
+    ],
+    "speciesTalentChoices": {
+     "espece:talents:0": {
+      "id": "affable"
+     }
+    },
+    "randomSpecPicks": {},
+    "jetsDesTalents": {
+     "espece:talents:2:tirage:0": [
+      84
+     ],
+     "espece:talents:2:tirage:1": [
+      54
+     ],
+     "espece:talents:2:tirage:2": [
+      2
+     ]
+    },
+    "facesDeLaBourse": [
+     9
+    ],
+    "specChoices": {},
+    "skillAdvances": {
+     "charme": 5,
+     "conduite-d-attelage": 5,
+     "escalade": 5,
+     "esquive": 5,
+     "marchandage": 5,
+     "pari": 5,
+     "ragot": 5,
+     "resistance-a-l-alcool": 5
+    },
+    "pettySpells": [],
+    "label": "Goswin Walfs",
+    "motivation": "",
+    "apparence": {
+     "sex": "M"
+    },
+    "trappingChoices": {},
+    "jetsDuNom": {
+     "race": "humain",
+     "rangs": [
+      387,
+      1720
+     ]
+    },
+    "careerTalent": {
+     "id": "chat-de-gouttiere"
+    },
+    "star": "le-danseur",
+    "starRoll": "le-danseur",
+    "starRollValue": 53
+   }
+  },
+  {
+   "entite": {
+    "id": "pnj-2",
+    "kind": "personnage",
+    "pos": {
+     "x": 0,
+     "y": 0
+    },
+    "heros": {
+     "species": {
+      "id": "humains-reiklander"
+     },
+     "carrieres": {
+      "debardeur": 1
+     },
+     "initiales": {
+      "capacite-de-combat": 34,
+      "capacite-de-tir": 31,
+      "force": 31,
+      "endurance": 32,
+      "initiative": 27,
+      "agilite": 27,
+      "dexterite": 29,
+      "intelligence": 32,
+      "force-mentale": 25,
+      "sociabilite": 28
+     },
+     "charAdvances": {
+      "capacite-de-combat": 1,
+      "endurance": 1,
+      "initiative": 3
+     },
+     "skills": [
+      {
+       "id": "athletisme",
+       "advances": 5
+      },
+      {
+       "id": "corps-a-corps",
+       "spec": "base",
+       "advances": 8
+      },
+      {
+       "id": "escalade",
+       "advances": 5
+      },
+      {
+       "id": "esquive",
+       "advances": 5
+      },
+      {
+       "id": "natation",
+       "advances": 5
+      },
+      {
+       "id": "ragot",
+       "advances": 5
+      },
+      {
+       "id": "resistance",
+       "advances": 5
+      },
+      {
+       "id": "resistance-a-l-alcool",
+       "advances": 5
+      },
+      {
+       "id": "calme",
+       "advances": 5
+      },
+      {
+       "id": "charme",
+       "advances": 5
+      },
+      {
+       "id": "commandement",
+       "advances": 5
+      },
+      {
+       "id": "evaluation",
+       "advances": 3
+      },
+      {
+       "id": "langue",
+       "spec": "bretonnien",
+       "advances": 3
+      }
+     ],
+     "talents": [
+      {
+       "id": "affable",
+       "times": 1
+      },
+      {
+       "id": "destinee",
+       "times": 1
+      },
+      {
+       "id": "guerrier-ne",
+       "times": 1
+      },
+      {
+       "id": "sens-aiguise",
+       "spec": "ouie",
+       "times": 1
+      },
+      {
+       "id": "sens-aiguise",
+       "spec": "gout",
+       "times": 1
+      },
+      {
+       "id": "combat-deloyal",
+       "times": 1
+      },
+      {
+       "id": "noctambule",
+       "times": 1
+      }
+     ],
+     "trappings": [
+      {
+       "id": "cape"
+      },
+      {
+       "id": "vetements"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "bourse"
+      },
+      {
+       "id": "besace"
+      },
+      {
+       "id": "flasque",
+       "spec": "Alcool"
+      },
+      {
+       "id": "arme-simple",
+       "spec": "Gaffe"
+      },
+      {
+       "id": "gants",
+       "spec": "en cuir"
+      }
+     ],
+     "spells": [],
+     "fate": 5,
+     "resilience": 1
+    },
+    "important": true,
+    "label": "Créé 2"
+   },
+   "brouillon": {
+    "procedure": "4e",
+    "seed": 8,
+    "speciesId": "humains-reiklander",
+    "careerId": "debardeur",
+    "ignoreRestrictions": false,
+    "coastalSwap": false,
+    "careerRolls": [],
+    "dotationsDuNiveauSuivant": [],
+    "charMode": "tire",
+    "charFaces": [
+     2,
+     7,
+     4,
+     7,
+     6,
+     5,
+     9,
+     3,
+     6,
+     1,
+     6,
+     1,
+     6,
+     3,
+     2,
+     10,
+     7,
+     1,
+     2,
+     1
+    ],
+    "charRerolls": 0,
+    "assignment": {
+     "capacite-de-combat": 0,
+     "capacite-de-tir": 1,
+     "force": 2,
+     "endurance": 3,
+     "initiative": 4,
+     "agilite": 5,
+     "dexterite": 6,
+     "intelligence": 7,
+     "force-mentale": 8,
+     "sociabilite": 9
+    },
+    "pointBuy": {
+     "capacite-de-combat": 10,
+     "capacite-de-tir": 10,
+     "force": 10,
+     "endurance": 10,
+     "initiative": 10,
+     "agilite": 10,
+     "dexterite": 10,
+     "intelligence": 10,
+     "force-mentale": 10,
+     "sociabilite": 10
+    },
+    "charAdvancesAlloc": {
+     "capacite-de-combat": 1,
+     "endurance": 1,
+     "initiative": 3
+    },
+    "fateSplit": {
+     "fate": 3,
+     "resilience": 0
+    },
+    "speciesPlus5": [
+     {
+      "id": "calme"
+     },
+     {
+      "id": "charme"
+     },
+     {
+      "id": "commandement"
+     }
+    ],
+    "speciesPlus3": [
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "evaluation"
+     },
+     {
+      "id": "langue",
+      "spec": "bretonnien"
+     }
+    ],
+    "speciesTalentChoices": {
+     "espece:talents:0": {
+      "id": "affable"
+     }
+    },
+    "randomSpecPicks": {
+     "espece:talents:2:tirage:1": "ouie",
+     "espece:talents:2:tirage:2": "gout"
+    },
+    "jetsDesTalents": {
+     "espece:talents:2:tirage:0": [
+      45
+     ],
+     "espece:talents:2:tirage:1": [
+      76
+     ],
+     "espece:talents:2:tirage:2": [
+      78
+     ]
+    },
+    "facesDeLaBourse": [
+     4,
+     6,
+     4,
+     6,
+     2,
+     9
+    ],
+    "specChoices": {},
+    "skillAdvances": {
+     "athletisme": 5,
+     "corps-a-corps|base": 5,
+     "escalade": 5,
+     "esquive": 5,
+     "natation": 5,
+     "ragot": 5,
+     "resistance": 5,
+     "resistance-a-l-alcool": 5
+    },
+    "pettySpells": [],
+    "label": "Gotthard Richterer",
+    "motivation": "",
+    "apparence": {
+     "sex": "M"
+    },
+    "trappingChoices": {},
+    "jetsDuNom": {
+     "race": "humain",
+     "rangs": [
+      404,
+      1346
+     ]
+    },
+    "careerTalent": {
+     "id": "combat-deloyal"
+    },
+    "star": "le-tambour",
+    "starRoll": "le-tambour",
+    "starRollValue": 56
+   }
+  },
+  {
+   "entite": {
+    "id": "pnj-3",
+    "kind": "personnage",
+    "pos": {
+     "x": 0,
+     "y": 0
+    },
+    "heros": {
+     "species": {
+      "id": "humains-reiklander"
+     },
+     "carrieres": {
+      "saltimbanque": 1
+     },
+     "initiales": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 27,
+      "force": 34,
+      "endurance": 33,
+      "initiative": 33,
+      "agilite": 26,
+      "dexterite": 31,
+      "intelligence": 28,
+      "force-mentale": 29,
+      "sociabilite": 35
+     },
+     "charAdvances": {
+      "agilite": 1,
+      "dexterite": 1,
+      "sociabilite": 3
+     },
+     "skills": [
+      {
+       "id": "athletisme",
+       "advances": 5
+      },
+      {
+       "id": "charme",
+       "advances": 10
+      },
+      {
+       "id": "divertissement",
+       "spec": "chant",
+       "advances": 5
+      },
+      {
+       "id": "escamotage",
+       "advances": 5
+      },
+      {
+       "id": "marchandage",
+       "advances": 5
+      },
+      {
+       "id": "musicien",
+       "spec": "accordeon",
+       "advances": 5
+      },
+      {
+       "id": "ragot",
+       "advances": 5
+      },
+      {
+       "id": "representation",
+       "spec": "acrobaties",
+       "advances": 5
+      },
+      {
+       "id": "metier",
+       "spec": "charpentier",
+       "advances": 0
+      },
+      {
+       "id": "calme",
+       "advances": 5
+      },
+      {
+       "id": "commandement",
+       "advances": 5
+      },
+      {
+       "id": "corps-a-corps",
+       "spec": "base",
+       "advances": 3
+      },
+      {
+       "id": "evaluation",
+       "advances": 3
+      },
+      {
+       "id": "langue",
+       "spec": "bretonnien",
+       "advances": 3
+      }
+     ],
+     "talents": [
+      {
+       "id": "affable",
+       "times": 1
+      },
+      {
+       "id": "destinee",
+       "times": 1
+      },
+      {
+       "id": "linguistique",
+       "times": 1
+      },
+      {
+       "id": "imitation",
+       "times": 1
+      },
+      {
+       "id": "ame-pure",
+       "times": 1
+      },
+      {
+       "id": "attirant",
+       "times": 1
+      },
+      {
+       "id": "maitre-artisan",
+       "spec": "charpentier",
+       "times": 1
+      }
+     ],
+     "trappings": [
+      {
+       "id": "cape"
+      },
+      {
+       "id": "vetements"
+      },
+      {
+       "id": "dague"
+      },
+      {
+       "id": "bourse"
+      },
+      {
+       "id": "sac-a-dos"
+      },
+      {
+       "id": "boite-a-amadou"
+      },
+      {
+       "id": "couverture"
+      },
+      {
+       "id": "ration"
+      },
+      {
+       "id": "bol"
+      },
+      {
+       "id": "instrument"
+      }
+     ],
+     "spells": [],
+     "fate": 5,
+     "resilience": 1
+    },
+    "important": true,
+    "label": "Créé 3"
+   },
+   "brouillon": {
+    "procedure": "4e",
+    "seed": 21,
+    "speciesId": "humains-reiklander",
+    "careerId": "saltimbanque",
+    "ignoreRestrictions": false,
+    "coastalSwap": false,
+    "careerRolls": [],
+    "dotationsDuNiveauSuivant": [],
+    "charMode": "tire",
+    "charFaces": [
+     5,
+     5,
+     3,
+     4,
+     5,
+     9,
+     9,
+     4,
+     5,
+     8,
+     2,
+     4,
+     7,
+     4,
+     1,
+     10,
+     3,
+     6,
+     9,
+     1
+    ],
+    "charRerolls": 0,
+    "assignment": {
+     "capacite-de-combat": 0,
+     "capacite-de-tir": 1,
+     "force": 2,
+     "endurance": 3,
+     "initiative": 4,
+     "agilite": 5,
+     "dexterite": 6,
+     "intelligence": 7,
+     "force-mentale": 8,
+     "sociabilite": 9
+    },
+    "pointBuy": {
+     "capacite-de-combat": 10,
+     "capacite-de-tir": 10,
+     "force": 10,
+     "endurance": 10,
+     "initiative": 10,
+     "agilite": 10,
+     "dexterite": 10,
+     "intelligence": 10,
+     "force-mentale": 10,
+     "sociabilite": 10
+    },
+    "charAdvancesAlloc": {
+     "agilite": 1,
+     "dexterite": 1,
+     "sociabilite": 3
+    },
+    "fateSplit": {
+     "fate": 3,
+     "resilience": 0
+    },
+    "speciesPlus5": [
+     {
+      "id": "calme"
+     },
+     {
+      "id": "charme"
+     },
+     {
+      "id": "commandement"
+     }
+    ],
+    "speciesPlus3": [
+     {
+      "id": "corps-a-corps",
+      "spec": "base"
+     },
+     {
+      "id": "evaluation"
+     },
+     {
+      "id": "langue",
+      "spec": "bretonnien"
+     }
+    ],
+    "speciesTalentChoices": {
+     "espece:talents:0": {
+      "id": "affable"
+     }
+    },
+    "randomSpecPicks": {},
+    "jetsDesTalents": {
+     "espece:talents:2:tirage:0": [
+      55
+     ],
+     "espece:talents:2:tirage:1": [
+      47
+     ],
+     "espece:talents:2:tirage:2": [
+      10
+     ]
+    },
+    "facesDeLaBourse": [
+     7,
+     9,
+     9,
+     7,
+     6,
+     2
+    ],
+    "specChoices": {
+     "signe:1": "charpentier",
+     "carriere:competences:2": "chant",
+     "carriere:competences:5": "accordeon",
+     "carriere:competences:7": "acrobaties"
+    },
+    "skillAdvances": {
+     "athletisme": 5,
+     "charme": 5,
+     "escamotage": 5,
+     "marchandage": 5,
+     "ragot": 5,
+     "divertissement|chant": 5,
+     "musicien|accordeon": 5,
+     "representation|acrobaties": 5
+    },
+    "pettySpells": [],
+    "label": "Greimold Henricus",
+    "motivation": "",
+    "apparence": {
+     "sex": "M"
+    },
+    "trappingChoices": {},
+    "jetsDuNom": {
+     "race": "humain",
+     "rangs": [
+      415,
+      701
+     ]
+    },
+    "careerTalent": {
+     "id": "attirant"
+    },
+    "star": "les-deux-boeufs",
+    "starRoll": "les-deux-boeufs",
+    "starRollValue": 49
+   }
+  },
+  {
+   "entite": {
+    "id": "pnj-4",
+    "kind": "personnage",
+    "pos": {
+     "x": 0,
+     "y": 0
+    },
+    "creature": {
+     "id": "humain"
+    },
+    "label": "Complet"
+   },
+   "notes": "Notes",
+   "sousTitre": "Sous-titre",
+   "apparence": "Apparence",
+   "description": "Description",
+   "apparenceDansLEncadre": true,
+   "notesDansLEncadre": true,
+   "bourseDansLEncadre": true,
+   "descriptions": {
+    "sortes": [
+     "talents"
+    ],
+    "longueur": "phrase"
+   },
+   "cadenas": [
+    "profil",
+    "carriere",
+    "classe",
+    "niveau",
+    "nom",
+    "genre",
+    "dieu"
+   ]
+  }
+ ],
+ "rencontres": [
+  {
+   "nom": "Pont",
+   "scene": {
+    "type": "scene",
+    "id": "arene",
+    "label": "Rencontre",
+    "dimensions": {
+     "w": 6,
+     "h": 12
+    },
+    "ambiance": "exterieur",
+    "metresPerTile": 2,
+    "ambientLight": "jour",
+    "reliefDefaults": {
+     "cliff": {
+      "id": "terre"
+     },
+     "ramp": {
+      "id": "terre"
+     },
+     "deck": {
+      "id": "pierre"
+     },
+     "pilier": {
+      "id": "pilier"
+     }
+    },
+    "roofDefaults": {
+     "material": {
+      "id": "toit-ardoise"
+     },
+     "pitchDeg": 45,
+     "riseMaxStoreys": 1
+    },
+    "layers": [
+     {
+      "z": 0,
+      "tiles": [
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe",
+       "herbe"
+      ]
+     }
+    ],
+    "entities": [
+     {
+      "id": "heroStart-0",
+      "kind": "heroStart",
+      "pos": {
+       "x": 4,
+       "y": 11
+      }
+     },
+     {
+      "id": "personnage-1",
+      "kind": "personnage",
+      "pos": {
+       "x": 1,
+       "y": 4
+      },
+      "heros": {
+       "species": {
+        "id": "humains-reiklander"
+       },
+       "carrieres": {
+        "bourgeois": 1
+       },
+       "initiales": {
+        "capacite-de-combat": 29,
+        "capacite-de-tir": 26,
+        "force": 33,
+        "endurance": 27,
+        "initiative": 26,
+        "agilite": 23,
+        "dexterite": 33,
+        "intelligence": 37,
+        "force-mentale": 31,
+        "sociabilite": 35
+       },
+       "charAdvances": {
+        "agilite": 1,
+        "intelligence": 1,
+        "sociabilite": 3
+       },
+       "skills": [
+        {
+         "id": "charme",
+         "advances": 10
+        },
+        {
+         "id": "conduite-d-attelage",
+         "advances": 5
+        },
+        {
+         "id": "escalade",
+         "advances": 5
+        },
+        {
+         "id": "esquive",
+         "advances": 5
+        },
+        {
+         "id": "marchandage",
+         "advances": 5
+        },
+        {
+         "id": "pari",
+         "advances": 5
+        },
+        {
+         "id": "ragot",
+         "advances": 5
+        },
+        {
+         "id": "resistance-a-l-alcool",
+         "advances": 5
+        },
+        {
+         "id": "calme",
+         "advances": 5
+        },
+        {
+         "id": "commandement",
+         "advances": 5
+        },
+        {
+         "id": "corps-a-corps",
+         "spec": "base",
+         "advances": 3
+        },
+        {
+         "id": "evaluation",
+         "advances": 3
+        },
+        {
+         "id": "langue",
+         "spec": "bretonnien",
+         "advances": 3
+        }
+       ],
+       "talents": [
+        {
+         "id": "affable",
+         "times": 1
+        },
+        {
+         "id": "destinee",
+         "times": 1
+        },
+        {
+         "id": "sixieme-sens",
+         "times": 1
+        },
+        {
+         "id": "linguistique",
+         "times": 1
+        },
+        {
+         "id": "chat-de-gouttiere",
+         "times": 1
+        },
+        {
+         "id": "ferveur-ardente",
+         "times": 1
+        }
+       ],
+       "trappings": [
+        {
+         "id": "cape"
+        },
+        {
+         "id": "vetements"
+        },
+        {
+         "id": "dague"
+        },
+        {
+         "id": "chapeau"
+        },
+        {
+         "id": "bourse"
+        },
+        {
+         "id": "besace"
+        },
+        {
+         "id": "dejeuner"
+        },
+        {
+         "id": "chaussures",
+         "spec": "bonnes"
+        }
+       ],
+       "spells": [],
+       "fate": 5,
+       "resilience": 1
+      },
+      "important": true,
+      "label": "Créé 1"
+     },
+     {
+      "id": "personnage-2",
+      "kind": "personnage",
+      "pos": {
+       "x": 0,
+       "y": 10
+      },
+      "creature": {
+       "id": "nain"
+      },
+      "label": "Brute"
+     },
+     {
+      "id": "personnage-3",
+      "kind": "personnage",
+      "pos": {
+       "x": 1,
+       "y": 10
+      },
+      "creature": {
+       "id": "nain"
+      },
+      "label": "Brute 2"
+     }
+    ],
+    "dialogues": [],
+    "triggers": [],
+    "encounters": [
+     {
+      "id": "rencontre",
+      "members": [
+       {
+        "entityId": {
+         "id": "personnage-1"
+        },
+        "side": "allie"
+       },
+       {
+        "entityId": {
+         "id": "personnage-2"
+        }
+       },
+       {
+        "entityId": {
+         "id": "personnage-3"
+        }
+       }
+      ]
+     }
+    ],
+    "flags": {},
+    "desc": "Arène de test."
+   },
+   "combat": "rencontre"
+  }
+ ]
+}

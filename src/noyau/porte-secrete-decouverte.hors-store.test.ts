@@ -16,6 +16,7 @@ import { t } from '../i18n';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { draineEtapes } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -169,6 +170,7 @@ describe('porte secrète — combat : aucune découverte', () => {
     banc.setState({ party: [heros()[0]] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const sc = plan();

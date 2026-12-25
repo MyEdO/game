@@ -23,6 +23,7 @@ import { RNG, rollDice, fluxDerive, tirerUn, type DiceSpec } from './dice';
 import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
 import { ecrireLesGrimoires } from './grimoire';
+import { domainesRetenus, retenirLeSort } from './grimoire';
 import {
   armuresSousLesRegles,
   contexteDeNaissanceDObjet,
@@ -46,8 +47,9 @@ import { mutationsAtSpawn } from './traits/dispatch';
 import { tableDeTalents } from '../data/schemas/catalogue/creation';
 import { poolDeSpecs, refLueSous } from '../data/schemas/catalogue/ids';
 import type { AdvancementRef } from '../data/schemas/catalogue/libelles';
+import { dotationsEchangeables } from '../data/schemas/catalogue/echanges';
 import type { TirageDeTalents } from '../data/schemas/grammaire/avancement';
-import { levelsForCareer, tailleDuTalent, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
+import { ligneDuHeros, tailleDuTalent, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { especeDApparence } from './authoringAppearance';
 import type { RefDesignee, RefASpecialisation } from '../data/schemas/grammaire/ref';
 import {
@@ -568,6 +570,8 @@ type ChoixDuHeros = Omit<CreateHeroOptions,
   /** La pose de la variante d'espèce (`poseDeLaVariante`). #6003 */
   variante?: TraitPose;
   dotations: ReturnType<typeof resoudreLesDotations>;
+  /** Les choix dont viennent `dotations`, que le héros garde (`Combatant.choixDeDotation`). */
+  choixDeDotation?: ChoixDeDotation;
 };
 
 /** Ce que le bâtisseur prend quand un choix manque, et les Niveaux qu'il fait franchir : la part de `createHero`. */
@@ -585,7 +589,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   const { speciesId, manualChars, careerLevel: niveau = 1, trappingChoices, randomSpecPicks: _utilisations, ...choix } = opts;
   const espece = opts.espece ?? entreeDe('species', speciesId, cat);
   if (!espece) throw new Error(`Espèce inconnue : ${speciesId}`);
-  const levels = levelsForCareer(opts.careerId, cat);
+  const levels = ligneDuHeros({ species: speciesId }, opts.careerId, cat);
 
   // Tirées sous l'édition du héros (rang 0 : sans relance, LDB 05 l.341), ou saisies.
   const characteristics = rollCharacteristics(espece, fluxDeCreation(opts.seed, 'caracteristiques', 0), cleDeProgression(opts));
@@ -610,7 +614,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
 
   const suivant = levels.find((l) => l.level === niveau + 1)?.trappings ?? [];
   const enSus = (opts.dotationsDuNiveauSuivant ?? []).map((i) => garanti(suivant[i], i, `dotation du Niveau ${niveau + 1} de « ${opts.careerId} »`));
-  const refs = resolveTrappingChoices([...dotationsDuHeros(opts.careerId, niveau, cat), ...enSus], trappingChoices ?? {}, cat).map(({ ref }) => ref);
+  const refs = resolveTrappingChoices([...dotationsDuHeros({ species: speciesId }, opts.careerId, niveau, cat), ...dotationsEchangeables(enSus, { species: speciesId }, cat)], trappingChoices ?? {}, cat).map(({ ref }) => ref);
   const fluxDesPossessions = fluxDeCreation(opts.seed, 'possessions');
 
   const hero = batirLeHeros({
@@ -620,6 +624,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     speciesTalents: speciesTalents.map((x) => x.ref),
     variante: opts.variante && garanti(poseDeLaVariante(garanti(opts.espece, speciesId, 'espèce du modèle'), opts.variante, cat), opts.variante.facultatif, 'variante offerte'),
     dotations: resoudreLesDotations(refs, (de) => rollDice(de, fluxDesPossessions)),
+    choixDeDotation: trappingChoices,
   }, {
     prendre: (etape, ...suite) => auDe(fluxDeCreation(opts.seed, etape, ...suite)),
     talentDeCarriere: (acquis) => talentTire(acquis, talentSlots(levels, 1, cat), [], fluxDuNiveau(opts.seed, 1, 'talent'), cat),
@@ -647,7 +652,7 @@ export function heroDesChoix(choix: ChoixDuHeros, cat: Catalogue = catalogueDuPr
  *  `heroDesChoix`. */
 function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat: Catalogue): Combatant {
   const sp = structuredClone(opts.espece); // #2097
-  const levels = levelsForCareer(opts.careerId, cat);
+  const levels = ligneDuHeros({ species: sp.id }, opts.careerId, cat);
   const level = levels.find((l) => l.level === 1);
   const specChoices = opts.specChoices ?? {};
   const niveau = source?.niveau ?? 1;
@@ -769,6 +774,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
     items,
     mentions,
     careerSlotChoices: heroSoFar.careerSlotChoices,
+    choixDeDotation: opts.choixDeDotation,
     reserves,
     spells: quota ? (opts.pettySpells ?? []).slice(0, quota) : [],
     // Les 5 Augmentations gratuites de la création (LDB 05 l.459) sont comptées dans charAdvances ; les PX
@@ -804,9 +810,12 @@ export interface HerosResolu {
   items: ItemInstance[];
   mentions?: Combatant['mentions'];
   careerSlotChoices?: Combatant['careerSlotChoices'];
+  choixDeDotation?: Combatant['choixDeDotation'];
   reserves: ReservesDeDepart;
   /** Sorts appris en plus des Bénédictions qu'octroient les Talents (`appliquerAcquisitions`). */
   spells: readonly string[];
+  /** Les Domaines sous lesquels il retient ses sorts (`Combatant.sortsParDomaine`). HEPG 35 l.27 */
+  sortsParDomaine?: Combatant['sortsParDomaine'];
   xp: number;
   details?: HeroDetails;
   motivation?: Combatant['motivation'];
@@ -878,6 +887,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     careerLevel: r.careerLevel,
     careerHistory: r.careerHistory,
     ...(r.careerSlotChoices ? { careerSlotChoices: r.careerSlotChoices } : {}),
+    ...(r.choixDeDotation && Object.keys(r.choixDeDotation).length ? { choixDeDotation: r.choixDeDotation } : {}),
     ...(r.apparence ? { appearance: { ...r.apparence, species: especeDApparence(sp.id) } } : {}),
   };
 
@@ -889,8 +899,11 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   hero[modeleDe(hero).reserves.determination] = resolveMax(hero, cat);
 
   // Sorts appris, après les Bénédictions déjà octroyées par `applyTalentAcquisition`.
-  const appris = r.spells.filter((id) => !(hero.spells ?? []).includes(id));
-  if (appris.length) hero.spells = [...(hero.spells ?? []), ...appris];
+  for (const id of r.spells) {
+    const sort = garanti(entreeDe('spells', id, cat), id, 'sort du héros');
+    const sous = domainesRetenus(r, id);
+    for (const domaine of sous.length ? sous : [undefined]) retenirLeSort(hero, sort, domaine, cat);
+  }
 
   recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement ; auto-génère le loadout par défaut (Mêlée/Distance)
   // LDB 85 l.245 ; #6003

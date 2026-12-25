@@ -16,7 +16,6 @@ import {
 import type { ContexteDeTest } from '../../../engine/types';
 import { document } from '../grammaire/document';
 import {
-  champsDAura,
   chefDeGuerreSchema,
   conditionDe,
   controlerLeTestVise,
@@ -28,8 +27,11 @@ import {
   REGIMES_DES_EFFETS_DECLENCHES,
   type EntreeAGeste,
   champsDuTestVise,
+  champsDAura,
 } from '../grammaire/mecanique';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
+import { champsDAccesDuPorteur, META_DE_L_ACCES, refuserLAccesMuet } from '../grammaire/acces';
+import { metierIllegalSchema } from '../grammaire/metierIllegal';
 import { passifsDUneSpecSchema } from '../grammaire/passifsDUneSpec';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { ref, refs } from '../grammaire/ref';
@@ -107,7 +109,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'passiveParSpec', 'confereTrait', 'identite', 'rachat', 'incompatible'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'aura', 'passiveParSpec', 'confereTrait', 'identite', 'rachat', 'incompatible', 'metierIllegal'] as const;
 
 const doc = document(
   'talents',
@@ -137,7 +139,7 @@ const doc = document(
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
     /** HEPG 19 l.25, l.27 ; HEPG 20 l.24-26 */
     passiveParSpec: listeSansCle(z.array(passifsDUneSpecSchema).min(1)).optional(),
-    /** ADE3 71 l.11 */
+    /** ADE3 71 l.11 ; DPG 21 l.117 */
     aura: champsDAura(passifsDe()).optional(),
     combat: combatFeatureSchema.optional(),
     /** CRB 021 l.720 */
@@ -145,13 +147,18 @@ const doc = document(
     surincantation: surincantationDuDomaineSchema.optional(),
     /** CRB 021 l.394 */
     incompatible: incompatibleSchema.optional(),
+    /** CRB 021 l.169-171 */
+    metierIllegal: metierIllegalSchema.nullable().optional(),
     // Contenu de RÉFÉRENCE (PNJ/campagne, RAW cité par entrée) : hors graphe d'obtenabilité (#326).
     codexOnly: z.literal(true).optional(),
+    /** HEPG 38 l.15, l.21 */
+    ...champsDAccesDuPorteur,
     /** Exigé, nullable, d'un talent à `effects` (`affinerEntree`). */
     rendu: ref('rendu').nullable().optional(),
     ...champsDeMarqueFacultative,
   },
   {
+    ...META_DE_L_ACCES,
     max: { label: 'Maximum', hint: 'Nombre maximum d’achats du Talent' },
     test: { label: 'Test associé', hint: 'Compétence/Caractéristique/spécialisation dont le Talent modifie le jet' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source propose ce Talent en Apprentissage.' },
@@ -174,7 +181,7 @@ const doc = document(
       inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent', ouvrirDesTalents: 'talent' } },
     },
     passiveParSpec: { label: 'Effets passifs par spécialisation', hint: 'Joués par le seul porteur de l’une de ces spécialisations' },
-    aura: { label: 'Aura', hint: 'Effets passifs que le Talent projette autour de son porteur' },
+    aura: { label: 'Aura', hint: 'Effets passifs que le Talent projette autour de son porteur, leur montant multiplié par le Niveau' },
     combat: {
       label: 'Fonction de combat',
       hint: 'Capacité de combat à laquelle le Talent se rattache (parade, initiative, avantage de groupe…)',
@@ -182,6 +189,7 @@ const doc = document(
     chefDeGuerre: { label: 'Chef de guerre', hint: 'Forme `resiste` : les alliés commandés résistent à une Psychologie par le Commandement du porteur ; forme `niveauAuDR` : les alliés en vue ajoutent son Niveau au DR d’un Test de la Caractéristique nommée' },
     surincantation: { label: 'Options de Surincantation', hint: 'Options que le Talent ouvre aux sorts d’un Domaine' },
     incompatible: metaDIncompatible,
+    metierIllegal: { label: 'Métier illégal', hint: 'Présent : le Talent ajoute aux Revenus et coûte un Échelon de Statut devant qui n’est pas du milieu' },
     codexOnly: { label: 'Codex seulement', hint: 'Jamais proposé à l’achat/création (PNJ/campagne)' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
     ...META_DE_LA_MARQUE,
@@ -194,6 +202,13 @@ const doc = document(
   {
     exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen'] },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
+      refuserLAccesMuet(v, ctx, 'un Talent');
+      type ALanceur = { combat?: { castingKind?: string; prixDesSorts?: unknown } };
+      for (const { combat } of [v as ALanceur, ...((v as { variants?: ALanceur[] }).variants ?? [])]) {
+        if ((combat?.castingKind === 'mineure' || combat?.castingKind === 'arcane') && !combat.prixDesSorts) {
+          ctx.addIssue({ code: 'custom', path: ['combat', 'prixDesSorts'], message: 'Un Talent de Magie mineure ou des Arcanes donne le prix de ses Sorts (LDB 10 l.680-686, l.714).' });
+        }
+      }
       exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
       type AEffets = { effects?: { trigger: string; flow: unknown }[] };
       for (const e of [v as AEffets, ...((v as { variants?: AEffets[] }).variants ?? [])].flatMap((x) => x.effects ?? [])) {

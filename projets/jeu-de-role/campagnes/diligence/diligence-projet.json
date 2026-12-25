@@ -50847,6 +50847,18 @@
     "valeurDesRencontres": 3400,
     "provenanceDeLaValeurDesRencontres": {
      "maison": "3400 PX, valeur d’adaptation (#7502) : environ sept dixièmes de ce que valent quatre Personnages neufs (médiane 4860 PX), ce que l’Atelier des PNJ appelle une rencontre équilibrée."
+    },
+    "etendue": "grande-province",
+    "provenanceDeLEtendue": {
+     "maison": "le Reikland, grande province de l’Empire"
+    },
+    "terreTenue": true,
+    "provenanceDeLaTenure": {
+     "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 26,
+      "note": "ADE3 17 l.51"
+     }
     }
    }
   ],

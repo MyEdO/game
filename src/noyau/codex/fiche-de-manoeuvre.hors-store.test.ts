@@ -45,7 +45,7 @@ describe('la fiche d’une manœuvre', () => {
   it('tait la Difficulté par défaut, et dit une ouverture composée, l’Engagement nié compris', () => {
     const f = faits('ordinaire-de-test');
     expect(f['Difficulté']).toBeUndefined();
-    expect(f.Ouverture).toMatch(/^le porteur .* et n’a pas commencé son tour Engagé$/);
+    expect(f.Ouverture).toMatch(/^le porteur .* et n’est pas Engagé$/);
   });
 
   it('chaque fait qu’une manœuvre du livre porte se nomme en français', () => {

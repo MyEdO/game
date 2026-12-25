@@ -155,6 +155,7 @@ describe('Colérique en combat', () => {
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [a, s, p] } });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
@@ -195,6 +196,7 @@ describe('Colérique en combat', () => {
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [s] } });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
@@ -226,6 +228,7 @@ describe('Colérique — la personne désignée par le groupe (#4017)', () => {
     banc.getState().lancerLaScene(scene);
     expect(nomDejaVu(banc.getState(), autre.id)).toBeUndefined();
     banc.getState().lancerLeCombat(scene.encounters[0].id);
+    draineEtapes(banc.getState);
     expect(nomDejaVu(banc.getState(), autre.id)).toBe(autre.label);
     expect(nomDejaVu(banc.getState(), sentinelle.id)).toBeUndefined();
     banc.abandonner();
@@ -248,6 +251,7 @@ describe('Colérique — la personne désignée par le groupe (#4017)', () => {
     const banc = ouvrirLeBanc({ cadence: 'auto' });
     const scenario = testScenarios.find((s) => s.id === 'siege-enceinte')!;
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
+    draineEtapes(banc.getState);
     banc.abandonner();
     const etat = banc.getState();
     const battle = etat.battle!;
@@ -273,6 +277,7 @@ describe('Colérique — la personne désignée par le groupe (#4017)', () => {
     const banc = ouvrirLeBanc();
     const scenario = testScenarios.find((s) => s.id === 'siege-enceinte')!;
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
+    draineEtapes(banc.getState);
     const jeu = banc.getState;
     const parId = (id: string) => jeu().battle!.combatants.find((c) => c.id === id)!;
     const sorcier = parId('sorcier-de-test');

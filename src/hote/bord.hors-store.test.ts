@@ -1,5 +1,8 @@
 /** Les postes et les réglages de semaine se lisent sur le navire et les héros de la partie. MyEdO/game#5236. */
 import { expect, it } from 'vitest';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { estUnAeronef } from '../engine/airNavigation';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { heroDuDuel } from '../noyau/combatDeTest.testkit';
 import { bord } from './bord';
@@ -31,4 +34,14 @@ it('les stations suivent la pose au chantier et la mise reste individuelle', () 
       { valeur: 'activitesEnMer' }, { valeur: 'investir' }, { type: 'saisieNombre', min: 0 }, { valeur: b.id },
     ],
   });
+});
+
+it('à bord d’un aéronef, seules les stations se tiennent : ni rôle d’équipage, ni moral', () => {
+  const banc = ouvrirLeBanc();
+  const cat = catalogueDuProcessus();
+  const aeronef = collectionDuCatalogue('vehicles', cat).find((v) => estUnAeronef(v.id, cat) && v.stations?.length)!;
+  banc.setState({ party: [heroDuDuel()], vessel: { uid: 'navire-1', vehicleId: aeronef.id, jauges: moralDeTest() } });
+  const [navire, heros] = bord(banc.getState(), false, 1);
+  expect(navire.elements.map((e) => e.id)).toEqual(['jour', 'marins', 'coque']);
+  expect(heros.elements.map((e) => e.id)).toEqual([...aeronef.stations!.map((x) => 'station/' + x.station.id), 'station/libre']);
 });

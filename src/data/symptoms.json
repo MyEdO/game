@@ -130,7 +130,8 @@
         "groupeDeRemede": {
           "id": "groupe-2"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -279,7 +280,8 @@
           "contracteSiRate": {
             "id": "blessure-purulente"
           }
-        }
+        },
+        "grantsManeuvers": null
       }
     ]
   },
@@ -443,7 +445,8 @@
         "groupeDeRemede": {
           "id": "groupe-3"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -624,7 +627,8 @@
         "groupeDeRemede": {
           "id": "groupe-1"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -722,7 +726,7 @@
           "condition": {
             "kind": "slThreshold",
             "op": "<=",
-            "value": -6
+            "value": "stupefiant"
           },
           "alors": {
             "kind": "effet",
@@ -1068,7 +1072,8 @@
         "groupeDeRemede": {
           "id": "groupe-3"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -1168,7 +1173,8 @@
         "groupeDeRemede": {
           "id": "groupe-1"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -1309,7 +1315,8 @@
         "groupeDeRemede": {
           "id": "groupe-3"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -1432,7 +1439,8 @@
         "groupeDeRemede": {
           "id": "groupe-1"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -1566,7 +1574,8 @@
         "groupeDeRemede": {
           "id": "groupe-1"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -1664,7 +1673,8 @@
         "groupeDeRemede": {
           "id": "groupe-2"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -1726,7 +1736,8 @@
         "groupeDeRemede": {
           "id": "groupe-2"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -2183,6 +2194,127 @@
       "book": "mort-sur-le-reik",
       "page": 69,
       "note": "MSR 08 l.68"
+    }
+  },
+  {
+    "id": "ecoulement-oculaire",
+    "type": "symptoms",
+    "label": "Écoulement oculaire",
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ocular-discharge",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "da3f91d98122d590"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "aveugle"
+        },
+        "value": 1
+      }
+    ],
+    "passiveBySeverity": {
+      "moderee": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "aveugle"
+          },
+          "value": 2
+        }
+      ],
+      "grave": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "aveugle"
+          },
+          "value": 3
+        }
+      ]
+    },
+    "grantsManeuvers": [
+      {
+        "id": "s-essuyer-les-yeux"
+      }
+    ],
+    "capabilities": {
+      "contagious": true
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.21-23"
+    }
+  },
+  {
+    "id": "rancoeur-bilieuse",
+    "type": "symptoms",
+    "label": "Rancœur bilieuse",
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "treatment",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a112a3d706f80f16"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "grantPsychTrait",
+        "psychType": {
+          "id": "prejuge"
+        },
+        "cible": {
+          "id": "elfe"
+        }
+      }
+    ],
+    "passiveBySeverity": {
+      "moderee": [
+        {
+          "op": "grantPsychTrait",
+          "psychType": {
+            "id": "animosite"
+          },
+          "cible": {
+            "id": "elfe"
+          }
+        }
+      ],
+      "grave": [
+        {
+          "op": "grantPsychTrait",
+          "psychType": {
+            "id": "haine"
+          },
+          "cible": {
+            "id": "elfe"
+          }
+        }
+      ]
+    },
+    "maison": "Le livre ne nomme pas la Cible du Trait : ici les Elfes, que les rumeurs du fléau accusent.",
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.33"
     }
   }
 ]

@@ -18,12 +18,13 @@ import { resolveStake, voyageStakeRef } from '../data';
 import { monoStep } from './rollSeam';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { stacks } from '../engine/conditions';
+import { bonus } from '../engine/characteristics';
 import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
 import type { Combatant, ShipPoste } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import type { WorldMap } from './worldMap';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -185,6 +186,22 @@ describe('#1657 B3-2 — COMBAT NAVAL : le coup à l’équipage part par la por
     expect(jouerLaFile(get, CANON_DETACHE)).toEqual(['localisationDeNavire', 'critiqueDeNavire']);
     const bande = get().pendingCascade?.participants.find((s) => s.kind === 'testDeclencheEnBande');
     expect(resolveStake(bande!.stake!).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'canon-detache' });
+  });
+
+  it('« Gouvernail » d’une barge touchée : le héros affecté à la barre encaisse 5 Dégâts moins son BE, lui seul (MSRC 07 l.86 ; #7595)', () => {
+    const [barreur, matelot] = ['barreur', 'matelot'].map((id) => combattantDeTest({ id, label: id, kind: 'heros', wounds: blessuresDeBase(20) }));
+    baseState([barreur, matelot]);
+    const coque: Combatant = { ...vehicleCombatant(findVehicleById('barge-fluviale')!)!, kind: 'heros', crewIds: [barreur.id, matelot.id] };
+    banc.setState({ battle: { combatants: [coque, barreur, matelot], order: [], log: [], over: null } } as never);
+    get().affecterAuRoleABord(barreur.id, 'timonier');
+    const lu = (id: string) => get().battle!.combatants.find((c) => c.id === id)!;
+    const avant = [barreur.id, matelot.id].map((id) => lu(id).wounds.current);
+    applyCriticalToTarget(lu(coque.id), 'corps', 0, [], set, { get });
+    expect(jouerLaFile(get, { localisation: 55, critique: 1 })).toContain('localisationDeNavire');
+    expect(stacks(lu(coque.id), 'gouvernail-brise')).toBe(1);
+    const be = bonus(lu(barreur.id).characteristics.endurance);
+    expect([barreur.id, matelot.id].map((id, i) => avant[i] - lu(id).wounds.current)).toEqual([5 - be, 0]);
+    expect(5 - be, 'le coup doit pouvoir blesser').toBeGreaterThan(0);
   });
 });
 

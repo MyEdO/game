@@ -68,7 +68,7 @@ export const RUNS_D_ACTION = [
   'transmettreLeMomentum', 'encourager', 'tenterDIntimider', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
   'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie', 'basculerLaVisiere',
   'immuniserALaPsychologie', 'ignorerLesCritiques', 'ignorerLIvresse', 'retirerUnEtat', 'lancerLeRound', 'leverLaMain', 'fermerLeBalayage',
-  'renoncerALaSecondeFrappe', 'renoncerALaCarte', 'renoncerALaZone', 'desarmerLaBatterie', 'resterSurPlace', 'quitterLaFocalisation',
+  'renoncerALaSecondeFrappe', 'renoncerALaCarte', 'renoncerALaZone', 'desarmerLaBatterie', 'validerLaDesignation', 'resterSurPlace', 'quitterLaFocalisation',
 ] as const;
 export type RunDAction = (typeof RUNS_D_ACTION)[number];
 
@@ -83,7 +83,7 @@ export type BattleActionMode = (typeof MODES_ARMABLES)[number];
 
 /** Les MODES de ciblage qu'une action nomme (`mode`), implémentés par `TARGETING_MODES` (`src/noyau/targetingModes.ts`) :
  *  les modes armables, l'attaque par défaut, et les fenêtres qui détiennent le ciblage (`detenteurDuCiblage`). */
-export const MODES_DE_CIBLAGE = [...MODES_ARMABLES, 'attaque', 'surincantation', 'frappeMortelle', 'deuxArmes', 'poseDeLaZone'] as const;
+export const MODES_DE_CIBLAGE = [...MODES_ARMABLES, 'attaque', 'surincantation', 'frappeMortelle', 'deuxArmes', 'designation', 'poseDeLaZone'] as const;
 export type IdDeModeDeCiblage = (typeof MODES_DE_CIBLAGE)[number];
 
 /** Ce que l'acte consomme dans l'économie du Tour. */

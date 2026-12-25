@@ -155,7 +155,12 @@ describe('Réduit à 0 Blessure par le Sort, sous l’État dû à ce Sort', () 
   it('le Destin sauve la victime, les créatures sortent quand même', () => {
     const banc = ouvrirLeCombat({ kind: 'heros', fate: 1, fortune: 0 });
     poserLEtat(vivant(banc, 'cible'), 'en-flammes', 1, banc.getState().catalogue, { auteur: null, source: { entite: lancePar('lanceur', FEU) } });
-    tomberSous(banc, lancePar('lanceur', FEU));
+    lesDesA(9, 50, () => {
+      tomberSous(banc, lancePar('lanceur', FEU));
+      expect(banc.getState().pendingFateSave, 'le Destin s’offre').not.toBeNull();
+      banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+      draineCascade(banc.getState);
+    });
     expect(horreurs(banc)).toHaveLength(2);
     expect(vivant(banc, 'cible').dead).toBeFalsy();
     expect(vivant(banc, 'cible').fate).toBe(0);

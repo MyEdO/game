@@ -24,6 +24,8 @@ import { tirerLaFourchette, traitsDuPorteur } from '../../engine/statEntry';
 import { porteurDuProfil } from '../monde/spawn';
 import { blessuresSurLeProfil, blessuresDeBase, distraitDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { qualiteDeFixture } from '../../engine/bouclierDuCrb.testkit';
+import { catalogueDuDuel } from '../elanDuDuel.testkit';
 
 const mk = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
@@ -195,6 +197,15 @@ describe('Renversement (variante AA 13 l.92-98) — vole 1 dans la réserve adve
     expect(coup.renversement).toBeUndefined();
     expect(battle.advantagePools).toEqual({ allies: 1, adversaires: 0 });
   });
+});
+
+it('arme sans Avantage : sa touche n’en génère pas, le tireur n’en a donc pas gagné ce Round (EW 19 l.66 ; LDB 14 l.219)', () => {
+  const catalogue = catalogueDuDuel({ coeur: '4e', regles: {} }, { qualities: [qualiteDeFixture('sans-avantage-fx', { sansAvantage: true })] });
+  const [tireur, cible] = [mk('h1', 'heros', { advantage: elanFixe(2) }), mk('e1', 'ennemi')];
+  const arme = (qualities: object[]) => ({ type: 'distance', label: 'Lance', qualities }) as unknown as Weapon;
+  const touche = (qualities: object[]) => avantageDuCoup('touche', { advantageTo: 'attaquant', hit: true }, arme(qualities), tireur, cible, etatDAvantage(makeGet([tireur, cible]).battle as never, tireur, cible), false, catalogue);
+  expect(touche([{ id: 'sans-avantage-fx' }])).toMatchObject({ faits: [], aGagne: false });
+  expect(touche([])).toMatchObject({ aGagne: true });
 });
 
 describe('Renversement d’un distrait (#4785, arbitrage 2026-11-23) — Distraire bloque le vol', () => {

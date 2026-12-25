@@ -105,7 +105,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const before = toBrass(partyMoneyTotal(banc.getState));
     pratiquer(banc.getState, h.id, 'craft', { ouvrage: 'dague', qualites: ['solide'] });
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(before - quarter);
-    expect(hero().craft?.trappingId).toBe('dague');
+    expect(hero().ouvrages?.map((o) => o.objet?.id)).toEqual(['dague']);
     // Lancer : on force l'achèvement (drBefore au seuil).
     pratiquer(banc.getState, h.id, 'craft');
     expect(banc.getState().pendingActivity?.kind).toBe('catalog');
@@ -119,7 +119,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(banc.getState().journal.slice(debut).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [[e.fait.cible, e.fait.valeur, e.fait.objet, e.source]] : [])),
       'l’ouvrage achevé dit +1 de l’objet créé, sous l’Artisanat').toEqual([[h.id, 1, { trapping: 'dague', nom: findTrappingById('dague')!.label }, { entite: { kind: 'activite', id: 'craft' } }]]);
     const after = st();
-    expect(hero().craft).toBeUndefined();
+    expect(hero().ouvrages).toBeUndefined();
     expect(after.left).toBe(2);
     const made = hero().items?.find((i) => i.label === 'Dague' && (i.qualities ?? []).some((q) => q.id === 'solide'));
     expect(made).toBeTruthy();
@@ -280,11 +280,11 @@ describe('Activités d’interlude (LDB 23)', () => {
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
     hero().expertConnu = expertDeTest(); // LDB 23 l.184
     const before = toBrass(partyMoneyTotal(banc.getState));
-    banc.getState().commanderLObjet(h.id, 'baton-enchante');
-    expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, articleId: 'baton-enchante' }]);
+    banc.getState().commanderLObjet(h.id, 'baton-enchante|feu');
+    expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, articleId: 'baton-enchante|feu' }]);
     expect(before - toBrass(partyMoneyTotal(banc.getState))).toBe(15 * PA_PER_CO);
     expect(st().left).toBe(2);
-    for (const id of ['licence-de-guilde', 'arme-improvisee', 'mains-nues']) {
+    for (const id of ['baton-enchante', 'licence-de-guilde', 'arme-improvisee', 'mains-nues']) {
       banc.getState().commanderLObjet(h.id, id);
       expect(banc.getState().pendingOrders, `${id} ne doit pas se commander`).toHaveLength(1);
     }

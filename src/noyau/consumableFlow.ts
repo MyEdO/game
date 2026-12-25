@@ -36,7 +36,15 @@ import { testDeSoinDe } from '../engine/healing';
 import type { RachatPorte } from '../engine/rachat';
 import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import { EMPTY_FLOW, executerFlow, optionDOffice, repartitionHorsDuLancer, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
+import {
+  EMPTY_FLOW,
+  executerFlow,
+  optionDOffice,
+  repartitionHorsDuLancer,
+  type ArretDeFlow,
+  type Flow as FlowDuMoteur,
+  spellEffectOps,
+} from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
@@ -62,6 +70,7 @@ import {
 } from './combatEffects';
 import { ouvrirLesContagions } from './combatFlow';
 import { touchActors } from './combatOrParty';
+import { estUnVerre, fireBoisson } from './triggeredEffects';
 import type { Get, Set as SetFn } from './flowTypes';
 import { actorIn } from './monde/combatants';
 
@@ -163,6 +172,8 @@ export function runConsumable(
   const test = soin && usage && testDeSoinDe(usage);
   const flow = test ? (soin.reussi ? test.reussite : test.echec) : usage;
   if (!flow) return;
+  // DPG 21 l.127
+  if (estUnVerre(spellEffectOps(flow))) for (const l of fireBoisson(get, hero)) get().ecrireAuJournal(l);
   const vu = usageDeLObjet(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, vise);
   const duree = dureeDeLUsage(vu?.usage ?? item);
   const source = sourceDeLUsage(item, vise, get().catalogue);

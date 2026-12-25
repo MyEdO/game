@@ -106,7 +106,7 @@ describe('resoudreFlowTest — joué ou non', () => {
 
 describe('resoudreFlowTest — Test opposé (LDB 12 l.166)', () => {
   it('le défenseur jette la Difficulté résolue, l’attaquant figé la déclarée', () => {
-    const ft: FlowTest = { skill: PERCEPTION, difficulty: 'difficile', easierIf: PROJECTILES, opposed: { attacker: 'agilite', attackerSkill: 'discretion' } };
+    const ft: FlowTest = { skill: PERCEPTION, difficulty: 'difficile', easierIf: PROJECTILES, opposed: { attacker: 'agilite', attackerSkill: { id: 'discretion' } } };
     expect(resoudreFlowTest(ft, { cc, catalogue, sujet: artificier })).toMatchObject({ difficulty: 'complexe', declaree: 'difficile' });
   });
 });

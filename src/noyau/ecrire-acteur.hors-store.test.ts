@@ -9,6 +9,7 @@ import { finalizeBattle } from './combatFlow';
 import { ecrireActeur, inBattleId } from './monde/combatants';
 import { seedBattleRng } from './battleRng';
 import { bourseOf } from '../engine/bourse';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ACTION_CANDIDATES } from './actionRegistry';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
@@ -84,14 +85,8 @@ describe('ecrireActeur — chaque handler migré écrit là où le jeu lit (#231
     banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true }));
     const hero = poserGroupe();
     entrerEnCombat();
-    const traumaOuvert = () => !!banc.getState().pendingCascade?.participants.some((e) => e.kind === 'traitDeTraumatisme');
-    // Le Test de Calme se tire au dé de bataille : on rejoue jusqu'au premier échec.
-    for (let graine = 1; graine < 200 && !traumaOuvert(); graine++) {
-      seedBattleRng(graine);
-      jouer({ type: 'ambitionLost', heroId: hero.id });
-    }
-    expect(traumaOuvert()).toBe(true);
-    draineEtapes(() => banc.getState(), 20, undefined, (e) => (e.kind === 'traitDeTraumatisme' ? PSY.haine : e.kind === 'cibleAcquise' ? ciblePsy.groupe('mutants') : undefined));
+    jouer({ type: 'ambitionLost', heroId: hero.id });
+    draineEtapes(() => banc.getState(), 20, () => 96, (e) => (e.kind === 'traitDeTraumatisme' ? PSY.haine : e.kind === 'cibleAcquise' ? ciblePsy.groupe('mutants') : undefined));
     const haine = [{ type: PSY.haine, cible: ciblePsy.groupe('mutants') }];
     expect(auCombat(hero.id).psychTraits).toEqual(haine);
     finalizeBattle(() => banc.getState(), banc.setState);
@@ -123,7 +118,7 @@ describe('ecrireActeur — chaque handler migré écrit là où le jeu lit (#231
     jouer({ type: 'learnSpell', sort: { id: 'sommeil' }, heroId: hero.id });
     const battle = banc.getState().battle as BattleState;
     const sorts = ACTION_CANDIDATES['sorts-du-heros']({ active: auCombat(hero.id), battle, state: banc.getState() } as never);
-    expect(sorts).toContain('sommeil');
+    expect(sorts).toContainEqual({ id: 'sommeil', label: entreeDe('spells', 'sommeil', banc.getState().catalogue)!.label });
     finalizeBattle(() => banc.getState(), banc.setState);
     expect(auGroupe(hero.id).spells).toContain('sommeil');
   });

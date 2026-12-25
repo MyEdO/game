@@ -12,6 +12,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { poserLEtat } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { issuesOffertes } from '../engine/issueDeSeance';
 import { itemFromTrappingById } from '../engine/items';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Coeur } from '../engine/modeleDeProgression';
@@ -49,9 +50,10 @@ const TALENT = 'talent-de-seance-de-fixture';
 const SPEC = 'maladie';
 const COEURS = ['4e', '5e'] as const;
 const catAvec = (combat: NonNullable<Talent['combat']>, coeur: Coeur = '5e', reste: Partial<Talent> = {}, objets: Objet[] = []): Catalogue => catalogueAvec({
-  'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent de séance', source: sourceDuCoeur(coeur), max: 3, test: null, combat, ...reste }],
+  'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent de séance', source: sourceDuCoeur(coeur), max: 3, test: null, ...(Object.keys(combat).length ? { combat } : {}), ...reste }],
   ...(objets.length ? { 'trappings.json': objets } : {}),
 }, { regles: {}, coeur });
+const REUSSITE_AVANT = { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', menaceDeLInstance: true } satisfies NonNullable<Talent['passive']>[number];
 const SANS_MALUS = { sansMalusParSeance: true } as const;
 
 const heros = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => {
@@ -184,8 +186,8 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
 });
 
 describe('la réussite d’office contre une menace, prise avant le jet (CRB 021 l.514)', () => {
-  const AVANT: Partial<Talent> = { specs: [SPEC, 'poison'].map((id) => ({ id, label: id })) as Talent['specs'], test: { matches: [{ menaceDeLInstance: true, apresLUsage: true, donne: 'avantage' }] } };
-  const cat = catAvec({ reussiteDeMenace: { moment: 'avantLeJet' } }, '5e', AVANT);
+  const AVANT: Partial<Talent> = { passive: [REUSSITE_AVANT], specs: [SPEC, 'poison'].map((id) => ({ id, label: id })) as Talent['specs'], test: { matches: [{ menaceDeLInstance: true, apresLUsage: true, donne: 'avantage' }] } };
+  const cat = catAvec({}, '5e', AVANT);
   const immunise = (over: Parameters<typeof combattantDeTest>[0] = {}) => heros({ talents: [{ talentId: TALENT, spec: SPEC, times: 1 }], ...over });
   const contre = (b: Banc, menace: string) => ouvrirLeTest(b, 'intermediaire', menace as MenaceId);
 
@@ -199,7 +201,7 @@ describe('la réussite d’office contre une menace, prise avant le jet (CRB 021
     const exposer = () => applyEffects(b.getState, b.setState, [{ type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: 'H' }]);
     exposer();
     b.setState({ pendingCorruption: { ...b.getState().pendingCorruption!, menace: SPEC as never } });
-    b.getState().jetResister('corruption');
+    b.getState().jetDeciderLIssue('corruption', 'reussite');
     expect(b.getState().pendingCorruption).toMatchObject({ success: true, sl: 0 });
     expect(usages(b)).toEqual({ [`${TALENT}|${SPEC}`]: 1 });
     b.getState().jetValider('corruption');
@@ -222,9 +224,9 @@ describe('la réussite d’office contre une menace, prise avant le jet (CRB 021
       b.setState({ pendingCorruption: { ...b.getState().pendingCorruption!, menace: SPEC as never } });
       imposerLesD100(98);
       b.getState().jetLancer('corruption');
-      return fermeturesDuFlux(b.getState(), 'corruption').resister;
+      return fermeturesDuFlux(b.getState(), 'corruption').deciderLIssue;
     };
-    expect([essai(cat), essai(catAvec({ reussiteDeMenace: { moment: 'toutMoment', dr: { bonusOf: 'endurance' } } }, '4e', { specs: AVANT.specs }))]).toEqual(['jetLance', null]);
+    expect([essai(cat), essai(catAvec({}, '4e', { specs: AVANT.specs, passive: [{ ...REUSSITE_AVANT, moment: 'toutMoment', dr: { bonusOf: 'endurance' } }] }))]).toEqual(['jetLance', null]);
   });
 });
 
@@ -254,12 +256,21 @@ describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même'
 
   it('la réussite d’office au premier Test contre sa menace, une fois ; jamais contre une autre', () => {
     const p = pnj({ talents: [{ talentId: TALENT, spec: SPEC, times: 1 }] });
-    const b = seul(catAvec({ reussiteDeMenace: { moment: 'avantLeJet' } }, '5e', { specs: [{ id: SPEC, label: SPEC }] as Talent['specs'] }), heros({ talents: [] }));
+    const b = seul(catAvec({}, '5e', { passive: [REUSSITE_AVANT], specs: [{ id: SPEC, label: SPEC }] as Talent['specs'] }), heros({ talents: [] }));
     b.setState({ party: [b.getState().party[0], p] });
     expect(jeter(p, 0, 'poison').dOffice).toBeUndefined();
     expect(jeter(p, 0, SPEC)).toMatchObject({ dOffice: true, success: true, sl: 0 });
     expect(jeter(p, 0, SPEC).dOffice).toBeUndefined();
     expect(usages(b, 1)).toEqual({ [`${TALENT}|${SPEC}`]: 1 });
+  });
+
+  it('l’échec d’office n’est jamais pris', () => {
+    const p = pnj({ talents: [{ talentId: TALENT, spec: SPEC, times: 1 }] });
+    const b = seul(catAvec({}, '5e', { passive: [{ ...REUSSITE_AVANT, issues: ['echec'] }], specs: [{ id: SPEC, label: SPEC }] as Talent['specs'] }), heros({ talents: [] }));
+    b.setState({ party: [b.getState().party[0], p] });
+    expect(issuesOffertes(p, { menace: SPEC }, b.getState().catalogue).map((o) => [o.issue, o.avantLeJet]), 'prémisse : offert').toEqual([['echec', true]]);
+    expect(jeter(p, 0, SPEC).dOffice).toBeUndefined();
+    expect(usages(b, 1)).toBeUndefined();
   });
 
   it('en combat, l’attaquant du moteur la prend à sa première attaque qui pèse, et garde l’usage pris', () => {

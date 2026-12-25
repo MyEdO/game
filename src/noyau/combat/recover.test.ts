@@ -125,7 +125,7 @@ it('retire les pions de l’État privé et applique la sortie déclarée dans l
   const get: Get = () => ({ catalogue: courant, forgerUnId: idsDeTest }) as ReturnType<Get>;
   const jouer = () => {
     const porteur = combattantDeTest({ id: 'c', kind: 'heros', conditions: [{ id, value: 2 }] });
-    const faits = faitsDe(appliquerLaRecuperation(get, porteur, id, { success: true, netSL: 1 }, { kind: 'action', id: 'liberation' }));
+    const faits = faitsDe(appliquerLaRecuperation(get, () => {}, porteur, id, { success: true, netSL: 1 }, { kind: 'action', id: 'liberation' }));
     return { pions: porteur.conditions.map(({ id, value }) => ({ id, value })), faits };
   };
   const retrait = { genre: 'etat', cible: 'c', camp: 'groupe', id, valeur: -2 };

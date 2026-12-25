@@ -62,13 +62,15 @@ const BORD = 11, HAUT_M = 4;
 const BE = 3;
 /** Blessures d'une chute de 4 m, `de` son dé éventuel. LDB 15 l.80 */
 const chute = (de: number) => 3 * HAUT_M + de - BE;
+/** La Blessure de la rangée 46-50 des Blessures critiques à la jambe, que la chute impose à qui rate son Test de Résistance. CRB 037 l.45 ; CRB 038 l.175 */
+const ENTORSE = 1;
 
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coeur, cat, aUnDe) => {
   let banc: Banc;
   const relu = (c: Combatant): Combatant => reluDans(banc.getState, c);
-  const DE = 5, attendu = chute(aUnDe ? DE : 0);
+  const DE = 5, attendu = chute(aUnDe ? DE : 0), auTotal = attendu + (aUnDe ? 0 : ENTORSE);
   /** Joue `corps` sous le dé de chute `DE` ; `finir` valide ce qui attend, `d100` les autres dés. */
   const sousLesDes = (corps: () => void, d100 = 50) => lesDesA(DE, d100, corps);
   const finir = (d100?: number) => sousLesDes(() => { draineCascade(banc.getState, 40); }, d100);
@@ -162,7 +164,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     expect(relu(E).pos, 'posé avant le dé').toMatchObject({ x: BORD + 1, y: 10 });
     expect(perdues(E), aUnDe ? 'la chute attend son dé' : 'aucun dé : la chute est jouée').toBe(aUnDe ? 0 : attendu);
     finir();
-    expect(perdues(E)).toBe(attendu);
+    expect(perdues(E)).toBe(auTotal);
     expect(hasCondition(relu(E), 'a-terre'), 'au-delà du BE').toBe(true);
   });
 
@@ -198,7 +200,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
       finir();
       expect(relu(E).pos, 'la grande au pied').toMatchObject({ x: BORD + 1, y: 10 });
       expect(seChevauchent(banc.getState().scene!, relu(E), relu(T), cat), 'aucun corps sous elle').toBe(false);
-      expect([relu(T).pos!.h ?? 0, perdues(T), perdues(E)], 'la dégagée reste en bas').toEqual([0, 0, attendu]);
+      expect([relu(T).pos!.h ?? 0, perdues(T), perdues(E)], 'la dégagée reste en bas').toEqual([0, 0, auTotal]);
     });
 
   /** Le Vol du corps que l'on projette. LDB 85 l.431-435 */
@@ -220,7 +222,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     poserLEtat(relu(E), 'empetre', 1, cat);
     sousLesDes(() => geste(H, E));
     finir();
-    expect([relu(E).pos, perdues(E)]).toMatchObject([{ x: BORD + 1, y: 10 }, attendu]);
+    expect([relu(E).pos, perdues(E)]).toMatchObject([{ x: BORD + 1, y: 10 }, auTotal]);
   });
 
   it.each(gestes)('%s : le cavalier d’une monture qui vole se pose avec elle', (nom, geste) => {
@@ -301,7 +303,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     expect(relu(T).pos).toMatchObject({ x: BORD + 1, y: 10 });
     expect(relu(E).pos!.x, 'au pied du bord').toBeGreaterThan(BORD);
     expect(relu(E).mountId).toBeUndefined();
-    expect([perdues(E), perdues(T)]).toEqual([attendu, attendu]);
+    expect([perdues(E), perdues(T)]).toEqual([auTotal, auTotal]);
   });
 
   const CONCLUANTS: typeof gestes = [
@@ -323,15 +325,15 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     expect([relu(E).pos, perdues(E)]).toMatchObject([{ x: BORD, y: 10 }, 0]);
   });
 
-  it('l’op `push` : l’impact ne frappe que l’obstacle, et l’op qui la suit attend le dé de la chute', () => {
+  it('l’op `push` : l’impact ne frappe que l’obstacle, et l’op qui la suit attend les dés de la chute', () => {
     const { H, E } = auBord();
     sousLesDes(() => runCombatFlow({ get: banc.getState, set: banc.setState, target: relu(E), caster: relu(H), label: 'Poussée' }, { kind: 'sequence', etapes: [
       { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ ...POUSSE, impact: { degats: 30 } }] } },
       { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' }, value: 1 }] } },
     ] } as never));
-    expect(hasCondition(relu(E), 'aveugle'), 'la suite').toBe(!aUnDe);
+    expect(hasCondition(relu(E), 'aveugle'), 'la suite attend').toBe(false);
     finir();
-    expect([hasCondition(relu(E), 'aveugle'), perdues(E)]).toEqual([true, attendu]);
+    expect([hasCondition(relu(E), 'aveugle'), perdues(E)]).toEqual([true, auTotal]);
   });
 
   it('la Langue : la suite de la touche se joue sur la proie tombée, après son dé', () => {
@@ -339,7 +341,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     sousLesDes(() => GESTES['la Langue'](H, E));
     const attend = !!banc.getState().pendingCascade?.participants.some((s) => s.kind === 'suiteDeLaLangue');
     finir();
-    expect([attend, relu(H).grapplingWith]).toEqual([!aUnDe, [E.id]]);
+    expect([attend, relu(H).grapplingWith]).toEqual([false, [E.id]]);
   });
 
   it.each(gestes.filter(([nom]) => nom !== 'l’op `push`' && nom !== 'la Langue'))('%s : l’après-coup reprend après le dé de la chute', (_nom, geste) => {

@@ -7,7 +7,7 @@
  * qui n'a pas d'arme — la nature du coup se lit sur `ctx.attaque`, jamais sur `weapon.type`. La décision du Destin avant
  * les Dégâts (`destinAvantLesDegats`) y vit aussi pour le sort non Projectile et la manœuvre, qui n'ont pas de chaîne.
  *
- * N'importe RIEN de combatFlow → pas de cycle. Les helpers propres aux sauvegardes (`martyrGuardOf`,
+ * N'importe RIEN de combatFlow que `crochetsDeBlessure` (`./perteHorsCoup`), lu à l'écriture. Les helpers propres aux sauvegardes (`martyrGuardOf`,
  * `wardedAgainst`, `organicProjectile`) vivent ici.
  *
  * SÉMANTIQUE DE CHAÎNAGE : `runHitModifiers` enchaîne les modifiers dans l'ordre `order`, chacun
@@ -33,16 +33,18 @@ import type { TraitList } from '../../engine/statEntry';
 import { armeDeLaParadeOuDeLaMain, jetPourToucherDe, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
 import { fateSaveOptions } from '../../engine/fortune';
 import { sizeGap } from '../../engine/size';
+import { crochetsDeBlessure } from './perteHorsCoup';
 import { pousseeAuBouclierPayable } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
+import { sauvegardesDeCoque } from '../../engine/navalTraits';
 import { vientDeMagie } from '../../engine/ops';
 import { tablesPosees } from '../tablesPosees';
 import {
   canPushback,
 } from '../../engine/qualities/dispatch';
-import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
+import { COND, isOutOfAction, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
 import { entreeDeFait, type Applique } from '../../engine/faits';
 import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
 import { campOf } from '../../engine/relations';
@@ -132,7 +134,7 @@ export function domeWardTraits(
  *  (Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`), celles qu'une zone lui octroie
  *  (Dôme `LDB 47 l.410` — branche `attaque === 'melee'` ci-dessous), lues par UN SEUL collecteur d'Indices
  *  (`engine/traits/dispatch.wardSaves`), et celles des objets qu'elle porte (`sauvegardesDesObjets`, `ADE II 04 l.368`,
- *  `l.370`, `l.395`). La SOURCE voyage avec son seuil : le journal nomme celle qui a réellement sauvé, et `dome` dit
+ *  `l.370`, `l.395`) et celles des Traits navals d'une coque (`sauvegardesDeCoque`, `SKC 23 l.33`). La SOURCE voyage avec son seuil : le journal nomme celle qui a réellement sauvé, et `dome` dit
  *  d'où elle vient. */
 export function seuilsDeSauvegarde(
   combatants: Combatant[],
@@ -144,6 +146,7 @@ export function seuilsDeSauvegarde(
   lieu: HitLocation,
   cat: Catalogue,
 ): SeuilDeSauvegarde[] {
+  const coup = { projectileMagique: attaque === 'magique', magique: coupMagique };
   const octroyes = attaque === 'melee' ? [] : domeWardTraits(combatants, attacker, target, scene);
   // CHOIX D'IMPLÉMENTATION non sourcé — le RAW (LDB 47 l.410) OCTROIE le Trait et reste MUET sur le
   // cumul : ici un Trait ne se possède qu'UNE fois, donc deux dômes couvrants (ou un dôme sur un porteur
@@ -163,8 +166,10 @@ export function seuilsDeSauvegarde(
   }
   return [
     ...[...meilleur.values()].map(({ thr, trait, dome }) => ({ ...D10_AU_MOINS, indice: thr, source: { kind: 'trait' as const, id: trait.id }, dome })),
-    ...sauvegardesDesObjets(target, lieu, attaque === 'magique', cat).map(({ id, sauvegarde: { faces, sens, indice } }) =>
+    ...sauvegardesDesObjets(target, lieu, coup, cat).map(({ id, sauvegarde: { faces, sens, indice } }) =>
       ({ faces, sens, indice, source: { kind: 'qualite' as const, id }, dome: false })),
+    ...sauvegardesDeCoque(target, coup, cat).map(({ id, sauvegarde: { faces, sens, indice } }) =>
+      ({ faces, sens, indice, source: { kind: 'naval' as const, id }, dome: false })),
   ];
 }
 
@@ -210,6 +215,11 @@ export function ouvrirLaFenetreDuDestin(get: Get, set: SetFn, p: NonNullable<Jeu
 export function destinEnAttente(s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue'>, porteurId: string): Jeu['pendingFateSave'] {
   return [s.pendingFateSave, ...s.fateSaveQueue].find((p) => p?.heroId === porteurId) ?? null;
 }
+
+/** Le porteur `c` attend-il le choix de son Destin : sa mort en suspens (`mortEnSuspens`), ou une fenêtre ouverte ou en file
+ *  (`destinEnAttente`) ? Il ne vit alors ni Round, ni nuit, ni jour. LDB 17 l.29-32 */
+export const attendSonDestin = (s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue'>, c: Readonly<Combatant>): boolean =>
+  !!c.mortEnSuspens || !!destinEnAttente(s, c.id);
 
 /** Les étapes d'une Blessure critique qui reste à subir. LDB 18 l.53 ; LDB 63 l.30 */
 const CRITIQUE_A_SUBIR: ReadonlySet<string> = new Set(['localisationDuCritiqueSansTouche', 'deviation']);
@@ -428,8 +438,8 @@ function enchainer(
 /** L'APPLICATION de la chaîne : chaque modifier écrit ce qu'il a réécrit, avant que le suivant lise.
  *
  *  UN DÉ DÉCLARÉ ARRÊTE LA CHAÎNE (#1508) : tant que la sauvegarde n'est pas tombée, la touche n'est
- *  pas connue — un modifier d'ordre supérieur qui muterait l'état (Martyr
- *  `loseWounds`) le ferait AVANT le dé, puis une SECONDE fois à la ré-entrée. L'arrêt vit ICI, dans
+ *  pas connue — un modifier d'ordre supérieur qui muterait l'état (Martyr `perdreDesBlessures`, Perturbante
+ *  `poserLeRecul`) le ferait AVANT le dé, puis une SECONDE fois à la ré-entrée. L'arrêt vit ICI, dans
  *  le socle : aucun appelant ne peut l'oublier.
  *  À la ré-entrée (`res.sauvegarde` posée), `ward-saves` est TRAVERSANT et la chaîne tourne UNE fois. */
 export function runHitModifiers(ctx: HitModifierCtx): ToucheApresModifiers {
@@ -580,9 +590,9 @@ export const TABLES = {
         return {
           res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { id: 'martyr', pretre: nomDe(priest) }] },
           encaisse: { porteur: priest, pb: taken },
-          ecrire: () => {
+          ecrire: ({ get, set }) => {
             const consequences: Applique = [];
-            loseWounds(priest, taken, attacker.id, consequences, null, cat);
+            crochetsDeBlessure(get, set).onPerteHorsCoup(priest, { blessures: taken, lieu, auteur: attacker.id, mitigation: null }, consequences);
             return consequences;
           },
         };
