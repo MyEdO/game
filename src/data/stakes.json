@@ -4570,7 +4570,7 @@
     "type": "stakes",
     "label": "Facteur environnemental",
     "cascade": "combat",
-    "template": "Le facteur qui pèse sur ce Round de bataille.",
+    "template": "Le facteur qui pèse sur la bataille, jusqu’à ce qu’on y mette fin.",
     "form": "descripteur",
     "rule": {
       "id": "facteurs-environnementaux",
@@ -4580,6 +4580,34 @@
       "book": "archives-de-l-empire-2",
       "page": 90,
       "note": "ADE II 08 l.309-322"
+    }
+  },
+  {
+    "id": "bataille-fin-de-round",
+    "type": "stakes",
+    "label": "Facteur environnemental",
+    "cascade": "combat",
+    "template": "Test de chaque Personnage à la fin du Round de bataille, sous le facteur qui pèse. Réussi : il n’en subit rien.",
+    "form": "descripteur",
+    "entryCategory": "massBattleHazards",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.315-316"
+    }
+  },
+  {
+    "id": "bataille-troupe",
+    "type": "stakes",
+    "label": "Les troupes alliées",
+    "cascade": "combat",
+    "template": "Test des troupes alliées à la fin du Round de bataille, sous le facteur qui pèse. Réussi : elles tiennent bon.",
+    "form": "descripteur",
+    "entryCategory": "massBattleHazards",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 08 l.316"
     }
   },
   {

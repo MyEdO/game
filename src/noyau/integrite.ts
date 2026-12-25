@@ -23,10 +23,11 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { varierLaReserve } from '../engine/talentEffects';
 import { porteeEnCases } from '../engine/grid';
 import { spellOps, type Flow } from '../engine/flowCore';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
+import { CATEGORY_BY_SOURCE_KIND, DIFFICULTE_PAR_DEFAUT, type Combatant, type EffectSource } from '../engine/types';
 import { issueDuRisqueSchema, type Integrite, type IntegriteDuLieu, type IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, type SpellData } from '../data';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { echelleDe } from '../geometry/grid';
@@ -129,13 +130,13 @@ function subirLIssue(get: Get, set: Set, auteur: Combatant, regle: string, { lab
 const presents = (s: Jeu, auteur?: Combatant): Combatant[] =>
   (s.battle?.combatants ?? (auteur && !s.party.includes(auteur) ? [auteur] : s.party)).filter((c) => !c.dead && !c.outOfRencontre && !c.inert);
 
-/** Joue `flow`, que la règle `regle` cause, sur chacun de `cibles`, un Test en une seule fenêtre. */
-export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[], flow: Flow, regle: string): void {
-  const opsCtx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, source: { kind: 'regle', id: regle }, catalogue: get().catalogue };
+/** Joue `flow`, que `source` cause, sur chacun de `cibles`, un Test en une seule fenêtre. */
+export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[], flow: Flow, source: EffectSource): void {
+  const opsCtx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, source, catalogue: get().catalogue };
   if (flow.kind === 'test') {
     const bande = bandeTriggeredTest(get, set, [...cibles], structuredClone(flow), idDansLaSequence(get, 'perilEboulement'), opsCtx);
     if (bande) pushStep(set, (index) => ({ ...bande, id: `${bande.id}-${index}` }), ancreDuDeclencheur);
-  } else for (const c of cibles) runCombatFlow({ get, set, target: c, caster: c, label: dataLabel(entreeDe('regles', regle, get().catalogue)?.label), opsCtx }, flow);
+  } else for (const c of cibles) runCombatFlow({ get, set, target: c, caster: c, label: dataLabel(refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], { id: source.id }, undefined, get().catalogue)), opsCtx }, flow);
   journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
 }
 
@@ -143,7 +144,7 @@ export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[],
 function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulement: { rayonM, flow } }: Integrite): void {
   const { battle, scene } = get();
   const voisins = battle && auteur.pos ? combatantsWithinRadius(scene, auteur.pos, porteeEnCases(rayonM, echelleDe(scene)), presents(get())) : [auteur];
-  jouerSurChacun(get, set, voisins, flow, regle);
+  jouerSurChacun(get, set, voisins, flow, { kind: 'regle', id: regle });
 }
 
 /** Offre à chacun de `restants` qui a du Destin et un siège de fuir l'effondrement, l'un après l'autre, puis fait tomber le
@@ -166,7 +167,7 @@ function effondrer(get: Get, set: Set, regle: string, epargnes: readonly string[
   if (!victimes.length) { if (get().battle) checkBattleOver(get, set); return; }
   const fragile = lieuFragile(get(), victimes[0].id);
   if (fragile) ecrireLeLieu(set, fragile, { effondre: true });
-  jouerSurChacun(get, set, victimes, integriteDe(regle, get().catalogue).effondrement.flow, regle);
+  jouerSurChacun(get, set, victimes, integriteDe(regle, get().catalogue).effondrement.flow, { kind: 'regle', id: regle });
   pushStep(set, (index) => displayStep({
     id: `${CHUTE}-${index}`, kind: CHUTE, worldOwner: true, icon: 'journal/chute', label: t('integrite.chute'), meta: { regleDuLieu: regle, ensevelis: victimes.map((c) => c.id) },
   }), ancreDuDeclencheur);

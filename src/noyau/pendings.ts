@@ -2295,6 +2295,8 @@ export interface CascadeStepMeta {
   saison?: SaisonDeMeteo['id'];
   /** Le temps de l'Étape dont l'étape joue l'épreuve (`etapeEpreuve`). EDOC 08 l.86 */
   temps?: Weather;
+  /** Le facteur environnemental de la bataille que joue l'étape. ADE II 08 l.315-316 */
+  alea?: string;
   /** La température (`weather.json › temperatures[]`) qui impose le Test d'Exposition de l'étape, dont un échec joue la
    *  suite (`appliquerLEchecDExposition`). EDOC 08 l.90, l.92 ; LDB 18 l.328 */
   temperature?: Id<'temperature'>;

@@ -235,6 +235,8 @@ const doc = document(
     // ── Bataille de masse (ADE II 8) ──
     assisted: z.boolean().optional(),
     requires: z.array(preparationDeBatailleSchema).optional(),
+    /** Seul qui porte une arme à lame (`bladed`) peut la tenter. ADE II 08 l.318 */
+    lame: z.literal(true).optional(),
     grantsFlag: z.string().optional(),
     /** Réservoir de modificateur d'armée CONSOMMÉ par le Test de cette Activité (miroir de
      *  `ActivityDef.testModFrom`) — Planification dépense `planningBonus` (ADE II 8 l.75/100). */
@@ -343,6 +345,7 @@ const doc = document(
     unavailableIfExtenue: { label: 'Indisponible si Exténué' },
     convoi: { label: 'Part du convoi', hint: 'Ce qu’une personne de ce poste couvre de la cargaison' },
     assisted: { label: 'Test à soutien', hint: 'Les assistants capables ajoutent un bonus au meneur du Test' },
+    lame: { label: 'Exige une lame' },
     requires: { label: 'Préparations requises', hint: 'Préparations à satisfaire avant de proposer l’Activité' },
     grantsFlag: {
       label: 'Préparation octroyée',

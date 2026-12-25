@@ -1213,6 +1213,7 @@ import { estDeFeu, typesDeLArme, typesDuSort } from '../engine/typesDeDegats';
 import { emitCombatEvent } from './combatEvents';
 import { peserLesBandes } from './deroute';
 import { jouerSurChacun, risquerLeLieu } from './integrite';
+import { maladresseDeLAlea } from './aleaDeBataille';
 import { courirDansLeNoir } from './tenebres';
 import { effectiveSize } from '../engine/size';
 import { offrirLaPoursuite, passerLOccasion, poursuivreLesFuyards } from './poursuiteDuCombat';
@@ -6064,6 +6065,8 @@ export function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arm
   const ignoree = maladresseIgnoree(get, set, porteur);
   if (ignoree) { journaliser(get, set, [ignoree], 'information', { actorId: porteur.id }); return false; }
   if (apresCoup && !apresCoup.suivant.maladresseDecidee && proposerDAnnulerLaMaladresse(get, set, porteur, arme, { ...apresCoup.suivant, depuis: apresCoup.temps, maladresseDecidee: true })) return true;
+  const deLAlea = maladresseDeLAlea(get(), porteur);
+  if (deLAlea) jouerSurChacun(get, set, [porteur], { kind: 'effet', effet: { type: 'ops', on: 'target', ops: deLAlea.ops } }, deLAlea.source); // ADE II 08 l.318
   if (estATirer(maladresse) && maladresse.tableau === 'oups' && maladresseAuPassage(get, set, porteur)) return false;
   return applyOups(get, set, porteur, arme, maladresse, new Map(), suivant) === MAIN_RENDUE;
 }
@@ -6094,7 +6097,7 @@ function maladresseAuPassage(get: Get, set: SetFn, porteur: Combatant): boolean 
   const { scene, catalogue } = get();
   const subie = scene && maladresseDuPassage(scene, porteur, catalogue);
   if (!subie) return false;
-  jouerSurChacun(get, set, [porteur], { kind: 'effet', effet: { type: 'ops', on: 'target', ops: subie.ops } }, subie.regle);
+  jouerSurChacun(get, set, [porteur], { kind: 'effet', effet: { type: 'ops', on: 'target', ops: subie.ops } }, { kind: 'regle', id: subie.regle });
   set(touchActors(get()));
   checkBattleOver(get, set);
   return true;
@@ -11992,6 +11995,12 @@ export function crochetDeLaTerreur(get: Get, set: SetFn): Required<Pick<OpsCtx, 
   };
 }
 
+/** Le sens du courant où se tient `corps`, d'une zone qui en a un (`BattleZone.courant`). ADE II 08 l.319 */
+const sensDuCourant = (battle: BattleState, scene: Scene, corps: Combatant, cat: Catalogue): (typeof DIR8_DELTA)[Dir8] | undefined => {
+  const courant = battle.zones?.find((z) => z.courant && zoneCovers(z, corps, scene, cat))?.courant;
+  return courant && DIR8_DELTA[courant];
+};
+
 /** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, est
  *  traînée vers lui, ou suit le cap que l'op fixe (`pushAway`, `poserLeRecul`). Hors grille, ou porté par la scène
  *  (`porteParLaScene`), rien ne bouge ni n'est heurté. LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465 ; TOS 19 l.60 */
@@ -12006,6 +12015,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       const auteur = ctx.caster?.pos;
       const sens = op.direction === 'versLePlusProche' ? sensDuPlusProche(battle, scene, corps, get().catalogue)
         : op.direction === 'lanceur' ? auteur && sensDepuis(corps.pos, auteur)
+        : op.direction === 'courant' ? sensDuCourant(battle, scene, corps, get().catalogue)
         : op.direction && op.direction !== 'auChoix' && op.direction !== 'auHasard' ? DIR8_DELTA[op.direction]
         : auteur && sensDepuis(auteur, corps.pos, echelleDe(scene));
       if (!sens) return immobile;
@@ -14251,13 +14261,17 @@ export function clearApproachMoves(c: Combatant | null | undefined): void {
 }
 
 /** Consomme les événements d'approche en attente de `c` : chacun rejoue `approachFearTrigger` sur SON
- *  déplacement complet (départ→arrivée de cet événement, la position courante ne décide pas). Consommés
+ *  déplacement complet (départ→arrivée de cet événement, la position courante ne décide pas), puis `onDeplacement` joue
+ *  une fois. ADE II 08 l.314, l.320. Consommés
  *  d'abord : jamais deux Tests pour le même déplacement. */
 export function sealApproachMoves(get: Get, set: SetFn, c: Combatant | null | undefined): void {
   const moves = c?.approachMoves;
   if (!c || !moves?.length) return;
   c.approachMoves = undefined;
   for (const m of moves) approachFearTrigger(get, set, c, m.from, m.to);
+  const lignes: EntreeDuJournal[] = [];
+  emitCombatEvent('onDeplacement', { get, set, battle: get().battle, self: c, sink: (entree) => lignes.push(entree) });
+  if (lignes.length) journaliser(get, set, lignes, undefined, { actorId: c.id });
 }
 
 /** `c` perd tout son élan par `regle` ; rend l'évènement du fait d'Avantage de la perte réelle. LDB 14 l.219 ; CRB 037 l.17 */

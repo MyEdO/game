@@ -68,11 +68,10 @@ import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
 import {
   entreeDeGeste,
-  entreeDeRefus,
   type RaisonDuRefus,
   entreeDeSansObjet,
 } from '../engine/journal';
-import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { jouerLeFlowDeLaCompagnie } from './combatEffects';
 import { avecLesDus } from './maladiesALaPorte';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { betesDeChasse, gibierAuxSites, sitesAUneJournee } from './recolte';
@@ -91,7 +90,6 @@ import { dayIndex } from '../engine/clock';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { SourceDuFait } from '../engine/journal';
-import type { Flow } from '../engine/flowCore';
 import { deferredUpkeepSteps } from './restFlow';
 import { nourrisDuJour, testDeFaim } from './upkeep';
 import { cranDuSoutien, effectiveSkillCharKey, soutienDe, type SupportDetail, type TestDesigne } from '../engine/skills';
@@ -580,17 +578,6 @@ export function etapeDeLEpreuve({ catalogue: cat }: { catalogue: Catalogue }, vo
     : [];
 }
 
-/** Joue le Flow `flow` du trajet sous le héros référent des `voyageurs`, pour toute sa compagnie, dans la séquence en
- *  cours ; le refus d'ouvrir s'écrit à l'étape. Sans voyageur vivant, rien ne se joue. EDOC 08 l.27, l.86 */
-function jouerLeFlowDuTrajet(get: Get, set: Set, voyageurs: VoyageursDuTrajet, flow: Flow, label: string): { applique: Applique } {
-  const referent = referentDesVoyageurs(get(), voyageurs);
-  if (!referent) return { applique: [] };
-  const porteur = { heroId: referent.id, pourSaCompagnie: true } as const;
-  const refus = refusDOuvrirLeFlow(get(), flow, porteur.heroId);
-  if (!refus) jouerFlowEntier(runFlow(get, set, flow, label, porteur));
-  return { applique: refus ? [entreeDeRefus(refus)] : [] };
-}
-
 /** Le Test d'EXPOSITION des `heros` sous la température de la Météo de l'Étape `stage`, à l'adresse `id`, l'abri du
  *  groupe fourni ou non (`abri`) : la fabrique commune, sur la route d'Étape ; rien sans température qui expose.
  *  EDOC 08 l.90 ; LDB 18 l.326-334 */
@@ -891,7 +878,7 @@ export const TABLES = {
     etapeEpreuve: (get, set, step) => {
       const temps = garanti(step.meta?.temps, step.id, 'temps de l’Étape') as Weather;
       const { epreuve, label } = weatherCondition(temps, get().catalogue);
-      return jouerLeFlowDuTrajet(get, set, voyageursDuMeta(step.meta), garanti(epreuve, temps, 'épreuve de traversée'), label);
+      return jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), voyageursDuMeta(step.meta)), garanti(epreuve, temps, 'épreuve de traversée'), label);
     },
     /** EDOC 08 l.161, l.182-233 ; EDOC 09 l.5 ; Lustria 83 l.56, l.60, l.80, l.108 ; LSS 37 l.5 */
     etapeBilan: (get, set, step) => {
@@ -975,14 +962,14 @@ export const TABLES = {
       const voyageurs = voyageursDuMeta(step.meta);
       const plan = garanti(trajetDEtape(get(), voyageurs), 'etapeOrientation', 'trajet en cours');
       const { orientation } = profilDeVoyageDeLaRoute(get().worldMap, plan.routeId, get().catalogue);
-      return jouerLeFlowDuTrajet(get, set, voyageurs, garanti(orientation, plan.routeId, 'Test au départ du profil de voyage'), t('step.stageOrientation'));
+      return jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), voyageurs), garanti(orientation, plan.routeId, 'Test au départ du profil de voyage'), t('step.stageOrientation'));
     },
     /** Lustria 83 l.56, l.60 */
     etapeSuiteDuTemps: (get, set, step) => {
       const voyageurs = voyageursDuMeta(step.meta);
       const stage = garanti(trajetDEtape(get(), voyageurs)?.stage, step.id, 'Étape en cours');
       const { consequence, label } = weatherCondition(stage.weather, get().catalogue);
-      return jouerLeFlowDuTrajet(get, set, voyageurs, garanti(consequence, stage.weather, 'suite du temps à l’Étape'), dataLabel(label));
+      return jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), voyageurs), garanti(consequence, stage.weather, 'suite du temps à l’Étape'), dataLabel(label));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;
