@@ -9,7 +9,6 @@ import {
   termeBonusDe,
   difficultySchema,
   enumNomme,
-  maxiDuBonusParSpecialisation,
   maxiParSpecialisation,
   maxiSortsDuDomaine,
 } from '../grammaire/valeurs';
@@ -121,8 +120,12 @@ const doc = document(
   'talents',
   famille,
   {
-    max: z.union([nommerNoeud(z.number(), { label: 'nombre' }), termeBonusDe, maxiParSpecialisation, maxiDuBonusParSpecialisation, maxiSortsDuDomaine]).nullable(),
+    max: z.union([nommerNoeud(z.number(), { label: 'nombre' }), termeBonusDe, maxiParSpecialisation, maxiSortsDuDomaine]).nullable(),
     test: talentTestSchema.nullable(),
+    /** DPG 21 l.37 */
+    races: refs('race').optional(),
+    /** DPG 32 l.17 */
+    secretDuMetier: z.literal(true).optional(),
     editionExclusive: z.literal(true).optional(),
     specs: specsSchema.optional(),
     size: sizeCategorySchema.optional(),
@@ -172,6 +175,8 @@ const doc = document(
     max: { label: 'Maximum', hint: 'Nombre maximum d’achats du Talent' },
     test: { label: 'Test associé', hint: 'Compétence/Caractéristique/spécialisation dont le Talent modifie le jet' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source propose ce Talent en Apprentissage.' },
+    races: { label: 'Races', hint: 'Seules ces races l’apprennent ; vide : toutes' },
+    secretDuMetier: { label: 'Secret du métier', hint: 'Un tuteur ne l’enseigne qu’à qui porte ou a porté une Carrière qui l’ouvre' },
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
     size: { label: 'Taille requise' },
     rachat: { label: 'PX pour s’en défaire', hint: 'Absent : le Talent ne se quitte pas' },

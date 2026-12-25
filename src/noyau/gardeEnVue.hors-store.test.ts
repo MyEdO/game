@@ -24,9 +24,9 @@ it('les hommes, les chefs et les travaux d’un lieu se lisent au registre ; un 
   const s = o.partie.etat();
   expect(gardeEnVue(s, A)).toMatchObject({
     postes: [{ poste: 'garnison', hommes: 7, auTravail: 3, morts: 0, refuse: false, chef: 'Greta' }, { poste: 'guet', hommes: 4, auTravail: 0 }, { poste: 'milice', hommes: 80 }],
-    travaux: [{ faites: 0, journees: 150 }], humeurs: [],
+    travaux: [{ faites: 0, journees: 150 }], jauges: [],
   });
-  expect(gardeEnVue(s, B)).toEqual({ postes: [], travaux: [], humeurs: [] });
+  expect(gardeEnVue(s, B)).toEqual({ postes: [], travaux: [], jauges: [] });
   const faits = domainesDeLaPartie(s).find((d) => d.id === A)!.faits;
   expect(faits).toContainEqual({ libelle: 'Garnison', valeur: '7 hommes, 3 aux travaux, chef : Greta' });
   expect(faits).toContainEqual({ libelle: 'Remplir les douves', valeur: '0 / 150 journées' });

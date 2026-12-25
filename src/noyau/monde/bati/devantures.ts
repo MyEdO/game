@@ -404,9 +404,9 @@ export function devantures(atelier: AtelierDeBati): Devantures {
         continue;
       }
       if (len < 2.74) continue;
-      if (!onglets && len > (militaire ? 2.74 : 3.1)) detail.verge(len, comble.profil([u, v], [U, V]), h, color, seed,
+      if (!onglets && !maison.couronne && len > (militaire ? 2.74 : 3.1)) detail.verge(len, comble.profil([u, v], [U, V]), h, color, seed,
         militaire ? 0.46 : 0.823, maison.sansFenetres || maison.fenetresManuelles, militaire, maison.fenetres);
-      if (compose) continue;
+      if (compose || maison.parement) continue;
       if (len > 4.5 && floors > 1 && enRue && baie.has(j) && !maison.sansFenetres) {
         travees();
         continue;

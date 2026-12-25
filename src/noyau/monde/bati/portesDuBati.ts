@@ -24,7 +24,9 @@ export interface PorteDuBati {
   gondADroite?: true;
   versDehors?: true;
   ouverteAuDepart?: true;
+  /** De combien se lève le pied d'une herse, et ce que sa hauteur perd quand ses panneaux se replient l'un derrière l'autre. */
   leveeM?: number;
+  repliM?: number;
   /** La cote du seuil et l'épaisseur du mur d'une porte du dedans (`portesDuDedans`). */
   baseM?: number;
   epaisseurM?: number;

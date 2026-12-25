@@ -93,6 +93,23 @@ export interface AtelierDeBati {
   readonly feux: readonly FeuDuBati[];
 }
 
+/** L'atelier `a` dont chaque surface passe par `retoucher`, qui rend sa matière et sa couleur. */
+export function retoucherLesSurfaces(a: AtelierDeBati, retoucher: (mat: string | undefined, c: number) => [string | undefined, number]): AtelierDeBati {
+  const sur = (mat: string, c: number) => retoucher(mat, c) as [string, number];
+  return {
+    ...a,
+    face: (mat, c, ...reste) => a.face(...sur(mat, c), ...reste),
+    panel: (mat, c, ...reste) => a.panel(...sur(mat, c), ...reste),
+    cyl: (x, y, z, r, h, mat, c, ...reste) => a.cyl(x, y, z, r, h, ...sur(mat, c), ...reste),
+    box: (x, y, z, w, h, d, mat, c, ...reste) => c === undefined ? a.box(x, y, z, w, h, d, mat) : a.box(x, y, z, w, h, d, ...retoucher(mat, c), ...reste),
+  };
+}
+
+const PIERRES_A_LISSER = new Set(['stone', 'brick', 'fieldstone', 'ashlar']);
+/** L'atelier d'une maçonnerie au parement `parement`. */
+export const parer = (a: AtelierDeBati, parement: 'lisse' | undefined) =>
+  parement ? retoucherLesSurfaces(a, (mat, c) => [mat && PIERRES_A_LISSER.has(mat) ? 'platre' : mat, c]) : a;
+
 // three r180, `SRGBToLinear`, `LinearToSRGB` et `Color.getHex` (three.core.min.js)
 export const versLineaire = (c: number) => (c < 0.04045 ? 0.0773993808 * c : Math.pow(0.9478672986 * c + 0.0521327014, 2.4));
 const versSrgb = (c: number) => (c < 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 0.41666) - 0.055);

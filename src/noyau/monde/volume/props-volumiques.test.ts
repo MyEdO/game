@@ -255,6 +255,8 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'torche-plantee', 'paletuvier', 'nid-de-rapace', 'mais',
       // #7553 — les décors qui manquaient aux plateaux du duché d'Ubersreik.
       'chevalement-de-mine', 'wagonnet-de-mine', 'tas-de-charbon', 'gibier-pendu', 'affut-de-chasse',
+      // MyEdO/game#7464 : l'Enclume du Destin, au corps de l'enclume.
+      'enclume-du-destin',
       // #7260 — la nef du Grand Temple de Sigmar, à Ubersreik.
       'pilier-de-nef',
       // #7260 — les boutiques d'Ubersreik.
@@ -294,6 +296,24 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     'charrette-chargee': { ns: [2, 1], eo: [1, 2] },
     'etal-nappe': { ns: [1, 1], eo: [1, 1] },
     'maison-longue-sur-pilotis': { ns: [3, 2], eo: [2, 3] },
+    // #7264, #7374 — le mobilier des forteresses d'Ubersreik.
+    ...tableTotale([
+      'buffet-a-la-carafe', 'vitre-percee', 'caque-de-brochets', 'pile-de-boulets', 'barils-de-poudre', 'ratelier-de-hallebardes', 'harnais-de-la-reiksgard',
+      'table-aux-soldats-de-plomb', 'table-a-dessin', 'banniere-d-altdorf', 'trophee-de-cerf', 'lit-de-dispensaire', 'table-de-chirurgien', 'pupitre-de-copiste',
+      'globe-celeste', 'lunette-astronomique', 'rayonnage-a-linge', 'lit-de-camp', 'vases-du-cathay', 'gravure-1', 'gravure-2', 'gravure-3', 'gravure-4',
+      'gravure-5', 'gravure-6', 'gravure-7', 'benitier-de-pierre', 'graffitis-orques',
+    ], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale([
+      'table-du-caporal', 'tapis-au-verre-brise', 'treuil-a-contrepoids', 'piece-en-revision', 'ratelier-d-arbaletes', 'corne-a-soufflet', 'bannieres-arrachees',
+      'trone-ducal', 'table-de-siege', 'carte-au-mur', 'malles-et-draps', 'coffre-des-taxes', 'grande-bibliotheque', 'puits-d-oubliette', 'chevalet-de-question',
+      'baignoire-au-drap', 'paravent-du-cathay', 'lit-lune-du-cathay', 'table-basse-laquee', 'tableau-de-la-main-pourpre', 'statue-de-saint-arnold',
+      'travee-de-lecture', 'chaire-a-precher', 'banc-a-la-comete', 'autel-de-saint-arnold', 'cachette-de-wendelin',
+    ], () => ({ ns: [2, 1], eo: [1, 2] })),
+    'cheminee-monumentale': { ns: [3, 1], eo: [1, 3] },
+    'clavecin': { ns: [1, 2], eo: [2, 1] },
+    ...tableTotale([
+      'lit-a-baldaquin', 'estrade-des-musiciens',
+    ], () => ({ ns: [2, 2], eo: [2, 2] })),
   };
 
   it('la liste des empreintes attendues couvre EXACTEMENT le catalogue des recettes', () => {

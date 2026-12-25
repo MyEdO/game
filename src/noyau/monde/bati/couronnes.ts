@@ -1,11 +1,11 @@
-/** LA TÊTE D'UNE TOUR : chemin de ronde crénelé sur mâchicoulis, hourd de bois ou tête de pierre sous un toit évasé, en encorbellement
+/** LA TÊTE D'UNE TOUR : chemin de ronde crénelé sur mâchicoulis, haut parapet à peine crénelé, hourd de bois ou tête de pierre sous un toit évasé, en encorbellement
  *  du mur ; et le TALUS de son pied. Guide VF, vue générale d'Ubersreik et porte de la ville. MyEdO/game#7264 */
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import type { MaisonMarchande } from './comble';
 import { couleur, type Plan } from './lot';
 
 /** L'encorbellement (m) d'une tête, et le débord du toit évasé. */
-const DEBORD_M = { machicoulis: 0.55, hourd: 0.8, poivriere: 0.5 } as const, EGOUT_M = 0.4;
+const DEBORD_M = { machicoulis: 0.55, hourd: 0.8, poivriere: 0.5, parapet: 0.18 } as const, EGOUT_M = 0.4;
 /** Ce que le toit évasé couvre (m) de la flèche, depuis le haut du mur. */
 const EVASEMENT_M = 2.6;
 const BOIS = 0x5b4634, JOUR = 0x17130f;
@@ -79,9 +79,9 @@ export function couronner(atelier: AtelierDeBati, maison: MaisonMarchande, { x, 
       pan('stone', pierre, bord, h - 0.2, bord, h + 1.35);
       pan('roof', couleur(maison.couleurDuToit), egout, h + 1.05, fleche, h + rise * part);
     } else {
-      const nu = ecarter(ring, debord - 0.35);
-      pan('stone', patine(pierre, 0.7), ring, h - 0.5, bord, h - 0.5);
-      pan('stone', pierre, bord, h - 0.5, bord, h + 0.75);
+      const nu = ecarter(ring, debord - 0.35), pied = couronne === 'parapet' ? h - 0.75 : h - 0.5;
+      pan('stone', patine(pierre, 0.7), ring, pied, bord, pied);
+      pan('stone', pierre, bord, pied, bord, h + 0.75);
       pan('stone', patine(pierre, 1.15), bord, h + 0.75, nu, h + 0.75);
       pan('stone', pierre, nu, h, nu, h + 0.75);
       pan('stone', patine(pierre, 0.8), ring, h, nu, h);
@@ -102,6 +102,9 @@ export function couronner(atelier: AtelierDeBati, maison: MaisonMarchande, { x, 
     } else if (couronne === 'poivriere') {
       semer(1.7, (u) => atelier.panel('flat', JOUR, u, h + 0.05, debord + 0.02, 0.2, 0.9));
       atelier.box(0, h - 0.2, debord + 0.03, longueur + 0.1, 0.2, 0.14, 'stone', patine(pierre, 1.15));
+    } else if (couronne === 'parapet') {
+      semer(1.7, (u, l) => atelier.box(u, h + 0.89, debord - 0.175, l * 0.74, 0.28, 0.35, 'stone', patine(pierre, 1.1)));
+      atelier.box(0, h - 0.75, debord + 0.01, longueur + 0.06, 0.14, 0.1, 'stone', patine(pierre, 0.8));
     } else {
       semer(1.05, (u) => atelier.box(u, h - 0.9, debord / 2, 0.34, 0.8, debord, 'stone', patine(pierre, 0.85)));
       semer(1.45, (u, l) => atelier.box(u, h + 1.15, debord - 0.175, l * 0.58, 0.8, 0.35, 'stone', patine(pierre, 1.1)));

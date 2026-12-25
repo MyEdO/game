@@ -126,6 +126,8 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   metiers: 'specSrc.metier',
   lieuxDeLaCarte: 'specSrc.lieu',
   creatures: 'specSrc.creature',
+  runes: 'specSrc.rune',
+  runesMajeures: 'specSrc.runeMajeure',
 };
 
 /** Le nom de ce que désigne la source de spécialisations `src` (« Potion »). */
@@ -482,7 +484,7 @@ export function hasClimbFullSpeed(traits: TraitList | undefined, cat: Catalogue 
   return traitCapability(traits, 'climbFullSpeed', cat);
 }
 
-/** Rampant (MSRC 15 l.171) : « Elle ne peut pas réaliser d'Action de Course. » Capacité NON exprimable
+/** Rampant (MSRC 15 l.182) : « Elle ne peut pas réaliser d'Action de Course. » Capacité NON exprimable
  *  en GameOp → drapeau `capabilities.noRun`, interrogé par `runMultiplier` et `refusSansCourse` (noyau). */
 export function hasNoRun(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.noRun);

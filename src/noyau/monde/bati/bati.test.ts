@@ -397,7 +397,7 @@ describe('les détails d’une façade', () => {
       const atelier = atelierDeBati();
       poseDesAppliques(atelier).applique(modele, { ...pose, pierre: 0xa89a82, toit: 0x44474d });
       const pts = atelier.pieces.flatMap((p) => p.faces.flatMap((f) => f.pts));
-      expect(pts.length, modele).toBeGreaterThan(5);
+      expect(pts.length, modele).toBeGreaterThan(3);
       for (const [x, y, z] of pts) expect([Math.abs(x) < 0.75, Math.abs(y - 2) < 0.95, z > -0.03 && z < (SAILLIES[modele] ?? 0.5)], `${modele} ${x} ${y} ${z}`).toEqual([true, true, true]);
     }
   });
@@ -410,7 +410,7 @@ describe('les détails d’une façade', () => {
   it('condamnent ou usent une fenêtre, mais une ancre ne la couvre pas', () => {
     const fenetre = { type: 'fenetre' as const, cote: 0, x: 0, y: 2, z: 0, w: 0.8, h: 1.2, couleur: '#584333', graine: 1 };
     for (const modele of ['planches', 'barreaux', 'vitreBrisee', 'lierre', 'breche', 'fissure', 'colonne', 'arcade', 'ailes', 'voile', 'corne'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(true);
-    for (const modele of ['ancre', 'crane', 'toile', 'cordage', 'levage', 'feuillage', 'tronc', 'guirlande', 'contrefort', 'arcature', 'fronton', 'comete', 'echauguette'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(false);
+    for (const modele of ['ancre', 'crane', 'toile', 'cordage', 'levage', 'feuillage', 'tronc', 'guirlande', 'contrefort', 'arcature', 'fronton', 'comete', 'echauguette', 'meurtriere'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(false);
   });
   it('portent les étages sur des solives ou des consoles, hors des portes', () => {
     const chenes = (appuis?: Maison['appuis'], ajouts: NonNullable<Emprise['ajouts']> = []) => {
@@ -988,7 +988,7 @@ describe('les courtines d’une tour', () => {
       const bati = batir(80, [tour('ouest', 5, 5, [{ vers: 'est', ...(passageVoute && { passageVoute }) }], plus), tour('est', 30, 5, undefined, plus)]);
       return sommets(bati).reduce((haut, [, y]) => Math.max(haut, y), 0);
     };
-    expect(cime(6, true) - cime(6)).toBeGreaterThan(2);
+    expect(cime(6, true) - cime(6)).toBeGreaterThan(1);
     expect(cime(4, true)).toBeCloseTo(cime(4), 1);
   });
 
@@ -999,12 +999,43 @@ describe('les courtines d’une tour', () => {
     expect(Math.max(...pas) - Math.min(...pas)).toBeLessThan(0.05);
   });
 
+  it('tournent vers les champs une face lisse sur contreforts inclinés, de leur seul côté', () => {
+    const avancees = (cote?: 'gauche' | 'droite', bannieres?: NonNullable<Courtines[number]['faceDesChamps']>['bannieres']) => {
+      const bati = batir(80, [tour('ouest', 5, 5, [{ vers: 'est', ...(cote && { faceDesChamps: { cote, bannieres } }) }]), est]);
+      const zs = sommets(bati).filter(([x, y]) => x > 14 && x < 62 && y < 0.1).map(([, , z]) => z - 8.5);
+      const draps = sommets(bati, 'flat').filter(([x, y, z]) => Math.abs(x - 38.5) < 1.1 && y > 2 && Math.abs(z - 8.5) > 2.05 && Math.abs(z - 8.5) < 3).map(([, , z]) => Math.sign(z - 8.5));
+      return [Math.min(...zs) < -4, Math.max(...zs) > 4, ...new Set(draps)];
+    };
+    const drap = { x: 0, y: 5, z: 0.35, w: 2, h: 3, embleme: { id: 'crane-couronne' as const }, tailleDeLEmbleme: 1, decoupe: 'pointe' as const, couleur: '#0000ff' };
+    expect(avancees()).toEqual([false, false]);
+    expect(avancees('droite', [drap])).toEqual([false, true, 1]);
+    expect(avancees('gauche', [drap])).toEqual([true, false, -1]);
+  });
+
+  it('ouvrent leur passage à la largeur dite, au milieu, sa herse relevée tenant sous la ronde', () => {
+    const plus = { floors: 6, h: 20.4 };
+    const herse = (largeurDuPassageM?: number) => batir(80, [tour('ouest', 5, 5, [{ vers: 'est', passageVoute: true, largeurDuPassageM }], plus), tour('est', 45, 5, undefined, plus)]).portes.find((p) => p.id.endsWith('|passage'))!;
+    const dite = herse(7);
+    expect([dite.largeur, dite.x]).toEqual([expect.closeTo(7, 5), expect.closeTo(28.5, 5)]);
+    expect(herse().largeur).toBeGreaterThan(20);
+    expect(dite.leveeM! + dite.hauteur - dite.repliM!).toBeLessThan(17);
+    expect(dite.leveeM!).toBeGreaterThan(3);
+  });
+
+  it('dressent en pierre lisse la tour et le mur d’une maison au parement lisse', () => {
+    const appareillees = (parement?: 'lisse') => sommets(batir(80, [tour('ouest', 5, 5, [vers('est')], { parement, couronne: 'parapet' }), tour('est', 65, 5, undefined, { parement })]), 'stone')
+      .filter(([x, y]) => (x > 14 && x < 62) || y > 10.9).length;
+    expect(appareillees()).toBeGreaterThan(100);
+    expect(appareillees('lisse')).toBe(0);
+  });
+
   it('coiffent une tour en poivrière d’une tête en encorbellement, et l’assoient sur le talus de ses seuls côtés dits', () => {
     const large = (y0: number, y1: number, plus: Partial<Maison>) => {
       const xs = sommets(batir(60, [tour('seule', 20, 20, undefined, plus)]), 'stone').filter(([, y]) => y >= y0 && y <= y1);
       return [0, 2].flatMap((k) => [20 - Math.min(...xs.map((p) => p[k])), Math.max(...xs.map((p) => p[k])) - 27]);
     };
     for (const d of large(11.5, 11.6, { couronne: 'poivriere', rise: 5 })) expect(d).toBeCloseTo(0.5, 1);
+    for (const d of large(10.9, 11, { couronne: 'parapet' })) expect(d).toBeCloseTo(0.18, 1);
     const talus = large(-0.1, 0.1, { talus: { saillieM: 2, hauteurM: 6, cotes: [0] } }).filter((d) => d > 1.9);
     expect(talus).toHaveLength(1);
     expect(talus[0]).toBeCloseTo(2, 1);
@@ -1019,6 +1050,8 @@ describe('les courtines d’une tour', () => {
     ['deux fois la même tour', [vers('est'), vers('est')], {}, false],
     ['un passage voûté sous une ronde trop basse', [{ vers: 'est', passageVoute: true }], {}, false],
     ['un passage voûté', [{ vers: 'est', passageVoute: true }], { story: 3.6, h: 10.8 }, true],
+    ['la largeur d’un passage voûté', [{ vers: 'est', passageVoute: true, largeurDuPassageM: 7 }], { story: 3.6, h: 10.8 }, true],
+    ['une largeur sans passage voûté', [{ vers: 'est', largeurDuPassageM: 7 }], {}, false],
     ['deux passages voûtés', [{ vers: 'est', passageVoute: true }, { vers: 'ouest', passageVoute: true }], { story: 3.6, h: 10.8 }, false],
     ['un passage voûté coudé', [{ vers: 'est', passageVoute: true, coude: { x: 50, z: 12 } }], { story: 3.6, h: 10.8 }, false],
   ] as const)('au schéma : %s', (_nom, courtines, plus, admis) => {

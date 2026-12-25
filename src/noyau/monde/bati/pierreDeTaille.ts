@@ -3,7 +3,7 @@
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 
 const { PI, sin, cos, max, round } = Math, DEUX = [-1, 1] as const;
-const OR = 0xc89849, OR_CLAIR = 0xe6c06e, OR_SOMBRE = 0x7a5122;
+const OR = 0xc89849, OR_CLAIR = 0xe6c06e, OR_SOMBRE = 0x7a5122, JOUR = 0x17130f;
 /** Où se pose un ouvrage : son centre, son nu, sa largeur et sa hauteur. */
 export interface PlaceAuMur { x: number; y: number; z: number; w: number; h: number }
 /** Un ouvrage, la teinte de sa pierre et celle du toit de la maison. */
@@ -119,6 +119,10 @@ export function tailleDePierre({ box, cyl, face, rod, sculpture }: AtelierDeBati
         }
       }
       box(x, haut + corniche / 2, z + p / 2 + 0.1, w, corniche, p + 0.2, 'ashlar', claire);
+    },
+    /** Une meurtrière, une fente noire à fleur de mur. */
+    meurtriere({ x, y, z, w, h }: OuvrageDePierre) {
+      face('flat', JOUR, [[x - w / 2, y - h / 2, z + 0.02], [x + w / 2, y - h / 2, z + 0.02], [x + w / 2, y + h / 2, z + 0.02], [x - w / 2, y + h / 2, z + 0.02]]);
     },
     /** Une échauguette : son cul-de-lampe, son fût percé de fentes, ses corbeaux et sa flèche. */
     echauguette({ x, y, z, w, h, pierre, toit }: OuvrageDePierre) {

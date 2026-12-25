@@ -23,7 +23,7 @@ export function jouerLesOpsDuTour(get: Get, set: SetFn, { heros, label, ops, det
 
 /** Joue les ops de l'étape `step` (`jouerLesOpsDuTour`) sur son héros, leur suite confiée à cette étape ; rien pour un héros
  *  mort, détenu ou libéré depuis. */
-export function appliquerLesOpsDuTour(get: Get, set: SetFn, step: CascadeStep): void {
+export function applyOpsDuTour(get: Get, set: SetFn, step: CascadeStep): void {
   const place = placeDuHeros(get(), garanti(step.actorId, step.id, 'héros des ops du tour'));
   if (!place || (place.ou === 'geole') !== (step.meta?.detenu === true) || place.heros.dead) return;
   const ops = garanti(opsDeLEtape(step), step.id, 'ops du tour');

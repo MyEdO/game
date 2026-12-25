@@ -16,16 +16,34 @@ import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { chaosAlignSchema, mutationKindSchema } from './valeurs';
-import { idDe, memeSpecialisation, pick, ref, refOuSpec, refs, specRef, tirageSurTable, unionDeFormes, type RefASpecialisation, type TypeEntite } from './ref';
+import {
+  idDe,
+  memeSpecialisation,
+  pick,
+  ref,
+  refOuSpec,
+  refs,
+  tirageSurTable,
+  unionDeFormes,
+  type Id,
+  type RefASpecialisation,
+  type TypeEntite,
+  specRef,
+} from './ref';
 
 /** LDB 05 l.484, l.514-531 */
 const tirage = tirageSurTable(ref(idDe('talentsAleatoires', undefined, { nue: true })));
 export type TirageDeTalents = z.output<typeof tirage>;
 
 /** Emplacement d'avancement de `type`. `connueDuMaitre` : son choix libre se borne aux spécialisations que connaît le
- *  maître du porteur. ADE3 72 l.35 */
+ *  maître du porteur. `formes` : chacune des spécialisations se borne aux runes de ces formes. ADE3 72 l.35 ;
+ *  DPG 21 l.147-173 */
 export function avancement<T extends TypeEntite>(type: T, options: readonly z.ZodType<TirageDeTalents>[] = []) {
-  const reference: z.ZodType<Pick<RefASpecialisation & { connueDuMaitre?: true }, keyof RefASpecialisation | 'connueDuMaitre'>> = refOuSpec(type, { connueDuMaitre: nommerNoeud(z.literal(true).optional(), { nom: 'connue du maître' }) }, 'specOuChoixFacultatifs')
+  const reference: z.ZodType<Pick<RefASpecialisation & { connueDuMaitre?: true; formes?: Id<'artefact'>[] }, keyof RefASpecialisation | 'connueDuMaitre' | 'formes'>> = refOuSpec(type, {
+    connueDuMaitre: nommerNoeud(z.literal(true).optional(), { nom: 'connue du maître' }),
+    formes: nommerNoeud(refs('artefact', { min: 1 }).optional(), { nom: 'formes de rune' }),
+  }, 'specOuChoixFacultatifs')
+    .refine((r) => !r.formes || r.choix === 'toutes', { path: ['formes'], error: '`formes` exige `choix: "toutes"` : il borne ces spécialisations aux runes des formes nommées.' })
     .refine((r) => !r.connueDuMaitre || r.choix === true, { path: ['connueDuMaitre'], error: '`connueDuMaitre` exige `choix: true` : il borne un choix libre aux spécialisations que connaît le maître.' });
   return unionDeFormes([reference, pick(type, options), ...options]);
 }

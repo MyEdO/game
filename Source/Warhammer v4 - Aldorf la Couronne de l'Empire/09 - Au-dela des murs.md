@@ -22,8 +22,9 @@ Le donjon emploie un petit nombre de vrais gardiens. Le gouverneur van Zandt fai
 
 # DÉFENSE D'ENTRER
 
-- Des chaînes d'argent ornent les murs d'une pièce spéciale. Elle est utilisée pour les prisonniers soupçonnés d'être plus qu'humains : des sorciers, des Enfants d'Ulric, et des vampires. Si un Personnage découvre cette cellule, il pourrait se faire des amis hétéroclites et puissants : avec tous les dangers et les opportunités que cela implique.
+- En tant que forteresse, le Donjon Mundsen a des siècles de retard, avec ses murs plats particulièrement vulnérables aux barrages d'artillerie. C'était une geôle très appréciée pendant l'Âge des guerres, et elle est toujours équipée de chambres de tortures et d'oubliettes. Beaucoup de gens sont persuadés que les fantômes des otages nobles assassinés par Didrick l'Injuste hantent le donjon.
 
+- Des chaînes d'argent ornent les murs d'une pièce spéciale. Elle est utilisée pour les prisonniers soupçonnés d'être plus qu'humains : des sorciers, des Enfants d'Ulric, et des vampires. Si un Personnage découvre cette cellule, il pourrait se faire des amis hétéroclites et puissants : avec tous les dangers et les opportunités que cela implique.
 
 # <span id="page-209-0" data-folio="207"></span>**Le Tombeau de Brustellin**
 
@@ -53,7 +54,6 @@ Le gouvernement ne le nie pas : des interrogations et des assassinats sont organ
 - Le champ d'artillerie est orienté de telle sorte que les visiteurs de Nuln ne peuvent que le voir quand ils arrivent à Altdorf. (On dit partout que ce n'est pas un accident ; les diplomates de Nuln ricanent et se demandent qui Karl Franz croit impressionner comme ça.) La catastrophe provoquée par le tir raté d'une arme expérimentale éveille des soupçons : d'après la rumeur, des agents secrets de la Grande Comtesse von Liebwitz ont commis un acte de sabotage.
 - Les agents du clan Skryre de Sous-Altdorf cherchent à rétroconcevoir de la technologie humaine. Les agents du clan Eshin prétendent être les seuls à pouvoir acquérir des prototypes sans se faire prendre. Les agents du clan Skryre, qui n'ont pas envie de payer le prix exorbitant qu'ils demandent pour leurs services, se rendent la nuit sur le champ d'artillerie pour récupérer des fusées et autres projectiles. Les agents du clan Eshin, qui n'apprécient pas d'être ainsi écartés, ont l'intention de les suivre pour leur donner une leçon.
 
-
 # <span id="page-210-0" data-folio="208"></span>**L'Argilière**
 
 On trouve de grandes fosses le long du Reik, en amont et en aval de sa confluence avec le Talabec. C'est là que sont extraites les grandes quantités d'argile vendues sous forme de blocs aux potiers d'Altdorf. L'argile récoltée au sud d'Altdorf est rouge et haut de gamme. Les dépôts de limon au nord de la confluence rendent l'argile plus sombre et plus grossière.
@@ -82,6 +82,8 @@ Il faut une personnalité forte pour se faire respecter de dresseurs de demigrif
 Josef, qui est un sigmarite dévoué et un grand amateur d'armes à feu, a connu quelques conflits avec le commandant des Chevaliers des Loups Blancs d'Altdorf. Ceux-ci possèdent d'ailleurs leurs propres enclos à demigriffons, placés sous la direction de Karol Aalen, une Middenlander de renom. Karol et Josef se détestent de tout leur cœur, et n'hésitent pas à répandre les rumeurs les plus horribles les unes que les autres sur leurs défauts respectifs.
 
 ### ON NE FAIT PAS D'OMELETTE…
+
+- Les demigriffons sont très prisés, et les ordres de chevaliers d'Altdorf financent des chasses pour localiser leurs nids et capturer de jeunes spécimens dans la forêt de Reikwald. Les Personnages capables de capturer des jeunes peuvent s'attendre à être généreusement récompensés ; attention cependant aux parents, des animaux féroces et sans peur, prêts à tout pour défendre leur progéniture.
 
 ### PAS TROP CUIT
 

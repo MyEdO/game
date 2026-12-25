@@ -31,6 +31,18 @@ export const conduiteDeChefSchema = enumNomme({
 });
 export type ConduiteDeChef = z.output<typeof conduiteDeChefSchema>;
 
+/** Ce que la guerre fait d'un lieu à ce palier du pays qui l'entoure (`noyau/paysDuLieu.ts`). MSRC 13 l.52-60 ; EERC 107 l.13 ; MyEdO/game#7713 */
+export const effetsDuPaysSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  richesse: z.number().int().min(0),
+  habitants: z.number().int().min(0).max(100),
+  prix: z.number().int().min(0),
+}), {
+  richesse: { label: 'Richesse perdue', hint: 'En indices ; elle garde au moins 1' },
+  habitants: { label: 'Habitants restés', hint: 'En pour cent : ils paient l’impôt et donnent des recrues, les autres se réfugient ailleurs' },
+  prix: { label: 'Hausse des prix d’achat', hint: 'En pour cent' },
+}), { raison: 'ce que la guerre fait d’un lieu : seul le palier d’une jauge de pays le dit', ticket: 7713 });
+export type EffetsDuPays = z.output<typeof effetsDuPaysSchema>;
+
 export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(proseAdressable(z.strictObject({
   ...plageOuverteSchema.shape,
   id: z.string().min(1),
@@ -40,6 +52,7 @@ export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(proseAdressab
   parAge: listeSansCle(z.array(passifsDeLAgeSchema).min(2)).optional(),
   conduite: conduiteDeChefSchema.optional(),
   attitude: attitudeSchema.optional(),
+  pays: effetsDuPaysSchema.optional(),
   source: sourceRefSchema.optional(),
   ...champAdapteDe(),
 }), { type: 'jauges', exigeProse: true }).superRefine((p, ctx) => {
@@ -55,6 +68,7 @@ export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(proseAdressab
   parAge: { label: 'Effets passifs selon l’âge' },
   conduite: { label: 'Conduite du chef' },
   attitude: { label: 'Attitude entre factions' },
+  pays: { label: 'Ce que la guerre fait du lieu' },
   source: { label: 'Source' },
   ...META_ADAPTE_DE,
 }), { raison: 'l’effet passif d’une jauge selon son score : seul le catalogue des jauges (`jauges.json`) déclare des paliers', ticket: 7488 });

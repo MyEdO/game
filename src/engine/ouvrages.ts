@@ -1,16 +1,18 @@
 /**
  * Les OUVRAGES qu'un héros mène d'un interlude à l'autre (`Combatant.ouvrages`, `activities.json › ouvrage`) : leur
- * cote, leurs options et leur nom. LDB 23 l.76-102 ; CRB 048 l.98-127 ; LSS 42 l.15-73
+ * cote, leurs options, les runes qui se gravent et leur nom. LDB 23 l.76-102 ; CRB 048 l.98-127 ; LSS 42 l.15-73 ; DPG 33 l.7-19
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { libelleDeSpecSource } from '../data/schemas/catalogue/libelles';
-import type { BaremeDArtisanat, OuvrageFixe, ValeurDOption } from '../data/schemas/grammaire/ouvrage';
+import { poolDeSpecs } from '../data/schemas/catalogue/ids';
+import { libelleDeSpecSource, qualityRefLabel, refLabel } from '../data/schemas/catalogue/libelles';
+import type { BaremeDArtisanat, OuvrageDeRune, OuvrageFixe, ValeurDOption } from '../data/schemas/grammaire/ouvrage';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
 import type { ActivityDef } from './activities';
-import type { OuvrageEnCours } from './types';
+import type { Combatant, Difficulty, ObjetOuvre, OuvrageEnCours } from './types';
 
 /** Le barème d'Artisanat. LDB 23 l.76-95 ; CRB 048 l.100-127 */
 export const baremeDArtisanat = (cat: Catalogue = catalogueDuProcessus()): BaremeDArtisanat =>
@@ -30,6 +32,25 @@ export const fabriqueDuCatalogue = (def: Pick<ActivityDef, 'ouvrage'>): boolean 
 
 /** Le travail à DR fixe que mène `def`, `undefined` d'une autre Activité. */
 export const ouvrageFixeDe = ({ ouvrage }: Pick<ActivityDef, 'ouvrage'>): OuvrageFixe | undefined => (ouvrage?.cote === 'fixe' ? ouvrage : undefined);
+
+/** La gravure que mène `def`, `undefined` d'une autre Activité. DPG 33 l.7 */
+export const ouvrageDeRuneDe = ({ ouvrage }: Pick<ActivityDef, 'ouvrage'>): OuvrageDeRune | undefined => (ouvrage?.cote === 'rune' ? ouvrage : undefined);
+
+/** Les sources des Talents qui enseignent une rune. DPG 21 l.147, l.163 */
+const SOURCES_DE_RUNES = ['runes', 'runesMajeures'] as const;
+
+/** Les runes qu'un Talent enseigne. DPG 21 l.147, l.163 */
+export const runesGravables = (cat: Catalogue): string[] => SOURCES_DE_RUNES.flatMap((specsSource) => poolDeSpecs({ specsSource }, cat));
+
+/** Les runes que `artisan` a apprises et qui se gravent. DPG 33 l.7 */
+export const runesApprises = (artisan: Pick<Combatant, 'talents'>, cat: Catalogue): string[] => [...new Set(artisan.talents.flatMap(({ talentId, spec }) =>
+  (spec !== undefined && SOURCES_DE_RUNES.some((x) => x === entreeDe('talents', talentId, cat)?.specsSource) && entreeDe('qualities', spec, cat)?.rune?.dr !== undefined ? [spec] : [])))];
+
+/** Les DR à réunir pour graver la rune `id` par `o`, et la Difficulté de ses Tests. DPG 33 l.7-13 */
+export function coteDeLaRune(o: OuvrageDeRune, id: string, cat: Catalogue): { dr: number; difficulty: Difficulty } {
+  const rune = garanti(entreeDe('qualities', id, cat)?.rune, id, 'rune à graver');
+  return { dr: coteDeLOuvrage(garanti(rune.dr, id, 'DR de la rune'), []), difficulty: o.difficultes[rune.majeure ? 'majeure' : 'ordinaire'] };
+}
 
 /** Les ouvrages de `h` que `def` poursuit : ceux qu'elle a engagés ; de l'Artisanat, tout objet du catalogue dont le Plan
  *  n'est plus en cours. LDB 23 l.102 ; CRB 048 l.169 */
@@ -57,6 +78,14 @@ export function nomDeLOption(o: OuvrageFixe, v: ValeurDOption, cat: Catalogue): 
 export const texteDesDR = ({ dr, moitie }: Pick<ValeurDOption, 'dr' | 'moitie'>): string =>
   (moitie ? t('ouvrage.dr.moitie') : dr ? t('ouvrage.dr.ecart', { dr: avecSigne(dr) }) : '');
 
-/** Le nom de l'ouvrage `o` : l'objet qu'il fabrique, sinon l'Activité qui le mène. */
-export const nomDeLOuvrage = (o: Pick<OuvrageEnCours, 'activite' | 'objet'>, cat: Catalogue): string =>
-  (o.objet ? garanti(entreeDe('trappings', o.objet.id, cat), o.objet.id, 'objet de l’ouvrage') : garanti(entreeDe('activities', o.activite, cat), o.activite, 'Activité de l’ouvrage')).label;
+/** Le nom de l'objet d'un ouvrage, un Équipement ou un engin de siège, et de la `rune` qu'on y grave. DPG 33 l.7, l.29 */
+export function nomDeLObjetOuvre({ type, id, rune }: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> & { rune?: RefDesignee }, cat: Catalogue = catalogueDuProcessus()): string {
+  const objet = refLabel(type === 'engin' ? 'siegeEngines' : 'trappings', { id }, undefined, cat);
+  return rune ? t('ouvrage.gravure', { objet, rune: qualityRefLabel({ id: rune.id, arg: rune.spec }, cat) }) : objet;
+}
+
+/** Le nom de l'ouvrage `o` : l'objet qu'il fabrique, la rune qu'il grave et son objet, sinon l'Activité qui le mène. */
+export function nomDeLOuvrage({ activite, objet, rune }: Pick<OuvrageEnCours, 'activite' | 'objet' | 'rune'>, cat: Catalogue): string {
+  if (rune) return nomDeLObjetOuvre({ ...rune.objet, rune }, cat);
+  return (objet ? garanti(entreeDe('trappings', objet.id, cat), objet.id, 'objet de l’ouvrage') : garanti(entreeDe('activities', activite, cat), activite, 'Activité de l’ouvrage')).label;
+}

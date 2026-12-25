@@ -3,7 +3,7 @@ import type { Emprise } from '../scene';
 import type { AtelierDeBati, PointDeBati, UvDeBati } from './atelier';
 import { couleur } from './lot';
 
-type Banniere = Extract<NonNullable<Emprise['ajouts']>[number], { type: 'banniereMurale' }>;
+type Banniere = Omit<Extract<NonNullable<Emprise['ajouts']>[number], { type: 'banniereMurale' }>, 'type' | 'cote'>;
 type Point = [number, number];
 
 const or = 0xe9bb59, ombre = 0x261e28;

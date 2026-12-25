@@ -4,9 +4,8 @@
 import { texteDuChapitre } from '../../raw/_lib.mjs'
 import { LIVRE_DE_COEUR } from './fiches.mjs'
 import MOTS_DE_PROFIL from './profils.json' with { type: 'json' }
-import MOTS from './termes.json' with { type: 'json' }
 
-const { creatures, traits, talents, libres, precisions, attaques, atouts, phrases, armures, protections } = MOTS_DE_PROFIL
+const { creatures, traits, talents, libres, precisions, attaques, atouts, phrases, armures, protections, competences, difficultes } = MOTS_DE_PROFIL
 const { '5e': LIVRE, '4e': ANCIEN } = LIVRE_DE_COEUR
 /** Les chapitres du bestiaire, un par famille. */
 const CHAPITRES = ['104', '105', '106', '107', '108', '109', '110', '111', '112']
@@ -68,14 +67,14 @@ export function avecLesProfils(compendium, lecteur) {
   const trait = (texte, ou) => {
     const [nom, args, valeur] = morceaux(texte)
     if (libres[nom]) return { t: 'chip', label: `${libres[nom]}${args ? ` (${precision(args, ou)})` : ''}` }
-    return ref('traits', entree('traits', francais(traits, nom, ou), ou), [args && (/^\d+$/.test(args) ? args : `(${precision(args, ou, nom === 'Venom' ? MOTS.difficultes : precisions)})`), valeur])
+    return ref('traits', entree('traits', francais(traits, nom, ou), ou), [args && (/^\d+$/.test(args) ? args : `(${precision(args, ou, nom === 'Venom' ? difficultes : precisions)})`), valeur])
   }
   const competence = (texte, ou) => {
     // « Melee (Basic 60, Polearm 60) » : deux spécialités, chacune la sienne
     const double = /^(\w+) \((\w[\w-]*) (\d+), (\w[\w-]*) (\d+)\)$/.exec(texte)
     if (double) return [`${double[1]} (${double[2]}) ${double[3]}`, `${double[1]} (${double[4]}) ${double[5]}`].flatMap((t) => competence(t, ou))
     const [nom, args, valeur] = morceaux(texte)
-    const e = parNom.get(MOTS.competences[nom === 'Tracking' ? 'Track' : nom])
+    const e = parNom.get(competences[nom === 'Tracking' ? 'Track' : nom])
     if (!e) throw new Error(`« ${nom} » n'est pas une Compétence (${ou})`)
     return [ref('skills', e, [args && `(${precision(args, ou)})`, valeur])]
   }

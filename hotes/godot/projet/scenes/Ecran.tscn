@@ -97,6 +97,15 @@ source = "fiche.sections"
 script = ExtResource("1_zone")
 source = "fiche.source"
 
+[node name="Rapides" type="HBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Fiche/Pile"]
+alignment = 1
+
+[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Fiche/Pile/Rapides" node_paths=PackedStringArray("masque")]
+script = ExtResource("1_zone")
+source = "fiche.rapides"
+formes = PackedStringArray("bouton:case")
+masque = NodePath("..")
+
 [node name="Objet" type="VBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Fiche/Pile"]
 size_flags_vertical = 3
 

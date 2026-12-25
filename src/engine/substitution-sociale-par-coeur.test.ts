@@ -18,14 +18,14 @@ const substitution = (coeur: Coeur) => {
   const cat = catalogueAvec({ 'skills.json': [MENACE] } as never, { regles: {}, coeur });
   const moi = combattantDeTest({ id: 'moi', skills: [{ id: MENACE.id, advances: 20 }] } as never);
   const lui = combattantDeTest({ id: 'lui', psychState: [{ type: 'peur', indice: 1, sourceId: 'moi', calmeDR: 0 }] } as never);
-  return combatSubstitute(moi, lui, 'attaque', cat)?.skillId ?? null;
+  return combatSubstitute(moi, lui, 'attaque', cat).filter((s) => s.skillId === MENACE.id);
 };
 
 describe('Substitution sociale en combat par cœur (LDB 09 l.287 ; CRB 020 l.143-145)', () => {
   it('4e : la Compétence remplace le Corps à corps contre qui a peur du porteur', () => {
-    expect(substitution('4e')).toBe(MENACE.id);
+    expect(substitution('4e')).toEqual([{ skillId: MENACE.id, gate: 'peur' }]);
   });
   it('5e : la variante la retire', () => {
-    expect(substitution('5e')).toBeNull();
+    expect(substitution('5e')).toEqual([]);
   });
 });

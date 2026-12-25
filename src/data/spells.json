@@ -15213,7 +15213,8 @@
                   "id": {
                     "id": "aveugle"
                   },
-                  "carried": true
+                  "carried": true,
+                  "vapeur": true
                 },
                 {
                   "op": "condition",
@@ -31931,8 +31932,7 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Lever le voile : Vous obtenez la capacité de voir à travers les ténèbres, la brume, la fumée et le brouillard comme si vous étiez en pleine lumière."
+                "op": "percerLesVapeurs"
               },
               {
                 "op": "narrative",
@@ -37593,7 +37593,8 @@
                         "factor": 0.5
                       }
                     },
-                    "affects": "chacun",
+                    "affects": "tous",
+                    "porteurCompris": true,
                     "passive": [
                       {
                         "op": "sonEtouffe",
@@ -37635,7 +37636,8 @@
                         "factor": 0.5
                       }
                     },
-                    "affects": "chacun",
+                    "affects": "tous",
+                    "porteurCompris": true,
                     "passive": [
                       {
                         "op": "sonEtouffe",
@@ -37677,7 +37679,8 @@
                         "factor": 0.5
                       }
                     },
-                    "affects": "chacun",
+                    "affects": "tous",
+                    "porteurCompris": true,
                     "passive": [
                       {
                         "op": "sansVoix"
@@ -41308,7 +41311,7 @@
       "id": "feu"
     },
     "family": "arcane",
-    "maison": "Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.353). Valeur maison révisable (#7548)."
+    "maison": "Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.359). Valeur maison révisable (#7548)."
   },
   {
     "id": "cognat-de-l-atre",
@@ -53191,7 +53194,8 @@
                         }
                       ]
                     }
-                  }
+                  },
+                  "menace": "magie"
                 }
               }
             ]
@@ -55781,7 +55785,8 @@
                   "id": "aveugle"
                 },
                 "value": 3,
-                "carried": true
+                "carried": true,
+                "vapeur": true
               }
             ]
           }
@@ -55795,7 +55800,8 @@
               {
                 "op": "zone",
                 "shape": "disc",
-                "blocksLoS": true
+                "blocksLoS": true,
+                "vapeur": true
               }
             ]
           }
@@ -61828,6 +61834,221 @@
       "page": 64,
       "note": "ADE3 56 l.159"
     }
+  },
+  {
+    "id": "rune-du-foyer",
+    "type": "spells",
+    "label": "Rune du Foyer",
+    "ecole": "Rune du Destin",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": 25,
+      "affects": {
+        "kind": "has",
+        "who": "target",
+        "what": "group",
+        "ref": {
+          "id": "nain"
+        }
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": 2
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rune-of-hearth-and-home",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "45e0f38fe5847916"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantReverseToken",
+                "skill": {
+                  "id": "calme"
+                },
+                "illimite": true,
+                "comptePour": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 132,
+      "note": "DPG 34 l.445-447"
+    },
+    "family": "runique"
+  },
+  {
+    "id": "rune-du-serment-et-de-l-acier",
+    "type": "spells",
+    "label": "Rune du Serment et de l’Acier",
+    "ecole": "Rune du Destin",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": 25,
+      "affects": {
+        "kind": "has",
+        "who": "target",
+        "what": "group",
+        "ref": {
+          "id": "nain"
+        }
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": 2
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rune-of-oath-and-steel",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1d4e563ae90cd71b"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "ap",
+                "amount": 2,
+                "surLArmure": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 132,
+      "note": "DPG 34 l.449-451"
+    },
+    "family": "runique"
+  },
+  {
+    "id": "rune-du-courroux-et-de-la-ruine",
+    "type": "spells",
+    "label": "Rune du Courroux et de la Ruine",
+    "ecole": "Rune du Destin",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": 25,
+      "affects": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "adversaire"
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "relation",
+              "who": "target",
+              "is": "neutre"
+            }
+          }
+        ]
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "34",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rune-of-wrath-and-ruin",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4677e9d66c100ec9"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 12,
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "localisationAuHasard": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 132,
+      "note": "DPG 34 l.453-455"
+    },
+    "family": "runique"
   },
   {
     "id": "lien-spirituel",

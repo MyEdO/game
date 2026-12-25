@@ -200,6 +200,11 @@ describe('Bâton de nightelm (HEPG 09 l.184)', () => {
     expect(zoneTalentSpellDRMod([c], cat, { family: 'arcane' })).toBe(0);
   });
 
+  it('une magie endormie ne résiste à rien (ADE II 04 l.293)', () => {
+    const baton = { ...itemFromTrappingById('baton-de-nightelm', idsDeTest)!, artefact: { id: 'baton' as const }, magieEndormie: 'elfique' };
+    expect(contre(mk({ id: 't', items: [baton] }), { family: 'chaos' })).toBe(0);
+  });
+
   it('se compare au Trait du porteur sans s’y ajouter (LDB 10 l.1026)', () => {
     expect(contre(porteur({ traits: [{ id: 'resistance-a-la-magie', value: 2 }] }), { family: 'chaos' })).toBe(-3);
   });

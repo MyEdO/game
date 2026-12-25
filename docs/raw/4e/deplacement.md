@@ -615,15 +615,15 @@ Capitaine de la Milice — Or 1) :
 
 | Véhicule | Prix | Porte | Disponibilité | Il faut | Endurance | Blessures | Enc |
 |---|---|---|---|---|---|---|---|
-| Charrette | = | 25 | = | 1 bête | = | = | = |
+| Charrette | = | = | = | 1 bête | = | = | = |
 | Chaise à porteurs | 25 CO | 10 | Rare | 2 porteurs | 20 | 8 | 5 |
-| Diligence | = | 80 | = | 2 à 4 bêtes | = | = | = |
-| Charrette à bras | = | 50 | = | 1 ou 2 porteurs | = | = | = |
-| Petite litière | = | 10 | = | 2 porteurs | = | = | = |
-| Grande litière | = | 20 | = | 2 à 4 porteurs | = | = | = |
-| Chariot léger | = | 30 | = | 2 à 4 bêtes | = | = | = |
-| Chariot moyen | = | 60 | = | 2 à 6 bêtes | = | = | = |
-| Chariot lourd | = | 100 | = | 2 à 8 bêtes | = | = | = |
+| Diligence | = | = | = | 2 à 4 bêtes | = | = | = |
+| Charrette à bras | = | = | = | 1 ou 2 porteurs | = | = | = |
+| Petite litière | = | = | = | 2 porteurs | = | = | = |
+| Grande litière | = | = | = | 2 à 4 porteurs | = | = | = |
+| Chariot léger | = | = | = | 2 à 4 bêtes | = | = | = |
+| Chariot moyen | = | = | = | 2 à 6 bêtes | = | = | = |
+| Chariot lourd | = | = | = | 2 à 8 bêtes | = | = | = |
 
 (EDOC 07 l.233-243)
 
@@ -2457,7 +2457,7 @@ Localisation des coups au bateau : `MSRC 07 l.52-58`.
 
 **Un péage tous les 30 à 50 km**, plus souvent sur les terres de plusieurs petits seigneurs. De quelques pistoles à 1 CO pour une petite barge, jusqu'à 6 ou 7 CO pour un grand bateau. (MSRC 06 l.44, MSRC 06 l.48)
 
-**Un contrôle.** Contrebande confisquée, et 5 à 10 CO d'amende. Le MJ peut y ajouter une taxe de 1 % de la valeur de la cargaison. (MSRC 06 l.124)
+**Un contrôle.** Contrebande confisquée, et 5 à 10 CO d'amende. Le MJ peut y ajouter une taxe de 1 % de la valeur de la cargaison. (MSRC 06 l.126)
 
 #### Écluses et péages › Entrer dans une écluse
 
@@ -2585,15 +2585,16 @@ Un Personnage tenant un rôle lance pour tous ceux du même rôle ; si les PJ ti
 - **+1d10** : de quoi plaire à Manann ; un bon présage ; un officier pour 10 marins ou moins ; un capitaine vaillant ; mieux que des rations de base ; une paie régulière ; une permission à terre. (MDG 14 l.153-159)
 - **−1d10** : trop peu de bras ; pas de port depuis une semaine ; un mauvais présage ; une paie irrégulière ; des eaux inconnues ; un monstre marin en vue ; rien que des biscuits de mer. (MDG 14 l.160-166)
 - **−2d10** : un port sans permission à terre ; des eaux hostiles ; moins d'un officier pour 30 marins ; de quoi déplaire à Manann ; pas assez à manger ; la maladie à bord ; un capitaine lâche, irrespectueux ou incompétent ; une paie chiche. (MDG 14 l.167-176)
-- **−3d10** : pas de paie ; moins d'un officier pour 50 marins. (MDG 14 l.177-179)
+- **−3d10** : pas de paie ; moins d'un officier pour 50 marins. (MDG 14 l.177-178)
+- **−4d10** : plus rien à manger. (MDG 14 l.179)
 
 ### Preuves
 
 Le **Moral** mesure la confiance de l'équipage envers son capitaine ; on peut l'ignorer si la majorité est très investie (ex. PJ ou dévotion fervente). Il débute en général à **75** et est **recalculé une fois par semaine**. `MDG 14 l.135-143`
 
-Modificateurs (extrait) : paie généreuse / capitaine compétent → **+2d10** ; faveur de Manann probable, ≥1 officier pour 10, capitaine vaillant, nourriture > rations, bon présage, paie régulière, relâche à terre → **+1d10** ; manque de bras, pas de port depuis une semaine, mauvais présage, paie irrégulière, eaux non cartographiées, monstre marin vu, biscuits seuls → **–1d10** ; pas de relâche après accostage, eaux hostiles, < 1 officier pour 30, déplaisir de Manann, sous-ration, maladie, capitaine lâche/irrespectueux/incompétent, paie chiche → **–2d10** ; pas de paie, < 1 officier pour 50 → **–3d10**. `MDG 14 l.149-179`
+Modificateurs (extrait) : paie généreuse / capitaine compétent → **+2d10** ; faveur de Manann probable, ≥1 officier pour 10, capitaine vaillant, nourriture > rations, bon présage, paie régulière, relâche à terre → **+1d10** ; manque de bras, pas de port depuis une semaine, mauvais présage, paie irrégulière, eaux non cartographiées, monstre marin vu, biscuits seuls → **–1d10** ; pas de relâche après accostage, eaux hostiles, < 1 officier pour 30, déplaisir de Manann, sous-ration, maladie, capitaine lâche/irrespectueux/incompétent, paie chiche → **–2d10** ; pas de paie, < 1 officier pour 50 → **–3d10** ; famine → **–4d10**. `MDG 14 l.149-179`
 
-**Nourriture** : les trois facteurs de la nourriture s'excluent ; le repas du dernier jour avant le recalcul les choisit : « La nourriture ne se résume pas à de simples rations de base | +1d10 » (`MDG 14 l.156`) quand le seul frais de la cale nourrit tout l'équipage, « La nourriture est uniquement composée de biscuits de mer | –1d10 » (`MDG 14 l.166`) quand ce sont les seuls biscuits, « La nourriture n'est même pas suffisante pour constituer une ration de base | –2d10 » (`MDG 14 l.171`) quand la cale est à court. Règle maison : la dernière nourriture de la semaine compte seule (`groupe` de `jauges.json`), le livre ne disant pas de quel jour elle se juge.
+**Nourriture** : les quatre facteurs de la nourriture s'excluent ; le repas du dernier jour avant le recalcul les choisit : « La nourriture ne se résume pas à de simples rations de base | +1d10 » (`MDG 14 l.156`) quand le seul frais de la cale nourrit tout l'équipage, « La nourriture est uniquement composée de biscuits de mer | –1d10 » (`MDG 14 l.166`) quand ce sont les seuls biscuits, « La nourriture n'est même pas suffisante pour constituer une ration de base | –2d10 » (`MDG 14 l.171`) quand la cale est à court, « L'équipage souffre de la famine | –4d10 » (`MDG 14 l.179`) quand elle ne donne rien. Règles maison : la famine se juge au jour sans aucune ration, le livre ne disant pas où elle commence ; la dernière nourriture de la semaine compte seule (`groupe` de `jauges.json`), le livre ne disant pas de quel jour elle se juge.
 
 **Paie** : le livre ne chiffre que son effet de Moral ; son coût, en multiple de la solde (généreuse 2, régulière 1, chiche 0,5, aucune 0), est une valeur maison (`maison` de `crew-morale.json`). `MDG 14 l.151-177`
 
@@ -3906,11 +3907,11 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 
 #### Sous terre › Foreuse et draisine
 
-| Machine | Prix | Éq. | Chg | Mvt | E | B |
-|---|---|---|---|---|---|---|
-| Foreuse naine | = | 4 | 120 | 3 | = | = |
-| Tête de forage | = | – | – | – | = | = |
-| Draisine de mine | 150 | 1 | 200 | 6 | 55 | 60 |
+| Machine | Prix | Mvt | Chg | E | B |
+|---|---|---|---|---|---|
+| Foreuse naine | = | = | = | = | = |
+| Tête de forage | = | – | – | = | = |
+| Draisine minière de Kolbrukdul | = | = | = | = | = |
 
 (DPG 28 l.31-33)
 
@@ -3921,14 +3922,14 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 
 #### Dans le ciel › Les engins
 
-| Engin | Prix | Éq. | Chg | Mvt | E | B |
-|---|---|---|---|---|---|---|
-| Gyrocoptère | = | 1 | 10 | 20 | = | = |
-| Gyrobombardier | = | 1 | 20 | 15 | = | = |
-| Ballon de guerre | = | 2 | 60 | 4 | = | = |
-| Petit dirigeable | = | 2 | 60 | 6 | = | = |
-| Dirigeable moyen | = | 3 | 120 | 6 | = | = |
-| Grand dirigeable | = | 10 | 180 | 6 | = | = |
+| Engin | Prix | Mvt | Chg | E | B |
+|---|---|---|---|---|---|
+| Gyrocoptère | = | = | = | = | = |
+| Gyrobombardier | = | = | = | = | = |
+| Ballon de guerre | = | = | = | = | = |
+| Petit dirigeable | = | = | = | = | = |
+| Dirigeable moyen | = | = | = | = | = |
+| Grand dirigeable | = | = | = | = | = |
 
 (DPG 29 l.31-36)
 
@@ -3960,15 +3961,15 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 
 #### Sur l'eau › Les bateaux
 
-| Bateau | Prix | Éq. | Charge | Mvt | End. | Bless. | Mètres | Dispo. | Armes | PA |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Drakkar | 250 CO | 32 | 100 | 4 | 50 | 60 | 25 | Rare | 1 Briseur | – |
-| Barge à vapeur | = | 4 | 600 | 3 | = | = | 30 | = | Aucune | – |
-| Canonnière | = | 8 | 80 | 4 | = | = | 25 | = | Éperon, et 2 tourelles à couleuvrine ou canon à répétition | 2, éperon 5 |
-| Monitor | = | 20 | 150 | 6 | = | = | 35 | = | Éperon, 1 tourelle à 2 Briseurs, et jusqu'à 5 Briseurs par bord | 2 |
-| Cuirassé | = | 75 | 500 | 6 | = | = | 50 | = | 2 tourelles, chacune à 2 Tempêtes avec 1 Briseur derrière, et 4 Briseurs par bord | 2 |
-| Dreadnought | = | 120 | 1 500 | 6 | = | = | 70 | = | 4 tourelles à 2 Tonnerres, 2 à 1 Tempête, et 5 Briseurs par bord | 2 |
-| Submersible Nautilus | 2 500 CO | 20 | 150 | 4 | 60 | 120 | 40 | Exotique | 2 tourelles à 1 Briseur, et 2 tubes à torpille | – |
+| Bateau | Prix | Mvt | Charge | End. | Bless. | Long. | Dispo. | Armes |
+|---|---|---|---|---|---|---|---|---|
+| Drakkar | 250 CO | Voile 4 (32) | 100 | 50 | 60 | 25 m | Rare | 1 Briseur |
+| Barge à vapeur | = | = | = | = | = | = | = | Aucune |
+| Canonnière | = | = | = | = | = | = | = | 2 tourelles à couleuvrine ou canon à répétition |
+| Monitor | = | = | = | = | = | = | = | 1 tourelle à 2 Briseurs, et jusqu'à 5 Briseurs par bord |
+| Cuirassé | = | = | = | = | = | = | = | 2 tourelles, chacune à 2 Tempêtes avec 1 Briseur derrière, et 4 Briseurs par bord |
+| Dreadnought | = | = | = | = | = | = | = | 4 tourelles à 2 Tonnerres, 2 à 1 Tempête, et 5 Briseurs par bord |
+| Submersible Nautilus | 2 500 CO | 4 (20) | 150 | 60 | 120 | 40 m | Exotique | 2 tourelles à 1 Briseur, et 2 tubes à torpille |
 
 (DPG 30 l.43-49, DPG 30 l.53, DPG 30 l.65, DPG 30 l.75, DPG 30 l.85, DPG 30 l.95, DPG 30 l.103, DPG 30 l.113)
 
@@ -4186,17 +4187,13 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 
 #### Bateaux et auberges › Bateaux de Sylvanie
 
-| Bateau | Prix | Équip. | Voile | Rames | Man. |
-|---|---|---|---|---|---|
-| **Barque à perche** | 4 CO | 2 | – | 3 (1) | – |
-| **Barge à fond plat** | 335 CO | 4 | 3 (3) | 3 (4) | – |
-| **Péniche strigani** | = | 4 | 4 (3) | 4 (4) | +2 DR |
+| Bateau | Prix | Équip. | Voile | Rames | Man. | Long. | End. | Bless. | Porte |
+|---|---|---|---|---|---|---|---|---|---|
+| **Barque à fond plat** | = | = | – | = | – | = | = | = | = |
+| **Barge à fond plat** | 335 CO | 4 | 3 (3) | 3 (4) | – | 25 m | 45 | 75 | 400 |
+| **Péniche strigani** | = | = | = | = | = | = | = | = | = |
 
 (SYL 09 l.104-106)
-
-- **Barque à perche** : taille 12, Endurance 30, 10 Blessures, porte 40. (SYL 09 l.104)
-- **Barge à fond plat** : taille 25, Endurance 45, 75 Blessures, porte 400. (SYL 09 l.105)
-- **Péniche strigani** : taille 30, Endurance 45, 90 Blessures, porte 500. Sa coque est lissée. (SYL 09 l.106)
 
 #### Bateaux et auberges › Prix des auberges
 

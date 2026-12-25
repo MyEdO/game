@@ -68,7 +68,7 @@ describe('vue `trappingsInstanciables`', () => {
 
 describe('producteurs d’ids d’objet — aucun id hors de la vue', () => {
   const PRODUCTEURS: readonly (readonly [string, () => readonly { id: string }[]])[] = [
-    ['craftCatalog', craftCatalog],
+    ['craftCatalog', () => craftCatalog()],
     ['orderCatalog', () => orderCatalog().filter((o) => !catalogEntryOf(o.id)?.unit).map((o) => ({ id: parseRefKey(o.id).id }))],
     ['armesChoisissables', armesChoisissables],
   ];

@@ -9,7 +9,7 @@ import { encombrementDePorte } from '../../../data/schemas/grammaire/encombremen
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { contourRecule } from '../../../geometry/contour';
 import { appliquer } from './angles';
-import { atelierDeBati, type AtelierDeBati, type PointDeBati } from './atelier';
+import { atelierDeBati, type AtelierDeBati, parer, type PointDeBati } from './atelier';
 import type { MaisonMarchande } from './comble';
 import { couvrirDePlanches } from './couverture';
 import { ornerLeFaitage } from './garnitures';
@@ -150,8 +150,8 @@ function baiesDeLaTravee({ floors, story, h }: MaisonMarchande, span: number): B
   }).flat()].map(({ milieu, large, bas, haut }) => ({ g: (milieu - large / 2) * span, d: (milieu + large / 2) * span, bas, haut }));
 }
 
-export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTile' | 'origineDuReleve'>, atelier: AtelierDeBati, toiture: Pick<Toiture, 'crest' | 'flue' | 'finishRoof'>, entreeTracee: boolean): void {
-  const { maison, repere, ring, niveaux, color, comble } = lotDe(emprise, scene);
+export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTile' | 'origineDuReleve'>, brut: AtelierDeBati, toiture: Pick<Toiture, 'crest' | 'flue' | 'finishRoof'>, entreeTracee: boolean): void {
+  const { maison, repere, ring, niveaux, color, comble } = lotDe(emprise, scene), atelier = parer(brut, maison.parement);
   const i = emprise.graine;
   const { x, z, a } = repere;
   const { genre, floors, story, h, rise, aile, gabarit } = maison;
@@ -350,7 +350,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
       atelier.base(x, z, a);
     }
     const dx = ((V - v) / len) * 0.065, dz = ((u - U) / len) * 0.065;
-    if (!ossatureBois && !aile && !aveugle) for (const H of floors === 1 ? [h - 0.1] : [story + (appareil || hovel || store ? 0 : 0.24), h - 0.1]) {
+    if (!ossatureBois && !aile && !aveugle && !maison.parement) for (const H of floors === 1 ? [h - 0.1] : [story + (appareil || hovel || store ? 0 : 0.24), h - 0.1]) {
       if (tranche && (H < tranche.bas || H >= tranche.haut)) continue;
       face(villa ? 'ashlar' : appareil ? 'brick' : 'oak', appareil ? 0xd4c4a9 : 0x805d43,
         [[u + dx, H - 0.085, v + dz], [U + dx, H - 0.085, V + dz], [U + dx, H + 0.098, V + dz], [u + dx, H + 0.098, v + dz]], len / 3, 0.09);
