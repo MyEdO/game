@@ -208,8 +208,13 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
   readonly elanEngage?: number;
   /** Le porteur s'oppose par ce Test à ce qui le vise : une attaque, une manœuvre, un Sort. CRB 036 l.175 */
   readonly enDefense?: true;
-  /** Ce qu'il vise laisse relancer son échec, sans dépense (`relanceContre`). HEPG 42 l.65 */
-  readonly relanceOfferte?: true }
+  /** Il se relance sans dépense : ce qu'il vise l'offre (`relanceContre`), ou son porteur la garde (`relanceTenueDe`). HEPG 42 l.65 ;
+   *  TT 11 l.96 */
+  readonly relanceOfferte?: RelanceOfferte }
+
+/** Une relance sans dépense : après un échec ou une réussite seulement, les deux sans `apres` ; `tenue`, son résultat ne se
+ *  relance plus. TT 11 l.96, l.100, l.104 */
+export interface RelanceOfferte { readonly apres?: 'echec' | 'reussite'; readonly tenue?: true }
 
 /** Les modificateurs négatifs d'un jet, chacun négatif ou nul : ceux de sa valeur et de son DR que sa cible porte, et les
  *  DR comptés après son dé (`drCompte`) ; `valeur` absente quand la ligne ne nomme pas ses modificateurs de valeur,
@@ -219,7 +224,7 @@ export interface MalusDuJet { readonly valeur?: number; readonly difficulte?: nu
 /** Le contexte, le Trait Psychologique résisté, le Domaine du lancement, la menace et la défense que porte `p` (étape,
  *  rangée, Test de donnée, pending), pour son jet. */
 export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'enDefense' | 'relanceOfferte'>): Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'enDefense' | 'relanceOfferte'> {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.relanceOfferte ? { relanceOfferte: true as const } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.relanceOfferte ? { relanceOfferte: p.relanceOfferte } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
 }
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test vise aussi l'État quand

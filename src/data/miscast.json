@@ -6290,6 +6290,37 @@
             "value": 1
           }
         ],
+        "test": {
+          "gate": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "gobelins-de-la-nuit"
+                }
+              },
+              {
+                "kind": "effetDurable",
+                "id": "champichaman"
+              }
+            ]
+          },
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "onFail": [
+            {
+              "op": "kill"
+            }
+          ]
+        },
+        "maison": "Le chaman changé en carré de champichamans est mort. Lecture révisable.",
         "descRef": {
           "book": "tribes-and-tribulations",
           "ch": "11",
@@ -6885,6 +6916,10 @@
               "id": "aveugle"
             },
             "value": 1
+          },
+          {
+            "op": "oublierLeSort",
+            "auHasard": true
           }
         ],
         "descRef": {

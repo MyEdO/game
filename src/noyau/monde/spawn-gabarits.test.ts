@@ -9,13 +9,17 @@
 import { describe, it, expect } from 'vitest';
 import { spawnEnemy, statblockDeLaCreature } from './spawn';
 import { catalogueDuBanc } from '../banc.testkit';
+import { sourceServie } from '../edition/adresseDeProse';
+import { choixDuChamp } from '../sceneEditLecture';
+import { emptyNarratif } from './campaignNarratif';
+import { emptyScene, type SceneEntity } from './scene';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { forceDuPorteur } from '../../engine/characteristics';
 import { listesDeSorts, refusDesSortsChoisis } from '../../engine/sortsDuPnj';
-import { quotasDesGabarits } from '../../engine/gabaritsDeCreature';
+import { choixOuvertsDuGabarit, quotasDesGabarits, refusDesGabarits } from '../../engine/gabaritsDeCreature';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { tableTotale } from '../../lib/tableTotale';
 import { weaponFromTrait } from '../../engine/creatureEquip';
@@ -503,5 +507,47 @@ describe('Trait remplacé (WBM 14 l.5 ; TNP 23 l.31-33)', () => {
   it('la note « swap » pose un Trait à la place du retiré', () => {
     const c = spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, { optionals: [{ note: 'swap', label: 'Territorial à la place de l’Armure', remove: ['armure'], grant: [], ajouteTraits: [{ id: 'territorial' }] }] }, cat);
     expect(c.traits!.map((t) => t.id).sort()).toEqual(['arme', 'territorial']);
+  });
+});
+
+describe('gabarit de créature — le Domaine que pratique un peuple (TT 11 l.25-57)', () => {
+  const NOTRE = { ...GOBELIN, id: 'gobelin-du-peuple-de-test', grantGroups: ['gobelins-et-snotlings'] };
+  const AUTRE = { ...GOBELIN, id: 'gor-du-peuple-de-test', grantGroups: ['humains'] };
+  const GRAND_CHAMAN = {
+    id: 'grand-chaman-de-test', type: 'creatureTemplates', label: 'Grand chaman', source: TT, caracteristiques: {}, talents: [{ id: 'magie-des-arcanes', choix: true }], sorts: { domaine: 2 },
+    options: [{ id: 'second-domaine', talents: [{ id: 'magie-des-arcanes', spec: 'feu' }], parDomaine: [{ domaine: { id: 'feu' }, nombre: 1 }] }],
+  };
+  const reserve = catalogueDeTest({
+    ...livre,
+    'creatures.json': [...livre['creatures.json'], NOTRE, AUTRE] as never, 'creatureTemplates.json': [...livre['creatureTemplates.json'], GRAND_CHAMAN] as never,
+    'domains.json': documents['domains.json']!.map((d) => (d.id === 'bete' ? { ...d, onlyGroups: ['gobelins'] } : d)) as never,
+  });
+  const gabarit = (spec: string, options?: string[]) => fixtures([{ id: GRAND_CHAMAN.id, choix: { talents: [{ id: 'magie-des-arcanes', spec }], ...(options ? { options } : {}) } }]);
+  const refus = (ref: string, spec: string, options?: string[]) => refusDesGabarits(gabarit(spec, options), ref, reserve).length;
+
+  it('un Domaine réservé ne se choisit, ni ne s’offre, qu’à ses Groupes', () => {
+    expect([refus(NOTRE.id, 'bete'), refus(AUTRE.id, 'bete'), refus(AUTRE.id, 'feu')]).toEqual([0, 1, 0]);
+    const offerts = (groupes: string[]) => choixOuvertsDuGabarit(GRAND_CHAMAN.id, reserve, groupes)[0].options.map((o) => o.spec);
+    expect([offerts(['gobelins-et-snotlings']).includes('bete'), offerts(['humains']).includes('bete')]).toEqual([true, false]);
+  });
+
+  it('l’éditeur n’offre le Domaine réservé qu’aux personnages de ses Groupes', () => {
+    const scene = emptyScene('s', 4, 4, reserve);
+    const offerts = (ref: string) => {
+      const ent = { id: 'e', kind: 'personnage', pos: { x: 1, y: 1 }, creature: { id: ref }, combat: { gabarits: gabarit('feu') } } as SceneEntity;
+      const cadre = { scene, projet: { scenes: [scene], narratif: emptyNarratif() }, source: sourceServie(null), catalogue: reserve };
+      return choixDuChamp('entite', ent, ['combat', 'gabarits', 0, 'choix', 'talents', 0], cadre)!.map((c) => (c.valeur as { spec?: string }).spec);
+    };
+    expect(offerts(NOTRE.id)).toEqual(expect.arrayContaining(['bete', 'feu']));
+    expect(offerts(AUTRE.id)).toContain('feu');
+    expect(offerts(AUTRE.id)).not.toContain('bete');
+  });
+
+  it('l’option qui ouvre un second Domaine en donne le Talent et les Sorts, en plus ; pas deux fois le même', () => {
+    const c = spawnEnemy({ ref: NOTRE.id }, 'n', undefined, { gabarits: gabarit('bete', ['second-domaine']) }, reserve);
+    expect(c.talents.filter((x) => x.talentId === 'magie-des-arcanes').map((x) => x.spec)).toEqual(['bete', 'feu']);
+    const domaines = c.spells!.map((id) => entreeDe('spells', id, reserve)?.domainId?.id);
+    expect([c.spells!.length, domaines.filter((x) => x === 'feu').length]).toEqual([3, 1]);
+    expect(refus(NOTRE.id, 'feu', ['second-domaine'])).toBe(1);
   });
 });

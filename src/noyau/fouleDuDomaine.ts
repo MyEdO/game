@@ -8,7 +8,9 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { porteeEnCases } from '../engine/grid';
 import { groupesDe, groupMatch } from '../engine/groups';
 import { isOutOfAction, stacks } from '../engine/conditions';
-import { valeurSansTirage } from '../engine/formule';
+import { resolveFormula, valeurSansTirage } from '../engine/formule';
+import type { PassiveMod } from '../engine/ops';
+import { passifsAvecLesTraits } from '../engine/trauma';
 import type { Combatant, LigneDeDR, LigneDeSource } from '../engine/types';
 import { t } from '../i18n';
 import { accueilDuGroupe } from './accueil';
@@ -19,8 +21,9 @@ import { echelleDe } from '../geometry/grid';
 
 type Foule = NonNullable<EntreeDuDataset<'domains'>['castBonus']>;
 type Rayon = Foule['rayon'];
-/** Un Groupe compté : ses membres à portée, et les unités qu'ils font. */
+/** Un Groupe compté : ses membres à portée, ceux que son lanceur compte en plus (`fouleComptee`) compris, et les unités qu'ils font. */
 interface LigneDeFoule { groupe: string; membres: number; unites: number }
+type FouleComptee = Extract<PassiveMod['op'], { op: 'fouleComptee' }>;
 /** Ce que la foule donne à un Test : un modificateur, des lignes de DR et des sources d'Avantage. */
 interface ApportDeLaFoule { mod: number; dr: LigneDeDR[]; sources: LigneDeSource[] }
 
@@ -39,13 +42,20 @@ function autresPresents(s: Jeu, lanceur: Combatant, cat: Catalogue): { c: Combat
   ];
 }
 
-/** Les membres de chaque Groupe que compte `foule` à `rayon` mètres de `lanceur`. TT 11 l.22-23 */
-function lignesDeFoule(s: Jeu, lanceur: Combatant, { compte }: Foule, rayon: Rayon, cat: Catalogue): LigneDeFoule[] {
-  if (!('groupes' in compte)) return [];
+/** Ce que `lanceur` compte pour sa magie au-delà de la scène. TT 11 l.92, l.112, l.276 */
+const foulesComptees = (lanceur: Combatant, cat: Catalogue): FouleComptee[] =>
+  passifsAvecLesTraits(lanceur, cat).flatMap(({ op }) => (op.op === 'fouleComptee' ? [op] : []));
+const nombreCompte = (f: FouleComptee, lanceur: Combatant, cat: Catalogue): number => resolveFormula(f.nombre ?? 0, lanceur, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+
+/** Les membres de chaque Groupe que compte `foule` à `rayon` mètres de `lanceur`, ceux de `comptees` en plus ; aucun s'il compte
+ *  pour isolé. TT 11 l.22-23, l.92, l.112 */
+function lignesDeFoule(s: Jeu, lanceur: Combatant, { compte }: Foule, rayon: Rayon, comptees: readonly FouleComptee[], cat: Catalogue): LigneDeFoule[] {
+  if (!('groupes' in compte) || comptees.some((f) => f.isole)) return [];
   const portee = porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(s.scene));
   const proches = autresPresents(s, lanceur, cat).filter(({ c, distance }) => distance <= portee && !isOutOfAction(c, cat));
   return compte.groupes.map(({ groupe: { id }, pour = 1 }) => {
-    const membres = proches.filter(({ c }) => membreDe(c, id, cat)).length;
+    const membres = proches.filter(({ c }) => membreDe(c, id, cat)).length
+      + comptees.reduce((n, f) => n + (f.groupe && (f.groupe.id === id || groupMatch(id, [f.groupe.id], cat)) ? nombreCompte(f, lanceur, cat) : 0), 0);
     return { groupe: id, membres, unites: Math.floor(membres / pour) };
   });
 }
@@ -59,9 +69,9 @@ function pionsDeLEtat(s: Jeu, lanceur: Combatant, { compte, rayon }: Foule, cat:
     .reduce((n, c) => n + stacks(c, compte.etat, cat), 0);
 }
 
-/** `lanceur` est-il le seul vivant de la scène parmi les Groupes que compte `foule`. TT 11 l.21 */
-const estIsole = (s: Jeu, lanceur: Combatant, { compte }: Foule, cat: Catalogue): boolean =>
-  'groupes' in compte && !autresPresents(s, lanceur, cat).some(({ c }) => !c.dead && compte.groupes.some(({ groupe }) => membreDe(c, groupe.id, cat)));
+/** `lanceur` est-il le seul vivant de la scène parmi les Groupes que compte `foule`, ou compte-t-il toujours pour tel. TT 11 l.21, l.92 */
+const estIsole = (s: Jeu, lanceur: Combatant, { compte }: Foule, comptees: readonly FouleComptee[], cat: Catalogue): boolean =>
+  'groupes' in compte && (comptees.some((f) => f.isole) || (!comptees.length && !autresPresents(s, lanceur, cat).some(({ c }) => !c.dead && compte.groupes.some(({ groupe }) => membreDe(c, groupe.id, cat)))));
 
 /** Ce que la foule du Domaine `domaine` donne au Test `test` de `lanceur`. LDB 48 l.203 ; TT 11 l.21-22 ; CRB 070 l.71, l.109 */
 export function apportDeLaFoule(s: Jeu, lanceur: Combatant, domaine: string | undefined, test: 'incantation' | 'focalisation', cat: Catalogue): ApportDeLaFoule {
@@ -69,12 +79,13 @@ export function apportDeLaFoule(s: Jeu, lanceur: Combatant, domaine: string | un
   if (!domaine || !foule) return { mod: 0, dr: [], sources: [] };
   const { mod, dr, donne, isole, tests } = foule;
   const refDuDomaine = { category: 'domains', id: domaine };
-  const lignes = !tests || tests.includes(test) ? lignesDeFoule(s, lanceur, foule, foule.rayon, cat).filter((l) => l.unites) : [];
+  const comptees = foulesComptees(lanceur, cat);
+  const lignes = !tests || tests.includes(test) ? lignesDeFoule(s, lanceur, foule, foule.rayon, comptees, cat).filter((l) => l.unites) : [];
   const unites = lignes.reduce((n, l) => n + l.unites, 0) + (!tests || tests.includes(test) ? pionsDeLEtat(s, lanceur, foule, cat) : 0);
   return {
     mod: (mod ?? 0) * unites,
     dr: [
-      ...(isole && estIsole(s, lanceur, foule, cat) ? [{ label: t('incantation.dr.isole'), dr: isole, famille: 'circonstance' as const, ref: refDuDomaine }] : []),
+      ...(isole && estIsole(s, lanceur, foule, comptees, cat) ? [{ label: t('incantation.dr.isole'), dr: isole, famille: 'circonstance' as const, ref: refDuDomaine }] : []),
       ...(dr ? lignes.map((l) => ({
         label: t('incantation.dr.foule', { n: l.membres, groupe: refLabel('groups', { id: l.groupe }, undefined, cat) }), dr: dr * l.unites, famille: 'circonstance' as const, ref: refDuDomaine,
       })) : []),
@@ -83,9 +94,13 @@ export function apportDeLaFoule(s: Jeu, lanceur: Combatant, domaine: string | un
   };
 }
 
-/** Ce que la foule ajoute au jet de `lanceur` sur la table des Imparfaites du Domaine `domaine`. TT 11 l.23 */
+/** Ce que la foule ajoute au jet de `lanceur` sur la table des Imparfaites du Domaine `domaine`. TT 11 l.23, l.276 */
 export function ajoutDeLaFoule(s: Jeu, lanceur: Combatant, domaine: string, cat: Catalogue): number {
   const { castBonus, contrecoup } = entreeDe('domains', domaine, cat) ?? {};
   const ajout = contrecoup?.imparfaites?.foule;
-  return castBonus && ajout ? ajout.mod * lignesDeFoule(s, lanceur, castBonus, ajout.rayon, cat).reduce((n, l) => n + l.unites, 0) : 0;
+  if (!castBonus || !ajout) return 0;
+  const comptees = foulesComptees(lanceur, cat);
+  const lignes = lignesDeFoule(s, lanceur, castBonus, ajout.rayon, comptees.filter((f) => !f.brutAuxImparfaites), cat);
+  const bruts = comptees.filter((f) => f.brutAuxImparfaites).reduce((n, f) => n + nombreCompte(f, lanceur, cat), 0);
+  return ajout.mod * lignes.reduce((n, l) => n + l.unites, 0) + bruts;
 }

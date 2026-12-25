@@ -10,6 +10,7 @@
  *    `lireLeDeDAgonie`, `fateSaveOrDie`). ISS 14 l.31
  * La durée de vie (rounds/horloge) est celle de l'ActiveEffect porteur (entretien existant).
  */
+import type { RelanceOfferte } from './tests';
 import type { ActiveEffect, Combatant } from './types';
 import { effetsAgissants } from './suspension';
 
@@ -40,6 +41,9 @@ export function relanceGratuite(c: Combatant, competence: string | undefined, ec
   return valent.find((e) => e.domainesDeRelance) ?? valent.find((e) => e.relanceSurEchecSeulement && e.competencesDeRelance) ?? valent.find((e) => e.relanceSurEchecSeulement)
     ?? valent.find((e) => e.competencesDeRelance) ?? valent[0];
 }
+
+/** La relance `r` vaut-elle pour un jet raté si `echec`, réussi sinon ? */
+export const relanceVautApres = (r: RelanceOfferte | undefined, echec: boolean): boolean => !!r && (!r.apres || (r.apres === 'echec') === echec);
 
 /** La relance de l'attaque de portée `portee` qui manque `cible`, offerte par un effet qu'elle porte. HEPG 42 l.65 */
 export const relanceContre = (cible: Combatant, portee: 'melee' | 'distance'): boolean =>

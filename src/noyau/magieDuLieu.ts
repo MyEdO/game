@@ -7,18 +7,36 @@ import type { Jeu } from './etat';
 import type { MagicEnvironment } from '../engine/magicEnvironment';
 import type { Combatant } from '../engine/types';
 import { effetsAgissants } from '../engine/suspension';
+import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
+import { catalogueDu } from '../engine/catalogueDu';
+import { valeurSansTirage } from '../engine/formule';
+import { porteeEnCases } from '../engine/grid';
+import { echelleDe } from '../geometry/grid';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { combatantsWithinRadius } from './monde/combatGeometry';
+
+/** `lanceur` se tient-il dans le rayon du phénomène `occ`, que rien ne borne sans `rayon`. TT 11 l.444 */
+function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle' | 'partyPos'> & { readonly catalogue?: Catalogue }, occ: NonNullable<MagicEnvironment['phenomena']>[number], lanceur: Combatant): boolean {
+  const cat = catalogueDu(etat);
+  const rayon = findArcanePhenomenonById(occ.id, cat)?.rayon;
+  if (rayon === undefined) return true;
+  const ici = etat.battle ? lanceur.pos : etat.partyPos;
+  return !!ici && !!occ.case && combatantsWithinRadius(etat.scene, occ.case, porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(etat.scene)), [{ ...lanceur, pos: ici }], () => true).length > 0;
+}
 
 /**
  * L'état magique du lieu de `etat`, vide en intermède (LDB 23 l.5) et hors de toute scène. La scène quittée reste en état
  * pendant le trajet et jusqu'à l'écran du lieu d'arrivée (`enSceneDepuis` nul) : elle n'y vaut pas. La scène d'une
  * péripétie s'ouvre en plein voyage (`TravelPlan.interrupted`), une fois son récit acquitté (`travelRecap`). S'y ajoutent
- * les phénomènes que l'op `phenomene` a posés ou neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents.
+ * les phénomènes que l'op `phenomene` a posés ou neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un
+ * phénomène à `rayon` n'y vaut que pour un lanceur qui se tient dans ce rayon de sa case. TT 11 l.444
  */
 export function magieDuLieu(
-  etat: Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap' | 'battle' | 'party'>, lanceur: Combatant,
+  etat: Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap' | 'battle' | 'party' | 'partyPos'> & { readonly catalogue?: Catalogue }, lanceur: Combatant,
 ): MagicEnvironment {
   const enScene = etat.enSceneDepuis !== null || (etat.travelPlan?.interrupted === true && !etat.travelRecap);
-  const lieu: MagicEnvironment = (enScene && !etat.interlude && etat.scene?.magie) || {};
+  const declare: MagicEnvironment = (enScene && !etat.interlude && etat.scene?.magie) || {};
+  const lieu = declare.phenomena ? { ...declare, phenomena: declare.phenomena.filter((o) => dansSonRayon(etat, o, lanceur)) } : declare;
   const presents = etat.battle?.combatants ?? etat.party;
   const effets = [
     ...effetsAgissants(lanceur).filter((e) => !e.phenomene?.auLieu),

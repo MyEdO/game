@@ -56,7 +56,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'parerLesTirs': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
     case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle':
-    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR': case 'statutAuxTests': case 'statutDouble': case 'disponibilite': case 'reussiteDOffice': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti': case 'drDeFocalisationDouble': case 'issueDeSeance':
+    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR': case 'statutAuxTests': case 'statutDouble': case 'disponibilite': case 'reussiteDOffice': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti': case 'drDeFocalisationDouble': case 'relanceTenue': case 'issueDeSeance':
       return true;
     case 'poserDesQualites': return op.auChoix === 'atout' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
     case 'castingNumberMod': return (op.modificateur.delta ?? 0) < 0 || (op.modificateur.divide ?? 1) > 1;
@@ -64,6 +64,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) > 0;
     case 'charMod': return montantSigne({ amount: op.tirage ?? 0 }, cat) + op.mod > 0;
     case 'suspendreLObjet': return !!op.origine;
+    case 'fouleComptee': return !op.isole && !op.brutAuxImparfaites;
     case 'freeReroll': return !op.contreLui;
     case 'initiativeContre': return op.amount > 0;
     case 'tailleEnForceOpposee': return op.crans > 0;

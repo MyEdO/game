@@ -23,6 +23,7 @@
  * délègue (appliquer une feuille, ouvrir une modale de Test, suspendre, reprendre) vit chez ses hôtes
  * du noyau (`runFlow`, `runCombatFlow`…).
  */
+import { hashSeed, makeRNG, rollDice } from './dice';
 import { casierPorte, rangDeGravite } from './justice';
 import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
 import { INDICE_TEMPLATE } from './indiceDeLInstance';
@@ -1406,6 +1407,8 @@ export interface ArgumentDInstance {
   readonly difficulte?: Difficulty;
   /** Le Domaine de Magie que désigne l'argument (Condition `domaineDeLObjet`), `undefined` sans Domaine. */
   readonly domaine?: string;
+  /** L'objet porteur (`uid`), dont un dé tiré une fois pour toutes garde sa valeur (`fouleComptee.nombre`). TT 11 l.112 */
+  readonly exemplaire?: string;
 }
 
 /** La référence `r` porte-t-elle le gabarit d'argument au lieu d'une entrée ? */
@@ -1447,6 +1450,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'castingNumberMod' && op.modificateur.scope?.domains?.includes(ARG_TEMPLATE)) {
     if (arg === undefined) return null;
     return { ...op, modificateur: { ...op.modificateur, scope: { ...op.modificateur.scope, domains: op.modificateur.scope.domains.map((d) => (d === ARG_TEMPLATE ? arg : d)) } } };
+  }
+  if (op.op === 'fouleComptee' && instance.exemplaire !== undefined && typeof op.nombre === 'object' && 'dice' in op.nombre) {
+    return { ...op, nombre: rollDice(op.nombre.dice, makeRNG(hashSeed(instance.exemplaire))) };
   }
   if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : { ...op, amount: valeur };

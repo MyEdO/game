@@ -27,6 +27,8 @@ import type { InventaireDAuteur, ObjetsLibres } from '../data/schemas/defs-scene
 import { SIZE_ORDER } from './size';
 import { traitLisible } from './traits/dispatch';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { domaineOuvertAuxGroupes, groupsFor } from './groups';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { designationDuTrait, type OptionalSwap } from './statEntry';
 import { CLES_DE_VALEUR_DU_TRAIT, type TraitPose } from '../data/schemas/grammaire/reference';
@@ -38,31 +40,32 @@ type Designation = { id: string; spec?: string };
 type Emplacement = { id: string; spec?: string; choix?: true | string[] | 'toutes'; times?: number } | { pick: number; of: readonly Emplacement[] };
 
 /** Les spécialisations que l'emplacement `e` admet, lues sous le cœur de la partie (`specsLuesSous`), `undefined` s'il
- *  n'en vise aucune. */
-function specsAdmises(e: { id: string; spec?: string; choix?: true | string[] | 'toutes' }, ds: 'skills' | 'talents', cat: Catalogue): readonly (string | undefined)[] {
+ *  n'en vise aucune ; un Domaine laissé au choix, aux seuls membres de `groupes` qui le pratiquent
+ *  (`domaineOuvertAuxGroupes`). TT 03 l.465 ; TT 11 l.25-57 */
+function specsAdmises(e: { id: string; spec?: string; choix?: true | string[] | 'toutes' }, ds: 'skills' | 'talents', cat: Catalogue, groupes?: readonly string[]): readonly (string | undefined)[] {
   const entree = entreeDe(ds, e.id, cat);
   if (e.choix === undefined) return specsLuesSous(entree, [e.spec], cat);
-  if (Array.isArray(e.choix)) return specsLuesSous(entree, e.choix, cat);
-  return entree ? poolDeSpecs(entree, cat) : [];
+  const specs = Array.isArray(e.choix) ? specsLuesSous(entree, e.choix, cat) : entree ? poolDeSpecs(entree, cat) : [];
+  return groupes && (entree?.specsSource === 'arcaneDomains' || entree?.specsSource === 'winds') ? specs.filter((s) => domaineOuvertAuxGroupes(s, groupes, cat)) : specs;
 }
 
 /** `a` et `b` désignent-elles la même instance (`memeSpecialisation`) ? */
 const meme = (a: Designation, b: Designation): boolean => a.id === b.id && memeSpecialisation(a.spec, b.spec);
 
-/** Les désignations concrètes de l'emplacement `e` sous les choix `retenus`, ou la faute qui le laisse ouvert. */
-function designer(e: Emplacement, retenus: readonly Designation[], ds: 'skills' | 'talents', cat: Catalogue): { designations: (Designation & { times?: number })[] } | { faute: string } {
+/** Les désignations concrètes de l'emplacement `e` d'un porteur des Groupes `groupes` sous les choix `retenus`, ou la faute qui le laisse ouvert. */
+function designer(e: Emplacement, retenus: readonly Designation[], ds: 'skills' | 'talents', cat: Catalogue, groupes?: readonly string[]): { designations: (Designation & { times?: number })[] } | { faute: string } {
   if ('pick' in e) {
     const options = e.of.flatMap((o) => ('pick' in o ? [] : [o]));
-    const pris = retenus.filter((r) => options.some((o) => o.id === r.id && specsAdmises(o, ds, cat).some((spec) => memeSpecialisation(spec, r.spec))));
+    const pris = retenus.filter((r) => options.some((o) => o.id === r.id && specsAdmises(o, ds, cat, groupes).some((spec) => memeSpecialisation(spec, r.spec))));
     if (pris.length !== e.pick || pris.some((r, i) => pris.findIndex((x) => meme(x, r)) !== i)) return { faute: t('gabarits.refus.parmi', { n: e.pick, options: options.map((o) => (o.spec ? `${o.id} (${o.spec})` : o.id)).join(', '), retenus: pris.length }) };
     return { designations: pris.map((r) => ({ ...r, ...(options.find((o) => o.id === r.id)?.times ? { times: options.find((o) => o.id === r.id)!.times } : {}) })) };
   }
-  if (e.choix === 'toutes') return { designations: specsAdmises(e, ds, cat).map((spec) => ({ id: e.id, spec })) };
+  if (e.choix === 'toutes') return { designations: specsAdmises(e, ds, cat, groupes).map((spec) => ({ id: e.id, spec })) };
   if (e.choix === undefined) {
     const [spec] = specsAdmises(e, ds, cat);
     return { designations: [{ id: e.id, ...(spec ? { spec } : {}), ...(e.times ? { times: e.times } : {}) }] };
   }
-  const admises = specsAdmises(e, ds, cat);
+  const admises = specsAdmises(e, ds, cat, groupes);
   const r = retenus.find((x) => x.id === e.id && admises.includes(x.spec));
   return r ? { designations: [{ id: r.id, spec: r.spec, ...(e.times ? { times: e.times } : {}) }] } : { faute: t('gabarits.refus.specialisation', { id: e.id, specs: admises.join(', ') }) };
 }
@@ -77,21 +80,25 @@ const lesMontures = (gabarits: readonly GabaritApplique[], cat: Catalogue) => ga
   return gabarit ? optionsPrises(gabarit, g).flatMap((o) => (o.monture === undefined ? [] : [{ gabarit: g.id, monture: o.monture.id }])) : [];
 });
 
+/** Les Talents du gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. TT 11 l.57 */
+const talentsDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.talents ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.talents ?? [])];
+
 /** Les groupes de Compétences du gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. */
 const competencesDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.competences ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.competences ?? [])];
 
 /** Les Traits que pose le gabarit `def` appliqué par `g` : les siens, puis ceux de ses options prises. TNP 06 l.17 */
 const traitsPosesPar = (gabarit: Gabarit, g: GabaritApplique): TraitPose[] => [...gabarit.ajouteTraits ?? [], ...optionsPrises(gabarit, g).flatMap((o) => o.ajouteTraits ?? [])];
 
-/** Le nom de l'option `o` d'un gabarit : sa monture, ses objets, ses Traits, puis ses Compétences à leur bonus. TT 03 l.425, l.443, l.537-565 ;
+/** Le nom de l'option `o` d'un gabarit : sa monture, ses objets, ses Traits, ses Talents, puis ses Compétences à leur bonus. TT 03 l.425, l.443, l.537-565 ;
  *  MyEdO/game#6016 */
 export function libelleDeLOption(o: NonNullable<Gabarit['options']>[number], cat: Catalogue): string {
   const monture = o.monture === undefined ? [] : [entreeDe('creatures', o.monture.id, cat)?.label ?? o.monture.id];
   const objets = (o.dotations ?? []).flatMap((d) => ('id' in d && typeof d.id === 'string' ? [entreeDe('trappings', d.id, cat)?.label ?? d.id] : []));
   const traits = (o.ajouteTraits ?? []).map((x) => dataLabel(traitLisible(x, undefined, cat)));
+  const talents = (o.talents ?? []).flatMap((x) => ('pick' in x ? [] : [dataLabel(refLabel('talents', x, undefined, cat))]));
   const competences = (o.competences ?? []).flatMap(({ plus, emplacements }) => emplacements.flatMap((e) =>
     ('id' in e ? [`${entreeDe('skills', e.id, cat)?.label ?? e.id}${e.spec ? ` (${e.spec})` : ''} +${plus}`] : [])));
-  return [...monture, ...objets, ...traits, ...competences].join(', ');
+  return [...monture, ...objets, ...traits, ...talents, ...competences].join(', ');
 }
 
 /** Le gabarit `id` du catalogue ; lève s'il en est absent. */
@@ -107,10 +114,10 @@ export interface ChoixOuvertDeGabarit { sorte: 'competences' | 'talents'; rang: 
 
 /** Les choix ouverts des emplacements `emplacements` de la sorte `sorte` : un par emplacement à spécialisation au choix,
  *  `pick` pour un « n parmi ». */
-function choixOuverts(emplacements: readonly Emplacement[], sorte: ChoixOuvertDeGabarit['sorte'], cat: Catalogue): ChoixOuvertDeGabarit[] {
+function choixOuverts(emplacements: readonly Emplacement[], sorte: ChoixOuvertDeGabarit['sorte'], cat: Catalogue, groupes?: readonly string[]): ChoixOuvertDeGabarit[] {
   const ds = sorte === 'competences' ? 'skills' : 'talents';
   const designations = (o: Exclude<Emplacement, { pick: number }>): Designation[] =>
-    specsAdmises(o, ds, cat).map((spec) => ({ id: o.id, ...(spec ? { spec } : {}) }));
+    specsAdmises(o, ds, cat, groupes).map((spec) => ({ id: o.id, ...(spec ? { spec } : {}) }));
   return emplacements.flatMap((e) => {
     if ('pick' in e) {
       const options = e.of.flatMap((o) => ('pick' in o ? [] : designations(o))).filter((d, i, toutes) => toutes.findIndex((x) => meme(x, d)) === i);
@@ -120,12 +127,13 @@ function choixOuverts(emplacements: readonly Emplacement[], sorte: ChoixOuvertDe
   }).map((options, rang) => ({ sorte, rang, options }));
 }
 
-/** Les choix ouverts du gabarit `id` : ses Compétences, puis ses Talents (`choixOuverts`). */
-export function choixOuvertsDuGabarit(id: string, cat: Catalogue): ChoixOuvertDeGabarit[] {
+/** Les choix ouverts du gabarit `id` pour un porteur des Groupes `groupes`, tous sans eux : ses Compétences, puis ses
+ *  Talents (`choixOuverts`). */
+export function choixOuvertsDuGabarit(id: string, cat: Catalogue, groupes?: readonly string[]): ChoixOuvertDeGabarit[] {
   const def = gabaritDe(id, cat);
   return [
-    ...choixOuverts((def.competences ?? []).flatMap((c) => c.emplacements) as Emplacement[], 'competences', cat),
-    ...choixOuverts((def.talents ?? []) as Emplacement[], 'talents', cat),
+    ...choixOuverts((def.competences ?? []).flatMap((c) => c.emplacements) as Emplacement[], 'competences', cat, groupes),
+    ...choixOuverts((def.talents ?? []) as Emplacement[], 'talents', cat, groupes),
   ];
 }
 
@@ -133,7 +141,7 @@ export function choixOuvertsDuGabarit(id: string, cat: Catalogue): ChoixOuvertDe
  *  k-ième rang, chaque emplacement de dotation à sa première valeur (`valeursDeLEmplacement`) qui le tranche
  *  (`emplacementTranche`) : une branche sans arme à la taille du porteur passe. ADE II 2 l.651 ; MyEdO/game#6016 */
 export function choixParDefautDuGabarit(id: string, porteur: PorteurDArme, cat: Catalogue): ChoixDeGabarit {
-  const ouverts = choixOuvertsDuGabarit(id, cat);
+  const ouverts = choixOuvertsDuGabarit(id, cat, porteur.groups);
   const premieres = (sorte: ChoixOuvertDeGabarit['sorte']) => {
     const deLaSorte = ouverts.filter((o) => o.sorte === sorte);
     return deLaSorte.map((o, i) => o.options[deLaSorte.slice(0, i).filter((p) => p.options === o.options).length] ?? o.options[0]);
@@ -166,8 +174,11 @@ function admise(admet: NonNullable<Gabarit['admet']>, id: string, cat: Catalogue
  *  Compétence, de Talent ou de dotation sans désignation, une créature que le gabarit exclut (TT 03 l.110, l.220, l.276, l.324) ou
  *  qu'il n'admet pas (TT 10 l.97 ; TNP 12 l.7), deux gabarits d'un groupe exclusif, un gabarit sans celui qu'il requiert
  *  avant lui (TT 10 l.111), une option inconnue, répétée ou sans celle qu'elle requiert (TT 03 l.425, l.443), une option qui n'admet pas
- *  la créature (TT 03 l.537-565), une seconde monture (TT 03 l.343). */
+ *  la créature (TT 03 l.537-565) ou qui redonne un Talent du gabarit (TT 11 l.57), un Domaine que son peuple ne pratique pas
+ *  (TT 11 l.25-57), une seconde monture (TT 03 l.343). */
 export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature: string | undefined, cat: Catalogue): string[] {
+  const fiche = entreeDe('creatures', creature, cat);
+  const groupes = fiche && groupsFor({ creature: fiche }, cat);
   return gabarits.flatMap((g, rang) => {
     const gabarit = entreeDe('creatureTemplates', g.id, cat);
     if (!gabarit) return [];
@@ -188,12 +199,17 @@ export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature:
     const montures = lesMontures(gabarits.slice(0, rang + 1), cat);
     if (montures.length > 1 && montures[montures.length - 1].gabarit === g.id) fautes.push(t('gabarits.refus.montures', { gabarit: g.id, montures: montures.map((m) => m.monture).join(', ') }));
     for (const e of competencesDe(gabarit, g).flatMap((c) => c.emplacements)) {
-      const d = designer(e as Emplacement, g.choix?.competences ?? [], 'skills', cat);
+      const d = designer(e as Emplacement, g.choix?.competences ?? [], 'skills', cat, groupes);
       if ('faute' in d) fautes.push(t('gabarits.refus.competence', { gabarit: g.id, faute: d.faute }));
     }
-    for (const e of gabarit.talents ?? []) {
-      const d = designer(e as Emplacement, g.choix?.talents ?? [], 'talents', cat);
+    const dejaDonnes: Designation[] = [];
+    for (const e of talentsDe(gabarit, g)) {
+      const d = designer(e as Emplacement, g.choix?.talents ?? [], 'talents', cat, groupes);
       if ('faute' in d) fautes.push(t('gabarits.refus.talent', { gabarit: g.id, faute: d.faute }));
+      else for (const x of d.designations) {
+        if (dejaDonnes.some((y) => meme(x, y))) fautes.push(t('gabarits.refus.talentDeuxFois', { gabarit: g.id, talent: refLabel('talents', x, undefined, cat) }));
+        dejaDonnes.push(x);
+      }
     }
     const choix = (g.choix?.dotations ?? {}) as ChoixDeDotation;
     for (const e of emplacementsDeDotation(gabarit.dotations ?? [])) {
@@ -285,7 +301,7 @@ export function deplierLeProfil(
         }
       }
     }
-    for (const e of def.talents ?? []) {
+    for (const e of talentsDe(def, g)) {
       const d = designer(e as Emplacement, g.choix?.talents ?? [], 'talents', cat);
       if ('faute' in d) continue;
       for (const x of d.designations) {
@@ -330,9 +346,14 @@ export function deplierLesDotations(gabarits: readonly GabaritApplique[], invent
   return { inventaire: out, objetsLibres: libres };
 }
 
-/** Les quotas de sorts des gabarits `gabarits` : ceux du dernier qui en fixe. CRB 113 l.119 ; TT 03 l.465, l.483 */
+/** Les quotas de sorts des gabarits `gabarits` : ceux du dernier qui en fixe, et les sorts par Domaine de ses options
+ *  prises. CRB 113 l.119 ; TT 03 l.465, l.483 ; TT 11 l.57 */
 export function quotasDesGabarits(gabarits: readonly GabaritApplique[] | undefined, cat: Catalogue): QuotasDeSorts | undefined {
-  return (gabarits ?? []).reduce<QuotasDeSorts | undefined>((q, g) => gabaritDe(g.id, cat).sorts ?? q, undefined);
+  return (gabarits ?? []).reduce<QuotasDeSorts | undefined>((q, g) => {
+    const def = gabaritDe(g.id, cat);
+    const enPlus = optionsPrises(def, g).flatMap((o) => o.parDomaine ?? []);
+    return def.sorts ? { ...def.sorts, ...(enPlus.length ? { parDomaine: [...def.sorts.parDomaine ?? [], ...enPlus] } : {}) } : q;
+  }, undefined);
 }
 
 /** Les sorts que les gabarits `gabarits` donnent à la créature, sans doublon : sa liste de sorts imprimée. TT 10 l.227 */

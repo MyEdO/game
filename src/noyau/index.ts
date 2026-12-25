@@ -943,7 +943,7 @@ export {
   libelleDeLaFenetre,
   libelleDuJet,
 } from './libelles';
-export { argumentsPosesDuGeste, fermeturesDeLaFenetre } from './verbesOuverts';
+export { argumentsPosesDuGeste, fermeturesDeLaFenetre, relanceGratuiteDeLaFenetre } from './verbesOuverts';
 export { cleDuGeste, type GesteDuJeu } from './modalArbiter';
 export { verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
 export { FERMETURES_DITES } from './rollFlowFactory';

@@ -174,6 +174,12 @@ export function groupMatch(cibleId: string, groupIds: readonly string[], cat: Ca
   return correspond(cibleId, groupIds, [], cat);
 }
 
+/** Le membre des Groupes `groupes` peut-il pratiquer le Domaine `domaine` (`domains.onlyGroups`) ? TT 11 l.25-57 */
+export function domaineOuvertAuxGroupes(domaine: string | undefined, groupes: readonly string[], cat: Catalogue): boolean {
+  const reserve = entreeDe('domains', domaine, cat)?.onlyGroups;
+  return !reserve || reserve.some((g) => groupMatch(g, groupes, cat));
+}
+
 function correspond(cibleId: string, groupIds: readonly string[], chemin: readonly string[], cat: Catalogue): boolean {
   if (chemin.includes(cibleId)) return false;
   const suite = [...chemin, cibleId];

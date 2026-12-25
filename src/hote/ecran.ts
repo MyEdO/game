@@ -112,7 +112,6 @@ import {
   fenetreDuSoin,
   infirmerieEnVue,
   type HealMode,
-  type Combatant,
   type RollVerb,
   enTeteDuPorteur,
   fenetreDesParticipants,
@@ -176,6 +175,7 @@ import {
   libelleDElan,
   libelleDeLUnite,
   depenseOfferteDe,
+  relanceGratuiteDeLaFenetre,
   verbeDeJetDe,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -2307,8 +2307,8 @@ const DEPENSE_DE_L_INFLUENCE: Readonly<Partial<Record<RollVerb, readonly ['chanc
 };
 
 /** Ce qu'une influence du jet fait et ce qu'elle coûte, au survol de son bouton : la dépense de réserve qu'elle joue
- *  (`DEPENSE_DE_L_INFLUENCE`), sans son prix quand `porteur` tient une relance gratuite, ou le Sombre Pacte. LDB 19 l.17 ; MyEdO/game#6888 */
-function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string, string>, porteur: Combatant | undefined, cat: Catalogue): E {
+ *  (`DEPENSE_DE_L_INFLUENCE`), sans son prix quand la relance est `gratuite`, ou le Sombre Pacte. LDB 19 l.17 ; MyEdO/game#6888 */
+function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string, string>, gratuite: boolean, cat: Catalogue): E {
   const verbe = e.type === 'bouton' ? verbeDeJetDe(verbes.get(e.id) ?? '') : null;
   if (!verbe) return e;
   if (verbe === 'pactiser') {
@@ -2318,8 +2318,7 @@ function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string,
   const [reserve, id] = DEPENSE_DE_L_INFLUENCE[verbe] ?? [];
   const depense = reserve && id ? depenseOfferteDe(reserve, id, cat) : undefined;
   if (!reserve || !depense) return e;
-  const gratuite = verbe === 'relancer' && porteur?.activeEffects?.some((x) => x.freeReroll);
-  return { ...e, apercu: { nom: depense.label, ...(gratuite ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(`ecran.jet.cout.${reserve}`) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
+  return { ...e, apercu: { nom: depense.label, ...(gratuite && verbe === 'relancer' ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(`ecran.jet.cout.${reserve}`) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
 }
 
 /** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, ou son terme au jour impérial, qui le libère
@@ -2543,8 +2542,8 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const gestesDeLaFenetre = fenetre?.gestes.filter((g) => clesDesGestes.has(g.cle)) ?? [];
   const proprietaire = fenetreDuJeu(etat)?.proprietaire;
   const verbesDesGestes = new Map(gestesDeLaFenetre.map((g) => [g.cle, g.verbe]));
-  const porteurDeLaFenetre = proprietaire ? porteurParId(etat, proprietaire) : undefined;
-  const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, verbesDesGestes, porteurDeLaFenetre, cat)));
+  const relanceSansPrix = relanceGratuiteDeLaFenetre(etat);
+  const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, verbesDesGestes, relanceSansPrix, cat)));
   const { restants: jetsRestants, parHeros: jetsSurLesCartes } = surLesCartes(etat, p);
   const semaine = fenetre?.disposition === 'activitesEnMer';
   const embarque = !!p.voyage && voieDe(p.voyage.voie, cat).procedure !== 'route';

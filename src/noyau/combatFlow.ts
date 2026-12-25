@@ -144,7 +144,8 @@ import {
   armeDeMainPrincipale,
   coupAApplique,
   finishMelee,
-  rollMeleeDefender,
+  attaqueDeMeleeDOffice,
+  defenseDOffice,
   AttackResult,
   type RollBreakdown,
   ModLine,
@@ -406,6 +407,7 @@ import {
   malepierreItemOf,
   consumeMalepierre,
   canauxOuverts,
+  domaineDeLImparfaite,
   contrecoupsDuSort,
   domaineQuiRegit,
   lancementSansTest,
@@ -717,6 +719,7 @@ import {
   type CreatureAttack,
   type ManoeuvreComposee,
 } from '../engine/creatureAttacks';
+import { relanceTenueDe } from '../engine/relanceTenue';
 import { consommerLaRelance, consumeActiveFlag, hasActiveFlag, relanceContre } from '../engine/activeFlags';
 import { capacitesDeLArmureA } from '../engine/pieceDArmure';
 
@@ -1047,6 +1050,7 @@ import {
   type ZoneDuContrecoup,
 } from '../engine/contrecoup';
 import { groupesDe, groupMatch } from '../engine/groups';
+import { energiesEtrangeres, energiesManiees } from '../engine/energieEtrangere';
 import { magieDuLieu } from './magieDuLieu';
 import {
   weatherRangedUseless,
@@ -1122,7 +1126,7 @@ import {
   chargeReach,
   mouvementDeSaut,
 } from '../engine/movement';
-import { plageNaturelle, type DiceSpec, type RNG } from '../engine/dice';
+import { d100, plageNaturelle, type DiceSpec, type RNG } from '../engine/dice';
 import { consommableDe, isConsumable, objetChargeDe, pouvoirDeLObjet, type UsageVise, usageConsommeLObjet } from '../engine/consumables';
 import { ancreDeLaZdE } from '../engine/spellRange';
 import { sautsDeLaScene } from './monde/jumpMove';
@@ -1188,6 +1192,7 @@ import {
   nePeutPasDifferer,
   ouvrirLesDes,
   ouvrirLesEcheances,
+  jouerDesOps,
   jouerFlowEntier,
   jouerLesClotures,
   lierLaSuite,
@@ -2196,7 +2201,8 @@ export function resolveAttack(
   const surfaced = defenseSurfaced(get(), target);
   const defense = surfaced || sansOpposition ? 'aucune' : feinte ? 'social' : bestDefenseMode(target, cat);
   const lignesDeDefense = defenseEnv(s, target, attacker, defaultParryWeapon(target, cat));
-  return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense, ...(feinte && !surfaced ? { sub: substitutionJetee(target, feinte.id, cat) } : {}), location, emplacement, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
+  const attaqueDOffice = !(s.pendingAttack?.attackerId === attacker.id && tenuParUnHumain(s, attacker.id));
+  return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense, ...(attaqueDOffice ? { attaqueDOffice } : {}), ...(feinte && !surfaced ? { sub: substitutionJetee(target, feinte.id, cat) } : {}), location, emplacement, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
 }
 
 /** Le tir manqué par la seule ligne du tir dans la mêlée dévie et frappe l'un des engagés `inMelee` de la cible autre que
@@ -2270,14 +2276,20 @@ export function resolveDualSecond(
     actor: attacker, difficulty: 'intermediaire', combat: { kind: 'melee', weapon: arme },
     surLaCible: m.mods, plafond: 'difficultes',
   }, cat).target;
-  const atk = jeterLAttaque({ porteur: attacker.id, teste: attackTestOf(attacker, arme, 'melee', { cat }) }, jet, cibleDuJetDeCombat(toHit), valeur, target, 'melee', m.sources, cat);
+  let de: number | undefined = jet;
+  const frapper = (): TestResult => {
+    const tire = de ?? d100(battleRng());
+    de = undefined;
+    return jeterLAttaque({ porteur: attacker.id, teste: attackTestOf(attacker, arme, 'melee', { cat }) }, tire, cibleDuJetDeCombat(toHit), valeur, target, 'melee', m.sources, cat);
+  };
+  const atk = tenuParUnHumain(s, attacker.id) ? frapper() : attaqueDeMeleeDOffice(attacker, arme, cat, frapper);
   // MÊME composition que la cible montée ci-dessus (`mods`, plafond compris) : les deux branches la
   // reçoivent FIGÉE — la 2ᵉ frappe annonce la Difficulté qui a fait sa cible.
   const compo = composeAttack(attackModifiers(attacker, target, arme, { ...avantLeJet, solde: atk.soldeDAvantage }, cat), cat);
   const mode = (cannotDefend(target, cat) || isInanimate(target) || defenseSurfaced(get(), target)) ? 'aucune' : bestDefenseMode(target, cat); // OBJET INANIMÉ (structure/véhicule/affût) : jamais de défense
   const res = mode === 'aucune'
     ? resolveMeleePassive(attacker, target, arme, atk, { catalogue: cat }, opts?.location, env, { gratuite: true }, false, compo)
-    : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, mode, battleRng(), lignesDeDefense, defaultParryWeapon(target, cat), arme, undefined, cat), mode, { catalogue: cat }, opts?.location, env, lignesDeDefense, { gratuite: true }, defaultParryWeapon(target, cat), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
+    : finishMelee(attacker, target, arme, atk, defenseDOffice(target, mode, battleRng(), lignesDeDefense, defaultParryWeapon(target, cat), arme, undefined, cat), mode, { catalogue: cat }, opts?.location, env, lignesDeDefense, { gratuite: true }, defaultParryWeapon(target, cat), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
   if (res.hit && tueDOffice(target, 'melee', cat)) res.autoKill = true;
   return { res, weapon: arme, defenseEnv: lignesDeDefense };
 }
@@ -6513,7 +6525,7 @@ export function maybeOpenDefense(
   const { env, flankRear } = attackEnv(get, attacker, target, weapon);
   if (!resolu?.attackerDetail) applyIncomingMeleeAdvantage(get, attacker, target, weapon); // +1 Avantage si cible Sonnée, AVANT le jet que CE site tire (une seule fois)
   const { atk, atkCompo } = resolu?.attackerDetail ? jetFige(resolu.attackerDetail, get().catalogue) : {
-    atk: rollMeleeAttacker(attacker, target, weapon, battleRng(), undefined, env, flankRear, get().catalogue), // jet d'attaque figé, flanc/dos compris
+    atk: attaqueDeMeleeDOffice(attacker, weapon, get().catalogue, () => rollMeleeAttacker(attacker, target, weapon, battleRng(), undefined, env, flankRear, get().catalogue)), // jet d'attaque figé, flanc/dos compris
     // Les MÊMES options que le jet figé (flanc/dos compris) : la Difficulté affichée après la fenêtre est
     // celle qui a fait la cible, pas une recomposition d'un contexte appauvri.
     atkCompo: composeAttack(attackModifiers(attacker, target, weapon, { kind: 'melee', env, flankRear }, get().catalogue), get().catalogue),
@@ -7979,6 +7991,17 @@ export const applyMiscast = (get: Get, set: SetFn, caster: Combatant, severity: 
 type OptionsDeLImparfaite = { suppressReveal?: boolean; componentDowngrade?: boolean; toutesMajeures?: true; sort?: string; mod?: number; targetIds?: string[]; divinite?: string; horsDuTest?: boolean; sansRemede?: true; domaineDesImparfaites?: string }
   & Pick<PendingMiscastStep, 'dr' | 'inscription' | 'corruptionParTirage' | 'epargneDeCorruption' | 'composantJusqua' | 'sujets' | 'sortSubi'>;
 
+/** Ce que coûte à `c` un Test manqué sur l'énergie des Domaines `domaines`, un étranger à elle (`contrecoup.etranger`) : une
+ *  Exposition à la Corruption et un tirage sur leur table, sauf celle du Domaine `tire`, que le Test a déjà fait tirer.
+ *  TT 11 l.114-120 */
+export function subirLEnergieEtrangere(get: Get, set: SetFn, c: Combatant, domaines: readonly (string | undefined)[], tire?: string): EntreeDuJournal[] {
+  const { catalogue: cat, forgerUnId: idNeuf, gameTime: now } = get();
+  return energiesEtrangeres(c, domaines, cat).flatMap(({ id, exposition: level }) => [
+    ...jouerDesOps(get, set, c, [{ op: 'corruptionExposure', level }], { idNeuf, auteurId: null, now, source: { kind: 'domaine', id }, catalogue: cat }),
+    ...(id === tire ? [] : applyMiscast(get, set, c, 'mineure', { horsDuTest: true, domaineDesImparfaites: id })),
+  ]);
+}
+
 /** `applyMiscast`, et ce qu'il est advenu de l'Imparfaite : évitée, à décider par le lanceur (`imparfaiteAIgnorer`), ou subie. */
 function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: OptionsDeLImparfaite): { lignes: EntreeDuJournal[]; issue: 'evitee' | 'aDecider' | 'subie' } {
   if (opts?.sujets && !opts.sujets.length) return { lignes: [], issue: 'evitee' }; // EDOC 13 l.232
@@ -8001,7 +8024,7 @@ function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, severity
     if (!sujets?.length) return { lignes, issue: 'evitee' };
   }
   // TT 11 l.23
-  const propre = opts?.domaineDesImparfaites;
+  const propre = due === 'mineure' || due === 'majeure' ? opts?.domaineDesImparfaites : undefined;
   const table = entreeDe('domains', propre, get().catalogue)?.contrecoup?.imparfaites?.table.id;
   const mod = (opts?.mod ?? 0) + (propre === undefined ? 0 : ajoutDeLaFoule(get(), caster, propre, get().catalogue));
   const ctx: PendingMiscastStep = {
@@ -8372,9 +8395,12 @@ export function lancerLIncantation(get: Get, set: SetFn): void {
   const spell = effectiveSpellOf(pc, caster, get().catalogue); // NI ×2 si lecture au grimoire (LDB 47 l.21)
   if (!caster || !target || !spell) return;
   const { difficulty, extraMod, sources, sea, env, missile } = jetNaturelDIncantation(get(), pc, caster, target, spell, get().catalogue);
-  const res = missile
+  const incanter = () => (missile
     ? resolveMagicMissile(caster, target, spell, battleRng(), extraMod, sea, undefined, env, get().catalogue, sources)
-    : resolveCasting(caster, spell, battleRng(), difficulty, extraMod, sea, undefined, env, pc.rituel?.niMods, get().catalogue, sources);
+    : resolveCasting(caster, spell, battleRng(), difficulty, extraMod, sea, undefined, env, pc.rituel?.niMods, get().catalogue, sources));
+  const premier = incanter();
+  // Conduit par le moteur, il relance une réussite qui ne lance pas le Sort. TT 11 l.96
+  const res = aiDriven(get(), caster) && !premier.cast && castTestOf(premier, get().catalogue).success && relanceTenueDe(caster, 'incantation', undefined, get().catalogue) ? relancer(incanter) : premier;
   // Lanceur conduit par le moteur : sa Surincantation se planifie (`aiOvercastPlan`). LDB 47 l.13-17 ; LDB 41 l.21-27 ; LDB 42 l.9-13
   // Lanceur CONDUIT PAR LE MOTEUR (IA, cadence auto) : il n'a pas de modale pour trancher son
   // Incantation Critique — sa politique (`defaultCritChoice`) est son CHOIX, et elle s'ÉCRIT ici
@@ -9293,7 +9319,7 @@ const formeDuMoteur = (caster: Combatant, spell: SpellData, cat: Catalogue): str
  *  pire de ses dés, met le lanceur à 0 Blessure. L'échelle à prix ne se paie que d'un gain qui passe ce prix. Cibles
  *  retenues : de valeur positive, hors celles que la Prière ferait pécher (`priereFeraitPecher`), au plus proche. Le
  *  partage Portée/Cible couvre le plus de cibles au moins de pas ; le reliquat va au plus haut cran payable de l'option du Sort (`cransDOption`), puis aux Dégâts, sinon
- *  à la Durée. Des options gratuites qu'une marge ouvre (`marge`), la première. Rend le patch du pendingCast ({} si rien). LDB 47 l.13-17, l.28 ; LDB 41 l.21-27 ; LDB 42 l.9-13 ; VDM 02 l.198 ; CRB 070 l.75-79 ; #885 */
+ *  à la Durée ; une option exclusive ne se prend que si rien d'autre n'est dépensé. Des options gratuites qu'une marge ouvre (`marge`), la première. Rend le patch du pendingCast ({} si rien). LDB 47 l.13-17, l.28 ; LDB 41 l.21-27 ; LDB 42 l.9-13 ; VDM 02 l.198 ; CRB 070 l.75-79 ; #885 */
 export function aiOvercastPlan(
   scene: Scene | null,
   caster: Combatant,
@@ -9341,7 +9367,7 @@ export function aiOvercastPlan(
   };
   let prises: OptionDuLancement[] = [];
   for (;;) {
-    const payables = groupes.filter((g) => g.ouvert && g.marge === undefined).flatMap((g) => g.options)
+    const payables = groupes.filter((g) => g.ouvert && g.marge === undefined && !g.exclusif).flatMap((g) => g.options)
       .filter((o) => !prises.includes(o) && o.dr <= drRestantsDeSurincantation(coutDuPas, surplus, {}, prises))
       .map((o) => ({ dr: o.dr, avec: optionsPrises(groupes, [...clesDe(prises), o.cle]) }))
       .filter(({ avec }) => survitAuPrix(avec) && !optionsEnTrop(avec, sousOptions(avec).effects));
@@ -9374,8 +9400,13 @@ export function aiOvercastPlan(
   const reliquat = Math.floor((reste - option) / coutDuPas);
   const damage = axes.includes('damage') ? reliquat : 0;
   const duration = !damage && axes.includes('duration') ? reliquat : 0;
+  const autre = plan.extras.length || option || damage || duration;
+  // TT 11 l.124
+  const exclusive = autre || prises.length ? undefined
+    : groupes.filter((g) => g.ouvert && g.exclusif).flatMap((g) => g.options).find((o) => o.dr <= surplus && survitAuPrix([o]));
+  if (exclusive) prises = [exclusive];
   const options = prises.length ? { optionsDeSurincantation: clesDe(prises) } : {};
-  if (!plan.extras.length && !option && !damage && !duration) return options;
+  if (!autre) return options;
   return { ...options, overcast: { ...SANS_SURINCANTATION, range: plan.range, duration, targets: plan.targets, damage, option }, extraTargetIds: plan.extras.map((t) => t.id) };
 }
 
@@ -10518,6 +10549,7 @@ export function applyCast(
     epargne = 0;
   }
   if (castInfoIsPrayer(spell) && res.isFumble) logLines.push(...contrecoup('colere')); // LDB 40 l.46
+  if (isSort && !res.sansTest && !jetReussi) logLines.push(...subirLEnergieEtrangere(get, set, caster, [domaine, ...energiesManiees(caster, get().catalogue)], suites.tirages.length ? domaine : undefined));
 
   if (inscription) {
     const perdue = !res.cast || imparfaites.has('subie');
@@ -10565,6 +10597,8 @@ export function applyCast(
 
   // Le Rituel dissipé est rompu (`poursuivreLeRituel`). TOS 27 l.19
   if (res.dispelled && !rituel) emitCombatEvent('onSortDissipe', { get, set, battle, self: caster, attributs: effetsDesAttributs(caster, spell, get().catalogue), sink: (entree) => logLines.push(entree) });
+  // TT 11 l.108
+  if (res.cast && !res.dispelled && !castInfoIsPrayer(spell)) for (const cible of ciblesDuLancer) emitCombatEvent('onSortSubi', { get, set, battle, self: cible, sink: (entree) => logLines.push(entree), triggerCtx: { victim: caster } });
   // Effet déclenché « après incantation résolue » (réussie ou non) — dispatcher générique via le bus.
   // Point d'émission = incantation résolue (LDB 46, post-runCastFlow), en combat comme hors combat, où seule la machinerie est muette.
   emitCombatEvent('onCastResolved', { get, set, battle, self: caster, ...(res.cast && !res.dispelled ? { targets: ciblesDuLancer, sort: spell } : {}), sink: (entree) => logLines.push(entree), triggerCtx: { ...(ancre ? { victim: ancre } : {}), ...(res.cast && !res.dispelled ? { sortLance: spell } : {}) } });
@@ -11137,9 +11171,16 @@ export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx,
 }
 
 /** Le crochet d'`applyOps` qui JOUE l'op `incantationImparfaite` (`OpsCtx.onImparfaite`) : elle ne naît pas d'un Test d'Incantation
- *  ou de Focalisation (`horsDuTest`). ADE II 04 l.162, l.450 */
+ *  ou de Focalisation (`horsDuTest`), et se tire à la table du Domaine de `cible` (`domaineDeLImparfaite`). ADE II 04 l.162, l.450 ;
+ *  TT 11 l.23 */
 export function crochetDImparfaite(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onImparfaite'>> {
-  return { onImparfaite: ({ gravite }, cible) => applyMiscast(get, set, cible, gravite, { horsDuTest: true }) };
+  return {
+    onImparfaite: ({ gravite }, cible, ctx) => {
+      const { catalogue } = get();
+      const sort = ctx.caster?.id === cible.id && ctx.sourceSpellId !== undefined ? resolveSpell(ctx.sourceSpellId, catalogue) : undefined;
+      return applyMiscast(get, set, cible, gravite, { horsDuTest: true, domaineDesImparfaites: domaineDeLImparfaite(cible, sort, catalogue) });
+    },
+  };
 }
 
 /** Le crochet d'`applyOps` qui JOUE l'op `oups` (`OpsCtx.onOups`) : la Maladresse de `cible` à l'arme de sa main principale, au
@@ -13779,6 +13820,7 @@ function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { res
   jouerLesOpsDuDe(get, set, caster, suites.ops);
   const regime = { ...regimeDuSort(caster, contrecoups, spell, composant, cat), dr };
   for (const { severite, zone, sansRemede } of suites.tirages) lignes.push(...applyMiscast(get, set, caster, severite, { ...regime, ...sujetsDuTirage(get, caster, zone), sansRemede }));
+  if (!success) lignes.push(...subirLEnergieEtrangere(get, set, caster, [spell.domainId?.id, ...energiesManiees(caster, cat)], suites.tirages.length ? spell.domainId?.id : undefined));
   const enCombat = get().battle;
   if (enCombat) set({ battle: { ...enCombat, reserveTenue: 'focalisation' } }); // VDM 02 l.139 ; CRB 070 l.59
   return [...lignes, ...payerLesActions(get, set, [caster.id, ...participantsDuJet(step)], step.meta?.source)];
@@ -15335,9 +15377,10 @@ export const TABLES = {
       const ctx = step.incantationImparfaite;
       if (!ctx || !caster) return;
       const { catalogue } = get();
-      const rune = step.chosen === 'relancer' ? consommerLaRelance(caster, undefined, true, domaineDuContrecoup(caster, ctx, catalogue)) : null;
+      const tenue = step.chosen === 'relancer' && !!relanceTenueDe(caster, 'imparfaite', undefined, catalogue);
+      const rune = step.chosen === 'relancer' && !tenue ? consommerLaRelance(caster, undefined, true, domaineDuContrecoup(caster, ctx, catalogue)) : null;
       const { jetImpose: _jet, tirageGarde: _garde, ...aNeuf } = ctx;
-      const tirage = tableStep({ ...miscastTableSpec(caster, rune ? aNeuf : ctx, `${step.id}-table`, catalogue), meta: step.meta });
+      const tirage = tableStep({ ...miscastTableSpec(caster, tenue ? { ...aNeuf, tirageGarde: true } : rune ? aNeuf : ctx, `${step.id}-table`, catalogue), meta: step.meta });
       return { ...(tirage ? { insert: [tirage], suite: [] } : {}), applique: rune ? [finDEffet(caster, rune)] : [] };
     },
     imparfaiteAIgnorer: (get, set, step, caster) => {
@@ -15576,7 +15619,7 @@ export const TABLES = {
       }
       const choix = ctx.tirageGarde ? undefined : choixDeRelance(caster, domaine, {
         id: `${step.id}-relance`, kind: 'imparfaiteARelancer', tirage: refLabel(m.tirage.rangee.category, { id: m.tirage.rangee.id }, undefined, catalogue), incantationImparfaite: { ...ctx, jetImpose: rolled.roll, tirageGarde: true }, meta: step.meta,
-      });
+      }, catalogue);
       if (choix) return { insert: [choix], suite: [] };
       const aRelancer = ctx.relancerDes !== undefined && rolled.die >= ctx.relancerDes;
       if (aRelancer || m.relance) {

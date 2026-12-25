@@ -29,15 +29,18 @@ export const talentDeGabaritSchema = unionDeFormes([
   pick('talent'),
 ]);
 
+/** Les sorts de seuls Domaines nommés, chacun à son nombre. TNP 07 l.19 ; TT 11 l.57 */
+const sortsParDomaineSchema = listeSansCle(z.array(structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
+  domaine: ref('domain'),
+  nombre: z.number().int().positive(),
+}), { domaine: { label: 'Domaine' }, nombre: { label: 'sorts' } }), { label: 'sorts d’un Domaine' }), DU_GABARIT)).min(1));
+
 /** Les quotas de sorts d'un gabarit : Magie mineure, sorts du Domaine et sorts d'Arcane communs, et sorts des seuls Domaines
  *  `parDomaine`. CRB 113 l.119 ; TT 03 l.465, l.483 ; TNP 07 l.19 ; TNP 08 l.19 */
 export const sortsDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
   mineure: z.number().int().positive(),
   domaine: z.number().int().positive(),
-  parDomaine: listeSansCle(z.array(structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
-    domaine: ref('domain'),
-    nombre: z.number().int().positive(),
-  }), { domaine: { label: 'Domaine' }, nombre: { label: 'sorts' } }), { label: 'sorts d’un Domaine' }), DU_GABARIT)).min(1)).optional(),
+  parDomaine: sortsParDomaineSchema.optional(),
 }), {
   mineure: { label: 'Magie mineure' }, domaine: { label: 'sorts du Domaine', hint: 'Sorts d’Arcane communs seuls quand le Talent ne nomme aucun Domaine' },
   parDomaine: { label: 'sorts par Domaine', hint: 'Les sorts de ce seul Domaine, pour le Talent qui le nomme' },
@@ -60,13 +63,16 @@ export const moitieDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps
 /** Les dotations d'un gabarit, forme d'un Niveau de Carrière. TT 03 l.341 */
 export const dotationsDeGabaritSchema = listeSansCle(z.array(trappingRefSchema));
 
-/** Une option d'un gabarit, que l'auteur prend ou non : ses dotations, ses Compétences au bonus, ses Traits, l'option du même
+/** Une option d'un gabarit, que l'auteur prend ou non : ses dotations, ses Compétences au bonus, ses Talents, ses Traits,
+ *  ses sorts par Domaine en plus des quotas du gabarit (`parDomaine`), l'option du même
  *  gabarit qu'elle requiert (`requiert`, par son `id`), la monture qu'elle donne (`monture`) et les créatures de base
- *  qui la prennent (`pour`). TT 03 l.425, l.443, l.537-565 ; TNP 06 l.17 ; MyEdO/game#6016 */
+ *  qui la prennent (`pour`). TT 03 l.425, l.443, l.537-565 ; TT 11 l.57 ; TNP 06 l.17 ; MyEdO/game#6016 */
 export const optionDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   dotations: dotationsDeGabaritSchema.optional(),
   competences: competencesDeGabaritSchema.optional(),
+  talents: listeSansCle(z.array(talentDeGabaritSchema)).optional(),
+  parDomaine: sortsParDomaineSchema.optional(),
   ajouteTraits: listeSansCle(z.array(traitInstanceSchema)).optional(),
   requiert: z.string().optional(),
   monture: ref('creature').optional(),
@@ -75,6 +81,8 @@ export const optionDeGabaritSchema = structureDuDomaine(nommerNoeud(nommerChamps
   id: { label: 'option', texte: { regime: 'technique' } },
   dotations: { label: 'Dotations' },
   competences: { label: 'Compétences' },
+  talents: { label: 'Talents' },
+  parDomaine: { label: 'sorts par Domaine', hint: 'En plus des sorts du gabarit' },
   ajouteTraits: { label: 'Traits' },
   requiert: { label: 'option requise', texte: { regime: 'technique' } },
   monture: { label: 'monture', texte: { regime: 'technique' } },

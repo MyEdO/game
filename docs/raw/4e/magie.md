@@ -1296,7 +1296,7 @@ Seize sorts, réservés au Talent *Haute Magie*. Quatre portent aussi un texte d
 
 ## Magie de la Waaagh (TT)
 
-**Sources RAW :** `TT 11 l.15-23` ; `TT 11 l.61-84` ; `TT 11 l.122-124` ; `TT 11 l.298`
+**Sources RAW :** `TT 11 l.15-23` ; `TT 11 l.25-57` ; `TT 11 l.61-84` ; `TT 11 l.86-120` ; `TT 11 l.122-124` ; `TT 11 l.272-294` ; `TT 11 l.298` ; `TT 11 l.440-444`
 
 Les Chamans orcs et gobelins suivent les règles de magie du livre de base, avec ces ajouts, quel que soit le Sort lancé, Magie mineure comprise :
 
@@ -1311,6 +1311,31 @@ Les Chamans orcs et gobelins suivent les règles de magie du livre de base, avec
 > **Verbatim** (TT 11 l.23) : « use the Waaagh! Miscast Table on page 96 rather than the Major or Minor Miscast Tables, and add 2 to the result for every Orc, Hobgoblin, and 2 Goblins within Willpower Bonus yards. »
 > **Verbatim** (TT 11 l.124) : « If they generate any SL on their Casting Tests, they may spend it on Overcasting or may use it to buy a single Fortune Point. »
 > **Verbatim** (TT 11 l.298) : « any Orcs, Hobgoblins, or Goblins within Willpower yards lose any *Broken* Conditions. »
+
+**Qui prend quel Domaine** (`l.25-57`) : l'Orc et l'Orc sauvage, la Grande Waaagh ; le Gobelin, le Gobelin de la Nuit et le Gobelin des Forêts, la Petite ; l'Hobgobelin, l'une ou l'autre ; son seigneur Chaman peut connaître les deux, deux Sorts au plus dans l'un (`l.57`). Les deux Domaines sont fermés aux autres peuples (`domains.json`, `onlyGroups`).
+
+**Les objets des Chamans** (`l.86-112`), dans `src/data/trappings.json` :
+
+- **Bâton de cuivre** : tenu, son porteur compte toujours pour isolé, et la foule ne s'ajoute pas à ses Imparfaites (`l.92`).
+- **Pendeloques de chaman** : une Incantation réussie peut se relancer, le second résultat tient (`l.96`).
+- **Effigie de Mork** et **Effigie de Gork** : même relance, l'une à l'Esquive et au Corps à corps qui s'opposent à une attaque, l'autre au Corps à corps qui attaque (`l.100`, `l.104`).
+- **Amulette verte luisante** : Résistance à la Magie 2 ; à chaque Sort qui vise son porteur, 1d100 : au 01, 1d10 Blessures sans Bonus d'Endurance ni Armure, et l'État *À Terre* (`l.108`).
+- **Bâton de chaman** : 1d10 par bâton, autant d'Orcs qui comptent toujours à portée (`l.112`).
+
+**L'étranger** (`l.114-120`) : le mage d'un autre peuple qui étudie un tel objet ou un tel Sort s'expose à la Corruption et au tableau de la Waaagh, dont l'usage est laissé ouvert **[au MJ]**, lu au champ `maison` des deux Domaines.
+
+**Champichaman** (`l.276-280`) : mangé en une Action, il fait compter 2d10 Gobelins de plus à portée pendant 2d10 Rounds, et ce nombre s'ajoute à toute Imparfaite. Le Gobelin de la Nuit sous son effet qui tire « Shroom Spurt » passe un Test de Résistance ou finit en carré de champichamans (`l.66`).
+
+**Araignée crâne-pourpre** (`l.282-294`) : qui perd une Blessure et s'empoisonne à sa morsure passe un Test de Calme Accessible ou gagne 1 point de Corruption. Le Chaman des Gobelins des Forêts y gagne pour 2d10 heures +2d10 en Focalisation et en Langue (Magick), et la relance de ses Imparfaites.
+
+**Idoles de Gork et de Mork** (`l.440-444`) : à Force Mentale mètres ou moins, le Chaman a +1 DR à l'Incantation et à la Focalisation, et +1 DR de plus à tout Sort lancé avec succès du Domaine du dieu, la Grande Waaagh pour Gork, la Petite pour Mork (`src/data/arcane-phenomena.json`).
+
+> **Verbatim** (TT 11 l.92) : « they count as isolated from other Orcs and Goblins »
+> **Verbatim** (TT 11 l.112) : « Roll 1d10 for any given staff. The Shaman always counts as being within Willpower Bonus yards of this many Orcs when Channelling, Casting, or rolling on the Waaagh! Miscast Table. »
+> **Verbatim** (TT 11 l.120) : « Exactly how this risk manifests is left up to the GM »
+> **Verbatim** (TT 11 l.276) : « For the next 2d10 Rounds, they make Channelling Tests and Casting Tests as if there are 2d10 additional Goblins within Willpower Bonus yards. »
+> **Verbatim** (TT 11 l.294) : « the Shaman may also reroll any results they generate on the Waaagh! Miscast Table. »
+> **Verbatim** (TT 11 l.444) : « may benefit from +1 SL to any Casting and Channelling Tests they make. »
 
 Le livre ne dit pas si le Chaman se compte, ni si l'ennemi compte, ni l'arrondi d'une paire incomplète **[lacune]** : lectures au champ `maison` des Domaines `waaagh-mineure` et `waaagh-majeure`.
 
@@ -2054,6 +2079,7 @@ Table de synthèse des modificateurs (Incantation / Focalisation / Saturation) e
 | Sorcellerie (corruption + Hémorragique + Imparfaite systématique) | LDB 49 l.5-7 | OK |
 | Magie Naturelle (composants obligatoires) | LDB 48 l.792-798 | OK |
 | Magie de la Waaagh — foule, isolement, tableau d'Imparfaites | TT 11 l.21-23, l.61-84 | OK — `noyau/fouleDuDomaine.ts` |
+| Magie de la Waaagh — Domaines par peuple, objets des Chamans, champichaman, idoles | TT 11 l.25-57, l.86-120, l.272-294, l.440-444 | OK — `engine/relanceTenue.ts`, `engine/energieEtrangere.ts`, `noyau/magieDuLieu.ts` |
 
 ### Tables d100 transcrites
 

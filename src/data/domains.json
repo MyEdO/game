@@ -2731,14 +2731,15 @@
       "id": "froid"
     },
     "onlyGroups": [
-      "peau-verte"
+      "gobelins",
+      "hobgobelins"
     ],
     "source": {
       "book": "empire-en-ruine",
       "page": 140,
       "note": "EER 079 l.69"
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh. Foule (#7695) : le chaman ne se compte pas ; alliés et ennemis comptent, les hors de combat non ; les paires de Gobelins s’arrondissent à l’inférieur ; il est isolé quand la scène n’a nul autre Orc, Hobgobelin ou Gobelin vivant (TT 11 l.21-23). En 5e, une seule unité fait la foule qui donne l’Avantage (CRB 070 l.109). Lecture révisable.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh. Foule (#7695) : le chaman ne se compte pas ; alliés et ennemis comptent, les hors de combat non ; les paires de Gobelins s’arrondissent à l’inférieur ; il est isolé quand la scène n’a nul autre Orc, Hobgobelin ou Gobelin vivant (TT 11 l.21-23). En 5e, une seule unité fait la foule qui donne l’Avantage (CRB 070 l.109). Prendre confiance (#7695) : « any SL » se lit 1 DR au-delà du NI ; un seul Point de Chance par lancement, à la place de toute autre Surincantation (TT 11 l.124). Étranger (#7695) : le livre laisse ce risque au MJ (TT 11 l.120) ; tout Test manqué d’Incantation ou de Focalisation d’un de ces Sorts, ou d’étude d’un tel Sort ou d’un objet de cette énergie, vaut à qui n’est ni Orc, ni Hobgobelin, ni Gobelin une Exposition Mineure et un tirage sur la table de la Waaagh. Lecture révisable.",
     "alsoIn": [
       {
         "book": "guide-frenchy",
@@ -2793,10 +2794,17 @@
           },
           "mod": 2
         }
+      },
+      "etranger": {
+        "sauf": [
+          "orcs-et-gobelins"
+        ],
+        "exposition": "mineure"
       }
     },
     "surincantation": [
       {
+        "exclusif": true,
         "options": [
           {
             "id": "chance-du-chaman",
@@ -2877,13 +2885,14 @@
       "id": "froid"
     },
     "onlyGroups": [
-      "peau-verte"
+      "orcs",
+      "hobgobelins"
     ],
     "source": {
       "book": "guide-frenchy",
       "page": 473
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; un vert plus sombre que la Waaagh mineure et le rendu de la Bête, pour la force brute de la Waaagh. Foule (#7695) : le chaman ne se compte pas ; alliés et ennemis comptent, les hors de combat non ; les paires de Gobelins s’arrondissent à l’inférieur ; il est isolé quand la scène n’a nul autre Orc, Hobgobelin ou Gobelin vivant (TT 11 l.21-23). En 5e, une seule unité fait la foule qui donne l’Avantage (CRB 070 l.109). Lecture révisable.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; un vert plus sombre que la Waaagh mineure et le rendu de la Bête, pour la force brute de la Waaagh. Foule (#7695) : le chaman ne se compte pas ; alliés et ennemis comptent, les hors de combat non ; les paires de Gobelins s’arrondissent à l’inférieur ; il est isolé quand la scène n’a nul autre Orc, Hobgobelin ou Gobelin vivant (TT 11 l.21-23). En 5e, une seule unité fait la foule qui donne l’Avantage (CRB 070 l.109). Étranger (#7695) : le livre laisse ce risque au MJ (TT 11 l.120) ; tout Test manqué d’Incantation ou de Focalisation d’un de ces Sorts, ou d’étude d’un tel Sort ou d’un objet de cette énergie, vaut à qui n’est ni Orc, ni Hobgobelin, ni Gobelin une Exposition Mineure et un tirage sur la table de la Waaagh. Lecture révisable.",
     "alsoIn": [
       {
         "book": "lustria",
@@ -2939,6 +2948,12 @@
           },
           "mod": 2
         }
+      },
+      "etranger": {
+        "sauf": [
+          "orcs-et-gobelins"
+        ],
+        "exposition": "mineure"
       }
     },
     "effects": [

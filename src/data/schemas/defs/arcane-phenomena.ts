@@ -6,7 +6,16 @@ import { ref, refs, type PorteeLocale } from '../grammaire/ref';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { chiffresDuTestSchema } from '../grammaire/sort';
-import { diceSpecSchema, difficultySchema, enumNomme, maisonSchema, plageSchema, sourceRefSchema, castingNumberModSchema } from '../grammaire/valeurs';
+import {
+  diceSpecSchema,
+  difficultySchema,
+  enumNomme,
+  formuleSansTirageSchema,
+  maisonSchema,
+  plageSchema,
+  sourceRefSchema,
+  castingNumberModSchema,
+} from '../grammaire/valeurs';
 
 export const file = 'arcane-phenomena.json';
 export const famille = 'config';
@@ -215,6 +224,8 @@ const doc = document(
 
       kind: phenomenonKindSchema,
       gatedByRule: ref('regleOptionnelle').optional(),
+      /** Mètres autour de la case où il se dresse. TT 11 l.444 */
+      rayon: formuleSansTirageSchema.optional(),
       testMods: z.array(testMod).optional(),
       /** VDM 14 l.353. */
       niMods: z.array(castingNumberModSchema).optional(),
@@ -263,6 +274,7 @@ const doc = document(
       kind: { label: 'type' },
       gatedByRule: { label: 'règle optionnelle requise', hint: 'Présente : le phénomène ne joue que si cette règle optionnelle est active' },
       testMods: { label: 'modificateurs de Test' },
+      rayon: { label: 'rayon (m)', hint: 'Vide : tout le lieu' },
       niMods: { label: 'modificateurs du NI' },
       chiffres: { label: 'chiffres du dé', hint: 'Ce que coûtent certains résultats d’un Test d’Incantation ou de Focalisation' },
       saturation: { label: 'saturation' },

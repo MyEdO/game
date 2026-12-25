@@ -14,7 +14,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { TableDeCibles } from '../data/schemas/grammaire/valeurs';
 import type { ChoixDOp } from './opAChoix';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
-import { groupMatch, groupesDe } from './groups';
+import { domaineOuvertAuxGroupes, groupesDe } from './groups';
 
 type OctroiDeTrait = Extract<GameOp, { op: 'grantTrait' }>;
 
@@ -25,7 +25,7 @@ export function choixDuTrait(id: string, porteur: Combatant, cat: Catalogue = ca
   const groupes = groupesDe(porteur, cat);
   const arcanes = poolDeSpecs(trait, cat).flatMap((key) => {
     const domaine = entreeDe('domains', key, cat);
-    return domaine && (!domaine.onlyGroups || domaine.onlyGroups.some((g) => groupMatch(g, groupes, cat)))
+    return domaine && domaineOuvertAuxGroupes(key, groupes, cat)
       ? [{ key, label: dataLabel(domaine.label) }]
       : [];
   });

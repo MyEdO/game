@@ -62,7 +62,9 @@ const A_EPREUVE = sort('a-epreuve', [{ options: [option('eprouver', 2, { effects
   kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', jeteur: 'auteur' }, reussite: ops('target', etat('assourdi')), echec: { kind: 'sequence', etapes: [] },
 } })] }], { effects: ops('target', etat('extenue')) });
 const SANS_OPTION = sort('sans-option', []);
-const SORTS = [SANS_OPTION, PAYANT, A_ECHELLE, CHANGEANT, DUREE, PROJECTILE, EN_ZONE, CHER, A_EPREUVE];
+/** Une option exclusive à côté d'une option qui ne l'est pas. TT 11 l.124 */
+const EXCLUSIF = sort('exclusif', [{ exclusif: true, options: [option('seule', 1, { effects: ops('target', etat('sonne')) })] }, { options: [option('autre', 1, { effects: ops('target', etat('assourdi')) })] }]);
+const SORTS = [SANS_OPTION, EXCLUSIF, PAYANT, A_ECHELLE, CHANGEANT, DUREE, PROJECTILE, EN_ZONE, CHER, A_EPREUVE];
 const TALENT = 'fixture-pacte';
 const cle = (s: EntreeVivante<SpellData>, ...ids: string[]) => ids.map((id) => `spells:${s.id}:${id}`);
 const CLE_DU_TALENT = `talents:${TALENT}:brasier`;
@@ -137,6 +139,22 @@ describe('Prendre et rendre une option', () => {
     expect(fenetreDIncantation(banc.getState())!.surincantation!.axes.map((a) => a.axe)).not.toContain('option');
     banc.getState().jetValider('incantation');
     expect(['aveugle', 'assourdi'].map((id) => stacks(acteur('cible'), id))).toEqual([0, 1]);
+  });
+});
+
+describe('Une option exclusive (TT 11 l.124)', () => {
+  poserLesFixtures();
+  const seule = cle(EXCLUSIF, 'seule'), autre = cle(EXCLUSIF, 'autre');
+
+  it('se prend sans autre option ni pas d’axe, dans un ordre comme dans l’autre', () => {
+    const { banc } = ouvrirSur(EXCLUSIF);
+    expect([refus(banc, ...seule), refus(banc, ...seule, ...autre)]).toEqual([null, 'surincantationExclusive']);
+    prendre(banc, ...seule);
+    banc.getState().jetRegler('incantation', 'surincantationPortee', 1);
+    expect([prises(banc), pas(banc)?.range ?? 0]).toEqual([seule, 0]);
+    prendre(banc);
+    banc.getState().jetRegler('incantation', 'surincantationPortee', 1);
+    expect([pas(banc)?.range, refus(banc, ...seule)]).toEqual([1, 'surincantationExclusive']);
   });
 });
 
@@ -380,6 +398,10 @@ describe('Le moteur prend l’option qui gagne le plus par DR (aiOvercastPlan)',
   it('prend l’option payable, écarte celle dont le prix le met à 0 Blessure', () => {
     const groupes = [{ prix: [perdre(5)], options: [FRAPPE(2, 20)] }];
     expect([plan(12, groupes), plan(5, groupes)]).toEqual([{ optionsDeSurincantation: CLES('frappe') }, {}]);
+  });
+
+  it('laisse une option exclusive, qui se paie de toutes les autres', () => {
+    expect(plan(12, [{ exclusif: true, options: [FRAPPE(1, 20, 'seule')] }, { options: [FRAPPE(2, 5)] }])).toEqual({ optionsDeSurincantation: CLES('frappe') });
   });
 
   it('juge sa survie au pire des dés du prix', () => {

@@ -1372,7 +1372,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 17,
-      "note": "TT 03 l.453-465, Shaman ; Shamans and Armour (TT 03 l.485-487)"
+      "note": "TT 03 l.453-465, Shaman ; Shamans and Armour (TT 03 l.485-487) ; Domaines par peuple (TT 11 l.25-57)"
     },
     "caracteristiques": {
       "endurance": 5,
@@ -1387,7 +1387,10 @@
         "emplacements": [
           {
             "id": "focalisation",
-            "choix": true
+            "choix": [
+              "waaagh-mineure",
+              "waaagh-majeure"
+            ]
           }
         ]
       },
@@ -1441,7 +1444,10 @@
     "talents": [
       {
         "id": "magie-des-arcanes",
-        "choix": true
+        "choix": [
+          "waaagh-mineure",
+          "waaagh-majeure"
+        ]
       },
       {
         "id": "magie-mineure"
@@ -1861,7 +1867,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 17,
-      "note": "TT 03 l.471-483, Shaman Lord ; Shamans and Armour (TT 03 l.485-487)"
+      "note": "TT 03 l.471-483, Shaman Lord ; Shamans and Armour (TT 03 l.485-487) ; Domaines par peuple (TT 11 l.25-57)"
     },
     "caracteristiques": {
       "capacite-de-combat": 10,
@@ -1880,7 +1886,10 @@
         "emplacements": [
           {
             "id": "focalisation",
-            "choix": true
+            "choix": [
+              "waaagh-mineure",
+              "waaagh-majeure"
+            ]
           },
           {
             "id": "esquive"
@@ -1949,7 +1958,10 @@
       },
       {
         "id": "magie-des-arcanes",
-        "choix": true
+        "choix": [
+          "waaagh-mineure",
+          "waaagh-majeure"
+        ]
       },
       {
         "id": "diction-instinctive",
@@ -2074,6 +2086,68 @@
         "pour": [
           "gobelin-de-la-nuit"
         ]
+      },
+      {
+        "id": "grande-waaagh-en-second",
+        "competences": [
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "focalisation",
+                "spec": "waaagh-majeure"
+              }
+            ]
+          }
+        ],
+        "talents": [
+          {
+            "id": "magie-des-arcanes",
+            "spec": "waaagh-majeure"
+          }
+        ],
+        "parDomaine": [
+          {
+            "domaine": {
+              "id": "waaagh-majeure"
+            },
+            "nombre": 2
+          }
+        ],
+        "pour": [
+          "hobgobelin"
+        ]
+      },
+      {
+        "id": "petite-waaagh-en-second",
+        "competences": [
+          {
+            "plus": 20,
+            "emplacements": [
+              {
+                "id": "focalisation",
+                "spec": "waaagh-mineure"
+              }
+            ]
+          }
+        ],
+        "talents": [
+          {
+            "id": "magie-des-arcanes",
+            "spec": "waaagh-mineure"
+          }
+        ],
+        "parDomaine": [
+          {
+            "domaine": {
+              "id": "waaagh-mineure"
+            },
+            "nombre": 2
+          }
+        ],
+        "pour": [
+          "hobgobelin"
+        ]
       }
     ],
     "exclut": [
@@ -2082,7 +2156,8 @@
       "ogre",
       "orc-noir",
       "gnoblar"
-    ]
+    ],
+    "maison": "Second Domaine d’un Hobgobelin (TT 11 l.57) : ses deux Sorts au plus s’ajoutent aux neuf du premier (TT 03 l.483), et sa Focalisation reçoit le même bonus. Lecture révisable."
   },
   {
     "id": "type-troll-des-rivieres",

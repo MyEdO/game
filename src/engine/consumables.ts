@@ -91,7 +91,7 @@ export type UsageVise = PreparationId | TrappingData['id'];
 /** La préparation que désigne `vise`, `undefined` d'un objet dont une pièce tient lieu. */
 export const preparationVisee = (vise: UsageVise | undefined): PreparationId | undefined => preparationSchema.options.find((p) => p === vise);
 
-type ObjetAUsage = Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'> & Partial<Pick<ItemInstance, 'qualities'>>;
+type ObjetAUsage = Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'> & Partial<Pick<ItemInstance, 'uid' | 'qualities'>>;
 
 /** Les usages de la pièce récoltée `item`, telle quelle : un par objet fait d'elle (`fabrication.composant`) dont une forme
  *  sans Métier (`regles.json`, `preparations`) se tire d'un composant dans son état, dans l'ordre du catalogue. ZI 13 l.459-462 */

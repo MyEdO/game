@@ -137,6 +137,8 @@ Triggers du LANCEUR (#7492) : `onSortDissipe` part quand son Sort est dissipé, 
 que le second. `CombatEventCtx.attributs` leur joint les effets du Domaine du Sort (`effetsDesAttributs`), que `applyCast` joue aussi
 à `onHit` et `onCastResolved`, la marge sur le NI (`margeSurLeNi`) et les Blessures infligées en contexte. Les trois partent hors
 combat comme en combat : `battle` nul n'y tait que la machinerie. TOS 27 l.19.
+`onSortSubi` part de `applyCast` sur chaque cible d'un Sort lancé et non dissipé, le lanceur en `victime` ; une Prière n'est pas un
+Sort. TT 11 l.108.
 
 Triggers CÂBLÉS par #316 (jadis orphelins) : `onAttackResolved` (fin de résolution d'attaque),
 `onCastResolved` (post-`runCastFlow`/`applyCast`), `onMiscast` (`applyMiscast`), `onCharged`

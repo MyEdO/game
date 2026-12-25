@@ -39,6 +39,7 @@ import {
   avecSource,
   evaluerLeDeChoisi,
 } from './tests';
+import { jeterDOffice } from './relanceTenue';
 import { EFFET_BATTU } from './effetsActifs';
 import { bonus, bonusDeForce, bonusPassifDeForce, caracDeProfil, effectiveChar, forceDuPorteur } from './characteristics';
 import { degatsDEnfoncement, woundsFromHit } from './woundsCalc';
@@ -1335,6 +1336,8 @@ export interface AttackOptions {
   /** L'attaque frappe par le FLANC ou le DERRIÈRE de la cible (facing établi par combatFlow) : active le
    *  bonus SUPPLÉMENTAIRE d'Assourdi (+10, LDB 16 l.29) dans `meleeAttackerBonus`. Absent = de face. */
   flankRear?: boolean;
+  /** Nulle fenêtre ne tient le jet d'attaque : l'attaquant le relance d'office (`jeterDOffice`). TT 11 l.104 */
+  attaqueDOffice?: true;
   /** Bouclier du binôme du défenseur (`bouclierDuBinome`, noyau) : il compte à sa défense (`protectriceQuiCompte`,
    *  `bouclierQuiCompte`). ZI 13 l.193 */
   bouclierDuBinome?: Weapon;
@@ -1736,6 +1739,18 @@ export function tueDOffice(defender: Combatant, portee: PorteeDuCoup, cat: Catal
   return auResultatChoisi(cat) ? regleActive('combat-cible-sans-defense-letale', cat) === true : portee === 'melee' && regleActive('combat-cible-inconsciente', cat) === 'mort-auto';
 }
 
+/** Le jet d'attaque de mêlée que joue `jeter` pour `attacker` conduit par le moteur (`jeterDOffice`). TT 11 l.104 */
+export const attaqueDeMeleeDOffice = (attacker: Combatant, weapon: Weapon, cat: Catalogue, jeter: () => TestResult): TestResult =>
+  jeterDOffice(attacker, 'attaque', attackTestOf(attacker, weapon, 'melee', { cat }).skill?.id, cat, jeter);
+
+/** Le jet de défense de `defender` que nulle fenêtre ne tient (`rollMeleeDefender`, `jeterDOffice`). TT 11 l.100 */
+export const defenseDOffice = (
+  defender: Combatant, mode: DefenseMode, rng: RNG, defenseEnv: LignesDeDefense | undefined, parryWeapon: Weapon | undefined, vsWeapon: Weapon | undefined,
+  sub: SubstitutionJetee | undefined, cat: Catalogue,
+): TestResult =>
+  jeterDOffice(defender, 'defense', mode === 'social' ? sub?.skillId : testDeDefenseArmee(defender, mode, parryWeapon, cat).skill?.id, cat, () =>
+    rollMeleeDefender(defender, mode, rng, defenseEnv, parryWeapon, vsWeapon, sub, cat));
+
 /** Résout une attaque de mêlée (Test opposé de Corps à corps). Orchestrateur :
  *  jet d'attaque PUIS jet de défense (ordre RNG inchangé) ; voie instantanée. */
 export function resolveMelee(
@@ -1749,7 +1764,8 @@ export function resolveMelee(
   weapon = appliquerAtoutOptionnel(weapon, undefined, cat);
   // Un OBJET INANIMÉ (structure de siège / véhicule-coque / affût inerte) n'a ni CC/Ag, ni Parade, ni Esquive → jamais de défense.
   const defenseMode = (cannotDefend(defender, cat) || isInanimate(defender)) ? 'aucune' : opts.defense ?? 'parade';
-  const atk = rollMeleeAttacker(attacker, defender, weapon, rng, opts.location, opts.env, opts.flankRear, cat, opts.emplacement);
+  const jeterLAttaquant = (): TestResult => rollMeleeAttacker(attacker, defender, weapon, rng, opts.location, opts.env, opts.flankRear, cat, opts.emplacement);
+  const atk = opts.attaqueDOffice ? attaqueDeMeleeDOffice(attacker, weapon, cat, jeterLAttaquant) : jeterLAttaquant();
   const autoKill = tueDOffice(defender, 'melee', cat);
   let res: AttackResult;
   // Difficulté COMPOSÉE ICI, une fois, avec les mods COMPLETS (flanc/dos compris — `rollMeleeAttacker`
@@ -1759,7 +1775,7 @@ export function resolveMelee(
   if (defenseMode === 'aucune') {
     res = resolveMeleePassive(attacker, defender, weapon, atk, { catalogue: cat, emplacement: opts.emplacement }, opts.location, opts.env, opts.dmgProxy, opts.withhold, compo);
   } else {
-    const def = rollMeleeDefender(defender, defenseMode, rng, opts.defenseEnv, defaultParryWeapon(defender, cat), weapon, opts.sub, cat);
+    const def = defenseDOffice(defender, defenseMode, rng, opts.defenseEnv, defaultParryWeapon(defender, cat), weapon, opts.sub, cat);
     res = finishMelee(attacker, defender, weapon, atk, def, defenseMode, { catalogue: cat, emplacement: opts.emplacement }, opts.location, opts.env, opts.defenseEnv, opts.dmgProxy, defaultParryWeapon(defender, cat), opts.withhold, opts.sub, compo, opts.bouclierDuBinome, cat);
   }
   if (autoKill && res.hit) res.autoKill = true;
@@ -1907,7 +1923,7 @@ export function resolveRanged(
   // Tir DÉFENDU (RAW : Protectrice 2+ LDB 62 l.296 / Bout Portant 14 l.40 / tireur Engagé 14 l.41) →
   // Test OPPOSÉ, cœur partagé avec la mêlée (`combineOpposed`). L'Inconscient ne se défend pas.
   if (defense && !isHelplessTarget(defender, cat)) {
-    const def = rollMeleeDefender(defender, defense.mode, rng, defense.defenseEnv, defense.parryWeapon ?? defaultParryWeapon(defender, cat), weapon, undefined, cat);
+    const def = defenseDOffice(defender, defense.mode, rng, defense.defenseEnv, defense.parryWeapon ?? defaultParryWeapon(defender, cat), weapon, undefined, cat);
     return combineOpposed(attacker, defender, weapon, atk, def, defense.mode, atkBd, { deFace, catalogue: cat, emplacement }, { location, parryWeapon: defense.parryWeapon, defenseEnv: defense.defenseEnv, withhold, bouclierDuBinome: defense.bouclierDuBinome }, cat);
   }
   const res = passiveOutcome(attacker, defender, weapon, atk, atkBd, 'distance', { deFace, catalogue: cat, emplacement }, location, undefined, withhold);

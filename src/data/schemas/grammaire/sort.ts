@@ -4,7 +4,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
-import { diceSpecSchema, enumNomme, formuleAuDRSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
+import { diceSpecSchema, enumNomme, exposureLevelSchema, formuleAuDRSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
 import {
   conditionSchema,
   effetDeclencheDeManoeuvreSchema,
@@ -220,13 +220,15 @@ const seLitSurLeLanceur = (f: Condition): boolean => {
 };
 
 /** Des options de même condition et de même prix. `marge` : les DR du Test au-delà du NI qui les ouvrent, une seule de toutes
- *  celles-là par lancer ; `siDegats` : elles suivent un Sort qui inflige des Dégâts. TOS 28 l.5 */
+ *  celles-là par lancer ; `siDegats` : elles suivent un Sort qui inflige des Dégâts ; `exclusif` : une seule, à la place de
+ *  toute autre Surincantation du lancer. TOS 28 l.5 ; TT 11 l.124 */
 const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   condition: conditionSchema.optional(),
   prix: executeesDe().optional(),
   echelle: z.literal(true).optional(),
   marge: z.number().int().min(1).optional(),
   siDegats: z.literal(true).optional(),
+  exclusif: z.literal(true).optional(),
   options: listeCle(optionDeSurincantationSchema, 'id').optional(),
 }).superRefine((v, ctx) => {
   if (!v.echelle && !v.options?.length) ctx.addIssue({ code: 'custom', message: 'un groupe ouvre au moins une option (« options ») ou l’échelle du sort (« echelle »).' });
@@ -244,6 +246,7 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   echelle: { label: 'Gouverne l’échelle du sort', hint: 'Condition et prix valent aussi pour l’option « par +N DR » écrite dans les effets du sort' },
   marge: { label: 'DR au-delà du NI', hint: 'Une seule des options ouvertes par une marge joue par lancer' },
   siDegats: { label: 'Si le sort inflige des Dégâts' },
+  exclusif: { label: 'À la place de toute autre Surincantation' },
   options: { label: 'Options' },
 });
 
@@ -382,6 +385,13 @@ const imparfaitesDuDomaineSchema = nommerChamps(z.strictObject({
   foule: nommerChamps(z.strictObject({ rayon: formuleSansTirageSchema, mod: z.number().int() }), { rayon: { label: 'rayon (m)' }, mod: { label: 'ajout au jet, par unité' } }).optional(),
 }), { table: { label: 'Table' }, foule: { label: 'Ajout de la foule', hint: 'Les unités que compte le Domaine (`castBonus`)' } });
 
+/** Ce que risque qui n'est d'aucun des Groupes `sauf`, à un Test manqué sur un Sort de ce Domaine ou un objet de son énergie : une
+ *  Exposition à la Corruption et un tirage sur la table des Imparfaites du Domaine. TT 11 l.114-120 */
+const etrangerAuDomaineSchema = nommerChamps(z.strictObject({
+  sauf: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }),
+  exposition: exposureLevelSchema,
+}), { sauf: { label: 'Groupes familiers de cette énergie' }, exposition: { label: 'Exposition à la Corruption' } });
+
 /** Ce que canaliser un Vent, ou lancer dans un Domaine, fait risquer au lanceur. EDOC 13 l.228-232 ; LDB 49 l.5 ; TOS 27 l.11-13 ; TT 11 l.23 */
 export const contrecoupSchema = nommerChamps(z.strictObject({
   gatedByRule: ref('regleOptionnelle').optional(),
@@ -393,6 +403,7 @@ export const contrecoupSchema = nommerChamps(z.strictObject({
   corruptionParTirage: z.number().int().min(1).optional(),
   chiffres: chiffresDuTestSchema.optional(),
   imparfaites: imparfaitesDuDomaineSchema.optional(),
+  etranger: etrangerAuDomaineSchema.optional(),
 }), {
   gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : le contrecoup ne joue que si cette règle optionnelle est active' },
   toutSortCanalise: { label: 'Tout Sort canalisé', hint: 'Vaut au lancer de tout Sort que ce Vent canalise ; vide : des seuls Sorts du Domaine' },
@@ -403,4 +414,5 @@ export const contrecoupSchema = nommerChamps(z.strictObject({
   corruptionParTirage: { label: 'Corruption par tirage', hint: 'Points de Corruption gagnés à chaque jet sur une table d’Incantation Imparfaite' },
   chiffres: { label: 'Chiffres du dé' },
   imparfaites: { label: 'Table des Imparfaites', hint: 'Tirée à la place de la Mineure et de la Majeure' },
+  etranger: { label: 'Ce que risque un étranger à cette énergie', hint: 'À un Test manqué sur l’un de ses Sorts ou un objet de cette énergie' },
 });

@@ -121,7 +121,7 @@ export const miscastTables = (cat: Catalogue) => datasetDe<typeof miscastDef>(ca
  *  remplaçant aucune ; `duDomaine`, la table qu'un Domaine tire à la place de la Mineure et de la Majeure.
  *  LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 · CRB 070 l.161-209 · TT 11 l.23 */
 export function miscastTableId(severity: MiscastSeverity, cat: Catalogue, levees?: readonly string[], duDomaine?: string): string {
-  if (duDomaine !== undefined && (severity === 'mineure' || severity === 'majeure')) return duDomaine;
+  if (duDomaine !== undefined) return duDomaine;
   const toutes: EntreeDe<typeof miscastDef>[] = cat[FICHIER_DES_MISCAST] ?? [];
   const tables = toutes.filter((table) => entreeDeLEdition(table, toutes, coeurDeLaPartie(cat), cat));
   const { id } = garanti(tables.find((table) => table.gravite === severity && !table.remplace), severity, 'table de la gravité');
@@ -170,12 +170,13 @@ function mkTest(t: NestedTest, rowId: string, cat: Catalogue): Flow {
   const fail: Flow = !aggrave ? doOps(t.onFail)
     : t.onFailHard?.remplace ? { ...aggrave, sinon: doOps(t.onFail) }
       : { kind: 'sequence', etapes: [doOps(t.onFail), aggrave] };
-  return {
+  const test: Flow = {
     kind: 'test',
     test: poserEnjeu(t.test, combatStakeRef('incantation-imparfaite-ligne-test', { entryId: rowId, entryCategory: CATEGORY_BY_SOURCE_KIND.imparfaite }, cat)),
     reussite: { kind: 'sequence', etapes: [] },
     echec: fail,
   };
+  return t.gate ? { kind: 'si', condition: t.gate, alors: test } : test;
 }
 
 // ---------------------------------------------------------------------------

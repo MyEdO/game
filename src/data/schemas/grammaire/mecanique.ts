@@ -349,6 +349,8 @@ export const loseTurnCauseSchema = enumNomme({ prise: 'Action prise', perdue: 'A
 /** Unité d'un modificateur donné en DR ; absente, il est en pourcentage. CRB 065 l.48 */
 const uniteDeDRSchema = enumNomme({ dr: 'en DR' });
 
+/** Les jets que relance l'op `relanceTenue`. TT 11 l.96, l.100, l.104, l.294 */
+export const jetRelanceSchema = enumNomme({ attaque: 'une attaque', defense: 'une défense', incantation: 'une Incantation', imparfaite: 'une Imparfaite' });
 /** Compétences du dieu que frappe l'op `deitySkillMod`. LDB 40 l.61, l.70 */
 const deitySkillPickSchema = enumNomme({ all: 'toutes', random: 'une au hasard' });
 
@@ -2413,7 +2415,8 @@ const DECLARATIONS_D_OPS = {
   statutAuxTests: nommerChamps(z.strictObject({
     op: z.literal('statutAuxTests'), competences: refs('skill', { min: 1 }), echelons: z.number().int().min(1),
   }), { op: { label: "opération" }, competences: { label: "Compétences", texte: { regime: "technique" } }, echelons: { label: "Échelons de plus" } }),
-  skillMod: nommerChamps(z.strictObject({ op: z.literal('skillMod'), skill: refOuSpec('skill'), mod: z.number(), sense: senseSchema.optional(), ...champsDuModExecute }), { op: { label: "opération"  }, skill: { label: "Compétence" }, mod: { label: "modificateur" }, sense: { label: "sens"  }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  /** `plus` : ce que le dé ajoute au modificateur, à la pose de l'effet qui le porte (`effetDurable`). TT 11 l.292 */
+  skillMod: nommerChamps(z.strictObject({ op: z.literal('skillMod'), skill: refOuSpec('skill'), mod: z.number(), plus: formulaSchema.optional(), sense: senseSchema.optional(), ...champsDuModExecute }), { op: { label: "opération"  }, skill: { label: "Compétence" }, mod: { label: "modificateur" }, plus: { label: "dé ajouté au modificateur", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, sense: { label: "sens"  }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Durée EXCLUSIVE, en heures OU en jours (`engine/ops.ts`, union `deitySkillMod`). */
   deitySkillMod: z.union([
     nommerChamps(z.strictObject({ ...nomDOpDeitySkillMod, pick: deitySkillPickSchema, mod: z.number(), unite: uniteDeDRSchema.optional(), durationHours: formulaSchema }), { op: { label: "opération" }, pick: { label: "Compétences frappées" }, mod: { label: "modificateur" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
@@ -2515,9 +2518,11 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, plafond: { label: "points regagnés au plus" }, jusqua: { label: "jusqu’à" } }),
   /** Chaque point de Chance dépensé par le porteur lui donne 1 Point de Corruption, jusqu'à la fin de la séance. CRB 070 l.203 */
   fortuneCorruptrice: nommerChamps(z.strictObject({ op: z.literal('fortuneCorruptrice') }), { op: { label: "opération" } }),
-  /** Le porteur oublie le Sort lancé (`OpsCtx.sortDuContrecoup`), s'il le connaît. CRB 070 l.208 */
-  oublierLeSort: nommerChamps(z.strictObject({ op: z.literal('oublierLeSort'), sort: ref('spell').optional(), ecrits: z.literal(true).optional() }), {
-    op: { label: "opération" }, sort: { label: 'Sort', hint: 'Absent : le Sort lancé' }, ecrits: { label: 'écrits compris', hint: 'Les écrits du porteur où ce Sort est inscrit sont détruits' },
+  /** Le porteur oublie un Sort qu'il connaît : celui qu'il lançait (`OpsCtx.sortDuContrecoup`), `sort`, ou l'un des siens tiré
+   *  au sort (`auHasard`). CRB 070 l.208 ; TT 11 l.80 */
+  oublierLeSort: nommerChamps(z.strictObject({ op: z.literal('oublierLeSort'), sort: ref('spell').optional(), auHasard: z.literal(true).optional(), ecrits: z.literal(true).optional() })
+    .refine((o) => !o.auHasard || (!o.sort && !o.ecrits), { path: ['auHasard'], message: 'Un Sort tiré au sort (« auHasard ») ne se nomme pas (« sort ») et n’efface aucun écrit (« ecrits »)' }), {
+    op: { label: "opération" }, sort: { label: 'Sort', hint: 'Absent : le Sort lancé' }, auHasard: { label: 'l’un des siens, au hasard' }, ecrits: { label: 'écrits compris', hint: 'Les écrits du porteur où ce Sort est inscrit sont détruits' },
   }),
   /** Tout ce que l'objet `origine`, le Sort `sort` ou chacun des objets `magiques` du porteur a posé sur lui se tait pour la
    *  durée du contexte (`suspendSource`), et il n'incante plus ce Sort. `auChoix` : un seul de ses objets magiques, des Sorts
@@ -2535,6 +2540,25 @@ const DECLARATIONS_D_OPS = {
   /** Une ligne de Statut négative d'un Test du porteur tombe à 0 (`modificateursDeStatut`, `engine/skills.ts`). ADE3 17 l.33 */
   penalitesDeStatutIgnorees: nommerChamps(z.strictObject({ op: z.literal('penalitesDeStatutIgnorees'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   charDamage: perteDeCaracteristiqueSchema,
+  /** Le porteur relance, sans rien dépenser, un jet de chacun de ces genres, une fois par jet ; le second résultat tient.
+   *  `competences` : le seul Test de ces Compétences. TT 11 l.96, l.100, l.104, l.294 */
+  relanceTenue: nommerChamps(z.strictObject({
+    op: z.literal('relanceTenue'), jets: z.array(jetRelanceSchema).min(1),
+    competences: refs('skill', { min: 1 }).optional(), surReussiteSeulement: z.literal(true).optional(),
+  }), {
+    op: { label: 'opération' }, jets: { label: 'jets relancés' }, competences: { label: 'Compétences relancées', texte: { regime: 'technique' } },
+    surReussiteSeulement: { label: 'après une réussite seulement' },
+  }),
+  /** Le porteur compte pour sa magie des combattants que la scène n'a pas (`castBonus`, `contrecoup.imparfaites.foule`) : `nombre`
+   *  membres du Groupe `groupe`, ajoutés tels quels au jet d'Imparfaite sous `brutAuxImparfaites` ; ou, sous `isole`, aucun de ceux
+   *  qu'elle a. Sur un objet, `nombre` se tire une fois par exemplaire (`opAvecLArgument`). TT 11 l.92, l.112, l.276 */
+  fouleComptee: nommerChamps(z.strictObject({
+    op: z.literal('fouleComptee'), groupe: ref('groupe', undefined, CIBLE_D_APPARTENANCE).optional(), nombre: formulaSchema.optional(),
+    brutAuxImparfaites: z.literal(true).optional(), isole: z.literal(true).optional(),
+  }).refine((o) => (o.isole ? !o.groupe && o.nombre === undefined && !o.brutAuxImparfaites : !!o.groupe && o.nombre !== undefined), { path: ['isole'], message: 'L’isolé ne compte personne ; sinon, le Groupe et le nombre comptés.' }), {
+    op: { label: 'opération' }, groupe: { label: 'Groupe' }, nombre: { label: 'membres comptés en plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    brutAuxImparfaites: { label: 'nombre ajouté tel quel aux Imparfaites', hint: 'Vide : ils y comptent comme des présents' }, isole: { label: 'toujours isolé' },
+  }),
   /** Le porteur perd un Talent, ou des Augmentations d'une Compétence : une à son choix, ou, `aNu`, toutes. `auHasard` : tiré
    *  parmi tout ce que `parmi` nomme ; sinon il le choisit dans la première sorte qui en a, `horsCarriere` hors de sa Carrière
    *  actuelle. `perSL` : un acquis par DR. Rien à perdre : `aDefaut`. `ouvreALAuteur` : l'auteur pourra l'acheter, ou l'a aussitôt s'il
@@ -4819,6 +4843,8 @@ export const effectTriggerSchema = enumNomme({
   /** Le PORTEUR vient d'utiliser l'objet qui porte l'effet, et lui seul (`utiliserLObjetPorte`) : un usage payé (`payerLUsage`), ou, une fois par
    *  combat, l'arme qui attaque et la protection qui encaisse (`objetsEnCombat`). ADE II 04 l.162, l.169, l.212 */
   onObjetUtilise: 'En utilisant l’objet',
+  /** Un Sort lancé vient de viser le PORTEUR (`applyCast`), son auteur en `victime`. TT 11 l.108 */
+  onSortSubi: 'Quand un Sort le vise',
   /** Le PORTEUR vient de gagner de la Corruption (`gainCorruption`). HEPG 16 l.23 */
   onGainDeCorruption: 'En gagnant un Point de Corruption',
   /** Le PORTEUR boit de l'alcool, avant le Test qu'il en passe (`fireBoisson`). DPG 21 l.127 */
@@ -4911,7 +4937,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   premierCoupAmorti: 'Bonus d’Endurance doublé contre le premier coup',
   regainDeFortune: 'Plafonner le regain de Chance',
   fortuneCorruptrice: 'Chance dépensée corruptrice',
-  oublierLeSort: 'Oublier le Sort lancé',
+  oublierLeSort: 'Oublier un Sort',
   penalitesDeStatutIgnorees: 'Pénalités de Statut ignorées',
   rabaisDIntermede: 'Un achat d’intermède à moitié prix',
   modificateurDuMarche: 'Modifier les achats pour la prochaine aventure',
@@ -4971,6 +4997,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   premierEvite: 'Premier État, Critique ou Test de Psychologie évité (rencontre, jour ou aube)',
   ignoreStatePenalties: 'Ignore les pénalités d’État',
   freeReroll: 'Relance gratuite',
+  relanceTenue: 'Relance dont le résultat tient',
+  fouleComptee: 'Foule comptée à sa magie',
   critTwice: 'Deux lancers de Critique (meilleur)',
   gainResource: 'Points de Chance, de Destin, de Détermination ou de Résilience',
   gainAdvantage: 'Gagner de l’Avantage',

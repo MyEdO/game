@@ -6,13 +6,20 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { projeterLesEtats } from '../engine/conditions';
 import { optionsDuLancement } from '../engine/optionsDuLancement';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
+import { applyOps, type GameOp } from '../engine/ops';
 import type { Combatant, ConditionInstance } from '../engine/types';
 import { DOMAINE_A, DOMAINE_B, SORT_A, SORT_B, SORT_COMMUN, catalogueDesVents } from '../engine/ventsDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { jouerDesOps } from './combatEffects';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { etapeDeFocalisation, jetNaturelDIncantation } from './combatFlow';
+import { refusDAcquerirLeTalent } from './depenseDePx';
+import { pratiquer } from './interlude.testkit';
 import type { Scene } from './monde/scene';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
@@ -29,7 +36,9 @@ const RANGEES = [
   rangee('dr', 21, 30, { ops: [{ ...etat('sonne'), valuePerSL: { every: 1, amount: 1, apresLePremier: true } }] }),
   rangee('hasard', 31, 40, { sortAuHasard: { radiusMeters: 10 } }),
   rangee('aire', 41, 50, { ops: [etat('extenue')], autour: { radiusMeters: 10, parmi: { kind: 'has', who: 'target', what: 'group', ref: { id: 'orcs' } }, auLanceur: [etat('a-terre')] } }),
-  rangee('milieu', 51, 100),
+  rangee('oubli', 51, 60, { ops: [{ op: 'oublierLeSort', auHasard: true }] }),
+  rangee('poussee', 61, 70, { test: { gate: { kind: 'has', who: 'target', what: 'group', ref: { id: 'gobelins' } }, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, onFail: [etat('assourdi')] } }),
+  rangee('milieu', 71, 100),
   rangee('ouverte', 101, null),
 ];
 const CHANCE = { id: 'chance-de-test', label: 'Chance de test', dr: 1, attribut: [{ trigger: 'onCastResolved', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'gainResource', resource: 'fortune', amount: 1, finDeRencontre: true }] } } }] };
@@ -44,6 +53,14 @@ const RELEVE = {
   flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: 'brise' }, all: true }] } },
 };
 
+const colifichet = (id: string, champs: object) => ({ id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source: SOURCE, energie: { id: DOMAINE_A.id }, ...champs });
+const OBJETS = [
+  colifichet('os-de-test', {}),
+  colifichet('galet-de-test', { energie: undefined }),
+  colifichet('hochet-de-test', { passive: [{ op: 'fouleComptee', groupe: { id: 'orcs' }, nombre: { dice: { n: 1, sides: 10 } } }] }),
+  colifichet('breloque-de-test', { effects: [{ trigger: 'onSortSubi', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [etat('a-terre')] } } }] }),
+];
+
 let fond: Catalogue;
 let banc: Banc;
 const g = () => banc.getState();
@@ -53,11 +70,13 @@ function catalogue(coeur: '4e' | '5e' = '4e'): Catalogue {
   return catalogueDeTest({
     ...livre, coeur,
     'miscast.json': [...livre['miscast.json']!, { id: TABLE, type: 'miscast', label: 'Imparfaites de la foule', die: { n: 1, sides: 100 }, source: SOURCE, entries: RANGEES } as never],
+    'trappings.json': [...livre['trappings.json']!, ...OBJETS] as never,
+    'activities.json': [...livre['activities.json']!, ...livre['activities.json']!.flatMap((a) => (a.where ? [{ ...a, id: `${a.id}-de-test`, where: undefined }] : []))] as never,
     'domains.json': livre['domains.json']!.map((d) => (d.id === DOMAINE_A.id ? {
       ...d, castBonus: FOULE, sortsSansDomaine: true, surincantation: [{ options: [CHANCE] }], effects: [RELEVE],
-      contrecoup: { imparfaites: { table: { id: TABLE }, foule: { rayon: { bonusOf: 'force-mentale' }, mod: 2 } } },
+      contrecoup: { imparfaites: { table: { id: TABLE }, foule: { rayon: { bonusOf: 'force-mentale' }, mod: 2 } }, etranger: { sauf: ['orcs'], exposition: 'mineure' } },
       variants: [{ when: { coeur: '5e' }, castBonus: { ...SANS_DR, donne: 'avantage' } }],
-    } as never : d)),
+    } as never : d.id === DOMAINE_B.id ? { ...d, onlyGroups: ['orcs'] } as never : d)),
   });
 }
 
@@ -84,6 +103,8 @@ function poser(autres: Combatant[] = [], c = chaman(), enCombat = true) {
   });
   return g().battle?.combatants[0] ?? g().party[0];
 }
+/** Un exemplaire de l'objet de fixture `id`, porté ou au sac. */
+const objet = (id: string, uid: string, equipped = true) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, g().catalogue)!, uid, equipped });
 const sortDe = (id: string) => entreeDe('spells', id, g().catalogue)!;
 const jetDIncantation = (c: Combatant, sort: string) => jetNaturelDIncantation(g(), { missile: false }, c, c, sortDe(sort), g().catalogue);
 /** Ce que la foule écrit à la Focalisation et à l'Incantation du Grand Sort : ses lignes de DR, ses sources d'Avantage. */
@@ -227,6 +248,195 @@ describe('les rangées (TT 11 l.65, l.70, l.71)', () => {
     expect(blessuresDe('w')).toBe(0);
     expect(drainer(35)).not.toContain('sortAuHasard');
     expect(blessuresDe('w')).toBeGreaterThan(0);
+  });
+});
+
+describe('ce que le lanceur compte au-delà de la scène (TT 11 l.92, l.112, l.276)', () => {
+  type Comptee = Extract<GameOp, { op: 'fouleComptee' }>;
+  const quiCompte = (...ops: Omit<Comptee, 'op'>[]) => {
+    const c = chaman();
+    applyOps(c, ops.map((o) => ({ op: 'fouleComptee', ...o })), { idNeuf: idsDeTest, auteurId: null, catalogue: g().catalogue });
+    return c;
+  };
+  const imparfaite = () => incanter(33, SORT_A.id)?.mod;
+
+  it('toujours isolé : la foule ne donne rien, ni au Test ni à l’Imparfaite', () => {
+    expect(auxTests(poser([orc('o1'), orc('o2')], quiCompte({ isole: true })))).toMatchObject({ focalisation: [['Seul de son peuple', -2]], incantation: [['Seul de son peuple', -2]] });
+    expect(imparfaite() ?? 0).toBe(0);
+  });
+
+  it('les membres comptés s’ajoutent à ceux de la scène, aux Tests comme à l’Imparfaite, et rompent l’isolement', () => {
+    const c = quiCompte({ groupe: { id: 'orcs' }, nombre: 3 });
+    expect(auxTests(poser([], c))).toMatchObject({ focalisation: [['3 × Orcs', 3]], incantation: [] });
+    expect(auxTests(poser([orc('o1')], c)).focalisation).toEqual([['4 × Orcs', 4]]);
+    expect(imparfaite()).toBe(8);
+  });
+
+  it('le nombre brut s’ajoute tel quel à l’Imparfaite, sans compter deux fois', () => {
+    const c = quiCompte({ groupe: { id: 'gobelins' }, nombre: 7, brutAuxImparfaites: true });
+    expect(auxTests(poser([orc('o1'), gobelin('g1')], c)).focalisation).toEqual([['1 × Orcs', 1], ['8 × Gobelins', 4]]);
+    expect(imparfaite()).toBe(2 + 7);
+  });
+});
+
+describe('les objets du chaman (TT 11 l.108, l.112)', () => {
+  it('le nombre de l’exemplaire se tire une fois pour toutes', () => {
+    const compte = (uid: string) => auxTests(poser([], chaman(DOMAINE_A.id, { items: [objet('hochet-de-test', uid)] }))).focalisation[0]?.[1];
+    const tires = Array.from({ length: 12 }, (_, i) => compte(`hochet-${i}`));
+    expect(tires.every((n) => typeof n === 'number' && n >= 1 && n <= 10)).toBe(true);
+    expect(new Set(tires).size).toBeGreaterThan(1);
+    expect(Array.from({ length: 12 }, (_, i) => compte(`hochet-${i}`))).toEqual(tires);
+  });
+
+  it('un Sort lancé éveille l’objet de sa cible ; manqué, ou lancé sur un autre, non', () => {
+    const joue = (de: number, cible: string) => {
+      poser([orc('o1', 3, { items: [objet('breloque-de-test', 'b')] }), pion('humain', 3)]);
+      incanter(de, SORT_A.id, cible);
+      drainer(75);
+      return etatsDe('o1')['a-terre'] ?? 0;
+    };
+    expect([joue(21, 'o1'), joue(97, 'o1'), joue(21, 'humain')]).toEqual([1, 0, 0]);
+  });
+});
+
+describe('l’Imparfaite qu’une op ouvre (TT 11 l.17)', () => {
+  const ouvrir = (c: Combatant) => {
+    poser([orc('o1')], c);
+    jouerDesOps(g, banc.setState, g().battle!.combatants[0], [{ op: 'incantationImparfaite', gravite: 'mineure' }], { idNeuf: g().forgerUnId, auteurId: null, catalogue: g().catalogue });
+    return (g().pendingCascade?.participants ?? []).flatMap((p) => p.incantationImparfaite ?? [])[0];
+  };
+
+  it('tire la table de son Domaine et sa foule ; celui d’un autre Domaine, la commune', () => {
+    expect(ouvrir(chaman())).toMatchObject({ severity: 'mineure', table: TABLE, mod: 2 });
+    expect(ouvrir(chaman(DOMAINE_B.id))).not.toHaveProperty('table');
+  });
+});
+
+describe('l’Imparfaite qu’il garde de relancer (TT 11 l.294)', () => {
+  it('se retire une fois à la même table, et le second tirage tient', () => {
+    const c = chaman();
+    applyOps(c, [{ op: 'relanceTenue', jets: ['imparfaite'] }], { idNeuf: idsDeTest, auteurId: null, catalogue: g().catalogue });
+    poser([orc('loin', 50)], c);
+    const { dr } = incanter(33, SORT_A.id)!;
+    const tables: (string | undefined)[] = [];
+    let des = [55, 25];
+    const kinds = draineCascade(g, 200, (etape) => {
+      if (etape.kind === 'imparfaiteARelancer' || !etape.incantationImparfaite) return 1;
+      tables.push(etape.table?.tableId);
+      const [de, ...reste] = des;
+      des = reste;
+      return de;
+    });
+    expect([kinds.filter((k) => k === 'imparfaiteARelancer').length, tables]).toEqual([1, [TABLE, TABLE]]);
+    expect([g().battle!.combatants[0].spells!.length, etatsDe('w').sonne]).toEqual([7, dr]);
+  });
+});
+
+describe('les rangées d’oubli et de Test gardé (TT 11 l.66, l.80)', () => {
+  it('l’oubli : un dé tire le Sort perdu parmi ceux du chaman, et lui seul', () => {
+    const { spells } = poser([orc('loin', 50)]);
+    const avant = [...spells!];
+    incanter(33, SORT_A.id);
+    draineCascade(g, 200, (etape) => (etape.incantationImparfaite ? 55 : 2));
+    expect(g().battle!.combatants[0].spells).toEqual(avant.filter((_, i) => i !== 1));
+  });
+
+  it.each([[['orcs'], undefined], [['orcs', 'gobelins-et-snotlings'], 1]])('du Groupe %j, le Test de la rangée laisse %s Assourdi', (groups, assourdi) => {
+    poser([orc('loin', 50)], chaman(DOMAINE_A.id, { groups }));
+    incanter(33, SORT_A.id);
+    drainer(65, 99);
+    expect(etatsDe('w').assourdi).toBe(assourdi);
+  });
+});
+
+describe('qui apprend le Domaine d’un peuple (TT 11 l.25-57)', () => {
+  it('le Talent du Domaine réservé se refuse hors de ses Groupes', () => {
+    const refus = (groups: string[], spec: string) => refusDAcquerirLeTalent(chaman('aucun', { groups, talents: [] }), 'magie-des-arcanes', spec, g().catalogue);
+    expect(refus(['orcs'], DOMAINE_B.id)).toBeNull();
+    expect(refus([], DOMAINE_B.id)).toMatchObject({ raison: { motif: 'interditALEspece' } });
+    expect(refus([], DOMAINE_A.id)).toBeNull();
+  });
+});
+
+describe('l’étranger qui manie l’énergie du Domaine (TT 11 l.114-120)', () => {
+  const imparfaitesDe = () => (g().pendingCascade?.participants ?? []).flatMap((p) => p.incantationImparfaite ?? []);
+  const exposition = () => JSON.stringify([g().pendingCascade, g().suspendedCascades, g().battle!.log]).includes('orruption');
+
+  it('un Test manqué : une Exposition et un tirage sur sa table ; celui des siens, rien', () => {
+    poser([orc('o1')], chaman(DOMAINE_A.id, { groups: [] }));
+    incanter(97, SORT_A.id);
+    expect(imparfaitesDe()).toEqual([expect.objectContaining({ severity: 'mineure', table: TABLE })]);
+    expect(exposition()).toBe(true);
+    poser([orc('o1')]);
+    incanter(97, SORT_A.id);
+    expect([imparfaitesDe(), exposition()]).toEqual([[], false]);
+  });
+
+  it('une réussite, ou le Sort d’un autre Domaine, ne l’expose pas', () => {
+    poser([orc('o1')], chaman(DOMAINE_A.id, { groups: [] }));
+    incanter(21, SORT_A.id);
+    expect([imparfaitesDe(), exposition()]).toEqual([[], false]);
+    poser([orc('o1')], chaman(DOMAINE_B.id, { groups: [] }));
+    incanter(97, SORT_B.id);
+    expect([imparfaitesDe(), exposition()]).toEqual([[], false]);
+  });
+
+  it('l’objet qu’il tient l’expose à tout Test de magie manqué, posé il ne l’expose plus', () => {
+    for (const [equipped, n] of [[true, 1], [false, 0]] as const) {
+      poser([orc('o1')], chaman(DOMAINE_B.id, { groups: [], items: [objet('os-de-test', 'os', equipped)] }));
+      incanter(97, SORT_B.id);
+      expect(imparfaitesDe().filter((x) => x.table === TABLE), `porté : ${equipped}`).toHaveLength(n);
+    }
+  });
+
+  const risques = () => [imparfaitesDe().filter((x) => x.table === TABLE).length, JSON.stringify([g().pendingCascade, g().suspendedCascades, g().journal]).includes('orruption')];
+  const SAVANT = [
+    { id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 10 },
+    ...['recherche', 'evaluation', 'intuition'].map((id) => ({ id, characteristic: 'intelligence', advances: 10 })),
+  ] as never;
+  const curieux = (groups: string[], over: Partial<Combatant> = {}) => chaman(DOMAINE_B.id, {
+    groups, skills: SAVANT, talents: [{ talentId: 'detection-d-artefact', times: 1 }] as never,
+    items: ['os-de-test', 'galet-de-test'].map((id) => ({ ...objet(id, id, false), identified: false })), ...over,
+  });
+  /** L'Activité du résolveur `resolver`, son Test au dé `de`. */
+  function sActiver(c: Combatant, resolver: string, cibles: Parameters<typeof pratiquer>[3], de: number) {
+    poser([], c, false);
+    banc.setState({ interlude: { weeks: 1, phase: 'activities', perHero: { w: { left: 3, granted: 3, revenueBrass: 0 } } } });
+    pratiquer(g, 'w', g().catalogue['activities.json']!.find((a) => a.resolver === resolver && !a.where)!.id, cibles);
+    g().jetLancer('activite');
+    g().jetImposerLeResultat('activite', de);
+    g().jetValider('activite');
+  }
+
+  it.each(['identify', 'identifyByResearch'])('l’étude de l’objet (%s) : l’étranger qui la rate s’expose et tire une fois ; les siens, l’objet sans énergie et la réussite, rien', (resolver) => {
+    for (const [groups, itemUid, de, du] of [[[], 'os-de-test', 75, [1, true]], [['orcs'], 'os-de-test', 75, [0, false]], [[], 'galet-de-test', 75, [0, false]], [[], 'os-de-test', 5, [0, false]]] as const) {
+      sActiver(curieux([...groups]), resolver, { itemUid }, de);
+      expect(risques(), `${groups} ${itemUid} ${de}`).toEqual(du);
+    }
+  });
+
+  it('l’apprentissage d’un de ses Sorts : de même', () => {
+    for (const [groups, de, du] of [[[], 95, [1, true]], [['orcs'], 95, [0, false]], [[], 5, [0, false]]] as const) {
+      const c = chaman(DOMAINE_A.id, { groups: [...groups], skills: SAVANT, xp: 1000, characteristics: { 'force-mentale': 10, intelligence: 19 } as never, spells: [SORT_COMMUN.id, GRAND.id, TRAIT.id] } as never);
+      sActiver(c, 'memorizeDiscount', { spellId: SORT_A.id }, de);
+      expect(risques(), `${groups} ${de}`).toEqual(du);
+    }
+  });
+
+  it.each(['evaluation', 'detection'] as const)('le Test de l’objet qu’il examine (%s) : de même', (mode) => {
+    for (const [groups, uid, de, du] of [[[], 'os-de-test', 95, [1, true]], [['orcs'], 'os-de-test', 95, [0, false]], [[], 'galet-de-test', 95, [0, false]], [[], 'os-de-test', 5, [0, false]]] as const) {
+      poser([], curieux([...groups]), false);
+      g().evaluerLObjet(uid, mode);
+      lesDesA(1, de, () => g().jetLancer('cascade'));
+      g().jetValider('cascade');
+      expect(risques(), `${groups} ${uid} ${de}`).toEqual(du);
+    }
+  });
+
+  it('le Test manqué qui tire déjà sa table ne la tire qu’une fois', () => {
+    poser([orc('o1')], chaman(DOMAINE_A.id, { groups: [] }));
+    incanter(99, SORT_A.id);
+    expect(imparfaitesDe()).toHaveLength(1);
   });
 });
 

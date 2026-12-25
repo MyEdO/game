@@ -107,7 +107,7 @@ import {
 import type { WindContext } from './domainAttributes';
 import { lignesDuLieu, environmentWidensCrit, environmentNIMods } from './magicEnvironment';
 import type { MagicEnvironment } from './magicEnvironment';
-import { contrecoupDuChaos, contrecoupsDuTest, pasSousLeContrecoup, type ContrecoupEnJeu } from './contrecoup';
+import { contrecoupDuChaos, contrecoupsDuTest, pasSousLeContrecoup, regimeDeLImparfaite, type ContrecoupEnJeu } from './contrecoup';
 import { issueDeMarge } from './issueDeTest';
 import { castingNumberScopeMatches, effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
@@ -600,16 +600,25 @@ function canauxEmployes(c: Combatant, spell: SpellLike, test: 'incantation' | 'f
   });
 }
 
+/** Le Domaine que `c` pratique et qui régit ce qu'il fait de magie hors de tout Domaine. TT 11 l.17-23 */
+const domaineSansSort = (c: Combatant, cat: Catalogue): string | undefined =>
+  domainesPratiques(c, cat).find((d) => entreeDe('domains', d, cat)?.sortsSansDomaine);
+
 /** Le Domaine dont la foule, le contrecoup et les options valent au lancement de `spell` par `c` : celui où il le lance
- *  (`domaineDuLancement`), sinon, hors Prière, celui qu'il pratique et qui régit les Sorts sans Domaine. TT 11 l.17-23 */
+ *  (`domaineDuLancement`), sinon, hors Prière, celui qui régit les siens sans Domaine (`domaineSansSort`). TT 11 l.17-23 */
 export function domaineQuiRegit(c: Combatant, spell: SpellLike, cat: Catalogue): string | undefined {
   return domaineDuLancement(c, spell, cat)
-    ?? (castInfoIsPrayer(spell) ? undefined : domainesPratiques(c, cat).find((d) => entreeDe('domains', d, cat)?.sortsSansDomaine));
+    ?? (castInfoIsPrayer(spell) ? undefined : domaineSansSort(c, cat));
 }
 
 /** Les contrecoups que court `c` au Test `test` de `spell` (`contrecoupsDuTest`) ; aucun pour une Prière. EDOC 13 l.228-232 */
 export const contrecoupsDuSort = (c: Combatant, spell: SpellLike, test: 'incantation' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): ContrecoupEnJeu[] =>
   (castInfoIsPrayer(spell) ? [] : [...contrecoupsDuTest(domaineQuiRegit(c, spell, cat), canauxEmployes(c, spell, test, cat), test, cat), ...contrecoupDuChaos(spell, cat)]);
+
+/** Le Domaine dont `c` tire l'Imparfaite née du Sort `sort` qu'il lance, ou d'aucun : le premier de ses contrecoups qui a sa
+ *  table. TT 11 l.23 */
+export const domaineDeLImparfaite = (c: Combatant, sort: SpellLike | undefined, cat: Catalogue): string | undefined =>
+  regimeDeLImparfaite(c, sort ? contrecoupsDuSort(c, sort, 'incantation', cat) : contrecoupsDuTest(domaineSansSort(c, cat), [], 'incantation', cat), false).domaineDesImparfaites;
 
 /** Le Vent du Domaine `spec`, son libellé à défaut. */
 export function ventDuDomaine(spec: string | undefined, cat: Catalogue): string | undefined {

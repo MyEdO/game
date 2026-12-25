@@ -77,6 +77,10 @@ export function optionsDuLancement(
 export const optionsPrises = (groupes: readonly GroupeDuLancement[], cles: readonly string[] = []): OptionDuLancement[] =>
   groupes.flatMap((g) => g.options).filter((o) => cles.includes(o.cle));
 
+/** Les options `cles` en prennent-elles une d'un groupe exclusif avec une autre, ou, `horsOptions`, avec un pas d'axe ? TT 11 l.124 */
+export const exclusionRompue = (groupes: readonly GroupeDuLancement[], cles: readonly string[] = [], horsOptions = false): boolean =>
+  (horsOptions || cles.length > 1) && groupes.some((g) => g.exclusif && g.options.some((o) => cles.includes(o.cle)));
+
 /** Les groupes dont le prix est dû : une de leurs options est prise, ou des DR vont à l'échelle qu'ils gouvernent. */
 export const groupesPris = (groupes: readonly GroupeDuLancement[], cles: readonly string[] = [], drDOption = 0): GroupeDuLancement[] =>
   groupes.filter((g) => (g.echelle && drDOption > 0) || g.options.some((o) => cles.includes(o.cle)));

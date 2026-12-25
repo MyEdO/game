@@ -1587,5 +1587,25 @@
       "note": "RM 48 l.103"
     },
     "maison": "Groupe composite (#7495) : les morts-vivants que blesse une arme ordinaire, donc hormis les éthérés. Lecture révisable."
+  },
+  {
+    "id": "gobelins-de-la-nuit",
+    "type": "groups",
+    "label": "Gobelins de la Nuit",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 95,
+      "note": "TT 11 l.41-45"
+    }
+  },
+  {
+    "id": "gobelins-des-forets",
+    "type": "groups",
+    "label": "Gobelins des Forêts",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 95,
+      "note": "TT 11 l.47-51"
+    }
   }
 ]

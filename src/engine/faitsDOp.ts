@@ -340,6 +340,7 @@ interface ChampsDOp {
   disarm: 'main';
   objetPerdu: 'objet';
   perdreUnAcquis: string;
+  oublierLeSort: 'sort';
   damageArmour: `pa${number}`;
   poserDesQualites: `cible${number}` | 'enMunitions.nombre';
   grantTrait: `cible${number}`;
@@ -614,6 +615,11 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     if (o.aDefaut && !acquisAPerdre(target, o, cat).length) return demandesDeDes([o.aDefaut], target, { ...ctx, des: undefined }).map(({ cle, ...d }) => ({ champ: `defaut${cle}`, ...d }));
     return desDesAcquis(target, o, ctx, cat).flatMap((spec, i) => (spec.sides > 1 ? [{ champ: `acquis${i}`, spec, libelle: t('op.acquisPerdu.de') }] : []));
   },
+  // TT 11 l.80
+  oublierLeSort: (o, target) => {
+    const connus = target.spells?.length ?? 0;
+    return o.auHasard && connus > 1 ? [{ champ: 'sort', spec: { n: 1, sides: connus }, libelle: t('op.sortOublie.de') }] : [];
+  },
   // ADE II 04 l.250
   poserDesQualites: (o, target, ctx, avant) => {
     const cat = catalogueDu(ctx);
@@ -750,11 +756,11 @@ const FORMULES_A_BORD: { readonly [K in OpABord['op']]: readonly ChampsDe<Extrac
 };
 
 /** Visite chaque dé des formules de l'op `o`, à son chemin depuis elle, hors ceux des ops qu'elle porte (rangées, zone,
- *  effets différés) : une op portée demande les siens quand elle se joue. `poser` met une valeur à la place du dé. #7587 */
+ *  effets différés) : une op portée demande les siens quand elle se joue ; un passif d'`effetDurable`, à la pose de l'effet. `poser` met une valeur à la place du dé. #7587 */
 function visiterLesDes(o: GameOp, voir: (champ: string, spec: DiceSpec, poser: (valeur: number) => void) => void): void {
   const parcourir = (parent: object, chemin: readonly string[]): void => {
     for (const [cle, v] of Object.entries(parent)) {
-      if (typeof v !== 'object' || v === null || 'op' in v) continue;
+      if (typeof v !== 'object' || v === null || ('op' in v && !(o.op === 'effetDurable' && chemin[0] === 'passive'))) continue;
       const ici = [...chemin, cle];
       if ('dice' in v && Object.keys(v).length === 1) voir(ici.join('.'), v.dice, (valeur) => { (parent as Record<string, unknown>)[cle] = valeur; });
       else parcourir(v, ici);
@@ -867,6 +873,7 @@ export function opDemandeUnDe(op: GameOp): boolean {
     case 'objetPerdu': return op.tirage === 'auHasard';
     case 'perdreUnAcquis': return op.auHasard === true || (!acquisDesigne(op) && op.aDefaut !== undefined && opDemandeUnDe(op.aDefaut));
     case 'damageArmour': return op.auHasard !== undefined;
+    case 'oublierLeSort': return op.auHasard === true;
     case 'deitySkillMod': return op.pick !== 'all';
     case 'effetDurable': return op.mutation !== undefined || desDesFormules(op).length > 0;
     case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || ('enMunitions' in op && enDes(op.enMunitions?.nombre)) || desDesFormules(op).length > 0;

@@ -8127,7 +8127,10 @@
         "page": 14,
         "note": "ZI 01 l.140"
       }
-    }
+    },
+    "grantGroups": [
+      "gobelins-des-forets"
+    ]
   },
   {
     "id": "chamane-gobelin-des-forets",
@@ -9280,7 +9283,10 @@
         "page": 28,
         "note": "ZI 02 l.147"
       }
-    }
+    },
+    "grantGroups": [
+      "gobelins-de-la-nuit"
+    ]
   },
   {
     "id": "dragon-de-la-foret",
@@ -72168,7 +72174,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-mineure",
         "value": 40
       },
       {
@@ -72227,7 +72233,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-mineure"
       }
     ],
     "trappings": [
@@ -72372,7 +72379,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-mineure",
         "value": 60
       },
       {
@@ -72448,7 +72455,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-mineure"
       },
       {
         "id": "seconde-vue",
@@ -72619,7 +72627,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-mineure",
         "value": 90
       },
       {
@@ -72693,7 +72701,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-mineure"
       },
       {
         "id": "seconde-vue",
@@ -74321,7 +74330,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-majeure",
         "value": 65
       },
       {
@@ -74384,7 +74393,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-majeure"
       }
     ],
     "trappings": [
@@ -74546,7 +74556,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-majeure",
         "value": 85
       },
       {
@@ -74596,7 +74606,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-majeure"
       },
       {
         "id": "seconde-vue",
@@ -74770,7 +74781,7 @@
       },
       {
         "id": "focalisation",
-        "choix": true,
+        "spec": "waaagh-majeure",
         "value": 115
       },
       {
@@ -74837,7 +74848,8 @@
         "id": "magie-mineure"
       },
       {
-        "id": "magie-des-arcanes"
+        "id": "magie-des-arcanes",
+        "spec": "waaagh-majeure"
       },
       {
         "id": "seconde-vue",
@@ -115915,6 +115927,94 @@
         "page": 11,
         "note": "FOB 19 l.19"
       }
+    }
+  },
+  {
+    "id": "araignee-crane-pourpre",
+    "type": "creatures",
+    "label": "Araignée crâne-pourpre",
+    "title": null,
+    "folder": "Les hordes de peaux-vertes",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 5,
+      "endurance": 5,
+      "initiative": 20,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 5,
+      "force-mentale": 5,
+      "sociabilite": null,
+      "B": 1
+    },
+    "traits": [
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "minuscule"
+      },
+      {
+        "id": "venin",
+        "arg": "intermediaire"
+      },
+      {
+        "id": "morsure-du-crane-pourpre"
+      },
+      {
+        "id": "grimpant"
+      },
+      {
+        "id": "arme",
+        "value": 2,
+        "arg": "Crocs",
+        "natural": true
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 99,
+      "note": "TT 11 l.282-294"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "purple-skullback-spider",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "2dbe337c95c2ad93"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "araignee-geante"
+    },
+    "grantGroups": [
+      "bete",
+      "predateur",
+      "araignees"
+    ],
+    "sansRecolte": "Araignée minuscule, sans pièce à vendre.",
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Elle vit auprès des Gobelins des Forêts (TT 11 l.292), en forêt."
     }
   }
 ]

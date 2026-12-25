@@ -1007,7 +1007,8 @@ export const FLOWS = paresseux({
       floorSL: (p) => plancherOpposeForce(p.result?.defenderDetail?.sl ?? 0, false)
         - sommeDesModificateursDR(p.result?.attackerDetail?.modsDR),
       teste: (s, p, actor) => { const t = actorIn(s, p.targetId); return actor && t ? testeDeLAttaque(s, p, actor, t) : undefined; },
-      contexte: (s, p) => { const t = actorIn(s, p.targetId); return t && p.weapon && relanceContre(t, p.weapon.type) ? { relanceOfferte: true } : {}; },
+      contexte: (s, p) => { const t = actorIn(s, p.targetId); return t && p.weapon && relanceContre(t, p.weapon.type) ? { relanceOfferte: { apres: 'echec' } } : {}; },
+      jetRelance: 'attaque',
       auChoix: (s, p) => {
         const [attaquant, cible, cat] = [porteurParId(s, p.attackerId), actorIn(s, p.targetId), catalogueDu(s)];
         if (!attaquant || !cible || !p.weapon) return false;
@@ -1150,6 +1151,7 @@ export const FLOWS = paresseux({
       // mutuelle (#1000 : `opposedForcingCancelled`), le dé CHOISI restant posé.
       floorSL: (p) => plancherOpposeForce(p.atk.sl + sommeDesDRComptes(p.atk, p.atkCompo?.modsDR), opposedForcingCancelled(p)),
       teste: (s, p, actor) => actor && testeDeLaDefense(actor, p, catalogueDu(s)),
+      contexte: () => ({ enDefense: true }),
     },
     resolve: (s, p, actor, get, forced) => {
       const attacker = porteurParId(s, p.attackerId);
@@ -1269,6 +1271,7 @@ export const FLOWS = paresseux({
       },
       composeSonDR: true,
       contexte: (s, p, actor) => { const spell = sortDuJet(s, p); return actor && spell ? testDuLancement(actor, spell, catalogueDu(s)) : {}; },
+      jetRelance: 'incantation',
     },
     resolve: (s, p, actor, _get, forced) => {
       const target = actorIn(s, p.targetId);
