@@ -230,11 +230,13 @@ export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, psychGroups,
 
 export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'vsStatus'> & Pick<ConditionCtx, 'monde'>;
 
-/** Le membre de `membres` à la plus faible, ou à la meilleure valeur de Test au `sujet` (`testValue`), selon `sens`, le
- *  premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.273 */
-export function membreAuTest(membres: readonly Combatant[], sujet: SujetContextualise, sens: 'plusFaible' | 'meilleur', cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
-  const avant = (b: number, a: number): boolean => (sens === 'plusFaible' ? b < a : b > a);
-  return membres.reduce<Combatant | undefined>((a, b) => (!a || avant(testValue(b, sujet, undefined, cat), testValue(a, sujet, undefined, cat)) ? b : a), undefined);
+/** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
+ *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */
+export function membreAuTest(membres: readonly Combatant[], sujet: SujetContextualise, sens: 'plusFaible' | 'meilleur' | 'moyen', cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
+  const valeurs = membres.map((m) => testValue(m, sujet, undefined, cat));
+  const moyenne = valeurs.reduce((n, v) => n + v, 0) / valeurs.length;
+  const rangs = sens === 'moyen' ? valeurs.map((v) => Math.abs(v - moyenne)) : valeurs.map((v) => (sens === 'plusFaible' ? v : -v));
+  return membres[rangs.indexOf(Math.min(...rangs))];
 }
 
 /**

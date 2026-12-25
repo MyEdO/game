@@ -13357,7 +13357,7 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Encombrement 0 : arbitrage utilisateur du 2026-11-16 (« 0, négligeable », ticket #4132, https://github.com/MyEdO/game/issues/4132). Aucun prix de catalogue : le composant coûte le NI du Sort qu'il favorise (LDB 46 l.113, LDB 49 l.5), payé à l'achat.",
+    "maison": "Encombrement posé à 0 : arbitrage utilisateur du 2026-11-16 (« 0, négligeable », ticket #4132, https://github.com/MyEdO/game/issues/4132). Aucun prix de catalogue : le composant coûte le NI du Sort qu'il favorise (LDB 46 l.113, LDB 49 l.5), payé à l'achat.",
     "source": {
       "book": "livre-de-base",
       "page": 236,
@@ -25869,7 +25869,7 @@
         }
       }
     },
-    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, sans effet propre ni prix (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, que la table ne vend pas (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
     "preparations": [
       {
@@ -45651,7 +45651,7 @@
       "page": 57,
       "note": "DPG 20 l.119"
     },
-    "maison": "Le livre le donne au Compteur de rancunes sans prix (DPG 20 l.119) : prix, Encombrement et Disponibilité des Outils professionnels, dont il sert la gravure (DPG 25 l.111)."
+    "maison": "Le livre le donne au Compteur de rancunes sans prix, Encombrement ni Disponibilité (DPG 20 l.119) : ceux des Outils professionnels, dont il sert la gravure (DPG 25 l.111)."
   },
   {
     "id": "cuillere-de-degustation",

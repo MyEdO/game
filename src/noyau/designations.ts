@@ -60,6 +60,7 @@ import { creaturesADepecer, entityPickables } from './combatEffects';
 import { activeCombatant } from './combatFlow';
 import { garnituresDe } from './emplacementsRapides';
 import { fenetreDAttaque, lieuxVisables, LOCALISATIONS_A_L_ECRAN } from './fenetreDAttaque';
+import { fenetreDeDefense } from './fenetreDeDefense';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
@@ -291,6 +292,8 @@ export type IdDeChantier = string;
 export type IdDOptionDOuvrage = string;
 /** AA 08 l.69-77 */
 export type IdDAtoutOptionnel = string;
+/** Une défense dans une Compétence sociale, que la fenêtre de Défense offre. LDB 09 l.105, l.207, l.287 ; CRB 021 l.262 */
+export type IdDeDefenseSociale = `social:${string}`;
 /** Un lieu que l'attaque en attente peut viser sur sa cible, Localisation d'un corps ou emplacement d'une coque
  *  (`lieuxVisables`). LDB 14 l.73 ; EDOC 07 l.314 */
 export type IdDeLieuVisable = string;
@@ -424,6 +427,7 @@ const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'creatures' | 'qualitie
 const sansNom: Nommer = () => null;
 const atoutsDeLattaque = (s: Jeu) => (fenetreDAttaque(s)?.choixDAtout?.options ?? []).flatMap((o) =>
   o.valeur === null ? [] : [{ id: o.valeur, label: o.libelle }]);
+const defensesSociales = (s: Jeu) => (fenetreDeDefense(s)?.sociales ?? []).map((o) => ({ id: o.valeur, label: o.libelle }));
 /** Les Ambitions de la partie (`ambitionsDeLaPartie`). */
 const lesCibles = (s: JeuDesDesignations) => herosDeLInterlude(s).flatMap((h) => ciblesDesignables(s, h.id, natureDeCibleSchema.options))
   .map((c) => ({ id: cleDeLaCible(c.designee), label: c.nom }));
@@ -769,6 +773,7 @@ export const DESIGNATIONS = {
     nom: (s) => indexe(lesOptionsDOuvrage(s), (x) => x.cle, (x) => x.nom),
   },
   IdDAtoutOptionnel: { mot: 'id d’Atout au choix', lire: (s) => ids(atoutsDeLattaque(s)), nom: (s) => parLabel(atoutsDeLattaque(s)) },
+  IdDeDefenseSociale: { mot: 'défense sociale offerte', lire: (s) => ids(defensesSociales(s)), nom: (s) => parLabel(defensesSociales(s)) },
   IdDeLieuVisable: { mot: 'id de lieu visable', lire: (s) => ids(lieuxDeLattaque(s)), nom: (s) => parLabel(lieuxDeLattaque(s)) },
   IdDApparence: {
     mot: 'id d’apparence',

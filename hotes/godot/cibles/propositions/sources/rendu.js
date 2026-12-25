@@ -248,7 +248,7 @@
   const EXPLORER = { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: poserAuKit, tracer: peindreLExploration };
   const COMMERCE = { feuilles: [...LIEU.feuilles, '../../../../kit/commerce.css'], scripts: [...LIEU.scripts, 'commerce/commerce.js'], poser: poserAuKit, tracer: peindreLeCommerce };
   /* l'escale : la carte du port, ou le trajet qui part d'ici */
-  const ESCALE = { ...COMMERCE, feuilles: [...COMMERCE.feuilles, '../../../../kit/escale.css'], poser: (e) => poserAuKit({ ...e, tenue: { carte: e.trajet ? { ruban: echapper(e.trajet.titre), dessin: Kit.dessinDuTrajet({ ...e.trajet, eau: 'fleuve' }) } : { dessin: CARTE_DU_PORT } } }) };
+  const ESCALE = { ...COMMERCE, feuilles: [...COMMERCE.feuilles, '../../../../kit/escale.css'], poser: (e) => poserAuKit({ ...e, tenue: { carte: e.trajet ? { ruban: echapper(e.trajet.titre), dessin: Kit.dessinDuTrajet({ ...e.trajet, voie: 'route' }) } : { dessin: CARTE_DU_PORT } } }) };
   const DECORS = {
     auberge: { ...NUIT, scripts: [...LIEU.scripts, 'lieux-et-nuit/auberge.js'] },
     taverne: { ...NUIT, scripts: [...LIEU.scripts, 'lieux-et-nuit/taverne.js'] },

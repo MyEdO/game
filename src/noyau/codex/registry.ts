@@ -327,6 +327,8 @@ export interface CodexSection {
   inverse?: string;
   /** Ce que le titre tait (« par rang »), absent sans lui. */
   note?: string;
+  /** La raison maison d'une section que nul livre n'imprime : le guide l'écarte (`scripts/docs/guide/maison.mjs`). */
+  maison?: string;
 }
 /** Regroupement EXPLICITE de sections en UN onglet de fiche (ex. « Profil » = carac+compétences+
  *  talents). Quand une catégorie le fournit, l'onglet groupe ses sections ; sinon = un onglet/section. */
@@ -586,11 +588,15 @@ const rangeesDeSupports = (supports: NonNullable<EntreeDuDataset<'artefacts'>['r
 
 /** Ce que marque la forme de rune `a` : ses supports, ses voisins à leur malus, les pièces où son bienfait s'étend.
  *  DPG 33 l.29-33, 34 l.119 */
-const supportsDeLaForme = (a: EntreeDuDataset<'artefacts'> | undefined, cat: Catalogue): (CodexSection | null)[] => (a?.runique ? [
-  chips(tr('codex.fiche.supportsDeRune', { forme: a.label }), rangeesDeSupports(a.runique.supports, cat)),
-  chips(tr('codex.fiche.supportsVoisins', { forme: a.label, malus: a.runique.malusDesVoisins ?? 0 }), rangeesDeSupports(a.runique.voisins, cat)),
-  chips(tr('codex.fiche.formeEtendue', { forme: a.label }), rangeesDeSupports({ objets: a.runique.etendueA }, cat)),
-] : []);
+const supportsDeLaForme = (a: EntreeDuDataset<'artefacts'> | undefined, cat: Catalogue): (CodexSection | null)[] => {
+  if (!a?.runique) return [];
+  const voisins = chips(tr('codex.fiche.supportsVoisins', { forme: a.label, malus: a.runique.malusDesVoisins ?? 0 }), rangeesDeSupports(a.runique.voisins, cat));
+  return [
+    chips(tr('codex.fiche.supportsDeRune', { forme: a.label }), rangeesDeSupports(a.runique.supports, cat)),
+    voisins && { ...voisins, ...(a.maison === undefined ? {} : { maison: a.maison }) },
+    chips(tr('codex.fiche.formeEtendue', { forme: a.label }), rangeesDeSupports({ objets: a.runique.etendueA }, cat)),
+  ];
+};
 
 /** Le rôle d'outillage d'une Possession (`outillage`) et les Métiers qu'elle sert, tous sans liste. LDB 23 l.76 */
 const outillageSection = (o: TrappingData['outillage'], cat: Catalogue): CodexSection | null => o ? chips(

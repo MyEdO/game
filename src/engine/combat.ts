@@ -524,7 +524,7 @@ export function defaultParryWeapon(c: Combatant, cat: Catalogue = catalogueDuPro
  * pour aligner la Spé de Corps à corps sur l'arme tenue.
  */
 export function defenseBaseValue(c: Combatant, mode: DefenseMode, weapon: Weapon | undefined = undefined, socialBase: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  if (mode === 'social') return socialBase ?? 0; // base = Test de la Compétence sociale (Intimidation/Dressage), calculée en amont
+  if (mode === 'social') return socialBase ?? 0; // base = Test de la Compétence sociale substituée, calculée en amont
   if (mode === 'parade') return combatBaseValue(c, 'melee', weapon ?? defaultParryWeapon(c, cat), { ...EN_OPPOSITION, cat });
   return skillBaseValue(c, { skill: { id: 'esquive' }, characteristic: 'agilite' }, cat);
 }

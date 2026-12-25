@@ -1978,7 +1978,7 @@ Le livre ne fixe aucune règle générale du déplacement sous un plafond plus b
 
 > « Pendant votre tour, votre Mouvement ne peut être utilisé que pour vous relever ou encore ramper de la moitié de votre Mouvement en mètres (Note : s'il ne vous reste plus aucune Blessure, vous ne pouvez que ramper). Vous subissez une pénalité de -20 à tout Test qui implique un déplacement quelconque, et tout adversaire qui tente de vous attaquer en Combat au Corps à corps gagne un bonus de +20 pour vous toucher. » — `LDB 16 l.35`
 
-> « La réussite d'un Test de **Perception Intermédiaire (+0)** permet de discerner au sol une gigantesque empreinte similaire à celle d'un rat et allant dans les deux sens. Les aventuriers qui mesurent plus d'1 m 20 et qui empruntent le tunnel doivent ramper ou avancer le dos courbé, ce qui leur donne un malus de -20 sur tous les Tests qui requièrent de l'agilité, y compris se battre. Après environ 10 mètres, le tunnel débouche sur une fissure naturelle dans la roche. » — `MSR 09 l.1396`
+> « La réussite d'un Test de **Perception Intermédiaire (+0)** permet de discerner au sol une gigantesque empreinte similaire à celle d'un rat et allant dans les deux sens. Les aventuriers qui mesurent plus d'1 m 20 et qui empruntent le tunnel doivent ramper ou avancer le dos courbé, ce qui leur donne un malus de -20 sur tous les Tests qui requièrent de l'agilité, y compris se battre. Après environ 10 mètres, le tunnel débouche sur une fissure naturelle dans la roche. » — `MSR 09 l.1397`
 
 > « Le couloir est assez bas de plafond (environ 1,80 m), et les Personnages de grande taille doivent baisser la tête pour ne pas se cogner. Le sol est recouvert d'une fine couche de boue glissante : si les Personnages veulent aller plus vite que leur vitesse de marche normale, ils devront faire un Test d'**Athlétisme Accessible (+20)** pour ne pas tomber. » — `PDTC 63 l.27`
 
@@ -4432,7 +4432,7 @@ Ces Traits de créature (LDB chap. 85, *Traits de créature*) régissent **comme
 **Parenthèse de l'Armure dans les profils.** Les profils imprimés précisent souvent l'Armure entre parenthèses, et la parenthèse y désigne des Localisations, des pièces d'armure ou une matière :
 - des Localisations sous un seul Indice : « Arme (Épée +7, Lance +7), Armure (Poitrine) 3 » — `ACE 05 l.2041` ; « Armure (Corps, Bras, Tête) 2 » — `PDT 09 l.536` ;
 - un Indice par zone : « Armure (Corps 2, Bras 4, Tête 2) » — `PDT 09 l.52` ; « Armure (Pattes arrières 1, Tête, Corps et Pattes avant 3) » — `AA 09 l.184` ;
-- un Indice par pièce : « Armure (Heaume) 2, (Plates) 3 » — `MCLB 02 l.698` ;
+- un Indice par pièce : « Armure (Heaume) 2, (Plates) 3 » — `MCLB 02 l.699` ;
 - des pièces de la table des armures : « Armure (Plastron et Heaume) 2 » — `MCLB 02 l.101` ; « Armure (Calotte et veste de cuir) 1 » — `EDO 03 l.303` ; « Armure (veste en cuir) 1 » — `EDOC 11 l.169` ; « Armure (Veste et jambières de cuir) 1 » — `ADE II 06 l.108` ; « Armure (Casque, Chemise de mailles, Chausses de mailles) 2 » — `MSR 09 l.1505` ;
 - une nature du corps ou une matière : « Arme +8, Armure (Peau 1), Bestial, Foulée » — `LDB 78 l.58` ; « Arme +8, Armure (Légère 2), Brutal, Endurant » — `LDB 77 l.95`.
 
@@ -6566,7 +6566,7 @@ Si l'arme subit un **Incident de tir** à n'importe quel moment, en résoudre le
 | −3 à −4 | Aucune |
 | −5 et moins | Aucune, et tu tombes : État *À Terre*, et peut-être des Dégâts de chute |
 
-(AA 10 l.333-344)
+(AA 10 l.333-343)
 
 4. **À 0**, le poursuivant charge, ou dépasse pour en attraper un autre. (AA 10 l.346)
 5. **Recomptez les Distances**, puis reprenez à l'étape 2. (AA 10 l.348)
@@ -6713,9 +6713,7 @@ Le résultat du Test (DR) détermine la progression du Personnage ce Round :
 | **–3 à –4** | Le Personnage **s'arrête brutalement** pour éviter de tomber. **Il ne progresse pas** ce Round. |
 | **–5 ou moins** | Le Personnage **trébuche / tombe de cheval** (calamité similaire). Déterminez si la chute cause des Dégâts (LDB p. 166) ; le Personnage subit ensuite l'**État _À Terre_**. |
 
-*— `AA 10 l.333-344` (Table de Progression d'un Personnage en Poursuite Complexe)*
-
-> ⚠️ L'extraction de ce tableau a perdu sa colonne de DR (`AA 10 l.333-344`) : elle se relit au PDF (folio 129).
+*— `AA 10 l.333-343` (Table de Progression d'un Personnage en Poursuite Complexe)*
 
 À ce stade, si un Poursuivant réduit la Distance avec un membre de la Cible à **0**, il décide de le **charger** (déclenche le combat) ou de le **dépasser** pour attraper un membre situé plus loin.
 
@@ -6793,7 +6791,7 @@ Si un guerrier rompt le combat mais que son opposant veut **toujours l'engager**
 - `AA 10 l.294-304` — **Poursuite simple** (résumé LDB p. 166) : Distance 0–10, Test Athlétisme/Chevaucher/Conduite, comparaison DR (min Cible vs max Poursuivant), issue à 0 / 10+, +1 DR par point de Mouvement supérieur.
 - `AA 10 l.306-348` — **Poursuite complexe** : Distance en mètres (1 point = 10 m), seuils d'échappement par environnement, Test +20 par ordre d'Initiative, pénalités Mouvement ≤ 3, table de Progression (sprint / course / gêné / arrêt / À Terre), seuil de 16 m pour la Distance individuelle.
 - `AA 10 l.314-320` — **Table de Seuil de Fuite selon l'Environnement** (3 / 5 / 7 / 10 / 13).
-- `AA 10 l.333-344` — **Table de Progression d'un Personnage en Poursuite Complexe** (par bande de DR).
+- `AA 10 l.333-343` — **Table de Progression d'un Personnage en Poursuite Complexe** (par bande de DR).
 - `AA 10 l.350-352` — **Mouvement gêné** : _À Terre_ / _Empêtré_ → perte de la prochaine occasion de Test, temps passé à se libérer.
 - `AA 10 l.355-372` — **Obstacles** : obstacle = participant fixe, Test de négociation à Distance 0, perception facile ou non, changement de trajectoire ; **Créer des Obstacles** (Test de Perception + Athlétisme Intermédiaire (+0)).
 - `AA 10 l.386-406` — **Table des Obstacles de Poursuite** (rondin, tas de foin, flaque d'eau sale, caisses, grille, nid-de-poule, sables mouvants, troupeau de chèvres, seau/flaque d'entrailles, lattes pourries, ouvrier sur échelle, charrettes, pile de choux).
@@ -7719,28 +7717,6 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 
 ## AA, EER et EERC : affamer une place assiégée
 
-### Règle
-
-#### Affamer la place › Attendre ou donner l'assaut
-
-**L'assiégeant choisit : attendre ou donner l'assaut.** Aucun livre ne chiffre la durée d'un blocus, le MJ la fixe. (AA 04 l.318, AA 04 l.320)
-
-- **Attendre** que la ville ait faim ou se rende expose l'assiégeant à une armée de secours, qui le surprend en terrain découvert, et aux épidémies. (AA 04 l.318)
-- **Donner l'assaut** lui coûte presque toujours de lourdes pertes. (AA 04 l.320)
-
-#### Affamer la place › Faire durer les réserves
-
-**Compte les réserves de la ville en jours.** Des silos mal entretenus peuvent n'en laisser que deux. (EERC 103 l.29)
-
-**Quand elles baissent**, la ville peut vider les celliers des guildes, abattre les chevaux de trait ou racheter le bétail à ses propriétaires. (EERC 107 l.9, EERC 107 l.17, EERC 107 l.61)
-
-#### Affamer la place › Se rendre
-
-- **L'assiégeant envoie un héraut** poser ses conditions. Le conseil de la ville vote, et les Personnages peuvent en négocier de meilleures. (EERC 102 l.45)
-- **Les habitants** peuvent réclamer eux-mêmes la reddition. (EERC 103 l.7)
-
-### Preuves
-
 Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant risque à attendre, ce que l'assaut lui coûte, comment une ville vit sur ses réserves, et qu'elle peut traiter.
 
 **Attendre ou donner l'assaut** [AA 04 l.318-320] :
@@ -7780,32 +7756,6 @@ Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant ri
 ---
 
 ## AA, EER et EERC : un pays qui souffre de la guerre
-
-### Règle
-
-#### Un pays en guerre
-
-Des pillards passent la frontière, rasent un village et emportent ce qu'ils peuvent. (EER 068 l.51)
-
-Les prix montent à mesure que l'armée ennemie approche. Les gens accusent les commerçants de profiter de la guerre : sans hommes en armes dans les rues, la colère peut tourner à la violence, et se retourner contre le conseil s'il ne règle pas les tarifs aux yeux de tous. (EERC 107 l.13)
-
-#### Les réfugiés
-
-Les habitants des villages alentour se ruent derrière les murs de la ville la plus sûre. (EERC 100 l.73)
-
-Bien des villages refusent ceux qui passent : personne ne veut d'une bande de réfugiés sur son seuil. (EER 068 l.11)
-
-Fermer les portes trop tôt fâche les citoyens, qui jugent de leur devoir d'accueillir. Une fois la ville engorgée, ils changent d'avis, et la tension monte entre eux et les déplacés. (EERC 107 l.21)
-
-Refoulés, les réfugiés se rassemblent sous des tentes devant les murs, et n'en partent que lorsque l'ennemi n'est plus qu'à un jour de marche. (EERC 107 l.27)
-
-À l'abri, ils font volontiers tout le travail nécessaire. (EERC 102 l.15)
-
-#### Les déserteurs
-
-Des soldats désertent. Certains s'installent dans un coin tranquille ; d'autres deviennent des hors-la-loi, des criminels, ou rejoignent une compagnie de mercenaires. (AA 02 l.103)
-
-### Preuves
 
 Aucun livre ne chiffre ce qu'une guerre coûte à un lieu, ni le temps qu'il met à s'en relever. Ils disent ce qui le ruine et ce qu'il devient.
 
