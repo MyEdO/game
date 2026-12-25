@@ -153,22 +153,22 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
   });
 
   it('la pluie et le vent −2 ; le blizzard refuse le tir et n’ôte rien à la mêlée (CRB 036 l.160 ; EDOC 08 l.127)', () => {
-    expect(drDe(attaque(mk('t', 5), mk('c', 25), ARC, { scene: scene({ weather: { id: 'pluie' } }) }), 'tir-sous-la-pluie')).toBe(-2);
-    expect(drDe(attaque(mk('t', 5), mk('c', 25), ARC, { scene: scene({ weather: { id: 'pluie-diluvienne' } }) }), 'tir-sous-la-pluie-diluvienne')).toBe(-2);
+    expect(drDe(attaque(mk('t', 5), mk('c', 16), ARC, { scene: scene({ weather: { id: 'pluie' } }) }), 'tir-sous-la-pluie')).toBe(-2);
+    expect(drDe(attaque(mk('t', 5), mk('c', 7), ARC, { scene: scene({ weather: { id: 'pluie-diluvienne' } }) }), 'tir-sous-la-pluie-diluvienne')).toBe(-2);
     expect(attaque(mk('t', 5), mk('c', 6), EPEE, { scene: scene({ weather: { id: 'blizzard' } }) }).modsDR, 'mêlée sous le blizzard').toEqual([]);
     const blizzard = (() => ({ scene: scene({ weather: { id: 'blizzard' } }), battle: { combatants: [mk('t', 5), mk('c', 25)], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
     expect(attackEnv(blizzard, mk('t', 5), mk('c', 25), ARC).blocked, 'tir sous le blizzard').toBe('temps');
   });
 
-  it('témoin 4e : « Météo : Pluie » précède le couvert et l’obscurité (LDB 14 l.75 ; EDOC 08 l.76, l.82)', () => {
+  it('témoin 4e, à portée de vue sous la pluie : « Météo : Pluie » précède le couvert et l’obscurité (LDB 14 l.75 ; EDOC 08 l.76, l.82)', () => {
     const sousBois = scene({ weather: { id: 'pluie' }, layers: [{ z: 0, tiles: new Array(60 * 20).fill('herbe').map((t, i) => (i === 5 * 60 + 15 ? 'bois' : t)) }] } as Partial<Scene>);
-    const nuit = (sc: Scene) => (() => ({ scene: sc, battle: { combatants: [mk('t', 5), mk('c', 25)], movementUsed: 0 }, facing: {}, gameTime: 23 * 60, catalogue: CAT_4E })) as unknown as Get;
-    expect(attackEnv(nuit(sousBois), mk('t', 5), mk('c', 25), ARC, { tirImmobile: true }).env.map((l) => [l.ref?.id, l.label])).toEqual([
+    const nuit = (sc: Scene, x: number) => (() => ({ scene: sc, battle: { combatants: [mk('t', 5), mk('c', x)], movementUsed: 0 }, facing: {}, gameTime: 23 * 60, catalogue: CAT_4E })) as unknown as Get;
+    expect(attackEnv(nuit(sousBois, 16), mk('t', 5), mk('c', 16), ARC, { tirImmobile: true }).env.map((l) => [l.ref?.id, l.label])).toEqual([
       ['tir-sous-la-pluie', 'Météo : Pluie'],
       ['cible-sous-couverture', expect.any(String)],
       ['cible-dissimulee', expect.any(String)],
     ]);
-    expect(attackEnv(nuit(scene({ weather: { id: 'pluie-diluvienne' } })), mk('t', 5), mk('c', 25), ARC, { tirImmobile: true }).env[0]?.label).toBe('Météo : Pluie diluvienne');
+    expect(attackEnv(nuit(scene({ weather: { id: 'pluie-diluvienne' } }), 7), mk('t', 5), mk('c', 7), ARC, { tirImmobile: true }).env[0]?.label).toBe('Météo : Pluie diluvienne');
   });
 
   it('les lignes de DR font le jet : la cible du d100 ne bouge pas, son DR en reçoit la somme (CRB 024 l.58-75)', () => {

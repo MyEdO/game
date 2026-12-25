@@ -23,7 +23,7 @@ afterEach(fermerLaTable);
 /** Une partie de l'hôte texte à `TAILLE` engagés : `jouer` lève sur un geste refusé, `refus` rend le texte du refus
  *  d'un geste, `etat` rejoue son fichier. */
 function partie() {
-  const t = table(undefined, [], { tailleDuGroupe: TAILLE, tientUneReserve: true });
+  const t = table(undefined, [], { tailleDuGroupe: TAILLE });
   expect(t.nouvelle('porte-close', { graine: 7 }).erreur).toBeFalsy();
   const jouer = (...gestes: Parameters<typeof t.jouer>) => {
     const r = t.jouer(...gestes);
@@ -36,7 +36,7 @@ function partie() {
   };
   const etat = () => {
     const { entete, gestes } = lireLeFichier(CATALOGUE, [], t.fichier());
-    const r = rejouer(CATALOGUE, [], { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, entete, gestes);
+    const r = rejouer(CATALOGUE, [], { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } }, entete, gestes);
     try {
       return r.partie.etat();
     } finally {
@@ -70,7 +70,7 @@ describe('les compagnies à l’hôte texte', () => {
     const fixes = avant.party.map((h) => h.id);
 
     const recrues = ids(15 - fixes.length, 'b');
-    jouer(...recrues.map((id) => verbe('recruterLeHeros', engage(id))));
+    jouer(...recrues.map((id) => verbe('recruterLeHeros', engage(id), bande)));
     jouer(...ids(15, 'c').map((id) => verbe('recruterLeHeros', engage(id), candidats)));
     const [premier] = recrues;
     const enReserve = recrues[recrues.length - 1];

@@ -73,7 +73,7 @@ import { ErreurDeGeste } from '../../src/hote/partie';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { lecteurDeSons, type Son } from '../kit/sons';
-import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, REPRENDRE, repriseDuMenu, type OptionsTenues } from './pause';
+import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
 import { t } from '../../src/i18n';
 
 /** Le lecteur des sons de l'écran de combat, au gain que les préférences du joueur donnent à chacun (`gainDuSon`). */
@@ -1524,7 +1524,7 @@ function cliquer(ev: MouseEvent) {
   const cible = ev.target as Element;
   const geste = cible.closest<HTMLButtonElement>('[data-geste]:enabled')?.dataset.geste;
   if (geste === OUVRIR_LE_MENU) return tenirLaPause('menu');
-  if (geste === REPRENDRE) return tenirLaPause(null);
+  if (refermeLeMenu(geste)) return tenirLaPause(null);
   if (geste === RESTER || cible.classList.contains('voile-du-dialogue')) return demanderDeQuitter(false);
   if (geste === QUITTER) {
     retirerLEcran();

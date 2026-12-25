@@ -42,6 +42,8 @@ export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject(
   testEveryHours: z.number().min(1 / 60).optional(), // L’horloge avance à la minute. CRB 037 l.55
   difficulty: difficultySchema.optional(),
   exposure: genreDExpositionSchema.optional(),
+  /** Son Test à l'Étape se fait à l'ouverture, non à la fin. Lustria 83 l.40 */
+  aLOuverture: z.literal(true).optional(),
   litresParJour: z.number().optional(),
   equipement: equipementSchema.optional(),
   gatedByRule: ref('regleOptionnelle').optional(),
@@ -49,6 +51,7 @@ export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject(
   source: sourceRefSchema,
 }).superRefine((temp, ctx) => {
   if (temp.testEveryHours !== undefined && temp.exposure === undefined) ctx.addIssue({ code: 'custom', path: ['exposure'], message: 'un Test d’Exposition périodique (`testEveryHours`) nomme son volet (`exposure`)' });
+  if (temp.aLOuverture && temp.exposure === undefined) ctx.addIssue({ code: 'custom', path: ['exposure'], message: 'un Test d’Exposition à l’ouverture de l’Étape (`aLOuverture`) nomme son volet (`exposure`)' });
   if (temp.equipement !== undefined && temp.exposure === undefined) ctx.addIssue({ code: 'custom', path: ['equipement'], message: 'l’équipement qui protège (`equipement`) protège d’un Test : la température nomme son volet (`exposure`)' });
   if (temp.consequence !== undefined && temp.exposure === undefined) ctx.addIssue({ code: 'custom', path: ['consequence'], message: 'la suite d’un échec d’Exposition (`consequence`) suit un Test : la température nomme son volet (`exposure`)' });
 }), {
@@ -57,9 +60,10 @@ export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject(
   testEveryHours: { label: 'Périodicité du Test (heures)' },
   difficulty: { label: 'Difficulté' },
   exposure: { label: 'Exposition' },
+  aLOuverture: { label: 'Test à l’ouverture de l’Étape', hint: 'Le Test d’Exposition de l’Étape se fait dès son ouverture, avant les Activités ; absent, à sa fin' },
   litresParJour: { label: 'Litres par jour' },
-  equipement: { label: 'Équipement qui protège', hint: 'Présent, et sa règle optionnelle active quand la température en nomme une : il fixe, héros par héros, la dispense et la Difficulté du Test d’Exposition de fin d’Étape, et remplace la pénalité sans manteau quand il coûte des crans ; la nuit, la mer et les effets de scène ne le lisent pas' },
-  gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : le Test d’Exposition de fin d’Étape et la suite d’un échec ne se jouent que si cette règle optionnelle est active' },
+  equipement: { label: 'Équipement qui protège', hint: 'Présent, et sa règle optionnelle active quand la température en nomme une : il fixe, héros par héros, la dispense et la Difficulté du Test d’Exposition de l’Étape, et remplace la pénalité sans manteau quand il coûte des crans ; la nuit, la mer et les effets de scène ne le lisent pas' },
+  gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : le Test d’Exposition de l’Étape et la suite d’un échec ne se jouent que si cette règle optionnelle est active' },
   consequence: { label: 'Suite d’un échec', hint: 'Ce qu’un Test d’Exposition raté à cette température déclenche en plus de son escalade, joué sur le héros qui l’a raté' },
   source: { label: 'Source' },
 }), {

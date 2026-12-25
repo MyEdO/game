@@ -50,7 +50,7 @@ const GOULU = trait('goulu-de-test', { effects: [{ trigger: 'onKill', on: 'soi',
   alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'loseTurn' }] } },
 } }] });
 const etreint = (grapple: boolean) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'empetre' }, value: 1, ...(grapple ? { grapple: true } : {}), escapeStrength: { charOf: 'force' } }] } });
-const SERRANT = trait('serrant-de-test', { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'choix', invite: 'Entamer une Empoignade', oui: etreint(true), non: etreint(false) } }] });
+const SERRANT = trait('serrant-de-test', { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'choix', invite: 'Entamer une Empoignade', options: [{ id: 'oui', label: 'Oui', flow: etreint(true) }, { id: 'non', label: 'Non', flow: etreint(false) }] } }] });
 
 const livre = livreDe(catalogueDuBanc(SANS_DEROUTE));
 const CAT4 = catalogueDeTest({

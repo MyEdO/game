@@ -3,6 +3,7 @@ import { graineDEntropie } from '../../src/hote/entropie';
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { ficheEnTexte } from '../../src/hote/ficheDePnj';
 import { dessinDeLIcone } from '../../src/hote/icones';
+import { enregistrerLeFichier } from '../kit/fichier';
 import { monterLeGabarit } from '../kit/gabarits';
 import { poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression } from '../kit/pose';
 import { creationDAtelier, type CreationAMener } from './creationDAtelier';
@@ -203,14 +204,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     message.hidden = true;
   }
 
-  function telecharger(nom: string, documentJson: string): void {
-    const a = document.createElement('a');
-    const url = URL.createObjectURL(new Blob([documentJson], { type: 'application/json' }));
-    a.href = url;
-    a.download = `${nom}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL?.(url), 0);
-  }
+  const telecharger = (nom: string, documentJson: string): void => enregistrerLeFichier(`${nom}.json`, new Blob([documentJson], { type: 'application/json' }));
 
   let selection: readonly FicheDAtelier[] | undefined;
   function preparer(fiches: readonly FicheDAtelier[]): void {

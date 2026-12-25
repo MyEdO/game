@@ -82,15 +82,18 @@ export function heroCombatMount(h: Combatant, possessions: Possession[], cat: Ca
   return betesQuiLePortent(h, possessions, cat)[0];
 }
 
-/** Les bêtes-compagnons de `h` : ses bêtes avec lui (`avec-son-proprietaire`) et non détruites, hors sa monture de combat
- *  (`heroCombatMount`), dans l'ordre du registre ; `montable` quand elle pourrait le porter (`betesEnSelle`).
+/** Les bêtes qui suivent `h` : les siennes avec lui (`avec-son-proprietaire`) et non détruites, dans l'ordre du registre. */
+export const betesDuHeros = (h: Combatant, possessions: readonly Possession[]): (Possession & { nature: 'bete' })[] =>
+  possessions.filter((p): p is Possession & { nature: 'bete' } =>
+    p.ownerId === h.id && p.nature === 'bete' && p.location.kind === 'avec-son-proprietaire' && !p.destroyed);
+
+/** Les bêtes-compagnons de `h` : celles qui le suivent (`betesDuHeros`), hors sa monture de combat (`heroCombatMount`), dans l'ordre du registre ; `montable` quand elle pourrait le porter (`betesEnSelle`).
  *  LDB 75 l.11 ; LDB 13 l.14 ; #4804 */
 export function compagnonsDuHeros(h: Combatant, possessions: Possession[], cat: Catalogue = catalogueDuProcessus()): { bete: Possession & { nature: 'bete' }; montable: boolean }[] {
   const monture = heroCombatMount(h, possessions, cat);
   const enSelle = new Set(betesEnSelle(h, possessions, cat).map((p) => p.uid));
-  return possessions
-    .filter((p): p is Possession & { nature: 'bete' } =>
-      p.ownerId === h.id && p.nature === 'bete' && p.location.kind === 'avec-son-proprietaire' && !p.destroyed && p.uid !== monture?.uid)
+  return betesDuHeros(h, possessions)
+    .filter((p) => p.uid !== monture?.uid)
     .map((bete) => ({ bete, montable: enSelle.has(bete.uid) }));
 }
 

@@ -245,7 +245,7 @@ describe('les places autour d’un point', () => {
     const { banc, g } = duel(LOIN, { x: 47, y: 42 }), grand = corps('grand', RUE, { size: 'grande' });
     const [petit, voisin] = [corps('petit', { x: RUE.x - 0.3, y: RUE.y }, { size: 'petite' }), corps('voisin', { x: RUE.x + 0.7, y: RUE.y }, { size: 'petite' })];
     banc.setState({ battle: { ...g().battle!, combatants: [grand, petit, voisin] } });
-    displaceSmaller(g, grand);
+    displaceSmaller(g, banc.setState, grand);
     expect(ecart(petit.pos!, RUE) * M).toBeGreaterThanOrEqual(0.8 + 0.3);
     expect(voisin.pos).toMatchObject({ x: RUE.x + 0.7, y: RUE.y });
   });

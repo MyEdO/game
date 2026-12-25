@@ -156,7 +156,7 @@ describe('Réserve de Focalisation (LDB 46 l.128-136 ; VDM 02 l.131-145 ; CRB 07
   it('re-dériver le lancer ne compte la réserve qu’une fois', () => {
     const c = focalise(6);
     const res = evaluateCasting(c, ARCANE, jet(21, 3), false, {}, [], CRB);
-    expect(rederiveCastSL(c, mage(), ARCANE, res, false, 1, {}, CRB)).toMatchObject({ sl: 3 + 6 + 1, drDeReserve: 6 });
+    expect(rederiveCastSL(c, mage(), ARCANE, res, false, 1, {}, {}, CRB)).toMatchObject({ sl: 3 + 6 + 1, drDeReserve: 6 });
   });
 
   it('l’espérance de lancement suit la réserve : la porte `castLandProbability` égale les cent jets', () => {

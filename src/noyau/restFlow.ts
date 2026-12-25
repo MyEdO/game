@@ -71,6 +71,7 @@ import {
   fixerLEcheanceDExposition,
   heaviestPossession,
   mettreALAbri,
+  partyHasTent,
   perilDExposition,
   dropHeaviestPossession,
   type ExposureKind,
@@ -97,6 +98,7 @@ import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, CascadeStepMeta, Cloture, PendingCascade } from './pendings';
 import { isRation } from '../engine/items';
 import {
+  aCourtDeVivres,
   feedFromMeal,
   appliquerLeTestDePrivation,
   donnerLesRations,
@@ -104,8 +106,13 @@ import {
   rationsDeLaCale,
   type Besoin,
   nourrirParLeFourrage,
+  vivresAssuresParmi,
 } from '../engine/provisions';
-import { forageYield, severiteDExposition } from '../engine/travelStages';
+import {
+  forageYield,
+  type Weather,
+  severiteDExposition,
+} from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { bourseCouvre, condCtx, payFromGroup } from './bourseFlow';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -125,7 +132,7 @@ import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDeP
 import { appliquerLEchecDExposition, appliquerLeDeDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
 import { expositionDeLaNuit } from './combatFlow';
-import { meteoDuLieu } from './meteoDuLieu';
+import { meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
 import { localisationTiree, tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
@@ -523,16 +530,17 @@ const UPKEEP_STEP_ICON: Record<string, IconId> = {
 /** Un Échec pose un État Exténué au porteur de la rangée. LDB 09 l.554 */
 const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success ? {} : { applique: poserLEtat(hero, COND.extenue, 1, get().catalogue) }));
 
-/** Le Test de marche forcée du marcheur `h` (`testDeRegle`), étape de nuit. LDB 51 l.195 */
-export function etapeDeMarcheForcee(h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined {
+/** Le Test de marche forcée du marcheur `h` (`testDeRegle`) sous le temps `temps` qu'il subit (`tempsSubiPar`), étape de
+ *  nuit. LDB 51 l.195 ; EDOC 08 l.82 */
+export function etapeDeMarcheForcee(h: Combatant, temps: Weather | undefined, cat: Catalogue): BuiltCascadeStep | undefined {
   const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
   return monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: dataLabel(test.label), icon: 'voyage/a-pied',
-    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill, contexte: 'etat' } } }, cat);
+    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill, contexte: 'etat' }, temps } }, cat);
 }
 
 /** Les Tests de marche forcée des marcheurs `ids` encore en vie du groupe. LDB 51 l.195 */
 export const etapesDeLaMarche = (get: Get, ids: readonly string[]): BuiltCascadeStep[] =>
-  get().party.flatMap((h) => (ids.includes(h.id) && !h.dead ? etapeDeMarcheForcee(h, get().catalogue) ?? [] : []));
+  get().party.flatMap((h) => (ids.includes(h.id) && !h.dead ? etapeDeMarcheForcee(h, tempsSubiPar(get(), h.id), get().catalogue) ?? [] : []));
 
 /** CRB 038 l.31, CRB 039 l.173-175. Les avances sans repos peuvent franchir plusieurs
  *  minuits. Recalculer le jet du lendemain après l'issue validée du jour, y compris
@@ -597,10 +605,13 @@ function ordreDuPourvoi(campeurs: readonly Combatant[], cat: Catalogue): Combata
   return campeurs.map((h, i) => ({ h, i, k: cle(h) })).sort((a, b) => a.k - b.k || a.i - b.i).map(({ h }) => h);
 }
 
-/** Le camp des `campeurs` d'une compagnie, à l'aube du jour `day` : l'étape de son premier testeur (`etapeDuCamp`), à
- *  mettre en bande (`nightBands`). LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 */
+/** Le camp des `campeurs` d'une compagnie, à l'aube du jour `day` : l'étape de son premier testeur (`etapeDuCamp`) parmi ceux
+ *  que le Test aurait à pourvoir, à mettre en bande (`nightBands`) ; sous une tente (`partyHasTent`), qui a ses vivres
+ *  (`aCourtDeVivres`) est déjà pourvu, valeur maison. LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 ; MyEdO/game#7616 */
 export function etapesDuCamp(campeurs: Combatant[], camp: Pick<ChaineDuCamp, 'day' | 'difficulte' | 'expose'>, cat: Catalogue): BuiltCascadeStep[] {
-  const st = etapeDuCamp(campeurs, { ...camp, campeurs: campeurs.map((h) => h.id), pourvus: [], testes: [] }, cat);
+  const demunis = partyHasTent(campeurs) ? aCourtDeVivres(campeurs, vivresAssuresParmi(campeurs) ? 0 : 1, cat) : campeurs;
+  const pourvus = campeurs.filter((h) => !demunis.includes(h)).map((h) => h.id);
+  const st = etapeDuCamp(demunis, { ...camp, campeurs: campeurs.map((h) => h.id), pourvus, testes: [] }, cat);
   return st ? [st] : [];
 }
 
@@ -690,7 +701,7 @@ export function deferredUpkeepSteps(
       // La compétence se DÉRIVE des ids quand le producteur les porte (Dessoûlage = Résistance à
       // l'alcool, LDB 09 l.485) ; sans ids, le repli reste la Résistance de l'entretien (LDB 18 l.338).
       icon: UPKEEP_STEP_ICON[t.kind] ?? 'navigation/des', rollLabel: testSkillLabel(t.test ?? {}, cat) ?? SKILL_RESISTANCE(cat),
-      difficulty: t.difficulty,
+      difficulty: t.difficulty, ...(t.contexte ? { contexte: t.contexte } : {}),
       // L'ENTRÉE JOUÉE (le symptôme dû ce jour) entre dans la clé : le renvoi descend à SA fiche.
       stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
       // Ligne montée par le wrapper d'entretien (`upkeep.ts`, `rollStep`) AU MOMENT du Test dû : la
@@ -1418,8 +1429,9 @@ export const TABLES = {
       const before = hero.wounds.current;
       const sortie: Applique = [];
       const { catalogue } = get();
+      const journee = garanti(row.meta?.journee, row.id, 'journée de la récupération');
       const jour = {
-        journeesDeRepos: journeesDeRepos(hero, garanti(row.meta?.journee, row.id, 'journée de la récupération'), catalogue),
+        journeesDeRepos: journeesDeRepos(hero, journee, catalogue),
         ...(momentDeLaRecuperation(catalogue) === 'finDuJour' ? { blessuresARecuperer: solderLaRecuperation(hero, Number(row.meta?.day ?? band.meta?.day)) } : {}),
       };
       applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie, catalogue, jour);

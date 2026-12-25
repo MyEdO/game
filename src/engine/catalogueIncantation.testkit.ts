@@ -25,6 +25,15 @@ export const REGLES_D_INCANTATION: NonNullable<LivreDeTest['reglesOptionnelles.j
     kind: 'flag',
     default: false,
   },
+  {
+    type: 'reglesOptionnelles',
+    id: 'magie-tenue-du-vent',
+    label: 'Tenue appropriée au Vent',
+    ref: 'LDB 46 l.150',
+    group: 'Magie',
+    kind: 'flag',
+    default: false,
+  },
 ];
 
 /** La ligne d'Avantage que lit la valeur d'incantation (`advantageModLine`). LDB 14 l.215 ; LDB 46 l.125 */

@@ -9,6 +9,7 @@ import { campOf } from '../engine/relations';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
+import type { VoileDeVue } from './monde/lineOfSight';
 import { sourcesEnVue } from './monde/porteurs';
 import type { Scene } from './monde/scene';
 
@@ -32,9 +33,9 @@ export const estUneDefense = (jet: JetDeTest): boolean =>
 
 /** Les adversaires en vue que `tireur` peut prendre en joue, hors celui qu'il vise déjà ; `null` quand la visée ne retient
  *  pas sa cible (`cibleRetenue`). CRB 036 l.175 */
-export function ciblesDeLaVisee(battle: BattleState, scene: Scene | null, tireur: Combatant, cat: Catalogue): Combatant[] | null {
+export function ciblesDeLaVisee(battle: BattleState, scene: Scene | null, voile: VoileDeVue, tireur: Combatant, cat: Catalogue): Combatant[] | null {
   if (!entreeDe('regles', 'viser', cat)?.cibleRetenue) return null;
   if (!scene) return [];
   const visee = typeof tireur.aiming === 'object' ? tireur.aiming.cible : undefined;
-  return [...sourcesEnVue(battle, scene, tireur, (c) => campOf(c) !== campOf(tireur) && c.id !== visee && !isOutOfAction(c, cat), cat)];
+  return [...sourcesEnVue(battle, scene, voile, tireur, (c) => campOf(c) !== campOf(tireur) && c.id !== visee && !isOutOfAction(c, cat), cat)];
 }

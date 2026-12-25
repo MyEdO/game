@@ -161,7 +161,7 @@ describe('hors bataille', () => {
 
   it('la route retient l’incubation du voyageur, pas celle du réserviste (EDOC 09 l.21)', () => {
     const route = catalogueDe('4e', { 'voyage-etapes': true });
-    const b = ouvrirLeBanc({ catalogue: route, cadence: 'manuel', etat: { tientUneReserve: true } });
+    const b = ouvrirLeBanc({ catalogue: route, cadence: 'manuel' });
     const incubee = () => ({ diseases: [contractDisease(TENACE, undefined, route)!] });
     b.setState({
       party: [heros('h', incubee())], gameTime: 600, lastUpkeepDay: 0,

@@ -1,4 +1,4 @@
-/** EERC 108 l.5-39 : les constats que lit une jauge de lieu. */
+/** EERC 108 l.5-39 ; MyEdO/game#7711 : les constats que lit une jauge de lieu ou de chef. */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
@@ -23,5 +23,18 @@ describe('jauges.json — les constats d’un lieu', () => {
   it('un constat nomme un facteur de la jauge ; un lieu n’a ni règle de Groupe ni âge', () => {
     expect(fautes({ circonstances: [{ fait: 'corvee', facteur: { id: 'inconnu' } }] })).toEqual(['0.circonstances.0.facteur.id']);
     expect(fautes({ revueA: 'aventure' })).toContain('0.revueA');
+  });
+
+  it('une jauge de chef lit ce qui arrive à un chef, selon son caractère ; un lieu ne lit ni l’un ni l’autre', () => {
+    const circonstances = [{ fait: 'sansGages', caractere: 'interet', facteur: { id: 'corvee-de-test' } }];
+    expect(fautes({ porteur: 'chef', circonstances })).toEqual([]);
+    expect(fautes({ circonstances })).toEqual(['0.circonstances.0.fait', '0.circonstances.0.caractere']);
+    expect(fautes({ porteur: 'chef' })).toEqual(['0.circonstances.0.fait']);
+  });
+
+  it('seul le palier d’une jauge de chef règle la conduite d’un chef', () => {
+    const paliers = [{ id: 'palier-de-test', label: 'Palier de test', desc: 'Texte de test.', min: null, max: null, conduite: 'seVend', source }];
+    expect(fautes({ porteur: 'avisDeChef', circonstances: undefined, paliers })).toEqual([]);
+    expect(fautes({ paliers })).toEqual(['0.paliers.0.conduite']);
   });
 });

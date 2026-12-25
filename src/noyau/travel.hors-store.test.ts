@@ -556,7 +556,7 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
     expect(vus([hero({ items: sac(6), traits: [{ id: 'ogre' }] })]), 'ADE II 02 l.751').toEqual({ jours: 4, vivres: 3 });
     expect(vus([hero({ items: sac(2), talents: [{ talentId: 'brouet', times: 1 }] })]), 'LDB 10 l.139').toEqual({ jours: 4, vivres: null });
     expect(vus([hero({ items: [] })], { inns: true }), 'une route à auberges').toEqual({ jours: 4, vivres: null });
-    expect(vus([hero({ items: [] }), hero({ id: 'h2', activeEffects: [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: true }] })]), 'Lustria 88 l.68').toEqual({ jours: 4, vivres: null });
+    expect(vus([hero({ items: [] }), hero({ id: 'h2', activeEffects: [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: {} }] })]), 'Lustria 88 l.68').toEqual({ jours: 4, vivres: null });
   });
 
   it('Ogre (ADE II 2 l.751) : 3 nuits × 2 = 6 rations', () => {

@@ -33,6 +33,16 @@ export function choisirUnFichier(accepte: string, rendre: (contenu: string, type
   champ.click();
 }
 
+/** Enregistre `contenu` sur le disque du joueur, sous le nom `nom`. */
+export function enregistrerLeFichier(nom: string, contenu: Blob): void {
+  const lien = document.createElement('a');
+  const url = URL.createObjectURL(contenu);
+  lien.href = url;
+  lien.download = nom;
+  lien.click();
+  setTimeout(() => URL.revokeObjectURL?.(url), 0);
+}
+
 const IMAGES = ['image/png', 'image/jpeg', 'image/webp'];
 export interface PlancheChoisie { url: string; largeur: number; hauteur: number }
 
