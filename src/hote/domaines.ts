@@ -38,14 +38,14 @@ const occupation = ({ tenant, factions }: { tenant: string | null; factions: str
 type GardeEnVue = ReturnType<typeof domainesEnVue>[number]['garde'];
 const POSTES: Record<GardeEnVue['postes'][number]['poste'], string> = { garnison: 'Garnison', guet: 'Guet', milice: 'Milice' };
 /** Les hommes d'un lieu, ses travaux et l'humeur de ses habitants. MyEdO/game#7672 */
-const garde = ({ postes, travaux, humeurs }: GardeEnVue): FaitDuDomaine[] => [
+const garde = ({ postes, travaux, jauges }: GardeEnVue): FaitDuDomaine[] => [
   ...postes.map(({ poste, hommes, auTravail, morts, refuse, chef }) => fait(POSTES[poste], [
     `${hommes} ${hommes > 1 ? 'hommes' : 'homme'}`,
     ...(auTravail ? [`${auTravail} aux travaux`] : []), ...(morts ? [`${morts} à remplacer`] : []), ...(refuse ? ['refuse de servir'] : []),
     ...(chef === undefined ? [] : [chef === null ? 'sans chef' : `chef : ${chef}`]),
   ].join(', '))),
   ...travaux.map(({ nom, faites, journees }) => fait(nom, `${faites} / ${journees} journées`)),
-  ...humeurs.map(({ nom, palier }) => fait(nom, palier ?? '')),
+  ...jauges.map(({ nom, palier }) => fait(nom, palier ?? '')),
 ];
 
 export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue }): DomaineEnVue[] {

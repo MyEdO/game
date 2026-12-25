@@ -207,6 +207,13 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   },
 };
 
+/** Les soldats de l'Empire et des maisons du Reikland se font brigands quand nul ne les reprend, ni les morts ni le culte. AA 02 l.103 ; valeur
+ *  d'adaptation MyEdO/game#7713 */
+const DESERTEURS: NonNullable<ReglageDuTour['deserteurs']> = {
+  faction: 'bandits', profil: 'brigands', label: 'Bande de déserteurs',
+  de: ['armee-reguliere-du-reikland', 'maison-hardenburg', 'maison-wallenstein', 'maison-saponatheim', 'conseil-de-kemperbad'],
+};
+
 /** L'équipe qu'envoie chaque repaire d'un héros. Valeur d'adaptation MyEdO/game#7728 */
 const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
   gang: { poste: 'gros-bras', profil: 'equipe-de-gang', label: 'Gros bras du gang', faction: 'gangs-des-aventuriers', enVille: true },
@@ -219,7 +226,7 @@ const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
  *  (`MapRoute.ambush` : route, campagne, forêt, collines, fleuve), celle qu'aucun joueur ne tient se résume
  *  (choix de Clem, 2026-12-25, MyEdO/game#5982). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959,
  *  MyEdO/game#6082, MyEdO/game#6460 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, rencontres: 'resumees' };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, deserteurs: DESERTEURS, rencontres: 'resumees' };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
  *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 08 l.55-56), le plan du

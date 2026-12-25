@@ -1382,6 +1382,17 @@
     "maison": "AA 04 l.318-320 oppose le siège qui affame à l’assaut, sans chiffrer ni les vivres, ni la maladie du camp, ni la reddition : ces valeurs sont une adaptation."
   },
   {
+    "id": "pays-qui-souffre",
+    "type": "reglesOptionnelles",
+    "label": "Un pays qui souffre",
+    "ref": "EERC 107 l.13",
+    "maison": "Les livres disent que la guerre appauvrit un pays, en chasse les habitants et y laisse des déserteurs (EERC 100 l.73 ; EERC 107 l.13-27 ; AA 02 l.103), sans rien chiffrer. Allumée par défaut, chaque lieu a une prospérité que la guerre entame et que la paix lui rend.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Au tour de campagne, un lieu pillé, assiégé ou aux routes peu sûres perd sa richesse et ses habitants, qui se réfugient ailleurs ; ses prix montent. Les soldats sans maître se font brigands. Désactivée : la guerre ne laisse pas de trace sur les lieux."
+  },
+  {
     "id": "remplacement-des-morts-pct",
     "type": "reglesOptionnelles",
     "label": "Relève des morts d’un lieu (%)",

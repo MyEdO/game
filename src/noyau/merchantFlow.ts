@@ -138,6 +138,7 @@ import { etapeDeMarchandage, jetDeLOpposant, marchandeurDuGroupe, oppositionDuMa
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
 import { desDuMJMontres, ouvrirLeLot, tirerALaGraine, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { paysDuLieu } from './paysDuLieu';
 import {
   cleDeBillet,
   colonneDeDisponibiliteDuMarchand,
@@ -452,7 +453,8 @@ export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalo
   const articleId = m.selectionRabais?.articleId;
   const position = positionDuMarche(s, m.compagnie);
   const facteurAliments = facteurDuPrixDesAliments(s, position);
-  const facteurDuMonde = facteurDuNouveauMonde(s, position.region, cat);
+  const lieu = ouSeTient(s, m.compagnie);
+  const facteurDuMonde = facteurDuNouveauMonde(s, position.region, cat) * (1 + (lieu && 'lieu' in lieu ? paysDuLieu(s, lieu.lieu).prix : 0) / 100);
   const refusAliments = refusDuPrixDesAliments(s, position);
   const contrepartie = contrepartieDeLEtal(s, m);
   return {

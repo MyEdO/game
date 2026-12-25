@@ -12,6 +12,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effectifDeLaCompagnie } from './compagnies';
 import { factionDuTenant, viderLePoste } from './garde';
 import { noterLEntente, partiesDe } from './ententes';
+import { constaterAuLieu } from './humeurDesLieux';
 import { poserLOffrande } from './partyFlow';
 import { jouerLOpDeLaTenue } from './tenueFlow';
 import { changerDeMaitre } from './viesDesChefs';
@@ -33,4 +34,11 @@ export function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id
   get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: { id: faction, nom } } });
   if (!ref.etablissement) changerDeSeigneur(get, set, ref.lieu);
   poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));
+}
+
+/** Le lieu `ref` est pris de force par les compagnies `preneuses` de la faction `faction` (`passerALaFaction`), qui le met à sac si c'est dans ses mœurs (`factions.sac`,
+ *  constat `pille`). EER 068 l.51 ; MyEdO/game#7713 */
+export function prendreDeForce(get: Get, set: Set, ref: RefDeLieu, faction: Id<'faction'>, preneuses: readonly IdDeCompagnie[]): void {
+  if (!ref.etablissement && entreeDe('factions', faction, catalogueDu(get()))?.sac) constaterAuLieu(get, set, ref.lieu, 'pille');
+  passerALaFaction(get, set, ref, faction, preneuses);
 }

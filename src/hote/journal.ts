@@ -708,6 +708,12 @@ function texteDuTour(f: FaitDuTour): string {
     case 'travail-fini': return t('tour.journal.travailFini', { lieu: f.lieu.nom, travail: f.travail.nom });
     case 'affaire-tranchee': return t(`tour.journal.affaireTranchee.${f.par}`, { lieu: f.lieu.nom, affaire: f.affaire.nom, issue: f.issue.nom });
     case 'siege-de-ville': return t(f.elu ? 'tour.journal.siegeGagne' : 'tour.journal.siegePerdu', { lieu: f.lieu.nom, heros: f.heros.nom, siege: f.siege.nom });
+    case 'pays-du-lieu': return t('tour.journal.paysDuLieu', { lieu: f.lieu.nom, palier: f.palier.nom });
+    case 'refugies': {
+      const cle = f.vers.id === f.lieu.id ? 'tour.journal.refugiesRentres' : f.depuis.id === f.lieu.id ? 'tour.journal.refugiesPartis' : 'tour.journal.refugiesPlusLoin';
+      return t(cle, { lieu: f.lieu.nom, depuis: f.depuis.nom, vers: f.vers.nom, n: f.hommes });
+    }
+    case 'deserteurs': return t(f.neuve ? 'tour.journal.deserteursEnBande' : 'tour.journal.deserteurs', { lieu: f.lieu.nom, compagnie: f.compagnie.nom, n: f.hommes });
     case 'humeur-du-lieu': return t('tour.journal.humeurDuLieu', { lieu: f.lieu.nom, palier: f.palier.nom });
     case 'accord': return t(`tour.journal.accord.${f.suite}`, { accord: f.accord.nom, par: f.par.nom, envers: f.envers.nom, ...(f.suite === 'fief' ? { lieu: f.lieu.nom } : {}) });
     case 'entente': return t('tour.journal.entente', { faction: f.faction.nom, envers: f.envers.nom, palier: f.palier.nom });

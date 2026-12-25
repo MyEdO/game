@@ -239,7 +239,7 @@ export const compteLesSiens = (s: EtatDesGardes, faction: Id<'faction'> | undefi
 
 /** Le lieu où la faction `faction` compte les siens (`postesDeLaFaction`), le plus proche de `depuis` par les routes, lui
  *  compris (`lieuxParDistance`), hors de `sauf` et d'un autre qu'un siège enferme (`estEnferme`) ; `undefined` : aucun. PUR. */
-const refugeDe = (s: EtatDesGardes, faction: Id<'faction'> | undefined, depuis: IdDeLieu, sauf?: IdDeLieu): IdDeLieu | undefined =>
+export const refugeDe = (s: EtatDesGardes, faction: Id<'faction'> | undefined, depuis: IdDeLieu, sauf?: IdDeLieu): IdDeLieu | undefined =>
   (faction === undefined || !s.worldMap ? undefined : lieuxParDistance(s.worldMap, depuis).find((l) => l !== sauf && (l === depuis || !estEnferme(s, l)) && postesDeLaFaction(s, faction, l).length > 0));
 
 /** Les hommes `hommes` de la faction `faction`, chacun à son poste au lieu `lieu` si elle l'y compte, sinon au premier des
@@ -265,12 +265,22 @@ const mortsEnFiches = (c: Compagnie): EffectifDuLieu =>
   c.reserve.reduce<EffectifDuLieu>((e, { heros, homme }) => (homme && heros.dead ? avecLesHommes(e, homme, 1) : e), {});
 
 /** Les hommes `hommes` de la faction `faction`, partis de `depuis`, rejoignent le plus proche par les routes, `depuis`
- *  compris (`refugeDe`), des lieux où elle compte les siens, hors du fief `sauf`, chacun à son poste (`aLeurPoste`) ; rend ce lieu, `undefined` : aucun, ils se dispersent. Valeur maison : la route ne se joue pas. */
+ *  compris (`refugeDe`), des lieux où elle compte les siens, hors du fief `sauf`, chacun à son poste (`aLeurPoste`) ; rend ce lieu, `undefined` : aucun, ils se dispersent (`disperser`). Valeur maison : la route ne se joue pas. */
 export function rejoindreUnLieu(get: Get, set: Set, faction: Id<'faction'> | undefined, depuis: IdDeLieu, hommes: EffectifDuLieu, sauf?: IdDeLieu): IdDeLieu | undefined {
   const s = get();
   const lieu = refugeDe(s, faction, depuis, sauf);
   if (lieu !== undefined) ecrireLEffectif(get, set, lieu, (e) => reunis(e, aLeurPoste(s, faction, lieu, hommes)));
+  else disperser(get, set, faction, depuis, hommes);
   return lieu;
+}
+
+/** Les soldats de `hommes`, de la faction `faction`, sont sans maître au lieu `lieu` : notés au tour (`TourDeCampagne.disperses`), ils se feront brigands à sa clôture si les siens
+ *  désertent (`ReglageDuTour.deserteurs`), sans faction, ils le font aussi ; sinon, et la milice et le Guet, ils quittent le jeu. AA 02 l.103 ; MyEdO/game#7713 */
+function disperser(get: Get, set: Set, faction: Id<'faction'> | undefined, lieu: IdDeLieu, hommes: EffectifDuLieu): void {
+  const { tourDeCampagne: tour, reglageDuTour } = get();
+  const soldats = auxPostes(hommes, ['garnison']);
+  if (!tour || !regle('pays-qui-souffre', catalogueDu(get())) || !(faction === undefined ? reglageDuTour?.deserteurs : reglageDuTour?.deserteurs?.de.includes(faction)) || nombreDHommes(soldats) === 0) return;
+  set({ tourDeCampagne: { ...tour, disperses: [...tour.disperses ?? [], { lieu, hommes: soldats }] } });
 }
 
 /** Ce que devient une garnison dont le lieu est tombé : ses hommes repliés, leur refuge, absent : dispersés, et ceux qui sont pris. */

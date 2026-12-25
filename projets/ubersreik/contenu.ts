@@ -142,6 +142,12 @@ const LEVEES_DU_DUCHE: NonNullable<ReglageDuTour['levees']> = {
 
 const LEVEES: NonNullable<ReglageDuTour['levees']> = { ...LEVEES_DE_LA_VILLE, ...LEVEES_DU_DUCHE };
 
+/** Les soldats de l'armée et des maisons du duché se font brigands quand nul ne les reprend. AA 02 l.103 ; valeur d'adaptation MyEdO/game#7713 */
+const DESERTEURS: NonNullable<ReglageDuTour['deserteurs']> = {
+  faction: 'bandits', profil: 'brigands', label: 'Bande de déserteurs',
+  de: ['armee-reguliere-du-reikland', 'maison-jungfreud', 'maison-aschaffenberg', 'maison-bruner', 'maison-schluessel', 'maison-schadelfaust'],
+};
+
 /** L'équipe qu'envoie chaque repaire d'un héros. Valeur d'adaptation MyEdO/game#7728 */
 const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
   gang: { poste: 'gros-bras', profil: 'equipe-de-gang', label: 'Gros bras du gang', faction: 'gangs-des-aventuriers', enVille: true },
@@ -151,7 +157,7 @@ const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
 /** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de son quartier), les levées
  *  (`LEVEES`) et les équipes des repaires (`EQUIPES`) ; une rencontre de rue se joue au combat de sa rue (`MapRoute.ambush`). Valeur d'adaptation
  *  MyEdO/game#5994, MyEdO/game#6081, MyEdO/game#6082 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, rencontres: 'jouees' };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, deserteurs: DESERTEURS, rencontres: 'jouees' };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
  *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 08 l.55-56) ; sa
