@@ -4231,7 +4231,8 @@
     "a-demi-reel": "À chaque attaque contre le navire, sauf *Magique*, lance 1d10 : de 1 à 6, elle passe à travers ; de 7 à 10, les Dégâts comptent. On peut l'aborder, mais son équipage est *Éthéré*.",
     "eperon-lame-dragon": "Un éperon de vrai-argent à chaque proue, trempé au feu de dragon, qui fend la coque ennemie.",
     "voiles-elfiques": "Une toile enchantée, cousue de cheveux elfiques, légère et solide. Posées sur un bateau qui n'est pas elfe, elles donnent **+1 en Mouvement**. Les navires hauts elfes en ont déjà.",
-    "balancier": "Un flotteur qui stabilise un petit bateau."
+    "balancier": "Un flotteur qui stabilise un petit bateau.",
+    "peinture-de-camouflage": "Des couleurs neutres, qui fondent l'engin dans le ciel. Elles valent pour lui et pour ceux qu'il porte."
   },
   "creatureTemplates": {
     "capitaine-corsaire": "Le maître d'un navire de pillards. Il tient son équipage par la peur et la promesse du butin. Un échec peut lui valoir une mutinerie.",
