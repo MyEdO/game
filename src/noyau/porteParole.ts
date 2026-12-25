@@ -50,6 +50,7 @@ import { compagnieParId, estDUnJoueur, membresDebout } from './compagnies';
 import { factionDuTenant, gardeDuLieu } from './garde';
 import { spawnEnemy } from './monde/spawn';
 import { nomDuLieu } from './worldMap';
+import { aUnComplice, seRenseigne } from './renseignement';
 import { commandantDeLaGarnison, hommesDeLaPlace, hommesDuCamp, placeAssiegee, REGLE_DU_SIEGE } from './placeAssiegee';
 import { sourceDeLaGraine } from './rollSeam';
 import { assiegeantDuLieu, capitaine, chancesDeSommer, refusDeRendre, refusDeSommer, yConsent } from './siegesDuTour';
@@ -170,7 +171,8 @@ function sommations(s: EnJeu, lieu: IdDeLieu): GesteDuService[] {
         note: [t(consent ? 'porteParole.consent' : 'porteParole.siElleCede'), t(`porteParole.vainqueur.${condition}`)].join(' '), ...(consent ? {} : { test: { skill, difficulty, chances } }),
       }) : [];
     }),
-    ...(assiegeantDuLieu(s, lieu) === groupe ? siPropose({ id: 'assaillir', libelle: t('porteParole.assaillir'), geste: { verbe: 'ordonner', args: [groupe, ASSAILLIR] }, refus: refusDOrdonner(s, groupe, ASSAILLIR), note: t('porteParole.aLaCloture', forcesDuSiege(s, lieu)) }) : []),
+    ...(assiegeantDuLieu(s, lieu) === groupe ? siPropose({ id: 'assaillir', libelle: t('porteParole.assaillir'), geste: { verbe: 'ordonner', args: [groupe, ASSAILLIR] }, refus: refusDOrdonner(s, groupe, ASSAILLIR), note: [t('porteParole.aLaCloture', forcesDuSiege(s, lieu)), ...(aUnComplice(s, lieu, [groupe]) ? [t('porteParole.complice')] : [])].join(' ') }) : []),
+    ...(assiegeantDuLieu(s, lieu) === groupe && seRenseigne(s) && !aUnComplice(s, lieu, [groupe]) ? siPropose({ id: 'infiltrer', libelle: t('porteParole.infiltrer'), geste: { verbe: 'ordonner', args: [groupe, { verbe: 'infiltrer', lieu }] }, refus: refusDOrdonner(s, groupe, { verbe: 'infiltrer', lieu }), note: t('porteParole.infiltrer.note') }) : []),
   ];
 }
 

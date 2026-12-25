@@ -607,6 +607,8 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'eloigne'
   | 'embuscade'
   | 'embusquer'
+  | 'reperer'
+  | 'infiltrer'
   | 'empetrer'
   | 'emplacement'
   | 'employe'

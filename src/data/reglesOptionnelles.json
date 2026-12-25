@@ -2527,6 +2527,31 @@
     "hint": "Les jours où une compagnie retient qui détiendrait un objet pillé, et où. Par défaut : 33, un mois impérial."
   },
   {
+    "id": "rumeur-de-garnison-duree",
+    "type": "reglesOptionnelles",
+    "label": "Durée d’une nouvelle d’une garnison (jours)",
+    "ref": "EDOC 08 l.149-151",
+    "maison": "EDOC 08 l.149-151 ne dit pas combien de temps vaut une information recueillie : un mois impérial de 33 jours pour les hommes d’une place, que tout le pays recompte chaque mois, valeur maison (MyEdO/game#7710).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 33,
+    "min": 1,
+    "max": 400,
+    "step": 1,
+    "hint": "Les jours où une compagnie se fie à ce qu’elle a compté, ou entendu dire, des hommes d’une place. Par défaut : 33, un mois impérial."
+  },
+  {
+    "id": "renseignement",
+    "type": "reglesOptionnelles",
+    "label": "Le renseignement",
+    "ref": "ADE II 08 l.102",
+    "maison": "Le livre envoie des éclaireurs compter l’ennemi, sans dire ce qu’on sait de lui avant leur retour. Allumée par défaut, chacun ne connaît d’une garnison que ce qu’il a vu, ce qu’on lui en a dit, ou l’ordre de grandeur que tout le pays répète et recompte chaque mois.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Les hommes d’une place se devinent, s’apprennent et se comptent. Désactivée : chacun lit le nombre exact de tous les lieux."
+  },
+  {
     "id": "reponse-au-pillage-delai",
     "type": "reglesOptionnelles",
     "label": "Délai de la réponse au pillage (jours)",

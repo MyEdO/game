@@ -339,6 +339,10 @@ export type SuiteDUnAccord = { suite: 'propose' | 'refuse' | 'conclu' | 'verse' 
 
 /** Où commande un chef : un poste d'un lieu, ou sa compagnie. MyEdO/game#7711 */
 type OuCommande = { lieu: Designe; poste: PosteDuLieu } | { compagnie: Designe };
+/** Ce qu'il advient d'une approche (`noyau/approches.ts`) : l'éclaireur a compté `hommes` hommes, à ce qu'il en dit, n'a rien appris, a dû s'enfuir ; un complice est dans la place, y est démasqué, en ouvre
+ *  la porte à l'assaut, ou y sème le désordre. MyEdO/game#7710 */
+export type ApprocheDite = { issue: 'compte'; hommes: number } | { issue: 'rien' | 'repousse' | 'complice' | 'decouvert' | 'porte' | 'sabotage' };
+
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
  *  marche, `null` : elle tient ou travaille ; `travail` : elle travaille à son lieu, MyEdO/game#7147 ; `guet` : les deux bouts de la route qu'elle y guette, MyEdO/game#7467 ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
  *  tient (`OuDuFait`), sur une route (`idDeRoute`, son id, MyEdO/game#5982) à la minute de son croisement (`minute`, minute de jeu), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue ; `cause` : la règle qui l'a résumée sans combat, MyEdO/game#7010), la prise d'un lieu (`tenant` : la faction
@@ -360,7 +364,7 @@ type OuCommande = { lieu: Designe; poste: PosteDuLieu } | { compagnie: Designe }
  *  `acte` (sa rangée de table) commis au lieu `lieu`, par la compagnie `auteur`, nommée s'il l'est au grand jour. MyEdO/game#7420.
  *  Le lieu `lieu` tenu qui rapporte à la compagnie `compagnie`. MyEdO/game#7431 */
 export type FaitDuTour = { numero: number } & (
-  | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; travail?: true; assaut?: true; guet?: readonly [Designe, Designe]; but?: ButDeCampagne; cible?: Designe }
+  | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; travail?: true; approche?: { verbe: 'reperer' | 'infiltrer'; lieu: Designe }; assaut?: true; guet?: readonly [Designe, Designe]; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
   | { genre: 'arrivee'; compagnie: Designe; lieu: Designe; origine: number }
   | ({ genre: 'rencontre'; rixe?: true; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { idDeRoute: string; minute: number })))
@@ -398,18 +402,20 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'rumeur'; compagnie: Designe; de?: Designe; contre?: ContreUneRumeur; neeA?: Designe; sujet: SujetDeRumeur }
   /** Les hommes en nombre (`Compagnie.effectif`) que la compagnie `compagnie` perd dans une rencontre. MyEdO/game#7672 */
   | { genre: 'pertes'; compagnie: Designe; hommes: number }
-  /** La garnison du lieu `lieu` pris, ses `hommes` survivants repliés au lieu `refuge`, absent : dispersés. MyEdO/game#7672 */
-  | { genre: 'garnison-repliee'; lieu: Designe; hommes: number; refuge?: Designe }
-  /** La compagnie `compagnie` rejoint les hommes du lieu `lieu`, `hommes` de plus, et s'y dissout. MyEdO/game#7672 */
-  | { genre: 'garnison-rejointe'; compagnie: Designe; lieu: Designe; hommes: number }
-  /** L'équipe `compagnie` du repaire du lieu `lieu` se défait, `hommes` à leur poste. MyEdO/game#7728 */
-  | { genre: 'equipe-rentree'; compagnie: Designe; lieu: Designe; hommes: number }
+  /** La garnison du lieu `lieu` pris, ses `hommes` survivants, absents : à l'insu du groupe, repliés au lieu `refuge`, absent : dispersés. MyEdO/game#7672 */
+  | { genre: 'garnison-repliee'; lieu: Designe; hommes?: number; refuge?: Designe }
+  /** La compagnie `compagnie` rejoint les hommes du lieu `lieu`, `hommes` de plus, absents : à l'insu du groupe, et s'y dissout. MyEdO/game#7672 */
+  | { genre: 'garnison-rejointe'; compagnie: Designe; lieu: Designe; hommes?: number }
+  /** Ce qu'il advient de l'approche du lieu `lieu` par la compagnie `compagnie`, ou de son complice. MyEdO/game#7710 */
+  | ({ genre: 'approche'; compagnie: Designe; lieu: Designe } & ApprocheDite)
+  /** L'équipe `compagnie` du repaire du lieu `lieu` se défait, `hommes` à leur poste, absents : à l'insu du groupe. MyEdO/game#7728 */
+  | { genre: 'equipe-rentree'; compagnie: Designe; lieu: Designe; hommes?: number }
   /** Le poste `poste` du lieu `lieu` n'a plus de chef : `chef`, qui le tenait, absent sans nom. MyEdO/game#7672 */
   | { genre: 'poste-vacant'; lieu: Designe; poste: PosteDuLieu; chef?: string }
   /** Le poste `poste` du lieu `lieu` a un nouveau chef : le héros `heros`, ou `chef`, celui d'un poste moindre, absents : un homme sorti du rang. MyEdO/game#7672 */
   | { genre: 'poste-pris'; lieu: Designe; poste: PosteDuLieu; heros?: Designe; chef?: string }
-  /** Le lieu `lieu` remplace `hommes` de ses morts (`remplacerLesMorts`). MyEdO/game#7672 */
-  | { genre: 'releve'; lieu: Designe; hommes: number }
+  /** Le lieu `lieu` remplace `hommes` de ses morts (`remplacerLesMorts`), absents : à l'insu du groupe. MyEdO/game#7672 */
+  | { genre: 'releve'; lieu: Designe; hommes?: number }
   /** La compagnie `compagnie` a `hommes` hommes en nombre qui montent d'un niveau de carrière après un combat (`aguerrirLesSurvivants`). MyEdO/game#7709 */
   | { genre: 'aguerris'; compagnie: Designe; hommes: number }
   /** Le poste `poste` du lieu `lieu` n'a plus de recrue à entraîner (`entrainerLesPostes`). MyEdO/game#7709 */
@@ -881,7 +887,7 @@ export type RaisonDuRefus =
   | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
   | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
-      | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'devantLaPlace' | 'enfermee' | 'nAssiegePas' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
+      | 'compagnieVaincue' | 'sansEclaireur' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'devantLaPlace' | 'enfermee' | 'nAssiegePas' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
   /** Ce qui ferme un geste d'un héros au conseil d'une ville (`noyau/siegerEnVille.ts`). MyEdO/game#7769 */
   | { motif: 'sansConseil' | 'sansAffaire' | 'voixSansPrise' | 'voixAcquise' | 'voixHostile' | 'voixIncorruptible' | 'salleAcquise' | 'sansVoixAuConseil' | 'dejaAuConseil' | 'siegeFerme' | 'electionOuverte' | 'propositionRecente' }
   /** Ce qui ferme un geste sur un captif de guerre (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
@@ -894,6 +900,7 @@ export type RaisonDuRefus =
   /** Ce qui ferme un geste du siège d'une place (`noyau/siegesDuTour.ts`). MyEdO/game#7708 */
   | { motif: 'sansFactionQuiPrenne' | 'garnisonCommandee' | 'neFaitPasDePrisonniers' | 'sommationRecente' | 'placeLibre' | 'conditionRefusee' | 'placeAffamee' }
   | { motif: 'placeFermee'; lieu: NomDeDonnee }
+  | { motif: 'approcheFaite'; compagnie: NomDeDonnee; lieu: NomDeDonnee }
   | { motif: 'statutTropBas'; statut: Status }
   | { motif: 'siegeDUneAutreClasse'; classes: readonly string[] }
   | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' | 'travailAuLieu' | 'lieuOuvert' | 'habitantsCalmes' | 'dejaIndemnises' }
@@ -1043,9 +1050,9 @@ export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number }
 /** Ce que coûte une rumeur qui ne se donne pas. LRC 036 l.75 ; DSLF 066 l.13 */
 export type ContreUneRumeur = 'argent' | 'faveur';
 
-/** Ce dont parle une rumeur qui voyage : un site à fouiller, ou l'objet `objet` que la compagnie `detenteur` détiendrait au
- *  lieu `lieu`. MyEdO/game#7128 */
-export type SujetDeRumeur = { site: Designe } | { objet: Designe; detenteur: Designe; lieu: Designe };
+/** Ce dont parle une rumeur qui voyage : un site à fouiller, les hommes en armes d'un lieu, ou l'objet `objet` que la compagnie `detenteur` détiendrait au
+ *  lieu `lieu`. MyEdO/game#7128 ; MyEdO/game#7710 */
+export type SujetDeRumeur = { site: Designe } | { garnison: Designe; hommes: number } | { objet: Designe; detenteur: Designe; lieu: Designe };
 
 /** Une piste du groupe que le journal garde. */
 export type Piste =

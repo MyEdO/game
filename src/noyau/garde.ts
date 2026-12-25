@@ -109,20 +109,30 @@ export function hommesDuLieuEntier(s: Pick<Jeu, 'worldMap' | 'postesDesLieux'>, 
 export const postesRefuses = (s: Pick<Jeu, 'postesDesLieux'> & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): PosteDuLieu[] =>
   passifsDesJauges('lieu', s.postesDesLieux[lieu]?.jauges, catalogueDu(s)).flatMap((op) => (op.op === 'refusDeServir' ? op.postes : []));
 
-/** La garde du lieu `lieu`, telle qu'elle se mettrait sur pied : une compagnie de ses hommes en armes à cette saison (`effectifEnArmes`), ceux de ses
- *  travaux compris, hors d'un Guet d'une autre faction et d'un poste qui refuse de servir (`postesRefuses`), sous la faction de son tenant (`factionDuTenant`) ; `undefined` : il n'a personne en armes, ou
- *  ni faction ni compagnie ne les commande. PUR. */
+/** Sous quelle enseigne se battraient les hommes du lieu `lieu` : une compagnie sans eux, de la faction de son tenant (`factionDuTenant`), ou au service de la
+ *  compagnie qui le tient en personne ; `undefined` : il n'en compte pas, ou personne ne les commande. PUR. */
+export function enseigneDeLaGarde(s: EtatDesGardes, lieu: IdDeLieu): Compagnie | undefined {
+  const place = s.worldMap ? placeById(s.worldMap, lieu) : undefined;
+  if (!place?.effectif) return undefined;
+  const faction = factionDuTenant(s, lieu);
+  const sert = s.compagnies.find((c) => tenantEnPersonne(s, lieu, c))?.id;
+  return faction === undefined && sert === undefined ? undefined
+    : { id: `garde-${lieu}`, label: t('tour.garde', { lieu: place.label }), reserve: [], position: { lieu }, richesseVersee: true, garde: true, ...(sert === undefined ? {} : { sert }), ...(faction === undefined ? {} : { faction }) };
+}
+
+/** La garde du lieu `lieu`, telle qu'elle se mettrait sur pied sous son enseigne (`enseigneDeLaGarde`) : ses hommes en armes à cette saison (`effectifEnArmes`), ceux de ses
+ *  travaux compris, hors d'un Guet d'une autre faction et d'un poste qui refuse de servir (`postesRefuses`) ; `undefined` : il n'a personne en armes, ou
+ *  personne ne les commande. PUR. */
 export function gardeDuLieu(s: EtatDesGardes, lieu: IdDeLieu): Compagnie | undefined {
   const place = s.worldMap ? placeById(s.worldMap, lieu) : undefined;
   const hommes = hommesDuLieuEntier(s, lieu);
-  if (!place || !hommes || nombreDHommes(hommes) === 0) return undefined;
-  const faction = factionDuTenant(s, lieu);
-  const sert = s.compagnies.find((c) => tenantEnPersonne(s, lieu, c))?.id;
+  const enseigne = enseigneDeLaGarde(s, lieu);
+  if (!place || !enseigne || !hommes || nombreDHommes(hommes) === 0) return undefined;
+  const { faction, sert } = enseigne;
   const siens: PosteDuLieu[] = faction === undefined && sert !== undefined ? ['garnison', ...(place.guet?.faction ? [] : ['guet' as const])] : postesDeLaFaction(s, faction, lieu);
   const refusent = postesRefuses(s, lieu);
   const effectif = auxPostes(effectifEnArmes(hommes, currentSeason(s.gameTime, catalogueDu(s))), [...siens, 'milice' as const].filter((p) => !refusent.includes(p)));
-  return (faction === undefined && sert === undefined) || nombreDHommes(effectif) === 0 ? undefined
-    : { id: `garde-${lieu}`, label: t('tour.garde', { lieu: place.label }), reserve: [], position: { lieu }, richesseVersee: true, garde: true, ...(sert === undefined ? {} : { sert }), ...(faction === undefined ? {} : { faction }), effectif };
+  return nombreDHommes(effectif) === 0 ? undefined : { ...enseigne, effectif };
 }
 
 /** Écrit les hommes que compte le lieu `lieu` : SEUL écrivain de `MapPlace.effectif`. */
@@ -290,7 +300,7 @@ export interface GarnisonChassee { readonly hommes: number; readonly refuge: IdD
  *  une autre faction, la milice et le Guet y restent, au service de qui le tient, et la garnison rejoint un lieu de sa faction
  *  (`rejoindreUnLieu`), son chef avec elle, redevenu un homme. `captifs` : les vainqueurs font des prisonniers ; la garnison d'un lieu clos (`MapPlace.assaut`), ou sans refuge, se rend
  *  avec son chef, et d'un lieu ouvert, ceux qui sont à terre (`LotDePrisonniers`). Le poste d'un chef mort est vacant (`viderLePoste`), ses morts sont à remplacer
- *  (`compterLesMorts`). Rend la garnison chassée, s'il y en a une. ADE II 08 l.124 ; MyEdO/game#7707 */
+ *  (`compterLesMorts`), et les complices qu'on y avait partent avec elle. Rend la garnison chassée, s'il y en a une. ADE II 08 l.124 ; MyEdO/game#7707 */
 export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: boolean): GarnisonChassee | undefined {
   const garde = garanti(compagnieParId(get(), id), id, 'garde du lieu');
   const { lieu } = garanti(garde.position, id, 'lieu de la garde');
@@ -309,6 +319,7 @@ export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: bo
     return undefined;
   }
   ecrireLEffectif(get, set, lieu, (e) => reunis(e, auxPostes(rentres, ['guet', 'milice'])));
+  ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => e && (({ complices: _complices, ...reste }) => reste)(e));
   const garnison = auxPostes(rentres, ['garnison']);
   const seRend = placeById(get().worldMap!, lieu)?.assaut !== undefined || refugeDe(get(), faction, lieu) === undefined;
   const aTerre = garde.reserve.reduce<EffectifDuLieu>((e, { heros, homme }) => (homme?.poste === 'garnison' && !heros.dead && !debout.has(heros.id) ? avecLesHommes(e, homme, 1) : e), {});

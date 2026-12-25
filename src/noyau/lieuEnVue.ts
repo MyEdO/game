@@ -208,7 +208,8 @@ function libelleDeLaRumeur(s: Jeu, { axe, heros, rumeur, prix }: GesteDeRumeur):
   if (axe === 'payerDUneFaveur') return t('lieu.rumeur.faveur', { heros: nomEnVue(s, heros!) ?? heros! });
   const montant = prix === null ? '' : formatMoney(fromBrass(prix));
   if (axe === 'acheterLaRumeur') return t('lieu.rumeur.acheter', { genre: t(`lieu.rumeur.genre.${rumeur.genre}`), prix: montant });
-  const sujet = rumeur.genre === 'site' ? designeLeLieu(s.worldMap, rumeur.lieu).nom : rumeur.objet.nom;
+  const { nom: lieu } = designeLeLieu(s.worldMap, rumeur.lieu);
+  const sujet = rumeur.genre === 'site' ? lieu : rumeur.genre === 'garnison' ? t('lieu.rumeur.garnison', { lieu }) : rumeur.objet.nom;
   return prix === null ? t('lieu.rumeur.donner', { sujet }) : t('lieu.rumeur.vendre', { sujet, prix: montant });
 }
 

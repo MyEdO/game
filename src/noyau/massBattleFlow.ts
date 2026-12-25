@@ -36,7 +36,8 @@ import type { Jeu } from './etat';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type ModLine } from '../engine/types';
 import { ecrireActeur } from './monde/combatants';
 import { isOutOfAction } from '../engine/conditions';
-import { meilleurTestDe, peutTenter, type TestDesigne } from '../engine/skills';
+import { maxBy } from '../engine/pick';
+import { meilleurTestDe, peutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { isStructure } from '../engine/structures';
 import { dieStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, ouvrirLEtape, participantsDuJet, rollStep, tableStep } from './rollSeam';
 import { issueEntiere, oppositionDeLEtape, type TableStepDef } from './cascade';
@@ -63,7 +64,7 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
-  activityById, activitiesFor, activityModLines, testsDeLActivite, matchBattleOutcomes, battleOutcomeAmount, campDeLIssue,
+  activityById, activitiesFor, activityModLines, testsDeLActivite, voiesCombinees, matchBattleOutcomes, battleOutcomeAmount, campDeLIssue,
   type ActivityDef, type BattleResolution, type BattleOutcome,
   type BattleMeasure, type BattleTestModPool,
 } from '../engine/activities';
@@ -543,7 +544,7 @@ function ecrireLePoste(get: Get, set: Set, posteId: string, heroIds: string[]): 
 export function peutTenterAction(c: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): boolean {
   const tentable = (test: TestDesigne): boolean => peutTenter(c, test, cat);
   const tests = testsDeLActivite(def);
-  if (def.combined && tests.length >= 2) return tentable(tests[0]) && tentable(tests[1]);
+  if (def.combined) return voiesCombinees(tests).some((voie) => voie.every(tentable));
   return tests.length ? tests.some(tentable) : peutTenter(c, undefined, cat);
 }
 
@@ -573,9 +574,10 @@ function preJetDePreparation(get: Get, mb: MassBattleState, hero: Combatant, def
   const tests = testsDeLActivite(def);
   const difficulte = (test: TestDesigne) => battleActivityDifficulty(def, mb, tests, test);
   const etape = (jeteur: Parameters<typeof etapeDeBataille>[6]) => etapeDeBataille(get, mb, BATTLE_PREP_KIND, def, surLaCible, { heroId: hero.id }, jeteur);
-  if (def.combined && tests.length >= 2) {
-    const [t1, t2] = tests;
-    if (!peutTenter(hero, t1, cat) || !peutTenter(hero, t2, cat)) return null;
+  if (def.combined) {
+    const voie = maxBy(voiesCombinees(tests).filter((v) => v.every((test) => peutTenter(hero, test, cat))), ([t1]) => testValue(hero, t1, undefined, cat))?.item;
+    if (!voie) return null;
+    const [t1, t2] = voie;
     const ligne2 = rollStep({ actor: hero, test: t2, difficulty: difficulte(t2), surLaCible }, cat);
     const second = { label: libelleDuTeste(t2, cat), teste: structuredClone(t2), base: ligne2.base, difficulty: difficulte(t2), ...cibleMesuree(ligne2) };
     return etape({ actor: hero, test: t1, difficulty: difficulte(t1), second });

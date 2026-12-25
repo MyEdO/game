@@ -3560,6 +3560,13 @@
       },
       {
         "skill": {
+          "id": "divertissement",
+          "spec": "interpretation"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
           "id": "perception"
         },
         "difficulty": "intermediaire"
@@ -3834,7 +3841,8 @@
       },
       {
         "skill": {
-          "id": "divertissement"
+          "id": "divertissement",
+          "spec": "interpretation"
         },
         "difficulty": "intermediaire"
       }

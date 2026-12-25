@@ -2,7 +2,7 @@ import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { TestDesigne } from '../engine/skills';
 import type { EntreeDuJournal } from '../engine/journal';
-import { rollDice, type DiceSpec, type RNG } from '../engine/dice';
+import { d100, rollDice, type DiceSpec, type RNG } from '../engine/dice';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
   contexteDuJet,
@@ -12,12 +12,14 @@ import {
   type JetDeTest,
   type OpposedResult,
   type TestResult,
+  jeterLeCombine,
   jeterLeTest,
   type Cible,
   type Verdict,
 } from '../engine/tests';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { issueDeTest } from '../engine/issueDeTest';
+import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refusePorte, surfaceOf } from './rollSeam';
@@ -68,10 +70,27 @@ export function reagirSansFenetre(
 export const jetSansPorteur = (get: Get, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG): TestResult =>
   rollTest({ porteur: null, teste }, value, difficulty, rng, 0, undefined, catalogueDu(get()));
 
+/** Un Test tiré en secret : ce qui se jette, contre quoi, et la valeur nue de son jeteur. */
+export interface TestSecret { jet: JetDeTest; cible: Cible; base: number }
+
 /** Le Test SECRET (`FlowTest.secret`), que la règle tire à l'insu des joueurs, son jeteur piloté ou non : aucune surface, aucune
  *  influence, aucun événement de Test, et l'appelant n'apprend que s'il est réussi au DR `requis`. LDB 23 l.118 ; CRB 048 l.90 */
 export function tirerEnSecret(jet: JetDeTest, cible: Cible, requis: number, cat: Catalogue): Verdict {
   return issueDeTest(jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), { requis }, cat).reussi;
 }
+
+/** Le Test combiné SECRET : un seul dé, lu contre les deux Tests `lus`, réussi s'il passe les deux ; `sl`, le DR de sa moins bonne lecture. LDB 12 l.202-208 */
+export function tirerLeCombineEnSecret([a, b]: readonly [TestSecret, TestSecret], cat: Catalogue): { reussi: boolean; sl: number } {
+  const lu = jeterLeCombine(a.jet, b.jet, d100(battleRng()), a.cible, b.cible, undefined, cat);
+  const second = garanti(lu.secondeLecture, b.jet.porteur ?? '', 'seconde lecture du jet');
+  return { reussi: lu.success && second.success, sl: Math.min(lu.sl, second.sl) };
+}
+
+/** Le Test opposé SECRET de `a` contre `b` : vrai si `a` l'emporte. LDB 12 l.160 */
+export function lEmporteEnSecret(a: TestSecret, b: TestSecret, cat: Catalogue): boolean {
+  const jete = ({ jet, cible, base }: TestSecret): TestResult => ({ ...jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), base });
+  return resolveOpposed(jete(a), jete(b)).winner === 'attaquant';
+}
+
 /** Le tirage d'un dé du monde que nul ne regarde tomber : le compte d'une jauge à la clôture du tour. */
 export const deSansFenetre = (de: DiceSpec, rng: RNG): number => rollDice(de, rng);

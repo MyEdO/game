@@ -369,7 +369,7 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
       })),
     };
   });
-  const rumeurs = rumeursDe(s, s.compagnieDuGroupe).map((r) => (r.genre !== 'prix' ? {
+  const rumeurs = rumeursDe(s, s.compagnieDuGroupe).filter((r) => r.genre !== 'garnison' || !r.vue).map((r) => (r.genre !== 'prix' ? {
     id: cleDeLaRumeur(r),
     genre: r.genre,
     sujet: sujetDe(s, r),

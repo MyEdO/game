@@ -19,6 +19,7 @@ import { compagnieParId, effectifDeLaCompagnie, enLice, estDUnJoueur, hommesDebo
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
 import { estEnferme } from './etatsDesLieux';
+import { aUnComplice } from './renseignement';
 import { commandeLePoste, gardeDuLieu, hommesDuLieuEntier, tenantEnPersonne } from './garde';
 import { seBattent } from './hostilites';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -133,29 +134,28 @@ export function resistanceDeLaPlace(s: EnJeu, p: PlaceAssiegee, camp: readonly C
 export const commandantDeLaGarnison = (s: EnJeu, lieu: IdDeLieu): Compagnie | undefined =>
   s.compagnies.find((c) => c.position?.lieu === lieu && estDUnJoueur(c) && (tenantEnPersonne(s, lieu, c) || commandeLePoste(s, lieu, 'garnison', c)));
 
-/** La compagnie `c` aurait-elle de quoi enfermer le lieu clos `lieu` gardé (`gardeDuLieu`), que défendent `defenseurs` hommes, jusqu'à la faim
- *  (`tiendraJusquALaFaim`), avec celles de son camp qui y campent. PUR. */
-export function pourraitAffamer(s: EnJeu, c: Compagnie, lieu: IdDeLieu, defenseurs: number): boolean {
+/** La compagnie `c` croit-elle avoir de quoi enfermer le lieu clos `lieu`, que garderaient `garde` hommes et que défendent `defenseurs`, jusqu'à la faim
+ *  (`tiendraJusquALaFaim`), les vivres au plein, avec celles de son camp qui y campent. PUR. */
+export function pourraitAffamer(s: EnJeu, c: Compagnie, lieu: IdDeLieu, garde: number, defenseurs: number): boolean {
   const cat = catalogueDu(s);
-  if (!regle(REGLE_DU_SIEGE.id, cat) || !placeById(s.worldMap!, lieu)?.assaut || !gardeDuLieu(s, lieu)) return false;
+  if (!regle(REGLE_DU_SIEGE.id, cat) || !placeById(s.worldMap!, lieu)?.assaut || garde === 0) return false;
   const battent = seBattent(s);
   const allies = placeAssiegee(s, lieu)?.camps.find((camp) => !camp.some((d) => battent(c, d, { lieu }))) ?? [];
-  const nourris = hommesANourrir(s, lieu);
-  const jours = Math.floor(rationsDe(s.postesDesLieux[lieu]?.vivres, nourris) / Math.max(nourris + nombreDeRefugies(s, lieu), defenseurs));
+  const jours = Math.floor(rationsDe(undefined, garde) / Math.max(garde, defenseurs));
   return tiendraJusquALaFaim({
     assiegeants: hommesDuCamp(s, [...allies.filter((d) => d.id !== c.id), c]), defenseurs, jours, hiver: currentSeason(s.gameTime, cat) === 'hiver', parSemaine: joursParSemaine(cat),
   });
 }
 
 /** Ce que l'IA fait devant la place où campe la compagnie `c` : elle assaille si son camp vaut la garde derrière son enceinte
- *  (`rapportAuxMurs`) ; sinon elle attend, tant que son camp l'enferme et que des secours plus forts que lui n'approchent pas ; elle
+ *  (`rapportAuxMurs`), ou sans elle si un complice lui en ouvre la porte (`aUnComplice`) ; sinon elle attend, tant que son camp l'enferme et que des secours plus forts que lui n'approchent pas ; elle
  *  assaille alors à `rapportMin`, et à défaut lève le siège. `undefined` : elle n'assiège rien. PUR. AA 04 l.318-320 ; valeur maison */
 export function conduiteDuSiege(s: EnJeu, c: Compagnie, rapportMin: number): 'assaillir' | 'tenir' | 'lever' | undefined {
   const p = c.position ? placeAssiegee(s, c.position.lieu) : undefined;
   const camp = p?.camps.find((cs) => cs.some((d) => d.id === c.id));
   if (!p || !camp) return undefined;
   const defenseurs = hommesDeLaPlace(s, p);
-  const rapport = rapportAuxMurs(s, camp, defenseurs);
+  const rapport = aUnComplice(s, p.lieu, camp.map((d) => d.id)) ? hommesDuCamp(s, camp) / defenseurs : rapportAuxMurs(s, camp, defenseurs);
   if (rapport >= 1) return 'assaillir';
   const hommes = hommesDuCamp(s, camp);
   const secours = secoursEnMarche(s, p, camp);

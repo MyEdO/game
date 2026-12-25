@@ -13,19 +13,19 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { conditionCtxDe } from './bourseFlow';
 import { designeLaCompagnie } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { griefsDuMonde } from './griefs';
 import { porteurParId } from './monde/combatants';
+import { garnisonsAApprendre, lieuxConnus, nombresDits } from './renseignement';
 import { deEnSilence, dieStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
 import { avecLaRumeur, memeSujet, rumeursDe, rumeurSurLeSite, type RumeurQuiVoyage } from './rumeurs';
 import { entendreUneRumeurDePrix } from './rumeursDeCommerce';
 import { siteAFouiller, siteIci } from './sites';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { designeLeLieu, visiblePlaces } from './worldMap';
+import { designeLeLieu } from './worldMap';
 
 const DE_DE_LA_RUMEUR = 'deDeLaRumeur';
 
@@ -35,13 +35,10 @@ interface Oreille { auteur: Combatant; porteur: IdDeCompagnie }
 /** Un sujet qu'une compagnie peut apprendre, sa rumeur vraie, et ses rumeurs fausses possibles, aucune : il ne ment pas. */
 interface SujetInconnu { vraie: RumeurQuiVoyage; fausses: readonly RumeurQuiVoyage[] }
 
-/** Les ids des lieux que la compagnie `porteur` connaît. */
-export const lieuxConnus = (s: Jeu, porteur: IdDeCompagnie): ReadonlySet<IdDeLieu> =>
-  new Set((s.worldMap ? visiblePlaces(s.worldMap, conditionCtxDe(s, porteur)) : []).map((p) => p.id));
-
 /** Les sujets que la compagnie `porteur` ne connaît pas et qu'une rumeur née au lieu `neeA` (absent : en chemin) peut lui
  *  apprendre : chaque site à fouiller (`siteAFouiller`) hors de son brouillard, que nul n'a encore visité s'il ment ; puis
- *  chaque objet à grief qu'une autre compagnie en vue détient à un lieu, au nom d'une autre s'il ment. PUR. */
+ *  chaque objet à grief qu'une autre compagnie en vue détient à un lieu, au nom d'une autre s'il ment ; puis chaque garnison qui a changé à son insu
+ *  (`garnisonsAApprendre`), d'un autre nombre si elle ment. PUR. */
 function sujetsInconnus(s: Jeu, porteur: IdDeCompagnie, neeA: IdDeLieu | undefined): SujetInconnu[] {
   const commun = { porteur, ...(neeA === undefined ? {} : { neeA }), jour: dayIndex(s.gameTime) };
   const connus = lieuxConnus(s, porteur);
@@ -62,23 +59,32 @@ function sujetsInconnus(s: Jeu, porteur: IdDeCompagnie, neeA: IdDeLieu | undefin
     const vraie = detenteur(objet, tenant);
     return siennes.some((r) => memeSujet(vraie, r)) ? [] : [{ vraie, fausses: enVue.filter((c) => c !== tenant).map((c) => detenteur(objet, c)) }];
   });
-  return [...sites, ...objets];
+  const garnisons = garnisonsAApprendre(s, porteur).map(({ lieu, su, hommes }): SujetInconnu => {
+    const dite = (n: number): RumeurQuiVoyage => ({ genre: 'garnison', ...commun, lieu, hommes: n });
+    const { vrai, faux } = nombresDits(su, hommes);
+    return { vraie: dite(vrai), fausses: faux.map(dite) };
+  });
+  return [...sites, ...objets, ...garnisons];
 }
 
 /** La compagnie `porteur` a-t-elle quelque chose à apprendre au lieu `lieu` (`sujetsInconnus`). PUR. */
 export const aQuoiApprendre = (s: Jeu, porteur: IdDeCompagnie, lieu: IdDeLieu): boolean => sujetsInconnus(s, porteur, lieu).length > 0;
 
 /** Ce dont parle la rumeur `r`, désigné au journal. PUR. */
-export const sujetDe = (s: Pick<Jeu, 'worldMap'>, r: RumeurQuiVoyage): SujetDeRumeur => (r.genre === 'site'
-  ? { site: designeLeLieu(s.worldMap, r.lieu) }
-  : { objet: r.objet, detenteur: r.compagnie, lieu: designeLeLieu(s.worldMap, r.lieu) });
+export function sujetDe(s: Pick<Jeu, 'worldMap'>, r: RumeurQuiVoyage): SujetDeRumeur {
+  const lieu = designeLeLieu(s.worldMap, r.lieu);
+  return r.genre === 'site' ? { site: lieu } : r.genre === 'garnison' ? { garnison: lieu, hommes: r.hommes } : { objet: r.objet, detenteur: r.compagnie, lieu };
+}
 
 /** Le fait du tour où la compagnie `r.porteur` apprend la rumeur `r`, de la compagnie `de` s'il y en a une, `contre` ce
- *  qu'elle a coûté, absent : rien. */
-export const journaliserLaRumeur = (get: Get, r: RumeurQuiVoyage, de?: IdDeCompagnie, contre?: ContreUneRumeur): void => void get().ecrireAuJournal({ sorte: 'tour', fait: {
-  genre: 'rumeur', numero: garanti(get().tourDeCampagne, r.porteur, 'tour en cours').numero, compagnie: designeLaCompagnie(get(), r.porteur),
-  ...(de === undefined ? {} : { de: designeLaCompagnie(get(), de) }), ...(contre === undefined ? {} : { contre }), ...naissance(get(), r), sujet: sujetDe(get(), r),
-} });
+ *  qu'elle a coûté, absent : rien ; ce qu'une autre que le groupe sait d'une garnison ne se dit pas. */
+export function journaliserLaRumeur(get: Get, r: RumeurQuiVoyage, de?: IdDeCompagnie, contre?: ContreUneRumeur): void {
+  if (r.genre === 'garnison' && r.porteur !== get().compagnieDuGroupe) return;
+  get().ecrireAuJournal({ sorte: 'tour', fait: {
+    genre: 'rumeur', numero: garanti(get().tourDeCampagne, r.porteur, 'tour en cours').numero, compagnie: designeLaCompagnie(get(), r.porteur),
+    ...(de === undefined ? {} : { de: designeLaCompagnie(get(), de) }), ...(contre === undefined ? {} : { contre }), ...naissance(get(), r), sujet: sujetDe(get(), r),
+  } });
+}
 
 /** Où est née la rumeur `r`, désigné au journal ; rien : en chemin. PUR. */
 const naissance = (s: Pick<Jeu, 'worldMap'>, r: RumeurQuiVoyage): { neeA?: Designe } => (r.neeA === undefined ? {} : { neeA: designeLeLieu(s.worldMap, r.neeA) });
