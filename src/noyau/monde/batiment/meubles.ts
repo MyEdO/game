@@ -1,6 +1,7 @@
 /** Ce que gênent les meubles d'un bâtiment, une porte qui s'ouvre ou un conduit, et leurs foyers sans conduit. PUR.
  *  MyEdO/game#7260 */
 import { dansLeContour, seCoupent } from '../../../geometry/contour';
+import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
 import { t } from '../../../i18n';
 import { battantDePorte, vantauxDePorte } from '../bati/charniere';
 import type { Conduit } from '../bati/cheminees';
@@ -26,8 +27,11 @@ const debattements = (portes: readonly PorteDuBati[]) => portes.filter((p) => !p
 /** Les signalements des `meubles` et des `foyers` d'une scène parmi les `portes` et les `conduits` de son bâti ; `nom` dit un décor par son id. */
 export function signalementsDesMeubles({ portes, conduits }: { portes: readonly PorteDuBati[]; conduits: readonly Conduit[] },
   { foyers, meubles }: { foyers: readonly ContourDeDecor[]; meubles: readonly CorpsDeMeuble[] }, nom: (decor: string) => string): { decor: string; dit: string }[] {
-  const obstacles = [...conduits, ...debattements(portes)];
-  const genants = new Set(meubles.filter((m) => obstacles.some((o) => seTouchent(m, o))).map((m) => m.decor));
+  const unObstacle = indexDeBoites([...conduits, ...debattements(portes)].map((o) => [boiteDe(o.contour), o] as const), 1);
+  const genants = new Set(meubles.filter((m) => {
+    const { x0, y0, x1, y1 } = boiteDe(m.contour);
+    return unObstacle({ x: x0, y: y0 }, { x: x1, y: y1 }, (o) => seTouchent(m, o));
+  }).map((m) => m.decor));
   const froids = foyers.filter(({ solM, sommetM }) => !conduits.some((c) => Math.abs(c.bas - solM - sommetM) < 1e-6)).map((f) => f.decor);
   return [
     ...[...genants].map((id) => ({ decor: id, dit: t('bati.signalement.meuble-genant', { meuble: nom(id) }) })),

@@ -58,10 +58,10 @@ it('un facteur d’une autre jauge est refusé au chargement', () => {
 it('le formulaire offre les seuls facteurs de la jauge désignée, et bascule vers eux par une valeur valide', () => {
   const cat = catalogueDuProcessus();
   const op = { op: 'jauge', jauge: { id: FERVEUR }, facteur: { id: 'office' } };
-  const forme = unionDuNoeud(OP_DEFS.jauge, cat)!.variantes[1].noeud;
+  const forme = unionDuNoeud(OP_DEFS.jauge, cat)!.variantes[2].noeud;
   const facteur = champsOfferts(forme, op, [], cat).find((c) => c.key === 'facteur')!;
   const id = champsOfferts(facteur.noeud, op.facteur, [], cat)[0];
   expect(choixDuNoeud(id.noeud, cat)).toEqual([{ valeur: 'office', libelle: 'Un office' }]);
   expect(avecLaValeur(forme, op, ['facteur', 'id'], 'petit-sacrifice', () => undefined, cat).ok).toBe(false);
-  expect(variantesAChoisir(OP_DEFS.jauge, undefined, cat)![1].valeur).toEqual(op);
+  expect(variantesAChoisir(OP_DEFS.jauge, undefined, cat)![2].valeur).toEqual(op);
 });

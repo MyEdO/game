@@ -182,7 +182,7 @@ import { actionDePlusOfferte, endTurnArmed, turnEconomyStamp, wastesAction } fro
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects, flowFromEffects, testFlow } from '../engine/flowCore';
 import { champAttendSaFenetre, zoneNonPosee } from './targetingHolder';
-import { sourcesDesGratuitesDArme, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
+import { sourcesDesGratuitesDArme, refusActionDepensee, refusDeMagieDuTour, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
 import {
   mountUp,
   harnacher,
@@ -409,13 +409,13 @@ import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
 import {
   apresLeReport,
-  autresDuLien,
   capDuGroupe,
   acteursEnJeu,
   actorIn,
   ecrireActeur,
   inBattleId,
   porteurParId,
+  betesHorsRencontre,
 } from './monde/combatants';
 import { poserDansBarre } from './dispositionConsole';
 import { garnituresDe } from './emplacementsRapides';
@@ -548,7 +548,7 @@ export function refusDeBasculerLaVisiere(s: Jeu & Partial<CatalogueDeLaPartie>, 
 }
 
 /** Refus d'incanter `spell` de `lanceur`, lu sur l'objet `supportUid` s'il en désigne un. En combat : le tour (`refusDuTourDe`),
- *  l'Action dépensée, un Rituel, qui ne se joue pas en combat, le sort indisponible (`refusDuSortIndisponible`), l'objet ou les
+ *  l'Action dépensée, la magie close ce Tour (`refusDeMagieDuTour`), un Rituel, qui ne se joue pas en combat, le sort indisponible (`refusDuSortIndisponible`), l'objet ou les
  *  mains qui l'empêchent de le lire (`refusDuSupport`) ; la cible s'y désigne au clic. Hors combat : l'étape qui l'attend
  *  (`refusDuLanceurOccupe`), un Projectile magique, un Rituel (`refusDuRituel`), le sort indisponible, le lanceur hors d'état
  *  d'agir (`refusHorsDEtatDAgir`), la cible `cibleId` qui n'est pas de celles de `cibleHorsCombat`, puis `refusDuLancer`. Verdict UNIQUE d'`incanterLeSort`
@@ -558,7 +558,7 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
   const deMemoire = supportUid === undefined ? refusDuSortIndisponible(lanceur, spell, cat) : null;
   if (s.battle) {
     return refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) }) ?? refusActionDepensee(s.battle)
-      ?? (spell.isRitual ? { motif: 'rituelEnCombat', sort: { id: spell.id } } : deMemoire ?? refusDuSupport(s, lanceur, spell, supportUid));
+      ?? refusDeMagieDuTour(s.battle, spell) ?? (spell.isRitual ? { motif: 'rituelEnCombat', sort: { id: spell.id } } : deMemoire ?? refusDuSupport(s, lanceur, spell, supportUid));
   }
   const occupe = refusDuLanceurOccupe(s, lanceur);
   if (occupe) return occupe;
@@ -572,9 +572,9 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
 }
 
 /** La cible hors combat de `spell` : le héros `cibleId` ou le lanceur, lui par défaut ; pour un Sort qui vise une bête du lanceur,
- *  la bête `cibleId`, la première admise par défaut (`viseSaBete`). VDM 02 l.336 */
+ *  celle qui est auprès du groupe (`betesHorsRencontre`) d'id `cibleId`, la première admise par défaut (`viseSaBete`). VDM 02 l.336 */
 function cibleHorsCombat(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined): Combatant | undefined {
-  const vivants = spell.target?.kind === 'bete' ? [...autresDuLien(s, lanceur).filter((b) => viseSaBete(s, lanceur, spell, b)), ...s.party, lanceur] : [...s.party, lanceur];
+  const vivants = spell.target?.kind === 'bete' ? [...betesHorsRencontre(s).filter((b) => viseSaBete(s, lanceur, spell, b)), ...s.party, lanceur] : [...s.party, lanceur];
   if (cibleId !== undefined) return vivants.find((c) => c.id === cibleId);
   return spell.target?.kind === 'bete' ? vivants.find((c) => viseSaBete(s, lanceur, spell, c)) ?? lanceur : lanceur;
 }
@@ -818,7 +818,7 @@ function jouerLeSegment(get: Get, set: Set, c: Combatant, chemin: Pt[], traverse
   const moveSnapshot = segmentJoue(battle) ? battle.moveSnapshot ?? null : captureMoveSnapshot(battle, get().facing);
   const fuit = fuitSonAdversaire(battle, c, chemin[chemin.length - 1], echelleDe(get().scene));
   menerLeCouple(get, set, c, chemin, traversees);
-  set({ battle: { ...battle, ...depenserLeMouvement(battle, c, cout, get().catalogue, fuit), moveSnapshot, action: null, reachable: new Map(), preview: null } });
+  set({ battle: { ...battle, ...depenserLeMouvement(battle, c, cout, get().catalogue, fuit), trajetDuTour: [...(battle.trajetDuTour ?? []), ...traversees], moveSnapshot, action: null, reachable: new Map(), preview: null } });
   bus.emit(EVT.SCENE_DIRTY);
 }
 
@@ -834,7 +834,7 @@ function jouerLeSaut(get: Get, set: Set, c: Combatant, { arrivee, cases, plan, p
   menerLeCouple(get, set, c, chemin, survolees);
   if (!prendLAction) sealApproachMoves(get, set, c);
   const b = prendLAction ? markActed(get, set) : garanti(get().battle, c.id, 'combat du saut');
-  set({ battle: { ...b, ...depenserLeMouvement(b, c, cases, get().catalogue, fuit), moveSnapshot: null, action: null, reachable: new Map(), preview: null } });
+  set({ battle: { ...b, ...depenserLeMouvement(b, c, cases, get().catalogue, fuit), trajetDuTour: [...(b.trajetDuTour ?? []), ...survolees], moveSnapshot: null, action: null, reachable: new Map(), preview: null } });
   bus.emit(EVT.SCENE_DIRTY);
   const { test, reussite, echec } = plan.flow;
   openSkillTest(get, set, testDuCavalier(b, c, test, get().catalogue), combatConditionCtx(c, {}), reussite, echec, { actorId: c.id });
@@ -872,6 +872,7 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   const soigne = soinDeDetermination(c, conditionName, cat);
   const soin: Applique = [];
   const retrait: Applique = [];
+  const avantLeSoin = { ...c.wounds };
   if (soigne > 0) applyHealWounds(c, soigne, soin, { wake: false }, cat);
   const inst = c.conditions.find((x) => x.id === conditionName);
   const src = inst?.derivedFrom?.src;
@@ -894,7 +895,7 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   // ATOMICITÉ : le point n'est pas débité quand rien n'est levé (appelants) — le soin ne doit pas rester
   // non plus. Reste ici le retrait qu'un PLANCHER de pions dérivés refuse (`retireEtat`).
   if (!retire && soigne > 0) {
-    c.wounds.current -= soigne;
+    c.wounds = avantLeSoin;
     syncDerivedConditions(c, cat);
   }
   if (retire) a.push(...soin, ...retrait);
@@ -1487,7 +1488,7 @@ export function createCombatSlice(get: Get, set: Set) {
         facing: { ...snap.facing },
         // `annulerLeDeplacement` est l'INVERSE de l'économie du tour : il la rend à son état d'avant le segment,
         // empreinte comprise (`endTurnGuard.ts`) — donc il désarme la fin de tour.
-        battle: { ...battle, log: prolonger(get(), battle.log, rendus), movementUsed: 0, movedPreAction: snap.movedPreAction, reserveDeMouvement: snap.reserveDeMouvement, moveDeFuite: snap.moveDeFuite, moveSnapshot: null, action: null, reachable: new Map(), preview: null, endTurnArmed: undefined },
+        battle: { ...battle, log: prolonger(get(), battle.log, rendus), movementUsed: 0, trajetDuTour: undefined, movedPreAction: snap.movedPreAction, reserveDeMouvement: snap.reserveDeMouvement, moveDeFuite: snap.moveDeFuite, moveSnapshot: null, action: null, reachable: new Map(), preview: null, endTurnArmed: undefined },
       });
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -1534,7 +1535,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active) return;
       // Arme une attaque pour le clic-ennemi (mode neutre : `action===null`). Re-sélectionner revient à l'Arme.
       const next = battle.selectedAttack === attaqueId ? 'arme' : attaqueId;
-      set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, preview: null }, pendingSiegeAim: null });
+      set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, preview: null }, pendingSiegeAim: null });
       // Pièce INDIRECTE servie (mortier/catapulte, AA 10 l.169/171) : ARMER l'option « Servir … » ouvre le PLACEUR
       // DE CASE (le tir vise un point au sol, pas un combattant) ; le désarmer (retour à 'arme') le referme.
       if (next === attaqueId) {
@@ -2522,7 +2523,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Quitter le mode incantation oublie le sort sélectionné. Le déplacement et l'attaque sont
       // implicites au clic (cliquerLaCaseDuCombat/cliquerLeCombattant), sans mode : le reachable stocké ne
       // porte que les budgets spéciaux (Course, post-Désengagement), on ne le touche pas ici.
-      const sortElu = a === 'incantation' ? { selectedSpellId: battle.selectedSpellId, selectedSupportUid: battle.selectedSupportUid } : { selectedSpellId: null, selectedSupportUid: undefined };
+      const sortElu = a === 'incantation' ? { selectedSpellId: battle.selectedSpellId, selectedSupportUid: battle.selectedSupportUid, sortLibre: battle.sortLibre } : { selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined };
       // Changer (ou quitter) le mode armé oublie le PORTEUR élu du mode Dissiper : son panneau de
       // paramètre n'a plus de déclencheur allumé d'où naître.
       // Le mode Pousser peint SA portée (`reachable`, `pousserLEngin`) : le quitter la purge.
@@ -2587,7 +2588,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const refus = refusDIncantation(s, lanceur, spell, cibleId, supportUid);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       if (battle) {
-        set({ battle: { ...battle, action: 'incantation', selectedSpellId: spellId, selectedSupportUid: supportUid, reachable: new Map() } });
+        set({ battle: { ...battle, action: 'incantation', selectedSpellId: spellId, selectedSupportUid: supportUid, sortLibre: undefined, reachable: new Map() } });
         castZoneSpell(get, set, lanceur, spellId, supportUid); // no-op si le sort n'est pas une ZdE chiffrable
         bus.emit(EVT.SCENE_DIRTY);
         return;
@@ -2637,6 +2638,23 @@ export function createCombatSlice(get: Get, set: Set) {
      *  son étape (`etapeDeFocalisation`). En combat, l'actif à sa barre, au verdict de l'entrée `focalisation` ; hors combat,
      *  un lanceur du groupe, aux verdicts `refusHorsDEtatDAgir`, `refusDeFocalisation` et `refusDeLireAuGrimoire`, un Rituel s'y ouvrant entier
      *  (`ouvrirLeRituel`) ; puis, partout, `refusDuSortIndisponible`. */
+    // CRB 021 l.728
+    incanterEnActionGratuite: (lanceurId: string, spellId: string) => {
+      const s = get();
+      const battle = s.battle;
+      const lanceur = actorIn(s, lanceurId);
+      const spell = entreeDe('spells', spellId, s.catalogue);
+      if (!battle || !lanceur || !spell) return;
+      const refus = refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) });
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      if (refuseParSonEntree(get, set, 'incantation-gratuite', lanceur, battle, { spellId })) return;
+      const indisponible = refusDuSortIndisponible(lanceur, spell, s.catalogue);
+      if (indisponible) return void refuserGesteDuSiege(get, set, indisponible);
+      set({ battle: { ...battle, action: 'incantation', selectedSpellId: spellId, selectedSupportUid: undefined, sortLibre: true, reachable: new Map() } });
+      castZoneSpell(get, set, lanceur, spellId, undefined, true);
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
     focaliserLeSort: (lanceurId: string, spellId: string) => {
       const s = get();
       const battle = s.battle;
@@ -2914,7 +2932,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const cible = inBattleId(battle, pa.targetId);
         if (!attaquant || !cible) return;
         const arme = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, battle, attaquant, cible, pa, get().catalogue);
-        if (!arme.uid || !atoutsAChoisir(arme, get().catalogue).some((q) => q.id === id)) return;
+        if (!arme.uid || !atoutsAChoisir(attaquant, arme, get().catalogue).some((q) => q.id === id)) return;
         set({ pendingAttack: { ...pa, atoutChoisi: { weaponUid: arme.uid, id } } });
       },
       deuxArmes: (on) => {

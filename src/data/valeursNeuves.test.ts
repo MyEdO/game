@@ -15,6 +15,7 @@ const CAT = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
   'trappings.json': [OBJET_DE_L_ATELIER],
+  'damage-types.json': [{ id: 'type-de-l-atelier', type: 'damage-types', label: 'Type de l’atelier', source }],
   'classes.json': [CLASSE_DE_L_ATELIER],
   'groups.json': [{ id: 'groupe-de-l-atelier', type: 'groups', label: 'Groupe de l’atelier' }],
   'actions.json': [{

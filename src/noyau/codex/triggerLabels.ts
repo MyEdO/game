@@ -5,6 +5,7 @@ import { genreDArmeSchema, type PeriodeDHorloge } from '../../data/schemas/gramm
 import { estPeriodeDHorloge } from '../../engine/clock';
 import { pluriel, t } from '../../i18n';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { humanizeCondition, humanizeFormula } from './humanize';
 
 /** Libellé de la CIBLE d'un effet déclenché — chaîne simple (nœud `effectOnSchema`), géométrie
@@ -34,4 +35,4 @@ const momentLabel = ({ trigger, tousLes }: TriggeredEffect): string => (estPerio
 
 /** L'en-tête d'un effet déclenché : son moment et le type d'attaque qui le filtre, puis la cible de son effet. */
 export const enteteDEffetDeclenche = (e: TriggeredEffect, cat: Catalogue): string =>
-  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''} — ${onLabel(e.on, cat)}`;
+  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''}${e.psych ? ` (${refLabel('psychologies', { id: e.psych }, undefined, cat)})` : ''}${e.memeRange ? t('codex.trigger.memeRange') : ''} — ${onLabel(e.on, cat)}`;

@@ -11,9 +11,11 @@ import { carryOverState } from './persistence';
 import { faitsDe } from './faits';
 import { cloreLeCritique, ouvrirLeCritique, solderLesCritiques } from './suiviDesCritiques';
 import { cureCriticalWounds, poserLesSequelles, recoverDisabledLimb, removeSurgicalTrauma, tickTraumaRecovery } from './trauma';
+import { TAILLES_DU_BANC } from './tailles.testkit';
 
 const source = { book: 'livre-des-temoins', page: 1 };
 const livre = {
+  'sizes.json': TAILLES_DU_BANC,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'etats.json': ['cumulable', 'unique'].map((id) => ({
     id, type: 'etats' as const, label: id, nonCumulable: id === 'unique',

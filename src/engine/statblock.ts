@@ -8,22 +8,24 @@ import type { DiceSpec, SourceDeDes } from './dice';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { MODELES_DE_PROGRESSION, type Coeur } from './modeleDeProgression';
+import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 
 /** Le PORTEUR DE FICHE d'un combattant spawné (#1882, `LDB 77 l.7`) : exactement UN, jamais aucun —
  *  l'absence est irreprésentable. `ref` est une créature du Bestiaire, `vehicule` une coque, `engin` un engin de
  *  siège (#2968). `presetCreature` est la CreatureData d'un preset de PNJ nommé (#671),
  *  déjà mergée par la couche campagne (`resolvePresetCreature`) ; `presetId` est l'id de ce preset (#2206).
- *  `parcours` porte une réf. du Bestiaire au parcours de carrière d'un PNJ (`porterAuParcours`, #773). `heros` est la
+ *  `parcours` porte une réf. du Bestiaire au parcours de carrière d'un PNJ (`porterAuParcours`, #773). `gabarits` sont les
+ *  gabarits de créature d'un profil imprimé, que garde l'individu qui renaît de sa fiche (CRB 113 ; MyEdO/game#7495). `heros` est la
  *  fiche de héros d'un PNJ créé façon PJ (`heroDeLaFiche`, #5704). */
 export type PorteurDeFiche =
-  | (SansPorteur<'ref' | 'parcours'> & { ref: string; parcours?: import('./pnjDeCarriere').ParcoursDeCarriere })
+  | (SansPorteur<'ref' | 'parcours' | 'gabarits'> & { ref: string; parcours?: import('./pnjDeCarriere').ParcoursDeCarriere; gabarits?: GabaritApplique[] })
   | (SansPorteur<'vehicule'> & { vehicule: string })
   | (SansPorteur<'engin'> & { engin: string })
-  | (SansPorteur<'statblock'> & { statblock: CustomStatblock })
-  | (SansPorteur<'presetCreature' | 'presetId'> & { presetCreature: import('../data').CreatureData; presetId: string })
+  | (SansPorteur<'statblock' | 'gabarits'> & { statblock: CustomStatblock; gabarits?: GabaritApplique[] })
+  | (SansPorteur<'presetCreature' | 'presetId' | 'gabarits'> & { presetCreature: import('../data').CreatureData; presetId: string; gabarits?: GabaritApplique[] })
   | (SansPorteur<'heros'> & { heros: import('../data/schemas/grammaire/ficheDeHeros').FicheDeHerosEcrite });
 /** Les champs des AUTRES porteurs de fiche que `K`, absents. */
-type SansPorteur<K extends string> = { [C in Exclude<'ref' | 'parcours' | 'vehicule' | 'engin' | 'statblock' | 'presetCreature' | 'presetId' | 'heros', K>]?: never };
+type SansPorteur<K extends string> = { [C in Exclude<'ref' | 'parcours' | 'vehicule' | 'engin' | 'statblock' | 'presetCreature' | 'presetId' | 'heros' | 'gabarits', K>]?: never };
 
 /** Le statbloc personnalisé, forme de sortie de son schéma (`customStatblockSchema`). */
 export type CustomStatblock = import('zod').z.output<typeof import('../data/schemas/defs-scenes/communs').customStatblockSchema>;

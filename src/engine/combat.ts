@@ -143,8 +143,7 @@ import {
   type JetPourToucher,
   activeLoadout,
   porteeDeTir,
-  unarmedWeapon,
-  appliquerProfilDuTrait,
+  mainsNuesDe,
   buildWeapon,
   damageArmour,
   casserLaPieceBaclee,
@@ -153,7 +152,9 @@ import {
   isOffHandEligible,
   isUnarmed,
   type TrappingResolver,
+  appliquerProfilDuTrait,
 } from './items';
+import { qualityInstance } from '../data/schemas/catalogue/objets';
 import { incomingAttackLines, incomingDamageNullified } from './ops';
 import { isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
 import {
@@ -325,6 +326,8 @@ function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon: Weapo
   // aucune Compétence associée (comme l'Empoignade, `rollGrappleForce`) — court-circuite CC/CT et la Spé du Groupe.
   if (weapon?.resolveChar) return { charKey: weapon.resolveChar, advances: 0 };
   const charKey = combatCharKey(kind, weapon);
+  // TOS 15 l.57, l.157-159
+  if (weapon?.valeurDeTest !== undefined) return { charKey, advances: weapon.valeurDeTest - (c.characteristics[charKey] ?? 0) };
   const skillId = weaponSkillId(kind);
   // Tout PNJ à son arme de tir, `[entériné 2026-12-22]` ; créature du Bestiaire sans Compétences imprimées à toute arme.
   // LDB 85 l.9 ; CRB 103 l.19 ; MyEdO/game#7417 ; #6968
@@ -1061,9 +1064,9 @@ export function attackModifiers(
     const pointage = attacker.pointage?.arme === weapon.uid ? qualiteACapacite(weapon, 'pointage', cat) : undefined;
     if (pointage && attacker.pointage) out.mods.push({ label: pointage.qualite.def.key, value: attacker.pointage.mod, famille: 'jet', ref: { category: 'qualities', id: pointage.qualite.id } });
     // Salve (Aux Armes p.126) : la pénalité par tir SUPPLÉMENTAIRE du Round est celle de la qualité.
-    const salve = resolveQualities(weapon, cat).find((q) => q.caps?.salvo !== undefined);
-    const salvoShots = salve ? (attacker.shotsThisTurn ?? 0) : 0;
-    if (salve && salvoShots > 0) out.mods.push({ label: `${salve.def.key} (tir suivant)`, value: salve.caps!.salvo! * salvoShots, famille: 'jet', ref: { category: 'qualities', id: salve.id } });
+    const salve = qualiteACapacite(weapon, 'salvo', cat)?.qualite;
+    const suivants = (salve?.caps?.salvo?.parTirSuivant ?? 0) * (attacker.shotsThisTurn ?? 0);
+    if (salve && suivants) out.mods.push({ label: `${salve.def.key} (tir suivant)`, value: suivants, famille: 'jet', ref: { category: 'qualities', id: salve.id } });
     // Une Nuée ignore la Taille (LDB 85 l.253) ; son bonus au tir est une op de son trait.
     const ignorees = reglesIgnorees(attacker, weapon, cat);
     if (target) verser(out, ...incomingAttackLines(target, 'distance', { attaquant: attacker, deja: opts.env, sansCouvert: ignorees.has('cible-sous-couverture') }, cat));
@@ -1475,7 +1478,7 @@ export function issuesSelonLaTaille(attaquant: Combatant, defenseur: Combatant, 
  *  ne convient pas, son dernier repli rend `weapons[0]`, fût-il une arme à distance). SOURCE UNIQUE : la
  *  spec du flux et l'application du résultat doivent voir la MÊME arme que le résolveur. */
 export function backstabWeapon(foe: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon {
-  return effectiveWeapon(foe.weapons.find((w) => w.type === 'melee') ?? unarmedWeapon(undefined, cat), undefined, cat);
+  return effectiveWeapon(foe.weapons.find((w) => w.type === 'melee') ?? mainsNuesDe(foe, cat), undefined, cat);
 }
 
 /** Arme de MÊLÉE de la main principale de `c`, la plus forte non Défensive ; Mains nues si cette main est
@@ -1483,7 +1486,7 @@ export function backstabWeapon(foe: Combatant, cat: Catalogue = catalogueDuProce
 export function armeDeMainPrincipale(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const force = forceDuPorteur(c, cat);
   const tenues = c.weapons.filter((w) => w.type === 'melee' && w.hand !== 'secondaire' && !estDefensive(w, cat));
-  return tenues.reduce<Weapon | undefined>((m, w) => (m && effectiveWeaponDamage(m, force, cat) >= effectiveWeaponDamage(w, force, cat) ? m : w), undefined) ?? unarmedWeapon(undefined, cat);
+  return tenues.reduce<Weapon | undefined>((m, w) => (m && effectiveWeaponDamage(m, force, cat) >= effectiveWeaponDamage(w, force, cat) ? m : w), undefined) ?? mainsNuesDe(c, cat);
 }
 
 const objetTenu = (w: Weapon): boolean => estUneVraieArme(w) && w.derivedFromItem == null;
@@ -1516,8 +1519,9 @@ export function freeAttackWeapon(gratuite: CreatureAttack, cat: Catalogue = cata
   const { def } = gratuite;
   const w = buildWeapon({
     label: def.label, attackKind: def.kind, natural: true, ...(def.subType ? { subType: def.subType.id } : {}),
-    damage: def.damage ? { ...def.damage } : { plusBF: false, flat: gratuite.bonus, ...(gratuite.bfInclus ? { bfInclus: true as const } : {}) },
+    damage: def.damage ? { ...def.damage } : { plusBF: false, flat: gratuite.bonus, ...(gratuite.bfInclus ? { bfInclus: true as const } : {}), ...(gratuite.talentsInclus ? { talentsInclus: gratuite.talentsInclus } : {}) },
     uid: `gratuite-${gratuite.cle}`, // #2907
+    ...(gratuite.qualites ? { qualities: gratuite.qualites.map(qualityInstance) } : {}),
   });
   return appliquerProfilDuTrait(w, { damage: w.damage, traitsConferes: def.confere, ajustements: gratuite.profilDArme }, cat); // ZI 03 l.77
 }

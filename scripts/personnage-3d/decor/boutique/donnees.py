@@ -29,7 +29,7 @@ BUDGET_TRIANGLES = {"alambic": 5200, "etagere-a-fioles": 7800, "etagere-a-tissus
 
 ANGLE_LISSE = {"bois": 30, "brique": 30, "pierre": 30, "cuivre": 50, "vert": 50, "ambre": 50, "gres": 50, "emaille": 50, "liege": 50, "rouge": 55, "bleu": 55,
                "ecru": 55, "ocre": 55, "sombre": 55, "laine": 55, "velours": 30, "ivoire": 60, "or": 50, "nuit": 40, "corde": 60, "fer": 35,
-               "laiton": 50, "toile": 70, "cuir": 50, "emet": 60}
+               "laiton": 50, "toile": 70, "cuir": 50, "braise": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud."""
 
 RETRAIT = 0.0005

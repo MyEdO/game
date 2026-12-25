@@ -55,6 +55,9 @@ export default {
       choix('voies', 'Peser sur cette voix', [
         voie('charme', 'Convaincre', 'journal/dialogue', 'Charme · Accessible (+20)', '40 %', true),
         voie('intimider', 'Faire pression', 'melee/poing', 'Intimidation · Accessible (+20) · peut le rendre hostile', '58 %'),
+        voie('soudoyer', 'Soudoyer', 'scenario/tresor', 'Subornation · Intermédiaire (+0) · il dit son prix', '38 %'),
+        voie('mentir', 'Mentir', 'objet/masque', 'Charme contre Intuition', '30 contre 45'),
+        voie('discours', 'Parler à tout le conseil', 'action/commander', 'Charme contre Force Mentale', '40 contre 35'),
       ]),
     ]), { choisi: 'voix/champion', pied: 'Vous n’avez pas de charge à la cour.' }),
     siege('charge-a-prendre', 'Kemperbad', 'Ville libre · Conseil des treize', 'charges', [

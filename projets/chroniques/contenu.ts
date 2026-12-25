@@ -2,7 +2,7 @@
  *  sa partie, dont les profils des compagnies de l'IA et le réglage de son tour de campagne, et sa campagne, le paquet du
  *  Reikland (`ContenuDUnJeu`, `src/hote/contenu.ts`), remis à sa partie (`partie.ts`). */
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
-import { campagneDuPaquet, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
+import { adresseDeCreation, campagneDuPaquet, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
 import chroniquesProjet from './chroniques-projet.json';
 
 /** Le paquet du projet : la carte du Reikland, ses compagnies de départ et un plateau de rencontre par nature de lieu et
@@ -88,21 +88,40 @@ type Recrue = ProfilsDeCompagnie<typeof LIVRE>[string]['recrues'][number];
 const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere']): Recrue[] =>
   Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
 
-/** `n` recrues de la créature `ref` du bestiaire. */
-const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
-  Array.from({ length: n }, () => ({ fiche: { ref } }));
+/** La fiche d'une recrue du bestiaire. */
+type FicheDeRecrue = Extract<Recrue, { fiche: unknown }>['fiche'];
+
+/** `n` recrues de la créature `ref` du bestiaire, aux gabarits et au nom de `individu`. */
+const creatures = (n: number, ref: FicheDeRecrue['ref'], individu: Pick<FicheDeRecrue, 'gabarits' | 'nom'> = {}): Recrue[] =>
+  Array.from({ length: n }, () => ({ fiche: { ref, ...individu } }));
+
+/** Le revenant et le champion revenant à l'arme simple et au bouclier. TNP 09 l.7-17 ; TNP 10 l.7-17 */
+const REVENANT = [{ id: 'revenant', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }], dotations: { [adresseDeCreation.dotation([4])]: 0 } } }] satisfies FicheDeRecrue['gabarits'];
+const CHAMPION_REVENANT = [{ id: 'champion-revenant', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }], dotations: { [adresseDeCreation.dotation([1])]: 0 } } }] satisfies FicheDeRecrue['gabarits'];
+
+/** Les ordres d'un profil. */
+type Ordres = NonNullable<ProfilsDeCompagnie[string]['ordres']>;
 
 /** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
  *  de 120 km, huit heures de route par jour, un repli sous la moitié de son effectif, deux hommes pour trois en face au moins
- *  pour attaquer, un défenseur derrière son enceinte comptant pour deux, et le solde `contratMin` sous lequel elle laisse un
- *  contrat. Valeur d'adaptation MyEdO/game#7594, MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959 */
-const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[], contratMin?: number): ProfilsDeCompagnie<typeof LIVRE>[string] => ({
+ *  pour attaquer, un défenseur derrière son enceinte comptant pour deux, et ce que `propres` y change. Valeur d'adaptation
+ *  MyEdO/game#7594, MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959 */
+const profil = (buts: Ordres['buts'], liste: readonly Recrue[], propres: Partial<Ordres> = {}): ProfilsDeCompagnie<typeof LIVRE>[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3, ...(contratMin === undefined ? {} : { contratMin }) },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3, ...propres },
 });
 
-/** Les buts par rôle : l'ordre défend et chasse, le répurgateur chasse et défend, la bande chasse, sévit et conquiert, le culte
- *  conquiert. Valeur d'adaptation MyEdO/game#5958 */
+/** Un mort-vivant ne se replie jamais. Valeur d'adaptation MyEdO/game#7495 */
+const SANS_REPLI = { seuilDeRepli: undefined } as const;
+
+/** La portée, en km, de qui ne quitte pas l'entour de sa forteresse. Valeur d'adaptation MyEdO/game#7495 */
+const AUTOUR = 45;
+
+/** Les morts liés à leur lieu, sans ordres : ils ne le quittent pas. Valeur d'adaptation MyEdO/game#7495 */
+const hantise = (liste: readonly Recrue[]): ProfilsDeCompagnie<typeof LIVRE>[string] => ({ ...profil({}, liste), ordres: undefined });
+
+/** Les buts par rôle : l'ordre défend et chasse, le répurgateur et les morts en marche chassent et défendent, la bande chasse,
+ *  sévit et conquiert, le culte conquiert. Valeur d'adaptation MyEdO/game#5958, MyEdO/game#7495 */
 const GARDIEN = { defendre: 1, chasser: 0.8 } as const;
 const TRAQUEUR = { chasser: 1, defendre: 0.6 } as const;
 const PILLARD = { chasser: 1, sevir: 1, conquerir: 0.6 } as const;
@@ -119,7 +138,11 @@ const CONTRAT_DE_BRUNNER = 20 * 240;
  *  de 4, chasseurs de primes à deux, Brunner seul (DSLF 105 l.21), chacun aux membres que la source de sa faction cite (`src/data/factions.json`) ; le
  *  recherché, seul, se terre, sans but ; l'équipe du gang d'un héros, qui ne quitte pas sa
  *  ville, ou de sa bande, à deux, vit de ses délits
- *  (MyEdO/game#7728). Valeur d'adaptation MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#7467 */
+ *  (MyEdO/game#7728). Les morts sans repos, chacun à la page de son lieu : les chevaliers squelettes de Helspire, à la tête de soixante de ses morts en nombre (`troupe`) (LDB 56 l.24),
+ *  les esprits de Drachenfels (Adventures Afoot in the Reikland 09), Krell et ses revenants (ADE I 05 l.454-460 ;
+ *  EERC 115 l.25-27), les momies du Furdienst (EW 05 l.31 ; EW 11), le cœur de la Parade nocturne (TNP 22, « Bring Out Your Dead ») et ses
+ *  traînards (TNP 22, « Mop Up the Stragglers ») ; la patrouille de Kratz, six gardes et un homme-bête (MSR 08 l.488). Valeur
+ *  d'adaptation MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#7467, MyEdO/game#7495 */
 const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier')),
   'patrouille-fluviale': profil(GARDIEN, recrues(4, 'patrouilleur-fluvial')),
@@ -133,22 +156,34 @@ const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'cellule-de-culte': profil(CULTE, [...recrues(1, 'magus-du-culte-de-tzeentch'), ...recrues(1, 'garde'), ...recrues(1, 'soldat'), ...recrues(1, 'eclaireur')]),
   'cercle-de-la-couronne-rouge': profil(CULTE, [...recrues(1, 'guerrier-de-tzeentch'), ...recrues(1, 'eclaireur'), ...creatures(2, 'mutant')]),
   'chasseurs-de-primes': profil(LIMIER, creatures(2, 'chasseur-de-primes-dslf')),
-  brunner: profil(LIMIER, creatures(1, 'brunner'), CONTRAT_DE_BRUNNER),
+  brunner: profil(LIMIER, creatures(1, 'brunner'), { contratMin: CONTRAT_DE_BRUNNER }),
   recherche: profil({}, recrues(1, 'hors-la-loi')),
   'equipe-de-gang': profil({ sevir: 1 }, creatures(2, 'racketteur-dslf')),
   'equipe-de-bande': profil({ detrousser: 1.5, sevir: 1 }, creatures(2, 'hors-la-loi-dslf')),
+  'morts-errants': profil(TRAQUEUR, [...creatures(3, 'zombie'), ...creatures(2, 'squelette')], SANS_REPLI),
+  'chevaliers-de-helspire': { ...profil(TRAQUEUR, [...creatures(2, 'chevalier-mort-vivant-revenant'), ...creatures(3, 'squelette')], { ...SANS_REPLI, portee: AUTOUR }), troupe: 60 },
+  'esprits-de-drachenfels': hantise(creatures(4, 'fantome')),
+  'tertre-de-krell': hantise([...creatures(1, 'squelette', { nom: 'Krell', gabarits: CHAMPION_REVENANT }), ...creatures(2, 'squelette', { gabarits: REVENANT }), ...creatures(3, 'squelette')]),
+  'momies-du-furdienst': hantise([...creatures(1, 'liche-des-tourbieres'), ...creatures(3, 'momie-des-tourbieres')]),
+  'parade-nocturne': profil(TRAQUEUR, [
+    ...creatures(1, 'zombie', { nom: 'Vieux Jasper', gabarits: [{ id: 'liche-maitre-des-cadavres' }] }), ...creatures(1, 'squelette', { nom: 'Mheava', gabarits: CHAMPION_REVENANT }),
+    ...creatures(2, 'squelette', { gabarits: REVENANT }), ...creatures(1, 'charrette-a-cadavres'), ...creatures(1, 'squelette'), ...creatures(2, 'zombie'),
+  ], SANS_REPLI),
+  trainards: profil(TRAQUEUR, [...creatures(5, 'zombie'), ...creatures(2, 'squelette'), ...creatures(1, 'zombie', { gabarits: [{ id: 'morts-de-fosse-commune' }] })], SANS_REPLI),
+  'patrouille-des-wittgenstein': profil(TRAQUEUR, [...creatures(1, 'sous-officier', { nom: 'Kratz' }), ...creatures(6, 'soldat'), ...creatures(1, 'ungor')], { portee: AUTOUR }),
 };
 
 /** Les rythmes de levée, en semaines du calendrier, par genre de profil : les pillards (`PILLARD`) chaque semaine, les gardiens et les
- *  traqueurs (`GARDIEN`, `TRAQUEUR`) chaque quinzaine, les cultes (`CULTE`) toutes les trois semaines. Valeur d'adaptation
- *  MyEdO/game#5959 */
-const RYTHME = { pillard: { semaines: 1 }, gardien: { semaines: 2 }, culte: { semaines: 3 } } as const;
+ *  traqueurs (`GARDIEN`, `TRAQUEUR`) chaque quinzaine, les cultes (`CULTE`) et les morts sans repos toutes les trois semaines.
+ *  Valeur d'adaptation MyEdO/game#5959, MyEdO/game#7495 */
+const RYTHME = { pillard: { semaines: 1 }, gardien: { semaines: 2 }, culte: { semaines: 3 }, morts: { semaines: 3 } } as const;
 
 /** La levée de chaque faction qui a des compagnies de départ, sous le profil de celles-ci, au plafond de ses compagnies de
  *  départ plus une ; l'armée, dont les hommes tiennent leurs places (`MapPlace.effectif`), en mobilise trois patrouilles au
- *  plus (MyEdO/game#7672) ; les chasseurs de primes chaque quinzaine, deux compagnies ; un recherché de plus chaque semaine, quatre
+ *  plus (MyEdO/game#7672) ; les Wittgenstein, dont les vingt-cinq gardes sont comptés, patrouille comprise, n'ont qu'elle (MSR 09 l.14) ; les morts
+ *  sans repos lèvent des morts errants, la Parade ses traînards ; les chasseurs de primes chaque quinzaine, deux compagnies ; un recherché de plus chaque semaine, quatre
  *  au plus, caché à l'entour d'un tableau d'annonces sous un mandat tiré (DSLF 104 l.67-90). Valeur d'adaptation
- *  MyEdO/game#5959, MyEdO/game#7467 */
+ *  MyEdO/game#5959, MyEdO/game#7467, MyEdO/game#7495 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'service-imperial-des-patrouilleurs-routiers': { profil: 'patrouille-routiere', label: 'Levée de la patrouille routière', rythme: RYTHME.gardien, plafond: 6 },
   'patrouille-fluviale-imperiale': { profil: 'patrouille-fluviale', label: 'Levée de la patrouille fluviale', rythme: RYTHME.gardien, plafond: 5 },
@@ -161,6 +196,9 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'gobelins-des-forets': { profil: 'gobelins', label: 'Levée des gobelins', rythme: RYTHME.pillard, plafond: 5 },
   'main-pourpre': { profil: 'cellule-de-culte', label: 'Levée de la Main pourpre', rythme: RYTHME.culte, plafond: 4 },
   'couronne-rouge': { profil: 'cercle-de-la-couronne-rouge', label: 'Levée de la Couronne rouge', rythme: RYTHME.culte, plafond: 4 },
+  'maison-wittgenstein': { profil: 'patrouille-des-wittgenstein', label: 'Patrouille des Wittgenstein', rythme: RYTHME.gardien, plafond: 1 },
+  'morts-sans-repos': { profil: 'morts-errants', label: 'Morts errants', rythme: RYTHME.morts, plafond: 5 },
+  'parade-nocturne': { profil: 'trainards', label: 'Traînards de la Parade', rythme: RYTHME.morts, plafond: 3 },
   'chasseurs-de-primes': { profil: 'chasseurs-de-primes', label: 'Chasseurs de primes', rythme: RYTHME.gardien, plafond: 2 },
   recherches: {
     profil: 'recherche', label: 'Recherché', rythme: RYTHME.pillard, plafond: 4, cachee: true,
@@ -176,7 +214,7 @@ const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
 
 /** Le tour d'un jour, la rencontre `rencontre` du plateau de chaque lieu (celui de sa nature : place de marché, quai ou
  *  venelle d'une ville, place, ferme ou orée d'un village, auberge, château, tour, forteresse naine, monastère, tombeau,
- *  cercle de pierres, col de montagne), les levées (`LEVEES`) et les équipes des repaires (`EQUIPES`) ; une rencontre de route se joue au plateau de son paysage
+ *  cercle de pierres, col de montagne, marais), les levées (`LEVEES`) et les équipes des repaires (`EQUIPES`) ; une rencontre de route se joue au plateau de son paysage
  *  (`MapRoute.ambush` : route, campagne, forêt, collines, fleuve). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959,
  *  MyEdO/game#6082, MyEdO/game#6460 */
 const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, rencontres: 'jouees' };

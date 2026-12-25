@@ -156,8 +156,8 @@ describe('Talents et prix', () => {
 
   it('un Domaine de plus : 10 et 4 au Mage, 20 et 8 à un autre haut elfe (HEPG 35 l.23)', () => {
     const elfe = (career: string) => hallor({ career, talents: arcanes('feu'), skills: [focalisation('feu', 10)], spells: ['cauteriser'] });
-    const seuils = (career: string) => (arcaneDomainGate(elfe(career), 'cieux', cat()) as { reason?: { seuils?: unknown } }).reason?.seuils;
-    expect([seuils('mage'), seuils('sorcier')]).toEqual([{ augmentations: 10, sorts: 4 }, { augmentations: 20, sorts: 8 }]);
+    const refus = (career: string) => arcaneDomainGate(elfe(career), 'cieux', cat());
+    expect([refus('mage'), refus('sorcier')]).toMatchObject([{ reason: { motif: 'prevDomain', augmentations: 10, sorts: 4 } }, { reason: { motif: 'prevDomain', augmentations: 20, sorts: 8 } }]);
   });
 
   it('les Sorts des seuls Slann ne s’ouvrent pas à un elfe (Lustria 53 l.136)', () => {

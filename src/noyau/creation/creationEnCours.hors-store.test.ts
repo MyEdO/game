@@ -390,23 +390,23 @@ describe('la création en cours, slot de la partie (#6048)', () => {
 
   for (const [espece, race, sexe, cas] of [
     ['humains-reiklander', 'humain', 'F', 'prénom et nom'],
-    ['nains', 'nain', 'F', 'prénom, parent et suffixe'],
+    ['nains', 'nain', 'F', 'prénom, parent, suffixe et nom de clan'],
     ['hauts-elfes', 'haut-elfe', 'M', 'prénom et épithète'],
     ['gnomes', 'gnome', 'M', 'prénom et clan'],
     ['ogres', 'ogre', 'F', 'racine et terminaison'],
   ] as const) {
-    it(`sous « Dés fixés », le siège qui crée pose chaque dé du nom, ${race} : ${cas} ; le geste relance un nom neuf (LDB 05 l.621-633 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382)`, () => {
+    it(`sous « Dés fixés », le siège qui crée pose chaque dé du nom, ${race} : ${cas} ; le geste relance un nom neuf (LDB 05 l.621-645 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382)`, () => {
       setDesFixes(true);
       try {
         const { cat, brouillon, offerts, tirer } = aLIdentite(espece, sexe);
-        const { maleFirstNames: m, femaleFirstNames: f, lastNames, lastNameSuffixes, firstNamePrefixes, firstNameSuffixes } = entreeDe('races', race, cat)!;
+        const { maleFirstNames: m, femaleFirstNames: f, lastNames, lastNameSuffixes, firstNamePrefixes, firstNameSuffixes, clanNames = [] } = entreeDe('races', race, cat)!;
         const prenoms = sexe === 'F' ? f : m;
         const parents = [...m, ...f].filter((p) => !p.includes(' '));
         const suffixes = lastNameSuffixes?.[sexe];
-        const reservoirs = firstNamePrefixes ? [firstNamePrefixes, firstNameSuffixes!] : suffixes ? [prenoms, parents, suffixes] : [prenoms, lastNames];
+        const reservoirs = firstNamePrefixes ? [firstNamePrefixes, firstNameSuffixes!] : suffixes ? [prenoms, parents, suffixes, clanNames] : [prenoms, lastNames];
         const nomDe = (rangs: readonly number[]) => {
-          const [a, b, c = ''] = rangs.map((r, i) => reservoirs[i]![r - 1]!);
-          return firstNamePrefixes ? `${a}${b}` : `${a} ${b}${c}`;
+          const [a, b, c = '', clan] = rangs.map((r, i) => reservoirs[i]![r - 1]!);
+          return firstNamePrefixes ? `${a}${b}` : `${a} ${b}${c}${clan ? ` ${clan}` : ''}`;
         };
         for (const rangs of [reservoirs.map(({ length }) => length), reservoirs.map((_, i) => (i === 1 ? 5 : 2))]) {
           const labels = tirer(offerts('tirerUnNom')[0]!, 'jetDuNom', rangs.map((rang, i) => [`1d${reservoirs[i]!.length}`, rang]));

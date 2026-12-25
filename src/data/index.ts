@@ -514,8 +514,8 @@ function poolDeLaCategorie(categorie: string): PoolDEntrees | undefined {
 }
 
 /** Catégorie de l'ENTRÉE d'un `kind` — TABLE DES PORTES vers le foyer de la règle (`categorieDeLEntreeDeLEnjeu`).
- *  (a) DÉCLARATIVE : l'enjeu `kind` de `stakes.json` déclare `entryCategory`, ou le `kind` est de la famille
- *      maladie ; sa catégorie est la même à chaque tirage — porte par défaut, elle PRIME sur les suivantes.
+ *  (a) DÉCLARATIVE : l'enjeu `kind` de `stakes.json` déclare `entryCategory`, la même à chaque tirage — porte par
+ *      défaut, elle PRIME sur les suivantes.
  *  (b) DYNAMIQUE BORNÉE : le producteur fournit `key.entryCategory`, valide seulement si la catégorie
  *      a un pool (`categorieAPool`) — pour un `kind` jouant sur N catégories connues au tirage
  *      (les Critiques par localisation).

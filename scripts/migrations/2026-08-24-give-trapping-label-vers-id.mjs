@@ -176,7 +176,7 @@ function migrateJsonQualites(full) {
   let data;
   try { data = JSON.parse(brut); } catch { return; }
   const cibles = noeudsQualites(data);
-  if (cibles.length === 0) return;
+  if (cibles.every(({ valeurs }) => valeurs.every((v) => qualiteIds.has(v)))) return;
   ANCRE_QUAL_JSON.lastIndex = 0;
   const trouves = (brut.match(ANCRE_QUAL_JSON) ?? []).length;
   if (trouves !== cibles.length) {

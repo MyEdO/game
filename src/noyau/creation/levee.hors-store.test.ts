@@ -129,14 +129,14 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     expect(bourseOf(marchand.h).silver).toBe(marchand.total);
   });
 
-  it('le nom tombe d’office, écrit aux rangs de sa banque ; un nom écrit ne se tire pas, et le physique ne se lève que par son geste (LDB 05 l.590-633, l.701-768)', () => {
+  it('le nom tombe d’office, écrit aux rangs de sa banque ; un nom écrit ne se tire pas, et le physique ne se lève que par son geste (LDB 05 l.590-645, l.701-768)', () => {
     const banc = ouvrirLeBanc();
     const cat = banc.getState().catalogue;
     setDesFixes(true);
     try {
       const nain = leve(banc.getState().leverLeBrouillon(withSpecies(brouillonDeLaPartie(8, 0, cat), 'nains'), 'presentation'));
       const { race, rangs } = nain.jetsDuNom!;
-      expect([race, rangs.length, nain.label]).toEqual(['nain', 3, banqueDeNoms('nain', 'M', cat)!.nomAuxRangs(rangs)]);
+      expect([race, rangs.length, nain.label]).toEqual(['nain', 4, banqueDeNoms('nain', 'M', cat)!.nomAuxRangs(rangs)]);
       expect([nain.age, nain.height, nain.eyes, nain.hair, nain.jetsDuPhysique]).toEqual([undefined, undefined, undefined, undefined, undefined]);
       const nomme = leve(banc.getState().leverLeBrouillon({ ...withSpecies(brouillonDeLaPartie(8, 0, cat), 'nains'), label: 'Gotrek' }, 'presentation'));
       expect([nomme.label, nomme.jetsDuNom]).toEqual(['Gotrek', undefined]);

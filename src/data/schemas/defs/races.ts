@@ -2,17 +2,20 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
+  adaptationDeCarriereSchema,
   echangesDeRaceSchema,
   jetDeRaceSchema,
   suffixesPatronymiquesSchema,
   tableauDeCouleurSchema,
   tableauDesYeuxSchema,
+  type AdaptationDeCarriere,
   type TableauDeCouleurDeRace,
 } from '../grammaire/documentDeRace';
 import { raffinementDeCatalogue, ref } from '../grammaire/ref';
 import { ecartsDuDeDeLaTable } from '../grammaire/valeurs';
 import { file as fichierDesYeux } from './eyes';
 import { file as fichierDesCheveux } from './hairs';
+import { memeJsonCanonique } from '../../../lib/jsonCanonique.mjs';
 
 export const file = 'races.json';
 export const famille = 'entite';
@@ -41,6 +44,22 @@ const verifierLesTableauxDeCouleur = raffinementDeCatalogue((lire) => {
   };
 });
 
+/** Chaque emplacement qu'une adaptation remplace est porté par chaque Niveau qu'elle vise. */
+const verifierLesAdaptations = raffinementDeCatalogue((lire) => {
+  const cat = lire.catalogueLu('careerLevels.json');
+  return (v, ctx) => {
+    const niveaux = new Map((cat()['careerLevels.json'] ?? []).map((n) => [n.id, n]));
+    for (const [i, race] of (v as { id: string; adaptations?: AdaptationDeCarriere[] }[]).entries())
+      for (const [j, { lignes }] of (race.adaptations ?? []).entries())
+        for (const [k, ligne] of lignes.entries())
+          for (const id of ligne.niveaux)
+            for (const champ of ['skills', 'talents', 'trappings'] as const)
+              for (const { de } of ligne[champ] ?? [])
+                if (niveaux.has(id) && !niveaux.get(id)![champ].some((ref) => memeJsonCanonique(ref, de)))
+                  ctx.addIssue({ code: 'custom', path: [i, 'adaptations', j, 'lignes', k, champ], message: `${file} › ${race.id} : « ${id} » n'a pas ${JSON.stringify(de)} à remplacer.` });
+  };
+});
+
 const champs = {
   individu: z.string().min(1),
   groupe: z.string().min(1),
@@ -48,8 +67,15 @@ const champs = {
   femaleFirstNames: z.array(z.string()),
   lastNames: z.array(z.string()),
   firstNamePrefixes: composantesDePrenoms.optional(),
+  /** TOS 41 l.9-13 */
+  firstNameMiddles: composantesDePrenoms.optional(),
   firstNameSuffixes: composantesDePrenoms.optional(),
+  /** TOS 41 l.17-28 */
+  lastNamePrefixes: composantesDePrenoms.optional(),
+  lastNameEndings: composantesDePrenoms.optional(),
   lastNameSuffixes: suffixesPatronymiquesSchema.optional(),
+  /** LDB 05 l.641-645 ; GMI 01 l.3-26 */
+  clanNames: z.array(z.string().min(1)).min(1).optional(),
   /** ADE II 02 l.327 */
   nomDEmprunt: ref('race').optional(),
   age: jetDeRaceSchema,
@@ -57,6 +83,7 @@ const champs = {
   eyes: tableauDesYeuxSchema,
   hairs: tableauDeCouleurSchema,
   echanges: echangesDeRaceSchema.optional(),
+  adaptations: z.array(adaptationDeCarriereSchema).min(1).optional(),
 };
 
 const doc = document(
@@ -73,16 +100,21 @@ const doc = document(
       hint: 'Noms de famille tirés à la création (hors patronymes nains et noms ogres traditionnels)',
     },
     firstNamePrefixes: { label: 'Racines de prénoms' },
+    firstNameMiddles: { label: 'Composantes médianes de prénoms', hint: 'Composante facultative entre la racine et la terminaison : un prénom sur deux la porte' },
     firstNameSuffixes: { label: 'Terminaisons de prénoms' },
+    lastNamePrefixes: { label: 'Racines de noms', hint: 'Première moitié du nom qui suit un prénom composé' },
+    lastNameEndings: { label: 'Terminaisons de noms', hint: 'Seconde moitié du nom qui suit un prénom composé' },
     lastNameSuffixes: {
       label: 'Suffixes patronymiques',
       hint: "Suffixes sexués accolés au prénom d'un parent quand la race n'a pas de nom de famille (LDB 05 l.627-633)",
     },
+    clanNames: { label: 'Noms de clan', hint: 'Tirés à la création, à la suite du nom' },
     nomDEmprunt: { label: 'Nom d’emprunt', hint: 'Race dont la banque de noms s’offre aussi à cette race' },
     age: { label: 'Jet d’Âge', hint: 'Dés de l’Âge de départ de cette race' },
     taille: { label: 'Jet de Taille', hint: 'Dés de la Taille de départ de cette race, en cm' },
     eyes: { label: 'Couleur des yeux', hint: 'Tableau de couleur des yeux de cette race' },
     echanges: { label: 'Échanges de dotations', hint: 'Dotations et Compétences d’armes de carrière que cette race peut échanger' },
+    adaptations: { label: 'Adaptations de Carrières', hint: 'Niveaux de Carrière que des origines de cette race adaptent' },
     hairs: { label: 'Couleur des cheveux', hint: 'Tableau de couleur des cheveux de cette race' },
   },
   {
@@ -94,7 +126,13 @@ const doc = document(
     provenanceExclusive: true,
     affinerEntree: (entree) => entree.superRefine((valeur, ctx) => {
       const pool = valeur as z.output<z.ZodObject<typeof champs>>;
-      const { firstNamePrefixes, firstNameSuffixes } = pool;
+      const { firstNamePrefixes, firstNameMiddles, firstNameSuffixes, lastNamePrefixes, lastNameEndings } = pool;
+      if (!lastNamePrefixes !== !lastNameEndings) {
+        ctx.addIssue({ code: 'custom', path: [lastNamePrefixes ? 'lastNameEndings' : 'lastNamePrefixes'], message: 'Les racines et les terminaisons de noms vont de pair.' });
+      }
+      if ((firstNameMiddles || lastNamePrefixes) && !firstNamePrefixes) {
+        ctx.addIssue({ code: 'custom', path: ['firstNamePrefixes'], message: 'Une composante médiane ou un nom composé suit un prénom à racine et terminaison.' });
+      }
       if (firstNamePrefixes && firstNameSuffixes) {
         if (pool.maleFirstNames.length || pool.femaleFirstNames.length || pool.lastNames.length || pool.lastNameSuffixes) {
           ctx.addIssue({ code: 'custom', message: 'Les composantes de prénoms remplacent les listes de noms et les suffixes patronymiques.' });
@@ -114,7 +152,7 @@ const doc = document(
         ctx.addIssue({ code: 'custom', message: 'La banque doit pouvoir former un nom pour chaque sexe.' });
       }
     }),
-    affinerDataset: (dataset) => dataset.check(verifierLesTableauxDeCouleur),
+    affinerDataset: (dataset) => dataset.check(verifierLesTableauxDeCouleur, verifierLesAdaptations),
   },
 );
 

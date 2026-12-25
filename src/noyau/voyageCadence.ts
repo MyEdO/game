@@ -63,7 +63,7 @@ export const CADENCES_AU_CHOIX: readonly VoyageCadence[] = (Object.keys(CADENCES
  * surfaces PROPRES : ils suspendent la boucle par eux-mêmes ; les urgences, par `KINDS_HORS_ORDRES`.
  */
 export const KINDS_SOUS_ORDRES: ReadonlySet<GenreDeCascade> = new Set<GenreDeCascade>([
-  'equipage-progression', 'equipage-affaler', 'equipage-phare', 'equipage-orientation', 'equipage-entretien',
+  'equipage-progression', 'equipage-affaler', 'equipage-phare', 'equipage-orientation', 'equipage-zone-de-mer', 'mer-zone-prealable', 'equipage-entretien',
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-mal-de-mer', 'mer-scorbut', 'merExposition', 'mer-epuisement', 'temps-de-maladie', 'echeance-de-jauge',
   'fleuveExpositionTirage', 'fleuveExposition',
 ]);

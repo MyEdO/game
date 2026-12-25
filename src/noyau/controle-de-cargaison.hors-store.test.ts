@@ -9,6 +9,8 @@ import { avanceEtapeCascade, naitreDOffice } from './cascade.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { confirmerLeTestDuFlow } from './interlude.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -23,6 +25,7 @@ import type { GameOp } from '../engine/ops';
 import type { Casier } from '../engine/justice';
 import type { Flow, FlowTest } from '../engine/flowCore';
 import { walkFlow } from '../engine/flowCore';
+import { resoudreLePrix } from './bourseFlow';
 import { applyEffects } from './combatEffects';
 import { persistCarriersCargo } from './carriers';
 import { avecLaPosition, placeDuHeros } from './compagnies';
@@ -38,13 +41,13 @@ const AMENDE = 480;
 
 interface Montage {
   lots?: CargoLot[]; cale?: CargoLot[]; brass?: number; casier?: Casier; controle?: string | null; presence?: number;
-  loi?: number; entrees?: EntreesDuBanc;
+  loi?: number; suborneur?: boolean; entrees?: EntreesDuBanc;
 }
 /** g1, meneur, et g2, propriétaire d'une charrette aux lots `lots`, en A ; B a un contrôle et un marché, C ni l'un ni l'autre. */
-function monter({ lots = [TAXE], cale, brass = 1000, casier, controle = CONTROLE, presence = 0, loi, entrees = {} }: Montage = {}): Banc {
+function monter({ lots = [TAXE], cale, brass = 1000, casier, controle = CONTROLE, presence = 0, loi, suborneur, entrees = {} }: Montage = {}): Banc {
   const heros = (id: string) => {
     const h = withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros' }), fromBrass(brass), idsDeTest);
-    return { ...h, characteristics: { ...h.characteristics, agilite: 1 }, skills: loi === undefined ? h.skills : [...h.skills, { id: 'savoir', spec: 'loi', characteristic: 'intelligence' as const, advances: loi }] };
+    return { ...h, ...(suborneur ? { talents: [{ talentId: 'suborneur', times: 1 }] } : {}), characteristics: { ...h.characteristics, agilite: 1 }, skills: loi === undefined ? h.skills : [...h.skills, { id: 'savoir', spec: 'loi', characteristic: 'intelligence' as const, advances: loi }] };
   };
   const lieu = (id: typeof A, x: number, plus: object = {}) => ({ id, label: id, pos: { x, y: 0 }, scene: { id: `scene-${id}` }, ...plus });
   const route = (id: string, a: typeof A, b: typeof A) => ({ id, a: { id: a }, b: { id: b }, km: 2, modes: ['pied'], perilDie: 0 });
@@ -168,6 +171,20 @@ describe('la cargaison trouvée', () => {
       expect([vu.invites.length, reste.lots, reste.casier?.gravite]).toEqual([2, [['l', undefined]], undefined]);
       expect(reste.paye).toBe(5 * 12 * (nature === 'interdite' ? 5 : 3));
     }
+  });
+
+  it('au cœur 5e, le Suborneur sait le prix du garde sans Test (CRB 021 l.93)', () => {
+    const { vu, reste } = entrer({ suborneur: true, entrees: { catalogue: composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }) } }, { plaider: false });
+    expect([vu.tests, reste.casier?.gravite, reste.paye]).toEqual([[], undefined, 5 * 12 * 3]);
+  });
+
+  it('payé par le groupe, un pot-de-vin se négocie par son Suborneur, où qu’il marche (LDB 11 l.63)', () => {
+    const du = (qui: 'g1' | 'g2') => {
+      const banc = monter();
+      banc.setState((s) => ({ party: s.party.map((h) => (h.id === qui ? { ...h, talents: [{ talentId: 'suborneur', times: 3 }] } : h)) }));
+      return toBrass(resoudreLePrix(banc.getState(), { montant: { brass: 1000 }, payeur: 'groupe', potDeVin: true }, 'g1').montant);
+    };
+    expect([du('g1'), du('g2')]).toEqual([700, 700]);
   });
 
   it('soudoyer raté, ou son prix refusé, on plaide, une seule fois', () => {

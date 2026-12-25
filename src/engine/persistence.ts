@@ -63,6 +63,7 @@ export const REPORT_DE_COMBATTANT = {
   patron: PERSISTE, // LDB 75 l.11
   gages: PERSISTE, // LDB 75 l.5
   conscience: PERSISTE, // AA 09 l.450-471
+  tirages: PERSISTE, // GMB 36 l.154-209 ; GMI 01 l.38-64
   species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, niveauxPris: PERSISTE, offrandeAuNiveau: PERSISTE,
   offTerrain: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), inert: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
@@ -126,6 +127,7 @@ export const REPORT_DE_COMBATTANT = {
   premiersDeLAube: PERSISTE, // RM 48 l.153
   prieresDeRencontre: { sort: true, entree: {} }, // LDB 41 l.17
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
+  usagesComptes: PERSISTE, // TOS 21 l.23
   dosesDuJour: PERSISTE, // MSRC 04 l.148, l.171, l.241
   dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },

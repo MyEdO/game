@@ -35,7 +35,7 @@ type Coeur = '4e' | '5e';
 type Issue = { success: boolean; sl: number };
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const TALENT_AU_DR: Talent = {
-  id: 'au-dr', type: 'talents', label: 'au-dr', source: { book: 'livre-de-base', page: 1 }, max: 1, test: { matches: [{ skill: { id: 'escalade' } }] },
+  id: 'au-dr', type: 'talents', label: 'au-dr', source: { book: 'livre-de-base', page: 1 }, max: 1, test: { matches: [{ skill: { id: 'escalade' }, donne: 'drParNiveau' }] },
 };
 const TALENT_A_L_AVANTAGE: Talent = { ...TALENT_AU_DR, id: 'a-l-avantage', label: 'a-l-avantage', test: { matches: [{ skill: { id: 'escalade' }, donne: 'avantage' }] } };
 const TALENT_HORS_COMBAT: Talent = { ...TALENT_AU_DR, id: 'hors-combat', label: 'hors-combat', test: { matches: [{ skill: { id: 'escalade' }, when: { kind: 'not', of: { kind: 'roundDeCombat' } } }] } };

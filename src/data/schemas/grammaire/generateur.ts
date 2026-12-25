@@ -77,8 +77,9 @@ const apportDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   prixPct: { label: 'Prix des offres (%)', hint: 'La variation signée du prix des offres, jamais des couchages' },
 }), DU_GENERATEUR);
 
-/** Ce que rend un générateur : un PNJ de carrière (EDO 11 l.17-21), une affaire, ou un établissement de la carte
- *  (`placeServiceSchema`) de la sorte `sorte`, composé dans l'ordre de ses `apports`. */
+/** Ce que rend un générateur : un PNJ de carrière (EDO 11 l.17-21), une affaire, ce qu'un héros garde sur sa fiche sous la
+ *  règle optionnelle `regle`, seul ou `avec` un compagnon, ou un établissement de la carte (`placeServiceSchema`) de la sorte
+ *  `sorte`, composé dans l'ordre de ses `apports`. */
 export const sortieDuGenerateurSchema = z.discriminatedUnion('genre', [
   structureDuDomaine(nommerChamps(z.strictObject({
     genre: z.literal('pnj'),
@@ -86,14 +87,25 @@ export const sortieDuGenerateurSchema = z.discriminatedUnion('genre', [
     carriere: ref(ETAPES_DU_GENERATEUR),
     niveau: lectureDEtape(z.number().int().min(1).max(4)),
     sexe: lectureDEtape(sexeSchema),
+    vues: refs(ETAPES_DU_GENERATEUR).optional(),
   }), {
     genre: { label: 'Sorte' },
     espece: { label: 'Étape de l’espèce', texte: { regime: 'technique' } },
     carriere: { label: 'Étape de la carrière', texte: { regime: 'technique' } },
     niveau: { label: 'Niveau' },
     sexe: { label: 'Sexe' },
+    vues: { label: 'Étapes vues', hint: 'Les étapes dont la fiche du PNJ montre la rangée à tous ; le meneur lit aussi les autres', texte: { regime: 'technique' } },
   }, { label: 'PNJ' }), DU_GENERATEUR),
   structureDuDomaine(nommerChamps(z.strictObject({ genre: z.literal('affaire') }), { genre: { label: 'Sorte' } }, { label: 'Affaire' }), DU_GENERATEUR),
+  structureDuDomaine(nommerChamps(z.strictObject({
+    genre: z.literal('heros'),
+    avec: z.literal(true).optional(),
+    regle: ref('regleOptionnelle'),
+  }), {
+    genre: { label: 'Sorte' },
+    avec: { label: 'Avec un compagnon', hint: 'Le tirage lie le héros à un autre membre du groupe' },
+    regle: { label: 'Règle optionnelle', hint: 'Celle qui offre ce tirage sur la fiche', texte: { regime: 'technique' } },
+  }, { label: 'Héros' }), DU_GENERATEUR),
   structureDuDomaine(nommerChamps(z.strictObject({
     genre: z.literal('etablissement'),
     sorte: ref('serviceDeLieu'),
@@ -118,6 +130,8 @@ const META_DU_TIRAGE = { generateur: { label: 'générateur', texte: { regime: '
 /** Le tirage durable d'un générateur : le dé NATUREL de chacune de ses étapes, dont ses rangées se relisent. */
 export const tirageDuGenerateurSchema = structureDuDomaine(nommerChamps(z.strictObject(champsDuTirage), META_DU_TIRAGE), { raison: 'le tirage qu’un PNJ de scène ou un établissement de la carte garde de son générateur', ticket: 7489 });
 export type TirageDuGenerateur = z.output<typeof tirageDuGenerateurSchema>;
+/** Le tirage qu'un personnage garde sur sa fiche, et le compagnon `avec` qui le partage. GMB 36 l.154-156 */
+export type TirageDePersonnage = TirageDuGenerateur & { avec?: string };
 
 /** Le tirage d'un établissement (`tirageDuGenerateurSchema`), et les étapes dont la personne tirée est partie, engagée
  *  (`avecLeDepart`). */
