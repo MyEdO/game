@@ -175,7 +175,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
   const ALLER_RETOUR: Record<string, () => void> = {
     parseSkillRef: () => {
       const cat = catalogueDuProcessus();
-      // MDG 16 l.301
+      // MDG 16 l.303
       expect(parseSkillRef('Focalisation (Magie des mers de Triton) 74', cat))
         .toEqual({ id: 'focalisation', spec: 'magie-des-mers-de-triton', value: 74 });
       for (const ref of [
@@ -269,7 +269,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       ({ id: 'armure', parLocalisation: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0, ...locs }, ...(matiere ? { matiere } : {}) });
     expect(lire('Armure (Plastron et heaume) 2'), 'pièces de la table, MCLB 02 l.101').toEqual(restreinte({ tete: 2, corps: 2 }, 'metal'));
     expect(lire('Armure (Veste et jambières de cuir) 1'), 'pièces de la table, ADE II 06 l.108').toEqual(restreinte({ brasG: 1, brasD: 1, corps: 1, jambeG: 1, jambeD: 1 }, 'leather'));
-    expect(lire('Armure (Casque, Chemise de mailles, Chausses de mailles) 2'), 'pièces de la table, MSR 09 l.1504').toEqual(restreinte({ tete: 2, corps: 2, jambeG: 2, jambeD: 2 }, 'metal'));
+    expect(lire('Armure (Casque, Chemise de mailles, Chausses de mailles) 2'), 'pièces de la table, MSR 09 l.1505').toEqual(restreinte({ tete: 2, corps: 2, jambeG: 2, jambeD: 2 }, 'metal'));
     expect(lire('Armure (Veste de cuir et cotte de mailles) 2'), 'deux matières, EDOC 10 l.130').toEqual(restreinte({ brasG: 2, brasD: 2, corps: 2 }, 'metal'));
     expect(lire('Armure (Poitrine) 3'), 'Localisations nommées, ACE 05 l.2041').toEqual(restreinte({ corps: 3 }));
     expect(lire('Armure (Corps 2, Bras 4, Tête 2)'), 'Indice par zone, PDT 09 l.52').toEqual(restreinte({ tete: 2, brasG: 4, brasD: 4, corps: 2 }));

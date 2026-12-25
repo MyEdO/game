@@ -308,7 +308,7 @@ flèches, Forgeron, Maçon, Maréchale-ferrant, Mineur, Scribe
 ### Musicien (Dex) — Avancée, Groupée
 **LDB :** Clavecin, Cor, Cornemuse, Luth, Violon
 (LDB 09 l.370)
-**AA :** Musicien (Flûte), Musicien (Tambour) (AA 2 l.237, l.469)
+**AA :** Musicien (Flûte), Musicien (Tambour) (AA 2 l.237, l.471)
 
 ### Projectiles (Ct) — Avancée, Groupée
 **LDB :** Arbalète, Arc, Entraves, Explosifs, Fronde, Ingénierie, Lancer, Poudre noire
@@ -320,7 +320,7 @@ Catapulte = groupe Catapulte exclusif.
 ### Représentation (Ag) — Avancée, Groupée
 **LDB :** Acrobaties, Cracheur de feu, Danser, Funambule, Jonglage, Mime, Pitreries
 (LDB 09 l.465)
-**AA :** Représentation (Parade) — défilé militaire (AA 2 l.469)
+**AA :** Représentation (Parade) — défilé militaire (AA 2 l.471)
 
 ### Savoir (Int) — Avancée, Groupée
 **LDB :** Géologie, Héraldique, Histoire, Ingénierie, Loi, Magick, Métallurgie, Science, Théologie
@@ -330,7 +330,7 @@ Géographie, Guerre, Herbes (cité LDB 09 l.565), Ingénierie, Loi, Magie, Nécr
 Remèdes, Théologie
 **ADE II :** Savoir (Magie) pour fabriquer des objets magiques (ADE II 4 l.94, l.98, l.104)
 **LDB (au choix d'une Carrière) :** « Savoir (Magie) ou tout autre exemple similaire » (LDB 08 l.140), après Géographie et Folklore
-**MDG (profils de PNJ) :** Guerre, Histoire, Ingénierie, Navigation, Politique, Religion (MDG 16 l.358, l.401,
+**MDG (profils de PNJ) :** Guerre, Histoire, Ingénierie, Navigation, Politique, Religion (MDG 16 l.360, l.403,
 l.460, l.495)
 **Campagne :** Savoir (Ostland), profils des Ostlanders impériaux (EERC 052 l.19 ; EERC 053 l.17 ; EERC 054 l.15)
 

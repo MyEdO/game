@@ -9,6 +9,8 @@ Perché sur une falaise de 60 mètres de haut, le château Wittgenstein surplomb
 
 La basse lice accueille le cantonnement des gardes, ainsi qu'une foule de mendiants mutants. La porte principale (Zone 2) s'ouvre dans le rempart sud. De là, une route mène au village. Au sud-est du château se trouve un recoin dans l'angle mort des postes de garde. Pour les aventuriers, c'est l'endroit idéal pour faire entrer leurs alliés hors-la-loi en leur jetant une corde. La tour de garde est protégée par une porte extérieure (Zone 3) du rempart nord de la basse lice.
 
+La haute lice est protégée par une porte intérieure (Zone 4) s'ouvrant dans le rempart sud. Cette partie du château accueille la famille Wittgenstein, et ne compte généralement aucun garde : dame Margritte a ses propres méthodes pour s'occuper des intrus qui arrivent jusque-là ! Presque tous les murs de la haute lice surplombent le précipice de la falaise, et les autres sont visibles depuis au moins une fenêtre. Il est donc quasiment impossible pour les hors-la-loi d'entrer en les escaladant.
+
 Les oubliettes se situent sous la haute lice. Un escalier en spirale extrêmement raide mène à la porte fluviale. La famille l'ignore, mais un tunnel rempli d'eau relie le fleuve et les cavernes sous la basse lice. Ces cavernes (accessibles depuis l'entrée décrite par Sigrid) permettent aussi d'accéder à un escalier secret qui conduit à l'une des dépendances en ruine de la basse lice.
 
 Il y a vingt-cinq gardes en tout. Les dix-huit mendiants qui vivent dans les ruines de la basse lice ne se battront pas. Les différents domestiques ne sont pas armés, mais ils peuvent utiliser des armes improvisées et se défendront s'ils sont attaqués. Des informations sur les PNJ majeurs (dont les membres de la famille) se trouvent dans la description de la zone où ils se trouvent.
@@ -698,7 +700,6 @@ Comme le potager, le charnier peut être trop facile à éviter pour les joueurs
 
 <span id="page-102-0" data-folio="103"></span>
 
-
 ### **LA TOUR SOMBRE**
 
 Suite à une horrible mutation, Ludwig von Wittgenstein, le mari de dame Ingrid, a fait le choix de vivre seul dans cette tour sombre et lugubre. Les marches devant l'entrée de la tour sont en mauvais état, et la peinture sur la porte est craquelée. Si quelqu'un utilise l'imposant heurtoir en cuivre qui orne la porte, un bruit métallique et creux résonnera dans toute la tour, et de la poussière et des petits cailloux tomberont depuis la corniche au-dessus du palier. C'est la seule réponse que ce geste recevra.
@@ -788,6 +789,8 @@ Les corps qui jonchent le sol sont ceux d'une bonne dizaine d'hommes et de femme
 Les fidèles ne remarquent même pas les aventuriers lorsqu'ils se frayent un chemin à travers le temple parsemé de corps contorsionnés étendus à terre. Si on leur pose des questions, ils ne font rien d'autre que glousser, dire des obscénités, offrir un vin à l'odeur suspecte ou inviter les Personnages à danser avec eux. La seule manière d'en tirer quelque chose est de les forcer à sortir prendre l'air, les secouer et leur donner quelques claques, puis attendre que les effets de l'encens se dissipent. Vous ne trouverez pas de profil pour les fidèles puisqu'ils ne peuvent pas influer le cours du scénario.
 
 Quand les aventuriers se dirigent vers l'autel, tout Personnage qui possède le Talent Sixième sens, Perception de la magie ou Harmonisation aethyrique aura un mauvais pressentiment. L'autel, comme le reste du temple, était autrefois dédié au culte de Sigmar, mais il a été profané puis consacré à Slaanesh. En s'approchant de cet autel, les aventuriers remarqueront qu'un bas-relief situé à l'avant a été abîmé et qu'il montrait autrefois Sigmar tenant son marteau, bien qu'il soit difficile de discerner avec certitude ce qu'il tient désormais dans sa main.
+
+La statue derrière l'autel profané est faite de bois et s'élève à plus de trois mètres cinquante. Elle représente un humanoïde svelte dont le côté gauche semble mâle, et le droit femelle. Deux paires de cornes transpercent la cascade de sa longue chevelure et le tout dégage une sorte de beauté perverse hors de ce monde et légèrement dérangeante. Tous personnage réussissant un Test de **Savoir (Théologie ou Chaos) Facile (+40)** saura dire qu'il s'agit d'une représentation du dieu du Chaos Slaanesh.
 
 <span id="page-105-0" data-folio="106"></span>
 Dès que quelqu'un pose un pied sur l'estrade, un cri perçant déchire l'air et une silhouette se rue par-dessus la statue, exécute un double saut périlleux et atterrit dans une posture d'attaque devant l'autel. Cette créature n'est nulle autre qu'une démonette de Slaanesh, un démon mineur.
@@ -1208,8 +1211,6 @@ Une grande plateforme de bois attire l'œil immédiatement. Des colonnes de fer 
 Lorsque les aventuriers entrent dans cette pièce, l'orage (voir *Passer à l'action*, p. 85) est à son apogée. Des arcs électriques se forment au-dessus de leurs têtes et la pièce est inondée d'une lumière aveuglante. La pluie se déverse par le plafond ouvert et des gouttes se retrouvent projetées contre des équipements lumineux, tandis que le contenu coloré des tubes de verre émet des pulsations irrégulières. Le cerf-volant est visible à travers l'ouverture du toit, et dame Margritte tire sur les cordes qui surélèvent la plateforme.
 
 Les aventuriers absorbent toutes ces informations d'un coup à leur arrivée. Avant qu'ils ne puissent agir, un éclair aveuglant et assourdissant frappe le cerf-volant.
-
-
 
 Les colonnes de métal tremblent sous l'impulsion électrique et une horrible odeur de chair brûlée emplit l'air alors que dame Margritte fait petit à petit redescendre la table. La table tremble et chancelle, et un gémissement transperce le vacarme de l'orage.
 
