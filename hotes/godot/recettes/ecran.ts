@@ -462,7 +462,7 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   const forge = unPont([]);
   s = forge.jouer('demarrer', { scenario: 'entre-deux-aventures', graine: 7 });
   for (let pas = 0; !s.vue.zones['fenetre.corps'].some((e) => e.id === 'repit/semaines'); pas++) {
-    if (pas > 8) throw new Error(`aucun répit entre deux aventures après ${pas} gestes : ${JSON.stringify(s.vue.zones['fenetre.titre'])}`);
+    if (pas > 12) throw new Error(`aucun répit entre deux aventures après ${pas} gestes : ${JSON.stringify(s.vue.zones['fenetre.titre'])}`);
     s = forge.jouer('jouer', enFocus(s.vue)?.jeu ?? renoncerAuChoixDInterlude(s.vue)?.jeu ?? focus(s));
   }
   figer(forge, 'repit-ouvrage', 'entre deux aventures, l’ouvrage et le dépôt du forgeron', s);

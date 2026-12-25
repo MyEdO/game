@@ -182,7 +182,6 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/scenes/test-scenarios/21-chute-du-greement.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/scenes/test-scenarios/embleme-au-combat.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/scenes/test-scenarios/entrainement.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
-  ['src/scenes/test-scenarios/entre-deux-aventures.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/scenes/test-scenarios/familiers.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/scenes/test-scenarios/marche-equipement.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],
   ['src/scenes/test-scenarios/teinte-au-combat.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['createHero'] } }],

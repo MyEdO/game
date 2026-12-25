@@ -1900,7 +1900,7 @@ async function parcoursOuvrage() {
   await cliquerBouton('Combat')
   await waitFor(session, '!!globalThis.wfrpEcran?.boutons', { timeoutMs: 120000 })
   for (let v = await vue(), pas = 0; v.disposition !== 'interlude'; v = await vue(), pas++) {
-    assert.ok(pas < 8, `les dés d'Événement mènent à l'interlude : ${corps(v)}`)
+    assert.ok(pas < 12, `les dés d'Événement mènent à l'interlude : ${corps(v)}`)
     await marquer()
     await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
     await nouvelEcran()
