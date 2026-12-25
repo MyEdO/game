@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { ecrireLeTexte, lesChaines, lireDictionnaire, lireLeTexte, lireTableau, quiComprime, retirerLaCle, type Stockage } from './stockage';
 import { stockageEnMemoire, stockageQuiLeve } from './stockage.testkit';
 
@@ -12,6 +12,20 @@ describe('quiComprime — les textes longs gardés comprimés (MyEdO/game#7716)'
     expect(ecrireLeTexte(s, 'k', long)).toBe(false);
     expect(ecrireLeTexte(quiComprime(s), 'k', long)).toBe(true);
     expect(lireLeTexte(quiComprime(s), 'k')).toBe(long);
+  });
+
+  it('relit sans le décomprimer le dernier texte écrit, tant que le stockage le garde (MyEdO/game#5982)', () => {
+    const s = stockageEnMemoire(), c = quiComprime(s)!;
+    const lireBase64 = vi.spyOn(globalThis, 'atob');
+    expect(ecrireLeTexte(c, 'k', long)).toBe(true);
+    expect(c.getItem('k')).toBe(long);
+    expect(lireBase64).not.toHaveBeenCalled();
+    quiComprime(s)!.setItem('k', long + long);
+    expect(c.getItem('k')).toBe(long + long);
+    expect(lireBase64).toHaveBeenCalledOnce();
+    lireBase64.mockRestore();
+    s.removeItem('k');
+    expect(c.getItem('k')).toBeNull();
   });
 
   it('garde un texte court tel quel, rend `null` sans texte, et retire', () => {
