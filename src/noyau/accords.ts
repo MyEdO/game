@@ -176,7 +176,8 @@ const ennemies = (s: EnJeu, p: PartieDAccord): Id<'faction'>[] => {
 function empechement(s: EnJeu, { nature, entre, de }: Proposition): RaisonDuRefus | null {
   const { dit, cran, troupes, redevable, loue, mariage, fief } = natureDe(s, { nature });
   const [debiteur, creancier] = entre;
-  if (!dit[de === 0 ? 'premiere' : 'seconde'] || (loue && !('faction' in debiteur && 'compagnie' in creancier))) return { motif: 'neSeDemandePas' };
+  const deFactionACompagnie = 'faction' in debiteur && 'compagnie' in creancier, deCompagnieAFaction = 'compagnie' in debiteur && 'faction' in creancier;
+  if (!dit[de === 0 ? 'premiere' : 'seconde'] || (loue && !deFactionACompagnie) || (fief && !deCompagnieAFaction)) return { motif: 'neSeDemandePas' };
   if (entre.some((p) => 'faction' in p && !(mariage || fief ? traite(s, p.faction.id) === 'mariages' : traite(s, p.faction.id)))) return { motif: 'neTraitePas' };
   const loi = entre.map((p) => devantLaLoi(s, p));
   if (loi.includes('justice') && loi.includes('horsLaLoi')) return { motif: 'horsLaLoi' };

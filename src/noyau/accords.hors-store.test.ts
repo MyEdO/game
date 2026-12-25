@@ -150,7 +150,7 @@ describe('la garde d’un lieu', () => {
   it('ne se demande pas ; la maison qui la propose remet à qui l’accepte son lieu le moins gardé, que ses soldats quittent', () => {
     const o = confier();
     fermer(o, () => {
-      expect([refusDe(o, GUILDE, 'serment'), faire(o, GUILDE, 'accepter')]).toEqual(['neSeDemandePas', 'appliquee']);
+      expect([refusDe(o, GUILDE, 'serment'), refusDe(o, GUILDE, 'serment', false), faire(o, GUILDE, 'accepter')]).toEqual(['neSeDemandePas', 'neSeDemandePas', 'appliquee']);
       expect([etat(o).compagnies.find((c) => c.id === groupeDe(o))?.faction, cran(o, GUILDE), suites(o)]).toEqual([GUILDE, 'allie', ['conclu', 'fief']]);
       expect([tenantEn(o, C), auLieu(o, C, 'garnison'), auLieu(o, B)]).toEqual([{ compagnie: { id: groupeDe(o) } }, 0, 7]);
     });
