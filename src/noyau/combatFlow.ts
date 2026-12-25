@@ -1089,6 +1089,7 @@ import {
   resolveDistraire,
   resolveBattement,
   type AttackOption,
+  ciblesDeManoeuvre,
   refusDeCibleDeManoeuvre,
 } from './combatManeuvers';
 import type { ArgumentsDuReglage } from './reglagesDuJet';
@@ -2064,12 +2065,15 @@ export function resolveDualSecond(
 
 /** Cibles de la 2ᵉ frappe du Maniement de deux armes : aucune si l'arme secondaire ne peut plus frapper
  *  (`refusDeLArmeSansCible`, munition dépensée par la 1ʳᵉ frappe), sinon les adversaires actifs qu'elle atteint
- *  (`previewAttack` : Allonge, ou portée et Ligne de Vue du tir). Sans position connue → non filtré sur la
- *  distance. LDB 10 l.773 ; LDB 13 l.114 */
-function dualStrikeTargets(get: Get<JeuAvecCatalogue>, attacker: Combatant, offWeapon: Weapon): Combatant[] {
+ *  (`previewAttack` : Allonge, ou portée et Ligne de Vue du tir), hors celles que le dieu d'un attaquant conduit par la
+ *  machine protège (`enfreint`). Sans position connue → non filtré sur la distance. LDB 10 l.773 ; LDB 13 l.114 ;
+ *  LDB 40 l.25-31 */
+function dualStrikeTargets(get: Get<Jeu & JeuAvecCatalogue>, attacker: Combatant, offWeapon: Weapon): Combatant[] {
   if (refusDeLArmeSansCible(get, attacker, offWeapon)) return [];
+  const cat = catalogueDu(get());
   return (get().battle?.combatants ?? []).filter((c) => {
-    if (campOf(c) === campOf(attacker) || isOutOfAction(c, catalogueDu(get()))) return false;
+    if (campOf(c) === campOf(attacker) || isOutOfAction(c, cat)) return false;
+    if (aiDriven(get(), attacker) && enfreint(attacker, atteintsDuCoup(get, attacker, c, offWeapon).map(agressionDe), get().gameTime, cat)) return false;
     if (!attacker.pos || !c.pos) return true;
     const p = previewAttack(get, attacker, c, undefined, { weaponUid: offWeapon.uid });
     return p.inRange && !p.blocked;
@@ -4815,7 +4819,7 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
         const passe = frappePassiveChoisie(get, attacker, target, q)
           ? franchirLaPorte(get, set, target, [agressionDe(attacker)], coup) : sansChoix('frappePassive');
         if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, target, coup, passe) === MAIN_RENDUE;
-        if (riposteDeclaree(attacker, target, q, get().catalogue)) return jouerLaFrappePassive(get, set, passe, attacker, target, q, suivant, { id: 'riposte' });
+        if (riposteDeclaree(get, attacker, target, q)) return jouerLaFrappePassive(get, set, passe, attacker, target, q, suivant, { id: 'riposte' });
         if (reactionDeBouclierEnDegats(get, set, attacker, target, q))
           return jouerLaFrappePassive(get, set, passe, attacker, target, q, suivant, { id: 'reactionDeBouclier' });
         if (proposerLEcart(get, set, attacker, target, q, suivant)) return true;
@@ -4866,8 +4870,9 @@ function ciblesDeLaVolee(get: Get, attacker: Combatant, principale: Combatant, r
 /**
  * LE TEMPS `volee` de l'après-coup : le tir d'une arme à volée ouvre le dé du nombre de ses projectiles, dont il est le
  * premier ; chacun des suivants est un coup entier, dont l'enchaînement rejoue ce temps. Le tireur tenu par un siège
- * humain désigne la cible de chacun quand il a le choix ; la principale, sinon la plus proche d'elle, à défaut.
- * `undefined` quand il n'y a rien à jouer ; sinon, comme `jouerLApresCoup`. ADE II 04 l.287
+ * humain désigne la cible de chacun quand il a le choix ; à défaut la principale, sinon la plus proche d'elle, celles que
+ * son dieu protège (`enfreint`) après les autres. La machine n'en détourne aucun sur une cible protégée.
+ * `undefined` quand il n'y a rien à jouer ; sinon, comme `jouerLApresCoup`. ADE II 04 l.287 ; LDB 40 l.25-31
  */
 function jouerLaVolee(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup): boolean | undefined {
   const cat = get().catalogue;
@@ -4882,21 +4887,30 @@ function jouerLaVolee(get: Get, set: SetFn, attacker: Combatant, target: Combata
     return true;
   }
   if (q.suite.volee.restantes <= 0) return undefined;
-  const cibles = ciblesDeLaVolee(get, attacker, target, volee.rayonMeters);
+  const cibles = ciblesDeLaVolee(get, attacker, target, volee.rayonMeters).filter((c) => !q.suite.volee!.epargnees?.includes(c.id));
   if (!cibles.length) return undefined;
-  if (cibles.length === 1 || !tenuParUnHumain(get(), attacker.id)) return tirerDeLaVolee(get, set, attacker, cibles[0], reprise);
+  const permise = cibles.find((c) => !enfreint(attacker, atteintsDuCoup(get, attacker, c, q.weapon).map(agressionDe), get().gameTime, cat));
+  if (!tenuParUnHumain(get(), attacker.id)) {
+    const visee = permise ?? cibles.find((c) => c.id === target.id);
+    return visee && tirerDeLaVolee(get, set, attacker, visee, reprise);
+  }
+  if (cibles.length === 1) return tirerDeLaVolee(get, set, attacker, cibles[0], reprise);
   pushChoice(set, (index) => ({
     id: `cibleDeLaVolee-${attacker.id}-${index}`, kind: 'cibleDeLaVolee', actorId: attacker.id, icon: 'action/attaquer',
     label: tr('step.cibleDeLaVolee', { restantes: q.suite.volee!.restantes }),
     options: cibles.map((c) => ({ key: c.id, label: nomDe(c) })),
-    defaultChoice: cibles[0].id,
+    defaultChoice: (permise ?? cibles[0]).id,
     meta: { differeLaSuite: true, volee: reprise },
   }));
   return true;
 }
 
-/** Le reste de la volée `q`, son projectile suivant tiré ou perdu. */
-const voleeEntamee = (q: QueueDuCoup): QueueDuCoup => ({ ...q, suite: { ...q.suite, volee: { restantes: (q.suite.volee?.restantes ?? 0) - 1 } } });
+/** Le reste de la volée `q`, son projectile suivant tiré, ou perdu pour la cible `epargnee`, qu'aucun autre ne vise plus. */
+const voleeEntamee = (q: QueueDuCoup, epargnee?: string): QueueDuCoup => {
+  const { restantes = 0, epargnees = [] } = q.suite.volee ?? {};
+  const toutes = epargnee === undefined ? epargnees : [...epargnees, epargnee];
+  return { ...q, suite: { ...q.suite, volee: { restantes: restantes - 1, ...(toutes.length ? { epargnees: toutes } : {}) } } };
+};
 
 /** Résout sur `cible` le projectile suivant de la volée `q`, à l'arme du tir, sauf s'il attend un choix ou un Test
  *  (`franchirLaPorte`) ; les autres le suivent. ADE II 04 l.287 ; LDB 40 l.29-31 */
@@ -5015,10 +5029,12 @@ function reactionDeBouclierEnDegats(get: Get, set: SetFn, attacker: Combatant, t
   return !!r && applyShieldReaction(get, set, target, attacker, r.reaction, r.bouclier, r.gagnee);
 }
 
-/** La réaction de Porte-bouclier déclarée sur ce coup, son bouclier et le sort de la défense. AA 13 l.84 ; CRB 021 l.592 */
+/** La réaction de Porte-bouclier déclarée sur ce coup, son bouclier et le sort de la défense ; la machine n'en prend pas les
+ *  Dégâts contre qui le dieu du défenseur protège (`enfreint`). AA 13 l.84 ; CRB 021 l.592 ; LDB 40 l.25-31 */
 function reactionDeBouclierDeclaree(get: Get, attacker: Combatant, target: Combatant, q: QueueDuCoup): { reaction: ReactionDeBouclier; bouclier: Weapon; gagnee: boolean } | undefined {
   const cat = get().catalogue;
-  const reaction = q.suite.reaction ?? (defenseSurfaced(get(), target) ? undefined : reactionsDuBouclier(cat)[0]);
+  const reaction = q.suite.reaction ?? (defenseSurfaced(get(), target) ? undefined
+    : reactionsDuBouclier(cat).find((r) => r !== 'degats' || !enfreint(target, [agressionDe(attacker)], get().gameTime, cat)));
   const bouclier = bouclierDeLaDefense(target, q.res.parryWeapon, cat);
   return reaction && bouclier ? { reaction, bouclier, gagnee: defenseGagneeEnMelee(attacker, target, q.weapon, q.res, cat) } : undefined;
 }
@@ -5027,21 +5043,23 @@ function reactionDeBouclierDeclaree(get: Get, attacker: Combatant, target: Comba
  *  Porte-bouclier en Dégâts ? LDB 10 l.1037 ; AA 13 l.84 ; CRB 021 l.592 */
 function frappePassiveChoisie(get: Get, attacker: Combatant, target: Combatant, q: QueueDuCoup): boolean {
   const cat = get().catalogue;
-  if (riposteDeclaree(attacker, target, q, cat)) return !!contreSurDefenseGagnee(target, q.res.parryWeapon, cat)?.choisie;
+  if (riposteDeclaree(get, attacker, target, q)) return !!contreSurDefenseGagnee(target, q.res.parryWeapon, cat)?.choisie;
   const r = reactionDeBouclierDeclaree(get, attacker, target, q);
   return r?.reaction === 'degats' && coutDeLaReactionDue(get, target, r.reaction, r.bouclier, r.gagnee) > 0;
 }
 
 /** La frappe passive du défenseur est-elle due sur ce coup ? Test opposé de défense GAGNÉ en mêlée, plafond
- *  du Round non atteint, déclarée quand le porteur la choisit. LDB 10 l.1032, l.1037 ; LDB 85 l.71 ;
- *  LDB 13 l.123 ; #1595 c.6237601266. */
-function riposteDeclaree(attacker: Combatant, target: Combatant, q: QueueDuCoup, cat: Catalogue): boolean {
+ *  du Round non atteint, déclarée quand le porteur la choisit ; la machine n'en choisit aucune contre qui le dieu du
+ *  défenseur protège (`enfreint`). LDB 10 l.1032, l.1037 ; LDB 85 l.71 ; LDB 13 l.123 ; LDB 40 l.25-31 ;
+ *  #1595 c.6237601266. */
+function riposteDeclaree(get: Get, attacker: Combatant, target: Combatant, q: QueueDuCoup): boolean {
+  const cat = get().catalogue;
   const { res } = q;
   if (!defenseGagneeEnMelee(attacker, target, q.weapon, res, cat)) return false;
   const contre = contreSurDefenseGagnee(target, res.parryWeapon, cat);
   if (!contre) return false;
   if (contresEpuisees(target, contre) != null) return false;
-  return !contre.choisie || q.suite.riposte !== false;
+  return !contre.choisie || (q.suite.riposte !== false && !(aiDriven(get(), target) && enfreint(target, [agressionDe(attacker)], get().gameTime, cat)));
 }
 
 /** Le Test opposé de défense est-il GAGNÉ en mêlée, les deux camps encore en état de frapper et d'être
@@ -5199,7 +5217,8 @@ function alliesAtRange(resolveTrapping: TrappingResolver, scene: Scene | null, b
 
 /**
  * Tir rapide de l'IA, `LDB 11 l.97-103`. Boucle reprenable (#997) : suite `enchainement: 'tirRapide'`
- * (patron `runCleaveChain`), `faits` = tireurs déjà passés. Rend `true` quand un tir tient la main.
+ * (patron `runCleaveChain`), `faits` = tireurs déjà passés. Nul ne tire sur qui son dieu protège (`enfreint`,
+ * LDB 40 l.25-31). Rend `true` quand un tir tient la main.
  */
 export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boolean {
   const battle = get().battle;
@@ -5227,7 +5246,7 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
       .map((f) => ({ f, weapon: firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, f, undefined, battle.combatants, undefined, undefined, get().catalogue) }))
       .filter((x) => x.weapon.type === 'distance' && inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, x.f, x.weapon, get().catalogue))
       .sort((a, b) => distanceDeCombat(get().scene, shooter, a.f, get().catalogue) - distanceDeCombat(get().scene, shooter, b.f, get().catalogue))
-      .find((x) => cibleDegagee(scene, shooter.pos!, x.f, voit, get().catalogue))?.f;
+      .find((x) => !enfreint(shooter, atteintsDuCoup(get, shooter, x.f, x.weapon).map(agressionDe), get().gameTime, cat) && cibleDegagee(scene, shooter.pos!, x.f, voit, cat))?.f;
     if (!t0) continue;
     const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, t0, undefined, battle.combatants, undefined, undefined, get().catalogue);
     const main = attackHandGate(shooter, weapon.uid);
@@ -6028,10 +6047,10 @@ export function testerLaMain(get: Get, set: SetFn, porteur: Combatant, main: Mai
   }, cat));
 }
 
-/** Joue le Test qui retient le coup `coup` : un coup déclaré ouvre sa fenêtre ; celui d'une séquence de combat en cours y
- *  pousse son étape ; les autres l'ouvrent seule (`ouvrirLEtape`). */
+/** Joue le Test qui retient le coup `coup` : celui d'une séquence de combat en cours y pousse son étape, devant l'offre que
+ *  prend un coup déclaré ; les autres l'ouvrent seule (`ouvrirLEtape`). */
 function jouerAvantLeCoup(get: Get, set: SetFn, coup: CoupRetenu, etape: () => BuiltCascadeStep | undefined): void {
-  if (coup.mode !== 'declaration' && purposeDeLaCascadeEnCours(get()) === 'combat') return pushStep(set, etape, 'combat');
+  if (purposeDeLaCascadeEnCours(get()) === 'combat') return pushStep(set, etape, 'combat', coup.mode === 'declaration' ? { avantLeCurseur: true } : {});
   const st = etape();
   if (st) ouvrirLEtape(get, set, st, garanti(st.label, st.id, 'titre du Test'));
 }
@@ -6061,7 +6080,7 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
     }
     case 'volee': {
       const cible = inBattleId(garanti(get().battle, acteur.id, 'combat de la volée'), coup.cibleId);
-      return (passe && cible ? tirerDeLaVolee(get, set, acteur, cible, coup.queue) : jouerLApresCoup(get, set, voleeEntamee(coup.queue))) ? MAIN_RENDUE : undefined;
+      return (passe && cible ? tirerDeLaVolee(get, set, acteur, cible, coup.queue) : jouerLApresCoup(get, set, voleeEntamee(coup.queue, coup.cibleId))) ? MAIN_RENDUE : undefined;
     }
     case 'gratuite':
       return passe ? applyTalentFreeAttack(get, set, acteur, coup.op, coup.fa, coup.source) : undefined;
@@ -6082,6 +6101,12 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
  *  l'étape passe à ce qu'il ouvre ; sinon elle se joue au commit de l'étape. LDB 41 l.76, l.142 ; AA 07 l.117 */
 export function denouerLeCoupRetenu(get: Get, set: SetFn, step: CascadeStep, acteur: Combatant, passe: boolean): { suite?: Suite } {
   const signal = rendreLeCoup(get, set, acteur, garanti(step.meta?.coupRetenu, step.id, 'coup retenu'), passe);
+  return confierLaSuiteDeLEtape(set, step, signal);
+}
+
+/** La suite confiée à l'étape `step`, quand ce que son applier ouvre tient la main (`signal`) : elle passe à ce qu'il a
+ *  ouvert ; sinon elle se joue au commit de l'étape. */
+export function confierLaSuiteDeLEtape(set: SetFn, step: CascadeStep, signal: SignalDeSuite): { suite?: Suite } {
   const suite = step.meta?.apresSuite ?? [];
   if (signal !== MAIN_RENDUE || !suite.length) return {};
   confierLaSuite(set, suite);
@@ -6597,7 +6622,8 @@ function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, target: C
 
 /** L'attaque d'Arme GRATUITE « disponible » (`grantFreeAttack {when:'available'}`, la Frénésie, LDB 21 l.33) d'un
  *  combattant que l'IA conduit (`aiDriven`), par le GESTE du joueur (#5042) : l'offre de l'arme tenue, sans coût
- *  d'Action (`availableAttacks`), cliquée sur un adversaire au contact ; le joueur la joue lui-même.
+ *  d'Action (`availableAttacks`), cliquée sur un adversaire au contact que son dieu ne protège pas (`enfreint`,
+ *  LDB 40 l.25-31) ; le joueur la joue lui-même.
  *
  *  REND SA SUSPENSION (#1852) : une frappe qui ouvre une fenêtre ARRÊTE la file — une attaque gratuite est un
  *  Test d'attaque COMPLET (LDB 85 l.41-43), résolu entièrement avant que la suivante soit déclarée. */
@@ -6606,7 +6632,8 @@ export function aiAvailableFreeAttack(get: Get, actor: Combatant): boolean {
   const battle = get().battle;
   if (!battle || battle.over || !actor.pos) return false;
   const target = battle.combatants.find(
-    (t) => campOf(t) !== campOf(actor) && !isOutOfAction(t, get().catalogue) && !!t.pos && auContact(get().scene, actor, t, get().catalogue),
+    (t) => campOf(t) !== campOf(actor) && !isOutOfAction(t, get().catalogue) && !!t.pos && auContact(get().scene, actor, t, get().catalogue)
+      && !enfreint(actor, [agressionDe(t)], get().gameTime, get().catalogue),
   );
   if (!target) return false;
   jouerSousLePiloteIA(get, actor, () => jouerLOffre(get, offreDuGeste(get, actor, undefined), target), target.id);
@@ -6726,12 +6753,13 @@ function direLeGeste(get: Get, set: SetFn, acteur: Combatant, entite: EffectSour
  *  (`applyTriggeredEffects`). Chaque Flow est JOUÉ ENTIER par `runCombatFlow` (nœud `choix`/`test`
  *  cadence-aware, `effet`/`grantFreeAttack` qui ouvre la frappe), aux cibles de la MÊME enveloppe que le bus
  *  (`ciblesDeLEffet`). `ctx` = le contexte de l'événement (arme de la touche, type d'attaque). Vaut héros
- *  ET IA. Rend le nombre de Flows joués ; la file s'arrête à la première défense ouverte. LDB 10 l.500. */
+ *  ET IA, qui n'en joue aucun contre qui le dieu d'`actor` protège (`enfreint`). Rend le nombre de Flows joués ; la file
+ *  s'arrête à la première défense ouverte. LDB 10 l.500 ; LDB 40 l.25-31. */
 export function resolveFreeAttacks(
   get: Get, set: SetFn, actor: Combatant, trigger: DeclencheurDAttaqueGratuite, victim: Combatant | undefined,
   ctx: Pick<TriggerCtx, 'weapon' | 'attackType' | 'conditionName' | 'origine'> = {},
 ): number {
-  if (!victim) return 0;
+  if (!victim || (aiDriven(get(), actor) && enfreint(actor, [agressionDe(victim)], get().gameTime, get().catalogue))) return 0;
   let joues = 0;
   for (const src of freeAttackSourcesOf(actor, objetDuNarratif(get().campaignNarratif, get().catalogue), ctx.weapon, get().catalogue)) {
     for (const declare of src.effects) {
@@ -6787,18 +6815,15 @@ export function applyFreeAttackEffects(get: Get, set: SetFn, attacker: Combatant
   // (Venin = `effects` du trait `Venin`, appliqué par le `fireTriggers('onHit')` d'`applyAttackResult`.)
 }
 
-/** Cible d'une attaque gratuite : adversaire adjacent actif, valide pour `kind` (`freeAttackTargetOk`). */
-function freeAttackTarget(scene: Scene | null, battle: BattleState, c: Combatant, kind: AttackKind, cat: Catalogue): Combatant | undefined {
-  return battle.combatants.find((t) => campOf(t) !== campOf(c) && !isOutOfAction(t, cat) && !!t.pos && !!c.pos && auContact(scene, c, t, cat) && freeAttackTargetOk(scene, battle, c, kind, t, cat));
-}
-
-/** La cible du geste qui joue l'offre gratuite `offre` de `c` : un adversaire valide au contact (`freeAttackTarget`) ;
+/** La cible du geste qui joue l'offre gratuite `offre` de `c` : un adversaire valide au contact (`freeAttackTargetOk`) ;
  *  pour une manœuvre de zone ou à distance, l'adversaire le plus proche qu'elle atteint (`refusDeCibleDeManoeuvre`), celui que
- *  vise `resolveManeuver` sans clic. */
-function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, c: Combatant, offre: AttackOption, cat: Catalogue): Combatant | undefined {
-  if (offre.targeting !== 'zone') return freeAttackTarget(scene, battle, c, offre.kind!, cat);
-  const foes = battle.combatants.filter((t) => campOf(t) !== campOf(c) && !isOutOfAction(t, cat) && !!t.pos && Number.isFinite(distanceDeContact(scene, c, t, cat))
-    && !(offre.def && refusDeCibleDeManoeuvre(scene, battle, c, offre.def, t, cat)));
+ *  vise `resolveManeuver` sans clic. Aucune dont le coup atteindrait qui le dieu de `c` protège (`enfreint`). LDB 40 l.25-31 */
+function cibleDeLaGratuite(get: Get, battle: BattleState, c: Combatant, offre: AttackOption): Combatant | undefined {
+  const { scene, gameTime, catalogue: cat } = get();
+  const adversaires = battle.combatants.filter((t) => campOf(t) !== campOf(c) && !isOutOfAction(t, cat) && !!t.pos
+    && !enfreint(c, (offre.def ? ciblesDeManoeuvre(scene, battle, c, offre.def, t, cat).affected : [t]).map(agressionDe), gameTime, cat));
+  if (offre.targeting !== 'zone') return adversaires.find((t) => !!c.pos && auContact(scene, c, t, cat) && freeAttackTargetOk(scene, battle, c, offre.kind!, t, cat));
+  const foes = adversaires.filter((t) => Number.isFinite(distanceDeContact(scene, c, t, cat)) && !(offre.def && refusDeCibleDeManoeuvre(scene, battle, c, offre.def, t, cat)));
   return foes.reduce<Combatant | undefined>((p, t) => (!p || distanceDeContact(scene, c, t, cat) < distanceDeContact(scene, c, p, cat) ? t : p), undefined);
 }
 
@@ -6852,14 +6877,15 @@ function entrainerLaProie(get: Get, set: SetFn, attacker: Combatant, tgt: Combat
 }
 
 /** Les suites d'une touche de la Langue, dans l'ordre de préférence de l'IA : l'Attaque gratuite de l'arme du Trait Arme
- *  quand la créature atteint la cible au contact, conserver la cible enroulée, la laisser partir.
- *  LDB 85 l.213 ; LDB 85 l.33 ; CRB 115 l.328 */
+ *  quand la créature atteint la cible au contact et, conduite par l'IA, que son dieu ne la protège pas (`enfreint`),
+ *  conserver la cible enroulée, la laisser partir. LDB 85 l.213 ; LDB 85 l.33 ; CRB 115 l.328 ; LDB 40 l.25-31 */
 const SUITES_DE_LA_LANGUE = ['frapper', 'garder', 'relacher'] as const;
 type SuiteDeLaLangue = typeof SUITES_DE_LA_LANGUE[number];
 
 function suitesDeLaLangue(get: Get, attacker: Combatant, tgt: Combatant): SuiteDeLaLangue[] {
   const cat = get().catalogue;
-  const frappe = !!armeDuTraitArme(attacker, cat) && auContact(get().scene, attacker, tgt, cat);
+  const frappe = !!armeDuTraitArme(attacker, cat) && auContact(get().scene, attacker, tgt, cat)
+    && !(aiDriven(get(), attacker) && enfreint(attacker, [agressionDe(tgt)], get().gameTime, cat));
   return SUITES_DE_LA_LANGUE.filter((s) => s !== 'frapper' || frappe);
 }
 
@@ -7061,7 +7087,7 @@ export function aiCreatureFreeAttacks(get: Get, enemy: Combatant): boolean {
     const kind = moi.pendingFreeAttacks?.shift();
     if (!kind) break;
     const offre = availableAttacks(get().scene, moi, b2, get().catalogue).find((o) => o.kind === kind);
-    const cible = offre && cibleDeLaGratuite(get().scene, b2, moi, offre, get().catalogue);
+    const cible = offre && cibleDeLaGratuite(get, b2, moi, offre);
     if (!offre || !cible?.pos) continue;
     jouerSousLePiloteIA(get, moi, () => jouerLOffre(get, offre, cible), cible.id);
     // Une fenêtre ouverte (défense, cascade de manœuvre) : la reprise rappelle la file à sa fermeture.
@@ -8293,7 +8319,9 @@ export function poseEnDouble(effects: Flow | undefined): 'zone' | 'chain' | null
 export function surincantationDuMoteur(
   s: JeuAvecCatalogue, pc: PendingCast, caster: Combatant, spell: SpellData, res: CastResult, critChoice: CritChoice | undefined,
 ): ReturnType<typeof aiOvercastPlan> {
-  return aiDriven(s, caster) ? aiOvercastPlan(s.scene, caster, pc, spell, res, acteursEnJeu(s), spellSightOf(() => s), critChoice, catalogueDu(s)) : {};
+  const cat = catalogueDu(s);
+  return aiDriven(s, caster) ? aiOvercastPlan(s.scene, caster, pc, spell, res, acteursEnJeu(s), spellSightOf(() => s), critChoice, cat,
+    (sort, c) => enfreint(caster, faitsDuSort(caster, [c], sort, cat, 'aChoisir'), s.gameTime, cat)) : {};
 }
 
 /** Surincantation d'un lanceur conduit par le moteur, pour toute source : le budget (`castOvercastBudget`) se
@@ -8301,7 +8329,8 @@ export function surincantationDuMoteur(
  *  capacité (`capaciteDeCibles`). Les options à prix fixe passent d'abord : tant qu'une option ouverte et payable gagne en
  *  valeur (`spellActionValue`, `valeurNetteDeZone`, prix déduit), celle qui gagne le plus par DR, jamais une dont le prix, au
  *  pire de ses dés, met le lanceur à 0 Blessure. L'échelle à prix ne se paie que d'un gain qui passe ce prix. Cibles
- *  retenues : de valeur positive, hors celles que la Prière ferait pécher (`priereFeraitPecher`), au plus proche. Le
+ *  retenues : de valeur positive, hors celles que la Prière ferait pécher (`priereFeraitPecher`) et celles que le dieu du
+ *  lanceur protège (`interdite`), au plus proche ; une zone élargie sur l'une d'elles perd à la couvrir, comme sur un allié. Le
  *  partage Portée/Cible couvre le plus de cibles au moins de pas ; le reliquat va au plus haut cran payable de l'option du Sort (`cransDOption`), puis aux Dégâts, sinon
  *  à la Durée. Rend le patch du pendingCast ({} si rien). LDB 47 l.13-17, l.28 ; LDB 41 l.21-27 ; LDB 42 l.9-13 ; VDM 02 l.198 ; #885 */
 export function aiOvercastPlan(
@@ -8313,13 +8342,14 @@ export function aiOvercastPlan(
   pool: readonly Combatant[],
   sight: SpellSight | undefined = undefined,
   critChoice: CritChoice | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  interdite: (sort: SortJoue, c: Combatant) => boolean = () => false,
 ): Pick<PendingCast, 'overcast' | 'extraTargetIds' | 'optionsDeSurincantation'> {
   const source = overcastSourceOf(spell);
   const surplus = castOvercastSurplus(res, critChoice, cat);
   if (surplus <= 0) return {};
   const evalCtx = { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat };
   const retenues = (sort: SortJoue, r: number, capacite: number): Combatant[] => (capacite <= 0 ? [] : overcastTargetCandidates(scene, pool, caster, pc.targetId, sort, r, sight, cat)
-    .filter((t) => spellActionValue(caster, sort, { kind: 'unit', subject: t }, evalCtx) > 0 && !priereFeraitPecher(caster, sort.id, t.id, cat))
+    .filter((t) => spellActionValue(caster, sort, { kind: 'unit', subject: t }, evalCtx) > 0 && !priereFeraitPecher(caster, sort.id, t.id, cat) && !interdite(sort, t))
     // Hors combat, sans position, l'écart est NaN : 0 garde l'ordre du groupe.
     .sort((a, b) => distanceDeCombat(scene, caster, a, cat) - distanceDeCombat(scene, caster, b, cat) || 0)
     .slice(0, capacite));
@@ -8339,7 +8369,8 @@ export function aiOvercastPlan(
       const forme = formeDeLaZdE(sort, caster, SANS_PALIER, echelleDe(scene), cat);
       if (!centre || !caster.pos || !forme) return 0;
       const couverts = occupantsVises(scene, pool, caster, sort, casesDeLaZdE(forme, caster.pos, centre, centre.z, echelleDe(scene)), pc.choixDeCibles, { sl: res.sl }, cat);
-      return valeurNetteDeZone(caster, sort, couverts.filter((c) => effectivelyHostile(caster, c)), couverts.filter((c) => !effectivelyHostile(caster, c)), ctx);
+      const visee = (c: Combatant): boolean => effectivelyHostile(caster, c) && !interdite(sort, c);
+      return valeurNetteDeZone(caster, sort, couverts.filter(visee), couverts.filter((c) => !visee(c)), ctx);
     }
     return [...(cible ? [cible] : []), ...extras]
       .reduce((n, c) => n + spellActionValue(caster, sort, c.id === caster.id ? { kind: 'self' } : { kind: 'unit', subject: c }, ctx), 0);
@@ -9003,11 +9034,12 @@ function jouerLeRebond(get: Get, set: SetFn, touche: ToucheDeProjectile): Entree
     const prev = inBattleId(battle, prevId);
     if (!caster?.pos || !prev) break;
     if (!(prev.wounds.current <= 0 || prev.dead)) break; // « réduit la cible à 0 Blessure »
-    // La cible du maillon suivant (`LDB 47 l.340`).
+    // La cible du maillon suivant (`LDB 47 l.340`) ; aucune que le dieu du lanceur protège (LDB 40 l.25-31).
     const next = battle.combatants
       .filter((c) => campOf(c) !== campOf(caster) && !hitIds.includes(c.id) && !isOutOfAction(c, get().catalogue) && c.pos
         && distanceDeCombat(get().scene, prev, c, get().catalogue) <= rebond.hopTiles
-        && (rebond.initialRange == null || distanceDeCombat(get().scene, caster, c, get().catalogue) <= rebond.initialRange))
+        && (rebond.initialRange == null || distanceDeCombat(get().scene, caster, c, get().catalogue) <= rebond.initialRange)
+        && !enfreint(caster, faitsDuSort(caster, [c], spell, get().catalogue, 'aChoisir'), get().gameTime, get().catalogue))
       .sort((a, b) => distanceDeCombat(get().scene, prev, a, get().catalogue) - distanceDeCombat(get().scene, prev, b, get().catalogue))[0];
     if (!next) break;
     // « infligeant de nouveau les mêmes Dégâts » : le jet ORIGINAL du lancement, ré-évalué CONTRE cette
@@ -12840,7 +12872,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
     const skittish = isSkittishMount(enemy.traits, get().catalogue);
     const refusees = tourEnCoursDe(battle, enemy.id)?.ciblesRefusees ?? [];
     const foe = skittish || !frappeDArmeJouable(battle, enemy, get().catalogue) ? undefined
-      : battle.combatants.find((c) => campOf(c) !== campOf(enemy) && !isOutOfAction(c, get().catalogue) && !!c.pos && !refusees.includes(c.id) && cibleDeMeleeOuverte(enemy, c, battle.combatants, get().catalogue) && distanceDeContact(get().scene, enemy, c, get().catalogue) <= meleeReachTiles(enemy.weapons, echelleDe(get().scene)));
+      : battle.combatants.find((c) => campOf(c) !== campOf(enemy) && !isOutOfAction(c, get().catalogue) && !!c.pos && !refusees.includes(c.id) && !input.cibleInterdite?.(c.id) && cibleDeMeleeOuverte(enemy, c, battle.combatants, get().catalogue) && distanceDeContact(get().scene, enemy, c, get().catalogue) <= meleeReachTiles(enemy.weapons, echelleDe(get().scene)));
     if (foe) { attackThenAdvance(foe); return; }
     return advanceTurn(get, set);
   }

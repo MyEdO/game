@@ -1167,11 +1167,11 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const candidates: Candidate[] = [];
   const fpick = frenzyPick();
 
-  // refEnemy : le héros le plus MENAÇANT visible (cible des buffs offensifs + opposition des Sorts de
+  const permise = (t: Combatant): boolean => !input.cibleInterdite?.(t.id);
+  // refEnemy : le héros permis le plus MENAÇANT visible (cible des buffs offensifs + opposition des Sorts de
   // Contact). Null si aucun héros visible → bénéfice marginal contre un mannequin neutre (aiSpellValue).
-  const refEnemy: Combatant | null = shootableHeroes.length
-    ? [...shootableHeroes].sort((a, b) => threatOf(b) - threatOf(a))[0]
-    : (heroes[0] ?? null);
+  const refEnemy: Combatant | null = shootableHeroes.filter(permise).sort((a, b) => threatOf(b) - threatOf(a))[0]
+    ?? heroes.find(permise) ?? null;
   // `committingPrep` : une action de PRÉPARATION (Focalisation/Recharge) est CHOISIE → on ne lui oppose pas
   // une APPROCHE de mêlée (le lanceur/tireur reste en place). MÊLÉE reste possible (un acculé se défend).
   let committingPrep = false;
@@ -1239,6 +1239,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
           if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
           const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center);
+          if (offensiveZde && heroes.some((e) => e.pos && !permise(e) && dansLaZone(e.pos))) continue;
           const net = valeurNetteDeZone(enemy, sp.data, shootableHeroes.filter((e) => dansLaZone(e.pos!)), allies.filter((f) => dansLaZone(f.pos!)), sansCible) - prix(sansCible.landProb);
           if (!best || net > best.net) best = { center, net };
         }
@@ -1300,7 +1301,6 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // MÊLÉE + APPROCHE — UN vivier hate-restreint (LDB 21) ; MÊLÉE pour les cibles au contact, APPROCHE
   // (suspendue en PRÉPARATION) pour les cibles non attaquables ce tour.
   const heldInMelee = hasRanged && adjacentFoes.length > 0;
-  const permise = (t: Combatant): boolean => !input.cibleInterdite?.(t.id);
   const here = (heldInMelee ? adjacentFoes : heroes.filter(meleeReachableNow)).filter(permise);
   const baseVivier = here.length ? here : heroes.filter(permise);
   const vivier = restrict(fpick ? [fpick] : baseVivier);

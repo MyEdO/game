@@ -122,10 +122,12 @@ type Refuse<R> = R extends CoupRetenu ? SortDuCoup : null;
 const refuser = <R extends Reprise | undefined>(reprise: R, sort: SortDuCoup): Refuse<R> => (reprise && 'mode' in reprise ? sort : null) as Refuse<R>;
 const repriseDe = (reprise: Reprise): Pick<CascadeStepMeta, 'geste' | 'coupRetenu'> => ('verbe' in reprise ? { geste: reprise } : { coupRetenu: reprise });
 
-/** Joue `etape`, que retient `reprise`, sur sa fenêtre : à la suite du coup que joue la séquence de combat, sinon seule
- *  (`ouvrir`). */
+/** Joue `etape`, que retient `reprise`, sur sa fenêtre : à la suite du coup que joue la séquence de combat ; devant l'étape où
+ *  un geste joué au milieu d'une séquence du combat la trouve arrêtée ; sinon seule (`ouvrir`). */
 function ouvrirLaPorte(get: Get, set: SetFn, reprise: Reprise | undefined, etape: CascadeStep, ouvrir: () => void): void {
+  const { battle, pendingCascade } = get();
   if (reprise && 'mode' in reprise && purposeDeLaCascadeEnCours(get()) === 'combat') pushStep(set, etape, 'combat');
+  else if (battle && pendingCascade) pushStep(set, etape, pendingCascade.purpose, { avantLeCurseur: true });
   else ouvrir();
 }
 
