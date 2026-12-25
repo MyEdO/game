@@ -31,6 +31,16 @@
 
 **Source :** DPG 33 l.3-9, DPG 32 l.57-59, LSS 42 l.108-110, LSS 41 l.123-125
 
+### Règle
+
+#### Forger une rune › Le Test étendu
+
+1. **Aie l'objet**, tes outils de forgeron et un atelier : le tien, celui de ton maître, ou celui d'un pair contre une Faveur mineure. (DPG 33 l.7)
+2. **Fais un Test de Forgeage de runes par semaine**, ou par Activité entre deux aventures : Intermédiaire (+0) pour une rune, Difficile (−20) pour une rune maîtresse. (DPG 33 l.7)
+3. **Réunis les DR de la rune.** Elle est alors gravée, et l'objet compte comme *Magique*. (DPG 33 l.7, DPG 33 l.9)
+
+### Preuves
+
 *Dwarf Player's Guide* (DPG) et *Lords of Stone and Steel* (LSS) sont des livres VO, autorisés comme source d'un système absent de la VF ; leurs citations restent en anglais, sans traduction, et les distances en *yards*. Un passage VF qui couvre la même rune prime : voir [Runes nommées par les livres VF](#runes-nommées-par-les-livres-vf).
 
 **L'Activité *Forge Rune*.** Graver une rune se joue entre deux aventures (DPG 33 l.5), avec une rune apprise par un Talent, sur un objet que le graveur possède déjà (DPG 33 l.7) :
@@ -61,6 +71,8 @@ DPG 32 l.57-59 et LSS 42 l.108-110 nomment la même Activité et renvoient à ce
 
 **Ambiguïtés.** (1) La règle ne donne aucun coût en matériaux pour une rune ordinaire. (2) Elle ne dit pas ce que deviennent les DR acquis si le graveur change d'objet ou de rune en cours d'ouvrage.
 
+> « To forge a rune, choose one of the runes or master runes you have learned through Talents. Runes are always forged onto an existing, physical item, so you need to already own, purchase, or steal the Trapping you're inscribing the rune onto. Runesmithing also requires you to have your own Trade Tools (Smith), and access to a Workshop. If you don't have your own Workshop, you can work in your mentor's forge, or request access to a peer's Workshop as a Minor Favour (**WFRP Core Rulebook**). The actual forging process is resolved as an Extended Test. You can make one Test per week or Endeavour — a **Challenging (+0) Runesmithing** Test if forging a rune, or a **Hard (-20) Runesmithing** Test if forging a master rune. The number of SLs required to complete the process is specified in the rune's description. » — DPG 33 l.7
+
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-nainesforger-une-rune-crafting-runes)
 
 ---
@@ -68,6 +80,18 @@ DPG 32 l.57-59 et LSS 42 l.108-110 nomment la même Activité et renvoient à ce
 ## Règles des runes : trois, forme, orgueil, jalousie (Rules of the Runes)
 
 **Source :** DPG 33 l.11-19, DPG 33 l.27-43, DPG 34 l.9, DPG 34 l.119, DPG 34 l.177, DPG 34 l.265, DPG 34 l.365, DPG 34 l.441, DPG 26 l.23, DPG 26 l.37, DPG 26 l.47
+
+### Règle
+
+#### Forger une rune › Les quatre interdits
+
+- **Trois runes au plus par objet.** La même rune peut y être deux ou trois fois : ses effets s'ajoutent. (DPG 33 l.17, DPG 33 l.19)
+- **Deux objets à la même rune** ne s'ajoutent pas : seul compte celui qui la porte le plus de fois. (DPG 33 l.19)
+- **Une rune va sur l'objet de son genre**, en métal, en pierre ou en joyau, et jamais sur un objet déjà magique, sauf par des runes naines. Le MJ peut accepter un écart, avec un malus. (DPG 33 l.29, DPG 33 l.31, DPG 33 l.33)
+- **Deux objets aux mêmes runes** à moins de 100 mètres l'un de l'autre : seul le plus ancien marche. (DPG 33 l.37)
+- **Une seule rune maîtresse par objet.** À moins de 100 mètres de la même, seule la plus ancienne marche. (DPG 33 l.43)
+
+### Preuves
 
 **Règle de Trois** (DPG 33 l.15-19) : trois runes au plus par objet.
 
@@ -108,6 +132,16 @@ Exemptions : de rares objets créés ensemble, comme les douze Crocs runiques (D
 
 **Ambiguïtés.** (1) L'exemption de la *Rune of Stone* s'écrit pour « Suits with one or more Runes of Stone, and no other runes » (DPG 34 l.155). (2) La règle ne dit pas si une combinaison compte l'ordre ou seulement le nombre des runes. (3) Le *Gromril Suit* nommé par DPG 34 l.119 n'a pas de ligne à la table des armures, qui vend *Breastplate*, *Bracers*, *Plate Leggings*, *Open Helm* et *Helm* séparément (DPG 25 l.73-77). (4) Le *Silent Sibling* (DPG 33 l.21-25) est du récit, sans règle.
 
+> « A runic item may be inscribed with duplicates of the same rune, unless it is a master rune (see the Rule of Jealousy). The runes listed below explain the effects of a duplicated rune upon a runic item. Note that the effects of duplicate runes on the same runic item stack, but effects of duplicate runes on different runic items do not — creatures are only affected by whichever runic item has the most versions of that rune. » — DPG 33 l.19
+
+> « Each of the categories of rune have specific rules about what items they can be forged upon. This is mostly self-explanatory —a weapon rune cannot be forged upon a crown, and so on. » — DPG 33 l.29
+
+> « Furthermore, runes can only be applied to materials suitable for permanent inscription, typically metal, stone, or jewels. Runes cannot be traced in sand, or marked with chalk, or painted on a wall. Runes cannot be forged on magical items, except those already marked with a Dwarfen rune magic. It is very rare for a rune to be forged upon an object not crafted by Dwarfen hands. » — DPG 33 l.31
+
+> « Outside of their apprenticeship, Runesmiths do not like to repeat their work, or imitate the works of others. If a runic item is within 100 yards of another runic item bearing the same combination of runes — including items that both bear the same single rune — then only the oldest runic item continues to function. All other imitators are rendered inert, deactivating their runes until the duplicate runic item is at least 100 yards away. » — DPG 33 l.37
+
+> « A runic item may not be inscribed with more than one master rune. If more than one version of the same master rune appears within 100 yards of each other, then only the oldest master rune continues to function. All other iterations of that master rune are rendered inert, as described in the Rule of Pride. » — DPG 33 l.43
+
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-nainesregles-des-runes-trois-forme-orgueil-jalousie-rules-of-the-runes)
 
 ---
@@ -115,6 +149,18 @@ Exemptions : de rares objets créés ensemble, comme les douze Crocs runiques (D
 ## Défauts runiques (Flawed Creations)
 
 **Source :** DPG 33 l.45-60
+
+### Règle
+
+#### Forger une rune › Bâcler pour aller plus vite
+
+**À la fin d'une Activité**, tu peux laisser un défaut : +5 DR tout de suite, une seule fois par rune. (DPG 33 l.49)
+
+**La première fois que la rune sert** pendant une aventure, lance 1d10. (DPG 33 l.51)
+
+Table : effectTables/defauts-runiques
+
+### Preuves
 
 **Le choix** (DPG 33 l.49) : à la fin d'une Activité *Forge Rune*, le graveur peut accepter un défaut contre +5 DR ; un seul par rune.
 
@@ -140,6 +186,8 @@ Le seul autre passage qui nomme le défaut est la *Master Rune of Gromril*, dont
 
 **Ambiguïté.** Le texte ne dit pas si le tirage se refait à chaque aventure ; *the first time a completed rune* se lit comme un tirage unique (DPG 33 l.51).
 
+> « A Runic Flaw is slow to materialise, and the Runesmith may not realise they have made a mistake. However, the first time a completed rune with a Runic Flaw activates its effects during an adventure, roll 1d10 and consult the Runic Flaw table to determine its effects. » — DPG 33 l.51
+
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-nainesdefauts-runiques-flawed-creations)
 
 ---
@@ -147,6 +195,15 @@ Le seul autre passage qui nomme le défaut est la *Master Rune of Gromril*, dont
 ## Compétences et Talents du graveur de runes
 
 **Source :** DPG 21 l.11-25, DPG 21 l.87-91, DPG 21 l.129-155, DPG 21 l.163-173, DPG 34 l.5, DPG 34 l.443
+
+### Règle
+
+#### Forger une rune › Qui sait le faire
+
+- **Un nain** qui a la Compétence *Forgeage de runes* et le Talent *Magie des runes*. (DPG 21 l.23, DPG 21 l.169)
+- **Une rune maîtresse** demande le Talent *Magie des runes maîtresses*. (DPG 21 l.153)
+
+### Preuves
 
 **Compétences avancées :**
 
@@ -182,6 +239,14 @@ DPG 34 l.443 dit de toute rune majeure apprise ce que DPG 21 l.155 dit du premie
 
 **Points de lecture.** DPG 34 l.5 nomme le Talent *Runic Magic*, l'entrée s'intitule *Rune Magic* (DPG 21 l.163) : l'entrée fait foi. Le renvoi de *Magic Defiance* à *Magic Resistance* vise un usage que le livre de base ne décrit pas : voir [Lectures maison](#lectures-maison).
 
+> « Runesmithing is used for crafting magical runes, and to harness magic to reawaken or deactivate runes forged by others. It is a difficult, exacting Skill, that requires formidable concentration, with none of the immediate flashy effects of conventional spellcraft. » — DPG 21 l.23
+
+> « You have learned the secret rites of creating a master rune… but whether you have the skill to successfully forge one still awaits to be seen. Choose a master rune from pages 127-131. If your Talent specifies a runic form or forms (e.g. Protection Runes), you must choose a master rune from the specified lists. » — DPG 21 l.153
+
+> « You are inducted into the secret arcane traditions of the Dwarfs, with the knowledge of crafting magical runes. » — DPG 21 l.169
+
+> « You can use the *Forge Rune* Endeavour to inscribe your chosen rune on an item. Each time you purchase this Talent, you learn a new rune you can craft. » — DPG 21 l.173
+
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-nainescompetences-et-talents-du-graveur-de-runes)
 
 ---
@@ -189,6 +254,15 @@ DPG 34 l.443 dit de toute rune majeure apprise ce que DPG 21 l.155 dit du premie
 ## Carrière de maître des runes (Runesmith)
 
 **Source :** DPG 20 l.741-775, DPG 19 l.118, DPG 19 l.151, DPG 20 l.23, DPG 09 l.17-23, DPG 10 l.15
+
+### Règle
+
+#### Forger une rune › Qui sait le faire
+
+- **Quatre Carrières l'apprennent** : *Forgeron des runes*, *Prêtre de la Forge*, *Prêtre du Destin* et *Prêtre du Foyer*. (DPG 20 l.757, DPG 20 l.395, DPG 20 l.458, DPG 20 l.506)
+- **Un nain impérial** doit être né dans un clan de forgerons des runes. (DPG 10 l.15)
+
+### Preuves
 
 **Tirage.** Classe Lettrés (*Academics*), Carrière propre aux nains (DPG 19 l.118, l.151) :
 
@@ -235,6 +309,14 @@ L'astérisque du livre marque les Talents neufs de DPG (DPG 20 l.23) ; au Niveau
 
 **Source :** DPG 32 l.3-55, DPG 32 l.61-91, DPG 37 l.5-11, DPG 34 l.457-465
 
+### Règle
+
+#### Forger une rune › Qui sait le faire
+
+- **Un Seigneur des runes** doit permettre qu'on vende ou qu'on fasse un objet à runes. Pour qui n'est pas nain, il faut aussi l'accord du chef de la forteresse. (DPG 32 l.31)
+
+### Preuves
+
 Passage de cadre, sans Test ni valeur. Le savoir se transmet de maître à apprenti, de vive voix (DPG 32 l.15). Un objet gravé d'une rune permanente ne se vend ni ne se crée pour un nain sans l'accord d'un *Runelord*, ni pour un non-nain sans celui du chef de la forteresse (DPG 32 l.31) :
 
 > « Items inscribed with permanent runes may not be sold to or created for any Dwarf without a Runelord's permission. Creating an item for a non-Dwarf must also have the authority of the leader of the hold. » — DPG 32 l.31
@@ -249,6 +331,8 @@ Passage de cadre, sans Test ni valeur. Le savoir se transmet de maître à appre
 
 > « The runes in this chapter should serve as a template to write rules for whatever new creations your players can imagine. » — DPG 34 l.465
 
+> « There are strict laws about the creation and possession of runic items, although they can differ from hold to hold. Items inscribed with permanent runes may not be sold to or created for any Dwarf without a Runelord's permission. Creating an item for a non-Dwarf must also have the authority of the leader of the hold. » — DPG 32 l.31
+
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-nainesmaitres-des-runes-propriete-des-objets-et-runes-temporaires)
 
 ---
@@ -256,6 +340,40 @@ Passage de cadre, sans Test ni valeur. Le savoir se transmet de maître à appre
 ## Runes d'armes (Weapon Runes)
 
 **Source :** DPG 34 l.7-115
+
+### Règle
+
+#### Les runes › Sur une arme de corps à corps
+
+**Hache, marteau, parfois épée**, jamais une arme d'Ingénierie. (DPG 34 l.9)
+
+| Rune | DR pour la graver |
+|---|---|
+| Rune de découpe | = |
+| Rune de Tranchant | = |
+| Rune de Rancune | = |
+| Rune de Puissance | = |
+| Rune de Rétribution | = |
+| Rune d'Effroi | = |
+| Rune de Fureur | = |
+
+(DPG 34 l.11-73)
+
+**Avec deux ou trois runes de Feu**, l'arme tire aussi, par la Capacité de Tir : portée de ton Bonus de Force Mentale, *Explosion 4*, aucun Dégât, mais 1 État *En flammes* par rune. (DPG 34 l.39)
+
+| Rune maîtresse | DR pour la graver |
+|---|---|
+| Rune maîtresse de Bris | = |
+| Rune maîtresse de Vol | = |
+| Rune maîtresse du Tueur | = |
+| Rune maîtresse de Célérité | = |
+| Rune maîtresse de Snorri Spangelhelm | = |
+| Rune maîtresse de Skalf Marteau-noir | = |
+| Rune maîtresse d'Alaric le Fou | = |
+
+(DPG 34 l.75-115)
+
+### Preuves
 
 Support (DPG 34 l.9) :
 
@@ -297,6 +415,8 @@ Dans les tables de runes, la colonne DR est le nombre de DR du Test étendu ; le
 - *Alaric the Mad* : la VF ajoute le Bonus d'Endurance à ce que l'arme ignore (ACE 05 l.708) ; la VF prime.
 - *Cleaving* : même +1 Dégât en VF ; l'épée VF qui la porte ignore aussi des PA (LRCC 71 l.31), voir l'ambiguïté à [Runes nommées par les livres VF](#runes-nommées-par-les-livres-vf).
 
+> « Once drawn, the weapon's blade bursts into flames, providing 20 yards of illumination, and inflicting 1 *Ablaze* Condition on enemies it inflicts damage upon. A weapon with two or three Runes of Fire can be used to make ranged attacks using Ballistic Skill, with a Range equal to the wielder's Willpower Bonus, and the *Blast 4* Quality. This attack deals no Damage, but inflicts 1 *Ablaze* Condition for each Rune of Fire. » — DPG 34 l.39
+
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-nainesrunes-d-armes-weapon-runes)
 
 ---
@@ -304,6 +424,32 @@ Dans les tables de runes, la colonne DR est le nombre de DR du Test étendu ; le
 ## Runes d'armures (Armour Runes)
 
 **Source :** DPG 34 l.117-173
+
+### Règle
+
+#### Les runes › Sur une armure
+
+**Seulement sur une armure complète de gromril.** Un heaume de gromril en profite aussi. (DPG 34 l.119)
+
+| Rune | DR pour la graver |
+|---|---|
+| Rune de Pierre | = |
+| Rune de Fer | = |
+| Rune de Résistance | = |
+| Rune de Rempart | = |
+| Rune de Force | = |
+| Rune de Robustesse | = |
+
+(DPG 34 l.121-155)
+
+| Rune maîtresse | DR pour la graver |
+|---|---|
+| Rune maîtresse de Gromril | = |
+| Rune maîtresse d'Acier | = |
+
+(DPG 34 l.157-173)
+
+### Preuves
 
 Support (DPG 34 l.119) :
 
@@ -330,6 +476,36 @@ Support (DPG 34 l.119) :
 ## Talismans runiques (Runic Talismans)
 
 **Source :** DPG 34 l.175-261
+
+### Règle
+
+#### Les runes › Sur un talisman
+
+**Sur un bijou ou un objet personnel** : anneau, amulette, ceinture, couronne, cor. (DPG 34 l.177)
+
+| Rune | DR pour la graver |
+|---|---|
+| Rune de Vérité | = |
+| Rune de la Fournaise | = |
+| Rune de Chance | = |
+| Rune de Rétablissement | = |
+| Rune de Rupture des Sorts | = |
+| Rune de Dévoration des Sorts | = |
+| Rune de Garde | = |
+
+(DPG 34 l.179-231)
+
+| Rune maîtresse | DR pour la graver |
+|---|---|
+| Rune maîtresse d'Équilibre | = |
+| Rune maîtresse d'Industrie | = |
+| Rune maîtresse de Passage | = |
+| Rune maîtresse de Royauté | = |
+| Rune maîtresse de Dépit | = |
+
+(DPG 34 l.233-261)
+
+### Preuves
 
 Support (DPG 34 l.177) :
 
@@ -366,6 +542,42 @@ La table range l'obscurité totale à trois, par la progression de *Truth* et de
 
 **Source :** DPG 34 l.263-361, DPG 25 l.114
 
+### Règle
+
+#### Les runes › Sur un objet de la communauté
+
+**Icône, tonneau de bière, bannière, statue ou porte.** Leur zone s'étend à 6 mètres, et sert à tous les alliés nains. (DPG 34 l.265)
+
+**Sur un étendard de guerre**, elle s'étend à 12 mètres. (DPG 25 l.114)
+
+| Rune | DR pour la graver |
+|---|---|
+| Rune de Verrouillage | = |
+| Rune d'Alarme | = |
+| Rune de Découverte | = |
+| Rune de Détection des Ennemis | = |
+| Rune de Châtiment | = |
+| Rune de Purification | = |
+| Rune de Sanctuaire | = |
+| Rune de Tuevermine | = |
+| Rune de Lenteur | = |
+| Rune de Bravoure | = |
+| Rune de Bataille | = |
+
+(DPG 34 l.267-331)
+
+| Rune maîtresse | DR pour la graver |
+|---|---|
+| Rune maîtresse de Bannissement du Chaos | = |
+| Rune maîtresse de Stromni Barbe-rousse | = |
+| Rune maîtresse de Grimnir | = |
+| Rune maîtresse de Grungni | = |
+| Rune maîtresse de Valaya | = |
+
+(DPG 34 l.333-361)
+
+### Preuves
+
 **Zone d'effet** (DPG 34 l.265) : 6 yards autour de l'objet, pour les alliés nains.
 
 > « Unlike other runes, which only apply their effects to the bearer, a Protection Rune's range of effect extends 6 yards, affecting any Dwarf allies within range. Especially well-displayed Protection Runes may extend their benefit further, at the GM's discretion. » — DPG 34 l.265
@@ -399,6 +611,8 @@ La table range l'obscurité totale à trois, par la progression de *Truth* et de
 
 **Ambiguïté.** *Grimnir* et *Grungni* s'écrivent *You may Reverse* (DPG 34 l.343, l.349) sans dire qui décide quand l'objet est une installation que personne ne porte.
 
+> « Protection runes can only be forged upon items of communal significance, such as religious icons, ale kegs, war banners, or permanent installations (sculptures, gatehouses, etc.). Their creation blurs the line between craft and ceremony, and is often undertaken by a priest of the Ancestor Gods. Unlike other runes, which only apply their effects to the bearer, a Protection Rune's range of effect extends 6 yards, affecting any Dwarf allies within range. Especially well-displayed Protection Runes may extend their benefit further, at the GM's discretion. » — DPG 34 l.265
+
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-nainesrunes-de-protection-protection-runes)
 
 ---
@@ -406,6 +620,36 @@ La table range l'obscurité totale à trois, par la progression de *Truth* et de
 ## Runes d'ingénierie (Engineering Runes)
 
 **Source :** DPG 34 l.363-437
+
+### Règle
+
+#### Les runes › Sur une machine de guerre
+
+**Lance-rancune, baliste ou canon à poudre noire**, de facture naine. (DPG 34 l.365)
+
+| Rune | DR pour la graver |
+|---|---|
+| Rune de Forge | = |
+| Rune de Traque | = |
+| Rune du Vaillant | = |
+| Rune de Rechargement | = |
+| Rune de Précision | = |
+| Rune de Pénétration | = |
+| Rune de l'Inébranlable | = |
+| Rune d'Embrasement | = |
+
+(DPG 34 l.367-413)
+
+| Rune maîtresse | DR pour la graver |
+|---|---|
+| Rune maîtresse de Défense | = |
+| Rune maîtresse de Dissimulation | = |
+| Rune maîtresse d'Immolation | = |
+| Rune maîtresse d'Embrochement | = |
+
+(DPG 34 l.415-437)
+
+### Preuves
 
 Support (DPG 34 l.365) :
 
@@ -434,6 +678,18 @@ Support (DPG 34 l.365) :
 
 **Source :** DPG 26 l.13, DPG 26 l.39-47, DPG 34 l.439-455, DPG 32 l.45, DPG 32 l.61-71
 
+### Règle
+
+#### Les runes › Sur une Enclume du Destin
+
+- **Qui les connaît** : quiconque a appris une rune maîtresse les connaît toutes les trois. (DPG 34 l.443)
+- **Les frapper** sur une *Enclume du Destin* : une Action, et un Test de Forgeage de runes Difficile (−20). On peut les dissiper comme un sort. (DPG 34 l.443)
+- **Rune du Foyer** : jusqu'à la fin du prochain Round, les nains à 25 mètres comptent comme ayant fait 01 à leurs Tests de Calme. (DPG 34 l.447)
+- **Rune du Serment et de l'Acier** : jusqu'à la fin du prochain Round, +2 PA à l'armure de tous les nains à 25 mètres. (DPG 34 l.451)
+- **Rune du Courroux et de la Ruine** : 12 Dégâts à tous les ennemis à 25 mètres, à une localisation au hasard, moins leur Bonus d'Endurance et leurs PA. (DPG 34 l.455)
+
+### Preuves
+
 **L'objet** (DPG 26 l.13, l.39-47) : 1000 GC pour mémoire, Enc 20, jamais en vente. Elle est *Unbreakable* de fait, donne un couvert lourd à qui se tient derrière et ne reçoit aucune rune.
 
 > « Any Character working magical runes upon an Anvil of Doom gains +20 to all Runesmithing Extended Tests. In addition, any Dwarf within 2 yards of an Anvil of Doom gains +20 on Tests to dispel magic with *Magic Resistance* (**WFRP Core Rulebook**). The Anvil of Doom is the only surface upon which a Dwarf can strike a Doom Rune (page 132). » — DPG 26 l.43
@@ -452,6 +708,12 @@ Support (DPG 34 l.365) :
 
 **Ambiguïtés.** (1) Le +20 de l'Enclume vise les Tests étendus (DPG 26 l.43) ; le Test d'une *Doom Rune* n'en est pas un (DPG 34 l.443). (2) L'usure par *excessive use* (DPG 26 l.45) n'a ni seuil ni effet chiffré. (3) Une *Doom Rune* se dissipe comme un sort (DPG 34 l.443), mais n'a pas de NI pour la dissiper une fois en place. Lectures retenues : points 17 à 21 des [lectures maison](#lectures-maison).
 
+> « The blessing of Valaya affirms a Dwarf's resolve to fight and die without fear. All Dwarfs within 25 yards of the Anvil of Doom may count as rolling 01 on any Cool Tests (**WFRP Core Rulebook**) they make until the end of the next Round. » — DPG 34 l.447
+
+> « The blessing of Grungni enchants the armour of his children with supernatural resilience. All Dwarfs within 25 yards of the Anvil of Doom improve the AP of any armour they're wearing by 2, until the end of the next Round. » — DPG 34 l.451
+
+> « The blessing of Grimnir unleashes the war god's fury in a raging storm of splitting earth and darkening skies. All enemies within 25 yards of the Anvil of Doom are struck for 12 Damage to a random location, reduced by Toughness Bonus and Armour Points. » — DPG 34 l.455
+
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-nainesenclume-du-destin-et-ses-trois-runes-anvil-of-doom)
 
 ---
@@ -459,6 +721,16 @@ Support (DPG 34 l.365) :
 ## Runes de Lords of Stone and Steel
 
 **Source :** LSS 05 l.45-63, LSS 09 l.41-59, LSS 10 l.51-75, LSS 23 l.23-29, LSS 25 l.33-37, LSS 51 l.43-45
+
+### Règle
+
+#### Les runes › Que plus personne ne sait graver
+
+- **Sur des armes légendaires** : *Rune maîtresse de Tuegéant*, *Rune maîtresse d'Écrasement*, *Rune de Parade*, *Rune maîtresse du Tueur de Gobelins*. (LSS 05 l.61, LSS 09 l.45, LSS 10 l.55, LSS 25 l.37)
+- **Sur l'armure de Skaldour** : *Rune de Préservation* et *Rune maîtresse de Skaldour*. (LSS 05 l.49, LSS 05 l.53)
+- **Sur un cor** : *Rune maîtresse d'Épouvante*. (LSS 09 l.59)
+
+### Preuves
 
 Sept runes gravées sur des objets nommés, avec un effet et sans aucun DR (motif cherché dans LSS : SLs Required). Le livre ne dit la forme d'aucune ; celle de la table est celle de l'objet porteur.
 
@@ -487,6 +759,47 @@ Sept runes gravées sur des objets nommés, avec un effet et sans aucun DR (moti
 ## Runes nommées par les livres VF
 
 **Source :** MDG 06 l.245-263, EER 010 l.539-541, EER 084 l.447-453, ACE 05 l.708, LRCC 71 l.25-31, MDG 01 l.63, MDG 06 l.173, ADE I 04 l.125, ADE I 05 l.347, ADE I 05 l.390, ADE I 05 l.410-414, ACE 08 l.30, ACE 08 l.53
+
+### Règle
+
+#### Les runes › Sur une arme de corps à corps
+
+| Rune | DR pour la graver |
+|---|---|
+| Rune de Vitesse | = |
+| Rune de Frappe | = |
+
+(MDG 06 l.249-255)
+
+| Rune | DR pour la graver |
+|---|---|
+| Rune de Feu | = |
+
+(EER 010 l.541)
+
+#### Les runes › Sur une armure
+
+| Rune maîtresse | DR pour la graver |
+|---|---|
+| Rune maîtresse d'Inflexibilité | = |
+
+(LRCC 71 l.27)
+
+#### Les runes › Sur un talisman
+
+| Rune | DR pour la graver |
+|---|---|
+| Rune de Clairvoyance | = |
+| Rune de Vision Lointaine | = |
+
+(MDG 06 l.257-263)
+
+#### Les runes › Que plus personne ne sait graver
+
+- **Sur Ghal-Maraz** : *Rune maîtresse de Bris de crânes de Smednir*, *Rune de Tuegobelin*, *Rune de Courage* et *Rune de Brise-Sort*. (EER 084 l.449, EER 084 l.450, EER 084 l.452, EER 084 l.453)
+- **Sur les médaillons des Forgerons des runes impériaux** : *Rune de Distance*. (ADE I 04 l.125)
+
+### Preuves
 
 Aucun livre VF ne donne de DR ni de règle de gravure (motif cherché dans les livres VF : Rune). *Master Rune* s'y traduit *rune maîtresse* (ACE 05 l.708, EER 084 l.449, MDG 01 l.63) ou *Rune majeure* (LRCC 71 l.27).
 

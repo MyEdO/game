@@ -83,7 +83,76 @@
     "ithilmar": "L'acier d'étoile des Elfes, léger et incorruptible, trouvé sur le seul volcan de l'Enclume de Vaul. Plates, écailles, mailles ou barde de cheval.\n\n- **Encombrement** : au moins 1 par pièce de plates portée dans le sac.\n- **Disponibilité** : toujours Unique.\n- **Prix** : 128 fois celui de la pièce ordinaire. Un camail à 1 CO en coûte 128.",
     "armure-draconique": "Un acier enchanté, forgé à l'Enclume de Vaul, qui résiste au feu. Seulement des pièces de plates.\n\n- **À la Localisation couverte**, une attaque ne te donne pas d'État *En flammes*. En armure complète, rien ne t'en donne.\n- **Contre une attaque de chaleur**, comme le Souffle d'un Dragon ou un Sort du Feu : les PA comptent toujours, et ils sont **doublés**.\n- **Elle ne protège pas** du manque d'air, de la fumée ni d'une longue exposition à la chaleur.\n- **Disponibilité** : toujours Unique. **Prix** : 1 024 fois celui de la pièce ordinaire.",
     "bois-du-bosquet-eternel": "",
-    "trait-barbele": "**Si le tir blesse** : **Test d'Esquive Intermédiaire (+0)**, ou le harpon se loge dans la cible. Elle tombe *À Terre*, et le char la traîne sur 1d10 mètres à son Tour, avec les Dégâts qui vont avec.\n\n**L'arracher** : **Test Difficile (−20)**, et 1 Blessure de plus."
+    "trait-barbele": "**Si le tir blesse** : **Test d'Esquive Intermédiaire (+0)**, ou le harpon se loge dans la cible. Elle tombe *À Terre*, et le char la traîne sur 1d10 mètres à son Tour, avec les Dégâts qui vont avec.\n\n**L'arracher** : **Test Difficile (−20)**, et 1 Blessure de plus.",
+    "rune-de-decoupe": "**+1 Dégât** par Rune de découpe.",
+    "rune-de-tranchant": "L'arme ignore **2 PA** par Rune de Tranchant.",
+    "rune-de-rancune": "Désigne un ennemi à qui tu voues une Rancune de sang. Contre lui, **+10 pour toucher** et **+1 Dégât** par rune. À la fin de l'aventure, s'il est mort, tu peux en désigner un autre.",
+    "rune-de-puissance": "**+3 Dégâts** par rune contre une cible d'une Taille plus grande que la tienne.",
+    "rune-de-retribution": "Ajoute **20 par rune** au lancer des Blessures Critiques que l'arme inflige.",
+    "rune-d-effroi": "Arme dégainée, tu causes la *Peur*, à l'Indice du nombre de runes. Si tu la causais déjà, l'Indice augmente d'autant.",
+    "rune-de-fureur": "**1 niveau de *Maniement de deux armes*** par rune, même au-delà du maximum. L'arme compte pour deux, une dans chaque main : tu peux frapper deux cibles avec elle seule.",
+    "rune-maitresse-d-alaric-le-fou": "L'arme ignore l'armure de la cible, ses Atouts et tout ce qu'elle apporte. Le Bonus d'Endurance non plus ne réduit pas ses Dégâts.",
+    "rune-maitresse-de-bris": "Quand l'arme touche un adversaire qui pare au corps à corps, ou quand elle pare un coup, l'arme magique qu'il tenait est **détruite**.",
+    "rune-maitresse-de-vol": "L'arme se lance, à une portée de **trois fois ton Bonus de Force** en mètres, avec l'Atout *Précise*. Quand elle a infligé ses Dégâts, elle revient dans ta main.",
+    "rune-maitresse-de-skalf-marteau-noir": "Chaque attaque réussie avec l'arme est un **Coup Critique**.",
+    "rune-maitresse-du-tueur": "Se grave contre un genre d'ennemis : Démons, Morts-vivants, Dragons, Gobelins, Elfes… Contre eux, tu peux inverser les dés de tes attaques et de leurs Blessures Critiques.",
+    "rune-maitresse-de-snorri-spangelhelm": "Un Test de Corps à corps raté avec l'arme compte comme **réussi à 0 DR**. Ta cible peut encore faire mieux au Test opposé.",
+    "rune-maitresse-de-celerite": "L'arme gagne l'Atout *Rapide*, et la parer au corps à corps se fait à **−30** au lieu de −10.",
+    "rune-de-force": "En Charge, une attaque de corps à corps réussie inflige en plus, par rune, autant de Dégâts que les PA de ta localisation la mieux protégée.",
+    "rune-de-robustesse": "**+10 en Endurance** par rune, armure portée.",
+    "rune-de-fer": "**+2 Blessures** par rune, armure portée. Tu les perds en l'ôtant : très blessé, tu peux y gagner une Blessure Critique.",
+    "rune-de-resistance": "**+10** par rune aux Tests pour t'opposer à une attaque de corps à corps.",
+    "rune-de-rempart": "Les tirs et les sorts t'infligent **2 Dégâts de moins** par rune. À 0 ou moins, tu ne perds aucune Blessure.",
+    "rune-de-pierre": "**+1 PA** par rune. Les armures qui ne portent que des Runes de Pierre marchent côte à côte, même si elles ont les mêmes runes.",
+    "rune-maitresse-de-gromril": "L'armure n'a plus le Défaut *Points faibles*. Rien ne l'abîme, sauf un défaut de la rune, et ni un Talent ni un Atout comme *Perforante* ne baisse ses PA. Ce qui ignore l'armure et blesse directement l'ignore toujours.",
+    "rune-maitresse-d-acier": "Tu perds **10 Blessures au plus** chaque fois que tu subis des Dégâts.",
+    "rune-de-verite": "Brille au contact d'un objet faux, contrefait ou dont on a baissé la valeur exprès.\n\n- **Deux runes** : elle reconnaît aussi les illusions et les doubles magiques.\n- **Trois runes** : tu sais exactement comment on a triché.",
+    "rune-de-la-fournaise": "Tu n'es jamais *En flammes* et la chaleur ne te fait rien. Le feu t'inflige **4 Dégâts de moins** par rune.",
+    "rune-de-chance": "**1 point de Chance** de plus par rune, même au-delà de ton maximum. Ôter le talisman te les fait perdre jusqu'à la séance suivante.",
+    "rune-de-retablissement": "Après une bonne nuit de sommeil, tu regagnes ton **Bonus d'Endurance** en Blessures par rune.",
+    "rune-de-rupture-des-sorts": "Avec *Résistance à la Magie*, décide avant de lancer les dés que ton Test de Force Mentale compte comme un **01**. Une fois par aventure et par rune.",
+    "rune-de-devoration-des-sorts": "Un sort que tu dissipes par *Résistance à la Magie* ne peut plus être retenté par son lanceur pendant ton **Bonus de Force Mentale en Rounds**. Avec deux runes, en heures ; avec trois, en semaines.",
+    "rune-de-garde": "Tu peux imposer **−10** par rune aux attaques et aux Tests d'incantation qui te visent.",
+    "rune-maitresse-d-equilibre": "Quand un ennemi en vue lance un sort, tu peux inverser les dés de son Test d'incantation, ou ceux du Test de Force Mentale que tu lui opposes par *Résistance à la Magie*.",
+    "rune-maitresse-d-industrie": "**Une Activité de plus** entre deux aventures.",
+    "rune-maitresse-de-royaute": "Tu peux inverser les dés de tes Tests de Charme, d'Intimidation et de Commandement envers un nain, ou un groupe surtout fait de nains.",
+    "rune-maitresse-de-passage": "À l'allure de la Marche, tu traverses ce qui est solide et immobile : arbres, roche, grilles de métal. Pas les animaux ni les morts-vivants. Tu ne peux pas finir ton Mouvement à l'intérieur.",
+    "rune-maitresse-de-depit": "Qui te blesse au corps à corps subit aussitôt **2d10 Dégâts** à une localisation au hasard, moins son Bonus d'Endurance et ses PA.",
+    "rune-d-alarme": "Hurle quand une créature de Taille Petite ou plus grande entre dans sa zone.\n\n- **Deux runes** : elle peut dire à la place une phrase enregistrée.\n- **Trois runes** : elle peut l'envoyer par la pensée à l'artisan ou à son plus proche descendant, à n'importe quelle distance.",
+    "rune-de-bataille": "Chaque rune donne **1 Avantage** au début du combat aux alliés nains de sa zone.",
+    "rune-de-bravoure": "**+10** par rune aux Tests de Psychologie des alliés nains de sa zone.",
+    "rune-de-decouverte": "L'artisan choisit un métal ou une gemme par rune : or, diamant, gromril, minerai de fer… L'objet brille quand il y en a dans sa zone.",
+    "rune-de-detection-des-ennemis": "L'artisan décrit un genre de créature par rune, large (les Skavens) ou précis (une borgne aux cheveux roux). La rune rougeoie quand une créature qui y répond clairement entre dans sa zone.",
+    "rune-de-verrouillage": "Une serrure de sa zone ne se crochète pas et ne se force pas, sauf par la magie ou avec sa clé. On peut toujours briser le coffre ou la porte.\n\n- **Deux runes** : la magie non plus ne l'ouvre pas.\n- **Trois runes** : la clé non plus. Seuls l'artisan ou son plus proche descendant l'ouvrent.",
+    "rune-de-purification": "**+20** par rune aux Tests des alliés nains de sa zone contre les poisons de l'air et de l'eau.",
+    "rune-de-chatiment": "Qui profane un mort dans sa zone, en le dépouillant ou par un sort de nécromancie, gagne aussitôt **1 État *En flammes*** par rune.",
+    "rune-de-sanctuaire": "**+10** par rune aux Tests de Force Mentale des alliés nains de sa zone pour dissiper un sort par *Résistance à la Magie*.",
+    "rune-de-lenteur": "Un ennemi qui veut Engager un allié nain de sa zone court **4 mètres de moins** par rune, sans descendre sous sa Marche.",
+    "rune-de-tuevermine": "Rongeurs, Skavens et monstres de leur sang, comme les rats-ogres, perdent **2 Blessures** par rune en entrant dans sa zone ou en y commençant leur Tour, sans retrancher ni Bonus d'Endurance ni PA.",
+    "rune-maitresse-de-bannissement-du-chaos": "Les alliés nains de sa zone peuvent inverser les dés de leurs Tests contre la Corruption et la mutation, et de leurs lancers sur les tables de Corruption physique et mentale. Engagés avec un ennemi *Démoniaque* et *Instable*, ils comptent 2 Avantages de plus pour les Blessures qu'il perd par *Instable*.",
+    "rune-maitresse-de-grimnir": "Tu peux inverser les dés des tirs ennemis contre les alliés nains de sa zone.",
+    "rune-maitresse-de-grungni": "Tu peux inverser les dés des Tests d'incantation ennemis contre les alliés nains de sa zone.",
+    "rune-maitresse-de-stromni-barbe-rousse": "Donne **1 Avantage** au début du combat aux alliés nains de sa zone, qui est double : 12 mètres, ou 24 sur un étendard de guerre.",
+    "rune-maitresse-de-valaya": "Les alliés nains de sa zone peuvent inverser les dés de leurs Tests de Force Mentale pour dissiper par *Résistance à la Magie*. Ils peuvent s'opposer ainsi à tout sort dont ils voient la cible, à n'importe quelle distance, et dissiper aussi les sorts qui durent.",
+    "rune-de-precision": "**+10 pour toucher** par rune.",
+    "rune-d-embrasement": "La cible touchée gagne **1 État *En flammes*** par rune.",
+    "rune-de-forge": "Les servants peuvent annuler une Maladresse ou un raté de la machine. Une fois par aventure et par rune.",
+    "rune-de-penetration": "**+2 Dégâts** par rune.",
+    "rune-de-rechargement": "L'Indice de *Recharge* baisse de **2** par rune. À 0, le Défaut disparaît ; avec l'Atout *Salve*, il reste à 1.",
+    "rune-de-traque": "**+20 pour toucher** par rune un ennemi qui vole.",
+    "rune-de-l-inebranlable": "Chaque rune donne **1 Avantage** au début du combat aux nains qui servent la machine. Ils le perdent en la quittant, ou quand ils sont Engagés au corps à corps.",
+    "rune-du-vaillant": "**+10 en Force Mentale** par rune aux nains qui servent la machine.",
+    "rune-maitresse-de-defense": "Les servants comptent toujours comme bien à couvert : **−30** aux tirs contre eux.",
+    "rune-maitresse-de-dissimulation": "La machine est invisible aux ennemis jusqu'à son premier tir, puis visible jusqu'à la fin du combat. Ses servants se voient, et on l'entend quand on la déplace.",
+    "rune-maitresse-d-immolation": "En Action gratuite, un nain qui sert la machine la fait exploser. Elle est détruite, et toute créature à 6 mètres ou moins subit **15 Dégâts** à une localisation au hasard, moins son Bonus d'Endurance et ses PA. Les survivants sont *En flammes*.",
+    "rune-maitresse-d-embrochement": "Décide avant de lancer les dés que ton tir compte comme un **01**. S'il touche, c'est aussi un Coup Critique, à la localisation de ton choix. Une fois par aventure.",
+    "rune-de-preservation": "L'armure n'a plus le Défaut *Points faibles*.",
+    "rune-maitresse-de-skaldour": "Chaque coup reçu inflige **4 Dégâts de moins**. À 0, tu ne perds aucune Blessure.",
+    "rune-maitresse-de-tuegeant": "Contre un Géant, tu peux inverser les dés de ton attaque et de ses Blessures Critiques.",
+    "rune-maitresse-d-ecrasement": "Un coup qui inflige des Dégâts fait perdre **le double de Blessures, plus 4**.",
+    "rune-maitresse-d-epouvante": "Sonne du cor : les ennemis à moins de **deux fois ton Endurance** en mètres ont −10 à tous leurs Tests pendant 1 Round, sauf ceux que la Psychologie n'atteint pas. Une fois par jour.",
+    "rune-de-parade": "Tu peux inverser les dés de tes parades au corps à corps avec l'arme.",
+    "rune-maitresse-du-tueur-de-gobelins": "Contre un Gobelin, tu peux inverser les dés de ton attaque et de ses Blessures Critiques."
   },
   "skills": {
     "dressage": [
@@ -310,7 +379,8 @@
       "",
       "Pour parler d'autres langues que la tienne : bretonnien, reikspiel, langue des Wasteland et bien d'autres.\n- **1 Augmentation** suffit pour te faire comprendre. Une discussion compliquée peut demander un Test.\n- **4 Augmentations** : tu parles couramment, sans plus jamais faire de Test.",
       112
-    ]
+    ],
+    "forgeage-de-runes": "Graver des runes magiques, et réveiller ou éteindre celles d'un autre. Tout nain peut étudier les runes par Savoir (Runes) ; seuls quelques-uns ont le don de fixer les Vents de Magie dans la matière."
   },
   "talents": {
     "acrobaties-equestres": "En selle, tu utilises toutes tes Compétences de Représentation, et ton Esquive sans malus.",
@@ -644,7 +714,11 @@
     "tourbillon-de-mort": "Pour ton Action et **1 point de Chance**, une attaque contre toutes les créatures au contact. Le MJ choisit celle qui s'oppose. Réussie, elle inflige à toutes les mêmes Dégâts, au même endroit.\n\nPas de Coup critique, sauf pour qui tombe à 0 Blessure, et pas d'autre attaque spéciale en même temps. Avec *Maniement de deux armes* et deux armes en main, tu peux inverser les dés du Test.",
     "casse-cou": "En *Vol*, tu tires sans le malus de **−20** aux Projectiles.",
     "uranai-mal-degrossi": "Les Hauts elfes des royaumes intérieurs regardent les Elfes des mers de haut. Face à un Haut elfe de Caledor, d'Ellyrion, d'Avelorn ou de Saphery, ton **Statut baisse de 1**.",
-    "arts-martiaux": "À mains nues, tes attaques perdent *Inoffensive*.\n\n**À chaque niveau suivant**, choisis un Atout de plus parmi ceux de la liste. Au début du combat et de chacun de tes Tours, prends-en un : tes mains nues l'ont jusqu'à ton prochain Tour."
+    "arts-martiaux": "À mains nues, tes attaques perdent *Inoffensive*.\n\n**À chaque niveau suivant**, choisis un Atout de plus parmi ceux de la liste. Au début du combat et de chacun de tes Tours, prends-en un : tes mains nues l'ont jusqu'à ton prochain Tour.",
+    "magie-des-runes": "À chaque achat, tu apprends une rune, jamais une rune maîtresse, et tu sais la graver. Si ta Carrière nomme un genre de runes ou une rune précise, choisis-la là.",
+    "magie-des-runes-maitresses": "À chaque achat, tu apprends une rune maîtresse et tu sais la graver. Si ta Carrière nomme un genre de runes, choisis-la là. Le premier achat t'apprend aussi les trois runes du Destin.",
+    "feu-de-la-forge": "Quand tu es Engagé, tes armes de corps à corps et celles de tes alliés, à ton Bonus de Force Mentale en mètres, gagnent l'Atout *Perforante*. Si elles l'ont déjà, elles ignorent 1 PA non métallique de plus.",
+    "defi-a-la-magie": "Tu peux inverser les dés de tout Test que t'impose l'effet d'un sort, et de ceux que tu fais pour dissiper un sort par *Résistance à la Magie*."
   },
   "traits": {
     "a-distance": "L'arme à distance de la créature et sa munition, puis entre parenthèses sa Compétence et ses Dégâts en tout, sa portée en mètres, ses Atouts et Défauts. *Arc et flèches (30/+7) 50 mètres, Empaleuse* : 30 pour toucher, +7 Dégâts.",
@@ -1508,7 +1582,8 @@
     "flute-de-pan-sylvanienne": "",
     "arbalete-lourde-de-catechiste": "",
     "pieu-de-catechiste": "",
-    "masque-de-neiglen": "Qui le porte a le Talent *Dur à cuire*, **+20** en Endurance, **+5** en Sociabilité et **−10** en Agilité, mais **−20** à tous ses Tests pour résister aux maladies."
+    "masque-de-neiglen": "Qui le porte a le Talent *Dur à cuire*, **+20** en Endurance, **+5** en Sociabilité et **−10** en Agilité, mais **−20** à tous ses Tests pour résister aux maladies.",
+    "enclume-du-destin": "**+20** aux Tests étendus de Forgeage de runes faits sur elle, et aux Tests des nains à 2 mètres pour dissiper un sort par *Résistance à la Magie*. Elle seule permet de frapper une rune du Destin. Qui se tient derrière est bien à couvert.\n\nElle ne se vend pas, et ne reçoit elle-même aucune rune. Chaque forteresse, ou presque, garde la sienne."
   },
   "creatures": {
     "humain-guet": "Patrouilles, portes et bâtiments importants. Le profil sert aussi pour des gardes et des soldats, mieux armurés.",
@@ -1671,7 +1746,8 @@
     "vermine-de-choc": 352,
     "drakenhund-de-sylvanie": "",
     "bleme-des-cryptes": "",
-    "horreur-des-cryptes": ""
+    "horreur-des-cryptes": "",
+    "kazgar-rognisson": "Un longue-barbe, gardien de la porte depuis près d'un siècle. Des Gobelins lui ont pris l'œil gauche et le pied droit ; avec une bille de jaspe et une jambe de métal, il a repris son poste dans le mois. De bonne humeur avec les visiteurs, il retient les visages et les noms. Il repère les fauteurs de troubles, les prévient à part, puis les met en cellule s'ils n'écoutent pas."
   },
   "effectTableRows": {
     "grand-procession": [
@@ -2638,7 +2714,12 @@
     "emploi-pourquoi-rembourser-une-dette": "",
     "emploi-pourquoi-perdre-un-pari-qu-ils-preferent-ne-pas-gagner": "",
     "emploi-pourquoi-impressionner-un-etre-cher": "",
-    "emploi-pourquoi-accomplir-une-prophetie-de-leur-enfance": ""
+    "emploi-pourquoi-accomplir-une-prophetie-de-leur-enfance": "",
+    "defaut-runique-consumee": "Elle marche une minute, puis l'objet est détruit avec toutes ses runes.",
+    "defaut-runique-dissipee": "Elle marche une minute, puis elle est perdue. Il faut la graver de nouveau.",
+    "defaut-runique-ephemere": "Elle marche jusqu'à la fin de l'aventure, puis elle est perdue. Il faut la graver de nouveau.",
+    "defaut-runique-usure": "Elle inflige 1 Dégât à l'objet, puis 1 de plus au début de chaque aventure.",
+    "defaut-runique-capricieuse": "Il faut dépenser 1 point de Chance chaque fois qu'on se sert de ses effets."
   },
   "spells": {
     "abondance-de-rhya": "La nourriture stockée et les ingrédients crus que tu touches **doublent**. La moisissure et la vermine disparaissent, et la vieille nourriture redevient fraîche. Tu peux toucher un tonneau, une caisse ou un panier par Round.",
@@ -3902,7 +3983,11 @@
     "maitre-des-epees": "Guerrier et savant, tu parcours le monde pour apprendre, selon ton serment à l'ordre des Maîtres des épées. On te reconnaît à la grande épée magique, forgée dans la Tour de Hoeth, que tu portes dans le dos.",
     "guerrier-fantome": "Tu es une ombre vengeresse, qui traque les complots des Elfes noirs. Formé à la ruse et à la guérilla, tu sers souvent d'éclaireur aux armées du roi phénix. Tu t'habilles de bleu, de noir ou de gris, et parfois de rouge, pour le sang des tiens.",
     "marchand-aventurier": "Tu parcours les mers pour la fortune et la gloire. Tu paies tes voyages avec ce que tu prends en route et vends dans les ports.",
-    "esthete": "Tu conseilles les Elfes sur l'art et les plaisirs mesurés, pour qu'ils gardent leur harmonie spirituelle."
+    "esthete": "Tu conseilles les Elfes sur l'art et les plaisirs mesurés, pour qu'ils gardent leur harmonie spirituelle.",
+    "forgeron-des-runes": "Ton clan garde un savoir qui ne s'écrit jamais et ne se transmet que de maître à apprenti. Tu graves les runes qui te parlent, sans les vendre, et tu pars à l'aventure chercher un maître lointain, un ingrédient étrange ou un lieu de pouvoir.",
+    "pretre-du-destin": "Tu célèbres les ancêtres guerriers, Grimnir le premier, et tu mènes les nains au combat au son du cor. On te prend pour un Tueur, ce qui est une insulte : toi, tu portes une armure. Beaucoup de Tueurs te doivent leurs tatouages et leurs conseils.",
+    "pretre-de-la-forge": "Tu veilles sur les chefs-d'œuvre des Dieux Ancestraux, et tu honores leurs créateurs : Grungni, Smednir, Thungni, Morgrim. Tu exerces toi-même un métier, pour réparer ce que le temps ou l'ennemi abîme.",
+    "pretre-du-foyer": "Au nom de Valaya, tu soignes, tu réconfortes et tu conseilles, sans mâcher tes mots, même devant un roi. Tu accompagnes aussi les morts vers le Hall des Ancêtres, et tu sais qu'une bonne bière aide à tout."
   },
   "gods": {
     "handrich": 202,

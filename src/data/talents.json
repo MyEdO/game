@@ -16440,7 +16440,7 @@
       ]
     },
     "test": {
-      "raw": "Runesmithing",
+      "raw": "Forgeage de runes",
       "matches": [
         {
           "skill": {
@@ -16487,7 +16487,7 @@
       ]
     },
     "test": {
-      "raw": "Runesmithing",
+      "raw": "Forgeage de runes",
       "matches": [
         {
           "skill": {
@@ -16582,7 +16582,7 @@
       "bonusOf": "force-mentale"
     },
     "test": {
-      "raw": "Willpower Tests to use Magic Resistance",
+      "raw": "Force Mentale pour dissiper un Sort par la Résistance à la Magie",
       "matches": [
         {
           "characteristic": "force-mentale",
