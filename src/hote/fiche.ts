@@ -1054,9 +1054,10 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   if (b.place !== undefined && !n) infos.push(puce('place', t('ecran.bien.place'), String(b.place)));
   const etatDuBien: Element[] = v?.desc ? [ligne('livre', v.desc)] : [];
   if (b.degatsSubis !== undefined) etatDuBien.push(puce('degatsSubis', t('ecran.bien.degatsSubis'), String(b.degatsSubis)));
-  const decrire = (xs: readonly { libelle: string; desc?: string | null; icone?: string }[]) => xs.map((x, i) => ({
-    ...entite('trait/' + i, x.libelle, x.desc ? [ligne('texte', x.desc)] : []), icone: x.icone ?? ICONE_DE_REGLE,
+  const decrire = (xs: readonly { libelle: string; desc?: string | null; icone?: string }[], icone = ICONE_DE_REGLE) => xs.map((x, i) => ({
+    ...entite('trait/' + i, x.libelle, x.desc ? [ligne('texte', x.desc)] : []), icone: x.icone ?? icone,
   }));
+  if (b.sequelles.length) etatDuBien.push(entite('sequelles', t('ecran.bien.sequelles'), decrire(b.sequelles, 'medical/jambe')));
   if (b.traits.length) etatDuBien.push(entite('traits', t(forme === 'engin' ? 'codex.fiche.qualites' : 'ecran.bien.traits'), decrire(b.traits)));
   if (n) {
     const compte = (id: 'salissures' | 'avaries', x: number): Puce => ({ ...puce(id, t(`ecran.bien.${id}`), String(x)), ...(x === 0 ? { couple: { rubrique: t(`ecran.bien.${id}`), valeur: t('ecran.bien.sans') } } : {}) });

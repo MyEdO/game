@@ -16,10 +16,12 @@ import { maladiesALArrivee, ouSeTient, regionDe, type OuSurLaCarte } from './wor
 
 type EtatDuReleve = Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan' | 'worldMap'>;
 
-/** Les maladies éprouvées à l'arrivée où se tient la compagnie `compagnie` (`ouSeTient`) ; `undefined` : on ne sait où elle est. */
+/** Les maladies éprouvées à l'arrivée où se tient la compagnie `compagnie` (`ouSeTient`) ; `undefined` : on ne sait où elle est, ou
+ *  aucune région de la carte n'en fait éprouver. */
 function maladiesOuSeTient(s: EtatDuReleve, compagnie: IdDeCompagnie): Id<'maladie'>[] | undefined {
+  if (!s.worldMap?.regions?.some((r) => r.maladiesALArrivee?.length)) return undefined;
   const ou = ouSeTient(s, compagnie);
-  return s.worldMap && ou ? maladiesALArrivee(s.worldMap, regionDe(s.worldMap, ou)) : undefined;
+  return ou && maladiesALArrivee(s.worldMap, regionDe(s.worldMap, ou));
 }
 
 /** Les compagnies de `s` où celle du groupe garde sa première région vue (`Compagnie.maladiesDeLaRegion`), sans rien éprouver. */

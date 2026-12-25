@@ -971,6 +971,7 @@ export const fr = {
   'ecran.bien.endurance': 'Endurance',
   'ecran.bien.groupe': 'Avec le groupe',
   'ecran.bien.traits': 'Traits',
+  'ecran.bien.sequelles': 'Séquelles',
   'ecran.bien.aBord': 'À bord',
   'ecran.bien.eau': 'Eau (L)',
   'ecran.bien.profil.navire': 'Profil du navire',
