@@ -3707,14 +3707,15 @@
   {
    "type": "scene",
    "id": "bourg",
-   "label": "Bourg",
+   "label": "Essen",
+   "desc": "Le camp d’Essen, au sud de la cité : des tentes au pied d’une palissade, un feu où l’on boit, une forge, l’étal d’un acheteur et la tente où l’on recrute.",
    "dimensions": {
-    "w": 6,
-    "h": 6
+    "w": 30,
+    "h": 24
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "jour",
+   "ambientLight": "couvert",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -3740,52 +3741,2023 @@
     {
      "z": 0,
      "tiles": [
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe"
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "terre",
+      "boue",
+      "terre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "terre",
+      "boue",
+      "terre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "terre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "terre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "boue",
+      "boue",
+      "boue",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "boue",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "boue",
+      "boue",
+      "boue",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "boue",
+      "boue",
+      "boue",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "boue",
+      "boue",
+      "boue",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "boue",
+      "boue",
+      "boue",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "boue",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre"
      ]
     }
    ],
    "entities": [
     {
+     "id": "palissade-1",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-2",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-3",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 4,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-4",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 5,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-5",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 6,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-6",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 7,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-7",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 8,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-8",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 9,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-9",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 10,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-10",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 11,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-11",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 12,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-12",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 13,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-13",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 14,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-14",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 15,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-15",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 16,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-16",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 20,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-17",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 21,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-18",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 22,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-19",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 23,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-20",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 24,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-21",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 25,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-22",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 26,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-23",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 27,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-24",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 3
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-25",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 4
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-26",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 5
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-27",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 6
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-28",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 7
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-29",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 8
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-30",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 9
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-31",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 10
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-32",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 11
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-33",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 12
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-34",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 13
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-35",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 14
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-36",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 15
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-37",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 16
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-38",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 17
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-39",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 18
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-40",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 19
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-41",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 20
+     },
+     "facing": "E"
+    },
+    {
+     "id": "torche-plantee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 16,
+      "y": 3
+     }
+    },
+    {
+     "id": "torche-plantee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 20,
+      "y": 3
+     }
+    },
+    {
+     "id": "banniere-au-laurier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-au-laurier"
+     },
+     "pos": {
+      "x": 15,
+      "y": 3
+     }
+    },
+    {
+     "id": "etendard-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "pos": {
+      "x": 21,
+      "y": 3
+     }
+    },
+    {
+     "id": "charrette-chargee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette-chargee"
+     },
+     "pos": {
+      "x": 13,
+      "y": 5
+     }
+    },
+    {
+     "id": "tente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 4,
+      "y": 3
+     }
+    },
+    {
+     "id": "tente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 7,
+      "y": 3
+     }
+    },
+    {
+     "id": "tente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 11,
+      "y": 3
+     }
+    },
+    {
+     "id": "tente-4",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 22,
+      "y": 3
+     }
+    },
+    {
+     "id": "tente-5",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 25,
+      "y": 4
+     },
+     "facing": "E"
+    },
+    {
+     "id": "tente-6",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 25,
+      "y": 7
+     },
+     "facing": "E"
+    },
+    {
+     "id": "tente-7",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 25,
+      "y": 10
+     },
+     "facing": "E"
+    },
+    {
+     "id": "gibet-a-cage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "gibet-a-cage"
+     },
+     "pos": {
+      "x": 10,
+      "y": 3
+     }
+    },
+    {
+     "id": "grande-tente-de-marche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "grande-tente-de-marche"
+     },
+     "pos": {
+      "x": 9,
+      "y": 6
+     }
+    },
+    {
+     "id": "banniere-au-laurier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-au-laurier"
+     },
+     "pos": {
+      "x": 8,
+      "y": 6
+     }
+    },
+    {
+     "id": "torche-plantee-3",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 12,
+      "y": 8
+     }
+    },
+    {
+     "id": "tronc-couche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 9,
+      "y": 8
+     }
+    },
+    {
+     "id": "tente-8",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 3,
+      "y": 6
+     }
+    },
+    {
+     "id": "etendard-2",
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "pos": {
+      "x": 5,
+      "y": 6
+     }
+    },
+    {
+     "id": "rack-armes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rack-armes"
+     },
+     "pos": {
+      "x": 6,
+      "y": 6
+     }
+    },
+    {
+     "id": "coffre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "pos": {
+      "x": 5,
+      "y": 7
+     }
+    },
+    {
+     "id": "linge-tendu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "linge-tendu"
+     },
+     "pos": {
+      "x": 3,
+      "y": 9
+     }
+    },
+    {
+     "id": "paillasse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    },
+    {
+     "id": "eventaire-d-herbes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eventaire-d-herbes"
+     },
+     "pos": {
+      "x": 5,
+      "y": 9
+     }
+    },
+    {
+     "id": "atre-a-broche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "atre-a-broche"
+     },
+     "pos": {
+      "x": 3,
+      "y": 13
+     }
+    },
+    {
+     "id": "tonneaux-pile-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 3,
+      "y": 11
+     }
+    },
+    {
+     "id": "tonneaux-pile-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 4,
+      "y": 11
+     }
+    },
+    {
+     "id": "fut-en-perce-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fut-en-perce"
+     },
+     "pos": {
+      "x": 3,
+      "y": 12
+     }
+    },
+    {
+     "id": "grande-tablee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "grande-tablee"
+     },
+     "pos": {
+      "x": 7,
+      "y": 13
+     }
+    },
+    {
+     "id": "grande-tablee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "grande-tablee"
+     },
+     "pos": {
+      "x": 6,
+      "y": 15
+     }
+    },
+    {
+     "id": "sacs-de-grain-1",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "pos": {
+      "x": 3,
+      "y": 15
+     }
+    },
+    {
+     "id": "torche-plantee-4",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 5,
+      "y": 11
+     }
+    },
+    {
+     "id": "tabouret-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tabouret"
+     },
+     "pos": {
+      "x": 8,
+      "y": 14
+     }
+    },
+    {
+     "id": "tente-9",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 3,
+      "y": 18
+     }
+    },
+    {
+     "id": "feu-camp-1",
+     "kind": "prop",
+     "decor": {
+      "id": "feu-camp"
+     },
+     "pos": {
+      "x": 14,
+      "y": 11
+     }
+    },
+    {
+     "id": "banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 14,
+      "y": 13
+     }
+    },
+    {
+     "id": "banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 12,
+      "y": 11
+     },
+     "facing": "E"
+    },
+    {
+     "id": "tronc-couche-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 15,
+      "y": 13
+     }
+    },
+    {
+     "id": "marmite-1",
+     "kind": "prop",
+     "decor": {
+      "id": "marmite"
+     },
+     "pos": {
+      "x": 16,
+      "y": 10
+     }
+    },
+    {
+     "id": "tas-de-bois-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-bois"
+     },
+     "pos": {
+      "x": 11,
+      "y": 13
+     }
+    },
+    {
+     "id": "torche-plantee-5",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 16,
+      "y": 8
+     }
+    },
+    {
+     "id": "tabouret-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tabouret"
+     },
+     "pos": {
+      "x": 13,
+      "y": 9
+     }
+    },
+    {
+     "id": "foyer-de-forge-1",
+     "kind": "prop",
+     "decor": {
+      "id": "foyer-de-forge"
+     },
+     "pos": {
+      "x": 22,
+      "y": 7
+     }
+    },
+    {
+     "id": "enclume-1",
+     "kind": "prop",
+     "decor": {
+      "id": "enclume"
+     },
+     "pos": {
+      "x": 21,
+      "y": 9
+     }
+    },
+    {
+     "id": "rack-armes-2",
+     "kind": "prop",
+     "decor": {
+      "id": "rack-armes"
+     },
+     "pos": {
+      "x": 23,
+      "y": 7
+     }
+    },
+    {
+     "id": "bac-de-trempe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bac-de-trempe"
+     },
+     "pos": {
+      "x": 23,
+      "y": 9
+     }
+    },
+    {
+     "id": "tas-de-charbon-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-charbon"
+     },
+     "pos": {
+      "x": 21,
+      "y": 7
+     }
+    },
+    {
+     "id": "presentoir-de-lames-1",
+     "kind": "prop",
+     "decor": {
+      "id": "presentoir-de-lames"
+     },
+     "pos": {
+      "x": 23,
+      "y": 11
+     }
+    },
+    {
+     "id": "appentis-a-chevaux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "appentis-a-chevaux"
+     },
+     "pos": {
+      "x": 23,
+      "y": 14
+     }
+    },
+    {
+     "id": "cheval-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cheval"
+     },
+     "pos": {
+      "x": 21,
+      "y": 17
+     }
+    },
+    {
+     "id": "tas-foin-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-foin"
+     },
+     "pos": {
+      "x": 25,
+      "y": 16
+     }
+    },
+    {
+     "id": "auge-1",
+     "kind": "prop",
+     "decor": {
+      "id": "auge"
+     },
+     "pos": {
+      "x": 22,
+      "y": 15
+     }
+    },
+    {
+     "id": "eventaire-de-curiosites-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eventaire-de-curiosites"
+     },
+     "pos": {
+      "x": 18,
+      "y": 14
+     }
+    },
+    {
+     "id": "comptoir-de-marchand-1",
+     "kind": "prop",
+     "decor": {
+      "id": "comptoir-de-marchand"
+     },
+     "pos": {
+      "x": 19,
+      "y": 14
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 17,
+      "y": 14
+     }
+    },
+    {
+     "id": "coffre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "pos": {
+      "x": 20,
+      "y": 14
+     }
+    },
+    {
+     "id": "cage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "pos": {
+      "x": 21,
+      "y": 14
+     }
+    },
+    {
+     "id": "torche-plantee-6",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 16,
+      "y": 14
+     }
+    },
+    {
+     "id": "puits-1",
+     "kind": "prop",
+     "decor": {
+      "id": "puits"
+     },
+     "pos": {
+      "x": 14,
+      "y": 17
+     }
+    },
+    {
+     "id": "detritus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "pos": {
+      "x": 16,
+      "y": 18
+     }
+    },
+    {
+     "id": "cargaison-bachee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cargaison-bachee"
+     },
+     "pos": {
+      "x": 17,
+      "y": 18
+     }
+    },
+    {
+     "id": "eclats-de-malepierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eclats-de-malepierre"
+     },
+     "pos": {
+      "x": 22,
+      "y": 19
+     }
+    },
+    {
+     "id": "charrette-1",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "pos": {
+      "x": 6,
+      "y": 19
+     }
+    },
+    {
+     "id": "souche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 12,
+      "y": 19
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 19,
+      "y": 18
+     }
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 20,
+      "y": 18
+     }
+    },
+    {
+     "id": "arbre-mort-1",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 1,
+      "y": 5
+     }
+    },
+    {
+     "id": "arbre-mort-2",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 28,
+      "y": 3
+     }
+    },
+    {
+     "id": "arbre-mort-3",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 28,
+      "y": 18
+     }
+    },
+    {
+     "id": "arbre-mort-4",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 4,
+      "y": 22
+     }
+    },
+    {
+     "id": "arbre-mort-5",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 24,
+      "y": 22
+     }
+    },
+    {
+     "id": "arbre-mort-6",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 1,
+      "y": 14
+     }
+    },
+    {
+     "id": "corbeaux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "corbeaux"
+     },
+     "pos": {
+      "x": 14,
+      "y": 1
+     }
+    },
+    {
+     "id": "souche-2",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 18,
+      "y": 22
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 1,
-      "y": 1
+      "x": 10,
+      "y": 17
      }
     },
     {
@@ -3795,8 +5767,8 @@
       "id": "humain"
      },
      "pos": {
-      "x": 2,
-      "y": 1
+      "x": 22,
+      "y": 11
      },
      "merchant": {
       "archetype": {
@@ -3812,8 +5784,8 @@
       "id": "humain"
      },
      "pos": {
-      "x": 2,
-      "y": 2
+      "x": 6,
+      "y": 12
      },
      "merchant": {
       "archetype": {
@@ -3830,8 +5802,8 @@
      "rect": {
       "x": 0,
       "y": 0,
-      "w": 6,
-      "h": 6
+      "w": 30,
+      "h": 24
      },
      "when": {
       "kind": "flag",
@@ -3880,9 +5852,15 @@
    "flags": {},
    "entryPoints": {
     "adverse": {
-     "x": 4,
-     "y": 4
+     "x": 18,
+     "y": 3
     }
+   },
+   "zoneJouable": {
+    "x": 3,
+    "y": 3,
+    "w": 24,
+    "h": 18
    }
   },
   {
@@ -136188,13 +138166,14 @@
    "type": "scene",
    "id": "havre",
    "label": "Le Havre de Sigmar",
+   "desc": "Le camp pieux du nord, à la porte de la cité : un autel de Sigmar sous ses bannières, un hospice de lits alignés, un jardin de simples et la veillée autour du brasier.",
    "dimensions": {
-    "w": 6,
-    "h": 6
+    "w": 30,
+    "h": 24
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "jour",
+   "ambientLight": "couvert",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -136220,52 +138199,2273 @@
     {
      "z": 0,
      "tiles": [
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe"
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "pave",
+      "pave",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "pave",
+      "pave",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "pave",
+      "pave",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "dalle",
+      "dalle",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "dalle",
+      "dalle",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "pave",
+      "pave",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "pave",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "pave",
+      "pave",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "pave",
+      "pave",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "pave",
+      "pave",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "pave",
+      "pave",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "pave",
+      "pave",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "pave",
+      "pave",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "pave",
+      "pave",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte"
      ]
+    }
+   ],
+   "walls": [
+    {
+     "x": 6,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 2,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 2,
+     "y": 7,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 2,
+     "y": 8,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 6,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 2,
+     "y": 9,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 6,
+     "y": 10,
+     "side": "E",
+     "door": true,
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 2,
+     "y": 10,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 6,
+     "y": 11,
+     "side": "E",
+     "door": true,
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 2,
+     "y": 11,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 6,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 2,
+     "y": 12,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 6,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 2,
+     "y": 13,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 6,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 2,
+     "y": 14,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 6,
+     "y": 15,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 2,
+     "y": 15,
+     "side": "E",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 3,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 3,
+     "y": 16,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 4,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 4,
+     "y": 16,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 5,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 5,
+     "y": 16,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 6,
+     "y": 6,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches"
+    },
+    {
+     "x": 6,
+     "y": 16,
+     "side": "N",
+     "appearance": "mur-en-pierres-seches"
     }
    ],
    "entities": [
     {
+     "id": "palissade-1",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-2",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-3",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 4,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-4",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 5,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-5",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 6,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-6",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 7,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-7",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 8,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-8",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 9,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-9",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 10,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-10",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 11,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-11",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 12,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-12",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 13,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-13",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 14,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-14",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 15,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-15",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 16,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-16",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 17,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-17",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 18,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-18",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 19,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-19",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 20,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-20",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 21,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-21",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 22,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-22",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 23,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-23",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 24,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-24",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 25,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-25",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 26,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-26",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 27,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-27",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 3
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-28",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 4
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-29",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 5
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-30",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 6
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-31",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 7
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-32",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 8
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-33",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 9
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-34",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 10
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-35",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 11
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-36",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 12
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-37",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 13
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-38",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 14
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-39",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 15
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-40",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 16
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-41",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 17
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-42",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 18
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-43",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 19
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-44",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 20
+     },
+     "facing": "E"
+    },
+    {
+     "id": "autel-de-sigmar-1",
+     "kind": "prop",
+     "decor": {
+      "id": "autel-de-sigmar"
+     },
+     "pos": {
+      "x": 14,
+      "y": 4
+     }
+    },
+    {
+     "id": "banniere-au-laurier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-au-laurier"
+     },
+     "pos": {
+      "x": 12,
+      "y": 4
+     }
+    },
+    {
+     "id": "banniere-au-laurier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-au-laurier"
+     },
+     "pos": {
+      "x": 17,
+      "y": 4
+     }
+    },
+    {
+     "id": "brasero-1",
+     "kind": "prop",
+     "decor": {
+      "id": "brasero"
+     },
+     "pos": {
+      "x": 12,
+      "y": 7
+     }
+    },
+    {
+     "id": "brasero-2",
+     "kind": "prop",
+     "decor": {
+      "id": "brasero"
+     },
+     "pos": {
+      "x": 17,
+      "y": 7
+     }
+    },
+    {
+     "id": "calvaire-1",
+     "kind": "prop",
+     "decor": {
+      "id": "calvaire"
+     },
+     "pos": {
+      "x": 10,
+      "y": 3
+     }
+    },
+    {
+     "id": "calvaire-2",
+     "kind": "prop",
+     "decor": {
+      "id": "calvaire"
+     },
+     "pos": {
+      "x": 18,
+      "y": 3
+     }
+    },
+    {
+     "id": "banc-d-eglise-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 12,
+      "y": 9
+     }
+    },
+    {
+     "id": "banc-d-eglise-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 16,
+      "y": 9
+     }
+    },
+    {
+     "id": "banc-d-eglise-3",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 12,
+      "y": 10
+     }
+    },
+    {
+     "id": "banc-d-eglise-4",
+     "kind": "prop",
+     "decor": {
+      "id": "banc-d-eglise"
+     },
+     "pos": {
+      "x": 16,
+      "y": 10
+     }
+    },
+    {
+     "id": "brasero-3",
+     "kind": "prop",
+     "decor": {
+      "id": "brasero"
+     },
+     "pos": {
+      "x": 14,
+      "y": 13
+     }
+    },
+    {
+     "id": "banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 12,
+      "y": 13
+     },
+     "facing": "E"
+    },
+    {
+     "id": "banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 17,
+      "y": 13
+     },
+     "facing": "O"
+    },
+    {
+     "id": "banc-3",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 13,
+      "y": 15
+     }
+    },
+    {
+     "id": "banc-4",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 16,
+      "y": 15
+     }
+    },
+    {
+     "id": "banc-5",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 12,
+      "y": 12
+     },
+     "facing": "E"
+    },
+    {
+     "id": "banc-6",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 17,
+      "y": 12
+     },
+     "facing": "O"
+    },
+    {
+     "id": "lit-1",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 3,
+      "y": 6
+     }
+    },
+    {
+     "id": "lit-2",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 3,
+      "y": 8
+     }
+    },
+    {
+     "id": "lit-3",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 3,
+      "y": 12
+     }
+    },
+    {
+     "id": "lit-4",
+     "kind": "prop",
+     "decor": {
+      "id": "lit"
+     },
+     "pos": {
+      "x": 3,
+      "y": 14
+     }
+    },
+    {
+     "id": "paillasse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "pos": {
+      "x": 6,
+      "y": 8
+     }
+    },
+    {
+     "id": "paillasse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "paillasse"
+     },
+     "pos": {
+      "x": 6,
+      "y": 13
+     }
+    },
+    {
+     "id": "etagere-a-fioles-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-fioles"
+     },
+     "pos": {
+      "x": 6,
+      "y": 6
+     }
+    },
+    {
+     "id": "linge-tendu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "linge-tendu"
+     },
+     "pos": {
+      "x": 10,
+      "y": 17
+     }
+    },
+    {
+     "id": "chandelier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 3,
+      "y": 10
+     }
+    },
+    {
+     "id": "table-de-cuisine-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-cuisine"
+     },
+     "pos": {
+      "x": 4,
+      "y": 10
+     }
+    },
+    {
+     "id": "tente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 4,
+      "y": 3
+     }
+    },
+    {
+     "id": "tente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 6,
+      "y": 3
+     }
+    },
+    {
+     "id": "tente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 3,
+      "y": 17
+     }
+    },
+    {
+     "id": "tente-4",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 5,
+      "y": 17
+     }
+    },
+    {
+     "id": "tente-5",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 3,
+      "y": 19
+     }
+    },
+    {
+     "id": "tente-6",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 5,
+      "y": 19
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 7,
+      "y": 20
+     }
+    },
+    {
+     "id": "eventaire-d-herbes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eventaire-d-herbes"
+     },
+     "pos": {
+      "x": 23,
+      "y": 7
+     }
+    },
+    {
+     "id": "alambic-1",
+     "kind": "prop",
+     "decor": {
+      "id": "alambic"
+     },
+     "pos": {
+      "x": 24,
+      "y": 7
+     }
+    },
+    {
+     "id": "etagere-a-fioles-2",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-fioles"
+     },
+     "pos": {
+      "x": 25,
+      "y": 7
+     }
+    },
+    {
+     "id": "plante-pot-1",
+     "kind": "prop",
+     "decor": {
+      "id": "plante-pot"
+     },
+     "pos": {
+      "x": 22,
+      "y": 7
+     }
+    },
+    {
+     "id": "plante-pot-2",
+     "kind": "prop",
+     "decor": {
+      "id": "plante-pot"
+     },
+     "pos": {
+      "x": 26,
+      "y": 8
+     }
+    },
+    {
+     "id": "massif-de-fleurs-1",
+     "kind": "prop",
+     "decor": {
+      "id": "massif-de-fleurs"
+     },
+     "pos": {
+      "x": 22,
+      "y": 5
+     }
+    },
+    {
+     "id": "massif-de-fleurs-2",
+     "kind": "prop",
+     "decor": {
+      "id": "massif-de-fleurs"
+     },
+     "pos": {
+      "x": 23,
+      "y": 5
+     }
+    },
+    {
+     "id": "massif-de-fleurs-3",
+     "kind": "prop",
+     "decor": {
+      "id": "massif-de-fleurs"
+     },
+     "pos": {
+      "x": 24,
+      "y": 5
+     }
+    },
+    {
+     "id": "massif-de-fleurs-4",
+     "kind": "prop",
+     "decor": {
+      "id": "massif-de-fleurs"
+     },
+     "pos": {
+      "x": 25,
+      "y": 5
+     }
+    },
+    {
+     "id": "massif-de-fleurs-5",
+     "kind": "prop",
+     "decor": {
+      "id": "massif-de-fleurs"
+     },
+     "pos": {
+      "x": 22,
+      "y": 4
+     }
+    },
+    {
+     "id": "massif-de-fleurs-6",
+     "kind": "prop",
+     "decor": {
+      "id": "massif-de-fleurs"
+     },
+     "pos": {
+      "x": 23,
+      "y": 4
+     }
+    },
+    {
+     "id": "massif-de-fleurs-7",
+     "kind": "prop",
+     "decor": {
+      "id": "massif-de-fleurs"
+     },
+     "pos": {
+      "x": 24,
+      "y": 4
+     }
+    },
+    {
+     "id": "massif-de-fleurs-8",
+     "kind": "prop",
+     "decor": {
+      "id": "massif-de-fleurs"
+     },
+     "pos": {
+      "x": 25,
+      "y": 4
+     }
+    },
+    {
+     "id": "cloture-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 21,
+      "y": 3
+     }
+    },
+    {
+     "id": "cloture-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 22,
+      "y": 3
+     }
+    },
+    {
+     "id": "cloture-3",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 23,
+      "y": 3
+     }
+    },
+    {
+     "id": "cloture-4",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 24,
+      "y": 3
+     }
+    },
+    {
+     "id": "cloture-5",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 25,
+      "y": 3
+     }
+    },
+    {
+     "id": "cloture-6",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 26,
+      "y": 3
+     }
+    },
+    {
+     "id": "tente-7",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 25,
+      "y": 10
+     },
+     "facing": "E"
+    },
+    {
+     "id": "banniere-au-laurier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-au-laurier"
+     },
+     "pos": {
+      "x": 20,
+      "y": 6
+     }
+    },
+    {
+     "id": "etal-de-potier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-de-potier"
+     },
+     "pos": {
+      "x": 24,
+      "y": 13
+     }
+    },
+    {
+     "id": "etal-nappe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-nappe"
+     },
+     "pos": {
+      "x": 22,
+      "y": 13
+     }
+    },
+    {
+     "id": "etal-de-primeurs-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-de-primeurs"
+     },
+     "pos": {
+      "x": 22,
+      "y": 18
+     }
+    },
+    {
+     "id": "etal-nappe-2",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-nappe"
+     },
+     "pos": {
+      "x": 25,
+      "y": 18
+     }
+    },
+    {
+     "id": "sacs-de-grain-1",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "pos": {
+      "x": 24,
+      "y": 18
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 26,
+      "y": 15
+     }
+    },
+    {
+     "id": "charrette-1",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "pos": {
+      "x": 25,
+      "y": 16
+     }
+    },
+    {
+     "id": "puits-1",
+     "kind": "prop",
+     "decor": {
+      "id": "puits"
+     },
+     "pos": {
+      "x": 12,
+      "y": 18
+     }
+    },
+    {
+     "id": "tas-de-bois-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-bois"
+     },
+     "pos": {
+      "x": 14,
+      "y": 19
+     }
+    },
+    {
+     "id": "tas-de-bois-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-bois"
+     },
+     "pos": {
+      "x": 15,
+      "y": 19
+     }
+    },
+    {
+     "id": "tonneau-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 13,
+      "y": 19
+     }
+    },
+    {
+     "id": "banc-7",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 9,
+      "y": 20
+     }
+    },
+    {
+     "id": "banniere-au-laurier-4",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-au-laurier"
+     },
+     "pos": {
+      "x": 18,
+      "y": 20
+     }
+    },
+    {
+     "id": "banniere-au-laurier-5",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-au-laurier"
+     },
+     "pos": {
+      "x": 21,
+      "y": 20
+     }
+    },
+    {
+     "id": "statue-1",
+     "kind": "prop",
+     "decor": {
+      "id": "statue"
+     },
+     "pos": {
+      "x": 10,
+      "y": 15
+     }
+    },
+    {
+     "id": "torche-plantee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 18,
+      "y": 19
+     }
+    },
+    {
+     "id": "torche-plantee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 21,
+      "y": 19
+     }
+    },
+    {
+     "id": "arbre-mort-1",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 1,
+      "y": 7
+     }
+    },
+    {
+     "id": "arbre-mort-2",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 28,
+      "y": 5
+     }
+    },
+    {
+     "id": "arbre-mort-3",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 28,
+      "y": 15
+     }
+    },
+    {
+     "id": "arbre-mort-4",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 12,
+      "y": 22
+     }
+    },
+    {
+     "id": "arbre-mort-5",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 24,
+      "y": 22
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 1,
-      "y": 1
+      "x": 9,
+      "y": 4
      }
     }
    ],
@@ -136283,22 +140483,29 @@
    "flags": {},
    "entryPoints": {
     "adverse": {
-     "x": 4,
-     "y": 4
+     "x": 19,
+     "y": 20
     }
+   },
+   "zoneJouable": {
+    "x": 3,
+    "y": 3,
+    "w": 24,
+    "h": 18
    }
   },
   {
    "type": "scene",
    "id": "coupe-gorges",
    "label": "Le Bourg des Coupe-gorges",
+   "desc": "Le camp de l’ouest, le plus pauvre et le plus louche : des barricades de récupération, une taverne sous un appentis, un gibet, des cages et un feu où se louent les hors-la-loi.",
    "dimensions": {
-    "w": 6,
-    "h": 6
+    "w": 30,
+    "h": 24
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "jour",
+   "ambientLight": "couvert",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -136324,52 +140531,1926 @@
     {
      "z": 0,
      "tiles": [
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe"
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "cendre",
+      "cendre",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "sol",
+      "cendre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "herbe-morte",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "cendre",
+      "cendre",
+      "cendre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "cendre",
+      "cendre",
+      "cendre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "boue",
+      "boue",
+      "cendre",
+      "cendre",
+      "cendre",
+      "boue",
+      "boue",
+      "boue",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "cendre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sol",
+      "sol",
+      "sol"
      ]
     }
    ],
    "entities": [
     {
+     "id": "barricade-de-fortune-1",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 2,
+      "y": 2
+     }
+    },
+    {
+     "id": "barricade-de-fortune-2",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    {
+     "id": "barricade-de-fortune-3",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 5,
+      "y": 2
+     }
+    },
+    {
+     "id": "barricade-de-fortune-4",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 6,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-1",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 7,
+      "y": 2
+     }
+    },
+    {
+     "id": "barricade-de-fortune-5",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 9,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-2",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 10,
+      "y": 2
+     }
+    },
+    {
+     "id": "barricade-de-fortune-6",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 12,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-3",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 13,
+      "y": 2
+     }
+    },
+    {
+     "id": "barricade-de-fortune-7",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 15,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-4",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 16,
+      "y": 2
+     }
+    },
+    {
+     "id": "barricade-de-fortune-8",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 17,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-5",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 19,
+      "y": 2
+     }
+    },
+    {
+     "id": "barricade-de-fortune-9",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 20,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-6",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 22,
+      "y": 2
+     }
+    },
+    {
+     "id": "barricade-de-fortune-10",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 23,
+      "y": 2
+     }
+    },
+    {
+     "id": "palissade-7",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 25,
+      "y": 2
+     }
+    },
+    {
+     "id": "barricade-de-fortune-11",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 26,
+      "y": 2
+     }
+    },
+    {
+     "id": "barricade-de-fortune-12",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 27,
+      "y": 2
+     }
+    },
+    {
+     "id": "barricade-de-fortune-13",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 2,
+      "y": 3
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-8",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 4
+     },
+     "facing": "E"
+    },
+    {
+     "id": "barricade-de-fortune-14",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 2,
+      "y": 6
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-9",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 7
+     },
+     "facing": "E"
+    },
+    {
+     "id": "barricade-de-fortune-15",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 2,
+      "y": 9
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-10",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 10
+     },
+     "facing": "E"
+    },
+    {
+     "id": "barricade-de-fortune-16",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 2,
+      "y": 11
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-11",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 13
+     },
+     "facing": "E"
+    },
+    {
+     "id": "barricade-de-fortune-17",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 2,
+      "y": 14
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-12",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 16
+     },
+     "facing": "E"
+    },
+    {
+     "id": "barricade-de-fortune-18",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 2,
+      "y": 17
+     },
+     "facing": "E"
+    },
+    {
+     "id": "palissade-13",
+     "kind": "prop",
+     "decor": {
+      "id": "palissade"
+     },
+     "pos": {
+      "x": 2,
+      "y": 19
+     },
+     "facing": "E"
+    },
+    {
+     "id": "barricade-de-fortune-19",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 2,
+      "y": 20
+     },
+     "facing": "E"
+    },
+    {
+     "id": "barricade-de-fortune-20",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 27,
+      "y": 3
+     },
+     "facing": "O"
+    },
+    {
+     "id": "barricade-de-fortune-21",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 27,
+      "y": 4
+     },
+     "facing": "O"
+    },
+    {
+     "id": "barricade-de-fortune-22",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 27,
+      "y": 6
+     },
+     "facing": "O"
+    },
+    {
+     "id": "barricade-de-fortune-23",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 27,
+      "y": 7
+     },
+     "facing": "O"
+    },
+    {
+     "id": "barricade-de-fortune-24",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 27,
+      "y": 9
+     },
+     "facing": "O"
+    },
+    {
+     "id": "barricade-de-fortune-25",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 27,
+      "y": 13
+     },
+     "facing": "O"
+    },
+    {
+     "id": "barricade-de-fortune-26",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 27,
+      "y": 14
+     },
+     "facing": "O"
+    },
+    {
+     "id": "barricade-de-fortune-27",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 27,
+      "y": 16
+     },
+     "facing": "O"
+    },
+    {
+     "id": "barricade-de-fortune-28",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 27,
+      "y": 17
+     },
+     "facing": "O"
+    },
+    {
+     "id": "barricade-de-fortune-29",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 27,
+      "y": 19
+     },
+     "facing": "O"
+    },
+    {
+     "id": "trophee-de-piques-1",
+     "kind": "prop",
+     "decor": {
+      "id": "trophee-de-piques"
+     },
+     "pos": {
+      "x": 26,
+      "y": 9
+     }
+    },
+    {
+     "id": "trophee-de-piques-2",
+     "kind": "prop",
+     "decor": {
+      "id": "trophee-de-piques"
+     },
+     "pos": {
+      "x": 26,
+      "y": 13
+     }
+    },
+    {
+     "id": "feu-camp-1",
+     "kind": "prop",
+     "decor": {
+      "id": "feu-camp"
+     },
+     "pos": {
+      "x": 15,
+      "y": 12
+     }
+    },
+    {
+     "id": "tronc-couche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 13,
+      "y": 12
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 14,
+      "y": 14
+     }
+    },
+    {
+     "id": "tronc-couche-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 17,
+      "y": 13
+     }
+    },
+    {
+     "id": "ossements-1",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 16,
+      "y": 14
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 16,
+      "y": 10
+     }
+    },
+    {
+     "id": "tonneaux-pile-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 12,
+      "y": 10
+     }
+    },
+    {
+     "id": "appentis-a-chevaux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "appentis-a-chevaux"
+     },
+     "pos": {
+      "x": 11,
+      "y": 4
+     }
+    },
+    {
+     "id": "comptoir-de-soupe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "comptoir-de-soupe"
+     },
+     "pos": {
+      "x": 11,
+      "y": 6
+     }
+    },
+    {
+     "id": "fut-en-perce-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fut-en-perce"
+     },
+     "pos": {
+      "x": 10,
+      "y": 4
+     }
+    },
+    {
+     "id": "fut-en-perce-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fut-en-perce"
+     },
+     "pos": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    {
+     "id": "tonneaux-pile-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 14,
+      "y": 4
+     }
+    },
+    {
+     "id": "tonneaux-pile-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 14,
+      "y": 5
+     }
+    },
+    {
+     "id": "table-de-des-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-de-des"
+     },
+     "pos": {
+      "x": 10,
+      "y": 8
+     }
+    },
+    {
+     "id": "tonneau-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 14,
+      "y": 8
+     }
+    },
+    {
+     "id": "tabouret-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tabouret"
+     },
+     "pos": {
+      "x": 9,
+      "y": 8
+     }
+    },
+    {
+     "id": "tabouret-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tabouret"
+     },
+     "pos": {
+      "x": 13,
+      "y": 8
+     }
+    },
+    {
+     "id": "linge-tendu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "linge-tendu"
+     },
+     "pos": {
+      "x": 9,
+      "y": 4
+     }
+    },
+    {
+     "id": "tente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 3,
+      "y": 3
+     }
+    },
+    {
+     "id": "butin-recele-1",
+     "kind": "prop",
+     "decor": {
+      "id": "butin-recele"
+     },
+     "pos": {
+      "x": 5,
+      "y": 3
+     }
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 6,
+      "y": 3
+     }
+    },
+    {
+     "id": "cargaison-bachee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cargaison-bachee"
+     },
+     "pos": {
+      "x": 3,
+      "y": 5
+     }
+    },
+    {
+     "id": "coffre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "pos": {
+      "x": 7,
+      "y": 4
+     }
+    },
+    {
+     "id": "butin-recele-2",
+     "kind": "prop",
+     "decor": {
+      "id": "butin-recele"
+     },
+     "pos": {
+      "x": 3,
+      "y": 6
+     }
+    },
+    {
+     "id": "tonneaux-pile-4",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 7,
+      "y": 3
+     }
+    },
+    {
+     "id": "rat-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "pos": {
+      "x": 4,
+      "y": 7
+     }
+    },
+    {
+     "id": "gibet-1",
+     "kind": "prop",
+     "decor": {
+      "id": "gibet"
+     },
+     "pos": {
+      "x": 19,
+      "y": 5
+     }
+    },
+    {
+     "id": "gibet-a-cage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "gibet-a-cage"
+     },
+     "pos": {
+      "x": 21,
+      "y": 4
+     }
+    },
+    {
+     "id": "cage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "pos": {
+      "x": 23,
+      "y": 4
+     }
+    },
+    {
+     "id": "cage-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "pos": {
+      "x": 25,
+      "y": 5
+     }
+    },
+    {
+     "id": "cage-3",
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "pos": {
+      "x": 24,
+      "y": 6
+     }
+    },
+    {
+     "id": "corbeaux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "corbeaux"
+     },
+     "pos": {
+      "x": 20,
+      "y": 7
+     }
+    },
+    {
+     "id": "pilori-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pilori"
+     },
+     "pos": {
+      "x": 22,
+      "y": 8
+     }
+    },
+    {
+     "id": "cadavre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cadavre"
+     },
+     "pos": {
+      "x": 18,
+      "y": 8
+     }
+    },
+    {
+     "id": "charnier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "charnier"
+     },
+     "pos": {
+      "x": 17,
+      "y": 4
+     }
+    },
+    {
+     "id": "trophee-de-piques-3",
+     "kind": "prop",
+     "decor": {
+      "id": "trophee-de-piques"
+     },
+     "pos": {
+      "x": 17,
+      "y": 3
+     }
+    },
+    {
+     "id": "masure-de-bois-flotte-1",
+     "kind": "prop",
+     "decor": {
+      "id": "masure-de-bois-flotte"
+     },
+     "pos": {
+      "x": 8,
+      "y": 16
+     }
+    },
+    {
+     "id": "masure-de-bois-flotte-2",
+     "kind": "prop",
+     "decor": {
+      "id": "masure-de-bois-flotte"
+     },
+     "pos": {
+      "x": 12,
+      "y": 18
+     }
+    },
+    {
+     "id": "tente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 3,
+      "y": 17
+     }
+    },
+    {
+     "id": "tente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 23,
+      "y": 15
+     }
+    },
+    {
+     "id": "masure-de-bois-flotte-3",
+     "kind": "prop",
+     "decor": {
+      "id": "masure-de-bois-flotte"
+     },
+     "pos": {
+      "x": 24,
+      "y": 18
+     }
+    },
+    {
+     "id": "epave-carrosse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "epave-carrosse"
+     },
+     "pos": {
+      "x": 18,
+      "y": 17
+     }
+    },
+    {
+     "id": "gravats-1",
+     "kind": "prop",
+     "decor": {
+      "id": "gravats"
+     },
+     "pos": {
+      "x": 20,
+      "y": 16
+     }
+    },
+    {
+     "id": "detritus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "pos": {
+      "x": 16,
+      "y": 17
+     }
+    },
+    {
+     "id": "detritus-2",
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "pos": {
+      "x": 7,
+      "y": 13
+     }
+    },
+    {
+     "id": "detritus-3",
+     "kind": "prop",
+     "decor": {
+      "id": "detritus"
+     },
+     "pos": {
+      "x": 22,
+      "y": 19
+     }
+    },
+    {
+     "id": "ossements-2",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 10,
+      "y": 18
+     }
+    },
+    {
+     "id": "caisse-3",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 10,
+      "y": 16
+     }
+    },
+    {
+     "id": "tonneau-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 14,
+      "y": 17
+     }
+    },
+    {
+     "id": "gibier-pendu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "gibier-pendu"
+     },
+     "pos": {
+      "x": 11,
+      "y": 16
+     }
+    },
+    {
+     "id": "barricade-de-fortune-30",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 20,
+      "y": 14
+     }
+    },
+    {
+     "id": "barricade-de-fortune-31",
+     "kind": "prop",
+     "decor": {
+      "id": "barricade-de-fortune"
+     },
+     "pos": {
+      "x": 7,
+      "y": 10
+     },
+     "facing": "E"
+    },
+    {
+     "id": "chien-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "pos": {
+      "x": 18,
+      "y": 15
+     }
+    },
+    {
+     "id": "eclats-de-malepierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eclats-de-malepierre"
+     },
+     "pos": {
+      "x": 4,
+      "y": 20
+     }
+    },
+    {
+     "id": "souche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "souche"
+     },
+     "pos": {
+      "x": 21,
+      "y": 12
+     }
+    },
+    {
+     "id": "ronces-noires-1",
+     "kind": "prop",
+     "decor": {
+      "id": "ronces-noires"
+     },
+     "pos": {
+      "x": 3,
+      "y": 14
+     }
+    },
+    {
+     "id": "ronces-noires-2",
+     "kind": "prop",
+     "decor": {
+      "id": "ronces-noires"
+     },
+     "pos": {
+      "x": 3,
+      "y": 11
+     }
+    },
+    {
+     "id": "arbre-mort-1",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 1,
+      "y": 8
+     }
+    },
+    {
+     "id": "arbre-mort-2",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 28,
+      "y": 6
+     }
+    },
+    {
+     "id": "arbre-mort-3",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 28,
+      "y": 18
+     }
+    },
+    {
+     "id": "arbre-mort-4",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 9,
+      "y": 22
+     }
+    },
+    {
+     "id": "arbre-mort-5",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 19,
+      "y": 22
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 1,
-      "y": 1
+      "x": 6,
+      "y": 8
      }
     }
    ],
@@ -136387,22 +142468,29 @@
    "flags": {},
    "entryPoints": {
     "adverse": {
-     "x": 4,
-     "y": 4
+     "x": 26,
+     "y": 10
     }
+   },
+   "zoneJouable": {
+    "x": 3,
+    "y": 3,
+    "w": 24,
+    "h": 18
    }
   },
   {
    "type": "scene",
    "id": "brigandsburg",
    "label": "Brigandsburg",
+   "desc": "Le camp de l’est, enrichi par le commerce : des étals de toutes les couleurs, des chariots en cercle autour du feu des colporteurs, et la riche tente d’un commanditaire.",
    "dimensions": {
-    "w": 6,
-    "h": 6
+    "w": 30,
+    "h": 24
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "jour",
+   "ambientLight": "couvert",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"
@@ -136428,52 +142516,1959 @@
     {
      "z": 0,
      "tiles": [
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe",
-      "herbe"
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "terre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "cendre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "sol",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "terre",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "herbe-morte",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "sol",
+      "herbe-morte"
      ]
     }
    ],
    "entities": [
     {
+     "id": "cloture-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-3",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 4,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-4",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 5,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-5",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 6,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-6",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 7,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-7",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 8,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-8",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 9,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-9",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 10,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-10",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 11,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-11",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 12,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-12",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 13,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-13",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 14,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-14",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 15,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-15",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 16,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-16",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 17,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-17",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 18,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-18",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 19,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-19",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 20,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-20",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 21,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-21",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 22,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-22",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 23,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-23",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 24,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-24",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 25,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-25",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 26,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-26",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 27,
+      "y": 2
+     }
+    },
+    {
+     "id": "cloture-27",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 3
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-28",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 4
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-29",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 5
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-30",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 6
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-31",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 7
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-32",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 8
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-33",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 9
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-34",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 13
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-35",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 14
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-36",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 15
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-37",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 16
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-38",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 17
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-39",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 18
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-40",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 19
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cloture-41",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 2,
+      "y": 20
+     },
+     "facing": "E"
+    },
+    {
+     "id": "torche-plantee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 3,
+      "y": 9
+     }
+    },
+    {
+     "id": "torche-plantee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 3,
+      "y": 13
+     }
+    },
+    {
+     "id": "panneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "panneau"
+     },
+     "pos": {
+      "x": 5,
+      "y": 9
+     }
+    },
+    {
+     "id": "etendard-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "pos": {
+      "x": 3,
+      "y": 8
+     }
+    },
+    {
+     "id": "etendard-2",
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "pos": {
+      "x": 3,
+      "y": 14
+     }
+    },
+    {
+     "id": "feu-camp-1",
+     "kind": "prop",
+     "decor": {
+      "id": "feu-camp"
+     },
+     "pos": {
+      "x": 13,
+      "y": 11
+     }
+    },
+    {
+     "id": "tronc-couche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tronc-couche"
+     },
+     "pos": {
+      "x": 12,
+      "y": 13
+     }
+    },
+    {
+     "id": "banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 14,
+      "y": 13
+     }
+    },
+    {
+     "id": "banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 11,
+      "y": 11
+     },
+     "facing": "E"
+    },
+    {
+     "id": "marmite-1",
+     "kind": "prop",
+     "decor": {
+      "id": "marmite"
+     },
+     "pos": {
+      "x": 15,
+      "y": 10
+     }
+    },
+    {
+     "id": "tabouret-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tabouret"
+     },
+     "pos": {
+      "x": 15,
+      "y": 12
+     }
+    },
+    {
+     "id": "tabouret-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tabouret"
+     },
+     "pos": {
+      "x": 12,
+      "y": 9
+     }
+    },
+    {
+     "id": "charrette-1",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "pos": {
+      "x": 12,
+      "y": 6
+     }
+    },
+    {
+     "id": "charrette-chargee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette-chargee"
+     },
+     "pos": {
+      "x": 15,
+      "y": 6
+     }
+    },
+    {
+     "id": "charrette-2",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "pos": {
+      "x": 9,
+      "y": 7
+     },
+     "facing": "E"
+    },
+    {
+     "id": "charrette-chargee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette-chargee"
+     },
+     "pos": {
+      "x": 18,
+      "y": 9
+     },
+     "facing": "E"
+    },
+    {
+     "id": "charrette-3",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "pos": {
+      "x": 18,
+      "y": 13
+     },
+     "facing": "E"
+    },
+    {
+     "id": "charrette-chargee-3",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette-chargee"
+     },
+     "pos": {
+      "x": 15,
+      "y": 16
+     }
+    },
+    {
+     "id": "charrette-4",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette"
+     },
+     "pos": {
+      "x": 12,
+      "y": 16
+     }
+    },
+    {
+     "id": "charrette-chargee-4",
+     "kind": "prop",
+     "decor": {
+      "id": "charrette-chargee"
+     },
+     "pos": {
+      "x": 9,
+      "y": 14
+     },
+     "facing": "E"
+    },
+    {
+     "id": "cargaison-bachee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cargaison-bachee"
+     },
+     "pos": {
+      "x": 10,
+      "y": 6
+     }
+    },
+    {
+     "id": "cargaison-bachee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cargaison-bachee"
+     },
+     "pos": {
+      "x": 17,
+      "y": 16
+     }
+    },
+    {
+     "id": "etal-de-charcutier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-de-charcutier"
+     },
+     "pos": {
+      "x": 3,
+      "y": 3
+     }
+    },
+    {
+     "id": "etal-de-drapier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-de-drapier"
+     },
+     "pos": {
+      "x": 6,
+      "y": 3
+     }
+    },
+    {
+     "id": "etal-de-potier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-de-potier"
+     },
+     "pos": {
+      "x": 9,
+      "y": 3
+     }
+    },
+    {
+     "id": "etal-pavillon-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-pavillon"
+     },
+     "pos": {
+      "x": 13,
+      "y": 3
+     }
+    },
+    {
+     "id": "etal-marche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "pos": {
+      "x": 11,
+      "y": 3
+     }
+    },
+    {
+     "id": "etal-marche-2",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "pos": {
+      "x": 12,
+      "y": 3
+     }
+    },
+    {
+     "id": "etal-de-primeurs-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-de-primeurs"
+     },
+     "pos": {
+      "x": 5,
+      "y": 16
+     }
+    },
+    {
+     "id": "etal-marche-3",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "pos": {
+      "x": 8,
+      "y": 17
+     }
+    },
+    {
+     "id": "etal-marche-4",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "pos": {
+      "x": 9,
+      "y": 17
+     }
+    },
+    {
+     "id": "etal-de-drapier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-de-drapier"
+     },
+     "pos": {
+      "x": 11,
+      "y": 19
+     }
+    },
+    {
+     "id": "eventaire-de-curiosites-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eventaire-de-curiosites"
+     },
+     "pos": {
+      "x": 14,
+      "y": 19
+     }
+    },
+    {
+     "id": "eventaire-de-livres-1",
+     "kind": "prop",
+     "decor": {
+      "id": "eventaire-de-livres"
+     },
+     "pos": {
+      "x": 15,
+      "y": 19
+     }
+    },
+    {
+     "id": "etal-nappe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-nappe"
+     },
+     "pos": {
+      "x": 16,
+      "y": 19
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 5,
+      "y": 5
+     }
+    },
+    {
+     "id": "tonneaux-pile-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 3,
+      "y": 5
+     }
+    },
+    {
+     "id": "sacs-de-grain-1",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "pos": {
+      "x": 7,
+      "y": 16
+     }
+    },
+    {
+     "id": "etagere-a-tissus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-tissus"
+     },
+     "pos": {
+      "x": 8,
+      "y": 3
+     }
+    },
+    {
+     "id": "cargaison-bachee-3",
+     "kind": "prop",
+     "decor": {
+      "id": "cargaison-bachee"
+     },
+     "pos": {
+      "x": 15,
+      "y": 3
+     }
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 5,
+      "y": 3
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 5,
+      "y": 4
+     }
+    },
+    {
+     "id": "caisse-3",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 13,
+      "y": 19
+     }
+    },
+    {
+     "id": "butin-recele-1",
+     "kind": "prop",
+     "decor": {
+      "id": "butin-recele"
+     },
+     "pos": {
+      "x": 18,
+      "y": 19
+     }
+    },
+    {
+     "id": "grande-tente-de-marche-1",
+     "kind": "prop",
+     "decor": {
+      "id": "grande-tente-de-marche"
+     },
+     "pos": {
+      "x": 18,
+      "y": 3
+     }
+    },
+    {
+     "id": "tapis-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     },
+     "pos": {
+      "x": 19,
+      "y": 5
+     }
+    },
+    {
+     "id": "banniere-au-laurier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-au-laurier"
+     },
+     "pos": {
+      "x": 17,
+      "y": 5
+     }
+    },
+    {
+     "id": "banniere-au-laurier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banniere-au-laurier"
+     },
+     "pos": {
+      "x": 22,
+      "y": 5
+     }
+    },
+    {
+     "id": "coffre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     },
+     "pos": {
+      "x": 21,
+      "y": 3
+     }
+    },
+    {
+     "id": "tas-or-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-or"
+     },
+     "pos": {
+      "x": 21,
+      "y": 5
+     }
+    },
+    {
+     "id": "table-dressee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table-dressee"
+     },
+     "pos": {
+      "x": 21,
+      "y": 6
+     }
+    },
+    {
+     "id": "chandelier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 18,
+      "y": 6
+     }
+    },
+    {
+     "id": "fauteuil-loge-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fauteuil-loge"
+     },
+     "pos": {
+      "x": 22,
+      "y": 6
+     }
+    },
+    {
+     "id": "tente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 24,
+      "y": 3
+     },
+     "facing": "E"
+    },
+    {
+     "id": "tente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 25,
+      "y": 6
+     },
+     "facing": "E"
+    },
+    {
+     "id": "tente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 25,
+      "y": 9
+     },
+     "facing": "E"
+    },
+    {
+     "id": "tente-4",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 25,
+      "y": 12
+     },
+     "facing": "E"
+    },
+    {
+     "id": "boeuf-1",
+     "kind": "prop",
+     "decor": {
+      "id": "boeuf"
+     },
+     "pos": {
+      "x": 24,
+      "y": 17
+     }
+    },
+    {
+     "id": "cheval-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cheval"
+     },
+     "pos": {
+      "x": 24,
+      "y": 19
+     }
+    },
+    {
+     "id": "tas-foin-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-foin"
+     },
+     "pos": {
+      "x": 26,
+      "y": 18
+     }
+    },
+    {
+     "id": "tas-foin-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-foin"
+     },
+     "pos": {
+      "x": 26,
+      "y": 16
+     }
+    },
+    {
+     "id": "auge-1",
+     "kind": "prop",
+     "decor": {
+      "id": "auge"
+     },
+     "pos": {
+      "x": 26,
+      "y": 17
+     }
+    },
+    {
+     "id": "tente-5",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 3,
+      "y": 18
+     }
+    },
+    {
+     "id": "arbre-mort-1",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 1,
+      "y": 4
+     }
+    },
+    {
+     "id": "arbre-mort-2",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 28,
+      "y": 3
+     }
+    },
+    {
+     "id": "arbre-mort-3",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 28,
+      "y": 14
+     }
+    },
+    {
+     "id": "arbre-mort-4",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 8,
+      "y": 22
+     }
+    },
+    {
+     "id": "arbre-mort-5",
+     "kind": "prop",
+     "decor": {
+      "id": "arbre-mort"
+     },
+     "pos": {
+      "x": 20,
+      "y": 22
+     }
+    },
+    {
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 1,
-      "y": 1
+      "x": 23,
+      "y": 7
      }
     }
    ],
@@ -136492,8 +144487,14 @@
    "entryPoints": {
     "adverse": {
      "x": 4,
-     "y": 4
+     "y": 10
     }
+   },
+   "zoneJouable": {
+    "x": 3,
+    "y": 3,
+    "w": 24,
+    "h": 18
    }
   },
   {

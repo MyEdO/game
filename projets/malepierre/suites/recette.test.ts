@@ -314,7 +314,7 @@ describe('recette du projet malepierre', () => {
         releverLesMorts();
 
         exiger(o.partie.entrer({ scene: sceneDuPaquet('bourg') }), 'entrée au bourg');
-        envoyer({ type: 'jouerAction', args: ['marchand', 'commercer'] }, 'échoppe');
+        envoyer({ type: 'cliquerLaCase', args: [sceneDuPaquet('bourg').entities.find((e) => e.id === 'marchand')!.pos, 'marchand'] }, 'marche jusqu’à l’échoppe');
         const vendables = marchandEnVue(o.partie.etat())!.vente.heros.find((h) => h.id === premier)!.possessions.filter((p) => butin.includes(p.uid) && p.refus === null);
         expect(vendables.length, 'aucun objet du butin vendable').toBeGreaterThan(0);
         for (const p of vendables) envoyer({ type: 'fenetreChoisir', args: ['marchand', 'ajouterALaVente', p.uid] }, `vente de ${p.nom}`);
