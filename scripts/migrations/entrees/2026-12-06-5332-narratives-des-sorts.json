@@ -38,8 +38,12 @@
               "on": "target",
               "ops": [
                 {
+                  "op": "reveler",
+                  "quoi": "objet"
+                },
+                {
                   "op": "narrative",
-                  "text": "Alerte : Vous concentrez la magie dans un objet, remarquant immédiatement s'il a été empoisonné ou piégé."
+                  "text": "Alerte : piégé"
                 }
               ]
             }
@@ -58,12 +62,29 @@
           {
             "kind": "si",
             "condition": {
-              "kind": "has",
-              "who": "target",
-              "what": "trait",
-              "ref": {
-                "id": "bestial"
-              }
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "bestial"
+                  }
+                },
+                {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "field": "cranDeTaille"
+                  },
+                  "op": "<",
+                  "value": {
+                    "who": "caster",
+                    "field": "cranDeTaille"
+                  }
+                }
+              ]
             },
             "alors": {
               "kind": "effet",
@@ -72,8 +93,8 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Amitié animale : L'animal a totalement confiance en vous et vous considère comme un ami."
+                    "op": "allegeance",
+                    "conduite": "soi"
                   }
                 ]
               }
@@ -149,8 +170,13 @@
               "on": "target",
               "ops": [
                 {
+                  "op": "feuDuDecor",
+                  "geste": "eteindre",
+                  "max": 10
+                },
+                {
                   "op": "narrative",
-                  "text": "Coup de vent : Vous créez une brève rafale de vent, mais suffisamment forte pour éteindre une bougie, faire claquer une porte ouverte ou balayer quelques pages sur le sol."
+                  "text": "Coup de vent : faire claquer une porte ouverte"
                 }
               ]
             }
@@ -164,20 +190,127 @@
     "avant": "dd83250b57571d91",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Quel animal des environs ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Créer un petit animal : Vous fouillez dans un sac, une poche ou un chapeau, ou sous un rocher, une souche creuse ou dans un terrier, créant un petit animal d'un type que l'on peut s'attendre à trouver à proximité, tel qu'un lapin, une colombe ou un rat."
-                }
+            "id": "lapin",
+            "label": "Lapin",
+            "quand": {
+              "kind": "milieu",
+              "est": [
+                "prairie",
+                "foret",
+                "colline"
               ]
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "lapin"
+                    },
+                    "count": 1,
+                    "camp": "neutre",
+                    "conduite": "soi"
+                  }
+                ]
+              }
             }
+          },
+          {
+            "id": "pigeon",
+            "label": "Pigeon",
+            "quand": {
+              "kind": "milieu",
+              "est": [
+                "village",
+                "ville"
+              ]
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "pigeon"
+                    },
+                    "count": 1,
+                    "camp": "neutre",
+                    "conduite": "soi"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "ecureuil",
+            "label": "Écureuil",
+            "quand": {
+              "kind": "milieu",
+              "est": [
+                "foret"
+              ]
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "ecureuil"
+                    },
+                    "count": 1,
+                    "camp": "neutre",
+                    "conduite": "soi"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "grenouille",
+            "label": "Grenouille",
+            "quand": {
+              "kind": "milieu",
+              "est": [
+                "marais"
+              ]
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "grenouille"
+                    },
+                    "count": 1,
+                    "camp": "neutre",
+                    "conduite": "soi"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "aucun",
+            "label": "Aucun animal des environs"
           }
         ]
       }
@@ -212,19 +345,121 @@
     "avant": "59806ff746c16ebe",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "À quoi ressemblent les lumières ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Feux follets : Vous créez des lumières magiques scintillantes jusqu'à un nombre égal à votre Bonus d'Intelligence."
-                }
-              ]
+            "id": "lampes",
+            "label": "Des lampes-tempête",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": 1,
+                    "lumiere": {
+                      "radiusMeters": 20,
+                      "tone": {
+                        "id": "lanterne"
+                      }
+                    }
+                  },
+                  {
+                    "op": "gesteOffert",
+                    "sansEcheance": true,
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "focalisation"
+                        },
+                        "difficulty": "accessible"
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "deplacerLaZone"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Feux follets : Vous créez des lumières magiques scintillantes jusqu'à un nombre égal à votre Bonus d'Intelligence."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "torches",
+            "label": "Des torches",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": 1,
+                    "lumiere": {
+                      "radiusMeters": 10,
+                      "tone": {
+                        "id": "flamme"
+                      }
+                    }
+                  },
+                  {
+                    "op": "gesteOffert",
+                    "sansEcheance": true,
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "focalisation"
+                        },
+                        "difficulty": "accessible"
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "deplacerLaZone"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Feux follets : Vous créez des lumières magiques scintillantes jusqu'à un nombre égal à votre Bonus d'Intelligence."
+                  }
+                ]
+              }
             }
           }
         ]
@@ -245,8 +480,29 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Flamme magique : Vous allumez une petite flamme qui vacille dans la paume de votre main."
+                  "op": "light",
+                  "radiusM": 10,
+                  "feu": true,
+                  "tone": {
+                    "id": "chandelle"
+                  }
+                },
+                {
+                  "op": "gesteOffert",
+                  "sansEcheance": true,
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "feuDuDecor",
+                          "geste": "allumer"
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
@@ -415,8 +671,16 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Pas léger : Ceux qui cherchent à utiliser la Compétence Pistage pour vous suivre à travers un terrain rural subissent une pénalité de -30 à leurs Tests."
+                  "op": "incomingTestMod",
+                  "skills": [
+                    {
+                      "id": "pistage"
+                    }
+                  ],
+                  "environments": [
+                    "rural"
+                  ],
+                  "amount": -30
                 }
               ]
             }
@@ -457,25 +721,48 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "damageArmour",
-                  "material": "cuir"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Putréfaction : Les denrées alimentaires périssent, les vêtements se désagrègent, le cuir se racornit (perdant 1 PA à 1 Localisation), etc."
+            "kind": "choix",
+            "invite": "Que faire pourrir ?",
+            "options": [
+              {
+                "id": "objet",
+                "label": "Pourrir",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "objetPerdu",
+                        "tirage": "vise"
+                      }
+                    ]
+                  }
                 }
-              ]
-            }
+              },
+              {
+                "id": "cuir",
+                "label": "Le cuir de son armure",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "damageArmour",
+                        "material": "cuir"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
       },
-      "maison": "Valeur maison : en combat, la matière organique pourrie est le cuir de l'armure portée par la cible, qui perd 1 PA à 1 Localisation (seul effet chiffré du texte ; LDB 47 l.238), #5332."
+      "maison": "Valeur maison : la matière organique de la taille d'un poing est un objet d'Encombrement 0, ou le cuir de l'armure portée par la cible, qui perd 1 PA à 1 Localisation (LDB 47 l.238), #5332 #6255."
     }
   },
   {
@@ -492,8 +779,9 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Repères : Vous savez dans quelle direction se trouve le Nord."
+                  "op": "reveler",
+                  "quoi": "direction",
+                  "vers": "nord"
                 }
               ]
             }
@@ -638,11 +926,12 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Source : Vous touchez le sol et de l'eau en jaillit au rythme de 1 demi-litre par Round, jusqu'à un total de votre Bonus d'Initiative en litres."
+                  "op": "vivresAssures",
+                  "eauSeule": true,
+                  "durationDays": 1
                 }
               ]
             }
@@ -666,8 +955,11 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Tendre l'oreille : Vous pouvez entendre ce que vos cibles disent comme si vous vous teniez juste à côté d'elles."
+                  "op": "reveler",
+                  "quoi": "personne",
+                  "champs": [
+                    "intention"
+                  ]
                 }
               ]
             }
@@ -725,8 +1017,15 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Bouclier magique : Tant que le Sort est actif, ajoutez +(Bonus de Force Mentale) DR quand vous tentez de dissiper un Sort."
+                  "op": "skillDRBonus",
+                  "skill": {
+                    "id": "langue",
+                    "spec": "magick"
+                  },
+                  "contexte": "dissipation",
+                  "bonus": {
+                    "bonusOf": "force-mentale"
+                  }
                 }
               ]
             }
@@ -831,9 +1130,8 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Déplacement d'objet : Vous pouvez déplacer l'objet jusqu'à une distance en mètres égale à votre Bonus de Force Mentale",
-                  "nombre": {
+                  "op": "push",
+                  "meters": {
                     "bonusOf": "force-mentale"
                   },
                   "perSL": {
@@ -842,7 +1140,12 @@
                       "bonusOf": "force-mentale"
                     },
                     "de": "option"
-                  }
+                  },
+                  "direction": "auChoix"
+                },
+                {
+                  "op": "narrative",
+                  "text": "Déplacement d'objet : Si quelqu'un tente de gêner le déplacement de l'objet, effectuez un Test opposé de **Force Mentale/Force**."
                 }
               ]
             }
@@ -862,13 +1165,15 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Pont : Vous créez un pont d'énergie magique, d'une longueur et d'une largeur maximales en mètres égales à votre Bonus de Force Mentale",
-                  "nombre": {
-                    "bonusOf": "force-mentale"
+                  "op": "zone",
+                  "shape": "disc",
+                  "sol": {
+                    "terrain": {
+                      "id": "planches"
+                    }
                   }
                 }
               ]
@@ -946,8 +1251,17 @@
                   "op": "sansVoix"
                 },
                 {
-                  "op": "narrative",
-                  "text": "Incarnation de Wyssan : Tant que le Sort est actif, vous êtes incapable d'utiliser toutes vos Compétences Langue ou Savoir."
+                  "op": "restriction",
+                  "gating": {
+                    "competences": [
+                      {
+                        "id": "langue"
+                      },
+                      {
+                        "id": "savoir"
+                      }
+                    ]
+                  }
                 }
               ]
             }
@@ -964,20 +1278,53 @@
         "kind": "sequence",
         "etapes": [
           {
+            "kind": "si",
+            "condition": {
+              "kind": "woundsDealt",
+              "op": ">",
+              "value": 0
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "hemorragique"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "condition",
-                  "id": {
-                    "id": "hemorragique"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "La lance d'Ambre : Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
+                  "op": "chain",
+                  "enLigne": true,
+                  "si": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "blessuresRecues"
+                    },
+                    "op": ">",
+                    "value": 0
+                  },
+                  "maxBounces": {
+                    "charOf": "force-mentale"
+                  },
+                  "hopMeters": {
+                    "charOf": "force-mentale"
+                  },
+                  "degatsParSaut": -1
                 }
               ]
             }
@@ -1051,8 +1398,23 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Maître de la bête : Votre regard et vos mots persuadent 1 créature possédant le trait Bestial que vous êtes le chef de sa meute, et elle combattra jusqu'à la mort pour vous protéger."
+                    "op": "allegeance",
+                    "conduite": "lanceur"
+                  },
+                  {
+                    "op": "atExpiry",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "detourneDeLAuteur"
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
               }
@@ -1065,7 +1427,6 @@
           "when": {
             "rule": "magie-vdm-incantation"
           },
-          "desc": "Votre souffle s'embrase et vos yeux prennent une lueur ambre alors que *Ghur* s'instille en vous. Votre regard et vos mots persuadent 1 créature possédant les Traits *Bestial* et *Taille (Petite, Moyenne ou Grande)* que vous êtes le chef de sa meute. Elle combattra jusqu'à la mort pour vous protéger. Tant qu'elle est sous votre contrôle, elle suit vos ordres et comprend instinctivement des instructions simples. Si la créature est libérée du Sort, elle conservera suffisamment de respect et de crainte pour ne pas vous attaquer, à moins d'y être contrainte. Vos alliés pourraient ne pas avoir cette chance.",
           "source": {
             "book": "vents-de-la-magie",
             "page": 147
@@ -1113,8 +1474,23 @@
                     "on": "target",
                     "ops": [
                       {
-                        "op": "narrative",
-                        "text": "Maître de la bête : Tant qu'elle est sous votre contrôle, elle suit vos ordres et comprend instinctivement des instructions simples."
+                        "op": "allegeance",
+                        "conduite": "lanceur"
+                      },
+                      {
+                        "op": "atExpiry",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "detourneDeLAuteur"
+                              }
+                            ]
+                          }
+                        }
                       }
                     ]
                   }
@@ -1354,47 +1730,91 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Vol du Destin : Pour votre Action, vous pouvez effectuer un Test d'**Emprise sur les animaux Accessible (+20)** pour déplacer la volée sur une autre cible à portée."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Vol du Destin : La volée attaque farouchement quiconque se trouve dans la Zone d'Effet et qui ne possède pas le Talent Magie des Arcanes (Bête), infligeant +7 Dégâts à la fin du Round."
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
               "on": "caster",
               "ops": [
                 {
                   "op": "zone",
                   "shape": "disc",
                   "perRound": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "wounds",
-                          "amount": 7,
-                          "ignoreTB": false,
-                          "ignoreAP": false
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "not",
+                          "of": {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "talent",
+                            "ref": {
+                              "id": "magie-des-arcanes",
+                              "spec": "bete"
+                            }
+                          }
                         },
-                        {
-                          "op": "condition",
-                          "id": {
-                            "id": "aveugle"
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "wounds",
+                                "amount": 7,
+                                "ignoreTB": false,
+                                "ignoreAP": false
+                              }
+                            ]
                           }
                         }
-                      ]
+                      },
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "aveugle"
+                              },
+                              "unlessCondition": {
+                                "id": "aveugle"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "gesteOffert",
+                  "sansEcheance": true,
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "emprise-sur-les-animaux"
+                      },
+                      "difficulty": "accessible"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "deplacerLaZone"
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
                     }
                   }
                 }
@@ -1452,8 +1872,8 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Ironie du Destin : Tous les alliés situés dans la Zone d'Effet, hormis ceux qui possèdent le Talent Magie des Arcanes (Cieux), forment une unique réserve pour leurs Points de Chance."
+                  "op": "reserveDeChance",
+                  "partage": "commune"
                 }
               ]
             }
@@ -1517,8 +1937,7 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Maudit : Tant que le Sort est actif, vous pouvez dépenser des Points de Chance pour forcer un adversaire à relancer ses Tests."
+                  "op": "relanceImposee"
                 }
               ]
             }
@@ -1603,7 +2022,7 @@
                       "ops": [
                         {
                           "op": "narrative",
-                          "text": "Cautériser : Les cibles ne possédant pas le Talent Magie des Arcanes (Feu) doivent réussir un Test de **Calme Intermédiaire (+0)** ou hurler de douleur."
+                          "text": "Cautériser : hurler de douleur"
                         }
                       ]
                     }
@@ -1634,8 +2053,10 @@
                             }
                           },
                           {
-                            "op": "narrative",
-                            "text": "Cautériser : est marquée à vie"
+                            "op": "poserLaSequelle",
+                            "trauma": {
+                              "id": "cicatrice-spectaculaire"
+                            }
                           }
                         ]
                       }
@@ -1834,8 +2255,21 @@
               "on": "target",
               "ops": [
                 {
+                  "op": "grantTrait",
+                  "trait": {
+                    "id": "immunite",
+                    "arg": "feu"
+                  }
+                },
+                {
+                  "op": "conditionWard",
+                  "etats": [
+                    "en-flammes"
+                  ]
+                },
+                {
                   "op": "narrative",
-                  "text": "L'Égide d'Aqshy : Vous êtes complètement immunisé aux Dégâts de feu non magiques, y compris les attaques de souffle des monstres et ignorez tous les États Enflammé que vous subissez. Vous recevez le Trait de créature Protection (9+) (voir page 341) contre les attaques de feu magiques, y compris les Sorts du Domaine du Feu."
+                  "text": "L'Égide d'Aqshy : Vous recevez le Trait de créature Protection (9+) (voir page 341) contre les attaques de feu magiques, y compris les Sorts du Domaine du Feu."
                 }
               ]
             }
@@ -1974,6 +2408,23 @@
                 {
                   "op": "narrative",
                   "text": "Purification : Si l'endroit renferme une Influence corruptrice, telle que Dhar, une malepierre ou un objet empreint de Chaos, il va également se consumer et noircir en brûlant."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Purification : Ce Sort peut être maintenu au delà de la durée du Sort en effectuant un Test de **Focalisation Intermédiaire (+0)** par Rounds consécutifs."
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "feuDuDecor",
+                  "geste": "allumer"
                 }
               ]
             }

@@ -213,7 +213,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
   });
 
   it('A — ce qui reste encodé par la BORNE HAUTE SEULE est INVENTORIÉ : les nombres de prises de `talents.json` et des options de Surincantation, le plafond d’une quantité comptée par DR, et rien d’autre', () => {
-    const RANGS_MAXIMAUX = ['talents.json[]', 'talents.json[].variants[]', 'spells.json[].surincantation[].options[]', 'spells.json[].surincantation[].options[].effects.effet.ops[]', 'spells.json[].effects.etapes[].effet.ops[]', 'spells.json[].surincantation[].options[].effects.effet.ops[]'];
+    const RANGS_MAXIMAUX = ['talents.json[]', 'talents.json[].variants[]', 'spells.json[].surincantation[].options[]', 'spells.json[].surincantation[].options[].effects.effet.ops[]', 'spells.json[].effects.etapes[].effet.ops[]', 'spells.json[].variants[].effects.etapes[].effet.ops[]'];
     // Un RANG maximal n'est PAS une fourchette : `talents.json › max` est le nombre de fois qu'un
     // Talent peut être pris (`null` = sans limite, `{bonusOf}` = un Bonus de Caractéristique), celui
     // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'une op le plafond de la quantité que ses DR font croître.

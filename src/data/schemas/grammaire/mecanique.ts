@@ -3545,9 +3545,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
    *  combat, chacun coûtant ses `minutes` ; son DR s'ajoute au total que garde l'effet, et le total qui atteint `cible`, tirée à la
    *  pose, joue `atteint` et ferme le geste (RM 48 l.83) ; `effet` : l'effet durable que `leverLEffetDurable` lève. MSRC 04 l.211 ; ZI 13 l.972 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.398 */
   gesteOffert: marquerProduit(nommerChamps(z.strictObject({
-    op: z.literal('gesteOffert'), flow: liens.flow(), cout: coutDuGesteOffertSchema.optional(), viseUnAdversaire: z.literal(true).optional(),
+    op: z.literal('gesteOffert'), flow: liens.flowDuWalker(), cout: coutDuGesteOffertSchema.optional(), viseUnAdversaire: z.literal(true).optional(),
     minutes: z.number().int().positive().optional(), sansEcheance: z.literal(true).optional(),
-    cumul: marquerProduit(nommerChamps(z.strictObject({ cible: formulaSchema, atteint: liens.flow() }), { cible: { label: "DR à atteindre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, atteint: { label: "une fois atteint" } }), 'declarationsDOpsRecursives', 'gesteOffert.cumul').optional(),
+    cumul: marquerProduit(nommerChamps(z.strictObject({ cible: formulaSchema, atteint: liens.flowDuWalker() }), { cible: { label: "DR à atteindre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, atteint: { label: "une fois atteint" } }), 'declarationsDOpsRecursives', 'gesteOffert.cumul').optional(),
     durationRounds: formulaSchema.optional(), effet: effetDurableSchema.optional(),
   }).refine((o) => !(o.sansEcheance && o.durationRounds !== undefined), { path: ['durationRounds'], message: 'Un geste offert a une seule échéance.' })
     .refine((o) => !o.cumul || (o.minutes !== undefined && !o.viseUnAdversaire && (o.flow as { kind?: unknown }).kind === 'test'), { path: ['cumul'], message: 'Le cumul d’un geste offert exige un Test, ses minutes, et aucun adversaire.' }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), {

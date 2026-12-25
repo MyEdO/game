@@ -7,8 +7,10 @@ import type { OpsCtx } from '../engine/ops';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
+import { decorDeLaScene } from './monde/decorVise';
 import { leFeuBrule, poserLesFeux } from './monde/scene';
-import { casesContiennent, casesCouvrent } from './monde/zones';
+import { casesContiennent, casesCouvrent, discTiles } from './monde/zones';
+import { echelleDe } from '../geometry/grid';
 import { touchActors } from './combatOrParty';
 import { isHeld } from '../engine/weaponLoad';
 import { MAINS } from '../engine/types';
@@ -32,14 +34,16 @@ function eteindreSesFlammes(c: Combatant, max: number, cat: Catalogue): number {
   return objets.length + effets.length;
 }
 
-/** Le crochet d'`applyOps` qui JOUE l'op `feuDuDecor` (`OpsCtx.onFeuDuDecor`). VDM 10 l.262-270 ; ISS 12 l.10-28 */
+/** Le crochet d'`applyOps` qui JOUE l'op `feuDuDecor` (`OpsCtx.onFeuDuDecor`), à la case
+ *  du décor visé, ou au contact de qui l'allume (LDB 47 l.170). VDM 10 l.262-270 ; ISS 12 l.10-28 */
 export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDuDecor'>> {
   return {
     onFeuDuDecor: (op, cible, ctx) => {
       const { scene, battle, party, catalogue } = get();
       const point = ctx.centreDeZone ?? caseDuRegard(get(), cible);
       if (!scene || !point) return [];
-      const cases = ctx.casesDeZone ?? [point], allume = op.geste === 'allumer';
+      const allume = op.geste === 'allumer', auContact = allume && !decorDeLaScene(scene, cible.id);
+      const cases = ctx.casesDeZone ?? (auContact ? discTiles(point, 1, point.z, echelleDe(scene)) : [point]);
       const feux = scene.entities.filter((e) => {
         const light = e.kind === 'prop' ? entreeDe('props', e.decor?.id, catalogue)?.light : undefined;
         return !!light?.feu && leFeuBrule(scene, e.id) !== allume && (op.max === undefined || (e.light?.radiusM ?? light.radiusM) <= op.max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, catalogue);
