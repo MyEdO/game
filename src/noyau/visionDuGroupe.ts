@@ -193,9 +193,12 @@ export function nomDejaVu(etat: Pick<EtatDesPersonnesVues, 'scene' | 'personnesV
   return personneDejaVue(etat, id) ? memoireDesPersonnes(etat)![id] : undefined;
 }
 
-/** Les textes que lit qui ne connaît pas `noms` : le nom neutre `vision.horsDeVue` pour chacun, et ceux de `autres`. PUR. */
-export const sansLesNoms = (noms: Iterable<string>, autres: Iterable<readonly [string, string]> = []): ReadonlyMap<string, string> =>
-  new Map([...[...noms].map((nom) => [nom, t('vision.horsDeVue')] as const), ...autres]);
+/** Les textes que lit qui connaît `connus` et non `inconnus` : le nom neutre `vision.horsDeVue` pour chaque nom qu'aucun connu
+ *  ne porte, et ceux de `autres`. PUR. */
+export function sansLesNoms(inconnus: readonly { label: string }[], connus: readonly { label: string }[], autres: Iterable<readonly [string, string]> = []): ReadonlyMap<string, string> {
+  const [tus, lus] = [inconnus, connus].map((l) => l.map((c) => c.label));
+  return new Map([...tus.filter((nom) => !lus.includes(nom)).map((nom) => [nom, t('vision.horsDeVue')] as const), ...autres]);
+}
 
 /** `valeur` pour un lecteur, dans ses listes et ses objets : chaque chaîne remplacée par celle que lui donne `textes`, et les
  *  entrées dont la clé est un des ids `tus` retirées. PUR. MyEdO/game#6358 */

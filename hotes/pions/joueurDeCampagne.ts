@@ -13,7 +13,7 @@ import { coeurARouvrir, factionARouvrir } from '../../src/hote/groupe';
 import { groupeALaTable, ouvrirLaPartieJoueur, type AffaireOuverte, type DebutDePartie } from '../../src/hote/joueurDeCampagne';
 import { recitDeLaFenetre } from '../../src/hote/recit';
 import type { PartieEnvoyee, SorteDePartie } from '../../src/hote/coop/protocol';
-import type { RencontreClose } from '../../src/hote/rencontre';
+import type { IssueDeRencontre, RencontreClose } from '../../src/hote/rencontre';
 import { affaireEnAttente, refusDeRendreLaVisite, visiteFinie } from '../../src/hote/tour';
 import { AUTO_SLOT, avisDesRetraits, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
@@ -70,19 +70,24 @@ export interface TableDeLaSession {
   jouee(o: PartieDeLHote): void;
   /** HÔTE : l'affaire du tour, ou la fenêtre ouverte au monde, est au joueur du siège `siege`. */
   ailleurs?(siege: number, sorte: 'affaire' | 'jet'): void;
+  /** HÔTE : la rencontre que se livrent plusieurs joueurs s'ouvre ; la table la mène, puis `poursuivre` reçoit le travail que
+   *  `rendre` en rend. MyEdO/game#6358 */
+  partagee?(affaire: Pick<AffaireOuverte, 'derivee' | 'recus'> & { rendre(issue: IssueDeRencontre['issue']): CoupJoue }): void;
   /** INVITÉ : l'affaire reçue est jouée dans `derivee`, sur l'`issue` de sa rencontre, d'une visite sans issue. */
   rendue?(derivee: PartieDeLHote, issue?: RencontreClose['issue']): void;
 }
 
 /** La partie du groupe d'un jeu de campagne : son jeu (`jeu`) et sa garde, que lit l'écran titre ; `lancer`, qui l'ouvre
- *  de cet écran, neuve à une graine de `graine` ou de sa `reprise`, `decor` derrière sa fondation ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
-export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, graine: () => number, decor: readonly string[], promenade?: Promenade) {
+ *  de cet écran, neuve à une graine de `graine` ou de sa `reprise`, `decor` derrière sa fondation, le temps de la `page` ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
+export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, graine: () => number, decor: readonly string[], page: AbortSignal, promenade?: Promenade) {
   const projet = { ...jeu, id: jeu.id + '-joueur' };
   const garde = avecLaMemoire(stockage);
   /** La partie que `debut` ouvre, sous `section`, sa sortie `sortie` vers `retour`, ou, en ligne, vers sa `table` ; ce que
    *  la table commande à la session. */
   const session = (section: HTMLElement, debut: DebutDePartie, retour: () => void, sortie: typeof SORTIES[keyof typeof SORTIES], tableEnLigne?: TableDeLaSession) => {
     const { depart, reprise } = debut;
+    const controle = new AbortController();
+    const vie = AbortSignal.any([page, controle.signal]);
     let joueur = ouvrirLaPartieJoueur(campagne, debut);
     let { o } = joueur;
     // La visite du site où le groupe est arrivé avec son employeur, jouée dans sa partie dérivée.
@@ -91,21 +96,23 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const table = () => visite?.derivee ?? o;
     const etat = () => table().partie.etat();
     const dessins = dessinsDeLaPage(etat, (id) => joueur.chef(id));
-    const { afficher, brancher, combat } = monterLaGestion(section, dessins, poser);
+    const { afficher, brancher, combat } = monterLaGestion(section, dessins, vie, poser);
     const barre = document.createElement('header');
     section.prepend(barre);
     // La carte du tour en cours, montée sur la compagnie qu'elle suit.
     let route = document.createElement('div');
     section.append(route);
-    let carte: { suivie: string; ecran: EcranDeLaCarteOuvert } | null = null;
+    let carte: { suivie: string; ecran: EcranDeLaCarteOuvert; controle: AbortController } | null = null;
     let modele: EcranDeLaCarte | null = null;
     const montrerLaCarte = (suivie: string): void => {
       if (carte?.suivie === suivie) return carte.ecran.redessiner({ anime: true });
+      carte?.controle.abort();
+      const sienne = new AbortController();
       const neuve = document.createElement('div');
       neuve.className = 'carte-du-tour';
       route.replaceWith(neuve);
       route = neuve;
-      carte = { suivie, ecran: ouvrirLEcranDeLaCarte(route, () => modele!, suivie) };
+      carte = { suivie, ecran: ouvrirLEcranDeLaCarte(route, () => modele!, AbortSignal.any([vie, sienne.signal]), suivie), controle: sienne };
     };
     let panneau: PanneauDeLHote = null;
     let refus: string | null = null;
@@ -288,8 +295,12 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         visite = r;
         return recevoir(r.recus);
       }
-      const { derivee, recus, rendre: clore } = r;
-      ouvrirLeCombat(combat, { partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage, recus, fin: ({ issue }) => tenter(() => {
+      const { derivee, recus, joueurs, rendre: clore } = r;
+      if (tableEnLigne?.partagee && joueurs.length > 1) {
+        ailleurs = true;
+        return tableEnLigne.partagee({ derivee, recus, rendre: (issue) => clore(issue, panneau) });
+      }
+      ouvrirLeCombat(combat, { vie, partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage, recus, fin: ({ issue }) => tenter(() => {
         if (!tableEnLigne?.rendue) return poserLeCoup(clore(issue, panneau));
         ailleurs = true;
         tableEnLigne.rendue(derivee, issue);
@@ -309,6 +320,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const fermer = () => {
       balade?.controle.fermer();
       afficher({ type: 'repos', refus: null });
+      controle.abort();
       o.partie.fermer();
     };
     /** Joue `agir` et ce qui le suit sans le joueur : les fenêtres que personne ne tient, le combat ouvert, la visite rendue,
@@ -323,7 +335,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         poserLeCoup(joueur.sansJoueur(panneau, table()));
         if (etat().battle) {
           balade?.controle.fermer();
-          ouvrirLeCombat(combat, { partie: table(), dessins, stockage, recus: [], fin: (f) => tenter(() => dire(lignesSuivantes(table(), f.journal))) });
+          ouvrirLeCombat(combat, { vie, partie: table(), dessins, stockage, recus: [], fin: (f) => tenter(() => dire(lignesSuivantes(table(), f.journal))) });
         }
         if (combatOuvert()) return;
         const siege = tableEnLigne?.ailleurs && !visite ? joueur.siegeDeLaFenetre() : null;
@@ -486,13 +498,15 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       },
       entrer: () => tenter(() => joueur.commencer(poserLeCoup)),
       resoudre,
+      finAilleurs: () => joueur.finAilleurs(),
       /** Joue au monde le geste `type` du siège `siege` ; ce qu'il a joué, que `poursuivre` suit. */
       auSiege: (siege: number, type: string, args: readonly unknown[]): CoupJoue => joueur.auSiege(siege, type, args, panneau),
       /** Rend au monde l'affaire que porte la partie `save`, jouée par un autre joueur ; ce qu'elle y a joué. */
       rendreLAffaire: (save: PartieEnvoyee['save'], issue?: RencontreClose['issue']): CoupJoue => joueur.rendreLAffaire(save, issue, panneau),
-      /** Joue la suite, que rien ne retient plus ailleurs, après le coup `coup`. */
-      poursuivre(coup?: CoupJoue) {
+      /** Joue la suite, que rien ne retient plus ailleurs, après le coup `coup` ou celui que rend un travail long. */
+      poursuivre(coup?: CoupJoue | Generator<void, CoupJoue>) {
         ailleurs = false;
+        if (coup && 'next' in coup) return prendre(() => calculer(function* () { poserLeCoup(yield* coup); }));
         tenter(() => { if (coup) poserLeCoup(coup); });
       },
       fermer() {

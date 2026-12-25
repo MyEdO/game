@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeEach, beforeAll, describe, expect, it, onTes
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from './partie';
 import { bibliothequeDeLHote, composerLeJeu, remplacerLaBibliotheque } from './catalogue';
 import { jouerLeCombat } from './combat';
-import { partieDeLaBande } from './bandesEnLigne';
+import { bandesReprises, hoteFini, mondeAuRepos, partieDeLaBande } from './bandesEnLigne';
 import { combattantEnVue } from '../noyau/visionDuGroupe';
 import { duCampDuGroupe } from '../noyau/visionState';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
@@ -30,7 +30,7 @@ import { appliquerLInstantane, instantaneDeLaCoop } from '../noyau/coop';
 import { FakeTransport } from './coop/transport.testkit';
 import { GuestSession, HostSession } from './coop/session';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
-import { snapshotChapitre } from '../noyau/chapitreRecap';
+import { snapshotChapitre, termeDUneBande } from '../noyau/chapitreRecap';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { garanti } from '../lib/garanti';
@@ -49,6 +49,7 @@ import {
   compagnieParId,
   compagniesDuParticipant,
   effectifDeLaCompagnie,
+  groupeSansBande,
   lieuJoueAilleurs,
   herosPlaces,
   membreParId,
@@ -57,7 +58,7 @@ import {
 } from '../noyau/compagnies';
 import { checkPartyWiped } from '../noyau/partyWipe';
 import { ecrireActeur } from '../noyau/monde/combatants';
-import { bandesDesJoueurs, emplacementsDuGroupe, fermerLeSiege, siegeDe, siegeDeLaCompagnie } from '../noyau/sieges';
+import { bandesDesJoueurs, fermerLeSiege, siegeDe, siegeDeLaCompagnie } from '../noyau/sieges';
 import { lireSave, snapshotSave, type SaveGame } from '../noyau/persistance/save';
 import { sceneAuteurDuRegistre } from '../noyau/monde/registreDesScenes';
 import { PLAGE_D_IDS } from '../noyau/idsDuMonde';
@@ -578,6 +579,18 @@ describe('le Test d’un réserviste d’un autre siège (MyEdO/game#6356)', () 
       .toEqual([['anna', 'carl', 'garde'], ['anna', 'garde'], ['carl']]);
   });
 
+  it('la fin de Marc, due pendant qu’Anna tient sa fenêtre, attend et ne part pas chez elle', () => {
+    const { o, bande } = session(E, [{ id: 'v', titre: 'Gagné', when: { kind: 'flag', expr: 'v' } }]);
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    poser('v');
+    set((s: Jeu) => ecrireActeur(s, ['anna', 'garde'], (h) => ({ ...h, nightmares: true })));
+    get().avancerLHorloge(MINUTES_PER_DAY);
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
+    expect([get().pendingCascade !== null, recap(o)], 'prémisse').toEqual([true, 'Gagné']);
+    const { data } = fenetreDeLaBande(get(), bande);
+    expect([new Set(data.pendingCascade?.participants.flatMap((e) => e.participants?.map((r) => r.id) ?? [])), data.pendingChapterRecap]).toEqual([new Set(['anna', 'garde']), null]);
+  });
+
   it('le même Test à un membre de la bande d’Anna attend à son siège, à un membre de l’IA se joue d’office', () => {
     const { o: avant } = session();
     preferenceDef('combat-cadence')!.set('manuel');
@@ -729,8 +742,8 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
   const prendre = (faction: string, ...lieux: string[]) =>
     duMonde(...lieux.map((id) => ({ op: 'changerDeTenant', lieu: { lieu: { id } }, tenant: { faction: { id: faction } } })));
 
-  it('la bande réduite d’Anna tient sa fin ; à son terme son récap s’ouvre à toute la session, elle quitte la partie, et Marc continue', () => {
-    const { o, bande, groupe, anna } = sessionAuxFins();
+  it('la bande réduite d’Anna tient sa fin ; à son terme son récap s’ouvre au monde, elle quitte la partie, et Marc continue', () => {
+    const { o, bande, groupe } = sessionAuxFins();
     tuer(o, 'garde');
     const tenue = () => o.partie.etat().finsTenues[1]?.['bande-reduite'];
     const debut = tenue();
@@ -738,7 +751,7 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
     tourDeTenue(o);
     expect([tenue(), recap(o)]).toEqual([debut, null]);
     tourDeTenue(o);
-    expect([recap(o), anna.etat().pendingChapterRecap?.titre]).toEqual(['La bande se défait', 'La bande se défait']);
+    expect(recap(o)).toBe('La bande se défait');
     expect(o.partie.etat().pendingChapterRecap!.tombes.map((h) => h.id)).toEqual(['garde']);
     expect(geste(o, 'resoudreLeTour')).toEqual({ motif: 'bandeAuTerme', siege: 'Anna' });
     const avant = o.partie.etat();
@@ -783,28 +796,75 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
     expect(recap(o)).toBe('Date gagnée');
   });
 
-  it('la fin perdue de Marc laisse le groupe à la bande d’Anna, ses héros et ses places à son siège', () => {
+  it('la fin perdue de Marc ne donne le groupe à personne : il tient le monde sans bande, Anna garde la sienne à son siège, et le tour se joue', () => {
     const { o, bande, groupe, anna } = sessionAuxFins();
     poser('de-marc');
     poser('d-anna', 'anna');
     effet({ type: 'setObjective', id: 'quete', titre: 'Quête', desc: 'Quête', quand: { kind: 'flag', expr: 'fini' } } as unknown as Effect);
     aLaBande({ op: 'px', amount: 500 } as GameOp, 'anna');
     tuer(o, 'meneur', 'second', 'tiers');
-    expect(recap(o)).toBe('Plus personne');
+    expect([recap(o), mondeAuRepos(o.partie)], 'sa fin attend sa lecture, le monde ne se garde pas').toEqual(['Plus personne', false]);
     valider(o);
     const s = o.partie.etat();
-    expect([s.compagnieDuGroupe, engages(o), s.net.mySeat, s.lieuOuvert, compagnieParId(s, groupe), s.clotureConsommee]).toEqual([bande, ['anna', 'garde'], 0, true, undefined, false]);
-    expect([s.flags, s.objectives, siegeDe(s, 'anna'), siegeDeLaCompagnie(s, bande)]).toEqual([{ 'd-anna': true }, [], 1, 1]);
-    expect(emplacementsDuGroupe(s).map((e) => [e.siege, e.proprietaire])).toEqual([[1, 1], [1, 1], [1, null], [1, null]]);
+    expect(mondeAuRepos(o.partie)).toBe(true);
+    expect([groupeSansBande(s), engages(o), s.net.mySeat, s.lieuOuvert, compagnieParId(s, groupe), s.clotureConsommee]).toEqual([true, [], 0, false, undefined, false]);
+    expect([s.flags, drapeaux(o, bande), s.objectives, siegeDe(s, 'anna'), siegeDeLaCompagnie(s, bande), siegesEnAttente(s), hoteFini(o.partie)]).toEqual([{}, { 'd-anna': true }, [], 1, 1, [1], true]);
     expect(anna.envoyer('acheterLaCaracteristique', 'anna', 'endurance')).toBeNull();
     expect(membreParId(o.partie.etat(), 'anna')!.xp, 'ses PX, dépensés par sa session').toBeLessThan(membreParId(s, 'anna')!.xp!);
     const { numero } = s.tourDeCampagne!;
+    for (const attendu of [numero + 1, numero + 2]) {
+      const { chez } = chezElle(o, bande);
+      expect([engages(chez), chez.partie.etat().compagnies.some((c) => c.id === s.compagnieDuGroupe)], 'sa semaine lui arrive, sans trace du monde sans bande').toEqual([['anna', 'garde'], false]);
+      tenirAuSiege(chez, 0);
+      expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
+      resoudre(o);
+      expect([o.partie.etat().tourDeCampagne!.numero, recap(o)], 'Anna joue la suite').toEqual([attendu, null]);
+    }
     expect(typeof lireSave(JSON.stringify(snapshotSave(o.partie.etat(), QUAND)), null, composerLeJeu({ regles: {} }))).toBe('object');
-    tourDeTenue(o);
-    expect(o.partie.etat().tourDeCampagne!.numero, 'Anna joue la suite').toBe(numero + 1);
   });
 
-  it('un coffre `unique` fouillé par la bande partie ne se fouille plus par la suivante, au même lieu', () => {
+  it('anéantie dans sa semaine, la bande d’Anna rentre telle quelle, et sa fin s’ouvre au monde', () => {
+    const { o, bande } = sessionAuxFins();
+    const { chez } = chezElle(o, bande);
+    tuer(chez, 'anna', 'garde');
+    expect([chez.partie.etat().partyWiped, recap(chez)], 'rien ne la lui dit chez elle').toEqual([false, null]);
+    tenirAuSiege(chez, 0);
+    expect([o.partie.rendreLaBande(renvoyee(chez)).refus, recap(o), termeDUneBande(o.partie.etat())?.bande.siege]).toEqual([undefined, 'Plus personne', 1]);
+  });
+
+  it('l’ouverture de la campagne est à toutes les bandes : l’hôte sans bande, son échéance joue aux autres, celle d’Anna reste à elle, et sa victoire, la dernière, ferme la partie', () => {
+    const { o, bande } = sessionAuxFins();
+    const ouverture = { kind: 'sequence', etapes: [lever('ouverte'), { kind: 'effet', effet: { type: 'delayedEffect', afterMinutes: 60, flow: lever('date') } }] } as never;
+    expect(geste(o, 'fenetreFermer', 'ecranDuLieu')).toBeNull();
+    expect(o.partie.jouerLeFlowDeScene({ flow: ouverture, commun: true }).refus).toBeUndefined();
+    expect([o.partie.etat().flags, drapeaux(o, bande)]).toEqual([{ ouverte: true }, { ouverte: true }]);
+    prendre(JALOUSE, A, B, C, D);
+    effet({ type: 'delayedEffect', afterMinutes: 30, flow: lever('la-sienne') } as unknown as Effect, 'anna');
+    tuer(o, 'meneur', 'second', 'tiers');
+    valider(o);
+    expect(o.partie.etat().scheduledEffects.map((e) => e.participant), 'la commune, puis la sienne').toEqual([undefined, 1]);
+    tourDeTenue(o);
+    expect([drapeaux(o, bande), recap(o), o.partie.etat().finsAtteintes]).toEqual([{ ouverte: true, 'la-sienne': true, date: true }, 'Date gagnée', { 1: 'date-gagnee' }]);
+    valider(o);
+    expect([o.partie.etat().clotureConsommee, geste(o, 'resoudreLeTour')]).toEqual([true, { motif: 'campagneFinie' }]);
+  });
+
+  it('la dernière bande perdue ferme la partie : son récap, ou, sans fin de l’auteur, l’écran de son anéantissement', () => {
+    for (const clotures of [FINS, []]) {
+      const { o } = clotures.length ? sessionAuxFins() : session(A);
+      const lire = () => (clotures.length ? valider(o) : o.partie.envoyer({ type: 'fenetreFermer', args: ['aneantissement'] } as never));
+      tuer(o, ...effectifDeLaCompagnie(o.partie.etat(), o.partie.etat().compagnieDuGroupe).map((h) => h.id));
+      lire();
+      expect([o.partie.etat().clotureConsommee, groupeSansBande(o.partie.etat())]).toEqual([false, true]);
+      tuer(o, 'anna', 'garde');
+      expect([recap(o), o.partie.etat().partyWiped]).toEqual(clotures.length ? ['Plus personne', false] : [null, true]);
+      lire();
+      expect([o.partie.etat().clotureConsommee, o.partie.etat().partyWiped, o.partie.etat().screen]).toEqual([true, false, 'campaign']);
+      fermer(o);
+    }
+  });
+
+  it('un coffre `unique` fouillé par la bande partie ne se fouille plus par une autre, chez elle au même lieu', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
     const fouille = { id: 'fouiller', unique: true, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 50 }] } } };
     scenes[1].entities.push({ id: 'coffre', kind: 'prop', pos: { x: 2, y: 1 }, label: 'Coffre', decor: { id: 'coffre' }, usable: { actions: [fouille] } } as never);
@@ -816,32 +876,35 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
     ouvrirLaSession(o, 'Marc', 'Anna');
     geste(o, 'affecterLaCompagnieAuSiege', bande, 1);
     const px = (id: string) => effectifDeLaCompagnie(o.partie.etat(), id).map((h) => h.xp ?? 0);
-    const fouiller = () => {
-      geste(o, 'fenetreFermer', 'ecranDuLieu');
-      const refus = geste(o, 'jouerAction', 'coffre', 'fouiller');
-      draineCascade(() => o.partie.etat());
-      o.partie.etat().ouvrirLeLieu();
+    const fouiller = (chez: PartieAuGroupe) => {
+      geste(chez, 'fenetreFermer', 'ecranDuLieu');
+      const refus = geste(chez, 'jouerAction', 'coffre', 'fouiller');
+      draineCascade(() => chez.partie.etat());
+      chez.partie.etat().ouvrirLeLieu();
       return refus;
     };
     const groupe = o.partie.etat().compagnieDuGroupe;
     const [avantMarc, avantAnna] = [px(groupe), px(bande)];
-    expect([fouiller(), px(groupe)], 'prémisse : Marc le fouille').toEqual([null, avantMarc.map((n) => n + 50)]);
+    expect([fouiller(o), px(groupe)], 'prémisse : Marc le fouille').toEqual([null, avantMarc.map((n) => n + 50)]);
     tuer(o, 'meneur');
     o.partie.envoyer({ type: 'fenetreFermer', args: ['aneantissement'] } as never);
-    expect(o.partie.etat().compagnieDuGroupe).toBe(bande);
-    expect([fouiller(), px(bande)]).toEqual([{ motif: 'offreAbsente', action: 'Fouiller' }, avantAnna]);
+    const { chez } = chezElle(o, bande);
+    expect([fouiller(chez), chez.partie.etat().party.map((h) => h.xp ?? 0)]).toEqual([{ motif: 'offreAbsente', action: 'Fouiller' }, avantAnna]);
   });
 
-  it('une bande d’invité anéantie sans fin à lire quitte la partie, celle de l’hôte par l’écran de l’anéantissement', () => {
+  it('une bande anéantie sans fin de l’auteur a l’écran de son anéantissement, celle d’un invité comme celle de l’hôte, puis quitte la partie', () => {
     const { o, bande, carl, groupe } = sessionDeTrois();
     geste(o, 'affecterLaCompagnieAuSiege', carl, 2);
+    const lire = () => o.partie.envoyer({ type: 'fenetreFermer', args: ['aneantissement'] } as never);
     tuer(o, 'anna', 'garde');
+    expect([o.partie.etat().partyWiped, termeDUneBande(o.partie.etat())?.bande.siege]).toEqual([true, 1]);
+    lire();
     expect([o.partie.etat().partyWiped, compagnieParId(o.partie.etat(), bande), o.partie.etat().compagnieDuGroupe]).toEqual([false, undefined, groupe]);
     tuer(o, 'meneur', 'second');
-    expect(o.partie.etat().partyWiped).toBe(true);
-    o.partie.envoyer({ type: 'fenetreFermer', args: ['aneantissement'] } as never);
+    expect([o.partie.etat().partyWiped, termeDUneBande(o.partie.etat())?.bande.siege]).toEqual([true, 0]);
+    lire();
     const s = o.partie.etat();
-    expect([s.partyWiped, s.screen, s.compagnieDuGroupe, engages(o), s.net.mySeat, siegeDe(s, 'carl')]).toEqual([false, 'campaign', carl, ['carl'], 0, 2]);
+    expect([s.partyWiped, s.screen, groupeSansBande(s), engages(o), s.net.mySeat, siegeDe(s, 'carl')]).toEqual([false, 'campaign', true, [], 0, 2]);
   });
 
   it('le dernier héros debout d’une bande damné : la bande est anéantie (LDB 19 l.89)', () => {
@@ -852,7 +915,7 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
     checkPartyWiped(get, set);
     expect(effectifDeLaCompagnie(get(), bande).map((h) => h.id), 'son damné y reste jusqu’à son terme').toEqual(['anna', 'garde']);
     relireLesConditionsDEtat(get, set);
-    expect(compagnieParId(get(), bande)).toBeUndefined();
+    expect([get().partyWiped, termeDUneBande(get())?.bande.compagnie]).toEqual([true, bande]);
   });
 
   it('un vivant dans une autre de ses compagnies : la bande n’est pas anéantie ; son dernier mort la fait quitter, toutes ses compagnies avec elle', () => {
@@ -864,6 +927,7 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
     tuer(o, 'anna', 'garde');
     expect([compagnieParId(o.partie.etat(), bande)?.participant, o.partie.etat().partyWiped]).toEqual([1, false]);
     tuer(o, 'ailleurs');
+    o.partie.envoyer({ type: 'fenetreFermer', args: ['aneantissement'] } as never);
     expect([bande, seconde].map((id) => compagnieParId(o.partie.etat(), id))).toEqual([undefined, undefined]);
   });
 
@@ -1015,6 +1079,24 @@ describe('le monde rouvert par un autre de ses joueurs (MyEdO/game#5325)', () =>
     const { numero } = etat().tourDeCampagne!;
     tourDeTenue(a);
     expect(etat().tourDeCampagne!.numero).toBe(numero + 1);
+  });
+
+  it('rouvert par un joueur sans bande : il tient le monde à la place de l’hôte, chaque bande à son joueur, et le tour se joue', () => {
+    const { o, bande, carl, groupe } = troisBandes();
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    quitterLaPartie(get, set, bandesDesJoueurs(o.partie.etat())[1]);
+    const a = relire(mondeOuvertPar(o.partie.etat(), 1, QUAND));
+    const etat = () => a.partie.etat();
+    expect([groupeSansBande(etat()), engages(a), compagnieParId(etat(), bande), etat().joueurLocal]).toEqual([true, [], undefined, 'Anna']);
+    expect([...bandesReprises(a.partie).values()].map((b) => [b.participant, b.compagnie])).toEqual([[1, groupe]]);
+    ouvrirLaSession(a, 'Anna', 'Marc', 'Carl');
+    expect([geste(a, 'affecterLeParticipantAuSiege', 1, 1), geste(a, 'affecterLeParticipantAuSiege', 2, 2)]).toEqual([null, null]);
+    expect([siegesEnAttente(etat()), siegeDeLaCompagnie(etat(), groupe), siegeDeLaCompagnie(etat(), carl)]).toEqual([[1, 2], 1, 2]);
+    const { numero } = etat().tourDeCampagne!;
+    tourDeTenue(a);
+    expect(etat().tourDeCampagne!.numero).toBe(numero + 1);
+    const deMarc = relire(mondeOuvertPar(etat(), 1, QUAND)).partie.etat();
+    expect([deMarc.compagnieDuGroupe, bandesDesJoueurs(deMarc).map((b) => b.compagnie)], 'rendu à Marc').toEqual([groupe, [groupe, carl]]);
   });
 
   it('rouvert par elle puis rendu à Marc, le monde d’origine, clé par clé, hors la scène où il se tenait', () => {
@@ -1188,7 +1270,7 @@ describe('la partie d’une bande chez son joueur', () => {
     expect([auTourSuivant.journal, carnet(auTourSuivant).slice(1)]).toEqual([journal, [['indice-de-anna'], ['anna']]]);
   });
 
-  it('la bande d’Anna, au groupe quand Marc quitte la partie, y retrouve son carnet', () => {
+  it('la bande d’Anna retrouve son carnet au monde qu’elle rouvre, la bande de Marc partie', () => {
     const { o, bande } = session();
     vivre(o, 'marc', 0);
     const { chez } = chezElle(o, bande);
@@ -1196,7 +1278,8 @@ describe('la partie d’une bande chez son joueur', () => {
     expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     quitterLaPartie(get, set, bandesDesJoueurs(o.partie.etat())[0]);
-    expect([o.partie.etat().compagnieDuGroupe, carnet(o.partie.etat())]).toEqual([bande, [['anna-0'], ['indice-de-anna'], ['anna']]]);
+    const s = mondeOuvertPar(o.partie.etat(), 1, QUAND).data;
+    expect([s.compagnieDuGroupe, s.compagnies.some((c) => c.id === o.partie.etat().compagnieDuGroupe), carnet(s)]).toEqual([bande, false, [['anna-0'], ['indice-de-anna'], ['anna']]]);
   });
 
   it('les jours et les nuits vécus chez elle ne se recomptent pas au monde : son corps et son sac n’y changent plus, ceux de l’hôte si', () => {
@@ -1217,7 +1300,7 @@ describe('la partie d’une bande chez son joueur', () => {
     expect(corps(o, groupe)).not.toEqual(hote);
   });
 
-  it('au groupe quand Marc quitte la partie, ils ne se recomptent pas davantage ; le jour suivant compte', () => {
+  it('l’hôte sans bande, ils ne se recomptent pas davantage ; le jour suivant compte', () => {
     const { o, bande } = session();
     const { chez } = chezElle(o, bande);
     chez.partie.etat().avancerLeTemps(REGLAGE.duree);
@@ -1228,7 +1311,7 @@ describe('la partie d’une bande chez son joueur', () => {
     expect(compagnieParId(o.partie.etat(), bande)!.vecu).toEqual(vecu);
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     quitterLaPartie(get, set, bandesDesJoueurs(o.partie.etat())[0]);
-    aLaBande({ op: 'condition', id: { id: 'extenue' }, value: 9 } as unknown as GameOp);
+    aLaBande({ op: 'condition', id: { id: 'extenue' }, value: 9 } as unknown as GameOp, 'anna');
     const elle = corps(o, bande);
     get().avancerLeTemps((vecu.jour + 1) * MINUTES_PER_DAY - 60 - get().gameTime);
     draineCascade(get);

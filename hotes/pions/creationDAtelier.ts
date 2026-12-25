@@ -7,7 +7,7 @@ import { jouerLeJeu, refusDesResultats, type PartieDeLHote } from '../../src/hot
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
-import { dessinsDeLaPage, type installerLaPage } from './page';
+import { dessinsDeLaPage, VIE_DE_LA_PAGE, type installerLaPage } from './page';
 import { monterLaGestion } from './pageDeGestion';
 
 /** Le brouillon d'une création en cours, tel que l'état d'une partie le porte. */
@@ -24,7 +24,7 @@ export function creationDAtelier(conteneur: HTMLElement, poserLaVue: ReturnType<
   let menee: CreationAMener | undefined;
   let intact = '';
   let panneau: PanneauDeLHote = null;
-  const page = monterLaGestion(conteneur, dessinsDeLaPage(() => menee!.partie.partie.etat()), poserLaVue);
+  const page = monterLaGestion(conteneur, dessinsDeLaPage(() => menee!.partie.partie.etat()), VIE_DE_LA_PAGE, poserLaVue);
 
   const rendre = (refus: string | null): void => {
     const { partie: o } = menee!;

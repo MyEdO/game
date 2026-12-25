@@ -36,7 +36,7 @@ import { avantageDuTest } from '../engine/reverseToken';
 import { ecrireActeur, inBattleId } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
-import { joueursDeLaRencontre } from './sieges';
+import { batailleEntreJoueurs } from './sieges';
 import { nomEnVue, nomObserve } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
@@ -76,7 +76,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   });
   poserLeNommeur((id) => {
     const s = get();
-    const c = s.battle && s.net.mode === 'hote' && joueursDeLaRencontre(s).length > 1 ? inBattleId(s.battle, id) : undefined;
+    const c = s.net.mode === 'hote' && batailleEntreJoueurs(s) ? inBattleId(s.battle, id) : undefined;
     return c ? nomObserve(c) : nomEnVue(s, id);
   });
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));

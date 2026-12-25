@@ -91,7 +91,7 @@ export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, con
       jouerLesGestesAttendus(o, [], {}, () => null);
       const { scene, campaignDoc } = o.partie.etat(), lieu = lieuDuGroupe(o.partie.etat());
       if (!scene) o.partie.entrer({ scene: garanti(campaignDoc?.scenes.find((x) => x.id === lieu?.scene.id), lieu?.scene.id ?? 'groupe', 'scène du départ') });
-      const raison = refusDesResultats(o, [o.partie.jouerLeFlowDeScene({ flow: ouverture.flow() })]);
+      const raison = refusDesResultats(o, [o.partie.jouerLeFlowDeScene({ flow: ouverture.flow(), commun: true })]);
       if (raison) throw new Error(raison);
     },
     sauver: (o, date) => snapshotSave(o.partie.etat(), date),

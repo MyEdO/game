@@ -22,6 +22,7 @@ import { entiteDeLaLigne, type CombatEvent } from './combatLog';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { sourceDuLot } from '../engine/faits';
 import type { EtatDeJeu, Jeu } from './etat';
+import type { Suite } from './pendings';
 import type { Get } from './flowTypes';
 import type { Jeton, Plateforme } from './plateforme';
 import { ouvrirLeProprietaire, type ProprietaireDuJeu } from './proprietaireDuJeu';
@@ -158,8 +159,8 @@ export interface Partie {
   /** Pose le groupe là où l'hôte le mène hors du pas à pas (`poserLeGroupe`) : le visiteur d'une ville. */
   poserLeGroupe: (lieu: Pt) => ResultatDeLAppel;
   /** Joue un Flow fourni par l'hôte dans la scène d'exploration courante ; son `prix` s'encaisse avant lui, refusé quand les
-   *  bourses ne le couvrent pas (`refusDuMontant`). */
-  jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number; prix?: Prix }) => ResultatDeLAppel;
+   *  bourses ne le couvrent pas (`refusDuMontant`) ; `commun`, ce qu'il pose l'est à toute la partie (`donnerAuxAutresBandes`). */
+  jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number; prix?: Prix; commun?: true }) => ResultatDeLAppel;
   installerLeReserviste: (id: string, logement: RefDeLieu) => ResultatDeLAppel;
   /** Passe le réserviste `id` à la réserve de la compagnie `compagnie` au même lieu (`transfererLeReserviste`). */
   transfererLeReservisteSurPlace: (id: string, compagnie: string) => ResultatDeLAppel;
@@ -434,7 +435,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       poserLeGroupe(get, set, lieu);
       return 'appliquee';
     }),
-    jouerLeFlowDeScene: ({ flow, label, minutes, prix }) => {
+    jouerLeFlowDeScene: ({ flow, label, minutes, prix, commun }) => {
       let refus: RaisonDuRefus | null = null;
       const resultat = appeler('jouerLeFlowDeScene', () => {
         const s = get();
@@ -446,9 +447,14 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         if (refus) return 'refusee';
 
         if (prix) payerLePrix(get, set, prixHorsChoix(s, prix), sourceDuLot({ label }));
+        const { flags, scheduledEffects } = get();
+        const clotures: Suite = [
+          ...(commun ? [{ verbe: 'donnerAuxAutresBandes' as const, avant: { flags, scheduledEffects } }] : []),
+          ...(minutes === undefined ? [] : [{ verbe: 'avancerHorloge' as const, minutes }]),
+        ];
         const suite = runFlow(get, set, flow, label);
-        if (minutes === undefined) jouerFlowEntier(suite);
-        else cloturer(get, set, suite, [{ verbe: 'avancerHorloge', minutes }]);
+        if (clotures.length) cloturer(get, set, suite, clotures);
+        else jouerFlowEntier(suite);
         return 'appliquee';
       });
       return refus === null ? resultat : { ...resultat, refus };

@@ -59,13 +59,16 @@
 .ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .ville-du-combat + .champ-de-bataille .plateau-cadre { overflow: visible; -webkit-mask-image: none; mask-image: none; }
 /* ce qu'une ville 3D dit tant qu'elle se dresse : la visite (`pageDeCampagne.ts`), le combat (`dresserLeSol`) */
-.barre-de-la-visite > [role], .combat-ecran > .avis-du-sol {
+.barre-de-la-visite > [role], .combat-ecran > :is(.avis-du-sol, .avis-de-la-table) {
   position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); pointer-events: none;
   width: max-content; max-width: 90%; padding: 6px 12px; background: var(--chene-nuit); text-align: center;
 }
-.visite-de-campagne .glose, .avis-du-sol .glose { color: var(--ivoire); }
+.visite-de-campagne .glose, :is(.avis-du-sol, .avis-de-la-table) .glose { color: var(--ivoire); }
 .avis-du-sol { z-index: 5; }
 .combat-ecran > .avis-du-sol[role="alert"] { top: 64px; bottom: auto; }
+/* ce que la table en ligne dit pendant la bataille (`reflet.ts`), au-dessus de la main et du récit */
+.combat-ecran > .avis-de-la-table { top: 92px; bottom: auto; z-index: 6; pointer-events: auto; }
+.combat-ecran > .avis-de-la-table[hidden] { display: none; }
 /* Le sol d'un combat sans cases (`CALQUES_DU_SOL`, `plateau.ts`) : le voile de ce que le groupe ne voit pas, les nappes, les portées du tour, la visée du curseur. */
 .sol-libre, .visee-au-sol { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; will-change: transform; }
 .zone-marche, .chemin.marche { --zone: #8fc7fa; }

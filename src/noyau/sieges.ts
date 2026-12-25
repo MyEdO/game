@@ -390,15 +390,27 @@ export function worldSeat(s: Pick<Jeu, 'net'> & Partial<Pick<Jeu, 'battle' | Eta
 
 type EtatDeLaRencontre = 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne';
 
+/** Les compagnies de la première rencontre du tour, dans l'ordre des camps, ni de l'IA, ni candidates. */
+function compagniesTenuesDeLaRencontre({ compagnies, tourDeCampagne }: Partial<Pick<Jeu, EtatDeLaRencontre>>): IdDeCompagnie[] {
+  const rencontre = tourDeCampagne?.rencontres[0];
+  if (!compagnies || !rencontre || 'visite' in rencontre) return [];
+  return rencontre.camps.flat().filter((id) => {
+    const c = compagnieParId({ compagnies }, id);
+    return !c?.pilotage && !c?.candidats;
+  });
+}
+
+/** La bataille met-elle aux prises les bandes de plusieurs joueurs, à la table ou non. PUR. MyEdO/game#6358 */
+export const batailleEntreJoueurs = (s: Pick<Jeu, 'battle' | EtatDeLaRencontre>): boolean =>
+  !!s.battle && new Set(compagniesTenuesDeLaRencontre(s).map((id) => participantDeLaCompagnie(s, id))).size > 1;
+
 /** Les bandes de la première rencontre du tour que mène un joueur à la table, présent ou en reconnexion, et son siège, dans
  *  l'ordre des camps : celui du participant qui tient la compagnie (`siegeDuTenant`), le siège 0 pour celle du groupe
  *  qu'aucun ne tient ; ni compagnie de l'IA, ni candidats, vivantes ou non. PUR. MyEdO/game#6358 */
 export function bandesDeLaRencontre({ net, compagnies, compagnieDuGroupe, tourDeCampagne }: Partial<Pick<Jeu, 'net' | EtatDeLaRencontre>>): { compagnie: IdDeCompagnie; siege: number }[] {
-  const rencontre = tourDeCampagne?.rencontres[0];
-  if (!net || !compagnies || !rencontre || 'visite' in rencontre) return [];
-  return rencontre.camps.flat().flatMap((compagnie) => {
-    const c = compagnieParId({ compagnies }, compagnie);
-    const siege = c?.pilotage || c?.candidats ? undefined : siegeDuTenant({ net, compagnies }, compagnie) ?? (compagnie === compagnieDuGroupe ? 0 : undefined);
+  if (!net || !compagnies) return [];
+  return compagniesTenuesDeLaRencontre({ compagnies, tourDeCampagne }).flatMap((compagnie) => {
+    const siege = siegeDuTenant({ net, compagnies }, compagnie) ?? (compagnie === compagnieDuGroupe ? 0 : undefined);
     return siege === undefined ? [] : [{ compagnie, siege }];
   });
 }

@@ -2207,7 +2207,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
     ...monde,
     sceneLabel: nomDuLieuDe(data, rencontre),
     data: {
-      ...data, party, journal: [], compagnies, compagnieDuGroupe, detenus: [], scheduledEffects: data.scheduledEffects.filter((e) => e.detenu === undefined),
+      ...data, party, journal: [], reperesDuJournal: [], compagnies, compagnieDuGroupe, detenus: [], scheduledEffects: data.scheduledEffects.filter((e) => e.detenu === undefined),
       possessions: data.possessions.filter((p) => membres.has(p.ownerId)),
       tourDeCampagne: { ...tour, ordres: deLaRencontre(tour.ordres), trajets: deLaRencontre(tour.trajets), rencontres: [rencontre] },
     },
@@ -2803,8 +2803,7 @@ function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCo
     .flatMap((b) => compagniesDuParticipant(s, b.participant)).flatMap((c) => effectifDeLaCompagnie(etat, c.id));
   const vues = new Set(Object.values(personnesVues).flatMap((noms) => Object.keys(noms)));
   const inconnus = new Set(autres.filter((h) => !vues.has(h.id)).map((h) => h.id));
-  const connus = new Set(rapport.compagnies.flatMap((c) => effectifDeLaCompagnie(etat, c.id)).filter((h) => !inconnus.has(h.id)).map((h) => h.label));
-  const noms = new Set(autres.filter((h) => inconnus.has(h.id) && !connus.has(h.label)).map((h) => h.label));
+  const connus = rapport.compagnies.flatMap((c) => effectifDeLaCompagnie(etat, c.id)).filter((h) => !inconnus.has(h.id));
   const aUnAutre = (e: EntreeDuJournal): boolean => {
     if (e.sorte !== 'fait' || !estUnBien(e.fait)) return false;
     const { cible } = e.fait;
@@ -2812,7 +2811,7 @@ function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCo
   };
   const { rencontres: [rencontre] } = garanti(s.tourDeCampagne, compagnie, 'tour de l’affaire');
   const enFace = 'camps' in rencontre && rencontre.camps[1].some((id) => participantDeLaCompagnie(s, id) === participant);
-  return pourLeLecteur(rapport.journal.filter((e) => !aUnAutre(e)), sansLesNoms(noms, enFace && rapport.introductions ? [rapport.introductions] : []));
+  return pourLeLecteur(rapport.journal.filter((e) => !aUnAutre(e)), sansLesNoms(autres.filter((h) => inconnus.has(h.id)), connus, enFace && rapport.introductions ? [rapport.introductions] : []));
 }
 
 /** Le monde `s` aux compagnies et au groupe `rendus` de l'affaire du rapport `rapport`, où sa bande rend ce qu'elle porte

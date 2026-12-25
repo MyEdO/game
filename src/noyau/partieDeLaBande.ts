@@ -18,7 +18,7 @@ import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { SceneEntity } from './monde/scene';
-import { vuDeLaBande } from './bandesDeJoueurs';
+import { sansBandeAuGroupe, vuDeLaBande } from './bandesDeJoueurs';
 import {
   avecLaCompagnie,
   bandeSortie,
@@ -203,7 +203,7 @@ export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P,
   const { battle, pendingCascade, actorMove } = partie;
   const combattants = battle?.combatants ?? [];
   const vue: Jeu = {
-    ...lue, party: lue.party.map((h) => inBattleId(battle, h.id) ?? h), journal: partie.journal,
+    ...lue, party: lue.party.map((h) => inBattleId(battle, h.id) ?? h), journal: partie.journal, reperesDuJournal: partie.reperesDuJournal,
     net: { ...lue.net, slots: lue.net.slots.map(() => siege), ownership: Object.fromEntries([...combattants.map((c) => [c.id, siegeDe(partie, c.id)]), ...effectifDeLaCompagnie(lue, sienne).map((h) => [h.id, siege])]) },
   };
   const caches = new Set(combattants.filter((c) => !combattantEnVue(vue, c)).map((c) => c.id));
@@ -226,10 +226,8 @@ export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P,
     actorMove: lisible(adverse ? { ...actorMove, path: actorMove.path.filter((c) => caseEnVue(vue, c)) } : actorMove, actorMove?.id),
     actorAim: cache(partie.actorAim?.fromId) || cache(partie.actorAim?.toId) ? null : partie.actorAim, actorAoe: lisible(partie.actorAoe, partie.actorAoe?.casterId), preemptAiming: lisible(partie.preemptAiming, partie.preemptAiming),
   };
-  const montres = new Set(jouee.battle?.combatants.map((c) => c.label));
-  const noms = new Set(combattants.filter((c) => caches.has(c.id) && !montres.has(c.label)).map((c) => c.label));
   const scenario = campDuGroupe(vue) === 'groupe' ? undefined : battle?.scenario;
-  const textes = sansLesNoms(noms, scenario ? [introductionAdverse(scenario)] : []);
+  const textes = sansLesNoms(combattants.filter((c) => caches.has(c.id)), jouee.battle?.combatants ?? [], scenario ? [introductionAdverse(scenario)] : []);
   const cles = clesFiltrees(partie, vue, participant, (id) => siennes.has(id));
   return {
     ...partie, ...jouee, ...cles, compagnies, tourDeCampagne: { ...cles.tourDeCampagne!, graine: neuf.suiteDesBrouillons.graine }, suiteDesBrouillons: neuf.suiteDesBrouillons,
@@ -264,25 +262,26 @@ function etapesDeLaBande({ title, icon, cursor, seq, purpose, participants }: Pe
   return { title, ...(icon ? { icon } : {}), cursor: siennes.slice(0, cursor).filter(Boolean).length, seq, purpose, participants: etapes.filter((_etape, rang) => siennes[rang]) };
 }
 
-/** La partie où la bande `compagnie` lit la fenêtre qu'elle tient au monde `monde` (`modaleActive`) : ses compagnies seules y
+/** La partie où la bande `compagnie` lit la fenêtre qu'elle tient au monde `monde` (`modaleActive`), sinon sa fin
+ *  (`Jeu.pendingChapterRecap`, `Jeu.partyWiped`) : ses compagnies seules y
  *  vont, et de la fenêtre ce qui est à elles (`etapesDeLaBande`). Ses gestes se jouent au monde. PUR. MyEdO/game#6356 */
 export function fenetreDeLaBande(monde: Monde, compagnie: IdDeCompagnie): SaveGame {
   const siennes = compagniesDuParticipant(monde, participantDeLaCompagnie(monde, compagnie)).map((c) => c.id);
   const siens = new Set(siennes.flatMap((id) => effectifDeLaCompagnie(monde, id)).map((h) => h.id));
   const save = partieDerivee(monde, compagnie, (c) => siennes.includes(c.id), ['fenetre', compagnie]);
-  const { covers } = garanti(modaleActive(monde), compagnie, 'fenêtre de la bande');
-  const cascade = covers.includes('pendingCascade') ? monde.pendingCascade : null;
+  const covers = modaleActive(monde)?.covers ?? [monde.pendingChapterRecap ? 'pendingChapterRecap' as const : 'partyWiped' as const];
+  const cascade = covers.some((cle) => cle === 'pendingCascade') ? monde.pendingCascade : null;
   const fenetre = Object.fromEntries(covers.map((cle) => [cle, monde[cle]]));
   return { ...save, data: { ...save.data, ...structuredClone(fenetre), ...(cascade ? { pendingCascade: structuredClone(etapesDeLaBande(cascade, siens)) } : {}) } };
 }
 
 /** Le monde `monde` tel que le participant `participant` le rouvre seul : il y est le participant local, celui qui l'était
- *  prend son id (`participantEchange`), sa première compagnie est au groupe (`vuDeLaBande`), hors de toute scène ; daté de
- *  `date`. Rouvert par le même participant, le monde d'origine. PUR. MyEdO/game#5325 */
+ *  prend son id (`participantEchange`), sa première compagnie est au groupe (`vuDeLaBande`), ou aucune s'il n'a plus de bande
+ *  (`sansBandeAuGroupe`), hors de toute scène ; daté de `date`. Rouvert par le même participant, le monde d'origine. PUR. MyEdO/game#5325 */
 export function mondeOuvertPar(monde: Monde, participant: IdParticipantDeCampagne, date: string): SaveGame {
   const echange = participantEchange(monde, participant);
   const [sienne] = compagniesDuParticipant(echange, PARTICIPANT_LOCAL);
-  const vue = vuDeLaBande(echange, garanti(sienne, String(participant), 'bande du participant').id);
+  const vue = sienne ? vuDeLaBande(echange, sienne.id) : sansBandeAuGroupe(echange);
   return snapshotSave({ ...vue, ...clesNeuves(vue.gameTime), catalogue: monde.catalogue, lieuOuvert: positionDuGroupe(vue) !== null }, date);
 }
 

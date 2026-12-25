@@ -33,6 +33,7 @@ import {
   type MeteoDuLieu,
   fenetreDuJeu,
   gesteDeResoudreLeTour,
+  joueursDeLaRencontre,
   rencontreAuxDesDuMonde,
   ordresDuSiege,
   siegeDe,
@@ -41,7 +42,14 @@ import {
   refusDeLaRencontreDistante,
   surfaceDesEtapes,
   employeurDuGroupe,
+  groupeSansBande,
   humanizeRefus,
+  siegeDuParticipant,
+  termeDUneBande,
+  VERBE_DE_SORTIE,
+  VERBE_DE_VALIDATION,
+  type FenetreDuJeu,
+  type Intention,
 } from '../noyau/index';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { t } from '../i18n';
@@ -50,16 +58,16 @@ import { bouton, type Jeu, type PanneauDeLHote } from './elements';
 import { chefPretALaTete, zonesDeLaFondation, type ZonesDeLaFondation } from './fondation';
 import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
-import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type RencontreClose } from './rencontre';
+import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { sauvegardable } from './sauvegardes';
 import { redigerLEntree } from './journal';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { affaireEnAttente, ouvrirLaRencontre, rencontreDuMonde, rendreLeRapport } from './tour';
 
-/** Une affaire du tour ouverte dans sa partie dérivée, et les résultats de son ouverture : une rencontre, ou la visite du
- *  site `visite`. MyEdO/game#7024 */
+/** Une affaire du tour ouverte dans sa partie dérivée, et les résultats de son ouverture : une rencontre, et les
+ *  sièges présents qui s'y battent (`joueurs`), ou la visite du site `visite`. MyEdO/game#7024 ; MyEdO/game#6358 */
 export type AffaireOuverte = { derivee: PartieDeLHote; recus: CoupJoue['resultats'] } & (
-  | { visite: null; rendre(issue: RencontreClose['issue'], panneau: PanneauDeLHote): CoupJoue }
+  | { visite: null; joueurs: readonly number[]; rendre(issue: IssueDeRencontre['issue'], panneau: PanneauDeLHote): CoupJoue }
   | { visite: IdDeLieu; rendre(panneau: PanneauDeLHote): CoupJoue }
 );
 
@@ -79,6 +87,12 @@ export function lierAuChef(o: PartieDeLHote, compagnie: Partie['compagnieDuGroup
 /** Les options d'un membre levé dans la compagnie `compagnie` de `o` : à gages quand elle a déjà son chef. */
 export const optionsDuMembre = (o: PartieDeLHote, compagnie: Partie['compagnieDuGroupe']): Extract<EntreeDeLEngagement, { compagnie: string }>['options'] =>
   (effectifDeLaCompagnie(o.partie.etat(), compagnie).some((h) => h.patron === undefined && !h.dead) ? { aGages: true } : {});
+
+/** La fenêtre `f` montre-t-elle la fin d'une bande : son récap, ou son anéantissement. */
+const estUneFin = (f: FenetreDuJeu): boolean => f.cle === 'finDeChapitre' || f.cle === 'aneantissement';
+/** Le geste qui clôt la fin d'une bande que montre la fenêtre `f` ; `null` hors d'elle. */
+const fermerLaFin = (f: FenetreDuJeu): Intention | null =>
+  (estUneFin(f) ? { type: f.cle === 'aneantissement' ? VERBE_DE_SORTIE : VERBE_DE_VALIDATION, args: [f.cle] } as Intention : null);
 
 /** Un chef prêt à mener la compagnie : ce qui l'engage, et le héros qu'il sera, sous l'id que l'écran lui donne. */
 interface ChefPret { engagement: HerosEngage; heros: Combatant }
@@ -121,11 +135,26 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
   if (!debut.reprise) jouerLesGestesAttendus(o, [], {}, () => null);
   const etat = o.partie.etat;
   const { depart } = debut;
-  /** Le siège présent d'un autre joueur qui tient seul la fenêtre ouverte au monde, hors combat : celui de son porteur, de
+  /** Le participant dont la fenêtre `f` du monde montre la fin (`termeDUneBande`), autre que celui de cette partie ; `null`
+   *  sinon. MyEdO/game#5325 */
+  const finDUnAutre = (f: FenetreDuJeu | null): number | null => {
+    const terme = f && estUneFin(f) ? termeDUneBande(etat()) : undefined;
+    return terme && terme.bande.participant !== PARTICIPANT_LOCAL ? terme.bande.participant : null;
+  };
+  /** Personne ne joue la fenêtre `f` du monde : la fin d'un joueur sans siège, l'étape de cascade qu'aucun siège ne surface
+   *  (`surfaceDesEtapes`), et, d'un groupe sans bande (`groupeSansBande`), celle qu'aucun autre siège ne tient. */
+  const sansPersonne = (t: PartieDeLHote, f: FenetreDuJeu): boolean => {
+    const s = t.partie.etat(), fin = finDUnAutre(f);
+    if (fin !== null) return siegeDuParticipant(s.net, fin) === undefined;
+    return f.cle === 'cascade' && (surfaceDesEtapes(t.partie.etat, f.etape ? [f.etape] : s.pendingCascade!.participants) === 'I' || (groupeSansBande(s) && siegeDeLaFenetre() === null));
+  };
+  /** Le siège d'un autre joueur qui lit la fin de sa bande, présent ou en reconnexion, ou le siège présent d'un autre joueur qui tient seul la fenêtre ouverte au monde, hors combat : celui de son porteur, de
    *  chaque rangée d'une étape à rangées, au bilan de chaque étape qui a un porteur ; `null` sinon. MyEdO/game#6356 */
   const siegeDeLaFenetre = (): number | null => {
     const s = etat(), f = s.battle ? null : fenetreDuJeu(s);
     if (!f) return null;
+    const fin = finDUnAutre(f);
+    if (fin !== null) return siegeDuParticipant(s.net, fin) ?? null;
     const porteurs = (f.etape ? [f.etape] : f.cle === 'cascade' ? s.pendingCascade!.participants : [])
       .flatMap((etape) => etape.participants?.map((r) => r.id) ?? (etape.actorId === undefined && !f.etape ? [] : [etape.actorId]));
     const sieges = new Set((porteurs.length ? porteurs : [f.proprietaire]).map((id) => siegeDe(s, id)));
@@ -240,30 +269,32 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
       if (refus) throw new Error(humanizeRefus(refus, etat().catalogue));
       return jouerLeJeu(o, { type: geste.verbe, args: [...geste.args] }, panneau);
     },
-    /** Pourquoi les ordres de la semaine ne se donnent pas encore, hors l'attente des autres sièges ; `null` : ils le sont. */
+    /** Pourquoi les ordres de la semaine ne se donnent pas encore, hors l'attente des autres sièges et la fin de la campagne,
+     *  que le monde dit à cette bande ; `null` : ils se donnent. */
     refusDOrdonner(): string | null {
       const { refus } = gesteDeResoudreLeTour(etat());
-      return refus?.motif === 'ordresAttendus' ? null : humanizeRefus(refus, etat().catalogue);
+      return refus?.motif === 'ordresAttendus' || refus?.motif === 'campagneFinie' ? null : humanizeRefus(refus, etat().catalogue);
     },
-    /** Joue les fenêtres de cascade qu'aucun joueur ne tient à la table `t`, le monde ou une visite (`surfaceDesEtapes` :
-     *  l'étape au curseur, au bilan toutes) ; jusqu'à la première autre fenêtre ou au repos, jamais en combat ; un coup vide
+    /** Joue les fenêtres qu'aucun joueur ne tient à la table `t`, le monde ou une visite (`sansPersonne`) ; jusqu'à la première autre fenêtre ou au repos, jamais en combat ; un coup vide
      *  quand aucune n'attend. MyEdO/game#7392 */
     sansJoueur(panneau: PanneauDeLHote, t = o): CoupJoue {
       const resultats: CoupJoue['resultats'] = [];
       const ecouter = (r: CoupJoue['resultats'][number]) => { resultats.push(r); };
-      jouerLesGestesAttendus(t, [], { ecouter, choisir: choisirSansJoueur }, (s) => {
+      jouerLesGestesAttendus(t, [], { ecouter, choisir: (f, s) => fermerLaFin(f) ?? choisirSansJoueur(f, s) }, (s) => {
         const f = s.battle ? null : fenetreDuJeu(s);
-        if (f?.cle !== 'cascade') return true;
-        return surfaceDesEtapes(t.partie.etat, f.etape ? [f.etape] : s.pendingCascade!.participants) === 'I' ? null : true;
+        return f && sansPersonne(t, f) ? null : true;
       });
       return { panneau, journal: lignesSuivantes(t, resultats.flatMap((r) => r.journal)), resultats };
     },
     siegeDeLaFenetre,
+    /** La fenêtre ouverte au monde est-elle la fin d'un autre joueur ? MyEdO/game#5325 */
+    finAilleurs: () => finDUnAutre(fenetreDuJeu(etat())) !== null,
     /** Joue au monde le geste `type` du siège `siege`, sous l'autorité de ce siège ; le bilan qu'il tient, dont les étapes
-     *  sans porteur sont au monde, se clôt sous celle du monde. MyEdO/game#6356 */
+     *  sans porteur sont au monde, et la fin de sa bande se closent sous celle du monde. MyEdO/game#6356 ; MyEdO/game#5325 */
     auSiege(siege: number, type: string, args: readonly unknown[], panneau: PanneauDeLHote): CoupJoue {
-      const bilan = type === NOM_DE_VERBE.fenetreFermer && siegeDeLaFenetre() === siege && !fenetreDuJeu(etat())!.etape;
-      return jouerLeResultat(o, o.partie.envoyer({ type, args, ...(bilan ? {} : { siege }) } as Parameters<typeof o.partie.envoyer>[0]), panneau);
+      const f = siegeDeLaFenetre() === siege ? fenetreDuJeu(etat())! : null;
+      const cloture = f && (finDUnAutre(f) !== null ? type === fermerLaFin(f)!.type : type === NOM_DE_VERBE.fenetreFermer && !f.etape);
+      return jouerLeResultat(o, o.partie.envoyer({ type, args, ...(cloture ? {} : { siege }) } as Parameters<typeof o.partie.envoyer>[0]), panneau);
     },
     /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde
      *  (`rencontreAuxDesDuMonde`), le travail qui la joue sans joueur et rend le coup du monde ; sinon ouverte dans sa partie dérivée, que
@@ -279,9 +310,10 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
         return { visite: affaire.lieu.lieu, derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement], rendre: (alors) => jouerLeResultat(o, rendreLeRapport(o, derivee).resultat, alors) };
       }
       if (rencontreAuxDesDuMonde(etat())) return { sansJoueur: rencontreSansJoueur(panneau) };
+      const joueurs = joueursDeLaRencontre(etat());
       const { lancement, ...derivee } = ouvrirLaRencontre(o, campagne.contenu);
       return {
-        visite: null, derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement],
+        visite: null, joueurs, derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement],
         rendre: (issue, alors) => jouerLeResultat(o, rendreLeRapport(o, derivee, issue).resultat, alors),
       };
     },

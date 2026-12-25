@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn, castNearCorruption, openCombatEndCascade } from './combatFlow';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
+beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const g = () => banc.getState();
 const combattant = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;

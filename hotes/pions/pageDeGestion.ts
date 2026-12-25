@@ -111,8 +111,8 @@ const alEcranDuLieu = (v: Extract<Vue, { type: 'panneau' }>, disposition: string
   v.disposition === 'ecranDuLieu'
   || (!disposition && !v.etape && !!v.monde?.lieux.some((l) => l.ici) && !v.zones['dialogue.orateur'].length);
 
-/** Une seule installation des gestes et des survols pour toutes les vues de la page. */
-export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, poserLaVue = installerLaPage()) {
+/** Une seule installation des gestes et des survols pour toutes les vues de la page, dont les écoutes finissent avec `vie`. */
+export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vie: AbortSignal, poserLaVue = installerLaPage()) {
   // `pause` : le menu de la partie, posé sur la vue qu'il voile : le rond du coin l'ouvre, « Reprendre », son rond et Échap
   // le referment, comme tout geste qui s'y joue.
   const { vue, pause, combat } = poserLesCouches(racine, { vue: { classes: 'vue' }, pause: { classes: 'pause', cachee: true }, combat: { classes: 'combat', cachee: true } });
@@ -138,7 +138,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (combatOuvert()) return fermerLeCombat();
     if (!pause.hidden) return poserLaPause(false);
     if (!(ev.target as Element).closest('input, textarea, select')) vue.querySelector<HTMLElement>('[data-a="fermer-panneau"], [data-piece="fermer"]')?.click();
-  });
+  }, { signal: vie });
 
   // Le commerce montré : ce que la page en tient (`TenueAuCommerce`, le rayon ou le porteur ouvert à l'échoppe compris), l'étal
   // dont un jet décide, les gestes à retenir avant de les jouer, et ce que le prochain dessin amène en vue sur une colonne.
@@ -190,6 +190,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   // Le Compendium montré, ce que la page en tient (l'Index ouvert, l'onglet de renvois, la facette dépliée), l'entrée lue et ce que la liste montre.
   let codex: { vue: Vue; tenue: TenueDuCompendium; lue: string; liste: string } | undefined;
   const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
+  vie.addEventListener('abort', () => taille?.disconnect(), { once: true });
   vue.addEventListener('click', (ev) => {
     if (combatOuvert()) return;
     // L'Ambition choisie s'ouvre à la vue que rend son geste.

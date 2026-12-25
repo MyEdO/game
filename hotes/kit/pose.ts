@@ -93,6 +93,8 @@ function installer(): void {
   }, true);
   document.addEventListener('input', (ev) => { enFrappe = ev.target; }, true);
   for (const fin of ['change', 'focusout']) document.addEventListener(fin, (ev) => { if (ev.target === enFrappe) enFrappe = null; }, true);
+  // Vidée, une racine laisse son échelle à l'écran qui la remplace.
+  addEventListener('resize', () => { if (document.querySelector('[data-ecran-pose] > *')) ajusterLaScene(HAUTEUR); });
 }
 
 // ───────── retrouver après un redessin ce qui était là avant
@@ -282,16 +284,6 @@ const identite = (racine: ParentNode): string => {
   return `${plein?.className} ${plein?.getAttribute('aria-label')}`;
 };
 
-/** Suit la taille de la vue tant que `racine` est à la page ; vidée, elle laisse son échelle à l'écran qui la remplace. */
-function suivreLaVue(racine: HTMLElement): void {
-  const suivre = () => {
-    if (racine.isConnected) return void (racine.firstElementChild && ajusterLaScene(HAUTEUR));
-    removeEventListener('resize', suivre);
-    poses.delete(racine);
-  };
-  addEventListener('resize', suivre);
-}
-
 /** Pose l'écran `ecran` sous `racine`. Pendant un appui sous elle, la pose attend le clic qui le clôt ; une pose qui
  *  suit la remplace et reprend ses zones forcées. */
 export function poserLEcran(racine: HTMLElement, ecran: EcranMonte, { coin, ...o }: OptionsDePose = {}): void {
@@ -308,7 +300,7 @@ function poserEntier(racine: HTMLElement, ecran: string, { forcer = [], repartir
 function poserLesZones(racine: HTMLElement, ecran: string, forcees: readonly string[] | true, { repartir, apres }: Pick<OptionsDePose, 'repartir' | 'apres'>): void {
   const { squelette, zones, montre } = lire(ecran);
   const avant = poses.get(racine);
-  if (!avant) suivreLaVue(racine);
+  racine.dataset.ecranPose = '';
   const posee = avant && avant.premier === racine.firstElementChild ? avant : undefined;
   const hauts = posee?.hauts ?? new Map<string, { cle: string | undefined; haut: number }>();
   const montreAvant = racine.querySelector<HTMLElement>('[data-montre]')?.dataset.montre;

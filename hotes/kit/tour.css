@@ -15,7 +15,7 @@
 #round .titre{min-width:96px;white-space:nowrap}
 
 /* l'objectif de la bataille, à droite du round */
-#objectif{display:flex;align-items:center;margin:0;font-size:16px;line-height:1.25;color:var(--creme)}
+#objectif{display:flex;align-items:center;margin:0;font-size:16px;line-height:1.25;color:var(--creme);-webkit-text-stroke:4px var(--noir);paint-order:stroke}
 
 /* l'ordre du tour : colonne du bord gauche, l'actif en bas ; ses rangs (`.rangs`), de la largeur de la colonne, défilent
    au-dessus de lui dans leur place, le dernier au pied, son ombre portée sur les 16 px sous eux, la barre du défilé dans

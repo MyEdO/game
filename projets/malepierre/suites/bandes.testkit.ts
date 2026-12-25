@@ -1,10 +1,32 @@
 /** Les bandes du projet malepierre levées par sa façade (`leverLaBande`, `leverLaBandeAdverse`) (MyEdO/game#5202,
  *  MyEdO/game#5203) : deux bandes hors carte, et sa campagne ouverte, gardée et relue comme sa page le fait, à un joueur ou
  *  dont l'IA mène toutes les bandes (MyEdO/game#5215). */
-import { entreeDe, flowFromEffects, initialNet, type AdversaireDuCombat, type Jeu, type ResultatDeLAppel, type SaveGame } from '../../../src/noyau';
+import {
+  candidatsOfferts,
+  effectifDeLaCompagnie,
+  entreeDe,
+  flowFromEffects,
+  initialNet,
+  type AdversaireDuCombat,
+  type Jeu,
+  type ResultatDeLAppel,
+  type SaveGame,
+} from '../../../src/noyau';
+import { auSiege } from '../../../src/hote/geste.testkit';
+import { lierAuChef } from '../../../src/hote/joueurDeCampagne';
+import type { PartieAuGroupe } from '../../../src/hote/partie';
+import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import type { Bande } from '../livre';
-import { leverLaBande, leverLaBandeAdverse, ouvrir, partie } from '../partie';
+import { composerLeJeu } from '../../../src/hote/catalogue';
+import { COMPOSITION, type Bande } from '../livre';
+import { brouillonLeve, leverLaBande, leverLaBandeAdverse, leverLeMembre, ouvrir, partie } from '../partie';
+
+/** Les factions de Marc, d'Anna et de Carl dans une partie en ligne. */
+export const MORDHEIM: Bande = 'bande-de-mordheim', SIGMAR: Bande = 'soeurs-de-sigmar', ESHIN: Bande = 'clan-eshin';
+/** Ce que l'IA garde au monde d'une partie en ligne de test (`neGarderQue`) : la garde de la Fosse, et une rivale. */
+export const IA_EN_LIGNE: { garde: string; rivale: Bande } = { garde: 'fosse', rivale: 'repurgateurs' };
+const CATALOGUE = composerLeJeu(COMPOSITION);
+export const nomDe = (faction: Bande) => entreeDe('factions', faction, CATALOGUE)!.label;
 
 const tenue = (o: Pick<PartieDeLHote, 'partie' | 'jetons'>): PartieDeLHote => ({ partie: o.partie, jetons: o.jetons, lignes: 0, jour: null });
 
@@ -59,4 +81,58 @@ export function campagneSansJoueur(graine: number, faction: Bande): { o: PartieD
   const bande = o.partie.etat().compagnies.find((c) => c.faction === faction)!.id;
   o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', ops: [{ op: 'changerDeFaction', faction: { id: entreeDe('factions', faction, o.partie.etat().catalogue)!.id } }] }]) });
   return { o, bande };
+}
+
+const [MARC, ANNA, CARL] = [0, 1, 2];
+const etat = (o: Pick<PartieAuGroupe, 'partie'>) => o.partie.etat();
+/** Les factions de Marc, l'hôte, d'Anna et de Carl, par siège. MyEdO/game#6358 */
+export const TROIS_FACTIONS = ['soeurs-de-sigmar', 'peaux-vertes', 'bande-de-mordheim'] as const satisfies readonly Bande[];
+/** Fonde la bande de `o` : son chef et trois recrues de son campement, qu'un candidat peut refuser. */
+const fonder = (o: PartieDeLHote) => {
+  leverLeMembre(o, brouillonLeve(o, o.partie.tirerUnBrouillon()));
+  if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
+  auSiege(o, 'prendreLOffre', ['campement', 'recruter']);
+  const siens = () => effectifDeLaCompagnie(etat(o), etat(o).compagnieDuGroupe).map((h) => h.id);
+  for (const c of candidatsOfferts(etat(o)).filter((x) => !x.refus)) {
+    if (siens().length === 4) break;
+    auSiege(o, c.engagement.type, [...c.engagement.args]);
+    if (siens().includes(c.id)) auSiege(o, 'engagerLeHeros', [c.id]);
+  }
+  lierAuChef(o, etat(o).compagnieDuGroupe, null);
+};
+/** La compagnie de la bande du siège `siege`. */
+export const compagnieDe = (s: Jeu, siege: number) => s.compagnies.find((c) => String(c.faction) === TROIS_FACTIONS[siege])!.id;
+/** Assoit à la table de `o` Marc, qui l'héberge, et ses quatre invités ; rend son réseau. */
+export const attabler = (o: PartieDeLHote): Jeu['net'] => {
+  etat(o).poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna', 2: 'Carl', 3: 'Dora', 4: 'Emil' }, presence: { 1: 'present', 2: 'present', 3: 'present', 4: 'present' } });
+  return etat(o).net;
+};
+
+/** Le drapeau que seule connaît la bande du siège `siege`. */
+export const secretDe = (siege: number) => `secret-du-siege-${siege}`;
+/** La bande du siège `siege`, au groupe de `o`, apprend son secret. */
+const confier = (o: PartieDeLHote, siege: number) => {
+  if (etat(o).lieuOuvert) auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
+  o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'setFlag', flag: secretDe(siege), value: true }]) });
+};
+
+/** Le monde des trois bandes de `TROIS_FACTIONS` fondées, chacune chez son joueur, et son secret (`secretDe`). */
+export function troisBandesFondees(quand: string): SaveGame {
+  const o = ouvrirLaCampagne(3, TROIS_FACTIONS);
+  attabler(o);
+  for (const siege of [ANNA, CARL]) o.partie.envoyer({ type: 'affecterLaCompagnieAuSiege', args: [compagnieDe(etat(o), siege), siege] });
+  fonder(o);
+  for (const siege of [ANNA, CARL]) {
+    const chez = recharger(o.partie.envoyerLaBande(compagnieDe(etat(o), siege)).partie!);
+    fonder(chez);
+    confier(chez, siege);
+    const { refus } = o.partie.rendreLaBande(sauver(chez, quand));
+    if (refus) throw new Error(JSON.stringify(refus));
+    chez.partie.fermer();
+  }
+  confier(o, MARC);
+  jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
+  const fondees = sauver(o, quand);
+  o.partie.fermer();
+  return fondees;
 }

@@ -13,7 +13,7 @@ import {
   avecLeMessage, cadresDesPersonnages, dialogueDAtelier, vueDAtelier, type DialogueDAtelier, type DonneesDAtelier, type FicheDAtelier,
   type EncadreDAtelier, type LieuDAtelier, type OngletDAtelier, type PersonnagesDAtelier, type SorteDeCreation,
 } from './vueDAtelier';
-import { dessinsDeLaPage, installerLaPage, racineDeLaPage, reglageDuTheme, choisirLeTheme, CHOISIR_LE_THEME } from './page';
+import { dessinsDeLaPage, installerLaPage, racineDeLaPage, VIE_DE_LA_PAGE, reglageDuTheme, choisirLeTheme, CHOISIR_LE_THEME } from './page';
 import { ouvrirLeCombat, type SourceVivante } from './ecranDeCombat';
 import { inspecteurDuPion, pionsDuPlacement } from '../../src/hote/editeur';
 import { bouton, ligne } from '../../src/hote/elements';
@@ -77,7 +77,7 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
     saisir: Gestes['saisir'];
     /** Joue un combat de la mesure en cours ; vrai s'il en reste. */
     avancerLaMesure: () => boolean;
-    jouer: () => Required<Omit<SourceVivante, 'dessins'>>;
+    jouer: () => Required<Omit<SourceVivante, 'dessins' | 'aLaTable'>>;
     poserSurLeTerrain: (scene: Scene) => void;
     exporter: () => { nom: string; contenu: string };
   };
@@ -342,7 +342,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       rendreLeFocus('jouerLaRencontre');
     };
     ouvrirLeCombat(combat, {
-      partie, recus, dessins: dessinsDeLaPage(() => partie.partie.etat()),
+      vie: VIE_DE_LA_PAGE, partie, recus, dessins: dessinsDeLaPage(() => partie.partie.etat()),
       fin(issue) {
         fin(issue);
         revenir();

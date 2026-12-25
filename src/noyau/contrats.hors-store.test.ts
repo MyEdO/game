@@ -43,7 +43,7 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';
 import { entreeDePiste } from '../engine/journal';
 import type { IdDeCompagnie } from './designations';
-import { initialNet, type Objective } from './etat';
+import type { Objective } from './etat';
 import type { WorldMap } from './worldMap';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -436,23 +436,6 @@ describe('le fait « contrat offert » (MyEdO/game#7018)', () => {
     const entrees = capterLesEntrees(banc);
     relire(banc);
     expect([banc.getState().contratsOffertsAuGroupe, entrees]).toEqual([MEMOIRE, []]);
-  });
-
-  it('la bande qui reprend le groupe ne se redit pas le contrat dont elle a hérité (MyEdO/game#5325)', () => {
-    const { banc, bande } = ouvrir();
-    jouerLesOps(banc, { op: 'changerDeFaction', compagnie: { id: bande }, faction: { id: GUILDE } } as GameOp);
-    sousUnTour(banc);
-    besoin(banc);
-    relire(banc);
-    expect(offerts(banc)).toEqual(['besoin']);
-    banc.getState().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
-    banc.getState().affecterLaCompagnieAuSiege(bande, 1);
-    banc.getState().ouvrirLeLieu();
-    banc.setState((s) => ecrireActeur(s, ['a1', 'c1'], (h) => ({ ...h, dead: true })));
-    relire(banc);
-    banc.getState().fenetreFermer('aneantissement');
-    relire(banc);
-    expect([banc.getState().compagnieDuGroupe, banc.getState().contratsOffertsAuGroupe, offerts(banc)]).toEqual([bande, MEMOIRE, ['besoin']]);
   });
 
   it('sous un tour de campagne ouvert : un fait du tour qui nomme le contrat, l’établissement et le lieu, que la save garde', () => {

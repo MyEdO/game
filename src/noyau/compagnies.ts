@@ -31,6 +31,13 @@ import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
  *  (`forgerUnId`). MyEdO/game#5474 */
 export const ID_DE_LA_COMPAGNIE_DU_GROUPE: IdDeCompagnie = 'compagnie-du-groupe';
 
+/** L'id de la compagnie du groupe d'un joueur sans bande (`groupeSansBande`), hors de la forme des ids forgés.
+ *  MyEdO/game#5325 */
+export const ID_DE_LA_COMPAGNIE_SANS_BANDE: IdDeCompagnie = 'compagnie-sans-bande';
+
+/** Le joueur du groupe de `s` n'a-t-il plus de bande : il tient le monde des autres. PUR. MyEdO/game#5325 */
+export const groupeSansBande = (s: Pick<Jeu, 'compagnieDuGroupe'>): boolean => s.compagnieDuGroupe === ID_DE_LA_COMPAGNIE_SANS_BANDE;
+
 /** Ce qu'une lecture des compagnies lit de l'état. */
 export type EtatDesCompagnies = Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>;
 
@@ -70,9 +77,9 @@ export const participantDeLaCompagnie = (s: Pick<Jeu, 'compagnies'>, id: IdDeCom
   compagnieParId(s, id)?.participant ?? PARTICIPANT_LOCAL;
 
 /** Les compagnies que tient le participant `participant` (`participantDeLaCompagnie`), hors de celles qu'aucun siège ne mène
- *  (`compagnieTenante`). PUR. MyEdO/game#5325 */
+ *  (`compagnieTenante`) et de celle d'un groupe sans bande (`groupeSansBande`). PUR. MyEdO/game#5325 */
 export const compagniesDuParticipant = (s: Pick<Jeu, 'compagnies'>, participant: IdParticipantDeCampagne): Compagnie[] =>
-  s.compagnies.filter((c) => !c.pilotage && !c.candidats && participantDeLaCompagnie(s, c.id) === participant);
+  s.compagnies.filter((c) => !c.pilotage && !c.candidats && !groupeSansBande({ compagnieDuGroupe: c.id }) && participantDeLaCompagnie(s, c.id) === participant);
 
 /** Les compagnies du participant `participant` ont-elles des membres, et aucun qui survive : morts, ou damnés ? PUR.
  *  LDB 19 l.89 ; MyEdO/game#5325 */

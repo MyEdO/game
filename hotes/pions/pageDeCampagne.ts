@@ -20,7 +20,7 @@ import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/stockage';
-import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
+import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE, VIE_DE_LA_PAGE } from './page';
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
 import { PAYSAGE_DU_SOIR } from '../kit/decision';
 import type { VueDeLAnnonce } from '../kit/annonce';
@@ -185,8 +185,8 @@ const RESEAU_DE_LA_PAGE: ReseauDeLaPage = { ...portsDeLaPage(), panne: (erreur) 
 /** Le module de la campagne se charge dans les deux fils. Le même lancement monte la page dans le navigateur
  *  et sert les demandes de la partie dans le fil de fond. Importer la configuration ne lance aucun des deux. */
 export function pageDeCampagne(config: Campagne) {
-  return (page?: HTMLElement, stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, graine: () => number = graineDEntropie, reseau: ReseauDeLaPage = RESEAU_DE_LA_PAGE) => {
-    if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage, graine, reseau);
+  return (page?: HTMLElement, stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, graine: () => number = graineDEntropie, reseau: ReseauDeLaPage = RESEAU_DE_LA_PAGE, vie: AbortSignal = VIE_DE_LA_PAGE) => {
+    if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage, graine, reseau, vie);
     const servir = servirLaPartie(config.partie);
     addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => postMessage(servir(data)));
   };
@@ -197,10 +197,10 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, decor = PAYSAGE_DU_SOIR, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, decor = PAYSAGE_DU_SOIR, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage, vie: AbortSignal): void {
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
-  const poser = installerLaPage();
+  const poser = installerLaPage('bois', vie);
   const theme = page.dataset.theme;
   const combats: IssueDuCombat[] = [];
   let gardee = true;
@@ -232,7 +232,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
       if (visites) p.contenu.lieuxAExplorer = visites;
     }
     if (!ecran) {
-      ecran = ouvrirLEcranDeLaCarte(racine, modele);
+      ecran = ouvrirLEcranDeLaCarte(racine, modele, vie);
       if (survol) {
         const survoler = () => {
           if (racine.hidden || enCours || !combat.hidden || !page.isConnected) return;
@@ -244,7 +244,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
         const depuisLeLien = () => {
           if (survol.vues.some((id) => location.hash === '#' + id)) survoler();
         };
-        window.addEventListener('hashchange', depuisLeLien);
+        window.addEventListener('hashchange', depuisLeLien, { signal: vie });
         queueMicrotask(depuisLeLien);
       }
       return;
@@ -287,7 +287,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     attendre(false);
     demander(demande);
   };
-  const { afficher, brancher } = monterLaGestion(seuil, dessins, poser);
+  const { afficher, brancher } = monterLaGestion(seuil, dessins, vie, poser);
   /** Cache l'écran titre, vidé : les dégradés d'un paysage se nomment par id, et celui d'un écran caché ne peint rien. */
   const quitterLeTitre = () => {
     seuil.hidden = true;
@@ -323,7 +323,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const menerEnLigne = (reprise: MondeGarde | null) => {
     const { section, fermer } = sectionDuGroupe(seuil);
     quitterLeTitre();
-    partieEnLigne({ campagne: partie, jeu: duGroupe.jeu, duGroupe, reseau, poser, graine, decor, salle: section, nouvelleSection: () => sectionDuGroupe(section).section, reprise, retour: () => { fermer(); titrer(); } });
+    partieEnLigne({ campagne: partie, jeu: duGroupe.jeu, duGroupe, reseau, poser, graine, decor, vie, salle: section, nouvelleSection: () => sectionDuGroupe(section).section, reprise, retour: () => { fermer(); titrer(); } });
   };
   /** Le monde observé, repris de sa sauvegarde `save`. */
   const reprendreLObservation = (save: Sauvegarde) => ouvrir({ ouvrir: titre, reprise: { save, suivi: lireLeSuivi(stockage, joueur, save.savedAt) } });
@@ -355,7 +355,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     ecran?.redessiner();
     racine.querySelector<HTMLElement>(selecteur)?.focus();
   };
-  const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, graine, decor, visites && survol ? {
+  const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, graine, decor, vie, visites && survol ? {
     destination: (lieu) => visites.get(lieu),
     ouvrir: (visite, retour) => explorer(page, visite, retour),
   } : undefined);
@@ -407,7 +407,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     }
     const revoir = cible.closest<HTMLElement | SVGElement>('[data-revoir]');
     if (!revoir) return;
-    ouvrirLeCombat(combat, { issue: combats[Number(revoir.dataset.revoir)], suite: '', fin: () => {} });
+    ouvrirLeCombat(combat, { vie, issue: combats[Number(revoir.dataset.revoir)], suite: '', fin: () => {} });
   });
 }
 

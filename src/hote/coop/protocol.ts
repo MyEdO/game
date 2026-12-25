@@ -6,8 +6,9 @@
  * Un `intent-refused` porte le verdict de l'hôte au seul transport qui a émis l'intent.
  *
  * Une campagne à bandes ne diffuse pas d'instantané : l'hôte envoie à un siège sa partie (`partie`), le siège la rend
- * (`rendue`) et l'hôte la clôt (`partie-close`) ou dit son refus (`intent-refused`) ; d'une fenêtre du monde (sorte `jet`), le
- * siège ne rend rien : ses gestes partent en intentions. `choix` demande une faction, `table` dit à tous les places, les
+ * (`rendue`) et l'hôte la clôt (`partie-close`) ou dit son refus (`intent-refused`) ; d'une fenêtre du monde (sorte `jet`) ou
+ * d'une bataille entre joueurs (sorte `bataille`, que chaque `vue` met à jour), le siège ne rend rien : ses gestes partent en
+ * intentions. `choix` demande une faction, `table` dit à tous les places, les
  * règles et le moment, `monde` donne à un joueur la campagne qu'il peut rouvrir un autre soir. Le contenu d'une `save` se juge chez qui l'ouvre (`lireSave`). MyEdO/game#5325
  *
  * `hello.build` : le format de l'état et l'empreinte des registres que nomme un snapshot
@@ -21,17 +22,17 @@ import type { Coeur, IssueDuGroupe, SaveGame } from '../../noyau/index';
 import { coeurSchema } from '../../data/schemas/grammaire/valeurs';
 import { estObjet } from '../../lib/objet.mjs';
 
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 
-const SORTES_DE_PARTIE = ['fondation', 'semaine', 'affaire', 'jet'] as const;
-/** Ce que joue un siège dans la partie qu'il reçoit : la fondation de sa bande, sa semaine, une affaire du tour, ou une
- *  fenêtre du monde que sa bande tient. MyEdO/game#6356 */
+const SORTES_DE_PARTIE = ['fondation', 'semaine', 'affaire', 'jet', 'bataille'] as const;
+/** Ce que joue un siège dans la partie qu'il reçoit : la fondation de sa bande, sa semaine, une affaire du tour, une
+ *  fenêtre du monde que sa bande tient, ou la bataille qu'elle livre à un autre joueur. MyEdO/game#6356 ; MyEdO/game#6358 */
 export type SorteDePartie = (typeof SORTES_DE_PARTIE)[number];
 
-const ETATS_DE_PLACE = ['choisit', 'fonde', 'joue', 'pret', 'absent', 'parti'] as const;
+const ETATS_DE_PLACE = ['choisit', 'fonde', 'joue', 'affaire', 'bataille', 'pret', 'fini', 'absent', 'attendu', 'parti'] as const;
 
-/** Une place de la table : le siège, son joueur, la faction qu'il tient et où il en est ; `absent`, elle attend son retour,
- *  `parti`, sa faction est à qui la prend. */
+/** Une place de la table : le siège, son joueur, la faction qu'il tient et où il en est ; `fini`, sa bande a fini la
+ *  campagne, `absent`, elle attend son retour, `attendu`, sa bataille aussi, `parti`, sa faction est à qui la prend. */
 export interface PlaceDeLaTable {
   siege: number;
   nom: string;
@@ -45,6 +46,9 @@ export interface PartieEnvoyee {
   sorte: SorteDePartie;
   save: SaveGame;
 }
+
+/** La mise à jour de la bataille `id` que voit un siège : les clés de son instantané qui ont changé. MyEdO/game#6358 */
+export interface VueEnvoyee { id: string; data: Record<string, unknown> }
 
 /** Une partie qu'un siège rend, et l'issue de la rencontre qu'il y a jouée. */
 export interface PartieRendue {
@@ -66,7 +70,7 @@ export interface EtatDeLaTable { places: PlaceDeLaTable[]; coeur: Coeur; moment:
 /** Ce qu'un siège dit à la table. */
 export type MessageDUnSiege = { kind: 'choix'; faction: string } | ({ kind: 'rendue' } & PartieRendue);
 /** Ce que la table dit à un siège. */
-export type MessageDeLaTable = ({ kind: 'partie' } & PartieEnvoyee) | { kind: 'partie-close'; id: string } | ({ kind: 'monde' } & MondeGarde) | ({ kind: 'table' } & EtatDeLaTable);
+export type MessageDeLaTable = ({ kind: 'partie' } & PartieEnvoyee) | ({ kind: 'vue' } & VueEnvoyee) | { kind: 'partie-close'; id: string } | ({ kind: 'monde' } & MondeGarde) | ({ kind: 'table' } & EtatDeLaTable);
 
 export type NetMessage =
   | { kind: 'hello'; protocol: number; build: string; label: string }
@@ -125,6 +129,8 @@ export function parseMessage(raw: string): NetMessage | null {
         ? { kind: 'partie', id: m.id, sorte, save: m.save as unknown as SaveGame }
         : null;
     }
+    case 'vue':
+      return typeof m.id === 'string' && estObjet(m.data) ? { kind: 'vue', id: m.id, data: m.data } : null;
     case 'rendue': {
       if (typeof m.id !== 'string' || !estObjet(m.save)) return null;
       const rendue = { kind: 'rendue' as const, id: m.id, save: m.save as unknown as SaveGame };

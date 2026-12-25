@@ -20,7 +20,16 @@ import { bandesDesJoueurs } from '../../noyau/sieges';
 import { B, C, CONQUERANTS, D, E, ENTREES, JEU, LIEUX, carte, jouerLesOps, poserSous, sceneDu } from '../../noyau/tourDeCampagne.testkit';
 import { bibliothequeDeLHote, composerLeJeu, remplacerLaBibliotheque } from '../catalogue';
 import { ouvrirAuGroupe, ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from '../partie';
-import { parseMessage, serializeMessage, type MondeGarde, type NetMessage, type PartieEnvoyee, type PlaceDeLaTable, type SorteDePartie } from './protocol';
+import {
+  parseMessage,
+  serializeMessage,
+  type MondeGarde,
+  type NetMessage,
+  type PartieEnvoyee,
+  type PlaceDeLaTable,
+  type SorteDePartie,
+  type VueEnvoyee,
+} from './protocol';
 import { compressionFactice, portsDuTest, relaisFactice, roomOuverte, stockageEnMap } from './relay.testkit';
 import { GRACE_MS, creerLeSalon, type PortsDuSalon, type RappelsDesBandes, type Salon } from './salon';
 
@@ -67,12 +76,13 @@ function monde() {
   return { o, anna, carl };
 }
 
-const HORS_MONDE: Pick<RappelsDesBandes, 'choisir' | 'attendu' | 'dit' | 'envoyer' | 'rendre' | 'partieTropGrosse'> = {
+const HORS_MONDE: Pick<RappelsDesBandes, 'choisir' | 'attendu' | 'dit' | 'envoyer' | 'vue' | 'rendre' | 'partieTropGrosse'> = {
   choisir: () => { throw new Error('un invité ne tient pas le monde'); },
   attendu: () => { throw new Error('un invité ne tient pas le monde'); },
   dit: () => { throw new Error('un invité ne tient pas le monde'); },
   partieTropGrosse: () => { throw new Error('un invité ne tient pas le monde'); },
   envoyer: () => { throw new Error('un invité ne tient pas le monde'); },
+  vue: () => { throw new Error('un invité ne tient pas le monde'); },
   rendre: () => { throw new Error('un invité ne tient pas le monde'); },
 };
 
@@ -82,8 +92,11 @@ async function heberger(comprimer = compressionFactice.comprimer) {
   const relais = relaisFactice();
   const avis: string[] = [];
   let table: PlaceDeLaTable[] = [];
-  const attendues = new Map<number, SorteDePartie>();
+  const attendues = new Map<number, SorteDePartie | 'fini'>();
   const tropGrosses: number[] = [];
+  /** Ce que chaque siège voit de la bataille en cours ; ce que l'hôte en reçoit pour lui-même. */
+  const vues: Record<number, Record<string, unknown>> = {};
+  const chezLHote = { parties: [] as PartieEnvoyee[], vues: [] as VueEnvoyee[], closes: [] as string[] };
   const rendre = vi.fn<RappelsDesBandes['rendre']>((_siege, _sorte, { save }) => {
     const { refus } = o.partie.rendreLaBande(save);
     return refus ? humanizeRefus(refus) : null;
@@ -94,7 +107,9 @@ async function heberger(comprimer = compressionFactice.comprimer) {
   const salon = creerLeSalon({
     ...commun(relais.socketDeLHote, (ecouteur) => o.partie.abonner(ecouteur), {
       choisir: (_siege, faction) => ([GUILDE, LIGUE, JALOUSE] as string[]).includes(faction) ? null : 'faction inconnue',
-      envoyer: (siege) => {
+      vue: (siege) => vues[siege],
+      envoyer: (siege, sorte) => {
+        if (sorte === 'bataille') return { ...snapshotSave(o.partie.etat(), QUAND), data: vues[siege] as unknown as SaveGame['data'] };
         const { partie, refus } = o.partie.envoyerLaBande(bandesDesJoueurs(o.partie.etat()).find((b) => b.siege === siege)!.compagnie);
         return partie ?? { refus: humanizeRefus(refus!) };
       },
@@ -103,8 +118,9 @@ async function heberger(comprimer = compressionFactice.comprimer) {
       dit: () => ({ coeur: '5e', moment: o.partie.etat().tourDeCampagne!.numero }),
       partieTropGrosse: (siege) => { tropGrosses.push(siege); },
       recevoirLaTable: ({ places }) => { table = places; },
-      recevoirLaPartie: () => { throw new Error('l’hôte ne reçoit pas de partie'); },
-      cloreLaPartie: () => { throw new Error('l’hôte ne rend pas de partie'); },
+      recevoirLaPartie: (partie) => { chezLHote.parties.push(partie); },
+      recevoirLaVue: (vue) => { chezLHote.vues.push(vue); },
+      cloreLaPartie: (id) => { chezLHote.closes.push(id); },
       garderLeMonde: () => { throw new Error('l’hôte garde le sien'); },
     }),
     compression: { ...compressionFactice, comprimer },
@@ -117,11 +133,12 @@ async function heberger(comprimer = compressionFactice.comprimer) {
   /** `nom` rejoint au siège `siege` : son salon et ce que l'hôte lui a dit. */
   const inviter = async (nom: string, siege: number) => {
     const neutre = tenue(ouvrirAuGroupe(ENTREES, JEU_A_BANDES, () => {}));
-    const dit = { parties: [] as PartieEnvoyee[], closes: [] as string[], refus: [] as string[], avis: [] as string[], table: [] as PlaceDeLaTable[], mondes: [] as MondeGarde[], instantanes: 0 };
+    const dit = { parties: [] as PartieEnvoyee[], closes: [] as string[], refus: [] as string[], avis: [] as string[], table: [] as PlaceDeLaTable[], mondes: [] as MondeGarde[], vues: [] as VueEnvoyee[], instantanes: 0 };
     const sien: Salon = creerLeSalon(commun(relais.socketDuSiege(siege), () => () => {}, {
       ...HORS_MONDE,
       recevoirLaTable: ({ places }) => { dit.table = places; },
       recevoirLaPartie: (partie) => { dit.parties.push(partie); },
+      recevoirLaVue: (vue) => { dit.vues.push(vue); },
       cloreLaPartie: (id) => { dit.closes.push(id); },
       garderLeMonde: (garde) => { dit.mondes.push(garde); },
     }));
@@ -132,7 +149,7 @@ async function heberger(comprimer = compressionFactice.comprimer) {
     await livrer();
     return { salon: sien, neutre, dit };
   };
-  return { o, anna, carl, relais, salon, avis, intentions, rendre, inviter, attendues, tropGrosses, table: () => table };
+  return { o, anna, carl, relais, salon, avis, intentions, rendre, inviter, attendues, tropGrosses, vues, chezLHote, table: () => table };
 }
 
 /** Marc, Anna et Carl à la table, la bande de chacun affectée à son siège. */
@@ -219,7 +236,7 @@ describe('une campagne à bandes en ligne', () => {
     expect(salon.envoyerLaPartie(1, 'jet')).toBeNull();
     await livrer();
     const [{ id, save }] = anna.dit.parties;
-    expect([anna.dit.parties[0].sorte, etats(table())[1]]).toEqual(['jet', ['Anna', 'joue']]);
+    expect([anna.dit.parties[0].sorte, etats(table())[1]]).toEqual(['jet', ['Anna', 'affaire']]);
     carl.salon.jouerAuMonde('resoudreLeTour', []);
     anna.salon.jouerAuMonde('resoudreLeTour', []);
     anna.salon.jouerAuMonde('affecterLaCompagnieAuSiege', ['x', 1]);
@@ -236,6 +253,47 @@ describe('une campagne à bandes en ligne', () => {
     anna.salon.jouerAuMonde('resoudreLeTour', []);
     await livrer();
     expect([anna.dit.closes, carl.dit.closes, intentions.mock.calls.length]).toEqual([[anna.dit.parties[1].id], [], 1]);
+  });
+
+  it('une bataille : la partie entière, puis les seules clés dont le JSON a changé, une par rafale ; un geste joué a son accusé ; l’hôte reçoit la sienne ; revenu, un siège la reçoit entière (MyEdO/game#6358)', async () => {
+    const { intentions, salon, relais, vues, chezLHote, joueurs: { anna, carl }, table } = await aTrois();
+    const scene = { murs: [1, 2] };
+    Object.assign(vues, { 0: { scene, battle: { round: 1 } }, 1: { scene, battle: { round: 1 }, party: ['anna'] } });
+    expect([salon.envoyerLaPartie(0, 'bataille'), salon.envoyerLaPartie(1, 'bataille')]).toEqual([null, null]);
+    await livrer();
+    const [{ id, save }] = anna.dit.parties;
+    expect([save.data, chezLHote.parties[0].save.data, etats(table())]).toEqual([vues[1], vues[0], [['Marc', 'bataille'], ['Anna', 'bataille'], ['Carl', 'choisit']]]);
+    expect(chezLHote.parties[0].save.data, 'rien de partagé avec la bataille').not.toBe(vues[0]);
+
+    for (const round of [2, 3]) {
+      vues[1] = { scene: { murs: [1, 2] }, battle: { round }, party: ['anna'] };
+      salon.diffuser();
+    }
+    await livrer(1_000);
+    expect([anna.dit.vues, carl.dit.vues, chezLHote.vues], 'le dernier état, à qui il change').toEqual([[{ id, data: { battle: { round: 3 } } }], [], []]);
+
+    anna.salon.jouerAuMonde('terminerLeTour', []);
+    carl.salon.jouerAuMonde('terminerLeTour', []);
+    await livrer();
+    expect(intentions.mock.calls.map(([action, , siege]) => [action, siege])).toEqual([['terminerLeTour', 1]]);
+    salon.diffuser(1);
+    await livrer(1_000);
+    expect(anna.dit.vues.slice(1), 'l’accusé d’un geste qui n’a rien changé').toEqual([{ id, data: {} }]);
+
+    relais.couper(1);
+    vues[1] = { ...vues[1], battle: { round: 4 } };
+    salon.diffuser();
+    await livrer(1_000);
+    expect(etats(table())[1], 'sa bataille l’attend').toEqual(['Anna', 'attendu']);
+    relais.asseoir(1, 'Anna', 'resume');
+    await livrer(1_000);
+    expect([anna.dit.parties.length, anna.dit.parties[1].id, anna.dit.parties[1].save.data, anna.dit.vues.length]).toEqual([2, id, vues[1], 2]);
+
+    anna.salon.rendreLaPartie({ id, save });
+    salon.cloreLaFenetre(0);
+    salon.cloreLaFenetre(1);
+    await livrer(1_000);
+    expect([anna.dit.refus, anna.dit.closes, chezLHote.closes]).toEqual([[t('refus.partieNonAttendue')], [id], [chezLHote.parties[0].id]]);
   });
 
   it('l’affaire d’un joueur parti est caduque : le monde ne la reçoit plus de lui', async () => {
@@ -376,6 +434,12 @@ describe('une campagne à bandes en ligne', () => {
     salon.direLaTable();
     await livrer();
     expect(relais.recu[1].length).toBe(dites);
+    attendues.set(0, 'fini');
+    attendues.set(1, 'fini');
+    salon.direLaTable();
+    await livrer();
+    expect(etats(table()).slice(0, 2), 'leur bande a fini, l’une sous sa faction, l’autre sans').toEqual([['Marc', 'fini'], ['Anna', 'fini']]);
+    attendues.delete(1);
     attendues.set(0, 'fondation');
     salon.direLaTable();
     expect(etats(table())[0]).toEqual(['Marc', 'fonde']);
@@ -441,6 +505,8 @@ describe('les messages de la table sur le fil', () => {
     { kind: 'rendue', id: 'R/1', save },
     { kind: 'rendue', id: 'R/1', save, issue: 'fuite' },
     { kind: 'partie', id: 'R/1', sorte: 'jet', save },
+    { kind: 'partie', id: 'R/1', sorte: 'bataille', save },
+    { kind: 'vue', id: 'R/1', data: { battle: null } },
     { kind: 'monde', save, participant: 2 },
     { kind: 'partie-close', id: 'R/1' },
     { kind: 'table', coeur: '4e', moment: 'factions', places: [{ siege: 0, nom: 'Marc', etat: 'choisit' }, { siege: 1, nom: 'Anna', faction: 'f', etat: 'absent' }] },
@@ -449,7 +515,7 @@ describe('les messages de la table sur le fil', () => {
 
   it.each([
     { kind: 'choix' }, { kind: 'choix', faction: 1 },
-    { kind: 'partie', id: 'R/1', sorte: 'bataille', save }, { kind: 'partie', id: 1, sorte: 'semaine', save }, { kind: 'partie', id: 'R/1', sorte: 'semaine', save: 'x' },
+    { kind: 'partie', id: 'R/1', sorte: 'duel', save }, { kind: 'vue', id: 'R/1' }, { kind: 'vue', data: {} }, { kind: 'partie', id: 1, sorte: 'semaine', save }, { kind: 'partie', id: 'R/1', sorte: 'semaine', save: 'x' },
     { kind: 'rendue', id: 'R/1' }, { kind: 'rendue', save }, { kind: 'rendue', id: 'R/1', save, issue: 'nulle' }, { kind: 'rendue', id: 'R/1', save, issue: 'impasse' },
     { kind: 'monde', save }, { kind: 'monde', participant: 1 }, { kind: 'monde', save, participant: '1' },
     { kind: 'partie-close' },

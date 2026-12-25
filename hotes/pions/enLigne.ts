@@ -2,38 +2,44 @@
  * LA PARTIE EN LIGNE D'UNE CAMPAGNE À BANDES (MyEdO/game#5325), chaque joueur sur son propre écran : le salon, la faction de
  * chacun, la fondation des bandes, la semaine et son attente. L'hôte ouvre le monde, seul à le tenir, quand chacun a sa
  * faction ; il joue sa bande dessus, envoie à chaque siège la partie de la sienne et résout le tour quand tous ont donné
- * leurs ordres ; une affaire ou une fenêtre du tour qui est à la bande d'un invité se joue chez lui. L'invité joue la partie
+ * leurs ordres ; une affaire ou une fenêtre du tour qui est à la bande d'un invité se joue chez lui, et la bataille que des
+ * joueurs se livrent, tenue par l'hôte, sur l'écran de chacun (`reflet.ts`). L'invité joue la partie
  * qu'il reçoit, gardée au stockage de sa session, et la rend. Les écrans de la table se lisent à une partie neutre, sans
  * joueur : aucun ne sait rien de la bande d'un autre. Au début de chaque semaine, chacun garde le monde, qu'il peut rouvrir
  * en hôte un autre soir.
  */
 import { t } from '../../src/i18n';
 import {
-  bandeAuMonde,
+  bandeFinie,
   bandesReprises,
   coeurDuMonde,
   mondeDuParticipant,
   donnerLaBande,
+  hoteFini,
   partieDeLaBande,
   mondeAuRepos,
   refusDeRendre,
+  semaineOrdonnee,
   siegesAttendus,
   type BandeDuMonde,
 } from '../../src/hote/bandesEnLigne';
+import { tenirLaBataille, type BataillePartagee } from '../../src/hote/bataillePartagee';
 import type { Jeu } from '../../src/hote/elements';
+import { jouerLIntentionRecue } from '../../src/hote/geste';
 import type { EtatDeLaTable, MondeGarde, PartieEnvoyee, PartieRendue, SorteDePartie } from '../../src/hote/coop/protocol';
 import { creerLeSalon, type PortsDuSalon } from '../../src/hote/coop/salon';
-import { refusDesResultats, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import type { CoupJoue, PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { lireUnGesteDuSalon, zonesDuSalon, type GesteDuSalon, type OuvertureDuSalon } from '../../src/hote/salon';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, relireLaPartie, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
-import { factionsEnLigne, zonesDeLaTable, type TableVue } from '../../src/hote/table';
+import { etatDeLaBataille, factionsEnLigne, zonesDeLaTable, type TableVue } from '../../src/hote/table';
 import { enListe } from '../../src/lib/enListe';
 import { garanti } from '../../src/lib/garanti';
 import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/stockage';
 import type { joueurDeCampagne, TableDeLaSession } from './joueurDeCampagne';
 import { dessinsDeLaPage, type installerLaPage } from './page';
 import { monterLaGestion } from './pageDeGestion';
+import { ouvrirLeReflet, type Reflet } from './reflet';
 
 /** Ce que la page demande au navigateur pour le salon. */
 export type ReseauDeLaPage = Omit<PortsDuSalon, 'abonner' | 'bandes'>;
@@ -61,15 +67,16 @@ export function campagneAReprendre(stockage: Stockage, jeu: JeuQuiRelitSesSauveg
   return { monde: { save, participant }, noms: enListe([...joueurs.filter((p) => p.id === participant), ...joueurs.filter((p) => p.id !== participant)].map((p) => p.nom)), semaine: garanti(tourDeCampagne, 'tourDeCampagne', 'tour de la campagne gardée').numero };
 }
 
-/** La partie en ligne de la campagne `campagne`, sous `salle`, l'élément de la page qui la montre ; `duGroupe` y ouvre la
+/** La partie en ligne de la campagne `campagne`, sous `salle`, l'élément de la page qui la montre le temps de `vie` ; `duGroupe` y ouvre la
  *  session de chaque joueur, sous une section que `nouvelleSection` ajoute. L'hôte y rouvre le monde `reprise`, s'il en
  *  reprend un. Rend l'écran titre par `retour`. */
-export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, decor, salle, nouvelleSection, reprise, retour }: {
+export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, decor, salle, vie: page, nouvelleSection, reprise, retour }: {
   campagne: PartieDeCampagne; reprise: MondeGarde | null; jeu: JeuQuiRelitSesSauvegardes; duGroupe: ReturnType<typeof joueurDeCampagne>; reseau: ReseauDeLaPage;
-  poser: ReturnType<typeof installerLaPage>; graine: () => number; decor: readonly string[]; salle: HTMLElement; nouvelleSection: () => HTMLElement; retour: () => void;
+  poser: ReturnType<typeof installerLaPage>; graine: () => number; decor: readonly string[]; salle: HTMLElement; vie: AbortSignal; nouvelleSection: () => HTMLElement; retour: () => void;
 }): void {
   const neutre = campagne.ouvrir(graine(), undefined, []).partie;
-  const { afficher, brancher } = monterLaGestion(salle, dessinsDeLaPage(neutre.etat), poser);
+  const controle = new AbortController();
+  const { afficher, brancher } = monterLaGestion(salle, dessinsDeLaPage(neutre.etat), AbortSignal.any([page, controle.signal]), poser);
   const cle = `wfrp4.en-ligne.${jeu.id}`;
   /** La dernière table rejointe : son code, le nom que le joueur y porte, et la partie qu'il y joue. */
   const garde = { code: '', nom: '', id: '', save: null as Sauvegarde | null, ...lireDictionnaire(reseau.stockage(), cle) };
@@ -104,6 +111,9 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
   // L'affaire ou la fenêtre du monde que joue un autre siège, partie chez lui ou non encore ; les participants d'une
   // campagne reprise que l'hôte attend encore, ni revenus ni confiés ; le monde gardé cette semaine, et qui l'a reçu.
   let chez: { siege: number; sorte: 'affaire' | 'jet'; envoyee: boolean } | null = null;
+  // La bataille que des joueurs se livrent, chez l'hôte qui la tient ; ce que ce joueur en voit, s'il s'y bat.
+  let bataille: BataillePartagee | null = null;
+  let reflet: Reflet | null = null;
   const attendusEncore = new Set<number>();
   let mondeDeLaSemaine: { semaine: number; save: Sauvegarde } | null = null;
   const gardiens = new Set<string>();
@@ -112,10 +122,19 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
   const semaineDuMonde = () => garanti(courante.etat().tourDeCampagne, 'tourDeCampagne', 'tour du monde').numero;
   const maPlace = () => table?.places.find((p) => p.siege === net().mySeat);
 
-  /** Ce que le monde attend du siège `siege`, qui tient la faction `faction`. */
-  const attendu = (siege: number, faction: string): SorteDePartie | null => {
+  /** La bande de la faction `faction` a-t-elle fini la campagne au monde de cet hôte ? */
+  const finie = (faction: string | undefined): boolean => {
+    const bande = faction === undefined ? undefined : bandes.get(faction);
+    return !!bande && bandeFinie(courante, bande);
+  };
+
+  /** Ce que le monde attend du siège `siege`, sous la faction `faction` s'il en tient une ; `fini` : sa bande a fini. */
+  const attendu = (siege: number, faction: string | undefined): SorteDePartie | 'fini' | null => {
     if (!monde) return null;
     if (chez?.siege === siege) return chez.sorte;
+    if (bataille?.joueurs().includes(siege)) return 'bataille';
+    if (siege === 0 ? hoteFini(courante) : finie(faction)) return 'fini';
+    if (faction === undefined) return null;
     if (!enCite) return pretes.has(faction) ? null : 'fondation';
     return (siege === 0 ? ordonnee !== semaineDuMonde() : siegesAttendus(courante).includes(siege)) ? 'semaine' : null;
   };
@@ -127,7 +146,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       choisir(siege, faction) {
         if (!monde) return null;
         const places = garanti(table, 'table', 'table du monde').places;
-        const libres = [...bandes.keys()].filter((f) => !places.some((p) => p.faction === f && p.siege !== siege && p.etat !== 'parti'));
+        const libres = [...bandes].filter(([, bande]) => !bandeFinie(courante, bande)).map(([f]) => f).filter((f) => !places.some((p) => p.faction === f && p.siege !== siege && p.etat !== 'parti'));
         if (!libres.includes(faction)) {
           const noms = libres.map((f) => factions().find((x) => x.id === `faction/${f}`)!.nom);
           return noms.length ? t('ecran.table.factionSansJoueur', { factions: enListe(noms) }) : t('ecran.table.factionSansJoueur.aucune');
@@ -137,7 +156,8 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       },
       attendu,
       dit: () => ({ coeur, moment: !monde ? 'factions' : enCite ? semaineDuMonde() : 'fondation' }),
-      envoyer: (siege, sorte) => partieDeLaBande(courante, bandeDuSiege(siege), sorte),
+      envoyer: (siege, sorte) => (sorte === 'bataille' ? enCours().partie(siege) : partieDeLaBande(courante, bandeDuSiege(siege), sorte)),
+      vue: (siege) => enCours().vue(siege),
       rendre(siege, sorte, { save, issue }) {
         if (sorte === 'affaire') return rendreLAffaire(save, issue);
         const refus = refusDeRendre(courante, save);
@@ -158,12 +178,15 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
         if (monde) return suivreLeMonde();
         const moi = maPlace();
         if (!moi || moi.etat === 'parti') return finir(t('ecran.table.confie'));
+        if (moi.etat !== 'bataille') quitterLaBataille();
         if (arrivee && ecran === 'salon') ecran = moi.faction === undefined && moi.siege !== 0 ? 'factions' : 'table';
         else if (ecran === 'factions' && moi.faction !== choisie) ecran = 'table';
         rendre();
       },
       recevoirLaPartie,
+      recevoirLaVue: ({ id, data }) => { if (reflet?.id === id) reflet.recevoir(data); },
       cloreLaPartie(id) {
+        if (reflet?.id === id) return quitterLaBataille();
         if (sienne?.id !== id) return;
         sienne.rendue = null;
         if (sienne.sorte !== 'jet') return rendre();
@@ -175,6 +198,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     },
   });
 
+  const enCours = () => garanti(bataille, 'bataille', 'bataille de l’hôte');
   const factions = () => factionsEnLigne(neutre.etat(), tableVue())['groupe.factions'];
   const factionDuSiege = (siege: number) => garanti(table?.places.find((p) => p.siege === siege)?.faction, String(siege), 'faction du siège');
   const bandeDuSiege = (siege: number) => garanti(bandes.get(factionDuSiege(siege)), String(siege), 'bande du siège');
@@ -189,24 +213,32 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     return {
       places: [...places, ...aRevenir].map((p) => (p.siege === mySeat && sienne?.rendue ? { ...p, etat: 'pret' } : p)), coeur: regles, moment, siege: mySeat, code: roomCode ?? '',
       chezLui: monde !== null ? chez?.sorte !== 'jet' : sienne !== null,
-      aConfier: mode === 'hote' ? [...places, ...aRevenir].filter((p) => p.siege !== 0 && p.etat !== 'parti' && (p.etat === 'absent' || tropGrosses.has(p.siege))).map((p) => p.siege) : [],
+      aConfier: mode === 'hote' ? [...places, ...aRevenir].filter((p) => p.siege !== 0 && p.etat !== 'parti' && !finie(p.faction) && (p.etat === 'absent' || p.etat === 'attendu' || tropGrosses.has(p.siege))).map((p) => p.siege) : [],
       lien: mode !== 'invite' ? null : hoteAbsent ? t('coop.invite.attente.hoteAbsent') : connection === 'reconnexion' ? t('coop.invite.attente.reconnexion') : null,
     };
   };
 
-  /** Les zones du salon : héberger se lit à la partie neutre, rejoindre sans elle, chaque saisie à sa dernière valeur. */
+  /** Les zones du salon : chaque geste à la partie neutre qui l'admet, sinon sans elle, chaque saisie à sa dernière valeur. */
   const duSalon = () => {
     const [sans, avec] = [null, neutre.etat()].map((etat) => zonesDuSalon(etat, ouverture, true)) as [ReturnType<typeof zonesDuSalon>, ReturnType<typeof zonesDuSalon>];
     return {
       ...sans,
       'salon.gestes': sans['salon.gestes'].map((g) => {
-        const lu = g.id === 'heberger' ? avec['salon.gestes'].find((x) => x.id === g.id)! : g;
+        const lu = avec['salon.gestes'].find((x) => x.id === g.id && x.refus === null) ?? g;
         return lu.type === 'formulaire' ? { ...lu, champs: lu.champs.map((c) => (c.type === 'saisieTexte' ? { ...c, valeur: c.nom === 'code' ? garde.code : garde.nom } : c)) } : lu;
       }),
     };
   };
 
+  /** Dit à qui se bat ce que sa bataille attend : le lien, un joueur parti, une partie qui n'a pas pu lui parvenir. */
+  const direLAttente = (montre: Reflet): void => {
+    const { places, lien, aConfier } = tableVue();
+    const texte = lien ?? (places.some((p) => p.etat === 'attendu') ? etatDeLaBataille(places) : tropGrosses.size ? avis : null);
+    montre.attendre(texte === null ? null : { texte, aConfier: places.filter((p) => aConfier.includes(p.siege) && p.etat !== 'absent') });
+  };
+
   function rendre(): void {
+    if (reflet) return direLAttente(reflet);
     if (ecran === 'session') return;
     if (ecran === 'salon' || !table) return afficher({ type: 'salon', zones: duSalon(), refus: avis, aide: t('ecran.table.aideDeLHote') });
     const vue = tableVue();
@@ -243,8 +275,10 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       queueMicrotask(() => {
         if (!desabonner || partie !== courante) return;
         if (finie) finir(avis ?? t('ecran.table.finie'));
-        else if (monde) suivreLeMonde();
-        else if (table) rendre();
+        else if (monde) {
+          bataille?.poserLeReseau(etat.net);
+          suivreLeMonde();
+        } else if (table) rendre();
       });
     });
   };
@@ -265,7 +299,8 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       garderLeMonde();
       for (const { siege, faction, etat } of table.places) {
         const bande = faction === undefined ? undefined : bandes.get(faction);
-        if (siege === 0 || etat === 'absent' || etat === 'parti' || !bande || !bandeAuMonde(courante, bande)) continue;
+        if (siege === 0 && attendu(0, faction) === 'bataille') salon.envoyerLaPartie(0, 'bataille');
+        if (siege === 0 || etat === 'absent' || etat === 'attendu' || etat === 'parti' || !bande) continue;
         if (net().participantParSiege[siege] !== bande.participant) courante.envoyer({ type: 'affecterLeParticipantAuSiege', args: [bande.participant, siege] });
         attendusEncore.delete(bande.participant);
         const cle = `${siege}/${bande.participant}`;
@@ -273,24 +308,29 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
           gardiens.add(cle);
           salon.donnerLeMonde(siege, { save: mondeDeLaSemaine.save, participant: bande.participant });
         }
-        const sorte = attendu(siege, faction!);
+        const sorte = attendu(siege, faction);
         if (chez?.siege === siege) chez.envoyee ||= salon.envoyerLaPartie(siege, chez.sorte) === null;
-        else if (sorte) salon.envoyerLaPartie(siege, sorte);
+        else if (sorte && sorte !== 'fini') salon.envoyerLaPartie(siege, sorte);
       }
       salon.direLaTable();
     } finally {
       enService = false;
     }
   };
-  /** Sert les sièges, puis résout le tour quand chacun a donné ses ordres. */
+  /** Sert les sièges, puis, quand rien du monde n'est chez un autre siège, y envoie la fin que la semaine rendue lui vaut, ou
+   *  résout le tour quand chacun a donné ses ordres : l'hôte sans semaine à jouer (`hoteFini`), dès qu'un autre joueur a donné
+   *  les siens, et sans quitter la table. */
   const suivreLeMonde = (): void => {
     if (!monde || enService) return;
     if (chez && net().participantParSiege[chez.siege] === undefined) return suivre();
     servir();
     const semaine = semaineDuMonde();
-    if (enCite && ordonnee === semaine && resolue !== semaine && !siegesAttendus(courante).length && !attendusEncore.size) {
+    const fini = hoteFini(courante);
+    const ordres = fini ? semaineOrdonnee(courante) : ordonnee === semaine;
+    if (enCite && !chez && monde.finAilleurs()) monde.poursuivre();
+    else if (enCite && !chez && ordres && resolue !== semaine && !siegesAttendus(courante).length && !attendusEncore.size) {
       resolue = semaine;
-      montrerLaSession();
+      if (!fini) montrerLaSession();
       monde.resoudre();
     }
     rendre();
@@ -311,7 +351,13 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       montrerLaTable();
       suivreLeMonde();
     },
-    jouee: servir,
+    jouee() {
+      servir();
+      if (!hoteFini(courante)) return;
+      if (ecran === 'session') montrerLaTable();
+      queueMicrotask(suivreLeMonde);
+    },
+    partagee: (affaire) => menerLaBataille(affaire),
     ailleurs(siege, sorte) {
       chez = { siege, sorte, envoyee: false };
       servir();
@@ -323,11 +369,60 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     if (!monde || !chez) return;
     const { siege } = chez;
     chez = null;
-    montrerLaSession();
+    const attend = ordonnee === semaineDuMonde() && resolue !== ordonnee;
+    if (!hoteFini(courante) && !attend) montrerLaSession();
     monde.poursuivre(coup);
     const suite = chez as { siege: number; sorte: SorteDePartie } | null;
     if (suite?.siege !== siege || suite.sorte !== 'jet') salon.cloreLaFenetre(siege);
+    suivreLeMonde();
+  };
+  /** Tient la bataille que des joueurs se livrent, chacun à son écran, puis en rend l'issue au monde, dont le tour reprend. */
+  const menerLaBataille: NonNullable<TableDeLaSession['partagee']> = ({ derivee, recus, rendre: rendreAuMonde }) => {
+    bataille = tenirLaBataille({
+      derivee, recus, net: net(), changee: () => salon.diffuser(),
+      finie: (issue) => queueMicrotask(() => {
+        if (!monde || !bataille) return;
+        bataille = null;
+        for (const { siege } of garanti(table, 'table', 'table de la bataille').places) salon.cloreLaFenetre(siege);
+        montrerLaSession();
+        monde.poursuivre((function* () { return rendreAuMonde(yield* issue()); })());
+        servir();
+      }),
+    });
+    montrerLaTable();
     servir();
+    rendre();
+  };
+  /** Retire l'écran de la bataille, close ou quittée, et rend la table. */
+  function quitterLaBataille(): void {
+    if (!reflet) return;
+    reflet.fermer();
+    reflet = null;
+    montrerLaTable();
+  }
+  /** Ouvre l'écran de la bataille reçue, ou la remet où elle en est. */
+  const ouvrirLaBataille = (envoyee: PartieEnvoyee): void => {
+    if (reflet?.id === envoyee.id) return reflet.recevoir(envoyee.save.data as unknown as Record<string, unknown>);
+    reflet?.fermer();
+    montrerLaTable();
+    const section = nouvelleSection();
+    reflet = ouvrirLeReflet({
+      campagne, jeu, envoyee, siege: net().mySeat, section, vie: AbortSignal.any([page, controle.signal]), stockage: duGroupe.garde, aLaTable,
+      envoyer: (action, args) => (monde ? queueMicrotask(() => {
+        const refus = jouerAuSiege(action, args, 0);
+        if (refus !== undefined) reflet?.refuser(refus);
+      }) : salon.jouerAuMonde(action, args)),
+      reprendreLaCadence: () => queueMicrotask(() => bataille?.reprendreLaCadence()),
+    });
+    if (!reflet) {
+      section.remove();
+      return aviser(t('refus.partieIllisible'));
+    }
+    avis = null;
+    ecran = 'session';
+    afficher({ type: 'repos', refus: null });
+    salle.hidden = true;
+    rendre();
   };
   /** Rend au monde l'affaire `save` d'un invité, sur l'`issue` de sa rencontre, puis reprend le tour ; ou dit le refus. */
   const rendreLAffaire = (save: Sauvegarde, issue: PartieRendue['issue']): string | null => {
@@ -341,13 +436,25 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       return e instanceof Error ? e.message : String(e);
     }
   };
-  /** Joue au monde le geste d'un invité dans la fenêtre qu'il tient, puis reprend le tour ; ou dit le refus. */
-  const jouerAuSiege = (action: string, args: unknown[], siege: number): string | void => {
+  /** Joue le geste d'un siège dans la bataille où il se bat, ou au monde dans la fenêtre qu'il tient, dont le tour reprend ; ou
+   *  dit le refus. */
+  const jouerAuSiege = (action: string, args: unknown[], siege: number): string | undefined => {
+    if (bataille) {
+      const refus = bataille.jouer(siege, action, args);
+      if (refus !== null) return refus;
+      salon.diffuser(siege);
+      return;
+    }
     if (!monde || chez?.siege !== siege) return;
-    const coup = monde.auSiege(siege, action, args);
-    const refus = refusDesResultats(monde.partie, coup.resultats);
-    if (refus !== null) return refus;
-    queueMicrotask(() => suivre(coup));
+    const { partie: { partie }, auSiege } = monde;
+    const coups: CoupJoue[] = [];
+    const refus = jouerLIntentionRecue({ etat: partie.etat, envoyer: (lue) => {
+      const coup = auSiege(siege, lue.type, lue.args);
+      coups.push(coup);
+      return coup.resultats.find((r) => r.refus) ?? coup.resultats[0];
+    } }, action, args, siege);
+    if (refus === undefined) queueMicrotask(() => suivre(coups[0]));
+    return refus;
   };
   /** Rouvre en hôte le monde `reprise`, ce joueur au participant local (`mondeOuvertPar`), chaque autre joueur attendu à sa
    *  bande. */
@@ -382,9 +489,11 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     suivreLeMonde();
   };
 
-  /** INVITÉ : ouvre la partie reçue, à la copie gardée si c'est la même ; celle déjà ouverte se poursuit, ou se rend de
+  /** Ouvre la bataille reçue ; chez un invité, la partie reçue, à la copie gardée si c'est la même ; celle déjà ouverte se poursuit, ou se rend de
    *  nouveau si l'hôte ne l'a pas reçue. */
-  function recevoirLaPartie({ id, sorte, save }: PartieEnvoyee): void {
+  function recevoirLaPartie(envoyee: PartieEnvoyee): void {
+    const { id, sorte, save } = envoyee;
+    if (sorte === 'bataille') return ouvrirLaBataille(envoyee);
     gesteParti = false;
     if (sienne?.id === id) {
       if (sienne.rendue) salon.rendreLaPartie({ id, ...sienne.rendue });
@@ -433,6 +542,9 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     desabonner?.();
     desabonner = null;
     salon.quitter(courante.etat);
+    bataille?.fermer();
+    reflet?.fermer();
+    [bataille, reflet] = [null, null];
     (monde ?? sienne?.session)?.fermer();
     [monde, sienne, table, courante, avis, enCite, ordonnee, resolue, coeur, regardee, chez, mondeDeLaSemaine] = [null, null, null, neutre, null, false, 0, 0, coeurDuMonde(neutre), undefined, null, null];
     attendusEncore.clear();
@@ -454,6 +566,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     oublier();
     afficher({ type: 'repos', refus: null });
     neutre.fermer();
+    controle.abort();
     retour();
   };
 
@@ -471,6 +584,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
     const get = () => courante.etat();
     void (geste.sorte === 'heberger' ? salon.heberger(get, jouerAuSiege, geste.nom, aviser)
       : salon.rejoindre(get, () => {}, geste.code, geste.nom, aviser, (texte) => {
+        if (reflet) return reflet.refuser(texte);
         if (!sienne || (!sienne.rendue && sienne.sorte !== 'jet')) return aviser(texte);
         gesteParti = false;
         sienne.rendue = null;

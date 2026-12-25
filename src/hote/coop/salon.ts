@@ -8,7 +8,9 @@
  *    (`transmettreLesIntentions`, `noyau/reseau.ts`), l'état local n'est que le reflet des instantanés reçus.
  *  - CAMPAGNE À BANDES (`EtatDeJeu.reglageDuTour`, déclaré par le jeu) : l'hôte tient seul le monde. Aucun siège n'en
  *    reçoit l'instantané ; chacun reçoit de la table (`table.ts`) sa partie, et la rend. Il n'y joue d'intention que dans
- *    la fenêtre du monde que la table lui a donnée (sorte `jet`).
+ *    la fenêtre du monde ou la bataille que la table lui a donnée (sortes `jet` et `bataille`), lue par `appliquer` ; la
+ *    même diffusion lissée porte à chacun ce qui a changé de sa bataille (`Salon.diffuser`). L'hôte qui s'y bat reçoit la
+ *    sienne de la même table, relue de son texte.
  *    MyEdO/game#5325
  * Reconnexion (spec v2 §6) : coupure d'un invité → son siège est réservé `GRACE_MS` (présence `absent` chez l'hôte), il
  * reprend par token (persisté par room, `cleDuJeton`) ; passé la grâce, ses héros reviennent à l'hôte (`fermerLeSiege`).
@@ -30,7 +32,17 @@ import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { gesteDuVerbe, SANS_PISTE, type Geste } from '../geste';
 import { ErreurDeGeste } from '../partie';
-import type { EtatDeLaTable, MessageDeLaTable, MondeGarde, PartieEnvoyee, PartieRendue, SorteDePartie } from './protocol';
+import {
+  parseMessage,
+  serializeMessage,
+  type EtatDeLaTable,
+  type MessageDeLaTable,
+  type MondeGarde,
+  type PartieEnvoyee,
+  type PartieRendue,
+  type SorteDePartie,
+  type VueEnvoyee,
+} from './protocol';
 import { MessageTropVolumineux, RoomGuest, RoomHost, type PortsDuRelais } from './relay';
 import { GuestSession, HostSession } from './session';
 import { tenirLaTable, type MondeDeLaTable, type Table } from './table';
@@ -64,9 +76,11 @@ export interface StockageDuJeton {
 export interface RappelsDesBandes extends MondeDeLaTable {
   /** La table a changé, chez l'hôte comme chez l'invité. */
   recevoirLaTable(table: EtatDeLaTable): void;
-  /** INVITÉ : sa partie à jouer ; la même, au même id, à chaque reprise du lien. */
+  /** Sa partie à jouer, chez l'invité, et chez l'hôte la bataille où il se bat ; la même, au même id, à chaque reprise du lien. */
   recevoirLaPartie(partie: PartieEnvoyee): void;
-  /** INVITÉ : la partie `id` qu'il a rendue est au monde, ou la fenêtre du monde qu'il tenait est close. Un refus va à `refuserLIntention`. */
+  /** Ce qui a changé de la bataille reçue. */
+  recevoirLaVue(vue: VueEnvoyee): void;
+  /** La partie `id` qu'il a rendue est au monde, ou la fenêtre du monde ou la bataille qu'il tenait est close. Un refus va à `refuserLIntention`. */
   cloreLaPartie(id: string): void;
   /** INVITÉ : le monde au début d'une semaine, à garder pour un autre soir. */
   garderLeMonde(monde: MondeGarde): void;
@@ -107,7 +121,7 @@ interface Ouverture {
  *  dans sa fermeture, jamais dans l'état (non sérialisables, jamais dans les instantanés). */
 export interface Salon {
   /** Devient HÔTE : crée la room sur le Worker → code court, attend les invités et lit leurs arguments par
-   *  `gesteDuVerbe` avant `appliquer`. Résout null s'il héberge, sinon le message d'erreur ; une levée en chemin va aussi à `panne`.
+   *  `gesteDuVerbe` avant `appliquer`, qui les lit lui-même dans une campagne à bandes. Résout null s'il héberge, sinon le message d'erreur ; une levée en chemin va aussi à `panne`.
    *  `aviser` reçoit les avis de la session : un siège fermé, le lien au relais perdu. */
   heberger(get: Get, appliquer: AppliquerLIntention, name: string, aviser: (texte: string) => void): Promise<string | null>;
   /** INVITÉ : rejoint une room par son code. Résout null si connecté, sinon le message d'erreur ; une levée en chemin
@@ -125,8 +139,11 @@ export interface Salon {
   choisirLaFaction(faction: string): string | null;
   /** HÔTE : envoie au siège `siege` sa partie `sorte` (`MondeDeLaTable.envoyer`) ; rend le refus de la table ou du monde. */
   envoyerLaPartie(siege: number, sorte: SorteDePartie): string | null;
-  /** HÔTE : clôt la fenêtre du monde que tenait le siège `siege` ; rien s'il n'en tient pas. */
+  /** HÔTE : clôt la fenêtre du monde ou la bataille que tenait le siège `siege` ; rien s'il n'en tient pas. */
   cloreLaFenetre(siege: number): void;
+  /** HÔTE : arme la diffusion lissée de la bataille en cours ; `siege`, dont un geste vient de s'y jouer, en reçoit une vue
+   *  même inchangée. */
+  diffuser(siege?: number): void;
   /** HÔTE : donne au siège `siege` le monde à garder. */
   donnerLeMonde(siege: number, monde: MondeGarde): void;
   /** HÔTE : redit la table à tous quand le monde l'a changée. */
@@ -148,6 +165,8 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
   let desabonner: (() => void) | null = null;
   let annulerLaDiffusion: (() => void) | null = null;
   let ouverture: Ouverture | null = null;
+  /** Les sièges à qui une vue est due. */
+  const dus = new Set<number>();
   const graces = new Map<number, () => void>();
 
   /** Les ports du relay d'une session : un message trop gros pour lui est un avis au joueur, toute autre levée une panne. */
@@ -211,6 +230,8 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
         return;
       }
       host.broadcastSnapshot();
+      table?.diffuser(dus);
+      dus.clear();
     }, DIFFUSION_MS);
   }
 
@@ -228,6 +249,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     annulerLaDiffusion = null;
     for (const annuler of graces.values()) annuler();
     graces.clear();
+    dus.clear();
     host?.close();
     host = null;
     table = null;
@@ -271,7 +293,11 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     host = new HostSession({
       build: buildDeLaCoop(),
       applyIntent: (action, args, siege) => {
-        if ((aBandes() && table?.joue(siege) !== 'jet') || !GUEST_INTENTS.has(action)) return;
+        if (!GUEST_INTENTS.has(action)) return;
+        if (aBandes()) {
+          const sorte = table?.joue(siege);
+          return sorte === 'jet' || sorte === 'bataille' ? appliquer(action, args, siege) : undefined;
+        }
         let geste: Geste;
         try {
           geste = withActingSeat(siege, () => gesteDuVerbe(get(), { type: action, args }, SANS_PISTE));
@@ -322,7 +348,8 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     const { bandes } = ports;
     if (bandes) {
       table = tenirLaTable(room.code, bandes, (m, siege) => {
-        host?.envoyer(m, siege);
+        if (siege === 0) recevoirDeLaTable(parseMessage(serializeMessage(m)) as MessageDeLaTable);
+        else host?.envoyer(m, siege);
         if (m.kind === 'table' && siege === undefined) bandes.recevoirLaTable(m);
       });
       table.asseoir(0, name, true);
@@ -330,10 +357,11 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     desabonner = ports.abonner(diffuser);
   }
 
-  /** Ce que la table de l'hôte dit à cet invité. */
+  /** Ce que la table dit à ce joueur, invité ou hôte qui se bat. */
   function recevoirDeLaTable(m: MessageDeLaTable): void {
     if (m.kind === 'table') ports.bandes?.recevoirLaTable(m);
     else if (m.kind === 'partie') ports.bandes?.recevoirLaPartie({ id: m.id, sorte: m.sorte, save: m.save });
+    else if (m.kind === 'vue') ports.bandes?.recevoirLaVue({ id: m.id, data: m.data });
     else if (m.kind === 'monde') ports.bandes?.garderLeMonde({ save: m.save, participant: m.participant });
     else ports.bandes?.cloreLaPartie(m.id);
   }
@@ -405,6 +433,10 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     },
     envoyerLaPartie: (siege, sorte) => garanti(table, 'table', 'table du salon hôte').envoyer(siege, sorte),
     cloreLaFenetre: (siege) => table?.clore(siege),
+    diffuser: (siege) => {
+      if (siege !== undefined) dus.add(siege);
+      diffuser();
+    },
     donnerLeMonde: (siege, monde) => host?.envoyer({ kind: 'monde', ...monde }, siege),
     direLaTable: () => table?.redire(),
     fermerLeSiege: (siege) => {

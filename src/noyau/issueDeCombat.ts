@@ -17,8 +17,8 @@ import { lieuDuGroupe, placeById } from './worldMap';
 import type { Get, Set } from './flowTypes';
 import { purgerLesEtats } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { bandesDesJoueurs } from './sieges';
 import { quitterLaPartie } from './bandesDeJoueurs';
+import { termeDUneBande } from './chapitreRecap';
 import type { IssueDuGroupe } from '../engine/combat';
 import { garanti } from '../lib/garanti';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -98,13 +98,13 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       cloturer(get, set, issue, [{ verbe: 'teardownDeVictoire', kills, batailleDeMasse: inMassBattleCombat }]);
     },
     /** Ferme l'écran de l'ANÉANTISSEMENT hors combat (`checkPartyWiped`) : pas de bataille à reprendre, retour au menu ;
-     *  parmi d'autres bandes, la sienne quitte la partie (`quitterLaPartie`, MyEdO/game#5325). */
+     *  dans une partie à plusieurs joueurs, la bande anéantie (`termeDUneBande`) quitte la partie (`quitterLaPartie`), ou, la
+     *  dernière, la ferme (`Jeu.clotureConsommee`). MyEdO/game#5325 */
     aneantissement: () => {
-      const bandes = bandesDesJoueurs(get());
-      const sienne = bandes.find((b) => b.compagnie === get().compagnieDuGroupe);
-      if (sienne && bandes.length > 1) {
-        set({ partyWiped: false });
-        return quitterLaPartie(get, set, sienne);
+      const terme = termeDUneBande(get());
+      if (terme && !terme.fin) {
+        set({ partyWiped: false, clotureConsommee: terme.ferme });
+        return terme.ferme ? undefined : quitterLaPartie(get, set, terme.bande);
       }
       get().denouerLeVol('defaite'); // le convoi est pillé (vol-terrestre-defaite-pct, #327)
       set({ partyWiped: false, battle: null, screen: 'menu' });

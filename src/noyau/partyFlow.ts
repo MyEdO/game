@@ -1589,14 +1589,14 @@ export function refusDeRenvoyer(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compa
 
 /** Raison du refus de LANCER la partie avec ce groupe : un invité (l'hôte lance), un groupe vide, ou un siège invité
  *  qui a encore des emplacements à remplir (`seatSlotsRemaining`), ou une surface qui tient la main hors de l'écran d'équipe
- *  (`surfaceTientLaMain`) ; `null` si elle se lance. Verdict UNIQUE
+ *  et du lieu où il s'ouvre (`surfaceTientLaMain`) ; `null` si elle se lance. Verdict UNIQUE
  *  du pont d'un hôte (`lancer`) et de l'écran d'équipe. */
 export function refusDeLancer(s: ArbiterState & Pick<Jeu, 'net' | 'party' | 'tailleDuGroupe'>): RaisonDuRefus | null {
   if (s.net.mode === 'invite') return { motif: 'lancementParLHote' };
   if (s.party.length === 0) return { motif: 'groupeVide' };
   const invites = new Set(s.net.slots.filter((seat) => seat !== 0));
   return [...invites].some((seat) => seatSlotsRemaining(s, seat) > 0) ? { motif: 'guestPending' }
-    : surfaceTientLaMain(s, 'ecranPlein') ? { motif: 'mainTenue' } : null;
+    : surfaceTientLaMain(s, 'ecranPlein', 'ecranDuLieu') ? { motif: 'mainTenue' } : null;
 }
 
 /** Une partie est-elle EN COURS (une scène vivante, hors lancement d'une campagne choisie) : l'écran d'équipe

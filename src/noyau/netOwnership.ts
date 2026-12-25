@@ -20,6 +20,7 @@ import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
 import {
   conduitParLeSiegeDuMonde,
+  batailleEntreJoueurs,
   joueursDeLaRencontre,
   jetSurfaced,
   nomDuSiege,
@@ -36,7 +37,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { testDeSortie } from './sortieDeLEtat';
 import { premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
 import { targetingHolder } from './targetingHolder';
-import { CADENCE_DEFAULT, cadence } from '../engine/cadence';
+import { CADENCE_DEFAULT, cadence, type Cadence } from '../engine/cadence';
 import { desFixes } from '../engine/fixedDie';
 import {
   FLOW_VERBS,
@@ -344,10 +345,17 @@ export function detientLAutoriteDuJeu(s: Pick<Jeu, 'net'>): boolean {
   return s.net.mode !== 'invite';
 }
 
-/** L'IA conduit-elle `c` : aucun joueur ne le mène (`siegeDuCombattant`), ou la cadence de la table est Auto, qui laisse au siège
+/** La cadence du combattant `c`, que mène le siège `siege` : celle de la table ; dans la bataille des bandes de plusieurs
+ *  joueurs (`batailleEntreJoueurs`), manuelle pour chaque joueur hors de l'hôte. PUR. MyEdO/game#6358 */
+const cadenceDuSiege = (s: Jeu, siege: number): Cadence =>
+  (siege !== 0 && batailleEntreJoueurs(s) ? 'manuel' : cadenceDeTable(s));
+
+/** L'IA conduit-elle `c` : aucun joueur ne le mène (`siegeDuCombattant`), ou sa cadence (`cadenceDuSiege`) est Auto, qui laisse au siège
  *  MJ ceux qu'il conduit ; jamais un neutre. Pilotage partagé par l'hôte et ses miroirs. */
 export function aiDriven(s: Jeu, c: Combatant): boolean {
-  return campOf(c) !== 'neutre' && (siegeDuCombattant(s, c) === null || (cadenceDeTable(s) === 'auto' && !conduitParLeSiegeDuMonde(s, c.id)));
+  if (campOf(c) === 'neutre') return false;
+  const siege = siegeDuCombattant(s, c);
+  return siege === null || (cadenceDuSiege(s, siege) === 'auto' && !conduitParLeSiegeDuMonde(s, c.id));
 }
 
 /**
@@ -368,7 +376,7 @@ export function controlsCombatant(s: Jeu, c: Combatant): boolean {
  * seuls, sans influence, donc résolus inline comme un monstre).
  */
 export function humanControlled(s: Jeu, c: Combatant): boolean {
-  return cadenceDeTable(s) === 'manuel' && pilotedByHuman(s, c);
+  return cadenceDuSiege(s, siegeDuCombattant(s, c) ?? 0) === 'manuel' && pilotedByHuman(s, c);
 }
 
 /**

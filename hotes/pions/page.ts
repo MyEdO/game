@@ -6,7 +6,7 @@
  * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, puis, à chaque vue rendue, son glossaire et sa scène
  * posée à l'écran.
  */
-import { apparenceDuCombattant, combattantDeLEcran, dessinDuPaysage } from '../../src/hote/projection';
+import { apparenceDuCombattant, campEnVue, combattantDeLEcran, dessinDuPaysage } from '../../src/hote/projection';
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
@@ -53,12 +53,12 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   paysage: dessinDuPaysage,
   portrait: (id, taille, choisi) => {
     const c = garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant d’un portrait');
-    const camp = c.kind === 'heros' ? 'heros' : 'ennemi';
+    const camp = campEnVue(etat(), c) === 'heros' ? 'heros' : 'ennemi';
     return portrait(buste(apparenceDuCombattant(c), camp), camp, { taille, choisi });
   },
   figurine: (id, versLaGauche) => {
     const c = garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
-    return figurine(apparenceDuCombattant(c), versLaGauche ?? c.kind !== 'heros' ? 'ennemi' : 'heros');
+    return figurine(apparenceDuCombattant(c), versLaGauche ?? campEnVue(etat(), c) !== 'heros' ? 'ennemi' : 'heros');
   },
   pnj: figurant,
   motifs: motifsDesPlans(),
@@ -69,6 +69,9 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
 /** Le stockage d'une page : le stockage local du navigateur, où persistent ses préférences (#6000) et ses sauvegardes,
  *  comprimées (`quiComprime`). */
 export const STOCKAGE_DE_LA_PAGE = quiComprime(stockageWeb('localStorage'));
+
+/** La vie d'un écran que rien ne ferme avant la page. */
+export const VIE_DE_LA_PAGE: AbortSignal = new AbortController().signal;
 
 /** Le thème du kit que le joueur a choisi, le même pour toutes les pages du site, `defaut` s'il n'a rien choisi. */
 const themeGarde = (defaut: ThemeDuKit) => choixGarde('wfrp4.theme', Object.keys(THEMES_DU_KIT) as ThemeDuKit[], defaut);
@@ -94,17 +97,17 @@ const GLOSSAIRE: Record<string, string> = {
 export const gloserLeLivre = gloserAvec(GLOSSAIRE);
 
 /** Pose le thème choisi, `theme` par défaut (`themeGarde`), les préférences que garde le stockage de la page (`chargerLesPreferences`) et les textures du kit
- *  (`poserLesTextures`), installe les survols de la page (`installerLesSurvols`), le texte d'un aperçu rendu en texte du
+ *  (`poserLesTextures`), installe le temps de `vie` les survols de la page (`installerLesSurvols`), le texte d'un aperçu rendu en texte du
  *  livre (`texteDuLivre`) ; rend ce qui pose une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur
  *  `hauteur` d'un gabarit (`ajusterLaScene`), puis ses abréviations du livre glosées (`gloserLeLivre`), ses lignes de liste
  *  pliées (`plierLesLignes`), ce qui ne défile qu'au besoin défilant s'il déborde (`defilerAuBesoin`), la ligne cochée de
  *  chaque liste défilante en vue (`montrerLesCochees`) et ce qui se lit de son pied à sa fin (`defilerAuPied`). */
-export function installerLaPage(theme: ThemeDuKit = 'bois'): (racine: ParentNode, hauteur?: number) => void {
+export function installerLaPage(theme: ThemeDuKit = 'bois', vie = VIE_DE_LA_PAGE): (racine: ParentNode, hauteur?: number) => void {
   poserLeTheme(themeGarde(theme).lire());
   chargerLesPreferences(STOCKAGE_DE_LA_PAGE);
   poserLesTextures();
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
-  installerLesSurvols(texteDuLivre);
+  installerLesSurvols(texteDuLivre, vie);
   return (racine, hauteur) => {
     if (hauteur !== undefined) ajusterLaScene(hauteur);
     gloserLeLivre(racine);

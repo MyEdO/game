@@ -5,17 +5,25 @@
 import type { Get, Set } from './flowTypes';
 import type { EtatDeJeu, Jeu, Objective } from './etat';
 import type { IdDeCompagnie } from './designations';
-import { avecLaCompagnie, compagnieParId, compagniesDuParticipant, effectifDeLaCompagnie, participantDeLaCompagnie, positionDuGroupe } from './compagnies';
+import {
+  avecLaCompagnie,
+  compagnieParId,
+  compagniesDuParticipant,
+  effectifDeLaCompagnie,
+  groupeSansBande,
+  ID_DE_LA_COMPAGNIE_SANS_BANDE,
+  participantDeLaCompagnie,
+} from './compagnies';
 import { cleDuContrat, contratsOuverts, lieuxDesContrats } from './lieuFlow';
 import { memoireDeLaCompagnie, memoireDuGroupe, minuteriesNeuves } from './partDesCles';
 import { patchDeLaMiseEnReserve } from './partyFlow';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { bandesDesJoueurs, type BandeDUnJoueur } from './sieges';
-import { premierJeuDuGroupe } from './succession';
 import { retirerLaCompagnie } from './tourDeCampagne';
 import { dayIndex } from '../engine/clock';
 import { marquesDuMonde } from './monde/usable';
 import type { AvantLEcheance, ScheduledEffect } from './pendings';
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 
 /** `s` tel que la bande de compagnie `compagnie` le lit : inchangé si elle est au groupe, sinon le groupe rentré
@@ -75,8 +83,15 @@ function objectifsPortes(s: Jeu, changer: (porteur: Objective['porteur']) => Obj
 }
 
 /** `s`, le groupe engagé rentré en tête de la réserve de sa compagnie, qui reprend les drapeaux, la mémoire
- *  (`Compagnie.memoire`) et les objectifs de la partie. PUR. */
+ *  (`Compagnie.memoire`) et les objectifs de la partie ; un groupe sans bande (`groupeSansBande`) sort de l'état. PUR. */
 function groupeRentre(s: Jeu): Jeu {
+  if (groupeSansBande(s)) {
+    const portes = <O extends Pick<Objective, 'porteur'>>(entrees: O[]): O[] => entrees.filter((o) => o.porteur);
+    return {
+      ...s, compagnies: s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe),
+      objectives: portes(s.objectives), objectifsSoldes: portes(s.objectifsSoldes), etapesFranchies: portes(s.etapesFranchies), ambitionsPrises: portes(s.ambitionsPrises), placesDAmbition: portes(s.placesDAmbition),
+    };
+  }
   const sortante = s.compagnieDuGroupe;
   const { net, party, compagnies } = patchDeLaMiseEnReserve(s, s.party.map((h) => h.id));
   const engages = new Set(s.party.map((h) => h.id));
@@ -106,33 +121,28 @@ function groupeEngage(s: Jeu, entrante: IdDeCompagnie): Jeu {
   return { ...engagee, contratsOffertsAuGroupe: lieuxDesContrats(engagee).flatMap((lieu) => contratsOuverts(engagee, lieu)).map(cleDuContrat) };
 }
 
-/** Le groupe rentre à sa compagnie (`groupeRentre`), celle de la bande `bande` devient la compagnie du groupe
- *  (`groupeEngage`), ses héros et les emplacements au siège de `bande`, hors de toute scène, l'écran du lieu ouvert où elle
- *  se tient ; celle qui a joué chez elle y reprend son journal. MyEdO/game#5325 */
-function donnerLeGroupe(get: Get, set: Set, { compagnie, siege }: BandeDUnJoueur): void {
-  const { memoire } = garanti(compagnieParId(get(), compagnie), compagnie, 'compagnie qui prend le groupe');
-  if (memoire) get().reprendreLeJournal(memoire);
-  const { party: engages, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, net: laisse, tailleDuGroupe } = groupeEngage(groupeRentre(get()), compagnie);
-  const net = {
-    ...laisse, slots: Array.from({ length: tailleDuGroupe }, () => siege),
-    ownership: { ...laisse.ownership, ...Object.fromEntries(engages.map((h) => [h.id, siege])) },
-  };
-  const groupe = get().campaignSceneId === null ? { net, party: engages } : premierJeuDuGroupe({ ...get(), net }, engages);
+/** `s` dont le participant local ne tient aucune bande : le groupe rentré (`groupeRentre`), une compagnie sans membre, sans
+ *  faction ni place, au groupe (`groupeSansBande`). PUR. MyEdO/game#5325 */
+export function sansBandeAuGroupe(s: Jeu): Jeu {
+  const rentre = groupeRentre(s);
+  return groupeEngage({ ...rentre, compagnies: [...rentre.compagnies, { id: ID_DE_LA_COMPAGNIE_SANS_BANDE, label: t('compagnie.duGroupe'), reserve: [], position: null }] }, ID_DE_LA_COMPAGNIE_SANS_BANDE);
+}
+
+/** Le joueur du groupe n'a plus de bande (`sansBandeAuGroupe`), hors de toute scène ; son journal lui reste. MyEdO/game#5325 */
+function laisserLeGroupe(get: Get, set: Set): void {
+  const { net, party, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees } = sansBandeAuGroupe(get());
   set({
-    ...groupe, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, enSceneDepuis: null,
-    lieuOuvert: positionDuGroupe({ compagnies, compagnieDuGroupe }) !== null,
+    net, party, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees,
+    enSceneDepuis: null, lieuOuvert: false,
   });
 }
 
-/** La bande `bande` quitte la partie, que d'autres continuent : celle du groupe le laisse à la suivante (`donnerLeGroupe`), ses
- *  compagnies sortent de l'état (`retirerLaCompagnie`), ses minuteries et sa part des fins avec elles. Son siège reste à la
- *  table, sans compagnie. MyEdO/game#5325 */
+/** La bande `bande` quitte la partie, que d'autres continuent : celle du groupe le laisse (`laisserLeGroupe`), ses
+ *  compagnies sortent de l'état (`retirerLaCompagnie`), ses minuteries et sa part des fins avec
+ *  elles. Son joueur reste à la table, sans compagnie. MyEdO/game#5325 */
 export function quitterLaPartie(get: Get, set: Set, { participant, compagnie }: BandeDUnJoueur): void {
   const siennes = compagniesDuParticipant(get(), participant).map((c) => c.id);
-  if (compagnie === get().compagnieDuGroupe) {
-    const bandes = bandesDesJoueurs(get());
-    donnerLeGroupe(get, set, bandes[(bandes.findIndex((b) => b.participant === participant) + 1) % bandes.length]);
-  }
+  if (compagnie === get().compagnieDuGroupe) laisserLeGroupe(get, set);
   for (const id of siennes) retirerLaCompagnie(get, set, id, 'quittee');
   const sans = <V,>(parts: Record<IdParticipantDeCampagne, V>): Record<IdParticipantDeCampagne, V> =>
     Object.fromEntries(Object.entries(parts).filter(([id]) => Number(id) !== participant));

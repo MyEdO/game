@@ -4,8 +4,9 @@
 // la table en ligne à chaque taille de fenêtre, bandes de un à vingt et noms les plus longs (`etats-de-malepierre.ts`) ;
 // enfin la partie en ligne de trois joueurs, chacun son navigateur, sur le relay local (`server/` installé) : trois
 // fondations de front, un rechargement au milieu d'une semaine, une bataille contre l'IA jouée chez son joueur, un départ
-// au milieu d'une autre, trois tours, puis la campagne rouverte un autre soir par une invitée ; ses écrans sont
-// photographiés sous `dist/recette-malepierre/`. MyEdO/game#5325, MyEdO/game#6359
+// au milieu d'une autre, trois tours, puis la campagne rouverte un autre soir par une invitée ; et deux joueurs qui se
+// disputent un quartier et s'y battent, chacun sur son écran, l'invitée rechargeant sa page au milieu. Les écrans en ligne
+// sont photographiés sous `dist/recette-malepierre/`. MyEdO/game#5325, MyEdO/game#6359, MyEdO/game#6358
 import assert from 'node:assert/strict'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -172,15 +173,15 @@ async function engagerJusqua(page, n) {
   }
 }
 
-/** Règle à l'écran titre la cadence de combat à « auto », chaque geste pressé par `clic`. */
-async function reglerEnAuto(clic) {
+/** Règle à l'écran titre la cadence de combat à `cadence`, chaque geste pressé par `clic`. */
+async function reglerLaCadence(clic, cadence) {
   await clic('[data-piece="outils"] [data-id="reglages"]')
-  await clic('.vue [data-id="preference/combat-cadence/auto"]')
+  await clic(`.vue [data-id="preference/combat-cadence/${cadence}"]`)
   await clic('.vue [data-piece="fermer"]')
 }
 
 async function campagne(page, clic) {
-  await reglerEnAuto(clic)
+  await reglerLaCadence(clic, 'auto')
   await clic('[data-piece="entrees"] [data-id="jouer"]')
   const ecus = page.locator(`${JOUEUR} .rang-des-ecus button`)
   assert.equal(await ecus.count(), 8, 'les huit factions')
@@ -236,20 +237,24 @@ async function brancherLeRelay(contexte, url) {
   })
 }
 
+/** Répond vide aux sons, que le site publié pose à côté de la page (`scripts/web/construire-le-site.mjs`). */
+const taireLesSons = (contexte) => contexte.route(`${origine}/sons/**`, (r) => r.fulfill({ status: 204 }))
+
 /** Tire l'entropie des pages de `contexte` (`src/hote/entropie.ts`) d'une suite à la graine `graine` : la même partie à
  *  chaque passage. */
 const tirerSous = (contexte, graine) => contexte.addInitScript((g) => { let n = g; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647 }, graine)
 
-/** La page de `nom` au relay local `relay`, son navigateur gardant `garde` d'un soir précédent, et ses gestes. */
-async function ouvrirLeJoueur(nom, relay, erreurs, garde = {}) {
-  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, avant: async (contexte) => { await tirerSous(contexte, nom.length * 7919); await brancherLeRelay(contexte, relay.url) } }, [1280, 720], garde, '[data-piece="entrees"]')
+/** La page de `nom` au relay local `relay`, à la cadence de combat `cadence`, son navigateur gardant `garde` d'un soir précédent, et ses
+ *  gestes. */
+async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densite = 1 }) {
+  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, echecs: erreurs, densite, avant: async (contexte) => { await tirerSous(contexte, nom.length * 7919); await brancherLeRelay(contexte, relay.url); await taireLesSons(contexte) } }, [1280, 720], garde, '[data-piece="entrees"]')
   // Un joueur attend la bataille entière d'un autre.
   page.setDefaultTimeout(600_000)
   const clic = async (selecteur) => {
     await page.locator(selecteur).first().click()
     assert.deepEqual(await page.locator(`${JOUEUR} .refus`).allTextContents(), [], `${nom} : un geste a été refusé : ${selecteur}`)
   }
-  await reglerEnAuto(clic)
+  await reglerLaCadence(clic, cadence)
   const ecrire = (id, texte) => page.locator(`[data-id="${id}"] input`).fill(texte)
   const photo = async (ecran) => {
     await page.evaluate(() => document.fonts.ready)
@@ -278,10 +283,9 @@ async function ouvrirLeJoueur(nom, relay, erreurs, garde = {}) {
       await clic(`${JOUEUR} .rang-des-ecus [data-id="faction/${faction}"]`)
       await clic(`${JOUEUR} .fonder [data-id="choisir/${faction}"]:enabled`)
     },
-    fonder: async () => {
+    fonder: async (membres) => {
       await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
-      // Sous cinq vivants, une bande se défait (`malepierre-projet.json`) : ses pertes de trois semaines en laissent assez.
-      await engagerJusqua(page, 8)
+      await engagerJusqua(page, membres)
       return page.locator(`${JOUEUR} .nom-du-membre`).allTextContents()
     },
     attendre: (texte) => page.locator(`${JOUEUR} .table-en-ligne`).filter({ hasText: texte }).waitFor({ state: 'attached' }),
@@ -325,6 +329,44 @@ async function menerJusquAuCombat(combattant, ...autres) {
   await combat.waitFor()
 }
 
+/** Presse sur l'écran de combat de `page` ce qu'un joueur qui se bat presserait : sa fenêtre, sinon, au tour d'un des siens, un ennemi
+ *  à portée, une case qui l'en rapproche, puis la fin de son tour. `tour` retient les gestes de l'actif. */
+const seBattre = (page, tour) => page.evaluate(({ fenetres, passer, tour }) => {
+  const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)
+  if (!ecran) return tour
+  const un = (sel) => ecran.querySelector(sel)
+  const fenetre = fenetres.map(un).find(Boolean)
+  const actif = un('.pion.actif.camp-heros'), fin = un('.main [data-id="fin-de-tour"]:enabled')
+  if (fenetre || !actif || !fin) {
+    (fenetre ?? document.querySelector(passer))?.click()
+    return tour
+  }
+  const cle = `${un('#round')?.textContent}/${actif.dataset.id}`
+  const n = tour.cle === cle ? tour.n + 1 : 0
+  const cible = un('.pion.ciblable:not(.camp-heros)[data-jeu]')
+  const ou = (pion) => { const { x, y } = JSON.parse(pion.dataset.jeu).args[0]; return [x, y] }
+  const ennemis = [...ecran.querySelectorAll('.pion:not(.camp-heros)[data-jeu]')].map(ou)
+  const loin = ([x, y]) => Math.min(...ennemis.map(([a, b]) => Math.hypot(a - x, b - y)))
+  const pas = () => [...ecran.querySelectorAll('.case.jouable[data-jeu]')].map((c) => [c, loin(c.dataset.cle.split(',').map(Number))])
+    .filter(([, d]) => d < loin(ou(actif))).sort(([, a], [, b]) => a - b)[0]?.[0]
+  const geste = n < 4 ? cible ?? pas() ?? fin : fin
+  geste.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+  return { cle, n }
+}, { fenetres: [GESTE_ARME, CARTE_A_CHOISIR], passer: PASSER, tour })
+
+/** Mène la bataille que `joueurs` se livrent, chacun sur son écran, jusqu'à ce que `fini` le dise de chaque page. */
+async function seBattreJusqua(joueurs, fini) {
+  const tours = joueurs.map(() => ({ cle: '', n: 0 }))
+  for (const limite = Date.now() + 900_000; (await Promise.all(joueurs.map((j) => fini(j.page)))).includes(false);) {
+    assert.ok(Date.now() < limite, 'la bataille ne finit pas')
+    for (const [i, { nom, page }] of joueurs.entries()) {
+      tours[i] = await seBattre(page, tours[i])
+      assert.deepEqual(await page.locator(`${JOUEUR} .refus`).allTextContents(), [], `${nom} : un geste de la bataille a été refusé`)
+    }
+    await joueurs[0].page.waitForTimeout(50)
+  }
+}
+
 /** Mène chaque joueur jusqu'à sa semaine suivante. */
 const finirLeTour = (...joueurs) => Promise.all(joueurs.map((j) => menerAuTourSuivant(j.page)))
 
@@ -334,7 +376,7 @@ async function enLigne() {
   const erreurs = []
   const ouverts = []
   const ouvrir = async (nom, garde) => {
-    const j = await ouvrirLeJoueur(nom, relay, erreurs, garde)
+    const j = await ouvrirLeJoueur(nom, relay, erreurs, { cadence: 'auto', garde })
     ouverts.push(j)
     return j
   }
@@ -358,7 +400,8 @@ async function enLigne() {
     await marc.page.locator(`${JOUEUR} .siege.pret`).nth(2).waitFor()
     await marc.ecran('table')
     await marc.presser('Fonder les bandes')
-    const [deMarc, dAnna, deCarl] = await Promise.all([marc.fonder(), anna.fonder(), carl.fonder()])
+    // Sous cinq vivants, une bande se défait (`malepierre-projet.json`) : les pertes de trois semaines en laissent assez.
+    const [deMarc, dAnna, deCarl] = await Promise.all([marc, anna, carl].map((j) => j.fonder(8)))
     await anna.ecran('fondation')
     await marc.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
     await marc.attendre('Fonde sa bande')
@@ -383,7 +426,7 @@ async function enLigne() {
     await marc.ordonner()
     await menerJusquAuCombat(anna, marc, carl)
     await anna.photo('affaire-chez-anna')
-    await marc.attendre('Joue sa semaine')
+    await marc.attendre('Règle une affaire de la semaine')
     await marc.ecran('affaire-vue-de-l-hote')
     await finirLeTour(marc, anna, carl)
     await chacunLaSienne([[marc, deMarc], [anna, dAnna], [carl, deCarl]])
@@ -434,6 +477,64 @@ async function enLigne() {
   }
 }
 
+/** Marc héberge, à la cadence Auto, Anna le rejoint ; ils marchent la même semaine sur un quartier voisin des deux et s'y battent jusqu'à l'issue. */
+async function duel() {
+  const relay = await leRelayLocal()
+  const erreurs = []
+  const joueurs = [await ouvrirLeJoueur('Marc', relay, erreurs, { cadence: 'auto', densite: 2 }), await ouvrirLeJoueur('Anna', relay, erreurs, { cadence: 'rapide', densite: 2 })]
+  const [marc, anna] = joueurs
+  try {
+    await marc.salon()
+    const code = await marc.heberger()
+    await anna.salon()
+    await anna.rejoindre(code)
+    await marc.presser('Choisir ma faction')
+    await marc.choisir('soeurs-de-sigmar')
+    await anna.choisir(FACTION)
+    await marc.page.locator(`${JOUEUR} .siege.pret`).nth(1).waitFor()
+    await marc.presser('Fonder les bandes')
+    await Promise.all(joueurs.map((j) => j.fonder(5)))
+    for (const j of [marc, anna]) await j.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
+    await marc.page.locator(`${JOUEUR} .siege.pret`).nth(1).waitFor()
+    await marc.presser('Entrer dans la cité')
+    for (const j of joueurs) {
+      await menerAuTourSuivant(j.page)
+      await j.partir('Porte Sud')
+      await j.ordonner()
+    }
+    await Promise.all([menerJusquAuCombat(marc), menerJusquAuCombat(anna)])
+    // Au même instant, chacun a les siens et un ennemi sous les yeux.
+    await seBattreJusqua(joueurs, (page) => page.evaluate(() => {
+      const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)
+      if (!ecran) throw new Error('la bataille a fini sans que les deux joueurs se voient')
+      const vus = (sel) => [...ecran.querySelectorAll(sel)].filter((p) => { const { x, y } = p.getBoundingClientRect(); return x > 300 && x < 950 && y > 100 && y < 600 })
+      return vus('.pion:not(.camp-heros)').length > 0 && vus('.pion.camp-heros').length > 0
+    }))
+    await Promise.all([marc.photo('bataille-hote'), anna.photo('bataille-invite')])
+
+    // Anna recharge au milieu de la bataille : elle la retrouve où elle en est.
+    const round = () => anna.page.locator(`${JOUEUR} .combat:visible #round`).textContent()
+    const avant = await round()
+    await anna.page.reload()
+    await anna.salon('salon')
+    await anna.clic('[data-verbe="rejoindre"] [data-a="formulaire"]')
+    assert.equal(await round(), avant, 'la bataille d’Anna ne reprend pas où elle en est')
+
+    await seBattreJusqua(joueurs, async (page) => !await page.locator(`${JOUEUR} .combat:visible`).count())
+    // La semaine reprend, fût-ce pour une bande sans survivant.
+    const suivante = anna.page.locator(`${JOUEUR} .table-en-ligne`).filter({ hasText: 'Semaine 2' })
+    for (const limite = Date.now() + 600_000; !await suivante.count();) {
+      assert.ok(Date.now() < limite, 'la semaine ne reprend pas')
+      for (const { page } of joueurs) await repondre(page)
+      await anna.page.waitForTimeout(100)
+    }
+    assert.deepEqual(erreurs, [])
+  } finally {
+    await Promise.all(joueurs.map((j) => j.page.context().close()))
+    assert.deepEqual(await relay.arreter(), [])
+  }
+}
+
 /** Les états que la campagne n'atteint pas, montrés par la page `etats-de-malepierre.ts`. */
 async function etats() {
   await construireUnePage({
@@ -465,6 +566,8 @@ try {
   const debut = performance.now()
   await enLigne()
   console.log(`Partie en ligne de trois joueurs, trois semaines, une bataille chez son joueur, un départ et la reprise par une invitée vérifiés en ${Math.round((performance.now() - debut) / 1000)} s.`)
+  await duel()
+  console.log('Bataille entre deux joueurs, chacun sur son écran, jusqu’à l’issue et la semaine suivante vérifiés.')
 } finally {
   await navigateur.close()
 }

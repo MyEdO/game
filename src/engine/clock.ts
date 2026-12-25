@@ -216,7 +216,8 @@ export function dawnMinute(cat: Catalogue = catalogueDuProcessus()): number {
 
 /** Le jour de la dernière aube passée à la minute `minute` ; sous un calendrier sans aube, le jour de cette minute. */
 export function jourDeLaDerniereAube(minute: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return dayIndex(collectionDuCatalogue('calendarPhases', cat).some((p) => p.id === 'aube') ? minute - dawnMinute(cat) : minute);
+  const seuils = new Map(collectionDuCatalogue('calendarPhases', cat).map((p) => [p.id, p.seuil]));
+  return dayIndex(minute - (seuils.get('aube') ?? 0));
 }
 
 /** L'heure du réveil après `nuits` nuits de sommeil commencées à `from` : la première court jusqu'à

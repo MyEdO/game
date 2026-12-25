@@ -16,6 +16,7 @@ import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import { versionDeLaBibliotheque } from '../data/versionDataset';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   butsAuSol,
@@ -63,6 +64,7 @@ import {
   stepInteraction,
   porteesDuTour,
   tileFromKey,
+  campDuGroupe,
   capEnCombat,
   fermeturesDeLaFenetre,
   combattantEnVue,
@@ -310,7 +312,7 @@ export function marqueAuNiveau(plan: Pick<PlanMisEnPage, 'echelleSansNom'>, l: P
   return l.symbole ? { symbole: l.symbole, echelle: montreAuNiveau(l, niveau) ? 1 : plan.echelleSansNom } : null;
 }
 
-/** Un combattant projeté. */
+/** Un combattant projeté ; `camp` se lit du camp du groupe (`campEnVue`). */
 export interface CombattantProjete {
   id: string;
   nom: string;
@@ -749,6 +751,10 @@ export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDu
   return { portee: porteeDuCombattant(c, cat), forme: formeDuCombattant(c, cat) };
 }
 
+/** Le camp du combattant `c` par les yeux de qui la bataille se voit (`campDuGroupe`) : `heros` s'il en est. MyEdO/game#6358 */
+export const campEnVue = (etat: Parameters<typeof campDuGroupe>[0], c: Pick<Combatant, 'kind'>): Combatant['kind'] =>
+  (campDuGroupe(etat) !== 'hostile' ? c.kind : ({ heros: 'ennemi', ennemi: 'heros', pnj: 'pnj' } as const)[c.kind]);
+
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
  *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre. #4860 ; #7465 */
 function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined): CombattantProjete {
@@ -759,7 +765,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
   return {
     id: c.id,
     nom: garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté'),
-    camp: c.kind,
+    camp: campEnVue(etat, c),
     pb: [corps.wounds.current, corps.wounds.max],
     avantage: elanDe(c),
     uniteDElan: uniteDElan(cat),
@@ -925,15 +931,15 @@ function formesBaties(scene: Scene, cat: Catalogue) {
   return { couches, appareils, cretes, faces, dessins, pieds, duMonde, toits, aretes: toutesLesAretesDeLaScene(scene, cat), dessinsDArete: dessinsDesAretes(scene, cat), lueurs, horsCarte, motifs, coques, piedDesCases, hauteursParCouche: hauteursDesCouches(couches), parLeMonde, provenance };
 }
 
-/** Les formes retenues par scène (`memoByRef`), rebâties sous un autre catalogue. */
-const formesRetenues = memoParIdentiteEtDeps<Scene, ReturnType<typeof formesBaties>>(memoByRef);
+/** Les formes retenues par scène, rebâties sous un autre catalogue ou une autre bibliothèque. */
+const formesRetenues = memoParIdentiteEtDeps<Scene, ReturnType<typeof formesBaties>>();
 
 /** Les formes de `scene` sous le catalogue `cat` (`formesBaties`), une fois par scène et par catalogue. */
-const formesDeLaScene = (scene: Scene, cat: Catalogue) => formesRetenues(scene, [cat], () => formesBaties(scene, cat));
+const formesDeLaScene = (scene: Scene, cat: Catalogue) => formesRetenues(scene, [cat, versionDeLaBibliotheque()], () => formesBaties(scene, cat));
 
-/** Le terrain en vue retenu par scène (`memoByRef`), rebâti quand le masque du regard, ses toits levés, celui de la
- *  vision, ses décors connus, le palier de sa lumière, ses buts au sol ou le catalogue changent. */
-const terrainRetenu = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
+/** Le terrain en vue retenu par scène, d'une partie branchée à l'autre, rebâti quand le masque du regard, ses toits levés, celui de la
+ *  vision, ses décors connus, le palier de sa lumière, ses buts au sol, le catalogue ou la bibliothèque changent. */
+const terrainRetenu = memoParIdentiteEtDeps<Scene, TerrainEnVue>();
 
 const terrainLibreRetenu = memoParIdentiteEtDeps<object, TerrainEnVue>(memoByRef);
 const terrainAuSolRetenu = memoParIdentiteEtDeps<TerrainEnVue, TerrainEnVue>();
@@ -969,12 +975,14 @@ const casesDesPions = (etat: EtatPourLaProjection): { groupe: Pt[]; autres: Pt[]
   ],
 });
 
-/** Les buts au sol de la bataille de `etat` (`butsAuSol`), au camp qui en a l'avantage. */
-const butsEnVue = (etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue['buts'] =>
-  (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, scene, cat) : []).map(({ cases, nom, debout, arrivee }) => ({
+/** Les buts au sol de la bataille de `etat` (`butsAuSol`), au camp qui en a l'avantage, lu du camp du groupe (`campDuGroupe`). */
+const butsEnVue = (etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue['buts'] => {
+  const [nous, eux] = campDuGroupe(etat) === 'hostile' ? ['ennemis', 'groupe'] as const : ['groupe', 'ennemis'] as const;
+  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, scene, cat) : []).map(({ cases, nom, debout, arrivee }) => ({
     cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: nom ?? null,
-    camp: arrivee?.camp ?? (debout.groupe === debout.ennemis ? null : debout.groupe > debout.ennemis ? 'groupe' : 'ennemis'),
+    camp: arrivee ? (arrivee.camp === nous ? 'groupe' : 'ennemis') : debout[nous] === debout[eux] ? null : debout[nous] > debout[eux] ? 'groupe' : 'ennemis',
   }));
+};
 
 /** Le terrain que le groupe connaît (`TerrainEnVue`) au regard `tactique` du noyau, dégagé au-dessus de chacun de ses
  *  pions (`casesDesPions`), le groupe et les autres (`masqueDuRegard`, MyEdO/game#6953) : les cases que montre
@@ -994,7 +1002,7 @@ export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   const connus = entitesConnues(etat).filter((e) => e.genre === 'prop');
   const palier = ambientScalar(scene, etat.gameTime, etat.lightLevel, cat);
   const buts = butsEnVue(etat, scene, cat);
-  return terrainRetenu(scene, [regard, leves.join('|'), masque, JSON.stringify(connus), palier, JSON.stringify(buts), cat], () => terrainConnu(scene, depuisBase64(regard), new Set(leves), depuisBase64(masque), connus, palier, buts, cat));
+  return terrainRetenu(scene, [regard, leves.join('|'), masque, JSON.stringify(connus), palier, JSON.stringify(buts), cat, versionDeLaBibliotheque()], () => terrainConnu(scene, depuisBase64(regard), new Set(leves), depuisBase64(masque), connus, palier, buts, cat));
 }
 
 /** Le terrain de `scene` tout en vue, chaque case à sa couche la plus haute (le regard `immersion` ne retire rien,

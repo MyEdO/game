@@ -5,6 +5,7 @@ import {
   coeurDeLaPartie,
   compagnieParId,
   fenetreDeLaBande,
+  groupeSansBande,
   humanizeRefus,
   mondeOuvertPar,
   partieDeLAffaire,
@@ -34,17 +35,27 @@ export function donnerLaBande(monde: Monde, faction: string, siege: number): Ban
 /** Le cœur de règles du monde. */
 export const coeurDuMonde = (monde: Monde): Coeur => coeurDeLaPartie(monde.etat().catalogue);
 
-/** La bande `bande` est-elle encore au monde ? */
-export const bandeAuMonde = (monde: Monde, bande: BandeDuMonde): boolean => compagnieParId(monde.etat(), bande.compagnie) !== undefined;
+/** La bande `bande` a-t-elle fini la campagne : partie du monde, sa victoire lue, ou la campagne close. MyEdO/game#5325 */
+export function bandeFinie(monde: Monde, bande: BandeDuMonde): boolean {
+  const s = monde.etat();
+  return s.clotureConsommee || s.victoiresLues.includes(bande.participant) || compagnieParId(s, bande.compagnie) === undefined;
+}
+
+/** L'hôte du monde n'y a-t-il plus de semaine à jouer : sans bande (`groupeSansBande`), ou la sienne au bout de sa campagne. */
+export const hoteFini = (monde: Monde): boolean =>
+  groupeSansBande(monde.etat()) || bandeFinie(monde, { compagnie: monde.etat().compagnieDuGroupe, participant: 0 });
 
 /** Les bandes des joueurs d'un monde repris, par faction. */
 export const bandesReprises = (monde: Monde): Map<string, BandeDuMonde> => new Map(bandesDesJoueurs(monde.etat())
   .flatMap(({ compagnie, participant }) => { const { faction } = compagnieParId(monde.etat(), compagnie)!; return faction === undefined ? [] : [[faction, { compagnie, participant }]]; }));
 
-/** Le monde au repos, entre deux semaines : rien ne s'y joue, et il se sauve. */
+/** Un joueur ou l'IA a-t-il déjà donné un ordre de la semaine au monde `monde` ? */
+export const semaineOrdonnee = (monde: Monde): boolean => Object.keys(monde.etat().tourDeCampagne?.ordres ?? {}).length > 0;
+
+/** Le monde au repos, entre deux semaines : rien ne s'y joue, aucune fin n'y attend sa lecture, et il se sauve. */
 export function mondeAuRepos(monde: Monde): boolean {
   const s = monde.etat();
-  return sauvegardable(s) && !s.pendingCascade && !s.suspendedCascades.length && !s.tourDeCampagne?.rencontres.length && !Object.keys(s.tourDeCampagne?.ordres ?? {}).length;
+  return sauvegardable(s) && !s.pendingChapterRecap && !s.partyWiped && !s.pendingCascade && !s.suspendedCascades.length && !s.tourDeCampagne?.rencontres.length && !semaineOrdonnee(monde);
 }
 
 /** La sauvegarde `save` d'un monde de la campagne `campagne`, rouverte par son participant `participant` (`mondeOuvertPar`). */

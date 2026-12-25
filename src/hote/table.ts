@@ -42,13 +42,31 @@ export interface TableVue extends EtatDeLaTable { siege: number; code: string; c
 function etatDuSiege({ etat }: PlaceDeLaTable, moment: EtatDeLaTable['moment']): Ligne {
   const [cle, ton] = ({
     absent: ['ecran.table.absent', 'alerte'], parti: ['ecran.table.absent', 'alerte'], choisit: ['ecran.table.choisit', 'neutre'], fonde: ['ecran.table.fonde', 'neutre'], joue: ['ecran.table.joue', 'neutre'],
+    affaire: ['ecran.table.affaire', 'neutre'], fini: ['ecran.table.fini', 'neutre'], bataille: ['ecran.table.seBat', 'neutre'], attendu: ['ecran.table.attendu', 'alerte'],
     pret: [moment === 'factions' ? 'ecran.table.choisie' : moment === 'fondation' ? 'ecran.table.prete' : 'ecran.table.ordres', 'reussite'],
   } as const satisfies Record<PlaceDeLaTable['etat'], readonly [string, Ton]>)[etat];
   return ligne('etat', t(cle), ton);
 }
 
 /** Les joueurs que la table attend, en liste ; vide : aucun. */
-const attendus = (places: readonly PlaceDeLaTable[]): string => enListe(places.filter((p) => !['pret', 'absent', 'parti'].includes(p.etat)).map((p) => p.nom));
+const attendus = (places: readonly PlaceDeLaTable[]): string => enListe(places.filter((p) => !['pret', 'fini', 'absent', 'attendu', 'parti'].includes(p.etat)).map((p) => p.nom));
+
+/** La bataille que des joueurs se livrent, dite à la table : ceux qu'elle attend, sinon ceux qui s'y battent ; `null` : aucune.
+ *  MyEdO/game#6358 */
+export function etatDeLaBataille(places: readonly PlaceDeLaTable[]): string | null {
+  const noms = (etat: PlaceDeLaTable['etat']): string[] => places.filter((p) => p.etat === etat).map((p) => p.nom);
+  const [partis, presents] = [noms('attendu'), noms('bataille')];
+  if (partis.length) return t(partis.length > 1 ? 'ecran.table.batailleAttend.plusieurs' : 'ecran.table.batailleAttend', { noms: enListe(partis) });
+  return presents.length ? t(presents.length > 1 ? 'ecran.table.seBattent' : 'ecran.table.seBat.seul', { noms: enListe(presents) }) : null;
+}
+
+/** Où en est la semaine de la table `v` : les autres joueurs qui ont fini leur campagne, puis ceux qu'elle attend ; la
+ *  campagne finie pour tous. */
+function semaineEnLigne({ places, siege }: TableVue): string {
+  if (places.every((p) => p.etat === 'fini')) return t('ecran.table.campagneFinie');
+  const finis = enListe(places.filter((p) => p.etat === 'fini' && p.siege !== siege).map((p) => p.nom)), attente = attendus(places);
+  return [...(finis ? [t('ecran.table.finiePour', { noms: finis })] : []), attente ? t('ecran.table.attend', { noms: attente }) : t('ecran.table.seJoue')].join(' · ');
+}
 
 /** Les gestes de la table `v` pour le siège qui la regarde. */
 function gestesDeLaTable({ places, siege, moment, chezLui, aConfier }: TableVue): Bouton[] {
@@ -57,6 +75,7 @@ function gestesDeLaTable({ places, siege, moment, chezLui, aConfier }: TableVue)
   const attente = attendus(places);
   const confier = places.filter((p) => aConfier.includes(p.siege))
     .map((p) => bouton(`confier/${p.siege}`, t('ecran.table.confier', { nom: p.nom }), { table: 'confier', siege: p.siege }));
+  if (moi.etat === 'fini') return confier;
   if (moi.faction === undefined) return [geste('factions', t('ecran.table.choisirMaFaction'), null, true), ...confier];
   if (moment === 'factions') {
     return [geste('factions', t('ecran.groupe.factions.changer')), ...(siege === 0 ? [geste('fonder', t('ecran.table.fonder'),
@@ -68,7 +87,7 @@ function gestesDeLaTable({ places, siege, moment, chezLui, aConfier }: TableVue)
       ...(siege === 0 ? [geste('entrer', t('ecran.fondation.entrer'), attente ? t('ecran.table.attend', { noms: attente }) : null, true)] : []), ...confier,
     ];
   }
-  if (moi.etat !== 'pret') return [...(chezLui ? [geste('reprendre', t('ecran.table.jouerMaSemaine'), null, true)] : []), ...confier];
+  if (moi.etat !== 'pret') return [...(chezLui ? [geste('reprendre', t(moi.etat === 'affaire' ? 'ecran.table.reglerMonAffaire' : 'ecran.table.jouerMaSemaine'), null, true)] : []), ...confier];
   return [...(chezLui ? [geste('carte', t('ecran.table.voirLaCarte')), geste('bande', t('ecran.table.voirMaBande'))] : []), ...confier];
 }
 
@@ -77,10 +96,9 @@ function gestesDeLaTable({ places, siege, moment, chezLui, aConfier }: TableVue)
 export function zonesDeLaTable(etat: PartieNeutre, v: TableVue): ZonesDeLaTable {
   const factions = zonesDeLaPartie(etat, null, [])['groupe.factions'];
   const { places, moment } = v;
-  const attente = attendus(places);
   const libres = moment === 'factions' ? PLACES - places.length : 0;
   const autres = t('ecran.table.autres', { n: compteEnLettres(factions.length - places.filter((p) => p.faction !== undefined).length, 'f') });
-  const sous = v.lien ?? (typeof moment !== 'number' ? autres : attente ? t('ecran.table.attend', { noms: attente }) : t('ecran.table.seJoue'));
+  const sous = v.lien ?? (typeof moment !== 'number' ? autres : etatDeLaBataille(places) ?? semaineEnLigne(v));
   return {
     'table.titre': [entite('table', typeof moment === 'number' ? t('ecran.table.semaine', { n: moment }) : t('ecran.table.titre', { monde: garanti(etat.worldMap, 'worldMap', 'carte de la table').label }), [ligne('attend', sous, v.lien ? 'alerte' : 'neutre')])],
     'table.code': [ligne('code', v.code)],

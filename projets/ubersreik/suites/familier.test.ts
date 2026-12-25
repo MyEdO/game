@@ -13,6 +13,7 @@ import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/b
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { flowFromEffects, porteurParId } from '../../../src/noyau/index';
 import { contenu } from '../contenu';
+import { VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
 import { partie } from '../partie';
 
 const SECTIONS = '[data-piece="sections-du-heros"]';
@@ -28,7 +29,7 @@ function partieDuSorcier() {
   const campagne: PartieDeCampagne = { ...partie, ouvrir: (...entrees) => (o = partie.ouvrir(...entrees)) };
   const section = document.createElement('section');
   document.body.append(section);
-  joueurDeCampagne(campagne, contenu, null, () => {}, () => 1, []).depuisLaCarte(section, QUARTIER, 'La Marktplatz', () => {});
+  joueurDeCampagne(campagne, contenu, null, () => {}, () => 1, [], VIE_DE_LA_PAGE).depuisLaCarte(section, QUARTIER, 'La Marktplatz', () => {});
   const $ = (sel: string) => section.querySelector<HTMLElement>(sel);
   const clic = (sel: string) => {
     expect($(sel), sel).toBeTruthy();

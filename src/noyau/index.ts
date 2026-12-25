@@ -463,6 +463,7 @@ export {
   fermerLeSiege,
   offreDuRoleDeMJ,
   bandesDesJoueurs,
+  joueursDeLaRencontre,
   siegeDe,
   siegesDeLaRencontre,
   siegeDuHeros,
@@ -473,7 +474,8 @@ export {
   estLeMJ,
   nomDuSiege,
 } from './sieges';
-export { PARTICIPANT_LOCAL, sansParticipantDuSiege } from './participantsDeCampagne';
+export { PARTICIPANT_LOCAL, sansParticipantDuSiege, siegeDuParticipant } from './participantsDeCampagne';
+export { termeDUneBande } from './chapitreRecap';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
 export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
 export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros } from './designations';
@@ -918,7 +920,7 @@ export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
-export { compagnieTenante, detenusDuGroupe, employeurDuGroupe, herosDuGroupeEmployes } from './compagnies';
+export { compagnieTenante, detenusDuGroupe, employeurDuGroupe, groupeSansBande, herosDuGroupeEmployes } from './compagnies';
 export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';
