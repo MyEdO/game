@@ -17,7 +17,7 @@ import { elanDe } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bordDe, bordQuiSepare, vehiculeDeBord } from './monde/shipPostes';
-import { isVehicle } from '../engine/coque';
+import { isVehicle, seDeplace } from '../engine/coque';
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
@@ -387,7 +387,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   if (typeof on === 'object') {
     if ('station' in on) { // SWC 05 l.163
       const bord = bordDe(battle.combatants, actor, cat);
-      if (!bord || (on.enMarche && !bord.vehicule.conduite?.allure)) return { cibles: [] };
+      if (!bord || (on.enMarche && !seDeplace(bord.vehicule))) return { cibles: [] };
       const tenants = bord.corps.filter((c) => c.station === on.station.id && !isOutOfAction(c, cat));
       return { cibles: on.vacante ? (tenants.length ? [] : [bord.vehicule]) : tenants };
     }

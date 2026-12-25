@@ -520,6 +520,7 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
     ligne('arme', a.arme),
     a.degats === null ? null : puce('degats', t('ecran.degats'), avecSigne(a.degats)),
     ligne('cible', t('ecran.attaque.cible', { cible: cible.qui ?? '' })),
+    a.toucheDOffice === null ? null : ligne('toucheDOffice', a.toucheDOffice),
     a.sansEquipe === null ? null : ligne('sansEquipe', a.sansEquipe, 'alerte'),
     posture('tirDansLeTas', a.tirDansLeTas, 'attaque.tas.noteSansObjet'),
     posture('tirImmobile', a.tirImmobile, 'attaque.immobile.noteSansObjet'),

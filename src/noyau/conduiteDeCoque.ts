@@ -7,7 +7,7 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isOutOfAction, retirerLEtat } from '../engine/conditions';
-import { isVehicle } from '../engine/coque';
+import { isVehicle, seDeplace } from '../engine/coque';
 import { caracDuCombattant, valeurSansTirage } from '../engine/formule';
 import { buildWeapon } from '../engine/items';
 import { hullNavalTraits } from '../engine/navalTraits';
@@ -234,12 +234,29 @@ export function avancerLaCoque(get: Get, set: Set, conducteur: Combatant, op: Ex
   else if (cible) commencerLAvance(get, set, coque, cible, op.vers);
 }
 
-/** Au franchissement du Round, chaque coque lancée qui n'a pas avancé avance d'office (moment `maison`). SWC 05 l.101 */
+/** `coque`, lancée sans personne en état à une de ses stations, subit ce que l'effet de cette station veut d'elle vacante
+ *  (`vacante`), comme à la mort de qui la tenait ; rien quand nul ne la maîtrise déjà (`emballements`). Lu au
+ *  franchissement du Round (`maison`) : qui prend les rênes d'ici là l'en garde. SWC 05 l.95 ; EDOC 07 l.284 */
+function subirLaVacance(get: Get, set: Set, coque: Combatant): void {
+  const { battle, catalogue: cat } = get();
+  if (!battle || emballements(coque, cat).length) return;
+  for (const { station } of entreeDe('vehicles', coque.creatureId, cat)?.stations ?? []) {
+    if (battle.combatants.some((c) => c.station === station.id && !isOutOfAction(c, cat) && vehiculeDeBord(battle.combatants, c, cat) === coque)) continue;
+    for (const { id, label, effects } of (entreeDe('stations', station.id, cat)?.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? entreeDe('traits', op.trait.id, cat) ?? [] : [])))
+      for (const { on, flow } of effects ?? []) if (typeof on === 'object' && 'station' in on && on.vacante && on.station.id === station.id)
+        runCombatFlow({ get, set, target: coque, caster: coque, label, opsCtx: { label, source: { kind: 'trait', id } } }, flow);
+  }
+}
+
+/** Au franchissement du Round, chaque coque lancée subit d'abord ses stations vides (`subirLaVacance`), puis avance d'office
+ *  si elle ne l'a pas fait (moment `maison`). SWC 05 l.101 */
 export function avancerLesCoquesLancees(get: Get, set: Set): void {
-  for (const { id } of (get().battle?.combatants ?? []).filter((c) => isVehicle(c) && !!c.conduite?.allure)) {
+  for (const { id } of (get().battle?.combatants ?? []).filter((c) => isVehicle(c) && seDeplace(c))) {
     const battle = get().battle;
     const coque = battle && !battle.over ? inBattleId(battle, id) : undefined;
-    if (coque) avancer(get, set, coque);
+    if (!coque) continue;
+    subirLaVacance(get, set, coque);
+    avancer(get, set, coque);
   }
 }
 

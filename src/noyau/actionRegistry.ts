@@ -57,7 +57,7 @@ import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/
 import { adversairesEngages } from './combat/surnombre';
 import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
-import { isVehicle, estNavire } from '../engine/coque';
+import { isVehicle, estNavire, seDeplace } from '../engine/coque';
 import {
   compatibleAmmo,
   activeLoadout,
@@ -121,10 +121,13 @@ import {
 } from './refusDuTour';
 import { refusDeSaut, sautsDuTour } from './saut';
 import { actionDePlusOfferte } from './endTurnGuard';
-import { servablePostes, posteDeLaBataille, crewPosteOf, shipOfCrew, stationTenue, rechargeDuTour } from './monde/shipPostes';
+import { servablePostes, posteDeLaBataille, crewPosteOf, shipOfCrew, stationTenue, rechargeDuTour, vehiculeDeBord } from './monde/shipPostes';
 import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
 import { pushSlot } from './siegePush';
+import { testDeRegle } from '../engine/reglesChiffrees';
+import { testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { difficultyText } from './difficultyText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -298,6 +301,16 @@ export function refusDeFocalisation(lanceur: Combatant, spell: SpellLike & { id:
   if (bloque) return { motif: 'focusBlocked', par: dataLabel(bloque) };
   const vent = reserveDUnAutreVent(lanceur, spell, cat);
   return vent ? { motif: 'reserveDUnAutreVent', vent: dataLabel(vent) } : null;
+}
+
+/** La place que vise la case de `ctx`, station d'un véhicule ou pièce qui nomme la sienne (`placeAPrendre`). EW 16 l.11-15, l.31 */
+function placeVisee(ctx: ActionCtx): ReturnType<typeof placeAPrendre> | undefined {
+  const cat = catalogueDu(ctx);
+  const { posteUid, shipId, stationId } = ctx.args ?? {};
+  const piece = posteUid === undefined ? undefined : posteDeLaBataille(posteUid, ctx.battle.combatants);
+  const vehicule = piece?.porteur ?? inBattleId(ctx.battle, shipId);
+  const station = entreeDe('stations', piece ? piece.poste.station?.id : stationId, cat);
+  return vehicule && station && placeAPrendre(ctx.battle, ctx.scene, ctx.active, { vehicule, station }, cat, piece?.poste);
 }
 
 /** Les PRÉDICATS d'offre du registre, par id (`gate` de `actions.json`). */
@@ -543,14 +556,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'poste-servi': ({ active }) => (active.mannedPoste && !active.mannedPoste.station ? ok : no({ motif: 'noPosteManned' })),
   /** La pièce servie nomme sa station : la quitter prend le Mouvement. EW 16 l.17-31 */
   'poste-a-bord-servi': ({ active }) => (active.mannedPoste?.station ? ok : no({ motif: 'noPosteManned' })),
-  /** La place de la case, station ou pièce, s'ouvre ou s'échange (`placeAPrendre`). EW 16 l.11-15, l.31 */
+  /** La place de la case, station ou pièce, s'ouvre ou s'échange (`placeVisee`). EW 16 l.11-15, l.31 */
   'place-a-bord': (ctx) => {
-    const cat = catalogueDu(ctx);
-    const { posteUid, shipId, stationId } = ctx.args ?? {};
-    const piece = posteUid === undefined ? undefined : posteDeLaBataille(posteUid, ctx.battle.combatants);
-    const vehicule = piece?.porteur ?? inBattleId(ctx.battle, shipId);
-    const station = entreeDe('stations', piece ? piece.poste.station?.id : stationId, cat);
-    const place = vehicule && station && placeAPrendre(ctx.battle, ctx.scene, ctx.active, { vehicule, station }, cat, piece?.poste);
+    const place = placeVisee(ctx);
     return place && 'refus' in place ? no(place.refus) : ok;
   },
   /** La barre d'un navire : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
@@ -940,6 +948,16 @@ export function offreArmee(etat: Pick<Jeu, 'battle' | 'localIntent'>, def: Actio
   const b = etat.battle;
   if (def.intent && etat.localIntent?.actionId === def.id) return true;
   return !!def.armed && !!b && b.action === def.mode && (!args.spellId || (b.selectedSpellId === args.spellId && b.selectedSupportUid === args.itemUid));
+}
+
+/** `acte`, dit avec le Test et la chute que coûte le véhicule en marche que son geste rejoint ou quitte. EDOC 07 l.326-330 */
+function ditAvecSonSaut(acte: string, ctx: ActionCtx, def: ActionDef): string {
+  const cat = catalogueDu(ctx), place = placeVisee(ctx);
+  const saut = def.run === 'mettrePiedATerre' ? seDeplace(vehiculeDeBord(ctx.battle.combatants, ctx.active, cat)) && 'allure-differente' : place && 'saut' in place && place.saut;
+  if (!saut) return acte;
+  const test = testDeRegle('sauter-en-marche', saut, cat);
+  const metres = garanti(entreeDe('regles', 'sauter-en-marche', cat)?.chuteDuSautManque, 'sauter-en-marche', 'chute du saut manqué');
+  return t('offre.saut', { acte, test: garanti(testSkillLabel(test, cat), def.id, 'Compétence du saut'), difficulte: difficultyText(test.difficulty), distance: t('distance.metres', { m: metres }) });
 }
 
 /** Ce que l'acte prend dans l'économie du tour, en toutes lettres, dit à l'endroit du geste (spec HUD zone 4 :
@@ -1440,10 +1458,13 @@ export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
   const contexte = { ...ctx, catalogue: cat, campaignNarratif: ctx.state.campaignNarratif };
   verifierLesClesDesignables(cat);
   const interlude = currentInterludeAction(() => etat);
-  const offre = (def: ActionDef, args: ContexteDOffre, p?: ActionPorteur, economie = coutDeLAction(def, ctx.active)): Offre => ({
-    actionId: def.id, def, label: def.label, ...(p ? { porteurId: p.porteurId, candidat: p.label } : {}),
-    icon: def.icon, economie, cost: actionCostLabel(economie), args, gate: actionGate(def.id, { ...contexte, args }), geste: gesteSurLActif(etat, ctx.active, def, args),
-  });
+  const offre = (def: ActionDef, args: ContexteDOffre, p?: ActionPorteur, economie = coutDeLAction(def, ctx.active)): Offre => {
+    const cost = actionCostLabel(economie), auSaut = (acte: string) => ditAvecSonSaut(acte, { ...contexte, args }, def);
+    return {
+      actionId: def.id, def, label: def.label, ...(p ? { porteurId: p.porteurId, candidat: p.label && auSaut(p.label) } : {}),
+      icon: def.icon, economie, cost: cost !== null && !p ? auSaut(cost) : cost, args, gate: actionGate(def.id, { ...contexte, args }), geste: gesteSurLActif(etat, ctx.active, def, args),
+    };
+  };
   return collectionDuCatalogue('actions', cat).flatMap((def): Offre[] => {
     if (def.surface === 'interlude' && def !== interlude) return [];
     if (!pertinente(def, contexte)) return [];

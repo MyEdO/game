@@ -132,11 +132,25 @@
     "bloque": "Test d'Agilité du jour (MSRC 7 l.17) sans mécanique : le barreur-poste et le barreur sans Voile se modélisent au système de voyage sur l'eau unique (#2588 Q2/Q3). #2589 réécrit l'étape du jour et son applier `riverAgility` (facteur posé sur `river.dayAgilityFactor`), les facteurs d'échec et d'Échec spectaculaire, leur donnée `river-navigation.json › rowingAgility` et son schéma, l'enjeu `stakes.json › river-agility`, la fiche `regles.json › navigation-agilite-de-rame` et la section Codex de la Navigation fluviale"
   },
   {
+    "id": "4e/deplacement#tableau-des-problemes-de-vehicule-1d100",
+    "type": "raw.manifest",
+    "label": "Tableau des Problèmes de Véhicule (1d100)",
+    "ticket": "#4884",
+    "bloque": "Cassé (EDOC 07 l.274) : « peut-être » *Traîné au sol*, « selon le problème rencontré », n’est pas joué. Le livre n’en donne ni la condition ni l’effet pour un conducteur : sa règle (l.176-182) est celle du pied pris à l’étrier d’une monture."
+  },
+  {
     "id": "4e/deplacement#degats-infliges-aux-vehicules-edoc",
     "type": "raw.manifest",
     "label": "Dégâts infligés aux véhicules (EDOC)",
     "ticket": "#673",
     "bloque": "Sièges/chargement (EDOC 07 l.347) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse."
+  },
+  {
+    "id": "4e/deplacement#sauter-sur-un-vehicule-ou-une-monture-en-mouvement-edoc",
+    "type": "raw.manifest",
+    "label": "Sauter sur un véhicule ou une monture en mouvement (EDOC)",
+    "ticket": "#4884",
+    "bloque": "Reste le saut sur une monture en mouvement (EDOC 07 l.328) : `boardMovingMount` n’a pas de geste."
   },
   {
     "id": "4e/maladies#maladie-type",
@@ -337,13 +351,6 @@
     "label": "Véhicules et profil d’un char",
     "ticket": "#7491",
     "bloque": "Restent au catalogue les cinq chars de la table (SWC 05 l.25-29) ; charrette et chariots y sont, au profil d’EDOC et au Choc de la table."
-  },
-  {
-    "id": "4e/chars#attaques-contre-un-char-et-lieux-touches",
-    "type": "raw.manifest",
-    "label": "Attaques contre un char et lieux touchés",
-    "ticket": "#7491",
-    "bloque": "Restent la touche d’office à l’arrêt et l’attaque ciblée à −20 (SWC 05 l.49) et la défense du conducteur à la Conduite d’attelage (l.49) ; les Critiques d’un véhicule terrestre suivent les tables d’EDOC."
   },
   {
     "id": "4e/chars#test-de-man-uvre",

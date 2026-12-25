@@ -911,10 +911,10 @@ describe('les manœuvres de combat', () => {
       mener(8, 12, ['v1']);
       expect([jouees(), coups[0], course()]).toEqual([[PASSAGE], ['v1', hero()], [{ x: 9, y: 10 }, 'E', { allure: 4, avanceAuRound: 1 }]]);
     });
-    it('la cible, plus vive que le conducteur, choisit la bête, la coque ou l’un des gens qu’elle frappe', () => {
+    it('la cible, plus vive que le conducteur, choisit la bête, la coque en marche ou l’un des gens qu’elle frappe', () => {
       mener(8, 12, ['v1', 'v2'], () => { lu(hero()).initiative = 90; }, false);
       jouerLeReste('corpsAFrapper');
-      expect([coups, options(), course()]).toEqual([[['v1', hero()], ['v2', hero()]], ['char', ...BETES, 'v1', 'v2', 'cocher'], [{ x: 6, y: 10 }, 'E', { allure: 4, avanceAuRound: 1, parcouru: 1 }]]);
+      expect([coups, options(), course()]).toEqual([[['v1', hero()], ['v2', hero()]], [...BETES, 'char', 'v1', 'v2', 'cocher'], [{ x: 6, y: 10 }, 'E', { allure: 4, avanceAuRound: 1, parcouru: 1 }]]);
       choisir('b2');
       jouerLeReste();
       expect([coups[2], course()[0]]).toEqual([[hero(), 'b2'], { x: 9, y: 10 }]);
@@ -1297,6 +1297,9 @@ describe('un véhicule incontrôlable', () => {
     expect(secours(), 'à terre, il n’y peut rien').toEqual([]);
     g().prendreLaStation('char', 'conduite');
     expect(lu('frappeur').station).toBe('conduite');
+    expect(g().pendingTest?.sujet.skill?.id, 'il y saute en marche').toBe('athletisme');
+    lesDesA(5, 1, () => { g().jetLancer('test'); g().jetValider('test'); });
+    banc.abandonner();
     aLui('frappeur');
     expect(secours()).toEqual([['frappeur', true]]);
     lu('frappeur').skills = [{ id: 'conduite-d-attelage', characteristic: 'agilite', advances: 10 }];

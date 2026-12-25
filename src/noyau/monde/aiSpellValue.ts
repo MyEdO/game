@@ -122,6 +122,7 @@ import {
   isOutOfAction,
 } from '../../engine/conditions';
 import { effectivelyHostile } from '../../engine/relations';
+import { toucheeDOffice } from '../../engine/structures';
 import { RefIrresoluble, spawnEnemy } from './spawn';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -153,22 +154,23 @@ export type OptionsDeLaFrappe = AttackModOpts & { gratuite?: true; monture?: rea
 
 /** La cible du Test d'attaque attendu, sources d'Avantage comprises, et ce que la fiche de l'attaquant y apporte
  *  (`modulationDeLaFiche`, `null` si elle l'impose raté) ; `null` sur une valeur indéfinie. */
-function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue): { cible: Cible; modulation: ModulationDuJet | null } | null {
+function attaqueAttendue(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue): { cible: Cible; modulation: ModulationDuJet | null; dOffice: boolean } | null {
   const val = combatValue(attacker, opts.kind, weapon, cat);
   const m = attackModifiers(attacker, target, weapon, opts, cat);
   const targetVal = finite(val + combineMods(m.mods, cat), NaN);
   if (!Number.isFinite(targetVal)) return null;
   const cible = m.sources.reduce(avecSource, cibleDuJetDeCombat(targetVal, 'intermediaire', 0, getTestPolicy(cat), sommeDesModificateursDR(m.modsDR)));
-  return { cible, modulation: modulationDeLaFiche(attacker, { teste: attackTestOf(attacker, weapon, opts.kind, { cat }) }, cible, cat, { monture: opts.monture }) };
+  return { cible, modulation: modulationDeLaFiche(attacker, { teste: attackTestOf(attacker, weapon, opts.kind, { cat }) }, cible, cat, { monture: opts.monture }), dOffice: opts.kind === 'melee' && toucheeDOffice(target, opts.emplacement, cat) };
 }
 
-const chancesDeToucher = ({ cible, modulation }: { cible: Cible; modulation: ModulationDuJet | null }, cat: Catalogue): number =>
-  (modulation ? probabiliteDeReussite(cible, getTestPolicy(cat), cat, modulation) : 0);
+const chancesDeToucher = ({ cible, modulation, dOffice }: NonNullable<ReturnType<typeof attaqueAttendue>>, cat: Catalogue): number =>
+  (dOffice ? 1 : modulation ? probabiliteDeReussite(cible, getTestPolicy(cat), cat, modulation) : 0);
 
 /**
  * Probabilité de TOUCHER (0..1) d'une attaque, dérivée de la valeur cible RAW (base + modificateurs
  * plafonnés par `combineMods`, comme la résolution) : la réussite du Test à cette cible (`probabiliteDeReussite`), ce que
- * la fiche de l'attaquant y apporte compris (`modulationDeLaFiche`), 0 si elle l'impose raté.
+ * la fiche de l'attaquant y apporte compris (`modulationDeLaFiche`), 0 si elle l'impose raté ; 1 contre une cible
+ * `toucheeDOffice`.
  * PUR, sans dé.
  */
 export function hitProbability(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue = catalogueDuProcessus()): number {
@@ -565,7 +567,7 @@ function issuesDeLOppose(ft: FlowTest & Pick<Required<FlowTest>, 'opposed'>, jet
 }
 
 /** La chance que le Test `ft` de `jeteur` soit réussi, au DR exigé (`probabiliteDeReussite`). */
-function chanceDuTest(ft: FlowTest, jeteur: Combatant, difficulty: Difficulty, cat: Catalogue): number {
+export function chanceDuTest(ft: FlowTest, jeteur: Combatant, difficulty: Difficulty, cat: Catalogue): number {
   const penalite = combatTestPenalty(jeteur, { characteristic: effectiveSkillCharKey(jeteur, ft, undefined, cat) }, cat);
   const policy = getTestPolicy(cat);
   return probabiliteDeReussite(cibleDuTest(rawCombatTestBase(jeteur, ft, undefined, cat), difficulty, penalite, policy, ft.bonusSL ?? 0), policy, cat, undefined, ft.requireSL ?? 0);

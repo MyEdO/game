@@ -20,6 +20,7 @@ import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
   surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, defenseEnv, refusDeLApercu,
 } from './combatFlow';
+import { defenseDeMelee } from './combatManeuvers';
 import { tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere, coupDApresLElan } from './combat/advantagePool';
@@ -55,7 +56,7 @@ import {
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { isUnarmed } from '../engine/items';
-import { isInanimate } from '../engine/structures';
+import { isInanimate, toucheeDOffice } from '../engine/structures';
 import { isVehicle } from '../engine/coque';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
@@ -150,6 +151,8 @@ export interface FenetreDAttaque {
   tirDansLeTas: PostureDeTir | null;
   tirImmobile: PostureDeTir | null;
   sansLaCorde: BasculeNommee | null;
+  /** La mêlée touche d'office (`toucheeDOffice`), `null` sinon. EDOC 07 l.314 */
+  toucheDOffice: string | null;
   /** Ce que l'arme perd, tirée sans équipe (`tireSansEquipe`), `null` sinon. AA 10 l.148 ; ZI 13 l.193 */
   sansEquipe: string | null;
   retenirSesCoups: BasculeNommee | null;
@@ -199,7 +202,8 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
 }
 
 /** La défense que `cible` opposera au coup de `arme` que `attaquant` prépare (`previewDefense`, ses lignes de contexte
- *  comprises), `sub` la Compétence qu'une feinte lui impose ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 */
+ *  comprises), `sub` la Compétence qu'une feinte lui impose, à défaut celle de sa station (`defenseDeMelee`) ;
+ *  `undefined` quand rien ne s'y oppose. LDB 13 l.135 ; EDOC 07 l.314 */
 export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): ReturnType<typeof previewDefense> | undefined {
   const cat = catalogueDu(s);
   const auTir = arme.type === 'distance'
@@ -207,8 +211,10 @@ export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaqua
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
   if (arme.type === 'distance' ? !auTir : isInanimate(cible)) return undefined;
+  const station = auTir || sub ? undefined : defenseDeMelee(cible, undefined, cat, s.battle?.combatants ?? []).substituteSkillId;
+  const substitut = sub ?? (station ? substitutionJetee(cible, station, cat) : undefined);
   return previewDefense(cible, {
-    ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(sub && { sub }),
+    ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(substitut && { sub: substitut }),
     defenseEnv: defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat)),
   }, cat);
 }
@@ -321,6 +327,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     sansLaCorde: corde
       ? bascule('sansLaCorde', !!pa.harpoonRopeCut, t(pa.harpoonRopeCut ? 'attaque.sansLaCorde.noteCoupee' : 'attaque.sansLaCorde.noteTenue'))
       : null,
+    toucheDOffice: !res && !tir && toucheeDOffice(cible, pa.emplacement, cat) ? t('attaque.toucheDOffice') : null,
     sansEquipe: !res && arme.perteSansEquipe && tireSansEquipe(s.scene, attaquant, arme, battle.combatants, cat)
       ? t('attaque.sansEquipe', { pertes: retraitsDits(arme.perteSansEquipe, cat).join(', ') })
       : null,

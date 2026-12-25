@@ -1071,7 +1071,7 @@
     ],
     "run": "mettrePiedATerre",
     "coutAction": "mouvement",
-    "maison": "descendre n’exige aucun Test : l’imputation au Mouvement est notre arbitrage.",
+    "maison": "Descendre à l’arrêt n’exige aucun Test : l’imputation au Mouvement est notre arbitrage. En marche, la règle « Sauter en marche » s’applique.",
     "rule": {
       "id": "combat-monte",
       "type": "regle"
@@ -1169,7 +1169,7 @@
     "run": "prendreLaStation",
     "candidates": "stations-a-prendre",
     "coutAction": "mouvement",
-    "maison": "prendre une station n’exige aucun Test : l’imputation au Mouvement est notre arbitrage, celui de « Monter ». L’allié avec qui l’on échange sa place change la sienne sans rien dépenser.",
+    "maison": "Prendre une station à l’arrêt n’exige aucun Test : l’imputation au Mouvement est notre arbitrage, celui de « Monter ». En marche, la règle « Sauter en marche » s’applique. L’allié avec qui l’on échange sa place change la sienne sans rien dépenser.",
     "rule": {
       "id": "combat-monte",
       "type": "regle"

@@ -142,7 +142,7 @@ export function talentRangedAPIgnore(c: Combatant, cat: Catalogue = catalogueDuP
  *  circonstance `du` (`localisationVisee`) ; nulle en mêlée à la Tête, quand l'arme `weapon` porte l'une des qualités que
  *  nomme un `ignoreCalledShotHead` de `c`. LDB 10 ; CRB 021 l.101, l.175 */
 export function penaliteDeLocalisationVisee(
-  c: Combatant, mod: number, canal: Weapon['type'], location: string, weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, mod: number, canal: Weapon['type'], location: string | undefined, weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus(),
 ): number {
   const features = featuresOf(c, cat);
   if (canal === 'melee' && location === 'tete') {

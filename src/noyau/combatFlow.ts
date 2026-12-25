@@ -942,7 +942,7 @@ import {
   dechargerApresUsage,
   seuilDeRecharge,
 } from './monde/shipPostes';
-import { isVehicle, estNavire } from '../engine/coque';
+import { isVehicle, estNavire, seDeplace } from '../engine/coque';
 import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { avecLesCapsDuGeste } from './orientation';
@@ -1055,6 +1055,7 @@ import {
   valeurNetteDeZone,
   FRIENDLY_FIRE_AVERSION,
   bestAttackEV,
+  chanceDuTest,
 } from './monde/aiSpellValue';
 import {
   opIsDamage,
@@ -2097,9 +2098,9 @@ export function resolveAttack(
   // seul jet d'ATTAQUANT (`defense:'aucune'`) et l'interposition (`openSurfacedDefense`, chemin piloté) ou la
   // fenêtre réactive (`maybeOpenDefense`, chemin IA) opposera le jet de défense au jet figé.
   const surfaced = defenseSurfaced(get(), target);
-  const defense = surfaced || sansOpposition ? 'aucune' : feinte ? 'social' : bestDefenseMode(target, cat);
+  const reponse = surfaced || sansOpposition ? undefined : defenseDeMelee(target, feinte, cat, battle?.combatants ?? []);
   const lignesDeDefense = defenseEnv(s, target, attacker, defaultParryWeapon(target, cat));
-  return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense, ...(feinte && !surfaced ? { sub: substitutionJetee(target, feinte.id, cat) } : {}), location, emplacement, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
+  return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense: reponse?.mode ?? 'aucune', ...(reponse?.substituteSkillId ? { sub: substitutionJetee(target, reponse.substituteSkillId, cat) } : {}), location, emplacement, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
 }
 
 /** Le tir manqué par la seule ligne du tir dans la mêlée dévie et frappe l'un des engagés `inMelee` de la cible autre que
@@ -2176,10 +2177,12 @@ export function resolveDualSecond(
   // MÊME composition que la cible montée ci-dessus (`mods`, plafond compris) : les deux branches la
   // reçoivent FIGÉE — la 2ᵉ frappe annonce la Difficulté qui a fait sa cible.
   const compo = composeAttack(attackModifiers(attacker, target, arme, { ...avantLeJet, solde: atk.soldeDAvantage }, cat), cat);
-  const mode = (cannotDefend(target, cat) || isInanimate(target) || defenseSurfaced(get(), target)) ? 'aucune' : bestDefenseMode(target, cat); // OBJET INANIMÉ (structure/véhicule/affût) : jamais de défense
-  const res = mode === 'aucune'
+  // OBJET INANIMÉ (structure/véhicule/affût) : jamais de défense
+  const reponse = (cannotDefend(target, cat) || isInanimate(target) || defenseSurfaced(get(), target)) ? undefined : defenseDeMelee(target, undefined, cat, get().battle?.combatants ?? []);
+  const sub = reponse?.substituteSkillId ? substitutionJetee(target, reponse.substituteSkillId, cat) : undefined;
+  const res = !reponse
     ? resolveMeleePassive(attacker, target, arme, atk, { catalogue: cat }, opts?.location, env, { gratuite: true }, false, compo)
-    : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, mode, battleRng(), lignesDeDefense, defaultParryWeapon(target, cat), arme, undefined, cat), mode, { catalogue: cat }, opts?.location, env, lignesDeDefense, { gratuite: true }, defaultParryWeapon(target, cat), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
+    : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, reponse.mode, battleRng(), lignesDeDefense, defaultParryWeapon(target, cat), arme, sub, cat), reponse.mode, { catalogue: cat }, opts?.location, env, lignesDeDefense, { gratuite: true }, defaultParryWeapon(target, cat), false, sub, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
   if (res.hit && tueDOffice(target, 'melee', cat)) res.autoKill = true;
   return { res, weapon: arme, defenseEnv: lignesDeDefense };
 }
@@ -4507,7 +4510,7 @@ function appliquerLesCritiques(a: ApplicationDesCritiques): { lancerDuTableau?: 
   }
   suspendreSesEtapes();
   // SWC 05 l.55 ; EDOC 07 l.334
-  if (target.conduite?.allure && (compte.critiques.some((c) => estUnCoupCritique(c.origine)) || (a.avantLeCoup.wounds.current > 0 && target.wounds.current <= 0))) {
+  if (seDeplace(target) && (compte.critiques.some((c) => estUnCoupCritique(c.origine)) || (a.avantLeCoup.wounds.current > 0 && target.wounds.current <= 0))) {
     cloturer(a.get, a.set, comptePorteursDeSuite(a.get()) > porteurs ? MAIN_RENDUE : undefined, [{ verbe: 'eprouverLaConduite', coqueId: target.id }]);
   }
   return lancerDuTableau == null ? { infligees } : { lancerDuTableau, infligees };
@@ -6255,7 +6258,7 @@ export function maybeOpenDefense(
   // La fenêtre porte le proxy des Dégâts, sinon l'opposition différée le perdrait (le chemin inline le passe,
   // resolveAttack). LDB 14 l.183 ; CRB 036 l.243
   const dmgProxy = dmgProxyDuCoup(get().battle?.combatants, attacker, { fromCharge, gratuite: coupGratuit(suite) }, get().catalogue);
-  const defense = defenseDeMelee(target, feinte, get().catalogue);
+  const defense = defenseDeMelee(target, feinte, get().catalogue, get().battle?.combatants ?? []);
   const lignesDeDefense = defenseEnv(get(), target, attacker, defaultParryWeapon(target, get().catalogue));
   set({
     pendingDefense: {
@@ -6338,7 +6341,7 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
     const best = bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, binome, get().catalogue);
     set({ pendingDefense: { ...base, mode: best?.mode ?? modes[0], parryWeaponUid: best?.parryWeapon?.uid, modes, distanceTiles: dist } });
   } else {
-    set({ pendingDefense: { ...base, ...defenseDeMelee(target, pa.feinte ? feinteOfferte(get().battle, attacker, target, get().catalogue) : undefined, get().catalogue) } });
+    set({ pendingDefense: { ...base, ...defenseDeMelee(target, pa.feinte ? feinteOfferte(get().battle, attacker, target, get().catalogue) : undefined, get().catalogue, get().battle?.combatants ?? []) } });
   }
   return openDefenseCascade(get, set, target);
 }
@@ -8627,23 +8630,26 @@ function ciblesDeStructureIA(battle: BattleState, acteur: Combatant, cat: Catalo
   return assiege(battle, acteur) ? battle.combatants.filter((cible) => isStructure(cible) && !isOutOfAction(cible, cat) && !!cible.pos) : [];
 }
 
-/** `c`, à bord d'un véhicule sans ponts où ni pièce ni station ne l'occupe, y prend par le geste du joueur une place vide qui
- *  sert : une pièce que l'équipe et la réserve permettent de tirer (`refusDeLaPiece`), sinon une station qui donne un geste.
- *  EW 16 l.29-31 */
+/** `c`, à bord d'un véhicule sans ponts où ni pièce ni station ne l'occupe, ou à pied, libre de tout adversaire, contre un
+ *  véhicule en marche de son camp, y prend par le geste du joueur une place vide qui sert : une pièce que l'équipe et la
+ *  réserve permettent de tirer (`refusDeLaPiece`), sinon une station qui donne un geste. Il ne saute que s'il a au moins une
+ *  chance sur deux (`maison`). EW 16 l.29-31 ; EDOC 07 l.328-330 */
 function prendreUnePlaceUtile(get: Get, c: Combatant): void {
   const { battle, scene, catalogue: cat } = get();
   const coque = battle && vehiculeDeBord(battle.combatants, c, cat);
-  if (!battle || !coque || battle.movementUsed > 0 || c.mannedPoste || stationTenue(battle.combatants, c, cat)?.passive?.length) return;
-  const libre = (station: StationAPrendre['station'] | undefined, piece?: ShipPoste): boolean => {
-    const place = station && placeAPrendre(battle, scene, c, { vehicule: coque, station }, cat, piece);
-    return !!place && !('refus' in place) && !place.avec;
+  if (!battle || battle.movementUsed > 0 || c.mannedPoste || (!coque && isEngaged(c, battle.combatants)) || stationTenue(battle.combatants, c, cat)?.passive?.length) return;
+  const libre = (vehicule: Combatant, station: StationAPrendre['station'] | undefined, piece?: ShipPoste): boolean => {
+    const place = station && (coque ? vehicule === coque : seDeplace(vehicule)) && placeAPrendre(battle, scene, c, { vehicule, station }, cat, piece);
+    if (!place || 'refus' in place || place.avec) return false;
+    const saut = place.saut && testDeRegle('sauter-en-marche', place.saut, cat);
+    return !saut || chanceDuTest(saut, c, saut.difficulty, cat) >= 0.5;
   };
-  const piece = servablePostes(scene, c, battle.combatants, cat).find(({ hull, poste }) => hull === coque && !equipeComplete(poste, battle.combatants, cat)
-    && !refusDeLaPiece(battle.combatants, poste.item.uid, cat) && libre(entreeDe('stations', poste.station?.id, cat), poste));
+  const piece = servablePostes(scene, c, battle.combatants, cat).find(({ hull, poste }) => !equipeComplete(poste, battle.combatants, cat)
+    && !refusDeLaPiece(battle.combatants, poste.item.uid, cat) && libre(hull, entreeDe('stations', poste.station?.id, cat), poste));
   if (piece) return jouerSousLePiloteIA(get, c, (a) => a.servirLePoste(piece.poste.item.uid));
-  const vide = stationsAPrendre(battle, scene, c, cat).find(({ vehicule, station }) => vehicule === coque && station.passive?.length && libre(station)
-    && !battle.combatants.some((x) => coque.crewIds?.includes(x.id) && x.station === station.id && !isOutOfAction(x, cat)));
-  if (vide) jouerSousLePiloteIA(get, c, (a) => a.prendreLaStation(coque.id, vide.station.id));
+  const vide = stationsAPrendre(battle, scene, c, cat).find(({ vehicule, station }) => station.passive?.length && libre(vehicule, station)
+    && !battle.combatants.some((x) => vehicule.crewIds?.includes(x.id) && x.station === station.id && !isOutOfAction(x, cat)));
+  if (vide) jouerSousLePiloteIA(get, c, (a) => a.prendreLaStation(vide.vehicule.id, vide.station.id));
 }
 
 /** Le geste `def` de `c` laisse-t-il à la réserve de son véhicule de quoi tirer ses pièces prêtes et servies ? EW 16 l.17-31 */
@@ -13755,6 +13761,8 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
     if (freeMount) jouerSousLePiloteIA(get, enemy, (a) => a.monterEnSelle(freeMount.id));
   }
   prendreUnePlaceUtile(get, enemy);
+  if (combatAdvanceBlocked(get())) return;
+  if (isOutOfAction(inBattleId(get().battle!, enemy.id) ?? enemy, get().catalogue)) return advanceTurn(get, set);
   prendreSaPosture(get, inBattleId(get().battle!, enemy.id) ?? enemy, heroes);
   const servie = enemy.mannedPoste && assiege(battle, enemy) ? posteDeLaBataille(enemy.mannedPoste.item.uid, battle.combatants) : undefined;
   if (servie?.poste.item.kind === 'melee' && servie.porteur.pos && machineSansEmploi(battle, scene, servie.porteur.pos, heroes, get().catalogue)) jouerSousLePiloteIA(get, enemy, (a) => a.quitterLePoste());
@@ -13924,7 +13932,7 @@ function frappeDuFrenetique(get: Get, frenetique: Combatant, cible: Combatant, i
  *  LDB 62 l.272-274 */
 const MODES_DE_TOUCHE_VOULUS: readonly { mode: ModeDeTouche; voulu: (cible: Combatant, s: ReturnType<Get>, enemy: Combatant) => boolean }[] = [
   { mode: 'desarmement', voulu: (cible, s, enemy) => sizeGap(cible.size, enemy.size, s.catalogue) <= 0 && !!armeDeLaParadeOuDeLaMain(cible, undefined, objetDuNarratif(s.campaignNarratif, s.catalogue)) },
-  { mode: 'battement', voulu: (cible, s, enemy) => sizeGap(cible.size, enemy.size, s.catalogue) <= 0 && bestDefenseMode(cible, s.catalogue) === 'parade' },
+  { mode: 'battement', voulu: (cible, s, enemy) => sizeGap(cible.size, enemy.size, s.catalogue) <= 0 && bestDefenseMode(cible, s.catalogue, s.battle?.combatants ?? []) === 'parade' },
   { mode: 'coupBas', voulu: (cible, s) => etatsDuModeDeTouche('coupBas', s.catalogue).some((etat) => !hasCondition(cible, etat)) },
 ];
 

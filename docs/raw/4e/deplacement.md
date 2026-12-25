@@ -24,6 +24,7 @@
 - [Montures : allures, endurance, incidents, sellerie](#montures)
 - [Véhicules tirés : conduite, incidents, tableau](#véhicules)
 - [Dégâts infligés aux véhicules (EDOC)](#dégâts-infligés-aux-véhicules-edoc)
+- [Sauter sur un véhicule ou une monture en mouvement (EDOC)](#sauter-sur-un-véhicule-ou-une-monture-en-mouvement-edoc)
 - [Encombrement et fatigue de voyage](#encombrement-et-fatigue-de-voyage)
 - [Péripéties de voyage (LdB)](#péripéties-ldb)
 - [Système par Étapes (EDOC — optionnel)](#système-par-étapes-edoc--optionnel)
@@ -402,17 +403,22 @@ Endommagé (pas) ou Accident (plus vite). EDOC 07 l.282-286.
 plus vite : Cassé après 1d10 rounds. EDOC 07 l.278-280.
 
 **Cassé** : harnais/roue/essieu brisé. Véhicule immobilisé. Conducteur : Test **Athlétisme
-Intermédiaire (+0)** pour ne pas être arraché ; échec = chute (+ éventuellement Traîné au sol).
+Intermédiaire (+0)** pour ne pas être arraché ; échec = chute, « et peut-être d'être *Traîné au sol*, selon le
+problème rencontré ».
 EDOC 07 l.270-276.
 
 **Accident** : collision violente. Occupants : 2d10 Blessures (−BE, −PA, min 1). Véhicule : 2d10
 Blessures (−BE, min 1). Réparation obligatoire avant usage. EDOC 07 l.266-268.
 
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementtableau-des-problemes-de-vehicule-1d100)
+
 ---
 
 ## Dégâts infligés aux véhicules (EDOC)
 
-**Source :** EDOC 07 l.332-347 ; aiguillage AA 10 l.13-14
+**Source :** EDOC 07 l.314, l.332-347 ; aiguillage AA 10 l.13-14
+
+> « toute attaque au corps à corps contre un véhicule immobile est considérée comme touchant automatiquement. Si le véhicule se déplace, ou si un Personnage souhaite attaquer un endroit spécifique, difficile à atteindre, comptez l'attaque comme un tir ciblé à -20. Si le conducteur d'un véhicule en mouvement est attaqué en mêlée, résolvez cela comme un Test opposé de **Corps à Corps**, mais le conducteur peut utiliser une Compétence de conduite appropriée, s'il le souhaite. » — `EDOC 07 l.314`
 
 > « Les attaques à distance contre les véhicules sont résolues normalement ; la plupart des véhicules sont des cibles de Taille Grande (+20) et sont assez faciles à atteindre. Cependant, les balles, les flèches et les carreaux ne font généralement pas de Dégâts significatifs au bois et à la toile qui constituent la plupart des véhicules. À la discrétion du MJ, les tirs contre des composants fragiles tels que le harnais du véhicule peuvent déclencher l'un des effets spéciaux décrits ci-dessous. » — `EDOC 07 l.332`
 
@@ -437,6 +443,30 @@ Navires : MDG 13 l.656. Chars, charrettes et diligences en combat : [Attaques co
 **Voir aussi :** [Tableau des Problèmes de Véhicule (1d100)](#tableau-des-problèmes-de-véhicule-1d100).
 
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementdegats-infliges-aux-vehicules-edoc)
+
+---
+
+## Sauter sur un véhicule ou une monture en mouvement (EDOC)
+
+**Source :** EDOC 07 l.326-330 (« On ne s'arrête pas ! »)
+
+| Situation | Test |
+|---|---|
+| Vers un véhicule ou une monture sans cavalier, depuis un véhicule ou une monture de même vitesse | **Athlétisme Intermédiaire (+0)** (l.328, l.330) |
+| Depuis une position à l'arrêt | le même, à **−20** (l.330) |
+| Vers une monture au Trait *Nerveux* | suivi de **Chevaucher Intermédiaire (+0)** (l.328) |
+| Vers une monture qui a un cavalier | Test opposé de **Chevaucher** en plus ; le perdant est éjecté et chute de 2 mètres (l.328) |
+
+> « Sauter sur un véhicule en mouvement nécessite un Test d'**Athlétisme Intermédiaire (+0)**. Si le Personnage échoue, il manque sa cible et subit une chute de 2 mètres. » — `EDOC 07 l.328`
+
+> « Ces règles supposent que vous sautez d'une monture ou d'un véhicule dont la vitesse correspond à celle de votre cible. Sinon, tenter l'une ou l'autre de ces manœuvres depuis une position à l'arrêt augmente le malus de Difficulté à -20. » — `EDOC 07 l.330`
+
+Le livre ne chiffre pas la vitesse qui « correspond », et ne dit rien de qui quitte un véhicule en marche : deux valeurs maison,
+écrites au champ `maison` de l'entrée `sauter-en-marche` de `src/data/regles.json`.
+
+**Voir aussi :** [Montures](#montures), [Dégâts infligés aux véhicules (EDOC)](#dégâts-infligés-aux-véhicules-edoc).
+
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementsauter-sur-un-vehicule-ou-une-monture-en-mouvement-edoc)
 
 ---
 

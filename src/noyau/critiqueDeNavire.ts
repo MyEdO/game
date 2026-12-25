@@ -4,6 +4,7 @@
  * bataille, la traversée et l'escale. MDG 13 l.568-584, l.656-702 ; MSRC 07 l.48-94 ; #6389
  */
 import { dataLabel } from '../data/schemas/dataLabel';
+import { seDeplace } from '../engine/coque';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { critiquesDeLaTable, documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
@@ -154,7 +155,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     const { de: _, ...relance } = f;
     return [entreeDeSansObjet(nomDe(coque), { motif: 'critiqueEcartee', cause: 'relance', rangee: lu.critique.rangee.id }), ...ouvrirLesCritiques(get, set, relance)];
   }
-  const probleme = coque.conduite?.allure ? lu.problemeEnMarche : undefined;
+  const probleme = seDeplace(coque) ? lu.problemeEnMarche : undefined;
   const crit = probleme ? { ...lu, ops: [], crewHit: undefined } : lu;
   const auteurId = f.auteurId ?? null;
   const ctx: OpsCtx = { idNeuf: get().forgerUnId, crew: equipage, auteurId, catalogue: cat };

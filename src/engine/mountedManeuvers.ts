@@ -5,12 +5,12 @@
  *
  * Deux passages du chapitre, distincts du VOYAGE (`mountTravel.ts`, journée d'allure et incidents de
  * monte) :
- *  - « ON NE S'ARRÊTE PAS ! » (EDOC 07 l.326-330) : embarquer sur un véhicule ou une monture en
- *    mouvement — `boardMovingVehicle` / `boardMovingMount`.
+ *  - « ON NE S'ARRÊTE PAS ! » (EDOC 07 l.326-330) : sauter sur une monture en mouvement — `boardMovingMount` ;
+ *    sur un véhicule : `sauterEnMarche` (`combatSlice.ts`).
  *  - « TRAÎNÉ AU SOL » (EDOC 07 l.176-182) : le pied resté dans l'étrier — `resolveDraggedByStirrup`,
  *    `freeFootFromStirrupStep`, `cutStirrupStrap`.
  *
- * Sans consommateur à ce jour : ces résolveurs sont offerts au flux de scène qui les composera.
+ * La poursuite joue l'étrier (`poursuiteComplexe.ts`) ; le saut en selle et l'étrier rompu en scène : #4884.
  */
 import { COND } from './conditions';
 import { type RNG } from './dice';
@@ -26,7 +26,7 @@ const CHEVAUCHER: TestDesigne = { skill: { id: 'chevaucher' } };
 /** Hauteur de chute de selle du chapitre, en mètres — EDOC 07 l.167, l.174, l.178, l.328. */
 export const CHUTE_SELLE_M = 2;
 
-/** Difficulté d'une manœuvre d'embarquement : à vitesse égale de la monture/du véhicule de départ,
+/** Difficulté d'une manœuvre d'embarquement : à vitesse égale de la monture de départ,
  *  Intermédiaire (+0) ; depuis une position à l'arrêt, Difficile (−20) — EDOC 07 l.328, l.330. */
 export function boardingDifficulty(depuisArret = false): Difficulty {
   return depuisArret ? 'difficile' : 'intermediaire';
@@ -49,12 +49,6 @@ export interface BoardingResult {
   /** Hauteur de chute à faire subir par l'appelant (`engine/movement.applyFall`) — celle de
    *  l'éjecté (`ejecte`) quand la selle est disputée, celle du sauteur sinon. */
   chuteM?: number;
-}
-
-/** Sauter sur un VÉHICULE en mouvement — EDOC 07 l.328. Échec : la cible est manquée, chute de 2 m. */
-export function boardMovingVehicle(p: BoardingParams): BoardingResult {
-  const athletisme = rollTest({ porteur: p.porteur, teste: ATHLETISME }, p.valeurAthletisme, boardingDifficulty(p.depuisArret), p.rng);
-  return athletisme.success ? { athletisme, aBord: true } : { athletisme, aBord: false, chuteM: CHUTE_SELLE_M };
 }
 
 export interface BoardMountParams extends BoardingParams {

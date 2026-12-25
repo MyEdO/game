@@ -623,6 +623,8 @@ const NOMMES = [
   'heros|groupe',
   // `ActivityDef` › `contre` (#7672) : contre qui se joue le combat d'une Activité de round de bataille (ADE II 08).
   'troupe|chef',
+  // `combatSubstitute.gate` (`defs/skills.ts`, #7491) : l'accès de la substitution, LDB 09 l.204-207 ; EDOC 07 l.314.
+  'peur|enMarche',
   // `posteDuLieuSchema` (#7672) : le poste d'un homme dans l'effectif d'un lieu.
   'garnison|guet|milice',
   // La gravité d'une table d'Incantations Imparfaites et d'une relance : LDB 46 l.34, l.58 ; LDB 40 l.54.

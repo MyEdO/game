@@ -541,8 +541,9 @@ export function rechargeDuTour(
 export function servablePostes(scene: Scene | null, actor: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): { hull: Combatant; poste: ShipPoste }[] {
   if (!actor.pos || isOutOfAction(actor)) return [];
   const out: { hull: Combatant; poste: ShipPoste }[] = [];
+  const corps = vehiculeDeBord(combatants, actor, cat) ?? actor;
   for (const hull of combatants) {
-    if (!hull.postes?.length || !hull.pos || !auContact(scene, actor, hull)) continue;
+    if (!hull.postes?.length || !hull.pos || !auContact(scene, corps, hull)) continue;
     const aBord = campOf(hull) === campOf(actor) && !actor.mountId && !actor.riderId && !stationTenue(combatants, actor, cat)?.posee;
     for (const poste of hull.postes) if (!(poste.crewIds ?? []).includes(actor.id) && (!poste.station || aBord)) out.push({ hull, poste });
   }

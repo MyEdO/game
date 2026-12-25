@@ -35,6 +35,8 @@ import {
 import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import {
+  type DefenseMode,
+  type ModeDeDefenseArmee,
   defenseValue,
   defenseBaseValue,
   DEFENSE_LABEL,
@@ -48,6 +50,7 @@ import {
   armeDeLaParadeOuDeLaMain,
   armeDeMainPrincipale,
 } from '../engine/combat';
+import { seDeplace } from '../engine/coque';
 import { isInanimate, peutLancerLeTest, vivante } from '../engine/structures';
 import { estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
@@ -111,7 +114,7 @@ import { type Scene } from './monde/scene';
 import type { IdDIntimidation } from './designations';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { profilDuPorteur } from '../engine/statblock';
-import { fearsBy } from '../engine/skillCombatApps';
+import { combatSubstitute, fearsBy } from '../engine/skillCombatApps';
 import { valeurDuChefDeGuerre } from './monde/commandTeam';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { tileKey, type Pt } from './monde/path';
@@ -377,8 +380,8 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
   if (def.ciblage === 'surLaRoute') {
     if (!coque || !attelageComplet(battle, coque, cat)) return { motif: 'attelageIncomplet' };
     if (!entreeDe('vehicles', coque.creatureId, cat)?.choc && issuesDesEffets(maneuverEffects(def)).some((ops) => ops.some((o) => o.op === 'grantFreeAttack' && o.weapon === 'choc'))) return { motif: 'vehiculeSansChoc' };
-    if (!coque.conduite?.allure) return { motif: 'vehiculeALArret' };
-    if (coque.conduite.avanceAuRound === battle.round) return { motif: 'vehiculeDejaAvance' };
+    if (!seDeplace(coque)) return { motif: 'vehiculeALArret' };
+    if (coque.conduite?.avanceAuRound === battle.round) return { motif: 'vehiculeDejaAvance' };
   }
   return def.mouvement ? refusSansMouvementIntact(scene, battle, c, cat) : null;
 }
@@ -397,7 +400,7 @@ export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: M
   const aObjet = (o: GameOp): boolean => (auVehicule.has(o) ? !!coque && !opSansObjet(coque, o, { catalogue: cat }) : !opSansObjet(c, o, { catalogue: cat }))
     && (o.op !== 'beginPsych' || o.cible === undefined || battle.combatants.some((f) => !isOutOfAction(f, cat) && vise(cibleDeRef(o.cible!), sourceCombattant(f), 'appartenance', c, cat)));
   const attele = !!coque && attelageComplet(battle, coque, cat);
-  const lancee = !!coque?.conduite?.allure, fermee = vehiculeHorsDUsage(coque, cat) || !!etatQuiFerme(coque, cat);
+  const lancee = seDeplace(coque), fermee = vehiculeHorsDUsage(coque, cat) || !!etatQuiFerme(coque, cat);
   const seConduit = (ops: readonly GameOp[]): boolean => {
     const conduites = ops.filter(seConduitPar);
     return !conduites.length || fermee || (attele && conduites.some((o) => (o.op === 'conduire' && (o.virage || o.allure || o.ecart || (lancee && o.arret)))
@@ -1009,12 +1012,23 @@ function openManeuverDefenseCascade(
 
 /** Le défenseur choisit sa meilleure réaction : Parade (Corps à corps) ou Esquive (Agilité + avances,
  *  pénalité d'Encombrement incluse) — la plus haute valeur ; l'Esquive seule quand il ne pare pas
- *  (`esquiveSeule`). Vit ICI (feuille) : SOURCE UNIQUE, importée par combatFlow/rollFlowSpecs sans cycle. */
-export function bestDefenseMode(defender: Combatant, cat: Catalogue = catalogueDuProcessus()): 'parade' | 'esquive' {
-  if (sansEsquive(defender)) return 'parade';
-  if (esquiveSeule(defender, cat)) return 'esquive';
-  return defenseValue(defender, 'esquive', undefined, undefined, cat) > defenseValue(defender, 'parade', undefined, undefined, cat) ? 'esquive' : 'parade';
+ *  (`esquiveSeule`). Avec `combatants`, la Compétence que lui ouvre sa station d'un véhicule en marche
+ *  (`substitutDeLaStation`) quand elle vaut mieux. EDOC 07 l.314. Vit ICI (feuille) : SOURCE UNIQUE, importée par
+ *  combatFlow/rollFlowSpecs sans cycle. */
+export function bestDefenseMode(defender: Combatant, cat?: Catalogue): 'parade' | 'esquive';
+export function bestDefenseMode(defender: Combatant, cat: Catalogue, combatants: readonly Combatant[]): DefenseMode;
+export function bestDefenseMode(defender: Combatant, cat: Catalogue = catalogueDuProcessus(), combatants: readonly Combatant[] = []): DefenseMode {
+  if (esquiveSeule(defender, cat)) return sansEsquive(defender) ? 'parade' : 'esquive';
+  const valeur = (mode: ModeDeDefenseArmee) => defenseValue(defender, mode, undefined, undefined, cat);
+  const mode = !sansEsquive(defender) && valeur('esquive') > valeur('parade') ? 'esquive' : 'parade';
+  const station = substitutDeLaStation(defender, combatants, cat);
+  return station && station.value > valeur(mode) ? 'social' : mode;
 }
+
+/** La Compétence en laquelle la station que `defender` tient d'un véhicule en marche lui permet de se défendre
+ *  (`combatSubstitute`), sa valeur jointe. EDOC 07 l.314 */
+const substitutDeLaStation = (defender: Combatant, combatants: readonly Combatant[], cat: Catalogue): ReturnType<typeof combatSubstitute> =>
+  combatSubstitute(defender, null, 'defense', cat, vehiculeDeBord(combatants, defender, cat));
 
 /** La Compétence en laquelle `defender` défend la Melee Attack de `attacker` qui le feinte : celle du Talent de
  *  `attacker` (`feinteDe`), quand `attacker` a le Momentum et `defender` non ; `undefined` sinon. CRB 021 l.262 */
@@ -1042,9 +1056,12 @@ const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<PendingDefe
 
 /** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
  *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions
- *  (`reactionsDeMelee`). CRB 021 l.262 ; CRB 021 l.63 */
-export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue): Pick<PendingDefense, 'mode' | 'modes' | 'substituteSkillId' | 'feinte'> =>
-  (feinte ? { mode: 'social', substituteSkillId: feinte.id, feinte: true } : { mode: bestDefenseMode(defender, cat), ...reactionsDeMelee(defender, cat) });
+ *  (`reactionsDeMelee`) et celle de sa station parmi `combatants`. CRB 021 l.262 ; CRB 021 l.63 ; EDOC 07 l.314 */
+export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue, combatants: readonly Combatant[]): Pick<PendingDefense, 'mode' | 'modes' | 'substituteSkillId' | 'feinte'> => {
+  if (feinte) return { mode: 'social', substituteSkillId: feinte.id, feinte: true };
+  const mode = bestDefenseMode(defender, cat, combatants);
+  return { mode, ...(mode === 'social' ? { substituteSkillId: substitutDeLaStation(defender, combatants, cat)?.skillId } : {}), ...reactionsDeMelee(defender, cat) };
+};
 
 // ---------------------------------------------------------------------------
 // Manœuvres de TALENT liées à l'Avantage (Battement / Distraire) — LDB 10 / AA

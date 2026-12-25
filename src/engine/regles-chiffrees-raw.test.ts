@@ -36,7 +36,10 @@ const LIVRE: Required<TableDuCoeur> = {
     'solde-impayee': { mod: -20, ref: 'ADE II 08 l.56' },
   },
   viser: { viser: { mod: 20, ref: 'LDB 14 l.52-86' } },
-  'viser-une-localisation': { localisation: { mod: -20, ref: 'LDB 14 l.52-86' } },
+  'viser-une-localisation': {
+    localisation: { mod: -20, ref: 'LDB 14 l.52-86' },
+    'vehicule-en-marche': { mod: -20, ref: 'EDOC 07 l.314 ; SWC 05 l.49' },
+  },
   'superiorite-numerique': {
     'deux-contre-un': { mod: 20, seuil: 2, ref: 'LDB 14 l.110' },
     'trois-contre-un': { mod: 40, seuil: 3, ref: 'LDB 14 l.110' },
@@ -156,7 +159,10 @@ const CRB: TableDuCoeur = {
     extreme: { mod: -2, echelle: 'dr', plafond: 3, ref: 'CRB 036 l.158' },
   },
   viser: { viser: { mod: 1, echelle: 'dr', ref: 'CRB 036 l.160' } },
-  'viser-une-localisation': { localisation: { mod: -2, echelle: 'dr', ref: 'CRB 036 l.179' } },
+  'viser-une-localisation': {
+    localisation: { mod: -2, echelle: 'dr', ref: 'CRB 036 l.179' },
+    'vehicule-en-marche': { mod: -2, echelle: 'dr', ref: 'EDOC 07 l.314 ; CRB 036 l.179' },
+  },
   'superiorite-numerique': {
     'deux-contre-un': { mod: 1, echelle: 'dr', seuil: 2, ref: 'CRB 036 l.167' },
     encercle: { mod: 2, echelle: 'dr', ref: 'CRB 036 l.167' },
@@ -274,6 +280,10 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
   saut: {
     'avec-elan': { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.76' },
     'sans-elan': { skill: 'athletisme', difficulty: 'intermediaire', ref: 'LDB 15 l.76' },
+  },
+  'sauter-en-marche': {
+    'meme-allure': { skill: 'athletisme', difficulty: 'intermediaire', ref: 'EDOC 07 l.328' },
+    'allure-differente': { skill: 'athletisme', difficulty: 'difficile', ref: 'EDOC 07 l.330' },
   },
   fuite: { 'touche-en-fuyant': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 15 l.66' } },
   'calme-d-approche': {

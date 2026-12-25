@@ -10,6 +10,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant, Weapon } from '../engine/types';
 import { porteurParId } from './monde/combatants';
+import { vehiculeDeBord } from './monde/shipPostes';
 import { avantageDiffere, coupDApresLElan, spendableAdvantage } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
 import { defenseSubOf, parryWeaponOf } from './rollFlowSpecs';
@@ -86,8 +87,8 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   if (!attaquant || !defenseur) return null;
   const cat = catalogueDu(s);
   const jete = !!pd.result;
-  // LDB 09 l.207, l.287 ; CRB 021 l.262
-  const substitut = pd.feinte && pd.substituteSkillId ? { skillId: pd.substituteSkillId } : pd.weapon.type === 'melee' ? combatSubstitute(defenseur, attaquant, 'defense', cat) : null;
+  // LDB 09 l.207, l.287 ; CRB 021 l.262 ; EDOC 07 l.314
+  const substitut = pd.feinte && pd.substituteSkillId ? { skillId: pd.substituteSkillId } : pd.weapon.type === 'melee' ? combatSubstitute(defenseur, attaquant, 'defense', cat, vehiculeDeBord(s.battle?.combatants ?? [], defenseur, cat)) : null;
   const social = substitut ? { skillId: substitut.skillId, libelle: refLabel('skills', { id: substitut.skillId }, undefined, cat) } : null;
   const armesDeParade = defenseur.weapons.filter((w) => !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd, cat);

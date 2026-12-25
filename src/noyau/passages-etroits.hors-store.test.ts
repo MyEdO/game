@@ -164,7 +164,7 @@ describe('se battre dans un passage (LSS 38 l.17, l.23, l.27)', () => {
     const { banc, de } = ouvrir('.gg.', mk('a', 1, { weapons: [LANCE] }), mk('d', 2, { kind: 'ennemi', ...VIF }), mk('t', 3, { kind: 'ennemi', ...VIF }), mk('x', 2, { kind: 'ennemi', ...VIF, talents: [{ talentId: 'aguerri-du-banc', times: 1 }] }));
     const clos = (w: Weapon) => attackModifiers(de('a'), de('d'), w, { kind: 'melee', env: attackEnv(banc.getState, de('a'), de('d'), w).env }, CAT).mods.filter((m) => m.ref?.id === 'espace-clos').map((m) => 'value' in m && m.value);
     expect([clos(LANCE), clos(EPEE)]).toEqual([[-20], []]);
-    const defense = (id: string) => { const { mode, modes } = defenseDeMelee(de(id), undefined, CAT); return [mode, modes]; };
+    const defense = (id: string) => { const { mode, modes } = defenseDeMelee(de(id), undefined, CAT, []); return [mode, modes]; };
     expect([defense('d'), defense('t'), defense('x')]).toEqual([['parade', ['parade']], ['esquive', undefined], ['esquive', undefined]]);
   });
 

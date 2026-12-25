@@ -292,12 +292,18 @@
     "source": {
       "book": "livre-de-base",
       "page": 161,
-      "note": "LDB 14, Tableau des Difficultés de Combat"
+      "note": "LDB 14, Tableau des Difficultés de Combat ; EDOC 07 l.314 ; SWC 05 l.49"
     },
     "rangees": [
       {
         "id": "localisation",
         "label": "Localisation visée",
+        "palier": "difficile",
+        "famille": "circonstance"
+      },
+      {
+        "id": "vehicule-en-marche",
+        "label": "Véhicule en marche",
         "palier": "difficile",
         "famille": "circonstance"
       }
@@ -330,6 +336,12 @@
           {
             "id": "localisation",
             "label": "Localisation visée",
+            "dr": -2,
+            "famille": "circonstance"
+          },
+          {
+            "id": "vehicule-en-marche",
+            "label": "Véhicule en marche",
             "dr": -2,
             "famille": "circonstance"
           }
@@ -13322,5 +13334,63 @@
         "dr": -4
       }
     ]
+  },
+  {
+    "id": "sauter-en-marche",
+    "type": "regles",
+    "label": "Sauter en marche",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 29,
+      "note": "EDOC 07 l.326-330"
+    },
+    "maison": "Deux véhicules vont à la même allure quand leurs vitesses tombent dans la même bande du tableau des chars : le livre ne chiffre pas la correspondance. Quitter un véhicule en marche se joue au même Test que le rejoindre depuis l’arrêt, avec la même chute : le livre ne traite que la montée.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "on-ne-s-arrete-pas",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f97ce2062a82d8e1"
+        }
+      ]
+    },
+    "tests": [
+      {
+        "id": "meme-allure",
+        "label": "Sauter à bord à la même allure",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 29,
+          "note": "EDOC 07 l.328"
+        },
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "allure-differente",
+        "label": "Sauter en marche",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 29,
+          "note": "EDOC 07 l.330"
+        },
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "difficile"
+        }
+      }
+    ],
+    "chuteDuSautManque": 2
   }
 ]

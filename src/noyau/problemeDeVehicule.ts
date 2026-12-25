@@ -9,7 +9,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { hasCondition, isOutOfAction, retirerLEtat } from '../engine/conditions';
-import { isVehicle } from '../engine/coque';
+import { isVehicle, seDeplace } from '../engine/coque';
 import type { FlowTestNode } from '../engine/flowCore';
 import { entreeDeConsequencePerdue, entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -165,7 +165,7 @@ function subirLaRangee(get: Get, set: Set, coque: Combatant, combatants: readonl
 export function subirUnProbleme(get: Get, set: Set, unit: Combatant, op: Extract<GameOp, { op: 'subirUnProbleme' }>): boolean {
   const { battle, catalogue: cat } = get();
   const coque = battle && (isVehicle(unit) ? unit : vehiculeDeBord(battle.combatants, unit, cat));
-  if (!coque || vehiculeHorsDUsage(coque, cat) || (op.nonMaitrise && !coque.conduite?.allure)) return false;
+  if (!coque || vehiculeHorsDUsage(coque, cat) || (op.nonMaitrise && !seDeplace(coque))) return false;
   const avant = comptePorteursDeSuite(get());
   if (op.id) enfilerAuJournal(get, set, subirLaRangee(get, set, coque, battle.combatants, op.id.id, op.nonMaitrise), coque.id);
   else pushStep(set, (index) => tableStep({
@@ -184,7 +184,7 @@ export const auPasEnCombat = (coque: Pick<Combatant, 'conduite'>, cat: Catalogue
 function eprouverLaConduite(get: Get, set: Set, { coqueId }: Extract<Cloture, { verbe: 'eprouverLaConduite' }>): void {
   const { battle, catalogue: cat } = get();
   const coque = battle && inBattleId(battle, coqueId);
-  if (!battle || battle.over || !coque?.conduite?.allure) return;
+  if (!battle || battle.over || !coque || !seDeplace(coque)) return;
   const audience = gensDuVehicule(battle.combatants, coque).filter((c) => !isOutOfAction(c, cat));
   emitCombatEvent('onVehiculeBrise', { get, set, battle, audience, triggerCtx: { victim: coque }, sink: (e, porteur) => enfilerAuJournal(get, set, [e], (porteur ?? coque).id) });
   journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
