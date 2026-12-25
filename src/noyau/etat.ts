@@ -88,7 +88,7 @@ import type {
 import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
 import type { PendingCouncil } from './shipCrew';
-import type { Scene, VictoryCondition } from './monde/scene';
+import type { Scene, SceneDeLaPartie, VictoryCondition } from './monde/scene';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { Pt } from './monde/path';
 import type { HostJet } from './slotsDeJet';
@@ -875,7 +875,7 @@ export interface EtatDeJeu {
   sitesVisites: Record<import('../lib/idDeLieu').IdDeLieu, EtatDuSite>;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;
-  scene: Scene | null;
+  scene: SceneDeLaPartie | null;
   mode: 'exploration' | 'battle';
   /** Groupe anéanti HORS COMBAT (invariant `checkPartyWiped`) → écran de défaite (CampaignView). */
   partyWiped: boolean;

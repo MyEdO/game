@@ -430,10 +430,6 @@ export interface Scene {
    *  superposées (ponts, passerelles, étages) : on marche DESSUS et DESSOUS. Le franchissement vertical
    *  s'auto-dérive du delta de hauteur entre voisines (`surfaceLink`) — aucun escalier explicite. */
   layers: Layer[];
-  /** Les sols changés en jeu (`poserLesSols`) et les couches nues qu'ils couvrent ; absent, `layers` est nu. */
-  solsPoses?: { couches: Layer[]; poses: SolPose[] };
-  /** Les bâtiments changés de place en jeu, dans l'ordre (`deplacerLeBatiment`) ; absent, aucun. */
-  batimentsDeplaces?: BatimentDeplace[];
   /** Murs sur ARÊTES de case (cloisons fines entre deux cases adjacentes) — bloquent le passage sans
    *  occuper de tuile, contrairement au terrain `mur`. Forme canonique : `side:'N'` = arête entre (x,y)
    *  et (x,y-1) ; `side:'E'` = arête entre (x,y) et (x+1,y). `door` = arête franchissable (porte). */
@@ -444,8 +440,6 @@ export interface Scene {
    *  n'est assis ; `{}` explicite dit la même chose, et se distingue de l'absence à la CAPTURE de
    *  mutation (un effacement complet ne doit pas ressusciter l'assise authorée). */
   seatAssignments?: SeatAssignments;
-  /** Les zones que le jeu y a posées hors combat ou qu'un combat y a laissées (`zonesEnJeu`) ; jamais un document. #6255 */
-  zonesPosees?: BattleZone[];
   /** Corps architecturaux authorés : volumes, façades et toitures intentionnels. */
   architecture?: ArchitectureBody[];
   /** Emprises bâties : volumes clos et polygonaux, voisins des corps de l'architecture, qu'on ne parcourt pas. */
@@ -482,6 +476,16 @@ export interface Scene {
   couvre?: string[];
   /** Groupes que porte le lieu (ids de `groups.json`), source psychologique de la scène (`etiquetteDeScene`). #3045 */
   groups?: string[];
+}
+
+/** La scène que joue la partie : le document et ce que le jeu y change, gardé par ses mutations (`SceneMutation`). */
+export interface SceneDeLaPartie extends Scene {
+  /** Les sols changés en jeu (`poserLesSols`) et les couches nues qu'ils couvrent ; absent, `layers` est nu. */
+  solsPoses?: { couches: Layer[]; poses: SolPose[] };
+  /** Les bâtiments changés de place en jeu, dans l'ordre (`deplacerLeBatiment`) ; absent, aucun. */
+  batimentsDeplaces?: BatimentDeplace[];
+  /** Les zones que le jeu y a posées hors combat ou qu'un combat y a laissées (`zonesEnJeu`). #6255 */
+  zonesPosees?: BattleZone[];
 }
 
 /** Les champs de la scène que lisent ses audits d'auteur spatiaux — défauts de plan (`scenePlanDefects`) et pièces
@@ -573,7 +577,7 @@ export function enrolledEntityIds(scene: Scene): Set<string> {
 /** La scène sans les entités `ids` ni les références de ses rencontres à leurs membres : chacune perd son membre, le
  *  membre qui la chevauchait sa monture (`ridesEntityId`), et la rencontre dont elle était la cible de l'objectif
  *  (`victoryCondition.targetId`) cet objectif. PURE. MyEdO/game#5632 */
-export function sansLesEntites(scene: Scene, ids: ReadonlySet<string>): Scene {
+export function sansLesEntites<S extends Scene>(scene: S, ids: ReadonlySet<string>): S {
   const encounters = scene.encounters.map((e) => {
     const members = (e.members ?? []).filter((m) => !ids.has(m.entityId.id));
     if (members.length === (e.members ?? []).length) return e;
@@ -596,8 +600,8 @@ export function startOf(scene: Scene): Pt | null {
 }
 
 /** `scene` aux sols `poses`, la dernière pose d'une case l'emportant pour son terrain, les élévations s'ajoutant ; sans pose, ses
- *  couches nues, à l'identique. Seule écriture de `Scene.solsPoses`. PUR. */
-export function poserLesSols<S extends Pick<Scene, 'dimensions' | 'layers' | 'solsPoses'>>(scene: S, poses: readonly SolPose[]): S {
+ *  couches nues, à l'identique. Seule écriture de `SceneDeLaPartie.solsPoses`. PUR. */
+export function poserLesSols<S extends Pick<SceneDeLaPartie, 'dimensions' | 'layers' | 'solsPoses'>>(scene: S, poses: readonly SolPose[]): S {
   const { solsPoses, ...nue } = scene;
   const couches = solsPoses?.couches ?? scene.layers;
   if (!poses.length) return solsPoses ? { ...nue, layers: couches } as S : scene;

@@ -29,7 +29,7 @@ import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique';
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
 import { tickRound, type Duration } from '../../engine/duration';
-import { isDescriptiveZone, poserLesSols, type Scene, type SolPose, type ZoneArea, type SceneEffectZone } from './scene';
+import { isDescriptiveZone, poserLesSols, type Scene, type SceneDeLaPartie, type SolPose, type ZoneArea, type SceneEffectZone } from './scene';
 import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { isOutOfAction } from '../../engine/conditions';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
@@ -397,11 +397,11 @@ export function sceneZoneTiles(zone: SceneEffectZone): Pt[] {
 }
 
 /** Les zones en jeu : celles du combat, sinon celles que la scène garde posées. SEUL lecteur des zones. #6255 */
-export const zonesEnJeu = (s: { battle?: { zones?: BattleZone[] } | null; scene?: Pick<Scene, 'zonesPosees'> | null }): BattleZone[] =>
+export const zonesEnJeu = (s: { battle?: { zones?: BattleZone[] } | null; scene?: Pick<SceneDeLaPartie, 'zonesPosees'> | null }): BattleZone[] =>
   s.battle?.zones ?? s.scene?.zonesPosees ?? [];
 
 /** `scene` aux zones posées `zones` ; elle-même quand rien ne change. */
-export function avecLesZonesPosees(scene: Scene, zones: BattleZone[]): Scene {
+export function avecLesZonesPosees(scene: SceneDeLaPartie, zones: BattleZone[]): SceneDeLaPartie {
   if (!zones.length && !scene.zonesPosees) return scene;
   const { zonesPosees: _, ...nue } = scene;
   return zones.length ? { ...nue, zonesPosees: zones } : nue;
@@ -601,7 +601,7 @@ export const solPose = ({ terrain, hauteurM }: NonNullable<BattleZone['sol']>, t
 });
 
 /** `scene` aux sols que tiennent les zones `zones`, ceux d'aucune zone gardés ; la même scène si rien ne change. PUR. */
-export function solsDesZones<S extends Pick<Scene, 'dimensions' | 'layers' | 'solsPoses'>>(scene: S, zones: readonly BattleZone[] | undefined): S {
+export function solsDesZones<S extends Pick<SceneDeLaPartie, 'dimensions' | 'layers' | 'solsPoses'>>(scene: S, zones: readonly BattleZone[] | undefined): S {
   const posees = scene.solsPoses?.poses ?? [];
   const poses = [...posees.filter((p) => p.zone === undefined), ...(zones ?? []).flatMap((z) => (z.sol ? [solPose(z.sol, z.tiles, z.id)] : []))];
   return memeJsonCanonique(posees, poses) ? scene : poserLesSols(scene, poses);

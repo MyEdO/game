@@ -30,6 +30,16 @@ import { ouSeTient } from './worldMap';
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
 export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'> & Partial<Pick<EtatDeJeu, 'facing'>>;
 
+/** La case où se tient `c` : la sienne en combat ; hors combat, celle de sa scène pour un PNJ, celle du groupe pour qui y va,
+ *  aucune pour un héros placé ailleurs, ni pour sa bête. */
+export const caseDuCorps = (s: EtatDuLieu, c: Combatant): Pt | undefined => {
+  if (s.battle) return caseDuRegard(s, c);
+  const enScene = s.scene?.entities.find((e) => e.id === c.id);
+  if (enScene) return { ...enScene.pos, z: enScene.z };
+  const placee = placeDuHeros(s, s.possessions?.find((p) => p.uid === c.id)?.ownerId ?? c.id);
+  return (placee?.ou ?? 'groupe') === 'groupe' ? caseDuRegard(s, c) : undefined;
+};
+
 /** Le monde (`conditionCtxDe`) et le lieu de chaque corps, lus sur l'état que rend `get`. L'éclairage est celui de la
  *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps. LDB 16 l.54-56 ;
  *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 04 l.367 ; VDM 12 l.147
@@ -37,14 +47,6 @@ export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'batt
 export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt }) => FaitsDuLieu } {
   const adversaires = (s: EtatDuLieu, c: Combatant): Combatant[] =>
     (s.battle && c.pos ? s.battle.combatants.filter((e) => campOf(e) !== campOf(c) && !isOutOfAction(e, catalogueDu(s)) && e.pos) : []);
-  // Hors combat, un héros placé hors du groupe n'est pas sur la scène, ni sa bête ; un PNJ s'y tient à sa case.
-  const caseDuCorps = (s: EtatDuLieu, c: Combatant): Pt | undefined => {
-    if (s.battle) return caseDuRegard(s, c);
-    const enScene = s.scene?.entities.find((e) => e.id === c.id);
-    if (enScene) return { ...enScene.pos, z: enScene.z };
-    const placee = placeDuHeros(s, s.possessions?.find((p) => p.uid === c.id)?.ownerId ?? c.id);
-    return (placee?.ou ?? 'groupe') === 'groupe' ? caseDuRegard(s, c) : undefined;
-  };
   return {
     get monde() { return conditionCtxDe(get()).monde; },
     duCorps: (c, visee) => ({

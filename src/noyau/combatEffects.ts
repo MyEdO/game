@@ -184,7 +184,7 @@ import {
 } from '../engine/tests';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { constaterDeces, restoreFortune } from '../engine/fortune';
-import { resoudreFlowTest } from '../engine/decisionDuTest';
+import { contexteDeQuiSOppose, resoudreFlowTest } from '../engine/decisionDuTest';
 import {
   acquisitionPsychoActive,
   traitsPsyPossedes,
@@ -285,7 +285,6 @@ import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { maxBy } from '../engine/pick';
 import { groupesDe } from '../engine/groups';
 import {
-  contexteDeQuiSOppose,
   issueDeLEtape,
   jouerLesFinsDEffet,
   opposedAttackerFreeze,

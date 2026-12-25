@@ -24,7 +24,7 @@ import { frapperAuBout, menerAuBout } from './combat/approche';
 import { voileDuLieu } from './meteoDuLieu';
 import { distanceDeCombat, losClear } from './monde/lineOfSight';
 import { poserLeGroupe } from './marcheDuGroupe';
-import { emptyScene, heightAt, type Scene, type SceneEffectZone } from './monde/scene';
+import { emptyScene, heightAt, type Scene, type SceneDeLaPartie, type SceneEffectZone } from './monde/scene';
 import { placerLeCouple } from './monde/spawn';
 import { discTiles, sceneZonesToBattle, zonesEnJeu, type BattleZone } from './monde/zones';
 import { surLOccupant } from './monde/zones.testkit';
@@ -56,7 +56,7 @@ function combat(zones: BattleZone[], ...tous: Combatant[]): Banc {
   return banc;
 }
 /** Le groupe en exploration, le mage à sa tête, en x = `x`. */
-function promenade(x: number, plus: { scene?: Partial<Scene>; party?: Combatant[] } = {}): Banc {
+function promenade(x: number, plus: { scene?: Partial<SceneDeLaPartie>; party?: Combatant[] } = {}): Banc {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), desFixes: true });
   banc.setState({ mode: 'exploration', scene: { ...SCENE(), ...plus.scene }, party: plus.party ?? [pion('mage', 'heros', x), pion('h', 'heros', x)], partyPos: { x, y: 5 }, battle: null, journal: [] });
   return banc;

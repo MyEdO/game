@@ -8,23 +8,24 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { severiteDuPorteur } from '../engine/critical';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { cibleDuTest, jeterLeDe, probabiliteDeReussite, relancer, seuilModule, type JetDeTest } from '../engine/tests';
-import { drDuPorteur, modulationDeLaFiche } from '../engine/apportsDeLaFiche';
+import { applyOps, type GameOp } from '../engine/ops';
+import { cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
+import { drDuPorteur, type JetDUneFiche } from '../engine/apportsDeLaFiche';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { imposerLesD100 } from './battleRng.testkit';
 import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { chancesDuJet } from './soldeDuJet';
 import { jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
-import { COND, drDesEffets, poserLEtat, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { COND, combatTestPenalty, drDesEffets, poserLEtat, stacks, testStatePenaltyParts } from '../engine/conditions';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { effectiveMovement, encumbrancePenalties } from '../engine/encumbrance';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { sansVoix, sonParvient } from '../engine/voix';
-import type { Combatant, ItemInstance } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type ItemInstance } from '../engine/types';
 import { applyAttackResult, castCommitZone } from './combatFlow';
-import { contexteDeQuiSOppose } from './combat/triggeredTest';
+import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
 import { draineEtapes } from './cascade.testkit';
 import { lancerLeGesteOffert } from './consumableFlow';
 import { actionDePlusOfferte } from './endTurnGuard';
@@ -56,8 +57,19 @@ function lancer(combat: ReturnType<typeof auCombat>, id: string, cible: string, 
   return combat;
 }
 const jet = <T extends JetDeTest['teste']>(porteur: string, teste: T, plus: Partial<JetDeTest> = {}): JetDeTest & { readonly teste: T } => ({ ...plus, porteur, teste });
-/** Le DR et le dé d'un Test à 50, le dé à 35. */
-const tester = (j: JetDeTest) => { const r = jeterLeDe(j, 35, cibleDuTest(50, 'intermediaire')); return [r.sl, r.roll]; };
+/** La cible à 50 de `c`, sous ce que ses effets donnent au Test `j`, comme la compose la ligne du jet. */
+const cibleDe = (c: Combatant, { teste, attaque, ...q }: JetDUneFiche) => {
+  const ctx = { ...q, skill: teste.skill?.id, attaque: attaque?.mode };
+  return cibleDuTest(50, 'intermediaire', combatTestPenalty(c, ctx, CAT), undefined, sommeDesModificateursDR(drDesEffets(c, ctx, CAT)));
+};
+/** Le DR et le dé du Test `j` de `c`, le dé à 35. */
+const tester = (c: Combatant, j: JetDUneFiche & JetDeTest) => { const r = jeterLeDe(j, 35, cibleDe(c, j)); return [r.sl, r.roll]; };
+/** Pose `op` sur `c`, comme un Sort de cinq Rounds nommé `label`. */
+const poser = (c: Combatant, op: object, label = 'fixture'): void => {
+  applyOps(c, [op as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, label, source: { kind: 'sort', id: 'alerte' }, sourceSpellId: `alerte-${label}`, defaultDurationRounds: 5 } as never);
+};
+/** Les effets de `c` qui n'attendent que le prochain Test. */
+const prochains = (c: Combatant): number => (c.activeEffects ?? []).filter((e) => e.passive?.some((p) => 'usage' in p && p.usage === 'prochain')).length;
 const LANGUE = { skill: { id: 'langue', spec: 'magick' } };
 
 /** Le Round suivant s'ouvre, les Tours de tous passés. */
@@ -181,72 +193,80 @@ describe('Les rangées « inutilisable » des Blessures critiques (LDB 18 l.110-
 });
 
 describe('Les ajouts au prochain Test (VDM 05 l.435, l.486 ; VDM 07)', () => {
-  it('Méthode essai-erreur : +2 DR au prochain Test de la Compétence, une fois, ses relances comprises', () => {
-    choisir(auCombat({ id: 'c', x: 3, kind: 'heros' }), 'methode-essai-erreur', 'c', 'competence/perception');
+  it('Méthode essai-erreur : +2 DR au prochain Test de la Compétence, une fois', () => {
+    const { qui } = choisir(auCombat({ id: 'c', x: 3, kind: 'heros' }), 'methode-essai-erreur', 'c', 'competence/perception');
     const perception = jet('c', { skill: { id: 'perception' } });
-    expect(tester(jet('c', { skill: { id: 'esquive' } }))).toEqual([2, 35]);
-    expect(tester(perception)).toEqual([4, 35]);
-    expect(relancer(() => tester(perception))).toEqual([4, 35]);
-    expect(tester(perception)).toEqual([2, 35]);
+    expect(tester(qui('c'), jet('c', { skill: { id: 'esquive' } }))).toEqual([2, 35]);
+    expect(tester(qui('c'), perception)).toEqual([4, 35]);
+    expect(tester(qui('c'), perception)).toEqual([2, 35]);
   });
 
   it('Réfraction prismatique : +1 DR à une seule Incantation du Domaine, sous 2 Rounds', () => {
-    expect(opsEcrites(sort('refraction-prismatique-de-habermas').effects, 'grantReverseToken')).toEqual([{ op: 'grantReverseToken', skill: { id: 'langue', spec: 'magick' }, contexte: 'incantation', domaines: ['$arg'], dr: 1, durationRounds: 2 }]);
+    expect(opsEcrites(sort('refraction-prismatique-de-habermas').effects, 'testMod')).toContainEqual(
+      { op: 'testMod', amount: 1, unite: 'dr', contexte: 'incantation', domains: ['$arg'], usage: 'prochain', durationRounds: 2 });
   });
 
-  it('le jeton d’un Domaine ne vaut qu’à une Incantation de ce Domaine', () => {
+  it('l’ajout d’un Domaine ne vaut qu’à une Incantation de ce Domaine', () => {
     const { qui } = auCombat({ id: 'c', x: 3 });
-    qui('l').activeEffects = [{ label: 'R', bonus: 0, duration: { scale: 'rounds', left: 2 }, reverseToken: { skill: { id: 'langue', spec: 'magick' }, contexte: 'incantation', domaines: ['feu'], dr: 1 } } as never];
-    expect(tester(jet('l', LANGUE, { contexte: 'incantation', domaine: 'mort' }))).toEqual([2, 35]);
-    expect(tester(jet('l', LANGUE))).toEqual([2, 35]);
-    expect(tester(jet('l', LANGUE, { contexte: 'incantation', domaine: 'feu' }))).toEqual([3, 35]);
-    expect(tester(jet('l', LANGUE, { contexte: 'incantation', domaine: 'feu' }))).toEqual([2, 35]);
+    poser(qui('l'), { op: 'testMod', amount: 1, unite: 'dr', contexte: 'incantation', domains: ['feu'], usage: 'prochain' });
+    expect(tester(qui('l'), jet('l', LANGUE, { contexte: 'incantation', domaine: 'mort' }))).toEqual([2, 35]);
+    expect(tester(qui('l'), jet('l', LANGUE))).toEqual([2, 35]);
+    expect(tester(qui('l'), jet('l', LANGUE, { contexte: 'incantation', domaine: 'feu' }))).toEqual([3, 35]);
+    expect(tester(qui('l'), jet('l', LANGUE, { contexte: 'incantation', domaine: 'feu' }))).toEqual([2, 35]);
   });
 
-  it('Prémonition : ± 10 au dé du prochain Test choisi, un seul effet à la fois', () => {
+  it('Prémonition : ± 10 au prochain Test choisi, un seul effet à la fois', () => {
     const combat = lancer(auCombat({ id: 'c', x: 3 }), 'premonition', 'l', 'lancer-moins/esquive');
-    expect(tester(jet('l', { skill: { id: 'esquive' } }))).toEqual([3, 25]);
-    expect(tester(jet('l', { skill: { id: 'esquive' } }))).toEqual([2, 35]);
+    expect(tester(combat.qui('l'), jet('l', { skill: { id: 'esquive' } }))).toEqual([3, 35]);
+    expect(tester(combat.qui('l'), jet('l', { skill: { id: 'esquive' } }))).toEqual([2, 35]);
     const plus = lancer(auCombat({ id: 'c', x: 3 }), 'premonition', 'l', 'lancer-plus/calme');
-    expect(tester(jet('l', { skill: { id: 'calme' } }))).toEqual([1, 45]);
-    expect(chancesDuJet(plus.banc.getState(), jet('l', { skill: { id: 'esquive' } }), cibleDuTest(50, 'intermediaire'))).toBe(0.5);
-    expect([combat, plus].map(({ qui }) => (qui('l').activeEffects ?? []).filter((e) => e.reverseToken).length)).toEqual([expect.any(Number), 1]);
+    const calme = jet('l', { skill: { id: 'calme' } });
+    expect(chancesDuJet(plus.banc.getState(), calme, cibleDe(plus.qui('l'), calme))).toBe(0.4);
+    expect(tester(plus.qui('l'), jet('l', { skill: { id: 'calme' } }))).toEqual([1, 35]);
+    expect([combat, plus].map(({ qui }) => prochains(qui('l')))).toEqual([0, 0]);
+    poser(plus.qui('l'), { op: 'testMod', amount: 10, skills: [{ id: 'calme' }], usage: 'prochain' }, 'premier');
+    poser(plus.qui('l'), { op: 'testMod', amount: -10, skills: [{ id: 'esquive' }], usage: 'prochain' }, 'second');
+    expect(prochains(plus.qui('l'))).toBe(1);
   });
 });
 
 describe('Ce que prend le prochain Test', () => {
-  const jeton = (dr: { dr?: number; de?: number }, plus: object = {}, id = 'esquive') => ({ label: id, bonus: 0, duration: { scale: 'permanent' }, reverseToken: { skill: { id }, ...dr, ...plus } }) as unknown as NonNullable<Combatant['activeEffects']>[number];
+  const ajout = (amount: number, plus: object = {}, id = 'esquive') => ({ op: 'testMod', amount, skills: [{ id }], usage: 'prochain', ...plus });
   const esquive = jet('l', { skill: { id: 'esquive' } });
 
-  it('l’effet d’un Test d’avant parti, l’Avantage consommé et l’effet gardé sont les bons', () => {
+  it('l’Avantage consommé et l’effet gardé sont les bons', () => {
     const { qui } = auCombat({ id: 'c', x: 3 });
-    qui('l').activeEffects = [jeton({ dr: 1 }, { entame: true }, 'calme'), jeton({}, { sens: 'avantage' }), jeton({ dr: 2 }, {}, 'perception')];
+    poser(qui('l'), { op: 'grantReverseToken', skill: { id: 'esquive' }, sens: 'avantage' }, 'avantage');
+    poser(qui('l'), ajout(2, { unite: 'dr' }, 'perception'), 'perception');
     expect(jeterLeDe(esquive, 53, cibleDuTest(50, 'intermediaire')).roll).toBe(35);
     expect(qui('l').activeEffects!.map((e) => e.label)).toEqual(['perception']);
   });
 
-  it('les chances annoncées comptent les points de d100 (Prémonition)', () => {
+  it('les chances annoncées comptent le prochain ajout, que lire ne prend pas', () => {
     const { banc, qui } = auCombat({ id: 'c', x: 3 });
-    qui('l').activeEffects = [jeton({ de: -10 })];
-    const cible = cibleDuTest(50, 'intermediaire');
-    expect(chancesDuJet(banc.getState(), esquive, cible)).toBe(0.6);
-    const m = modulationDeLaFiche(qui('l'), { teste: { skill: { id: 'esquive' } } }, cible, CAT)!;
-    expect([probabiliteDeReussite(cible, undefined, CAT, m), seuilModule(cible, m, undefined, CAT)]).toEqual([0.6, 60]);
+    poser(qui('l'), ajout(10));
+    const cible = cibleDe(qui('l'), esquive);
+    expect([chancesDuJet(banc.getState(), esquive, cible), chancesDuJet(banc.getState(), esquive, cible), prochains(qui('l'))]).toEqual([0.6, 0.6, 1]);
   });
 
   it('un Test forcé sans dé prend l’effet, une fois ; forcé après son dé, il n’en prend pas d’autre', () => {
     const { banc, qui } = auCombat({ id: 'c', x: 3 });
     Object.assign(qui('l'), { resilience: 5, resolve: 5 });
     const forcer = (lanceAvant: boolean) => {
-      qui('l').activeEffects = [jeton({ dr: 2 }, {}, 'calme')];
+      qui('l').activeEffects = [];
+      poser(qui('l'), ajout(2, { unite: 'dr' }, 'calme'));
       runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'calme' }, difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW, EMPTY_FLOW), undefined);
-      if (lanceAvant) { imposerLesD100(99); banc.getState().jetLancer('test'); }
+      if (lanceAvant) {
+        imposerLesD100(99);
+        banc.getState().jetLancer('test');
+        poser(qui('l'), ajout(2, { unite: 'dr' }, 'calme'), 'suivant');
+      }
       banc.getState().jetForcerLaReussite('test');
       const t = banc.getState().pendingTest!;
       banc.getState().jetValider('test');
-      return [t.success, qui('l').activeEffects!.map((e) => !!e.reverseToken?.entame)];
+      return [t.success, qui('l').activeEffects!.map((e) => e.label)];
     };
-    expect([forcer(false), forcer(true)]).toEqual([[true, [true]], [true, [true]]]);
+    expect([forcer(false), forcer(true)]).toEqual([[true, []], [true, ['suivant']]]);
   });
 });
 
@@ -433,7 +453,7 @@ describe('Les clauses sous un choix', () => {
     const sons = (['c>l', 'c>loin', 'loin>c'] as const).filter((p) => { const [de, vers] = p.split('>'); return sonParvient(qui(de), qui(vers)); });
     expect(sons).toEqual([]);
     expect(sansVoix(qui('c'), CAT)).toBeNull();
-    const magie = (id: string) => drDuPorteur(qui(id), { teste: LANGUE, contexte: 'incantation' }, false, {}, CAT).toute.map((l) => [l.dr, l.ref?.id]);
+    const magie = (id: string) => [...drDesEffets(qui(id), { skill: 'langue', contexte: 'incantation' }, CAT), ...drDuPorteur(qui(id), { teste: LANGUE, contexte: 'incantation' }, false, {}, CAT).toute].map((l) => [l.dr, l.ref?.id]);
     expect([magie('l'), magie('c'), magie('loin')]).toEqual([[[-3, 'silence']], [[-3, 'silence']], []]);
   });
 

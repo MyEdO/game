@@ -1238,17 +1238,16 @@ const effetDuTest = (e: ActiveEffect, ctx: PorteeDuTest, cat: Catalogue): boolea
 
 /** Les modificateurs de DR que les effets GLOBAUX (`testModDR` sans Caractéristique ni main) et les passifs de `c` hors du
  *  pool des États (`testMod { unite: 'dr' }`) donnent au Test `ctx`, retenus ensemble sous leurs pools (`retenirParPool`),
- *  puis rendus à leur voie : ceux d'un pool et ceux d'un seul usage passent par celle des effets quand l'un d'eux se juge
- *  sur l'autre partie, que seule la ligne du jet connaît, ou s'éteint à son dé (`parLaLigne`). LDB 46 l.119 ; LDB 40 l.19 */
+ *  puis rendus à leur voie : ceux d'un pool et ceux d'un seul usage passent par celle des effets, que la ligne du jet
+ *  compose avant son dé, seule à connaître l'autre partie et seule à garder ce que ce dé éteint. LDB 46 l.119 ; LDB 40 l.19 */
 function drRetenus(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () => readonly string[]): Record<'effets' | 'passifs', LigneDeDR[]> {
-  const parLaLigne = effetsAgissants(c).some((e) => e.testModGroupes !== undefined || e.passive?.some((o) => o.op === 'testMod' && (o.quand !== undefined || o.groupes !== undefined || o.usage !== undefined)));
   const retenus = retenirParPool([
     ...effetsAgissants(c).flatMap((e) => (e.testModDR && e.testModChar == null && e.testModHand == null && effetDuTest(e, ctx, cat)
       ? [{ voie: 'effets' as const, label: e.label, value: e.testModDR, ref: effectRef(e), pool: effectPool(e, cat) }] : [])),
     ...drDeCesPassifs(c, passifsAvecLesTraits(c, cat), ctx, milieux, cat).map((m) => {
       const { label, value, ref } = passivePartLine(m, montantDuTestMod(m), cat);
       const pool = poolDeNonCumul(m.src, cat);
-      return { voie: parLaLigne && (pool !== undefined || (m.op.op === 'testMod' && m.op.usage !== undefined)) ? 'effets' as const : 'passifs' as const, label, value, ref, pool };
+      return { voie: pool !== undefined || (m.op.op === 'testMod' && m.op.usage !== undefined) ? 'effets' as const : 'passifs' as const, label, value, ref, pool };
     }),
   ]);
   const voie = (v: 'effets' | 'passifs') => retenus.filter((l) => l.voie === v).map(({ label, value, ref }) => ({ label, dr: value, famille: 'jet' as const, ref }));

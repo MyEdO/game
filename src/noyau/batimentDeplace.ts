@@ -1,7 +1,7 @@
 /**
  * Un bâtiment d'arêtes changé de place en jeu : son corps d'architecture, ses tuiles et leurs hauteurs, ses murs, portes et
  * drapeaux, ses emprises, ses zones d'effet et de repos, et ce qui s'y trouve suivent un même décalage de cases ; le sol qu'il quitte et celui qu'il couvre
- * s'échangent. La scène garde ses déplacements (`Scene.batimentsDeplaces`), rejoués sur sa base au retour. VDM 08 l.403
+ * s'échangent. La scène garde ses déplacements (`SceneDeLaPartie.batimentsDeplaces`), rejoués sur sa base au retour. VDM 08 l.403
  */
 import { architectureBodySchema, sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { empriseSchema } from '../data/schemas/grammaire/bati';
@@ -10,7 +10,7 @@ import { structureFaceCells } from '../engine/structures';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { garanti } from '../lib/garanti';
 import {
-  collapsedTileKey, FABRIQUES_DE_CLE_D_ARETE, isWalkable, poserLesSols, type ArchitectureBody, type BatimentDeplace, type Layer, type Scene, type WallSeg,
+  collapsedTileKey, FABRIQUES_DE_CLE_D_ARETE, isWalkable, poserLesSols, type ArchitectureBody, type BatimentDeplace, type Layer, type Scene, type SceneDeLaPartie, type WallSeg,
 } from './monde/scene';
 import { porterLEntite } from './planDeNavire';
 import { bodyFootCells } from './sceneEdit';
@@ -65,7 +65,7 @@ function decalerLaCouche(couche: Layer, cases: readonly string[], w: number, dx:
 }
 
 /** `scene` où le bâtiment `deplacement.corps` a suivi son décalage, sans juger de sa place (`batimentTientEn`). PUR. */
-export function deplacerLeBatiment(scene: Scene, deplacement: BatimentDeplace, cat: Catalogue): Scene {
+export function deplacerLeBatiment(scene: SceneDeLaPartie, deplacement: BatimentDeplace, cat: Catalogue): SceneDeLaPartie {
   const { corps, dx, dy } = deplacement;
   const cases = casesDuBatiment(scene, corps);
   if (!cases.size || (!dx && !dy)) return scene;
@@ -100,5 +100,5 @@ export function deplacerLeBatiment(scene: Scene, deplacement: BatimentDeplace, c
     ...(scene.effectZones ? { effectZones: scene.effectZones.map((z) => (zone(z) ? porterLesCases(sceneSchema.shape.effectZones, [z], carte)[0] : z)) } : {}),
     flags: Object.fromEntries(Object.entries(scene.flags ?? {}).map(([k, v]) => [cles.get(k) ?? k, v])),
     batimentsDeplaces: [...(scene.batimentsDeplaces ?? []), deplacement],
-  } as Scene, solsPoses?.poses ?? []);
+  } as SceneDeLaPartie, solsPoses?.poses ?? []);
 }

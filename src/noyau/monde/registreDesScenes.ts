@@ -4,7 +4,7 @@
  * catalogue qui la fait entrer en jeu : ponts de ses navires posés et lisière semée (`sceneEnJeu`, #3686,
  * MyEdO/game#6459), dérivés à la lecture (`sceneDuRegistre`) ; une scène déjà en jeu n'y entre pas (#6523).
  */
-import type { Scene } from './scene';
+import type { Scene, SceneDeLaPartie } from './scene';
 import { sceneEnJeu, type SceneEnJeu } from '../lisiere';
 import { sceneDeLaMutation } from './sceneInstance';
 import { avecLesZonesPosees, solsDesZones, zoneEpuisee } from './zones';
@@ -43,7 +43,7 @@ export function sceneAuteurDuRegistre(id: string): Scene | undefined {
 /** La scène `id` telle que la partie `s` y entre : l'auteur du registre sous ce qu'elle y a changé (`sceneInstances`,
  *  `sceneDeLaMutation`), hors des zones échues depuis (`zoneEpuisee`) et de leurs sols ; `undefined` si aucun paquet ne l'a
  *  enregistrée. LDB 47 l.15 */
-export function sceneOuLOnEntre(s: Pick<Jeu, 'sceneInstances' | 'party' | 'gameTime'> & Partial<CatalogueDeLaPartie>, id: string): Scene | undefined {
+export function sceneOuLOnEntre(s: Pick<Jeu, 'sceneInstances' | 'party' | 'gameTime'> & Partial<CatalogueDeLaPartie>, id: string): SceneDeLaPartie | undefined {
   const auteur = sceneAuteurDuRegistre(id);
   const scene = auteur && sceneDeLaMutation(auteur, s.sceneInstances[id], s.party.length, catalogueDu(s));
   if (!scene?.zonesPosees) return scene;

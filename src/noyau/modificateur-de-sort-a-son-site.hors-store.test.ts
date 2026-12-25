@@ -206,7 +206,7 @@ describe('le bonus au choix de son porteur (PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF
     expect(fermeture()).toBe('nonOffert');
   });
 
-  it.each([['en pourcentage', AU_CHOIX, 2], ['en DR', { ...AU_CHOIX, amount: 3, unite: 'dr' }, 3]] as const)('joué %s, il s’annonce, compte au jet et à sa relance, et s’éteint', (_, op, dr) => {
+  it.each([['en pourcentage', AU_CHOIX, 2], ['en DR', { ...AU_CHOIX, amount: 3, unite: 'dr' }, 3]] as const)('joué %s, il s’annonce, s’éteint au dé, et compte à la relance', (_, op, dr) => {
     enScene();
     ouvrir();
     imposerLesD100(95, 95);
@@ -215,9 +215,10 @@ describe('le bonus au choix de son porteur (PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF
     enScene(op);
     ouvrir();
     s().jetJouerLeModificateur('test');
-    expect([effets('h1'), fermeture(), annonce().sources?.map((x) => x.sens)]).toEqual([0, 'dejaPris', ['modificateur']]);
+    expect([effets('h1'), fermeture(), annonce().sources?.map((x) => x.sens)]).toEqual([1, 'dejaPris', ['modificateur']]);
     imposerLesD100(95, 95);
     s().jetLancer('test');
+    expect(effets('h1')).toBe(0);
     expect(s().pendingTest!.sl! - nu).toBe(dr);
     s().jetRelancer('test');
     expect(s().pendingTest).toMatchObject({ roll: 95, sl: nu + dr });

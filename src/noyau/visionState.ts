@@ -5,7 +5,7 @@
  * rendu comme le noyau. L'EXPLORÉ par scène (`explored[sceneId]`, persistant) en est l'union, que la
  * transition du jeu accumule (`transitionDuJeu.ts`, `exploreAvec`).
  */
-import { Scene } from './monde/scene';
+import type { Scene, SceneDeLaPartie } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { Pt } from './monde/path';
 import {
@@ -48,7 +48,7 @@ import { effetsAgissants } from '../engine/suspension';
 /** Tranche d'état nécessaire au calcul de visibilité : ses champs sont les dépendances du mémo `vueDeLaScene`. */
 export interface VisionInput extends Pick<EtatDeJeu, 'travelPlan' | 'tourDeCampagne' | 'compagnieDuGroupe'> {
   catalogue?: Catalogue;
-  scene: Scene | null;
+  scene: SceneDeLaPartie | null;
   battle: (Pick<BattleState, 'zones'> & { combatants: Combatant[] }) | null;
   party?: Combatant[];
   meneurChoisi: EtatDeJeu['meneurChoisi'];

@@ -90,7 +90,7 @@ import {
   type LigneDeDR,
 } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { regleDeLEnjeu } from '../../data';
 import { prendreEpreuvesDuCumul } from '../../engine/trauma';
@@ -128,7 +128,7 @@ import {
   spellOps,
 } from '../../engine/flowCore';
 import { elanDuTestDeCombat, issuesSelonLaTaille, type ModLine } from '../../engine/combat';
-import { jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
+import { contexteDeQuiSOppose, jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { combatConditionCtx, reponseDeLaCible, runPureFlowLines } from './flowEval';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -600,12 +600,6 @@ export function figerLeJet(jeteur: Combatant, sujet: SujetContextualise, line: R
 export function sujetDeLOpposition(opp: NonNullable<FlowTest['opposed']>): SujetDuJet {
   return { skill: opp.attackerSkill, characteristic: opp.attacker };
 }
-
-/** Le contexte de qui s'oppose à un Test de `sujet`, selon ce que sollicite sa Compétence. VDM 04 l.428 */
-export const contexteDeQuiSOppose = ({ skill }: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): { contexte?: 'influence' } => {
-  const sollicite = entreeDe('skills', skill?.id, cat)?.sollicitation;
-  return sollicite === 'attrait' || sollicite === 'menace' ? { contexte: 'influence' } : {};
-};
 
 /**
  * LE CÔTÉ ATTAQUANT tel qu'il voyage dans le GEL d'un Test opposé : la STRUCTURE de son Test — sa

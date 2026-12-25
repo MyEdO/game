@@ -2507,8 +2507,7 @@ export type SensDuJeton = 'avantage' | 'desavantage';
  *  offerte au joueur (LDB 23 l.209/218) ; avec `sens`, c'est une source d'Avantage ou de Désavantage que la porte des
  *  jets applique d'office (CRB 024 l.50-54). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41).
  *  `sort` : il ne vaut qu'au Test de lancement de ce sort (Lustria 88 l.27). `competenceDeGain` : il ne vaut qu'aux Tests
- *  de la Compétence de gain du porteur (LSS 41 l.129). `competences` : qu'aux Tests de ces Compétences. `domaines` : qu'aux lancements de ces Domaines. `dr`, `de` : les DR et les
- *  points de d100 qu'il ajoute d'office au Test, puis il est `entame` : il sert aux seules relances de ce Test. VDM 05 l.435, l.486 ; VDM 07.
+ *  de la Compétence de gain du porteur (LSS 41 l.129).
  *  `cessible` : il sert aussi le Test d'un allié (Lustria 88 l.60). */
 export interface JetonDInversion extends SujetDuJet {
   /** CRB 038 l.181+185 */
@@ -2520,11 +2519,6 @@ export interface JetonDInversion extends SujetDuJet {
   entreDeuxAventures?: true;
   sort?: string;
   competenceDeGain?: true;
-  competences?: readonly string[];
-  domaines?: readonly string[];
-  dr?: number;
-  de?: number;
-  entame?: true;
   cessible?: true;
 }
 

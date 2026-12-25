@@ -10,7 +10,7 @@ import type { Flow } from '../engine/flowCore';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { coupSansJet } from '../engine/combat';
-import { COND, drPassifs, hasCondition, inattaquable, loseWounds, peutPrendrePourCible, stacks } from '../engine/conditions';
+import { COND, drDesEffets, hasCondition, inattaquable, loseWounds, peutPrendrePourCible, stacks } from '../engine/conditions';
 import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -536,7 +536,7 @@ describe('deux Sorts qui modifient en DR un même Test ne se cumulent pas (LDB 4
         idNeuf: g().forgerUnId, auteurId: null, label: id, source: { kind: 'sort', id }, sourceSpellId: id, defaultDurationRounds: 3, catalogue: CAT,
       });
     banc.setState(touchActors(g()));
-    expect(drPassifs(lu('lanceur'), { skill: 'calme' }, CAT).map((l) => l.dr).sort((x, y) => x - y)).toEqual([-3, 2]);
+    expect(drDesEffets(lu('lanceur'), { skill: 'calme' }, CAT).map((l) => l.dr).sort((x, y) => x - y)).toEqual([-3, 2]);
   });
 });
 
