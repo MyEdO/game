@@ -27,6 +27,7 @@ import {
   emplacementDArmure,
   emplacementDeCape,
   enTeteDuPorteur,
+  etatDeLaBarre,
   estEquipee,
   favorRequiredActivities,
   ficheDuPorteur,
@@ -93,6 +94,7 @@ import { parLibelle } from '../lib/ordre.mjs';
 import { listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { RESERVES } from './journal';
+import { raccourcisDeLaFiche } from './rapides';
 import {
   avecCout,
   boutonDeGeste,
@@ -199,9 +201,17 @@ export interface ZonesDeLaFiche {
    * nom nu, son contenant (`sous`). Ou la Faveur choisie (`faveur/<id>`) : le geste qui la rompt, sa `page` son
    * dessin, à qui elle est due (`sous`), sa nature et son solde. Ou le Contact choisi (`contact/<clé>`) : le bouton
    * « Compendium » de sa sorte (`renvoi`), sa `page` son dessin, son service, sa relation et son absence. Ou l'expert (`expert`) : le
-   * bouton « Compendium » de sa carrière (`renvoi`), sa `page` son dessin et son métier.
+   * bouton « Compendium » de sa carrière (`renvoi`), sa `page` son dessin et son métier. Ou
+   * l'emplacement rapide choisi (`raccourci/<rang>`) : le geste qui le vide, sa `page` son dessin, ce qu'il porte
+   * (`sous`) et les listes de ce qu'il peut porter, chaque valeur le geste qui l'y range.
    */
   'fiche.objet': Entite[];
+  /**
+   * les six emplacements rapides du héros, rang par rang (`raccourci/<rang>`), chacun le bouton qui l'ouvre au volet,
+   * pressé quand il l'est : le plein au nom et au dessin de ce qu'il porte, le libre sans dessin ; en combat, ceux de
+   * l'actif seul ; vide pour tout autre porteur.
+   */
+  'fiche.rapides': Bouton[];
 }
 
 /** Le bouton d'un geste de la fiche : il montre `fiche` (`null` : la ferme), pressé quand il la montre déjà. */
@@ -1096,7 +1106,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
 
 /** La chose ouverte de la fiche `f` (`FicheOuverte.objet`) : le dossier d'un bien, une Faveur due, la chose qui
  *  s'ouvre au volet (`volets`, `ouverture`), sinon la possession choisie en entité : son nom, au ton `reussite` quand elle est
- *  équipée ; son nombre, son argent, le contenant où elle est rangée et le sommeil de sa magie en puces ; le bouton qui ouvre le Compendium sur
+ *  équipée ; son nombre, son argent, le contenant où elle est rangée, chaque Sort qu'un grimoire contient et le sommeil de sa magie en puces ; le bouton qui ouvre le Compendium sur
  *  l'objet du catalogue qu'elle instancie ; sa page, son dessin, sa nature (`sous`) et ses faits (`fait/<k>`), ceux
  *  de sa fiche au Compendium (`codexLookupById`) ; comment l'armure faite pour un autre lui va (`essaiPour`) ; puis chacun de ses gestes
  *  (`gestesDeLObjet`), refusé avec sa raison : la porter ou l'ôter (et ce qui s'ôte avec elle), en ouvrir la visière, la tenir dans une main, l'utiliser, lancer le Sort qu'on y lit, y écrire un Sort, y verser une dose de poison, la nourrir chaque matin, libérer ce qu'elle retient, la ranger dans un
@@ -1124,6 +1134,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     ...[nombre(p.nombre)].map((n) => (n === null ? null : puce('nombre', n, null))),
     p.argent === null ? null : puce('argent', formatMoney(p.argent), null),
     p.contenant === null ? null : puce('contenant', t('ecran.objet.contenant', { contenant: p.contenant.nom }), null),
+    ...(p.etat?.sorte !== 'grimoire' ? [] : p.etat.sorts.length ? p.etat.sorts.map((x, i) => terme(puce(`sort/${i}`, x.libelle, null), x, cat)) : [puce('sorts', t('ecran.fiche.grimoireVierge'), null)]),
     p.dort && puce('dort', t('ecran.objet.dort'), p.dort.particularite),
     ...boutonDuRenvoi(p),
     g.emporte.length ? ligne('emporte', t('ecran.objet.emporte', { armures: listeEt(g.emporte.map((i) => itemLabel(i, cat))) })) : null,
@@ -1143,6 +1154,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     g.ecrire && listeDObjet('ecrire', t('ecran.objet.ecrire'), g.ecrire, cat),
     g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
     g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),
+    g.lier && listeDObjet('lier', t('ecran.objet.lier'), g.lier, cat),
     g.nourrir && boutonDeGeste('nourrir', t('ecran.objet.nourrir'), g.nourrir.geste, humanizeRefus(g.nourrir.refus, cat), g.nourrir.nourri),
     simple('liberer'),
     simple('sortir'),
@@ -1164,12 +1176,20 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
   }];
 }
 
+/** Le héros `id` dont les emplacements rapides se garnissent (`garnirLEmplacement`) : en combat, l'actif d'une barre
+ *  ouverte ; hors combat, tout héros placé (`placeDuHeros`). */
+function herosQuiSeGarnit(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
+  if (!etat.battle) return placeDuHeros(etat, id)?.heros;
+  const barre = etatDeLaBarre(etat);
+  return barre.forme === 'ouverte' && barre.active.id === id && placeDuHeros(etat, id) ? barre.active : undefined;
+}
+
 /** Les zones de la fiche `ouverte`, le statbloc de son porteur : sa tête, sa fermeture, son profil, chaque section
  *  non vide en entité (son bandeau pour nom), la source de son profil, la possession choisie ; vides sans fiche, sans
  *  son porteur, ou son porteur hors de vue (`porteurEnVue`). */
 export function zonesDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, ouverte: FicheOuverte | null): ZonesDeLaFiche {
   const f = ouverte && porteurEnVue(etat, ouverte.porteur) && ficheDuPorteur(etat, ouverte.porteur);
-  if (!ouverte || !f) return { 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [] };
+  if (!ouverte || !f) return { 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [], 'fiche.rapides': [] };
   const cat = catalogueDu(etat);
   const achats = achatsDuHeros(etat, f.id);
   const { ouvrir, volets } = ouverture(ouverte);
@@ -1178,6 +1198,9 @@ export function zonesDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, ouverte
   const porteur = teteDeLaFiche(etat, f, achats, ouvrir);
   const profil = profilOuvrable(f, achats, cat, ouvrir);
   const sections = sectionsDeLaFiche(etat, f, ouverte, achats, ouvrir);
+  const garni = herosQuiSeGarnit(etat, f.id);
+  const raccourcis = garni && raccourcisDeLaFiche(etat, garni, ouverte);
+  raccourcis?.volets.forEach((volet, id) => volets.set(id, volet));
   const pages: { [K in keyof typeof SECTIONS_DU_STATBLOC]?: Entite } = {
     attaques: pageDesAttaques(f, cat, ouvrir),
     possessions: pageDesPossessions(etat, f, sections.possessions.filter((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('possession/')), ouverte, ouvrir),
@@ -1190,5 +1213,6 @@ export function zonesDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, ouverte
       sections[k].length ? [{ ...entite(`section/${k}`, t(SECTIONS_DU_STATBLOC[k]), sections[k]), ...(pages[k] ? { page: pages[k] } : {}) }] : []),
     'fiche.source': f.source === null ? [] : [terme(puce('source', t('ecran.statbloc.source', { source: f.source.libelle }), null), f.source, cat)],
     'fiche.objet': objetDeLaFiche(etat, f, ouverte, volets),
+    'fiche.rapides': raccourcis?.cases ?? [],
   };
 }

@@ -441,6 +441,11 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       chemin.push(...marcheEnScene(etat(), c.resultats));
       recevoir(c.resultats);
     };
+    /** Joue le tour du monde, par à-coups ; le groupe en histoire en regagne sa scène. MyEdO/game#5982 ; MyEdO/game#7827 */
+    const jouerLeTour = function* (): Generator<void, void> {
+      enPlace = undefined;
+      poserLeCoup(yield* joueur.tourSuivant(panneau));
+    };
     /** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran
      *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */
     const jouerLAffaire = function* (): Generator<void, void> {
@@ -483,7 +488,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         }
         if (combatOuvert()) return;
         if (!visite && affaireEnAttente(etat())) return calculer(jouerLAffaire);
-        if (enHistoire() && commencee && !visite && !panneau && joueur.tourDu()) return calculer(resoudreLeTour);
+        if (enHistoire() && commencee && !visite && !panneau && joueur.tourDu()) return calculer(jouerLeTour);
         // En histoire, le groupe prend ce qu'on lui remet : la scène le dit, la fiche le passe d'un héros à l'autre.
         if (enHistoire() && !visite && !panneau && etat().pendingLoot) fermerLaFenetre();
         seTenirAuLieu();
@@ -497,8 +502,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     };
     /** Joue `agir`, un calcul long du tour, une fois peinte la carte qui l'annonce : par à-coups, entre lesquels la page
      *  reste vivante, d'une traite sans `Worker` (jsdom). MyEdO/game#7392 ; MyEdO/game#7689 */
-    const calculer = (agir: () => Iterator<void, void> | void) => {
-      let travail: Iterator<void, void> | void;
+    const calculer = (agir: () => Iterator<void, void>) => {
+      let travail: Iterator<void, void> | undefined;
       calculDu = true;
       if (section.getAttribute('aria-busy') !== 'true') rendre();
       const suivre = () => {
@@ -507,7 +512,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         calculDu = false;
         try {
           travail ??= agir();
-          do if (!travail || travail.next().done) suite = () => {};
+          do if (travail.next().done) suite = () => {};
           while (!suite && performance.now() < fin);
         } catch (e) {
           suite = () => { throw e; };
@@ -517,11 +522,6 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         setTimeout(suivre);
       };
       apresLaPeinture(suivre);
-    };
-    /** Joue le tour, d'où le groupe en histoire regagne sa scène. */
-    const resoudreLeTour = () => {
-      enPlace = undefined;
-      poserLeCoup(joueur.tourSuivant(panneau));
     };
     /** Mène le geste `geste` du joueur quand il a la main. */
     const prendre = (geste: () => void) => {
@@ -560,10 +560,10 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
      *  préparatifs, dont la validation repasse ici. MyEdO/game#7827 */
     const prendreLaRoute = (agir: () => void) => voile.passer(() => {
       ouvert = null;
-      prendre(() => calculer(() => {
+      prendre(() => calculer(function* () {
         voyageDepuis = journal.length;
         agir();
-        if (!etat().preparation) resoudreLeTour();
+        if (!etat().preparation) yield* jouerLeTour();
       }));
     });
     /** Mène le groupe vers le lieu `lieu`, sous le voile : dans sa ville sur-le-champ, ailleurs en prenant la route
@@ -681,7 +681,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       });
       const vers = cible.closest<HTMLElement>('[data-partir]:not([aria-disabled="true"], :disabled)')?.dataset.partir;
       if (vers) return sortir(vers);
-      if (cible.closest('[data-tour]')) return prendre(() => calculer(resoudreLeTour));
+      if (cible.closest('[data-tour]')) return prendre(() => calculer(jouerLeTour));
       if (cible.closest('[data-repartir]:enabled')) return tenter(repartir);
       if (cible.closest('[data-interlude]')) tenter(() => {
         if (fermerLeLieu) poserLeCoup(jouerLeJeu(o, fermerLeLieu, panneau));

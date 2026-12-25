@@ -26,7 +26,7 @@ const LIVRE_DE_SKEGGI = {
     id: 'servir-le-sterk', type: 'activities', label: 'Servir le sterk', icon: 'repos/chope', contexts: ['interlude'],
     source: { book: 'lustria', page: 41 }, maison: 'Le livre montre les thralls des jakkers sans dire qu’ils gagnent quoi que ce soit : deux couronnes d’or pour une semaine réussie, et une de plus par DR, sur les dix de la liberté.',
     enGeole: { seulement: true }, when: { kind: 'etablissements', sortes: ['maison-de-maitre'], min: 1 }, refus: { texte: 'Seul un thrall sert un maître.' }, temps: { activites: 1 },
-    flow: { kind: 'choix', invite: 'Se battre pour amuser le sterk plutôt que d’endurer ses corvées ?', oui: auService({ id: 'corps-a-corps', spec: 'bagarre' }), non: auService({ id: 'resistance' }) },
+    flow: { kind: 'choix', invite: 'Se battre pour amuser le sterk plutôt que d’endurer ses corvées ?', options: [{ id: 'combats', label: 'Se battre', flow: auService({ id: 'corps-a-corps', spec: 'bagarre' }) }, { id: 'corvees', label: 'Endurer les corvées', flow: auService({ id: 'resistance' }) }] },
     stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'deux couronnes d’or, et une par DR, à mettre de côté pour racheter sa liberté.' }, { genre: 'echec', titre: 'Échec', effet: 'une semaine de coups, et rien à mettre de côté.' }], stakeForm: 'descripteur',
   }],
 };

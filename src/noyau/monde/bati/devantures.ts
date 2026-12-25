@@ -378,15 +378,23 @@ export function devantures(atelier: AtelierDeBati): Devantures {
         }
       }
       if (niveaux) placer(ring);
+      const compose = ajouts.some((ajout) => ajout.type === 'porteDeFacade' || ajout.type === 'portail' || ajout.type === 'partiesDuChantier');
+      const toile = !ajouts.some((ajout) => ajout.type === 'auvent');
+      const travees = () => {
+        const count = Math.max(1, Math.round(len / 8.35)), span = len / count;
+        for (let k = 0; k < count; k++)
+          detail.bay(-len / 2 + span * (k + 0.5), span, story, floors, h, type, (abs(floor(X * 71 + Z * 547 + j * 113)) + k * 11) % 337, sansAuvent.has(j), toile, maison);
+      };
+      const story = niveaux ? maison.story : (h - 0.32) / floors;
       if (maison.ossatureBois) {
         if (!onglets && len > 2.74) detail.verge(len, comble.profil([u, v], [U, V]), h, color, seed, 0.46, maison.sansFenetres, true);
+        if (compose || maison.sansFenetres) continue;
+        if (baie.has(j)) travees();
+        else if (etroite.has(j)) detail.narrow(len, story, floors, h, seed + j, maison, !baie.size && j === Math.min(...etroite));
         continue;
       }
       // G1 : un côté composé ne garde que sa rive ; G1' : un côté à `auvent` n'a pas d'autre auvent (§ 3.5)
-      const compose = ajouts.some((ajout) => ajout.type === 'porteDeFacade' || ajout.type === 'portail' || ajout.type === 'partiesDuChantier');
-      const toile = !ajouts.some((ajout) => ajout.type === 'auvent');
       const O = 0x8a674e;
-      const story = niveaux ? maison.story : (h - 0.32) / floors;
       if (len <= 4.5 && floors > 1 && enRue) {
         if (etroite.has(j) && !compose && !maison.sansFenetres) detail.narrow(len, story, floors, h, seed + j, maison);
         continue;
@@ -396,9 +404,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
         militaire ? 0.46 : 0.823, maison.sansFenetres || maison.fenetresManuelles, militaire, maison.fenetres);
       if (compose) continue;
       if (len > 4.5 && floors > 1 && enRue && baie.has(j) && !maison.sansFenetres) {
-        const count = Math.max(1, Math.round(len / 8.35)), span = len / count;
-        for (let k = 0; k < count; k++)
-          detail.bay(-len / 2 + span * (k + 0.5), span, story, floors, h, type, (abs(floor(X * 71 + Z * 547 + j * 113)) + k * 11) % 337, sansAuvent.has(j), toile, maison);
+        travees();
         continue;
       }
       const longueur = (f: number) => niveaux ? placer(niveaux[f].anneau) : len;

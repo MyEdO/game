@@ -26,6 +26,7 @@ import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
 import type { FavorLevel } from './favor';
+import type { ConditionDeReddition } from './siegeDUnePlace';
 import type { Money, Status } from './money';
 import type { RaisonSansObjet } from './ops';
 import type { PeriodeDeDose } from './consumables';
@@ -329,6 +330,10 @@ export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer',
 /** Un but de campagne (`BUTS_DE_CAMPAGNE`). */
 export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
+/** Ce qui arrive à une place assiégée (`noyau/siegesDuTour.ts`) : ses routes fermées, ou rouvertes ; ses vivres épuisés ; sa garnison retenue `jours` jours, ou dispersée ; prête à se rendre ;
+ *  rendue ; la sommation de `par` refusée ; la maladie au camp de `par`, qui y perd `hommes`. AA 04 l.318-320 ; MyEdO/game#7708 */
+export type SuiteDUnSiege = { suite: 'liberee' | 'affamee' } | { suite: 'enfermee' | 'dispersee'; par: Designe } | { suite: 'retenue'; jours: number } | { suite: 'consent'; condition: ConditionDeReddition }
+  | { suite: 'rendue' | 'refus'; condition: ConditionDeReddition; par: Designe } | { suite: 'maladie'; par: Designe; hommes: number };
 /** Ce qu'il advient d'un accord, ou de sa proposition. MyEdO/game#7712 */
 export type SuiteDUnAccord = { suite: 'propose' | 'refuse' | 'conclu' | 'verse' | 'manque' | 'echu' | 'denonce' | 'trahi' } | { suite: 'fief'; lieu: Designe };
 
@@ -336,7 +341,7 @@ export type SuiteDUnAccord = { suite: 'propose' | 'refuse' | 'conclu' | 'verse' 
 type OuCommande = { lieu: Designe; poste: PosteDuLieu } | { compagnie: Designe };
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
  *  marche, `null` : elle tient ou travaille ; `travail` : elle travaille à son lieu, MyEdO/game#7147 ; `guet` : les deux bouts de la route qu'elle y guette, MyEdO/game#7467 ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
- *  tient (`OuDuFait`), sur une route à la minute de son croisement (`minute`, minute de jeu), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue ; `cause` : la règle qui l'a résumée sans combat, MyEdO/game#7010), la prise d'un lieu (`tenant` : la faction
+ *  tient (`OuDuFait`), sur une route (`idDeRoute`, son id, MyEdO/game#5982) à la minute de son croisement (`minute`, minute de jeu), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue ; `cause` : la règle qui l'a résumée sans combat, MyEdO/game#7010), la prise d'un lieu (`tenant` : la faction
  *  qui le tient après la prise), la mort d'un membre d'une compagnie (`heros`, tel que le jeu le nomme à sa naissance ; `cause` : celle de sa mort,
  *  `CauseDuDeces`, absente d'une mort qui n'en dit aucune, MyEdO/game#7129), la
  *  dissolution d'une compagnie sans membre vivant, où elle se tenait (`OuDuFait`), la levée d'une compagnie à son lieu, la
@@ -355,10 +360,10 @@ type OuCommande = { lieu: Designe; poste: PosteDuLieu } | { compagnie: Designe }
  *  `acte` (sa rangée de table) commis au lieu `lieu`, par la compagnie `auteur`, nommée s'il l'est au grand jour. MyEdO/game#7420.
  *  Le lieu `lieu` tenu qui rapporte à la compagnie `compagnie`. MyEdO/game#7431 */
 export type FaitDuTour = { numero: number } & (
-  | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; travail?: true; guet?: readonly [Designe, Designe]; but?: ButDeCampagne; cible?: Designe }
+  | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; travail?: true; assaut?: true; guet?: readonly [Designe, Designe]; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
   | { genre: 'arrivee'; compagnie: Designe; lieu: Designe; origine: number }
-  | ({ genre: 'rencontre'; rixe?: true; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { minute: number })))
+  | ({ genre: 'rencontre'; rixe?: true; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { idDeRoute: string; minute: number })))
   | ({ genre: 'issue'; vainqueurs: readonly Designe[] | null; origine: number; cause?: { entite: EffectSource & { kind: 'regle' } } } & OuDuFait)
   | { genre: 'prise'; lieu: Designe; tenant: Designe }
   | { genre: 'mort'; compagnie: Designe; heros: Designe; cause?: CauseDuDeces['genre'] }
@@ -436,6 +441,8 @@ export type FaitDuTour = { numero: number } & (
   /** Ce qui arrive au lieu `lieu` à des prisonniers de guerre : `nom`, absent : des hommes en nombre ; `par` : la compagnie qui les garde, absente : le
    *  lieu ; `montant` : leur rançon, en sous de cuivre (`noyau/prisonniers.ts`). MyEdO/game#7707 */
   | { genre: 'prisonniers'; sort: SortDesPrisonniers; lieu: Designe; hommes: number; nom?: string; par?: Designe; montant?: number }
+  /** Ce que le siège fait du lieu `lieu` (`SuiteDUnSiege`). MyEdO/game#7708 */
+  | ({ genre: 'siege-d-une-place'; lieu: Designe } & SuiteDUnSiege)
 );
 
 /** Ce qui arrive à des prisonniers de guerre : pris ; leur rançon demandée ; rachetés ; échangés ; enrôlés ; fidèles aux leurs ; relâchés ; évadés, faute de gardes ou de pain ;
@@ -648,7 +655,7 @@ export type RaisonDuRefus =
   | { motif: 'traitContraireAuFamilier'; trait: { id: string }; creature: { id: string } }
   | { motif: 'rituelBeteDejaLiee' | 'rituelBeteSansTrait'; animal: NomDeDonnee; trait: { id: string } }
   | { motif: 'rituelBeteSansHarmonie'; animal: NomDeDonnee; qui: NomDeDonnee }
-  | { motif: 'rituelNonAppris' | 'rituelNoFormula' | 'rituelNonJouable' | 'rituelEnCombat' | 'sortHorsCommande'; sort: { id: string } }
+  | { motif: 'rituelNonAppris' | 'rituelNoFormula' | 'rituelNonJouable' | 'rituelEnCombat' | 'sortHorsCommande' | 'sortDejaActif'; sort: { id: string } }
   | { motif: 'composantTropCher'; sort: { id: string }; cout: Money }
   | { motif: 'composantRequis'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'objetHorsDesHeros' | 'rienATransferer' | 'aucunPorteurColocalise' | 'quantiteNulle' | 'transfertNonRetenu' }
@@ -683,13 +690,14 @@ export type RaisonDuRefus =
       | 'noBattementTarget' | 'noCoupBas' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'noFreeWeaponAttack' | 'noLoadedPostes'
       | 'pasAMainsNues' | 'noMeleeSet' | 'noVisor' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
-      | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noFrenzy'
+      | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noFrenzy'
       | 'noIntimiderTarget' | 'noAimTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
       | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'esquiveInterdite' | 'aucunPassageBas' | 'accule' | 'aucunGouffre' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'actionDeLaMonturePrise' | 'montureASonTour' | 'approcheNonArmee'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
+  | { motif: 'detourneDeLaCible'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
   | { motif: 'binomeAuBouclier'; bouclier: NomDeDonnee; tientLeBouclier: boolean }
   | { motif: 'bordeeNoArc'; navire: NomDeDonnee; cote: FireArc }
@@ -723,6 +731,7 @@ export type RaisonDuRefus =
   | { motif: 'objetPrevuHorsDesPoches'; qui: NomDeDonnee; objet: NomDeDonnee }
   /** MSRC 04 l.81, l.85, l.89 */
   | { motif: 'preparationSansCompetence'; objet: NomDeDonnee; competence: RefDesignee }
+  | { motif: 'domaineNonPratique'; qui: NomDeDonnee; domaine: { id: string } }
   | { motif: 'preparationPerimee'; objet: NomDeDonnee; preparation: PreparationId }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }
@@ -805,7 +814,7 @@ export type RaisonDuRefus =
   | { motif: 'plafondDElan'; n: number }
   | { motif: 'magieDuTourClose' }
   | { motif: 'sortHorsDeLActionGratuite'; ni: number }
-  | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'blessuresHorsBornes' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'domaineNonOffert' | 'axeFerme' | 'aucunPasARendre'
+  | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'blessuresHorsBornes' | 'choixDeCiblesNonOffert' | 'optionDuSortNonOfferte' | 'capDePousseeNonOffert' | 'domaineNonOffert' | 'axeFerme' | 'aucunPasARendre'
       | 'surincantationEpuisee' | 'horsCranDOption' | 'sortNonLance' | 'aucunJetADecliner' | 'tousLesJetsFaits' }
   | { motif: 'conditionDOptionNonTenue'; condition: Condition }
   | { motif: 'poseEnDouble'; pose: 'zone' | 'chain' }
@@ -866,7 +875,7 @@ export type RaisonDuRefus =
   | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
   | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
-      | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
+      | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'devantLaPlace' | 'enfermee' | 'nAssiegePas' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
   /** Ce qui ferme un geste d'un héros au conseil d'une ville (`noyau/siegerEnVille.ts`). MyEdO/game#7769 */
   | { motif: 'sansConseil' | 'sansAffaire' | 'voixSansPrise' | 'voixAcquise' | 'voixHostile' | 'voixIncorruptible' | 'salleAcquise' | 'sansVoixAuConseil' | 'dejaAuConseil' | 'siegeFerme' | 'electionOuverte' | 'propositionRecente' }
   /** Ce qui ferme un geste sur un captif de guerre (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
@@ -876,6 +885,9 @@ export type RaisonDuRefus =
   /** Ce qui ferme un accord entre factions (`noyau/accords.ts`). MyEdO/game#7712 */
   | { motif: 'neTraitePas' | 'horsLaLoi' | 'dejaLies' | 'sertUnAutre' | 'tropFaible' | 'nulAMarier' | 'dejaEnPaix' | 'refusRecent' | 'dejaPropose' | 'sansProposition' | 'dejaBienVu' | 'sansAccord' | 'rienADevoir'
       | 'dejaVerse' | 'pasSonVassal' | 'tientDejaUnLieu' | 'vassalTropNeuf' | 'sansFiefARemettre' | 'mariageIndissoluble' | 'accordTropNeuf' | 'duEnRetard' | 'cadeauRecent' | 'ententeTropBasse' | 'dejaDesSiens' }
+  /** Ce qui ferme un geste du siège d'une place (`noyau/siegesDuTour.ts`). MyEdO/game#7708 */
+  | { motif: 'sansFactionQuiPrenne' | 'garnisonCommandee' | 'neFaitPasDePrisonniers' | 'sommationRecente' | 'placeLibre' | 'conditionRefusee' | 'placeAffamee' }
+  | { motif: 'placeFermee'; lieu: NomDeDonnee }
   | { motif: 'statutTropBas'; statut: Status }
   | { motif: 'siegeDUneAutreClasse'; classes: readonly string[] }
   | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' | 'travailAuLieu' | 'lieuOuvert' | 'habitantsCalmes' | 'dejaIndemnises' }
@@ -1004,6 +1016,10 @@ export type EntreeDuJournal = HabitCommun & (
    *  `bloqueLaVue`, une zone qui coupe les Lignes de vue. LDB 47 l.15, l.28 ; LDB 85 l.329 */
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'posee'; rounds: number; bloqueLaVue?: true }
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'dissipee' }
+  /** La chute d'une zone qui attendait. LDB 48 l.137 */
+  | { sorte: 'zone'; zone: SourceDuFait; issue: 'tombee' }
+  /** Le déplacement d'une zone, `null` : sur place. VDM 02 l.79-97 ; LDB 48 l.137 */
+  | { sorte: 'zone'; zone: SourceDuFait; issue: 'deplacee'; deplacement: { cap: Dir8; metres: number } | null }
   /** Le geste `geste` que joue `acteur`, `null` : le groupe. */
   | { sorte: 'geste'; acteur: Designe | null; geste: GesteJoue }
   | { sorte: 'etapeDuSort'; etape: EtapeDuSort }

@@ -9,7 +9,6 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
-import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { redigerLEntree } from '../hote/journal';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -20,7 +19,6 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
-import { draineCascade } from './cascade.testkit';
 import { effectifDeLaCompagnie } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
 import { t } from '../i18n';
@@ -41,6 +39,7 @@ import {
   poserSous,
   sceneDu,
 } from './tourDeCampagne.testkit';
+import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 
 const REGLE = { kind: 'regle', id: 'escarmouche-hors-scene' } as const;
 const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
@@ -68,8 +67,8 @@ function partie(jeuOuvert: JeuOuvert, cadence: 'auto' | 'manuel' = 'auto', party
     if ('puissance' in jet.teste) jets.push({ cible: resultat.target, dr: resultat.sl });
     precedent?.(jet, resultat, origine);
   });
-  const moduleur: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible) => {
-    const rendu = moduleur?.(jet, roll, cible);
+  const moduleur: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible, origine) => {
+    const rendu = moduleur?.(jet, roll, cible, origine);
     if ('puissance' in jet.teste) modules.push(rendu);
     return rendu;
   });
@@ -110,8 +109,8 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
     try {
       const { g, l } = deuxCampsAuLieu(o);
       const avant = destins(o, [g, l]);
-      auSiege(o, 'resoudreLeTour');
-      draineCascade(() => o.partie.etat());
+      resoudreAuSiege(o);
+      draineLeTour(o);
       const etat = o.partie.etat();
       expect(etat.battle, 'aucun combat').toBeNull();
       expect(etat.tourDeCampagne!.rencontres, 'la rencontre rendue').toEqual([]);
@@ -149,7 +148,7 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
     const { o, jets, fermer } = partie(JOUEES);
     try {
       const { g, l } = deuxCampsAuLieu(o);
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       expect(o.partie.etat().tourDeCampagne).toMatchObject({ numero: 1, rencontres: [{ lieu: { lieu: LIEUX[3] }, camps: [[g], [l]] }] });
       expect(jets, 'aucun Test de Puissance').toEqual([]);
     } finally {
@@ -163,7 +162,7 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
       const g = poserSous(o, 'Guilde', ['g1', 'g2'], LIEUX[3], GUILDE, undefined);
       const l = poserSous(o, 'Ligue', ['l1'], LIEUX[3], LIGUE, undefined);
       for (const id of [g, l]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       expect(o.partie.etat().pendingCascade, 'aucune fenêtre').toBeNull();
       expect(jets, 'aucun dé').toEqual([]);
       expect(issues(o), 'la guilde l’emporte').toMatchObject([{ vainqueurs: [{ id: g }], cause: { entite: REGLE } }]);
@@ -181,7 +180,7 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
       const g = poserSous(o, 'Guilde', ['g1'], A, GUILDE, undefined);
       for (const id of [groupe, g]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
       o.partie.etat().ouvrirLeLieu();
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       expect(o.partie.etat().tourDeCampagne!.rencontres, 'la rencontre du groupe attend son combat').toMatchObject([{ lieu: { lieu: A } }]);
       expect(jets).toEqual([]);
     } finally {
@@ -196,8 +195,8 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
       const l = poserSous(o, 'Ligue', ['l1', 'l2', 'l3'], B, LIGUE, undefined);
       expect(ordonnerAuSiege(o, g, { verbe: 'deplacer', route: 'route-0', vers: { lieu: B }, mode: 'pied' }).issue).toBe('appliquee');
       expect(ordonnerAuSiege(o, l, { verbe: 'deplacer', route: 'route-0', vers: { lieu: A }, mode: 'pied' }).issue).toBe('appliquee');
-      auSiege(o, 'resoudreLeTour');
-      draineCascade(() => o.partie.etat());
+      resoudreAuSiege(o);
+      draineLeTour(o);
       expect(jets.slice(0, 2).map((j) => j.cible), 'le Round de la rencontre en chemin, force égale').toEqual([50, 50]);
       const [fait, ...suivantes] = issues(o);
       expect(fait, 'l’issue sur la route, la règle pour cause').toMatchObject({ route: [{ id: A }, { id: B }], cause: { entite: REGLE } });
@@ -230,8 +229,8 @@ function deuxRencontresALaSuite(cadence: 'auto' | 'manuel'): void {
     const d = deuxCampsAuLieu(o, LIEUX[3], 'd');
     const e = deuxCampsAuLieu(o, E, 'e');
     const avant = destins(o, [d.g, d.l, e.g, e.l]);
-    auSiege(o, 'resoudreLeTour');
-    draineCascade(() => o.partie.etat());
+    resoudreAuSiege(o);
+    draineLeTour(o);
     expect(o.partie.etat().tourDeCampagne, 'les deux rencontres rendues, le tour clos').toMatchObject({ numero: 2, rencontres: [] });
     expect(jets, 'deux Tests par rencontre').toHaveLength(4);
     const [dg, dl, eg, el] = jets;

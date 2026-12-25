@@ -39,6 +39,7 @@ import {
   possessionLaOuEstLeGroupe,
   reserveSoumiseALEntretien,
 } from './compagnies';
+import { lieuAffame } from './etatsDesLieux';
 import { tenantDe } from '../engine/factions';
 import { refuserGeste } from './refusVisible';
 import { refusDuMontant } from './bourseFlow';
@@ -315,7 +316,7 @@ export function installerLeReserviste(get: Get, set: Set, membreIds: readonly st
 /** Le logement de la compagnie `id` au lieu `lieu` : le premier établissement qui la nourrit
  *  (`nourritLaCompagnie`), sinon le premier établissement d'hébergement déclaré du lieu
  *  (`placeServices`, sans la scène du lieu) ouvert à elle (`refusDuService`), sinon, à un lieu habité (`estHabite`), le
- *  lieu lui-même, son gîte et son couvert (`nuitDuLogement`) ; `undefined` : aucun. LDB 57 l.36 ; MyEdO/game#6083 */
+ *  lieu lui-même, son gîte et son couvert (`nuitDuLogement`), hors de qui l'assiège (`Compagnie.assiege`) et d'un lieu affamé (`lieuAffame`) ; `undefined` : aucun. LDB 57 l.36 ; MyEdO/game#6083 */
 export function logementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id: IdDeCompagnie): RefDeLieu | undefined {
   const compagnie = garanti(compagnieParId(s, id), id, 'compagnie à loger');
   const desSiens = (lieu.services ?? []).find((svc) => nourritLaCompagnie(s, compagnie, { lieu: lieu.id, etablissement: svc.id }, svc));
@@ -323,7 +324,7 @@ export function logementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id:
   const hebergement = placeServices(lieu, undefined, s.catalogue)
     .find((svc): svc is ServiceDHebergement & { id: IdDEtablissement } => svc.category === 'auberge' && refusDuService(s, svc, id) === null);
   if (hebergement) return { lieu: lieu.id, etablissement: hebergement.id };
-  return estHabite(s.worldMap, lieu, s.catalogue) ? { lieu: lieu.id } : undefined;
+  return estHabite(s.worldMap, lieu, s.catalogue) && compagnie.assiege === undefined && !lieuAffame(s, lieu.id) ? { lieu: lieu.id } : undefined;
 }
 
 /** La compagnie pilotée `id` loge chacun de ses membres vivants nommés par `membres` (absent : tous) au logement du lieu

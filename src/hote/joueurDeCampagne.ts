@@ -31,7 +31,16 @@ import {
 } from '../noyau/index';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PanneauDeLHote } from './elements';
-import { jouerLeJeu, jouerLeResultat, lignesSuivantes, refusDesResultats, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
+import { jouerLAppel } from './geste';
+import {
+  jouerLeJeu,
+  jouerLeResultat,
+  lignesSuivantes,
+  refusDesResultats,
+  resultatParReprise,
+  type CoupJoue,
+  type PartieDeLHote,
+} from './jouerLeJeu';
 import { brouillonDuHerosPret, type HerosPret } from './debutDePartie';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type RencontreClose } from './rencontre';
@@ -92,7 +101,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
    *  (`rencontreParReprise`), puis rend le coup du monde. MyEdO/game#7689 */
   function* rencontreSansJoueur(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
     const { resultat } = yield* rencontreDuMonde(o, campagne.contenu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }));
-    return jouerLeResultat(o, resultat, panneau);
+    return yield* resultatParReprise(o, resultat, panneau);
   }
   const nomDeLEspece = (id: string) => entreeDe('species', id, etat().catalogue)?.label ?? id;
   return {
@@ -175,16 +184,16 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
     semaine: (panneau: PanneauDeLHote) => jouer([{ type: 'interlude', weeks: 1 }], panneau),
     /** Le tour se déroule-t-il de lui-même (`tourADerouler`), rien n'attendant le joueur. MyEdO/game#7827 */
     tourDu: () => tourADerouler(etat()) && !etat().battle && !fenetreDuJeu(etat()),
-    /** Résout le tour de campagne (`gesteDeResoudreLeTour`) de l'écran du lieu du groupe, ses fenêtres laissées au joueur ; lève son
-     *  refus. MyEdO/game#7024 */
-    tourSuivant(panneau: PanneauDeLHote): CoupJoue {
+    /** Résout le tour de campagne (`gesteDeResoudreLeTour`) de l'écran du lieu du groupe, ses fenêtres laissées au joueur, et cède
+     *  à chaque reprise de l'horloge (`resultatParReprise`) ; lève son refus. MyEdO/game#7024 ; MyEdO/game#5982 */
+    *tourSuivant(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
       if (lieuDuGroupe(etat()) && !etat().lieuOuvert) {
         const ouverture = jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, panneau);
         if (refusDesResultats(o, ouverture.resultats)) return ouverture;
       }
       const { geste, refus } = gesteDeResoudreLeTour(etat());
       if (refus) throw new Error(humanizeRefus(refus, etat().catalogue));
-      return jouerLeJeu(o, { type: geste.verbe, args: [...geste.args] }, panneau);
+      return yield* resultatParReprise(o, jouerLAppel(o.partie, { type: geste.verbe, args: [...geste.args] }), panneau);
     },
     /** Joue les fenêtres de cascade qu'aucun siège humain ne tient à la table `t`, le monde ou une visite (`surfaceDesEtapes` :
      *  l'étape au curseur, au bilan toutes), jusqu'à la première autre fenêtre ou au repos, jamais en combat ; un coup vide

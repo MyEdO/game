@@ -34,7 +34,7 @@ const opsSur = (on, ops) => ({ kind: 'effet', effet: { type: 'ops', on, ops } })
 const narratif = (text) => ({ op: 'narrative', text });
 const OPPOSITION_GARDEE = { characteristic: 'force-mentale', garde: ADVERSAIRE };
 
-const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, metersFormula: 100, de: 'option' } }];
+const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, formule: 100, de: 'option' } }];
 const charmeDe = (mod) => opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod, durationHours: { bonusOf: 'force-mentale' } }]);
 
 /** Champs que la migration réécrit, par Sort : la forme d'APRÈS. Tout autre champ reste tel quel. */
@@ -60,20 +60,23 @@ const APRES = {
       { op: 'ap', amount: 4 },
       { op: 'moveScale', num: 1, den: 2 },
       { op: 'noBreath' },
-      narratif('Chair de pierre : La cible affectée peut se déplacer et combattre, mais ne peut pas parler'),
+      { op: 'sansVoix' },
     ])] },
   },
   'charme-changeant': {
     maison: RETICENT,
     opposed: OPPOSITION_GARDEE,
     effects: { kind: 'sequence', etapes: [{
-      kind: 'choix', invite: 'Augmenter ou réduire le charme de la cible (Sociabilité de + ou − 10)',
-      oui: { kind: 'choix', invite: 'Augmenter le charme (+10 de Sociabilité) ; sinon le réduire (−10)', oui: charmeDe(10), non: charmeDe(-10) },
-      non: {
-        kind: 'choix', invite: 'La cible semble être morte ; sinon elle devient méconnaissable',
-        oui: opsSur('target', [narratif('Charme changeant : La cible semble être morte, même avec un examen minutieux. Ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler.')]),
-        non: opsSur('target', [narratif('Charme changeant : La cible devient méconnaissable pour les personnes qui la connaissaient. Si elle souhaite qu\'on la reconnaisse, les personnages ciblés peuvent lancer des Tests de **Force Mentale**.')]),
-      },
+      kind: 'choix', invite: 'Comment changer la cible ?',
+      options: [
+        { id: 'charme', label: 'Augmenter son charme (+10 de Sociabilité)', flow: charmeDe(10) },
+        { id: 'laideur', label: 'Réduire son charme (−10 de Sociabilité)', flow: charmeDe(-10) },
+        { id: 'mort', label: 'Elle semble être morte', flow: opsSur('target', [
+          narratif('Charme changeant : La cible semble être morte, même avec un examen minutieux.'), { op: 'sansVoix' }, { op: 'moveScale', num: 0, den: 1 }, { op: 'loseTurn' },
+          { op: 'effetsDeclenches', effects: [{ trigger: 'onRoundStart', on: 'soi', flow: opsSur('target', [{ op: 'loseTurn' }]) }] },
+        ]) },
+        { id: 'meconnaissable', label: 'Elle devient méconnaissable', flow: opsSur('target', [narratif('Charme changeant : La cible devient méconnaissable pour les personnes qui la connaissaient. Si elle souhaite qu\'on la reconnaisse, les personnages ciblés peuvent lancer des Tests de **Force Mentale**.')]) },
+      ],
     }] },
   },
   'ailes-grises': {

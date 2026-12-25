@@ -46,6 +46,7 @@ import { TABLES as shipwreck } from './shipwreck';
 import { TABLES as roundHooks } from './combat/roundHooks';
 import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
 import { TABLES as turnHooks } from './combat/turnHooks';
+import { TABLES as vortex } from './combat/vortex';
 import { TABLES as agonie } from './combat/agonie';
 import { TABLES as cibleAcquise } from './cibleAcquise';
 import { TABLES as hitModifiers } from './combat/hitModifiers';
@@ -85,6 +86,7 @@ import { TABLES as horloge } from './horloge';
 import { TABLES as siegerEnVille } from './siegerEnVille';
 import { TABLES as chefs } from './chefs';
 import { TABLES as accords } from './accords';
+import { TABLES as siegesDuTour } from './siegesDuTour';
 import { TABLES as sortDesCaptifs } from './sortDesCaptifs';
 import { TABLES as tourDeCampagne } from './tourDeCampagne';
 import { TABLES as interactionsDExploration } from './interactionsDExploration';
@@ -201,6 +203,7 @@ function assembler() {
     siegerEnVille.appliers,
     chefs.appliers,
     accords.appliers,
+    siegesDuTour.appliers,
     sortDesCaptifs.appliers,
     tourDeCampagne.appliers,
     trainDeVie.appliers,
@@ -213,6 +216,7 @@ function assembler() {
     turnHooks.appliers,
     usureDArmure.appliers,
     ventVariable.appliers,
+    vortex.appliers,
   );
   const clotures = disjointes('clotures',
     combatEffects.clotures,
@@ -240,6 +244,7 @@ function assembler() {
     rituelFlow.clotures,
     seaVoyageFlow.clotures,
     sites.clotures,
+    siegesDuTour.clotures,
     sortDesCaptifs.clotures,
     testsDeScene.clotures,
     tourDeCampagne.clotures,

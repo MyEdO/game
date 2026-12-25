@@ -38,8 +38,8 @@ import {
   type PreparationId,
 } from '../grammaire/valeurs';
 import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
+import { ARG_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import {
-  ARG_TEMPLATE,
   flowHasFreeAttack,
   flowHasTest,
   litLArgumentDeLInstance,

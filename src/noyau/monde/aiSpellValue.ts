@@ -43,6 +43,8 @@ import {
 import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
 import { armeSousLaConsequence, effectiveWeaponDamage, supplementDeLaFrappe } from '../../engine/weaponDamage';
 import { degatsDuProjectile, missileDamage, sortDesVoisins, toucheParLIncantation } from '../../engine/magic';
+import { garanti } from '../../lib/garanti';
+import { maxBy } from '../../engine/pick';
 import { overcastSourceOf } from '../../engine/overcast';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
 import {
@@ -55,9 +57,12 @@ import {
   applyOps,
 } from '../../engine/ops';
 import {
+  caracDuCombattant,
+  quantiteParDR,
   slBonus,
-  valeurAuxDes,
   type DrsDuCtx,
+  valeurAuxDes,
+  valeurSansTirage,
 } from '../../engine/formule';
 import {
   totalDuDe,
@@ -81,10 +86,13 @@ import {
   EMPTY_FLOW,
   evalCondition,
   reecrireFlow,
-  spellEffectOps,
   spellOps,
   type Flow,
+  type NoeudDeRepartition,
+  spellEffectOps,
   issuesDuFlow,
+  optionDOffice,
+  repartitionHorsDuLancer,
   walkFlow,
   type BrancheOuverte,
   type FlowTest,
@@ -95,7 +103,11 @@ import {
 import { dieuDuLancement } from '../../engine/grimoire';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
-import { combatConditionCtx, projectileFrappe } from '../combat/flowEval';
+import {
+  combatConditionCtx,
+  optionsAdmises,
+  projectileFrappe,
+} from '../combat/flowEval';
 import {
   detruireLObjetVise,
   objetsDeMetal,
@@ -128,6 +140,7 @@ import { RefIrresoluble, spawnEnemy } from './spawn';
 import { sourceSansDe } from '../rollSeam';
 
 type SpellData = EntreeDuDataset<'spells'>;
+type FlowDeSort = Flow<unknown>;
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 
 /** DR moyen prudent injecté dans l'espérance d'une touche (l'espérance d'un DR ≥ 0 sur une réussite). */
@@ -236,7 +249,7 @@ export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalo
   /** La scène du combat, où se mesurent les adversaires qu'une manœuvre désigne. HEPG 30 */
   scene?: Scene | null }
 /** Les DR que lisent les échelles sous `ctx`. */
-const drsAttendus = ({ drDOption = MED_DR, catalogue }: Pick<OpEvalCtx, 'drDOption' | 'catalogue'>): DrsDesOps => ({ ...drsMedians(catalogueDu({ catalogue })), drDOption });
+export const drsAttendus = ({ drDOption = MED_DR, catalogue }: Pick<OpEvalCtx, 'drDOption' | 'catalogue'>): DrsDesOps => ({ ...drsMedians(catalogueDu({ catalogue })), drDOption });
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
 export interface SpellEvalCtx extends OpEvalCtx { landProb: number }
 /** Qui un Projectile atteint au-delà de sa cible : les autres combattants de sa Zone, la cible du rebond suivant depuis
@@ -320,15 +333,15 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
 export const blessuresAttendues = (ops: readonly GameOp[], sujet: Combatant, cat: Catalogue): number =>
   ops.reduce((n, op) => n + damageOpOutput(op, sujet, sujet, cat, drsMedians(cat)), 0);
 
-/** Les ops « à la cible » du sort ; s'il tue ou suspend la mort, celles seules que ses Conditions ouvrent contre `cible`. LDB 42 l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.93, l.107 ; CRB 071 l.139 */
-function opsSurLaCible(caster: Combatant, cible: Combatant, spell: SpellData, cat: Catalogue): GameOp[] {
-  const ops = spellOps(spell.effects, 'target');
-  if (!spell.effects || !ops.some((o) => o.op === 'kill' || o.op === 'deathWard')) return ops;
-  return spellOps(reecrireFlow(spell.effects, brancheOuverte(combatConditionCtx(cible, { caster, catalogue: cat }), cat)), 'target');
+/** Les ops « à la cible » des effets `effets` d'un sort ; s'il tue ou suspend la mort, celles seules que ses Conditions ouvrent contre `cible`. LDB 42 l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.93, l.107 ; CRB 071 l.139 */
+function opsSurLaCible(caster: Combatant, cible: Combatant, effets: FlowDeSort | undefined, cat: Catalogue): GameOp[] {
+  const ops = spellOps(effets, 'target');
+  if (!effets || !ops.some((o) => o.op === 'kill' || o.op === 'deathWard')) return ops;
+  return spellOps(reecrireFlow(effets, brancheOuverte(combatConditionCtx(cible, { caster, catalogue: cat }), cat)), 'target');
 }
 
 /** La branche qu'ouvre `cc` à un `si`, tout autre nœud tel quel. */
-const brancheOuverte = (cc: ConditionCtx, cat: Catalogue) => (f: Flow): Flow =>
+const brancheOuverte = (cc: ConditionCtx, cat: Catalogue) => (f: FlowDeSort): FlowDeSort =>
   f.kind === 'si' ? (evalCondition(f.condition, cc, cat) ? f.alors : f.sinon ?? EMPTY_FLOW) : f;
 
 /** Ce que l'attribut du Dieu Sombre qui sert `spell` (`gods.json › effects`) fait à `cible` qui n'y résiste pas. CRB 074 */
@@ -359,7 +372,8 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
  * HORS `on:caster` (effets du lanceur, pas un mal à la cible) et hors escompte de réussite (l'appelant ×landProb).
  */
 export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), drDOption: number = MED_DR): number {
-  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption, catalogue: cat })) + harmOfOps(caster, target, opsSurLaCible(caster, target, spell, cat), cat, undefined, drDOption);
+  const { effects } = sortDecide(caster, spell, [target], { refEnemy: null, horizon: 1, catalogue: cat, drDOption });
+  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption, catalogue: cat })) + harmOfOps(caster, target, opsSurLaCible(caster, target, effects, cat), cat, undefined, drDOption);
 }
 
 /** Ce que l'IA compte, en Blessures-équivalent, d'une Corruption à qui la reçoit (`recoitLaCorruption`). */
@@ -522,7 +536,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return Math.max(1, subject.wounds.current);
     case 'consacrerLeCorps':
       return 0;
-    case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear':
+    case 'castPenalty': case 'interruptFocus': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
     case 'echecDExposition':
       return op.retire ? 0 : 2.5;
@@ -572,26 +586,29 @@ function chanceDuTest(ft: FlowTest, jeteur: Combatant, auteur: Combatant, diffic
   return probabiliteDeReussite(cibleDuTest(rawCombatTestBase(jeteur, ft, undefined, cat), difficulty, penalite, policy, accordes), policy, cat, undefined, ft.requireSL ?? 0);
 }
 
-/** L'automate paie-t-il de la Chance d'`auteur` la branche `oui` du choix `n` joué sur `cible` : il en a les `points`, et la
- *  valeur mesurée de `oui`, ce qui nuit aux siens en moins, passe celle de `non`. Un héros la garde à son joueur. #7492 ; LDB 17 l.21 */
-export function vautSaChance(n: Pick<Extract<Flow, { kind: 'choix' }>, 'oui' | 'non'>, points: number, auteur: Combatant, cible: Combatant, elan: number, plateau: PlateauDeLIA, cat: Catalogue): boolean {
+/** L'automate paie-t-il de la Chance d'`auteur` l'`option` d'un choix joué sur `cible` : il en a les `points`, et sa valeur
+ *  mesurée, ce qui nuit aux siens en moins, passe celle de `repli`, l'option d'office. Un héros la garde à son joueur. #7492 ; LDB 17 l.21 */
+export function vautSaChance(option: { flow?: Flow }, repli: { flow?: Flow }, points: number, auteur: Combatant, cible: Combatant, elan: number, plateau: PlateauDeLIA, cat: Catalogue): boolean {
   if ((auteur.kind === 'heros' && !auteur.aiControlled) || valeurDeLaReserve(auteur, 'fortune') < points || chanceInterdite(auteur, undefined, cat)) return false;
   const adversaires = [cible, ...adversairesEngages({ active: auteur, battle: { combatants: plateau.combatants ?? [] } }, cat), ...(plateau.combatants ?? [])];
   const ctx: OpEvalCtx = { ...plateau, catalogue: cat, refEnemy: adversaires.find((c) => effectivelyHostile(auteur, c) && !isOutOfAction(c, cat)) ?? null, horizon: HORIZON_DE_BENEFICE };
   const mesure = valeurDUneOp(auteur, ctx);
   const valeur = (flow: Flow | undefined): number => (flow ? issuesDeLaManoeuvre({ effects: [{ on: 'victime', flow }] }, auteur, cible, elan, cat, plateau) : [])
     .reduce((n, { poids, ops }) => n + poids * ops.reduce((m, o) => m + (o.op.op === 'grantFreeAttack' || opChiffree(o.op, auteur, o.sujet, ctx) !== null ? mesure({ ...o, defavorable: true }) : 0), 0), 0);
-  return valeur(n.oui) > valeur(n.non);
+  return valeur(option.flow) > valeur(repli.flow);
 }
 
 /** Les branches que l'IA attend d'un nœud du Flow d'`auteur` joué sur `cible` : la Condition jugée, le Test à sa chance, la
- *  branche `oui` d'un choix que ses `elan` paient, ou que sa Chance paie (`vautSaChance`), et qui n'exige aucun autre
- *  prix, sinon `non`. #7491 */
-function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, elan: number, plateau: PlateauDeLIA, cat: Catalogue): BrancheOuverte[] {
+ *  première option admise d'un choix que ses `elan` paient, ou que sa Chance paie (`vautSaChance`), et qui n'exige aucun
+ *  autre prix, la dernière à défaut. #7491 */
+function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 'repartition' }>, auteur: Combatant, cible: Combatant, elan: number, plateau: PlateauDeLIA, cat: Catalogue): BrancheOuverte[] {
   if (n.kind === 'choix') {
-    const points = n.cout?.points ?? 0;
-    const paye = !n.prix && typeof points === 'number' && (n.cout?.en === 'fortune' ? vautSaChance(n, points, auteur, cible, elan, plateau, cat) : points <= elan);
-    return [{ flow: paye ? n.oui : n.non, poids: 1 }];
+    const payable = (option: (typeof n.options)[number]): boolean => {
+      const points = option.cout?.points ?? 0;
+      return !option.prix && typeof points === 'number'
+        && (option.cout?.en === 'fortune' ? vautSaChance(option, optionDOffice(n.options), points, auteur, cible, elan, plateau, cat) : points <= elan);
+    };
+    return [{ flow: optionsAdmises(n.options, auteur, cible, cat).find(payable)?.flow, poids: 1 }];
   }
   const cc = combatConditionCtx(cible, { caster: auteur, catalogue: cat });
   if (n.kind === 'si') return [{ flow: evalCondition(n.condition, cc, cat) ? n.alors : n.sinon, poids: 1 }];
@@ -663,7 +680,7 @@ export function issuesDeLaManoeuvre(def: { readonly effects?: readonly { readonl
     };
     const suites = issuesDuFlow(e.flow, (n) => (n.kind === 'pourChaque'
       ? [{ flow: { kind: 'sequence', etapes: visesParLeNoeud(n, auteur, plateau, cat).map((c) => contre(c, n.faire)) }, poids: 1 }]
-      : branchesAttendues(n, auteur, sousFlow.get(n) ?? vise, elan, plateau, cat)));
+      : n.kind === 'repartition' ? repartitionHorsDuLancer() : branchesAttendues(n, auteur, sousFlow.get(n) ?? vise, elan, plateau, cat)));
     return debuts.flatMap((d) => suites.map((s) => ({
       poids: d.poids * s.poids,
       ops: [...d.ops, ...s.feuilles.flatMap(({ effet, defavorable }) => {
@@ -761,6 +778,83 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
   return total;
 }
 
+/** Valeur des effets `flow` joués par `caster` sur `sujets`, ses ops « au lanceur » et ses répartitions comptées une fois. Une op de dégât ou
+ *  de contrôle hostile qui frappe le camp du lanceur (lui-même compris) est un coût : jamais comptée comme un gain. #6035 */
+function valeurDesEffets(caster: Combatant, flow: FlowDeSort | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): number {
+  const cat = catalogueDu(ctx);
+  const opCtx: OpEvalCtx = { ...ctx, catalogue: cat };
+  const hostile = (op: GameOp): boolean => opIsDamage(op) || opIsHostileControl(op, cat);
+  let raw = 0;
+  const parCible = flow && reecrireFlow(flow, (n): FlowDeSort => {
+    if (n.kind !== 'repartition') return n;
+    if (n.effets) raw += valeurDeLaRepartition(caster, { ...n, effets: n.effets }, sujets, opCtx);
+    return EMPTY_FLOW;
+  });
+  for (const s of sujets) {
+    const sonCamp = !effectivelyHostile(caster, s);
+    for (const op of opsSurLaCible(caster, s, parCible, cat)) if (!sonCamp || !hostile(op)) raw += opValue(op, caster, s, opCtx);
+  }
+  for (const op of spellOps(parCible, 'caster')) if (!hostile(op)) raw += opValue(op, caster, caster, opCtx);
+  return raw;
+}
+
+/** Les effets `flow` tels qu'une cible `sujet` désignée par `caster` les reçoit : ses choix tranchés, chaque `si` réduit à la
+ *  branche qu'il joue. */
+const effetsSurLaDesignee = (caster: Combatant, flow: FlowDeSort, sujet: Combatant, ctx: OpEvalCtx): FlowDeSort => {
+  const cat = catalogueDu(ctx);
+  const cc = combatConditionCtx(sujet, { ...drsAttendus(ctx), caster, catalogue: cat });
+  return reecrireFlow(garanti(effetsDecides(caster, flow, [sujet], ctx), 'repartition', 'effets sur la cible désignée'),
+    brancheOuverte(cc, cat));
+};
+
+/** De `cibles`, celle où les effets `flow` d'une répartition valent le plus pour `caster`, la première à égalité ; aucune s'ils
+ *  n'y valent rien. */
+export function meilleureCible(caster: Combatant, flow: FlowDeSort, cibles: readonly Combatant[], ctx: OpEvalCtx): Combatant | undefined {
+  const mieux = maxBy(cibles, (c) => valeurDesEffets(caster, effetsSurLaDesignee(caster, flow, c, ctx), [c], ctx));
+  return mieux && mieux.value > 0 ? mieux.item : undefined;
+}
+
+/** Combien de fois `lanceur` désigne, à la répartition `n` d'un lancer de DR `drs`. VDM 06 l.427 */
+export function nombreDeDesignations(n: Pick<NoeudDeRepartition<unknown>, 'nombre' | 'parDR'>, drs: DrsDuCtx, lanceur: Combatant, cat: Catalogue): number {
+  const referent = caracDuCombattant(lanceur, cat);
+  return Math.floor(valeurSansTirage(n.nombre ?? 0, referent, cat) + quantiteParDR(n.parDR, drs, referent, cat));
+}
+
+/** Valeur des désignations d'une répartition parmi `sujets` : la somme des meilleures valeurs marginales, chacune jugée sur la
+ *  cible telle que les précédentes la laissent. */
+function valeurDeLaRepartition(caster: Combatant, n: NoeudDeRepartition<unknown> & { effets: FlowDeSort }, sujets: readonly Combatant[], ctx: OpEvalCtx): number {
+  const cat = catalogueDu(ctx);
+  const drs = drsAttendus(ctx);
+  const total = nombreDeDesignations(n, drs, caster, cat);
+  let restants = sujets.filter((s) => !n.parmi || evalCondition(n.parmi, combatConditionCtx(s, { ...drs, caster, catalogue: cat }), cat));
+  let somme = 0;
+  for (let rang = 0; rang < total; rang++) {
+    const cible = meilleureCible(caster, n.effets, restants, ctx);
+    if (!cible) break;
+    const joues = effetsSurLaDesignee(caster, n.effets, cible, ctx);
+    somme += valeurDesEffets(caster, joues, [cible], ctx);
+    restants = [...restants.filter((s) => s !== cible), ...(n.distinctes ? [] : [cloneSousLesOps(cible, spellOps(joues, 'target'), undefined, cat, drs)])];
+  }
+  return somme;
+}
+
+/** De `options`, celle dont les effets (`flowDe`) valent le plus pour `caster` sur `sujets` ; à égalité, la première. */
+export function meilleureOption<O>(caster: Combatant, options: readonly O[], flowDe: (o: O) => FlowDeSort | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): O {
+  const valeur = (o: O): number => valeurDesEffets(caster, effetsDecides(caster, flowDe(o), sujets, ctx), sujets, ctx);
+  return garanti(maxBy(options, valeur)?.item ?? options[0], 'choix', 'option ouverte');
+}
+
+/** Les effets `flow`, chaque nœud `choix` réduit à la meilleure de ses options admises. */
+function effetsDecides<F extends FlowDeSort>(caster: Combatant, flow: F | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): F | undefined {
+  return flow && reecrireFlow(flow as FlowDeSort, (n) => (n.kind === 'choix'
+    ? meilleureOption(caster, optionsAdmises(n.options, caster, sujets[0], catalogueDu(ctx)), (o) => o.flow, sujets, ctx).flow ?? EMPTY_FLOW
+    : n)) as F;
+}
+
+/** Le sort `spell` sous les décisions de `caster` sur `sujets` (`effetsDecides`). */
+const sortDecide = (caster: Combatant, spell: SpellData, sujets: readonly Combatant[], ctx: OpEvalCtx): SpellData =>
+  ({ ...spell, effects: effetsDecides(caster, spell.effects, sujets, ctx) });
+
 /**
  * Valeur d'un SORT lancé à `placement` : `(Σ_op opValue + composante missile) × landProb ×
  * oppositionDiscount`. Route chaque op par son `on` (`caster` → le lanceur ; `target` → le(s) sujet(s)
@@ -772,24 +866,12 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
   const targetSubjects = placement.kind === 'self' ? [caster]
     : placement.kind === 'unit' ? [placement.subject]
       : placement.covered;
-  let raw = 0;
-  // Par sujet : DÉGÂTS (Projectile + ops de dégâts) via `expectedSpellOutput` (couverture réelle d'une
-  // ZdE = Σ sur les couverts) + valeur des ops NON-dégât « à la cible » (contrôle/soin/buff). Une op de dégât ou
-  // de contrôle hostile qui frappe le camp du lanceur (lui-même compris) est un coût : jamais comptée comme un gain. #6035
-  for (const s of targetSubjects) {
-    const sonCamp = !effectivelyHostile(caster, s);
-    if (!sonCamp) raw += expectedSpellOutput(caster, s, spell, cat, drsAttendus(ctx)) + perteDeLObjetTenu(caster, s, spell, opCtx.horizon, cat) + malDuDieu(caster, s, spell, opCtx, cat);
-    for (const op of opsSurLaCible(caster, s, spell, cat)) {
-      if (opIsDamage(op) || (sonCamp && opIsHostileControl(op, cat))) continue; // dégâts : déjà comptés par expectedSpellOutput
-      raw += opValue(op, caster, s, opCtx);
-    }
-  }
-  // Ops « au lanceur » (invocation, vol de vie, auto-buff) — appliquées une seule fois, sous la même règle.
-  for (const op of spellOps(spell.effects, 'caster')) {
-    if (opIsDamage(op) || opIsHostileControl(op, cat)) continue;
-    raw += opValue(op, caster, caster, opCtx);
-  }
-  if (placement.kind === 'unit') raw += valeurDesSuites(caster, spell, placement.subject, placement, cat);
+  const decide = sortDecide(caster, spell, targetSubjects, opCtx);
+  // Une op de dégât ou de contrôle hostile qui frappe le camp du lanceur (lui-même compris) est un coût : jamais comptée comme un gain. #6035
+  const touches = targetSubjects.filter((s) => effectivelyHostile(caster, s))
+    .reduce((n, s) => n + missileComponent(caster, s, decide, cat, drsAttendus(ctx)) + perteDeLObjetTenu(caster, s, decide, opCtx.horizon, cat) + malDuDieu(caster, s, decide, opCtx, cat), 0);
+  const raw = touches + valeurDesEffets(caster, decide.effects, targetSubjects, opCtx)
+    + (placement.kind === 'unit' ? valeurDesSuites(caster, decide, placement.subject, placement, cat) : 0);
   const primary = targetSubjects[0] ?? null;
   return raw * ctx.landProb * oppositionDiscount(spell, caster, primary, cat);
 }
@@ -800,6 +882,7 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
 export function valeurNetteDeZone(caster: Combatant, spell: SpellData, adverses: Combatant[], siens: Combatant[], ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
   if (!spellIsOffensive(spell, cat)) return spellActionValue(caster, spell, { kind: 'area', covered: siens }, ctx);
-  const tirAmi = siens.reduce((n, a) => n + ctx.landProb * finite(spellTargetHarm(caster, a, spell, cat, ctx.drDOption), 0), 0);
-  return spellActionValue(caster, spell, { kind: 'area', covered: adverses }, ctx) - FRIENDLY_FIRE_AVERSION * tirAmi;
+  const decide = sortDecide(caster, spell, adverses, ctx);
+  const tirAmi = siens.reduce((n, a) => n + ctx.landProb * finite(spellTargetHarm(caster, a, decide, cat, ctx.drDOption), 0), 0);
+  return spellActionValue(caster, decide, { kind: 'area', covered: adverses }, ctx) - FRIENDLY_FIRE_AVERSION * tirAmi;
 }

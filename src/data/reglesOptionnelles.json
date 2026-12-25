@@ -1371,6 +1371,17 @@
     "hint": "Les hommes en nombre d’une compagnie se paient chaque jour, la somme de leurs Statuts. À demi-solde, –10 aux Tests de Puissance ; impayés deux jours, ils partent."
   },
   {
+    "id": "affamer-une-place",
+    "type": "reglesOptionnelles",
+    "label": "Affamer une place",
+    "ref": "AA 04 l.318-320",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Devant une enceinte gardée, une compagnie campe et peut l’affamer, la sommer de se rendre ou lui donner l’assaut. Désactivée : arriver devant l’enceinte vaut assaut.",
+    "maison": "AA 04 l.318-320 oppose le siège qui affame à l’assaut, sans chiffrer ni les vivres, ni la maladie du camp, ni la reddition : ces valeurs sont une adaptation."
+  },
+  {
     "id": "remplacement-des-morts-pct",
     "type": "reglesOptionnelles",
     "label": "Relève des morts d’un lieu (%)",
@@ -1960,6 +1971,18 @@
     "hint": "Points de Péché du lanceur pour chaque cible qu’une même Prière réussie a déjà visée dans la rencontre. À 0, la répétition est sans conséquence."
   },
   {
+    "id": "magie-tenue-du-vent",
+    "type": "reglesOptionnelles",
+    "label": "Tenue appropriée au Vent (maison)",
+    "ref": "LDB 46 l.150",
+    "maison": "Le livre laisse au MJ de dire si la tenue convient au Vent (LDB 46 l.150). Est vêtu de façon appropriée qui porte une robe de sorcier liée au Domaine de ce Vent (VDM 12 l.25). Les Domaines sans Vent et la Magie mineure n’en demandent aucune. Le malus ne se cumule pas avec celui de la robe d’un Domaine non pratiqué (VDM 12 l.23), dont la cause est la même. Désactivée par défaut : les Sorciers débutants et la plupart des lanceurs du bestiaire n’ont pas de robe. Valeur maison révisable.",
+    "group": "Magie",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Activée, un lanceur qui ne porte pas de robe de sorcier liée au Vent qu’il attire subit −1 DR à ses Tests d’Incantation et de Focalisation, en plus du malus d’armure. Désactivée par défaut."
+  },
+  {
     "id": "magie-sorcellerie",
     "type": "reglesOptionnelles",
     "label": "Sorcellerie",
@@ -1988,6 +2011,20 @@
     "default": false,
     "coeur": "4e",
     "hint": "Les Vents de Magie révisent les règles d’incantation du Livre de base : « Elles remplacent celles du Livre de Règles de WFJDR » (VDM 02 l.5), « Bien entendu, vous êtes libre d’utiliser celles que vous souhaitez » (l.7). Activé : les Dégâts d’un Projectile magique valent Dégâts du Sort + Bonus de Force Mentale du lanceur, sans le DR du Test d’Incantation (l.68) ; « Puissance totale », sur une Incantation Critique, ajoute le chiffre des dizaines du lancer d’Incantation au DR pour obtenir une Surincantation (l.55) ; les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie (l.218-263) — dont la rangée « Marqué par la Magie », qui tire sur les Marques arcaniques du Vent du lanceur, ou relance sur le tableau Majeur si sa tradition n’en a pas ; la Surincantation suit le Tableau de Surincantation par palier de DR (l.194-215), les DR au-delà du NI étant dépensables un par un ; près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure — Majeure si une Mineure était déjà due (l.157-159) ; et le Sorcier du Chaos (Talent Magie du Chaos) ignore les armures du Chaos pour « Repousser les Vents » (VDM 02 l.169) ; la Focalisation amasse une réserve d’énergie du Vent canalisé, « Chaque DR obtenu de cette manière réduit le NI d'un Sort de 1, jusqu'à un minimum de 0 », pour tout Sort de ce Vent (l.131-133) ; dépenser son Action à autre chose avec une réserve en cours est une Interruption (l.139), qu’une Action en début de tour évite en évacuant l’énergie (l.141). Désactivé par défaut (règles du Livre de base)."
+  },
+  {
+    "id": "grimoire-rituel-pourcent",
+    "type": "reglesOptionnelles",
+    "label": "Grimoires qui contiennent un Rituel (%)",
+    "ref": "VDM 12 l.645-653",
+    "maison": "Le livre dit qu’un grimoire contient quatre Sorts ou un Rituel, sans dire lequel est le plus courant. Par défaut, un grimoire sur dix contient un Rituel. Valeur maison révisable.",
+    "group": "Magie",
+    "kind": "param",
+    "default": 10,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "Chance, en pour cent, qu’un grimoire trouvé, acheté ou fabriqué contienne un Rituel plutôt que quatre Sorts d’un même Domaine (VDM 12 l.645-653, VDM 02 l.23)."
   },
   {
     "id": "magie-vdm-environnementale",
@@ -2077,21 +2114,31 @@
         "flow": {
           "kind": "choix",
           "invite": "Cette mort est-elle héroïque ?",
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "compagnonsTemoins",
-              "ops": [
-                {
-                  "op": "testMod",
-                  "amount": 20,
-                  "contexte": "psych",
-                  "groupesAdverses": true
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "compagnonsTemoins",
+                  "ops": [
+                    {
+                      "op": "testMod",
+                      "amount": 20,
+                      "contexte": "psych",
+                      "groupesAdverses": true
+                    }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         }
       }
     ],

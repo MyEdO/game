@@ -1782,7 +1782,8 @@ const lecteurDuPorteur = (schema: unknown, donnee: unknown): ReturnType<typeof l
 
 /** Les choix que le contexte du porteur de sorte `sorte`, de donnée `donnee`, pose au chemin `chemin` de sa donnée, dans
  *  leur ordre, dans le cadre `cadre` : sous une adresse de prose, ceux de son `Source/` (`choixSousUneAdresse`) ; d'une
- *  référence narrative, chaque entrée du registre que son narratif désigne (`entreesNarratives`) ; d'une
+ *  référence narrative, chaque entrée du registre que son narratif désigne (`entreesNarratives`), hors d'une référence
+ *  au catalogue sous la même clé (`estRefEmboitee`) ; d'une
  *  sous-référence, chaque sous-entrée de l'entrée que désigne sa référence parente (`choixDeLaSousReference`) ; des dés
  *  d'un générateur, chacune de ses étapes (`choixDesEtapes`) ; d'une référence locale, chaque élément que sa portée
  *  admet, ouverte par le porteur, sa scène ou son projet (`choixDeLaReferenceLocale`, `ouvreursDuCadre`), restreints à ceux de son porteur s'il en pose (`FORMULAIRES`) ;
@@ -1793,7 +1794,8 @@ export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeD
   const lire = lecteurDuPorteur(formulaire.schema, donnee);
   const deLAdresse = choixSousUneAdresse(lire, chemin, cadre.source);
   if (deLAdresse) return deLAdresse;
-  if (estReferenceNarrative(cle)) return entreesNarratives(cadre.projet.narratif, cle).map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
+  const { noeuds } = lire(chemin);
+  if (estReferenceNarrative(cle) && !noeuds.some(estRefEmboitee)) return entreesNarratives(cadre.projet.narratif, cle).map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
   const sous = estSousReference(cle) ? choixDeLaSousReference(donnee, chemin, cle, cadre.projet.narratif) : undefined;
   if (sous) return sous;
   const ouvreursInterieursDesObjets: Ouvreur[] = [];
@@ -1801,7 +1803,6 @@ export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeD
     const { noeuds: ancetres, valeur } = lire(chemin.slice(0, rang));
     for (const n of ancetres) if (porteesOuvertes(n).includes(OBJETS_DU_PROJET)) ouvreursInterieursDesObjets.push([n, valeur]);
   }
-  const { noeuds } = lire(chemin);
   const etapes = choixDesEtapes(noeuds, donnee, chemin, cadre.catalogue);
   if (etapes) return etapes;
   const porteur = sorte === 'projet' ? cadre.projet : donnee;

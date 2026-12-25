@@ -38,9 +38,9 @@ const PACTE = 'pacte-de-fixture';
 const INVOCATION = 'invocation-de-fixture';
 poserLeDataset('lieuxServices', (livre) => [...livre, {
   id: VEILLEE, type: 'lieux-services', label: 'Veillée de fixture', icon: 'foi/chapelle', source,
-  offres: [{ id: 'veiller', label: 'Veiller', flow: { kind: 'choix', invite: 'Veiller', chacunParmi: ['humain'], oui: effet('heros',
+  offres: [{ id: 'veiller', label: 'Veiller', flow: { kind: 'choix', invite: 'Veiller', chacunParmi: ['humain'], options: [{ id: 'oui', label: 'Oui', flow: effet('heros',
     { op: 'corruptionExposure', parade: { skill: { id: 'calme' }, difficulty: 'facile' } },
-    { op: 'effetsDeclenches', effects: [{ trigger: 'onEtatPsychologique', psych: 'peur', on: 'soi', flow: effet('target', { op: 'gainResource', resource: 'determination', amount: 1 }) }] }) } }],
+    { op: 'effetsDeclenches', effects: [{ trigger: 'onEtatPsychologique', psych: 'peur', on: 'soi', flow: effet('target', { op: 'gainResource', resource: 'determination', amount: 1 }) }] }) }, { id: 'non', label: 'Non' }] } }],
 } as never]);
 poserLeDataset('regles', (livre) => [...livre, {
   id: PACTE, type: 'regles', label: 'Pacte de fixture', source,
@@ -108,7 +108,7 @@ describe('Le rituel d’Atharti (HEPG 48 l.33)', () => {
   };
   /** Le gain de `n` Points que doit `id`, tout Test tranché `reussi`. */
   const gagner = (banc: Banc, id: string, n: number, align: 'slaanesh' | 'nurgle' | undefined, reussi: boolean) => {
-    gainCorruption(banc.getState, banc.setState, lire(banc, id), n, align);
+    gainCorruption(banc.getState, banc.setState, lire(banc, id), n, { align });
     const avant = lire(banc, id).corruption ?? 0;
     const joue = toutJouer(banc, () => reussi);
     return { avant, joue, apres: lire(banc, id).corruption ?? 0 };
@@ -124,7 +124,7 @@ describe('Le rituel d’Atharti (HEPG 48 l.33)', () => {
     const { banc, ids: [, haut] } = auRituel();
     const pare = gagner(banc, haut, 20, 'slaanesh', true);
     expect([pare.avant, pare.apres, pare.joue.tests, lire(banc, haut).mutations ?? []]).toEqual([0, 0, [[haut, 'priere']], []]);
-    gainCorruption(banc.getState, banc.setState, lire(banc, haut), 1, 'slaanesh');
+    gainCorruption(banc.getState, banc.setState, lire(banc, haut), 1, { align: 'slaanesh' });
     const etape = banc.getState().pendingCascade!.participants[banc.getState().pendingCascade!.cursor];
     const dr = Math.floor(etape.target! / 10) - 9;
     toutJouer(banc, () => false);

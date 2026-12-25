@@ -64,8 +64,9 @@ function termesDuFlux(flow: NoeudBrut, voc: VocabulaireDuTag, out: string[] = []
   const effet = flow.effet as NoeudBrut;
   if (flow.kind === 'test') prendre(flow.test as NoeudBrut);
   if (flow.kind === 'effet' && effet?.type === 'extendedTest') prendre(effet);
-  const branches = [flow.alors, flow.sinon, flow.reussite, flow.echec, flow.oui, flow.non];
-  for (const suite of [flow.etapes as NoeudBrut[] | undefined, branches as NoeudBrut[]]) {
+  const branches = [flow.alors, flow.sinon, flow.reussite, flow.echec];
+  const options = (flow.options as NoeudBrut[] | undefined)?.map((o) => o?.flow as NoeudBrut);
+  for (const suite of [flow.etapes as NoeudBrut[] | undefined, branches as NoeudBrut[], options]) {
     for (const s of suite ?? []) termesDuFlux(s, voc, out);
   }
   return out;

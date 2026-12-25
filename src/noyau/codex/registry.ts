@@ -163,6 +163,7 @@ import type { RuleValue } from '../../engine/policy';
 import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod } from '../../data/arcanePhenomena';
 import type { CastingNumberMod } from '../../engine/castingNumber';
 import { isOptionalNote, type TraitList } from '../../engine/statEntry';
+import { libelleDeLOption } from '../../engine/gabaritsDeCreature';
 import type { TraitPose, TrappingRef } from '../../data/schemas/grammaire/reference';
 import type { NomDIndividu } from '../../engine/psych/ciblage';
 import { damageString } from '../../engine/items';
@@ -616,6 +617,67 @@ const trappingChips = (title: string, items: TrappingRef[] | null | undefined, c
 const sections = (...xs: (CodexSection | null | undefined | false)[]): CodexSection[] =>
   xs.filter((s): s is CodexSection => !!s && s.rows.length > 0);
 
+type GabaritDeCreature = EntreeDuDataset<'creatureTemplates'>;
+/** Les Compétences d'un gabarit, sous leur bonus. CRB 113 l.19 */
+const competencesDeGabaritRows = (groupes: GabaritDeCreature['competences'], cat: Catalogue): CodexRow[] =>
+  (groupes ?? []).flatMap(({ plus, emplacements }) => [{ t: 'sub', label: avecSigne(plus) } as CodexRow, ...emplacements.map((e) => advancementRow('skills', e, cat))]);
+/** Une option d'un gabarit : ce qu'elle donne, puis l'option qu'elle requiert et les créatures qui la prennent. TT 03 l.425, l.443 */
+const optionDeGabaritRow = (o: NonNullable<GabaritDeCreature['options']>[number], options: NonNullable<GabaritDeCreature['options']>, cat: Catalogue): CodexRow => {
+  const requise = options.find((x) => x.id === o.requiert);
+  const conditions = [
+    ...(requise ? [tr('codex.fiche.optionAvec', { option: libelleDeLOption(requise, cat) })] : []),
+    ...(o.pour ?? []).map((id) => refLabelAuCatalogue('creatures', { id }, undefined, cat)),
+  ];
+  return { t: 'kv', k: libelleDeLOption(o, cat), v: conditions.join(', ') || '—' };
+};
+/** Ce qu'un gabarit de créature change au profil qui le prend. CRB 113 ; TT 03 l.365-487 ; TT 10 l.95-227 */
+const gabaritDeCreatureAuCodex = (g: GabaritDeCreature, cat: Catalogue): Pick<CodexItem, 'group' | 'meta' | 'sections'> => {
+  const valeurs = CHAR_KEYS.flatMap((k): [CharKey, string][] => {
+    const [bonusDuGabarit, fixee] = [g.caracteristiques[k], g.caracteristiquesFixees?.[k]];
+    if (fixee !== undefined) return [[k, tr('codex.fiche.valeurFixee', { n: fixee })]];
+    if (g.moitie?.caracteristiques?.includes(k)) return [[k, tr('codex.fiche.valeurDeMoitie')]];
+    return bonusDuGabarit === undefined ? [] : [[k, avecSigne(bonusDuGabarit)]];
+  });
+  const creatures = (ids: readonly string[] | undefined) => (ids ?? []).map((id) => idRefRow('creatures', id, undefined, undefined, cat));
+  const memeGroupe = g.exclusif === undefined ? [] : collectionDuCatalogue('creatureTemplates', cat).filter((x) => x.exclusif === g.exclusif && x.id !== g.id);
+  return {
+    group: g.source && entreeDe('books', g.source.book, cat)?.label,
+    meta: facts(
+      fact(tr('codex.fiche.mouvement'), g.mouvement === undefined ? undefined : avecSigne(g.mouvement)),
+      fact(tr('codex.fiche.gabaritRequis'), g.requiert && refLabelAuCatalogue('creatureTemplates', { id: g.requiert }, undefined, cat)),
+    ),
+    sections: sections(
+      { title: tr('codex.fiche.caracteristiquesDuGabarit'), layout: 'grid', rows: valeurs.map(([k, v]) => ({ t: 'kv', k: charAbr(k, cat), v, kref: { category: 'characteristics', id: k, label: CHAR_LABELS[k] } })) },
+      chips(tr('codex.fiche.competences'), competencesDeGabaritRows(g.competences, cat)),
+      chips(tr('codex.fiche.talents'), (g.talents ?? []).map((a) => ('of' in a ? advancementRow('talents', a, cat) : idRefRow('talents', a.id, a.spec, talentRefLabel(a, cat), cat)))),
+      chips(tr('codex.fiche.traitsAjoutes'), traitRefRows(g.ajouteTraits, undefined, cat)),
+      chips(tr('codex.fiche.traitsRetires'), (g.retireTraits ?? []).map((id) => idRefRow('traits', id, undefined, undefined, cat))),
+      chips(tr('codex.fiche.indicesDeMoitie'), (g.moitie?.traits ?? []).map((id) => idRefRow('traits', id, undefined, undefined, cat))),
+      g.sorts ? {
+        title: tr('codex.fiche.sorts'), layout: 'list',
+        rows: [
+          { t: 'kv', k: tr('codex.fiche.sortsMineurs'), v: String(g.sorts.mineure) },
+          { t: 'kv', k: tr('codex.fiche.sortsDuDomaine'), v: String(g.sorts.domaine) },
+          ...(g.sorts.parDomaine ?? []).map(({ domaine, nombre }): CodexRow => ({ t: 'kv', k: refLabelAuCatalogue('domains', domaine, undefined, cat), v: String(nombre) })),
+        ],
+      } : null,
+      chips(tr('codex.fiche.sortsConnus'), (g.sortsConnus ?? []).map((id) => idRefRow('spells', id, undefined, undefined, cat))),
+      trappingChips(tr('codex.fiche.possessions'), g.dotations, cat),
+      { title: tr('codex.fiche.optionsDuGabarit'), layout: 'list', rows: (g.options ?? []).map((o, _i, toutes) => optionDeGabaritRow(o, toutes, cat)) },
+      chips(tr('codex.fiche.creaturesAdmises'), creatures(g.seulement)),
+      chips(tr('codex.fiche.creaturesExclues'), creatures(g.exclut)),
+      g.admet ? {
+        title: tr('codex.fiche.creaturesAdmises'), layout: 'list',
+        rows: [
+          { t: 'kv', k: tr('codex.fiche.traits'), v: g.admet.traits.map((id) => refLabelAuCatalogue('traits', { id }, undefined, cat)).join(', ') },
+          { t: 'kv', k: tr('codex.fiche.tailleMaximale'), v: SIZE_LABEL[g.admet.tailleMax] },
+        ],
+      } : null,
+      chips(tr('codex.fiche.gabaritsExclusifs'), memeGroupe.map((x) => idRefRow('creatureTemplates', x.id, undefined, undefined, cat))),
+    ),
+  };
+};
+
 /** Rubriques d'ANATOMIE D'UN RITUEL (`VDM 02 l.377-393`) portées par `ritual` : rendues
  *  dans l'ORDRE imprimé, en lignes `text` (Markdown verbatim passé à `<Prose>`). `NI`, `PX
  *  d'apprentissage` et `Description` n'y figurent pas : ils vivent dans les faits d'en-tête et la
@@ -966,6 +1028,7 @@ function lignesDeConsequences(flow: Flow, afficherSuite: boolean, cat: Catalogue
         if (afficherSuite) rows.push({ t: 'text', text: tr('codex.fiche.suiteDuJet', { v: libelleDeJet(noeud, cat) }) });
         return 'ignorer';
       case 'choix':
+      case 'repartition':
         return 'ignorer';
       case 'pourChaque':
         return;
@@ -1276,7 +1339,7 @@ function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
         : o.hours != null ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.hours) })
         : o.minutes != null ? tr('codex.fiche.minuteS', { v: miscastAmountLabel(o.minutes) })
         : o.days != null ? tr('codex.fiche.jourS', { v: miscastAmountLabel(o.days) }) : undefined;
-      const eff = effetDeContrecoup({ blocked: !!o.blocked, maxZeroDR: !!o.maxZeroDR, mod: o.mod as number | undefined, skill }, cat);
+      const eff = effetDeContrecoup({ blocked: !!o.blocked, dissipation: !!o.dissipation, maxZeroDR: !!o.maxZeroDR, mod: o.mod as number | undefined, skill }, cat);
       return skillId
         ? { t: 'ref', category: 'skills', id: skillId, label: refLabelAuCatalogue('skills', skill!, undefined, cat), show: `${eff}${dur ? ` (${dur})` : ''}` }
         : { t: 'kv', k: tr('codex.fiche.magie'), v: `${eff}${dur ? ` (${dur})` : ''}` };
@@ -1378,9 +1441,9 @@ function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
 const niModRow = (m: CastingNumberMod, cat: Catalogue): CodexRow =>
   ({ t: 'kv', k: tr('codex.fiche.niveauDIncantation'), v: humanizeNiMod(m, cat) });
 
-/** Section des modificateurs de Niveau d'Incantation `mods` (`niModRow`), `null` sans aucun. */
-const niModsSection = (mods: readonly CastingNumberMod[] | undefined, cat: Catalogue) =>
-  (mods?.length ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list' as const, rows: mods.map((m) => niModRow(m, cat)) } : null);
+/** La section des modificateurs de Niveau d'Incantation `mods`, `null` sans aucun. */
+const niModsSection = (mods: readonly CastingNumberMod[] | undefined, cat: Catalogue): CodexSection | null =>
+  (mods?.length ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list', rows: mods.map((m) => niModRow(m, cat)) } : null);
 
 /** Fait « Saturation environnementale » portée par un phénomène (`ArcanePhenomenon.saturation`). */
 function phenomenonSaturationFact(s: ArcanePhenomenon['saturation']): CodexFact | null {
@@ -2369,6 +2432,7 @@ const CODEX_SPECS = {
         // VDM 02 l.377-393
         ritualSection(s.ritual),
         spellFlowSection(s.effects, ETATS_DU_CODEX, undefined, cat),
+        effectsSection(s.declenches, ETATS_DU_CODEX, tr('codex.fiche.aLaSuiteDuSort'), cat),
         spellFlowSection(s.voisins?.effects, ETATS_DU_CODEX, tr('codex.fiche.autresCiblesDeLaZone'), cat),
         surincantationSection(s.surincantation, ETATS_DU_CODEX, cat),
         ...reverseSections('spells', s.id, bibliotheque, cat),
@@ -3070,6 +3134,8 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
         fact(tr('codex.fiche.endurance'), v.hull?.char.endurance), fact(tr('codex.fiche.blessures'), v.hull?.char.B),
         fact(tr('codex.fiche.artillerieDeSerie'), v.postes?.map((x) => `${libelleDeValeur(posteSideSchema, x.side)} : ${x.nombre} × ${refLabelAuCatalogue('siegeEngines', x.engin, undefined, cat)}`).join(' ; ')),
+        fact(tr('codex.fiche.longueur'), v.ship && `${v.ship.lengthM} m`), fact(tr('codex.fiche.equipage'), v.ship?.crew),
+        signedFact(tr('codex.fiche.manoeuvrabilite2'), v.ship?.manoeuvre || undefined, ' DR'), fact(tr('codex.fiche.capacite'), v.ship?.capacity ?? v.chargement),
         fact(tr('codex.fiche.effetDuCoupCritique'), v.hull?.critique && refLabelAuCatalogue('etats', v.hull.critique, undefined, cat)),
         // EER 014 l.7
         fact(tr('codex.vehicule.savoirDuPilote'), v.ship?.savoirDuPilote && tr('codex.vehicule.sansSavoir', {
@@ -3078,6 +3144,11 @@ const CODEX_SPECS = {
       ),
       // EER 014 l.43 ; DPG 29 l.52, l.66
       sections: sections({
+        title: tr('codex.fiche.propulsions'), layout: 'list',
+        rows: (v.propulsions ?? []).map(({ propulsion, m, crew }): CodexRow => ({
+          t: 'kv', k: refLabelAuCatalogue('propulsions', propulsion, undefined, cat), v: tr('codex.fiche.mEquipage', { m, crew }),
+        })),
+      }, {
         title: tr('codex.vehicule.carburant'), layout: 'list',
         rows: (v.propulsions ?? []).flatMap(({ propulsion, carburant }) => (carburant ? [{
           t: 'kv', k: refLabelAuCatalogue('propulsions', propulsion, undefined, cat),
@@ -3085,7 +3156,7 @@ const CODEX_SPECS = {
             ? tr('codex.vehicule.cargaisonBrulee', { enc: carburant.cargaison.enc, cargaison: refLabelAuCatalogue('cargoes', carburant.cargaison.cargaison, undefined, cat), heures: carburant.heures })
             : tr('codex.vehicule.reservoir', { heures: carburant.heures }),
         } as CodexRow] : [])),
-      }),
+      }, chips(tr('codex.vehicule.traits'), (v.ship?.traits ?? []).map(({ id, value }) => idRefRow('navalTraits', id, undefined, [refLabelAuCatalogue('navalTraits', { id }, undefined, cat), value].filter(Boolean).join(' '), cat)))),
     }, cat)),
   },
   celestialHouses: {
@@ -3095,7 +3166,7 @@ const CODEX_SPECS = {
   },
   creatureTemplates: {
     label: 'codex.fiche.gabaritsDeCreature', genre: 'codex.genre.gabaritsDeCreature', group: 'monde',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('creatureTemplates', cat).map((g) => depuisEnveloppe(g, undefined, cat)),
+    build: (_bibliotheque, cat) => collectionDuCatalogue('creatureTemplates', cat).map((g) => depuisEnveloppe(g, gabaritDeCreatureAuCodex(g, cat), cat)),
   },
   groups: {
     label: 'codex.fiche.groupesCible', genre: 'codex.genre.groupesCible', group: 'monde',
@@ -3328,7 +3399,7 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('shipSpeedTraits', cat).map((t) => depuisEnveloppe(t, {
       meta: facts(
         signedFact(tr('codex.fiche.mouvement'), t.mMod), signedFact(tr('codex.fiche.capacite'), t.capacityPct, ' %'),
-        signedFact(tr('codex.fiche.manoeuvrabilite2'), t.manDR), signedFact(tr('codex.fiche.cout2'), t.costPct, ' %'),
+        signedFact(tr('codex.fiche.manoeuvrabilite2'), t.manDR || undefined, ' DR'), signedFact(tr('codex.fiche.cout2'), t.costPct, ' %'),
       ),
     }, cat)),
   },

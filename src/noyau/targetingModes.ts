@@ -46,7 +46,7 @@ import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './c
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { estSoignable, estUneOuverture, ouvertureDuSoin } from './soin';
 import { libelleDuSoin } from './jetsEnVue';
-import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
+import type { DispellableSpell } from '../engine/dispel';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
@@ -85,6 +85,7 @@ import {
   previewAttack,
   previewCast,
   firedAttackBlock,
+  refusDuDetourne,
   outOfSightTargetIds,
   castOutOfSightTargetIds,
   retenuParLaPeur,
@@ -113,6 +114,7 @@ import {
   jouerLaManoeuvreSansTest,
   type AttackPreview,
   type AttackPlan,
+  sortsDissipables,
   piecesQuiTirent,
   effectiveSpellOf,
 } from './combatFlow';
@@ -146,10 +148,9 @@ export type HoverTargeting =
    *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible
    *  (LDB 21 l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
    *  d'une attaque qui coûte l'Action, l'Action dépensée ; `tirEmpecheParLeTemps` = le temps rend l'arme inutilisable
-   *  (`AttackPreview.blocked` à `'temps'`). */
-  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
-  /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`ouvertureDuSoin`). */
-  | { kind: 'invalid'; reason: 'sans-soin-de-combat' }
+   *  (`AttackPreview.blocked` à `'temps'`) ; `sans-soin-de-combat` = mode Soin armé, allié soignable à portée, mais aucun
+   *  soin de combat ne s'offre (`ouvertureDuSoin`). */
+  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' | 'sans-soin-de-combat' }
   | {
       kind: 'ok';
       /** Style de la ligne de visée : pointillée (tir/sort) ou pleine (mêlée, déplacement compris). */
@@ -442,7 +443,7 @@ export type RefusDAttaque = { reason: Extract<HoverTargeting, { kind: 'invalid' 
  * Verdict UNIQUE de l'attaque du mode ATTAQUE : `attackAffordance` le rend en `invalid`, `attackClickCommit`
  * le lit en tête. `plan` = celui de l'approche-puis-frappe (`attackPlan`), `null` pour une option qui ne
  * frappe pas (zone, Au contact, Empoignade). `approche` = la Charge armée par l'intention du clic (`chargeArmee`).
- * LDB 13 l.114 ; LDB 16 l.52 ; LDB 16 l.125 ; LDB 21 l.33 ; LDB 40 l.74 ; LDB 85 l.237 ; spec HUD § 2026-08-19.
+ * LDB 09 l.219 ; LDB 13 l.114 ; LDB 16 l.52 ; LDB 16 l.125 ; LDB 21 l.33 ; LDB 40 l.74 ; LDB 85 l.237 ; spec HUD § 2026-08-19.
  */
 export function refusDAttaque(get: Get, active: Combatant, target: Combatant, option: AttackOption, plan: AttackPlan | null, { approche }: { approche: boolean }): RefusDAttaque | null {
   const s = get();
@@ -456,12 +457,14 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   // Action. LDB 14 l.161
   const horsDAgir = option.targeting === 'grapple' ? refusVerrouDAction(active, cat) : refusHorsDEtatDAgir(active, cat) ?? refusVerrouDAction(active, cat) ?? (option.cost.action ? refusPriereImposee(active) : null);
   if (horsDAgir) return { reason: 'hors-d-etat', raison: horsDAgir };
+  const detourne = option.targeting === 'grapple' ? null : refusDuDetourne(get, active, target);
+  if (detourne) return { reason: detourne.motif, raison: detourne };
   const ft = isFrenzied(active) ? frenzyTarget(get, active) : null;
   if (ft && ft.id !== target.id) return { reason: 'frenesie-cible', raison: { motif: 'frenzyMustAttack', qui: nomDe(active), cible: nomDe(ft) } };
   if (option.freeManeuverId && !freeAttackTargetOk(s.scene, battle, active, option.freeManeuverId, target, cat)) {
     return { reason: 'cible-gratuite', raison: { motif: 'cibleGratuiteInterdite', qui: nomDe(target), attaque: dataLabel(option.label) } };
   }
-  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, voileDuLieu(s), active, option.def, target, cat);
+  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s), active, option.def, target, cat);
   if (horsDAtteinte) {
     return { reason: horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
@@ -583,13 +586,10 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(ouverture.test, cat, null, ouverture.mode), base: 0, mod: 0, dmg: null };
 }
 
-/** Sorts permanents dissipables PORTÉS par un combattant donné (regroupés par (sort, lanceur) —
- *  `dispellableSpellsOn` les rend déjà groupés, `carriers` dit qui en porte les effets). PUR :
+/** Sorts dissipables (`sortsDissipables`) dont un combattant donné est un support (`carriers`). PUR :
  *  source unique du mode de ciblage ET du panneau-paramètre de la console. */
 export function dispellableOnCarrier(get: Get<Jeu>, carrierId: string): DispellableSpell[] {
-  const battle = get().battle;
-  if (!battle) return [];
-  return dispellableSpellsOn(battle.combatants).filter((d) => d.carriers.includes(carrierId));
+  return !get().battle ? [] : sortsDissipables(get()).filter((d) => d.carriers.includes(carrierId));
 }
 
 /** Mode DISSIPATION (LDB 46 l.158-162) : la cible du clic est le PORTEUR du Sort, jamais un

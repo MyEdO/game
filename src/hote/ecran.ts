@@ -28,6 +28,7 @@ import {
   testSkillLabel,
   DESSINS_DES_PARTS,
   findSpellById,
+  niDuSortPour,
   formatSpellDuration,
   formatSpellRange,
   formatSpellTarget,
@@ -43,9 +44,6 @@ import {
   objetDuNarratif,
   unitesDeLObjet,
   emplacementsRapides,
-  garnituresDe,
-  cleEntree,
-  RANGS_RAPIDES,
   etatDeLaBarre,
   batailleEnVue,
   intentionDeRenvoi,
@@ -187,7 +185,14 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne, enScore } from '../lib/avecSigne';
-import { compteEnLettres, deElide, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import {
+  compteEnLettres,
+  deElide,
+  listeEt,
+  pluriel,
+  t,
+  type MsgKey,
+} from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
@@ -233,6 +238,7 @@ import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import { apercuDuRenvoyable, sensDeLaDate, sensDuCalendrier } from './ficheDePnj';
 import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
+import { listesDeGarnitures, nomDePastille, viderLeRapide } from './rapides';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
@@ -585,7 +591,7 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
       libelle: !f.priere && l.reference?.genre === 'competence' ? refLabel('skills', l.reference) : l.test,
       modificateurs: puces('jet', catalogueDu(etat), l.mods, l.modsDR, l.sources),
     } : null,
-    s ? puce('surincantation', t('ecran.incantation.surincantation'), s.option ? t('ecran.incantation.dr', s.option) : t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
+    s && (s.option || s.budget > 0) ? puce('surincantation', t('ecran.incantation.surincantation'), s.option ? t('ecran.incantation.dr', s.option) : t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
     s?.cibles?.surLaCarte ? ligne('cibles', t('ecran.incantation.cibles', { designees: s.cibles.designees, capacite: s.cibles.capacite })) : null,
     revele && f.issue ? ligne('issue', texteDuLancer(f.issue)) : null,
   ];
@@ -1934,6 +1940,7 @@ function puceDeDesignation(d: Extract<FaitVisible, { genre: 'designation' }>['de
   switch (d.quoi) {
     case 'creneau': return puce(cle, 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent), t('ecran.designation.creneau'), null, ton);
     case 'composant': return puce(cle, d.objet.nom, t('ecran.designation.composant', { spell: refLabel('spells', d.sort) }), null, ton);
+    case 'domaine': return puce(cle, d.objet.nom, t('ecran.designation.domaine', { domaine: refLabel('domains', d.domaine) }), null, ton);
     case 'personne': return puce(cle, t('ecran.designation.personne'), d.personne.nom, null, ton);
     case 'nom': return puce(cle, t('ecran.designation.nom'), d.nom, null, ton);
   }
@@ -2169,20 +2176,16 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
 /** Les parts de l'économie du tour montrées en emplacements fixes : les plaques de l'Action et le coin du tour. */
 const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);
 
-/** Le nom court de la pastille de l'offre par candidat d'action `id` : sa clé `ecran.offre.<id>`. */
-function nomDePastille(id: string): string {
-  const cle = `ecran.offre.${id}`;
-  return garanti(estUneCle(cle) ? t(cle) : null, id, 'nom court de l’offre');
-}
-
 /** La page du sort `id` sous le catalogue `cat`, ouverte par ce qui le lance (`voletDuTerme`) : la part de l'économie
  *  du tour `cout` qu'il prend d'abord, puis chaque fait que sa donnée porte ; son détail, montré au survol, en dit le
- *  nom puis une ligne « libellé : valeur » par fait de la page. */
-function ficheDuSort(id: string, cout: (typeof ACTIONS)[number]['coutAction'], cat: Catalogue): Required<Pick<Bouton, 'page'>> & Pick<Bouton, 'detail'> {
+ *  nom puis une ligne « libellé : valeur » par fait de la page. Son NI est celui que `lanceur` y oppose
+ *  (`niDuSortPour`). */
+function ficheDuSort(etat: Jeu, lanceur: Combatant, id: string, cout: (typeof ACTIONS)[number]['coutAction'], cat: Catalogue): Required<Pick<Bouton, 'page'>> & Pick<Bouton, 'detail'> {
   const s = garanti(findSpellById(id), id, 'sort de la fiche');
+  const ni = niDuSortPour(etat, lanceur, s, cat);
   const faits = ([
     [t('codex.fiche.cout2'), t(`ecran.economie.${cout}`)],
-    [t('codex.fiche.niveauDIncantation'), s.cn == null ? null : String(s.cn)],
+    [t('codex.fiche.niveauDIncantation'), ni === null ? null : String(ni)],
     [t('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null],
     [t('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null],
     [t('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration) : null],
@@ -2255,7 +2258,7 @@ function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comba
     apercu: apercuDeLAction(action(o)), ...place(o),
   });
   const pageDuCandidat = (o: (typeof offres)[number], k: (typeof offres)[number]['candidats'][number]): Pick<Bouton, 'page' | 'detail'> => {
-    if (k.ctx.spellId) return ficheDuSort(k.ctx.spellId, action(o).coutAction, cat);
+    if (k.ctx.spellId && barre.forme === 'ouverte') return ficheDuSort(etat, barre.active, k.ctx.spellId, action(o).coutAction, cat);
     const munition = k.ctx.ammoUid && items.find((i) => i.uid === k.ctx.ammoUid);
     if (!munition) return { detail: null };
     const r = renvoyable('trappings', munition.trappingId, munition.label, cat);
@@ -2298,7 +2301,7 @@ function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }): (Bouto
   return emplacementsRapides(etat, barre.active).map((r, i): Bouton | Ligne => (r
     ? {
       type: 'bouton', id: `rapide/${i}`, libelle: r.label, jeu: r.geste ? { type: r.geste.verbe, args: r.geste.args } : { suite: [] }, presse: r.armee, focus: false, touche: toucheDuRang(i), refus: humanizeRefus(r.refus, cat), icone: r.icon,
-      ...(r.sort ? ficheDuSort(r.sort, actionDeLOffre(r.entree.actionId).coutAction, cat) : { detail: r.label }),
+      ...(r.sort ? ficheDuSort(etat, barre.active, r.sort, actionDeLOffre(r.entree.actionId).coutAction, cat) : { detail: r.label }),
     }
     : { ...ligne(`rapide/${i}`, t('ecran.rapide.libre')), touche: toucheDuRang(i) }));
 }
@@ -2306,36 +2309,20 @@ function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }): (Bouto
 /** La garniture de l'emplacement rapide `id` (celui de sa case, `rapidesDuCombat`) d'une barre ouverte, que l'hôte ouvre sur
  *  lui : ce que la case tait (son refus, sinon son détail), le bouton qui la vide si elle est pleine, puis tout ce que
  *  l'actif peut y ranger (`garnituresDe`), les modèles d'abord, groupés par leur action, puis les actions par leur part de
- *  l'économie du tour ; pressé, ce qui l'occupe ; détaillé, ce qu'une autre case porte déjà ; refusé, ce qui ne se joue pas
- *  à cet instant, au bas de son groupe, et qui se range quand même. `null` hors de la barre ouverte. MyEdO/game#7778 */
+ *  l'économie du tour (`listesDeGarnitures`). `null` hors de la barre ouverte. MyEdO/game#7778 */
 export function garnitureDuRapide(etat: Jeu & { readonly catalogue?: Catalogue }, id: string): Entite | null {
   const barre = etatDeLaBarre(etat);
   const cases = rapidesDuCombat(etat);
   const k = cases.findIndex((e) => e.id === id);
   if (barre.forme !== 'ouverte' || k < 0) return null;
   const occupant = cases[k];
-  const cat = catalogueDu(etat);
-  const rang = RANGS_RAPIDES[k];
-  const rangs = emplacementsRapides(etat, barre.active).map((r) => r && cleEntree(r.entree));
-  const poser = (nom: string, libelle: string, garniture: string | null): Pick<Bouton, 'type' | 'id' | 'libelle' | 'jeu' | 'focus' | 'touche' | 'refus'> => ({
-    type: 'bouton', id: `${id}/${nom}`, libelle, jeu: { type: NOM_DE_VERBE.garnirLEmplacement, args: [barre.active.id, rang, garniture] }, focus: false, touche: null, refus: null,
-  });
-  const groupes = new Map<string, Choix>();
-  const [modeles, uniques] = [false, true].map((unique) => garnituresDe(etat, barre.active).filter((g) => (g.entree.cle === g.entree.actionId) === unique).sort((x, y) => Number(!!x.refus) - Number(!!y.refus)).map((g) => ({ ...g, unique })));
-  for (const { unique, ...g } of [...modeles, ...uniques]) {
-    const cle = unique ? `economie/${g.def.coutAction}` : g.def.id;
-    const groupe = groupes.get(cle) ?? { type: 'liste', id: `${id}/${cle}`, ton: 'neutre', libelle: unique ? t(`ecran.economie.${g.def.coutAction}`) : nomDePastille(g.def.id), focus: false, refus: null, valeurs: [] };
-    const autre = rangs.indexOf(g.id);
-    groupe.valeurs.push({ ...poser(g.id, g.label, g.id), presse: autre === k, detail: autre < 0 || autre === k ? null : t('ecran.rapide.echange', { n: autre + 1 }), refus: humanizeRefus(g.refus, cat), icone: g.def.icon });
-    groupes.set(cle, groupe);
-  }
   return {
     type: 'entite', id, ton: 'neutre', nom: t('ecran.rapide.titre', { n: k + 1 }),
     elements: [
       ...(occupant.type === 'bouton'
-        ? [ligne(`${id}/occupant`, [occupant.detail, occupant.refus].filter(Boolean).join('\n')), { ...poser('vider', t('ecran.rapide.vider'), null), presse: false, detail: null }]
+        ? [ligne(`${id}/occupant`, [occupant.detail, occupant.refus].filter(Boolean).join('\n')), viderLeRapide(barre.active, k, id)]
         : [ligne(`${id}/occupant`, t('ecran.rapide.changer'))]),
-      ...groupes.values(),
+      ...listesDeGarnitures(etat, barre.active, k, id),
     ],
   };
 }

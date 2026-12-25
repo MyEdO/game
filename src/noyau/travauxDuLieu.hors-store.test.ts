@@ -22,6 +22,7 @@ import {
   SOLDAT,
   auLieu,
   deJours,
+  donnerLAssaut,
   enSaison,
   faits,
   fermer,
@@ -36,6 +37,7 @@ import {
   tour,
 } from '../bancDeLaGarde.testkit';
 import { A, B, C, D, REGLAGE, jeu, jouerLesOps, ordonnerAuSiege, poserSous } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 
 sousLesFactionsDeTest();
 
@@ -102,7 +104,8 @@ describe('les travaux de défense d’un lieu clos (EERC 103 l.13)', () => {
       const r = rouvrirLaSauvegarde(lue, RESUMEES, () => {});
       expect(r.partie.etat().postesDesLieux).toEqual(o.partie.etat().postesDesLieux);
       r.partie.fermer();
-      tour(o, l, groupeDe(o));
+      expect(ordonnerAuSiege(o, groupeDe(o), { verbe: 'tenir' }).issue).toBe('appliquee');
+      donnerLAssaut(o, l);
       expect(equipe(o, D, DOUVES)).toBe(0);
       expect(auLieu(o, D, 'milice') + auLieu(o, D, 'garnison')).toBeGreaterThan(20);
     });
@@ -117,7 +120,7 @@ describe('les travaux de défense d’un lieu clos (EERC 103 l.13)', () => {
         precedent?.(jet, resultat, origine);
       });
       try {
-        tour(o, poserSous(o, 'Ligue', noms(15, 'l'), D, LIGUE, undefined));
+        donnerLAssaut(o, poserSous(o, 'Ligue', noms(15, 'l'), D, LIGUE, undefined));
         return cibles.slice(0, 2);
       } finally {
         poserLObservateurDesJets(precedent);
@@ -170,7 +173,7 @@ describe('l’humeur des habitants (EERC 108)', () => {
       const vus = new Set<string>();
       for (let i = 0; i < 9; i++) {
         expect(ordonnerAuSiege(o, groupeDe(o), { verbe: 'tenir' }).issue).toBe('appliquee');
-        auSiege(o, 'resoudreLeTour');
+        resoudreAuSiege(o);
         draineCascade(() => {
           const s = o.partie.etat();
           for (const e of s.pendingCascade?.participants ?? []) if (e.kind === 'echeance-de-jauge') vus.add(`${e.meta?.lieu} ${e.meta?.facteurDeJauge}`);
@@ -187,7 +190,7 @@ describe('l’humeur des habitants (EERC 108)', () => {
     const o = enSaison(partie({ [D]: milice(20, garnison(30)) }, { sous, enceintes: [D] }), 'ete', sous,
       (depuis) => ({ [D]: { travaux: { [FAUBOURGS]: { journees: 0, equipe: { milice: [{ id: SOLDAT, nombre: 10 }] } } }, jauges: { [POPULARITE]: { score: 27, notes, depuis } } } }));
     fermer(o, () => {
-      auSiege(o, 'resoudreLeTour');
+      resoudreAuSiege(o);
       expect(o.partie.etat().pendingCascade, 'aucun joueur ne commande le lieu : ses dés se jouent d’office').toBeNull();
       expect(popularite(o, D)!.score).toBeLessThan(26);
       expect([equipe(o, D, FAUBOURGS), auLieu(o, D, 'milice')]).toEqual([0, 30]);

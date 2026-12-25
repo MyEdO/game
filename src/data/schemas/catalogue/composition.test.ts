@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { composer, entreeDuCoeurDe, entreeDe, offertASonEdition, type Catalogue } from './catalogue';
 import { composerLaComposition, texteDuRefus, type CompositionDeclaree, type Livre, type ModificationDe, type Modifications } from './composition';
 import { bibliothequeDe } from './catalogue';
-import { catalogueDeTest, documentDeRaceDeTest } from './catalogueDeTest.testkit';
+import { catalogueDeTest, documentDeRaceDeTest, livreDe, type LivreDeTest } from './catalogueDeTest.testkit';
 import { gabaritDObjet } from '../../../engine/items';
 import { idDeFixture } from '../../idDeFixture.testkit';
 import type { SourceRef } from '../grammaire/valeurs';
@@ -110,6 +110,15 @@ describe('composerLaComposition — une composition incohérente est refusée, l
       species: { 'espece-de-la-composition': { skills: [{ id: COMPETENCE, spec: 'specialisation-absente' }] } },
     } });
     expect(r).toEqual({ ok: false, refus: [{ kind: 'modification-invalide', fichier: 'species.json', message: expect.stringContaining('specialisation-absente') }] });
+  });
+});
+
+describe('livreDe — le livre d’un catalogue le recompose', () => {
+  it('sous ses règles et son cœur', () => {
+    const compositions: LivreDeTest[] = [{ regles: { 'priere-conviction': true } }, { regles: {}, coeur: '5e' }];
+    for (const composition of compositions) {
+      expect(catalogueDeTest(livreDe(catalogueDeTest(composition))).composition).toEqual(composition);
+    }
   });
 });
 

@@ -774,8 +774,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (devanture) {
       if (ajouts.some((a) => estOuverture(a) || a.type === 'partiesDuChantier'))
         return { info, erreur: 'Une ouverture ou un chantier occupe déjà ce mur.' };
-      if (maison.sansFenetres || maison.ossatureBois || maison.aile || maison.gabarit || maison.floors < 2
-          || !['marchand', 'artisan', 'place'].includes(maison.genre))
+      if (maison.sansFenetres || maison.aile || maison.gabarit || (!maison.ossatureBois
+          && (maison.floors < 2 || !['marchand', 'artisan', 'place'].includes(maison.genre))))
         return { info, erreur: 'Ce modèle ne permet pas de devanture.' };
       if (longueur < 1.53) return { info, erreur: 'Mur trop court pour une devanture.' };
     }
@@ -1279,6 +1279,11 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (!image || image.alt !== nom || !image.complete) return 'Vérification de l’illustration en cours…';
     if (!image.naturalWidth) return imageAbsente(nom);
   }
+  function proportionnerLIllustration() {
+    const image = miniature.querySelector('img'), largeur = entree('largeur-enseigne').valueAsNumber;
+    if (typeEnseigne.value === 'enseigneSuspendue' && image?.naturalWidth && largeur > 0)
+      entree('hauteur-enseigne').valueAsNumber = Math.round((1e3 * largeur * image.naturalHeight) / image.naturalWidth) / 1e3;
+  }
   function montrerIllustration() {
     miniature.replaceChildren();
     etatEnseigne.textContent = '';
@@ -1290,6 +1295,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       image.onload = image.onerror = () => {
         if (!miniature.contains(image)) return;
         image.hidden = !image.naturalWidth;
+        proportionnerLIllustration();
         etatEnseigne.textContent = erreurIllustration(nom) ?? '';
         if (mode === 'enseigne') dessiner();
       };
@@ -1302,6 +1308,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     const peinte = typeEnseigne.value === 'enseignePeinte';
     chercher('[data-peinte]').hidden = !peinte;
     chercher('[data-suspendue]').hidden = peinte;
+    entree('hauteur-enseigne').readOnly = !peinte;
     chercher('[data-legende-enseigne]').textContent = (peinte ? 'Centre' : 'Bas') + ' au-dessus du sol du niveau (m)';
   }
   function basculer(suite: Outil) {
@@ -2052,6 +2059,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   });
   imageEnseigne.oninput = montrerIllustration;
   typeEnseigne.onchange = afficherTypeEnseigne;
+  entree('largeur-enseigne').oninput = proportionnerLIllustration;
   panneauAcces.oninput = () => {
     entree('sans-auvent').closest('label')!.hidden = facade.value !== 'devanture';
     dessiner();

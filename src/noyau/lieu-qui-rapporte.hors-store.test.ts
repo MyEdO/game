@@ -7,7 +7,6 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, type PartieAuGroupe } from '../hote/partie';
-import { auSiege } from '../hote/geste.testkit';
 import { rouverteChangee } from '../hote/sauvegardes.testkit';
 import { choisirSansJoueur, rencontreParReprise } from '../hote/rencontre';
 import { rencontreDuMonde } from '../hote/tour';
@@ -33,6 +32,7 @@ import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import type { MapPlace } from './worldMap';
 import { A, B, C, D, E, ENTREES, JEU, LIEUX, carte, faitsDuTour, jouerLesOps, ordonnerAuSiege, poserSous, sceneDu } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -75,7 +75,7 @@ const changer = (qui: string, par: (h: Combatant) => Combatant) => jeuBranche()!
 const clore = (o: PartieAuGroupe, ...tiennent: string[]) => {
   for (const id of tiennent) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
   if (o.partie.etat().party.length && !o.partie.etat().lieuOuvert) o.partie.etat().ouvrirLeLieu();
-  auSiege(o, 'resoudreLeTour');
+  resoudreAuSiege(o);
   expect(o.partie.etat().refus ?? null, 'le tour se résout').toBeNull();
 };
 /** Le groupe du joueur rallié à la guilde. */
@@ -202,7 +202,7 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
   });
 
   it.each([
-    ['un choix', { kind: 'choix', invite: 'Vendre ?', oui: PAIE, non: PAIE }],
+    ['un choix', { kind: 'choix', invite: 'Vendre ?', options: [{ id: 'oui', label: 'Oui', flow: PAIE }, { id: 'non', label: 'Non', flow: PAIE }] }],
     ['des volontaires', { kind: 'effet', effet: { ...or, on: { volontaires: 'Qui garde la caisse ?' } } }],
   ] as [string, FlowDeScene][])('deux lieux à même question, %s : chacune se pose et se paie', (_nom, rapporte) => {
     const o = lancer({ [A]: { faction: GUILDE, rapporte }, [B]: { faction: GUILDE, rapporte } }, [heros('meneur', 40, [])]);

@@ -1824,13 +1824,23 @@ export function conduireLaSequenceSansSiege(get: Get, set: Set): void {
   reprendreLePilote(get, set, { ...p, piloteImmediat: { arret: 'tenues' } });
 }
 
-/** Pousse des étapes par `pousser`, dont le rendu est le sien ; la séquence qu'elles OUVRENT, hors combat et hors de toute application, et qu'aucun
+/** Une étape poussée maintenant ouvrirait-elle sa séquence, hors combat et hors de toute application ? */
+const slotLibre = (get: Get): boolean => !get().battle && !get().pendingCascade && idDeLEtapeEnValidation() === null;
+
+/** Pousse des étapes par `pousser`, dont le rendu est le sien ; la séquence qu'elles OUVRENT (`slotLibre`), et qu'aucun
  *  siège ne tient se joue d'office (`conduireLaSequenceSansSiege`). MyEdO/game#6612 */
 export function ouvrirAuSlotLibre<T>(get: Get, set: Set, pousser: () => T): T {
-  const ouvre = !get().battle && !get().pendingCascade && idDeLEtapeEnValidation() === null;
+  const ouvre = slotLibre(get);
   const rendu = pousser();
   if (ouvre) conduireLaSequenceSansSiege(get, set);
   return rendu;
+}
+
+/** `ouvrirAuSlotLibre` d'un travail qui cède avant sa fin (`parReprise`) : la séquence se joue à sa fin. MyEdO/game#5982 */
+export function* ouvertureAuSlotLibre(get: Get, set: Set, travail: Iterable<void>): Generator<void, void> {
+  const ouvre = slotLibre(get);
+  yield* travail;
+  if (ouvre) conduireLaSequenceSansSiege(get, set);
 }
 
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`

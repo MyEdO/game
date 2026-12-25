@@ -1,6 +1,6 @@
 ---
 name: user-doctrine-origines-et-ambitions
-description: "Arbitrage utilisateur : comment commence et se propose une campagne jouée ; porteur : docs/campagne-authoring.md, .claude/skills/creer-une-campagne/SKILL.md"
+description: "Arbitrage utilisateur ; porteur : docs/campagne-authoring.md, .claude/skills/creer-une-campagne/SKILL.md"
 metadata:
   type: user
 ---

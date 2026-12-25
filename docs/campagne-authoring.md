@@ -593,10 +593,14 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   `accorderUneAmbition` et `accomplirUneAmbition` donnent une place de plus au carnet et règlent la plus ancienne.
   Une Ambition à long terme commence vague et se précise : l'Effet `poserAmbition` la pose, et `ambitionQuittee` nomme
   celle qu'elle remplace, une envie devenue projet (MyEdO/game#7827).
-- **Origines** (`Origine`) — comment commence la partie d'un personnage (MyEdO/game#7827) : son récit, le lieu où elle
+- **Origines** (`Origine`) — comment commence la partie d'un personnage (MyEdO/game#7827, fiche
+  `user-doctrine-origines-et-ambitions`) : son récit, le lieu où elle
   commence, l'accès qui la réserve à une race, une Carrière ou un Statut (`when` et la raison du `refus`), ce qu'elle dit
   de plus à tel personnage (`selonLePersonnage`), et le premier objectif qu'elle pose (`flow`). Le joueur la choisit après
   son personnage, parmi celles qui lui sont ouvertes. L'Ambition à long terme ne s'y pose pas : elle se dit en jeu.
+- **Manuel** (`scripts/docs/manuel/`, `npm run manuel:construire`) — le livret du joueur et la solution complète, tirés du
+  paquet : lieux, gens, origines, affaires, et chaque conversation réponse par réponse. Une marque attendue que rien ne pose
+  arrête la construction en se nommant.
 - **Le métier reconnu** — sous la règle `avancement-reconnu-en-jeu`, un niveau de Carrière ne se prend qu'une fois ouvert
   par l'op `ouvrirLePassage`, que joue quelqu'un du monde devant ce que le groupe a fait : le niveau suivant de sa
   Carrière (`classes` la réserve à des Classes), ou l'entrée dans une autre (`carrieres`). Les PX et les cases à cocher

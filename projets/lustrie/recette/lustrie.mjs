@@ -88,7 +88,7 @@ await recette('lustrie', async (navigateur) => {
     await avancer(activites);
   };
   const objectif = () => p.locator('.navigation-colonie .de-titre .sous-titre, .interlude .services .glose strong').first().textContent();
-  await fonder(2);
+  await fonder(graines.expedition);
   await avancer('.interlude');
   await capture('semaine');
   await avancer();
