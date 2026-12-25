@@ -1,6 +1,7 @@
 /** L'approche d'un combattant vers sa cible et la frappe qui la suit : les deux temps d'une attaque de mêlée hors d'atteinte. LDB 15 l.35-41 */
 import { isHelplessTarget } from '../../engine/combat';
 import type { Combatant } from '../../engine/types';
+import { garanti } from '../../lib/garanti';
 import { armerLaSuite, emettreLApproche, journaliserLEscalade } from '../combatFlow';
 import { applyZoneCrossings, displaceSmaller } from '../combatPlacement';
 import type { Get, Set } from '../flowTypes';
@@ -16,11 +17,12 @@ import type { PendingAttack } from '../pendings';
 export function menerAuBout(get: Get, set: Set, mobile: Combatant, dest: Pt, chemin: Pt[], allure?: 'charge'): readonly string[] | undefined {
   const { battle, scene, catalogue: cat } = get();
   if (!battle) return undefined;
+  const depart = { ...garanti(mobile.pos, mobile.id, 'case du mobile') };
   placerLeCouple(battle, scene, mobile, dest, cat);
   displaceSmaller(get, set, mountOf(battle, mobile) ?? mobile);
   for (const c of corpsEntraines(battle, mobile)) get().orienterSelonLeChemin(c.id, chemin);
   const glisses = emettreLApproche(battle, mobile, chemin, allure);
-  applyZoneCrossings(get, set, mobile, chemin);
+  applyZoneCrossings(get, set, mobile, depart, chemin);
   journaliserLEscalade(get, mobile, chemin);
   return glisses;
 }

@@ -103,7 +103,7 @@ function cibleChoisie(plat: boolean) {
   const bas = C('heros', 'bas', { x: 1, y: 4 });
   const input: EnemyTurnInput = { enemy, heroes: [haut, bas], scene: estrade(plat), env: { blocked: new Set(['6,2', '1,4']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
   const action = chooseEnemyAction(input);
-  return { input, haut, action, ...aiApproachPlan(input, action, BUDGETS_M4) };
+  return { input, haut, action, ...aiApproachPlan(input, action, BUDGETS_M4, () => BUDGETS_M4.charge) };
 }
 
 describe('chooseEnemyAction — une case candidate se juge à SA hauteur (#2139)', () => {
@@ -131,7 +131,7 @@ function chargeVersEstrade(plat: boolean) {
   const enemy = C('ennemi', 'e', { x: 0, y: 0 });
   const haut = C('heros', 'haut', { x: 6, y: 2, ...(plat ? {} : { h: 4 }) });
   const input: EnemyTurnInput = { enemy, heroes: [haut], scene: estrade(plat), env: { blocked: new Set(['6,2']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
-  return { input, haut, ...aiApproachPlan(input, chooseEnemyAction(input), BUDGETS_M4) };
+  return { input, haut, ...aiApproachPlan(input, chooseEnemyAction(input), BUDGETS_M4, () => BUDGETS_M4.charge) };
 }
 
 describe('aiApproachPlan — l’arrivée d’une Charge se mesure à la hauteur de SA case (#2139)', () => {

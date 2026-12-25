@@ -17,9 +17,10 @@ import { jouerLOpDeLaTenue } from './tenueFlow';
 import { changerDeMaitre } from './viesDesChefs';
 import { designeLeLieu } from './worldMap';
 
-/** Le lieu `lieu` a un nouveau tenant : le chef de sa garnison la quitte, ceux qui restent servent un nouveau maître (`changerDeMaitre`). MSRC 17 l.303 */
+/** Le lieu `lieu` a un nouveau tenant : le chef de sa garnison la quitte, ou y est mort au combat de sa garde sur pied, ceux qui restent servent un nouveau maître (`changerDeMaitre`). MSRC 17 l.303 */
 export function changerDeSeigneur(get: Get, set: Set, lieu: IdDeLieu): void {
-  viderLePoste(get, set, lieu, 'garnison');
+  const garde = get().compagnies.find((c) => c.garde && c.position?.lieu === lieu);
+  viderLePoste(get, set, lieu, 'garnison', garde?.reserve.some((m) => m.chef === 'garnison' && m.heros.dead) === true);
   for (const poste of ['guet', 'milice'] as const) changerDeMaitre(get, set, { lieu, poste });
 }
 

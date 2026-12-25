@@ -184,6 +184,28 @@
     "rendu": null
   },
   {
+    "id": "reveil-de-rune",
+    "type": "actions",
+    "label": "Réveiller une rune",
+    "icon": "ressource/chance",
+    "surface": "situation",
+    "gate": "rune-a-reveiller",
+    "run": "reveillerLaRune",
+    "candidates": "runes-a-reveiller",
+    "coutAction": "gratuit",
+    "maison": "DPG 33 l.60 : la Chance réveille une rune capricieuse jusqu’à la fin du combat, hors Action et Mouvement.",
+    "rule": {
+      "id": "runes-naines-regles",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 126,
+      "note": "DPG 33 l.60"
+    },
+    "rendu": null
+  },
+  {
     "id": "rechargement",
     "type": "actions",
     "label": "Recharger",
@@ -598,6 +620,25 @@
       "book": "archives-de-l-empire-2",
       "page": 65,
       "note": "ADE II 04 l.420-422"
+    },
+    "rendu": null
+  },
+  {
+    "id": "frappe-de-rune",
+    "type": "actions",
+    "label": "Frapper une rune",
+    "icon": "action/incanter",
+    "surface": "gestes",
+    "gate": "action-libre-hors-frenesie",
+    "run": "incanterLeSort",
+    "armed": true,
+    "mode": "incantation",
+    "candidates": "runes-a-frapper",
+    "coutAction": "action",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 132,
+      "note": "DPG 34 l.441-443"
     },
     "rendu": null
   },

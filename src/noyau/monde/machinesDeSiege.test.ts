@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { hydratePoste } from '../../engine/items';
+import type { AuthoredShipPoste } from '../../engine/types';
 import { buildScene } from '../mapSpec';
 import { footprintTiles } from './footprint';
 import { forceLEnceinte, machinesDe, mettreEnBatterie, type MachineDeSiege } from './machinesDeSiege';
@@ -9,8 +11,8 @@ import { tileKey } from './path';
 const CAT = catalogueDuProcessus();
 const SCENE = buildScene({ id: 'glacis', label: 'Glacis', size: [20, 20], terrain: 'herbe', heroStart: [10, 10], ambientLight: 'jour' });
 const DEPART = { x: 10, y: 10 };
-const machine = (uid: string, trappingId: MachineDeSiege['trappingId'], ownerId = 'h1'): MachineDeSiege =>
-  ({ uid, nature: 'engin', trappingId, ownerId, location: { kind: 'avec-son-proprietaire' }, items: [] });
+const machine = (uid: string, trappingId: AuthoredShipPoste['engin']['id'], ownerId = 'h1'): MachineDeSiege =>
+  ({ uid, nature: 'engin', exemplaire: hydratePoste({ engin: { id: trappingId } }, `${uid}-piece`).item, ownerId, location: { kind: 'avec-son-proprietaire' }, items: [] });
 const BELIER = machine('pos-1', 'belier-ade2');
 const hommes = (n: number) => Array.from({ length: n }, (_, i) => combattantDeTest({ id: `h${i + 1}` }));
 

@@ -799,11 +799,24 @@ export function simulerAchatsDeProgression(
   return { heros: courant, couts, refus: null };
 }
 
-/** Joue l'achat `geste`, sous la remise `opts` ; seule couture qui applique la Corruption d'un achat (`gainCorruption`)
+/** Joue l'achat `geste`, sous la remise `opts`, sa dépense dite sous ce qu'il achète ; seule couture qui applique la Corruption d'un achat (`gainCorruption`)
  *  et ouvre le dé de la mutation de son Niveau neuf (`ouvrirLaMutationDEntreeDeNiveau`). Rend `true` quand il est fait. */
 export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression, opts: OptionsDAchat = {}): boolean {
   let fait: Extract<ResolutionDAchat, { heros: Combatant }> | null = null;
   let refus: RaisonDuRefus | null = null;
+  const cat = catalogueDu(get());
+  const source = ((): SourceDuFait => {
+    switch (geste.verbe) {
+      case 'acheterLaCaracteristique': return { libelle: t(`char.${geste.args[1]}`) };
+      case 'acheterLaCompetence': return { libelle: refLabel('skills', geste.args[1], undefined, cat) };
+      case 'acheterLeTalent':
+      case 'quitterLeTalent': return { entite: { kind: 'talent', id: geste.args[1].id }, libelle: refLabel('talents', geste.args[1], undefined, cat) };
+      case 'acheterLeTrait': return { entite: { kind: 'trait', id: geste.args[1] } };
+      case 'acheterLeSort': return { entite: { kind: 'sort', id: geste.args[1] } };
+      case 'entrainerLaMainSecondaire': return { libelle: t('ecran.acquis.main') };
+      case 'changerDeCarriere': return { libelle: careerLabelFor({ career: geste.args[1], appearance: porteurParId(get(), geste.args[0])?.appearance }, cat) };
+    }
+  })();
   if (!depenserPx(get, set, geste.args[0], (heros) => {
     const achat = resoudreAchatDeProgression(get(), heros, geste, opts);
     if ('refus' in achat) {
@@ -812,7 +825,7 @@ export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDe
     }
     fait = achat;
     return achat.heros;
-  }, undefined)) return false;
+  }, source)) return false;
   if (refus !== null) return !refuserGeste(get, set, refus);
   if (fait === null) return false;
   const { acquis, trait, corruption, colere, mutation } = fait as Extract<ResolutionDAchat, { heros: Combatant }>;

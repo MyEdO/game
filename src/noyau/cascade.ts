@@ -1569,7 +1569,7 @@ interface PiloteDuCommit {
 export function marquerLeChefDeGuerre(get: Get, set: Set, jeteurId: string, test: SujetDuJet): void {
   const { battle, scene, catalogue } = get();
   const jeteur = battle ? inBattleId(battle, jeteurId) : undefined;
-  if (!battle || !jeteur || !drDuChefDeGuerreEnVue(battle, scene, voileDuLieu(get()), jeteur, test, catalogue)) return;
+  if (!battle || !jeteur || !drDuChefDeGuerreEnVue(battle, scene, voileDuLieu(get(), jeteur), jeteur, test, catalogue)) return;
   jeteur.chefDeGuerreRound = battle.round;
   set(touchActors(get()));
 }

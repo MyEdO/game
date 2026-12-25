@@ -968,7 +968,7 @@ export function tiragesSansUtilisation(d: CreatorDraft, cat: Catalogue = catalog
  *  (Maxi de talent, additions de carrière). ADE II 03 l.38 */
 export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc = false, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const characteristics = draftChars(d, cat);
-  const acquis: PorteurDeTalents = { characteristics, talents: [] };
+  const acquis: PorteurDeTalents = { characteristics, species: d.speciesId, talents: [] };
   const add = (ref: RefDesignee) => {
     acquerirTalent(acquis, ref, cat);
   };
@@ -980,7 +980,7 @@ export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc =
     if (ref.choix == null || spec) add(designer('talent', ref, spec, undefined, undefined, cat));
   });
   if (charsAlloc) for (const k of CHAR_KEYS) characteristics[k] += d.charAdvancesAlloc[k] ?? 0;
-  return { characteristics, talents: acquis.talents ?? [], skills: [], movement: sp?.movement ?? 0 } as unknown as Combatant;
+  return { characteristics, species: d.speciesId, talents: acquis.talents ?? [], skills: [], movement: sp?.movement ?? 0 } as unknown as Combatant;
 }
 
 /** Compétences de carrière allouables : un emplacement par entrée du Niveau 1 (LDB 05 l.535) — `cle`
@@ -1126,7 +1126,7 @@ export function careerTalentOptions(d: CreatorDraft, cat: Catalogue = catalogueD
     const choices = ref.choix == null ? null : poolDuJoker('talent', ref, cat).map((spec) => ({ id: ref.id, spec }));
     const t = d.careerTalent;
     const selected = !choices ? designer('talent', ref, undefined, undefined, undefined, cat) : t && choices.some((c) => refKey(c.id, c.spec) === refKey(t.id, t.spec)) ? t : null;
-    return [{ ref, choices, selected, maxed: !!selected && talentMaxReached(probe, selected.id, selected.spec, cat) }];
+    return [{ ref, choices, selected, maxed: !!selected && refusDeLaPrise(probe, selected, cat) !== null }];
   });
 }
 
