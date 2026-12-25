@@ -33,23 +33,24 @@ import { siegeDuHeros } from './sieges';
 import { passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
 import type { PassiveMod } from '../engine/ops';
+import { solsDesZones } from './monde/zones';
 import { passifsDesAvantages, passifsDuPersonnel } from './entreprises';
 import type { Combatant } from '../engine/types';
 
 /**
- * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose neuf
+ * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose dix
  * observations de la même écriture : l'état des objets portés (`objetsSuivis`), les Blessures des combattants touchés
  * (`blessuresSuivies`),
- * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
+ * l'occupation des sièges (`chaisesLevees`), les sols d'un combat fini (`solsRendus`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
  * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent,
- * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les sept premières rendent : la vision qu'elles changent est celle que le
+ * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les huit premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
   const objets = objetsSuivis(prev, s);
-  const scene = chaisesLevees(prev, s);
-  const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
+  const scene = solsRendus({ ...s, scene: chaisesLevees(prev, s) ?? s.scene });
+  const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, passifsProjetesSuivis(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
@@ -215,6 +216,10 @@ function chaisesLevees(prev: EtatDeJeu, s: EtatDeJeu): EtatDeJeu['scene'] {
   const debout = releaseRecomposedRanks(scene, prev.party, s.party);
   return debout === scene ? null : debout;
 }
+
+/** LE SOL D'UNE ZONE DE COMBAT PART AVEC LE COMBAT : hors de lui, la scène ne garde que les sols d'aucune zone
+ *  (`solsDesZones`). VDM 04 l.329 */
+const solsRendus = ({ scene, battle }: Pick<EtatDeJeu, 'scene' | 'battle'>): EtatDeJeu['scene'] => (scene?.solsPoses && !battle ? solsDesZones(scene, undefined) : scene);
 
 /**
  * LE MENEUR DÉSIGNÉ QUI QUITTE LE GROUPE N'EN EST PLUS LE MENEUR (#4530), par la même observation de transition que

@@ -12,6 +12,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { dureeEnJours } from '../engine/clock';
 import { groupMatch } from '../engine/groups';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
+import { sortsConnus } from '../engine/sortsDuPnj';
 import { ACTIVITE_NI_MODS, arcaneDomainsOf, canCastFromGrimoire, carriedGrimoire, casterTalents, rituelJouable } from '../engine/grimoire';
 import { itemLabel, retirerLesUnites, unitesDeLObjet, valeurDeLObjet } from '../engine/items';
 import { entreeDIncantation, niSansFocalisation } from '../engine/magic';
@@ -133,7 +134,7 @@ export function refusDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   if (s.battle) return { motif: 'rituelEnCombat', ...nomme };
   if (isOutOfAction(lanceur, cat)) return { motif: 'unableToAct' };
   if (sort.cn == null) return { motif: 'rituelNoFormula', ...nomme };
-  if (!canCastFromGrimoire(lanceur, sort, cat) && !lanceur.spells?.includes(sort.id)) return { motif: 'rituelNonAppris', ...nomme };
+  if (!canCastFromGrimoire(lanceur, sort, cat) && !sortsConnus(lanceur, cat).includes(sort.id)) return { motif: 'rituelNonAppris', ...nomme };
   if (!rituelJouable(sort)) return { motif: 'rituelNonJouable', ...nomme };
   if ((sort.ritual?.familier || sort.ritual?.beteEnHarmonie) && possessionEnJeu(s, lanceur.id)) return { motif: 'rituelDUnFamilier', ...nomme, qui: nomDe(lanceur) };
   const visee = cibleDuRituel(s, lanceur, sort, cibleId);

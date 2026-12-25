@@ -289,6 +289,7 @@ import {
   distanceAuSol,
   distanceDeContact,
   footprintN,
+  footprintTiles,
   porteeDuContact,
   footprintsOverlap,
   porteParLaScene,
@@ -526,6 +527,7 @@ import {
   incomingAttackLines,
   type Formula,
   type SortDeLIllusion,
+  requiredTerrains,
 } from '../engine/ops';
 import {
   applySummon,
@@ -629,7 +631,7 @@ import {
   withCrewActed,
 } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
-import { isInanimate, isStructure, structureFaceCells, peutLancerLeTest, ramVsNonDoor } from '../engine/structures';
+import { idDeLaStructure, isInanimate, isStructure, structureFaceCells, peutLancerLeTest, ramVsNonDoor } from '../engine/structures';
 import {
   CATEGORIE_DES_CRITIQUES_DE_STRUCTURE,
   lireCritiqueDeStructure,
@@ -650,6 +652,7 @@ import {
   possessionEnJeu,
   rencontreEngagee,
   acteursEnJeu,
+  porteursDeSorts,
   betesSuivies,
   corpsDuCouple,
   corpsEntraines,
@@ -813,7 +816,11 @@ import {
   type BattleZone,
   type PartDeZone,
   type Teleportation,
+  solPose,
+  solsDesZones,
 } from './monde/zones';
+import { batimentDeLArete, batimentTientEn, casesDuBatiment, deplacerLeBatiment } from './batimentDeplace';
+import { casesDuDecor, decorDeLaScene, decorTientEn, decorVise, deplacerLEntite, plusGrandeDimensionM, sansLeDecor } from './monde/decorVise';
 import { carryOverState, entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import {
   auteurDeLaCause,
@@ -963,6 +970,9 @@ import {
   surfaceDAtterrissage,
   structureIsDown,
   climbEdgeBetween,
+  hauteurDe,
+  poserLesSols,
+  type SolPose,
   type VictoryCondition,
 } from './monde/scene';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
@@ -1144,6 +1154,7 @@ import {
   estUnEspaceClos,
   Pt,
   arretSurLeChemin,
+  type MoveEnv,
   porteeFiltree,
 } from './monde/path';
 import { terrainEntree } from './monde/terrain';
@@ -1195,6 +1206,7 @@ import { plageNaturelle, type DiceSpec, type RNG } from '../engine/dice';
 import { consommableDe, isConsumable, objetChargeDe, pouvoirDeLObjet, type UsageVise, usageConsommeLObjet } from '../engine/consumables';
 import { ancreDeLaZdE, choixDuLancement, groupesDuSort, toucheApresSaPose, viseLesMorts, vortexDuSort } from '../engine/spellRange';
 import { meilleurePose } from './monde/vortex';
+import { bodyFootCellsByZ } from './sceneEdit';
 import { invoquerLesVortex, obstaclesNus, ouvrirLeDeplacementDesVortex } from './combat/vortex';
 import { sautsDeLaScene } from './monde/jumpMove';
 import { refusDeSaut, sautsDuTour, type SautDuTour } from './saut';
@@ -1277,6 +1289,7 @@ import {
   adjacentAuMeneur,
   soutiensPossibles,
   type SignalDeSuite,
+  openWaterExposure,
 } from './combatEffects';
 import { sonParvient } from '../engine/voix';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
@@ -5722,6 +5735,31 @@ function tomberOuSePoser(get: Get, set: SetFn, c: Combatant, metres: number): vo
   if (!peutSePoser(get(), c)) ouvrirChute(get, set, c, metres);
 }
 
+/** Accorde les sols de la scène aux zones du combat (`solsDesZones`), la pose permanente `neuve` en plus, et y repose les corps dont
+ *  le sol change. À la fin d'une zone, qui perd son appui tombe ; qui se trouve dans un terrain infranchissable s'y immerge.
+ *  LDB 15 l.80 ; MSRC 16 l.7-9 ; VDM 04 l.329 */
+function accorderLesSols(get: Get, set: SetFn, cause: 'pose' | 'fin', neuve?: SolPose): void {
+  const { scene, battle, catalogue: cat } = get();
+  if (!scene || !battle) return;
+  const accordee = solsDesZones(scene, battle.zones);
+  const apres = neuve ? poserLesSols(accordee, [...(accordee.solsPoses?.poses ?? []), neuve]) : accordee;
+  if (apres === scene) return;
+  set({ scene: apres });
+  const immerges: Combatant[] = [];
+  for (const c of battle.combatants) {
+    if (!c.pos || isStructure(c)) continue;
+    const perte = hauteurDe(scene, c.pos) - hauteurDe(apres, c.pos), sol = terrainSousLeCorps(apres, c.pos, cat);
+    const change = sol !== terrainSousLeCorps(scene, c.pos, cat);
+    if (!perte && !change) continue;
+    placeCombatant(c, apres, c.pos, cat);
+    if (cause === 'pose' || c.dead) continue;
+    if (perte > 0) tomberOuSePoser(get, set, c, perte);
+    if (change && !terrainEntree(sol, cat)?.walkable && !requiredTerrains(c, cat).includes(sol)) immerges.push(c);
+  }
+  openWaterExposure(get, set, immerges, { mode: 'immersion' });
+  bus.emit(EVT.SCENE_DIRTY);
+}
+
 /** Qui déplace ou bouscule `c` le réveille (`reveiller`), au journal. LDB 47 l.277 */
 function reveillerAuContact(get: Get, set: SetFn, c: Combatant): void {
   const lignes = reveiller(get, set, c, { par: 'contact' });
@@ -8469,18 +8507,23 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
 
 // (Le sommeil de groupe vit dans noyau/restFlow — `sleepParty`, source unique de la nuit.)
 
-/** Le refus de viser `cible` d'un Sort dont la Cible est une bête du lanceur ou un navire (`SpellTarget`) ; aucun autre Sort ne la
- *  refuse. VDM 02 l.336 ; MDG 10 l.262 */
+/** Le refus de viser `cible` d'un Sort dont la Cible est une bête du lanceur, un navire ou un décor (`SpellTarget`) ; aucun autre Sort ne la
+ *  refuse. VDM 02 l.336 ; MDG 10 l.262 ; Lustria 53 l.151 */
 export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: Pick<SpellData, 'id' | 'target'>, cible: Combatant): RaisonDuRefus | null {
   const { target } = spell;
   if (target?.kind === 'bete') {
     return autresDuLien(s, lanceur, (p) => p.uid === cible.id).some((b) => !!b.traits?.some((t) => target.traits.some((id) => id === t.id)))
       ? null : { motif: 'cibleHorsDesBetes', sort: { id: spell.id } };
   }
-  if (target?.kind !== 'navire') return null;
+  if (target?.kind !== 'navire' && target?.kind !== 'decor') return null;
   const cat = catalogueDu(s);
+  if (target.kind === 'decor' && target.quoi.includes('objet')) {
+    if (decorDeLaScene(s.scene, cible.id)) return null;
+    if (target.quoi.length === 1) return { motif: 'sansObjetVise', sort: { id: spell.id } };
+  }
   const ctx = combatConditionCtx(cible, { caster: lanceur, now: s.gameTime, catalogue: cat }, faitsDuLieu(() => ({ ...s, catalogue: cat })));
-  const fermee = [{ kind: 'navire', who: 'target' } as const, ...(target.affects ? [target.affects] : [])].find((c) => !evalCondition(c, ctx, cat));
+  const nature = { kind: target.kind === 'decor' ? 'structure' : 'navire', who: 'target' } as const;
+  const fermee = [nature, ...(target.kind === 'navire' && target.affects ? [target.affects] : [])].find((c) => !evalCondition(c, ctx, cat));
   return fermee ? { motif: 'conditionDeLancement', sort: { id: spell.id }, condition: fermee } : null;
 }
 
@@ -8716,7 +8759,7 @@ export function refusDIncanter(s: JeuAvecCatalogue, caster: Combatant, spell: Sp
 function refusDuSortActif(s: JeuAvecCatalogue, caster: Combatant, spell: SpellData): RaisonDuRefus | null {
   if (spell.plusieursExemplaires || spell.duration?.kind === 'instant') return null;
   if (!castInfoIsPrayer(spell) && coeurDeLaPartie(catalogueDu(s)) === '5e') return null;
-  return isSpellActive(spell.id, caster.id, acteursEnJeu(s), s.battle?.zones ?? [], catalogueDu(s)) ? { motif: 'sortDejaActif', qui: nomDe(caster), sort: { id: spell.id } } : null;
+  return isSpellActive(spell.id, caster.id, porteursDeSorts(s), s.battle?.zones ?? [], catalogueDu(s)) ? { motif: 'sortDejaActif', qui: nomDe(caster), sort: { id: spell.id } } : null;
 }
 
 /** L'objet `uid` de `lanceur` où il lit `spell`, ou ce qui l'en empêche : un parchemin (`lectureDe`, ADE II 04 l.420), ou
@@ -9417,7 +9460,7 @@ export const spellSightOf = (get: Get<JeuAvecCatalogue>): SpellSight =>
 /** Les Sorts dissipables en jeu, au NI de leur lanceur pour ce qui n'en porte pas. LDB 46 l.158-160 */
 export function sortsDissipables(s: JeuAvecCatalogue): DispellableSpell[] {
   const cat = catalogueDu(s);
-  const presents = [...acteursEnJeu(s), ...(s.battle ? [] : invocationsEnScene(s))];
+  const presents = [...porteursDeSorts(s), ...(s.battle ? [] : invocationsEnScene(s))];
   return dispellableSpellsOn(presents, s.battle?.zones ?? [], ({ spellId, casterId }) => {
     const sort = resolveSpell(spellId, cat);
     const lanceur = presents.find((c) => c.id === casterId);
@@ -10997,7 +11040,13 @@ export function applyCast(
       // `{scale:'clock'}` (échéance d'HORLOGE `gameTime`, purgée par l'horloge), pas un nombre de
       // Rounds — on n'en invente PAS. Surincantation « Durée » : ×(1+n) (LDB 47).
       const spec = spell;
-      for (const t of targets) appliquerSansTouche(t);
+      const emmene = spellEffectOps(spec.effects).some((o) => o.op === 'teleport'); // le bâtiment suit la structure visée
+      const batiment = emmene ? [] : targets.flatMap((t) => resteDuBatiment(get(), spell, t));
+      for (const t of [...targets, ...batiment]) {
+        if (decorTropGrand(get(), caster, spell, res.sl, t)) castRefused(get, set, caster, { motif: 'sansObjetVise', sort: { id: spell.id } });
+        else appliquerSansTouche(t);
+      }
+      for (const nu of batiment.filter((c) => c.effondree && !inBattleId(get().battle, c.id))) collapseStructure(get, set, nu);
       toucherLesVoisins(appliquerSansTouche);
       // LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101
       if (spec.breathAttack && ancre) {
@@ -11136,6 +11185,22 @@ const voisinsDeLaZone = (get: Get, caster: Combatant, spell: SortJoue, centre: P
   return occupants(get, poseDirecte(get, caster, spell, centre, paliers)?.cases ?? [], frappees)
     .filter((c) => !parmi || evalCondition(parmi, combatConditionCtx(c, { caster, now, catalogue, centreDeZone: centre }, faitsDuLieu(get)), catalogue));
 };
+
+/** Le décor `cible` dépasse-t-il la taille que `spell`, lancé à `sl` par `caster`, sait saisir ? CRB 070 l.537 */
+const decorTropGrand = ({ scene, catalogue: cat }: Jeu & CatalogueDeLaPartie, caster: Combatant, { target }: SortJoue, sl: number, cible: Combatant): boolean =>
+  target?.kind === 'decor' && target.tailleMax !== undefined && !!scene && !!decorDeLaScene(scene, cible.id)
+    && plusGrandeDimensionM(scene, cible.id, cat) > valeurAuDR(target.tailleMax, caster, { issue: issueDeMarge(sl), drDIncantation: sl }, cat);
+
+/** Le reste du bâtiment que tient la structure `visee` d'un Sort qui vise un bâtiment : les murs et portes du corps d'architecture
+ *  (`bodyFootCellsByZ`) dont elle est, bâtis ou nus, et ceux qui s'y trouvent. Lustria 53 l.151 */
+function resteDuBatiment({ battle, scene, catalogue: cat }: Jeu & CatalogueDeLaPartie, spell: SortJoue, visee: Combatant | undefined): Combatant[] {
+  if (spell.target?.kind !== 'decor' || !spell.target.quoi.includes('batiment') || !battle || !scene || !visee) return [];
+  const borde = (s: Combatant, cases: ReadonlySet<string> | undefined): boolean => !!cases && structureFaceCells(s).some((f) => cases.has(`${f.x},${f.y}`));
+  const corps = (scene.architecture ?? []).map(bodyFootCellsByZ).filter((parZ) => borde(visee, parZ.get(visee.structureEdge?.z ?? 0)));
+  return [...battle.combatants.filter((c) => !isOutOfAction(c, cat)), ...obstaclesNus(scene, cat)].filter((c) => c.id !== visee.id && corps.some((parZ) => (isStructure(c)
+    ? borde(c, parZ.get(c.structureEdge?.z ?? 0))
+    : !!c.pos && !!parZ.get(c.pos.z ?? 0)?.has(`${Math.round(c.pos.x)},${Math.round(c.pos.y)}`))));
+}
 
 /** Un Sort qui n'agit qu'après sa pose : sur ce que ses zones couvrent (`toucheApresSaPose`), ou à son impact différé.
  *  VDM 02 l.78 ; VDM 07 l.465 ; LDB 48 l.147 ; CRB 071 l.237 */
@@ -11309,6 +11374,7 @@ function placeZoneFromOp(get: Get, set: SetFn, caster: Combatant, pose: PoseDeZo
   const zone: BattleZone = { ...zoneDeLOp(get, caster, pz, label, tiles, centre, duration, drs, source, domaineLance, location), forme };
   if (pz.expulse) expulserDeLaZone(get, set, zone, centre);
   battle.zones = [...(battle.zones ?? []), zone];
+  accorderLesSols(get, set, 'pose', pz.sol?.permanent ? solPose(solDeLOp(pz.sol, caster, drs, get().catalogue), tiles) : undefined);
   logLines.push(entreeDeZone(zone, 'posee', get().gameTime));
   bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles, ...(source?.kind === 'sort' ? { sort: source.id, ...(zone.domainId ? { domaine: zone.domainId.id } : {}) } : {}), ...(pz.rendu ? { rendu: pz.rendu.id } : {}) });
 }
@@ -11338,13 +11404,19 @@ function expulserDeLaZone(get: Get, set: SetFn, zone: BattleZone, centre: Pt): v
   }
 }
 
+/** Le sol `sol` d'une op `zone`, son élévation résolue au lancer de `caster`. VDM 04 l.262, l.329 */
+const solDeLOp = (sol: NonNullable<Extract<GameOp, { op: 'zone' }>['sol']>, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): NonNullable<BattleZone['sol']> => ({
+  ...(sol.terrain ? { terrain: sol.terrain } : {}), ...(sol.hauteurM === undefined ? {} : { hauteurM: valeurAuDR(sol.hauteurM, caster, drs, cat) }),
+});
+
 /** La zone de l'op `pz` sur les cases `tiles`, autour de `centre`, posée par `caster` pour `duration`. */
 function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone' }>, label: SansMarqueNonAffichable, tiles: Pt[], centre: Pt, duration: Duration, drs: DrsDuCtx, source?: EffectSource, domaineLance?: string, location?: HitLocation): BattleZone {
   const sort = source?.kind === 'sort' ? resolveSpell(source.id, get().catalogue) : undefined;
   const domaine = domaineLance ?? (sort && domaineDuLancement(caster, sort, get().catalogue));
   return {
     label, tiles, duration: { ...duration }, casterId: caster.id,
-    ...(pz.barriere?.test ? { id: get().forgerUnId('zone') } : {}),
+    ...(pz.barriere?.test || (pz.sol && !pz.sol.permanent) ? { id: get().forgerUnId('zone') } : {}),
+    ...(pz.sol && !pz.sol.permanent ? { sol: solDeLOp(pz.sol, caster, drs, get().catalogue) } : {}),
     ...(drs.drDIncantation !== undefined ? { drDIncantation: drs.drDIncantation } : {}),
     ...(pz.duLanceur ? { duLanceur: pz.duLanceur, drDOption: drs.drDOption ?? 0 } : {}),
     ...(location ? { location } : {}),
@@ -11691,6 +11763,18 @@ export function crochetDeLaTerreur(get: Get, set: SetFn): Required<Pick<OpsCtx, 
   };
 }
 
+/** Le décor `corps` glisse le long de la poussée `r`, jusqu'à la dernière case où il tient (`decorTientEn`). LDB 47 l.392 */
+function pousserLeDecor(get: Get, set: SetFn, corps: Combatant, r: ReturnType<typeof pushAway>): ReturnType<Required<OpsCtx>['onPoussee']> {
+  const { catalogue: cat } = get();
+  const scene = garanti(get().scene, corps.id, 'scène du décor poussé');
+  const arret = r.chemin.findIndex((p) => !decorTientEn(scene, corps.id, p, cat));
+  const franchies = arret < 0 ? r.chemin : r.chemin.slice(0, arret), dest = franchies[franchies.length - 1];
+  if (!dest || !corps.pos) return { parcourus: 0, heurte: arret < 0 ? r.heurte : 'obstacle' };
+  set({ scene: deplacerLEntite(scene, corps.id, dest, cat) });
+  bus.emit(EVT.SCENE_DIRTY);
+  return { parcourus: distanceEntre(echelleDe(scene), corps.pos, dest) * sceneMetresPerTile(scene), heurte: arret < 0 ? r.heurte : 'obstacle' };
+}
+
 /** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, est
  *  traînée vers lui, ou suit le cap que l'op fixe (`pushAway`, `poserLeRecul`). Hors grille, ou porté par la scène
  *  (`porteParLaScene`), rien ne bouge ni n'est heurté. LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465 ; TOS 19 l.60 */
@@ -11701,15 +11785,18 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       const battle = get().battle;
       const scene = get().scene;
       const immobile = { parcourus: 0, heurte: null };
-      const corps = battle && corpsQuiRecule(battle.combatants, cible);
-      if (!battle || !scene || !corps?.pos || isOutOfAction(cible, get().catalogue) || porteParLaScene(corps, get().catalogue)) return immobile;
+      const corps = battle && (corpsQuiRecule(battle.combatants, cible) ?? decorVise(scene, cible.id, get().catalogue));
+      const decor = !!corps && !inBattleId(battle, corps.id);
+      if (!battle || !scene || !corps?.pos || (!decor && isOutOfAction(cible, get().catalogue)) || porteParLaScene(corps, get().catalogue)) return immobile;
       const auteur = ctx.caster?.pos;
       const sens = op.direction === 'versLePlusProche' ? sensDuPlusProche(battle, scene, corps, get().catalogue)
         : op.direction === 'lanceur' ? auteur && sensDepuis(corps.pos, auteur)
         : op.direction && op.direction !== 'auChoix' && op.direction !== 'auHasard' ? DIR8_DELTA[op.direction]
         : auteur && sensDepuis(auteur, corps.pos, echelleDe(scene));
       if (!sens) return immobile;
-      const r = pushAway(scene, sens, corps.pos, casesDansLaPortee(metres, echelleDe(scene)), moveEnv(scene, battle, corps, get().catalogue), get().catalogue);
+      const aire = decor ? sansLeDecor(scene, corps.id) : scene;
+      const r = pushAway(aire, sens, corps.pos, casesDansLaPortee(metres, echelleDe(scene)), moveEnv(aire, battle, corps, get().catalogue), get().catalogue);
+      if (decor) return pousserLeDecor(get, set, corps, r);
       const bouge = r.pushed > 0 && poserLeRecul(get, set, cible, r).bouge;
       if (r.heurte === 'occupant' && op.impact?.attaque) {
         const enFace = { ...corps.pos, x: corps.pos.x + sens.gx, y: corps.pos.y + sens.gy };
@@ -11731,7 +11818,7 @@ export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsC
       const battle = get().battle;
       const scene = get().scene;
       if (!battle || !scene || !cible.pos) return true;
-      if (isOutOfAction(cible, get().catalogue)) return false;
+      if (inBattleId(battle, cible.id) && isOutOfAction(cible, get().catalogue)) return false;
       const file = battle.teleportes ?? [];
       const teleportes = [...file, structuredClone({ id: cible.id, cases: casesDansLaPortee(metres, echelleDe(scene)), op, label: nomDeSource(ctx), source: ctx.source })]; // #2097
       set({ battle: { ...battle, ...teleportationEnTete(scene, { ...battle, teleportes }, get().catalogue) } });
@@ -11748,8 +11835,8 @@ export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsC
 export function teleportationEnTete(scene: Scene, b: BattleState, cat: Catalogue): Pick<BattleState, 'action' | 'reachable' | 'teleportes'> {
   const [tete, ...reste] = b.teleportes ?? [];
   if (!tete) return { action: null, reachable: new Map(), teleportes: undefined };
-  const c = inBattleId(b, tete.id);
-  if (!c?.pos || isOutOfAction(c, cat)) return teleportationEnTete(scene, { ...b, teleportes: reste }, cat);
+  const enFile = inBattleId(b, tete.id), c = enFile ?? decorVise(scene, tete.id, cat);
+  if (!c?.pos || (enFile && isOutOfAction(enFile, cat))) return teleportationEnTete(scene, { ...b, teleportes: reste }, cat);
   return { action: 'teleportation', reachable: arriveesPossibles(scene, b, c, tete.op, tete.cases, cat), teleportes: b.teleportes };
 }
 
@@ -11757,7 +11844,90 @@ export function teleportationEnTete(scene: Scene, b: BattleState, cat: Catalogue
  *  qu'elle fait de leur occupant. LDB 47 l.519 ; CRB 071 l.319 ; HEPG 30 */
 function arriveesPossibles(scene: Scene, b: BattleState, c: Combatant, op: OpDeTeleportation, cases: number, cat: Catalogue): Map<string, number> {
   const env = moveEnv(scene, b, c, cat);
+  if (!inBattleId(b, c.id)) return arriveesDuDecor(scene, b, c, cases, env, cat);
+  if (isStructure(c)) return arriveesDuBatiment(scene, b, c, cases, cat);
   return (op.terrain ? reachable : flyReachable)(scene, garanti(c.pos, c.id, 'case du téléporté'), cases, op.surLOccupant ? { ...env, ...barrieresContre(scene, b, c, cat), noStop: undefined, corpsTraverses: undefined } : env, cat);
+}
+
+/** Les occupants de l'empreinte du décor `id`, qu'il emmène. VDM 08 l.402 */
+function occupantsDuDecor(scene: Scene, b: Pick<BattleState, 'combatants'>, id: string, cat: Catalogue): Combatant[] {
+  const ent = decorDeLaScene(scene, id);
+  const cases = new Set(ent ? casesDuDecor(scene, ent, cat).map((p) => tileKey(p.x, p.y, p.z)) : []);
+  return b.combatants.filter((o) => o.pos && !porteParLaScene(o, cat) && cases.has(tileKey(Math.round(o.pos.x), Math.round(o.pos.y), o.pos.z)));
+}
+
+/** Les cases à `cases` cases au plus où tient l'empreinte du décor `c`, sur nul autre que ceux qu'il emmène. VDM 08 l.402 */
+function arriveesDuDecor(scene: Scene, b: BattleState, c: Combatant, cases: number, env: MoveEnv, cat: Catalogue): Map<string, number> {
+  const depart = garanti(c.pos, c.id, 'case du décor téléporté'), ent = garanti(decorDeLaScene(scene, c.id), c.id, 'décor téléporté');
+  const emmenes = occupantsDuDecor(scene, b, c.id, cat);
+  const occupees = new Set(b.combatants.filter((o) => o.pos && !emmenes.includes(o) && !isOutOfAction(o, cat) && !porteParLaScene(o, cat)).flatMap((o) => footprintTiles(garanti(o.pos, o.id, 'case'), footprintN(o, cat)).map((p) => tileKey(p.x, p.y, o.pos?.z))));
+  const libre = (k: string): boolean => {
+    const p = tileFromKey(k);
+    return k === tileKey(depart.x, depart.y, depart.z) || (decorTientEn(scene, c.id, p, cat) && casesDuDecor(scene, { ...ent, pos: { x: p.x, y: p.y }, z: p.z }, cat).every((q) => !occupees.has(tileKey(q.x, q.y, q.z))));
+  };
+  return new Map([...flyReachable(sansLeDecor(scene, c.id), depart, cases, { ...env, blocked: new Set(), noStop: undefined }, cat)].filter(([k]) => libre(k)));
+}
+
+/** Le bâtiment que borde la structure `c`, et ceux qui s'y trouvent. VDM 08 l.402 */
+function batimentDe(scene: Scene, b: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): { corps: string; occupants: Combatant[] } | undefined {
+  const corps = c.structureEdge && batimentDeLArete(scene, c.structureEdge);
+  if (!corps) return undefined;
+  const cases = casesDuBatiment(scene, corps);
+  return { corps, occupants: b.combatants.filter((o) => o.pos && !porteParLaScene(o, cat) && cases.has(`${Math.round(o.pos.x)},${Math.round(o.pos.y)}`)) };
+}
+
+/** Les cases à `cases` cases au plus où la structure `c` peut mener son bâtiment, sur nul autre que ses occupants. VDM 08 l.402 */
+function arriveesDuBatiment(scene: Scene, b: BattleState, c: Combatant, cases: number, cat: Catalogue): Map<string, number> {
+  const depart = garanti(c.pos, c.id, 'case de la structure'), bati = batimentDe(scene, b, c, cat), possibles = new Map<string, number>([[tileKey(depart.x, depart.y, depart.z), 0]]);
+  if (!bati) return possibles;
+  const empreinte = casesDuBatiment(scene, bati.corps);
+  const occupees = new Set(b.combatants.filter((o) => o.pos && !bati.occupants.includes(o) && !isOutOfAction(o, cat) && !porteParLaScene(o, cat)).flatMap((o) => footprintTiles(garanti(o.pos, o.id, 'case'), footprintN(o, cat)).map((p) => `${p.x},${p.y}`)));
+  const libre = (dx: number, dy: number): boolean => ![...empreinte].some((k) => { const [x, y] = k.split(',').map(Number); return occupees.has(`${x + dx},${y + dy}`); });
+  const n = Math.floor(cases);
+  for (let dx = -n; dx <= n; dx++) for (let dy = -n; dy <= n; dy++) {
+    const p = { x: depart.x + dx, y: depart.y + dy, z: depart.z }, loin = distanceEntre(echelleDe(scene), depart, p);
+    if ((dx || dy) && loin <= cases && libre(dx, dy) && batimentTientEn(scene, { corps: bati.corps, dx, dy }, cat)) possibles.set(tileKey(p.x, p.y, p.z), loin);
+  }
+  return possibles;
+}
+
+/** Le bâtiment de la structure `c` surgit, elle en `pt`, avec ses murs, ses portes et ceux qui s'y trouvent. VDM 08 l.402 */
+function teleporterLeBatiment(get: Get, set: SetFn, c: Combatant, pt: Pt): void {
+  const { battle, scene, catalogue: cat } = get();
+  const bati = battle && scene && batimentDe(scene, battle, c, cat);
+  if (!battle || !scene || !bati || !c.pos) return;
+  const dx = pt.x - c.pos.x, dy = pt.y - c.pos.y, cases = casesDuBatiment(scene, bati.corps);
+  if (!dx && !dy) return;
+  const apres = deplacerLeBatiment(scene, { corps: bati.corps, dx, dy }, cat);
+  set({ scene: apres });
+  for (const s of battle.combatants) {
+    if (!s.structureEdge || !s.pos || !structureFaceCells(s).some((f) => cases.has(`${f.x},${f.y}`))) continue;
+    s.structureEdge = { ...s.structureEdge, x: s.structureEdge.x + dx, y: s.structureEdge.y + dy };
+    s.pos = { ...s.pos, x: s.pos.x + dx, y: s.pos.y + dy };
+    s.id = idDeLaStructure(s.structureEdge);
+  }
+  deplacerLesOccupants(battle, apres, bati.occupants, { dx, dy, dz: 0 }, cat);
+}
+
+/** `occupants` suivent de `d` ce qui les emmène dans `scene`. VDM 08 l.402 */
+function deplacerLesOccupants(battle: BattleState, scene: Scene, occupants: readonly Combatant[], d: { dx: number; dy: number; dz: number }, cat: Catalogue): void {
+  for (const o of occupants.filter((e) => !e.mountId)) {
+    const depart = garanti(o.pos, o.id, 'case de l’occupant');
+    const la = { x: depart.x + d.dx, y: depart.y + d.dy, z: (depart.z ?? 0) + d.dz };
+    placerLeCouple(battle, scene, o, la, cat);
+    for (const corps of corpsEntraines(battle, o)) bus.emit(EVT.ANIM_MOVE, { id: corps.id, path: [{ ...la }] });
+  }
+}
+
+/** Le décor `c` surgit en `pt` avec ce qu'il porte et ceux qui s'y trouvent. VDM 08 l.402 */
+function teleporterLeDecor(get: Get, set: SetFn, c: Combatant, pt: Pt): void {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !scene || !c.pos) return;
+  const { x, y, z = 0 } = c.pos;
+  const emmenes = occupantsDuDecor(scene, battle, c.id, cat);
+  const apres = deplacerLEntite(scene, c.id, pt, cat);
+  set({ scene: apres });
+  deplacerLesOccupants(battle, apres, emmenes, { dx: pt.x - x, dy: pt.y - y, dz: (pt.z ?? 0) - z }, cat);
 }
 
 type OpDeTeleportation = Teleportation['op'];
@@ -11785,9 +11955,16 @@ type OpEtats = NonNullable<OpDeTeleportation['surLesEngages']>['etats'];
 export function poserLeTeleporte(get: Get, set: SetFn, pt: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   const [tete, ...reste] = battle?.teleportes ?? [];
-  const c = tete && inBattleId(battle, tete.id);
+  const c = tete && (inBattleId(battle, tete.id) ?? decorVise(scene, tete.id, cat));
   if (!battle || !scene || !c?.pos || !battle.reachable.has(tileKey(pt.x, pt.y, pt.z))) return;
   const { cases: _, ...t } = tete;
+  if (isStructure(c) || !inBattleId(battle, c.id)) {
+    (isStructure(c) ? teleporterLeBatiment : teleporterLeDecor)(get, set, c, pt);
+    const suite = garanti(get().battle, undefined, 'combat du décor téléporté');
+    set({ battle: { ...suite, ...teleportationEnTete(garanti(get().scene, undefined, 'scène du décor téléporté'), { ...suite, teleportes: reste }, cat), preview: null } });
+    bus.emit(EVT.SCENE_DIRTY);
+    return;
+  }
   const engages = t.op.surLesEngages?.depart ? hostilesDe(battle, c, cat, (o) => isEngagedWith(c, o, cat)) : [];
   journaliser(get, set, emporterHorsDuBord(battle.combatants, c, { idNeuf: get().forgerUnId, catalogue: cat }), 'etat', { actorId: c.id });
   if (t.op.auRoundSuivant) {
@@ -11896,7 +12073,7 @@ function arriveeEsperee(get: Get, lanceur: Combatant, spell: SpellData): { arriv
 function arriveeDuMoteur(get: Get, lanceur: Combatant): Pt {
   const battle = garanti(get().battle, undefined, 'combat du téléporté');
   const tete = garanti(battle.teleportes?.[0], undefined, 'téléporté en tête');
-  const c = garanti(inBattleId(battle, tete.id), tete.id, 'téléporté');
+  const c = garanti(inBattleId(battle, tete.id) ?? decorVise(get().scene, tete.id, get().catalogue), tete.id, 'téléporté');
   return garanti(meilleureArrivee(garanti(get().scene, undefined, 'scène du combat'), battle, lanceur, c, tete.op, battle.reachable, get().catalogue), tete.id, 'case d’arrivée').item;
 }
 
@@ -13255,6 +13432,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   if (battle.zones?.length) {
     const d = decayZones(battle.zones, get().gameTime);
     battle.zones = d.zones;
+    accorderLesSols(get, set, 'fin');
     const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, d.journal.map((e) => ev('information', e)));
   }
   // « Avantages et Magie » : la convergence de Domaine ne vaut que DANS le Round (LDB 46 l.123-125).
@@ -14232,6 +14410,7 @@ export function leverLeSort(get: Get, set: SetFn, porteurs: readonly Combatant[]
     const duSort = (z: BattleZone): boolean => isFromSpell(z, spellId, casterId);
     lignes.push(...(battle.zones ?? []).filter(duSort).map((z) => entreeDeZone(z, 'dissipee')));
     if (battle.zones) battle.zones = battle.zones.filter((z) => !duSort(z));
+    accorderLesSols(get, set, 'fin');
     lignes.push(...retirerLesInvocations(get, set, battle, invoque));
   };
   const retraits = dissipateSpell([...porteurs], spellId, casterId, lignes, get().catalogue);
@@ -14253,9 +14432,11 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
   const lignes: Applique = [];
   for (const c of participants) c.dispel = echoue ? undefined : { spellId: sort.spellId, spellCasterId: sort.spellCasterId, total };
   if (done) {
-    const tous = [...acteursEnJeu(get())];
+    const tous = [...porteursDeSorts(get())];
     for (const c of tous) if (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId) c.dispel = undefined;
     lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni }, ...leverLeSort(get, set, tous, { spellId: sort.spellId, casterId: sort.spellCasterId }, true));
+    const { travelPlan } = get();
+    if (travelPlan?.vehicle) set({ travelPlan: { ...travelPlan } });
   } else if (echoue) lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: 0, cible: sort.ni, echoue: true });
   else lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni });
   set(touchActors(get()));

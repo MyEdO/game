@@ -1236,7 +1236,10 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'leverLEffetDurable', sort: 'garde-du-wyrd' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('spells', { id: 'garde-du-wyrd' }) })],
       [{ op: 'leverLEffetDurable', origine: 'epee' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })],
     ],
-    oublierLeSort: [[{ op: 'oublierLeSort' }, t('op.sortNonOublie', { name: 'Cobaye' })]],
+    oublierLeSort: [
+      [{ op: 'oublierLeSort' }, t('op.sortNonOublie', { name: 'Cobaye' })],
+      [{ op: 'oublierLeSort', tire: true }, t('op.aucunSortAOublier', { name: 'Cobaye' })],
+    ],
     suppressTalents: [[{ op: 'suppressTalents' }, t('op.talentDuSortAbsent', { name: 'Cobaye' })]],
     deityBan: [[{ op: 'deityBan' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
     martyr: [[{ op: 'martyr' }, t('op.martyrSansPretre', { name: 'Cobaye' })]],

@@ -94,6 +94,7 @@ export {
   type Designe,
   type FaitRevele,
   type IntentionRevelee,
+  type MortRevelee,
   type EntreeDuCoup,
   type EntreeDuJournal,
   type RaisonDuRefus,

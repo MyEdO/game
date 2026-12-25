@@ -22,7 +22,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { sauveDe, type CoupASauver } from './traits/dispatch';
 import type { OpPassive } from './ops';
-import type { Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef } from './types';
+import type { ActiveEffect, Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef } from './types';
 import { effetsAgissants } from './suspension';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from './cover';
 
@@ -69,12 +69,16 @@ export function shipHasNavalTrait(traits: NavalTraitRef[] | undefined, id: strin
 /** Ce qui porte des passifs navals : une liste de réfs, ou une coque en jeu, ses Traits, ses Améliorations et ses effets actifs. */
 type PorteurNaval = NavalTraitRef[] | Pick<Combatant, 'creatureId' | 'upgrades' | 'activeEffects'> | undefined;
 
+/** Les DR qu'un effet pose à une Compétence en tout Test (`ActiveEffect.drBonus`), dits en ops passives. MDG 10 l.264 */
+const drPosesDeCoque = (e: Pick<ActiveEffect, 'drBonus'>): OpPassive[] =>
+  (e.drBonus ?? []).flatMap((b) => ('skill' in b && b.skill && !b.domaine && !b.milieux && !b.contexte && !b.surReussite ? [{ op: 'skillDRBonus' as const, skill: { ...b.skill }, bonus: b.bonus }] : []));
+
 /** COLLECTEUR UNIQUE des `GameOp` PASSIFS d'un porteur naval, chaque op répété ×Indice pour un Trait `ranked` (« Renforcé 2 » → bloc `passive` ×2). PUR.
  *  Même FORME que `passiveMods` (un aplatissement → filtres minces) ; vocabulaire `GameOp` PARTAGÉ avec les
  *  passifs de trait/mutation — seul le porteur (réf de coque vs `TraitInstance`) diffère. Les helpers
  *  ci-dessous projettent l'op qui les concerne ; aucun ne ré-itère le catalogue. */
 export function navalPassiveOps(porteur: PorteurNaval, cat: Catalogue = catalogueDuProcessus()): OpPassive[] {
-  if (porteur && !Array.isArray(porteur)) return [...navalPassiveOps(hullNavalTraits(porteur, cat), cat), ...effetsAgissants(porteur).flatMap((e) => e.passive ?? [])];
+  if (porteur && !Array.isArray(porteur)) return [...navalPassiveOps(hullNavalTraits(porteur, cat), cat), ...effetsAgissants(porteur).flatMap((e) => [...(e.passive ?? []), ...drPosesDeCoque(e)])];
   const traits = porteur;
   const out: OpPassive[] = [];
   for (const ref of traits ?? []) {

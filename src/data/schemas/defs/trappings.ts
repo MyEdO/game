@@ -25,7 +25,7 @@ import {
   enumNomme,
   issueDUsureSchema,
   itemCapabilitiesSchema,
-  matiereDArmureSchema,
+  matiereDObjetSchema,
   moneySchema,
   OBJETS_DU_PROJET,
   reachSchema,
@@ -307,7 +307,7 @@ const doc = document(
     /** LDB 47 */
     organicProjectile: z.boolean().optional(),
     /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 08 l.120, l.128, l.153, l.228, l.234, l.268, l.351 */
-    matiere: matiereDArmureSchema.optional(),
+    matiere: matiereDObjetSchema.optional(),
     /** LRCC 21 l.51 ; LRCC 21 l.97-105 ; #4202 */
     effects: effetsDObjetPorte.optional(),
     /** ZI 13 l.199 */
@@ -437,8 +437,8 @@ const doc = document(
       hint: 'Approximation maison : le projectile est organique (arrêté par le Bouclier anti-flèches)',
     },
     matiere: {
-      label: 'Matière de l’arme (maison)',
-      hint: 'Approximation maison, sauf là où la description de l’arme la donne : matière de l’arme qui frappe — vide : non métallique',
+      label: 'Matière (maison)',
+      hint: 'Approximation maison, sauf là où la description de l’objet la donne : ce dont il est fait — vide : non métallique',
     },
     effects: { label: 'Effets déclenchés', hint: 'Effets déclenchés tant que l’objet est porté ou tenu' },
     passifDArme: { label: 'Effets passifs de l’arme', hint: 'Effets continus de l’arme elle-même lors de ses attaques, distincts de ceux du porteur' },

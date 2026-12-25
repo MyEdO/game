@@ -101,7 +101,7 @@ import {
   perSLSchema,
   effetDurableSchema,
   type EnvironnementDeScene,
-  type MatiereDArmure,
+  type MatiereDObjet,
   type NatureDInfluence,
   type PreparationId,
 } from '../data/schemas/grammaire/valeurs';
@@ -189,6 +189,8 @@ import {
   fractureAAbreger,
   receiveMedicalAid,
   traumaPassiveMods,
+  opsDuPorteur,
+  passifsAvecLesTraits,
   passiveMods,
   passivePartLine,
   testModRestreint,
@@ -303,6 +305,7 @@ import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, jusquAuDebutDuProchai
 import { cumulerLeGesteOffert, fermerLeGesteOffert, viseLesCiblesDuSort } from './gesteOffert';
 import { effetsAgissants, memeSource, passifsSousCondition, suspendSource } from './suspension';
 import { eligibleTalent, oublierLeSort } from './grimoire';
+import { sortsAOublier } from './sortsDuPnj';
 import { tirerLeSort } from './lecture'; // cycle runtime (lecture→items→ops) : appelé à l'application, jamais à l'init du module
 import {
   crediterLaReserve,
@@ -730,10 +733,10 @@ export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: Co
   ];
 }
 
-/** Ops `offTerrainMod` PASSIVES du combattant (traits INHÉRENTS `c.traits`, lus PAR ID comme
- *  `skillDRBonus` — Créature marine MDG 16 l.17 / Aquatique MSRC 15 l.139). PUR. */
+/** Ops `offTerrainMod` des passifs du combattant (`opsDuPorteur`), effets actifs compris. MDG 16 l.17 ; MSRC 15 l.139 ;
+ *  LDB 42 l.33. PUR. */
 function offTerrainOps(c: Combatant, cat: Catalogue): Extract<GameOp, { op: 'offTerrainMod' }>[] {
-  return traitPassiveMods(c.traits, cat).flatMap(({ op }) => (op.op === 'offTerrainMod' ? [op] : []));
+  return opsDuPorteur(c, 'offTerrainMod', cat);
 }
 
 /** Le diviseur du dé que lance l'effet du Trait `source` porté par `c` : le `parTranche` de son op passive
@@ -764,10 +767,10 @@ export function offTerrainMoveCap(c: Combatant, cat: Catalogue = catalogueDuProc
 
 /** Les malus de DR à TOUS les Tests hors de son terrain (op `offTerrainMod.testDR` — Créature marine :
  *  « tous les Tests qu'elle effectue subissent –2 DR », MDG 16 l.17), gatés par `c.offTerrain`, une ligne par op, au nom du
- *  Trait qui la porte et liée à sa fiche. PUR. */
+ *  Trait ou de l'effet qui la porte. PUR. */
 export function offTerrainTestDRLines(c: Combatant, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
   if (!c.offTerrain) return [];
-  return drDesPassifs(traitPassiveMods(c.traits, cat), (op) => (op.op === 'offTerrainMod' ? op.testDR ?? 0 : 0), cat).map((l) => ({ ...l, famille: 'circonstance' as const }));
+  return drDesPassifs(passifsAvecLesTraits(c, cat), (op) => (op.op === 'offTerrainMod' ? op.testDR ?? 0 : 0), cat).map((l) => ({ ...l, famille: 'circonstance' as const }));
 }
 
 /** Suffocation hors de son terrain (op `offTerrainMod.suffocates` — Créature marine : « doivent être
@@ -1222,7 +1225,7 @@ export interface OpsCtx {
    *  qu'elles posent (`regenererLesCritiques`). LDB 85 l.296-298 ; CRB 115 l.202 */
   regenerable?: string;
   /** Matière de l'arme qui touche le porteur (`onHitTaken`, `onAttacked`) — lue par la Condition Flow `armeAdverse`. */
-  matiereAdverse?: MatiereDArmure;
+  matiereAdverse?: MatiereDObjet;
   /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`, `onAttacked`) — lue par la Condition Flow `armeAdverse`. */
   contactDuCorps?: boolean;
   /** Groupe de l'arme du coup (`onHitTaken`, `onAttacked`, `onCrit`) — lu par la Condition Flow `armeDuGroupe`. */
@@ -1738,6 +1741,8 @@ export type RaisonSansObjet =
   | { op: 'objetPerdu' | 'reparerUnObjet' | 'prixFeint' | 'horsDuMonde' | 'augmentWeapon' | 'taillerLObjet' | 'suppressPsych' | 'deitySkillMod' | 'interruptFocus' }
   /** Aucun Sort lancé que la cible connaisse, ou dont elle ait le Talent. CRB 070 l.193, l.208 */
   | { op: 'oublierLeSort' | 'suppressTalents' }
+  /** Aucun Sort à oublier. EDOC 13 l.507 */
+  | { op: 'oublierLeSort'; tire: true }
   /** Talent au Maxi, que seul un octroi permanent rend bloquant. */
   | { op: 'grantTalent'; talent: Extract<GameOp, { op: 'grantTalent' }>['talent'] }
   /** Le porteur suit déjà la Carrière, ou aucune des listées n'est de son édition. LSS 42 l.122-128 */
@@ -2009,7 +2014,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'suppressPsych':
       return c.psychTraits?.length || effectivePsychTraits(c, cat).length || isFrenzyCapable(c, cat) ? null : { op: 'suppressPsych' };
     case 'deitySkillMod': return deitySkills(ctx.divinite ?? priestCult(c, cat), cat).length ? null : { op: 'deitySkillMod' };
-    case 'oublierLeSort': return ctx.sortDuContrecoup && c.spells?.includes(ctx.sortDuContrecoup) ? null : { op: 'oublierLeSort' };
+    case 'oublierLeSort': return o.tire ? (sortsAOublier(c, cat).length ? null : { op: 'oublierLeSort', tire: true }) : ctx.sortDuContrecoup && c.spells?.includes(ctx.sortDuContrecoup) ? null : { op: 'oublierLeSort' };
     case 'suppressTalents': return o.talents || talentDuContrecoup(c, ctx, cat) ? null : { op: 'suppressTalents' };
     case 'jauge': {
       const jauge = jaugeDuCatalogue(o.jauge.id, cat);
@@ -3043,7 +3048,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'reduceToZero': {
-        // LDB 40 l.79, l.84 ; LDB 18 l.15
+        // LDB 40 l.79, l.84 ; LDB 18 l.15 ; AA 10 l.127
+        if (isStructure(target)) target.effondree = true;
         loseWounds(target, target.wounds.current, auteur, sortie, null, cat, undefined, sourceDuLot(ctx));
         break;
       }
@@ -3663,12 +3669,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         lines.push(...(ctx.onTerre?.(o, Math.max(0, formuleDuCtx(o.duree.n, sujets, ctx))) ?? []));
         break;
       case 'reveler': {
-        const quantite = Math.max(0, formuleDuCtx(o.radiusMeters ?? o.nombre ?? 1, sujets, ctx));
+        const quantite = Math.max(0, formuleDuCtx(o.radiusMeters ?? o.nombre ?? 1, sujets, ctx)), nombre = o.radiusMeters === undefined || o.nombre === undefined ? quantite : Math.max(0, formuleDuCtx(o.nombre, sujets, ctx));
         const duree = durationFromCtx(ctx);
         if (o.quoi === 'presences' && duree.scale !== 'permanent') {
           target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ ...structuredClone(o), radiusMeters: quantite }], ...(source ? { source } : {}) }];
         }
-        lines.push(...(ctx.onRevelation?.(target, o, quantite, ctx) ?? []));
+        lines.push(...(ctx.onRevelation?.(target, { ...o, nombre }, quantite, ctx) ?? []));
         break;
       }
       case 'feuDuDecor':
@@ -4091,11 +4097,20 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o);
         break;
       }
-      // CRB 070 l.208
+      // CRB 070 l.208 ; EDOC 13 l.507
       case 'oublierLeSort': {
+        if (o.tire) {
+          const siens = sortsAOublier(target, cat);
+          if (!siens.length) break;
+          const id = siens[siens.length > 1 ? lecteurDe(iOp, desDeclaresDe(o, target, ctx))('sort') - 1 : 0];
+          const duree = durationFromOp(o, ctx, sujets);
+          target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, sortOublie: id, ...(source ? { source } : {}), ...traceDuLancement(ctx) }];
+          appliquer(sansDuree(o), duree, { id, nom: libelleDeRef('spells', { id }, undefined, cat) });
+          break;
+        }
         if (!ctx.sortDuContrecoup || !target.spells?.includes(ctx.sortDuContrecoup)) break;
         oublierLeSort(target, ctx.sortDuContrecoup);
-        appliquer(o);
+        appliquer(sansDuree(o));
         break;
       }
       // CRB 047 l.21

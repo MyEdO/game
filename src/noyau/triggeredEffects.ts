@@ -35,7 +35,7 @@ import {
   type Main,
   type ActiveEffect,
 } from '../engine/types';
-import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import type { MatiereDObjet } from '../data/schemas/grammaire/valeurs';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -508,7 +508,7 @@ export interface TriggerCtx {
   /** Faits de l'arme qui touche ou attaque le porteur (`onHitTaken`, `onAttacked`), jamais l'arme elle-même, qui ferait d'elle une source
    *  d'effets du porteur : sa matière et le contact du corps (`natural` ou mains nues) alimentent la Condition
    *  `armeAdverse` ; sa main (`Weapon.hand`). LRCC 23 l.245 */
-  matiereAdverse?: MatiereDArmure;
+  matiereAdverse?: MatiereDObjet;
   contactDuCorps?: boolean;
   mainAdverse?: Main;
   /** Groupe de l'arme du coup (`groupeDeLArme`), aussi à `onCrit` — alimente la Condition `armeDuGroupe`. CRB 086 l.232-234 */

@@ -8842,7 +8842,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "canne-de-marche",
@@ -8931,7 +8932,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "cape-de-velours",
@@ -8965,7 +8967,8 @@
       "page": 308,
       "note": "CRB 089 l.20"
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "matiere": "organique"
   },
   {
     "id": "capuchon",
@@ -9074,7 +9077,8 @@
           "brass": 6
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "chaussures",
@@ -9183,7 +9187,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "epingle",
@@ -9266,7 +9271,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "costume-de-cour",
@@ -9323,7 +9329,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "manteau",
@@ -9383,7 +9390,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "parfum",
@@ -9478,7 +9486,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "sceptre",
@@ -9665,7 +9674,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "tablier",
@@ -9759,7 +9769,8 @@
         },
         "maison": "Prix lu sur CRB 089 l.41 : moitié du prix de la Tenue de cour, CRB 089 l.17 (16 CO)."
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "insigne",
@@ -10320,7 +10331,8 @@
           }
         ]
       }
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "repas-auberge",
@@ -10507,7 +10519,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "gros-morceau-de-viande",
@@ -10543,7 +10556,8 @@
           }
         ]
       }
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "alcool",
@@ -11438,7 +11452,8 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "matiere": "verre"
   },
   {
     "id": "necessaire-antipoison",
@@ -12306,7 +12321,8 @@
       "book": "livre-de-base",
       "page": 88,
       "note": "LDB 08 l.2206"
-    }
+    },
+    "matiere": "verre"
   },
   {
     "id": "instruments-de-torture",
@@ -12723,7 +12739,8 @@
       "book": "livre-de-base",
       "page": 56,
       "note": "LDB 08 l.384"
-    }
+    },
+    "matiere": "verre"
   },
   {
     "id": "cadran-lunaire",
@@ -12989,7 +13006,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-art",
@@ -13032,7 +13050,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-cryptographie",
@@ -13075,7 +13094,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-ingenierie",
@@ -13118,7 +13138,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-loi",
@@ -13161,7 +13182,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-magie",
@@ -13204,7 +13226,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-medecine",
@@ -13247,7 +13270,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "livre-religion",
@@ -13290,7 +13314,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 304
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "grimoire",
@@ -13393,7 +13418,8 @@
     },
     "shape": {
       "id": "parchemin"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "tract",
@@ -13470,7 +13496,8 @@
       "book": "livre-de-base",
       "page": 86,
       "note": "LDB 08 l.2084"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "guide-de-l-observateur-des-etoiles",
@@ -19775,7 +19802,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "verre"
   },
   {
     "id": "affiche",
@@ -19879,7 +19907,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "balle",
@@ -20198,7 +20227,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "couvert",
@@ -20251,7 +20281,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "craie",
@@ -21011,7 +21042,8 @@
           ]
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "tasse",
@@ -29822,7 +29854,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "ration-nourriture-preservee",
@@ -29866,7 +29899,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "ration-soupe-chou-fermente",
@@ -29911,7 +29945,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "boussole",
@@ -30148,7 +30183,8 @@
         },
         "availability": "exotique"
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "robe-de-sorcier-ordinaire",
@@ -30212,7 +30248,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "robe-de-sorcier-elaboree",
@@ -30277,7 +30314,8 @@
         },
         "enc": 3
       }
-    ]
+    ],
+    "matiere": "organique"
   },
   {
     "id": "baton-enchante",
@@ -37117,7 +37155,8 @@
       "book": "deft-steps-light-fingers",
       "page": 131,
       "note": "DSLF 124 l.10"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "gibier-rat",
@@ -37722,7 +37761,8 @@
       "book": "deft-steps-light-fingers",
       "page": 131,
       "note": "DSLF 124 l.10"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "depouille-tetras",
@@ -38069,7 +38109,8 @@
       "book": "deft-steps-light-fingers",
       "page": 131,
       "note": "DSLF 124 l.7-24"
-    }
+    },
+    "matiere": "organique"
   },
   {
     "id": "ghal-maraz",

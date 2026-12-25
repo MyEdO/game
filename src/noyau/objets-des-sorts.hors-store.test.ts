@@ -8,7 +8,7 @@ import { draineCascade } from './cascade.testkit';
 import { applyCast, castTargetBlock } from './combatFlow';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { sellGain, type MerchantState } from './merchantFlow';
+import { devisDeTroc, optionsDeTroc, sellGain, type DemandeDeTroc, type MerchantState } from './merchantFlow';
 import { spellActionValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
 import { poserLObjet } from './objetsAuSol';
@@ -95,6 +95,11 @@ describe('`cibleObjet` : le filtre des objets visés', () => {
     expect(uids(8)).toContain('hallebarde');
     expect(uids(0)).not.toContain('hallebarde');
   });
+  it('le verre et l’organique : VDM 09 l.427 ; CRB 071 l.444', () => {
+    const c = pion('a', 'heros', 1, [objet('miroir-a-main'), objet('bottes'), objet('cape'), objet('dague')]);
+    const de = (matiere: 'verre' | 'organique') => objetsVisables(c, { dans: 'possessions', matiere }, catalogueDuJeu5e()).map((x) => x.uid).sort();
+    expect([de('verre'), de('organique')]).toEqual([['miroir-a-main'], ['bottes', 'cape']]);
+  });
   it('un objet hors du monde ne s’offre pas', () => {
     const c = pion('a', 'heros', 1, [objet('dague', { horsDuMonde: { sort: 'x' } }), objet('hallebarde')]);
     const offerts = objetsVisables(c, { dans: 'possessions', matiere: 'metal' }, catalogueDuJeu5e()).map((o) => o.uid);
@@ -161,6 +166,18 @@ describe('`prixFeint` : ISS 13 l.37-39', () => {
     expect(gain(banc, { ...vrai, ...feint(5) })).toBe(5 * gain(banc, vrai));
     expect(gain(banc, { ...vrai, ...feint(0) })).toBe(0);
     expect(gain(banc, { ...vrai, ...feint(5, 720) }), 'à l’échéance').toBe(gain(banc, vrai));
+  });
+  it('au Troc, il s’échange au prix qu’il paraît valoir, à part de son vrai semblable', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0, [objet('hallebarde'), { ...objet('hallebarde'), uid: 'seconde' }, { ...objet('hallebarde', feint(5)), uid: 'feinte' }, ...[1, 2, 3, 4, 5, 6].map((n) => ({ ...objet('dague'), uid: `d${n}` }))])], false);
+    banc.setState({ merchant: etal({ stock: [{ id: 'dague', qty: 99 }] }) });
+    const devis = () => devisDeTroc(banc.getState().merchant!, banc.getState(), { giveHeroId: 'mage', giveArticle: 'hallebarde', getStockId: 'dague', getCount: 20 } as DemandeDeTroc, findTrappingById, banc.getState().catalogue).quote!;
+    const compte = () => optionsDeTroc(banc.getState(), banc.getState().merchant!, findTrappingById, banc.getState().catalogue).find((x) => x.article === 'hallebarde')!.count;
+    const [cher, seul] = [devis().giveCount, compte()];
+    banc.setState({ gameTime: 800 });
+    expect([devis().giveCount > cher, seul, compte()]).toEqual([true, 1, 2]);
+    banc.setState({ gameTime: 720 });
+    lu(banc, 'mage').items!.find((i) => i.uid === 'feinte')!.prixFeint = { facteur: 0 };
+    expect(compte(), 'le vrai d’abord').toBe(1);
   });
   it('vendu, l’objet part avec son illusion ; donné, posé ou brisé, il la garde jusqu’à l’échéance, sans double', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('b', 'heros', 0)], false);

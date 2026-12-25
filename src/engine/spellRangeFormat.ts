@@ -60,6 +60,7 @@ export function formatSpellTarget(t2: SpellTarget): string {
     }
     case 'area': return formatZdE(t2);
     case 'navire': return t('spellFmt.navire');
+    case 'decor': return t2.quoi.map((q) => t(`spellFmt.${q}`)).join(', ');
     case 'bete': case 'special': return t2.text;
   }
 }

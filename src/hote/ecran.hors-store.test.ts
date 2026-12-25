@@ -32,6 +32,7 @@ import { estUneCle, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import type { Bouton, Entite } from './elements';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
+import { netDuTest } from '../noyau/contre-sort.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from '../noyau/betesDeFixture.testkit';
 import { runFlow } from '../noyau/combatEffects';
@@ -545,12 +546,12 @@ it('un établissement à Échelon et à scène, sans offre, montre l’accueil d
 });
 
 describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => {
-  const corpsDuRecit = (travelRecap: Jeu['travelRecap'], structure?: 'palissade-de-pieux' | 'mur-en-pierre') => {
+  const corpsDuRecit = (travelRecap: Jeu['travelRecap'], structure?: 'palissade-de-pieux' | 'mur-en-pierre', net = ouvrirLeBanc().getState().net) => {
     const banc = ouvrirLeBanc();
     const scene = emptyScene('bourg', 2, 2);
     if (structure) scene.walls = [{ x: 0, y: 0, side: 'E', structure }];
     banc.setState({
-      scene, mode: 'exploration', battle: null, travelRecap,
+      scene, mode: 'exploration', battle: null, travelRecap, net,
       worldMap: {
         id: 'carte', label: 'Carte',
         places: [
@@ -563,8 +564,8 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     const etat = banc.getState();
     return zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
   };
-  const recit = (travelRecap: Jeu['travelRecap']) => {
-    return corpsDuRecit(travelRecap).filter((e) => e.id.startsWith('recit/')).map((e) => e.type === 'entite'
+  const recit = (travelRecap: Jeu['travelRecap'], net?: Jeu['net']) => {
+    return corpsDuRecit(travelRecap, undefined, net).filter((e) => e.id.startsWith('recit/')).map((e) => e.type === 'entite'
       ? [e.id, e.nom, e.elements.map((l) => (l.type === 'ligne' ? [l.texte, l.ton] : l.type))]
       : [e.id, ...(e.type === 'ligne' ? [e.texte, e.ton] : [e.type])]);
   };
@@ -577,6 +578,12 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     const event = { source: { table: table.id, id: table.entries[0].id! }, title: 'Une rencontre', text: 'Des pas dans la brume.', jet: { naturel: 3, effectif: 4 }, tone: 'echec' as const };
     const lignes = recit({ ...base, status: 'arrived', km: 30, kmDone: 30, days: [{ ...jour, lines: [], events: [event] }] });
     expect(lignes).toContainEqual(['recit/jour/0', expect.any(String), [[expect.stringMatching(/^Une rencontre .*3 → 4$/), 'echec'], [event.text, 'neutre']]]);
+  });
+
+  it('une ligne du jour réservée à un siège ne se lit qu’à lui', () => {
+    const secrete = { entree: { ...entreeDeNarration(fixtureText('Un secret.')), auSiegeDe: 'mage' } };
+    const lues = [0, 1].map((siege) => JSON.stringify(recit({ ...base, status: 'interrupted', km: 12, kmDone: 11.7, days: [{ ...jour, lines: [...jour.lines, secrete] }] }, netDuTest('hote', siege, 'mage'))));
+    expect(lues.map((l) => [l.includes('La route est calme.'), l.includes('Un secret.')])).toEqual([[true, false], [true, true]]);
   });
 
   it('le vent, la dérive, l’échouage et le barreur absent au fleuve se disent par le chrome du jour', () => {

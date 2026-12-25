@@ -1057,6 +1057,9 @@ export interface ActiveEffect {
    *  `prayerTalentMissing` ; `mod` à ses Tests de lancement s'il le connaît hors de cet effet (`castPenaltyMod`) ; `dieu`,
    *  la divinité sous laquelle il le prie (`diviniteDeLaPriere`). Lustria 86 l.82 ; #6733 */
   sortOuvert?: { spell: string; mod?: number; dieu?: string };
+  /** Sort (id) que le porteur a perdu jusqu'au terme (op `oublierLeSort` à `tire`), lu par `sortsConnus`, `sortsDisponibles` et
+   *  la lecture au grimoire. EDOC 13 l.507 */
+  sortOublie?: string;
   /** État (id) dont une dépense de Détermination retire tous les pions (op `retraitParDetermination`), lu par
    *  `retireEtatParDetermination` (noyau/combatSlice). Lustria 86 l.90 */
   retraitParDetermination?: string;

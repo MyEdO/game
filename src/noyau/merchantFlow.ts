@@ -1432,7 +1432,7 @@ const cransDuTroc = (s: Jeu, m: Pick<MerchantState, 'compagnie'>, opts: Pick<Dem
 
 /** Devis de Troc (LDB 59 l.64-76) : combien d'unités du bien DONNÉ contre `getCount` unités
  *  du bien ACQUIS. Constitue « deux lots de valeur approximativement équivalente » (prix
- *  listés à la version de Taille de chaque bien `tailles`, l.66) puis applique le RATIO de rareté (`barterRatio`) des
+ *  listés à la version de Taille de chaque bien `tailles`, au prix qu'il paraît valoir, l.66) puis applique le RATIO de rareté (`barterRatio`) des
  *  Disponibilités décalées de `crans`. null si un
  *  prix manque OU si l'un des deux biens est hors du commerce ordinaire (`barterRefusal`). */
 export function barterQuote(
@@ -1454,16 +1454,18 @@ export function barterQuote(
 const articleDeLObjet = (i: ItemInstance): IdDArticle | undefined => (i.trappingId ? refKey(i.trappingId, i.spec) : undefined);
 
 /** Exemplaires CÉDABLES au Troc de l'article `article` (`IdDArticle`) chez un héros : instances ni portées ni tenues
- *  (`isHeld`), de la Taille du premier, dont le prix est celui de sa version (ADE II 02 l.751). */
-function exemplairesCedables(hero: Combatant, article: IdDArticle): ItemInstance[] {
-  const tous = objetsAuMonde(hero).filter((i) => articleDeLObjet(i) === article && !isHeld(hero, i));
-  return tous.filter((i) => i.sizeFor === tous[0]?.sizeFor);
+ *  (`isHeld`), de la Taille du premier, dont le prix est celui de sa version (ADE II 02 l.751), et du prix qu'il paraît
+ *  valoir (`facteurFeint`), le plus élevé d'abord. */
+function exemplairesCedables(hero: Combatant, article: IdDArticle, maintenant: number): ItemInstance[] {
+  const feint = (i: ItemInstance): number => facteurFeint(i, maintenant);
+  const tous = objetsAuMonde(hero).filter((i) => articleDeLObjet(i) === article && !isHeld(hero, i)).sort((a, b) => feint(b) - feint(a));
+  return tous.filter((i) => i.sizeFor === tous[0].sizeFor && feint(i) === feint(tous[0]));
 }
 
 /** L'exemplaire de l'article `article` que `hero` cède au Troc (choix `marchand.trocCeder`) : le premier des
  *  cédables. */
-export function exemplaireCede(hero: Combatant, article: IdDArticle): IdDObjet {
-  return garanti(exemplairesCedables(hero, article)[0], article, 'exemplaire cédable').uid;
+export function exemplaireCede(hero: Combatant, article: IdDArticle, maintenant: number): IdDObjet {
+  return garanti(exemplairesCedables(hero, article, maintenant)[0], article, 'exemplaire cédable').uid;
 }
 
 /** Un bien cédable au Troc : un article (`IdDArticle`) chez un héros, avec ses exemplaires, et ce qui refuse de le céder
@@ -1483,9 +1485,10 @@ export function optionsDeTroc(s: Jeu, m: MerchantState, resolveTrapping: Trappin
       const { id, spec } = parseRefKey(article);
       const trapping = resolveTrapping(id);
       if (!trapping) continue;
-      const refus = refusDuBienDeTroc(trapping, { s, m }, cat) ?? (prixListeDuBien(trapping, spec, cat) > 0 ? null : { motif: 'trocSansPrix' });
+      const cedables = exemplairesCedables(h, article, s.gameTime);
+      const refus = refusDuBienDeTroc(trapping, { s, m }, cat) ?? (prixListeDuBien(trapping, spec, cat) * (cedables[0] ? facteurFeint(cedables[0], s.gameTime) : 1) > 0 ? null : { motif: 'trocSansPrix' });
       const label = spec ? refLabel('trappings', { id, spec }, undefined, cat) : trapping.label;
-      out.push({ heroId: h.id, article, label, count: exemplairesCedables(h, article).length, refus });
+      out.push({ heroId: h.id, article, label, count: cedables.length, refus });
     }
   }
   return out;
@@ -1507,8 +1510,8 @@ export function devisDeTroc(
   const specs = { donne: cede.spec, recu: parseRefKey(opts.getStockId).spec };
   const refused = refusDuBienDeTroc(donne, { s, m }, cat) ?? refusDuBienDeTroc(recu, { s, m }, cat);
   const hero = placeDuHeros(s, opts.giveHeroId) && membreParId(s, opts.giveHeroId);
-  const cedables = hero ? exemplairesCedables(hero, opts.giveArticle) : [];
-  const tailles = { donne: cedables[0] ? facteurDePrixDeLObjet(cedables[0], cat) : 1, recu: recu ? facteurDePrixALaNaissance(recu, hero?.size, cat) : 1 };
+  const cedables = hero ? exemplairesCedables(hero, opts.giveArticle, s.gameTime) : [];
+  const tailles = { donne: cedables[0] ? facteurDePrixDeLObjet(cedables[0], cat) * facteurFeint(cedables[0], s.gameTime) : 1, recu: recu ? facteurDePrixALaNaissance(recu, hero?.size, cat) : 1 };
   const quote = refused ? null : barterQuote(donne, recu, getCount, { s, m }, cat, tailles, specs, cransDuTroc(s, m, opts));
   const stockQty = m.stock.find((l) => l.id === opts.getStockId)?.qty ?? 0;
   const dispo = cedables.length;
@@ -1540,7 +1543,7 @@ function troquerLesObjets(get: Get, set: Set): void {
   const quote = garanti(v.quote, opts.getStockId, 'devis du troc');
   const { getCount } = v;
   const hero = garanti(membreParId(s, opts.giveHeroId), opts.giveHeroId, 'troc — héros cédant');
-  const cedes = exemplairesCedables(hero, opts.giveArticle).slice(0, quote.giveCount);
+  const cedes = exemplairesCedables(hero, opts.giveArticle, s.gameTime).slice(0, quote.giveCount);
   const contexte = contexteDeNaissanceDObjet(hero, cat);
   const acquis = Array.from({ length: getCount }, () => objetDeLArticle(opts.getStockId, s.forgerUnId, contexte, m.offre, cat)).filter((i) => i !== null).map((i) => ecrireLeGrimoire(i, jetsDeLIdentite(i.uid), cat));
   const newStock = m.stock.map((l) => (l.id === opts.getStockId ? { ...l, qty: l.qty - getCount } : l));

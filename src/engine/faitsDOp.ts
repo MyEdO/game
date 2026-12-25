@@ -33,6 +33,7 @@ import type { GenreDeDeuxJets } from './combatFeatures/types';
 import { tableDeMutationTiree, tablesDeCiblesDe } from './corruption';
 import { deitySkills, priestCult } from './magic';
 import { tirerLeSort } from './lecture';
+import { sortsAOublier } from './sortsDuPnj';
 import { ecrireLeGrimoire, type ChampDuGrimoire } from './grimoire';
 import { itemCapability } from './capabilities';
 import { tablesDuTirage } from './traitOctroye';
@@ -362,6 +363,7 @@ interface ChampsDOp {
   rollMutation: string;
   effetDurable: `cible${number}`;
   deitySkillMod: 'competence';
+  oublierLeSort: 'sort';
   jauge: 'jauge';
 }
 
@@ -708,6 +710,11 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const { length } = o.pick === 'all' ? [] : deitySkills(ctx.divinite ?? priestCult(target, cat), cat);
     return length > 1 ? [{ champ: 'competence', spec: { n: 1, sides: length }, libelle: t('op.competenceDuDieu.de') }] : [];
   },
+  // EDOC 13 l.507
+  oublierLeSort: (o, target, ctx) => {
+    const { length } = o.tire ? sortsAOublier(target, catalogueDu(ctx)) : [];
+    return length > 1 ? [{ champ: 'sort', spec: { n: 1, sides: length }, libelle: t('op.sortOublie.de') }] : [];
+  },
   // MDG 14 l.143 ; MDG 15 l.85
   jauge: (o, target, ctx, avant) => {
     const cat = catalogueDu(ctx);
@@ -920,6 +927,7 @@ export function opDemandeUnDe(op: GameOp, cat?: Catalogue): boolean {
     case 'objetPerdu': return op.tirage === 'auHasard';
     case 'push': return op.direction === 'auHasard' || desDesFormules(op).length > 0;
     case 'deitySkillMod': return op.pick !== 'all';
+    case 'oublierLeSort': return op.tire === true;
     case 'effetDurable': return op.mutation !== undefined || desDesFormules(op).length > 0;
     case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || ('enMunitions' in op && enDes(op.enMunitions?.nombre)) || desDesFormules(op).length > 0;
     case 'giveTrapping': return op.cible !== undefined || op.sortTire !== undefined
