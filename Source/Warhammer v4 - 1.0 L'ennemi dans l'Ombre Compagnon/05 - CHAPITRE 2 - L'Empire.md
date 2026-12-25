@@ -241,12 +241,15 @@ Sans surprise, la liste des choses susceptibles d'être taxées est sans fin. Da
 
 En fait, il y a tellement de provinces, de villes, d'individus et d'offices qui sont exemptés d'impôts et de l'obligation de fournir des troupes, que la défense de l'Empire a été gravement compromise pendant de longues périodes. L'Empereur Karl Franz, comme nombre de ses prédécesseurs, a demandé à ses fonctionnaires du Trésor d'inventer de nouveaux impôts pour collecter de l'argent, puis a été contraint d'accorder des exemptions lorsque des groupes d'intérêt se sont unis pour le défier. Comme de nouvelles taxes sont imaginées chaque mois, des charlatans et des escrocs voyagent de lieu en lieu, pour collecter des impôts que l'Empereur n'a pas encore édictés... pour le moment.
 
+#### ACCROCHE D'AVENTURE : UNE TAXE INNOVANTE
+
+Mathilda Wolfenbüttel utilise une bonne astuce : elle se présente dans une ville, invente un nouvel impôt, collecte autant d'argent que possible et quitte les lieux avant que quelqu'un ne s'aperçoive de la supercherie. Après avoir échappé de justesse au guet de Finsterbad, elle profite de son butin à la Schaffenfest. Elle cherche à engager un groupe de durs à cuire qui ne se doutent de rien pour surveiller ses arrières pendant qu'elle rend des « services légaux à l'Empire » à Bögenhafen.
+
 ### **LA LOI DANS L'EMPIRE**
 
 Les différents organismes chargés de l'application de la loi ont bien assez à faire pour s'occuper. Les effectifs nécessaires sont surtout fournis par l'armée du Domaine, comme les patrouilleurs routiers, le Guet des villes et villages, et autres. Ces institutions fonctionnent souvent selon le principe qu'un suspect est coupable jusqu'à preuve de son innocence. Les aventuriers en particulier, sans racines et sans attaches locales, doivent se montrer très prudents lorsqu'ils ont affaire à la loi. Même s'ils sont innocents, ne pas montrer le respect nécessaire aux officiers du Guet, ou faire quelque chose que les forces de l'ordre pourraient trouver un peu irritant, est un moyen sûr d'être arrêté.
 
 Les Personnages réellement coupables doivent donc faire preuve d'encore plus de prudence. Si le crime est insignifiant, la subornation est une possibilité. Elle est souvent présentée comme le paiement sur-le-champ d'une « amende ». Toutefois, si la tentative de corruption échoue, les choses se corsent. Des délits plus graves, tels que le vol, l'effraction, etc, se terminent souvent (mais pas toujours) par un procès dans le tribunal le plus proche.
-
 
 <span id="page-17-0" data-folio="17"></span>Si un Personnage résiste à son arrestation, il est fort probable que les forces de l'ordre se sentent autorisées à rendre la justice sur place, ce qui se termine généralement par un enterrement dans une tombe anonyme. Les crimes tels que le meurtre, l'attaque à main armée et le vol de chevaux sont considérés comme tellement odieux que l'on s'attend à ce que l'intervenant qui procède à l'arrestation s'occupe du criminel sur place.
 
@@ -270,7 +273,6 @@ Il est faux de croire que l'Empire ne grouille que d'aristocrates en armure de p
 
 La noblesse de l'Empire s'étend de la puissante Maison impériale Holswig-Schliestein aux nombreuses petites Maisons comprenant les baronnets et les chevaliers que l'on trouve dans chaque Domaine. L'importance et la richesse attachées à des titres apparemment similaires varient considérablement. Par exemple, la comtesse d'Averland règne sur un vaste territoire entre la rivière Aver, le Haut-Reik, et les Montagnes noires, tandis que la comtesse de Bylor règne sur une tourbière sylvanienne dans l'est du Stirland qui ferait à peine vivre la
 
-
 <span id="page-18-0" data-folio="18"></span>moitié d'un pauvre baronnet du Reikland. Cette diversité est perceptible dans la richesse des familles les plus importantes, notamment parmi les Maisons royales qui occupent des fonctions électrices. Les membres des familles riches sont toujours reconnaissables à leurs superbes robes et à leurs bijoux étincelants. Un dicton populaire dit que, par une nuit sans lune, la lumineuse Cour impériale d'Altdorf peut être vue d'aussi loin que Nuln. En revanche, les nobles de l'est de l'Empire ont souvent du mal à convaincre les visiteurs de leur rang.
 
 ### **Titres**
@@ -280,7 +282,6 @@ L'Empereur est connu sous le nom de Sa Majesté Impériale, l'Empereur Karl Fran
 Cependant, les coutumes locales font qu'il n'y a pas de normes identiques dans deux parties de l'Empire, et qu'il y a beaucoup plus de titres que ceux déjà énumérés. Dans le Nordland, les héritiers des Domaines côtiers sont appelés maître ou maîtresse. Sur le Reik, de nombreux dirigeants sont des reikgrafs et des reikgravins. Dans beaucoup de régions de l'Empire, les Maisons nobles « Hochadel », c'est-à-dire celles qui sont considérées comme nobles depuis plus de mille ans, utilisent le titre de graf et gravin plutôt que duc et duchesse ou comte et comtesse ; ceci dit, en Middenland, ils préfèrent le titre de grafina à celui de gravin, qu'ils considèrent comme quelque peu désuet.
 
 En général, le préfixe « Grand » signifie que le détenteur du titre est également un électeur ; ainsi, l'Empereur Karl Franz est également le Grand Prince du Reikland. Mais tous les souverains ne choisissent pas de l'utiliser. Le graf Boris Todbringer de Middenheim, par exemple, n'est pas appelé « Grand Graf » ou « Grand Duc », surtout parce qu'il n'aime pas la façon dont sonnent ces titres. Il est donc connu partout comme « le Graf ».
-
 
 ## <span id="page-19-0" data-folio="19"></span>CHAPITRE 3 : CHEMINS ET GRANDES ROUTES DE L'EMPIRE
 

@@ -15,7 +15,7 @@ import type { FaitApplique } from '../engine/faits';
 import { defenseSubOf, parryWeaponOf } from './rollFlowSpecs';
 import { ligneDeDefense, faitsAuJet } from './combatFlow';
 import { difficultyText } from './difficultyText';
-import { DEFENSE_LABEL, coupAApplique, coupAuJet, defenseRenoncable, type DefenseMode } from '../engine/combat';
+import { DEFENSE_LABEL, coupAApplique, coupAuJet, defenseRenoncable, type DefenseMode, type ModeDeDefenseArmee } from '../engine/combat';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import { seuilDeReussite } from '../engine/tests';
 import { isUnarmed } from '../engine/items';
@@ -26,6 +26,7 @@ import { defenseGagneeEnMelee } from './combatFlow';
 import { shieldReactionCost, contreSurDefenseGagnee, contresEpuisees } from '../engine/combatFeatures/dispatch';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import type { ReglageDu, ReglagesDuJet } from './reglagesDuJet';
+import type { IdDeDefenseSociale } from './designations';
 import type { ReactionDeBouclier } from './pendings';
 import { bouclierDeLaDefense, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { nomEnVue } from './visionDuGroupe';
@@ -52,8 +53,9 @@ export interface FenetreDeDefense {
   arme: string;
   test: string;
   jete: boolean;
-  /** La substitution sociale de la réaction (`combatSubstitute`), offerte en mêlée : sa Compétence. */
-  social: { skillId: string; libelle: string } | null;
+  /** Les défenses dans une Compétence sociale : celle de la feinte, ou celles qui s'offrent à la place de Corps à corps
+   *  (`combatSubstitute`), chacune avec la condition qui l'ouvre, `null` pour la feinte. */
+  sociales: { valeur: IdDeDefenseSociale; skillId: string; libelle: string; gate: ReturnType<typeof combatSubstitute>[number]['gate'] | null }[];
   /** Les armes de mêlée qui parent (hors Mains nues) et celle du jet (`parryWeaponOf`). */
   armesDeParade: Weapon[];
   parade: Weapon;
@@ -86,20 +88,22 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   if (!attaquant || !defenseur) return null;
   const cat = catalogueDu(s);
   const jete = !!pd.result;
-  // LDB 09 l.207, l.287 ; CRB 021 l.262
-  const substitut = pd.feinte && pd.substituteSkillId ? { skillId: pd.substituteSkillId } : pd.weapon.type === 'melee' ? combatSubstitute(defenseur, attaquant, 'defense', cat) : null;
-  const social = substitut ? { skillId: substitut.skillId, libelle: refLabel('skills', { id: substitut.skillId }, undefined, cat) } : null;
+  const ouvert = (m: ModeDeDefenseArmee) => !pd.feinte && (!pd.modes || pd.modes.includes(m));
+  // LDB 09 l.103-105, l.207, l.287 ; LDB 85 l.59 ; CRB 021 l.262
+  const substituts = pd.feinte && pd.substituteSkillId ? [{ skillId: pd.substituteSkillId, gate: null }]
+    : pd.weapon.type === 'melee' && ouvert('parade') ? combatSubstitute(defenseur, attaquant, 'defense', cat).filter(({ gate }) => gate !== 'sensible' || !!s.battle) : [];
+  const enCompetence = (skillId: string) => ({ valeur: `social:${skillId}` as const, skillId, libelle: refLabel('skills', { id: skillId }, undefined, cat) });
+  const sociales = substituts.map(({ skillId, gate }) => ({ ...enCompetence(skillId), gate }));
   const armesDeParade = defenseur.weapons.filter((w) => w.type === 'melee' && !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd, cat);
-  const ouvert = (m: 'parade' | 'esquive') => !pd.feinte && (!pd.modes || pd.modes.includes(m));
-  // Le jet du mode `mode`, sa Compétence sociale posée comme le réglage `defense.reaction` la pose.
-  const ligneDu = (mode: DefenseMode) => ligneDeDefense(defenseur, {
+  // Le jet du mode `mode`, sa Compétence sociale `skillId` posée comme le réglage `defense.reaction` la pose.
+  const ligneDu = (mode: DefenseMode, skillId = pd.substituteSkillId) => ligneDeDefense(defenseur, {
     mode, parryWeapon: parade, vsWeapon: pd.weapon, defenseEnv: pd.defenseEnv,
-    socialBase: defenseSubOf(defenseur, mode === pd.mode ? pd : { ...pd, mode, substituteSkillId: social?.skillId }, cat)?.base,
+    socialBase: defenseSubOf(defenseur, { ...pd, mode, substituteSkillId: skillId }, cat)?.base,
   }, cat);
   const reactions: ChoixDeReaction['options'] = [
     ...(['parade', 'esquive'] as const).filter(ouvert).map((m) => ({ valeur: m, libelle: DEFENSE_LABEL[m], cible: seuilDeReussite(ligneDu(m), undefined, cat) })),
-    ...(social ? [{ valeur: 'social' as const, libelle: social.libelle, cible: seuilDeReussite(ligneDu('social'), undefined, cat) }] : []),
+    ...sociales.map(({ valeur, libelle, skillId }) => ({ valeur, libelle, cible: seuilDeReussite(ligneDu('social', skillId), undefined, cat) })),
     ...(defenseRenoncable(cat) ? [{ valeur: 'renoncement' as const, libelle: t('valeur.renoncement'), cible: null }] : []), // CRB 036 l.187
   ];
   const choix = <V extends string | boolean>(reglage: ReglageDu<'defense'>, choisie: V | null, options: ChoixNomme<V>['options'], libelle = libelleDuReglage('defense', reglage, cat)): ChoixNomme<V> => ({ geste: gesteDuReglage('defense', reglage), libelle, choisie, options });
@@ -126,16 +130,19 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const differe = pd.suite.mode === 'pilotee' ? avantageDiffere(pd.suite.pa) : !!pd.suite.coup.deferAttackerAdvantage;
   const faits = res ? faitsAuJet(s, res, pd.weapon, attaquant, defenseur, grapple, differe) : [];
   const ligne = res || pd.renonce ? null : ligneDu(pd.mode);
+  const choisie = pd.mode === 'social'
+    ? enCompetence(garanti(pd.substituteSkillId, defenseur.id, 'Compétence de la défense sociale'))
+    : { valeur: pd.mode, libelle: DEFENSE_LABEL[pd.mode] };
   return {
     attaquantId: attaquant.id,
     defenseurId: defenseur.id,
     arme: pd.weapon.label,
-    test: pd.mode === 'social' ? refLabel('skills', { id: pd.substituteSkillId ?? social?.skillId ?? 'intimidation' }, undefined, cat) : DEFENSE_LABEL[pd.mode],
+    test: choisie.libelle,
     jete,
-    social,
+    sociales,
     armesDeParade,
     parade,
-    reaction: res ? null : { geste: gesteDuReglage('defense', 'reaction'), libelle: libelleDuReglage('defense', 'reaction', cat), choisie: pd.renonce ? 'renoncement' : pd.mode, options: reactions },
+    reaction: res ? null : { geste: gesteDuReglage('defense', 'reaction'), libelle: libelleDuReglage('defense', 'reaction', cat), choisie: pd.renonce ? 'renoncement' : choisie.valeur, options: reactions },
     armeDeParade: !res && !pd.renonce && pd.mode === 'parade' && armesDeParade.length >= 2
       ? choix('armeDeParade', pd.parryWeaponUid ?? parade.uid ?? null, armesDeParade.map((w) => ({ valeur: w.uid!, libelle: libelleDeParade(w) })))
       : null,

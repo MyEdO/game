@@ -283,7 +283,7 @@ describe('opRows — renderer JOUEUR de GameOp[] (#495)', () => {
   });
 });
 
-describe('opRow — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.142)', () => {
+describe('opRow — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.145)', () => {
   it('la rangée montre la Portée de l’op', () => {
     const row = opRow({ op: 'grantTrait', trait: { id: 'langue-prehensile', value: 5, range: 12 } }, undefined, CAT);
     expect(row.t).toBe('ref');

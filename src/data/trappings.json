@@ -9948,11 +9948,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.307) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.309) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "mer-des-griffes",
       "page": 149,
-      "note": "MDG 16 l.307"
+      "note": "MDG 16 l.309"
     }
   },
   {
@@ -10584,11 +10584,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.411) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17). Arbitrage du 2026-11-16 (#4202) : « Un Test, l'échec vaut deux verres ». Difficulté de consommation Intermédiaire retenue pour le Test unique (LDB 09 l.475, MDG 16 l.411).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.413) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17). Arbitrage du 2026-11-16 (#4202) : « Un Test, l'échec vaut deux verres ». Difficulté de consommation Intermédiaire retenue pour le Test unique (LDB 09 l.475, MDG 16 l.413).",
     "source": {
       "book": "mer-des-griffes",
       "page": 152,
-      "note": "MDG 16 l.411"
+      "note": "MDG 16 l.413"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -12740,11 +12740,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.364) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.366) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
     "source": {
       "book": "mer-des-griffes",
       "page": 151,
-      "note": "MDG 16 l.364"
+      "note": "MDG 16 l.366"
     }
   },
   {
@@ -13357,7 +13357,7 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Encombrement 0 : arbitrage utilisateur du 2026-11-16 (« 0, négligeable », ticket #4132, https://github.com/MyEdO/game/issues/4132). Aucun prix de catalogue : le composant coûte le NI du Sort qu'il favorise (LDB 46 l.113, LDB 49 l.5), payé à l'achat.",
+    "maison": "Encombrement posé à 0 : arbitrage utilisateur du 2026-11-16 (« 0, négligeable », ticket #4132, https://github.com/MyEdO/game/issues/4132). Aucun prix de catalogue : le composant coûte le NI du Sort qu'il favorise (LDB 46 l.113, LDB 49 l.5), payé à l'achat.",
     "source": {
       "book": "livre-de-base",
       "page": 236,
@@ -24271,7 +24271,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 15,
-      "note": "ZI 01 l.153"
+      "note": "ZI 01 l.175"
     },
     "shape": {
       "id": "lance"
@@ -24297,7 +24297,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 15,
-      "note": "ZI 01 l.167"
+      "note": "ZI 01 l.189"
     },
     "shape": {
       "id": "baton"
@@ -25008,7 +25008,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 149,
-      "note": "MDG 16 l.321-327"
+      "note": "MDG 16 l.323-329"
     },
     "shape": {
       "id": "pertuisane"
@@ -25074,7 +25074,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 157,
-      "note": "MDG 16 l.508-513"
+      "note": "MDG 16 l.510-515"
     },
     "shape": {
       "id": "pistolet_griffon"
@@ -25869,7 +25869,7 @@
         }
       }
     },
-    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, sans effet propre ni prix (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, que la table ne vend pas (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
     "preparation": "potion",
     "preparations": [
       {
@@ -41924,7 +41924,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 13 l.276-316"
+      "note": "ZI 13 l.275-316"
     },
     "specsSource": "creatures"
   },
@@ -45651,7 +45651,7 @@
       "page": 57,
       "note": "DPG 20 l.119"
     },
-    "maison": "Le livre le donne au Compteur de rancunes sans prix (DPG 20 l.119) : prix, Encombrement et Disponibilité des Outils professionnels, dont il sert la gravure (DPG 25 l.111)."
+    "maison": "Le livre le donne au Compteur de rancunes sans prix, Encombrement ni Disponibilité (DPG 20 l.119) : ceux des Outils professionnels, dont il sert la gravure (DPG 25 l.111)."
   },
   {
     "id": "cuillere-de-degustation",

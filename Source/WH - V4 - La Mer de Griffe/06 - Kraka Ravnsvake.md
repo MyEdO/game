@@ -142,6 +142,8 @@ L'échange d'idées avec les ingénieurs de Karak Vlag a apporté de nouvelles i
 
 Cela dit, comme les bateaux nains norses devaient forcément passer par les fleuves pour atteindre leur port, l'utilité de la technologie avait ses limites pour eux. Dans le même temps, les ingénieurs nains norses ont conçu un système d'engrenages simple permettant à quelques nains seulement de faire ramer toute une rangée d'avirons (à peu près comme les premières embarcations « grubark » de Barak Varr). En conséquence, lorsque le combat était inévitable, les marins nains norses étaient moins fatigués.
 
+Même s'il est à présent considéré comme archaïque par les nains de Karaz Ankor, les vaisseaux de type grubark restent populaires parmi les nains norses.
+
 # **Système d'engrenages de grubark**
 
 **Coût :** 400 CO pour les navires Très Petits à Moyens ; impossible à installer sur un navire de taille supérieure à Moyenne.
