@@ -48,7 +48,7 @@ import {
   rendreLaLiberte,
 } from './prisonniers';
 import { refuserGeste } from './refusVisible';
-import { monoStep, openSequence } from './rollSeam';
+import { monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
 import { jetSansPorteur } from './testSansFenetre';
 import { evadeursPossibles } from './verdictsDInterlude';
 import { placeById } from './worldMap';
