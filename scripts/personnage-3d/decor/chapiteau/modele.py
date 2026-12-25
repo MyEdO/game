@@ -11,27 +11,6 @@ def vers(angle):
     return autour(X, FRONT, angle)
 
 
-def toile(pieces, T):
-    """Les lés de la toile, chacun close sur son épaisseur, et leur lambrequin."""
-    pas, chute, feston = 2 * math.pi / T["les"], *T["lambrequin"]
-    for k in range(T["les"]):
-        nom = "rayure" if k % 2 else "fond"
-        bords = (vers(k * pas), vers((k + 1) * pas))
-        anneaux = []
-        for t in T["rangs"]:
-            r = T["pointe"] + (T["rayon"] - T["pointe"]) * t
-            z = T["faite"] + (T["egout"] - T["faite"]) * t - T["creux"] * math.sin(math.pi * t)
-            dessus = [b * r + HAUT * z for b in bords]
-            anneaux.append([*dessus, *(p - HAUT * T["epais"] for p in reversed(dessus))])
-        coque(pieces[nom], anneaux, nom)
-        a, b = (v * T["rayon"] + HAUT * T["egout"] for v in bords)
-        dehors = vers((k + 0.5) * pas) * T["epais"]
-        fil_haut = [a.lerp(b, j / T["festons"]) for j in range(T["festons"] + 1)]
-        bas = [p - HAUT * (chute + feston * math.sin(math.pi * j / T["festons"])) for j, p in enumerate(fil_haut)]
-        contour = [*fil_haut, *reversed(bas)]
-        coque(pieces[nom], [contour, [p - dehors for p in contour]], nom)
-
-
 def charpente(pieces, T, C):
     """Le mât, les poteaux de l'égout, les piquets et leurs haubans."""
     bois = pieces["bois"]
@@ -51,8 +30,9 @@ def charpente(pieces, T, C):
 
 
 def batir(D, G, pieces, a):
-    toile(pieces, D["TOILE"])
-    charpente(pieces, D["TOILE"], D["CHARPENTE"])
+    T = D["TOILE"]
+    geometrie.pointe(pieces, [vers(2 * math.pi * k / T["les"]) for k in range(T["les"])], T)
+    charpente(pieces, T, D["CHARPENTE"])
 
 
 def construire(D, id_):

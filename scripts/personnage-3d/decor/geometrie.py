@@ -452,6 +452,28 @@ def onde(c, u, n, demi, epais, creux, plis, phase, pas, festons, chute):
     return [p + n * (epais / 2) for p in fil] + [p - n * (epais / 2) for p in reversed(fil)]
 
 
+def pointe(pieces, bords, T):
+    """Une toile en pointe d'après `T`, un lé de chaque nœud `rayure` et `fond` tour à tour entre deux points voisins de
+    `bords` (horizontaux, en parts du rayon), chacun clos sur son épaisseur, et son lambrequin à festons."""
+    chute, feston = T["lambrequin"]
+    for k, bord in enumerate(bords):
+        nom = "rayure" if k % 2 else "fond"
+        voisins = (bord, bords[(k + 1) % len(bords)])
+        anneaux = []
+        for t in T["rangs"]:
+            r = T["pointe"] + (T["rayon"] - T["pointe"]) * t
+            z = T["faite"] + (T["egout"] - T["faite"]) * t - T["creux"] * math.sin(math.pi * t)
+            dessus = [b * r + HAUT * z for b in voisins]
+            anneaux.append([*dessus, *(p - HAUT * T["epais"] for p in reversed(dessus))])
+        coque(pieces[nom], anneaux, nom)
+        a, b = (v * T["rayon"] + HAUT * T["egout"] for v in voisins)
+        dehors = (b - a).cross(HAUT).normalized() * T["epais"]
+        haut = [a.lerp(b, j / T["festons"]) for j in range(T["festons"] + 1)]
+        bas = [p - HAUT * (chute + feston * math.sin(math.pi * j / T["festons"])) for j, p in enumerate(haut)]
+        contour = [*haut, *reversed(bas)]
+        coque(pieces[nom], [contour, [p - dehors for p in contour]], nom)
+
+
 def dais(m, pente, V, tombee, chute, chevron, a):
     """La toile d'un dais sur le rampant `pente` (`rampant`), d'après `V`, en fractions de sa largeur : `epais`,
     `creux` de son onde sur la pente, `pli` de son lambrequin ; `largeur`, sa demi-largeur (part de celle du
