@@ -2944,7 +2944,15 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.prix'), priceLabel(v.purchase?.price)), fact(tr('codex.fiche.disponibilite'), v.purchase?.availability ? libelleDeValeur(availabilitySchema, v.purchase.availability) : null),
         fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
         fact(tr('codex.fiche.endurance'), v.hull?.char.endurance), fact(tr('codex.fiche.blessures'), v.hull?.char.B),
+        ...(v.propulsions ?? []).flatMap((p) => [
+          fact(refLabelAuCatalogue('propulsions', p.propulsion, undefined, cat), p.m === undefined || p.crew === undefined ? null : tr('codex.fiche.mEquipage', { m: p.m, crew: p.crew })),
+          fact(tr('codex.fiche.betes'), 'betes' in p ? fourchette(p.betes.min, p.betes.max) : null),
+        ]),
       ),
+      sections: sections(chips(tr('codex.fiche.competences'), (v.propulsions ?? []).map((p) => {
+        const { id, spec } = garanti(entreeDe('propulsions', p.propulsion.id, cat), p.propulsion.id, 'propulsion').competence;
+        return idRefRow('skills', id, p.spec ?? spec, undefined, cat);
+      }))),
     }, cat)),
   },
   celestialHouses: {

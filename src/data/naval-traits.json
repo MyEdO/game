@@ -1679,5 +1679,31 @@
         }
       ]
     }
+  },
+  {
+    "id": "bete-captive",
+    "type": "naval-traits",
+    "label": "Bête captive",
+    "icon": "voyage/dresse",
+    "kind": "trait",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 60,
+      "note": "TOS 24 l.9-11"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-boat-trait",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e2649f210dcfca52"
+        }
+      ]
+    }
   }
 ]

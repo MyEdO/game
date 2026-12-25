@@ -26,6 +26,7 @@
 - [Critiques de gréement et propulsion](#critiques-de-gréement-et-propulsion)
 - [Collision / éperonnage](#collision--éperonnage)
 - [Moral du navire](#moral-du-navire)
+- [Navires menés par une bête (Temple of Spite)](#navires-menés-par-une-bête-temple-of-spite)
 
 ---
 
@@ -479,6 +480,32 @@ d'une **Rude épreuve** réduisent le Moral d'autant.
 **État du code.** ✅ Moral 75 par défaut, bande de DR au Test d'équipage, pont campagne→combat. ✅ Rude épreuve :
 Test d'équipage de voyage (`MDG 15 l.27`), jouée par la traversée rapide (`seaVoyageFlow.ts`, `startFastVoyage`),
 jamais une action de combat ; le Moral qu'elle réduit est celui du voyage. ⬜ mutinerie.
+
+---
+
+## Navires menés par une bête (Temple of Spite)
+
+**Sources RAW :** `TOS 24 l.9-11` (Trait *Captive Beast*) · `TOS 24 l.13-23` (les trois navires) · `TOS 24 l.41-47` (profils) · `TOS 15 l.305-424` (leurs bêtes) · `TOS 19 l.34, l.46, l.50` (reaper bolt thrower).
+
+- Une créature marine vivante porte ou tire le navire : ses Tests de Navigation se font à l’**Animal Training** au lieu de Sail ou Row (l.11).
+- La créature morte, le navire est **encalminé** (l.11) ; la Death Fortress, elle, **sombre** avec sa bête (l.19).
+- Le Mouvement *Swim* porte entre parenthèses l’équipage minimum, comme *Sail* et *Oar* (l.41-47).
+
+| Navire | Équipage | Swim M (min.) | Man | Taille | E | B | Contenance | Traits | Bête |
+|---|---|---|---|---|---|---|---|---|---|
+| Doomreaver | 10 | 6 (2) | +2 DR | 30 | 60 | 100 | 300 | Captive Beast | helldrake |
+| Death Fortress | 20 | 6 (2) | – | 50 | 60 | 200 | 600 | Armoured, Captive Beast | sea dragon |
+| Harbinger | 2 | 4 (1) | +2 DR | 15 | 30 | 40 | 80 | Captive Beast | juvenile helldrake |
+
+- La Death Fortress porte trois *reaper bolt throwers*, à bâbord, à tribord et en poupe (l.19).
+- *Reaper bolt thrower* : Groupe Crossbow, Portée 120, Dégâts +12, ou +9 en Salve, Accurate, Salvo 6, Crewed 2, Reload 12, 120 CO (`TOS 19 l.46, l.50`).
+- Le vent : la colonne des navires « propulsés par d’autres moyens » (`MDG 13 l.274`).
+
+> **Verbatim** (`TOS 24 l.11`) : « Should the creature die, the ship is becalmed. »
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombat-navalnavires-menes-par-une-bete-temple-of-spite)
+
+**Voir aussi :** [Manœuvre / Navigation du navire](#manœuvre--navigation-du-navire), [Critiques de gréement et propulsion](#critiques-de-gréement-et-propulsion)
 
 ---
 

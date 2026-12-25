@@ -8496,6 +8496,7 @@ export const fr = {
   'codex.fiche.cout2': 'Coût',
   'codex.fiche.equipage': 'Équipage',
   'codex.fiche.mEquipage': 'M{m} (équipage {crew})',
+  'codex.fiche.betes': 'Bêtes qui le tirent',
   'codex.fiche.longueur': 'Longueur',
   'codex.fiche.capacite': 'Capacité',
   'codex.fiche.traitsDeVitesseConstructionNavale': 'Traits de vitesse (Construction navale)',

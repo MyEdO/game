@@ -711,6 +711,17 @@
         },
         "maison": "Animal doué (ADE3 69) : le livre le dresse par le Dressage (ADE3 70 l.5) sans nommer la Spécialisation de son espèce.",
         "pool": false
+      },
+      {
+        "id": "monstres-marins",
+        "label": "Monstres marins",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 60,
+          "note": "TOS 24 l.11"
+        },
+        "maison": "Le livre teste le Dressage de la bête qui tire le navire (TOS 24 l.11) sans nommer la Spécialisation de son espèce ; une seule pour les drakes infernaux et les dragons des mers.",
+        "pool": false
       }
     ],
     "descRef": {

@@ -97,7 +97,7 @@ import { finDEffet, removeActiveEffects, isOutOfAction, sortirDeLaRencontre } fr
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import { actorIn, betesHorsRencontre, equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
+import { actorIn, betesHorsRencontre, equipageApte, ecrireActeur, ecrireLePorteur, inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { compagnieParId, navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
@@ -1061,7 +1061,7 @@ export function creerActionsDeLEquipage(get: Get, set: SetFn) {
   return {
     affecterAuRoleABord: (crewId, role) => set((s) => ecrireActeur(s, crewId, (c) => ({ ...c, shipRole: role || undefined }))),
     affecterALaStation: (crewId, station) => {
-      set((s) => ecrireActeur(s, crewId, (c) => ({ ...c, station: station || undefined })));
+      set((s) => ecrireLePorteur(s, crewId, (c) => ({ ...c, station: station || undefined })));
       const { battle, forgerUnId, catalogue } = get();
       const c = inBattleId(battle, crewId);
       if (!battle || !c) return;

@@ -5,9 +5,9 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
  * clé d'ENVELOPPE, posée par la fabrique.
  */
 import { z } from 'zod';
-import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema, profilDeTractionSchema } from '../grammaire/valeurs';
+import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
+import { profilDePropulsionSchema, profilDeTractionSchema, stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 import { tractionSchema } from '../grammaire/route';
@@ -219,18 +219,22 @@ const doc = document(
         const cat = lire.catalogueLu('propulsion', 'voieDeDeplacement', 'tableDeCoque');
         const competences = lire.specialisations('skill');
         return (v, ctx) => {
-          const { id, propulsions, voies, stations, tableDeCoque } = v as { id: string; propulsions?: { propulsion: { id: string }; betes?: unknown; spec?: string }[]; stations?: { station: { id: string } }[]; voies: { voie: { id: string } }[]; tableDeCoque?: { id: string } };
+          const { id, propulsions, voies, stations, tableDeCoque, ship } = v as { id: string; propulsions?: { propulsion: { id: string }; betes?: unknown; m?: number; spec?: string }[]; ship?: unknown; stations?: { station: { id: string } }[]; voies: { voie: { id: string } }[]; tableDeCoque?: { id: string } };
           const tables = tableDeCoque ? [tableDeCoque.id] : voies.map(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.tableDeCoque?.id);
           const aColonnes = tables.find((t) => entreeDe('tablesDeCoque', t, cat())?.tirage?.selon === 'propulsion');
           if (aColonnes !== undefined && !propulsions?.some(({ propulsion }) => entreeDe('propulsions', propulsion.id, cat())?.colonne))
             ctx.addIssue({ code: 'custom', path: [tableDeCoque ? 'tableDeCoque' : 'voies'], message: `${id} : la table de coque « ${aColonnes} » se lit selon la propulsion, et aucune des siennes n'a de colonne` });
-          propulsions?.forEach(({ propulsion, betes, spec }, i) => {
+          propulsions?.forEach(({ propulsion, betes, m, spec }, i) => {
             if (propulsions.findIndex((p) => p.propulsion.id === propulsion.id) !== i) ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'propulsion'], message: `${id} : la propulsion « ${propulsion.id} » est répétée` });
             const entree = entreeDe('propulsions', propulsion.id, cat());
             if (entree && !!entree.station !== !!betes)
               ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'propulsion'], message: `${id} : la propulsion « ${propulsion.id} » se meut ${entree.station ? 'par des bêtes' : 'par un équipage'}` });
             if (entree?.station && !stations?.some(({ station }) => station.id === entree.station!.id))
               ctx.addIssue({ code: 'custom', path: ['stations'], message: `${id} : la propulsion « ${propulsion.id} » exige la station « ${entree.station.id} »` });
+            if (ship && m === undefined)
+              ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'm'], message: `${id} : la propulsion « ${propulsion.id} » d’un navire exige son Mouvement` });
+            if (entree?.station && m !== undefined && !entree.localisations.length)
+              ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'propulsion'], message: `${id} : la propulsion « ${propulsion.id} » meut un navire sans Localisation qui l’arrête` });
             // MDG 13 l.18 ; LDB 09 l.571
             const competence = entree?.competence;
             if (spec === undefined && competence && competence.spec === undefined && competences.estSpecialisable(competence.id))

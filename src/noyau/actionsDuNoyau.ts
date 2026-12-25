@@ -531,11 +531,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** MDG 14 l.11. Épingle (`roleId`) ou détache (`null`) le rôle d'ÉQUIPAGE naval d'un marin (`shipRole`) —
    *  interface de gestion du navire. Patche `party` ET `battle.combatants` (l'équipage vit dans la bataille en mer). */
   affecterAuRoleABord: (crewId: IdDeCombattant, roleId: IdDeRoleABord | null) => void;
-  /** Épingle (`station`) ou détache (`null`) la STATION à bord d'un marin (`station`, id de
+  /** Épingle (`station`) ou détache (`null`) la STATION à bord d'un marin ou d'une bête possédée (`station`, id de
    *  `stations.json`) — où il se TROUVE quand un Critique frappe une présence (`MDG 13 l.680`,
    *  `MSRC 07 l.78/l.82/l.94`). Aucun défaut : détaché, il n'est visé par aucune présence. Même patron
    *  qu'`affecterAuRoleABord`. */
-  affecterALaStation: (crewId: IdDeCombattant, station: IdDeStation | null) => void;
+  affecterALaStation: (tenantId: IdDeCombattant | IdDePorteur, station: IdDeStation | null) => void;
   /** Sélectionne la munition PERSISTANTE du poste `posteUid` (`ShipPoste.ammoUid`, MDG 12 l.410-424), sur le porteur
    *  qui le tient dans la bataille. `null` → retour au défaut (1re compatible). */
   approvisionnerLaPiece: (posteUid: IdDePoste, ammoUid: IdDObjet | null) => void;

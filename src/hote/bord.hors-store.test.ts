@@ -32,3 +32,11 @@ it('les stations suivent la pose au chantier et la mise reste individuelle', () 
     ],
   });
 });
+
+it('l’attelage ne se propose à aucun héros : ses bêtes le tiennent', () => {
+  const banc = ouvrirLeBanc();
+  banc.setState({ party: [heroDuDuel()], vessel: { uid: 'navire-1', vehicleId: 'avant-coureur', jauges: moralDeTest() } });
+  const stations = bord(banc.getState(), false, 3)[1].elements.map((e) => e.id).filter((id) => id.startsWith('station/'));
+  expect(stations).toContain('station/pont');
+  expect(stations).not.toContain('station/attelage');
+});

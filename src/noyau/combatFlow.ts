@@ -561,6 +561,7 @@ import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { file as fichierDesActions } from '../data/schemas/defs/actions';
 import { exposedCrew, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
+import { tenirLesBetesDuNavire } from './navireOps';
 import { endShanty, membreDuBord, monterLesVagues, resolveShipUnits, withCrewActed } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
 import { isInanimate, isStructure, peutLancerLeTest, ramVsNonDoor } from '../engine/structures';
@@ -3358,10 +3359,12 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
  *  (`acteursEnJeu`), sur chaque héros placé hors de la rencontre (`herosPlaces`) et sur chaque bête suivie (`betesSuivies`, #6143, #7465), sauf le héros dont le Destin est en suspens (`destinEnAttente`, `avantLeCoupEnSuspens`, LDB 17 l.29), ses lignes au
  *  journal. Appelé par `checkBattleOver`, qui suit chaque résolution de combat, et à la fin de chaque verbe de premier
  *  niveau (`partie.ts`, `appeler`), hors bataille compris (#3984), et en tête de `fermerLaSerieSubie`, dont la sortie
- *  de rencontre retire l'assaillant d'`acteursEnJeu` et efface `misHorsDeCombatPar` dans le même geste. L'invité n'a pas l'autorité du jeu. */
+ *  de rencontre retire l'assaillant d'`acteursEnJeu` et efface `misHorsDeCombatPar` dans le même geste. Les bêtes qui mènent un
+ *  navire se comptent après lui (`tenirLesBetesDuNavire`). L'invité n'a pas l'autorité du jeu. */
 export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   let touche = false;
+  const mortes: Combatant[] = [];
   const porteurs = new Map([...betesSuivies(get()), ...herosPlaces(get()), ...acteursEnJeu(get())].map((c) => [c.id, c]));
   for (const c of porteurs.values()) {
     if (destinEnAttente(get(), c.id) || avantLeCoupEnSuspens(get(), c.id)) continue;
@@ -3375,8 +3378,10 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
     const gardes = [c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });
     touche ||= gardes[0] !== c.slainNotified || gardes[1] !== c.mortNotifiee;
+    if (c.dead && gardes[1] !== c.mortNotifiee) mortes.push(c);
   }
   if (touche) set(touchActors(get()));
+  tenirLesBetesDuNavire(get, set, mortes);
 }
 
 /** Tables d'étape des Blessures critiques du LDB (une par table de rattachement — les six Localisations

@@ -112741,5 +112741,333 @@
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
     }
+  },
+  {
+    "id": "drake-infernal",
+    "type": "creatures",
+    "label": "Drake infernal",
+    "title": null,
+    "folder": "Bestiaire de la Mer des Griffes",
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": null,
+      "force": 65,
+      "endurance": 65,
+      "initiative": 60,
+      "agilite": 35,
+      "dexterite": 10,
+      "intelligence": 45,
+      "force-mentale": 45,
+      "sociabilite": 10,
+      "B": 80
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 16,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "morsure",
+        "value": 9
+      },
+      {
+        "id": "attaque-caudale",
+        "value": 8
+      },
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "creature-marine"
+      },
+      {
+        "id": "frenesie"
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-monture"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "helldrakes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2949ce976ff288f4"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 49,
+      "note": "TOS 15 l.305-345"
+    },
+    "maison": "Nom français maison.",
+    "appearance": {
+      "species": "serpent-de-mer"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres"
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "temple-of-spite",
+        "page": 49,
+        "note": "TOS 15 l.305-345"
+      }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
+    }
+  },
+  {
+    "id": "jeune-drake-infernal",
+    "type": "creatures",
+    "label": "Jeune drake infernal",
+    "title": null,
+    "folder": "Bestiaire de la Mer des Griffes",
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": null,
+      "force": 55,
+      "endurance": 55,
+      "initiative": 60,
+      "agilite": 35,
+      "dexterite": 10,
+      "intelligence": 35,
+      "force-mentale": 40,
+      "sociabilite": 10,
+      "B": 38
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 15,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "morsure",
+        "value": 9
+      },
+      {
+        "id": "attaque-caudale",
+        "value": 8
+      },
+      {
+        "id": "armure",
+        "value": 2
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "creature-marine"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-monture"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "helldrakes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2949ce976ff288f4"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 49,
+      "note": "TOS 15 l.305-309, l.347-379"
+    },
+    "maison": "Nom français maison.",
+    "appearance": {
+      "species": "serpent-de-mer"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres"
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "temple-of-spite",
+        "page": 49,
+        "note": "TOS 15 l.305-309, l.347-379"
+      }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
+    }
+  },
+  {
+    "id": "dragon-des-mers",
+    "type": "creatures",
+    "label": "Dragon des mers",
+    "title": null,
+    "folder": "Bestiaire de la Mer des Griffes",
+    "char": {
+      "M": 10,
+      "capacite-de-combat": 70,
+      "capacite-de-tir": 60,
+      "force": 70,
+      "endurance": 80,
+      "initiative": 60,
+      "agilite": 25,
+      "dexterite": 10,
+      "intelligence": 55,
+      "force-mentale": 60,
+      "sociabilite": 25,
+      "B": 168
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 25,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "morsure",
+        "value": 10
+      },
+      {
+        "id": "attaque-caudale",
+        "value": 9
+      },
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "creature-marine"
+      },
+      {
+        "id": "souffle",
+        "arg": "froid",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 50,
+          "note": "TOS 15 l.405"
+        },
+        "maison": "Le statbloc imprime « Breath (Any One) » sans nommer de Type ni d’Indice : Froid, celui des eaux glacées qu’il habite (TOS 15 l.387)."
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "dresse-monture"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sea-dragons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "04ddd127aac54d8c"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 50,
+      "note": "TOS 15 l.385-424"
+    },
+    "maison": "Nom français maison.",
+    "appearance": {
+      "species": "leviathan"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres"
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "temple-of-spite",
+        "page": 50,
+        "note": "TOS 15 l.385-424"
+      }
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
+    }
   }
 ]

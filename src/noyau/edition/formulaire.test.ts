@@ -67,6 +67,7 @@ import {
   type FieldDesc,
 } from '../codex/editFields';
 import { ouverts } from '../../data/schemas/grammaire/descente';
+import { profilDePropulsionSchema, profilDeTractionSchema } from '../../data/schemas/grammaire/deplacement';
 import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { tableTotale } from '../../lib/tableTotale';
 import { editer, ouvrirLEdition, refusDeLaValeur, sceneEditee, type GesteDEdition, type SessionDEdition } from './session';
@@ -97,7 +98,7 @@ import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditio
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { nommerChamps } from '../../data/schemas/grammaire/meta';
+import { nommerChamps, nommerNoeud } from '../../data/schemas/grammaire/meta';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -234,6 +235,14 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect(variante?.noeud).toBe(OP_DEFS.statusMod);
     expect(formeAuPoint(noeud, valeur)?.tenus).toEqual(['op']);
     expect(champ(formulaire, z, 'onCross', 0, 'amount')).toMatchObject({ kind: 'number' });
+  });
+
+  it('une saisie en cours au fond de la valeur garde sa variante à l’union sans discriminant', () => {
+    const noeud = z.union([nommerNoeud(profilDePropulsionSchema, { label: 'Par un équipage' }), nommerNoeud(profilDeTractionSchema, { label: 'Par des bêtes' })]);
+    const enCours = { propulsion: { id: 'attelage' }, betes: { min: 1, max: 1 }, m: 6, crew: 2, perte: [{ op: 'condition', id: { id: '' }, value: 'x' }] };
+    expect(parserSousCatalogue(noeud, enCours, catalogueDuProcessus()).success).toBe(false);
+    expect(varianteCourante(unionDuNoeud(noeud)!, enCours)?.libelle).toBe('Par des bêtes');
+    expect(varianteCourante(unionDuNoeud(noeud)!, { inconnue: 1 })).toBeUndefined();
   });
 
   it('conserve les deux formes des opérations de jauge et de tirage sur table', () => {

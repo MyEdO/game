@@ -7,7 +7,7 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema as vehiculesSchema } from '../data/schemas/defs/vehicles';
 import vehiculesJson from '../data/vehicles.json';
-import { profilDeTractionSchema } from '../data/schemas/grammaire/valeurs';
+import { profilDeTractionSchema } from '../data/schemas/grammaire/deplacement';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/conditions';
 import { engage, isEngagedWith } from '../engine/engagement';

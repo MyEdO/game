@@ -2659,6 +2659,13 @@
           "spec": "ingenieur"
         },
         "bonus": -1
+      },
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "dressage"
+        },
+        "bonus": -1
       }
     ]
   },
@@ -3723,5 +3730,42 @@
       }
     ],
     "marqueCouleur": "#a08cc8"
+  },
+  {
+    "id": "betes-perdues",
+    "type": "etats",
+    "label": "Bêtes perdues",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 60,
+      "note": "TOS 24 l.11"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-boat-trait",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e2649f210dcfca52"
+        }
+      ]
+    },
+    "marqueCouleur": "#7a5a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "harnachement"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ]
   }
 ]

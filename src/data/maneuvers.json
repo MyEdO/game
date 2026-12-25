@@ -2253,8 +2253,8 @@
     ],
     "source": {
       "book": "emperors-wrath",
-      "page": 22,
-      "note": "EW 18 l.9, l.17-27"
+      "page": 23,
+      "note": "EW 18 l.17-27, l.9"
     },
     "maison": "EW 18 l.19 ne borne pas la hausse annoncée : l’écran offre jusqu’à dix points au-delà du maximum sûr. EW 18 l.23 laisse au MJ le sens de l’écart d’un Échec : la règle optionnelle « Chaudière : Test manqué » le fixe.",
     "stake": "Test de Métier (Ingénieur) Intermédiaire (+0). Réussi, la réserve monte de la quantité annoncée, à un écart d’un point par DR au plus, au choix ; manqué, la hausse s’écarte de l’annonce d’autant de points que de DR négatifs, un au moins, sans jamais devenir une baisse. Hors de sa plage sûre, la réserve cause un incident.",
@@ -2497,8 +2497,8 @@
     ],
     "source": {
       "book": "emperors-wrath",
-      "page": 22,
-      "note": "EW 18 l.9, l.17-27"
+      "page": 23,
+      "note": "EW 18 l.17-27, l.9"
     },
     "maison": "EW 18 l.23 laisse au MJ le sens de l’écart d’un Échec : la règle optionnelle « Chaudière : Test manqué » le fixe.",
     "stake": "Test de Métier (Ingénieur) Accessible (+20). Réussi, la réserve baisse de la quantité annoncée, à un écart d’un point par DR au plus, au choix ; manqué, la baisse s’écarte de l’annonce d’autant de points que de DR négatifs, un au moins, sans jamais devenir une hausse. Hors de sa plage sûre, la réserve cause un incident.",

@@ -89,7 +89,32 @@
     "competence": {
       "id": "conduite-d-attelage"
     },
-    "localisations": [],
+    "localisations": [
+      "harnachement"
+    ],
+    "station": {
+      "id": "attelage"
+    }
+  },
+  {
+    "id": "bete-captive",
+    "type": "propulsions",
+    "label": "Bête captive",
+    "icon": "voyage/dresse",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 60,
+      "note": "TOS 24 l.7-11, l.41-47 ; MDG 13 l.274"
+    },
+    "maison": "TOS 24 l.11 ne donne ni colonne de Localisation ni emplacement à la bête : le navire lit la colonne Avirons, celle d’un bateau sans gréement, et ses bêtes tiennent le harnachement (EDOC 07 l.336-338). #7491",
+    "competence": {
+      "id": "dressage"
+    },
+    "vent": "autres",
+    "colonne": "avirons",
+    "localisations": [
+      "harnachement"
+    ],
     "station": {
       "id": "attelage"
     }

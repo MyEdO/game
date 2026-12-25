@@ -7,6 +7,13 @@
     "bloque": "Corr-E, MDG 13 l.672-676 : phase d'inondation et d'écopage en Rounds hors combat, après la pose de l'État."
   },
   {
+    "id": "4e/combat-naval#navires-menes-par-une-bete-temple-of-spite",
+    "type": "raw.manifest",
+    "label": "Navires menés par une bête (Temple of Spite)",
+    "ticket": "#7491",
+    "bloque": "Restent la bête en bataille (sa case, son tour, la cible qu’elle offre, TOS 24 l.7, l.15), les trois balistes de la forteresse (TOS 24 l.19 : un véhicule du catalogue ne porte pas de pièce, sa scène les pose) et la Salve, dont le tireur choisit la munition au lieu d’y être tenu (TOS 19 l.50)."
+  },
+  {
     "id": "4e/combat#detail-mecanique-de-chaque-miracle",
     "type": "raw.manifest",
     "label": "Détail mécanique de chaque Miracle",
@@ -397,7 +404,7 @@
   {
     "id": "4e/artillerie-naine#equipe-et-competence-d-une-piece-naine",
     "type": "raw.manifest",
-    "label": "Équipe et Compétence d’une pièce naine",
+    "label": "Équipe et Compétence d'une pièce naine",
     "ticket": "#7491",
     "bloque": "Reste le −10 par servant présent sans la Compétence (DPG 27 l.7) : seul le servant qui manque pèse, par « Arme d’équipe »."
   },

@@ -41255,5 +41255,56 @@
         }
       ]
     }
+  },
+  {
+    "id": "carreau-de-faucheuse",
+    "type": "trappings",
+    "label": "Carreau de faucheuse",
+    "accord": "masculin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 0,
+    "price": null,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 57,
+      "note": "TOS 19 l.34, l.46, l.50"
+    },
+    "maison": "Nom français maison ; le tir seul de la Baliste faucheuse. Encombrement, prix et Disponibilité non imprimés : ni Encombrement ni prix, la Disponibilité de la pièce."
+  },
+  {
+    "id": "volee-de-faucheuse",
+    "type": "trappings",
+    "label": "Volée de faucheuse",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 0,
+    "price": null,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": -3
+    },
+    "qualities": [],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 57,
+      "note": "TOS 19 l.34, l.46, l.50"
+    },
+    "maison": "Nom français maison ; la Salve de la Baliste faucheuse, Dégâts +9 au lieu de +12 (TOS 19 l.46, l.50). Encombrement, prix et Disponibilité non imprimés : ni Encombrement ni prix, la Disponibilité de la pièce."
   }
 ]

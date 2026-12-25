@@ -1,11 +1,13 @@
-/** Les nœuds d'un déplacement : la voie d'un véhicule, le paysage d'une voie, ce qu'une propulsion apporte et force.
+/** Les nœuds d'un déplacement : la voie d'un véhicule, ses propulsions, le paysage d'une voie, ce qu'une propulsion apporte et force.
  *  MDG 12 l.311 ; MDG 13 l.9, l.95-107 ; MSRC 07 l.172-182 ; MSRC 12 l.255 */
 import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
-import { nommerChamps } from './meta';
-import { recordDIds, ref } from './ref';
-import { difficultySchema, enumNomme } from './valeurs';
+import { executeesDe } from './mecanique';
+import { metaDesChamps, nommerChamps } from './meta';
+import { raffinementDeCatalogue, recordDIds, ref } from './ref';
+import { difficultySchema, enumNomme, plageSchema } from './valeurs';
+import { entreeDe } from '../catalogue/catalogue';
 
 /** Une voie d'un véhicule, et le Mouvement et la longueur qu'elle lui fixe. MSRC 07 l.172-182 ; MDG 13 l.9 */
 export const voieDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -27,6 +29,48 @@ export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strict
   propulsion: ref('propulsion'),
   m: recordDIds('voieDeDeplacement', z.number().positive()).optional(),
 }), { propulsion: { label: 'Propulsion' }, m: { label: 'Mouvement par voie' } }), { raison: 'la propulsion qu’une Amélioration de navire ajoute', ticket: 7491 });
+
+/** La Spécialisation que le véhicule fixe à la Compétence de sa propulsion. MDG 13 l.18 ; LDB 09 l.571 */
+const refuserLaSpecDeLaPropulsion = raffinementDeCatalogue<{ propulsion: { id: string }; spec?: string }>((lire) => {
+  const cat = lire.catalogueLu('propulsion');
+  const competences = lire.specialisations('skill');
+  return ({ propulsion, spec }, ctx) => {
+    const competence = entreeDe('propulsions', propulsion.id, cat())?.competence;
+    if (spec === undefined || !competence) return;
+    const refus = competences.refus(competence.id, spec);
+    if (competence.spec !== undefined) ctx.addIssue({ code: 'custom', path: ['spec'], message: `la propulsion « ${propulsion.id} » fixe déjà la Spécialisation de sa Compétence` });
+    else if (refus) ctx.addIssue({ code: 'custom', path: ['spec'], message: competences.message(competence.id, spec, refus, false) });
+  };
+});
+
+/** Profil d'une propulsion : son entrée, Mouvement, équipage minimum et la Spécialisation que le bateau fixe à sa
+ *  Compétence (MDG 12 l.41, l.114-133 ; MDG 13 l.18 ; LDB 09 l.571) — déclaré ICI une fois : `ship-construction` (tableau
+ *  standard) et `vehicles` le lisent. */
+export const profilDePropulsionSchema = nommerChamps(
+  z.strictObject({ propulsion: ref('propulsion'), m: z.number(), crew: z.number(), spec: z.string().min(1).optional() }).check(refuserLaSpecDeLaPropulsion), {
+  propulsion: { label: 'propulsion' },
+  m: { label: 'Mouvement' },
+  crew: { label: 'équipage' },
+  spec: { label: 'Spécialisation de sa Compétence', texte: { regime: 'technique' } },
+});
+
+/** Profil d'une propulsion par des bêtes (`propulsions.json › station`) : son entrée, combien de bêtes tirent le véhicule
+ *  et la Spécialisation de sa Compétence ; celui d'un navire porte en plus son Mouvement, son équipage minimum et ce que la mort
+ *  d'une bête fait à la coque (`perte`). EDOC 07 l.233-243 ; SWC 05 l.161 ; TOS 24 l.9-31 */
+export const profilDeTractionSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({
+    propulsion: profilDePropulsionSchema.shape.propulsion, betes: plageSchema, spec: profilDePropulsionSchema.shape.spec,
+    m: profilDePropulsionSchema.shape.m.optional(), crew: profilDePropulsionSchema.shape.crew.optional(), perte: executeesDe().optional(),
+  })
+    .check(refuserLaSpecDeLaPropulsion)
+    .refine(({ m, crew }) => (m === undefined) === (crew === undefined), { path: ['crew'], message: 'le Mouvement et l’équipage d’un navire vont ensemble' })
+    .refine(({ m, perte }) => m !== undefined || perte === undefined, { path: ['perte'], message: 'la perte des bêtes ne joue que sur un navire, qui porte son Mouvement' })
+    .refine(({ betes: { min, max } }) => Number.isInteger(min) && Number.isInteger(max) && min >= 1 && max >= min, { path: ['betes'], message: 'un attelage compte des bêtes entières, une au moins, du minimum au maximum' }), {
+  ...metaDesChamps(profilDePropulsionSchema, { exigees: true }),
+  m: { label: 'Mouvement', hint: 'Celui d’un navire ; vide : le véhicule avance au pas de ses bêtes' },
+  betes: { label: 'bêtes', hint: 'Sous le minimum, le véhicule n’avance pas' },
+  perte: { label: 'À la mort d’une bête', hint: 'Effets joués sur la coque quand une bête qui la tire meurt, en plus de l’arrêt ; vide : aucun' },
+}), { raison: 'l’attelage d’un véhicule : seul le véhicule déclare les bêtes qui le tirent', ticket: 7491 });
 
 /** Un palier du rythme forcé. MDG 13 l.95-107 */
 export const rythmeForceSchema = structureDuDomaine(nommerChamps(z.strictObject({ bonusM: z.number().int().positive(), difficulty: difficultySchema }), {

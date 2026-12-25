@@ -46,7 +46,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   const v = s.vessel;
   if (!v) return null;
   const traits = vesselNavalTraits(v, cat);
-  const stations = collectionDuCatalogue('stations', cat).filter((x) => stationOuverte(v.vehicleId, traits, x.id, cat));
+  const stations = collectionDuCatalogue('stations', cat).filter((x) => !x.posee && stationOuverte(v.vehicleId, traits, x.id, cat));
   const essentiels = (id: string) => collectionDuCatalogue('crewTestTypes', cat).filter((x) => x.essential.id === id).map((x) => dataLabel(x.label, x.id));
   const roles = collectionDuCatalogue('crewRoles', cat).map((r) => ({
     id: r.id, label: r.label, desc: r.desc, icone: r.icon, essentiel: essentiels(r.id),

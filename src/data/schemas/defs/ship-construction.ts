@@ -2,7 +2,8 @@ import { nommerChamps } from '../grammaire/meta';
 /** MDG 12 l.108-193 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { ecartsDeCouverture, plageOuverteSchema, profilDePropulsionSchema, shipSizeSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { profilDePropulsionSchema } from '../grammaire/deplacement';
+import { ecartsDeCouverture, plageOuverteSchema, shipSizeSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { listeCle, marquerCollection, marqueDeListe } from '../grammaire/collection-cle';
 
 export const file = 'ship-construction.json';

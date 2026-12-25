@@ -86,8 +86,8 @@ export function propulsionsDuNavire(
   const rig = rigDuNavire(vehicule, cat);
   const mDeLaVoie = vehicule.voies.find((v) => v.voie.id === voie)?.m;
   const conception = vehicule.propulsions.flatMap((p): PropulsionDuNavire[] => {
-    if ('betes' in p) return [];
     const { propulsion: { id }, m, crew, spec } = p;
+    if (m === undefined || crew === undefined) return [];
     const propulsion = garanti(entreeDe('propulsions', id, cat), id, 'propulsion');
     return [{ propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew }];
   });
