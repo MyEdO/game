@@ -279,6 +279,9 @@ function texteDeLaRevelation(r: FaitRevele): string {
     case 'destinee': return r.prediction === undefined ? t('journal.revelation.destinee.aucune', { nom: r.nom }) : t('journal.revelation.destinee', { nom: r.nom, prediction: r.prediction });
     case 'intention': return texteDeLIntention(r.nom, r.intention);
     case 'presences': return r.noms.length ? t('journal.revelation.presences', { n: r.metres, noms: r.noms.join(', ') }) : t('journal.revelation.presences.aucune', { n: r.metres });
+    case 'direction': return r.cap === undefined ? t('journal.revelation.direction.aucune', { nom: r.nom ?? '' })
+      : r.nom === undefined ? t('journal.revelation.direction.nord', { cap: libelleDeValeur(dir8Schema, r.cap) })
+        : t('journal.revelation.direction', { nom: r.nom, cap: libelleDeValeur(dir8Schema, r.cap) });
     case 'objetSansSecret': return t('journal.revelation.objetSansSecret');
     case 'aucunIndice': return t('journal.revelation.aucunIndice');
   }

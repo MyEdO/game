@@ -121,6 +121,8 @@ import { memoParIdentite } from '../../lib/memoParIdentite';
 import { jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { effectiveSkillCharKey, rawCombatTestBase, testValue } from '../../engine/skills';
 import { elanDe, poserLElan } from '../../engine/elan';
+import { determinationDe } from '../../engine/talentEffects';
+import { deSaReserve } from '../../data/schemas/grammaire/mecanique';
 import { prixSurLElan } from '../../engine/creatureAttacks';
 import { adversairesEngages } from '../combat/surnombre';
 import { vehiculeDeBord } from './shipPostes';
@@ -577,13 +579,14 @@ function chanceDuTest(ft: FlowTest, jeteur: Combatant, auteur: Combatant, diffic
 }
 
 /** Les branches que l'IA attend d'un nœud du Flow d'`auteur` joué sur `cible` : la Condition jugée, le Test à sa chance, la
- *  première option admise d'un choix qui se prend d'office (`seChoisitDOffice`), que ses `elan` paient et qui n'exige aucun
+ *  première option admise d'un choix qui se prend d'office (`seChoisitDOffice`), que ses `elan` ou sa Détermination paient et qui n'exige aucun
  *  autre prix, la dernière à défaut. #7491 */
 function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 'repartition' }>, auteur: Combatant, cible: Combatant, elan: number, cat: Catalogue): BrancheOuverte[] {
   if (n.kind === 'choix') {
     const payable = ({ cout, prix }: (typeof n.options)[number]): boolean => {
       const points = cout?.points ?? 0;
-      return !prix && seChoisitDOffice(cout) && typeof points === 'number' && points <= elan;
+      const reserve = deSaReserve(cout) ? determinationDe(n.par ? cible : auteur) : elan;
+      return !prix && seChoisitDOffice(cout) && typeof points === 'number' && points <= reserve;
     };
     return [{ flow: optionsAdmises(n.options, auteur, cible, cat).find(payable)?.flow, poids: 1 }];
   }

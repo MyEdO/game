@@ -52,7 +52,7 @@ import {
   sceneDu,
 } from './tourDeCampagne.testkit';
 import type { FaitDuTour } from '../engine/journal';
-import type { GameOp } from '../engine/ops';
+import { applyOps, type GameOp } from '../engine/ops';
 import type { IdDeCompagnie } from './designations';
 import type { WorldMap } from './worldMap';
 import { pointsDesEffets } from '../engine/auStatut.testkit';
@@ -205,6 +205,18 @@ describe('la geôle', () => {
     jours(banc, 2);
     expect(detenu(banc, 'm1')).toBeDefined();
     expect(detenu(banc, 'm1')).not.toHaveProperty('terme');
+  });
+
+  it('un délit commis déclenche les effets que porte son auteur, le seul (GF p.120)', () => {
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true, tailleDuGroupe: 4, worldMap: carteAGeoles() } });
+    for (const id of ['g1', 'g2']) banc.getState().recruterLeHeros(engage(id));
+    const porte = { op: 'effetsDeclenches', effects: [{ trigger: 'onDelit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'sinMod', amount: 1 }] } } }] } as unknown as GameOp;
+    banc.setState((s) => ecrireActeur(s, 'g1', (h) => { const c = structuredClone(h); applyOps(c, [porte], { auteurId: null, idNeuf: idsDeTest, label: 'Voile de fixture', catalogue: s.catalogue }); return c; }));
+    const peches = () => ['g1', 'g2'].map((id) => placeDuHeros(banc.getState(), id)?.heros.sinPoints ?? 0);
+    jouer(banc, 'g2', { op: 'delit', gravite: 'mineur' });
+    expect(peches()).toEqual([0, 0]);
+    jouer(banc, 'g1', { op: 'delit', gravite: 'mineur' });
+    expect(peches()).toEqual([1, 0]);
   });
 
   it('du groupe, il quitte les engagés et y revient ; son dernier héros vivant ne se prend qu’au tour de campagne (MyEdO/game#7658)', () => {

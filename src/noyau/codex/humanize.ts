@@ -169,6 +169,7 @@ function actesInterdits(g: Extract<GameOp, { op: 'restriction' }>['gating'], cat
     ...(g.augmentations ? [t('codex.op.restriction.augmentations')] : []),
     ...(g.determination ? [t('codex.op.restriction.determination')] : []),
     ...(g.vol ? [t('codex.op.restriction.vol')] : []),
+    ...(g.ambitions ? [t('codex.op.restriction.ambition', { noms: g.ambitions.map((id) => refLabel('sortesDAmbition', { id }, undefined, cat)).join(', ') })] : []),
   ];
 }
 
@@ -815,6 +816,7 @@ function humanizeFall(tableId: string, cat: Catalogue): string {
  *  celui de l'élan. AA 08 l.87 */
 export function libelleDuCout(cout: CoutDuChoix, sorte: 'cout' | 'coutEnToutesLettres', cat: Catalogue): PlayerText {
   const points = cout.points === INDICE_TEMPLATE ? 'X' : cout.points;
+  if (cout.en === 'determination') return t('determination.cout', { cout: points });
   return cout.en === 'fortune' ? t('chance.cout', { cout: points }) : libelleDElan(sorte, { cout: points }, cat);
 }
 
@@ -876,6 +878,7 @@ function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): stri
   switch (o.quoi) {
     case 'personne': return t('codex.op.reveler.personne', { champs: listeEt((o.champs ?? []).map((c) => libelleDeValeur(champsRevelesSchema, c))) });
     case 'presences': return t(o.parmi ? 'codex.op.reveler.presences.parmi' : 'codex.op.reveler.presences', { n: humanizeFormula(o.radiusMeters ?? 0, cat), condition: o.parmi ? humanizeCondition(o.parmi, [], false, cat) : '' });
+    case 'direction': return t(o.vers === 'cible' ? 'codex.op.reveler.direction.cible' : 'codex.op.reveler.direction');
     case 'objet': return t('codex.op.reveler.objet');
     case 'indice': return t('codex.op.reveler.indice', { n: humanizeFormula(o.nombre ?? 1, cat) });
   }
@@ -1252,7 +1255,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       extra: o.extraRollsPerStep ? t('codex.op.jetSurTable.supplement', { n: o.extraRollsPerStep }) : '',
     }) + (o.table && o.diviseur ? t('codex.op.jetSurTable.diviseur', { n: o.diviseur }) : '') + (o.table && o.nonIdentifie ? t('codex.op.jetSurTable.aCacher') : '') + (o.entries ? rangeesLisibles(o, cat) : '') + (o.table && o.memoriser ? t('codex.op.jetSurTable.destinee') : '')
       + (o.table && o.relance && 'auChoix' in o.relance ? t('codex.op.jetSurTable.relance.auChoix') : o.table && o.relance ? t('codex.op.jetSurTable.relance', { rangees: findEffectTableById(o.table.id, cat).entries.filter((r) => r.id !== undefined && o.relance && 'rangees' in o.relance && o.relance.rangees.includes(r.id)).map((r) => r.label ?? r.id).join(', '), mod: avecSigne('mod' in o.relance ? o.relance.mod : 0) }) : '');
-    case 'rollMutation': return t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation', { table: o.table.id });
+    case 'rollMutation': return o.table
+      ? t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation', { table: o.table.id })
+      : t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.espece.permanente' : 'codex.op.jetDeMutation.espece');
     case 'chanceInterdite': return t('codex.op.chanceInterdite') + (o.characteristic ? t('codex.op.chanceInterdite.auxTests', { car: deElide(CHAR_LABELS[o.characteristic]) }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'maladresseIgnoree': return t('codex.op.maladresseIgnoree') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'premierCoupAmorti': return t('codex.op.premierCoupAmorti') + pendant(o, cat);
@@ -1337,7 +1342,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       : o.sort ? t('codex.op.leverLEffetDurable.sort', { sort: refLabel('spells', o.sort, undefined, cat) })
       : t('codex.op.leverLEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
     case 'expertTrouve': return o.personne ? t('codex.op.expertTrouve.personne', { metier: careerLabelFor({ career: o.personne.carriere.id }, cat) }) : t('codex.op.expertTrouve');
-    case 'copierCaracteristique': return t('codex.op.copierCaracteristique', { cars: o.caracteristiques.map((c) => CHAR_LABELS[c]).join(', ') });
+    case 'copierCaracteristique': return t(o.contre ? 'codex.op.copierCaracteristique.contre' : 'codex.op.copierCaracteristique', { cars: o.caracteristiques.map((c) => CHAR_LABELS[c]).join(', ') });
     case 'charDamage': return t('codex.op.degatsDeCaracteristique', { n: humanizeFormula(o.amount, cat), car: CHAR_LABELS[o.characteristic] });
     case 'summon': return `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: refLabel('creatures', { id: o.creature.id }, undefined, cat) })}${o.countPerSL ? ` (${humanizePerSL(o.countPerSL, cat)})` : ''}${profilDInvocation(o, cat)}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}${o.conduite === 'soi' ? t('codex.op.invocation.soi') : ''}${o.etats ? t('codex.op.invocation.etat', { etats: etatsNommes(o.etats, cat) }) : ''}${o.traitsSuspendus ? t('codex.op.invocation.traitsSuspendus', { traits: o.traitsSuspendus.map((id) => refLabel('traits', { id }, undefined, cat)).join(', ') }) : ''}${o.empoigne ? t('codex.op.invocation.empoigne') : ''}${o.poste ? t('codex.op.invocation.poste') : ''}`;
     case 'scheduleRespawn': return t('codex.op.reapparition', { nom: refLabel('creatures', { id: o.creature.id }, undefined, cat), n: humanizeFormula(o.delayDays, cat), s: plural(o.delayDays, '', 's') });
@@ -1456,7 +1461,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'deuxJets': return t('codex.op.deuxJets') + porteeDuPassif(o, [], cat);
     case 'severiteSubie': return t('codex.op.severiteSubie', { mod: avecSigne(o.amount) });
     case 'psychDevient': return t('codex.op.psyDevient', { de: refLabel('psychologies', o.de, undefined, cat), vers: refLabel('psychologies', o.vers, undefined, cat) });
-    case 'gainMultiplie': return t('codex.op.gainMultiplie', { etat: refLabel('etats', o.etat, undefined, cat), facteur: o.facteur });
+    case 'gainMultiplie': return o.etat ? t('codex.op.gainMultiplie', { etat: refLabel('etats', o.etat, undefined, cat), facteur: o.facteur }) : t('codex.op.gainMultiplie.soin', { facteur: o.facteur });
+    case 'fuiteSansRiposte': return t('codex.op.fuiteSansRiposte');
     case 'reserveDeChance': return t('codex.op.reserveDeChance');
     case 'reserveFermee': return t('codex.op.reserveFermee', { reserve: libelleDeValeur(reserveVarieeSchema, o.reserve) });
     case 'restriction': return t('codex.op.restriction', { actes: actesInterdits(o.gating, cat).join(', ') });
@@ -1500,7 +1506,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'critOnRoll': return t('codex.op.critiqueSurJet');
     case 'spendAdvantage': return o.amount == null ? libelleDElan('depenseTotale', undefined, cat) : libelleDElan('depense', { n: o.amount, s: plural(o.amount, '', 's') }, cat);
     case 'light': return t('codex.op.lumiere', { n: o.radiusM });
-    case 'visionNocturne': return t('codex.op.visionNocturne', { portee: o.porteeM, extension: o.extensionM });
+    case 'visionNocturne': return o.facteur === undefined ? t('codex.op.visionNocturne', { portee: o.porteeM ?? 0, extension: o.extensionM ?? 0 }) : t('codex.op.visionNocturne.facteur', { facteur: o.facteur });
     case 'intoxicate': {
       const cause = t(o.ivre ? 'codex.op.ivresse.ivre' : o.reussi ? 'codex.op.ivresse.reussi' : 'codex.op.ivresse')
         + (o.boissons ? t('codex.op.ivresse.boissons', { boissons: o.boissons.map((id) => refLabel('qualities', { id }, undefined, cat)).join(', ') }) : '');
@@ -1840,6 +1846,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'transform': return t('op.dejaDansLaForme', { name });
     case 'endTransform': return t('op.horsDeLaForme', { name });
     case 'removePsychTrait': return t('op.sansPsychologieARetirer', { name });
+    case 'rollMutation': return t('op.sansTableauDeMutation', { name });
     case 'sinMod': return t('op.sansPecheARetirer', { name });
     case 'retirerLIvresse': return t('op.sansIvresseARetirer', { name });
     case 'consacrerLeCorps': return t('op.corpsDejaConsacre', { name });

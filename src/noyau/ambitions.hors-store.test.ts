@@ -21,6 +21,7 @@ import { placeDuHeros } from './compagnies';
 import { withBourseMoney } from '../engine/bourse';
 import { fromBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { applyOps, type GameOp } from '../engine/ops';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
 import { dropBattleSequences, resumeSuspendedCascade } from './cascade';
@@ -411,6 +412,22 @@ describe('la retraite, à la place des 500 PX (LDB 05 l.797-802, l.839-842)', ()
     enBourse(banc, 'a1', 200);
     drapeau(banc, 'second');
     expect([etape(banc), px(banc, 'a1')]).toEqual([undefined, 250]);
+  });
+});
+
+describe('une sorte d’Ambition qu’un effet ferme à son porteur (op `restriction`, EDOC 13 l.541)', () => {
+  it('ne s’offre plus à lui, se refuse au geste, reste offerte à l’autre, et revient à l’échéance', () => {
+    const banc = ouvrir();
+    const fermee: GameOp = { op: 'restriction', gating: { ambitions: ['ambition-courte'] } };
+    banc.setState((s) => ecrireActeur(s, 'a1', (h) => { const c = structuredClone(h); applyOps(c, [fermee], { auteurId: null, idNeuf: idsDeTest, label: 'Parole de fixture', catalogue: s.catalogue }); return c; }));
+    const quiPeut = () => choix(banc).filter(([, , , offertes]) => (offertes as string[]).includes('dette')).map(([qui]) => qui);
+    expect(quiPeut()).toEqual(['a2']);
+    banc.getState().fixerLAmbition('dette', 'a1');
+    expect([pile(banc), banc.getState().refus?.raison]).toEqual([[], { motif: 'sorteDAmbitionFermee', sorte: { id: 'ambition-courte' } }]);
+    banc.getState().fixerLAmbition('vengeance', 'a1');
+    expect(pile(banc).map(([qui]) => qui)).toContain('a1');
+    banc.setState((s) => ecrireActeur(s, 'a1', (h) => ({ ...h, activeEffects: [] })));
+    expect(quiPeut()).toEqual(['a1', 'a2']);
   });
 });
 

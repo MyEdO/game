@@ -2368,10 +2368,11 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
  *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid` RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
  *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 04 l.426 ;
- *  `localiser` VDM 11 l.489 ; `entrave` VDM 11 l.475 ; `frenesie` VDM 15 l.343 ; `secondeVue` VDM 04 l.531, VDM 11 l.434. */
+ *  `localiser` VDM 11 l.489 ; `entrave` VDM 11 l.475 ; `frenesie` VDM 15 l.343 ; `secondeVue` VDM 04 l.531, VDM 11 l.434 ;
+ *  `magieLocalisee` VDM 03 l.765 ; `pisteDeBlesse` MDG 11 l.177 ; `veracite` LDB 43 l.315. */
 export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
   | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'intrigue' | 'oppose' | 'mendicite'
-  | 'influence' | 'localiser' | 'entrave' | 'frenesie' | 'secondeVue' | Amateur;
+  | 'influence' | 'localiser' | 'entrave' | 'frenesie' | 'secondeVue' | 'magieLocalisee' | 'pisteDeBlesse' | 'veracite' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

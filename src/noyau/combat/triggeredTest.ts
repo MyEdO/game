@@ -46,7 +46,9 @@ import {
   type FaitsDeLaPose,
   cransPassifs,
   drDesEffets,
+  refusDeDetermination,
 } from '../../engine/conditions';
+import { determinationDe, varierLaReserve } from '../../engine/talentEffects';
 import {
   chanceInterdite,
   cleDuTeste,
@@ -84,7 +86,7 @@ import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import type { CoutChiffre, SujetDuJet } from '../../data/schemas/grammaire/mecanique';
+import { deSaReserve, type CoutChiffre, type SujetDuJet } from '../../data/schemas/grammaire/mecanique';
 import {
   evalCondition,
   optionDOffice,
@@ -1145,22 +1147,26 @@ function roundSuivant(ctx: ExecCtx, cibleId: string, attaquantId: string, noeud:
 }
 
 /** Pourquoi `decideur` ne peut pas payer `cout`, celui d'un nœud `choix` : la Chance qu'un effet lui ferme
- *  (`chanceInterdite`) ou qui lui manque, l'Avantage dépensable de son camp (`spendableAdvantage`, `AA 11 l.30`) sous le
- *  prix ; `null` payable, ou sans coût. LDB 14 l.219 ; LDB 17 */
+ *  (`chanceInterdite`) ou qui lui manque, sa Détermination (`refusDeDetermination`), l'Avantage dépensable de son camp (`spendableAdvantage`, `AA 11 l.30`) sous le
+ *  prix ; `null` payable, ou sans coût. LDB 14 l.219 ; LDB 17 ; EDOC 13 l.430 */
 function refusDuCout(get: Get, decideur: Combatant, cout: CoutChiffre | undefined): RaisonDuRefus | null {
   if (!cout) return null;
   if (cout.en === 'fortune') {
     if (chanceInterdite(decideur, undefined, get().catalogue)) return { motif: 'jetFerme', fermeture: 'chanceInterdite' };
     return chanceDisponible(decideur, acteursEnJeu(get())) < cout.points ? { motif: 'jetFerme', fermeture: 'sansChance' } : null;
   }
+  if (deSaReserve(cout)) return refusDeDetermination(decideur, undefined, get().catalogue) ?? (determinationDe(decideur) < cout.points ? { motif: 'sansDetermination' } : null);
   const avantage = spendableAdvantage(get().battle, decideur);
   return avantage < cout.points ? { motif: 'elanInsuffisant', qui: nomDe(decideur), cout: cout.points, avantage } : null;
 }
 
-/** Débite `cout`, payable (`refusDuCout`), à `decideur` : sa Chance, ou la réserve de son camp. */
+/** Débite `cout`, payable (`refusDuCout`), à `decideur` : sa Chance, sa Détermination, ou la réserve de son camp. */
 function payerLeCout(get: Get, set: SetFn, decideur: Combatant, cout: CoutChiffre): void {
   if (cout.en === 'fortune') depenserLaChance(decideur, get, set, (depense) => depense(), cout.points);
-  else campSpend(get, decideur, cout.points);
+  else if (deSaReserve(cout)) {
+    const fait = varierLaReserve(decideur, 'determination', -cout.points, get().catalogue);
+    if (fait) journaliser(get, set, [entreeDeFait(decideur, fait)], 'information', { actorId: decideur.id });
+  } else campSpend(get, decideur, cout.points);
 }
 
 /** La branche `oui` entamerait-elle une Empoignade (op `condition` à `grapple`) que l'auteur et la cible du Flow tiennent
@@ -1173,7 +1179,7 @@ const entameUneEmpoignadeTenue = ({ caster, target }: ExecCtx, oui: Flow): boole
  * `ctx.caster` (le porteur de l'effet : Frappe réactive = le héros Chargé ; un sort = son lanceur). `after` =
  * continuation reprise APRÈS l'option choisie.
  *  - Une option ne s'ouvre pas quand sa Condition `quand` est fermée, que son coût est resté GABARIT ou se
- *    paierait HORS COMBAT (`LDB 14 l.219`), que ses payeurs ne couvrent pas son `prix` (`optionsOuvertes`), qu'un Test
+ *    paierait HORS COMBAT (`LDB 14 l.219`), sauf de sa Détermination, que ses payeurs ne couvrent pas son `prix` (`optionsOuvertes`), qu'un Test
  *    que son sujet ne joue pas l'ouvre (`resoudreFlowTest` : un objet inanimé visé par un Test de Compétence, LDB 12 l.160 ;
  *    MDG 13 l.612), ou qu'elle entame une Empoignade déjà tenue (`entameUneEmpoignadeTenue`) ; la dernière reste toujours
  *    ouverte (`optionDOffice`) et, seule, se joue sans question.
@@ -1199,7 +1205,7 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
   const jouer = (flow: Flow | undefined): void => runCombatFlow({ ...ctx }, { kind: 'sequence', etapes: [flow ?? EMPTY_FLOW, after] });
   const ouvertes = optionsOuvertes(ctx.get(), node, decider?.id, (o) => o === derniere || (
     (!o.quand || evalCondition(o.quand, cc, cat))
-    && !(o.cout && (horsCombat || !coutChiffre(o.cout)))
+    && !(o.cout && ((horsCombat && !deSaReserve(o.cout)) || !coutChiffre(o.cout)))
     && !(o.flow && entameUneEmpoignadeTenue(ctx, o.flow))
     && !(o.flow?.kind === 'test' && ctx.target && !resoudreFlowTest(o.flow.test, { cc, sujet: jeteurDuTest(o.flow.test, ctx.target, ctx.caster), catalogue: cat }).joue)));
   if (ouvertes.length < 2) return jouer(derniere.flow);
@@ -1237,7 +1243,12 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
     }), ancreDuDeclencheur);
     return;
   }
-  if (deLaCible && decider) return jouer(reponseDeLaCible(ouvertes.map((o) => o.option), ctx.caster, decider).flow);
+  if (deLaCible && decider) {
+    const reponse = reponseDeLaCible(ouvertes.map((o) => o.option).filter((o) => !refusDuCout(ctx.get, decider, coutChiffre(o.cout))), ctx.caster, decider);
+    const du = coutChiffre(reponse.cout);
+    if (du) payerLeCout(ctx.get, ctx.set, decider, du);
+    return jouer(reponse.flow);
+  }
   // Ennemi / héros rapide-auto : décision INLINE. Dépense le coût puis joue l'option.
   const payables = ouvertes.filter(({ option: { cout, flow } }) => seChoisitDOffice(cout)
     && !(decider && (refusDuCout(ctx.get, decider, coutChiffre(cout)) || refusDeLaBranche(flow, decider, cat))));

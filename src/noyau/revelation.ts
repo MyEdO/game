@@ -14,6 +14,7 @@ import type { GameOp, OpsCtx } from '../engine/ops';
 import { effectivelyHostile } from '../engine/relations';
 import type { SpellData } from '../data';
 import type { Combatant } from '../engine/types';
+import { facingToward, rotateDir8 } from '../geometry/dir8';
 import { echelleDe } from '../geometry/grid';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -106,6 +107,14 @@ export function presencesRevelees(s: EtatLu): PresenceRevelee[] {
   return [...vus.values()];
 }
 
+/** Le cap, sur le plan de la scène, du Nord ou de `cible` vue de `lanceur`. LDB 47 l.241-247 ; RM 48 l.315 */
+function directionRevelee(s: EtatLu, lanceur: Combatant, cible: Combatant, vers: Revelation['vers']): FaitRevele {
+  if (vers !== 'cible') return { quoi: 'direction', cap: rotateDir8('N', Math.round((s.scene?.northDeg ?? 0) / 45)) };
+  const [de, a] = [lanceur, cible].map((c) => (s.party.some((h) => h.id === c.id) ? caseDuRegard(s, c) : c.pos));
+  const nom = nomEnVue(s, cible.id) ?? nomDe(cible);
+  return { quoi: 'direction', nom, ...(de && a && (de.x !== a.x || de.y !== a.y) ? { cap: facingToward(de, a, s.scene ? echelleDe(s.scene) : undefined) } : {}) };
+}
+
 /** Le premier indice de la scène que le groupe ignore : au dialogue de `cible`, sinon ailleurs dans la scène. */
 function indiceSuivant(s: Jeu, cible: Combatant) {
   const { clues, campaignNarratif, scene } = s;
@@ -151,6 +160,7 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
           }
           return [];
         }
+        case 'direction': return [dire(directionRevelee(s, lanceur, cible, op.vers))];
         case 'presences': {
           const noms = presencesAutour(s, cible, lanceur, quantite, op.parmi).map((p) => p.nom);
           return [dire({ quoi: 'presences', noms, metres: quantite })];

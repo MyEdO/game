@@ -24,6 +24,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
+import { jouerLeDelit } from './triggeredEffects';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -225,11 +226,12 @@ function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit'
   if (!gravite) return [];
   ecrireLeCasier(get, set, place.heros, (c) => avecLeDelit(c, { ...o, gravite }));
   if (!o.gravite) return [];
+  const suites = jouerLeDelit(get, set, garanti(placeDuHeros(get(), place.heros.id), place.heros.id, 'héros du délit').heros);
   const lieu = lieuDeLaPlace(s, place);
   const compagnie = compagnieDeLaPlace(s, place);
   const acte = acteDuDelit(s, ctx);
-  if (!s.tourDeCampagne || !acte || !lieu || compagnieParId(s, compagnie)?.cachee) return [];
-  return [{ sorte: 'tour', fait: {
+  if (!s.tourDeCampagne || !acte || !lieu || compagnieParId(s, compagnie)?.cachee) return suites;
+  return [...suites, { sorte: 'tour', fait: {
     genre: 'delit', numero: s.tourDeCampagne.numero, acte, lieu: designeLeLieu(s.worldMap, lieu.lieu),
     ...(o.flagrant ? { auteur: designeLaCompagnie(s, compagnie) } : {}),
   } }];

@@ -131,7 +131,7 @@ import { estOpAChoix, resoudreLeChoixDOp, type ChoixDOp, type OpAChoix } from '.
 import { choixDuTrait, tablesDuTirage, traitsOctroyes } from './traitOctroye';
 import { cibleTiree } from '../data/schemas/catalogue/obsessions';
 import { tirerLaMutation } from '../data/schemas/catalogue/mutations';
-import { easeExposure, corruptionEaseSteps, recoitLaCorruption, tablesDeCiblesDe } from './corruption';
+import { easeExposure, corruptionEaseSteps, recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from './corruption';
 import { jouerLOpDeJauge } from './faitsDeJauge';
 import { dejaCompte, etatDeLaJauge, jaugeDuCatalogue, passifsDesJaugesDuPersonnage, tientLaJauge } from './jauges';
 import { catalogueDu } from './catalogueDu';
@@ -1606,7 +1606,7 @@ export type RaisonSansObjet =
   | { op: 'transform' | 'endTransform' }
   /** La journée déjà couverte, ou le Bonus d'Endurance atteint en journées d'en-cas de suite. TAV 16 l.89 */
   | { op: 'nourrir'; cause: 'journeeCouverte' | 'enCasDeSuite' }
-  | { op: 'removePsychTrait' | 'sinMod' | 'retirerLIvresse' | 'consacrerLeCorps' | 'ranimer' | 'cureDisease' | 'cureCriticalWound' | 'abregerLaFracture' | 'aideMedicale' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
+  | { op: 'rollMutation' | 'removePsychTrait' | 'sinMod' | 'retirerLIvresse' | 'consacrerLeCorps' | 'ranimer' | 'cureDisease' | 'cureCriticalWound' | 'abregerLaFracture' | 'aideMedicale' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
   /** `perdues` : le genre d'Exposition dont l'op ne rend que les Blessures. MSRC 04 l.213 */
   | { op: 'heal'; perdues?: ExposureKind }
   /** Aucune maladie active à raccourcir, `ciblee` par l'op, ou toutes `benie`s déjà. */
@@ -1814,6 +1814,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       const retirable = c.conditions.some((x) => (x.id === id || entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)) && (verrouille || pionsRetirables(c, x.id, false, cat) > 0));
       return retirable ? null : { op: 'removeCondition', etat: id };
     }
+    case 'rollMutation': return o.table || c.species !== undefined ? null : { op: 'rollMutation' };
     case 'removeTrait':
       return traitsAccordesPar(c, o.trait.id, ctx.source).length ? null : { op: 'removeTrait', trait: o.trait };
     case 'indiceMod':
@@ -3264,7 +3265,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur.
         const dur = o.duration === 'permanent' ? { scale: 'permanent' as const } : durationFromCtx(ctx);
         const lire = (champ: string): number => lecteurDe(iOp, desDeclaresDe(o, target, ctx))(champ);
-        const tiree = garanti(tirerLaMutation(o.table.id, lire, cat), o.table.id, 'mutation tirée');
+        const table = garanti(tableDeMutationTiree(target, o.table?.id, lire, cat), o.op, 'table de la mutation');
+        const tiree = garanti(tirerLaMutation(table, lire, cat), table, 'mutation tirée');
         const m = attacherLaMutation(target, { ...tiree, ...(o.horsCompte && { horsCompte: o.horsCompte }) }, ciblesTombees(tablesDeCiblesDe(tiree), lire, cat), sortie, cat,
           dur.scale === 'permanent' ? undefined : dureeDuFait(dur).duree);
         if (dur.scale !== 'permanent') {
@@ -3284,6 +3286,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'copierCaracteristique': {
+        if (o.contre) {
+          const cible = garanti(ctx.victime, o.op, 'cible du Sort (`OpsCtx.victime`)');
+          absorber(applyOps(target, o.caracteristiques.map((characteristic): GameOp => ({
+            op: 'testMod', characteristic, amount: effectiveChar(cible, characteristic, cat) - effectiveChar(target, characteristic, cat), quand: { kind: 'interlocuteur', cibleDuSort: true },
+          })), imbrique({})));
+          break;
+        }
         for (const c of o.caracteristiques) target.characteristics[c] = ref.characteristics[c];
         appliquer(o);
         break;
@@ -3632,6 +3641,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'deuxJets':
       case 'psychDevient':
       case 'gainMultiplie':
+      case 'visionNocturne':
+      case 'grantCareerTalent':
+      case 'fuiteSansRiposte':
       case 'reserveFermee':
       case 'reserveDeChance':
       case 'restriction':
@@ -4044,7 +4056,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'statutAuxTests':
       case 'desertionALaRelache':
       case 'refusDeServir':
-      case 'visionNocturne':
       case 'assistance':
       case 'echecDuSortHostile':
       case 'briseALaPlaceDeLArmure':
@@ -4061,7 +4072,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `traitSuspendu` : lu par `traitSuspendu` (`engine/suspension.ts`).
         // `desertionALaRelache` : passif de palier de jauge, lu à la relâche accordée (`seuilDeDesertion`, `noyau/shipCrew.ts`).
         // `refusDeServir` : passif de palier de jauge de lieu, lu par la garde du lieu (`postesRefuses`, `noyau/garde.ts`).
-        // `visionNocturne` : passif de Talent, lu par `spectateurDe` (`noyau/visionState.ts`).
         // `assistance` : passif d'aura, lu par `assistantsDe` (`engine/skills.ts`).
         // `echecDuSortHostile` : lu par `seuilsContreLeSort` (`noyau/combat/hitModifiers.ts`).
         // `briseALaPlaceDeLArmure` : lu par `subirLeDommage` (`engine/items.ts`).

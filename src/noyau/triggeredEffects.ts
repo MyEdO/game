@@ -990,6 +990,10 @@ export function jouerLIssueDuTest(
 export const jouerLeGainDeCorruption = (get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] =>
   entreesDe(get, set, () => fireTriggers(get, c, 'onGainDeCorruption', { set }));
 
+/** ÉMETTEUR UNIQUE du délit que commet `c` (`commettre`, `noyau/justiceFlow.ts`). GF p.120 */
+export const jouerLeDelit = (get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] =>
+  entreesDe(get, set, () => fireTriggers(get, c, 'onDelit', { set }));
+
 /** CŒUR GÉNÉRIQUE du folding des STATUTS portés (États OU psy) : applique les `effects` de
  *  chaque statut pour `trigger`, avec son nombre de pions (`stacks`). SOURCE UNIQUE — `fireConditionEffects`
  *  et `firePsychEffects` y délèguent (zéro copie du cœur `applyTriggeredEffects`). Le `[...snapshot]` côté

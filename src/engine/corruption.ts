@@ -17,10 +17,10 @@
 import { Combatant, HitLocation, type EffectSource } from './types';
 import { bonus, effectiveChar, modEntreBornes } from './characteristics';
 import { talentFormule } from './combatFeatures/talents';
-import { findTableEntry } from './tables';
+import { deDeLaTableTiree, findTableEntry, type DeDeTable } from './tables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { followsCharacterRules } from './relations';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -138,6 +138,30 @@ export function isProfane(c: Combatant, cat: Catalogue = catalogueDuProcessus())
  *  (`id` STABLE, `natureDeMutationDe`). LDB 19 l.76-81 */
 export function mutationKindFor(species: string | undefined, roll: number, cat: Catalogue = catalogueDuProcessus()): 'physique' | 'mentale' {
   return mutationKindSchema.parse(findTableEntry(natureDeMutationDe(species, cat).entries, roll).id);
+}
+
+/** Table de Corruption d'une nature de mutation : l'alignement de la SOURCE (posé par l'éditeur de
+ *  niveau) PRIME ; sinon la règle `corruption-tables-edoc` ('ldb' → Tableaux du Livre de base ;
+ *  sinon table EDOC alignée par Puissance). SOURCE UNIQUE nature+alignement → id de table. */
+export function mutationTableIdFor(kind: 'physique' | 'mentale', align: ChaosAlign | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string {
+  const a = align ?? alignementDesTablesEdoc(cat);
+  return a ? `edoc-${kind === 'physique' ? 'phys' : 'mental'}-${a}` : kind;
+}
+
+/** La Puissance des tables d'EDOC que la règle `corruption-tables-edoc` met en jeu, `null` sous les Tableaux du Livre de
+ *  base (`ldb`). EDOC 12 l.63 */
+export function alignementDesTablesEdoc(cat: Catalogue): string | null {
+  const mode = String(regle('corruption-tables-edoc', cat));
+  return mode === 'ldb' ? null : mode;
+}
+
+/** La table que tire `rollMutation` sur `c` : `nommee`, sinon celle de la nature que `lancer` tire au tableau de son espèce, rien
+ *  tant que ce dé n'est pas tombé, ni sans espèce. LDB 19 l.76-83 */
+export function tableDeMutationTiree(c: Pick<Combatant, 'species'>, nommee: string | undefined, lancer: (table: string, de: DeDeTable) => number | undefined, cat: Catalogue): string | undefined {
+  if (nommee !== undefined || c.species === undefined) return nommee;
+  const nature = natureDeMutationDe(c.species, cat);
+  const jet = lancer(nature.id, deDeLaTableTiree(nature));
+  return jet === undefined ? undefined : mutationTableIdFor(mutationKindFor(c.species, jet, cat), undefined, cat);
 }
 
 /** Mutations comptées par nature et leurs Limites de Corruption. LDB 19 l.87. */

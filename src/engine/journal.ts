@@ -81,6 +81,7 @@ export type FaitRevele =
   | { quoi: 'destinee'; nom: PlayerText; prediction?: string }
   | { quoi: 'intention'; nom: PlayerText; intention: IntentionRevelee }
   | { quoi: 'presences'; noms: readonly PlayerText[]; metres: number }
+  | { quoi: 'direction'; /** Absent : le Nord. */ nom?: PlayerText; /** Le cap sur le plan ; absent, la cible n'y est pas. */ cap?: Dir8 }
   | { quoi: 'objetSansSecret' | 'aucunIndice' };
 
 type DetailDeDonnee =

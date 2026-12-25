@@ -23,6 +23,7 @@ import { type Scene } from './scene';
 import { type BattleZone, poseurDeLaZone, zoneCovers, zoneSansEffetSur, zoneTargets } from './zones';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { effetsAgissants } from '../../engine/suspension';
+import { isEngagedWith } from '../../engine/engagement';
 import { vivante } from '../../engine/structures';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
@@ -59,7 +60,8 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
         if (aura.sourceUnique && out.get(c.id)?.some((m) => memeSource(m.src, emetteur))) continue;
         if (aura.cibleVivante && !vivante(c, cat)) continue; // CRB 115 l.96
         const sameCamp = campOf(c) === campOf(src);
-        if (aura.affects === 'ennemis' && sameCamp) continue;
+        if ((aura.affects === 'ennemis' || aura.affects === 'engages') && sameCamp) continue;
+        if (aura.affects === 'engages' && !isEngagedWith(src, c, cat)) continue; // LDB 48 l.530
         if (aura.affects === 'allies' && !sameCamp) continue;
         if (aura.groupes && !aura.groupes.some((g) => groupMatch(g, groupesDe(c, cat), cat))) continue;
         const ensemble = !src.pos && !c.pos && maitreOuSoi(c) === maitreOuSoi(src);

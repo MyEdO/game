@@ -58,7 +58,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
     case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle': case 'inapercu': case 'percer':
-    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR': case 'statutAuxTests': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti':
+    case 'grantCareerSkill': case 'grantCareerTalent': case 'fuiteSansRiposte': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR': case 'statutAuxTests': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti':
       return true;
     case 'issueDuTest': return issueFavorable(op);
     case 'tantQue': return op.passive.length > 0 && op.passive.every((o) => opIsBeneficial(o, cat));
@@ -71,6 +71,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'vent': return op.favorable === true;
     case 'severiteSubie': return op.amount < 0;
     case 'paliersDeCharge': return !!op.aucun;
+    case 'gainMultiplie': return !!op.soin;
     case 'grantReverseToken': return (op.dr ?? 0) > 0 || (op.de ?? 0) < 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
     case 'testMod': return montantSigne({ amount: op.amount }, cat) > 0;
@@ -97,8 +98,9 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'frappeEnDernier':
     case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
     case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
-    case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'restriction': case 'tourImpose': case 'detourneDeLAuteur': case 'allegeance': case 'revele': case 'deuxJets':
+    case 'psychDevient': case 'reserveFermee': case 'restriction': case 'tourImpose': case 'detourneDeLAuteur': case 'allegeance': case 'revele': case 'deuxJets':
       return true;
+    case 'gainMultiplie': return !op.soin;
     case 'tantQue': return op.passive.some((o) => opIsHostileControl(o, cat));
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
     case 'severiteSubie': return op.amount > 0;

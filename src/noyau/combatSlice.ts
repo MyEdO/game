@@ -60,6 +60,7 @@ import {
   seDesengagerDe,
   completeFlee,
   fuirDevant,
+  fuitSansRiposte,
   startAuContact,
   perdreToutLElan,
   startGrapple,
@@ -249,7 +250,7 @@ import {
 import { combatConditionCtx } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';
 import type { MovementBlockReason } from './combatFlow';
-import { entrerParLaPoursuite, mettreAuContactDeLaProie, offrirDeRenoncerAuCoup } from './poursuiteDuCombat';
+import { entrerParLaPoursuite, mettreAuContactDeLaProie, offrirDeRenoncerAuCoup, partirSansCoup } from './poursuiteDuCombat';
 import { t } from '../i18n';
 import { backstabWeapon, defenseRenoncable, coupAuJet, coupAApplique, jetPourToucherDe, type AttackResult } from '../engine/combat';
 import {
@@ -3218,9 +3219,14 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (!battle || !pd) return;
         const mover = garanti(inBattleId(battle, pd.moverId), pd.moverId, 'fuyard');
         const foe = garanti(inBattleId(battle, pd.foeId), pd.foeId, 'adversaire de la Fuite');
-        if (!pd.coupChoisi && offrirDeRenoncerAuCoup(get, set, mover, foe)) return;
+        const sansRiposte = fuitSansRiposte(mover, get().catalogue);
+        if (!pd.coupChoisi && !sansRiposte && offrirDeRenoncerAuCoup(get, set, mover, foe)) return;
         if (fuirDevant(get, set, mover, foe, (suite) => sortirDeLHote(get, set, { pendingDisengage: null }, suite))) return;
         if (!regleDElanJoue('fuiteDuLDB', get().catalogue)) return;
+        if (sansRiposte) {
+          sortirDeLHote(get, set, { pendingDisengage: null }, () => partirSansCoup(get, set, mover, foe));
+          return;
+        }
         // `interactive` = le slot est-il JOUÉ (héros du groupe, quel que soit le SIÈGE qui le possède) —
         // jamais `pilotedByHuman` (évalué chez l'hôte, il dégraderait le héros d'un autre siège en témoin).
         // Même prédicat que les autres multis (`openCrewTestPending` : `partyIds.has`).

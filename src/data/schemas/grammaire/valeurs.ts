@@ -200,6 +200,9 @@ export const contexteDeTestSchema = enumNomme({
   entrave: 'pour éviter une entrave',
   frenesie: 'pour entrer en Frénésie',
   secondeVue: 'pour percevoir la magie par la Seconde vue',
+  magieLocalisee: 'pour localiser un lieu ou un phénomène magique',
+  pisteDeBlesse: 'pour pister quelqu’un qui a été blessé',
+  veracite: 'pour convaincre en ne disant que la vérité',
 } satisfies Record<ContexteDeTest, string>);
 
 /** L'issue d'un Test que lit une bande de DR. MDG 15 l.274-286 ; HEPG 51 l.197-208 */
@@ -330,7 +333,7 @@ export const attaqueAIssueSchema = enumNomme({ ...PORTEES_D_ASSAUT, empoignade: 
 /** Ce qu'un Statut (`gating` de `etats.json` et de `psychology.json`) ou un effet (op `restriction`) ôte à son porteur, lu
  *  par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true`
  *  ferme toute défense, une liste celles qui se testent par ces Compétences (LDB 16 l.125). `competences` : LDB 48 l.35 ;
- *  VDM 04 l.495. `augmentations` : LDB 51 l.49. `determination` : HCVM p.456. `vol` : LRCC 23 l.279. */
+ *  VDM 04 l.495. `augmentations` : LDB 51 l.49. `determination` : HCVM p.456. `vol` : LRCC 23 l.279. `ambitions` : EDOC 13 l.541. */
 export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   action: z.literal('none').optional(),
   movement: z.enum(['none', 'half', 'crawl']).optional(),
@@ -341,6 +344,7 @@ export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   augmentations: z.literal('ignorees').optional(),
   determination: z.literal('interdite').optional(),
   vol: z.literal('interdit').optional(),
+  ambitions: refs('sorteDAmbition', { min: 1 }).optional(),
 }), {
   action: { label: 'Action' },
   movement: { label: 'Déplacement' },
@@ -351,6 +355,7 @@ export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   augmentations: { label: 'Augmentations de Compétence' },
   determination: { label: 'Dépense de Détermination' },
   vol: { label: 'Vol' },
+  ambitions: { label: 'Ambitions à ne pas choisir', texte: { regime: 'technique' } },
 });
 export type GatingDeStatut = z.output<typeof gatingDeStatutSchema>;
 

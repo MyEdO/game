@@ -77,7 +77,7 @@ export const ageAuJet = (age: AgeDOption, jet: number): number => (age.de ? tota
 
 /** La table de mutation que tirent les rangées vécues de `prise`. HEPG 19 l.27 */
 export const tableDeMutation = (prise: Pick<PriseDOption, 'option' | 'rangee'>): string | undefined =>
-  rangeesVecues(prise).flatMap((r) => r.aLaCreation ?? []).flatMap((b) => b.ops).flatMap((op) => (op.op === 'rollMutation' ? [op.table.id] : []))[0];
+  rangeesVecues(prise).flatMap((r) => r.aLaCreation ?? []).flatMap((b) => b.ops).flatMap((op) => (op.op === 'rollMutation' && op.table ? [op.table.id] : []))[0];
 
 /** La prise que `ref` désigne parmi les options offertes à `sujet` ; `undefined` hors offre, à une rangée inconnue, sans la
  *  mutation que ses rangées vécues tirent, ou à une mutation hors de leur table. */

@@ -100,7 +100,7 @@ import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn
 import { mutationById, tirerLaMutation } from '../../data/schemas/catalogue/mutations';
 import { cibleTiree, deDeCible } from '../../data/schemas/catalogue/obsessions';
 import { makeRNG, rollDice, type RNG } from '../../engine/dice';
-import { alignementDesTablesEdoc, mutationTableIdFor } from '../corruptionFlow';
+import { alignementDesTablesEdoc, mutationTableIdFor } from '../../engine/corruption';
 import {
   detachMutation,
   poserLesTraitsDeLaMutation,

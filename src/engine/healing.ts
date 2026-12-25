@@ -21,7 +21,7 @@ import {
   raisonVerrouDe,
   aUnVerrouLevePar,
 } from './conditions';
-import { fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
+import { opsDuPorteur, fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { applyContraction, type OuvreurDeTemps, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
 import { isAstoundingFailure, isDoubleRoll } from './tests';
 import { getTestPolicy } from './testPolicy';
@@ -428,7 +428,8 @@ export function applyHealWounds(
 ): number {
   const { wake = true, vol, magique, source } = opts;
   if (delta < 0) return -loseWounds(target, -delta, null, a, 'sans', cat);
-  const healed = cappedHealAmount(target, delta, cat);
+  const facteur = opsDuPorteur(target, 'gainMultiplie', cat).reduce((n, o) => (o.soin ? n * o.facteur : n), 1); // VDM 02 l.290
+  const healed = cappedHealAmount(target, delta * facteur, cat);
   target.wounds.current += healed;
   if (healed > 0) bornerLeReleveDExposition(target); // MSRC 04 l.213
   // CRB 038 l.13, #253. Chaque PB rendu réduit le manque de toutes les journées en attente.

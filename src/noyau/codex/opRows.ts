@@ -210,6 +210,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: o.tag };
     }
     case 'rollMutation': {
+      if (!o.table) return textRow(o, cat);
       const label = refLabel('mutationTables', { id: o.table.id }, undefined, cat);
       return { t: 'ref', category: 'mutationTables', id: o.table.id, label, show: label };
     }

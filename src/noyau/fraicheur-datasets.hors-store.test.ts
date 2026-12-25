@@ -28,7 +28,7 @@ import { tableStepDef, tableStepIds } from './cascade';
 import { stageWeatherRows } from './travelFlow';
 // La FAMILLE des Tableaux de Corruption s'enregistre au chargement de son module : on l'importe par
 // ce qu'on en LIT (l'id de table d'une nature + un alignement), jamais par un import d'effet de bord.
-import { mutationTableIdFor } from './corruptionFlow';
+import { mutationTableIdFor } from '../engine/corruption';
 import { setDataset, datasetArray, setObjectDataset, datasetObject, type ObjectDatasetKey } from '../data/overrides';
 import { marchandisesDe, findCargoById, rollSeasonalCargo, cargoBasePrice, type CargoDef } from '../engine/cargo';
 import { coutDeLAugmentation } from '../engine/advancement';

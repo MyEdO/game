@@ -834,6 +834,7 @@ import {
   maxFingersLostForWeapon,
   plaiesDuCoup,
   reinjuryBleed,
+  opsDuPorteur,
 } from '../engine/trauma';
 import {
   effectiveWeaponDamage,
@@ -2893,26 +2894,32 @@ export function poursuivreLesFrappes(get: Get, set: SetFn, file: FileDeFrappes):
   jouerLesClotures(get, set, file.fin);
 }
 
+/** `c` fuit-il sans rien donner à ses adversaires (op `fuiteSansRiposte`) ? AA 06 l.507 */
+export const fuitSansRiposte = (c: Combatant, cat: Catalogue): boolean => opsDuPorteur(c, 'fuiteSansRiposte', cat).length > 0;
+
 /**
  * LA FUITE de `mover` devant `foe`, choisie au Désengagement (`desengagement.fuir`) ou imposée
  * (`fuiteDeLaMontureNonDressee`) : le bouclier du binôme lâché sous un État qui force la fuite, l'élan des adversaires
- * Engagés (`adversairesEngages`), puis, sous `fuiteDuCRB`, la poursuite que `sortie` joue : chaque adversaire Engagé
+ * Engagés (`adversairesEngages`), sauf d'un fuyard qui part sans riposte (`fuitSansRiposte`), puis, sous `fuiteDuCRB`, la poursuite que `sortie` joue : chaque adversaire Engagé
  * qui a le Momentum joue son créneau (`creneauDeFuite`), le joueur choisit pour le sien, l'IA frappe, puis le fuyard gagne
  * ses États Brisés et part (`completeFlee`) ; le fuyard tombé, tout s'arrête. Rend
- * `false` hors de la Fuite du CRB. LDB 15 l.63 ; CRB 035 l.57 ; ZI 13 l.193
+ * `false` hors de la Fuite du CRB. LDB 15 l.63 ; CRB 035 l.57 ; ZI 13 l.193 ; AA 06 l.507
  */
 export function fuirDevant(get: Get, set: SetFn, mover: Combatant, foe: Combatant, sortie: (suite: () => void) => void): boolean {
   const cat = get().catalogue;
   if (isActionLocked(mover, cat)) lacherLeBouclierDuBinome(get, set, mover);
-  campGain(get, foe, 1, 'fuiteAdverse');
-  foe.gainedAdvThisRound = true;
   const engages = adversairesEngages({ active: mover, battle: get().battle! }, cat);
-  for (const f of engages) campGain(get, f, 1, 'fuiteAdversesEngages');
+  const riposte = !fuitSansRiposte(mover, cat);
+  if (riposte) {
+    campGain(get, foe, 1, 'fuiteAdverse');
+    foe.gainedAdvThisRound = true;
+    for (const f of engages) campGain(get, f, 1, 'fuiteAdversesEngages');
+  }
   if (!regleDElanJoue('fuiteDuCRB', cat)) return false;
   sortie(() => {
     journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'joue', entite: { kind: 'regle', id: 'fuite' } })] });
     poursuivreLesFrappes(get, set, {
-      frappes: engages.map((f) => ({ frappeurId: f.id, cibles: [mover.id], cle: 'fuite', label: tr('cs.fuiteCreneau'), flow: creneauDeFuite(), arretSansCible: true })),
+      frappes: (riposte ? engages : []).map((f) => ({ frappeurId: f.id, cibles: [mover.id], cle: 'fuite', label: tr('cs.fuiteCreneau'), flow: creneauDeFuite(), arretSansCible: true })),
       fin: [{ verbe: 'completerLaFuite', moverId: mover.id, foeId: foe.id, brises: fuitSansBrise(mover, cat) ? 0 : engages.length }],
     });
   });
