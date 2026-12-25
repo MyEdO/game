@@ -36,9 +36,11 @@ import { fixtureText } from '../../src/i18n/fixtureText';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
-/** La partie du scénario, sa pause de Round confirmée, puis `gestes` ; fermée après `faire`. */
+/** La partie du scénario, son Initiative départagée, sa pause de Round confirmée, puis `gestes` ; fermée après `faire`. */
 function auPremierTour(scenario: string, faire: (r: PartieRejouee) => void, ...gestes: Geste[]) {
-  const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, nouvelEntete(CATALOGUE, scenario, { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }, ...gestes]);
+  const { entete, gestes: ouverture } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, partie(scenario, verbe('fenetreValider', 'debutDuRound')).fichier());
+  fermerLaTable();
+  const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, [...ouverture, ...gestes]);
   enPartie(r, faire);
 }
 

@@ -21,7 +21,10 @@ import type {
   LigneDeModificateur,
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
-import type { ActiviteDuTest, Condition, EffectOp } from '../engine/flowCore';
+import type {
+  ActiviteDuTest,
+  Condition,
+} from '../engine/flowCore';
 import type { SaisonDeMeteo, Weather } from '../engine/travelStages';
 import type {
   EntreeDuJournal,
@@ -44,7 +47,7 @@ import type { Teleportation } from './monde/zones';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense, SortDeLIllusion } from '../engine/ops';
 import type { IssuesSelonLaTaille } from '../engine/size';
-import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste, JetDeTest } from '../engine/tests';
+import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste, JetTente, JetDeTest } from '../engine/tests';
 import type {
   AttackComposition,
   AttackResult,
@@ -71,7 +74,7 @@ import type { AllocationDeSurincantation } from '../engine/overcast';
 import type { CastingNumberMod } from '../engine/castingNumber';
 import type { LectureDeSort } from '../engine/lecture';
 import type { HealMode, TestDeSoin } from '../engine/healing';
-import type { TypeAcquis } from '../engine/psychology';
+import type { CiblesAcquises, TypeAcquis } from '../engine/psychology';
 import type { CiblePsy } from '../engine/psych/ciblage';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
@@ -100,11 +103,6 @@ import type {
   IdDePlaieDeLOperation,
   IdDeVoie,
 } from './designations';
-/** Résultat du jet d'UN contributeur à un Test d'équipage par rôle (MDG 14). Défini ICI (neutre,
- *  avec les autres types de pending) pour que ce module ne dépende de RIEN du domaine naval —
- *  `shipManeuver.ts` le RÉ-IMPORTE (quarantaine d'import #328). */
-export type CrewRoleRoll = (Pick<JetPose, 'roll' | 'sl'> & CibleMesuree & { sansJet?: undefined }) | EchecSansJet;
-
 /** Une ligne de butin d'équipement ATTRIBUABLE par portrait — partagée entre l'écran de victoire et la fenêtre de loot
  *  (fouille/Test/dialogue). `magic` = qualités cachées ou ajoutées, révélables par Évaluation. Elle se désigne par son
  *  `uid`, posé à sa création, et se livre par `livrerLeButin` : un objet NEUF (`effect`, l'Effet `giveTrapping`
@@ -303,7 +301,7 @@ export interface PendingTest extends CibleMesuree, Pick<PendingBase, 'decidee'> 
   /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.149-159), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
   capriciousRoll?: number;
-  /** Delta de DR de la table Capricieux (`tirerLeCapricieux`, MSRC 15 l.149-159) : appliqué au DR du Test
+  /** Delta de DR de la table Capricieux (`drDuCapricieux`, MSRC 15 l.149-159) : appliqué au DR du Test
    *  RÉSOLU (`FLOWS.test.resolve`), jamais à `skillValue`/`target`. */
   capriciousDR?: number;
   /** Outil utilisé (uid résolu sur l'acteur) : ses qualités d'artisanat entrent au DR du Test (`modsDR`) et sa casse
@@ -548,7 +546,7 @@ export interface ShipManeuverParticipant extends RollParticipant {
    *  `crewRoleValue`/`testValue`. Absent pour les Tests d'équipage sans sens narratif dédié
    *  (manœuvre, bordée…). */
   sense?: PairedSense;
-  result: CrewRoleRoll | null;
+  result: JetTente | null;
   /** Refus NOMMÉ du contributeur qui ne peut pas tenter son rôle (`crewRoleValue().refus`, LDB 09 l.30) :
    *  `result` naît `ECHEC_SANS_JET`, la rangée est un témoin sans dé. */
   refus?: RefusNonTentable;
@@ -851,9 +849,13 @@ export interface RebondDeChaine {
   res: CastResult & Partial<MissileResult>;
 }
 
+/** Les dés d'un Sort tombés une fois pour toutes ses cibles, par clé : `duree`, puis `cleDeDe` d'une valeur liée de ses effets.
+ *  VDM 05 l.302 ; HEPG 42 l.163 */
+type DesDuSort = Readonly<Record<string, number>>;
+
 /** Un Sort tel qu'un lancer le joue : son entrée, ce qu'elle imprime quand une option la change, la lecture du parchemin
- *  qui le porte, l'écrit (`inscription`, son uid) où il s'inscrit au lieu d'être lancé, et le dé tombé de sa durée. LDB 47 l.17 ; VDM 12 l.79 */
-export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & AuxValeursInitiales & { inscription?: string; deDeDuree?: number };
+ *  qui le porte, l'écrit (`inscription`, son uid) où il s'inscrit au lieu d'être lancé, et ses dés tombés. LDB 47 l.17 ; VDM 12 l.79 */
+export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & AuxValeursInitiales & { inscription?: string; desDuSort?: DesDuSort };
 
 /** L'objet porté d'un lancer : où le Sort est lu, grimoire d'un Sort non mémorisé (LDB 47 l.21) ou parchemin
  *  (ADE II 04 l.420), ou l'écrit à achever où il s'inscrit (`inscription`), de mémoire ou au grimoire (VDM 12 l.75-79). */
@@ -1466,8 +1468,7 @@ export interface PendingCast {
   counterspellRouted?: boolean;
   /** L'issue du Test de chaque option prise qui en demande un (`epreuveDOption`), sous sa clé (`CleDOption`). HEPG 42 l.247 */
   epreuvesDesOptions?: Record<string, boolean>;
-  /** Le dé tombé de la durée du Sort (`dureeDuSort`), un pour toutes les cibles du lancer. VDM 05 l.302 */
-  deDeDuree?: number;
+  desDuSort?: DesDuSort;
 }
 
 /** Un Rituel commencé (`rituelFlow.ts`) : son lanceur, son Sort, sa cible, s'il se lit au grimoire, les modificateurs de son
@@ -2028,8 +2029,8 @@ type DesignationEnCours = { faire: Flow; choisis: string[]; reste: number };
 /** L'option de création dont l'étape tire l'accès ou la mutation, et la rangée vécue dont elle tire la Carrière.
  *  HEPG 19 l.13, l.27 ; HEPG 20 l.9 */
 type OptionAuJet = { id: string; rangee?: string };
-/** Le lancer garanti d'un Sort que le dé de sa durée fait attendre (`dureeDuSort`). */
-export type SortGaranti = { casterId: string; targetId: string; spellId: string };
+/** Le lancer garanti d'un Sort qu'un de ses dés fait attendre (`deDuSort`), ceux déjà tombés compris. */
+export type SortGaranti = { casterId: string; targetId: string; spellId: string; des?: DesDuSort };
 
 /** Une zone à déplacer (`BattleZone.id`), et son cap quand il est connu. */
 export interface MouvementDeZone { zoneId: string; direction?: Dir8 }
@@ -2050,6 +2051,7 @@ export interface CascadeStepMeta {
     | ChargeDeChoc
     | import('./recolte').Chasse
     | ChuteVolontaire
+    | CiblesAcquises
     | import('../engine/types').TransmetteurDeMaladie | import('./verdictsDInterlude').CibleDeDressage
     | Cloture[]
     | ColonnesDeMutation
@@ -2061,7 +2063,7 @@ export interface CascadeStepMeta {
     | DesarmementEnSuspens
     | DesignationEnCours
     | DispersionDifferee
-    | [EffectOp]
+    | [import('./combatEffects').EffetATirer]
     | EffectSource
     | import('./recolte').EtatDeRecolte
     | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
@@ -2109,10 +2111,17 @@ export interface CascadeStepMeta {
     | (SoupconDObjet & { parmi: string[] })
     | string
     | string[]
+    | readonly (readonly string[])[]
+    | import('./combatEffects').TestSocialEnAttente
     | [import('../engine/flowCore').TriggeredEffect]
+    | import('../engine/croissances').OrigineDAmenagement
     | undefined;
   /** Le lancer garanti qui attend le dé de la durée de son Sort. */
   sortGaranti?: SortGaranti;
+  /** Le Test ne coûte aucune Action à qui le tente. HEPG 42 l.151 */
+  sansAction?: true;
+  /** La clé du dé que tire l'étape `deDuSort` (`DesDuSort`). */
+  cleDuDe?: string;
   /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`. MDG 14 l.143 */
   jaugeRecalculee?: string;
   facteurDeJauge?: string;
@@ -2233,14 +2242,17 @@ export interface CascadeStepMeta {
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
-  /** Le héros dont l'étape avance ou achève l'artefact (`Combatant.craft`). ADE II 04 l.94-104 */
+  /** Le héros dont l'étape avance ou achève l'artefact, et l'uid de cet ouvrage (`Combatant.ouvrages`). ADE II 04 l.94-104 */
   ouvrageDe?: string;
+  chantier?: string;
   /** L'uid de l'artefact commandé dont l'étape jette le produit fini (`EtatDeJeu.pendingOrders`) ; absent, celui que le
    *  héros fabrique. ADE II 04 l.102 */
   objetCommande?: string;
   /** L'établissement d'un héros dont l'étape tire l'Événement (`evenementDInterlude`), et la rangée d'une autre table
    *  jouée à la suite de la tirée. DSLF 060 l.5, l.51 */
   bien?: import('../data/schemas/grammaire/lieu').RefDeLieu;
+  /** Le choix d'aménagement que fait l'étape à l'établissement `bien` (`noyau/amenagements.ts`). ADE3 06 l.42 */
+  amenagement?: import('../engine/croissances').OrigineDAmenagement;
   rangeeDeSuite?: string;
   /** Le travail payé dont l'étape tire la Conscience professionnelle de l'employé, ou teste l'ordre que l'employeur lui
    *  donne (`interludeFlow.ouvrirLeTravailPaye`), et le modificateur de l'employé qui le bâcle faute d'ordre.
@@ -2307,9 +2319,8 @@ export interface CascadeStepMeta {
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */
   mondeCompagnie?: IdDeCompagnie;
-  /** La feuille de scène dont l'étape `effetDe` tire le membre du bord, la table ou la durée (`combatEffects.jouerLaFeuille`).
-   *  MDG 15 l.145, l.164 */
-  effetATirer?: [EffectOp];
+  /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`combatEffects.ouvrirLeDeDeLEffet`). MDG 15 l.145, l.164 ; LDB 25 l.24 */
+  effetATirer?: [import('./combatEffects').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];
@@ -2378,6 +2389,13 @@ export interface CascadeStepMeta {
   /** Trait psy qu'acquiert le porteur d'une étape `cibleAcquise` (ADE II 09 l.9, l.15), envers la Cible choisie
    *  (`noyau/cibleAcquise.ts`). */
   psychAcquis?: TypeAcquis;
+  /** Les Cibles de l'Animosité qu'un Calme raté fait acquérir (étape `calmeDAnimosite`). ADE II 09 l.15 */
+  ciblesAcquises?: CiblesAcquises;
+  /** Le total jusqu'où le dé d'une étape `agonie` tue. LDB 16 l.105 ; CRB 042 l.55 */
+  seuilDAgonie?: number;
+  /** Le Test social qu'attend le dé `cle` d'une étape `deDuTestSocial`, ses testeurs et ses dés déjà tombés
+   *  (`combatEffects.ouvrirLeTestDuFlow`). LDB 08 l.38-46 ; MSRC 15 l.149-159 */
+  testSocial?: import('./combatEffects').TestSocialEnAttente;
   /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
    *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */
   semaineARegler?: number;
@@ -2998,9 +3016,12 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
   /** La fin du Round `round` attend les dés ou les Tests qu'un crochet a ouverts, et reprend après lui (`apres`), les
    *  lignes des héros déjà dites gardées pour la révélation. CRB 042 l.53-55 */
   repriseDuRound?: { round: number; lignes: EntreeDuJournal[]; apres?: string };
-  /** Phase d'Initiative du cœur 5e : à sa clôture, l'ordre se calcule et l'ouverture du combat reprend, la Surprise
-   *  `surprise` comprise (`combatSlice.reprendreLOuverture`). CRB 033 l.29 */
+  /** Phase d'Initiative d'une ouverture de combat : à sa clôture, l'ordre se calcule et l'ouverture reprend, la Surprise
+   *  `surprise` comprise (`combatSlice.reprendreLOuverture`). LDB 13 l.31 ; CRB 033 l.29 */
   ouvertureDuCombat?: { surprise?: 'groupe' | 'ennemis' };
+  /** Relance de l'Initiative au Round `round` : à sa clôture, l'ordre se calcule, ou suit son départage s'il est déjà posé
+   *  (`ordonnee`), et le Round reprend (`combatFlow.reprendreLaRelance`). LDB 13 l.43 */
+  relanceDInitiative?: { round: number; ordonnee?: true };
   /** Cascade de PEUR de FIN de Round (combat) : à sa fermeture, le store ré-appelle `resolveRoundBoundary`
    *  pour enchaîner sur la pause de début de Round (la Peur est marquée testée ce Round). */
   roundBoundary?: boolean;

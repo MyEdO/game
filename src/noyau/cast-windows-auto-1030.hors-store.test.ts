@@ -11,6 +11,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
+import { draineEtapes } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -36,6 +37,7 @@ function setup(spells: string[], n = 1, magick = true) {
   banc.setState({ party: [hero] });
   banc.getState().lancerLaScene(testScene());
   banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(banc.getState);
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
@@ -266,6 +268,7 @@ describe('#1030 — opposition de cible : même politique d’auto-résolution',
     expect(banc.getState().pendingCastOpposition, 'une fenêtre d’opposition est ouverte').toBeTruthy();
 
     banc.getState().lancerLeCombat('enc-mutants'); // combat SUIVANT
+    draineEtapes(banc.getState);
     expect(banc.getState().pendingCastOpposition, 'le slot est PURGÉ avec l’incantation qu’il opposait').toBeNull();
 
     // …et une incantation NON opposée du nouveau combat s'applique normalement.

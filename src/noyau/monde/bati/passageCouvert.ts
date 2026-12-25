@@ -2,7 +2,8 @@
 import type { Emprise } from '../scene';
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { couleur } from './lot';
-import { panDeBois, type MaisonMarchande } from './maison';
+import type { MaisonMarchande } from './comble';
+import { panDeBois } from './maison';
 import type { Menuiserie } from './menuiserie';
 
 type PassageCouvert = Extract<NonNullable<Emprise['ajouts']>[number], { type: 'passageCouvert' }>;

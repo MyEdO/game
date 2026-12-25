@@ -5,12 +5,12 @@ import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceD
 import {
   axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, couperEmprise, creerEmprise, dansLeContour, ecritureDEmprise, ecritureDeBatiment, empriseNeuve, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema,
   formulaireDEmprise, formulaireDeBatiment, guiderPoint, interieurDuTrace, libellesDesAjouts, monteeDEmprise, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, MODELES_DE_PORTAIL, MODELES_DE_PORTE, modifierContour, modifierTourelle, segmentsDeToit, enMonument, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit, trajetDeVis,
-  verifierLargeurDesPortes,
+  verifierLargeurDesPortes, vignetteDuTrace,
 } from '../../src/noyau';
 
 export const trace: OperationsDuTrace = {
   axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, couperEmprise, creerEmprise, dansLeContour, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, interieurDuTrace, verifierLesTraces, lireEmprises, modifierContour,
-  MODELES_DE_PORTAIL, MODELES_DE_PORTE, modifierTourelle, segmentsDeToit, enMonument, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
+  MODELES_DE_PORTAIL, MODELES_DE_PORTE, modifierTourelle, segmentsDeToit, enMonument, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes, vignetteDuTrace,
 };
 
 export const formulaire: FormulaireDuTrace = { formulaireDEmprise, ecritureDEmprise, monteeDEmprise, empriseNeuve, libellesDesAjouts, formulaireDeBatiment, ecritureDeBatiment };

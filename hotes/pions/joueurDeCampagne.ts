@@ -128,7 +128,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const refusDeRepartir = (): string | null => (visite ? refusDeRendreLaVisite(etat(), visite.visite) : null);
     const rendre = () => {
       const s = etat();
-      const { lieu, disposition, monde, commerce, tenir, duJet, zones: vue } = vueDeGestion(table(), panneau, () => null);
+      const { lieu, disposition, monde, commerce, pagesDuLieu, duJet, zones: vue } = vueDeGestion(table(), panneau, () => null);
       const { ici, employeur } = groupeALaTable(table());
       const lieuActuel = joueur.lieu();
       if (balade && !section.hidden) {
@@ -196,7 +196,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         type: 'lieu', zones, refus, colonie: domainesDeLaPartie(s).find((d) => d.ici && d.colonie),
         sortie: observer(), avis: avertissement,
       });
-      afficher({ type: 'panneau', zones, disposition, refus, monde, commerce, tenir, duJet, auLieu: { sortie: observer(), gestes: parcourir + (interlude ? plaque(interlude.nom, interlude.attrs) : ''), appel, avis: recu + avertissement } });
+      afficher({ type: 'panneau', zones, disposition, refus, monde, commerce, pagesDuLieu, duJet, auLieu: { sortie: observer(), gestes: parcourir + (interlude ? plaque(interlude.nom, interlude.attrs) : ''), appel, avis: recu + avertissement } });
     };
     const recevoir = (resultats: CoupJoue['resultats']) => {
       const raison = refusDesResultats(table(), resultats);

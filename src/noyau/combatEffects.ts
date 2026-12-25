@@ -82,11 +82,10 @@ import {
   type LigneDeModificateur,
 } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
-import { battleRng } from './battleRng';
 import {
-  d100,
+  DE_CENT,
+  type DiceSpec,
 } from '../engine/dice';
-import { petitePriereAnswered } from '../engine/prayer';
 import {
   applyOps,
   cleDeDe,
@@ -125,7 +124,7 @@ import {
   type FaitApplique,
 } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
-import { estOpAChoix, resoudreLeChoixDOp, type OpAChoix } from '../engine/opAChoix';
+import { choixDeLAuteur, estOpAChoix, resoudreLeChoixDOp, type OpAChoix } from '../engine/opAChoix';
 import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { retenirLeSort, verdictApprentissage } from '../engine/grimoire';
 import { attaqueSaCible } from '../engine/magic';
@@ -158,8 +157,8 @@ import {
 } from '../engine/skills';
 import {
   identitesDEmprunt,
-  tirerLeCapricieux,
-  tirerLaReactionAuStatut,
+  drDuCapricieux,
+  reactionAuStatutDe,
   type IssueDeReaction,
 } from '../engine/social';
 import {
@@ -176,15 +175,13 @@ import { constaterDeces, restoreFortune } from '../engine/fortune';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import {
   acquisitionPsychoActive,
-  CALME,
-  calmeDAcquisition,
   traitsPsyPossedes,
   type PsychTrait,
   sourceCombattant,
   sourceInterlocuteur,
 } from '../engine/psychology';
 import type { TraitInstance } from '../engine/statEntry';
-import { faitDuTraitCible, ouvrirLeTrauma } from './cibleAcquise';
+import { faitDuTraitCible, testerLeTrauma } from './cibleAcquise';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import {
   contexteDeNaissanceDObjet,
@@ -391,6 +388,8 @@ import {
   openSequence,
   pushDie,
   tableStep,
+  dieStep,
+  jouerLaSequence,
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { refusDeLaPoursuite, startGroundPursuit } from './pursuitFlow';
@@ -437,6 +436,7 @@ import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
 import { crochetDuLien } from './lienDeLaBete';
 import { ajouterLaPossession } from './possessionsFlow';
+import { possessionNeuve } from '../engine/possessionGrants';
 import { estNeeEnPersonnage, possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
 import { effectiveTalents, valeurDeLaReserve } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
@@ -471,7 +471,6 @@ import {
   type PlaceDuHeros,
 } from './compagnies';
 import {
-  campDuJet,
   entreeDeConsequencePerdue,
   entreeDeNarration,
   entreeDeRefus,
@@ -484,6 +483,7 @@ import {
   entreeDuJetCache,
 } from '../engine/journal';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from './soldeDuJet';
+import { deDeReactionAuStatut, deDuCapricieux } from '../data/schemas/catalogue/social';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
 // (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
@@ -1057,6 +1057,9 @@ export const apresLesOpsDuMonde = <C extends Combatant | undefined>(get: Get, c:
 function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof choiceStep>[0], 'label' | 'icon'> {
   if (o.op === 'grantTrait') return { label: t('step.choixDOp.trait', { trait: refLabel('traits', o.trait, undefined, cat) }), icon: 'magie/puissance' };
   if (o.op === 'augmentWeapon') return { label: t('step.choixDOp.arme'), icon: 'objet/arme' };
+  if (o.op === 'suspendreLObjet') return { label: t('step.choixDOp.suspension'), icon: 'magie/puissance' };
+  if (o.op === 'effetsDeclenches') return { label: t('step.choixDOp.cap'), icon: 'voyage/boussole' };
+  if (o.op === 'objetPerdu') return { label: t('step.choixDOp.objetPerdu'), icon: 'objet/divers' };
   return { label: t(o.auChoix === 'atout' ? 'step.choixDOp.atout' : 'step.choixDOp.defaut'), icon: 'objet/divers' };
 }
 
@@ -1066,17 +1069,18 @@ export const crochetDeLOccupant = (get: Get, set: SetFn): Required<Pick<OpsCtx, 
   onOccupant: (op, cible, { source, now }) => (source?.kind === 'qualite' ? tablesPosees().jouerLOccupant(get, set, cible, op, source.id, now ?? get().gameTime) : []),
 });
 
-/** EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.109, l.113, l.249 */
+/** EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.109, l.113, l.249 ; HEPG 42 l.35, l.79 */
 function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
   return (cible, op, options, ctx) => {
-    if (!tenuParUnHumain(get(), cible.id)) return false;
+    const decideur = choixDeLAuteur(op) ? ctx.caster ?? cible : cible;
+    if (!tenuParUnHumain(get(), decideur.id)) return false;
     pushStep(set, (index) => choiceStep({
       id: `choixDOp-${cible.id}-${index}`,
       kind: 'choixDOp',
-      actorId: cible.id,
+      actorId: decideur.id,
       ...inviteDuChoixDOp(op, ctx.catalogue ?? get().catalogue),
       options,
-      meta: { differeLaSuite: true, operationsDe: [op], opsDeCtx: porterOpsCtx(ctx) },
+      meta: { differeLaSuite: true, ...(decideur.id === cible.id ? {} : { choiceTargetId: cible.id }), operationsDe: [op], opsDeCtx: porterOpsCtx(ctx) },
     }), revealPurpose('sequence', false));
     return true;
   };
@@ -1785,25 +1789,43 @@ function cibleJouable(e: EffectOp): 'groupe' | 'porteurs' | 'heros' | 'navire' |
   return on;
 }
 
+/** Un effet de scène qui attend un dé du monde (`CascadeStepMeta.effetATirer`). */
+export type EffetATirer = EffectOp | Extract<Effect, { type: 'petitePriere' }>;
+
+/** Ouvre au monde le dé `demande` de l'effet de scène `effet`, qui se rejoue une fois ce dé tombé (`effetDe`), sous l'environnement `env`. */
+function ouvrirLeDeDeLEffet(env: EffectEnv, demande: DemandeDe, effet: EffetATirer, grappe?: string): void {
+  const flowPorteur = porteurDeLEnv(env);
+  pousserUnDeDuMonde(env.get, env.set, 'effetDe', demande, env.porteurId, {
+    effetATirer: [effet], ...(flowPorteur ? { flowPorteur } : {}),
+    ...(env.label !== undefined ? { flowLabel: env.label } : {}), ...(env.issue !== undefined ? { issue: env.issue } : {}),
+  }, grappe);
+}
+
+/** Le total jusqu'où le d100 de la Petite Prière de `priant` l'exauce. LDB 25 l.24 */
+const seuilDeLaPetitePriere = (priant: Combatant, cat: Catalogue): number =>
+  1 + Math.max(0, augmentationsDe(priant, { id: 'priere' }, cat)) * Number(regle('priere-petites-bonus-par-avance', cat));
+
+/** Joue la Petite Prière `e` : son d100, que le MJ seul lit, puis, tombé à `de`, la récompense d'une prière entendue. LDB 25 l.22-24 */
+function jouerLaPetitePriere(env: EffectEnv, e: Extract<Effect, { type: 'petitePriere' }>, de?: number): void {
+  const p = priantDeLaPetitePriere(env.get(), e);
+  if ('refus' in p) return void (p.dite && env.get().ecrireAuJournal(entreeDeRefus(p.refus), env.porteurId));
+  const seuil = seuilDeLaPetitePriere(p.priant, env.get().catalogue);
+  if (de === undefined) ouvrirLeDeDeLEffet(env, { cle: 'priere', spec: DE_CENT, libelle: t('eff.petitePriere.de', { nom: nomDe(p.priant), seuil }), auMJ: true }, { ...e, heroId: p.priant.id });
+  else if (de <= seuil) jouerFlowEntier(runFlow(env.get, env.set, e.reward, t('eff.recompenseDePetitePriere')));
+}
+
 /** Joue la feuille `e` sur ses cibles de scène, ses ops du monde jouées, aux dés tombés `des` ; le premier dé qui manque (op
  *  du navire, membre du bord, table de l'équipage, durée) s'ouvre au monde dans la grappe `groupe`, et la feuille se rejoue une fois tombé
  *  (`effetDe`). MDG 15 l.145, l.149, l.164 ; #7587 */
 function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, number> = new Map(), groupe?: string): void {
   const on = cibleJouable(e);
-  const ouvrirPour = (demande: DemandeDe, feuille: EffectOp, grappe: string | undefined): void => {
-    const flowPorteur = porteurDeLEnv(env);
-    pousserUnDeDuMonde(env.get, env.set, 'effetDe', demande, env.porteurId, {
-      effetATirer: [feuille], ...(flowPorteur ? { flowPorteur } : {}),
-      ...(env.label !== undefined ? { flowLabel: env.label } : {}), ...(env.issue !== undefined ? { issue: env.issue } : {}),
-    }, grappe);
-  };
   if (on === 'navire') {
     appliquerAuNavire(env.get, env.set, e, { ...baseDeLaFeuille(env), idNeuf: env.get().forgerUnId, label: e.label ?? env.label },
-      { des, ouvrir: (demande, reste, suite) => ouvrirPour(demande, reste, suite ? groupe : undefined) },
+      { des, ouvrir: (demande, reste, suite) => ouvrirLeDeDeLEffet(env, demande, reste, suite ? groupe : undefined) },
     ).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
     return;
   }
-  const ouvrir = (demande: DemandeDe): void => ouvrirPour(demande, e, groupe);
+  const ouvrir = (demande: DemandeDe): void => ouvrirLeDeDeLEffet(env, demande, e, groupe);
   const issue = env.issue === undefined ? {} : { issue: env.issue };
   const catalogue = env.get().catalogue;
   let targets: Combatant[];
@@ -2055,6 +2077,58 @@ export function previsualiserLeTest(
   return { ligne, seuil: seuilDuJet(s, jet, cibleDe(ligne)), chances: chancesDuJet(s, jet, cibleDe(ligne)), teste };
 }
 
+/** L'étape d'un dé social (`ouvrirLeTestDuFlow`). */
+const DE_DU_TEST_SOCIAL = 'deDuTestSocial';
+
+/** Les dés de table qu'un Test social fait tomber avant lui, par leur total : la Réaction au Statut et le Capricieux de
+ *  l'interlocuteur. LDB 08 l.38-46 ; MSRC 15 l.149-159 */
+export type DesDuTestSocial = { reaction?: number; capricieux?: number };
+
+/** Le Test social qu'attend son dé `cle` (`CascadeStepMeta.testSocial`). */
+export type TestSocialEnAttente = { test: FlowTest; actorId?: string; parmi?: string[]; des: DesDuTestSocial; cle: keyof DesDuTestSocial };
+
+/** Les dés sociaux que le Test `spec` demande. LDB 08 l.38-46 ; MSRC 15 l.149-159 */
+const desDuTestSocial = (spec: FlowTest, cat: Catalogue): { [Cle in keyof DesDuTestSocial]?: DiceSpec } => ({
+  ...(reactionAuStatutActive(spec, cat) ? { reaction: deDeReactionAuStatut(cat) } : {}),
+  ...(isSocialTest(spec, cat) && spec.vsCapricieux ? { capricieux: deDuCapricieux(cat) } : {}),
+});
+
+/** La préparation (`preparerLeTestDeScene`) du Test que porte le Flow de `porteur`, jeté par `impose` ou l'un de `parmi`. */
+function preparerLeTestDuPorteur(
+  s: Jeu, spec: FlowTest, cc: ConditionCtx, { parmi, porteur }: { parmi?: readonly string[]; porteur?: PorteurDuFlow } = {}, cat: Catalogue,
+  { impose, reaction }: { impose: Combatant | undefined; reaction?: IssueDeReaction },
+) {
+  const { heroId, activiteDuTest } = porteur ?? {};
+  const activite = activiteDuTest && activityById(activiteDuTest.id, cat);
+  const dresses = activite && chasseAvecDesBetes(activite, activiteDuTest.gibier, cat)
+    ? betesDeChasse(s, porteurDuFlow(s, heroId) ?? 'groupe').map((b) => b.id) : [];
+  return preparerLeTestDeScene(s, spec, cc, parmi, cat, { impose, reaction, groupe: effectifDuFlow(s, heroId), dresses });
+}
+
+/** Ouvre le Test du nœud `node` d'un Flow, jeté par `qui`, sous le contexte `cc` ; ses dés sociaux qui manquent à `des`
+ *  tombent d'abord au monde, un par étape (`desDuTestSocial`). `false` : personne ne peut le tenter. LDB 08 l.38-46 ;
+ *  MSRC 15 l.149-159 */
+function ouvrirLeTestDuFlow(
+  get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, cc: ConditionCtx, qui: { actorId?: string; parmi?: string[] }, label: string,
+  porteur: PorteurDuFlow | undefined, des: DesDuTestSocial = {},
+): boolean {
+  const { catalogue } = get();
+  const manque = Object.entries(desDuTestSocial(node.test, catalogue)).find(([cle]) => !(cle in des));
+  if (!manque) return openSkillTest(get, set, node.test, cc, node.reussite, node.echec, { ...qui, ...(porteur !== undefined ? { porteur } : {}), des });
+  const impose = qui.actorId ? porteurParId(get(), qui.actorId) : undefined;
+  if ((qui.actorId && !impose) || !preparerLeTestDuPorteur(get(), node.test, cc, { ...qui, porteur }, catalogue, { impose })) return false;
+  const [cle, spec] = manque as [keyof DesDuTestSocial, DiceSpec];
+  const de = dieStep({
+    id: idDansLaSequence(get, DE_DU_TEST_SOCIAL, 'test'), kind: DE_DU_TEST_SOCIAL, worldOwner: true, icon: 'navigation/des',
+    label: t(cle === 'reaction' ? 'step.reactionAuStatut' : 'step.capricieux'), spec,
+    stake: stakeRef('flux', cle === 'reaction' ? 'reaction-de-l-interlocuteur' : 'capricieux', undefined, catalogue),
+    meta: { ...metaDeBranche(node, label, porteur), testSocial: { test: structuredClone(node.test), ...qui, des, cle } }, // #2097
+  });
+  if (!de) return false;
+  jouerLaSequence(get, set, { title: label, icon: 'navigation/des', purpose: 'test', steps: [de] });
+  return true;
+}
+
 /** Joue le Test SECRET `spec` (`FlowTest.secret`) du candidat que proposerait sa fenêtre (`preparerLeTestDeScene`) : sa
  *  ligne « jet caché » au journal, et s'il est réussi ; `undefined` si personne ne le tente. LDB 23 l.118 ; CRB 048 l.90 */
 function jouerLeTestSecret(get: Get, spec: FlowTest, cc: ConditionCtx, qui: { actorId?: string; parmi?: readonly string[]; porteur?: PorteurDuFlow }): Verdict | undefined {
@@ -2089,21 +2163,18 @@ export function openSkillTest(
     parmi?: readonly string[];
     /** Le héros qui porte le Flow du Test (`runFlow`) et sa rangée : ses branches se jouent portées par lui. */
     porteur?: PorteurDuFlow;
+    /** Les dés sociaux du Test, tombés à la porte avant lui (`ouvrirLeTestDuFlow`). */
+    des?: DesDuTestSocial;
   },
 ): boolean {
   const cat = get().catalogue;
-  const reaction = reactionAuStatutActive(spec, cat) ? tirerLaReactionAuStatut(battleRng(), cat) : undefined;
-  // MSRC 15 l.149-159.
-  const capricieux = isSocialTest(spec, cat) && spec.vsCapricieux ? tirerLeCapricieux(battleRng(), cat) : undefined;
-  const capriciousRoll = capricieux?.roll;
-  const capDR = capricieux?.dr ?? 0;
+  const attendus = desDuTestSocial(spec, cat);
+  const [reactionTiree, capricieuxTire] = (['reaction', 'capricieux'] as const).map((cle) => (attendus[cle] ? garanti(opts?.des?.[cle], cle, 'dé social du Test') : undefined));
+  const reaction = reactionTiree === undefined ? undefined : reactionAuStatutDe(reactionTiree, cat);
+  const capDR = capricieuxTire === undefined ? 0 : drDuCapricieux(capricieuxTire, cat);
   const impose = opts?.actorId ? porteurParId(get(), opts.actorId) : undefined;
   if (opts?.actorId && !impose) return false;
-  const { heroId, activiteDuTest } = opts?.porteur ?? {};
-  const activite = activiteDuTest && activityById(activiteDuTest.id, cat);
-  const dresses = activite && chasseAvecDesBetes(activite, activiteDuTest.gibier, cat)
-    ? betesDeChasse(get(), porteurDuFlow(get(), heroId) ?? 'groupe').map((b) => b.id) : [];
-  const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, cat, { impose, reaction, groupe: effectifDuFlow(get(), heroId), dresses });
+  const preparation = preparerLeTestDuPorteur(get(), spec, cc, opts, cat, { impose, reaction });
   if (!preparation) return false;
   const { candidats, voie, voies, propose: def, easedBy } = preparation;
   // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 12 l.60-62.
@@ -2120,7 +2191,7 @@ export function openSkillTest(
       requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, ...(def.modsDR ? { modsDR: def.modsDR } : {}), psychMod: def.psychMod, psychDetail: def.psychDetail,
       itemUid: def.itemUid, roll: null, ...ISSUE_AVANT_LE_JET,
       support: def.support, easedBy,
-      capriciousRoll, capriciousDR: capDR || undefined,
+      capriciousRoll: capricieuxTire, capriciousDR: capDR || undefined,
       ...contexteDuJet({ contexte: contrepartie ?? spec.contexte, menace: spec.menace }),
       ...structuredClone({ onSuccess, onFailure }), // #2097
       ...(opts?.issueTue ? { issueTue: true } : {}),
@@ -2162,6 +2233,15 @@ export function ouvrirEtConfier(get: Get, set: SetFn, ouvre: () => void, reste: 
   return true;
 }
 
+/** Le contexte des Conditions et des Tests d'un Flow : son porteur jugé seul (`ccDuTesteur`), sa bourse, ses objets, ses
+ *  compétences, sous le contexte et les drapeaux de la compagnie de sa place (`conditionCtxDe`) ; porté pour sa compagnie
+ *  (`pourSaCompagnie`), jugé sur elle. MyEdO/game#7012 ; MyEdO/game#7105 */
+function ccDuPorteurDuFlow(get: Get, porteur: PorteurDuFlow | undefined): ConditionCtx {
+  const s = get();
+  const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
+  return !place ? condCtx(get) : porteur?.pourSaCompagnie ? conditionCtxDe(s, compagnieDeLaPlace(s, place)) : ccDuHeros(s, place);
+}
+
 /**
  * Exécute un Flow (logique authorée : séquence/branches/Test) — SOURCE UNIQUE. `effet` accumule les
  * Effets et les applique en lot (butin attribuable via `applyEffectsLoot`) ; `si` vide d'abord le lot
@@ -2194,14 +2274,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     if (ouvrirEtConfier(get, set, () => { ouverte = ouvre(); }, after, label, porteur, issue)) return { arret: MAIN_RENDUE };
     return ouverte ? after : sinon;
   };
-  // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences, sous le
-  // contexte de la compagnie de sa place (`conditionCtxDe`), ses drapeaux compris ; ses Tests aussi. Porté pour sa
-  // compagnie (`pourSaCompagnie`), il se juge sur elle. MyEdO/game#7012 ; MyEdO/game#7105
-  const ccDuFlow = (): ConditionCtx => {
-    const s = get();
-    const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
-    return !place ? condCtx(get) : porteur?.pourSaCompagnie ? conditionCtxDe(s, compagnieDeLaPlace(s, place)) : ccDuHeros(s, place);
-  };
+  const ccDuFlow = (): ConditionCtx => ccDuPorteurDuFlow(get, porteur);
   // L'issue du Test dont ce Flow est la branche se lit aux Conditions (`slThreshold`, `maladresse`).
   const conditions = (): ConditionCtx => ({ ...ccDuFlow(), ...(issue !== undefined ? { issue } : {}) });
   // Un `si` de tête se branche avant de lier : seules se tirent les valeurs de la branche tenue.
@@ -2265,12 +2338,12 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         if (node.test.secret) get().ecrireAuJournal(entreeDuJetCache(nomDe(porteurEnJeu), designeGaranti(node.test, porteurEnJeu.id)));
         return { kind: 'sequence', etapes: [node.echec, after] };
       }
-      const qui = { ...(seul !== undefined ? { actorId: seul } : parmi ? { parmi } : {}), ...(porteur !== undefined ? { porteur } : {}) };
+      const qui = seul !== undefined ? { actorId: seul } : parmi ? { parmi } : {};
       if (node.test.secret) {
-        const reussi = jouerLeTestSecret(get, node.test, cc, qui);
+        const reussi = jouerLeTestSecret(get, node.test, cc, { ...qui, ...(porteur !== undefined ? { porteur } : {}) });
         return reussi === undefined ? after : { kind: 'sequence', etapes: [reussi ? node.reussite : node.echec, after] };
       }
-      return ouvrir(() => openSkillTest(get, set, node.test, cc, node.reussite, node.echec, qui), after, after);
+      return ouvrir(() => ouvrirLeTestDuFlow(get, set, node, cc, qui, label, porteur), after, after);
     },
     choix: (node, reste) => {
       const after = reste();
@@ -3361,11 +3434,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const input = ((): PossessionInput => {
         if ('custom' in r) return { nature, ref: r, ...commun };
         switch (r.type) {
-          case 'vehicle': {
-            if (e.nature !== 'navire') return { nature: 'vehicule', vehicleId: r.id, ...commun };
-            const cat = env.get().catalogue;
-            return { nature: 'navire', vehicleId: r.id, jauges: jaugesNeuves('navire', env.get().gameTime, cat), ...commun };
-          }
+          case 'vehicle': return possessionNeuve(r, commun, env.get().gameTime, env.get().catalogue);
           case 'creature':
             return { nature, ref: { id: r.id }, ...(e.jeune && nature === 'bete' ? { jeune: true as const } : {}), ...commun };
         }
@@ -3403,18 +3472,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Récompenses', label: libelleEffet('petitePriere'), icon: 'foi/priere',
     make: () => ({ type: 'petitePriere', reward: EMPTY_FLOW }),
     refusDOuverture: (e, s) => { const p = priantDeLaPetitePriere(s, e); return 'refus' in p ? p.refus : null; },
-    apply: (e, env) => {
-      // LDB 25 l.22-24
-      const p = priantDeLaPetitePriere(env.get(), e);
-      if ('refus' in p) return void (p.dite && env.get().ecrireAuJournal(entreeDeRefus(p.refus), env.porteurId));
-      const target = p.priant;
-      const priereAdv = augmentationsDe(target, { id: 'priere' }, env.get().catalogue);
-      const threshold = 1 + Math.max(0, priereAdv) * Number(regle('priere-petites-bonus-par-avance', env.get().catalogue));
-      const roll = d100(battleRng());
-      const reussi = petitePriereAnswered(roll, threshold);
-      env.get().ecrireAuJournal({ sorte: 'jet', camp: campDuJet(nomDe(target), { libelle: t('eff.petitePriereLabel') }, { roll, target: threshold }), reussi, contexte: { id: 'petitePriere' } }, env.porteurId);
-      if (reussi) jouerFlowEntier(runFlow(env.get, env.set, e.reward, t('eff.recompenseDePetitePriere'))); // récompense authorée (bonus/don/flag)
-    },
+    apply: (e, env) => jouerLaPetitePriere(env, e),
   },
   sessionEnd: {
     group: 'Récompenses', label: libelleEffet('sessionEnd'), icon: 'journal/detail',
@@ -3645,16 +3703,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (e, env) => {
       // ADE II 09 l.21
       const cible = env.hero(e.heroId);
-      if (!cible || (e.ambitionId !== undefined && !perdreLAmbition(env.get, env.set, e.ambitionId, cible.id)) || !acquisitionPsychoActive(env.get().catalogue)) return;
-      const difficulte: Difficulty = 'accessible';
-      const cat = env.get().catalogue;
-      const calme = calmeDAcquisition(cible, difficulte, battleRng(), cat);
-      if (!calme) return;
-      const line: EntreeDuJournal = { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: CALME, difficulte }, calme), reussi: calme.success, contexte: { id: 'ambitionAneantie' } };
-      env.get().ecrireAuJournal(line, env.porteurId);
-      if (calme.success) return;
-      env.pushReveal({ kind: 'effet', title: t('eff.titreDAmbition'), lines: [line], subjectId: cible.id });
-      ouvrirLeTrauma(env.set, cible, cat);
+      if (!cible || (e.ambitionId !== undefined && !perdreLAmbition(env.get, env.set, e.ambitionId, cible.id))) return;
+      testerLeTrauma(env.get, env.set, cible);
     },
   },
   inflictPsychology: {
@@ -4550,7 +4600,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', DE_DU_TEST_SOCIAL, 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -4658,14 +4708,27 @@ export const TABLES = {
       }), flowLabel, flowPorteur));
       return { applique: [] };
     },
-    /** APPLIER d'un dé d'une feuille de scène (`jouerLaFeuille`) : la feuille rejouée avec les dés de sa grappe. MDG 15 l.145, l.164 */
+    /** APPLIER du dé d'un effet de scène (`ouvrirLeDeDeLEffet`) : la Petite Prière à son dé, ou la feuille rejouée avec ceux de sa
+     *  grappe. MDG 15 l.145, l.164 ; LDB 25 l.24 */
     effetDe: (get, set, step, _hero, sctx) => {
       const { effetATirer, flowLabel, flowPorteur, issue } = step.meta ?? {};
       if (!effetATirer || !step.de?.result) return;
-      jouerLaFeuille(makeEffectEnv(get, set, issue, flowLabel, flowPorteur), effetATirer[0], desDeLaGrappe(step, sctx), groupeDe(step));
+      const env = makeEffectEnv(get, set, issue, flowLabel, flowPorteur);
+      const [effet] = effetATirer;
+      if (effet.type === 'petitePriere') jouerLaPetitePriere(env, effet, step.de.result.total);
+      else jouerLaFeuille(env, effet, desDeLaGrappe(step, sctx), groupeDe(step));
       return { applique: [] };
     },
-    choixDOp: (get, set, step, cible) => {
+    /** APPLIER d'un dé social (`ouvrirLeTestDuFlow`) : le dé suivant, sinon le Test, ouvert avec ceux déjà tombés. LDB 08 l.38-46 ; MSRC 15 l.149-159 */
+    [DE_DU_TEST_SOCIAL]: (get, set, step) => {
+      const { testSocial, onSuccess, onFail, flowLabel, flowPorteur } = step.meta ?? {};
+      if (!testSocial || !onSuccess || !onFail || !step.de?.result) return;
+      const { test, cle, des, ...qui } = testSocial;
+      ouvrirLeTestDuFlow(get, set, { kind: 'test', test, reussite: onSuccess, echec: onFail }, ccDuPorteurDuFlow(get, flowPorteur), qui, garanti(flowLabel ?? step.label, step.id, 'libellé du Test social'), flowPorteur, { ...des, [cle]: step.de.result.total });
+      return { applique: [] };
+    },
+    choixDOp: (get, set, step, decideur) => {
+      const cible = typeof step.meta?.choiceTargetId === 'string' ? porteurParId(get(), step.meta.choiceTargetId) : decideur;
       const op = opsDeLEtape(step)?.[0];
       const choix = step.options?.find(({ key }) => key === step.chosen);
       if (!op || !estOpAChoix(op) || !choix) return;

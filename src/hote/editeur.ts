@@ -1075,7 +1075,7 @@ const formulaireDeLIdentifiant = (id: string): Formulaire =>
  *  sélectionné (`renommerElement`), l'élément désigné par son identifiant en vigueur, précédé de son parent `parent`
  *  quand sa clé n'est unique que dans lui (la réponse, dans son nœud ; le quai ou le ponton, dans sa liste), chacun en saisie fixe, son champ prérempli de
  *  lui, libellé `libelle`. */
-const identifiantsDesElements = (famille: 'action' | 'offre' | 'noeud' | 'choix' | 'stade' | 'etape' | 'valeur' | 'repere' | 'emprise' | 'batiment' | 'quai' | 'ponton' | (typeof GENRES_DU_TERRAIN)[ListeDuTerrain], ids: readonly string[], libelle: (id: string) => string, parent?: string): Formulaire[] => ids.map((el) => {
+const identifiantsDesElements = (famille: 'action' | 'offre' | 'siege' | 'noeud' | 'choix' | 'stade' | 'etape' | 'valeur' | 'repere' | 'emprise' | 'batiment' | 'quai' | 'ponton' | (typeof GENRES_DU_TERRAIN)[ListeDuTerrain], ids: readonly string[], libelle: (id: string) => string, parent?: string): Formulaire[] => ids.map((el) => {
   const id = `identifier/${famille}/${parent === undefined ? '' : `${parent}/`}${el}`;
   return {
     type: 'formulaire', id, libelle: libelle(el), verbe: 'identifier', focus: false, refus: null,
@@ -1994,7 +1994,7 @@ function boutonsDesCouchages(prefixe: string, couchages: ReturnType<typeof couch
  *  chacun nommé avec son type, le bouton qui le retire, refusé avec sa raison (`{ geste: 'supprimer', element }`,
  *  `refusDeRetrait`), et, s'il héberge, chaque couchage qu'il vend, à retirer, et le choix de celui à ajouter
  *  (`couchagesDeLEtablissement`), son tirage (`elementsDuTirage`), et le formulaire qui change l'identifiant de chacune de ses offres, adressée par lui
- *  (`identifiantsDesElements`), puis un bouton par type d'établissement (`typesDEtablissement`, `{ geste: 'ajouterEtablissement',
+ *  (`identifiantsDesElements`), chaque siège de son gouvernement, puis un bouton par type d'établissement (`typesDEtablissement`, `{ geste: 'ajouterEtablissement',
  *  kind }`). #3606 #4277 #5476 */
 function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choix | Ligne | Bouton | Formulaire)[] {
   const plan = planDuLieuOuvert(s);
@@ -2022,6 +2022,7 @@ function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choi
         ...identifiantsDesElements('offre', (e.offres ?? []).map((o) => o.id), (id) => t('ecran.editeur.offre.identifier', { id }), e.id),
       ];
     }),
+    ...identifiantsDesElements('siege', (lieu.gouvernement?.sieges ?? []).map((x) => x.id), (id) => t('ecran.editeur.siege.identifier', { id })),
     choix('lieu/etablissement/ajouter', t('ecran.editeur.lieu.etablissement.ajouter'), types.map((sv) => boutonDEdition(`lieu/etablissement/ajouter/${sv.id}`, sv.label, { geste: 'ajouterEtablissement', kind: sv.id })), 'liste'),
   ];
 }

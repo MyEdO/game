@@ -17,7 +17,6 @@ import type { Coeur } from './modeleDeProgression';
 import type { SeuilsDesPaliers } from './politiqueDuCoeur';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { ModLine } from './combat';
 import type { ActiviteDuTest } from './flowCore';
 import type { TestDesigne } from './skills';
 import type { ContexteDeTest } from './types';
@@ -167,6 +166,9 @@ export interface EchecSansJet {
 }
 export const ECHEC_SANS_JET: EchecSansJet = Object.freeze({ sansJet: true, success: false, sl: 0 } as EchecSansJet);
 
+/** Le résultat d'un Test tenté : le dé et sa cible, ou l'issue sans dé d'un acteur qui ne peut pas le tenter. */
+export type JetTente = (Pick<JetPose, 'roll' | 'sl'> & CibleMesuree & { sansJet?: undefined }) | EchecSansJet;
+
 /** L'issue que porte un jet en attente avant que son dé ne tombe (`roll: null`) : aucune réussite, aucun DR. */
 export const ISSUE_AVANT_LE_JET: Pick<TestResult, 'sl' | 'success'> = Object.freeze({ sl: enDR(0), success: enVerdict(false) });
 
@@ -205,7 +207,9 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
   /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé (`ReverseQuery.elanEngage`). CRB 115 l.58 */
   readonly elanEngage?: number;
   /** Le porteur s'oppose par ce Test à ce qui le vise : une attaque, une manœuvre, un Sort. CRB 036 l.175 */
-  readonly enDefense?: true }
+  readonly enDefense?: true;
+  /** Ce qu'il vise laisse relancer son échec, sans dépense (`relanceContre`). HEPG 42 l.65 */
+  readonly relanceOfferte?: true }
 
 /** Les modificateurs négatifs d'un jet, chacun négatif ou nul : ceux de sa valeur et de son DR que sa cible porte, et les
  *  DR comptés après son dé (`drCompte`) ; `valeur` absente quand la ligne ne nomme pas ses modificateurs de valeur,
@@ -214,8 +218,8 @@ export interface MalusDuJet { readonly valeur?: number; readonly difficulte?: nu
 
 /** Le contexte, le Trait Psychologique résisté, le Domaine du lancement, la menace et la défense que porte `p` (étape,
  *  rangée, Test de donnée, pending), pour son jet. */
-export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'enDefense'>): Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'enDefense'> {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
+export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'enDefense' | 'relanceOfferte'>): Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'enDefense' | 'relanceOfferte'> {
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.relanceOfferte ? { relanceOfferte: true as const } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
 }
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test vise aussi l'État quand
@@ -702,16 +706,6 @@ export function jeterLeCombine(
 
 /** L'issue `a` d'un Test combiné, qui porte sa seconde lecture `b` du même dé. LDB 12 l.206 */
 export const combinerLesTests = (a: TestResult, b: TestResult): TestResult => ({ ...a, secondeLecture: jetPose(b) });
-
-/** Détail d'AFFICHAGE d'un Test (base + mod = cible · d100 · DR) à sa Difficulté `difficulty` — la forme des lignes de
- *  jet (RollLine / NightEntry.d). UNE construction partagée, au lieu d'objets recopiés par site.
- *  `mods` : le détail ÉTIQUETÉ (Soutien, allure forcée…) rendu en chips par `RollLine` — un site qui
- *  connaît l'origine de son écart la NOMME, il ne laisse pas un « −30 » anonyme. */
-export function testDetail(label: string, base: number, t: TestResult, difficulty: Difficulty, mods?: ModLine[]): {
-  label: string; base: number; modifier: number; target: number; roll: number; success: Verdict; sl: DR; difficulty: Difficulty; mods?: ModLine[];
-} {
-  return { label, base, modifier: t.target - base, target: t.target, roll: t.roll, success: t.success, sl: t.sl, difficulty, ...(mods?.length ? { mods } : {}) };
-}
 
 /** Vainqueur d'un Test opposé (LDB 12 l.160 ; CRB 024 l.81-83) : `egalite` = statu quo, aucun vainqueur. */
 export type VainqueurOppose = 'attaquant' | 'defenseur' | 'egalite';

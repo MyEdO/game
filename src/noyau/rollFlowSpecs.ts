@@ -9,6 +9,7 @@
  * Fidélité : chaque `resolve`/`derive` reprend À L'IDENTIQUE le code historique du store
  * (références RAW en place). Ne rien y « simplifier » sans citer la source.
  */
+import { relanceContre } from '../engine/activeFlags';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { porteeDeTir, type TrappingResolver } from '../engine/items';
@@ -179,7 +180,7 @@ import {
 } from '../engine/tests';
 import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
 import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
-import { rollCrewRole, forceCrewRole } from './shipManeuver';
+import { forceCrewRole } from './shipManeuver';
 import {
   deDEtape,
   poserLeDeDEtape,
@@ -243,7 +244,7 @@ import { blessuresContreDREnAttente } from './reglagesDIncantation';
 import { payerLUsage } from './consumableFlow';
 import { estOperation, roundSansTest, soinAEngager, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
-import { crewRoleValue } from '../engine/crewMorale';
+import { crewRoleValue, rollCrewRole } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
@@ -1006,6 +1007,7 @@ export const FLOWS = paresseux({
       floorSL: (p) => plancherOpposeForce(p.result?.defenderDetail?.sl ?? 0, false)
         - sommeDesModificateursDR(p.result?.attackerDetail?.modsDR),
       teste: (s, p, actor) => { const t = actorIn(s, p.targetId); return actor && t ? testeDeLAttaque(s, p, actor, t) : undefined; },
+      contexte: (s, p) => { const t = actorIn(s, p.targetId); return t && p.weapon && relanceContre(t, p.weapon.type) ? { relanceOfferte: true } : {}; },
       auChoix: (s, p) => {
         const [attaquant, cible, cat] = [porteurParId(s, p.attackerId), actorIn(s, p.targetId), catalogueDu(s)];
         if (!attaquant || !cible || !p.weapon) return false;

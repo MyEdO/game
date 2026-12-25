@@ -5,7 +5,7 @@ import { formatImperial, formatJourImperial, MINUTES_PER_DAY } from '../../engin
 import { estActeDuCorps } from '../../engine/healing';
 import { ventDuDomaine } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
-import { formatMoney } from '../../engine/money';
+import { formatMoney, libelleDuStatut } from '../../engine/money';
 import { libelleDePsy } from '../../engine/psych/ciblage';
 import { CHAR_LABELS } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -136,7 +136,6 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'apportMinimal': return { minimum: formatMoney(r.minimum) };
     case 'mecenatMin': return { min: formatMoney(r.min) };
     case 'outilManquant': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat) };
-    case 'craftBusy': return { qui: r.qui, ouvrage: refLabel('trappings', r.ouvrage, undefined, cat) };
     case 'equipementInconnu': case 'artefactSansTarif': case 'inventionSansRecette': case 'ouvrageHorsDuRegistre': case 'artefactSansCeGroupe': return { objet: refLabel('trappings', r.objet, undefined, cat) };
     case 'reserveInsuffisante': return { qui: r.qui, reserve: libelleDeValeur(reserveVarieeSchema, r.reserve), n: r.n, stock: r.stock };
     case 'orderInShops': return { objet: r.objet, disponibilite: libelleDeValeur(availabilitySchema, r.disponibilite) };
@@ -198,6 +197,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
     case 'leveeAuPlafond':
     case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
+    case 'statutTropBas': return { statut: libelleDuStatut(r.statut) };
+    case 'siegeDUneAutreClasse': return { classes: r.classes.map((id) => refLabel('classes', { id }, undefined, cat)).join(', ') };
     case 'travailFini': return { travail: refLabel('massBattleTravaux', r.travail, undefined, cat) };
     case 'equipeComplete': return { travail: refLabel('massBattleTravaux', r.travail, undefined, cat), places: r.places };
     case 'posteRefuseDeServir': return { poste: t(`tour.poste.${r.poste}`) };
@@ -206,6 +207,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'sorteDAmbitionFermee': return { sorte: refLabel('sortesDAmbition', r.sorte, undefined, cat) };
     case 'sansNiveau': case 'autreSorte': case 'etablissementSansCredit': return { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) };
     case 'talentDePriereManquant': return { qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) };
+    case 'ventAbsent': return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat), domaine: refLabel('domains', r.domaine, undefined, cat) };
     case 'talentSuspendu': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
     case 'talentRetireParLePeche':
       return { culte: refLabel('gods', r.culte, undefined, cat), qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]), peche: r.peche, seuil: r.seuil };

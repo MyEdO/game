@@ -6,10 +6,11 @@ import { contourDuNiveau } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { parseHex } from '../../../lib/couleurHex';
 import type { Emprise, Scene } from '../scene';
-import { comble } from './comble';
+import { comble, type MaisonMarchande } from './comble';
 
 export type Plan = [number, number];
-export type NiveauDeFacade = { anneau: Plan[]; bas: number; haut: number };
+/** Un niveau de la maison ; `mur`, le remplissage et la teinte de ses murs, quand il a les siens. */
+export type NiveauDeFacade = { anneau: Plan[]; bas: number; haut: number; mur?: Pick<MaisonMarchande, 'ossatureBois' | 'enduit'> };
 
 /** `W`, `F`, `N` et `G` de `city.js`. */
 export const W = 0x5d3925, F = 0xf9dfaf, N = 0x312c29, G = 0xd4a451;
@@ -39,10 +40,12 @@ export function lotDe(emprise: Emprise, scene: Pick<Scene, 'metresPerTile' | 'or
   const { repere, batisseur: maison } = emprise;
   if (maison?.type !== 'maisonMarchande' || !repere || !scene.origineDuReleve) throw new Error(`lot : ${emprise.id} n'est pas une maison marchande relevée`);
   const ring = contourAuRepere(emprise, scene)!;
-  const niveaux = maison.retraitsDeNiveau?.length ? Array.from({ length: maison.floors }, (_, niveau): NiveauDeFacade => ({
+  const murs = new Map(maison.mursDeNiveau?.map((m) => [m.niveau, { ossatureBois: m.remplissage, enduit: m.teinte }]));
+  const niveaux = maison.retraitsDeNiveau?.length || murs.size ? Array.from({ length: maison.floors }, (_, niveau): NiveauDeFacade => ({
     bas: niveau * maison.story,
     haut: niveau === maison.floors - 1 ? maison.h : (niveau + 1) * maison.story,
     anneau: contourDuNiveau(ring.map(([x, y]) => ({ x, y })), maison.retraitsDeNiveau, niveau, 1).map(({ x, y }): Plan => [x, y]),
+    ...(murs.has(niveau) && { mur: murs.get(niveau) }),
   })) : undefined;
   return { maison, repere, ring, niveaux, color: couleur(maison.couleurDuToit), comble: comble(ring, maison, repere.w) };
 }

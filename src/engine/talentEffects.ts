@@ -39,7 +39,7 @@ import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } f
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { opsDuPorteur, passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, passifsPosesSur } from './suspension';
 import { retenirLeSort } from './grimoire';
 
 export {
@@ -216,15 +216,12 @@ export const competencesAjouteesPar = (t: Pick<TalentInstance, 'talentId' | 'spe
  *  porte (`ActiveEffect.passive`), les Savoirs du lieu parmi `ici`. Salzenmund 65 l.90 */
 const ajoutsDeCompetence = (hero: Combatant, cat: Catalogue, ici: readonly string[]): AjoutDeCompetence[] => [
   ...hero.talents.flatMap((t) => ajoutsDuTalent(t, cat, ici)),
-  ...passifsDesEffets(hero).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, undefined, ici) : [])),
+  ...passifsPosesSur(hero).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, undefined, ici) : [])),
 ];
 
 /** Compétences ajoutées aux listes de carrière de `hero` (`ajoutsDeCompetence`), les Savoirs du lieu parmi `ici`. */
 export const careerSkillAdditions = (hero: Combatant, cat: Catalogue = catalogueDuProcessus(), ici: readonly string[] = []): RefASpecialisation[] =>
   ajoutsDeCompetence(hero, cat, ici).map(({ ref }) => ref);
-
-/** Les ops passives des effets que porte `hero`. */
-const passifsDesEffets = (hero: Combatant) => (hero.activeEffects ?? []).flatMap((e) => e.passive ?? []);
 
 /** Talents que le Talent `talentId` ajoute aux listes de carrière (« Le Talent X est ajouté à la liste des Talents
  *  de n'importe laquelle de vos Carrière », LDB 10 l.467 — Flagellant → Frénésie). */
@@ -237,10 +234,10 @@ export function talentsAjoutesPar(talentId: string, cat: Catalogue = catalogueDu
 /**
  * Talents ajoutés aux listes de carrière par les talents possédés (`talentsAjoutesPar`) OU par un Trait porté
  * (« peut acheter les Talents suivants comme s'ils étaient des Augmentations de Carrière au coût en PX normal »,
- * MDG 07 l.252 — Marque de Khorne) OU par un effet porté (Salzenmund 65 l.90) : l'op `grantCareerTalent` (data-driven, par id).
+ * MDG 07 l.252 — Marque de Khorne) OU par ce que posent sur lui ses effets et d'autres porteurs (`passifsPosesSur` ; Salzenmund 65 l.90 ; ADE3 14 l.21) : l'op `grantCareerTalent` (data-driven, par id).
  */
 export function careerTalentAdditions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
-  return [...passifsAppris(hero, cat), ...passifsDesEffets(hero)].flatMap((op) => (op.op === 'grantCareerTalent' ? [op.talent] : []));
+  return [...passifsAppris(hero, cat), ...passifsPosesSur(hero)].flatMap((op) => (op.op === 'grantCareerTalent' ? [op.talent] : []));
 }
 
 /** Les ops passives des Talents que `hero` a acquis et des Traits qu'il porte. */

@@ -16,7 +16,7 @@
     {
       "nom": "toile",
       "palette": "vet1",
-      "matiere": "prop--toile-ecrue"
+      "matiere": "prop--drap-terne"
     },
     {
       "nom": "corde",
@@ -25,7 +25,7 @@
     }
   ],
   "glb": {
-    "sha256": "2a0d62b09f49d15dbaefe7b02693c31c1a45b5fe61d2527325fa6f8aa21169ac",
-    "octets": 76576
+    "sha256": "39ee0cbc71da9f8477db52944fe9619ed3c35d912b93f47f9ebf455fe10b1289",
+    "octets": 76580
   }
 }

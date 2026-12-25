@@ -1,6 +1,10 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { decalerLeStatut, ecartDAccueil, tirerLaReactionAuStatut } from './social';
+import {
+  decalerLeStatut,
+  reactionAuStatutDe,
+  ecartDAccueil,
+} from './social';
 import { modificateursDeStatut } from './skills';
 import { auStatut } from './auStatut.testkit';
 import { montantAffiche, type Combatant } from './types';
@@ -8,7 +12,6 @@ import type { Status } from './money';
 import type { MondeEnLecture } from './factions';
 import { createHero } from './character';
 import { applyOps } from './ops';
-import { deSelonLaPlage, desEnSuite } from './dice.testkit';
 import { conditionCtx, evalCondition } from './flowCore';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -38,6 +41,13 @@ describe('statusCharmMod — inter-Échelon (RAW de base, LDB 08 l.57)', () => {
   it('même Échelon (toutes options off) → 0 même à Standing différent', () => {
     expect(statusCharmMod(S('argent', 5), S('argent', 1))).toBe(0);
     expect(statusCharmMod(S('bronze', 1), S('bronze', 3))).toBe(0);
+  });
+});
+
+describe('statutDouble (ADE3 17 l.19)', () => {
+  it('double la ligne du Statut, bonus comme malus', () => {
+    const double: Combatant = { ...auStatut(S('argent', 3), sansOption), passifsProjetes: [{ op: { op: 'statutDouble' }, src: { category: 'lieuxServices', id: 'domaine' } }] };
+    expect([S('bronze', 1), S('or', 1)].map((face) => duStatut('charme', double, face).mods[0]?.value)).toEqual([20, -20]);
   });
 });
 
@@ -71,22 +81,13 @@ describe('statusCharmMod — mendicité (option social-mendicite-statut, l.63)',
   });
 });
 
-/** LDB 08 l.40-46 : « lancez 1d10 et consultez le tableau suivant : » | 1-2 Braver le Statut | 3-8
- *  Réactions classiques | 9-10 Opinions extrêmes |. */
-describe('tirerLaReactionAuStatut — la table de Réaction au Statut (LDB 08 l.40-46)', () => {
+describe('reactionAuStatutDe — la table de Réaction au Statut (LDB 08 l.40-46)', () => {
   it.each([
     [1, 'braver-le-statut'], [2, 'braver-le-statut'],
     [3, 'reactions-classiques'], [8, 'reactions-classiques'],
     [9, 'opinions-extremes'], [10, 'opinions-extremes'],
   ] as const)('face %i → %s', (face, issue) => {
-    expect(tirerLaReactionAuStatut(desEnSuite([face]), sansOption)).toBe(issue);
-  });
-
-  it('le tirage se fait au dé que porte la table', () => {
-    const cat = catalogueDeTest({ 'reaction-au-statut.json': { ...sansOption['reaction-au-statut.json']!, die: { n: 1, sides: 4 } } });
-    const plages: [number, number][] = [];
-    tirerLaReactionAuStatut(deSelonLaPlage((min, max) => { plages.push([min, max]); return max; }), cat);
-    expect(plages).toEqual([[1, 4]]);
+    expect(reactionAuStatutDe(face, sansOption)).toBe(issue);
   });
 });
 

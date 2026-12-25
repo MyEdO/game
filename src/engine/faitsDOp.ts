@@ -4,7 +4,8 @@ import { MINUTES_PER_DAY } from './clock';
 import type { Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
-import { slBonus } from './formule';
+import { referentDuLancer, resolveFormula, slBonus } from './formule';
+import { paUnParUn } from './armourBypass';
 import { dechirureFractureFicheId, traumaAvecConvalescence, type SequelleNeuve } from './trauma';
 import { bonus, effectiveChar } from './characteristics';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -16,7 +17,7 @@ import { deDeTirageDe } from '../data/schemas/rangees';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/valeurs';
-import { qualityInstance } from '../data/schemas/catalogue/objets';
+import { avecLaQualite, qualityInstance } from '../data/schemas/catalogue/objets';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -165,7 +166,7 @@ export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 
 /** Les ops de l'ENTREPRISE : jouées sur l'Entreprise de chaque héros visé (`entrepriseDuHeros`, `noyau/opsDuMonde.ts`),
  *  inertes dans `applyOps`. ADE3 07 l.27-29 ; ADE3 09 */
 const OPS_DE_L_ENTREPRISE = [
-  'interetMajore', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'creancierChange',
+  'interetMajore', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'bienDeLEntreprise', 'graceDuCulte', 'competenceAuChoix', 'creancierChange',
   'evenementDeLaSorte', 'statutDeSource', 'sourceInventee', 'modDeGain', 'suiteDEvenement', 'suiteLevee', 'faveurRabaissee', 'marquer', 'demarquer',
   'adherer', 'quotaAcquitte', 'mettreAuTravail', 'rivalite',
 ] as const satisfies readonly GameOp['op'][];
@@ -334,6 +335,7 @@ interface ChampsDOp {
   removeShipPoste: 'poste';
   disarm: 'main';
   objetPerdu: 'objet';
+  damageArmour: `pa${number}`;
   poserDesQualites: `cible${number}` | 'enMunitions.nombre';
   grantTrait: `cible${number}`;
   giveTrapping: 'cible' | 'famille' | 'niveau' | 'sort';
@@ -517,7 +519,7 @@ function jouerSurLesObjets(ops: readonly GameOp[], ctx: OpsCtx, objets: ItemInst
       if (!don) objets.length = 0;
       objets.push(itemFromGive({ ...o, trappingId: o.objet?.id, spec: o.objet?.spec, price: undefined }, () => `don-${rang}-${objets.length}`, undefined, ctx.resolveTrapping, undefined, cat));
     } else if (o.op === 'poserDesQualites' && o.qualites && !munitionDesQualites(o, objets[0], ctx.resolveTrapping, cat)) {
-      for (const objet of objets) objet.qualities = [...objet.qualities, ...o.qualites.map(qualityInstance).filter((q) => !qualiteSuperflue(objet, q, cat))];
+      for (const objet of objets) objet.qualities = o.qualites.map(qualityInstance).filter((q) => !qualiteSuperflue(objet, q, cat)).reduce((base, q) => avecLaQualite(base, q, cat), objet.qualities);
     } else if (o.op === 'rollTable') {
       for (const { champ, rolled, rangee } of desDuTirage(o, ctx, (c) => ctx.des?.get(cleDeDe(rang, c)), objets)) {
         if (rangee) jouerSurLesObjets(rangee.ops, { ...ctx, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)) }, objets);
@@ -586,6 +588,14 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   disarm: (_o, target, ctx): DeDeclare<ChampsDOp['disarm']>[] => {
     if (ctx.armeVisee || mainDuBras(ctx.location) || armeDeLaMain(target, 'main') === armeDeLaMain(target, 'secondaire')) return [];
     return [{ champ: 'main', spec: { n: 1, sides: MAINS.length }, libelle: t('op.desarmement.deMain') }];
+  },
+  // HEPG 42 l.35
+  damageArmour: (o, target, ctx) => {
+    if (o.auHasard === undefined) return [];
+    const cat = catalogueDu(ctx);
+    const portes = paUnParUn(target, cat).length;
+    const n = Math.min(portes, resolveFormula(o.auHasard, referentDuLancer(ctx.caster ?? target, target, cat), undefined, undefined, undefined, undefined, undefined, ctx, cat));
+    return Array.from({ length: n }, (_, i) => ({ champ: `pa${i}` as const, spec: { n: 1, sides: portes - i }, libelle: t('op.paDetruit.de') })).filter(({ spec }) => spec.sides > 1);
   },
   // CRB 047 l.69
   objetPerdu: (o, target, ctx) => {
@@ -843,6 +853,7 @@ export function opDemandeUnDe(op: GameOp): boolean {
     case 'wounds': return op.localisationAuHasard !== undefined || op.apFrom === 'jambe' || desDesFormules(op).length > 0;
     case 'reduceDiseaseDays': return op.dice !== undefined;
     case 'objetPerdu': return op.tirage === 'auHasard';
+    case 'damageArmour': return op.auHasard !== undefined;
     case 'deitySkillMod': return op.pick !== 'all';
     case 'effetDurable': return op.mutation !== undefined || desDesFormules(op).length > 0;
     case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || ('enMunitions' in op && enDes(op.enMunitions?.nombre)) || desDesFormules(op).length > 0;

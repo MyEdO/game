@@ -18,6 +18,7 @@ import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { ActivityDef } from '../engine/activities';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { carteAvecLeNoeud, ecrireLaCarte, type PlaceService } from './worldMap';
 import { bienDuHeros, type EtatDesConditions } from './bourseFlow';
 import { subirUnConge } from './conscience';
@@ -33,11 +34,12 @@ export function ecrireLEtablissement(get: Get, set: Set, ref: RefDeLieu, f: (ser
   ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => f(noeud as PlaceService) as typeof noeud));
 }
 
-/** Les marques `marques`, celles de même id, de même Conscience professionnelle, de même attente et recrues ou non réunies en une. PUR. */
+/** Les marques `marques`, celles que seul leur compte distingue réunies en une. PUR. */
+const sansSonCompte = ({ compte: _, ...m }: MarquePosee): Omit<MarquePosee, 'compte'> => m;
 function reunies(marques: readonly MarquePosee[]): MarquePosee[] {
   const sorties: MarquePosee[] = [];
   for (const m of marques) {
-    const i = sorties.findIndex((x) => x.id === m.id && x.conscience === m.conscience && x.attente === m.attente && x.recrue === m.recrue);
+    const i = sorties.findIndex((x) => memeJsonCanonique(sansSonCompte(x), sansSonCompte(m)));
     if (i < 0) sorties.push(m);
     else sorties[i] = { ...sorties[i], compte: (sorties[i].compte ?? 1) + (m.compte ?? 1) };
   }
@@ -149,6 +151,10 @@ export function congedier(get: Get, set: Set, ref: RefDeLieu, poste: string, n: 
   return retirerDesUnites(get, set, ref, pertes, { renvoyesPar: par });
 }
 
+/** Un des gens `m` de l'établissement `ref` s'absente jusqu'à l'interlude suivant ; rend les entrées du journal qui le
+ *  disent. ADE3 09 l.27 */
+export const eloignerUnHomme = (get: Get, set: Set, ref: RefDeLieu, m: MarquePosee): EntreeDuJournal[] => retirerDesUnites(get, set, ref, new Map([[m, 1]]), { absents: true });
+
 /** Un homme du poste `poste` de l'établissement `ref` est mort ; rend les entrées du journal qui le disent. DSLF 060 l.49 */
 export function perdreUnHomme(get: Get, set: Set, ref: RefDeLieu, poste: string): EntreeDuJournal[] {
   const service = etablissementDe(get().worldMap, ref);
@@ -174,7 +180,7 @@ export function demarquer(
   const cat = catalogueDu(get());
   const marques = service.marques ?? [];
   const portees = (o.marques ? o.marques.flatMap((id) => marques.filter((m) => m.id === id)) : marques.filter((m) => declaree(get(), service, m).poste))
-    .filter((m) => (!o.oisifs || !estALOeuvre(service, m, cat)) && (!o.absents || !m.attente));
+    .filter((m) => !o.oisifs || !estALOeuvre(service, m, cat));
   const unites = portees.flatMap((m) => Array.from({ length: m.compte ?? 1 }, () => m));
   let visees = o.n === undefined ? unites : unites.slice(0, Math.max(0, valeurDe(o.n)));
   if (o.auHasard && unites.length) {
@@ -190,7 +196,7 @@ export function demarquer(
     if (o.chance !== undefined && jet === undefined) return { cle, spec: { n: 1, sides: 100 }, libelle: t('op.demarquer.chance.de', { marque: dataLabel(declaree(get(), service, m).label), chance: o.chance }) };
     if (jet === undefined || jet > (o.chance ?? 0)) pertes.set(m, (pertes.get(m) ?? 0) + 1);
   }
-  return retirerDesUnites(get, set, ref, pertes, { ...(o.renvoi ? { renvoyesPar: [heroId] } : {}), ...(o.absents ? { absents: true } : {}) });
+  return retirerDesUnites(get, set, ref, pertes, o.renvoi ? { renvoyesPar: [heroId] } : {});
 }
 
 /** La déclaration de la marque `m` que porte `service`. */

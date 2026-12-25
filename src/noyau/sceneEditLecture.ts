@@ -142,7 +142,7 @@ import { entreesDeStades, entreesNarratives, type CleDeReferenceNarrative } from
 import { humanizeRefus } from './codex/refus';
 import { REFERENCES_NARRATIVES } from '../data/schemas/defs-scenes/registres-narratifs';
 import { SOUS_REFERENCES, type CleDeSousReference } from '../data/schemas/defs-scenes/refs-narratives';
-import { marcheNeuf, offreNeuve, peripetieNeuve, portNeuf } from './worldMapEdit';
+import { marcheNeuf, offreNeuve, peripetieNeuve, portNeuf, siegeNeuf } from './worldMapEdit';
 import {
   emptyWorldMap,
   dansLaRegion,
@@ -1209,6 +1209,9 @@ const portsDuCatalogue = (cat: Catalogue): readonly ChoixDuContexte[] =>
 /** Les offres d'un établissement (`PlaceService.offres`). */
 const OFFRES = ['offres'] as const;
 
+/** Les sièges du gouvernement d'un lieu (`Gouvernement.sieges`). */
+const SIEGES = ['sieges'] as const;
+
 /** Les choix que le contexte de l'établissement `sv` pose au chemin `chemin` de sa donnée : à ses offres absentes, puis au
  *  rang qui suit sa dernière offre, l'offre neuve que ses offres laissent libre (`offreNeuve`), par son identifiant. #5476 */
 function choixDesOffres(sv: PlaceService | undefined, chemin: readonly Segment[]): readonly ChoixDuContexte[] | undefined {
@@ -1221,7 +1224,8 @@ function choixDesOffres(sv: PlaceService | undefined, chemin: readonly Segment[]
 /** Les choix que le contexte du lieu `lieu` pose au chemin `chemin` de sa donnée : au niveau d'un établissement, chaque
  *  niveau que sa sorte déclare (`niveauxDeLaSorte`) ; à son point d'entrée, ceux de sa scène (`entreesDeLaScene`) ; à
  *  son port ou à son marché absent, son profil neuf (`PROFILS_NEUFS_DU_LIEU`), et, au port, chaque port du catalogue
- *  (`portsDuCatalogue`). #3606 ; MyEdO/game#5479 */
+ *  (`portsDuCatalogue`) ; au rang qui suit le dernier siège de son gouvernement, le siège neuf (`siegeNeuf`). #3606 ;
+ *  MyEdO/game#5479 */
 function choixDuLieu(lieu: MapPlace, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const [cle, ...reste] = chemin;
   const service = cle === 'services' && typeof reste[0] === 'number' ? lieu.services?.[reste[0]] : undefined;
@@ -1229,6 +1233,8 @@ function choixDuLieu(lieu: MapPlace, chemin: readonly Segment[], cadre: CadreDuP
     return niveauxDeLaSorte(service, cadre.catalogue).map((_, k) => ({ valeur: k + 1, libelle: t('codex.fiche.niveauN', { n: k + 1 }), refus: null }));
   }
   if (cle === 'services' && typeof reste[0] === 'number') return choixDesOffres(service, reste.slice(1));
+  const sieges = lieu.gouvernement?.sieges ?? [];
+  if (cle === 'gouvernement' && auRangNeuf(reste, SIEGES, sieges.length)) return poseNeuf(siegeNeuf(sieges));
   if (reste.length) return undefined;
   if (cle === 'entry') return entreesDeLaScene(lieu.scene.id, cadre);
   if ((cle !== 'port' && cle !== 'market') || lieu[cle] !== undefined) return undefined;

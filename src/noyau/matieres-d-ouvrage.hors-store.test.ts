@@ -18,7 +18,16 @@ import type { Combatant } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { reglageDuChoixDeFenetre, refusDuChoix } from './choixDeFenetre';
-import { depecer, outiller, piecesDe, pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';
+import {
+  depecer,
+  outiller,
+  piecesDe,
+  pratiquer,
+  tirerSansEffet,
+  ouvrageDe,
+  approcherLesOuvrages,
+  expertDeTest,
+} from './interlude.testkit';
 
 const ARTISANAT = 'craft';
 const TREMPE = 'trempe-au-sang-de-dragon';
@@ -53,7 +62,7 @@ function offertes(banc: Banc, ouvrage: string): string[] {
 }
 /** L'objet né de l'ouvrage engagé, achevé d'un dernier Test. */
 function achever(banc: Banc, ouvrage: string) {
-  banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, craft: { ...h.craft!, drDone: h.craft!.drTarget - 1 } })) }));
+  approcherLesOuvrages(banc);
   pratiquer(banc.getState, 'A', ARTISANAT);
   banc.actions.jetLancer('activite');
   banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } }));
@@ -76,7 +85,7 @@ describe('la trempe au sang de dragon (ZI 13 l.808-818, l.855)', () => {
     const [b0, b1, u] = [bourse(sans), bourse(avec), unites(avec)];
     engager(sans, 'arme-simple');
     engager(avec, 'arme-simple', TREMPE);
-    expect(heros(avec).craft!.drTarget).toBe(heros(sans).craft!.drTarget);
+    expect(ouvrageDe(heros(avec))!.cible).toBe(ouvrageDe(heros(sans))!.cible);
     expect([(b1 - bourse(avec)) - (b0 - bourse(sans)), u - unites(avec)]).toEqual([(20 * 240) / 4, 1]);
     const epee = achever(avec, 'arme-simple');
     const nue = achever(sans, 'arme-simple');
@@ -90,7 +99,7 @@ describe('la trempe au sang de dragon (ZI 13 l.808-818, l.855)', () => {
     const banc = interludeApres(['griffon']);
     engager(banc, 'zweihander', TREMPE);
     const { motif, unites: n } = refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, 'A') as { motif: string; unites: number };
-    expect([motif, n, heros(banc).craft]).toEqual(['composantManquant', entreeDe('trappings', 'zweihander', banc.getState().catalogue)!.enc, undefined]);
+    expect([motif, n, ouvrageDe(heros(banc))]).toEqual(['composantManquant', entreeDe('trappings', 'zweihander', banc.getState().catalogue)!.enc, undefined]);
   });
 
   it('changer d’ouvrage la retire du brouillon', () => {

@@ -25,6 +25,7 @@ import {
   type JetDeTest,
   type Cible,
   type ModulateurDesJets,
+  isDoubleRoll,
 } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
 import { ecrireActeur } from './monde/combatants';
@@ -36,6 +37,7 @@ import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import { handleConditionGained, handleWoundsLost } from './combat/triggeredTest';
 import { interrompreParUnePerte } from './combatFlow';
+import { rateSurDouble } from '../engine/magic';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
 import { estUneDefense, gacherLaVisee } from './visee';
@@ -90,7 +92,7 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: usage.reussite.sl };
   const { cible: cibleM, q, echec } = apportsDuPorteur(s, { ...jet, teste }, c, usage ? avecSource(cible, usage.levee) : cible);
   const changee = cibleM === cible ? {} : { cible: cibleM };
-  if (echec) return { roll, dr: 0, solde: 0, echec: true, ...changee };
+  if (echec || (c && isDoubleRoll(roll) && rateSurDouble(c, jet, s.catalogue))) return { roll, dr: 0, solde: 0, echec: true, ...changee };
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
   if (!m) return cibleM === cible ? undefined : { roll, dr: 0, solde: 0, ...changee };
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
