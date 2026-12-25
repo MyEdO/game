@@ -1227,13 +1227,12 @@ function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
  * (via les helpers ci-dessous), filtré par type d'op. Gating UNIFORME par `kind` (table `PASSIVE_CANCELLERS`) :
  *  - séquelle : `kind` dérivé du type d'op (`traumaOpKind`) ;
  *  - sort (ActiveEffect) : kind `magique` (expire, non annulable).
- * `domaine` : celui du lancement jugé, que prend un objet lié sans Domaine nommé (`argumentDeLObjet`).
+ * `domaine` : celui du lancement jugé, que prend un objet lié sans Domaine nommé (`argumentDeLObjet`). `etats` : ceux de ses États qui comptent.
  * Le charMod de SORT reste lu par effectiveChar (e.characteristic/e.bonus) → non émis ici (pas de double comptage).
  */
-export const passiveMods = (c: Combatant, cat: Catalogue = catalogueDuProcessus(), domaine?: string): PassiveMod[] => collecterLesPassifs(c, c.conditions ?? [], cat, domaine);
-
-/** Les passifs de `c`, ceux de ses États bornés à `etats`. */
-function collecterLesPassifs(c: Combatant, etats: readonly Combatant['conditions'][number][], cat: Catalogue, domaine?: string): PassiveMod[] {
+export function passiveMods(
+  c: Combatant, cat: Catalogue = catalogueDuProcessus(), domaine?: string, etats: readonly Combatant['conditions'][number][] = c.conditions ?? [],
+): PassiveMod[] {
   const out: PassiveMod[] = [];
   out.push(...traumaPassiveMods(c, cat));
   // LDB 20 l.157-159 ; LDB 18 l.340, l.342
@@ -1342,7 +1341,7 @@ export const passifsSubis = (c: Combatant, cat: Catalogue): PassiveMod[] => [...
 
 /** Les passifs qui taisent ou changent les afflictions de `c` : tous ceux qu'il subit, hors de ses États, dont la pénalité dépend
  *  elle-même de ses afflictions (`pionsIgnores`). DPG 21 l.187 */
-export const passifsHorsDesEtats = (c: Combatant, cat: Catalogue): PassiveMod[] => [...collecterLesPassifs(c, [], cat), ...(c.passifsProjetes ?? [])];
+export const passifsHorsDesEtats = (c: Combatant, cat: Catalogue): PassiveMod[] => [...passiveMods(c, cat, undefined, []), ...(c.passifsProjetes ?? [])];
 
 /** Les ops `nom` des passifs de `c` (`passifsAvecLesTraits`). */
 export const opsDuPorteur = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): Extract<OpPassive, { op: N }>[] =>
