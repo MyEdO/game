@@ -41,13 +41,14 @@ export function payeurHumain(s: Partie, porteurId: string | null | undefined): C
 /** Le payeur humain de l'étape `st` : celui qui a déjà payé, sinon celui du jet figé qui lui fait face, sinon celui de son acteur. */
 export function payeurDeLEtape(s: Partie, st: CascadeStep): string | null {
   const hote = st.jet === 'defense' ? s.pendingDefense : st.jet === 'desengagement' ? s.pendingDisengage : null;
-  const enFace = st.jet === 'defense' ? s.pendingDefense?.attackerId : st.jet === 'desengagement' ? s.pendingDisengage?.foeId : st.participants ? undefined : st.meta?.opposed?.attackerId;
+  const enFace = st.jet === 'defense' ? s.pendingDefense?.attackerId : st.jet === 'desengagement' ? s.pendingDisengage?.foeId : st.meta?.opposed?.attackerId;
   return st.relanceImposee ?? hote?.relanceImposee ?? payeurHumain(s, enFace)?.id ?? payeurHumain(s, st.actorId)?.id ?? null;
 }
 
 /** Ceux dont un geste sur la rangée `pid` de `flux` peut faire relancer le jet, l'adversaire figé d'abord. */
 function porteursDuFlux(s: Partie, flux: FlowKey, pid: string | undefined): (string | undefined)[] {
   const w: FlowVerbs = FLOW_VERBS[flux];
+  if (flux === 'cascadeEnBande') return [s.pendingCascade?.participants[s.pendingCascade.cursor]?.meta?.opposed?.attackerId, pid];
   if (w.kind === 'multi' && w.pidIsActor) return [pid];
   if (w.kind === 'multi') {
     const st = flux === 'testEtendu' ? undefined : s.pendingCascade?.participants.find((x) => x.id === pid);

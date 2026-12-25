@@ -75,7 +75,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 09 l.40)', (_coeur, cata
     expect(ouverts()).toEqual(attendus);
     const p = previewAttack(banc.getState, cavalier, cible('S'));
     expect(p.blocked).toBe('horsDuTirEnSelle');
-    expect(refusDeLApercu(p)).toMatchObject({ motif: 'horsDuTirEnSelle' });
+    expect(refusDeLApercu(p, cible('S'))).toMatchObject({ motif: 'horsDuTirEnSelle' });
     expect(resolveAttack(banc.getState, cavalier, cible('S'), arme)).toBeNull();
   });
 

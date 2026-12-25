@@ -1280,6 +1280,8 @@ export interface PendingBladeTrap {
 export interface PendingDefense {
   attackerId: string; // ennemi
   defenderId: string; // héros
+  /** Celle que visait un tir sans défense ; `defenderId` est celle qu'il a touchée s'il a dévié (`PendingAttack.victimId`). LDB 14 l.116 */
+  viseeId?: string;
   weapon: Weapon; // arme active de l'attaquant, figée
   location: HitLocation | null; // visée par l'IA (absente tant qu'aucune localisation choisie → null)
   atk: TestResult; // jet d'attaque figé (rollMeleeAttacker)

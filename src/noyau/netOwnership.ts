@@ -627,7 +627,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
     }
     const etape = etapeCourante(s);
     const payeur = etape && payeurDeLEtape(s, etape);
-    if (payeur && !depenseDuPorteur(verbe) && (w.kind === 'mono' ? etape.jet === flux : !w.pidIsActor || rangeeDuGeste(verbe, args) === etape.actorId)) {
+    if (payeur && !depenseDuPorteur(verbe) && (w.kind === 'mono' ? etape.jet === flux : !w.pidIsActor || (etape.actorId !== undefined && rangeeDuGeste(verbe, args) === etape.actorId))) {
       return seatInfluences(s, seat, etape.actorId && tenuParUnHumain(s, etape.actorId) ? etape.actorId : payeur);
     }
     if (w.kind === 'mono') return routeJet(w.jetOwner, depenseDuPorteur(verbe)).rule(s, seat, args);
@@ -635,8 +635,8 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
     if (!w.pidIsActor || estVerbeDeFenetre(verbe)) return null;
     const rangee = rangeeDuGeste(verbe, args);
     if (rangee === undefined && rangeeFacultative(flux, verbe)) return true;
-    const tiers = verbe === 'lancer' && !tenuParUnHumain(s, rangee) ? payeurHumain(s, rangee) : null;
-    return tiers ? seatInfluences(s, seat, tiers.id) : seatOwns(s, seat, rangee);
+    const tiers = verbe === 'lancer' && !tenuParUnHumain(s, rangee) ? payeurHumain(s, rangee)?.id ?? (flux === 'cascadeEnBande' ? payeur : null) : null;
+    return tiers ? seatInfluences(s, seat, tiers) : seatOwns(s, seat, rangee);
   },
   sujets: null,
 });

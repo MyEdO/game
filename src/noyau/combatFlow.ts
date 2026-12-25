@@ -2030,9 +2030,9 @@ function visibiliteDeLAttaque(get: Get<JeuAvecCatalogue>, weapon: Weapon, distan
 /** Environnement d'attaque (LdV/couvert/météo/mouvement/tir-mêlée/surnombre/monture) — SOURCE UNIQUE
  *  des modificateurs positionnels/scéniques, partagée par la RÉSOLUTION (`resolveAttack`) ET l'APERÇU
  *  (`previewAttack`), pour que l'aperçu affiche EXACTEMENT ce que le jet appliquera (R4). Pur (lit l'état).
- *  `blocked` = la cause qui empêche le tir (pas de Ligne de Vue, le temps, ou le côté que la monture ne laisse pas), `null` s'il part ; `inMelee` (les engagés de la cible, tireur compris, quand le tir est dans la
+ *  `blocked` = la cause qui empêche le tir (la cible hors d'atteinte de tout coup, pas de Ligne de Vue, le temps, ou le côté que la monture ne laisse pas), `null` s'il part ; `inMelee` (les engagés de la cible, tireur compris, quand le tir est dans la
  *  mêlée, vide sinon), `crowd`/`cm` servent à la résolution (tir dévié, « Tirer dans le tas ») — l'aperçu n'utilise que `env`/`blocked`. */
-export interface AttackEnv { env: LigneDeModificateur[]; blocked: null | 'ligneDeVue' | 'temps' | 'horsDuTirEnSelle'; inMelee: Combatant[]; crowd: Combatant[]; cm: LigneDeModificateur | null; flankRear?: boolean; }
+export interface AttackEnv { env: LigneDeModificateur[]; blocked: null | 'ligneDeVue' | 'temps' | 'horsDuTirEnSelle' | 'cibleInattaquable'; inMelee: Combatant[]; crowd: Combatant[]; cm: LigneDeModificateur | null; flankRear?: boolean; }
 export function attackEnv(
   get: Get<JeuAvecCatalogue>,
   attacker: Combatant,
@@ -2043,7 +2043,8 @@ export function attackEnv(
   const s = get();
   const scene = s.scene!;
   const cat = catalogueDu(s);
-  if (tempsSuspendu(target) || !apercoit(attacker, target, cat, 'adversaire')) return { env: [], blocked: 'ligneDeVue', inMelee: [], crowd: [], cm: null };
+  if (tempsSuspendu(target)) return { env: [], blocked: 'cibleInattaquable', inMelee: [], crowd: [], cm: null };
+  if (!apercoit(attacker, target, cat, 'adversaire')) return { env: [], blocked: 'ligneDeVue', inMelee: [], crowd: [], cm: null };
   // Environnement composé sur le combat où l'attaquant est DÉJÀ à sa case d'attaque (Charge/rejoindre) ; hors
   // bataille (série d'attaques subies, `serieSubie`), aucune file de combat.
   const enBataille = s.battle && withAttackerAt(s.battle, attacker);
@@ -2236,8 +2237,9 @@ export function feinteDuCoupEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): Re
   return arme.type === 'melee' ? feinteOfferte(battle, attaquant, cible, cat) : undefined;
 }
 
-/** Ce que dit au joueur la cause `blocked` d'`attackEnv` qui empêche le tir de `arme`. */
-function refusDuTir(blocked: NonNullable<AttackEnv['blocked']>, arme: Weapon): RaisonDuRefus {
+/** Ce que dit au joueur la cause `blocked` d'`attackEnv` qui empêche le coup de `arme` sur `cible`. */
+function refusDuTir(blocked: NonNullable<AttackEnv['blocked']>, arme: Weapon, cible: Combatant): RaisonDuRefus {
+  if (blocked === 'cibleInattaquable') return { motif: blocked, qui: nomDe(cible) };
   if (blocked === 'ligneDeVue') return { motif: 'ligneDeVueMasquee' };
   return { motif: blocked === 'temps' ? 'tirEmpecheParLeTemps' : blocked, arme: dataLabel(arme.label) };
 }
@@ -2246,9 +2248,11 @@ function refusDuTir(blocked: NonNullable<AttackEnv['blocked']>, arme: Weapon): R
 function refusDuJetNul(get: Get<JeuAvecCatalogue>, attacker: Combatant, target: Combatant, arme: Weapon, tirImmobile?: boolean): RaisonDuRefus {
   const detourne = refusDuDetourne(get, attacker, target);
   if (detourne) return detourne;
+  const { blocked } = attackEnv(get, attacker, target, arme, { tirImmobile });
+  if (blocked === 'cibleInattaquable') return refusDuTir(blocked, arme, target);
   if (arme.type !== 'distance') return { motif: 'meleeOutOfRange' };
   if (banRangedActive(get().battle)) return { motif: 'armesADistanceBannies', arme: dataLabel(arme.label) };
-  return refusDuTir(attackEnv(get, attacker, target, arme, { tirImmobile }).blocked ?? 'ligneDeVue', arme);
+  return refusDuTir(blocked ?? 'ligneDeVue', arme, target);
 }
 
 /** Le coup dont la suite est `suite` est-il gratuit ou supplémentaire : une gratuite qui rend l'Action, un maillon du
@@ -2373,7 +2377,7 @@ function defenseAutoDuTir(get: Get, target: Combatant, best: ReturnType<typeof b
   return best && { ...best, defenseEnv: lignesDeDefense };
 }
 
-/** 2ᵉ attaque du Maniement de deux armes, au jet d'attaquant IMPOSÉ `jet` (`PendingDualStrike.jet`) ; un
+/** Une attaque au jet d'attaquant IMPOSÉ `jet` : la 2ᵉ du Maniement de deux armes (`PendingDualStrike.jet`), un tir relancé ; un
  *  défenseur SURFACÉ (#998) oppose sa défense dans SA fenêtre (`openSurfacedDefense` au chemin piloté,
  *  `maybeOpenDefense` à celui de la machine) ; `victim` : l'allié touché par un tir dévié (`tirDevieDansLaMelee`).
  *  LDB 10 l.767-773 ; LDB 14 l.78 ; LDB 14 l.116 ; LDB 16 l.113 ; LDB 16 l.125 */
@@ -2527,10 +2531,10 @@ export function previewAttack(
   };
 }
 
-/** Ce qui empêche le jet de l'aperçu `p` : la cause d'`attackEnv` (Ligne de Vue, temps), puis la portée ; `null` s'il se
+/** Ce qui empêche le jet de l'aperçu `p` sur `cible` : la cause d'`attackEnv` (cible hors d'atteinte, Ligne de Vue, temps), puis la portée ; `null` s'il se
  *  jette. Lu par `attackPlan` et la fenêtre d'attaque (`fenetreDAttaque.bloque`). */
-export function refusDeLApercu(p: Pick<AttackPreview, 'blocked' | 'inRange' | 'weapon'>): RaisonDuRefus | null {
-  if (p.blocked) return refusDuTir(p.blocked, p.weapon);
+export function refusDeLApercu(p: Pick<AttackPreview, 'blocked' | 'inRange' | 'weapon'>, cible: Combatant): RaisonDuRefus | null {
+  if (p.blocked) return refusDuTir(p.blocked, p.weapon, cible);
   return p.inRange ? null : { motif: 'cibleHorsDePortee' };
 }
 
@@ -3530,7 +3534,7 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
   const decisive = (opts?.weaponUid ? active.weapons.find((w) => w.uid === opts.weaponUid) : undefined)
     ?? assertAttackWeapon(active.weapons, false, cat);
   if (!opts?.forceMelee && decisive.type === 'distance') {
-    const refus = refusDeLApercu(previewAttack(get, active, target, undefined, { weaponUid: opts?.weaponUid }));
+    const refus = refusDeLApercu(previewAttack(get, active, target, undefined, { weaponUid: opts?.weaponUid }), target);
     return refus ? { kind: 'bloque', reason: refus } : { kind: 'attaque' };
   }
   // Mêlée hors d'Allonge :
@@ -6728,23 +6732,24 @@ function jetFige(detail: RollBreakdown, cat: Catalogue): { atk: TestResult; atkC
 }
 
 /** Le coup `r` de `attacker` sur `target`, jeté sans Défense réactive, montré dans la fenêtre de Défense, son issue posée, quand un
- *  siège humain peut en faire relancer l'attaque (`payeurHumain`). Un tir dévié n'en ouvre pas, ni un résultat choisi
- *  (`cible-sans-defense`). Rend `true` quand la fenêtre s'ouvre. LDB 48 l.197 ; LDB 14 l.116 */
+ *  siège humain peut en faire relancer l'attaque (`payeurHumain`) ; un tir dévié s'y montre sur la victime (`PendingDefense.viseeId`).
+ *  Un résultat choisi (`cible-sans-defense`) n'en ouvre pas. Rend `true` quand la fenêtre s'ouvre. LDB 48 l.197 ; LDB 14 l.116 */
 function ouvrirLaRelanceDuCoup(get: Get, set: SetFn, attacker: Combatant, target: Combatant, r: NonNullable<ReturnType<typeof resolveAttack>>, suite: SuiteDeCoup): boolean {
   const { catalogue: cat } = get();
   const { res, weapon } = r;
   const { attackerDetail: ad, defenderDetail: dd } = res;
-  if (!ad || r.victim || !payeurHumain(get(), attacker.id) || (cannotDefend(target, cat) && !!entreeDe('regles', 'cible-sans-defense', cat)?.resultatChoisi)) return false;
+  const touchee = r.victim ?? target;
+  if (!ad || !payeurHumain(get(), attacker.id) || (cannotDefend(target, cat) && !!entreeDe('regles', 'cible-sans-defense', cat)?.resultatChoisi)) return false;
   set({
     pendingDefense: {
-      attackerId: attacker.id, defenderId: target.id, weapon, location: null, ...jetFige(ad, cat), env: attackEnv(get, attacker, target, weapon).env, defenseEnv: r.defenseEnv,
+      attackerId: attacker.id, defenderId: touchee.id, ...(weapon.type === 'distance' && !dd ? { viseeId: target.id } : {}), weapon, location: null, ...jetFige(ad, cat), env: attackEnv(get, attacker, target, weapon).env, defenseEnv: r.defenseEnv,
       ...(res.dmgProxy ? { dmgProxy: res.dmgProxy } : {}), ...(res.critLocation ? { critLocation: res.critLocation } : {}),
       ...(weapon.type === 'distance' ? { distanceTiles: distanceDeLAttaque(get(), attacker, target, weapon, cat) } : {}),
       mode: dd?.mode ?? 'parade', ...(res.parryWeapon?.uid ? { parryWeaponUid: res.parryWeapon.uid } : {}),
       def: dd ? hydrateAttackTR(dd, cat) : null, result: res, suite: { mode: 'machine', coup: suite },
     },
   });
-  return openDefenseCascade(get, set, target);
+  return openDefenseCascade(get, set, touchee);
 }
 
 /** Ouvre la fenêtre de défense réactive quand rien ne la ferme (`verdictDeDefenseReactive` — le pilote de
@@ -7440,11 +7445,13 @@ function frapperDeLaSecondeParLaMachine(get: Get, set: SetFn, attacker: Combatan
   const ctx = { combattants: s.battle?.combatants ?? [], scene: s.scene, resolveTrapping };
   const esperance = (t: Combatant): number => degatsDeLaFrappe(ctx, attacker, t, off, off.type === 'distance' ? { dist: distanceDeLAttaque(s, attacker, t, off, get().catalogue) } : undefined, true);
   const cible = cibles.reduce((m, t) => (esperance(t) > esperance(m) ? t : m));
-  const { res, weapon, victim } = resolveDualSecond(get, attacker, cible, off, jet);
+  const r = resolveDualSecond(get, attacker, cible, off, jet);
+  const { res, weapon, victim } = r;
   // Le reste de l'après-coup de la 1ʳᵉ frappe (restitution, gratuites « à la touche ») suit la 2ᵉ.
   const suite: SuiteDeCoup = { deferAttackerAdvantage: true, enchainement: { mode: 'apresCoup', queue: premiere }, secondeFrappe: true };
   // Un tir dévié n'oppose personne (LDB 14 l.116).
   if (!victim && maybeOpenDefense(get, set, attacker, cible, weapon, suite, undefined, res)) return true;
+  if (ouvrirLaRelanceDuCoup(get, set, attacker, cible, r, suite)) return true;
   return applyAttackResult(get, set, attacker, victim ?? cible, weapon, res, { suite }) === MAIN_RENDUE;
 }
 
@@ -9400,7 +9407,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   resoudreLeSortDeZone(get, set, pc, caster, spell, res, inZone, pose);
 }
 
-/** Les combattants de `pool` que la ZdE `forme` de `spell` vise sur `cases`. LDB 47 l.28 */
+/** Les combattants de `pool` que la ZdE `forme` de `spell` vise sur `cases`. LDB 47 l.28 ; ADE3 47 l.57 */
 function occupantsVises(
   scene: Scene | null, pool: readonly Combatant[], caster: Combatant, spell: SortJoue, forme: FormeDeZdE, cases: readonly PartDeZone[], choixDeCibles: string | undefined, ctx: { now?: number; sl: number; resistance?: number; centreDeZone: Pt }, cat: Catalogue, lieu?: ReturnType<typeof faitsDuLieu>,
 ): Combatant[] {
@@ -9414,7 +9421,7 @@ function occupantsVises(
   // LDB 85 l.302 / LDB 10 l.1026). C'est ce filtre qui CONSTITUE la zone : chaque candidat est donc sa zone.
   const affected = (c: Combatant): boolean =>
     affects == null || evalCondition(affects, combatConditionCtx(c, { caster, now: ctx.now, centreDeZone: ctx.centreDeZone, issue: issueDeMarge(spellSLFor(sousLaResistance(ctx, [c], spell, cat).res.sl, c, undefined, cat, auDomaineDuLancement(caster, spell, cat))), catalogue: cat }, lieu), cat);
-  return pool.filter((c) => (c.dead ? viseLesMorts(spell) : !isOutOfAction(c, cat)) && !(caster.pos && auDepartDeLaLigne(forme, caster.pos, c)) && casesCouvrent(cases, c, scene, cat) && (!excludesCaster || c.id !== caster.id) && affected(c));
+  return pool.filter((c) => !tempsSuspendu(c) && (c.dead ? viseLesMorts(spell) : !isOutOfAction(c, cat)) && !(caster.pos && auDepartDeLaLigne(forme, caster.pos, c)) && casesCouvrent(cases, c, scene, cat) && (!excludesCaster || c.id !== caster.id) && affected(c));
 }
 
 /** La pose d'une ZdE : sa visée et, quand sa forme est chiffrée, ses cases (`casesDeLaZdE`). */

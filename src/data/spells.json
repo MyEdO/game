@@ -3737,8 +3737,29 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Sommeil : Elle reste inconsciente pour la durée du Sort, bien que les bruits forts, le fait de la déplacer ou de la bousculer la réveille instantanément."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onStartled",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "removeCondition",
+                            "id": {
+                              "id": "inconscient"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -3805,8 +3826,29 @@
                     }
                   },
                   {
-                    "op": "narrative",
-                    "text": "They remain unconscious for the duration, although loud noises or being moved or jostled will awaken them instantly."
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onStartled",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "removeCondition",
+                                "id": {
+                                  "id": "inconscient"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -46916,7 +46958,13 @@
     "cn": 90,
     "range": null,
     "target": null,
-    "duration": null,
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "days"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -46983,7 +47031,13 @@
     "cn": 85,
     "range": null,
     "target": null,
-    "duration": null,
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "days"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -47050,7 +47104,13 @@
     "cn": 85,
     "range": null,
     "target": null,
-    "duration": null,
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "days"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -47264,7 +47324,13 @@
     "cn": 40,
     "range": null,
     "target": null,
-    "duration": null,
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "days"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -56736,6 +56802,31 @@
                   "unlessCondition": {
                     "id": "a-terre"
                   }
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onStartled",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "removeCondition",
+                              "id": {
+                                "id": "inconscient"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }

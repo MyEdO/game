@@ -4,6 +4,8 @@
  * LDB 42 l.136, l.173 ; LDB 43 l.20, l.162, l.186, l.307 ; PDTC 35 l.51 ; AA 06 l.495 ; VDM 13 l.185-191 ;
  * LDB 15 l.84 ; CRB 037 l.45 ; LDB 40 l.19 ; LDB 46 l.119
  */
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
@@ -161,6 +163,16 @@ describe('Crevasse : la chute (VDM 04 l.339)', () => {
   });
   it('l’Échec fait tomber de 3 mètres, à Terre, et la crevasse se refermera sur la victime', () => {
     expect(tomber(99)).toEqual({ perdues: 3 * 3 + 5 - 3, aTerre: true, broyee: true });
+  });
+  it('celui dont le temps est suspendu n’est pas pris dans la zone (ADE3 47 l.57)', () => {
+    const chuter = (suspendu: boolean) => {
+      const combat = auCombat({ id: 'c', x: 3 });
+      if (suspendu) applyOps(combat.qui('c'), [{ op: 'tempsSuspendu' }], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, defaultDurationRounds: 9 });
+      lancer(combat, 'puits-de-tarnus', 'c');
+      jouer(combat, { testDeclenche: 99 });
+      return [perdues(combat, 'c') > 0, stacks(combat.qui('c'), 'a-terre') > 0];
+    };
+    expect([chuter(false), chuter(true)]).toEqual([[true, true], [false, false]]);
   });
   it('l’Échec Minime l’accroche au bord ; la réussite l’épargne', () => {
     const indemne = { perdues: 0, aTerre: false, broyee: false };

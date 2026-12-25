@@ -42,7 +42,9 @@ import type {
   PendingCastOpposition,
   OppositionParticipant,
   PendingCascade,
+  CascadeRoll,
   CascadeStep,
+  CascadeStepMeta,
   BatchParticipant,
 } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
@@ -92,6 +94,7 @@ import {
   lancerLAttaque,
   lancerLIncantation,
   renoncerALIncantation,
+  resolveDualSecond,
   resoudreLAttaqueEnAttente,
   attackWeaponOf,
   firedWeapon,
@@ -339,6 +342,21 @@ export function coupSansOpposition(s: Pick<Jeu, 'scene' | 'battle' | 'facing' | 
 const rejeter = (jet: JetDeTest, t: JetPose & Pick<TestResult, 'base'>, cat: Catalogue): TestResult =>
   relancer(() => jeterLeTest(jet, cibleDe({ ...t, drDAvantage: undefined }), battleRng(), t.base, undefined, cat));
 
+/** Ce que devient l'étape `st` quand son jet figé (`meta.opposed.aT`) se rejette : son `meta`, et la lecture d'un jet de défenseur
+ *  contre lui ; `null` sans jet figé. LDB 48 l.197 ; LDB 12 l.160 */
+function rejeterLeJetFige(s: Partial<CatalogueDeLaPartie>, st: Pick<CascadeStep, 'meta'>): { meta: CascadeStepMeta; relire: (r: CascadeRoll, target: number, base?: number) => CascadeRoll } | null {
+  const opp = st.meta?.opposed;
+  if (!opp?.attackerId || !opp.test) return null;
+  const { attackerId: porteur, test: teste } = opp;
+  const cat = catalogueDu(s);
+  const aT = rejeter({ porteur, teste }, opp.aT, cat);
+  const selonLeJeteur = opp.selonLeJeteur && Object.fromEntries(Object.entries(opp.selonLeJeteur).map(([jeteur, t]) =>
+    [jeteur, relireContre({ ...t, roll: aT.roll, deNaturel: aT.deNaturel }, cibleDe({ ...t, drDAvantage: undefined }), t.base ?? t.target, cat)]));
+  const meta = { ...st.meta, opposed: { ...opp, aT, ...(selonLeJeteur ? { selonLeJeteur } : {}) } };
+  const face = stepOpposedFreeze({ meta })!;
+  return { meta, relire: (r, target, base) => opposedCascadeRoll(hydrateTR({ ...r, base }), face, target, base) };
+}
+
 /** Le coup de l'attaque figée de `p` contre `defender`, qu'aucune défense n'oppose : le jet tel qu'il est tombé. LDB 14 l.40 ;
  *  LDB 16 l.113 */
 export function coupNonOppose(s: Pick<Jeu, 'scene' | 'battle' | 'facing' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, attacker: Combatant, defender: Combatant, p: PendingDefense): AttackResult {
@@ -346,6 +364,20 @@ export function coupNonOppose(s: Pick<Jeu, 'scene' | 'battle' | 'facing' | 'camp
   const portee = p.weapon.type === 'distance' ? porteeDuCoup(s, attacker, p, p.weapon, cat) : 'melee';
   const res = rederivePassiveAttack(attacker, defender, p.weapon, p.atk, p.weapon.type === 'distance' ? 'distance' : 'melee', { fige: p.critLocation, deFace: vientDeFace(s, attacker, defender), catalogue: cat }, p.location ?? undefined, !!p.withhold, p.atkCompo, p.dmgProxy);
   return res.hit && tueDOffice(defender, portee, cat) ? { ...res, autoKill: true } : res;
+}
+
+/** Le tir de `p`, qu'aucune défense n'oppose, rejeté sur `visee`, qu'il visait : il la touche, la manque ou dévie de nouveau.
+ *  LDB 48 l.197 ; LDB 14 l.116 */
+function rejeterLeTir(get: Get, p: PendingDefense, attacker: Combatant, visee: Combatant): Partial<PendingDefense> {
+  const { catalogue: cat } = get();
+  const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, p.weapon, 'distance', { cat }), attaque: { mode: 'distance', contre: visee.id } };
+  const { res, victim, defenseEnv: lignes } = relancer(() =>
+    resolveDualSecond(get, attacker, visee, p.weapon, jeterLeD100(jet, cibleDe(p.atk), battleRng(), cat)));
+  const { attackerDetail: ad, defenderDetail: dd } = res;
+  return {
+    defenderId: (victim ?? visee).id, atk: ad ? hydrateAttackTR(ad, cat) : p.atk, atkCompo: frozenDifficulty(ad), defenseEnv: lignes, result: res,
+    critLocation: res.critLocation, def: dd ? hydrateAttackTR(dd, cat) : null,
+  };
 }
 
 /** La portée du tir de `attaquant` à l'arme `arme`, à la distance figée par `p`. CRB 036 l.183 */
@@ -1200,7 +1232,7 @@ export const FLOWS = paresseux({
       return { def, result: finishDefenseResult(s, attacker, actor, p, def) };
     },
     outcome: (p) => testOutcome(p.def),
-    jetEnFace: (s, p) => {
+    jetEnFace: (s, p, _p, get) => {
       const cat = catalogueDu(s);
       const [att, def] = [porteurParId(s, p.attackerId), porteurParId(s, p.defenderId)];
       return {
@@ -1208,6 +1240,8 @@ export const FLOWS = paresseux({
         fermeture: attaquantForce(p) ? 'jetImpose' : p.suite.mode === 'pilotee' && p.suite.pa.rerolled ? 'dejaRelance' : null,
         rejeter: () => {
           if (!att || !def) return null;
+          const visee = p.viseeId ? porteurParId(s, p.viseeId) : undefined;
+          if (visee) return rejeterLeTir(get, p, att, visee);
           const mode = p.weapon.type === 'distance' ? 'distance' : 'melee';
           const suite: PendingDefense = { ...p, atk: rejeter({ porteur: att.id, teste: attackTestOf(att, p.weapon, mode, { cat }), attaque: { mode, contre: def.id } }, p.atk, cat) };
           const result = p.def ? finishDefenseResult(s, att, def, suite, p.def) : p.result ? coupNonOppose(s, att, def, suite) : null;
@@ -1566,20 +1600,13 @@ export const FLOWS = paresseux({
     outcome: (st) => (stepOpposedFreeze(st) ? cleanRollOutcome(st.result) : testOutcome(issueEntiere(st))),
     perdu: (st) => estJete(st.result) && (!st.result.success || !!st.result.statuQuo),
     jetEnFace: (s, st) => {
-      const opp = st.meta?.opposed;
-      const id = opp?.attackerId;
-      const { test: teste } = opp ?? {};
-      if (!opp || !id || !teste) return null;
+      const porteur = st.meta?.opposed?.test && st.meta.opposed.attackerId;
+      if (!porteur) return null;
       return {
-        porteur: id, fermeture: null,
+        porteur, fermeture: null,
         rejeter: () => {
-          const cat = catalogueDu(s);
-          const aT = rejeter({ porteur: id, teste }, opp.aT, cat);
-          const selonLeJeteur = opp.selonLeJeteur && Object.fromEntries(Object.entries(opp.selonLeJeteur).map(([jeteur, t]) =>
-            [jeteur, relireContre({ ...t, roll: aT.roll, deNaturel: aT.deNaturel }, cibleDe({ ...t, drDAvantage: undefined }), t.base ?? t.target, cat)]));
-          const meta = { ...st.meta, opposed: { ...opp, aT, ...(selonLeJeteur ? { selonLeJeteur } : {}) } };
-          const face = stepOpposedFreeze({ meta });
-          return { meta, ...(face && estJete(st.result) ? { result: opposedCascadeRoll(hydrateTR({ ...st.result, base: st.base }), face, st.target!, st.base) } : {}) };
+          const neuf = rejeterLeJetFige(s, st);
+          return neuf && { meta: neuf.meta, ...(estJete(st.result) ? { result: neuf.relire(st.result, st.target!, st.base) } : {}) };
         },
       };
     },
@@ -1899,6 +1926,20 @@ export const FLOWS = paresseux({
     },
     rolled: (r) => !!r.result,
     actor: (s, r) => porteurParId(s, r.id),
+    // Un seul jet figé fait face à toutes les rangées : rejeté, il les relit toutes. LDB 13 l.67
+    jetEnFace: (s, _r, p) => {
+      const st = p.participants[p.cursor];
+      const porteur = st?.meta?.opposed?.test && st.meta.opposed.attackerId;
+      if (!porteur) return null;
+      return {
+        porteur, fermeture: st.relanceImposee ? 'dejaRelance' : null,
+        rejeterPourTous: (payeur) => {
+          const neuf = rejeterLeJetFige(s, st);
+          const relues = neuf && st.participants!.map((r) => (estJete(r.result) ? { ...r, result: neuf.relire(r.result, r.target, r.base) } : r));
+          return relues && { participants: p.participants.map((x) => (x === st ? { ...st, meta: neuf.meta, participants: relues, relanceImposee: payeur } : x)) };
+        },
+      };
+    },
     // Une bande met en jeu les mêmes règles qu'une étape seule, et chaque rangée les joue POUR ELLE :
     // Résilience (`forced`) et issue décidée (`deciderLIssue`, LDB 10 l.1016-1020).
     caps: {

@@ -118,7 +118,8 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
   });
 
   it('un dormeur réveillé par le Projectile : l’incident survit à la fenêtre de Déviation jusqu’à la ligne appliquée (LDB 47 l.277)', () => {
-    const t = mk('heros', 'T', { armour: uniformArmour(4), conditions: [{ id: COND.inconscient, value: 1, roundsLeft: 6 }] as never });
+    const t = mk('heros', 'T', { armour: uniformArmour(4), conditions: [{ id: COND.inconscient, value: 1, roundsLeft: 6 }] as never,
+      activeEffects: [{ label: 'Sommeil', bonus: 0, duration: { scale: 'rounds', left: 6 }, effects: [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: COND.inconscient }, value: 1 }] } } }] }] as never });
     setBattle([mage('ennemi', 'e-mage'), t]);
     castMissile(live('e-mage'), t, missileSpell({ bypass: 'all' }), { critical: true });
     const tiree = tireLaSeverite();

@@ -363,7 +363,7 @@ function malDuDieu(caster: Combatant, cible: Combatant, spell: SpellData, ctx: O
   if (!riders.length) return 0;
   const durable = !!spell.duration && spell.duration.kind !== 'instant';
   const cc = { ...combatConditionCtx(cible, { caster, catalogue: cat }, ctx.lieu), sortEnJeu: { durable, protecteur: spell.protection === true } };
-  return riders.flatMap((e) => spellOpsVisees(reecrireFlow(e.flow, brancheOuverte(cc, cat)), 'target')).reduce((n, op) => n + opValue(op, caster, cible, ctx), 0);
+  return riders.flatMap(({ flow }: { flow: FlowDeSort }) => spellOpsVisees(reecrireFlow(flow, brancheOuverte(cc, cat)), 'target')).reduce((n, op) => n + opValue(op, caster, cible, ctx), 0);
 }
 
 /**
@@ -427,6 +427,9 @@ export function soinPerdu(ops: readonly GameOp[], subject: Combatant, cat: Catal
   return Math.max(0, rendues - missingWounds(subject));
 }
 
+/** La valeur d'une op dont rien ici ne mesure l'effet. */
+const FORFAIT_D_OP = 2;
+
 /** Σ EV de la meilleure arme de `c` contre `foe` (réutilise `expectedDamage`). 0 sans arme. */
 export function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): number {
   const target = foe ?? GENERIC_DUMMY(cat);
@@ -462,6 +465,14 @@ function marginalBuff(subject: Combatant, op: GameOp, ctx: OpEvalCtx, cat: Catal
   const before = bestAttackEV(subject, ctx.refEnemy, cat);
   const after = bestAttackEV(sousLOp(subject, op, ctx, cat), ctx.refEnemy, cat);
   return ctx.horizon * Math.max(0, after - before);
+}
+
+/** Ce que l'op `op` ôte à l'équipement de `subject`, sur l'horizon : l'attaque qu'il n'a plus contre `caster`, et celle que `caster` y gagne
+ *  sur lui. LDB 48 l.423 ; VDM 05 l.411 */
+function affaiblissement(caster: Combatant, subject: Combatant, op: GameOp, ctx: OpEvalCtx, cat: Catalogue): number {
+  const apres = sousLOp(subject, op, ctx, cat);
+  const perte = (avant: number, reste: number): number => Math.max(0, avant - reste);
+  return ctx.horizon * (perte(bestAttackEV(subject, caster, cat), bestAttackEV(apres, caster, cat)) + perte(bestAttackEV(caster, apres, cat), bestAttackEV(caster, subject, cat)));
 }
 
 const sousLOp = (subject: Combatant, op: GameOp, ctx: OpEvalCtx, cat: Catalogue): Combatant =>
@@ -507,7 +518,7 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
  */
 export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: OpEvalCtx): number {
   const cat = catalogueDu(ctx);
-  return opChiffree(op, caster, subject, ctx) ?? (opIsBeneficial(op, cat) || opIsHostileControl(op, cat) ? 2 : 0);
+  return opChiffree(op, caster, subject, ctx) ?? (opIsBeneficial(op, cat) || opIsHostileControl(op, cat) ? FORFAIT_D_OP : 0);
 }
 
 /** Ce que l'op chiffre d'elle-même (`opValue`) ; `null` pour la longue traîne, dont rien ici ne mesure l'effet. */
@@ -534,7 +545,12 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
     }
     case 'skillMod':
       return op.mod > 0 ? marginalBuff(subject, op, ctx, cat) : Math.abs(op.mod) / 10;
-    case 'augmentWeapon': case 'grantWeapon': case 'grantNaturalWeapon':
+    case 'augmentWeapon':
+      if (opIsHostileControl(op, cat)) return FORFAIT_D_OP + affaiblissement(caster, subject, op, ctx, cat);
+      return marginalBuff(subject, op, ctx, cat);
+    case 'objetPerdu':
+      return op.objet === undefined ? null : FORFAIT_D_OP + affaiblissement(caster, subject, op, ctx, cat);
+    case 'grantWeapon': case 'grantNaturalWeapon':
     case 'gainAdvantage': case 'topUpAdvantage': case 'grantFreeAttack':
       return marginalBuff(subject, op, ctx, cat);
     // MÉTAMORPHOSE — l'attaque de la forme et les Blessures qu'elle ajoute. LDB 48 l.23

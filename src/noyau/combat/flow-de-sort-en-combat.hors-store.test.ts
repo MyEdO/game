@@ -71,7 +71,7 @@ const repeter = (fois: unknown, faire: object) => ({ kind: 'repeter', fois, fair
 const DR = { sl: 'incantation' };
 
 describe('`repeter` : le corps se rejoue sur la même cible', () => {
-  it.each([[-1, 0], [0, 0], [1, 1], [3, 3]])('au DR d’Incantation %i, %i passages', (dr, passages) => {
+  it.each([[-1, 0], [0, 0], [1, 1], [3, 3], [25, 20]])('au DR d’Incantation %i, %i passages', (dr, passages) => {
     const { lanceur, ennemi } = table();
     jouer(lanceur, ennemi, repeter(DR, etat('sonne')), dr);
     expect(pions(ennemi, 'sonne')).toBe(passages);

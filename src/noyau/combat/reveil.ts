@@ -15,14 +15,18 @@ const sursauteDansSonSommeil = (dormeur: Combatant): boolean =>
   sourcesDesEffetsActifs(dormeur).some((s) => s.effects.some((e) => e.trigger === 'onStartled'
     && spellOps(e.flow, 'target').some((o) => o.op === 'removeCondition' && o.id?.id === COND.inconscient)));
 
-/** Réveille `dormeur` de `cause`, puis joue ce que son réveil forcé déclenche (`onReveilDuDormeur`) : une attaque le tire de
- *  tout sommeil ; un bruit ou un contact, du seul sommeil dont un effet dit qu'il sursaute. Rien s'il ne dort pas.
- *  LDB 47 l.277 ; LDB 16 l.113 ; MSRC 04 l.258 */
+/** Une attaque tire-t-elle `dormeur` de son sommeil : un effet qu'il porte dit qu'il sursaute, ou ce que coûte son réveil
+ *  forcé (`onReveilDuDormeur`) ? LDB 47 l.277 ; MSRC 04 l.258 */
+export const uneAttaqueLeReveille = (dormeur: Combatant): boolean => isMagicallyAsleep(dormeur)
+  && (sursauteDansSonSommeil(dormeur) || sourcesDesEffetsActifs(dormeur).some((s) => s.effects.some((e) => e.trigger === 'onReveilDuDormeur')));
+
+/** Réveille `dormeur` de `cause`, puis joue ce que son réveil forcé déclenche (`onReveilDuDormeur`). Rien si son sommeil ne
+ *  cède pas à cette cause. LDB 47 l.277 ; LDB 16 l.113 ; MSRC 04 l.258 */
 export function reveiller(get: Get, set: SetFn, dormeur: Combatant, cause: CauseDeReveil): Applique {
   const lignes: Applique = [];
   if (!isMagicallyAsleep(dormeur)) return lignes;
   const emettre = { get, set, battle: get().battle, self: dormeur, audience: [dormeur], sink: (e: Applique[number]) => lignes.push(e) };
-  if (cause.par === 'attaque') lignes.push(...retirerLEtat(dormeur, COND.inconscient, 1, get().catalogue));
+  if (cause.par === 'attaque') { if (uneAttaqueLeReveille(dormeur)) lignes.push(...retirerLEtat(dormeur, COND.inconscient, 1, get().catalogue)); }
   else if (sursauteDansSonSommeil(dormeur)) emitCombatEvent('onStartled', { ...emettre, triggerCtx: cause.par === 'bruit' ? { startleCause: 'noise' } : {} });
   if (!isMagicallyAsleep(dormeur)) emitCombatEvent('onReveilDuDormeur', { ...emettre, triggerCtx: cause.par === 'attaque' ? { victim: cause.auteur } : {} });
   return lignes;
