@@ -26,6 +26,8 @@ import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffec
 import type { PerilInterruptHandler } from './authorPerils';
 import type { CibleDEtal, EntreeDEtal } from './etalLotFlow';
 import type * as sites from './sites';
+import type * as naissances from './naissances';
+import type * as delegationDuPlan from './delegationDuPlan';
 import type * as engendrer from './engendrer';
 import type * as intrigueFlow from './intrigueFlow';
 import type * as ecritureDeParchemin from './ecritureDeParchemin';
@@ -124,6 +126,8 @@ export interface Departage {
  *  le lecteur du socle reste ouvert (`TablesDuJeu`), ce qu'une fixture de test nomme y entre. */
 export type GenreDEtape =
   | (typeof sites.GENRES_D_ETAPE)[number]
+  | (typeof naissances.GENRES_D_ETAPE)[number]
+  | (typeof delegationDuPlan.GENRES_D_ETAPE)[number]
   | (typeof engendrer.GENRES_D_ETAPE)[number]
   | (typeof intrigueFlow.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
@@ -144,6 +148,7 @@ export type GenreDEtape =
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
+  | (typeof partyFlow.GENRES_D_ETAPE)[number]
   | (typeof rollSeam.GENRES_D_ETAPE)[number]
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
   | (typeof innFlow.GENRES_D_ETAPE)[number]

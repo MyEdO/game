@@ -5,7 +5,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
-import { richesseDuPretire } from '../data/pregens';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import type { PregenDef } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -29,6 +28,7 @@ import { brouillonComplet, engage } from './creation/engagement.testkit';
 import { draftWealth, newDraft } from './creation/brouillon';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
 import type { RaisonDuRefus } from '../engine/journal';
+import { draineEtapes } from './cascade.testkit';
 import { nomDe } from '../engine/nom';
 
 let banc: Banc;
@@ -62,7 +62,8 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     banc.getState().recruterLeHeros({ pretire: def.id });
     const s = banc.getState();
     expect(s.party.map((h) => [h.id, h.label])).toEqual([[idDuPretire(def.id), def.label]]);
-    expect(toBrass(bourseOf(s.party[0]))).toBe(toBrass(richesseDuPretire(def, makeRNG(31))));
+    draineEtapes(banc.getState, 20);
+    expect(toBrass(bourseOf(banc.getState().party[0]))).toBe(rollDice({ n: 4, sides: 10 }, makeRNG(31)));
   });
 
   it('pretiresOfferts : chaque pré-tiré de la donnée, son nom, son espèce, sa carrière, et le refus de son recrutement', () => {
@@ -72,6 +73,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     const offre = (def: EntreeVivante<PregenDef>, refus: RaisonDuRefus | null) => ({ id: def.id, nom: def.label, espece: findSpeciesById(def.species.id)!.label, carriere: careerLabelFor({ career: 'herboriste', appearance: { sex: def.sex } }), recrutement: { type: 'recruterLeHeros', args: [{ pretire: def.id }] }, refus });
     expect(pretiresOfferts(banc.getState())).toEqual([offre(PRETIRE_DE_TEST, null), offre(autre, null)]);
     banc.getState().recruterLeHeros({ pretire: PRETIRE_DE_TEST.id });
+    draineEtapes(banc.getState, 20);
     expect(pretiresOfferts(banc.getState()), 'le pré-tiré au groupe se refuse, du verdict du verbe').toEqual([
       offre(PRETIRE_DE_TEST, { motif: 'partyDuplicate', qui: nomDe(PRETIRE_DE_TEST) }), offre(autre, null),
     ]);
@@ -94,23 +96,13 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     expect(battleRng().int(1, 1_000_000), 'le RNG du jeu reste à sa graine : le remplacement ne tire rien').toBe(temoin.int(1, 1_000_000));
   });
 
-  it('recruterLeHeros : une possession de pré-tiré imprimée à quantité aux dés se tire au RNG du jeu, avant la Richesse', () => {
-    poserLesPretires([AUX_DES]);
-    banc.recomposerSurLaBase();
-    seedBattleRng(31);
-    banc.getState().recruterLeHeros({ pretire: AUX_DES.id });
-    const temoin = makeRNG(31);
-    const attendu = rollDice({ n: 1, sides: 10 }, temoin);
-    expect(banc.getState().party[0].items!.filter((i) => i.trappingId === 'chiffons')).toHaveLength(attendu);
-    expect(toBrass(bourseOf(banc.getState().party[0])), 'la Richesse se tire après les possessions').toBe(toBrass(richesseDuPretire(AUX_DES, temoin)));
-  });
-
   it('remplacerLeHeros par un pré-tiré : ses possessions aux dés se tirent aussi', () => {
     poserLesPretires([AUX_DES]);
     banc.recomposerSurLaBase();
     banc.getState().recruterLeHeros(engage('a'));
     seedBattleRng(31);
     banc.getState().remplacerLeHeros('a', { pretire: AUX_DES.id });
+    draineEtapes(banc.getState, 20);
     const attendu = rollDice({ n: 1, sides: 10 }, makeRNG(31));
     expect(banc.getState().party[0].items!.filter((i) => i.trappingId === 'chiffons')).toHaveLength(attendu);
   });

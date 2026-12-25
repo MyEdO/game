@@ -13,6 +13,7 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { poserLeLecteurDeFaction } from '../engine/groups';
 import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 describe('emblème des porteurs (#3155)', () => {
   const taureau = { id: 'taureau-rouge' } as const;
@@ -21,7 +22,7 @@ describe('emblème des porteurs (#3155)', () => {
   it('la fiche conserve l’emblème de l’entité malgré une apparence de preset', () => {
     const ent = jugerSousCatalogue(catalogueDuProcessus(), () => sceneEntitySchema.parse({ id: 'e', kind: 'personnage', presetId: 'p', pos: { x: 1, y: 1 }, appearance: { embleme: taureau } }));
     const preset = { id: 'p', label: 'P', base: { id: 'humain' }, profil: {}, apparence: jugerSousCatalogue(catalogueDuProcessus(), () => entityAppearanceSchema.parse({ sex: 'F', embleme: crane })) };
-    const ficheDeLue = (lue: ReturnType<typeof sceneEntitySchema.parse>) => ficheDEntite({ id: lue.id, kind: lue.kind, pos: lue.pos, presetId: lue.presetId, appearance: lue.appearance }, () => preset);
+    const ficheDeLue = (lue: ReturnType<typeof sceneEntitySchema.parse>) => ficheDEntite({ id: lue.id, kind: lue.kind, pos: lue.pos, presetId: lue.presetId, appearance: lue.appearance }, () => preset, sourceDeLaGraine);
     const fiche = ficheDeLue(ent);
     expect(emblemeDe(fiche)).toEqual(taureau);
     expect(fiche.appearanceOverride?.sex).toBe('F');

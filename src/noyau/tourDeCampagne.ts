@@ -121,7 +121,7 @@ import {
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { toBrass, type Money } from '../engine/money';
 import { walkFlow } from '../engine/flowCore';
-import { libelleDuTeste, monoStep, openSequence } from './rollSeam';
+import { dieStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
 import { etapeDeMarcheForcee } from './restFlow';
 import { nightBands } from './nightBands';
 import { touchActors } from './combatOrParty';
@@ -141,7 +141,7 @@ import {
   sequenceEnAttente,
   montantAuSoldeDeLObjectif,
 } from './combatEffects';
-import { issueOpposee, jouerPourLIA } from './cascade';
+import { issueOpposee, jouerPourLIA, runCascadeImmediate } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
 import { laisserLesSedentaires } from './gages';
 import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from './lieuFlow';
@@ -166,7 +166,7 @@ import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER, type Cloture, type Suite } from './pendings';
 import { listeEt, t } from '../i18n';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { fluxDerive, makeRNG, tirerUn } from '../engine/dice';
+import { fluxDerive, makeRNG } from '../engine/dice';
 import { cleDuNoeud, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import { forceLEnceinte, machinesDe, puissanceDesMachines } from './monde/machinesDeSiege';
@@ -1828,16 +1828,33 @@ function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'facti
   return choisi?.lieu;
 }
 
-/** Un lieu au hasard, au flux dérivé de l'état du tirage (`fluxDerive`), où se cache un recherché : l'un de ceux dont le tableau d'annonces le plus proche (`tableauLePlusProche`)
- *  est celui du lieu `entour`, sans lui l'un de ceux qui en ont un ; `undefined` sans tel lieu. DSLF 104 l.7 ;
- *  MyEdO/game#7467 (maison) */
-function cachette(s: Jeu & CatalogueDeLaPartie, entour: IdDeLieu | undefined): IdDeLieu | undefined {
+/** Les lieux où peut se cacher un recherché : ceux dont le tableau d'annonces le plus proche (`tableauLePlusProche`)
+ *  est celui du lieu `entour`, sans lui ceux qui en ont un. DSLF 104 l.7 ; MyEdO/game#7467 (maison) */
+function cachettes(s: Jeu & CatalogueDeLaPartie, entour: IdDeLieu | undefined): IdDeLieu[] {
   const tableauDe = (lieu: IdDeLieu) => tableauLePlusProche(s, { lieu })?.lieu;
   const tableau = entour && tableauDe(entour);
-  return tirerUn((s.worldMap?.places ?? []).map((p) => p.id).filter((l) => {
+  return (s.worldMap?.places ?? []).map((p) => p.id).filter((l) => {
     const sien = tableauDe(l);
     return sien !== undefined && (entour === undefined || sien === tableau);
-  }), fluxDerive(battleRng().graine(), 'cachette', s.compagnies.length));
+  });
+}
+
+/** Le genre du dé de la cachette d'une levée. MyEdO/game#7467 */
+const CACHETTE = 'cacherLaLevee';
+
+/** Tire parmi `lieux` la cachette de la première compagnie de `levee`, au 1dN du monde, sa face au flux de l'état du
+ *  tirage (`sourceDeLaGraine`) : l'étape s'arrête au siège du monde quand il fixe ses dés (`attendUnVraiChoix`), et son applier
+ *  reprend la levée ; son tirage n'est dit que loin du groupe (`rowSurface: 'tirages'`). MyEdO/game#7467 ; #7589 */
+function tirerLaCachette(get: Get, set: Set, levee: Extract<Cloture, { verbe: 'leverDesCompagnies' }>, lieux: readonly IdDeLieu[]): void {
+  const rang = get().compagnies.length;
+  const label = t('tour.cachette');
+  const spec = { n: 1, sides: lieux.length };
+  const etape = garanti(dieStep({
+    id: idDansLaSequence(get, `${CACHETTE}-${levee.faction}-${rang}`), kind: CACHETTE, label, icon: 'navigation/des', worldOwner: true,
+    spec, forcedRoll: sourceDeLaGraine([battleRng().graine(), 'cachette', rang].join(':'))(spec, label),
+    meta: { leveeCachee: [levee], differeLaSuite: true },
+  }), levee.faction, 'dé de la cachette');
+  runCascadeImmediate(get, set, [etape], { title: label, purpose: 'sequence', rowSurface: 'tirages', arret: 'vraisChoix' });
 }
 
 /** Les levées échues à la clôture du tour : pour chaque faction du réglage (`ReglageDuTour.levees`), dans leur ordre,
@@ -1852,15 +1869,19 @@ function leveesEchues({ gameTime, tourDeCampagne, reglageDuTour, catalogue }: Je
 
 /** Lève `nombre` compagnies de la faction `faction` à sa levée du réglage (`ReglageDuTour.levees`), l'une après l'autre,
  *  chacune sous son plafond (les compagnies de la faction) et à son lieu (`lieuDeLaLevee`, `poserUneCompagnie`), son fait
- *  `levee` au journal ; cachée (`LeveeDeFaction.cachee`), à une cachette (`cachette`, à l'entour de `entour`), sans fait. Les
+ *  `levee` au journal ; cachée (`LeveeDeFaction.cachee`), à une cachette (`cachettes`, à l'entour de `entour`) que tire son
+ *  dé (`tirerLaCachette`), `lieu` une fois tirée, sans fait. Les
  *  ops `puis` de la levée se jouent sur son premier membre (`jouerLesOpsDuTour`), et les suivantes sont confiées à leur suite.
  *  Rien sans levée ni lieu. Ses recrues se tirent par la porte (`engagerLEffectifDeDepart`). MyEdO/game#5959 ; #6118 ; #7009 ;
  *  MyEdO/game#7467 */
-function leverDesCompagnies(get: Get, set: Set, { faction, nombre, entour }: Omit<Extract<Cloture, { verbe: 'leverDesCompagnies' }>, 'verbe'>): void {
+function leverDesCompagnies(get: Get, set: Set, demande: Extract<Cloture, { verbe: 'leverDesCompagnies' }>): void {
+  const { faction, nombre, entour } = demande;
   const s = get();
   const levee = s.reglageDuTour?.levees?.[faction];
   if (nombre <= 0 || !levee || leveeAuPlafond(s, faction)) return;
-  const lieu = levee.cachee ? cachette(s, entour) : lieuDeLaLevee(s, faction, s.profilsDeCompagnie[levee.profil].effectif);
+  const lieux = levee.cachee ? cachettes(s, entour) : [];
+  if (demande.lieu === undefined && lieux.length > 1) return tirerLaCachette(get, set, demande, lieux);
+  const lieu = demande.lieu ?? (levee.cachee ? lieux[0] : lieuDeLaLevee(s, faction, s.profilsDeCompagnie[levee.profil].effectif));
   if (lieu === undefined) return;
   const id = poserUneCompagnie(get, set, levee.label, levee.profil, faction, lieu);
   if (levee.cachee) set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, cachee: true })) }));
@@ -2563,7 +2584,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer', 'solde', 'traque', 'embuscade', 'opsDuTour'] as const;
+export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer', 'solde', 'traque', 'embuscade', 'opsDuTour', CACHETTE] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -2622,6 +2643,11 @@ export const TABLES = {
       poserLesRencontres(get, set, [{ route, minute: get().gameTime, camps: garanti(campsDe(get(), [bande, proie].map((id) => garanti(compagnieParId(get(), id), id, 'compagnie de l’embuscade')), () => true), route, 'camps de l’embuscade') }])),
     /** Les ops d'un héros au tour (`jouerLesOpsDuTour`). MyEdO/game#7420 */
     opsDuTour: (get, set, step) => appliquerLesOpsDuTour(get, set, step),
+    /** La levée de l'étape reprend à la cachette de rang tombé (`tirerLaCachette`). MyEdO/game#7467 ; #7589 */
+    [CACHETTE]: (get, set, step) => {
+      const [levee] = garanti(step.meta?.leveeCachee, step.id, 'levée à cacher');
+      leverDesCompagnies(get, set, { ...levee, lieu: cachettes(get(), levee.entour)[garanti(step.de?.result, step.id, 'dé tombé').total - 1] });
+    },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** La clôture du tour après ses bras de fer (`cloreApresLesBrasDeFer`) et sa justice (`jugerLeTour`) — verbe de

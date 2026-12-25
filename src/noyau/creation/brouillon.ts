@@ -39,7 +39,11 @@ import {
   richesseAuxFaces,
   type TirageDeRichesse,
   type JetsDuPhysique,
+  desDuTrait,
+  seLanceUnAUn,
+  TRAITS_CHIFFRES,
   traitsDuPhysique,
+  valeurDuJet,
   rangeeDuSigneAuJet,
   signeAuJet,
   pettySpellQuotaFor,
@@ -222,12 +226,15 @@ export interface CreatorDraft
   entrepriseDeDepart?: EntrepriseDeDepart;
   /** Le total naturel des dés de chaque dotation (`desDesDotations`), sous son adresse. LDB 05 l.552 */
   jetsDesDotations?: Record<AdresseDeCreation, number>;
+  /** Les dés du plan de carrière qui porte le héros engagé au-delà de sa création (`jetsDuPlan`) : le porteur dont le plan
+   *  tire les flux, et le total naturel de chaque jet, par sa clé. #7589 */
+  desDuPlan?: { porteur: string; faces: Readonly<Record<string, number>> };
   // 6) Détails
   /** La race de la banque où le nom se tire et le rang tombé dans chacun de ses réservoirs (`banqueDeNoms`), dans leur
    *  ordre (`avecLesRangsDuNom`) : absent avant le geste. LDB 05 l.590-633 */
   jetsDuNom?: { race: string; rangs: readonly number[] };
-  /** Le total naturel des dés de chaque trait du physique tombé (`avecLeJetDuPhysique`) : absent avant le geste.
-   *  LDB 05 l.701-768 */
+  /** Le jet de chaque trait du physique tombé (`avecLeJetDuPhysique`) : absent avant le geste, qui pose une liste vide à un
+   *  trait chiffré lancé un à un (`physiqueATirer`). LDB 05 l.701-768 */
   jetsDuPhysique?: Partial<JetsDuPhysique>;
   label: string;
   /** La Motivation choisie, id de `motivations.json`, vide tant qu'aucune ne l'est. LDB 05 l.431-443 */
@@ -616,6 +623,7 @@ export function withCareer(d: CreatorDraft, id: string): CreatorDraft {
     charAdvancesAlloc: {},
     trappingChoices: {},
     jetsDesDotations: undefined,
+    desDuPlan: undefined,
   };
 }
 
@@ -1326,19 +1334,19 @@ export function nomATirer(d: CreatorDraft, emprunt = false, cat: Catalogue = cat
   return race && banqueDeNoms(race, d.apparence.sex, cat) ? avecLesRangsDuNom(d, race, [], cat) : d;
 }
 
-/** Les jets du physique de l'espèce du brouillon `d`, dans leur ordre, chacun son trait et ses dés : l'âge, la taille, les
- *  yeux (autant que le document de sa race en tire), les cheveux ; aucun sans espèce. L'âge d'une option prise se tire à ses
- *  dés, ou se saisit sans jet. LDB 05 l.701-768 ; HEPG 20 l.21-26 ; DPG 19 l.99 */
+/** Les jets du physique de l'espèce du brouillon `d`, dans leur ordre, chacun son trait et ses dés (`desDuTrait`, au jet
+ *  déjà tombé) : l'âge, la taille, les yeux, les cheveux ; aucun sans espèce. L'âge d'une option prise se tire à ses dés, ou se
+ *  saisit sans jet. LDB 05 l.701-768 ; HEPG 20 l.21-26 ; DPG 19 l.99 */
 export function desDuPhysique(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { trait: keyof JetsDuPhysique; de: DiceSpec }[] {
   const race = draftSpecies(d, cat)?.refChar;
   if (!race) return [];
-  const yeux = Array.from({ length: documentDeRace(race, cat).eyes.tirages }, () => 'eyes' as const);
   const age = ageDesOptions(prisesDuBrouillon(d, cat));
-  return (['age', 'height', ...yeux, 'hair'] as const).filter((trait) => trait !== 'age' || !age || age.de)
-    .map((trait) => ({ trait, de: (trait === 'age' && age?.de) || traitsDuPhysique[trait].de(race, cat) }));
+  return (['age', 'height', 'eyes', 'hair'] as const).flatMap((trait) =>
+    (trait === 'age' && age ? (age.de ? [age.de] : []) : desDuTrait(trait, race, d.jetsDuPhysique?.[trait], cat)).map((de) => ({ trait, de })));
 }
 /** Le brouillon `d` au jet `jet` du trait `trait` de son physique, que le trait lit (`traitsDuPhysique`) ; un jet des yeux
- *  s'ajoute aux précédents. LDB 05 l.701-768 */
+ *  s'ajoute aux précédents, la face d'un trait chiffré lancé un à un aussi : il se lit à son dernier dé (`valeurDuJet`).
+ *  LDB 05 l.701-768 */
 export function avecLeJetDuPhysique(d: CreatorDraft, trait: keyof JetsDuPhysique, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const race = garanti(draftSpecies(d, cat), d.speciesId, 'espèce du physique').refChar;
   if (trait === 'eyes') {
@@ -1346,8 +1354,11 @@ export function avecLeJetDuPhysique(d: CreatorDraft, trait: keyof JetsDuPhysique
     const [premiere, seconde] = eyes.map((j) => traitsDuPhysique.eyes.lire(race, j, cat));
     return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, eyes } }, { eyes: seconde ? [premiere, seconde] : [premiere] });
   }
+  if (trait === 'hair') return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, hair: jet } }, { hair: traitsDuPhysique.hair.lire(race, jet, cat) });
+  const avant = d.jetsDuPhysique?.[trait];
+  const tombe = typeof avant === 'object' ? [...avant, jet] : jet;
   const age = trait === 'age' ? ageDesOptions(prisesDuBrouillon(d, cat)) : undefined;
-  return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, [trait]: jet } }, { [trait]: age ? ageAuJet(age, jet) : traitsDuPhysique[trait].lire(race, jet, cat) });
+  return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, [trait]: tombe } }, { [trait]: age ? ageAuJet(age, jet) : valeurDuJet(trait, race, tombe, cat) });
 }
 /** L'âge `age` saisi dans la plage de l'option prise qui en exige un ; hors d'elle, ou sans option, le brouillon est INCHANGÉ. Son
  *  jet s'efface. HEPG 20 l.21-26 ; DPG 19 l.99 */
@@ -1357,12 +1368,16 @@ export function withAge(d: CreatorDraft, age: number, cat: Catalogue = catalogue
   const { age: _jet, ...jets } = d.jetsDuPhysique ?? {};
   return withEtatCivil({ ...d, ...(d.jetsDuPhysique && { jetsDuPhysique: jets }) }, { age });
 }
-/** Le brouillon `d` au physique à tirer : ses jets s'effacent, un trait sans dé se lit aussitôt ; sans espèce, le brouillon
- *  est INCHANGÉ. LDB 05 l.701-768 */
+/** Le brouillon `d` au physique à tirer : ses jets s'effacent, un trait sans dé se lit aussitôt, un trait chiffré que sa
+ *  règle lance un à un sous la procédure du brouillon (`seLanceUnAUn`) attend ses faces dans une liste, qu'un changement
+ *  de règle ne défait pas, sauf l'âge d'une option prise ; sans espèce, le brouillon est INCHANGÉ. LDB 05 l.701-768 */
 export function physiqueATirer(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const des = desDuPhysique(d, cat);
-  if (!des.length) return d;
-  return des.filter(({ de }) => de.n === 0).reduce<CreatorDraft>((b, { trait }) => avecLeJetDuPhysique(b, trait, 0, cat), { ...d, jetsDuPhysique: undefined });
+  const race = draftSpecies(d, cat)?.refChar;
+  if (!race) return d;
+  const ageDOption = ageDesOptions(prisesDuBrouillon(d, cat));
+  const unAUn = TRAITS_CHIFFRES.filter((trait) => (trait !== 'age' || !ageDOption) && seLanceUnAUn(trait, race, d.procedure, cat));
+  const vide = { ...d, jetsDuPhysique: unAUn.length ? tableTotale(unAUn, () => []) : undefined };
+  return desDuPhysique(vide, cat).filter(({ de }) => de.n === 0).reduce<CreatorDraft>((b, { trait }) => avecLeJetDuPhysique(b, trait, 0, cat), vide);
 }
 
 export type StepId = 'species' | 'variante' | 'career' | 'options' | 'chars' | 'star' | 'skills' | 'trappings' | 'details' | 'presentation';

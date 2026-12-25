@@ -129,7 +129,16 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { DiceSpec } from '../engine/dice';
-import { rollDice } from '../engine/dice';
+import {
+  hashSeed,
+  makeRNG,
+  plageNaturelle,
+  roll,
+  type FluxDeDes,
+  type SourceDeDes,
+  rollDice,
+} from '../engine/dice';
+import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
 import { battleRng } from './battleRng';
 import { PSY, sansPeurLabel } from '../engine/psychology';
 import type { MenaceId } from '../engine/menace';
@@ -2192,3 +2201,58 @@ export function pushDisplay(set: Set, spec: Declaree<DisplaySpec>): void {
 export function pushHost(get: Get, set: Set, spec: Declaree<HostSpec>): void {
   pushStep(set, (index) => hostStep(get, declare(spec, index)), 'combat');
 }
+
+/** Un jet demandé à une source de dés : sa clé (`cleDeDe`, son rang dans son flux et le flux), son flux, son dé entier, ce
+ *  qu'il décide, et la face naturelle que la graine lui donne. #7589 */
+export interface JetDeSource extends Pick<DemandeDe, 'cle' | 'spec' | 'libelle'> {
+  flux: string;
+  graine: number;
+}
+
+/** Une source de dés demandée sans dé (`sourceSansDe`). */
+export class DeSansPorte extends Error {
+  constructor(readonly flux: string, readonly quoi: string) {
+    super(`[seam] dé demandé sans porte : ${quoi} (flux « ${flux} ») (#7589)`);
+    this.name = 'DeSansPorte';
+  }
+}
+
+/** Frappe la source dont `jeter` rend la face de chaque jet. Le flux d'une clé se sème sur elle (`hashSeed`), et chaque jet
+ *  l'avance, sa face posée ou non ; un dé d'un seul résultat ne se demande pas. */
+function frapperUneSource(jeter: (jet: JetDeSource) => number): SourceDeDes {
+  const source = (cleDuFlux: string): FluxDeDes => {
+    const rng = makeRNG(hashSeed(cleDuFlux));
+    let rang = 0;
+    const flux = (spec: DiceSpec, libelle: PlayerText): number => {
+      const jet: JetDeSource = { cle: cleDeDe(rang++, cleDuFlux), flux: cleDuFlux, spec, libelle, graine: roll(spec.n, spec.sides, rng) };
+      const { min, max } = plageNaturelle(spec);
+      return min === max ? min : jeter(jet);
+    };
+    const parmi = <T>(liste: readonly T[], libelle: PlayerText): T | undefined => (liste.length ? liste[flux({ n: 1, sides: liste.length }, libelle) - 1] : undefined);
+    return Object.assign(flux, { parmi });
+  };
+  // eslint-disable-next-line murs/marques -- #7589 : l'unique cast de la marque, frapper une source de dés EST le corps de métier de la porte (cf. JSDoc de `SourceDeDes`).
+  return source as SourceDeDes;
+}
+
+/** La source aux faces de la graine, les mêmes à chaque lecture : la fiche d'une entité de scène, la face d'avance d'un dé
+ *  de naissance, l'aperçu d'un plan ou d'un brouillon avant ses dés. */
+export const sourceDeLaGraine: SourceDeDes = frapperUneSource((jet) => jet.graine);
+
+/** La source aux faces tombées `faces`, le total naturel de chaque jet par sa clé, la graine pour les autres et pour une
+ *  face que son dé ne rend pas ; `jets` : les jets qu'elle a demandés, chacun une fois, à son dernier dé, dans l'ordre ;
+ *  `tombe` : sa face est de `faces`. */
+export function sourceAuxFaces(faces: ReadonlyMap<string, number>): { des: SourceDeDes; jets: () => (JetDeSource & { tombe: boolean })[] } {
+  const demandes = new Map<string, JetDeSource & { tombe: boolean }>();
+  const des = frapperUneSource((jet) => {
+    const face = faces.get(jet.cle);
+    const { min, max } = plageNaturelle(jet.spec);
+    const tombe = face !== undefined && Number.isInteger(face) && face >= min && face <= max;
+    demandes.set(jet.cle, { ...jet, tombe });
+    return tombe ? face : jet.graine;
+  });
+  return { des, jets: () => [...demandes.values()] };
+}
+
+/** La source sans dé : lève `DeSansPorte` au premier dé demandé. */
+export const sourceSansDe: SourceDeDes = frapperUneSource((jet) => { throw new DeSansPorte(jet.flux, jet.libelle); });

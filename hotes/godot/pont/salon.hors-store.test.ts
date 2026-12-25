@@ -195,7 +195,7 @@ describe('S3 — aucune levée du réseau hors appel ne se perd', () => {
 
     ws.receive(intentionDuSiege1('recruterLeHeros', [{ pretire: 'harbull-piedvelu' }]));
     await vi.advanceTimersByTimeAsync(0);
-    expect(textesDuJournal(suiteDe(appel('nouvelles')).journal)).toEqual([expect.stringContaining('Harbull')]);
+    expect(suiteDe(appel('nouvelles')).vue.zones['groupe.heros'].map((e) => e.nom)).toEqual([expect.stringContaining('Harbull')]);
     expect(refusEnvoyes(ws)).toEqual([[1, t('refus.jetFerme.horsSiege')]]);
   });
 });
@@ -228,9 +228,10 @@ describe('S4 — `nouvelles`', () => {
     expect(appel('salon', { type: 'affecterLEmplacementAuSiege', args: [1, 1] })).toMatchObject({ ok: true });
     const recrutement = [{ pretire: 'harbull-piedvelu' }];
     ws.receive(intentionDuSiege1('recruterLeHeros', recrutement));
+    ws.receive(intentionDuSiege1('jetLancer', ['cascade']));
     await vi.advanceTimersByTimeAsync(0);
     const vue = suiteDe(appel('regarder', { regard: 'tactique' }));
-    expect(textesDuJournal(vue.journal)).toEqual([expect.stringContaining('Harbull')]);
+    expect(textesDuJournal(vue.journal), 'ses dés joués à son siège, sa Richesse dite').toEqual([expect.stringContaining('Harbull')]);
     expect(refusEnvoyes(ws)).toEqual([]);
     expect(appel('nouvelles')).toEqual(RIEN);
 

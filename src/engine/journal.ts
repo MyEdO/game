@@ -73,6 +73,12 @@ type DetailDeDonnee =
   | { nature: 'prose' }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
+  /** La mutation tirée de la variante d'espèce. LDB 85 l.245 */
+  | { nature: 'mutationTiree'; jet: number }
+  /** Le signe astral tiré. ADE II 03 l.36-63 */
+  | { nature: 'signeTire'; jet: number }
+  /** Le signe (`cible`) tiré à l'ascendant, ou à la demeure céleste `demeure` (id). ADE II 03 l.496, l.514 */
+  | { nature: 'astreTire'; jet: number; demeure?: string }
   /** La Conscience professionnelle (`cible`) tirée de l'employé `nom`. AA 09 l.450-471 */
   | { nature: 'conscienceTiree'; jet: number; nom: PlayerText }
   /** L'employé payé pour l'interlude, nommé par sa carrière (`cible`), ne vient pas travailler. AA 09 l.461 */
@@ -623,7 +629,7 @@ export type RaisonDuRefus =
   | { motif: 'ecartDeTailleImpayable' | 'ecartDeTailleIrremboursable'; objet: NomDeDonnee; cout: Money }
   | { motif: 'contrepartieInsolvable'; compagnie: NomDeDonnee; montant: Money }
   | { motif: 'creationInachevee'; reste: 'race' | 'variante' | 'mutation' | 'carriere' | 'caracteristiques' | 'talents' | 'talentDeCarriere'
-      | 'bourse' | 'nom' | 'age' }
+      | 'bourse' | 'planDeCarriere' | 'nom' | 'age' }
   | { motif: 'carriereSansNiveau1' | 'carriereHorsEspece' | 'reassignationUnique' | 'competenceDEspeceDouble' }
   | { motif: 'dotationsDuNiveauSuivant' | 'augmentationsDeCaracteristiques' | 'bonusDeCaracteristiques' | 'destinEtResilience'
       | 'augmentationsDeCarriere' | 'sortsDeMagieMineure'; n: number; actuel: number }
@@ -902,6 +908,8 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'dePose'; nom: PlayerText | null; des: Pick<DiceSpec, 'n' | 'sides'>; chacunSous?: number; roll: number }
   | { sorte: 'lotDeDes'; libelle: PlayerText; des: readonly { libelle: PlayerText; roll: number; total: number }[] }
   | { sorte: 'usageDeSeance'; nom: PlayerText; source: SourceDUsage }
+  /** Les tirages `entrees` tombés d'office pour bâtir `qui`, `null` tant qu'aucun nom ne l'a désigné. MyEdO/game#7529 */
+  | { sorte: 'tirages'; qui: PlayerText | null; entrees: readonly EntreeDuJournal[] }
   | { sorte: 'testDEquipage'; libelle: PlayerText; dr: number; reussi: boolean }
   | Coup
   | { sorte: 'incantation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLIncantation }

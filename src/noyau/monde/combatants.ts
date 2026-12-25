@@ -203,9 +203,10 @@ export function avecLaBataille(s: Parameters<typeof acteursEnJeu>[0], hors: read
 }
 
 /**
- * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), le groupe,
- * les réservistes suivis (`membreSoumisALEntretien`, MyEdO/game#5302), les PNJ de scène hébergés et, en combat comme
- * hors combat, les bêtes suivies (`betesSuivies`), une bête liée comprise où qu'elle soit.
+ * Le porteur d'un dé, résolu par ID dans TOUT l'univers de jeu : les acteurs en jeu (`acteursEnJeu`), les héros placés
+ * (`placeDuHeros` : groupe, réserve de toute compagnie, geôle), les réservistes suivis d'abord par leur index
+ * (`membreSoumisALEntretien`, MyEdO/game#5302), les PNJ de scène hébergés et, en combat comme hors combat, les bêtes
+ * suivies (`betesSuivies`), une bête liée comprise où qu'elle soit.
  * DISTINCT d'`actorIn`, qui s'en tient aux acteurs en jeu : un héros du
  * groupe resté HORS de la file d'un combat ouvert (allié laissé hors de la file, héros non engagé) y est
  * introuvable, et un porteur introuvable ne se surface pas — son dé se résoudrait d'office alors
@@ -217,15 +218,10 @@ export function avecLaBataille(s: Parameters<typeof acteursEnJeu>[0], hors: read
  * et valeur d'un dé ne peuvent pas répondre depuis deux univers différents.
  */
 export function porteurParId(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
-  return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? membreSoumisALEntretien(s, id)?.heros
-    ?? s.detenus.find((d) => d.heros.id === id)?.heros ?? s.pnjsHeberges?.find((h) => h.fiche.id === id)?.fiche
+  return actorIn(s, id) ?? membreSoumisALEntretien(s, id)?.heros ?? placeDuHeros(s, id)?.heros
+    ?? s.pnjsHeberges?.find((h) => h.fiche.id === id)?.fiche
     ?? betesSuivies(s).find((c) => c.id === id);
 }
-
-/** Le porteur `id` où qu'il soit : `porteurParId`, sinon le héros placé dans la réserve d'une autre compagnie
- *  (`placeDuHeros`). */
-export const porteurOuQuIlSoit = (s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined =>
-  porteurParId(s, id) ?? placeDuHeros(s, id)?.heros;
 
 /** Le propriétaire de la possession `id`, où qu'il soit placé, pour les emplacements de carrière et les sorts que sa bête
  *  tient de lui (`skillSlots`, `verdictApprentissage`) ; sans Compétence ni sort s'il n'a plus de place, `undefined` pour un
@@ -273,7 +269,7 @@ export function autresDuLien(s: Jeu & Partial<CatalogueDeLaPartie>, c: Pick<Comb
   const ids = s.possessions.flatMap((p) =>
     (p.nature === 'bete' && (possession ? p === possession : p.ownerId === c.id && !p.destroyed) && lie(p) ? [possession ? p.ownerId : p.uid] : []));
   return ids.flatMap((id) => {
-    const autre = porteurOuQuIlSoit(s, id);
+    const autre = porteurParId(s, id);
     return autre && !autre.dead ? [autre] : [];
   });
 }

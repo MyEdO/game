@@ -11,7 +11,8 @@ import { adresseDeCreation } from './adresseDeCreation';
 import { cleDeDose, consommableDe, doseDejaPrise, prendreLaDose } from './consumables';
 import { desDuTest } from './dice.testkit';
 import { avecLArgument, type Flow } from './flowCore';
-import { buildInventory, prixListeDeLObjet } from './items';
+import { inventaireTire } from './inventaire.testkit';
+import { prixListeDeLObjet } from './items';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import { emplacementsDeDotation, resolveTrappingChoices, valeursDeLEmplacement } from './trappingChoices';
 
@@ -119,7 +120,7 @@ describe('une Dose par remède de symptôme et par jour (CRB 097 l.37 ; LDB 72 l
 
 describe('trois remèdes au choix en dotation (CRB 018 l.1385)', () => {
   const dotations = entreeDe('careerLevels', 'herboriste-de-test-1', cat5e)!.trappings as TrappingRef[];
-  const inventaire = (refs: TrappingRef[]) => buildInventory(refs, desDuTest, () => 'remede-dote', undefined, fiche(cat5e), cat5e);
+  const inventaire = (refs: TrappingRef[]) => inventaireTire(refs, desDuTest, () => 'remede-dote', cat5e);
 
   it('chaque remède au choix est un emplacement de spécialisation, valué des symptômes groupés', () => {
     const emplacements = emplacementsDeDotation(dotations);

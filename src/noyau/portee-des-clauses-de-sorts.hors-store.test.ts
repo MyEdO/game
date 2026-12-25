@@ -23,6 +23,7 @@ import { creatureToCombatant } from './monde/spawn';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { castCommitZone, constaterLesMisesHorsDeCombat, finalizeBattle } from './combatFlow';
 import { runCombatHooks } from './combatHooks';
+import { sourceDeLaGraine } from './rollSeam';
 import { auCombat, CAT, incanter, prendre, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 
 type Combat = ReturnType<typeof auCombat>;
@@ -44,7 +45,7 @@ const perdues = ({ qui }: Combat, id: string, sur = 60) => sur - qui(id).wounds.
 
 describe('Bête indomptée : un animal domestique, ou un humain à +4 DR (VDM 11 l.267-271)', () => {
   const HUMAIN = { groups: ['humain'] }, ORC = { groups: ['peau-verte'] }, MULE = { groups: ['bete', 'animaux-domestiques'] };
-  const fiche = (id: string) => creatureToCombatant(entreeDe('creatures', id, CAT)!, 'c', { x: 3, y: 4 }, undefined, CAT);
+  const fiche = (id: string) => creatureToCombatant(entreeDe('creatures', id, CAT)!, 'c', sourceDeLaGraine, { x: 3, y: 4 }, undefined, CAT);
   const subir = (plus: object, dr: number) => {
     const combat = auCombat({ id: 'c', x: 3, plus: plus as Partial<Combatant> });
     lancer(combat, 'bete-indomptee', 'c', option(combat, dr));

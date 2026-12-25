@@ -9,7 +9,6 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { fortuneMax } from '../../engine/talentEffects';
-import { makeRNG } from '../../engine/dice';
 import { garanti } from '../../lib/garanti';
 import type { Combatant } from '../../engine/types';
 import {
@@ -31,7 +30,7 @@ const IMPORTANT: NonNullable<CreatorDraft['pnj']> = { important: true };
 
 /** Le brouillon de graine 7 de `pnj` (absent : un Personnage Joueur), rempli jusqu'à la présentation. */
 const rempli = (cat: Catalogue, pnj?: CreatorDraft['pnj']): CreatorDraft => brouillonAuxJets({ ...newDraft(7, cat), ...(pnj ? { pnj } : {}) }, 'presentation', cat);
-const engage = (d: CreatorDraft, cat: Catalogue): Combatant => herosDeLEngagement({ brouillon: d }, idsDeTest, makeRNG(1), cat);
+const engage = (d: CreatorDraft, cat: Catalogue): Combatant => herosDeLEngagement({ brouillon: d }, idsDeTest, cat);
 const importance = (d: CreatorDraft, cat: Catalogue) => gestesOfferts(d, cat).map((g) => g.geste).find((g) => g.geste === 'important');
 
 describe('un Personnage Joueur garde la procédure de son édition', () => {

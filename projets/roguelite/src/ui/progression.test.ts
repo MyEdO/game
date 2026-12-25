@@ -8,7 +8,6 @@ import {
   libelleDeCarac,
   maniement,
   progression,
-  suivreLePlan,
   toBrass, humanizeRefus,
 } from '../noyau';
 import { createHero } from '../../../../src/engine/character';
@@ -164,7 +163,7 @@ describe('« Suivre le plan » et l’équipement du plan (MyEdO/game#5601)', ()
     J.ameliorer(e, 'salle');
     const { id } = J.recrue(e, J.PROFILS.find((p) => p.id === 'soldat')!).c;
     const membre = () => e.heros(id)!;
-    const suivre = () => suivreLePlan(J.canalDAchat(e, id), id, J.selectionDuRoguelite(e, membre()));
+    const suivre = () => J.suivreLePlanDuHeros(e, id);
     membre().c.xp = 5000;
     suivre();
     J.ameliorer(e, 'forge');

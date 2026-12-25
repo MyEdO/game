@@ -1,44 +1,43 @@
 import { describe, it, expect } from 'vitest';
-import { makeRNG } from './dice';
-import { desEnSuite } from './dice.testkit';
+import { cleDeDe } from './faitsDOp';
 import { generateName } from './names';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import type { RNG } from './dice';
+import { sourceAuxFaces, sourceDeLaGraine } from '../noyau/rollSeam';
 import { sexeSchema, type Sexe } from '../data/schemas/grammaire/valeurs';
 const startsWithOne = (name: string, pool: string[]) => pool.some((p) => name.startsWith(p + ' '));
 const endsWithOne = (name: string, pool: string[]) => pool.some((p) => name.endsWith(' ' + p));
 /** Document d'une race, retrouvé par son id. */
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const banque = (id: string) => entreeDe('races', id, cat)!;
-const tirer = (race: string, sexe: Sexe, rng: RNG) => generateName(race, sexe, rng, cat);
+const tirer = (race: string, sexe: Sexe, id: number) => generateName(race, sexe, String(id), sourceDeLaGraine, cat);
 
 // generateName est keyé par `species.refChar`, l'id du document de race.
 describe('generateName — banques de noms', () => {
   it('Humain : « Prénom Famille », prénom du pool du SEXE', () => {
     for (let s = 1; s <= 25; s++) {
-      const m = tirer('humain', 'M', makeRNG(s))!;
+      const m = tirer('humain', 'M', s)!;
       expect(startsWithOne(m, banque('humain').maleFirstNames), m).toBe(true);
       expect(endsWithOne(m, banque('humain').lastNames), m).toBe(true);
-      const f = tirer('humain', 'F', makeRNG(s))!;
+      const f = tirer('humain', 'F', s)!;
       expect(startsWithOne(f, banque('humain').femaleFirstNames), f).toBe(true);
     }
   });
 
   it('Nain : famille = parent + suffixe SEXUÉ (l.622), jamais le pool (vide)', () => {
     for (let s = 1; s <= 25; s++) {
-      const m = tirer('nain', 'M', makeRNG(s))!;
+      const m = tirer('nain', 'M', s)!;
       expect(startsWithOne(m, banque('nain').maleFirstNames), m).toBe(true);
       expect(m).toMatch(/(sson|snev)$/);
-      const f = tirer('nain', 'F', makeRNG(s))!;
+      const f = tirer('nain', 'F', s)!;
       expect(startsWithOne(f, banque('nain').femaleFirstNames), f).toBe(true);
       expect(f).toMatch(/(sdottir|sniz)$/);
     }
   });
 
   it('le parent du patronyme nain vient du pool de prénoms nains (mono-mot)', () => {
-    const m = tirer('nain', 'M', makeRNG(7))!;
+    const m = tirer('nain', 'M', 7)!;
     const fam = m.slice(m.lastIndexOf(' ') + 1);
     const suffix = banque('nain').lastNameSuffixes!.M.find((sf) => fam.endsWith(sf))!;
     const parent = fam.slice(0, -suffix.length);
@@ -46,10 +45,10 @@ describe('generateName — banques de noms', () => {
   });
 
   it('Elfes : prénom du pool de la lignée + épithète (lastNames) — deux banques distinctes', () => {
-    const he = tirer('haut-elfe', 'M', makeRNG(3))!;
+    const he = tirer('haut-elfe', 'M', 3)!;
     expect(startsWithOne(he, banque('haut-elfe').maleFirstNames), he).toBe(true);
     expect(endsWithOne(he, banque('haut-elfe').lastNames), he).toBe(true);
-    const es = tirer('elfe-sylvain', 'F', makeRNG(3))!;
+    const es = tirer('elfe-sylvain', 'F', 3)!;
     expect(startsWithOne(es, banque('elfe-sylvain').femaleFirstNames), es).toBe(true);
     expect(endsWithOne(es, banque('elfe-sylvain').lastNames), es).toBe(true);
   });
@@ -57,7 +56,7 @@ describe('generateName — banques de noms', () => {
   it('Gnome : prénom du sexe et clan ou pseudonyme de sa banque (NADJ 15 l.55-72)', () => {
     for (const sex of sexeSchema.options) {
       const gnome = banque('gnome');
-      const nom = tirer('gnome', sex, makeRNG(42))!;
+      const nom = tirer('gnome', sex, 42)!;
       expect(startsWithOne(nom, sex === 'F' ? gnome.femaleFirstNames : gnome.maleFirstNames)).toBe(true);
       expect(endsWithOne(nom, gnome.lastNames)).toBe(true);
     }
@@ -73,7 +72,8 @@ describe('generateName — banques de noms', () => {
     [71, 1, 'Thugabba'],
     [100, 100, 'Zoryogg'],
   ] as const)('Ogre traditionnel : les faces %i et %i donnent %s', (racine, terminaison, attendu) => {
-    expect(tirer('ogre', 'F', desEnSuite([racine - 1, terminaison - 1]))).toBe(attendu);
+    const faces = new Map([racine, terminaison].map((face, rang) => [cleDeDe(rang, 'nom:ogre'), face]));
+    expect(generateName('ogre', 'F', 'ogre', sourceAuxFaces(faces).des, cat)).toBe(attendu);
   });
 
   it('CHAQUE species de la création résout son pool (par refChar) et produit un nom (M et F)', () => {
@@ -82,7 +82,7 @@ describe('generateName — banques de noms', () => {
     for (const sp of collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation)) {
       expect(entreeDe('races', sp.refChar, cat), `${sp.label} → refChar ${JSON.stringify(sp.refChar)} absent de races.json`).toBeTruthy();
       for (const sex of sexeSchema.options) {
-        const n = tirer(sp.refChar, sex, makeRNG(11));
+        const n = tirer(sp.refChar, sex, 11);
         expect(n, `${sp.label} (${sp.refChar}) ${sex}`).toBeTruthy();
         if (banque(sp.refChar).firstNamePrefixes) {
           expect(n).toMatch(/^\S+$/);
@@ -94,8 +94,8 @@ describe('generateName — banques de noms', () => {
   });
 
   it('déterministe à graine égale, varie avec la graine', () => {
-    expect(tirer('nain', 'F', makeRNG(42))).toBe(tirer('nain', 'F', makeRNG(42)));
-    const set = new Set(Array.from({ length: 12 }, (_, i) => tirer('humain', 'M', makeRNG(i + 1))));
+    expect(tirer('nain', 'F', 42)).toBe(tirer('nain', 'F', 42));
+    const set = new Set(Array.from({ length: 12 }, (_, i) => tirer('humain', 'M', i + 1)));
     expect(set.size).toBeGreaterThan(6); // banque large → très peu de collisions sur 12 tirages
   });
 });

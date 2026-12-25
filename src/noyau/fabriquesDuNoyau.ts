@@ -1037,6 +1037,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'placarde'
   | 'place'
   | 'plaie'
+  | 'plan'
   | 'plafond'
   | 'plancher'
   | 'planque'
