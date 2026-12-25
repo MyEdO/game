@@ -37,6 +37,8 @@ Le quai de la quarantaine a été installé loin du port de Salkalten, en réact
 
 ### LA MALADIE D'AMOUR
 
+*La Bonny Marie* est amarrée au quai de la quarantaine depuis cinquante jours. Les prêtres refoulent quiconque s'en approche, sauf pour l'approvisionnement en nourriture, et personne n'est sorti sur le pont de la Marie depuis plusieurs jours. Niklas, un tailleur local, s'inquiète pour sa femme qui est marin à bord. Les prêtres refusent de lui dire ce qu'elle est devenue. Il donnerait n'importe quoi pour savoir qu'elle est en vie.
+
 # **La Bière du Boyard**
 
 La Bière du Boyard est une taverne tapageuse sur les quais qui s'enorgueillit de proposer les dernières bières et kvas décents au sud de Kislev. La propriétaire, une Kislevite joviale nommée Senja Semyenova, est très appréciée des nordiques qui passent par son auberge. Elle adore récolter les ragots et comme elle est généreuse sur la boisson, elle en entend beaucoup.

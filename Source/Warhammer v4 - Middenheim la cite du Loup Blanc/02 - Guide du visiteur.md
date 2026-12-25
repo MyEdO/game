@@ -530,6 +530,9 @@ La clientèle de la *Lune Rouge* est un échantillon de la haute société et de
 
 La Lune Rouge accueille plusieurs habitués réputés. Janna Eberhauer, acolyte du Grand sorcier, se rend régulièrement au cabaret et s'entend très bien avec Eva. On raconte dans certains endroits que Janna approvisionne Eva en préparations magiques : certains pensent qu'elle en a besoin pour conserver son apparence, et d'autres qu'elles sont mère et fille. Aucune affirmation n'a été prouvée. Parmi les visiteurs plus occasionnels, on retrouve Emmanuelle Schlagen, une dame de la cour, qui vient parfois passer une soirée à parier. Elle est souvent accompagnée d'une ou plusieurs dames d'honneur ou d'un officier de haut rang des Chevaliers Panthères.
 
+### ÉTERNELLEMENT JEUNE
+
+- Le secret de la jeunesse éternelle d'Eva est qu'elle est un vampire, une descendante de la lignée de Lahmia. Le tourbillonnement de *Ghur*, qui brouille l'aura de magie noire normalement perceptible chez elle, lui a permis d'éviter d'être découverte. Eva est prudente et patiente, mais a pour objectif de séduire Janna et de la transformer, si elle en a le temps et l'occasion.
 
 <span id="page-50-0" data-folio="48"></span>### À l'Érudit
 
@@ -561,7 +564,6 @@ Les pratiquants de la magie noire pourraient acheter des composants pour leurs s
 - Le coût des composants est doublé.
 - Le personnel connaît suffisamment les composants pour savoir lesquels adapter à la sorcellerie et la magie noire. Un Personnage qui vient acheter de tels composants ici doit réussir un Test de **Charme Intermédiaire (+0)**. S'il rate le Test, le membre du personnel le suspecte de pratiquer la magie noire et fait part de ses observations à la Grande Guilde des Sorciers ou aux Frères du Livre au Grand Temple d'Ulric.
 
-
 <span id="page-51-0" data-folio="49"></span>
 
 ### **GELDMUND**
@@ -590,6 +592,7 @@ Les Seiter se sont considérablement appauvris et espèrent conserver le reste d
 
 ### LE MONSTRE DE LA FAMINE
 
+- Les Seiter ont réussi à obtenir davantage d'informations auprès de Spengler. Il associe les mauvaises récoltes récentes à une étrange vision qu'il a eue d'un crâne de chèvre pourri, d'un bâton de bois recouvert de champignons et d'une énorme limace qui s'échappe de lèvres décharnées en se tortillant. Même si les marchands n'ont aucune idée de ce que cela signifie, ils sont désespérés à l'idée d'en savoir plus, et ont collé des annonces sur les tableaux d'affichage de Middenheim à la recherche de quelqu'un qui serait capable de donner sens aux visions fiévreuses de Spengler.
 
 <span id="page-52-0" data-folio="50"></span>### **L'ambassade kislevite**
 
@@ -625,7 +628,6 @@ Les armes et l'armure servent uniquement à décorer et ne doivent pas être uti
 
 les découvrir.
 
-
 <span id="page-53-0" data-folio="51"></span>### **Le Man O'War**
 
 Il s'agit d'un restaurant et bar tenu par le capitaine Johannes Moesenleicher, que tout le monde surnomme « Cap'tain Jan », et ses quatre employés. Cap'tain Jan est un homme bien bâti approchant la cinquantaine, avec des cheveux grisonnants et une barbe courte. Il est l'incarnation de l'hôte chaleureux : un visage joyeux et coloré, une voix retentissante et un comportement affable.
@@ -657,7 +659,6 @@ Un détail les empêche d'être anoblis : le Graf refuse d'octroyer un titre à 
 Les Valgeir constituent une famille aristocratique importante de Middenheim depuis plusieurs générations et dont le prestige remonte à l'époque du graf Siegfried l'Important. Ils ont joué un rôle non négligeable dans la négociation de la trêve entre le commandement séculier de Middenheim et le culte d'Ulric, alors en exil. Depuis, il est courant pour la famille d'introniser l'un de leurs fils dans l'Ordre du Loup Hurlant, et un autre dans l'Ordre du Loup Blanc. Étant donné que les grands prêtres de l'Ordre du Loup Hurlant font vœu de célibat, et que les membres de l'Ordre du Loup Blanc consacrent leur vie à la violence, il est incroyable que la lignée des Valgeir ait été aussi fructueuse au fil des ans. Pour les Valgeir, leur résilience et leur résistance sont dues à la bénédiction d'Ulric (même s'ils sont également reconnaissants à Rhya pour le rôle qu'elle a joué dans leur succès).
 
 Actuellement, Emil Valgeir jouit de son poste de Grand Maître de la branche des Chevaliers du Loup Blanc de Middenheim, tandis que son cadet Jarrick est l'actuel Ar-Ulric. Les deux hommes exercent leurs fonctions avec assiduité et honneur, mais bon nombre de Middenheimers se demandent discrètement si Emil ne ferait pas un meilleur Grand prêtre. Des deux hommes, il est considéré comme le plus franc et le plus menaçant, et le peuple estime qu'il serait plus efficace pour remettre des éléments comme les indisciplinés Fils d'Ulric à leur place tout en réprouvant les sigmarites qui oseraient rabaisser la fierté ulricaine.
-
 
 ### <span id="page-54-0" data-folio="52"></span>**Wulfric Tore**
 
@@ -696,7 +697,6 @@ Depuis qu'il a rejoint les Loups Blancs, Moritz a du temps libre, puisque les ch
 **Talents :** Chanceux, Destinée (*Tu te tiendras comme Ottokar jusqu'à ce que Myrmidia séduise tes ennemis*), Infatigable 2, Lire/Écrire, Noblesse, Noctambule, Porte-bouclier, Savoir-vivre (Noble), Savoir-vivre (Soldat), Suborneur, Tireur de précision
 
 **Traits :** Arme (Épée) +8, Arme (Lance) +10, Arme (Marteau de cavalier) +9, Armure (Heaume) 2, (Plates) 3 **Possessions et particularités :** armure de plates antique, épée usée, lance de cavalerie, marteau de cavalier, voix imposante
-
 
 <span id="page-55-0" data-folio="53"></span>
 
@@ -832,12 +832,17 @@ L'Arche de l'Unité est un grand monument qui sert à glorifier les deux traditi
 
 Chaque jambe de l'arche contient une alcôve à tout moment occupée par un chevalier, au garde-à-vous et en armure de cérémonie complète. Un Chevalier du Loup Blanc occupe l'une de ces niches, et un Chevalier Panthère occupe l'autre. Les gardes sont relevés toutes les quatre heures, mais tenir ce poste demeure une tâche ennuyeuse et pénible, généralement confiée aux membres les plus jeunes des ordres, ou comme punition en réponse à une infraction mineure.
 
+### **LE GRAND PARC**
+
+Il s'agit du plus grand parc de Middenheim, et il est ouvert au public en permanence. De larges allées de gravier y serpentent à travers des étendues de gazon constellées d'arbres. Il se trouve approximativement au centre de la Cité. Le parc est entouré par une avenue bordée d'arbres appelée le Garten Ring.
+
+On trouve des bancs en bois, de petites fontaines et des statues à divers endroits du parc. Par les journées ensoleillées, des dizaines de colporteurs installent de petits kiosques de vente de boissons et de nourriture, et des écrivains publics proposent également leurs services ; de nombreux étudiants viennent ici gagner un complément de revenus.
+
 ### **Stade Bernabau**
 
 Le stade Bernabau est renommé dans tout l'Empire. Peu de cités du Vieux Monde peuvent en effet se targuer de disposer de telles installations. Ce magnifique amphithéâtre accueille de nombreux événements sportifs. Il dispose d'une capacité de cinq mille places, avec des sièges pour deux mille personnes, le reste demeurant debout. Bâti à l'origine comme un théâtre devant servir de cadre à des représentations artistiques, aucune pièce n'a été jouée ici depuis 2412 CI, lorsque le graf Dieter eut l'idée d'organiser le premier match de Middenball joué selon ses règles officielles. L'événement rencontra une telle popularité que le terrain ne fut jamais remplacé et, à présent, l'endroit est utilisé exclusivement pour des compétitions d'athlétisme, des courses de chariots, des combats de gladiateurs et des matches de Middenball.
 
 Le lieu est géré par Aleksandr Aleksandrovich Yarblinksy, un Kislevite qui occupe la fonction de *Magister Ludi*, ou Maître des Jeux, en remerciement de sa contribution à fournir des hommes-bêtes captifs. Ses jours de chasse sont désormais loin, mais il est capable de s'assurer que les minotaures gardés sous le stade pratiquent suffisamment d'exercice. Lorsqu'il ne travaille pas, on peut généralement trouver Aleksandr à La Tête du Gladiateur.
-
 
 <span id="page-60-0" data-folio="58"></span>Les quatre entrées du stade sont gardées par des unités de gardes de la cité. Cela a pour but d'empêcher que des spectateurs essaient d'entrer sans payer, mais également de gérer les violents mouvements de foules qui accompagnent souvent les matches inter-secteurs de Middenball (les hooligans des Tôles de la Porte Sud sont tristement célèbres).
 
@@ -852,7 +857,6 @@ Des vendeurs halflings proposent des tourtes chaudes et de la bière lors des é
 ### DES COMBATTANTS PRISÉS
 
 - Le stade requiert un approvisionnement constant d'hommes-bêtes capturés, et les Personnages peuvent gagner une prime de 2 CO par tête. Aleksandr peut fournir aux chasseurs de confiance un document qui peut être présenté aux gardes aux portes de la cité, expliquant pourquoi les ravisseurs sont en possession d'un homme-bête vivant. Les prisonniers doivent être solidement ligotés et réduits à 1 à 3 Blessures. Ils peuvent souffrir de Blessures critiques, mais rien d'aussi grave qu'une Fracture. Si un homme-bête captif venait à s'échapper avant d'atteindre le stade, ses ravisseurs seraient tenus entièrement responsables des dégâts qu'il pourrait causer.
-
 
 <span id="page-61-0" data-folio="59"></span>### **Le Sombre Bassin**
 
@@ -888,7 +892,6 @@ La Tête du Gladiateur est une petite taverne privée située sous la tribune pr
 
 - La taverne est sponsorisée par un consortium de guildes qui ont chargé Bernhardt Gotheimer de gérer l'endroit. Bernhardt a commis l'imprudence de s'endetter auprès du Petit Roi Bleyden, et se retrouve donc tenu d'informer le chef criminel de tout pari assuré à venir ou de toute possibilité d'arranger des matches. Honnête mais imprudent, Bernhardt apprécierait grandement qu'on l'aide à se tirer de ce mauvais pas.
 
-
 ### <span id="page-62-0" data-folio="60"></span>**Le Bateau-théâtre**
 
 Situé sur le bord du Sombre Bassin, le Bateau-théâtre est un restaurant et un bar-cabaret apprécié des érudits et des classes supérieures. Il n'y a pas de droit d'entrée, mais il est impossible d'y obtenir une table sans verser quelques pièces à Otto, le maître d'hôtel de 1,80 m et chanteur à la voix grave.
@@ -923,7 +926,6 @@ Brunhilde a passé des accords avec de nombreux négociants en bois de Middenhei
 
 Il est déjà arrivé à Brunhilde d'entreposer de la contrebande dans son hangar, mais elle l'a généralement fait pour aider un ami, et pas pour le compte de criminels comme les Petits Rois. Le mur du fond de son hangar est factice, et cache une petite pièce sans 
 
-
 <span id="page-63-0" data-folio="61"></span>fenêtre d'à peine plus de 3 m² avec un matelas de paille et une paire de menottes en fer. Hettie Pâtebrisée, l'amie de Brunhilde, travaille souvent avec des ogres de visite à Middenheim, et il arrive que l'un d'entre eux fasse illégalement entrer ses serviteurs à peau verte dans la cité. Afin d'éviter toute confrontation entre le visiteur et la Garde, Brunhilde peut enfermer les gnoblars dans son entrepôt le temps du séjour de l'ogre.
 
 ### LE PROBLÈME GNOBLAR
@@ -951,8 +953,9 @@ Cerithadell travaille dans sa lutherie avec deux apprentis humains. Ils fabrique
 
 ### ATTENTION, ÇA VA COUPER
 
-- La Coupe des Mets a disparu. Ce n'est pas un artefact particulièrement précieux, mais sa valeur sentimentale est considérable pour la guilde. Celle-ci a offert une récompense de 20 CO à quiconque trouvera les coupables. Malheureusement, le trophée est entre les mains des Mangeurs du Monde (voir p. 139), persuadés que le lien de la Coupe avec Middenheim est l'une des clés du retour du monstre mort-vivant Babrakkos.
+- Chaque Mitterfruhl, les dignitaires de la Guilde des Restaurateurs se rassemblent pour décider lequel des cabarets, tavernes et restaurants de la cité mérite le prix. Même cette décision implique un peu de politique, puisque la guilde cherche à promouvoir des établissements simples et cosmopolites ouverts à une clientèle variée plutôt que de décerner son prix à des établissements en quête de cuisine extraordinaire. Ainsi, ce sont souvent les tavernes populaires qui reçoivent le prix, que leur propriétaire le mérite réellement ou non. Au dernier Mitterfruhl, c'est l'Âne Tardif qui l'a emporté, et pas pour la première fois.
 
+- La Coupe des Mets a disparu. Ce n'est pas un artefact particulièrement précieux, mais sa valeur sentimentale est considérable pour la guilde. Celle-ci a offert une récompense de 20 CO à quiconque trouvera les coupables. Malheureusement, le trophée est entre les mains des Mangeurs du Monde (voir p. 139), persuadés que le lien de la Coupe avec Middenheim est l'une des clés du retour du monstre mort-vivant Babrakkos.
 
 <span id="page-64-0" data-folio="62"></span>### **La Guilde des Drapiers**
 
@@ -990,7 +993,6 @@ Depuis le règne de Magnus, la Mission de la Miséricorde a perdu en puissance e
 - « Si vous tuez tout le monde à la première offense, qui restera pour payer vos impôts ? » a demandé la sœur Hildegarde au graf Erich en 2319 CI. Aujourd'hui, la sœur Hildegarde est diffamée par un cercle inattendu. Les Nouveaux Millénaristes voient le système pénal comme un moyen de faire taire les voix dissidentes tout en s'enrichissant grâce à la réinsertion des criminels dans la société. Leurs tracts citent Hildegarde pour démontrer que l'administration pénitentiaire remplit davantage les coffres de ceux qui sont déjà nantis. Quelques prêtres de Verena ont sous-entendu que les agitateurs ont raison, ce qui a tendu les relations entre leur clergé et celui de Shallya.
 - Des filous sous les ordres de « l'Homme » collectent régulièrement de l'argent soi-disant pour la Mission, et prédisent des conséquences malheureuses à quiconque ne fait pas preuve de générosité. Ils se donnent un faux air d'honnêteté en donnant réellement leurs recettes à la Mission de temps en temps, mais la plupart des fonds récoltés partent financer leurs entreprises criminelles.
 
-
 <span id="page-65-0" data-folio="63"></span>
 
 ### **KLEINMOOT**
@@ -1019,7 +1021,6 @@ L'immense majorité des halflings de Middenheim font plus ou moins partie de l'u
 
 Les principaux clans de Middenheim sont les Stilburg, qui sont généralement vus comme des gens peu recommandables avec des contacts criminels ; les Vertebutte, qui finissent souvent cuisiniers ou hôtesses ; les Vertvallon, réputés pour la qualité des travaux de leurs artisans et de leurs tailleurs ; les Pâtebrisée, qui n'ont plus besoin de prouver leur capacité à s'immiscer par la flatterie dans les institutions humaines ; et les Gazouillis, qui ont fait leurs preuves dans les métiers d'information et d'enquête.
 
-
 <span id="page-66-0" data-folio="64"></span>### **L'Oiseau Insolite**
 
 Hettie Vertebutte est une cousine éloignée de Silas. Elle a jadis travaillé avec lui en tant que second de cuisine, mais elle est depuis partie pour ouvrir son propre restaurant. Malheureusement pour Hettie, elle n'a pas le talent de Silas, ni son égard pour l'art de la cuisine. Par conséquent, L'Oiseau Insolite est devenu un exercice de surcompensation, décoré de couleurs criardes et mal assorties, et encombré de grigris tape-à-l'œil. Le restaurant présente l'une des cartes les plus prétentieuses de ce côté de la frontière bretonnienne, et les résidents du Kleinmoot plaisantent que la nourriture y est tellement étrange que les cafards sont partis chez les voisins.
@@ -1045,7 +1046,6 @@ Le prix des services de Hob s'élève à 15 % de la valeur de l'objet, s'il réu
 ### UN DISCRET ASSASSINAT
 
 - Le clan halfling des Stilburg est entièrement composé de criminels, et trouve en Hob un obstacle particulièrement gênant. Cependant, les Stilburg sont trop prudents pour tenter quoi que ce soit qui risquerait d'attirer l'attention de la famille Gazouillis, qui compte de nombreux enquêteurs de talent. Si un Personnage est réputé pour ses compétences d'assassin, les Stilburg pourraient essayer de le contacter pour s'assurer qu'il arrive quelque chose à Hob.
-
 
 <span id="page-67-0" data-folio="65"></span>
 
@@ -1369,8 +1369,9 @@ Le secret du succès de la boutique est qu'elle propose une vaste sélection de 
 
 ### LE MARCHÉ NOIR DE LUXE
 
-- Les Personnages qui connaissent les boutiques Luigi et Salvatore en d'autres endroits de l'Empire se doutent que la boutique est une façade qui cache une activité de contrebande complexe. Dans le cas de la branche de Middenheim, la menace des Petits Rois a jusqu'à maintenant réfréné le côté criminel des activités de la boutique. Gilbertus a été chargé de passer un accord avec les barons du crime de Middenheim, mais ces derniers méprisent Luigi et Salvatore pour leur dévouement envers Ranald, et il n'a pour l'instant fait aucun progrès.
+- Si les Personnages souhaitent faire des achats ici, ils peuvent, à condition d'être bien habillés et de ne pas porter d'arme. Les objets en vente dans la boutique ont l'Atout *Raffiné*, et coûtent 50 % de plus qu'ailleurs (plutôt que le double en temps normal). Les objets pertinents ont les Atouts *Raffiné* et *Solide*, et coûtent le triple de leur prix habituel (plutôt que le quadruple en temps normal). Toutefois, il est considéré comme particulièrement vulgaire d'essayer de négocier ici, et ceux qui insistent pour obtenir une ristourne se font mettre à la porte.
 
+- Les Personnages qui connaissent les boutiques Luigi et Salvatore en d'autres endroits de l'Empire se doutent que la boutique est une façade qui cache une activité de contrebande complexe. Dans le cas de la branche de Middenheim, la menace des Petits Rois a jusqu'à maintenant réfréné le côté criminel des activités de la boutique. Gilbertus a été chargé de passer un accord avec les barons du crime de Middenheim, mais ces derniers méprisent Luigi et Salvatore pour leur dévouement envers Ranald, et il n'a pour l'instant fait aucun progrès.
 
 <span id="page-77-0" data-folio="75"></span>### **Bureaux de l'École impériale d'ingénierie**
 
@@ -1400,7 +1401,6 @@ Au cours de la journée, les marchands qui passent à côté du sanctuaire jette
 ### AIDE-TOI, TOI-MÊME
 
 - Quelques fois, un mendiant ou un gamin des rues particulièrement culotté entre dans le quartier et tente de voler quelques pistoles lorsque tout le monde a le dos tourné. Tant qu'il n'y a pas de témoin, ces crimes ne sont pas pris au sérieux. La Garde est trop occupée pour s'intéresser à des pièces qu'on a laissées traîner en public, et les marchands sont plus que ravis de suggérer que ces chapardages comptent comme les dons charitables qu'ils sont censés faire. Toutefois, si un voleur était pris à piller le sanctuaire en flagrant délit, la Garde n'hésiterait pas à lui imposer un châtiment exemplaire sévère.
-
 
 <span id="page-78-0" data-folio="76"></span>considèrent généralement que les habitants du nord de la cité sont plutôt aisés. Il y a moins d'un siècle, le Nordtor était l'un des quartiers les plus prisés. Aujourd'hui, il tombe en ruine et semble négligé ; les rangées de maisons mitoyennes jadis si fières ont été découpées en appartements plus petits qui hébergent de nombreuses familles. Si l'endroit ne donne pas une impression de zone de nondroit et de pauvreté comme l'Altquartier ou Ostwald, certainement pas respectable pour autant. D'année en année, son délabrement s'accroît et sa réputation s'effondre.
 
@@ -1908,6 +1908,8 @@ Depuis la Guerre des Sorciers de 1979 CI, la pratique de la nécromancie a été
 
 Aujourd'hui, les nécromanciens pullulent à Middenheim. Cette recrudescence est en partie due aux activités de cultes tels que la Main Pourpre, qui souhaite employer la nécromancie au service du Chaos, ou du cercle intérieur de la société du Serment de la Dévotion de Volans, qui pense qu'aucune limite ne devrait être imposée à l'étude de la magie. Cependant, une autre puissance, plus ancienne, influence elle aussi cette résurgence : la volonté immortelle de Babrakkos se fait une fois de plus sentir à Middenheim.
 
+Le culte de Morr a déjà remarqué que plus de spectres se manifestent et que plus de goules s'agitent sous le cimetière, mais personne n'a encore découvert l'origine de cette augmentation de phénomènes nécromantiques.
+
 ### **Le temple de Myrmidia**
 
 Ce petit temple ne présente aucun trait particulièrement remarquable : c'est un bâtiment de pierre sans réelle décoration, avec deux hautes flèches de part et d'autre de son entrée. Le temple est vieux de plusieurs siècles, et a été fondé par un régiment de mercenaires tiléens qui servaient à Middenheim au cours de l'Âge des Trois Empereurs. Trois prêtres s'occupent du temple, avec Uli Hanseher à leur tête.
@@ -1923,7 +1925,6 @@ Il y a peu, six Chevaliers du Soleil Flamboyant ont été détachés de leur cha
 L'horloge hydraulique est une merveille mécanique construite par la Guilde des Ingénieurs nains. S'ils l'ont léguée à la cité, c'est en partie pour témoigner de leur gratitude, mais surtout pour faire étalage de leurs compétences. L'horloge hydraulique est une petite tour en pierre d'une vingtaine de mètres de haut. La face nord de la tour, facilement visible de la rue en contrebas, abrite son immense cadran ornementé. L'horloge a été conçue pour que chaque midi, un groupe d'automates mécaniques miniatures à l'effigie de Chevaliers du Loup Blanc se pressent en bas du cadran pour y combattre un régiment de minuscules hommes-bêtes hydrauliques.
 
 La partie basse de la tour est accessible par une petite porte en bois renforcée. La porte est fermée à clé en permanence, et sa clé est gardée par la Guilde des Ingénieurs nains. Si qui que ce soit parvenait à entrer à l'intérieur, il pourrait observer les mécanismes complexes qui permettent à l'horloge de fonctionner. L'horloge est hydraulique, et fonctionne grâce à des flux d'eau, qui sont pompés jusqu'en haut du mécanisme pour y couler d'une manière contrôlée et faire tourner ses engrenages.
-
 
 <span id="page-95-0" data-folio="93"></span>Cette combinaison de mécanismes hydrauliques et d'horlogerie demeure très expérimentale, et prouve une fois de plus que les ingénieurs nains de Middenheim sont loin d'être aussi bornés que leurs cousins plus traditionalistes qui habitent les forteresses des Montagnes du Bord du Monde.
 
@@ -1956,7 +1957,6 @@ Les Terriers forment une petite allée de maisons mitoyennes qui tombent presque
 En effet, les caves des bâtiments en ruines abritent plusieurs entrées vers les tunnels supérieurs de la cité Souterraine de Middenheim. C'est à partir de là que l'empire du crime de « l'Homme » s'étend sous Middenheim jusqu'à des repaires souterrains, des cellules du poste de Garde du Sudtor et des refuges dans d'autres secteurs.
 
 - « L'Homme » a fait creuser un très long tunnel entre les Terriers et la Geist Haus du Nordtor (voir page 76) pour transporter des paquets de Poudre hilarante à travers la cité. La séparation de ce tunnel du reste de la Cité souterraine sans alerter les nains a coûté énormément de ressources à « l'Homme ». Des sbires lourdement armés se tiennent prêts à réduire au silence quiconque risquerait de révéler ce secret.
-
 
 <span id="page-96-0" data-folio="94"></span>### **Aux Sous Rutilants**
 
@@ -2477,7 +2477,7 @@ Les Fils d'Ulric (un nom que même les membres féminins du groupe vaguement rat
 
 ### FOYER D'EXTRÉMISME
 
-protéger leur secret.
+- Les Porteurs du Sang pensent être les seuls à posséder la connaissance de ce site, et si un aventurier curieux venait à le découvrir, ils n'hésiteraient pas à le tuer pour protéger leur secret.
 
 - Même si le culte d'Ulric de Middenheim a conscience de son existence, il est en mesure de le nier de façon plausible. Cette situation lui convient, car il préfère éviter tout risque de transformer les Fils d'Ulric en martyrs. Si l'existence de cet endroit venait à être rendue publique, le culte devrait agir de manière décisive sous peine d'être accusé d'hypocrisie, et un conflit ouvert avec les Porteurs du Sang et leurs adeptes
 

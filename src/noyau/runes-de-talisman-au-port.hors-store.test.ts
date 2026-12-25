@@ -1,5 +1,5 @@
 /** Les runes naines jouées par les gestes du port, de la séance, de l'interlude, du regard et de l'exposition, sous chacun
- *  des deux cœurs. DPG 34 l.49-53, l.179-183, l.203-207, l.239-243, l.303-307 ; MDG 06 l.259 ; MyEdO/game#7464 */
+ *  des deux cœurs. DPG 34 l.49-53, l.179-183, l.203-207, l.239-243, l.303-307 ; MDG 06 l.261 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
@@ -153,7 +153,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     expect([1, 2, 3].map((n) => cibles(n).map((v, i) => v - nus[i]))).toEqual([[20, 20, 0], [40, 40, 0], [60, 60, 0]]);
   });
 
-  describe('Clairvoyance (DPG 34 l.183 ; MDG 06 l.259)', () => {
+  describe('Clairvoyance (DPG 34 l.183 ; MDG 06 l.261)', () => {
     const CLAIR = { id: 'rune-de-clairvoyance' };
     const VAPEUR: BattleZone = { label: 'Vapeur' as never, tiles: [{ x: 3, y: 0 }], rounds: 9, blocksLoS: true, vapeur: true };
     const MAGIQUE: BattleZone = { ...VAPEUR, source: { kind: 'sort', id: 'voile-de-tenebres' } };
