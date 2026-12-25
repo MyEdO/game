@@ -28,6 +28,7 @@ import type { CascadeStep, CascadeStepMeta, OpposantDeMarchandage, OpposedFreeze
 import { recapDe } from './recapLine';
 import type { GenreDEtape } from './tablesPosees';
 import { choiceStep, composeRollLabel, monoStep, openSequence, testeurDOffice } from './rollSeam';
+import { tenuParUnHumain } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Get, Set } from './flowTypes';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -242,10 +243,11 @@ export function etapeDeLaMoitie(s: Jeu, kind: GenreDEtape, lotId: string, enc: n
 
 /** Ouvre seule, sous le titre `titre`, l'étape de choix de négoce `etape` (`etapeDAchat`, `etapeDeConclusion`,
  *  `etapeDeLaMoitie`) : sa fenêtre ne dépend pas de la cadence (`openSequence`), et suit l'étape en cours de validation
- *  (`idDeLEtapeEnValidation`) au lieu d'entrer dans sa séquence. MyEdO/game#7103 */
+ *  (`idDeLEtapeEnValidation`) au lieu d'entrer dans sa séquence, quand un siège tient son porteur (`tenuParUnHumain`).
+ *  MyEdO/game#7103 */
 export function ouvrirLeChoixDeNegoce(get: Get, set: Set, etape: BuiltCascadeStep, titre: string): void {
   const ouvrir = () => { openSequence(get, set, { title: titre, purpose: 'test', steps: [etape] }); };
-  if (idDeLEtapeEnValidation() === null) ouvrir();
+  if (idDeLEtapeEnValidation() === null || !tenuParUnHumain(get(), etape.actorId)) ouvrir();
   else programmer(ouvrir, 0);
 }
 
