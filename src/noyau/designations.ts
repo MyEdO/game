@@ -491,8 +491,9 @@ const lesAttaques = (s: JeuDesDesignations) => {
   return actif && s.battle ? availableAttacks(s.scene, actif, s.battle, catalogueDu(s)) : [];
 };
 const lesGarnitures = (s: JeuDesDesignations) => {
-  const actif = s.battle ? activeCombatant(s.battle) : undefined;
-  return actif ? garnituresDe(s, actif) : [];
+  const actif = s.battle && activeCombatant(s.battle);
+  const porteurs = s.battle ? (actif ? [actif] : []) : membresEtDetenusDuGroupe(s);
+  return [...new Map(porteurs.flatMap((h) => garnituresDe(s, h)).map((g) => [g.id, g])).values()];
 };
 const lesRamassables = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);

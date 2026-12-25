@@ -19,6 +19,7 @@ import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
+import { estEnferme } from './etatsDesLieux';
 import { chefDuPoste, ecrireLEffectif, ecrireLesManquants, hommesDuLieuEntier, nommerLeChef, tenantEnPersonne, viderLePoste } from './garde';
 import { jouerLOpDeLaTenue } from './tenueFlow';
 import { refuserGeste } from './refusVisible';
@@ -173,7 +174,7 @@ export function entrainerLesPostes(get: Get, set: Set, debut: number): void {
 /** Les morts qu'un lieu remplace, à la clôture d'un tour parti à la minute `debut` : chaque semaine qu'il a franchie, chaque
  *  poste reçoit la part `remplacement-des-morts-pct` de ses hommes au complet, un au moins, au plus ceux qui lui manquent, et
  *  au plus ce que sa milice, si elle est comptée, a encore d'hommes à lui donner, en recrues (`recrueDe`) ; fait `releve` au journal du tour. Un lieu
- *  dont la milice s'épuise ne remplace plus personne. Valeur maison. MSRC 13 l.276 ; MyEdO/game#7672 */
+ *  dont la milice s'épuise, ou, sans milice, qu'un siège enferme (`estEnferme`), ne remplace plus personne. Valeur maison. MSRC 13 l.276 ; MyEdO/game#7672 */
 export function remplacerLesMorts(get: Get, set: Set, debut: number): void {
   const cat = catalogueDu(get());
   const part = regle('remplacement-des-morts-pct', cat);
@@ -185,7 +186,7 @@ export function remplacerLesMorts(get: Get, set: Set, debut: number): void {
       const { effectif = {} } = placeById(get().worldMap!, lieu)!;
       const dus = get().postesDesLieux[lieu]?.manquants ?? {};
       const complet = nombreDHommes(hommesDuLieuEntier(get(), lieu), homme.poste) + nombreDHommes(dus, homme.poste);
-      const recrues = Math.min(nombre, semaines * Math.max(1, Math.ceil((complet * part) / 100)), effectif.milice ? nombreDHommes(effectif, 'milice') : Infinity);
+      const recrues = Math.min(nombre, semaines * Math.max(1, Math.ceil((complet * part) / 100)), effectif.milice ? nombreDHommes(effectif, 'milice') : estEnferme(get(), lieu) ? 0 : Infinity);
       if (recrues === 0) continue;
       let reste = recrues;
       const sansEux = (effectif.milice ?? []).reduce((e, { id, nombre: n }) => {

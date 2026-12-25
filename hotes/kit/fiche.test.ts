@@ -87,6 +87,30 @@ function afficher(objet?: Entite, reste: Element[] = []) {
   return page;
 }
 
+describe('les emplacements rapides au pied de la fiche (MyEdO/game#7779)', () => {
+  const rapide = (k: number, plein: boolean, presse = false): Bouton => ({
+    ...ligne(`r${k}`, plein ? `Sort ${k}` : `Raccourci ${k + 1}`), id: `raccourci/${k}`, jeu: { fiche: { porteur: 'berta', objet: `raccourci/${k}` } }, presse, ...(plein ? { icone: 'action/incanter' } : {}),
+  });
+  const page = document.createElement('main');
+  const poserLes = (rapides: Bouton[]) => {
+    page.innerHTML = ficheDuHeros({ 'fiche.porteur': [entite('berta', 'Berta', [])], 'fiche.sections': [entite('section/talents', 'Talents', [puce('t', 'Rapide', null)])], 'fiche.rapides': rapides }, dessins);
+    return [...page.querySelectorAll<HTMLElement>('.page-de-fiche .raccourcis .case-r')];
+  };
+
+  it('chaque case se presse pour s’ouvrir, la libre sans mot, l’ouverte dite pressée', () => {
+    const cases = poserLes([rapide(0, true), rapide(1, false, true)]);
+    expect(cases.map((c) => c.querySelector('span.rubrique')!.textContent)).toEqual(['Sort 0', '']);
+    expect(cases.map((c) => c.querySelector('[aria-label]')!.getAttribute('aria-label'))).toEqual(['Sort 0', 'Case 2, libre']);
+    expect(cases.map((c) => c.querySelector('[aria-pressed]')!.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    expect(jeuDuClic(cases[1].querySelector<HTMLElement>('.plaque')!)).toEqual({ fiche: { porteur: 'berta', objet: 'raccourci/1' } });
+  });
+
+  it('un porteur sans emplacement n’en montre pas la rangée', () => {
+    expect(poserLes([])).toEqual([]);
+    expect(page.querySelector('.raccourcis')).toBeNull();
+  });
+});
+
 describe('les possessions de la fiche du héros (#6916)', () => {
   it('l’armure portée se lit par localisation : une pièce par couche, les Points d’Armure, la cape à part', () => {
     const page = afficher();
