@@ -2426,7 +2426,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Formation runtime des servants d'un poste TERRESTRE crewé (#210 résidu) : un servant sans position
       // PROPRE authorée (pos == celle de la coque) est réparti en anneau autour de l'empreinte.
       autoFormCrews([...heroes, ...adverses, ...enemies], scene, (hull) => byEntity.get(hull.id)?.facing);
-      const zones = [...sceneZonesToBattle(scene.effectZones, scene.dimensions), ...zonesEnJeu({ scene })];
+      const zones = [...sceneZonesToBattle(scene.effectZones, scene.dimensions), ...structuredClone(zonesEnJeu({ scene }))];
       separerLesCorps(scene, zones, [...heroes, ...adverses, ...machines], enemies, cat);
       const sortieDePoursuite = opts?.poursuite && entrerParLaPoursuite(heroes, enemies, opts.poursuite, sortieALEntree, cat);
       const presents = heroes.filter((h) => !h.outOfRencontre);
