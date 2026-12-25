@@ -8,8 +8,8 @@ import chroniquesProjet from './chroniques-projet.json';
 /** Le paquet du projet : la carte du Reikland, ses compagnies de départ et un plateau de rencontre par nature de lieu et
  *  de paysage, que désignent chacun de ses lieux et chacune de ses routes. MyEdO/game#5631, MyEdO/game#6460. Les deux karaks :
  *  une Enclume du Destin à leur scène commune, un maître des runes sans salaire à leur forge, et des runes au seul chef de leur
- *  garnison, deux porteurs de la même combinaison s'éteignant l'un l'autre. DPG 26 l.41 ; DPG 32 l.77 ; DPG 33 l.37 ; ADE I 05
- *  l.189 ; valeur d'adaptation MyEdO/game#7464 */
+ *  garnison, deux porteurs de la même combinaison s'éteignant l'un l'autre. DPG 26 l.41 ; DPG 32 l.77 ; DPG 33 l.37 ;
+ *  ADE I 05 l.189 ; valeur d'adaptation MyEdO/game#7464 */
 export const chroniques: BuiltinCampaign = campagneDuPaquet(chroniquesProjet, 'chroniques-projet.json');
 
 /** Les vivres d'une recrue, en tête de son équipement de niveau 1. LDB 18 l.342 ; valeur d'adaptation MyEdO/game#5906 */
