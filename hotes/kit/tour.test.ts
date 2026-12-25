@@ -130,6 +130,13 @@ describe('la fenêtre de combat du kit', () => {
     }
   });
 
+  it('sous un jet, les réglages sans place se replient dans un menu ; un choix sans dé les garde à la vue', () => {
+    const page = poser(monterLeGabarit('fenetreDeCombat', zones, dessins));
+    expect([...page.querySelectorAll('.menu-de-gestes [data-id="regler"], .menu-de-gestes [data-id="confirmer"]')].map((e) => e.getAttribute('data-id'))).toEqual(['regler']);
+    const sansDe = poser(monterLeGabarit('fenetreDeCombat', { ...zones, 'fenetre.corps': [] }, dessins));
+    expect([!!sansDe.querySelector('.menu-de-gestes'), !!sansDe.querySelector('[data-id="regler"]')]).toEqual([false, true]);
+  });
+
   it('le tour et la fenêtre posent le même chrome du combat (`chromeDuCombat`) : le round, l’ordre et le journal de leurs zones', () => {
     const chrome: Required<Pick<Parameters<typeof tourDeCombat>[0], 'combat.tour' | 'combat.ordre' | 'journal.titre' | 'journal.lignes'>> = {
       'combat.tour': [{ ...ligne('tour', 'Round 2'), tour: { round: 2, tour: 1, tours: 3 } }],

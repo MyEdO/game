@@ -170,6 +170,7 @@ import { bulkCarriers, vueDuMarche } from './carriers';
 import { carrierFreeEnc, findCargoById, type CargoLot } from '../engine/cargo';
 import { affichesLues, gestesAupresDesCompagnies, peutSOffrir, type GesteAupresDUneCompagnie } from './compagnieRejointe';
 import { afficheDuDepart, bornesDeLEpargne, candidatsDuDepart, epargneDuGroupe, postesARecruter, preparatifsAAcheter, TOUT } from './preparerLeDepart';
+import { gestesDeRumeur, type GesteDeRumeur } from './passageDesRumeurs';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
 import { valeurDeLaReserve } from '../engine/talentEffects';
 import { gestesOfferts } from './creation/vueDeLaCreation';
@@ -587,6 +588,9 @@ const optionsDeLOuvrage = (axe: 'ajouterLOption' | 'retirerLOption', lire: (o: R
 /** Les compagnies du lieu où le groupe joue `axe`, partir avec elle ou la quitter (`gestesAupresDesCompagnies`). MyEdO/game#7024 */
 const aupresDUneCompagnie = (axe: GesteAupresDUneCompagnie['axe']) => reglage('ecranDuLieu', axe, (s) =>
   gestesAupresDesCompagnies(s).flatMap((g) => (g.axe === axe ? [ouverte(g.compagnie, compagnieParId(s, g.compagnie)?.label ?? g.compagnie, g.refus)] : [])));
+/** Les gestes d'axe `axe` du groupe sur les rumeurs du lieu, ceux du héros de sa rangée quand il en a une (`gestesDeRumeur`). MyEdO/game#7128 */
+const surUneRumeur = (axe: GesteDeRumeur['axe']) => reglage('ecranDuLieu', axe, (s, pid, catalogue) => gestesDeRumeur({ ...s, catalogue })
+  .filter((g) => g.axe === axe && g.heros === pid).map((g) => ouverte(g.valeur, compagnieParId(s, g.compagnie)?.label ?? g.compagnie, g.refus)));
 /** Les choix du marché de cargaison `fenetre` ouvert : chaque offre, et sur l'achat en composition (`cargaison.ts`) chaque
  *  porteur du groupe fermé par la raison du marché, l'Enc borné par le devis, la conclusion fermée par sa raison ; chaque
  *  lot des porteurs du groupe, sa vente et son bradage fermés par la raison du marché. */
@@ -783,7 +787,7 @@ export const OUVERTS_DU_CHOIX = {
     }, (s, pid) => (pid === undefined ? null : s.pendingRest?.perHero[pid]?.lodging ?? null)),
     pitance: reglage('repos', 'pitance', (s, pid) => {
       const nuit = nuitDuDormeur(s, pid);
-      return nuit ? (nuit.dormeur ? foodOptions(nuit.p, nuit.dormeur) : nourrituresDeTroupe(nuit.p)).map((v) => duRepos(v, 'pitance')) : [];
+      return nuit ? (nuit.dormeur ? foodOptions(nuit.p, s.party) : nourrituresDeTroupe(nuit.p)).map((v) => duRepos(v, 'pitance')) : [];
     }, (s, pid) => (pid === undefined ? null : s.pendingRest?.perHero[pid]?.food ?? null)),
   },
   // LDB 17 l.25, LDB 11 l.97-103
@@ -1030,6 +1034,9 @@ export const OUVERTS_DU_CHOIX = {
     refuser: reglage('ecranDuLieu', 'refuser', (s, _pid, cat) => affichesLues({ ...s, catalogue: cat }).flatMap(({ id, compagnie, propose }) => (propose === s.compagnieDuGroupe ? [ouverte(id, compagnieParId(s, compagnie)?.label ?? compagnie)] : []))),
     offrir: reglage('ecranDuLieu', 'offrir', (s, pid, cat) => ouiNon((x) => peutSOffrir({ ...x, catalogue: cat }))(s, pid, cat), (s) => compagnieParId(s, s.compagnieDuGroupe)?.disponible === true),
     quitter: aupresDUneCompagnie('quitter'),
+    acheterLaRumeur: surUneRumeur('acheterLaRumeur'),
+    payerDUneFaveur: surUneRumeur('payerDUneFaveur'),
+    cederLaRumeur: surUneRumeur('cederLaRumeur'),
   },
   // Les gestes offerts du brouillon en cours, chacun fermé par sa raison (#6048).
   creation: {
@@ -1050,7 +1057,7 @@ const gagesDesActivites = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros
   return new Map(collectionDuCatalogue('activities', cat).flatMap((def) => {
     const engages: PersonneAEngager[] = [];
     if (def.flow) walkFlow(def.flow, (n) => {
-      if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages') return;
+      if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages' || (n.effet.personne !== 'expert' && 'entite' in n.effet.personne)) return;
       const personne = n.effet.personne === 'expert' ? expert : n.effet.personne;
       if (personne) engages.push(personne);
     });

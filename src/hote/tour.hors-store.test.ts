@@ -565,7 +565,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     }
   });
 
-  it('un membre que la rencontre damne quitte la partie au monde, sa sortie gardée', () => {
+  it('un membre que la rencontre damne quitte la partie au monde, sa sortie sans retour gardée', () => {
     const { o } = partieDuGroupe();
     try {
       resoudreJusquAuCamp(o);

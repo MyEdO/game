@@ -59,6 +59,7 @@ import type {
   IdDeCompagnie,
   IdDePossessionDuCatalogue,
   IdDAffiche,
+  IdDeRumeurACeder,
   IdDeCandidat,
   IdDePreparatif,
   IdDeSorteDeContact,
@@ -311,6 +312,12 @@ export interface ChoixDesFenetres {
     refuser: IdDAffiche;
     /** Le groupe se dit prêt à partir à gages, ou ne l'est plus (`seDirePret`). MyEdO/game#7781 */
     offrir: boolean;
+    /** La compagnie du lieu à qui le groupe achète la rumeur qu'elle lui vend (`acheterLaRumeur`). MyEdO/game#7128 */
+    acheterLaRumeur: IdDeCompagnie;
+    /** La compagnie du lieu à qui un héros la paie d'une Faveur mineure (`payerDUneFaveur`). MyEdO/game#7128 */
+    payerDUneFaveur: IdDeCompagnie;
+    /** La rumeur du groupe cédée à une compagnie du lieu (`cederLaRumeur`). MyEdO/game#7128 */
+    cederLaRumeur: IdDeRumeurACeder;
     /** La compagnie que le groupe quitte (`quitterLaCompagnie`). */
     quitter: IdDeCompagnie;
   };
@@ -413,7 +420,7 @@ export const CHOIX_DES_FENETRES = {
   port: marche,
   marcheDeTerre: marche,
   preparatifs: { acheter: figeParLeMonde, epargne: reprenableParLeMonde, poste: reprenableParLeMonde, engager: figeParLeMonde, paie: reprenableParLeMonde, epingler: reprenableParLeMonde },
-  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, engager: reprenableParLeMonde, refuser: reprenableParLeMonde, offrir: reprenableParLeMonde, quitter: reprenableParLeMonde },
+  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, engager: reprenableParLeMonde, refuser: reprenableParLeMonde, offrir: reprenableParLeMonde, quitter: reprenableParLeMonde, acheterLaRumeur: figeParLeMonde, payerDUneFaveur: figeDuHeros, cederLaRumeur: figeParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };
 

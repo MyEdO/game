@@ -30,6 +30,7 @@ import { PAYSAGE_DU_SOIR } from '../kit/decision';
 import type { VueDeLAnnonce } from '../kit/annonce';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc, plaque } from '../kit/kit';
+import type { ThemeDuKit } from '../kit/themes';
 import { SIGNALEMENT } from '../kit/signalement';
 import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { ligneDeListe, puce } from '../kit/listes';
@@ -87,7 +88,7 @@ const chronique = (tours: readonly ChroniqueDuTour[]): string =>
 /** Ce que la partie d'une page de campagne rend à sa page : l'écran de la carte à montrer, son appel ouvert, et les
  *  combats des rencontres jouées depuis le rendu précédent, dans l'ordre, que la page garde pour les revoir ; après un
  *  tour ou un geste joué, la sauvegarde et le suivi à garder. Il passe d'un fil à l'autre par clonage (`postMessage`). */
-interface RenduDeLaPartie { modele: EcranDeLaCarte; combats: IssueDuCombat[]; garder: { save: Sauvegarde; suivi: SuiviDeLaCampagne } | null }
+interface RenduDeLaPartie { modele: EcranDeLaCarte & Required<Pick<EcranDeLaCarte, 'appel'>>; combats: IssueDuCombat[]; garder: { save: Sauvegarde; suivi: SuiviDeLaCampagne } | null }
 type Sauvegarde = ReturnType<PartieDeCampagne['sauver']>;
 /** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, neuve à la graine `de` ou reprise de la sauvegarde `de`, puis jouer le tour
  *  suivant, ou l'appel qu'un élément de la carte porte (`data-jeu`), celui qui montre sa carte au cadre d'une ville ou du
@@ -112,7 +113,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLOuverture, jouerLeTour, projeter
     };
   };
   let refus: string | null = null;
-  const modele = (): EcranDeLaCarte => {
+  const modele = (): RenduDeLaPartie['modele'] => {
     const p = projeterLaPartie(o);
     const domaines = domainesDeLaPartie(o.partie.etat());
     const numero = o.partie.etat().tourDeCampagne!.numero;
@@ -185,6 +186,8 @@ interface Campagne {
   /** Le lieu où « Jouer » fait partir le groupe, et d'où la carte observée offre de partir ; absent, le groupe part du lieu
    *  de la faction qu'il choisit. Valeur d'adaptation MyEdO/game#7541 ; MyEdO/game#5215 */
   depart?: string;
+  /** Le thème du kit de ses fenêtres, tant que le joueur n'en choisit pas un ; `bois` sans lui. */
+  theme?: ThemeDuKit;
   /** Les couches du paysage derrière l'écran titre et la fondation du groupe ; absent, celui du soir. */
   decor?: Readonly<Paysage['paysage']>;
   visites?: ReadonlyMap<string, Visite>;
@@ -211,14 +214,14 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, decor = PAYSAGE_DU_SOIR, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage, vie: AbortSignal): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere, decor = PAYSAGE_DU_SOIR, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage, vie: AbortSignal): void {
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
-  const poser = installerLaPage('bois', vie);
+  const poser = installerLaPage(matiere, vie);
   const theme = page.dataset.theme;
   const combats: IssueDuCombat[] = [];
   let gardee = true;
-  let dernier: EcranDeLaCarte;
+  let dernier: RenduDeLaPartie['modele'];
   let ecran: EcranDeLaCarteOuvert | null = null;
   let enCours = false;
   let interrompue = false;

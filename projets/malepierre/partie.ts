@@ -44,7 +44,7 @@ export const JEU: ContenuDUnJeu<typeof LIVRE> = {
 export const ouvrir = (graine: number, coeur?: Coeur): PartieDeLHote => ({ ...ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), JEU, () => {}), lignes: 0, jour: null });
 
 /** La campagne du projet, sa carte et ses compagnies de départ, que sa page joue et observe. */
-export const partie = partieDeCampagne(malepierre, JEU, OUVERTURE);
+export const partie = partieDeCampagne(malepierre, JEU, { ouverture: OUVERTURE });
 
 /** Le brouillon `d` levé dans la partie de `o` jusqu'à sa présentation, chaque tirage par la porte des jets
  *  (`Partie.leverLeBrouillon`). #6118 */

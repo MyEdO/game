@@ -6,13 +6,12 @@ import {
   automatiser,
   passer,
   CAPTURES,
-  erreurs,
   fenetreDuCombat,
   geste,
   jouerLeCombat,
-  lancer,
   page,
   polices,
+  recette,
   recharger,
   surLaPartieFixe,
   membres,
@@ -27,9 +26,7 @@ const LANCEUR = 2;
 // tiennent pas toutes.
 const DOIVENT_TENIR = `.cadre.de-titre > .fond, .socle-compagnie > .fond, .frise-route, .tete-service, .corps-service, .porteur, ${TAILLE === 'grande' ? '.etal:not(.forge > :not(.ample))' : '.etal'}, .corps-service .colonne, .pied-service, .bande > .fond`;
 
-(async () => {
-  const b = await lancer();
-  let defauts = 0;
+await recette('debords', async (b, constater) => {
   for (const taille of [[1280, 720], [1366, 768], [1920, 1080]]) {
     let p = await page(b, taille, { 'grisefosse-taille': TAILLE, ...surLaPartieFixe((e) => {
       for (const h of membres(e)) h.wounds.current = 1;
@@ -38,13 +35,13 @@ const DOIVENT_TENIR = `.cadre.de-titre > .fond, .socle-compagnie > .fond, .frise
     const relever = async (ecran) => {
       await polices(p);
       const rognes = await p.$$eval(DOIVENT_TENIR, (fs) => fs.filter((f) => f.scrollHeight > f.clientHeight + 2 || f.scrollWidth > f.clientWidth + 2).map((f) => f.closest('.cadre')?.className.replace('cadre bois pan ', '') ?? f.className));
-      if (rognes.length) { defauts++; console.log(`${taille.join('x')} ${ecran} : rogne → ${rognes.join(', ')}`); }
+      if (rognes.length) await constater(false, `${taille.join('x')} ${ecran} : rogne → ${rognes.join(', ')}`);
       const dehors = await p.$$eval('button', (els) => els.filter((el) => {
         if (!el.checkVisibility() || (!document.querySelector('#combat').hidden && !el.closest('#combat'))) return false;
         const r = el.getBoundingClientRect();
         return r.width > 0 && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1);
       }).map((el) => (el.textContent || el.getAttribute('aria-label') || el.className).trim().slice(0, 30)));
-      if (dehors.length) { defauts++; console.log(`${taille.join('x')} ${ecran} : hors de l'écran → ${dehors.join(', ')}`); }
+      if (dehors.length) await constater(false, `${taille.join('x')} ${ecran} : hors de l'écran → ${dehors.join(', ')}`);
     };
     await relever('hameau');
     for (const id of ['relais', 'hospice', 'salle', 'forge', 'cartographe']) {
@@ -56,7 +53,7 @@ const DOIVENT_TENIR = `.cadre.de-titre > .fond, .socle-compagnie > .fond, .frise
     // tiennent à la salle d'armes.
     await geste(p, 'batiment', 'salle'); await p.click(`.socle-compagnie .carte >> nth=${LANCEUR}`);
     await p.click('.salle [data-a="plan"]');
-    if (!(await p.$('.salle [data-a="sort"]'))) { defauts++; console.log(`${taille.join('x')} : le lanceur n'a pas atteint sa voie`); }
+    if (!(await p.$('.salle [data-a="sort"]'))) await constater(false, `${taille.join('x')} : le lanceur n'a pas atteint sa voie`);
     await relever('salle, lanceur de niveau 2'); await geste(p, 'fermer-panneau');
     await geste(p, 'chronique'); await relever('chronique'); await geste(p, 'fermer-panneau');
     await geste(p, 'batiment', 'cartographe'); await p.click('[data-a="preparer"]'); await relever('départ');
@@ -77,7 +74,4 @@ const DOIVENT_TENIR = `.cadre.de-titre > .fond, .socle-compagnie > .fond, .frise
     await p.screenshot({ path: `${CAPTURES}/debords-${taille.join('x')}.png` });
     await p.context().close();
   }
-  console.log(defauts ? `${defauts} écran(s) rognent un cadre` : 'aucun cadre rogné', '· erreurs de page :', erreurs.length ? erreurs : 'aucune');
-  await b.close();
-  process.exit(defauts || erreurs.length ? 1 : 0);
-})();
+});

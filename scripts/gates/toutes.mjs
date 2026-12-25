@@ -711,6 +711,8 @@ export const ECRIT_LU = {
       'dist/recette-malepierre/':
         'la page des états montrés (`construireUnePage`) et les écrans photographiés de la partie en ligne, sous la ' +
         'sortie ignorée par git, qu’aucune autre gate ne lit',
+      'dist/malepierre-recette/':
+        'le signalement et l’image de chaque page d’une recette rouge (`jouerLaRecette`, #7804), sous la sortie ignorée par git, qu’aucune gate ne lit',
       'server/.wrangler/':
         'le relay local (`npm run relay:dev`) garde son état dans un dossier de `os.tmpdir()` (`--persist-to`), effacé à ' +
         'son arrêt ; `.wrangler/` est gitignoré (server/.gitignore), et aucune gate ne le lit',
@@ -723,7 +725,8 @@ export const ECRIT_LU = {
       '#5010), installé hors de l’arbre sous PLAYWRIGHT_BROWSERS_PATH, un contexte neuf par partie, son profil sous ' +
       'os.tmpdir(), la page servie par interception (`route`) ; elle construit la page de ses états (scripts/recette/etats-de-malepierre.ts) ' +
       'sous dist/recette-malepierre/ (`ecritFerme`), puis joue la partie en ligne de deux navigateurs sur le relay local ' +
-      '(`leRelayLocal`, scripts/recette/relayLocal.mjs, MyEdO/game#5325), arrêté à la fin. Elle LIT dist/malepierre/, ' +
+      '(`leRelayLocal`, scripts/recette/relayLocal.mjs, MyEdO/game#5325), arrêté à la fin ; rouge, elle écrit ses signalements ' +
+      'sous dist/malepierre-recette/ (`ecritFerme`). Elle LIT dist/malepierre/, ' +
       'absent d’un checkout propre : c’est l’`ecritFerme` de `malepierre:construire`, qui la précède dans le job ' +
       '`roguelite-recette` de ci.yml, une SÉRIE',
   },

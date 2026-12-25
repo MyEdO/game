@@ -1522,7 +1522,8 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
   )('entretien de deux semaines, %s, %s : aucune étape due ne se perd', (_quoi, _ou, etape, poserLIncident, ouvrir, nourrie) => {
     const { o, affame, nourri } = ouvrir();
     endurcir(o);
-    if (nourrie) pourvoir(nourri, 20);
+    // Des rations au sac du compagnon nourriraient la table (`runDailyUpkeep`) : c'est un effet qui l'exempte de la faim.
+    if (nourrie) effet({ type: 'ops', on: 'heros', ops: [{ op: 'noHunger' }] } as unknown as Effect, nourri);
     poserLIncident(o, affame, nourri);
     passer(o, 9);
     passer(o, 5);

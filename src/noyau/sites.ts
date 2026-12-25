@@ -20,7 +20,7 @@ import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import type { Applique } from '../engine/faits';
 import { isOutOfAction } from '../engine/conditions';
 import { refusHorsDEtatDAgir } from './refusDuTour';
-import { entreeDeDonnee, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeDonnee, entreeDePiste, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import { deDeLaTableTiree, findTableEntry, tableOuverte } from '../engine/tables';
@@ -45,6 +45,7 @@ import {
   refusDeLaTenue,
 } from './compagnies';
 import { griefsDuMonde, leseDuSite, type GriefDetenu } from './griefs';
+import { rumeurSurLeSite } from './rumeurs';
 import { ecrireLesPorteurs, patchDesGriefs } from './monde/carrier';
 import { touchActors } from './combatOrParty';
 import { journaliser } from './combatLog';
@@ -54,7 +55,7 @@ import { flowFromEffects } from './monde/flow';
 import { sceneDuLieu } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { lieuDuGroupe, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
+import { designeLeLieu, lieuDuGroupe, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
 import type { Get, Set } from './flowTypes';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -459,14 +460,36 @@ function ouvrirLaDecouverte(get: Get, set: Set, id: string, table: string | unde
   if (etape) openSequence(get, set, { title: label, icon: 'navigation/des', purpose: 'test', steps: [etape] });
 }
 
+/** La rangée du site inconnu `ici` (`siteIci`) dont court une rumeur fausse (`rumeurSurLeSite`), sans dé : la première de sa table,
+ *  et l'entrée du journal qui la dément ; `null` : le dé la dira. Valeur maison. Lustria 84 l.11 ; MyEdO/game#7128 */
+function rangeeDeLaRumeurFausse(s: Jeu & CatalogueDeLaPartie, { lieu: { id: lieu }, table }: NonNullable<ReturnType<typeof siteIci>>): { rangee: string; dite: Applique } | null {
+  if (!rumeurSurLeSite(s, lieu)?.fausse) return null;
+  const { entries } = garanti(entreeDe('tablesDeSites', table, s.catalogue), lieu, 'table du site de la rumeur');
+  return { rangee: findTableEntry(tableOuverte(entries), 1).id, dite: [entreeDePiste({ genre: 'rumeur-dementie', site: designeLeLieu(s.worldMap, lieu) })] };
+}
+
+/** La rangée `rangee` découverte à son lieu par la compagnie `compagnie` en visite, écrite (`sitesVisites`) et dite après
+ *  `dite`, puis la visite reprise (`visiterLeSite`). MyEdO/game#7014 */
+function decouvrirEnVisite(get: Get, set: Set, compagnie: IdDeCompagnie, rangee: string, surPiste: boolean, dite: Applique = []): Applique {
+  const lieu = garanti(lieuDuGroupe(get(), compagnie), compagnie, 'lieu de la compagnie en visite').id;
+  set((s: Jeu) => ({ sitesVisites: { ...s.sitesVisites, [lieu]: { lieu, rangee, surPiste, closes: [] } } }));
+  const applique = [...dite, entreeDeDonnee({ category: CATEGORIE_DES_RANGEES, id: rangee })];
+  journaliser(get, set, applique, 'information', { actorId: compagnie });
+  visiterLeSite(get, set, compagnie);
+  return applique;
+}
+
 /** La visite de son site par la compagnie `compagnie` de l'IA, à son arrivée en expédition : sa rangée inconnue se
- *  découvre au dé de la table (`ouvrirLaDecouverte`), au modificateur de sa bataille (`batailleAuLieu`), dont l'applier écrit la rangée au lieu (`sitesVisites`) et reprend
- *  la visite ; sa rangée connue, son premier jour (`jourDeVisite`). Ni l'horloge du monde, ni le site ouvert du groupe.
+ *  découvre au dé de la table (`ouvrirLaDecouverte`), au modificateur de sa bataille (`batailleAuLieu`), ou sans lui sous une rumeur
+ *  fausse (`rangeeDeLaRumeurFausse`), qui écrit la rangée au lieu et reprend la visite (`decouvrirEnVisite`) ; sa rangée connue, son
+ *  premier jour (`jourDeVisite`). Ni l'horloge du monde, ni le site ouvert du groupe.
  *  Lustria 84 l.9-51 ; MyEdO/game#7014 */
 export function visiterLeSite(get: Get, set: Set, compagnie: IdDeCompagnie): void {
   const enCours = rangeeEnCours(get(), { compagnie });
   if (!enCours) {
     const ici = garanti(siteIci(get(), lieuDuGroupe(get(), compagnie)), compagnie, 'site de la visite');
+    const fausse = rangeeDeLaRumeurFausse(get(), ici);
+    if (fausse) return void decouvrirEnVisite(get, set, compagnie, fausse.rangee, ici.surPiste, fausse.dite);
     const { numero } = garanti(get().tourDeCampagne, compagnie, 'tour de la visite');
     return ouvrirLaDecouverte(get, set, `${ETAPE_DE_DECOUVERTE}-${compagnie}`, ici.table, { surPiste: ici.surPiste, compagnie }, batailleAuLieu(get(), ici.lieu.id, compagnie, numero)?.modificateur);
   }
@@ -525,7 +548,7 @@ export function siteDuLieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): (GesteFe
   const site = siteIci(s);
   if (!site) return null;
   return {
-    nom: t('site.entrer', { lieu: site.rangee ? rangeeDeSite(site.rangee, catalogueDu(s))?.label ?? site.lieu.label : site.lieu.label }),
+    nom: t('site.entrer', { lieu: site.lieu.label }),
     geste: { verbe: 'entrerAuSite', args: [] },
     refus: refusDeChangerDeSite(s) ?? fouilleDuGroupe(s, site.lieu.id).refus ?? refusDEntrerAuSite(catalogueDu(s), site.rangee, site.table),
   };
@@ -592,6 +615,11 @@ export function creerActionsDesSites(get: Get, set: Set) {
         for (const entree of poserLeSite(get, set, rangee, surPiste)) get().ecrireAuJournal(entree);
         return;
       }
+      const fausse = ici && rangeeDeLaRumeurFausse(get(), ici);
+      if (fausse) {
+        for (const entree of [...fausse.dite, ...poserLeSite(get, set, fausse.rangee, surPiste)]) get().ecrireAuJournal(entree);
+        return;
+      }
       ouvrirLaDecouverte(get, set, ETAPE_DE_DECOUVERTE, table, { surPiste }, modificateur);
     },
     quitterLeSite: () => {
@@ -633,14 +661,15 @@ export function creerActionsDesSites(get: Get, set: Set) {
 /** Une fouille de la rangée en vue : son Activité, ses jours, sa répétition, sa piste, si elle est close, son geste par
  *  héros du groupe avec son refus, et le combat des membres debout du groupe (`engages`) contre ses adversaires (`refusDAffronterLaGarde`), `null` quand
  *  elle n'en oppose aucun ici. */
-interface FouilleEnVue {
+export interface FouilleEnVue {
   activite: string;
   nom: string;
   jours: number;
   repetable: boolean;
   surPiste: boolean;
   close: boolean;
-  gestes: (GesteFermable & { heros: string })[];
+  /** `test` : la Compétence du Test et sa cible pour ce héros ; `null` sans jet. */
+  gestes: (GesteFermable & { heros: string; test: { libelle: string; cible: number } | null })[];
   combat: (GesteFermable & { engages: number; adversaires: { creature: string; nom: string; nombre: number }[] }) | null;
 }
 
@@ -655,11 +684,16 @@ export interface SiteEnVue {
   victoire?: FlowDeScene;
 }
 
+function testDuFouilleur(h: Combatant, def: ActivityDef, cat: Catalogue): { libelle: string; cible: number } | null {
+  const spec = travelActivitySpec(h, def, {}, cat);
+  return spec && spec.target !== null && !spec.refus ? { libelle: libelleDuTeste(spec.test, cat), cible: spec.target } : null;
+}
+
 function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, rangee?: RangeeDeSite): FouilleEnVue {
   return {
     activite: def.id, nom: def.label, jours: def.jours ?? 0, repetable: !!rangee?.repetable, surPiste: !!rangee?.surPiste,
     close: !!s.site?.closes.includes(def.id),
-    gestes: s.party.map((h) => ({ heros: h.id, geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeLaTenue(compagnieTenante(s, h.id)) ?? refusDeFouillerLeSite(s, h.id, def.id) })),
+    gestes: s.party.map((h) => ({ heros: h.id, test: testDuFouilleur(h, def, catalogueDu(s)), geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeLaTenue(compagnieTenante(s, h.id)) ?? refusDeFouillerLeSite(s, h.id, def.id) })),
     combat: def.adversaires && placeDeLaGarde(plateauDeLaGarde(s)) ? {
       engages: engagesDuGroupe(s).length,
       adversaires: def.adversaires.map(({ id, nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, catalogueDu(s)), nombre })),
@@ -704,12 +738,7 @@ export const TABLES = {
       const surPiste = step.meta?.surPiste === true;
       const compagnie = step.meta?.compagnie;
       if (typeof compagnie !== 'string') return { applique: poserLeSite(get, set, rangee, surPiste) };
-      const lieu = garanti(lieuDuGroupe(get(), compagnie), compagnie, 'lieu de la compagnie en visite').id;
-      set((s: Jeu) => ({ sitesVisites: { ...s.sitesVisites, [lieu]: { lieu, rangee, surPiste, closes: [] } } }));
-      const applique = [entreeDeDonnee({ category: CATEGORIE_DES_RANGEES, id: rangee })];
-      journaliser(get, set, applique);
-      visiterLeSite(get, set, compagnie);
-      return { applique, dejaDites: true };
+      return { applique: decouvrirEnVisite(get, set, compagnie, rangee, surPiste), dejaDites: true };
     },
     /** Lustria 84 l.44-51 */
     [ETAPE_DE_FOUILLE]: (get, set, step, hero) => {

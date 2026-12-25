@@ -57,6 +57,16 @@ describe('tenirLesZones (MyEdO/game#5215)', () => {
   });
 });
 
+describe('firstBlood', () => {
+  const saigne = (c: Combatant): Combatant => ({ ...c, outOfRencontre: true, exitReason: 'firstBlood' });
+  const [h, allie, e] = [mk('h', 'heros', 4, 5), mk('allie', 'heros', 5, 5), mk('e', 'ennemi', 6, 5)];
+  const duel = (...c: Combatant[]) => issue(bataille(c, 1, { type: 'firstBlood' }));
+
+  it('le camp qui saigne perd, un allié encore debout ou non ; l’adversaire d’abord quand les deux saignent. NADJ 06 l.175-177', () => {
+    expect([duel(h, e), duel(h, saigne(e)), duel(saigne(h), e), duel(saigne(h), allie, e), duel(saigne(h), saigne(e))]).toEqual([null, 'victoire', 'defaite', 'defaite', 'victoire']);
+  });
+});
+
 describe('le but que l’IA donne à chacun (`butDeLIA`, MyEdO/game#5215)', () => {
   const qui = (b: BattleState) => Object.fromEntries(b.combatants.map((c) => [c.id, butDeLIA(S, b, scene, c, cat)?.cases[0].x ?? null]));
 

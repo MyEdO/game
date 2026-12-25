@@ -1,7 +1,7 @@
 /** Le socle du tour manuel, posé par l'hôte sous le plateau vivant. MyEdO/game#5236, #5742, #5209 */
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
-import { aLaPlace, auxPlaces, CADRES, fenetreDuBas, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
+import { aLaPlace, auxPlaces, CADRES, fenetreDuBas, menuDeGestes, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
 import {
   eprouve,
   quiJette,
@@ -819,6 +819,9 @@ const LETTRES_DE_LA_CARTE = 90;
 /** Le texte que la place du centre tient, en lettres : cinq lignes. */
 const LETTRES_DU_CENTRE = 160;
 
+/** Le nom du menu où se replient, sous un jet, les réglages que la fenêtre ne place pas. */
+const AUTRES_MOYENS = 'Autres moyens';
+
 /** Le nombre de cartes de choix que la fenêtre place (`fenetre/carte-<k>`). */
 const CARTES_DE_LA_FENETRE = 3;
 
@@ -826,7 +829,7 @@ const CARTES_DE_LA_FENETRE = 3;
  *  le Test, au dé près qu'il nomme (« Désertion (4d100) »), le nom de l'enjeu qui les répète, le poste qui répète le titre. */
 function sansRedite(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>): Partial<ZonesDeLEcran & ZonesDeLaSuite> {
   const titre = (z['fenetre.titre'] ?? []).map((l) => l.texte).join(''), corps = z['fenetre.corps'] ?? [];
-  const dits = [titre, ...corps.flatMap((e) => (e.type === 'jet' ? [...eprouve(e), ...[titre, e.poste?.nom].map((nom) => `${nom} (${e.libelle})`)] : []))].filter(Boolean);
+  const dits = [titre, ...corps.flatMap((e) => (e.type === 'jet' ? [...eprouve(e), ...[titre, e.poste?.nom].flatMap((nom) => [`${nom} (${e.libelle})`, `${quiJette(e)} — ${nom} (${e.libelle})`])] : []))].filter(Boolean);
   const dit = (texte: string) => redit(dits, texte);
   const redite = (e: Element) => e.type === 'ligne' && dit(e.texte);
   const allege = (e: Element): Element => (e.type === 'entite' && e.id === 'enjeu' && dit(e.nom) ? { ...e, nom: '' } : e.type === 'jet' && e.poste?.nom === titre ? { ...e, poste: { ...e.poste, nom: '' } } : e);
@@ -851,6 +854,8 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
   const html = (p: typeof placees[number][0]) => pieces[p].join('');
   const de = (p: typeof placees[number][0]) => placees.find(([q]) => q === p)?.[1] ?? [];
   const sous = [html('etape'), html('sous')].filter(Boolean).join(separateur());
+  // Une table sans personne à ses côtés prend toute la fenêtre, sa consigne au-dessus d'elle.
+  const seulAuLarge = !!html('large') && !de('gauche').length && !de('droite').length;
   const testeurALaPlace = de('gauche').find((e) => e.type === 'jet');
   const horsTable = [etape, corps, reglages].flatMap((cle): readonly Element[] => z[cle] ?? []).filter((e) => !prises.has(e));
   // Un choix que la table ne nomme pas s'offre en cartes comme les autres, tant qu'aucun jet ne tient la fenêtre.
@@ -859,7 +864,11 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
   // Au-delà, un seul choix, que rien ne vise, tient au large en liste paginée.
   const [pagine] = !enCartes && offerts.length === 1 && !de('droite').length ? offerts : [];
   const choisis = enCartes ? offerts : pagine ? [pagine] : [];
-  const restes = dessinerLesElements([...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e)), d);
+  const horsPlace = [...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e));
+  // Sous un jet, ce qui se règle à côté du dé se replie : la fenêtre reste à son Test.
+  const replies = testeurALaPlace ? horsPlace.filter((e) => (z[reglages] ?? []).some((r) => r === e)) : [];
+  const restes = dessinerLesElements(horsPlace.filter((e) => !replies.includes(e)), d)
+    + (replies.length ? menuDeGestes(AUTRES_MOYENS, dessinerLesElements(replies, d)) : '');
   const tombe = testeurALaPlace?.type === 'jet' && testeurALaPlace.verdict !== null;
   const droite = A_DROITE.map(html).join('') + restes;
   const sort = de('sort').flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : [])).join(separateur());
@@ -867,7 +876,7 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
     gauche: html('gauche') + restes,
     large: cartesPaginees(PIECES_DE_LA_FENETRE.choix([pagine], d), pagine.valeurs.findIndex((v) => v.presse), CARTES_DE_LA_FENETRE, { precedent: d.icone('interface/precedent'), suivant: d.icone('interface/suivant') }),
   } : choisis.length ? choixEnCartes(html('gauche') + restes || html('centre'), de('droite'), choisis, PIECES_DE_LA_FENETRE.choix(choisis, d), z[gestes]?.length ? 'large' : 'pleine-large', d) : {
-    gauche: html('gauche'), droite, large: html('large'), testeurs: html('testeurs'),
+    gauche: html('gauche'), droite, large: seulAuLarge ? '' : html('large'), testeurs: html('testeurs'),
     ...(html('pas')
       ? { [droite ? 'centre' : 'large']: surincantation({ sous, sort: html('sort'), consigne: html('consigneDuSort'), pas: html('pas'), axes: html('axes') }) }
       : (html('issue') || html('verdict') || (tombe && !html('large'))) && !z[reglages]?.length
@@ -880,7 +889,7 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
         lignes: LIGNES_DU_REGLAGE.map((l, k) => l.map(html).join('') + (k || html('reglages') ? '' : html('notes'))),
         cumul: html('cumul'), phrase: html('phrase'),
       })
-      : { [html('gauche') || droite || de('centre').reduce((n, e) => n + (e.type === 'ligne' ? e.texte.length : 0), 0) <= LETTRES_DU_CENTRE ? 'centre' : 'toute']: html('centre') }),
+      : { [html('gauche') || droite || de('centre').reduce((n, e) => n + (e.type === 'ligne' ? e.texte.length : 0), 0) <= LETTRES_DU_CENTRE ? 'centre' : 'toute']: html('centre'), ...(seulAuLarge ? { centre: '', toute: html('centre') + html('large') } : {}) }),
   };
   const plaques = (z[gestes] ?? []).filter((b) => b.type !== 'formulaire').map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
   // Une pause que rien n'occupe (le round qui débute sans choix) tient en son seul geste et laisse le plateau visible.

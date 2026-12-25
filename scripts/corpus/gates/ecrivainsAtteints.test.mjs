@@ -1005,10 +1005,11 @@ const ATTENDU = {
   // #5205, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page du projet malepierre et
   // ses feuilles sous `dist/malepierre/` (`ecritFerme`), que git ignore et que lit la seule `malepierre:recette`.
   'malepierre:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],
-  // MyEdO/game#5215, #5325, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` écrit la page des états
-  // (`etats-de-malepierre.ts`) sous `dist/recette-malepierre/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit ;
+  // MyEdO/game#5215, #5325, #7804, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` écrit la page des états
+  // (`etats-de-malepierre.ts`) sous `dist/recette-malepierre/`, et une recette rouge pose les signalements de ses pages sous
+  // `dist/malepierre-recette/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit ;
   // `relayLocal.mjs` n'écrit que sous `os.tmpdir()`, ici et pour chaque gate Godot ; les deux autres comme ci-dessus.
-  'malepierre:recette': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/recette/relayLocal.mjs', 'scripts/web/construire-une-page.mjs'],
+  'malepierre:recette': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/recette/malepierre.mjs', 'scripts/recette/relayLocal.mjs', 'scripts/web/construire-une-page.mjs'],
   // #5705, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de l'Atelier des PNJ et
   // ses feuilles sous `dist/atelier-pnj/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
   // +2 le 2026-12-09 (#6549) : `construire.mjs` écrit `paquets.json` (`lireLesPaquets`) sous le même `dist/atelier-pnj/`

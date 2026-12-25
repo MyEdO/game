@@ -24,6 +24,7 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import { garanti } from '../lib/garanti';
 import type { ContenuDUnJeu } from './contenu';
 import { refusDesResultats } from './jouerLeJeu';
+import type { DebutDePartie } from './debutDePartie';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe } from './partie';
 import { PROJECTION_SANS_BORNE, projeter, type Projection } from './projection';
 import {
@@ -48,6 +49,8 @@ export interface OuvertureDuJeu {
 export interface PartieDeCampagne {
   /** Le jeu ouvert de ses parties, celui des parties dérivées de leurs rencontres (`ouvrirLaRencontre`). */
   contenu: JeuOuvert<Livre>;
+  /** Ce que la page dit du jeu avant tout héros, et ses héros prêts ; `undefined` : le groupe se compose à sa table. */
+  debut: DebutDePartie | undefined;
   /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), sur la carte
    *  du paquet, ses scènes et ses compagnies de départ, celles des factions `humaines` à des joueurs, ouverte à l'écran de
    *  campagne au tour 1. */
@@ -82,10 +85,11 @@ export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, con
   return ouvrirAuGroupe({ ...entrees, regles: { ...contenu.composition.regles, ...entrees.regles } }, contenu, persisterLeHeros, premierJeton, { campaignDoc, worldMap, screen: 'campaign', ...(ouverture ? { gameTime: ouverture.date } : {}) }, humaines);
 }
 
-/** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`. */
-export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, ouverture?: OuvertureDuJeu): PartieDeCampagne {
+/** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`, sa page au `debut`. */
+export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, { ouverture, debut }: { ouverture?: OuvertureDuJeu; debut?: DebutDePartie } = {}): PartieDeCampagne {
   return {
     contenu,
+    debut,
     recrues: ouverture?.recrues,
     ouvrir: (graine, coeur, humaines) => ouvrirLaCampagne(campagne, contenu, entreesDuJeu(graine, {}, coeur), sansPersistance, 0, ouverture, humaines),
     jouerLOuverture(o) {

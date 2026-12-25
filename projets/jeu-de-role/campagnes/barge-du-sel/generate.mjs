@@ -288,6 +288,7 @@ const narratif = {
     pitch:
       "Trente kilomètres de mer grise séparent le quai de l'îlot du sel. Une traversée d'une journée, que les caboteurs faisaient sans y penser.\n\nDepuis trois lunes, des voiles noires y prélèvent leur part, et plus personne ne trouve d'équipage pour la faire. La Louve grise appareille quand même — la cale pleine, le canon servi.",
   },
+  origines: [],
   clotures: [{
     id: 'traversee-faite',
     when: flagWhen(FLAG_ACCOSTE),

@@ -27,3 +27,9 @@ export function pageServie(
 ): Promise<Page>;
 
 export function polices(p: Page): Promise<void>;
+
+export function jouerLaRecette(
+  navigateur: Browser,
+  recette: { nom: string; dossier: string; jeu: string; erreurs: readonly string[] },
+  jouer: (constater: (ok: boolean, quoi: string) => Promise<void>) => Promise<void>,
+): Promise<string[]>;

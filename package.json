@@ -45,6 +45,7 @@
     "atelier-pnj:construire": "node projets/atelier-pnj/construire.mjs",
     "atelier-des-villes:construire": "node projets/atelier-des-villes/construire.mjs",
     "guide:construire": "node scripts/docs/guide/construire.mjs",
+    "manuel:construire": "node scripts/docs/manuel/construire.mjs",
     "ubersreik:construire": "node projets/ubersreik/construire.mjs",
     "lustrie:construire": "node projets/lustrie/construire.mjs",
     "roguelite:recette": "node projets/roguelite/recette/lot.mjs",

@@ -226,7 +226,7 @@ export interface EtatDialogue {
 
 /** Avancée d'un dialogue une fois un Test suspendu résolu : transition vers un nœud (dialogue ET
  *  session CONSERVÉS — on avance DANS la conversation, on n'en ouvre pas une autre), ou clôture. */
-export type DialogueTransition = EtatDialogue | 'close';
+export type DialogueTransition = EtatDialogue | { close: number };
 
 /** Le héros qui porte un Flow (`runFlow`) ; la rangée de table qui l'a tiré (`source`, id stable), sous laquelle les ops du
  *  monde de ses branches s'écrivent (`jouerLesOpsDuMonde`) ; l'Activité d'interlude qu'il pratique (`activite`), que ses
@@ -1918,6 +1918,9 @@ export type Cloture =
   | { verbe: 'solderLesTroupes' }
   /** Les sièges du tour, avant sa clôture (`noyau/siegesDuTour.ts`). ADE II 08 l.56 ; MyEdO/game#7708 */
   | { verbe: 'tenirLesSieges' }
+  /** Les rumeurs du tour, avant sa clôture (`tourDeCampagne.ts`) ; `compagnies`, celles qui vont encore aux nouvelles, absentes :
+   *  les rumeurs passent d'abord. MyEdO/game#7128 */
+  | { verbe: 'prendreLesNouvelles'; compagnies?: readonly IdDeCompagnie[] }
   /** L'humeur des habitants des lieux au terme du tour, puis ce qu'elle y fait (`noyau/humeurDesLieux.ts`). EERC 108 l.5-39 ; MyEdO/game#7672 */
   | { verbe: 'compterLHumeur' }
   | { verbe: 'suivreLHumeur' }

@@ -183,8 +183,9 @@ export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setF
 
 /** Pose les étapes que son porteur n'a pas franchies de l'Ambition `ambitionId` du catalogue du paquet
  *  (`narratif.ambitions`), chacune un objectif de la pile : une Ambition personnelle au héros `heroId`, par défaut le porteur du Flow, sinon le premier ; une Ambition
- *  de groupe au porteur du Flow de ce héros (`porteurDuFlow`), la partie pour le groupe. MyEdO/game#7019 ; MyEdO/game#7020 */
-export const poserAmbitionSchema = nommerChamps(z.strictObject({ type: z.literal('poserAmbition'), ambitionId: z.string(), heroId: z.string().optional() }), { type: { label: "type"  }, ambitionId: { label: "Ambition" , texte: { regime: "technique"} }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+ *  de groupe au porteur du Flow de ce héros (`porteurDuFlow`), la partie pour le groupe. `ambitionQuittee`, qu'elle précise ou
+ *  remplace, sort de la pile sans échec. MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7827 */
+export const poserAmbitionSchema = nommerChamps(z.strictObject({ type: z.literal('poserAmbition'), ambitionId: z.string(), ambitionQuittee: z.string().optional(), heroId: z.string().optional() }), { type: { label: "type"  }, ambitionId: { label: "Ambition" , texte: { regime: "technique"} }, ambitionQuittee: { label: "Ambition qu’elle remplace" , texte: { regime: "technique"} }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Solde un objectif du porteur du Flow (`porteurDuFlow`), la partie pour le groupe : celui d'`id`, ou tous les siens si
  *  absent ; ceux d'un autre porteur restent. MyEdO/game#7017 ; MyEdO/game#7105 */
@@ -642,14 +643,18 @@ export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.
 /** LDB 22 l.5 ; LDB 23 l.5-19 */
 export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), weeks: z.number().optional() }), { type: { label: "type"  }, weeks: { label: "semaines" } });
 
-/** Engage à gages la personne `personne`, ou l'expert que connaît le preneur (`expert`, `Combatant.expertConnu`), dans la
+/** Engage à gages la personne `personne`, l'expert que connaît le preneur (`expert`, `Combatant.expertConnu`) ou le
+ *  personnage `entite` de la scène, à son nom, son sexe et son parcours de carrière, et qui la quitte (MyEdO/game#7827), dans la
  *  compagnie `compagnie`, par défaut celle du groupe : une semaine d'avance, sa carrière sous l'édition de la partie, un nom
  *  de son espèce ou celui de l'expert ; elle quitte l'établissement que `lieu` désigne. L'offre d'un
  *  établissement l'écrit sans `lieu` ni `compagnie`, que sa prise remplit (`avecLEtablissement`). LDB 75 l.5-7 ;
  *  CRB 101 l.13 ; MyEdO/game#7489 */
 export const engagerAGagesSchema = nommerChamps(z.strictObject({
   type: z.literal('engagerAGages'),
-  personne: z.union([executantSchema, nommerNoeud(z.literal('expert'), { label: 'expert connu' })]),
+  personne: z.union([
+    executantSchema, nommerNoeud(z.literal('expert'), { label: 'expert connu' }),
+    nommerNoeud(nommerChamps(z.strictObject({ entite: ref(PERSONNAGES_DE_LA_SCENE) }), { entite: { label: 'personnage', texte: { regime: 'technique' } } }), { label: 'personnage de la scène' }),
+  ]),
   lieu: refDeLieuSchema.optional(),
   compagnie: compagnieDeLaPartieSchema.optional(),
 }), { type: { label: "type" }, personne: { label: "personne", hint: "« expert » : celui que connaît le héros qui joue l’effet" }, lieu: { label: "lieu", hint: "L’établissement que la personne quitte" }, compagnie: { label: "compagnie" } });
@@ -866,6 +871,7 @@ export type SetObjective = {
   auSolde?: FlowDeScene;
   pendantJours?: number;
   mandat?: { cible: string; lieu: IdDeLieu };
+  vers?: { lieu: { id: IdDeLieu }; qui?: string };
   intrigue?: DefinitionDIntrigue & { demasque?: FlowDeScene };
 } & ScheduleSpec & z.output<z.ZodObject<ReturnType<typeof champsProse> & ReturnType<typeof champAdapteDe>>>;
 
@@ -1083,11 +1089,13 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   /** Le recherché `cible` et le lieu `lieu` de son mandat (`Objective.mandat`), que l'offre d'une prime pose
    *  (`offresDesMandats`, `noyau/mandats.ts`). MyEdO/game#7467 */
   mandat: nommerChamps(z.strictObject({ cible: z.string(), lieu: idDeLieuSchema }), { cible: { label: 'recherché', texte: { regime: 'technique' } }, lieu: { label: 'lieu du mandat', texte: { regime: 'technique' } } }).optional(),
+  /** Où il mène (`Objective.vers`) : un lieu de la carte, et le personnage de sa scène à y voir. MyEdO/game#7827 */
+  vers: nommerChamps(z.strictObject({ lieu: ref(LIEUX_DU_PROJET), qui: z.string().optional() }), { lieu: { label: 'lieu' }, qui: { label: 'qui y voir', texte: { regime: 'technique' } } }).optional(),
   /** L'intrigue que l'objectif mène (`Objective.intrigue`). HEPG 51 ; MyEdO/game#7489 */
   intrigue: nommerChamps(z.strictObject({ ...champsDeLIntrigue, demasque: sceneFlowSchema.optional() }).check(controleDeLaMethode), {
     ...META_DE_L_INTRIGUE, demasque: { label: 'Démasqué', hint: 'Joué sur l’intrigant, l’objectif échoué' },
   }).optional(),
-}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" }, mandat: { label: "mandat" }, intrigue: { label: "intrigue" } }), 'setObjective.desc');
+}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" }, mandat: { label: "mandat" }, vers: { label: "où il mène" }, intrigue: { label: "intrigue" } }), 'setObjective.desc');
 
 /** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
 export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {

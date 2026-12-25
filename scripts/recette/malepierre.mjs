@@ -8,10 +8,15 @@
 // disputent un quartier et s'y battent, chacun sur son écran, l'invitée rechargeant sa page au milieu. Les écrans en ligne
 // sont photographiés sous `dist/recette-malepierre/`. MyEdO/game#5325, MyEdO/game#6359, MyEdO/game#6358
 import assert from 'node:assert/strict'
+import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { construireUnePage } from '../web/construire-une-page.mjs'
-import { lancerSousLesPolices, pageServie } from './navigateur.mjs'
+import {
+  lancerSousLesPolices,
+  pageServie,
+  jouerLaRecette,
+} from './navigateur.mjs'
 import { leRelayLocal } from './relayLocal.mjs'
 
 const racine = dirname(fileURLToPath(new URL('../../dist/malepierre/index.html', import.meta.url)))
@@ -21,6 +26,8 @@ const origine = 'http://malepierre.recette'
 /** La faction jouée, et le quartier gardé voisin de son départ. */
 const FACTION = 'clan-eshin'
 const QUARTIER = 'La Fosse'
+/** Où une recette rouge laisse le signalement de sa page. */
+const SIGNALEMENTS = fileURLToPath(new URL('../../dist/malepierre-recette', import.meta.url))
 
 /** L'écran du joueur que la page montre. */
 const JOUEUR = '.joueur-de-campagne:not([hidden])'
@@ -48,6 +55,7 @@ const TOUT_RESOUDRE = `${JOUEUR} .vue [data-jeu*='"jetLancer","args":["cascade"]
 /** Les vues où les écrans d'ouverture tiennent entiers : celle de référence, les deux d'un téléphone, une large. */
 const VUES = [[1280, 720], [1920, 1080], [390, 820], [568, 320], [320, 568]]
 
+const erreurs = []
 const navigateur = await lancerSousLesPolices()
 
 /** Ce qui déborde de l'écran entier affiché : une page ou un cadre qui défile, un texte coupé, hors de son cadre ou de la
@@ -105,19 +113,15 @@ async function toutTient(page, quoi) {
 
 /** La page neuve, son écran titre posé, que `jouer` mène ; aucune erreur de page. */
 async function partie(jouer) {
-  const erreurs = []
   const page = await pageServie(navigateur, { sortie: racine, origine, erreurs }, [1280, 720], {}, '[data-piece="entrees"]')
-  try {
-    page.setDefaultTimeout(60_000)
-    const clic = async (selecteur) => {
-      await page.locator(selecteur).first().click()
-      assert.equal(await page.locator(`${JOUEUR} .refus`).count(), 0, `un geste a été refusé : ${selecteur}`)
-    }
-    await jouer(page, clic)
-    assert.deepEqual(erreurs, [])
-  } finally {
-    await page.context().close()
+  page.setDefaultTimeout(60_000)
+  const clic = async (selecteur) => {
+    await page.locator(selecteur).first().click()
+    assert.equal(await page.locator(`${JOUEUR} .refus`).count(), 0, `un geste a été refusé : ${selecteur}`)
   }
+  await jouer(page, clic)
+  assert.deepEqual(erreurs, [])
+  await page.context().close()
 }
 
 /** Joue la bataille ouverte jusqu'à ce que son écran se ferme. */
@@ -473,8 +477,8 @@ async function enLigne() {
     await hote.photo('reprise-semaine-suivante')
     await chacunLaSienne([[hote, dAnna], [invite, deMarc]])
     sansErreur(erreurs)
-  } finally {
     await Promise.all(ouverts.map((j) => j.page.context().close()))
+  } finally {
     assert.deepEqual(await relay.arreter(), [])
   }
 }
@@ -527,8 +531,8 @@ async function duel() {
     // La semaine reprend, fût-ce pour une bande sans survivant.
     await finirLeTour(marc, anna)
     sansErreur(erreurs)
-  } finally {
     await Promise.all(joueurs.map((j) => j.page.context().close()))
+  } finally {
     assert.deepEqual(await relay.arreter(), [])
   }
 }
@@ -539,7 +543,6 @@ async function etats() {
     racine: dirname(fileURLToPath(import.meta.url)), sortie: ETATS, facade: '../../projets/malepierre/partie.ts',
     entree: 'etats-de-malepierre.ts', titre: 'Malepierre', theme: 'campagne',
   })
-  const erreurs = []
   const page = await pageServie(navigateur, { sortie: ETATS, origine, erreurs }, [1280, 720], {}, '.vue')
   await page.waitForFunction(() => window.montrer)
   const cas = [
@@ -554,7 +557,8 @@ async function etats() {
   assert.deepEqual(erreurs, [])
 }
 
-try {
+mkdirSync(SIGNALEMENTS, { recursive: true })
+await jouerLaRecette(navigateur, { nom: 'malepierre', dossier: SIGNALEMENTS, jeu: 'malepierre', erreurs }, async () => {
   await etats()
   console.log('Écrans d’ouverture et table en ligne : rien ne déborde, de un à vingt membres, aux noms les plus longs.')
   await partie(campagne)
@@ -566,6 +570,4 @@ try {
   console.log(`Partie en ligne de trois joueurs, deux semaines, une bataille chez son joueur, un départ et la reprise par une invitée vérifiés en ${Math.round((performance.now() - debut) / 1000)} s.`)
   await duel()
   console.log('Bataille entre deux joueurs, chacun sur son écran, jusqu’à l’issue et la semaine suivante vérifiés.')
-} finally {
-  await navigateur.close()
-}
+})

@@ -75,7 +75,11 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     const temoin = document.createElement('div');
     poserLePas(temoin, { ...pas, terrain: neuf });
     expect(racine.querySelector('svg.plateau-sol'), 'le même sol').toBe(sol);
-    expect(sol.outerHTML, 'le dessin du terrain neuf').toBe(temoin.querySelector('svg.plateau-sol')!.outerHTML);
+    const solTemoin = temoin.querySelector('svg.plateau-sol')!;
+    const sansCle = (svg: Element) => svg.outerHTML.replace(/plateau-p\d+-/g, '');
+    expect(sansCle(sol), 'le dessin du terrain neuf').toBe(sansCle(solTemoin));
+    const ids = (svg: Element) => [...svg.querySelectorAll('[id]')].map((e) => e.id);
+    expect(ids(sol).filter((id) => ids(solTemoin).includes(id)), 'deux plateaux de la page ne se prêtent ni motif ni filtre').toEqual([]);
     const apres = [...sol.querySelectorAll('*')];
     expect(apres.filter((e) => !avant.has(e)).length, 'quelques nœuds neufs').toBeGreaterThan(0);
     expect(apres.filter((e) => avant.has(e)).length / apres.length, 'presque tous gardés').toBeGreaterThan(0.9);

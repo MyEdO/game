@@ -45,23 +45,29 @@ const refusDeLesAdmettre = (s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompa
 /** Le groupe de `s` part-il avec une autre compagnie : non à la table où chaque joueur mène sa bande (`bandesDesJoueurs`). PUR. MyEdO/game#5325 */
 const seLoue = (s: Jeu): boolean => bandesDesJoueurs(s).length < 2;
 
+/** La compagnie `id` ne quitte-t-elle jamais son lieu : son profil n'y a d'autre but que de le défendre. PUR. */
+function tientSaPlace(s: Jeu, id: IdDeCompagnie): boolean {
+  const pilotage = compagnieParId(s, id)?.pilotage;
+  const buts = Object.entries((pilotage && s.profilsDeCompagnie[pilotage.profil]?.ordres?.buts) ?? {}).filter(([, poids]) => (poids ?? 0) > 0);
+  return buts.length > 0 && buts.every(([but]) => but === 'defendre');
+}
+
 /** Ce que le groupe de `s` joue aux compagnies de son lieu : quitter celle qui l'emploie ; sinon, s'il se loue (`seLoue`), rejoindre chacune de
- *  celles de son lieu, où ses héros vont tous, refusée quand elle n'a nul besoin d'eux (`refusDeLaCompagnie`) ou ne les
- *  admet pas (`refusDeLesAdmettre`). PUR. */
+ *  celles de son lieu, où ses héros vont tous, hors de celle qui garde son lieu (`tientSaPlace`), refusée quand elle n'a nul besoin d'eux
+ *  (`refusDeLaCompagnie`) ou ne les admet pas (`refusDeLesAdmettre`). PUR. */
 export function gestesAupresDesCompagnies(s: Jeu & Partial<CatalogueDeLaPartie>): GesteAupresDUneCompagnie[] {
   const employeur = employeurDuGroupe(s);
   if (employeur) {
     const employes = herosDuGroupeEmployes(s, employeur.id);
-    const ids = employes.map((h) => h.id);
-    const rappels = candidatsOfferts(s).filter((o) => ids.includes(o.id));
-    return rappels.length ? [{ compagnie: employeur.id, axe: 'quitter', refus: premierRefus(rappels, ids) ?? refusDeLesAdmettre(s, s.compagnieDuGroupe, employes) }] : [];
+    const refus = refusAutreLieu(s, s.compagnieDuGroupe, employeur.id) ?? premierRefus(candidatsOfferts(s), employes.map((h) => h.id));
+    return [{ compagnie: employeur.id, axe: 'quitter', refus: refus ?? refusDeLesAdmettre(s, s.compagnieDuGroupe, employes) }];
   }
   const vivants = s.party.filter((h) => !h.dead);
   const ids = vivants.map((h) => h.id);
   if (!ids.length || !seLoue(s)) return [];
   const refus = ids.reduce<RaisonDuRefus | null>((r, id) => r ?? refusDeMettreEnReserve(s, id), null);
   const places = placesOffertes({ ...s, ...patchDeLaMiseEnReserve(s, ids) }, ids);
-  return [...new Set(places.map((o) => o.engagement.args[1]))].map((compagnie) => ({
+  return [...new Set(places.map((o) => o.engagement.args[1]))].filter((compagnie) => !tientSaPlace(s, compagnie)).map((compagnie) => ({
     compagnie, axe: 'rejoindre',
     refus: refus ?? premierRefus(places.filter((o) => o.engagement.args[1] === compagnie), ids) ?? refusDeLesAdmettre(s, compagnie, vivants),
   }));

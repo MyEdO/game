@@ -257,6 +257,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const d = ouvrirLaRencontre(x, contenu);
     try {
       jouer(d, 'entrerAuSite');
+      draineCascade(() => d.partie.etat(), 200, poseSansEffet);
       const fouilles = siteEnVue(d.partie.etat())!.fouilles.map((f) => ({ defense: !!activityById(f.activite)?.defense, refus: f.gestes.find((g) => g.heros === h)!.refus }));
       expect(fouilles.some((f) => f.defense), 'le site a ses défenses').toBe(true);
       expect(fouilles).toEqual(fouilles.map(({ defense }) => ({ defense, refus: defense ? null : { motif: 'defensesAFranchir' } })));
@@ -288,15 +289,14 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       .toEqual(camps.map((c) => c.releves));
   }, 240_000);
 
-  it('Défricheur : il mène le groupe, engage une recrue à gages dans sa réserve et l’ordonne en route', () => {
+  it('Défricheur : il mène le groupe, engage une recrue à gages à ses côtés et l’ordonne en route', () => {
     const x = ouvrir();
     const h = leverLeHeros(x, CAS.defricheur.carriere);
     const g = x.partie.etat().compagnieDuGroupe;
     jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, CAS.garde.carriere, 1) }, g, { aGages: true });
     draineCascade(() => x.partie.etat(), 200, poseSansEffet);
     const s = x.partie.etat();
-    expect(s.party.map((m) => m.id), 'il mène le groupe').toEqual([h]);
-    expect(compagnieParId(s, g)!.reserve.map((m) => m.heros.gages?.payeeJusqua), 'la recrue à gages').toEqual([expect.any(Number)]);
+    expect(s.party.map((m) => [m.id === h, m.gages?.payeeJusqua]), 'il mène le groupe, la recrue à gages à ses côtés').toEqual([[true, undefined], [false, expect.any(Number)]]);
     const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu).sort((a, b) => b.km - a.km);
     const ordre = { verbe: 'deplacer', route: route.id, vers: { lieu: route.b.id }, mode: route.modes[0] };
     jouer(x, 'ordonner', g, ordre);

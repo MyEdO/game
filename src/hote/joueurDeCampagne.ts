@@ -6,6 +6,9 @@ import {
   effectifDeLaCompagnie,
   apercuDeLEngagement,
   engagementDeLaRecrue,
+  actorStatus,
+  careerLabelFor,
+  departVers,
   entreeDe,
   estFrancTireur,
   fabriqueLocale,
@@ -13,6 +16,7 @@ import {
   fxDuLieu,
   hashSeed,
   intentionDAffectationAuPatron,
+  libelleDuStatut,
   lieuDuGroupe,
   membresDeLaCompagnieDuGroupe,
   meteoDuLieu,
@@ -22,6 +26,7 @@ import {
   refusDeLancer,
   refusDePrendreLOffre,
   refusDeRecruter,
+  refusDuRepos,
   type Catalogue,
   type Coeur,
   type Combatant,
@@ -40,16 +45,20 @@ import {
   siegesDeLaRencontre,
   compagniesDe,
   refusDeLaRencontreDistante,
+  tourADerouler,
   surfaceDesEtapes,
+  stepInteraction,
   employeurDuGroupe,
-  groupeSansBande,
   humanizeRefus,
+  groupeSansBande,
   siegeDuParticipant,
   termeDUneBande,
   VERBE_DE_SORTIE,
   VERBE_DE_VALIDATION,
   type FenetreDuJeu,
   type Intention,
+  hebergementsDuLieu,
+  originesDuGroupe,
 } from '../noyau/index';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { t } from '../i18n';
@@ -57,10 +66,21 @@ import { garanti } from '../lib/garanti';
 import { bouton, type Jeu, type PanneauDeLHote } from './elements';
 import { chefPretALaTete, zonesDeLaFondation, type ZonesDeLaFondation } from './fondation';
 import { jouerLAppel } from './geste';
-import { jouerLeJeu, jouerLeResultat, lignesSuivantes, resultatParReprise, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
+import { fenetreADessiner } from './gestes';
+import {
+  jouerLeJeu,
+  jouerLeResultat,
+  lignesSuivantes,
+  refusDesResultats,
+  resultatParReprise,
+  type CoupJoue,
+  type PartieDeLHote,
+} from './jouerLeJeu';
+import { brouillonDuHerosPret, type HerosPret } from './debutDePartie';
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { sauvegardable } from './sauvegardes';
+import { departEnScene } from './enScene';
 import { redigerLEntree } from './journal';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { affaireEnAttente, ouvrirLaRencontre, rencontreDuMonde, rendreLeRapport } from './tour';
@@ -71,6 +91,37 @@ export type AffaireOuverte = { derivee: PartieDeLHote; recus: CoupJoue['resultat
   | { visite: null; joueurs: readonly number[]; rendre(issue: IssueDeRencontre['issue'], panneau: PanneauDeLHote): CoupJoue }
   | { visite: IdDeLieu; rendre(panneau: PanneauDeLHote): CoupJoue }
 );
+
+/** Un début de la campagne devant le groupe composé : son récit, ce que son héros y change (`selonLui`), ce qui le lui
+ *  ferme, et la scène du lieu où il commence. MyEdO/game#7827 */
+export interface OrigineAChoisir { id: string; titre: string; sousTitre: string; desc: string; selonLui: string | null; refus: string | null; scene: string }
+
+/** Les étapes d'une route dont le tirage se lit sans arrêter le groupe, un dé nu excepté : le temps qu'il y fait. */
+const LUES_EN_CHEMIN: ReadonlySet<string> = new Set(['etape-meteo']);
+
+/** La fenêtre qui tient la main sur la route demande-t-elle le joueur : un choix, une rencontre ou un coup à lire, un État que
+ *  sa Détermination retire, un Test raté qu'il peut relancer ? PUR. MyEdO/game#7827 */
+function decisionEnRoute(s: Partie): boolean {
+  const f = fenetreDuJeu(s);
+  if (!f || s.battle || f.cle !== 'cascade') return true;
+  const { etape } = f;
+  if (!etape) return false;
+  const offre = (verbe: string) => fenetreADessiner(s)!.gestes.some((g) => g.verbe === verbe && g.ouvert && !g.raison);
+  const interaction = stepInteraction(etape);
+  if (offre(NOM_DE_VERBE.depenserLaDetermination)) return true;
+  const verdicts = etape.jet !== 'test' ? (etape.participants ?? [etape]).flatMap((x) => (x.result ? [x.result.success] : []))
+    : s.pendingTest && s.pendingTest.roll !== null ? [s.pendingTest.success] : [];
+  if (verdicts.length) return verdicts.some((v) => !v) && offre(NOM_DE_VERBE.jetRelancer);
+  return etape.jet !== 'test' && !etape.de && !LUES_EN_CHEMIN.has(etape.kind) && (interaction === 'choix' || interaction === 'quantite' || interaction === 'affichage');
+}
+
+/** La fenêtre qui tient la main dans un lieu ne demande-t-elle rien au joueur : des dés nus, ou ce qu'on vient de lui
+ *  remettre, que son sac reçoit ? PUR. MyEdO/game#7827 */
+function sansDecisionDansUnLieu(s: Partie): boolean {
+  const f = fenetreDuJeu(s);
+  if (s.battle) return false;
+  return f?.cle === 'butin' || (f?.cle === 'cascade' && (f.etape ? !!f.etape.de : garanti(s.pendingCascade, 'pendingCascade', 'cascade au bilan').participants.every((p) => p.de)));
+}
 
 /** Le groupe à la table `o` : le nom du lieu où il se tient (`ici`, absent en route), et la compagnie qui l'emploie. */
 export function groupeALaTable(o: PartieDeLHote) {
@@ -121,21 +172,21 @@ function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
 /** Les verbes qui changent l'effectif de la compagnie qui se fonde : engager, recruter, renvoyer. #6048 */
 const VERBES_DE_L_EFFECTIF: ReadonlySet<string> = new Set([NOM_DE_VERBE.renvoyerLeHeros, NOM_DE_VERBE.changerDeCompagnie, NOM_DE_VERBE.recruterLeHeros]);
 
-/** Le début d'une partie joueur : le lieu d'où elle part (`depart`, absent : celui de la compagnie de sa faction), et la
+/** Le lancement d'une partie joueur : le lieu d'où elle part (`depart`, absent : celui de la compagnie de sa faction), et la
  *  sauvegarde qu'elle reprend, ou la graine, le cœur de règles et les factions à des joueurs d'une partie neuve, la sienne
  *  en tête. */
-export type DebutDePartie = { depart?: string } & (
+export type LancementDePartie = { depart?: string } & (
   | { reprise: ReturnType<PartieDeCampagne['sauver']> }
   | { reprise?: undefined; graine: number; coeur?: Coeur; factions?: readonly string[] }
 );
 
-export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDePartie) {
-  const ouverte = debut.reprise ? campagne.recharger(debut.reprise) : campagne.ouvrir(debut.graine, debut.coeur, debut.factions);
+export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: LancementDePartie) {
+  const ouverte = lancement.reprise ? campagne.recharger(lancement.reprise) : campagne.ouvrir(lancement.graine, lancement.coeur, lancement.factions);
   const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null };
   // Comme au premier tour de la carte, solder les jets des compagnies initiales avant tout recrutement.
-  if (!debut.reprise) jouerLesGestesAttendus(o, [], {}, () => null);
+  if (!lancement.reprise) jouerLesGestesAttendus(o, [], {}, () => null);
   const etat = o.partie.etat;
-  const { depart } = debut;
+  const { depart } = lancement;
   /** Le participant dont la fenêtre `f` du monde montre la fin (`termeDUneBande`), autre que celui de cette partie ; `null`
    *  sinon. MyEdO/game#5325 */
   const finDUnAutre = (f: FenetreDuJeu | null): number | null => {
@@ -162,29 +213,32 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
     const [siege] = sieges;
     return sieges.has(s.net.mySeat) || s.net.presence[siege] === 'absent' ? null : siege;
   };
-  /** Entre dans la scène du lieu de départ ; rend l'entrée. */
-  const entrer = (poser: (coup: CoupJoue) => void): CoupJoue => {
-    const { scene: { id: entreeDuLieu } } = origine();
+  /** Entre dans la scène du lieu `lieu`, par défaut celui du départ ; rend l'entrée. */
+  const entrer = (poser: (coup: CoupJoue) => void, lieu = lieuDuDepart()): CoupJoue => {
+    const { scene: { id: entreeDuLieu } } = lieu;
     const scene = etat().campaignDoc!.scenes.find((x) => x.id === entreeDuLieu)!;
     const entree = jouerLeResultat(o, o.partie.entrer({ scene }), null);
     poser(entree);
     return entree;
   };
-  const origine = () => garanti(depart === undefined ? lieuDuGroupe(etat()) : etat().worldMap!.places.find((x) => x.id === depart), depart ?? 'groupe', 'lieu de départ');
+  /** Le lieu `id` de la carte, par défaut celui d'où part la partie. */
+  const lieuDuDepart = (id: string | undefined = depart) => garanti(id === undefined ? lieuDuGroupe(etat()) : etat().worldMap!.places.find((x) => x.id === id), id ?? 'groupe', 'lieu de départ');
   const aUnPatron = () => etat().successionDuPatron !== null;
   let prets: ChefPret[] | undefined;
   let ciel: { catalogue: Catalogue; meteo: MeteoDuLieu; instant: { minute: number; fx: FxDuLieu; libelle?: string } } | undefined;
-  const jouer = (effets: Parameters<typeof flowFromEffects>[0], panneau: PanneauDeLHote) =>
-    jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow: flowFromEffects(effets) }), panneau);
+  const jouerLeFlow = (flow: Parameters<typeof o.partie.jouerLeFlowDeScene>[0]['flow'], panneau: PanneauDeLHote) =>
+    jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow }), panneau);
+  const jouer = (effets: Parameters<typeof flowFromEffects>[0], panneau: PanneauDeLHote) => jouerLeFlow(flowFromEffects(effets), panneau);
   /** La rencontre en attente, aux dés du monde, que personne ne voit : ses pas non relevés, elle cède à chaque reprise
    *  (`rencontreParReprise`), puis rend le coup du monde. MyEdO/game#7689 */
   function* rencontreSansJoueur(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
     const { resultat } = yield* rencontreDuMonde(o, campagne.contenu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }));
     return yield* resultatParReprise(o, resultat, panneau);
   }
+  const nomDeLEspece = (id: string) => entreeDe('species', id, etat().catalogue)?.label ?? id;
   return {
     o,
-    depart: () => origine().label,
+    depart: () => lieuDuDepart().label,
     /** La faction de la compagnie du groupe, ou `null` tant qu'elle reste à choisir ; `undefined` : le départ est fixe. */
     faction: () => (depart === undefined ? compagnieParId(etat(), etat().compagnieDuGroupe)?.faction ?? null : undefined),
     /** Le cœur de règles de la partie. */
@@ -253,10 +307,64 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
     },
     sauvegardable: () => sauvegardable(etat()),
     entrer,
-    commencer(poser: (coup: CoupJoue) => void) {
-      const entree = entrer(poser);
+    /** Met à la tête du groupe le héros prêt `id` du début de la campagne, à la place de qui s'y tenait. MyEdO/game#7827 */
+    prendre(id: string, panneau: PanneauDeLHote): CoupJoue {
+      const pret = campagne.debut!.prets.find((p) => p.id === id)!;
+      const brouillon = brouillonDuHerosPret(o.partie, pret, o.partie.etat().suiteDesBrouillons.graine, campagne.debut!.prets.indexOf(pret) + 1);
+      for (const h of etat().party) jouerLeJeu(o, { type: NOM_DE_VERBE.renvoyerLeHeros, args: [h.id] }, panneau);
+      return jouerLeResultat(o, o.partie.envoyer({ type: NOM_DE_VERBE.recruterLeHeros, args: [{ brouillon }] } as never), panneau);
+    },
+    /** Ouvre la création d'un personnage, à la place de qui se tenait à la tête du groupe. MyEdO/game#7827 */
+    creer(panneau: PanneauDeLHote): CoupJoue {
+      for (const h of etat().party) jouerLeJeu(o, { type: NOM_DE_VERBE.renvoyerLeHeros, args: [h.id] }, panneau);
+      return jouerLeJeu(o, { creation: { geste: 'ouvrir', args: [] } }, panneau);
+    },
+    /** Ce qu'est le héros prêt `p` en une ligne : son Espèce et sa Carrière. */
+    quiEstPret: (p: HerosPret) => [nomDeLEspece(p.espece), careerLabelFor({ career: p.carriere, appearance: { sex: p.sexe } })].join(' · '),
+    /** La scène où commence la campagne, sans origine. */
+    sceneDuDepart: () => lieuDuDepart().scene.id,
+    origines(): OrigineAChoisir[] {
+      const s = etat();
+      return originesDuGroupe(s).map(({ origine, refus, selonLui }) => ({
+        id: origine.id, titre: origine.titre, sousTitre: origine.sousTitre?.texte ?? '', desc: origine.desc ?? '', selonLui,
+        refus: humanizeRefus(refus, s.catalogue), scene: lieuDuDepart(origine.lieu?.id).scene.id,
+      }));
+    },
+    /** Commence la partie, l'ouverture du jeu jouée (`jouerLOuverture`), au lieu de l'origine `id` de la campagne, qui y pose
+     *  ce qu'elle donne (`flow`) ; sans origine, au départ de la partie. MyEdO/game#7827 ; MyEdO/game#5215 */
+    commencer(poser: (coup: CoupJoue) => void, id?: string) {
+      const origine = originesDuGroupe(etat()).find((x) => x.origine.id === id)?.origine;
+      const lieu = lieuDuDepart(origine?.lieu?.id);
+      const entree = entrer(poser, lieu);
       campagne.jouerLOuverture(o);
-      if (depart !== undefined) poser(jouer([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: origine().id } } }] }], entree.panneau));
+      const arrivee = depart !== undefined || origine?.lieu ? [flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }])] : [];
+      const etapes = [...arrivee, ...(origine?.flow ? [origine.flow] : [])];
+      if (etapes.length) poser(jouerLeFlow({ kind: 'sequence', etapes }, entree.panneau));
+    },
+    /** Ce qu'est le héros en une ligne : son Espèce, sa Carrière, son Statut. MyEdO/game#7827 */
+    quiEst: (h: Combatant) => [h.species && nomDeLEspece(h.species), careerLabelFor(h), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),
+    /** Mène le groupe vers le lieu `lieu` (`departVers`) jusqu'à y être dans sa ville, ou ordonne son départ ; vers le sien,
+     *  il sort de l'établissement où il est. MyEdO/game#7827 */
+    partir(lieu: string, panneau: PanneauDeLHote): CoupJoue {
+      if (lieu === lieuDuGroupe(etat())?.id) return jouerLeJeu(o, departEnScene(etat(), lieu)!.jeu, panneau);
+      const cible = etat().worldMap!.places.find((x) => x.id === lieu)!.id;
+      const total: CoupJoue = { panneau, journal: [], resultats: [] };
+      for (let d = departVers(etat(), cible); d; d = d.surLeChamp ? departVers(etat(), cible) : null) {
+        if (d.refus) throw new Error(humanizeRefus(d.refus, etat().catalogue));
+        const avant = lieuDuGroupe(etat())?.id;
+        const coup = jouerLeJeu(o, { type: d.geste.verbe, args: [...d.geste.args] }, total.panneau);
+        total.panneau = coup.panneau;
+        total.journal.push(...coup.journal);
+        total.resultats.push(...coup.resultats);
+        if (d.surLeChamp && lieuDuGroupe(etat())?.id === avant) break;
+      }
+      return total;
+    },
+    /** Ouvre la nuit du groupe : le lit de l'hébergement du lieu qui en vend un, sinon le bivouac. MyEdO/game#7827 */
+    nuit(panneau: PanneauDeLHote): CoupJoue {
+      const s = etat();
+      const auberge = hebergementsDuLieu(s).find((h) => refusDuRepos(s, h.id) === null);
+      return auberge ? jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLeRepos, args: [auberge.id] }, panneau) : jouer([{ type: 'rest', lodging: 'camp', days: 1 }], panneau);
     },
     /** Donne l'ordre de tenir à chaque compagnie de ce joueur qui en attend un, hors de celles d'un joueur absent, que l'IA
      *  mène. MyEdO/game#5325 */
@@ -264,9 +372,15 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
       .filter((x) => !x.ordre && x.offre.length && compagnieParId(etat(), x.compagnie)!.participant === undefined)
       .map(({ compagnie }) => jouerLeJeu(o, { type: NOM_DE_VERBE.ordonner, args: [compagnie, { verbe: 'tenir' }] }, panneau)),
     semaine: (panneau: PanneauDeLHote) => jouer([{ type: 'interlude', weeks: 1 }], panneau),
-    /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur, et cède à chaque
-     *  reprise de l'horloge (`resultatParReprise`) ; lève son refus. MyEdO/game#7024 ; MyEdO/game#5982 */
+    /** Le tour se déroule-t-il de lui-même (`tourADerouler`), rien n'attendant le joueur. MyEdO/game#7827 */
+    tourDu: () => tourADerouler(etat()) && !etat().battle && !fenetreDuJeu(etat()),
+    /** Résout le tour de campagne (`gesteDeResoudreLeTour`) de l'écran du lieu du groupe, ses fenêtres laissées au joueur, et cède
+     *  à chaque reprise de l'horloge (`resultatParReprise`) ; lève son refus. MyEdO/game#7024 ; MyEdO/game#5982 */
     *tourSuivant(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
+      if (lieuDuGroupe(etat()) && !etat().lieuOuvert) {
+        const ouverture = jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, panneau);
+        if (refusDesResultats(o, ouverture.resultats)) return ouverture;
+      }
       const { geste, refus } = gesteDeResoudreLeTour(etat());
       if (refus) throw new Error(humanizeRefus(refus, etat().catalogue));
       return yield* resultatParReprise(o, jouerLAppel(o.partie, { type: geste.verbe, args: [...geste.args] }), panneau);
@@ -297,6 +411,14 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
       const f = siegeDeLaFenetre() === siege ? fenetreDuJeu(etat())! : null;
       const cloture = f && (finDUnAutre(f) !== null ? type === fermerLaFin(f)!.type : type === NOM_DE_VERBE.fenetreFermer && !f.etape);
       return jouerLeResultat(o, o.partie.envoyer({ type, args, ...(cloture ? {} : { siege }) } as Parameters<typeof o.partie.envoyer>[0]), panneau);
+    },
+    /** Joue ce qui se présente sans décision du joueur : sur la route, ses dés du monde, ses Tests, leur clôture
+     *  (`decisionEnRoute`) ; dans un lieu, les dés nus et les objets
+     *  remis (`sansDecisionDansUnLieu`). MyEdO/game#7827 */
+    sansDecision(panneau: PanneauDeLHote): CoupJoue {
+      const resultats: CoupJoue['resultats'] = [];
+      jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); } }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s) : decisionEnRoute(s)) ? true : null));
+      return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
     },
     /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde
      *  (`rencontreAuxDesDuMonde`), le travail qui la joue sans joueur et rend le coup du monde ; sinon ouverte dans sa partie dérivée, que

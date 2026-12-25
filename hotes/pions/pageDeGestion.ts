@@ -74,12 +74,12 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'table'; decor: readonly string[]; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'table'>>[1] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: PagesDuLieu['sortie']; avis?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; garde?: true; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; pagesDuLieu?: Record<PageDuLieu, (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null>; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
+  | { type: 'panneau'; disposition?: string; garde?: true; monde: MondeAMontrer | null; surLaCarte?: true; auCarnet?: () => void; quitterLeLieu?: () => void; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; pagesDuLieu?: Record<PageDuLieu, (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null>; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
 );
 
 /** Les pages que l'écran d'un lieu ouvre, la plaque qui y mène et leur décor. */
-const PLAQUES_DU_LIEU = { tenir: 'ecran.lieuTenu.tenir', gouverner: 'ecran.gouverner.gouverner', garder: 'ecran.prisonniers.prisonniers' } as const;
-type PageDuLieu = keyof typeof PLAQUES_DU_LIEU;
+export const PLAQUES_DU_LIEU = { tenir: 'ecran.lieuTenu.tenir', gouverner: 'ecran.gouverner.gouverner', garder: 'ecran.prisonniers.prisonniers' } as const;
+export type PageDuLieu = keyof typeof PLAQUES_DU_LIEU;
 const DECORS_DU_LIEU: Record<PageDuLieu, (d: DessinsDeLHote) => string> = { tenir: decorDeLaBataille, gouverner: () => decorDeLaSalle([], 4), garder: decorDeLaBataille };
 
 const texteDeLaConsigne = ({ objectif, aide }: Consigne) => glose({ texte: '<strong>' + esc(objectif) + '</strong> · ' + esc(aide) });
@@ -144,8 +144,14 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape') return;
     if (combatOuvert()) return fermerLeCombat();
-    if (!pause.hidden) return poserLaPause(false);
-    if (!(ev.target as Element).closest('input, textarea, select')) vue.querySelector<HTMLElement>('[data-a="fermer-panneau"], [data-piece="fermer"]')?.click();
+    if (!pause.hidden) return void (ev.preventDefault(), poserLaPause(false));
+    if (!(ev.target as Element).closest('input, textarea, select')) {
+      const visible = (motif: string) => [...racine.querySelectorAll<HTMLElement>(motif)].find((b) => !b.closest('[hidden]'));
+      const fermer = visible('[data-a="fermer-panneau"], [data-piece="fermer"]') ?? visible('[data-geste="scene"]');
+      if (!fermer) return;
+      ev.preventDefault();
+      fermer.click();
+    }
   }, { signal: vie });
 
   // Le commerce montré : ce que la page en tient (`TenueAuCommerce`, le rayon ou le porteur ouvert à l'échoppe compris), l'étal
@@ -211,6 +217,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
       else {
         carnet.ouvert = auCarnet.dataset.a === 'carnet';
         if (auCarnet.dataset.id) carnet.pressee = auCarnet.dataset.id;
+        if (!carnet.ouvert && escale.auCarnet) return escale.auCarnet();
       }
       return afficher(escale);
     }
@@ -343,6 +350,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
     }
     montree = v;
     if (v.type !== 'panneau' || !v.zones['carnet.titre'].length) carnet.ouvert = false;
+    else if (v.auCarnet) carnet.ouvert = true;
     if (v.type !== 'panneau' || (v.disposition ?? 'ecranDuLieu') !== 'ecranDuLieu') volet = 'surPlace';
     const annonces = tableau && v.type === 'panneau' ? annoncesDe(v.zones, tableau.service) : undefined;
     if (!annonces) tableau = undefined;
@@ -567,7 +575,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, vi
       const auCommerce = (n: NonNullable<typeof negoce>, jeu: Appel): void => {
         if (quitteLeLieuTenu(jeu)) {
           pageDuLieu = undefined;
-          return afficher(n.vue);
+          return n.vue.quitterLeLieu ? n.vue.quitterLeLieu() : afficher(n.vue);
         }
         const preparee = preparerAQuai(n.tenue, jeu), cle = cleDuJeu(jeu);
         if (preparee ?? (n.aRetenir.has(cle) && n.tenue.retenue !== cle)) {

@@ -167,6 +167,10 @@ export const lieuxTenus = (buts: readonly ButAuSol[]): ButAuSol['debout'] => ({
 /** Le but `b` est-il atteint par le camp qu'il attend ? */
 const estAtteint = (b: ButAuSol): boolean => !!b.arrivee && b.debout[b.arrivee.camp] >= b.arrivee.nombre;
 
+/** Le camp `camp` a-t-il perdu un duel au premier sang ? NADJ 06 l.175-177 */
+const premierSangDe = (battle: BattleState, camp: Camp): boolean =>
+  battle.combatants.some((c) => campOf(c) === camp && c.exitReason === 'firstBlood');
+
 /** Ce qui a fini une bataille à but au sol : un camp sorti du combat, l'arrivée atteinte, les mains vides ou porteuse d'un
  *  objet du scénario (`avecLObjet`), ou les lieux que chaque camp tient à la fin du Round `round`. */
 export type RaisonDeLIssue =
@@ -216,9 +220,10 @@ export function issueDeLObjectif(s: Pick<Jeu, 'possessions' | 'objetsAuSol'>, vc
     case 'firstBlood':
       // Les DEUX fins du RAW restent actives en parallèle (NADJ 06 l.175-177) : premier sang — marqué
       // PAR-COUP par `resolveFirstBlood` (applyAttackResult, au moment où les Blessures d'UN coup sont
-      // connues), sweep déclaratif ici — OU incapacité standard à 0 Blessure (`!auCombat.ennemis`, MÊME
-      // prédicat que `allEnemiesDead`, déjà porté par `isOutOfAction`).
-      return victoireSi(!auCombat.ennemis || battle.combatants.some((c) => c.exitReason === 'firstBlood'));
+      // connues), sweep déclaratif ici, le camp qui saigne perd (`premierSangDe`) — OU incapacité standard à
+      // 0 Blessure (`!auCombat.ennemis`, MÊME prédicat que `allEnemiesDead`, déjà porté par `isOutOfAction`).
+      if (!auCombat.ennemis || premierSangDe(battle, 'hostile')) return { issue: CAMPS.groupe.issue };
+      return premierSangDe(battle, 'groupe') ? { issue: CAMPS.ennemis.issue } : null;
   }
 }
 

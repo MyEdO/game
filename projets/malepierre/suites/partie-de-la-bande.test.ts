@@ -321,7 +321,7 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
    *  compagnies. */
   const offerts = (chez: PartieDeLHote, faits: ReadonlySet<string>) => {
     const vue = garanti(lieuEnVue(etat(chez)) ?? undefined, 'lieuOuvert', 'écran du lieu');
-    return [...vue.services.flatMap((x) => x.gestes), ...vue.site?.gestes ?? [], ...vue.pointsDInteret.map((p) => p.geste), ...vue.compagnies.map((c) => c.geste)]
+    return [...vue.services.flatMap((x) => x.gestes), ...vue.site?.gestes ?? [], ...vue.pointsDInteret.map((p) => p.geste), ...vue.compagnies.flatMap((c) => c.gestes)]
       .filter((g) => !g.refus && !faits.has(JSON.stringify(g.geste))).map((g) => g.geste);
   };
   /** Joue une fois chaque axe ouvert de l'échoppe, dans l'ordre d'un marché, puis la ferme. */

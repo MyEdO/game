@@ -19,7 +19,7 @@ import { auLieu, faits, fermer, garnison, groupeDe, partie, rouverteAuLieu, sous
 import { heros } from './herosDeRencontre.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { refusDeProposerUnAccord, propositionDe, refusEnversLaFaction, type GesteEnversUneFaction } from './accords';
+import { refusDeProposerUnAccord, propositionDe, propositionRecue, refusEnversLaFaction, type GesteEnversUneFaction } from './accords';
 import type { Jeu } from './etat';
 import { A, B, C, D } from './tourDeCampagne.testkit';
 
@@ -55,6 +55,11 @@ const proposer = (o: PartieAuGroupe, faction: string, accord: string, doit: bool
 const refusDe = (o: PartieAuGroupe, faction: string, accord: string, doit = true) => refusDeProposerUnAccord(etat(o), groupeDe(o), propositionDe(groupeDe(o), faction as never, accord as never, doit))?.motif ?? null;
 const faire = (o: PartieAuGroupe, faction: string, geste: GesteEnversUneFaction) => auSiege(o, 'traiterAvecUneFaction', [groupeDe(o), faction, geste]).issue;
 const refus = (o: PartieAuGroupe, faction: string, geste: GesteEnversUneFaction) => refusEnversLaFaction(etat(o), groupeDe(o), faction as never, geste)?.motif ?? null;
+/** La guilde refuse le contrat `accord` que le groupe lui propose. */
+const noterLeRefusDe = (o: PartieAuGroupe, accord: string) => {
+  proposer(o, GUILDE, accord, false, 100);
+  expect([etat(o).accords, etat(o).pourparlers.map((p) => p.refuse)]).toEqual([[], ['refuse']]);
+};
 const cran = (o: PartieAuGroupe, faction: string) => cranEntre(relationsDe(etat(o)), { faction: faction as never }, etat(o).compagnies.find((c) => c.id === groupeDe(o))!);
 
 describe('proposer un accord', () => {
@@ -85,63 +90,115 @@ describe('proposer un accord', () => {
   });
 });
 
-describe('le vassal et son seigneur', () => {
-  /** Vassal de la guilde, son dû versé `versements` fois. */
-  const vassal = (versements: number, entente = 70) => face({}, (o, s) => ({
-    ...pense(o, GUILDE, entente, s.gameTime), ...lies('serment', [moi(o), elle(GUILDE)], s.gameTime - 9 * SEMAINE_DE_JEU, { du: { echeance: s.gameTime + 4 * SEMAINE_DE_JEU, versements, manques: 0 } }),
-    compagnies: s.compagnies.map((c) => (c.id === groupeDe(o) ? { ...c, faction: GUILDE } : c)),
-  }));
+describe('le contrat d’épée', () => {
+  /** La guilde en guerre avec la ligue, chez qui se tient le groupe. */
+  const enGuerre = (reste: (o: PartieAuGroupe, s: Jeu) => Partial<Jeu> = () => ({})) => face({}, (o, s) => ({ ...pense(o, GUILDE, 60, s.gameTime), ententes: { [GUILDE]: { [LIGUE]: { score: 0, depuis: s.gameTime } } } as never, ...reste(o, s) }));
+  const loue = (o: PartieAuGroupe, s: Jeu) => lies('contrat', [elle(GUILDE), moi(o)], s.gameTime, { du: { echeance: s.gameTime + 1, manques: 0 } });
 
-  it('son serment le fait entrer dans la faction du seigneur, en allié', () => {
-    const o = face({}, (avant, s) => pense(avant, GUILDE, 60, s.gameTime));
-    fermer(o, () => {
-      proposer(o, GUILDE, 'serment', true, 1);
-      expect([etat(o).compagnies.find((c) => c.id === groupeDe(o))?.faction, cran(o, GUILDE), etat(o).accords[0].du?.versements]).toEqual([GUILDE, 'allie', 0]);
-    });
-  });
-
-  it('il verse son dû d’un geste, en argent ou en hommes, une fois par échéance', () => {
-    const [argent, hommes] = [vassal(0), vassal(0)];
-    fermer(argent, () => fermer(hommes, () => {
-      const avant = bourse(argent);
-      const chezElle = auLieu(hommes, B) + auLieu(hommes, C);
-      expect([faire(argent, GUILDE, 'verserEnArgent'), faire(hommes, GUILDE, 'verserEnHommes')]).toEqual(['appliquee', 'appliquee']);
-      expect([bourse(argent) < avant, refus(argent, GUILDE, 'verserEnArgent')]).toEqual([true, 'dejaVerse']);
-      expect([nombreDHommes(etat(hommes).compagnies.find((c) => c.id === groupeDe(hommes))?.effectif), auLieu(hommes, B) + auLieu(hommes, C) - chezElle]).toEqual([18, 2]);
+  it('seule une faction en guerre loue des épées, et nul ne la loue, elle', () => {
+    const [guerre, paix] = [enGuerre(), face()];
+    fermer(guerre, () => fermer(paix, () => {
+      expect([refusDe(paix, LIGUE, 'contrat', false), refusDe(guerre, GUILDE, 'contrat', true)]).toEqual(['sansEnnemi', 'neSeDemandePas']);
+      proposer(guerre, GUILDE, 'contrat', false, 1);
+      expect([etat(guerre).accords.map((x) => x.entre), cran(guerre, GUILDE), refus(guerre, GUILDE, 'denoncer')]).toEqual([[[elle(GUILDE), moi(guerre)]], 'allie', 'accordATerme']);
     }));
   });
 
-  it('deux dus versés lui valent le lieu le moins gardé, que les soldats du seigneur quittent ; dénoncer le rend', () => {
-    const [neuf, o] = [vassal(1), vassal(2)];
-    fermer(neuf, () => fermer(o, () => {
-      expect([refus(neuf, GUILDE, 'demanderUnFief'), faire(o, GUILDE, 'demanderUnFief')]).toEqual(['vassalTropNeuf', 'appliquee']);
-      expect([tenantEn(o, C), auLieu(o, C, 'garnison'), auLieu(o, B), refus(o, GUILDE, 'demanderUnFief')]).toEqual([{ compagnie: { id: groupeDe(o) } }, 0, 7, 'tientDejaUnLieu']);
-      expect([faire(o, GUILDE, 'verserEnHommes'), auLieu(o, C), auLieu(o, B)], 'les hommes donnés vont chez le seigneur, pas au fief').toEqual(['appliquee', 0, 9]);
-      expect(faire(o, GUILDE, 'denoncer')).toBe('appliquee');
-      expect([tenantEn(o, C), etat(o).accords, etat(o).compagnies.find((c) => c.id === groupeDe(o))?.faction]).toEqual([{ faction: { id: GUILDE } }, [], undefined]);
-      expect(cran(o, GUILDE), 'sans rancune').toBe('neutre');
+  it('elle paie la solde de qui s’est tenu chez son ennemi, rien à qui s’en est gardé', () => {
+    const [sert, dort] = [enGuerre(loue), face({}, loue)];
+    fermer(sert, () => fermer(dort, () => {
+      for (const o of [sert, dort]) {
+        const avant = bourse(o);
+        tour(o, groupeDe(o));
+        expect([bourse(o) > avant, suites(o).filter((x) => x !== 'propose'), etat(o).accords[0].du?.servi]).toEqual(o === sert ? [true, ['verse'], undefined] : [false, ['sansService'], undefined]);
+      }
     }));
   });
 
-  it('il trahit : la guerre avec son seigneur, son fief gardé, et les autres le savent parjure', () => {
-    const o = vassal(2);
+  it('ne se loue qu’à un camp à la fois : ni deux contrats, ni chez l’ennemie d’une alliée', () => {
+    const [deux, alliee] = [
+      enGuerre((o, s) => ({ ...pense(o, GUILDE, 60, s.gameTime), ...lies('contrat', [elle(BELLIGERANTE), moi(o)], s.gameTime) })),
+      enGuerre((o, s) => lies('alliance', [moi(o), elle(LIGUE)], s.gameTime)),
+    ];
+    fermer(deux, () => fermer(alliee, () => {
+      expect([refusDe(deux, GUILDE, 'contrat', false), refusDe(alliee, GUILDE, 'contrat', false)]).toEqual(['sertUnAutre', 'sertUnAutre']);
+    }));
+  });
+
+  it('une Faveur promise décide qui avait refusé ; la rompre trahit l’accord qu’elle a emporté', () => {
+    const o = enGuerre();
     fermer(o, () => {
-      faire(o, GUILDE, 'demanderUnFief');
-      expect(faire(o, GUILDE, 'trahir')).toBe('appliquee');
-      expect([cran(o, GUILDE), tenantEn(o, C), (etat(o).reputations[groupeDe(o)] as Record<string, { notes?: string[] }>)[LIGUE]?.notes]).toEqual(['guerre', { compagnie: { id: groupeDe(o) } }, ['parjure']]);
-      expect(refusDe(o, GUILDE, 'treve')).toBe('refusRecent');
+      expect(refus(o, GUILDE, 'promettreUneFaveur')).toBe('sansRefus');
+      noterLeRefusDe(o, 'contrat');
+      expect(faire(o, GUILDE, 'promettreUneFaveur')).toBe('appliquee');
+      const [due] = etat(o).favors ?? [];
+      expect([due, etat(o).accords.map((x) => x.nature.id)]).toMatchObject([{ sens: 'due', level: 'mineure', faction: GUILDE }, ['contrat']]);
+      expect(auSiege(o, 'rompreLaFaveur', [due.heroId, due.id]).issue).toBe('appliquee');
+      expect([etat(o).accords, cran(o, GUILDE), refus(o, GUILDE, 'promettreUneFaveur')]).toEqual([[], 'guerre', 'sansRefus']);
     });
   });
 });
 
+describe('la garde d’un lieu', () => {
+  const confier = () => face({}, (o, s) => ({ ...pense(o, GUILDE, 70, s.gameTime), pourparlers: [{ nature: { id: 'serment' as never }, entre: [moi(o), elle(GUILDE)], de: 1, le: s.gameTime }] }));
+  /** Le groupe garde C pour la guilde depuis neuf semaines. */
+  const gardien = () => face({}, (o, s) => ({
+    ...pense(o, GUILDE, 70, s.gameTime), ...lies('serment', [moi(o), elle(GUILDE)], s.gameTime - 9 * SEMAINE_DE_JEU, { du: { echeance: s.gameTime + 4 * SEMAINE_DE_JEU, manques: 0 }, fief: { id: C as never } }),
+    compagnies: s.compagnies.map((c) => (c.id === groupeDe(o) ? { ...c, faction: GUILDE } : c)), tenants: { ...s.tenants, [C]: { compagnie: { id: groupeDe(o) } } },
+  }));
+
+  it('ne se demande pas ; la maison qui la propose remet à qui l’accepte son lieu le moins gardé, que ses soldats quittent', () => {
+    const o = confier();
+    fermer(o, () => {
+      expect([refusDe(o, GUILDE, 'serment'), refusDe(o, GUILDE, 'serment', false), faire(o, GUILDE, 'accepter')]).toEqual(['neSeDemandePas', 'neSeDemandePas', 'appliquee']);
+      expect([etat(o).compagnies.find((c) => c.id === groupeDe(o))?.faction, cran(o, GUILDE), suites(o)]).toEqual([GUILDE, 'allie', ['conclu', 'fief']]);
+      expect([tenantEn(o, C), auLieu(o, C, 'garnison'), auLieu(o, B)]).toEqual([{ compagnie: { id: groupeDe(o) } }, 0, 7]);
+    });
+  });
+
+  it('qui la tient verse son dû d’un geste, en argent ou en hommes, une fois par échéance ; les hommes donnés vont chez la maison', () => {
+    const [argent, hommes] = [gardien(), gardien()];
+    fermer(argent, () => fermer(hommes, () => {
+      const avant = bourse(argent);
+      const [enB, enC] = [auLieu(hommes, B), auLieu(hommes, C)];
+      expect([faire(argent, GUILDE, 'verserEnArgent'), faire(hommes, GUILDE, 'verserEnHommes')]).toEqual(['appliquee', 'appliquee']);
+      expect([bourse(argent) < avant, refus(argent, GUILDE, 'verserEnArgent')]).toEqual([true, 'dejaVerse']);
+      expect([nombreDHommes(etat(hommes).compagnies.find((c) => c.id === groupeDe(hommes))?.effectif), auLieu(hommes, B) - enB, auLieu(hommes, C) - enC]).toEqual([18, 2, 0]);
+    }));
+  });
+
+  it('un dû manqué s’ajoute au suivant ; le lieu pris par un autre, l’accord finit sans reproche', () => {
+    const [retard, perdu] = [
+      rouverteAuLieu(gardien(), (s) => ({ accords: s.accords.map((x) => ({ ...x, du: { ...x.du!, manques: 1 } })) })),
+      rouverteAuLieu(gardien(), (s) => ({ tenants: { ...s.tenants, [C]: { faction: { id: LIGUE as never } } } })),
+    ];
+    fermer(retard, () => fermer(perdu, () => {
+      faire(retard, GUILDE, 'verserEnHommes');
+      expect(nombreDHommes(etat(retard).compagnies.find((c) => c.id === groupeDe(retard))?.effectif)).toBe(16);
+      tour(perdu, groupeDe(perdu));
+      expect([etat(perdu).accords, suites(perdu).slice(0, 1)]).toEqual([[], ['echu']]);
+    }));
+  });
+
+  it('reprendre sa parole rend le lieu, sans rancune ; la trahir le garde, contre la guerre et le nom de parjure', () => {
+    const [rend, trahit] = [gardien(), gardien()];
+    fermer(rend, () => fermer(trahit, () => {
+      expect([faire(rend, GUILDE, 'denoncer'), faire(trahit, GUILDE, 'trahir')]).toEqual(['appliquee', 'appliquee']);
+      expect([tenantEn(rend, C), etat(rend).accords, etat(rend).compagnies.find((c) => c.id === groupeDe(rend))?.faction, cran(rend, GUILDE)]).toEqual([{ faction: { id: GUILDE } }, [], undefined, 'neutre']);
+      expect([cran(trahit, GUILDE), tenantEn(trahit, C), (etat(trahit).reputations[groupeDe(trahit)] as Record<string, { notes?: string[] }>)[LIGUE]?.notes]).toEqual(['guerre', { compagnie: { id: groupeDe(trahit) } }, ['parjure']]);
+      expect([refusDe(trahit, GUILDE, 'treve'), refus(trahit, GUILDE, 'promettreUneFaveur')]).toEqual(['refusRecent', 'sansRefus']);
+    }));
+  });
+});
+
 describe('la semaine des accords', () => {
-  const tribut = (manques: number, regle?: true) => face({}, (o, s) => lies('tribut', [moi(o), elle(GUILDE)], s.gameTime, { du: { echeance: s.gameTime + 1, versements: 0, manques, ...(regle ? { regle } : {}) } }));
+  const tribut = (manques: number, regle?: true) => face({}, (o, s) => lies('tribut', [moi(o), elle(GUILDE)], s.gameTime, { du: { echeance: s.gameTime + 1, manques, ...(regle ? { regle } : {}) } }));
 
   it('un dû versé compte, un dû manqué se note, un deuxième de suite est une trahison', () => {
     const [verse, manque, rompu] = [tribut(1, true), tribut(0), tribut(1)];
     fermer(verse, () => fermer(manque, () => fermer(rompu, () => {
       for (const o of [verse, manque, rompu]) tour(o, groupeDe(o));
-      expect(etat(verse).accords[0].du).toMatchObject({ versements: 1, manques: 0 });
+      expect(etat(verse).accords[0].du).toMatchObject({ manques: 0 });
       expect(etat(verse).accords[0].du?.regle).toBeUndefined();
       expect([etat(manque).accords[0].du?.manques, suites(manque)]).toEqual([1, ['manque']]);
       expect([etat(rompu).accords, suites(rompu), cran(rompu, GUILDE)]).toEqual([[], ['trahi'], 'hostile']);
@@ -149,11 +206,11 @@ describe('la semaine des accords', () => {
   });
 
   it('une faction s’acquitte toujours, et la compagnie qui la protège touche son tribut', () => {
-    const o = face({}, (avant, s) => lies('tribut', [elle(GUILDE), moi(avant)], s.gameTime, { du: { echeance: s.gameTime + 1, versements: 0, manques: 0 } }));
+    const o = face({}, (avant, s) => lies('tribut', [elle(GUILDE), moi(avant)], s.gameTime, { du: { echeance: s.gameTime + 1, manques: 0 } }));
     fermer(o, () => {
       const avant = bourse(o);
       tour(o, groupeDe(o));
-      expect([bourse(o) - avant >= 240, etat(o).accords[0].du?.versements]).toEqual([true, 1]);
+      expect([bourse(o) - avant >= 240]).toEqual([true]);
     });
   });
 
@@ -179,6 +236,14 @@ describe('les factions de l’ordinateur', () => {
       expect([etat(auJoueur).accords, suites(auJoueur), refus(auJoueur, GUILDE, 'accepter')]).toEqual([[], ['propose'], null]);
       expect(faire(auJoueur, GUILDE, 'accepter')).toBe('appliquee');
       expect([etat(auJoueur).accords.length, cran(auJoueur, GUILDE), refus(auJoueur, GUILDE, 'accepter')]).toEqual([1, 'neutre', 'sansProposition']);
+    }));
+  });
+
+  it('à une compagnie qu’elle estime, une maison confie un lieu ; à une troupe, en guerre et sans lieu à donner, elle offre un contrat', () => {
+    const [maison, employeur] = [face({}, (o, s) => pense(o, GUILDE, 85, s.gameTime)), face({}, (o, s) => ({ ...pense(o, LIGUE, 85, s.gameTime), tenants: { ...s.tenants, [A]: { faction: { id: GUILDE as never } } }, ententes: { [LIGUE]: { [GUILDE]: { score: 0, depuis: s.gameTime } } } as never }))];
+    fermer(maison, () => fermer(employeur, () => {
+      for (const o of [maison, employeur]) tour(o, groupeDe(o));
+      expect([propositionRecue(etat(maison), groupeDe(maison), GUILDE as never)?.nature.id, propositionRecue(etat(employeur), groupeDe(employeur), LIGUE as never)?.nature.id]).toEqual(['serment', 'contrat']);
     }));
   });
 

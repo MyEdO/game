@@ -15,6 +15,7 @@ import {
   type EncadreDAtelier, type LieuDAtelier, type OngletDAtelier, type PersonnagesDAtelier, type SorteDeCreation,
 } from './vueDAtelier';
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage, VIE_DE_LA_PAGE, reglageDuTheme, choisirLeTheme, CHOISIR_LE_THEME } from './page';
+import { tenirLOuvrage } from './signalement';
 import { ouvrirLeCombat, type SourceVivante } from './ecranDeCombat';
 import { inspecteurDuPion, pionsDuPlacement } from '../../src/hote/editeur';
 import { bouton, ligne } from '../../src/hote/elements';
@@ -119,6 +120,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   message.role = 'status';
   fichiers.append(champDeFichier('importer'), champDeFichier('convertir'));
   const poserLaVue = installerLaPage('clair');
+  tenirLOuvrage(() => projet.exporter(true));
   const ouvrirLaCreation = creationDAtelier(creation, poserLaVue);
 
   /** Pose la vue de l'état courant. Une valeur refusée se relit au document : les réglages et la rencontre ouverte se

@@ -109,7 +109,7 @@ export const cleFeuilleRamassee = (entId: string, actionId: string, index: numbe
 
 /** Les capacités D'INSTANCE, par id STABLE. Une capacité N+1 = une ligne de `CAPACITES` et une ligne
  *  de sa table d'exécution (`JOUER_CAPACITE`, `noyau/interactionsDExploration.ts`) — la seconde ne compile pas sans la première. */
-export type CapaciteId = 'parler' | 'commercer';
+export type CapaciteId = 'parler' | 'commercer' | 'consulter';
 
 /** Ce qu'une capacité d'instance DÉCLARE : à quelle condition l'entité l'offre, et sous quel libellé
  *  (clé de catalogue — l'id est de la LOGIQUE, le libellé de l'AFFICHAGE). */
@@ -128,6 +128,7 @@ export interface Capacite {
 export const CAPACITES: Readonly<Record<CapaciteId, Capacite>> = {
   parler: { offerte: (ent) => !!ent.dialogueId, label: 'usable.parler' },
   commercer: { offerte: (ent) => !!ent.merchant, label: 'usable.commercer', pendantLesAchatsDInterlude: true },
+  consulter: { offerte: (ent) => !!ent.etablissement, label: 'usable.consulter' },
 };
 
 /** L'id d'une offre est-il celui d'une capacité d'instance ? Lu par l'exécuteur pour indexer sa
@@ -136,7 +137,7 @@ export const estCapacite = (id: string): id is CapaciteId => id in CAPACITES;
 
 /** Une action OFFERTE par une entité — ce que le joueur lira dans sa liste. */
 export interface ActionOfferte {
-  /** Identité STABLE : id de capacité (`parler`, `commercer`, `sasseoir`), id d'action authorée
+  /** Identité STABLE : id de capacité (`parler`, `commercer`, `consulter`, `sasseoir`), id d'action authorée
    *  (`fouiller`, …) ou `ACTION_RAMASSER`. Le `label` est de l'AFFICHAGE. */
   id: string;
   label: string;

@@ -45,7 +45,7 @@ const [MARC, ANNA, CARL] = [0, 1, 2];
 const SCENARIO = garanti(REGLAGE_DU_TOUR.scenarios!.find((x) => x.id === 'occupation'), 'occupation', 'scénario');
 const EN_DEUX_ROUNDS = { ...SCENARIO, fin: { ...SCENARIO.fin, auRound: 2 } } as typeof SCENARIO;
 /** La campagne du jeu, ses seules batailles de joueurs à ce scénario, celles de l'ordinateur résumées. */
-const campagne = partieDeCampagne(malepierre, { ...JEU, reglageDuTour: { ...REGLAGE_DU_TOUR, scenarios: [EN_DEUX_ROUNDS], rencontres: 'resumees' } }, OUVERTURE);
+const campagne = partieDeCampagne(malepierre, { ...JEU, reglageDuTour: { ...REGLAGE_DU_TOUR, scenarios: [EN_DEUX_ROUNDS], rencontres: 'resumees' } }, { ouverture: OUVERTURE });
 
 const { fermerLesPages, joueur, tenirLesPages } = pagesEnLigne({
   demarrer: pageDeCampagne({ partie: campagne, joueur: JEU, titre: 'Malepierre', decor: [], adresse: import.meta.url }),

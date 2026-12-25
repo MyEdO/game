@@ -5,6 +5,7 @@
  */
 import {
   advancementLabel,
+  ambitionsDuPorteur,
   autresCarrieres,
   buildAdvancementView,
   carriereSousLEdition,
@@ -590,11 +591,11 @@ const SECTIONS_DU_STATBLOC = {
   mutations: 'ecran.statbloc.mutations',
   competences: 'ecran.statbloc.competences',
   talents: 'ecran.statbloc.talents',
-  destinee: 'ecran.statbloc.destinee',
   caractere: 'ecran.statbloc.caractere',
   sorts: 'ecran.statbloc.sorts',
   prieres: 'ecran.statbloc.prieres',
   possessions: 'ecran.statbloc.possessions',
+  parcours: 'ecran.statbloc.parcours',
 } as const;
 
 /** L'id d'un Talent de la fiche par son id et sa Spécialisation (`refKey`). */
@@ -700,7 +701,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
         return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(libelleDApprendre(o), o, cat)]) };
       })),
     ],
-    destinee: elementsDeLaDestinee(f.destinee, cat),
+    parcours: elementsDuParcours(etat, f, achats, cat),
     caractere: [
       ...(f.caractere?.rangees ?? []).map(({ id, etape, avec, rangee }) =>
         ouvrir(terme(puce(`caractere/${id}`, etape, rangee.libelle, avec), rangee, cat), () => voletDuTerme(`caractere/${id}`, rangee, ICONE_DE_REGLE, cat))),
@@ -1004,10 +1005,37 @@ function expertDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPor
   return [{ ...entite('expert', nom, boutonDuRenvoi(renvoyable('careers', carriereSousLEdition(carriere, cat) ?? carriere, nom, cat))), page }];
 }
 
+/** Le parcours de `f`, chaque part une entité : pour un héros (`achats`), sa carrière, son niveau et son Statut, ce que ce
+ *  niveau demande encore (`passageDuNiveau`), le geste qui passe au suivant et celui qui ouvre toutes les carrières au
+ *  volet ; ses Ambitions en cours et celles de la partie, leur récit, leurs étapes franchies au ton `reussite` et la première qui reste ; la
+ *  prédiction de sa mort (`elementsDeLaDestinee`). LDB 07 l.118-144 ; CRB 048 l.45 ; MyEdO/game#7827 */
+function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, cat: Catalogue): Element[] {
+  const destinee = elementsDeLaDestinee(f.destinee, cat);
+  const parts = destinee.length ? [entite('destinee', t('ecran.destinee.titre'), destinee)] : [];
+  if (!achats) return parts;
+  const { heros, vue, suivant, conditions } = achats;
+  const ambitions = [...ambitionsDuPorteur(etat, { heros: heros.id }), ...ambitionsDuPorteur(etat, undefined)].filter(({ enPile }) => enPile.length > 0);
+  return [
+    entite('carriere', careerLabelFor(heros, cat), [
+      ligne('niveau', t('ecran.parcours.niveau', { niveau: vue.careerLevel, nom: vue.levelLabel, statut: vue.status })),
+      ...(conditions.length ? [passageDuNiveau(achats, cat)] : []),
+      ...(suivant ? [achatAuVolet('passer', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost }, cat)] : []),
+      boutonDeFiche('carrieres', t('ecran.parcours.carrieres'), { porteur: heros.id, objet: 'carriere' }, false),
+    ]),
+    ...ambitions.map(({ ambition, enPile }) => entite(`ambition/${ambition.id}`, ambition.titre, [
+      ...(ambition.desc ? [ligne('recit', ambition.desc)] : []),
+      ...ambition.etapes.filter((e) => e === enPile[0] || !enPile.includes(e)).map((e) => puce(`etape/${e.id}`, e.desc ?? e.id, null, null, enPile.includes(e) ? 'neutre' : 'reussite')),
+    ])),
+    ...parts,
+  ];
+}
+
+/** La prédiction de la mort d'un héros : ce qu'elle est, la sienne une fois faite, sinon les gestes qui la font. LDB 10 l.315 */
 function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee'], cat: Catalogue): Element[] {
   if (!destinee) return [];
   const { prediction, proposer, tirer, decision } = destinee;
   return [
+    ligne('destinee/aide', t('ecran.destinee.aide')),
     ...(prediction ? [puce('destinee/statut', t(`ecran.destinee.${prediction.nature}`), null)] : []),
     ...(prediction?.ligne ? boutonDuRenvoi(prediction.ligne) : []),
     ...(prediction?.texte ? [ligne('destinee/prediction', prediction.texte)] : []),
