@@ -22,7 +22,7 @@ import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { A, C, E, ENTREES, JEU, LIEUX, REGLAGE, carte, poserSous, sceneDu } from '../noyau/tourDeCampagne.testkit';
-import { resoudreAuSiege } from '../tourAuSiege.testkit';
+import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -81,7 +81,7 @@ function mondeEnRencontre(...clotures: ClotureBlock[]) {
 function rendreLesRencontres(o: PartieAuGroupe, avant: () => void = () => {}): void {
   for (let n = 0; n < 4 && o.partie.etat().tourDeCampagne!.rencontres.length; n++) {
     avant();
-    expect(o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'victoire')).issue).toBe('appliquee');
+    expect(avecSesReprises(o, o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'victoire'))).issue).toBe('appliquee');
   }
   expect(o.partie.etat().tourDeCampagne!.rencontres).toEqual([]);
 }

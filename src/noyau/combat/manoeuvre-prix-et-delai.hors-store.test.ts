@@ -238,7 +238,6 @@ describe('le Vomissement de chaque édition', () => {
     const verbe = g().lancerLAttaqueDeZone;
     banc.setState({ lancerLAttaqueDeZone: (id) => { vomis.push(id); verbe(id); } });
     for (const h of H) setEngaged(E[0], h);
-    E[0].weapons = [];
     lesDesA(5, 30, () => jouerLeTourDeLIA(banc, H[0].id, E[0].id));
     return vomis;
   }

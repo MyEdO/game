@@ -75,7 +75,7 @@ import {
 } from './compagnies';
 import { avanceAvecEntretien } from './horloge';
 import { checkPartyWiped } from './partyWipe';
-import { programmer } from './plateforme';
+import { parReprise } from './reprises';
 import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
 import {
   arcsDesRoutes,
@@ -1336,13 +1336,6 @@ function traverserLaVille(get: Get, set: Set, id: IdDeCompagnie, ordre: Extract<
   entrerAuLieu(get, set, id, ordre.vers, journaliserLOrdre(get, id, ordre));
 }
 
-/** Joue `travail`, puis `suite`, une reprise programmée (`programmer`) à chaque pas qu'il cède : l'hôte reste vivant entre
- *  deux. MyEdO/game#5982 */
-function parReprise(travail: Iterator<void, void>, suite: () => void): void {
-  const reprendre = (): void => void programmer(() => (travail.next().done ? suite() : reprendre()), 0);
-  reprendre();
-}
-
 /** Étape 1 : chaque compagnie pilotée sans ordre que l'offre admet, celles dont le profil pèse `detrousser` après les autres, dont elles lisent la marche (`marchesAnnoncees`) : son motif (`ordreDeLIA`) devient le motif gardé de
  *  son pilotage (`Compagnie.pilotage.motif`), retiré sans motif, et elle donne son ordre par `jouerPourLIA` et le verbe
  *  `ordonner`, au siège du monde (`WORLD_STEP_OWNER`) ; son expédition non visitée dont le motif quitte le site
@@ -1529,7 +1522,7 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
       return cloreLeTempsDuTour(get, set);
     }
     const avant = comptePorteursDeSuite(get());
-    return parReprise(avanceAvecEntretien(get, set, pas - get().gameTime), () => (comptePorteursDeSuite(get()) > avant ? suite() : reprendreLeTour(get, set, morts)));
+    return parReprise(get, avanceAvecEntretien(get, set, pas - get().gameTime), () => (comptePorteursDeSuite(get()) > avant ? suite() : reprendreLeTour(get, set, morts)));
   }
 }
 
@@ -2586,7 +2579,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
     resoudreLeTour: () => {
       const refus = refusDeResoudreLeTour(get());
       if (refus) return void refuserGeste(get, set, refus);
-      parReprise(donnerLesOrdresDeLIA(get, set), () => parReprise(revelerEtPartir(get, set), () => reprendreLeTour(get, set)));
+      parReprise(get, donnerLesOrdresDeLIA(get, set), () => parReprise(get, revelerEtPartir(get, set), () => reprendreLeTour(get, set)));
     },
   } satisfies FabriqueDuNoyau;
 }
