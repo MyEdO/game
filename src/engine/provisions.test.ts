@@ -147,6 +147,7 @@ describe('la table du groupe (LDB 18 l.338 ; MyEdO/game#7827)', () => {
     expect([...manquesDeVivres(table, 2, catalogue)]).toEqual([]);
     expect([...manquesDeVivres(table, 4, catalogue)].map(([h, n]) => [h.id, n])).toEqual([['pauvre', 3]]);
     expect(joursALaTable(table, catalogue)).toBe(2);
+    expect(joursALaTable(table, catalogue, new Set(['riche'])), 'le riche nourri sans ration, son sac reste à la table').toBe(5);
   });
 
   it('un paquet de rations compte chacune de ses unités, et se mange unité par unité', () => {

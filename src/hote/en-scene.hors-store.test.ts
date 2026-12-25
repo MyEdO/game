@@ -63,7 +63,7 @@ const AMBITION = (id: string): Ambition => ({
   etapes: [{ id: `${id}-fin`, desc: 'La fin.', quand: { kind: 'flag', expr: `${id}-fin` } }],
 });
 const ORIGINES = [
-  { id: 'ouverte', titre: 'Ouverte', desc: 'Le récit.', selonLePersonnage: [{ when: { kind: 'flag', expr: 'jamais' }, texte: 'Non.' }, { when: { kind: 'flag', expr: '!jamais' }, texte: 'Pour vous.' }] },
+  { id: 'ouverte', titre: 'Ouverte', desc: 'Le récit.', selonLePersonnage: [{ when: { kind: 'flag', expr: 'jamais' }, desc: 'Non.' }, { when: { kind: 'flag', expr: '!jamais' }, desc: 'Pour vous.' }] },
   { id: 'reservee', titre: 'Réservée', desc: 'Le récit.', when: { kind: 'flag', expr: 'initie' }, refus: { texte: 'Il faut être initié.' } },
 ] as unknown as Origine[];
 

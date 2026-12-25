@@ -4788,9 +4788,10 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
       label: t.label,
       die: effectTableDie(t.id, cat),
       rows: issue.entries,
-      lines: (roll) => {
+      lines: (roll, ctx) => {
         const rangee = findTableEntry(issue.entries, roll);
-        return [rangee.desc ?? rangee.label ?? rangee.id];
+        const recit = ctx?.get().campaignNarratif?.recits?.find((r) => r.rangee === rangee.id);
+        return [recit?.prose ?? rangee.desc ?? rangee.label ?? rangee.id];
       },
       entryCategory: 'effectTableRows',
     });

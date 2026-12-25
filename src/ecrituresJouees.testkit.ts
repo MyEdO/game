@@ -1004,6 +1004,14 @@ function repereSurLesLignes(s: SessionDEdition, out: EcritureJouee[]): SessionDE
 /** Une Difficulté des ingrédients admise : le pas d'une saisie de nombre n'en atteint aucune. VDM 12 l.149 */
 const DIFFICULTE_DES_INGREDIENTS = -10;
 
+/** Les écritures d'un récit ajouté au narratif, puis de la rangée qu'il raconte, jouées dans leur propre partie. MyEdO/game#7827 */
+function ecrituresDUnRecit(): EcritureJouee[] {
+  const out: EcritureJouee[] = [];
+  const narratif = presser(projetDeTest(), 'document/narratif');
+  jouerLInspecteur(consigner(narratif, premierBouton(narratif, 'valeur/recits/ajouter/'), ['recits'], out), out, ['valeur/recits/0/']);
+  return out;
+}
+
 /** Les écritures du narratif du projet de test : chacun des `REGISTRES` ajouté à la zone Logique, joué à
  *  son inspecteur, une ligne d'identité reposée (`avecUneLigne`), chaque élément renommé (`identifierChaque`), puis lui-même (`renommer`) ; un indice d'une seconde affaire ; le flux d'une origine (`ecrituresDuFlux`), et l'état énuméré qu'il pose (`narratifMisEnPlace`), dans sa propre partie ; chaque forme de dotation d'un PNJ ; chaque forme d'état, sur
  *  l'identité d'un état à lignes, un repère ajouté (`repereSurLesLignes`) ; un
@@ -1022,7 +1030,7 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
   const effet = jouer(aEtat, gesteDuChoix(aEtat, 'valeur/flow/kind', (v) => estObjet(v) && v.kind === 'effet'));
   const etatPose: EcritureJouee[] = [];
   jouerLInspecteur(jouer(effet, gesteDuChoix(effet, 'valeur/flow/effet/type', (v) => estObjet(v) && v.type === 'poserEtat')), etatPose, ['valeur/flow/effet/etat', 'valeur/flow/effet/valeur']);
-  out.push(...etatPose);
+  out.push(...etatPose, ...ecrituresDUnRecit());
   const avecProfil = presser(presser(s, `logique/presetsPnj/${(porteursDe(s, 'presetsPnj')[0] as { id: string }).id}`), 'valeur/profil/trappings/ajouter');
   for (const id of choixDe(avecProfil, /^valeur\/profil\/trappings\/\d+\/forme$/)) jouerLesVariantes(avecProfil, id, out);
   const enumere = consigner(ajouter(s, 'etats', out), 'etat/forme/enum', ['forme'], out, 'kind');

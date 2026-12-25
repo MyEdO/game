@@ -18,6 +18,6 @@ export function originesDuGroupe(s: Jeu & Partial<CatalogueDeLaPartie>): Origine
   return (s.campaignNarratif?.origines ?? []).map((origine) => ({
     origine,
     refus: refusDAcces(origine, ctx, cat),
-    selonLui: origine.selonLePersonnage?.find((v) => evalCondition(v.when, ctx, cat))?.texte ?? null,
+    selonLui: origine.selonLePersonnage?.find((v) => evalCondition(v.when, ctx, cat))?.desc ?? null,
   }));
 }

@@ -57,7 +57,7 @@ function aLEcran() {
     const de = banc.getState().partyPos.x;
     banc.setState({ partyPos: { x, y: 5 } });
     const chemin = Array.from({ length: Math.abs(x - de) + 1 }, (_, i) => ({ x: de + i * Math.sign(x - de), y: 5, z: 0 }));
-    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, outils: [], equipe: [], pied: [], mener: null, fenetre, nouvelles: [], refus: null }, chemin);
+    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, outils: [], equipe: [], pied: [], mener: null, fenetre, nouvelles: [], refus: null, chapitre: null }, chemin);
   };
   montrer(2);
   const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-heros')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
@@ -149,12 +149,19 @@ it('la page du groupe se pose devant la scène assombrie : ses membres debout, l
   const { racine, ecran } = aLEcran();
   const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] => ({
     id, nom, qui: null, vie: [9, 9], etats: [],
-    roles: [{ id: 'guetter', libelle: `Guet de ${nom}`, competence: null, tenu: true, refus: null, jeu: { type: 'fenetreFermer', args: ['carte'] } }],
+    roles: [
+      { id: 'guetter', libelle: `Guet de ${nom}`, famille: 'marche', effet: 'Voir venir', competence: null, tenu: true, refus: null, jeu: { type: 'fenetreFermer', args: ['carte'] } },
+      { id: 'pister', libelle: 'Pister', famille: 'vivres', effet: 'Du gibier', competence: null, tenu: false, refus: 'Aucun gibier ici', jeu: { type: 'fenetreFermer', args: ['carte'] } },
+      ...['Nage', 'Chant'].map((competence) => ({ id: competence, libelle: `Pratiquer (${competence})`, famille: 'exercice' as const, effet: 'Progresser', competence, tenu: false, refus: null, jeu: { type: 'fenetreFermer' as const, args: ['carte'] as [string] } })),
+    ],
   });
   ecran.enFond({ compagnie: { membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', bagages: ['3 jours de vivres'], outils: [], gestes: [], refus: null } });
   expect(racine.classList.contains('en-fond')).toBe(true);
   expect([...racine.querySelectorAll<HTMLElement>('.gs-compagnon')].map((el) => [el.dataset.membreEnScene, el.getAttribute('aria-pressed')])).toEqual([['h1', 'false'], ['h2', 'true']]);
-  expect([...racine.querySelectorAll('.gs-role')].map((el) => el.textContent)).toEqual(['Guet de Bruno']);
+  expect(racine.querySelector('.gs-tenu')!.textContent).toBe('Guet de BrunoVoir venir');
+  expect([...racine.querySelectorAll<HTMLDetailsElement>('.gs-famille')].map((f) => [f.open, f.querySelector('p')?.textContent ?? null, [...f.querySelectorAll('.gs-role')].map((r) => r.textContent)]), 'les rôles par famille, l’effet qu’ils partagent écrit une fois, le refus en clair').toEqual([
+    [true, null, ['Guet de BrunoVoir venir']], [false, null, ['PisterAucun gibier ici']], [false, 'Progresser', ['Nage', 'Chant']],
+  ]);
   ecran.enFond({ heros: null });
   expect(racine.querySelector('.gs-compagnie')).toBeNull();
 });

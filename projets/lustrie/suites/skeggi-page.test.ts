@@ -48,36 +48,28 @@ function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement
 describe('la page de Skeggi, à la tour d’Eriksson', () => {
   poserLEcranDeJsdom();
 
-  it('l’annonce s’ouvre depuis le lieu, la chasse (poseur, montant, délai) ; la croix la referme ; prise par « Prendre », le lieu revient et dit l’objectif inscrit au carnet, que « Lire » ouvre à sa page ; la pastille du lieu le rouvre', () => aLaTour(({ $, clic, catalogue: cat, gameTime }) => {
-    clic('[data-ouvrir="quartier"]');
-    expect($('.lieu-ouvert [data-geste="scene"]'), 'le retour à la scène, à l’écran du lieu').not.toBeNull();
-    clic('[data-annonce="offre/chasse"]');
-    expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent, 'le tableau en page du carnet').toContain(PAQUET.worldMap!.places.find((p) => p.id === 'tour-d-eriksson')!.label);
+  it('le tableau de la place s’aborde dans la scène : la chasse dit son poseur, son montant et son délai ; prise, elle s’inscrit au carnet, et le tableau ne la propose plus (MyEdO/game#7827)', () => aLaTour(({ page, $, clic, catalogue: cat, gameTime }) => {
     const chasse = OFFRES.find((o) => o.id === 'chasse')!;
-    expect($('#rail [data-id="offre/chasse"]')?.textContent).toBe(chasse.label);
-    const annonce = $('#affaire')!;
-    for (const texte of [entreeDe('factions', 'bande-du-sterk', cat)!.label, t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) {
-      expect(texteDe(annonce)).toContain(texte);
+    const annonce = () => [...page.querySelectorAll<HTMLElement>('.gs-reponse')].find((r) => texteDe(r)!.includes(chasse.label!)) ?? null;
+    clic('[data-id="panneau-1"]');
+    expect(texteDe(annonce())!.toLowerCase()).toContain(String(entreeDe('factions', 'bande-du-sterk', cat)!.label).toLowerCase());
+    for (const texte of [t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) {
+      expect(texteDe(annonce())).toContain(texte);
     }
-    expect(annonce.querySelector('[data-jeu*="prendreLOffre"]')!.textContent).toBe(t('lieu.prendre'));
-    clic('[data-a="fermer-panneau"]');
-    clic('[data-annonce="offre/chasse"]');
-    clic('#affaire [data-jeu*="prendreLOffre"]');
-    expect($('[data-annonce="offre/chasse"]'), 'l’annonce prise quitte le lieu').toBeNull();
-    expect($('.lieu-ouvert .avis')?.textContent, 'le lieu dit ce qui est inscrit').toContain('Inscrit au carnet');
-    clic('.lieu-ouvert .avis [data-a="carnet"]');
-    expect($('[data-id="objectif/chasse-au-butin"]')?.getAttribute('aria-pressed'), 'ouvert à sa page').toBe('true');
-    clic('[data-a="fermer-panneau"]');
-    clic('.joueur-de-campagne [data-a="carnet"]');
+    clic('.gs-reponses [data-reponse="laisser"]');
+    expect($('.gs-conversation'), 'la conversation quittée').toBeNull();
+    clic('[data-id="panneau-1"]');
+    annonce()!.click();
+    expect(annonce(), 'l’annonce prise quitte le tableau').toBeNull();
+    if ($('.gs-conversation')) clic('.gs-reponses [data-reponse="laisser"]');
+    clic('[data-ouvrir="carnet"]');
     expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
-    expect($('[data-id="objectif/chasse-au-butin"]'), 'l’objectif au rail').not.toBeNull();
     clic('[data-id="objectif/chasse-au-butin"]');
     const carnet = $('.joueur-de-campagne .vue')!;
     expect(carnet.textContent).toContain(formatJourImperial((Math.floor(gameTime / MINUTES_PER_DAY) + 64) * MINUTES_PER_DAY, cat));
     expect(carnet.textContent).toContain(t('carnet.etat.en-cours'));
     clic('[data-a="fermer-panneau"]');
     expect($('.joueur-de-campagne [data-piece="cartouche"]'), 'la croix referme le carnet').toBeNull();
-    clic('[data-observer]');
   }), 120000);
 
   it('de la carte, les rues du village se marchent sur-le-champ ; la route se joue jour après jour, chaque fenêtre au clic, jusqu’à la scène de l’arrivée (MyEdO/game#7024)', () => aLaTour(({ page, $, clic }) => {
@@ -102,18 +94,22 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     expect(page.querySelector('.gs-membre'), 'le groupe y est en scène').not.toBeNull();
   }), 120000);
 
-  it('« Partir avec eux » : la carte suit la compagnie rejointe, qui se quitte à son lieu ; les héros reviennent au groupe (MyEdO/game#7024)', () => aLaTour(({ $, clic }) => {
-    clic('[data-ouvrir="quartier"]');
-    const nomDuHeros = () => $('.lieu-ouvert, .carte-du-tour')!.closest('.joueur-de-campagne')!.querySelector('[data-id^="heros/"]')?.textContent;
-    const heros = nomDuHeros();
-    const baie = $('.lieu-ouvert [data-jeu*="rejoindre"]')!.closest('.rang')!.textContent!;
-    clic('.lieu-ouvert [data-jeu*="rejoindre"]');
-    expect($('.carte-du-tour')!.hidden, 'la carte du monde suit l’employeur').toBe(false);
-    expect($('.lieu-ouvert')).toBeNull();
-    expect(nomDuHeros(), 'le héros parti reste à l’écran').toBe(heros);
-    clic('.carte-du-tour [data-panneau="employeur"]');
-    clic('.carte-du-tour [data-jeu*="quitter"]');
-    expect($('.lieu-ouvert [data-jeu*="rejoindre"]')!.closest('.rang')!.textContent).toBe(baie);
+  it('« Partir avec eux » se dit au meneur de la compagnie de passage : le groupe la suit, et la quitte d’un mot à son lieu (MyEdO/game#7024 ; MyEdO/game#7827)', () => aLaTour(({ page, $, clic }) => {
+    const rejoindre = '.gs-reponses [data-jeu*="rejoindre"]';
+    const habitants = new Set(PAQUET.scenes.flatMap((s) => s.entities.map((e) => e.id)));
+    const aborder = () => [...page.querySelectorAll<HTMLElement>('.gs-nom')].filter(({ dataset: { id } }) => !habitants.has(id!)).some(({ dataset: { id } }) => {
+      clic(`.gs-nom[data-id="${id}"]`);
+      if ($(rejoindre)) return true;
+      clic('.gs-reponses [data-reponse="laisser"]');
+      return false;
+    });
+    expect(aborder(), 'une compagnie qui emploie, dans la rue').toBe(true);
+    const offre = texteDe($(rejoindre));
+    clic(rejoindre);
+    const quitter = '.gs-reponses [data-jeu*="quitter"]';
+    expect($(rejoindre), 'engagé, rien à redemander').toBeNull();
+    clic(quitter);
+    expect(texteDe($(rejoindre)), 'la même offre, le groupe revenu').toBe(offre);
   }), 120000);
 
   it('le seul héros vendu au sterk : sa scène dit où il est captif et son prix ; sa semaine d’interlude s’ouvre sur ses gestes de thrall (MyEdO/game#7658)', () => {

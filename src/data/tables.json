@@ -8461,7 +8461,7 @@
                 "options": [
                   {
                     "id": "oui",
-                    "label": "Oui",
+                    "label": "Payer la moitié",
                     "prix": {
                       "montant": {
                         "brass": 2400
@@ -8485,7 +8485,7 @@
                   },
                   {
                     "id": "non",
-                    "label": "Non",
+                    "label": "Refuser de payer",
                     "flow": {
                       "kind": "effet",
                       "effet": {
@@ -9079,7 +9079,7 @@
           "options": [
             {
               "id": "oui",
-              "label": "Oui",
+              "label": "Se taire",
               "flow": {
                 "kind": "effet",
                 "effet": {
@@ -9096,7 +9096,7 @@
             },
             {
               "id": "non",
-              "label": "Non",
+              "label": "Les dénoncer",
               "flow": {
                 "kind": "effet",
                 "effet": {
@@ -10052,7 +10052,7 @@
           "options": [
             {
               "id": "oui",
-              "label": "Oui",
+              "label": "Passer sans bruit",
               "flow": {
                 "kind": "test",
                 "test": {
@@ -10092,7 +10092,7 @@
             },
             {
               "id": "non",
-              "label": "Non",
+              "label": "Faire le tour",
               "flow": {
                 "kind": "effet",
                 "effet": {
@@ -11881,7 +11881,7 @@
             "options": [
               {
                 "id": "oui",
-                "label": "Oui",
+                "label": "Encaisser l’attaque",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -11902,7 +11902,7 @@
               },
               {
                 "id": "non",
-                "label": "Non",
+                "label": "Lui laisser l’objet",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -11978,7 +11978,7 @@
             "options": [
               {
                 "id": "oui",
-                "label": "Oui",
+                "label": "Garder l’objet",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -11997,7 +11997,7 @@
               },
               {
                 "id": "non",
-                "label": "Non",
+                "label": "Lâcher l’objet",
                 "flow": {
                   "kind": "effet",
                   "effet": {

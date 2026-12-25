@@ -381,10 +381,14 @@ export function rationsPour(c: Combatant, jours: number, cat: Catalogue): number
   return Math.ceil(repas * traitConsumptionFactor(c, cat));
 }
 
+/** Ceux qui mangent sans ration (`nourrisAuSite`), par leur id. */
+type Nourris = Pick<ReadonlySet<string>, 'has'>;
+const PERSONNE: Nourris = new Set();
+
 /** Les rations qui manquent à chacun des vivants de `membres` pour `jours` jours, ce que les autres sacs ont de trop servi
- *  d'abord à leur table. LDB 18 l.338 ; MyEdO/game#7827 */
-export function manquesDeVivres(membres: readonly Combatant[], jours: number, cat: Catalogue): Map<Combatant, number> {
-  const comptes = membres.filter((h) => !h.dead).map((h) => ({ h, manque: rationsPour(h, jours, cat) - rationCount(h) }));
+ *  d'abord à leur table, ceux des `nourris` compris. LDB 18 l.338 ; MyEdO/game#7827 */
+export function manquesDeVivres(membres: readonly Combatant[], jours: number, cat: Catalogue, nourris: Nourris = PERSONNE): Map<Combatant, number> {
+  const comptes = membres.filter((h) => !h.dead).map((h) => ({ h, manque: (nourris.has(h.id) ? 0 : rationsPour(h, jours, cat)) - rationCount(h) }));
   let enTrop = comptes.reduce((n, { manque }) => n + Math.max(0, -manque), 0);
   return new Map(comptes.flatMap(({ h, manque }) => {
     if (manque <= 0) return [];
@@ -394,12 +398,11 @@ export function manquesDeVivres(membres: readonly Combatant[], jours: number, ca
   }));
 }
 
-/** Les jours que les vivants de `membres` tiennent à leur table (`manquesDeVivres`) ; `Infinity` : nul n'a faim. LDB 18 l.338 */
-export function joursALaTable(membres: readonly Combatant[], cat: Catalogue): number {
-  const affames = membres.filter((h) => !h.dead && rationsPour(h, 3, cat) > 0);
-  if (!affames.length) return Infinity;
+/** Les jours que les vivants de `membres` tiennent à leur table (`manquesDeVivres`), les `nourris` sans y manger ; `Infinity` : nul n'a faim. LDB 18 l.338 */
+export function joursALaTable(membres: readonly Combatant[], cat: Catalogue, nourris: Nourris = PERSONNE): number {
+  if (!membres.some((h) => !h.dead && !nourris.has(h.id) && rationsPour(h, 3, cat) > 0)) return Infinity;
   let jours = 0;
-  while (!aCourtDeVivres(affames, jours + 1, cat).length) jours++;
+  while (!manquesDeVivres(membres, jours + 1, cat, nourris).size) jours++;
   return jours;
 }
 

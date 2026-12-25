@@ -81,6 +81,7 @@
 .menu-de-gestes > summary { display: block; list-style: none; }
 .menu-de-gestes > summary::-webkit-details-marker { display: none; }
 .menu-de-gestes > .cadre { position: absolute; z-index: 35; right: 0; top: calc(100% + 6px); width: 270px; max-width: calc(100vw - 48px); }
+#jet .menu-de-gestes > .cadre { top: auto; bottom: calc(100% + 6px); }
 .menu-de-gestes > .cadre > .fond { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
 .menu-de-gestes .choix { justify-content: space-between; padding: 7px 10px 8px; }
 
