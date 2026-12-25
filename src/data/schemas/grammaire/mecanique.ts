@@ -369,7 +369,7 @@ const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours » (heure
 /** Le sens où l'on franchit le bord d'une `zone`. LDB 49 l.31 */
 export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', sortie: 'en en sortant' });
 
-/** Les objets d'une cible qu'un sort peut viser. LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 ; VDM 11 l.510 */
+/** Les objets d'une cible qu'un sort peut viser. LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 ; VDM 11 l.507 */
 export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
   matiere: matiereViseeSchema.optional(),
@@ -408,7 +408,7 @@ const perSLEnFormuleSchema = nommerChamps(z.strictObject({ ...perSLSchema.shape,
 /** La part du tour que prend un geste offert, hors l'Action, son défaut. LDB 13 l.106 ; LDB 15 l.35 */
 const coutDuGesteOffertSchema = enumNomme({ mouvement: 'Mouvement', gratuit: 'Gratuit' });
 
-/** Le terme d'un retrait du jeu qui n'est ni en Rounds ni en heures. VDM 07 l.260 ; VDM 09 l.386 */
+/** Le terme d'un retrait du jeu qui n'est ni en Rounds ni en heures. VDM 07 l.260 ; VDM 09 l.385 */
 const termeDuRetraitSchema = enumNomme({ finDuTour: 'La fin de son tour', prochaineIncantation: 'L’incantation suivante du même Sort' });
 
 /** La quantité qu'un Test accorde : une part à la réussite, une part par DR (`PerSL`). LDB 15 l.82 ; CRB 032 l.43 ; LDB 09 l.265 ;
@@ -1217,7 +1217,7 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
   /** Une pièce perd 1 PA, ou tous ses PA (`entiere`, CCF 06 l.21) : du cuir porté, ou l'objet nommé, l'exemplaire porteur de l'effet même rangé. `epargne` : l'effet
    *  durable de l'exemplaire qui se lève à la place. `loc: 'toutes'` : un Point d'Armure à chaque
-   *  Localisation, dans la matière dite. LDB 47 l.238 ; TOS 20 l.9 ; VDM 11 l.510 */
+   *  Localisation, dans la matière dite. LDB 47 l.238 ; TOS 20 l.9 ; VDM 11 l.507 */
   damageArmour: nommerChamps(z.strictObject({
     op: z.literal('damageArmour'),
     material: z.literal('cuir').optional(),
@@ -1808,7 +1808,7 @@ const DECLARATIONS_D_OPS = {
   /** `encGarde` : l'Encombrement total que le porteur garde quand il abandonne ses objets les plus lourds
    *  (`objetsADelester`, `engine/items.ts`) ; `objet`, l'instance désignée, dont une unité part ;
    *  `cibleObjet`, tous les objets détruits d'un coup, hors l'armure portée. `encMax` : le tirage ne
-   *  porte que sur les objets de cet Encombrement au plus. CRB 047 l.69 ; Lustria 83 l.120 ; VDM 05 l.411 ; SYL 09 l.143 ; VDM 11 l.510 */
+   *  porte que sur les objets de cet Encombrement au plus. CRB 047 l.69 ; Lustria 83 l.120 ; VDM 05 l.411 ; SYL 09 l.143 ; VDM 11 l.507 */
   objetPerdu: nommerChamps(z.strictObject({
     op: z.literal('objetPerdu'),
     tirage: enumNomme({ plusPrecieux: 'le plus précieux', auHasard: 'au hasard', plusLourds: 'les plus lourds', reclames: 'ceux qu’un peuple réclame', designe: 'l’objet désigné', vise: 'celui que vise le sort, détruit' }),

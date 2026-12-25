@@ -427,7 +427,7 @@ describe('la retraite, à la place des 500 PX (LDB 05 l.797-802, l.839-842)', ()
   });
 });
 
-describe('une sorte d’Ambition qu’un effet ferme à son porteur (op `restriction`, EDOC 13 l.541)', () => {
+describe('une sorte d’Ambition qu’un effet ferme à son porteur (op `restriction`, EDOC 13 l.542)', () => {
   it('ne s’offre plus à lui, se refuse au geste, reste offerte à l’autre, et revient à l’échéance', () => {
     const banc = ouvrir();
     const fermee: GameOp = { op: 'restriction', gating: { ambitions: ['ambition-courte'] } };

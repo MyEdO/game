@@ -89,7 +89,7 @@ function coutDeLaProchaine(places: PlacesDAmbition, auDepart: boolean, prises: J
  *  (`coutDeLaProchaine`), ni, au départ, au-delà des `places` propres à sa sorte. Sans `places`, chaque Ambition tenue a son
  *  emplacement, et une de plus (`recue`) s'ouvre à côté d'une Ambition en cours. Accomplie, une Ambition garde sa place
  *  jusqu'à la fin de la séance si son cœur le veut (`suivanteALaSeance`). PUR.
- *  EDOC 13 l.541 ; LDB 05 l.732, l.795-799, l.812, l.837-841 ; LDB 22 l.60 ; CRB 017 l.13, l.23, l.68 ; CRB 101 l.17 ; DPG 22 l.7, l.33, l.41, l.59 ;
+ *  EDOC 13 l.542 ; LDB 05 l.732, l.795-799, l.812, l.837-841 ; LDB 22 l.60 ; CRB 017 l.13, l.23, l.68 ; CRB 101 l.17 ; DPG 22 l.7, l.33, l.41, l.59 ;
  *  MyEdO/game#7312 ; MyEdO/game#7315 ; MyEdO/game#7318 */
 export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): EmplacementDAmbition[] {
   const cat = catalogueDu(s);

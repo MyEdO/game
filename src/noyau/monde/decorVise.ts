@@ -1,4 +1,4 @@
-/** Un décor de la scène que vise un Sort : son corps parmi les cibles, et la place où il se pose. LDB 47 l.392 ; VDM 08 l.402 */
+/** Un décor de la scène que vise un Sort : son corps parmi les cibles, et la place où il se pose. LDB 47 l.392 ; VDM 08 l.403 */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { emprisePlanTournee, empriseLocaleM } from '../../data/schemas/props.types';
@@ -33,7 +33,7 @@ export function deplacerLEntite(scene: Scene, id: string, to: Pt, cat: Catalogue
 /** `scene` hors du décor `id` et de ce qu'il porte. */
 export const sansLeDecor = (scene: Scene, id: string): Scene => ({ ...scene, entities: scene.entities.filter((e) => e.id !== id && e.sur !== id) });
 
-/** Le décor `id` tient-il en `to` : chaque case de son empreinte y est praticable, hors de lui-même et de ce qu'il porte ? VDM 08 l.402 */
+/** Le décor `id` tient-il en `to` : chaque case de son empreinte y est praticable, hors de lui-même et de ce qu'il porte ? VDM 08 l.403 */
 export function decorTientEn(scene: Scene, id: string, to: Pt, cat: Catalogue): boolean {
   const ent = decorDeLaScene(scene, id);
   if (!ent) return false;

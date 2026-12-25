@@ -11341,7 +11341,7 @@ function guiderLImpact(get: Get, set: SetFn, zoneId: string, sl: number): BuiltC
   return step;
 }
 
-/** Les ops `zone` du sort, de ses feuilles `on: caster`. VDM 05 l.402 */
+/** Les ops `zone` du sort, de ses feuilles `on: caster`. */
 const zonesDuSort = (spell: SortJoue): Extract<GameOp, { op: 'zone' }>[] =>
   spellOps(spell.effects, 'caster').filter((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone');
 
@@ -11869,14 +11869,14 @@ function arriveesPossibles(scene: Scene, b: BattleState, c: Combatant, op: OpDeT
   return (op.terrain ? reachable : flyReachable)(scene, garanti(c.pos, c.id, 'case du téléporté'), cases, op.surLOccupant ? { ...env, ...barrieresContre(scene, b, c, cat), noStop: undefined, corpsTraverses: undefined } : env, cat);
 }
 
-/** Les occupants de l'empreinte du décor `id`, qu'il emmène. VDM 08 l.402 */
+/** Les occupants de l'empreinte du décor `id`, qu'il emmène. VDM 08 l.403 */
 function occupantsDuDecor(scene: Scene, b: Pick<BattleState, 'combatants'>, id: string, cat: Catalogue): Combatant[] {
   const ent = decorDeLaScene(scene, id);
   const cases = new Set(ent ? casesDuDecor(scene, ent, cat).map((p) => tileKey(p.x, p.y, p.z)) : []);
   return b.combatants.filter((o) => o.pos && !porteParLaScene(o, cat) && cases.has(tileKey(Math.round(o.pos.x), Math.round(o.pos.y), o.pos.z)));
 }
 
-/** Les cases à `cases` cases au plus où tient l'empreinte du décor `c`, sur nul autre que ceux qu'il emmène. VDM 08 l.402 */
+/** Les cases à `cases` cases au plus où tient l'empreinte du décor `c`, sur nul autre que ceux qu'il emmène. VDM 08 l.403 */
 function arriveesDuDecor(scene: Scene, b: BattleState, c: Combatant, cases: number, env: MoveEnv, cat: Catalogue): Map<string, number> {
   const depart = garanti(c.pos, c.id, 'case du décor téléporté'), ent = garanti(decorDeLaScene(scene, c.id), c.id, 'décor téléporté');
   const emmenes = occupantsDuDecor(scene, b, c.id, cat);
@@ -11888,7 +11888,7 @@ function arriveesDuDecor(scene: Scene, b: BattleState, c: Combatant, cases: numb
   return new Map([...flyReachable(sansLeDecor(scene, c.id), depart, cases, { ...env, blocked: new Set(), noStop: undefined }, cat)].filter(([k]) => libre(k)));
 }
 
-/** Le bâtiment que borde la structure `c`, et ceux qui s'y trouvent. VDM 08 l.402 */
+/** Le bâtiment que borde la structure `c`, et ceux qui s'y trouvent. VDM 08 l.403 */
 function batimentDe(scene: Scene, b: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): { corps: string; occupants: Combatant[] } | undefined {
   const corps = c.structureEdge && batimentDeLArete(scene, c.structureEdge);
   if (!corps) return undefined;
@@ -11896,7 +11896,7 @@ function batimentDe(scene: Scene, b: Pick<BattleState, 'combatants'>, c: Combata
   return { corps, occupants: b.combatants.filter((o) => o.pos && !porteParLaScene(o, cat) && cases.has(`${Math.round(o.pos.x)},${Math.round(o.pos.y)}`)) };
 }
 
-/** Les cases à `cases` cases au plus où la structure `c` peut mener son bâtiment, sur nul autre que ses occupants. VDM 08 l.402 */
+/** Les cases à `cases` cases au plus où la structure `c` peut mener son bâtiment, sur nul autre que ses occupants. VDM 08 l.403 */
 function arriveesDuBatiment(scene: Scene, b: BattleState, c: Combatant, cases: number, cat: Catalogue): Map<string, number> {
   const depart = garanti(c.pos, c.id, 'case de la structure'), bati = batimentDe(scene, b, c, cat), possibles = new Map<string, number>([[tileKey(depart.x, depart.y, depart.z), 0]]);
   if (!bati) return possibles;
@@ -11911,7 +11911,7 @@ function arriveesDuBatiment(scene: Scene, b: BattleState, c: Combatant, cases: n
   return possibles;
 }
 
-/** Le bâtiment de la structure `c` surgit, elle en `pt`, avec ses murs, ses portes et ceux qui s'y trouvent. VDM 08 l.402 */
+/** Le bâtiment de la structure `c` surgit, elle en `pt`, avec ses murs, ses portes et ceux qui s'y trouvent. VDM 08 l.403 */
 function teleporterLeBatiment(get: Get, set: SetFn, c: Combatant, pt: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   const bati = battle && scene && batimentDe(scene, battle, c, cat);
@@ -11929,7 +11929,7 @@ function teleporterLeBatiment(get: Get, set: SetFn, c: Combatant, pt: Pt): void 
   deplacerLesOccupants(battle, apres, bati.occupants, { dx, dy, dz: 0 }, cat);
 }
 
-/** `occupants` suivent de `d` ce qui les emmène dans `scene`. VDM 08 l.402 */
+/** `occupants` suivent de `d` ce qui les emmène dans `scene`. VDM 08 l.403 */
 function deplacerLesOccupants(battle: BattleState, scene: Scene, occupants: readonly Combatant[], d: { dx: number; dy: number; dz: number }, cat: Catalogue): void {
   for (const o of occupants.filter((e) => !e.mountId)) {
     const depart = garanti(o.pos, o.id, 'case de l’occupant');
@@ -11939,7 +11939,7 @@ function deplacerLesOccupants(battle: BattleState, scene: Scene, occupants: read
   }
 }
 
-/** Le décor `c` surgit en `pt` avec ce qu'il porte et ceux qui s'y trouvent. VDM 08 l.402 */
+/** Le décor `c` surgit en `pt` avec ce qu'il porte et ceux qui s'y trouvent. VDM 08 l.403 */
 function teleporterLeDecor(get: Get, set: SetFn, c: Combatant, pt: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene || !c.pos) return;

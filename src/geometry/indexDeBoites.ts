@@ -2,11 +2,14 @@
 export interface BoiteDuPlan { x0: number; y0: number; x1: number; y1: number }
 
 /** La boîte des `points`, élargie de `marge`. */
-export function boiteDe(points: Iterable<{ x: number; y: number }>, marge = 0): BoiteDuPlan {
+export function boiteDe(points: readonly { x: number; y: number }[], marge = 0): BoiteDuPlan {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const { x, y } of points) {
-    x0 = Math.min(x0, x); x1 = Math.max(x1, x);
-    y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  for (let i = 0; i < points.length; i++) {
+    const { x, y } = points[i];
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
   }
   return { x0: x0 - marge, y0: y0 - marge, x1: x1 + marge, y1: y1 + marge };
 }

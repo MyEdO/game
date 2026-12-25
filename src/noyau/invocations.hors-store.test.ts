@@ -380,7 +380,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
     expect(g().fichesDesPnj.filter((f) => f.fiche.summon).map((f) => [f.fiche.wounds.current, f.fiche.summon!.expiresAtTime])).toEqual([[7, jusqua]]);
   });
 
-  it('sans durée, celle qu’un Sort a fait naître reste en scène ; celle que rien ne tient au-delà du combat s’en va (VDM 02 l.428 ; EDOC 13 l.431)', () => {
+  it('sans durée, celle qu’un Sort a fait naître reste en scène ; celle que rien ne tient au-delà du combat s’en va (VDM 02 l.428 ; EDOC 13 l.443)', () => {
     enExploration();
     g().lancerLeCombat('enc');
     applySummon(g, banc.setState, lu('lanceur'), { creature: { id: CREATURE }, count: 1 }, { spellId: HEURE.id, label: 'sans durée' });
@@ -581,7 +581,7 @@ describe('la prise à l’arrivée (VDM 11 l.504-512 ; VDM 04 l.481-483)', () =>
     expect([avant - lu('cible').wounds.current, lu('cible').activeEffects?.some((e) => e.suffocates)]).toEqual([1, false]);
   });
 
-  it('dissoudre : 1 PA de cuir à chaque Localisation, le métal intact ; bourse et sac dissous, leur contenu à terre (VDM 11 l.510)', () => {
+  it('dissoudre : 1 PA de cuir à chaque Localisation, le métal intact ; bourse et sac dissous, leur contenu à terre (VDM 11 l.507)', () => {
     const ver = lancer(), cible = lu('cible');
     const objet = (id: string, over: object = {}) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: id, ...over });
     cible.items = [

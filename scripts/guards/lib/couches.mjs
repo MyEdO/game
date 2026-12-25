@@ -125,7 +125,7 @@ export const COUCHES = Object.freeze({
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
   immersion: {
     dossier: 'hotes/immersion', importe: ['noyau', 'kit', ...FEUILLES],
-    portes: { noyau: ['src/noyau/index.ts', 'src/noyau/monde/bati/atelierDuMonde.ts'] },
+    portes: { noyau: ['src/noyau/index.ts', 'src/noyau/monde/bati/atelierDuMonde.ts', 'src/noyau/monde/bati/dessinsServis.ts'] },
     survit: true, paquets: ['three'],
   },
   pions: {

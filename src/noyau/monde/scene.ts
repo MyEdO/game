@@ -336,7 +336,7 @@ export interface SolPose {
   zone?: string;
 }
 
-/** Un bâtiment changé de place en jeu : son corps d'architecture et son décalage en cases. VDM 08 l.402 */
+/** Un bâtiment changé de place en jeu : son corps d'architecture et son décalage en cases. VDM 08 l.403 */
 export interface BatimentDeplace { corps: string; dx: number; dy: number }
 
 /** RESTE MANUSCRIT : le SEAM diverge en OPTIONALITÉ. `sceneSchema` voit le document AVANT

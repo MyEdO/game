@@ -247,6 +247,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
     const aveugle = aveugles.has(k);
     const seuils = portes.filter((p) => p.cote === k);
     const portail = seuils.some((p) => p.type === 'portail');
+    const devanture = maison.ossatureBois && !seuils.length && [emprise.devantsLibres?.baie, emprise.devantsLibres?.etroite].some((rangs) => rangs?.includes(k));
     if (maison.ossatureBois) {
       const [cx, , cz] = atelier.pt(u, 0, v);
       atelier.base(cx, cz, a + Math.atan2(V - v, U - u));
@@ -304,7 +305,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
         const demi = Math.min(0.47, span * 0.18);
         for (let f = 0; f < floors && span > 1.52; f++) {
           // Réserve du seuil de rue, des vantaux de chargement et des deux poteaux de streetFront.
-          if (f === 0 && (seuils.some((p) => Math.abs(milieu - p.x) < p.largeur / 2 + demi + 0.5)
+          if (f === 0 && (devanture || seuils.some((p) => Math.abs(milieu - p.x) < p.largeur / 2 + demi + 0.5)
             || (!portes.length && Math.abs(milieu) < demi + 1))) continue;
           if (store && !small && !seuils.length && len >= 4.2) {
             if (f <= 1 && Math.abs(milieu) < 1.55 + demi) continue;

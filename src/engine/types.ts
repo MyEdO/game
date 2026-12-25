@@ -1496,7 +1496,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   hands?: 1 | 2;
   /** Quantité (paquet de munitions, ex. « (12) » → 12). */
   qty?: number;
-  /** L'uid du familier dont l'objet est une Possession de départ, née avec lui (`naitreEnPersonnage`). VDM 13 l.497-501 */
+  /** L'id du combattant dont l'objet est une Possession de départ, née avec lui : le familier né en Personnage
+   *  (`naitreEnPersonnage`), la créature à la fiche qui la lui donne (`equiperDeLInventaire`). VDM 13 l.497-501 */
   possessionDeDepart?: string;
   /** Dégâts subis par l'arme (LDB 62 l.135), persistés sur le trapping ; propagé au Weapon actif. */
   damageTaken?: number;
@@ -2288,7 +2289,7 @@ export interface Combatant {
    *  franchissement de Round une fois ce numéro dépassé ; `expiresAtTime` = sa fin à l'horloge ; `despawnIfSummonerDown` = elle s'effondre
    *  si le lanceur est hors de combat (minions de Nécromancie liés au sorcier) ; `cercle` = la place qu'elle ne quitte que
    *  pour repartir, `sursis` Rounds après (RM 48 l.435) ; `poste` = l'établissement
-   *  et le poste d'où il vient, qu'il quitte s'il meurt ; `empoigne` = la cible de sa prise, dont la fin le dissipe (VDM 11 l.511). Géré par noyau/summonFlow. */
+   *  et le poste d'où il vient, qu'il quitte s'il meurt ; `empoigne` = la cible de sa prise, dont la fin le dissipe (VDM 11 l.509). Géré par noyau/summonFlow. */
   summon?: { byId: string; expiresAtRound?: number; expiresAtTime?: number; cercle?: { centre: { x: number; y: number }; rayonM: number; sursis: number }; despawnIfSummonerDown?: boolean; label?: string; spellId?: string; poste?: { bien: RefDeLieu; id: string }; empoigne?: string };
   // L'ÉTAT DE CHARGE (munition choisie/capturée, `loaded`, progression, chargeur) vit sur l'INSTANCE
   // D'ARME (`Weapon`) : chaque arme à distance possédée gère son propre rechargement et sa propre

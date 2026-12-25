@@ -10625,9 +10625,9 @@
                             },
                             "ignoreTB": false,
                             "ignoreAP": false,
-                        "typeDeDegats": {
-                          "id": "feu"
-                        }
+                            "typeDeDegats": {
+                              "id": "feu"
+                            }
                           },
                           {
                             "op": "condition",

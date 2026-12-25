@@ -2371,7 +2371,7 @@ export function loseWounds(
   c: Combatant, amount: number, auteur: string | null, a: Applique, mitigation: MitigationDesBlessures | null,
   cat: Catalogue = catalogueDuProcessus(), cause?: 'maladresseDeSoin', source?: SourceDuFait, types: readonly string[] = [],
 ): number {
-  if (amount <= 0 || c.wounds.current <= 0 || incomingDamageNullified(c, undefined, true, cat)) return 0; // VDM 11 l.510
+  if (amount <= 0 || c.wounds.current <= 0 || incomingDamageNullified(c, undefined, true, cat)) return 0; // VDM 11 l.509
   const perdues = oterLesBlessures(c, amount, auteur, types, cat, { cause, source: source?.entite });
   a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }, source));
   const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat) : null; // LDB 14 l.219 ; CRB 037 l.17

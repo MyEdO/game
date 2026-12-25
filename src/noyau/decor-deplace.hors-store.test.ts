@@ -1,6 +1,6 @@
 /**
  * Un Sort pousse ou téléporte un décor : ce qu'il porte et ceux qui s'y trouvent le suivent, il ne se pose que là où il tient,
- * et la scène le garde. LDB 47 l.392 ; VDM 08 l.402
+ * et la scène le garde. LDB 47 l.392 ; VDM 08 l.403
  */
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';

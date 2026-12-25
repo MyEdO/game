@@ -342,7 +342,7 @@ export const attaqueAIssueSchema = enumNomme({ ...PORTEES_D_ASSAUT, empoignade: 
 /** Ce qu'un Statut (`gating` de `etats.json` et de `psychology.json`) ou un effet (op `restriction`) ôte à son porteur, lu
  *  par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true`
  *  ferme toute défense, une liste celles qui se testent par ces Compétences (LDB 16 l.125). `competences` : LDB 48 l.35 ;
- *  VDM 04 l.495. `augmentations` : LDB 51 l.49. `determination` : HCVM p.456. `vol` : LRCC 23 l.279. `ambitions` : EDOC 13 l.541. */
+ *  VDM 04 l.495. `augmentations` : LDB 51 l.49. `determination` : HCVM p.456. `vol` : LRCC 23 l.279. `ambitions` : EDOC 13 l.542. */
 export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   action: z.literal('none').optional(),
   movement: z.enum(['none', 'half', 'crawl']).optional(),
@@ -2256,7 +2256,7 @@ export const periodeDeDoseSchema = enumNomme({
 /** La période d'un « premier » évité (`eviterLePremier`). CRB 021 l.624 ; ADE II 04 l.485 */
 export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour', aube: 'jusqu’à l’aube, l’effet dissipé' });
 
-/** Ce que le vainqueur du Test opposé d'une Empoignade peut faire (`grapple.json`). LDB 14 l.161 ; VDM 04 l.483 ; VDM 11 l.510 */
+/** Ce que le vainqueur du Test opposé d'une Empoignade peut faire (`grapple.json`). LDB 14 l.161 ; VDM 04 l.483 ; VDM 11 l.507 */
 export const LIBELLES_DES_ISSUES_D_EMPOIGNADE = { degats: 'dégâts', empetrer: 'entraver', liberer: 'se libérer', etrangler: 'étrangler', dissoudre: 'dissoudre le cuir' } as const;
 export const issueDEmpoignadeSchema = enumNomme(LIBELLES_DES_ISSUES_D_EMPOIGNADE);
 

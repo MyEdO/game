@@ -2522,12 +2522,12 @@ export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogu
 
 type UsureDArmure = Extract<GameOp, { op: 'damageArmour' }>;
 
-/** Les Localisations où l'op `visee` userait l'armure de `c` (`armureAUser`). VDM 11 l.510 */
+/** Les Localisations où l'op `visee` userait l'armure de `c` (`armureAUser`). VDM 11 l.507 */
 export const armuresAUser = (c: Combatant, visee: UsureDArmure, cat: Catalogue): HitLocation[] => LOCALISATIONS_DE_COUP.filter((loc) => armureAUser(c, visee, cat, undefined, loc));
 
 /** L'armure que l'op `visee` userait chez `c` : l'exemplaire porteur de l'effet, même rangé, sinon la première pièce portée, qui protège
  *  encore une Localisation, sinon, pour le cuir, la Localisation de son armure de Trait , à la seule `lieu` si elle est dite ; `undefined` sans rien à user.
- *  LDB 47 l.238 ; TOS 20 l.9 ; VDM 11 l.510 */
+ *  LDB 47 l.238 ; TOS 20 l.9 ; VDM 11 l.507 */
 export function armureAUser(c: Combatant, visee: UsureDArmure, cat: Catalogue = catalogueDuProcessus(), exemplaire?: string, lieu?: HitLocation): { loc: HitLocation; piece?: ItemInstance } | undefined {
   for (const piece of c.items ?? []) {
     if (piece.kind !== 'armor' || (exemplaire === undefined || !visee.objet ? !piece.equipped : piece.uid !== exemplaire)) continue;
@@ -2594,12 +2594,12 @@ export function detruireLObjetVise(c: Combatant, uid: string, cat: Catalogue = c
   return faitDObjet(c, objet, 'brisee');
 }
 
-/** Les uids de tous les objets de `c` que retient `vise`, hors l'armure portée. VDM 11 l.510 */
+/** Les uids de tous les objets de `c` que retient `vise`, hors l'armure portée. VDM 11 l.507 */
 export const objetsDissous = (c: Combatant, vise: FiltreDObjet, cat: Catalogue): string[] =>
   objetsVisables(c, vise, cat).flatMap((o) => (o.lieu === 'surLui' ? [] : [o.uid]));
 
 /** Vide les contenants `uids` de `c` de ce qui n'est pas détruit : il tombe (`tombe`), quitte `c` et se rend, ou reste à `c`, en vrac.
- *  VDM 11 l.510 */
+ *  VDM 11 l.507 */
 export function viderLesContenants(c: Combatant, uids: readonly string[], tombe: boolean, cat: Catalogue): ItemInstance[] {
   const contenu = (c.items ?? []).filter((it) => it.inside !== undefined && uids.includes(it.inside) && !uids.includes(it.uid));
   for (const it of contenu) it.inside = undefined;
@@ -2609,7 +2609,7 @@ export function viderLesContenants(c: Combatant, uids: readonly string[], tombe:
   return contenu;
 }
 
-/** À la seule `lieu` si elle est dite : VDM 11 l.510. LDB 47 l.238 ; TOS 20 l.9 */
+/** À la seule `lieu` si elle est dite : VDM 11 l.507. LDB 47 l.238 ; TOS 20 l.9 */
 export function userLArmure(c: Combatant, visee: UsureDArmure, cat: Catalogue = catalogueDuProcessus(), exemplaire?: string, lieu?: HitLocation): FaitDObjet | null {
   const armure = armureAUser(c, visee, cat, exemplaire, lieu);
   if (!armure) return null;

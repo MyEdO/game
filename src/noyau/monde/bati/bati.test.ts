@@ -24,14 +24,17 @@ import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { decorsDuBati, obstaclesDesDecors } from '../volume/passagesDuCorps';
 import { posesDesDecors } from '../volume/volume';
 import { poseDesAppliques } from './appliques';
-import { atelierDeBati, type LotDeBati } from './atelier';
+import { emprisesDuBati, normaleDehors } from './angles';
+import { atelierDeBati, type FaceDeBati, type LotDeBati, type PieceDeBati } from './atelier';
 import { atelierDuMonde, atelierDuMorceau, ebaucheDuMorceau, reunirLeBati, type BatiDUnMorceau } from './atelierDuMonde';
+import { facesAuLoin } from './auLoin';
 import { poserArchesFluviales } from './archesFluviales';
 import { tourellesAGravir } from './escaliersDuBati';
 import { poseDesAuvents, poseDesEnseignesPeintes, poseDesLanternes } from './garnitures';
 import { poseDesFenetres } from './modelesDeFenetre';
 import { poseDesPortes } from './modelesDePorte';
-import { ecrireLeReleve, empreinteDuBati, lireLeReleve } from './releve';
+import { ecrireLeDessin, lireLeDessin } from './dessinsServis';
+import { ecrireLeMorceau, empreinteDuBati, lireLeReleve } from './releve';
 import { morceauxDuBati } from './morceaux';
 import type { TraveeDeRonde } from './ronde';
 import { poserOuvragesFluviaux } from './ouvragesFluviaux';
@@ -124,8 +127,8 @@ describe('le dedans des façades', () => {
     expect(aire('mortar', 'mortar')).toBeGreaterThan(aire('stone', 'mortar'));
     for (const lot of ['worn', 'oak', 'ash']) expect(aire('mortar', lot), lot).toBeGreaterThan(aire('stone', lot));
     expect(aire('stone', 'stone')).toBeGreaterThan(aire('mortar', 'stone'));
-    for (const lisse of ['lime', 'lambris'] as const) expect(aire(lisse, 'lime'), lisse).toBeGreaterThan(aire('mortar', 'lime'));
-    expect(aire('lambris', 'oak')).toBeGreaterThan(aire('lime', 'oak'));
+    for (const lisse of ['platre', 'lambris'] as const) expect(aire(lisse, 'platre'), lisse).toBeGreaterThan(aire('mortar', 'platre'));
+    expect(aire('lambris', 'oak')).toBeGreaterThan(aire('platre', 'oak'));
   });
 });
 
@@ -596,6 +599,17 @@ describe('l’apparence d’une maison', () => {
     expect(admise(habillee('m', 4, { motifDOssature: 'croixDeSaintAndre' }))).toBe(false);
   });
 
+  it('ouvre au rez-de-chaussée d’une maison à ossature le devant que la rue laisse libre, et n’y touche pas l’étage', () => {
+    const mur = (e: Emprise) => batir(40, [e]).lots.flatMap((l) => Array.from({ length: l.positions.length / 3 }, (_, i) => [l.positions[3 * i], l.positions[3 * i + 1], l.positions[3 * i + 2]]))
+      .filter(([x, , z]) => x > 5 && x < 12 && Math.abs(z - 4) < 0.35);
+    const nue = habillee('m', 4, { ossatureBois: 'mortar', floors: 2 }), libre = { ...nue, devantsLibres: { baie: [0], etroite: [] } };
+    const en = (e: Emprise, bas: number, haut: number) => mur(e).filter(([, y]) => y >= bas && y < haut).length;
+    expect(en(libre, 0.05, 0.9)).toBeGreaterThan(en(nue, 0.05, 0.9));
+    expect(en(libre, 4.8, 6)).toBe(en(nue, 4.8, 6));
+    const sansFenetres = habillee('m', 4, { ossatureBois: 'mortar', floors: 2, sansFenetres: true });
+    expect(en({ ...sansFenetres, devantsLibres: libre.devantsLibres }, 0, 2.2)).toBe(en(sansFenetres, 0, 2.2));
+  });
+
   it('donne à un étage des murs qui lui sont propres, et les refuse sans ossature, au-delà de ses niveaux ou deux fois', () => {
     const etage = { niveau: 1, remplissage: 'worn' as const, teinte: '#7d5f45' };
     const planches = (champs: Partial<Maison>) => batir(40, [habillee('m', 4, { ossatureBois: 'mortar', ...champs })]).lots.filter((l) => l.mat === 'worn').reduce((n, l) => n + l.indices.length, 0);
@@ -690,7 +704,7 @@ describe('les morceaux du bâti', () => {
   it('se relèvent sans leur dessin, relus au centième de millimètre', () => {
     const scene = sceneDe(60, rangee(0, 5)), decors = decorsDuBati(scene, cat), { lots: _lots, vitres, ...bati } = atelierDuMonde(scene, decors);
     const arrondi = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (cle, x: unknown) => cle === 'vantail' ? undefined : typeof x === 'number' ? Number.isFinite(x) ? Math.round(x * 1e4) : String(x) : x));
-    const lu = lireLeReleve({ empreinte: 0, morceaux: morceauxDuBati(scene, decors).map((m) => JSON.parse(ecrireLeReleve(m))) });
+    const lu = lireLeReleve({ morceaux: morceauxDuBati(scene, decors).map((m) => JSON.parse(ecrireLeMorceau(m).releve)) });
     expect(lu.lots).toEqual([]);
     expect(arrondi({ ...bati, vitres: [...vitres] })).toEqual(arrondi({ ...bati, ...lu, lots: undefined, vitres: [...lu.vitres] }));
     expect(bati.portes.length).toBeGreaterThan(0);
@@ -715,6 +729,42 @@ describe('les morceaux du bâti', () => {
     etendue(ebauche).forEach((v, i) => expect(Math.abs(v - etendue(detail.lots)[i])).toBeLessThan(1));
     const seule = ebaucheDuMorceau([scene, decors, [], new Set(['m1', 'm2'])], detail.portes);
     expect(etendue(seule)[1]).toBeLessThan(etendue(ebauche)[1] - 5);
+  });
+
+  it('ne montrent de loin que la face du dehors d’un bois plaqué au mur, et toutes celles d’une saillie', () => {
+    const [e] = emprisesDuBati(sceneDe(40, [maison('logis', rectangle(10, 10, 20, 18))])).values();
+    const pave = (x0: number, x1: number, z0: number, z1: number) => {
+      const quad = (...pts: FaceDeBati['pts']) => ({ pts, mat: 'oak' }) as FaceDeBati;
+      const faces = [
+        quad([x0, 1, z0], [x1, 1, z0], [x1, 2, z0], [x0, 2, z0]),
+        quad([x0, 1, z1], [x1, 1, z1], [x1, 2, z1], [x0, 2, z1]),
+        quad([x0, 1, z0], [x0, 1, z1], [x0, 2, z1], [x0, 2, z0]),
+        quad([x1, 1, z0], [x1, 1, z1], [x1, 2, z1], [x1, 2, z0]),
+        quad([x0, 2, z0], [x1, 2, z0], [x1, 2, z1], [x0, 2, z1]),
+      ];
+      return { emprise: e.id, cote: null, prim: 'box', faces } as unknown as PieceDeBati;
+    };
+    const [ax, az] = e.anneau[0], [bx, bz] = e.anneau[1], n = normaleDehors(e, 0), mx = (ax + bx) / 2, mz = (az + bz) / 2;
+    expect(n[0]).toBeCloseTo(0);
+    const poutre = pave(mx - 0.1, mx + 0.1, mz - 0.05, mz + 0.05), dehors = facesAuLoin(poutre, e);
+    expect(dehors).toHaveLength(1);
+    expect(dehors[0].pts.every((p) => Math.abs(p[2] - (mz + 0.05 * n[2])) < 1e-9)).toBe(true);
+    expect(facesAuLoin(pave(mx - 0.1, mx + 0.1, mz - 0.5, mz + 0.5), e)).toHaveLength(5);
+    expect(facesAuLoin(poutre, undefined)).toHaveLength(5);
+  });
+
+  it('se servent en octets, relus au demi-millimètre et au même dessin', () => {
+    const scene = sceneDe(60, rangee(0, 5)), { lots: [vantail, ...lots] } = atelierDuMorceau([scene, decorsDuBati(scene, cat)]);
+    const vantaux: [string, LotDeBati[]][] = [['porte', [vantail]], ['poterne', []]], lu = lireLeDessin(ecrireLeDessin({ lots, vantaux }).buffer);
+    expect(lu.vantaux.map(([id, siens]) => [id, siens.length])).toEqual(vantaux.map(([id, siens]) => [id, siens.length]));
+    const tous = (d: typeof lu) => [...d.lots, ...d.vantaux.flatMap(([, siens]) => siens)];
+    tous(lu).forEach((l, i) => {
+      const { positions, uv, ...exact } = tous({ lots, vantaux })[i], ecart = (a: Float32Array, b: Float32Array) => a.reduce((m, v, j) => Math.max(m, Math.abs(v - b[j])), 0);
+      expect({ ...l, positions: undefined, uv: undefined }).toEqual({ ...exact, positions: undefined, uv: undefined });
+      expect(l.positions).toHaveLength(positions.length);
+      expect(ecart(l.positions, positions)).toBeLessThan(5e-4);
+      expect(ecart(l.uv, uv)).toBeLessThan(1e-3);
+    });
   });
 
   it('montrent de loin les volets clos d’une fenêtre, et jamais sa vitre', () => {

@@ -95,7 +95,7 @@ describe('`cibleObjet` : le filtre des objets visés', () => {
     expect(uids(8)).toContain('hallebarde');
     expect(uids(0)).not.toContain('hallebarde');
   });
-  it('le verre et l’organique : VDM 09 l.427 ; CRB 071 l.444', () => {
+  it('le verre et l’organique : VDM 11 l.507 ; CRB 071 l.444', () => {
     const c = pion('a', 'heros', 1, [objet('miroir-a-main'), objet('bottes'), objet('cape'), objet('dague')]);
     const de = (matiere: 'verre' | 'organique') => objetsVisables(c, { dans: 'possessions', matiere }, catalogueDuJeu5e()).map((x) => x.uid).sort();
     expect([de('verre'), de('organique')]).toEqual([['miroir-a-main'], ['bottes', 'cape']]);
