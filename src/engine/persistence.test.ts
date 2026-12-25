@@ -85,6 +85,7 @@ describe('persistence — carryOverState', () => {
   });
   it('reporte la mort ; l’éjection de la RENCONTRE n’en fait pas partie (LDB 17 l.31/l.35)', () => {
     expect(carryOverState(baseCombatant({ dead: true }), [], cat).dead).toBe(true);
+    expect(carryOverState(baseCombatant({ summon: { byId: 'mage', label: 'Sort', spellId: 'sort', expiresAtTime: 60 } }), [], cat).summon, 'son lien au Sort').toMatchObject({ byId: 'mage', expiresAtTime: 60 });
     expect('outOfRencontre' in carryOverState(baseCombatant({ outOfRencontre: true }), [], cat)).toBe(false);
   });
   it('ne partage pas les références de conditions (copie défensive)', () => {

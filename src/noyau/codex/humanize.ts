@@ -55,10 +55,12 @@ import {
   periodeDuPremierEviteSchema,
   familleDuSortTireSchema,
   tablesDeCiblesSchema,
+  matiereViseeSchema,
 } from '../../data/schemas/grammaire/valeurs';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import {
   capaciteDeCombatSchema,
+  cibleObjetSchema,
   domaineDuChaosSchema,
   type EcartDeStatut,
   loseTurnWhatSchema,
@@ -881,6 +883,16 @@ function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): stri
   }
 }
 
+/** Les objets que vise un sort, en clair : où, puis chaque borne du filtre. */
+export const mentionDeLObjetVise = ({ dans, matiere, magique, encMax, unePartie, sol }: NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>, cat: Catalogue): string => [
+  libelleDeValeur(cibleObjetSchema.shape.dans, dans),
+  matiere && t('codex.fiche.objetVise.matiere', { matiere: libelleDeValeur(matiereViseeSchema, matiere) }),
+  magique === false && t('codex.fiche.objetVise.nonMagique'),
+  encMax !== undefined && t('codex.fiche.objetVise.encMax', { enc: humanizeFormula(encMax, cat) }),
+  unePartie && t('codex.fiche.objetVise.unePartie'),
+  sol && t('codex.fiche.objetVise.sol'),
+].filter(Boolean).join(', ');
+
 /** Rendu joueur des opérations. Chaque branche produit le texte de sa propre opération. */
 export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDuProcessus()): string {
   switch (o.op) {
@@ -1051,7 +1063,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       + (o.cout ? t('codex.op.relanceGratuite.cout', { flow: humanizeFlow(o.cout, [], cat) }) : '')
       + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'critTwice': return t('codex.op.critiqueDouble');
-    case 'damageArmour': return o.material ? t('codex.op.armureEndommagee') : t(o.loc ? 'codex.op.armureEndommagee.localisation' : 'codex.op.armureEndommagee.touche', { loc: o.loc ? HIT_LOCATION_LABELS[o.loc] : '' });
+    case 'damageArmour': return o.loc === 'toutes' ? t('codex.op.armureEndommagee.partout') : o.material ? t('codex.op.armureEndommagee') : t(o.loc ? 'codex.op.armureEndommagee.localisation' : 'codex.op.armureEndommagee.touche', { loc: o.loc ? HIT_LOCATION_LABELS[o.loc] : '' });
     case 'damageWornGear': return t('codex.op.equipementEndommage');
     case 'suppressPsych': return t('codex.op.suppressionDePsychologie');
     // LDB 43 l.145
@@ -1602,7 +1614,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'poserDesQualites':
       if (o.auChoix) return t(o.auChoix === 'atout' ? 'codex.op.qualite.pose.atoutAuChoix' : 'codex.op.qualite.pose.defautAuChoix');
       return o.qualites?.length ? t('codex.op.qualite.pose', { qualites: o.qualites.map((q) => qualityRefLabel(q, cat)).join(', ') + cibleLisible(o.cible) }) + (o.jours === undefined ? '' : t('codex.op.qualite.pose.jours', { n: humanizeFormula(o.jours, cat) })) : t('codex.op.qualite.pose.aCacher');
-    case 'objetPerdu': return t(o.parmi ? `codex.op.objetPerdu.${o.parmi}` : `codex.op.objetPerdu.${o.tirage}`, { enc: o.encGarde ?? 0, peuple: o.peuple ? refLabel('groups', o.peuple, undefined, cat) : '' });
+    case 'objetPerdu': return o.cibleObjet ? t('codex.op.objetPerdu.tous', { objets: mentionDeLObjetVise(o.cibleObjet, cat) }) : t(o.parmi ? `codex.op.objetPerdu.${o.parmi}` : `codex.op.objetPerdu.${o.tirage}`, { enc: o.encGarde ?? 0, peuple: o.peuple ? refLabel('groups', o.peuple, undefined, cat) : '' });
     case 'failliteBancaire': return t('codex.op.failliteBancaire');
     case 'coutDActivite': return t('codex.op.coutDActivite', { activites: activitesVisees(o.activites, cat), n: avecSigne(o.delta), s: plural(o.delta, '', 's') }) + porteeDIntermede(o);
     case 'modificateurDuMarche': return [

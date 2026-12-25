@@ -29,7 +29,7 @@ export function crochetDuRetraitDuJeu(get: Get, set: Set): Required<Pick<OpsCtx,
     onRetraitDuJeu: (cible) => {
       const { battle, catalogue } = get();
       const a: Applique = [];
-      if (!battle) return partirHorsDuMonde(get, set, cible) ? [entreeDeFait(cible, { genre: 'presence', cible: cible.id, camp: campOf(cible), raison: 'horsDuMonde', valeur: -1 })] : a;
+      if (!battle || battle.over) return partirHorsDuMonde(get, set, cible) ? [entreeDeFait(cible, { genre: 'presence', cible: cible.id, camp: campOf(cible), raison: 'horsDuMonde', valeur: -1 })] : a;
       if (!inBattleId(battle, cible.id)) return a;
       clearEngagementOf(battle.combatants, cible.id);
       sortirDeLaRencontre(cible, 'horsDuMonde', null, a, catalogue);
@@ -42,8 +42,16 @@ export function crochetDuRetraitDuJeu(get: Get, set: Set): Required<Pick<OpsCtx,
 /** L'effet tient-il son porteur hors du jeu ? */
 const retire = (e: ActiveEffect): boolean => !!e.retireDuJeu;
 
+/** Son absence tient-elle jusqu'à l'incantation suivante du même Sort ? VDM 07 l.260 */
+const jusquALIncantation = (e: ActiveEffect): boolean => !!e.retireDuJeu?.prochaineIncantation;
+
 /** Les héros hors du jeu de l'état `s`. */
 const absents = (s: Pick<Jeu, 'detenus'>): Jeu['detenus'] => s.detenus.filter((d) => !estDetention(d));
+
+/** Hors de la rencontre, l'absence qui courait jusqu'à la fin d'un tour dure un Round. VDM 09 l.385-391 */
+function enRounds(c: Combatant): void {
+  c.activeEffects = c.activeEffects?.map((e) => (retire(e) && e.duration.scale === 'tours' ? { ...e, duration: { scale: 'rounds', left: 1 } } : e));
+}
 
 /** Le héros `heros` quitte sa place pour le temps de l'effet qui le retire du jeu ; `false` quand il n'est ni au groupe ni en réserve.
  *  VDM 06 l.405 ; VDM 09 l.390 */
@@ -51,6 +59,7 @@ function partirHorsDuMonde(get: Get, set: Set, heros: Combatant): boolean {
   const s = get();
   const place = placeDuHeros(s, heros.id);
   if (!place || place.ou === 'geole' || place.ou === 'horsDuMonde') return false;
+  enRounds(heros);
   const termes = (heros.activeEffects ?? []).filter(retire).flatMap(({ duration: d }) => (d.scale === 'clock' ? [d.until] : d.scale === 'rounds' ? [s.gameTime + d.left * TIME_COST.combatRound] : []));
   const sans = sansSaPlace(s, heros.id);
   set({ ...sans, detenus: [...sans.detenus, { heros, compagnie: compagnieDeLaPlace(s, place), depuis: s.gameTime, ...(termes.length ? { terme: Math.max(...termes) } : {}), horsDuMonde: true }] });
@@ -70,7 +79,7 @@ export function garderLesAbsents(get: Get, set: Set, battle: BattleState): void 
 export function revenirEnJeu(get: Get, set: Set, c: Combatant, echus: readonly ActiveEffect[]): EntreeDuJournal[] {
   if (!echus.some(retire) || c.activeEffects?.some(retire)) return [];
   const { battle, scene, catalogue } = get();
-  if (battle && inBattleId(battle, c.id)) {
+  if (battle && !battle.over && inBattleId(battle, c.id)) {
     if (!absentDuMonde(c)) return [];
     rentrerDansLaRencontre(c);
     if (scene && c.pos) poserPresDe(scene, battle, c, c.pos, catalogue);
@@ -83,12 +92,12 @@ export function revenirEnJeu(get: Get, set: Set, c: Combatant, echus: readonly A
   return [entreeEnPresence(c, 'retour')];
 }
 
-/** Achève les retraits tenus jusqu'à l'incantation suivante que retient `pred`, et joue leur fin (`jouerLesFinsDEffet`), `fin` au lieu de
+/** Achève les retraits que retient `pred`, et joue leur fin (`jouerLesFinsDEffet`), `fin` au lieu de
  *  la leur quand elle est donnée. */
 function rappeler(get: Get, set: Set, pred: (e: ActiveEffect) => boolean, fin?: (e: ActiveEffect) => ActiveEffect['flowAtExpiry']): void {
   for (const c of get().battle?.combatants ?? herosPlaces(get())) {
     const entrees: Applique = [];
-    const echus = removeActiveEffects(c, (e) => !!e.retireDuJeu?.prochaineIncantation && pred(e), entrees, get().catalogue);
+    const echus = removeActiveEffects(c, (e) => retire(e) && pred(e), entrees, get().catalogue);
     if (!echus.length) continue;
     journaliser(get, set, [...entrees, ...jouerLesFinsDEffet(get, set, c, fin ? echus.map((e) => ({ ...e, flowAtExpiry: fin(e) })) : echus)], 'sort', { actorId: c.id });
   }
@@ -96,15 +105,19 @@ function rappeler(get: Get, set: Set, pred: (e: ActiveEffect) => boolean, fin?: 
 
 /** `casterId` lance de nouveau `spellId` : ceux que ce Sort a retirés reviennent. VDM 07 l.260 */
 export const rappelerParLIncantation = (get: Get, set: Set, spellId: string, casterId: string): void =>
-  rappeler(get, set, (e) => isFromSpell(e, spellId, casterId));
+  rappeler(get, set, (e) => jusquALIncantation(e) && isFromSpell(e, spellId, casterId));
 
 /** Ceux que tenait un lanceur mort avant sa prochaine incantation reviennent, et subissent ce que le Sort en dit. VDM 07 l.260 */
 export const rappelerLesOrphelins = (get: Get, set: Set): void =>
-  rappeler(get, set, (e) => !!porteurParId(get(), lancerDe(e)?.casterId ?? '')?.dead, (e) => e.retireDuJeu?.siLanceurMort);
+  rappeler(get, set, (e) => jusquALIncantation(e) && !!porteurParId(get(), lancerDe(e)?.casterId ?? '')?.dead, (e) => e.retireDuJeu?.siLanceurMort);
 
 /** Au terme de la rencontre, ceux que tenait un lanceur qui n'est à aucune place des héros reviennent : il ne relancera plus le Sort. */
 export const rappelerSansLanceur = (get: Get, set: Set): void =>
-  rappeler(get, set, (e) => !placeDuHeros(get(), lancerDe(e)?.casterId ?? ''));
+  rappeler(get, set, (e) => jusquALIncantation(e) && !placeDuHeros(get(), lancerDe(e)?.casterId ?? ''));
+
+/** Au terme de la rencontre, qui devait revenir à la fin de son tour revient et subit son retour. VDM 09 l.385-391 */
+export const rappelerLesFinsDeTour = (get: Get, set: Set): void =>
+  rappeler(get, set, (e) => e.duration.scale === 'tours');
 
 /** Personne du groupe n'étant plus debout, un de ses héros reviendra-t-il au jeu à son terme ? Hors du tour de campagne et de toute
  *  séquence, le temps avance alors jusqu'au premier retour. VDM 06 l.405 ; VDM 09 l.390 */

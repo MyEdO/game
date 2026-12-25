@@ -14,7 +14,7 @@
 import type { Combatant } from '../engine/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PorteurDeFiche } from '../engine/statblock';
-import type { BattleState } from './etat';
+import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { pointDeCase, type Pt, tileKey } from './monde/path';
 import type { Scene, SceneEntity } from './monde/scene';
@@ -220,8 +220,21 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
   });
 }
 
+/** Les invocations posées dans la scène courante, hors celles que tient la rencontre en cours. LDB 46 l.93 */
+export function invocationsEnScene(s: Pick<Jeu, 'battle' | 'scene' | 'fichesDesPnj'>): Combatant[] {
+  return s.fichesDesPnj.flatMap(({ sceneId, fiche }) => (fiche.summon && sceneId === s.scene?.id && !enRencontre(s, fiche.id) ? [fiche] : []));
+}
+
+/** La rencontre en cours tient-elle l'invocation `id` ? Elle seule y met alors fin (`purgeExpiredSummons`). LDB 46 l.93 */
+const enRencontre = ({ battle }: Pick<Jeu, 'battle'>, id: string): boolean => !!battle && !battle.over && !!inBattleId(battle, id);
+
+/** L'invocation `c`, au sortir de la rencontre, reste-t-elle dans la scène : sa durée court à l'horloge, et ni sursis ni prise ne la
+ *  tenait ? LDB 46 l.93 ; VDM 11 l.511 */
+export const survitALaRencontre = ({ summon }: Pick<Combatant, 'summon'>): boolean =>
+  summon?.expiresAtTime !== undefined && summon.expiresAtRound === undefined && !summon.empoigne;
+
 /** L'invocation `c` posée hors rencontre dans la scène courante : son entité, et sa fiche gardée, qui porte son lien au Sort. */
-function poserEnScene(get: Get, set: SetFn, c: Combatant): void {
+export function poserEnScene(get: Get, set: SetFn, c: Combatant): void {
   const { scene, catalogue } = get();
   const { x, y, z } = c.pos!;
   set({ scene: addEntity(scene!, { id: c.id, kind: 'personnage', creature: { id: c.creatureId! }, pos: { x, y } } as SceneEntity, z, catalogue) });
@@ -232,7 +245,7 @@ function poserEnScene(get: Get, set: SetFn, c: Combatant): void {
 /** Retire de leurs scènes, courante ou quittées, les invocations que `partie` désigne et rend leurs sorties. LDB 46 l.93, l.160 */
 export function retirerLesInvocationsEnScene(get: Get, set: SetFn, partie: (c: Readonly<Combatant>) => boolean): EntreeDuJournal[] {
   const a: Applique = [];
-  for (const { sceneId, fiche } of get().fichesDesPnj.filter((g) => partie(g.fiche))) {
+  for (const { sceneId, fiche } of get().fichesDesPnj.filter((g) => partie(g.fiche) && !enRencontre(get(), g.fiche.id))) {
     sortirDeLaRencontre(structuredClone(fiche) as Combatant, 'finDInvocation', null, a, get().catalogue);
     retirerDeSaScene(get, set, sceneId, [fiche.id]);
   }
@@ -251,7 +264,7 @@ export function purgerLesInvocationsEnScene(get: Get, set: SetFn): void {
   }));
 }
 
-/** Retire de `battle` les invocations que `partie` désigne et rend leurs sorties. LDB 46 l.93, l.160 */
+/** Retire de `battle`, et de la scène où elles étaient posées, les invocations que `partie` désigne et rend leurs sorties. LDB 46 l.93, l.160 */
 export function retirerLesInvocations(get: Get, set: SetFn, battle: BattleState, partie: (c: Combatant) => boolean): EntreeDuJournal[] {
   const cat = get().catalogue;
   const gone = battle.combatants.filter(partie);
@@ -261,5 +274,6 @@ export function retirerLesInvocations(get: Get, set: SetFn, battle: BattleState,
   const goneIds = new Set(gone.map((c) => c.id));
   battle.combatants = battle.combatants.filter((c) => !goneIds.has(c.id));
   sortirDeLOrdre(get, set, battle, goneIds);
+  retirerDeSaScene(get, set, get().scene?.id ?? '', [...goneIds]);
   return a;
 }

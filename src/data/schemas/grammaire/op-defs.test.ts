@@ -37,6 +37,8 @@ import { resoudreTrait } from '../../../engine/statEntry';
 
 /** Une op que seule la famille de scène admet (#5663). */
 const deScene = (op: string): boolean => estNomDOpDuNavire(op) || estNomDAttaquesSubies(op);
+/** Une op que seul un Sort admet, sur l’objet qu’il vise (régime `alterations`). #6255 */
+const surLObjetVise = (op: string): boolean => op === 'prixFeint' || op === 'horsDuMonde';
 
 /** Première op `condition` d'un document `miscast.json` — FAIL-FAST : sans elle, la sonde ne mesure rien. */
 const premiereCondition = (doc: Catalogue['miscast.json']) => {
@@ -353,9 +355,9 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it.each([
-    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDOpACrochet(op) && !estNomDOpDuMonde(op) && !deScene(op) },
-    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDOpACrochet(op) && !deScene(op) },
-    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || !estNomDOpACrochet(op) },
+    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDOpACrochet(op) && !estNomDOpDuMonde(op) && !deScene(op) && !surLObjetVise(op) },
+    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDOpACrochet(op) && !deScene(op) && !surLObjetVise(op) },
+    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || (!estNomDOpACrochet(op) && !surLObjetVise(op)) },
   ])('le parse de la famille $famille expose chaque charge stricte qu’elle admet sous son discriminant', ({ regimes, offertes }) => {
     const { gameOp, opDefs } = mecaniqueDe(regimes);
     const catalogue = unionDuNoeud(gameOp);

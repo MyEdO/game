@@ -218,7 +218,7 @@ import {
   testDuCavalier,
 } from './mount';
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
-import { freeTilesNear } from './summonFlow';
+import { freeTilesNear, invocationsEnScene } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { corrompreParLaChance } from './corruptionFlow';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
@@ -344,7 +344,7 @@ import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { suspendSource, effetsAgissants } from '../engine/suspension';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
 import { placeCombatant, placerLeCouple, projeterLaBete } from './monde/spawn';
-import { ficheDEntite, ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
+import { ficheDEntite, ficheDuPnjDeScene, ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
 import { machinesDe, mettreEnBatterie, type MiseEnBatterie } from './monde/machinesDeSiege';
 import { siegeEmplacementEntity } from './monde/siegeEmplacement';
 import {
@@ -2384,6 +2384,9 @@ export function createCombatSlice(get: Get, set: Set) {
         mountUp(enemies[i], mount, []); // partage la position/empreinte de la monture (LDB 14 l.179)
         harnacher(enemies[i], mount);
       });
+      // Les invocations posées dans la scène combattent au camp que leur Sort leur donne, sous leur lien et leur échéance d'horloge. LDB 46 l.93
+      const membres = new Set(roster.map(({ ent }) => ent.id));
+      enemies.push(...invocationsEnScene(get()).filter((c) => !membres.has(c.id)).map((c) => entreeEnRencontre(garanti(ficheDuPnjDeScene(get(), c.id, null), c.id, 'fiche de l’invocation'), sortieALEntree, cat)));
       // Formation runtime des servants d'un poste TERRESTRE crewé (#210 résidu) : un servant sans position
       // PROPRE authorée (pos == celle de la coque) est réparti en anneau autour de l'empreinte.
       autoFormCrews([...heroes, ...adverses, ...enemies], scene, (hull) => byEntity.get(hull.id)?.facing);

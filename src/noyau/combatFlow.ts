@@ -509,7 +509,15 @@ import {
   type Formula,
   type SortDeLIllusion,
 } from '../engine/ops';
-import { applySummon, purgeExpiredSummons, retirerLesInvocations, retirerLesInvocationsEnScene } from './summonFlow';
+import {
+  applySummon,
+  invocationsEnScene,
+  poserEnScene,
+  purgeExpiredSummons,
+  retirerLesInvocations,
+  retirerLesInvocationsEnScene,
+  survitALaRencontre,
+} from './summonFlow';
 import { incomingDamageNullified } from '../engine/mitigation';
 import { payerLUsage, runConsumable } from './consumableFlow';
 import { opsDeLUsage, sourceDeLUsage } from './verdictDeConsommation';
@@ -1397,7 +1405,7 @@ import {
 import { revealToStep } from './revealStep';
 import { ouvrirLeCritique, cloreLeCritique } from '../engine/suiviDesCritiques';
 import type { Cloture, PendingCascade, PendingZoneADeplacer } from './pendings';
-import { garderLesAbsents, rappelerLesOrphelins, rappelerParLIncantation, rappelerSansLanceur } from './retraitDuJeu';
+import { garderLesAbsents, rappelerLesFinsDeTour, rappelerLesOrphelins, rappelerParLIncantation, rappelerSansLanceur } from './retraitDuJeu';
 import { poursuivreLaChargeDeChoc } from './combat/chargeDeChoc';
 import type { BuiltCascadeStep } from './stepBrand';
 import { zoneEnPose, zoneNonPosee, type ZoneEnPose } from './targetingHolder';
@@ -3080,8 +3088,8 @@ export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combat
  *  `degats`/`empetrer` frappent l'adversaire — et rend ses faits, la Localisation des `degats` en tête. `dr` = DR du Test gagné (→ `ctx.issue`) ;
  *  `forceRoll` = jet de Force du VAINQUEUR (Localisation au lancer de Force, l.161). MUTE actor/foe ; ne touche NI
  *  `battle` NI `pending`, que son appelant pose. */
-export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, dr: number, forceRoll: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Applique {
-  const faits = applyOps(mode === 'liberer' ? actor : foe, reglesDEmpoignade(cat).win[mode], { idNeuf, caster: actor, auteurId: actor.id, issue: issueDeMarge(dr), source: GRAPPLE_SOURCE, catalogue: cat });
+export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, dr: number, forceRoll: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(), sol: Pick<OpsCtx, 'onLacher'> = {}): Applique {
+  const faits = applyOps(mode === 'liberer' ? actor : foe, reglesDEmpoignade(cat).win[mode], { idNeuf, caster: actor, auteurId: actor.id, issue: issueDeMarge(dr), source: GRAPPLE_SOURCE, catalogue: cat, ...sol });
   if (mode !== 'degats') return faits;
   const lieu = hitLocationByShape(reverseRoll(forceRoll), foe.bodyShape, cat); // LDB 14 l.163
   return [entreeDeFait(foe, { genre: 'localisation', cible: foe.id, camp: campOf(foe), valeur: lieu }, { entite: GRAPPLE_SOURCE }), ...faits];
@@ -8928,7 +8936,7 @@ export const spellSightOf = (get: Get<JeuAvecCatalogue>): SpellSight =>
 /** Les Sorts dissipables en jeu, au NI de leur lanceur pour ce qui n'en porte pas. LDB 46 l.158-160 */
 export function sortsDissipables(s: JeuAvecCatalogue): DispellableSpell[] {
   const cat = catalogueDu(s);
-  const presents = acteursEnJeu(s);
+  const presents = [...acteursEnJeu(s), ...(s.battle ? [] : invocationsEnScene(s))];
   return dispellableSpellsOn(presents, s.battle?.zones ?? [], ({ spellId, casterId }) => {
     const sort = resolveSpell(spellId, cat);
     const lanceur = presents.find((c) => c.id === casterId);
@@ -11894,6 +11902,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // porte un effet `onCombatEnd`) → collectés dans le journal de fin de combat.
   const endLines: EntreeDuJournal[] = [];
   rappelerSansLanceur(get, set);
+  rappelerLesFinsDeTour(get, set);
   emitCombatEvent('onCombatEnd', {
     get, set, battle, sink: (entree) => endLines.push(entree),
     audience: battle.combatants.filter((c) => !isOutOfAction(c, cat)),
@@ -11916,6 +11925,8 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   });
   set({ party: party.map(reporte), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: reporte(m.heros) })) })) });
   garderLesFichesDesPnj(get, set, fichesDesPnj);
+  // Une invocation née de la rencontre reste en scène pour sa durée d'horloge. LDB 46 l.93
+  for (const c of battle.combatants) if (scene && !entIds.has(c.id) && c.pos && survitALaRencontre(c) && !isOutOfAction(c, cat)) poserEnScene(get, set, sortieDeRencontre(c, c, sortieDuReport, cat));
   garderLesAbsents(get, set, battle);
   // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
   // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
@@ -11969,7 +11980,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // rendu, il reste à flot avec ses ponts (MDG 13 l.674 ; #6523). Les héros du groupe ne sont jamais des entités de
   // scène (jamais touchés).
   const quitteLaScene = (c: Combatant) =>
-    estNavire(c, cat) ? c.dead === true || hasCondition(c, ETATS_HORS_DE_COMBAT.vehicule, cat) : isOutOfAction(c, cat) || !!enFuite(c);
+    estNavire(c, cat) ? c.dead === true || hasCondition(c, ETATS_HORS_DE_COMBAT.vehicule, cat) : isOutOfAction(c, cat) || !!enFuite(c) || (!!c.summon && !survitALaRencontre(c));
   const fallen = battle.combatants.filter((c) => entIds.has(c.id) && quitteLaScene(c)).map((c) => c.id);
   if (fallen.length) removeEntities(get, set, fallen);
 }
@@ -15185,7 +15196,7 @@ export const TABLES = {
       const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Empoignade');
       const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'partenaire d’Empoignade');
       const mode = garanti(step.chosen, step.id, 'issue d’Empoignade') as IssueDEmpoignade; // `key ∈ options` : `setCascadeChoice`
-      const applique = resolveGrappleWin(actor, foe, mode, Number(step.meta?.dr), Number(step.meta?.jetDeForce), get().forgerUnId, get().catalogue);
+      const applique = resolveGrappleWin(actor, foe, mode, Number(step.meta?.dr), Number(step.meta?.jetDeForce), get().forgerUnId, get().catalogue, crochetDuSol(get, set));
       applique.push(...purgeExpiredSummons(get, set, battle, battle.round));
       set(touchActors(get()));
       bus.emit(EVT.SCENE_DIRTY);

@@ -127,6 +127,7 @@ import {
   formuleLieeOuRelueSchema,
   formuleLieeSchema,
   formuleAuDRSchema,
+  matiereViseeSchema,
   formuleSansActeurSchema,
   formuleSansTirageSchema,
   periodeDHorlogeSchema,
@@ -346,6 +347,23 @@ const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours » (heure
 
 /** Le sens où l'on franchit le bord d'une `zone`. LDB 49 l.31 */
 export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', sortie: 'en en sortant' });
+
+/** Les objets d'une cible qu'un sort peut viser. LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 ; VDM 11 l.510 */
+export const cibleObjetSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
+  matiere: matiereViseeSchema.optional(),
+  magique: z.literal(false).optional(),
+  encMax: formuleAuDRSchema.optional(),
+  unePartie: z.literal(true).optional(),
+  sol: z.literal(true).optional(),
+}), {
+  dans: { label: 'Où' },
+  matiere: { label: 'Matière' },
+  magique: { label: 'Magique', hint: 'Non : jamais un objet magique' },
+  encMax: { label: 'Encombrement maximal' },
+  unePartie: { label: 'Une seule partie du corps', hint: 'Une armure visée ne couvre qu’une partie du corps' },
+  sol: { label: 'Au sol aussi', hint: 'Le lanceur qui se prend pour cible vise aussi un objet posé au sol, à portée' },
+}), { raison: 'le filtre des objets que vise un Sort ou que détruit `objetPerdu` : aucun autre champ ne le compose', ticket: 6255 });
 
 /** Ce que retient le bord d'une zone de scène : qui veut entrer, et sous `deuxSens` qui veut sortir. LDB 48 l.387-393 */
 export const barriereDeSceneSchema = structureDuDomaine(nommerChamps(z.strictObject({ deuxSens: z.literal(true).optional() }), { deuxSens: { label: "retient aussi qui veut sortir" } }),
@@ -1128,12 +1146,13 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('crewTestMod'),
     mod: z.number(),
   }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
+  /** `loc: 'toutes'` : un Point d'Armure à chaque Localisation, dans la matière dite. VDM 11 l.510 */
   damageArmour: nommerChamps(z.strictObject({
     op: z.literal('damageArmour'),
     material: z.literal('cuir').optional(),
-    loc: hitLocationSchema.optional(),
+    loc: z.union([hitLocationSchema, enumNomme({ toutes: 'toutes' })]).optional(),
     atHitLocation: z.literal(true).optional(),
-  }).refine((o) => [o.material, o.loc, o.atHitLocation].filter((v) => v !== undefined).length === 1, { path: ['material'], message: 'damageArmour vise une matière, une Localisation ou celle de la touche : exactement l’une des trois.' }),
+  }).refine((o) => (o.loc === 'toutes' ? o.material !== undefined && !o.atHitLocation : [o.material, o.loc, o.atHitLocation].filter((v) => v !== undefined).length === 1), { path: ['material'], message: 'damageArmour vise une matière, une Localisation ou celle de la touche : exactement l’une des trois, ou une matière à toutes les Localisations.' }),
   { op: { label: "opération" }, material: { label: "matière" }, loc: { label: "localisation" }, atHitLocation: { label: "à la localisation touchée" } }),
   endTransform: nommerChamps(z.strictObject({
     op: z.literal('endTransform'),
@@ -1663,7 +1682,8 @@ const DECLARATIONS_D_OPS = {
   /** CRB 047 l.41 */
   rabaisDIntermede: nommerChamps(z.strictObject({ op: z.literal('rabaisDIntermede') }), { op: { label: "opération" } }),
   /** `encGarde` : l'Encombrement total que le porteur garde quand il abandonne ses objets les plus lourds
-   *  (`objetsADelester`, `engine/items.ts`) ; `objet`, l'instance désignée, dont une unité part. CRB 047 l.69 ; Lustria 83 l.120 ; VDM 05 l.411 */
+   *  (`objetsADelester`, `engine/items.ts`) ; `objet`, l'instance désignée, dont une unité part ;
+   *  `cibleObjet`, tous les objets détruits d'un coup, hors l'armure portée. CRB 047 l.69 ; Lustria 83 l.120 ; VDM 05 l.411 ; VDM 11 l.510 */
   objetPerdu: nommerChamps(z.strictObject({
     op: z.literal('objetPerdu'),
     tirage: enumNomme({ plusPrecieux: 'le plus précieux', auHasard: 'au hasard', plusLourds: 'les plus lourds', reclames: 'ceux qu’un peuple réclame', designe: 'l’objet désigné', vise: 'celui que vise le sort, détruit' }),
@@ -1671,11 +1691,13 @@ const DECLARATIONS_D_OPS = {
     peuple: ref('groupe').optional(),
     objet: z.string().min(1).optional(),
     parmi: enumNomme({ magiques: 'ses objets magiques' }).optional(),
+    cibleObjet: cibleObjetSchema.optional(),
   }).refine((o) => (o.tirage === 'designe') === (o.objet !== undefined), { path: ['objet'], message: '`objet` va avec le tirage `designe`, et lui seul.' })
+    .refine((o) => o.cibleObjet === undefined || o.tirage === 'vise', { path: ['cibleObjet'], message: '`cibleObjet` va avec le tirage `vise`, et lui seul.' })
     .refine((o) => o.parmi === undefined || o.tirage === 'auHasard', { path: ['parmi'], message: '`parmi` va avec le tirage `auHasard`, et lui seul.' })
     .refine((o) => (o.tirage === 'plusLourds') === (o.encGarde !== undefined), { path: ['encGarde'], message: '`encGarde` va avec le tirage `plusLourds`, et lui seul.' })
     .refine((o) => (o.tirage === 'reclames') === (o.peuple !== undefined), { path: ['peuple'], message: '`peuple` va avec le tirage `reclames`, et lui seul.' }),
-  { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" }, peuple: { label: "peuple qui réclame" }, objet: { label: 'instance désignée', texte: { regime: 'technique' } }, parmi: { label: "tiré parmi", hint: "Vide : tous ses objets de prix" } }),
+  { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" }, peuple: { label: "peuple qui réclame" }, objet: { label: 'instance désignée', texte: { regime: 'technique' } }, parmi: { label: "tiré parmi", hint: "Vide : tous ses objets de prix" }, cibleObjet: { label: 'tous ceux que ce filtre retient', hint: 'Vide : l’objet que vise le Sort ; l’armure portée est épargnée' } }),
   /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`), l'argument de la seule Qualité posé
    *  (`arg`) ou TIRÉ (`cible`, une pose par tirage, comme `grantTrait.cible`) ; ou, sous `auChoix`, celle de cette polarité
    *  que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas. `enMunitions` : sur

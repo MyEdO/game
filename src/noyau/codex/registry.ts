@@ -204,6 +204,7 @@ import {
   humanizeFormula,
   humanizeOp,
   effetDeContrecoup,
+  mentionDeLObjetVise,
   humanizeDonneDuTest,
   humanizeNiMod,
   humanizeScopeDeMagie,
@@ -1389,16 +1390,6 @@ type SortDuCodex = EntreeDuDataset<'spells'>;
 /** Les PA qu'une touche de Projectile magique ignore, à la suite de ses Dégâts. */
 const mentionDesPAIgnores = (bypass: SortDuCodex['bypass']): string =>
   bypass === 'all' ? tr('codex.fiche.ignorePa') : bypass === undefined ? '' : tr('codex.fiche.ignorePaDe', { pa: libelleDesPAIgnores(bypass) });
-
-/** Les objets que vise un sort, en clair : où, puis chaque borne du filtre. */
-const mentionDeLObjetVise = ({ dans, matiere, magique, encMax, unePartie, sol }: NonNullable<SortDuCodex['cibleObjet']>, cat: Catalogue): string => [
-  valeurFR('spells.json', 'cibleObjet.dans', dans),
-  matiere && tr('codex.fiche.objetVise.matiere', { matiere: valeurFR('spells.json', 'cibleObjet.matiere', matiere) }),
-  magique === false && tr('codex.fiche.objetVise.nonMagique'),
-  encMax !== undefined && tr('codex.fiche.objetVise.encMax', { enc: humanizeFormula(encMax, cat) }),
-  unePartie && tr('codex.fiche.objetVise.unePartie'),
-  sol && tr('codex.fiche.objetVise.sol'),
-].filter(Boolean).join(', ');
 
 /** Ce qui règle la touche d'un Sort : qui son Projectile frappe, où, quand, et son Souffle. LDB 47 l.509 ; LDB 48 l.147-149,
  *  l.582 ; CRB 070 l.441-453 ; CRB 071 l.65, l.87, l.127, l.207, l.237-239, l.444 */

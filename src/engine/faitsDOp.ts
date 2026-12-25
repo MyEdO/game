@@ -898,5 +898,5 @@ export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx, avant: 
 }
 
 /** L'op joue-t-elle l'objet que vise le sort (`SpellData.cibleObjet`) ? */
-export const joueLObjetVise = (n: { op?: unknown; tirage?: unknown; quoi?: unknown }): boolean =>
-  n.op === 'reparerUnObjet' || n.op === 'prixFeint' || n.op === 'horsDuMonde' || (n.op === 'objetPerdu' && n.tirage === 'vise') || (n.op === 'reveler' && n.quoi === 'objet');
+export const joueLObjetVise = (n: { op?: unknown; tirage?: unknown; quoi?: unknown; cibleObjet?: unknown }): boolean =>
+  n.op === 'reparerUnObjet' || n.op === 'prixFeint' || n.op === 'horsDuMonde' || (n.op === 'objetPerdu' && n.tirage === 'vise' && n.cibleObjet === undefined) || (n.op === 'reveler' && n.quoi === 'objet');

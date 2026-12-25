@@ -101,7 +101,7 @@ const NOMMES = [
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
   'compagnie',
   // `issueDEmpoignadeSchema` (LDB 14 l.161 ; VDM 04 l.483) : ce que fait le vainqueur d'une Empoignade.
-  'degats|empetrer|liberer|etrangler',
+  'degats|empetrer|liberer|etrangler|dissoudre',
   // `testMod.unite` et `incomingAttackMod.unite`, `incomingAttackMod.rangee` (#6165) : l'unité d'une pénalité d'État ou d'un apport à l'attaquant, la rangée de table qu'il partage. CRB 036 l.159 ; CRB 042 l.13 ; CRB 115 l.62
   'dense|ouvert',
   // `graviteDeFractureSchema`. LDB 18 l.192-224 ; RM 48 l.273
@@ -256,6 +256,7 @@ const NOMMES = [
   'vue|ouie|odorat',
   'tournante|vis',
   'toutCoup|depassement',
+  'toutes',
   'toute|khorne|nurgle|slaanesh|tzeentch',
   'vue|ouie',
   'action|free|charge',

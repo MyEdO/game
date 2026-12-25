@@ -213,7 +213,10 @@ import {
   weaponItem,
   activeLoadout,
   recevoirLObjet,
+  cuirsAUser,
   detruireLObjetVise,
+  objetsDissous,
+  viderLesContenants,
   lacherLArme,
   lacherLaTenue,
   lierLaRetenue,
@@ -1878,7 +1881,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     }
     case 'damageArmour': return !o.material || cuirAUser(c, cat) ? null : { op: 'damageArmour' };
     case 'interruptFocus': return focaliseEncore(c) ? null : { op: 'interruptFocus' };
-    case 'objetPerdu': return o.tirage !== 'vise' || [ctx.objet ?? []].flat().length ? null : { op: 'objetPerdu' };
+    case 'objetPerdu': return o.tirage !== 'vise' || (o.cibleObjet ? objetsDissous(c, o.cibleObjet, cat) : []).length || [ctx.objet ?? []].flat().length ? null : { op: 'objetPerdu' };
     case 'reparerUnObjet': {
       const uids = ctx.objet === undefined ? undefined : [ctx.objet].flat();
       return !uids || c.items?.some((it) => uids.includes(it.uid) && (!!o.qualite || !!it.destroyed || degatsSubis(it) > 0)) ? null : { op: 'reparerUnObjet' };
@@ -2463,10 +2466,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           break;
         }
         if (o.tirage === 'vise') {
-          for (const uid of uidsEnJeu) {
+          const uids = o.cibleObjet ? objetsDissous(target, o.cibleObjet, cat) : uidsEnJeu;
+          for (const uid of uids) {
             const fait = detruireLObjetVise(target, uid, cat);
             if (fait) emettre(target, fait);
           }
+          if (o.cibleObjet) for (const objet of viderLesContenants(target, uids, !!ctx.onLacher && !!target.pos, cat)) ctx.onLacher?.(target, objet);
           break;
         }
         const perdus = objetsPerdus(target, o, () => lecteurDe(iOp, desDeclaresDe(o, target, ctx))('objet'), cat);
@@ -2963,6 +2968,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'damageArmour':
+        if (o.loc === 'toutes') { for (const loc of cuirsAUser(target, cat)) endommager(target, damageLeatherArmour(target, cat, loc)!); break; }
         if (o.material) { endommager(target, damageLeatherArmour(target, cat)!); break; } // `opSansObjet` : un cuir à user
         {
           const loc = o.atHitLocation ? ctx.location : o.loc;

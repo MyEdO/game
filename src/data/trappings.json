@@ -6470,7 +6470,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 301
-    }
+    },
+    "matiere": "leather"
   },
   {
     "id": "chope-en-etain",
@@ -6871,7 +6872,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "matiere": "leather"
   },
   {
     "id": "tonneau",

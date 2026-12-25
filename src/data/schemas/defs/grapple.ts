@@ -1,5 +1,5 @@
 import { nommerChamps } from '../grammaire/meta';
-/** LDB 14 l.159-169 ; LDB 14 l.161 ; VDM 04 l.483. */
+/** LDB 14 l.159-169 ; LDB 14 l.161 ; VDM 04 l.483 ; VDM 11 l.510. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { executeesDe } from '../grammaire/mecanique';
@@ -18,11 +18,13 @@ const doc = document(
       empetrer: executeesDe(),
       liberer: executeesDe(),
       etrangler: executeesDe(),
+      dissoudre: executeesDe(),
     }), {
       degats: { label: LIBELLES_DES_ISSUES_D_EMPOIGNADE.degats },
       empetrer: { label: LIBELLES_DES_ISSUES_D_EMPOIGNADE.empetrer },
       liberer: { label: LIBELLES_DES_ISSUES_D_EMPOIGNADE.liberer },
       etrangler: { label: LIBELLES_DES_ISSUES_D_EMPOIGNADE.etrangler },
+      dissoudre: { label: LIBELLES_DES_ISSUES_D_EMPOIGNADE.dissoudre },
     }),
   },
   {

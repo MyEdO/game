@@ -14,6 +14,8 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, poser } from './combatDeTest.testkit';
 import { abattusParLeGroupe } from '../engine/abattus';
 import { advanceTurn, applyCast, buildAiInput, checkBattleOver } from './combatFlow';
@@ -34,8 +36,9 @@ const sort = (id: string, retrait: Omit<Retrait, 'op'>): SpellData => ({
 const DEUX_ROUNDS = sort('deux-rounds-du-banc', { durationRounds: 2, retour: BLESSE });
 const FIN_DU_TOUR = sort('fin-du-tour-du-banc', { jusqua: 'finDuTour', retour: BLESSE });
 const HEURES = sort('heures-du-banc', { durationHours: 3, retour: BLESSE });
+const LABYRINTHE = sort('labyrinthe-du-banc', { jusqua: 'finDuTour', retour: ops({ op: 'rollTable', table: { id: 'sortie-du-labyrinthe-de-cristal' } } as never) });
 const ARCHE = sort('arche-du-banc', { jusqua: 'prochaineIncantation', siLanceurMort: etats('sonne', 'a-terre') });
-const CAT = catalogueAvec({ 'spells.json': [DEUX_ROUNDS, FIN_DU_TOUR, HEURES, ARCHE] } as never, { regles: SANS_DEROUTE, coeur: '4e' });
+const CAT = catalogueAvec({ 'spells.json': [DEUX_ROUNDS, FIN_DU_TOUR, HEURES, ARCHE, LABYRINTHE] } as never, { regles: SANS_DEROUTE, coeur: '4e' });
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -138,6 +141,69 @@ describe('jusqu’à l’incantation suivante (VDM 07 l.260)', () => {
   });
 });
 
+describe('la sortie du Labyrinthe de Cristal (VDM 09 l.383-391)', () => {
+  const detenus = () => g().detenus.map((d) => [d.heros.id, d.terme]);
+  /** Le tour de la proie s'achève, et son d10 de sortie tombe à `d10`. */
+  const sortir = (d10: number): void => lesDesA(d10, 50, () => { passerLeRound(); draineCascade(g, 20); });
+  const corruption = () => [g().pendingCorruption ?? []].flat().map((p) => p.heroId);
+
+  it('le livre l’ouvre par le retrait jusqu’à la fin du tour, et sa table de sortie', () => {
+    const op = JSON.stringify(garanti(findSpellById('le-labyrinthe-de-cristal'), 'labyrinthe', 'sort livré').effects);
+    expect(op).toContain(JSON.stringify((LABYRINTHE.effects as { effet: { ops: Retrait[] } }).effet.ops[0]).slice(1, -1));
+  });
+
+  it('1 à 3 : elle revient à sa case', () => {
+    lancer('mage', LABYRINTHE, 'brute');
+    expect(absentDuMonde(lu('brute'))).toBe(true);
+    sortir(3);
+    expect([absentDuMonde(lu('brute')), lu('brute').pos, g().battle!.over]).toEqual([false, { x: 6, y: 1 }, null]);
+  });
+
+  it('4 à 6 : retirée encore un Round, puis un nouveau lancer', () => {
+    lancer('mage', LABYRINTHE, 'brute');
+    sortir(4);
+    expect([absentDuMonde(lu('brute')), g().battle!.over]).toEqual([true, null]);
+    sortir(6);
+    expect(absentDuMonde(lu('brute'))).toBe(true);
+    sortir(1);
+    expect([absentDuMonde(lu('brute')), presences('brute')]).toEqual([false, ['horsDuMonde', 'retour', 'horsDuMonde', 'retour', 'horsDuMonde', 'retour']]);
+  });
+
+  it('10 : elle est perdue', () => {
+    lancer('mage', LABYRINTHE, 'brute');
+    sortir(10);
+    expect([g().battle!.over, isOutOfAction(lu('brute'), CAT), lu('brute').activeEffects?.filter((e) => e.retireDuJeu) ?? []]).toEqual(['victoire', true, []]);
+  });
+
+  it('7 à 9 : perdue 1d10 heures, l’Exposition ne vient qu’à son retour', () => {
+    banc.setState({ party: ['mage', 'ami'].map((id) => structuredClone(lu(id)) as Combatant), scene: emptyScene('scene-du-retrait', 12, 12) } as never);
+    lancer('brute', LABYRINTHE, 'ami');
+    lesDesA(7, 50, () => { passerLeRound(); draineCascade(g, 20); });
+    expect([absentDuMonde(lu('ami')), corruption()]).toEqual([true, []]);
+    lu('brute').dead = true;
+    checkBattleOver(g, banc.setState);
+    draineCascade(g, 20);
+    banc.actions.fenetreFermer('victoire');
+    const [[qui, terme]] = detenus() as [string, number][];
+    expect([qui, corruption()]).toEqual(['ami', []]);
+    g().avancerLeTemps(terme - g().gameTime - 1);
+    expect([detenus().length, corruption()]).toEqual([1, []]);
+    g().avancerLeTemps(1);
+    expect([detenus(), corruption()]).toEqual([[], ['ami']]);
+  });
+
+  it('le combat fini pendant son tour, son lancer se joue ; retirée encore, elle l’est un Round', () => {
+    banc.setState({ party: ['mage', 'ami'].map((id) => structuredClone(lu(id)) as Combatant), scene: emptyScene('scene-du-retrait', 12, 12) } as never);
+    lancer('brute', LABYRINTHE, 'ami');
+    lu('brute').dead = true;
+    checkBattleOver(g, banc.setState);
+    lesDesA(5, 50, () => { banc.actions.fenetreFermer('victoire'); draineCascade(g, 20); });
+    expect(detenus()).toEqual([['ami', g().gameTime + 1]]);
+    lesDesA(2, 50, () => { g().avancerLeTemps(1); draineCascade(g, 20); });
+    expect([detenus(), g().party.map((h) => h.id)]).toEqual([[], ['mage', 'ami']]);
+  });
+});
+
 describe('hors de la rencontre (VDM 06 l.405 ; VDM 09 l.390)', () => {
   const retenus = () => g().detenus.map((d) => [d.heros.id, 'horsDuMonde' in d, d.terme]);
   const enCampagne = (): void => banc.setState({ party: ['mage', 'ami'].map((id) => structuredClone(lu(id)) as Combatant), scene: emptyScene('scene-du-retrait', 12, 12) } as never);
@@ -155,6 +221,29 @@ describe('hors de la rencontre (VDM 06 l.405 ; VDM 09 l.390)', () => {
     expect(g().party.map((h) => h.id)).toEqual(['mage']);
     g().avancerLeTemps(1);
     expect([g().party.map((h) => h.id), retenus(), g().party.find((h) => h.id === 'ami')?.wounds.current]).toEqual([['mage', 'ami'], [], 17]);
+  });
+
+  it('le combat fini avant la fin de son tour, l’absent revient aussitôt et subit son retour, une fois', () => {
+    enCampagne();
+    lancer('brute', FIN_DU_TOUR, 'ami');
+    lu('brute').dead = true;
+    checkBattleOver(g, banc.setState);
+    finirLeCombat('victoire');
+    const ami = () => g().party.find((h) => h.id === 'ami');
+    expect([g().party.map((h) => h.id), retenus(), ami()?.wounds.current, ami()?.activeEffects ?? []]).toEqual([['mage', 'ami'], [], 17, []]);
+    g().avancerLeTemps(3);
+    expect(ami()?.wounds.current).toBe(17);
+  });
+
+  it('hors combat, l’absence jusqu’à la fin d’un tour dure un Round', () => {
+    enCampagne();
+    const debut = g().gameTime;
+    banc.setState({ battle: null, mode: 'exploration' } as never);
+    const [mage, ami] = g().party;
+    applyCast(g, banc.setState, mage, [ami], FIN_DU_TOUR, { cast: true, roll: 44, target: 60, sl: drFixe(0), isCritical: false, isFumble: false }, false, undefined, {});
+    expect(retenus()).toEqual([['ami', true, debut + 1]]);
+    g().avancerLeTemps(1);
+    expect([g().party.map((h) => [h.id, h.wounds.current]), retenus()]).toEqual([[['mage', 20], ['ami', 17]], []]);
   });
 
   it('toute la troupe absente : le groupe n’est pas anéanti, le temps avance jusqu’au premier retour', () => {
