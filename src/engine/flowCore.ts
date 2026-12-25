@@ -804,7 +804,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu !== undefined && (!cond.trompeur || !!m.expertConnu.trompeur));
     case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
-    case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
+    case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec }) && (t.times ?? 1) >= (cond.rang ?? 1)));
     case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.domaine ? domainSpellsKnown(m, cond.domaine.id, cat) : (m.spells ?? []).filter((id) => cond.sorts?.some((x) => x === id)).length) >= cond.min);
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'race': return matchParty(ctx, cond.who ?? 'any', (m) => entreeDe('species', m.species, cat)?.refChar === cond.id);

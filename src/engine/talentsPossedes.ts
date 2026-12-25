@@ -9,7 +9,7 @@ import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { talentsDesObjetsPortes, type PassifsDObjet } from './passifsDObjet';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { sourceSuspended, effetsAgissants, parLancement } from './suspension';
+import { acquisSuspendus, sourceSuspended, effetsAgissants, parLancement } from './suspension';
 import type { SujetDuJet, TestVise } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
@@ -143,11 +143,13 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): Octro
  *  `(talentId, spec)` — un porteur qui possède AUSSI le talent en propre n'est compté qu'une fois
  *  (l'entrée structurelle prime sur l'octroi). Seul lieu où le Niveau se lit, borné (`niveauBorne`) ; le plus haut
  *  `enPlus` d'un Talent, sommé sur son lancer (`parLancement`), s'ajoute au Niveau borné, nul à qui n'a pas le Talent, et chaque
- *  octroi `sAjoute` au-delà du premier. LDB 40 l.19 ; LDB 46 l.119 ; LDB 47 l.17 ; DPG 34 l.45 */
+ *  octroi `sAjoute` au-delà du premier. LDB 40 l.19 ; LDB 46 l.119 ; LDB 47 l.17 ; DPG 34 l.45. Aucun quand les
+ *  acquis du porteur sont suspendus (`acquisSuspendus`). AA 12 l.30 */
 export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'spec'> = TalentInstance>(
   c: PorteurDeTalents<T>,
   cat: Catalogue = catalogueDuProcessus(),
 ): (T | TalentInstance)[] {
+  if (acquisSuspendus(c)) return [];
   const own = effetsAgissants(c).some((e) => e.formeEntiere) ? [] : c.talents ?? []; // VDM 11 l.459
   const desObjets = talentsDesObjetsPortes(c, cat);
   const parUnPassif = talentsSuspendusParUnPassif(c, desObjets, cat);

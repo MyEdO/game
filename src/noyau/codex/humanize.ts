@@ -593,7 +593,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       const sujet = sujetDuGroupe(c.who);
       return `${t(neg ? 'codex.c.skill.non' : 'codex.c.skill', { sujet, nom: refLabel('skills', { id: c.id, spec: c.spec }, undefined, cat) })}${c.advances ? ` (≥${c.advances})` : ''}`;
     }
-    case 'talent': return t(neg ? 'codex.c.talent.non' : 'codex.c.talent', { sujet: sujetDuGroupe(c.who), nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) });
+    case 'talent': return t(neg ? 'codex.c.talent.non' : 'codex.c.talent', { sujet: sujetDuGroupe(c.who), nom: c.rang === undefined ? refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) : t('codex.c.talent.rang', { nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat), rang: c.rang }) });
     case 'sorts':
       if (c.domaine) return t(neg ? 'codex.c.sorts.domaine.non' : 'codex.c.sorts.domaine', { sujet: sujetDuGroupe(c.who), min: c.min, domaine: refLabel('domains', c.domaine, undefined, cat) });
       return t(neg ? 'codex.c.sorts.non' : 'codex.c.sorts', { sujet: sujetDuGroupe(c.who), min: c.min, sorts: (c.sorts ?? []).map((id) => refLabel('spells', { id }, undefined, cat)).join(', ') });
@@ -926,7 +926,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const quoi = o.movementOnly ? t('op.sensDeTest.deplacement') : o.activite ? t('op.sensDeTest.activite', { activite: refLabel('activities', o.activite, undefined, cat) })
         : sujetInverse(o, cat) ?? t(o.contexte ? 'codex.op.jetonDInversion.tout' : 'codex.op.jetonDInversion.cible');
       const sort = o.sort ? t('codex.op.jetonDInversion.sort', { sort: refLabel('spells', o.sort, undefined, cat) }) : o.deLaBenediction ? t('codex.op.jetonDInversion.benediction') : '';
-      const contexte = `${o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : ''}${sort}`;
+      const contexte = `${o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : ''}${sort}${contreLaCible(o)}`;
       if (ajouteAuTest(o)) {
         const nommer = (ids: readonly string[], dataset: 'skills' | 'domains', aChoisir: string) => ids.map((id) => (designeLArgument({ id }) ? aChoisir : refLabel(dataset, { id }, undefined, cat))).join(t('codex.et'));
         const vise = o.competences ? nommer(o.competences, 'skills', t('codex.op.prochainTest.competenceChoisie')) : quoi;
@@ -945,7 +945,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       if (o.comptePour !== undefined) return t('codex.op.deCompte', { de: String(o.comptePour).padStart(2, '0'), quoi, contexte }) + pendant(o, cat);
       return t(o.illimite ? 'codex.op.jetonDInversion.illimite' : 'codex.op.jetonDInversion', { quoi, contexte }) + (o.cessible ? t('codex.op.jetonDInversion.cessible') : '');
     }
-    case 'grantTrait': return t(o.sAjoute ? 'codex.op.octroiDeTrait.plus' : 'codex.op.octroiDeTrait', { trait: traitOctroyeLisible(o, humanizeFormula, cat), duree: pendant(o, cat) });
+    case 'grantTrait': return t(o.sAjoute ? 'codex.op.octroiDeTrait.plus' : 'codex.op.octroiDeTrait', { trait: traitOctroyeLisible(o, humanizeFormula, cat), duree: o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : pendant(o, cat) });
     case 'indiceMod': return t('codex.op.modificateurDeTrait', { trait: refLabel('traits', o.trait, undefined, cat), n: formuleSignee(o.amount, cat), max: (o.max === undefined ? '' : t('codex.op.modificateurDeTrait.max', { max: o.max })) + (o.min === undefined ? '' : t('codex.op.modificateurDeTrait.min', { min: o.min })), duree: pendant(o, cat) });
     case 'removeTrait': return t('codex.op.retraitDeTrait', { trait: traitLisible(o.trait, undefined, cat) });
     case 'lierLaBete': return t('codex.op.lierLaBete', { trait: traitLisible(o.trait, undefined, cat) });
@@ -1324,7 +1324,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const effet = libelleDeValeur(effetDurableSchema, o.effet);
       if (o.objet) return t('codex.op.effetDurable.objet', { effet, objet: refLabel('trappings', o.objet, undefined, cat) }) + (o.remetEnEtat ? t('codex.op.effetDurable.remetEnEtat') : '');
       const borne = o.jusquALaFinDuProchainTour || o.durationRounds != null || o.durationMinutes != null || o.durationHours != null;
-      return t(borne ? 'codex.op.effetDurable.pendant' : 'codex.op.effetDurable', { effet }) + echeance(o, cat)
+      return t(borne ? 'codex.op.effetDurable.pendant' : 'codex.op.effetDurable', { effet }) + contreLaCible(o) + echeance(o, cat)
         + (o.finDeRencontre ? t('codex.op.effetDurable.finDeRencontre') : '')
         + (o.surPlace ? t('codex.op.effetDurable.surPlace') : '')
         + (o.mutation ? t('codex.op.effetDurable.mutation', { mutation: refLabel('mutations', o.mutation, undefined, cat) }) : '')
@@ -1335,7 +1335,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       ? t('codex.op.leverLEffetDurable.objet', { objet: refLabel('trappings', o.origine, undefined, cat) })
         + (o.sauf ? t('codex.op.leverLEffetDurable.hors', { etats: o.sauf.map((e) => refLabel('etats', e, undefined, cat)).join(', ') }) : '')
       : o.sort ? t('codex.op.leverLEffetDurable.sort', { sort: refLabel('spells', o.sort, undefined, cat) })
-      : t('codex.op.leverLEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
+      : t('codex.op.leverLEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) }) + contreLaCible(o);
+    case 'renseignerSurLaCible': return t(o.faux ? 'codex.op.renseignerSurLaCible.faux' : 'codex.op.renseignerSurLaCible', { revele: t(`codex.op.renseignerSurLaCible.${o.revele}`) });
+    case 'preterUnTalent': return t('codex.op.preterUnTalent', { talent: refLabel('talents', o.talent, undefined, cat) });
     case 'expertTrouve': return o.personne ? t('codex.op.expertTrouve.personne', { metier: careerLabelFor({ career: o.personne.carriere.id }, cat) }) : t('codex.op.expertTrouve');
     case 'copierCaracteristique': return t('codex.op.copierCaracteristique', { cars: o.caracteristiques.map((c) => CHAR_LABELS[c]).join(', ') });
     case 'charDamage': return t('codex.op.degatsDeCaracteristique', { n: humanizeFormula(o.amount, cat), car: CHAR_LABELS[o.characteristic] });
@@ -1706,6 +1708,9 @@ const classesVisees = (classes: readonly string[] | undefined, cat: Catalogue): 
 /** Les Activités qu'une op d'intermède vise, nommées. */
 const activitesVisees = (ids: readonly string[], cat: Catalogue): string => ids.map((id) => refLabel('activities', { id }, undefined, cat)).join(', ');
 
+/** La cible contre qui vaut l'op `o`, désignée ou à désigner. */
+const contreLaCible = (o: { aDesigner?: true; cible?: { nom: string } }): string =>
+  (o.cible ? t('codex.op.contreLaCible', { cible: o.cible.nom }) : o.aDesigner ? t('codex.op.contreLaCible.aDesigner') : '');
 /** Le suffixe d'une op jouée au début de la prochaine aventure. */
 const auDebutDeLAventure = (o: { pourLaProchaineAventure?: string }): string => (o.pourLaProchaineAventure ? t('codex.op.auDebutDeLAventure') : '');
 

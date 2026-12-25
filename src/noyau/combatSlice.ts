@@ -67,6 +67,7 @@ import {
   jouerLesTirsDeBordee,
   modificateursDeVisibiliteDuTir,
   openSurfacedDefense,
+  manoeuvreOfferte,
   castSpell,
   refusDIncanter,
   refusDuLancer,
@@ -253,6 +254,7 @@ import {
   coupAuJet,
   coupAApplique,
   type AttackResult,
+  hydrateAttackTR,
 } from '../engine/combat';
 import {
   engagesDe,
@@ -345,7 +347,8 @@ import {
 } from './soin';
 import { bandagesRepris, parametresDuSoin, patientDuSoin, soinDeLActe } from './acteDeSoin';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
-import { suspendSource, effetsAgissants } from '../engine/suspension';
+import { avecSesAcquis, suspendSource, effetsAgissants } from '../engine/suspension';
+import { armeAuPalier } from '../engine/manoeuvreDuCoup';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
 import { placeCombatant, placerLeCouple, projeterLaBete } from './monde/spawn';
 import { ficheDEntite, ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
@@ -511,6 +514,7 @@ import {
   jetImmunise,
   type CloturesDuJet,
   parryWeaponOf,
+  rederiveAttack,
   coupSansOpposition,
   perdreDesBlessuresContreDR,
 } from './rollFlowSpecs';
@@ -1154,14 +1158,16 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
   // Arme RÉELLEMENT employée (arme naturelle d'une manœuvre de trait comprise) : primitive
   // PARTAGÉE avec la modale d'attaque (#1026) — deux résolutions divergentes rendraient deux
   // verdicts d'interposition opposés pour le même `pa`.
-  const weapon = attacker && target ? attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue) : undefined;
+  const portee = attacker && target ? attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue) : undefined;
   // Défense SURFACÉE du défenseur (#989) : le jet d'attaquant est FINAL (influence jouée) — SA fenêtre de
   // défense s'interpose AVANT toute application : son étape est la suite immédiate de l'hôte. `jetValider('defense')`
   // rend la main ICI avec le résultat opposé (`pa.defended`) → un seul chemin d'application, l'interruption Tir
   // rapide comprise (#997). Un tir DÉVIÉ (victime ≠ cible) et le pilonnage de zone n'opposent personne
   // (LDB 14 l.116) : gardes portées par `surfacedDefensePending`, prédicat PARTAGÉ avec l'affichage de la
   // modale d'attaque (#1004).
-  if (attacker && target && victim && weapon && openSurfacedDefense(get, set, attacker, target, weapon, pa)) return;
+  if (attacker && target && victim && portee && openSurfacedDefense(get, set, attacker, target, portee, pa)) return;
+  if (target) target.activeEffects = avecSesAcquis(target).activeEffects; // AA 12 l.30
+  const weapon = portee && armeAuPalier(portee, lance.attackerDetail?.sl ?? 0, get().catalogue); // AA 12 l.11-16
   if (attacker && target && victim && weapon && pa.interrupt) {
     // Tir rapide (INTERRUPTION, LDB 11 l.97-103) : le tireur n'est PAS actif (on est à pendingRoundStart). On
     // applique le tir puis on N'AVANCE PAS le tour ; on épuise son tour NORMAL — l'Action (= ce tir) et
@@ -1237,7 +1243,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
       deferAttackerAdvantage: avantageDiffere(pa),
       grapple: pa.grapple,
       ...(pa.freeManeuverId || frenesie ? { restitution: { prevActed } } : restitutionDeChaine ? { restitution: restitutionDeChaine } : {}),
-      ...(pa.freeManeuverId ? { manoeuvre: { id: pa.freeManeuverId } } : {}),
+      ...(pa.freeManeuverId ?? pa.manoeuvre ? { manoeuvre: { id: (pa.freeManeuverId ?? pa.manoeuvre)! } } : {}),
       // Talents d'attaque DÉCLENCHÉE (Assaut féroce, LDB 10 l.72) : `grantFreeAttack{onHit, immediate}`.
       ...(principal ? { gratuitesALaTouche: true } : {}),
       // L'ENCHAÎNEMENT se DÉCLARE, toujours : une Maladresse de l'attaquant ou une frappe du Maniement
@@ -1247,7 +1253,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
       ...(isDualMain && off?.uid ? { dualMain: { offWeaponUid: off.uid, par: machine ? 'machine' as const : 'fenetre' as const } } : {}),
       ...(isDualSecond ? { secondeFrappe: true as const } : {}),
       ...(pa.reaction ? { reaction: pa.reaction } : {}),
-      ...(pa.riposte != null ? { riposte: pa.riposte } : {}),
+      ...(weapon.manoeuvre?.acquisAdversesSuspendus ? { riposte: false } : pa.riposte != null ? { riposte: pa.riposte } : {}), // LDB 10 l.1037 ; AA 12 l.30
     };
     jouerFlowEntier(applyAttackResult(get, set, attacker, victim, weapon, lance, { suite }));
   }
@@ -2953,11 +2959,13 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     const pa = get().pendingAttack;
     if (pa) set({ pendingAttack: { ...pa, [champ]: v } });
   };
-  /** Une option de l'attaque posée sur `pendingAttack`, qui en retire le tourbillon. DPG 21 l.205 */
+  /** Une option de l'attaque posée sur `pendingAttack`, qui en retire le tourbillon et la manœuvre. DPG 21 l.205 */
   const option = (champ: 'withhold' | 'feinte' | 'grapple') => (on: boolean) => {
     const pa = get().pendingAttack;
-    if (pa) set({ pendingAttack: { ...pa, [champ]: on, ...(on ? { tourbillon: false } : {}) } });
+    if (pa) set({ pendingAttack: { ...pa, [champ]: on, ...(on ? { tourbillon: false, manoeuvre: undefined } : {}) } });
   };
+  /** Les options qu'une option exclusive (tourbillon, manœuvre) retire. DPG 21 l.205 */
+  const SEULE_OPTION = { dualMode: false, withhold: false, feinte: false, grapple: false };
   /** Les pas de Surincantation de l'axe `axis` (`REGLAGE_DE_L_AXE`), refusés par `refusDuPasDeSurincantation`, que la
    *  fenêtre lit aussi. L'EFFET d'un pas est SOURCE-AWARE (`engine/overcast.ts`). */
   const surincantation = (axis: OvercastAxis) => (pas: number) => {
@@ -2983,7 +2991,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       arme: (uid) => {
         const pa = get().pendingAttack;
         const weaponUid = uid ?? undefined;
-        if (pa) set({ pendingAttack: { ...pa, weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined }) } });
+        if (pa) set({ pendingAttack: { ...pa, weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined, tourbillon: false, manoeuvre: undefined }) } });
       },
       atoutOptionnel: (id) => {
         const { pendingAttack: pa, battle, scene } = get();
@@ -3003,7 +3011,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, a) : undefined;
         if (on && !paire) return;
         const weaponUid = paire && on ? paire.principale.uid : pa.weaponUid;
-        set({ pendingAttack: { ...pa, dualMode: on, ...(on ? { tourbillon: false } : {}), weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined }) } });
+        set({ pendingAttack: { ...pa, dualMode: on, ...(on ? { tourbillon: false, manoeuvre: undefined } : {}), weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined }) } });
       },
       sansLaCorde: attaque('harpoonRopeCut'),
       retenirSesCoups: option('withhold'),
@@ -3016,7 +3024,22 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       empoigner: option('grapple'),
       tourbillon: (on) => {
         const pa = get().pendingAttack;
-        if (pa) set({ pendingAttack: { ...pa, tourbillon: on, ...(on ? { dualMode: false, withhold: false, feinte: false, grapple: false } : {}) } });
+        if (pa) set({ pendingAttack: { ...pa, tourbillon: on, ...(on ? { ...SEULE_OPTION, manoeuvre: undefined } : {}) } });
+      },
+      manoeuvre: (on) => {
+        const pa = get().pendingAttack;
+        if (pa) set({ pendingAttack: { ...pa, ...(on ? { ...SEULE_OPTION, tourbillon: false } : {}), manoeuvre: on ? manoeuvreOfferte(get())?.def.id : undefined } });
+      },
+      localisationAuPalier: (lieu) => {
+        const s = get();
+        const { pendingAttack: pa, battle, catalogue: cat } = s;
+        const attaquant = pa && inBattleId(battle, pa.attackerId);
+        const cible = pa && inBattleId(battle, pa.targetId);
+        if (!pa?.result?.attackerDetail || !attaquant || !cible) return;
+        // Le Critique qui porte à la Localisation du coup la suit. AA 12 l.13 ; DPG 34 l.437
+        const suitLeCoup = !!pa.weapon?.critiqueChoisi && pa.result.critLocation === pa.result.location;
+        const declaree = { ...pa, localisationAuPalier: lieu, ...(suitLeCoup ? { result: { ...pa.result, critLocation: undefined } } : {}) };
+        set({ pendingAttack: { ...declaree, result: rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, attaquant, cible, declaree, hydrateAttackTR(pa.result.attackerDetail, cat), cat) } });
       },
       localisationDuCritique: (loc) => {
         const s = get();

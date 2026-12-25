@@ -19,6 +19,8 @@ import { surUnBancHorsTest, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { routeTriggeredTest, bandeTriggeredTest, runCombatFlow, jouerLesFinsDEffet } from './combat/triggeredTest';
 import { journaliser } from './combatLog';
+import { avecLaCible } from './cibleDesignee';
+import type { PorteurDuFlow } from './pendings';
 import { combatConditionCtx } from './combat/flowEval';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { pushCombatStep, runFlow } from './combatEffects';
@@ -37,7 +39,7 @@ import { makeRNG } from '../engine/dice';
 import { valeurAuxDes } from '../engine/formule';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { estOpDeLaBourseDuGroupe } from '../engine/faitsDOp';
+import { estOpDeLaBourseDuGroupe, estOpDePretDeTalent } from '../engine/faitsDOp';
 import { estOpDIntermede, type GameOp, type OpsCtx } from '../engine/ops';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {
@@ -100,6 +102,12 @@ const lignesDeJournal = (): number => get().journal.length;
 /** DR injecté à la résolution du jet, par issue — le MÊME pour la porte, le témoin et l'oracle. */
 const slDe = (issue: boolean): number => (issue ? 2 : -3);
 
+/** Un Talent se prête au nom de l'Activité qui porte le nœud (`preterUnTalent`). */
+const preteUnTalent = (n: Noeud): boolean => opsDesBranches(n.node).some(estOpDePretDeTalent);
+
+/** Le porteur d'un Flow de scène : le sujet, et l'Activité au nom de laquelle il prête un Talent. */
+const porteurDuNoeud = (n: Noeud): PorteurDuFlow => (preteUnTalent(n) ? { heroId: 'h3', activite: n.entryId as PorteurDuFlow['activite'] } : { heroId: 'h3' });
+
 /** ORACLE du contrat positif : la MÊME branche appliquée DIRECTEMENT sur le sujet par le marcheur
  *  d'ACTEUR, dans le MÊME décor et avec le MÊME `OpsCtx` que sa porte (`preparerPorte` — coque et
  *  station comprises). Il répond à la seule question qu'on ne peut pas lire dans la donnée :
@@ -118,7 +126,7 @@ function brancheInerteIci(n: Noeud, issue: boolean): boolean {
   try {
     const branche = (issue ? n.node.reussite : n.node.echec) ?? EMPTY_FLOW;
     const marge = issueDeMarge(drFixe(slDe(issue)));
-    if (porteDe(n) === 'scene') runFlow(get, set, branche, n.entryId, { heroId: 'h3' }, marge);
+    if (porteDe(n) === 'scene') runFlow(get, set, branche, n.entryId, porteurDuNoeud(n), marge);
     else runCombatFlow({ get, set, target: sujet, caster: sujet, label: n.entryId, opsCtx: { ...opsCtx, issue: marge } }, branche);
     tomberLesDes(get, poseLeMaximum);
   } catch (e) { leve = e; }
@@ -149,7 +157,8 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
  *  - il vit dans le `flow` d'une op `atExpiry` (`sousLeFlowDe`) → la porte des fins d'effet
  *    (`jouerLesFinsDEffet`), qui prime sur celle du consommable qui pose l'effet ;
  *  - il vit dans le `flow` d'une op `rachat` → la porte de qui se remet d'un effet porté (`jouerLeRachat`) ;
- *  - une de ses branches porte une durée tirée par la scène (`pendantJours`) → la porte du Flow de scène (`runFlow`) ;
+ *  - une de ses branches porte une durée tirée par la scène (`pendantJours`), ou prête un Talent au nom de son Activité
+ *    (`preterUnTalent`) → la porte du Flow de scène (`runFlow`) ;
  *  - il EST le Flow bu d'une possession (chemin `.consumable…`, hors greffe d'arme `onHitEffects` et hors effet
  *    déclenché qu'il pose, `effects[…]`) →
  *    la porte du consommable (`utiliserLObjet`, ou, sous un choix du buveur (`sousUnChoix`), son Flow joué de la
@@ -167,7 +176,7 @@ function porteDe(n: Noeud): Porte {
   if (ops.some((o) => o.op === 'fall' && 'table' in o.hauteur)) return 'bande';
   if (sousLeFlowDe(n, 'atExpiry')) return 'expiration';
   if (sousLeFlowDe(n, 'rachat')) return 'rachat';
-  if (aDureeDeScene(n.node.reussite) || aDureeDeScene(n.node.echec)) return 'scene';
+  if (aDureeDeScene(n.node.reussite) || aDureeDeScene(n.node.echec) || preteUnTalent(n)) return 'scene';
   if (/^\.consumable/.test(n.chemin) && !/onHitEffects|\.effects\[/.test(n.chemin)) return 'consommable';
   if (auLancerDuSort(n)) return 'lancer';
   return 'generale';
@@ -358,7 +367,7 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
       return { jouee: true, poses };
     }
     case 'scene': {
-      runFlow(get, set, n.node, n.entryId, { heroId: 'h3' });
+      runFlow(get, set, n.node, n.entryId, porteurDuNoeud(n));
       return { jouee: !!get().pendingTest, poses };
     }
     case 'consommable': {
@@ -411,6 +420,9 @@ function preparerNoeudDAmputation(n: Noeud, sujet: Combatant): Noeud {
 /** L'adhésion reçoit son établissement de la composition de l'Activité (`flowDeLActivite`) avant de passer à la porte. */
 const composerLAdhesion = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
   : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => (o.op === 'adherer' ? { ...o, etablissement: { lieu: { id: lieuDeTest('decor') }, etablissement: { id: etablissementDeTest('decor') } } } : o)) } })) as Noeud['node'] });
+
+/** La cible à désigner reçoit un lieu de la composition de l'Activité ou de l'offre (`avecLaCible`) avant de passer à la porte. */
+const designerLaCible = (n: Noeud): Noeud => ({ ...n, node: avecLaCible(n.node, { designee: { lieu: { id: lieuDeTest('decor') } }, nom: 'Décor' }) });
 
 /** Le Groupe adverse, que l'événement fige (`figerLEvenement`), est nommé avant de passer à la porte. HEPG 49 l.45 */
 const figerLeGroupeAdverse = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
@@ -475,7 +487,7 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
       for (const issue of [true, false]) {
         const site = `${brut.fichier} ${brut.entryId}${brut.chemin} [${issue ? 'reussite' : 'echec'}]`;
         try {
-          const n = noeudDeLaPrise(figerLeGroupeAdverse(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' })))));
+          const n = noeudDeLaPrise(figerLeGroupeAdverse(designerLaCible(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }))))));
           const reel = jouerUnSite(n, issue);
           if (!reel.jouee) { gatesFermees.push(site); continue; }
           ouvertsParFichier.set(n.fichier, (ouvertsParFichier.get(n.fichier) ?? 0) + 1);

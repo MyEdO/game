@@ -160,6 +160,7 @@ import {
   composeAttack,
   frozenDifficulty,
   hydrateAttackTR,
+  viseLaCible,
   type DifficultyShown,
   defenseValue,
   enJet,
@@ -1478,7 +1479,8 @@ import {
 } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
-import { effetsAgissants } from '../engine/suspension';
+import { avecSesAcquis, effetsAgissants, sansSesAcquis } from '../engine/suspension';
+import { armeDeLaManoeuvre, localisationAuPalier, manoeuvresAccordees } from '../engine/manoeuvreDuCoup';
 import { chancesDuJet, conditionsTenues, inversionsDeLIncantation, modulationDuJet, partieDuPorteur, soldeAttendu } from './soldeDuJet';
 
 /** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
@@ -1511,21 +1513,44 @@ export function attackWeaponOf(resolveTrapping: TrappingResolver, scene: Scene |
   const auDe: Weapon = pa.deImpose === undefined ? arme : { ...arme, critiqueChoisi: true };
   const enMain: Weapon = pa.dualSecond ? enSecondeMain(auDe) : pa.dualMode ? { ...auDe, desDeuxArmes: true } : auDe;
   // DPG 21 l.203
-  return pa.tourbillon && !enMain.sansCritique ? { ...enMain, sansCritique: true } : enMain;
+  if (pa.tourbillon && !enMain.sansCritique) return { ...enMain, sansCritique: true };
+  // AA 12 l.7-30
+  return pa.manoeuvre ? armeDeLaManoeuvre(enMain, garanti(entreeDe('maneuvers', pa.manoeuvre, cat), pa.manoeuvre, 'manœuvre déclarée')) : enMain;
 }
 
-/** Le prix en Points de Chance du tourbillon que la Melee Attack en attente (`pendingAttack`) offre à son attaquant,
- *  `undefined` hors de son Action, sans la capacité ou sans la Chance qu'il coûte. DPG 21 l.203 */
-export function tourbillonOffert(s: Jeu & Partial<CatalogueDeLaPartie>): number | undefined {
+/** L'attaque en attente (`pendingAttack`) qu'un combattant porte à l'arme tenue sur son Action, `undefined` pour une gratuite,
+ *  un balayage, une 2ᵉ frappe ou une interruption. */
+function attaqueDeLAction(s: Jeu & Partial<CatalogueDeLaPartie>): { attaquant: Combatant; cible: Combatant; arme: Weapon; cat: Catalogue } | undefined {
   const { pendingAttack: pa, battle } = s;
   const attaquant = pa && battle ? inBattleId(battle, pa.attackerId) : undefined;
   const cible = pa && battle ? inBattleId(battle, pa.targetId) : undefined;
   if (!pa || !battle || !attaquant || !cible || pa.freeManeuverId || pa.cleave || pa.dualSecond || pa.interrupt) return undefined;
   const cat = catalogueDu(s);
-  const prix = prixDuTourbillon(attaquant, cat);
-  if (prix === undefined || !peutDepenserLaChance(attaquant, prix, cat)) return undefined;
-  return attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat).type === 'melee' ? prix : undefined;
+  return { attaquant, cible, arme: attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat), cat };
 }
+
+/** Le prix en Points de Chance du tourbillon que la Melee Attack en attente (`pendingAttack`) offre à son attaquant,
+ *  `undefined` hors de son Action, sans la capacité ou sans la Chance qu'il coûte. DPG 21 l.203 */
+export function tourbillonOffert(s: Jeu & Partial<CatalogueDeLaPartie>): number | undefined {
+  const coup = attaqueDeLAction(s);
+  if (!coup || coup.arme.type !== 'melee') return undefined;
+  const prix = prixDuTourbillon(coup.attaquant, coup.cat);
+  return prix !== undefined && peutDepenserLaChance(coup.attaquant, prix, coup.cat) ? prix : undefined;
+}
+
+/** La manœuvre que l'attaque en attente offre à son attaquant de déclarer, et l'effet qu'elle usera (`manoeuvresAccordees`) :
+ *  à la portée de son arme, contre l'adversaire qu'il vise ou contre qui il était Engagé au Round passé. AA 12 l.9, l.28 */
+export function manoeuvreOfferte(s: Jeu & Partial<CatalogueDeLaPartie>): ReturnType<typeof manoeuvresAccordees>[number] | undefined {
+  const coup = attaqueDeLAction(s);
+  if (!coup) return undefined;
+  const { attaquant, cible, arme, cat } = coup;
+  const ouverte = { visee: viseLaCible(attaquant, cible), engagement: !!attaquant.engagesDuRoundPasse?.includes(cible.id) };
+  return manoeuvresAccordees(attaquant, cat).find(({ def }) => def.ciblage === arme.type && def.surLAttaque && ouverte[def.surLAttaque.apres]);
+}
+
+/** L'attaquant de `pa` choisit-il la Localisation de sa touche sur `victime` (`localisationAuPalier`) ? AA 12 l.13 */
+export const localisationAuPalierOuverte = (pa: PendingAttack, victime: Combatant): boolean =>
+  !!pa.result?.hit && !!pa.weapon && !isInanimate(victime) && localisationAuPalier(pa.weapon, pa.result.attackerDetail?.sl ?? 0);
 
 /** L'arme `w` de la 2ᵉ frappe du Maniement de deux armes, dans la main secondaire. LDB 10 l.765-773 ; DPG 34 l.45 */
 export const enSecondeMain = (w: Weapon): Weapon => ({ ...w, hand: 'secondaire', desDeuxArmes: true });
@@ -1535,6 +1560,12 @@ export const enSecondeMain = (w: Weapon): Weapon => ({ ...w, hand: 'secondaire',
  *  LDB 14 l.116 ; LDB 18 l.53 */
 export function victimeDuCoup(battle: BattleState, target: Combatant, pa: PendingAttack): Combatant {
   return pa.victimId ? inBattleId(battle, pa.victimId) ?? target : target;
+}
+
+/** L'attaque en attente laisse-t-elle à son attaquant la Localisation de sa touche (`localisationAuPalierOuverte`) ? AA 12 l.13 */
+export function localisationAuPalierEnAttente({ battle, pendingAttack: pa }: Pick<Jeu, 'battle' | 'pendingAttack'>): boolean {
+  const cible = pa && inBattleId(battle, pa.targetId);
+  return !!battle && !!cible && localisationAuPalierOuverte(pa, victimeDuCoup(battle, cible, pa));
 }
 
 /** Arme de l'attaque gratuite de créature `maneuverId` de `attacker` : celle du jet piloté
@@ -5460,6 +5491,8 @@ function appliquerLaTouche(
   // Effet déclenché « après résolution de l'attaque » (touche OU raté) — dispatcher générique via le bus.
   // Point d'émission = fin de résolution d'attaque (LDB 14, Test de combat résolu). Inerte sans donnée.
   emitCombatEvent('onAttackResolved', { get, set, battle, self: attacker, weapon, res, ...(objetDuCoup ? { objet: objetDuCoup } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}), sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, ...(maladroit ? { maladresse: true } : {}) } });
+  // AA 12 l.30
+  if (res.advantageTo === 'defenseur') emitCombatEvent('onAttaquePerdue', { get, set, battle, self: attacker, weapon, res, ...(objetDuCoup ? { objet: objetDuCoup } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}), sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, ...(maladroit ? { maladresse: true } : {}) } });
   // Le visé réagit à l'attaque, touché ou non, l'attaquant en `victim`, les faits de son arme à plat. LDB 48 l.134
   emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue) } });
   // Une passe d'armes porte deux Tests : l'attaque de l'ATTAQUANT et la défense du DÉFENSEUR, chacun jouant sa propre
@@ -6795,7 +6828,7 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
   const { env } = attackEnv(get, attacker, target, weapon);
   const { dmgProxy } = pa.result;
   const base = {
-    attackerId: attacker.id, defenderId: target.id, weapon, location: pa.location, ...jetFige(pa.result.attackerDetail!, get().catalogue), def: null, result: null,
+    attackerId: attacker.id, defenderId: target.id, weapon, location: pa.localisationAuPalier ?? pa.location, ...jetFige(pa.result.attackerDetail!, get().catalogue), def: null, result: null,
     env, withhold: pa.withhold, defenseEnv: pa.defenseEnv,
     ...(dmgProxy ? { dmgProxy } : {}),
     ...(pa.result.critLocation ? { critLocation: pa.result.critLocation } : {}),
@@ -7714,19 +7747,20 @@ export function creatureAttackKind(weapon: { attackKind?: string }): string | un
   return weapon.attackKind;
 }
 
-/** Effets onHit AUTHORÉS (`maneuver.effects`) de la manœuvre `maneuverId` d'une attaque gratuite de mêlée, sur
- *  une touche non ignorée (`toucheNonIgnoree`) : la condition que pose le livre est une Condition de l'effet
+/** Effets AUTHORÉS (`maneuver.effects`) de la manœuvre `maneuverId` d'une attaque gratuite de mêlée ou d'un coup qui la
+ *  déclare (`surLAttaque`), `onHit` sur une touche non ignorée (`toucheNonIgnoree`), `onAttaquePerdue` sur un Test opposé perdu : la condition que pose le livre est une Condition de l'effet
  *  (`woundsDealt` ← `res.woundsLost`), jamais une sortie de cette fonction. LDB 85 l.47 ; LDB 85 l.405 ;
- *  LDB 85 l.98 */
+ *  LDB 85 l.98 ; AA 12 l.30 */
 export function applyFreeAttackEffects(get: Get, set: SetFn, attacker: Combatant, target: Combatant, maneuverId: string, res: AttackResult): void {
-  if (!toucheNonIgnoree(res)) return;
+  const trigger = toucheNonIgnoree(res) ? 'onHit' : res.advantageTo === 'defenseur' ? 'onAttaquePerdue' : undefined;
+  if (!trigger) return;
   // (Constricteur = `effects` onHit du trait, appliqué par le `fireTriggers('onHit')` d'`applyAttackResult`
   //  — atteint aussi les attaques gratuites.)
   // SCOPED à cette manœuvre (≠ l'onHit générique des traits/atouts), via le MÊME exécuteur de Flow.
   const cat = get().catalogue;
-  const def = attaqueNaturelle(traitsPortes(attacker, cat), maneuverId, cat)?.def;
+  const def = attaqueNaturelle(traitsPortes(attacker, cat), maneuverId, cat)?.def ?? entreeDe('maneuvers', maneuverId, cat);
   const mEffects = def ? maneuverEffects(def) : [];
-  if (def && mEffects.length) applyTriggeredEffects(get, attacker, mEffects, 'onHit', { victim: target, woundsDealt: res.woundsLost, attackKind: def.kind, set }).forEach((e) => get().ecrireAuJournal(e));
+  if (def && mEffects.length) applyTriggeredEffects(get, attacker, mEffects, trigger, { victim: target, woundsDealt: res.woundsLost, attackKind: def.kind, set }).forEach((e) => get().ecrireAuJournal(e));
   // (Vampirique = `effects` onHit du trait `vampirique`, gaté par la Condition Flow `attackKind: 'morsure'` →
   //  Vol de vie ; appliqué par le `fireTriggers('onHit')` d'`applyAttackResult` — atteint aussi les attaques gratuites.)
   // (Venin = `effects` du trait `Venin`, appliqué par le `fireTriggers('onHit')` d'`applyAttackResult`.)
@@ -8481,8 +8515,11 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
   const weapon = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue);
   applyIncomingMeleeAdvantage(get, attacker, target, weapon); // +1 Avantage si cible Sonnée (LDB 16 l.125), avant le jet
   const prix = pa.tourbillon ? tourbillonOffert(get()) : undefined;
+  const octroi = pa.manoeuvre ? manoeuvreOfferte(get()) : undefined;
+  if (weapon.manoeuvre?.acquisAdversesSuspendus) target.activeEffects = sansSesAcquis(target, weapon.manoeuvre).activeEffects; // AA 12 l.30
   const r = resolveAttack(get, attacker, target, weapon, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(get()) : undefined, undefined, attaqueGratuite(get(), attacker, pa), pa.emplacement); // LDB 14 l.183 ; LDB 18 l.30 ; AA 07 l.59 ; CRB 021 l.262
   if (!r) {
+    target.activeEffects = avecSesAcquis(target).activeEffects;
     if (controlsCombatant(get(), attacker)) refuserGeste(get, set, refusDuJetNul(get, attacker, target, weapon, pa.tirImmobile));
     sortirDeLHote(get, set, { pendingAttack: null }, () => {});
     return;
@@ -8492,6 +8529,12 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
   // DPG 21 l.203
   const depense = prix === undefined ? null : varierLaReserve(attacker, 'fortune', -prix);
   if (depense) journaliser(get, set, [entreeDeFait(attacker, depense)], 'information', { actorId: attacker.id });
+  // AA 12 l.9, l.28
+  if (octroi) {
+    const sortie: Applique = [];
+    const usees = removeActiveEffects(attacker, (e) => e === octroi.effet, sortie, get().catalogue);
+    journaliser(get, set, [...usees.map((e) => finDEffet(attacker, e)), ...sortie], 'information', { actorId: attacker.id });
+  }
   // Contexte du jet FIGÉ sur le pending (#1153) : l'OBJET arme réellement tiré, la distance et les
   // lignes de contexte de la défense (`defenseEnv`). Toutes les influences de la ligne résolue (Chance, Relancer, dé choisi,
   // Résilience) re-dérivent AVEC eux, sans repasser par le choix d'arme (`pickAttackWeaponList`),

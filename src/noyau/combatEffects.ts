@@ -1,4 +1,5 @@
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
+import { cleDeLaCible } from '../engine/cibleDesignee';
 import { avecSigne } from '../lib/avecSigne';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { IconId } from '../data/schemas/icons';
@@ -1923,9 +1924,10 @@ function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, nu
   if (serie) ouvrirLeNombreDAttaquesSubies(env.set, serie, { heros: targets[0] });
 }
 
-/** Le contexte d'ops d'une feuille jouée par le marcheur de scène. */
-const baseDeLaFeuille = (env: EffectEnv): Pick<OpsCtx, 'issue' | 'label' | 'objet'> & { auteurId: null } =>
-  ({ issue: env.issue, auteurId: null, label: env.label, ...(env.objet !== undefined ? { objet: env.objet.uid } : {}) });
+/** Le contexte d'ops d'une feuille jouée par le marcheur de scène ; celle d'une Activité d'interlude en porte le nom et la source. */
+const baseDeLaFeuille = (env: EffectEnv): Pick<OpsCtx, 'issue' | 'label' | 'objet' | 'source'> & { auteurId: null } =>
+  ({ issue: env.issue, auteurId: null, ...(env.activite === undefined ? { label: env.label }
+    : { label: garanti(activityById(env.activite, env.get().catalogue), env.activite, 'Activité du Flow').label, source: { kind: 'activite', id: env.activite } }), ...(env.objet !== undefined ? { objet: env.objet.uid } : {}) });
 
 /** Les ops de `feuille` sur chaque cible de `cibles` (`applyLeafOps`), dans leur ordre ; celle dont un dé part à la porte se
  *  dit à la résolution de ce dé. #1508 */
@@ -3362,7 +3364,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Narration', label: libelleEffet('setFlag'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'setFlag', flag: '', value: true }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => ecrireLeDrapeau(env.get, env.set, env.porteurId, e.flag, e.value ?? true),
+    apply: (e, env) => ecrireLeDrapeau(env.get, env.set, env.porteurId, e.cible ? `${e.flag}:${cleDeLaCible(e.cible.designee)}` : e.flag, e.value ?? true),
   },
   // États de campagne (#2539, registre `narratif.etats`) : forme et valeur contrôlées au chargement.
   poserEtat: {
