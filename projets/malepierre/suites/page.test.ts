@@ -11,6 +11,7 @@ import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
 import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { choisirLeTheme } from '../../../hotes/pions/page';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
@@ -66,6 +67,17 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
       expect(p.$('.fonder button')!.dataset.id).toBe(`choisir/${id}`);
     }
     expect(p.$('[data-geste="commencer"]'), 'rien ne commence sans faction').toBeNull();
+  }, 60_000);
+
+  it('elle s’ouvre sous le thème « Malepierre » ; celui que le joueur a gardé l’emporte (MyEdO/game#7875)', () => {
+    const pose = () => { ouvrirLaPage(); return document.documentElement.dataset.themeDuKit; };
+    try {
+      expect(pose()).toBe('malepierre');
+      choisirLeTheme('clair');
+      expect(pose()).toBe('clair');
+    } finally {
+      localStorage.clear();
+    }
   }, 60_000);
 
   it('une faction choisie, puis une autre : la bande se fonde au départ de la seconde ; un membre engagé, le choix se refuse', () => {

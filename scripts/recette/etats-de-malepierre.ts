@@ -87,7 +87,7 @@ page.dataset.theme = 'gestion';
 page.classList.add('page-de-campagne');
 page.innerHTML = '<section class="joueur-de-campagne"><div class="vue"></div></section>';
 const vue = page.querySelector<HTMLElement>('.vue')!;
-const poser = installerLaPage();
+const poser = installerLaPage('malepierre');
 const dessins = dessinsDeLaPage(etat);
 const decor = dessins.paysage(['ruine-corrompue']);
 const ECRANS = { faction, bande, table };

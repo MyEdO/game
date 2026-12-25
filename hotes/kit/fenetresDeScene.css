@@ -2,24 +2,26 @@
    Une feuille de nuit sous son auvent rayé, les titres peints, ce qui est choisi en bande rouge pleine, l'or à ce qui
    compte. Posée à la section où se joue l'histoire (`.en-scene`), dont les fenêtres sont celles du kit. */
 @media screen {
-  [data-theme-du-kit] .en-scene {
+  [data-theme-du-kit]:where(:not([data-theme-du-kit="malepierre"])) .en-scene {
     --papier: #0b181c; --feuille: #13252b; --page-unie: #0b181c; --accent: #c23b2a; --accent-ecrit: #e9b757; --sur-accent: #fff4e6;
     --encre-vive: #f1e9d8; --encre-pale: #b9bfb4; --ligne: #ffffff1c; --ligne-vive: #ffffff4d; --foyer: #e9b757; --bonne: #9fd08a; --mauvaise: #ffb9a6; --trait-flottant: #ffffff2e;
     --auvent: repeating-linear-gradient(115deg, var(--accent) 0 15px, #efe3c8 15px 30px);
     color-scheme: dark;
   }
+  [data-theme-du-kit="malepierre"] .en-scene { --auvent: var(--gs-veine); }
   [data-theme-du-kit] .en-scene :is(.ecran-plein, .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran))) { background: none; }
   [data-theme-du-kit] .en-scene .decor-d-ecran { display: none; }
   /* l'écran qui a sa surface la rend au lieu */
   [data-theme-du-kit] .en-scene .ecran-a-surface.lieu-ouvert { z-index: 20; background: none; }
   [data-theme-du-kit] .en-scene .ecran-a-surface.lieu-ouvert > .surface-de-l-ecran { display: none; }
   /* en voyage : la carte reste en vue sous ce qui s'y joue, qui tient le bas de l'écran */
-  [data-theme-du-kit] .en-scene.joueur-de-campagne:has(> .carte-du-tour:not([hidden])) > .vue:not(:empty) { background: linear-gradient(#0a161a00 34%, #0a161ab3 72%); }
+  [data-theme-du-kit] .en-scene.joueur-de-campagne:has(> .carte-du-tour:not([hidden])) > .vue:not(:empty) { background: linear-gradient(rgba(var(--gs-fond), 0) 34%, rgba(var(--gs-fond), .702) 72%); }
   [data-theme-du-kit] .en-scene:has(> .carte-du-tour:not([hidden])):has(> .vue:not(:empty)) .ecran-de-la-carte :is(.mini-carte, .ronds-du-zoom, .ronds-de-la-carte, .socle-compagnie) { visibility: hidden; }
   [data-theme-du-kit] .en-scene:has(> .vue:not(:empty)) .ecran-de-la-carte .fond-de-carte { transform: translateY(-16vh); }
   /* le cadre : la feuille et son auvent */
-  [data-theme-du-kit] .en-scene .cadre { border-radius: 0; background: rgba(10, 22, 26, .93); box-shadow: 0 12px 34px #0008; }
+  [data-theme-du-kit] .en-scene .cadre { border-radius: 0; background: rgba(var(--gs-fond), .93); box-shadow: 0 12px 34px #0008; }
   [data-theme-du-kit] .en-scene .cadre:not(.de-titre, .cadre .cadre)::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 5px; background: var(--auvent); pointer-events: none; }
+  [data-theme-du-kit="malepierre"] .en-scene .cadre:not(.de-titre, .cadre .cadre)::before { top: -9px; height: 18px; }
   [data-theme-du-kit] .en-scene .cadre > .fond:is(.bois, .parchemin) { background: none; }
   [data-theme-du-kit] .en-scene .cadre.de-titre { background: none; box-shadow: none; }
   [data-theme-du-kit] .en-scene .cadre.de-titre .cartouche { display: block; }
@@ -35,9 +37,9 @@
   [data-theme-du-kit] .en-scene .filet { display: none; }
   /* ce qui se presse : une ligne qui s'allume, rouge pleine quand elle est choisie ou que tout y mène */
   [data-theme-du-kit] .en-scene .plaque { border-radius: 0; background: #ffffff0d; box-shadow: none; }
-  [data-theme-du-kit] .en-scene .plaque:is(.survol, :hover:enabled) { background: #c23b2a80; box-shadow: none; }
+  [data-theme-du-kit] .en-scene .plaque:is(.survol, :hover:enabled) { background: var(--gs-survol); box-shadow: none; }
   [data-theme-du-kit] .en-scene .plaque:is(.armee, [aria-pressed="true"]) { background: var(--accent); }
-  [data-theme-du-kit] .en-scene .plaque:is(.armee, [aria-pressed="true"]):is(.survol, :hover:enabled) { background: #d64b38; }
+  [data-theme-du-kit] .en-scene .plaque:is(.armee, [aria-pressed="true"]):is(.survol, :hover:enabled) { background: var(--gs-arme-survol); }
   [data-theme-du-kit] .en-scene .plaque:is(.fermee, .armee.fermee) { background: #ffffff08; box-shadow: none; }
   [data-theme-du-kit] .en-scene .plaque.appel > div { font: 500 25px/30px "Grenze Gotisch", serif; }
   [data-theme-du-kit] .en-scene .ruban { border-radius: 0; }
@@ -47,9 +49,9 @@
   [data-theme-du-kit] .en-scene #jet > .ruban { top: -50px; padding: 0; font-size: 36px !important; line-height: 42px !important; text-shadow: 0 1px 10px #000c; }
   [data-theme-du-kit] .en-scene :is(.etiquette, .etiquette.or, .etiquette.cire, .etiquette.fer) { border-radius: 0; }
   [data-theme-du-kit] .en-scene .ligne-de-liste.choisie { border-radius: 0; background: var(--accent); box-shadow: none; }
-  [data-theme-du-kit] .en-scene :is(.bouton-rond, .medaillon) { border-radius: 3px; background: rgba(10, 22, 26, .86); box-shadow: inset 0 0 0 1px var(--ligne-vive); }
+  [data-theme-du-kit] .en-scene :is(.bouton-rond, .medaillon) { border-radius: 3px; background: rgba(var(--gs-fond), .86); box-shadow: inset 0 0 0 1px var(--ligne-vive); }
   [data-theme-du-kit] .en-scene .bouton-rond.arme { background: var(--accent); }
-  [data-theme-du-kit] .en-scene .bouton-rond:is(.survol, :hover:not(.ferme)) { background: var(--encre-vive); color: #0c1a1e; }
+  [data-theme-du-kit] .en-scene .bouton-rond:is(.survol, :hover:not(.ferme)) { background: var(--encre-vive); color: var(--gs-nuit); }
   [data-theme-du-kit] .en-scene :is(.vignette, .arme, .case, .set, .chose-ouverte, .bloc, .lu, .armure .table) { border-radius: 0; border: 0; background: #ffffff0a; box-shadow: none; }
   [data-theme-du-kit] .en-scene .chose-ouverte.sans { background: none; }
   [data-theme-du-kit] .en-scene .disque { border-radius: 3px; background: none; box-shadow: inset 0 0 0 1px var(--ligne-vive); }
@@ -108,7 +110,7 @@
     [data-theme-du-kit] .en-scene #bandeau { left: 372px !important; top: 640px !important; height: 70px !important; background: none; box-shadow: none; }
     [data-theme-du-kit] .en-scene #bandeau::before { display: none; }
     /* la carte : le plan seul, son titre peint, ses gestes ; le reste se demande */
-    [data-theme-du-kit] .en-scene .ecran-de-la-carte .hud::before { content: ""; position: fixed; left: -90px; top: -90px; width: 620px; height: 300px; background: radial-gradient(closest-side, #0a161ae6, #0a161aa0 55%, transparent); pointer-events: none; }
+    [data-theme-du-kit] .en-scene .ecran-de-la-carte .hud::before { content: ""; position: fixed; left: -90px; top: -90px; width: 620px; height: 300px; background: radial-gradient(closest-side, rgba(var(--gs-fond), .902), rgba(var(--gs-fond), .6275) 55%, transparent); pointer-events: none; }
     [data-theme-du-kit] .en-scene :is(.mini-carte, .socle-compagnie:has(> .fond > .vide)) { display: none; }
   }
 }
