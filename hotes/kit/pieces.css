@@ -214,7 +214,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
   .ligne-de-liste:has(>.pas.clous)>.n{flex:1 1 calc(100% - 48px)}
   .ligne-de-liste:has(>.champ)>.n{flex:1 1 calc(100% - 60px);max-width:100%}
   .ligne-de-liste:has(>:is(.pas.clous,.champ))>.n:first-child{flex-basis:100%}
-  .ligne-de-liste:has(>:is(.pas.clous,.champ))>:is(.n+:not(.pas:empty),.n+.pas:empty+*,.liste-a-choisir+.champ){margin-left:auto}
+  .ligne-de-liste:has(>:is(.n,.liste-a-choisir)):has(>:is(.pas.clous,.champ)){justify-content:flex-end}
   .ligne-de-liste.ligne-de-liste:has(>.champ)>.liste-a-choisir{flex:1 1 calc(100% - 160px)}
   .panneau-de-pieces .ligne-de-liste:has(>.etiquette.compte:last-child){flex-wrap:wrap;row-gap:2px;height:auto;min-height:28px;padding-block:3px}
   .panneau-de-pieces .ligne-de-liste:has(>.etiquette.compte:last-child)>.n{flex:1 0 auto;max-width:100%}

@@ -127,9 +127,9 @@ describe('l’armement de série (DPG 29 l.40, l.52-56)', () => {
   });
 
   it('la fiche du Codex la montre, son bord et ses munitions', () => {
-    const rangees = (id: string) => codexLookupById('vehicles', id, BIBLIOTHEQUE, catalogueDuProcessus())!.sections!.find((s) => s.title === 'Armement')?.rows;
+    const rangees = (id: string) => codexLookupById('vehicles', id, BIBLIOTHEQUE, catalogueDuProcessus())!.sections!.find((s) => s.title === 'Artillerie de série')?.rows;
     expect(rangees('gyrocoptere')).toEqual([BOMBES, VAPEUR].map((id) => expect.objectContaining({ t: 'ref', category: 'siegeEngines', id })));
-    expect(rangees('dirigeable-petit')!.map((r) => 'badge' in r && r.badge)).toEqual(Array(2).fill(expect.stringMatching(/^Proue.*10 /)));
+    expect(rangees('dirigeable-petit')).toEqual([expect.objectContaining({ show: expect.stringMatching(/^2 × /), badge: expect.stringMatching(/^Proue.*10 /) })]);
     expect(rangees('ballon-de-guerre')).toBeUndefined();
   });
 });

@@ -485,6 +485,168 @@
       "note": "ch.13 « Navigation maritime » — ORIENTATION, un Test par jour (l.311)."
     }
   },
+  "zones": [
+    {
+      "id": "iles-changeantes",
+      "label": "Îles changeantes",
+      "ports": [
+        "tor-koruali",
+        "tor-yvresse",
+        "lothern"
+      ],
+      "largeur": 200,
+      "modificateurs": [
+        {
+          "id": "sans-seconde-vue",
+          "label": "Sans Seconde vue",
+          "dr": -2,
+          "si": {
+            "kind": "not",
+            "of": {
+              "kind": "talent",
+              "id": "seconde-vue"
+            }
+          }
+        },
+        {
+          "id": "carte-magique",
+          "label": "Carte marine magique",
+          "dr": 2,
+          "si": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "carte-marine-magique"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "talent",
+                "id": "lire-ecrire"
+              },
+              {
+                "kind": "skill",
+                "id": "langue",
+                "spec": "eltharin"
+              }
+            ]
+          },
+          "prealable": {
+            "test": {
+              "skill": {
+                "id": "savoir",
+                "spec": "magie"
+              },
+              "difficulty": "complexe"
+            },
+            "second": {
+              "id": "orientation"
+            }
+          }
+        },
+        {
+          "id": "eclat-de-voie",
+          "label": "Éclat de voie",
+          "dr": 1,
+          "si": {
+            "kind": "hasItem",
+            "objet": {
+              "id": "eclat-de-voie"
+            }
+          }
+        }
+      ],
+      "reperes": [
+        {
+          "min": 4,
+          "max": null,
+          "label": "Un vent mystérieux se lève",
+          "issue": {
+            "outcome": "avance",
+            "diviseur": 7
+          },
+          "source": {
+            "book": "sea-wardens-of-cothique",
+            "page": 6,
+            "note": "SWC 02 l.63-67"
+          }
+        },
+        {
+          "min": 0,
+          "max": 3,
+          "label": "Le passage est tenu",
+          "issue": {
+            "outcome": "traverse"
+          },
+          "source": {
+            "book": "sea-wardens-of-cothique",
+            "page": 6,
+            "note": "SWC 02 l.63-67"
+          }
+        },
+        {
+          "min": -1,
+          "max": -1,
+          "label": "Le navire est immobilisé",
+          "issue": {
+            "outcome": "attente",
+            "heures": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            }
+          },
+          "source": {
+            "book": "sea-wardens-of-cothique",
+            "page": 6,
+            "note": "SWC 02 l.63-67"
+          }
+        },
+        {
+          "min": -4,
+          "max": -2,
+          "label": "Le navire ressort de la zone, égaré",
+          "issue": {
+            "outcome": "derive",
+            "milles": {
+              "dice": {
+                "n": 1,
+                "sides": 100,
+                "plus": 100
+              }
+            }
+          },
+          "source": {
+            "book": "sea-wardens-of-cothique",
+            "page": 6,
+            "note": "SWC 02 l.63-67"
+          }
+        },
+        {
+          "min": null,
+          "max": -5,
+          "label": "Le navire ressort par où il est entré",
+          "issue": {
+            "outcome": "demi-tour"
+          },
+          "source": {
+            "book": "sea-wardens-of-cothique",
+            "page": 6,
+            "note": "SWC 02 l.63-67"
+          }
+        }
+      ],
+      "source": {
+        "book": "sea-wardens-of-cothique",
+        "page": 6,
+        "note": "SWC 02 l.35-67"
+      },
+      "maison": "Le livre ne chiffre ni la largeur des Îles ni l’arrivée anticipée : la zone couvre les 200 derniers milles avant un port d’Ulthuan, à l’aller comme au départ ; à +4 DR, le trajet restant est divisé par sept, une semaine de mer devenant une journée. L’attente se retranche de la Progression du jour, et le navire égaré ressort du côté du large, sa route allongée de l’écart (SWC 02 l.63-67). La carte se lit au premier Test de chaque journée (SWC 02 l.43)."
+    }
+  ],
   "phares": {
     "voirLaLumiere": [
       {

@@ -1,4 +1,4 @@
-/** Une op rejouée chaque Round ne lit que le DR d'Incantation ; une traversée, une expiration, un filtre de cibles et une zone de scène n'en lisent aucun. VDM 10 l.518 ; LDB 46 l.101 ; #6277 */
+/** Une op rejouée chaque Round ne lit que le DR d'Incantation ; une traversée aussi ; une expiration, un filtre de cibles et une zone de scène n'en lisent aucun. VDM 10 l.518 ; LDB 46 l.101 ; #6277 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue } from '../catalogue/references';
@@ -14,17 +14,17 @@ const feuille = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'tar
 const aLExpiration = (flow: object) => ({ op: 'atExpiry', flow });
 const sousUnTest = (op: object) => ({ kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: feuille(op) });
 const TEST_IMBRIQUE = aLExpiration(sousUnTest(blesse(1, PAR_DR)));
-/** Un Flow porté par l'effet, que son déclencheur joue sans le DR du lancer. */
+/** Un Flow que l'effet porte avec le DR d'Incantation. VDM 10 l.518 */
 const declenche = (flow: object) => ({ op: 'effetsDeclenches', effects: [{ trigger: 'onTurnEnd', on: 'soi', flow }] });
 const PALIER = { kind: 'slThreshold', op: '>=', value: 2 };
 const PORTEURS = [
   ['perRound', 'target', (op: object) => ({ op: 'perRound', ops: [op] })],
-  ['zone.perRound', 'caster', (op: object) => ({ op: 'zone', shape: 'disc', perRound: [op] })],
+  ['zone.perRound', 'caster', (op: object) => ({ op: 'zone', shape: 'disc', perRound: feuille(op) })],
 ] as const;
 
 const document = (on: string, op: object, champs: object = {}) => [{
   id: ID, type: 'spells', label: 'S', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null,
-  duration: { kind: 'rounds', value: 2 }, desc: 'Prose de test.', source: { book: 'livre-de-base', page: 1 },
+  duration: { kind: 'rounds', value: 2 }, desc: 'Prose de test.', source: { book: 'guide-frenchy', page: 1 },
   effects: { kind: 'effet', effet: { type: 'ops', on, ops: [op] } }, ...champs,
 }];
 const juger = (on: string, op: object, champs?: object) => validateDataset('spells.json', document(on, op, champs), catalogueDuProcessus());
@@ -41,8 +41,15 @@ describe.each(PORTEURS)('sous « %s » d’un Sort', (_nom, on, porter) => {
     expect(rapport(op)).toContain(`écrire « ${correction} »`);
   });
 
-  it.each([['option', OPTION], ['incantation', INCANTATION]])('refuse « de: %s » dans un Flow porté, un Test l’y précédât-il', (_de, perSL) => {
-    for (const op of [declenche(sousUnTest(blesse(1, perSL))), declenche(feuille(blesse(1, perSL)))]) expect(rapport(op)).toContain('écrire une valeur fixe');
+  it.each([['option', OPTION], ['incantation', INCANTATION]])('refuse « de: %s » à l’expiration, un Test l’y précédât-il', (_de, perSL) => {
+    for (const op of [aLExpiration(sousUnTest(blesse(1, perSL))), aLExpiration(feuille(blesse(1, perSL)))]) expect(rapport(op)).toContain('écrire une valeur fixe');
+  });
+
+  it('un Flow déclenché lit le DR de l’Incantation, jamais celui de l’option', () => {
+    for (const porter of [(op: object) => declenche(feuille(op)), (op: object) => declenche(sousUnTest(op))]) {
+      expect(rapport(porter(blesse(1, INCANTATION)))).toBeNull();
+      expect(rapport(porter(blesse(1, OPTION)))).toContain('écrire « de: incantation »');
+    }
   });
 
   it.each([
@@ -64,8 +71,8 @@ describe('à l’expiration et à la traversée d’un Sort', () => {
   it.each([
     ['atExpiry, hors d’un Test', 'target', (perSL: object) => aLExpiration(feuille(blesse(1, perSL))), [PAR_DR, INCANTATION, OPTION], []],
     ['atExpiry, sous un Test', 'target', (perSL: object) => aLExpiration(sousUnTest(blesse(1, perSL))), [INCANTATION, OPTION], [PAR_DR]],
-    ['onCross', 'caster', (perSL: object) => traversee(blesse(1, perSL)), [PAR_DR, INCANTATION, OPTION], []],
-    ['onCross sous crossTest', 'caster', (perSL: object) => traversee(blesse(1, perSL), CROSS_TEST), [INCANTATION, OPTION], [PAR_DR]],
+    ['onCross', 'caster', (perSL: object) => traversee(blesse(1, perSL)), [PAR_DR, OPTION], [INCANTATION]],
+    ['onCross sous crossTest', 'caster', (perSL: object) => traversee(blesse(1, perSL), CROSS_TEST), [OPTION], [PAR_DR, INCANTATION]],
   ] as const)('%s ne lit que le DR d’un Test', (_cas, on, porter, refuses, admis) => {
     for (const perSL of refuses) expect(juger(on, porter(perSL))).toContain('aucun Test ne donne ce DR ici');
     for (const perSL of admis) expect(juger(on, porter(perSL))).toBeNull();
@@ -86,8 +93,8 @@ describe('à l’expiration et à la traversée d’un Sort', () => {
 
 it.each([
   ['perSL', 'target', (every: number) => blesse(1, { every, amount: 1 })],
-  ['lengthPerSL', 'caster', (every: number) => ({ op: 'zone', shape: 'wall', lengthMeters: 2, lengthPerSL: { every, metersFormula: 2 } })],
-  ['castWard.perSL', 'target', (every: number) => ({ op: 'castWard', radius: 4, mod: -20, perSL: { every, radiusFormula: 4 } })],
+  ['lengthPerSL', 'caster', (every: number) => ({ op: 'zone', shape: 'wall', lengthMeters: 2, lengthPerSL: { every, formule: 2 } })],
+  ['castWard.perSL', 'target', (every: number) => ({ op: 'castWard', radius: 4, mod: -20, perSL: { every, formule: 4 } })],
 ])('« %s » : l’intervalle est d’au moins 1 DR', (_champ, on, porter) => {
   expect(juger(on, porter(0))).toContain('› intervalle');
   expect(juger(on, porter(1))).toBeNull();

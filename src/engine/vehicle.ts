@@ -9,6 +9,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { PieceMontee } from '../data/schemas/grammaire/deplacement';
 import {
   Combatant,
   VehicleData,
@@ -46,6 +47,10 @@ export function vehicleCombatant(
   }, cat);
   return voie ? { ...coque, voie } : coque;
 }
+
+/** L'artillerie de conception du véhicule `v`, une entrée par pièce. HEPG 11 l.52-76 ; TOS 23 l.9-17 ; DPG 29 l.40, l.52-56 */
+export const postesDeSerie = (v: Pick<VehicleData, 'postes'>): PieceMontee[] | undefined =>
+  v.postes?.flatMap(({ nombre, ...poste }) => Array.from({ length: nombre }, () => poste));
 
 // ── COURSE FORCÉE D'UN ATTELAGE (EDOC 07 l.229, l.253) ────────────────────────────────
 

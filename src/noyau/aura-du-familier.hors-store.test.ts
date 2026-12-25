@@ -8,7 +8,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { createHero } from '../engine/character';
 import { talentDamageReduction } from '../engine/combatFeatures/dispatch';
 import { COND, poserLEtat, retirerLEtat } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
@@ -45,7 +45,7 @@ const lien = () => collectionDuCatalogue('traits', cat()).find((t) => t.capabili
 const familier = (ownerId: string, plus: Partial<Bete> = {}): Bete => {
   const f = collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
   const bete: Bete = { uid: 'pos-a', nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: f.id }, learnedTraits: [lien(), 'compagnon-resilience'], ...plus };
-  return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), desDuTest, cat());
+  return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), sourceDeLaGraine, cat());
 };
 /** Le maître et ses bêtes, au groupe avec un autre héros. */
 const poser = (maitre: Combatant, ...betes: Bete[]) => {

@@ -1028,13 +1028,16 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 /** La GARDE #841 de la racine `racine` de `RACINES`, à appeler dans le `describe` de son fichier : l'audit du dépôt, les
- *  écritures du banc `banc` comprises, sans aucun orphelin, et son périmètre d'au moins `plancher` champs, chaque cas
- *  borné à `delai` ms. Rend le programme du périmètre, les écritures et l'audit, partagés avec les autres cas du
+ *  écritures du banc `banc` comprises, sans aucun orphelin, et son périmètre d'au moins `plancher` champs. Le banc et
+ *  l'audit ont chacun leur cas, borné à `delai` ms : une machine lente ne coupe pas leur somme (#5041). Rend le programme du périmètre, les écritures et l'audit, partagés avec les autres cas du
  *  fichier. */
 export function garderLaRacine(racine: keyof typeof RACINES, banc: () => EcritureJouee[], { plancher, delai }: { plancher: number; delai: number }) {
   const perimetre = detenteur(() => programmeDuPerimetre(ROOT, Object.values(RACINES)), (session) => session.dispose());
   const ecritures = detenteur(banc);
   const audit = detenteur(() => auditerLEditabilite(ROOT, perimetre(), { racine: RACINES[racine], ecrituresJouees: ecritures() }));
+  it(`le banc de la racine ${racine} joue ses écritures`, { timeout: delai }, () => {
+    expect(ecritures().length).toBeGreaterThan(0);
+  });
   it(`aucun champ de la racine ${racine} n’est orphelin`, { timeout: delai }, () => {
     const orphelins = orphanFields(audit());
     // Rendu en TEXTE : l'échec NOMME les champs et leur `fichier:ligne`.

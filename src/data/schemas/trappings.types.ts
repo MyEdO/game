@@ -75,8 +75,10 @@ export interface ItemCapabilities {
    *  d'eau » (MDG 16 l.19, #497) qui pose `Combatant.wateredThisRound` sur une Créature marine
    *  adjacente hors de l'eau — NON gaté sur le port (on le sort du sac, comme `isRations`). */
   waterContainer?: boolean;
+  /** Ce que l'objet a perdu ne se répare pas (`engine/repair.ts`). TOS 20 l.9 */
+  irreparable?: boolean;
 }
-export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'atoutsPayants' | 'qualitesHorsArme' | 'contre' | 'groups' | 'gatedByRule' | 'avantagesDuModele' | 'remplace' | 'valeurDeRevente' | 'consequences' | 'aliment' | 'reutilisable' | 'payeDuMouvement' | 'roundsDeTraitement' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'outillage' | 'extinction' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations' | 'fabrication'> {
+export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'atoutsPayants' | 'qualitesHorsArme' | 'contre' | 'groups' | 'gatedByRule' | 'avantagesDuModele' | 'remplace' | 'valeurDeRevente' | 'horsCommerce' | 'consequences' | 'aliment' | 'lassitude' | 'reutilisable' | 'doses' | 'permanentAuNiemeUsage' | 'payeDuMouvement' | 'roundsDeTraitement' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'outillage' | 'extinction' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations' | 'fabrication'> {
   /** id STABLE (slug du libellé) — cible des `TrappingRef`, robuste au renommage. */
   id: string;
   label: string;

@@ -18,13 +18,14 @@ const RAPPORT_D_UN_CRAN = 1.25;
 /** Écoute sur `el` les gestes du pointeur : `glisser(dx, dy)` à chaque déplacement d'un appui devenu glisser, les pixels
  *  parcourus depuis le précédent ; `zoomer(pas, point)` à chaque cran de molette, 1 pour rapprocher, -1 pour éloigner,
  *  autour du point `point` de l'écran. Seul un appui d'un des `boutons` (`PointerEvent.button`) glisse, tout bouton
- *  sans eux. Tant qu'il glisse, `el` tient le pointeur et porte la classe `glisse` ; le clic qui clôt un glisser
- *  s'arrête à `el`. */
+ *  sans eux. `el` porte la classe `a-glisser` (`kit.css`), qui tient son curseur au repos de `--repos`. Tant qu'il glisse,
+ *  `el` tient le pointeur et porte la classe `glisse` ; le clic qui clôt un glisser s'arrête à `el`. */
 export function reconnaitreLesGestes(el: HTMLElement, { glisser, zoomer, boutons }: {
   glisser: (dx: number, dy: number) => void;
   zoomer: (pas: 1 | -1, point: { x: number; y: number }) => void;
   boutons?: readonly number[];
 }): void {
+  el.classList.add('a-glisser');
   let appui: { id: number; x: number; y: number; glisse: boolean } | null = null;
   let molette = 0;
   let retenirLeClic = false;

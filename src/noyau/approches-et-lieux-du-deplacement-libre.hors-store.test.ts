@@ -186,7 +186,7 @@ it('deux corps se mesurent pareil de l’un à l’autre : contact, tir et zone'
     const a = auHasard('a'), b = auHasard('b'), contact = distanceDeContact(rue, a, b, cat), rayon = de.int(1, 40) / 10;
     expect(distanceDeContact(rue, b, a, cat)).toBe(contact);
     expect(distanceDeCombat(rue, b, a, cat)).toBe(distanceDeCombat(rue, a, b, cat));
-    const [deA, deB] = [[a, b], [b, a]].map(([centre, vise]) => casesCouvrent(discTiles(centre.pos!, rayon, centre.pos!.z, libre), vise.pos!, rue, cat));
+    const [deA, deB] = [[a, b], [b, a]].map(([centre, vise]) => casesCouvrent(discTiles(centre.pos!, rayon, centre.pos!.z, libre), { pos: vise.pos }, rue, cat));
     expect(deB).toBe(deA);
     vus[Number.isFinite(contact) ? 'contact' : 'separes']++;
     vus[deA ? 'couverts' : 'hors']++;

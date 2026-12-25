@@ -13,11 +13,11 @@ import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
 const source = { book: 'livre-de-base', page: 292 } as const;
 const source5e = { book: 'core-rulebook-5e', page: 299 } as const;
 const LAID = 'objet-laid-penalise';
-/** Le type d'armure : sa pénalité par pièce au cœur 4e, une fois par type au cœur 5e (LDB 63 l.92 ; CRB 087 l.85). */
+/** Le type d'armure : sa pénalité en pourcentage au cœur 4e, en DR au cœur 5e (LDB 63 l.92 ; CRB 087 l.85). */
 const typeDArmure = (id: string, couche: number): NonNullable<LivreDeTest['weaponGroups.json']>[number] => ({
   id, type: 'weaponGroups', label: id, kind: 'armour', matiere: 'metal', couche, source,
   penalitesDePort: [{ competence: { id: 'discretion' }, valeur: -10 }],
-  variants: [{ when: { coeur: '5e' }, source: source5e, penalitesDePort: [{ competence: { id: 'discretion' }, dr: -1, parType: true }] }],
+  variants: [{ when: { coeur: '5e' }, source: source5e, penalitesDePort: [{ competence: { id: 'discretion' }, dr: -1 }] }],
 });
 const cat = catalogueDeTest({
   ...LIVRE_DES_COMPETENCES,
@@ -83,9 +83,13 @@ describe('pénalités de port au cœur 4e (LDB 63 l.12, l.92 ; LDB 60 l.22, l.58
     expect(total(mkWearer(piece([port('perception', -20)], [q('pratique'), q('peu-fiable')])), 'perception')).toBe(-20);
     expect(total(mkWearer(piece([port('perception', -20)], [q('peu-fiable'), q('pratique')])), 'perception')).toBe(-20);
   });
-  it('chaque pièce de mailles ou de plate porte la pénalité de son type, en plus de la sienne', () => {
+  it('chaque type porté compte sa pénalité une fois, en plus de celles des pièces (LDB 63 l.92)', () => {
     const c = mkWearer(piece([], [], 'mailles', 'a'), piece([], [], 'mailles', 'b'), piece([port('discretion', -10)], [], 'plate', 'c'));
-    expect(total(c, 'discretion')).toBe(-40);
+    expect(total(c, 'discretion')).toBe(-30);
+  });
+  it('la pénalité du type est celle de sa pièce la plus lourde, dans tous les ordres', () => {
+    const [pratique, commune] = [piece([], [q('pratique')], 'mailles', 'a'), piece([], [], 'mailles', 'b')];
+    expect([mkWearer(pratique, commune), mkWearer(commune, pratique), mkWearer(pratique)].map((c) => total(c, 'discretion'))).toEqual([-10, -10, 0]);
   });
   it('une armure d’une pièce dit sa pénalité entière, sans celle de son type (LDB 63 l.102)', () => {
     const moyenne: ItemInstance = { ...piece([port('discretion', -10)], [], 'mailles'), trappingId: 'armure-moyenne' };

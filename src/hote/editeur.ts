@@ -215,6 +215,7 @@ import {
   idsDuBatiment,
   integritesDeLieu,
   type SorteDeDocument,
+  sourceDeLaGraine,
   procedureDeLaVoie,
 } from '../noyau/index';
 import { pluriel, t, type MsgKey } from '../i18n';
@@ -955,7 +956,7 @@ function ligneDeLArete(s: SessionDEdition): Ligne[] {
 /** Le nom de l'entité `ent` de la scène éditée de `s` : celui que l'auteur lui donne, celui de sa fiche
  *  (`nomDEntite`), ou sa sorte. */
 const nomALEcran = (s: SessionDEdition, ent: Scene['entities'][number]): string =>
-  nomDEntite(ent, presetDuNarratif(projetEdite(s).narratif), s.catalogue) ?? t(`ecran.editeur.entite.${ent.kind}`);
+  nomDEntite(ent, presetDuNarratif(projetEdite(s).narratif), sourceDeLaGraine, s.catalogue) ?? t(`ecran.editeur.entite.${ent.kind}`);
 
 /** L'entrée sélectionnée de la session `s` : son nom et sa case, `undefined` hors d'une entrée sélectionnée. */
 function entreeDeLaSelection(s: SessionDEdition): { nom: string; x: number; y: number; z: number } | undefined {

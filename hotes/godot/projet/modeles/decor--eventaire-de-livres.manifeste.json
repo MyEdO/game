@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "eventaire-de-livres"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "drap",
+      "palette": "vet1",
+      "matiere": "prop--toile-rouge"
+    },
+    {
+      "nom": "brun",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "vert",
+      "palette": "vegetal",
+      "matiere": "prop--drap-terne"
+    },
+    {
+      "nom": "bleu",
+      "palette": "vet2",
+      "matiere": "prop--toile-bleu-vert"
+    },
+    {
+      "nom": "papier",
+      "palette": "corps",
+      "matiere": "prop--papier"
+    },
+    {
+      "nom": "gres",
+      "palette": "accent",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "plume",
+      "palette": "corne",
+      "matiere": "prop--plume"
+    }
+  ],
+  "glb": {
+    "sha256": "436ed3ba92f1d677557be1be4ebb2422c94a51c45fb2de4bc28af89286da0cae",
+    "octets": 192836
+  }
+}

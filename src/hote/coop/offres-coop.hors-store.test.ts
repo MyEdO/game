@@ -18,7 +18,10 @@ import { testScene } from '../../scenes/test-fixture';
 import { initialNet, type NetState } from '../../noyau/etat';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { Combatant } from '../../engine/types';
-import { draineEtapes } from '../../noyau/cascade.testkit';
+import {
+  naitreDOffice,
+  draineEtapes,
+} from '../../noyau/cascade.testkit';
 
 const NET: NetState = {
   ...initialNet(), mode: 'hote', mySeat: 0, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -55,6 +58,7 @@ function table(): { banc: Banc; envoyer: (action: string, args: unknown[]) => Is
 function enPause(): ReturnType<typeof table> {
   const t = table();
   t.banc.getState().lancerLaScene(testScene());
+  naitreDOffice(t.banc.getState);
   t.banc.getState().lancerLeCombat('enc-mutants');
   draineEtapes(t.banc.getState);
   return t;
@@ -126,6 +130,7 @@ describe('Sort hors combat en coop : le geste se route au propriétaire du lance
   it('l’invité incante avec SON héros ; avec le héros de l’hôte il est refusé', () => {
     const t = table();
     t.banc.getState().lancerLaScene(testScene());
+    naitreDOffice(t.banc.getState);
     expect(t.envoyer('incanterLeSort', ['H', 'arme-aethyrique', 'H']), 'l’invité incantait pour le héros de l’hôte').toBe('refusee');
     expect(t.banc.getState().pendingCast ?? null).toBeNull();
     expect(t.envoyer('incanterLeSort', ['L', 'arme-aethyrique', 'L'])).toBe('appliquee');

@@ -15,6 +15,10 @@ export type NiveauDeFacade = { anneau: Plan[]; bas: number; haut: number; mur?: 
 /** `W`, `F`, `N` et `G` de `city.js`. */
 export const W = 0x5d3925, F = 0xf9dfaf, N = 0x312c29, G = 0xd4a451;
 
+/** L'appareil des murs d'une maison de `genre`, sans valeur pour un mur d'enduit ou de bois. */
+export const appareilDe = (genre: MaisonMarchande['genre']) =>
+  genre === 'villas' ? 'ashlar' : genre === 'roc' || genre === 'bastion' || genre === 'dawi' ? 'stone' : undefined;
+
 export const couleur = (hex: string) => {
   const [r, g, b] = parseHex(hex)!;
   return (r << 16) | (g << 8) | b;

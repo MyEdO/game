@@ -8,7 +8,7 @@
 import * as J from '../jeu';
 import {
   deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, toBrass, apercuDuRenvoyable, renvoyable,
-  type IconId, type Money,
+  type Catalogue, type IconId, type Money,
 } from '../noyau';
 import {
   apercuDesPaliers, cadreDeService, carteDArticle, carteDeRecrue, carteDeRoute, carteDeService, enseigneDeRoute, enseigneDeService,
@@ -33,7 +33,7 @@ export type Service = J.IdEtablissement | 'depart' | 'chronique';
 const SERVENT_UN_HEROS: ReadonlySet<Service> = new Set(['relais', 'forge', 'hospice', 'salle']);
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 /** Le maître d'une route et sa suite, chaque créature dite une fois avec son nombre. */
-const maitres = (d: J.Destination) => [...new Set(d.boss)].map((id) => { const n = d.boss.filter((x) => x === id).length; return `${n > 1 ? `${n} × ` : ''}${nomDeCreature(id)}`; }).join(', ');
+const maitres = (d: J.Destination, cat: Catalogue) => [...new Set(d.boss)].map((id) => { const n = d.boss.filter((x) => x === id).length; return `${n > 1 ? `${n} × ` : ''}${nomDeCreature(id, cat)}`; }).join(', ');
 
 /** Ce qui manque pour bâtir le palier suivant d'un établissement (or, trophées), ou rien. */
 function manqueAuPalier(e: J.PartieDuRoguelite, b: J.Etablissement): string | null {
@@ -240,7 +240,7 @@ function pageDuCartographe({ e }: Lecture): Page {
   return {
     type: 'cartes',
     cartes: J.DESTINATIONS.map((d) => carteDeRoute({
-      id: d.id, nom: d.nom, recit: d.recit, salles: d.salles, maitres: maitres(d), purgee: e.bossVaincus.includes(d.id),
+      id: d.id, nom: d.nom, recit: d.recit, salles: d.salles, maitres: maitres(d, e.etat.catalogue), purgee: e.bossVaincus.includes(d.id),
       refus: d.palier > e.niveaux.cartographe ? 'Le Cartographe agrandi ouvrira cette route.' : undefined,
     })),
   };
@@ -292,7 +292,7 @@ export function panneauDeService(ctx: Contexte, service: Service): PanneauDeServ
     ? { heros: e.roster, geste: 'choisir', choisi: (h) => ctx.choix.has(h.c.id), refus: J.refusDeDepart, consigne: `Choisir le groupe · ${ctx.choix.size} / ${J.TAILLE_DU_GROUPE}` }
     : pourQui ? { heros: e.roster, refus: (h) => (h.sejour && service !== 'hospice' ? J.sejourDit(h) : null), geste: 'client', choisi: (h) => h.c.id === pourQui.c.id, progresse, consigne: 'Choisir le héros à servir' } : { heros: e.roster, geste: 'heros', choisi: () => false, progresse };
   const tete = b ? teteDeLEtablissement(e, b)
-    : destination ? enseigneDeRoute(destination.salles, maitres(destination), destination.recit) : enseigneDuJournal(e.jour);
+    : destination ? enseigneDeRoute(destination.salles, maitres(destination, e.etat.catalogue), destination.recit) : enseigneDuJournal(e.jour);
   return {
     cadre: cadreDeService({
       titre: b?.nom ?? destination?.nom ?? 'Chronique', tete, page,

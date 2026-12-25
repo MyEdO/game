@@ -1,4 +1,4 @@
-import type { CombatantEnVoie } from '../../engine/vehicle';
+import { postesDeSerie, type CombatantEnVoie } from '../../engine/vehicle';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { PieceMontee } from '../../data/schemas/grammaire/deplacement';
 import type { Id } from '../../data/schemas/grammaire/ref';
@@ -45,7 +45,8 @@ export function regarnirLArmement(
   vessel: Pick<CampaignVessel, 'vehicleId' | 'armement'>, achats: QuantitesDeVivres, cat: Catalogue,
 ): { armement: PieceMontee[]; pieces: Map<Id<'engin'>, number>; munitions: Map<Id<'trapping'>, number> } {
   const pieces = new Map<Id<'engin'>, number>(), munitions = new Map<Id<'trapping'>, number>();
-  const serie = entreeDe('vehicles', vessel.vehicleId, cat)?.armement ?? [];
+  const fiche = entreeDe('vehicles', vessel.vehicleId, cat);
+  const serie = (fiche && postesDeSerie(fiche)) ?? [];
   const aBord = [...(vessel.armement ?? serie)];
   const reste = new Map<string, number>(Object.entries(achats));
   const armement = serie.flatMap(({ engin, side, ammo: plein }): PieceMontee[] => {

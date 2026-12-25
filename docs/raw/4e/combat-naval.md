@@ -31,6 +31,48 @@
 
 ## Tests d'équipage : mécanisme général
 
+### Règle
+
+#### Tests d'équipage › Faire un Test d'équipage
+
+**Sur un grand navire.** À la place d'un Test seul, chacun fait le Test de son rôle, et on additionne les DR. (MDG 14 l.9, MDG 14 l.13)
+
+**Réussi** si le total fait 1 DR ou plus. À 0, le MJ choisit. (MDG 14 l.13)
+
+**Rôle essentiel.** Le MJ peut en désigner un : ses DR comptent double, en bien comme en mal. (MDG 14 l.19)
+
+| Rôle | Compétence |
+|---|---|
+| Capitaine | Commandement |
+| Timonier | Voile |
+| Vigie | Perception |
+| Mousse | = |
+| Navigateur | Orientation |
+| Artilleur | Projectiles (Poudre noire) |
+| Cuisinier | Métier (Cuisinier) |
+| Chirurgien | = |
+| Chansonnier | Divertissement (Chant) |
+
+(MDG 14 l.21-32)
+
+**Un rôle qui ne sert pas au Test.** Tu peux aider comme Mousse. (MDG 14 l.15)
+
+#### Tests d'équipage › Qui lance les dés
+
+**Le joueur** lance pour tous ceux qui tiennent son rôle. À plusieurs personnages dans un même rôle, chacun lance. (MDG 14 l.37)
+
+**Un PNJ** lance seulement si personne d'autre ne tient le rôle, s'il compte dans l'histoire, s'il est meilleur que vous, ou si vous lui laissez la place. (MDG 14 l.39, MDG 14 l.41-43)
+
+**Un saboteur** ne lance pas. Le MJ retire 1 à 5 DR au Test selon ce qu'il fait. (MDG 14 l.45, MDG 14 l.47)
+
+#### Tests d'équipage › Il manque du monde
+
+**Deux rôles pour une personne.** Elle fait les deux jets, avec 2 crans de Difficulté en plus. (MDG 14 l.53)
+
+**Moins que l'équipage minimum.** −2 DR au Test d'équipage, et jamais mieux qu'un Succès Minime. Sur un grand navire, −2 DR par tranche de 10 % qui manque. (MDG 14 l.55)
+
+### Preuves
+
 **Synthèse.** Pour un grand vaisseau, au lieu de Tests individuels, on fait des **Tests d'équipage** : plusieurs
 Personnages tenant des **rôles** contribuent, **chacun fait SON Test, tous les DR sont additionnés**. **Total ≥ 1
 DR = succès** (le MJ peut accepter 0). Le MJ peut donner des bonus/pénalités en masse. Un rôle peut être déclaré
@@ -74,6 +116,33 @@ optionnelle (`equipage-zero-dr-succes`). ✅ saboteur −1 à −5 DR (`shipSabo
 ---
 
 ## Tests d'équipage : les types et leur rôle essentiel
+
+### Règle
+
+#### Tests d'équipage › Quel Test, avec quels rôles
+
+| Le Test | Rôle essentiel | Aussi |
+|---|---|---|
+| Avancer | Capitaine | Chansonnier, Mousse, Navigateur, Timonier |
+| Poursuivre ou fuir | Mousse | Capitaine, Chansonnier, Navigateur, Timonier |
+| Manœuvrer | Timonier | Capitaine, Chansonnier, Mousse, Navigateur |
+| Voir un danger, une terre, un phare | Vigie | Chansonnier, Mousse, Navigateur, Timonier |
+| Garder le cap | Navigateur | Capitaine, Mousse, Timonier, Vigie |
+| Affaler les voiles | = | Capitaine, Chansonnier, Timonier, Vigie |
+| Chasser les rats | Mousse | Capitaine, Chansonnier, Timonier, Vigie |
+| Rude épreuve | = | Chansonnier, Chirurgien, Mousse, Navigateur |
+| Réparer | Mousse | Capitaine, Chansonnier, Navigateur, Timonier |
+| Tirer une bordée | Artilleur | Capitaine, Chansonnier, Mousse, Timonier |
+
+(MDG 14 l.65, MDG 14 l.71, MDG 14 l.78, MDG 14 l.84, MDG 14 l.90, MDG 14 l.96, MDG 14 l.104, MDG 14 l.114, MDG 14 l.124, MDG 14 l.130)
+
+**Chasser les rats.** Test étendu, 1d10 heures par Test. Un nid demande 10 DR à (+0). Un chat ou un petit chien féroce donne +1 DR. Un Ratier prend le rôle essentiel, avec Projectiles (Fronde). (MDG 14 l.100, MDG 14 l.102)
+
+**Rude épreuve.** Quand la terre est loin depuis trop longtemps, ou que la faim, la maladie ou la peur gagnent. Chaque DR négatif au total retire 1 au Moral. (MDG 14 l.108, MDG 14 l.110)
+
+**Réparer.** Remplace n'importe quel Test de réparation, avec −2 DR si personne n'a le Métier voulu. (MDG 14 l.120, MDG 14 l.122)
+
+### Preuves
 
 **Synthèse.** Chaque situation a son type, qui définit les rôles pertinents (italique RAW = **essentiel**). Tous
 partagent le pool **Capitaine / Chansonnier / Mousse / Navigateur / Timonier / Vigie / Artilleur**.
@@ -265,6 +334,16 @@ si interrompu. ⬜ Incident de tir (Dangereuse) noté hors périmètre.
 
 ## Tir de batterie (la bordée)
 
+### Règle
+
+#### Tirer › Lâcher une bordée
+
+**Un seul Test d'équipage de Tir de batterie.** Son total de DR vaut pour toutes les pièces tournées vers l'ennemi, bon ou mauvais. (MDG 14 l.128)
+
+**Les rôles.** Artilleur, qui compte double, et Capitaine, Chansonnier, Mousse, Timonier. (MDG 14 l.19, MDG 14 l.130)
+
+### Preuves
+
 **Synthèse.** **Procédure complète.** **(1) Prérequis** : un ennemi à portée, dans un **arc** où le navire a des
 pièces tournées vers lui ; chaque pièce est **servie** (Arme d'équipe N) et **chargée** (pas en cours de Recharge).
 **(2)** Le Capitaine décide de lâcher une bordée — **l'alternative** au tir canon-par-canon (chaque pièce ferait
@@ -346,6 +425,63 @@ le « point cible frappé », ce qui coïncide avec la cible de la touche ; suff
 
 ## Infliger des Dégâts aux navires
 
+### Règle
+
+#### Toucher un navire › Où le coup porte
+
+**Inverse le jet d'attaque, ou lance 1d100.** Le Bonus d'Endurance du navire réduit les Dégâts. (MDG 13 l.569, MDG 13 l.571)
+
+| 1d100 | À avirons | À voile | Les deux |
+|---|---|---|---|
+| 01–09 | Équipage | Équipage | Équipage |
+| 10–20 | Avirons | Gréement | Gréement |
+| 21–40 | Coque | Coque | Avirons |
+| 41–65 | Coque | Coque | Coque |
+| 66–84 | Équipements | Équipements | Équipements |
+| 85–00 | Cargaison | Cargaison | Cargaison |
+
+(MDG 13 l.573-582)
+
+**Équipage.** Un marin exposé est touché, comme dans un combat normal. S'il n'y en a pas, c'est la coque. Sur un bateau sans pont, ce peut être la cargaison. (MDG 13 l.584)
+
+#### Toucher un navire › Arcs, fusils et épées
+
+**Un tir d'arme légère** ne fait rien au navire. Il peut toucher un marin exposé. (MDG 13 l.605)
+
+**Au corps à corps.** Tu touches toujours, à l'endroit de ton choix si tu peux l'atteindre. Le Bonus d'Endurance du navire se multiplie selon les Tailles, celle de l'attaquant en haut, et remplace les autres effets de Taille : (MDG 13 l.612, MDG 13 l.614, MDG 13 l.616)
+
+| Navire | Petit | Moyen | Grand | Énorme | Mons. |
+|---|---|---|---|---|---|
+| Minuscule | ×3 | ×2 | ×1 | −1 | −2 |
+| Très Petit | ×4 | ×3 | ×2 | ×1 | −1 |
+| Petit | – | ×4 | ×3 | ×2 | ×1 |
+| Moyen | – | – | ×4 | ×3 | ×2 |
+| Grand | – | – | – | ×4 | ×3 |
+| Énorme | – | – | – | – | ×4 |
+
+(MDG 13 l.620-637)
+
+**Un tiret** : aucun Dégât. Un attaquant Très Petit a × 4 contre un navire Minuscule, et rien contre les autres. (MDG 13 l.614, MDG 13 l.623-629)
+
+#### Toucher un navire › Navire en feu
+
+**Chaque État En flammes** coûte 1 Blessure par Tour au navire. Il brûle une seule localisation. (MDG 13 l.588)
+
+**À la fin de chaque Tour**, lance 1d10 : (MDG 13 l.590)
+
+| 1d10 | Le feu |
+|---|---|
+| 1 | retire 1d10 États En flammes |
+| 2–4 | ne change pas |
+| 5–8 | ajoute 1d10 États En flammes |
+| 9–10 | gagne une autre localisation, avec 1d10 États. Si elle brûle déjà, ou si c'est l'équipage, ajoute 1d10 États ici. |
+
+(MDG 13 l.594-601)
+
+**Dans la cale.** Chaque État gâte 1d10 Enc de cargaison par Tour. (MDG 13 l.592)
+
+### Preuves
+
 **Synthèse.** Un navire a **E** (modère les Dégâts via BE) et **B** (encaisse). **Localisation** : **inversez le
 jet d'attaque OU lancez 1d100**, puis table par **gréement** (avirons / voile / mixte). Un coup à l'**Équipage**
 touche un marin EXPOSÉ (Critique de personnage normal) ; aucun marin exposé → touche la **Coque**. Les **petites
@@ -375,6 +511,58 @@ exposé. Le **corps-à-corps** contre la coque touche auto (Localisation au choi
 ---
 
 ## Critiques de navire (Éclats, Voie d'eau, En flammes)
+
+### Règle
+
+#### Blessures Critiques › Quand
+
+**Un double sur une attaque réussie**, ou n'importe quel coup quand le navire est à 0 Blessure. Lance 1d10 sur la table de l'endroit touché. (MDG 13 l.656, MDG 13 l.664)
+
+**L'équipage** suit les règles des personnages. (MDG 13 l.660)
+
+**Éclats.** Autant de marins que l'Indice subissent 9 Dégâts. (MDG 13 l.668)
+
+**Un effet qui ne va pas à ce navire.** Prends le plus proche en gravité. (MDG 13 l.656)
+
+#### Blessures Critiques › Voie d'eau
+
+1. **À chaque Round**, ajoute l'Indice à un total. (MDG 13 l.672)
+2. **À la moitié de l'Endurance du navire** : −1 de Mouvement et −1 DR en Navigation. La cargaison perd 1d10 % de sa valeur par Tour, et chaque sabord ouvert compte : ferme-les, ou l'Indice monte de 1. (MDG 13 l.672)
+3. **À toute son Endurance** : il coule. (MDG 13 l.674)
+
+**Écoper.** Tous les dix Rounds, Test de Force (+0) par marin : chaque DR retire 1 au total. (MDG 13 l.676)
+
+#### Blessures Critiques › Tomber du gréement
+
+| Navire | Du gréement | Du nid-de-pie |
+|---|---|---|
+| Minuscule à Petit | 1d10 m | 12 m |
+| Moyen à Grand | 2d10 m | 25 m |
+| Énorme à Monstrueux | 3d10 m | 40 m |
+
+(MDG 13 l.680, MDG 13 l.682-688)
+
+#### Blessures Critiques › À la coque
+
+Table : critiquesDeCoque/navire-coque
+
+#### Blessures Critiques › Au gréement
+
+Table : critiquesDeCoque/navire-greement
+
+#### Blessures Critiques › Aux avirons
+
+Table : critiquesDeCoque/navire-avirons
+
+#### Blessures Critiques › Aux équipements
+
+Table : critiquesDeCoque/navire-equipements
+
+#### Blessures Critiques › À la cargaison
+
+Table : critiquesDeCoque/navire-cargaison
+
+### Preuves
 
 **Synthèse.** **Un jet d'attaque réussi contre un navire qui donne un DOUBLE → Critique** ; de plus **tout coup
 quand B est tombé à 0 = Critique**. On détermine la Localisation, on tire sur la table de Critiques de cette

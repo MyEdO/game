@@ -1,10 +1,10 @@
-import { auxDes } from './maladie.testkit';
+import { enJours, auxDes, tickDisease } from './maladie.testkit';
 /** La Localisation d'une maladie et la perte qu'elle déclare. MSRC 16 l.140 ; LDB 20 l.176 ; CRB 039 l.179-181 ; Lustria 79 l.105 */
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import type { Difficulty, HitLocation } from './types';
 import { MINUTES_PER_DAY } from './clock';
-import { compterLaPerteLocalisee, contractDisease, guerison, leverLesPertesLocalisees, localiserLaMaladie, tickDisease } from './disease';
+import { compterLaPerteLocalisee, contractDisease, guerison, leverLesPertesLocalisees, localiserLaMaladie } from './disease';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { desEnSuite, desDuTest } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -20,8 +20,8 @@ const vide = catalogueDeTest({});
 const source = { book: 'livre-de-base', page: 189 };
 const id = <T extends 'symptome' | 'maladie' | 'trauma'>(type: T, nom: string) => idDeFixtureSousCatalogue(type, nom, undefined, vide);
 const resistance = idDeFixtureSousCatalogue('skill', 'resistance', undefined, vide);
-const [perte, perte5e, perteMaladroite, blesse, toxine] = ['perte', 'perte-5e', 'perte-maladroite', 'blesse', 'toxine'].map((n) => id('symptome', `${n}-du-banc`));
-const [gangrene, gangrene5e, maladroite, pourriture, purulente] = ['gangrene', 'gangrene-5e', 'maladroite', 'pourriture', 'purulente'].map((n) => id('maladie', `${n}-du-banc`));
+const [perte, perte5e, perteMaladroite, pertePropre, blesse, toxine] = ['perte', 'perte-5e', 'perte-maladroite', 'perte-propre', 'blesse', 'toxine'].map((n) => id('symptome', `${n}-du-banc`));
+const [gangrene, gangrene5e, maladroite, gangrenePropre, pourriture, purulente] = ['gangrene', 'gangrene-5e', 'maladroite', 'gangrene-propre', 'pourriture', 'purulente'].map((n) => id('maladie', `${n}-du-banc`));
 const [nez, main, pied] = ['nez', 'main', 'pied'].map((n) => id('trauma', `${n}-du-banc`));
 
 const vides = { kind: 'sequence' as const, etapes: [] };
@@ -37,6 +37,7 @@ const aLaPerte = { kind: 'sequence' as const, etapes: [
   si(a('brasG', 'brasD'), { op: 'amputer', sequels: [main], partieDuBras: 'main' }),
   si(a('jambeG', 'jambeD'), { op: 'amputer', sequels: [pied], partieDeJambe: 'pied' }),
 ] };
+const prolonge = { op: 'contractDisease' as const, contraction: false as const, duration: enJours(2) };
 const symptome = (sid: string, details: object) => ({ id: sid, type: 'symptoms' as const, label: sid, source, desc: 'Fixture.', ...details });
 const maladie = (mid: string, symptoms: NonNullable<LivreDeTest['maladies.json']>[number]['symptoms']) => ({
   id: mid, type: 'maladies' as const, label: mid, source, desc: 'Fixture.', contractDifficulty: 'intermediaire' as const,
@@ -60,11 +61,13 @@ const cat = catalogueDeTest({
       test: epreuve('difficile'),
       aLaPerte: { kind: 'sequence', etapes: [aLaPerte, { kind: 'si', condition: { kind: 'maladresse' }, alors: effet({ op: 'kill' }) }] },
     } }),
+    symptome(pertePropre, { perteLocalisee: { test: epreuve('difficile'), aLaPerte: effet(prolonge), aLaLocalisation: effet(prolonge) } }),
     symptome(blesse, { onTick: cycle }),
     symptome(toxine, { onTick: cycle }),
   ],
   'maladies.json': [
     maladie(gangrene, [{ symptomId: perte }]),
+    maladie(gangrenePropre, [{ symptomId: pertePropre }]),
     maladie(gangrene5e, [{ symptomId: perte5e }]),
     maladie(maladroite, [{ symptomId: perteMaladroite }]),
     maladie(pourriture, [{ symptomId: perte, localisation: 'jambe' }]),
@@ -72,11 +75,11 @@ const cat = catalogueDeTest({
   ],
 });
 
-const malade = (mid: string) => combattantDeTest({ id: 'm', diseases: [contractDisease(mid, { incubation: 0, duration: 10 }, cat)!] });
+const malade = (mid: string) => combattantDeTest({ id: 'm', characteristics: { endurance: 20 }, diseases: [contractDisease(mid, { incubation: 'instant', duration: enJours(10) }, cat)!] });
 /** Les specs remises à la porte par une journée d'entretien de `c`, BE 2. */
 function journee(c: ReturnType<typeof malade>) {
   const { specs, defer } = porteEntretien();
-  tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, 2, undefined, cat);
+  tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, cat);
   return specs;
 }
 /** L'issue d'un Test raté au d100 `roll`, à −3 DR. */
@@ -143,6 +146,14 @@ describe('la Localisation est perdue au-delà du Bonus d’Endurance (LDB 20 l.1
     expect(symptomesDe(c)).toEqual([]);
   });
 
+  it('à la Localisation comme à la perte, l’op sans maladie vise celle du symptôme', () => {
+    const c = malade(gangrenePropre);
+    journee(c);
+    const attendue = [{ ...prolonge, disease: { id: gangrenePropre } }];
+    expect(localiserLaMaladie(c, gangrenePropre, 'tete', cat)).toEqual(attendue);
+    expect(compterLaPerteLocalisee(c, gangrenePropre, rateA(98), 0, cat).perte?.ops).toEqual(attendue);
+  });
+
   it('les échecs se comptent au porteur, BE compris', () => {
     const c = malade(gangrene);
     journee(c);
@@ -185,7 +196,7 @@ describe('la Toxine survit à la guérison jusqu’à la perte (LDB 20 l.176)', 
 
   it('recontractée après sa séquelle, la maladie compte ses échecs de perte à sa nouvelle instance', () => {
     const c = sequelleA('jambeD');
-    c.diseases!.push(contractDisease(gangrene, { incubation: 0, duration: 10 }, cat)!);
+    c.diseases!.push(contractDisease(gangrene, { incubation: 'instant', duration: enJours(10) }, cat)!);
     journee(c);
     localiserLaMaladie(c, gangrene, 'brasD', cat);
     const issues = [1, 2, 3].map(() => compterLaPerteLocalisee(c, gangrene, rateA(98), 2, cat));

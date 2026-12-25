@@ -5,11 +5,17 @@ import { nommerChamps } from '../grammaire/meta';
  * clé d'ENVELOPPE, posée par la fabrique.
  */
 import { z } from 'zod';
-import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, sizeCategorySchema } from '../grammaire/valeurs';
+import {
+  availabilitySchema,
+  couvertDifficultySchema,
+  enumNomme,
+  moneySchema,
+  sizeCategorySchema,
+} from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import {
   materielDuVehiculeSchema,
-  pieceMonteeSchema,
+  posteDeSerieSchema,
   profilDePropulsionSchema,
   savoirDuPiloteSchema,
   stationDuVehiculeSchema,
@@ -114,6 +120,9 @@ const doc = document(
     voies: z.array(voieDuVehiculeSchema).min(1),
     /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.131-133 ; MDG 13 l.17-19 */
     propulsions: z.array(profilDePropulsionSchema).min(1).optional(),
+    /** L'artillerie de conception, qu'une entité de scène sans `postes` porte telle quelle. HEPG 11 l.52-76 ; TOS 23 l.9-17 ;
+     *  DPG 29 l.40, l.52-56 */
+    postes: z.array(posteDeSerieSchema).min(1).optional(),
     /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
     /** EER 014 l.45 ; DPG 29 l.27 */
@@ -121,8 +130,6 @@ const doc = document(
     stations: z.array(stationDuVehiculeSchema).min(1).optional(),
     /** EER 014 l.79, l.115 */
     materiel: z.array(materielDuVehiculeSchema).min(1).optional(),
-    /** Les pièces d'artillerie de série, que les `postes` d'une scène remplacent. DPG 29 l.40, l.52-56 */
-    armement: z.array(pieceMonteeSchema).min(1).optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
       char: nommerChamps(z.strictObject({ endurance: z.number(), B: z.number() }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
@@ -184,7 +191,7 @@ const doc = document(
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
     plafond: { label: 'Altitude maximum', hint: 'En pieds, sans aucun Critique ; vide : le véhicule ne vole pas' },
     materiel: { label: 'Matériel de bord', hint: 'Ce que le véhicule garde à bord contre le feu et pour ses réparations, à l’état neuf', inverseCodex: true },
-    armement: { label: 'Armement', hint: 'Les pièces d’artillerie montées de série, leur côté et leurs munitions ; sans côté, la pièce tire de tous côtés. Les postes d’une scène les remplacent', inverseCodex: true },
+    postes: { label: 'Artillerie de série', hint: 'Les pièces montées, leur côté, leur nombre et les munitions de chacune ; sans côté, la pièce tire de tous côtés. Les postes d’une scène les remplacent', inverseCodex: true },
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
     hull: {
       label: 'Facette Coque',
@@ -237,11 +244,11 @@ const doc = document(
         const pieces = lire.catalogueLu('engin', 'trapping', 'weaponGroup');
         const competences = lire.specialisations('skill');
         return (v, ctx) => {
-          const { id, propulsions, voies, tableDeCoque, plafond, armement } = v as { id: string; armement?: z.infer<typeof pieceMonteeSchema>[]; plafond?: number; propulsions?: { propulsion: { id: string }; spec?: string }[]; voies: { voie: { id: string } }[]; tableDeCoque?: { id: string } };
+          const { id, propulsions, voies, tableDeCoque, plafond, postes } = v as { id: string; postes?: z.infer<typeof posteDeSerieSchema>[]; plafond?: number; propulsions?: { propulsion: { id: string }; spec?: string }[]; voies: { voie: { id: string } }[]; tableDeCoque?: { id: string } };
           if (plafond === undefined && voies.some(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.procedure === 'air'))
             ctx.addIssue({ code: 'custom', path: ['plafond'], message: `${id} : un aéronef sans altitude maximum` });
-          armement?.forEach((piece, i) => {
-            for (const munition of munitionsRefusees(piece, pieces())) ctx.addIssue({ code: 'custom', path: ['armement', i, 'ammo', munition], message: `${id} : munition « ${munition} » que la pièce « ${piece.engin.id} » ne charge pas` });
+          postes?.forEach((piece, i) => {
+            for (const munition of munitionsRefusees(piece, pieces())) ctx.addIssue({ code: 'custom', path: ['postes', i, 'ammo', munition], message: `${id} : munition « ${munition} » que la pièce « ${piece.engin.id} » ne charge pas` });
           });
           const tables = tableDeCoque ? [tableDeCoque.id] : voies.map(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.tableDeCoque?.id);
           const aColonnes = tables.find((t) => entreeDe('tablesDeCoque', t, cat())?.tirage?.selon === 'propulsion');

@@ -17,12 +17,14 @@ import { creerPartie, etatInitialDuJeu, fenetreDAttaque, type EntreesDeLaPartie 
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { composerLeJeu } from '../hote/catalogue';
+import { sourceDeLaGraine } from './rollSeam';
+import { naitreDOffice } from './cascade.testkit';
 
 const JEZAIL = 'jezail-a-malepierre';
 
 /** Le Technomage du bestiaire, armé de son jezaïl, en (5,5). */
 function technomage(): { tireur: Combatant; arme: Weapon } {
-  const tireur = spawnEnemy({ presetCreature: findCreatureById('technomage')!, presetId: 'technomage' }, 'technomage-1', { x: 5, y: 5 });
+  const tireur = spawnEnemy({ presetCreature: findCreatureById('technomage')!, presetId: 'technomage' }, 'technomage-1', { x: 5, y: 5 }, sourceDeLaGraine);
   const arme = tireur.weapons.find((w) => w.trappingId === JEZAIL);
   expect(arme, 'le Technomage porte son jezaïl').toBeDefined();
   return { tireur, arme: arme! };
@@ -96,6 +98,7 @@ describe('la fenêtre d’attaque dit la perte du jezaïl tiré seul — ZI 13 l
   it('le héros seul vise au jezaïl : la note nomme Pointue et Précise', () => {
     const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
     ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+    naitreDOffice(() => ouverture.etat());
     ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
     const garde = ouverture.etat();
     ouverture.fermer();

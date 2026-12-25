@@ -15,7 +15,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { runFlow } from '../combatEffects';
 import { newDraft, withSpecies } from '../creation/brouillon';
 import { brouillonAuxJets } from '../creation/remplir.testkit';
-import type { HerosEngage } from '../creation/engagement';
+import type { RemplacantEngage } from '../creation/engagement';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -49,7 +49,7 @@ const narratif = (): NarratifBlock => ({
 const heros = (id: string, speciesId: string, sex?: 'M' | 'F') =>
   ({ ...createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label: id, seed: 7, ...(sex ? { apparence: { sex } } : {}) }, cat), id });
 /** L'engagement d'un brouillon complet de l'espèce `speciesId` et du sexe `sex`, sous l'id `id`. */
-const engageDe = (id: string, speciesId: string, sex: 'M' | 'F'): HerosEngage => {
+const engageDe = (id: string, speciesId: string, sex: 'M' | 'F'): RemplacantEngage => {
   const d = brouillonAuxJets(withSpecies(newDraft(7, cat), speciesId), 'presentation', cat);
   return { brouillon: { ...d, label: id, apparence: { ...d.apparence, sex } }, id };
 };

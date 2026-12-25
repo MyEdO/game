@@ -1,7 +1,7 @@
 import type { Combatant, LigneDeModificateur, Weapon } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { BattleState } from '../etat';
-import type { PoseDeZone } from '../monde/zones';
+import { pointDeVueDe, type PointDeVue } from '../monde/lineOfSight';
 import { t } from '../../i18n';
 import { campOf } from '../../engine/relations';
 import { qualiteACapacite } from '../../engine/qualities/dispatch';
@@ -11,15 +11,15 @@ import { aidantsEligibles, peutTenter, soutienDe } from '../../engine/skills';
 
 /** Les observateurs du tir de `tireur` sur `cible` : ses alliés en état d'agir qui la voient (`voitLaCible`), hors des
  *  servants de la pièce. DPG 27 l.38, l.54 */
-function observateursDuTir(battle: BattleState, tireur: Combatant, cible: Combatant, voitLaCible: (de: PoseDeZone['centre']) => boolean, cat: Catalogue): Combatant[] {
+function observateursDuTir(battle: BattleState, tireur: Combatant, cible: Combatant, voitLaCible: (oeil: PointDeVue) => boolean, cat: Catalogue): Combatant[] {
   const servants = new Set([tireur.id, ...(tireur.mannedPoste?.crewIds ?? [])]);
-  return battle.combatants.filter((c) => !servants.has(c.id) && c.id !== cible.id && c.pos && campOf(c) === campOf(tireur) && peutTenter(c, undefined, cat) && voitLaCible({ ...c.pos, altitude: c.altitude }));
+  return battle.combatants.filter((c) => !servants.has(c.id) && c.id !== cible.id && c.pos && campOf(c) === campOf(tireur) && peutTenter(c, undefined, cat) && voitLaCible(pointDeVueDe(c, c.pos)));
 }
 
 /** Les lignes d'un tir à l'arme `arme` que la vue de la cible règle : `horsDeVue`, la pénalité du tir indirect et l'aide
  *  des observateurs qui peuvent soutenir le Test (`aidantsEligibles`) ; en vue, la pénalité de l'arme qu'un observateur doit régler, faute de lui. DPG 27 l.38, l.54 */
 export function lignesDeLaVisee(
-  battle: BattleState, tireur: Combatant, cible: Combatant, arme: Weapon, horsDeVue: boolean, voitLaCible: (de: PoseDeZone['centre']) => boolean, cat: Catalogue,
+  battle: BattleState, tireur: Combatant, cible: Combatant, arme: Weapon, horsDeVue: boolean, voitLaCible: (oeil: PointDeVue) => boolean, cat: Catalogue,
 ): LigneDeModificateur[] {
   const observee = qualiteACapacite(arme, 'sansObservateur', cat)?.qualite;
   if (!horsDeVue && !observee) return [];

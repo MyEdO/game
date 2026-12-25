@@ -96,9 +96,6 @@ const RAW_KNOWN: Record<string, number> = {
   'src/engine/crewedWeapon.ts': 1,
   'src/engine/drunkenness.ts': 1,
   'src/engine/engagement.ts': 2,
-  // `designeLArgument` : comparaison au gabarit `ARG_TEMPLATE`, valeur réservée d'`ouReserve`, jamais
-  // l'identité d'une entrée de registre. CRB 097 l.37
-  'src/engine/flowCore.ts': 1,
   'src/engine/psychology.ts': 1,
   'src/engine/seaNavigation.ts': 1,
   'src/engine/trauma.ts': 3, // LDB 18

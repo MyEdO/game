@@ -81,6 +81,9 @@ function avecTourelles(comble: Comble, plan: Emprise3, tours: ReturnType<typeof 
   };
 }
 
+/** Au-dessus d'une salle plus haute (m), nef ou porche, le comble ne s'habite pas. MyEdO/game#7260 */
+const SALLE_SANS_COMBLE_M = 6;
+
 /** Le comble de la maison `e`, si l'œil s'y tient debout sous le toit ou dans une tourelle. */
 export function combleHabitable(e: Emprise, scene: Scene): Comble | undefined {
   const plan = emprisesDuBati({ ...scene, emprises: [e] }).get(e.id);
@@ -91,6 +94,7 @@ export const interieursDesTourelles = (e: Emprise, scene: Scene) =>
   e.batisseur?.type === 'maisonMarchande' ? (e.batisseur.tourelles ?? []).map((t) => interieurDeTourelle(e, scene, t)) : [];
 
 export function combleDuPlan(plan: Emprise3, { maison, repere, comble: toit }: ReturnType<typeof lotDe>, tours: ReturnType<typeof interieurDeTourelle>[]): Comble | undefined {
+  if (plan.h - (maison.floors - 1) * maison.story > SALLE_SANS_COMBLE_M) return;
   if (maison.rise < EYE_H + MARGE_SOUS_TOIT_M && !tours.some((t) => t.sommet >= EYE_H + MARGE_SOUS_TOIT_M)) return;
   const rapport = maison.visExterieure?.rapportSommet ?? 1;
   const ca = Math.cos(repere.a) / rapport, sa = Math.sin(repere.a) / rapport;

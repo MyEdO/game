@@ -4,6 +4,7 @@ import { zonesDeLArrivee } from '../../src/hote/arrivee';
 import { recitDeLaFenetre } from '../../src/hote/recit';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
 import { zonesDuLieuTenu } from '../../src/hote/lieuTenu';
+import { zonesDesPrisonniers } from '../../src/hote/prisonniers';
 import { zonesDeLaVille } from '../../src/hote/villeGouvernee';
 import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import { bouton, choix, type Element, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
@@ -107,6 +108,10 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
         const ville = panneau ? null : zonesDeLaVille(etat, tenue);
         return ville && fermer(ville);
       },
+      garder: (tenue: TenueAuCommerce) => {
+        const captifs = panneau ? null : zonesDesPrisonniers(etat, tenue);
+        return captifs && fermer(captifs);
+      },
     },
   };
 }
@@ -146,7 +151,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       const { lieu, zones, disposition, monde, commerce, pagesDuLieu, duJet } = vueDeGestion(o, panneau, config.refusDuJeu);
       return { disposition, monde, commerce, pagesDuLieu, duJet, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
     };
-    if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), menu, refus });
+    if (etat.interlude || (fonder && (panneau || etat.pendingCascade))) return afficher({ ...vue(), menu, refus });
     const bande = config.bande(etat);
     const geste = ({ id, titre, refus: raison }: Action) => ({ id, libelle: t(titre), refus: raison(etat) });
     if (fonder) {

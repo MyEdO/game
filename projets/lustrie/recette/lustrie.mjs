@@ -90,7 +90,7 @@ try {
   };
   const objectif = () => p.locator('.navigation-colonie .de-titre .sous-titre, .interlude .services .glose strong').first().textContent();
   try {
-    await fonder(2);
+    await fonder(graines.expedition);
     await avancer('.interlude');
     await capture('semaine');
     await avancer();

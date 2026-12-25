@@ -48,7 +48,8 @@ import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings';
 import type { Get, Set } from './flowTypes';
 import { combatantsWithinRadius } from './monde/combatGeometry';
-import { buildBand, choiceStep, displayStep, idDansLaSequence, ouiOuNon, surfaceOf, tableStep } from './rollSeam';
+import { buildBand, choiceStep, displayStep, idDansLaSequence, surfaceOf, tableStep } from './rollSeam';
+import { offreDesOptions, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ecrireLEtatDEtape, trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
@@ -151,9 +152,9 @@ function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulem
 export const peutPayerDuDestin = (get: Get, id: string): boolean => (presents(get()).find((c) => c.id === id)?.fate ?? 0) > 0 && surfaceOf(get, id);
 
 /** Offre à `actorId` un Point de Destin contre ce que dit `label`, qu'il refuse par défaut. LSS 38 l.106 ; EER 014 l.109 */
-export function offrirLeDestin(set: Set, spec: Pick<Parameters<typeof choiceStep>[0], 'kind' | 'actorId' | 'label' | 'stake' | 'stakeRule' | 'meta'>): void {
-  const [oui, non] = ouiOuNon();
-  pushStep(set, (index) => choiceStep({ ...spec, id: `${spec.kind}-${index}`, icon: 'journal/chute', options: [oui, non], defaultChoice: 'non' }), ancreDuDeclencheur);
+export function offrirLeDestin(get: Get, set: Set, spec: Pick<Parameters<typeof choiceStep>[0], 'kind' | 'actorId' | 'label' | 'stake' | 'stakeRule' | 'meta'>): void {
+  const { options } = offreDesOptions(ouiOuNon(undefined).map((option) => ({ option })), get().catalogue);
+  pushStep(set, (index) => choiceStep({ ...spec, id: `${spec.kind}-${index}`, icon: 'journal/chute', options, defaultChoice: 'non' }), ancreDuDeclencheur);
 }
 
 /** Le Point de Destin que `hero` paie à l'étape `step` acceptée : son fait dans `a`, et sa sortie de la bataille pour `raison`.
@@ -171,7 +172,7 @@ export function payerLeDestin(get: Get, step: CascadeStep, hero: Combatant | und
 function offrirLaFuite(get: Get, set: Set, regle: string, restants: readonly string[], epargnes: readonly string[]): void {
   const rang = restants.findIndex((id) => peutPayerDuDestin(get, id));
   if (rang < 0) { effondrer(get, set, regle, epargnes); return; }
-  offrirLeDestin(set, {
+  offrirLeDestin(get, set, {
     kind: FUITE, actorId: restants[rang], label: t('integrite.fuite'),
     stakeRule: { category: 'regles', id: regle }, meta: { regleDuLieu: regle, restants: restants.slice(rang + 1), epargnes: [...epargnes] },
   });

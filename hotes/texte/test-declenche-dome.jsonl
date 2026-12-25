@@ -1,4 +1,6 @@
 {"scenario":"dome","graine":7,"regles":{},"cadence":"manuel","desFixes":true}
+{"type":"jetLancer","args":["cascade"]}
+{"type":"fenetreFermer","args":["cascade"]}
 {"type":"fenetreValider","args":["debutDuRound"]}
 {"type":"armerLIntention","args":["charge"]}
 {"type":"cliquerLaCase","args":[{"x":7,"y":5},"enemy-enc-dome-1"]}

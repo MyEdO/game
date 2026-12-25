@@ -3,10 +3,10 @@
 import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
-import { nommerChamps, nommerNoeud } from './meta';
+import { metaDesChamps, nommerChamps } from './meta';
 import { entreeDe } from '../catalogue/catalogue';
 import { affinerAvecCatalogues, idDe, recordDIds, ref, refOuSpec } from './ref';
-import { difficultySchema, enumNomme, maisonSchema, sourceRefSchema, tirageSchema } from './valeurs';
+import { coffreDePieceSchema, difficultySchema, enumNomme, posteSideSchema, maisonSchema, sourceRefSchema, tirageSchema } from './valeurs';
 
 /** Une voie d'un véhicule, et le Mouvement et la longueur qu'elle lui fixe. MSRC 07 l.172-182 ; MDG 13 l.9 */
 export const voieDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -27,19 +27,22 @@ export const materielDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strict
   nombre: z.number().int().positive(),
 }), { objet: { label: 'objet' }, nombre: { label: 'nombre' } }), { raison: 'le matériel de bord d’un véhicule du catalogue', ticket: 7421 });
 
-/** Le bord où siège une pièce d'artillerie montée. MDG 12 */
-export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord' });
-
 /** Une pièce d'artillerie montée : l'engin, son bord, son coffre. MDG 12-13 */
-export const pieceMonteeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const pieceMonteeSchema = nommerChamps(z.strictObject({
   engin: ref(idDe('engin', undefined, { nue: true })),
   /** Absent : pivot libre (`inFireArc`). */
   side: posteSideSchema.optional(),
-  /** Le coffre de la pièce : chaque munition du catalogue par son id, sa quantité. MDG 12 l.410-424 */
-  ammo: recordDIds('trapping', nommerNoeud(z.number().int().min(1), { nom: 'quantité' }), 'ammunition').optional(),
-}), { engin: { label: 'pièce' }, side: { label: 'côté' }, ammo: { label: 'munitions', texte: { regime: 'technique' } } }), { raison: 'les pièces d’artillerie montées de série sur un véhicule du catalogue', ticket: 7421 });
+  ammo: coffreDePieceSchema.optional(),
+}), { engin: { label: 'pièce' }, side: { label: 'côté' }, ammo: { label: 'munitions', texte: { regime: 'technique' } } });
 
 export type PieceMontee = z.output<typeof pieceMonteeSchema>;
+
+/** Les pièces de conception d'un véhicule à un bord, ou sans bord : la pièce montée et leur nombre. HEPG 11 l.52-76 ; HEPG 13 l.13-17 ;
+ *  TOS 23 l.9-17 ; DPG 29 l.40, l.52-56 */
+export const posteDeSerieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ...pieceMonteeSchema.shape,
+  nombre: z.number().int().min(1),
+}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), nombre: { label: 'nombre' } }), { raison: 'les pièces de conception, qu’un seul document porte : le véhicule est seul à avoir des bords à armer', ticket: 7494 });
 
 /** La propulsion qu'une Amélioration ajoute au bateau. MDG 12 l.311 ; MSRC 12 l.255 */
 export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strictObject({

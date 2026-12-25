@@ -39,10 +39,12 @@ export function groupeALaTable(o: PartieDeLHote) {
   return { ici: lieuDuGroupe(s)?.label, employeur: employeurDuGroupe(s) };
 }
 
-export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string, reprise: ReturnType<PartieDeCampagne['sauver']> | null, coeur?: Coeur) {
-  const o: PartieDeLHote = { ...(reprise ? campagne.recharger(reprise) : campagne.ouvrir(1, coeur)), lignes: 0, jour: null };
+/** La partie du joueur au lieu `depart` : neuve à la graine `de`, au cœur `coeur`, ou reprise de la sauvegarde `de`. */
+export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string, de: number | ReturnType<PartieDeCampagne['sauver']>, coeur?: Coeur) {
+  const neuve = typeof de === 'number';
+  const o: PartieDeLHote = { ...(neuve ? campagne.ouvrir(de, coeur) : campagne.recharger(de)), lignes: 0, jour: null };
   // Comme au premier tour de la carte, solder les jets des compagnies initiales avant tout recrutement.
-  if (!reprise) jouerLesGestesAttendus(o, [], {}, () => null);
+  if (neuve) jouerLesGestesAttendus(o, [], {}, () => null);
   const etat = o.partie.etat;
   const origine = etat().worldMap!.places.find((x) => x.id === depart)!;
   let ciel: { catalogue: Catalogue; meteo: MeteoDuLieu; instant: { minute: number; fx: FxDuLieu; libelle?: string } } | undefined;

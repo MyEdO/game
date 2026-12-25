@@ -5,15 +5,28 @@
 import type { SpellData } from '../data';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { conjureFormOptions } from './conjuredWeapons';
-import { spellEffectOps } from './flowCore';
+import { buildActorView } from './actorView';
+import { evalCondition, reecrireFlow, spellEffectOps, type Flow } from './flowCore';
+import type { GameOp } from './ops';
 import type { Combatant } from './types';
 
 /** Une forme offerte, par l'id de son arme (et le Groupe qui la manie) ou de sa créature. */
 export type FormeAuChoix = { de: 'trappings'; id: string; groupe: string } | { de: 'creatures'; id: string };
 
+const RIEN: Flow = { kind: 'sequence', etapes: [] };
+
+/** Les ops de `sort` qui donnent une forme, sous la branche que chaque Condition ouvre à `lanceur`. VDM 11 l.451-457 */
+export function opsDeFormeDuSort(sort: Pick<SpellData, 'effects'>, lanceur: Combatant, cat: Catalogue): Extract<GameOp, { op: 'grantWeapon' | 'polymorph' }>[] {
+  const donneUneForme = (o: GameOp) => (o.op === 'grantWeapon' || o.op === 'polymorph' ? [o] : []);
+  if (!spellEffectOps(sort.effects).some((o) => donneUneForme(o).length)) return [];
+  const caster = buildActorView(lanceur, cat);
+  return spellEffectOps(reecrireFlow(sort.effects as Flow, (n) =>
+    (n.kind === 'si' ? (evalCondition(n.condition, { flags: {}, gameTime: 0, caster }, cat) ? n.alors : n.sinon ?? RIEN) : n))).flatMap(donneUneForme);
+}
+
 /** Les formes que `sort` offre à `lanceur`, la première tenue faute de choix ; aucune quand il n'en laisse pas le choix. */
-export function formesAuChoix(sort: Pick<SpellData, 'effects'>, lanceur: Pick<Combatant, 'skills'>, cat: Catalogue): FormeAuChoix[] {
-  for (const op of spellEffectOps(sort.effects)) {
+export function formesAuChoix(sort: Pick<SpellData, 'effects'>, lanceur: Combatant, cat: Catalogue): FormeAuChoix[] {
+  for (const op of opsDeFormeDuSort(sort, lanceur, cat)) {
     if (op.op === 'grantWeapon' && op.chooseForm)
       return conjureFormOptions(lanceur, cat, op.formesDe).map(({ weapon, group }) => ({ de: 'trappings', id: weapon, groupe: group }));
     if (op.op === 'polymorph' && op.creatures.length > 1) return op.creatures.map((id) => ({ de: 'creatures', id }));

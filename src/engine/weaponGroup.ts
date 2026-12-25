@@ -11,6 +11,7 @@ import type { ConsequenceDeManiement, ManiementAlternatif } from '../data/schema
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import { maxBy } from './pick';
+import { competencesTenues } from './competencesTenues';
 import { estDefensive, type QualityCarrier } from './qualities/dispatch';
 
 /** Groupe d'arme ou de munition À POUDRE sous `cat` : marqueur `poudre` de `weaponGroups.json`. LDB 62 l.99 ; LDB 62 l.129 */
@@ -28,10 +29,10 @@ export const seLargue = (w: Pick<Weapon, 'trappingId'>, cat: Catalogue): boolean
 
 /** Spé `groupe` (id de Groupe d'arme) de `c`, ou `undefined` : instance d'une Compétence dont l'entrée puise ses Spés
  *  dans les Groupes d'armes du genre de combat de `groupe` (`specsSource`) : Corps à corps, ou Projectiles. */
-export function speDuGroupe(c: Pick<Combatant, 'skills'>, groupe: string, cat: Catalogue = catalogueDuProcessus()): SkillInstance | undefined {
+export function speDuGroupe(c: Pick<Combatant, 'skills' | 'activeEffects'>, groupe: string, cat: Catalogue = catalogueDuProcessus()): SkillInstance | undefined {
   const g = entreeDe('weaponGroups', groupe, cat);
   const source = g?.kind === 'weapon' && g.combat === 'distance' ? 'weaponGroupsRanged' : 'weaponGroupsMelee';
-  return (c.skills ?? []).find((s) => entreeDe('skills', s.id, cat)?.specsSource === source && (s.spec ?? '') === groupe);
+  return competencesTenues(c).find((s) => entreeDe('skills', s.id, cat)?.specsSource === source && (s.spec ?? '') === groupe);
 }
 
 /** Conséquence du Groupe de `weapon` maniée sans Augmentation dans sa Spé (`GroupeDArme.sansAugmentation`) ; `undefined` :

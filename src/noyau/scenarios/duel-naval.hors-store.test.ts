@@ -5,7 +5,7 @@ import { seedBattleRng } from '../../noyau/battleRng';
 import { scenario } from '../../scenes/test-scenarios/duel-naval';
 import { targetArc, headingToBear } from '../../noyau/monde/fireArc';
 import { corpsDe, directionDesCorps } from '../../noyau/monde/footprint';
-import { bearingPostes, mostArmedSide } from '../../noyau/monde/shipBattery';
+import { bearingPostes, mostArmedSide, postesPretsAFaireFeu } from '../../noyau/monde/shipBattery';
 import { manoeuvrerParLeBarreur, shipManeuverParams } from '../../noyau/shipManeuver';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
 import { entreeDeRefus } from '../../engine/journal';
@@ -72,7 +72,7 @@ function shipAct(shipId: string, targetId: string): 'fire' | 'maneuver' {
     return 'fire';
   }
   const maxRange = Math.max(0, ...(sh.postes ?? []).filter((p) => p.loaded !== false).map(rangeM));
-  const primary = mostArmedSide(sh);
+  const primary = mostArmedSide(postesPretsAFaireFeu(sh));
   const desired = maxRange > 0 && dist <= maxRange && primary
     ? headingToBear(primary, secteurDe(vers))
     : secteurDe(vers);
@@ -261,6 +261,6 @@ describe('duel-naval — un assaillant non repéré entre au combat le bord en b
     const cogue = ship('cogue-duel'), grimm = ship('grimm-duel');
     const cap = banc.getState().facing[cogue.id];
     expect(cap).not.toBe(scene.entities.find((e) => e.id === cogue.id)!.facing);
-    expect(targetArc(cap, directionDesCorps(scene, corpsDe(cogue)!, corpsDe(grimm)!, CAT))).toBe(mostArmedSide(cogue));
+    expect(targetArc(cap, directionDesCorps(scene, corpsDe(cogue)!, corpsDe(grimm)!, CAT))).toBe(mostArmedSide(postesPretsAFaireFeu(cogue)));
   });
 });

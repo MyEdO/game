@@ -6,6 +6,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { contractDisease, contagiousDiseases } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { emptyScene } from './monde/scene';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
@@ -94,7 +95,7 @@ describe('#253 — FAIM du bilan : étape de cascade influençable, pas un jet t
 
 describe('#253 — CONTAGION de promiscuité : étape de cascade influençable', () => {
   it('un compagnon contagieux → jet de Contraction DIFFÉRÉ pour le sain, Chance proposable, contracté 1×', () => {
-    const sick = contractDisease('verole-urticante', { incubation: 0, duration: 5 })!;
+    const sick = contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!;
     const a = hero({ id: 'A', label: 'Malade', diseases: [sick] });
     expect(contagiousDiseases(a).length).toBe(1); // garde : la maladie est bien active + contagieuse (l.206)
     const b = hero({ id: 'B', label: 'Sain', fortune: 2 });

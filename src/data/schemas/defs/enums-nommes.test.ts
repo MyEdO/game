@@ -25,7 +25,7 @@ import { missileBypassSchema } from './domains';
 import { waterAppliesToSchema, waterTableSchema } from './water-exposure';
 import { rigSchema } from './vehicles';
 import { coteDeCoqueSchema } from '../grammaire/localisation';
-import { posteSideSchema } from '../grammaire/deplacement';
+import { posteSideSchema } from '../grammaire/valeurs';
 import { attackKindSchema } from '../grammaire/valeurs';
 import { trappingCategorieSchema } from './trappings';
 import { critTableSchema } from '../grammaire/valeurs';

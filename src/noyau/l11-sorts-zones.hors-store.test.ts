@@ -15,9 +15,11 @@ import { findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import { formeDeLaZdE, type CastResult, type MissileResult } from '../engine/magic';
 import type { Combatant, Weapon } from '../engine/types';
+import { flowPorteUneOp } from '../engine/flowCore';
 import type { GameOp } from '../engine/ops';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { naitreDOffice } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -27,6 +29,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     const W = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'W', seed: 3 });
     banc.setState({ party: [W] });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
@@ -131,7 +134,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     const fire = (banc.getState().battle!.zones ?? []).find((z) => z.label === "Grands feux d'U'Zhul")!;
     expect(fire).toBeTruthy();
     expect(fire.rounds).toBe(4); // (BFM) Rounds
-    expect(fire.perRound?.some((o) => o.op === 'wounds' && o.ignoreAP === true)).toBe(true);
+    expect(flowPorteUneOp(fire.perRound!, (o) => o.op === 'wounds' && o.ignoreAP === true)).toBe(true);
     expect(fire.tiles).toHaveLength(9);
     expect(fire.tiles.some((t) => t.x === 10 && t.y === 10)).toBe(true);
   });

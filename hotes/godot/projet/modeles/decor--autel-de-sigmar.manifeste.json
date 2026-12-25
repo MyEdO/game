@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "autel-de-sigmar"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "marbre",
+      "palette": "vet1",
+      "matiere": "prop--albatre"
+    },
+    {
+      "nom": "tenture",
+      "palette": "vet2",
+      "matiere": "prop--toile-rouge"
+    },
+    {
+      "nom": "or",
+      "palette": "metal",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--laiton-dore"
+    },
+    {
+      "nom": "cire",
+      "palette": "corne",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "flamme",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    }
+  ],
+  "glb": {
+    "sha256": "1bbdf1561dbd4f92a2e9b01af580598929d2e5ee8ed4aaf5be44cb38c1aafbfc",
+    "octets": 130684
+  }
+}

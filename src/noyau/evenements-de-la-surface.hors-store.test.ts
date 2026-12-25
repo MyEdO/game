@@ -21,6 +21,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { createHero } from '../engine/character';
 import { poserLElan } from '../engine/elan';
 import { aiCreatureFreeAttacks } from './combatFlow';
+import { naitreDOffice } from './cascade.testkit';
 import { estJete } from '../engine/tests';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: SANS_DEROUTE }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
@@ -34,6 +35,7 @@ const testsJetes = (r: ResultatDeLAppel): TestJete[] =>
 function duel(entrees: EntreesDeLaPartie) {
   const ouverture = creerPartie(etatInitialDuJeu(), entrees);
   ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+  naitreDOffice(() => ouverture.etat());
   ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
   const garde = ouverture.etat();
   ouverture.fermer();
@@ -191,6 +193,7 @@ describe('événements du noyau — lus par la seule surface', () => {
   it('une attaque sur une cible inconsciente : le jet de l’attaquant sort une fois, en réussite forcée', () => {
     const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
     ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+    naitreDOffice(() => ouverture.etat());
     ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
     const garde = ouverture.etat();
     ouverture.fermer();
@@ -360,6 +363,7 @@ describe('événements du noyau — lus par la seule surface', () => {
       const heros = [1, 2].map((seed) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${seed}`, seed }));
       banc.setState({ party: heros });
       banc.getState().lancerLaScene(testScene());
+      naitreDOffice(banc.getState);
       banc.getState().lancerLeCombat('enc-mutants');
       banc.getState().fenetreValider('debutDuRound');
       const b = banc.getState().battle!;
@@ -390,6 +394,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     const sorcier = { ...herosDeScenario(idsDeTest, 'sorcier'), spells: ['flechette'] };
     const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
     ouverture.lancer({ party: [sorcier], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+    naitreDOffice(() => ouverture.etat());
     ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
     const garde = ouverture.etat();
     ouverture.fermer();

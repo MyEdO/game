@@ -9,15 +9,16 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
-import { catalogStakeSchema, executeesDe, mecaniqueDe, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from '../grammaire/mecanique';
+import { catalogStakeSchema, deplacementDuVortexSchema, executeesDe, mecaniqueDe, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from '../grammaire/mecanique';
 import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe, type GameOp } from '../../../engine/ops';
 import { flowPorteUneOp, type Flow } from '../../../engine/flowCore';
 import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
-import { ecartsDeCouverture, enumNomme, maisonSchema, obstacleDePoursuiteSchema, plageOuverteSchema } from '../grammaire/valeurs';
+import { dir8Schema, ecartsDeCouverture, enumNomme, maisonSchema, obstacleDePoursuiteSchema, plageOuverteSchema } from '../grammaire/valeurs';
 import { estUneFaute, ref, refs } from '../grammaire/ref';
 import { META_PROSE, champsProse, proseAdressable } from '../grammaire/prose';
 import { evenementEnGeoleSchema } from '../grammaire/geole';
 import { conscienceSchema } from '../grammaire/conscience';
+import { graviteSchema } from '../grammaire/justice';
 import {
   conditionCondCtxSchema,
   remplacementDeTableSchema,
@@ -36,6 +37,10 @@ const opsDeRangee = executeesDe(mecaniqueDe({ 'grantTrait.choix': 'admis', 'gran
 const conseqDeScene = mecaniqueDe(REGIMES_DE_SCENE).flow;
 const conseqDuMonde = mecaniqueDe(REGIMES_DU_MONDE).flow;
 
+/** Ce que fait un vortex à la rangée tirée du Tableau de mouvements : un cap de la grille, sur place, ou sa disparition.
+ *  VDM 02 l.84-97 */
+export const mouvementDeVortexSchema = z.union([dir8Schema, enumNomme({ immobile: 'Ne bouge pas', disparition: 'Disparaît' })]);
+
 /** Une rangée peut porter un `id` stable (une rangée tirée par une étape de cascade, `TableStepRow.id`), l'adresse
  *  de sa prose au livre (`descRef`, jamais recopiée) et, après ses `ops` jouées d'office, sa `consequence` : la suite
  *  MÉCANIQUE en grammaire (`Flow`, Test et choix compris) de la famille `conseq`, comme la rangée d'événement de mer
@@ -43,16 +48,17 @@ const conseqDuMonde = mecaniqueDe(REGIMES_DU_MONDE).flow;
  *  `pourTous`, une fois l'intermède pour chacun de ses participants (`finishInterludeEvent`, LSS 41 l.41) ;
  *  `gagne`, le feu qui prend à une autre partie de la coque (`noyau/incendieDeCoque.ts`, MDG 13 l.601) ;
  *  `conscience`, ce que la rangée change au travail de l'employé qui la tire (`conscienceSchema`) ;
+ *  `foisLeRevenu`, ce que multiplie du revenu, selon la gravité, le pot-de-vin de qui la tire ; une gravité absente se refuse. DSLF 096 l.13-18 ;
  *  `maison`, la raison des valeurs que ses ops et sa conséquence posent là où le livre laisse la main au MJ (AGENTS.md
  *  règle 7). */
 function rangeeDeConsequence<C extends z.ZodType>(conseq: C) {
-  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), obstacle: obstacleDePoursuiteSchema.optional(), enGeole: evenementEnGeoleSchema.optional(), pourTous: z.literal(true).optional(), gagne: z.literal(true).optional(), conscience: conscienceSchema.optional(), maison: maisonSchema.optional() };
+  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), obstacle: obstacleDePoursuiteSchema.optional(), enGeole: evenementEnGeoleSchema.optional(), pourTous: z.literal(true).optional(), gagne: z.literal(true).optional(), mouvement: mouvementDeVortexSchema.optional(), conscience: conscienceSchema.optional(), foisLeRevenu: z.partialRecord(graviteSchema, z.number().int().positive()).optional(), maison: maisonSchema.optional() };
   const rangeeAdressee = proseAdressable(z.strictObject(champsDeRangee), { type: 'tables', exigeProse: false, porteurs: ['descRef'] }) as unknown as
     z.ZodObject<typeof champsDeRangee & ReturnType<typeof champsProse>, z.core.$strict>;
   return nommerChamps(rangeeAdressee.refine(({ ops }) => ops.length === 1 || !ops.some((op) => op.op === 'grantTrait' && op.choix), {
     path: ['ops'],
     message: 'L’octroi d’un Trait avec un choix est la seule opération de sa rangée.',
-  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, obstacle: { label: 'Obstacle de poursuite' }, enGeole: { label: 'En prison' }, pourTous: { label: 'Conséquence pour tous' }, gagne: { label: 'Le feu gagne une autre partie' }, conscience: { label: 'Conscience professionnelle' }, maison: { label: 'Arbitrage maison' } });
+  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, obstacle: { label: 'Obstacle de poursuite' }, enGeole: { label: 'En prison' }, pourTous: { label: 'Conséquence pour tous' }, gagne: { label: 'Le feu gagne une autre partie' }, mouvement: { label: 'Mouvement du vortex' }, conscience: { label: 'Conscience professionnelle' }, foisLeRevenu: { label: 'Prix, en fois le revenu', hint: 'Par gravité de ce qu’on demande ; une gravité absente se refuse' }, maison: { label: 'Arbitrage maison' } });
 }
 
 /** La rangée d'une table de `tables.json` : sa conséquence dans la famille de scène, restreinte hors rencontre (`formeDeLaNature`). */
@@ -150,6 +156,7 @@ const doc = document(
     nature: enumNomme({ rencontre: 'Rencontre de voyage', accueil: 'Accueil selon le Statut' }).optional(),
     lieu: ref('milieu').optional(),
     categorie: enumNomme({ positives: 'Positives', fortuites: 'Fortuites', dangereuses: 'Dangereuses' }).optional(),
+    deplacement: deplacementDuVortexSchema.optional(),
   },
   {
     kind: { label: 'Sorte', hint: 'Tirée au dé, qu’elle porte, ou lue par une valeur de la partie (un compteur), sans dé' },
@@ -161,6 +168,7 @@ const doc = document(
     nature: { label: 'Nature de la table', hint: 'Rencontre de voyage : une scène du groupe, tirée par une Étape ou un jour de trajet ; accueil : les Traits des gens d’un établissement envers un visiteur, selon l’écart des Statuts' },
     lieu: { label: 'Lieu', hint: 'Le milieu où la rencontre se tire ; vide, en tout lieu' },
     categorie: { label: 'Catégorie de rencontre', hint: 'La catégorie que tirent les Activités de l’Étape ; vide, tirée à chaque Étape' },
+    deplacement: { label: 'Déplacement du vortex', hint: 'La distance de chaque déplacement et le Test qui en choisit la direction au lancement' },
   },
   {
     // La vue `effectTableRows` : les rangées à `id` (`rangeesNommees`, `src/data/schemas/catalogue/effectTables.ts`), une fiche chacune.

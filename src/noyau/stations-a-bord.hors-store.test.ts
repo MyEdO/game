@@ -57,7 +57,7 @@ poserLeDataset('stations', (l) => [...l,
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, ...charrette } = l.find((v) => v.id === 'charrette')!;
   const modele = { ...charrette, hull: { ...charrette.hull, couvertPenalty: 'complexe' } };
-  const { vues: _vuesDeNef, sommetDesVues: _sommetDeNef, armement: _armement, ...nef } = l.find((v) => v.id === 'gyrocoptere')!;
+  const { vues: _vuesDeNef, sommetDesVues: _sommetDeNef, postes: _postes, ...nef } = l.find((v) => v.id === 'gyrocoptere')!;
   return [...l,
     { ...modele, id: CHAR, label: 'Char de fixture', stations: A_BORD(['conduite', 1], ['tir', 1], ['guet']) },
     { ...modele, id: FOURGON, label: 'Fourgon de fixture', stations: A_BORD(['banc'], ['caisse']) },
@@ -217,7 +217,7 @@ describe('à bord d’un véhicule sans ponts, on partage sa case', () => {
     expect(onPoussee({ op: 'push', meters: 4 } as never, 4, lu('q'), { caster: { ...lu('adversaire'), pos: { x: 7, y: 5 } } } as never)).toMatchObject({ parcourus: 0 });
     const geant = combattantDeTest({ id: 'geant', kind: 'ennemi', size: 'monstrueuse', footprint: 3, pos: { x: 4, y: 4 } });
     tous().push(geant);
-    displaceSmaller(banc.getState, geant);
+    displaceSmaller(banc.getState, banc.setState, geant);
     expect(['p', 'q', 'r'].map((id) => lu(id).pos)).toMatchObject([{ x: 5, y: 5 }, { x: 5, y: 5 }, { x: 5, y: 5 }]);
   });
 

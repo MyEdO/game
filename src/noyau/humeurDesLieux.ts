@@ -9,7 +9,7 @@ import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { ConstatDuLieu } from '../data/schemas/grammaire/jauge';
+import type { ConstatDeJauge, ConstatDuLieu } from '../data/schemas/grammaire/jauge';
 import { catalogueDu } from '../engine/catalogueDu';
 import { nombreDHommes } from '../engine/effectifs';
 import { fromBrass, PA_PER_SC, type Money } from '../engine/money';
@@ -73,7 +73,7 @@ function guetAuComplet(s: Jeu, lieu: IdDeLieu): boolean | undefined {
 }
 
 /** Les constats qui se lisent au lieu à l'échéance d'une jauge ; les autres se notent quand ils ont lieu (`constaterAuLieu`). EERC 108 l.17 */
-const LUS_A_L_ECHEANCE: Partial<Record<ConstatDuLieu, (s: Jeu, lieu: IdDeLieu, jauge: Jauge, etat: EtatDeJauge) => boolean>> = {
+const LUS_A_L_ECHEANCE: Partial<Record<ConstatDeJauge, (s: Jeu, lieu: IdDeLieu, jauge: Jauge, etat: EtatDeJauge) => boolean>> = {
   sansCorvee: (_s, _lieu, jauge, etat) => !estNote(jauge, etat, 'corvee'),
   guetAuComplet: (s, lieu) => guetAuComplet(s, lieu) === true,
   guetDegarni: (s, lieu) => guetAuComplet(s, lieu) === false,

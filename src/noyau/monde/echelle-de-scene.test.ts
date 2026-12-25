@@ -44,6 +44,7 @@ const SITES: readonly { fichier: string; texte: string; role: string }[] = [
 
   // ── LES PORTÉES de règle chiffrées en mètres
   { fichier: 'engine/grid.ts', texte: 'estContinue(echelle) ? Math.max(0, metres) / echelle.metresParUnite : enCases(metres / echelle);', role: 'PORTÉE et SEUIL de règle, escalade, dispersion, poussée → cases arrondies par la conversion qui l’appelle, exacts sur une scène au déplacement libre' },
+  { fichier: 'noyau/combatFlow.ts', texte: 'if (seLargue(weapon, cat)) return hauteurDeLargage(attacker) / sceneMetresPerTile(scene);', role: 'HAUTEUR d’un largage (m, DPG 27 l.115-117) → cases' },
   { fichier: 'noyau/monde/relief.ts', texte: 'return Math.abs(hA - hB) / metresPerTile;', role: 'PENTE : dénivelé métrique rapporté au pas de grille' },
 
   { fichier: 'noyau/monde/combatGeometry.ts', texte: 'const echelle = echelleDe(scene), pas = PAS_CONTINU_M / sceneMetresPerTile(scene);', role: 'PAS d’un chemin au déplacement libre (m) → longueur en cases de ses segments' },

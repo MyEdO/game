@@ -10,7 +10,7 @@ import { abscisseSurLeSegment, carreDeLaDistanceAuSegment, dansLeContour, seCoup
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { boiteDe, indexDeBoites, type BoiteDuPlan } from '../../geometry/indexDeBoites';
 import { altitudeDeLaScene } from './altitude';
-import { atelierDuMonde, decorsDuBati } from './bati/atelierDuMonde';
+import { atelierDuMonde } from './bati/atelierDuMonde';
 import { battantDePorte, distanceAuDebattement, vantauxDePorte } from './bati/charniere';
 import { combleHabitable, MARGE_SOUS_TOIT_M } from './bati/combleHabitable';
 import { coteDuPalier, type EscalierDuBati, HAUTEUR_RAMPE, longueurDeLaVis, sortieDe } from './bati/escaliersDuBati';
@@ -35,15 +35,8 @@ import { reperesDuReleve } from './reperesDuReleve';
 import { hauteurDe, heightAt, porteBatieOuverte, surfaceDAtterrissage, type Scene } from './scene';
 import { memoByRefDeps } from './sceneMemo';
 import { aUnCorpsSolide } from './sceneRules';
-import {
-  contourAuRez,
-  contoursDesDecors,
-  FROLEMENT_DE_LA_VIS_M,
-  type HorsDuTrajet,
-  obstaclesDesDecors,
-  passagesDuCorps,
-  toucheLeBati,
-} from './volume/partsDesCases';
+import { contourAuRez, FROLEMENT_DE_LA_VIS_M, toucheLeBati } from './volume/partsDesCases';
+import { contoursDesDecors, decorsDuBati, type HorsDuTrajet, obstaclesDesDecors, passagesDuCorps } from './volume/passagesDuCorps';
 
 type Point = { x: number; y: number };
 export type BatiDeLaScene = ReturnType<typeof atelierDuMonde>;
@@ -142,9 +135,13 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
     .filter(({ hauts, bas }) => Math.max(hauts[0] - bas[0], hauts[1] - bas[1]) > ENJAMBEE_M).map(({ a, b }): [Point, Point] => [a, b]);
 
   function dansLeLit({ x, y }: Point, marge: number) {
-    const i = fleuve.findIndex((s, j) => j > 0 && s.x >= x);
-    if (i < 0 || x < fleuve[0].x) return false;
-    const p = fleuve[i - 1], q = fleuve[i], t = (x - p.x) / (q.x - p.x);
+    let ouest = 0, est = fleuve.length - 1;
+    if (est < 1 || !(x >= fleuve[0].x && x <= fleuve[est].x)) return false;
+    while (est - ouest > 1) {
+      const i = (ouest + est) >> 1;
+      if (fleuve[i].x >= x) est = i; else ouest = i;
+    }
+    const p = fleuve[ouest], q = fleuve[est], t = (x - p.x) / (q.x - p.x);
     return y > p.nord + (q.nord - p.nord) * t - marge && y < p.sud + (q.sud - p.sud) * t + marge;
   }
   const terreEn = (p: Point) => { const c = enScene(p); return relief ? heightAt(scene, Math.round(c.x), Math.round(c.y)) : 0; };

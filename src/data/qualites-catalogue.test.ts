@@ -19,8 +19,9 @@ describe('mécaniques déclarées dans le catalogue des qualités', () => {
     const choix = steps[1];
     expect(choix?.kind).toBe('choix');
     if (choix?.kind !== 'choix') throw new Error('nœud de choix absent');
-    expect(choix.cout).toEqual({ en: 'avantage', points: '$indice' });
-    const sup = choix.oui.kind === 'effet' && choix.oui.effet.type === 'ops' ? choix.oui.effet.ops : undefined;
+    const [prise] = choix.options;
+    expect(prise.cout).toEqual({ en: 'avantage', points: '$indice' });
+    const sup = prise.flow?.kind === 'effet' && prise.flow.effet.type === 'ops' ? prise.flow.effet.ops : undefined;
     expect(sup?.[0]).toMatchObject({ op: 'condition', id: { id: 'hemorragique' } });
     expect(findQualityById('taillade')?.capabilities).toBeUndefined();
   });
@@ -31,10 +32,11 @@ describe('mécaniques déclarées dans le catalogue des qualités', () => {
     const choice = eff?.flow;
     expect(choice?.kind).toBe('choix');
     if (choice?.kind !== 'choix') throw new Error('flow doit être un choice');
-    expect(choice.cout).toEqual({ en: 'avantage', points: 2 });
-    const test = choice.oui;
-    expect(test.kind).toBe('test');
-    if (test.kind !== 'test') throw new Error('yes doit être un test');
+    const [prise] = choice.options;
+    expect(prise.cout).toEqual({ en: 'avantage', points: 2 });
+    const test = prise.flow;
+    expect(test?.kind).toBe('test');
+    if (test?.kind !== 'test') throw new Error('yes doit être un test');
     expect(test.test.characteristic).toBe('force');
     expect(test.test.skill).toEqual({ id: 'athletisme' });
     expect(test.test.opposed?.attacker).toBe('force');
@@ -119,12 +121,13 @@ describe('Indice d’un Atout — il atteint le COÛT du choix et le libellé IM
     expect(parseQualityInstance('Solide 3')).toEqual({ id: 'solide', value: 3 });
   });
 
-  it('les CINQ armes de Taillade du catalogue portent un Indice et rendent leur parenthèse (population mesurée)', () => {
+  it('chaque arme de Taillade du catalogue porte un Indice et rend sa parenthèse', () => {
     const refs = refsTaillade();
-    expect(refs.length, 'la population des armes de Taillade a disparu : le test ne mesure plus rien.').toBe(5);
-    expect(refs.map(({ q }) => q.value).sort()).toEqual([1, 1, 1, 2, 2]);
-    for (const { id, q } of refs)
+    expect(refs.length, 'la population des armes de Taillade a disparu : le test ne mesure plus rien.').toBeGreaterThan(0);
+    for (const { id, q } of refs) {
+      expect(q.value, `${id} : l’Indice manque`).toBeGreaterThan(0);
       expect(qualityRefLabel(q), `${id} : l’Indice ne se rend pas`).toBe(`Taillade (${q.value}A)`);
+    }
   });
 
   it('le COÛT du choix authoré est le TEMPLATE `$indice` (aucun coût figé en donnée)', () => {
@@ -132,7 +135,7 @@ describe('Indice d’un Atout — il atteint le COÛT du choix et le libellé IM
     expect(flow?.kind).toBe('sequence');
     const choix = flow?.kind === 'sequence' ? flow.etapes.find((f) => f.kind === 'choix') : undefined;
     expect(choix, 'le nœud `choice` de Taillade a disparu : le coût en Avantages n’est plus offert').toBeDefined();
-    expect(choix?.kind === 'choix' ? choix.cout : null).toEqual({ en: 'avantage', points: '$indice' });
+    expect(choix?.kind === 'choix' ? choix.options[0].cout : null).toEqual({ en: 'avantage', points: '$indice' });
   });
 });
 

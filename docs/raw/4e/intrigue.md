@@ -321,6 +321,18 @@ Le prix du chantage (HEPG 52 l.27) et l’effet chiffré des autres rangées, ho
 
 **Source :** SWC 07 l.129-153
 
+### Règle
+
+#### Une intrigue › Suivre sa réputation <!-- option: Suivre sa réputation -->
+
+**À la fin d'une intrigue, d'une Ambition ou d'une aventure**, note en une phrase ce que les PNJ importants retiennent du groupe, ou de l'un de vous. (SWC 07 l.139)
+
+- **Souligne** ce qui s'est fait en public, devant des gens importants, ou a eu de grandes suites. Le reste peut ne pas être noté. (SWC 07 l.141)
+- **Au Test de persuasion**, le MJ s'en sert comme d'un levier, en bien ou en mal. Le plus récent et ce qui touche la cible comptent le plus. (SWC 07 l.143)
+- **À la création**, vous pouvez choisir une réputation de départ qui plaît autant qu'elle déplaît, ou deux, une bonne et une mauvaise. (SWC 07 l.149)
+
+### Preuves
+
 Option de campagne : un registre des impressions laissées, que le MJ lit comme un levier.
 
 > « Whenever the players finish an intrigue, fulfil an Ambition, or complete an adventure, make a note somewhere of what impressions the most influential NPCs will come away with. This can be a perspective on the party or, if some Characters truly distinguished themselves, individual judgements. These notes do not need to be extremely detailed — short sentences indicating that the party 'honours its commitments', 'avoids direct confrontation', or 'causes a big scene' are best practice. » — SWC 07 l.139
@@ -337,6 +349,15 @@ Option de campagne : un registre des impressions laissées, que le MJ lit comme 
 
 **Source :** SWC 07 l.155-163
 
+### Règle
+
+#### Une intrigue › Négocier une grosse affaire <!-- option: Négocier une grosse affaire -->
+
+- **Pour un achat**, le marchandage reste un seul Test opposé, contre le Marchandage du marchand : 2d10 + 45. Le MJ peut y ajouter un levier, surtout ta réputation. (SWC 07 l.159)
+- **Pour une cargaison ou un contrat**, joue la négociation comme une intrigue. Un marchand rival peut s'en mêler. (SWC 07 l.161)
+
+### Preuves
+
 > « Haggling for trappings is a single Dramatic Test, not an Extended Test, but is Opposed by the *Haggle* Skill of the corresponding merchant (2d10 + 45, by default). » — SWC 07 l.159
 
 > « For arranging larger deals like this, the intrigue rules can be used to expand a single die roll into a set piece negotiation encounter. Besides leverage factors, GMs may introduce rival traders who compete to secure the most valuable trading contracts, or other individuals in the same social arena with alternate offers for the party. » — SWC 07 l.161
@@ -348,6 +369,27 @@ Option de campagne : un registre des impressions laissées, que le MJ lit comme 
 ## Activités d’intrigue (Cast Aspersions, Repair Reputation)
 
 **Source :** SWC 07 l.165-189
+
+### Règle
+
+#### Une intrigue › Salir une réputation <!-- option: Activités d'intrigue -->
+
+**Une Activité entre deux aventures** : Test de Ragot Accessible (+20) pour lancer une rumeur sur ta cible. Test opposé de Ragot si ses gens soignent son image. (SWC 07 l.173)
+
+- **Réussi** : sa nouvelle réputation te sert de levier. La rumeur doit être crédible. Plus elle est folle, plus le Test est dur. (SWC 07 l.175)
+- **Raté** : elle apprend que tu parles d'elle. Sur un Échec stupéfiant, tout le monde le sait. (SWC 07 l.177)
+- **Une seule fois** par cible entre deux aventures. (SWC 07 l.177)
+
+#### Une intrigue › Refaire sa réputation <!-- option: Activités d'intrigue -->
+
+**Une Activité entre deux aventures** : Test de Charme Accessible (+20). (SWC 07 l.183)
+
+- **Réussi** : tu choisis l'impression que tu laisses, si elle colle à tes actes. Elle te sert de levier. Un ennemi mortel ne change pas d'avis. (SWC 07 l.183)
+- **Une autre Compétence** : Intimidation pour faire peur, Commandement pour l'autorité, Subornation pour des dons bien placés, ou celle de tes *Revenus* pour ton métier. (SWC 07 l.185)
+- **Pour quelqu'un d'autre** : Test de Ragot Intermédiaire (+0), plus dur s'il n'y met pas du sien. (SWC 07 l.187)
+- **Raté** : réessaie avec une autre Activité. Une seule réussite entre deux aventures. (SWC 07 l.189)
+
+### Preuves
 
 **Cast Aspersions** (SWC 07 l.169-177) :
 

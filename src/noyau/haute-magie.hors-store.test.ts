@@ -8,10 +8,12 @@ import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { aiOvercastPlan } from './combatFlow';
 import { runCombatFlow } from './combat/triggeredTest';
 import { risquerLeSurmenage } from './surmenage';
+import { purgeClockEffects } from './upkeep';
 import { refusDAcquerirLeTalent, refusDAugmentation } from './depenseDePx';
 import { marquesDuCombattant } from './marquesDesEtats';
 import { arcaneDomainGate } from '../engine/careerSlots';
 import { combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { domainWindDR } from '../engine/domainAttributes';
 import { domaineDuLancement, domainesDuLancement, eligibleTalent, focalisationDuDomaine, spellCost } from '../engine/grimoire';
 import { castOvercastSurplus, castBlockedBy, prendUnComposant, soutenuPartners, type CastResult } from '../engine/magic';
@@ -55,7 +57,9 @@ describe('surmenage magique (HEPG 39 l.13-17)', () => {
     const vues = draineEtapes(g, 10, (s) => (s.kind === 'surmenage' ? de : undefined), () => choix);
     return vues.map((v) => v.kind);
   }
-  const bloque = () => w().castPenalties ?? [];
+  const bloque = () => castBlockedBy(w(), 'langue', cat()) !== null;
+  /** Porte l'horloge à la minute `a`, ses échéances purgées. */
+  const entretenirA = (a: number) => { banc.setState({ gameTime: a }); purgeClockEffects(g, banc.setState); };
 
   it('11 DR au Bonus 8 : 3 % ; 02 donne deux jours', () => {
     banc.setState({ party: [hallor()] });
@@ -63,38 +67,38 @@ describe('surmenage magique (HEPG 39 l.13-17)', () => {
     expect(etape()).toMatchObject({ kind: 'surmenage', meta: { domaineDuSurmenage: HAUTE, chanceDeSurmenage: 3 } });
     avanceEtapeCascade(g, () => 2);
     draineEtapes(g, 5, undefined, () => 'non');
-    expect(bloque()).toEqual([expect.objectContaining({ blocked: true, untilTime: g().gameTime + 2 * 24 * 60 })]);
-    expect(castBlockedBy(w(), 'langue', cat())).not.toBeNull();
+    const depart = g().gameTime;
+    expect([0, 2 * MINUTES_PER_DAY - 1, 2 * MINUTES_PER_DAY].map((minutes) => { entretenirA(depart + minutes); return bloque(); })).toEqual([true, true, false]);
   });
 
   it('au-dessus de la chance, rien ; dans la franchise, aucun dé', () => {
-    expect([surmener(11, 4), bloque()]).toEqual([['surmenage'], []]);
-    expect([surmener(8, 1), bloque()]).toEqual([[], []]);
+    expect([surmener(11, 4), bloque()]).toEqual([['surmenage'], false]);
+    expect([surmener(8, 1), bloque()]).toEqual([[], false]);
   });
 
   it('un point de Chance écarte le surmenage, hors combat', () => {
     expect(surmener(11, 2, 'oui')).toEqual(['surmenage', 'choixDeclenche']);
-    expect([bloque(), w().fortune, w().fate]).toEqual([[], 0, 1]);
+    expect([bloque(), w().fortune, w().fate]).toEqual([false, 0, 1]);
   });
 
   it('un double est définitif ; seul le Destin le rachète', () => {
     surmener(30, 11);
-    expect(bloque()).toEqual([expect.objectContaining({ blocked: true })]);
-    expect(bloque()[0]).not.toHaveProperty('untilTime');
-    expect(bloque()[0].roundsLeft).toBeUndefined();
+    expect(bloque()).toBe(true);
+    entretenirA(g().gameTime + 4000 * MINUTES_PER_DAY);
+    expect(bloque()).toBe(true);
     surmener(30, 11, 'oui');
-    expect([bloque(), w().fortune, w().fate]).toEqual([[], 1, 0]);
+    expect([bloque(), w().fortune, w().fate]).toEqual([false, 1, 0]);
   });
 
   it('sans Chance, le rachat ne se paie pas', () => {
     surmener(11, 2, 'oui', { fortune: 0 });
     expect(etape()?.kind).toBe('choixDeclenche');
     draineEtapes(g, 5, undefined, () => 'non');
-    expect(bloque()).toHaveLength(1);
+    expect(bloque()).toBe(true);
   });
 
   it('un Slann n’y est pas soumis, ni un Sort d’un autre Domaine', () => {
-    expect([surmener(40, 1, 'non', { groups: ['hommes-lezards'], species: undefined }), bloque()]).toEqual([[], []]);
+    expect([surmener(40, 1, 'non', { groups: ['hommes-lezards'], species: undefined }), bloque()]).toEqual([[], false]);
     expect([franchiseDuSurmenage(hallor(), HAUTE, cat()), franchiseDuSurmenage(hallor(), 'feu', cat()), surmenageEncouru(hallor(), 'feu', cat())]).toEqual([8, Infinity, undefined]);
   });
 
@@ -156,8 +160,8 @@ describe('Talents et prix', () => {
 
   it('un Domaine de plus : 10 et 4 au Mage, 20 et 8 à un autre haut elfe (HEPG 35 l.23)', () => {
     const elfe = (career: string) => hallor({ career, talents: arcanes('feu'), skills: [focalisation('feu', 10)], spells: ['cauteriser'] });
-    const seuils = (career: string) => (arcaneDomainGate(elfe(career), 'cieux', cat()) as { reason?: { seuils?: unknown } }).reason?.seuils;
-    expect([seuils('mage'), seuils('sorcier')]).toEqual([{ augmentations: 10, sorts: 4 }, { augmentations: 20, sorts: 8 }]);
+    const refus = (career: string) => arcaneDomainGate(elfe(career), 'cieux', cat());
+    expect([refus('mage'), refus('sorcier')]).toMatchObject([{ reason: { motif: 'prevDomain', augmentations: 10, sorts: 4 } }, { reason: { motif: 'prevDomain', augmentations: 20, sorts: 8 } }]);
   });
 
   it('les Sorts des seuls Slann ne s’ouvrent pas à un elfe (Lustria 53 l.136)', () => {
@@ -229,8 +233,8 @@ describe('petits sorts elfiques et Sorts à deux Vents (HEPG 36 ; HEPG 37)', () 
 
   it('Purifier le corps : le Test de Résistance du lanceur, puis le poison ou la maladie (HEPG 37 l.87)', () => {
     const POISON: SurchargeDeCombattant = { conditions: [{ id: 'empoisonne', value: 2 }] as never };
-    expect(lancer('purifier-le-corps', POISON, 1, 'oui').cible().conditions.map((c) => c.id), 'guéri du Poison, Exténué (LDB 16 l.78)').toEqual(['extenue']);
-    expect(lancer('purifier-le-corps', POISON, 99, 'oui').cible().conditions.map((c) => c.id)).toEqual(['empoisonne']);
+    expect(lancer('purifier-le-corps', POISON, 1, 'poison').cible().conditions.map((c) => c.id), 'guéri du Poison, Exténué (LDB 16 l.78)').toEqual(['extenue']);
+    expect(lancer('purifier-le-corps', POISON, 99, 'poison').cible().conditions.map((c) => c.id)).toEqual(['empoisonne']);
   });
 
   it('Masquer l’esprit et Parler aux animaux posent leur passif (HEPG 37 l.71, l.101)', () => {

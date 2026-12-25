@@ -25,6 +25,7 @@ import { bonus } from '../engine/characteristics';
 import type { BatchParticipant } from './pendings';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { findTableEntry, tableOuverte } from '../engine/tables';
 import { stageWeatherRows } from './travelFlow';
 import { voyageEnVue } from './voyageEnVue';
@@ -641,7 +642,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
   it.each([true, false])('pendant la halte, l’incubation acquise en route attend l’arrivée seulement par Étapes (%s)', (etapes) => {
     banc.recomposer(avecLesProfils(catalogueDuBanc({ 'voyage-etapes': etapes })));
     seedBattleRng(1);
-    const rhume = () => contractDisease('rhume-commun', { incubation: 1, duration: 5 })!;
+    const rhume = (incubation = 1) => contractDisease('rhume-commun', { incubation: enJours(incubation), duration: enJours(5) })!;
     const auDepart = hero({ id: 'ancien', diseases: [rhume()], items: [ration('ancien')] });
     const enRoute = hero({ id: 'nouveau', items: [ration('nouveau')] });
     // 60 km : le lendemain de la halte est encore en route.
@@ -650,9 +651,11 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
     drainCascade();
     expect(get().pendingRest).toBeTruthy();
 
-    set({ party: get().party.map((h) => h.id === enRoute.id ? { ...h, diseases: [rhume()] } : h) });
+    set({ party: get().party.map((h) => h.id === enRoute.id ? { ...h, diseases: [rhume(0.25)] } : h) });
     const phase = (id: string) => get().party.find((h) => h.id === id)?.diseases?.[0]?.phase;
     get().fenetreValider('repos');
+    // LDB 09 l.554
+    for (let i = 0; i < 6 && get().pendingCascade?.participants[0]?.kind === 'campement'; i++) avanceEtapeCascade(get);
     expect(phase(auDepart.id)).toBe('active');
     expect(phase(enRoute.id)).toBe(etapes ? 'incubation' : 'active');
     runToEnd();
@@ -1088,7 +1091,7 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
   const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
   const NOEUDS: { noeud: string; etape: string; reward: FlowDeScene }[] = [
     { noeud: 'test', etape: 'jetDeTestDeScene', reward: { kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') } },
-    { noeud: 'choix', etape: 'choixDeFlux', reward: { kind: 'choix', invite: 'Prier encore', oui: drapeau('branche'), non: drapeau('branche') } },
+    { noeud: 'choix', etape: 'choixDeFlux', reward: { kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: drapeau('branche') }, { id: 'non', label: 'Non', flow: drapeau('branche') }] } },
   ];
   /** Le jour : le péril « Sanctuaire » (sa Petite Prière exaucée d'office, Prière à 200 avances, joue le nœud),
    *  puis le péril « Rien », qui ne survient jamais. 30 km : la journée finit sur la halte de nuit. */
@@ -1136,7 +1139,7 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
   const quitteLaRoute: FlowDeScene = { kind: 'sequence', etapes: [drapeau('branche'), { kind: 'effet', effet: { type: 'transition', scene: { id: 'lieu-b-scene' } } }] };
   const NOEUDS_QUI_QUITTENT: { noeud: string; reward: FlowDeScene }[] = [
     { noeud: 'test', reward: { kind: 'test', test: { characteristic: 'force' }, reussite: quitteLaRoute, echec: quitteLaRoute } },
-    { noeud: 'choix', reward: { kind: 'choix', invite: 'Prier encore', oui: quitteLaRoute, non: quitteLaRoute } },
+    { noeud: 'choix', reward: { kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: quitteLaRoute }, { id: 'non', label: 'Non', flow: quitteLaRoute }] } },
     { noeud: 'si', reward: { kind: 'si', condition: { kind: 'always' }, alors: quitteLaRoute } },
   ];
   for (const cadence of ['rapide', 'manuel'] as const) for (const { noeud, reward } of NOEUDS_QUI_QUITTENT) it(`cadence ${cadence}, nœud \`${noeud}\` dont la branche change de scène : le voyage s’interrompt, sans journée comptée, sans halte, sans péril restant (#4115)`, () => {
@@ -1198,7 +1201,7 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
   const priere = (reward: FlowDeScene) => [{ type: 'petitePriere', heroId: 'h', reward }];
   const PERILS: { noeud: string; effects: unknown[] }[] = [
     { noeud: 'Test d’exposition', effects: [{ type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }] },
-    { noeud: 'choix', effects: priere({ kind: 'choix', invite: 'Prier encore', oui: drapeau('branche'), non: drapeau('branche') }) },
+    { noeud: 'choix', effects: priere({ kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: drapeau('branche') }, { id: 'non', label: 'Non', flow: drapeau('branche') }] }) },
     { noeud: 'Test de scène', effects: priere({ kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') }) },
     { noeud: 'poursuite', effects: [{ type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: 'loup' }] }] },
   ];
@@ -1359,7 +1362,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
   const OUVREURS: { ouvreur: string; etape: string; flow: FlowDeScene }[] = [
     { ouvreur: 'test', etape: 'jetDeTestDeScene', flow: { kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') } },
-    { ouvreur: 'choix', etape: 'choixDeFlux', flow: { kind: 'choix', invite: 'Prier encore', oui: drapeau('branche'), non: drapeau('branche') } },
+    { ouvreur: 'choix', etape: 'choixDeFlux', flow: { kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: drapeau('branche') }, { id: 'non', label: 'Non', flow: drapeau('branche') }] } },
     { ouvreur: 'volontaires', etape: 'volontaireDeFlux', flow: { kind: 'effet', effet: { type: 'ops', on: { volontaires: 'Qui monte la garde ?' }, ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } },
     { ouvreur: 'contagion', etape: 'maladieDeFinDeCombat', flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'exposeDisease', disease: { id: 'blessure-purulente' } }] } } },
   ];
@@ -2228,15 +2231,11 @@ describe('#4804 — la route passe à pied en tête de la journée où un héros
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)', () => {
   type Consequence = NonNullable<RangeeDEtape['consequence']>;
-  const territoire: Consequence = {
-    kind: 'choix', invite: 'Traverser la lande',
-    oui: {
+  const territoire: Consequence = { kind: 'choix', invite: 'Traverser la lande', options: [{ id: 'oui', label: 'Oui', flow: {
       kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: 'tous' },
       reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'embuscadeDeRoute', surpris: true }] } },
-    },
-    non: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
-  };
+    } }, { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } }] };
   /** Les trois tables de Rencontre, au d6, ne portent qu'une rangée : la lande. */
   function livreDeLaLande(): Catalogue {
     const fond = get().catalogue;
@@ -2367,8 +2366,10 @@ describe('Embuscade à adversaire : une bande tirée des dangers de la route (#7
     ...rangeeDeFixture('territoire-hostile'),
     consequence: {
       kind: 'choix', invite: 'Traverser',
-      oui: { kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: 'tous' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'embuscadeDeRoute', surpris: true }] } } },
-      non: { kind: 'sequence', etapes: [] },
+      options: [
+        { id: 'oui', label: 'Oui', flow: { kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: 'tous' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'embuscadeDeRoute', surpris: true }] } } } },
+        { id: 'non', label: 'Non' },
+      ],
     },
   };
   const RANGEES = {
@@ -2386,28 +2387,45 @@ describe('Embuscade à adversaire : une bande tirée des dangers de la route (#7
     get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
     for (let i = 0; i < 60 && get().pendingCascade; i++) avanceEtapeCascade(get, undefined, () => 'oui');
   };
-  const bande = () => { const then = get().travelRecap?.then; return then?.kind === 'ambush' ? then.bande : undefined; };
+  /** Les profils que le combat de l'embuscade oppose au groupe, un par ennemi. */
+  const ennemis = () => garanti(get().battle, 'r1', 'combat de l’embuscade').combatants.filter((c) => c.kind !== 'heros').map((c) => garanti(c.creatureId, c.id, 'profil de l’ennemi')).sort();
   const candidats = () => garanti(dangersDeLaRoute(get().worldMap!, { id: 'r1' }, get().catalogue), 'r1', 'dangers').candidats;
+  const candidat = (profil: string) => garanti(candidats().find((c) => c.profil === profil), profil, 'agresseur de la route');
 
   for (const rangee of ['Territoire hostile', 'Attaqués !'] as const) {
     it(`« ${rangee} » : la bande tient sous la valeur de la région, et le combat l’oppose au groupe`, () => {
       voyager(rangee, maladroits(4));
-      const tiree = garanti(bande(), rangee, 'bande tirée');
-      expect(tiree.length).toBeGreaterThan(0);
-      const valeur = tiree.reduce((s, b) => s + b.effectif * garanti(candidats().find((c) => c.profil === b.profil), b.profil, 'agresseur de la route').valeur, 0);
-      expect(valeur).toBeLessThanOrEqual(VALEUR);
       get().fenetreFermer('recitDeVoyage');
-      const ennemis = get().battle!.combatants.filter((c) => c.kind !== 'heros').map((c) => c.creatureId).sort();
-      expect(ennemis).toEqual(tiree.flatMap((b) => Array<string>(b.effectif).fill(b.profil)).sort());
+      expect(ennemis().length).toBeGreaterThan(0);
+      expect(ennemis().reduce((s, profil) => s + candidat(profil).valeur, 0)).toBeLessThanOrEqual(VALEUR);
       expect(get().scene?.id, 'une copie : la scène d’auteur reste vierge').not.toBe('plateau');
+      expect(get().cargoRaid, 'la cargaison du convoi est en jeu').toBe(true);
     });
   }
 
   it('la force du groupe ne change pas la bande', () => {
-    const tirage = (party: Combatant[]) => { voyager('Attaqués !', party); return bande(); };
+    const tirage = (party: Combatant[]) => { voyager('Attaqués !', party); get().fenetreFermer('recitDeVoyage'); return ennemis(); };
     const faible = tirage(maladroits(1));
-    expect(faible).toBeDefined();
     expect(tirage(maladroits(1, { characteristics: { ...hero().characteristics, 'capacite-de-combat': 90, force: 90, endurance: 90 }, xp: 20000 }))).toEqual(faible);
+  });
+
+  it('dés fixés : chaque membre de la bande attend son dé, et la face posée choisit son profil (#7589)', () => {
+    voyager('Attaqués !', maladroits(1));
+    setDesFixes(true);
+    try {
+      get().fenetreFermer('recitDeVoyage');
+      const enAttente = () => { const c = get().pendingCascade; return c?.participants[c.cursor]; };
+      expect(get().battle, 'le combat attend les dés').toBeNull();
+      const premier = garanti(enAttente(), 'r1', 'dé de la bande');
+      expect(premier.de?.spec).toEqual({ n: 1, sides: candidats().length });
+      const seulSuffit = candidats().map((c, i) => ({ valeur: c.valeur, face: i + 1 })).filter((c) => c.valeur >= VALEUR * 0.8 && c.face !== premier.de!.forcedRoll);
+      const { face } = garanti(seulSuffit[0], 'r1', 'agresseur qui tient la bande à lui seul');
+      const choisi = candidats()[face - 1];
+      avanceEtapeCascade(get, () => face);
+      for (let i = 0; i < 200 && enAttente()?.kind === 'naissance'; i++) avanceEtapeCascade(get);
+      expect(ennemis()).toContain(choisi.profil);
+      expect(new Set(ennemis().map((profil) => candidat(profil).peuple))).toEqual(new Set([choisi.peuple]));
+    } finally { resetDesFixes(); }
   });
 
   it('région sans valeur : l’embuscade reste sans objet, le jour continue', () => {

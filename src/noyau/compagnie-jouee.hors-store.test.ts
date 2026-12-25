@@ -71,11 +71,11 @@ function creer(label: string): IdDeCompagnie {
 const poser = (id: IdDeCompagnie, position: RefDeLieu | null) =>
   banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === id ? { ...c, position } : c)) }));
 
-/** Le groupe engagé `a1`, `a2` à l'écran du Bourg d'un jeu qui tient une réserve (ou non), sa compagnie `A`, la compagnie
+/** Le groupe engagé `a1`, `a2` à l'écran du Bourg, sa compagnie `A`, la compagnie
  *  `B` formée au Bourg avec `b1` en réserve, la compagnie `C` au Hameau avec `c1`. */
-function ouvrir(tientUneReserve = true) {
+function ouvrir() {
   resetSceneRegistry();
-  banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve } });
+  banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   g().chargerLeProjet({ scenes: [scene('scene-bourg'), scene('scene-hameau')], entryId: 'scene-bourg', worldMap: carte(), projet: null });
   g().recruterLeHeros(engage('a1'));
   g().recruterLeHeros(engage('a2'));
@@ -154,14 +154,6 @@ describe('jouer une autre compagnie depuis l’écran du lieu', () => {
     if (typeof lue === 'string') throw new Error(lue);
     const { etat } = chargerLaSave(lue, CATALOGUE);
     expect([etat.compagnieDuGroupe, etat.compagnies.map((c) => [c.id, c.position])]).toEqual([C, [[A, { lieu: X }], [B, { lieu: X }], [C, { lieu: Y }]]]);
-  });
-});
-
-describe('jouer une autre compagnie dans un jeu sans réserve', () => {
-  it('refuse : le groupe engagé n’a pas de réserve où passer', () => {
-    ouvrir(false);
-    const B = g().compagnies[1].id;
-    expect(refusDuChoix(g(), 'ecranDuLieu', 'jouer', B)).toEqual({ motif: 'sansReserve' });
   });
 });
 

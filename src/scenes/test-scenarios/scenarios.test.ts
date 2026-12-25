@@ -7,6 +7,7 @@ import { refs } from '../../data/schemas/grammaire/ref';
 import { presetDuNarratif } from '../../noyau/monde/resolveursDuNarratif';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
+import { sourceDeLaGraine } from '../../noyau/rollSeam';
 
 const CAT = catalogueDuBanc();
 
@@ -48,7 +49,7 @@ describe('Batterie de scénarios de test', () => {
     assert(encounter.members?.length, 'enc-mutants doit contenir ses cinq membres');
     const species = encounter.members.map((member) => {
       const entity = entities.get(member.entityId.id)!;
-      const combatant = ficheDEntite(entity, presetPnjById);
+      const combatant = ficheDEntite(entity, presetPnjById, sourceDeLaGraine);
       return [combatant.label, combatant.species];
     });
 

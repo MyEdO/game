@@ -2,6 +2,7 @@
  * L'appareil de la voie aérienne en bataille : décoller, se poser, manœuvrer, rester au sol, encaisser au contact, tenir la
  * portée. DPG 28 l.19, l.23 ; DPG 29 l.21, l.52-58 ; #7421
  */
+import { sourceDeLaGraine } from './rollSeam';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { recomputeLoadout } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -297,7 +298,7 @@ describe('mener un appareil au combat', () => {
 
   it('les pièces d’un seul bord déséquilibrent un bateau, non un appareil. MDG 12 l.432-433 ; DPG 29 l.34-40', () => {
     const mouvement = (vehicule: string) => {
-      const coque = spawnEnemy({ vehicule }, 'coque', { x: 5, y: 5 });
+      const coque = spawnEnemy({ vehicule }, 'coque', { x: 5, y: 5 }, sourceDeLaGraine);
       const lire = () => { const p = shipManeuverParams(coque, premiereVoie(vehicule), g().catalogue); return [p.baseM, p.manoeuvre, p.extraDR]; };
       const nu = lire();
       coque.postes = [{ side: 'tribord', item: { uid: 'piece', enc: 200 } }] as never;
@@ -314,7 +315,7 @@ describe('en vol, l’appareil ne rencontre que ce qui est à son altitude', () 
   /** La coque à x = 20, taille 3, cap E ; une cogue du large à x = 26, à `altitude` pieds. */
   const face = (altitude?: number) => {
     lancer({ side: 'allie', altitude: 60 });
-    g().battle!.combatants.push({ ...spawnEnemy({ vehicule: 'cogue' }, 'autre', { x: 26, y: 8 }), ...(altitude ? { altitude } : {}) });
+    g().battle!.combatants.push({ ...spawnEnemy({ vehicule: 'cogue' }, 'autre', { x: 26, y: 8 }, sourceDeLaGraine), ...(altitude ? { altitude } : {}) });
     lu(VOISIN).pos = { x: 24, y: 8 };
   };
   /** La ville d'essai, au déplacement libre, une maison sur la route de la coque. */
@@ -355,8 +356,8 @@ describe('les distances d’une grande coque se prennent de bord à bord', () =>
   it('chacun se tourne vers la coque dont le bord est le plus proche, non vers le corps dont l’ancre l’est', () => {
     lancer({ side: 'allie' });
     const soi = heros();
-    const loin = { ...spawnEnemy({ ref: 'humain' }, 'loin', { x: 30, y: 13 }) };
-    const coque = spawnEnemy({ vehicule: 'dirigeable-grand' }, 'coque', { x: 23, y: 8 });
+    const loin = { ...spawnEnemy({ ref: 'humain' }, 'loin', { x: 30, y: 13 }, sourceDeLaGraine) };
+    const coque = spawnEnemy({ vehicule: 'dirigeable-grand' }, 'coque', { x: 23, y: 8 }, sourceDeLaGraine);
     soi.pos = { x: 29, y: 8 };
     banc.setState({ battle: { ...g().battle!, combatants: [soi, loin, coque] } });
     g().orienterLesCombattants();
@@ -451,7 +452,7 @@ describe('le tour d’un appareil ennemi', () => {
     const face = (x: number) => {
       lancer({ vehicule: 'dirigeable-grand', altitude: 60, x: 2 });
       heros().pos = { x: 58, y: 2 };
-      g().battle!.combatants.push({ ...spawnEnemy({ vehicule: 'dirigeable-grand' }, 'autre', { x, y: 8 }), kind: 'heros', altitude: 60 });
+      g().battle!.combatants.push({ ...spawnEnemy({ vehicule: 'dirigeable-grand' }, 'autre', { x, y: 8 }, sourceDeLaGraine), kind: 'heros', altitude: 60 });
       tour();
       return etat().x;
     };

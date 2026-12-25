@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "eventaire-de-curiosites"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    },
+    {
+      "nom": "drap",
+      "palette": "vet1",
+      "matiere": "prop--velours"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "ivoire",
+      "palette": "corps",
+      "matiere": "prop--albatre"
+    },
+    {
+      "nom": "vert",
+      "palette": "vet2",
+      "matiere": "prop--verre-bouteille-vert"
+    },
+    {
+      "nom": "ambre",
+      "palette": "accent",
+      "matiere": "prop--verre-bouteille-ambre"
+    },
+    {
+      "nom": "cire",
+      "palette": "corne",
+      "matiere": "prop--cire"
+    }
+  ],
+  "glb": {
+    "sha256": "7cf54c440d2e18a0af76ae8f29fc9a036d93aefc549619d358bb77f8038279d7",
+    "octets": 129560
+  }
+}

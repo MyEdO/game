@@ -39,7 +39,7 @@ export function sourceSuspended(c: { readonly activeEffects?: readonly EffetSusp
 /** L'effet qui suspend `src` chez `c` (`sourceSuspended`) : son échéance dit quand elle revient. */
 export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[] }, src: CodexTarget | undefined, conditionId?: string): E | undefined {
   if (!src) return undefined;
-  return (c.activeEffects ?? []).find((e) => memeSource(e.suppressedSource, src)
+  return c.activeEffects?.find((e) => memeSource(e.suppressedSource, src)
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 
@@ -67,6 +67,14 @@ export function effetsAgissants<E extends EffetSuspendable>(c: { readonly active
   return effets.filter((e) => e.suppressedSource || !sourceSuspended(c, effectRef(e)));
 }
 
+/** Les `poses` groupées par lancer (`ActiveEffect.lancement`), une pose hors d'un lancer seule dans le sien : celles d'un
+ *  même lancer se somment, les lancers entre eux se comparent. LDB 47 l.17 ; LDB 46 l.119 */
+export function parLancement<T extends { lancement?: string }>(poses: readonly T[]): T[][] {
+  const groupes = new Map<string | T, T[]>();
+  for (const p of poses) groupes.set(p.lancement ?? p, [...(groupes.get(p.lancement ?? p) ?? []), p]);
+  return [...groupes.values()];
+}
+
 /** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`). */
 export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }, effectId: string): E | undefined =>
   effetsAgissants(c).find((e) => e.effectId === effectId);
@@ -81,6 +89,11 @@ export function suspendSource(c: Combatant, src: CodexTarget, duration: Duration
   const garde = (c.activeEffects ?? []).filter((e) => !effectId || e.effectId !== effectId);
   const effet: ActiveEffect = { label, bonus: 0, duration, suppressedSource: src, ...(effectId ? { effectId } : {}), ...(conditionId ? { suppressedCondition: conditionId } : {}) };
   c.activeEffects = [...garde, effet];
+}
+
+/** Lève la suspension que `suspendSource` a posée sous l'identité `effectId`. */
+export function leverLaSuspension(c: Combatant, effectId: string): void {
+  c.activeEffects = c.activeEffects?.filter((e) => e.effectId !== effectId);
 }
 
 /** Les ops passives que posent sur `c` les effets qu'il porte (`ActiveEffect.passive`) et d'autres porteurs

@@ -9,16 +9,17 @@ import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '..
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from './catalogue';
 import {
   actionSemee,
-  astreSeme,
   classeSemee,
+  contactSeme,
   croissanceSemee,
   dieuSeme,
   factionSemee,
   objetSeme,
   regleSemee,
   sorteSemee,
-  contactSeme,
+  traitSeme,
   activiteSemee,
+  astreSeme,
   groupeSeme,
 } from './semences';
 
@@ -47,6 +48,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'maladresse': return { kind: 'maladresse' };
     case 'location': return { kind: 'location', is: cond.kind === 'location' ? cond.is : hitLocationSchema.options[0] };
     case 'attackKind': return { kind: 'attackKind', is: cond.kind === 'attackKind' ? cond.is : 'morsure' };
+    case 'typeDesDegats': {
+      if (cond.kind === 'typeDesDegats') return cond;
+      const type = cat['damage-types.json']?.[0];
+      return type && { kind: 'typeDesDegats', is: { id: type.id } };
+    }
     case 'armeAdverse': return { kind: 'armeAdverse', is: cond.kind === 'armeAdverse' ? cond.is : armeAdverseSchema.options[0] };
     case 'armeDuGroupe': return { kind: 'armeDuGroupe', marqueur: cond.kind === 'armeDuGroupe' ? cond.marqueur : marqueurDeGroupeSchema.options[0] };
     case 'startleCause': return { kind: 'startleCause', is: cond.kind === 'startleCause' ? cond.is : startleCauseSchema.options[0] };
@@ -66,6 +72,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
     case 'elanEnJeu': return { kind: 'elanEnJeu' };
+    case 'parCeSort': return cond.kind === kind ? cond : { kind };
     case 'sortEnJeu': return { kind: 'sortEnJeu', est: 'durable' };
     case 'astreVisible': {
       if (cond.kind === kind) return cond;
@@ -83,7 +90,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'environnement': return cond.kind === kind ? cond : { kind, est: 'sauvage' };
     case 'horsDeSonTerrain': return { kind: 'horsDeSonTerrain' };
     case 'etapeEnSaisonFroide': return { kind: 'etapeEnSaisonFroide' };
-    case 'groupeAuxAguets': return { kind: 'groupeAuxAguets' };
+    case 'issueDEtape': return cond.kind === kind ? cond : { kind, issue: 'suppressExposure' };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
     case 'testDAction': {
       if (cond.kind === kind) return cond;
@@ -161,6 +168,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'mecene': return cond.kind === kind ? cond : { kind };
     case 'mouvementDuGroupe': return cond.kind === kind ? cond : { kind, op: '<=', value: 3 };
     case 'groupeEnSelle': return { kind };
+    case 'beteAuTrait': {
+      if (cond.kind === kind) return cond;
+      const id = traitSeme(cat);
+      return id === undefined ? undefined : { kind, trait: { id } };
+    }
     case 'abattu': {
       if (cond.kind === kind) return cond;
       const id = groupeSeme(cat);

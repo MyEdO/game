@@ -27,6 +27,7 @@ import { sortsDeLaVoie, sortsDuPlan, porterAuNiveau, refLabel, voiesDuTestDeFlux
 import { carriereSousLEdition, entreeDe, pasDuPlan, planDe, type Catalogue } from '../../../../src/noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
+import { sourceDeLaGraine } from '../noyau';
 
 const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
 /** Chaque voie du roster avec sa carrière : la voie du profil, ou une par dieu tiré. */
@@ -70,13 +71,13 @@ describe('le catalogue', () => {
       const sorts = sortsDeLaVoieAuPlan(v);
       expect(sorts.length, v.spec).toBeGreaterThan(0);
       if (v.talent === 'magie-des-arcanes') expect(sorts.length, v.spec).toBeLessThanOrEqual(6);
-      const ouverts = sortsDeLaVoie(v.talent, v.spec);
+      const ouverts = sortsDeLaVoie(v.talent, v.spec, JEU);
       const auPlan = sortsDuPlanDe(v.carriere).filter((p) => ouverts.includes(p.id));
       const niveauDuTalent = pasDuPlan(planDe({ career: v.carriere })!).find((p) => p.achat.genre === 'talent' && p.achat.ref.id === v.talent)?.niveau;
       expect(sorts, v.spec).toEqual(auPlan.length ? auPlan : ouverts.map((id) => ({ id, niveau: niveauDuTalent })));
     }
     const carrieres = [...new Set(VOIES.map((v) => v.carriere))];
-    const ouverts = VOIES.flatMap((v) => sortsDeLaVoie(v.talent, v.spec));
+    const ouverts = VOIES.flatMap((v) => sortsDeLaVoie(v.talent, v.spec, JEU));
     expect(carrieres.flatMap((c) => sortsDuPlanDe(c).filter((s) => !ouverts.includes(s.id)).map((s) => `${c} : ${s.id}`))).toEqual([]);
     for (const id of SORTS_MINEURS) expect(refLabel('spells', { id })).not.toBe(id);
   });
@@ -91,13 +92,13 @@ describe('la Salle d’armes et les sorts de la voie', () => {
     const e = nouvellePartie(3);
     poserLaBourse(e, 1e5); poserLesTrophees(e, 10); ameliorer(e, 'salle');
     const h = recrue(e, profilDe('pyromancien'));
-    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId)); h.c.xp = 5000;
+    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId, sourceDeLaGraine)); h.c.xp = 5000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'magie-des-arcanes', spec: 'feu' } })).toBeNull();
     const voie = voieDe(h.c.career, h.c, e.etat.catalogue)!.sorts;
     const niveau2 = voie.filter((s) => s.niveau <= 2).map((s) => s.id);
     expect(niveau2.length).toBeGreaterThan(0);
     expect(sortsProposes(e, e.heros(h.c.id)!)).toEqual(niveau2);
-    const horsSelection = sortsDeLaVoie('magie-des-arcanes', 'feu').find((id) => !voie.some((s) => s.id === id))!;
+    const horsSelection = sortsDeLaVoie('magie-des-arcanes', 'feu', e.etat.catalogue).find((id) => !voie.some((s) => s.id === id))!;
     expect(acheter(e, h.c.id, { genre: 'sort', id: horsSelection })).toBe('La salle d’armes n’enseigne pas ce sort à ce héros.');
     expect(acheter(e, h.c.id, { genre: 'sort', id: niveau2[0] })).toBeNull();
     expect(e.heros(h.c.id)!.c.spells).toContain(niveau2[0]);
@@ -111,7 +112,7 @@ describe('la Salle d’armes et les sorts de la voie', () => {
     expect(voieDe(h.c.career, h.c, e.etat.catalogue)!.sorts.map((s) => s.id)).toContain('larmes-de-shallya');
     expect(sortsProposes(e, h)).toEqual([]);
     expect(acheter(e, h.c.id, { genre: 'sort', id: 'larmes-de-shallya' })).toBe('La salle d’armes n’enseigne pas ce sort à ce héros.');
-    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId)); h.c.xp = 5000;
+    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId, sourceDeLaGraine)); h.c.xp = 5000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'invocation', spec: 'shallya' } })).toBeNull();
     const proposes = sortsProposes(e, e.heros(h.c.id)!);
     expect(proposes).toEqual(voieDe(h.c.career, e.heros(h.c.id)!.c, e.etat.catalogue)!.sorts.map((s) => s.id));

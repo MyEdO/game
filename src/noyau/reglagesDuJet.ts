@@ -26,6 +26,7 @@ import type {
   IdDActeDeSoin,
   IdDeChanson,
   IdDeChoixDeCibles,
+  IdDOptionDuSort,
   IdDeCombattant,
   IdDeFormeConjuree,
   IdDeHeros,
@@ -92,7 +93,7 @@ export interface ReglagesDuJet {
     /** VDM 09 l.346-354 */
     choixDeCibles: IdDeChoixDeCibles;
     /** La branche `oui` de l'effet racine `choix` du Sort (`effectiveSpellOf`). VDM 09 l.311 */
-    effetAuChoix: boolean;
+    effetAuChoix: IdDOptionDuSort;
     /** Le cap des poussées au choix du Sort, `loin` : à l'opposé du lanceur (`effectiveSpellOf`). VDM 06 l.427 */
     directionDePoussee: IdDeCapDePoussee;
     /** Le lanceur et ceux qui l'assistent (`CascadeStep.candidats`). ADE3 71 l.11 ; LDB 12 l.187-200 */

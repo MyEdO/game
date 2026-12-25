@@ -114,6 +114,7 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../banc.testkit';
 import { prixSchema } from '../../data/schemas/grammaire/mecanique';
 import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const CAT = catalogueDuBanc();
 
@@ -566,7 +567,7 @@ describe('session d’édition', () => {
     const choisis = jouer(pose, valeur(['combat'], {}), valeur(['combat', 'spells'], ['bondissant-comme-un-cerf']));
     const ent = entiteDeLaSelection(sceneEditee(choisis), choisis.sel)!;
     const offerts = (rang: number) => choixDuChamp('entite', ent, ['combat', 'spells', rang], cadre())!.map((o) => o.valeur);
-    const fiche = ficheDEntite(ent, presetDuNarratif(NARRATIF_VIDE));
+    const fiche = ficheDEntite(ent, presetDuNarratif(NARRATIF_VIDE), sourceDeLaGraine);
     const listes = listesDeSorts(fiche);
     expect(offerts(1), 'au rang neuf : les sorts de ses listes, hors du choisi').toEqual(spells.filter((sp) => sp.id !== 'bondissant-comme-un-cerf' && listes.some((l) => l.admet(sp))).map((sp) => sp.id));
     expect(offerts(0), 'au rang du choisi : le choisi reste offert').toContain('bondissant-comme-un-cerf');
@@ -591,7 +592,7 @@ describe('session d’édition', () => {
     expect(copies.map((c) => [c.pos.x, c.pos.y]), 'l’anneau autour de l’original, hors du mur, du décor et de l’autre personnage').toEqual([[2, 2], [4, 2], [2, 4], [3, 4], [4, 4]]);
     expect(new Set([...scene.entities.map((e) => e.id)]).size).toBe(scene.entities.length);
     expect(copies.every((c) => c.creature?.id === 'humain' && c.inventaire?.['arme-simple'] && c.combat?.randomChars)).toBe(true);
-    const profils = [original, ...copies].map((c) => JSON.stringify(ficheDEntite(c, () => undefined).characteristics));
+    const profils = [original, ...copies].map((c) => JSON.stringify(ficheDEntite(c, () => undefined, sourceDeLaGraine).characteristics));
     expect(new Set(profils).size, 'chaque copie tire son profil sur son id').toBe(6);
     expect(scene.encounters[0].members?.filter((m) => copies.some((c) => c.id === m.entityId.id)).map((m) => m.side)).toEqual(Array(5).fill('allie'));
     expect(troupe.sel, 'l’original reste sélectionné').toEqual(allie.sel);
@@ -859,7 +860,7 @@ describe('le retrait d’un champ que son objet exige (#3606)', () => {
     const pose = [{ geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: 'l-ombre-du-fleuve' } }, { geste: 'appui', point: point(1, 1) }, { geste: 'relache', point: point(1, 1) }] satisfies GesteDEdition[];
     const posee = pose.reduce<SessionDEdition>(editer, ouverteSur(emptyScene('retrait', 6, 6)));
     const id = posee.sel?.type === 'entity' ? posee.sel.id : '';
-    const s = editer(posee, { geste: 'valeur', porteur: { sorte: 'entite', id }, chemin: ['statblock'], valeur: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, id) });
+    const s = editer(posee, { geste: 'valeur', porteur: { sorte: 'entite', id }, chemin: ['statblock'], valeur: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, id, sourceDeLaGraine) });
     expect(sceneEditee(s).entities.find((e) => e.id === id)?.statblock, 'le profil copié').toBeDefined();
     const g = retrait('entite', id, ['statblock', 'label']);
     expect(refusDeLaValeur(s, g)).toBe('requis');
@@ -1039,9 +1040,9 @@ describe('le porteur `entite` du geste `valeur` (#3606 M1a à M1d)', () => {
     const id = idDe(ombre);
     const ent = entiteDeLaSelection(sceneEditee(ombre), ombre.sel)!;
     const creature = findCreatureById('l-ombre-du-fleuve')!;
-    expect(choixDuChamp('entite', ent, ['statblock'], cadre())!.map((c) => c.valeur)).toEqual([emptyStatblock(creature.label), statblockDeLaCreature(creature, id)]);
-    const copie = jouer(ombre, valeur(id, ['statblock'], statblockDeLaCreature(creature, id)), valeur(id, ['statblock', 'char', 'force'], 42), valeur(id, ['statblock', 'talents'], [{ id: 'affable' }]));
-    expect(entiteDeLaSelection(sceneEditee(copie), copie.sel)?.statblock).toEqual({ ...statblockDeLaCreature(creature, id), char: { ...statblockDeLaCreature(creature, id).char, force: 42 }, talents: [{ id: 'affable' }] });
+    expect(choixDuChamp('entite', ent, ['statblock'], cadre())!.map((c) => c.valeur)).toEqual([emptyStatblock(creature.label), statblockDeLaCreature(creature, id, sourceDeLaGraine)]);
+    const copie = jouer(ombre, valeur(id, ['statblock'], statblockDeLaCreature(creature, id, sourceDeLaGraine)), valeur(id, ['statblock', 'char', 'force'], 42), valeur(id, ['statblock', 'talents'], [{ id: 'affable' }]));
+    expect(entiteDeLaSelection(sceneEditee(copie), copie.sel)?.statblock).toEqual({ ...statblockDeLaCreature(creature, id, sourceDeLaGraine), char: { ...statblockDeLaCreature(creature, id, sourceDeLaGraine).char, force: 42 }, talents: [{ id: 'affable' }] });
     const talent = formulaireDe('entite', entiteDeLaSelection(sceneEditee(copie), copie.sel)!, cadre()).find((f) => f.key === 'statblock')!;
     const idDuTalent = champsDeclares(elementDuNoeud(champsDeclares(talent.noeud)!.find(([cle]) => cle === 'talents')![1]))!.find(([cle]) => cle === 'id')![1];
     expect(choixDuNoeud(idDuTalent)!.map((o) => o.valeur), 'l’identifiant d’un Talent : chaque Talent du catalogue').toEqual(talents.map((t) => t.id));

@@ -142,6 +142,7 @@ import {
   paquetDisqueDuJeu,
   type Livre,
   humanizeRefus,
+  sourceDeLaGraine,
 } from '../../../src/noyau/index';
 import {
   ErreurDeGeste,
@@ -251,6 +252,7 @@ import {
   type RosterDuJeu,
   type RosterMontre,
 } from '../../../src/hote/roster';
+import { ecouterLesErreurs, type ErreurDePage } from '../../../src/lib/tracesDePage';
 import { garanti } from '../../../src/lib/garanti';
 import { libelleDeLaSource, texteDeLaMarque } from '../../../src/hote/journal';
 import type { PlayerText } from '../../../src/i18n/playerText';
@@ -272,10 +274,7 @@ type Reponse = ({ ok: true } & Record<string, unknown>) | { ok: false; erreur: {
 export type ReseauDuPont = Pick<PortsDuSalon, 'relais' | 'fetch' | 'socket' | 'minuterie' | 'compression' | 'stockage'>;
 
 /** Une erreur de la page (`error`, `unhandledrejection`) ou du réseau, relevée entre deux appels de `erreursGlobales`. */
-interface ErreurGlobale {
-  message: string;
-  source: string | null;
-}
+type ErreurGlobale = Omit<ErreurDePage, 'pile'>;
 
 /**
  * @contrat Corps d'un combattant
@@ -877,6 +876,8 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   tirerUnBrouillon: partie.tirerUnBrouillon,
   leverLeBrouillon: partie.leverLeBrouillon,
   leverLeTirage: partie.leverLeTirage,
+  leverUneRecrue: partie.leverUneRecrue,
+  leverLeDeDuPlan: partie.leverLeDeDuPlan,
   recomposer: partie.recomposer,
   reprendreLaCadence: () => verser(partie.reprendreLaCadence()),
   envoyer: (intention) => verser(partie.envoyer(intention)),
@@ -1957,7 +1958,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         id: 'atelier', kind: 'personnage', ...(pieces.includes(definition) ? { engin: { id: definition } } : { vehicule: { id: definition } }), pos: { x: 0, y: 0 }, appearance,
         postes: (postes as { definition: string; bord: FireArc }[]).map(({ definition, bord }) => ({ engin: { id: definition }, side: bord })),
         upgrades: (ameliorations as string[]).map((id) => ({ id })),
-      }, () => undefined);
+      }, () => undefined, sourceDeLaGraine);
       const vehicule = vehiculeDuCombattant(fiche, undefined, cat)!;
       const manifeste = servis.manifestes[servis.modeles.vehicules[vehicule.definition]];
       const enVigueur = postesEnVigueur(manifeste, vehicule.ameliorations) ?? {};
@@ -2376,15 +2377,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     },
   };
 
-  const page = globalThis as { addEventListener?: (type: string, ecouteur: (ev: unknown) => void) => void };
-  page.addEventListener?.('error', (ev) => {
-    const e = ev as { message?: string; filename?: string; lineno?: number };
-    erreurs.push({ message: e.message ?? String(ev), source: e.filename ? `${e.filename}:${e.lineno ?? 0}` : null });
-  });
-  page.addEventListener?.('unhandledrejection', (ev) => {
-    const raison = (ev as { reason?: unknown }).reason;
-    erreurs.push({ message: raison instanceof Error ? raison.message : String(raison), source: 'unhandledrejection' });
-  });
+  ecouterLesErreurs(({ message, source }) => { erreurs.push({ message, source }); });
 
   /**
    * @contrat Transport

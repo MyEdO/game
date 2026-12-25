@@ -543,6 +543,7 @@
     "surface": "gestes",
     "gate": [
       "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte",
       "mains-pour-le-grimoire"
     ],
     "run": "incanterLeSort",
@@ -553,12 +554,41 @@
     "rendu": null
   },
   {
+    "id": "incantation-gratuite",
+    "type": "actions",
+    "label": "Lancer ce sort en Action gratuite",
+    "icon": "action/incanter",
+    "surface": "gestes",
+    "gate": [
+      "incantation-libre-ouverte",
+      "mains-pour-le-grimoire"
+    ],
+    "run": "incanterEnActionGratuite",
+    "armed": true,
+    "mode": "incantation",
+    "candidates": "sorts-en-action-gratuite",
+    "coutAction": "gratuit",
+    "rule": {
+      "id": "mage-de-guerre",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 128,
+      "note": "CRB 021 l.728"
+    },
+    "rendu": null
+  },
+  {
     "id": "lecture-de-parchemin",
     "type": "actions",
     "label": "Lire un parchemin",
     "icon": "action/incanter",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte"
+    ],
     "run": "incanterLeSort",
     "armed": true,
     "mode": "incantation",
@@ -582,6 +612,7 @@
     },
     "gate": [
       "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte",
       "sort-focalisable",
       "mains-pour-le-grimoire"
     ],
@@ -625,7 +656,10 @@
     "label": "Dissiper",
     "icon": "action/dissiper",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte"
+    ],
     "run": "armerLeMode",
     "armed": true,
     "mode": "dissipation",
@@ -648,7 +682,10 @@
     "label": "Dissiper ce sort",
     "icon": "action/dissiper",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte"
+    ],
     "run": "dissiperLeSort",
     "candidates": "sorts-a-dissiper",
     "coutAction": "action",
@@ -1372,6 +1409,31 @@
       "book": "livre-de-base",
       "page": 121,
       "note": "LDB 09 l.204"
+    },
+    "rendu": null
+  },
+  {
+    "id": "emprise-sur-les-animaux",
+    "type": "actions",
+    "label": "Emprise sur les animaux",
+    "icon": "voyage/dresse",
+    "surface": "situation",
+    "gate": [
+      "action-libre",
+      "emprise-en-combat",
+      "animal-a-influencer"
+    ],
+    "run": "tenterDIntimider",
+    "coutAction": "action",
+    "rule": {
+      "id": "emprise-en-combat",
+      "type": "regle"
+    },
+    "maison": "Un seul Test opposé, contre la meilleure Force Mentale des animaux en vue ; il touche jusqu’à Bonus de Force Mentale + DR d’entre eux, l’animal choisi d’abord, puis les plus proches (LDB 09 l.217-219). Est un animal ce que soigne Soin aux animaux. Un animal en Frénésie s’en détourne aussi. L’IA ne l’emploie pas ; un animal déjà détourné de l’auteur n’est pas offert.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 122,
+      "note": "LDB 09 l.217-219"
     },
     "rendu": null
   },

@@ -23,6 +23,7 @@ import { bassinDeLaCaraque } from './planDeNavire.testkit';
 import { coquesEnVue } from './visionDuGroupe';
 import { buildScene } from './mapSpec';
 import { garanti } from '../lib/garanti';
+import { sourceDeLaGraine } from './rollSeam';
 import { findVehicleById } from '../data';
 import { tableDeLaCoque } from '../engine/shipBuild';
 import { vehicleCombatant } from '../engine/vehicle';
@@ -33,8 +34,8 @@ import { fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { avecLesCapsDuGeste } from './orientation';
 
 /** Une coque qui n'est PAS un navire (`profilNavalDe` : pas de facette `ship`) — EDOC 07 l.334, MDG 13 l.656. */
-const diligence = (id = 'dil', pos = { x: 7, y: 5 }): Combatant => spawnEnemy({ vehicule: 'diligence' }, id, pos);
-const cogue = (id = 'nav', pos = { x: 5, y: 5 }): Combatant => spawnEnemy({ vehicule: 'cogue' }, id, pos);
+const diligence = (id = 'dil', pos = { x: 7, y: 5 }): Combatant => spawnEnemy({ vehicule: 'diligence' }, id, pos, sourceDeLaGraine);
+const cogue = (id = 'nav', pos = { x: 5, y: 5 }): Combatant => spawnEnemy({ vehicule: 'cogue' }, id, pos, sourceDeLaGraine);
 
 let banc: Banc;
 
@@ -63,7 +64,7 @@ describe('coque routière (EDOC 07 l.334) : ni Critique, ni collision, ni IA de 
   });
 
   it.each(['foreuse-naine', 'draisine-miniere'] as const)('un Critique met hors d’usage : %s (DPG 28 l.49, l.61)', (vehicule) => {
-    const engin = spawnEnemy({ vehicule }, 'engin', { x: 7, y: 5 });
+    const engin = spawnEnemy({ vehicule }, 'engin', { x: 7, y: 5 }, sourceDeLaGraine);
     poser([engin]);
     const log: EntreeDuJournal[] = [];
     expect(applyCriticalToTarget(engin, 'corps', 0, log, banc.setState, { get: banc.getState })).toBe('subie');
@@ -138,7 +139,7 @@ describe('coque routière au combat : la scène porte son corps, qui ne bouge pa
 
 describe('un aéronef au combat : sa Taille compte pour le toucher, ni pour son empreinte ni pour la Peur (DPG 28 l.23)', () => {
   const HEROS = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-  const appareil = (id: string) => spawnEnemy({ vehicule: id }, 'vol', { x: 9, y: 5 });
+  const appareil = (id: string) => spawnEnemy({ vehicule: id }, 'vol', { x: 9, y: 5 }, sourceDeLaGraine);
   const APPAREILS = [['gyrocoptere', 1, 40], ['gyrobombardier', 1, 40], ['ballon-de-guerre', 2, 40], ['dirigeable-petit', 2, 60], ['dirigeable-moyen', 3, 60], ['dirigeable-grand', 4, 60]] as const;
 
   it.each(APPAREILS)('%s : empreinte de %i, +%i au tir, +10 en mêlée au plus petit', (id, cote, auTir) => {
@@ -162,7 +163,7 @@ describe('un véhicule mobile ne vire que par son déplacement ou sa manœuvre',
   const HEROS = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
   const enVol = () => {
     banc = ouvrirLeBanc();
-    const vol = spawnEnemy({ vehicule: 'dirigeable-moyen' }, 'vol', { x: 9, y: 5 });
+    const vol = spawnEnemy({ vehicule: 'dirigeable-moyen' }, 'vol', { x: 9, y: 5 }, sourceDeLaGraine);
     poser([{ ...HEROS, pos: { x: 2, y: 5 } }, vol]);
     return vol;
   };

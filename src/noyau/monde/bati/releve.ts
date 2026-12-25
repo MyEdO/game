@@ -1,35 +1,43 @@
 /**
  * LE RELEVÉ DU BÂTI : ce que la marche, le regard et les portes lisent de toute une ville, calculé à la construction de sa
- * page et servi avec elle ; le dessin, lui, se calcule autour de l'œil. MyEdO/game#7374
+ * page et servi avec elle ; ses dessins (`dessinsServis.ts`) se lisent autour de l'œil. MyEdO/game#7374
  */
 import { hash32 } from '../../../lib/hash';
 import type { Scene } from '../scene';
 import type { DecorsDuBati } from '../volume/partsDesCases';
-import { releveDuMorceau, reunirLeBati, type BatiDUnMorceau } from './atelierDuMonde';
+import { preparerLeMorceau, reunirLeBati, type BatiDUnMorceau } from './atelierDuMonde';
+import { ecrireLeDessin } from './dessinsServis';
 import type { MorceauDeBati } from './morceaux';
 
 /** Les parts d'un mètre qu'un relevé garde. */
 const FINESSE = 1e5;
 type ReleveEcrit = Omit<BatiDUnMorceau, 'vitres'> & { vitres: [string, unknown][] };
-/** Le fichier servi : l'empreinte de la scène relevée (`empreinteDuBati`) et le relevé de chacun de ses morceaux. */
-export interface ReleveServi { empreinte: number; morceaux: readonly ReleveEcrit[] }
+/** Le fichier servi : l'empreinte de la scène relevée (`empreinteDuBati`), le relevé de chacun de ses morceaux, et le nom des fichiers
+ *  de leurs dessins, de loin et de près. */
+export interface ReleveServi { empreinte: number; morceaux: readonly ReleveEcrit[]; dessins: readonly { ebauche: string; detail: string }[] }
 
 /** L'infini s'écrit en un nombre que `JSON.parse` relit tel. */
 const infini = (v: number): unknown => (JSON as unknown as { rawJSON(texte: string): unknown }).rawJSON(v > 0 ? '1e999' : '-1e999');
-/** Le relevé de `morceau`, en JSON. */
-export const ecrireLeReleve = (morceau: MorceauDeBati): string => JSON.stringify(releveDuMorceau(morceau), (cle, v: unknown) => {
+const enJson = (releve: BatiDUnMorceau): string => JSON.stringify(releve, (cle, v: unknown) => {
   if (v instanceof Map) return [...v];
   if (typeof v !== 'number') return v;
   if (Number.isNaN(v)) throw new Error(`Le relevé d'un morceau porte un nombre invalide : ${cle}.`);
   return Number.isFinite(v) ? Math.round(v * FINESSE) / FINESSE : infini(v);
 });
+/** Ce qui se sert de `morceau` : son relevé en JSON, les octets de son dessin de loin et ceux de son dessin de près. */
+export function ecrireLeMorceau(morceau: MorceauDeBati) {
+  const { releve, ebauche, detail } = preparerLeMorceau(morceau);
+  return { releve: enJson(releve), ebauche: ecrireLeDessin(ebauche), detail: ecrireLeDessin(detail) };
+}
 
-/** L'empreinte de ce dont dépend le bâti de `scene`. */
+/** Les parts d'un mètre que compte une empreinte : deux moteurs JavaScript ne rendent pas le même dernier bit d'un cosinus. */
+const GRAIN = 1e8;
+/** L'empreinte de ce dont dépend le bâti de `scene`, la même pour qui le relève et pour qui le lit. */
 export const empreinteDuBati = (scene: Scene, decors: DecorsDuBati): number => hash32(JSON.stringify([
   scene.emprises, scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.courbesDeNiveau, scene.terrasses, scene.montees,
   scene.origineDuReleve, scene.metresPerTile, decors,
-]));
+], (_, v: unknown) => (typeof v === 'number' ? Math.round(v * GRAIN) / GRAIN : v)));
 
 /** Le bâti que porte le relevé `servi`, sans un lot. */
-export const lireLeReleve = (servi: ReleveServi): BatiDUnMorceau =>
+export const lireLeReleve = (servi: Pick<ReleveServi, 'morceaux'>): BatiDUnMorceau =>
   reunirLeBati(servi.morceaux.map((m) => ({ ...m, vitres: new Map(m.vitres) as BatiDUnMorceau['vitres'] })));

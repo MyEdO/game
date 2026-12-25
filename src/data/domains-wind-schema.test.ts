@@ -2,7 +2,7 @@
  * Le champ `windModifiers` (`schemas/defs/domains.ts`) est conçu sur les HUIT rubriques de Vent des
  * Vents de Magie, pas sur la seule Hysh : les sept autres Vents sont curés par leurs lots respectifs
  * et doivent entrer TELS QUELS, sans nouvelle forme de schéma. Ce module le prouve trois fois :
- *  1. les sept rubriques restantes PARSENT contre le schéma réel ;
+ *  1. les sept rubriques restantes PARSENT contre le schéma réel, leur prose adressée comme au catalogue ;
  *  2. chaque `desc` transcrite ici est retrouvée VERBATIM dans le span du folio déclaré du Source
  *     (`auditFolio`, même mécanique que `book-source-integrity.test.ts`) — le folio est LU, pas deviné.
  *  3. tout Vent DÉJÀ curé dans `domains.json` porte EXACTEMENT la rubrique transcrite ici.
@@ -143,7 +143,10 @@ const SEPT_VENTS = [
 
 describe('windModifiers — le champ accueille les HUIT Vents sans modification du schéma (#729)', () => {
   it('les 7 rubriques restantes parsent contre le schéma réel de domains.json', () => {
-    const r = parserSousCatalogue(schema, SEPT_VENTS, catalogueDuProcessus());
+    const adressees = SEPT_VENTS.map((v) => ({
+      ...v, windModifiers: v.windModifiers.map(({ desc: _transcrite, ...m }, i) => ({ ...m, descRef: findDomainById(v.id)?.windModifiers?.[i]?.descRef })),
+    }));
+    const r = parserSousCatalogue(schema, adressees, catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)).toEqual([]);
   });
 

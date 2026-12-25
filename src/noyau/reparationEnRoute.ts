@@ -233,7 +233,7 @@ export function rendreLesAvaries(get: Get, set: Set): EntreeDuJournal[] {
   if (!blessuresRafistolees && !revenus.length) return [];
   fixerLesCritiquesDuNavire(get, set, { ...vessel, blessuresRafistolees: undefined }, criticals.map(defaireLeRafistolage));
   const { coque } = garanti(navireVise(get()), vessel.uid, 'coque du navire de campagne');
-  const pertes = damageHull(coque, Math.min(blessuresRafistolees, coque.wounds.current), { label: t('step.reparationDeFortune'), idNeuf: get().forgerUnId });
+  const pertes = damageHull(coque, Math.min(blessuresRafistolees, coque.wounds.current), { label: t('step.reparationDeFortune'), sansDeduction: true, idNeuf: get().forgerUnId });
   setVesselHull(get, set, coque.wounds.current, coque.wounds.max);
   return [
     ...pertes,

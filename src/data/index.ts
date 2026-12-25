@@ -158,10 +158,12 @@ import type * as localisationsDeCoqueDef from './schemas/defs/localisations-de-c
 import type * as tablesDeCoqueDef from './schemas/defs/tables-de-coque';
 import type * as critiquesDeCoqueDef from './schemas/defs/critiques-de-coque';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
+import type * as reseauRoutierDef from './schemas/defs/reseau-routier';
 import type * as generateursDef from './schemas/defs/generateurs';
 import type * as methodesDIntrigueDef from './schemas/defs/methodes-d-intrigue';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as affairesDeVilleDef from './schemas/defs/affaires-de-ville';
+import type * as accordsDef from './schemas/defs/accords';
 import type * as artefactsDef from './schemas/defs/artefacts';
 import type * as astresDef from './schemas/defs/astres';
 import type * as jaugesDef from './schemas/defs/jauges';
@@ -293,10 +295,12 @@ import tablesDeCoqueJson from './tables-de-coque.json';
 import critiquesDeCoqueJson from './critiques-de-coque.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
+import reseauRoutierJson from './reseau-routier.json';
 import generateursJson from './generateurs.json';
 import methodesDIntrigueJson from './methodes-d-intrigue.json';
 import croissancesJson from './croissances.json';
 import affairesDeVilleJson from './affaires-de-ville.json';
+import accordsJson from './accords.json';
 import artefactsJson from './artefacts.json';
 import astresJson from './astres.json';
 import jaugesJson from './jauges.json';
@@ -496,7 +500,8 @@ const STAKE_ENTRY_POOLS = {
   imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
-  // Le temps d'Étape qui porte l'épreuve de traversée (`epreuve`) : le foyer de son enjeu. EDOC 08 l.86 ; LSS 35 l.65
+  // Le temps d'Étape qui porte le Test de son épreuve ou de sa suite (`epreuve`, `consequence`) : le foyer de son enjeu.
+  // EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56
   weatherConditions: (id) => entreeDe('weatherConditions', id, catalogueDuProcessus()) !== undefined,
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
@@ -514,8 +519,8 @@ function poolDeLaCategorie(categorie: string): PoolDEntrees | undefined {
 }
 
 /** Catégorie de l'ENTRÉE d'un `kind` — TABLE DES PORTES vers le foyer de la règle (`categorieDeLEntreeDeLEnjeu`).
- *  (a) DÉCLARATIVE : l'enjeu `kind` de `stakes.json` déclare `entryCategory`, ou le `kind` est de la famille
- *      maladie ; sa catégorie est la même à chaque tirage — porte par défaut, elle PRIME sur les suivantes.
+ *  (a) DÉCLARATIVE : l'enjeu `kind` de `stakes.json` déclare `entryCategory`, la même à chaque tirage — porte par
+ *      défaut, elle PRIME sur les suivantes.
  *  (b) DYNAMIQUE BORNÉE : le producteur fournit `key.entryCategory`, valide seulement si la catégorie
  *      a un pool (`categorieAPool`) — pour un `kind` jouant sur N catégories connues au tirage
  *      (les Critiques par localisation).
@@ -1187,6 +1192,8 @@ export const critiquesDeCoque = datasetDe<typeof critiquesDeCoqueDef>(critiquesD
 export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 /** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */
 export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
+/** Le réseau routier : relais, compagnies de diligences, péages et patrouilles (`reseau-routier.json`, MyEdO/game#7624). */
+export const reseauRoutier = datasetDe<typeof reseauRoutierDef>(reseauRoutierJson);
 /** Les générateurs composés (`generateurs.json`, MyEdO/game#7489). */
 export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
 /** Les méthodes d'intrigue (`methodes-d-intrigue.json`). HEPG 51 */
@@ -1195,6 +1202,8 @@ export const methodesDIntrigue = datasetDe<typeof methodesDIntrigueDef>(methodes
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
 /** Les affaires d'une ville (`affaires-de-ville.json`, MyEdO/game#7769). */
 export const affairesDeVille = datasetDe<typeof affairesDeVilleDef>(affairesDeVilleJson);
+/** Les accords entre factions (`accords.json`, MyEdO/game#7712). */
+export const accords = datasetDe<typeof accordsDef>(accordsJson);
 /** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */
 export const artefacts = datasetDe<typeof artefactsDef>(artefactsJson);
 /** Les astres d'où un objet magique tire sa puissance (`astres.json`, MyEdO/game#738). */
@@ -1549,7 +1558,7 @@ export function chaosSpellsOf(god: string): string[] {
  *  Une ref `{id}` peut aussi porter des Atouts d'objet ATTACHÉS (`qualities`, ex. Fabrication LDB
  *  ch.60 « Solide »/« Raffiné »/« Léger »/« Pratique ») ou un EMPLACEMENT « Atouts au choix »
  *  (`qualityChoice`, sa classe de qualité, LDB 60 l.7 ; LDB 60 l.11) — résolu par `resolveTrappingChoices` en `qualities`
- *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
+ *  (#657 Lot 1, moteur fondation — matérialisé par `inventaireDesDotations`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
 export type { Somme, TrappingRef };
 export { estMention } from './schemas/catalogue/objets';

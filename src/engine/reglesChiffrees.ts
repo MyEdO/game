@@ -72,15 +72,16 @@ export function rangeesEnVigueur(fiche: RegleData, cat: Catalogue): RangeeEnVigu
 const rangees = indexDuChamp<RegleChiffree, RangeeEnVigueur>((f, cat) => (f ? rangeesEnVigueur(f, cat) : []));
 const tests = indexDuChamp<RegleATest, TestDeRegleData>((f) => f?.tests ?? []);
 
-/** Un Test que nomme une règle, tel que son ouvreur le pose : compétence, Difficulté et libellé de l'entrée. */
-export type TestNomme = Readonly<TestDeRegleData['test'] & { label: string }>;
+/** Un Test que nomme une règle, tel que son ouvreur le pose : compétence, Difficulté et libellé de l'entrée, et s'il ne
+ *  s'oppose qu'à une assistance réticente. LDB 09 l.91 */
+export type TestNomme = Readonly<TestDeRegleData['test'] & Pick<TestDeRegleData, 'siReticente'> & { label: string }>;
 
 /** Le Test `cle` que nomme la règle `id` : une copie neuve à chaque lecture, jamais l'objet de la fiche. */
 export function testDeRegle<R extends RegleATest>(
   id: R, cle: TestDe<R>, cat: Catalogue = catalogueDuProcessus(),
 ): TestNomme {
   const entree = tests(id, cat).get(cle)!;
-  return { ...structuredClone(entree.test), label: entree.label };
+  return { ...structuredClone(entree.test), label: entree.label, ...(entree.siReticente ? { siReticente: true } : {}) };
 }
 
 /** Les rangées en vigueur de la règle `id`, dans l'ordre de sa fiche. */

@@ -4,7 +4,7 @@
  "label": "Ubersreik",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (Livre d’Ubersreik 01 l.217, 04 l.268, l.272), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
+ "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (Livre d’Ubersreik 01 l.217, 04 l.268, l.272), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les morts du Pilier solitaire (BI, « Le Comté du Val de la Veuve ») et les contrebandiers de Dunkelfeucht (BI, « Dunkelfeucht »), MyEdO/game#7495",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -82472,6 +82472,9 @@
      "y": 32.1
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "motif": "lieu/chateau",
     "scene": {
      "id": "rencontre-roche-noire"
@@ -82785,6 +82788,9 @@
      "y": 42.2
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 4,
     "market": {
      "produits": [
@@ -82979,6 +82985,13 @@
       "faction": {
        "id": "gangs-du-baron"
       }
+     },
+     {
+      "label": "Les contrebandiers du Baron",
+      "profil": "contrebandiers",
+      "faction": {
+       "id": "gangs-du-baron"
+      }
      }
     ],
     "region": {
@@ -83143,6 +83156,9 @@
      "y": 69.3
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 4,
     "market": {
      "produits": [
@@ -83511,7 +83527,12 @@
       "kind": {
        "id": "guilde"
       },
-      "label": "La Guilde des Marchands"
+      "label": "La Guilde des Marchands",
+      "tenant": {
+       "faction": {
+        "id": "guilde-des-marchands-d-ubersreik"
+       }
+      }
      },
      {
       "id": "bourse-aux-grains",
@@ -83590,6 +83611,13 @@
       "profil": "bande-havrebas",
       "faction": {
        "id": "clan-havrebas"
+      }
+     },
+     {
+      "label": "Le convoi de la Guilde des Marchands",
+      "profil": "convoi-de-la-guilde",
+      "faction": {
+       "id": "guilde-des-marchands-d-ubersreik"
       }
      }
     ],
@@ -84520,6 +84548,9 @@
      "y": 50.39
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 3,
     "motif": "lieu/chateau",
     "scene": {
@@ -84719,6 +84750,9 @@
      "y": 33.98
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 3,
     "motif": "lieu/ville",
     "scene": {
@@ -85101,6 +85135,15 @@
     "scene": {
      "id": "plateau-foret"
     },
+    "services": [
+     {
+      "id": "campement",
+      "kind": {
+       "id": "campement"
+      },
+      "label": "Le campement de la harde"
+     }
+    ],
     "presences": [
      "hommes-betes"
     ],
@@ -85362,6 +85405,9 @@
      "y": 52.64
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 4,
     "motif": "lieu/ville",
     "scene": {
@@ -85594,6 +85640,15 @@
     "scene": {
      "id": "plateau-montagne"
     },
+    "services": [
+     {
+      "id": "campement",
+      "kind": {
+       "id": "campement"
+      },
+      "label": "Le campement de la Mort Rampante"
+     }
+    ],
     "presences": [
      "gobelins-des-forets"
     ],
@@ -85631,6 +85686,9 @@
      "y": 81.05
     },
     "taille": 3,
+    "octroi": {
+     "id": "droit-d-entree"
+    },
     "richesse": 3,
     "motif": "lieu/ville",
     "scene": {
@@ -85999,6 +86057,33 @@
       "id": "maison-schadelfaust"
      }
     },
+    "region": {
+     "id": "val-de-la-veuve"
+    }
+   },
+   {
+    "id": "pilier-solitaire",
+    "label": "Le Pilier solitaire",
+    "pos": {
+     "x": 48.28,
+     "y": 72.9
+    },
+    "motif": "lieu/ruine",
+    "scene": {
+     "id": "plateau-montagne"
+    },
+    "presences": [
+     "morts-sans-repos"
+    ],
+    "compagnies": [
+     {
+      "label": "Les Morts du Pilier",
+      "profil": "morts-sans-repos",
+      "faction": {
+       "id": "morts-sans-repos"
+      }
+     }
+    ],
     "region": {
      "id": "val-de-la-veuve"
     }
@@ -88560,6 +88645,62 @@
     }
    },
    {
+    "id": "chemin-hugeldal-pilier-solitaire",
+    "a": {
+     "id": "hugeldal"
+    },
+    "b": {
+     "id": "pilier-solitaire"
+    },
+    "km": 6.6,
+    "modes": [
+     "pied"
+    ],
+    "horsPiste": true,
+    "provenances": {
+     "km": {
+      "maison": "distance droite jusqu’à la ruine, posée à mi-chemin de Bamenz et de Hugeldal (BI, « Le Comté du Val de la Veuve »), à l’échelle des distances du texte (AU1 10 l.339), trajet hors-piste, MyEdO/game#7495"
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "plateau-collines"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "val-de-la-veuve"
+    }
+   },
+   {
+    "id": "chemin-bamenz-pilier-solitaire",
+    "a": {
+     "id": "bamenz"
+    },
+    "b": {
+     "id": "pilier-solitaire"
+    },
+    "km": 6.6,
+    "modes": [
+     "pied"
+    ],
+    "horsPiste": true,
+    "provenances": {
+     "km": {
+      "maison": "distance droite jusqu’à la ruine, posée à mi-chemin de Bamenz et de Hugeldal (BI, « Le Comté du Val de la Veuve »), à l’échelle des distances du texte (AU1 10 l.339), trajet hors-piste, MyEdO/game#7495"
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "plateau-montagne"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "val-de-la-veuve"
+    }
+   },
+   {
     "id": "fleuve-teubrucke-buchendorf",
     "a": {
      "id": "teubrucke"
@@ -88573,6 +88714,9 @@
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
@@ -88604,6 +88748,9 @@
     "voie": {
      "id": "fluvial"
     },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88633,6 +88780,9 @@
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
@@ -88664,6 +88814,9 @@
     "voie": {
      "id": "fluvial"
     },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88693,6 +88846,9 @@
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
@@ -88724,6 +88880,9 @@
     "voie": {
      "id": "fluvial"
     },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88753,6 +88912,9 @@
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
@@ -88784,6 +88946,9 @@
     "voie": {
      "id": "fluvial"
     },
+    "peage": {
+     "id": "peage-fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
@@ -88813,6 +88978,9 @@
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "peage": {
+     "id": "peage-fluvial"
     },
     "provenances": {
      "km": {

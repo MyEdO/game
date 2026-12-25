@@ -23,6 +23,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { FIN, MANQUE_DE_TEST, estUneFinDEffet } from '../engine/journal.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261116); });
@@ -140,7 +141,7 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
   });
 
   it('le couteau porté du tueur à gages garde son identité au sol et disparaît de sa panoplie', () => {
-    const tueur = spawnEnemy({ ref: 'tueur-a-gages' }, 'tg', { x: 2, y: 7 });
+    const tueur = spawnEnemy({ ref: 'tueur-a-gages' }, 'tg', { x: 2, y: 7 }, sourceDeLaGraine);
     const id = 'couteau-de-lancer';
     const objet = garanti(tueur.items?.find((i) => i.trappingId === id), id, 'objet de fiche');
     const panoplie = garanti(tueur.loadouts?.find((set) => set.main === objet.uid), objet.uid, 'panoplie de lancer');
@@ -164,7 +165,7 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
   it("un Trait de couteau sans objet de fiche se matérialise au sol et ne revient pas en main", () => {
     const base = findCreatureById('tueur-a-gages')!;
     const presetCreature = { ...base, trappings: base.trappings.filter((r) => !('id' in r && r.id === 'couteau-de-lancer')) };
-    const tueur = spawnEnemy({ presetCreature, presetId: 'tueur-a-gages' }, 'tg', { x: 2, y: 7 });
+    const tueur = spawnEnemy({ presetCreature, presetId: 'tueur-a-gages' }, 'tg', { x: 2, y: 7 }, sourceDeLaGraine);
     poserLaBataille([tueur, cible()]);
     const [a, e] = banc.getState().battle!.combatants;
     const couteau = tenue(a, 'couteau-de-lancer');
@@ -223,7 +224,7 @@ describe('l’arme conjurée lancée met fin à son Sort sur chaque porteur, cha
     const l0 = banc.getState().battle!.log.length;
     lancer(a, e, arme, true);
     const fins = banc.getState().battle!.log.slice(l0).filter((x) => estUneFinDEffet(x.entree));
-    expect(fins.map((x) => [x.actorId, x.entree])).toEqual([['h1', FIN(a, ARME_CONJUREE.label, SRC)], ['b1', FIN(b, ARME_CONJUREE.label, SRC)]]);
+    expect(fins.map((x) => [x.actorId, x.entree])).toEqual([['h1', FIN(a, ARME_CONJUREE.label, { ...SRC, lancer: { parId: a.id, dr: 5 } })], ['b1', FIN(b, ARME_CONJUREE.label, SRC)]]);
   });
 });
 

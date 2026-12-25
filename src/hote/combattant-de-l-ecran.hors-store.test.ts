@@ -19,7 +19,7 @@ import { idDuPretire } from '../lib/idDeHerosDuRoster';
 /** Une partie dont la Bande, compagnie du groupe d'une place, tient `b1` au groupe et `r` en réserve, et dont la
  *  compagnie Candidats a `m` en réserve, au même lieu. */
 function partie() {
-  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 1, gameTime: 0, lastUpkeepDay: 0, tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 1, gameTime: 0, lastUpkeepDay: 0 } });
   const { bande, candidats } = deuxCompagnies(banc.getState);
   banc.getState().recruterLeHeros(engage('b1'));
   banc.getState().recruterLeHeros(engage('r'), bande);
@@ -36,9 +36,9 @@ describe('le combattant qu’une zone de l’écran montre', () => {
     expect(['b1', 'r', 'm'].map((id) => combattantDeLEcran(etat, id)?.id)).toEqual(['b1', 'r', 'm']);
   });
 
-  it('le candidat, hors de l’univers des jets, s’y trouve par sa réserve', () => {
+  it('le candidat, porteur des dés de ses dotations, s’y trouve par sa réserve', () => {
     const { etat } = partie();
-    expect(porteurParId(etat, 'm'), 'le candidat n’est porteur d’aucun jet').toBeUndefined();
+    expect(porteurParId(etat, 'm')).toBe(placeDuHeros(etat, 'm')!.heros);
     expect(combattantDeLEcran(etat, 'm')).toBe(placeDuHeros(etat, 'm')!.heros);
   });
 

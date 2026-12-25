@@ -57,7 +57,7 @@ const VICTOIRE = [
 ] as const satisfies ReglageDuTour['victoire'];
 
 /** Le jeu du tour sous le réglage `reglage`, à réserve. */
-const jeuAReserve = (reglage: ReglageDuTour) => ({ ...jeu(reglage), tientUneReserve: true });
+const jeuAReserve = (reglage: ReglageDuTour) => ({ ...jeu(reglage) });
 
 /** Joue `corps` sur une partie du tour sous le réglage `reglage`, le groupe vide, aux dés de `graine`, puis la
  *  ferme. */

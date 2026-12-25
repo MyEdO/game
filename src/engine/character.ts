@@ -10,7 +10,7 @@
  *     carrière, 40 augmentations (max 10), 1 Talent de carrière — qui peut être un talent
  *     d'espèce déjà possédé → times 2 (l.535, LDB 10 l.9), dans la limite du Maxi (LDB 10).
  *  5) Possessions : équipement de classe + de carrière (la Richesse initiale est créditée au
- *     groupe par l'appelant — cf. engine/creation.rollInitialWealth).
+ *     groupe par l'appelant — cf. engine/creation.richesseAuxFaces).
  *  6) Détails : âge/taille/yeux/cheveux/ambitions (cosmétique).
  *  Blessures (+ Dur à cuire), Mouvement (+ Véloce), Chance/Détermination (Chanceux/Obstiné) et
  *  « +5 Caractéristique de départ » appliqués via engine/talentEffects.
@@ -22,6 +22,7 @@ import { ELAN_NUL } from './elan';
 import { RNG, rollDice, fluxDerive, tirerUn, type DiceSpec } from './dice';
 import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
+import { ecrireLesGrimoires } from './grimoire';
 import { domainesRetenus, retenirLeSort } from './grimoire';
 import {
   armuresSousLesRegles,
@@ -473,14 +474,14 @@ export function variationDEspece(base: number | VariationDeCaracteristique, edit
   return typeof base === 'object' ? base : variationAleatoire(base + 10, edition);
 }
 
-/** Les Caractéristiques de l'espèce `sp` tirées sous l'édition `edition` (`variationDEspece`) ; une
- *  Caractéristique inexistante vaut 0, sans jet. LDB 05 l.337 ; LDB 77 l.108 */
-export function rollCharacteristics(sp: SpeciesData, rng: RNG, edition: CleDeProgression): Characteristics {
+/** Les Caractéristiques de l'espèce `sp` tirées sous l'édition `edition` (`variationDEspece`), `lancer`
+ *  rendant le total du dé de chacune ; une Caractéristique inexistante vaut 0, sans jet. LDB 05 l.337 ; LDB 77 l.108 */
+export function rollCharacteristics(sp: SpeciesData, lancer: (de: DiceSpec, k: CharKey) => number, edition: CleDeProgression): Characteristics {
   const chars = {} as Characteristics;
   for (const k of CHAR_KEYS) {
     const base = sp.baseChar[k];
     if (base === null) { chars[k] = 0; continue; }
-    chars[k] = variationTiree(variationDEspece(base, edition), rng);
+    chars[k] = variationTiree(variationDEspece(base, edition), (de) => lancer(de, k));
   }
   return chars;
 }
@@ -553,7 +554,8 @@ function acheverLeNiveau(hero: Combatant, sp: Pick<SpeciesData, 'baseChar'>, car
     tenues++;
   }
   if (tientUnTalentDuNiveau(hero, talentSlots(levels, niveau, cat), designationsFor(hero, careerId, cat), cat)) return;
-  const talent = talentTire(hero, talentSlots(levels, niveau, cat), [], fluxDuNiveau(seed, niveau, 'talent'), cat);
+  const flux = fluxDuNiveau(seed, niveau, 'talent');
+  const talent = talentTire(hero, talentSlots(levels, niveau, cat), [], (liste) => tirerUn(liste, flux), cat);
   if (!talent || !acquerirTalent(hero, talent, cat)) throw new Error(`Niveau ${niveau} de « ${careerId} » : aucun Talent du Niveau n'est acquérable (LDB 07 l.124 ; LDB 10 l.18).`);
   designerLeTalentDeCarriere(hero, careerId, levels, niveau, talent, cat);
 }
@@ -591,7 +593,8 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   const levels = ligneDuHeros({ species: speciesId }, opts.careerId, cat);
 
   // Tirées sous l'édition du héros (rang 0 : sans relance, LDB 05 l.341), ou saisies.
-  const characteristics = rollCharacteristics(espece, fluxDeCreation(opts.seed, 'caracteristiques', 0), cleDeProgression(opts));
+  const fluxDesCaracteristiques = fluxDeCreation(opts.seed, 'caracteristiques', 0);
+  const characteristics = rollCharacteristics(espece, (de) => rollDice(de, fluxDesCaracteristiques), cleDeProgression(opts));
   if (manualChars) for (const k of CHAR_KEYS) if (manualChars[k] != null) characteristics[k] = manualChars[k]!;
 
   const speciesTalentChoices = { ...opts.speciesTalentChoices };
@@ -616,7 +619,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   const refs = resolveTrappingChoices([...dotationsDuHeros({ species: speciesId }, opts.careerId, niveau, cat), ...dotationsEchangeables(enSus, { species: speciesId }, cat)], trappingChoices ?? {}, cat).map(({ ref }) => ref);
   const fluxDesPossessions = fluxDeCreation(opts.seed, 'possessions');
 
-  return batirLeHeros({
+  const hero = batirLeHeros({
     ...choix,
     espece,
     characteristics,
@@ -626,11 +629,16 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     choixDeDotation: trappingChoices,
   }, {
     prendre: (etape, ...suite) => auDe(fluxDeCreation(opts.seed, etape, ...suite)),
-    talentDeCarriere: (acquis) => talentTire(acquis, talentSlots(levels, 1, cat), [], fluxDuNiveau(opts.seed, 1, 'talent'), cat),
+    talentDeCarriere: (acquis) => {
+      const flux = fluxDuNiveau(opts.seed, 1, 'talent');
+      return talentTire(acquis, talentSlots(levels, 1, cat), [], (liste) => tirerUn(liste, flux), cat);
+    },
     niveau,
     // LDB 07 l.124, l.137
     franchir: (hero) => { for (const l of levels.filter((x) => x.level < niveau)) acheverLeNiveau(hero, espece, opts.careerId, levels, l, opts.seed, cat); },
   }, cat);
+  ecrireLesGrimoires(hero, cat);
+  return hero;
 }
 
 /** Les octrois de naissance d'un héros : son signe astral `starId`, puis la rangée choisie de chaque option prise, chacun ses

@@ -26,7 +26,8 @@ import { contenu, partie } from './skeggi';
 
 /** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, l'or de la partie (`orDeLaPartie`) au départ
  *  puis à chaque fin de mois (MyEdO/game#7016), le plus de PNJ vivants des compagnies posées à un
- *  lieu de la région `skeggi` à la fin d'un tour, la durée des tours en secondes de calcul du fil qui la joue (`process.threadCpuUsage`, sans l'attente des autres graines), les octets de la sauvegarde écrite
+ *  lieu de la région `skeggi` à la fin d'un tour, la durée des tours en secondes de calcul du fil qui la joue (`process.threadCpuUsage`, sans l'attente des autres graines), celle d'un
+ *  passage de l'étalon joué après chaque tour (`jouerLEtalon`, MyEdO/game#7331), les octets de la sauvegarde écrite
  *  au dernier tour (`ecrireLaSauvegarde`), et, lus sur l'archive des faits du tour (`EtatDeJeu.faitsDuTour`,
  *  MyEdO/game#7014) : 1 si une expédition partie vers Pahuax est rentrée ou perdue, 0 sinon ; les expéditions parties et
  *  rentrées ; les faits d'expédition dont la chaîne des origines ne remonte pas à un ordre ; les griefs déplacés d'une
@@ -41,6 +42,7 @@ export interface ReleveDeLaTranche {
   readonly orTotal: readonly number[];
   readonly pnjASkeggi: number;
   readonly duree: number;
+  readonly etalon: number;
   readonly sauvegarde: number;
   readonly expeditionVersPahuax: number;
   readonly expeditionsParties: number;
@@ -192,13 +194,48 @@ export const BORNES = [
   { libelle: 'Combats en ville', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.combats.reduce((n, c) => n + c.enVille, 0)], tient: () => true } },
   { libelle: 'Combats hors ville', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.combats.reduce((n, c) => n + c.horsVille, 0)], tient: () => true } },
   { libelle: 'Bras de fer', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.brasDeFer], tient: () => true } },
-  { libelle: 'Durée (s)', borne: 'moins de 180', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.duree], tient: (v: number) => v < 180 } },
+  { libelle: 'Durée (s de référence)', borne: 'moins de 180', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.duree], tient: (v: number) => v < 180 } },
   { libelle: 'Sauvegarde (o)', borne: 'moins de 2 000 000', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.sauvegarde], tient: (v: number) => v < 2_000_000 } },
 ];
 
 /** Refuse `n` graines quand ce n'est pas un multiple de cinq, la part de chaque ligne étant comptée en cinquièmes. */
 function refuserLesGraines(n: number): void {
   if (!Number.isSafeInteger(n) || n < 5 || n % 5 !== 0) throw new Error(`${n} graines : un multiple de cinq attendu`);
+}
+
+/** Le calcul d'un passage de l'étalon sur la machine de référence (`enSecondesDeReference`), en secondes de calcul du fil,
+ *  sous quatre graines à la fois. Valeur maison, relevée le 2026-12-24. MyEdO/game#7331 */
+const ETALON_DE_REFERENCE = 0.09;
+
+/** Un passage de l'étalon : un travail fixe, sans une ligne du jeu, de la nature du sien (un état copié à chaque pas,
+ *  indexé, filtré, trié, puis sérialisé), dont la durée ne dit que la machine. MyEdO/game#7331 */
+function jouerLEtalon(): number {
+  let gens = Array.from({ length: 400 }, (_, i) => ({ id: `h-${i}`, pv: i % 17, etats: [{ id: 'a', v: i % 3 }, { id: 'b', v: 1 }], x: i % 40 }));
+  let somme = 0;
+  for (let pas = 0; pas < 1000; pas++) {
+    const index = new Map(gens.map((g) => [g.id, g] as const));
+    const vises = gens.filter((g) => g.etats.some((e) => e.v > 1)).sort((a, b) => a.pv - b.pv || a.id.localeCompare(b.id));
+    for (const v of vises.slice(0, 20)) somme += index.get(v.id)?.x ?? 0;
+    const cible = `h-${pas % 400}`;
+    gens = gens.map((g) => (g.id === cible ? { ...g, pv: (g.pv + 7) % 23, etats: g.etats.map((e) => ({ ...e, v: (e.v + 1) % 4 })) } : g));
+    if (pas % 20 === 0) somme += JSON.stringify(gens).length;
+  }
+  return somme;
+}
+
+/** Le calcul de `travail`, en secondes du fil qui le joue (`process.threadCpuUsage`). */
+function secondesDeCalcul(travail: () => void): number {
+  const depart = process.threadCpuUsage();
+  travail();
+  const { user, system } = process.threadCpuUsage(depart);
+  return (user + system) / 1_000_000;
+}
+
+/** Les relevés `releves`, leur durée ramenée à la machine de référence : au rapport de l'étalon de référence
+ *  (`ETALON_DE_REFERENCE`) à la moyenne de l'étalon sous toutes les graines de la course. MyEdO/game#7331 */
+export function enSecondesDeReference(releves: readonly ReleveDeLaTranche[]): ReleveDeLaTranche[] {
+  const etalon = releves.reduce((n, r) => n + r.etalon, 0) / releves.length;
+  return releves.map((r) => ({ ...r, duree: r.duree * (ETALON_DE_REFERENCE / etalon) }));
 }
 
 /** Joue la partie de la graine `graine` jusqu'à sa `mois`-ième fin de mois au calendrier, la ferme, et rend son relevé. */
@@ -212,14 +249,15 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     const orTotal = [orDeLaPartie(debut)];
     let pnjASkeggi = 0;
     let duree = 0;
+    let etalon = 0;
+    let tours = 0;
     let ventesAContrepartie = 0;
     const factions = new Map(debut.compagnies.map((c) => [c.id, c.faction]));
     while (compagniesActives.length < mois) {
       const avant = o.partie.etat();
-      const t = process.threadCpuUsage();
-      partie.jouerLeTour(o);
-      const { user, system } = process.threadCpuUsage(t);
-      duree += (user + system) / 1000;
+      duree += secondesDeCalcul(() => partie.jouerLeTour(o));
+      etalon += secondesDeCalcul(jouerLEtalon);
+      tours++;
       const s = o.partie.etat();
       ventesAContrepartie += ventesDuTour(avant, s);
       for (const c of s.compagnies) factions.set(c.id, c.faction);
@@ -239,7 +277,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     const sauvegarde = [...ecrites.values()].reduce((n, v) => n + Buffer.byteLength(v), 0);
     const fin = o.partie.etat();
     return {
-      graine, compagniesActives, orTotal, pnjASkeggi, duree: duree / 1000, sauvegarde, puissancesEnPlace: puissancesEnPlace(debut, fin), ventesAContrepartie,
+      graine, compagniesActives, orTotal, pnjASkeggi, duree, etalon: etalon / tours, sauvegarde, puissancesEnPlace: puissancesEnPlace(debut, fin), ventesAContrepartie,
       ...expeditionsDe(fin.faitsDuTour), ...combatsEtBrasDeFer(fin, factions),
       contratsRemplisParLIA: contratsRemplisParLIA(fin, new Set(factions.keys())),
     };
@@ -293,7 +331,7 @@ if (import.meta.main && !isMainThread) {
   for (const releve of releves) console.log(JSON.stringify(releve));
   const nombre = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
   console.log(`\n${graines} graines, ${mois} mois\n\n| Ligne | Borne | Lu | Graines tenues | État |\n|---|---|---|---|---|`);
-  const jugement = jugerLaTranche(releves, BORNES);
+  const jugement = jugerLaTranche(enSecondesDeReference(releves), BORNES);
   for (const { libelle, borne, etat, tenues, valeurs } of jugement) {
     const lu = valeurs.length === 0 ? '—' : `${nombre(Math.min(...valeurs))} à ${nombre(Math.max(...valeurs))}`;
     console.log(`| ${libelle} | ${borne} | ${lu} | ${tenues}/${graines} | ${etat} |`);

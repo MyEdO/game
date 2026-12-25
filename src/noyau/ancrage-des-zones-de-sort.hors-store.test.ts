@@ -14,6 +14,7 @@ import { spawnEnemy } from './monde/spawn';
 import { zoneCovers } from './monde/zones';
 import type { Pt } from './monde/path';
 import { composerLeJeu } from '../hote/catalogue';
+import { sourceDeLaGraine } from './rollSeam';
 
 const foret = findSpellById('foret-d-epines')!;
 const feu = findSpellById('grands-feux-d-u-zhul')!;
@@ -51,12 +52,12 @@ function ouvrir(sort: Pick<EntreeVivante<SpellData>, 'id'>, { dissipation = fals
   const allie = herosDeScenario(idsDeTest, 'sorcier');
   allie.id = 'allie';
   allie.pos = { x: 4, y: 5, z: 1 };
-  const ennemi = spawnEnemy({ ref: 'humain' }, 'ennemi', { ...bord });
+  const ennemi = spawnEnemy({ ref: 'humain' }, 'ennemi', { ...bord }, sourceDeLaGraine);
   ennemi.wounds = blessuresDeBase(45, 45, ennemi);
   ennemi.skills = dissipation ? [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 100 }] : [];
-  const sousLeBord = spawnEnemy({ ref: 'humain' }, 'ennemi-en-bas', { ...bord, z: 0 });
+  const sousLeBord = spawnEnemy({ ref: 'humain' }, 'ennemi-en-bas', { ...bord, z: 0 }, sourceDeLaGraine);
   sousLeBord.skills = [];
-  const neutre = spawnEnemy({ ref: 'humain' }, 'neutre', { x: 10, y: 5, z: 1 });
+  const neutre = spawnEnemy({ ref: 'humain' }, 'neutre', { x: 10, y: 5, z: 1 }, sourceDeLaGraine);
   neutre.kind = 'pnj';
   neutre.skills = [];
 
@@ -112,9 +113,9 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
     expect(zones()).toHaveLength(1);
     expect(zones()[0]).toMatchObject({ casterId: lanceur.id, source: { kind: 'sort', id: cible.id }, rounds: 4 });
     expect(zones()[0].tiles).toHaveLength(25);
-    expect(zoneCovers(zones()[0], centre)).toBe(true);
-    expect(zoneCovers(zones()[0], { x: 10, y: 5, z: 1 })).toBe(true);
-    expect(zoneCovers(zones()[0], { x: 11, y: 5, z: 1 })).toBe(false);
+    expect(zoneCovers(zones()[0], { pos: centre })).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: { x: 10, y: 5, z: 1 } })).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: { x: 11, y: 5, z: 1 } })).toBe(false);
   });
 
   it('la ZdE utilise le point validé, le rayon surincanté et l’étage malgré l’occupant en bordure', () => {
@@ -128,10 +129,10 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
     expect(jeu().pendingCast).toBeNull();
     expect(zones()).toHaveLength(1);
     expect(zones()[0].tiles).toHaveLength(25);
-    expect(zoneCovers(zones()[0], { ...centre, x: 4 })).toBe(true);
-    expect(zoneCovers(zones()[0], bord)).toBe(true);
-    expect(zoneCovers(zones()[0], { ...bord, x: 9 })).toBe(false);
-    expect(zoneCovers(zones()[0], { ...bord, z: 0 })).toBe(false);
+    expect(zoneCovers(zones()[0], { pos: { ...centre, x: 4 } })).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: bord })).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: { ...bord, x: 9 } })).toBe(false);
+    expect(zoneCovers(zones()[0], { pos: { ...bord, z: 0 } })).toBe(false);
   });
 
   it('le disque existe à vide, survit un round puis disparaît au terme de sa durée', () => {
@@ -144,7 +145,7 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
     expect(zones()).toHaveLength(1);
     expect(zones()[0]).toMatchObject({ casterId: lanceur.id, source: { kind: 'sort', id: point.id }, rounds: 2 });
     expect(zones()[0].tiles).toHaveLength(9);
-    expect(zoneCovers(zones()[0], dansLeVide)).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: dansLeVide })).toBe(true);
     resolveRoundBoundary(jeu, banc.setState);
     expect(zones().map((zone) => zone.rounds)).toEqual([1]);
     resolveRoundBoundary(jeu, banc.setState);
@@ -168,9 +169,9 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
 
     expect(jeu().pendingCast).toBeNull();
     expect(zones()).toHaveLength(1);
-    expect(zoneCovers(zones()[0], lanceur.pos!)).toBe(true);
-    expect(zoneCovers(zones()[0], { ...lanceur.pos!, z: 0 })).toBe(false);
-    expect(zoneCovers(zones()[0], { x: 2, y: 5, z: 1 })).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: lanceur.pos! })).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: { ...lanceur.pos!, z: 0 } })).toBe(false);
+    expect(zoneCovers(zones()[0], { pos: { x: 2, y: 5, z: 1 } })).toBe(true);
   });
 
   it('hors combat, la persistance du sort paraît dans le journal', () => {

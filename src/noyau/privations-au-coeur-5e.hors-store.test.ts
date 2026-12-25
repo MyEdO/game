@@ -26,6 +26,7 @@ import { nightBands } from './nightBands';
 import { deferredUpkeepSteps, etapesDuCamp } from './restFlow';
 import { openSequence, rollStep } from './rollSeam';
 import type { DeferredUpkeepTest } from './upkeep';
+import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
 
 const source = { book: 'core-rulebook-5e', page: 170 };
 /** LDB 10 l.139 ; CRB 021 l.620 */
@@ -35,6 +36,7 @@ const BROUET = {
   variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 126 }, test: null, passive: [{ op: 'nourriParLeFourrage' }] }],
 } satisfies NonNullable<LivreDeTest['talents.json']>[number];
 const livre = {
+  'sizes.json': TAILLES_DU_BANC,
   'etats.json': ['inconscient', 'a-terre', 'extenue'].map((id) => ({ id, type: 'etats' as const, label: id, marqueCouleur: '#6a6a90', source })),
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'reglesOptionnelles.json': REGLES_DES_FLUX,

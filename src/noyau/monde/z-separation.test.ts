@@ -11,7 +11,11 @@ import { describe, it, expect } from 'vitest';
 import { entityBlockedAt } from './sceneRules';
 import { distanceDeCombat } from './lineOfSight';
 import { combatantsWithinRadius, combatantAtTile, occupied } from './combatGeometry';
-import { zoneCovers, sceneZonesToBattle, type BattleZone } from './zones';
+import {
+  zoneCovers,
+  sceneZonesToBattle,
+  type BattleZone,
+} from './zones';
 import { applyTriggeredEffects } from '../triggeredEffects';
 import { makeRNG } from '../../engine/dice';
 import type { Combatant } from '../../engine/types';
@@ -19,7 +23,11 @@ import type { Scene, SceneEntity, SceneEffectZone } from './scene';
 import type { Pt } from './path';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { passerUnRoundDansLesZones, traverserLesZones } from './zones.testkit';
+import {
+  surLOccupant,
+  passerUnRoundDansLesZones,
+  traverserLesZones,
+} from './zones.testkit';
 
 const CAT = catalogueDeTest({});
 
@@ -99,13 +107,13 @@ describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () 
   const zoneOnZ1: BattleZone = {
     label: 'brasier', tiles: [{ x: 4, y: 4, z: 1 }], rounds: 3,
     onCross: [{ op: 'wounds', amount: 5 }],
-    perRound: [{ op: 'wounds', amount: 5 }],
+    perRound: surLOccupant({ op: 'wounds', amount: 5 }),
     barrier: {},
   };
 
   it('zoneCovers — POSITIF même étage, NÉGATIF autre étage même (x,y)', () => {
-    expect(zoneCovers(zoneOnZ1, { x: 4, y: 4, z: 1 })).toBe(true);
-    expect(zoneCovers(zoneOnZ1, { x: 4, y: 4, z: 0 })).toBe(false);
+    expect(zoneCovers(zoneOnZ1, { pos: { x: 4, y: 4, z: 1 } })).toBe(true);
+    expect(zoneCovers(zoneOnZ1, { pos: { x: 4, y: 4, z: 0 } })).toBe(false);
   });
 
   it("onCross (priseDeLaTraversee) — NÉGATIF : mover z0 traverse le même (x,y) que la zone z1, inerte", () => {
@@ -153,7 +161,7 @@ describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () 
     const authored: SceneEffectZone = { id: 'z', label: 'brasier', area: { kind: 'rect', x: 4, y: 4, w: 1, h: 1 }, z: 1, onCross: [{ op: 'wounds', amount: 1 }] };
     const [battleZone] = sceneZonesToBattle([authored]);
     expect(battleZone.tiles).toEqual([{ x: 4, y: 4, z: 1 }]);
-    expect(zoneCovers(battleZone, { x: 4, y: 4, z: 0 })).toBe(false);
+    expect(zoneCovers(battleZone, { pos: { x: 4, y: 4, z: 0 } })).toBe(false);
   });
 });
 

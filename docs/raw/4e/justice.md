@@ -31,12 +31,25 @@
 - [Pot-de-vin (Bribery)](#pot-de-vin-bribery)
 - [Hors-la-loi (Outlaws)](#hors-la-loi-outlaws)
 - [Gouverner une ville : conseils, seigneurs, impôts](#gouverner-une-ville--conseils-seigneurs-impôts)
+- [Vassaux, fiefs et mariages entre maisons](#vassaux-fiefs-et-mariages-entre-maisons)
 
 ---
 
 ## Infraction : les trois questions du MJ (Breaking the Law)
 
 **Source :** DSLF 082 l.3-15
+
+### Règle
+
+#### Le Guet › Ce qui compte
+
+**Le MJ regarde trois choses** : (DSLF 082 l.7)
+
+- **Où** : les quartiers pauvres sont mal surveillés. (DSLF 082 l.9)
+- **Qui** : un Bronze est puni sur-le-champ, un Argent un peu ménagé, un Or presque intouchable s'il reste discret. (DSLF 082 l.11)
+- **Contre qui** : s'en prendre à plus haut que soi est bien plus grave. (DSLF 082 l.13)
+
+### Preuves
 
 Quand un Personnage enfreint la loi, le MJ pèse trois choses avant de fixer la réaction des autorités (DSLF 082 l.7). La section ne porte aucun Test ni aucune valeur.
 
@@ -108,6 +121,41 @@ Deux lignes disent quelle cour juge :
 
 **Source :** DSLF 084 l.3-33
 
+### Règle
+
+#### Le Guet › Est-il dans le coin ?
+
+**Dans une ville**, le MJ lance 1d10 : (DSLF 084 l.11)
+
+| 1d10 | Le Guet | Il te voit si… | Il arrive |
+|---|---|---|---|
+| 1–2 | Ailleurs | | en 20 minutes ou plus |
+| 3–5 | À quelques rues | | en 20 Rounds ou plus |
+| 6–8 | À moins de 100 mètres | Perception à (−30) opposée à ta Discrétion | en 10 Rounds |
+| 9 | À moins de 50 mètres | Perception à (−10) opposée à ta Discrétion | en 5 Rounds |
+| 10 | Dans la rue | Perception à (+20) opposée à ta Discrétion | tout de suite |
+
+(DSLF 084 l.26-33)
+
+Il ne vient que si quelqu'un crie ou s'il t'a vu. Tu peux aussi attendre qu'il passe. (DSLF 084 l.24-33)
+
+**Change le dé :** (DSLF 084 l.13)
+
+| Situation | Au dé |
+|---|---|
+| Une grande ville | +1 |
+| Un quartier riche ou un marché plein | +1 |
+| Un poste du Guet en vue | +1 |
+| *Répression du crime* ou *Émeutes* au dernier intermède | +1 |
+| Une petite ville | −1 |
+| Un quartier pauvre | −1 |
+| Entre 23 heures et 5 heures | −1 |
+| Un coupe-gorge où le Guet ne va pas | −3 |
+
+(DSLF 084 l.15-22)
+
+### Preuves
+
 Le Guet varie selon le lieu (DSLF 084 l.7) :
 
 > « Most cities and larger towns employ a full-time contingent of watchmen who regularly patrol the streets both night and day. Smaller towns and villages may not be able to fund watch stations and patrols, but still employ guards to keep an eye on the gates and the walls. In rural areas local families are used to forming mobs to capture criminals. » — DSLF 084 l.7
@@ -159,6 +207,18 @@ Points laissés ouverts par le texte : (1) le résultat modifié peut sortir de 
 ## Le Guet devant le crime, patrouilles et profils (Watch Patrols)
 
 **Source :** DSLF 084 l.35-79
+
+### Règle
+
+#### Le Guet › Ce qu'il fait
+
+**Il arrête ce qui se voit** : une agression, un vol à l'étalage, une bagarre. Une escroquerie lui échappe, sauf si on se plaint. (DSLF 084 l.37-39)
+
+**C'est douteux ?** Test de Savoir (Loi) Intermédiaire (+0) pour le sergent. Réussi, il juge bien. (DSLF 084 l.41)
+
+**Une patrouille** : 2 à 5 hommes du Guet et un sergent. En temps de troubles, 6 à 10, avec des volontaires. (DSLF 084 l.45-47)
+
+### Preuves
 
 **Ce que le Guet remarque** (DSLF 084 l.37-39) : le crime évident, pas l'escroquerie.
 
@@ -218,6 +278,16 @@ Défauts du texte : *A Watchmen* (DSLF 084 l.37), *judicial* pour ce qui se lit 
 
 **Source :** DSLF 085 l.3-11
 
+### Règle
+
+#### Arrêté › Ce qui t'arrive
+
+- **Une raclée**, pour un petit délit : ils frappent jusqu'à ta première Blessure Critique, puis s'en vont. (DSLF 085 l.7)
+- **Une amende sur place** : ils prennent tout ton argent et tes objets de valeur. Parfois en plus de la raclée. (DSLF 085 l.9)
+- **Le cachot**, pour un crime grave ou une récidive : le poste, puis la prison, puis le procès. (DSLF 085 l.11)
+
+### Preuves
+
 Le Guet applique la loi, il ne juge pas ; aux petits crimes des pauvres, il répond lui-même (DSLF 085 l.5) :
 
 > « In the case of petty crimes committed by poor suspects, the watch are used to taking matters into their own hands rather than going to the trouble of putting criminals through the judicial system. » — DSLF 085 l.5
@@ -244,6 +314,14 @@ Le texte ne chiffre ni la probabilité de chaque issue, ni un Test pour fuir ou 
 
 **Source :** DSLF 085 l.13-21
 
+### Règle
+
+#### S'évader › Avant le procès
+
+**C'est le meilleur moment.** Un poste du Guet a quelques gardes, et 6 cellules au plus. (DSLF 085 l.15-17)
+
+### Preuves
+
 Le meilleur moment est avant la cour, tant que le prisonnier est au poste (DSLF 085 l.15-17) :
 
 > « If Characters are looking to free a friend from custody the best time to do it would be before the case reaches court. Watch posts tend to be small, sturdy buildings staffed by a couple of Watchmen and with enough cells to house up to six prisoners at a time. » — DSLF 085 l.15
@@ -265,6 +343,18 @@ Défaut du texte : *invovled* (DSLF 085 l.19).
 ## Prisonniers nobles (Noble Prisoners)
 
 **Source :** DSLF 086 l.3-13
+
+### Règle
+
+#### Arrêté › Si tu es noble
+
+**Avec le Talent *Noblesse*, et si on te reconnaît** : ni raclée, ni amende, ni arrestation. Au pire, on te garde le temps de prévenir quelqu'un de haut placé. (DSLF 086 l.7-9)
+
+- **Ta famille est amie** des maîtres de la ville : un avertissement, et une faveur à rendre. (DSLF 086 l.11)
+- **Ennemie** : une énorme rançon, dans une prison confortable. (DSLF 086 l.11)
+- **Pas reconnu** : tu es traité comme les autres. Ton accent suffit souvent à faire hésiter un garde. (DSLF 086 l.13)
+
+### Preuves
 
 Critère : le Talent *Noble Blood* (DSLF 086 l.7), que son objet rapproche du Talent VF [Noblesse](talents.md#noblesse) (LDB 10 l.822-828).
 
@@ -291,6 +381,31 @@ Le livre ne chiffre ni la rançon (*exorbitant ransom*, DSLF 086 l.11) ni un Tes
 ## Cour et procès (A Day in Court, The Basic Trial Process)
 
 **Source :** DSLF 087 l.3-13, DSLF 088 l.3-19, LDB 04 l.32-38
+
+### Règle
+
+#### Le procès › Être jugé
+
+**Une petite cour**, tenue par un capitaine de la garde, donne une amende de 1 ou 2 pistoles pour la plupart des méfaits. Les crimes graves vont à une cour plus haute. (LDB 04 l.34)
+
+**Un seigneur du Reikland** n'est jugé que par son père, qui est son seigneur. (LDB 04 l.36)
+
+#### Le procès › Te défendre
+
+**Une justice expéditive.** Si le MJ l'accepte, Test de Charme, de Divertissement (Interprétation) ou de Commandement. Réussi, la peine est plus légère. (DSLF 088 l.7-11)
+
+**Un procès plus juste**, dans une grande ville, si tu es d'Argent ou d'Or, ou si tu sais lire et écrire. Fais ce premier Test, puis un Test de Savoir (Loi) Intermédiaire (+0). (DSLF 088 l.13-19)
+
+| Tes deux Tests | Le juge |
+|---|---|
+| Les deux réussis | Il allège ta peine |
+| Deux Succès Stupéfiants | Il peut te dire innocent |
+
+(DSLF 088 l.19)
+
+**Un avocat** coûte 4 CO et fait le Test à ta place, avec 55 en Savoir (Loi). (DSLF 088 l.17)
+
+### Preuves
 
 **La loi au livre de base (VF).** Lettre adressée, dans la fiction, à un jeune noble du Reikland. Petites infractions et partage des cours (LDB 04 l.34) :
 
@@ -353,6 +468,24 @@ Points laissés ouverts : (1) la Difficulté du premier Test (DSLF 088 l.11) ; (
 
 **Source :** DSLF 089 l.3-7, DSLF 090 l.3-47
 
+### Règle
+
+#### La peine › Combien
+
+**Le MJ choisit 2 ou 3 peines** dans la liste du crime. Une seule si le juge est clément. (DSLF 089 l.7)
+
+#### La peine › Les peines
+
+| Crime | Peines |
+|---|---|
+| Modéré | Pilori, une semaine au plus. Amende, 50 CO au plus, en prison tant qu'elle n'est pas payée. Marque au fer sur le pouce. Fouet, au moins 5 Blessures. Doigts, mains ou pieds frappés au marteau par un prêtre de Sigmar. Entrer au couvent. Un mois de travaux forcés. Un masque de gobelin en fer, le jour, pendant un mois. Promené avec la liste de tes crimes. Enrôlé dans le Guet ou l'armée |
+| Grave | Un doigt, une oreille ou le nez coupé. Marque au fer sur le front. Fouet jusqu'à une Blessure Critique. Hors-la-loi et banni. Amende, 200 CO au plus. 1d10 ans de travaux forcés. Membres brisés au marteau. Tous tes biens saisis |
+| Odieux | Yeux crevés. Travaux forcés jusqu'à la mort. Bûcher. Pendu et écartelé. La roue. La cage aux portes de la ville |
+
+(DSLF 090 l.5-47)
+
+### Preuves
+
 **Nombre de peines** (DSLF 089 l.7) :
 
 > « Some magistrates have preferred punishments, subjecting those they condemn to certain trademark consequences irrespective of the crime. However, most take into consideration the seriousness of the felony. When deciding on a sentence the GM should decide on two or three appropriate punishments, or one in cases where the magistrate has been moved to leniency. » — DSLF 089 l.7
@@ -413,6 +546,30 @@ Décompte par peine distincte : 10 modérées, 8 sérieuses, 6 odieuses. Les seu
 
 **Source :** DSLF 091 l.3-85
 
+### Règle
+
+#### La peine › La gravité de ton crime
+
+| | Modéré | Grave | Odieux |
+|---|---|---|---|
+| Vol | 1 pistole au plus, ou porter des outils de voleur | Effraction, ou 1 CO au plus | Plus de 1 CO |
+| Violence | Agression | Blessures sérieuses | Meurtre |
+| Enlever | | Quelqu'un | Un noble |
+| Agiter | Troubler l'ordre | Sédition | Lancer une émeute |
+| Recel | 5 CO au plus | Plus de 5 CO | Un produit interdit, comme la malepierre |
+| Racket | Prostitution, argent sale | | |
+| Fraude | Ne pas payer la taxe | Un produit interdit | |
+| Tombes | Entrer dans un Jardin de Morr | Piller une tombe | Un corps pour un nécromant |
+| Magie | Fausse prophétie | Sans licence | Démonologie, nécromancie, sorcellerie |
+| Épaves | Cargaison non déclarée | Faux signaux, phare abîmé | Prendre un navire de force |
+
+(DSLF 091 l.7-85)
+
+- **Une escroquerie ou un faux** se juge comme un vol de la même somme. (DSLF 091 l.17, DSLF 091 l.29)
+- **La magie du Chaos et les prêtres des dieux interdits** comptent comme sorcellerie. La magie de village est parfois mieux vue. (DSLF 091 l.77)
+
+### Preuves
+
 Liste indicative (DSLF 091 l.5) :
 
 > « This list is far from exhaustive, but gives a guide to what is considered criminal according to those careers most likely to involve flouting the law through their nature. » — DSLF 091 l.5
@@ -453,6 +610,16 @@ Magie et cultes proscrits (DSLF 091 l.77) :
 
 **Source :** DSLF 092 l.3-23
 
+### Règle
+
+#### En prison › Un protecteur
+
+**Il peut te faire sortir**, si ton crime ne le gêne pas. Tu lui devras une Faveur Importante. (DSLF 092 l.9-11)
+
+**Tes compagnons attendent** : un intermède par mois. (DSLF 092 l.21)
+
+### Preuves
+
 Le livre invite le MJ à des issues qui n'obligent pas à abandonner le Personnage (DSLF 092 l.5) :
 
 > « Whilst GMs have the liberty to deprive Characters of theirs, it is worth considering options that don't require abandonment of a Character. » — DSLF 092 l.5
@@ -491,6 +658,26 @@ Défauts du texte : *embrasses* pour ce qui se lit *embarrasses* (DSLF 092 l.9) 
 
 **Source :** DSLF 093 l.3-33
 
+### Règle
+
+#### En prison › Les événements
+
+**Lance l'événement de l'intermède comme d'habitude.** Seuls ceux-ci comptent : (DSLF 093 l.5)
+
+| Événement | En prison |
+|---|---|
+| *Allié inculpé*, *Trahison !*, *Imprévu*, *Un homme averti en vaut deux*, *Maladie pernicieuse*, *L'Étreinte de Morr*, *Animal domestique malade* | Comme d'habitude |
+| *Eh ! Tu as renversé ma pinte !* | Ton ennemi est un prisonnier ou un garde |
+| *Répression du crime*, *Suspect* | *Évasion* : −1 DR |
+| *Nouvelle lune* | *Évasion* : +1 DR |
+| *Émeutes* | *Évasion* : +2 DR |
+| *Vieilles dettes* | La faveur attendra ta sortie, et tu ne perds pas d'Activité |
+| *Considération inattendue* | Peut-être un nouveau protecteur |
+
+(DSLF 093 l.7-33)
+
+### Preuves
+
 Le détenu tire toujours son Événement (graphie *effected* de la source) :
 
 > « Characters in gaol should still roll to see if they are effected by an Event. Most Events simply won't make any impact on a prisoner, but there are a few that might. » — DSLF 093 l.5
@@ -528,6 +715,16 @@ Défaut d'extraction : l'entrée *New Moon* est coupée après *Gaol Break*, et 
 
 **Source :** DSLF 094 l.3-13
 
+### Règle
+
+#### En prison › Entre deux aventures
+
+- ***Changement de Carrière***, seulement vers Agitateur, Charlatan, Receleur, Faussaire, Rançonneur, Spadassin, Voleur ou Contrebandier. (DSLF 094 l.7)
+- ***Entraînement* et *Apprentissage particulier***, seulement pour ce que ces Carrières connaissent. Tu paies d'une Faveur Majeure. (DSLF 094 l.9-11)
+- ***Observer une cible*** : un coup dont parlent les prisonniers. (DSLF 094 l.13)
+
+### Preuves
+
 > « Spending time in gaol robs a Character of most of the opportunities needed to undertake an Endeavour, but there are options available despite the limited resources, and unsavoury company, to be found there. » — DSLF 094 l.5
 
 Quatre Activités sont listées :
@@ -551,6 +748,35 @@ DSLF 094 ne redit pas le plafond VF d'une Activité par semaine et trois au tota
 ## Évasion et prisons notoires (Gaol Break)
 
 **Source :** DSLF 095 l.3-27
+
+### Règle
+
+#### S'évader › Le Test
+
+**L'Activité *Évasion*, si le MJ la permet.** Une personne la tente. D'autres peuvent donner leur Activité pour l'aider. Test de Discrétion ou d'Escamotage : (DSLF 095 l.5)
+
+| Où, ou pour quel crime | Difficulté | DR à cumuler |
+|---|---|---|
+| Au poste du Guet | Intermédiaire (+0) | un seul Test |
+| Crime Modéré | Intermédiaire (+0) | 5 |
+| Crime Grave | Complexe (−10) | 7 |
+| Crime Odieux | Difficile (−20) | 10 |
+
+(DSLF 095 l.7-13)
+
+- **Réussi en 5 Rounds** : le prisonnier est libre. (DSLF 095 l.15)
+- **Raté** : rien. Sur un Échec Impressionnant ou pire, ceux qui aidaient sont peut-être arrêtés. (DSLF 095 l.15)
+- **Libre, mais hors-la-loi**, dès qu'on voit son absence. Ses complices aussi, si on les reconnaît. (DSLF 095 l.17)
+
+#### S'évader › Les prisons célèbres
+
+**Un échec peut y faire prendre tout le monde.** (DSLF 095 l.21)
+
+- **Île de Rijker, Marienburg** : Test de Natation, de Ramer ou de Voile Difficile (−20) à l'aller, et un autre au retour. (DSLF 095 l.23)
+- **Donjon de Mundsen, Altdorf** : chacun doit battre un geôlier, un homme du Guet. (DSLF 095 l.25)
+- **Mines de Middenheim** : Test de Survie en extérieur Difficile (−20) à l'aller, et un autre au retour. (DSLF 095 l.27)
+
+### Preuves
 
 **Accès et participants** (DSLF 095 l.5) :
 
@@ -601,6 +827,40 @@ Défauts du texte : *the the* (DSLF 095 l.15), *Chaarcters* (DSLF 095 l.21).
 ## Pot-de-vin (Bribery)
 
 **Source :** DSLF 096 l.3-28, LDB 09 l.537-548
+
+### Règle
+
+#### Pot-de-vin › Qui payer
+
+**Le Guet** quand il t'arrête, **l'accusation** pendant le procès, **les gardes** en prison. (DSLF 096 l.5)
+
+#### Pot-de-vin › Le Test
+
+**Test de Subornation :** (DSLF 096 l.22)
+
+| DR | Tu apprends |
+|---|---|
+| +1 ou plus | S'il accepte, et son prix |
+| +0 | S'il accepte |
+| −0 | Rien |
+| −1 ou moins | Rien, et il a compris |
+
+(DSLF 096 l.25-28)
+
+#### Pot-de-vin › Son prix
+
+1. **Le prix de base**, selon son Statut : Bronze, 2d10 sous par niveau. Argent, 1d10 pistoles par niveau. Or, 1 CO par niveau. (DSLF 096 l.9-11)
+2. **Est-il honnête ?** Le MJ lance 1d10, et multiplie : (DSLF 096 l.13)
+
+| 1d10 | Crime Mineur | Modéré | Grave | Odieux |
+|---|---|---|---|---|
+| 1–2, incorruptible | non | non | non | non |
+| 3–8, souple | × 1 | × 3 | × 5 | non |
+| 9–10, vénal | × 1 | × 2 | × 4 | × 10 |
+
+(DSLF 096 l.13-18)
+
+### Preuves
 
 **Qui, quand** (DSLF 096 l.5) :
 
@@ -661,6 +921,25 @@ Autre emploi : les mêmes règles servent au chasseur de primes pour délier les
 
 **Source :** DSLF 097 l.3-17
 
+### Règle
+
+#### Hors-la-loi › Le devenir
+
+**Tu fuis la justice, tu t'évades, ou tu ne paies ni tes impôts ni tes dettes.** Un noble peut aussi te déclarer hors-la-loi chez lui. (DSLF 097 l.5-7)
+
+**On te poursuit peu** hors de la ville. Sauf si ta victime peut payer un bon chasseur de primes. (DSLF 097 l.7)
+
+#### Hors-la-loi › Revenir sur les lieux
+
+**Chaque jour, Test de Discrétion Intermédiaire (+0) opposé à la Perception.** Raté, on t'a reconnu. Un déguisement ou un nouveau nom t'aide. (DSLF 097 l.15-17)
+
+#### Hors-la-loi › Être gracié
+
+- **Un procès** qui te dit innocent. (DSLF 097 l.9)
+- **L'Empereur**, partout. **Un comte électeur**, dans sa province. (DSLF 097 l.9)
+
+### Preuves
+
 **Qui le devient** (DSLF 097 l.5-7) : fugitif accusé, évadé, mauvais payeur ; un noble peut déclarer hors-la-loi un résident de son fief.
 
 > « Many outlaws in the Empire are fugitives, evading justice when accused of a crime, or escaping after being convicted. Failure to pay taxes or debts can also lead to this fate, especially when the Electors need coin to field an army. » — DSLF 097 l.5
@@ -706,6 +985,12 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 
 **Peser sur une voix** (Diesdorf) : un Test de Charme ou d'Intimidation Accessible (+20), de plus en plus dur à chaque reprise ; qui y a trop recours se rend le conseiller hostile. Le capitaine Hayek ne vote qu'en cas de blocage [EERC 100 l.63].
 
+**Peser autrement** : les règles générales de la persuasion valent au conseil.
+- *Le discours* gagne d'un Test de Charme un nombre de cibles égal au Bonus de Sociabilité + DR, à commencer par celles à la plus faible Force Mentale ; une foule non réceptive s'oppose, à 35 en général ; un Échec Stupéfiant la met en colère [LDB 09 l.91-93]. Orateur multiplie ce nombre [LDB 10 l.866-884], Grand orateur ajoute des DR [LDB 10 l.520].
+- *Le mensonge* est un Test opposé à l'Intuition de qui écoute : [Tests sociaux courants](../5e/carrieres.md#tests-sociaux-courants) ; à qui a le Talent Menteur, nul ne s'oppose [LDB 10 l.796].
+- *Le pot-de-vin* suit [ses propres règles](#pot-de-vin-bribery).
+- Un siège à plusieurs vote d'un bloc : au discours comme au pot-de-vin, il suit quand la majorité des siens est gagnée. Valeur maison, le livre comptant des personnes [LDB 09 l.91].
+
 **Le vote** est secret, sur un papier mis en corbeille [EERC 102 l.17].
 
 **L'humeur de la rue** suit les décisions : [préparer une ville à un siège](combat.md#eerc--préparer-une-ville-à-un-siège). Un couvre-feu de nuit réduit les tensions s'il occupe cinquante soldats ; sans eux, il a l'effet inverse [EERC 108 l.39].
@@ -722,6 +1007,7 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 
 **Sources RAW** :
 - `EERC 100 l.63` — le conseil de Diesdorf, le vote, le Test sur une voix.
+- `LDB 09 l.91-93`, `LDB 10 l.520, l.796, l.866-884` — le discours, le mensonge et leurs Talents.
 - `PDT 05 l.122-140` — les votes d'influence sur le Graf de Middenheim.
 - `MSR 04 l.303-307` — le Conseil des treize et les impôts de Kemperbad.
 - `EDO 10 l.23-53` — le conseil de Bögenhafen et les alliances de ses guildes.
@@ -729,3 +1015,26 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 - `MCLB 02 l.2304` — les travaux publics de Middenheim ; `NADJ 05 l.441` — le Statut des balayeurs.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ejusticegouverner-une-ville-conseils-seigneurs-impots)
+
+---
+
+## Vassaux, fiefs et mariages entre maisons
+
+**Prêter serment.** Le territoire du Grand Prince du Reikland est divisé en fiefs, dont les seigneurs lui prêtent directement serment [LDB 54 l.5]. Chaque vassal en fait ce qu'il veut et en répartit les fiefs entre sa famille et ses amis ; un nouveau titre
+héréditaire demande l'accord du Prince et de la Diète [LDB 54 l.84].
+
+**Ce que doit un vassal.** Au moins un régiment levé et entretenu pour l'Armée d'État, employé en temps de paix comme veilleurs, patrouilleurs routiers ou gardes [LDB 54 l.86].
+
+**Le mariage** renforce deux maisons, marchandes comme nobles [MSR 10 l.243].
+
+**Non chiffré.** Aucun livre ne donne la durée d'une trêve, le montant d'un tribut ni ce qu'une faction exige d'un allié : valeurs maison, règle optionnelle `diplomatie`. La loyauté d'un vassal hors la loi : [un fief de bandes](hors-la-loi.md).
+
+> « La plupart des Domaines du Reikland sont féodaux, composés de plus petits fiefs dirigés par des vassaux, dont beaucoup portent des titres héréditaires séculaires. » — `LDB 54 l.86`
+
+> « La famille Haagen pourrait faire partie des contacts commerciaux des Blucher à Marienburg, et un mariage entre un fils Blucher et une fille Haagen renforcerait ces deux maisons. » — `MSR 10 l.243`
+
+**Sources RAW** :
+- `LDB 54 l.5, l.84-86` — les Domaines du Reikland, leurs vassaux et leurs obligations.
+- `MSR 10 l.243` — un mariage entre deux maisons marchandes.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ejusticevassaux-fiefs-et-mariages-entre-maisons)

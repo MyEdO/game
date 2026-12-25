@@ -64,7 +64,7 @@ function avecLObjet(trappingId: string, fiche: (h: Combatant) => void = () => {}
 const heros = (banc: Banc) => banc.getState().party[0];
 const garde = (banc: Banc) => heros(banc).items?.some((i) => i.uid === 'objet');
 const porte = (...ids: string[]) => (h: Combatant) => {
-  h.diseases = ids.map((id) => maladieAuxDes(id, desDuTest, { incubation: 0 }, catalogue)!);
+  h.diseases = ids.map((id) => maladieAuxDes(id, desDuTest, { incubation: 'instant' }, catalogue)!);
 };
 
 describe('L’usage d’un objet dit sa conséquence sur les biens (LDB 13 l.106)', () => {

@@ -1681,6 +1681,157 @@
     }
   },
   {
+    "id": "eperon-lame-dragon",
+    "type": "naval-traits",
+    "label": "Éperon à lame-dragon",
+    "icon": "action/enfoncer",
+    "kind": "amelioration",
+    "ram": {
+      "ic": 20,
+      "ap": 15
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.62"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dragonblade-ram",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cb97fbea7f6c1a13"
+        }
+      ]
+    }
+  },
+  {
+    "id": "voiles-elfiques",
+    "type": "naval-traits",
+    "label": "Voiles elfiques",
+    "icon": "nautique/vent",
+    "kind": "amelioration",
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": 1
+      }
+    ],
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "maxLengthM": 35,
+            "value": 20
+          },
+          {
+            "maxLengthM": null,
+            "value": 120
+          }
+        ]
+      },
+      "weightEnc": {
+        "bands": [
+          {
+            "maxLengthM": 35,
+            "value": 10
+          },
+          {
+            "maxLengthM": null,
+            "value": 60
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 58,
+      "note": "SWC 03 l.1142-1148"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elven-sails",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "ba32203172d09292"
+        }
+      ]
+    },
+    "maison": "Les navires du High Elf Player’s Guide en sont gréés d’office : leur Mouvement imprimé les compte déjà, ils ne portent donc pas l’Amélioration (SWC 03 l.1148)."
+  },
+  {
+    "id": "balancier",
+    "type": "naval-traits",
+    "label": "Balancier",
+    "icon": "nautique/coque",
+    "kind": "amelioration",
+    "capacityPct": 25,
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "maxLengthM": 20,
+            "value": 2
+          },
+          {
+            "maxLengthM": 50,
+            "value": 200
+          },
+          {
+            "maxLengthM": null,
+            "value": 600
+          }
+        ]
+      },
+      "weightEnc": {
+        "bands": [
+          {
+            "maxLengthM": 20,
+            "value": 15
+          },
+          {
+            "maxLengthM": 50,
+            "value": 150
+          },
+          {
+            "maxLengthM": null,
+            "value": 350
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 58,
+      "note": "SWC 03 l.1150-1154"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outrigger",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "985020f31e84a4f2"
+        }
+      ]
+    },
+    "maison": "Le livre donne un prix et un poids aux Tailles Minuscule à Très petite, puis Moyenne à Grande, puis Énorme à Monstrueuse : la Taille Petite n’y figure pas. Elle suit la première tranche, le balancier stabilisant les petites embarcations (SWC 03 l.1152-1154)."
+  },
+  {
     "id": "a-demi-reel",
     "type": "naval-traits",
     "label": "À demi réel",

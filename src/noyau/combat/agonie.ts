@@ -53,7 +53,7 @@ export const TABLES = {
       const { mort, applique } = lireLeDeDAgonie(porteur, step.de.result.total, seuil, catalogue);
       if (!battle) applique.push(...finDuRoundDAgonie(porteur, mort, catalogue));
       else if (mort) battle.bleedDoomed = [...(battle.bleedDoomed ?? []), porteur.id];
-      set(touchActors(get()));
+      set(touchActors(get(), [porteur.id]));
       return { applique };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

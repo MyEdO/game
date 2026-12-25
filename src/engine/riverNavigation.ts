@@ -111,5 +111,20 @@ export const findRiverPeril = (id: string, cat: Catalogue): RiverPerilDef | unde
 export const heuresDeDeblaiement = (clear: NonNullable<RiverPerilDef['clear']>, enc: number): number =>
   Math.max(1, Math.ceil(enc / clear.encPerHour));
 
+type EcluseDuFleuve = NonNullable<RiverPerilDef['ecluse']>;
+
+/** L'écluse du catalogue, et la manœuvre qui y fait entrer un bateau. MSRC 06 l.69-85 */
+export function ecluseDuFleuve(cat: Catalogue): RiverPerilDef & { ecluse: EcluseDuFleuve } {
+  const peril = cat['river-perils.json'].perils.find((p) => p.ecluse);
+  return { ...garanti(peril, 'river-perils.json', 'écluse'), ecluse: garanti(peril?.ecluse, 'river-perils.json', 'manœuvre d’écluse') };
+}
+
+/** Le palier d'un échec au DR `dr` : le premier de `paliers` que ce DR atteint. MSRC 06 l.80-85 */
+export const palierDeLEcluse = ({ paliers }: EcluseDuFleuve, dr: number): EcluseDuFleuve['paliers'][number] =>
+  garanti(paliers.find(({ drMin }) => drMin === undefined || dr >= drMin), String(dr), 'palier d’échec à l’écluse');
+
+/** Les Blessures que `degats` coûtent à une porte de l'écluse, son Bonus d'Endurance ôté. MSRC 06 l.73 ; EDO 11 l.95 */
+export const degatsALaPorte = ({ bonusDEndurance }: EcluseDuFleuve, degats: number): number => Math.max(0, degats - bonusDEndurance);
+
 /** MSRC 07 l.99 */
 export const echouageDamage = (cat: Catalogue): number => navigationFluviale(cat).echouage.hullDamage;

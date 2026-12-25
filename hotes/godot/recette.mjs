@@ -2047,12 +2047,13 @@ async function ouvrirAuGroupe() {
   await waitFor(session, '!!globalThis.wfrpEcran?.cases && wfrpEcran.boutons.some((b) => b.element?.startsWith("bouton/recruter/"))', { timeoutMs: 120000, evaluerMs: FIL_DE_LA_PAGE_MS })
   return vue()
 }
-/** Le pré-tiré de rang `rang` de la zone `groupe.pretires` recruté à son bouton ; la vue d'après, son héros au groupe. */
+/** Le pré-tiré de rang `rang` de la zone `groupe.pretires` recruté à son bouton, les dés de sa bourse de départ joués ; la
+ *  vue d'après, son héros au groupe. */
 async function recruterLePretire(rang) {
   const v = await vue()
   const carte = zone(v, 'groupe.pretires')[rang]
   await cliquerBouton(bouton(boutonDeLEntite(v, 'groupe.pretires', carte.id, 'recruter')))
-  const apres = await vue()
+  const apres = await fermerLesFenetres()
   assert.equal(zone(apres, 'groupe.heros').at(-1).nom, carte.nom, `${carte.nom} recruté entre au groupe`)
   assert.ok(boutonDeLEntite(apres, 'groupe.pretires', carte.id, 'recruter').refus, `${carte.nom} au groupe ne se recrute plus`)
   return apres

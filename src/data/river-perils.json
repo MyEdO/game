@@ -90,6 +90,138 @@
         "page": 31,
         "note": "ch.5 « Navigation fluviale » — Rochers et eaux peu profondes, Eaux peu profondes (l.142-144)."
       }
+    },
+    {
+      "id": "ecluse",
+      "label": "Écluse",
+      "kind": "ecluse",
+      "ecluse": {
+        "difficulte": "accessible",
+        "paliers": [
+          {
+            "drMin": -1,
+            "chocs": [
+              {
+                "hullDamage": 5
+              }
+            ],
+            "porte": 5,
+            "entre": true
+          },
+          {
+            "drMin": -3,
+            "chocs": [
+              {
+                "hullDamage": 10
+              }
+            ],
+            "porte": 10
+          },
+          {
+            "drMin": -5,
+            "chocs": [
+              {
+                "hullDamage": 10,
+                "echouageChancePct": 20
+              }
+            ]
+          },
+          {
+            "chocs": [
+              {
+                "hullDamage": 15,
+                "echouageChancePct": 30
+              },
+              {
+                "hullDamage": 20,
+                "echouageChancePct": 40
+              }
+            ]
+          }
+        ],
+        "bonusDEndurance": 8,
+        "blessuresDeLaPorte": {
+          "dice": {
+            "n": 4,
+            "sides": 10
+          }
+        },
+        "travaux": {
+          "charpentier": 50,
+          "difficulte": "difficile",
+          "heures": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          },
+          "blessures": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          },
+          "brassParPoint": 72,
+          "amendeOr": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        }
+      },
+      "ref": "MSRC 06 l.69-85",
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 25,
+        "note": "ch.4 « Les fleuves de l’Empire » — Négocier les écluses (l.69-91)"
+      },
+      "maison": "MyEdO/game#7624 : le livre ne chiffre pas le charpentier de l’écluse (MSRC 06 l.73) : 50, la valeur du constructeur d’un port (MDG 13 l.643) ; le groupe paie les travaux et l’amende à hauteur de ses bourses ; la Sociabilité auprès de l’éclusier et des voyageurs retardés (l.75) n’a pas d’objet, le trajet n’ouvrant aucun dialogue avec eux."
+    },
+    {
+      "id": "encrassement",
+      "label": "Coque encrassée",
+      "kind": "certain",
+      "etat": {
+        "id": "encrasse"
+      },
+      "ref": "SYL 09 l.137",
+      "source": {
+        "book": "sylvania",
+        "page": 23,
+        "note": "SYL 09 l.137"
+      }
+    },
+    {
+      "id": "collision",
+      "label": "Collision",
+      "kind": "navigation",
+      "difficulty": "complexe",
+      "manoeuvre": true,
+      "onFail": {
+        "hullHits": 1,
+        "damagePerHit": 12,
+        "plusDR": true,
+        "echouageChancePct": 20
+      },
+      "ref": "SYL 09 l.138",
+      "source": {
+        "book": "sylvania",
+        "page": 23,
+        "note": "SYL 09 l.138"
+      }
+    },
+    {
+      "id": "echouement",
+      "label": "Échouage",
+      "kind": "certain",
+      "echouage": true,
+      "ref": "SYL 09 l.139",
+      "source": {
+        "book": "sylvania",
+        "page": 23,
+        "note": "SYL 09 l.139"
+      }
     }
   ]
 }

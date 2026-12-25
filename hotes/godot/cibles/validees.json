@@ -1011,12 +1011,42 @@
   },
   "gouverner-une-ville-seigneur-sous-influence": {
     "date": "2026-12-24",
-    "empreinte": "65765fe3a7103dba72270597516232ebaa531187995d055d1ab11b3632e622a2",
-    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+    "empreinte": "b26ad4b2b9dfb6c0127ca0b6de05fc362af336353c5ad1ea7416a7c0d7ef2c39",
+    "accord": "https://github.com/MyEdO/game/issues/7791#issuecomment-8037282267"
   },
   "gouverner-une-ville-ville-que-l-on-gouverne": {
     "date": "2026-12-24",
     "empreinte": "7999842ca2110fffd4e1d3e5cfeb690108e7ea3891b3d6e9bba57b4477267fe7",
     "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+  },
+  "prisonniers-un-chef-captif": {
+    "date": "2026-12-24",
+    "empreinte": "6ceb3b4e89bd603881b1834ef780ee2d8322dcedeb38102523344ec265c5f49c",
+    "accord": "https://github.com/MyEdO/game/issues/7707#issuecomment-8044472483"
+  },
+  "prisonniers-une-troupe-rendue": {
+    "date": "2026-12-24",
+    "empreinte": "ca64ea87291e96daa714bc8de0d92c1bbf3608e8a2351c64fdef0d399b9fd637",
+    "accord": "https://github.com/MyEdO/game/issues/7707#issuecomment-8044472483"
+  },
+  "prisonniers-un-des-votres-pris": {
+    "date": "2026-12-24",
+    "empreinte": "fea896720cba298d1b5af3f358a1a0e68da1203f05f9c168ee6be6ad7a32ab6c",
+    "accord": "https://github.com/MyEdO/game/issues/7707#issuecomment-8044472483"
+  },
+  "tenir-un-lieu-chef-mecontent": {
+    "date": "2026-12-25",
+    "empreinte": "2e56d9be561f400e90bca9acdf7e49a395cb162bd5fdc160afb7953d08e44c2f",
+    "accord": "https://github.com/MyEdO/game/issues/7711#issuecomment-8051341872"
+  },
+  "tenir-un-lieu-chef-ami": {
+    "date": "2026-12-25",
+    "empreinte": "be698ef041cd57fd7514ecdc579fc3f2c0ffb13af653f3d39c3af7bbb0f410a6",
+    "accord": "https://github.com/MyEdO/game/issues/7711#issuecomment-8051341872"
+  },
+  "tenir-un-lieu-chef-a-debaucher": {
+    "date": "2026-12-25",
+    "empreinte": "766d4a0335b9410d33436ca2d6ecbf3b5f685b0bed86c2487142997f5bddb45d",
+    "accord": "https://github.com/MyEdO/game/issues/7711#issuecomment-8051341872"
   }
 }

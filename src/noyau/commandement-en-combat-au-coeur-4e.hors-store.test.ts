@@ -18,7 +18,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { runCascadeImmediate } from './cascade';
 import { cleDeFixture } from './noyau.testkit';
 import type { CascadeStep } from './pendings';
-import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { cibleDuTest, contexteTenu, evaluateTest } from '../engine/tests';
 import { fixtureText } from '../i18n/fixtureText';
 import { applyOps } from '../engine/ops';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
@@ -190,8 +190,8 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       startIntimider(banc.getState, banc.setState, vif(C), 'intimider', H.id);
       const etapes = banc.getState().pendingCascade?.participants ?? [];
       const [defense] = etapes;
-      expect([defense.kind, defense.actorId, defense.contexte, 'teste' in defense && defense.teste, defense.result, etapes.length], 'sa rangée, seule, non jetée')
-        .toEqual(['defenseDIntimidation', H.id, 'psych', { skill: { id: 'calme' } }, null, 1]);
+      expect([defense.kind, defense.actorId, contexteTenu('psych', defense, cat), 'teste' in defense && defense.teste, defense.result, etapes.length], 'sa rangée, seule, non jetée')
+        .toEqual(['defenseDIntimidation', H.id, true, { skill: { id: 'calme' } }, null, 1]);
       jouer(defense.id);
       imposerLesD100(suite);
       banc.getState().jetValider('cascade');
@@ -210,6 +210,39 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
         return etape.meta!.opposed!.aT.sl;
       };
       expect(calme([{ talentId: SENSIBLE, times: 1 }]) - calme([])).toBe(-2);
+    });
+
+    it('4e : le Calme opposé à Intimider résiste aussi à une Compétence d’influence, aux deux voies (VDM 04 l.428)', () => {
+      const INFLUENCE = { op: 'testMod', amount: 2, unite: 'dr', contexte: 'influence' };
+      const deLIA = (ops: object[]): number => {
+        const { E: [E] } = combat([herosDeLElan()], 1, IMPERTURBABLE_4E);
+        poser(E, ops);
+        imposerLesD100(11, 50);
+        banc.getState().tenterDIntimider('intimider', E.id);
+        return banc.getState().pendingCascade!.participants[0].meta!.opposed!.aT.sl;
+      };
+      expect(deLIA([INFLUENCE]) - deLIA([])).toBe(2);
+      const duHeros = (ops: object[]): number => {
+        const { H: [H], E: [C] } = combat([herosDeLElan()], 1, IMPERTURBABLE_4E);
+        poser(H, ops);
+        startIntimider(banc.getState, banc.setState, vif(C), 'intimider', H.id);
+        imposerLesD100(11);
+        const { id } = banc.getState().pendingCascade!.participants[0];
+        banc.getState().jetLancer('cascade', id);
+        return banc.getState().pendingCascade!.participants[0].result!.sl;
+      };
+      expect(duHeros([INFLUENCE]) - duHeros([])).toBe(2);
+    });
+
+    it('4e : un jeton contre un Trait Psychologique inverse le Calme du héros intimidé (ADE II 09 l.33)', () => {
+      const { H: [H], E: [C] } = combat([herosDeLElan()], 1, IMPERTURBABLE_4E, true);
+      poser(H, [{ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }]);
+      startIntimider(banc.getState, banc.setState, vif(C), 'intimider', H.id);
+      const { id } = banc.getState().pendingCascade!.participants[0];
+      banc.getState().jetLancer('cascade', id);
+      banc.getState().jetImposerLeResultat('cascade', 91, id);
+      banc.getState().jetInverser('cascade', id);
+      expect(banc.getState().pendingCascade!.participants[0].result).toMatchObject({ roll: 19, success: true });
     });
 
     it.each([['4e', () => IMPERTURBABLE_4E], ['5e', () => IMPERTURBABLE_5E]] as const)('%s : le héros intimidé jette son Calme et l’influence avant l’opposition (HEPG 17 l.38)', (_coeur, cat) => {
@@ -253,7 +286,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
     /** L'offre de Dresser de l'actif `c`, et son verdict contre `cible` ; rien quand elle n'est pas offerte. */
     const offre = (c: Combatant, cible: Combatant) => {
       const s = banc.getState();
-      const ctx = { scene: s.scene, active: vif(c), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue };
+      const ctx = { scene: s.scene, active: vif(c), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue, state: s };
       return offresDeLActif({ ...ctx, state: s }).some((o) => o.actionId === 'dresser') ? { gate: actionGate('dresser', { ...ctx, args: { targetId: cible.id } }) } : undefined;
     };
     /** Le Turn courant finit ; la pause de début de Round, s'il en ouvre une, se valide. */

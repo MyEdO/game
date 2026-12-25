@@ -265,11 +265,11 @@ describe('Codex registry — statbloc bestiaire compact', () => {
     return creatureStatblock(creature, catalogueDeTaille).profile.find((f) => f.label === 'B')!.value;
   };
   it('Talent Petit sans Trait Taille : Blessures de formule en Petite', () => {
-    expect(blessures([{ id: talent }])).toBe(String(woundsForSize(3, 3, 3, 'petite')));
+    expect(blessures([{ id: talent }])).toBe(String(woundsForSize(() => 3, 'petite', catalogueDeTaille)));
   });
   it('ni Trait ni Talent de Taille : Blessures de formule en Moyenne', () => {
-    expect(blessures([])).toBe(String(woundsForSize(3, 3, 3, 'moyenne')));
-    expect(woundsForSize(3, 3, 3, 'moyenne')).not.toBe(woundsForSize(3, 3, 3, 'petite'));
+    expect(blessures([])).toBe(String(woundsForSize(() => 3, 'moyenne', catalogueDeTaille)));
+    expect(woundsForSize(() => 3, 'moyenne', catalogueDeTaille)).not.toBe(woundsForSize(() => 3, 'petite', catalogueDeTaille));
   });
 });
 

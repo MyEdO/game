@@ -73,7 +73,7 @@ const chuter = (get: Get, set: Set, ids: readonly string[]): void =>
 function tomber(get: Get, set: Set, restants: readonly string[]): void {
   const rang = restants.findIndex((id) => peutPayerDuDestin(get, id));
   chuter(get, set, rang < 0 ? restants : restants.slice(0, rang));
-  if (rang >= 0) offrirLeDestin(set, {
+  if (rang >= 0) offrirLeDestin(get, set, {
     kind: DESTIN, actorId: restants[rang], label: t('ecrasement.destin'), stakeRule: { category: 'etats', id: ECRASE.id }, meta: { restants: restants.slice(rang + 1) },
   });
 }

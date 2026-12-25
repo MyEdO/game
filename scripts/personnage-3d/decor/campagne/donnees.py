@@ -256,8 +256,8 @@ GIBIER = {
     "fut": (((0.0, 1.0), (0.6, 0.92), (1.0, 0.75)), (0.6, 0.4), 7),
 }
 
-# Bête pendue (`modele.bete`) : ses `pieces`, des sections (position en demi-côtés de sa boîte ; rayons en travers puis
-# dans l'épaisseur, en demi-largeurs d'elle) et leur pointe ; `paires` : celles que porte chaque côté.
+# Bête pendue (`geometrie.bete`) : ses `pieces`, des sections (position en demi-côtés de sa boîte ; rayons en travers
+# puis dans l'épaisseur, en demi-largeurs d'elle) et leur pointe ; `paires` : celles que porte chaque côté.
 CHEVREUIL = {
     "cotes": 8, "paires": ("oreille", "cuisse", "epaule"),
     "pieces": {

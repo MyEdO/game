@@ -24,7 +24,6 @@ import { avitaillementEnVue } from './escaleEnVue';
 import type { CampaignVessel } from './etat';
 import { emptyScene } from './monde/scene';
 import { avitaillerLeNavire, devisDAvitaillement, refusDeGesteAQuai } from './portFlow';
-import { purgeSurAvanceDHorloge } from './upkeep';
 import { quaiDuGroupe } from './worldMap';
 
 const source = { book: 'empire-en-ruine', page: 38 };
@@ -96,7 +95,7 @@ describe('l’équipage à l’escale (MDG 14 l.230-232)', () => {
   it.each([[COGUE, 0], [CHALAND, 5], [ZEPPELIN, 5]])('%s : après un jour, %i jours sans vivre frais', (vehicleId, jours) => {
     const { getState, setState } = pose(vehicleId);
     setState({ vessel: { ...getState().vessel!, crew: [{ roleId: 'marin', count: 1 }], porteurDeLEquipage: { regimeDeBord: { joursSansVivreFrais: 5, joursDeSoupe: 0 } } } });
-    purgeSurAvanceDHorloge(getState, setState, MINUTES_PER_DAY);
+    getState().avancerLHorloge(MINUTES_PER_DAY);
     expect(getState().vessel!.porteurDeLEquipage?.regimeDeBord?.joursSansVivreFrais).toBe(jours);
   });
 });

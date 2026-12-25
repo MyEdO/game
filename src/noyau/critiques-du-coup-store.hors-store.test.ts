@@ -4,7 +4,13 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { applyAttackResult, applyCast, applyCoupCritiqueSec, instantaneAvantLeCoup, resolveAttack } from './combatFlow';
 import type { CritChoice } from '../engine/magic';
-import { avanceEtapeCascade, draineCascade, type ChoisitCle, draineEtapes } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  draineCascade,
+  naitreDOffice,
+  type ChoisitCle,
+  draineEtapes,
+} from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { rederivePassiveAttack, coupAuJet, coupAApplique, causeDuCoupCritique, localisationRelanceeDe, type AttackResult } from '../engine/combat';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -28,6 +34,7 @@ import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe } from '../engine/tests.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -49,6 +56,7 @@ function coup({ seed = 1199730150, roll = 44, double = true, current = 2, import
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
   banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: tenu ? 'hote' : 'local', mySeat: 0, gmSeat: tenu ? 1 : undefined } });
   banc.getState().lancerLaScene(structuredClone(testScene()));
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
   draineEtapes(banc.getState);
   banc.getState().ensemencerLeTirage(seed);
@@ -58,7 +66,7 @@ function coup({ seed = 1199730150, roll = 44, double = true, current = 2, import
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   if (frappeBlessante) H.talents = [...(H.talents ?? []), { talentId: 'frappe-blessante', times: 1 }];
   const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
-  if (vehicule) b.combatants[b.combatants.indexOf(ennemis[0])] = ennemis[0] = spawnEnemy({ vehicule }, ennemis[0].id, ennemis[0].pos!);
+  if (vehicule) b.combatants[b.combatants.indexOf(ennemis[0])] = ennemis[0] = spawnEnemy({ vehicule }, ennemis[0].id, ennemis[0].pos!, sourceDeLaGraine);
   const [cible, pretre] = ennemis;
   if (coque != null) cible.wounds = { ...cible.wounds, current: coque };
   pretre.items = (pretre.items ?? []).filter((i) => i.kind !== 'armor');
@@ -535,6 +543,7 @@ function carreauEnCombat(): { mage: Combatant; cible: Combatant } {
   w.spells = ['carreau'];
   banc.setState({ party: [w], battle: null, pendingCast: null, pendingCascade: null, suspendedCascades: [] });
   banc.getState().lancerLaScene(structuredClone(testScene()));
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
   draineEtapes(banc.getState);
   banc.getState().fenetreValider('debutDuRound');
@@ -918,6 +927,7 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
     banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
     banc.getState().lancerLaScene(structuredClone(testScene()));
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
@@ -948,6 +958,7 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
     banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
     banc.getState().lancerLaScene(structuredClone(testScene()));
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');

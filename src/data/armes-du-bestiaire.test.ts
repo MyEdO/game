@@ -6,13 +6,14 @@ import { uidDeLArmeDuTrait, weaponFromTrait } from '../engine/creatureEquip';
 import { spawnEnemy } from '../noyau/monde/spawn';
 import { armesDuCombattant } from '../noyau/equipementDessine';
 import { porteeDuCombattant } from '../noyau/apparence/combattant';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 describe('les armes du bestiaire (#5409)', () => {
   it('toute créature rendue tient chacune de ses vraies armes à sa main, sans rapport', () => {
     const cat = catalogueDuProcessus();
     const fautes: string[] = [];
     for (const { id } of collectionDuCatalogue('creatures', cat)) {
-      const c = spawnEnemy({ ref: id }, id, { x: 0, y: 0 }, undefined, cat);
+      const c = spawnEnemy({ ref: id }, id, { x: 0, y: 0 }, sourceDeLaGraine, undefined, cat);
       const portee = porteeDuCombattant(c, cat);
       if (!portee) continue;
       for (const { arme, hand } of armesDuCombattant(c, cat).tenues.filter(({ arme }) => estUneVraieArme(arme))) {
@@ -29,7 +30,7 @@ describe('les armes du bestiaire (#5409)', () => {
     const cat = catalogueDuProcessus();
     const fautes: string[] = [];
     for (const { id } of collectionDuCatalogue('creatures', cat)) {
-      const c = spawnEnemy({ ref: id }, id, { x: 0, y: 0 }, undefined, cat);
+      const c = spawnEnemy({ ref: id }, id, { x: 0, y: 0 }, sourceDeLaGraine, undefined, cat);
       const traits = c.traits ?? [];
       const designees = new Set(traits.map(uidDeLArmeDuTrait));
       const objets = (c.items ?? []).filter((i) => i.kind === 'melee' && peutEtreTenu(i, cat) && !designees.has(i.uid));
