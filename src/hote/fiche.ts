@@ -57,6 +57,7 @@ import {
   refusDeSupprimerSet,
   humanizeOp,
   humanizeRefus,
+  formatImperial,
   ligneDuHeros,
   setADeuxMains,
   weaponStatParts,
@@ -543,6 +544,7 @@ const SECTIONS_DU_STATBLOC = {
   competences: 'ecran.statbloc.competences',
   talents: 'ecran.statbloc.talents',
   destinee: 'ecran.statbloc.destinee',
+  enfants: 'ecran.statbloc.enfants',
   sorts: 'ecran.statbloc.sorts',
   prieres: 'ecran.statbloc.prieres',
   possessions: 'ecran.statbloc.possessions',
@@ -650,6 +652,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       })),
     ],
     destinee: elementsDeLaDestinee(f.destinee, cat),
+    enfants: (f.enfants ?? []).map((e) => ligne(`enfant/${e.concuLe}/${e.avec.id}`, t(e.sexe ? `ecran.enfant.${e.sexe}` : 'ecran.enfant.terme', { avec: e.avec.nom, date: formatImperial(e.neLe ?? e.terme, cat) }))),
     sorts: [
       ...f.sorts.map((x, i) => {
         const id = `sort/${i}`;

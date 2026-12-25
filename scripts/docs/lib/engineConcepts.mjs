@@ -181,6 +181,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/qualities/types.ts', 'Types de qualités'],
   ['src/engine/gesteOffert.ts', 'Geste qu’un effet offre à son porteur tant qu’il dure : Action, Mouvement ou geste gratuit'],
   ['src/engine/relations.ts', 'Relations entre entités'],
+  ['src/engine/reportDesBlessures.ts', 'Blessures d’un adversaire plus fort, rendues au prochain coup'],
   ['src/engine/remedesDuCommerce.ts', 'Remèdes du commerce : groupe de symptômes, prix et Difficulté'],
   ['src/engine/recharge.ts', 'Recharge d’un pouvoir d’objet : usages par période'],
   ['src/engine/repair.ts', 'Réparation'],

@@ -84,6 +84,7 @@ import { valeurAuxDes, valeurSansActeur, valeurSansTirage } from '../engine/form
 import { totalDuDe, type DiceSpec } from '../engine/dice';
 import type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import { refusDAccesDuPreneur, refusDeLOffre } from './interactionsDExploration';
+import { estUneRecoltePerdue, recolteDuLieu, recoltePerdue } from './terreDesLieux';
 import { coutDesMateriaux, type EtatDuMarche, type ModificateurDIntermede } from './opsDIntermede';
 import { t } from '../i18n';
 import type {
@@ -829,6 +830,18 @@ export function interditsIci(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | '
   return ici === undefined ? [] : (h.revenusInterditsAux ?? []).filter((x) => memeVille({ villeDuLieu: (l) => villeDuLieu(s.worldMap, l) }, x, ici));
 }
 
+/** Ce qui interdit les Revenus au héros `heroId` dans la période ; au lieu où se tient le groupe, quand sa terre dit la récolte
+ *  (`recolteDuLieu`), c'est elle qui compte. LDB 22 l.64 ; RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21 */
+function revenusInterditsAuLieu(s: EtatDInterlude, heroId: string): Extract<ModificateurDIntermede, { op: 'revenusInterdits' }>[] {
+  const interdits = modificateursDuGenre(s, heroId, 'revenusInterdits');
+  const ici = positionDuGroupe(s)?.lieu;
+  const recolte = ici && recolteDuLieu(s, ici);
+  if (!recolte || !s.interlude) return interdits;
+  const cat = catalogueDu(s);
+  const perdue = recoltePerdue(cat);
+  return [...interdits.filter((m) => !m.source || !estUneRecoltePerdue(m.source, cat)), ...(recolte === 'perdue' ? perdue.ops.flatMap((o) => (o.op === 'revenusInterdits' ? [{ ...o, source: perdue.id }] : [])) : [])];
+}
+
 /** Un modificateur de la période interdit-il les Revenus, pris par l'Activité `activiteId`, à la Classe du héros, ou à celle
  *  de l'identité d'emprunt `identite` sous laquelle il les prend, hors
  *  `horsCarrieres` et `horsActivites`, ou la ville où il se tient les siens (`Combatant.revenusInterditsAux`) : la raison, ou
@@ -838,7 +851,7 @@ export function interditsIci(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | '
 export function blocageDeRevenus(s: EtatDInterlude, heroId: string, activiteId?: string, identite?: IdDeNiveauDeCarriere): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
   const preneur = h && dansLaCarriere(h, carriereDesRevenus(h, identite, catalogueDu(s)));
-  const bloquant = preneur && modificateursDuGenre(s, heroId, 'revenusInterdits').find((m) => viseLaClasse(m, preneur, catalogueDu(s)) && viseLesRevenus(m, undefined)
+  const bloquant = preneur && revenusInterditsAuLieu(s, heroId).find((m) => viseLaClasse(m, preneur, catalogueDu(s)) && viseLesRevenus(m, undefined)
     && !m.horsCarrieres?.some((c) => c === preneur.career) && !m.horsActivites?.some((a) => a === activiteId));
   if (h && bloquant) return { motif: 'incomeBlocked', qui: nomDe(h), ...evenementDe(bloquant) };
   return h && interditsIci(s, h).length ? { motif: 'revenusInterditsIci', qui: nomDe(h) } : null;

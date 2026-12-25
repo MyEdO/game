@@ -110,6 +110,9 @@ const NOMMES = [
   'negatif|signe',
   // `magieDeLArmeSchema`. RM 48 l.105
   'requise|absente',
+  // `etatDeLaTerreSchema` et `poserLaTerre.duree.unite`. RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21
+  'garantie|pourrie|sterile',
+  'saisons|annees',
   'dr|desavantage|avantage|cran',
   // `sortEnJeu.est` : ce qu'est le Sort en train de s'appliquer. CRB 071 l.507 ; CRB 074 l.11, l.39
   'durable|protecteur',

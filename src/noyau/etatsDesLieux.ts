@@ -29,8 +29,8 @@ export interface FretDuPrix { cargo: string; enc: number }
 /** L'Encombrement total de la marchandise `cargo` au fret du lieu `lieu`. */
 export const fretDuLieu = (s: Pick<Jeu, 'fretDesLieux'>, lieu: IdDeLieu, cargo: string): number => cargoTotalEnc(s.fretDesLieux[lieu] ?? [], cargo);
 
-/** Le lieu dont le groupe lit et écrit le fret : celui de sa position ; `undefined` en route ou hors carte. */
-const lieuDuFret = (s: EtatDuFret): IdDeLieu | undefined => positionDuGroupe(s)?.lieu;
+/** Le lieu dont le groupe lit et écrit le fret et la terre : celui de sa position ; `undefined` en route ou hors carte. */
+export const lieuDuFret = (s: EtatDuFret): IdDeLieu | undefined => positionDuGroupe(s)?.lieu;
 
 export const nomDeLaMarchandise = (s: EtatDuFret, cargo: string): string => entreeDe('cargoes', cargo, catalogueDu(s))?.label ?? cargo;
 
@@ -55,7 +55,7 @@ const sommeDesLignes = (lignes: readonly FretDuPrix[]): Map<string, number> => {
 };
 
 /** Les états de l'état de jeu tenus par lieu de la carte, par id de lieu. */
-type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes' | 'ruinesAnnoncees' | 'blocus' | 'guetRenforce' | 'postesDesLieux' | 'jungle' | 'recherchesDuMilieu';
+type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes' | 'ruinesAnnoncees' | 'blocus' | 'guetRenforce' | 'postesDesLieux' | 'jungle' | 'recherchesDuMilieu' | 'terre';
 
 /** Écrit au lieu `lieu` l'état `champ` par `ecrire`, depuis sa valeur (absente : `undefined`) ; `undefined` rendu l'efface.
  *  SEUL écrivain des états tenus par lieu. */

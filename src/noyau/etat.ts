@@ -1185,6 +1185,9 @@ export interface EtatDeJeu {
   /** Les chefs que la partie a perdus ou remplacés et les morts à remplacer des lieux de la carte, par id de lieu
    *  (`noyau/garde.ts`, `noyau/chefsDePoste.ts`). MyEdO/game#7672 */
   postesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, EtatDesPostes>;
+  /** L'état de la terre des lieux de la carte, par id de lieu : la minute de jeu où finit chacun des siens, posé par l'op
+   *  `poserLaTerre`, lu par la récolte du lieu (`noyau/terreDesLieux.ts`). RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21 */
+  terre: Record<import('../lib/idDeLieu').IdDeLieu, Partial<Record<import('../data/schemas/grammaire/valeurs').EtatDeLaTerre, number>>>;
   /** Le dernier jour de campagne (`dayIndex`) où le groupe a cherché la contrebande, par id de lieu
    *  (`chercherLaContrebande`). MyEdO/game#7473 */
   recherchesDuMilieu: Record<import('../lib/idDeLieu').IdDeLieu, number>;
@@ -1296,6 +1299,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     guetRenforce: {},
     postesDesLieux: {},
     recherchesDuMilieu: {},
+    terre: {},
     jungle: {},
     worldMapOpen: false,
     cadreDeLaCarte: null,

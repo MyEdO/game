@@ -261,8 +261,10 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
  *  - `lierLaBete`, `desapprendreLeTrait` : `onBetePossedee` (`crochetDuLien`), sur la bête possédée qu'elles visent ;
  *  - `auCavalier`, `desarconner` : `onCavalier` (`crochetDuCavalier`), sur la monture ou le cavalier qu'elles visent ;
  *  - `reveler` : `onRevelation` (`crochetDeRevelation`), au siège du lanceur ;
+ *  - `poserLaTerre` : `onTerre` (`crochetDeLaTerre`), au lieu du groupe ;
+ *  - `concevoir` : `onConception` (`crochetDeLaConception`), sur chaque parent ;
  *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier. #5698 #7465 ; ADE II 04 l.162 */
-const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'auCavalier', 'desarconner', 'reveler'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'auCavalier', 'desarconner', 'reveler', 'poserLaTerre', 'concevoir'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
 /** `push` : jouée par `onPoussee` (`crochetDePoussee`) sur la grille du combat, sans effet hors d'elle. #5698 */

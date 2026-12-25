@@ -20,7 +20,8 @@
  * ORDRE (encodé par `order`, figé par `hitSaves.golden.hors-store.test`) :
  *   5 Réveil d'un dormeur → 8 Bouclier anti-flèches (le projectile est détruit AVANT d'être un coup
  *   reçu) → 10 sauvegarde (Sort que déjoue un objet, traits propres, Trait octroyé par un Dôme) → 20 Destin
- *   avant les Dégâts → 30 absorption d'un objet porté → 35 premier coup amorti → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm).
+ *   avant les Dégâts → 30 absorption d'un objet porté → 35 premier coup amorti → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm)
+ *   → 60 Blessures rendues.
  */
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Jeu } from '../etat';
@@ -45,6 +46,7 @@ import {
 import { isOutOfAction, loseWounds, isMagicallyAsleep } from '../../engine/conditions';
 import { entreeDeFait, type Applique } from '../../engine/faits';
 import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
+import { blessuresARendre, rendreLesBlessures } from '../../engine/reportDesBlessures';
 import { campOf } from '../../engine/relations';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { DiceSpec } from '../../engine/dice';
@@ -600,6 +602,18 @@ export const TABLES = {
           res: { ...l.res, woundsLost: 0, damage: 0, issue: joue.issue, ...(joue.suite ? { suiteDuMode: joue.suite } : {}) },
           ecrire: (ctx) => { consommer(); return joue.ecrire(ctx); },
         };
+      },
+    },
+    {
+      // DSLF 024 l.11 : les Blessures reçues d'un adversaire plus fort, rendues à la touche qui le blesse, une fois connu
+      // qui l'encaisse et ce que le mode de touche en laisse.
+      id: 'blessures-rendues',
+      order: 60,
+      toucher: ({ attacker, target, res }) => {
+        if (res.report !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.degatsTransferes) return { res };
+        const report = blessuresARendre(attacker, target.id);
+        return report ? { res: { ...res, report }, ecrire: () => rendreLesBlessures(attacker, target.id).map((libelle) =>
+          entreeDeFait(attacker, { genre: 'effet', cible: attacker.id, camp: campOf(attacker), op: { op: 'reportDesBlessures' }, valeur: -1 }, { libelle: dataLabel(libelle) })) } : { res };
       },
     },
   ],

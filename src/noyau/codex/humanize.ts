@@ -1127,6 +1127,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'weatherWard': return t('codex.op.protectionContreLaMeteo');
     case 'auCavalier': return t('codex.op.auCavalier', { effet: humanizeFlow(o.flow, [], cat) });
     case 'deathWard': return t('codex.op.mortSuspendue');
+    case 'disponibiliteAuTroc': return t(o.crans < 0 ? 'codex.op.disponibiliteAuTroc.acquis' : 'codex.op.disponibiliteAuTroc.cede');
+    case 'reportDesBlessures': return t('codex.op.reportDesBlessures');
     case 'critiqueFatal': return t('codex.op.critiqueFatal');
     case 'soulever': return t('codex.op.soulever', { m: o.metres })
       + (o.max === undefined ? '' : t('codex.op.soulever.max', { m: o.max }))
@@ -1228,7 +1230,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'fermerLeGesteOffert': return t('codex.op.fermerLeGesteOffert');
     case 'gesteOffert': return t('codex.op.gesteOffert', {
       cout: t(`codex.op.gesteOffert.${o.cout ?? 'action'}`), cible: o.viseUnAdversaire ? t('codex.op.gesteOffert.cible') : '',
-      flow: humanizeFlow(o.flow, [], cat), delai: o.minutes === undefined ? '' : t('codex.op.gesteOffert.duree', { n: o.minutes }),
+      flow: humanizeFlow(o.flow, [], cat), delai: o.minutes === undefined ? '' : t('codex.op.gesteOffert.duree', { n: o.minutes })
+        + (o.cumul ? t('codex.op.gesteOffert.cumul', { cible: humanizeFormula(o.cumul.cible, cat), atteint: humanizeFlow(o.cumul.atteint, [], cat) }) : ''),
     }) + pendant(o, cat);
     case 'effetsDeclenches': return t('codex.op.effetsDeclenches', { periode: t(o.sansEcheance ? 'codex.op.effetsDeclenches.dissipation' : o.jusquALaFinDuTourDuPorteur ? 'op.periode.tourPorteur' : 'codex.op.effetsDeclenches.duree'), effets: o.effects.map((e) => `${enteteDEffetDeclenche(e, cat)}, ${humanizeFlowSentence(e.flow, [], cat)}`).join(' ; ') }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'aura': return t('codex.op.aura', {
@@ -1596,6 +1599,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'prixFeint': return t('codex.op.prixFeint', { n: humanizeFormula(o.facteur, cat), duree: pendant(o, cat) });
     case 'horsDuMonde': return t('codex.op.horsDuMonde', { duree: pendant(o, cat) });
     case 'reveler': return revelation(o, cat);
+    case 'concevoir': return t('codex.op.concevoir');
+    case 'poserLaTerre': return t(`codex.op.poserLaTerre.${o.etat}`, { duree: t(`codex.op.poserLaTerre.${o.duree.unite}`, { n: humanizeFormula(o.duree.n, cat) }) });
     case 'reparerUnObjet': return o.qualite ? t('codex.op.reparerUnObjet', { qualite: refLabel('qualities', o.qualite, undefined, cat) }) : t('codex.op.reparerUnObjet.etat');
     case 'argentParEchelon': return t('codex.op.argentParEchelon', { sommes: o.parEchelon.map((p) => t('codex.op.argentParEchelon.echelon', { montant: formatMoney(toMoney(p.montant)), echelon: libelleDEchelon(p.echelon) })).join(t('codex.op.argentParEchelon.choix')) }) + (o.aLaCloture ? t('codex.op.auDebutDeLAventure') : '');
     case 'px': return t('codex.op.px', { n: humanizeFormula(o.amount, cat) });
@@ -1793,6 +1798,7 @@ export function humanizeLevee(o: OpLevable, cat: Catalogue = catalogueDuProcessu
     case 'effetDurable': return t('codex.op.retraitDEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
     case 'maladresseIgnoree': return t('codex.op.retraitDeMaladresseIgnoree');
     case 'premierCoupAmorti': return t('codex.op.retraitDePremierCoupAmorti');
+    case 'reportDesBlessures': return t('codex.op.blessuresRendues');
     case 'loseTurn': return t('codex.op.tourRendu', { quoi: quoiDuTourPerdu(o) });
     case 'commission': return t('codex.op.retraitDeCommission');
   }

@@ -627,7 +627,7 @@ function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Comba
 }
 
 /** Refus de `porteur` de jouer le geste offert `id` sur `cibleId` : en combat, l'entrée du registre de sa part du tour ; hors combat,
- *  son porteur en état d'agir ; puis une cible hors de celles qu'il choisit (`ciblesDuGesteOffert`). Verdict UNIQUE du verbe
+ *  son porteur en état d'agir ; un geste à cumul, seulement hors combat (RM 48 l.83) ; puis une cible hors de celles qu'il choisit (`ciblesDuGesteOffert`). Verdict UNIQUE du verbe
  *  `jouerLeGesteOffert` et de son offre (`offresDesGestesOfferts`). MSRC 04 l.211 */
 function refusDeJouerLeGesteOffert(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, id: string, cibleId: string | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
@@ -635,6 +635,7 @@ function refusDeJouerLeGesteOffert(s: Jeu & Partial<CatalogueDeLaPartie>, porteu
   const offert = gestesDesEffets(porteur).find((g) => g.id === id);
   if (!offert) return { motif: 'effetSansGesteOffert' };
   const cout = offert.effet.gesteOffert.cout ?? 'action';
+  if (battle && offert.effet.gesteOffert.cumul) return { motif: 'gesteHorsCombat' };
   const refus = battle
     ? refusDeLEntree({ ...s, battle }, porteur, collectionDuCatalogue('actions', cat).find((a) => a.run === 'jouerLeGesteOffert' && a.coutAction === cout), { gesteOffertId: id })
     : refusHorsDEtatDAgir(porteur, cat) ?? refusDuGesteOffert(porteur, id, s.gameTime) ?? null;

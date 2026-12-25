@@ -56,7 +56,7 @@ import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schem
 import { nommerNoeud } from '../../data/schemas/grammaire/meta';
 import { recordDIds, ref, refCouvre, refOuSpec, refs } from '../../data/schemas/grammaire/ref';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
-import { coeurSchema, essaiDArmureSchema, sizeCategorySchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
+import { coeurSchema, essaiDArmureSchema, etatDeLaTerreSchema, sizeCategorySchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve, expertConnuSchema } from '../../data/schemas/grammaire/mecanique';
 import { marqueDeLaSorte } from '../../engine/croissances';
 import { noeudDe } from '../../engine/factions';
@@ -503,10 +503,13 @@ const echangeDuLieuSchema = z.int().refine((n) => n !== 0);
  *  MyEdO/game#5480 */
 const meceneDuLieuSchema = z.strictObject({ faveur: z.string().min(1) });
 
+/** L'état de la terre d'un lieu (`EtatDeJeu.terre`) à la frontière de la save : la minute où finit chacun. RM 48 l.67 */
+const terreDuLieuSchema = z.partialRecord(etatDeLaTerreSchema, z.int().nonnegative());
+
 /** Les états tenus par lieu de `data` sont-ils refusés : un lieu absent de la carte de l'état, ou une valeur refusée par
  *  sa porte : un lot du fret par la porte des lots (`lotsAdmis`), un échange
  *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie, une ruine
- *  annoncée, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif ; ou une Faveur contractée en un
+ *  annoncée, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif, une terre (`terreDuLieuSchema`) ; ou une Faveur contractée en un
  *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 ; DSLF 084 l.18 */
 function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const lieux = data.worldMap?.places ?? [];
@@ -521,6 +524,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
     || refuse(data.guetRenforce, (v) => v === true)
     || refuse(data.postesDesLieux, (e) => parserSousCatalogue(etatDesPostesSchema, e, cat).success)
     || refuse(data.recherchesDuMilieu, (jour) => jourSchema.safeParse(jour).success && jour <= dayIndex(data.gameTime))
+    || refuse(data.terre, (e) => terreDuLieuSchema.safeParse(e).success)
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
 
@@ -692,6 +696,12 @@ const casierSchema = z.strictObject({
   mandats: z.array(z.strictObject({ lieu: z.string(), vivant: z.int().positive(), mort: z.int().positive().optional(), gravite: graviteSchema.optional(), poseur: z.string().optional(), placarde: z.literal(true).optional() })).optional(),
 });
 
+/** Les enfants d'un héros (`Combatant.enfants`) à la frontière de la save. LDB 43 l.50 */
+const enfantsSchema = z.array(z.strictObject({
+  concuLe: z.number(), terme: z.number(), avec: z.strictObject({ id: z.string().min(1), nom: z.string() }), mere: z.string().min(1),
+  neLe: z.number().optional(), sexe: z.enum(['M', 'F']).optional(),
+}).refine((e) => (e.neLe === undefined) === (e.sexe === undefined)));
+
 /** Les Contacts d'un héros (`Combatant.contacts`) à la frontière de la save. MyEdO/game#7420 */
 const contactsSchema = z.array(z.strictObject({
   sorte: z.string(), lieu: idDeLieuSchema, service: serviceDuContactSchema, relation: relationDuContactSchema, absentJusqua: z.number().optional(), suiviJusqua: z.number(),
@@ -780,7 +790,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
 
 /** Les détenus de `data` (`EtatDeJeu.detenus`) sont-ils refusés : leur forme, un terme et une amende ensemble, une détention
  *  datée à venir, une geôle qui ne désigne aucun nœud de la carte de l'état (`resolu`), une compagnie absente de la save, un
- *  héros placé deux fois, le casier d'un héros placé (`Combatant.casier`) ou les lieux de ses Revenus interdits
+ *  héros placé deux fois, le casier d'un héros placé (`Combatant.casier`), ses enfants (`Combatant.enfants`) ou les lieux de ses Revenus interdits
  *  (`Combatant.revenusInterditsAux`) hors de leur forme, un terme à venir sans son effet
  *  programmé (`ScheduledEffect.detenu`), ou l'effet du terme d'un héros qui n'est pas détenu ? MyEdO/game#7420 */
 function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): boolean {
@@ -791,7 +801,7 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
   const termes = new Set((data.scheduledEffects ?? []).flatMap((e) => e.detenu ?? []));
   return lus.data.some((d) => d.depuis > data.gameTime || !resolu(d.lieu) || !compagnies.has(d.compagnie) || (d.terme !== undefined && d.terme > data.gameTime && !termes.has(d.heros.id)))
     || new Set(places.map((h) => h.id)).size !== places.length
-    || !places.every((h) => casierSchema.optional().safeParse(h.casier).success && z.array(idDeLieuSchema).optional().safeParse(h.revenusInterditsAux).success)
+    || !places.every((h) => casierSchema.optional().safeParse(h.casier).success && enfantsSchema.optional().safeParse(h.enfants).success && z.array(idDeLieuSchema).optional().safeParse(h.revenusInterditsAux).success)
     || !(data.scheduledEffects ?? []).every((e) => e.detenu === undefined || lus.data.some((d) => d.heros.id === e.detenu && d.terme !== undefined));
 }
 

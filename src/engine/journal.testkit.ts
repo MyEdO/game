@@ -86,6 +86,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'chuteDeLaPasserelle': return e.nom;
     case 'grappin': return 'nom' in e.fait ? e.fait.nom : 'coque' in e.fait ? e.fait.coque : '';
     case 'ravitaillementEchange': case 'etatDuLieu': return e.lieu;
+    case 'enfant': return `${e.mere} ${e.pere}`;
     case 'faveur': return `${e.nom} ${e.owedTo}`;
     case 'etendu': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
     case 'mefiance': return e.marchand;

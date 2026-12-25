@@ -85,6 +85,7 @@ import { TABLES as combatSlice } from './combatSlice';
 import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
+import { TABLES as naissances } from './naissances';
 import { TABLES as sites } from './sites';
 import { TABLES as chargeDeChoc } from './combat/chargeDeChoc';
 import { TABLES as contactDuSort } from './contactDuSort';
@@ -193,6 +194,7 @@ function assembler() {
     combatManeuvers.clotures,
     combatSlice.clotures,
     consumableFlow.clotures,
+    naissances.clotures,
     controleDeCargaison.clotures,
     conversation.clotures,
     horloge.clotures,

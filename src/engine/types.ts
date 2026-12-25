@@ -843,9 +843,10 @@ export interface ActiveEffect {
   /** Le `flowAtExpiry` ne se joue qu'à la Dissipation du Sort. LDB 48 l.649 */
   surDissipation?: true;
   /** Le geste que CET effet offre à son porteur tant qu'il dure (op `gesteOffert`, verbe `jouerLeGesteOffert`) ; `rouvre` : la
-   *  minute de jeu avant laquelle, résolu, il ne se rejoue pas ; `joueAuRound` : le Round où il s'est joué gratuitement.
-   *  MSRC 04 l.211 ; ZI 13 l.972 ; LDB 13 l.106 */
-  gesteOffert?: Omit<Extract<import('./ops').GameOp, { op: 'gesteOffert' }>, 'op' | 'sansEcheance'> & { rouvre?: number; joueAuRound?: number };
+   *  minute de jeu avant laquelle, résolu, il ne se rejoue pas ; `joueAuRound` : le Round où il s'est joué gratuitement ;
+   *  `cumul` : son Test étendu, sa cible tirée et le DR déjà cumulé. MSRC 04 l.211 ; ZI 13 l.972 ; LDB 13 l.106 ; RM 48 l.83 */
+  gesteOffert?: Omit<Extract<import('./ops').GameOp, { op: 'gesteOffert' }>, 'op' | 'sansEcheance' | 'cumul'>
+    & { rouvre?: number; joueAuRound?: number; cumul?: { cible: number; total: number; atteint: import('./flowCore').Flow } };
   /** Effets déclenchés que le porteur porte tant que CET effet dure (op `effetsDeclenches`), énumérés par `effectSourcesOf`
    *  comme ceux d'un Trait. LRCC 23 l.245 */
   effects?: import('./flowCore').TriggeredEffect[];
@@ -1133,6 +1134,12 @@ export interface ActiveEffect {
   perilDExposition?: true;
   /** Mort suspendue (op `deathWard`, drapeau `mortSuspendue` de `activeFlags`). ISS 14 l.31 */
   mortSuspendue?: true;
+  /** La Disponibilité décalée au Troc du porteur (op `disponibiliteAuTroc`) ; `article` : celui qu'elle vise, inscrit au premier
+   *  Troc qui l'emploie. ADE3 34 l.47 */
+  disponibiliteAuTroc?: { crans: -1 | 1; article?: string };
+  /** Par id d'adversaire, les Blessures que le prochain coup du porteur qui le blesse lui rend (op `reportDesBlessures`,
+   *  `engine/reportDesBlessures.ts`). DSLF 024 l.11 */
+  reportDesBlessures?: Record<string, number>;
   /** Frappe en dernier, ses adversaires se défendant à `drAdverse` DR de plus, tant qu'il porte l'État `tantQueEtat` (op
    *  `frappeEnDernier`). CRB 070 l.448 ; CRB 115 l.46 */
   frappeEnDernier?: { drAdverse: number };
@@ -1674,6 +1681,10 @@ export interface EntrepriseDeDepart { sorte: IdsParEspace['lieux-services.json']
 /** CRB 021 l.203 ; CRB 047 l.53 */
 export type Destinee = { nature: 'proposee' | 'convenue'; texte: string } | { nature: 'table'; rangee: string };
 
+/** Un enfant conçu : la minute de sa conception, son terme, l'autre parent (nommé au jour de la conception), l'id de sa mère, puis,
+ *  né, la minute de sa naissance et son sexe. LDB 43 l.50 */
+export interface Enfant { concuLe: number; terme: number; avec: { id: string; nom: import('../i18n/playerText').PlayerText }; mere: string; neLe?: number; sexe?: import('../data/schemas/grammaire/valeurs').Sexe }
+
 export interface Combatant {
   id: string;
   /** L'id de l'entrée de roster du héros, quand son `id` n'en est pas un (un pré-tiré, un héros de save ou de scénario
@@ -1933,6 +1944,8 @@ export interface Combatant {
   /** L'expert que le héros connaît : posé par l'op `expertTrouve`, lu par la Condition `expertConnu`, par ce qui l'exige
    *  (`ActivityDef.expert`) et par l'Effet `engagerAGages`. LDB 23 l.126 ; CRB 048 l.80, l.88 ; LDB 75 l.5-7 */
   expertConnu?: import('../data/schemas/grammaire/mecanique').ExpertConnu;
+  /** Les enfants qu'il a conçus, nés ou à naître (`noyau/naissances.ts`). LDB 43 l.50 */
+  enfants?: Enfant[];
   /** Ce que la justice retient de lui (`engine/justice.ts`), lu par la Condition `casier`. DSLF 085 ; MyEdO/game#7420 */
   casier?: import('./justice').Casier;
   /** Les lieux dont la ville lui interdit ses Revenus, jusqu'à ceux qu'il prend dans une autre (op `revenusInterdits`
