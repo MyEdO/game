@@ -13,7 +13,7 @@ import { projeter } from './vue';
 
 const SORT = sortDeTest('a-option', {
   missile: true, damage: 1,
-  surincantation: [{ options: [{ id: 'degats', label: 'Brûlure', dr: 2, sort: { damage: 4 } }] }],
+  surincantation: [{ options: [{ id: 'degats', label: 'Brûlure', dr: 2, sort: { damage: 4 } }, { id: 'souffle', label: 'Souffle', dr: 1, chaque: true, max: 3, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } } }] }],
 } as Partial<SpellData>);
 
 describe('options de Surincantation à l’hôte texte', () => {
@@ -27,8 +27,12 @@ describe('options de Surincantation à l’hôte texte', () => {
     openCastCascade(banc.getState, banc.setState, lanceur);
     banc.setState({ pendingCast: { ...lancement,
       result: { cast: true, roll: 10, target: 60, sl: drFixe(5), isCritical: false, isFumble: false } } });
-    expect(projeter(banc.getState(), 0, 10).fenetre?.selection).toEqual(expect.objectContaining({
-      choisies: [], options: [{ valeur: [`spells:${SORT.id}:degats`], libelle: 'Brûlure (+2 DR) : Dégâts : 4', refus: null }],
+    const vue = () => projeter(banc.getState(), 0, 10).fenetre?.selection;
+    const [degats, souffle] = ['degats', 'souffle'].map((id) => `spells:${SORT.id}:${id}`);
+    expect(vue()).toEqual(expect.objectContaining({
+      choisies: [], options: [{ valeur: [degats], libelle: 'Brûlure (+2 DR) : Dégâts : 4', refus: null }, expect.objectContaining({ valeur: [souffle], refus: null })],
     }));
+    banc.getState().jetRegler('incantation', 'optionsDeSurincantation', [souffle, souffle]);
+    expect([vue()?.choisies, vue()?.options.map((o) => o.valeur)]).toEqual([[souffle, souffle], [[souffle, souffle, degats], [souffle, souffle, souffle], [souffle]]]);
   });
 });

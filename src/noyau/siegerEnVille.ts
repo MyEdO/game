@@ -31,17 +31,18 @@ import { reactionAuStatutDe, statusMeets, statutTenu, type IssueDeReaction } fro
 import { findTableEntry } from '../engine/tables';
 import { talentQuiDispense, testSansOpposition } from '../engine/talentsPossedes';
 import { cibleBrute, easeDifficulty, estJete, evaluateTest, palierDuJet } from '../engine/tests';
-import { enPieces, formatMoney, gainDeStatut, toBrass, type Status } from '../engine/money';
+import { enPieces, gainDeStatut, toBrass, type Status } from '../engine/money';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { battleRng } from './battleRng';
-import { metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
+import { payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
 import { oppositionDeLEtape } from './cascade';
 import { lignesDuStatut, reactionAuStatutActive } from './combatEffects';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
-import { deEnSilence, dieStep, idDansLaSequence, monoStep, openChoice, openSequence, ouiOuNon } from './rollSeam';
+import { deEnSilence, dieStep, idDansLaSequence, monoStep, openChoice, openSequence } from './rollSeam';
+import { offreDesOptions, optionPrise, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
 import { jetSansPorteur } from './testSansFenetre';
 import {
@@ -429,18 +430,19 @@ function offrirLePrix(get: Get, set: Set, la: FaceAUneVoix): void {
   const s = get();
   const { lieu, g, deliberation, issue, heros, voix } = la;
   const prix = garanti(prixDeLaVoix(s, la), voix, 'prix de la voix');
-  const [oui, non] = ouiOuNon(formatMoney(prix.montant));
+  const [accepter, decliner] = ouiOuNon(undefined);
+  const { options: [oui, non], optionsDuChoix } = offreDesOptions([{ option: accepter, prix }, { option: decliner }], s.catalogue);
   const refus = refusDuPrix(s, prix);
   openChoice(get, set, {
     title: dataLabel(g.label), purpose: 'test', id: idDansLaSequence(get, `voix-a-vendre-${lieu}-${voix}`, 'test'), kind: 'voix-a-vendre', actorId: heros.id, label: t('ville.potDeVin.verser', { voix: nomDeLaVoix(g, voix) }),
-    options: [{ ...oui, ...(refus ? { refus } : {}) }, non], defaultChoice: 'non', meta: { lieu, deliberation, voix, decision: issue, ...metaDuPrix(prix) },
+    options: [{ ...oui, ...(refus ? { refus } : {}) }, non], defaultChoice: 'non', meta: { lieu, deliberation, voix, decision: issue, optionsDuChoix },
   });
 }
 
 /** Le pot-de-vin offert à une voix : versé, elle soutient l'issue. LDB 09 l.541 */
 function acheterLaVoix(get: Get, set: Set, step: CascadeStep): void {
   const la = persuasionDe(get, step);
-  const prix = step.chosen === 'oui' ? prixDeLEtape(get(), step.meta, step.actorId) : undefined;
+  const prix = prixDeLEtape(get(), optionPrise(step), step.actorId);
   if (!la || !prix) return;
   const refus = payerLePrix(get, set, prix, { libelle: t('ville.potDeVin.source') });
   if (refus) return void refuserGeste(get, set, refus);

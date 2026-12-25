@@ -164,7 +164,7 @@ describe('les zones qui durent telles que le groupe les voit (#3834, #3950)', ()
     poser([
       { label: 'Mur', tiles: cases, rounds: 3, source: { kind: 'sort', id: sort.id } },
       { label: 'Fumée', tiles: cases, rounds: 2, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } },
-      { label: 'Piège', tiles: cases, rounds: 1, permanent: true, perRound: [] },
+      { label: 'Piège', tiles: cases, rounds: 1, permanent: true },
       { label: 'Fumée', tiles: cases, rounds: 2, rendu: { id: 'souffle-de-fumee' } },
     ]);
     const [feu, fumee, seconde] = vues();

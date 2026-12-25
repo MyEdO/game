@@ -8,16 +8,15 @@ import {
   coeurDeLaPartie,
   formatMoney,
   fromBrass,
-  humanizeRefus,
   libelleDeDifficulte,
   type Catalogue,
   type IconId,
   type Jeu,
 } from '../noyau/index';
 import { compteEnLettres, enTete, pluriel, t } from '../i18n';
-import { avecIcone, page, type TenueAuCommerce } from './commerce';
+import { avecIcone, page, voiesDuNoyau, type TenueAuCommerce, type Voie } from './commerce';
 import type { ZonesDeLEcran } from './ecran';
-import { boutonDuNoyau, choix, entite, jauge, ligne, puce, type Bouton, type Element, type Entite } from './elements';
+import { entite, jauge, ligne, puce, type Element, type Entite } from './elements';
 import { quitterLeLieu, sansArticle, sousDuLieu } from './lieuTenu';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
@@ -25,9 +24,6 @@ type EnVue = NonNullable<ReturnType<typeof captifsEnVue>>;
 type Gardes = NonNullable<EnVue['gardes']>;
 type Siens = NonNullable<EnVue['siens']>;
 type Vu = Gardes['vu'];
-type Fermable = Gardes['sorts']['liberation'];
-/** Une voie : ce que l'on fait, son dessin, ce qu'elle demande, ce qu'elle rapporte, et ce qui la ferme s'il se dit autrement que son refus. */
-interface Voie { id: string; nom: string; dessin: IconId; geste: Fermable; exige: string; prix: string; aide?: string; ferme?: string }
 
 /** Les services de l'écran des prisonniers, leur dessin. */
 const SERVICES = { captifs: 'interface/verrou', siens: 'scenario/piege' } as const satisfies Record<string, IconId>;
@@ -49,14 +45,7 @@ export function zonesDesPrisonniers(etat: Partie, { choisi, service }: TenueAuCo
   if (!vue) return null;
   const cat = catalogueDu(etat);
   const { lieu, gardes, siens } = vue;
-  /** Les voies `voies`, la première que rien ne ferme mise en avant. */
-  const voies = (libelle: string, liste: readonly Voie[]) => {
-    const premiere = liste.find((v) => v.geste.refus === null && v.ferme === undefined);
-    return choix('voies', libelle, liste.map((v): Bouton => {
-      const refus = v.ferme ?? (v.geste.refus && humanizeRefus(v.geste.refus, cat));
-      return { ...boutonDuNoyau(v.id, { ...v.geste, libelle: v.nom }, cat), refus, presse: v === premiere, dessin: v.dessin, exige: refus ?? v.exige, prix: v.prix, detail: v.aide ?? v.exige };
-    }));
-  };
+  const voies: Voies = (libelle, liste) => voiesDuNoyau(libelle, liste, cat);
   const services: Partial<Record<keyof typeof SERVICES, Pick<Entite, 'elements' | 'page'>>> = {
     ...(gardes ? { captifs: lesPrisonniers(lieu.nom, gardes, voies) } : {}), ...(siens ? { siens: lesSiens(lieu.nom, siens, voies, (d) => libelleDeDifficulte(d, coeurDeLaPartie(cat))) } : {}),
   };

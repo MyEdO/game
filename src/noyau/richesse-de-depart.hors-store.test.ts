@@ -20,7 +20,7 @@ const RICHESSE: Money = { gold: 3, silver: 7, brass: 5 };
 const ENTREES = { graine: 1, regles: {}, cadence: 'manuel' as const, desFixes: false };
 
 function bande(richesse: Money | null) {
-  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, tientUneReserve: true, richesseDeDepartDeCompagnie: richesse } });
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, richesseDeDepartDeCompagnie: richesse } });
   return { banc, ...deuxCompagnies(banc.getState) };
 }
 
@@ -65,7 +65,7 @@ describe('la richesse de départ d’une compagnie', () => {
   it('le versement revient de la sauvegarde : la compagnie rouverte ne la verse plus', () => {
     const { banc, bande: groupe } = bande(RICHESSE);
     banc.getState().recruterLeHeros(engage('a'));
-    const jeu = { id: 'jeu-a-richesse-de-depart', tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: RICHESSE, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
+    const jeu = { id: 'jeu-a-richesse-de-depart', tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: RICHESSE, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } };
     const { partie } = rouvrirParLeJeu(jeu, snapshotSave(banc.getState(), '2026-12-02T00:00:00Z'), ENTREES);
     try {
       expect(versee(partie.etat(), groupe)).toBe(true);

@@ -76,7 +76,7 @@ const direction = (a: Point, b: Point): Point => {
   const l = distance(a, b);
   return { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
 };
-const cotesDe = (contour: readonly Point[]) => contour.map((a, i) => ({ a, b: contour[(i + 1) % contour.length] }));
+export const cotesDe = (contour: readonly Point[]) => contour.map((a, i) => ({ a, b: contour[(i + 1) % contour.length] }));
 const aBord = (p: Point, contour: readonly Point[], marge = TOLERANCE_M) =>
   cotesDe(contour).some(({ a, b }) => carreDeLaDistanceAuSegment(p, a, b) <= marge ** 2);
 /** Le rectangle de demi-largeur `r` autour de l'axe `a`–`b`. */

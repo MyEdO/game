@@ -3,6 +3,7 @@
  * réserves de départ, écrits sur sa Possession de nature `bete`. ADE3 68 l.5-41 ; VDM 13 l.401-440 ; #7465
  */
 import { CHAR_LABELS, type Combatant, type SkillInstance } from './types';
+import { ecrireLesGrimoires } from './grimoire';
 import { designateSlot, parseRefKey, refKey, skillSlots, talentSlotsUpTo } from './careerSlots';
 import {
   augmenterLaCompetence, poolDuJoker, rollCharacteristics, skillCharacteristicById, speciesSkillDefaults, variationDEspece,
@@ -317,11 +318,13 @@ export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, des: Sou
   const dotees = doterLePorteur(resoudreLesDotations(fiche.trappings.filter(estDotationDObjet), (de, ref) => totalDuDe(de, flux(de, trappingRefLabel(ref, cat)))), uidNeuf, contexte, undefined, cat).items
     .filter((i) => !espece.armesDeNaissance || (i.kind !== 'melee' && i.kind !== 'distance'));
   const armes = (choix.armes ?? []).map((id) => garanti(itemFromTrappingById(id, uidNeuf, undefined, contexte, cat), id, 'arme de naissance'));
+  const recus = [...dotees, ...armes].map((i) => ({ ...i, possessionDeDepart: bete.uid }));
+  ecrireLesGrimoires({ ...porteur, items: recus }, cat);
   const valeurs = Object.entries(bete.valeursDesTraitsAppris ?? {}).filter(([id]) => !entreeDe('traits', id, cat)?.bonusDeCaracteristiqueAppris);
   const { valeursDesTraitsAppris: _tirage, ...reste } = bete;
   return {
     ...reste,
-    items: [...bete.items, ...[...dotees, ...armes].map((i) => ({ ...i, possessionDeDepart: bete.uid }))],
+    items: [...bete.items, ...recus],
     charsRolled,
     ...(valeurs.length ? { valeursDesTraitsAppris: Object.fromEntries(valeurs) } : {}),
     corps: { ...corps, ...(careerSlotChoices ? { careerSlotChoices } : {}), fortune: fortuneMax(porteur, cat), resolve: resolveMax(porteur, cat) },

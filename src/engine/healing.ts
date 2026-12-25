@@ -538,6 +538,31 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
   return !!c.tookCriticalThisFight && !c.woundDressed;
 }
 
+/** Ouvre le soin de Blessures de `target` : le jet de la rencontre est pris, la plaie pansée si le soin panse. */
+function ouvrirLeSoin(target: Combatant, bandages: boolean, success: boolean, cat: Catalogue): Applique {
+  // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
+  // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
+  target.soinRencontreUtilise = true;
+  const log: Applique = [];
+  if (bandages || success) log.push(...panserLaPlaie(target));
+  // CRB 042 l.57 et 100 l.44. Le Bandage s’ajoute aux seuls PB effectifs, avant le contrôle du réveil.
+  if (bandages && regimeDesBlessures(cat).regime === 'crb') {
+    for (const etat of actesDeSoin(cat)) {
+      if (!estActeDuCorps(etat) && retraitParSoins(etat, cat)?.bandage && pionsRetirables(target, etat, false, cat) > 0) log.push(...retirerLEtat(target, etat, 1, cat));
+    }
+  }
+  return log;
+}
+
+/** Le soin de Blessures réussi, sans aucun dé : la part de `resolveWoundsHeal` qu'un succès joue. */
+export function reussirLeSoin(target: Combatant, intBonus: number, sl: number, p: ParametresDeSoin, cat: Catalogue): { log: Applique; healed: number } {
+  const log = ouvrirLeSoin(target, p.bandages, true, cat);
+  const delta = healWoundsDelta(intBonus, sl, true, p.test);
+  const healed = applyHealWounds(target, delta > 0 ? delta + (p.enPlus ?? 0) : delta, log, {}, cat);
+  if (p.test === 'guerison' && p.bandages && plaieAPanser(target)) target.woundDressed = true;
+  return { log, healed };
+}
+
 /** SOURCE UNIQUE de l'application d'un soin de Blessures (mode `blessures`) : delta BI+DR appliqué (mutation).
  *  Guérison (LDB 09 l.260) : réussie sous Bandages, la Blessure Critique de la rencontre est pansée (`plaieAPanser`).
  *  L'échec suit la règle de tout acte (`resolveSoinDEtat`).
@@ -546,24 +571,9 @@ export function resolveWoundsHeal(
   target: Combatant, intBonus: number, sl: number, success: boolean, ouvrir: OuvreurDeTemps, jour: number, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), deMaladresse?: number,
   perdre?: HealWoundsOptions['perdre'],
 ): { log: EntreeDuJournal[]; healed: number } {
-  // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
-  // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
-  target.soinRencontreUtilise = true;
-  const crb = regimeDesBlessures(cat).regime === 'crb';
-  const log: Applique = p.bandages || success ? panserLaPlaie(target) : [];
-  // CRB 042 l.57 et 100 l.44. Le Bandage s’ajoute aux seuls PB effectifs, avant le contrôle du réveil.
-  if (p.bandages && crb) {
-    for (const etat of actesDeSoin(cat)) {
-      if (!estActeDuCorps(etat) && retraitParSoins(etat, cat)?.bandage && pionsRetirables(target, etat, false, cat) > 0) log.push(...retirerLEtat(target, etat, 1, cat));
-    }
-  }
-  if (!success) {
-    const avant = target.wounds.current;
-    log.push(...resolveSoinDEtat(target, 'blessures', sl, false, p, cat, intBonus, ouvrir, jour, deMaladresse, perdre));
-    return { log, healed: target.wounds.current - avant };
-  }
-  const delta = healWoundsDelta(intBonus, sl, true, p.test);
-  const healed = applyHealWounds(target, delta > 0 ? delta + (p.enPlus ?? 0) : delta, log, {}, cat);
-  if (p.test === 'guerison' && p.bandages && plaieAPanser(target)) target.woundDressed = true;
-  return { log, healed };
+  if (success) return reussirLeSoin(target, intBonus, sl, p, cat);
+  const log = ouvrirLeSoin(target, p.bandages, false, cat);
+  const avant = target.wounds.current;
+  log.push(...resolveSoinDEtat(target, 'blessures', sl, false, p, cat, intBonus, ouvrir, jour, deMaladresse, perdre));
+  return { log, healed: target.wounds.current - avant };
 }

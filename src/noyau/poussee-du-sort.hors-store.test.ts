@@ -26,7 +26,7 @@ const sortQuiPousse = (id: string, push: Record<string, unknown>, missile = fals
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'push', meters: BFM, ...push }] } as Effet },
 });
 
-const REPOUSSE = sortQuiPousse('repousse-de-test', { perSL: { every: 2, metersFormula: BFM, de: 'option' }, impact: { degats: 'distance' } });
+const REPOUSSE = sortQuiPousse('repousse-de-test', { perSL: { every: 2, formule: BFM, de: 'option' }, impact: { degats: 'distance' } });
 const PROJETTE = sortQuiPousse('projette-de-test', { direction: 'auChoix' }, true);
 const BOUSCULE = sortQuiPousse('bouscule-de-test', { impact: { degats: 7, personnages: true } });
 

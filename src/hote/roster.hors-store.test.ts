@@ -230,7 +230,7 @@ describe('engager un brouillon de création (#3059)', () => {
   it('un héros édité se refuse comme doublon depuis son entrée de roster, au groupe comme en réserve, au recrutement comme au remplacement (#6079)', () => {
     const s = stockageEnMemoire();
     const [a, b] = [membre(1), membre(2)];
-    const banc = ouvrirLeBanc({ etat: { party: [a, b], tientUneReserve: true } });
+    const banc = ouvrirLeBanc({ etat: { party: [a, b] } });
     expect(engagerSurLeJeu(r(s), banc.getState(), brouillonComplet('Alda'), rosterDeTest('alda'), a.id)).toBeNull();
     const [entree] = chargerLeRoster(r(s), CAT);
     const recrue = { brouillon: entree.draft, id: entree.hero.id };

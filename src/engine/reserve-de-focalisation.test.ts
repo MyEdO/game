@@ -121,7 +121,7 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
   it('rejeu Chance et probabilité relisent le NI réduit', () => {
     const c = wiz({ spell: PETIT.id, dr: 3 });
     const cur: CastResult = evaluateCasting(c, GRAND, jet(4), undefined, {}, undefined, VDM);
-    expect(rederiveCastSL(c, c, GRAND, cur, false, 1, {}, VDM).cast).toBe(true);
+    expect(rederiveCastSL(c, c, GRAND, cur, false, 1, {}, {}, VDM).cast).toBe(true);
     expect(castLandProbability(c, GRAND, { env: {} }, VDM)).toBeGreaterThan(castLandProbability(wiz(), GRAND, { env: {} }, VDM));
   });
 
@@ -207,7 +207,7 @@ describe('NI d’un Rituel : grimoire ×4, puis moitié en Activité (VDM 02 l.3
   const ETEINTE = avecRituels(false);
   const mage = (domaine: string, focus?: Combatant['focus'], plus: Partial<Combatant> = {}): Combatant =>
     ({ ...wiz(focus, {}), talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }], spells: [RITUEL.id, RITUEL_REDUIT.id], ...plus });
-  const auGrimoire = { spells: [], items: [{ uid: 'g', label: 'Grimoire', kind: 'item', capabilities: { isGrimoire: true } }] } as unknown as Partial<Combatant>;
+  const auGrimoire = { spells: [], items: [{ uid: 'g', label: 'Grimoire', kind: 'item', capabilities: { isGrimoire: true }, sortsEcrits: [RITUEL.id, RITUEL_REDUIT.id] }] } as unknown as Partial<Combatant>;
 
   it('la moitié s’arrondit au supérieur, sur la valeur réduite du Domaine', () => {
     expect(niSansFocalisation(RITUEL, mage(DOMAINE_A.id), {}, ETEINTE, ACTIVITE)).toBe(18);
@@ -265,6 +265,7 @@ describe('bâton enchanté tenu : −1 au NI (VDM 12 l.48)', () => {
     const cat = catalogueDuProcessus();
     const cauteriser = entreeDe('spells', 'cauteriser', cat)!;
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier-5e', careerLevel: 3, label: 'x', seed: 17 });
+    c.spells = [cauteriser.id];
     const [baton, ...autres] = c.items!.filter((i) => i.trappingId === 'baton-enchante');
     expect([autres.length, baton.spec, arcaneDomainOf(c)]).toEqual([0, 'feu', 'feu']);
     expect(castingNumberOf(cauteriser, {}, [], c), 'au sac').toBe(4);

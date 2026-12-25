@@ -10,11 +10,14 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { mountUp } from './mount';
+import { applyZoneCrossings } from './combatPlacement';
 import { attackPlan, previewAttack, firedWeapon, resolveAttack } from './combatFlow';
 import { distanceDeContact } from './monde/footprint';
 import { testScene } from '../scenes/test-fixture';
+import type { BattleZone } from './monde/zones';
 import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
@@ -67,5 +70,32 @@ describe('portée de mêlée d’un cavalier = empreinte de la monture', () => {
     const r = resolveAttack(() => banc.getState(), hero, foe, firedWeapon(findTrappingById, banc.getState().scene, hero, foe, undefined, banc.getState().battle?.combatants), undefined, true);
     expect(r).not.toBeNull();
     expect(r!.res).toBeTruthy();
+  });
+});
+
+describe('traversée d’une zone par un couple monté = empreinte de la monture (LDB 14 l.179 ; LDB 48 l.286, l.749)', () => {
+  const onCross = [{ op: 'wounds' as const, amount: 5, ignoreTB: true, ignoreAP: true }];
+  /** Le couple va de (11,9) à (12,9) ; seule la croupe de la monture passe par la rangée 10. */
+  function traverser(rangee: number, zone: Partial<BattleZone>) {
+    const { hero, mount } = setup();
+    for (const c of [hero, mount]) c.wounds = blessuresDeBase(30, 30, c);
+    banc.getState().battle!.zones = [{ label: 'Mur de feu', tiles: [{ x: 13, y: rangee }], rounds: 3, source: { kind: 'sort', id: 'mur-de-feu' }, onCross, ...zone }];
+    applyZoneCrossings(banc.getState, banc.setState, hero, [{ x: 12, y: 9 }]);
+    return [hero, mount].map((c) => c.wounds.max - c.wounds.current);
+  }
+
+  it('le mur que seule la monture touche brûle le cavalier et sa monture ; hors d’elle, personne', () => {
+    expect([traverser(10, {}), traverser(11, {})]).toEqual([[5, 5], [0, 0]]);
+  });
+
+  it('la zone à Test que seule la monture touche se teste pour chacun', () => {
+    const testes = (rangee: number) => {
+      traverser(rangee, { crossTest: { characteristic: 'agilite', difficulty: 'difficile' } });
+      const { battle, pendingCascade } = banc.getState();
+      const etapes = pendingCascade?.participants.filter((e) => e.kind === 'testDeclenche').map((e) => e.actorId) ?? [];
+      return [...etapes, ...battle!.log.filter((l) => l.entree.sorte === 'jet').map((l) => l.actorId)];
+    };
+    expect(testes(11)).toEqual([]);
+    expect(testes(10)).toEqual([setup().hero.id, 'mount-1']);
   });
 });

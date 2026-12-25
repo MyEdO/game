@@ -5,14 +5,15 @@ import { cadre, plaque, poserLesTextures } from '../../../hotes/kit/kit.ts';
 import { glose } from '../../../hotes/kit/textes.ts';
 
 /** Une page du site : son dossier, sous lequel elle se publie, le script qui la construit sous `dist/<dossier>/` (chemin
- *  relatif au dépôt), son titre et sa ligne d'accueil. */
-export interface PageDuSite { readonly dossier: string; readonly construire: string; readonly titre: string; readonly glose: string }
+ *  relatif au dépôt ; absent : le script de la page dont le dossier contient le sien), son titre et sa ligne d'accueil. */
+export interface PageDuSite { readonly dossier: string; readonly construire?: string; readonly titre: string; readonly glose: string }
 
 /** Les pages du site, dans l'ordre de l'accueil : chaque projet qui construit une page, puis le guide des règles, la planche
  *  du kit, la galerie des pions et les plateaux de combat des projets. */
 export const PAGES: readonly PageDuSite[] = [
   { dossier: 'malepierre', construire: 'projets/malepierre/construire.mjs', titre: 'Malepierre', glose: 'Une bande dans les ruines : recrutez, livrez bataille, rentrez au bourg.' },
-  { dossier: 'lustrie', construire: 'projets/lustrie/construire.mjs', titre: 'Lustrie', glose: 'Fondez une colonie, explorez les cités de la jungle et commercez avec les cinq ports de la côte.' },
+  { dossier: 'lustrie/skeggi', titre: 'Lustrie', glose: 'Montez votre compagnie à Skeggi, équipez-la, et partez en expédition dans la jungle jusqu’à Pahuax.' },
+  { dossier: 'lustrie', construire: 'projets/lustrie/construire.mjs', titre: 'Lustrie, la colonie', glose: 'Fondez une colonie, explorez les cités de la jungle et commercez avec les cinq ports de la côte.' },
   { dossier: 'roguelite', construire: 'projets/roguelite/construire.mjs', titre: 'Grisefosse', glose: 'Le hameau de Grisefosse : engagez une compagnie, explorez les ruines, rentrez soigner et équiper vos héros.' },
   { dossier: 'chroniques', construire: 'projets/chroniques/construire.mjs', titre: 'Chroniques du Reikland', glose: 'La carte illustrée du Reikland, et le tour de campagne qui s’y joue.' },
   { dossier: 'ubersreik', construire: 'projets/ubersreik/construire.mjs', titre: 'Ubersreik', glose: 'La ville d’Ubersreik, ses quartiers et ses puissances : le Guet, les gangs et les cultes s’y disputent la rue.' },

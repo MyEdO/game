@@ -37,7 +37,7 @@ const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat:
 const EXPLOSION = 'explosion-de-test';
 const BOMBE = { label: 'Bombe', type: 'distance', damage: { flat: 30 }, qualities: [{ id: EXPLOSION, value: 30 }] } as unknown as Weapon;
 /** Un sort sans effet : seul compte qu'il vise. */
-const SORT = { id: 'sort-de-test', label: 'Sort de test', cn: 0, range: 'Toucher', target: '1', duration: 'Instantanée', effects: [] } as unknown as SpellData;
+const SORT = { id: 'sort-de-test', label: 'Sort de test', cn: 0, range: 'Toucher', target: '1', duration: 'Instantanée', effects: { kind: 'sequence', etapes: [] } } as unknown as SpellData;
 /** La Mort subite d'Aux Armes : un figurant à 0 Blessure est hors de combat. AA 07 */
 const MORT_SUBITE: Composition['regles'] = { 'combat-aa-blessures': 'aa' };
 

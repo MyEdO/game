@@ -171,6 +171,8 @@ const doc = document(
     resultatChoisi: z.boolean().optional(),
     /** LDB 09 l.287 ; CRB 037 l.33 */
     peurInfligee: peurInfligeeSchema.optional(),
+    /** LDB 09 l.219 */
+    ciblesDetournees: z.literal(true).optional(),
     /** LDB 18 l.296 ; CRB 038 l.13 */
     momentDeLaRecuperation: enumNomme({ apresLeSommeil: 'Après une nuit de sommeil', finDuJour: 'À la fin de chaque jour' }).optional(),
     /** CRB 038 l.27 */
@@ -302,6 +304,7 @@ const doc = document(
     cibleEngageeExigee: { label: 'Cible engagée exigée', hint: 'Vrai : un attaquant Engagé ne frappe au Corps à corps qu’un de ses Engagés ; faux : toute cible à son Allonge' },
     resultatChoisi: { label: 'Résultat choisi', hint: 'Vrai : de corps à corps ou à bout portant, l’attaquant choisit le résultat de son jet contre une cible sans défense ; faux : le dé tiré réussit en Coup Critique, à toute portée' },
     peurInfligee: { label: 'Peur infligée', hint: 'L’Indice de la Peur que la règle fait subir, lu par le moteur' },
+    ciblesDetournees: { label: 'Cibles détournées', hint: 'Les cibles de l’action n’attaquent plus son auteur jusqu’à la fin du Round' },
     rechargeParTestEtendu: { label: 'Rechargement par Test étendu', hint: 'Vrai : recharger est un Test étendu de Projectiles vers l’Indice de Recharge, interrompu par une blessure ; faux : autant d’Actions que l’Indice, sans Test' },
     momentDeLaRecuperation: { label: 'Moment de la récupération', hint: 'Quand se joue le Test de récupération des Blessures, lu par le calendrier' },
     soinDesAnimauxParSoinAuxAnimaux: { label: 'Soin aux animaux pour soigner un animal', hint: 'Vrai : tout soin d’un animal remplace Guérison par Soin aux animaux ; faux : Guérison soigne l’animal, Soin aux animaux seulement pour les actes qui le nomment' },
