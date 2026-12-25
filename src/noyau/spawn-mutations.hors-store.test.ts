@@ -23,6 +23,7 @@ import { file as PAQUET_DE_TEST } from '../data/schemas/defs-scenes/paquet-de-te
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuBanc } from './banc.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const mutations = collectionDuCatalogue('mutations', cat);
@@ -85,8 +86,8 @@ describe('mutations au spawn — garde de propriété sur les statblocs livrés 
   });
 
   it('un Trait accordé par une mutation ne lève pas l’immunité psy d’un Fabriqué ni d’une Nuée (LDB 85 l.142, l.253)', () => {
-    const golem = statblockToCombatant({ label: 'Golem', char: {}, traits: [{ id: 'fabrique' }, { id: 'mutation', arg: 'cretin' }] } as CustomStatblock, 'golem', ORIGINE, undefined, undefined, cat);
-    const nuee = statblockToCombatant({ label: 'Nuée', char: {}, traits: [{ id: 'nuee' }, { id: 'mutation', arg: 'chair-necrosee' }] } as CustomStatblock, 'nuee', ORIGINE, undefined, undefined, cat);
+    const golem = statblockToCombatant({ label: 'Golem', char: {}, traits: [{ id: 'fabrique' }, { id: 'mutation', arg: 'cretin' }] } as CustomStatblock, 'golem', sourceDeLaGraine, ORIGINE, undefined, undefined, cat);
+    const nuee = statblockToCombatant({ label: 'Nuée', char: {}, traits: [{ id: 'nuee' }, { id: 'mutation', arg: 'chair-necrosee' }] } as CustomStatblock, 'nuee', sourceDeLaGraine, ORIGINE, undefined, undefined, cat);
     expect(golem.traits?.some((t) => t.id === 'stupide')).toBe(true);
     expect(golem.psychImmune).toBe(true);
     expect(nuee.causesPeur).toBe(3);
@@ -105,7 +106,7 @@ describe('mutations au spawn — garde de propriété sur les statblocs livrés 
 
   it('Nuée : le delta de Blessures d’une mutation est celui d’une créature type, ×5 (LDB 85 l.253)', () => {
     const profil = { label: 'Rats', char: { force: 30, endurance: 35, 'force-mentale': 30 } };
-    const max = (traits: TraitList): number => statblockToCombatant({ ...profil, traits } as CustomStatblock, 'n', ORIGINE, undefined, undefined, cat).wounds.max;
+    const max = (traits: TraitList): number => statblockToCombatant({ ...profil, traits } as CustomStatblock, 'n', sourceDeLaGraine, ORIGINE, undefined, undefined, cat).wounds.max;
     const typeDelta = max([{ id: 'mutation', arg: 'corpulent' }]) - max([]);
     expect(typeDelta).toBeGreaterThan(0);
     expect(max([{ id: 'nuee' }, { id: 'mutation', arg: 'corpulent' }]) - max([{ id: 'nuee' }])).toBe(5 * typeDelta);
@@ -126,7 +127,7 @@ describe('porte de SCHÉMA : l’arg d’un trait à source FERMÉE résout dans
     const args = [...mutations.flatMap((m) => [m.id, m.label]), 'Cornes', ''];
     for (const traitId of SPAWN_TRAITS) for (const arg of args) {
       const parse = parserSousCatalogue(customStatblockSchema, statbloc([{ id: traitId, arg }]), cat);
-      if (parse.success) expect(() => statblockToCombatant(parse.data as CustomStatblock, 'x', ORIGINE, undefined, undefined, cat), `${traitId}(${arg})`).not.toThrow();
+      if (parse.success) expect(() => statblockToCombatant(parse.data as CustomStatblock, 'x', sourceDeLaGraine, ORIGINE, undefined, undefined, cat), `${traitId}(${arg})`).not.toThrow();
     }
   });
 });

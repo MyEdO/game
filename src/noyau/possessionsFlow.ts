@@ -28,6 +28,7 @@ import { actorIn, ecrireActeur, rencontreEngagee } from './monde/combatants';
 import { cocherLaDotation } from '../engine/casesDeCarriere';
 import type { CampaignVessel, Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
+import { ouvrirLaNaissanceDeLaBete } from './naissances';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
@@ -55,9 +56,16 @@ function genererLesDotations({ party, possessions, gameTime, catalogue }: EtatDe
   return { poser: (get, set) => { for (const p of dotees) ajouterLaPossession(get, set, p); } };
 }
 
-/** Ajoute `p` au registre sous un `uid` neuf (`forgerUnId`, #2907) et coche la dotation de carrière de son
- *  propriétaire (`cocherLaDotation`) ; renvoie l'uid. CRB 018 l.25 */
+/** Ajoute `p` au registre (`inscrireLaPossession`) ; une bête naît (`ouvrirLaNaissanceDeLaBete`). Renvoie l'uid. #7589 */
 export function ajouterLaPossession(get: Get, set: Set, p: PossessionInput): string {
+  const uid = inscrireLaPossession(get, set, p);
+  if (p.nature === 'bete') ouvrirLaNaissanceDeLaBete(get, set, uid);
+  return uid;
+}
+
+/** Inscrit `p` au registre sous un `uid` neuf (`forgerUnId`, #2907) et coche la dotation de carrière de son
+ *  propriétaire (`cocherLaDotation`), sans faire naître une bête : celle qui naît en Personnage. Renvoie l'uid. CRB 018 l.25 */
+export function inscrireLaPossession(get: Get, set: Set, p: PossessionInput): string {
   const etat = get();
   const uid = etat.forgerUnId('pos');
   const full = { ...p, uid } as Possession;

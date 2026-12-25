@@ -15,6 +15,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { CreatureData } from '../data';
+import { sourceDeLaGraine } from './rollSeam';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const maison = { maison: 'fixture' } as const;
@@ -119,7 +120,7 @@ const cat = catalogueDeTest({
 
 /** La valeur du combattant de test `o`, un héros sans fiche. */
 const valeur = (o: SurchargeDeCombattant = {}) => valeurDuCombattant(combattantDeTest(o), cat);
-const valeurDe = (porteur: PorteurDeFiche, extras?: Parameters<typeof spawnEnemy>[3]) => valeurDuCombattant(spawnEnemy(porteur, 'pnj', undefined, extras, cat), cat);
+const valeurDe = (porteur: PorteurDeFiche, extras?: Parameters<typeof spawnEnemy>[4]) => valeurDuCombattant(spawnEnemy(porteur, 'pnj', undefined, sourceDeLaGraine, extras, cat), cat);
 /** Le prix d'un Point de Blessure : le premier Talent (100 PX) par le Bonus d'Endurance de la référence (3). */
 const PAR_BLESSURE = 100 / 3;
 

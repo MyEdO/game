@@ -157,7 +157,7 @@ describe('les Rounds écoulés de la sœur gardée', () => {
     imposerLesD100(13);
     s().avancerLeTemps(TIME_COST.combatRound);
     expect(s().fichesDesPnj).toEqual([]);
-    s().entrerDansLaScene(sceneDeLaSoeur());
+    s().quitterLaScene(CHEZ_LA_SOEUR);
     expect(s().scene?.entities.map((e) => e.id)).toEqual([depart().id, 'brute']);
     expect(ficheDuPnjDeScene(s(), 'soeur', null)).toBeUndefined();
   });

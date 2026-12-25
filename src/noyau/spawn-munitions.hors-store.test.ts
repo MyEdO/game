@@ -9,6 +9,7 @@ import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { sourceDeLaGraine } from './rollSeam';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
@@ -28,7 +29,7 @@ describe('munition tirée d’un poste né de la scène (#2097)', () => {
   it('la scène garde son stock', () => {
     const { ent } = coqueArmee();
     const [munition, avant] = Object.entries(ent.postes![0].ammo!)[0];
-    const c = ficheDEntite(ent, presetPnjById);
+    const c = ficheDEntite(ent, presetPnjById, sourceDeLaGraine);
     c.mannedPoste = c.postes![0];
     consumeAmmo(c, c.postes![0].ammo![0], [], { libelle: fixtureText('Pièce') }, cat);
     expect(c.postes![0].ammo![0].qty).toBe(avant! - 1);
@@ -39,7 +40,7 @@ describe('munition tirée d’un poste né de la scène (#2097)', () => {
     const { scene, ent } = coqueArmee();
     geler(scene);
     expect(Object.isFrozen(ent.postes![0].ammo)).toBe(true);
-    const c = ficheDEntite(ent, presetPnjById);
+    const c = ficheDEntite(ent, presetPnjById, sourceDeLaGraine);
     c.mannedPoste = c.postes![0];
     expect(() => consumeAmmo(c, c.postes![0].ammo![0], [], { libelle: fixtureText('Pièce') }, cat)).not.toThrow();
   });

@@ -19,6 +19,7 @@ import { applyCast, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { draineEtapes } from './cascade.testkit';
 import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { spawnEnemy } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 
 const CAT = catalogueDuProcessus();
 const SCENE = { id: 's', label: 'Karak', dimensions: { w: 12, h: 12 }, layers: [{ z: 0, tiles: Array(144).fill('sol') }], entities: [], dialogues: [], triggers: [] } as never;
@@ -39,7 +40,7 @@ function combat(bete: Combatant): Combatant {
   get().ensemencerLeTirage(3);
   return relu(bete.id);
 }
-const nee = (ref: string) => Object.assign(spawnEnemy({ ref }, 'b', { x: 1, y: 1 }), { kind: 'ennemi' as const });
+const nee = (ref: string) => Object.assign(spawnEnemy({ ref }, 'b', { x: 1, y: 1 }, sourceDeLaGraine), { kind: 'ennemi' as const });
 const frapper = (bete: Combatant, cle: string) => {
   appliquerLaManoeuvreSurCible(get, banc.setState, { attackerId: bete.id, targetId: 'h', def: attaqueDeCle(bete.traits!, cle, CAT)!.def, margin: 12, indice: 2 });
   draineEtapes(get, 10);

@@ -121,7 +121,7 @@ import { avancerLaPiste } from './chasse';
 import { jouerLaRangee } from './rangeesDeTable';
 import { amenager } from './amenagements';
 import { jouerSurUnBien, livrerLeBien, modelesAAcquerir, nomDuModele } from './biensDEntreprise';
-import { choiceStep } from './rollSeam';
+import { choiceStep, sourceAuxFaces } from './rollSeam';
 import { pushStep } from './cascade';
 import type {
   CascadeStep,
@@ -376,7 +376,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return [];
   }
   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
-  if (estOpDeLExpert(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, connaitreUnExpert(get, set, o, id, ctx)));
+  if (estOpDeLExpert(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, { ...ctx, heros: () => [id] }, connaitreUnExpert(get, set, o, id, ctx)));
   if (estOpDesAmbitions(o)) return jouerLOpDesAmbitions(get, set, o, ctx.heros());
   if (estOpDeRangeeDeTable(o)) {
     const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.valeur);
@@ -781,22 +781,23 @@ function tirageAuLieu(get: Get, tableId: string, heroId: string, des: ContexteDu
 /** La table des experts d'un lieu. LDB 23 l.118-122 ; CRB 048 l.88-94 */
 const TABLE_DES_EXPERTS = 'experts' satisfies IdsParEspace['tables.json'];
 
-/** Le héros `heroId` connaît l'expert de l'op `o`, à la place du précédent : sa `personne`, nommée
- *  sur l'id du héros, la date de jeu et le nom du précédent (`expertNomme`), ou, sans
- *  elle, celui de la rangée tirée sur `TABLE_DES_EXPERTS` ; beau parleur sous `trompeur`. Rend les entrées du journal, ou le dé qui manque. LDB 23 l.118-126 ;
- *  CRB 048 l.88-90 ; LSS 41 l.85 */
+/** Le héros `heroId` connaît l'expert de l'op `o`, à la place du précédent : sa `personne`, nommée aux dés tombés
+ *  (`expertNomme`), ou, sans elle, celui de la rangée tirée sur `TABLE_DES_EXPERTS` ; beau parleur sous `trompeur`.
+ *  Rend les entrées du journal, ou le dé qui manque. LDB 23 l.118-126 ; CRB 048 l.88-90 ; LSS 41 l.85 ; #7589 */
 function connaitreUnExpert(get: Get, set: Set, o: Extract<GameOp, { op: 'expertTrouve' }>, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] | DemandeDe {
   const hero = membreParId(get(), heroId);
   if (!hero || hero.dead) return [];
   if (!o.personne) {
     const tirage = tirageAuLieu(get, TABLE_DES_EXPERTS, heroId, ctx.des, () => t('op.expertTrouve.de'));
     if ('cle' in tirage) return tirage;
-    const lignes = [...jouerLaRangee(get, set, tirage.rangee, [hero], 'chaqueHeros')];
-    if (o.trompeur) set(ecrireActeur(get(), heroId, (h) => (h.expertConnu && h.expertConnu !== hero.expertConnu ? { ...h, expertConnu: { ...h.expertConnu, trompeur: true } } : h)));
-    return lignes;
+    const ops = tirage.rangee.ops.map((x) => (o.trompeur && estOpDeLExpert(x) ? { ...x, trompeur: o.trompeur } : x));
+    return [...jouerLaRangee(get, set, { ...tirage.rangee, ops }, [hero], 'chaqueHeros')];
   }
   const cat = catalogueDu(get());
-  const expert = expertNomme(o.personne, `${heroId}:${get().gameTime}:${hero.expertConnu?.nom ?? ''}`, cat);
+  const { des, jets } = sourceAuxFaces(ctx.des ?? new Map());
+  const expert = expertNomme(o.personne, heroId, des, cat);
+  const du = jets().find((j) => !j.tombe);
+  if (du) return { cle: du.cle, spec: du.spec, libelle: du.libelle };
   set(ecrireActeur(get(), heroId, (h) => ({ ...h, expertConnu: { ...expert, ...(o.trompeur && { trompeur: o.trompeur }) } })));
   return [entreeDeDonnee({ category: 'careers', id: expert.carriere.id }, { nature: 'expert', nom: nomDe(hero), expert: expert.nom, metier: metierDeLaPersonne(expert, expert.sexe, cat) })];
 }

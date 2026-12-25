@@ -4,6 +4,7 @@ import { LOCALISATIONS_DE_COUP, type EffectSource } from './types';
 import { creatureToCombatant, porteurDuProfil, statblockToCombatant } from '../noyau/monde/spawn';
 import { findCreatureById } from '../data';
 import { armourPhysiqueAt } from './armourBypass';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 describe('parseStatEntry — parseur canonique des chaînes de statbloc', () => {
   const cases: [string, Partial<ReturnType<typeof parseStatEntry>>][] = [
@@ -95,26 +96,26 @@ describe('traitsDuPorteur / resoudreTrait — d’un Trait posé à l’instance
     expect(typeof nonTiree).toBe('function');
   });
   it('le spawn d’un statbloc pose les Traits résolus', () => {
-    const c = statblockToCombatant({ type: 'statblock', label: 'Fixture', char: {}, traits: [{ id: 'elite', ...provenance }] }, 'fixture', { x: 0, y: 0 });
+    const c = statblockToCombatant({ type: 'statblock', label: 'Fixture', char: {}, traits: [{ id: 'elite', ...provenance }] }, 'fixture', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c.traits).toEqual([{ id: 'elite' }]);
   });
   it('le spawn lit l’Indice formulé sur le profil du statbloc', () => {
     const sb = { type: 'statblock' as const, label: 'Fixture', char: { force: 35 }, traits: [{ id: 'arme', value: { sum: [{ bonusOf: 'force' as const }, 4] } }] };
-    expect(statblockToCombatant(sb, 'fixture', { x: 0, y: 0 }).traits).toEqual([expect.objectContaining({ id: 'arme', value: 7 })]);
+    expect(statblockToCombatant(sb, 'fixture', sourceDeLaGraine, { x: 0, y: 0 }).traits).toEqual([expect.objectContaining({ id: 'arme', value: 7 })]);
   });
   it('le spawn fixe la fourchette sur la graine du porteur, et l’Armure tirée vaut à toutes ses Localisations', () => {
     const sb = { type: 'statblock' as const, label: 'Fixture', char: {}, traits: [{ id: 'armure', plage: { min: 1, max: 3 } }] };
-    const c = statblockToCombatant(sb, 'fixture', { x: 0, y: 0 });
+    const c = statblockToCombatant(sb, 'fixture', sourceDeLaGraine, { x: 0, y: 0 });
     const tiree = c.traits!.find((t) => t.id === 'armure')!.value!;
     expect(tiree).toBeGreaterThanOrEqual(1);
     expect(tiree).toBeLessThanOrEqual(3);
-    expect(statblockToCombatant(sb, 'fixture', { x: 0, y: 0 }).traits).toEqual(c.traits);
+    expect(statblockToCombatant(sb, 'fixture', sourceDeLaGraine, { x: 0, y: 0 }).traits).toEqual(c.traits);
     expect(LOCALISATIONS_DE_COUP.map((loc) => armourPhysiqueAt(c, loc))).toEqual(Array(6).fill(tiree));
   });
   it('Sirène (ZI 13 l.31) : l’Armure 1-3 facultative choisie se tire au spawn, PA comprises', () => {
     const sirene = findCreatureById('sirene')!;
     const armure = sirene.optionals!.find((o) => !isOptionalNote(o) && o.id === 'armure')!;
-    const c = creatureToCombatant(sirene, 'sirene-fixture', { x: 0, y: 0 }, { optionals: [armure] });
+    const c = creatureToCombatant(sirene, 'sirene-fixture', sourceDeLaGraine, { x: 0, y: 0 }, { optionals: [armure] });
     const tiree = c.traits!.find((t) => t.id === 'armure')!.value!;
     expect([1, 2, 3]).toContain(tiree);
     expect(LOCALISATIONS_DE_COUP.map((loc) => armourPhysiqueAt(c, loc))).toEqual(Array(6).fill(tiree));

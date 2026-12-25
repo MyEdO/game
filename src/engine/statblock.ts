@@ -3,8 +3,9 @@
  * porte la dualité bestiaire|custom du spawn (`spawnEnemy`, `noyau/monde/spawn.ts`). Son type est la sortie de son schéma
  * (`customStatblockSchema`) ; `noyau/monde/scene.ts` le RE-EXPORTE pour ses consommateurs.
  */
-import { CHAR_KEYS, type Characteristics } from './types';
-import { makeRNG, hashSeed, type RNG } from './dice';
+import { CHAR_KEYS, CHAR_LABELS, type Characteristics } from './types';
+import type { DiceSpec, SourceDeDes } from './dice';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { MODELES_DE_PROGRESSION, type Coeur } from './modeleDeProgression';
 
@@ -32,17 +33,18 @@ export type CustomStatblock = import('zod').z.output<typeof import('../data/sche
 export const profilDuPorteur = (p: PorteurDeFiche | undefined, cat: Catalogue): import('../data').CreatureData | CustomStatblock | undefined =>
   p && (p.statblock ?? p.presetCreature ?? entreeDe('creatures', p.ref, cat));
 
-/** Les Caractéristiques `chars` tirées sous le cœur de la partie de `cat` (`variationAleatoire`), sur une graine dérivée
- *  de `id` : le même individu garde les siennes. Une Caractéristique inexistante, à 0, ne se tire pas ; un total négatif
- *  vaut 0 sous la règle `creation-plancher-des-caracteristiques`. LDB 77 l.108 ; CRB 102 l.19 ; MyEdO/game#5883 */
-export function randomizeChars(chars: Characteristics, id: string, cat: Catalogue): Characteristics {
-  const rng = makeRNG(hashSeed(`rand:${id}`));
+/** Les Caractéristiques `chars` tirées sous le cœur de la partie de `cat` (`variationAleatoire`) sur le flux `rand:<id>` de
+ *  `des`, un jet par Caractéristique : le même individu garde les siennes. Une Caractéristique inexistante, à 0, ne se tire
+ *  pas ; un total négatif vaut 0 sous la règle `creation-plancher-des-caracteristiques`. LDB 77 l.108 ; CRB 102 l.19 ;
+ *  MyEdO/game#5883 */
+export function randomizeChars(chars: Characteristics, id: string, des: SourceDeDes, cat: Catalogue): Characteristics {
+  const flux = des(`rand:${id}`);
   const out = { ...chars };
   const coeur = coeurDeLaPartie(cat);
   const plancher = regle('creation-plancher-des-caracteristiques', cat);
   for (const k of CHAR_KEYS) {
     if (out[k] === 0) continue;
-    const total = variationTiree(variationAleatoire(out[k], coeur), rng);
+    const total = variationTiree(variationAleatoire(out[k], coeur), (de) => flux(de, dataLabel(CHAR_LABELS[k])));
     out[k] = plancher ? Math.max(0, total) : total;
   }
   return out;
@@ -68,9 +70,7 @@ export function variationAleatoire(valeur: number, coeur: Coeur): VariationDeCar
   return valeur === 5 ? { des: 1, fixe: 0 } : { des: 0, fixe: valeur };
 }
 
-/** La Caractéristique de variation `v`, ses `des` d10 tirés sur `rng` un à un. */
-export function variationTiree(v: VariationDeCaracteristique, rng: RNG): number {
-  let total = v.fixe;
-  for (let i = 0; i < v.des; i++) total += rng.int(1, 10);
-  return total;
+/** La Caractéristique de variation `v`, ses `des` d10 rendus par `jet` en un seul total. */
+export function variationTiree(v: VariationDeCaracteristique, jet: (de: DiceSpec) => number): number {
+  return v.fixe + (v.des ? jet({ n: v.des, sides: 10 }) : 0);
 }

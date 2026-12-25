@@ -14,6 +14,7 @@ import { spawnEnemy, statblockToCombatant } from './monde/spawn';
 import { findTrappingById } from '../data/index';
 import { forceDuPorteur } from '../engine/characteristics';
 import { effectiveWeaponDamage } from '../engine/weaponDamage';
+import { sourceDeLaGraine } from './rollSeam';
 import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
 
 let banc: Banc;
@@ -116,6 +117,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     const { scene, battle } = banc.getState();
     const pieuvre = spawnEnemy(
       { ref: 'pieuvre-des-tourbieres' }, 'pieuvre', { x: 11, y: 10 },
+      sourceDeLaGraine,
       avecObjet ? { inventaire: { dague: true } } : undefined,
     );
     expect(pieuvre.items?.map((i) => i.trappingId) ?? []).toEqual(avecObjet ? ['dague'] : []);
@@ -142,7 +144,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     const double = statblockToCombatant({
       type: 'statblock', label: 'Deux Traits Tentacules', char: {},
       traits: [{ id: 'tentacules', count: 1, value: 6 }, { id: 'tentacules', count: 8, value: 9 }],
-    }, 'tentacules-doubles', { x: 11, y: 10 });
+    }, 'tentacules-doubles', sourceDeLaGraine, { x: 11, y: 10 });
     const rencontre = { ...battle!, combatants: [H, double] };
     double.freeAttacksThisTurn = { tentacules: 1 };
     const offres = availableAttacks(scene, double, rencontre).filter((o) => o.kind === 'tentacules');

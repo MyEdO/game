@@ -186,8 +186,8 @@ export function tirerLaFourchette(plage: Plage, graine: string): number {
   return makeRNG(hashSeed(`fourchette:${graine}`)).int(plage.min, plage.max);
 }
 
-/** La valeur d'une fourchette pour la graine d'une pose : `tirerLaFourchette`, ou un refus. */
-type Fourchette = (plage: Plage, graine: string) => number;
+/** La valeur d'une fourchette du Trait `trait` pour la graine d'une pose : `tirerLaFourchette`, un jet, ou un refus. */
+type Fourchette = (plage: Plage, graine: string, trait: string) => number;
 
 /** Le porteur des Traits que `traitsDuPorteur` résout : son id (graine des fourchettes) et la lecture de
  *  ses Indices formulés sur leur référent (`indiceSurLeProfil`, `engine/formule.ts`). */
@@ -205,7 +205,7 @@ function poserPour(poses: readonly TraitPose[], porteur: PorteurDeTraits, fourch
     const rang = rangs.get(pose.id) ?? 0;
     rangs.set(pose.id, rang + 1);
     const ici = `${graine}:${pose.id}#${rang}`;
-    const indice = plage ? fourchette(plage, ici) : value === undefined ? undefined : porteur.indice(value);
+    const indice = plage ? fourchette(plage, ici, pose.id) : value === undefined ? undefined : porteur.indice(value);
     return {
       ...pose,
       ...(indice === undefined ? {} : { value: indice }),

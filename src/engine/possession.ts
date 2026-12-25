@@ -6,7 +6,14 @@
  * discriminée par `nature` (§4.1 « pas de God-object » — arbitrage user 2026-07-19).
  */
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import type { Combatant, ItemInstance, Characteristics, NavalTraitRef, QualityInstance } from './types';
+import type {
+  Characteristics,
+  Combatant,
+  ItemInstance,
+  NavalTraitRef,
+  QualityInstance,
+} from './types';
+import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
 import { cargoTotalEnc } from './cargo';
 import { itemsEncumbrance } from './items';
@@ -59,7 +66,8 @@ export type Possession = PossessionCommon &
     | {
         nature: 'bete';
         ref: LivingRef;
-        charsRolled?: Characteristics; // LDB 77 l.108 — tiré UNE fois, seedé sur l'UID, FIGÉ
+        faces?: FacesDeNaissance; // LDB 77 l.108 ; #7589
+        charsRolled?: Characteristics; // née en Personnage (`naitreEnPersonnage`), ADE3 68 l.14-31
         appearanceSeed?: string;
         blessures?: number; // Blessures courantes, absentes = au maximum du profil (`projeterLaBete`) ; #4804
         corps?: CorpsDeLaBete; // #6143
@@ -77,7 +85,6 @@ export type Possession = PossessionCommon &
         // T3 (LDB 75 + AA 09, #453 prérequis)
         nature: 'serviteur';
         ref: LivingRef; // dont statblocs GÉNÉRÉS carrière+espèce (le générateur produit un CustomStatblock)
-        charsRolled?: Characteristics;
         appearanceSeed?: string;
         wounds?: { current: number; max: number };
       }

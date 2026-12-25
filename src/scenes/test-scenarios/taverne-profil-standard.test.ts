@@ -8,6 +8,7 @@ import { tavernGameValue, tavernNpcOffers } from '../../noyau/tavernFlow';
 import { validateScene } from '../../noyau/validateScene';
 import { presetDuNarratif } from '../../noyau/monde/resolveursDuNarratif';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
+import { sourceDeLaGraine } from '../../noyau/rollSeam';
 
 const CAT = catalogueDuBanc();
 const scenarioConstruit = scenario.construire(idsDeTest, CAT);
@@ -32,7 +33,7 @@ describe('scénario « Taverne — un PNJ à profil standard » (#1882)', () => 
     const jeu = findTavernGameById(ent.tavernGame!.id)!;
     expect(jeu.characteristic).toBe('force');
     expect(ent.creature?.id).toBe('humain');
-    expect(tavernGameValue(sceneNpc(scenarioConstruit.scene, PNJ, presetPnjById)!, jeu)).toBe(30);
+    expect(tavernGameValue(sceneNpc(scenarioConstruit.scene, PNJ, presetPnjById, sourceDeLaGraine)!, jeu)).toBe(30);
   });
 
   it('la scène passe la porte de validation sans erreur', () => {

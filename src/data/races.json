@@ -3620,6 +3620,12 @@
         "sides": 10,
         "plus": 145
       },
+      "deEnPlus": {
+        "gatedByRule": {
+          "id": "creation-taille-au-de-en-plus"
+        },
+        "face": 10
+      },
       "source": {
         "book": "livre-de-base",
         "page": 39,

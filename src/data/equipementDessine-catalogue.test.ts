@@ -25,6 +25,7 @@ import type { TraitList } from '../engine/statEntry';
 import { renderWeaponsFromTraits } from '../engine/creatureEquip';
 import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { objetDuNarratif } from '../noyau/monde/resolveursDuNarratif';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const porteur = (over: Partial<Combatant>): Combatant => ({ weapons: [], items: [], armour: emptyArmour(0), ...over }) as unknown as Combatant;
 const porte = (trappingId: string, apparence?: string): ItemInstance => ({ ...itemFromGive({ trappingId, ...(apparence ? { apparence: { id: apparence } } : {}) }, idsDeTest, undefined, undefined, undefined, catalogueDuProcessus()), equipped: true });
@@ -89,7 +90,7 @@ describe('apparences d’objets des porteurs sans instance (#2948)', () => {
     try {
       setDataset('creatures', originales.map(c => c.id === 'humain' ? { ...c, traits, appearance: { ...c.appearance, apparencesObjets: { 'arme-simple': { id: 'hache_naine' } } } } : c));
       expect(candidatsDe(armesDEntite(findTrappingById, 'humain', { enrolled: true }, catalogueDuProcessus()))).toEqual([['hache_naine', 'hache']]);
-      const ne = spawnEnemy({ ref: 'humain' }, 'humain-fige', { x: 0, y: 0 });
+      const ne = spawnEnemy({ ref: 'humain' }, 'humain-fige', { x: 0, y: 0 }, sourceDeLaGraine);
       expect(ne.weapons[0]).toMatchObject({ shape: { id: 'hache' }, apparence: 'hache_naine' });
       expect(candidatsDe(armesDEntite(findTrappingById, 'humain', { enrolled: true, apparencesObjets: { 'arme-simple': { id: 'epee_ebrechee' } } }, catalogueDuProcessus()))).toEqual([['epee_ebrechee', 'epee']]);
       setDataset('creatures', originales);
@@ -101,7 +102,7 @@ describe('apparences d’objets des porteurs sans instance (#2948)', () => {
   });
 
   it('le spawn décide la racine mécanique et les candidats de l’arme d’auteur avant le dessin', () => {
-    const c = spawnEnemy({ statblock: { type: 'statblock', label: 'Porteur de hache', char: { B: 10 } } }, 'hache-auteur', { x: 0, y: 0 }, {
+    const c = spawnEnemy({ statblock: { type: 'statblock', label: 'Porteur de hache', char: { B: 10 } } }, 'hache-auteur', { x: 0, y: 0 }, sourceDeLaGraine, {
       inventaire: { 'arme-simple': false }, appearance: { apparencesObjets: { 'arme-simple': { id: 'hache_naine' } } },
     });
     expect(c.weapons[0]).toMatchObject({ shape: { id: 'hache' }, apparence: 'hache_naine' });
@@ -208,6 +209,6 @@ describe('armes dessinées — armes rangées (#2948)', () => {
   });
 
   it('un statbloc sans set n’a aucune arme rangée', () => {
-    expect(armesDuCombattant(spawnEnemy({ presetCreature: findCreatureById('orc')!, presetId: 'orc' }, 'orc-3', { x: 0, y: 0 }), catalogueDuProcessus()).rangees).toEqual([]);
+    expect(armesDuCombattant(spawnEnemy({ presetCreature: findCreatureById('orc')!, presetId: 'orc' }, 'orc-3', { x: 0, y: 0 }, sourceDeLaGraine), catalogueDuProcessus()).rangees).toEqual([]);
   });
 });

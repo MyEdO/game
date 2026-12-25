@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import type { RNG } from '../engine/dice';
-import { pretire, pretires, richesseDuPretire, GROUPE_VITRINE, groupeVitrine } from './pregens';
+import { pretire, pretires, GROUPE_VITRINE, groupeVitrine } from './pregens';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
@@ -13,9 +12,6 @@ import { ficheDeHerosSchema } from './schemas/grammaire/ficheDeHeros';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const pregens = collectionDuCatalogue('pregens', cat);
-
-/** Un RNG qui rend toujours la borne basse (`'min'`) ou haute (`'max'`) du tirage demandé. */
-const borne = (cote: 'min' | 'max'): RNG => ({ int: (min, max) => (cote === 'min' ? min : max) });
 
 describe('prétirés officiels — fiches imprimées figées (#3884)', () => {
   it('la forme est la fiche de héros et son identité imprimée, EXACTEMENT', () => {
@@ -55,11 +51,5 @@ describe('prétirés officiels — fiches imprimées figées (#3884)', () => {
 
   it('aucune dotation texte n’imprime une quantité aux dés (elle est un `count.roll`, tiré à l’engagement)', () => {
     for (const d of pregens) for (const t of d.trappings) if ('text' in t) expect(t.text, d.id).not.toMatch(/\d+d\d+/);
-  });
-
-  it('`richesseDuPretire` tire la somme imprimée dans sa monnaie, bornes comprises', () => {
-    const d = { richesse: { monnaie: 'silver', count: { roll: { n: 3, sides: 10 } } } } as Parameters<typeof richesseDuPretire>[0];
-    expect(richesseDuPretire(d, borne('min'))).toEqual({ gold: 0, silver: 3, brass: 0 });
-    expect(richesseDuPretire(d, borne('max'))).toEqual({ gold: 0, silver: 30, brass: 0 });
   });
 });

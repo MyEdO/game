@@ -114,7 +114,14 @@ export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
-export { libelleDuTeste, opposedAttackerLabel, stepDetail, stepPrecision, surfaceDesEtapes } from './rollSeam';
+export {
+  opposedAttackerLabel,
+  sourceDeLaGraine,
+  stepDetail,
+  stepPrecision,
+  surfaceDesEtapes,
+  libelleDuTeste,
+} from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
   aubeApresNuits,
@@ -140,7 +147,6 @@ export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
 export {
   makeRNG,
-  tirerUn,
   type RNG,
   rollDice,
   roll,
@@ -478,7 +484,6 @@ export {
   capDuGroupe,
   casesDuGroupe,
   meneurDuMonde,
-  porteurOuQuIlSoit,
   porteurParId,
   actorIn,
   aAgiCeRound,
@@ -1022,6 +1027,7 @@ export {
   type CreatorDraft,
   type StepId,
 } from './creation/brouillon';
+export { auxDesDuPlan } from './creation/engagement';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 export { careersForSpecies, carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';

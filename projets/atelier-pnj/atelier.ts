@@ -111,6 +111,7 @@ import {
   BOURSE_TRAPPING_ID,
   type Money,
   type ObjetDAuteur, humanizeRefus,
+  sourceDeLaGraine,
 } from '../../src/noyau';
 
 export {
@@ -485,7 +486,7 @@ export const caracteristiqueDeLaCompetence = (id: string): CharKey => entreeDe('
 /** `ent` en statbloc copié du profil `profil` du bestiaire (`statblockDeLaCreature`), ses options gardées, le profil
  *  gardé pour l'espèce et la forme du corps, son `label` posé : le sien, sinon celui du profil. */
 export function auStatblocDuProfil(ent: SceneEntity, profil: string): SceneEntity {
-  const statblock = statblockDeLaCreature(entreeDe('creatures', profil, catalogue())!, ent.id);
+  const statblock = statblockDeLaCreature(entreeDe('creatures', profil, catalogue())!, ent.id, sourceDeLaGraine);
   return { ...sansCorps(ent), creature: { id: profil }, statblock, label: ent.label ?? statblock.label };
 }
 
@@ -723,12 +724,12 @@ const aLaGraine = (ent: SceneEntity, graine: number): SceneEntity => ({ ...ent, 
  *  de son espèce et de son sexe, sinon celui de sa fiche. MyEdO/game#5815 */
 export function nomTire(ent: SceneEntity, graine: number): string {
   const { label: _l, ...reste } = aLaGraine(ent, graine);
-  return nomDEntite(reste, () => undefined, catalogue()) ?? ent.id;
+  return nomDEntite(reste, () => undefined, sourceDeLaGraine, catalogue()) ?? ent.id;
 }
 
 /** `ent` au nom fixé : le sien, sinon celui que le noyau lui donne (`nomDEntite`), qui le suit dans Mes personnages et au
  *  combat. MyEdO/game#5815 */
-export const auNomFixe = (ent: SceneEntity): SceneEntity => (ent.label ? ent : nomme(ent, nomDEntite(ent, () => undefined, catalogue()) ?? ''));
+export const auNomFixe = (ent: SceneEntity): SceneEntity => (ent.label ? ent : nomme(ent, nomDEntite(ent, () => undefined, sourceDeLaGraine, catalogue()) ?? ''));
 
 /** `ent` du sexe `sexe` (`appearance.sex`), son nom retiré : celui qu'on lui tirera sera de ce sexe. MyEdO/game#5815 */
 export function duSexe(ent: SceneEntity, sexe: 'M' | 'F'): SceneEntity {

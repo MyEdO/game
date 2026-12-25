@@ -4,7 +4,7 @@ import {
   acheterUnPas,
   acheterUneArmure,
   ameliorer,
-  canalDAchat,
+  suivreLePlanDuHeros,
   competencesMontrees,
   objetDuHameau,
   offresDeCarriere,
@@ -18,12 +18,13 @@ import {
   type Heros,
 } from './index';
 import { partieNeuve } from './salles.testkit';
-import { equipementManquant, planDuNiveau, porterAuNiveau, progression, suivreLePlan, type EtapeDuPlan } from '../noyau';
+import { equipementManquant, planDuNiveau, porterAuNiveau, progression, type EtapeDuPlan } from '../noyau';
 import { memeSpecialisation, planDe, refCouvre } from '../../../../src/noyau';
 import { createHero } from '../../../../src/engine/character';
 import { buildAdvancementView, HORS_COMBAT, casesDuNiveau, type Combatant } from '../../../../src/noyau';
 import { alchimiste4eAvecMetiers, heros4e, jouerLesAchatsAuNoyau, recrue5e, verifierLePrixDuPlan } from './recrue5e.testkit';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
+import { sourceDeLaGraine } from '../noyau';
 
 /** Une recrue de `carriere` portée au niveau `niveau`, la salle d'armes bâtie par le jeu (`ameliorer`) jusqu'à
  *  enseigner le niveau 3. */
@@ -33,7 +34,7 @@ function recrueDe(carriere: string, niveau: number, xp: number): { e: PartieDuRo
   expect(ameliorer(e, 'salle')).toBeNull();
   expect(ameliorer(e, 'salle')).toBeNull();
   const h = recrue(e, PROFILS.find((p) => p.id === carriere)!);
-  Object.assign(h.c, porterAuNiveau(h.c, niveau, e.etat.forgerUnId));
+  Object.assign(h.c, porterAuNiveau(h.c, niveau, e.etat.forgerUnId, sourceDeLaGraine));
   h.c.xp = xp;
   return { e, h };
 }
@@ -50,13 +51,13 @@ function soldat4e(xp: number): { e: PartieDuRoguelite; h: Heros } {
 
 /** Le plan conseillé du héros sous la sélection du roguelite, lu au noyau. */
 const competencesTenues = (c: Combatant) => progression(c).conditions.find((x) => x.genre === 'competences')?.n;
-const planDuHeros = (e: PartieDuRoguelite, h: Heros) => planDuNiveau(h.c, selectionDuRoguelite(e, h));
+const planDuHeros = (e: PartieDuRoguelite, h: Heros) => planDuNiveau(h.c, sourceDeLaGraine, selectionDuRoguelite(e, h));
 const totalDe = (etapes: readonly EtapeDuPlan[]) => etapes.reduce((s, x) => s + x.cout, 0);
 /** Le coût des achats d'un suivi jusqu'à son premier passage de niveau compris (`suivreLePlan` recommence au niveau
  *  atteint). */
 const coutDuPremierNiveau = (achats: readonly EtapeDuPlan[]) => totalDe(achats.slice(0, achats.findIndex((a) => a.genre === 'niveau') + 1));
 /** Le plan du héros suivi par l'exécuteur du noyau, sur le canal d'achat du roguelite. */
-const suivre = (e: PartieDuRoguelite, h: Heros) => suivreLePlan(canalDAchat(e, h.c.id), h.c.id, selectionDuRoguelite(e, h));
+const suivre = (e: PartieDuRoguelite, h: Heros) => suivreLePlanDuHeros(e, h.c.id);
 
 const CC: CibleDuPas = { genre: 'carac', id: 'capacite-de-combat' };
 const augsCC = (h: Heros) => h.c.charAdvances?.['capacite-de-combat'] ?? 0;
@@ -122,7 +123,7 @@ describe('progression : plan conseillé', () => {
     expect(competencesTenues(c)).toBe(6);
     expect(metiers(c)).toEqual([{ spec: 'forgeron', points: 9 }, { spec: 'orfevre', points: 9 }]);
 
-    const plan = planDuNiveau(c, (a) => a.genre !== 'competence' || optionDuMetier(a.ref));
+    const plan = planDuNiveau(c, sourceDeLaGraine, (a) => a.genre !== 'competence' || optionDuMetier(a.ref));
     const achatsMetier = plan.filter((x) => x.genre === 'competence' && optionDuMetier(x.ref));
     expect(achatsMetier).toHaveLength(1);
     const premier = achatsMetier[0];
@@ -231,7 +232,7 @@ describe('progression : plan de carrière', () => {
     ameliorer(e, 'relais'); ameliorer(e, 'salle'); ameliorer(e, 'salle');
     const { id } = recrue(e, PROFILS[0]).c;
     e.heros(id)!.c.xp = 1e6;
-    suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!));
+    suivreLePlanDuHeros(e, id);
     expect(e.heros(id)!.c.careerLevel).toBe(3);
   });
 
@@ -242,7 +243,7 @@ describe('progression : plan de carrière', () => {
     const { id } = recrue(e, PROFILS.find((p) => p.id === 'soldat')!).c;
     e.heros(id)!.c.xp = 5000;
     const membre = () => e.heros(id)!;
-    const objetsPris = () => suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, membre())).achats.flatMap((a) => (a.genre === 'objet' ? [a.ref.id] : []));
+    const objetsPris = () => suivreLePlanDuHeros(e, id).achats.flatMap((a) => (a.genre === 'objet' ? [a.ref.id] : []));
     const porte = (ref: string) => {
       const objet = objetDuHameau(ref)!;
       const tenus = new Set((membre().c.loadouts ?? []).flatMap((l) => [l.main, l.secondaire]));
@@ -281,7 +282,7 @@ describe('progression : plan de carrière', () => {
     const { id } = recrue(e, PROFILS.find((p) => p.id === 'soldat')!).c;
     expect(acheterUneArmure(e, id, 'armure-moyenne')).toBeNull();
     expect(equipementManquant(e.heros(id)!.c)).toEqual([]);
-    expect(suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!)).achats.filter((a) => a.genre === 'objet')).toEqual([]);
+    expect(suivreLePlanDuHeros(e, id).achats.filter((a) => a.genre === 'objet')).toEqual([]);
   });
 
   /** Une recrue du profil `pid`, le hameau bâti au maximum, riche et pourvue de PX ; `objets` suit son plan et rend les
@@ -291,7 +292,7 @@ describe('progression : plan de carrière', () => {
     for (const b of ['relais', 'salle', 'forge', 'hospice'] as const) while (!ameliorer(e, b));
     const { id } = recrue(e, PROFILS.find((p) => p.id === pid)!).c;
     e.heros(id)!.c.xp = 1e6;
-    const objets = () => suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!)).achats.flatMap((a) => (a.genre === 'objet' ? [a.ref.id] : []));
+    const objets = () => suivreLePlanDuHeros(e, id).achats.flatMap((a) => (a.genre === 'objet' ? [a.ref.id] : []));
     return { e, id, objets };
   }
 
@@ -388,7 +389,7 @@ describe('progression 5e : le même code, au barème du héros', () => {
 
   it('porté au niveau 3 par `porterAuNiveau` : 10 puis 12 cases, chaque valeur sur un multiple de 5 points', () => {
     const { e, h } = recrue5e(0);
-    const c = porterAuNiveau(h.c, 3, e.etat.forgerUnId);
+    const c = porterAuNiveau(h.c, 3, e.etat.forgerUnId, sourceDeLaGraine);
     expect(c.careerLevel).toBe(3);
     expect([casesDuNiveau(c, c.career!, 1), casesDuNiveau(c, c.career!, 2)]).toEqual([10, 12]);
     expect(progression({ ...c, careerLevel: 2 }).complet).toBe(true);
@@ -401,6 +402,6 @@ describe('progression 5e : le même code, au barème du héros', () => {
     const cle = (t: { ref: { id: string; spec?: string } }) => `${t.ref.id}:${t.ref.spec ?? ''}`;
     const niveau1 = progression(h.c).talents.map(cle);
     expect(niveau1.length).toBeGreaterThan(0);
-    expect(progression(porterAuNiveau(h.c, 2, e.etat.forgerUnId)).talents.map(cle)).toEqual(expect.arrayContaining(niveau1));
+    expect(progression(porterAuNiveau(h.c, 2, e.etat.forgerUnId, sourceDeLaGraine)).talents.map(cle)).toEqual(expect.arrayContaining(niveau1));
   });
 });

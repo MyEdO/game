@@ -11,6 +11,7 @@ import { makeRNG } from '../engine/dice';
 import type { Weapon } from '../engine/types';
 import { firedWeapon } from './combatFlow';
 import { creatureToCombatant } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 
 const duCatalogue = (id: string): Weapon => weaponFromItem(itemFromTrappingById(id, idsDeTest)!);
 /** Une arme ordinaire qui porte la seule rune. */
@@ -20,7 +21,7 @@ const porteurDe = (arme: Weapon) => combattantDeTest({
   id: 'porteur', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [arme],
   skills: ['base', 'deux-mains'].map((spec) => ({ id: 'corps-a-corps', spec, characteristic: 'capacite-de-combat' as const, advances: 60 })),
 });
-const cible = (id: string) => creatureToCombatant(findCreatureById(id)!, 'cible', { x: 1, y: 0 });
+const cible = (id: string) => creatureToCombatant(findCreatureById(id)!, 'cible', sourceDeLaGraine, { x: 1, y: 0 });
 const contre = (arme: Weapon, id: string): Weapon => firedWeapon(findTrappingById, null, porteurDe(arme), cible(id), arme.uid);
 /** Les Dégâts du même jet (graine 6) sur la créature `id`, avec l'arme `arme` déjà liée. */
 const degats = (arme: Weapon, id: string): number => {

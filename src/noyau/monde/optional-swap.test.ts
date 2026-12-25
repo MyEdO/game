@@ -11,6 +11,7 @@ import { creatureToCombatant } from './spawn';
 import { hasTraitKey, optionalLabels } from '../../engine/traits/dispatch';
 import { isOptionalNote, type OptionalSwap } from '../../engine/statEntry';
 import { testValue } from '../../engine/skills';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const at = { x: 0, y: 0 };
 
@@ -39,13 +40,13 @@ describe('optionals composés — application au spawn (moteur)', () => {
   it('Grand Loup : la variante retire Bestial/Territorial, octroie +15 Soc et applique Taille (Grande)', () => {
     const c = findCreatureById('grand-loup')!;
     const swap = c.optionals.find((o): o is OptionalSwap => isOptionalNote(o) && o.note === 'swap')!;
-    const wolf = creatureToCombatant(c, 'w1', at, { optionals: [swap] });
+    const wolf = creatureToCombatant(c, 'w1', sourceDeLaGraine, at, { optionals: [swap] });
     expect(hasTraitKey(wolf.traits, 'bestial')).toBe(false);
     expect(hasTraitKey(wolf.traits, 'territorial')).toBe(false);
     expect(wolf.characteristics.sociabilite).toBe(15); // Soc « – » (0) + 15
     expect(wolf.size).toBe('grande');
     // Sans la variante : Bestial reste et Soc demeure inexistante (0).
-    const plain = creatureToCombatant(c, 'w0', at);
+    const plain = creatureToCombatant(c, 'w0', sourceDeLaGraine, at);
     expect(hasTraitKey(plain.traits, 'bestial')).toBe(true);
     expect(plain.characteristics.sociabilite).toBe(0);
   });
@@ -53,7 +54,7 @@ describe('optionals composés — application au spawn (moteur)', () => {
   it('Griffon : la variante retire Bestial et octroie +20 Soc (Taille inchangée)', () => {
     const c = findCreatureById('griffon-zoo-imperial')!;
     const swap = c.optionals.find((o): o is OptionalSwap => isOptionalNote(o) && o.note === 'swap')!;
-    const g = creatureToCombatant(c, 'g1', at, { optionals: [swap] });
+    const g = creatureToCombatant(c, 'g1', sourceDeLaGraine, at, { optionals: [swap] });
     expect(hasTraitKey(g.traits, 'bestial')).toBe(false);
     expect(g.characteristics.sociabilite).toBe(20); // Soc « – » (0) + 20
     expect(g.size).toBe('enorme'); // Trait Taille (Énorme) conservé
@@ -62,7 +63,7 @@ describe('optionals composés — application au spawn (moteur)', () => {
   it('Vouivre (ZI) : variante COMPOSITE — retire Bestial, Taille→Grande, +20 I/Int/Soc, B=42, Discrétion (Rurale) 65', () => {
     const c = findCreatureById('vouivre-zoo-imperial')!;
     const swap = c.optionals.find((o): o is OptionalSwap => isOptionalNote(o) && o.note === 'swap')!;
-    const v = creatureToCombatant(c, 'v1', at, { optionals: [swap] });
+    const v = creatureToCombatant(c, 'v1', sourceDeLaGraine, at, { optionals: [swap] });
     expect(hasTraitKey(v.traits, 'bestial')).toBe(false);
     expect(v.characteristics.initiative).toBe(35); // I 15 imprimé + 20
     expect(v.characteristics.intelligence).toBe(30); // Int 10 imprimé + 20
@@ -72,7 +73,7 @@ describe('optionals composés — application au spawn (moteur)', () => {
     expect(v.skills.some((s) => s.id === 'discretion' && s.spec === 'rurale')).toBe(true);
     expect(testValue(v, { skill: { id: 'discretion', spec: 'rurale' } })).toBe(65); // valeur de Test IMPRIMÉE (verbatim)
     // Sans la variante : Bestial reste, Taille (Énorme), B=84 (livre), pas de Discrétion.
-    const plain = creatureToCombatant(c, 'v0', at);
+    const plain = creatureToCombatant(c, 'v0', sourceDeLaGraine, at);
     expect(hasTraitKey(plain.traits, 'bestial')).toBe(true);
     expect(plain.size).toBe('enorme');
     expect(plain.wounds.max).toBe(84);
@@ -82,7 +83,7 @@ describe('optionals composés — application au spawn (moteur)', () => {
   it('Mutant : le joker « tous les traits » n’a AUCUN effet mécanique au spawn (indication picker)', () => {
     const c = findCreatureById('mutant')!;
     const wildcard = c.optionals.find(isOptionalNote)!;
-    const m = creatureToCombatant(c, 'm1', at, { optionals: [wildcard] });
+    const m = creatureToCombatant(c, 'm1', sourceDeLaGraine, at, { optionals: [wildcard] });
     expect((m.traits ?? []).length).toBe(c.traits.length); // aucune fusion, aucun retrait
   });
 });
