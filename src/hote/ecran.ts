@@ -40,9 +40,6 @@ import {
   objetDuNarratif,
   unitesDeLObjet,
   emplacementsRapides,
-  garnituresDe,
-  cleEntree,
-  RANGS_RAPIDES,
   etatDeLaBarre,
   batailleEnVue,
   intentionDeRenvoi,
@@ -179,7 +176,7 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne, enScore } from '../lib/avecSigne';
-import { deElide, estUneCle, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { deElide, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
@@ -224,6 +221,7 @@ import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import { apercuDuRenvoyable, sensDeLaDate, sensDuCalendrier } from './ficheDePnj';
 import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
+import { listesDeGarnitures, nomDePastille, viderLeRapide } from './rapides';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
@@ -2050,12 +2048,6 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
 /** Les parts de l'économie du tour montrées en emplacements fixes : les plaques de l'Action et le coin du tour. */
 const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);
 
-/** Le nom court de la pastille de l'offre par candidat d'action `id` : sa clé `ecran.offre.<id>`. */
-function nomDePastille(id: string): string {
-  const cle = `ecran.offre.${id}`;
-  return garanti(estUneCle(cle) ? t(cle) : null, id, 'nom court de l’offre');
-}
-
 /** La page du sort `id` sous le catalogue `cat`, ouverte par ce qui le lance (`voletDuTerme`) : la part de l'économie
  *  du tour `cout` qu'il prend d'abord, puis chaque fait que sa donnée porte ; son détail, montré au survol, en dit le
  *  nom puis une ligne « libellé : valeur » par fait de la page. */
@@ -2187,36 +2179,20 @@ function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }): (Bouto
 /** La garniture de l'emplacement rapide `id` (celui de sa case, `rapidesDuCombat`) d'une barre ouverte, que l'hôte ouvre sur
  *  lui : ce que la case tait (son refus, sinon son détail), le bouton qui la vide si elle est pleine, puis tout ce que
  *  l'actif peut y ranger (`garnituresDe`), les modèles d'abord, groupés par leur action, puis les actions par leur part de
- *  l'économie du tour ; pressé, ce qui l'occupe ; détaillé, ce qu'une autre case porte déjà ; refusé, ce qui ne se joue pas
- *  à cet instant, au bas de son groupe, et qui se range quand même. `null` hors de la barre ouverte. MyEdO/game#7778 */
+ *  l'économie du tour (`listesDeGarnitures`). `null` hors de la barre ouverte. MyEdO/game#7778 */
 export function garnitureDuRapide(etat: Jeu & { readonly catalogue?: Catalogue }, id: string): Entite | null {
   const barre = etatDeLaBarre(etat);
   const cases = rapidesDuCombat(etat);
   const k = cases.findIndex((e) => e.id === id);
   if (barre.forme !== 'ouverte' || k < 0) return null;
   const occupant = cases[k];
-  const cat = catalogueDu(etat);
-  const rang = RANGS_RAPIDES[k];
-  const rangs = emplacementsRapides(etat, barre.active).map((r) => r && cleEntree(r.entree));
-  const poser = (nom: string, libelle: string, garniture: string | null): Pick<Bouton, 'type' | 'id' | 'libelle' | 'jeu' | 'focus' | 'touche' | 'refus'> => ({
-    type: 'bouton', id: `${id}/${nom}`, libelle, jeu: { type: NOM_DE_VERBE.garnirLEmplacement, args: [barre.active.id, rang, garniture] }, focus: false, touche: null, refus: null,
-  });
-  const groupes = new Map<string, Choix>();
-  const [modeles, uniques] = [false, true].map((unique) => garnituresDe(etat, barre.active).filter((g) => (g.entree.cle === g.entree.actionId) === unique).sort((x, y) => Number(!!x.refus) - Number(!!y.refus)).map((g) => ({ ...g, unique })));
-  for (const { unique, ...g } of [...modeles, ...uniques]) {
-    const cle = unique ? `economie/${g.def.coutAction}` : g.def.id;
-    const groupe = groupes.get(cle) ?? { type: 'liste', id: `${id}/${cle}`, ton: 'neutre', libelle: unique ? t(`ecran.economie.${g.def.coutAction}`) : nomDePastille(g.def.id), focus: false, refus: null, valeurs: [] };
-    const autre = rangs.indexOf(g.id);
-    groupe.valeurs.push({ ...poser(g.id, g.label, g.id), presse: autre === k, detail: autre < 0 || autre === k ? null : t('ecran.rapide.echange', { n: autre + 1 }), refus: humanizeRefus(g.refus, cat), icone: g.def.icon });
-    groupes.set(cle, groupe);
-  }
   return {
     type: 'entite', id, ton: 'neutre', nom: t('ecran.rapide.titre', { n: k + 1 }),
     elements: [
       ...(occupant.type === 'bouton'
-        ? [ligne(`${id}/occupant`, [occupant.detail, occupant.refus].filter(Boolean).join('\n')), { ...poser('vider', t('ecran.rapide.vider'), null), presse: false, detail: null }]
+        ? [ligne(`${id}/occupant`, [occupant.detail, occupant.refus].filter(Boolean).join('\n')), viderLeRapide(barre.active, k, id)]
         : [ligne(`${id}/occupant`, t('ecran.rapide.changer'))]),
-      ...groupes.values(),
+      ...listesDeGarnitures(etat, barre.active, k, id),
     ],
   };
 }

@@ -184,6 +184,7 @@ const OUTILS = new Set([
   'quiJette',
   'railDesServices',
   'rangDeLEntite',
+  'rapidesDeLaFiche',
   'recitDeLaJournee',
   'recitDeLaScene',
   'reconnaitreLesGestes',

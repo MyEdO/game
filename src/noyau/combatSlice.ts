@@ -419,7 +419,7 @@ import {
 } from './monde/combatants';
 import { poserDansBarre } from './dispositionConsole';
 import { aSaBarre, garnituresDe } from './emplacementsRapides';
-import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
+import { effectifDeLaCompagnie, membreParId, placeDuHeros, type CampsDeLaRencontre } from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { etapesQuiAttendent, refusDeDepenserLaDetermination } from './determinationDuJet';
 import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier } from './monde/carrier';
@@ -2047,11 +2047,11 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    /** Range `garniture` dans l'emplacement rapide `rang` de l'actif `heroId`, ou le vide : ce que sa barre offre
-     *  (`garnituresDe`) et rien d'autre. MyEdO/game#7778 */
+    /** Range `garniture` dans l'emplacement rapide `rang` de `heroId`, l'actif du combat ou, hors combat, un héros placé
+     *  (`placeDuHeros`), ou le vide : ce qui s'y offre (`garnituresDe`) et rien d'autre. MyEdO/game#7778 */
     garnirLEmplacement: (heroId: string, rang: RangRapide, garniture: string | null) => {
       const s = get();
-      const hero = actorIn(s, heroId);
+      const hero = s.battle ? actorIn(s, heroId) : placeDuHeros(s, heroId)?.heros;
       if (!hero) return;
       const refus = s.battle && refusDuTourDe(s, heroId, { motif: 'horsDuTour', qui: nomDe(hero) });
       if (refus) return void refuserGesteDuSiege(get, set, refus);

@@ -465,7 +465,7 @@ const lesAttaques = (s: JeuDesDesignations) => {
 };
 const lesGarnitures = (s: JeuDesDesignations) => {
   const actif = s.battle && activeCombatant(s.battle);
-  const porteurs = s.battle ? (actif ? [actif] : []) : s.party;
+  const porteurs = s.battle ? (actif ? [actif] : []) : membresEtDetenusDuGroupe(s);
   return [...new Map(porteurs.flatMap((h) => garnituresDe(s, h)).map((g) => [g.id, g])).values()];
 };
 const lesRamassables = (s: JeuDesDesignations) => {
