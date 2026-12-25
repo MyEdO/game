@@ -70,7 +70,7 @@ poserLeDataset('stations', (l) => [...l.map((s) => (s.id === 'locomotion' ? { ..
   { id: 'vannes-de-test', type: 'stations', label: 'Vannes', desc: 'Fixture.', source: SOURCE, passive: [{ op: 'grantTrait', trait: { id: 'vannes-de-test' } }] },
 ] as never);
 poserLeDataset('vehicles', (l) => {
-  const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, reserve: _reserve, ...charrette } = l.find((v) => v.id === 'charrette')! as unknown as Record<string, unknown>;
+  const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, reserve: _reserve, choc: _choc, ...charrette } = l.find((v) => v.id === 'charrette')! as unknown as Record<string, unknown>;
   const place = (id: string, nombre: number, bord: string) => ({ station: { id }, nombre, bord: { id: bord } });
   const engin = (id: string, plus: object) => ({ ...charrette, id, label: id, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' }, bords: [{ id: 'dedans', places: 9, ferme: true }, { id: 'dessus', places: 3 }],
     stations: [place('locomotion', 1, 'dedans'), place('chaudiere', 1, 'dedans'), place('tir', 3, 'dedans'), place('vannes-de-test', 2, 'dedans'), place('trappe', 2, 'dessus')], ...plus });

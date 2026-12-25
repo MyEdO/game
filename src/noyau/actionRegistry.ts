@@ -96,7 +96,7 @@ import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
 import { refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
 import { activeCombatant, placingZoneOf, STANCE_BLOCK } from './combatFlow';
-import { placeAPrendre, stationsAPrendre, type StationAPrendre } from './stationABord';
+import { placeAPrendre, sautEnMarche, stationsAPrendre, type StationAPrendre } from './stationABord';
 import {
   corpsQuiPorte,
   mountablesNear,
@@ -127,7 +127,6 @@ import { servablePostes, posteDeLaBataille, crewPosteOf, shipOfCrew, stationTenu
 import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
 import { pushSlot } from './siegePush';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { difficultyText } from './difficultyText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -698,7 +697,7 @@ const manoeuvresSurSoiJouables = (ctx: ActionSelectorCtx, activation: ManeuverDe
  *  fonctions déjà écrites. */
 export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx) => unknown[]> = {
   'montures-adjacentes': ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active),
-  /** Les stations que l'actif peut demander, à bord ou au contact d'un véhicule de son camp (`stationsAPrendre`). */
+  /** Les stations que l'actif peut demander, à bord ou au contact d'un véhicule (`stationsAPrendre`). */
   'stations-a-prendre': (ctx) => stationsAPrendre(ctx.battle, ctx.scene, ctx.active, catalogueDuSelecteur(ctx)),
   'pieces-servables': (ctx) => servablePostes(ctx.scene, ctx.active, ctx.battle.combatants, catalogueDuSelecteur(ctx)).filter(({ poste }) => !poste.station),
   /** Celles qui nomment leur station. EW 16 l.17-31 */
@@ -982,14 +981,14 @@ export function offreArmee(etat: Pick<Jeu, 'battle' | 'localIntent'>, def: Actio
   return !!def.armed && !!b && b.action === def.mode && (!args.spellId || (b.selectedSpellId === args.spellId && b.selectedSupportUid === args.itemUid));
 }
 
-/** `acte`, dit avec le Test et la chute que coûte le véhicule en marche que son geste rejoint ou quitte. EDOC 07 l.326-330 */
+/** `acte`, dit avec le Test que coûte le bord que son geste rejoint ou quitte, et la chute de qui le manque. EDOC 07 l.326-330 ; EW 19 l.13 */
 function ditAvecSonSaut(acte: string, ctx: ActionCtx, def: ActionDef): string {
   const cat = catalogueDu(ctx), place = placeVisee(ctx);
-  const saut = def.run === 'mettrePiedATerre' ? seDeplace(vehiculeDeBord(ctx.battle.combatants, ctx.active, cat)) && 'allure-differente' : place && 'saut' in place && place.saut;
+  const saut = def.run === 'mettrePiedATerre' ? seDeplace(vehiculeDeBord(ctx.battle.combatants, ctx.active, cat)) && sautEnMarche('allure-differente', cat) : place && 'saut' in place && place.saut;
   if (!saut) return acte;
-  const test = testDeRegle('sauter-en-marche', saut, cat);
-  const metres = garanti(entreeDe('regles', 'sauter-en-marche', cat)?.chuteDuSautManque, 'sauter-en-marche', 'chute du saut manqué');
-  return t('offre.saut', { acte, test: garanti(testSkillLabel(test, cat), def.id, 'Compétence du saut'), difficulte: difficultyText(test.difficulty), distance: t('distance.metres', { m: metres }) });
+  const { test, chute } = saut;
+  const dit = { acte, test: garanti(testSkillLabel(test, cat), def.id, 'Compétence du saut'), difficulte: difficultyText(test.difficulty) };
+  return chute ? t('offre.saut', { ...dit, distance: t('distance.metres', { m: chute }) }) : t('offre.grimper', dit);
 }
 
 /** Ce que l'acte prend dans l'économie du tour, en toutes lettres, dit à l'endroit du geste (spec HUD zone 4 :

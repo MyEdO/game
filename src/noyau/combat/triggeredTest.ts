@@ -440,10 +440,6 @@ function jetAuxVoies(c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHolds: Wh
   };
 }
 
-/** Le jet que l'auteur oppose au Test opposé `opp` du visé quand la réussite de son propre Test le contient
- *  (`OpsCtx.jetDeLAuteur`). #7491 */
-const jetDeLAuteurOppose = ({ jetDeLAuteur }: Pick<OpsCtx, 'jetDeLAuteur'>): TestResult | undefined => (jetDeLAuteur?.success ? jetDeLAuteur : undefined);
-
 /** Le jet de l'auteur que relaie la branche du Test opposé `o` qui l'a gardé : l'issue de l'opposition, à son DR net. SWC 05 l.125-135 */
 const jetAuDRNet = (o: OpposedResult): Pick<OpsCtx, 'jetDeLAuteur'> =>
   ({ jetDeLAuteur: { ...o.attacker, ...issueAgregee(o.attacker.sl - o.defender.sl, o.winner === 'attaquant') } });
@@ -861,8 +857,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
           runCombatFlow({ ...vivant }, { kind: 'sequence', etapes: [...(ops.length ? [{ ...node, effet: { ...node.effet, ops } }] : []), ...reste().etapes] });
           return FIN_DU_FLOW;
         }
-        if (op.op === 'avancerLaCoque') avancerLaCoque(ctx.get, ctx.set, unit, op, vivant.target);
-        else if ((op.op === 'conduire' && conduire(ctx.get, ctx.set, unit, op)) || (op.op === 'subirUnProbleme' && subirUnProbleme(ctx.get, ctx.set, unit, op))) {
+        if ((op.op === 'avancerLaCoque' && avancerLaCoque(ctx.get, ctx.set, unit, op, vivant.target)) || (op.op === 'conduire' && conduire(ctx.get, ctx.set, unit, op)) || (op.op === 'subirUnProbleme' && subirUnProbleme(ctx.get, ctx.set, unit, op))) {
           const suivantes = node.effet.ops.filter((o, i) => i > rang || (o.op !== 'avancerLaCoque' && o.op !== 'conduire' && o.op !== 'subirUnProbleme'));
           const etapes: Flow[] = [...(suivantes.length ? [{ ...node, effet: { ...node.effet, ops: suivantes } }] : []), ...reste().etapes];
           if (etapes.length) confierLaSuite(ctx.set, [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes })]);
@@ -996,7 +991,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const attacker = opp ? ctx.caster : undefined;
   // Un freeze FOURNI par le producteur (`ctx.opposedFreeze`) n'est jamais re-jeté : c'est l'opposition
   // UNIQUE de la situation (N défenseurs, un seul jet d'attaquant — LDB 13 l.67).
-  const garde = opp && attacker && !ctx.opposedFreeze ? jetDeLAuteurOppose(oc) : undefined;
+  const garde = opp && attacker && !ctx.opposedFreeze ? oc.jetDeLAuteur : undefined;
   const duJetGarde = garde ? lignesDuJetGarde(opp!, attacker!, ctx.get().battle, cat) : [];
   const aT: TestResult | undefined = opp && attacker
     ? (ctx.opposedFreeze ?? (garde && (duJetGarde.length ? bumpSL(garde, sommeDesModificateursDR(duJetGarde), getTestPolicy(cat)) : garde)) ?? rollFrozenOpposedAttacker(attacker, sujetDeLOpposition(opp), decision.declaree, whenHolds, cat, { surLaCible: incomingTestLines(c, { ...sujetDeLOpposition(opp), contexte: ft.contexte }, milieu, cat) }))
@@ -1520,7 +1515,7 @@ export const TABLES = {
       if (!cible || (cible !== hero && cible.dead)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const issue = issueDeLEtape(step, step.result, get().catalogue);
       const main = releverLaMain(get);
-      const oppose = estJete(step.result) && jetDeLAuteurOppose(repris) ? oppositionDeLEtape(step, step.result) : undefined;
+      const oppose = estJete(step.result) && repris.jetDeLAuteur ? oppositionDeLEtape(step, step.result) : undefined;
       const relais = oppose ? jetAuDRNet(oppose)
         : cibleId !== undefined && estJete(step.result) ? { jetDeLAuteur: hydrateTR({ ...step.result, success: issue.reussi, base: step.base }, get().catalogue) } : undefined;
       const journal = applyTriggeredTestBranch(cible, issue, { onSuccess, onFail }, relais ? { ...exec, opsCtx: { ...repris, ...relais } } : exec);

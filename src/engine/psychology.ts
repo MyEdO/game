@@ -30,6 +30,7 @@ import { nomDe } from './nom';
 import { estUneDesCreatures } from '../data/schemas/catalogue/porteurs';
 import type { Relatif } from '../data/schemas/defs/groups';
 import { isEngagedWith } from './engagement';
+import { isVehicle } from './coque';
 import type { PlayerText } from '../i18n/playerText';
 import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, varianteDe, type CiblePsy } from './psych/ciblage';
 import { opPsy } from './psych/opsPsy';
@@ -219,7 +220,7 @@ export function agressifEnvers(
  *  (LDB 85 l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, Trait « Peur (Indice) »
  *  LDB 85 l.264-266 : « engendre de la Peur surnaturelle chez les autres créatures »), et le Trait psy CIBLÉ de
  *  `self` déclaré `targetCauses` (Phobie, LDB 21 l.87). Elles DIFFÈRENT : le Trait de statbloc ne connaît ni
- *  camp ni condition, la Taille passe par `agressifEnvers`, la Phobie vit sur l'OBSERVATEUR et matche le
+ *  camp ni condition, sauf d'une coque, la Taille d'un corps passe par `agressifEnvers`, la Phobie vit sur l'OBSERVATEUR et matche le
  *  Groupe de `s`. Terreur prime ; sinon le plus haut Indice. Pur. Sans Peur se lit au Test (`sansPeurVs`). LDB 10 l.1051 */
 export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategory | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
   const cands: { kind: string; indice: number }[] = [];
@@ -227,9 +228,11 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
   if (s.genre === 'combattant') {
     const foe = s.c;
     // AA 13 l.25
-    const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
+    // LDB 85 l.383 ; EW 19 l.114
+    const agressive = agressifEnvers(foe, self), coque = isVehicle(foe);
+    const size = agressive && !coque ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
-    if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
+    if (foe.causesTerreur && (agressive || !coque)) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
     const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }

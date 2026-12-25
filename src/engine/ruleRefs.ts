@@ -201,6 +201,8 @@ export const TESTS_DE_REGLE = {
   'cavalerie-de-choc': ['esquiver'],
   saut: ['avec-elan', 'sans-elan'],
   'sauter-en-marche': ['meme-allure', 'allure-differente'],
+  'eperonner': ['esquiver'],
+  'grimper-sur-un-engin': ['grimper'],
   desengagement: ['poursuivre'],
   fuite: ['touche-en-fuyant'],
   'calme-d-approche': ['se-rapprocher', 'source-se-rapproche'],

@@ -398,20 +398,21 @@ export function laCoqueTient(scene: Scene, battle: Pick<BattleState, 'combatants
 
 /** Porte la coque terrestre `id` à la pose `vers` : son entité de scène, son combattant et ses gens
  *  (`translaterFormation`), dont l'Engagement avec qui n'est plus au contact est rompu ; `false` si l'un d'eux n'y trouve pas sa
- *  place, rien n'ayant bougé. Le corps `traverse` ne les arrête pas : sous l'arrivée, il se dégage (`degagerDeDessous`, `maison`). #7491 */
-export function porterLaCoque(get: Get, set: Set, id: string, vers: PoseDemandee, traverse?: Combatant): boolean {
+ *  place, rien n'ayant bougé. Les corps `traverses` ne les arrêtent pas : sous l'arrivée, chacun se dégage (`degagerDeDessous`,
+ *  `maison`). #7491 */
+export function porterLaCoque(get: Get, set: Set, id: string, vers: PoseDemandee, traverses: readonly Combatant[] = []): boolean {
   const { catalogue: cat } = get();
   const battle = garanti(get().battle, id, 'combat de la coque');
   const scene = garanti(get().scene, id, 'scène de la coque');
   const hull = garanti(inBattleId(battle, id), id, 'coque portée');
   const depart = { ...garanti(hull.pos, id, 'case de la coque') };
   const gens = gensDeLaCoque(battle.combatants, id, cat);
-  const deplaces = translaterFormation(battle.combatants.filter((c) => !traverse || corpsQuiPorte(battle.combatants, c) !== traverse), sansLaCoque(scene, id), gens.map((c) => c.id), decalage(vers.pos.x - depart.x, vers.pos.y - depart.y));
+  const deplaces = translaterFormation(battle.combatants.filter((c) => !traverses.includes(corpsQuiPorte(battle.combatants, c))), sansLaCoque(scene, id), gens.map((c) => c.id), decalage(vers.pos.x - depart.x, vers.pos.y - depart.y));
   if (!deplaces) return false;
   const arrivee: Scene = { ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, pos: { x: vers.pos.x, y: vers.pos.y }, facing: vers.facing } : e)) };
   set({ scene: arrivee });
   placeCombatant(hull, arrivee, hull.pos!, cat);
-  if (traverse && !isOutOfAction(traverse, cat)) degagerDeDessous(get, hull, traverse);
+  for (const c of traverses) if (!isOutOfAction(c, cat)) degagerDeDessous(get, hull, c);
   for (const c of [hull, ...gens]) for (const f of adversairesEngages({ active: c, battle }, cat)) {
     if (!gens.includes(f) && !auContact(arrivee, hull, f, cat)) desengagerLeCouple(battle, c, f);
   }
@@ -453,7 +454,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'virerDeBord', cap: next })] });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    avancerLeNavire: (shipId, cases, traverseId, aReculons) => {
+    avancerLeNavire: (shipId, cases, traverses = [], aReculons) => {
       const etat = get();
       const { battle, scene, catalogue: cat } = etat;
       const cap = capEnCombat(etat, shipId);
@@ -487,10 +488,10 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         // Pas à pas le long du cap : au dernier pas où la coque tient (`laCoqueTient`), au contact de ce qui l'arrête.
         const depart = { x: hull.pos.x, y: hull.pos.y }, pas = scene.deplacement === 'libre' ? 1 / Math.hypot(d.gx, d.gy) : 1;
         const a = (n: number): Pt => ({ x: depart.x + d.gx * pas * n, y: depart.y + d.gy * pas * n });
-        const cible = traverseId === undefined ? undefined : inBattleId(battle, traverseId), traverse = cible && corpsQuiPorte(battle.combatants, cible);
-        const obstacles = { combatants: battle.combatants.filter((c) => !traverse || corpsQuiPorte(battle.combatants, c) !== traverse) };
+        const corps = [...new Set(battle.combatants.filter((c) => traverses.includes(c.id)).map((c) => corpsQuiPorte(battle.combatants, c)))];
+        const obstacles = { combatants: battle.combatants.filter((c) => !corps.includes(corpsQuiPorte(battle.combatants, c))) };
         while (moved < cases && laCoqueTient(scene, obstacles, hull, a(moved), a(Math.min(cases, moved + 1)), cat)) moved = Math.min(cases, moved + 1);
-        if (moved > 0 && !porterLaCoque(get, set, shipId, { pos: a(moved), facing: cap }, traverse)) {
+        if (moved > 0 && !porterLaCoque(get, set, shipId, { pos: a(moved), facing: cap }, corps)) {
           moved = 0;
           refuserGeste(get, set, { motif: 'formationBloquee' });
         }

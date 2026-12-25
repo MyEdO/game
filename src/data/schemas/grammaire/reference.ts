@@ -406,6 +406,9 @@ export const talentRefSchema = nommerChamps(affinerAvecCatalogues(z.strictObject
  *  créature aux navires. */
 export const navalTraitRefSchema = ref('navalTrait', { value: magnitude() });
 
+/** Le Trait d'un véhicule, et son Indice. EW 19 l.114 */
+export const traitDeVehiculeSchema = ref('trait', { value: magnitude() });
+
 /** Qualité MAJORÉE d'une munition (« Explosion +1 », « Tir de zone +3 ») : `majoration` s'ajoute à l'Indice de la même
  *  qualité de l'arme, exclusive de `value`. Résolue par `weaponWithAmmo` (`engine/items.ts`). LDB 62 l.123 ; AA 08 l.496-497 ;
  *  #4346 */

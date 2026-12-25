@@ -6,7 +6,7 @@
  * (`MDG 13 l.714`), `nid-de-pie` (`MDG 13 l.680`, `MDG 12 l.303`), `avirons` (`MDG 13 l.751`,
  * `MSRC 07 l.82`), `cale` (`MSRC 07 l.94`), `machines` (`MDG 12 l.311`, `MSRC 12 l.255-260`),
  * `conduite` (`SWC 05 l.99`), `attelage` (`SWC 05 l.161`), `locomotion`, `chaudiere` et `tir` (`EW 16 l.17-31`),
- * `trappe` (`EW 19 l.11-15`). Une station n'est JAMAIS déduite d'un rôle ni d'une
+ * `trappe` (`EW 19 l.11-15`), `toit` (`EW 16 l.13`). Une station n'est JAMAIS déduite d'un rôle ni d'une
  * Compétence : elle est tenue sur `Combatant.station`.
  *
  * Une station est ouverte à bord du véhicule qui la déclare (`vehicles.json › stations`), ou de celui

@@ -51,7 +51,7 @@ poserLeDataset('maneuvers', (l) => [...l, {
   effects: [{ trigger: 'onHit', on: 'sonVehicule', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'jauge', jauge: { id: VAPEUR }, delta: 1 }] } } }],
 }] as never);
 poserLeDataset('vehicles', (l) => {
-  const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, ...charrette } = l.find((v) => v.id === 'charrette')!;
+  const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, choc: _choc, ...charrette } = l.find((v) => v.id === 'charrette')!;
   const engin = (id: string, reserve: string, plus: object) => ({ ...charrette, id, label: id, reserve: { id: reserve }, hull: { char: { endurance: 25, B: 60 }, bodyShape: 'vehicule' }, ...plus });
   return [...l,
     engin('blinde-de-test', VAPEUR, {

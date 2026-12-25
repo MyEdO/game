@@ -2015,17 +2015,19 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
   };
 }
 
-/** La ligne de l'aperçu d'une marche (`routeDuTrace`) : ce qu'elle parcourt, le cap d'arrivée, son prix et ce qui reste à la réserve, et ce
- *  qui l'arrête ; l'invite tant qu'aucun pas n'est tracé. EW 18 l.31-35 */
+/** La ligne de l'aperçu d'une marche (`routeDuTrace`) : ce qu'elle parcourt, le cap d'arrivée, son prix et ce qui reste à la réserve, ce
+ *  qui l'arrête et ceux qu'il éperonne ; l'invite tant qu'aucun pas n'est tracé. EW 18 l.31-41 */
 function apercuDeLaMarche(etat: Jeu & { readonly catalogue?: Catalogue }, { trace }: Extract<NonNullable<NonNullable<Jeu['battle']>['preview']>, { kind: 'marche' }>): Ligne | null {
   const cat = catalogueDu(etat), b = etat.battle, actif = b ? activeCombatant(b) : undefined;
   const coque = b && actif ? vehiculeDeBord(b.combatants, actif, cat) : undefined, marche = marcheDe(coque, cat);
   const route = b && coque && routeDuTrace(etat.scene, b, coque, trace, cat);
   if (!marche || !route) return null;
   if (!route.points) return ligne('apercu', t('ecran.apercu.marche.vide', { points: marche.points, jauge: marche.jauge }));
-  return ligne('apercu', t(route.arrete ? 'ecran.apercu.marche.arrete' : 'ecran.apercu.marche', {
+  const dite = t(route.arrete ? 'ecran.apercu.marche.arrete' : 'ecran.apercu.marche', {
     distance: distanceEnMots(route.cases, echelleDe(etat.scene)), cap: t(`incantation.direction.${route.cap}`), points: route.points, jauge: marche.jauge, reste: marche.points - route.points,
-  }), route.arrete ? 'alerte' : 'neutre');
+  });
+  const noms = listeEt(route.traverses.flatMap((c) => nomEnVue(etat, c.id) ?? []));
+  return ligne('apercu', noms ? t('ecran.apercu.marche.eperonne', { route: dite, noms }) : dite, route.arrete || noms ? 'alerte' : 'neutre');
 }
 
 /** La ligne de l'aperçu du premier clic : le Mouvement qu'il coûte, ou la cible qu'il vise (`nomEnVue`), ouverte sur

@@ -194,6 +194,7 @@ function assembler() {
     combatFlow.clotures,
     combatManeuvers.clotures,
     combatSlice.clotures,
+    conduiteDeCoque.clotures,
     consumableFlow.clotures,
     controleDeCargaison.clotures,
     critiqueDeNavire.clotures,

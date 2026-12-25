@@ -13392,5 +13392,89 @@
       }
     ],
     "chuteDuSautManque": 2
+  },
+  {
+    "id": "eperonner",
+    "type": "regles",
+    "label": "Éperonner",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 23,
+      "note": "EW 18 l.37-41"
+    },
+    "maison": "Celui que l’engin traverse se tient ensuite à côté, sur la case libre la plus proche. Sans personne aux commandes, l’engin éperonne ses adversaires à 0 DR, comme les siens. Un coup porté sans Test frappe le Corps, n’est jamais un Coup Critique et n’ajoute aucun dé des unités à ses Dégâts. Un corps hors de combat ne se fait plus éperonner.",
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "combat-movement",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "b5873932a0169cd7"
+        }
+      ]
+    },
+    "tests": [
+      {
+        "id": "esquiver",
+        "label": "Esquiver l’engin",
+        "source": {
+          "book": "emperors-wrath",
+          "page": 23,
+          "note": "EW 18 l.37"
+        },
+        "test": {
+          "skill": {
+            "id": "esquive"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "grimper-sur-un-engin",
+    "type": "regles",
+    "label": "Grimper sur un engin",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 24,
+      "note": "EW 19 l.13, l.116"
+    },
+    "maison": "Grimper prend le Mouvement du Tour, comme rejoindre une station, sur un engin à l’arrêt ou en marche. Un engin est en marche au Round où il a avancé. Manqué, qui grimpait reste où il était ; si l’engin est en marche, il tombe comme d’un saut manqué. Il part du sol, jamais d’un autre véhicule. La trappe reste ouverte tant que gît là qui la tenait ; un occupant qui en redescend la referme et le rentre avec lui.",
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "opening-the-top-hatch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "25fbf57c2ac67e43"
+        }
+      ]
+    },
+    "tests": [
+      {
+        "id": "grimper",
+        "label": "Grimper sur l’engin",
+        "source": {
+          "book": "emperors-wrath",
+          "page": 24,
+          "note": "EW 19 l.13"
+        },
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   }
 ]

@@ -9,8 +9,9 @@
  * court tout droit de toute sa réserve (`direction` de l'op). EW 17 l.20 ; EW 18 l.31-35
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { isOutOfAction, retirerLEtat } from '../engine/conditions';
-import { isVehicle, seDeplace } from '../engine/coque';
+import { cannotDefend, isOutOfAction, retirerLEtat } from '../engine/conditions';
+import { defenseDuVehicule, isVehicle, seDeplace } from '../engine/coque';
+import { EMPTY_FLOW, flowFromEffects, testFlow } from '../engine/flowCore';
 import { caracDuCombattant, valeurSansTirage } from '../engine/formule';
 import { buildWeapon } from '../engine/items';
 import { hullNavalTraits } from '../engine/navalTraits';
@@ -19,8 +20,11 @@ import { effectiveMovement } from '../engine/encumbrance';
 import { casesDansLaPortee, distanceEntre } from '../engine/grid';
 import { etatDeLaJauge, jaugeDuCatalogue } from '../engine/jauges';
 import type { GameOp } from '../engine/ops';
-import { rangeesDeRegle } from '../engine/reglesChiffrees';
+import { rangeesDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
+import { campOf } from '../engine/relations';
+import { isInanimate } from '../engine/structures';
+import { estJete, hydrateTR, issueAgregee, type TestResult } from '../engine/tests';
 import type { Combatant, Weapon } from '../engine/types';
 import { armeSousLaConsequence } from '../engine/weaponDamage';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
@@ -28,12 +32,15 @@ import { DIR8_DELTA, DIR8_ORDER, rotateDir8, type Dir8 } from '../geometry/dir8'
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { humanizeFlow } from './codex/humanize';
-import { runCombatFlow } from './combat/triggeredTest';
-import { enfilerAuJournal, payerDeLaReserve } from './combatEffects';
+import { rollFrozenOpposedAttacker, runCombatFlow } from './combat/triggeredTest';
+import { comptePorteursDeSuite, enfilerAuJournal, jouerLesClotures, payerDeLaReserve } from './combatEffects';
 import { evDuGeste, journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import type { BattleState } from './etat';
@@ -42,15 +49,16 @@ import { auContact, footprintN, footprintTiles } from './monde/footprint';
 import type { Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
-import { vehiculeDeBord } from './monde/shipPostes';
+import { quiConduit, vehiculeDeBord } from './monde/shipPostes';
 import { terrainSousLeCorps } from './monde/spawn';
 import { terrainEntree } from './monde/terrain';
 import { corpsQuiPorte } from './mount';
 import { capEnCombat } from './planDeNavire';
 import { auPasEnCombat, vehiculeHorsDUsage } from './problemeDeVehicule';
-import { pushChoice, surfaceOf } from './rollSeam';
+import { pushChoice, pushMono, surfaceOf } from './rollSeam';
 import { refuserGeste } from './refusVisible';
 import { laCoqueTient, porterLaCoque, viragesAdmis } from './shipManeuver';
+import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** L'attelage en ligne de `coque` : toutes les bêtes qui y tiennent la station d'une de ses propulsions par des bêtes, en
@@ -185,13 +193,15 @@ export function routeVers(scene: Scene | null, battle: BattleState, coque: Comba
 
 /** L'arme de choc de `coque` contre `cible` (`vehicles.json › choc`), sous ce que ses Améliorations y changent
  *  (`naval-traits.json › choc`) : de mêlée, sans Bonus de Force, Inoffensive, ses Dégâts lus sur le Mouvement parcouru du Tour
- *  entier, la course en cours finie ou celle qui y mène ; `undefined` sans choc ou sans course. SWC 05 l.73, l.83, l.125-132 */
+ *  entier, la course en cours finie ou celle qui y mène ; celle d'un engin que meut sa réserve frappe sans retenue, à la Taille de
+ *  l'engin ; `undefined` sans choc ou sans course. SWC 05 l.73, l.83, l.125-132 ; EW 18 l.39 */
 export function armeDeChoc({ scene, battle }: { scene: Scene | null; battle: BattleState | null }, coque: Combatant, cible: Combatant, cat: Catalogue): Weapon | undefined {
   const choc = entreeDe('vehicles', coque.creatureId, cat)?.choc, cap = capEnCombat({ scene, catalogue: cat }, coque.id);
   if (!choc || !scene || !battle || !cap) return undefined;
-  const cases = casesDeLAllure(scene, allureTenue(battle, coque, cat)), parcouru = coque.conduite?.parcouru;
+  const cases = casesDeLAllure(scene, allureTenue(battle, coque, cat)), parcouru = coque.conduite?.parcouru, engin = !!marcheDe(coque, cat);
   let courues: number;
-  if (parcouru === undefined) {
+  if (engin) courues = parcouru ?? 0;
+  else if (parcouru === undefined) {
     const route = routeVers(scene, battle, coque, cible, 'contact', cat);
     if (!route) return undefined;
     courues = Math.min(cases, route.chemin.length - 1);
@@ -201,7 +211,7 @@ export function armeDeChoc({ scene, battle }: { scene: Scene | null; battle: Bat
   }
   const mouvement = Math.floor(courues * sceneMetresPerTile(scene) / METRES_PAR_POINT_DE_MOUVEMENT);
   const arme = buildWeapon({
-    label: t('arme.choc'), type: 'melee', uid: `choc:${coque.id}`, qualities: [{ id: 'inoffensive' }],
+    label: t('arme.choc'), type: 'melee', uid: `choc:${coque.id}`, qualities: engin ? [] : [{ id: 'inoffensive' }],
     damage: { plusBF: false, flat: valeurSansTirage(choc, { ...caracDuCombattant(coque, cat), mouvement: () => mouvement }, cat) },
   });
   return hullNavalTraits(coque, cat).reduce((w, { id }) => armeSousLaConsequence(w, entreeDe('navalTraits', id, cat)?.choc), arme);
@@ -225,7 +235,7 @@ function finirLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant | u
   const { battle, scene, catalogue: cat } = get(), conduite = coque.conduite;
   if (!battle || conduite?.parcouru === undefined || conduite.avanceAuRound !== battle.round) return;
   const allure = allureTenue(battle, coque, cat), reste = casesDeLAllure(scene, allure) - conduite.parcouru;
-  const parcourues = reste > 0 ? get().avancerLeNavire(coque.id, reste, cible?.id) : 0;
+  const parcourues = reste > 0 ? get().avancerLeNavire(coque.id, reste, cible && [cible.id]) : 0;
   acheverLAvance(get, set, coque, battle.round, allure, parcourues < reste);
 }
 
@@ -255,28 +265,38 @@ const pasAdmis = (scene: Scene, coque: Combatant, { virage }: Marche, cat: Catal
   (['avant', 'arriere'] as const).flatMap((sens) => viragesAdmis(scene, coque.id, cat, virage * DIR8_ORDER.length / 360).map((n) => ({ sens, virage: n })));
 
 /** Où un tracé a mené un engin : sa case, son cap, les mètres payés qu'aucune case n'a pris, chaque déplacement et chaque virage
- *  joués, les ancres passées ; `arrete` : ce qui barre la route l'y retient. */
-interface Etape { pos: Pt; cap: Dir8; reste: number; cases: number; gestes: (Pas & { cases: number })[]; chemin: Pt[]; arrete: boolean }
+ *  joués, les ancres passées, ceux qu'il traverse dans l'ordre de sa route ; `arrete` : ce qui barre la route l'y retient. */
+interface Etape { pos: Pt; cap: Dir8; reste: number; cases: number; gestes: (Pas & { cases: number })[]; chemin: Pt[]; traverses: readonly Combatant[]; arrete: boolean }
+
+/** Ceux de `combatants` que `coque`, qui éperonne (`vehicles.json › choc`), ne contourne ni n'écrase : un objet, un véhicule et
+ *  qui est à bord d'un véhicule ; tous pour un engin sans choc. EW 18 l.37 */
+const quiArrete = (combatants: readonly Combatant[], coque: Combatant, cat: Catalogue): Combatant[] =>
+  combatants.filter((c) => !entreeDe('vehicles', coque.creatureId, cat)?.choc || isInanimate(c) || !!vehiculeDeBord(combatants, c, cat));
 
 /** `coque` entrerait-elle, l'ancre en `pos`, sur un terrain qui gêne (`terrains.json › difficulte`) ? EW 18 l.35 */
 const terrainGenant = (scene: Scene, coque: Combatant, pos: Pt, cat: Catalogue): boolean =>
   footprintTiles(pos, footprintN(coque, cat)).some(({ x, y }) => !!terrainEntree(terrainSousLeCorps(scene, { x, y, z: coque.pos?.z }, cat), cat)?.difficulte);
 
 /** `etape`, un pas plus loin : les mètres de son point s'ajoutent au reste et paient chaque case, au double sur un terrain qui
- *  gêne ; un mur, une coque ou un corps l'arrête (`laCoqueTient`), le pas non viré. EW 18 l.33-35 */
+ *  gêne ; un mur, une coque ou un corps l'arrête (`laCoqueTient`), le pas non viré ; un engin qui éperonne passe sur un corps
+ *  (`quiArrete`). EW 18 l.33-37 */
 function pasSuivant(scene: Scene, battle: BattleState, coque: Combatant, marche: Marche, etape: Etape, pas: Pas, cat: Catalogue): Etape {
   if (etape.arrete) return etape;
   const { gx, gy } = DIR8_DELTA[pas.sens === 'avant' ? etape.cap : rotateDir8(etape.cap, 4)];
   const libre = scene.deplacement === 'libre', unite = libre ? 1 / Math.hypot(gx, gy) : 1;
   let { pos, reste } = etape, cases = 0, arrete = false;
-  const chemin = [...etape.chemin];
+  const chemin = [...etape.chemin], traverses = [...etape.traverses];
+  const arretent = quiArrete(battle.combatants, coque, cat);
+  const heurte = (qui: Combatant[], vers: Pt): boolean => !laCoqueTient(scene, { combatants: qui }, coque, pos, vers, cat);
   for (reste += marche[pas.sens]; ;) {
     const vers = (n: number): Pt => ({ ...pos, x: pos.x + gx * unite * n, y: pos.y + gy * unite * n });
     const prix = sceneMetresPerTile(scene) * (terrainGenant(scene, coque, vers(1), cat) ? 2 : 1);
     const part = libre ? Math.min(1, reste / prix) : Math.floor(Math.min(1, reste / prix));
     if (part < 1e-9) break;
-    arrete = !laCoqueTient(scene, battle, coque, pos, vers(part), cat);
+    arrete = heurte(arretent, vers(part));
     if (arrete) break;
+    if (arretent.length < battle.combatants.length && heurte(battle.combatants, vers(part)))
+      traverses.push(...battle.combatants.filter((c) => !arretent.includes(c) && !traverses.includes(c) && heurte([...arretent, c], vers(part))));
     pos = vers(part);
     reste -= part * prix;
     cases += part;
@@ -285,13 +305,13 @@ function pasSuivant(scene: Scene, battle: BattleState, coque: Combatant, marche:
   const dernier = etape.gestes[etape.gestes.length - 1], virage = arrete ? 0 : pas.virage;
   const gestes = dernier?.sens === pas.sens && !dernier.virage
     ? [...etape.gestes.slice(0, -1), { ...dernier, virage, cases: dernier.cases + cases }] : [...etape.gestes, { ...pas, virage, cases }];
-  return { pos, reste, cases: etape.cases + cases, cap: rotateDir8(etape.cap, virage), gestes, chemin, arrete };
+  return { pos, reste, cases: etape.cases + cases, cap: rotateDir8(etape.cap, virage), gestes, chemin, traverses, arrete };
 }
 
 /** `coque` avant son premier pas ; `null` hors d'une scène ou sans cap. */
 function departDuTrace(scene: Scene | null, coque: Combatant, cat: Catalogue): Etape | null {
   const cap = capEnCombat({ scene, catalogue: cat }, coque.id);
-  return scene && cap && coque.pos ? { pos: coque.pos, cap, reste: 0, cases: 0, gestes: [], chemin: [coque.pos], arrete: false } : null;
+  return scene && cap && coque.pos ? { pos: coque.pos, cap, reste: 0, cases: 0, gestes: [], chemin: [coque.pos], traverses: [], arrete: false } : null;
 }
 
 /** La route du tracé `trace` de `coque`, vide compris, et ce que son point suivant peut lui ajouter (`suites`), rien une fois arrêtée ;
@@ -308,36 +328,84 @@ export function routeDuTrace(scene: Scene | null, battle: BattleState, coque: Co
 /** Combien de routes la machine garde à chaque point qu'elle dépense (`traceVers`). */
 const ROUTES_GARDEES = 8;
 
-/** Le tracé par lequel `coque` s'approche le plus de l'un des `cibles` pour `points` au plus, le moins cher à distance égale : tout
- *  droit ou en virant, jamais au contact de ce qui l'arrêterait ; `null` sans route qui l'en rapproche. EW 18 l.31-35 */
+/** Le tracé par lequel `coque` éperonne le plus d'adversaires, puis s'approche le plus de l'un des `cibles`, pour `points` au plus, le
+ *  moins cher à égalité : tout droit ou en virant, jamais au contact de ce qui l'arrêterait, ni sur l'un des siens ; `null` sans
+ *  route qui en éperonne ou l'en rapproche. EW 18 l.31-41 */
 export function traceVers(scene: Scene | null, battle: BattleState, coque: Combatant, cibles: readonly Combatant[], points: number, cat: Catalogue): string | null {
   const marche = marcheDe(coque, cat), depart = departDuTrace(scene, coque, cat);
   if (!scene || !marche || !depart) return null;
   const distance = ({ pos }: Etape): number => Math.min(...cibles.flatMap((c) => (c.pos ? [distanceEntre(echelleDe(scene), pos, c.pos)] : [])));
   const avant = pasAdmis(scene, coque, marche, cat).filter((p) => p.sens === 'avant').sort((a, b) => Math.abs(a.virage) - Math.abs(b.virage));
+  const mieux = (a: { etape: Etape; loin: number }, b: typeof a): number => b.etape.traverses.length - a.etape.traverses.length || a.loin - b.loin;
   let routes = [{ etape: depart, trace: '', loin: distance(depart) }], meilleure = routes[0];
   for (let n = 0; n < points && routes.length; n++) {
     routes = routes.flatMap((r) => avant.flatMap((p) => {
       const etape = pasSuivant(scene, battle, coque, marche, r.etape, p, cat);
-      return etape.arrete ? [] : [{ etape, trace: (r.trace ? `${r.trace},` : '') + ecrirePas(p), loin: distance(etape) }];
-    })).sort((a, b) => a.loin - b.loin).slice(0, ROUTES_GARDEES);
-    if (routes.length && routes[0].loin < meilleure.loin) meilleure = routes[0];
+      return etape.arrete || etape.traverses.some((c) => campOf(c) === campOf(coque)) ? [] : [{ etape, trace: (r.trace ? `${r.trace},` : '') + ecrirePas(p), loin: distance(etape) }];
+    })).sort(mieux).slice(0, ROUTES_GARDEES);
+    if (routes.length && mieux(routes[0], meilleure) < 0) meilleure = routes[0];
   }
   return meilleure.trace || null;
 }
 
-/** `coque` paie et suit le tracé `trace` : chaque point annoncé est dépensé, même arrêtée en route (`maison`, `mener-l-engin`). EW 18 l.31-35 */
-function suivreLeTrace(get: Get, set: Set, coque: Combatant, trace: string, auteur: Combatant): void {
+/** `coque` paie et suit le tracé `trace` : chaque point annoncé est dépensé, même arrêtée en route (`maison`, `mener-l-engin`), puis
+ *  elle éperonne ceux qu'elle a traversés (`eperonner`) ; `true` si une fenêtre tient la main. EW 18 l.31-41 */
+function suivreLeTrace(get: Get, set: Set, coque: Combatant, trace: string, auteur: Combatant): boolean {
   const { battle, scene, catalogue: cat } = get(), marche = marcheDe(coque, cat);
   const route = battle && routeDuTrace(scene, battle, coque, trace, cat);
-  if (!marche || !route?.points || route.points > marche.points || coque.conduite?.avanceAuRound === battle?.round) return;
+  if (!marche || !route?.points || route.points > marche.points || coque.conduite?.avanceAuRound === battle?.round) return false;
+  const corps = route.traverses.map((c) => c.id);
   journaliser(get, set, payerDeLaReserve(get, set, auteur, coque, { en: marche.reserve, points: route.points }), 'detail', { actorId: coque.id });
   for (const { sens, virage, cases } of route.gestes) {
-    if (cases > 0) get().avancerLeNavire(coque.id, cases, undefined, sens === 'arriere');
+    if (cases > 0) get().avancerLeNavire(coque.id, cases, corps, sens === 'arriere');
     if (virage) get().virerLeNavire(coque.id, virage);
   }
-  coque.conduite = { allure: 0, avanceAuRound: battle!.round };
+  coque.conduite = { allure: 0, avanceAuRound: battle!.round, ...(corps.length ? { parcouru: route.cases } : {}) };
   set(touchActors(get()));
+  return corps.length > 0 && eperonner(get, set, coque, corps);
+}
+
+const EPERONNER = 'eperonner';
+/** Le 0 DR d'office de qui éperonne sans Test : à égalité, l'Esquive l'emporte. EW 18 l.41 */
+const SANS_TEST: TestResult = { roll: 0, target: 0, base: 0, isDouble: false, ...issueAgregee(0, true), forcee: true };
+
+/** `coque` éperonne `corps`, dans l'ordre de sa route : un seul Test de Conduite de qui la conduit (`quiConduit`) contre l'Esquive de
+ *  chaque adversaire ; sans conducteur, contre tous à 0 DR (`maison`) ; `true` si une fenêtre tient la main. EW 18 l.37-41 */
+function eperonner(get: Get, set: Set, coque: Combatant, corps: string[]): boolean {
+  const { battle, catalogue: cat } = get(), avant = comptePorteursDeSuite(get());
+  const combatants = garanti(battle, coque.id, 'combat de l’engin').combatants;
+  const conducteur = quiConduit(combatants, coque, cat), defense = defenseDuVehicule(coque, cat);
+  if (!conducteur || !defense || combatants.every((c) => !corps.includes(c.id) || campOf(c) === campOf(coque))) esquiver(get, set, coque, corps, SANS_TEST);
+  else if (surfaceOf(get, conducteur.id)) {
+    pushMono(set, (i) => ({
+      id: `${EPERONNER}-${coque.id}-${i}`, kind: EPERONNER, icon: 'navigation/des', label: refLabel('regles', { id: EPERONNER }, undefined, cat), actor: conducteur,
+      ligne: { test: { skill: { id: defense.competence.id } } }, difficulty: 'intermediaire',
+      stake: derivedStake({ kind: 'regle', id: EPERONNER }, cat), meta: { eperonnage: { coqueId: coque.id, corps }, differeLaSuite: true },
+    }), cat);
+  } else esquiver(get, set, coque, corps, rollFrozenOpposedAttacker(conducteur, { skill: { id: defense.competence.id } }, 'intermediaire', conditionsTenues(get()), cat));
+  return comptePorteursDeSuite(get()) > avant;
+}
+
+/** Chacun de `corps` esquive `coque` à son rang : un adversaire contre `jet`, un des siens contre 0 DR (`SANS_TEST`). EW 18 l.37-41 */
+const esquiver = (get: Get, set: Set, coque: Combatant, corps: readonly string[], jet: TestResult): void =>
+  jouerLesClotures(get, set, corps.map((corpsId) => {
+    const sien = campOf(garanti(inBattleId(get().battle, corpsId), corpsId, 'corps éperonné')) === campOf(coque);
+    return { verbe: 'subirLEperonnage', coqueId: coque.id, corpsId, jet: sien ? SANS_TEST : jet };
+  }));
+
+/** L'Esquive de `corps`, opposée au jet `jet` de la marche de `coque` : perdue, l'engin le frappe au DR net. Qui ne peut se
+ *  défendre subit un Test simple. EW 18 l.37-41 ; LDB 16 l.135 */
+function subirLEperonnage(get: Get, set: Set, coque: Combatant, corps: Combatant, jet: TestResult): void {
+  const cat = get().catalogue, source = { kind: 'regle' as const, id: EPERONNER }, label = refLabel('regles', { id: EPERONNER }, undefined, cat);
+  const choc = flowFromEffects<Effect>([{ type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'choc', when: 'immediate' }] }]);
+  const conduite = garanti(defenseDuVehicule(coque, cat), coque.id, 'défense de l’engin qui éperonne').competence.id;
+  runCombatFlow(
+    { get, set, target: corps, caster: coque, label, opsCtx: { label, source, jetDeLAuteur: jet }, freeAttack: { targetId: corps.id, cap: 1, key: `${EPERONNER}:${corps.id}` } },
+    cannotDefend(corps, cat) ? choc : testFlow<Effect>({
+      ...testDeRegle(EPERONNER, 'esquiver', cat),
+      opposed: { attacker: garanti(entreeDe('skills', conduite, cat), conduite, 'Compétence de conduite').characteristic, attackerSkill: conduite, ...(jet.forcee ? { attackerLabel: t('eperonnage.sansTest') } : {}) },
+    }, EMPTY_FLOW, choc),
+  );
 }
 
 /** `coque` a-t-elle de quoi courir d'elle-même ce Round (`courir`) ? Ni à sec, ni hors d'usage, ni déjà avancée. EW 17 l.20 */
@@ -345,25 +413,26 @@ export const peutCourir = ({ battle, catalogue: cat }: Pick<ReturnType<Get>, 'ba
   !!marcheDe(coque, cat)?.points && !vehiculeHorsDUsage(coque, cat) && coque.conduite?.avanceAuRound !== battle?.round;
 
 /** `coque` court d'elle-même au cap de rang `direction`, tout droit, de toute sa réserve (`maison`, `emballement`). EW 17 l.20 */
-function courir(get: Get, set: Set, coque: Combatant, direction: number): void {
+function courir(get: Get, set: Set, coque: Combatant, direction: number): boolean {
   const marche = marcheDe(coque, get().catalogue), cap = capEnCombat(get(), coque.id);
-  if (!marche || !cap || !peutCourir(get(), coque)) return;
+  if (!marche || !cap || !peutCourir(get(), coque)) return false;
   get().virerLeNavire(coque.id, (direction - 1 - DIR8_ORDER.indexOf(cap) + DIR8_ORDER.length) % DIR8_ORDER.length);
-  suivreLeTrace(get, set, coque, Array(marche.points).fill(ecrirePas({ sens: 'avant', virage: 0 })).join(','), coque);
+  return suivreLeTrace(get, set, coque, Array(marche.points).fill(ecrirePas({ sens: 'avant', virage: 0 })).join(','), coque);
 }
 
 /** Le véhicule où `conducteur` tient une station, ou qu'il est lui-même, avance (op `avancerLaCoque`) : de son allure, jusqu'à
  *  `cible` (`vers`), ou de ce qui lui reste (`reste`) ; un engin que meut sa réserve suit son tracé, ou court (`direction`).
- *  SWC 05 l.103-105, l.141 ; EW 17 l.20 ; EW 18 l.31 */
-export function avancerLaCoque(get: Get, set: Set, conducteur: Combatant, op: Extract<GameOp, { op: 'avancerLaCoque' }>, cible: Combatant | undefined): void {
+ *  `true` si ce qu'elle éperonne tient la main (`eperonner`). SWC 05 l.103-105, l.141 ; EW 17 l.20 ; EW 18 l.31-41 */
+export function avancerLaCoque(get: Get, set: Set, conducteur: Combatant, op: Extract<GameOp, { op: 'avancerLaCoque' }>, cible: Combatant | undefined): boolean {
   const { battle, catalogue: cat } = get();
   const coque = battle && (isVehicle(conducteur) ? conducteur : vehiculeDeBord(battle.combatants, conducteur, cat));
-  if (!coque) return;
-  if (typeof op.direction === 'number') courir(get, set, coque, op.direction);
-  else if (marcheDe(coque, cat)) suivreLeTrace(get, set, coque, coque.conduite?.trace ?? '', conducteur);
-  else if (op.reste) finirLAvance(get, set, coque, cible);
+  if (!coque) return false;
+  if (typeof op.direction === 'number') return courir(get, set, coque, op.direction);
+  if (marcheDe(coque, cat)) return suivreLeTrace(get, set, coque, coque.conduite?.trace ?? '', conducteur);
+  if (op.reste) finirLAvance(get, set, coque, cible);
   else if (!op.vers) avancer(get, set, coque);
   else if (cible) commencerLAvance(get, set, coque, cible, op.vers);
+  return false;
 }
 
 /** `coque`, lancée sans personne en état à une de ses stations, subit ce que l'effet de cette station veut d'elle vacante
@@ -483,7 +552,7 @@ export function conduire(get: Get, set: Set, conducteur: Combatant, op: Extract<
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['conduite'] as const;
+export const GENRES_D_ETAPE = ['conduite', EPERONNER] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -493,5 +562,16 @@ export const TABLES = {
       const coque = battle && conducteur && vehiculeDeBord(battle.combatants, conducteur, cat);
       if (coque && step.chosen) changer(get, set, coque, step.chosen as Changement);
     },
+    // EW 18 l.37
+    [EPERONNER]: (get, set, step, conducteur) => {
+      const marche = step.meta?.eperonnage, coque = marche && inBattleId(get().battle, marche.coqueId);
+      if (coque && conducteur && estJete(step.result)) esquiver(get, set, coque, marche.corps, hydrateTR({ ...step.result, base: step.base }, get().catalogue));
+    },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: {
+    subirLEperonnage: (get, set, { coqueId, corpsId, jet }) => {
+      const { battle, catalogue: cat } = get(), [coque, corps] = [coqueId, corpsId].map((id) => inBattleId(battle, id));
+      if (coque && corps && !isOutOfAction(corps, cat)) subirLEperonnage(get, set, coque, corps, jet);
+    },
+  },
 } satisfies FragmentDeTables;

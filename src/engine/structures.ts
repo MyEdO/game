@@ -26,7 +26,7 @@ import { traitCapability } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { CARACTERISTIQUE_D_OBJET, inanimateCombatant } from './inanimate';
-import { estNavire, isVehicle, seDeplace } from './coque';
+import { defenseDuVehicule, estNavire, isVehicle, seDeplace } from './coque';
 import { chebyshev } from './grid';
 import { sizeGap, type SizeCategory } from './size';
 
@@ -75,9 +75,10 @@ export function isInanimate(c: Pick<Combatant, 'bodyShape' | 'inert'>): boolean 
 }
 
 /** Une attaque de mêlée touche-t-elle `cible` d'office, `emplacement` visé ou non : un objet inanimé à l'arrêt, sans visée ; un
- *  navire, toujours. AA 10 l.96 ; EDOC 07 l.314 ; SWC 05 l.49 ; MDG 13 l.612 */
+ *  navire, toujours ; un véhicule qui se défend (`defenseDuVehicule`), jamais. AA 10 l.96 ; EDOC 07 l.314 ; SWC 05 l.49 ;
+ *  MDG 13 l.612 ; EW 19 l.116 */
 export const toucheeDOffice = (cible: Combatant, emplacement: string | undefined, cat: Catalogue): boolean =>
-  isInanimate(cible) && (estNavire(cible, cat) || (!seDeplace(cible) && !emplacement));
+  isInanimate(cible) && (estNavire(cible, cat) || (!seDeplace(cible) && !emplacement && !defenseDuVehicule(cible, cat)));
 
 /** `c` est-il une créature vivante : ni Mort-vivant (le Trait, pas le Groupe du bestiaire), ni objet inanimé ?
  *  LDB 85 l.170 ; Middenheim 04 l.11 ; CRB 115 l.96, l.198 */

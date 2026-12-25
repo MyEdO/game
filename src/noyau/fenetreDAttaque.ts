@@ -58,6 +58,7 @@ import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { isUnarmed } from '../engine/items';
 import { isInanimate, toucheeDOffice } from '../engine/structures';
 import { isVehicle } from '../engine/coque';
+import { quiDefend } from './monde/shipPostes';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
@@ -203,19 +204,22 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
 
 /** La défense que `cible` opposera au coup de `arme` que `attaquant` prépare (`previewDefense`, ses lignes de contexte
  *  comprises), `sub` la Compétence qu'une feinte lui impose, à défaut celle de sa station (`defenseDeMelee`) ;
- *  `undefined` quand rien ne s'y oppose. LDB 13 l.135 ; EDOC 07 l.314 */
+ *  pour un véhicule, celle de son conducteur (`quiDefend`) ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 ;
+ *  EDOC 07 l.314 ; EW 19 l.116 */
 export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): ReturnType<typeof previewDefense> | undefined {
   const cat = catalogueDu(s);
   const auTir = arme.type === 'distance'
     ? bestRangedDefense(objetDuNarratif(s.campaignNarratif, cat), attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
-  if (arme.type === 'distance' ? !auTir : isInanimate(cible)) return undefined;
+  const defenseur = auTir ? cible : quiDefend(s.battle?.combatants ?? [], attaquant, cible, cat);
+  if (arme.type === 'distance' ? !auTir : !defenseur) return undefined;
+  const jeteur = defenseur ?? cible;
   const station = auTir || sub ? undefined : defenseDeMelee(cible, undefined, cat, s.battle?.combatants ?? []).substituteSkillId;
-  const substitut = sub ?? (station ? substitutionJetee(cible, station, cat) : undefined);
-  return previewDefense(cible, {
+  const substitut = sub ?? (station ? substitutionJetee(jeteur, station, cat, cible) : undefined);
+  return previewDefense(jeteur, {
     ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(substitut && { sub: substitut }),
-    defenseEnv: defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat)),
+    defenseEnv: defenseEnv(s, jeteur, attaquant, parryWeaponOf(jeteur, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat)),
   }, cat);
 }
 

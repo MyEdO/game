@@ -3576,7 +3576,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (e.to && !surLaFile) poserLeGroupe(env.get, env.set, e.to);
       if (targets.length) {
         env.set(touchActors(env.get()));
-        for (const c of targets) ouvrirChute(env.get, env.set, c, m);
+        if (m > 0) for (const c of targets) ouvrirChute(env.get, env.set, c, m);
       }
     },
     refs: (e, ctx) => {

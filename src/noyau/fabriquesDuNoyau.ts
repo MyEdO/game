@@ -610,6 +610,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'entreprise'
   | 'entretien'
   | 'epargne'
+  | 'eperonner'
   | 'epreuve'
   | 'epuise'
   | 'epuisement'

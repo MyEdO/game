@@ -18,12 +18,14 @@ export const voieDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObje
 /** Les bords d'un véhicule, que ses stations nomment. */
 export const BORDS_DU_VEHICULE = { collection: 'bords', catalogue: 'bords du véhicule' } as const satisfies PorteeLocale;
 
-/** Un bord d'un véhicule : ses places, et s'il enferme ceux qui s'y tiennent. EW 16 l.11-15 ; EW 19 l.11-15 */
+/** Un bord d'un véhicule : ses places, s'il enferme ceux qui s'y tiennent, et la station par où il s'ouvre.
+ *  EW 16 l.11-15 ; EW 19 l.11-15 */
 export const bordDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   places: z.number().int().positive(),
   ferme: z.literal(true).optional(),
-}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, ferme: { label: 'fermé' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
+  trappe: ref('station').optional(),
+}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, ferme: { label: 'fermé' }, trappe: { label: 'trappe', hint: 'La station par où il s’ouvre : personne pour la garder, et qui est monté dessus frappe dedans' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
 
 /** Ce que chaque point de sa réserve fait parcourir à un véhicule. EW 18 l.31-35 */
 export const marcheDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -31,6 +33,18 @@ export const marcheDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictOb
   arriere: z.number().positive(),
   virage: z.union([z.literal(45), z.literal(90), z.literal(180)]),
 }), { avant: { label: 'mètres en avant par point' }, arriere: { label: 'mètres en arrière par point' }, virage: { label: 'virage après chaque pas (degrés au plus)' } }), { raison: 'la marche d’un véhicule que meut sa réserve', ticket: 7491 });
+
+/** La défense d'un véhicule en mêlée : la Compétence de qui tient la station qui le conduit, et le DR qu'il oppose sans
+ *  conducteur ou contre qui est monté à son bord. EW 19 l.116 */
+export const defenseDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  competence: ref('skill'),
+  station: ref('station'),
+  drSansConducteur: z.number().int().max(-1),
+}), {
+  competence: { label: 'Compétence' },
+  station: { label: 'station du conducteur' },
+  drSansConducteur: { label: 'DR sans conducteur', hint: 'Compté d’office quand personne ne conduit, ou contre un assaillant monté à bord' },
+}), { raison: 'la défense d’un véhicule du catalogue', ticket: 7491 });
 
 /** Une station à bord d'un véhicule, et combien s'y tiennent. */
 export const stationDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({

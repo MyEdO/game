@@ -63,7 +63,7 @@ import { targetArc } from './monde/fireArc';
 import type { routeVers } from './conduiteDeCoque';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';
-import { serveTargetPoste, isPosteManned, vehiculeDeBord } from './monde/shipPostes';
+import { bordQuiSepare, serveTargetPoste, isPosteManned, vehiculeDeBord } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { opsContreUnAdversaire, spellOps, spellOpsVisees, testDeLAuteur, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
@@ -700,12 +700,12 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     return;
   }
   if (!plan || plan.kind === 'bloque') return lancerLaManoeuvre(get, set, active, option, target);
-  // Tap 2 : COMMIT. Choix parmi les corps de la case (LDB 14 l.181) AVANT toute résolution — on n'ouvre la
+  // Tap 2 : COMMIT. Choix parmi les corps de la case qu'aucun bord fermé ne cache (LDB 14 l.181 ; EW 16 l.11) AVANT toute résolution — on n'ouvre la
   // modale qu'une fois (skipMountChoice évite la ré-entrée après le choix).
   if (!opts?.skipMountChoice) {
     const porteur = corpsQuiPorte(battle.combatants, target);
     const ids = [...battle.combatants.filter((c) => c !== porteur && corpsQuiPorte(battle.combatants, c) === porteur), porteur]
-      .filter((c) => c.kind !== 'heros' && !isOutOfAction(c, cat)).map((c) => c.id);
+      .filter((c) => c.kind !== 'heros' && !isOutOfAction(c, cat) && !bordQuiSepare(battle.combatants, active, c, cat)).map((c) => c.id);
     if (ids.length > 1) {
       set({ pendingMountTarget: { ids, intentionId: opts?.intentionId } });
       return;

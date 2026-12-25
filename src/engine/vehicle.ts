@@ -43,6 +43,8 @@ export function vehicleCombatant(
     refId: v.id,
     bodyShape: v.hull.bodyShape, // 'vehicule' — Tableau de Localisation de coque (data-driven, dalle 2-3)
     hull: { e: v.hull.char.endurance, woundsB: v.hull.char.B },
+    size: v.hull.taille,
+    traits: v.hull.traits,
     footprint: v.hull.footprint, // EMPREINTE de grille (côté N×N) autorée — découplée de la Taille créature
   }, cat);
   return voie ? { ...coque, voie } : coque;

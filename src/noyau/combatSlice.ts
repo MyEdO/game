@@ -4,7 +4,7 @@
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
 import { jouerLeLancer } from './contactDuSort';
-import { accorderLaStation, descendreDuBord, placeAPrendre, prendreStation, stationsAPrendre } from './stationABord';
+import { accorderLaStation, descendreDuBord, placeAPrendre, prendreStation, sautEnMarche, stationsAPrendre } from './stationABord';
 import { accueilDuGroupe } from './accueil';
 import type { IdDIntimidation } from './designations';
 import { traitsPortes } from '../engine/talentsPossedes';
@@ -398,7 +398,6 @@ import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { resolveVolley } from '../engine/volley';
 import type { ShipManeuverParticipant } from './pendings';
 import { estNavire, isVehicle, seDeplace, voieEnVigueur } from '../engine/coque';
-import type { TestDe } from '../engine/ruleRefs';
 import { estAmarree, poserLesGrappins } from './grappins';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { sceneZonesToBattle } from './monde/zones';
@@ -836,14 +835,14 @@ function jouerLeSegment(get: Get, set: Set, c: Combatant, chemin: Pt[], traverse
   bus.emit(EVT.SCENE_DIRTY);
 }
 
-/** Le Test `cle` de la règle `sauter-en-marche` de l'actif `c`, sa place prise ou quittée d'avance : manqué, il tombe de
- *  `chuteDuSautManque`, en `chute` si elle est dite. EDOC 07 l.326-330 */
-function sauterEnMarche(get: Get, set: Set, c: Combatant, cle: TestDe<'sauter-en-marche'>, chute?: Pt): void {
-  const cat = get().catalogue, id = 'sauter-en-marche';
+/** Le Test du `saut` de l'actif `c`, sa place prise ou quittée d'avance : manqué, il en tombe, en `vers` si la case est dite.
+ *  EDOC 07 l.326-330 ; EW 19 l.13 */
+function sauterEnMarche(get: Get, set: Set, c: Combatant, { regle, test, chute }: ReturnType<typeof sautEnMarche>, vers?: Pt): void {
+  const cat = get().catalogue;
   sealApproachMoves(get, set, c);
   set({ battle: { ...garanti(get().battle, c.id, 'combat du saut en marche'), moveSnapshot: null } });
-  openSkillTest(get, set, { ...testDeRegle(id, cle, cat), stake: derivedStake({ kind: 'regle', id }, cat) }, combatConditionCtx(c, {}), EMPTY_FLOW,
-    flowFromEffects<Effect>([{ type: 'fall', target: 'heros', heroId: c.id, metres: garanti(entreeDe('regles', id, cat)?.chuteDuSautManque, id, 'chute du saut manqué'), ...(chute ? { to: chute } : {}) }]), { actorId: c.id });
+  openSkillTest(get, set, { ...test, stake: derivedStake({ kind: 'regle', id: regle }, cat) }, combatConditionCtx(c, {}), EMPTY_FLOW,
+    flowFromEffects<Effect>([{ type: 'fall', target: 'heros', heroId: c.id, metres: chute, ...(vers ? { to: vers } : {}) }]), { actorId: c.id });
 }
 
 /** Joue le saut `saut` de l'actif `c` : sans Test, un segment de son Mouvement ; sinon il prend l'Action, sauf gratuit
@@ -1333,7 +1332,7 @@ export function createCombatSlice(get: Get, set: Set) {
         const descente = evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'pied-a-terre' } });
         set({ battle: { ...battle, ...parti, log: prolonger(get(), battle.log, [descente, ...evLines(bord, 'etat', active.id)]) } });
         bus.emit(EVT.SCENE_DIRTY);
-        return seDeplace(vehicule) ? sauterEnMarche(get, set, active, 'allure-differente') : undefined;
+        return seDeplace(vehicule) ? sauterEnMarche(get, set, active, sautEnMarche('allure-differente', get().catalogue)) : undefined;
       }
       if (!active.mountId) return;
       const mount = mountOf(battle, active);
@@ -1391,7 +1390,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!choisie) return;
       const place = placeAPrendre(battle, scene, active, choisie, catalogue);
       if ('refus' in place) return;
-      const aCote = place.saut && scene ? nearestFreeFoot(battle, scene, choisie.vehicule, active) : undefined;
+      const aCote = place.saut && scene ? (place.saut.chute ? nearestFreeFoot(battle, scene, choisie.vehicule, active) : { ...active.pos! }) : undefined;
       const faits = prendreStation(battle, scene, active, choisie, { idNeuf: get().forgerUnId, catalogue }, place.avec);
       const prise = evDuGeste('deplacement', { id: active.id, nom: nomDe(active) },
         { verbe: 'joue', entite: { kind: 'station', id: choisie.station.id }, cible: { id: vehiculeId, nom: nomDe(choisie.vehicule) } });
@@ -3001,7 +3000,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
           if (pd && defenseRenoncable(cat)) set({ pendingDefense: { ...pd, renonce: true } });
           return;
         }
-        if (!pd || !battle || pd.feinte || (mode !== 'social' && pd.modes && !pd.modes.includes(mode))) return;
+        if (!pd || !battle || pd.feinte || pd.vehiculeId || (mode !== 'social' && pd.modes && !pd.modes.includes(mode))) return;
         const defenseur = inBattleId(battle, pd.defenderId);
         const attaquant = inBattleId(battle, pd.attackerId);
         // LDB 09 l.207, l.287 ; EDOC 07 l.314
@@ -3473,7 +3472,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!pd) return;
       // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.145
       const attacker = porteurParId(get(), pd.attackerId);
-      const defender = porteurParId(get(), pd.defenderId);
+      const defender = porteurParId(get(), pd.vehiculeId ?? pd.defenderId);
       const lance = garanti(pd.renonce && attacker && defender ? coupSansOpposition(get(), attacker, defender, pd) : pd.result, pd.defenderId, 'issue de la défense');
       // CE QUE CETTE FENÊTRE FERA APRÈS LE COUP (#1858) : la DÉCLARATION de celui qui l'a ouverte, lue
       // ICI et nulle part ailleurs. Une sauvegarde « 1d10 ≥ Indice » (LDB 85 l.98) ou une Déviation

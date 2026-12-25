@@ -50,7 +50,7 @@ import {
   armeDeLaParadeOuDeLaMain,
   armeDeMainPrincipale,
 } from '../engine/combat';
-import { seDeplace } from '../engine/coque';
+import { defenseDuVehicule, seDeplace } from '../engine/coque';
 import { isInanimate, peutLancerLeTest, vivante } from '../engine/structures';
 import { estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
@@ -860,6 +860,14 @@ export function resolveManeuver(
     bus.emit(EVT.SCENE_DIRTY);
   };
 
+  /** Une fenêtre qu'un effet a ouverte tient la main : sa fermeture reprend le tour (`maneuverResume`). */
+  const rendreLaMain = (): boolean => {
+    const p = get().pendingCascade;
+    if (!p || p.purpose !== 'combat' || p.maneuverResume) return false;
+    set({ pendingCascade: { ...p, maneuverResume: { attackerId: attacker.id } } });
+    return true;
+  };
+
   const accordeDesFrappes = maneuverEffects(def).some((e) => flowHasFreeAttack(e.flow));
 
   /** Chemin SILENCIEUX (défenseur NON influençable — cible non-héros / Surpris / sans opposition) : la réaction du
@@ -896,7 +904,7 @@ export function resolveManeuver(
     const contexte = { victim: attacker, indice, set };
     lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def), 'onHit', contexte));
     flushLog();
-    if (!accordeDesFrappes) return false;
+    if (!accordeDesFrappes) return rendreLaMain();
     lines.push(...applyTriggeredEffects(get, attacker, maneuverEffects(def).filter((e) => flowHasFreeAttack(e.flow)), 'onHit', { ...contexte, frappes }));
     flushLog();
     return !!get().pendingDefense || comptePorteursDeSuite(get()) > frappes.porteurs;
@@ -958,12 +966,7 @@ export function resolveManeuver(
   // `applyManeuverEffects` → `applyTriggeredEffects` → `routeTriggeredTest` cadence-aware). On la TAGUE `maneuverResume`
   // pour que sa fermeture reprenne le tour de la créature — MÊME mécanisme que la défense de zone
   // (dispatchCascadeDone → resumeManeuverDefense), sans `defenseDeManoeuvre` bidon pour un Test simple.
-  const p = get().pendingCascade;
-  if (p && p.purpose === 'combat' && !p.maneuverResume) {
-    set({ pendingCascade: { ...p, maneuverResume: { attackerId: attacker.id } } });
-    return true; // tour SUSPENDU : le Test de Résistance influençable tient la main
-  }
-  return false;
+  return rendreLaMain();
 }
 
 /** Valeur de Test de la RÉACTION opposée à une manœuvre pour `tgt` (lue par `reactionDe`) : Initiative
@@ -1045,7 +1048,7 @@ const substitutDeLaStation = (defender: Combatant, combatants: readonly Combatan
 /** La Compétence en laquelle `defender` défend la Melee Attack de `attacker` qui le feinte : celle du Talent de
  *  `attacker` (`feinteDe`), quand `attacker` a le Momentum et `defender` non ; `undefined` sinon. CRB 021 l.262 */
 export function feinteOfferte(battle: Parameters<typeof spendableAdvantage>[0], attacker: Combatant, defender: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  const competence = feinteDe(attacker, cat);
+  const competence = defenseDuVehicule(defender, cat) ? undefined : feinteDe(attacker, cat);
   return competence && spendableAdvantage(battle, attacker) > 0 && spendableAdvantage(battle, defender) <= 0 ? competence : undefined;
 }
 
@@ -1068,8 +1071,11 @@ const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<PendingDefe
 
 /** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
  *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions
- *  (`reactionsDeMelee`) et celle de sa station parmi `combatants`. CRB 021 l.262 ; CRB 021 l.63 ; EDOC 07 l.314 */
+ *  (`reactionsDeMelee`) et celle de sa station parmi `combatants` ; pour un véhicule qui se défend, la Compétence de son
+ *  conducteur (`quiDefend`), seule. CRB 021 l.262 ; CRB 021 l.63 ; EDOC 07 l.314 ; EW 19 l.116 */
 export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue, combatants: readonly Combatant[]): Pick<PendingDefense, 'mode' | 'modes' | 'substituteSkillId' | 'feinte'> => {
+  const conduite = defenseDuVehicule(defender, cat);
+  if (conduite) return { mode: 'social', modes: [], substituteSkillId: conduite.competence.id };
   if (feinte) return { mode: 'social', substituteSkillId: feinte.id, feinte: true };
   const mode = bestDefenseMode(defender, cat, combatants);
   return { mode, ...(mode === 'social' ? { substituteSkillId: substitutDeLaStation(defender, combatants, cat)?.skillId } : {}), ...reactionsDeMelee(defender, cat) };

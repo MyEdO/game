@@ -285,6 +285,8 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'meme-allure': { skill: 'athletisme', difficulty: 'intermediaire', ref: 'EDOC 07 l.328' },
     'allure-differente': { skill: 'athletisme', difficulty: 'difficile', ref: 'EDOC 07 l.330' },
   },
+  eperonner: { esquiver: { skill: 'esquive', difficulty: 'intermediaire', ref: 'EW 18 l.37' } },
+  'grimper-sur-un-engin': { grimper: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'EW 19 l.13' } },
   fuite: { 'touche-en-fuyant': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 15 l.66' } },
   'calme-d-approche': {
     'se-rapprocher': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 21 l.27' },

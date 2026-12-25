@@ -2683,8 +2683,8 @@
       "page": 23,
       "note": "EW 18 l.31-35"
     },
-    "maison": "EW 18 l.33 compte en yards : un yard vaut un mètre. Les mètres des points annoncés s’additionnent, et l’engin avance de chaque case qu’ils paient. EW 18 l.35 : un terrain difficile coûte le double de mètres, pour cette marche seule. Un mur, une autre coque ou une personne sur la route arrête l’engin ; les points annoncés sont dépensés.",
-    "stake": "Chaque point de la réserve mène l’engin tout droit, en avant ou, moins loin, en arrière ; après chaque point, il peut virer. Ce qui lui barre la route l’arrête, et les points annoncés sont dépensés.",
+    "maison": "EW 18 l.33 compte en yards : un yard vaut un mètre. Les mètres des points annoncés s’additionnent, et l’engin avance de chaque case qu’ils paient. EW 18 l.35 : un terrain difficile coûte le double de mètres, pour cette marche seule. Un mur ou une autre coque sur la route arrête l’engin, une personne aussi quand il n’éperonne pas ; les points annoncés sont dépensés.",
+    "stake": "Chaque point de la réserve mène l’engin tout droit, en avant ou, moins loin, en arrière ; après chaque point, il peut virer. Un mur ou un véhicule lui barre la route : il s’y arrête, et les points annoncés sont dépensés. Un engin armé pour cela éperonne qui se trouve sur sa route.",
     "stakeForm": "descripteur",
     "rendu": null
   },

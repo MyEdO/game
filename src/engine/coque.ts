@@ -48,6 +48,10 @@ export function isVehicle(c: Pick<Combatant, 'bodyShape'>): boolean {
 /** `c` est-il un véhicule attelé en marche ? SWC 05 l.49, l.101 ; EDOC 07 l.314 */
 export const seDeplace = (c: Pick<Combatant, 'conduite'> | undefined): boolean => !!c?.conduite?.allure;
 
+/** Comment le véhicule `c` se défend en mêlée (`vehicles.json › defense`) ; `undefined` : il ne se défend pas. EW 19 l.116 */
+export const defenseDuVehicule = (c: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue): VehicleData['defense'] =>
+  (isVehicle(c) ? entreeDe('vehicles', c.creatureId, cat)?.defense : undefined);
+
 /** EDOC 07 l.184-186 */
 export const estCoqueTerrestre = (vehiculeId: string | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
   entreeDe('voiesDeDeplacement', premiereVoie(vehiculeId, cat), cat)?.procedure === 'route';

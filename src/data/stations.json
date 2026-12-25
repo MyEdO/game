@@ -329,5 +329,29 @@
       ]
     },
     "cover": "totale"
+  },
+  {
+    "id": "toit",
+    "type": "stations",
+    "label": "Toit",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 21,
+      "note": "EW 16 l.13"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "steam-tank-capacity",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a034ff616e2a61f6"
+        }
+      ]
+    }
   }
 ]
