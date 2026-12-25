@@ -851,6 +851,7 @@ export function applyTriggeredEffects(
   get: Get, actor: Combatant, effects: TriggeredEffect[], trigger: EffectTrigger, ctx: TriggerCtx,
 ): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
+  if (!effects.some((e) => e.trigger === trigger)) return lines;
   const etat = get();
   const cat = catalogueDu(etat);
   const resolveTrapping = objetDuNarratif(etat.campaignNarratif, cat);

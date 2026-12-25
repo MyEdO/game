@@ -24,7 +24,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition, avecLaReserve, avecLaRouteFinie } from './compagnies';
 import { milieuxAuSite, nourrisAuSite } from './milieuxDeLaCarte';
 import { carteEcrite } from './worldMap';
-import { devisDeTrajet } from './travelFlow';
+import { devisDeTrajet, vivresDuTrajet } from './travelFlow';
 import { creditBourse } from './bourseFlow';
 import { nourrisDuJour, runDailyUpkeep, type DeferredUpkeepTest } from './upkeep';
 import { epreuvesDeFaimDeLEtape } from './travelPostes';
@@ -191,10 +191,11 @@ describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
   });
 });
 
-describe('le devis du trajet (`devisDeTrajet`)', () => {
+describe('les vivres du trajet (`vivresDuTrajet`)', () => {
   const vivres = (voyageurs: Voyageur[], trajet: string) => {
     const s = banc(voyageurs, { ou: { lieu: 'camp' } }).getState();
-    return devisDeTrajet(s, 'groupe', garanti(CARTE.routes.find((r) => r.id === trajet), trajet, 'route'), lieuDeTest('camp'), 'pied').vivres;
+    const route = garanti(CARTE.routes.find((r) => r.id === trajet), trajet, 'route');
+    return vivresDuTrajet(s, 'groupe', route, 'pied', devisDeTrajet(s, 'groupe', route, lieuDeTest('camp'), 'pied').hours);
   };
   it('compte les vivres de ceux que le Talent ne nourrit pas, quand toute la route est de son terrain', () => {
     const groupe = [chasseur(), bouche('Bert', 1), bouche('Carl', 3)];

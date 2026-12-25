@@ -1304,7 +1304,9 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // (#1695) Une fenêtre de Détermination NOMME l'État qu'elle écarte (LDB 17 l.61, « Retirez un État ») :
   // le mod interrogé porte son id quand c'est une op `condition`, et lui seul tombe.
   const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
-  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
+  const suspend = !!c.activeEffects?.some((e) => e.suppressedSource);
+  if (!suspend && !ignores.size) return out;
+  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !(suspend && sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined)));
 }
 
 /** Les passifs de `c` avec ceux de TOUS ses Traits, inhérents compris (`passiveMods` ne rend que ceux de `liveTraits`) :

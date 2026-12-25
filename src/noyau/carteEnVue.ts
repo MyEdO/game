@@ -45,7 +45,7 @@ import { LIBELLES_DE_TAILLE } from '../data/schemas/defs-scenes/worldmap';
 import { villeDe, villesParentesDe } from '../data/schemas/grammaire/region';
 import { PAS_DE_LA_MER, decorDuPlan, merDuDecor, symboleDuMotif, traceDansLaMer, type DecorDuPlan, type FactionDuLieu, type MerDuDecor } from './decorDeCarte';
 import { hash32 } from '../lib/hash';
-import { devisDeTrajet, refusDeDepart, type DevisDeTrajet } from './travelFlow';
+import { devisDeTrajet, refusDeDepart, vivresDuTrajet, type DevisDeTrajet } from './travelFlow';
 import { gesteDeGuetter, gesteDeMarcher } from './tourDeCampagne';
 import { condCtx } from './bourseFlow';
 import { fromBrass, type Money } from '../engine/money';
@@ -281,7 +281,9 @@ export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldM
     auberges: !!route.inns,
     modes: modesDuTrajet(route.modes, groupeMonte).map((mode) => {
       const ordre = s.tourDeCampagne && gesteDeMarcher(s, s.compagnieDuGroupe, route, ici.id, mode);
-      const { plan, passage, vivres } = devisDeTrajet(s, ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe', route, ici.id, mode);
+      const voyageurs = ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe';
+      const { plan, passage, hours } = devisDeTrajet(s, voyageurs, route, ici.id, mode);
+      const vivres = vivresDuTrajet(s, voyageurs, route, mode, hours);
       const jours = ordre?.surLeChamp ? null : plan?.days ?? null;
       return {
         mode: modeEnVue(mode),

@@ -10,7 +10,7 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeMembre } from './designations';
-import { offreDAchat, suivreLePlan, type AchatDObjet, type CanalDAchat } from './monde/planDuNiveau';
+import { offreDAchat, suivreLePlan, type AchatDObjet, type CanalDAchat, type SelectionDuJeu } from './monde/planDuNiveau';
 import { selectionDuLieu } from './merchantFlow';
 import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
 import { compagnieDeLaPlace, membreParId, placeDuHeros } from './compagnies';
@@ -23,6 +23,7 @@ import { bourseOf } from '../engine/bourse';
 import { nomDe } from '../engine/nom';
 import { refKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
+import { memoByDeps } from '../lib/memoParIdentite';
 
 /** Ce qu'un achat change au héros `heroId` de l'état `s` : ses PX, ses sorts, ses objets et sa bourse. */
 function empreinteDAchat(s: Jeu, heroId: string): string {
@@ -107,14 +108,15 @@ export function refusDeSuivreLePlan(s: Jeu, membreId: string): RaisonDuRefus | n
 }
 
 /** Le verbe de la délégation : le membre `membreId` suit son plan (`suivreLePlan`) par le canal du noyau, sous la
- *  sélection du lieu relue à chaque achat (`selectionDuLieu`). Le refus de l'objet (`refusDObjet`) se dit
+ *  sélection du lieu relue à chaque état (`selectionDuLieu`). Le refus de l'objet (`refusDObjet`) se dit
  *  (`refuserGeste`) ; rien d'acheté, celui qui arrête le plan aussi. MyEdO/game#5601 ; MyEdO/game#5214 */
 export function creerActionsDuPlan(get: Get, set: Set) {
   return {
     suivreLePlanDuHeros: (membreId: IdDeMembre) => {
       const refusDuVerbe = refusDeSuivreLePlan(get(), membreId);
       if (refusDuVerbe) return void refuserGeste(get, set, refusDuVerbe);
-      const r = suivreLePlan(canalDuNoyau(get(), get, membreId), membreId, (a) => selectionDuLieu(get(), membreId)(a));
+      const selection = memoByDeps<SelectionDuJeu>();
+      const r = suivreLePlan(canalDuNoyau(get(), get, membreId), membreId, (a) => selection([get()], () => selectionDuLieu(get(), membreId))(a));
       const refus = r.achats.length ? r.refusDObjet : r.refus ?? r.refusDObjet;
       if (refus) refuserGeste(get, set, refus);
     },

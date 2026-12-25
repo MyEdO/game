@@ -1,13 +1,14 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Disease } from './disease';
 import { usagesDeSeancePris } from './usagesDeSeance';
-import type { PassiveMod } from './ops';
+import type { OpPassive, PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { passifsDesObjetsPortes, type PassifsDObjet } from './passifsDObjet';
+import { talentsDesObjetsPortes, type PassifsDObjet } from './passifsDObjet';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { sourceSuspended, effetsAgissants } from './suspension';
 import type { SujetDuJet, TestVise } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
@@ -76,24 +77,33 @@ export interface PorteurDeTalents<T extends Pick<TalentInstance, 'talentId' | 's
  *  tenus suspend, par `suppressTalents` passif : lecture ciblée d'un passif STRUCTUREL, comme
  *  `talentsOctroyes`. CRB 039 l.187 ; ZI 13 l.907 */
 function talentsSuspendusParUnPassif(c: Pick<PorteurDeTalents, 'diseases' | 'activeEffects'>, desObjets: readonly PassifsDObjet[], cat: Catalogue): Set<string> {
-  const ops = [...diseasePassiveOps(c, cat).map(({ op }) => op), ...desObjets.flatMap((p) => p.ops)];
-  return new Set(ops.flatMap((op) => (op.op === 'suppressTalents' ? op.talents.map((t) => t.id) : [])));
+  const suspendus = new Set<string>();
+  const lire = (op: OpPassive): void => { if (op.op === 'suppressTalents') for (const t of op.talents) suspendus.add(t.id); };
+  for (const { op } of diseasePassiveOps(c, cat)) lire(op);
+  for (const { ops } of desObjets) ops.forEach(lire);
+  return suspendus;
 }
+
+/** Les Talents que des ops passives octroient par `grantTalent`. */
+const octroisDesOps = (ops: readonly OpPassive[]): Octroi[] => ops.flatMap((op) => (op.op === 'grantTalent'
+  ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}), ...(op.enPlus ? { enPlus: op.enPlus } : {}) }] : []));
+
+/** Les entrées du dataset `cle` dont le passif octroie un Talent, par catalogue : leurs octrois, par id. */
+const octroisDuDataset = (cle: 'traits' | 'talents') => memoParIdentite((cat: Catalogue): ReadonlyMap<string, readonly Octroi[]> =>
+  new Map(collectionDuCatalogue(cle, cat).flatMap((e): [string, Octroi[]][] => {
+    const octrois = octroisDesOps(e.passive ?? []);
+    return octrois.length ? [[e.id, octrois]] : [];
+  })));
+const octroisDesTraits = octroisDuDataset('traits');
+/** VDM 13 l.471 */
+const octroisDesTalents = octroisDuDataset('talents');
 
 /** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu DIRECT sur
- *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`passifsDesObjetsPortes`). MDG 07 l.250 ; ADE II 04 l.228 */
-export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus(), desObjets = passifsDesObjetsPortes(c, cat)): Octroi[] {
-  const passifs = [
-    ...(c.traits ?? []).map((tr) => entreeDe('traits', tr.id, cat)?.passive),
-    ...desObjets.map((p) => p.ops),
-  ];
-  return passifs.flatMap((ops) => (ops ?? []).flatMap((op) => (op.op === 'grantTalent'
-    ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}), ...(op.enPlus ? { enPlus: op.enPlus } : {}) }] : [])));
+ *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`talentsDesObjetsPortes`). MDG 07 l.250 ; ADE II 04 l.228 */
+export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus(), desObjets = talentsDesObjetsPortes(c, cat)): Octroi[] {
+  const desTraits = octroisDesTraits(cat);
+  return [...(c.traits ?? []).flatMap((tr) => desTraits.get(tr.id) ?? []), ...desObjets.flatMap((p) => octroisDesOps(p.ops))];
 }
-
-/** Talents qu'octroient les Talents `talents`, par leur passif `grantTalent`. VDM 13 l.471 */
-const talentGrantedTalents = (talents: readonly Pick<TalentInstance, 'talentId'>[], cat: Catalogue): RefDesignee[] =>
-  talents.flatMap((t) => (entreeDe('talents', t.talentId, cat)?.passive ?? []).flatMap((op) => (op.op === 'grantTalent' ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}) }] : [])));
 
 /** Talents octroyés par un effet ACTIF porté (`ActiveEffect.grantedTalent`, op `grantTalent` à durée —
  *  Flambeau de Vertu : Sans peur ; Cœurs ardents : Cœur vaillant ; Chanceux d'un événement de bord).
@@ -130,28 +140,28 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
   cat: Catalogue = catalogueDuProcessus(),
 ): (T | TalentInstance)[] {
   const own = c.talents ?? [];
-  const granted: Octroi[] = [];
-  const desObjets = passifsDesObjetsPortes(c, cat);
-  const parLesAuras = (c.passifsProjetes ?? []).flatMap(({ op }): Octroi[] => (op.op === 'grantTalent' ? [{ ...op.talent, ...(op.enPlus ? { enPlus: op.enPlus } : {}) }] : []));
+  const desObjets = talentsDesObjetsPortes(c, cat);
   const parUnPassif = talentsSuspendusParUnPassif(c, desObjets, cat);
-  const suspendu = (id: string): boolean => sourceSuspended(c, { category: 'talents', id }) || parUnPassif.has(id);
-  const parLesTalents = talentGrantedTalents(own.filter((t) => !suspendu(t.talentId)), cat);
-  const octrois: Octroi[] = [...talentsOctroyes(c, cat, desObjets), ...effectGrantedTalents(c), ...parLesAuras, ...parLesTalents];
-  for (const g of octrois) {
-    if (g.enPlus) continue;
-    const already = own.some((t) => t.talentId === g.id && memeSpecialisation(t.spec, g.spec))
-      || granted.some((k) => k.id === g.id && memeSpecialisation(k.spec, g.spec));
-    if (!already) granted.push(g);
+  const parUnEffet = !!c.activeEffects?.some((e) => e.suppressedSource);
+  const suspendu = (id: string): boolean => parUnPassif.has(id) || (parUnEffet && sourceSuspended(c, { category: 'talents', id }));
+  const desTalents = octroisDesTalents(cat);
+  const octrois = [
+    ...talentsOctroyes(c, cat, desObjets), ...effectGrantedTalents(c),
+    ...(c.passifsProjetes ?? []).flatMap(({ op }): Octroi[] => (op.op === 'grantTalent' ? [{ ...op.talent, ...(op.enPlus ? { enPlus: op.enPlus } : {}) }] : [])),
+    ...own.flatMap((t) => { const octroyes = desTalents.get(t.talentId); return octroyes && !suspendu(t.talentId) ? octroyes : []; }),
+  ];
+  const portes: (T | TalentInstance)[] = [...own];
+  for (const { id, spec, enPlus } of octrois) {
+    if (!enPlus && !portes.some((t) => t.talentId === id && memeSpecialisation(t.spec, spec))) portes.push({ talentId: id, spec, times: 1 });
   }
-  const enPlus = octrois.filter((o) => o.enPlus);
-  return [...own, ...granted.map((g) => ({ talentId: g.id, spec: g.spec, times: 1 }))]
-    .filter((t) => !suspendu(t.talentId))
-    .map((t) => {
-      const n = Math.max(0, ...enPlus.filter((o) => o.id === t.talentId && memeSpecialisation(t.spec, o.spec)).map((o) => o.enPlus ?? 0));
-      if (!('times' in t)) return n ? { ...t, times: 1 + n } : t;
-      const times = niveauBorne(t, cat) + n;
-      return times === t.times ? t : { ...t, times };
-    });
+  const plus = octrois.filter((o) => o.enPlus);
+  return portes.flatMap((t): (T | TalentInstance)[] => {
+    if (suspendu(t.talentId)) return [];
+    const n = plus.reduce((max, o) => (o.id === t.talentId && memeSpecialisation(t.spec, o.spec) ? Math.max(max, o.enPlus!) : max), 0);
+    if (!('times' in t)) return [n ? { ...t, times: 1 + n } : t];
+    const times = niveauBorne(t, cat) + n;
+    return [times === t.times ? t : { ...t, times }];
+  });
 }
 
 /** Le niveau auquel `c` porte le Talent `id`, toutes ses spécialisations comprises ; 0 sans lui. DPG 21 l.55, l.79 */

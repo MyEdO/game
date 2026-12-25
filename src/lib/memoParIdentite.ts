@@ -7,7 +7,8 @@
 export function memoParIdentite<K extends object, V>(build: (key: K) => V): (key: K) => V {
   const cache = new WeakMap<K, V>();
   return (key: K) => {
-    if (cache.has(key)) return cache.get(key)!;
+    const retenue = cache.get(key);
+    if (retenue !== undefined || cache.has(key)) return retenue!;
     const value = build(key);
     cache.set(key, value);
     return value;

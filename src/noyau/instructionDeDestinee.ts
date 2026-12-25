@@ -19,7 +19,7 @@ import { compagnieDeLaPlace, herosPlaces, placeDuHeros } from './compagnies';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
-import { ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
+import { acteursEnJeu, ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
 import { recapDe } from './recapLine';
@@ -62,9 +62,10 @@ function alliesDuDefunt(s: Jeu, defunt: Combatant, compagnie: ReturnType<typeof 
 /** Les personnages joueurs morts pour de bon, à leur copie en jeu : le mort d'une bataille de masse attend sa victoire. */
 export function defuntsDesJoueurs(s: Jeu): Combatant[] {
   const combatDeMasseProvisoire = !!s.massBattle?.combatScene && s.battle?.over !== 'victoire';
+  const enJeu = acteursEnJeu(s);
   return herosPlaces(s).flatMap((h) => {
     if (!estPersonnageJoueur(h) || (combatDeMasseProvisoire && inBattleId(s.battle, h.id))) return [];
-    const defunt = porteurParId(s, h.id) ?? h;
+    const defunt = enJeu.find((c) => c.id === h.id) ?? h;
     return defunt.dead && defunt.deces ? [defunt] : [];
   });
 }
