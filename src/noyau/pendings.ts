@@ -1873,6 +1873,10 @@ export type Cloture =
   | { verbe: 'suivreLHumeur' }
   /** Le captif de guerre `captif` livré à la justice, son jugement rendu (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
   | { verbe: 'relacherLeCaptif'; captif: string }
+  /** Ce que les compagnies ont décidé de captifs hors de leur partie (`Compagnie.captifsARegler`, `noyau/sortDesCaptifs.ts`). MyEdO/game#5325 */
+  | { verbe: 'reglerLesCaptifs' }
+  /** Le tour, une fois réglé ce que les compagnies ont décidé (`noyau/tourDeCampagne.ts`). MyEdO/game#5325 */
+  | { verbe: 'lancerLeTour' }
   /** `nombre` compagnies de la faction `faction` à lever, l'une après l'autre (`tourDeCampagne.ts`) ; `entour` : une levée
    *  cachée s'y tient à l'entour de ce lieu, sans lui partout ; `lieu` : la cachette tirée de la première, elle seule.
    *  MyEdO/game#7467 ; #7589 */

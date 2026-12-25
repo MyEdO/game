@@ -271,6 +271,27 @@ describe('ce qu’un joueur décide d’un captif', () => {
       expect([orDe(etat(p).party[0]) - avant, sorts(p)[0], captifs(p)]).toEqual([1000, ['livres', 'Héros l'], []]);
     });
   });
+
+  it('ce que des compagnies ont décidé hors du monde se règle au départ du tour, dans leur ordre, avant qu’aucune ne reçoive son ordre, un jugement ouvert compris', () => {
+    const o = seigneurDeA(GUILDE, { veilleurs: 2, party: ['meneur', 'l', 'm'].map((id) => heros(id, 40, [])) });
+    const ligue = poserSous(o, 'Ligue', ['n'], A, LIGUE, 'conquerants');
+    const p = rouverteAuLieu(o, (s) => {
+      const deux = ['l', 'm'].reduce((etat, id) => ({ ...etat, ...pris(etat, groupeDe(o), id, A, { gardien: ligue }) }), s);
+      const mandat = { lieu: A, gravite: 'grave', vivant: 1000, mort: 500 };
+      return {
+        ...deux, detenus: deux.detenus.map((d) => (d.heros.id === 'l' ? { ...d, heros: { ...d.heros, casier: { mandats: [mandat] } as never } } : d)),
+        compagnies: deux.compagnies.map((c) => (c.id === ligue ? { ...c, captifsARegler: [{ captif: 'l', sort: 'justice' }, { captif: 'm', sort: 'liberation' }] } : c)),
+      };
+    });
+    fermer(p, () => {
+      auSiege(p, 'ordonner', [groupeDe(p), { verbe: 'tenir' }]);
+      auSiege(p, 'resoudreLeTour');
+      expect(etat(p).pendingCascade, 'prémisse : son jugement s’ouvre').not.toBeNull();
+      draineCascade(() => etat(p));
+      const genres = etat(p).faitsDuTour.map(({ fait }) => (fait.genre === 'prisonniers' ? fait.sort : fait.genre));
+      expect(genres.filter((g) => ['livres', 'relaches', 'ordre'].includes(g)).slice(0, 3)).toEqual(['livres', 'relaches', 'ordre']);
+    });
+  });
 });
 
 describe('les siens aux mains de l’ennemi', () => {

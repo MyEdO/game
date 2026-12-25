@@ -291,6 +291,16 @@ export const compagnieAuMonde = (s: Pick<Jeu, 'tourDeCampagne' | 'travelPlan' | 
 /** La bande de la compagnie `c` est-elle chez son joueur (`Compagnie.sortie`) ? PUR. MyEdO/game#5325 */
 export const bandeSortie = (c: Compagnie): boolean => c.sortie !== undefined;
 
+/** `s` est-elle la partie d'une bande chez son joueur (`envoyerLaBande`), et non le monde dont elle part ? PUR. MyEdO/game#5325 */
+export const partieDUneBande = (s: Pick<Jeu, 'compagnies'>): boolean => compagniesDuParticipant(s, PARTICIPANT_LOCAL).some(bandeSortie);
+
+/** La compagnie `id` se joue-t-elle hors de `s` : au monde quand `s` est la partie d'une autre bande, chez son joueur sinon ?
+ *  PUR. MyEdO/game#5325 */
+export const seJoueAilleurs = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): boolean => {
+  const c = compagnieParId(s, id);
+  return c !== undefined && (partieDUneBande(s) ? !compagniesDuParticipant(s, PARTICIPANT_LOCAL).includes(c) : bandeSortie(c));
+};
+
 /** Le lieu `lieu` est-il joué hors du monde : une bande en est partie chez son joueur (`bandeSortie`), d'un autre participant
  *  que `participant` ? PUR. MyEdO/game#5325 */
 export const lieuJoueAilleurs = (s: Pick<Jeu, 'compagnies'>, lieu: IdDeLieu | undefined, participant: IdParticipantDeCampagne): boolean =>

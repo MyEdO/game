@@ -28,6 +28,7 @@ import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { declinerLAffiche, lieuDeRecrutement, retirerLAffiche, type AfficheDeRecrutement } from './recrutement';
 import { engagerLeHeros, patchDeLaMiseEnReserve, refusDeMettreEnReserve, transfererLeReserviste } from './partyFlow';
+import { bandesDesJoueurs } from './sieges';
 
 /** Ce que joue le groupe à une compagnie de son lieu : partir avec elle, ou la quitter, et pourquoi il ne le peut pas. */
 export interface GesteAupresDUneCompagnie { compagnie: IdDeCompagnie; axe: 'rejoindre' | 'quitter'; refus: RaisonDuRefus | null }
@@ -41,7 +42,10 @@ const premierRefus = (offres: readonly CandidatOffert[], ids: readonly string[])
 const refusDeLesAdmettre = (s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, heros: readonly Combatant[]): RaisonDuRefus | null =>
   refusDeLaBande(compagnieParId(s, id)?.faction, [...effectifDeLaCompagnie(s, id), ...heros], catalogueDu(s));
 
-/** Ce que le groupe de `s` joue aux compagnies de son lieu : quitter celle qui l'emploie ; sinon rejoindre chacune de
+/** Le groupe de `s` part-il avec une autre compagnie : non à la table où chaque joueur mène sa bande (`bandesDesJoueurs`). PUR. MyEdO/game#5325 */
+const seLoue = (s: Jeu): boolean => bandesDesJoueurs(s).length < 2;
+
+/** Ce que le groupe de `s` joue aux compagnies de son lieu : quitter celle qui l'emploie ; sinon, s'il se loue (`seLoue`), rejoindre chacune de
  *  celles de son lieu, où ses héros vont tous, refusée quand elle n'a nul besoin d'eux (`refusDeLaCompagnie`) ou ne les
  *  admet pas (`refusDeLesAdmettre`). PUR. */
 export function gestesAupresDesCompagnies(s: Jeu & Partial<CatalogueDeLaPartie>): GesteAupresDUneCompagnie[] {
@@ -54,7 +58,7 @@ export function gestesAupresDesCompagnies(s: Jeu & Partial<CatalogueDeLaPartie>)
   }
   const vivants = s.party.filter((h) => !h.dead);
   const ids = vivants.map((h) => h.id);
-  if (!ids.length) return [];
+  if (!ids.length || !seLoue(s)) return [];
   const refus = ids.reduce<RaisonDuRefus | null>((r, id) => r ?? refusDeMettreEnReserve(s, id), null);
   const places = placesOffertes({ ...s, ...patchDeLaMiseEnReserve(s, ids) }, ids);
   return [...new Set(places.map((o) => o.engagement.args[1]))].map((compagnie) => ({
@@ -104,10 +108,10 @@ export function repondreALAffiche(get: Get, set: Set, id: IdDAffiche): void {
 export const declinerLaProposition = (get: Get, set: Set, id: IdDAffiche): void => declinerLAffiche(set, garanti(affichesLues(get()).find((a) => a.id === id), id, 'affiche lue'));
 
 /** Le groupe peut-il se dire prêt à partir à gages (`Compagnie.disponible`) : le jeu a son tour, où l'IA recrute, le groupe se
- *  tient à un lieu où l'on recrute (`lieuDeRecrutement`), avec un héros vivant, et nulle compagnie ne l'emploie. PUR. MyEdO/game#7781 */
+ *  tient à un lieu où l'on recrute (`lieuDeRecrutement`), avec un héros vivant, nulle compagnie ne l'emploie, et il se loue (`seLoue`). PUR. MyEdO/game#7781 */
 export function peutSOffrir(s: Jeu & Partial<CatalogueDeLaPartie>): boolean {
   const ici = compagnieParId(s, s.compagnieDuGroupe)?.position?.lieu;
-  return s.tourDeCampagne !== null && ici !== undefined && s.party.some((h) => !h.dead) && !employeurDuGroupe(s) && lieuDeRecrutement(s, ici) === ici;
+  return s.tourDeCampagne !== null && ici !== undefined && s.party.some((h) => !h.dead) && !employeurDuGroupe(s) && seLoue(s) && lieuDeRecrutement(s, ici) === ici;
 }
 
 /** Le groupe se dit prêt à partir à gages, ou ne l'est plus. */

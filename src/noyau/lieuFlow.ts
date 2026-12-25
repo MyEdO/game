@@ -25,6 +25,7 @@ import {
   refusDeLaTenue,
   refusDuLieuOccupe,
   refusEnRoute,
+  seJoueAilleurs,
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -223,14 +224,15 @@ export function entreesDuLieu(s: EtatDesServices): EntreeDuLieu[] {
 /** Refus d'un choix de l'écran du lieu tant qu'une autre fenêtre tient la main : la raison, ou `null`. */
 const refusHorsDeLEcran = (s: Jeu): RaisonDuRefus | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : { motif: 'ecranDuLieuFerme' });
 
-/** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), compagnie tenue par l'IA (`refusDeLaTenue`) ou par un autre siège que celui du monde
- *  (`siegeDeLaCompagnie`), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
+/** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), compagnie tenue par l'IA (`refusDeLaTenue`) ou par un autre joueur (`seJoueAilleurs`,
+ *  `siegeDeLaCompagnie`), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
  *  joue. MyEdO/game#5474 ; MyEdO/game#5214 ; MyEdO/game#5221 */
 export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): RaisonDuRefus | null {
   const c = compagnieParId(s, compagnie);
   const siege = siegeDeLaCompagnie(s, compagnie);
   return refusHorsDeLEcran(s)
     ?? refusDeLaTenue(compagnieTenante(s, compagnie))
+    ?? (seJoueAilleurs(s, compagnie) ? { motif: 'compagnieDUnJoueur' } : null)
     ?? (siege === worldSeat(s) ? null : { motif: 'compagnieDUnSiege', compagnie: dataLabel(c?.label, compagnie), siege: nomDuSiege(s.net, siege) })
     ?? refusDEntretienDu(s)
     ?? (c?.position ? null : { motif: 'compagnieHorsDesLieux', compagnie: dataLabel(c?.label, compagnie) });

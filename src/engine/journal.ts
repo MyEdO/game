@@ -882,7 +882,7 @@ export type RaisonDuRefus =
   /** Ce qui ferme un geste d'un héros au conseil d'une ville (`noyau/siegerEnVille.ts`). MyEdO/game#7769 */
   | { motif: 'sansConseil' | 'sansAffaire' | 'voixSansPrise' | 'voixAcquise' | 'voixHostile' | 'voixIncorruptible' | 'salleAcquise' | 'sansVoixAuConseil' | 'dejaAuConseil' | 'siegeFerme' | 'electionOuverte' | 'propositionRecente' }
   /** Ce qui ferme un geste sur un captif de guerre (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
-  | { motif: 'captifHorsDePortee' | 'ranconDemandee' | 'sansRancon' | 'captifSansDelit' | 'captifFidele' | 'essaiRecent' | 'echangeInegal' | 'captifDUnJoueur' | 'captifDesAutres' | 'lieuSansGuet' | 'siensSansArgent' }
+  | { motif: 'captifHorsDePortee' | 'ranconDemandee' | 'sansRancon' | 'captifSansDelit' | 'captifFidele' | 'essaiRecent' | 'echangeInegal' | 'captifDUnJoueur' | 'captifDesAutres' | 'lieuSansGuet' | 'siensSansArgent' | 'captifARegler' }
   /** Ce qui ferme un geste envers un chef (`noyau/chefs.ts`). MyEdO/game#7711 */
   | { motif: 'sansInterlocuteur' | 'dejaParle' | 'dejaOffert' | 'estimeTropBasse' | 'campHostile' | 'sansHommesADonner' | 'sonPropreCamp' | 'chefLoyal' | 'chefRival' | 'sansCamp' | 'posteSuperieurTenu' }
   /** Ce qui ferme un accord entre factions (`noyau/accords.ts`). MyEdO/game#7712 */
@@ -895,6 +895,7 @@ export type RaisonDuRefus =
   | { motif: 'equipeComplete'; travail: { id: string }; places: number }
   | { motif: 'posteRefuseDeServir'; poste: PosteDuLieu }
   | { motif: 'hommesManquants'; hommes: number }
+  | { motif: 'compagnieDUnJoueur' }
   | { motif: 'compagnieDUnSiege'; compagnie: NomDeDonnee; siege: NomDeDonnee }
   | { motif: 'allureRefusee'; heures: number; max: number }
   | { motif: 'ordresAttendus' | 'siegeDistant'; sieges: readonly NomDeDonnee[] }

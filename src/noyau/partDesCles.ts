@@ -9,6 +9,8 @@ import type { DonneesDeSave } from './persistance/save';
 import type { ScheduledEffect } from './pendings';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { avecLaCompagnie, compagnieDeLaPlace, compagnieParId, participantDeLaCompagnie, placeDuHeros, type EtatDesCompagniesEtPlaces } from './compagnies';
+import { captifsEnJeu, type Garde } from './captifs';
+import { commandeLeLieu } from './garde';
 import { bandesDesJoueurs } from './sieges';
 import { joueurDe } from './succession';
 import { marquesDuMonde } from './monde/usable';
@@ -195,18 +197,20 @@ function seDit(fait: EtatDeJeu['faitsDuTour'][number]['fait'], connu: (id: strin
 }
 
 /** Les clés de `vue`, le monde `monde` lu par la bande du participant `participant` (`vuDeLaBande`), réduites à ce qui part
- *  chez elle : ce que portent les compagnies que `portee` admet, et ses fins, au participant local. Ses chasses à un absent
+ *  chez elle : ce que portent les compagnies que `portee` admet, les captifs que gardent celles d'un joueur, ou le lieu qu'elles commandent, et ses fins, au participant local. Ses chasses à un absent
  *  (`chasseUnAbsent`), les échéances communes et les fins à venir restent au monde. PUR. */
 export function clesFiltrees(monde: Jeu, vue: Jeu, participant: IdParticipantDeCampagne, portee: Portee): Partial<EtatDeJeu> {
   const sien = estUnDesSiens(vue, participant, portee);
   const listes = entreesDe(vue, portee, sien);
   const detenus = new Set(listes.detenus.map((d) => d.heros.id));
+  const garde = ({ lieu, gardien }: Garde): boolean => vue.compagnies.some((c) => !c.pilotage && portee(c.id) && (gardien !== undefined ? gardien === c.id : commandeLeLieu(vue, lieu, c)));
+  const gardes = captifsEnJeu(vue).flatMap((c) => (c.detenu && !detenus.has(c.id) && garde(c) ? [c.detenu] : []));
   const sienne = estSaMinuterie(monde, participant);
   const duParticipant = <V>(par: Record<IdParticipantDeCampagne, V>): Record<IdParticipantDeCampagne, V> => (participant in par ? { [PARTICIPANT_LOCAL]: par[participant] } : {});
   const parCompagnie = <T>(par: Partial<Record<IdDeCompagnie, T>>) => Object.fromEntries(Object.entries(par).filter(([id]) => portee(id)));
   const { tourDeCampagne: tour, chapitreDepuis: chapitre } = vue;
   return {
-    ...listes,
+    ...listes, detenus: [...listes.detenus, ...gardes],
     scheduledEffects: vue.scheduledEffects.filter((e) => (e.detenu === undefined ? sienne(e) : detenus.has(e.detenu))).map(({ participant: _sien, ...effet }) => effet),
     ...destineeDe(vue, estUnDesSiens(vue, participant, (c) => portee(c) && participantDeLaCompagnie(vue, c) === participant), PARTICIPANT_LOCAL),
     etatDeContagion: contagionDe(vue, sien),

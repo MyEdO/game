@@ -280,7 +280,7 @@ import { menerLaDiplomatie } from './diplomatieDeLIA';
 import { compterLesEntentes, noterEntreLesCamps, unionDesVilles } from './ententes';
 import { connaitLesPrisonniers } from './captifs';
 import { passerALaFaction } from './priseDuLieu';
-import { capturerLesVaincus, delivrerLesCaptifsDe, direLeSort, epargneAuxPertes, garderLesPrisonniers, preneurDuCamp } from './prisonniers';
+import { capturerLesVaincus, delivrerLesCaptifsDe, direLeSort, epargneAuxPertes, garderLesPrisonniers, preneurDuCamp, verserLesRanconsDe } from './prisonniers';
 import { tenirLesConseils } from './affairesDeVille';
 import { lignesDeLaSolde, retenirLaTroupe, solderLesTroupes } from './soldeDesTroupes';
 import { avancerLesTravaux, ordonnerLesTravaux, puissanceDesTravaux } from './travauxDuLieu';
@@ -2238,9 +2238,10 @@ function aRentre(s: Jeu, c: Compagnie): boolean {
  *  ses morts nommés retenus (`Jeu.personnagesTenus`) ; sa faction sans plus aucune compagnie ni levée au réglage
  *  (`ReglageDuTour.levees`), chaque lieu dont le tenant la désigne (`tenantDeLaCompagnie`) et qui ne compte plus d'homme en
  *  armes (`MapPlace.effectif`) perd son tenant ; ses établissements gardent le leur. Ses détenus passent à une compagnie de
- *  la faction de `heritiere` (`reprendreLesDetenus`), les captifs qu'elle gardait sont délivrés. MyEdO/game#7224 ; MyEdO/game#7672 */
+ *  la faction de `heritiere` (`reprendreLesDetenus`), les captifs qu'elle gardait sont délivrés, les rançons qu'elle a payées versées (`verserLesRanconsDe`). MyEdO/game#7224 ; MyEdO/game#7672 */
 function retirerDeLEtat(get: Get, set: Set, c: Compagnie, heritiere: Parameters<typeof reprendreLesDetenus>[1]): void {
   delivrerLesCaptifsDe(get, set, [c.id]);
+  verserLesRanconsDe(get, set, c);
   const s = get();
   const { id } = c;
   const membres = new Set(idsDesMembres(c));
@@ -3303,6 +3304,14 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
   return null;
 }
 
+/** Le tour part : les candidats renvoyés, les ordres de l'IA donnés, chacun en route, jusqu'à sa première attente. */
+function lancerLeTour(get: Get, set: Set): void {
+  renvoyerLesCandidats(get, set);
+  donnerLesOrdresDeLIA(get, set);
+  revelerEtPartir(get, set);
+  reprendreLeTour(get, set);
+}
+
 export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
   return {
     poserLesCompagniesDeDepart: (humaines) => poserLesCompagniesDeDepart(get, set, humaines),
@@ -3317,10 +3326,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
       const refus = refusDeResoudreLeTour(get());
       if (refus) return void refuserGeste(get, set, refus);
       set((s: Jeu) => ({ compagnies: s.compagnies.map(({ sortie: _sortie, ...c }) => c) }));
-      renvoyerLesCandidats(get, set);
-      donnerLesOrdresDeLIA(get, set);
-      revelerEtPartir(get, set);
-      reprendreLeTour(get, set);
+      cloturer(get, set, undefined, [{ verbe: 'reglerLesCaptifs' }, { verbe: 'lancerLeTour' }]);
     },
   } satisfies FabriqueDuNoyau;
 }
@@ -3398,6 +3404,8 @@ export const TABLES = {
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
+    /** Le départ du tour (`lancerLeTour`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, il s'y confie. MyEdO/game#5325 */
+    lancerLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : lancerLeTour(get, set)),
     /** Les rixes du tour, puis sa clôture (`cloreApresLesRixes`) — verbe de CLÔTURE (#1508). MyEdO/game#7194 */
     cloreApresLesRixes: (get, set) => cloreApresLesRixes(get, set),
     /** La clôture du tour après ses bras de fer (`cloreApresLesBrasDeFer`) et sa justice (`jugerLeTour`) — verbe de

@@ -80,7 +80,7 @@ function partieDerivee(monde: Monde, compagnie: IdDeCompagnie, portee: (c: Compa
     if (c.candidats && !entieres.has(c.id)) return { ...c, reserve: [] };
     if (compagniesDuParticipant(monde, participant).some((x) => x.id === c.id)) return locale;
     if (c.pilotage || c.candidats) return c;
-    const { flags: _flags, memoire: _memoire, ...sansSecret } = locale;
+    const { flags: _flags, memoire: _memoire, captifsARegler: _decides, ...sansSecret } = locale;
     const autre = { participant: sien || participant };
     return entieres.has(c.id) ? { ...sansSecret, ...autre }
       : { ...compagnieAuLoin(c), ...autre };

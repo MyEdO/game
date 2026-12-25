@@ -829,7 +829,19 @@ export interface Compagnie {
    *  (`jouerLEntretienDesRoundsEcoules`) ni l'entretien du monde (`runDailyUpkeep`) ne les lui recomptent.
    *  MyEdO/game#5325 */
   readonly vecu?: { readonly minute: number; readonly jour: number; readonly aube: number };
+  /** Absent : rien. Ce que la compagnie a décidé de captifs dont les leurs, le gardien ou le lieu se jouent hors de sa partie
+   *  (`seJoueAilleurs`), réglé au monde au départ du tour (`reglerLesCaptifs`). MyEdO/game#5325 */
+  readonly captifsARegler?: readonly CaptifARegler[];
 }
+
+/** Ce qui se règle d'un captif au départ du tour : le sort que son gardien a choisi, `hommes` ceux que l'essai de la minute `essai` a convaincus de le suivre ; l'un
+ *  des siens reçu en échange (`contre`) ; le rachat d'hommes par leur faction, `montant` sous déjà payés ; ou une rançon payée, en sous, due à qui le gardait. MyEdO/game#7707 */
+export type CaptifARegler =
+  | { readonly captif: string; readonly sort: 'rancon' | 'liberation' | 'justice' }
+  | { readonly captif: string; readonly sort: 'enrolement'; readonly hommes: number; readonly essai: number }
+  | { readonly captif: string; readonly sort: 'echange'; readonly contre: string }
+  | { readonly captif: string; readonly sort: 'rachat'; readonly montant: number; readonly lieu: IdDeLieu }
+  | { readonly verse: number; readonly lieu: IdDeLieu; readonly gardien?: IdDeCompagnie };
 
 /** Ce qu'une compagnie se rappelle de la partie hors du groupe : son brouillard, les noms qu'elle a vus, son meneur, son
  *  journal et ses repères, ses indices et ses dialogues.

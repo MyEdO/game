@@ -313,7 +313,7 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
     fondation = [sauver(semaine, QUAND).data];
     fonder(semaine);
     fondation.push(sauver(semaine, QUAND).data);
-    effets(semaine, { op: 'money', montant: { brass: 24000 } }, { op: 'giveTrapping', objet: { id: 'justaucorps-de-cuir' } }, { op: 'giveTrapping', objet: { id: 'joyau' } }, { op: 'damageArmour' });
+    effets(semaine, { op: 'money', montant: { brass: 24000 } }, { op: 'giveTrapping', objet: { id: 'justaucorps-de-cuir' } }, { op: 'giveTrapping', objet: { id: 'joyau' } }, { op: 'damageArmour', loc: 'corps' });
   }, 60_000);
 
   /** Les gestes ouverts de l'écran du lieu que `faits` n'a pas joués : ses services, son site, ses points d'intérêt et ses

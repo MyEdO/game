@@ -2,7 +2,7 @@
  * PRENDRE, GARDER ET RENDRE DES PRISONNIERS DE GUERRE (MyEdO/game#7707) : les vaincus laissés à terre pris par qui l'emporte, leur garde et
  * leur pain à la clôture du tour, ce que l'IA en fait, et leur retour chez les leurs. Règle maison `prisonniers-de-guerre`. LDB 18 l.44-46 ; ADE II 08 l.124
  */
-import type { Compagnie, Jeu } from './etat';
+import type { CaptifARegler, Compagnie, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -19,12 +19,14 @@ import { actorStatus } from '../engine/social';
 import { garanti } from '../lib/garanti';
 import { payeursDeLAmende, payFromGroup, refusDuMontant } from './bourseFlow';
 import {
+  captifDAilleurs,
   CAPTIFS_PAR_GARDE,
   captifsEnJeu,
   chezLesSiens,
   conduiteEnvers,
   connaitLesPrisonniers,
   gardiensDe,
+  laisserAuMonde,
   nourrir,
   prixDuCaptif,
   puiserALaVille,
@@ -141,7 +143,7 @@ export function demanderLaRancon(get: Get, set: SetFn, c: Captif): void {
   direLeSort(get, 'rancon', c, c.nombre, prix);
 }
 
-/** La compagnie `compagnie` paie la rançon du captif `c`, versée à qui le garde, et il rentre chez les siens ; faux : elle ne le peut pas. */
+/** La compagnie `compagnie` paie la rançon du captif `c`, versée à qui le garde, et il rentre chez les siens, au départ du tour s'il est d'ailleurs (`captifDAilleurs`) ; faux : elle ne le peut pas. */
 export function racheterLeCaptif(get: Get, set: SetFn, c: Captif, compagnie: IdDeCompagnie): boolean {
   if (c.rancon === undefined) return false;
   if (c.detenu) {
@@ -149,9 +151,25 @@ export function racheterLeCaptif(get: Get, set: SetFn, c: Captif, compagnie: IdD
     return !get().detenus.some((d) => d.heros.id === c.id);
   }
   if (!payFromGroup(get, set, fromBrass(c.rancon), { motif: 'amende' }, { compagnie })) return false;
-  toucherLaRancon(get, set, c, c.rancon);
-  rendreLaLiberte(get, set, c, 'rachetes', c.nombre, c.rancon);
+  const rachat = { captif: c.id, sort: 'rachat', montant: c.rancon, lieu: c.lieu } as const;
+  if (captifDAilleurs(get(), c)) laisserAuMonde(set, compagnie, rachat);
+  else acheverLeRachat(get, set, compagnie, rachat);
   return true;
+}
+
+/** Achève le `rachat` que la compagnie `compagnie` a payé : la somme va à qui garde les captifs, libres ; ou lui revient s'ils ne sont plus en jeu. */
+export function acheverLeRachat(get: Get, set: SetFn, compagnie: IdDeCompagnie, { captif, montant, lieu }: Extract<CaptifARegler, { sort: 'rachat' }>): void {
+  const c = captifsEnJeu(get()).find((x) => x.id === captif);
+  toucherLaRancon(get, set, c ?? { lieu, gardien: compagnie }, montant);
+  if (c) rendreLaLiberte(get, set, c, 'rachetes', c.nombre, montant);
+}
+
+/** Verse ce que la compagnie `c`, qui sort de la partie, a payé pour des captifs (`Compagnie.captifsARegler`). */
+export function verserLesRanconsDe(get: Get, set: SetFn, c: Compagnie): void {
+  for (const affaire of c.captifsARegler ?? []) {
+    if ('verse' in affaire) toucherLaRancon(get, set, affaire, affaire.verse);
+    else if (affaire.sort === 'rachat') acheverLeRachat(get, set, c.id, affaire);
+  }
 }
 
 /** Enrôle `nombre` hommes du captif `c` dans la compagnie `compagnie`, fait `enroles` au journal : en fiche, il en est membre ; un chef de poste y entre en fiche ; des
