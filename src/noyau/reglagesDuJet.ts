@@ -41,6 +41,7 @@ import { domainesEnAttente, offreDeLIncantation, type ReglageOffertDeLIncantatio
 import { sequenceAbandonOf } from './sequenceCore';
 import {
   feinteDuCoupEnAttente,
+  localisationAuPalierEnAttente,
   manoeuvreOfferte,
   tourbillonOffert,
   tirImposeEnAttente,
@@ -268,7 +269,7 @@ const offreDesIssues = (s: Jeu): FermetureDuJet | null => {
 
 /** La déclaration de chaque réglage, table TOTALE sur `ReglagesDuJet`. */
 export const REGLAGES_DU_JET = {
-  attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, imposerLeDe: { ...avant, offre: (s) => (tirImposeEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant, tourbillon: { ...avant, offre: (s) => (tourbillonOffert(s) === undefined ? 'nonOffert' : null) }, manoeuvre: { ...avant, offre: (s) => (manoeuvreOfferte(s) ? null : 'nonOffert') }, localisationAuPalier: apres },
+  attaque: { localisation: avant, localisationDuCritique: apres, arme: avant, atoutOptionnel: avant, deuxArmes: avant, retenirSesCoups: avant, feinte: { ...avant, offre: (s) => (feinteDuCoupEnAttente(s) ? null : 'nonOffert') }, imposerLeDe: { ...avant, offre: (s) => (tirImposeEnAttente(s) ? null : 'nonOffert') }, sansLaCorde: avant, empoigner: avant, tourbillon: { ...avant, offre: (s) => (tourbillonOffert(s) === undefined ? 'nonOffert' : null) }, manoeuvre: { ...avant, offre: (s) => (manoeuvreOfferte(s) ? null : 'nonOffert') }, localisationAuPalier: { ...apres, offre: (s) => (localisationAuPalierEnAttente(s) ? null : 'nonOffert') } },
   defense: { reaction: avant, armeDeParade: avant, porteBouclier: avant, riposte: avant },
   incantation: {
     effetCritique: offertDuSort(apres, 'effetCritique'), domaine: offertDuSort(avant, 'domaine'), formeConjuree: offertDuSort(horsDuJet, 'formeConjuree'),

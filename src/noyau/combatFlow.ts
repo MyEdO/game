@@ -1561,6 +1561,12 @@ export function victimeDuCoup(battle: BattleState, target: Combatant, pa: Pendin
   return pa.victimId ? inBattleId(battle, pa.victimId) ?? target : target;
 }
 
+/** L'attaque en attente laisse-t-elle à son attaquant la Localisation de sa touche (`localisationAuPalierOuverte`) ? AA 12 l.13 */
+export function localisationAuPalierEnAttente({ battle, pendingAttack: pa }: Pick<Jeu, 'battle' | 'pendingAttack'>): boolean {
+  const cible = pa && inBattleId(battle, pa.targetId);
+  return !!battle && !!cible && localisationAuPalierOuverte(pa, victimeDuCoup(battle, cible, pa));
+}
+
 /** Arme de l'attaque gratuite de créature `maneuverId` de `attacker` : celle du jet piloté
  *  (`attackWeaponOf`) et de l'aperçu du geste (`apercuDuGeste`). `null` quand
  *  l'attaque épingle une arme PORTÉE (`weaponUid`) : c'est alors elle qui frappe. LDB 85 l.387 */

@@ -1613,7 +1613,7 @@
     "ciblage": "distance",
     "source": {
       "book": "aux-armes",
-      "page": 138
+      "page": 137
     },
     "stake": "Selon le DR du Test : Localisation des Dégâts au choix, Atout Perforante, Coup Critique d’office, Atout Dévastatrice.",
     "stakeForm": "descripteur",
@@ -1687,6 +1687,7 @@
                     "sides": 10
                   }
                 },
+                "ignoreTB": false,
                 "ignoreAP": true
               }
             ]

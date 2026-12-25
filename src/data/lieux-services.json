@@ -491,7 +491,12 @@
         }
       }
     ],
-    "maison": "Difficulté pour rassembler la foule (LDB 23 l.244 ; CRB 048 l.133) : le livre la laisse au MJ « en fonction de la constitution de la foule ». Valeur maison : des habitués échauffés par la boisson, Accessible (+20) ; deux Niveaux de plus contre une autre cible (LDB 23 l.248). Rassembler la foule prend une heure."
+    "maison": "Difficulté pour rassembler la foule (LDB 23 l.244 ; CRB 048 l.133) : le livre la laisse au MJ « en fonction de la constitution de la foule ». Valeur maison : des habitués échauffés par la boisson, Accessible (+20) ; deux Niveaux de plus contre une autre cible (LDB 23 l.248). Rassembler la foule prend une heure.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 201,
+      "note": "LDB 23 l.244-248"
+    }
   },
   {
     "id": "guilde",
@@ -1177,7 +1182,12 @@
         }
       }
     ],
-    "maison": "Difficulté pour rassembler la foule (LDB 23 l.244 ; CRB 048 l.133) : le livre la laisse au MJ « en fonction de la constitution de la foule ». Valeur maison : des passants que rien ne réunit, Intermédiaire (+0) ; deux Niveaux de plus contre une autre cible (LDB 23 l.248). Rassembler la foule prend une heure."
+    "maison": "Difficulté pour rassembler la foule (LDB 23 l.244 ; CRB 048 l.133) : le livre la laisse au MJ « en fonction de la constitution de la foule ». Valeur maison : des passants que rien ne réunit, Intermédiaire (+0) ; deux Niveaux de plus contre une autre cible (LDB 23 l.248). Rassembler la foule prend une heure.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 201,
+      "note": "LDB 23 l.244-248"
+    }
   },
   {
     "id": "banque",
