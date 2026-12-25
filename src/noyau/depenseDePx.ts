@@ -34,6 +34,7 @@ import {
   type MaitreDesSorts,
   type VerdictApprentissage,
 } from '../engine/grimoire';
+import { competencesDeBase } from '../engine/skills';
 import { modeleDe } from '../engine/modeleDeProgression';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -44,7 +45,12 @@ import type { Combatant } from '../engine/types';
 import { perteDeLaMainPrincipale } from '../engine/bras';
 import { penaliteDeMainSecondaire } from '../engine/combat';
 import { nomDe } from '../engine/nom';
+import { buildActorView } from '../engine/actorView';
+import { conditionsManquantes } from '../engine/flowCore';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { garanti } from '../lib/garanti';
 import { carriereDeSaClasse, parcoursManquant } from '../engine/combatFeatures/dispatch';
+
 
 /** La règle optionnelle de progression `id` vaut-elle pour `hero` : active, et applicable à son modèle
  *  (`ModeleDeProgression.reglesOptionnelles`) ? LDB 07 l.89, l.140 */
@@ -59,21 +65,26 @@ function mentorRequis(s: Pick<Jeu, 'flags'>, hero: Combatant, inCareer: boolean,
 }
 
 /** Refus d'augmenter par les PX la Compétence `competence` hors carrière quand le modèle de `hero` ferme les Compétences
- *  avancées hors carrière, ou `null`. Lu par `refusDAugmentation`. CRB 018 l.69 */
+ *  avancées hors carrière, ou `null` ; une Compétence rendue de Base (`competencesDeBase`) reste ouverte. Lu par
+ *  `refusDAugmentation`. CRB 018 l.69 ; CRB 021 l.744 */
 function refusDeCompetenceHorsCarriere(hero: Combatant, competence: RefDesignee, inCareer: boolean, cat: Catalogue): RaisonDuRefus | null {
-  const fermee = !inCareer && !modeleDe(hero).horsCarriere.competencesAvancees && entreeDe('skills', competence.id, cat)?.acces === 'avancee';
+  const fermee = !inCareer && !modeleDe(hero).horsCarriere.competencesAvancees && entreeDe('skills', competence.id, cat)?.acces === 'avancee' && !competencesDeBase(hero, competence, cat).length;
   return fermee ? { motif: 'advancedSkillOutOfCareer', qui: nomDe(hero), competence } : null;
 }
 
 /** Refus d'acquérir le Talent (id, spec) propre au Talent : interdit à l'espèce (`interditALEspece`), prise fermée (`refusDeLaPrise`, LDB 10 ; CRB 021 l.394), puis Domaine
- *  arcanique refusé (`arcaneDomainGate`, LDB 46 l.177). Verdict UNIQUE d'`acheterLeTalent` et de la vue
+ *  arcanique refusé (`arcaneDomainGate`, LDB 46 l.177), après l'accès réservé du Talent (`when`), dont chaque Condition manquante est nommée (HEPG 35 l.37). Verdict UNIQUE d'`acheterLeTalent` et de la vue
  *  d'avancement ; le combat et les PX se refusent à part (`refusDepensePx`). */
 export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const quoi = { talent: { id: talentId, spec } };
   if (interditALEspece(hero, 'talent', quoi.talent, cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'interditALEspece' } };
   const prise = refusDeLaPrise(hero, { id: talentId, spec }, cat);
   if (prise) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: prise };
-  if (spec == null || !entreeDe('talents', talentId, cat)?.grantsArcaneDomain) return null;
+  const { when, refus, grantsArcaneDomain } = entreeDe('talents', talentId, cat) ?? {};
+  const porteur = when && buildActorView(hero, cat);
+  const manque = when ? conditionsManquantes(when, { flags: {}, gameTime: 0, party: [hero], caster: porteur }, cat) : [];
+  if (manque.length) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'conditionsManquantes', texte: dataLabel(garanti(refus, talentId, 'refus du Talent').texte), manque } };
+  if (spec == null || !grantsArcaneDomain) return null;
   const gate = arcaneDomainGate(hero, spec, cat);
   return gate.ok ? null : { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: gate.reason };
 }
@@ -84,11 +95,12 @@ export function refusDePx(hero: Combatant, cost: number): RaisonDuRefus | null {
   return (hero.xp ?? 0) < cost ? { motif: 'pxInsuffisantsDuHeros', qui: nomDe(hero), cout: cost } : null;
 }
 
-/** Les Talents dont `hero` peut se défaire (`rachat`), à leur prix, et le refus de ses PX. CRB 021 l.171 */
-export const talentsAQuitter = (hero: Combatant, cat: Catalogue): { talent: { id: string; spec?: string }; cout: number; refus: RaisonDuRefus | null }[] =>
+/** Les Talents dont `hero` peut se défaire (`rachat`), à leur prix, la Colère des dieux qu'ils attirent (`colereAuRachat`) et
+ *  le refus de ses PX. CRB 021 l.35, l.81, l.171, l.350, l.470, l.746 */
+export const talentsAQuitter = (hero: Combatant, cat: Catalogue): { talent: { id: string; spec?: string }; cout: number; colere?: true; refus: RaisonDuRefus | null }[] =>
   (hero.kind === 'heros' ? hero.talents : []).flatMap(({ talentId, spec }) => {
-    const cout = entreeDe('talents', talentId, cat)?.rachat;
-    return cout === undefined ? [] : [{ talent: { id: talentId, ...(spec === undefined ? {} : { spec }) }, cout, refus: refusDePx(hero, cout) }];
+    const { rachat: cout, colereAuRachat: colere } = entreeDe('talents', talentId, cat) ?? {};
+    return cout === undefined ? [] : [{ talent: { id: talentId, ...(spec === undefined ? {} : { spec }) }, cout, ...(colere ? { colere } : {}), refus: refusDePx(hero, cout) }];
   });
 
 /** Le prochain rang que le héros peut racheter. Le talent peut déjà avoir entièrement
@@ -150,7 +162,7 @@ export function refusDAchatDuSort(hero: Combatant, cle: string, opts: { discount
   const prix = prixDuSort(hero, sp, { ...opts, domaine }, cat)!;
   const manque = refusDePx(hero, prix.cout);
   if (manque) return manque;
-  const talent = eligibleTalent(hero, sp, cat)!;
+  const talent = eligibleTalent(hero, sp, cat, domaine)!;
   return vautUnePrise(talent, sp) && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec, cat) ? { motif: 'talentMax' } : null;
 }
 

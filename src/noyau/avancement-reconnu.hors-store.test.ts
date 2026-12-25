@@ -14,6 +14,7 @@ import { composer, type Composition } from '../data/schemas/catalogue/catalogue'
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { porterAuNiveau } from './monde/planDuNiveau';
+import { sourceDeLaGraine } from './rollSeam';
 
 const SOLDAT = 'soldat-5e';
 const classeDe = (id: string) => careers.find((c) => c.id === id)!.class.id;
@@ -25,7 +26,7 @@ const AILLEURS = classeDe(parmi(false).id);
 function banc(regles: Composition['regles'] = { 'avancement-reconnu-en-jeu': true }): Banc {
   const catalogue = composer(BIBLIOTHEQUE, { coeur: '5e', regles });
   const ne: Combatant = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: SOLDAT, label: 'H', seed: 7827 }), progression: '5e' };
-  return ouvrirLeBanc({ graine: 7, desFixes: true, catalogue, etat: { party: [{ ...porterAuNiveau(ne, 1, idsDeTest, catalogue, () => true, true), xp: 1000 }] } });
+  return ouvrirLeBanc({ graine: 7, desFixes: true, catalogue, etat: { party: [{ ...porterAuNiveau(ne, 1, idsDeTest, sourceDeLaGraine, catalogue, () => true, true), xp: 1000 }] } });
 }
 const lui = (b: Banc) => b.getState().party[0];
 const reconnaitre = (b: Banc, o: Omit<Extract<GameOp, { op: 'ouvrirLePassage' }>, 'op'> = {}) =>

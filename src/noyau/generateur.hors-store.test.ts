@@ -163,9 +163,9 @@ it.each([['4e', catalogueDuBanc], ['5e', catalogueDuJeu5e]] as const)('sous le c
         if (n.effet.personne === 'expert' || 'entite' in n.effet.personne) return;
         const h = engagementDeLaPersonne(n.effet.personne, cat);
         const refus = refusDeLaFiche(h.fiche, cat);
-        const recrue = refus ? undefined : herosDeLEngagement(h, idsDeTest, makeRNG(1), cat);
+        const recrue = refus ? undefined : herosDeLEngagement({ ...h, id: 'recrue', faces: {} }, idsDeTest, cat);
         const { sexe: _, ...sansSexe } = h.fiche;
-        const anonyme = refus ? undefined : herosDeLEngagement({ fiche: sansSexe }, idsDeTest, makeRNG(1), cat);
+        const anonyme = refus ? undefined : herosDeLEngagement({ fiche: sansSexe, id: 'recrue', faces: {} }, idsDeTest, cat);
         if (!recrue || !anonyme || nomDe(recrue) === nomDe(anonyme) || toBrass(gagesHebdo(statutTenu(recrue, cat), cat)) <= 0) ecarts.push(`${id} › ${offre.id} : ${JSON.stringify(refus)}`);
       });
     }

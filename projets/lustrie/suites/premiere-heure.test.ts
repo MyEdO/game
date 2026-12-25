@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
 import { enScene } from '../../../src/hote/enScene';
-import { entreeDe, flowFromEffects, intentionDuClicDExploration, paquetDuJeu, porteursEnVue, type Jeu } from '../../../src/noyau';
+import { entreeDe, flowFromEffects, intentionDuClicDExploration, paquetDuJeu, porteursEnVue } from '../../../src/noyau';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
@@ -18,12 +18,14 @@ const PRETS = partie.debut!.prets;
 /** Les pas que prend, au plus, l'histoire d'un héros jusqu'à son projet. */
 const PAS = 80;
 
+type JoueurDeSkeggi = ReturnType<typeof ouvrirLaPartieJoueur>;
+
 /** La partie neuve du héros prêt `id`, à la graine `graine`, fermée après `jouer`. */
-function avec<R>(id: string, jouer: (j: ReturnType<typeof ouvrirLaPartieJoueur>, s: () => Jeu) => R, graine = 1): R {
+function avec<R>(id: string, jouer: (j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat']) => R, graine = 1): R {
   const j = ouvrirLaPartieJoueur(partie, DEPART, graine);
   try {
     j.prendre(id, null);
-    return jouer(j, () => j.o.partie.etat() as Jeu);
+    return jouer(j, j.o.partie.etat);
   } finally {
     j.o.partie.fermer();
   }
@@ -143,7 +145,7 @@ describe('la première heure à Skeggi', () => {
       j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'startDialogue', dialogue: { id: dialogue.id } }]) });
       expect(enScene(s())!.conversation, `${noeud.id} : on se parle`).toBeTruthy();
       j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['dialogue', 'reponse', choix.id] } as never);
-      expect(s().party[0].passagesOuverts).toEqual({ [career]: careerLevel! + 1 });
+      expect(s().party[0].passagesOuverts).toEqual({ [career!]: careerLevel! + 1 });
     });
   });
 });

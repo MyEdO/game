@@ -85,7 +85,7 @@ export function usageDeLIA(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant, 
   if (tenuParUnHumain(s, c.id)) return null;
   const cat = catalogueDu(s);
   const reussite = issuesOffertes(c, jet, cat).find((o) => o.issue === 'reussite' && o.avantLeJet);
-  if (reussite) return { reussite: { de: reussite.de, sl: reussite.dr ?? 0 } };
+  if (reussite?.avantLeJet) return { reussite: { de: reussite.de, sl: reussite.dr ?? 0 } };
   const levier = levierSansMalus(c, cat);
   if (!levier || levier.pris || !subitUnMalus(s, c, jet, cible)) return null;
   const levee = leveeDuJet(c, jet, cible, cat);

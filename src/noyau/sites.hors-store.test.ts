@@ -200,6 +200,16 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(siteEnVue(b.getState())?.fouilles[0].gestes.map((g) => g.refus)).toEqual([{ motif: 'horsDEtat', qui: 'A' }, null]);
   });
 
+  it('un compagnon que l’IA tient ne reçoit pas de fouille : son geste dit la raison du refus que rendrait le verbe (MyEdO/game#7781)', () => {
+    const b = banc();
+    b.setState((s) => ({
+      party: s.party.map((h) => (h.id === HEROS ? h : { ...h, gages: { laiton: 0, detacheDe: 'pilotee' } })),
+      compagnies: [...s.compagnies, { ...s.compagnies[0], id: 'pilotee', label: 'Pilotée', reserve: [], pilotage: { profil: 'pillards' } }],
+    }) as never);
+    b.actions.entrerAuSite(RANGEES.vivante);
+    expect(siteEnVue(b.getState())?.fouilles[0].gestes.map((g) => g.refus)).toEqual([null, { motif: 'tenueParLIA', compagnie: 'Pilotée' }]);
+  });
+
   it('la sauvegarde rend le site et ses fouilles closes', () => {
     const b = banc();
     b.actions.entrerAuSite(RANGEES.profanee);

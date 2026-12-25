@@ -68,7 +68,7 @@ it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte 
 }, 60_000);
 
 it('guide vers le relais puis propose une autre activité', () => {
-  const o = ouvrir(7);
+  const o = ouvrir(11);
   const { passer, agir } = pilote(o);
   try {
     passer(() => o.partie.etat().interlude?.phase === 'activities');
@@ -283,18 +283,20 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
 }, 60_000);
 
 it.each([
-  ['terres-des-cendres', 'victoire'],
-  ['bassins-de-jade', 'fuite'],
-])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue) => {
+  ['terres-des-cendres', 'victoire', 40],
+  ['bassins-de-jade', 'fuite', -10],
+])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue, renfort) => {
   const cadence = preferenceDef('combat-cadence')!;
   const avant = cadence.get();
   cadence.set('auto');
-  /** La partie entre au site, y affronte le maître et finit le combat par l'issue du cas. */
+  /** La partie entre au site, y affronte le maître à la force que l'issue demande (`renfort`) et finit le combat par l'issue du cas. */
   function affronteLeMaitre(jouee: PartieDeLHote): boolean {
-    const { choisir, passer } = pilote(jouee);
+    const { choisir, passer, agir } = pilote(jouee);
     choisir(lieu);
     choisir('entrerAuSite');
     passer();
+    agir(jouee.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: (['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance'] as const)
+      .map((characteristic) => ({ op: 'charMod' as const, characteristic, mod: renfort, durationHours: 24 })) }]) }));
     const id = jouee.partie.etat().prochainId;
     const combat = cycle(jouee).commandes.find((c) => c.id === 'affronterLeMaitre' && !c.refus);
     if (jouee.partie.etat().prochainId !== id) throw new Error('Lire les gestes du cycle forge un id.');

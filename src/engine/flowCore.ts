@@ -82,6 +82,8 @@ import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
+import { domainSpellsKnown } from './grimoire';
+import { rangAcheve } from './advancement';
 import {
   attitudeEnvers,
   enTeteDesLieux,
@@ -115,7 +117,7 @@ import {
   structuresVacantes,
   estUneAgglomeration,
 } from './croissances';
-import { faveursDuesDe } from './favor';
+import { faveursDe } from './favor';
 import { intrigueRepond } from './intrigues';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -123,6 +125,8 @@ import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetAgit } from './suspension';
+import { getTestPolicy } from './testPolicy';
+import { seuilDuPalier } from './tests';
 
 export { poserEnjeu } from './enjeuDuTest';
 
@@ -325,7 +329,7 @@ export interface ConditionCtx {
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `dirigeant`, `presente`, `attitude`, `position`, `etablissements`, `croissance`, `ravitaillement`,
-   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `presenceDuGuet`, `agglomeration`, `lotsIllicites`, `grief`, `lieuxTenus`, `membresVivants`, `faveurDue`, `gereUneEntreprise`, `contact` et `soutien`.
+   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `terreTenue`, `jungle`, `presenceDuGuet`, `agglomeration`, `lotsIllicites`, `grief`, `lieuxTenus`, `membresVivants`, `faveurDue`, `gereUneEntreprise`, `contact` et `soutien`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
@@ -384,11 +388,15 @@ export interface ConditionCtx {
   readonly enEspaceClos?: boolean;
   /** L'acteur est-il Engagé avec un adversaire — lu par `engaged` (gate de récupération du Brisé). */
   engaged?: boolean;
+  /** L'acteur l'était-il au début de son Tour — lu par `engaged { auDebutDuTour }`. CRB 115 l.374 */
+  engageAuDebutDuTour?: boolean;
   /** L'acteur, actif, a-t-il bougé ou agi pendant son tour — lu par `aBougeOuAgi`. */
   aBougeOuAgi?: boolean;
   /** L'événement met-il en jeu l'élan du porteur : la pose de l'État qu'il gagne (`FaitsDeLaPose`), la touche malgré sa
    *  défense réussie — lu par `elanEnJeu`. */
   elanEnJeu?: boolean;
+  /** Les Types des Dégâts de l'événement — lus par `typeDesDegats`. */
+  typesDesDegats?: readonly string[];
   /** Le Sort dont l'effet se joue : à durée, de protection — lu par `sortEnJeu`. */
   sortEnJeu?: { durable: boolean; protecteur: boolean };
   /** Distance (cases) à l'adversaire vivant le plus proche — lue par `nearestFoe`. +∞ si aucun. */
@@ -595,17 +603,19 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'abattu': return (ctx.abattus ?? []).some((combat) => abattusVises(combat, cibleDeRef(cond.cible), cat).length >= (cond.min ?? 1));
     case 'faveurDue': {
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
-      return !!ctx.monde && faveursDuesDe(ctx.monde, heros, cond.niveaux, cond.continent).length > 0;
+      return !!ctx.monde && faveursDe(ctx.monde, cond.auHeros ? 'acquise' : 'due', heros, cond.niveaux, cond.continent).length > 0;
     }
     case 'gereUneEntreprise': {
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
       if (!ctx.monde) return false;
       const ref = entrepriseGeree(ctx.monde, heros);
       const geree = ref && etablissementDe(ctx.monde.worldMap, ref);
+      const e = ref && ctx.monde.entreprises[cleDuNoeud(ref)];
       const enFace = cond.rival && ref && rivalDe(ctx.monde, ref);
       const rival = enFace && etablissementDe(ctx.monde.worldMap, enFace);
       if (cond.rival && (!rival || (cond.rival === 'peuple' && (!geree?.niveau || !aDesGens(rival, ctx.monde.cat))))) return false;
-      return !!ref && geree !== undefined && (!cond.employes || aDesGens(geree, ctx.monde.cat)) && (!cond.expansee || (geree.niveau ?? 0) - (ctx.monde.entreprises[cleDuNoeud(ref)]?.dette?.niveauSuspendu ? 1 : 0) >= 2) && (!cond.sorte || geree.kind.id === cond.sorte.id);
+      return !!ref && geree !== undefined && (!cond.employes || aDesGens(geree, ctx.monde.cat)) && (!cond.niveau || (ctx.monde.niveauxEffectifs?.[cleDuNoeud(ref)] ?? 0) >= cond.niveau) && (!cond.developpee || (geree.niveau ?? 0) - (e?.dette?.niveauSuspendu ? 1 : 0) >= 2)
+        && (!cond.investi || heros.some((id) => (e?.investi[id] ?? 0) >= cond.investi!)) && (!cond.gagnant || (e?.dernieresPrises ?? []).some((x) => x.source === cond.gagnant && heros.includes(x.heroId))) && (!cond.marque || compteDeLaMarque(marquesActives(geree), cond.marque.id) >= (cond.marque.min ?? 1)) && (!cond.sorte || geree.kind.id === cond.sorte.id);
     }
     case 'intrigue': return !!ctx.monde && intrigueRepond(ctx.monde.intrigues, cond, { maintenant: ctx.gameTime, contexte: ctx.monde.enInterlude ? 'interlude' : 'jeu' }, ctx.monde.cat);
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
@@ -616,6 +626,11 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'jungle': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) > 0;
+    }
+    case 'terreTenue': { // Hors de tout monde, l'Empire. ADE3 17 l.51
+      if (!ctx.monde) return true;
+      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
+      return !!lieu && ctx.monde.terreTenue(lieu.id);
     }
     case 'presenceDuGuet': return presenceDuGuet(lieuDeLaCondition(cond.lieu, ctx.monde)) !== undefined;
     case 'lotsIllicites': {
@@ -654,12 +669,20 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return !!testeur && !!autre && applyCompareOp(ecartDeStatuts(cond.ecart, testeur(ctx.interlocuteur!.groups), autre), cond.op, cond.value);
     }
     case 'slThreshold': {
+      const dr = drLu(ctx, cond.de) ?? 0;
+      if (typeof cond.value === 'string') {
+        const { paliers } = getTestPolicy(cat);
+        const signe = cond.op.startsWith('<') ? -1 : 1;
+        const auDouble = cond.de === undefined && ctx.issue?.stupefiant === (signe < 0 ? 'echec' : 'reussite');
+        return applyCompareOp(auDouble ? signe * Math.max(signe * dr, paliers.stupefiant) : dr, cond.op, signe * seuilDuPalier(cond.value, paliers));
+      }
       const seuil = valeurComparee(cond.value, ctx);
-      return seuil != null && applyCompareOp(drLu(ctx, cond.de) ?? 0, cond.op, seuil);
+      return seuil != null && applyCompareOp(dr, cond.op, seuil);
     }
     case 'maladresse': return ctx.issue?.maladresse === true;
     case 'location': return ctx.location != null && ctx.location === cond.is;
     case 'attackKind': return ctx.attackKind != null && ctx.attackKind === cond.is;
+    case 'typeDesDegats': return ctx.typesDesDegats?.includes(cond.is.id) === true;
     case 'armeAdverse': return cond.is === 'corps' ? ctx.contactDuCorps === true : ctx.matiereAdverse === cond.is;
     case 'armeDuGroupe': return ctx.groupeAdverse != null && (cond.marqueur === undefined ? cond.groupe?.id === ctx.groupeAdverse : porteLeMarqueur('weaponGroup', cond.marqueur, ctx.groupeAdverse, cat));
     case 'startleCause': return ctx.startleCause != null && ctx.startleCause === cond.is;
@@ -671,7 +694,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'hiddenFromFoes': return !!ctx.hiddenFromFoes;
     case 'enPleineLumiere': return !!ctx.enPleineLumiere;
     case 'enEspaceClos': return !!ctx.enEspaceClos;
-    case 'engaged': return !!ctx.engaged;
+    case 'engaged': return cond.auDebutDuTour ? !!ctx.engageAuDebutDuTour : !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'sortEnJeu': return ctx.sortEnJeu?.[cond.est] === true;
@@ -738,7 +761,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
         competenceCouverte({ id: cond.id, spec: cond.spec }, s, cat) && (s.advances ?? 0) >= (cond.advances ?? 0)));
-    case 'career': return matchParty(ctx, cond.who ?? 'any', (m) => m.career === cond.id);
+    case 'career': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.acheve === undefined ? m.career === cond.id : rangAcheve(m, cond.id, cond.acheve, cat)));
     case 'classeDeCarriere': return matchParty(ctx, 'any', (m) => {
       const siennes = classesDeCarriere(m, cond.depuis, cat);
       return cond.classes.some((c) => siennes.has(c));
@@ -764,7 +787,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu !== undefined && (!cond.trompeur || !!m.expertConnu.trompeur));
     case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
     case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
-    case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (m.spells ?? []).filter((id) => cond.sorts.some((x) => x === id)).length >= cond.min);
+    case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.domaine ? domainSpellsKnown(m, cond.domaine.id, cat) : (m.spells ?? []).filter((id) => cond.sorts?.some((x) => x === id)).length) >= cond.min);
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'race': return matchParty(ctx, cond.who ?? 'any', (m) => entreeDe('species', m.species, cat)?.refChar === cond.id);
     case 'motivation': return matchParty(ctx, cond.who ?? 'any', (m) => m.motivation === cond.id);
@@ -784,6 +807,12 @@ export function tableQuiRemplace(
 ): string | undefined {
   const remplacante = tables.find(({ id, remplace }) => !levees.includes(id) && remplace?.tables.includes(tableId) && evalCondition(remplace.quand, ctx, cat));
   return remplacante && (tableQuiRemplace(tables, remplacante.id, ctx, cat, [...levees, remplacante.id]) ?? remplacante.id);
+}
+
+/** Les Conditions fausses sous `ctx` qui tiennent `cond` fermée : chacune de ses conjointes, ou `cond` elle-même. HEPG 35 l.37 */
+export function conditionsManquantes(cond: Condition, ctx: ConditionCtx, cat: Catalogue): Condition[] {
+  if (cond.kind === 'all') return cond.of.flatMap((c) => conditionsManquantes(c, ctx, cat));
+  return evalCondition(cond, ctx, cat) ? [] : [cond];
 }
 
 /** La raison de la fermeture de l'accès `acces` sous `ctx`, ou `null` : il est ouvert. Source unique du verdict d'un
@@ -814,7 +843,7 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
    *  EDOC 08 l.27 ; ZI 13 l.316 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
-  /** L'auteur du Flow jette le Test, dont les branches visent la cible ; sans lui, sa cible. CRB 071 l.408 ; #7491 */
+  /** L'auteur du Flow jette le Test, dont les branches visent la cible ; sans lui, sa cible. CRB 071 l.408 ; HEPG 36 l.29 ; #7491 */
   jeteur?: 'auteur';
   /** Tiré par le noyau sans fenêtre ni influence. LDB 23 l.118 ; CRB 048 l.90 */
   secret?: z.output<typeof testDeSceneSchema>['secret'];
@@ -854,9 +883,6 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  */
 export type Flow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
-/** Un nœud `choix` à ce coût se prend-il d'office ? La Chance ne se paie que par le joueur qui la choisit. #7491 */
-export const seChoisitDOffice = (cout: CoutDuChoix | undefined): boolean => cout?.en !== 'fortune';
-
 /** TEMPLATE d'instance d'un champ d'op : l'ARGUMENT de l'entité PORTEUSE (trait Maladie « (peste) » →
  *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `avecLArgument` (`engine/flowCore`) avant
  *  exécution. Même mécanisme qu'`INDICE_TEMPLATE`, pour l'arg au lieu de l'Indice. */
@@ -879,9 +905,9 @@ export const EMPTY_FLOW = gelerLaConstante<{ kind: 'sequence'; etapes: [] }>({ k
 /** DÉCLENCHEUR d'un effet déclenché : la sortie d'`effectTriggerSchema` (`data/schemas/grammaire/mecanique.ts`). */
 export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 
-/** Les déclencheurs où `resolveFreeAttacks` (`noyau/combatFlow.ts`) joue l'attaque gratuite d'un effet déclenché, dont le
- *  `trigger` les lit : à tout autre, le bus (`applyTriggeredEffects`) saute le Flow qui en porte une. #5676 */
-export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition'] as const satisfies readonly EffectTrigger[];
+/** Les déclencheurs où `resolveFreeAttacks`, ou `jouerLesAttaquesDeFin` à la fin du combat (`noyau/combatFlow.ts`), joue
+ *  l'attaque gratuite d'un effet déclenché, dont le `trigger` les lit : à tout autre, le bus (`applyTriggeredEffects`) saute le Flow qui en porte une. #5676 */
+export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged', 'onGainCondition', 'onCombatEnd'] as const satisfies readonly EffectTrigger[];
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
 
 /** Les déclencheurs de l'issue d'un Test du porteur (`jouerLIssueDuTest`), les seuls à porter le Test joué. */
@@ -889,7 +915,7 @@ export const DECLENCHEURS_DE_L_ISSUE_D_UN_TEST = ['onOwnTestFailed', 'onOwnTestP
 
 /** Les déclencheurs qui se tirent hors du combat : l'horloge (`noyau/clockHooks.ts`), le gain de Corruption
  *  (`jouerLeGainDeCorruption`), l'issue d'un Test (`jouerLIssueDuTest`) et l'issue décidée (`jouerLIssueChoisie`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
-export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onGainDeCorruption', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie'] as const satisfies readonly EffectTrigger[];
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onGainDeCorruption', 'onEtatPsychologique', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie'] as const satisfies readonly EffectTrigger[];
 
 /** Ceux d'entre eux dont les ops n'ouvrent aucun dé : l'échéance d'horloge, elle, attend le sien (`clockHooks.jouerLEcheance`,
  *  clôture `echeancesDHorloge`). #7587 */

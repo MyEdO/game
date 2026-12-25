@@ -12,6 +12,7 @@
  *   du jet (« Calculer Rapidement un DR », LDB 12 l.102).
  */
 import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { catalogueBranche, rule, type RegleOptionnelleId } from './policy';
 import { POLITIQUES_DU_COEUR, type PolitiqueDuCoeur } from './politiqueDuCoeur';
 
@@ -19,7 +20,11 @@ import { POLITIQUES_DU_COEUR, type PolitiqueDuCoeur } from './politiqueDuCoeur';
 export type TestPolicy = Omit<PolitiqueDuCoeur, 'bandes'> & NonNullable<PolitiqueDuCoeur['bandes']>;
 
 /** Politique effective d'un Test sous le catalogue reçu. LDB 12 l.28, l.77, l.102, l.170-185. */
-export function getTestPolicy(cat?: Catalogue): TestPolicy {
+export const getTestPolicy = (cat?: Catalogue): TestPolicy => (cat ? politiqueDuCatalogue(cat) : resoudreLaPolitique());
+
+const politiqueDuCatalogue = memoParIdentite((cat: Catalogue) => resoudreLaPolitique(cat));
+
+function resoudreLaPolitique(cat?: Catalogue): TestPolicy {
   const { bandes, ...politique } = POLITIQUES_DU_COEUR[coeurDeLaPartie(cat ?? catalogueBranche())];
   if (bandes) return { ...politique, ...bandes };
   const lire = <I extends RegleOptionnelleId>(id: I) => cat ? regle(id, cat) : rule(id);

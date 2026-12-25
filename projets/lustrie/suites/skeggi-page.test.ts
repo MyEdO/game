@@ -12,6 +12,7 @@ import { t } from '../../../src/i18n';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { entreeDe, flowFromEffects, PA_PER_CO, paquetDuJeu } from '../../../src/noyau';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { PAGES } from '../../../scripts/web/accueil/accueil';
 import { contenu, partie } from '../skeggi';
 import { demarrer } from '../skeggi-page';
 import { leGroupeALaTour, leGroupeEnSceneALaTour, sauver } from './skeggi.testkit';
@@ -133,4 +134,12 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
       expect(ouvert('Banque')).toBeUndefined();
     }, x);
   }, 120000);
+});
+
+describe('l’accueil du site', () => {
+  it('mène à la page de Skeggi, que construit le script de Lustrie', () => {
+    const sansScript = PAGES.filter((p) => !p.construire).map((p) => p.dossier);
+    expect(sansScript).toContain('lustrie/skeggi');
+    expect(sansScript.filter((dossier) => !PAGES.some((p) => p.construire && dossier.startsWith(`${p.dossier}/`)))).toEqual([]);
+  });
 });

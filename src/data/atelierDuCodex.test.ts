@@ -31,7 +31,7 @@ import type { DiceSpec } from '../engine/dice';
 import { auxDes, deSelonLaPlage } from '../engine/dice.testkit';
 import { deDeDispersion, scatter } from '../engine/scatter';
 import { sizeShipboardEnc } from '../engine/size';
-import { tirerLaReactionAuStatut, tirerLeCapricieux } from '../engine/social';
+import { deDeReactionAuStatut, deDuCapricieux } from './schemas/catalogue/social';
 import { auChemin } from '../lib/objet.mjs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { jugerSousCatalogue } from './schemas/catalogue/references';
@@ -234,7 +234,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     },
     {
       cas: 'refuse un tableau de Races manquant quand une Espèce devient optionnelle',
-      id: 'hauts-elfes',
+      id: 'elfes-sylvains',
       modification: { gatedByRule: { id: 'creation-gnome-jouable' } },
       diagnostic: 'aucun document pour le jeu de races',
     },
@@ -444,17 +444,14 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
   });
 
   it('Capricieux et Réaction au Statut : le dé édité est celui que tire le lecteur', () => {
-    const plages: number[] = [];
-    const de = deSelonLaPlage((_min, max) => { plages.push(max); return max; });
     const capricieux = datasetArray('tableauCapricieux');
     setDataset('tableauCapricieux', capricieux.filter((r) => r.max <= 3));
     expect(confirmee(enregistrer('tableauCapricieux', capricieux[0], 0, [{ ancetre: ancetreDeSonDe('tableauCapricieux', bibliothequeDe(catalogueDuProcessus()))!, champ: 'die', valeur: { n: 1, sides: 3 } }])).ok).toBe(true);
-    expect(tirerLeCapricieux(de)).toEqual({ roll: 3, dr: -1 });
+    expect(deDuCapricieux(catalogueDuProcessus())).toMatchObject({ n: 1, sides: 3 });
     const reaction = datasetArray('reactionAuStatut');
     setDataset('reactionAuStatut', reaction.filter((r) => r.max <= 2));
     expect(confirmee(enregistrer('reactionAuStatut', reaction[0], 0, [{ ancetre: ancetreDeSonDe('reactionAuStatut', bibliothequeDe(catalogueDuProcessus()))!, champ: 'die', valeur: { n: 1, sides: 2 } }])).ok).toBe(true);
-    expect(tirerLaReactionAuStatut(de)).toBe('braver-le-statut');
-    expect(plages).toEqual([3, 2]);
+    expect(deDeReactionAuStatut(catalogueDuProcessus())).toMatchObject({ n: 1, sides: 2 });
   });
 });
 

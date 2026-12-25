@@ -3,21 +3,21 @@
  * une compagnie au même lieu, chacun de ses héros vivants détaché auprès d'elle à la place qu'elle lui offre
  * (`placesOffertes`), et la quitte de même, chacun rappelé (`candidatsOfferts`) puis engagé au groupe. La partie suit alors
  * la compagnie qui les emploie (`employeurDuGroupe`). Il y part aussi en répondant à l'affiche d'une compagnie qui cherche
- * qui tiendrait un poste de sa route (`affichesLues`, MyEdO/game#5602).
+ * qui tiendrait un poste de sa route ou une place de ses rangs (`affichesLues`, MyEdO/game#5602), ou se dit prêt à partir et
+ * attend qu'on le lui propose (`seDirePret`, MyEdO/game#7781).
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import { catalogueDu } from '../engine/catalogueDu';
-import { travelActivitySpec } from '../engine/activities';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { maxBy } from '../engine/pick';
-import { compagnieParId, employeurDuGroupe, herosDuGroupeEmployes, refusAutreLieu } from './compagnies';
+import { cleDuPosteARecruter, litSesSignes, valeurAuPoste } from './besoinsDeCompagnie';
+import { avecLaCompagnie, compagnieParId, employeurDuGroupe, herosDuGroupeEmployes, refusAutreLieu } from './compagnies';
 import { candidatsOfferts, placesOffertes, type CandidatOffert } from './creation/engagement';
 import type { IdDAffiche, IdDeCompagnie, IdDeHeros } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { retirerLAffiche, type AfficheDeRecrutement } from './recrutement';
+import { declinerLAffiche, lieuDeRecrutement, retirerLAffiche, type AfficheDeRecrutement } from './recrutement';
 import { engagerLeHeros, patchDeLaMiseEnReserve, refusDeMettreEnReserve, transfererLeReserviste } from './partyFlow';
 
 /** Ce que joue le groupe à une compagnie de son lieu : partir avec elle, ou la quitter, et pourquoi il ne le peut pas. */
@@ -35,9 +35,9 @@ function tientSaPlace(s: Jeu, id: IdDeCompagnie): boolean {
 }
 
 /** Ce que le groupe de `s` joue aux compagnies de son lieu : quitter celle qui l'emploie ; sinon rejoindre chacune de
- *  celles qui offrent une place à ses héros, qui y vont tous, hors de celle qui garde son lieu (`tientSaPlace`). Rien dans un jeu sans réserve (`tientUneReserve`). PUR. */
+ *  celles de son lieu, où ses héros vont tous, hors de celle qui garde son lieu (`tientSaPlace`), refusée quand elle n'a nul besoin d'eux
+ *  (`refusDeLaCompagnie`). PUR. */
 export function gestesAupresDesCompagnies(s: Jeu): GesteAupresDUneCompagnie[] {
-  if (!s.tientUneReserve) return [];
   const employeur = employeurDuGroupe(s);
   if (employeur) {
     const ids = herosDuGroupeEmployes(s, employeur.id).map((h) => h.id);
@@ -46,23 +46,26 @@ export function gestesAupresDesCompagnies(s: Jeu): GesteAupresDUneCompagnie[] {
   const ids = s.party.flatMap((h) => (h.dead ? [] : [h.id]));
   if (!ids.length) return [];
   const refus = ids.reduce<RaisonDuRefus | null>((r, id) => r ?? refusDeMettreEnReserve(s, id), null);
-  const places = placesOffertes({ ...s, ...patchDeLaMiseEnReserve(s, ids) }).filter((o) => ids.includes(o.id));
+  const places = placesOffertes({ ...s, ...patchDeLaMiseEnReserve(s, ids) }, ids);
   return [...new Set(places.map((o) => o.engagement.args[1]))].filter((compagnie) => !tientSaPlace(s, compagnie)).map((compagnie) => ({
     compagnie, axe: 'rejoindre', refus: refus ?? premierRefus(places.filter((o) => o.engagement.args[1] === compagnie), ids),
   }));
 }
 
-/** Une affiche que le groupe lit au lieu où il se tient, son id (`<compagnie>/<poste>`), celui de ses héros qui tiendrait le
+/** Une affiche que le groupe lit au lieu où il se tient, son id (`<compagnie>/<poste>`, `cleDuPosteARecruter`), celui de ses héros qui tiendrait le
  *  poste, et pourquoi le groupe n'y répond pas. */
 export interface AfficheLue extends AfficheDeRecrutement { id: IdDAffiche; titulaire: IdDeHeros | undefined; refus: RaisonDuRefus | null }
 
 /** Les affiches des autres compagnies au lieu du groupe, que ses héros vivants liraient pour partir avec elles
- *  (`gestesAupresDesCompagnies`) : le refus d'y répondre est celui de les rejoindre, puis celui d'un groupe où personne ne
- *  tient le poste. Rien pour un groupe qu'une compagnie emploie. PUR. EDO 01 l.204-218 ; MyEdO/game#5602 */
+ *  (`gestesAupresDesCompagnies`), dites par des Signes secrets qu'un d'eux connaît (`litSesSignes`) ou proposées au groupe :
+ *  le refus d'y répondre est celui d'un groupe où personne ne tient le poste (`valeurAuPoste`), puis celui de les rejoindre. Rien pour un groupe
+ *  qu'une compagnie emploie. PUR. EDO 01 l.204-218 ; LDB 09 l.498-516 ; MyEdO/game#5602 ; MyEdO/game#7781 */
 export function affichesLues(s: Jeu & Partial<CatalogueDeLaPartie>): AfficheLue[] {
-  if (!s.tientUneReserve || employeurDuGroupe(s)) return [];
+  if (employeurDuGroupe(s)) return [];
   const ici = compagnieParId(s, s.compagnieDuGroupe)?.position?.lieu;
-  const affiches = s.affiches.filter((a) => a.lieu === ici && a.compagnie !== s.compagnieDuGroupe);
+  const vivants = s.party.filter((h) => !h.dead);
+  const affiches = s.affiches.filter((a) => a.lieu === ici && a.compagnie !== s.compagnieDuGroupe
+    && (a.propose === s.compagnieDuGroupe || vivants.some((h) => litSesSignes(s, compagnieParId(s, a.compagnie)?.faction, h))));
   if (!affiches.length) return [];
   const cat = catalogueDu(s);
   const gestes = gestesAupresDesCompagnies(s);
@@ -70,12 +73,11 @@ export function affichesLues(s: Jeu & Partial<CatalogueDeLaPartie>): AfficheLue[
     const geste = gestes.find((g) => g.compagnie === a.compagnie);
     const ailleurs = refusAutreLieu(s, a.compagnie, s.compagnieDuGroupe);
     if (!geste && !ailleurs) return [];
-    const def = garanti(entreeDe('activities', a.poste, cat), a.poste, 'Activité du poste');
-    const titulaire = maxBy(s.party.flatMap((h) => {
-      const spec = h.dead ? null : travelActivitySpec(h, def, {}, cat);
-      return spec && !spec.refus ? [{ id: h.id, cible: spec.target ?? 0 }] : [];
-    }), (h) => h.cible)?.item.id;
-    return [{ ...a, id: `${a.compagnie}/${a.poste}`, titulaire, refus: ailleurs ?? geste?.refus ?? (titulaire === undefined ? { motif: 'personneAuPoste' } : null) }];
+    const titulaire = maxBy(vivants.flatMap((h) => {
+      const valeur = valeurAuPoste(h, a, cat);
+      return valeur === null ? [] : [{ id: h.id, valeur }];
+    }), (h) => h.valeur)?.item.id;
+    return [{ ...a, id: `${a.compagnie}/${cleDuPosteARecruter(a.poste)}`, titulaire, refus: ailleurs ?? (titulaire === undefined ? { motif: 'personneAuPoste' } : geste?.refus ?? null) }];
   });
 }
 
@@ -86,6 +88,20 @@ export function repondreALAffiche(get: Get, set: Set, id: IdDAffiche): void {
   rejoindreLaCompagnie(get, set, affiche.compagnie, affiche);
   retirerLAffiche(set, affiche);
 }
+
+/** Le groupe décline la proposition de l'affiche `id`. */
+export const declinerLaProposition = (get: Get, set: Set, id: IdDAffiche): void => declinerLAffiche(set, garanti(affichesLues(get()).find((a) => a.id === id), id, 'affiche lue'));
+
+/** Le groupe peut-il se dire prêt à partir à gages (`Compagnie.disponible`) : le jeu a son tour, où l'IA recrute, le groupe se
+ *  tient à un lieu où l'on recrute (`lieuDeRecrutement`), avec un héros vivant, et nulle compagnie ne l'emploie. PUR. MyEdO/game#7781 */
+export function peutSOffrir(s: Jeu & Partial<CatalogueDeLaPartie>): boolean {
+  const ici = compagnieParId(s, s.compagnieDuGroupe)?.position?.lieu;
+  return s.tourDeCampagne !== null && ici !== undefined && s.party.some((h) => !h.dead) && !employeurDuGroupe(s) && lieuDeRecrutement(s, ici) === ici;
+}
+
+/** Le groupe se dit prêt à partir à gages, ou ne l'est plus. */
+export const seDirePret = (set: Set, pret: boolean): void =>
+  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, s.compagnieDuGroupe, ({ disponible: _disponible, ...c }) => ({ ...c, ...(pret && { disponible: true as const }) })) }));
 
 /** Le groupe part avec la compagnie `compagnie` : ses héros vivants passent à sa réserve, puis se détachent auprès d'elle, le
  *  `titulaire` d'une affiche aux `gages` qu'elle annonce. */

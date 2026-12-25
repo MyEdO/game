@@ -5,7 +5,15 @@ import { ref } from '../grammaire/ref';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { executeesDe, flowSchema, noeudTestFixe, passifQuiSuspend, perteLocaliseeSchema, triggeredEffectSchema } from '../grammaire/mecanique';
+import {
+  executeesDe,
+  flowDuSymptomeSchema,
+  luSansStore,
+  noeudTestFixe,
+  perteLocaliseeSchema,
+  triggeredEffectSchema,
+  passifQuiSuspend,
+} from '../grammaire/mecanique';
 import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
 import { incisionSchema } from '../grammaire/maladie';
 import { difficultySchema, dureeEnJoursSchema, hitLocationSchema } from '../grammaire/valeurs';
@@ -13,27 +21,26 @@ import { difficultySchema, dureeEnJoursSchema, hitLocationSchema } from '../gram
 export const file = 'symptoms.json';
 export const famille = 'entite';
 
-/** Sac de flags CLOS d'un symptôme. */
+/** Les capacités d'un symptôme, liste close. */
 export const symptomCapabilitiesSchema = nommerChamps(z.strictObject({
   blocksHealing: z.boolean().optional(),
-  infectionDePlaie: z.boolean().optional(),
+  /** CRB 039 l.173-175 */
+  infectionDePlaie: ref('maladie').optional(),
   contagious: z.boolean().optional(),
   nausea: z.boolean().optional(),
-  endTest: z.boolean().optional(),
   persistentActive: z.boolean().optional(),
 }), {
   blocksHealing: { label: 'Soins bloqués' },
-  infectionDePlaie: { label: 'Infection (5e)' },
+  infectionDePlaie: { label: 'Infection : maladie formée', hint: 'Celle que contracte le porteur d’une Infection dont le Test quotidien échoue' },
   contagious: { label: 'Contagieux' },
   nausea: { label: 'Nausée' },
-  endTest: { label: 'Test de fin' },
   persistentActive: { label: 'Actif en permanence' },
 });
 
 export type SymptomCapabilities = z.output<typeof symptomCapabilitiesSchema>;
 
 /** LDB 20 l.212 */
-const noeudDuCycle = noeudTestFixe(flowSchema, { echecSeulServi: 'plat' });
+const noeudDuCycle = noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat' });
 
 /** MSRC 16 l.142 */
 const onTickSchema = nommerChamps(z
@@ -104,8 +111,10 @@ const doc = document(
     /** FOH 48 l.23 */
     grantsManeuvers: z.array(ref('maneuver')).optional(),
     /** LDB 20 l.163 ; CRB 039 l.197 */
-    aLaFin: noeudTestFixe(flowSchema, { echecSeulServi: 'conditionnel' }).optional(),
+    aLaFin: noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'conditionnel' }).optional(),
     perteLocalisee: perteLocaliseeSchema.optional(),
+    /** LDB 20 l.200 */
+    persistance: luSansStore(flowDuSymptomeSchema).optional(),
     /** CRB 039 l.211-215 ; CRB 097 l.15-17 */
     groupeDeRemede: ref('groupeDeRemedes').optional(),
     /** CRB 039 l.153 */
@@ -129,6 +138,7 @@ const doc = document(
     aLaFin: { label: 'Test à la fin du symptôme', hint: 'Joué à l’entretien qui suit la guérison de la maladie qui le porte, ou le retrait de l’effet qui l’octroie ; la branche d’échec reçoit la Localisation des dés inversés' },
     groupeDeRemede: { label: 'Groupe de remèdes', hint: 'Le groupe de symptômes de la règle des remèdes du commerce (`remedes-du-commerce`) qui fixe le prix et la Difficulté de son remède' },
     perteLocalisee: { label: 'Perte d’une Localisation', hint: 'Une Localisation tirée (ou imposée par la maladie), un Test par jour, perdue au-delà du Bonus d’Endurance en échecs' },
+    persistance: { label: 'Persistance', hint: 'Un Test de Résistance clôt la Durée de la maladie : réussi, elle guérit ; raté, ces effets se jouent selon son DR, et la maladie prend fin si aucun ne la prolonge' },
     incision: { label: 'Incision', hint: 'Un soigneur au Talent Chirurgie incise le symptôme par un Test de Guérison : réussi, le symptôme cesse' },
   },
   {

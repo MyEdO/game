@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { narratifSchema } from './narratif';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { mesureDuParse } from '../grammaire/ref';
+import { versDisque } from '../grammaire/prose';
 import { idsDeLaSousListe } from '../catalogue/ids';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { RACINE_D_APPARENCE } from '../grammaire/sousListes';
@@ -193,7 +194,7 @@ describe('narratifSchema — objet de campagne au schéma du catalogue (#4171)',
   });
 
   it('une armure sans `shape` est refusée : l’affinage du catalogue suit l’embarquement', () => {
-    const armure = sans(['shape', 'variants'], { ...findTrappingById('calotte-de-cuir')!, id: 'calotte-de-campagne', label: 'Calotte de campagne' });
+    const armure = sans(['shape', 'variants'], { ...versDisque(findTrappingById('calotte-de-cuir')!), id: 'calotte-de-campagne', label: 'Calotte de campagne' });
     expect(chemins(armure)).toEqual(['objets.0.shape']);
   });
 

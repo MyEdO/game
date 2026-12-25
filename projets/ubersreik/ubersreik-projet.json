@@ -4,7 +4,7 @@
  "label": "Ubersreik",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (Livre d’Ubersreik 01 l.217, 04 l.268, l.272), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
+ "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (Livre d’Ubersreik 01 l.217, 04 l.268, l.272), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les morts du Pilier solitaire (BI, « Le Comté du Val de la Veuve ») et les contrebandiers de Dunkelfeucht (BI, « Dunkelfeucht »), MyEdO/game#7495",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -82986,6 +82986,13 @@
       "faction": {
        "id": "gangs-du-baron"
       }
+     },
+     {
+      "label": "Les contrebandiers du Baron",
+      "profil": "contrebandiers",
+      "faction": {
+       "id": "gangs-du-baron"
+      }
      }
     ],
     "region": {
@@ -86056,6 +86063,33 @@
     }
    },
    {
+    "id": "pilier-solitaire",
+    "label": "Le Pilier solitaire",
+    "pos": {
+     "x": 48.28,
+     "y": 72.9
+    },
+    "motif": "lieu/ruine",
+    "scene": {
+     "id": "plateau-montagne"
+    },
+    "presences": [
+     "morts-sans-repos"
+    ],
+    "compagnies": [
+     {
+      "label": "Les Morts du Pilier",
+      "profil": "morts-sans-repos",
+      "faction": {
+       "id": "morts-sans-repos"
+      }
+     }
+    ],
+    "region": {
+     "id": "val-de-la-veuve"
+    }
+   },
+   {
     "id": "elssen",
     "label": "Elssen",
     "pos": {
@@ -88604,6 +88638,62 @@
     "ambush": {
      "scene": {
       "id": "plateau-collines"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "val-de-la-veuve"
+    }
+   },
+   {
+    "id": "chemin-hugeldal-pilier-solitaire",
+    "a": {
+     "id": "hugeldal"
+    },
+    "b": {
+     "id": "pilier-solitaire"
+    },
+    "km": 6.6,
+    "modes": [
+     "pied"
+    ],
+    "horsPiste": true,
+    "provenances": {
+     "km": {
+      "maison": "distance droite jusqu’à la ruine, posée à mi-chemin de Bamenz et de Hugeldal (BI, « Le Comté du Val de la Veuve »), à l’échelle des distances du texte (AU1 10 l.339), trajet hors-piste, MyEdO/game#7495"
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "plateau-collines"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "val-de-la-veuve"
+    }
+   },
+   {
+    "id": "chemin-bamenz-pilier-solitaire",
+    "a": {
+     "id": "bamenz"
+    },
+    "b": {
+     "id": "pilier-solitaire"
+    },
+    "km": 6.6,
+    "modes": [
+     "pied"
+    ],
+    "horsPiste": true,
+    "provenances": {
+     "km": {
+      "maison": "distance droite jusqu’à la ruine, posée à mi-chemin de Bamenz et de Hugeldal (BI, « Le Comté du Val de la Veuve »), à l’échelle des distances du texte (AU1 10 l.339), trajet hors-piste, MyEdO/game#7495"
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "plateau-montagne"
      },
      "encounter": "rencontre"
     },
@@ -91353,6 +91443,18 @@
       "page": 55
      }
     },
+    "etendue": "province",
+    "provenanceDeLEtendue": {
+     "maison": "un duché du Reikland"
+    },
+    "terreTenue": true,
+    "provenanceDeLaTenure": {
+     "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 26,
+      "note": "ADE3 17 l.51"
+     }
+    },
     "contour": [
      {
       "x": 56.56,
@@ -91853,6 +91955,10 @@
     "chefLieu": {
      "id": "roche-noire"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 66.38,
@@ -92101,6 +92207,10 @@
     "chefLieu": {
      "id": "schluesselschloss"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 25.19,
@@ -92244,6 +92354,10 @@
     },
     "chefLieu": {
      "id": "tour-hohewacht"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
     },
     "contour": [
      {
@@ -92425,6 +92539,10 @@
     "chefLieu": {
      "id": "aschaffen"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 80,
@@ -92548,6 +92666,10 @@
     },
     "chefLieu": {
      "id": "neufaljung"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
     },
     "contour": [
      {
@@ -92704,6 +92826,10 @@
     },
     "chefLieu": {
      "id": "graustadt"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
     },
     "contour": [
      {
@@ -92905,6 +93031,10 @@
     "chefLieu": {
      "id": "manoir-steirlich"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 56.56,
@@ -93076,6 +93206,10 @@
     },
     "chefLieu": {
      "id": "karstadt"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
     },
     "contour": [
      {
@@ -93281,6 +93415,10 @@
     "chefLieu": {
      "id": "graumarkschlosse"
     },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un fief de quelques villages, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 22.81,
@@ -93390,6 +93528,10 @@
       "book": "boite-d-initiation",
       "page": 14
      }
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "une ville"
     },
     "plan": {
      "pos": {

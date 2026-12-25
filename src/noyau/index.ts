@@ -52,6 +52,7 @@ export {
   type Difficulty,
   type EffectSource,
 } from '../engine/types';
+export { adresseDeCreation } from '../engine/adresseDeCreation';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export { avecLeMontant, enCo, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, spellMoney, toBrass, type Money } from '../engine/money';
 export { actorStatus } from '../engine/social';
@@ -116,7 +117,15 @@ export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
-export { effectiveTarget, libelleDuTeste, opposedAttackerLabel, stepDetail, stepPrecision, surfaceDesEtapes } from './rollSeam';
+export {
+  effectiveTarget,
+  libelleDuTeste,
+  opposedAttackerLabel,
+  stepDetail,
+  stepPrecision,
+  surfaceDesEtapes,
+  sourceDeLaGraine,
+} from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
   aubeApresNuits,
@@ -142,7 +151,6 @@ export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
 export {
   makeRNG,
-  tirerUn,
   type RNG,
   rollDice,
   roll,
@@ -185,6 +193,7 @@ export { effectiveWeaponDamage } from '../engine/weaponDamage';
 export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
 export { armourCastDRPenalty, priestCult } from '../engine/magic';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
+export { formatDiseaseTime, sansEcheance } from '../engine/disease';
 export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, actesDeSoin, retraitParSoins, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
@@ -205,17 +214,14 @@ export {
   bandesDe,
   byId,
   careerLabelFor,
-  characteristics,
   conditionLabel,
   diseaseLabel,
-  findCreatureById,
   findQualityById,
   findSpeciesById,
   findTrappingById,
   idDObjet,
   races,
   skills,
-  spells,
   symptomLabel,
   testSkillLabel,
   trappingsEnVente,
@@ -305,13 +311,12 @@ export {
   type EmplacementDeDotation,
 } from '../engine/trappingChoices';
 export {
-  encombrementDHabillage,
-  estHabillageDeMur,
   fichierEnseigneSchema,
   MODELES_DE_PORTAIL,
   MODELES_DE_PORTE,
   PENTE_TOIT_DEG,
 } from '../data/schemas/grammaire/bati';
+export { encombrementDHabillage, estHabillageDeMur } from '../data/schemas/grammaire/encombrementDesAjouts';
 export { PARTS_RELIEF } from '../data/schemas/materials.types';
 export type { Cadence } from '../engine/cadence';
 export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engine/fabriqueDId';
@@ -443,7 +448,6 @@ export type {
   LigneDeSource,
   Main,
   ModLine,
-  Trauma,
 } from '../engine/types';
 export {
   attackTestOf,
@@ -483,7 +487,6 @@ export {
   capDuGroupe,
   casesDuGroupe,
   meneurDuMonde,
-  porteurOuQuIlSoit,
   porteurParId,
   actorIn,
   aAgiCeRound,
@@ -514,8 +517,9 @@ export { altitudeDeLaScene, type AltitudeDeLaScene } from './monde/altitude';
 export type { SolBati } from './monde/terrasses';
 export { lotsDuTerrain } from './monde/bati/ouvragesDeTerre';
 export type { LotDeBati, PointDeBati, PorteeDeLot } from './monde/bati/atelier';
-export { atelierDuMorceau, decorsDuBati, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
+export { atelierDuMorceau, ebaucheDuMorceau, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
+export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
 export { axeDuPortail } from './monde/bati/clotures';
 export type { Conduit } from './monde/bati/cheminees';
 export {
@@ -556,7 +560,8 @@ export {
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
-export { type HorsDuTrajet, passageDeLOeil, passageEntreConduits, toucheLaVis } from './monde/volume/partsDesCases';
+export { passageEntreConduits, toucheLaVis } from './monde/volume/partsDesCases';
+export { decorsDuBati, type HorsDuTrajet, passageDeLOeil } from './monde/volume/passagesDuCorps';
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
 export { cretesDesFacades } from './monde/volume/creneaux';
@@ -664,6 +669,8 @@ export { type CheminsOfferts, type RefusDeValeur, type Segment } from './edition
 export { empriseNeuve, ecritureDEmprise, formulaireDEmprise, libellesDesAjouts, monteeDEmprise } from './edition/formulaireDEmprise';
 export { batimentsDeLEmpriseRenommee, batimentsSansLEmprise, ecritureDeBatiment, formulaireDeBatiment, idsDuBatiment } from './edition/formulaireDeBatiment';
 export { interieurDuTrace } from './edition/interieurDuTrace';
+export { contourDuMeuble, poseAdossee, poseDuMeuble, poserLeMeuble, retirerLeMeuble } from './edition/meublesDuTrace';
+export { vignetteDuTrace } from './edition/vignetteDuTrace';
 export {
   atelierIdentifiable,
   categorieOfferte,
@@ -922,7 +929,9 @@ export { recitEnVue, type RecitEnVue } from './recitEnVue';
 export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
 export { domainesEnVue } from './domainesEnVue';
 export { tientSonPoste, type EmploiEnArmes } from './gardeEnVue';
+export { villeEnVue } from './villeEnVue';
 export { lieuTenuEnVue } from './lieuTenuEnVue';
+export { captifsEnVue } from './captifsEnVue';
 export {
   forcesAPreparer,
   interludeEnVue,
@@ -1027,6 +1036,7 @@ export {
   type CreatorDraft,
   type StepId,
 } from './creation/brouillon';
+export { auxDesDuPlan } from './creation/engagement';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
 export { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 export { careersForSpecies, carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
@@ -1141,6 +1151,7 @@ export { premiereVoie, procedureDeLaVoie, voieSansVehicule } from '../engine/coq
 export { cleDuContact } from './contacts';
 export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';
+export { refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
 export {
   coeurDeLaPartie,
   entreeDe,
@@ -1149,6 +1160,7 @@ export {
   type Catalogue,
   type EntreeDuDataset,
   depenseOfferteDe,
+  collectionDuCatalogue,
 } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
 export {
@@ -1164,7 +1176,7 @@ export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
 export { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
 export { estSpecialisable } from '../data/schemas/catalogue/ids';
-export type { TraitPose } from '../data/schemas/grammaire/reference';
+export { choixDeLArg, type TraitPose } from '../data/schemas/grammaire/reference';
 export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';

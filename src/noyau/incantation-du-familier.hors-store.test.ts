@@ -7,7 +7,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { composerLeJeu } from '../hote/catalogue';
 import { createHero } from '../engine/character';
 import { arcaneDomainsOf, prixDuSort, talentOuvre, verdictApprentissage } from '../engine/grimoire';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -82,7 +82,7 @@ describe('la naissance (VDM 13 l.284)', () => {
 
   it('l’animal lié n’en a pas davantage', () => {
     const nue: Bete = { uid: 'chat', nature: 'bete', ownerId: 'x', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'chat-doue' } };
-    const nee = naitreEnPersonnage(nue, choixProposes(nue, g().catalogue), desDuTest, g().catalogue);
+    const nee = naitreEnPersonnage(nue, choixProposes(nue, g().catalogue), sourceDeLaGraine, g().catalogue);
     expect(nee.corps!.spells).toEqual([]);
   });
 });

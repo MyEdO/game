@@ -31,7 +31,6 @@ import { valeurDeLaReserve } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { battleRng } from './battleRng';
 import type { CascadeApplier } from './cascade';
 import { revealPurpose } from './combatEffects';
 import { devoirLaSemaine } from './dressageDInterlude';
@@ -39,9 +38,10 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { membreParId } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
-import type { CascadeStep, NaissanceEnCours } from './pendings';
-import { ajouterLaPossession, apprendreLeTrait, desapprendreLeTrait } from './possessionsFlow';
-import { choiceStep, idDansLaSequence, openSequence, type ChoiceSpec } from './rollSeam';
+import { ouvrirLesNaissancesPuis } from './naissances';
+import type { CascadeStep, Cloture, NaissanceEnCours } from './pendings';
+import { apprendreLeTrait, desapprendreLeTrait, inscrireLaPossession } from './possessionsFlow';
+import { choiceStep, idDansLaSequence, openSequence, sourceAuxFaces, type ChoiceSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -54,20 +54,35 @@ const ficheDe = (bete: Bete): string => garanti(idDuCatalogue(bete), bete.uid, '
 
 const maitreDe = (s: Jeu, bete: Bete): Combatant => garanti(membreParId(s, bete.ownerId), bete.ownerId, 'maître de la bête');
 
-/** La bête `bete` naît en Personnage aux `choix`, sous sa `naissance` : un animal apprend le Trait de son lien, son harmonie
- *  accomplie ; un familier créé reçoit les Points de son maître. Rend l'entrée qui le dit. */
-function naitre(get: Get, set: Set, bete: Bete, { trait, creation, recus }: NaissanceEnCours, choix: ChoixDeNaissance): EntreeDuJournal[] {
+/** Fait tomber les dés de la naissance en Personnage de `bete` aux `choix`, sous sa `naissance`, les Points de son maître
+ *  reçus, puis la fait naître à leurs faces (clôture `naitreEnPersonnage`). #7589 */
+function naitre(get: Get, set: Set, naissance: NaissanceEnCours, choisis: ChoixDeNaissance): EntreeDuJournal[] {
+  const choix = { ...choisis, ...(naissance.recus ? { recus: naissance.recus } : {}) };
+  ouvrirLesNaissancesPuis(get, set, { naissance, choix }, { verbe: 'naitreEnPersonnage', naissance, choix });
+  return [];
+}
+
+/** La bête et son maître, s'ils vivent encore. ADE3 70 l.49 */
+function beteEtMaitre(get: Get, uid: string): Bete | undefined {
+  const bete = beteVivante(get(), uid);
+  const maitre = bete && membreParId(get(), bete.ownerId);
+  return maitre && !maitre.dead ? bete : undefined;
+}
+
+/** La bête née en Personnage aux dés tombés `faces` : un animal apprend le Trait de son lien, son harmonie accomplie. Rend
+ *  l'entrée qui le dit. */
+function poserLeNouveauNe(get: Get, set: Set, bete: Bete, { naissance: { trait, creation }, choix, faces }: Extract<Cloture, { verbe: 'naitreEnPersonnage' }>): EntreeDuJournal {
   const cat = get().catalogue;
-  const { harmonie: _accomplie, ...nee } = naitreEnPersonnage(bete, { ...choix, ...(recus ? { recus } : {}) }, battleRng(), cat, creation);
+  const { harmonie: _accomplie, ...nee } = naitreEnPersonnage(bete, choix, sourceAuxFaces(new Map(Object.entries(faces))).des, cat, creation);
   set((s) => ({ possessions: s.possessions.map((p) => (p.uid === bete.uid ? nee : p)) }));
   const animal = dataLabel(possessionLabel(bete, cat));
   const maitre = nomOuAbsence(membreParId(get(), bete.ownerId), 'heros', bete.ownerId);
   const caracteristiques = garanti(nee.charsRolled, bete.uid, 'Caractéristiques de naissance');
   if (trait === undefined) {
-    return [entreeDeDonnee({ category: 'creatures', id: ficheDe(bete) }, { nature: 'familierCree', animal, maitre, caracteristiques })];
+    return entreeDeDonnee({ category: 'creatures', id: ficheDe(bete) }, { nature: 'familierCree', animal, maitre, caracteristiques });
   }
   apprendreLeTrait(get, set, bete.uid, trait);
-  return [entreeDeDonnee({ category: 'traits', id: trait }, { nature: 'beteLiee', animal, maitre, caracteristiques })];
+  return entreeDeDonnee({ category: 'traits', id: trait }, { nature: 'beteLiee', animal, maitre, caracteristiques });
 }
 
 /** La règle qui encadre les choix de `naissance` : le Trait du lien, ou la fiche du familier créé. */
@@ -121,7 +136,7 @@ function choisirOuNaitre(get: Get, set: Set, bete: Bete, naissance: NaissanceEnC
   const cat = get().catalogue;
   const { pris, creation } = naissance;
   const suivant = emplacementDeNaissance(bete, pris, cat, creation);
-  if (!suivant) return naitre(get, set, bete, naissance, choixDesEmplacements(bete, pris, cat, creation));
+  if (!suivant) return naitre(get, set, naissance, choixDesEmplacements(bete, pris, cat, creation));
   const { emplacement, options, defaut } = suivant;
   const libelle = (cle: string): string => (emplacement === 'taille' ? SIZE_LABEL[cle as SizeCategory]
     : refLabel(emplacement === 'talents' ? 'talents' : 'skills', parseRefKey(cle), undefined, cat));
@@ -175,7 +190,7 @@ function creer(get: Get, set: Set, maitre: Combatant, { creation }: Extract<Game
   const { creature, domaine, traits } = garanti(creation, maitre.id, 'création du familier');
   const taille = sizeFromTraits(traits);
   const portes = traits.filter((x) => !sizeFromTraits([x]));
-  const uid = ajouterLaPossession(get, set, {
+  const uid = inscrireLaPossession(get, set, {
     nature: 'bete', ownerId: maitre.id, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: creature.id },
     ...(portes.length ? {
       learnedTraits: portes.map((x) => x.id),
@@ -184,7 +199,7 @@ function creer(get: Get, set: Set, maitre: Combatant, { creation }: Extract<Game
   });
   const bete = garanti(beteVivante(get(), uid), uid, 'familier créé');
   const naissance: NaissanceEnCours = { bete: uid, pris: [], creation: { domaine: domaine.id, ...(taille ? { taille } : {}) } };
-  if (!tenuParUnHumain(get(), maitre.id)) return naitre(get, set, bete, naissance, choixProposes(bete, get().catalogue, naissance.creation));
+  if (!tenuParUnHumain(get(), maitre.id)) return naitre(get, set, naissance, choixProposes(bete, get().catalogue, naissance.creation));
   proposerUnPoint(get, set, bete, naissance);
   return [];
 }
@@ -206,19 +221,18 @@ export function crochetDuLien(get: Get, set: Set): Required<Pick<OpsCtx, 'onBete
         return [entreeDeDonnee({ category: 'traits', id: op.trait.id }, { nature: 'disciplinePerdue', animal: dataLabel(possessionLabel(bete, catalogue)) })];
       }
       const naissance: NaissanceEnCours = { bete: bete.uid, pris: [], trait: op.trait.id };
-      if (!tenuParUnHumain(get(), bete.ownerId)) return naitre(get, set, bete, naissance, choixProposes(bete, catalogue));
+      if (!tenuParUnHumain(get(), bete.ownerId)) return naitre(get, set, naissance, choixProposes(bete, catalogue));
       proposerLaNaissance(get, set, bete, naissance);
       return [];
     },
   };
 }
 
-/** Joue un choix de naissance sur sa bête, si elle et son maître vivent encore. ADE3 70 l.49 */
+/** Joue un choix de naissance sur sa bête (`beteEtMaitre`). */
 const surLaBete = (jouer: (get: Get, set: Set, bete: Bete, naissance: NaissanceEnCours, step: CascadeStep) => EntreeDuJournal[]): CascadeApplier => (get, set, step) => {
   const naissance = garanti(step.meta?.naissance, step.id, 'naissance en cours');
-  const bete = beteVivante(get(), naissance.bete);
-  const maitre = bete && membreParId(get(), bete.ownerId);
-  return { applique: bete && maitre && !maitre.dead ? jouer(get, set, bete, naissance, step) : [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+  const bete = beteEtMaitre(get, naissance.bete);
+  return { applique: bete ? jouer(get, set, bete, naissance, step) : [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
 };
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
@@ -230,8 +244,14 @@ export const TABLES = {
     cederAuFamilier: surLaBete((get, set, bete, naissance, step) => cederUnPoint(get, set, bete, naissance, step.chosen)),
     naissanceDuFamilier: surLaBete((get, set, bete, naissance, step) => (step.chosen === 'choisir'
       ? choisirOuNaitre(get, set, bete, naissance)
-      : naitre(get, set, bete, naissance, choixProposes(bete, get().catalogue, naissance.creation)))),
+      : naitre(get, set, naissance, choixProposes(bete, get().catalogue, naissance.creation)))),
     choixDeNaissance: surLaBete((get, set, bete, naissance, step) =>
       choisirOuNaitre(get, set, bete, { ...naissance, pris: [...naissance.pris, garanti(step.chosen, step.id, 'choix de naissance')] })),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: {
+    naitreEnPersonnage: (get, set, fin) => {
+      const bete = beteEtMaitre(get, fin.naissance.bete);
+      if (bete) get().ecrireAuJournal(poserLeNouveauNe(get, set, bete, fin));
+    },
+  },
 } satisfies FragmentDeTables;

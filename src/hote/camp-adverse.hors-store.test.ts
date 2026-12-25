@@ -42,7 +42,7 @@ import type { GameOp } from '../engine/ops';
 const ENTREES = { graine: 7, regles: SANS_DEROUTE, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 12;
 /** Le jeu ouvert, qui écrit et relit ses sauvegardes : douze héros au groupe, sans format de contenu. */
-const JEU = { id: 'jeu-du-camp-adverse', tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
+const JEU = { id: 'jeu-du-camp-adverse', tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
 /** Le profil des compagnies que l'IA pilote, sans recrue pendant le test. */
 const PILOTES: ProfilDeCompagnie = {
   effectif: 1, recrues: [{ carriere: 'soldat', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
@@ -51,7 +51,7 @@ const PILOTES: ProfilDeCompagnie = {
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);
 
 /** La lisière en plein jour : les rencontres `bataille` et `souillee`, dont l'adversaire s'ancre au point d'entrée
- *  `adverse`, la seconde avec un mutant corrompu, et la rencontre `gobelins`, sans adversaire. */
+ *  `adverse`, la seconde avec un mutant corrompu qui tient plus d'un round, et la rencontre `gobelins`, sans adversaire. */
 function lisiere(): Scene {
   const adversaire = { id: 'adverse' };
   return buildScene({
@@ -60,7 +60,7 @@ function lisiere(): Scene {
     encounters: [
       { id: 'bataille', adversaire },
       { id: 'gobelins', enemies: [{ creature: { id: 'jeune-gobelin' }, pos: { x: 22, y: 14 } }] },
-      { id: 'souillee', adversaire, enemies: [{ statblock: { type: 'statblock', char: {}, label: 'Mutant', traits: [{ id: 'corruption', arg: 'mineure' }] }, pos: { x: 22, y: 14 } }] },
+      { id: 'souillee', adversaire, enemies: [{ statblock: { type: 'statblock', char: { B: 200 }, label: 'Mutant', traits: [{ id: 'corruption', arg: 'mineure' }] }, pos: { x: 22, y: 14 } }] },
     ],
   });
 }

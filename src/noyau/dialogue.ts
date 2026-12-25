@@ -43,6 +43,7 @@ import { surfaceTientLaMain } from './modalArbiter';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeReponseDeDialogue } from './designations';
+import { sourceDeLaGraine } from './rollSeam';
 
 /**
  * OUVRE une conversation : l'état de dialogue AVEC sa `session`. Couture UNIQUE de tous les ouvreurs
@@ -277,7 +278,7 @@ function interlocuteur(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; nom
   const locuteur = entiteInterlocutrice(s);
   const heros = locuteur ? undefined : s.party.find((h) => h.id === s.dialogue?.speakerId);
   if (heros) return { id: heros.id, nom: heros.label };
-  const nom = locuteur && nomDEntite(locuteur, presetDuNarratif(s.campaignNarratif), catalogueDu(s));
+  const nom = locuteur && nomDEntite(locuteur, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, catalogueDu(s));
   return locuteur && nom ? { id: locuteur.id, nom } : undefined;
 }
 

@@ -12,6 +12,7 @@ import { emptyScene, type Scene } from './monde/scene';
 import { findCreatureById, type CreatureData } from '../data';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 const CAT = catalogueDuBanc();
 
@@ -111,7 +112,7 @@ describe('resolvePresetCreature + spawn par presetId (chemin d’état réel #67
     banc.setState({ party: [hero()] });
     banc.getState().chargerLeProjet({ scenes: projet.scenes, entryId: scene.id, narratif: projet.narratif, projet });
 
-    const horsCombat = sceneNpc(banc.getState().scene, pnj.id, presetPnjById, objetDuNarratif(banc.getState().campaignNarratif));
+    const horsCombat = sceneNpc(banc.getState().scene, pnj.id, presetPnjById, sourceDeLaGraine, objetDuNarratif(banc.getState().campaignNarratif));
     const attendu = { trappingId: objet.id, label: objet.label, kind: 'melee', apparence: 'hache_naine', equipped: false };
     expect(horsCombat?.items).toContainEqual(expect.objectContaining(attendu));
     expect(spawnedEnemy().items).toContainEqual(expect.objectContaining(attendu));
@@ -188,13 +189,13 @@ describe('coop — l’invité re-dérive la couche narrative du paquet de l’h
   it('l’hôte et l’invité voient le MÊME PNJ à preset', () => {
     banc.setState({ party: [hero()], campaignNarratif: null });
     banc.getState().chargerLeProjet({ scenes: [presetScene('sc-coop')], entryId: 'sc-coop', worldMap: null, narratif: narratifFixture(), projet: null });
-    expect(sceneNpc(banc.getState().scene, 'pnj-1', presetPnjById)?.label).toBe('Nommé Test');
+    expect(sceneNpc(banc.getState().scene, 'pnj-1', presetPnjById, sourceDeLaGraine)?.label).toBe('Nommé Test');
 
     const snap = instantaneDeLaCoop(banc.getState());
     banc.setState({ campaignNarratif: null }); // l'invité n'a jamais chargé le paquet
     banc.setState(appliquerLInstantane(snap, banc.getState()).etat);
 
     expect(banc.getState().campaignNarratif?.presetsPnj.map((p) => p.id)).toEqual(['pnj-test']);
-    expect(sceneNpc(banc.getState().scene, 'pnj-1', presetPnjById)?.label).toBe('Nommé Test');
+    expect(sceneNpc(banc.getState().scene, 'pnj-1', presetPnjById, sourceDeLaGraine)?.label).toBe('Nommé Test');
   });
 });

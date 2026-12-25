@@ -239,7 +239,7 @@ Un Personnage équipé d'un gantelet verrouillé ne lâche pas l'objet tenu dans
 
 *Plus tard dans le combat, Jenna subit un Coup Critique, Cassure nette, qui devrait la forcer à lâcher tout ce qu'elle tient dans la main concernée. Jenna conserve toujours son arme, mais cette fois, elle subit la pénalité de -20 sur ses Tests de Corps à Corps (ainsi que toutes les autres pénalités venant du bras cassé) jusqu'à ce qu'elle reçoive de l'Aide Médicale. Alors qu'elle est dans cette situation précaire, son adversaire utilise de nouveau le Talent Désarmer et force enfin Jenna à lâcher son épée.*
 
-**Lacet étrangleur :** un lacet étrangleur est une longueur de corde ou de fil faite pour être passée autour du cou de l'adversaire et serrée le plus possible par les mains de celui qui la manie. Un Personnage qui se trouve dans un relais de poste ou dans un lieu urbain peut fabriquer un lacet
+**Lacet étrangleur :** un lacet étrangleur est une longueur de corde ou de fil faite pour être passée autour du cou de l'adversaire et serrée le plus possible par les mains de celui qui la manie. Un Personnage qui se trouve dans un relais de poste ou dans un lieu urbain peut fabriquer un lacet étrangleur en réussissant un Test étendu de **Métier (Cirier, Ingénieur, Tailleur ou Tanneur) Intermédiaire (+0)** qui nécessite un total de 5 DR.
 
 #### TABLEAU DES ARMES DE BAGARRE
 
@@ -255,7 +255,7 @@ Un Personnage équipé d'un gantelet verrouillé ne lâche pas l'objet tenu dans
 | Matraque                 | 1/–  | 0   | Rare          | Personnelle | +BF +1 | Assommante, Déséquilibrée, Inoffensive               |  |  |  |
 
 <span id="page-97-0" data-folio="95"></span>
-étrangleur en réussissant un Test étendu de **Métier (Cirier, Ingénieur, Tailleur ou Tanneur) Intermédiaire (+0)** qui nécessite un total de 5 DR.
+
 
 **Matraque :** une matraque bien fabriquée est composée d'une gaine de cuir ou de tissu remplie de sable, de balles de mousquet, de tiges de fer ou d'autres petits objets lourds du même type. Faute de mieux, il est possible de créer une matraque à partir de matériaux adaptés rassemblés dans un environnement urbain. Un Personnage qui se trouve dans une taverne, une boutique ou un lieu urbain peut se fabriquer une matraque en réussissant un Test étendu de **Métier (Charpentier, Forgeron, Ingénieur, Tailleur ou Tanneur) Intermédiaire (+0)** qui nécessite un total de 15 DR.
 

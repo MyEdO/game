@@ -1,7 +1,7 @@
 name: Pages
 
 # Le site des pages web du dépôt (`scripts/web/construire-le-site.mjs`, #5804) publié sur GitHub Pages à chaque push
-# sur `main` : l'accueil, la page de chaque projet, la planche du kit, la galerie des pions et la planche avant/après des pions et décors, à https://myedo.github.io/game/. Un artefact Pages par déploiement,
+# sur `main` : l'accueil, la page de chaque projet, le guide des règles tiré de l'Atlas, la planche du kit, la galerie des pions et la planche avant/après des pions et décors, à https://myedo.github.io/game/. Un artefact Pages par déploiement,
 # sans historique ; Pages a pour source « GitHub Actions » (réglage du dépôt). Seul le dépôt construit part, avec les sons
 # d'effet du registre, tirés de leur Release par la voie des fichiers épinglés (#5792), et les textures et GLB épinglés
 # que les pages des villes posent, que `caches-3d` puis `recuperer-modeles.mjs` déposent avant la construction (#7142).
@@ -35,6 +35,12 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: ./.github/actions/caches-3d
+      # Les relevés du bâti se recalculent par morceau de ville changé (`scripts/web/releves-du-bati.mjs`, #7374).
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/releves-du-bati
+          key: releves-du-bati-${{ hashFiles('src/noyau/monde/**', 'src/scenes/villes/**') }}
+          restore-keys: releves-du-bati-
       - run: node hotes/godot/asset/recuperer-modeles.mjs
       # Le navigateur qui photographie les plateaux de combat (`deposerLesPlateaux`).
       - run: npx playwright install chromium

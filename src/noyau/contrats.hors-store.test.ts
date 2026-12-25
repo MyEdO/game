@@ -109,7 +109,7 @@ const CARTE: WorldMap = {
  *  à `BOURSE` sous de cuivre. */
 function ouvrir(): { banc: Banc; bande: IdDeCompagnie; autre: IdDeCompagnie } {
   resetSceneRegistry();
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const g = banc.getState;
   const scene = emptyScene('scene-bourg', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });

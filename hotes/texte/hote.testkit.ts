@@ -56,15 +56,25 @@ export function table(texte?: string, scenarios: ContenuDUnJeu['scenarios'] = []
   };
 }
 
-/** Une partie neuve de `scenario` (graine 7), ses `gestes` joués un par un, chacun appliqué. */
+/** Joue sur `t` le départage de l'Initiative qui ouvre le combat, s'il tient la main : chaque dé à jeter que dit la vue,
+ *  puis l'étape ; `lue` reçoit chaque réponse. */
+export function departagerLInitiative(t: ReturnType<typeof table>, lue: (nom: string, r: Reponse) => void = reussie): void {
+  for (let vue = t.lire('vue').texte; /étape \S+ departageDAgilite/.test(vue); vue = t.lire('vue').texte) {
+    for (const [, id] of vue.matchAll(/(\S+) Agilité à\s+jeter/g)) lue('jetLancer', t.jouer(verbe('jetLancer', 'cascadeEnBande', id)));
+    lue('jetValider', t.jouer(verbe('jetValider', 'cascade')));
+  }
+}
+
+function reussie(nom: string, r: Reponse): void {
+  if (r.erreur) throw new Error(`${nom} : ${r.texte}`);
+}
+
+/** Une partie neuve de `scenario` (graine 7), l'Initiative départagée, ses `gestes` joués un par un, chacun appliqué. */
 export function partie(scenario: string, ...gestes: GesteDeLAgent[]) {
   const t = table();
-  const n = t.nouvelle(scenario, { graine: 7 });
-  if (n.erreur) throw new Error(n.texte);
-  for (const g of gestes) {
-    const r = t.jouer(g);
-    if (r.erreur) throw new Error(`${JSON.stringify(g)} : ${r.texte}`);
-  }
+  reussie(scenario, t.nouvelle(scenario, { graine: 7 }));
+  departagerLInitiative(t);
+  for (const g of gestes) reussie(JSON.stringify(g), t.jouer(g));
   return t;
 }
 

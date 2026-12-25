@@ -4249,6 +4249,126 @@
           }
          }
         ]
+       },
+       {
+        "espece": "elfe-noir",
+        "sexe": "M",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Karthir Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Cher Herr Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "le dernier parent vivant de feu le baronet Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Herr Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Karthir Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
+       },
+       {
+        "espece": "elfe-noir",
+        "sexe": "F",
+        "valeurs": [
+         {
+          "repere": "nom-complet",
+          "valeur": "Karithra Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.154 · l.127"
+          }
+         },
+         {
+          "repere": "salutation",
+          "valeur": "Chère Frau Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.139 · l.127"
+          }
+         },
+         {
+          "repere": "heritier",
+          "valeur": "la dernière parente vivante de feu le baronet Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.141 · l.127"
+          }
+         },
+         {
+          "repere": "manoir",
+          "valeur": "manoir de Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 27,
+           "note": "EDO 02 l.143 · l.127"
+          }
+         },
+         {
+          "repere": "civilite",
+          "valeur": "Frau Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.190 · l.192 · EDO 02 l.127"
+          }
+         },
+         {
+          "repere": "nom",
+          "valeur": "Karithra Noirelame",
+          "adapteDe": {
+           "book": "ennemi-dans-l-ombre",
+           "page": 48,
+           "note": "EDO 04 l.169 · l.190 · EDO 02 l.127"
+          }
+         }
+        ]
        }
       ]
      }
@@ -50848,6 +50968,18 @@
     "valeurDesRencontres": 3400,
     "provenanceDeLaValeurDesRencontres": {
      "maison": "3400 PX, valeur d’adaptation (#7502) : environ sept dixièmes de ce que valent quatre Personnages neufs (médiane 4860 PX), ce que l’Atelier des PNJ appelle une rencontre équilibrée."
+    },
+    "etendue": "grande-province",
+    "provenanceDeLEtendue": {
+     "maison": "le Reikland, grande province de l’Empire"
+    },
+    "terreTenue": true,
+    "provenanceDeLaTenure": {
+     "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 26,
+      "note": "ADE3 17 l.51"
+     }
     }
    }
   ],

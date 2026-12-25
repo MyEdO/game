@@ -44,6 +44,7 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
       ],
     },
   },
+  zones: [],
   phares: {
     perilSpotBonus: 0, clocher: { orientationDR: 0, distanceDiviseur: 1, source }, source,
     voirLaLumiere: [

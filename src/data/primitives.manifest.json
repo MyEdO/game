@@ -54,6 +54,15 @@
     "verrou": "roll-seam-exclusivity-guard.test.ts"
   },
   {
+    "id": "sourceDeDes",
+    "type": "primitives.manifest",
+    "label": "SourceDeDes : sourceDeLaGraine/sourceAuxFaces/sourceSansDe",
+    "fichier": "src/noyau/rollSeam.ts",
+    "concept": "la source marquée des dés d'une fiche de PNJ : par clé de flux, chaque jet est un `DiceSpec` entier et son libellé, rendu à sa face naturelle ; la face est celle de la graine, celle tombée sous sa clé (avec la liste des jets demandés), ou un refus nommé (`DeSansPorte`)",
+    "perimetre": "`spawnEnemy`, `ficheDEntite`, `nomDEntite` et les fonctions du moteur qui tirent une fiche (`randomizeChars`, `sortsDuPnj`, `porterAuParcours`, `argentDuPnj`, `tirerLesDetails`, `generateName`)",
+    "verrou": "source-de-des.test.ts, murs/marques"
+  },
+  {
     "id": "echecSansJet",
     "type": "primitives.manifest",
     "label": "ECHEC_SANS_JET/estJete",
@@ -245,9 +254,9 @@
   {
     "id": "herosPlaces",
     "type": "primitives.manifest",
-    "label": "herosPlaces/placeDuHeros/compagnieParId/effectifDeLaCompagnie/membresDebout/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId/factionDuMembre/avecLaCompagnie",
+    "label": "herosPlaces/placeDuHeros/placeDuPorteur/compagnieParId/effectifDeLaCompagnie/membresDebout/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId/factionDuMembre/avecLaCompagnie",
     "fichier": "src/noyau/compagnies.ts",
-    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie ; effectif d'une compagnie et ses membres debout ; héros qu'un verbe hors scène désigne ; faction dont un combattant est membre, celle de la compagnie de sa place pour un héros placé, lue par `groupesDe` par le lecteur de faction que pose `brancherLeJeu` ; écriture d'une compagnie par id",
+    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie, et celle d'une bête possédée, la place de son maître ; effectif d'une compagnie et ses membres debout ; héros qu'un verbe hors scène désigne ; faction dont un combattant est membre, celle de la compagnie de sa place pour un héros placé, lue par `groupesDe` par le lecteur de faction que pose `brancherLeJeu` ; écriture d'une compagnie par id",
     "perimetre": "toute lecture d'un héros hors de la file de combat, d'une compagnie ou de sa réserve ; toute lecture de l'appartenance à une faction ; toute écriture d'une compagnie par id (#5251, #5252, #5474)",
     "verrou": "compagnies.hors-store.test.ts"
   },
@@ -616,7 +625,7 @@
     "type": "primitives.manifest",
     "label": "traitsDuPorteur/resoudreTrait",
     "fichier": "src/engine/statEntry.ts",
-    "concept": "la SEULE entrée d'un Trait posé (`TraitPose`, forme authorée inférée de `traitInstanceSchema`) vers l'instance de jeu (`TraitInstance`) : `traitsDuPorteur` prend chaque fourchette (`plage`) au rappel reçu (`tirerLaFourchette`, ou le refus d'`assemblerLeHeros`), puis résout, et `traitsSansTirage` résout sans dé la pose qu'une op, un passif, une mutation ou une structure accorde, sa fourchette refusée ; son Indice formulé se lit sur le référent du porteur (`PorteurDeTraits` : le profil au statbloc, le lanceur à l'octroi par `traitsOctroyes`, `engine/traitOctroye.ts`), et les Traits qu'il confère (`confere`) se résolvent avec lui ; `resoudreTrait` ne prend qu'une pose tirée (`PoseTiree`, au type) ; la provenance de livre (`source`, `alsoIn`, `maison`) reste à la donnée, `src` dit qui a accordé l'instance",
+    "concept": "la SEULE entrée d'un Trait posé (`TraitPose`, forme authorée inférée de `traitInstanceSchema`) vers l'instance de jeu (`TraitInstance`) : `traitsDuPorteur` prend chaque fourchette (`plage`) au rappel reçu (`tirerLaFourchette`, la source de dés d'une fiche de PNJ (`SourceDeDes`), ou le refus d'`assemblerLeHeros`), puis résout, et `traitsSansTirage` résout sans dé la pose qu'une op, un passif, une mutation ou une structure accorde, sa fourchette refusée ; son Indice formulé se lit sur le référent du porteur (`PorteurDeTraits` : le profil au statbloc, le lanceur à l'octroi par `traitsOctroyes`, `engine/traitOctroye.ts`), et les Traits qu'il confère (`confere`) se résolvent avec lui ; `resoudreTrait` ne prend qu'une pose tirée (`PoseTiree`, au type) ; la provenance de livre (`source`, `alsoIn`, `maison`) reste à la donnée, `src` dit qui a accordé l'instance",
     "perimetre": "`traitsDuPorteur` : spawn d'une créature ou d'un statbloc (Traits, optionnels), invocation (`summon.addTraits`), rendu d'exploration d'une entité, Trait racial à la création de héros, Structure, et par `traitsOctroyes` les ops `grantTrait` (dont la Forme bestiale, `polymorph.ts`) et `domeWard`, et le passif `grantTrait` d'une mutation ; `resoudreTrait`, sur une pose littérale : Traits appris d'un statbloc, outil de développement",
     "verrou": "src/engine/statEntry.test.ts"
   },
@@ -641,9 +650,9 @@
   {
     "id": "paDuTrait",
     "type": "primitives.manifest",
-    "label": "armureDuTrait/sourceDuTraitA/sourcesDArmureA/armourPhysiqueAt/userLePADuTrait",
+    "label": "estUnTraitDArmure/sourcesDuTraitA/sourcesDArmureA/armourPhysiqueAt/userLePADuTrait",
     "fichier": "src/engine/armourBypass.ts",
-    "concept": "les PA de l’Armure de Trait à une Localisation sont l’Indice net de l’usure portée par l’instance ; le lecteur donne aussi la matière et la nature portée, le total physique les ajoute aux autres PA, et l’usure suit la même instance",
+    "concept": "les PA des Traits Armure à une Localisation, une couche par matière, la plus haute, à l’Indice net de l’usure de son instance ; chaque source donne sa matière et sa nature portée, le total physique les somme aux autres PA, et l’usure frappe la couche extérieure avant la peau",
     "perimetre": "mitigation, contournement selon la matière, Déviation et autres dégâts d’armure, pénalité d’incantation, IA, fiche de combattant et armure de statbloc dessinée",
     "verrou": "src/engine/armourBypass.test.ts, src/noyau/self-maneuver-transform.hors-store.test.ts"
   },
@@ -817,6 +826,15 @@
     "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
     "perimetre": "tout calcul qui reprend sa variante précédente ; les lectures du catalogue passé en valeur (`src/data/schemas/catalogue/catalogue.ts`, `src/data/catalogueDuProcessus.ts`)",
     "verrou": "src/noyau/monde/sceneMemo.test.ts ; mémo nourri d'un corpus refusé (`MEMOS`, `scripts/guards/lib/analyseRetenue.mjs`, `src/analyse-retention-guard.test.ts`)"
+  },
+  {
+    "id": "paresseux",
+    "type": "primitives.manifest",
+    "label": "paresseux/champParesseux",
+    "fichier": "src/lib/paresseux.ts",
+    "concept": "une valeur CONSTRUITE au premier accès, puis figée : `champParesseux` en pose le champ sur un objet, `paresseux` en fait une table entière depuis ses fabriques ; copiée à plat, elle est lue",
+    "perimetre": "toute vue bâtie souvent dont peu de champs se lisent (`src/engine/actorView.ts`, `src/noyau/monde/advancement.ts`, `src/noyau/rollFlowSpecs.ts`)",
+    "verrou": "src/lib/paresseux.test.ts"
   },
   {
     "id": "catalogue",
@@ -1480,7 +1498,7 @@
     "type": "primitives.manifest",
     "label": "MaximumDesBlessures/effectiveMaxWounds/blessuresPosees/blessuresReconciliees",
     "fichier": "src/engine/characteristics.ts",
-    "concept": "Blessures d’un porteur (#1463) : le maximum est une marque de type (`MaximumDesBlessures`, `engine/types.ts`, en lecture seule) qui vaut `effectiveMaxWounds` (formule du profil courant à la Taille courante `tailleCourante`, × 5 sous le Trait Nuée, porteurs de `passiveMods`, effets, plus l’écart du livre `wounds.ecart`, requis, posé à la naissance), que forgent seules `blessuresPosees` (porteur né, profil en main : au maximum dérivé ou au B imprimé ; les fixtures de `engine/combattantDeTest.testkit.ts` y passent sur le profil de leur porteur : `blessuresDeBase`, `blessuresSurLeProfil` pour un littéral de combattant, `combattantDeTest`) et `blessuresReconciliees` (le maximum recalé, les Points perdus conservés, plancher 0, part sous 0 dans `perduesSousZero` tant que le courant est 0), dont la seule porte en jeu est `reconcilierLesBlessures` (`engine/conditions.ts`, la baisse du courant dite par `loseWounds`) ; refusés : le nombre posé à la main (littéral, spread sans cast) et l’affectation (`readonly`) au type, le cast qui nomme la marque au lint (`murs/marques`) ; non murés, limites assumées au site de la marque : `Object.assign(c.wounds, { max })` et le cast par type indexé (`as Combatant['wounds']`, `as Combatant['wounds']['max']`)",
+    "concept": "Blessures d’un porteur (#1463) : le maximum est une marque de type (`MaximumDesBlessures`, `engine/types.ts`, en lecture seule) qui vaut `effectiveMaxWounds` (formule du profil courant à la Taille courante `tailleCourante`, × 5 sous le Trait Nuée, porteurs de `passiveMods`, effets, plus l’écart du livre `wounds.ecart`, requis, posé à la naissance), que forgent seules `blessuresPosees` (porteur né, profil en main : au maximum dérivé ou au B imprimé ; les fixtures de `engine/combattantDeTest.testkit.ts` y passent sur le profil de leur porteur : `blessuresDeBase`, `blessuresSurLeProfil` pour un littéral de combattant, `combattantDeTest`) et `blessuresReconciliees` (le maximum recalé, les Points perdus conservés, plancher 0, part sous 0 dans `perduesSousZero` tant que le courant est 0), dont la seule porte en jeu est `reconcilierLesBlessures` (`engine/conditions.ts`, la baisse du courant dite par `loseWounds`) ; refusés : le nombre posé à la main (littéral, spread sans cast) et l’affectation (`readonly`) au type, le cast qui nomme la marque au lint (`murs/marques`) ; non murés, limites assumées au site de la marque : `Object.assign(c.wounds, { max })` et le cast par type indexé (`as Combatant['wounds']`, `as Combatant['wounds']['max']`) ; toute perte de Points s’écrit par `oterLesBlessures` (`engine/conditions.ts`), qui relève celles du feu (`wounds.deFeu`, lues bornées par `blessuresDeFeu`) selon les Types de ses Dégâts (`typesDeDegats.ts`)",
     "perimetre": "constructeurs de combattants, coutures du moteur, transition de l’état (`noyau/transitionDuJeu.ts`), fixtures de test",
     "verrou": "src/engine/blessures-coutures.test.ts ; murs/marques (src/noyau/built-brand-lint.test.ts)"
   },
@@ -1532,9 +1550,9 @@
   {
     "id": "ciblesAcquises",
     "type": "primitives.manifest",
-    "label": "CiblesAcquises/ciblesDAnimositeAcquise/ciblesDePhobieDuNoir/ciblesDeTrauma/TRAITS_DE_TRAUMA/calmeDAcquisition/traitAcquis/traitsPsyPossedes/TypeAcquis",
+    "label": "CiblesAcquises/ciblesDAnimositeAcquise/ciblesDePhobieDuNoir/ciblesDeTrauma/TRAITS_DE_TRAUMA/traitAcquis/traitsPsyPossedes/TypeAcquis",
     "fichier": "src/engine/psychology.ts",
-    "concept": "les Cibles d’un Trait psy acquis en cours de partie (ADE II 09 l.9, l.15, règle `psycho-acquisition-optionnelle`) : les candidats et la Cible par défaut (`CiblesAcquises`) de l’Animosité qu’offre le tueur (`ciblesDAnimositeAcquise`, Races de l’appartenance du porteur et vue perçue du tueur) de la Phobie du noir qu’offrent les Terreurs subies (`ciblesDePhobieDuNoir`, `Combatant.terreursSubies`) et du Trait d’un Trauma (`ciblesDeTrauma`, les Groupes d’appartenance, sans défaut ; `TRAITS_DE_TRAUMA`, ADE II 09 l.21, LDB 21 l.93), le Test de Calme d’acquisition à sa difficulté (`calmeDAcquisition`), et le Trait acquis envers la Cible retenue avec les Traits possédés qu’il remplace (`traitAcquis`, `traitsPsyPossedes` : fiche et suspensions d’un effet) — lectures révisables #3045",
+    "concept": "les Cibles d’un Trait psy acquis en cours de partie (ADE II 09 l.9, l.15, règle `psycho-acquisition-optionnelle`) : les candidats et la Cible par défaut (`CiblesAcquises`) de l’Animosité qu’offre le tueur (`ciblesDAnimositeAcquise`, Races de l’appartenance du porteur et vue perçue du tueur) de la Phobie du noir qu’offrent les Terreurs subies (`ciblesDePhobieDuNoir`, `Combatant.terreursSubies`) et du Trait d’un Trauma (`ciblesDeTrauma`, les Groupes d’appartenance, sans défaut ; `TRAITS_DE_TRAUMA`, ADE II 09 l.21, LDB 21 l.93), et le Trait acquis envers la Cible retenue avec les Traits possédés qu’il remplace (`traitAcquis`, `traitsPsyPossedes` : fiche et suspensions d’un effet) — lectures révisables #3045",
     "perimetre": "Animosité sur un Destin dépensé, Phobie du noir sur une Terreur ratée, Trauma sur une Ambition anéantie",
     "verrou": "src/engine/animosite-acquise.test.ts, src/engine/phobie-du-noir.test.ts, src/engine/psychology.test.ts"
   },

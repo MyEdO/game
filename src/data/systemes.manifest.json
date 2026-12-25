@@ -70,9 +70,9 @@
       "src/engine/travelEncounter.ts",
       "src/noyau/billetFlow.ts"
     ],
-    "etat": "partiel",
-    "ticket": "#4574 (Résistance des bêtes de trait repassées au pas, `forcedPaceBeastCheck`, et marche forcée d'un jour sans halte, `forcedMarchTest`)",
-    "notes": "Ces deux Tests se jouent encore sans étape."
+    "etat": "complet",
+    "ticket": null,
+    "notes": "—"
   },
   {
     "id": "voyage-fluvial",

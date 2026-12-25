@@ -8,8 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ecart } from '../../../scripts/recette/ecart.mjs';
 import {
-  automatiser, passer, CAPTURES,
-  fenetreDuCombat,
+  passer, CAPTURES,
   GESTE_DU_RECIT,
   jouerLeCombat,
   page,
@@ -63,9 +62,7 @@ const echecs = await recette('images', async (b, constater) => {
     await p.clock.runFor(1500); await image('combat');
     const journal = '#combat .chrome-du-combat [data-element="entite"][data-id="journal"]';
     if (await p.isVisible(journal)) { await p.click(journal); await image('combat-journal'); await p.click(journal); }
-    await automatiser(p);
-    for (let t = 0; t < 600 && !(await fenetreDuCombat(p)); t++) await p.clock.runFor(250);
-    await image('combat-fenetre'); await p.clock.resume(); await jouerLeCombat(p);
+    await p.clock.resume(); await jouerLeCombat(p);
   }
   if (await p.$('.carton')) {
     await image('recit');

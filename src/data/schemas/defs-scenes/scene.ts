@@ -24,6 +24,8 @@ import {
   ambianceSchema,
   OBJETS_DU_PROJET,
   ouReserve,
+  coffreDePieceSchema,
+  posteSideSchema,
   qualiteDeReposSchema,
   rectDeCasesSchema,
   roleAmbiantSchema,
@@ -45,7 +47,13 @@ import {
   idDIconeSchema,
   settlementSchema,
 } from '../grammaire/valeurs';
-import { joursDeReassortSchema, licencesDeGuildeSchema, majorationDAchatSchema, tauxDeRachatSchema } from '../defs/merchants';
+import {
+  joursDeReassortSchema,
+  licencesDeGuildeSchema,
+  majorationDAchatSchema,
+  tauxDeRachatSchema,
+} from '../defs/merchants';
+import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
 import { conditionSchema, executeesDe, lecturesDuDR, porteeDeCotisationSchema, prixSchema, testDeSceneSansVoiesSchema, variante } from '../grammaire/mecanique';
 import {
   dotationDeTexteSchema,
@@ -97,6 +105,7 @@ import { exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { porteurDuProfil } from '../../../engine/trappingChoices';
 import { refusDesGabarits } from '../../../engine/gabaritsDeCreature';
+import { barreSchema } from '../grammaire/barreDeCombat';
 import { gabaritAppliqueSchema, type GabaritApplique } from '../grammaire/gabaritDeCreature';
 import { chargeLArme } from '../../../engine/items';
 import { capDecorAdmis } from '../props.types';
@@ -129,9 +138,6 @@ export const rectSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.numb
 /** Offre de couchage d'une scène/zone (`RestPlaces` sans `bord`, réservé au navire de campagne). */
 export const restPlacesSchema = nommerChamps(z.strictObject({ auberge: z.boolean().optional(), maison: z.boolean().optional(), camp: z.boolean().optional() }), { auberge: { label: "auberge" }, maison: { label: "chez soi" }, camp: { label: "camp" } });
 
-/** BORD du pont où siège un poste d'équipage (MDG 12) — affiché par la fiche de navire. */
-export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord' });
-
 /** `AuthoredShipPoste` (`engine/types.ts`) — pièce d'artillerie MONTÉE, hydratée au spawn (`hydratePoste`, #222). MDG 12-13 */
 export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   engin: ref(idDe('engin', undefined, { nue: true })),
@@ -146,8 +152,7 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   loaded: z.boolean().optional(),
   /** LDB 62 l.335 */
   reloadProgress: z.number().optional(),
-  /** Le coffre de la pièce : chaque munition du catalogue par son id, sa quantité. MDG 12 l.410-424 */
-  ammo: recordDIds('trapping', nommerNoeud(z.number().int().min(1), { nom: 'quantité' }), 'ammunition').optional(),
+  ammo: coffreDePieceSchema.optional(),
   /** L'une des munitions du coffre. MDG 12 l.410-424 */
   selectedAmmo: ref('trapping', undefined, 'ammunition').optional(),
   anchor: ptSchema.optional(),
@@ -227,13 +232,16 @@ export const marchandDeSceneSchema = nommerChamps(z.strictObject({
   rayon: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
   resaleRate: tauxDeRachatSchema.optional(),
   buyMarkup: majorationDAchatSchema.optional(),
+  qualitesMinimales: qualitesMinimalesSchema.optional(),
+  tarifs: tarifsSchema.optional(),
+  exclus: exclusSchema.optional(),
   restockDays: joursDeReassortSchema.optional(),
   licencesDeGuilde: licencesDeGuildeSchema.optional(),
   guild: z.boolean().optional(),
   marketMode: marketModeSchema.optional(),
   tenirComptes: z.boolean().optional(),
   portee: porteeDeCotisationSchema.optional(),
-}), { archetype: { label: "archétype" , texte: { regime: "technique"} }, settlement: { label: "colonne de Disponibilité hors lieu" }, rayon: { label: 'rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue de l’archétype', texte: { regime: 'technique' } }, resaleRate: { label: "taux de revente" }, buyMarkup: { label: "majoration d’achat" }, restockDays: { label: "jours de réapprovisionnement" }, licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Remplace les licences appropriées de l’archétype pour ce négoce' }, guild: { label: "guilde" }, marketMode: { label: "régime de marché"  }, tenirComptes: { label: "tenir les comptes" }, portee: { label: "cotisation et répartition des achats" } });
+}), { archetype: { label: "archétype" , texte: { regime: "technique"} }, settlement: { label: "colonne de Disponibilité hors lieu" }, rayon: { label: 'rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue de l’archétype', texte: { regime: 'technique' } }, resaleRate: { label: "taux de revente" }, buyMarkup: { label: "majoration d’achat" }, qualitesMinimales: { label: "qualités minimales", hint: "Remplace celles de l’archétype" }, tarifs: { label: "tarifs propres", hint: "Remplace ceux de l’archétype" }, exclus: { label: "objets exclus", hint: "Remplace ceux de l’archétype", texte: { regime: "technique" } }, restockDays: { label: "jours de réapprovisionnement" }, licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Remplace les licences appropriées de l’archétype pour ce négoce' }, guild: { label: "guilde" }, marketMode: { label: "régime de marché"  }, tenirComptes: { label: "tenir les comptes" }, portee: { label: "cotisation et répartition des achats" } });
 
 /** L'inventaire d'auteur d'un personnage : chaque objet par son id (`objetDAuteurSchema` ; une arme se tient par les
  *  sets d'armes). Il devient les objets du combattant au spawn. LDB 77 l.7, #3684 */
@@ -330,9 +338,11 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
       charAdvances: z.partialRecord(charKeySchema, z.number().int().min(1)).optional(),
       /** Gabarits de créature appliqués au profil, et leurs choix (`refusDesGabarits`). CRB 113 ; MyEdO/game#6005 */
       gabarits: listeSansCle(z.array(gabaritAppliqueSchema)).optional(),
+      /** Ses emplacements rapides au début du combat (`Combatant.barre`). MyEdO/game#7796 */
+      barre: barreSchema.optional(),
       /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. */
       hiddenUntilCombat: z.boolean().optional(),
-    }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, gabarits: { label: "gabarits de créature" }, hiddenUntilCombat: { label: "caché jusqu’au combat" } })
+    }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, gabarits: { label: "gabarits de créature" }, barre: { label: "raccourcis de combat" }, hiddenUntilCombat: { label: "caché jusqu’au combat" } })
     .optional(),
   couvre: couvreSchema.optional(),
 }), { ...META_DE_PLACE, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 12 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, tirage: { label: "tirage du générateur" }, light: { label: "lumière" }, merchant: { label: "marchand" }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
@@ -1027,6 +1037,10 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
         idsOuvrages.add(id);
       });
     }
+    scene.pontons?.forEach(({ id, traversee }, i) => {
+      if (traversee && !scene.pontons!.some((p) => p.id === traversee.vers && p.id !== id))
+        ctx.addIssue({ code: 'custom', path: ['pontons', i, 'traversee', 'vers'], message: 'La traversée ne mène à aucun autre ponton : ' + traversee.vers });
+    });
     const refusDuRelief = refusDesCourbes(scene.courbesDeNiveau ?? []);
     if (refusDuRelief) ctx.addIssue({ code: 'custom', path: ['courbesDeNiveau'], message: refusDuRelief });
     empriseEnDeuxBatiments(scene.batiments ?? []).forEach(({ rang, message }) => ctx.addIssue({ code: 'custom', path: ['batiments', rang, 'emprises'], message }));

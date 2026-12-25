@@ -17,7 +17,6 @@ import {
   BIEN,
   CATALOGUE,
   CLAN,
-  FORGE,
   LIVRE,
   PATRON,
   PLEINE,
@@ -87,9 +86,12 @@ describe('la perte d’un niveau (ADE3 09 l.11)', () => {
   });
 });
 
+/** L'Événement qui atteint un des gens, faute de biens. ADE3 09 l.27 */
+const ABIMER = { op: 'bienDeLEntreprise', geste: 'degrader', qualites: ['peu-fiable'] };
+
 describe('les Événements', () => {
   it('l’un s’absente et revient à l’interlude suivant (ADE3 09 l.27)', () => {
-    const banc = jouerOps(monter({ niveau: 2, marques: PLEINE }), [{ op: 'demarquer', auHasard: true, absents: true }]);
+    const banc = jouerOps(monter({ niveau: 2, marques: PLEINE }), [ABIMER]);
     expect(humeurs(banc, 'arpetes')).toEqual([['honnete', 1, 'absent']]);
     banc.setState({ screen: 'interlude' });
     banc.actions.ouvrirLInterlude(1);
@@ -112,7 +114,7 @@ describe('la clôture de l’interlude (ADE3 09 l.59)', () => {
     banc.setState({ screen: 'interlude' });
     banc.actions.ouvrirLInterlude(1);
     tirerSansEffet(banc.getState);
-    jouerOps(banc, [{ op: 'demarquer', marques: ['veilleurs'], sorte: { id: FORGE }, n: 1, absents: true }]);
+    jouerOps(banc, [ABIMER]);
     clore(banc);
     return gens(banc);
   };

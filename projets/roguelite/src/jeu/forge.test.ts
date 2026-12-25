@@ -21,6 +21,7 @@ import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { nomDe } from '../../../../src/engine/nom';
 import { t } from '../../../../src/i18n';
 import { humanizeRefus } from '../noyau';
+import { sourceDeLaGraine } from '../noyau';
 
 /** Les Disponibilités qu'ouvre chaque palier de la forge et de l'hospice (arbitrage du 2026-11-23, MyEdO/game#4947). */
 const OUVERTES = [1, 2, 3, 4].map((n) => DISPONIBILITES.slice(0, n));
@@ -172,7 +173,7 @@ describe('armures de la forge', () => {
     const e = auHameau(11, 2);
     expect(ameliorer(e, 'salle')).toBeNull();
     const h = recrue(e, profilDe(id));
-    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId));
+    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId, sourceDeLaGraine));
     h.c.xp = 1000;
     const voie = voieDe(h.c.career, h.c, e.etat.catalogue)!;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: voie.talent, spec: voie.spec } })).toBeNull();

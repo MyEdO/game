@@ -1,0 +1,13 @@
+{
+  "model": "decor--etagere-a-tissus.glb",
+  "model_sha256": "bbf34d8a2c2b486989ee870d0b1c24caaea548cd182c0ae32e254319a647fc67",
+  "importe_le": "2026-12-24",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

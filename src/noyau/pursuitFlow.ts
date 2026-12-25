@@ -53,7 +53,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { spawnEnemy } from './monde/spawn';
 import type { LivingRef } from '../engine/possession';
 import { jetSurfaced } from './sieges';
-import { bandStep, bandRowOfStep, choiceStep, dieStep, makeBandFactory } from './rollSeam';
+import { bandStep, bandRowOfStep, choiceStep, dieStep, makeBandFactory, sourceSansDe } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import {
   pursuitOutcome,
@@ -238,7 +238,7 @@ function pursuitRoundBand(get: Get, p: PursuitPayload): BuiltCascadeStep | undef
 /** La fiche d'un adversaire authoré, sans case, projetée par la couture UNIQUE de spawn (bestiaire ou statbloc — les deux
  *  canaux de `spawnEnemy`). */
 const resolvePursuitFoe = (ref: LivingRef, index: number, cat: Catalogue): Combatant =>
-  spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, `foe-${index + 1}`, undefined, undefined, cat);
+  spawnEnemy('id' in ref ? { ref: ref.id } : { statblock: ref.custom }, `foe-${index + 1}`, undefined, sourceSansDe, undefined, cat);
 
 /** Le héros `h` peut-il courir ? */
 const peutCourir = (h: Combatant): boolean => !h.dead && !h.outOfRencontre;

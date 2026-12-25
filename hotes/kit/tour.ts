@@ -78,6 +78,7 @@ const MOTS = {
   aVenir: 'à venir',
   garnir: 'Choisir ce que porte cette case',
   changer: 'Appui long ou clic droit : changer',
+  libre: (n: number) => `Case ${n}, libre`,
 } as const;
 
 /** Le chrome du combat, partagé par le tour (`combat`) et la fenêtre qui l'interrompt (`fenetreDeCombat`) : le round et
@@ -268,21 +269,22 @@ const LETTRES_DE_DEUX_VOISINS = 15;
 const serre = (noms: readonly string[], k: number) =>
   [k - 1, k + 1].some((v) => noms[v] !== undefined && noms[v].length + noms[k].length > LETTRES_DE_DEUX_VOISINS);
 
-/** Les emplacements rapides, toujours en vue à gauche de la barre : la touche, le dessin de ce qui l'occupe ou libre,
- *  son nom dessous, sans ce qu'il répète d'un autre (`sansDebutCommun`) ; l'armé pressé, le refusé fermé, son refus en bulle.
+/** Les emplacements rapides, toujours en vue à gauche de la barre : la touche, le dessin de ce qui l'occupe,
+ *  son nom dessous, rien pour une case libre, sans ce qu'il répète d'un autre (`sansDebutCommun`) ; l'armé pressé, le refusé fermé, son refus en bulle.
  *  La libre se presse pour se garnir, toutes au clic droit et à l'appui long (`data-menu`) ; celle qu'on garnit (`garnie`) en
  *  lumière, sans bulle. */
 function rapidesDuTour(cases: readonly (Bouton | Ligne)[], garnie: string | undefined, d: DessinsDeLHote): string {
-  const noms = sansDebutCommun(cases.map((e) => (e.type === 'bouton' ? e.libelle : e.texte)));
+  const noms = sansDebutCommun(cases.map((e) => (e.type === 'bouton' ? e.libelle : '')));
   return `<div id="rapides">${cases.map((e, k) => `<div class="case-r${serre(noms, k) ? ' serre' : ''}" data-menu="${esc(e.id)}">${e.type === 'bouton'
     ? plaque('', gesteDuBouton(e), { icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), armee: e.presse, fermee: e.refus !== null, survol: e.id === garnie, titre: e.id === garnie ? '' : esc([e.refus ?? e.detail, MOTS.changer].filter(Boolean).join('\n')) })
-    : plaque('', `${designe('ligne', e.id)} data-a="garnir"`, { numero: String(k + 1), vide: true, survol: e.id === garnie, titre: e.id === garnie ? '' : MOTS.garnir })}<span class="rubrique">${esc(noms[k])}</span></div>`).join('')}</div>`;
+    : plaque('', `${designe('ligne', e.id)} data-a="garnir" aria-label="${MOTS.libre(k + 1)}"`, { numero: String(k + 1), vide: true, survol: e.id === garnie, titre: e.id === garnie ? '' : MOTS.garnir })}<span class="rubrique">${esc(noms[k])}</span></div>`).join('')}</div>`;
 }
 
 /** Ce qu'on range dans un emplacement rapide (`g`, `garnitureDuRapide` de l'hôte), ouvert au-dessus de lui : ses lignes, ses
- *  gestes et ses groupes, qui défilent sous son nom et la croix qui le referme. MyEdO/game#7778 */
+ *  gestes et ses groupes, qui défilent sous son nom et la croix qui le referme ; ce qui ne se joue pas à cet instant,
+ *  éteint, se presse quand même. MyEdO/game#7778 */
 const garnitureDuTour = (g: Entite, d: DessinsDeLHote): string => {
-  const poser = (b: Bouton) => plaque(esc(b.libelle), gesteDuBouton(b), { armee: b.presse, gauche: true, icone: b.icone ? d.icone(b.icone) : undefined, titre: esc(b.detail ?? '') });
+  const poser = (b: Bouton) => plaque(esc(b.libelle), gesteDuBouton({ ...b, refus: null }), { armee: b.presse, gauche: true, icone: b.icone ? d.icone(b.icone) : undefined, vide: b.refus !== null, titre: esc([b.refus, b.detail].filter(Boolean).join('\n')) });
   return cadre(`${rubrique({ texte: esc(g.nom), fin: rond(d.icone('interface/fermer'), 'Fermer', `data-a="garnir" data-id="${esc(g.id)}"`, 'petit') })}${defile(g.elements.map((e) => (e.type === 'bouton' ? poser(e)
     : e.type === 'choix' || e.type === 'liste' ? `${rubrique({ texte: esc(e.libelle) })}${e.valeurs.map(poser).join('')}`
       : e.type === 'ligne' ? glose({ texte: esc(e.texte) }) : '')).join(''), { liste: true })}`, { classe: 'garniture', attrs: 'id="liste" data-piece="liste" data-mobile data-ancre="ancre"' });

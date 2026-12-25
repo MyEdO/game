@@ -170,18 +170,19 @@ export function ficheDuNoyau(ent: SceneEntity): FicheDuPorteur {
 /** `ent` au nom que le noyau lui donne (`nomDEntite`), que la page fixe en le gardant. MyEdO/game#5815 */
 export const auNomDuNoyau = (ent: SceneEntity): SceneEntity => ({ ...ent, label: ficheDuNoyau(ent).nom });
 
+const parNom = <T extends { libelle: string }>(liste: readonly T[]): T[] => [...liste].sort((a, b) => a.libelle.localeCompare(b.libelle, 'fr'));
 /** Ce que chaque section de la fiche `f` de `ent` nomme, et la valeur chiffrée de ses entrées qui en ont une : l'armure
  *  par son Bonus d'Endurance, ses pièces portées et son Total (MyEdO/game#5817). */
 const attendu = (f: FicheDuPorteur, ent: SceneEntity): Record<string, { noms: string[]; valeurs?: string[] }> => ({
-  attaques: { noms: f.armes.map((a) => a.libelle), valeurs: f.armes.map((a) => String(a.valeur)) },
+  attaques: { noms: f.armes.map((a) => a.libelle) },
   armure: {
     noms: ['Bonus d’Endurance', ...piecesDArmure(f.possessions).map((a) => a.libelle), ...(f.armure.length ? ['Total'] : [])],
     valeurs: [String(bonusDEndurance(ent)), ...piecesDArmure(f.possessions).map((a) => `+${a.pa}`)],
   },
   traits: { noms: f.traits.map((x) => x.libelle) },
   mutations: { noms: f.mutations.map((x) => x.libelle) },
-  competences: { noms: f.competences.map((c) => c.libelle), valeurs: f.competences.map((c) => String(c.valeur)) },
-  talents: { noms: f.talents.map((x) => x.libelle) },
+  competences: { noms: parNom(f.competences).map((c) => c.libelle), valeurs: parNom(f.competences).map((c) => String(c.valeur)) },
+  talents: { noms: parNom(f.talents).map((x) => x.libelle) },
   possessions: { noms: [...f.possessions.map((p) => p.libelle), ...f.mentions.map((m) => m.titre)] },
 });
 
@@ -198,6 +199,7 @@ export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
       .toEqual(([['or', f.bourse.gold], ['argent', f.bourse.silver], ['cuivre', f.bourse.brass]] as const).filter(([, n]) => n > 0).map(([s, n]) => `monnaie ${s}:${n}`).concat(f.bourse.gold + f.bourse.silver + f.bourse.brass ? [] : ['monnaie cuivre:0']));
   }
   const sections = attendu(f, ent);
+  expect([...fiche.querySelectorAll('[data-section="attaques"] [data-primitive="ligneDeListe"]')].map((l) => texteDe(l)?.match(/Test (\d+)/)?.[1]), 'Test de chaque attaque').toEqual(f.armes.map((a) => String(a.valeur)));
   const groupees = { sorts: f.sorts, prieres: f.prieres };
   expect([...fiche.querySelectorAll<HTMLElement>('section[data-section]')].map((s) => s.dataset.section)).toEqual(['attaques', 'armure', 'traits', 'mutations', 'competences', 'talents', 'sorts', 'prieres', 'possessions']
     .filter((k) => (k in groupees ? groupees[k as keyof typeof groupees].length : sections[k].noms.length)));

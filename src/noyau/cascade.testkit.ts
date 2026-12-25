@@ -23,6 +23,7 @@ import { findEffectTableById } from '../data/effectTables';
 import { lesDesA } from './battleRng.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { GENRES_D_ETAPE } from './combat/initiativeDeCombat';
 
 /** Joue l'étape de Maladresse courante : son dé, tiré ou posé à `die`, puis sa validation. LDB 14 l.21-30 */
 export function jouerLaMaladresse(get: () => Jeu, die?: number): void {
@@ -207,6 +208,11 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   return cur?.kind;
 }
 
+/** Fait naître les PNJ de la scène à la face de leur graine, dés fixés ou non ; sans naissance ouverte, rien. #7589 */
+export function naitreDOffice(get: () => Jeu): void {
+  while (get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind === 'naissance') avanceEtapeCascade(get);
+}
+
 /** Applique `step` puis, dans l'ordre, chaque étape de MONDE que ses appliers insèrent, ses dés lus sur `rng` (derrière
  *  les étapes `avant` du jour) ; rend les étapes résolues, ce que leurs applications ont dit, et les étapes insérées
  *  qui attendent un joueur. */
@@ -240,6 +246,12 @@ export function draineEtapes(get: () => Jeu, max = 200, poser?: PoseDe, choisir?
     avanceEtapeCascade(get, poser, choisir);
   }
   return etapes;
+}
+
+/** Joue les dés d'Initiative et le départage des égalités qui ouvrent un combat, et laisse au curseur l'étape qui les suit. */
+export function jouerLInitiative(get: () => Jeu): void {
+  const genres: ReadonlySet<string> = new Set(GENRES_D_ETAPE);
+  for (let p = get().pendingCascade; genres.has(p?.participants[p.cursor]?.kind ?? ''); p = get().pendingCascade) avanceEtapeCascade(get);
 }
 
 /** La plus haute face de tout dé nu non tombé. */

@@ -2,7 +2,7 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { effectiveWeaponDamage } from './weaponDamage';
-import { recomputeLoadout, itemFromGive } from './items';
+import { mainsNuesDe, recomputeLoadout, itemFromGive } from './items';
 import type { TrappingData } from '../data';
 import { estMagique } from './qualities/dispatch';
 import { applyOps, opSansObjet, type GameOp } from './ops';
@@ -215,4 +215,18 @@ describe('augmentWeapon — doses d’un même poison sur une lame (CRB 040 l.11
     expect(heldEnchants(c)).toHaveLength(2);
     expect(testsDe(c).map((t) => t.doses)).toEqual([undefined, undefined]);
   });
+});
+
+it('un Talent qui altère les armes chiffre la sévérité de ses Critiques sur son porteur', () => {
+  const cat = catalogueDeTest({
+    'trappings.json': [MAINS_NUES_DE_TEST],
+    'talents.json': [{
+      id: 'main-funeste-de-test', label: 'Main funeste', type: 'talents', max: 1, test: null,
+      source: { book: 'livre-de-base', page: 144 },
+      passive: [{ op: 'augmentWeapon', severiteDesCritiques: { bonusOf: 'sociabilite' } }],
+    }],
+  });
+  const c = dummy({ talents: [{ talentId: 'main-funeste-de-test', times: 1 }] });
+  recomputeLoadout(c, cat);
+  expect(mainsNuesDe(c, cat).severiteDesCritiques).toBe(4);
 });

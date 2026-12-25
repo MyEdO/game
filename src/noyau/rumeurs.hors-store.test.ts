@@ -58,7 +58,7 @@ const explorateurs = (id: string, faction: string | null, lieu: IdDeLieu = COMPT
 /** Le banc au premier tour : `HEROS` au groupe, qui se tient au lieu `du`, et les compagnies `compagnies`. */
 function monter(compagnies: readonly Compagnie[] = [], { site, du = COMPTOIR }: { site?: { rangee?: string }; du?: IdDeLieu } = {}): Banc & { get: Get; set: Set } {
   const banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions(), etat: {
-    worldMap: carteCachee(site), lieuOuvert: true, tientUneReserve: true, reglageDuTour: REGLAGE,
+    worldMap: carteCachee(site), lieuOuvert: true, reglageDuTour: REGLAGE,
     profilsDeCompagnie: { explorateurs: { ...CONQUERANTS, ordres: { buts: { explorer: 1 }, portee: 10 } } },
   } });
   banc.getState().recruterLeHeros(engage(HEROS));

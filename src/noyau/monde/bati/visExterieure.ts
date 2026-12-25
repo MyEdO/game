@@ -1,8 +1,8 @@
-import { CONTREMARCHE_M } from '../volume/pente';
+import { CONTREMARCHE_M } from '../relief';
 import { normaleDehors, type Emprise3 } from './angles';
 import type { AtelierDeBati, PointDeBati } from './atelier';
 import type { Plan } from './lot';
-import type { MaisonMarchande } from './maison';
+import type { MaisonMarchande } from './comble';
 
 type Axe = { x: number; z: number };
 export type VisExterieure = { niveau: number; demiLargeur: number; trajet: PointDeBati[] };

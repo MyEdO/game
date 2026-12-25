@@ -133,10 +133,8 @@ export function careersForSpecies(sp: SpeciesData | undefined, ignoreRestriction
   const careers = collectionDuCatalogue('careers', cat);
   if (ignoreRestrictions && !sp?.horsDeLaCreation) {
     const especes = collectionDuCatalogue('species', cat);
-    return careers.filter((c) => {
-      const siennes = especes.filter((e) => deSaRace(c, e));
-      return carriereOfferte(c, cat) && (siennes.length === 0 || siennes.some((e) => !e.horsDeLaCreation));
-    });
+    const [connues, deLaCreation] = [especes, especes.filter((e) => !e.horsDeLaCreation)].map((x) => new Set<string | undefined>(x.map((e) => e.refChar)));
+    return careers.filter((c) => carriereOfferte(c, cat) && (!c.races?.some((race) => connues.has(race)) || c.races.some((race) => deLaCreation.has(race))));
   }
   if (!sp) return [];
   const table = surLaTable(sp, cat);

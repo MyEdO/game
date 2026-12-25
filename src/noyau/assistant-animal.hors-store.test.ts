@@ -10,7 +10,6 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { createHero } from '../engine/character';
 import { COND, poserLEtat } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
@@ -29,7 +28,7 @@ import { fenetreDIncantation } from './fenetreDIncantation';
 import { imposerLesD100 } from './battleRng.testkit';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { testFlow } from './monde/flow';
-import { openPartyTest, participantsDuJet } from './rollSeam';
+import { openPartyTest, participantsDuJet, sourceDeLaGraine } from './rollSeam';
 
 type Bete = Possession & { nature: 'bete' };
 const TALENT = 'assistant-animal';
@@ -58,7 +57,7 @@ const familier = (ownerId: string, uid: string): Bete => {
   const f = collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance?.id === espece)!;
   const lien = collectionDuCatalogue('traits', cat()).find((t) => t.capabilities?.lienDeVie)!.id;
   const bete: Bete = { uid, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: f.id }, learnedTraits: [lien] };
-  const nee = naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', espece, cat())!, cat()), desDuTest, cat()) as Bete;
+  const nee = naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', espece, cat())!, cat()), sourceDeLaGraine, cat()) as Bete;
   return { ...nee, corps: { ...nee.corps, xp: 1000 } } as Bete;
 };
 /** Le maître, un autre héros qui ne sait rien de plus, et les familiers `uids`, qui achètent le Talent. */

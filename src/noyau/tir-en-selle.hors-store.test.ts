@@ -14,6 +14,7 @@ import { applyAttackResult, attackEnv, buildAiInput, previewAttack, refusDeLAper
 import { mountMovement, mountUp } from './mount';
 import { echelleDe } from '../geometry/grid';
 import { seedBattleRng } from './battleRng';
+import { sourceDeLaGraine } from './rollSeam';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, qualities: [], hands: 2, hand: 'main' } as unknown as Weapon;
@@ -28,15 +29,15 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 09 l.40)', (_coeur, cata
   const cible = (d: Dir8) => banc.getState().battle!.combatants.find((c) => c.id === `cible-${d}`)!;
 
   function selle(kind: 'heros' | 'ennemi', arme: Weapon, cap: Dir8 = 'N') {
-    cavalier = kind === 'heros' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, undefined, cat);
+    cavalier = kind === 'heros' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, sourceDeLaGraine, undefined, cat);
     cavalier.pos = { ...CENTRE };
     cavalier.weapons = [arme];
     cavalier.talents = [];
-    monture = spawnEnemy({ ref: 'cheval' }, 'monture', CENTRE, undefined, cat);
+    monture = spawnEnemy({ ref: 'cheval' }, 'monture', CENTRE, sourceDeLaGraine, undefined, cat);
     monture.kind = cavalier.kind;
     monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }];
     const cibles = DIR8_ORDER.map((d) => {
-      const c = spawnEnemy({ ref: 'humain' }, `cible-${d}`, { x: CENTRE.x + 5 * DIR8_DELTA[d].gx, y: CENTRE.y + 5 * DIR8_DELTA[d].gy }, undefined, cat);
+      const c = spawnEnemy({ ref: 'humain' }, `cible-${d}`, { x: CENTRE.x + 5 * DIR8_DELTA[d].gx, y: CENTRE.y + 5 * DIR8_DELTA[d].gy }, sourceDeLaGraine, undefined, cat);
       c.kind = kind === 'heros' ? 'ennemi' : 'heros';
       return c;
     });

@@ -502,8 +502,9 @@ function entreesAnalysees(source, chemin) {
         && estAppelDeclare(appel, sf, FABRIQUES_DE_DEPOT, contexte) !== null;
     };
     const livreDeFixture = node => {
-      const appel = node.parent;
-      return !!appel && img.ts.isCallExpression(appel) && appel.arguments[0] === node
+      const livre = node.parent && img.ts.isAsExpression(node.parent) ? node.parent : node;
+      const appel = livre.parent;
+      return !!appel && img.ts.isCallExpression(appel) && appel.arguments[0] === livre
         && !typesSeuls.has((img.ts.isPropertyAccessExpression(appel.expression) ? appel.expression.expression : appel.expression).text)
         && estAppelDeclare(appel, sf, FABRIQUES_DE_CATALOGUE, contexte) !== null;
     };

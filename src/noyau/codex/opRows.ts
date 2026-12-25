@@ -24,6 +24,7 @@ import {
   plancher,
   ouLesLibelles,
   traitOctroyeLisible,
+  tempsDeLaMaladieDite,
 } from './humanize';
 import { CHAR_LABELS, HIT_LOCATION_LABELS, montantAffiche } from '../../engine/types';
 import { lignesSocialesDeLaPsy } from '../../engine/skills';
@@ -172,8 +173,10 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: label, badge: compte || echelle ? `×${compte || 1}${echelle}` : undefined };
     }
     case 'contractDisease': {
+      if (!o.disease) return textRow(o, cat);
       const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);
-      return { t: 'ref', category: 'maladies', id: o.disease.id, label, show: label };
+      const temps = tempsDeLaMaladieDite(o);
+      return { t: 'ref', category: 'maladies', id: o.disease.id, label, show: label, ...(temps ? { badge: o.contraction === false ? `+${temps}` : temps } : {}) };
     }
     case 'exposeDisease': {
       const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);
@@ -195,7 +198,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     }
     case 'scheduleRespawn': {
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `${humanizeFormula(o.delayDays, cat)} j` };
+      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: o.delayRounds === undefined ? `${humanizeFormula(o.delayDays ?? 0, cat)} j` : `${humanizeFormula(o.delayRounds, cat)} Rounds` };
     }
     case 'polymorph': {
       if (o.creatures.length > 1) return textRow(o, cat);

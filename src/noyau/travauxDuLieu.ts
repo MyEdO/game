@@ -7,6 +7,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { constater } from './viesDesChefs';
 import type { MapPlace } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex } from '../engine/clock';
@@ -18,6 +19,7 @@ import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/cat
 import { ecrireAuLieu } from './etatsDesLieux';
 import { chefDuPoste, ecrireLEffectif, ecrireLEquipe, gardeDuLieu, postesRefuses, rappelerLesEquipes } from './garde';
 import { constaterAuLieu, noterAuLieu } from './humeurDesLieux';
+import { gouvernementEnPlace } from './villes';
 import { designeLeLieu, placeById } from './worldMap';
 
 type Travail = EntreeDuDataset<'massBattleTravaux'>;
@@ -31,7 +33,7 @@ export const puissanceDesTravaux = (s: Pick<Jeu, 'postesDesLieux'> & Partial<Cat
   collectionDuCatalogue('massBattleTravaux', catalogueDu(s)).reduce((n, travail) => (journeesFaites(s, lieu, travail) >= travail.journees ? n + travail.puissance : n), 0);
 
 /** Les travaux des lieux avancent des jours franchis depuis la minute `debut`, à la clôture d'un tour : chaque homme en armes de
- *  l'équipe y fait sa journée par jour, au plus `parJour` ; la milice au travail est une corvée des habitants (`constaterAuLieu`). Fini, le travail
+ *  l'équipe y fait sa journée par jour, au plus `parJour` ; la milice au travail est une corvée des habitants (`constaterAuLieu`), et des soldats, un affront à leur chef (`constater`). Fini, le travail
  *  rend ses hommes à leur poste, mécontente s'il le doit, et se dit au journal du tour, fait `travail-fini`. EERC 103 l.13, l.39-41 */
 export function avancerLesTravaux(get: Get, set: Set, debut: number): void {
   const cat = catalogueDu(get());
@@ -46,6 +48,7 @@ export function avancerLesTravaux(get: Get, set: Set, debut: number): void {
       const journees = Math.min(travail.journees, journeesFaites(s, lieu, travail) + bras * jours);
       ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => ({ ...e, travaux: { ...e?.travaux, [travail.id]: { ...e?.travaux?.[travail.id], journees } } }));
       if (nombreDHommes(equipe, 'milice') > 0) constaterAuLieu(get, set, lieu, 'corvee');
+      if (nombreDHommes(equipe, 'garnison') > 0) constater(get, set, { lieu, poste: 'garnison' }, 'soldatsAuxTravaux');
       if (journees < travail.journees) continue;
       rappelerLesEquipes(get, set, lieu, undefined, travail.id);
       if (travail.mecontente) noterAuLieu(get, set, lieu, jaugeDuCatalogue(travail.mecontente.jauge.id, cat), travail.mecontente.facteur.id);
@@ -84,14 +87,15 @@ const auxOrdresDUneFaction = (s: Jeu, { id: lieu, assaut, effectif }: MapPlace):
 
 /** Les travaux que chaque faction ordonne à ses lieux clos, à la clôture du tour : menacé (`menacee`, sur sa garde), le lieu met sa milice aux
  *  travaux qui lui restent, ceux qui rendent le plus de Puissance par journée d'abord ; la menace passée, ou ses habitants agités (`agite`), elle
- *  revient à son poste. Valeur maison. EERC 102 l.9-15 */
+ *  revient à son poste. Un lieu gouverné ne l'y met que si son conseil l'a votée (`EtatDeVille.corvee`). Valeur maison. EERC 102 l.9-15 */
 export function ordonnerLesTravaux(get: Get, set: Set, menacee: (garde: Compagnie, lieu: IdDeLieu) => boolean): void {
   const travaux = [...collectionDuCatalogue('massBattleTravaux', catalogueDu(get()))].sort((a, b) => b.puissance / b.journees - a.puissance / a.journees);
   for (const place of get().worldMap?.places ?? []) {
     const s = get();
     if (!auxOrdresDUneFaction(s, place)) continue;
     const garde = gardeDuLieu(s, place.id);
-    if (!garde || !menacee(garde, place.id) || agite(s, place.id) || postesRefuses(s, place.id).includes('milice')) rappelerLesEquipes(get, set, place.id, ['milice']);
+    const refusee = gouvernementEnPlace(s, place) !== undefined && !s.villes[place.id]?.corvee;
+    if (refusee || !garde || !menacee(garde, place.id) || agite(s, place.id) || postesRefuses(s, place.id).includes('milice')) rappelerLesEquipes(get, set, place.id, ['milice']);
     else for (const travail of travaux) if (journeesFaites(get(), place.id, travail) < travail.journees) mettreAuTravail(get, set, place.id, travail);
   }
 }

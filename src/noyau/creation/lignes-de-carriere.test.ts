@@ -13,6 +13,7 @@ import { partDeLaFiche } from '../../data/schemas/grammaire/ficheDeHeros';
 import { carrieresAtteintes, niveauAcheve } from '../../engine/advancement';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { heroDeFiche, refusDeLaFiche } from '../../engine/heroDeFiche';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const { etude, suite, autre, livre } = lignesJouablesDeTest('humain');
 const CAT = catalogueAvec(livre);
@@ -37,7 +38,7 @@ describe('la création', () => {
   });
 
   it('mène la carrière au niveau 5, les quatre premiers achevés', () => {
-    const h = porterAuNiveau(buildHero(brouillon, fabriqueLocale('b'), undefined, CAT), 5, fabriqueLocale('p'), CAT);
+    const h = porterAuNiveau(buildHero(brouillon, fabriqueLocale('b'), undefined, CAT), 5, fabriqueLocale('p'), sourceDeLaGraine, CAT);
     expect([h.careerLevel, ...[1, 2, 3, 4].map((n) => niveauAcheve(h, etude, n, CAT))]).toEqual([5, true, true, true, true]);
     expect(heros({ [etude]: 5 }).careerLevel).toBe(5);
   });

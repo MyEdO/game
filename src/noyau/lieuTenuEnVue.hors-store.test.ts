@@ -83,10 +83,10 @@ describe('le lieu à tenir, en vue', () => {
     });
   });
 
-  it('le chef mort ou parti laisse sa place vacante ; un héros du groupe la prend et la quitte', () => {
+  it('le chef en poste se traite, mort ou parti il laisse sa place vacante ; un héros du groupe la prend et la quitte', () => {
     const vacante = (mort?: true) => (minute: number): Jeu['postesDesLieux'] => ({ [A]: { chefs: { garnison: { id: SOLDAT, vacantDepuis: minute - 2 * MINUTES_PER_DAY, ...(mort ? { mort } : {}) } } } });
     const tenu = tenue(HOMMES, deJours(1), 1, CHEFS);
-    expect(vue(tenu).commandement).toMatchObject({ vu: { chef: { nom: 'Kurt' } }, prendre: { refus: { motif: 'posteTenu' } }, quitter: null });
+    expect(vue(tenu).commandement).toMatchObject({ vu: { chef: { nom: 'Kurt' }, vie: { loyaute: { palier: { id: 'solide' } } } }, prendre: null, quitter: null });
     const o = enSaison(tenu, 'ete', deJours(1), vacante(true));
     fermer(o, () => {
       const s = o.partie.etat();

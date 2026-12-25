@@ -72,7 +72,6 @@ import {
   porteurEnVue,
   pnjDeSceneEnVue,
   porteurParId,
-  placeDuHeros,
   voyageEnVue,
   carteEnVue,
   mondeEnVue,
@@ -714,14 +713,13 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
   return d && pretiresRetenus(d, [cat], () => heroDuPretire(d, fabriqueLocale(ID_D_APERCU), cat));
 };
 
-/** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), sinon un PNJ de la
- *  scène en vue (`pnjDeSceneEnVue`), sinon un héros
- *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris, sinon, à l'id de son aperçu
+/** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
+ *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
  *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
-  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? placeDuHeros(etat, id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 
@@ -1382,12 +1380,12 @@ export function dessinDuPaysage(couches: readonly string[]): string {
   return couches.map((id) => COUCHES_DE_PAYSAGE[id]?.svg ?? '').join('');
 }
 
-/** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, ou son terme au jour impérial, qui le libère
- *  (`libreAuTerme`) ou décide de son sort. MyEdO/game#7658 */
+/** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, la rançon d'un captif de guerre, ou son
+ *  terme au jour impérial, qui le libère (`libreAuTerme`) ou décide de son sort. MyEdO/game#7658 */
 export function texteDeLaGeole(etat: Jeu & { readonly catalogue?: Catalogue }, d: Jeu['detenus'][number]): PlayerText {
-  const { lieu, terme, amende } = d;
+  const { lieu, terme, amende, captif } = d;
   const place = etat.worldMap?.places.find((p) => p.id === lieu.lieu);
   const ou = [place?.services?.find((sv) => sv.id === lieu.etablissement)?.label, place?.label].filter(Boolean).join(', ');
-  return amende !== undefined ? t('ecran.geole.amende', { ou, montant: formatMoney(fromBrass(amende)) })
-    : terme !== undefined ? t(libreAuTerme(etat, d) ? 'ecran.geole.terme' : 'ecran.geole.sort', { ou, jour: formatJourImperial(terme, catalogueDu(etat)) }) : t('ecran.geole', { ou });
+  return amende !== undefined ? t(captif ? 'ecran.geole.rancon' : 'ecran.geole.amende', { ou, montant: formatMoney(fromBrass(amende)) })
+    : terme !== undefined ? t(libreAuTerme(etat, d) ? 'ecran.geole.terme' : 'ecran.geole.sort', { ou, jour: formatJourImperial(terme, catalogueDu(etat)) }) : t(captif ? 'ecran.geole.guerre' : 'ecran.geole', { ou });
 }

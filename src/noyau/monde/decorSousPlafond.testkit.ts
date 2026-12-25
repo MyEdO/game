@@ -1,7 +1,6 @@
 /**
  * AUCUN DÉCOR VOLUMIQUE NE TRAVERSE UNE DALLE NI UN TOIT (#1343). Le corps d'un décor posé au niveau
- * `z` monte depuis le sol de sa case (`heightAt`) jusqu'au
- * `haut` de sa primitive la plus haute (`empriseLocaleM`). Son PLAFOND, case par case de son empreinte :
+ * `z` monte depuis son sol (`solDuDecor`) jusqu'au `haut` de sa primitive la plus haute (`empriseLocaleM`). Son PLAFOND, case par case de son empreinte :
  * - le sol du premier niveau supérieur dont la case n'est pas `vide` — un volume à double hauteur
  *   (étage `vide` au-dessus) prend le plafond du niveau d'après ;
  * - sinon le point le plus BAS du toit au-dessus de la case : parmi les nappes qui la coiffent à ce
@@ -13,6 +12,7 @@ import { empriseLocaleM } from '../../data/schemas/props.types';
 import { heightAt, tileAt, type Scene, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { propFootTiles } from './footprint';
+import { solDuDecor } from './poseDuDecor';
 import { fieldHeightAt, massCovers, resolveNappes } from './volume/toits';
 
 function plafondM(scene: Scene, x: number, y: number, z: number): number | undefined {
@@ -36,7 +36,7 @@ export function decorsQuiTraversent(scene: Scene): string[] {
     if (!prop?.volume) continue;
     const z = e.z ?? 0;
     const hautM = Math.max(...prop.volume.primitives.map((p) => empriseLocaleM(p).haut));
-    const sommet = heightAt(scene, e.pos.x, e.pos.y, z) + hautM;
+    const sommet = solDuDecor(scene, e) + hautM;
     for (const t of propFootTiles(e.decor?.id, e.pos, e, mpt)) {
       const plafond = plafondM(scene, t.x, t.y, z);
       if (plafond !== undefined && sommet > plafond + 1e-6) {

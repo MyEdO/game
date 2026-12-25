@@ -15,6 +15,7 @@ import { testValue } from '../../engine/skills';
 import { randomizeChars } from '../../engine/statblock';
 import { CHAR_KEYS, type Characteristics, type Combatant } from '../../engine/types';
 import { tableTotale } from '../../lib/tableTotale';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const FORCE = 'force-de-test';
 const GUERRIER = 'guerrier-de-test';
@@ -64,8 +65,8 @@ const LU = tableTotale(CHAR_KEYS, (k) => IMPRIME[k] ?? 0);
 
 describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s', (coeur) => {
   const cat = catalogue(coeur);
-  const engage = (p: CreatureData, extras?: SpawnExtras, id = 'e1') => creatureToCombatant(p, id, undefined, extras, cat);
-  const copie = (p: CreatureData, extras?: SpawnExtras, id = 'e1') => statblockToCombatant(statblockDeLaCreature(p, id, cat), id, undefined, undefined, extras, cat);
+  const engage = (p: CreatureData, extras?: SpawnExtras, id = 'e1') => creatureToCombatant(p, id, sourceDeLaGraine, undefined, extras, cat);
+  const copie = (p: CreatureData, extras?: SpawnExtras, id = 'e1') => statblockToCombatant(statblockDeLaCreature(p, id, sourceDeLaGraine, cat), id, sourceDeLaGraine, undefined, undefined, extras, cat);
   const PORTES = [['la créature', engage], ['sa copie en statbloc', copie]] as const;
 
   describe.each(PORTES)('%s', (_porte, naitre) => {
@@ -108,7 +109,7 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
 
     it('un profil tiré joue son tirage, sans que ses Talents s’y ajoutent (LDB 77 l.108)', () => {
       for (const id of ['tire-0', 'tire-1', 'tire-2']) {
-        expect(joue(naitre(profil(), { randomChars: true }, id), cat).profil).toEqual(randomizeChars(LU as Characteristics, id, cat));
+        expect(joue(naitre(profil(), { randomChars: true }, id), cat).profil).toEqual(randomizeChars(LU as Characteristics, id, sourceDeLaGraine, cat));
       }
     });
 
@@ -118,7 +119,7 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
 
     it('le tirage se lit sur l’imprimé, sous le seuil de 5 au stocké', () => {
       const char = { M: 5, B: 16, ...IMPRIME, force: 12 };
-      expect(joue(naitre(profil({ char }), { randomChars: true }, 'tire-0'), cat).profil).toEqual(randomizeChars({ ...LU, force: 12 } as Characteristics, 'tire-0', cat));
+      expect(joue(naitre(profil({ char }), { randomChars: true }, 'tire-0'), cat).profil).toEqual(randomizeChars({ ...LU, force: 12 } as Characteristics, 'tire-0', sourceDeLaGraine, cat));
     });
   });
 

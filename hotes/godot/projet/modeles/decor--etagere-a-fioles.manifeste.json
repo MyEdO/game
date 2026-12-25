@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "etagere-a-fioles"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "vert",
+      "palette": "vet1",
+      "matiere": "prop--verre-bouteille-vert"
+    },
+    {
+      "nom": "ambre",
+      "palette": "vet2",
+      "matiere": "prop--verre-bouteille-ambre"
+    },
+    {
+      "nom": "gres",
+      "palette": "accent",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "emaille",
+      "palette": "corps",
+      "matiere": "prop--emaille"
+    },
+    {
+      "nom": "liege",
+      "palette": "cuir",
+      "matiere": "prop--croute"
+    }
+  ],
+  "glb": {
+    "sha256": "0897d0c8beca2d1bd915d5d5216b3dbc458f5795a3ecb50c5092ce654a07ebb3",
+    "octets": 200464
+  }
+}

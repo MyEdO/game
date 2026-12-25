@@ -4,10 +4,11 @@ import { composer, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import {
-  bleedDeathRoll,
   COND,
+  deDAgonie,
   endOfRound,
   inDeathCondition,
+  lireLeDeDAgonie,
   poserInconscientDeSaignement,
   poserLEtat,
   tickDeath,
@@ -16,7 +17,6 @@ import {
   purgerLesEtats,
   projeterLesEtats,
 } from '../../engine/conditions';
-import { deFixe } from '../../engine/dice.testkit';
 import { survivreParLeDestin } from '../../engine/fortune';
 import { applyHealWounds } from '../../engine/healing';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -27,8 +27,10 @@ import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { purgerLHorlogeAuRound } from '../upkeep';
 import { applyTriggeredEffects } from '../triggeredEffects';
+import { TAILLES_DU_BANC } from '../../engine/tailles.testkit';
 
 const livre = {
+  'sizes.json': TAILLES_DU_BANC,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'etats.json': [COND.inconscient, COND.hemorragique, 'munition-logee'].map((id) => ({
     id, type: 'etats' as const, label: id, nonCumulable: id === COND.inconscient, persistsAfterCombat: true,
@@ -173,9 +175,9 @@ describe('Réveil à la fin du saignement', () => {
     const c = saigne(0);
     poserInconscientDeSaignement(c, null, crb);
     expect(c.roundsAvantMortParCritiques).toBe(3);
-    const { log } = bleedDeathRoll(c, deFixe(10), crb);
+    const { applique } = lireLeDeDAgonie(c, 10, deDAgonie(c, crb)!.seuil, crb);
     expect(c.conditions).toEqual([]);
-    expect(log).toContainEqual(expect.objectContaining({ fait: expect.objectContaining({ id: COND.inconscient, valeur: -1 }) }));
+    expect(applique).toContainEqual(expect.objectContaining({ fait: expect.objectContaining({ id: COND.inconscient, valeur: -1 }) }));
     expect(c.roundsAvantMortParCritiques).toBeUndefined();
     for (let i = 0; i < 3; i++) tickDeath(c, [], crb);
     expect(inDeathCondition(c, crb)).toBe(false);

@@ -13,6 +13,7 @@ import { applyOps } from '../engine/ops';
 import { nomDe } from '../engine/nom';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { dePoseDe } from '../engine/journal.testkit';
 import type { Combatant } from '../engine/types';
 import { drunkCharPenalties } from '../engine/drunkenness';
@@ -23,6 +24,7 @@ const malusDIntelligence = (c: Combatant): number => drunkCharPenalties(c, 'inte
 
 const source = { book: 'livre-de-base', page: 1 };
 const catalogue = catalogueDeTest({
+  'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
     { type: 'reglesOptionnelles', id: 'voyage-privation-de-sommeil', label: 'Privation de sommeil (nuit forcée)', ref: 'LDB 18', group: 'Voyage', kind: 'flag', default: false },

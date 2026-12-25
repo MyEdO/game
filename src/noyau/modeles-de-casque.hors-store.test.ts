@@ -19,6 +19,7 @@ import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
 import { vientDeFace } from './planDeNavire';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -128,7 +129,7 @@ describe('le bassinet contre un tir de face (ADE3 27 l.15)', () => {
       const { battle } = f.s();
       const marin = f.lu();
       marin.wounds = blessuresDeBase(40);
-      const nav = { ...spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 5, y: 5 }), crewIds: ['h'] };
+      const nav = { ...spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 5, y: 5 }, sourceDeLaGraine), crewIds: ['h'] };
       f.banc.setState({ battle: { ...battle!, combatants: [...battle!.combatants, nav] } });
       const jet = { label: 'CT', base: 60, modifier: 0, difficulty: 'intermediaire' as const, ...evaluateTest(40, cibleDuJetDeCombat(60)) };
       const res = toucheAuJetPose(f.e, nav, ARC, jet, 8, { deFace: false, catalogue: ADE3 });

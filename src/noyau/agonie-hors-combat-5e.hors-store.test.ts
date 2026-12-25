@@ -29,10 +29,9 @@ const documents = {
     { ...etat, id: COND.inconscient, label: 'Inconscient de test', nonCumulable: true },
   ],
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance de test', characteristic: 'endurance', acces: 'base', source }],
-  'stakes.json': [{
-    id: 'combat-crb-hemorragie', type: 'stakes', label: 'Perte de sang', cascade: 'combat',
-    template: 'Résister au saignement.', form: 'descripteur', source,
-  }],
+  'stakes.json': ['combat-crb-hemorragie', 'combat-crb-agonie'].map((id) => ({
+    id, type: 'stakes', label: 'Perte de sang', cascade: 'combat', template: 'Résister au saignement.', form: 'descripteur', source,
+  })),
 } satisfies LivreDeTest;
 const catalogue = composer(documents, { coeur: '5e', regles: { 'combat-mort-subite': 'off' } });
 
@@ -50,7 +49,7 @@ function groupe(h: Combatant, autre = combattantDeTest({ id: 'autre', kind: 'her
   const journal = capterLesEntrees(banc);
   const avancer = (rounds: number) => get().avancerLeTemps(rounds * TIME_COST.combatRound);
   const porteur = () => get().party[0];
-  const resister = (d100: number) => draineCascade(get, 20, () => d100).filter((k) => k === 'hemorragieInconscient');
+  const resister = (d100: number) => draineCascade(get, 20, ({ de }) => (de ? undefined : d100)).filter((k) => k === 'hemorragieInconscient');
   return { get, journal, avancer, porteur, resister };
 }
 
@@ -86,7 +85,7 @@ describe('Hors combat, l’entretien des Rounds au cœur 5e', () => {
     avancer(1);
     lesDesA(8, 95, () => expect(resister(95)).toHaveLength(1));
     expect([porteur().roundsAvantMortParCritiques, porteur().misHorsDeCombatPar]).toEqual([3, 'source']);
-    lesDesA(8, 95, () => avancer(2));
+    lesDesA(8, 95, () => { avancer(2); resister(95); });
     expect(porteur().roundsAvantMortParCritiques).toBe(1);
     expect(porteur().dead).toBeFalsy();
   });

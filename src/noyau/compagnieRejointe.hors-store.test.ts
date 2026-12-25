@@ -84,10 +84,10 @@ describe('la compagnie rejointe à l’écran du lieu', () => {
     }
   });
 
-  it('un groupe sans héros, ou un jeu sans réserve, ne rejoint personne', () => {
-    for (const { o } of [auComptoir([]), auComptoir(['r1'], jeuDeLExpedition())]) {
+  it('un groupe sans héros ne rejoint personne ; au complet, la compagnie refuse', () => {
+    for (const [{ o, c }, offre] of [[auComptoir([]), null], [auComptoir(['r1'], jeuDeLExpedition()), { motif: 'compagnieSansBesoin', qui: 'Défricheurs' }]] as const) {
       try {
-        expect(auLieu(o)).toEqual([]);
+        expect(auLieu(o)).toEqual(offre ? [[c, 'rejoindre', offre]] : []);
       } finally {
         o.partie.fermer();
       }

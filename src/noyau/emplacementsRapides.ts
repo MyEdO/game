@@ -53,9 +53,11 @@ interface Modele {
 const trappingDeLOffre = (o: Offre, heros: Combatant): string | undefined => heros.items?.find((i) => i.uid === o.args.itemUid)?.trappingId;
 
 const MANOEUVRE: Modele = { prefixe: CLE_DE_MANOEUVRE, libelle: (id, _resolveTrapping, cat) => entreeDe('maneuvers', id, cat)?.label, deLOffre: (o) => o.args.maneuverId, possede: false };
+const MODELE_DE_SORT: Modele = { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat, heros) => entreeDe('spells', id, cat) && nomDuSort(heros, id, cat), sort: (id) => id, deLOffre: (o) => o.args.spellId, possede: true };
 
 const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
-  'sorts-du-heros': { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat, heros) => entreeDe('spells', id, cat) && nomDuSort(heros, id, cat), sort: (id) => id, deLOffre: (o) => o.args.spellId, possede: true },
+  'sorts-du-heros': MODELE_DE_SORT,
+  'sorts-en-action-gratuite': MODELE_DE_SORT,
   consommables: { prefixe: CLE_D_OBJET, libelle: (id, resolveTrapping) => resolveTrapping(id)?.label, deLOffre: trappingDeLOffre, possede: true },
   parchemins: {
     prefixe: CLE_DE_PARCHEMIN,
@@ -103,11 +105,14 @@ function offresRangees(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatan
   return parCle;
 }
 
+/** La raison qui ferme l'offre `o`, `null` ouverte. */
+const refusDeLOffre = (o: Offre): RaisonDuRefus | null => (o.gate.ok ? null : garanti(o.gate.reason, o.actionId, 'raison du refus de l’offre'));
+
 /** Ce que le joueur peut ranger dans un emplacement de `heros` : chaque modèle ou action que l'actif offre, ouvert ou
- *  fermé à cet instant, une fois ; `id` : la clé de son entrée (`cleEntree`). */
-export interface Garniture { id: string; entree: EntreeBarre; def: ActionDef; label: string }
+ *  fermé à cet instant (`refus`), une fois ; `id` : la clé de son entrée (`cleEntree`). */
+export interface Garniture { id: string; entree: EntreeBarre; def: ActionDef; label: string; refus: RaisonDuRefus | null }
 export function garnituresDe(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): Garniture[] {
-  return [...offresRangees(etat, heros)].map(([id, { entree, offre }]) => ({ id, entree, def: offre.def, label: nomDeLEntree(etat, heros, offre.def, entree, offre) }));
+  return [...offresRangees(etat, heros)].map(([id, { entree, offre }]) => ({ id, entree, def: offre.def, label: nomDeLEntree(etat, heros, offre.def, entree, offre), refus: refusDeLOffre(offre) }));
 }
 
 /** Le nom de ce que porte l'entrée `e` de l'action `def` pour `heros` : son modèle au catalogue, sinon le candidat de son offre `o`,
@@ -135,7 +140,7 @@ export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, he
       sort: m?.sort?.(e.cle.slice(m.prefixe.length)) ?? null,
       icon: action.icon,
       geste: o?.geste ?? null,
-      refus: o ? (o.gate.ok ? null : garanti(o.gate.reason, o.actionId, 'raison du refus de l’offre')) : m?.possede ? { motif: 'plusEnMain' } : { motif: 'offreAbsente', action: { id: action.id } },
+      refus: o ? refusDeLOffre(o) : m?.possede ? { motif: 'plusEnMain' } : { motif: 'offreAbsente', action: { id: action.id } },
       armee: o ? offreArmee(etat, o.def, o.args) : false,
     };
   });

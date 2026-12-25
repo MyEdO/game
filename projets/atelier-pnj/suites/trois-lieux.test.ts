@@ -119,7 +119,7 @@ describe('neuf, puis gardé', () => {
     expect([gardes(), nomDeLaFiche(racine), annuler().disabled]).toEqual([avant, 'Tenu 0', true]);
   });
 
-  it('un import qui remplace le personnage ouvert le rouvre : un réglage suivant ne rend pas l’ancien', async () => {
+  it('un import laisse ouvert le personnage de même id : un réglage suivant le change seul', async () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(1), []));
     ouvrir(racine);
     const [tenu] = tenus(1);
@@ -128,7 +128,7 @@ describe('neuf, puis gardé', () => {
     input.dispatchEvent(new Event('change', { bubbles: true }));
     await expect.poll(() => $(racine, '#toast')!.textContent).toContain('importé');
     choisir(racine, 'nom', 'Réglé');
-    expect(gardes().map((p) => [p.entite.label, p.notes])).toEqual([['Réglé', 'Importée']]);
+    expect(gardes().map((p) => [p.entite.label, p.notes])).toEqual([['Réglé', undefined], ['Tenu 0', 'Importée']]);
   });
 
   it('les réglages rouvrent l’onglet quitté du même personnage, et Identité pour un autre', () => {
@@ -143,6 +143,39 @@ describe('neuf, puis gardé', () => {
     ouvrir(racine, 1);
     presser(racine, 'modifier');
     expect(onglet()).toBe('identite');
+  });
+});
+
+describe('« Retour » du navigateur (MyEdO/game#7800)', () => {
+  const retour = async () => {
+    const venu = new Promise((oui) => addEventListener('popstate', oui, { once: true }));
+    history.back();
+    await venu;
+  };
+
+  it('quitte les réglages, puis les rencontres, sans quitter la page', async () => {
+    const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), [rencontreNeuve('Duel')]));
+    const chezLesPersonnages = () => !!$(racine, '.mes-personnages');
+    ouvrir(racine);
+    presser(racine, 'lieu', 'rencontres');
+    expect(chezLesPersonnages()).toBe(false);
+    await retour();
+    expect([chezLesPersonnages(), nomDeLaFiche(racine)]).toEqual([true, 'Tenu 0']);
+    presser(racine, 'modifier');
+    expect(ongletOuvert(racine)).toBe('identite');
+    await retour();
+    expect([$(racine, '[data-a="terminer"]'), nomDeLaFiche(racine)]).toEqual([null, 'Tenu 0']);
+  });
+
+  it('ferme le dialogue ouvert et reste où il était', async () => {
+    const racine = pageSansPersonnage(ecrireLeDocument(tenus(2), []));
+    ouvrir(racine);
+    presser(racine, 'modifier');
+    presser(racine, 'terminer');
+    presser(racine, 'troupe');
+    expect($(racine, '[data-a="garderLaTroupe"]')).not.toBeNull();
+    await retour();
+    expect([$(racine, '[data-a="garderLaTroupe"]'), nomDeLaFiche(racine)]).toEqual([null, 'Tenu 0']);
   });
 });
 
@@ -162,6 +195,15 @@ describe('la liste et sa sélection', () => {
     const racine = pageSansPersonnage(document_);
     presser(racine, 'tri', 'nom');
     expect(lignes(racine).map((l) => l.dataset.i)).toEqual(['7', '6', '5', '4', '3', '2', '1', '0']);
+  });
+
+  it('la recherche passe les mots de liaison et l’ordre des mots (MyEdO/game#7800)', () => {
+    const [sergent, ...autres] = tenus(8);
+    const racine = pageSansPersonnage(ecrireLeDocument([{ entite: { ...sergent.entite, label: 'Sergent du guet, Garde de nuit' } }, ...autres], []));
+    const champ = $(racine, '[data-a="recherche"]') as HTMLInputElement;
+    champ.value = 'garde de l’ sergent';
+    champ.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(lignes(racine).map((l) => l.dataset.i)).toEqual(['0']);
   });
 
   it('« Choisir » montre les cases ; imprimer, exporter et supprimer ne touchent que les choisis', async () => {

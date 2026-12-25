@@ -1,8 +1,8 @@
 /**
  * Mécanique de la lentille « obtenabilité réelle » (#321 lentille 1) : graphe DONNÉE→DONNÉE pour
  * chaque Talent (talents.json) et chaque Sort (spells.json) — chemins RÉELS de carrière/niveau,
- * espèce, créature-statblock, Table des Talents aléatoires (LDB), Table d'effets (`tables.json`),
- * GameOp `grantTalent` (mutations/étoiles/possessions/sorts/scènes), Effet de scène `learnSpell`, ou
+ * espèce, créature-statblock, gabarit de créature, Table des Talents aléatoires (LDB), Table d'effets (`tables.json`),
+ * GameOp `grantTalent` (mutations/étoiles/possessions/sorts/scènes), liste d'un Talent (`ouvrirDesTalents`), Effet de scène `learnSpell`, ou
  * achat PX légal (Talent de lanceur + Domaine/Culte atteignable, cf. `engine/grimoire.ts`). Réutilise `specPoolOf`
  * (src/data/index.ts, SOURCE UNIQUE du pool de spéc) plutôt que ré-implémenter la mécanique
  * des Talents de lanceur. Module PUR — consommé par le CLI (`obtainability-graph.mts`) ET par la
@@ -21,9 +21,24 @@ import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { projectionsDuNiveau } from '../../../src/data/schemas/catalogue/porteurs';
 import {
-  talents, tableDeTalents, spells, careerLevels, species, creatures, mutations, stars, optionsDeCreation, trappingsInstanciables, gods, effectTables,
-  findTalentById, specPoolOf,
-  type AdvancementRef, type SpellData, type TalentData,
+  talents,
+  tableDeTalents,
+  spells,
+  careerLevels,
+  species,
+  creatures,
+  creatureTemplates,
+  mutations,
+  stars,
+  trappingsInstanciables,
+  gods,
+  effectTables,
+  findTalentById,
+  specPoolOf,
+  type AdvancementRef,
+  type SpellData,
+  type TalentData,
+  optionsDeCreation,
 } from '../../../src/data/index';
 
 export interface CasterInfo { obtainable: boolean; specs: Set<string>; anyUnspecialized: boolean }
@@ -64,6 +79,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
   for (const sp of species) walkAdvancement(sp.talents, `espece:${sp.id}`);
   for (const cl of careerLevels.flatMap((n) => projectionsDuNiveau(n, catalogueDuProcessus()))) walkAdvancement(cl.talents, `carriere:${cl.career.id}#${cl.level}`);
   for (const cr of creatures) for (const t of cr.talents ?? []) addTalentSource(t.id, `creature:${cr.id}`);
+  for (const g of creatureTemplates) walkAdvancement(g.talents ?? [], `gabarit:${g.id}`);
 
   for (const m of mutations) walkNode(m, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `mutation:${m.id}`); });
   for (const s of stars) walkNode(s, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `etoile:${s.id}`); });
@@ -71,6 +87,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
   for (const tr of trappingsInstanciables()) walkNode(tr, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `possession:${tr.id}`); });
   for (const sp of spells) walkNode(sp, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `sort:${sp.id}`); });
   for (const t of effectTables) walkNode(t, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `table:${t.id}`); });
+  for (const t of talents) for (const op of t.passive ?? []) if (op.op === 'ouvrirDesTalents') for (const vendu of op.talents) addTalentSource(vendu.id, `talent:${t.id}`);
 
   const learnSpellIds = new Set<string>();
   for (const f of paquets) {

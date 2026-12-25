@@ -26,7 +26,7 @@ import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import paquetDeTest from '../../src/scenes/fixtures/paquet-de-test.json';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
-import { jeuAccompagne, poserLeBancDeLExpedition } from '../../src/bancDeLExpedition.testkit';
+import { enManque, jeuAccompagne, poserLeBancDeLExpedition } from '../../src/bancDeLExpedition.testkit';
 import { CONQUERANTS, sceneDu } from '../../src/noyau/tourDeCampagne.testkit';
 import { COMPTOIR, FOUILLES, RANGEES, RUINES, carteAuSite } from '../../src/noyau/sites.testkit';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../../src/engine/factionsDeTest.testkit';
@@ -34,6 +34,8 @@ import { campagneDuPaquet } from '../../src/noyau';
 import { activeCombatant } from '../../src/noyau/combatFlow';
 import { heros } from '../../src/noyau/herosDeRencontre.testkit';
 import { placesOffertes } from '../../src/noyau/creation/engagement';
+import { metierDeLEngage } from '../../src/noyau/creation/engagement.testkit';
+import { garnison } from '../../src/bancDeLaGarde.testkit';
 import { t } from '../../src/i18n';
 import type { WorldMap } from '../../src/noyau/worldMap';
 
@@ -44,16 +46,16 @@ afterEach(fermerLaTable);
 /** Les teneurs : sans ordres, la compagnie de l'IA tient son lieu. */
 const { ordres: _ordres, ...TENEURS } = CONQUERANTS;
 const ACCOMPAGNE = jeuAccompagne();
-const JEU = { ...ACCOMPAGNE, profilsDeCompagnie: { ...ACCOMPAGNE.profilsDeCompagnie, conquerants: CONQUERANTS, teneurs: TENEURS } } satisfies Partial<JeuOuvert>;
+const JEU = { ...ACCOMPAGNE, profilsDeCompagnie: { ...ACCOMPAGNE.profilsDeCompagnie, conquerants: enManque(CONQUERANTS), teneurs: TENEURS } } satisfies Partial<JeuOuvert>;
 
 /** La carte du comptoir, d'où part la compagnie de la guilde sous le profil `profil`, et des ruines à la rangée profanée,
- *  tenues par les Gardes de la ligue si `gardees`. */
+ *  tenues par les Gardes de la ligue si `gardees`. Le comptoir n'a qu'un homme à donner : il en manque un à la compagnie. */
 function carteDe(profil: string, gardees: boolean): WorldMap {
   const { places: [comptoir, ruines], ...carte } = carteAuSite({ rangee: RANGEES.profanee });
   return {
     ...carte,
     places: [
-      { ...comptoir, compagnies: [{ label: 'Employeurs', profil, faction: { id: GUILDE } }] },
+      { ...comptoir, effectif: garnison(1), compagnies: [{ label: 'Employeurs', profil, faction: { id: GUILDE } }] },
       gardees ? { ...ruines, tenant: { faction: { id: LIGUE } }, compagnies: [{ label: 'Gardes', profil: 'teneurs', faction: { id: LIGUE } }] } : ruines,
     ],
   };
@@ -62,7 +64,7 @@ function carteDe(profil: string, gardees: boolean): WorldMap {
 /** Le scénario `id` sur la carte `worldMap` : `r1` seul au groupe, chaque lieu et la route à leur scène. */
 const scenarioSur = (id: string, worldMap: WorldMap): TestScenario => ({
   id, order: 0, category: 'scenarios', icon: 'scenario/voyage', title: id, tests: 'les affaires du tour à l’hôte texte', partyNote: 'Un héros',
-  construire: () => ({ party: [heros('r1', 60, [])], scene: sceneDu(COMPTOIR), extraScenes: [sceneDu(RUINES), sceneDu('route')], worldMap }),
+  construire: () => ({ party: [heros('r1', 60, [], { career: metierDeLEngage() })], scene: sceneDu(COMPTOIR), extraScenes: [sceneDu(RUINES), sceneDu('route')], worldMap }),
 });
 const VISITE = scenarioSur('visite-du-tour', carteDe('explorateurs', false));
 const RENCONTRE = scenarioSur('rencontre-du-tour', carteDe('conquerants', true));

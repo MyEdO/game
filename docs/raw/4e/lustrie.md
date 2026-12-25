@@ -124,6 +124,16 @@ Le continent est couvert, pour l'essentiel, de jungle ou de marais ; vers le cap
 
 > « The vast majority of the continent is covered in jungle or swamp, with even the highest peaks and plateaux blanketed in dense greenery. Towards the southern cape, the trees thin out, giving way to wide, grassy savannah. » — Lustria 05 l.7
 
+### Règle
+
+#### Un lieu saturé › En Lustrie
+
+**Tes DR de Focalisation comptent double** : *Ghur* dans la jungle, *Ghyran* sur les fleuves et dans les marais. (Lustria 82 l.13, Lustria 82 l.35)
+
+**Une Focalisation critique** y donne une Incantation Imparfaite Majeure au lieu d'une Mineure. Avec *Harmonisation aethyrique*, elle reste Mineure. (Lustria 82 l.13, Lustria 82 l.35)
+
+### Preuves
+
 Quatre habitats sont décrits : jungle (Lustria 82 l.5), montagnes (Lustria 82 l.15), plaines méridionales de Culchan (Lustria 82 l.21), marais et bassins fluviaux (Lustria 82 l.27). La jungle est dite hostile aux sang-chaud, avec des contraintes que le texte ne chiffre pas (Lustria 82 l.9) :
 
 > « The Lustrian jungle is a hostile environment for warmblooded Characters. The moisture makes it difficult to start campfires or light torches. Once successfully lit, the high oxygen causes fires to burn bright and quickly consume their fuel. High temperatures cause Characters to consume more liquid in order to maintain hydration. » — Lustria 82 l.9
@@ -149,6 +159,8 @@ Entrées de l'Atlas 4e qui correspondent : [Focalisation Critique](magie.md#foca
 ## Table lustrienne des Classes et Carrières
 
 **Source :** Lustria 82 l.37-122
+
+**Coquilles du livre, corrigées dans la table :** Nain Débardeur 76–77, Halfling Débardeur 80–82, Haut elfe Contrebandier 70–79 : sans cela, des résultats du dé se recouvrent ou manquent.
 
 Pour un tirage aléatoire de Classe et de Carrière en Lustrie, la table du livre remplace celle du livre de base (Lustria 82 l.39) :
 
@@ -421,6 +433,25 @@ Défaut au Source : « If a Player generates of Coachman » (Lustria 82 l.454).
 
 **Source :** Lustria 82 l.370-384
 
+### Règle
+
+#### Création › Carrière en Lustrie
+
+**Utilise la table des Ogres.** Tu peux ensuite changer de Carrière : (Lustria 82 l.374)
+
+| Tu as tiré | Tu peux prendre |
+|---|---|
+| Chasseur de primes | Défricheur |
+| Colporteur | Survivaliste |
+| Mendiant | Ratisseur de plages |
+| Saltimbanque | Chansonnier |
+| Marin | Marin côtier |
+| Débardeur | Artilleur de navire |
+
+(Lustria 82 l.376-384)
+
+### Preuves
+
 > « Rules for playing Ogre Characters can be found in **Archives of the Empire Volume II**. » — Lustria 82 l.372
 
 > « When using the Ogre Random Class and Career Table, Players may choose to apply the following substitutes for campaigns set in Lustria: » — Lustria 82 l.374
@@ -466,6 +497,32 @@ Entrée de l'Atlas 4e qui correspond : [10 Compétences de départ (VDM)](carrie
 
 **Source :** Lustria 83 l.3-17
 
+### Règle
+
+#### Partir › Combien d'Étapes
+
+1. **Choisissez où aller.** Le MJ coupe le trajet en Étapes : une entre deux colonies proches, quatre au plus jusqu'à une cité-temple. Un lieu très dur en vaut deux. (Lustria 83 l.9, Lustria 83 l.11)
+2. **Ajustez**, sans descendre sous une Étape : (Lustria 83 l.13)
+
+| | Étapes |
+|---|---|
+| Le plus lent, ou le bateau, a 3 de Mouvement ou moins | +1 |
+| Barques à rames, sans voile | +1 |
+| Tous sur des montures ou un bateau à 6 de Mouvement ou plus | −1 |
+| Test d'Orientation ou de Savoir (Lustrie) (−10) réussi, une fois avant le départ | −1 |
+
+(Lustria 83 l.15, Lustria 83 l.16, Lustria 83 l.17)
+
+Une bonne carte récente donne +20 à ce Test. (Lustria 83 l.17)
+
+#### Partir › Une Étape, pas à pas
+
+1. **La météo.** (Lustria 83 l.25)
+2. **Une Activité de voyage par personnage**, dans l'ordre que vous voulez. (Lustria 83 l.64)
+3. **Une Rencontre.** (Lustria 83 l.108)
+
+### Preuves
+
 Le système dérive des règles de voyage du compagnon d'*Enemy in Shadows*, rendu plus dangereux (Lustria 83 l.5) :
 
 > « This chapter is based on the Travel rules from the **Enemy in Shadows Companion**, but presents such an undertaking as notably more dangerous, to account for the fabled lethality and impenetrability of the Lustrian jungle. » — Lustria 83 l.5
@@ -501,6 +558,31 @@ Entrées de l'Atlas 4e qui correspondent : [Système par Étapes (EDOC — optio
 ## Expédition dans la jungle : Météo
 
 **Source :** Lustria 83 l.19-60
+
+### Règle
+
+#### Partir › La météo
+
+**Saison sèche** de la mi-*Sommerzeit* à la mi-*Ulriczeit*. Le reste de l'année, les crues. (Lustria 83 l.21, Lustria 83 l.23)
+
+| 1d10 | Crues | Saison sèche |
+|---|---|---|
+| Chaleur moite | 1 | 1–4 |
+| Tout va bien | 2 | 5–6 |
+| Brume qui traîne | 3–4 | 7 |
+| Averses | 5–6 | 8 |
+| Déluge | 7–8 | 9 |
+| Tempête tropicale | 9–10 | 10 |
+
+(Lustria 83 l.29-36)
+
+- **Chaleur moite** : Test de Résistance (−10) pour tous, contre l'Exposition à la chaleur. Les échecs s'ajoutent d'une Étape à l'autre. (Lustria 83 l.40)
+- **Brume** : le matin, on voit à 25 mètres, et −20 au tir. Une Rencontre peut tomber à ce moment. (Lustria 83 l.48)
+- **Averses** : on voit à 25 mètres, −10 à tous les Tests d'attaque, et −1 DR en Résistance contre les maladies. (Lustria 83 l.52)
+- **Déluge** : on ne voit presque rien et il faut crier. −10 aux Tests physiques, −20 au tir, −10 contre les maladies. La poudre à l'air est perdue. Au tonnerre, Test d'Emprise sur les animaux ou de Chevaucher (+20) pour tenir une bête *Nerveuse*. (Lustria 83 l.56)
+- **Tempête tropicale** : comme le Déluge, et une Étape de plus. Seule Activité de voyage permise, *Trouver un abri*. Si personne n'en trouve, 12 Dégâts au corps pour tous. (Lustria 83 l.60)
+
+### Preuves
 
 Deux saisons, sèche et des crues (Lustria 83 l.21) :
 
@@ -585,6 +667,34 @@ Défauts au Source : « **Difficulty (−10) Endurance** » (Lustria 83 l.40) po
 
 **Source :** Lustria 83 l.62-100
 
+### Règle
+
+#### Partir › Activités de voyage
+
+**Un Test raté** te donne un État Exténué. Il ne part qu'à l'abri d'une colonie, ou en montant le camp. (Lustria 83 l.66)
+
+**Trouver un abri.** Test de Survie en extérieur (−10), avec −10 de plus sous un Déluge, −20 dans une Tempête. Réussi : plus aucun malus de pluie ou d'Exposition jusqu'à la fin de l'Étape, pour tout le groupe. (Lustria 83 l.72)
+
+**Chercher à manger.** Test de Survie en extérieur (−10). Réussi : nourris des compagnons comme quand on cherche de la nourriture ailleurs. À −4 DR ou pire, tu es Empoisonné au lieu d'être Exténué. (Lustria 83 l.76) <!-- 4e -->
+
+**Chercher à manger.** Test de Survie en extérieur (−1 DR). Réussi : nourris des compagnons comme quand on cherche de la nourriture ailleurs. À −3 DR ou pire, tu es Empoisonné au lieu d'être Exténué. (Lustria 83 l.76) <!-- 5e -->
+
+**Monter la garde.** Test de Perception (−10). Réussi : personne n'est Surpris pendant l'Étape. À −4 DR ou pire, le MJ peut inverser les dés de la Rencontre. (Lustria 83 l.80) <!-- 4e -->
+
+**Monter la garde.** Test de Perception (−1 DR). Réussi : personne n'est Surpris pendant l'Étape. À −3 DR ou pire, le MJ peut inverser les dés de la Rencontre. (Lustria 83 l.80) <!-- 5e -->
+
+**Dresser une carte**, avec papier, plumes et encre. Test étendu de Métier (Cartographe) ou d'Art (Dessin) (+0), un par Activité, jusqu'à deux fois plus de DR que d'Étapes. Finie avant l'arrivée, elle donne +20 au Test du retour. Elle se vend 1 CO. (Lustria 83 l.84)
+
+**Monter le camp.** Test de Survie en extérieur ou de Guérison (−10). Réussi : retire 1 État Exténué, à toi ou à un allié, plus un par DR. Avec Guérison, tu peux soigner à la place. (Lustria 83 l.88)
+
+**S'exercer.** Test (−10) d'une Compétence utile sur place. Réussi : inverse les dés d'un Test de cette Compétence, d'ici la fin de l'aventure. (Lustria 83 l.92)
+
+**Réparer le bateau**, avec les outils du métier. Test de Métier (Construction de bateaux) ou (Charpentier) (−10). Réussi : 1d10 + DR Blessures rendues, ou un malus de Rencontre en moins. (Lustria 83 l.96)
+
+**Une Activité d'entre deux aventures**, si tu la justifies : dresser un animal, *Revenus* comme chasseur. *Avec le pouvoir* et la règle des Elfes ne jouent pas ici. (Lustria 83 l.100)
+
+### Preuves
+
 Une Activité par Personnage et par Étape, résolue avant les Rencontres (Lustria 83 l.64) :
 
 > « Each Character may choose one Endeavour per Stage of their expedition, resolved before Encounters (page 205), in whatever order the Players choose. » — Lustria 83 l.64
@@ -665,6 +775,56 @@ Défauts au Source : `Trade (Cartography)` (Lustria 83 l.84) quand la Carrière 
 
 **Source :** Lustria 83 l.102-127
 
+### Règle
+
+#### Rencontres › Dans la jungle
+
+**Aucune n'oblige à se battre**, sauf si vous y tenez. (Lustria 83 l.104)
+
+| 1d100 | Ce qui arrive |
+|---|---|
+| 01–05 | **Lézard-tonnerre.** Un géant traverse. Test d'Esquive (+20) pour tous. Raté : 5 Dégâts au corps, multipliés par le nombre de Tailles qui te séparent de Monstrueuse. |
+| 06–15 | **Pièges d'Hommes-lézards.** Test de Perception (+0) pour tous. Raté : 10 Dégâts à un endroit au hasard, et encore 10 si tu rates ensuite un Test de Piégeage (+0). |
+| 16–25 | **Des prédateurs.** Test d'Emprise sur les animaux (+0) pour tous. Pour chaque échec, au choix : 10 Dégâts à un endroit au hasard, un bien précieux volé, ou un allié PNJ disparu. |
+| 26–35 | **Crue soudaine.** Test d'Athlétisme (+0) ou de Natation (+20) pour tous. Raté, au choix : 5 Blessures sans armure ni Bonus d'Endurance, ou un bien précieux perdu. |
+| 36–45 | **Maladie.** Tirez-la dans la table des maladies. Chacun, montures et compagnons compris, fait le Test pour ne pas l'attraper. |
+| 46–50 | **Vivres gâtés.** Toutes vos rations sont perdues. Un Test contre la faim à chaque Étape, sauf pour qui mange de la cueillette. |
+| 51–60 | **Sables mouvants.** Test de Survie en extérieur (+20) pour tous. Raté : tu n'en sors qu'en jetant tes affaires jusqu'à 4 d'Encombrement. |
+| 61–65 | **Malédiction.** Test de Calme (+0) pour tous. Raté : tu fuis des visions, et gagnes un État Exténué. |
+| 66–70 | **Pistes mouvantes.** L'un de vous fait un Test d'Orientation (+0). Raté : une Étape de plus. |
+| 71–75 | **Nuage de spores.** Test de Résistance (+0) pour retenir ton souffle. Raté : 5 Blessures sans armure ni Bonus d'Endurance, et tu entres en *Frénésie* à chaque combat de l'aventure. |
+| 76–85 | **Nuée d'insectes.** Test de Calme (+0) pour tous. Raté : −10 de Sociabilité jusqu'à la fin de l'aventure. |
+| 86–90 | **Éruption.** Tout le monde est Empoisonné. |
+| 91–95 | **Mauvais présages.** Test de Calme (+20) pour tous. Raté : plus de Points de Chance à dépenser jusqu'à la fin de l'aventure. |
+| 96–00 | **Les défenses des Anciens.** Test de Calme (+0) pour tous. Si personne ne réussit, une Étape de plus. Chacun vérifie aussi s'il attrape le Brouillard des pensées. |
+
+(Lustria 83 l.114, Lustria 83 l.115, Lustria 83 l.116, Lustria 83 l.117, Lustria 83 l.118, Lustria 83 l.119, Lustria 83 l.120, Lustria 83 l.121, Lustria 83 l.122, Lustria 83 l.123, Lustria 83 l.124, Lustria 83 l.125, Lustria 83 l.126, Lustria 83 l.127)
+
+#### Rencontres › Empoisonné en pleine jungle
+
+1. **Perds 1 Blessure.** (Lustria 83 l.76)
+2. **Dépense un Point de Détermination**, ou fais un Test de Résistance ou de Guérison, avec −10 pour l'État. (Lustria 83 l.76)
+3. **Recommence** jusqu'à en sortir, ou mourir. (Lustria 83 l.76)
+
+#### Rencontres › Quelle maladie
+
+Table : effectTables/poxes-du-chaudron
+
+**Brouillard des pensées**, en voyant la Lustrie pour la première fois, puis chaque semaine jusqu'à un Test réussi. Raté : *Désorientation*. (Lustria 79 l.111, Lustria 79 l.126, Lustria 79 l.128)
+
+| 1d10 | Le Test à faire |
+|---|---|
+| 1 | Résistance (+0) |
+| 2 | Résistance (−10) |
+| 3 | Résistance (−20) |
+| 4–6 | Calme (+0) |
+| 7–8 | Calme (−10) |
+| 9–10 | Calme (−20) |
+
+(Lustria 79 l.115-122)
+
+### Preuves
+
 **Encadré *Rumble in the Jungle*** : une Rencontre n'impose pas le combat (Lustria 83 l.104) :
 
 > « As in the **Enemy in Shadows Companion**, results on the Jungle Encounters table do not force the party into combat unless the Players actively pursue that method of resolution. This is to prevent jungle expeditions from dragging on so long that they delay Players from engaging in the meat of an adventure. GMs can, of course, choose to embellish encounters into trickier ordeals, or ambush the Characters with combat scenarios midway through an expedition. However, these challenges are something the GM has the option to prepare in advance, not have sprung upon them halfway through an adventure. » — Lustria 83 l.104
@@ -701,6 +861,50 @@ Renvois de la table : *Poxes of the Cauldron Table* (page 57) vise la table de L
 ## Expédition dans la jungle : voyage fluvial et bateaux
 
 **Source :** Lustria 83 l.129-158
+
+### Règle
+
+#### Rencontres › Sur l'eau
+
+**Pour une Étape en bateau**, vous pouvez lancer sur cette table à la place. (Lustria 83 l.131)
+
+| 1d10 | Ce qui arrive |
+|---|---|
+| 1 | **Gréement rompu.** Test d'Initiative (+0) pour tous, ou 5 Dégâts à un endroit au hasard. Le bateau n'avance plus sans réparation. |
+| 2 | **Gouvernail brisé.** Tests de Ramer et de Voile à (−30) jusqu'à la réparation. |
+| 3 | **Une mâchoire.** 5 Dégâts à un rameur au hasard, à un endroit au hasard. −1 DR aux Tests de Navigation. |
+| 4 | **Hauts-fonds.** Test de Navigation (+0), ou le bateau s'échoue et prend 12 Dégâts. Pour le remettre à l'eau, Test de Résistance (+0) pour tous, ou un État Exténué. |
+| 5 | **Rapides.** Test de Navigation (+0), ou 15 Dégâts au bateau. |
+| 6 | **La bôme balaie le pont.** Test d'Esquive (+0) pour tous, ou 5 Dégâts à un endroit au hasard, et sans doute à l'eau. |
+| 7–8 | **Débris.** Test de Navigation (+0), ou deux coups à 10 Dégâts au bateau. |
+| 9–10 | **Vent de face.** Test de Ramer (+0) pour tous, ou un État Exténué. |
+
+(Lustria 83 l.137-146)
+
+#### Rencontres › Les bateaux
+
+| Bateau | Prix | M | E | B | Enc |
+|---|---|---|---|---|---|
+| Barque | 6 CO | 3 | 35 | 10 | 60 |
+| Esquif | 45 CO | 3 | 40 | 20 | 120 |
+| Knarr | 60 CO | 4 | 40 | 30 | 150 |
+| Barge | 225 CO | 3 | 45 | 60 | 300 |
+| Drakkar | 250 CO | 4 | 50 | 60 | 100 |
+| Grande barge | 445 CO | 3 | 45 | 90 | 500 |
+| Bateau de patrouille | 655 CO | 4 | 60 | 120 | 80 |
+
+(Lustria 83 l.150-158)
+
+- **Barque** : 3 mètres, sans voile, +2 DR en Ramer. (Lustria 83 l.152)
+- **Esquif** : 4,5 mètres, +1 DR en Voile et en Ramer. (Lustria 83 l.153)
+- **Knarr** : 4,5 mètres, −1 DR en Voile et en Ramer, 3 de Mouvement à la rame. (Lustria 83 l.154)
+- **Barge** : 6 mètres. **Grande barge** : 9 mètres. (Lustria 83 l.155, Lustria 83 l.157)
+- **Drakkar** : 7,5 mètres, 32 personnes à bord, 6 de Mouvement avec 30 rameurs. (Lustria 83 l.156)
+- **Bateau de patrouille** : 7,5 mètres, 15 personnes, 1 PA. (Lustria 83 l.158)
+
+**Un bateau encaisse comme un personnage** : son Endurance réduit les Dégâts, et il coule sans Blessures. (Lustria 83 l.133)
+
+### Preuves
 
 Une Étape sur l'eau peut tirer la table des Rencontres fluviales à la place (Lustria 83 l.131) :
 
@@ -750,6 +954,53 @@ Défauts au Source : `Boat Handling Sail Test` (Lustria 83 l.143) juxtapose deux
 ## Cités-temples : découverte et défenses
 
 **Source :** Lustria 84 l.3-51
+
+### Règle
+
+#### La cité-temple › Ce que vous trouvez
+
+**Vous savez où vous allez** : le MJ prend la bonne ligne. **Vous errez** : lancez 1d100, avec un bonus au choix du MJ pour une bonne carte, un guide ou une vision. (Lustria 84 l.9, Lustria 84 l.11)
+
+| 1d100 | La cité est |
+|---|---|
+| 01–05 | Un mirage : rien que la jungle |
+| 06–15 | Ensevelie : seules les pointes des pyramides dépassent |
+| 16–25 | Engloutie : sous l'eau |
+| 26–40 | Profanée : des envahisseurs l'occupent |
+| 41–55 | Pillée : d'autres sont passés, il y a peu |
+| 56–70 | Abandonnée : perdue sous les lianes |
+| 71–85 | En ruine : des trésors, et des Hommes-lézards qui veillent |
+| 86–00 | Vivante : imprenable, mais on peut s'y glisser |
+
+(Lustria 84 l.23-32)
+
+Le livre écrit 41–45 pour « Pillée » et saute de 46 à 55. (Lustria 84 l.29, Lustria 84 l.30)
+
+#### La cité-temple › Qui la défend, ce qu'on y prend
+
+**Mirage.** Personne. Si vous suiviez une autre expédition, Test de Perception (+0) pour trouver ses restes : armes rouillées et 10d10 pistoles. (Lustria 84 l.44)
+
+**Ensevelie.** Quelques pièges, peut-être. Un jour de travail et un Test de Résistance ou de Survie en extérieur (−30) : 1d10 CO d'or. Sur 01, une stèle. (Lustria 84 l.45)
+
+**Engloutie.** 6 Skinks en patrouille. S'ils vous voient, 12 Skinks et un Kroxigor arrivent. Un jour de travail et un Test de Natation (−20) : 1 Enc de gemmes. Raté de peu, une ou deux gemmes à 3 CO. Sur 01, une plaque sacrée. (Lustria 84 l.46)
+
+**Profanée.** Un monstre du coin, ou des Skavens, des Orques sauvages, des morts-vivants. Une fois passés, un bloc d'obsinite, et la stèle volée que garde leur chef. (Lustria 84 l.47)
+
+**Pillée.** 20 Saurus et des Skinks viennent reprendre leur trésor. Battez-vous, fuyez, ou aidez-les. Un jour de travail et un Test de Perception (−20) : un bloc d'obsinite. Les pillards en fuite portent 3 Enc d'or, 1 Enc de gemmes et une plaque sacrée, la seule chose que veulent les Saurus. (Lustria 84 l.48)
+
+**Abandonnée.** Une meute de monstres, ou un seul grand prédateur. Des restes qui valent 1d10 crânes de Stégadon. Test de Perception (−10) : des œufs. Des jours de travail et un Test de Résistance (−20) : 2 Enc d'or, un peu moins si c'est raté de peu. (Lustria 84 l.49)
+
+**En ruine.** 12 Skinks cachés vous observent, puis appellent des Skinks, des Saurus, des Kroxigors et des Stégadons. Par jour de recherche, Test de Perception (−10) : 1 Enc d'or. À +4 DR, des gemmes ou de l'obsinite. À +6 DR, une stèle, ou même une plaque sacrée. (Lustria 84 l.50) <!-- 4e -->
+
+**En ruine.** 12 Skinks cachés vous observent, puis appellent des Skinks, des Saurus, des Kroxigors et des Stégadons. Par jour de recherche, Test de Perception (−1 DR) : 1 Enc d'or. À +3 DR, des gemmes ou de l'obsinite. À +5 DR, une stèle, ou même une plaque sacrée. (Lustria 84 l.50) <!-- 5e -->
+
+**Vivante.** Des centaines de Skinks et de Saurus, leurs élites, et peut-être un prêtre-mage Slann. Si vous passez les patrouilles, Test d'Évaluation, de Perception ou d'Escamotage (+0) : 1 Enc d'or. Le reste est mieux gardé, les plaques sacrées surtout. (Lustria 84 l.51)
+
+**Une très grande cité** a plus de défenseurs et plus de trésors. Ceux qui vénèrent Chotec tolèrent encore moins les intrus. (Lustria 84 l.38)
+
+**Des Hommes-lézards en guerre** peuvent payer votre aide avec leur or, jamais avec un objet sacré. (Lustria 84 l.38)
+
+### Preuves
 
 Destination connue : le MJ lit la ligne voulue ; errance : jet de 1d100, avec des modificateurs positifs possibles (Lustria 84 l.9-11) :
 
@@ -815,6 +1066,36 @@ Défauts au Source : la table *Type of Temple-City Discovered* saute de `41-45` 
 
 **Source :** Lustria 85 l.3-51
 
+### Règle
+
+#### La cité-temple › Revendre le butin
+
+| Butin | Prix | Enc | Un bon acheteur paie |
+|---|---|---|---|
+| Or | 25 CO | 1 | – |
+| 12 gemmes | 36 CO | 1 | – |
+| Bloc d'obsinite | 40 CO | 4 | ×2 forgeron ; ×3 alchimiste, guilde d'ingénieurs |
+| Crâne de Stégadon | = | = | ×2 naturaliste, collectionneur |
+| Œuf de Sang-froid | = | = | ×2 zoo impérial, dresseurs de Clar Karond |
+| Stèle | 5 CO | 2 | ×10 lanceur de sorts |
+| Plaque sacrée | = | = | ×8 sorcier impérial ; ×15 mage elfe |
+
+(Lustria 85 l.13-21)
+
+**Le prix suit l'Encombrement** : 2 Enc d'or valent deux fois plus. Marchandage et *Négociateur* jouent. (Lustria 85 l.7, Lustria 85 l.9)
+
+#### La cité-temple › Ils veulent leur bien
+
+**Quoi que vous ayez vaincu sur place**, c'est ce que vous emportez qui compte. (Lustria 84 l.19)
+
+- **Or et gemmes** : 6 Saurus et 6 Skinks au plus, qui ne quittent pas leur territoire. (Lustria 85 l.27, Lustria 85 l.33)
+- **Obsinite** : une petite troupe d'élite, par exemple 6 Caméléons, des Terradons ou des chevaliers sur Sang-froid. (Lustria 85 l.39)
+- **Restes et œufs de monstres** : rien, le plus souvent. Pour une relique ou un œuf de Carnosaure, une cohorte. (Lustria 85 l.45)
+- **Stèle** : une armée entière, jusque dans votre colonie. (Lustria 85 l.51)
+- **Plaque sacrée** : une armée, à travers les océans. Vaincue, une autre peut suivre. (Lustria 85 l.51)
+
+### Preuves
+
 Valeur de revente au premier acheteur, modifiable par Marchandage et Négociateur ; l'acheteur préféré multiplie le profit (Lustria 85 l.7) :
 
 > « The **Value** of each item assumes the Characters offload their haul to the earliest interested customer (and can be modified by the Haggle Skill and *Dealmaker* Talent, as normal). Characters can increase their profit by the multiplication factor listed in the **Preferred Buyer** section, by selling to discerning clientele. » — Lustria 85 l.7
@@ -869,6 +1150,46 @@ Entrées de l'Atlas 4e qui correspondent : [Marchandage — Test opposé, réduc
 
 **Source :** Lustria 86 l.3-30
 
+### Règle
+
+#### Bâtir › Comment ça marche
+
+1. **Passe ton intermède dans une colonie du Nouveau Monde.** Sinon, rien de ce chapitre, sauf accord du MJ. (Lustria 86 l.5)
+2. **Récolte du bois** par l'Activité *Couper du bois*, ou importe-le. (Lustria 86 l.11)
+3. **Choisis un bâtiment** que ton bois et ta nourriture permettent, et prends l'Activité *Construire*. (Lustria 86 l.11)
+
+**Qui en profite** : ceux qui ont aidé à le bâtir, et ceux qui les respectent. (Lustria 86 l.13)
+
+#### Bâtir › Les bâtiments
+
+| Bâtiment | Bois | Nourriture |
+|---|---|---|
+| Ferme | 100 | elle en donne 1 |
+| Fortification | 80 | – |
+| Port | 150 | 1 |
+| Monument | 150 | 1 |
+| Taverne | 150 | 1 |
+| Capitole | 200 | 1 |
+
+(Lustria 86 l.26, Lustria 86 l.44, Lustria 86 l.68, Lustria 86 l.78, Lustria 86 l.86, Lustria 86 l.94)
+
+**Une ferme nourrit un bâtiment.** S'il en manque une, le MJ choisit un bâtiment, qui ne sert plus à rien jusqu'à ce qu'on le nourrisse. (Lustria 86 l.30)
+
+#### Bâtir › Les colonies qui existent déjà
+
+| Colonie | Fermes | Fortif. | Ports | Le reste |
+|---|---|---|---|---|
+| Skeggi | 10 | 5 | 1 | monument de Puissance, taverne, capitole |
+| Citadelle du Crépuscule | 6 | 5 ou 6 | 2 | monument de Protection, capitole |
+| Port Reaver | 3 | 1 | 1 | monument de Ténacité, 2 tavernes |
+| Swamp Town | 3 | 1 | 1 | monument de Chance ; la taverne a brûlé |
+
+(Lustria 86 l.19, Lustria 86 l.20, Lustria 86 l.21, Lustria 86 l.22)
+
+Le capitole de Skeggi et celui de la Citadelle vous sont fermés pour le moment. (Lustria 86 l.19, Lustria 86 l.20)
+
+### Preuves
+
 Le chapitre remplace Événements et Activités du livre de base, et ne vaut qu'en colonie du Nouveau Monde sauf décision du MJ (Lustria 86 l.5) :
 
 > « This chapter includes rules for building or expanding a settlement, as well as alternate Events and Endeavours to replace those in **WFRP** pages 192–201. » — Lustria 86 l.5
@@ -922,6 +1243,45 @@ Défaut au Source : la structure privée de Food Supply est dite **Vacated** (Lu
 
 **Source :** Lustria 86 l.32-40, l.50-64
 
+### Règle
+
+#### Commercer › Importer
+
+- **1 de bois** : 1 CO. (Lustria 86 l.36)
+- **La nourriture d'une ferme**, jusqu'à la fin de la prochaine aventure : 10 CO. (Lustria 86 l.37)
+- **Le nom d'un protecteur puissant** : un bâtiment de moins pour la Réputation établie. Tu lui dois une Faveur Importante. S'il se fâche, la réputation est perdue. (Lustria 86 l.38)
+
+#### Commercer › Exporter
+
+| Le surplus | Tu gagnes | Enc |
+|---|---|---|
+| 1 de bois | 1 pistole | 1 |
+| La nourriture d'une ferme | 10 pistoles | 10 |
+
+(Lustria 86 l.40)
+
+Il faut des bateaux assez grands pour tout porter. (Lustria 86 l.40)
+
+**Marchandage et *Négociateur*** jouent sur tous ces prix. (Lustria 86 l.40)
+
+#### Commercer › D'un port à l'autre
+
+Achète et vends comme en mer ou sur un fleuve, avec ces ports : (Lustria 86 l.52)
+
+| Port | Taille | Rich. | Il produit | Il demande |
+|---|---|---|---|---|
+| Skeggi | 2 | 3 | Luxe (Or), Bois, Commerce | Armes +1, Céréales +1 |
+| Citadelle du Crépuscule | = | = | Pièces de navire, Commerce | Bois +1 |
+| Port Reaver | = | = | Luxe (Or), Bois | Armes +1, Pièces de navire +1 |
+| Swamp Town | = | = | Luxe (Poterie), Bois | Céréales +1 |
+| Santa Magritta | = | = | Bois, Commerce | Armes +1, Céréales +1 |
+
+(Lustria 86 l.56-62)
+
+**Une colonie neuve** : Taille 1, Richesse 1, et un seul produit, souvent le bois. Cinq bâtiments la font passer à Taille 2, une Réputation établie à Richesse 2. (Lustria 86 l.64)
+
+### Preuves
+
 **Encadré *Imports and Exports*** (Lustria 86 l.32-40), coûts d'importation recopiés verbatim (VO) :
 
 > « It costs 1 gold crown per point of Timber imported. » — Lustria 86 l.36
@@ -974,6 +1334,43 @@ Entrées de l'Atlas 4e qui correspondent : [Commerce maritime (MDG)](deplacement
 
 **Source :** Lustria 86 l.42-48, l.66-100
 
+### Règle
+
+#### Ce que donne un bâtiment › Fortification
+
+**Pendant une aventure**, si on attaque : un abri, de la hauteur, et ce que l'ouvrage permet. (Lustria 86 l.48)
+
+**Entre deux aventures**, quand un Événement détruit un bâtiment, vous pouvez perdre une fortification à la place, sauf s'il le refuse. (Lustria 86 l.48)
+
+#### Ce que donne un bâtiment › Port
+
+**Il en faut un pour commercer avec le dehors.** (Lustria 86 l.74)
+
+**Ton bateau, laissé à quai**, sert pendant tes aventures. Tu peux aussi convaincre d'autres équipages de t'emmener. (Lustria 86 l.72)
+
+#### Ce que donne un bâtiment › Monument
+
+**Choisis une Bénédiction en le bâtissant.** Qui passe l'intermède dans la colonie peut l'obtenir par un Test de Prière pendant toute l'aventure suivante. Pas besoin du Talent *Béni*, et la Prière devient pour lui une Compétence de base. (Lustria 86 l.82)
+
+**Il la connaît déjà** : +20 à ces Tests de Prière. (Lustria 86 l.82)
+
+#### Ce que donne un bâtiment › Taverne
+
+**Après un intermède sur place**, pendant l'aventure suivante, un seul Point de Détermination retire tous tes États Exténué. (Lustria 86 l.90)
+
+#### Ce que donne un bâtiment › Capitole
+
+**Un seul par colonie, et il faut une Réputation établie** : au moins trois ports, monuments ou tavernes, même identiques. (Lustria 86 l.98)
+
+**Si elle la perd**, vos rivaux essaient de prendre la colonie. (Lustria 86 l.98)
+
+**Si le chef est l'un de vous, un allié ou un homme de paille**, à chaque intermède sur place : (Lustria 86 l.100)
+
+- La règle *Avec le pouvoir* ne vous coûte rien. (Lustria 86 l.100)
+- L'un de vous peut inverser les dés de son Événement. (Lustria 86 l.100)
+
+### Preuves
+
 **Fortifications** (Lustria 86 l.42-48) :
 
 > « **Requirements:** 80 Timber. Since they only need to be occupied in times of crisis, Fortifications do not require an ongoing Food Supply. » — Lustria 86 l.44
@@ -1023,6 +1420,54 @@ Entrées de l'Atlas 4e qui correspondent : [Avec le pouvoir (Niveaux 3-4)](activ
 ## Événements lustriens (Lustrian Events)
 
 **Source :** Lustria 87 l.3-143
+
+### Règle
+
+#### Entre deux aventures › Événements
+
+**Lance 1d100** sur cette table à la place de celle du livre de base. (Lustria 87 l.7)
+
+**Un bâtiment à détruire que la colonie n'a pas ?** Ignore cet effet. Sans les règles de colonie, sers-toi de l'Événement comme d'une idée. (Lustria 87 l.9, Lustria 87 l.11)
+
+| 1d100 | Ce qui arrive |
+|---|---|
+| 01 | **La ruine des cités.** Les Slanns frappent : 2 bâtiments détruits, au choix du MJ. Au prochain jet d'Événement, ils rasent la colonie et tuent tout le monde. Pour l'éviter, consacrez la prochaine aventure à bâtir des défenses magiques, à négocier avec eux ou à tuer le prêtre-mage. |
+| 02–06 | **Catastrophe naturelle.** Tempête, raz-de-marée ou séisme : 2 bâtiments détruits, au choix du MJ. |
+| 07–09 | **Charge monstrueuse.** Un troupeau de Stégadons : 2 bâtiments détruits, au choix du MJ, ou une seule fortification. |
+| 10–11 | **Pourri de l'intérieur.** 1 bâtiment détruit, au choix du MJ. Une fortification ne le remplace pas. |
+| 12–14 | **Racket.** Des pirates ou des pillards veulent 20 CO. Un PNJ riche peut payer contre une Faveur Importante, ou la moitié contre une Majeure. Si vous refusez, ils détruisent 1 bâtiment de leur choix. |
+| 15–17 | **Raz-de-marée.** 1 port détruit. Chaque navire à quai a une chance sur deux de l'être aussi. |
+| 18–21 | **Des bêtes dans les champs.** 1 ferme détruite. Regardez si un bâtiment doit fermer, faute de nourriture. |
+| 22–24 | **Vandales.** Des ivrognes détruisent 1 taverne ou 1 capitole, au choix du MJ. À vous de les punir. |
+| 25–27 | **Sacrilège.** Des hérétiques détruisent 1 monument. Il faudra enquêter pour les trouver. |
+| 28–31 | **Épidémie.** Tirez la maladie. Tous les personnages, leurs montures et leurs compagnons font le Test pour ne pas l'attraper. |
+| 32–33 | **Vieux « amis ».** Un de tes ennemis du Vieux Monde débarque et sait que tu es là. Si tu n'y es jamais allé, c'est quelqu'un que tout le monde déteste. |
+| 34–36 | **Mauvais choix.** Un PNJ ami fait une grosse bêtise : il te vole, se ruine au jeu, ou part seul dans la jungle. La suite se joue à la prochaine aventure. |
+| 37–39 | **Des gens louches.** Des arrivants inquiètent tout le monde. Les Guerriers gagnent 50 % de plus avec *Revenus*. |
+| 40–42 | **Sang chaud.** Un colon vexé cherche une petite vengeance, sans doute à la prochaine aventure. |
+| 43–46 | **Mutins.** Pas de *Revenus* pour les Courtisans. +10 à tous les Tests de l'Activité *Semer la dissension*. |
+| 47–49 | **Blocus.** Pirates, marine ou monstre : plus aucun navire ne sort avant que vous l'ayez chassé. |
+| 50–51 | **Guerre au crime.** Les Roublards gagnent moitié moins avec *Revenus*. |
+| 52–54 | **On te retrouve.** Tu dois une Faveur Majeure ou Importante en Lustrie ? On te la réclame : perds une Activité à t'y préparer. Si elle est due ailleurs, 10 % de chances qu'un envoyé te trouve. |
+| 55–58 | **De la chair fraîche.** De riches nouveaux venus. Citadins et Ruraux prêts à les flatter gagnent 50 % de plus avec *Revenus*. Ils partent ensuite dans la jungle. |
+| 59–61 | **La jungle avance.** Plus d'Activité *Construire* avant 3 *Couper du bois*. |
+| 62–63 | **Des rescapés.** Les Lettrés gagnent 50 % de plus avec *Revenus*, à les soigner ou à traduire ce qu'ils rapportent. |
+| 64–66 | **Commerce douteux.** Des marchands pressés passent la nuit. D'autres viennent demander où ils sont. Selon ta réponse, une Faveur Mineure ou une nouvelle inimitié. |
+| 67–69 | **Fêtes.** Tu perds une Activité à célébrer. |
+| 70–72 | **Brumes épaisses.** Les Roublards gagnent 50 % de plus avec *Revenus*. |
+| 73–75 | **Presque confortable.** Rien, pour une fois. |
+| 76–78 | **Repos.** Avec une taverne, 1 Point de Détermination de plus au maximum pendant la prochaine aventure. |
+| 79–81 | **De nouveaux amis.** Des PNJ veulent vous aider. Servez-vous-en à la prochaine aventure. |
+| 82–85 | **Trésor enterré.** 10 CO d'objets volés. On viendra sans doute les réclamer. |
+| 86–88 | **Cultures d'ici.** Une de vos fermes compte désormais pour 2. |
+| 89–91 | **Une lettre de chez toi.** Avec un port, elle arrive, et t'offre des renforts, des moyens ou une Faveur Importante. Tu peux répondre. |
+| 92–94 | **Un chemin sûr.** Itinérants et Riverains gagnent 50 % de plus avec *Revenus*, et ont +20 aux Tests de l'Activité *Dernières nouvelles*. |
+| 95–98 | **Tribut.** Avec un capitole, si le chef est l'un de vous ou un allié : 5 CO chacun, pour vous et vos alliés. |
+| 99–00 | **La faveur du ciel.** +20 aux Tests de Prière pour les Bénédictions des monuments, pendant la prochaine aventure. |
+
+(Lustria 87 l.15, Lustria 87 l.19, Lustria 87 l.23, Lustria 87 l.27, Lustria 87 l.31, Lustria 87 l.35, Lustria 87 l.39, Lustria 87 l.43, Lustria 87 l.47, Lustria 87 l.51, Lustria 87 l.55, Lustria 87 l.59, Lustria 87 l.63, Lustria 87 l.67, Lustria 87 l.71, Lustria 87 l.75, Lustria 87 l.79, Lustria 87 l.83, Lustria 87 l.87, Lustria 87 l.91, Lustria 87 l.95, Lustria 87 l.99, Lustria 87 l.103, Lustria 87 l.107, Lustria 87 l.111, Lustria 87 l.115, Lustria 87 l.119, Lustria 87 l.123, Lustria 87 l.127, Lustria 87 l.131, Lustria 87 l.135, Lustria 87 l.139, Lustria 87 l.143)
+
+### Preuves
 
 La table remplace celle des Événements du livre de base pour un interlude en colonie lustrienne (Lustria 87 l.7) :
 
@@ -1085,6 +1530,64 @@ Défauts au Source : `discretely` (Lustria 87 l.63).
 ## Activités lustriennes (New Endeavours)
 
 **Source :** Lustria 88 l.3-87
+
+### Règle
+
+#### Entre deux aventures › Ce qui change
+
+**Celles des autres livres** restent possibles, sauf investir dans une banque : il n'y en a pas. Trouver un expert ou un tuteur peut être plus dur, et le confort se paie cher. (Lustria 88 l.9)
+
+**Le nombre d'Activités** baisse comme d'habitude, avec *Avec le pouvoir* et pour les Elfes. (Lustria 88 l.7)
+
+#### Entre deux aventures › Couper du bois
+
+10 de bois. (Lustria 88 l.15)
+
+- **Double journée** : Test de Résistance (+20) pour 10 de plus. Raté, tu commences l'aventure Exténué. À −4 DR ou pire, tu peux aussi attraper une maladie tropicale. (Lustria 88 l.17) <!-- 4e -->
+- **Double journée** : Test de Résistance (+2 DR) pour 10 de plus. Raté, tu commences l'aventure Exténué. À −3 DR ou pire, tu peux aussi attraper une maladie tropicale. (Lustria 88 l.17) <!-- 5e -->
+- **À la tête d'une équipe** : Test de Commandement (+20). Réussi, elle ajoute 20 de bois, sinon 10. (Lustria 88 l.19)
+
+#### Entre deux aventures › Construire
+
+Un bâtiment, payé en entier tout de suite. (Lustria 88 l.41)
+
+#### Entre deux aventures › Construire un bateau
+
+Il faut un port. Paie son prix, moins 2 CO par point de bois de la colonie. Il te suit en expédition, ou un équipage s'en sert sans toi. (Lustria 88 l.31, Lustria 88 l.33, Lustria 88 l.35)
+
+#### Entre deux aventures › Se recueillir
+
+Il faut un monument. Pendant la prochaine aventure, tu peux inverser les dés de tes Prières pour sa Bénédiction. (Lustria 88 l.23, Lustria 88 l.27)
+
+#### Entre deux aventures › Se produire
+
+Il faut une taverne. Comme *Revenus*, mais avec Divertissement, Représentation ou Musicien, et un Statut Argent 3. (Lustria 88 l.45, Lustria 88 l.49, Lustria 88 l.51, Lustria 88 l.52)
+
+#### Entre deux aventures › Patrouiller
+
+Il faut une fortification. Pendant la prochaine expédition, inverse les dés d'un Test contre une Rencontre, pour toi ou un allié. (Lustria 88 l.56, Lustria 88 l.60)
+
+#### Entre deux aventures › Faire des réserves
+
+Il faut une ferme. De quoi nourrir tout le groupe pendant la prochaine aventure, ou pendant 3 Étapes de jungle. (Lustria 88 l.64, Lustria 88 l.68)
+
+#### Entre deux aventures › Payer une expédition
+
+Il faut un capitole. (Lustria 88 l.72)
+
+1. **Mise 1 à 20 CO.** (Lustria 88 l.76)
+2. **Au prochain intermède, lance 1d100 et ajoute ta mise.** (Lustria 88 l.78)
+
+| 1d100 + mise | Ce qui arrive |
+|---|---|
+| 01–55 | On ne les revoit jamais. Mise perdue. |
+| 56–80 | Quelques survivants, les mains vides. Mise perdue. |
+| 81–95 | De petits trésors. Tu reçois le double de ta mise. |
+| 96 ou plus | Le grand coup : 10 fois ta mise. Les Hommes-lézards peuvent venir se venger. |
+
+(Lustria 88 l.82-87)
+
+### Preuves
 
 > « The Endeavours below are alternate options that Characters can use when taking a period of downtime between adventures in a New World colony. These Endeavours integrate with the **Building a Colony** rules on page 210. » — Lustria 88 l.5
 

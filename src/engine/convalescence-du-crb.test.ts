@@ -8,6 +8,7 @@ import { applyFractureEnd, avecSequelles, hasTreatableTrauma, tickTraumaRecovery
 import { traumaAuxDes } from './trauma.testkit';
 import { faitsDe } from './faits';
 import type { HitLocation } from './types';
+import { TAILLES_DU_BANC } from './tailles.testkit';
 
 const source = { book: 'livre-de-base', page: 1 };
 type Fiche = NonNullable<LivreDeTest['traumas.json']>[number];
@@ -16,6 +17,7 @@ const lesion = (id: string, kind: Fiche['kind'], severity: Fiche['severity']): F
   ops: [{ op: 'charMod', characteristic: 'agilite', mod: -17 }],
 });
 const livre: LivreDeTest = {
+  'sizes.json': TAILLES_DU_BANC,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'calendarWeekdays.json': Array.from({ length: 8 }, (_, j) => ({ id: 'jour-' + j, type: 'calendarWeekdays', label: String(j), source })),
   'traumas.json': [lesion('os', 'fracture', 'mineur'), lesion('os-grave', 'fracture', 'majeur'), lesion('muscle', 'dechirure', 'mineur'),

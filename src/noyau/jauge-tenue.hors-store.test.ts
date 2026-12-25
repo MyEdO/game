@@ -117,7 +117,7 @@ it('le volet de la jauge dit les effets de la tranche tenue, le Codex ceux de to
 it('les facteurs notés se tirent au mois, ou à l’interlude, qui rouvre la période', () => {
   const passer = (jours: number) => {
     banc.setState({ gameTime: banc.getState().gameTime + jours * MINUTES_PER_DAY });
-    runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
   };
   poser(nain(), 0, ['ombre']);
   poser(humain(), 0, ['ombre']);

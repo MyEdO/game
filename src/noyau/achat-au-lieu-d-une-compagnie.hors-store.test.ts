@@ -135,7 +135,7 @@ const unites = (id: string, article: string) => (heros(id).items ?? []).filter((
  *  tient 100 CO et la carrière `carrieres[id]`, sinon une carrière sans rapport avec le commerce. */
 function ouvrir(carrieres: Record<string, string> = {}, reservee = false): IdDeCompagnie {
   resetSceneRegistry();
-  banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
+  banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   g().chargerLeProjet({ scenes: [scene('scene-bourg'), scene('scene-hameau')], entryId: 'scene-bourg', worldMap: carte(reservee), projet: null });
   g().recruterLeHeros(engage('a1'));
   g().creerLaCompagnie('Bande du bourg');

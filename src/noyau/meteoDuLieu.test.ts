@@ -58,7 +58,7 @@ describe('meteoDuLieu — le temps subi (`subi`) : à son créneau, et sans abri
   it('un héros subit le temps de l’Étape de sa compagnie, celui de la scène ne vaut que pour le groupe, aucun en geôle', () => {
     const etat = {
       scene: { ambiance: 'exterieur', weather: { id: 'neige' } }, travelPlan: null, gameTime: 0, compagnieDuGroupe: 'c',
-      party: [{ id: 'engage' }], detenus: [{ heros: { id: 'detenu' }, compagnie: 'c' }],
+      party: [{ id: 'engage' }], possessions: [], detenus: [{ heros: { id: 'detenu' }, compagnie: 'c' }],
       compagnies: [{ id: 'd', reserve: [{ heros: { id: 'en-route' } }] }, { id: 'e', reserve: [{ heros: { id: 'au-bourg' } }] }],
       tourDeCampagne: { trajets: { d: etape() } },
     } as unknown as Parameters<typeof tempsSubiPar>[0];

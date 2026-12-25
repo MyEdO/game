@@ -14,6 +14,7 @@ import { findCreatureById } from './index';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { attackDRAdjust, dangerousNine, qualityDamageStep, resolveQualities } from '../engine/qualities/dispatch';
 import { resetRule, setRule } from '../engine/policy';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const t = (o: TraitInstance): TraitInstance => o;
 
@@ -174,7 +175,7 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
   });
 
   it('le technomage tire au pistolet +9 (20) sans Dangereuse (ZI 13 l.205, l.222, l.224)', () => {
-    const c = spawnEnemy({ ref: 'technomage-du-clan-skryre' }, 'technomage', undefined);
+    const c = spawnEnemy({ ref: 'technomage-du-clan-skryre' }, 'technomage', undefined, sourceDeLaGraine);
     const distance = c.weapons.filter((a) => a.type === 'distance');
     expect(distance).toHaveLength(2);
     const pistolet = distance.find((a) => a.trappingId === 'pistolet-a-malepierre')!;
@@ -187,7 +188,7 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
   });
 
   it('le prototype ne subit pas Imprécise au canon et joue les deux Atouts de son poing (ZI 13 l.197, l.238-242)', () => {
-    const c = spawnEnemy({ ref: 'prototype-du-clan-skryre' }, 'prototype', undefined);
+    const c = spawnEnemy({ ref: 'prototype-du-clan-skryre' }, 'prototype', undefined, sourceDeLaGraine);
     const canon = c.weapons.find((a) => a.trappingId === 'canon-ratling')!;
     expect(canon).toMatchObject({ damage: { plusBF: false, flat: 11 }, range: 40, onHitEffects: [expect.any(Object)] });
     expect(resolveQualities(canon, catalogueDuProcessus()).map((q) => q.id)).toEqual([

@@ -4008,6 +4008,185 @@
     ]
   },
   {
+    "id": "peser-sur-un-conseil",
+    "type": "regles",
+    "label": "Peser sur un conseil",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "une-offre-que-vous-ne-pouvez-pas-refuser",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "524f1ff67168ea15"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 87,
+      "note": "EERC 100 l.63"
+    },
+    "maison": "Un héros gagne une voix du conseil d’une ville, ou celle de son seigneur, par un Test réussi : elle soutient alors l’issue qu’il défend. Un siège à plusieurs vote d’un bloc, et qui parle pour lui l’engage en tête-à-tête. Chaque Test de Charme ou d’Intimidation, réussi ou non, rend le suivant plus dur d’un cran ; à la quatrième tentative, la voix est hostile et n’écoute plus. Elle oublie une tentative par tour de campagne. L’écart de Statut avec elle compte (LDB 08 l.57-73). La Difficulté du conseil (EERC 100 l.63) tient lieu, aux deux éditions, du Calme que CRB 028 l.34 oppose au Charme. Un pot-de-vin versé et un mensonge cru ne durcissent rien ; un mensonge démasqué rend la voix hostile aussitôt ; une voix hostile ne prend plus que l’argent d’un prix qu’elle a déjà dit.",
+    "tests": [
+      {
+        "id": "charme",
+        "label": "Convaincre une voix",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 87,
+          "note": "EERC 100 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "accessible"
+        }
+      },
+      {
+        "id": "intimidation",
+        "label": "Faire pression sur une voix",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 87,
+          "note": "EERC 100 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "accessible"
+        }
+      },
+      {
+        "id": "subornation",
+        "label": "Soudoyer une voix",
+        "source": {
+          "book": "livre-de-base",
+          "page": 130,
+          "note": "LDB 09 l.541"
+        },
+        "maison": "Le livre ne nomme pas de Difficulté : Intermédiaire (+0), un Test que le MJ ne modifie pas (LDB 12 l.9, l.148). Réussi, il perce l’intégrité de la voix ; à +1 DR, son prix aussi, d’un Échelon Argent 3 pour un conseiller, Or 3 pour un seigneur (DSLF 096 l.7-26). Le revenu tiré est celui de cette voix pour de bon. Un siège à plusieurs s’achète au prix de la majorité des siens. L’enjeu est modéré, ou grave quand il dessert ce dont elle se soucie. À −1 DR ou moins, elle comprend : c’est une tentative de plus.",
+        "test": {
+          "skill": {
+            "id": "subornation"
+          },
+          "difficulty": "intermediaire",
+          "contexte": "potDeVin"
+        }
+      },
+      {
+        "id": "mensonge",
+        "label": "Mentir à une voix",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 140,
+          "note": "CRB 028 l.38"
+        },
+        "maison": "Le Test opposé Intermédiaire (+0), défaut que le livre pose aux Tests opposés (LDB 12 l.166), contre l’Intuition d’un notable, 45. Manqué, le héros est démasqué : la voix est hostile.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "intermediaire",
+          "contexte": "mensonge",
+          "opposed": {
+            "attacker": "initiative",
+            "attackerSkill": {
+              "id": "intuition"
+            },
+            "defenderMustWin": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "parler-en-public",
+    "type": "regles",
+    "label": "Parler en public",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "parler-en-public",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "27a0638f5c2b69a8"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 119,
+      "note": "LDB 09 l.91-93"
+    },
+    "tests": [
+      {
+        "id": "conseil",
+        "label": "Parler devant tout le conseil",
+        "source": {
+          "book": "livre-de-base",
+          "page": 119,
+          "note": "LDB 09 l.91-93"
+        },
+        "maison": "La Difficulté est celle qu’un conseil oppose à qui pèse sur lui (EERC 100 l.63), durcie comme à la voix qui a essuyé le moins de tentatives. Les voix les moins lasses cèdent d’abord, puis celles que l’issue contrarie le moins : elles n’ont pas de Force Mentale. Un siège à plusieurs suit d’un bloc quand la majorité des siens est gagnée. Une salle où une voix défend une autre issue s’oppose, à 35. Le Statut le plus haut de la salle compte. Un Échec Stupéfiant rend hostiles toutes les voix qui écoutaient.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "accessible",
+          "contexte": "foule",
+          "opposed": {
+            "attacker": "force-mentale",
+            "defenderMustWin": true
+          }
+        },
+        "siReticente": true
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "tests": [
+          {
+            "id": "conseil",
+            "label": "Parler devant tout le conseil",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 140,
+              "note": "CRB 028 l.36"
+            },
+            "maison": "La Difficulté est celle qu’un conseil oppose à qui pèse sur lui (EERC 100 l.63), durcie comme à la voix qui a essuyé le moins de tentatives. Les voix les moins lasses cèdent d’abord, puis celles que l’issue contrarie le moins : elles n’ont pas de Force Mentale. Un siège à plusieurs suit d’un bloc quand la majorité des siens est gagnée. Le livre ne dit pas combien écoutent : Bonus de Sociabilité et DR, comme LDB 09 l.91. Le Calme le plus bas de la salle est celui d’un notable, 45. Le Statut le plus haut de la salle compte. Un Échec Stupéfiant rend hostiles toutes les voix qui écoutaient.",
+            "test": {
+              "skill": {
+                "id": "charme"
+              },
+              "difficulty": "accessible",
+              "contexte": "foule",
+              "opposed": {
+                "attacker": "force-mentale",
+                "attackerSkill": {
+                  "id": "calme"
+                },
+                "defenderMustWin": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "bras-de-fer-en-ville",
     "type": "regles",
     "label": "Bras de fer en ville",
@@ -4030,7 +4209,21 @@
       "page": 123,
       "note": "LDB 09 « Intimidation »"
     },
-    "maison": "En ville, deux compagnies de factions rivales ou hostiles qui se tiennent au même lieu ne s’y battent pas : quand l’une y arrive, elles s’opposent en un bras de fer, une fois les combats du lieu réglés. Le camp qui arrive l’initie ; quand les deux arrivent, le plus nombreux debout. L’initiateur jette Intimidation, l’autre Calme, en Test opposé Intermédiaire (+0), chaque camp par son Test de groupe. Le camp perdant cède la place et quitte le lieu, sans mort ni blessure ; sans vainqueur, rien ne change (décision utilisateur du 2026-12-18, MyEdO/game#7191 ; DSLF 060 l.49).",
+    "maison": "En ville, deux compagnies de factions rivales ou hostiles qui se tiennent au même lieu ne s’y battent pas : quand l’une y arrive, elles s’opposent en un bras de fer, une fois les combats du lieu réglés. Le camp qui arrive l’initie ; quand les deux arrivent, le plus nombreux debout. L’initiateur jette Intimidation, l’autre Calme, en Test opposé Intermédiaire (+0), chaque camp par son Test de groupe. Le camp perdant cède la place et quitte le lieu, sans mort ni blessure ; à égalité, rien ne change. À DR égal, quand la compagnie d’un joueur en est, nul ne cède : une rixe s’ensuit, à coups retenus, où nul ne laisse la vie et dont le perdant cède la place (décision utilisateur du 2026-12-18, MyEdO/game#7191 ; DSLF 060 l.49 ; LDB 18 l.30). Le camp le plus nombreux debout a +1 DR, +2 au double de l’autre, comme un gang de plus haut niveau (DSLF 060 l.51 ; Lustria 18 l.17). L’initiateur vise un seul homme, qui parle pour son camp, dont le Statut compte (MyEdO/game#7194). Dans une ville qu’une faction du dehors attaque, celles qui y ont une place s’unissent contre elle : aucun bras de fer ne les oppose tant qu’elle y est (Lustria 17 l.35 ; Lustria 18 l.25).",
+    "rangees": [
+      {
+        "id": "plus-nombreux",
+        "label": "Le camp le plus nombreux",
+        "dr": 1,
+        "famille": "circonstance"
+      },
+      {
+        "id": "deux-fois-plus-nombreux",
+        "label": "Deux fois plus nombreux",
+        "dr": 2,
+        "famille": "circonstance"
+      }
+    ],
     "tests": [
       {
         "id": "initier",
@@ -7198,7 +7391,7 @@
                   "difficulty": "difficile"
                 },
                 "passant": {
-                  "id": "citadin"
+                  "id": "jeune-citadin"
                 },
                 "echec": [
                   {
@@ -9746,6 +9939,180 @@
     }
   },
   {
+    "id": "reparer-une-arme-par-le-metier",
+    "type": "regles",
+    "label": "Réparer une arme par la Compétence Métier",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "degats-d-arme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4282f7ef22b20636"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 296,
+      "note": "LDB 62 l.135"
+    },
+    "reparation": {
+      "metier": {
+        "id": "metier",
+        "spec": "forgeron"
+      },
+      "drParPoint": 5,
+      "when": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "outils-professionnels"
+            },
+            "portee": "compagnie"
+          },
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "outils-professionnels-forgeron"
+            },
+            "portee": "compagnie"
+          }
+        ]
+      },
+      "refus": {
+        "texte": "Réparer cette arme demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+      },
+      "atelier": {
+        "auDela": 1,
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "atelier"
+              },
+              "portee": "compagnie"
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "atelier-forgeron"
+              },
+              "portee": "compagnie"
+            },
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "forgeron"
+              ],
+              "min": 1
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Réparer une arme qui a subi plus d’un point de Dégâts demande un atelier : celui que porte la compagnie, ou un forgeron au lieu."
+        }
+      },
+      "maison": "LDB 62 l.135 laisse un héros rafistoler ses armes sans dire quel Métier ni en combien de temps : le Métier (Forgeron), et 5 DR de travail par point de Dégâts, ceux de CRB 031 l.17, changés en heures par le réglage « Réparer soi-même : DR de travail par heure »."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "031",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "repairing-weapons",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "df10415f0f317890"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 153,
+          "note": "CRB 031 l.17"
+        },
+        "reparation": {
+          "metier": {
+            "id": "metier",
+            "spec": "forgeron"
+          },
+          "drParPoint": 5,
+          "difficulte": "accessible",
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels-forgeron"
+                },
+                "portee": "compagnie"
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Réparer cette arme demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+          },
+          "atelier": {
+            "auDela": 1,
+            "when": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "atelier"
+                  },
+                  "portee": "compagnie"
+                },
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "atelier-forgeron"
+                  },
+                  "portee": "compagnie"
+                },
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "forgeron"
+                  ],
+                  "min": 1
+                }
+              ]
+            },
+            "refus": {
+              "texte": "Réparer une arme qui a subi plus d’un point de Dégâts demande un atelier : celui que porte la compagnie, ou un forgeron au lieu."
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "reparer-une-armure-par-le-metier",
     "type": "regles",
     "label": "Réparer une armure par la Compétence Métier",
@@ -9767,7 +10134,33 @@
       "book": "archives-de-l-empire-3",
       "page": 35,
       "note": "ADE3 24 l.9"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "031",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "repairing-armour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "d088c005824089e8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 153,
+          "note": "CRB 031 l.21"
+        }
+      }
+    ]
   },
   {
     "id": "reparer-une-armure-en-activite",
@@ -12479,6 +12872,89 @@
     "maison": "Le livre compte en séances de table d’environ quatre heures (CRB 076 l.73) ; le jeu n’en a pas. Une séance s’achève à la fin d’une quête, à la clôture d’un chapitre et à l’ouverture d’un interlude : le progrès d’une Ambition se paie, elle peut de nouveau changer, et la Chance se regagne (MyEdO/game#7315, 2026-12-20)."
   },
   {
+    "id": "bareme-d-artisanat",
+    "type": "regles",
+    "label": "Barème d’Artisanat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "artisanat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5589aa8cf1a1c84f"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76-95"
+    },
+    "maison": "LDB 23 l.95 ouvre le DR d’un objet au prix en couronnes d’or (« 15+ ») sans dire ce qui le relève : il vaut 15. La moitié que prend un Défaut s’arrondit au supérieur, et le prix des matériaux au sou inférieur.",
+    "artisanat": {
+      "gammes": [
+        {
+          "gamme": "bronze",
+          "dr": 5
+        },
+        {
+          "gamme": "argent",
+          "dr": 10
+        },
+        {
+          "gamme": "or",
+          "dr": 15
+        }
+      ],
+      "difficultes": {
+        "commune": "accessible",
+        "limitee": "intermediaire",
+        "rare": "complexe",
+        "exotique": "tresDifficile"
+      },
+      "drParAtout": 5,
+      "partDuPrix": 25
+    },
+    "variants": [
+      {
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "048",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "crafting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 5,
+              "sum": "181a5eb359748fc8"
+            },
+            {
+              "kind": "blocs",
+              "sec": "custom-gear",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 2,
+              "sum": "68d668f3a085f73e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 198,
+          "note": "CRB 048 l.100-127"
+        },
+        "when": {
+          "coeur": "5e"
+        }
+      }
+    ]
+  },
+  {
     "id": "creation-d-artefact",
     "type": "regles",
     "label": "Création d’un artefact magique",
@@ -12791,7 +13267,11 @@
         "semaines": 1
       }
     },
-    "maison": "Le livre laisse au MJ le nombre de Points rendus et l’acte reconnu (LDB 17 l.81) : un acte rend 1 Point, une fois par semaine, comme dans l’exemple du livre (LDB 17 l.83)."
+    "maison": "Le livre laisse au MJ le nombre de Points rendus et l’acte reconnu (LDB 17 l.81) : un acte rend 1 Point, une fois par semaine, comme dans l’exemple du livre (LDB 17 l.83). L’échange d’une Motivation ruineuse s’offre à chacun de ses actes reconnus, là où le livre laisse au MJ de voir si l’action sert les Puissances de la Ruine (GMB 30 l.131).",
+    "acteRuineux": {
+      "determination": 1,
+      "corruption": 1
+    }
   },
   {
     "id": "chasse-a-l-homme",
@@ -12897,6 +13377,317 @@
         }
       }
     ]
+  },
+  {
+    "id": "prisonniers-de-guerre",
+    "type": "regles",
+    "label": "Les prisonniers de guerre",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-mort-subite",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b12cf4bf719df514"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 173,
+      "note": "LDB 18 l.46"
+    },
+    "maison": "Au tour de campagne, un vaincu vivant, à terre et laissé là est pris par un vainqueur qui fait des captifs ; aux pertes d’une bataille, qui commande un poste ou tient un Statut d’Or est Inconscient plutôt que mort. La garnison d’une enceinte prise d’assaut, ou sans refuge, se rend ; au Round qui lui ôte sa dernière Puissance, la moitié seulement des hommes qu’elle perdrait meurt. Un homme en garde cinq, et chacun mange chaque jour aux frais de qui le garde (LDB, « Nourriture, courses/journée ») ; ceux de trop, ou qu’on ne nourrit pas, s’échappent. La rançon vaut quatre semaines de revenu du captif (LDB 08 l.115-119), douze pour un Statut d’Or : le livre la dit exorbitante pour un noble (DSLF 086 l.11). Enrôler un captif est un Test opposé, un essai par semaine ; d’une troupe, en suivent le Bonus de Sociabilité et le DR (LDB 09 l.124). Une faction que le jeu mène demande rançon, échange ses captifs contre les siens, et au bout de quatre semaines enrôle ou renvoie, selon sa conduite. Un chef pris laisse son poste vacant et le reprend, libre, si les siens tiennent encore le lieu.",
+    "tests": [
+      {
+        "id": "enroler",
+        "label": "Enrôler un captif",
+        "source": {
+          "book": "livre-de-base",
+          "page": 120,
+          "note": "LDB 09 l.124"
+        },
+        "maison": "Le livre oppose le Commandement au Calme de qui ne vous doit pas obéissance, sans Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "refuser",
+        "label": "Rester fidèle aux siens",
+        "source": {
+          "book": "livre-de-base",
+          "page": 120,
+          "note": "LDB 09 l.124"
+        },
+        "maison": "Le livre oppose le Commandement au Calme de qui ne vous doit pas obéissance, sans Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "loyaute-des-chefs",
+    "type": "regles",
+    "label": "La loyauté des chefs",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-pays-des-mercenaires",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "46376d88265875b9"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 41,
+      "note": "AA 04 l.32"
+    },
+    "maison": "Au tour de campagne, le chef d’un poste, et celui d’une compagnie que le jeu mène, ont un caractère (devoir, ambition, intérêt ou orgueil, à chances égales), une Loyauté envers qui ils servent et une Estime pour chaque compagnie de la partie. À la Loyauté rompue, le chef part avec la moitié de ses hommes, un dixième de plus ou de moins par DR de son Test de Commandement, sans la milice : vers la faction ennemie ou rivale la plus proche, à qui il livre le lieu si plus de la moitié de la garnison le suit ; sinon vers une faction neutre ; sinon il déserte (AA 02 l.103). Une compagnie de la partie débauche un chef ébranlé contre un mois de solde de ses hommes. Un ami donne le quart des siens, si son poste garde ensuite la moitié de son complet, et son Estime revient à sa base. Un poste vacant depuis une semaine va d’abord au chef ambitieux d’un poste moindre ; un héros qui le prend s’en fait un rival. Relevé, un chef à la Loyauté entamée part avec ses hommes. Un chef qui change de maître repart de la base.",
+    "tests": [
+      {
+        "id": "suivre",
+        "label": "Entraîner ses hommes",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 83,
+          "note": "ADE II 08 l.56"
+        },
+        "maison": "Le livre retient une troupe impayée d’un Test de Commandement Intermédiaire : le même dit combien suivent un chef qui part.",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "parler",
+        "label": "Parler à un chef",
+        "source": {
+          "book": "livre-de-base",
+          "page": 119,
+          "note": "LDB 09 l.87"
+        },
+        "maison": "Un essai par semaine. Intermédiaire (+0), un Test que le MJ ne modifie pas (LDB 12 l.9). Réussi, le chef s’en souvient en bien, raté, en mal.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "diplomatie",
+    "type": "regles",
+    "label": "La diplomatie entre factions",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "54",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-domaines-du-reikland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f5dd9c84ceb4800f"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 277,
+      "note": "LDB 54 l.84-86"
+    },
+    "maison": "Au tour de campagne, une Entente chiffrée dit ce que chaque faction pense de chaque autre. Elle part de la relation du catalogue et bouge avec leurs actes, une fois par semaine. Une faction et une autre, ou la compagnie d’un joueur, passent une trêve, un tribut, une alliance, un mariage ou un serment de vassal, une proposition par semaine et par partie. Est acceptée celle dont l’Entente vaut ce que l’accord demande, 10 points de plus par doublement de force de qui propose, deux au plus, et par ennemi commun en guerre. Ce qui est dû se verse toutes les quatre semaines ; deux manques de suite valent une trahison. Trahir fait tomber l’Entente des deux côtés et ternit le nom du traître partout. Après huit semaines, qui ne doit rien peut dénoncer l’accord, et rend son fief.",
+    "tests": [
+      {
+        "id": "negocier",
+        "label": "Négocier un accord",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 143,
+          "note": "CRB 028 l.150-152"
+        },
+        "maison": "Intermédiaire (+0). Chaque DR vaut 10 points d’Entente, en plus ou en moins.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "calendrier-elfique",
+    "type": "regles",
+    "label": "Calendrier elfique",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "calendar",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "the-seasons",
+          "finSecOcc": 1,
+          "b1": 3,
+          "sum": "e08ee7e0bcef618f"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 8,
+      "note": "HEPG 03 l.51-63"
+    }
+  },
+  {
+    "id": "mandala-pantheonique",
+    "type": "regles",
+    "label": "Mandala panthéonique",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-pantheonic-mandala",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "cd55beb5e3c44fde"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 92,
+      "note": "HEPG 44 l.15-40"
+    }
+  },
+  {
+    "id": "invocation-de-khaine",
+    "type": "regles",
+    "label": "Invoquer Khaine",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "beseeching-khaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "09b14eaf69cceda6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114,
+      "note": "HEPG 49 l.45"
+    }
+  },
+  {
+    "id": "invocation-d-atharti",
+    "type": "regles",
+    "label": "Invoquer Atharti",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "beseeching-atharti",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e3e446efaac18836"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
+    }
+  },
+  {
+    "id": "aeskhaine",
+    "type": "regles",
+    "label": "Aeskhaine",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aeskhaine",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "madness-of-khaine",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "9c3752c827fc9b4b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 113,
+      "note": "HEPG 49 l.19-23"
+    }
+  },
+  {
+    "id": "calendrier-druchii",
+    "type": "regles",
+    "label": "Calendrier druchii",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-year-at-sea",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "season-of-savagery",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "ad52dc58fd48abb7"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 34,
+      "note": "TOS 10 l.128-150"
+    }
   },
   {
     "id": "boyau",
@@ -13555,6 +14346,77 @@
     }
   },
   {
+    "id": "pacte-avec-slaanesh",
+    "type": "regles",
+    "label": "Sombre Pacte avec Slaanesh",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-deals-with-slaanesh",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bc28a418464b29e3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.29"
+    },
+    "maison": "Le livre nomme « l’art, le vice ou la séduction » sans Compétence : Art, Divertissement, Musicien et Représentation pour l’art, Pari et Résistance à l’alcool pour le vice, Charme pour la séduction. La nuit qui suit est le prochain minuit.",
+    "faveurDuPacte": {
+      "onlyGroups": [
+        "elfe"
+      ],
+      "skills": [
+        "art",
+        "divertissement",
+        "musicien",
+        "representation",
+        "pari",
+        "resistance-a-l-alcool",
+        "charme"
+      ],
+      "dr": 2,
+      "align": "slaanesh",
+      "effet": "songes-corrupteurs",
+      "effects": [
+        {
+          "trigger": "onHorloge",
+          "on": "soi",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure",
+                  "nature": "spirituelle",
+                  "difficulty": "intermediaire",
+                  "align": "slaanesh"
+                },
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "songes-corrupteurs"
+                }
+              ]
+            }
+          },
+          "tousLes": {
+            "jours": 1
+          }
+        }
+      ]
+    }
+  },
+  {
     "id": "dieux-de-l-empire",
     "type": "regles",
     "label": "Les dieux de l'Empire",
@@ -13629,5 +14491,57 @@
       "page": 217,
       "note": "LDB 39 l.3-11"
     }
+  },
+  {
+    "id": "niveaux-de-talent",
+    "type": "regles",
+    "label": "Niveaux d’un Talent",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "schema-des-talents",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "aaa44d170e8a4358"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 132,
+      "note": "LDB 10 l.11, l.19"
+    },
+    "drParNiveau": 1,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "talents",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d499c87baf7c3e4a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 114,
+          "note": "CRB 021 l.5"
+        },
+        "drParNiveau": null
+      }
+    ]
   }
 ]

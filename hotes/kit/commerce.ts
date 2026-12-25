@@ -140,6 +140,10 @@ const porteur = (b: Bouton, d: DessinsDeLHote, auJet: boolean) => {
 /** Une ligne de compte : son libellé et son détail, sa valeur. */
 const compte = (p: Puce) => ligne({ libelle: `${esc(p.libelle)}${p.detail ? `<span class="chiffres">${esc(p.detail)}</span>` : ''}`, valeur: esc(p.valeur ?? ''), variante: 'tabulaire', format: 'nombre', etat: p.id === TOTAL ? 'somme' : '' });
 
+/** Les voies que la page montre pleines, ses choses, deux par rang, comptées avec elles ; au-delà, chacune tient sur une ligne et prend la place du pied. */
+const VOIES_PLEINES = 4, RANGS_PLEINS = 5;
+const estSerree = (e: Entite, voies: number): boolean => voies > VOIES_PLEINES || Math.ceil(de(e.elements, 'entite').length / 2) + voies > RANGS_PLEINS;
+
 /** Les blocs de la page `e`, chacun sous un filet hormis le premier d'une liste et ce qui suit un nombre réglé ;
  *  `auJet`, la quantité est arrêtée : son réglage se retire, le compte la dit. */
 function blocs(e: Entite, tenue: { choisi?: string; voie?: Bouton }, auJet: boolean, d: DessinsDeLHote): string {
@@ -154,12 +158,12 @@ function blocs(e: Entite, tenue: { choisi?: string; voie?: Bouton }, auJet: bool
   for (const x of e.elements) {
     if (x.type === 'choix') {
       if (x.valeurs.some((b) => b.jauge)) rendus.push({ html: `<div class="porteurs">${x.valeurs.map((b) => porteur(b, d, auJet)).join('')}</div>` });
-      else rendus.push({ html: `<div class="voies">${x.valeurs.map((b) => voie(b, b === tenue.voie, d)).join('')}</div>` });
+      else rendus.push({ html: `<div class="voies${estSerree(e, x.valeurs.length) ? ' serrees' : ''}">${x.valeurs.map((b) => voie(b, b === tenue.voie, d)).join('')}</div>` });
     } else if (x.type === 'curseur' && !x.id.startsWith(PART) && !auJet) {
       rendus.push(x.texte === undefined ? { soude: true, html: `<div class="combien"><span class="r">${esc(x.libelle)}</span>${compter(x, d)}</div>` } : { html: quantite(x, d) });
     } else if (x.type === 'formulaire') rendus.push({ html: dessinerLesElements([x], d) });
   }
-  if (tenue.voie?.page) rendus.push({ html: dessinerLesElements(tenue.voie.page.elements, d) });
+  if (tenue.voie?.page?.elements.length) rendus.push({ html: dessinerLesElements(tenue.voie.page.elements, d) });
   if (total) table('compte', puces);
   return rendus.map((b, k) => (b.sansFilet || rendus[k - 1]?.soude ? '' : filet()) + b.html).join('');
 }
@@ -187,10 +191,12 @@ function page(e: Entite, tenue: TenueDuCommerce, { auJet, ailleurs, avis }: { au
   const gestes = auJet ? [] : [...(prise && !prise.page ? [prise] : []), ...de(e.elements, 'bouton')], [premier] = gestes;
   const refus = premier?.refus ?? null, note = texte(e, 'note');
   const geste = gestes.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { armee: b === premier && b.refus === null, fermee: b.refus !== null, titre: esc(b.refus ?? '') })).join('');
+  const pied = de(e.elements, 'ligne').filter((l) => l.ton === 'alerte').map((l) => `<div>${glose({ texte: esc(l.texte), variante: 'avertissement' })}</div>`).join('') + bourses(e, d);
   return cadre(colonneAuxPlaces('page', {
     tete: `<div class="tete">${titre({ texte: esc(e.nom), cle: 'page' })}${sousTitre({ texte: texte(e, 'sous') })}</div>`,
     corps: avis + blocs(e, { choisi: tenue.choisi, voie: prise }, auJet, d),
-    pied: de(e.elements, 'ligne').filter((l) => l.ton === 'alerte').map((l) => `<div>${glose({ texte: esc(l.texte), variante: 'avertissement' })}</div>`).join('') + bourses(e, d),
+    // Une page aux voies nombreuses, où rien ne se paie, leur donne aussi la place du pied.
+    ...(pied || !estSerree(e, voies.length) ? { pied } : {}),
     geste: gestes.length > 1 ? `<div class="deux">${geste}</div>` : geste,
     note: refus !== null ? `<div class="note refus">${ailleurs ? sceau(d.icone('navigation/en-ligne'), 'menu') : ''}${glose({ texte: esc(refus), variante: 'avertissement', cle: 'refus' })}</div>` : note && !auJet ? `<div class="note">${glose({ texte: note })}</div>` : '',
   }), { fond: 'parchemin', ruban: texte(e, 'titre'), classe: 'page', attrs: `id="page" data-piece="page" ${place(CADRES.page)}` });

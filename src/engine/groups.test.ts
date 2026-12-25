@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, poserLeLecteurDeFaction, racesDe, selonLOrdreDesGroupes } from './groups';
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
 import { poserLEtat, retirerLEtat } from './conditions';
@@ -88,7 +89,7 @@ const sous = (livre: LivreDeTest = {}): Catalogue => catalogueDeTest({
     { id: 'phobie', type: 'psychology', label: 'Phobie', cibles: ['groupe', 'individu'], source, marqueCouleur: '#9070b0', rendu: null, targetCauses: { kind: 'peur', indice: 1 } },
     { id: 'haine', type: 'psychology', label: 'Haine', cibles: ['groupe', 'individu'], source, marqueCouleur: '#a02020', rendu: null },
   ],
-  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles', cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES },
+  'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles', blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES },
   ...livre,
 });
 const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };

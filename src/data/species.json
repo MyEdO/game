@@ -734,7 +734,8 @@
     },
     "grantGroups": [
       "humain",
-      "teutogen"
+      "teutogen",
+      "middenheimers"
     ],
     "profilStandard": {
       "id": "humain"
@@ -999,7 +1000,8 @@
       "page": 153
     },
     "grantGroups": [
-      "humain"
+      "humain",
+      "nordlanders"
     ],
     "profilStandard": {
       "id": "humain"
@@ -5683,6 +5685,1578 @@
     ]
   },
   {
+    "id": "hauts-elfes-caledor",
+    "type": "species",
+    "label": "Hauts elfes (Caledor)",
+    "variant": "Caledor",
+    "refChar": "haut-elfe",
+    "refCareer": "haut-elfe-interieurs",
+    "arcaneDomainsBonusOf": "force-mentale",
+    "movement": 5,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "presence-imposante"
+          },
+          {
+            "id": "determine"
+          }
+        ]
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "seconde-vue"
+          },
+          {
+            "id": "obstine"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "caledor",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "3b9ad1bded98d074"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.5-11"
+    },
+    "grantGroups": [
+      "elfe",
+      "haut-elfe",
+      "asur-de-caledor"
+    ],
+    "profilStandard": {
+      "id": "elfe-haut-et-sylvain"
+    }
+  },
+  {
+    "id": "hauts-elfes-ellyrion",
+    "type": "species",
+    "label": "Hauts elfes (Ellyrion)",
+    "variant": "Ellyrion",
+    "refChar": "haut-elfe",
+    "refCareer": "haut-elfe-interieurs",
+    "arcaneDomainsBonusOf": "force-mentale",
+    "movement": 5,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "soin-aux-animaux"
+      },
+      {
+        "id": "emprise-sur-les-animaux"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "musicien",
+        "choix": true
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "chevaucher",
+        "spec": "cheval"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "affinite-avec-les-animaux"
+          },
+          {
+            "id": "sens-de-l-orientation"
+          }
+        ]
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "seconde-vue"
+          },
+          {
+            "id": "sixieme-sens"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ellyrion",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "24e17b101ebc712b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.13-23"
+    },
+    "grantGroups": [
+      "elfe",
+      "haut-elfe",
+      "asur-d-ellyrion"
+    ],
+    "profilStandard": {
+      "id": "elfe-haut-et-sylvain"
+    }
+  },
+  {
+    "id": "hauts-elfes-avelorn",
+    "type": "species",
+    "label": "Hauts elfes (Avelorn)",
+    "variant": "Avelorn",
+    "refChar": "haut-elfe",
+    "refCareer": "haut-elfe-avelorn",
+    "arcaneDomainsBonusOf": "force-mentale",
+    "movement": 5,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "musicien",
+        "choix": true
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "attirant"
+          },
+          {
+            "id": "artiste"
+          }
+        ]
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "seconde-vue"
+          },
+          {
+            "id": "sixieme-sens"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "avelorn",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "50ff57f5f7f7d396"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.25-31"
+    },
+    "grantGroups": [
+      "elfe",
+      "haut-elfe",
+      "asur-d-avelorn"
+    ],
+    "profilStandard": {
+      "id": "elfe-haut-et-sylvain"
+    }
+  },
+  {
+    "id": "hauts-elfes-saphery",
+    "type": "species",
+    "label": "Hauts elfes (Saphery)",
+    "variant": "Saphery",
+    "refChar": "haut-elfe",
+    "refCareer": "haut-elfe-interieurs",
+    "arcaneDomainsBonusOf": "force-mentale",
+    "movement": 5,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "musicien",
+        "choix": true
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "recherche"
+      }
+    ],
+    "talents": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "sens-aiguise",
+            "spec": "vue"
+          },
+          {
+            "id": "studieux"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "imperturbable"
+          },
+          {
+            "id": "perspicace"
+          }
+        ]
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "seconde-vue"
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "saphery",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "4bfd2b8f6ad1a7c4"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.33-39"
+    },
+    "grantGroups": [
+      "elfe",
+      "haut-elfe",
+      "asur-de-saphery"
+    ],
+    "profilStandard": {
+      "id": "elfe-haut-et-sylvain"
+    }
+  },
+  {
+    "id": "hauts-elfes-eataine",
+    "type": "species",
+    "label": "Hauts elfes (Eataine)",
+    "variant": "Eataine",
+    "refChar": "haut-elfe",
+    "refCareer": "haut-elfe-interieurs",
+    "arcaneDomainsBonusOf": "force-mentale",
+    "movement": 5,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "voile",
+        "choix": true
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "negociateur"
+          },
+          {
+            "id": "perspicace"
+          }
+        ]
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "intrigant"
+          },
+          {
+            "id": "sixieme-sens"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eataine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "da5e22814e239940"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.41-47"
+    },
+    "grantGroups": [
+      "elfe",
+      "haut-elfe"
+    ],
+    "profilStandard": {
+      "id": "elfe-haut-et-sylvain"
+    }
+  },
+  {
+    "id": "hauts-elfes-tiranoc",
+    "type": "species",
+    "label": "Hauts elfes (Tiranoc)",
+    "variant": "Tiranoc",
+    "refChar": "haut-elfe",
+    "refCareer": "haut-elfe-exterieurs",
+    "arcaneDomainsBonusOf": "force-mentale",
+    "movement": 5,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "soin-aux-animaux"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "musicien",
+        "choix": true
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "imperturbable"
+          },
+          {
+            "id": "haine",
+            "spec": "elfe-noir"
+          }
+        ]
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "perseverant"
+          },
+          {
+            "id": "sixieme-sens"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tiranoc",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "7f7b01233a6d7d9c"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 55,
+      "note": "HEPG 22 l.5-11"
+    },
+    "grantGroups": [
+      "elfe",
+      "haut-elfe"
+    ],
+    "profilStandard": {
+      "id": "elfe-haut-et-sylvain"
+    }
+  },
+  {
+    "id": "hauts-elfes-nagarythe",
+    "type": "species",
+    "label": "Hauts elfes (Nagarythe)",
+    "variant": "Nagarythe",
+    "refChar": "haut-elfe",
+    "refCareer": "haut-elfe-nagarythe",
+    "arcaneDomainsBonusOf": "force-mentale",
+    "movement": 5,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "imperturbable"
+          },
+          {
+            "id": "perseverant"
+          }
+        ]
+      },
+      {
+        "id": "haine",
+        "spec": "elfe-noir"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "nomade"
+          },
+          {
+            "id": "sixieme-sens"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-shadowlands",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "613672ee25259f2f"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 55,
+      "note": "HEPG 22 l.13-23"
+    },
+    "grantGroups": [
+      "elfe",
+      "haut-elfe"
+    ],
+    "profilStandard": {
+      "id": "elfe-haut-et-sylvain"
+    }
+  },
+  {
+    "id": "hauts-elfes-chrace",
+    "type": "species",
+    "label": "Hauts elfes (Chrace)",
+    "variant": "Chrace",
+    "refChar": "haut-elfe",
+    "refCareer": "haut-elfe-exterieurs",
+    "arcaneDomainsBonusOf": "force-mentale",
+    "movement": 5,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "piegeage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "dur-a-cuire"
+          },
+          {
+            "id": "oeil-du-chasseur"
+          }
+        ]
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "regions-boisees"
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chrace",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "442b6d5de54e78be"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 55,
+      "note": "HEPG 22 l.25-33"
+    },
+    "grantGroups": [
+      "elfe",
+      "haut-elfe"
+    ],
+    "profilStandard": {
+      "id": "elfe-haut-et-sylvain"
+    }
+  },
+  {
+    "id": "hauts-elfes-cothique",
+    "type": "species",
+    "label": "Hauts elfes (Cothique)",
+    "variant": "Cothique",
+    "refChar": "haut-elfe",
+    "refCareer": "haut-elfe-exterieurs",
+    "arcaneDomainsBonusOf": "force-mentale",
+    "movement": 5,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "voile",
+        "choix": true
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "pied-marin"
+          },
+          {
+            "id": "dur-a-cuire"
+          }
+        ]
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "sens-de-l-orientation"
+          },
+          {
+            "id": "sixieme-sens"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cothique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "b99ea2deed3872e3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 55,
+      "note": "HEPG 22 l.35-43"
+    },
+    "grantGroups": [
+      "elfe",
+      "haut-elfe"
+    ],
+    "profilStandard": {
+      "id": "elfe-haut-et-sylvain"
+    }
+  },
+  {
+    "id": "hauts-elfes-yvresse",
+    "type": "species",
+    "label": "Hauts elfes (Yvresse)",
+    "variant": "Yvresse",
+    "refChar": "haut-elfe",
+    "refCareer": "haut-elfe-exterieurs",
+    "arcaneDomainsBonusOf": "force-mentale",
+    "movement": 5,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "imperturbable"
+          },
+          {
+            "id": "coeur-vaillant"
+          }
+        ]
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "determine"
+          },
+          {
+            "id": "endurci"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "seconde-vue"
+          },
+          {
+            "id": "sixieme-sens"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "yvresse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c77abb9d51f835d8"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 55,
+      "note": "HEPG 22 l.45-51"
+    },
+    "grantGroups": [
+      "elfe",
+      "haut-elfe"
+    ],
+    "profilStandard": {
+      "id": "elfe-haut-et-sylvain"
+    }
+  },
+  {
+    "id": "hauts-elfes-des-mers",
+    "type": "species",
+    "label": "Hauts elfes (Elfes des mers)",
+    "variant": "Elfes des mers",
+    "refChar": "haut-elfe",
+    "refCareer": "haut-elfe-des-mers",
+    "arcaneDomainsBonusOf": "force-mentale",
+    "movement": 5,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin"
+      },
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "voile",
+        "choix": true
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "loup-de-mer"
+          },
+          {
+            "id": "pied-marin"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "sens-de-l-orientation"
+          },
+          {
+            "id": "sixieme-sens"
+          }
+        ]
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "uranai-mal-degrossi"
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sea-elf-characters",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "3a008f7d183006b6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 57,
+      "note": "HEPG 24 l.25-34"
+    },
+    "grantGroups": [
+      "elfe",
+      "haut-elfe"
+    ],
+    "profilStandard": {
+      "id": "elfe-haut-et-sylvain"
+    }
+  },
+  {
+    "id": "elfes-noirs",
+    "type": "species",
+    "label": "Elfes noirs",
+    "refChar": "elfe-noir",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 3,
+      "plus3": 3,
+      "talents": "tous"
+    },
+    "movement": 5,
+    "fate": {
+      "fate": 0,
+      "resilience": 0,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "subornation"
+      },
+      {
+        "id": "charme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "id": "haine",
+        "spec": "haut-elfe"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "intrigant"
+          }
+        ]
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "seconde-vue"
+          },
+          {
+            "id": "sixieme-sens"
+          }
+        ]
+      },
+      {
+        "id": "lire-ecrire"
+      }
+    ],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 120,
+      "note": "TOS 41 l.30-38"
+    },
+    "grantGroups": [
+      "elfe",
+      "elfe-noir"
+    ],
+    "profilStandard": {
+      "id": "elfe-noir"
+    }
+  },
+  {
     "id": "blaireaux",
     "type": "species",
     "label": "Blaireaux",
@@ -6976,5 +8550,376 @@
       "note": "VDM 13 l.401-440, l.538 ; VDM 02 l.788"
     },
     "grantGroups": []
+  },
+  {
+    "id": "humains-salzenmund",
+    "type": "species",
+    "label": "Humains (Salzenmund)",
+    "variant": "Salzenmund",
+    "refChar": "humain",
+    "refCareer": "nordland",
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "humans-salzenmunder",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7aa94fe58bea43b0"
+        }
+      ]
+    },
+    "movement": 4,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 3
+    },
+    "baseChar": {
+      "capacite-de-combat": 20,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 20,
+      "agilite": 20,
+      "dexterite": 20,
+      "intelligence": 20,
+      "force-mentale": 20,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "langue",
+        "spec": "norse"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "savoir",
+        "spec": "nordland"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "affable"
+          }
+        ]
+      },
+      {
+        "pick": 3,
+        "table": {
+          "id": "talents-aleatoires"
+        }
+      }
+    ],
+    "source": {
+      "book": "salzenmund",
+      "page": 142,
+      "note": "Salzenmund 73 l.23"
+    },
+    "grantGroups": [
+      "humain",
+      "nordlanders"
+    ],
+    "profilStandard": {
+      "id": "humain"
+    }
+  },
+  {
+    "id": "nains-clan-cragforge",
+    "type": "species",
+    "label": "Nains (clan Cragforge)",
+    "variant": "Clan Cragforge",
+    "refChar": "nain",
+    "refCareer": "nain",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "savoir",
+        "spec": "geologie"
+      },
+      {
+        "id": "savoir",
+        "spec": "metallurgie"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "metier",
+        "spec": "orfevre"
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "impitoyable"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "determine"
+          },
+          {
+            "id": "obstine"
+          }
+        ]
+      },
+      {
+        "id": "costaud"
+      }
+    ],
+    "source": {
+      "book": "salzenmund",
+      "page": 142,
+      "note": "Salzenmund 73 l.31"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-cragforge-clan",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2d5425a01b80652b"
+        }
+      ]
+    }
+  },
+  {
+    "id": "nains-clan-grumsson",
+    "type": "species",
+    "label": "Nains (clan Grumsson)",
+    "variant": "Clan Grumsson",
+    "refChar": "nain",
+    "refCareer": "nain",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "langue",
+        "spec": "norse"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "voile",
+        "choix": true
+      },
+      {
+        "id": "metier",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "impitoyable"
+          },
+          {
+            "id": "obstine"
+          }
+        ]
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "table": {
+          "id": "talents-aleatoires"
+        }
+      }
+    ],
+    "source": {
+      "book": "salzenmund",
+      "page": 142,
+      "note": "Salzenmund 73 l.35"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-grumsson-clan",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e47a2c1013ee2207"
+        }
+      ]
+    }
   }
 ]

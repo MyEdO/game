@@ -11,6 +11,7 @@ import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { createHero } from '../../../src/engine/character';
 import { withBourseMoney } from '../../../src/engine/bourse';
+import { avecObjet, itemFromTrappingById } from '../../../src/engine/items';
 import { fromBrass } from '../../../src/engine/money';
 import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
@@ -44,7 +45,8 @@ describe('un membre de gang dans Chroniques (MyEdO/game#7651)', () => {
 
   it('à la tête du sien à Altdorf, il envoie une équipe commettre ses méfaits en ville (MyEdO/game#7728)', () => {
     const banc = voleurA('altdorf');
-    banc.setState((s) => ({ party: s.party.map((h) => withBourseMoney(h, fromBrass(2000), idsDeTest)) }));
+    const vivres = () => ({ ...itemFromTrappingById('ration', idsDeTest)!, qty: 60 });
+    banc.setState((s) => ({ party: s.party.map((h) => avecObjet(withBourseMoney(h, fromBrass(2000), idsDeTest), vivres())) }));
     pratiquer(banc.getState, lui(banc).id, 'fonder-un-gang', { batiment: 'gang' });
     clore(banc);
     ouvrirLeTour(banc, contenu.reglageDuTour!);

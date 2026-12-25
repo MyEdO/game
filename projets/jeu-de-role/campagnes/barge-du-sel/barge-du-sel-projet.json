@@ -1315,6 +1315,10 @@
     ],
     "provenanceDesMilieux": {
      "maison": "un quai et un îlot de haute mer, valeur d’adaptation"
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "un quai et un îlot, valeur d’adaptation"
     }
    }
   ],

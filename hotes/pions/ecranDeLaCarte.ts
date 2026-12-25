@@ -234,7 +234,8 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   /** Le panneau de gauche : ouvert, et ce que sa recherche filtre. */
   const gauche = { ouvert: !matchMedia?.('(max-width: 899px)').matches, filtre: '' };
   const panneauAGauche = () => m.panneaux.find((p) => p.aGauche);
-  let sol = '';
+  /** Le dessin posé de chaque couche de la carte, et celui de ce qui se pose dessus. */
+  let sol = '', lieux = '', pose = '';
   const svg = () => fond.querySelector<SVGSVGElement>('svg.carte-du-monde')!;
   /** Les deux `<svg>` de la carte, le sol puis les lieux, qui montrent la même `viewBox`, et le plan qui les porte, que
    *  le glisser transforme d'un bloc. */
@@ -264,8 +265,10 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const viewBox = ancienne?.getAttribute('viewBox') ?? viewBoxDeLaVue(m.monde, vue);
     const neuf = avecLeSol ? dessinerLeSol(m.monde, m.motifs) : sol;
     echelle = echelleDuFond();
-    const lieux = dessinerLaCarte(m.monde, m.motifs, vue, { apercuDuLieu: (l) => apercuDuLieu(m.monde, l), calque: calque(), echelle, choisi: choix && 'lieu' in choix ? choix.lieu : null });
-    if (neuf !== sol || !ancienne) { sol = neuf; fond.innerHTML = `<div class="plan-de-la-carte">${sol}${lieux}</div>`; } else ancienne.outerHTML = lieux;
+    const auCran = dessinerLaCarte(m.monde, m.motifs, vue, { apercuDuLieu: (l) => apercuDuLieu(m.monde, l), calque: calque(), echelle, choisi: choix && 'lieu' in choix ? choix.lieu : null });
+    if (neuf !== sol || !ancienne) fond.innerHTML = `<div class="plan-de-la-carte">${neuf}${auCran}</div>`;
+    else if (auCran !== lieux) ancienne.outerHTML = auCran;
+    [sol, lieux] = [neuf, auCran];
     for (const c of couches()) c.setAttribute('viewBox', viewBox);
   };
   /** Le cadre de vue de la mini-carte, à la vue. */
@@ -331,7 +334,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
       portrait: `<div class="portrait-de-compagnie">${ecuDeLaCompagnie(t(c.faction), c.membres.length, 44, emblemeDeLaCompagnie(c, m.motifs.emblemes))}</div>`,
       choisie: c.id === compagnieChoisie(),
     }));
-    hud.innerHTML = ecran({
+    const neuf = ecran({
       nom: m.titre.nom, classe: 'lieu',
       cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}</div>`
         + colonneDeGauche()
@@ -343,6 +346,8 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
         + `<div class="appel-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: !m.appel.fermee, fermee: m.appel.fermee, taille: 'appel' })}</div>`,
       socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
     });
+    if (neuf === pose) return filtrer();
+    hud.innerHTML = pose = neuf;
     filtrer();
     const relue = liste();
     if (relue) relue.scrollTop = haut;

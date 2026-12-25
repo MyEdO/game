@@ -175,13 +175,13 @@ describe('un porteur que personne ne tient', () => {
   it('un compagnon ne soigne qu’un porteur par Round', () => {
     const banc = decor(empoisonne('a', 9, automate), empoisonne('b', 9, automate), soigneurLibre('s'));
     const { getState, setState } = banc;
-    expect(soignerDOffice(getState, setState, lu(banc, 'a'), [])).toBe('s');
-    expect(soignerDOffice(getState, setState, lu(banc, 'b'), ['s'])).toBeUndefined();
+    expect(soignerDOffice(getState, setState, lu(banc, 'a'), () => [])).toBe('s');
+    expect(soignerDOffice(getState, setState, lu(banc, 'b'), () => ['s'])).toBeUndefined();
     expect(stacks(lu(banc, 'b'), 'empoisonne')).toBe(9);
   });
 
   it('un compagnon que son joueur tient ne soigne jamais d’office', () => {
     const { getState, setState } = decor(empoisonne('a', 9, automate), soigneur('s'));
-    expect(soignerDOffice(getState, setState, getState().party[0], [])).toBeUndefined();
+    expect(soignerDOffice(getState, setState, getState().party[0], () => [])).toBeUndefined();
   });
 });

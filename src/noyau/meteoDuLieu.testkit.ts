@@ -19,9 +19,9 @@ export const MALADIE_DE_TEST = {
 /** La suite d'un échec d'Exposition des températures de fixture : la maladie de fixture contractée au cours d'une Étape
  *  en saison froide, sinon prolongée chez qui la porte déjà. EDOC 08 l.92, l.122 */
 type SuiteDeTest = NonNullable<NonNullable<LivreDeTest['weather.json']>['temperatures'][number]['consequence']>;
-const maladieDeTest = (champs: { incubation: 'raw' } | { contraction: false }): SuiteDeTest =>
+const maladieDeTest = (champs: { contraction?: false }): SuiteDeTest =>
   ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'contractDisease', disease: { id: MALADIE_DE_TEST.id }, ...champs }] } });
-const SUITE_DE_TEST: SuiteDeTest = { kind: 'si', condition: { kind: 'etapeEnSaisonFroide' }, alors: maladieDeTest({ incubation: 'raw' }), sinon: maladieDeTest({ contraction: false }) };
+const SUITE_DE_TEST: SuiteDeTest = { kind: 'si', condition: { kind: 'etapeEnSaisonFroide' }, alors: maladieDeTest({}), sinon: maladieDeTest({ contraction: false }) };
 
 /** Les capacités d'objet qui protègent des températures de fixture, l'abri en plus : le manteau. EDOC 08 l.90 */
 const CAPACITES_DE_TEST: NonNullable<NonNullable<LivreDeTest['weather.json']>['temperatures'][number]['equipement']>['capacites'] = ['weatherProtection'];

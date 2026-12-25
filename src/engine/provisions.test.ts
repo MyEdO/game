@@ -1,4 +1,3 @@
-import { SANS_ISSUE } from './journal.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from './faits';
@@ -7,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
 import {
-  catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX, type LivreDeTest,
+  catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX, livreDe, type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { itemFromTrappingById } from './items';
 import { Characteristics, Combatant, ItemInstance, type UpkeepDeferTest } from './types';
@@ -33,6 +32,8 @@ import {
   donnerLesRations,
   entamerLesVivresAssures,
   etapesAssurees,
+  noterLeRepas,
+  lassitudeDuJour,
 } from './provisions';
 import { applyOps, opSansObjet, type GameOp } from './ops';
 import { jourDEau, jourDeVivres, testDePrivation } from './privation.testkit';
@@ -42,7 +43,7 @@ import { lotsDeCale } from './caleDeTest.testkit';
 import { effectiveChar } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { refDeRegle } from './reglesChiffrees';
-import { restRecovery, needsRecoveryRoll } from './rest';
+import { needsRecoveryRoll, nuitDuDormeur } from './rest';
 import { stacks, poserLEtat } from './conditions';
 import { deSelonLaPlage } from './dice.testkit';
 import { nomDe } from './nom';
@@ -372,26 +373,25 @@ describe('le journal dit chaque issue de la Faim et de la Soif en fait de privat
 });
 
 describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans provisions', () => {
-  it('affamé : le repos ne rend ni PB ni Exténué (les maladies suivent leur cours)', () => {
-    const c = hero({ rations: 0 });
-    c.hunger = { days: 2, tests: 1, failures: 0 };
+  /** Un blessé à 5 PB, Exténué ×2, qui porte `rations`, et ce que sa nuit dit et lui demande (`nuitDuDormeur`). */
+  const dormir = (rations: number, hunger?: Combatant['hunger']) => {
+    const c = hero({ rations });
+    Object.assign(c, hunger && { hunger });
     c.wounds.current = 5;
     poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
-    c.etapeDeRepos = { du: 0 };
-    const log = restRecovery(c, makeRNG(1), SANS_ISSUE, [{ jour: 0 }], undefined, catalogue);
-    expect(c.wounds.current).toBe(5);
-    expect(stacks(c, 'extenue')).toBe(2);
+    const tests: string[] = [];
+    const log = nuitDuDormeur(c, (test) => { tests.push(test.kind); }, { jour: 0 }, catalogue);
+    return { c, tests, log };
+  };
+
+  it('affamé : ni Test de récupération, ni Exténué dissipé, et la nuit dit pourquoi', () => {
+    const { c, tests, log } = dormir(0, { days: 2, tests: 1, failures: 0 });
+    expect([c.wounds.current, stacks(c, 'extenue'), tests]).toEqual([5, 2, []]);
     expect(log).toContainEqual({ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'prive' } });
   });
 
-  it('nourri : le repos fonctionne normalement', () => {
-    const c = hero({ rations: 1 });
-    c.wounds.current = 5;
-    poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
-    c.etapeDeRepos = { du: 0 };
-    restRecovery(c, makeRNG(1), SANS_ISSUE, [{ jour: 0 }], undefined, catalogue);
-    expect(c.wounds.current).toBeGreaterThan(5);
-    expect(stacks(c, 'extenue')).toBe(0);
+  it('nourri : le repos demande son Test de récupération', () => {
+    expect(dormir(1).tests).toEqual(['recuperation']);
   });
 });
 
@@ -692,5 +692,28 @@ describe('les vivres assurés d’une expédition (Lustria 88 l.62-68)', () => {
     const groupe = [assures('a'), assures('b', 2)];
     entamerLesVivresAssures(groupe, [], catalogueDuProcessus());
     expect(groupe.map((h) => h.activeEffects![0].vivresAssures)).toEqual([{}, { etapes: 2 }]);
+  });
+});
+
+describe('la lassitude d’un vivre mangé seul (SYL 16 l.72)', () => {
+  const LASSITUDE = { apresJours: 3, chance: 20, maladie: { id: 'courante-galopante' as const } };
+  const cat = catalogueDeTest({ ...livreDe(catalogue), 'trappings.json': catalogue['trappings.json'].map((v) => (v.id === BISCUITS ? { ...v, lassitude: LASSITUDE } : v)) });
+  /** La lassitude de chacun des jours que nourrissent `repas`. */
+  const jourParJour = (repas: readonly Parameters<typeof noterLeRepas>[1][]) => {
+    const c = hero();
+    return repas.map((r) => { noterLeRepas(c, r, cat); return lassitudeDuJour(c, cat) !== undefined; });
+  };
+
+  it('menace au premier jour de trop, une fois', () => {
+    expect(jourParJour(Array(6).fill(BISCUITS))).toEqual([false, false, false, true, false, false]);
+  });
+
+  it('un autre repas remet le compte à zéro', () => {
+    expect(jourParJour([BISCUITS, BISCUITS, BISCUITS, FRAIS, BISCUITS, BISCUITS])).not.toContain(true);
+    expect(jourParJour([BISCUITS, BISCUITS, BISCUITS, 'repas', BISCUITS])).not.toContain(true);
+  });
+
+  it('un vivre sans lassitude ne menace jamais', () => {
+    expect(jourParJour(Array(6).fill(FRAIS))).not.toContain(true);
   });
 });

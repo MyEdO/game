@@ -3,6 +3,7 @@
  * (`races.json` › `echanges`), sous leur règle : chaque dotation visée devient un choix dont elle est la valeur par
  * défaut. DPG 20 l.31-45
  */
+import { memeJsonCanonique } from '../../../lib/jsonCanonique.mjs';
 import type { EchangeDeDotation, ObjetDeCatalogue, DotationDePossession, TrappingRef } from '../grammaire/reference';
 import { entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { groupeDeLArme, type BrancheDeDotation } from './objets';
@@ -23,7 +24,6 @@ const echangesDe = (p: PorteurDEchange, cat: Catalogue): readonly EchangeDeDotat
 
 const membres = (b: BrancheDeDotation) => ('lot' in b ? b.lot : [b]);
 const possedeLObjet = (r: BrancheDeDotation | ObjetDeCatalogue | DotationDePossession): r is ObjetDeCatalogue => 'id' in r && !('type' in r);
-const memeValeur = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /** Le Groupe de l'arme que donne `r`, `undefined` hors d'une arme. */
 function groupeDonne(r: BrancheDeDotation | ObjetDeCatalogue | DotationDePossession, cat: Catalogue): string | undefined {
@@ -53,7 +53,7 @@ export function dotationsEchangeables(refs: readonly TrappingRef[], p: PorteurDE
   const echanges = echangesDe(p, cat);
   const contre = (ref: TrappingRef): BrancheDeDotation[] => {
     const branches = 'pick' in ref ? ref.of : [ref];
-    return echanges.filter((e) => branches.some((b) => vise(e, b, cat))).flatMap((e) => e.contre).filter((c) => !branches.some((b) => memeValeur(b, c)));
+    return echanges.filter((e) => branches.some((b) => vise(e, b, cat))).flatMap((e) => e.contre).filter((c) => !branches.some((b) => memeJsonCanonique(b, c)));
   };
   /** Le `rang`-ième objet de chaque lot « arme et munition » de `contre(ref)`. */
   const duLot = (ref: TrappingRef, rang: number): BrancheDeDotation[] => contre(ref).map((c) => ('lot' in c ? c.lot[rang] ?? c.lot[0] : c));
@@ -89,7 +89,7 @@ export function competencesEchangeables(refs: readonly Competence[], p: PorteurD
     const contre = echanges
       .filter((e) => e.groupes!.some((g) => { const m = maniement(g); return m && couvre(ref, m); }))
       .flatMap((e) => e.contre.flatMap((c) => membres(c).flatMap((r) => maniement(groupeDonne(r, cat) ?? '') ?? [])));
-    const neuves = contre.filter((m, i) => !couvre(ref, m) && contre.findIndex((x) => memeValeur(x, m)) === i);
+    const neuves = contre.filter((m, i) => !couvre(ref, m) && contre.findIndex((x) => memeJsonCanonique(x, m)) === i);
     if (!neuves.length) return ref;
     return 'of' in ref ? { ...ref, of: [...ref.of, ...neuves] } : { pick: 1, of: [ref, ...neuves] } as Competence;
   });

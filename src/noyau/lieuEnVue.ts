@@ -37,10 +37,8 @@ import { ECRAN_DU_PLAN_DU_LIEU, planDepuis, trajetsDepuis, type PlanMisEnPage, t
 import { offresDeLaCaleSeche } from './seaVoyageFlow';
 import { entreesDuLieu, offreTenue, refusDEntrerAuPoint, refusDePrendreLOffre, servicesDuLieu } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
-import { makeRNG } from '../engine/dice';
 import { codexLookupById } from './codex/registry';
-import { rangeeDeLEtape } from './engendrer';
-import { tirer } from './generateur';
+import { rangeesDuTirage } from './engendrer';
 import { identitesResolues, nommer } from './monde/identites';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX } from './choixDesFenetres';
@@ -55,8 +53,8 @@ import { referentDeScene } from './navireOps';
 import { walkFlow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe } from '../engine/journal';
-import { compagnieTenante } from './compagnies';
-import { affichesLues, gestesAupresDesCompagnies } from './compagnieRejointe';
+import { compagnieParId, compagnieTenante } from './compagnies';
+import { affichesLues, gestesAupresDesCompagnies, peutSOffrir } from './compagnieRejointe';
 import { gestesDeRumeur, type GesteDeRumeur } from './passageDesRumeurs';
 import { cleDeLaRumeur } from './rumeurs';
 import { etablissementDuLieu } from './justiceFlow';
@@ -72,8 +70,9 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 export interface EngagementDeLOffre { recit?: string; poseur?: Designe; delaiJours?: number; montantAuSolde?: number; gages?: number }
 
 /** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), et ce
- *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif ou engage à gages, ou l'affiche à laquelle il répond. */
-export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre; affiche?: AfficheEnVue }
+ *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif ou engage à gages, ou l'affiche à laquelle il répond et,
+ *  quand elle lui est proposée, le geste qui la décline. */
+export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre; affiche?: AfficheEnVue; decliner?: Pick<GesteDuService, 'libelle' | 'geste'> }
 
 /** La rangée tirée d'une étape que le générateur d'un établissement montre (`vues`) : l'étape, son libellé, celui de la
  *  rangée et sa prose, `null` sans elle. MyEdO/game#7489 */
@@ -162,26 +161,36 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
 
 /** Ce qu'on fait au service `svc` du lieu : chacune de ses offres (`ResolvedPlaceService.offres`) encore à prendre
  *  (`offreTenue`), prise par `prendreLOffre`, refusée par la raison de son verbe (`refusDePrendreLOffre`), et ce
- *  qu'elle engage (`engagementDuFlow`) ; puis les affiches des compagnies qui recrutent (`affichesAuService`).
+ *  qu'elle engage (`engagementDuFlow`) ; puis le recrutement (`recrutementAuService`).
  *  MyEdO/game#7025 ; MyEdO/game#5602 */
 function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
   const offres = svc.offres.filter((offre) => !offreTenue(s, offre)).map((offre): GesteDuService => {
     const engage = engagementDuFlow(s, offre.flow);
     return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(engage ? { engage } : {}) };
   });
-  return [...offres, ...affichesAuService(s, svc)];
+  return [...offres, ...recrutementAuService(s, svc)];
 }
 
-/** Les affiches que le groupe lit au service `svc` (`affichesLues`) : au tableau d'annonces du lieu, sinon à son auberge.
- *  EDO 01 l.204-218 ; DSLF 102 l.9 ; MyEdO/game#5602 */
-function affichesAuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
-  const lues = affichesLues(s);
-  if (!lues.length) return [];
-  const { lieu } = lues[0];
+/** Ce que le groupe fait du recrutement au service `svc`, le tableau d'annonces de son lieu, sinon son auberge : répondre aux
+ *  affiches qu'il lit (`affichesLues`), ou décliner celle qu'on lui propose, et se dire prêt à partir à gages, ou ne plus
+ *  l'être (`peutSOffrir`). EDO 01 l.204-218 ; DSLF 102 l.9 ; MyEdO/game#5602 ; MyEdO/game#7781 */
+function recrutementAuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
+  const groupe = compagnieParId(s, s.compagnieDuGroupe);
+  const lieu = groupe?.position?.lieu;
+  if (lieu === undefined) return [];
   const mur = etablissementDuLieu(s, lieu, (sorte) => sorte.affiche === true) ?? etablissementDuLieu(s, lieu, (sorte) => sorte.hebergement === true);
-  return mur?.etablissement !== svc.id ? [] : lues.map((a) => ({
-    id: `affiche/${a.id}`, libelle: libelleDuChoix('ecranDuLieu', 'engager'), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', 'engager', a.id] }, refus: a.refus, affiche: afficheEnVue(s, a),
-  }));
+  if (mur?.etablissement !== svc.id) return [];
+  const choix = (axe: 'engager' | 'refuser' | 'offrir', valeur: string | boolean): GesteDuNoyau => ({ verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', axe, valeur] });
+  return [
+    ...affichesLues(s).map((a): GesteDuService => {
+      const affiche = afficheEnVue(s, a);
+      return {
+        id: `affiche/${a.id}`, libelle: libelleDuChoix('ecranDuLieu', 'engager'), geste: choix('engager', a.id), refus: a.refus, affiche,
+        ...(affiche.proposee && { decliner: { libelle: libelleDuChoix('ecranDuLieu', 'refuser'), geste: choix('refuser', a.id) } }),
+      };
+    }),
+    ...(peutSOffrir(s) ? [{ id: 'offrir', libelle: groupe?.disponible ? t('lieu.nePlusSOffrir') : libelleDuChoix('ecranDuLieu', 'offrir'), geste: choix('offrir', !groupe?.disponible), refus: null }] : []),
+  ];
 }
 
 /** Le but au plus fort poids du profil de la compagnie `c` (`ProfilDeCompagnie.ordres`), à égalité le premier de
@@ -249,12 +258,10 @@ function siteAuLieu(s: Jeu): SiteAuLieu | null {
 function rangeesVues({ tirage }: PlaceService, cat: Catalogue): RangeeVue[] {
   const gen = tirage && entreeDe('generateurs', tirage.generateur.id, cat);
   if (!gen || gen.sortie.genre !== 'etablissement') return [];
-  const { rangees } = tirer(gen, makeRNG(0), cat, tirage.des);
-  const vues = new Set(gen.sortie.vues);
-  return gen.etapes.filter((e) => vues.has(e.id) && rangees[e.id] !== undefined && tirage.des[e.id] !== undefined).map((e) => {
-    const { cible, libelle } = rangeeDeLEtape(e, rangees, cat);
-    return { etape: e.id, libelle: e.label, rangee: libelle, texte: codexLookupById(cible.category, cible.id, bibliothequeDe(cat), cat)?.desc ?? null };
-  });
+  const vues = new Set<string>(gen.sortie.vues);
+  return rangeesDuTirage(gen, tirage, (etape) => vues.has(etape), cat).map(({ etape, cible, libelle }) => ({
+    etape: etape.id, libelle: etape.label, rangee: libelle, texte: codexLookupById(cible.category, cible.id, bibliothequeDe(cat), cat)?.desc ?? null,
+  }));
 }
 
 /** L'écran du lieu qui tient la main (`fenetreDuJeu`) ; `null` : il ne tient pas la main. PUR. */

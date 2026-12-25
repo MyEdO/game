@@ -17,6 +17,7 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { CADENCE_DEFAULT } from '../engine/cadence';
 import { campaignStart } from '../engine/clock';
+import { faitsDe } from '../engine/faits';
 import { DES_FIXES_DEFAULT } from '../engine/fixedDie';
 import { effacerLesSurcharges } from '../engine/policy';
 import { etatInitialDuJeu, type EtatDeJeu, type Jeu } from './etat';
@@ -120,7 +121,7 @@ export const TAILLE_DU_GROUPE_DE_TEST = 4;
 
 /** Ce que déclare le jeu des tests à l'ouverture d'une partie par l'hôte (`ouvrirAuGroupe`) : sa taille du groupe,
  *  aucun contenu de projet et aucune succession du patron. */
-export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } });
+export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } });
 
 /** Le jeu des tests (`JEU_DE_TEST`) sous le cœur de règles 5e (`coeurDeLaPartie`). #6161 */
 export const JEU_DE_TEST_5E = Object.freeze({ ...JEU_DE_TEST, composition: { regles: {}, coeur: '5e' as const } });
@@ -229,6 +230,10 @@ export const ditParLAppel = (p: Pick<Partie, 'etat'>, r: ResultatDeLAppel): { jo
  *  sa longueur ne les compte pas. */
 export const journalDepuis = (s: Pick<Jeu, 'journal' | 'lignesAuJournal'>, rang: number): EntreeDuJournal[] =>
   s.journal.slice(Math.max(s.journal.length - (s.lignesAuJournal - rang), 0));
+
+/** Les rations reçues à ce journal : un fait de possession par receveur, son id et son nombre. */
+export const rationsRecues = (journal: readonly EntreeDuJournal[]): [string, number][] => faitsDe(journal).flatMap((f): [string, number][] =>
+  (f.genre === 'possession' && f.valeur > 0 && 'trapping' in f.objet && f.objet.trapping === 'ration' ? [[f.cible, f.valeur]] : []));
 
 /** Ce que dit le geste `geste` joué sur le banc : les entrées qu'il ajoute au journal, et le refus qu'il dit à l'écran
  *  (`refuserGeste`), `null` s'il n'en dit aucun. */

@@ -25,6 +25,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, porteurDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import type { IdDeCompagnie } from './designations';
+import type { PosteARecruter } from './besoinsDeCompagnie';
 import { affichesLues } from './compagnieRejointe';
 import type { Jeu } from './etat';
 import { lieuEnVue } from './lieuEnVue';
@@ -56,11 +57,11 @@ const CARTE: WorldMap = { ...carte(), places: carte().places.map((p) => (p.id ==
 
 /** Le premier poste de la première route qu'un métier tient. */
 const posteDeFixture = (cat: Catalogue): ActivityDef => garanti(activitesDeVoyage([profilDeVoyageDeLaRoute(CARTE, CARTE.routes[0].id, cat)], cat)
-  .find((d) => gagesOffertsAuPoste(d.id, cat).length > 0), 'poste', 'poste à métier');
+  .find((d) => gagesOffertsAuPoste({ activite: d.id }, cat).length > 0), 'poste', 'poste à métier');
 
 describe('au lieu et par l’affiche', () => {
   let banc: Banc;
-  let poste: ActivityDef['id'];
+  let poste: PosteARecruter;
   let qui: IdDeCompagnie;
   let semaine: number;
   const s = () => banc.getState();
@@ -68,7 +69,7 @@ describe('au lieu et par l’affiche', () => {
   beforeEach(() => {
     banc = ouvrirLeBanc();
     banc.setState({ worldMap: CARTE });
-    poste = posteDeFixture(s().catalogue).id;
+    poste = { activite: posteDeFixture(s().catalogue).id };
     semaine = joursParSemaine(s().catalogue);
     s().creerLaCompagnie('Voyageurs');
     qui = s().compagnies[s().compagnies.length - 1].id;
@@ -138,14 +139,14 @@ describe('le groupe lit l’affiche d’une compagnie qui recrute', () => {
   /** Le groupe `g1` et les Voyageurs, qui affichent à l'auberge du lieu A pour un poste à Compétence avancée ; ils se
    *  tiennent au lieu `ou`. */
   function lecture(ou: IdDeLieu) {
-    const banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
+    const banc = ouvrirLeBanc();
     const s = () => banc.getState();
     banc.setState({ worldMap: CARTE });
     s().recruterLeHeros(engage('g1'));
     const def = garanti(activitesDeVoyage([profilDeVoyageDeLaRoute(CARTE, CARTE.routes[0].id, s().catalogue)], s().catalogue)
-      .find((d) => gagesOffertsAuPoste(d.id, s().catalogue).length > 0 && travelActivitySpec(s().party[0], d, {}, s().catalogue)?.refus), 'poste', 'poste à Compétence avancée');
-    const poste = def.id;
-    const gages = 10 * garanti(gagesOffertsAuPoste(poste, s().catalogue).pop(), poste, 'gages du poste');
+      .find((d) => gagesOffertsAuPoste({ activite: d.id }, s().catalogue).length > 0 && travelActivitySpec(s().party[0], d, {}, s().catalogue)?.refus), 'poste', 'poste à Compétence avancée');
+    const poste = { activite: def.id };
+    const gages = 10 * garanti(gagesOffertsAuPoste(poste, s().catalogue).pop(), def.id, 'gages du poste');
     s().creerLaCompagnie('Voyageurs');
     const voyageurs = s().compagnies[s().compagnies.length - 1].id;
     s().recruterLeHeros(engage('v1'), voyageurs);
@@ -155,7 +156,7 @@ describe('le groupe lit l’affiche d’une compagnie qui recrute', () => {
     poserLAffiche(banc.setState, { compagnie: voyageurs, lieu: A, poste, vers: C, gages });
     banc.setState({ lieuOuvert: true });
     const affiche = () => affichesLues(s())[0];
-    return { banc, s, voyageurs, gages, affiche, tenir: () => banc.setState((x: Jeu) => ({ party: x.party.map((h) => ({ ...h, skills: [...h.skills, ...(def.tests ?? []).flatMap((o) => ('skill' in o && o.skill ? [{ ...o.skill, characteristic: 'Int' as const, advances: 10 }] : []))] })) }) as never) };
+    return { banc, s, voyageurs, gages, affiche, tenir: () => banc.setState((x: Jeu) => ({ party: x.party.map((h) => ({ ...h, skills: [...h.skills, ...(def.tests ?? []).flatMap((o) => ('skill' in o && o.skill ? [{ ...o.skill, characteristic: 'intelligence' as const, advances: 10 }] : []))] })) }) as never) };
   }
 
   it('au mur de l’auberge, avec sa raison quand personne ne tient le poste ou que la compagnie est ailleurs', () => {
@@ -189,7 +190,7 @@ describe('la compagnie de l’IA à qui manque un poste de son profil', () => {
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
   /** Le tour d'une compagnie riche dont le profil veut le poste à la valeur `valeur`, sous la graine `graine`. */
-  function jouer(valeur: number, graine: number, tours: number): { s: Jeu; id: IdDeCompagnie; poste: ActivityDef['id'] } {
+  function jouer(valeur: number, graine: number, tours: number): { s: Jeu; id: IdDeCompagnie; poste: PosteARecruter } {
     const poste = posteDeFixture(catalogueDuBanc()).id;
     const voyageurs = { ...CONQUERANTS, ordres: { buts: { conquerir: 1 }, portee: 10, postes: [{ poste, valeur }] } };
     const o = ouvrirLeLancement({ ...ENTREES, graine } as unknown as typeof ENTREES, { ...JEU_D_UN_JOUR, profilsDeCompagnie: { conquerants: CONQUERANTS, voyageurs } } as JeuOuvert,
@@ -198,7 +199,7 @@ describe('la compagnie de l’IA à qui manque un poste de son profil', () => {
       const id = poserSous(o, 'Voyageurs', ['v1'], A, GUILDE, 'voyageurs');
       o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 'v1', ops: [{ op: 'money', montant: { brass: 24_000 } } as GameOp] } } });
       for (let i = 0; i < tours; i++) resoudreLeTour(o);
-      return { s: o.partie.etat(), id, poste };
+      return { s: o.partie.etat(), id, poste: { activite: poste } };
     } finally { o.partie.fermer(); }
   }
 
