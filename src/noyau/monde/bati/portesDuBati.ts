@@ -226,6 +226,14 @@ function choisirLesGonds(portes: PorteDuBati[]) {
   }
 }
 
+/** Les emprises dont l'entrée est tracée : une porte à leur façade, à celle d'une emprise du même bâtiment, ou son ascenseur. */
+function emprisesAuxEntreesTracees({ emprises = [], batiments = [] }: Scene) {
+  const tracees = new Set(emprises.filter((e) => e.ajouts?.some((a) => a.cote !== undefined && (a.type === 'porteDeFacade' || a.type === 'portail'))).map((e) => e.id));
+  for (const b of batiments)
+    if (b.emprises.some((id) => tracees.has(id)) || b.passages?.some((p) => p.type === 'baie' && p.ascenseur)) for (const id of b.emprises) tracees.add(id);
+  return tracees;
+}
+
 /** Les huisseries relevées, complétées d'un accès sur rue ou, pour une maison enclavée, d'une communication mitoyenne. */
 export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decors: DecorsDuBati['auSol']): PorteDuBati[] {
   const emprises = emprisesDuBati({ ...scene, emprises: scene.emprises?.filter((e) => e.batisseur?.type === 'maisonMarchande') });
@@ -240,8 +248,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
   const releves = new Set<PieceDeBati['seuil']>();
   const vantaux = new Map<PieceDeBati['seuil'], PieceDeBati[]>();
   const ornements: PieceDeBati[] = [];
-  const entreesTracees = new Set(scene.emprises!.filter((e) => e.ajouts?.some((a) =>
-    a.cote !== undefined && (a.type === 'porteDeFacade' || a.type === 'portail'))).map((e) => e.id));
+  const entreesTracees = emprisesAuxEntreesTracees(scene);
   for (const piece of pieces) {
     if (piece.cote === null) continue;
     if (piece.ornement) ornements.push(piece);
@@ -279,7 +286,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
   for (const e of scene.emprises!) {
     const cotes = pans.get(e.id);
     if (!cotes) continue;
-    if (!cotes.some(({ portes }) => portes.some((p) => surRue(p) && degage(cotes, p)))) {
+    if (!entreesTracees.has(e.id) && !cotes.some(({ portes }) => portes.some((p) => surRue(p) && degage(cotes, p)))) {
       const ajout = cotes.filter((pan) => pan.longueur >= 1.5 && !e.cotesAveugles?.includes(pan.milieu.cote)
         && !voisins(pan).length && surRue(pan.milieu) && degage(cotes, pan.milieu)
         && pan.portes.every((p) => Math.hypot(p.x - pan.milieu.x, p.z - pan.milieu.z) > (p.largeur + pan.milieu.largeur) / 2 + 0.2))

@@ -1,5 +1,6 @@
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import {
+  carreDeLaDistanceAuSegment,
   dansLeContour,
   enveloppeConvexe,
   seCoupent,
@@ -14,7 +15,8 @@ import { boutsDeVolee, type PlanDuBatiment } from '../batiment/plan';
 import { accesAuxVolees } from '../batiment/volees';
 import { contourDuFoyer, type DedansDeMaison, dimensionsDeGaine, implantationCheminee, passageDuConduit, type FoyerDuBati } from './implantationCheminee';
 import type { PorteDuBati } from './portesDuBati';
-import type { Plan } from './lot';
+import type { MaisonMarchande } from './comble';
+import { appareilDe, couleur, type Plan } from './lot';
 import { croisements, type Souche } from './toiture';
 
 type Point = { x: number; y: number };
@@ -122,14 +124,11 @@ function trajet(s: Souche, f: FoyerDuBati, redresser = false) {
   return { f, s, conduits, sections, gaine, hotte, depart, pas: ecart / n, rapport: ecart / (s.low - depart) };
 }
 
-function raccorder(a: AtelierDeBati, { f, s, sections, gaine, hotte, depart, pas }: ReturnType<typeof trajet>) {
-  const { emprise, x, z, largeur, profondeur } = f;
-  a.rattacher(emprise, null, 'masse');
-  const linteau = hotte * 0.64, aBatir = f.departM === undefined;
-  if (aBatir) atre(a, f, linteau);
+/** Maçonne au repère du foyer (`x`, `z`) une gaine à quatre pans, de `pied` à `tete` ; rend la longueur du conduit à sa tête. */
+function macon(a: AtelierDeBati, x: number, z: number) {
   a.base(x, z);
   const point = (p: Point, y: number): PointDeBati => [p.x - x, y, p.y - z];
-  function maconner(bas: number, pied: Point[], haut: number, tete: Point[], mat: string, teinte: number, trajet = 0, origine = 0) {
+  return (bas: number, pied: Point[], haut: number, tete: Point[], mat: string, teinte: number, trajet = 0, origine = 0) => {
     const longueurPan = Math.hypot(haut - bas, trajet);
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
@@ -140,7 +139,39 @@ function raccorder(a: AtelierDeBati, { f, s, sections, gaine, hotte, depart, pas
         [[0, v], [longueur / 1.63, v], [large / 1.63, v2], [0, v2]]);
     }
     return origine + longueurPan;
-  }
+  };
+}
+
+/** Du centre d'un foyer au mur de pierre qui prend sa fumée, au plus. */
+const PORTEE_DE_LA_HOTTE_M = 2;
+/** Le mur d'une forteresse, de sa rive à son parement intérieur. */
+const PAREMENT_M = 0.45;
+
+/** La hotte d'un foyer adossé au mur d'une forteresse : la gaine monte dans l'épaisseur du mur et s'ouvre dehors sous un larmier. */
+function hotteAuMur(a: AtelierDeBati, plan: Emprise3, f: FoyerDuBati, { story, pierre }: MaisonMarchande): Conduit[] {
+  const bas = f.departM!, niveau = Math.floor(bas / story), etage = planAuNiveau(plan, niveau);
+  const mur = etage.anneau.map(([x, y]) => ({ x, y })), ici = { x: f.x, y: f.z };
+  if (niveau < 0 || !dansLeContour(ici, mur)) return [];
+  const cotes = mur.map((p, i) => carreDeLaDistanceAuSegment(ici, p, mur[(i + 1) % mur.length]));
+  const cote = cotes.indexOf(Math.min(...cotes)), d = Math.sqrt(cotes[cote]);
+  if (d > PORTEE_DE_LA_HOTTE_M) return [];
+  const [nx, , nz] = normaleDehors(etage, cote), g = dimensionsDeGaine(f), pied = contourDuFoyer(f.x, f.z, f.a, g.largeur, g.profondeur);
+  const recul = Math.max(0, d - PAREMENT_M), tete = pied.map((p) => ({ x: p.x + nx * recul, y: p.y + nz * recul }));
+  const haut = Math.min(bas + 1.3, (niveau + 1) * story - 0.35);
+  a.rattacher(f.emprise, null, 'masse');
+  macon(a, f.x, f.z)(bas, pied, haut, tete, 'fieldstone', 0x998874);
+  a.base(f.x + nx * d, f.z + nz * d, Math.atan2(nx, nz));
+  a.box(0, haut + 0.3, 0.12, 0.8, 0.12, 0.3, 'ashlar', couleur(pierre));
+  a.panel('flat', 0x16130f, 0, haut - 0.12, 0.03, 0.22, 0.36, 1, 1);
+  return [{ emprise: f.emprise, contour: enveloppeConvexe([...pied, ...tete]), bas, haut }];
+}
+
+function raccorder(a: AtelierDeBati, { f, s, sections, gaine, hotte, depart, pas }: ReturnType<typeof trajet>) {
+  const { emprise, x, z, largeur, profondeur } = f;
+  a.rattacher(emprise, null, 'masse');
+  const linteau = hotte * 0.64, aBatir = f.departM === undefined;
+  if (aBatir) atre(a, f, linteau);
+  const maconner = macon(a, x, z);
   if (aBatir) maconner(linteau, contourDuFoyer(x, z, f.a, largeur * 0.88, profondeur * 0.8), hotte, gaine, 'fieldstone', 0x998874);
   maconner(hotte, gaine, depart, gaine, 'brick', 0x995f4d);
   let origine = 0;
@@ -217,7 +248,7 @@ function redresserConduit(initial: ReturnType<typeof trajet>, plan: Emprise3,
 export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: Souche[], pieces: PieceDeBati[],
   portes: readonly PorteDuBati[], escaliers: readonly EscalierDuBati[], interieurs: readonly PlanDuBatiment[]) {
   const conduits: Conduit[] = [], cheminees: { emprise: string; bouche: PointDeBati }[] = [];
-  if (!souches.length) return { conduits, cheminees };
+  if (!souches.length && !decors.foyers.length) return { conduits, cheminees };
   const plans = emprisesDuBati(scene), atelier = atelierDeBati();
   const fenetres = releverLesVitres(pieces, plans);
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 }, m = sceneMetresPerTile(scene);
@@ -277,6 +308,11 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
     }
     pieces.push(...assemblage.pieces);
     cheminees.push({ emprise: id, bouche: assemblage.fumee });
+  }
+  for (const { id, batisseur } of scene.emprises ?? []) {
+    if (batisseur?.type !== 'maisonMarchande' || appareilDe(batisseur.genre) !== 'stone' || reliees.has(id)) continue;
+    const plan = plans.get(id)!;
+    for (const { contour, departM } of foyers) conduits.push(...hotteAuMur(atelier, plan, foyerDeDecor(id, contour, departM), batisseur));
   }
   for (const p of atelier.pieces) pieces.push(p);
   return { conduits, cheminees };

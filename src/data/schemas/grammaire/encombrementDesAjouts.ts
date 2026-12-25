@@ -11,7 +11,7 @@ const DORMANTS: Readonly<Record<ModeleDePorte, { cote: number; dessus: number }>
   panneaux: { cote: 0.44, dessus: 1.11 }, cloutee: { cote: 0.37, dessus: 0.4 }, naine: { cote: 0.4, dessus: 0.42 }, fortune: { cote: 0.25, dessus: 0.19 },
 };
 /** Les appliques qui couvrent ce qu'elles usent ou condamnent, et celles qui se dressent devant le mur. */
-const APPLIQUES_SANS_PLACE: ReadonlySet<ModeleDApplique> = new Set(['barreaux', 'planches', 'vitreBrisee', 'lierre', 'breche', 'fissure', 'colonne']);
+const APPLIQUES_SANS_PLACE: ReadonlySet<ModeleDApplique> = new Set(['barreaux', 'planches', 'vitreBrisee', 'lierre', 'breche', 'fissure', 'colonne', 'arcade', 'ailes', 'voile', 'corne']);
 
 /** L'encombrement d'une porte sur son mur, dormant compris : sa demi-largeur et son sommet (m). */
 export const encombrementDePorte = ({ modele, largeur, hauteur }: { modele: ModeleDePorte; largeur: number; hauteur: number }) =>

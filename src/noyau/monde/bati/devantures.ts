@@ -281,7 +281,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       else if (ajout.type === 'porteDeFacade') detail.porteDeFacade(ajout.modele, porteAPoser(ajout));
       else if (ajout.type === 'portail') poserPortail(atelier, ajout, h);
       else if (ajout.type === 'mascaron') poserMascaron(atelier, ajout);
-      else if (ajout.type === 'applique') appliques.applique(ajout.modele, { ...ajout, pierre: couleur(maison.pierre) });
+      else if (ajout.type === 'applique') appliques.applique(ajout.modele, { ...ajout, pierre: couleur(maison.pierre), toit: couleur(maison.couleurDuToit) });
       else if (ajout.type === 'etai') appliques.etai(ajout);
       else if (ajout.type === 'cabane') appliques.cabane(ajout);
       else if (ajout.type === 'traverse') appliques.traverse(ajout);
@@ -417,7 +417,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
         for (const { anneau, bas, haut } of niveaux) poser(placer(anneau), (bas + haut) / 2, haut - bas);
       };
       if (militaire || type === 'villas' || type === 'dawi') {
-        const villa = type === 'villas', dwarf = type === 'dawi', tint = villa ? 0xebd4b0 : dwarf ? 0x888684 : 0x9d958c;
+        const villa = type === 'villas', dwarf = type === 'dawi', tint = villa ? 0xebd4b0 : dwarf ? 0x888684 : couleur(maison.pierre);
         const [appareil, moulure] = villa ? ['ashlar', 'ashlar'] : ['stone', 'brick'];
         box(0, 0.27, 0, longueur(0) + 0.13, 0.53, 0.42, appareil, tint);
         box(0, h - 0.19, 0.0225, longueur(floors - 1) + 0.32, 0.37, 0.525, moulure, tint);

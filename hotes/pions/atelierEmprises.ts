@@ -245,7 +245,7 @@ function planTourelle({ x, y }: Point, rayon: number, coiffe: TourelleDeToit['co
 export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAtelier): void {
   const {
     axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, couperEmprise, creerEmprise, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, modifierContour, modifierTourelle,
-    MODELES_DE_PORTAIL, MODELES_DE_PORTE, segmentsDeToit, enMonument, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
+    MODELES_DE_PORTAIL, MODELES_DE_PORTE, segmentsDeToit, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
   } = options.trace;
   const { repere, fond } = options;
   const { fortifications } = fond;
@@ -453,7 +453,6 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         </div>
         <div class="ae-ligne" data-pente-egale><button data-egale-pignon title="Tous les pans à la même pente, deux pignons au bout.">Pignons égaux</button><button data-egale-croupes title="Tous les pans à la même pente, un par mur.">Croupes égales</button></div>
         <button data-auto>Toit automatique</button>
-        <button data-monument title="Un monument se compose de volumes : corps, tours, grands toits, arcades, galeries. Ils se règlent dans les valeurs de l’emprise.">Changer en monument</button>
         <details data-avance><summary>Pans libres</summary>
           ${outil('pans', 'Tracer les pans')}
           <div data-hauteurs class="ae-ligne">
@@ -1137,7 +1136,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     }
     const perimetre = e?.contour.reduce((s, p, i, mur) => s + distance(p, mur[(i + 1) % mur.length]) * repere.metresPerTile, 0);
     const description = cloture ? `${cloture.nature} · hauteur ${cloture.h.toLocaleString('fr-FR')} m`
-      : e?.batisseur?.type === 'monument' ? `${e.batisseur.volumes.length} volumes` : `${e?.contour.length} murs`;
+      : `${e?.contour.length} murs`;
     chercher('[data-mesures]').textContent = e ? `${description} · ${perimetre?.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} m de périmètre` : 'Aucune emprise sélectionnée';
     for (const b of cadre.querySelectorAll<HTMLButtonElement>('[data-outil]')) {
       b.setAttribute('aria-pressed', String(mode === b.dataset.outil));
@@ -1174,8 +1173,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     bouton('fermer').textContent = mode === 'pans' ? 'Fermer le pan' : mode === 'volee' ? 'Terminer l’escalier' : mode === 'vide' ? 'Fermer le trou' : mode === 'piece' ? 'Fermer la pièce' : estDuTerrain(mode) ? `Fermer ${volets[mode].nom}` : 'Fermer les murs';
     bouton('stop').disabled = mode === 'choisir' && !prise;
     bouton('diagonale').disabled = mode === 'caler' || !!prise;
-    chercher('[data-pente-egale]').hidden = bouton('monument').hidden = !maison;
-    for (const b of ['egale-pignon', 'egale-croupes', 'monument']) bouton(b).disabled = figee;
+    chercher('[data-pente-egale]').hidden = !maison;
+    for (const b of ['egale-pignon', 'egale-croupes']) bouton(b).disabled = figee;
     bouton('auto').hidden = !(e?.batisseur?.type === 'maisonMarchande' && e.batisseur.toit);
     bouton('rectangle').hidden = mode !== 'murs' || points.length < 3;
     bouton('rectangle').textContent = points.length === 3 ? 'Compléter le 4ᵉ angle · B' : 'Fermer à angle droit · B';
@@ -2087,7 +2086,6 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     remplacer({ ...e, batisseur });
   });
   for (const forme of ['pignon', 'croupes'] as const) clic('egale-' + forme, () => { if (accord()) remplacer(toitAPenteEgale(selection()!, repere, forme)); });
-  clic('monument', () => { if (accord()) remplacer(enMonument(selection()!)); });
   clic('auto', () => { if (accord()) remplacer(toitAutomatique(selection()!)); });
   clic('oublier', () => { reference = undefined; menu(); });
   clic('diagonale', () => {

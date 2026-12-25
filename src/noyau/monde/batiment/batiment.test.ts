@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { aireOrientee } from '../../../geometry/contour';
 import { battantsOuverts } from '../bati/charniere';
+import { arretsDeLAscenseur } from './ascenseur';
 import { portesDuDedans } from './batir';
 import { espaceLibre } from './espaceLibre';
 import { type CorpsDuNiveau, HAUTEUR_DE_TETE_M, planDuBatiment, tronconsDeVolee, type PlanDuBatiment } from './plan';
@@ -206,6 +207,29 @@ describe('signalementsDuBatiment', () => {
       'Le local « Vide » n’a aucune pièce.',
       'Au niveau 1, 20,0 mètres carrés de sol ne sont à aucune pièce.',
     ]);
+  });
+});
+
+describe('ascenseur', () => {
+  const MONTE = { type: 'baie', id: 'ascenseur', niveau: 1, x: 3, z: 8, largeurM: 1.6, hauteurM: 2.4, ascenseur: true } as const;
+
+  it('monte de la rue au plancher de son passage, hors du mur', () => {
+    const [ascenseur, ...autres] = batir(avec({ passages: [...MAISON.passages!, MONTE] })).ascenseurs;
+    expect(autres).toEqual([]);
+    expect(ascenseur).toMatchObject({ passage: 'essai|ascenseur', haut: 3, largeur: 1.6, dehors: { x: 0, y: 1 } });
+    const [bas, haut] = arretsDeLAscenseur(ascenseur);
+    expect([bas.solM, haut.solM]).toEqual([0, 3]);
+    expect([bas.attente.y > 8, haut.attente.y < 8, bas.cabine]).toEqual([true, true, haut.cabine]);
+  });
+
+  it('refuse un passage qui ne donne pas sur la rue', () => {
+    expect(() => batir(avec({ passages: [{ ...MONTE, niveau: 0, x: 5, z: 4 }] }))).toThrow('n’est pas sur une façade libre');
+  });
+
+  it('fait atteindre par le haut une maison sans porte de rue', () => {
+    const atteintes = (passages: Batiment['passages']) => [...atteindre(batir(avec({ passages }), undefined, [])).pieces].sort();
+    expect(atteintes(MAISON.passages)).toEqual([]);
+    expect(atteintes([...MAISON.passages!, MONTE])).toEqual(['boutique', 'chambre', 'salle']);
   });
 });
 

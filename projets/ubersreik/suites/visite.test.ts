@@ -150,6 +150,12 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     expect(v.marcher()).toBe(true);
   });
 
+  it('l’habitant posté à l’étage se tient sur son plancher, au-dessus de la rue', async () => {
+    const v = await val(habitant({ x: -16, z: 137.5, lacet: 0, poste: true, solM: 3.4 }), 'place');
+    await installer(v);
+    expect(v.immersion.scene.getObjectByName('habitant')!.position.y).toBeCloseTo(3.4, 1);
+  });
+
   it('l’habitant qui s’installe après l’arrivée laisse sa place au visiteur', async () => {
     // Sans visiteur, le premier arrêt libre autour de cette étape est à 1,9 m, au cap 0,43 rad.
     const etape = { x: PLACE.x - 1.9 * Math.sin(0.43), z: PLACE.z + 1.9 * Math.cos(0.43) };

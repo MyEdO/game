@@ -36,7 +36,7 @@ function rivesMaconnees(a: AtelierDeBati, fleuve: NonNullable<Scene['fleuve']>) 
     a.rattacher(`fleuve-${i}`, null, 'masse');
     for (const [p, q] of [[{ x: est.x, y: est.nord }, { x: ouest.x, y: ouest.nord }], [{ x: ouest.x, y: ouest.sud }, { x: est.x, y: est.sud }]]) {
       const l = parement(a, p, q, sol);
-      a.box(l / 2, sol - 0.15, 0.13, l, 0.3, 0.44, 'stone', 0xbdb3a3, 2);
+      a.box(l / 2, sol - 0.15, 0.13, l, 0.3, 0.44, 'stone', 0x8d8474, 2);
     }
   });
 }
@@ -192,6 +192,53 @@ function platelage(a: AtelierDeBati, t: Ponton, tablier: number, tour?: Point[])
   return { contour: tour, hauteur: tablier };
 }
 
+const HAUTEUR_D_ABRI_M = 2.6, ENTRE_POTEAUX_M = 3.2;
+/** La coupe du toit d'un abri, d'un égout à l'autre : place en travers (en demi-largeurs), hauteur au-dessus des sablières (en largeurs). */
+const TOIT_D_ABRI = [[-1.32, -0.09], [-0.72, 0.09], [0, 0.4], [0.72, 0.09], [1.32, -0.09]] as const;
+
+/** L'abri d'un ponton droit, sur `longueur` mètres depuis son bout libre : poteaux, sablières, liens, un toit à deux versants
+ *  cintrés dont le faîte s'affaisse. */
+function abri(a: AtelierDeBati, { passerelle: [pied, bout], largeurM }: Ponton, longueur: number, tablier: number) {
+  const portee = Math.hypot(bout.x - pied.x, bout.z - pied.z), d = { x: (bout.x - pied.x) / portee, y: (bout.z - pied.z) / portee };
+  a.base(bout.x, bout.z);
+  /** À `recul` du bout libre, `cote` en demi-largeurs, `h` au-dessus du tablier. */
+  const p = (recul: number, cote: number, h: number): PointDeBati =>
+    [d.y * cote * largeurM / 2 - d.x * recul, tablier + h, -d.x * cote * largeurM / 2 - d.y * recul];
+  const travees = Math.max(1, Math.ceil(longueur / ENTRE_POTEAUX_M)), [debut, fin] = [0.35, longueur - 0.2], pas = (fin - debut) / travees;
+  for (let i = 0; i <= travees; i++) {
+    const recul = debut + i * pas;
+    for (const cote of [-0.8, 0.8]) {
+      a.rod(p(recul, cote, 0), p(recul, cote, HAUTEUR_D_ABRI_M), 0.17, 0.17, 0x55371f, 'oak');
+      for (const sens of i === 0 ? [1] : i === travees ? [-1] : [-1, 1])
+        a.rod(p(recul, cote, HAUTEUR_D_ABRI_M - 0.75), p(recul + sens * 0.7, cote, HAUTEUR_D_ABRI_M - 0.05), 0.1, 0.1, 0x654128, 'oak');
+    }
+    a.rod(p(recul, -0.95, HAUTEUR_D_ABRI_M), p(recul, 0.95, HAUTEUR_D_ABRI_M), 0.15, 0.17, 0x704729, 'oak');
+    a.rod(p(recul, 0, HAUTEUR_D_ABRI_M), p(recul, 0, HAUTEUR_D_ABRI_M + 0.36 * largeurM), 0.13, 0.13, 0x654128, 'oak');
+  }
+  for (const cote of [-0.8, 0.8]) a.rod(p(debut - 0.4, cote, HAUTEUR_D_ABRI_M + 0.1), p(fin + 0.4, cote, HAUTEUR_D_ABRI_M + 0.1), 0.16, 0.16, 0x593720, 'oak');
+  const pans = travees * 2, long = fin - debut + 1.1;
+  const arete = (i: number, [cote, h]: readonly [number, number], dessous = 0) => {
+    const t = i / pans;
+    return p(debut - 0.55 + long * t, cote, HAUTEUR_D_ABRI_M + 0.2 + h * largeurM * (1 - 0.22 * Math.sin(Math.PI * t)) - dessous);
+  };
+  TOIT_D_ABRI.slice(1).forEach((haut, k) => {
+    const bas = TOIT_D_ABRI[k], rampant = Math.hypot(haut[0] - bas[0], 2 * (haut[1] - bas[1])) * largeurM / 2;
+    for (let i = 0; i < pans; i++) {
+      const pan = [arete(i, bas), arete(i, haut), arete(i + 1, haut), arete(i + 1, bas)];
+      const envers = [arete(i, bas, 0.07), arete(i + 1, bas, 0.07), arete(i + 1, haut, 0.07), arete(i, haut, 0.07)];
+      a.face('roof', [0x5d5a52, 0x646057, 0x57544c][(i + k) % 3], pan, rampant / 3, long / pans / 3);
+      a.face('worn', bois[(i + k) % bois.length], envers, long / pans / 2, rampant / 2);
+    }
+    for (const [i, u, v] of [[0, haut, bas], [pans, bas, haut]] as const)
+      a.face('oak', 0x70472e, [arete(i, u), arete(i, v), arete(i, v, 0.16), arete(i, u, 0.16)], rampant, 0.16);
+  });
+  for (const [cote, sens] of [[TOIT_D_ABRI[0], 0], [TOIT_D_ABRI[TOIT_D_ABRI.length - 1], 1]] as const)
+    for (let i = 0; i < pans; i++) {
+      const [u, v] = sens ? [i + 1, i] : [i, i + 1];
+      a.face('oak', 0x70472e, [arete(u, cote), arete(v, cote), arete(v, cote, 0.07), arete(u, cote, 0.07)], long / pans, 0.07);
+    }
+}
+
 export function poserOuvragesFluviaux(atelier: AtelierDeBati, scene: Scene, ronde: PlanDeRonde) {
   const sols: SolFluvial[] = [], pleins: (ReturnType<typeof batirLePont>['pleins'][number] & { emprise: string })[] = [];
   const rives = toursDeRive(scene);
@@ -213,6 +260,7 @@ export function poserOuvragesFluviaux(atelier: AtelierDeBati, scene: Scene, rond
     }
     atelier.rattacher(ponton.id, null, 'masse');
     sols.push(platelage(atelier, ponton, ponton.hauteurM ?? 0));
+    if (ponton.abriM) abri(atelier, ponton, ponton.abriM, ponton.hauteurM ?? 0);
   }
   for (const quai of scene.quais ?? []) sols.push({ contour: quaiDePierre(atelier, quai), hauteur: 0 });
   if (scene.fleuve) rivesMaconnees(atelier, scene.fleuve);

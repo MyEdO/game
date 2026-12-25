@@ -47,8 +47,10 @@ export interface PlancherDuPlan {
   pieces: { id: string; contour: Point[] }[];
   parois: Paroi[];
 }
+/** L'ascenseur qui dessert de la rue un passage de façade : le `seuil` de ce passage au nu du mur, la cote `haut` de son plancher, et `dehors`, le sens (unitaire) de la rue. */
+export interface AscenseurDuPlan { passage: string; seuil: Point; dehors: Point; haut: number; largeur: number }
 /** Le plan d'un bâtiment ; `matiere`, celle de ses cloisons, habille aussi le dedans de ses façades et, de pierre, ses sols. */
-export interface PlanDuBatiment { id: string; matiere: Cloison['matiere']; planchers: PlancherDuPlan[]; volees: VoleeDuPlan[] }
+export interface PlanDuBatiment { id: string; matiere: Cloison['matiere']; planchers: PlancherDuPlan[]; volees: VoleeDuPlan[]; ascenseurs: AscenseurDuPlan[] }
 /** Le niveau d'une emprise du bâtiment, sa première d'abord : sa façade et ses cotes. */
 export type CorpsDuNiveau = Pick<PlancherDuPlan, 'niveau' | 'sol' | 'plafond' | 'contour' | 'comble' | 'tourelles'> & { emprise: string };
 /** Un balcon : son emprise, son étage, sa dalle, et sa baie posée sur la façade. */
@@ -328,6 +330,7 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
 
   for (const { id, emprise, niveau, baie, largeurM, hauteurM } of balcons)
     percer(planchers.filter((c) => c.emprise === emprise && c.niveau === niveau).flatMap((c) => c.parois).filter((m) => m.nature === 'facade'), baie, { passage: id, bas: 0, haut: hauteurM, balcon: true }, largeurM);
+  const ascenseurs: AscenseurDuPlan[] = [];
   for (const p of b.passages ?? []) {
     if (p.type === 'volee') continue;
     const murs = planchers.filter((c) => c.niveau === p.niveau).flatMap((c) => c.parois).filter((m) => m.nature !== 'gardeCorps');
@@ -338,6 +341,11 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
       const { debut, fin } = baies[baies.length - 1];
       if (debut < -TOLERANCE_M || fin > distance(a, q) + TOLERANCE_M) return refuser(b.id, `le passage « ${p.id} » déborde de son mur.`);
     }
+    if (!p.ascenseur) continue;
+    if (percees.length !== 1 || percees[0].nature !== 'facade') return refuser(b.id, `le passage « ${p.id} » n’est pas sur une façade libre, où un ascenseur monte de la rue.`);
+    const [{ a, b: q, epaisseur, bas }] = percees, u = direction(a, q), axe = entrePoints(a, q, surLaParoi(percees[0], { x: p.x, y: p.z }).le / distance(a, q));
+    const sens = dansUn({ x: axe.x + epaisseur * -u.y, y: axe.y + epaisseur * u.x }, planchers.filter((c) => c.niveau === p.niveau).map((c) => c.contour)) ? -1 : 1, dehors = { x: -u.y * sens, y: u.x * sens };
+    ascenseurs.push({ passage: `${b.id}|${p.id}`, dehors, haut: bas, largeur: p.largeurM, seuil: { x: axe.x + (dehors.x * epaisseur) / 2, y: axe.y + (dehors.y * epaisseur) / 2 } });
   }
-  return { id: b.id, matiere: parDefaut.matiere, planchers, volees };
+  return { id: b.id, matiere: parDefaut.matiere, planchers, volees, ascenseurs };
 }

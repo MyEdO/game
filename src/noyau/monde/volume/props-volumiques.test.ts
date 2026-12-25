@@ -277,6 +277,11 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     // #7264 — la Marktplatz d'Ubersreik : étals de 3,90 × 2,30 m et de 3,62 m de côté, tentes de 5,40 × 4 m, souche de 4,10 m, socle de 5,40 × 4,40 m.
     ...tableTotale(['etal-de-primeurs', 'etal-de-drapier', 'etal-de-charcutier', 'etal-de-potier', 'etal-pavillon'], () => ({ ns: [2, 2], eo: [2, 2] })),
     'grande-tente-de-marche': { ns: [3, 2], eo: [2, 3] },
+    // #7264 — les quais du Teufel, à Ubersreik : pieux de 1,70 m, garde-corps de 4,20 m, épave de 6,60 × 2,50 m, tour de 8,60 m.
+    'pieux-d-amarrage': { ns: [1, 1], eo: [1, 1] },
+    'garde-corps-a-chaines': { ns: [3, 1], eo: [1, 3] },
+    'epave-engloutie': { ns: [4, 2], eo: [2, 4] },
+    'tour-en-ruine': { ns: [5, 5], eo: [5, 5] },
     // #7264 — le chapiteau du marché aux bestiaux et ses haubans.
     'chapiteau-de-marche': { ns: [11, 11], eo: [11, 11] },
     'souche-geante': { ns: [3, 3], eo: [3, 3] },

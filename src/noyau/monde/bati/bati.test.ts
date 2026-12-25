@@ -192,8 +192,31 @@ describe('poserLesCheminees', () => {
     expect(Math.min(...conduits.map((c) => c.bas))).toBeCloseTo(3 + 2.8, 6);
   });
 
+  it('prend dans le mur d’une forteresse la fumée du foyer qui s’y adosse, à chaque étage', () => {
+    const donjon = maison('donjon', rectangle(10, 10, 22, 22));
+    if (donjon.batisseur?.type === 'maisonMarchande') Object.assign(donjon.batisseur, { genre: 'bastion', floors: 3, story: 5, h: 15 });
+    const { conduits, cheminees } = batir(40, [donjon], [four('au-mur', 13, 11.4), four('au-milieu', 16, 16), { ...four('au-second', 13, 11.4), z: 2 }]);
+    expect(conduits.map((c) => c.bas).sort((a, b) => a - b)).toEqual([2.8, 12.8]);
+    for (const { haut, bas, contour } of conduits) {
+      expect(haut).toBeLessThan(5 * Math.ceil(bas / 5));
+      expect(Math.min(...contour.map((p) => p.y))).toBeGreaterThan(10);
+    }
+    expect(cheminees).toEqual([]);
+  });
+
   it('bâtit un âtre au pied de la cheminée d’une maison sans foyer', () => {
     expect(Math.min(...batir(30, [aCheminee()]).conduits.map((c) => c.bas))).toBe(0);
+  });
+});
+
+describe('les entrées d’un bâtiment', () => {
+  const corps = () => maison('corps', rectangle(10, 10, 20, 18), [{ type: 'porteDeFacade', modele: 'cloutee', cote: 2, x: 0, z: 0.1, largeur: 1.2, hauteur: 2.2, couleur: '#8a7358', teinte: '#5a3f29' }]);
+  const essai = (batiments?: Secteur['batiments']) =>
+    batir(40, [corps(), maison('tour', rectangle(20, 10, 26, 16))], [], batiments).portes.filter((p) => p.emprise === 'tour');
+
+  it('ne perce pas de porte à la tour d’un bâtiment qui a la sienne, et en perce une à la tour seule', () => {
+    expect(essai()).toHaveLength(1);
+    expect(essai([{ id: 'chateau', label: 'Château', emprises: ['corps', 'tour'] }])).toEqual([]);
   });
 });
 
@@ -308,11 +331,11 @@ describe('la silhouette d’une maison', () => {
 describe('les détails d’une façade', () => {
   const pose = { x: 0, y: 2, z: 0, w: 0.8, h: 1.2, graine: 3 };
   /** Ce que les ouvrages en saillie avancent du mur (m), au plus. */
-  const SAILLIES: Partial<Record<ModeleDApplique, number>> = { levage: 1.2, contrefort: 1.1, colonne: 1, fronton: 1.1 };
+  const SAILLIES: Partial<Record<ModeleDApplique, number>> = { levage: 1.2, contrefort: 1.1, colonne: 1, fronton: 1.1, ailes: 1, voile: 0.9, corne: 1.2, arcade: 0.5, echauguette: 1 };
   it('tiennent chacun dans la place qu’ils prennent au mur', () => {
     for (const modele of Object.keys(MODELES_D_APPLIQUE) as ModeleDApplique[]) {
       const atelier = atelierDeBati();
-      poseDesAppliques(atelier).applique(modele, { ...pose, pierre: 0xa89a82 });
+      poseDesAppliques(atelier).applique(modele, { ...pose, pierre: 0xa89a82, toit: 0x44474d });
       const pts = atelier.pieces.flatMap((p) => p.faces.flatMap((f) => f.pts));
       expect(pts.length, modele).toBeGreaterThan(5);
       for (const [x, y, z] of pts) expect([Math.abs(x) < 0.75, Math.abs(y - 2) < 0.95, z > -0.03 && z < (SAILLIES[modele] ?? 0.5)], `${modele} ${x} ${y} ${z}`).toEqual([true, true, true]);
@@ -320,14 +343,14 @@ describe('les détails d’une façade', () => {
   });
   it('taillent le lierre dans son image, qui ne se répète pas', () => {
     const atelier = atelierDeBati();
-    poseDesAppliques(atelier).applique('lierre', { ...pose, x: 9.4, pierre: 0xa89a82 });
+    poseDesAppliques(atelier).applique('lierre', { ...pose, x: 9.4, pierre: 0xa89a82, toit: 0x44474d });
     for (const [u, v] of atelier.pieces.flatMap((p) => p.faces.flatMap((f) => f.uv))) expect([u > 0 && u < 1, v > 0 && v < 1], `${u} ${v}`).toEqual([true, true]);
   });
   const jugee = (...ajouts: NonNullable<Emprise['ajouts']>) => jugerSousCatalogue(cat, () => empriseSchema.safeParse(maison('logis', rectangle(10, 10, 20, 18), ajouts))).success;
   it('condamnent ou usent une fenêtre, mais une ancre ne la couvre pas', () => {
     const fenetre = { type: 'fenetre' as const, cote: 0, x: 0, y: 2, z: 0, w: 0.8, h: 1.2, couleur: '#584333', graine: 1 };
-    for (const modele of ['planches', 'barreaux', 'vitreBrisee', 'lierre', 'breche', 'fissure', 'colonne'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(true);
-    for (const modele of ['ancre', 'crane', 'toile', 'cordage', 'levage', 'feuillage', 'tronc', 'guirlande', 'contrefort', 'arcature', 'fronton', 'comete'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(false);
+    for (const modele of ['planches', 'barreaux', 'vitreBrisee', 'lierre', 'breche', 'fissure', 'colonne', 'arcade', 'ailes', 'voile', 'corne'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(true);
+    for (const modele of ['ancre', 'crane', 'toile', 'cordage', 'levage', 'feuillage', 'tronc', 'guirlande', 'contrefort', 'arcature', 'fronton', 'comete', 'echauguette'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(false);
   });
   it('portent les étages sur des solives ou des consoles, hors des portes', () => {
     const chenes = (appuis?: Maison['appuis'], ajouts: NonNullable<Emprise['ajouts']> = []) => {
@@ -610,12 +633,12 @@ describe('l’apparence d’une maison', () => {
     expect(en({ ...sansFenetres, devantsLibres: libre.devantsLibres }, 0, 2.2)).toBe(en(sansFenetres, 0, 2.2));
   });
 
-  it('donne à un étage des murs qui lui sont propres, et les refuse sans ossature, au-delà de ses niveaux ou deux fois', () => {
+  it('donne à un étage des murs qui lui sont propres, de bois sur une tour de pierre, et les refuse au-delà de ses niveaux ou deux fois', () => {
     const etage = { niveau: 1, remplissage: 'worn' as const, teinte: '#7d5f45' };
     const planches = (champs: Partial<Maison>) => batir(40, [habillee('m', 4, { ossatureBois: 'mortar', ...champs })]).lots.filter((l) => l.mat === 'worn').reduce((n, l) => n + l.indices.length, 0);
-    expect(planches({ mursDeNiveau: [etage] })).toBeGreaterThan(planches({}));
+    for (const ossatureBois of ['mortar', undefined] as const) expect(planches({ ossatureBois, mursDeNiveau: [etage] })).toBeGreaterThan(planches({ ossatureBois }));
     expect(admise(habillee('m', 4, { ossatureBois: 'mortar', mursDeNiveau: [etage] }))).toBe(true);
-    expect(admise(habillee('m', 4, { mursDeNiveau: [etage] }))).toBe(false);
+    expect(admise(habillee('m', 4, { mursDeNiveau: [etage] }))).toBe(true);
     expect(admise(habillee('m', 4, { ossatureBois: 'mortar', mursDeNiveau: [{ ...etage, niveau: 9 }] }))).toBe(false);
     expect(admise(habillee('m', 4, { ossatureBois: 'mortar', mursDeNiveau: [etage, etage] }))).toBe(false);
   });
@@ -632,6 +655,18 @@ describe('l’apparence d’une maison', () => {
     expect(Math.min(...dd) - Math.min(...d)).toBeCloseTo(0.5, 1);
     const [r, s] = bords(0.5, 0.5);
     expect(Math.max(...s) - Math.max(...r)).toBeCloseTo(0.5, 1);
+  });
+
+  it('couvre le retrait d’un niveau d’un toit de la hauteur voulue, sous le mur qui le domine', () => {
+    const e = (hauteurM?: number, niveau = 0) => habillee('m', 4, {
+      floors: 3, h: 9.6, story: 3.2, retraitsDeNiveau: [{ niveau: 0, cote: 0, retraitM: -2 }], ...(hauteurM && { toitsDeRetrait: [{ niveau, hauteurM }] }),
+    });
+    const points = (m: Emprise) => batir(40, [m]).lots.filter((l) => l.mat === 'roof').flatMap((l) => Array.from({ length: l.positions.length / 3 }, (_, i) => [0, 1, 2].map((k) => l.positions[3 * i + k].toFixed(2)).join()));
+    const plat = points(e()), haut = points(e(2.8)).filter((p) => !plat.includes(p)).map((p) => Number(p.split(',')[1]) - 3.2);
+    expect(Math.max(...haut)).toBeCloseTo(2.8, 0);
+    expect(admise(e(2.8))).toBe(true);
+    expect(admise(e(2.8, 2)), 'le dernier niveau porte le toit de la maison').toBe(false);
+    expect(admise(e(8)), 'un toit plus haut que le mur qui le domine').toBe(false);
   });
 
   it.each(['hautesPointues', 'rampantes'] as const)('porte des lucarnes %s sur chaque pan qui s’y prête, quel que soit le tirage, et les refuse sans fenêtres', (lucarnes) => {
@@ -654,6 +689,23 @@ describe('les rives du fleuve', () => {
     }));
     expect(rives.filter((r) => !r.auSud)).toEqual([{ xs: [0, 50], auSud: false, versLeSud: true }, { xs: [50, 90], auSud: false, versLeSud: true }]);
     expect(rives.filter((r) => r.auSud)).toEqual([{ xs: [0, 50], auSud: true, versLeSud: false }, { xs: [50, 90], auSud: true, versLeSud: false }]);
+  });
+});
+
+describe('l’abri d’un ponton', () => {
+  const ponton = (abriM?: number) => {
+    const atelier = atelierDeBati();
+    poserOuvragesFluviaux(atelier, { ...sceneDe(40, []), pontons: [{ id: 'p', passerelle: [{ x: 10, z: 2 }, { x: 10, z: 16 }], largeurM: 3.7, ...(abriM && { abriM }) }] }, { travees: [], baies: [], tabliers: [] });
+    return atelier.pieces.flatMap((p) => p.faces);
+  };
+
+  it('couvre son bout libre d’un toit tourné vers le ciel, au-dessus des têtes', () => {
+    expect(ponton().filter((f) => f.mat === 'roof')).toEqual([]);
+    const toit = ponton(6).filter((f) => f.mat === 'roof');
+    const versLeCiel = toit.map(({ pts: [a, b, c] }) => (b[2] - a[2]) * (c[0] - b[0]) - (b[0] - a[0]) * (c[2] - b[2]) > 0);
+    expect([toit.length > 0, new Set(versLeCiel)]).toEqual([true, new Set([true])]);
+    const zs = toit.flatMap((f) => f.pts.map(([, , z]) => z)), ys = toit.flatMap((f) => f.pts.map(([, y]) => y));
+    expect([Math.min(...zs) > 8, Math.max(...zs) < 17, Math.min(...ys) > 2]).toEqual([true, true, true]);
   });
 });
 
@@ -876,8 +928,8 @@ describe('les piliers nobles d’une clôture', () => {
 
 describe('le bâti sur la pente', () => {
   /** Une rampe régulière : 0 m au bord ouest, 6 m à 60 m de là. */
-  const etage = (emprises: Emprise[], terrasses: NonNullable<Scene['terrasses']> = []) => {
-    const scene = { ...sceneDe(80, emprises), terrasses, courbesDeNiveau: [
+  const etage = (emprises: Emprise[], terrasses: NonNullable<Scene['terrasses']> = [], fleuve?: Scene['fleuve']) => {
+    const scene = { ...sceneDe(80, emprises), terrasses, ...(fleuve && { fleuve }), courbesDeNiveau: [
       { id: 'pied', altitudeM: 0, contour: enCases(rectangle(0, 0, 80, 80)) }, { id: 'haut', altitudeM: 6, contour: enCases(rectangle(60, 1, 79, 79)) },
     ] };
     const { lots } = atelierDuMonde(scene, decorsDuBati(scene, cat)), sommets = lots.flatMap(({ positions: p }) => Array.from({ length: p.length / 3 }, (_, i) => [p[3 * i], p[3 * i + 1], p[3 * i + 2]]));
@@ -899,6 +951,30 @@ describe('le bâti sur la pente', () => {
     const crete = (x: number) => Math.max(...sommets.filter((p) => Math.abs(p[0] - x) < 1.5).map((p) => p[1])) - altitude.rue(x, 40);
     expect(crete(48)).toBeCloseTo(crete(12), 0);
     expect(altitude.rue(48, 40) - altitude.rue(12, 40)).toBeGreaterThan(2);
+  });
+
+  it('plante des merlons réguliers sur les deux nus d’un mur crénelé, et les refuse à un muret', () => {
+    const mur = (champs: object) => creerEmprise('mur', enCases(rectangle(10, 40, 50, 43)), rep, { style: { id: 'maison' }, batisseur: { type: 'cloture', nature: 'mur', h: 6, pierre: '#999183', ...champs } });
+    const hauts = (e: Emprise) => batir(80, [e]).lots.flatMap(({ positions: p }) => Array.from({ length: p.length / 3 }, (_, i) => [p[3 * i], p[3 * i + 1], p[3 * i + 2]])).filter(([, y]) => y > 6.5);
+    expect(hauts(mur({}))).toEqual([]);
+    const merlons = hauts(mur({ creneaux: true }));
+    expect(cotes(merlons)[1]).toBeCloseTo(6.85);
+    for (const nord of [true, false]) {
+      const xs = [...new Set(merlons.filter(([x, , z]) => x > 11 && x < 49 && z < 41 === nord).map(([x]) => x.toFixed(2)))];
+      expect(xs.length).toBeGreaterThan(40);
+    }
+    expect(merlons.every(([, , z]) => z > 39.95 && z < 43.05), 'à l’aplomb du mur').toBe(true);
+    const admis = (e: Emprise) => jugerSousCatalogue(cat, () => empriseSchema.safeParse(e).success);
+    expect(admis(mur({ creneaux: true }))).toBe(true);
+    expect(admis(mur({ nature: 'muret', h: 1, creneaux: true }))).toBe(false);
+  });
+
+  it('monte le mur d’une rive jusqu’à la rue qui la borde', () => {
+    const { sommets, altitude } = etage([], [], [{ x: 10, nord: 20, sud: 50 }, { x: 50, nord: 20, sud: 50 }]);
+    for (const x of [12, 30, 48]) for (const rive of [20, 50]) {
+      const haut = Math.max(...sommets.filter((p) => Math.abs(p[0] - x) < 1.1 && Math.abs(p[2] - rive) < 0.05).map((p) => p[1]));
+      expect(Math.abs(haut - altitude.rue(x, rive)), `${x} ${rive}`).toBeLessThan(0.2);
+    }
   });
 
   it('fait franchir à une clôture le mur d’une terrasse par une marche, d’un bloc', () => {

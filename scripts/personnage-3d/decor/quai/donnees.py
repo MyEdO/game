@@ -1,7 +1,8 @@
-"""Données du quai (#6477) : un GLB par décor `bitte-d-amarrage`, `grue-de-quai` et `pilotis` de `src/data/props.json`, bâti dans
-l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus ne montre ces pièces de
-près : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang dans la recette), dans le
-repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le haut).
+"""Données du quai (#6477) : un GLB par décor `bitte-d-amarrage`, `grue-de-quai`, `pilotis`, `pieux-d-amarrage`,
+`epave-engloutie` et `garde-corps-a-chaines` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa
+recette (`gabarit.py`). Aucune illustration au corpus ne montre ces pièces de près : proportions d'adaptation, chacune en
+fraction de la primitive qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le front de
+la recette vers -y, z vers le haut) ; le sol de la recette est celui du quai, les deux pièces du fleuve descendent sous lui.
 
 - `bitte-d-amarrage` : un pieu tourné, sa tête en champignon ; la traverse de la recette, à chanfreins arrêtés ; une
   glène de quatre tours d'amarre serrée à son pied.
@@ -11,6 +12,10 @@ repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le h
   et de la poulie à la charge ; la charge, un ballot de toile noué en tête.
 - `pilotis` : trois pieux battus de hauteurs inégales, la tête abattue ; une moise à chanfreins arrêtés en travers ;
   une glène de trois tours d'amarre sur le plus court ; une frette de fer sous la tête du plus haut.
+- `pieux-d-amarrage` : trois pieux battus dans le lit, penchés l'un vers l'autre, sous une glène ;
+- `epave-engloutie` : le mât penché d'une barge coulée, sa vergue et un lambeau de voile, ses membrures et une lisse hors
+  de l'eau ;
+- `garde-corps-a-chaines` : deux poteaux de fer à pommeau et la chaîne qui pend de l'un à l'autre.
 
 Matières : celles des recettes. Aucun emplacement de palette ne nomme la corde : elle prend `accent`."""
 
@@ -21,9 +26,13 @@ MATERIAUX = {
     "bitte-d-amarrage": {**BOIS, **CORDE},
     "grue-de-quai": {**BOIS, **CORDE, "toile": ("vet1", "toile-ecrue")},
     "pilotis": {**BOIS, **CORDE, "fer": ("metal", "fer-noirci")},
+    "pieux-d-amarrage": {**BOIS, **CORDE},
+    "epave-engloutie": {"bois": ("bois", "bois-mort"), "toile": ("vet1", "toile-ecrue"), **CORDE},
+    "garde-corps-a-chaines": {"fer": ("metal", "fer-noirci")},
 }
 
-BUDGET_TRIANGLES = {"bitte-d-amarrage": 500, "grue-de-quai": 1500, "pilotis": 600}
+BUDGET_TRIANGLES = {"bitte-d-amarrage": 500, "grue-de-quai": 1500, "pilotis": 600, "pieux-d-amarrage": 900,
+                    "epave-engloutie": 1700, "garde-corps-a-chaines": 2400}
 
 ANGLE_LISSE = {"bois": 40, "corde": 50, "toile": 60, "fer": 40}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein garde ses
@@ -76,3 +85,22 @@ PILOTIS = {
     "fut": ((0.0, 1.0), (0.90, 0.95), (0.97, 0.86), (1.0, 0.62)),
     "tours": (3, 0.86), "cercle": ((0.0, 0.96), (0.12, 1.0), (0.88, 1.0), (1.0, 0.96)),
 }
+
+# Pieux d'amarrage, en mètres : `pieux` (x, y au pied, x, y en tête, hauteur), leur `rayon` ; `glene` : sa hauteur, sa
+# longueur, son rayon ; `fond` : celui du lit.
+PIEUX = {"fond": -4.0, "pieux": ((-0.62, -0.34, -0.2, -0.1, 0.95), (0.6, -0.3, 0.19, -0.1, 0.62), (0.02, 0.62, 0.0, 0.2, 0.36)), "rayon": 0.17,
+         "fut": ((0.0, 1.0), (0.93, 0.9), (0.97, 0.84), (1.0, 0.6)), "cotes": 9, "glene": (-0.42, 0.42, 0.46), "tours": (4, 0.9)}
+
+# Épave, en mètres : `mat` : pied, tête, rayon ; `vergue` : ses deux bouts, son rayon ; `lambeau` : ses points sous la
+# vergue (part de sa longueur, chute) ; `etai` : la corde qui en pend ; `membrures` : leurs places sur x et leur sortie ;
+# `lisse` : ses points ; `demi` : la demi-largeur de la coque.
+EPAVE = {"fond": -4.0, "mat": ((-0.5, 0.2, -4.0), (0.75, -0.25, 3.3), 0.13), "vergue": ((-0.55, 0.55, 2.15), (1.95, -0.95, 1.45), 0.07),
+         "lambeau": ((0.02, 0.5), (0.14, 1.25), (0.28, 0.8), (0.4, 1.7), (0.55, 1.05), (0.7, 0.45)), "epais": 0.012,
+         "etai": ((0.7, -0.23, 3.0), (2.9, 0.5, -2.7), 0.018),
+         "membrures": ((-2.9, -2.05), (-2.1, -1.55), (-1.3, -1.2), (1.2, -1.45), (2.0, -1.85), (2.8, -2.2)), "demi": 1.05, "bois": (0.07, 0.09),
+         "lisse": ((-3.2, -2.3), (-2.1, -1.75), (-1.0, -1.45), (0.0, -1.62))}
+
+# Garde-corps : `poteau` : son profil tourné sur la hauteur et le rayon de la recette ; `chaine` : hauteur de ses
+# attaches et sa flèche (m), nombre de maillons, leur rayon et celui de leur fer, segments du tour et de la section.
+GARDE = {"poteaux": (0, 1), "cotes": 8, "chaine": (0.84, 0.3, 28, 0.085, 0.017, (7, 4)),
+         "poteau": ((0.0, 1.0), (0.06, 1.0), (0.09, 0.55), (0.84, 0.45), (0.86, 0.7), (0.89, 0.7), (0.91, 0.42), (0.95, 0.72), (0.985, 0.6), (1.0, 0.2))}

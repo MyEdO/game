@@ -247,8 +247,9 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
     const aveugle = aveugles.has(k);
     const seuils = portes.filter((p) => p.cote === k);
     const portail = seuils.some((p) => p.type === 'portail');
-    const devanture = maison.ossatureBois && !seuils.length && [emprise.devantsLibres?.baie, emprise.devantsLibres?.etroite].some((rangs) => rangs?.includes(k));
-    if (maison.ossatureBois) {
+    const { ossatureBois } = tranche?.mur ?? maison;
+    const devanture = ossatureBois && !seuils.length && [emprise.devantsLibres?.baie, emprise.devantsLibres?.etroite].some((rangs) => rangs?.includes(k));
+    if (ossatureBois) {
       const [cx, , cz] = atelier.pt(u, 0, v);
       atelier.base(cx, cz, a + Math.atan2(V - v, U - u));
       panDeBois(atelier, maison, len, false, emprise.ajouts?.filter((p) => p.cote === k), tranche);
@@ -263,7 +264,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
         v + ((V - v) * (j + t)) / count - ((U - u) * off) / len,
       ];
       const strip = (mat: string, c: number, b: number, t: number, L: number, R: number, off: number, ...uv: [u?: number, v?: number, s?: number, t?: number]) => {
-        if (maison.ossatureBois && off === 0 && mat !== 'baie') return;
+        if (ossatureBois && off === 0 && mat !== 'baie') return;
         if (uv[0] !== undefined) uv[2] ??= (debut / span + j + L) * uv[0] / (R - L) % 1;
         if (tranche) {
           const bas = Math.max(b, tranche.bas), haut = Math.min(t, tranche.haut);
@@ -341,7 +342,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
         if (fenetresGenerees) for (const { g, d, bas, haut } of baiesDeLaTravee(maison, span)) strip('baie', W, bas, haut, g / span, d / span, 0);
       }
     }
-    if (!maison.ossatureBois && !appareil && !store && !hovel && !small && !aile && !gabarit && !aveugle && !maison.sansFenetres && !portail) {
+    if (!ossatureBois && !appareil && !store && !hovel && !small && !aile && !gabarit && !aveugle && !maison.sansFenetres && !portail) {
       const baies = !fenetresGenerees || span <= 4.5 ? [] : Array.from({ length: count }, (_, j) => baiesDeLaTravee(maison, span).map((o) => ({ ...o, g: o.g + j * span - RESERVE_DE_BAIE_M, d: o.d + j * span + RESERVE_DE_BAIE_M }))).flat();
       const [cx, , cz] = atelier.pt(u, 0, v), bas = Math.max(tranche?.bas ?? 0, story), haut = tranche?.haut ?? h;
       atelier.base(cx, cz, a + Math.atan2(V - v, U - u));
@@ -349,7 +350,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
       atelier.base(x, z, a);
     }
     const dx = ((V - v) / len) * 0.065, dz = ((u - U) / len) * 0.065;
-    if (!maison.ossatureBois && !aile && !aveugle) for (const H of floors === 1 ? [h - 0.1] : [story + (appareil || hovel || store ? 0 : 0.24), h - 0.1]) {
+    if (!ossatureBois && !aile && !aveugle) for (const H of floors === 1 ? [h - 0.1] : [story + (appareil || hovel || store ? 0 : 0.24), h - 0.1]) {
       if (tranche && (H < tranche.bas || H >= tranche.haut)) continue;
       face(villa ? 'ashlar' : appareil ? 'brick' : 'oak', appareil ? 0xd4c4a9 : 0x805d43,
         [[u + dx, H - 0.085, v + dz], [U + dx, H - 0.085, V + dz], [U + dx, H + 0.098, V + dz], [u + dx, H + 0.098, v + dz]], len / 3, 0.09);

@@ -75,7 +75,7 @@ import { respiration } from './respiration';
 import { installerLesHabitants, type PresenceAuPoste, type ServiceDeVisite } from './habitants';
 import { maillageDesTouffes, touffesAuPiedDesMurs } from './herbes';
 import { poseDUneCoque, posesDesVehicules } from './vehicules';
-import { armerLesBarques, suivreLesBarques } from './passeurs';
+import { armerLesAscenseurs, armerLesBarques, suivreLesNavettes } from './passeurs';
 import { eclairer, ENERGIE_EN_THREE, LOIN_DE_L_OEIL, PRES_DE_L_OEIL } from './lumiere';
 import { imagesDuKit, imagesDuVolume, matiereDuKit, matiereDuVolume, texturesDEmblemes, texturesServies } from './matieres';
 import { geometrieDuMaillage, ouvrirLeSol } from './monde';
@@ -274,8 +274,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const tranche = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ color: TRANCHE, side: DoubleSide, depthFunc: AlwaysDepth }));
   // Les murs vus par leur chant affleurent la coupe au-dessus de leur tranche.
   tranche.renderOrder = 1;
-  const passeurs = eau && await armerLesBarques(scene3d, origine, eau.plan.centre[1], (definition) => coqueSeule(definition, cat, servis));
-  if (passeurs) ensemble.add(passeurs.flotte);
+  const barques = eau && await armerLesBarques(scene3d, origine, eau.plan.centre[1], (definition) => coqueSeule(definition, cat, servis));
+  if (barques) ensemble.add(barques.flotte);
   if (flotte) {
     flotte.position.set(-origine.x, 0, -origine.z);
     ensemble.add(flotte);
@@ -296,7 +296,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     const auReleve = (contour: readonly { x: number; z: number }[]) => contour.map((p) => ({ x: p.x + origine.x, z: p.z + origine.z }));
     const solDeVille = sceneDuVolume.layers[0].tiles[0];
     const traces = (scene3d.sols ?? []).map((s) => ({ ...s, terrain: s.terrain.id, contour: auReleve(s.contour.map((p) => ({ x: p.x * mpc, z: p.y * mpc }))) }));
-    const champ = champDuSol(milieu.contours.map(auReleve), traces, { ville: solDeVille, cour: scene3d.reliefDefaults.cliff.id, campagne: cat['semences-de-scene.json'].terrain.id });
+    const champ = champDuSol(milieu.contours.map(auReleve), traces, { ville: solDeVille, cour: scene3d.reliefDefaults.cliff.id, campagne: cat['semences-de-scene.json'].terrain.id },
+      eau && [...eau.fleuve.map(({ x, nord }) => ({ x, z: nord })), ...eau.fleuve.map(({ x, sud }) => ({ x, z: sud })).reverse()]);
     const terrains = await Promise.all(champ.terrains.map(async (id): Promise<TerrainPeint> => {
       const { albedo, relief: bosse, teinte } = imagesDuVolume(`terrain--${id}`, servis.fichiers), { swatch, built } = cat['terrains.json'].find((t) => t.id === id)!;
       const [image, normales] = await Promise.all([albedo ? lire(albedo, true) : null, bosse ? lire(bosse, false) : null]);
@@ -354,6 +355,12 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     };
   }
   (await dessinerLesLots(altitude ? [...lots, ...lotsDuTerrain(altitude, origine)] : lots)).montrer(true);
+  const ascenseurs = await armerLesAscenseurs(plans, origine, (emprise) => altitude?.deLEmprise(emprise) ?? 0, async (desLots) => {
+    const corps = new Group();
+    for (const lot of desLots) corps.add(await maillageDuLot(lot, matiere));
+    return corps;
+  });
+  ensemble.add(ascenseurs.equipages);
   const fumer = fumees(scene, altitude ? cheminees.map(([x, y, z]) => [x, y + altitude.a(x, z), z]) : cheminees, origine);
 
   ville?.signal.throwIfAborted();
@@ -374,7 +381,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   let oeil: ReturnType<typeof menerLOeil> | null = null;
   let etages: ReturnType<typeof suivreLesEscaliers> | undefined;
   let battants: Awaited<ReturnType<typeof poserLesPortes>> = null;
-  let barques: ReturnType<typeof suivreLesBarques> | undefined;
+  let navettes: ReturnType<typeof suivreLesNavettes> | undefined;
   let oeilDuVisiteurM = plateau.oeilM;
   const visible = () => !demonte && racine.isConnected && racine.clientWidth > 0 && racine.clientHeight > 0;
   const taille = new ResizeObserver(ajuster);
@@ -398,7 +405,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     taille.disconnect();
     oeil?.demonter();
     battants?.demonter();
-    barques?.demonter();
+    navettes?.demonter();
     indications.remove();
     rendu.dispose();
     rendu.forceContextLoss();
@@ -492,9 +499,9 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     const hauteurSous = (oeilM: number) => (x: number, y: number, z: number, depuis?: number) => {
       const locale = hauteurDeLOeil(volume.hauteurs, { oeilM, oeilsSousPlafond: plateau.oeilsSousPlafond }, x, y, z);
       if (reglages.apercu && !z) return oeilM > plateau.oeilM ? oeilM : locale ?? oeilM;
-      if (locale !== null || !ville || z !== 0) return locale;
-      const niveau = marche(oeilM).auRez.sol({ x, y }, depuis);
-      return niveau === null ? null : niveau + oeilM;
+      if (!ville || z !== 0 || (locale !== null && !depuis)) return locale;
+      const pas = marche(oeilM), niveau = depuis ? pas.sol({ x, y }, depuis) : pas.auRez.sol({ x, y });
+      return niveau === null ? locale : niveau + oeilM;
     };
     /** Aucun battant en mouvement ne balaie-t-il ce point ? */
     const battantsLibres = (p: VueDeLOeil['case']) => battants?.passageLibre(p.x * mpc, p.y * mpc) ?? true;
@@ -508,7 +515,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       oeil?.suspendre(!!survol || discussions > 0);
     };
     let t = 0;
-    barques = passeurs && suivreLesBarques(racine, camera, passeurs.barques, (x, z) => auSol(x / mpc, z / mpc, 0, 0) ?? plateau.oeilM);
+    navettes = suivreLesNavettes(racine, camera, [...barques?.navettes ?? [], ...ascenseurs.navettes], ({ x, y, z }) => auSol(x / mpc, z / mpc, 0, y) ?? y + plateau.oeilM, plateau.oeilM);
     const image = (maintenant: number) => {
       if (!visible()) { derniere = undefined; return; }
       const dt = derniere === undefined ? 0 : Math.min(0.1, (maintenant - derniere) / 1000);
@@ -519,14 +526,14 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
         survol.pilote.avancer(dt);
         survol.pilote.cadrer();
       }
-      if (!survol && barques?.avancer(dt)) rendu.shadowMap.needsUpdate = true;
+      if (!survol && navettes?.avancer(dt)) rendu.shadowMap.needsUpdate = true;
       const mouvement = oeil?.avancer(dt), rotation = battants?.avancer(dt);
       habitants?.avancer(dt);
       if (rotation) rendu.shadowMap.needsUpdate = true;
       if (!survol && (mouvement || rotation)) {
         etages?.indiquer();
         battants?.indiquer(etages?.auRez());
-        barques?.indiquer(etages?.auRez());
+        navettes?.indiquer(etages?.auRez());
       }
       if (!aDessiner && !mouvement && !rotation && !fumer && !survol && !ville && !(averses && instantFixe?.fx.temps?.precip)) return;
       fumer?.(t, camera.position.x, camera.position.z);
@@ -547,7 +554,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
           habitants?.suspendre(true);
           indications.hidden = true;
           battants?.indiquer(false);
-          barques?.indiquer(false);
+          navettes?.indiquer(false);
         }
         survol.pilote.cadrer();
       } else {
@@ -613,7 +620,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       camera.fov = vue.champDeg ?? CHAMP_DE_L_OEIL;
       camera.updateProjectionMatrix();
       oeil?.demonter();
-      barques?.debarquer();
+      navettes?.debarquer();
       const batiLibre = avecBattants(oeilM > plateau.oeilM ? () => true
         : z ? passageDeLOeil(scene3d, cat, z, oeilM, [], () => false) : (...trajet) => marche(oeilM).auRez.passe(...trajet));
       const libre: Passage = !z && oeilM <= plateau.oeilM
@@ -624,7 +631,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
         ? suivreLesEscaliers(indications, camera, scene3d, mpc, oeilM, escaliers, libre, conduits) : undefined;
       const interieur = plans.length && !z && oeilM <= plateau.oeilM ? marcheDansLesBatiments(oeilM) : undefined;
       oeil = menerLOeil(camera, toile, mpc, z, (x, y, niveau) => hauteur(x, y, niveau, camera.position.y - oeilM), libre,
-        (clic) => (etages?.auRez() ?? true) && (!!battants?.actionner(clic) || (!clic && !!barques?.actionner())), etages, interieur, barques?.aBord);
+        (clic) => (etages?.auRez() ?? true) && (!!battants?.actionner(clic) || (!clic && !!navettes?.actionner())), etages, interieur, navettes?.aBord);
       oeil.suspendre(discussions > 0);
       battants?.indiquer();
       derniere = undefined;
@@ -694,8 +701,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       scene.add(foule);
       const enVille = (p: { x: number; z: number }) => ({ ...enCases(p.x, p.z), z: 0 });
       /** Voit-on de `de` à `vers`, à `hauteurM` du sol ? */
-      function vueDegagee(de: { x: number; z: number }, vers: { x: number; z: number }, hauteurM: number) {
-        const cote = (p: { x: number; z: number }) => (hauteur(p.x, p.z) ?? 0) + hauteurM;
+      function vueDegagee(de: { x: number; z: number; solM?: number }, vers: { x: number; z: number; solM?: number }, hauteurM: number) {
+        const cote = (p: { x: number; z: number; solM?: number }) => (hauteur(p.x, p.z, p.solM) ?? 0) + hauteurM;
         return !espace.regard({ ...enVille(de), h: cote(de) }, { ...enVille(vers), cotes: [cote(vers)] }).blocked;
       }
       void installerLesHabitants(racine, camera, foule, ville.base, vie.signal, {
@@ -706,7 +713,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
           return horsDuVisiteur(x, z) && acces.every(({ de, vers }) => carreDeLaDistanceAuSegment(point, de, vers) >= 0.95 ** 2)
             && libreDansLaRue(x, z) && (battants?.horsDebattement(x, z) ?? true);
         },
-        sol: (x, z) => hauteur(x, z) ?? 0, altitude: (x, z) => altitude?.a(x, z) ?? 0,
+        sol: (x, z, depuis) => hauteur(x, z, depuis) ?? 0, altitude: (x, z) => altitude?.a(x, z) ?? 0,
         passe: (de, vers) => marche().trajet(enVille(de), enVille(vers))?.z === 0 && battantsLibres(enVille(vers)),
         *chemin(de, vers) {
           const budget = DETOUR.facteur * Math.hypot(vers.x - de.x, vers.z - de.z) + DETOUR.jeuM;
