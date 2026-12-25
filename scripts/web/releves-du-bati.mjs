@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Worker } from 'node:worker_threads'
 import { build } from 'vite'
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs'
+import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { villesDImmersion } from './construire-une-page.mjs'
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs'
 
@@ -70,7 +71,7 @@ async function relever(morceaux) {
     await Promise.all(fils.map((fil) => fil.terminate()))
     rmSync(atelier, { recursive: true, force: true })
   }
-  return ranges.map((range) => Object.fromEntries(PARTS.map((part) => [part, `${range}.${part}`])))
+  return ranges.map((range) => tableTotale(PARTS, (part) => `${range}.${part}`))
 }
 
 /** Dépose sous `sortie` le relevé du bâti de chacune des `villes` à relevé (`villesDImmersion`). */
