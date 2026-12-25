@@ -121,7 +121,7 @@ export interface VerbesDeLaBarre {
   /** Action « Viser » (sans jet) : +20 (Accessible) au prochain tir tant que c'est la dernière action. */
   prendreLaVisee: () => void;
   /** Recharger l'arme `weaponUid` du Tour, portée par l'actif ou pièce que sert son équipage (`rechargeDuTour`), par
-   *  `ouvrirLaRecharge`. LDB 62 l.335 ; CRB 086 l.296 ; MDG 12 l.462 */
+   *  `ouvrirLaRecharge`. LDB 62 l.335 ; CRB 086 l.296 ; MDG 12 l.464 */
   rechargerLArme: (weaponUid?: IdDObjet) => void;
   /** Met fin à l'entrave que tient l'arme `weaponUid` de l'actif : ses pions quittent chaque combattant, sans Action.
    *  LDB 62 l.258 ; CRB 086 l.238 */
@@ -353,7 +353,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   reveillerLaRune: (porteurId: IdDeCombattant, uid: IdDObjet, rune: IdDeRuneDormante) => void;
   /** Range (`containerUid`) ou sort (null) un objet de son porteur d'un contenant (LDB 64). */
   rangerLObjet: (uid: IdDObjet, containerUid: IdDObjet | null) => void;
-  /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.548 */
+  /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.549 */
   verserLaDose: (uid: IdDObjet, doseUid: IdDObjet) => void;
   /** Nourrit chaque matin (`nourrir`), ou non, l'objet `uid` d'un héros ; rejoué, il ne change rien. ADE II 04 l.172 */
   nourrirLObjet: (uid: IdDObjet, nourrir: boolean) => void;
@@ -532,7 +532,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Le héros vote l'issue `issue` de la délibération `deliberation`, de son siège, ou en seigneur du lieu. Refus DIT (`refusDeVoter`). EERC 102 l.17 ;
    *  MyEdO/game#7769 */
   voterAuConseil: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, deliberation: IdDeDeliberation, issue: IdDIssue) => void;
-  /** Le héros se présente au siège `placeVisee` : l'élection s'ouvre. Refus DIT (`refusDeBriguer`). MSR 04 l.323 ; MyEdO/game#7769 */
+  /** Le héros se présente au siège `placeVisee` : l'élection s'ouvre. Refus DIT (`refusDeBriguer`). MSR 04 l.327 ; MyEdO/game#7769 */
   briguerUnSiege: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, placeVisee: IdDeSiege) => void;
   /** Le héros qui siège, ou le seigneur du lieu, propose au conseil l'affaire `affaire` du catalogue, et y défend l'issue `issue`. Refus DIT (`refusDeProposer`). EDO 10 l.27 ;
    *  MyEdO/game#7769 */
@@ -600,7 +600,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  `MSRC 07 l.78/l.82/l.94`). Aucun défaut : détaché, il n'est visé par aucune présence. Même patron
    *  qu'`affecterAuRoleABord`. */
   affecterALaStation: (crewId: IdDeCombattant, station: IdDeStation | null) => void;
-  /** Sélectionne la munition PERSISTANTE du poste `posteUid` (`ShipPoste.ammoUid`, MDG 12 l.410-424), sur le porteur
+  /** Sélectionne la munition PERSISTANTE du poste `posteUid` (`ShipPoste.ammoUid`, MDG 12 l.412-426), sur le porteur
    *  qui le tient dans la bataille. `null` → retour au défaut (1re compatible). */
   approvisionnerLaPiece: (posteUid: IdDePoste, ammoUid: IdDObjet | null) => void;
   /** Renomme l'instance (`label`). */

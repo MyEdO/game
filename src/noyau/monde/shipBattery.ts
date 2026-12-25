@@ -1,7 +1,7 @@
 /** Les bords et les pièces d'un navire qui peuvent lâcher une bordée. MDG 14 l.126-130 */
 import type { Combatant, ShipPoste, FireArc } from '../../engine/types';
 
-/** Ordre de préférence des bords pour « le plus armé » : les BORDÉES (travers) massent les pièces (MDG 12 l.428),
+/** Ordre de préférence des bords pour « le plus armé » : les BORDÉES (travers) massent les pièces (MDG 12 l.430),
  *  la proue/poupe sont des postes de CHASSE étroits — départage stable à effectif égal. */
 export const SHIP_ARC_PREF: FireArc[] = ['tribord', 'babord', 'proue', 'poupe'];
 

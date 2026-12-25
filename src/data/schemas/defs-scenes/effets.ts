@@ -216,7 +216,7 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   appraiseTriedDay: z.number().optional(),
   /** Valeur de marché propre posée sur l'instance (ex. pièces de monstre récoltées, `ZI`). */
   price: moneyPartialSchema.optional(),
-  /** ZI 13 l.388-394 */
+  /** ZI 13 l.389-395 */
   recolte: enumNomme({ fraiche: 'Fraîche', conservee: 'Conservée' }).optional(),
 })), { type: { label: "type"  }, objet: { label: "objet" }, qty: { label: "quantité" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, langue: { label: "langue de l’écrit", texte: { regime: 'technique' }, hint: "Langue de CET exemplaire quand ce n’est pas celle de sa fiche" }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié ; retirer le champ le donne identifié" }, apparence: { label: "apparence" }, sortsEcrits: { label: "Sorts du grimoire", hint: "Absent : le contenu se tire à la naissance du livre", texte: { regime: "technique" } }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" }, recolte: { label: "récoltée sur une dépouille", hint: "Son âge court du don" } });
 

@@ -122,7 +122,7 @@ export function faireNaitre(get: Get, set: Set, sceneId: string, entites: readon
 }
 
 /** Tire à son acquisition l'individu de la bête possédée `uid` : ses faces se gardent sur sa possession
- *  (`Possession.faces`). LDB 77 l.108 ; #7589 */
+ *  (`Possession.faces`). LDB 77 l.109 ; #7589 */
 export function ouvrirLaNaissanceDeLaBete(get: Get, set: Set, uid: string): void {
   const etapes = etapesDeLaNaissance(get, { bete: uid }, new Map());
   if (etapes.length) faireTomber(get, set, etapes, possessionLabel(garanti(beteDe(get, uid), uid, 'bête acquise'), get().catalogue));

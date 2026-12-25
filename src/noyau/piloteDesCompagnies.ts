@@ -75,7 +75,7 @@ function talentDuPlan(d: CreatorDraft, r: RecrueAuNiveau, cat: Catalogue): RefDe
 }
 
 /** Le brouillon `d` dont les sorts retenus sont ceux du niveau 1 du plan de la recrue `r` (`planDe`) ouverts à sa Magie
- *  mineure (`magieMineureOuverte`), chacun par `withPettySpellToggled`, dans l'ordre du plan. LDB 10 l.714 */
+ *  mineure (`magieMineureOuverte`), chacun par `withPettySpellToggled`, dans l'ordre du plan. LDB 10 l.715 */
 function sortsDuPlan(d: CreatorDraft, r: RecrueAuNiveau, cat: Catalogue): CreatorDraft {
   const ouverts = magieMineureOuverte(probeHero(d, true, false, cat), cat);
   const vises = planDe({ career: carriereDeLaRecrue(r, cat), planDeCarriere: r.plan }, cat)?.sorts?.['1'] ?? [];

@@ -251,7 +251,7 @@ export const signesAuChoix = (cat: Catalogue = catalogueDuProcessus()) =>
   collectionDuCatalogue('stars', cat).filter((s) => s.sub || !variantesDuSigneAuJet(s.min, cat).length);
 
 /** Applique AUX ATTRIBUTS DE DÉPART les `ops` de naissance d'un signe astral ou d'une option de création : `charMod` ajuste
- *  une Caractéristique de départ parmi `caracs`, celles de l'espèce (LDB 77 l.108), `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
+ *  une Caractéristique de départ parmi `caracs`, celles de l'espèce (LDB 77 l.109), `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
  *  pour une spécialisation « Au choix ») via `addTalent`, avec le rang `k` de l'op dans son porteur
  *  (l'adresse de son emplacement). Effet baked une fois à la création — PAS un passif. ADE II 03 l.38 ; HEPG 19 l.23 */
 export function appliquerLesOpsDeNaissance(ops: readonly GameOp[], chars: Characteristics, caracs: readonly CharKey[], addTalent: (ref: RefASpecialisation, k: number) => void): void {
@@ -262,7 +262,7 @@ export function appliquerLesOpsDeNaissance(ops: readonly GameOp[], chars: Charac
 }
 
 /** Le nombre de Sorts de Magie mineure que le Talent de `hero` lui offre (`apprentissage.offerts`), son Bonus lu au profil
- *  (`caracDeProfil`) ; 0 sans ce Talent. LDB 10 l.714 ; CRB 021 l.466 */
+ *  (`caracDeProfil`) ; 0 sans ce Talent. LDB 10 l.715 ; CRB 021 l.466 */
 export function pettySpellQuotaFor(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const offerts = (hero.talents ?? []).map((t) => entreeDe('talents', t.talentId, cat)?.combat).find((k) => k?.castingKind === 'mineure')?.apprentissage?.offerts ?? 0;
   return typeof offerts === 'number' ? offerts : bonus(caracDeProfil(hero, offerts.bonusOf, cat));

@@ -37,7 +37,7 @@ export const profilDuPorteur = (p: PorteurDeFiche | undefined, cat: Catalogue): 
 
 /** Les Caractéristiques `chars` tirées sous le cœur de la partie de `cat` (`variationAleatoire`) sur le flux `rand:<id>` de
  *  `des`, un jet par Caractéristique : le même individu garde les siennes. Une Caractéristique inexistante, à 0, ne se tire
- *  pas ; un total négatif vaut 0 sous la règle `creation-plancher-des-caracteristiques`. LDB 77 l.108 ; CRB 102 l.19 ;
+ *  pas ; un total négatif vaut 0 sous la règle `creation-plancher-des-caracteristiques`. LDB 77 l.109 ; CRB 102 l.19 ;
  *  MyEdO/game#5883 */
 export function randomizeChars(chars: Characteristics, id: string, des: SourceDeDes, cat: Catalogue): Characteristics {
   const flux = des(`rand:${id}`);
@@ -66,7 +66,7 @@ export interface VariationDeCaracteristique {
 
 /** La variation de la Caractéristique de profil `valeur` sous le cœur `coeur`, dont le modèle porte ou non la clause du 5
  *  (`clauseDuCinq`). Seule source de la variation, créatures (`randomizeChars`) et espèces de création
- *  (`variationDEspece`). LDB 77 l.108 ; CRB 102 l.19 ; MyEdO/game#5748, MyEdO/game#5883 */
+ *  (`variationDEspece`). LDB 77 l.109 ; CRB 102 l.19 ; MyEdO/game#5748, MyEdO/game#5883 */
 export function variationAleatoire(valeur: number, coeur: Coeur): VariationDeCaracteristique {
   if (valeur > 5 || !MODELES_DE_PROGRESSION[coeur].clauseDuCinq) return { des: 2, fixe: valeur - 10 };
   return valeur === 5 ? { des: 1, fixe: 0 } : { des: 0, fixe: valeur };

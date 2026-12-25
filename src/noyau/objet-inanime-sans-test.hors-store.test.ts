@@ -1,6 +1,6 @@
 /**
  * Un objet inanimé (`isInanimate` : structure, véhicule, objet, pièce inerte) ne lance que le Test de sa
- * Caractéristique d'objet, l'Endurance, sans Compétence (MDG 12 l.85 ; MDG 13 l.125, l.651 ; MDG 16 l.329) ; un
+ * Caractéristique d'objet, l'Endurance, sans Compétence (MDG 12 l.87 ; MDG 13 l.125, l.651 ; MDG 16 l.329) ; un
  * Test opposé exige que les deux adversaires fassent un Test (LDB 12 l.160) ; une attaque contre le bateau hors
  * équipage touche automatiquement (MDG 13 l.612). Ni Distraire, ni Intimider, ni Commandement ne visent une coque ;
  * un `choix` qui ouvre un Test que la coque ne lance pas n'est ni offert ni pris ; une coque ne se défend pas d'une

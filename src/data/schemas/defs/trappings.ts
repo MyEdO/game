@@ -179,7 +179,7 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   minRangeBand: z.enum(RANGEES_DE_REGLE['portee-d-une-arme']).optional(),
   perteSansEquipe: consequenceDeManiementSchema.optional(),
   onHitEffects: z.array(triggeredEffectSchema).optional(),
-  /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.410-424 ; ADE II 02 l.712 */
+  /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.412-426 ; ADE II 02 l.712 */
   munitions: refs('trapping', { sousListe: 'ammunition' }).optional(),
   reach: reachSchema.nullable().optional(),
   range: weaponRangeSpecSchema.nullable().optional(),
@@ -304,7 +304,7 @@ const doc = document(
     unarmed: z.literal(true).optional(),
     /** LDB 62 l.31 ; LDB 62 l.135 */
     improvised: z.literal(true).optional(),
-    /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.911 ; AA 08 l.290 ; ADE II 02 l.660 */
+    /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.912 ; AA 08 l.290 ; ADE II 02 l.660 */
     shield: z.literal(true).optional(),
     /** LDB 62 l.278 */
     bladed: z.boolean().optional(),
@@ -353,7 +353,7 @@ const doc = document(
     reutilisable: z.literal(true).optional(),
     /** HEPG 09 l.152 */
     doses: z.number().int().min(2).optional(),
-    /** ZI 13 l.587 */
+    /** ZI 13 l.588 */
     dosesParUsage: z.number().int().min(2).optional(),
     /** TOS 21 l.23 */
     permanentAuNiemeUsage: z.number().int().min(1).optional(),

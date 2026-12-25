@@ -87,7 +87,7 @@ export interface GestesDeLObjet {
   mains: { set: string; main: MainDuSet; secondaire: MainDuSet } | null;
   /** Un objet en vrac qui tient dans un contenant du porteur (`canStow`) : chacun de ces contenants. */
   ranger: GesteAChoix<ItemInstance> | null;
-  /** Un solvant d'un héros qui attend son poison (`attendUnPoison`) : chacune des doses qu'il porte (`dosesAVerser`). ZI 13 l.548 */
+  /** Un solvant d'un héros qui attend son poison (`attendUnPoison`) : chacune des doses qu'il porte (`dosesAVerser`). ZI 13 l.549 */
   verser: GesteAChoix<ItemInstance> | null;
   /** Un objet de sorcier d'un héros qui pratique un autre Domaine que celui auquel il est lié : chacun d'eux ; un composant à
    *  lier : chacun des Sorts connus du héros qui en prennent un (`refusDeDesignation`). VDM 12 l.23, l.48 ; CRB 099 l.9 ; LDB 46 l.113 */

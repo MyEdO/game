@@ -220,23 +220,23 @@ L'effet Encombrement des Atouts/Défauts est intégré ci-dessus (§ Objets port
 | Long sommeil | = | = |
 | Sibilance | = | = |
 
-(ZI 13 l.725-729)
+(ZI 13 l.726-730)
 
 **En avoir n'est pas illégal**, mais on te demandera pourquoi. (LDB 71 l.5)
 
 #### Les poisons › Sur une arme
 
 - **Lotus noir** : dès 1 Blessure subie, 2 États *Empoisonné*. On les combat par un Test de Résistance Complexe (−10). (LDB 71 l.31)
-- **Baiser de la vouivre** : une blessure force un Test de Résistance, ou 5 Blessures de plus, sans compter l'Endurance ni l'armure. L'arme doit servir dans les 2 + 1d10 Rounds. Onguent, avec un dard de vouivre (2 Enc). (ZI 13 l.472, ZI 13 l.474, ZI 13 l.476)
-- **Boursoufleur** : dès 1 Blessure, 1d10 Blessures de plus, sans Test. L'arme doit servir dans l'heure, et garde des taches vertes, souvent pour toujours. Onguent, potion ou cru, avec une glande d'arachnarok (1 Enc). (ZI 13 l.480, ZI 13 l.482, ZI 13 l.486, ZI 13 l.488)
+- **Baiser de la vouivre** : une blessure force un Test de Résistance, ou 5 Blessures de plus, sans compter l'Endurance ni l'armure. L'arme doit servir dans les 2 + 1d10 Rounds. Onguent, avec un dard de vouivre (2 Enc). (ZI 13 l.473, ZI 13 l.475, ZI 13 l.477)
+- **Boursoufleur** : dès 1 Blessure, 1d10 Blessures de plus, sans Test. L'arme doit servir dans l'heure, et garde des taches vertes, souvent pour toujours. Onguent, potion ou cru, avec une glande d'arachnarok (1 Enc). (ZI 13 l.481, ZI 13 l.483, ZI 13 l.487, ZI 13 l.489)
 
 #### Les poisons › Dans un verre ou un plat
 
 - **Brise-cœur** : 4 États *Empoisonné*. On les combat par un Test de Résistance Complexe (−10). Ni odeur ni couleur. (LDB 71 l.22)
-- **Boursoufleur** : Test de Résistance Difficile (−20), ou une Blessure Critique au corps. (ZI 13 l.488)
-- **Long sommeil** : Test de Résistance Difficile (−20). Raté, la victime se sent juste un peu fatiguée. Quand elle s'endort, second Test Difficile (−20), ou elle ne se réveille jamais. Avant qu'elle dorme, un antidote puissant ou un sort peut la sauver. Potion, avec une glande de mangeuse d'hommes de la Drakwald (1 Enc). (ZI 13 l.492, ZI 13 l.494, ZI 13 l.496, ZI 13 l.505)
-- **Le repérer** dans un plat : −40 aux Tests. (ZI 13 l.496)
-- **Sibilance** : pendant 6 heures, tout effort donne 1 État *Exténué*, ou 2 s'il en donnait déjà un. À la fin de chaque heure, un Test de Résistance Intermédiaire (+0) y met fin, mais les *Exténué* restent jusqu'au repos. Potion, avec un foie de rhinox (1 Enc). (ZI 13 l.509, ZI 13 l.511, ZI 13 l.513, ZI 13 l.515)
+- **Boursoufleur** : Test de Résistance Difficile (−20), ou une Blessure Critique au corps. (ZI 13 l.489)
+- **Long sommeil** : Test de Résistance Difficile (−20). Raté, la victime se sent juste un peu fatiguée. Quand elle s'endort, second Test Difficile (−20), ou elle ne se réveille jamais. Avant qu'elle dorme, un antidote puissant ou un sort peut la sauver. Potion, avec une glande de mangeuse d'hommes de la Drakwald (1 Enc). (ZI 13 l.493, ZI 13 l.495, ZI 13 l.497, ZI 13 l.506)
+- **Le repérer** dans un plat : −40 aux Tests. (ZI 13 l.497)
+- **Sibilance** : pendant 6 heures, tout effort donne 1 État *Exténué*, ou 2 s'il en donnait déjà un. À la fin de chaque heure, un Test de Résistance Intermédiaire (+0) y met fin, mais les *Exténué* restent jusqu'au repos. Potion, avec un foie de rhinox (1 Enc). (ZI 13 l.510, ZI 13 l.512, ZI 13 l.514, ZI 13 l.516)
 
 #### Les drogues › Prix d'une drogue
 
@@ -354,9 +354,9 @@ Sève d'une plante des jungles des Terres du Sud. Utilisée pour enduire les lam
   enduite reçoit immédiatement **2 États *Empoisonné***.
 - Antidote : Test de **Résistance Complexe (−10)**.
 
-#### Poisons du Zoo impérial (`ZI 13 l.470-515`)
+#### Poisons du Zoo impérial (`ZI 13 l.471-516`)
 
-Vendus déjà préparés (`ZI 13 l.721-728`) : leur emploi n'exige pas la Compétence de préparation. L'onguent n'est pas un cataplasme (`ZI 13 l.451`) ; il enduit une arme.
+Vendus déjà préparés (`ZI 13 l.722-729`) : leur emploi n'exige pas la Compétence de préparation. L'onguent n'est pas un cataplasme (`ZI 13 l.452`) ; il enduit une arme.
 
 | Poison | Coût | Disponibilité | Forme | Effet | Réf |
 |---|---|---|---|---|---|
@@ -368,7 +368,7 @@ Vendus déjà préparés (`ZI 13 l.721-728`) : leur emploi n'exige pas la Compé
 
 **[au MJ]**, valeurs maison révisables portées par chaque entrée : la Difficulté du Test du baiser de la vouivre (Intermédiaire), l'heure où s'endort la victime du long sommeil (8 heures après la prise), le compte d'*Exténué* de la sibilance (un par heure).
 
-Non modélisés : le Test de Corps à corps Intermédiaire (+0) pour enduire une lame en combat (`ZI 13 l.455`), la pénalité de détection (`l.496`), le doublement des *Exténué* d'autres causes sous sibilance (`l.513`).
+Non modélisés : le Test de Corps à corps Intermédiaire (+0) pour enduire une lame en combat (`ZI 13 l.456`), la pénalité de détection (`l.497`), le doublement des *Exténué* d'autres causes sous sibilance (`l.514`).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eequipementpoisons-du-zoo-imperial-zi-13-l-470-515)
 
@@ -519,10 +519,10 @@ Branche écrasée maintenue sous le nez.
 
 #### Préparer une potion ou un onguent › Qui sait le faire
 
-- **Une potion** : Métier (Alchimiste), ou Métier (Apothicaire) à −20. (ZI 13 l.447)
-- **Un onguent** : Métier (Alchimiste), ou Métier (Herboriste) à −20. (ZI 13 l.457)
-- **Une préparation crue** : aucune Compétence, si tu sais quel morceau avaler. Métier (Cuisinier) ou Métier (Empoisonneur) en cache le goût. (ZI 13 l.461)
-- **Pour un poison** : Métier (Empoisonneur) sert à l'appliquer, le doser et en cacher le goût. Métier (Alchimiste ou Apothicaire) ne sert qu'à le créer. (ZI 13 l.468)
+- **Une potion** : Métier (Alchimiste), ou Métier (Apothicaire) à −20. (ZI 13 l.448)
+- **Un onguent** : Métier (Alchimiste), ou Métier (Herboriste) à −20. (ZI 13 l.458)
+- **Une préparation crue** : aucune Compétence, si tu sais quel morceau avaler. Métier (Cuisinier) ou Métier (Empoisonneur) en cache le goût. (ZI 13 l.462)
+- **Pour un poison** : Métier (Empoisonneur) sert à l'appliquer, le doser et en cacher le goût. Métier (Alchimiste ou Apothicaire) ne sert qu'à le créer. (ZI 13 l.469)
 
 #### Préparer une potion ou un onguent › Combien de temps ça se garde
 
@@ -533,27 +533,27 @@ Branche écrasée maintenue sous le nez.
 | Faisandés | 1 mois | 1 semaine | Impossible |
 | Pourris | Souvent inutilisables | Inutilisables | Impossible |
 
-(ZI 13 l.447, ZI 13 l.453, ZI 13 l.461)
+(ZI 13 l.448, ZI 13 l.454, ZI 13 l.462)
 
 #### Préparer une potion ou un onguent › Enduire une arme
 
-- **Une dose** couvre une arme, ou trois flèches ou carreaux. (ZI 13 l.455)
-- **Au calme** : pas de Test, en général. (ZI 13 l.455)
-- **En combat**, sur une arme qui tranche ou qui perce : une Action et un Test de Corps à corps Intermédiaire (+0). À −5 DR ou pire, tu te blesses et tu subis toi-même l'onguent. (ZI 13 l.455)
+- **Une dose** couvre une arme, ou trois flèches ou carreaux. (ZI 13 l.456)
+- **Au calme** : pas de Test, en général. (ZI 13 l.456)
+- **En combat**, sur une arme qui tranche ou qui perce : une Action et un Test de Corps à corps Intermédiaire (+0). À −5 DR ou pire, tu te blesses et tu subis toi-même l'onguent. (ZI 13 l.456)
 
 ### Preuves
 
-> « Les potions sont généralement préparées avec la Compétence Métier (Alchimiste), ou avec la Compétence Métier (Apothicaire) avec une pénalité de -20. Une potion préparée dans les règles de l'art et avec des composants Frais peut être conservée pendant un an dans une fiole ou une bouteille hermétiquement fermée. Les potions créées avec des composants Conservés tiennent six mois, tandis que celles réalisées avec des composants Faisandés ne seront bonnes qu'un mois. Les composants Pourris sont souvent inutilisables pour la préparation de potions. » — `ZI 13 l.447`
+> « Les potions sont généralement préparées avec la Compétence Métier (Alchimiste), ou avec la Compétence Métier (Apothicaire) avec une pénalité de -20. Une potion préparée dans les règles de l'art et avec des composants Frais peut être conservée pendant un an dans une fiole ou une bouteille hermétiquement fermée. Les potions créées avec des composants Conservés tiennent six mois, tandis que celles réalisées avec des composants Faisandés ne seront bonnes qu'un mois. Les composants Pourris sont souvent inutilisables pour la préparation de potions. » — `ZI 13 l.448`
 
-> « Les onguents préparés avec des composants Frais ou Conservés peuvent être gardés pendant un mois avant de perdre leurs effets, ou de devenir toxiques. Ceux réalisés avec des composants Faisandés tiennent une semaine, alors que les composants Pourris sont inutilisables. » — `ZI 13 l.453`
+> « Les onguents préparés avec des composants Frais ou Conservés peuvent être gardés pendant un mois avant de perdre leurs effets, ou de devenir toxiques. Ceux réalisés avec des composants Faisandés tiennent une semaine, alors que les composants Pourris sont inutilisables. » — `ZI 13 l.454`
 
-> « Les onguents peuvent être appliqués directement sur une plaie ou bien étalés sur une arme ou une armure, selon leur effet. L'application d'un onguent sur une arme ne nécessite généralement pas de Test. Cependant, pour étaler un onguent sur une arme tranchante ou perçante en une Action pendant un combat, un Personnage doit réussir un Test de **Corps à corps Intermédiaire (+0)**. En cas d'échec de -5 DR ou plus, l'aventurier s'est blessé pendant la procédure et a été exposé à l'onguent, comme s'il avait été touché par une arme recouverte de cette substance. Un onguent permet d'enduire une arme ou trois carreaux ou flèches. » — `ZI 13 l.455`
+> « Les onguents peuvent être appliqués directement sur une plaie ou bien étalés sur une arme ou une armure, selon leur effet. L'application d'un onguent sur une arme ne nécessite généralement pas de Test. Cependant, pour étaler un onguent sur une arme tranchante ou perçante en une Action pendant un combat, un Personnage doit réussir un Test de **Corps à corps Intermédiaire (+0)**. En cas d'échec de -5 DR ou plus, l'aventurier s'est blessé pendant la procédure et a été exposé à l'onguent, comme s'il avait été touché par une arme recouverte de cette substance. Un onguent permet d'enduire une arme ou trois carreaux ou flèches. » — `ZI 13 l.456`
 
-> « La préparation d'onguents exige la Compétence Métier (Alchimiste), mais les Personnages qui possèdent la Compétence Métier (Herboriste) peuvent s'y essayer avec une pénalité de -20. » — `ZI 13 l.457`
+> « La préparation d'onguents exige la Compétence Métier (Alchimiste), mais les Personnages qui possèdent la Compétence Métier (Herboriste) peuvent s'y essayer avec une pénalité de -20. » — `ZI 13 l.458`
 
-> « Leur nom ne laisse pas de place à l'imagination : les préparations crues doivent être mâchées, avalées, bues ou ingérées telles quelles pour qu'elles fassent effet. Il arrive que certaines personnes cuisinent de tels composants, mais cela ne sert qu'à en améliorer le goût ou en faciliter l'ingestion. Les préparations crues exigent des composants Frais. Elles se conservent rarement plus d'un jour ou deux avant de devenir inutilisables, même en cas de cuisson. Aucune Compétence particulière n'est requise pour créer ou consommer une préparation crue, si ce n'est la connaissance des parties de l'animal qu'il faut ingérer. Les Compétences Métier (Cuisinier) et Métier (Empoisonneur) permettent à un Personnage de dissimuler le goût parfois désagréable des composants, que ce soit pour de bonnes ou de mauvaises raisons. » — `ZI 13 l.461`
+> « Leur nom ne laisse pas de place à l'imagination : les préparations crues doivent être mâchées, avalées, bues ou ingérées telles quelles pour qu'elles fassent effet. Il arrive que certaines personnes cuisinent de tels composants, mais cela ne sert qu'à en améliorer le goût ou en faciliter l'ingestion. Les préparations crues exigent des composants Frais. Elles se conservent rarement plus d'un jour ou deux avant de devenir inutilisables, même en cas de cuisson. Aucune Compétence particulière n'est requise pour créer ou consommer une préparation crue, si ce n'est la connaissance des parties de l'animal qu'il faut ingérer. Les Compétences Métier (Cuisinier) et Métier (Empoisonneur) permettent à un Personnage de dissimuler le goût parfois désagréable des composants, que ce soit pour de bonnes ou de mauvaises raisons. » — `ZI 13 l.462`
 
-> « La plupart des poisons sont créés à partir de composants végétaux, mais certains nécessitent le venin de différentes créatures. L'effort supplémentaire requis pour prélever de tels composants est parfois justifié, car les antidotes pour ces poisons sont tout aussi difficiles à préparer. La Compétence Métier (Empoisonneur) est utilisée pour appliquer ces poisons, déterminer la dose requise, en dissimuler le goût et ainsi de suite. La Compétence Métier (Alchimiste ou Apothicaire) peut également servir, mais uniquement pour la création de poisons. » — `ZI 13 l.468`
+> « La plupart des poisons sont créés à partir de composants végétaux, mais certains nécessitent le venin de différentes créatures. L'effort supplémentaire requis pour prélever de tels composants est parfois justifié, car les antidotes pour ces poisons sont tout aussi difficiles à préparer. La Compétence Métier (Empoisonneur) est utilisée pour appliquer ces poisons, déterminer la dose requise, en dissimuler le goût et ainsi de suite. La Compétence Métier (Alchimiste ou Apothicaire) peut également servir, mais uniquement pour la création de poisons. » — `ZI 13 l.469`
 
 ---
 
@@ -568,27 +568,27 @@ Branche écrasée maintenue sous le nez.
 | Potion à deux têtes | = | = | Sang d'amphisbaena (1 Enc) |
 | Solvant à bézoard | = | = | Estomac de chèvre (1 Enc) |
 
-(ZI 13 l.523, ZI 13 l.543, ZI 13 l.731, ZI 13 l.733)
+(ZI 13 l.524, ZI 13 l.544, ZI 13 l.732, ZI 13 l.734)
 
-- **Potion à deux têtes** (potion, onguent ou crue) : +40 pour résister à n'importe quel poison. (ZI 13 l.523, ZI 13 l.527)
-- **Solvant à bézoard** (potion) : verses-y une goutte d'un poison, et il devient l'antidote de ce poison. Il faut exactement la même préparation, pas une autre de la même recette. Une fois fait, il ne sert contre aucun autre. (ZI 13 l.541, ZI 13 l.548, ZI 13 l.550)
-- **Contre une morsure**, le venin de la bête qui a mordu suffit. (ZI 13 l.550)
+- **Potion à deux têtes** (potion, onguent ou crue) : +40 pour résister à n'importe quel poison. (ZI 13 l.524, ZI 13 l.528)
+- **Solvant à bézoard** (potion) : verses-y une goutte d'un poison, et il devient l'antidote de ce poison. Il faut exactement la même préparation, pas une autre de la même recette. Une fois fait, il ne sert contre aucun autre. (ZI 13 l.542, ZI 13 l.549, ZI 13 l.551)
+- **Contre une morsure**, le venin de la bête qui a mordu suffit. (ZI 13 l.551)
 
 #### Soigner un empoisonné › Prévenir
 
-**Protection du cerf** (potion, 3 CO, Rare) : bue avant, elle immunise une heure contre tout poison. Bue après, elle ne fait rien. (ZI 13 l.682, ZI 13 l.686, ZI 13 l.747)
+**Protection du cerf** (potion, 3 CO, Rare) : bue avant, elle immunise une heure contre tout poison. Bue après, elle ne fait rien. (ZI 13 l.683, ZI 13 l.687, ZI 13 l.748)
 
 ### Preuves
 
-> « Une préparation de sang d'amphisbaena confère un bonus de +40 pour résister aux effets de n'importe quel poison. » — `ZI 13 l.527`
+> « Une préparation de sang d'amphisbaena confère un bonus de +40 pour résister aux effets de n'importe quel poison. » — `ZI 13 l.528`
 
-> « Le solvant à bézoard est un mélange d'alcool et d'autres liquides conservés dans un estomac de chèvre pendant une nuit, avant d'être introduit dans une potion. Il n'est d'aucune utilité en l'état, mais il suffit d'y verser une goutte de n'importe quel poison pour en faire un antidote à cette substance. Cette capacité est bien entendu très pratique, mais elle est limitée par sa spécificité. En effet, l'antidote n'est efficace que si une goutte du poison particulier à traiter est utilisée. Les poisons similaires, même des mixtures fraîchement préparées avec les mêmes ingrédients, ne fonctionneront pas. Il faut prendre exactement le même poison issu de la même préparation. » — `ZI 13 l.548`
+> « Le solvant à bézoard est un mélange d'alcool et d'autres liquides conservés dans un estomac de chèvre pendant une nuit, avant d'être introduit dans une potion. Il n'est d'aucune utilité en l'état, mais il suffit d'y verser une goutte de n'importe quel poison pour en faire un antidote à cette substance. Cette capacité est bien entendu très pratique, mais elle est limitée par sa spécificité. En effet, l'antidote n'est efficace que si une goutte du poison particulier à traiter est utilisée. Les poisons similaires, même des mixtures fraîchement préparées avec les mêmes ingrédients, ne fonctionneront pas. Il faut prendre exactement le même poison issu de la même préparation. » — `ZI 13 l.549`
 
-> « Cela ne pose pas de problème lorsqu'il s'agit de traiter la morsure d'un animal venimeux, car il est souvent possible de capturer la créature concernée et d'en extraire le venin. Cependant, il est plus difficile de soigner les empoisonnements criminels, car le coupable ne conserve généralement pas de preuves aussi flagrantes qu'un échantillon du poison utilisé. Quand une goutte du poison ciblé est ajoutée à une potion de solvant à bézoard, celle-ci ne doit pas être utilisée pour en traiter un autre. L'incorporation d'autres substances toxiques ne fait que rendre le mélange légèrement néfaste. » — `ZI 13 l.550`
+> « Cela ne pose pas de problème lorsqu'il s'agit de traiter la morsure d'un animal venimeux, car il est souvent possible de capturer la créature concernée et d'en extraire le venin. Cependant, il est plus difficile de soigner les empoisonnements criminels, car le coupable ne conserve généralement pas de preuves aussi flagrantes qu'un échantillon du poison utilisé. Quand une goutte du poison ciblé est ajoutée à une potion de solvant à bézoard, celle-ci ne doit pas être utilisée pour en traiter un autre. L'incorporation d'autres substances toxiques ne fait que rendre le mélange légèrement néfaste. » — `ZI 13 l.551`
 
-> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 13 l.686`
+> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 13 l.687`
 
-Prix : `ZI 13 l.730-733`.
+Prix : `ZI 13 l.731-734`.
 
 ---
 
@@ -618,98 +618,98 @@ Prix : `ZI 13 l.730-733`.
 | Sang-douleur | = | Potion, crue | Bile de squig (1 Enc) |
 | Sang de la mer | = | Potion | Sang de wyrm des mers (1 Enc) |
 
-(ZI 13 l.558-719, ZI 13 l.732-750)
+(ZI 13 l.559-720, ZI 13 l.733-751)
 
-**Disponibilité** : Rare. Le remède de Lurek est Limité, le dernier souffle Exotique. (ZI 13 l.732-750)
+**Disponibilité** : Rare. Le remède de Lurek est Limité, le dernier souffle Exotique. (ZI 13 l.733-751)
 
 #### Les concoctions › Attaquer
 
-- **Acide de troll** : perce 8 points d'Encombrement d'équipement, et inflige +9 Dégâts. Jeté comme arme de fortune : Atout *Perforante*, Défaut *Dangereuse*. (ZI 13 l.562)
-- **Feu de Carroburg** : tu gagnes une fois le Trait *Souffle (Feu)*, à 10 Dégâts, sans dépenser d'Avantage. Aussitôt après, Test de Résistance Difficile (−20), ou 1 État *En flammes*. (ZI 13 l.620)
-- **Feu liquide** : brûle sur n'importe quoi, même un marais. Jeté, il compte comme une bombe incendiaire, et ses États *En flammes* ne peuvent pas s'éteindre pendant 3 Rounds. (ZI 13 l.630)
-- **Razorflamme**, dans une bombe incendiaire : ses flammes comptent comme une attaque Magique. (ZI 13 l.698)
-- **Razorflamme**, sur une arme qu'on enflamme : pendant 1d10 Rounds, 1 État *En flammes* à chaque coup, et l'Atout *Magique*. En être pris avec peut valoir le bûcher. (ZI 13 l.700, ZI 13 l.702)
-- **Malveillance** : Test de Résistance Complexe (−10). Réussi, tu as le Trait *Sang corrosif* pendant 3 Rounds plus ton DR : une créature *Bestiale* qui s'y brûle en te mordant ne te mord plus du combat. Raté, 2 États *Empoisonné*. (ZI 13 l.663)
+- **Acide de troll** : perce 8 points d'Encombrement d'équipement, et inflige +9 Dégâts. Jeté comme arme de fortune : Atout *Perforante*, Défaut *Dangereuse*. (ZI 13 l.563)
+- **Feu de Carroburg** : tu gagnes une fois le Trait *Souffle (Feu)*, à 10 Dégâts, sans dépenser d'Avantage. Aussitôt après, Test de Résistance Difficile (−20), ou 1 État *En flammes*. (ZI 13 l.621)
+- **Feu liquide** : brûle sur n'importe quoi, même un marais. Jeté, il compte comme une bombe incendiaire, et ses États *En flammes* ne peuvent pas s'éteindre pendant 3 Rounds. (ZI 13 l.631)
+- **Razorflamme**, dans une bombe incendiaire : ses flammes comptent comme une attaque Magique. (ZI 13 l.699)
+- **Razorflamme**, sur une arme qu'on enflamme : pendant 1d10 Rounds, 1 État *En flammes* à chaque coup, et l'Atout *Magique*. En être pris avec peut valoir le bûcher. (ZI 13 l.701, ZI 13 l.703)
+- **Malveillance** : Test de Résistance Complexe (−10). Réussi, tu as le Trait *Sang corrosif* pendant 3 Rounds plus ton DR : une créature *Bestiale* qui s'y brûle en te mordant ne te mord plus du combat. Raté, 2 États *Empoisonné*. (ZI 13 l.664)
 
 #### Les concoctions › Tenir au combat
 
-- **Furie du preyton** : *Frénésie* pendant 1d10 Rounds, que rien ne calme avant. (ZI 13 l.649)
-- **Sang-douleur** : pendant une heure, le Trait *Insensible à la douleur*, et la plupart des effets des Blessures Critiques ne comptent plus, sauf une amputation. Tu peux quand même en mourir, et tout revient ensuite. (ZI 13 l.708, ZI 13 l.710)
-- **Bouclier de la forge**, sur le corps et l'équipement : pendant une heure, 4 PA contre tout feu, même magique, pas d'État *En flammes*, mais −20 d'Agilité et d'Initiative. S'enlève à l'alcool. (ZI 13 l.572, ZI 13 l.575)
-- **Fléau de la sorcière** : pendant une heure, le Trait *Résistance à la Magie 3* : 3 DR de moins à tout sort qui te touche. (ZI 13 l.641)
-- **Le fléau en plusieurs doses** : chacune ajoute 1 à l'Indice et une heure. Pour chaque dose après la première, Test de Résistance Intermédiaire (+0), ou, pendant 10 Rounds, 1 État *Empoisonné* par Round pour toi et pour qui te touche à main nue. (ZI 13 l.643)
+- **Furie du preyton** : *Frénésie* pendant 1d10 Rounds, que rien ne calme avant. (ZI 13 l.650)
+- **Sang-douleur** : pendant une heure, le Trait *Insensible à la douleur*, et la plupart des effets des Blessures Critiques ne comptent plus, sauf une amputation. Tu peux quand même en mourir, et tout revient ensuite. (ZI 13 l.709, ZI 13 l.711)
+- **Bouclier de la forge**, sur le corps et l'équipement : pendant une heure, 4 PA contre tout feu, même magique, pas d'État *En flammes*, mais −20 d'Agilité et d'Initiative. S'enlève à l'alcool. (ZI 13 l.573, ZI 13 l.576)
+- **Fléau de la sorcière** : pendant une heure, le Trait *Résistance à la Magie 3* : 3 DR de moins à tout sort qui te touche. (ZI 13 l.642)
+- **Le fléau en plusieurs doses** : chacune ajoute 1 à l'Indice et une heure. Pour chaque dose après la première, Test de Résistance Intermédiaire (+0), ou, pendant 10 Rounds, 1 État *Empoisonné* par Round pour toi et pour qui te touche à main nue. (ZI 13 l.644)
 
 #### Les concoctions › Soigner
 
-- **Poudre de veine**, onguent : retire tous les États *Hémorragique*, sans Test de Guérison. (ZI 13 l.671)
-- **Poudre de veine**, potion : pendant une heure, retire 1 État *Hémorragique* à la fin de chacun de tes Rounds. Un vampire qui te mord n'en tire aucune Blessure. (ZI 13 l.673, ZI 13 l.677)
-- **Une seconde dose de poudre de veine** pendant la première : Test de Résistance Intermédiaire (+0), ou 1d10 Blessures perdues et 1 État *Exténué*. (ZI 13 l.675)
-- **Sang de la mer** : 3 États *Empoisonné* sans Test pour les éviter, ton Bonus d'Endurance en Blessures rendues, et le Trait *Régénération* tant qu'il te reste un *Empoisonné*. (ZI 13 l.719)
-- **Remède de Lurek** : dans la minute, efface les malus de l'alcool et l'État *Ivre*. Ensuite, 1 État *Exténué* pendant 10 heures moins ton Bonus d'Endurance, que seuls le temps et le repos retirent. (ZI 13 l.537)
-- **Protection du cerf**, bue avant : une heure sans craindre aucun poison. (ZI 13 l.686)
+- **Poudre de veine**, onguent : retire tous les États *Hémorragique*, sans Test de Guérison. (ZI 13 l.672)
+- **Poudre de veine**, potion : pendant une heure, retire 1 État *Hémorragique* à la fin de chacun de tes Rounds. Un vampire qui te mord n'en tire aucune Blessure. (ZI 13 l.674, ZI 13 l.678)
+- **Une seconde dose de poudre de veine** pendant la première : Test de Résistance Intermédiaire (+0), ou 1d10 Blessures perdues et 1 État *Exténué*. (ZI 13 l.676)
+- **Sang de la mer** : 3 États *Empoisonné* sans Test pour les éviter, ton Bonus d'Endurance en Blessures rendues, et le Trait *Régénération* tant qu'il te reste un *Empoisonné*. (ZI 13 l.720)
+- **Remède de Lurek** : dans la minute, efface les malus de l'alcool et l'État *Ivre*. Ensuite, 1 État *Exténué* pendant 10 heures moins ton Bonus d'Endurance, que seuls le temps et le repos retirent. (ZI 13 l.538)
+- **Protection du cerf**, bue avant : une heure sans craindre aucun poison. (ZI 13 l.687)
 
 #### Les concoctions › Savoir et se cacher
 
-- **Camouflarbre**, sur tout le corps : +40 aux Tests de Discrétion contre la vue. Sur le visage et les mains : +10, pour un quart de dose. L'odeur, elle, se sent. (ZI 13 l.583, ZI 13 l.587)
-- **Dernier souffle**, dans la gorge d'un mort de moins d'un jour : pose-lui trois questions. Il peut se taire, pas mentir. À la quatrième, il devient une chose du Bois mort et attaque tout le monde. (ZI 13 l.595)
-- **Esprit clair** : le Trait *À sang-froid*, et tu peux inverser un Test raté de Force Mentale. Mais un État *Surpris* ne part pas dès la première occasion. (ZI 13 l.606)
-- **Liqueur de serpent du prophète** : des visions, au choix du MJ, et un Test de Résistance à l'alcool. Réussi : dans l'heure, un point de Chance inverse les dés de n'importe quel Test raté. (ZI 13 l.655)
+- **Camouflarbre**, sur tout le corps : +40 aux Tests de Discrétion contre la vue. Sur le visage et les mains : +10, pour un quart de dose. L'odeur, elle, se sent. (ZI 13 l.584, ZI 13 l.588)
+- **Dernier souffle**, dans la gorge d'un mort de moins d'un jour : pose-lui trois questions. Il peut se taire, pas mentir. À la quatrième, il devient une chose du Bois mort et attaque tout le monde. (ZI 13 l.596)
+- **Esprit clair** : le Trait *À sang-froid*, et tu peux inverser un Test raté de Force Mentale. Mais un État *Surpris* ne part pas dès la première occasion. (ZI 13 l.607)
+- **Liqueur de serpent du prophète** : des visions, au choix du MJ, et un Test de Résistance à l'alcool. Réussi : dans l'heure, un point de Chance inverse les dés de n'importe quel Test raté. (ZI 13 l.656)
 
 ### Preuves
 
-> « Dans la minute qui suit l'ingestion, les pénalités de Caractéristique dues à des Tests de **Résistance à l'alcool** échoués ou à l'État *Ivre,* ainsi que décrit dans **WFJDR** p. 129. Le buveur subit alors un État *Exténué* pendant un nombre d'heures égal à 10 moins son Bonus d'Endurance. Cette pénalité ne pourra disparaître qu'avec du temps et du repos. » — `ZI 13 l.537`
+> « Dans la minute qui suit l'ingestion, les pénalités de Caractéristique dues à des Tests de **Résistance à l'alcool** échoués ou à l'État *Ivre,* ainsi que décrit dans **WFJDR** p. 129. Le buveur subit alors un État *Exténué* pendant un nombre d'heures égal à 10 moins son Bonus d'Endurance. Cette pénalité ne pourra disparaître qu'avec du temps et du repos. » — `ZI 13 l.538`
 
-> « Les sécrétions particulièrement caustiques du système digestif d'un troll sont souvent transportées et vendues dans des fioles prévues à cet effet. L'acide de troll est prisé des alchimistes, des sorciers, des forgerons pour la gravure et des ingénieurs pour la découpe de précision dans des endroits difficiles à atteindre. Extrêmement durable, il doit être manipulé avec précaution, sous peine d'y laisser quelques doigts. Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement et inflige +9 Dégâts de base. Si l'acide de troll est utilisé comme une arme de fortune, il possède l'Atout Perforante et le Défaut Dangereuse. » — `ZI 13 l.562`
+> « Les sécrétions particulièrement caustiques du système digestif d'un troll sont souvent transportées et vendues dans des fioles prévues à cet effet. L'acide de troll est prisé des alchimistes, des sorciers, des forgerons pour la gravure et des ingénieurs pour la découpe de précision dans des endroits difficiles à atteindre. Extrêmement durable, il doit être manipulé avec précaution, sous peine d'y laisser quelques doigts. Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement et inflige +9 Dégâts de base. Si l'acide de troll est utilisé comme une arme de fortune, il possède l'Atout Perforante et le Défaut Dangereuse. » — `ZI 13 l.563`
 
-> « Cette substance gélatineuse, dérivée de la bave de gueule d'effroi, est parfois utilisée par les nains quand ils doivent manipuler des matériaux particulièrement chauds ou bien s'occuper d'un dragon. En effet, il suffit de recouvrir son équipement et son propre corps avec cet onguent pour se préserver temporairement des effets néfastes du feu. Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d'origine magique, et immunise contre l'État *En flammes*. En revanche, l'utilisateur subit aussi une pénalité de -20 à l'Agilité et l'Initiative, car il doit veiller constamment à ne pas perdre l'équilibre à cause du produit » — `ZI 13 l.572`
+> « Cette substance gélatineuse, dérivée de la bave de gueule d'effroi, est parfois utilisée par les nains quand ils doivent manipuler des matériaux particulièrement chauds ou bien s'occuper d'un dragon. En effet, il suffit de recouvrir son équipement et son propre corps avec cet onguent pour se préserver temporairement des effets néfastes du feu. Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d'origine magique, et immunise contre l'État *En flammes*. En revanche, l'utilisateur subit aussi une pénalité de -20 à l'Agilité et l'Initiative, car il doit veiller constamment à ne pas perdre l'équilibre à cause du produit » — `ZI 13 l.573`
 
-> « glissant dont il est recouvert. Le contenu d'un flacon agit pendant une heure, mais il peut être éliminé avant ce délai en frottant avec de l'alcool. » — `ZI 13 l.575`
+> « glissant dont il est recouvert. Le contenu d'un flacon agit pendant une heure, mais il peut être éliminé avant ce délai en frottant avec de l'alcool. » — `ZI 13 l.576`
 
-> « Le camouflarbre est parfois préparé et utilisé par les elfes sylvains, quand même leur fameuse habilité à arpenter leurs forêts discrètement ne suffit plus à les dissimuler aux proies aux aguets. Étalé sur n'importe quelle surface, il prend lentement l'aspect de son environnement, afin de permettre à son utilisateur de mieux se fondre dans le paysage. Cette substance se distingue toutefois par son odeur nauséabonde. Elle est donc réservée à la traque de créatures à l'odorat peu développé, comme des intrus humains rôdant dans les bois. » — `ZI 13 l.583`
+> « Le camouflarbre est parfois préparé et utilisé par les elfes sylvains, quand même leur fameuse habilité à arpenter leurs forêts discrètement ne suffit plus à les dissimuler aux proies aux aguets. Étalé sur n'importe quelle surface, il prend lentement l'aspect de son environnement, afin de permettre à son utilisateur de mieux se fondre dans le paysage. Cette substance se distingue toutefois par son odeur nauséabonde. Elle est donc réservée à la traque de créatures à l'odorat peu développé, comme des intrus humains rôdant dans les bois. » — `ZI 13 l.584`
 
-> « Quand un individu se recouvre entièrement de camouflarbre, il bénéficie d'un bonus de +40 pour tous les Tests de **Discrétion** basés sur la vue. Une utilisation plus modeste, par exemple en se limitant au visage et aux mains, confère un bonus de +10 et ne consomme qu'un quart de dose. » — `ZI 13 l.587`
+> « Quand un individu se recouvre entièrement de camouflarbre, il bénéficie d'un bonus de +40 pour tous les Tests de **Discrétion** basés sur la vue. Une utilisation plus modeste, par exemple en se limitant au visage et aux mains, confère un bonus de +10 et ne consomme qu'un quart de dose. » — `ZI 13 l.588`
 
-> « Si on déverse cette potion dans la gorge d'un cadavre frais de moins d'un jour, elle permet de le ramener brièvement à la vie. Il peut à peine bouger et s'exprime dans un chuchotement funeste presque inaudible. Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*. Malheureusement, cette concoction alchimique est instable. Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes. Cependant, si on lui en pose une quatrième, le cadavre se transforme en une chose du Bois mort et s'attaque à toutes les personnes présentes. » — `ZI 13 l.595`
+> « Si on déverse cette potion dans la gorge d'un cadavre frais de moins d'un jour, elle permet de le ramener brièvement à la vie. Il peut à peine bouger et s'exprime dans un chuchotement funeste presque inaudible. Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*. Malheureusement, cette concoction alchimique est instable. Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes. Cependant, si on lui en pose une quatrième, le cadavre se transforme en une chose du Bois mort et s'attaque à toutes les personnes présentes. » — `ZI 13 l.596`
 
-> « Après avoir ingéré cette potion, le consommateur gagne le Trait de créature À sang-froid et peut inverser les Tests échoués basés sur la Force Mentale. S'il reçoit un État *Surpris*, ce dernier n'est pas perdu lors de la première occasion (en général, à la fin du Round ou si la victime est attaquée). » — `ZI 13 l.606`
+> « Après avoir ingéré cette potion, le consommateur gagne le Trait de créature À sang-froid et peut inverser les Tests échoués basés sur la Force Mentale. S'il reçoit un État *Surpris*, ce dernier n'est pas perdu lors de la première occasion (en général, à la fin du Round ou si la victime est attaquée). » — `ZI 13 l.607`
 
-> « Après avoir bu cette potion, l'utilisateur gagne le Trait de créature Souffle +10 (Feu) (**WFJDR**, p. 341). Il peut activer ce Trait une fois sans dépenser d'Avantage, et les effets de la boisson se dissipent ensuite. Immédiatement après avoir craché du feu, l'utilisateur doit faire un Test de **Résistance Difficile (-20)**. S'il échoue, il subit un État *En flammes*. » — `ZI 13 l.620`
+> « Après avoir bu cette potion, l'utilisateur gagne le Trait de créature Souffle +10 (Feu) (**WFJDR**, p. 341). Il peut activer ce Trait une fois sans dépenser d'Avantage, et les effets de la boisson se dissipent ensuite. Immédiatement après avoir craché du feu, l'utilisateur doit faire un Test de **Résistance Difficile (-20)**. S'il échoue, il subit un État *En flammes*. » — `ZI 13 l.621`
 
-> « Le sang de grand taurus traité par un procédé alchimique est mis en bouteille dans de petites fioles hermétiquement fermées. Lorsqu'il est déversé, il prend feu et brûle pendant un certain temps sur *n'importe quelle surface*, même un sol gelé ou un marais, mais il finira par s'éteindre en l'absence de combustible. Ce liquide est généralement trop rare et précieux pour être utilisé comme une arme, mais si c'est le cas, il est considéré comme une bombe incendiaire (**WFJDR**, p. 295). Cependant, les États *En flammes* dus à cette attaque *ne peuvent pas* être annulés pendant 3 Rounds, même si la cible est complètement plongée dans l'eau. » — `ZI 13 l.630`
+> « Le sang de grand taurus traité par un procédé alchimique est mis en bouteille dans de petites fioles hermétiquement fermées. Lorsqu'il est déversé, il prend feu et brûle pendant un certain temps sur *n'importe quelle surface*, même un sol gelé ou un marais, mais il finira par s'éteindre en l'absence de combustible. Ce liquide est généralement trop rare et précieux pour être utilisé comme une arme, mais si c'est le cas, il est considéré comme une bombe incendiaire (**WFJDR**, p. 295). Cependant, les États *En flammes* dus à cette attaque *ne peuvent pas* être annulés pendant 3 Rounds, même si la cible est complètement plongée dans l'eau. » — `ZI 13 l.631`
 
-> « C'est cette particularité qui permet aux alchimistes de créer la potion du nom de fléau de la sorcière. Préparée à partir de dents broyées, elle confère une protection modérée contre la magie. Après ingestion, l'utilisateur gagne le Trait de créature Résistance à la Magie 3, qui réduit de 3 le DR de tout sort qui l'affecte. Cet effet dure une heure. » — `ZI 13 l.641`
+> « C'est cette particularité qui permet aux alchimistes de créer la potion du nom de fléau de la sorcière. Préparée à partir de dents broyées, elle confère une protection modérée contre la magie. Après ingestion, l'utilisateur gagne le Trait de créature Résistance à la Magie 3, qui réduit de 3 le DR de tout sort qui l'affecte. Cet effet dure une heure. » — `ZI 13 l.642`
 
-> « Il est possible de consommer plusieurs doses à la fois, chacune augmentant de 1 la valeur de Résistance à la Magie et prolongeant d'une heure la durée de l'effet. On raconte que cette protection pourrait devenir permanente en buvant suffisamment de potions de fléau de la sorcière. C'est cependant une pratique peu judicieuse. L'utilisateur doit faire un Test de **Résistance Intermédiaire (+0)** pour chaque dose ingérée après la première. En cas d'échec, il commence à sécréter la bave visqueuse et toxique qui recouvre chaque gueule d'effroi. Il subit un État *Empoisonné* par Round, tout comme quiconque le touche sans prendre les précautions qui s'imposent, par exemple en portant des gants épais. Cet effet dure pendant dix Rounds. Si l'utilisateur est encore vivant, la potion se dissipe et tous les États *Empoisonné* liés à sa consommation disparaissent. » — `ZI 13 l.643`
+> « Il est possible de consommer plusieurs doses à la fois, chacune augmentant de 1 la valeur de Résistance à la Magie et prolongeant d'une heure la durée de l'effet. On raconte que cette protection pourrait devenir permanente en buvant suffisamment de potions de fléau de la sorcière. C'est cependant une pratique peu judicieuse. L'utilisateur doit faire un Test de **Résistance Intermédiaire (+0)** pour chaque dose ingérée après la première. En cas d'échec, il commence à sécréter la bave visqueuse et toxique qui recouvre chaque gueule d'effroi. Il subit un État *Empoisonné* par Round, tout comme quiconque le touche sans prendre les précautions qui s'imposent, par exemple en portant des gants épais. Cet effet dure pendant dix Rounds. Si l'utilisateur est encore vivant, la potion se dissipe et tous les États *Empoisonné* liés à sa consommation disparaissent. » — `ZI 13 l.644`
 
-> « Le preyton est une créature habitée par un état de rage permanent, que de nombreux mythes tentent d'expliquer. Cependant, une chose est sûre : il est extrêmement facile d'extraire cette fureur de son corps. Quand une personne boit cette potion, elle entre immédiatement dans un État de *Frénésie* (**WFJDR**, p. 190), qui dure 1d10 Rounds et ne peut pas être calmée avant ce délai. » — `ZI 13 l.649`
+> « Le preyton est une créature habitée par un état de rage permanent, que de nombreux mythes tentent d'expliquer. Cependant, une chose est sûre : il est extrêmement facile d'extraire cette fureur de son corps. Quand une personne boit cette potion, elle entre immédiatement dans un État de *Frénésie* (**WFJDR**, p. 190), qui dure 1d10 Rounds et ne peut pas être calmée avant ce délai. » — `ZI 13 l.650`
 
-> « Ce breuvage extrêmement puissant a été distillé avec de petites quantités de venin d'amphisbaena, et permettrait à celui qui l'ingère d'avoir des visions précises d'événements passés et futurs. L'utilisateur n'a plus aucun contrôle sur ce qu'il perçoit, si tant est qu'il perçoive quoi que ce soit. Les informations obtenues ainsi sont laissées à la discrétion du MJ. Il doit effectuer un Test de **Résistance à l'alcool**. En cas de succès, grâce aux avenirs potentiels qui défilent devant lui, il pourra dépenser un point de Chance dans l'heure qui suit pour inverser les dés de n'importe quel Test échoué. » — `ZI 13 l.655`
+> « Ce breuvage extrêmement puissant a été distillé avec de petites quantités de venin d'amphisbaena, et permettrait à celui qui l'ingère d'avoir des visions précises d'événements passés et futurs. L'utilisateur n'a plus aucun contrôle sur ce qu'il perçoit, si tant est qu'il perçoive quoi que ce soit. Les informations obtenues ainsi sont laissées à la discrétion du MJ. Il doit effectuer un Test de **Résistance à l'alcool**. En cas de succès, grâce aux avenirs potentiels qui défilent devant lui, il pourra dépenser un point de Chance dans l'heure qui suit pour inverser les dés de n'importe quel Test échoué. » — `ZI 13 l.656`
 
-> « Ce breuvage légendaire serait préparé en mélangeant du sang de chimère avec de nombreux ingrédients exotiques et de la bière naine extra forte. Cette substance transforme alors le sang de celui qui l'ingère en une arme mortelle. Son buveur doit effectuer un Test de **Résistance Complexe (-10)**. En cas de succès, il obtient le Trait de créature Sang corrosif pendant 3+DR Rounds. S'il échoue, il subit deux États *Empoisonné*. Toute créature possédant le Trait de créature Bestial mordant l'utilisateur et recevant des Dégâts en conséquence ne le mordra plus pendant le combat, mais elle pourra toujours attaquer avec d'autres méthodes. » — `ZI 13 l.663`
+> « Ce breuvage légendaire serait préparé en mélangeant du sang de chimère avec de nombreux ingrédients exotiques et de la bière naine extra forte. Cette substance transforme alors le sang de celui qui l'ingère en une arme mortelle. Son buveur doit effectuer un Test de **Résistance Complexe (-10)**. En cas de succès, il obtient le Trait de créature Sang corrosif pendant 3+DR Rounds. S'il échoue, il subit deux États *Empoisonné*. Toute créature possédant le Trait de créature Bestial mordant l'utilisateur et recevant des Dégâts en conséquence ne le mordra plus pendant le combat, mais elle pourra toujours attaquer avec d'autres méthodes. » — `ZI 13 l.664`
 
-> « Ce mélange n'est pas aussi populaire que le faxtoryll, mais il est parfois utilisé pour traiter les saignements abondants dans les régions où cette herbe se fait rare. Lorsqu'on la prépare comme un onguent, la poudre de veine peut être étalée sur une plaie pour dissiper tous les États *Hémorragique* sans nécessiter de Test de **Guérison**. » — `ZI 13 l.671`
+> « Ce mélange n'est pas aussi populaire que le faxtoryll, mais il est parfois utilisé pour traiter les saignements abondants dans les régions où cette herbe se fait rare. Lorsqu'on la prépare comme un onguent, la poudre de veine peut être étalée sur une plaie pour dissiper tous les États *Hémorragique* sans nécessiter de Test de **Guérison**. » — `ZI 13 l.672`
 
-> « Sous forme de potion, l'effet est moins radical, mais il dure plus longtemps. Après avoir bu une potion de poudre de veine, un Personnage peut annuler un État *Hémorragique* à la fin de chacun de ses Rounds pendant une heure. Cette mixture est parfois utilisée par les gladiateurs et autres lutteurs professionnels en préparation d'un combat difficile. » — `ZI 13 l.673`
+> « Sous forme de potion, l'effet est moins radical, mais il dure plus longtemps. Après avoir bu une potion de poudre de veine, un Personnage peut annuler un État *Hémorragique* à la fin de chacun de ses Rounds pendant une heure. Cette mixture est parfois utilisée par les gladiateurs et autres lutteurs professionnels en préparation d'un combat difficile. » — `ZI 13 l.674`
 
-> « Cependant, la poudre de veine peut être dangereuse, quelle que soit la façon dont on s'en sert. Si un Personnage utilise une deuxième dose de potion ou d'onguent alors qu'il est déjà sous l'effet de la poudre de veine, il doit réussir un Test de **Résistance Intermédiaire (+0)** ou perdre 1d10 Blessures et subir un État *Exténué*, car son sang commence à coaguler dans ses propres veines. » — `ZI 13 l.675`
+> « Cependant, la poudre de veine peut être dangereuse, quelle que soit la façon dont on s'en sert. Si un Personnage utilise une deuxième dose de potion ou d'onguent alors qu'il est déjà sous l'effet de la poudre de veine, il doit réussir un Test de **Résistance Intermédiaire (+0)** ou perdre 1d10 Blessures et subir un État *Exténué*, car son sang commence à coaguler dans ses propres veines. » — `ZI 13 l.676`
 
-> « Les potions de poudre de veine ont une fonction alternative bien moins connue, dans les combats contre les vampires et autres morts-vivants. En effet, il est impossible pour un vampire ou un monstre avec le Trait de créature Vampirique de se nourrir du sang d'une personne sous l'effet de la poudre de veine. Ils ne récupèrent pas de Blessures lorsqu'ils mordent des victimes ayant récemment ingéré une potion de poudre de veine. » — `ZI 13 l.677`
+> « Les potions de poudre de veine ont une fonction alternative bien moins connue, dans les combats contre les vampires et autres morts-vivants. En effet, il est impossible pour un vampire ou un monstre avec le Trait de créature Vampirique de se nourrir du sang d'une personne sous l'effet de la poudre de veine. Ils ne récupèrent pas de Blessures lorsqu'ils mordent des victimes ayant récemment ingéré une potion de poudre de veine. » — `ZI 13 l.678`
 
-> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 13 l.686`
+> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 13 l.687`
 
-> « Cette préparation, produite à partir des fluides corporels impurs des razorgors, est une forme puissante et corrompue du naphte naturel. La razorflamme est utilisée pour fabriquer des dispositifs explosifs inflammables particulièrement dangereux. Les bombes incendiaires créées à l'aide de razorflamme produisent des flammes surnaturelles qui consument l'esprit comme la chair et comptent comme une attaque Magique. » — `ZI 13 l.698`
+> « Cette préparation, produite à partir des fluides corporels impurs des razorgors, est une forme puissante et corrompue du naphte naturel. La razorflamme est utilisée pour fabriquer des dispositifs explosifs inflammables particulièrement dangereux. Les bombes incendiaires créées à l'aide de razorflamme produisent des flammes surnaturelles qui consument l'esprit comme la chair et comptent comme une attaque Magique. » — `ZI 13 l.699`
 
-> « Un onguent de razorflamme peut être étalé sur n'importe quelle arme puis enflammé. L'arme inflige alors un État *En flammes* à chaque coup. Ce feu brûle pendant 1d10 Rounds. Pendant cette période, l'arme est également considérée comme ayant l'Atout Magique. » — `ZI 13 l.700`
+> « Un onguent de razorflamme peut être étalé sur n'importe quelle arme puis enflammé. L'arme inflige alors un État *En flammes* à chaque coup. Ce feu brûle pendant 1d10 Rounds. Pendant cette période, l'arme est également considérée comme ayant l'Atout Magique. » — `ZI 13 l.701`
 
-> « L'utilisation de la razorflamme comme une arme est perçue comme une hérésie par de nombreuses religions du Vieux Monde, en particulier par le culte de Morr, qui a pu constater directement les pitoyables vestiges spirituels qui s'échappent des personnes tuées de cette manière. Dans certaines provinces, quiconque est surpris en possession d'une fiole de cette substance est condamnée au bûcher. La razorflamme confisquée est bien entendu utilisée pour en allumer le feu. » — `ZI 13 l.702`
+> « L'utilisation de la razorflamme comme une arme est perçue comme une hérésie par de nombreuses religions du Vieux Monde, en particulier par le culte de Morr, qui a pu constater directement les pitoyables vestiges spirituels qui s'échappent des personnes tuées de cette manière. Dans certaines provinces, quiconque est surpris en possession d'une fiole de cette substance est condamnée au bûcher. La razorflamme confisquée est bien entendu utilisée pour en allumer le feu. » — `ZI 13 l.703`
 
-> « La plupart des gens qui boivent du Sang-douleur n'en reprennent jamais plus. En dépit de son utilité indéniable, le prix à payer est souvent trop élevé. Ingérer cette substance permet d'obtenir le Trait de créature Insensible à la douleur et d'ignorer les effets de la plupart des Blessures Critiques, à l'exception d'une amputation. Ainsi, on a déjà observé des utilisateurs continuer de se battre alors qu'ils étaient transpercés par une dizaine de flèches ou d'une pâleur cadavérique à force de perdre du sang. Cet effet dure une heure. Passé ce délai, il se dissipe et toutes les blessures subies se font soudain sentir. » — `ZI 13 l.708`
+> « La plupart des gens qui boivent du Sang-douleur n'en reprennent jamais plus. En dépit de son utilité indéniable, le prix à payer est souvent trop élevé. Ingérer cette substance permet d'obtenir le Trait de créature Insensible à la douleur et d'ignorer les effets de la plupart des Blessures Critiques, à l'exception d'une amputation. Ainsi, on a déjà observé des utilisateurs continuer de se battre alors qu'ils étaient transpercés par une dizaine de flèches ou d'une pâleur cadavérique à force de perdre du sang. Cet effet dure une heure. Passé ce délai, il se dissipe et toutes les blessures subies se font soudain sentir. » — `ZI 13 l.709`
 
-> « Veuillez noter que cette préparation n'empêche pas son utilisateur de subir une Blessure Critique ou d'en mourir, mais simplement d'en ignorer la plupart des effets. » — `ZI 13 l.710`
+> « Veuillez noter que cette préparation n'empêche pas son utilisateur de subir une Blessure Critique ou d'en mourir, mais simplement d'en ignorer la plupart des effets. » — `ZI 13 l.711`
 
-> « Le sang de la mer est un des « remèdes » les plus tristement célèbres du Vieux Monde. Son ingrédient principal, qui est à l'origine de son nom, est du sang extrait du foie d'un wyrm des mers adulte, ainsi que des fragments d'autres organes. Il possède d'incroyables capacités régénératives, mais il se distingue aussi par sa toxicité très élevée. L'utilisateur subit immédiatement 3 États *Empoisonné* auxquels il est impossible de résister initialement. Il récupère autant de Blessures que son Bonus d'Endurance et obtient le Trait de créature Régénération. C'est alors à Ranald de choisir si la régénération agira plus rapidement que l'effet du poison. Quand tous les États *Empoisonné* sont dissipés, le Trait de créature Régénération disparaît également. » — `ZI 13 l.719`
+> « Le sang de la mer est un des « remèdes » les plus tristement célèbres du Vieux Monde. Son ingrédient principal, qui est à l'origine de son nom, est du sang extrait du foie d'un wyrm des mers adulte, ainsi que des fragments d'autres organes. Il possède d'incroyables capacités régénératives, mais il se distingue aussi par sa toxicité très élevée. L'utilisateur subit immédiatement 3 États *Empoisonné* auxquels il est impossible de résister initialement. Il récupère autant de Blessures que son Bonus d'Endurance et obtient le Trait de créature Régénération. C'est alors à Ranald de choisir si la régénération agira plus rapidement que l'effet du poison. Quand tous les États *Empoisonné* sont dissipés, le Trait de créature Régénération disparaît également. » — `ZI 13 l.720`
 
-Prix et formes : `ZI 13 l.734-750`.
+Prix et formes : `ZI 13 l.735-751`.
 
 ---
 
@@ -775,9 +775,9 @@ Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
 
 #### Dépecer un monstre › Garder la viande
 
-**Le jour même**, un Test de Survie en extérieur et de quoi saler, fumer ou mettre en bocal conservent les morceaux. Raté, ils sont perdus. (ZI 13 l.394)
+**Le jour même**, un Test de Survie en extérieur et de quoi saler, fumer ou mettre en bocal conservent les morceaux. Raté, ils sont perdus. (ZI 13 l.395)
 
-**Un organe à venin** : Survie en extérieur Complexe (−10), ou Métier (Empoisonneur). (ZI 13 l.396)
+**Un organe à venin** : Survie en extérieur Complexe (−10), ou Métier (Empoisonneur). (ZI 13 l.397)
 
 | État | Sans rien faire | Conservé | Prix |
 |---|---|---|---|
@@ -787,9 +787,9 @@ Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
 | Pourri | Après 5 jours | Après 9 jours | 1/8, seulement si Exotique ou Unique |
 | Sans valeur | Après 7 jours | Après 12 jours | Rien |
 
-(ZI 13 l.392, ZI 13 l.394, ZI 13 l.398, ZI 13 l.400, ZI 13 l.402-405)
+(ZI 13 l.393, ZI 13 l.395, ZI 13 l.399, ZI 13 l.401, ZI 13 l.403-406)
 
-**Le sort *Conservation*** garde sans limite 1 ou 2 points d'Encombrement. Au-delà, les morceaux perdent sans doute leur pouvoir. (ZI 13 l.407)
+**Le sort *Conservation*** garde sans limite 1 ou 2 points d'Encombrement. Au-delà, les morceaux perdent sans doute leur pouvoir. (ZI 13 l.408)
 
 #### Vendre les morceaux › Le prix
 
@@ -809,7 +809,7 @@ Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
 
 (ZI 13 l.296-299)
 
-3. **Multiplie-le** selon l'état des morceaux. (ZI 13 l.390)
+3. **Multiplie-le** selon l'état des morceaux. (ZI 13 l.391)
 
 #### Vendre les morceaux › Trouver un acheteur
 
@@ -819,11 +819,11 @@ Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
 | Ville | Intermédiaire (+0) |
 | Village | Très difficile (−30) |
 
-(ZI 13 l.426)
+(ZI 13 l.427)
 
-- **Des morceaux connus pour leur poison** attirent des acheteurs louches. Un Test de Ragot raté alerte les autorités. (ZI 13 l.428)
-- **Une commande** : un acheteur qui veut du Frais paie en général la chasse. (ZI 13 l.424)
-- **Entre deux aventures**, la vente peut être une Activité. (ZI 13 l.430)
+- **Des morceaux connus pour leur poison** attirent des acheteurs louches. Un Test de Ragot raté alerte les autorités. (ZI 13 l.429)
+- **Une commande** : un acheteur qui veut du Frais paie en général la chasse. (ZI 13 l.425)
+- **Entre deux aventures**, la vente peut être une Activité. (ZI 13 l.431)
 
 #### Vendre les morceaux › Créature par créature
 
@@ -901,25 +901,25 @@ Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
 
 > « Ainsi, un Test de **Savoir (Bêtes ou Remèdes)** permet de reconnaître les parties prisées chez la plupart des créatures. Un Test de **Métier (Empoisonneur)** ou similaire peut être effectué s'il s'agit d'une espèce vénéneuse, venimeuse ou les deux ! **Savoir (Magie)** peut également être utilisé pour les créatures qui possèdent des propriétés « mystiques » susceptibles d'intéresser les sorciers. Si le Test est réussi, le Personnage aura une bonne idée des morceaux à conserver, qu'importe son DR. Pour chaque Degré d'échec, diminuez d'un cran la quantité exploitable qui peut être prélevée sur le paragraphe Quantité exploitable. Par exemple, si un groupe est perplexe quant aux organes prisés sur une bête Énorme et obtient -2 DR sur son Test de Savoir, il ne pourra collecter que 2 points d'Encombrement de parties du monstre. » — `ZI 13 l.316`
 
-> « **Conservé** : la plupart des pièces peuvent être conservées avec un Test de **Survie en extérieur** et un accès au matériel approprié. Il faut par exemple disposer de sel, de grandes quantités de saumure ou d'alcool et d'un contenant de taille appropriée, d'un fumoir, etc. En cas d'échec au Test, la chair est contaminée et inutilisable. La conservation doit avoir lieu quand les parties sont encore fraîches. Les pièces conservées paraîtront encore « acceptables » pour un observateur inexpérimenté, mais elles deviennent « Faisandées » après 6 jours, « Pourries » après 9 jours et perdent toute leur valeur après 12 jours pour les acheteurs avisés. » — `ZI 13 l.394`
+> « **Conservé** : la plupart des pièces peuvent être conservées avec un Test de **Survie en extérieur** et un accès au matériel approprié. Il faut par exemple disposer de sel, de grandes quantités de saumure ou d'alcool et d'un contenant de taille appropriée, d'un fumoir, etc. En cas d'échec au Test, la chair est contaminée et inutilisable. La conservation doit avoir lieu quand les parties sont encore fraîches. Les pièces conservées paraîtront encore « acceptables » pour un observateur inexpérimenté, mais elles deviennent « Faisandées » après 6 jours, « Pourries » après 9 jours et perdent toute leur valeur après 12 jours pour les acheteurs avisés. » — `ZI 13 l.395`
 
-> « Il est bien plus difficile de conserver les organes réputés pour leur venin ou leur toxicité. Il faudra alors réussir un Test de **Survie en extérieur Complexe (-10)** ou un Test de **Métier (Empoisonneur)**. » — `ZI 13 l.396`
+> « Il est bien plus difficile de conserver les organes réputés pour leur venin ou leur toxicité. Il faudra alors réussir un Test de **Survie en extérieur Complexe (-10)** ou un Test de **Métier (Empoisonneur)**. » — `ZI 13 l.397`
 
-> « **Faisandé** : les pièces ont commencé à se décomposer, mais elles sont encore utilisables. Celles non conservées deviennent Faisandées en 2 jours. » — `ZI 13 l.398`
+> « **Faisandé** : les pièces ont commencé à se décomposer, mais elles sont encore utilisables. Celles non conservées deviennent Faisandées en 2 jours. » — `ZI 13 l.399`
 
-> « **Pourri** : les pièces sont rances et viciées. Seules les parties Exotiques et Uniques ont encore de la valeur lorsqu'elles sont pourries. Les parties non conservées deviennent Pourries en 5 jours. Après 7 jours, les parties Pourries n'ont plus aucune valeur et se transforment en un amas de viande impure et infestée de larves. » — `ZI 13 l.400`
+> « **Pourri** : les pièces sont rances et viciées. Seules les parties Exotiques et Uniques ont encore de la valeur lorsqu'elles sont pourries. Les parties non conservées deviennent Pourries en 5 jours. Après 7 jours, les parties Pourries n'ont plus aucune valeur et se transforment en un amas de viande impure et infestée de larves. » — `ZI 13 l.401`
 
-> « **Remarque** : les sorciers peuvent utiliser le sort *Conservation* pour maintenir indéfiniment 1 à 2 points d'Encombrement de parties à l'État *Conservé*. Si un sorcier mal avisé tentait de préserver ainsi davantage de pièces, cela provoquerait des perturbations dans les Vents de Magie et la probable disparition des propriétés ésotériques qui font l'intérêt de ces produits pour la plupart des acheteurs. » — `ZI 13 l.407`
+> « **Remarque** : les sorciers peuvent utiliser le sort *Conservation* pour maintenir indéfiniment 1 à 2 points d'Encombrement de parties à l'État *Conservé*. Si un sorcier mal avisé tentait de préserver ainsi davantage de pièces, cela provoquerait des perturbations dans les Vents de Magie et la probable disparition des propriétés ésotériques qui font l'intérêt de ces produits pour la plupart des acheteurs. » — `ZI 13 l.408`
 
-> « Il est bien entendu difficile de se procurer des parties de monstre Fraîches, mais il arrive parfois que ce soit exactement ce dont un acheteur a besoin et qu'aucune alternative ni aucun autre degré de conservation ne fasse l'affaire. Dans une telle situation, celui-ci financera généralement la traque de cet animal ou des composants en question. Les prix indiqués ici peuvent vous donner une idée des organes à cibler et de la somme qu'un commanditaire serait prêt à offrir à un groupe de Personnages déterminés à accomplir cette mission. Les sorciers peuvent disposer de contenants inhabituels capables de conserver des éléments selon leurs desiderata (*« Quand vous aurez tué le ver des marais, placez son foie dans cette boîte »*), mais d'autres acheteurs voudront accompagner les Personnages ou exigeront que la créature soit amenée vivante dans le lieu de leur choix. » — `ZI 13 l.424`
+> « Il est bien entendu difficile de se procurer des parties de monstre Fraîches, mais il arrive parfois que ce soit exactement ce dont un acheteur a besoin et qu'aucune alternative ni aucun autre degré de conservation ne fasse l'affaire. Dans une telle situation, celui-ci financera généralement la traque de cet animal ou des composants en question. Les prix indiqués ici peuvent vous donner une idée des organes à cibler et de la somme qu'un commanditaire serait prêt à offrir à un groupe de Personnages déterminés à accomplir cette mission. Les sorciers peuvent disposer de contenants inhabituels capables de conserver des éléments selon leurs desiderata (*« Quand vous aurez tué le ver des marais, placez son foie dans cette boîte »*), mais d'autres acheteurs voudront accompagner les Personnages ou exigeront que la créature soit amenée vivante dans le lieu de leur choix. » — `ZI 13 l.425`
 
-> « Il faut réussir un Test de **Ragot Facile (+40)** pour trouver un acheteur potentiel dans une cité, un Test de **Ragot Intermédiaire (+0)** pour en identifier un dans une ville et un Test de **Ragot Très Difficile (-30)** pour en dénicher un dans un village. Les acheteurs peuvent être des apothicaires, des alchimistes, des sorciers ou même des nantis désireux d'essayer des remèdes supposés ou des propriétés inhabituelles attribuées à certaines créatures. » — `ZI 13 l.426`
+> « Il faut réussir un Test de **Ragot Facile (+40)** pour trouver un acheteur potentiel dans une cité, un Test de **Ragot Intermédiaire (+0)** pour en identifier un dans une ville et un Test de **Ragot Très Difficile (-30)** pour en dénicher un dans un village. Les acheteurs peuvent être des apothicaires, des alchimistes, des sorciers ou même des nantis désireux d'essayer des remèdes supposés ou des propriétés inhabituelles attribuées à certaines créatures. » — `ZI 13 l.427`
 
-> « Sachez que si vous cherchez à vendre des pièces de monstres réputées pour être particulièrement toxiques, vos acheteurs seront certainement des individus sans scrupules, avec tout ce que cela implique. De tels clients pourraient être prêts à payer la somme requise sans poser de questions, mais un Test de **Ragot** échoué alors que les Personnages cherchent des acheteurs Criminels attirera l'attention des autorités locales. » — `ZI 13 l.428`
+> « Sachez que si vous cherchez à vendre des pièces de monstres réputées pour être particulièrement toxiques, vos acheteurs seront certainement des individus sans scrupules, avec tout ce que cela implique. De tels clients pourraient être prêts à payer la somme requise sans poser de questions, mais un Test de **Ragot** échoué alors que les Personnages cherchent des acheteurs Criminels attirera l'attention des autorités locales. » — `ZI 13 l.429`
 
-> « Selon les circonstances, la vente de parties de monstres peut être traitée comme une Activité. Il est également possible de créer un acheteur spécifique ou d'utiliser un PNJ approprié et de jouer la transaction avec toutes ses discussions, contrepropositions et négociations. » — `ZI 13 l.430`
+> « Selon les circonstances, la vente de parties de monstres peut être traitée comme une Activité. Il est également possible de créer un acheteur spécifique ou d'utiliser un PNJ approprié et de jouer la transaction avec toutes ses discussions, contrepropositions et négociations. » — `ZI 13 l.431`
 
-Tables : coût de base `ZI 13 l.284-287`, dangerosité `ZI 13 l.296-299`, quantité `ZI 13 l.306-310`, créatures `ZI 13 l.319-385`, état `ZI 13 l.402-405`.
+Tables : coût de base `ZI 13 l.284-287`, dangerosité `ZI 13 l.296-299`, quantité `ZI 13 l.306-310`, créatures `ZI 13 l.319-385`, état `ZI 13 l.403-406`.
 
 ## Marché et armurerie d'Ulthuan (HEPG 09)
 
@@ -1588,19 +1588,19 @@ Prix et poids : `MSRC 12 l.11-13`, `l.23-25`, `l.42-44`, `l.54-56`, `l.62-64`, `
 
 ## Navires — profil et Caractéristiques (MDG)
 
-**Source : MDG 12 l.5-81**
+**Source : MDG 12 l.5-83**
 
 ### Règle
 
 #### Le navire › Lire sa fiche
 
 - **Équipage (Éq.)** : ceux qu'il porte sans problème. Une Petite créature compte pour la moitié d'une place, une Grande pour 3, une Énorme pour 9, une Monstrueuse pour 27. (MDG 12 l.21, MDG 12 l.25-33)
-- **Voiles et Avirons** : son Mouvement, puis l'équipage minimum entre parenthèses. (MDG 12 l.39, MDG 12 l.41, MDG 12 l.45)
-- **Man** : le bonus ou le malus à la Manœuvre. (MDG 12 l.50)
-- **Taille** : sa longueur en mètres. (MDG 12 l.54)
-- **Endurance (E)** : ses dizaines sont son Bonus d'Endurance, à retirer des Dégâts qu'il reçoit. (MDG 12 l.58)
-- **Blessures (B)** : les dizaines de ce qu'il lui reste sont son Bonus de Blessures, utile dans une collision. (MDG 12 l.62, MDG 12 l.64)
-- **Contenance (Cont.)** : l'Encombrement qu'il porte. Les sacs de l'équipage ne comptent pas. (MDG 12 l.68, MDG 12 l.77)
+- **Voiles et Avirons** : son Mouvement, puis l'équipage minimum entre parenthèses. (MDG 12 l.41, MDG 12 l.43, MDG 12 l.47)
+- **Man** : le bonus ou le malus à la Manœuvre. (MDG 12 l.52)
+- **Taille** : sa longueur en mètres. (MDG 12 l.56)
+- **Endurance (E)** : ses dizaines sont son Bonus d'Endurance, à retirer des Dégâts qu'il reçoit. (MDG 12 l.60)
+- **Blessures (B)** : les dizaines de ce qu'il lui reste sont son Bonus de Blessures, utile dans une collision. (MDG 12 l.64, MDG 12 l.66)
+- **Contenance (Cont.)** : l'Encombrement qu'il porte. Les sacs de l'équipage ne comptent pas. (MDG 12 l.70, MDG 12 l.79)
 
 #### Le navire › Trop chargé
 
@@ -1611,7 +1611,7 @@ Prix et poids : `MSRC 12 l.11-13`, `l.23-25`, `l.42-44`, `l.54-56`, `l.62-64`, `
 | De 40 % | −3 de Mouvement, −3 DR en Manœuvre |
 | De 50 % | Il ne prend pas la mer |
 
-(MDG 12 l.70-75)
+(MDG 12 l.72-77)
 
 #### Le navire › Quelques navires
 
@@ -1636,7 +1636,7 @@ Prix et poids : `MSRC 12 l.11-13`, `l.23-25`, `l.42-44`, `l.54-56`, `l.62-64`, `
 | Croiseur | = | = | – | = | = | – | = | = | = |
 | Bateau-trésor cathayen | = | = | – | = | = | – | = | = | = |
 
-(MDG 12 l.83-103)
+(MDG 12 l.85-105)
 
 ### Preuves
 
@@ -1658,25 +1658,25 @@ Comme les Personnages, les navires ont des **Caractéristiques** qui décrivent 
 | Énorme | 9 | 54 |
 | Monstrueuse | 27 | 162 |
 
-Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : tant qu'un objet n'atteint pas le volume d'une petite caisse (≈30 cm³), il est ignoré pour l'Encombrement du bateau ; le MJ tranche les cas limites (`MDG 12 l.35`).
+Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : tant qu'un objet n'atteint pas le volume d'une petite caisse (≈30 cm³), il est ignoré pour l'Encombrement du bateau ; le MJ tranche les cas limites (`MDG 12 l.37`).
 
-> « Quelques créatures Minuscules n'ajoutent ni à l'Équipage ni à l'Encombrement mais des douzaines devraient y ajouter. » — `MDG 12 l.35`
+> « Quelques créatures Minuscules n'ajoutent ni à l'Équipage ni à l'Encombrement mais des douzaines devraient y ajouter. » — `MDG 12 l.37`
 
-**Voiles M (É)** et **Avirons M (É)** : Caractéristique en deux nombres. Le premier (**M**) est le Mouvement du navire avec l'équipage minimum, temps beau, allure modérée. Le second (**É**) est l'effectif minimum requis pour tenir cette vitesse sur une **Période de travail** (8 h pour la voile ; 2 h pour la rame) — un effectif plus important est nécessaire pour une durée plus longue (`MDG 12 l.39`, `MDG 12 l.41`, `MDG 12 l.45`).
+**Voiles M (É)** et **Avirons M (É)** : Caractéristique en deux nombres. Le premier (**M**) est le Mouvement du navire avec l'équipage minimum, temps beau, allure modérée. Le second (**É**) est l'effectif minimum requis pour tenir cette vitesse sur une **Période de travail** (8 h pour la voile ; 2 h pour la rame) — un effectif plus important est nécessaire pour une durée plus longue (`MDG 12 l.41`, `MDG 12 l.43`, `MDG 12 l.47`).
 
-**Manœuvre (Man)** : modificateur appliqué aux Tests où la réactivité et l'agilité du navire comptent — notamment les Tests de **Voile** et de **Ramer** en zone dangereuse (`MDG 12 l.50`).
+**Manœuvre (Man)** : modificateur appliqué aux Tests où la réactivité et l'agilité du navire comptent — notamment les Tests de **Voile** et de **Ramer** en zone dangereuse (`MDG 12 l.52`).
 
-**Taille** : longueur du vaisseau en mètres ; influe sur la vitesse et détermine la Contenance (`MDG 12 l.54`).
+**Taille** : longueur du vaisseau en mètres ; influe sur la vitesse et détermine la Contenance (`MDG 12 l.56`).
 
 **Endurance (E)** : sert à résister aux Dégâts.
 
-> « Le premier chiffre de l'Endurance du bateau est aussi employé comme Bonus d'Endurance (BE). Le BE d'un bateau est déduit de tous les Dégâts qui lui sont infligés avant de les appliquer aux Blessures. » — `MDG 12 l.58`
+> « Le premier chiffre de l'Endurance du bateau est aussi employé comme Bonus d'Endurance (BE). Le BE d'un bateau est déduit de tous les Dégâts qui lui sont infligés avant de les appliquer aux Blessures. » — `MDG 12 l.60`
 
 **Blessures (B)** : quantité de Dégâts encaissable.
 
-> « Le nombre des dizaines des Blessures du vaisseau est aussi employé comme Bonus de Blessures (BB). Ce Bonus est basé sur les Blessures actuelles d'un navire, c'est pourquoi il peut changer au cours d'une rencontre. » — `MDG 12 l.64`
+> « Le nombre des dizaines des Blessures du vaisseau est aussi employé comme Bonus de Blessures (BB). Ce Bonus est basé sur les Blessures actuelles d'un navire, c'est pourquoi il peut changer au cours d'une rencontre. » — `MDG 12 l.66`
 
-**Contenance** : Encombrement de cargaison portable sans pénalité ; au-delà, vitesse et manœuvrabilité chutent (`MDG 12 l.68`) :
+**Contenance** : Encombrement de cargaison portable sans pénalité ; au-delà, vitesse et manœuvrabilité chutent (`MDG 12 l.70`) :
 
 | Encombrement supplémentaire | Effet |
 |---|---|
@@ -1685,11 +1685,11 @@ Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : ta
 | Supérieur de 40 % à la Contenance | –3 M, –3 DR Manœuvre |
 | Supérieur de 50 % à la Contenance | Impossible de prendre la mer |
 
-> « Les objets personnels que les membres d'équipage portent sur eux ou dans leur sac ne sont normalement pas comptés dans l'occupation de la Contenance. » — `MDG 12 l.77`
+> « Les objets personnels que les membres d'équipage portent sur eux ou dans leur sac ne sont normalement pas comptés dans l'occupation de la Contenance. » — `MDG 12 l.79`
 
-**Traits et Améliorations** : les **Traits** sont intégrés à la construction initiale (immuables), les **Améliorations** peuvent être ajoutées/retirées plus tard (`MDG 12 l.81`).
+**Traits et Améliorations** : les **Traits** sont intégrés à la construction initiale (immuables), les **Améliorations** peuvent être ajoutées/retirées plus tard (`MDG 12 l.83`).
 
-**Sources RAW :** `MDG 12 l.5-81` (intro, Équipage l.21, table espaces l.23-35, Voiles/Avirons l.37-45, Manœuvre l.48-50, Taille l.52-54, E/BE l.56-58, B/BB l.60-64, Contenance + table surcharge l.66-77, Traits/Améliorations l.79-81).
+**Sources RAW :** `MDG 12 l.5-83` (intro, Équipage l.21, table espaces l.23-37, Voiles/Avirons l.39-47, Manœuvre l.50-52, Taille l.54-56, E/BE l.58-60, B/BB l.62-66, Contenance + table surcharge l.68-79, Traits/Améliorations l.81-83).
 
 **Voir aussi :** [`catalogue-equipement.md`](catalogue-equipement.md) § [MDG 12] (tables *Exemples de bateaux* et *Caractéristiques de bateau standard*) · § Construction navale (MDG) · § Traits de navire (MDG) · § Améliorations de navire (MDG) · [`deplacement.md`](deplacement.md) (voyage, vitesses).
 
@@ -1699,13 +1699,13 @@ Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : ta
 
 ## Construction navale (MDG)
 
-**Source : MDG 12 l.108-164**
+**Source : MDG 12 l.110-166**
 
 ### Règle
 
 #### Construire › Choisir la Taille
 
-**Pars de ce tableau**, ou d'un des navires plus haut, puis change ce que tu veux. (MDG 12 l.116)
+**Pars de ce tableau**, ou d'un des navires plus haut, puis change ce que tu veux. (MDG 12 l.118)
 
 | Taille | Prix | Voiles | Avir. | Cont. | Éq. | Longueur | E | B |
 |---|---|---|---|---|---|---|---|---|
@@ -1717,17 +1717,17 @@ Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : ta
 | Énorme | 2 500 CO | = | – | = | = | = | = | = |
 | Monstrueuse | 5 000 CO | = | – | = | = | = | = | = |
 
-(MDG 12 l.120-129)
+(MDG 12 l.122-131)
 
 #### Construire › Voiles ou avirons
 
-**Choisis le moyen principal.** L'autre perd 2 de Mouvement, sans passer sous 3. (MDG 12 l.133)
+**Choisis le moyen principal.** L'autre perd 2 de Mouvement, sans passer sous 3. (MDG 12 l.135)
 
 #### Construire › Changer le prix
 
-- **Manœuvre −2 DR** : 40 % moins cher. (MDG 12 l.141)
-- **Manœuvre −1 DR** : 20 % moins cher. (MDG 12 l.142)
-- **Manœuvre +1 DR** : 20 % plus cher. (MDG 12 l.143)
+- **Manœuvre −2 DR** : 40 % moins cher. (MDG 12 l.143)
+- **Manœuvre −1 DR** : 20 % moins cher. (MDG 12 l.144)
+- **Manœuvre +1 DR** : 20 % plus cher. (MDG 12 l.145)
 
 | Vitesse | Mouv. | Cont. | Man | Prix |
 | --- | --- | --- | --- | --- |
@@ -1738,17 +1738,17 @@ Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : ta
 | Très rapide | = | = |  | +10 % |
 | Foudroyant | = | = |  | +10 % |
 
-(MDG 12 l.149-164)
+(MDG 12 l.151-166)
 
 ### Preuves
 
-Procédure pour qu'un Personnage construise (ou fasse construire) son vaisseau, ou que le MJ en crée un. On fixe successivement : Taille, mode de propulsion, manœuvrabilité, vitesse, puis Traits/Améliorations (`MDG 12 l.110`). Certains exemples de bateaux ne sont pas reproductibles à l'identique par ces règles — la diversité des constructeurs de la Mer des Griffes l'explique ; la table standard sert de guide approximatif (`MDG 12 l.118`).
+Procédure pour qu'un Personnage construise (ou fasse construire) son vaisseau, ou que le MJ en crée un. On fixe successivement : Taille, mode de propulsion, manœuvrabilité, vitesse, puis Traits/Améliorations (`MDG 12 l.112`). Certains exemples de bateaux ne sont pas reproductibles à l'identique par ces règles — la diversité des constructeurs de la Mer des Griffes l'explique ; la table standard sert de guide approximatif (`MDG 12 l.120`).
 
-**Étape 1 – Taille** : choisir une Taille/un type donne des Caractéristiques de base (table *Caractéristiques de bateau standard*, au catalogue), à ajuster ensuite ; le prix indiqué vaut pour un navire de cette Taille sans modificateur ni élément additionnel (`MDG 12 l.116-129`).
+**Étape 1 – Taille** : choisir une Taille/un type donne des Caractéristiques de base (table *Caractéristiques de bateau standard*, au catalogue), à ajuster ensuite ; le prix indiqué vaut pour un navire de cette Taille sans modificateur ni élément additionnel (`MDG 12 l.118-131`).
 
-**Étape 2 – Propulsion principale (voiles ou avirons)** : beaucoup de navires ont les deux Caractéristiques mais comptent surtout sur l'une. Choisir la méthode principale et **réduire de 2 le Mouvement de l'autre** (minimum 3). Les plus grandes catégories ne peuvent pas être propulsées à la rame (`MDG 12 l.133`).
+**Étape 2 – Propulsion principale (voiles ou avirons)** : beaucoup de navires ont les deux Caractéristiques mais comptent surtout sur l'une. Choisir la méthode principale et **réduire de 2 le Mouvement de l'autre** (minimum 3). Les plus grandes catégories ne peuvent pas être propulsées à la rame (`MDG 12 l.135`).
 
-**Étape 3 – Coût selon la manœuvrabilité** : un bonus de Manœuvre exige une fabrication minutieuse et coûte cher ; les défauts la réduisent et abaissent le prix (`MDG 12 l.137`) :
+**Étape 3 – Coût selon la manœuvrabilité** : un bonus de Manœuvre exige une fabrication minutieuse et coûte cher ; les défauts la réduisent et abaissent le prix (`MDG 12 l.139`) :
 
 | Modificateur de Manœuvre | Modificateur de coût |
 |---|---|
@@ -1756,7 +1756,7 @@ Procédure pour qu'un Personnage construise (ou fasse construire) son vaisseau, 
 | –1 DR | –20 % |
 | +1 DR | +20 % |
 
-**Étape 4 – Coût selon la vitesse** : la vitesse dérive du M des Voiles/Avirons et s'ajuste ; un gain de vitesse rogne la Contenance (et inversement), les pénalités de Manœuvre se cumulant avec l'étape 3 (`MDG 12 l.147`) :
+**Étape 4 – Coût selon la vitesse** : la vitesse dérive du M des Voiles/Avirons et s'ajuste ; un gain de vitesse rogne la Contenance (et inversement), les pénalités de Manœuvre se cumulant avec l'étape 3 (`MDG 12 l.149`) :
 
 | Trait de vitesse | Mod. vitesse | Mod. Contenance | Mod. Man | Mod. coût |
 |---|---|---|---|---|
@@ -1768,7 +1768,7 @@ Procédure pour qu'un Personnage construise (ou fasse construire) son vaisseau, 
 | Très rapide | +2 | –50 % de Contenance | – | +10 % |
 | Foudroyant | +3 | –75 % de Contenance | – | +10 % |
 
-**Sources RAW :** `MDG 12 l.108-164` (intro l.108-112, Étape 1 l.114-129, Étape 2 l.131-133, Étape 3 + table l.135-143, Étape 4 + table l.145-164).
+**Sources RAW :** `MDG 12 l.110-166` (intro l.110-114, Étape 1 l.114-129, Étape 2 l.131-133, Étape 3 + table l.135-143, Étape 4 + table l.145-164).
 
 **Voir aussi :** [`catalogue-equipement.md`](catalogue-equipement.md) § [MDG 12] (table *Caractéristiques de bateau standard*) · § Navires — profil et Caractéristiques (MDG) · § Traits de navire (MDG) · § Améliorations de navire (MDG).
 
@@ -1778,30 +1778,30 @@ Procédure pour qu'un Personnage construise (ou fasse construire) son vaisseau, 
 
 ## Traits de navire (MDG)
 
-**Source : MDG 12 l.167-193**
+**Source : MDG 12 l.169-195**
 
 ### Règle
 
 #### Construire › Traits, à la construction seulement
 
-- **Peu maniable, jusqu'à 3 fois** : −1 DR en Ramer et en Voile. 10 % moins cher. (MDG 12 l.169, MDG 12 l.173, MDG 12 l.175)
-- **Renforcé, jusqu'à 3 fois** : +10 d'Endurance. −10 % de Contenance, 10 % plus cher. (MDG 12 l.179, MDG 12 l.181)
-- **Robuste** : +2 DR pour affaler les voiles. 10 % plus cher. (MDG 12 l.185, MDG 12 l.187)
-- **Solide, jusqu'à 3 fois** : +30 % de Blessures. −10 % de Contenance, 20 % plus cher. (MDG 12 l.191, MDG 12 l.193)
+- **Peu maniable, jusqu'à 3 fois** : −1 DR en Ramer et en Voile. 10 % moins cher. (MDG 12 l.171, MDG 12 l.175, MDG 12 l.177)
+- **Renforcé, jusqu'à 3 fois** : +10 d'Endurance. −10 % de Contenance, 10 % plus cher. (MDG 12 l.181, MDG 12 l.183)
+- **Robuste** : +2 DR pour affaler les voiles. 10 % plus cher. (MDG 12 l.187, MDG 12 l.189)
+- **Solide, jusqu'à 3 fois** : +30 % de Blessures. −10 % de Contenance, 20 % plus cher. (MDG 12 l.193, MDG 12 l.195)
 
 ### Preuves
 
-Les **Traits** sont intégrés à la construction initiale et, contrairement aux Améliorations, ne peuvent être ni ajoutés ni modifiés une fois la charpente terminée (`MDG 12 l.169`).
+Les **Traits** sont intégrés à la construction initiale et, contrairement aux Améliorations, ne peuvent être ni ajoutés ni modifiés une fois la charpente terminée (`MDG 12 l.171`).
 
-**Peu maniable (Indice)** — jusqu'à **3 niveaux** ; chaque niveau impose **–1 DR** sur tous les Tests de **Ramer** et de **Voile**, et **réduit le coût de base de 10 % par niveau** (`MDG 12 l.171-175`).
+**Peu maniable (Indice)** — jusqu'à **3 niveaux** ; chaque niveau impose **–1 DR** sur tous les Tests de **Ramer** et de **Voile**, et **réduit le coût de base de 10 % par niveau** (`MDG 12 l.173-177`).
 
-**Renforcé (Indice)** — bateau bâti pour le combat ; chaque niveau ajoute **+10 à l'Endurance**, jusqu'à **3 niveaux**. Par niveau : **–10 % de Contenance de base** et **+10 % au coût de base** (`MDG 12 l.177-181`).
+**Renforcé (Indice)** — bateau bâti pour le combat ; chaque niveau ajoute **+10 à l'Endurance**, jusqu'à **3 niveaux**. Par niveau : **–10 % de Contenance de base** et **+10 % au coût de base** (`MDG 12 l.179-183`).
 
-**Robuste** — modèle fiable et bien fabriqué ; **+2 DR** sur les Tests d'équipage d'**Affaler les voiles**. **+10 % au coût de base** (`MDG 12 l.183-187`).
+**Robuste** — modèle fiable et bien fabriqué ; **+2 DR** sur les Tests d'équipage d'**Affaler les voiles**. **+10 % au coût de base** (`MDG 12 l.185-189`).
 
-**Solide (Indice)** — construit pour endurer la guerre ; jusqu'à **3 niveaux**, chaque niveau **augmente les Blessures de 30 %**. Par niveau : **–10 % de Contenance de base** et **+20 % au coût de base** (`MDG 12 l.189-193`).
+**Solide (Indice)** — construit pour endurer la guerre ; jusqu'à **3 niveaux**, chaque niveau **augmente les Blessures de 30 %**. Par niveau : **–10 % de Contenance de base** et **+20 % au coût de base** (`MDG 12 l.191-195`).
 
-**Sources RAW :** `MDG 12 l.167-193` (Peu maniable l.171-175, Renforcé l.177-181, Robuste l.183-187, Solide l.189-193).
+**Sources RAW :** `MDG 12 l.169-195` (Peu maniable l.173-177, Renforcé l.179-183, Robuste l.185-189, Solide l.191-195).
 
 **Voir aussi :** [`catalogue-equipement.md`](catalogue-equipement.md) § [MDG 12] (Traits dans la colonne *Traits et Améliorations* des exemples) · § Navires — profil et Caractéristiques (MDG) · § Construction navale (MDG).
 
@@ -1811,26 +1811,26 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 
 ## Améliorations de navire (MDG)
 
-**Source : MDG 12 l.195-364**
+**Source : MDG 12 l.197-366**
 
 ### Règle
 
 #### Améliorer › Ce que chacune apporte
 
-**Quand tu veux.** Une amélioration s'ajoute ou se retire à tout moment. Un navire Minuscule ou Très Petit est trop petit pour la plupart. (MDG 12 l.81, MDG 12 l.203)
+**Quand tu veux.** Une amélioration s'ajoute ou se retire à tout moment. Un navire Minuscule ou Très Petit est trop petit pour la plupart. (MDG 12 l.83, MDG 12 l.205)
 
-- **Ancre** : ni vent ni courant n'emportent plus le navire. Pour la lever vite, Test étendu de Force, 15 DR environ, à (−10), ou (−20) au-delà de la Taille Moyenne. (MDG 12 l.211, MDG 12 l.213)
-- **Bélier** : 5 PA contre ce qui vient de l'avant. +5 au Bonus d'Endurance pour l'Indice de Collision, quand il frappe de la proue. (MDG 12 l.221)
-- **Blindage** : 1 PA à la coque en bronze, 2 en fer. Le fer rouille et ne sert plus dès le premier niveau de Salissures. Deux semaines de pose, un mois au-delà de la Taille Moyenne. (MDG 12 l.230, MDG 12 l.234, MDG 12 l.236)
-- **Cabine de luxe** : +10 aux Tests de Sociabilité à l'intérieur, si le MJ l'accepte. (MDG 12 l.244)
-- **Clinfoc** : le vent aide plus, voir plus bas. (MDG 12 l.252, MDG 12 l.254)
-- **Embarcation de bord** : un bateau Minuscule ou Très Petit, au prix et au poids de son modèle. (MDG 12 l.268, MDG 12 l.270, MDG 12 l.272)
-- **Figure de proue** : +1 au Moral si elle a au moins deux fois l'Atout Raffiné. (MDG 12 l.282)
-- **Lissage** : +1 de Mouvement. Une à deux semaines de chantier. Réparer coûte moitié plus cher, sinon l'effet se perd. (MDG 12 l.293, MDG 12 l.295)
-- **Nid-de-pie** : +1 DR en Perception, +2 DR à partir de la Taille Grande. (MDG 12 l.303)
-- **Propulsion à vapeur** : 4 de Mouvement, quel que soit le vent, avec Métier (Ingénieur) pour naviguer. (MDG 12 l.311)
-- **Ralentisseurs latéraux** : ouverts, −1 ou −2 de Mouvement. Dans un courant ou un tourbillon, il t'emporte d'autant plus vite. (MDG 12 l.284)
-- **Sabord** : un abri complet pour qui tire. L'ouvrir ou le fermer prend une Action. (MDG 12 l.362, MDG 12 l.364)
+- **Ancre** : ni vent ni courant n'emportent plus le navire. Pour la lever vite, Test étendu de Force, 15 DR environ, à (−10), ou (−20) au-delà de la Taille Moyenne. (MDG 12 l.213, MDG 12 l.215)
+- **Bélier** : 5 PA contre ce qui vient de l'avant. +5 au Bonus d'Endurance pour l'Indice de Collision, quand il frappe de la proue. (MDG 12 l.223)
+- **Blindage** : 1 PA à la coque en bronze, 2 en fer. Le fer rouille et ne sert plus dès le premier niveau de Salissures. Deux semaines de pose, un mois au-delà de la Taille Moyenne. (MDG 12 l.232, MDG 12 l.236, MDG 12 l.238)
+- **Cabine de luxe** : +10 aux Tests de Sociabilité à l'intérieur, si le MJ l'accepte. (MDG 12 l.246)
+- **Clinfoc** : le vent aide plus, voir plus bas. (MDG 12 l.254, MDG 12 l.256)
+- **Embarcation de bord** : un bateau Minuscule ou Très Petit, au prix et au poids de son modèle. (MDG 12 l.270, MDG 12 l.272, MDG 12 l.274)
+- **Figure de proue** : +1 au Moral si elle a au moins deux fois l'Atout Raffiné. (MDG 12 l.284)
+- **Lissage** : +1 de Mouvement. Une à deux semaines de chantier. Réparer coûte moitié plus cher, sinon l'effet se perd. (MDG 12 l.295, MDG 12 l.297)
+- **Nid-de-pie** : +1 DR en Perception, +2 DR à partir de la Taille Grande. (MDG 12 l.305)
+- **Propulsion à vapeur** : 4 de Mouvement, quel que soit le vent, avec Métier (Ingénieur) pour naviguer. (MDG 12 l.313)
+- **Ralentisseurs latéraux** : ouverts, −1 ou −2 de Mouvement. Dans un courant ou un tourbillon, il t'emporte d'autant plus vite. (MDG 12 l.286)
+- **Sabord** : un abri complet pour qui tire. L'ouvrir ou le fermer prend une Action. (MDG 12 l.364, MDG 12 l.366)
 
 #### Améliorer › Prix et poids
 
@@ -1847,7 +1847,7 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 | Propulsion à vapeur | 500 CO | 200 |
 | Sabord | 15 CO, 85 CO au-delà de Moyenne | 0 |
 
-(MDG 12 l.207, MDG 12 l.209, MDG 12 l.225, MDG 12 l.228, MDG 12 l.240, MDG 12 l.242, MDG 12 l.276, MDG 12 l.278, MDG 12 l.289, MDG 12 l.291, MDG 12 l.299, MDG 12 l.301, MDG 12 l.307, MDG 12 l.309, MDG 12 l.358, MDG 12 l.360)
+(MDG 12 l.209, MDG 12 l.211, MDG 12 l.227, MDG 12 l.230, MDG 12 l.242, MDG 12 l.244, MDG 12 l.278, MDG 12 l.280, MDG 12 l.291, MDG 12 l.293, MDG 12 l.301, MDG 12 l.303, MDG 12 l.309, MDG 12 l.311, MDG 12 l.360, MDG 12 l.362)
 
 | Taille du navire | Bélier | Clinfoc | Ralentisseurs |
 |---|---|---|---|
@@ -1859,7 +1859,7 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 | Énorme | 120 CO, 240 Enc | 320 CO, 240 Enc | 350 CO, 300 Enc |
 | Monstrueuse | 240 CO, 480 Enc | 600 CO, 430 Enc | 500 CO, 550 Enc |
 
-(MDG 12 l.217, MDG 12 l.219, MDG 12 l.248, MDG 12 l.250, MDG 12 l.317, MDG 12 l.319, MDG 12 l.354)
+(MDG 12 l.219, MDG 12 l.221, MDG 12 l.250, MDG 12 l.252, MDG 12 l.319, MDG 12 l.321, MDG 12 l.356)
 
 #### Améliorer › Le vent avec un clinfoc
 
@@ -1872,29 +1872,29 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 | Violent | +50 % | affaler les voiles | affaler les voiles |
 | Tempête | affaler les voiles | affaler les voiles | affaler les voiles |
 
-(MDG 12 l.256-264)
+(MDG 12 l.258-266)
 
-**Il faut un beaupré**, qui allonge le navire de 10 %. (MDG 12 l.252)
+**Il faut un beaupré**, qui allonge le navire de 10 %. (MDG 12 l.254)
 
 #### Améliorer › Panne de vapeur
 
-**Quand.** Un double ou un Échec Stupéfiant sur un Test raté de Métier (Ingénieur), ou une Blessure Critique à la coque. (MDG 12 l.313)
+**Quand.** Un double ou un Échec Stupéfiant sur un Test raté de Métier (Ingénieur), ou une Blessure Critique à la coque. (MDG 12 l.315)
 
 Table : table/steamBreakdowns
 
 ### Preuves
 
-Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le **Compagnon de Mort sur le Reik**, mais MDG ne retient que celles pertinentes pour les navires et navires de guerre **maritimes** (`MDG 12 l.197-199`). Les bateaux Minuscules et Très Petits sont souvent trop courts pour la plupart de ces Améliorations (`MDG 12 l.203`). Coûts et Poids (Enc) au catalogue.
+Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le **Compagnon de Mort sur le Reik**, mais MDG ne retient que celles pertinentes pour les navires et navires de guerre **maritimes** (`MDG 12 l.199-201`). Les bateaux Minuscules et Très Petits sont souvent trop courts pour la plupart de ces Améliorations (`MDG 12 l.205`). Coûts et Poids (Enc) au catalogue.
 
-**Ancre** — fixe le bateau en place : tant qu'elle est abaissée à un emplacement approprié (l'océan est souvent trop profond), ni vents ni courants n'affectent le navire. La **lever rapidement** demande un **Test étendu de Force** au cabestan, **Complexe (–10)** (Petits/Moyens) ou **Difficile (–20)** (plus grands), DR total fonction de la profondeur (≈15 DR en général) (`MDG 12 l.205-213`).
+**Ancre** — fixe le bateau en place : tant qu'elle est abaissée à un emplacement approprié (l'océan est souvent trop profond), ni vents ni courants n'affectent le navire. La **lever rapidement** demande un **Test étendu de Force** au cabestan, **Complexe (–10)** (Petits/Moyens) ou **Difficile (–20)** (plus grands), DR total fonction de la profondeur (≈15 DR en général) (`MDG 12 l.207-215`).
 
-**Bélier** — éperon métallique fixé à l'avant : fournit **5 PA** contre les Dégâts de collision/attaque venant de l'avant, et ajoute **+5 au Bonus d'Endurance** pour le calcul de l'Indice de Collision quand le navire au Bélier frappe l'autre de sa proue (`MDG 12 l.215-221`).
+**Bélier** — éperon métallique fixé à l'avant : fournit **5 PA** contre les Dégâts de collision/attaque venant de l'avant, et ajoute **+5 au Bonus d'Endurance** pour le calcul de l'Indice de Collision quand le navire au Bélier frappe l'autre de sa proue (`MDG 12 l.217-223`).
 
-**Blindage** — posable uniquement sur chantier spécialisé (2 semaines pour Petits/Moyens, 1 mois au-delà) ; ports à chantier retenus en adaptation (champ `chantierNavalSpecialise` de `naval-ports.json`) : Dietershafen (`MDG 03 l.196`), Kraka Ravnsvake, chantier d'Hardrak (`MDG 06 l.104`), Altdorf, chantier Spee (`ACE 05 l.882`). Fonctionne comme une armure : les coups à la **Coque** voient leurs Dégâts réduits des **PA** puis du **BE** ; contrairement à l'armure personnelle, il **ne peut pas être sacrifié pour éviter une Blessure Critique**. **Bronze : 1 PA** ; **Fer : 2 PA** mais si le navire devient *Sali*, les plaques de fer rouillent et perdent leurs PA (`MDG 12 l.223-236`).
+**Blindage** — posable uniquement sur chantier spécialisé (2 semaines pour Petits/Moyens, 1 mois au-delà) ; ports à chantier retenus en adaptation (champ `chantierNavalSpecialise` de `naval-ports.json`) : Dietershafen (`MDG 03 l.196`), Kraka Ravnsvake, chantier d'Hardrak (`MDG 06 l.104`), Altdorf, chantier Spee (`ACE 05 l.882`). Fonctionne comme une armure : les coups à la **Coque** voient leurs Dégâts réduits des **PA** puis du **BE** ; contrairement à l'armure personnelle, il **ne peut pas être sacrifié pour éviter une Blessure Critique**. **Bronze : 1 PA** ; **Fer : 2 PA** mais si le navire devient *Sali*, les plaques de fer rouillent et perdent leurs PA (`MDG 12 l.225-238`).
 
-**Cabine de luxe** — occupe deux cabines normales ; sur autorisation du MJ, son occupant gagne **+10 aux Tests de Sociabilité** faits à l'intérieur (`MDG 12 l.238-244`).
+**Cabine de luxe** — occupe deux cabines normales ; sur autorisation du MJ, son occupant gagne **+10 aux Tests de Sociabilité** faits à l'intérieur (`MDG 12 l.240-246`).
 
-**Clinfoc** — misaine supplémentaire ; nécessite un beaupré (qui rallonge le navire de 10 %). Un bateau à voiles doté d'un Clinfoc utilise la table *Effet du vent (Clinfoc)* au lieu de la table standard (`MDG 12 l.246-264`).
+**Clinfoc** — misaine supplémentaire ; nécessite un beaupré (qui rallonge le navire de 10 %). Un bateau à voiles doté d'un Clinfoc utilise la table *Effet du vent (Clinfoc)* au lieu de la table standard (`MDG 12 l.248-266`).
 
 | Effet du vent (Clinfoc) — d10 | Vent arrière | Vent latéral | Vent de face |
 |---|---|---|---|
@@ -1905,23 +1905,23 @@ Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le 
 | Vent violent | +50 % | Affaler les voiles | Affaler les voiles |
 | Violente tempête | Affaler les voiles | Affaler les voiles | Affaler les voiles |
 
-**Embarcation de bord** — un navire à Contenance suffisante peut embarquer un autre bateau (transbordement cargaison/passagers, canot de sauvetage, voire remorquage du grand navire à **M1 et Man –4 DR**). L'embarcation va de Taille Minuscule à Très Petite ; son Coût et son Poids sont ceux de son modèle (`MDG 12 l.266-272`).
+**Embarcation de bord** — un navire à Contenance suffisante peut embarquer un autre bateau (transbordement cargaison/passagers, canot de sauvetage, voire remorquage du grand navire à **M1 et Man –4 DR**). L'embarcation va de Taille Minuscule à Très Petite ; son Coût et son Poids sont ceux de son modèle (`MDG 12 l.268-274`).
 
-**Figure de proue** — sculpture de proue censée porter chance. Si elle est de très bonne facture (au moins deux Atouts *Raffiné*), elle **ajoute +1 au Moral total** (`MDG 12 l.274-282`).
+**Figure de proue** — sculpture de proue censée porter chance. Si elle est de très bonne facture (au moins deux Atouts *Raffiné*), elle **ajoute +1 au Moral total** (`MDG 12 l.276-284`).
 
-**Freins** — deux ailettes de bois dépliables sur les côtés : ouvrir les freins augmente la résistance et **réduit le M de 1 ou 2** (ouverture à moitié ou totale). Dans un Détroit ou un Tourbillon, ils augmentent d'autant le **M effectif du courant** (`MDG 12 l.284`).
+**Freins** — deux ailettes de bois dépliables sur les côtés : ouvrir les freins augmente la résistance et **réduit le M de 1 ou 2** (ouverture à moitié ou totale). Dans un Détroit ou un Tourbillon, ils augmentent d'autant le **M effectif du courant** (`MDG 12 l.286`).
 
-**Lissage** — coque polie pour réduire la résistance ; pose d'1 à 2 semaines en chantier. Confère **M +1**. Réparer une coque lissée coûte **+50 %** ; des réparations moins chères font perdre le bénéfice du Lissage (`MDG 12 l.287-295`).
+**Lissage** — coque polie pour réduire la résistance ; pose d'1 à 2 semaines en chantier. Confère **M +1**. Réparer une coque lissée coûte **+50 %** ; des réparations moins chères font perdre le bénéfice du Lissage (`MDG 12 l.289-297`).
 
-**Nid-de-pie** — plateforme au sommet du mât ; un Personnage qui s'y trouve gagne sur ses Tests de **Perception** pour repérer en mer **+1 DR** (Taille Petite à Moyenne) ou **+2 DR** (Grande à Monstrueuse) (`MDG 12 l.297-303`).
+**Nid-de-pie** — plateforme au sommet du mât ; un Personnage qui s'y trouve gagne sur ses Tests de **Perception** pour repérer en mer **+1 DR** (Taille Petite à Moyenne) ou **+2 DR** (Grande à Monstrueuse) (`MDG 12 l.299-305`).
 
-**Propulsion à vapeur** — confère **M 4** quelle que soit la direction du vent tant qu'il reste du carburant ; entretien par un ingénieur, les Tests de **Navigation** étant remplacés par des Tests de **Métier (Ingénieur)**. Sur un double raté à ce Test, un Échec Stupéfiant ou un Coup Critique à la Coque, on lance dans la table *Panne de Vapeur* (au catalogue) (`MDG 12 l.305-313`).
+**Propulsion à vapeur** — confère **M 4** quelle que soit la direction du vent tant qu'il reste du carburant ; entretien par un ingénieur, les Tests de **Navigation** étant remplacés par des Tests de **Métier (Ingénieur)**. Sur un double raté à ce Test, un Échec Stupéfiant ou un Coup Critique à la Coque, on lance dans la table *Panne de Vapeur* (au catalogue) (`MDG 12 l.307-315`).
 
-**Ralentisseurs latéraux** — Amélioration listée (Coût/Poids par Taille au catalogue) (`MDG 12 l.315-354`).
+**Ralentisseurs latéraux** — Amélioration listée (Coût/Poids par Taille au catalogue) (`MDG 12 l.317-356`).
 
-**Sabord** — trappe refermable permettant de tirer à l'abri d'un couvert (grands Sabords : canons/balistes ; petits : arquebuses, arcs, arbalètes). Sans Sabords, on tire depuis le pont, **sans aucun couvert** ; un Sabord donne une **couverture totale**. L'ouvrir/le fermer est **une seule action** ; ouverts, ils sont un danger si le navire coule (`MDG 12 l.356-364`).
+**Sabord** — trappe refermable permettant de tirer à l'abri d'un couvert (grands Sabords : canons/balistes ; petits : arquebuses, arcs, arbalètes). Sans Sabords, on tire depuis le pont, **sans aucun couvert** ; un Sabord donne une **couverture totale**. L'ouvrir/le fermer est **une seule action** ; ouverts, ils sont un danger si le navire coule (`MDG 12 l.358-366`).
 
-**Sources RAW :** `MDG 12 l.195-364` (Ancre l.205-213, Bélier l.215-221, Blindage l.223-236, Cabine de luxe l.238-244, Clinfoc + table l.246-264, Embarcation de bord l.266-272, Figure de proue l.274-282, Freins l.284, Lissage l.287-295, Nid-de-pie l.297-303, Propulsion à vapeur l.305-313, Ralentisseurs latéraux l.315-354, Sabord l.356-364).
+**Sources RAW :** `MDG 12 l.197-366` (Ancre l.207-215, Bélier l.217-223, Blindage l.225-238, Cabine de luxe l.240-246, Clinfoc + table l.248-266, Embarcation de bord l.268-274, Figure de proue l.276-284, Freins l.286, Lissage l.289-297, Nid-de-pie l.299-305, Propulsion à vapeur l.307-315, Ralentisseurs latéraux l.317-356, Sabord l.358-366).
 
 **Voir aussi :** [`catalogue-equipement.md`](catalogue-equipement.md) § [MDG 12] (Coûts/Poids des Améliorations, table *Panne de Vapeur*) · § Navires — profil et Caractéristiques (MDG) · § Pièces d'artillerie navale (MDG) (Sabords & tir).
 
@@ -1931,7 +1931,7 @@ Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le 
 
 ## Pièces d'artillerie navale (MDG)
 
-**Source : MDG 12 l.367-472**
+**Source : MDG 12 l.369-474**
 
 ### Règle
 
@@ -1948,13 +1948,13 @@ Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le 
 | Mortier | 100 m | – | 3 | 4 | 50 CO | 50 | Exotique |
 | Pierrier | 30 m | +14 | – | 4 | 20 CO | 5 | Rare |
 
-(MDG 12 l.397-407) <!-- id: mer-pieces -->
+(MDG 12 l.399-409) <!-- id: mer-pieces -->
 
-- **La baliste** est Pointue. Les canons et le pierrier sont Dangereux. (MDG 12 l.401, MDG 12 l.403-405, MDG 12 l.407) <!-- id: mer-atouts -->
+- **La baliste** est Pointue. Les canons et le pierrier sont Dangereux. (MDG 12 l.403, MDG 12 l.405-407, MDG 12 l.409) <!-- id: mer-atouts -->
 
-**À chaque pièce ses munitions.** Un canon ne tire pas de balles d'arquebuse, ni une baliste de carreaux d'arbalète. (MDG 12 l.379) <!-- id: mer-munitions-propres -->
+**À chaque pièce ses munitions.** Un canon ne tire pas de balles d'arquebuse, ni une baliste de carreaux d'arbalète. (MDG 12 l.381) <!-- id: mer-munitions-propres -->
 
-**La Compétence.** Projectiles (Arbalète) pour une baliste, (Ingénierie) ou (Poudre noire) pour le reste. Sans elle, une baliste se tire avec ta Capacité de Tir, mais perd ses Atouts. (MDG 12 l.373, MDG 12 l.375, MDG 12 l.377) <!-- id: mer-competence -->
+**La Compétence.** Projectiles (Arbalète) pour une baliste, (Ingénierie) ou (Poudre noire) pour le reste. Sans elle, une baliste se tire avec ta Capacité de Tir, mais perd ses Atouts. (MDG 12 l.375, MDG 12 l.377, MDG 12 l.379) <!-- id: mer-competence -->
 
 #### Tirer › Munitions
 
@@ -1970,17 +1970,17 @@ Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le 
 | Pierrier, balles | 2 pistoles 2 sous | – | +1 | Empaleuse, Perforante, Tir de zone 3 |
 | Pierrier, petites munitions | 2 pistoles 2 sous | – | – | Tir de zone 6 |
 
-(MDG 12 l.410-424, MDG 12 l.426) <!-- id: mer-munitions -->
+(MDG 12 l.412-426, MDG 12 l.428) <!-- id: mer-munitions -->
 
-**Carreau nain norse**, pour une baliste, 8 pistoles : Brise-coque, Empaleuse, Perforante. (MDG 12 l.410-424)
+**Carreau nain norse**, pour une baliste, 8 pistoles : Brise-coque, Empaleuse, Perforante. (MDG 12 l.412-426)
 
-**Tir de zone.** À bout portant, une seule cible, et son Indice s'ajoute aux Dégâts. Plus loin, il touche aussi autant de créatures voisines que son Indice, à cet Indice en mètres au plus l'une de l'autre. À portée extrême, retire l'Indice des Dégâts. (MDG 12 l.470-472)
+**Tir de zone.** À bout portant, une seule cible, et son Indice s'ajoute aux Dégâts. Plus loin, il touche aussi autant de créatures voisines que son Indice, à cet Indice en mètres au plus l'une de l'autre. À portée extrême, retire l'Indice des Dégâts. (MDG 12 l.472-474)
 
 #### Tirer › L'équipe d'une pièce
 
 **Combien de servants, et s'il en manque** : *Servir à plusieurs*. (AA 10 l.230-249) <!-- remplace: mer-equipe-1 mer-equipe-2 mer-equipe-3 mer-equipe-4 --> <!-- avec: MDG -->
 
-**Chacun doit avoir la Compétence.** Un seul fait le Test pour tirer. Un autre peut l'aider à recharger. (MDG 12 l.442, MDG 12 l.462) <!-- id: mer-equipe-1 -->
+**Chacun doit avoir la Compétence.** Un seul fait le Test pour tirer. Un autre peut l'aider à recharger. (MDG 12 l.444, MDG 12 l.464) <!-- id: mer-equipe-1 -->
 
 | S'il manque | L'arme |
 |---|---|
@@ -1988,31 +1988,31 @@ Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le 
 | 2 personnes | devient aussi Imprécise |
 | 3 personnes | devient aussi Dangereuse |
 
-(MDG 12 l.446-456, MDG 12 l.458) <!-- id: mer-equipe-2 -->
+(MDG 12 l.448-458, MDG 12 l.460) <!-- id: mer-equipe-2 -->
 
-**Un Défaut qu'elle a déjà.** −10 au tir à la place. (MDG 12 l.460) <!-- id: mer-equipe-3 -->
+**Un Défaut qu'elle a déjà.** −10 au tir à la place. (MDG 12 l.462) <!-- id: mer-equipe-3 -->
 
-**Incident de tir.** Toute l'équipe le subit. (MDG 12 l.464) <!-- id: mer-equipe-4 -->
+**Incident de tir.** Toute l'équipe le subit. (MDG 12 l.466) <!-- id: mer-equipe-4 -->
 
 #### Tirer › Placer les canons
 
-**Trop de poids d'un seul côté.** Au-delà de 25 % de la Contenance, −1 au Mouvement, −1 en Manœuvre et −1 DR en Navigation. Au-delà de 50 %, −2 partout. Du lest de l'autre côté suffit à l'éviter. (MDG 12 l.432, MDG 12 l.433, MDG 12 l.435)
+**Trop de poids d'un seul côté.** Au-delà de 25 % de la Contenance, −1 au Mouvement, −1 en Manœuvre et −1 DR en Navigation. Au-delà de 50 %, −2 partout. Du lest de l'autre côté suffit à l'éviter. (MDG 12 l.434, MDG 12 l.435, MDG 12 l.437)
 
 ### Preuves
 
-Même les petits marchands s'arment ; MDG liste les pièces les plus fréquentes sur les navires de l'Empire (liste plus complète dans **Aux Armes !**). Les pièces d'artillerie suivent les **règles des armes à main** : impossible de manier une arme de siège sans la compétence du **Groupe d'armes** approprié — les armes du Groupe **Poudre noire** exigent un équipage doté de **Projectiles (Ingénierie ou Poudre noire)** (`MDG 12 l.373-375`). Pour une **baliste**, n'importe quel Personnage peut tenter un Test de **Projectiles (Arbalète)** avec sa CT, mais l'arme **perd alors tous ses Atouts** tout en conservant ses Défauts (`MDG 12 l.377`). Les munitions sont spécifiques : un canon ne tire pas de balles d'arquebuse, ni une baliste de carreaux d'arbalète (`MDG 12 l.379`).
+Même les petits marchands s'arment ; MDG liste les pièces les plus fréquentes sur les navires de l'Empire (liste plus complète dans **Aux Armes !**). Les pièces d'artillerie suivent les **règles des armes à main** : impossible de manier une arme de siège sans la compétence du **Groupe d'armes** approprié — les armes du Groupe **Poudre noire** exigent un équipage doté de **Projectiles (Ingénierie ou Poudre noire)** (`MDG 12 l.375-377`). Pour une **baliste**, n'importe quel Personnage peut tenter un Test de **Projectiles (Arbalète)** avec sa CT, mais l'arme **perd alors tous ses Atouts** tout en conservant ses Défauts (`MDG 12 l.379`). Les munitions sont spécifiques : un canon ne tire pas de balles d'arquebuse, ni une baliste de carreaux d'arbalète (`MDG 12 l.381`).
 
-Catégories : **Balistes** (grandes arbalètes à torsion, carreaux à pointe de fer), **Canons** (armes de précision, surtout de Nuln), **Mortiers** (tir en cloche, peu efficaces sur la coque mais mortels sur le pont et incendiaires) et **Pierriers** (tromblons géants sur pivot/trépied) (`MDG 12 l.381-395`). Stats, prix, Enc et munitions : tables au catalogue.
+Catégories : **Balistes** (grandes arbalètes à torsion, carreaux à pointe de fer), **Canons** (armes de précision, surtout de Nuln), **Mortiers** (tir en cloche, peu efficaces sur la coque mais mortels sur le pont et incendiaires) et **Pierriers** (tromblons géants sur pivot/trépied) (`MDG 12 l.383-397`). Stats, prix, Enc et munitions : tables au catalogue.
 
-**Placement des canons sur le pont** : concentrer les pièces d'un côté (bordée) ou à la proue donne un avantage tactique mais compromet le déplacement (`MDG 12 l.430`) :
-- poids d'un côté **> 25 % de la Contenance** → **–1** supplémentaire au M et à la Man, et **–1 DR** aux Tests de Navigation (`MDG 12 l.432`) ;
-- poids d'un côté **> 50 % de la Contenance** → **–2** au M et à la Man, et **–2 DR** aux Tests de Navigation (`MDG 12 l.433`).
+**Placement des canons sur le pont** : concentrer les pièces d'un côté (bordée) ou à la proue donne un avantage tactique mais compromet le déplacement (`MDG 12 l.432`) :
+- poids d'un côté **> 25 % de la Contenance** → **–1** supplémentaire au M et à la Man, et **–1 DR** aux Tests de Navigation (`MDG 12 l.434`) ;
+- poids d'un côté **> 50 % de la Contenance** → **–2** au M et à la Man, et **–2 DR** aux Tests de Navigation (`MDG 12 l.435`).
 
-Un placement équilibré n'impose pas de pénalité ; du lest de compensation (sacs de sable) peut rééquilibrer la répartition (`MDG 12 l.435`).
+Un placement équilibré n'impose pas de pénalité ; du lest de compensation (sacs de sable) peut rééquilibrer la répartition (`MDG 12 l.437`).
 
 **Nouveaux Atouts et Défauts d'arme :**
 
-**Arme d'équipe (Indice)** — Défaut : l'arme n'est efficace qu'avec une équipe entière (tous dotés de la compétence Projectiles requise) ; l'un d'eux est nommé pour faire le Test (`MDG 12 l.440-444`). Un équipage incomplet inflige des pénalités cumulatives :
+**Arme d'équipe (Indice)** — Défaut : l'arme n'est efficace qu'avec une équipe entière (tous dotés de la compétence Projectiles requise) ; l'un d'eux est nommé pour faire le Test (`MDG 12 l.442-446`). Un équipage incomplet inflige des pénalités cumulatives :
 
 | Équipage présent | Arme d'équipe 2 | Arme d'équipe 3 | Arme d'équipe 4 |
 |---|---|---|---|
@@ -2021,14 +2021,14 @@ Un placement équilibré n'impose pas de pénalité ; du lest de compensation (s
 | 2 | N/A | Temps de recharge doublé | Reçoit le Défaut *Imprécise* |
 | 1 | Temps de recharge doublé | Reçoit le Défaut *Imprécise* | Reçoit le Défaut *Dangereuse* |
 
-Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire à tous les Tests de Projectiles. Un membre peut apporter son **Soutien** au Test de recharge ; un Incident de tir affecte **tous** les membres de l'équipe (`MDG 12 l.458-464`).
+Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire à tous les Tests de Projectiles. Un membre peut apporter son **Soutien** au Test de recharge ; un Incident de tir affecte **tous** les membres de l'équipe (`MDG 12 l.460-466`).
 
-**Tir de zone (Indice)** — Atout : nuage de projectiles frappant plusieurs cibles, selon la portée (`MDG 12 l.466-472`) :
+**Tir de zone (Indice)** — Atout : nuage de projectiles frappant plusieurs cibles, selon la portée (`MDG 12 l.468-474`) :
 - **Bout portant** : une seule cible ; **ajoute l'Indice aux Dégâts**.
 - **Courte à Longue** : la cible **plus les (Indice) créatures visibles les plus proches**, deux cibles ne pouvant être à plus de (Indice) mètres l'une de l'autre.
 - **Extrême** : comme Courte à Longue, mais **réduit les Dégâts de (Indice)**.
 
-**Sources RAW :** `MDG 12 l.367-472` (règles d'usage l.367-379, catégories l.381-395, tables pièces & munitions l.397-426, placement l.428-435, Arme d'équipe + table l.440-464, Tir de zone l.466-472).
+**Sources RAW :** `MDG 12 l.369-474` (règles d'usage l.369-381, catégories l.383-397, tables pièces & munitions l.399-428, placement l.430-437, Arme d'équipe + table l.442-466, Tir de zone l.468-474).
 
 **Voir aussi :** [`catalogue-equipement.md`](catalogue-equipement.md) § [MDG 12] (tables *Pièces d'artillerie* et *Munitions pour pièces d'artillerie*) · [`combat.md`](combat.md) (armes à distance, Atouts/Défauts, Portée) · § Améliorations de navire (MDG) (Sabords).
 

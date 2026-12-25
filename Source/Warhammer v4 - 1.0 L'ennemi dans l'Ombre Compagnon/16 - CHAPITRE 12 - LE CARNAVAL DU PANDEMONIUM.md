@@ -89,7 +89,7 @@ Il comprend des dessins anatomiques, des listes d'habitudes alimentaires, et bie
 
 Wolfgang possède de nombreuses licences pour sa ménagerie, accordées par les nobles et les autorités des temples du Vieux Monde. Au fil des ans, il a toujours veillé à respecter la loi à la lettre, et il a conservé tous les documents qui lui permettent de montrer ses hommes-bêtes. En conséquence, il a rarement du mal à persuader une autorité locale de le laisser mettre en place son carnaval.
 
-Enfin, et ce sont des objets accablants si leur existence venait à être connue du public, Wolfgang possède quatre fioles de verre contenant un liquide qui est une combinaison de malepierre et d'huile de vitriol (acide sulfurique). Toute personne assez malchanceuse pour être éclaboussée par ce « malacide » subit Dégâts +8 et une Exposition modérée à la Corruption. Quiconque est assez fou pour boire cette substance doit faire un Test de **Résistance Très Difficile (-30)**, ou subir +10 points de Dégâts et un État *Empoisonn*é, plus +10 points de Dégâts et un État *Empoisonn*é pour chaque DR négatif. Wolfgang a utilisé cette substance dans ses expériences alchimiques occasionnelles, dans l'espoir de fabriquer de l'or, mais sans succès.
+Enfin, et ce sont des objets accablants si leur existence venait à être connue du public, Wolfgang possède quatre fioles de verre contenant un liquide qui est une combinaison de malepierre et d'huile de vitriol (acide sulfurique). Toute personne assez malchanceuse pour être éclaboussée par ce « malacide » subit Dégâts +8 et une Exposition modérée à la Corruption. Quiconque est assez fou pour boire cette substance doit faire un Test de **Résistance Très Difficile (-30)**, ou subir +10 points de Dégâts et un État *Empoisonné*, plus +10 points de Dégâts et un État *Empoisonné* pour chaque DR négatif. Wolfgang a utilisé cette substance dans ses expériences alchimiques occasionnelles, dans l'espoir de fabriquer de l'or, mais sans succès.
 
 ### **LA COLLECTION**
 
@@ -171,7 +171,7 @@ On peut aussi faire fondre la fourrure pour en faire de la monnaie, mais cela ne
 
 ### **La « Basse-cour » (Cage 5)**
 
-La « basse-cour », composée d'un homme-bête à tête de chèvre, d'un autre à tête de vache et de deux hommes-bêtes à tête de poulet, est l'élément comique de la ménagerie. Cependant, tous les quatre sont plus dangereux qu'ils n'y paraissent en raison de leurs crachats venimeux. Chaque homme-bête peut cracher du poison jusqu'à 3 mètres, en utilisant son score de CT. Les personnes touchées doivent faire un Test de **Résistance Intermédiaire (+0)** ou recevoir un État *Empoisonn*é.
+La « basse-cour », composée d'un homme-bête à tête de chèvre, d'un autre à tête de vache et de deux hommes-bêtes à tête de poulet, est l'élément comique de la ménagerie. Cependant, tous les quatre sont plus dangereux qu'ils n'y paraissent en raison de leurs crachats venimeux. Chaque homme-bête peut cracher du poison jusqu'à 3 mètres, en utilisant son score de CT. Les personnes touchées doivent faire un Test de **Résistance Intermédiaire (+0)** ou recevoir un État *Empoisonné*.
 
 Les travailleurs veillent toujours à maintenir le public à une distance de sécurité et à disposer de seaux d'eau pour laver toute personne qui aurait la malchance de se faire cracher dessus.
 

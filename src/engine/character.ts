@@ -167,7 +167,7 @@ export interface ChoixDeCreation {
   speciesSkillAdvances?: { plus5: RefDesignee[]; plus3: RefDesignee[] };
   /** Choix des emplacements de dotation par adresse (`emplacementsDeDotation`). */
   trappingChoices?: ChoixDeDotation;
-  /** Sorts de Magie mineure choisis (ids de `spells.json`), dans la limite du quota (LDB 10 l.714). */
+  /** Sorts de Magie mineure choisis (ids de `spells.json`), dans la limite du quota (LDB 10 l.715). */
   pettySpells?: string[];
 }
 
@@ -188,7 +188,7 @@ function offerteALaCreation(pose: TraitPose, cat: Catalogue): boolean {
 /** Les Facultatifs de l'espèce `sp` sous son modèle (`EspeceDuModele.facultatifs`) posables sur ses Traits d'espèce
  *  (`facultatifsOfferts`) qui s'offrent à la création (`offerteALaCreation`) ; aucun quand l'espèce n'offre pas ses
  *  variantes (`offreSesVariantes`) ou que la règle `facultatifs-a-la-creation` n'est pas active. LDB 76 l.45 ;
- *  LDB 77 l.110 ; CRB 102 l.13 ; #6003 */
+ *  LDB 77 l.111 ; CRB 102 l.13 ; #6003 */
 export function variantesDeLEspece(sp: EspeceDuModele, cat: Catalogue = catalogueDuProcessus()): TraitPose[] {
   if (!sp.offreSesVariantes || !regle('facultatifs-a-la-creation', cat)) return [];
   return facultatifsOfferts(sp.facultatifs, sp.traits ?? []).filter((p) => offerteALaCreation(p, cat));
@@ -459,24 +459,24 @@ export interface CreateHeroOptions extends ChoixDeCreation {
 export const BASE_HUMAINE = 20;
 
 /** Base d'espèce d'une Caractéristique : sa colonne du Tableau des Attributs, ou la part fixe de la variation que
- *  l'espèce imprime ; `null` : l'espèce n'a pas cette Caractéristique. LDB 05 l.351-369 ; LDB 77 l.108 ; ADE3 68 l.14-31 */
+ *  l'espèce imprime ; `null` : l'espèce n'a pas cette Caractéristique. LDB 05 l.351-369 ; LDB 77 l.109 ; ADE3 68 l.14-31 */
 export function baseDEspece(sp: Pick<SpeciesData, 'baseChar'>, k: CharKey): number | null {
   const base = sp.baseChar[k];
   return typeof base === 'object' && base !== null ? base.fixe : base;
 }
 
-/** Les Caractéristiques que l'espèce `sp` a (`baseDEspece` non nulle), dans l'ordre de `CHAR_KEYS`. LDB 77 l.108 */
+/** Les Caractéristiques que l'espèce `sp` a (`baseDEspece` non nulle), dans l'ordre de `CHAR_KEYS`. LDB 77 l.109 */
 export const caracteristiquesDeLEspece = (sp: Pick<SpeciesData, 'baseChar'>): CharKey[] => CHAR_KEYS.filter((k) => baseDEspece(sp, k) !== null);
 
 /** La variation de la Caractéristique d'espèce de base `base` sous l'édition `edition` : celle du profil que la base
  *  retranche de 10 (`variationAleatoire`). Une variation que l'espèce imprime vaut pour toute édition. LDB 05 l.337 ;
- *  LDB 77 l.108, l.110 ; CRB 014 l.5 ; CRB 102 l.19 ; ADE3 68 l.14-31 */
+ *  LDB 77 l.109, l.111 ; CRB 014 l.5 ; CRB 102 l.19 ; ADE3 68 l.14-31 */
 export function variationDEspece(base: number | VariationDeCaracteristique, edition: CleDeProgression): VariationDeCaracteristique {
   return typeof base === 'object' ? base : variationAleatoire(base + 10, edition);
 }
 
 /** Les Caractéristiques de l'espèce `sp` tirées sous l'édition `edition` (`variationDEspece`), `lancer`
- *  rendant le total du dé de chacune ; une Caractéristique inexistante vaut 0, sans jet. LDB 05 l.337 ; LDB 77 l.108 */
+ *  rendant le total du dé de chacune ; une Caractéristique inexistante vaut 0, sans jet. LDB 05 l.337 ; LDB 77 l.109 */
 export function rollCharacteristics(sp: SpeciesData, lancer: (de: DiceSpec, k: CharKey) => number, edition: CleDeProgression): Characteristics {
   const chars = {} as Characteristics;
   for (const k of CHAR_KEYS) {
@@ -673,7 +673,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
   const charAdvances: Partial<Record<CharKey, number>> = {};
   for (const [k, n] of Object.entries(alloc) as [CharKey, number][]) {
     if (!n) continue;
-    if (!caracs.includes(k)) throw new Error(`Augmentation de « ${k} » : l'espèce « ${sp.id} » n'a pas cette Caractéristique (LDB 77 l.108).`);
+    if (!caracs.includes(k)) throw new Error(`Augmentation de « ${k} » : l'espèce « ${sp.id} » n'a pas cette Caractéristique (LDB 77 l.109).`);
     charAdvances[k] = n;
     chars[k] += n; // l'Augmentation s'ajoute à la valeur initiale (LDB 05 l.463)
   }
@@ -755,11 +755,11 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
 
   source?.franchir(heroSoFar);
 
-  // Sorts de Magie mineure (LDB 10 l.714).
+  // Sorts de Magie mineure (LDB 10 l.715).
   const quota = pettySpellQuotaFor(heroSoFar, cat);
   const ouverts = magieMineureOuverte(heroSoFar, cat);
   const horsMagieMineure = (opts.pettySpells ?? []).filter((id) => !ouverts.includes(id));
-  if (horsMagieMineure.length) throw new Error(`Sorts de Magie mineure « ${horsMagieMineure.join(', ')} » : hors des sorts mineurs ouverts au héros (LDB 10 l.714 ; LRCC 23 l.37).`);
+  if (horsMagieMineure.length) throw new Error(`Sorts de Magie mineure « ${horsMagieMineure.join(', ')} » : hors des sorts mineurs ouverts au héros (LDB 10 l.715 ; LRCC 23 l.37).`);
 
   // 5) Possessions de Classe et de carrière (LDB 05 l.552, l.572), nées à la Taille du héros (ADE II 02 l.751 ; #4091).
   const porteur = { species: sp.id, career: opts.careerId, size: tailleDuHeros(heroSoFar.talents ?? [], opts.variante, cat), talents: heroSoFar.talents };

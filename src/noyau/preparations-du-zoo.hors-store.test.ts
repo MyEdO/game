@@ -1,4 +1,4 @@
-/** Les quinze préparations du Zoo impérial, jouées par le noyau. ZI 13 l.527-719 ; LDB 62 l.103 */
+/** Les quinze préparations du Zoo impérial, jouées par le noyau. ZI 13 l.528-720 ; LDB 62 l.103 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';

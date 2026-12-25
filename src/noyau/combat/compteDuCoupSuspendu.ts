@@ -48,7 +48,7 @@ function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Com
 }
 
 /** Le compte d'un coup suspendu après `n` Déviations, relu sur la cible intacte : arme, Projectile, ou touche sans jet propre,
- *  sans `attaquant` quand elle n'a pas d'auteur (MDG 13 l.584 ; MDG 12 l.349-352). Sous `usee`, chacune a usé sa pièce (`apresDeviations`). */
+ *  sans `attaquant` quand elle n'a pas d'auteur (MDG 13 l.584 ; MDG 12 l.351-354). Sous `usee`, chacune a usé sa pièce (`apresDeviations`). */
 export function recompteurDuCoup(attaquant: Combatant | undefined, cible: Combatant, coup: CoupSuspendu, cat: Catalogue): (n: number, usee?: boolean) => CompteDuCoup {
   const touche = coup.mode === 'sansJet' ? coup.sansJet : coup;
   return touche.mode === 'melee'

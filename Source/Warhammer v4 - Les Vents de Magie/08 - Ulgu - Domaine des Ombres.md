@@ -133,6 +133,8 @@ Ce refus collectif d'admettre l'existence des skavens est un mauvais tour qu'*Ul
 
 Là encore, peut-être que de telles créatures n'existent pas du tout, le Vent Gris poussant des illuminés à penser que c'est le cas.
 
+#### MARQUES ARCANIQUES D'*ULGU*
+
 | 1d10 | Marque                                                                                                                                                                                                                                                                                                                                                                   |
 |------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 1    | Confus : Lorsque vous parlez, vous êtes souvent peu sûr de vous, pris d'hésitation et de cafouillage. Vous subissez<br>−1 DR aux Tests de Charme et de Ragot.                                                                                                                                                                                                            |
@@ -145,7 +147,6 @@ Là encore, peut-être que de telles créatures n'existent pas du tout, le Vent 
 | 8    | Lueur vacillante : La lumière semble être gênée par votre présence. Les bougies vacillent, les lanternes s'atténuent et les<br>feux brûlent plus doucement lorsque vous êtes dans les parages. Si vous réussissez un Test de Force Mentale Complexe<br>(−10), vous pouvez éteindre une petite flamme située à 20 mètres ou moins, par exemple la lanterne d'un milicien. |
 | 9    | Fantasmatique : Lorsque vous vous servez de la Compétence Langue (Magick) ou Esquive pour éviter une attaque,<br>une réussite sur un double vous rend inconsistant et vous octroie les Traits Protection (9+) et Instable pendant<br>(Bonus de Force Mentale) Rounds.                                                                                                    |
 | 10   | Marque d'Ulgu : La rune d'Ulgu apparaît quelque part sur votre corps. Vous gagnez le Talent Empreint d'Ulgu (voir<br>page 186).                                                                                                                                                                                                                                          |
-
 
 <span id="page-110-0" data-folio="107"></span># **Le Collège Gris**
 
@@ -174,7 +175,6 @@ Selon certaines rumeurs, des umbramanciens seraient en contact avec les skavens 
 #### **Le Culte de Véréna**
 
 Le Culte de Véréna se montre très frileux envers l'Ordre Gris. Les vérénéens respectent la vérité et réprouvent l'illusion et le fourvoiement. Ils trouvent donc les pratiques du Domaine des Ombres détestables sur le plan idéologique et s'indignent également de l'adoption de l'Épée du Jugement en tant que symbole de l'ordre. S'ils sont d'avis que « pour que justice puisse être rendue, on doit aussi assister à son jugement », alors le théâtre d'ombres de l'Ordre Gris constitue une insulte à ce principe. La plupart des adeptes de Véréna ferment les yeux sur ces différences et admettent qu'à leur instar, l'Ordre Gris sert la société. Toutefois, quelques radicaux cherchent à le discréditer et même à le détruire.
-
 
 <span id="page-111-0" data-folio="108"></span>#### IMMANUEL-FERRAND HOLSWIG-SCHLIESTEIN Gardien Gris et Grand Chancelier de l'Empire
 

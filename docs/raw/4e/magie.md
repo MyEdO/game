@@ -202,15 +202,15 @@ Quatre types de sorts :
 | 4 fois | 200 PX | 400 PX |
 | et ainsi de suite | 50 PX de plus | 100 PX de plus |
 
-(LDB 10 l.690-694, LDB 10 l.718-722)
+(LDB 10 l.691-695, LDB 10 l.719-723)
 
-Avec un Bonus d'Intelligence de 4, les 4 premiers sorts coûtent 100 PX chacun, les 4 suivants 200 PX. (LDB 10 l.696)
+Avec un Bonus d'Intelligence de 4, les 4 premiers sorts coûtent 100 PX chacun, les 4 suivants 200 PX. (LDB 10 l.697)
 
 #### Apprendre › Les Talents de lanceur de sorts
 
-- ***Magie mineure*** : tu connais tout de suite autant de sorts mineurs que ton Bonus de Force Mentale. (LDB 10 l.714)
-- ***Magie des Arcanes*** : un seul Domaine, d'habitude. Pas avec *Béni* ni *Invocation*. Tu peux l'oublier pour 100 PX, et tu perds alors tous tes sorts. (LDB 10 l.696, LDB 10 l.698, LDB 10 l.700)
-- ***Magie du Chaos*** : chaque fois que tu le prends, pour 100 PX, un sort du Domaine et 1 point de Corruption. Un seul Domaine du Chaos, d'habitude. (LDB 10 l.706, LDB 10 l.708)
+- ***Magie mineure*** : tu connais tout de suite autant de sorts mineurs que ton Bonus de Force Mentale. (LDB 10 l.715)
+- ***Magie des Arcanes*** : un seul Domaine, d'habitude. Pas avec *Béni* ni *Invocation*. Tu peux l'oublier pour 100 PX, et tu perds alors tous tes sorts. (LDB 10 l.697, LDB 10 l.699, LDB 10 l.701)
+- ***Magie du Chaos*** : chaque fois que tu le prends, pour 100 PX, un sort du Domaine et 1 point de Corruption. Un seul Domaine du Chaos, d'habitude. (LDB 10 l.707, LDB 10 l.709)
 
 ### Preuves
 

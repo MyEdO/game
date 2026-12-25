@@ -1,6 +1,6 @@
 /**
  * GOUVERNER UNE VILLE EN ZONES (MyEdO/game#7769) : les services, les textes et les gestes que `zonesDeLaVille` donne au gabarit `commerce`,
- * au conseil d'une ville où un héros siège. EERC 100 l.63 ; MSR 04 l.323 ; EDOC 05 l.238-240
+ * au conseil d'une ville où un héros siège. EERC 100 l.63 ; MSR 04 l.327 ; EDOC 05 l.238-240
  */
 import { describe, expect, it } from 'vitest';
 import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';

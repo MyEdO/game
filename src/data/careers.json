@@ -4279,7 +4279,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3264"
+      "note": "LDB 08 l.3265"
     },
     "alsoIn": [
       {
@@ -4463,7 +4463,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3743"
+      "note": "LDB 08 l.3744"
     },
     "alsoIn": [
       {
@@ -6164,7 +6164,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 116,
-      "note": "LDB 08 l.3804"
+      "note": "LDB 08 l.3806"
     },
     "alsoIn": [
       {
@@ -7239,9 +7239,9 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 101,
-      "note": "MSRC 17 l.320"
+      "note": "MSRC 17 l.321"
     },
-    "maison": "Classe non imprimée (MSRC 17 l.309-320) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
+    "maison": "Classe non imprimée (MSRC 17 l.310-321) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
   },
   {
     "id": "forgeron-des-runes",

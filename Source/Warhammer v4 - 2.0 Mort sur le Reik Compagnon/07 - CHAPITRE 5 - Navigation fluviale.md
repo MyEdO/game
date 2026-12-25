@@ -179,6 +179,6 @@ Un vent de côté soudain change la direction de la voile : le tangon pivote vio
 
 \*Les bateaux de patrouille sont renforcés par un placage en bronze qui leur offre 1 Point d'Armure. Ils sont également équipés d'un bélier. Les malus à la vitesse de mouvement et au Chargement sont déjà calculés dans le profil.
 
-\*\*Ici, Encombrement veut dire le poids et le volume du bateau. Le Chargement est le nombre de Points d'Encombrement que le bateau peut
+\*\*Ici, Encombrement veut dire le poids et le volume du bateau. Le Chargement est le nombre de Points d'Encombrement que le bateau peut accueillir sans difficulté. Tous les Tests de Navigation subissent un malus de –1 au DR par tranche de 10 % au-delà de cette capacité.
 
 <span id="page-33-0" data-folio="34"></span>

@@ -123,7 +123,7 @@ const nomDeLInvoque = (caster: Combatant, summon: Invocation, cat: Catalogue): s
  * de tous ceux qui n'y répondent pas (`sourdsALAppel`), et ses recrues répondront au suivant (`aguerrirLesRecrues`). Les
  * dés que demande une fiche du bestiaire tombent d'abord (`ouvrirLesNaissancesPuis`, puis la clôture `poserLesInvoques`).
  * Hors rencontre, une créature hostile en ouvre une (`ouvrirLaRencontreDeLInvoque`) ; toute autre, ou sans case libre, n'est
- * pas posée et l'entrée le dit. DSLF 060 l.49 ; ZI 13 l.595 ; #7589
+ * pas posée et l'entrée le dit. DSLF 060 l.49 ; ZI 13 l.596 ; #7589
  */
 export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
   const porteur = porteurDeLInvocation(summon);
@@ -143,7 +143,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
 }
 
 /** Ouvre la rencontre des `nombre` créatures hostiles de `summon`, nées près du groupe dans sa scène (`sceneAuxAdversaires`), une fois
- *  jouée la séquence ouverte ; `false` sans scène où les poser. ZI 13 l.595 */
+ *  jouée la séquence ouverte ; `false` sans scène où les poser. ZI 13 l.596 */
 function ouvrirLaRencontreDeLInvoque(get: Get, set: SetFn, summon: Summon, nombre: number): boolean {
   const { scene, partyPos, forgerUnId, catalogue } = get();
   if (!scene) return false;

@@ -382,7 +382,7 @@ export function castPenaltyMod(c: Combatant, skill: string, sort?: string, cat: 
  *  dissipation (`CastPenalty.dissipation`), ou null si rien ne bloque. ADE3 56 l.137 ; MDG 07 l.250
  *  (Les pénalités TEMPORISÉES expirées sont purgées par l'entretien — fin de Round / horloge ; les
  *  PASSIVES durent tant que leur porteur l'est.) Un lanceur sans voix ne prononce ni Sort, ni Prière, ni
- *  Contre-sort, ni dissipation. ZI 13 l.905 ; LDB 46 l.117, l.156, l.160 */
+ *  Contre-sort, ni dissipation. ZI 13 l.906 ; LDB 46 l.117, l.156, l.160 */
 export function castBlockedBy(c: Combatant, skill: CompetenceDeMagie | 'dissipation', cat: Catalogue = catalogueDuProcessus(), sort?: string): string | null {
   return allCastPenalties(c, cat).find((p) => p.blocked && (skill === 'dissipation' ? p.dissipation : penaltyMatches(p, skill)) && contrecoupVise(c, cat, p, sort))?.label ?? (skill === 'focalisation' ? null : sansVoix(c, cat));
 }

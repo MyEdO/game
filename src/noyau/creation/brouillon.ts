@@ -757,7 +757,7 @@ export function charRollPairs(d: CreatorDraft): [number, number][] {
   return CHAR_KEYS.map((_k, i) => [d.charFaces[2 * i]!, d.charFaces[2 * i + 1]!]);
 }
 /** Le jet `paire` lu par la Caractéristique de base d'espèce `base` sous la procédure du brouillon (`variationDEspece`,
- *  ses d10 dans l'ordre de la paire) : le résultat de dé qu'elle en lit et la part fixe qui s'y ajoute. LDB 77 l.108 ;
+ *  ses d10 dans l'ordre de la paire) : le résultat de dé qu'elle en lit et la part fixe qui s'y ajoute. LDB 77 l.109 ;
  *  CRB 102 l.19 */
 export function jetLu(d: CreatorDraft, base: number, paire: readonly [number, number]): TirageDeCaracteristique {
   const { des, fixe } = variationDEspece(base, d.procedure);
@@ -766,7 +766,7 @@ export function jetLu(d: CreatorDraft, base: number, paire: readonly [number, nu
 /** Caractéristiques AVANT Augmentations gratuites et talents (base d'espèce incluse). Un jet, gardé ou réassigné, se
  *  lit sous la procédure du brouillon (`jetLu`). Une Caractéristique inexistante vaut 0 sans jet ni Point, son jet
  *  réassigné écarté ; un total négatif est ramené à 0 sous la règle `creation-plancher-des-caracteristiques`.
- *  LDB 05 l.337-341 ; LDB 77 l.108 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 */
+ *  LDB 05 l.337-341 ; LDB 77 l.109 ; CRB 014 l.5, l.15, l.17 ; CRB 102 l.19 */
 export function draftChars(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Characteristics {
   const sp = draftSpecies(d, cat);
   const paires = charRollPairs(d);
@@ -1078,14 +1078,14 @@ export function withSpeciesSkillSpec(d: CreatorDraft, ref: RefASpecialisation, s
 /** Une Compétence retenue attend-elle sa spécialisation sous `cat` (joker, LDB 09 l.38) ? */
 export const attendSaSpec = (r: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean => r.spec == null && estSpecialisable('skill', r.id, cat);
 
-/** Sorts de Magie mineure INCLUS au Talent (LDB 10 l.714) : quota à choisir = BFM FINAL du probe
+/** Sorts de Magie mineure INCLUS au Talent (LDB 10 l.715) : quota à choisir = BFM FINAL du probe
  *  (Augmentations gratuites + talents « +5 FM » appliqués, même pipeline que createHero) — 0 sans
  *  Talent de `castingKind:'mineure'`. Délègue à `pettySpellQuotaFor` (engine, source UNIQUE), le probe portant déjà les talents résolus en id. */
 export function pettySpellQuota(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number {
   return pettySpellQuotaFor(probeHero(d, true, true, cat), cat);
 }
 
-/** Retient ou bascule le sort de Magie mineure `id` (LDB 10 l.714) : retenu, il se retire ; sinon il s'ajoute tant que
+/** Retient ou bascule le sort de Magie mineure `id` (LDB 10 l.715) : retenu, il se retire ; sinon il s'ajoute tant que
  *  le quota (`pettySpellQuota`) a de la place — au-delà, le brouillon est INCHANGÉ. */
 export function withPettySpellToggled(d: CreatorDraft, id: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   if (d.pettySpells.includes(id)) return { ...d, pettySpells: d.pettySpells.filter((x) => x !== id) };
@@ -1769,7 +1769,7 @@ function refusDesCompetencesDeCarriere(d: CreatorDraft, cat: Catalogue): RaisonD
   }
   return null;
 }
-/** Sorts de Magie mineure : exactement le quota (LDB 10 l.714). */
+/** Sorts de Magie mineure : exactement le quota (LDB 10 l.715). */
 function refusDeMagieMineure(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
   const quota = pettySpellQuota(d, cat);
   return quota && d.pettySpells.length !== quota ? { motif: 'sortsDeMagieMineure', n: quota, actuel: d.pettySpells.length } : null;

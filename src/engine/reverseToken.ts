@@ -143,7 +143,7 @@ export interface JetonPorte { porteur: Combatant; effet: ActiveEffect }
 /** Le jeton qui couvre le Test `q` de `c`, porté par lui ou cessible par l'un de ses alliés (`ReverseQuery.allies`), les
  *  siens d'abord — le PLUS SPÉCIFIQUE : un jeton générique (« Observer une cible ») ne se brûle pas là où un jeton
  *  taillé pour ce Test s'applique ; `unique` : à usage unique seulement ; `rate` : le Test est raté, ce qu'exige un jeton payant
- *  (`coutEnChance`), que son porteur peut payer. Lustria 88 l.60 ; ZI 13 l.655 */
+ *  (`coutEnChance`), que son porteur peut payer. Lustria 88 l.60 ; ZI 13 l.656 */
 function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue, { unique = false, rate = false }: { unique?: boolean; rate?: boolean } = {}): JetonPorte | undefined {
   let best: JetonPorte | undefined;
   for (const porteur of [c, ...(q.allies?.() ?? []).filter((a) => a.id !== c.id && !a.dead)]) {
@@ -170,7 +170,7 @@ function depenserLeJeton({ porteur, effet }: JetonPorte, recueil: Applique, cat:
 }
 
 /** Un effet de `c` change-t-il le dé au choix de son joueur là même où inverser est l'Avantage du jet : une inversion payée de
- *  Chance (`coutEnChance`) ou un dé compté (`comptePour`) ? ZI 13 l.655 ; DPG 34 l.447 */
+ *  Chance (`coutEnChance`) ou un dé compté (`comptePour`) ? ZI 13 l.656 ; DPG 34 l.447 */
 export const inverseSansAvantage = (c: Combatant): boolean =>
   effetsAgissants(c).some(({ reverseToken: j }) => j?.coutEnChance !== undefined || j?.comptePour !== undefined);
 

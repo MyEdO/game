@@ -101,7 +101,7 @@ const champs = {
     'id',
     { espace: {} },
   ),
-  /** MDG 13 l.276-286 ; MDG 12 l.256-264 */
+  /** MDG 13 l.276-286 ; MDG 12 l.258-266 */
   vents: listeCle(
     nommerChamps(z.strictObject({
       id: z.string(),

@@ -1,4 +1,4 @@
-"""Données de la caraque (fiche `caraque` de `src/data/vehicles.json`, MDG 12 l.95 ; illustration directrice « Caraque »
+"""Données de la caraque (fiche `caraque` de `src/data/vehicles.json`, MDG 12 l.97 ; illustration directrice « Caraque »
 et ses plans de pont ; #2987 lots V3 à V5) : véhicule sans base, en mètres.
 
 Repère Blender : z vers le haut, z = 0 à la ligne de flottaison, la proue vers -y, bâbord vers +x. L'export glTF
@@ -9,7 +9,7 @@ Ponts : la source unique `ponts` de la fiche (`plan_de_jeu.py`, #3686) donne l'e
 pont, la hauteur de chaque case, ses cloisons, portes, échelles et sabords, le pied de chaque mât, la proue en avant du
 gaillard d'avant et la trappe de fret ouverte (#3815) ; une case mesure `CASE` mètres.
 
-Parties de la planche « Caraque, avec plans de ses ponts » (MDG 12 l.286 ; fiche
+Parties de la planche « Caraque, avec plans de ses ponts » (MDG 12 l.288 ; fiche
 `user-doctrine-vehicule-assemblage-de-parties`) :
 - le bateau, modelé ici : coque, préceintes, pavois, ponts, proue (poulaine) et ses garde-corps, gaillard d'avant,
   passerelle et ses poutres de support, château de poupe, sa balustrade et les cartouches sculptés de ses sabords
@@ -185,7 +185,7 @@ CIVADIERE = {"f": -0.12, "sous": 0.4, "longueur": 6.4, "rayons": (0.10, 0.06), "
              "hauteur": 4.45, "creux": 0.6}
 
 # Postes : où se montent les pièces d'un bord (manifeste `postes`, dans l'ordre de chaque bord). Sans Sabord, « les
-# tirs doivent nécessairement être effectués depuis le pont » (MDG 12 l.364) : la coque n'a aucune ouverture, et chaque
+# tirs doivent nécessairement être effectués depuis le pont » (MDG 12 l.366) : la coque n'a aucune ouverture, et chaque
 # pièce se pose sur un pont découvert, sa bouche passée par-dessus le plat-bord, son origine de `recul` derrière sa face
 # intérieure. Groupe : bords, colonnes des cases du plan (flancs) ou x (proue, poupe), plancher (un glyphe des ponts, ou
 # "pont" : le pont principal), plat-bord par-dessus lequel elle tire, recul (m). Embelle : le plan « Pont supérieur » (p.99, « 13 ») porte deux

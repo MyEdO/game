@@ -2,7 +2,7 @@
  * LA CARRIÈRE CHOISIE (voie A, MyEdO/game#6002) : une carrière hors de toute table d'espèce s'ouvre au choix des espèces
  * que ses `races` portent, se ferme sans `races` (`carriereOuverteA`) ; le recrutement d'une compagnie et le changement de
  * carrière lisent ce même prédicat, et la recrue naît avec le Talent de carrière que vise le niveau 1 de son plan.
- * LDB 05 l.208, l.310-312, l.535 ; CRB 013 l.7 ; CRB 048 l.72 ; LDB 10 l.714
+ * LDB 05 l.208, l.310-312, l.535 ; CRB 013 l.7 ; CRB 048 l.72 ; LDB 10 l.715
  *
  * Carrières, niveaux et plans DÉCLARÉS par la suite.
  */
@@ -93,7 +93,7 @@ describe('la carrière choisie hors table (voie A)', () => {
     expect(contexteDeChangement(humain, FERMEE, 1, true, CATALOGUE).especeFermee).toBe(true);
   });
 
-  it('la recrue à plan naît avec le Talent de carrière que vise le niveau 1 de son plan ; Magie mineure, avec ses sorts (LDB 05 l.535 ; LDB 10 l.714)', () => {
+  it('la recrue à plan naît avec le Talent de carrière que vise le niveau 1 de son plan ; Magie mineure, avec ses sorts (LDB 05 l.535 ; LDB 10 l.715)', () => {
     const [tireur] = engage(profil(recrue(CHOISIE, PLAN_DU_TIREUR)));
     expect(tireur.talents.map((t) => t.talentId)).toContain('tireur-de-precision');
     const [mage] = engage(profil(recrue(CHOISIE, PLAN_DU_MAGE)));
@@ -107,7 +107,7 @@ describe('la carrière choisie hors table (voie A)', () => {
       .toEqual([[GUERRIERS, [['guerrier-ne', 1], ['infatigable', 1]]]]);
   });
 
-  it('la recrue à plan naît avec les sorts de Magie mineure que vise le niveau 1 de son plan, le quota complété (LDB 10 l.714)', () => {
+  it('la recrue à plan naît avec les sorts de Magie mineure que vise le niveau 1 de son plan, le quota complété (LDB 10 l.715)', () => {
     const [mage] = engage(profil(recrue(CHOISIE, PLAN_DU_MAGE)));
     const sorts = mage.spells ?? [];
     expect(sorts.slice(0, SORTS_DU_PLAN.length)).toEqual(SORTS_DU_PLAN.map(({ id }) => id));

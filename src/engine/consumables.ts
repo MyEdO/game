@@ -48,7 +48,7 @@ export interface ConsumableDuration {
 }
 
 /** Un usage de consommable d'un objet : sa préparation, son Flow, sa durée, sa Dose et les doses de l'unité qu'il prend ; sans
- *  `preparation`, l'usage par défaut. MSRC 04 l.77-93 ; ZI 13 l.587 */
+ *  `preparation`, l'usage par défaut. MSRC 04 l.77-93 ; ZI 13 l.588 */
 export interface UsageDeConsommable {
   preparation?: PreparationId;
   consumable: Flow;
@@ -91,11 +91,11 @@ export function usageDe(t: FicheDeConsommable | undefined, preparation?: UsageVi
 }
 
 /** Un usage qu'une pièce récoltée donne sans préparation : celui de l'objet `produit` sous sa forme `preparation`, contre
- *  `unites` pièces. ZI 13 l.459-462 */
+ *  `unites` pièces. ZI 13 l.460-463 */
 export interface UsageBrut { produit: TrappingData['id']; preparation: PreparationId; unites: number; usage: UsageDeConsommable }
 
 /** Ce qui désigne un usage d'un objet : la préparation du sien, ou, d'une pièce récoltée, l'id de l'objet dont elle tient
- *  lieu. MSRC 04 l.77-93 ; ZI 13 l.459-462 */
+ *  lieu. MSRC 04 l.77-93 ; ZI 13 l.460-463 */
 export type UsageVise = PreparationId | TrappingData['id'];
 
 /** La préparation que désigne `vise`, `undefined` d'un objet dont une pièce tient lieu. */
@@ -104,7 +104,7 @@ export const preparationVisee = (vise: UsageVise | undefined): PreparationId | u
 type ObjetAUsage = Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'> & Partial<QualityCarrier>;
 
 /** Les usages de la pièce récoltée `item`, telle quelle : un par objet fait d'elle (`fabrication.composant`) dont une forme
- *  sans Métier (`regles.json`, `preparations`) se tire d'un composant dans son état, dans l'ordre du catalogue. ZI 13 l.459-462 */
+ *  sans Métier (`regles.json`, `preparations`) se tire d'un composant dans son état, dans l'ordre du catalogue. ZI 13 l.460-463 */
 export function usagesBrutsDe(item: ObjetAUsage, cat: Catalogue): UsageBrut[] {
   const etat = item.recolte?.etat;
   if (!etat || etat === 'perdu') return [];
@@ -147,7 +147,7 @@ function qualiteDUsage(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat
 
 /** L'usage `vise` de l'objet `item`, celui par défaut sans lui, et ce qui le désigne : une préparation de sa fiche (`usageDe`),
  *  l'objet dont la pièce récoltée tient lieu (`usageBrutDe`), ou l'usage d'une de ses Qualités (`qualiteDUsage`) ; `undefined` s'il
- *  ne l'offre pas. MSRC 04 l.77-93 ; ZI 13 l.459-462 ; LSS 09 l.59 */
+ *  ne l'offre pas. MSRC 04 l.77-93 ; ZI 13 l.460-463 ; LSS 09 l.59 */
 export function usageDeLObjet(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue, vise?: UsageVise): { usage: UsageDeConsommable; vise?: UsageVise } | undefined {
   if (qualiteDUsage(item, resolveTrapping, cat)) return vise === undefined ? { usage: { consumable: USAGE_D_UNE_QUALITE } } : undefined;
   if (usagesBrutsDe(item, cat).length) {
@@ -159,7 +159,7 @@ export function usageDeLObjet(item: ObjetAUsage, resolveTrapping: TrappingResolv
 }
 
 /** Les usages de `item` entre lesquels son porteur choisit, celui par défaut en tête ; aucun quand il n'a pas le choix : les
- *  objets dont la pièce récoltée tient lieu (`usagesBrutsDe`), ou les préparations de sa fiche. MSRC 04 l.77-93 ; ZI 13 l.459-462 */
+ *  objets dont la pièce récoltée tient lieu (`usagesBrutsDe`), ou les préparations de sa fiche. MSRC 04 l.77-93 ; ZI 13 l.460-463 */
 export function usagesAuChoix(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue): UsageVise[] {
   const bruts = usagesBrutsDe(item, cat);
   if (bruts.length) return bruts.length > 1 ? bruts.map((b) => b.produit) : [];
@@ -230,7 +230,7 @@ export function compterLUsage(c: Pick<Combatant, 'usagesComptes'>, cle: string, 
 export const usagePermanent = (c: Pick<Combatant, 'usagesComptes'>, cle: string, t: Pick<TrappingData, 'permanentAuNiemeUsage'> | undefined): boolean =>
   t?.permanentAuNiemeUsage !== undefined && (c.usagesComptes?.[cle] ?? 0) >= t.permanentAuNiemeUsage;
 
-/** Prend `n` doses de `item` : une unité en est-elle épuisée ? Sans `doses`, un usage l'épuise. HEPG 09 l.152 ; ZI 13 l.587 */
+/** Prend `n` doses de `item` : une unité en est-elle épuisée ? Sans `doses`, un usage l'épuise. HEPG 09 l.152 ; ZI 13 l.588 */
 export function prendreDesDoses(item: Pick<ItemInstance, 'trappingId' | 'dosesPrises'>, resolveTrapping: TrappingResolver, n = 1): boolean {
   const doses = ficheDObjetPorte(item, resolveTrapping)?.doses ?? 1;
   const prises = (item.dosesPrises ?? 0) + n;
@@ -285,7 +285,7 @@ export const usagesCuratifs = (t: FicheDeConsommable | undefined): UsageDeConsom
 const MENACE_POISON = 'poison';
 
 /** Le Flow d'usage `usage` est-il celui d'un poison : fait-il résister au poison, sur-le-champ, en différé ou au
- *  déclenchement d'un effet, qui le boit ou qui touche l'arme qu'il enduit ? ZI 13 l.548 ; CRB 040 l.11 */
+ *  déclenchement d'un effet, qui le boit ou qui touche l'arme qu'il enduit ? ZI 13 l.549 ; CRB 040 l.11 */
 export function usageDePoison(usage: Flow): boolean {
   const opResiste = (o: GameOp): boolean =>
     o.op === 'augmentWeapon' ? (o.onHitEffects ?? []).some((e) => usageDePoison(e.flow))
@@ -298,10 +298,10 @@ export function usageDePoison(usage: Flow): boolean {
   });
 }
 
-/** L'objet `t` est-il un poison, sous l'une de ses préparations (`usageDePoison`) ? ZI 13 l.548 */
+/** L'objet `t` est-il un poison, sous l'une de ses préparations (`usageDePoison`) ? ZI 13 l.549 */
 export const estUnPoison = (t: FicheDeConsommable | undefined): boolean => usagesDe(t).some((u) => usageDePoison(u.consumable));
 
-/** L'objet `item` attend-il encore la dose qui en fait l'antidote d'un poison ? ZI 13 l.548-550 */
+/** L'objet `item` attend-il encore la dose qui en fait l'antidote d'un poison ? ZI 13 l.549-551 */
 export function attendUnPoison(item: Pick<ItemInstance, 'trappingId' | 'spec'>, resolveTrapping: TrappingResolver): boolean {
   return item.spec === undefined && ficheDObjetPorte(item, resolveTrapping)?.specsSource === 'poisons';
 }
