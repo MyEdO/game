@@ -18160,6 +18160,7 @@
     "type": "props",
     "label": "Pieux d’amarrage",
     "solid": true,
+    "profondeurM": 4,
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -18223,6 +18224,7 @@
     "type": "props",
     "label": "Épave engloutie",
     "solid": true,
+    "profondeurM": 4.15,
     "volume": {
       "capIdentite": "S",
       "primitives": [
@@ -18341,6 +18343,7 @@
     "type": "props",
     "label": "Tour en ruine",
     "solid": true,
+    "profondeurM": 4,
     "volume": {
       "capIdentite": "S",
       "primitives": [

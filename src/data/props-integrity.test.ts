@@ -477,6 +477,14 @@ describe('AXE — un cylindre dit son axe, et un cylindre couché ne passe pas s
       .toEqual([expect.stringMatching(/^x: primitive cylinder « fer-noirci » — descend à -0\.04\d* m, sous le sol de sa case$/)]);
   });
 
+  it('un décor qui dit sa profondeur plonge jusque-là, et pas plus bas', () => {
+    const pieu = (longueurM: number) => propFixture({
+      profondeurM: 4, volume: { capIdentite: 'S', primitives: [{ kind: 'cylinder', center: { xM: 0, yM: 0, hM: 1 - longueurM / 2 }, axis: 'h', radiusM: 0.3, longueurM, sides: 8, material: 'bois-chene' }] },
+    });
+    expect(validatePropCatalog([pieu(5)], MPT)).toEqual([]);
+    expect(validatePropCatalog([pieu(6)], MPT)).toEqual(['x: primitive cylinder « bois-chene » — descend à -5 m, plus bas que la profondeur dite']);
+  });
+
   it('une primitive SOUS LE SOL garde une géométrie : l’empreinte et l’abord restent contrôlés', () => {
     const enfouie = propFixture({
       volume: { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.2 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'bois-chene' }] },
