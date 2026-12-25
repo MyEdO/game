@@ -35,6 +35,8 @@ const LANCER = `${JOUEUR} [data-geste="commencer"]`
 const TOUR = `${JOUEUR} [data-tour]:enabled:visible`
 /** Le siège de la page à la table en ligne, sa bande sans survivant ou sa campagne finie. */
 const FINI = `${JOUEUR} .siege[aria-current]:has-text("Sans semaine à jouer"):visible`
+/** Le siège de la page quand une autre bande de joueur tient la semaine du lieu. */
+const ENSUITE = `${JOUEUR} .siege[aria-current]:has-text("Attend son tour"):visible`
 /** Le geste mis en avant de la fenêtre qui tient la main au combat, sa fin, et les cartes d'un choix qu'elle laisse à trancher. */
 const GESTE_ARME = '.main [data-zone="fenetre.gestes"] .plaque.armee[data-jeu], .main .ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]'
 const CARTE_A_CHOISIR = '.main #jet [data-place^="fenetre/carte-"] [data-jeu]'
@@ -157,14 +159,14 @@ async function repondre(page) {
   return false
 }
 
-/** Répond à la page jusqu'à ce que « Tour suivant » se presse, ou que sa bande n'ait plus de semaine à jouer ; rend les
- *  batailles jouées. */
-async function menerAuTourSuivant(page) {
+/** Répond à la page jusqu'à ce que « Tour suivant » se presse, ou que sa bande n'ait plus de semaine à jouer (`rendu`) ; rend
+ *  les batailles jouées. */
+async function menerAuTourSuivant(page, rendu = `${TOUR}, ${FINI}`) {
   const combat = `${JOUEUR} .combat:visible`
   let batailles = 0
   for (let n = 0; n < 300; n++) {
-    await page.locator(`${TOUR}, ${FINI}, ${SUITE}, ${VISITE}:visible, ${combat}`).first().waitFor()
-    if (!await page.locator(combat).count() && await page.locator(`${TOUR}, ${FINI}`).count()) return batailles
+    await page.locator(`${rendu}, ${SUITE}, ${VISITE}:visible, ${combat}`).first().waitFor()
+    if (!await page.locator(combat).count() && await page.locator(rendu).count()) return batailles
     if (await repondre(page)) batailles++
   }
   throw new Error('le tour ne se clôt pas')
@@ -379,7 +381,7 @@ async function seBattreJusqua(joueurs, fini) {
 }
 
 /** Mène chaque joueur jusqu'à sa semaine suivante. */
-const finirLeTour = (...joueurs) => Promise.all(joueurs.map((j) => menerAuTourSuivant(j.page)))
+const finirLeTour = (...joueurs) => Promise.all(joueurs.map((j) => menerAuTourSuivant(j.page, `${TOUR}, ${FINI}, ${ENSUITE}`)))
 
 /** Marc héberge, Anna et Carl le rejoignent ; un autre soir, Anna héberge la campagne reprise et Marc la rejoint. */
 async function enLigne() {
