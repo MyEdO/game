@@ -2419,6 +2419,8 @@ export interface CascadeStepMeta {
   /** UID de la possession de la bête liée à l'étape : celle que vise le Test d'incident, celle dont la table des suites
    *  de la négligence tire le sort (AA 09 l.15). */
   beteLiee?: string;
+  /** L'autre Test qui retire l'État (`recover.autrement`). EDOC 07 l.182 */
+  autrement?: boolean;
   rangeeDeLIncident?: string;
   /** LDB 85 l.106 ; CRB 115 l.338 */
   apprentissageDeDressage?: import('./verdictsDInterlude').CibleDeDressage;

@@ -291,14 +291,14 @@ describe('L’escalade à la moitié de la Marche (LDB 15 l.55 ; CRB 032 l.13)',
     return c;
   };
 
-  it('M4 gravit 4 m de tout son Mouvement aux deux cœurs, et pas 5 m', () => {
+  it('M4 gravit 4 m de tout son Mouvement aux deux cœurs ; à 5 m, il reste un mètre à gravir', () => {
     for (const coeur of COEURS) {
       const c = grimper(coeur, 4);
       expect(c.ici('h').pos, coeur).toMatchObject({ x: 2, y: 0 });
       expect(movementRemaining(c.b(), c.ici('h'), 2, c.cat), coeur).toBe(0);
       const trop = grimper(coeur, 5);
       expect(trop.ici('h').pos, coeur).toMatchObject({ x: 2, y: 1 });
-      expect(trop.banc.getState().refus?.raison, coeur).toMatchObject({ motif: 'mouvementInsuffisant', geste: 'grimper' });
+      expect(trop.ici('h').escalade, coeur).toMatchObject({ arrivee: { x: 2, y: 0 }, gravis: 4 });
     }
   });
 });

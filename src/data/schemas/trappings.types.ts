@@ -110,6 +110,8 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** LDB 62 l.278 — approximation MAISON (le RAW ne liste pas les armes à lame), éditable. Propagé
    *  Trapping → ItemInstance → Weapon (`bladed`). */
   bladed?: boolean;
+  /** Les formes de `formChoices` qui portent une lame. Propagé comme `bladed`. LDB 62 l.278 */
+  formesALame?: string[];
   /** LDB 47 — approximation MAISON (matière du projectile, non tabulée par le RAW), éditable. Propagé
    *  Trapping → ItemInstance → Weapon (`organicProjectile`). */
   organicProjectile?: boolean;

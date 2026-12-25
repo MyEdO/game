@@ -1164,6 +1164,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'tenirEnSelle': return t('codex.op.tenirEnSelle');
     case 'ralentirLaCharge': return t('codex.op.ralentirLaCharge');
     case 'quitterLaRencontre': return t('codex.op.quitterLaRencontre');
+    case 'prendreLaSelle': return t('codex.op.prendreLaSelle');
+    case 'prendreLePiedDansLEtrier': return t('codex.op.prendreLePiedDansLEtrier');
     case 'push': {
       const { impact } = o;
       const collision = impact

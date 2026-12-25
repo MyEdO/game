@@ -3,6 +3,7 @@ import { isHelplessTarget } from '../../engine/combat';
 import type { Combatant } from '../../engine/types';
 import { armerLaSuite, emettreLApproche, journaliserLEscalade } from '../combatFlow';
 import { applyZoneCrossings, displaceSmaller } from '../combatPlacement';
+import { apresLaMarche } from './etrier';
 import type { Get, Set } from '../flowTypes';
 import { corpsEntraines } from '../monde/combatants';
 import type { Pt } from '../monde/path';
@@ -18,6 +19,7 @@ export function menerAuBout(get: Get, set: Set, mobile: Combatant, dest: Pt, che
   if (!battle) return undefined;
   placerLeCouple(battle, scene, mobile, dest, cat);
   displaceSmaller(get, set, mountOf(battle, mobile) ?? mobile);
+  apresLaMarche(get, mobile, chemin);
   for (const c of corpsEntraines(battle, mobile)) get().orienterSelonLeChemin(c.id, chemin);
   const glisses = emettreLApproche(battle, mobile, chemin, allure);
   applyZoneCrossings(get, set, mobile, chemin);

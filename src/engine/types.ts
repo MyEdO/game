@@ -1917,10 +1917,13 @@ export interface Combatant {
    *  `noyau/monde/shipPostes.ts`). AUCUN défaut, jamais inférée d'un rôle ni d'une Compétence : la scène la déclare,
    *  le joueur l'épingle (`affecterALaStation`) ou la prend (`prendreLaStation`). Orthogonale à `shipRole`. */
   station?: string;
-  /** L'état d'une COQUE que des bêtes tirent, d'un Tour à l'autre : son allure en points de Mouvement, le Round de sa
-   *  dernière avance et, tant qu'elle n'est pas finie, les cases qu'elle y a parcourues ; celui d'un engin que meut sa réserve :
+  /** L'état d'une COQUE que des bêtes tirent, ou d'une MONTURE (`noterLAllure`, `noyau/mount.ts` ; EDOC 07 l.182, l.330), d'un
+   *  Tour à l'autre : son allure en points de Mouvement, le Round de sa dernière avance et, tant qu'elle n'est pas finie, les cases qu'elle y a parcourues ; celui d'un engin que meut sa réserve :
    *  ce Round, et le `trace` que son conducteur lui fait jouer (`noyau/conduiteDeCoque.ts`). SWC 05 l.101, l.141 ; EW 18 l.31-35 */
   conduite?: { allure: number; avanceAuRound?: number; parcouru?: number; trace?: string };
+  /** La paroi ou l'échelle que `c` grimpe d'un Tour à l'autre (`noyau/combat/paroi.ts`) : la case où elle mène, et les mètres
+   *  gravis depuis la sienne. LDB 15 l.55-57 ; CRB 032 l.13-15 */
+  escalade?: { arrivee: { x: number; y: number; z?: number }; gravis: number };
   /** File transitoire d'attaques gratuites de créature restant à résoudre ce tour (ids de
    *  manœuvre) — pilotée par aiCreatureFreeAttacks à travers la modale de défense. */
   pendingFreeAttacks?: string[];

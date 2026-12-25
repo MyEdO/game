@@ -2163,6 +2163,9 @@ Trois cas, du plus simple au plus exigeant :
 
 Certaines escalades sont **trop difficiles** pour un Personnage ne possédant pas le Talent **Grimpeur** (LDB 15 l.57, renvoi p.138).
 
+Le livre ne dit pas ce que devient un grimpeur entre deux Tours, ni quels États lui font lâcher prise : valeurs maison, écrites
+à l’entrée `escalade` de `src/data/regles.json`.
+
 ### Saut
 
 > « Vous pouvez sauter de votre valeur de Mouvement/3 en mètres sans avoir à effectuer de Test. » — `LDB 15 l.76`

@@ -741,6 +741,7 @@ export type RaisonDuRefus =
   | { motif: 'sansApprenti'; sort: { id: string } }
   | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'sortInconnuDuMaitre' | 'grimoireRefuse' | 'grimoireMainsPrises' | 'supportSansCeSort' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'sortsDuMaitreAtteints'; qui: NomDeDonnee; n: number }
+  | { motif: 'sourceEnMouvement' | 'sansLameAPortee'; qui: NomDeDonnee }
   | { motif: 'sansPriant' | 'poursuiteSansParticipant' }
   /** HEPG 51 l.170, l.187, l.210 ; SWC 07 l.177 */
   | { motif: 'sansIntrigue' | 'intrigueHorsContexte' | 'intrigueReponseAttendue' | 'intrigueRienASonder' | 'intrigueDejaALInterlude' }
@@ -847,7 +848,7 @@ export type RaisonDuRefus =
   | { motif: 'reglesALHote' | 'reglesVerrouilleesEnCombat' }
   | { motif: 'sansScene' | 'dialogueEnCours' | 'personneNePeutAgir' | 'niExplorationNiCombat' | 'combatTermine' | 'actionArmee'
       | 'aucunActif' | 'caseNonVoisine' | 'sansReceptionDuSaut' | 'passageMure' | 'simplePas' | 'franchissementNonOffert' }
-  | { motif: 'pasLaMain' | 'doitSeDesengager' | 'paroiTropDifficile' | 'sommetInaccessible' | 'arriveeOccupee' | 'sauteurPasDebout'
+  | { motif: 'pasLaMain' | 'doitSeDesengager' | 'surLaParoi' | 'mainsPrises' | 'paroiTropDifficile' | 'sommetInaccessible' | 'arriveeOccupee' | 'sauteurPasDebout'
       | 'meneurPasDebout'; qui: NomDeDonnee }
   | { motif: 'piedATerreRequis'; action: { id: string } }
   | { motif: 'mouvementInsuffisant'; qui: NomDeDonnee; cout: number; echelle?: Echelle; geste: 'grimper' | 'enjamber' | 'sauter' | 'seSuspendre' | 'franchirLeGouffre' }
@@ -1205,6 +1206,7 @@ export type GesteJoue =
   | { verbe: 'agirEnPremier'; rapide?: true }
   | { verbe: 'agirEnDernier' }
   | { verbe: 'franchir'; passage: 'escalade' | 'rebord' }
+  | { verbe: 'grimper'; metres: number; reste: number }
   | { verbe: 'virerDeBord'; cap: Dir8 }
   | { verbe: 'avancer' | 'reculer' | 'secarter'; cases: number; echelle?: Echelle; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }

@@ -11,8 +11,8 @@ import { recomputeLoadout } from '../engine/items';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { nomDe } from '../engine/nom';
 import { applyOps, type OpsCtx } from '../engine/ops';
-import { isVehicle, seDeplace } from '../engine/coque';
-import { rangeesDeRegle, testDeRegle, type TestNomme } from '../engine/reglesChiffrees';
+import { isVehicle } from '../engine/coque';
+import { testDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import { campOf, effectivelyHostile } from '../engine/relations';
 import type { RegleATest, TestDe } from '../engine/ruleRefs';
 import { exposedCrew, stationOuverte } from '../engine/shipCritical';
@@ -27,7 +27,7 @@ import { distanceDeContact } from './monde/footprint';
 import type { Scene } from './monde/scene';
 import { bordDe, leaveChef, serveAtPoste, shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
-import { insertByInitiative, mountMovement, nearestFreeFoot, sansTourPropre } from './mount';
+import { insertByInitiative, mountMovement, nearestFreeFoot, sansTourPropre, sautVers } from './mount';
 
 type CtxDeStation = Pick<OpsCtx, 'idNeuf'> & { catalogue: Catalogue };
 
@@ -74,16 +74,13 @@ export const sautEnMarche = (cle: TestDe<'sauter-en-marche'>, cat: Catalogue): S
   ({ regle: 'sauter-en-marche', test: testDeRegle('sauter-en-marche', cle, cat), chute: garanti(entreeDe('regles', 'sauter-en-marche', cat)?.chuteDuSautManque, 'sauter-en-marche', 'chute du saut manqué') });
 
 /** Le Test que `c` passe pour gagner le bord de `vehicule`, aucun depuis ce bord : grimper sur l'engin d'un adversaire, en marche au
- *  Round où il avance (`maison`) ; sauter sur un véhicule attelé en marche, à la même allure quand celui qu'il quitte tient la même
- *  bande de `conduite-de-coque` (`maison`). EDOC 07 l.328-330 ; EW 19 l.13, l.116 */
-function sautVers(battle: BattleState, c: Combatant, vehicule: Combatant, cat: Catalogue): Saut | undefined {
-  const { combatants } = battle;
+ *  Round où il avance (`maison`) ; sauter sur un véhicule attelé en marche (`sautVers`). EDOC 07 l.328-330 ; EW 19 l.13, l.116 */
+function sautVersLeBord(battle: BattleState, c: Combatant, vehicule: Combatant, cat: Catalogue): Saut | undefined {
   if (vehicule.crewIds?.includes(c.id)) return undefined;
   if (entreeDe('vehicles', vehicule.creatureId, cat)?.marche && effectivelyHostile(vehicule, c))
     return { regle: 'grimper-sur-un-engin', test: testDeRegle('grimper-sur-un-engin', 'grimper', cat), chute: vehicule.conduite?.avanceAuRound === battle.round ? sautEnMarche('allure-differente', cat).chute : 0 };
-  if (!seDeplace(vehicule)) return undefined;
-  const bande = (v: Combatant | undefined) => rangeesDeRegle('conduite-de-coque', cat).filter(({ seuil }) => (seuil ?? 0) <= (v?.conduite?.allure ?? 0)).length;
-  return bande(vehiculeDeBord(combatants, c, cat)) === bande(vehicule) ? sautEnMarche('meme-allure', cat) : sautEnMarche('allure-differente', cat);
+  const cle = sautVers(battle.combatants, c, vehicule, cat);
+  return cle && sautEnMarche(cle, cat);
 }
 
 /** Ce que ferait peser `c` au chargement de `vehicule`, aucun depuis son bord : lui et les gens en état, chacun selon sa
@@ -100,7 +97,7 @@ function chargeAvec(s: Pick<Jeu, 'possessions'>, combatants: readonly Combatant[
 /** La place que `c` prend à `station` à bord de `vehicule`, pour y servir `piece` si elle est dite : libre, ou `avec` l'allié
  *  qui la tient et prend la sienne ; sinon ce qui la ferme. Seuls comptent ceux qui se tiennent à bord en état ; un bord compte ses
  *  places pour la Taille Moyenne au plus ; un chargement plein le ferme (`chargeAvec`). `saut` : le Test à passer pour
- *  rejoindre ce bord (`sautVers`).
+ *  rejoindre ce bord (`sautVersLeBord`).
  *  EW 16 l.11-15, l.31 ; SWC 05 l.11 */
 export function placeAPrendre(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, cat: Catalogue, piece?: ShipPoste): { refus: RaisonDuRefus } | { avec?: Combatant; saut?: Saut } {
   const fiche = entreeDe('vehicles', vehicule.creatureId, cat);
@@ -116,7 +113,7 @@ export function placeAPrendre(s: Pick<Jeu, 'possessions'>, battle: BattleState, 
   if (tenants.length < (ligne?.nombre ?? Infinity)) {
     if (bord && autres.filter((x) => bordDeLa(x.station) === bord).length >= bord.places) return { refus: { motif: 'sansPlaceLibre' } };
     const charge = chargeAvec(s, battle.combatants, c, vehicule, cat);
-    return charge && charge.used > charge.capacity ? { refus: { motif: 'embarquementCapacite', ...charge } } : { saut: sautVers(battle, c, vehicule, cat) };
+    return charge && charge.used > charge.capacity ? { refus: { motif: 'embarquementCapacite', ...charge } } : { saut: sautVersLeBord(battle, c, vehicule, cat) };
   }
   if (shipOfCrew(battle.combatants, c.id) !== vehicule || !c.station) return { refus: { motif: 'sansPlaceLibre' } };
   const allies = tenants.filter((x) => campOf(x) === campOf(c) && (!piece || x.mannedPoste?.item.uid === piece.item.uid));

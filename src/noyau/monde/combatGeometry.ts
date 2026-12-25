@@ -4,6 +4,7 @@
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
 import { campOf, effectivelyHostile } from '../../engine/relations';
+import { isVehicle } from '../../engine/coque';
 import type { BattleState } from '../etat';
 import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
@@ -476,6 +477,8 @@ export interface MoveSnapshot {
   loseNextMovement: Record<string, EffectSource | undefined>;
   /** La visée que le Mouvement gâche, retirée d'ici quand un autre geste la gâche aussi (`gacherLaVisee`). CRB 036 l.175 */
   visee: Record<string, Combatant['aiming']>;
+  /** L'allure des montures avant le segment (`noterLAllure`). EDOC 07 l.182 */
+  allures: Record<string, Combatant['conduite']>;
   /** L'engin que le segment a poussé. */
   poussee?: Designe;
 }
@@ -491,5 +494,6 @@ export function captureMoveSnapshot(battle: BattleState, facing: Record<string, 
     moveDeFuite: battle.moveDeFuite,
     loseNextMovement: Object.fromEntries(battle.combatants.map((c) => [c.id, c.loseNextMovement])),
     visee: Object.fromEntries(battle.combatants.map((c) => [c.id, c.aiming])),
+    allures: Object.fromEntries(battle.combatants.filter((c) => !isVehicle(c)).map((c) => [c.id, c.conduite])),
   };
 }

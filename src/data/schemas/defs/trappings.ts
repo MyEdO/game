@@ -304,6 +304,8 @@ const doc = document(
     shield: z.literal(true).optional(),
     /** LDB 62 l.278 */
     bladed: z.boolean().optional(),
+    /** LDB 62 l.127, l.278 */
+    formesALame: refs('apparence', { sousListe: RACINE_D_APPARENCE, min: 1 }).optional(),
     /** LDB 47 */
     organicProjectile: z.boolean().optional(),
     /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 08 l.120, l.128, l.153, l.228, l.234, l.268, l.351 */
@@ -432,6 +434,7 @@ const doc = document(
       label: 'Porte une lame (maison)',
       hint: 'Approximation maison : l’arme a une lame (condition de la Qualité Piège-lame)',
     },
+    formesALame: { label: 'Formes à lame (maison)', hint: 'Celles des formes proposées qui portent une lame' },
     organicProjectile: {
       label: 'Projectile organique (maison)',
       hint: 'Approximation maison : le projectile est organique (arrêté par le Bouclier anti-flèches)',

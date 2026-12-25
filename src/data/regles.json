@@ -3465,6 +3465,61 @@
     }
   },
   {
+    "id": "traine-au-sol",
+    "type": "regles",
+    "label": "Traîné au sol",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 26,
+      "note": "EDOC 07 l.176-182"
+    },
+    "maison": "Le trot commence à la deuxième bande du tableau des chars : le livre ne chiffre pas le pas d’une monture. Un Round traîné coûte au moins 1 Blessure, armure et Bonus d’Endurance déduits. Hors du plateau, la monture traîne son cavalier un Round, puis s’arrête ; en route, il s’en dégage alors sans Test, faute de Rounds à compter. Le conducteur d’un véhicule cassé n’est pas traîné : le livre dit « peut-être », et ce véhicule s’arrête, ses bêtes détachées.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "traine-au-sol",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0566814394890006"
+        }
+      ]
+    },
+    "tests": [
+      {
+        "id": "sortir-son-pied",
+        "label": "Sortir son pied de l’étrier",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 26,
+          "note": "EDOC 07 l.180"
+        },
+        "test": {
+          "skill": {
+            "id": "esquive"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "traine": {
+      "pied": {
+        "id": "pied-dans-l-etrier"
+      },
+      "enMouvement": [
+        "a-terre",
+        "traine-au-sol"
+      ],
+      "degatsAuPas": 1,
+      "degatsPlusVite": {
+        "mouvement": true
+      }
+    }
+  },
+  {
     "id": "rechargement",
     "type": "regles",
     "label": "Rechargement",
@@ -5955,6 +6010,52 @@
           "plusFacileDes": 5
         }
       }
+    ]
+  },
+  {
+    "id": "escalade",
+    "type": "regles",
+    "label": "Escalade",
+    "source": {
+      "book": "livre-de-base",
+      "page": 165,
+      "note": "LDB 15 l.53-57 ; CRB 032 l.13-17"
+    },
+    "maison": "Le livre ne dit pas ce que devient un grimpeur entre deux Tours : il reste à sa hauteur, sans pouvoir marcher, et tombe de cette hauteur s’il meurt ou subit un État qui fait lâcher prise. Ranger son arme pour libérer ses mains est le changement de set gratuit du Tour.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "escalade",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "8a0c38722de35d99"
+        }
+      ]
+    },
+    "tests": [
+      {
+        "id": "echelle",
+        "label": "Grimper plus vite à une échelle",
+        "source": {
+          "book": "livre-de-base",
+          "page": 165,
+          "note": "LDB 15 l.55 ; CRB 032 l.13"
+        },
+        "test": {
+          "skill": {
+            "id": "escalade"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ],
+    "lachePrise": [
+      "a-terre",
+      "inconscient"
     ]
   },
   {
@@ -14472,7 +14573,7 @@
       "page": 29,
       "note": "EDOC 07 l.326-330"
     },
-    "maison": "Deux véhicules vont à la même allure quand leurs vitesses tombent dans la même bande du tableau des chars : le livre ne chiffre pas la correspondance. Quitter un véhicule en marche se joue au même Test que le rejoindre depuis l’arrêt, avec la même chute : le livre ne traite que la montée.",
+    "maison": "Deux véhicules vont à la même allure quand leurs vitesses tombent dans la même bande du tableau des chars : le livre ne chiffre pas la correspondance. Quitter un véhicule en marche se joue au même Test que le rejoindre depuis l’arrêt, avec la même chute : le livre ne traite que la montée. Une monture va à l’allure de son dernier Tour, lue dans les mêmes bandes. Son Test de Chevaucher raté, le sauteur tombe de 2 mètres comme d’un saut manqué ; à égalité, le cavalier en place reste en selle : le livre n’en dit rien.",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",
@@ -14516,6 +14617,36 @@
             "id": "athletisme"
           },
           "difficulty": "difficile"
+        }
+      },
+      {
+        "id": "monture-nerveuse",
+        "label": "Tenir sur une monture nerveuse",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 29,
+          "note": "EDOC 07 l.328"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "monture-montee",
+        "label": "Prendre la selle à son cavalier",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 29,
+          "note": "EDOC 07 l.328"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
         }
       }
     ],

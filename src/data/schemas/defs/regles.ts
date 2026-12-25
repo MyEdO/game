@@ -16,7 +16,7 @@ import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
 import { composantSchema, perteDeFocalisationSchema, sansMalepierreSchema } from '../grammaire/incantation';
 import { desarconnementSchema } from '../grammaire/desarconnement';
-import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema } from '../grammaire/enSelle';
+import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema, traineSchema } from '../grammaire/enSelle';
 import { integriteSchema } from '../grammaire/integrite';
 import { faveurDuPacteSchema } from '../grammaire/pacte';
 import { passageSchema } from '../grammaire/passage';
@@ -197,6 +197,10 @@ const doc = document(
     sautAuMouvement: sautAuMouvementSchema.optional(),
     /** AA 09 l.114, l.124-136 */
     desarconnement: desarconnementSchema.optional(),
+    /** EDOC 07 l.180-182 */
+    traine: traineSchema.optional(),
+    /** LDB 15 l.80 */
+    lachePrise: refs('etat', { min: 1 }).optional(),
     /** AA 09 l.40 */
     tirEnSelle: tirEnSelleSchema.optional(),
     /** AA 09 l.56-59 */
@@ -318,9 +322,11 @@ const doc = document(
     chuteSansCritique: { label: 'Chute sans Coup critique', hint: 'Vrai : à 0 Blessure, la privation n’inflige aucun Coup critique mais sa conséquence propre, chaque échec retirant ses Blessures à mesure' },
     reductionDeChute: { label: 'Réduction de la chute', hint: 'Les mètres que retire de la hauteur effective le Test d’une chute volontaire' },
     degatsDeChute: { label: 'Dégâts de chute', hint: 'Les Dégâts d’une chute, réduits par le seul Bonus d’Endurance, et ce qui suit une perte plus grande que lui' },
-    chuteDuSautManque: { label: 'Chute du saut manqué (m)', hint: 'La hauteur dont tombe qui manque son saut vers un véhicule en marche, ou hors de lui' },
+    chuteDuSautManque: { label: 'Chute du saut manqué (m)', hint: 'La hauteur dont tombe qui manque son saut vers un véhicule ou une monture en marche, ou perd sa selle à qui l’y rejoint' },
     sautAuMouvement: { label: 'Saut au Mouvement', hint: 'La distance que couvre le Test de saut réussi et sa Difficulté selon le Mouvement ; vide : un tiers du Mouvement sans Test' },
     desarconnement: { label: 'Désarçonnement', hint: 'La hauteur dont tombe le cavalier, et les États qui le font tomber' },
+    traine: { label: 'Traîné au sol', hint: 'Ce que subit le cavalier tombé le pied pris dans l’étrier' },
+    lachePrise: { label: 'États qui font lâcher prise', hint: 'Qui en subit un sur une paroi ou une échelle tombe de la hauteur où il est' },
     tirEnSelle: { label: 'Tir en selle', hint: 'Les côtés où tire un cavalier, selon les mains de son arme' },
     elanEnSelle: { label: 'Avantage en selle', hint: 'Ce qu’il faut au cavalier pour combiner son Avantage à celui de sa monture dressée pour la guerre' },
     renversement: { label: 'Renversement', hint: 'Ce que subit une créature que renverse une Charge de cavalerie de choc' },

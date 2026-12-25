@@ -16,6 +16,7 @@ import { hullNavalTraits } from '../engine/navalTraits';
 import { RANGEES_DE_REGLE, estRegleAUneRangee, type RegleChiffree } from '../engine/ruleRefs';
 import { stationOuverte, tireLaCoque } from '../engine/shipCritical';
 import { sizeGap, type SizeCategory } from '../engine/size';
+import { isVehicle, seDeplace } from '../engine/coque';
 import { dirigeSansAction, fearSizeAsMount, fleeMovementBonus, reglesIgnorees, runMovementBonus, verseUnMoveDeFuite } from '../engine/combatFeatures/dispatch';
 import type { AttackOptions } from '../engine/combat';
 import type { LigneDeModificateur, LigneDeSource } from '../engine/types';
@@ -23,7 +24,8 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
-import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
+import { ligneDeRegle, rangeeDeRegle, rangeesDeRegle } from '../engine/reglesChiffrees';
+import type { TestDe } from '../engine/ruleRefs';
 import { cibleDeMeleeOuverte, detourneDe, disengageFrom, isEngagedWith, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, heightAt, isWalkable } from './monde/scene';
 import { gradeBetween } from './monde/relief';
@@ -571,8 +573,9 @@ export function mouvementDuTour(battle: BattleState, c: Combatant, echelle: Eche
  *  mais NON entrelacé avec l'Action (règle maison) : `mouvementEntrelace` une fois l'Action prise SI du Mouvement a
  *  déjà été parcouru avant elle (pas de « Mouvement → Action → Mouvement »), sauf les réserves, qui ne sont pas le
  *  Mouvement du Tour ; `mouvementEpuise` sans Mouvement restant. Faire « Action puis Mouvement » reste permis. À bord d'un véhicule sans ponts, on ne marche pas :
- *  `piedATerreRequis`. */
-export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): 'mouvementEpuise' | 'mouvementEntrelace' | 'piedATerreRequis' | null {
+ *  `piedATerreRequis`. Sur une paroi, on ne fait que grimper (`enGrimpant`) : `surLaParoi`. */
+export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus(), enGrimpant = false): 'mouvementEpuise' | 'mouvementEntrelace' | 'piedATerreRequis' | 'surLaParoi' | null {
+  if (c.escalade && !enGrimpant) return 'surLaParoi';
   if (vehiculeDeBord(battle.combatants, c, cat)) return 'piedATerreRequis';
   if (mouvementClos(battle) && !resteDeLaReserve(battle, c, 'reserveDeMouvement') && !resteDeLaReserve(battle, c, 'moveDeFuite')) return 'mouvementEntrelace';
   return movementRemaining(battle, c, echelle, cat, true) > 0 ? null : 'mouvementEpuise';
@@ -679,21 +682,45 @@ export function sourcesDeMonture(combattants: readonly Combatant[] | undefined, 
 const accepteSonMaitre = (p: Possession | undefined, rider: Combatant): boolean =>
   p?.nature !== 'bete' || (p.ownerId === rider.id && accepteUnCavalier(profilDeLaBete(p), rider));
 
-/** Montures LIBRES que `rider` (à pied) peut enfourcher, de la plus proche à la plus lointaine :
+/** Le Test que `c` passe pour sauter sur `corps`, véhicule ou monture (règle `sauter-en-marche`) : aucun à l'arrêt ; à la même
+ *  allure quand le corps qu'il quitte tient la même bande de `conduite-de-coque` (`maison`). EDOC 07 l.328-330 */
+export function sautVers(combatants: readonly Combatant[], c: Combatant, corps: Combatant, cat: Catalogue): TestDe<'sauter-en-marche'> | undefined {
+  if (!seDeplace(corps)) return undefined;
+  const bande = (v: Combatant) => rangeesDeRegle('conduite-de-coque', cat).filter(({ seuil }) => (seuil ?? 0) <= (v.conduite?.allure ?? 0)).length;
+  return bande(corpsQuiPorte(combatants, c)) === bande(corps) ? 'meme-allure' : 'allure-differente';
+}
+
+/** `corps`, une monture, vient de suivre `chemin` : son allure de ce Round, en points de Mouvement. EDOC 07 l.182, l.330 */
+export function noterLAllure(battle: BattleState, scene: Scene, corps: Combatant, chemin: readonly Pt[]): void {
+  if (isVehicle(corps) || (!corps.mountable && !corps.riderId)) return;
+  const unites = chemin.slice(1).reduce((n, p, i) => n + distanceEntre(echelleDe(scene), chemin[i], p), 0);
+  const deja = corps.conduite?.avanceAuRound === battle.round ? corps.conduite.allure : 0;
+  corps.conduite = { allure: deja + Math.ceil((unites * sceneMetresPerTile(scene)) / METRES_PAR_POINT.marche), avanceAuRound: battle.round };
+}
+
+/** La monture en marche `m` que `c` peut rejoindre d'un saut, à pied, en selle ou à bord : au contact du corps qui le porte,
+ *  libre et de son camp, ou montée par quiconque. EDOC 07 l.328 */
+const peutYSauter = (battle: BattleState, scene: Scene | null, c: Combatant, m: Combatant, cat: Catalogue): boolean =>
+  seDeplace(m) && !isVehicle(m) && m.id !== c.mountId && !c.riderId && !isOutOfAction(c, cat) && !isOutOfAction(m, cat) && !!c.pos && !!m.pos
+  && (!!m.riderId || (!!m.mountable && campOf(m) === campOf(c))) && accepteUnCavalier(m, c) && auContact(scene, corpsQuiPorte(battle.combatants, c), m);
+
+/** Montures que `rider` peut enfourcher, de la plus proche à la plus lointaine : les LIBRES, à pied, et celles en marche qu'il
+ *  peut rejoindre d'un saut (`peutYSauter`) ; les libres :
  *  aucune à bord d'un véhicule ; marquées `mountable`, du MÊME camp (on n'enfourche pas la monture d'un ennemi), sans cavalier, à une
  *  case de leur empreinte (LDB 14) ; une possession en jeu (`possessionEnJeu`) ne s'offre qu'à son propriétaire (#4804).
  *  SOURCE UNIQUE de la disponibilité de « Monter » — la pastille de CHAQUE monture en naît, et le dispatcher y retrouve
  *  celle qu'on a désignée. */
 export function mountablesNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant[] {
-  if (vehiculeDeBord(battle.combatants, rider)) return [];
+  const cat = catalogueDuProcessus(), aBord = !!vehiculeDeBord(battle.combatants, rider);
+  const libre = (m: Combatant) => !aBord && !!m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m);
   return battle.combatants
-    .filter((m) => m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m) && accepteSonMaitre(possessionEnJeu(s, m.id), rider))
+    .filter((m) => (libre(m) || peutYSauter(battle, scene, rider, m, cat)) && (!!m.riderId || accepteSonMaitre(possessionEnJeu(s, m.id), rider)))
     .map((m) => ({ m, d: m.pos && rider.pos ? distanceEntre(echelleDe(scene), m.pos, rider.pos) : Infinity }))
     .sort((a, b) => a.d - b.d)
     .map((x) => x.m);
 }
 
-/** La PLUS PROCHE des montures enfourchables (`mountablesNear`) — le défaut quand aucune n'est désignée. */
+/** La PLUS PROCHE des montures enfourchables sans Test (`mountablesNear`, à l'arrêt). */
 export function mountableNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant | undefined {
-  return mountablesNear(s, battle, scene, rider)[0];
+  return mountablesNear(s, battle, scene, rider).find((m) => !seDeplace(m));
 }
