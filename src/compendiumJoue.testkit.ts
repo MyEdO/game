@@ -17,6 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   boutonDuCompendium,
   gesteDuCompendium,
+  atelierDuCompendium,
   zonesDuCompendium,
   type ZonesDuCompendium,
 } from './hote/compendium';
@@ -108,8 +109,8 @@ const ZONES_SANS_ATELIER: Omit<ZonesDuCompendium, 'compendium.atelier'> = {
   'compendium.historique': [], 'compendium.familles': [], 'compendium.categories': [], 'compendium.recherche': [], 'compendium.liste': [], 'compendium.fiche': [], 'compendium.etat': [],
 };
 
-/** La zone `compendium.atelier` de chaque session (`zonesDuCompendium`), retenue par préfixes d'id rendus (`zonesRetenues`). */
-const atelierDe = zonesRetenues((s: SessionDuCompendium, branches) => zonesDuCompendium(s, { branches })['compendium.atelier']);
+/** Les éléments de l'atelier de chaque session (`atelierDuCompendium`), seule zone que lit le jeu de ses offres, retenus par préfixes d'id rendus (`zonesRetenues`). */
+const atelierDe = zonesRetenues((s: SessionDuCompendium, branches) => atelierDuCompendium(s, branches));
 
 /** Le nœud de l'entrée de l'atelier de chaque session (`noeudDeLEntree`), une session ne changeant pas. */
 const noeudDeLAtelier = memoParIdentite((s: SessionDuCompendium): unknown =>
@@ -144,7 +145,7 @@ function indexDuCorpus(): WeakMap<object, unknown[]> {
  *  (`ouverts`, `indexDuCorpus`). */
 const exemplaires = (noeud: unknown): unknown[] => ouverts([noeud]).flatMap((n) => (valeursDuCorpus ??= indexDuCorpus()).get(n as object) ?? []);
 
-/** Le BANC du Compendium (`BancDuFormulaire`) : ses zones réduites à son atelier (`zonesDuCompendium`), un jeu reçu
+/** Le BANC du Compendium (`BancDuFormulaire`) : ses zones réduites à son atelier (`atelierDuCompendium`), un jeu reçu
  *  en JSON validé par `boutonDuCompendium`, sans refus, ou `gesteDuCompendium`, joué par `compendium` (`jouer`) ; le
  *  porteur, l'entrée de l'atelier, nommé par sa catégorie, son propre document, et son schéma, le nœud de l'entrée
  *  (`noeudDeLAtelier`) ; ses exemplaires, ceux du corpus (`exemplaires`), qui le posent au régime fort. */
@@ -410,7 +411,7 @@ function laPlusRentable(entrees: readonly EntreeAJouer[], gain: (e: EntreeAJouer
 function identite(s: SessionDuCompendium): EcritureJouee | null {
   const avant = s.atelier!.entree;
   const vers = `${String(avant[CLE_D_IDENTITE])}-joue`;
-  const geste = gesteDuJeu(zonesDuCompendium(s), s, { type: 'identifier', args: [vers] });
+  const geste = gesteDuJeu(BANC.zones(s), s, { type: 'identifier', args: [vers] });
   const suite = geste && jouer(s, geste);
   if (!suite || suite.refus !== null) return null;
   return { avant, apres: suite.atelier!.entree, chemin: [CLE_D_IDENTITE], valeur: vers, saisie: 'saisieTexte' };

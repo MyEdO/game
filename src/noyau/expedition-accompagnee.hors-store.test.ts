@@ -36,6 +36,7 @@ import { BETE_DE_FIXTURE, livreDeLaBete } from './betesDeFixture.testkit';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { defricheurs, jeuAccompagne, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { COMBAT_DE_ROUTE, REGLAGE, poserSous } from './tourDeCampagne.testkit';
+import { avecSesReprises, draineLeTour } from '../tourAuSiege.testkit';
 import type { WorldMap } from './worldMap';
 
 /** La garde, assez faible pour tomber sous les deux livres de règles : ces cas jugent ce que sa défaite ouvre. */
@@ -138,11 +139,34 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       const rapport = rapportDeLaRencontre(derivee.partie.etat());
       derivee.partie.fermer();
       const tue = { ...rapport, party: rapport.party.map((h) => (h.id === 'r1' ? { ...h, dead: true } : h)) };
-      expect(o.partie.rendreLaRencontre(tue).issue).toBe('appliquee');
-      draineCascade(() => o.partie.etat());
+      expect(avecSesReprises(o, o.partie.rendreLaRencontre(tue)).issue).toBe('appliquee');
+      draineLeTour(o);
       expect(leFait(o, 'mort').map(({ fait }) => fait.genre === 'mort' && [fait.compagnie.id, fait.heros.id]), 'r1 mort chez les Défricheurs').toEqual([[c, 'r1']]);
       const [issue] = leFait(o, 'issue');
       expect(issue?.fait, 'sans détaché vivant, la rencontre des ruines se résume').toMatchObject({ cause: { entite: { kind: 'regle', id: 'escarmouche-hors-scene' } } });
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('d1 parti pendant la visite, impayé : le rapport se rend sans lui, il quitte sa compagnie au monde ; un inconnu ou un membre en double se refuse (LDB 75 l.5)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    try {
+      const c = defricheurs(o);
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, () => null);
+      const rapport = rapportDeLaRencontre(derivee.partie.etat());
+      derivee.partie.fermer();
+      const [d1, r1] = rapport.party;
+      expect([d1.id, r1.id]).toEqual(['d1', 'r1']);
+      for (const party of [[r1, { ...d1, id: 'inconnu' }], [r1, r1]]) {
+        expect(o.partie.rendreLaRencontre({ ...rapport, party }).refus).toEqual({ motif: 'autresMembres' });
+      }
+      expect(effectifDeLaCompagnie(o.partie.etat(), c).map((h) => h.id), 'un refus n’écrit rien').toEqual(['d1', 'r1']);
+      expect(o.partie.rendreLaRencontre({ ...rapport, party: [r1] }).issue).toBe('appliquee');
+      expect(effectifDeLaCompagnie(o.partie.etat(), c).map((h) => h.id)).toEqual(['r1']);
+      expect(placeDuHeros(o.partie.etat(), 'd1')).toBeUndefined();
+      expect(o.partie.etat().tourDeCampagne!.rencontres, 'la visite rendue').toEqual([]);
     } finally {
       o.partie.fermer();
     }
@@ -221,8 +245,8 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       const { derivee } = enScene(o, () => null);
       rendreLaRencontreJouee(o, derivee);
       expect(affaires(), 'le croisement révélé après la visite').toEqual(['route-p']);
-      expect(o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'impasse')).issue).toBe('appliquee');
-      draineCascade(() => o.partie.etat());
+      expect(avecSesReprises(o, o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'impasse'))).issue).toBe('appliquee');
+      draineLeTour(o);
       expect([affaires(), o.partie.etat().sitesVisites[RUINES]?.rangee, leFait(o, 'issue').length], 'les deux jouées').toEqual([[], RANGEES.profanee, 1]);
     } finally {
       o.partie.fermer();
@@ -260,7 +284,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         .toEqual([[c], [undefined, true, true], true]);
       const { derivee } = enScene(o, () => null);
       rendreLaRencontreJouee(o, derivee);
-      draineCascade(() => o.partie.etat());
+      draineLeTour(o);
       const s = o.partie.etat();
       const rangees: readonly string[] = Object.values(RANGEES);
       expect([s.tourDeCampagne!.rencontres, visitees(), s.journal.filter((e) => e.sorte === 'donnee' && rangees.includes(e.cible.id)).length, s.sitesVisites[RUINES]?.rangee], 'rendue, la visite du siège jouée sur la rangée déjà tirée ; une seule table tirée')

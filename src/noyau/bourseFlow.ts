@@ -60,8 +60,10 @@ import {
   lieuDeLaScene,
 } from './worldMap';
 import { detenteursDuGrief } from './griefs';
+import { lieuxDits } from './rumeurs';
 import { valeurDeLaBande } from './valeurDuCombattant';
 import type { Id } from '../data/schemas/grammaire/ref';
+import { paysDuLieu } from './paysDuLieu';
 import { entrepriseDuHeros, montantDeLEtablissement, niveauxEffectifs } from './entreprises';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
@@ -258,7 +260,7 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 
 /** Ce que lit le `ConditionCtx` de scène. */
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>
-  & Partial<Pick<Jeu, 'battle' | 'abattus' | 'combatsRapportes' | 'scene' | 'interlude' | 'worldMap' | 'tenants' | 'ententes' | 'reputations' | 'accords' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'tourDeCampagne' | 'objectives'>> & Partial<CatalogueDeLaPartie>;
+  & Partial<Pick<Jeu, 'battle' | 'abattus' | 'combatsRapportes' | 'scene' | 'interlude' | 'worldMap' | 'postesDesLieux' | 'tenants' | 'ententes' | 'reputations' | 'accords' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'tourDeCampagne' | 'rumeurs' | 'objectives'>> & Partial<CatalogueDeLaPartie>;
 
 /** Le trajet par la route `route` de la carte `carte`, tel que le lisent les Conditions et les Tests (`TrajetEnLecture`). PUR. */
 export function trajetEnLecture(carte: Parameters<typeof regionDe>[0], route: string): TrajetEnLecture {
@@ -268,7 +270,7 @@ export function trajetEnLecture(carte: Parameters<typeof regionDe>[0], route: st
 
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
  *  drapeaux (`Compagnie.flags`, ceux de la partie pour la compagnie du groupe), ses porteurs
- *  (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de lieu
+ *  (`cotisationDeLaCompagnie`), son effectif, les lieux que ses rumeurs lui font connaître (`lieuxDits`) et sa position, dont le lieu est le lieu évalué des Conditions de lieu
  *  (`MondeEnLecture.lieuEvalue`), sauf pendant l'Événement d'un établissement (`InterludeState.bienEnJeu`), dont le lieu
  *  l'est, et celui de la contenance à flot (`contenanceAFlot`) ; le Contact dont l'évolution se joue
  *  (`InterludeState.contactEnJeu`) ; les Faveurs dues de la
@@ -303,7 +305,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const monde: MondeEnLecture = {
     worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, ententes: s.ententes ?? {}, reputations: s.reputations ?? {}, accords: s.accords ?? [], cat, compagnieDuGroupe: compagnie,
     positionDuGroupe: position, ...(lieuEvalue === undefined ? {} : { lieuEvalue }), ...(environnement === undefined ? {} : { environnement }), ...(echelonDuLieu === undefined ? {} : { echelonDuLieu }),
-    ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, enInterlude: !!s.interlude,
+    ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, pays: (lieu) => paysDuLieu(s, lieu), enInterlude: !!s.interlude,
     rangeesTirees: Object.values(s.interlude?.perHero ?? {}).flatMap(({ evenement: e }) => (e ? [evenementDuJet(e.tableId, e.roll, cat).id] : [])),
     contenanceAFlot: position ? contenanceAFlot(tranche, position.lieu, cat) : 0,
     faveurs: s.favors ?? [],
@@ -323,7 +325,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   };
   const duCombat = s.battle ? [abattusParLeGroupe(s.battle.combatants, s.battle.over === 'victoire', cat)] : [];
   const abattus = [...duCombat, ...(s.combatsRapportes ?? []), (s.abattus ?? []).map((id) => ({ id, groupes: [] }))];
-  return { ...ctx, abattus, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde, ...(etape ? { enRoute: {
+  return { ...ctx, abattus, compagnie: { porteurs, bourse: totalDesBourses(porteurs), lieuxDits: lieuxDits({ ...s, rumeurs: s.rumeurs ?? [] }, compagnie) }, monde, ...(etape ? { enRoute: {
     etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates },
     betes: Object.fromEntries(porteurs.map((h) =>
       [h.id, betesDuHeros(h, s.possessions ?? []).flatMap((b) => profilDeLaBete(b, cat).traits.map((tr) => tr.id))] as const)),
@@ -445,6 +447,13 @@ export const faitsDuMouvement = (s: Jeu, mouvement: Record<string, Money>, signe
     const heros = garanti(membreParId(s, id), id, 'héros d’une allocation de bourse');
     return entreeDeFait(heros, faitDArgent(heros, signe * toBrass(part)), source);
   });
+
+/** Le paiement `debits` encaissé par le héros `receveur`, crédité de `montant` : les faits d'argent des deux, sous `source` ;
+ *  sans receveur, ceux des seuls débités. */
+export function encaisserLePaiement(get: Get, set: Set, debits: Record<string, Money>, receveur: { id: string; montant: Money } | undefined, source: SourceDuFait): EntreeDuJournal[] {
+  if (receveur) creditBourse(get, set, receveur.id, receveur.montant);
+  return [...faitsDuMouvement(get(), debits, -1, source), ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: receveur.montant }, 1, source) : [])];
+}
 
 /** Les gages `montant` payés à `heros` sur l'allocation `debits` (`payerUnHerosDeLaCompagnie`) : chaque bourse débitée, la
  *  sienne créditée, puis sa paie ; rien pour un montant nul. LDB 75 l.5 */

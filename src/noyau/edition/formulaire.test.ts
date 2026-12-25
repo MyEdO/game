@@ -613,8 +613,8 @@ const SCENE_DU_DIALOGUE: Scene = {
 const CADRE_DU_DIALOGUE: CadreDuPorteur = { ...CADRE_VIDE, scene: SCENE_DU_DIALOGUE };
 
 describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
-  it('offre son nœud de départ, ses nœuds et les entrées qu’il couvre', () => {
-    expect(formulaireDe('dialogue', DIALOGUE, CADRE_DU_DIALOGUE).map((c) => c.key)).toEqual(['start', 'nodes', 'couvre']);
+  it('offre son nœud de départ, ses reprises, ses nœuds et les entrées qu’il couvre', () => {
+    expect(formulaireDe('dialogue', DIALOGUE, CADRE_DU_DIALOGUE).map((c) => c.key)).toEqual(['start', 'reprises', 'nodes', 'couvre']);
   });
 
   it('le nœud de départ et le nœud suivant d’une réponse se choisissent parmi ses nœuds, posés `{ id }` ; le locuteur parmi les personnages de la scène (#3606)', () => {
@@ -895,6 +895,7 @@ const PORTEURS: { readonly [S in SorteDePorteur]: readonly DonneeDuPorteur[S][] 
   etats: [{ id: 'humeur', label: 'Humeur', maison: 'fixture', forme: { kind: 'enum', valeurs: [{ id: 'calme', label: 'Calme' }] } }],
   objets: [objetDeCampagne({}, CAT)],
   ambitions: [{ id: 'vengeance', titre: 'Se venger.', desc: 'Le récit.', sorte: { id: 'ambition-longue' }, etapes: [{ id: 'premier', desc: 'Le premier.', quand: { kind: 'flag', expr: 'premier' } }] }],
+  origines: [{ id: 'debarque', titre: 'Débarqué.', desc: 'Le récit.', when: { kind: 'flag', expr: 'fini' }, refus: { texte: 'Fermée.' }, selonLePersonnage: [{ when: { kind: 'always' }, texte: 'Le texte.' }], flow: { kind: 'sequence', etapes: [] } }],
   clotures: [{ id: 'fin', when: { kind: 'flag', expr: 'fini' }, titre: 'Fin' }],
   ecart: [{ entree: 'EDO-01#x', motif: 'm' }],
   narratif: [NARRATIF_VIDE],
@@ -956,7 +957,7 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
       'presetsPnj/profil/skills/0/choix<forme=1>': 'ajouter',
     };
     expect(tableTotale(Object.keys(attendues), (c) => saisies.get(c))).toEqual(attendues);
-    expect(unionDuNoeud(trappingRefSchema)?.variantes.map((v) => v.libelle)).toEqual(['une parmi', 'objet du catalogue', 'ligne de texte', 'mention', 'possession', 'somme d’argent', 'arme au choix']);
+    expect(unionDuNoeud(trappingRefSchema)?.variantes.map((v) => v.libelle)).toEqual(['une parmi', 'objet du catalogue', 'ligne de texte', 'mention', 'possession', 'somme d’argent', 'arme au choix', 'lot gravé']);
   });
 
   it('un champ d’un objet de campagne qui admet `null` se saisit comme sa forme non nulle : les formes d’une union par variante nommée, une allonge parmi ses valeurs, au profil d’arme dérivé comme à l’objet (#4171)', () => {

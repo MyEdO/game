@@ -7,8 +7,9 @@
  *  mènent à la partie du groupe (`joueurDeCampagne`), « Observer le monde » à cette carte, dont chaque tour et chaque geste
  *  écrit la sauvegarde automatique avec son suivi (`SuiviDeLaCampagne`). Feuille : `pageDeCampagne.css`. MyEdO/game#7160 */
 import { domainesDeLaPartie } from '../../src/hote/domaines';
+import type { RencontreAMarquer } from './compagnies';
 import { graineDEntropie } from '../../src/hote/entropie';
-import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
+import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import type { Visite } from './immersion';
 import { joueurDeCampagne } from './joueurDeCampagne';
@@ -17,6 +18,7 @@ import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
 import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/stockage';
+import type { TitreDuJeu } from '../../src/hote/accueil';
 import { dessinsSansPartie, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
 import { retenuDuFil, SIGNALER, tenirLeFond } from './signalement';
@@ -26,13 +28,13 @@ import { PAYSAGE_DU_SOIR } from '../kit/decision';
 import type { VueDeLAnnonce } from '../kit/annonce';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc, plaque } from '../kit/kit';
+import type { ThemeDuKit } from '../kit/themes';
 import { SIGNALEMENT } from '../kit/signalement';
 import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { ligneDeListe, puce } from '../kit/listes';
-import { compagniesDeLaRencontre, dansLaChronique, endroitDeLaRencontre, rencontresDuPlan, type PartieDeCampagne } from '../../src/hote/partieDeCampagne';
+import { dansLaChronique, rencontresDuPlan, rencontresDuTour, type PartieDeCampagne, type RencontreDite } from '../../src/hote/partieDeCampagne';
 import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
-import type { RencontreJouee } from '../../src/hote/tour';
 import type { IssueDuCombat } from '../../src/hote/combat';
 import { motifsDesPlans, type Appel } from '../../src/hote/elements';
 import { jeuDuClic } from '../kit/elements';
@@ -43,7 +45,7 @@ export type { Visite } from './immersion';
 
 /** Une rencontre jouée au tour `numero`, au lieu `nom` (`ou`), entre les camps `camps` ; `combat` : son rang parmi les
  *  combats de la session, que l'on revoit ; `null` depuis une sauvegarde, qui n'en garde pas le déroulé. */
-interface RencontreDuTour { numero: number; ou: ReturnType<typeof endroitDeLaRencontre>['ou']; nom: string; camps: string; combat: number | null }
+interface RencontreDuTour extends Omit<RencontreDite, 'combat'> { numero: number; combat: number | null }
 /** La chronique du tour `numero` : ses faits que la chronique garde (`dansLaChronique`), rédigés (`redigerLEntree`). */
 interface ChroniqueDuTour { numero: number; faits: string[] }
 /** Ce qu'une page de campagne garde de sa partie hors de l'état du noyau : sa chronique et ses rencontres. */
@@ -58,9 +60,10 @@ function lireLeSuivi(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, 
   return lu?.date === date ? lu.suivi as SuiviDeLaCampagne : null;
 }
 
-/** La rencontre `r` à marquer sur la carte, et le geste qui la revoit. */
-const rencontreDeLaCarte = (r: RencontreDuTour & { combat: number }): RencontreDeLaCarte => ({
-  ou: r.ou, apercu: { nom: `Rencontre à ${r.nom}`, nature: `Tour ${r.numero}`, texte: r.camps }, attrs: `data-revoir="${r.combat}"`, geste: 'Revoir le combat',
+/** La rencontre `r` à marquer sur la carte, et le geste qui la revoit si la session l'a jouée. */
+const rencontreDeLaCarte = (r: RencontreDuTour): RencontreAMarquer => ({
+  ou: r.ou, apercu: { nom: `Rencontre à ${r.nom}`, nature: `Tour ${r.numero}`, texte: r.camps },
+  ...(r.combat === null ? {} : { revoir: { attrs: `data-revoir="${r.combat}"`, geste: 'Revoir le combat' } }),
 });
 
 /** La liste des rencontres `rencontres`, la dernière en tête, chacune que l'on revoit si la session l'a jouée. */
@@ -70,7 +73,7 @@ const listeDesRencontres = (rencontres: readonly RencontreDuTour[]): string =>
       marque: puce(), nom: esc(`Tour ${r.numero} · ${r.nom}`), precision: esc(r.camps),
       ...(r.combat === null ? {} : { fin: plaque('Revoir le combat', `data-revoir="${r.combat}"`, { taille: 'petite' }) }),
     })).reverse().join('')
-    : '<p class="aucune">Aucune rencontre jouée.</p>'}</div>`;
+    : '<p class="aucune">Aucune rencontre.</p>'}</div>`;
 
 /** La chronique des tours `tours`, le dernier en tête, chacun ses faits rédigés (`redigerLEntree`). */
 const chronique = (tours: readonly ChroniqueDuTour[]): string =>
@@ -83,7 +86,7 @@ const chronique = (tours: readonly ChroniqueDuTour[]): string =>
 /** Ce que la partie d'une page de campagne rend à sa page : l'écran de la carte à montrer, son appel ouvert, et les
  *  combats des rencontres jouées depuis le rendu précédent, dans l'ordre, que la page garde pour les revoir ; après un
  *  tour ou un geste joué, la sauvegarde et le suivi à garder. Il passe d'un fil à l'autre par clonage (`postMessage`). */
-interface RenduDeLaPartie { modele: EcranDeLaCarte; combats: IssueDuCombat[]; garder: { save: Sauvegarde; suivi: SuiviDeLaCampagne } | null }
+interface RenduDeLaPartie { modele: EcranDeLaCarte & Required<Pick<EcranDeLaCarte, 'appel'>>; combats: IssueDuCombat[]; garder: { save: Sauvegarde; suivi: SuiviDeLaCampagne } | null }
 type Sauvegarde = ReturnType<PartieDeCampagne['sauver']>;
 /** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, neuve à la graine `de` ou reprise de la sauvegarde `de`, puis jouer le tour
  *  suivant, ou l'appel qu'un élément de la carte porte (`data-jeu`), celui qui montre sa carte au cadre d'une ville ou du
@@ -107,7 +110,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharg
     };
   };
   let refus: string | null = null;
-  const modele = (): EcranDeLaCarte => {
+  const modele = (): RenduDeLaPartie['modele'] => {
     const p = projeterLaPartie(o);
     const domaines = domainesDeLaPartie(o.partie.etat());
     const numero = o.partie.etat().tourDeCampagne!.numero;
@@ -115,7 +118,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharg
       titre: { nom: titre, sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}`, icone: dessinDeLIcone('expedition/cartographie') },
       monde: p.monde!,
       motifs: motifsDesPlans(),
-      rencontres: rencontresDuPlan(o, p.monde!, rencontres).flatMap(({ combat, ...r }) => (combat !== null && r.numero === numero - 1 ? [rencontreDeLaCarte({ ...r, combat })] : [])),
+      rencontres: rencontresDuPlan(o, p.monde!, rencontres.filter((r) => r.numero === numero - 1)).map(rencontreDeLaCarte),
       panneaux: [
         { id: 'lieux', nom: 'Lieux et colonies', icone: dessinDeLIcone('scenario/port'), contenu: { domaines, entree: 'lieux' }, aGauche: true },
         { id: 'etablissements', nom: 'Établissements et entreprises', icone: dessinDeLIcone('ressource/bourse'), contenu: { domaines, entree: 'etablissements' } },
@@ -133,17 +136,19 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharg
     rendu: { modele: modele(), combats: [], garder: null },
     tourSuivant: () => {
       const numero = o.partie.etat().tourDeCampagne!.numero;
-      let jouees: RencontreJouee[] = [];
+      const jouees: IssueDuCombat[] = [];
       refus = null;
       try {
         const tour = jouerLeTour(o);
-        jouees = tour.rencontres;
+        for (const { combat, ...r } of rencontresDuTour(tour)) {
+          rencontres.push({ numero, ...r, combat: combat && combats++ });
+          if (combat) jouees.push(combat);
+        }
         tours.push({ numero, faits: tour.journal.filter(dansLaChronique).flatMap((e) => redigerLEntree(e) ?? []) });
       } catch (e) {
         refus = e instanceof Error ? e.message : String(e);
       }
-      for (const jouee of jouees) rencontres.push({ numero, ...endroitDeLaRencontre(o, jouee), camps: compagniesDeLaRencontre(jouee), combat: combats++ });
-      return { modele: modele(), combats: jouees.map((j) => j.combat), garder: refus === null ? garder() : null };
+      return { modele: modele(), combats: jouees, garder: refus === null ? garder() : null };
     },
     jouer: (appel) => {
       jouerLAppel(o.partie, appel);
@@ -177,6 +182,10 @@ interface Campagne {
   joueur: JeuQuiRelitSesSauvegardes;
   /** Le lieu où « Jouer » fait partir le groupe. Valeur d'adaptation MyEdO/game#7541 */
   depart: string;
+  /** Le thème du kit de ses fenêtres, tant que le joueur n'en choisit pas un ; `bois` sans lui. */
+  theme?: ThemeDuKit;
+  /** Les couches du paysage de l'écran titre ; `PAYSAGE_DU_SOIR` sans elles. */
+  decor?: TitreDuJeu['decor'];
   visites?: ReadonlyMap<string, Visite>;
   survol?: { accueil: Visite; vues: readonly string[] };
 }
@@ -198,14 +207,14 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, visites, survol }: Campagne, stockage: Stockage | null, tirerUneGraine: () => number): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere, decor = [...PAYSAGE_DU_SOIR], visites, survol }: Campagne, stockage: Stockage | null, tirerUneGraine: () => number): void {
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
-  const poser = installerLaPage();
+  const poser = installerLaPage(matiere);
   const theme = page.dataset.theme;
   const combats: IssueDuCombat[] = [];
   let gardee = true;
-  let dernier: EcranDeLaCarte;
+  let dernier: RenduDeLaPartie['modele'];
   let ecran: EcranDeLaCarteOuvert | null = null;
   let enCours = false;
   let interrompue = false;
@@ -291,7 +300,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const { afficher, brancher } = monterLaGestion(seuil, dessins, poser);
   const titrer = () => {
     page.dataset.theme = 'gestion';
-    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne: 'La campagne', decor: [...PAYSAGE_DU_SOIR] }, ['jouer', 'observer']);
+    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne: 'La campagne', decor }, ['jouer', 'observer']);
     afficher({ ...vue, zones: { ...vue.zones, 'partie.gestes': [] }, refus: null });
   };
   /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */

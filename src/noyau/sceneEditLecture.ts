@@ -60,6 +60,7 @@ import {
 import { NATURE_DES_MOTIFS } from '../data/schemas/motifs';
 import { couchageDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, repereDIdentiteSchema, valeurDIdentiteSchema } from '../data/schemas/grammaire/campagne';
+import { origineSchema } from '../data/schemas/defs-scenes/origine';
 import {
   affaireSchema,
   CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE,
@@ -1470,6 +1471,7 @@ const FORMULAIRES_DES_REGISTRES: { readonly [R in RegistreCreable]: Pick<Formula
   documents: { schema: documentNarratifSchema, champs: () => champsSauf(documentNarratifSchema, ['id']) },
   etats: { schema: etatNarratifSchema, champs: champsDeLEtat, retraits: retraitsDeLEtat, choix: choixDeLEtat },
   ambitions: { schema: ambitionSchema, champs: champsDeLAmbition, choix: choixDeLAmbition },
+  origines: { schema: origineSchema, champs: () => champsSauf(origineSchema, ['id']) },
   clotures: { schema: clotureSchema, champs: () => champsSauf(clotureSchema, ['id']) },
   objets: {
     schema: trappingEntree,
@@ -1521,7 +1523,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
     choix: (ent, chemin, cadre) => FORMULAIRE_DU_TYPE[ent.kind].choix?.(ent, chemin, cadre),
     exclus: exclusDeLEntite,
   },
-  dialogue: { acces: { document: 'scene', collection: 'dialogues' }, sel: 'dialogue', schema: dialogueSchema, portee: 'dialogue', logique: true, champs: () => [['start'], ['nodes'], ['couvre']], choix: choixDuDialogue },
+  dialogue: { acces: { document: 'scene', collection: 'dialogues' }, sel: 'dialogue', schema: dialogueSchema, portee: 'dialogue', logique: true, champs: () => [['start'], ['reprises'], ['nodes'], ['couvre']], choix: choixDuDialogue },
   rencontre: { acces: { document: 'scene', collection: 'encounters' }, sel: 'encounter', schema: encounterDefSchema, portee: 'encounter', logique: true, champs: champsDeLaRencontre },
   scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ['magie'], ['milieux'], ['provenanceDesMilieux'], ['origineDuReleve'], ['fleuve'], ['quais'], ['pontons'], ...LISTES_DU_TERRAIN.map((liste) => [liste]), ['batiments'], ...champsDesElements(EMPRISES, empriseSchema, scene.emprises ?? []), ...champsDesCouchages(['rest'], scene.rest?.couchages)], choix: choixDeLaScene },
   lieu: {

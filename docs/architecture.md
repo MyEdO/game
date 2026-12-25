@@ -360,6 +360,8 @@ scripts/mods/               Garde `mods:check` (`verifier.mjs`) : validation str
                             racine d'un mod (`racines.mjs`) ; banc du mur des mods (`murDeMod.test.mjs`)
 scripts/web/                Construction de la page web d'un projet (`construire-une-page.mjs`, #5582) : façade
                             du noyau, entrée de la page en document complet, feuille recollée et kit commun,
+                            les longs textes et les dessins de la donnée en compléments téléchargés après le premier
+                            écran (`complements.mjs`, `complement/`), le poids du démarrage borné (#7810),
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
                             page de `PAGES` nomme le script qui la construit, projet, guide des règles, planche du kit, galerie des pions ou planche avant/après, #5971 ;
@@ -840,6 +842,9 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             La matière des primitives se choisit (`hotes/kit/themes.ts`) : bois, ou matière unie claire ou sombre
                             (`themes/uni.css`), posée à la racine du document par `installerLaPage` et
                             choisie aux options de chaque page (`choisirLeTheme`, `hotes/pions/page.ts`).
+                            La grande scène (`grandeScene.ts`, montée par `hotes/pions/ecranDeScene.ts`) montre le lieu en plein
+                            écran, ses gens, ses sorties et la conversation ; ce qui s'ouvre d'elle prend sa matière
+                            (`fenetresDeScene.css`), et ses touches sont celles de `commandes.ts`, que le manuel lit.
                             La page de gestion de compagnie (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion,
                             le panneau ou les onglets et transmet les gestes au projet.
                             `hotes/pions/editeurDuPlateau.ts` monte le gabarit d'édition sur une scène ou une carte.

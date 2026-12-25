@@ -187,7 +187,7 @@ describe('les événements de contrebande pèsent sur les Revenus de la carrièr
 
   it('1 ratée sous un bonus de la période : rien ne relève un gain annulé, et le journal garde les deux', () => {
     const banc = monter();
-    jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusDIntermede', pct: 100, classes: ['riverains'] } as never, [H], 'flowing-profit');
+    jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusDIntermede', pct: 100, classes: ['riverains'] } as never, [H], { source: 'flowing-profit' });
     expect(pct(banc)).toBe(100);
     tirer(banc, 1, { reussi: false });
     expect(prendre(banc)).toBe(0);

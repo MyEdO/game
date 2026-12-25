@@ -1,4 +1,7 @@
-import type { Combatant, HitLocation, ItemInstance } from './types';
+import type { Combatant, HitLocation, ItemInstance, Weapon } from './types';
+import { isUnarmed } from './items';
+import { estMagique, isUnbreakable } from './qualities/dispatch';
+import { sauvegardeImperdable, solideSaveThreshold } from './weaponDamage';
 import { totalDuDe, type DiceSpec, type LancerUnDe } from './dice';
 import { MINUTES_PER_DAY } from './clock';
 import type { Formula, GameOp, OpsCtx } from './ops';
@@ -99,7 +102,7 @@ export function differeesDeRangeeInertes(ops: readonly OpParcourue[], auNavire: 
 
 /** Les ops d'INTERMÈDE jouées sur chaque héros visé, ou posées une fois par rangée source (`jouerLOpDIntermede`,
  *  `noyau/opsDIntermede.ts`). */
-const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'reparerUnObjet', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'retarderLOuvrage', 'recommencerLOuvrage', 'commanderUnOuvrage', 'rembourser', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
+const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'reparerUnObjet', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'retarderLOuvrage', 'recommencerLOuvrage', 'avancerLOuvrage', 'commanderUnOuvrage', 'rembourser', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
 /** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ;
  *  `activitesDuGroupe` dépense le budget du groupe à chaque jeu. LDB 22 */
 const OPS_D_INTERMEDE = [...OPS_D_INTERMEDE_DES_HEROS, 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
@@ -203,10 +206,10 @@ export const estOpDeRangeeDeTable = (o: GameOp): o is Extract<GameOp, { op: 'ran
 /** Les ops du TRAJET terrestre en cours jouées sur chaque héros visé : le Test d'Exposition. EDOC 08 l.233 */
 const OPS_DU_TRAJET_DES_HEROS = ['testDExposition', 'noyade'] as const satisfies readonly GameOp['op'][];
 /** Les ops du MONDE jouées sur les héros que vise la liste qui les porte (`ContexteDuMonde.heros`, `noyau/opsDuMonde.ts`) :
- *  de l'intermède, de la bête, des PX, de l'entrée en Carrière, du trajet, de l'Entreprise, de la justice, de la piste, des Contacts, de l'expert, des Ambitions et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
+ *  de l'intermède, de la bête, des PX, de l'entrée en Carrière et du Niveau reconnu, du trajet, de l'Entreprise, de la justice, de la piste, des Contacts, de l'expert, des Ambitions et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
  *  régionale, `delayed` d'une feuille de groupe, ops des dévots d'un `tirageDeDivinite`) n'admet qu'elles : régime
  *  `opsDesHerosVises`. #5676 */
-const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', 'entrerEnCarriere', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', ...OPS_DES_CONTACTS, 'expertTrouve', ...OPS_DES_AMBITIONS, 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
+const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', 'entrerEnCarriere', 'ouvrirLePassage', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', ...OPS_DES_CONTACTS, 'expertTrouve', ...OPS_DES_AMBITIONS, 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
@@ -340,6 +343,7 @@ interface ChampsDOp {
   wounds: 'localisation' | 'jambe';
   removeShipPoste: 'poste';
   disarm: 'main';
+  detruireLObjet: 'sauvegarde';
   push: 'direction';
   echecDExposition: 'degats';
   objetPerdu: 'objet';
@@ -352,6 +356,10 @@ interface ChampsDOp {
   deitySkillMod: 'competence';
   jauge: 'jauge';
 }
+
+/** L'op détruit-elle l'arme `arme`, ni naturelle, ni mains nues, ni Incassable ? DPG 34 l.85 ; LDB 62 l.262 */
+export const armeADetruire = (o: Extract<GameOp, { op: 'detruireLObjet' }>, arme: Weapon, cat: Catalogue): boolean =>
+  !arme.natural && !isUnarmed(arme) && !isUnbreakable(arme, cat) && (!o.magique || estMagique(arme, cat));
 
 /** Les jambes entre lesquelles tire une op `wounds` à `apFrom: 'jambe'`. DSLF 030 l.38 */
 export const JAMBES = ['jambeG', 'jambeD'] as const satisfies readonly HitLocation[];
@@ -430,7 +438,7 @@ export const deDuTirage = (o: OpDeTirage, cat: Catalogue): DiceSpec => (o.table 
 
 /** La rangée `ops` pose-t-elle à l'un des `objets` une Qualité qu'il ne peut pas recevoir (`qualiteRefusee`) ? ADE II 04 l.351, l.371 */
 const rangeeRefusee = (ops: readonly GameOp[], objets: readonly ItemInstance[], cat: Catalogue): boolean =>
-  ops.some((o) => o.op === 'poserDesQualites' && o.qualites?.some((q) => objets.some((objet) => qualiteRefusee(objet, q.id, cat))));
+  ops.some((o) => o.op === 'poserDesQualites' && o.qualites?.some((q) => objets.some((objet) => qualiteRefusee(objet, q.id, cat) !== null)));
 
 /** Un dé d'une op `rollTable`, à son modificateur ; `rangee` et la face qui la donne (`rolled`) quand l'op la joue. */
 type DeDuTirage = { champ: string; mod: number } & ({ rolled: number; rangee: RangeeDeTirage } | { rolled?: undefined; rangee?: undefined });
@@ -527,7 +535,7 @@ function jouerSurLesObjets(ops: readonly GameOp[], ctx: OpsCtx, objets: ItemInst
       if (!don) objets.length = 0;
       objets.push(itemFromGive({ ...o, trappingId: o.objet?.id, spec: o.objet?.spec, price: undefined }, () => `don-${rang}-${objets.length}`, undefined, ctx.resolveTrapping, undefined, cat));
     } else if (o.op === 'poserDesQualites' && o.qualites && !munitionDesQualites(o, objets[0], ctx.resolveTrapping, cat)) {
-      for (const objet of objets) objet.qualities = o.qualites.map(qualityInstance).filter((q) => !qualiteSuperflue(objet, q, cat)).reduce((base, q) => avecLaQualite(base, q, cat), objet.qualities);
+      for (const objet of objets) objet.qualities = o.qualites.map(qualityInstance).filter((q) => qualiteSuperflue(objet, q, cat) === null).reduce((base, q) => avecLaQualite(base, q, cat), objet.qualities);
     } else if (o.op === 'rollTable') {
       for (const { champ, rolled, rangee } of desDuTirage(o, ctx, (c) => ctx.des?.get(cleDeDe(rang, c)), objets)) {
         if (rangee) jouerSurLesObjets(rangee.ops, { ...ctx, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)) }, objets);
@@ -596,6 +604,11 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   disarm: (o, target, ctx): DeDeclare<ChampsDOp['disarm']>[] => {
     if (ctx.armeVisee || mainDuBras(o.loc ?? ctx.location) || armeDeLaMain(target, 'main') === armeDeLaMain(target, 'secondaire')) return [];
     return [{ champ: 'main', spec: { n: 1, sides: MAINS.length }, libelle: t('op.desarmement.deMain') }];
+  },
+  // LDB 60 l.30
+  detruireLObjet: (o, _target, ctx): DeDeclare<ChampsDOp['detruireLObjet']>[] => {
+    const seuil = o.vise === 'armeVisee' && ctx.armeVisee && armeADetruire(o, ctx.armeVisee, catalogueDu(ctx)) ? solideSaveThreshold(ctx.armeVisee, catalogueDu(ctx)) : null;
+    return seuil !== null && !sauvegardeImperdable(seuil) ? [{ champ: 'sauvegarde' as const, spec: { n: 1, sides: 10 }, libelle: t('op.objetDetruit.de', { n: seuil }) }] : [];
   },
   // VDM 11 l.273
   push: (o) => (o.direction === 'auHasard' ? [{ champ: 'direction', spec: { n: 1, sides: DIR8_ORDER.length }, libelle: t('op.poussee.deCap') }] : []),

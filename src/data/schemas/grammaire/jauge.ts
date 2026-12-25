@@ -42,6 +42,13 @@ export const constatDeJaugeSchema = enumNomme({
   impotHaut: 'L’impôt est haut',
   impotBas: 'L’impôt est bas',
   ruesLaissees: 'Les rues ne sont plus entretenues',
+  pille: 'Le lieu est pillé',
+  refugies: 'Des réfugiés engorgent le lieu',
+  bataille: 'On s’est battu au lieu',
+  assiege: 'Un siège ferme les routes du lieu',
+  detrousse: 'On a détroussé des voyageurs sur une route du lieu',
+  enPaix: 'La guerre n’a pas touché le lieu',
+  garde: 'La guerre n’a pas touché le lieu, et nul homme ne manque à sa garde',
   victoire: 'Ses hommes ont vaincu',
   defaite: 'Ses hommes sont battus',
   abandonne: 'Ses hommes sont battus sans que nul des siens ne les secoure',
@@ -66,7 +73,7 @@ export const constatDeJaugeSchema = enumNomme({
   captifsRendus: 'Elle lui a rendu des prisonniers sans rançon',
   chefPerdu: 'Elle lui a pris un chef',
   cadeau: 'Elle lui a fait un présent',
-  duRegle: 'Elle lui a versé son dû',
+  duRegle: 'Elle a tenu ce qu’elle lui devait',
   duManque: 'Elle ne lui a pas versé son dû',
   parjure: 'Elle a trahi un accord avec une autre',
   rancuneOubliee: 'Rien ne ravive un grief',
@@ -75,7 +82,7 @@ export const constatDeJaugeSchema = enumNomme({
 export type ConstatDeJauge = z.output<typeof constatDeJaugeSchema>;
 
 /** Les constats faits à un lieu. */
-const DU_LIEU = ['corvee', 'sansCorvee', 'guetAuComplet', 'guetDegarni', 'indemnise', 'impotHaut', 'impotBas', 'ruesLaissees'] as const satisfies readonly ConstatDeJauge[];
+const DU_LIEU = ['corvee', 'sansCorvee', 'guetAuComplet', 'guetDegarni', 'indemnise', 'impotHaut', 'impotBas', 'ruesLaissees', 'pille', 'refugies', 'bataille', 'assiege', 'detrousse', 'enPaix', 'garde'] as const satisfies readonly ConstatDeJauge[];
 export type ConstatDuLieu = (typeof DU_LIEU)[number];
 /** Les constats qu'une faction fait d'une autre (`noyau/ententes.ts`). MyEdO/game#7194 */
 const DE_RELATION = ['hommesCombattus', 'lieuPris', 'aCede', 'combatCommun', 'captifsRendus', 'chefPerdu', 'cadeau', 'duRegle', 'duManque', 'parjure', 'rancuneOubliee', 'amitieRefroidie'] as const satisfies readonly ConstatDeJauge[];

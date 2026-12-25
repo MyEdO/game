@@ -57,6 +57,7 @@ import type * as corruptionFlow from './corruptionFlow';
 import type * as rollSeam from './rollSeam';
 import type * as encounterPsychFlow from './encounterPsychFlow';
 import type * as innFlow from './innFlow';
+import type * as rumeursFlow from './rumeursFlow';
 import type * as interludeFlow from './interludeFlow';
 import type * as instructionDeDestinee from './instructionDeDestinee';
 import type * as landMarketFlow from './landMarketFlow';
@@ -84,11 +85,13 @@ import type * as shipwreck from './shipwreck';
 import type * as siegerEnVille from './siegerEnVille';
 import type * as chefs from './chefs';
 import type * as accords from './accords';
+import type * as siegesDuTour from './siegesDuTour';
 import type * as sortDesCaptifs from './sortDesCaptifs';
 import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
 import type * as conscience from './conscience';
+import type * as defautsDeRune from './defautsDeRune';
 import type * as amenagements from './amenagements';
 import type * as surmenage from './surmenage';
 import type * as personnel from './personnel';
@@ -157,6 +160,7 @@ export type GenreDEtape =
   | (typeof rollSeam.GENRES_D_ETAPE)[number]
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
   | (typeof innFlow.GENRES_D_ETAPE)[number]
+  | (typeof rumeursFlow.GENRES_D_ETAPE)[number]
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
   | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
   | (typeof paieDesAmbitions.GENRES_D_ETAPE)[number]
@@ -184,11 +188,13 @@ export type GenreDEtape =
   | (typeof siegerEnVille.GENRES_D_ETAPE)[number]
   | (typeof chefs.GENRES_D_ETAPE)[number]
   | (typeof accords.GENRES_D_ETAPE)[number]
+  | (typeof siegesDuTour.GENRES_D_ETAPE)[number]
   | (typeof sortDesCaptifs.GENRES_D_ETAPE)[number]
   | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]
   | (typeof conscience.GENRES_D_ETAPE)[number]
+  | (typeof defautsDeRune.GENRES_D_ETAPE)[number]
   | (typeof surmenage.GENRES_D_ETAPE)[number]
   | (typeof gages.GENRES_D_ETAPE)[number]
   | (typeof gainDesRevenus.GENRES_D_ETAPE)[number]

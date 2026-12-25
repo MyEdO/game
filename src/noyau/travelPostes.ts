@@ -62,7 +62,7 @@ import { COND, pionsRetirables, removeActiveEffects, retirerLEtat, stacks } from
 import type { Applique } from '../engine/faits';
 import { extendedTestSteps, isDoubleRoll, type EchecSansJet, type JetPose } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
+import { appliquerIssueActivite, applyOpsDeLActivite } from './activityIssue';
 import { rollStep, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
@@ -86,7 +86,7 @@ import { issueDeMarge } from '../engine/issueDeTest';
 import { weatherTestMods } from '../engine/weatherTestMod';
 import { procedureDeLaVoie } from '../engine/coque';
 import { abriterDeLExposition, exposureFirstFailChars, partyHasTent, quitterLAbriDeLEtape } from '../engine/exposure';
-import { aCourtDeVivres, donnerLesRations, estNourriParLeFourrage, isStarving, joursDeVivres, nourrirParLeFourrage } from '../engine/provisions';
+import { aCourtDeVivres, donnerLesRations, estNourriParLeFourrage, isStarving, nourrirParLeFourrage } from '../engine/provisions';
 import { dayIndex } from '../engine/clock';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
@@ -137,7 +137,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IntegriteDuLieu } from '../data/schemas/grammaire/integrite';
 import { nomDe } from '../engine/nom';
 import { etapeResumee, ouSeTient, profilDeVoyageDeLaRoute, routeSansEtape, type OuSurLaCarte } from './worldMap';
-import { entendreUneRumeur } from './rumeursDeCommerce';
+import { entendreUneRumeur } from './rumeursFlow';
 import { deDeRencontreDeLEtape, etapeDeRencontre, referentDesVoyageurs, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 
@@ -542,7 +542,7 @@ function donnerLIssueIndividuelle(get: Get, set: Set, voyageurs: VoyageursDuTraj
     return [entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'seMenager' })];
   }
   if (issue !== 'gatherInfo') return [];
-  return entendreUneRumeur(get, set, { auteur: hero, porteur: voyageurs === 'groupe' ? get().compagnieDuGroupe : voyageurs.compagnie }, null);
+  return entendreUneRumeur(get, set, { auteur: hero, porteur: voyageurs === 'groupe' ? get().compagnieDuGroupe : voyageurs.compagnie });
 }
 
 /** UN poste RÉSOLU : son issue (`appliquerIssueActivite`, source unique terre et mer) enregistrée dans le
@@ -689,7 +689,7 @@ function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
 function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number, cat: Catalogue) {
   const def = garanti(activityById(jets[0].activityId, cat), jets[0].activityId, 'Activité du Test étendu');
   const reussi = jets.findIndex((j) => j.success);
-  const { cloture, ...progres } = def.extended?.reussiteParEtape
+  const { cloture, ...progres } = def.extended && 'reussiteParEtape' in def.extended && def.extended.reussiteParEtape
     ? { cloture: reussi >= 0 && prev + 1 >= cible ? reussi : undefined, total: prev + (reussi >= 0 ? 1 : 0), done: reussi >= 0 && prev + 1 >= cible, echoue: false }
     : extendedTestSteps(prev, jets.map((j) => ({ ...j, isDouble: isDoubleRoll(j.roll) })), cible, getTestPolicy(cat));
   const objet = dataLabel(def.label);
@@ -700,9 +700,9 @@ function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number,
  *  (`extended.acheve`). EDOC 8 l.161 */
 function appliquerLAchevement(get: Get, set: Set, acheveur: JetDEtendu): Applique {
   const def = garanti(activityById(acheveur.activityId, get().catalogue), acheveur.activityId, 'Activité du Test étendu');
-  const ops = def.extended?.acheve;
+  const ops = def.extended && 'acheve' in def.extended ? def.extended.acheve : undefined;
   const auteur = porteurParId(get(), acheveur.actorId);
-  return ops && auteur ? appliquerLesOpsDeLActivite(get, set, auteur, def, ops, undefined) : [];
+  return ops && auteur ? applyOpsDeLActivite(get, set, auteur, def, ops, undefined) : [];
 }
 
 /** Les rations que porte `h`, par `uid`. */
@@ -739,7 +739,7 @@ export function gaterLesVivres(get: Get, set: Set, voyageurs: VoyageursDuTrajet,
 }
 
 /** Les Tests de Faim de la fin de l'Étape en cours des `voyageurs` : un par héros en route que le fourrage de l'Étape n'a pas
- *  ravitaillé, que le Talent d'un des siens ne nourrit pas (`nourrisDuJour`), et dont le sac est vide, si les vivres ont
+ *  ravitaillé, que le Talent d'un des siens ne nourrit pas (`nourrisDuJour`), et que nul sac ne nourrit (`aCourtDeVivres`), si les vivres ont
  *  gâté, ou qui n'a pas mangé, si l'Étape résume ses journées (`etapeResumee`). Lustria 83 l.17, l.119 ; Lustria 88 l.60 */
 export function epreuvesDeFaimDeLEtape(get: Get, voyageurs: VoyageursDuTrajet): BuiltCascadeStep[] {
   const s = get();
@@ -751,8 +751,8 @@ export function epreuvesDeFaimDeLEtape(get: Get, voyageurs: VoyageursDuTrajet): 
   const jour = dayIndex(s.gameTime);
   // LDB 51 l.195 ; #340
   const jourDeLEffort = voyageurs === 'groupe' && (s.travelPlan?.mode === 'pied' || s.travelPlan?.mode === 'monture') ? s.travelDayHours.day : jour;
-  const aFaim = trajet.vivresGates ? (h: Combatant) => !joursDeVivres(h, cat) : isStarving;
-  const demunis = enRoute.filter((h) => !stage.ravitailles[h.id] && aFaim(h));
+  const vides = trajet.vivresGates ? aCourtDeVivres(enRoute, 1, cat) : enRoute.filter(isStarving);
+  const demunis = enRoute.filter((h) => !stage.ravitailles[h.id] && vides.includes(h));
   const nourris = nourrisDuJour(s, voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie, enRoute, jourDeLEffort, demunis);
   const dus = demunis.filter((h) => !nourris.has(h.id)).map((h) => ({ ...testDeFaim(s, h, jour), ...(trajet.vivresGates ? { contexte: 'rencontreDExpedition' as const } : {}) }));
   return nightBands(deferredUpkeepSteps(s, dus, stage.index * enRoute.length, cat), get);
@@ -774,7 +774,7 @@ function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis:
   const prises = bilan.prises.flatMap(({ chasseur, activityId, prise, sl }) => {
     const hero = porteurParId(get(), chasseur);
     const def = garanti(activityById(activityId, catalogue), activityId, 'Activité de chasse');
-    return hero ? appliquerLesOpsDeLActivite(get, set, hero, def, [prise], issueDeMarge(sl)) : [];
+    return hero ? applyOpsDeLActivite(get, set, hero, def, [prise], issueDeMarge(sl)) : [];
   });
   const { carte } = bilan;
   let etendu: Applique = [];

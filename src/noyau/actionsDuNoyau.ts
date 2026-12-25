@@ -50,6 +50,7 @@ import type {
   IdDePanoplie,
   IdDeGarniture,
   IdDeCondition,
+  IdDeRuneDormante,
   IdDeFaveur,
   IdDActivite,
   IdDApparence,
@@ -346,6 +347,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Ouvre ou ferme la visière du casque `uid` de son porteur : en combat, au prix de l'Action de l'actif qui le porte
    *  (`visiere` de `actions.json`). ADE3 25 l.34 */
   basculerLaVisiere: (uid: IdDObjet) => void;
+  /** Réveille contre 1 point de Chance la rune capricieuse `rune` de l'objet `uid`, que `porteurId` porte ou sert, jusqu'à la fin du
+   *  combat : à la pause de son premier Round, puis au Tour du porteur. DPG 33 l.60 */
+  reveillerLaRune: (porteurId: IdDeCombattant, uid: IdDObjet, rune: IdDeRuneDormante) => void;
   /** Range (`containerUid`) ou sort (null) un objet de son porteur d'un contenant (LDB 64). */
   rangerLObjet: (uid: IdDObjet, containerUid: IdDObjet | null) => void;
   /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.548 */
@@ -544,6 +548,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   proposerUnAccord: (compagnie: IdDeCompagnie, faction: IdDeFaction, accord: IdDAccord, doit: boolean) => void;
   traiterAvecUneFaction: (compagnie: IdDeCompagnie, faction: IdDeFaction, geste: import('./accords').GesteEnversUneFaction) => void;
   traiterAvecLeChef: (compagnie: IdDeCompagnie, chef: IdDeChef, geste: import('./chefs').GesteEnversUnChef) => void;
+  /** La compagnie `compagnie`, qui mène le siège de la place où elle campe, la somme de se rendre à `condition`. Refus DIT (`refusDeSommer`). EERC 102 l.45 ; MyEdO/game#7708 */
+  sommerLaPlace: (compagnie: IdDeCompagnie, condition: import('../engine/siegeDUnePlace').ConditionDeReddition) => void;
+  /** Elle rend à `condition` la place assiégée où elle est et dont elle commande la garnison. Refus DIT (`refusDeRendre`). EER 071 l.33 ; MyEdO/game#7708 */
+  rendreLaPlace: (compagnie: IdDeCompagnie, condition: import('../engine/siegeDUnePlace').ConditionDeReddition) => void;
   /** Fixe la solde des hommes en nombre de la compagnie `compagnie`, à demi quand `demie` (noyau/soldeDesTroupes). Refus DIT
    *  (`refusDeFixerLaSolde`). ADE II 08 l.55-56 */
   fixerLaSolde: (compagnie: IdDeCompagnie, demie: boolean) => void;

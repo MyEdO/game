@@ -1298,6 +1298,24 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(masque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
   });
 
+  it('l’Orientation perd le malus du brouillard quand la Vigie et le Navigateur le percent tous deux (DPG 34 l.183)', () => {
+    const malus = (porteurs: number) => {
+      freshLighthouseState(1000, 'phare', 'brouillard');
+      const [vigie, navigateur] = get().party;
+      const talisman = { ...itemFromTrappingById('amulette', idsDeTest)!, uid: 'talisman', equipped: true, qualities: [{ id: 'rune-de-clairvoyance' }] };
+      set({ party: [
+        { ...vigie, shipRole: 'vigie' as const },
+        { ...navigateur, shipRole: 'navigateur' as const, skills: [...navigateur.skills, { id: 'orientation', characteristic: 'intelligence' as const, advances: 20 }] },
+      ].map((h, i) => (i < porteurs ? { ...h, items: [...(h.items ?? []), talisman] } : h)) });
+      get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
+      const etape = () => { const p = get().pendingCascade!; return p.participants[p.cursor]; };
+      for (let i = 0; i < 30 && etape().kind !== 'equipage-orientation'; i++) avanceEtapeCascade(get, () => 29);
+      expect(etape().kind).toBe('equipage-orientation');
+      return (etape().meta?.aggregateDRMods ?? []).map((m) => m.dr);
+    };
+    expect([malus(0), malus(1), malus(2)]).toEqual([[-2], [-2], []]);
+  });
+
   it('clocher : le Test de Perception est AUDITIF — la Vigie SOURDE y est pénalisée (MDG 13 l.351)', () => {
     const { phare } = premierJourDeMer(1, 'clocher');
     expect(phare).toBeTruthy();

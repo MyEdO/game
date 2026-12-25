@@ -36,6 +36,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import { effetsAgissants, leverLaSuspension, suspendSource } from './suspension';
+import { passiveMods } from './trauma';
 
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
 
@@ -76,7 +77,7 @@ export const SECOND_FAIL: Record<ExposureKind, CharKey[]> = {
 };
 
 /** CRB 037 l.57-59 */
-export const perilDExposition = (e: ActiveEffect): boolean => e.perilDExposition === true;
+export const perilDExposition = (e: ActiveEffect): boolean => !!e.perilDExposition;
 
 /** La mise à l'abri lève le péril mortel, le répit seul dissipe les pénalités. #6164 c.7652158286 */
 export function mettreALAbri(c: Combatant, cat: Catalogue): Applique {
@@ -137,9 +138,10 @@ export function exposureTestCount(severity: ExposureSeverity, sheltered: boolean
   return sheltered ? 0 : difficile;
 }
 
-/** Protection magique contre les intempéries (op `weatherWard`) : aucun Test d'Exposition tant qu'elle dure. */
-export function isWeatherWarded(c: Combatant): boolean {
-  return effetsAgissants(c).some((e) => e.weatherImmune);
+/** Protection magique contre les intempéries du `volet` (op `weatherWard`), par un effet ou par un passif : aucun Test
+ *  d'Exposition tant qu'elle dure. DPG 34 l.201 */
+export function isWeatherWarded(c: Combatant, volet: ExposureKind, cat: Catalogue): boolean {
+  return effetsAgissants(c).some((e) => e.weatherImmune) || passiveMods(c, cat).some(({ op }) => op.op === 'weatherWard' && (op.volet ?? volet) === volet);
 }
 
 /** Caractéristiques DU PREMIER échec d'Exposition (`PREMIER_ECHEC`), en libellés du catalogue — SOURCE
@@ -237,7 +239,7 @@ export function applyExposureFailure(
       const reste = heures * 60 - minutesDejaEcoulees;
       if (reste <= 0) fateSaveOrDie(c, { genre: 'effet', source }, null, false, log, cat);
       else {
-        applyActiveEffect(c, { perilDExposition: true, label: t('exp.peril'), source, bonus: 0,
+        applyActiveEffect(c, { perilDExposition: kind, label: t('exp.peril'), source, bonus: 0,
           duration: { scale: 'clock', until: minuteDuTest + reste } }, log, cat);
         echeance = entreeDeFait(c, { genre: 'privation', cible: c.id, camp: campOf(c), besoin: kind, valeur: 0, heuresAvantMort: reste / 60 });
       }

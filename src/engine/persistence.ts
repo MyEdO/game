@@ -64,9 +64,9 @@ export const REPORT_DE_COMBATTANT = {
   gages: PERSISTE, // LDB 75 l.5
   conscience: PERSISTE, // AA 09 l.450-471
   tirages: PERSISTE, // GMB 36 l.154-209 ; GMI 01 l.38-64
-  species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, niveauxPris: PERSISTE, offrandeAuNiveau: PERSISTE,
+  species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, niveauxPris: PERSISTE, offrandeAuNiveau: PERSISTE, passagesOuverts: PERSISTE,
   offTerrain: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
-  structureEdge: rencontre(COQUE), inert: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
+  structureEdge: rencontre(COQUE), inert: rencontre(COQUE), aTire: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
   effondree: rencontre(REGLE), // AA 10 l.127
   causesPeur: PERSISTE, causesTerreur: PERSISTE, psychImmune: PERSISTE,
   psychState: rencontre(REGLE), // LDB 21 l.9
@@ -83,6 +83,8 @@ export const REPORT_DE_COMBATTANT = {
   dispelledThisRound: rencontre(REGLE), // LDB 46 l.156
   characteristics: PERSISTE, wounds: PERSISTE,
   advantage: rencontre(REGLE, ELAN_NUL), // LDB 14 l.219
+  elanDePoste: rencontre(REGLE), // DPG 34 l.407
+  chancePretee: PERSISTE,
   conditions: { sort: 'etats-persistants' },
   weapons: rencontre(DERIVE), armour: rencontre(DERIVE), items: PERSISTE, encumbrance: rencontre(DERIVE),
   skills: PERSISTE, talents: PERSISTE, loadouts: PERSISTE, activeLoadoutId: PERSISTE, barre: PERSISTE,
@@ -149,6 +151,7 @@ export const REPORT_DE_COMBATTANT = {
   progression: PERSISTE, casesDeCarriere: PERSISTE,
   pos: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
   gainedAdvThisRound: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
+  influencesDeRencontre: rencontre(REGLE, {}), // LDB 09 l.108, l.219
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
   envWeather: rencontre(REGLE), // EDOC 8 l.82
   envPrecipitation: rencontre(REGLE), // MDG 13 l.185

@@ -114,6 +114,7 @@ import {
   buySpell as engineBuySpell,
   changeCareer as engineChangeCareer,
   niveauNeuf,
+  passageOuvert,
   PX_DU_TRAIT,
   carrieresAtteintes,
   niveauAcheve,
@@ -180,10 +181,12 @@ import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
 import { ambitionsDeLaPartie, objetDuNarratif } from './monde/resolveursDuNarratif';
 import {
   careerLabelFor,
+  displayLabelForSex,
   refLabel,
+  sexeDuPorteur,
   trappingRefLabel,
 } from '../data/schemas/catalogue/libelles';
-import { levelsForCareer, niveauxDeCompetence } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, niveauVise, niveauxDeCompetence, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { idDObjet } from '../data/schemas/catalogue/objets';
 import { t } from '../i18n';
 import { decidingSeat, refusDeDecisionDeGroupe, seatSlotsRemaining, withActingSeat } from './netOwnership';
@@ -799,11 +802,24 @@ export function simulerAchatsDeProgression(
   return { heros: courant, couts, refus: null };
 }
 
-/** Joue l'achat `geste`, sous la remise `opts` ; seule couture qui applique la Corruption d'un achat (`gainCorruption`)
+/** Joue l'achat `geste`, sous la remise `opts`, sa dépense dite sous ce qu'il achète ; seule couture qui applique la Corruption d'un achat (`gainCorruption`)
  *  et ouvre le dé de la mutation de son Niveau neuf (`ouvrirLaMutationDEntreeDeNiveau`). Rend `true` quand il est fait. */
 export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDeProgression, opts: OptionsDAchat = {}): boolean {
   let fait: Extract<ResolutionDAchat, { heros: Combatant }> | null = null;
   let refus: RaisonDuRefus | null = null;
+  const cat = catalogueDu(get());
+  const source = ((): SourceDuFait => {
+    switch (geste.verbe) {
+      case 'acheterLaCaracteristique': return { libelle: t(`char.${geste.args[1]}`) };
+      case 'acheterLaCompetence': return { libelle: refLabel('skills', geste.args[1], undefined, cat) };
+      case 'acheterLeTalent':
+      case 'quitterLeTalent': return { entite: { kind: 'talent', id: geste.args[1].id }, libelle: refLabel('talents', geste.args[1], undefined, cat) };
+      case 'acheterLeTrait': return { entite: { kind: 'trait', id: geste.args[1] } };
+      case 'acheterLeSort': return { entite: { kind: 'sort', id: geste.args[1] } };
+      case 'entrainerLaMainSecondaire': return { libelle: t('ecran.acquis.main') };
+      case 'changerDeCarriere': return { libelle: careerLabelFor({ career: geste.args[1], appearance: porteurParId(get(), geste.args[0])?.appearance }, cat) };
+    }
+  })();
   if (!depenserPx(get, set, geste.args[0], (heros) => {
     const achat = resoudreAchatDeProgression(get(), heros, geste, opts);
     if ('refus' in achat) {
@@ -812,7 +828,7 @@ export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDe
     }
     fait = achat;
     return achat.heros;
-  }, undefined)) return false;
+  }, source)) return false;
   if (refus !== null) return !refuserGeste(get, set, refus);
   if (fait === null) return false;
   const { acquis, trait, corruption, colere, mutation } = fait as Extract<ResolutionDAchat, { heros: Combatant }>;
@@ -1421,14 +1437,19 @@ export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer:
   if (jouerAchatDeProgression(get, set, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] }) && activite) depenserDesActivites(get, set, heroId, activite);
 }
 
+/** La première Carrière de `carrieres` propre à l'édition de la partie (`entreeDeLEdition`). */
+function carriereDeLEdition(carrieres: readonly string[], cat: Catalogue): EntreeDuDataset<'careers'> | undefined {
+  const careers = collectionDuCatalogue('careers', cat);
+  return carrieres.flatMap((id) => entreeDe('careers', id, cat) ?? []).find((c) => entreeDeLEdition(c, careers, coeurDeLaPartie(cat), cat));
+}
+
 /** Le héros `heroId`, vivant, entre dans la Carrière de l'op `o` propre à l'édition de la partie, au premier Niveau ou, s'il
  *  en a les PX, à `plusHaut` : la dépense passe par `depenserPx`, dont le refus retient l'entrée. LSS 42 l.122-128 */
 export function entrerEnCarriere(get: Get, set: Set, heroId: string, o: Extract<GameOp, { op: 'entrerEnCarriere' }>, source: SourceDuFait | undefined): EntreeDuJournal[] {
   const heros = membreParId(get(), heroId);
   if (!heros || heros.dead) return [];
   const cat = catalogueDu(get());
-  const careers = collectionDuCatalogue('careers', cat);
-  const carriere = o.carrieres.flatMap((id) => entreeDe('careers', id, cat) ?? []).find((c) => entreeDeLEdition(c, careers, coeurDeLaPartie(cat), cat));
+  const carriere = carriereDeLEdition(o.carrieres, cat);
   if (!carriere || heros.career === carriere.id) return [entreeSansObjet(heros, { op: 'entrerEnCarriere' })];
   const vise = o.plusHaut ? valeurSansTirage(o.plusHaut.niveau, heros, cat) : 1;
   const cout = vise > 1 ? o.plusHaut?.px ?? 0 : 0;
@@ -1444,6 +1465,22 @@ export function entrerEnCarriere(get: Get, set: Set, heroId: string, o: Extract<
   } else set((s) => ecrireActeur(s, heroId, entre));
   const apres = garanti(membreParId(get(), heroId), heroId, 'héros entré en Carrière');
   return [entreeDeFait(apres, faitDAcquis(apres, { quoi: 'carriere', carriere: { id: carriere.id, nom: careerLabelFor(apres, cat) }, niveau }, false), source)];
+}
+
+/** Le Niveau que l'op `o` reconnaît au héros `heroId`, vivant, s'ouvre à lui (`Combatant.passagesOuverts`) : le premier de la
+ *  Carrière nommée, sinon le suivant de la sienne, au-delà du dernier ouvert. MyEdO/game#7827 */
+export function ouvrirLePassage(get: Get, set: Set, heroId: string, o: Extract<GameOp, { op: 'ouvrirLePassage' }>, source: SourceDuFait | undefined): EntreeDuJournal[] {
+  const heros = membreParId(get(), heroId);
+  if (!heros || heros.dead) return [];
+  const cat = catalogueDu(get());
+  const siennes = entreeDe('careers', heros.career, cat);
+  if (o.classes && !o.classes.some((classe) => classe === siennes?.class.id)) return [];
+  const carriere = o.carrieres ? carriereDeLEdition(o.carrieres, cat) : siennes;
+  const niveau = carriere && (o.carrieres ? premierNiveau(carriere.id, cat)?.level : Math.max(heros.careerLevel ?? 1, heros.passagesOuverts?.[carriere.id] ?? 0) + 1);
+  const vise = carriere && niveau !== undefined ? niveauVise(carriere.id, niveau, undefined, cat) : undefined;
+  if (!carriere || niveau === undefined || !vise || passageOuvert(heros, carriere.id, niveau)) return [entreeSansObjet(heros, { op: 'ouvrirLePassage' })];
+  set((s) => ecrireActeur(s, heroId, (h) => ({ ...h, passagesOuverts: { ...h.passagesOuverts, [carriere.id]: niveau } })));
+  return [entreeDeFait(heros, faitDAcquis(heros, { quoi: 'passage', carriere: { id: carriere.id, nom: displayLabelForSex(sexeDuPorteur(heros, cat), vise.label, vise.labelF) }, niveau }, false), source)];
 }
 
 /** Le changement de `heros` vers le niveau `newLevel` de `newCareer`, à l'entrée `alternatif` ou d'origine, avec ses PX et les refus de l'état `s` : le héros

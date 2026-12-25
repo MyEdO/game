@@ -1,0 +1,356 @@
+/**
+ * LE GROUPE EN SCÈNE (MyEdO/game#7827) : ce que montre l'écran où le joueur marche et parle, hors combat. Le fil de son
+ * histoire (l'Ambition du meneur, l'objectif en tête de la pile et où il mène), ce que le groupe voit et peut aborder, la
+ * conversation en cours, chaque réponse avec ce qui la lui vaut, ce qu'elle coûte ou ses chances. Lecteur PUR.
+ */
+import {
+  aLInterieur,
+  ambitionsDuPorteur,
+  bourseDeLaCompagnie,
+  careerLabelFor,
+  conditionLabel,
+  catalogueDu,
+  CLIC_DU_CHAMP,
+  conversationEnVue,
+  dayPhase,
+  departVers,
+  detenusDuGroupe,
+  effetsDeLAppel,
+  effectiveTarget,
+  effectifDeLaCompagnie,
+  enVille,
+  formatMoney,
+  fromBrass,
+  humanizeRefus,
+  intentionDuClicDExploration,
+  interlocuteursEnScene,
+  fenetreDuJeu,
+  joursALaTable,
+  lieuDuGroupe,
+  lieuEnVue,
+  marcheursEnVue,
+  membresDebout,
+  meneurDuMonde,
+  MINUTES_PER_DAY,
+  nomEnVue,
+  objectifsDeLaPartie,
+  peutTenter,
+  pnjDeSceneEnVue,
+  porteursEnVue,
+  poursuitesEnVue,
+  siteDuLieuEnVue,
+  siteEnVue,
+  sortiesDeLaScene,
+  surfaceTientLaMain,
+  testSkillLabel,
+  versLaPersonne,
+  type Catalogue,
+  type Combatant,
+  type ConversationEnVue,
+  type FouilleEnVue,
+  type GesteDuService,
+  type InterlocuteurEnScene,
+  type Jeu,
+  type Pt,
+  type TestAnnonce,
+} from '../noyau/index';
+import { nomEtNombre, pluriel, t } from '../i18n';
+import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran';
+import type { Jeu as JeuDeLHote } from './elements';
+import type { CoupJoue } from './jouerLeJeu';
+import { quandDuMonde, texteDeLaGeole } from './projection';
+import { NOM_DE_VERBE } from './verbes.generated';
+
+type Partie = Jeu & { readonly catalogue?: Catalogue };
+type ReponseDuNoyau = ConversationEnVue['reponses'][number];
+
+/** Aucun chemin ne mène-t-il le groupe à la case cliquée `cible`, ou à qui s'y tient (`id`) ? */
+export function sansChemin(s: Partie, cible: Pt, id?: string): boolean {
+  const intention = intentionDuClicDExploration(s, cible, id ?? null);
+  return intention?.kind === 'refus' && intention.raison.motif === 'aucunChemin';
+}
+
+/** Ce qu'une réponse dit d'elle au joueur, à droite de son texte : ce qui la lui vaut (`titre`), ce qu'elle coûte
+ *  (`prix`), ses chances (`test`), ou le combat qu'elle ouvre (`combat`). */
+export interface MarqueDeReponse { genre: 'titre' | 'prix' | 'test' | 'combat'; texte: string }
+
+export interface ReponseEnScene { id: string; texte: string; marques: MarqueDeReponse[]; note: string | null; refus: string | null; jeu: JeuDeLHote }
+
+/** Quelqu'un ou quelque chose que le groupe peut aborder ; `cle` : c'est là que mène son objectif ; `devant` : la case d'où
+ *  il parle à qui s'y tient (`interlocuteursEnScene`), que son `jeu` aborde une fois là. */
+export interface PorteurEnScene { id: string; nom: string; role: string | null; personne: boolean; cle: boolean; pos: { x: number; y: number; z: number }; devant?: { x: number; y: number; z: number }; jeu: JeuDeLHote }
+
+export interface EnScene {
+  /** Le lieu, la date et la bourse du groupe. */
+  lieu: string | null;
+  /** Ce lieu est l'un des quartiers d'une ville (`enVille`). */
+  enVille: boolean;
+  quand: string;
+  /** Le moment du jour (`dayPhase`), qui teinte la scène. */
+  moment: string;
+  bourse: string;
+  /** L'Ambition en cours du meneur, puis de la partie ; `null` sans elle. */
+  ambition: string | null;
+  /** L'objectif en tête de la pile, son récit, et ce qui y mène : le départ vers son lieu, ou, sur place, qui aborder ; `null` : nulle part. */
+  but: { titre: string; texte: string; ou: string | null; depart: DepartEnScene | null; aborder: { geste: string; jeu: JeuDeLHote } | null } | null;
+  /** Les membres du groupe, leurs Blessures restantes sur leur total, leurs États. */
+  equipe: { id: string; nom: string; vie: [courant: number, max: number]; etats: string[] }[];
+  porteurs: PorteurEnScene[];
+  /** Les sorties de la scène, à leur case (`sortiesDeLaScene`), chacune avec le départ qu'elle joue. */
+  sorties: SortieEnScene[];
+  /** Le dialogue, sinon ce que proposent la compagnie ou l'établissement abordés, sinon ce qui se joue au site où le groupe est entré ou contre ses poursuivants (`siteEnScene`) ; `null`
+   *  hors des deux, et sous la fenêtre qui les suspend (`surfaceTientLaMain`). */
+  conversation: { orateur: { id: string; nom: string } | null; replique: string; reponses: ReponseEnScene[] } | null;
+  /** Plus aucun des siens n'est libre : le groupe attend en geôle, où ses semaines se jouent. */
+  captif: boolean;
+}
+
+/** Une sortie de la scène : sa case, le nom du lieu qu'elle gagne et le départ vers lui. */
+export interface SortieEnScene { pos: { x: number; y: number; z: number }; nom: string; depart: DepartEnScene }
+
+/** Ce que coûte de gagner un lieu : le mot de son `geste`, sa première marche (`jeu`), qui passe par le lieu voisin `par`, les jours que tiennent les `vivres` du groupe (`null` : nul n'y a faim), et si tout le chemin tient dans la ville (`surLeChamp`). */
+export interface DepartEnScene { lieu: string; par: string; geste: string; jours: number; vivres: number | null; prix: string | null; surLeChamp: boolean; refus: string | null; jeu: JeuDeLHote }
+
+/** Les chances du plus apte des héros debout au Test `test`, en pour cent ; `null` quand nul Test ne s'annonce, que
+ *  l'interlocuteur le jette ou que nul héros ne peut le tenter. */
+function chancesDe(s: Partie, test: TestAnnonce | undefined, cat: Catalogue): number | null {
+  if (!test || test.interlocuteur) return null;
+  if (test.chances !== undefined) return test.chances;
+  const chances = membresDebout(s, s.compagnieDuGroupe).filter((h) => peutTenter(h, test, cat)).map((h) => effectiveTarget(h, test, test.difficulty, undefined, cat).target);
+  return chances.length ? Math.max(...chances) : null;
+}
+
+/** Le prix et le Test d'une réponse, à sa droite. */
+function marquesDuCout(s: Partie, { prix, test }: Pick<GesteDuService, 'prix' | 'test'>, cat: Catalogue): MarqueDeReponse[] {
+  const chances = chancesDe(s, test, cat);
+  return [
+    ...(prix ? [{ genre: 'prix' as const, texte: formatMoney(prix) }] : []),
+    ...(test ? [{ genre: 'test' as const, texte: [testSkillLabel(test), chances === null ? null : t('ecran.enScene.chances', { chances })].filter(Boolean).join(' ') }] : []),
+  ];
+}
+
+function reponseEnScene(s: Partie, r: ReponseDuNoyau, cat: Catalogue): ReponseEnScene {
+  return {
+    id: r.id,
+    texte: r.label,
+    marques: [
+      ...(r.titre ? [{ genre: 'titre' as const, texte: r.titre }] : []),
+      ...marquesDuCout(s, r, cat),
+      ...(r.combat ? [{ genre: 'combat' as const, texte: t('ecran.enScene.combat') }] : []),
+    ],
+    note: r.note ?? null,
+    refus: humanizeRefus(r.refus ?? null, cat),
+    jeu: { type: r.geste.verbe, args: r.geste.args },
+  };
+}
+
+/** Le geste `g` d'un établissement ou d'une compagnie, en réponses : ce qu'il engage sous son nom, et le refus d'une affiche
+ *  qu'on propose au groupe. */
+function reponsesDuService(s: Partie, g: GesteDuService, cat: Catalogue): ReponseEnScene[] {
+  const { affiche, engage, decliner } = g;
+  const gain = engage?.montantAuSolde ?? engage?.gages;
+  const note = affiche ? annonceDeLAffiche(affiche) : !engage ? g.note ?? null : [
+    engage.recit,
+    engage.montantAuSolde === undefined || gain === undefined ? null : t('ecran.enScene.auSolde', { montant: formatMoney(fromBrass(gain)) }),
+    engage.delaiJours === undefined ? null : t('ecran.enScene.delai', { jours: engage.delaiJours, s: pluriel(engage.delaiJours) }),
+  ].filter(Boolean).join(' ');
+  const reponse = (id: string, texte: string, geste: GesteDuService['geste'], reste: Partial<ReponseEnScene> = {}): ReponseEnScene =>
+    ({ id, texte, marques: [], note: null, refus: null, jeu: { type: geste.verbe, args: geste.args }, ...reste });
+  return [
+    reponse(g.id, affiche ? titreDeLAffiche(affiche) : g.libelle, g.geste, { marques: marquesDuCout(s, g, cat), note, refus: humanizeRefus(g.refus, cat) }),
+    ...(decliner ? [reponse(`${g.id}/decliner`, decliner.libelle, decliner.geste)] : []),
+  ];
+}
+
+/** Ce que dit `x` à qui l'aborde : le meneur d'une compagnie, combien des siens l'attendent et ce qu'il fait ; un porte-parole, sa parole (`repliqueDuPorteParole`). */
+function repliqueDe({ nom, parole }: InterlocuteurEnScene): string {
+  if (parole.de !== 'compagnie') return repliqueDuPorteParole(parole);
+  const autres = parole.effectif - 1;
+  return [`*${t('ecran.enScene.compagnie', { nom, suite: t(autres ? 'ecran.enScene.suite' : 'ecran.enScene.seul', { n: autres, s: pluriel(autres) }) })}*`,
+    t(parole.but === null ? 'ecran.enScene.passage' : `ecran.enScene.but.${parole.but}`)].join('\n\n');
+}
+
+/** Ce que propose qui se tient dans la scène (`interlocuteursEnScene`) ou l'établissement que tient l'entité `aborde`, l'écran du lieu ouvert ; `null`
+ *  sans l'un ni l'autre. MyEdO/game#7827 ; MyEdO/game#7712 */
+function abordeEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScene['conversation'] {
+  if (aborde === null || fenetreDuJeu(s)?.cle !== 'ecranDuLieu') return null;
+  const laisser: ReponseEnScene = { id: 'laisser', texte: t('ecran.enScene.laisser'), marques: [], note: null, refus: null, jeu: { type: NOM_DE_VERBE.fenetreFermer, args: ['ecranDuLieu'] } };
+  const face = interlocuteursEnScene(s).find((x) => x.heros.id === aborde);
+  if (face) return {
+    orateur: { id: aborde, nom: nomEnVue(s, aborde) ?? face.nom },
+    replique: repliqueDe(face),
+    reponses: [...face.gestes.flatMap((g) => reponsesDuService(s, g, cat)), laisser],
+  };
+  const tenancier = s.scene?.entities.find((e) => e.id === aborde);
+  if (!tenancier?.etablissement) return null;
+  const { id: tenu } = tenancier.etablissement;
+  const service = lieuEnVue(s)?.services.find((x) => x.id === tenu);
+  const nom = tenancier.kind === 'personnage' ? nomEnVue(s, aborde) : null;
+  return {
+    orateur: nom ? { id: aborde, nom } : null,
+    replique: service ? service.accueil ?? t('ecran.enScene.etablissement') : t('ecran.enScene.rien'),
+    reponses: [...(service?.gestes ?? []).flatMap((g) => reponsesDuService(s, g, cat)), laisser],
+  };
+}
+
+/** Le départ du groupe vers le lieu `cible` (`departVers`), ou de l'intérieur où il est vers la rue de son lieu ; `null` sans
+ *  chemin, ou s'il s'y tient. */
+export function departEnScene(s: Partie, cible: string): DepartEnScene | null {
+  if (lieuDuGroupe(s)?.id === cible && aLInterieur(s)) return {
+    lieu: cible, par: cible, geste: t('ecran.enScene.sortir'), jours: 0, vivres: null, prix: null, surLeChamp: true, refus: null,
+    jeu: { suite: [{ type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, { type: NOM_DE_VERBE.fenetreFermer, args: ['ecranDuLieu'] }] },
+  };
+  const lieu = s.worldMap?.places.find((p) => p.id === cible);
+  const depart = lieu && departVers({ ...s, catalogue: catalogueDu(s) }, lieu.id);
+  if (!lieu || !depart) return null;
+  const vivres = joursALaTable(effectifDeLaCompagnie(s, s.compagnieDuGroupe), catalogueDu(s));
+  return {
+    lieu: lieu.id, par: depart.par, geste: t(depart.jours === 0 ? 'ecran.enScene.aller' : 'ecran.enScene.partir', { lieu: lieu.label }), jours: depart.jours, vivres: Number.isFinite(vivres) ? vivres : null, prix: depart.prix ? formatMoney(fromBrass(depart.prix)) : null, surLeChamp: depart.jours === 0,
+    refus: humanizeRefus(depart.refus, catalogueDu(s)), jeu: { type: depart.geste.verbe, args: [...depart.geste.args] },
+  };
+}
+
+/** Les sorties de la scène du groupe qu'un départ joue, à leur case. */
+const sortiesEnScene = (s: Partie): SortieEnScene[] => sortiesDeLaScene(s).flatMap(({ lieu, pos }) => {
+  const depart = departEnScene(s, lieu);
+  return depart ? [{ pos: { ...pos, z: pos.z ?? 0 }, nom: s.worldMap!.places.find((p) => p.id === lieu)!.label, depart }] : [];
+});
+
+/** Les cases que le meneur a parcourues pendant les appels de `resultats`, de la première à la dernière ; vide s'il n'a
+ *  pas marché, ou hors de la scène de `s`. */
+export function marcheEnScene(s: Partie, resultats: CoupJoue['resultats']): { x: number; y: number; z: number }[] {
+  const meneur = meneurDuMonde(s)?.id;
+  return resultats.flatMap((r) => effetsDeLAppel(s, r.evenements))
+    .flatMap((e) => (e.quoi === 'deplacement' && e.qui === meneur ? e.cases.map(({ x, y, z = 0 }) => ({ x, y, z })) : []))
+    .filter((c, i, toutes) => i === 0 || c.x !== toutes[i - 1].x || c.y !== toutes[i - 1].y || c.z !== toutes[i - 1].z);
+}
+
+/** Ce qu'offre la chose `id` de la scène : entrer, à la porte d'un établissement du lieu dont l'intérieur est une autre
+ *  scène ; approcher, à ce qui en tient un sans intérieur ; `null` quand elle n'en tient aucun. */
+function roleDeLaChose(s: Partie, id: string): string | null {
+  const tenu = s.scene?.entities.find((e) => e.id === id)?.etablissement?.id;
+  if (tenu === undefined) return null;
+  const interieur = lieuDuGroupe(s)?.services?.find((x) => x.id === tenu)?.scene;
+  return t(interieur && interieur.id !== s.scene!.id ? 'ecran.enScene.entrer' : 'ecran.enScene.approcherDe');
+}
+
+/** La Carrière du personnage `id` de la scène, que son nom ne dit pas ; `null` sans elle. */
+const roleDe = (s: Partie, id: string): string | null => {
+  const pnj = pnjDeSceneEnVue(s, id);
+  return (pnj && careerLabelFor(pnj)) || null;
+};
+
+/** Ce que tente chaque héros à la fouille `f`, puis le combat contre ce qui la garde ; un refus commun à tous se dit une fois. */
+function gestesDeLaFouille(s: Partie, f: FouilleEnVue, cat: Catalogue): ReponseEnScene[] {
+  const duree = f.jours ? [{ genre: 'prix' as const, texte: t('ecran.enScene.jours', { jours: f.jours }) }] : [];
+  const [premier] = f.gestes;
+  const commun = premier?.refus && f.gestes.every((g) => g.refus?.motif === premier.refus?.motif) ? premier.refus : null;
+  return [
+    ...(commun ? [{ id: f.activite, texte: f.nom, marques: duree, note: null, refus: humanizeRefus(commun, cat), jeu: { type: premier.geste.verbe, args: premier.geste.args } }]
+      : f.gestes.map((g): ReponseEnScene => ({
+        id: `${f.activite}/${g.heros}`,
+        texte: t('ecran.enScene.fouille', { heros: s.party.find((h) => h.id === g.heros)?.label ?? g.heros, nom: f.nom }),
+        marques: [...duree, ...(g.test ? [{ genre: 'test' as const, texte: `${g.test.libelle} ${t('ecran.enScene.chances', { chances: g.test.cible })}` }] : [])],
+        note: null, refus: humanizeRefus(g.refus, cat), jeu: { type: g.geste.verbe, args: g.geste.args },
+      }))),
+    ...(f.combat ? [{
+      id: `${f.activite}/combat`, texte: t('site.affronter', { engages: f.combat.engages, adversaires: f.combat.adversaires.map(nomEtNombre).join(', ') }),
+      marques: [{ genre: 'combat' as const, texte: t('ecran.enScene.combat') }], note: null, refus: humanizeRefus(f.combat.refus, cat), jeu: { type: f.combat.geste.verbe, args: f.combat.geste.args },
+    }] : []),
+  ];
+}
+
+/** Le site où le groupe est entré, ou ses poursuivants où qu'il soit, dans l'allure d'une conversation sans visage ; `null`
+ *  sans l'un ni l'autre. Lustria 84 l.44-51, 85 l.27-51 */
+function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
+  const poursuites = poursuitesEnVue(s);
+  const site = siteEnVue(s);
+  if (!poursuites.length && !site) return null;
+  const sortie = site && siteDuLieuEnVue(s);
+  const fouilles = poursuites.length ? poursuites : site!.fouilles.filter((f) => !f.close);
+  const garde = fouilles.some((f) => f.combat);
+  return {
+    orateur: null,
+    replique: poursuites.length ? t('ecran.enScene.poursuite') : [lieuDuGroupe(s)?.prose, t(garde ? 'ecran.enScene.garde' : 'ecran.enScene.voieLibre')].filter(Boolean).join('\n\n'),
+    reponses: [
+      ...fouilles.flatMap((f) => gestesDeLaFouille(s, f, cat)),
+      ...(sortie && !poursuites.length ? [{ id: sortie.geste.verbe, texte: sortie.nom, marques: [], note: null, refus: humanizeRefus(sortie.refus, cat), jeu: { type: sortie.geste.verbe, args: sortie.geste.args } }] : []),
+    ],
+  };
+}
+
+/** Le héros `h` au pied de l'écran : ses Blessures et ses États. */
+const membreEnScene = (h: Combatant): EnScene['equipe'][number] => ({ id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
+
+/** Un membre du groupe en route : ce qu'il est, et les rôles de marche qui s'offrent à lui (`marcheursEnVue`). */
+export interface MarcheurEnScene { id: string; nom: string; qui: string | null; vie: [courant: number, max: number]; etats: string[]; roles: { id: string; libelle: string; competence: string | null; tenu: boolean; refus: string | null; jeu: JeuDeLHote }[] }
+
+/** Le groupe et ce qu'il emporte : ses membres libres, sa bourse, les jours que tiennent ses vivres (`null` : nul n'y a faim). */
+export function groupeEnScene(s: Partie): { membres: MarcheurEnScene[]; bourse: string; vivres: number | null } {
+  const cat = catalogueDu(s);
+  const membres = effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => !h.dead);
+  const marcheurs = new Map(marcheursEnVue(s).map((m) => [m.id, m]));
+  const vivres = joursALaTable(membres, cat);
+  return {
+    membres: membres.map((h) => ({
+      ...membreEnScene(h), qui: careerLabelFor(h) || null,
+      roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, competence, tenu, refus, geste }) => ({ id, libelle, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
+    })),
+    bourse: formatMoney(bourseDeLaCompagnie(s, s.compagnieDuGroupe)), vivres: Number.isFinite(vivres) ? vivres : null,
+  };
+}
+
+/** Le groupe dans sa scène, face à `aborde` quand il a abordé une compagnie de passage ou un établissement ; `null` hors de
+ *  toute scène ou en combat. */
+export function enScene(s: Partie, aborde: string | null = null): EnScene | null {
+  if (!s.scene || s.battle) return null;
+  const cat = catalogueDu(s);
+  const ici = lieuDuGroupe(s);
+  const meneur = meneurDuMonde(s);
+  const tenues = [...(meneur ? ambitionsDuPorteur(s, { heros: meneur.id }) : []), ...ambitionsDuPorteur(s, undefined)].filter((a) => a.enPile.length);
+  const etapes = new Set(tenues.flatMap((a) => a.enPile.map((e) => e.id)));
+  const pile = [...objectifsDeLaPartie(s.objectives), ...s.objectives.filter((o) => o.porteur && 'heros' in o.porteur && o.porteur.heros === meneur?.id)];
+  const but = pile.filter((o) => !etapes.has(o.id)).pop();
+  const libres = effectifDeLaCompagnie(s, s.compagnieDuGroupe);
+  const geole = libres.some((h) => !h.dead) ? undefined : detenusDuGroupe(s).find((d) => !d.heros.dead);
+  const vers = but?.vers?.qui !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.qui) : null;
+  const porteurs = geole ? [] : porteursEnVue(s).flatMap(({ id, genre, nom, pos }): PorteurEnScene[] => (nom === undefined ? [] : [{
+    id, nom, role: genre === 'personnage' ? roleDe(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: genre === 'personnage',
+    cle: vers !== null && vers !== 'sortir' && vers.entite === id,
+    jeu: { type: CLIC_DU_CHAMP, args: [pos, id] },
+  }]));
+  const passage = geole ? [] : interlocuteursEnScene(s).map(({ heros: chef, nom, role, pos, devant }): PorteurEnScene => ({
+    id: chef.id, nom: nomEnVue(s, chef.id) ?? nom, role, pos: { ...pos, z: pos.z ?? 0 }, devant: { ...devant, z: devant.z ?? 0 }, personne: true, cle: false,
+    jeu: { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] },
+  }));
+  const cle = porteurs.find((p) => p.cle);
+  const suspendue = surfaceTientLaMain(s);
+  const conversation = suspendue ? null : conversationEnVue(s);
+  const entree = s.site ? null : siteDuLieuEnVue(s);
+  return {
+    lieu: ici ? (aLInterieur(s) ? s.scene.label : ici.label) : null,
+    enVille: !!ici && enVille(s.worldMap, { lieu: ici.id }, cat),
+    quand: quandDuMonde(s.gameTime),
+    moment: dayPhase(s.gameTime, cat).id,
+    bourse: formatMoney(bourseDeLaCompagnie(s, s.compagnieDuGroupe)),
+    ambition: tenues[0]?.ambition.titre ?? null,
+    but: geole ? { titre: t('ecran.enScene.captif'), texte: texteDeLaGeole(s, geole), ou: null, depart: null, aborder: null } : but ? {
+      titre: but.titre, texte: but.text,
+      ou: s.worldMap?.places.find((p) => p.id === but.vers?.lieu.id)?.label ?? null,
+      depart: but.vers && (vers === null || vers === 'sortir') ? departEnScene(s, but.vers.lieu.id) : null,
+      aborder: cle ? { geste: t(cle.personne ? 'ecran.enScene.parler' : 'ecran.enScene.approcher', { nom: cle.nom }), jeu: cle.jeu }
+        : entree && !entree.refus && but.vers?.lieu.id === ici?.id ? { geste: entree.nom, jeu: { type: entree.geste.verbe, args: entree.geste.args } } : null,
+    } : null,
+    equipe: (geole ? detenusDuGroupe(s).map((d) => d.heros) : libres).map(membreEnScene),
+    porteurs: [...porteurs, ...passage],
+    sorties: geole || s.site ? [] : sortiesEnScene(s),
+    conversation: suspendue ? abordeEnScene(s, aborde, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur, replique: conversation.replique ?? '', reponses: conversation.reponses.map((r) => reponseEnScene(s, r, cat)) },
+    captif: geole !== undefined,
+  };
+}
+
+/** Le jour du voyage que vit le groupe parti à `depart`, attendu à `arrivee`, et ce qu'en compte le voyage. */
+export const jourDeRoute = ({ gameTime }: Pick<Jeu, 'gameTime'>, { depart, arrivee }: { depart: number; arrivee: number }): { jour: number; jours: number } => {
+  const jours = Math.max(1, Math.ceil((arrivee - depart) / MINUTES_PER_DAY));
+  return { jour: Math.min(jours, Math.floor((gameTime - depart) / MINUTES_PER_DAY) + 1), jours };
+};

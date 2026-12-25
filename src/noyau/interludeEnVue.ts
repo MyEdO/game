@@ -60,6 +60,8 @@ export interface ActiviteEnVue { id: string; activite?: string; libelle: string;
 export interface ChoixDInterlude {
   axe: AxeDe<'interlude'>; libelle: string;
   quantite?: { valeur: number; min: number; max: number; pas: number };
+  /** Un texte libre à saisir, et celui qui l'est. */
+  texte?: { valeur: string };
   valeurs: { libelle: string; cout: CoutDeLaValeur | null; geste: GesteDuNoyau; refus: RaisonDuRefus | null; choisie: boolean }[];
 }
 
@@ -77,7 +79,7 @@ export interface DepotEnVue {
 /** Un héros de l'interlude : ses Activités restantes sur celles qu'il a reçues, ses PX et sa bourse, l'Événement de sa
  *  période (`null` tant que son dé n'est pas tombé), l'Activité qu'il compose, son icône et son enjeu par issue (`null` :
  *  il n'en compose aucune, ou sa donnée ne déclare aucun enjeu), les choix de cette Activité et sa pratique (`null` : il
- *  n'en compose aucune), ses Activités jouées par leur verbe, et son dépôt en banque (`null` : une bête n'en fait pas).
+ *  n'en compose aucune), ses Activités jouées par leur verbe, et son dépôt en banque (`null` : une bête ni un détenu n'en font).
  *  Un familier à qui son créateur a offert une Activité en est un, derrière lui : ses Activités restantes sont ses offres,
  *  sa bourse celle de son créateur, qui paie. VDM 02 l.783-790 */
 export interface HerosDInterlude {
@@ -108,6 +110,7 @@ function choix(s: Jeu, h: Combatant, axe: AxeDe<'interlude'>): ChoixDInterlude {
     ...(r.bornes && typeof r.courant === 'number' ? {
       quantite: { valeur: r.courant, min: r.bornes.min, max: r.bornes.max, pas: r.bornes.pas ?? 1 },
     } : {}),
+    ...(r.texteLibre ? { texte: { valeur: String(r.courant ?? '') } } : {}),
     valeurs: (r.valeurs ?? []).map((v) => ({
       libelle: v.libelle, cout: couts?.get(String(v.valeur)) ?? null, geste: { verbe: VERBE_DE_CHOIX, args: ['interlude', axe, v.valeur, h.id] }, refus: v.refus, choisie: v.valeur === r.courant,
     })),
@@ -121,22 +124,22 @@ const AXES_DE_COMPOSITION = (Object.keys(CHOIX_DES_FENETRES.interlude) as AxeDe<
 function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'composition' | 'pratiquer'> {
   const [pratique] = choix(s, h, 'pratiquer').valeurs;
   return {
-    composition: AXES_DE_COMPOSITION.map((axe) => choix(s, h, axe)).filter((c) => c.quantite || c.valeurs.length > 0),
-    pratiquer: pratique ? { libelle: pratique.libelle, cout: null, geste: pratique.geste, refus: pratique.refus } : null,
+    composition: AXES_DE_COMPOSITION.map((axe) => choix(s, h, axe)).filter((c) => c.quantite || c.texte || c.valeurs.length > 0),
+    pratiquer: pratique ? { libelle: pratique.libelle, cout: pratique.cout, geste: pratique.geste, refus: pratique.refus } : null,
   };
 }
 
-/** Le changement de carrière du détenu `h`, vers celles qui se pratiquent en geôle (`CareerData.enGeole`). DSLF 094 l.7 */
-function carrieresDeLaGeole(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue {
+/** Le changement de carrière du détenu `h`, vers celles qui se pratiquent en geôle (`CareerData.enGeole`) et lui sont ouvertes ; aucun sinon. DSLF 094 l.7 */
+function carrieresDeLaGeole(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue[] {
   const vue = buildAdvancementView(s, h);
-  const offres = autresCarrieres(s, h, vue).flatMap((c) => c.offres.map((o) => ({ label: o.label, ...changementVers(s, h, vue, o.id, o.niveau) }))).filter((o) => o.refus?.motif !== 'carriereHorsDeLaGeole');
-  return { id: 'carriere', activite: activiteDuVerbe(h, 'changementDeCarriere', catalogueDu(s))?.id, libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) };
+  const offres = autresCarrieres(s, h, vue).flatMap((c) => c.offres.map((o) => ({ label: o.label, ...changementVers(s, h, vue, o.id, o.niveau) }))).filter((o) => o.refus?.motif !== 'carriereHorsDeLaGeole' && o.refus?.motif !== 'passageFerme');
+  return offres.length ? [{ id: 'carriere', activite: activiteDuVerbe(h, 'changementDeCarriere', catalogueDu(s))?.id, libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) }] : [];
 }
 
 /** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170), Faveurs dues, puis la préparation de bataille de ce lieu ; d'un détenu, le
  *  seul changement de carrière. DSLF 094 l.5-7 */
 function activitesDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue[] {
-  if (estDetenu(s, h.id)) return [carrieresDeLaGeole(s, h)];
+  if (estDetenu(s, h.id)) return carrieresDeLaGeole(s, h);
   const cat = catalogueDu(s);
   const ferme = refusDActivite(s, h.id);
   const parCible = (id: string, activite: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, activite, libelle, refus: gestes.length ? ferme : ferme ?? { motif: 'activiteSansCible' }, cible: true, gestes });
@@ -269,7 +272,7 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
       return {
         id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (bete ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
         composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
-        ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete ? null : depotDuHeros(s, h),
+        ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) ? null : depotDuHeros(s, h),
       };
     }),
     depots: (s.bank ?? []).map((d) => depotEnVue(s, d)),

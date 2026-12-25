@@ -1310,6 +1310,31 @@
     "ciblesDetournees": true
   },
   {
+    "id": "charme-en-combat",
+    "type": "regles",
+    "label": "Charme en combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mendier",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "c93b747989dd7982"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 119,
+      "note": "LDB 09 l.101-108"
+    },
+    "ciblesDetournees": true
+  },
+  {
     "id": "sur-la-defensive",
     "type": "regles",
     "label": "Sur la défensive",
@@ -4026,6 +4051,94 @@
         "test": {
           "skill": {
             "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "affamer-une-place",
+    "type": "regles",
+    "label": "Le siège d’une place",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "attribue-a-allurian-3325-ci",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1953e3f7bc1c529e"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 49,
+      "note": "AA 04 l.318-320"
+    },
+    "maison": "Au tour de campagne, une compagnie qui arrive devant une enceinte gardée campe au lieu d’attaquer ; elle donne l’assaut quand elle le veut. Un camp aussi nombreux que les défenseurs ferme les routes : nul des leurs ne sort sans assaillir, seul un ennemi de l’un des camps entre, et le lieu vit sur vingt-huit jours de vivres, une ration par bouche et par jour. Vides, la garde subit –10 à ses Tests de Puissance ; après deux jours, le chef de la garnison la retient au Test, à –20, autant de jours que son DR, ou elle cède, comme la troupe impayée du livre (ADE II 08 l.56). Des secours, ou une sortie, se battent en rase campagne ; la garde s’y joint si son camp vaut l’assiégeant. Chaque semaine au camp, la maladie prend un homme sur vingt, un sur dix en hiver. La garnison se rend en libre sortie à sept jours de vivres, prisonnière quand ils manquent, au pillage après quatre jours de faim ; des secours en marche valent quatorze jours de plus, un assiégeant qui peut l’emporter d’assaut, sept de moins. Une fois par semaine, une sommation peut l’y presser, chaque DR valant un jour.",
+    "rangees": [
+      {
+        "id": "vivres-epuises",
+        "label": "Vivres épuisés",
+        "valeur": -10,
+        "famille": "jet"
+      },
+      {
+        "id": "garnison-affamee",
+        "label": "Garnison affamée",
+        "valeur": -20,
+        "famille": "jet"
+      }
+    ],
+    "tests": [
+      {
+        "id": "retenir",
+        "label": "Retenir la garnison affamée",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 83,
+          "note": "ADE II 08 l.56"
+        },
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "sommer",
+        "label": "Sommer la place de se rendre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 123,
+          "note": "LDB 09 l.273"
+        },
+        "maison": "Le livre oppose presque toujours l’Intimidation au Calme, sans Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "tenir-bon",
+        "label": "Refuser de se rendre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 123,
+          "note": "LDB 09 l.273"
+        },
+        "maison": "Le livre oppose presque toujours l’Intimidation au Calme, sans Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
           },
           "difficulty": "intermediaire"
         }
@@ -13552,7 +13665,7 @@
       "page": 277,
       "note": "LDB 54 l.84-86"
     },
-    "maison": "Au tour de campagne, une Entente chiffrée dit ce que chaque faction pense de chaque autre. Elle part de la relation du catalogue et bouge avec leurs actes, une fois par semaine. Une faction et une autre, ou la compagnie d’un joueur, passent une trêve, un tribut, une alliance, un mariage ou un serment de vassal, une proposition par semaine et par partie. Est acceptée celle dont l’Entente vaut ce que l’accord demande, 10 points de plus par doublement de force de qui propose, deux au plus, et par ennemi commun en guerre. Ce qui est dû se verse toutes les quatre semaines ; deux manques de suite valent une trahison. Trahir fait tomber l’Entente des deux côtés et ternit le nom du traître partout. Après huit semaines, qui ne doit rien peut dénoncer l’accord, et rend son fief.",
+    "maison": "Au tour de campagne, une Entente chiffrée dit ce que chaque faction pense de chaque autre. Elle part de la relation du catalogue et bouge avec leurs actes, une fois par semaine. Une faction et une autre, ou la compagnie d’un joueur, passent une trêve, un tribut, un contrat d’épée, une alliance ou un mariage, une proposition par semaine et par partie. Trêve et alliance demandent à une compagnie de mener des hommes en nombre. La garde d’un lieu ne se demande pas : une maison noble la propose à qui elle estime. Est acceptée celle dont l’Entente vaut ce que l’accord demande, 10 points de plus par doublement de force de qui propose, deux au plus, et par ennemi commun en guerre. Une Faveur promise emporte une trêve, une alliance ou un contrat qu’on vient de refuser ; la rompre trahit l’accord. Ce qui est dû se verse toutes les quatre semaines, avec ce qui a manqué ; deux manques de suite valent une trahison. Trahir fait tomber l’Entente des deux côtés et ternit le nom du traître partout. Une trêve et un contrat finissent d’eux-mêmes à leur terme. Des autres, après huit semaines, qui ne doit rien peut reprendre sa parole, et rend le lieu qu’on lui a confié.",
     "tests": [
       {
         "id": "negocier",
@@ -14352,6 +14465,57 @@
       "book": "core-rulebook-5e",
       "page": 196,
       "note": "CRB 048 l.33-37"
+    }
+  },
+  {
+    "id": "runes-naines-regles",
+    "type": "regles",
+    "label": "Règles des runes naines",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "33",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rule-of-three",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "76b4ed17cb9da8ba"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rule-of-form",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "6a70c2f13c592af8"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rule-of-pride",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "rule-of-jealousy",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "3a14b269c27c3cf6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 125,
+      "note": "DPG 33 l.17, l.29-33, l.37, l.43, l.51-60"
+    },
+    "maison": "DPG 33 l.17 fait échouer d’office tout Test d’une quatrième rune, sauf le graveur d’un talent « once-in-a-generation » qu’aucune règle ne dit : la quatrième se refuse avant l’Activité.",
+    "runesNaines": {
+      "parObjet": 3,
+      "majeuresParObjet": 1,
+      "voisinageMeters": 100,
+      "defauts": {
+        "id": "defauts-runiques"
+      }
     }
   },
   {

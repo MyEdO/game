@@ -35,11 +35,11 @@ import { etapesDuJour } from './travelFlow';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { epreuvesDeFaimDeLEtape } from './travelPostes';
 import { rationCount } from '../engine/provisions';
-import { auSiege } from '../hote/geste.testkit';
 import { jetSurfaced } from './sieges';
 import { lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { COMPTOIR, RANGEES, ROUTE, RUINES, carteAuSite } from './sites.testkit';
 import { REGLAGE, poserSous } from './tourDeCampagne.testkit';
+import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { WorldMap } from './worldMap';
 import type { PartieAuGroupe } from '../hote/partie';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
@@ -112,9 +112,9 @@ const cat = (o: PartieAuGroupe) => catalogueDu(o.partie.etat() as Jeu & Catalogu
 const JEU = jeuAccompagne({ ...REGLAGE, duree: 30 });
 const REGLES = { 'voyage-etapes': true, 'voyage-attraper-froid': true };
 
-/** La carte de l'expédition en deux Étapes, sa route dans la région au profil `profil`. */
-function carteDesEtapes(profil: string, km?: number): WorldMap {
-  const carte = carteAuSite({ rangee: RANGEES.profanee }, 2);
+/** La carte de l'expédition en `etapes` Étapes, sa route de `km` dans la région au profil `profil`. */
+function carteDesEtapes(profil: string, km?: number, etapes = 2): WorldMap {
+  const carte = carteAuSite({ rangee: RANGEES.profanee }, etapes);
   return {
     ...carte,
     regions: [{ id: REGION, label: 'Région des Étapes', profilDeVoyage: { id: profil as never }, provenanceDuProfilDeVoyage: { maison: 'Banc des Étapes au tour.' } }],
@@ -189,11 +189,11 @@ const revenir = (o: PartieAuGroupe) => o.partie.etat().poserLeReseau({ ...o.part
  *  fenêtre s'est-elle montrée pour l'Étape, hors le camp du groupe à l'aube ? Les genres montrés vont à `montrees`. */
 function ecranDuTour(o: PartieAuGroupe, montrees: string[] = []): boolean {
   const avant = fenetreDuJeu(o.partie.etat() as Jeu)?.cle ?? null;
-  auSiege(o, 'resoudreLeTour');
+  resoudreAuSiege(o);
   const apres = fenetreDuJeu(o.partie.etat() as Jeu)?.cle ?? null;
   expect([avant, 'cascade'], 'le tour n’ouvre pas d’autre fenêtre qu’une séquence').toContain(apres);
   const vues = draineCascade(() => new Proxy(o.partie.etat() as Jeu, {
-    get: (etat, cle: keyof Jeu) => (typeof etat[cle] === 'function' ? (...args: unknown[]) => [0, 1].some((siege) => !o.partie.envoyer({ type: cle, args, siege } as never).refus) : etat[cle]),
+    get: (etat, cle: keyof Jeu) => (typeof etat[cle] === 'function' ? (...args: unknown[]) => [0, 1].some((siege) => !avecSesReprises(o, o.partie.envoyer({ type: cle, args, siege } as never)).refus) : etat[cle]),
   }));
   montrees.push(...vues);
   return vues.some((kind) => !kind.startsWith('campement'));
@@ -515,7 +515,7 @@ describe('le camp d’une compagnie de l’IA seule (MyEdO/game#7138)', () => {
     const blessures = (x: Jeu) => effectifDeLaCompagnie(x, c)[0].wounds.current;
     const relevees = espionnerLesEtapes(r, blessures);
     const avant = r.partie.etat().journal.length;
-    auSiege(r, 'resoudreLeTour');
+    resoudreAuSiege(r);
     const s = r.partie.etat() as Jeu;
     expect({ sequence: s.pendingCascade, tour: s.tourDeCampagne?.numero }, 'aucune étape parquée, le tour suivant ouvert').toEqual({ sequence: null, tour: 2 });
     const camp = relevees.filter((x) => x.kind === 'etapePosteCamp');
@@ -523,6 +523,20 @@ describe('le camp d’une compagnie de l’IA seule (MyEdO/game#7138)', () => {
     expect(camp[0].releve, 'le premier DR rend des Blessures à d1').toBeGreaterThan(3);
     expect(s.journal.slice(avant).some((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.cible === 'd1'), 'au journal').toBe(true);
   }, 120_000);
+});
+
+describe('le seuil d’une Étape au plus près de l’arrondi (EDOC 08 l.9)', () => {
+  // À 4 km/h et 8 h par jour, les km faits au second seuil y dépassent 2·km/3 du seul arrondi, que l'aller-retour en Étapes efface.
+  it.each([82, 85, 88])('une route de %i km en trois Étapes ouvre et clôt chacune une fois, puis la compagnie arrive', (km) => {
+    const jeu = jeuAccompagne({ ...REGLAGE, duree: MINUTES_PER_DAY });
+    const o = lancer(carteDesEtapes(AU_RESUME, km, 3), jeu, REGLES);
+    const c = defricheurs(o, false);
+    const relevees = espionnerLesEtapes(o);
+    let n = 0;
+    do resoudreLeTour(o); while (trajetDe(o, c) && ++n < 6);
+    expect(trajetDe(o, c), 'arrivée').toBeUndefined();
+    expect(indexDes(relevees, 'etapeFinDEtape')).toEqual([0, 1, 2]);
+  }, 60_000);
 });
 
 describe('l’Étape qui résume ses journées (Lustria 83 l.17, l.76, l.119)', () => {

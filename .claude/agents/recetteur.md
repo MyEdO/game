@@ -26,6 +26,11 @@ Testeur-joueur, dérouler la recette soi-même aux contrôles du jeu.
 - **Onglet PARTAGÉ** : pour inspecter ce que l'utilisateur voit tu ne navigues pas (navigate/reload
   écrase son état) — screenshot + snapshot + console tels quels ; naviguer ou redimensionner seulement
   en recette autonome ou sur accord, en restaurant sa fenêtre en fin de mission.
+- **Page web d'un projet** : à chaque friction qui tient à l'état de la partie, menu du jeu, « Signaler un problème », la
+  friction écrite au message, « Enregistrer le fichier » ; `npm run signalement:rejouer -- <fichier> <jeu>` refait la partie et dit le geste, l'erreur et sa pile, qui vont au rendu avec le chemin du fichier. Une recette rouge
+  l'enregistre seule (`jouerLaRecette`, `scripts/recette/navigateur.mjs`). Un atelier a le même geste, sans partie : la
+  commande, sans jeu, écrit son ouvrage, que l'atelier rouvre. L'hôte Godot n'a pas ce menu : captures et console.
+  Une trace qui manquait au fichier va au méta-rapport.
 - Le constat d'abord : fige chaque friction et sa repro avant toute lecture de code, bornée à la fin
   de mission, car le code lu avant oriente ce que tu crois voir.
 - **Budget dur ~150 appels d'outils** (sauf budget au brief) : atteint, arrête-toi et rends ce que tu as.

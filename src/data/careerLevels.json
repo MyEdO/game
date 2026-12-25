@@ -50429,20 +50429,16 @@
         ],
         "trappings": [
           {
-            "id": "plastron",
-            "spec": "de gromril"
+            "id": "plastron-en-gromril"
           },
           {
-            "id": "brassards",
-            "spec": "de gromril"
+            "id": "brassards-en-gromril"
           },
           {
-            "id": "jambieres-d-acier",
-            "spec": "de gromril"
+            "id": "jambieres-en-gromril"
           },
           {
-            "id": "heaume",
-            "spec": "de gromril"
+            "id": "heaume-en-gromril"
           }
         ],
         "characteristics": [
@@ -50553,16 +50549,18 @@
             "id": "arquebuse-drac-de-feu"
           },
           {
-            "id": "plastron",
-            "spec": "runique"
-          },
-          {
-            "id": "brassards",
-            "spec": "runique"
-          },
-          {
-            "id": "jambieres-d-acier",
-            "spec": "runique"
+            "lot": [
+              {
+                "id": "plastron-en-gromril"
+              },
+              {
+                "id": "brassards-en-gromril"
+              },
+              {
+                "id": "jambieres-en-gromril"
+              }
+            ],
+            "qualityChoice": "rune"
           }
         ],
         "characteristics": [
@@ -55829,6 +55827,1520 @@
     }
   },
   {
+    "id": "forgeron-des-runes-1",
+    "type": "careerLevels",
+    "label": "Apprenti forgeron des runes",
+    "labelF": "Apprentie forgeronne des runes",
+    "career": {
+      "id": "forgeron-des-runes"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "art",
+        "choix": [
+          "sculpture",
+          "gravure"
+        ]
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "savoir",
+        "spec": "runes"
+      },
+      {
+        "id": "forgeage-de-runes"
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": [
+          "base",
+          "deux-mains"
+        ]
+      },
+      {
+        "id": "metier",
+        "spec": "forgeron"
+      }
+    ],
+    "gain": {
+      "id": "forgeage-de-runes"
+    },
+    "talents": [
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "resistance",
+        "spec": "magie"
+      },
+      {
+        "id": "magie-des-runes",
+        "spec": "rune-de-pierre"
+      },
+      {
+        "id": "infatigable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "outils-professionnels-forgeron"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "marteau-nain"
+          },
+          {
+            "id": "grand-marteau-nain"
+          }
+        ]
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      }
+    ],
+    "characteristics": [
+      "dexterite",
+      "intelligence",
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 76,
+      "note": "DPG 20 l.753"
+    }
+  },
+  {
+    "id": "forgeron-des-runes-2",
+    "type": "careerLevels",
+    "label": "Forgeron des runes",
+    "labelF": "Forgeronne des runes",
+    "career": {
+      "id": "forgeron-des-runes"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "savoir",
+        "choix": [
+          "geologie",
+          "metallurgie"
+        ]
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "feu-de-la-forge"
+      },
+      {
+        "id": "defi-a-la-magie"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "magie-des-runes",
+        "choix": "toutes"
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "amulette",
+            "qualityChoice": "rune"
+          },
+          {
+            "id": "hache-naine",
+            "qualityChoice": "rune"
+          },
+          {
+            "id": "marteau-nain",
+            "qualityChoice": "rune"
+          },
+          {
+            "lot": [
+              {
+                "id": "plastron-en-gromril"
+              },
+              {
+                "id": "brassards-en-gromril"
+              },
+              {
+                "id": "jambieres-en-gromril"
+              }
+            ],
+            "qualityChoice": "rune"
+          }
+        ]
+      },
+      {
+        "id": "plastron-en-gromril"
+      },
+      {
+        "id": "brassards-en-gromril"
+      },
+      {
+        "id": "jambieres-en-gromril"
+      },
+      {
+        "id": "heaume-ouvert-en-gromril"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 5
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 76,
+      "note": "DPG 20 l.757"
+    }
+  },
+  {
+    "id": "forgeron-des-runes-3",
+    "type": "careerLevels",
+    "label": "Maître des runes",
+    "labelF": "Maîtresse des runes",
+    "career": {
+      "id": "forgeron-des-runes"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "crochetage"
+      },
+      {
+        "id": "piegeage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "toucher"
+      },
+      {
+        "id": "longue-memoire"
+      },
+      {
+        "id": "magie-des-runes-maitresses",
+        "choix": "toutes"
+      },
+      {
+        "id": "inepuisable"
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hache-naine",
+            "qualityChoice": "rune"
+          },
+          {
+            "id": "marteau-nain",
+            "qualityChoice": "rune"
+          },
+          {
+            "lot": [
+              {
+                "id": "plastron-en-gromril"
+              },
+              {
+                "id": "brassards-en-gromril"
+              },
+              {
+                "id": "jambieres-en-gromril"
+              }
+            ],
+            "qualityChoice": "rune"
+          }
+        ]
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "id": "atelier"
+      },
+      {
+        "label": "Jeune apprenti nain",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "endurance"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 76,
+      "note": "DPG 20 l.761"
+    }
+  },
+  {
+    "id": "forgeron-des-runes-4",
+    "type": "careerLevels",
+    "label": "Seigneur des runes",
+    "labelF": "Dame des runes",
+    "career": {
+      "id": "forgeron-des-runes"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "rancune-ancestrale",
+        "choix": "toutes"
+      },
+      {
+        "id": "volonte-de-fer"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "ame-pure"
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hache-naine",
+            "qualityChoice": "runeMaitresse"
+          },
+          {
+            "id": "marteau-nain",
+            "qualityChoice": "runeMaitresse"
+          },
+          {
+            "lot": [
+              {
+                "id": "plastron-en-gromril"
+              },
+              {
+                "id": "brassards-en-gromril"
+              },
+              {
+                "id": "jambieres-en-gromril"
+              }
+            ],
+            "qualityChoice": "runeMaitresse"
+          }
+        ]
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 4
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 76,
+      "note": "DPG 20 l.765"
+    }
+  },
+  {
+    "id": "pretre-du-destin-1",
+    "type": "careerLevels",
+    "label": "Glorificateur",
+    "labelF": "Glorificatrice",
+    "career": {
+      "id": "pretre-du-destin"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "art",
+        "spec": "tatouage"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "langue",
+        "spec": "bataille"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "musicien",
+        "spec": "cor"
+      }
+    ],
+    "gain": {
+      "id": "divertissement",
+      "spec": "narration"
+    },
+    "talents": [
+      {
+        "id": "rancune-ancestrale",
+        "choix": true
+      },
+      {
+        "id": "demolisseur"
+      },
+      {
+        "id": "frenesie"
+      },
+      {
+        "id": "obstine"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "hache-naine"
+      },
+      {
+        "id": "tatouage",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "flasque",
+        "spec": "Alcool"
+      },
+      {
+        "id": "cotte-de-mailles"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "endurance",
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 2
+    },
+    "possessionsRequises": [
+      [
+        "hache-naine"
+      ],
+      [
+        "tatouage"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 64,
+      "note": "DPG 20 l.383"
+    }
+  },
+  {
+    "id": "pretre-du-destin-2",
+    "type": "careerLevels",
+    "label": "Prêtre du Destin",
+    "labelF": "Prêtresse du Destin",
+    "career": {
+      "id": "pretre-du-destin"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "savoir",
+        "choix": [
+          "theologie",
+          "guerre"
+        ]
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "projectiles",
+        "spec": "lancer"
+      },
+      {
+        "id": "forgeage-de-runes"
+      }
+    ],
+    "talents": [
+      {
+        "id": "ambidextre"
+      },
+      {
+        "id": "maniement-de-deux-armes"
+      },
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "magie-des-runes",
+        "choix": "toutes",
+        "formes": [
+          "rune-de-protection"
+        ]
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hache-naine"
+          },
+          {
+            "id": "grande-hache-naine"
+          }
+        ]
+      },
+      {
+        "id": "outils-professionnels-forgeron"
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      }
+    ],
+    "characteristics": [
+      "dexterite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 64,
+      "note": "DPG 20 l.391"
+    }
+  },
+  {
+    "id": "pretre-du-destin-3",
+    "type": "careerLevels",
+    "label": "Prêtre berserker",
+    "labelF": "Prêtresse berserker",
+    "career": {
+      "id": "pretre-du-destin"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "savoir",
+        "spec": "runes"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "fleau"
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "confrerie-de-grimnir"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sans-peur",
+        "spec": "tout"
+      },
+      {
+        "id": "defi-a-la-magie"
+      },
+      {
+        "id": "magie-des-runes",
+        "choix": "toutes",
+        "formes": [
+          "rune-d-arme"
+        ]
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "tatouage",
+        "spec": "Protections de Grimnir"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hache-a-engrenages",
+            "count": {
+              "fixed": 2
+            }
+          },
+          {
+            "id": "hache-de-lancer-naine",
+            "count": {
+              "fixed": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "bijoux",
+        "spec": "en or"
+      },
+      {
+        "label": "Apprenti Glorificateur",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "tatouage"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 64,
+      "note": "DPG 20 l.399"
+    }
+  },
+  {
+    "id": "pretre-du-destin-4",
+    "type": "careerLevels",
+    "label": "Gardien des portes",
+    "labelF": "Gardienne des portes",
+    "career": {
+      "id": "pretre-du-destin"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "savoir",
+        "spec": "chaos"
+      }
+    ],
+    "talents": [
+      {
+        "id": "fin-glorieuse"
+      },
+      {
+        "id": "magie-des-runes-maitresses",
+        "choix": "toutes",
+        "formes": [
+          "rune-de-protection",
+          "rune-d-arme"
+        ]
+      },
+      {
+        "id": "ame-pure"
+      },
+      {
+        "id": "tourbillon-de-mort"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "hache-naine",
+        "qualityChoice": "rune"
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 4
+    },
+    "possessionsRequises": [
+      [
+        "hache-naine"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 64,
+      "note": "DPG 20 l.407"
+    }
+  },
+  {
+    "id": "pretre-de-la-forge-1",
+    "type": "careerLevels",
+    "label": "Initié de la Forge",
+    "labelF": "Initiée de la Forge",
+    "career": {
+      "id": "pretre-de-la-forge"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "art",
+        "choix": [
+          "sculpture",
+          "gravure"
+        ]
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "savoir",
+        "choix": [
+          "geologie",
+          "metallurgie"
+        ]
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": [
+          "base",
+          "deux-mains"
+        ]
+      },
+      {
+        "id": "metier",
+        "choix": true
+      }
+    ],
+    "gain": {
+      "id": "metier",
+      "choix": true
+    },
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "choix": true
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "brouet"
+      },
+      {
+        "id": "infatigable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "pioche-naine"
+      },
+      {
+        "id": "cotte-de-mailles"
+      }
+    ],
+    "characteristics": [
+      "endurance",
+      "dexterite",
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "pioche-naine"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 66,
+      "note": "DPG 20 l.446"
+    }
+  },
+  {
+    "id": "pretre-de-la-forge-2",
+    "type": "careerLevels",
+    "label": "Prêtre de la Forge",
+    "labelF": "Prêtresse de la Forge",
+    "career": {
+      "id": "pretre-de-la-forge"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "langue",
+        "choix": [
+          "bataille",
+          "guilde"
+        ]
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "savoir",
+        "choix": [
+          "runes",
+          "theologie"
+        ]
+      },
+      {
+        "id": "recherche"
+      },
+      {
+        "id": "forgeage-de-runes"
+      },
+      {
+        "id": "signes-secrets",
+        "choix": [
+          "mineur",
+          "guilde"
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "cogneur"
+      },
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "magie-des-runes",
+        "choix": "toutes",
+        "formes": [
+          "rune-de-protection"
+        ]
+      },
+      {
+        "id": "costaud"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "marteau-nain"
+      },
+      {
+        "id": "outils-professionnels"
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "heaume-ouvert"
+          },
+          {
+            "id": "heaume-de-mineur"
+          }
+        ]
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "possessionsRequises": [
+      [
+        "marteau-nain"
+      ],
+      [
+        "outils-professionnels"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 66,
+      "note": "DPG 20 l.454"
+    }
+  },
+  {
+    "id": "pretre-de-la-forge-3",
+    "type": "careerLevels",
+    "label": "Maître de Forge",
+    "labelF": "Maîtresse de Forge",
+    "career": {
+      "id": "pretre-de-la-forge"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      }
+    ],
+    "talents": [
+      {
+        "id": "feu-de-la-forge"
+      },
+      {
+        "id": "defi-a-la-magie"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "choix": true
+      },
+      {
+        "id": "magie-des-runes",
+        "choix": "toutes",
+        "formes": [
+          "rune-d-armure",
+          "rune-d-ingenierie"
+        ]
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Temple",
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
+      },
+      {
+        "id": "grand-marteau-nain"
+      },
+      {
+        "id": "plastron-en-gromril"
+      },
+      {
+        "id": "brassards-en-gromril"
+      },
+      {
+        "id": "jambieres-en-gromril"
+      },
+      {
+        "label": "Jeune initié",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "intelligence"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 4
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 66,
+      "note": "DPG 20 l.462"
+    }
+  },
+  {
+    "id": "pretre-de-la-forge-4",
+    "type": "careerLevels",
+    "label": "Seigneur de la Forge",
+    "labelF": "Dame de la Forge",
+    "career": {
+      "id": "pretre-de-la-forge"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "intuition"
+      }
+    ],
+    "talents": [
+      {
+        "id": "volonte-de-fer"
+      },
+      {
+        "id": "magie-des-runes-maitresses",
+        "choix": "toutes"
+      },
+      {
+        "id": "ame-pure"
+      },
+      {
+        "id": "magie-des-runes",
+        "choix": "toutes"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "marteau-nain",
+        "qualityChoice": "rune"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "marteau-nain"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 66,
+      "note": "DPG 20 l.470"
+    }
+  },
+  {
+    "id": "pretre-du-foyer-1",
+    "type": "careerLevels",
+    "label": "Initié du Foyer",
+    "labelF": "Initiée du Foyer",
+    "career": {
+      "id": "pretre-du-foyer"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "art",
+        "choix": true
+      },
+      {
+        "id": "charme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "choix": true
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": [
+          "base",
+          "deux-mains"
+        ]
+      },
+      {
+        "id": "metier",
+        "choix": [
+          "brasseur",
+          "cuisinier"
+        ]
+      }
+    ],
+    "gain": {
+      "id": "guerison"
+    },
+    "talents": [
+      {
+        "id": "noctambule"
+      },
+      {
+        "id": "pansement-de-fortune"
+      },
+      {
+        "id": "oreille-absolue"
+      },
+      {
+        "id": "prevoyant"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "chope-en-etain"
+      },
+      {
+        "id": "cotte-de-mailles"
+      },
+      {
+        "id": "lanterne"
+      }
+    ],
+    "characteristics": [
+      "dexterite",
+      "intelligence",
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "chope-en-etain"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 67,
+      "note": "DPG 20 l.500"
+    }
+  },
+  {
+    "id": "pretre-du-foyer-2",
+    "type": "careerLevels",
+    "label": "Prêtre du Foyer",
+    "labelF": "Prêtresse du Foyer",
+    "career": {
+      "id": "pretre-du-foyer"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "savoir",
+        "choix": [
+          "runes",
+          "theologie"
+        ]
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "forgeage-de-runes"
+      }
+    ],
+    "talents": [
+      {
+        "id": "courage-liquide"
+      },
+      {
+        "id": "magie-des-runes",
+        "choix": "toutes",
+        "formes": [
+          "rune-de-protection",
+          "talisman-runique"
+        ]
+      },
+      {
+        "id": "cooperatif"
+      },
+      {
+        "id": "chirurgie"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "symbole-religieux"
+      },
+      {
+        "id": "hache-naine"
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "id": "outils-professionnels-forgeron"
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      }
+    ],
+    "characteristics": [
+      "endurance"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "possessionsRequises": [
+      [
+        "symbole-religieux"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 67,
+      "note": "DPG 20 l.504"
+    }
+  },
+  {
+    "id": "pretre-du-foyer-3",
+    "type": "careerLevels",
+    "label": "Maître du Foyer",
+    "labelF": "Maîtresse du Foyer",
+    "career": {
+      "id": "pretre-du-foyer"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "savoir",
+        "choix": [
+          "medecine",
+          "anatomie"
+        ]
+      },
+      {
+        "id": "recherche"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "defi-a-la-magie"
+      },
+      {
+        "id": "pharmacologie"
+      },
+      {
+        "id": "resistance",
+        "choix": true
+      },
+      {
+        "id": "magie-des-runes-maitresses",
+        "choix": "toutes",
+        "formes": [
+          "rune-de-protection"
+        ]
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Temple",
+        "nature": "immeuble",
+        "sorte": {
+          "id": "temple"
+        }
+      },
+      {
+        "id": "plastron-en-gromril"
+      },
+      {
+        "id": "brassards-en-gromril"
+      },
+      {
+        "id": "jambieres-en-gromril"
+      },
+      {
+        "id": "brasero"
+      },
+      {
+        "label": "Jeune initié",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 4
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 67,
+      "note": "DPG 20 l.508"
+    }
+  },
+  {
+    "id": "pretre-du-foyer-4",
+    "type": "careerLevels",
+    "label": "Voyant du Foyer",
+    "labelF": "Voyante du Foyer",
+    "career": {
+      "id": "pretre-du-foyer"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "magie-des-runes-maitresses",
+        "choix": "toutes",
+        "formes": [
+          "talisman-runique"
+        ]
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "ame-pure"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "bouclier",
+        "qualityChoice": "rune"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "bouclier"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 67,
+      "note": "DPG 20 l.512"
+    }
+  },
+  {
+    "id": "frere-de-grimnir",
+    "type": "careerLevels",
+    "label": "Frère de Grimnir",
+    "labelF": "Sœur de Grimnir",
+    "alternatifA": [
+      "tueur-2"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "art",
+        "spec": "tatouage"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "langue",
+        "spec": "bataille"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "confrerie-de-grimnir"
+      }
+    ],
+    "talents": [
+      {
+        "id": "demolisseur"
+      },
+      {
+        "id": "defi-a-la-magie"
+      },
+      {
+        "id": "vivacite"
+      },
+      {
+        "id": "tres-fort"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "tatouage",
+        "spec": "Protections de Grimnir"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hache-naine"
+          },
+          {
+            "id": "grande-hache-naine"
+          }
+        ]
+      }
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 2
+    },
+    "possessionsRequises": [
+      [
+        "tatouage"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 60,
+      "note": "DPG 20 l.247"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brother-of-grimnir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "ea465c5af30d7243"
+        }
+      ]
+    }
+  },
+  {
     "id": "familier-de-pouvoir-1",
     "type": "careerLevels",
     "label": "Nouvellement lié",
@@ -57429,11 +58941,12 @@
         "of": [
           {
             "id": "marteau-nain",
-            "spec": "runique"
+            "qualityChoice": "rune"
           },
           {
             "id": "etendard",
-            "spec": "de bataille runique"
+            "spec": "de bataille",
+            "qualityChoice": "rune"
           }
         ]
       },
@@ -58072,16 +59585,13 @@
         }
       },
       {
-        "id": "plastron",
-        "spec": "de gromril"
+        "id": "plastron-en-gromril"
       },
       {
-        "id": "brassards",
-        "spec": "de gromril"
+        "id": "brassards-en-gromril"
       },
       {
-        "id": "jambieres-d-acier",
-        "spec": "de gromril"
+        "id": "jambieres-en-gromril"
       },
       {
         "id": "bijoux",
@@ -58156,12 +59666,10 @@
         "pick": 1,
         "of": [
           {
-            "id": "heaume-ouvert",
-            "spec": "de gromril"
+            "id": "heaume-ouvert-en-gromril"
           },
           {
-            "id": "heaume",
-            "spec": "de gromril"
+            "id": "heaume-en-gromril"
           }
         ]
       },
@@ -58236,19 +59744,29 @@
         "of": [
           {
             "id": "hache-naine",
-            "spec": "runique"
+            "qualityChoice": "rune"
           },
           {
             "id": "marteau-nain",
-            "spec": "runique"
+            "qualityChoice": "rune"
           },
           {
-            "id": "plastron",
-            "spec": "runique"
+            "lot": [
+              {
+                "id": "plastron-en-gromril"
+              },
+              {
+                "id": "brassards-en-gromril"
+              },
+              {
+                "id": "jambieres-en-gromril"
+              }
+            ],
+            "qualityChoice": "rune"
           },
           {
             "id": "bouclier",
-            "spec": "runique"
+            "qualityChoice": "rune"
           }
         ]
       },
@@ -58381,16 +59899,13 @@
         ]
       },
       {
-        "id": "plastron",
-        "spec": "de gromril"
+        "id": "plastron-en-gromril"
       },
       {
-        "id": "brassards",
-        "spec": "de gromril"
+        "id": "brassards-en-gromril"
       },
       {
-        "id": "jambieres-d-acier",
-        "spec": "de gromril"
+        "id": "jambieres-en-gromril"
       },
       {
         "id": "telescope"
@@ -59282,10 +60797,11 @@
     "trappings": [
       {
         "id": "hache-a-engrenages",
-        "spec": "runique",
-        "count": {
-          "fixed": 2
-        }
+        "qualityChoice": "rune"
+      },
+      {
+        "id": "hache-a-engrenages",
+        "qualityChoice": "rune"
       }
     ],
     "characteristics": [

@@ -65,7 +65,7 @@ import { fromBrass, toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
 import { touchActors } from './combatOrParty';
-import { passerLeTestSansObjet, reprendreLaPile, suspendActiveCascade } from './cascade';
+import { passerLeTestSansObjet, reprendreLaPile, runCascadeImmediate, suspendActiveCascade } from './cascade';
 import { avecLesSoigneursDuRound, infirmerieDuRound, roundDuTestDeSortie, testDeSortie } from './sortieDeLEtat';
 import type { ChoixNomme } from './reglages';
 import { libelleDuParametre } from './libelles';
@@ -78,7 +78,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { destinEnAttente } from './combat/hitModifiers';
-import { dieStep, idDansLaSequence, openSequence, pushDie, surfaceDesEtapes, surfaceOf } from './rollSeam';
+import { dieStep, idDansLaSequence, pushDie, surfaceDesEtapes, surfaceOf } from './rollSeam';
 import { cloturer, drainPendingLog, revealPurpose, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { TIME_COST } from '../engine/timeCost';
 import {
@@ -442,20 +442,21 @@ export function sortiesDuMedecin(get: Get, set: Set) {
 }
 
 /** Ouvre le d10 de Maladresse que le soin raté `soin` doit à son patient, qui le porte ; `false` : aucun. CRB 038 l.19, l.27 */
-export function ouvrirLaMaladresseDeSoin(get: Get, set: Set, soin: PendingHeal | PendingSurgery, acte: HealMode): boolean {
+export function ouvrirLaMaladresseDeSoin(get: Get, set: Set, soin: PendingHeal | PendingSurgery, acte: HealMode, dOffice = false): boolean {
   if (!exigeLeDeDeMaladresse(soin, acte, get().catalogue)) return false;
-  ouvrirLeDeDuSoin(get, set, 'maladresseDeSoin', t('medic.blessuresDeMaladresse'), soin);
+  ouvrirLeDeDuSoin(get, set, 'maladresseDeSoin', t('medic.blessuresDeMaladresse'), soin, dOffice);
   return true;
 }
 
 /** Ouvre le d10 `kind` que le soin ou la passe `soin` inflige à son patient, qui le porte : l'acte validé attend sa chute,
- *  et la suite de l'appelant avec lui. Hors combat, celui qu'aucun siège ne tient (`surfaceDesEtapes`) tombe à l'instant
- *  (`openSequence`) : l'acte s'applique avant la suite de l'appelant. CRB 038 l.19, l.27 ; LDB 10 l.184 ; MyEdO/game#7770 */
-function ouvrirLeDeDuSoin(get: Get, set: Set, kind: (typeof GENRES_D_ETAPE)[number], label: PlayerText, soin: PendingHeal | PendingSurgery): void {
+ *  et la suite de l'appelant avec lui. Hors combat, celui d'un soin joué d'office (`dOffice`), son patient tenu
+ *  compris, ou qu'aucun siège ne tient (`surfaceDesEtapes`) tombe à l'instant (`runCascadeImmediate`) : l'acte s'applique
+ *  avant la suite de l'appelant. CRB 038 l.19, l.27 ; LDB 10 l.184 ; MyEdO/game#7770 */
+function ouvrirLeDeDuSoin(get: Get, set: Set, kind: (typeof GENRES_D_ETAPE)[number], label: PlayerText, soin: PendingHeal | PendingSurgery, dOffice = false): void {
   const id = `${kind}-${soin.targetId}`;
   const de = { kind, actorId: soin.targetId, label, spec: { n: 1, sides: 10 }, meta: { soinEnAttente: soin, differeLaSuite: true } } as const;
   const etape = dieStep({ ...de, id: idDansLaSequence(get, id) });
-  if (etape && !get().battle && surfaceDesEtapes(get, [etape]) === 'I') openSequence(get, set, { title: label, purpose: 'sequence', steps: [etape] });
+  if (etape && !get().battle && (dOffice || surfaceDesEtapes(get, [etape]) === 'I')) runCascadeImmediate(get, set, [etape], { title: label, purpose: 'sequence' });
   else pushDie(set, { ...de, id }, revealPurpose('sequence', false));
 }
 
@@ -546,7 +547,7 @@ function administrerLeRemede(get: Get, set: Set, ph: PendingHeal, target: Combat
     verbe: 'administrer', objet: objetTenu(item), a: { id: target.id, nom: nomDe(target) }, ...(traitement.sur > 1 ? { traitement: { n: traitement.n, sur: traitement.sur } } : {}),
   })];
   if (!attend) {
-    if (usageConsommeLObjet(item, objetDuNarratif(st.campaignNarratif, st.catalogue))) {
+    if (usageConsommeLObjet(item, objetDuNarratif(st.campaignNarratif, st.catalogue), st.catalogue)) {
       const usee = userLaFourniture(st, ph.fourniture, log);
       if (usee) set(ecrireLesPorteurs(get(), usee, st.catalogue));
     }
@@ -634,7 +635,7 @@ function jouerLActeDOffice(get: Get, set: Set, patient: Combatant, acte: HealMod
   const lance: PendingHeal = { ...soin, ...jet };
   const sujet: SujetDuCamp = { teste: designeGaranti(IDS_DU_TEST_DE_SOIN[soin.test], soin.test), difficulte: soin.difficulty, ...(estActeDuCorps(acte) ? {} : { precision: { entite: { kind: 'etat', id: acte } } }) };
   journaliser(get, set, [{ sorte: 'jet', camp: campDuJet(soin.healerName, sujet, { ...jet, target: soin.target }), reussi: jet.success }], 'soin', { actorId: soin.healerId });
-  if (!ouvrirLaMaladresseDeSoin(get, set, lance, acte)) appliquerLeSoin(get, set, lance);
+  if (!ouvrirLaMaladresseDeSoin(get, set, lance, acte, true)) appliquerLeSoin(get, set, lance);
   return { soigneur: soin.healerId, sansTest: false };
 }
 

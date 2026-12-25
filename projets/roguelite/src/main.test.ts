@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** Le premier lancement de Grisefosse : le choix des règles avant toute partie écrite, puis « Recommencer ». MyEdO/game#7000 */
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { preferenceDef } from '../../../src/noyau/index';
 import { demarrer } from './main';
 import { charger, CLE_DE_LA_SAUVEGARDE } from './sauvegarde';
@@ -8,6 +8,48 @@ import { charger, CLE_DE_LA_SAUVEGARDE } from './sauvegarde';
 const carton = () => document.querySelector('.carton');
 const regles = () => [...document.querySelectorAll<HTMLElement>('.carton [data-a="reset"][data-k]')].map((b) => [b.dataset.k, b.classList.contains('armee')]);
 const presser = (selecteur: string) => document.querySelector<HTMLElement>(selecteur)!.click();
+
+describe('le premier lancement de Grisefosse, avant que sa partie s’ouvre (MyEdO/game#7810)', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  /** Ouvre la page sans partie gardée ; rend ce que sa première image peinte déclenche. */
+  const ouvrir = () => {
+    localStorage.clear();
+    document.body.innerHTML = '<main id="jeu" data-theme="aventure"></main><div id="toast"></div>';
+    const images: FrameRequestCallback[] = [];
+    vi.stubGlobal('Worker', class {});
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => images.push(f));
+    demarrer();
+    return async () => {
+      images.splice(0).forEach((f) => f(0));
+      await new Promise((suite) => { setTimeout(suite, 0); });
+    };
+  };
+  const hameau = () => document.querySelector('.panorama')!.innerHTML;
+  const compagnie = () => document.querySelectorAll('.socle-compagnie .carte').length;
+
+  it('le carton des règles se montre sur le hameau en ruine, puis la partie s’ouvre derrière lui, au même hameau', async () => {
+    const peindre = ouvrir();
+    expect([regles(), compagnie()]).toEqual([[['4e', false], ['5e', true]], 0]);
+    const avant = hameau();
+    document.querySelector<HTMLElement>('.carton [data-a="reset-ok"]')!.focus();
+    await peindre();
+    expect((document.activeElement as HTMLElement).dataset.a, 'le clavier reste où il était').toBe('reset-ok');
+    expect([regles(), compagnie()]).toEqual([[['4e', false], ['5e', true]], 4]);
+    expect(hameau()).toBe(avant);
+  });
+
+  it('« Commencer » avant la première image ouvre la partie choisie, qu’elle ne remplace pas', async () => {
+    const peindre = ouvrir();
+    presser('.carton [data-a="reset"][data-k="4e"]');
+    presser('.carton [data-a="reset-ok"]');
+    const choisie = document.querySelector('.socle-compagnie')!.innerHTML;
+    await peindre();
+    expect([carton(), compagnie()]).toEqual([null, 4]);
+    expect(document.querySelector('.socle-compagnie')!.innerHTML).toBe(choisie);
+    expect(charger()!.etat.catalogue.composition.coeur).toBe('4e');
+  });
+});
 
 describe('le premier lancement de Grisefosse', () => {
   beforeAll(() => {

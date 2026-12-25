@@ -586,8 +586,9 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.491 ; VDM 09 l.
     expect(c.vortex()[0].vortex?.centre).toMatchObject({ x: 18, y: 10 });
     const marcher = (id: string, ...cases: [number, number][]) => {
       const path = cases.map(([x, y]) => ({ x, y }));
+      const depart = c.lu(id).pos!;
       c.lu(id).pos = path[path.length - 1];
-      applyZoneCrossings(c.banc.getState, c.banc.setState, c.lu(id), path);
+      applyZoneCrossings(c.banc.getState, c.banc.setState, c.lu(id), depart, path);
     };
     return { ...c, marcher };
   }
@@ -693,7 +694,7 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.491 ; VDM 09 l.
     const { centre } = vortex()[0].vortex!;
     expect(centre.x).toBeCloseTo(10 + 2 + rayonDuCorps({}, 2) / 2 + 5);
     /** Longe le vortex d'ouest en est à `ecart` unités de son centre, sans point d'arrêt dedans. */
-    const longer = (id: string, ecart: number) => applyZoneCrossings(banc.getState, banc.setState, lu(id), [-5, 5].map((dx) => ({ x: centre.x + dx, y: centre.y + ecart })));
+    const longer = (id: string, ecart: number) => applyZoneCrossings(banc.getState, banc.setState, lu(id), lu(id).pos!, [-5, 5].map((dx) => ({ x: centre.x + dx, y: centre.y + ecart })));
     // Le nuage a 2 unités de rayon ; un corps monstrueux dépasse celui d'un homme de 0,92 unité.
     for (const id of ['homme', 'geant']) longer(id, 2.95);
     expect([perdu(lu('homme')), perdu(lu('geant'))]).toEqual([0, 0]);

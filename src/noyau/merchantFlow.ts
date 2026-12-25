@@ -8,10 +8,9 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
-  recomputeLoadout,
+  essaiPour,
   contexteDeNaissanceDObjet,
   itemFromTrappingRef,
-  objetDuDestinataire,
   prixDeFicheDeLObjet,
   trappingDuCatalogue,
   objetTenu,
@@ -23,9 +22,9 @@ import {
   retirerLesUnites,
   unitesDeLObjet,
   type TrappingResolver,
-  essaiPour,
   refusDOter,
   partRestante,
+  objetDuDestinataire,
 } from '../engine/items';
 import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -94,6 +93,7 @@ import {
   soloPayer,
   faitsDuMouvement,
   creditBourse,
+  encaisserLePaiement,
   payerUnHerosDeLaCompagnie,
   refusDeBourse,
   refusDesPorteurs,
@@ -137,6 +137,7 @@ import { etapeDeMarchandage, jetDeLOpposant, marchandeurDuGroupe, oppositionDuMa
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
 import { desDuMJMontres, ouvrirLeLot, tirerALaGraine, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { paysDuLieu } from './paysDuLieu';
 import {
   cleDeBillet,
   colonneDeDisponibiliteDuMarchand,
@@ -179,7 +180,7 @@ import type { SelectionDuJeu } from './monde/planDuNiveau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
-import { ecrireLesPorteurs, patchDuTransfert, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
+import { ecrireLesPorteurs, ecrireLExemplaire, exemplairesDuHeros, patchDuTransfert, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import {
   avecLaPosition,
   compagnieDeLaPlace,
@@ -451,7 +452,8 @@ export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalo
   const articleId = m.selectionRabais?.articleId;
   const position = positionDuMarche(s, m.compagnie);
   const facteurAliments = facteurDuPrixDesAliments(s, position);
-  const facteurDuMonde = facteurDuNouveauMonde(s, position.region, cat);
+  const lieu = ouSeTient(s, m.compagnie);
+  const facteurDuMonde = facteurDuNouveauMonde(s, position.region, cat) * (1 + (lieu && 'lieu' in lieu ? paysDuLieu(s, lieu.lieu).prix : 0) / 100);
   const refusAliments = refusDuPrixDesAliments(s, position);
   const contrepartie = contrepartieDeLEtal(s, m);
   return {
@@ -1153,12 +1155,7 @@ function payerLesAchats(get: Get, set: Set): void {
     };
   });
   const receveur = contexte.contrepartie?.receveur;
-  const encaisse = margeDeLEtal(m, total);
-  if (receveur) creditBourse(get, set, receveur.id, encaisse);
-  get().ecrireAuJournal([
-    ...faitsDuMouvement(get(), debits, -1, { libelle: t('mf.achat') }), ...rabais,
-    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: encaisse }, 1, { libelle: t('mf.achat') }) : []),
-  ]);
+  get().ecrireAuJournal([...encaisserLePaiement(get, set, debits, receveur && { id: receveur.id, montant: margeDeLEtal(m, total) }, { libelle: t('mf.achat') }), ...rabais]);
 }
 
 /** Ce que le tenant de l'étal garde de `montant`, le prix d'un article de son stock : le reste paie son fournisseur, à la
@@ -1181,11 +1178,7 @@ function reglerLEcartDeTaille(get: Get, set: Set, m: MerchantState, contexte: Co
       ? payFromGroup(get, set, montant, { motif: 'achat' }, contexte.cotisation)
       : payWithAllocation(get, set, { debits: seul, motif: 'achat' }) ? seul : null;
     if (!debits) return !refuserGeste(get, set, { motif: 'ecartDeTailleImpayable', objet: dataLabel(label), cout: montant });
-    if (receveur) creditBourse(get, set, receveur.id, marge);
-    get().ecrireAuJournal([
-      ...faitsDuMouvement(get(), debits, -1, source),
-      ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: marge }, 1, source) : []),
-    ]);
+    get().ecrireAuJournal(encaisserLePaiement(get, set, debits, receveur && { id: receveur.id, montant: marge }, source));
     return true;
   }
   if (receveur && !payWithAllocation(get, set, { debits: soloPayer(receveur.id, marge), motif: 'achat' })) {
@@ -1651,7 +1644,8 @@ function vendreLeLot(get: Get, set: Set): void {
  *  marchand. */
 export function coutDeReparation(s: EtatDuMarche, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), pour?: Combatant): Money {
   const trapping = ficheDObjetPorte(item, resolveTrapping);
-  return fromBrass(coutDesMateriaux(s, itemRepairCostBrass(item, trapping ? listedBrassOf(trapping, cat) * facteurDePrixDeLObjet(item, cat) : 0, cat, pour)));
+  const fiche = trapping ?? catalogEntryOf(item.trappingId ?? '', cat);
+  return fromBrass(coutDesMateriaux(s, itemRepairCostBrass(item, fiche ? listedBrassOf(fiche, cat) * facteurDePrixDeLObjet(item, cat) : 0, cat, pour)));
 }
 
 /** Refus de réparer `item`, ou de l'ajuster au héros `pour`, aux frais de son porteur `hero` : la raison affichée, ou `null`. Tombe dans
@@ -1661,14 +1655,14 @@ export function refusDeReparation(s: EtatDuMarche, hero: Combatant, item: ItemIn
 }
 
 /** Chaque travail d'un artisan pour un membre de la compagnie de la visite `m` (MyEdO/game#5251 ; MyEdO/game#5214), sous sa
- *  clé `cle` (`cleDuTravail`) : un objet abîmé à réparer, une armure qui va mal à son porteur à lui ajuster (`pour`, `essaiPour`) ; avec ce
+ *  clé `cle` (`cleDuTravail`) : un objet abîmé à réparer, ses engins de siège compris (`exemplairesDuHeros`), une armure qui va mal à son porteur à lui ajuster (`pour`, `essaiPour`) ; avec ce
  *  qui le refuse : une arme réduite à l'état improvisé (`isRepairable`), puis la bourse de son porteur
  *  (`refusDeReparation`). ADE3 22 l.27 */
 export function objetsAReparer(s: Jeu, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): { cle: string; hero: Combatant; item: ItemInstance; pour?: Combatant; refus: RaisonDuRefus | null }[] {
   const contrepartie = contrepartieDeLEtal(s, m);
   const refusDuPrix = (hero: Combatant, item: ItemInstance, pour?: Combatant) =>
     refusDeReparation(s, hero, item, resolveTrapping, cat, pour) ?? refusDeLaContrepartie(contrepartie, coutDeReparation(s, item, resolveTrapping, cat, pour));
-  return effectifDeLaCompagnie(s, m.compagnie).flatMap((hero) => (hero.items ?? []).flatMap((item) => [
+  return effectifDeLaCompagnie(s, m.compagnie).flatMap((hero) => exemplairesDuHeros(s, hero).flatMap((item) => [
     ...(degatsSubis(item) > 0 ? [{ cle: cleDuTravail(item.uid, false), hero, item, refus: isRepairable(item) ? refusDuPrix(hero, item) : { motif: 'irreparable' as const, objet: dataLabel(item.label) } }] : []),
     ...(essaiPour(item, hero, cat) === 'mal' ? [{ cle: cleDuTravail(item.uid, true), hero, item, pour: hero, refus: refusDuPrix(hero, item, hero) }] : []),
   ]));
@@ -1686,17 +1680,11 @@ function reparerLObjet(get: Get, set: Set, cle: IdDeTravail): void {
   const debits = soloPayer(hero.id, cout);
   payWithAllocation(get, set, { debits, motif: 'reparation' });
   const receveur = contrepartieDeLEtal(s, etal)?.receveur;
-  if (receveur) creditBourse(get, set, receveur.id, cout);
-  set((s) => ecrireActeur(s, hero.id, (h) => {
-    const clone: Combatant = structuredClone(h);
-    const it = clone.items?.find((i) => i.uid === item.uid); if (it) remettreEnEtat(it, cat, undefined, pour);
-    recomputeLoadout(clone, cat);
-    return clone;
-  }));
+  set((s) => ecrireLExemplaire(s, hero.id, item.uid, (it) => remettreEnEtat(it, cat, undefined, pour), cat));
   const source = { libelle: t(pour ? 'mf.ajustement' : 'mf.reparation') };
   get().ecrireAuJournal([
-    ...faitsDuMouvement(get(), debits, -1, source), entreeDeFait(hero, pour ? faitDObjet(hero, objetTenu(item), 'ajustee') : faitDObjet(hero, objetTenu(item), 'reparee')),
-    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: cout }, 1, source) : []),
+    ...encaisserLePaiement(get, set, debits, receveur && { id: receveur.id, montant: cout }, source),
+    entreeDeFait(hero, pour ? faitDObjet(hero, objetTenu(item), 'ajustee') : faitDObjet(hero, objetTenu(item), 'reparee')),
   ]);
 }
 

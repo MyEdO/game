@@ -43,6 +43,7 @@ import { severiteDExposition, type Weather } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
 import { meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
 import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
+import { cloreLAventureDesRunes } from './defautsDeRune';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { soignerLesCompagnies } from './medicFlow';
 import { reglerLesGages } from './gages';
@@ -105,6 +106,7 @@ import {
   type ConditionInstance,
   type ContexteDeTest,
   type Difficulty,
+  type ItemInstance,
   type UpkeepDeferTest,
   type TestIds,
 } from '../engine/types';
@@ -128,6 +130,7 @@ import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
+import { rechargerPourLAventure } from '../engine/recharge';
 import { traitCapability } from '../engine/traits/dispatch';
 import { fireWakeTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
@@ -346,11 +349,12 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
     h.castPenalties = h.castPenalties!.filter((p) => !contrecoupEchu(a)(p));
   }
   // CRB 037 l.57-59 ; #6164 c.7652158286. La protection peut elle-même expirer dans le lot.
-  if (h.activeEffects?.some(perilDExposition)) {
+  const volet = h.activeEffects?.find(perilDExposition)?.perilDExposition;
+  if (volet) {
     const { scene, party, battle } = get();
     const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id) || betesALEntretien(get()).some((b) => b.id === h.id);
     const { temps } = meteoDuLieu(get());
-    if (isWeatherWarded(h) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
+    if (isWeatherWarded(h, volet, cat) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
       abri.push(...mettreALAbri(h, cat));
     }
   }
@@ -446,7 +450,15 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
   return lignes;
 }
 
-/** Purge, sur chaque héros placé (`herosPlaces`) et chaque bête possédée, où qu'elle soit, les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
+/** La pièce `it`, ses usages par aventure rendus. */
+const rechargee = (it: ItemInstance): ItemInstance => {
+  const rendue = structuredClone(it);
+  rechargerPourLAventure(rendue);
+  return rendue;
+};
+
+/** Rend leurs usages par aventure aux objets de chaque héros placé (`herosPlaces`) et de chaque bête possédée, où qu'elle soit, à chaque engin possédé
+ *  et aux pièces du navire de campagne (MyEdO/game#7464), mène à terme les défauts de rune (`cloreLAventureDesRunes`), et purge leurs effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
  *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
@@ -461,16 +473,20 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   for (const h of [...herosPlaces(get()), ...betes]) {
     const porte: Applique = [];
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte, cat);
+    for (const it of h.items ?? []) rechargerPourLAventure(it);
     const contrecoups = (h.castPenalties ?? []).filter((p) => p.aventure);
     if (contrecoups.length) h.castPenalties = h.castPenalties!.filter((p) => !p.aventure);
     for (const e of [...fx, ...contrecoups]) expiredLog.push(finDEffet(h, e));
     expiredLog.push(...porte);
   }
-  if (expiredLog.length) {
-    set(touchActors(get()));
-    set((s) => ecrireLePorteur(s, betes.map((b) => b.id), (c) => c));
-    get().ecrireAuJournal(expiredLog);
-  }
+  set(touchActors(get()));
+  set((s) => ecrireLePorteur(s, betes.map((b) => b.id), (c) => c));
+  set((s) => ({
+    possessions: s.possessions.map((p) => (p.nature === 'engin' ? { ...p, exemplaire: rechargee(p.exemplaire) } : p)),
+    ...(s.vessel?.pieces ? { vessel: { ...s.vessel, pieces: s.vessel.pieces.map((p) => ({ ...p, item: rechargee(p.item) })) } } : {}),
+  }));
+  expiredLog.push(...cloreLAventureDesRunes(get, set));
+  if (expiredLog.length) get().ecrireAuJournal(expiredLog);
   return expiredLog;
 }
 
@@ -558,10 +574,19 @@ export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompa
   return nourrisAuSite(s.worldMap, sites, membres, { marcheForcee: heures > baseHoursPerDay(s.worldMap) + 1e-9, bouches }, s.catalogue);
 }
 
-/** Le sac du voyageur `h`, ou le fourrage qui l'a ravitaillé dans une Étape qui résume ses journées. LDB 66 l.20 ; Lustria 83 l.76 */
-const vivresDuVoyageur = (get: Get, h: Combatant, cat: Catalogue): GardeManger => {
+/** Le sac du voyageur `h`, puis celui de qui mange à sa table (`siens`), ou le fourrage qui l'a ravitaillé dans une Étape
+ *  qui résume ses journées. LDB 66 l.20 ; Lustria 83 l.76 ; MyEdO/game#7827 */
+const vivresDuVoyageur = (get: Get, h: Combatant, siens: readonly Combatant[], cat: Catalogue): GardeManger => {
   const fourrage = etapeResumeePour(get(), h.id)?.ravitailles[h.id];
-  return fourrage ? fourrageDeLEtape(h, fourrage, cat) : rationsDuSac(h, cat);
+  if (fourrage) return fourrageDeLEtape(h, fourrage, cat);
+  const sacs = [h, ...siens.filter((c) => c !== h)].map((c) => rationsDuSac(c, cat));
+  return (besoin, a) => {
+    for (const sac of sacs) {
+      const repas = sac(besoin, a);
+      if (repas !== null) return repas;
+    }
+    return null;
+  };
 };
 
 /** Le temps que subit en route le voyageur `heroId` (`tempsSubiPar`), aucun hors d'un trajet. EDOC 08 l.82 ; Lustria 83 l.56 */
@@ -1022,6 +1047,7 @@ export function runDailyUpkeep(
         attabler(h, !assure(h));
       }
       for (const heros of membresNonLoges(reserveDuJour, idsAuMonde)) if (!absent(heros)) attabler(vivant(heros), !assure(heros));
+      const tableDe = (h: Combatant) => [...tables.values()].find(({ membres }) => membres.includes(h))?.membres ?? [];
       // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324
       const nourris = new Map([...tables].flatMap(([compagnie, { membres, bouches }]) => [...nourrisDuJour(etat, compagnie, membres, d - 1, bouches)]));
       for (const porteur of new Set(nourris.values())) {
@@ -1032,7 +1058,7 @@ export function runDailyUpkeep(
         if (absent(h)) continue;
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) || assure(h) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, cat),
+          gardeManger: nourris.has(h.id) || assure(h) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, tableDe(h), cat),
           hasWater,
           soigne: soigne(h, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
@@ -1055,7 +1081,7 @@ export function runDailyUpkeep(
           for (const c of contagionsDesCouchages(service!.nuit, prise, h, dayIndex(debut), cat)) contagion(c);
         }
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) || (!lieu && assure(h)) ? vivresDuGroupe : vivresDuVoyageur(get, h, cat), hasWater: eauDuPays || (!lieu && assure(h)), soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
+          gardeManger: nourris.has(h.id) || (!lieu && assure(h)) ? vivresDuGroupe : vivresDuVoyageur(get, h, tableDe(h), cat), hasWater: eauDuPays || (!lieu && assure(h)), soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
         }, d, gameTime, defer, cat, perdre);
         entretienDesPlaies(h, d, defer);

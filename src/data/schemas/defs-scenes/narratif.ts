@@ -29,6 +29,7 @@ import { REGISTRES_NARRATIFS } from './registres-narratifs';
 import { exclusiviteAdapteDe, refuserSansProvenance } from '../grammaire/document';
 import { fautesDeSites, sitesDuNarratif } from './refs-narratives';
 import type { FormeDEtatKind } from './formes-d-etat';
+import { origineSchema } from './origine';
 
 export const CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE = ['variants', 'qualitesAuChoix', 'preparation', 'preparations'] as const;
 
@@ -217,10 +218,11 @@ const formeNarratif = nommerChamps(z.strictObject({
   documents: listeCle(documentNarratifSchema, 'id'),
   etats: listeCle(etatNarratifSchema, 'id'),
   ambitions: listeCle(ambitionSchema, 'id'),
+  origines: listeCle(origineSchema, 'id'),
   clotures: listeCle(clotureSchema, 'id'),
   ouverture: ouvertureSchema.optional(),
   ecartes: listeCle(ecartSchema, 'entree').optional(),
-}), { affaires: { label: "affaires" }, indices: { label: "indices" }, presetsPnj: { label: "PNJ précomposés" }, objets: { label: "objets" , texte: { regime: "atelier",usage: "objets embarqués au profil fixe"} }, documents: { label: "documents" }, etats: { label: "états de campagne" }, ambitions: { label: "Ambitions" }, clotures: { label: "fins de la campagne" }, ouverture: { label: "ouverture" }, ecartes: { label: "écarts" } });
+}), { affaires: { label: "affaires" }, indices: { label: "indices" }, presetsPnj: { label: "PNJ précomposés" }, objets: { label: "objets" , texte: { regime: "atelier",usage: "objets embarqués au profil fixe"} }, documents: { label: "documents" }, etats: { label: "états de campagne" }, ambitions: { label: "Ambitions" }, origines: { label: "origines" }, clotures: { label: "fins de la campagne" }, ouverture: { label: "ouverture" }, ecartes: { label: "écarts" } });
 
 export const metaNarratif = metaDesChamps(formeNarratif, { exigees: true });
 
@@ -251,6 +253,7 @@ export type Affaire = z.infer<typeof affaireSchema>;
 export type PresetPnj = z.infer<typeof presetPnjSchema>;
 export type EtatNarratif = z.infer<typeof etatNarratifSchema>;
 export type Ambition = z.infer<typeof ambitionSchema>;
+export type Origine = z.infer<typeof origineSchema>;
 /** Entrée de fiche de dossier de chapitre écartée par l'adaptation, avec son motif (#2290). */
 export type EcartDeFiche = z.infer<typeof ecartSchema>;
 export type OuvertureBlock = z.infer<typeof ouvertureSchema>;

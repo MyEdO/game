@@ -40,6 +40,7 @@ import {
   tour,
 } from '../bancDeLaGarde.testkit';
 import { A, D, E, jouerLesOps, ordonnerAuSiege, poserSous } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 
 sousLesFactionsDeTest();
 
@@ -89,22 +90,28 @@ describe('les chefs de poste (MyEdO/game#7672)', () => {
     }
   });
 
-  it('un lieu perdu perd son chef, le capitaine chassé redevient un homme du refuge ; un homme du rang prend le poste au bout d’une semaine, et la partie le dit', () => {
-    const o = partie({ [A]: garnison(10), [D]: garnison(11) }, { sous: deJours(1), chefs: { [A]: KURT, [D]: { garnison: { id: OFFICIER, nom: 'Otto' } } } });
-    try {
-      const l = poserSous(o, 'Ligue', noms(30, 'l'), D, LIGUE, undefined);
-      tour(o, l);
-      expect(chefEn(o, D)).toEqual({ id: OFFICIER, vacantDepuis: expect.any(Number) });
-      expect(faits(o, 'poste-vacant')).toMatchObject([{ lieu: { id: D }, poste: 'garnison', chef: 'Otto' }]);
-      expect(chefEn(o, A), 'celui du refuge garde sa place').toMatchObject(KURT.garnison);
-      const morts = faits(o, 'pertes').filter((f) => f.compagnie.id !== l).reduce((n, f) => n + f.hommes, 0);
-      expect(auLieu(o, A)).toBeGreaterThanOrEqual(21 - morts);
-      const r = rouverte(o);
-      expect(r.partie.etat().postesDesLieux, 'chefs et morts à remplacer se rouvrent').toEqual(o.partie.etat().postesDesLieux);
-      r.partie.fermer();
-    } finally {
-      o.partie.fermer();
+  it('un lieu perdu perd son chef, mort ou parti, le capitaine chassé redevient un homme du refuge ; un homme du rang prend le poste au bout d’une semaine, et la partie le dit', () => {
+    const sorts = new Set<boolean>();
+    for (let graine = 1; graine <= 12 && sorts.size < 2; graine++) {
+      const o = partie({ [A]: garnison(10), [D]: garnison(11) }, { graine, sous: deJours(1), chefs: { [A]: KURT, [D]: { garnison: { id: OFFICIER, nom: 'Otto' } } } });
+      try {
+        const l = poserSous(o, 'Ligue', noms(30, 'l'), D, LIGUE, undefined);
+        tour(o, l);
+        const mort = faits(o, 'mort').some((f) => f.heros.nom === 'Otto');
+        sorts.add(mort);
+        expect(chefEn(o, D)).toEqual({ id: OFFICIER, vacantDepuis: expect.any(Number), ...(mort ? { mort } : { vie: expect.any(Object) }) });
+        expect(faits(o, 'poste-vacant')).toMatchObject([{ lieu: { id: D }, poste: 'garnison', chef: 'Otto' }]);
+        expect(chefEn(o, A), 'celui du refuge garde sa place').toMatchObject(KURT.garnison);
+        const morts = faits(o, 'pertes').filter((f) => f.compagnie.id !== l).reduce((n, f) => n + f.hommes, 0);
+        expect(auLieu(o, A)).toBeGreaterThanOrEqual(21 - morts);
+        const r = rouverte(o);
+        expect(r.partie.etat().postesDesLieux, 'chefs et morts à remplacer se rouvrent').toEqual(o.partie.etat().postesDesLieux);
+        r.partie.fermer();
+      } finally {
+        o.partie.fermer();
+      }
     }
+    expect(sorts, 'le capitaine meurt dans une partie, s’échappe dans une autre').toEqual(new Set([true, false]));
   });
 
   it('un héros prend la place d’un chef perdu, commande ses hommes sans tenir le lieu, puis la quitte ; un homme du rang la prend une semaine après', () => {
@@ -290,10 +297,10 @@ describe('des troupes qui s’aguerrissent (MyEdO/game#7709)', () => {
 });
 
 describe('le duel contre le chef adverse (ADE II 08 l.225)', () => {
-  it('le groupe y affronte le chef ; vaincu, il tombe avec la bataille et son poste est vacant', () => {
+  it.each([[OFFICIER, [], 95], ['kazgar-rognisson' as typeof SOLDAT, ['rune-de-decoupe', 'rune-de-tranchant'], 99]] as const)('le groupe y affronte le chef %s ; vaincu, il tombe avec la bataille, son poste est vacant, et il garde son arme, runes comprises', (chef, runes, valeur) => {
     let vu = false;
     for (let graine = 1; graine <= 40 && !vu; graine++) {
-      const posee = partie({ [A]: garnison(20) }, { graine, chefs: { [A]: KURT }, party: [heros('meneur', 95, ['epee-batarde']), heros('second', 95, ['epee-batarde'])] });
+      const posee = partie({ [A]: garnison(20) }, { graine, chefs: { [A]: { garnison: { id: chef, nom: 'Kurt' } } }, party: [heros('meneur', valeur, ['epee-batarde']), heros('second', valeur, ['epee-batarde'])] });
       const groupe = groupeDe(posee);
       const l = poserSous(posee, 'Ligue', noms(14, 'l'), A, LIGUE, undefined);
       jouerLesOps(posee, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
@@ -302,12 +309,14 @@ describe('le duel contre le chef adverse (ADE II 08 l.225)', () => {
       const o = rouvrirLaSauvegarde(save, RESUMEES, () => {}, 0, { cadence: 'auto', desFixes: false });
       try {
         const s = () => o.partie.etat();
-        const recus = [auSiege(o, 'ouvrirLeLieu'), ...[groupe, l].map((id) => auSiege(o, 'ordonner', [id, { verbe: 'tenir' }])), auSiege(o, 'resoudreLeTour')];
+        const recus = [auSiege(o, 'ouvrirLeLieu'), ...[groupe, l].map((id) => auSiege(o, 'ordonner', [id, { verbe: 'tenir' }])), resoudreAuSiege(o)];
         jouerLesGestesAttendus(o, recus, {}, () => null);
         expect(Object.keys(s().massBattle!.sceneEncounters!)).toContain('duel');
         expect(s().scene!.encounters.map((e) => e.members?.length), 'la troupe, puis le chef').toEqual([2, 1]);
         if (!s().massBattle!.situation.includes('duel')) continue;
         let general = false;
+        const sac = () => s().party.flatMap((h) => h.items ?? []).map((i) => i.trappingId);
+        const avant = sac();
         jouerLesGestesAttendus(o, [], {
           choisir: (f, e) => {
             const mb = e.massBattle;
@@ -315,14 +324,16 @@ describe('le duel contre le chef adverse (ADE II 08 l.225)', () => {
             return { type: 'fenetreChoisir', args: ['batailleDeMasse', 'scene', 'duel'] } as never;
           },
         }, (e) => {
-          if (e.battle) expect(e.battle.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.creatureId)).toEqual([OFFICIER]);
+          const adverses = e.battle?.combatants.filter((c) => c.kind === 'ennemi') ?? [];
+          if (e.battle) expect(adverses.map((c) => [c.creatureId, c.weapons[0]?.qualities?.map((q) => q.id).filter((q) => q.startsWith('rune-'))])).toEqual([[chef, runes]]);
           general ||= !!e.massBattle?.generalAbattu;
           return null;
         });
         if (!general) continue;
         vu = true;
-        expect(chefEn(o, A)).toEqual({ id: OFFICIER, vacantDepuis: expect.any(Number), mort: true });
+        expect(chefEn(o, A)).toEqual({ id: chef, vacantDepuis: expect.any(Number), mort: true });
         expect(faits(o, 'poste-vacant')).toMatchObject([{ lieu: { id: A }, chef: 'Kurt' }]);
+        expect([sac(), s().objetsAuSol], 'rien ne se prend sur lui').toEqual([avant, {}]);
       } finally {
         o.partie.fermer();
       }

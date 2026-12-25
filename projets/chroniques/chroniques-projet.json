@@ -12,6 +12,7 @@
   "objets": [],
   "etats": [],
   "ambitions": [],
+  "origines": [],
   "clotures": [],
   "documents": []
  },
@@ -34716,7 +34717,7 @@
      "id": "decor-23",
      "kind": "prop",
      "decor": {
-      "id": "enclume"
+      "id": "enclume-du-destin"
      },
      "pos": {
       "x": 19,
@@ -93088,7 +93089,63 @@
       "id": "forgeron",
       "kind": {
        "id": "forgeron"
-      }
+      },
+      "offres": [
+       {
+        "id": "maitre-des-runes",
+        "label": "Suivre les leçons du maître des runes",
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "interlude"
+          },
+          {
+           "kind": "species",
+           "id": "nains"
+          },
+          {
+           "kind": "skill",
+           "id": "forgeage-de-runes",
+           "advances": 1
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Le maître n’enseigne qu’aux nains qui forgent déjà les runes."
+        },
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+           {
+            "op": "modificateurDActivite",
+            "activites": [
+             "learn",
+             "learn-5e"
+            ],
+            "pctDuTuteur": -100,
+            "talents": [
+             "magie-des-runes",
+             "magie-des-runes-maitresses"
+            ],
+            "groupe": true
+           },
+           {
+            "op": "modificateurDActivite",
+            "activites": [
+             "graver-une-rune"
+            ],
+            "atelierOffert": true,
+            "groupe": true
+           }
+          ]
+         }
+        }
+       }
+      ]
      },
      {
       "id": "poste-du-guet",
@@ -93127,7 +93184,8 @@
     },
     "chefs": {
      "garnison": {
-      "id": "nain"
+      "id": "kazgar-rognisson",
+      "nom": "Gardien de la porte de Karak Ziflin"
      },
      "milice": {
       "id": "nain"
@@ -93167,7 +93225,63 @@
       "id": "forgeron",
       "kind": {
        "id": "forgeron"
-      }
+      },
+      "offres": [
+       {
+        "id": "maitre-des-runes",
+        "label": "Suivre les leçons de Grimhold Pierre-de-foudre, maître des runes",
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "interlude"
+          },
+          {
+           "kind": "species",
+           "id": "nains"
+          },
+          {
+           "kind": "skill",
+           "id": "forgeage-de-runes",
+           "advances": 1
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Le maître n’enseigne qu’aux nains qui forgent déjà les runes."
+        },
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+           {
+            "op": "modificateurDActivite",
+            "activites": [
+             "learn",
+             "learn-5e"
+            ],
+            "pctDuTuteur": -100,
+            "talents": [
+             "magie-des-runes",
+             "magie-des-runes-maitresses"
+            ],
+            "groupe": true
+           },
+           {
+            "op": "modificateurDActivite",
+            "activites": [
+             "graver-une-rune"
+            ],
+            "atelierOffert": true,
+            "groupe": true
+           }
+          ]
+         }
+        }
+       }
+      ]
      },
      {
       "id": "poste-du-guet",
@@ -93206,7 +93320,8 @@
     },
     "chefs": {
      "garnison": {
-      "id": "nain"
+      "id": "kazgar-rognisson",
+      "nom": "Gardien de la porte de Karak Azgaraz"
      },
      "milice": {
       "id": "nain"

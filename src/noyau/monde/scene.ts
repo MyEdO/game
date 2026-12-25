@@ -54,8 +54,9 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import type { Dir8 } from '../../geometry/dir8';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import type { Calage } from '../../data/schemas/props.types';
+import type { IdDEtablissement } from '../../lib/idDeLieu';
 import { pointDeCase, type Pt } from './path';
-import { estAbsent, terrainHorsGrille, terrainWalkable } from './terrain';
+import { estAbsent, terrainHorsGrille, terrainSolide, terrainWalkable } from './terrain';
 import { entityBlockedAt } from './sceneRules';
 import { gradeBetween, STEP_MAX_M } from './relief';
 import type { Grade } from '../../data/schemas/materials.types';
@@ -192,6 +193,9 @@ export interface SceneEntity {
    *  capacités (dialogue, marchand, jeu de taverne) vivent sur l'instance et se dérivent sans lui.
    *  Lu par le dériveur UNIQUE `actionsDe` (`noyau/monde/usable.ts`) et par personne d'autre. */
   usable?: { assise?: true; actions?: ActionAuthoree[] };
+  /** L'établissement du lieu que l'entité tient ou affiche (`PlaceService.id`) : sa porte quand il a une scène, ce qu'on y
+   *  fait sinon (`consulter`). MyEdO/game#7827 */
+  etablissement?: { id: IdDEtablissement };
   /** RÔLE combat optionnel (au même titre que dialogue/marchand) : présent = ce personnage peut être
    *  enrôlé dans une rencontre (cf. EncounterMember). Porte les choix d'auteur qui DÉCRIVENT la
    *  personne au combat — son profil (corps/statblock) et son apparence vivent déjà sur l'entité. */
@@ -656,6 +660,14 @@ export function solPraticable(scene: SceneDuVolume, x: number, y: number, z = 0,
   // vitesse dans l'eau ») ; absent (exploration/décor) → walkabilité de terrain nue, byte-identique.
   const t = tileAt(scene, x, y, z, cat);
   return terrainWalkable(t, cat) || (swim !== undefined && swim.has(t));
+}
+
+/** La case (x,y,z), dans la zone jouable, est-elle pleine de matière immobile : un terrain `solide` ou le corps d'une entité
+ *  (`entityBlockedAt`) sur un sol marchable. DPG 34 l.255 */
+export function obstacleSolide(scene: SceneDuVolume & Pick<Scene, 'zoneJouable'>, x: number, y: number, z: number, cat: Catalogue): boolean {
+  if (!dansLaZoneJouable(scene, x, y)) return false;
+  const t = tileAt(scene, x, y, z, cat);
+  return terrainSolide(t, cat) || (terrainWalkable(t, cat) && entityBlockedAt(scene, x, y, z, cat));
 }
 
 /** Extrémités A,B (coins de GRILLE, ±0.5) de l'arête d'un segment — l'aiguillage UNIQUE N/E/`\`/`/`
