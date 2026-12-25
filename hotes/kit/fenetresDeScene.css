@@ -43,7 +43,7 @@
   [data-theme-du-kit] .en-scene .ruban { border-radius: 0; }
   [data-theme-du-kit] .en-scene .cadre > .ruban { left: 0; right: auto; top: 5px; transform: none; padding: 14px 24px 0; background: none; box-shadow: none; font: 500 28px/32px "Grenze Gotisch", serif !important; letter-spacing: normal; color: var(--encre-vive); text-shadow: none; }
   [data-theme-du-kit] .en-scene .cadre:has(> .ruban):not(#rail, #jet, #maison, #dortoir) > .fond { padding-top: 56px; }
-  [data-theme-du-kit] .en-scene :is(#maison, #dortoir) > .ruban { display: none; }
+  [data-theme-du-kit] .en-scene :is(#maison, #dortoir, #partie) > .ruban { display: none; }
   [data-theme-du-kit] .en-scene #jet > .ruban { top: -50px; padding: 0; font-size: 36px !important; line-height: 42px !important; text-shadow: 0 1px 10px #000c; }
   [data-theme-du-kit] .en-scene :is(.etiquette, .etiquette.or, .etiquette.cire, .etiquette.fer) { border-radius: 0; }
   [data-theme-du-kit] .en-scene .ligne-de-liste.choisie { border-radius: 0; background: var(--accent); box-shadow: none; }
@@ -64,6 +64,10 @@
     [data-theme-du-kit] .en-scene .preparer-le-depart :is(.preparatif, .poste-de-la-route, .candidat, .vers) .sous-titre { font-weight: 400 !important; font-size: 14px !important; color: var(--encre-pale) !important; }
     [data-theme-du-kit] .en-scene .preparer-le-depart .vers { margin-bottom: 14px; }
     [data-theme-du-kit] .en-scene .preparer-le-depart .postes { gap: 12px; }
+    /* ce que les étals d'ici n'ont pas : une ligne basse, sans dessin ni compte */
+    [data-theme-du-kit] .en-scene .preparatif:has(.achat > :disabled) { grid-template-columns: minmax(0, 1fr) auto; padding: 3px 2px 3px 50px; border: 0; opacity: .6; }
+    [data-theme-du-kit] .en-scene .preparatif:has(.achat > :disabled) > :is([data-primitive="medaillon"], .compte), [data-theme-du-kit] .en-scene .preparatif:has(.achat > :disabled) .sous-titre { display: none; }
+    [data-theme-du-kit] .en-scene .preparatif .achat > :disabled { min-height: 0; height: auto; padding: 0; background: none; box-shadow: none; border: 0; }
     /* le journal : ses fils à gauche, le récit de celui qui est choisi à droite, sans feuille */
     [data-theme-du-kit] .en-scene :is(#rail, #affaire) { background: none; box-shadow: none; }
     [data-theme-du-kit] .en-scene :is(#rail, #affaire)::before { display: none; }

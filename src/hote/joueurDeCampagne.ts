@@ -29,6 +29,7 @@ import {
   type Combatant,
   type Jeu,
 } from '../noyau/index';
+import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PanneauDeLHote } from './elements';
 import { jouerLAppel } from './geste';
@@ -78,6 +79,14 @@ function decisionEnRoute(s: Jeu): boolean {
     : s.pendingTest && s.pendingTest.roll !== null ? [s.pendingTest.success] : [];
   if (verdicts.length) return verdicts.some((v) => !v) && offre(NOM_DE_VERBE.jetRelancer);
   return etape.jet !== 'test' && !etape.de && !LUES_EN_CHEMIN.has(etape.kind) && (interaction === 'choix' || interaction === 'quantite' || interaction === 'affichage');
+}
+
+/** La fenêtre qui tient la main dans un lieu ne demande-t-elle rien au joueur : des dés nus, ou ce qu'on vient de lui
+ *  remettre, que son sac reçoit ? PUR. MyEdO/game#7827 */
+function sansDecisionDansUnLieu(s: Jeu): boolean {
+  const f = fenetreDuJeu(s);
+  if (s.battle) return false;
+  return f?.cle === 'butin' || (f?.cle === 'cascade' && (f.etape ? !!f.etape.de : garanti(s.pendingCascade, 'pendingCascade', 'cascade au bilan').participants.every((p) => p.de)));
 }
 
 /** Le groupe à la table `o` : le nom du lieu où il se tient (`ici`, absent en route), et la compagnie qui l'emploie. */
@@ -207,11 +216,12 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
       });
       return { panneau, journal: lignesSuivantes(t, resultats.flatMap((r) => r.journal)), resultats };
     },
-    /** Joue ce que la route du groupe demande sans décision du joueur (`decisionEnRoute`) : ses dés du monde, ses Tests, leur
-     *  clôture ; un coup vide hors de la route. MyEdO/game#7827 */
-    enRoute(panneau: PanneauDeLHote): CoupJoue {
+    /** Joue ce qui se présente sans décision du joueur : sur la route, ses dés du monde, ses Tests, leur clôture
+     *  (`decisionEnRoute`) ; dans un lieu, les dés nus et les objets
+     *  remis (`sansDecisionDansUnLieu`). MyEdO/game#7827 */
+    sansDecision(panneau: PanneauDeLHote): CoupJoue {
       const resultats: CoupJoue['resultats'] = [];
-      jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); } }, (s) => (lieuDuGroupe(s) || decisionEnRoute(s) ? true : null));
+      jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); } }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s) : decisionEnRoute(s)) ? true : null));
       return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
     },
     /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde

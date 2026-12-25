@@ -106,9 +106,9 @@ Je ne lui ai pas dit que lorsque la bête avait suffisamment massacré, l'humain
 
 Je soupçonne qu'il le savait déjà.
 
-**70**
 
-*Je dirai ceci : je n'ai rien détecté avec ma Vision dans la cave du seigneur Steirlich-Olm aucune trace des Vents, comme s'ils avaient été n. Rien : scellés par magie. Je sais que vous avez essayé de prudemment faire part de vos soupçons auprès des autorités de Wheburg, mais en l'absence d'u pour confirmer vos dires, il était imposs n noble prend ible de vous re au sérieux. Vous souvenez-vous de quoi que ce soit ? Je ne pense pas que vous ayez été sobre jusqu'à notre départ pour Altdorf.*
+
+*Je dirai ceci : je n'ai rien détecté avec ma Vision dans la cave du seigneur Steirlich-Olmn. Rien : aucune trace des Vents, comme s'ils avaient été scellés par magie. Je sais que vous avez essayé de prudemment faire part de vos soupçons auprès des autorités de Wheburg, mais en l'absence d'un noble pour confirmer vos dires, il était impossible de vous prendre au sérieux. Vous souvenez-vous de quoi que ce soit ? Je ne pense pas que vous ayez été sobre jusqu'à notre départ pour Altdorf.*
 
 #### CULTISTE DE LA LUNE IMPRÉVISIBLE
 
@@ -146,7 +146,24 @@ Je soupçonne qu'il le savait déjà.
 
 <span id="page-73-0" data-folio="71"></span>
 <span id="page-74-0" data-folio="72"></span>
+Après ma convalescence à Wheburg, je suis revenu à Altdorf, enfin prêt à terminer le livre de la Société zoologique impériale, mais une sollicitation venue de l'étranger a totalement changé mes plans. Le chancelier von Festschrift, de l'université d'Altdorf, avait reçu une surprenante invitation ouverte de Tilée, adressée au « Département de bestiarologie et aux dignitaires du Zoo Impérial » et portait sur une découverte extraordinaire exhibée au Grand Colisée. Bien que le Chancelier fût particulièrement suspicieux de voir ce genre de chose arriver de Tilée, cela s'avérait suffisamment intrigant pour que Warnicke me demandât si j'étais paré pour un « troisième voyage, après tout, jamais deux sans trois ! »
+
+Tous mes compagnons, sauf un, furent volontaires pour se rendre en Tilée. Erich était particulièrement enthousiaste, dans la mesure où il parlait couramment le tiléen ; Jorunn, en revanche, se montrait hésitante. Je sais que son état la préoccupait, mais je n'en savais pas beaucoup plus. Comme beaucoup de nains, elle n'était guère encline à évoquer ses problèmes personnels. Je savais seulement qu'elle souffrait de douleurs articulaires et d'un problème de caillot sanguin inhabituel, rendant les blessures particulièrement dangereuses. J'ai souligné qu'elle pourrait apprendre quelque chose d'utile dans le Sud, qui devait abriter des savoirs inconnus de l'Empire. Je l'ai également amadouée un peu en expliquant que cela améliorerait mon livre, essayant depuis longtemps déjà de l'inciter à écrire un chapitre en s'appuyant sur ses vastes connaissances d'apothicaire. Cette fois-ci, elle ne tourna pas ma suggestion en dérision, mais me fixa d'un regard particulièrement intense. « Si je vous promets d'écrire ce chapitre, Theodosius Schreiber, me jurez-vous de ramener ma dépouille chez moi à Karak Ziflin, si je venais à périr ? »
+
+Mieux vaut toujours se montrer méfiant quand un nain évoque un serment. Je lui ai toutefois répondu qu'elle vivrait au moins un siècle de plus que moi, mais qu'elle avait ma promesse et, ainsi, elle accepta de faire le voyage. Nous partîmes pour le sud quelques jours plus tard.
 <span id="page-75-0" data-folio="73"></span>
+## **LA TROISIÈME EXPÉDITION**
+
+- Grand taurus – 74
+- Trégara – 76
+- Macareux à bec tranchant – 77
+- Créatures fantastiques des Terres du Sud – 78
+- Chat sauvage – 82
+- Il Potente Granchio – 84
+- Sirène – 86
+- Wyrm des mers – 88
+- Dragon barbelé – 90
+- Le dernier incident : Moindres maux – 92
 
 
 <span id="page-76-0" data-folio="74"></span>

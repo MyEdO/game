@@ -172,6 +172,15 @@ Taille (Petite)
 
 **Compétences :** Langue (Magick) 95
 
+#### BIBLIO-DISQUE DE TZEENTCH
+
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 1 | 30 | –  | 45 | 45 | 40 | 30 | –   | 10  | 15 | 5   | 26 |
+
+**Traits :** Arme (Morsure) +8, Armure 1 (5), Corruption (Modérée), Démoniaque 8+, Immunité Psychologique, Instable, Perturbant, Peur 1, Taille (Grande), Vol 60
+
+**Possessions :** Des grimoires et des parchemins de toutes sortes s'empilent sur le Disque. Si un Personnage obtient l'un des textes qu'il transporte, effectuez un lancer sur le **Tableau de Grimoire aléatoire** de la page 166.
 
 <span id="page-217-0" data-folio="214"></span># **Les Scribes Bleus en tant qu'adversaires**
 
@@ -226,7 +235,6 @@ Cette année, les Illuminations au Carnaval de Middenheim vont être les plus be
 
 L'umbramancienne Olorea a soif de connaissances. Après des années de recherche, elle a eu vent des Scribes Bleus grâce à une copie dérobée du *Liber Malefic*. À présent, elle compte créer un nouveau rituel pour attirer leur attention et voler autant de livres et de parchemins que possible sur leur disque. Elle a alors besoin de personnes assez naïves pour rassembler les composants du rituel et distraire les Scribes Bleus au moment où ils apparaîtront.
 
-
 # **MÒNA MIMN**
 
 <span id="page-218-0" data-folio="215"></span>**Motivation :** Faire subir aux autres sa souffrance.
@@ -256,7 +264,6 @@ Mòna pense que les autres méritent de comprendre ce qu'est devenue son existen
 Le travail de Mòna a déjà commencé. Même si de nombreux milles marécageux séparent sa tour et les mégalithes des villages de Weidemarkt et de Schattenlas, leurs habitants ont dû mettre des huttes au sec. Les anciens grommellent que la bruine est plus abondante et plus grise, que l'humidité s'infiltre dans leurs os douloureux, ce qui n'est pas naturel selon eux.
 
 Avoir un but a ranimé la vie qui sommeillait en Mòna depuis longtemps. Elle a fabriqué encore plus de pierre des hardes et extrait plusieurs bêtes des marais du bourbier. Silencieusement immergées dans le sol, trois d'entre elles protègent les mégalithes, deux autres sa tour, tandis que la dernière l'accompagne. Elle voyage beaucoup à la recherche de restes de pierres gardiennes, qu'il s'agisse de menhirs tout entiers ou de simples fragments. Ceux-ci sont plus faciles à trouver et elle les enterre le long des frontières de son marais grandissant pour y diriger les énergies magiques des mégalithes. Elle a besoin d'autres pierres gardiennes afin d'accumuler davantage de pouvoir. En trouver une intacte, avec des glyphes lisibles, lui permettrait d'ériger la sienne. Peut-être que ce dont elle a besoin n'est qu'un dessin de ceux-ci ? La bibliothèque d'un sorcier pourrait refermer un tel savoir, mais comment en obtenir l'accès ? Elle ne veut pas commencer à fréquenter des démons, à moins qu'il n'y ait pas d'autre solution. Avec des intermédiaires volontaires et compétents, peut-être ?
-
 
 <span id="page-219-0" data-folio="216"></span># **Rencontrer Mòna**
 
@@ -292,7 +299,6 @@ Mòna est obstinée, mais les Personnages peuvent devenir sa béquille émotionn
 **Sorts d'Arcane :** Effrayant, Enchevêtrement, Protection, Souffle
 
 **Magie du marais de Mòna :** Bourbier d'abattement, Brume mystique, De la boue jusqu'au bout !, Empreint de bruine, Tourner en rond, Une piqûre de moustiques
-
 
 <span id="page-220-0" data-folio="217"></span>### **Mauvais œil**
 
@@ -364,7 +370,6 @@ Vous invoquez un important nuage tourbillonnant de moustiques pour harceler vos 
 
 Vous maudissez votre cible qui devient confuse et perd tout sens de l'orientation. Pour que ce Sort puisse fonctionner, la cible ne doit pas avoir conscience qu'il a été lancé. Si c'est le cas, pendant la Durée du Sort, la cible subit un malus de −3 DR à tous ses Tests d'Orientation effectués tant qu'elle se trouve dans l'enceinte d'un marais.
 
-
 # **LA VENTE AUX ENCHÈRES**
 
 <span id="page-221-0" data-folio="218"></span>Il y a cent cinquante ans, quatre enfants des rues issus du quartier des quais de Weissenberg ont été identifiés comme possédant des talents magiques exceptionnels. Des magisters de six collèges se sont disputés à leur sujet pour savoir lequel les prendrait comme apprentis. Il a fallu que le Patriarche suprême règle la question et les enfants furent placés en apprentissage au sein des Ordres de la Vie, des Ombres, des Cieux et de la Bête.
@@ -409,7 +414,6 @@ Cette nouvelle couleur de magie, créée par les Quatre de Weissenberg, permet �
 
 La peau de l'un des lanceurs devient rugueuse et dure, et il reçoit un bonus de +20 en Endurance.
 
-
 # **L'APPRENTIE**
 
 <span id="page-222-0" data-folio="219"></span>Depuis qu'elle est née, tout le monde à Camberheim savait que Hanna était différente. Les habitants disaient qu'elle avait été bénie par Rhya, notamment avec sa capacité à parler aux animaux. Devenue l'apprentie de l'herboriste local, elle développa ses compétences jusqu'à égaler celles de son mentor dès l'âge de neuf ans.
@@ -439,7 +443,6 @@ Pister le nécromancien dans son antre est facile. Il a élu domicile dans une p
 #### **De retour au village**
 
 Si Hanna est sauvée, elle demande à rentrer chez elle pour dire au revoir à ceux qu'elle aime. Les villageois sont très attristés et supplient les Personnages de partir sans elle. Si les Personnages sont blessés, Ivan et d'autres personnes peuvent les soigner. Les Personnages pourront alors se rendre compte qu'emmener Hanna aura un impact terrible sur la population locale.
-
 
 # INDEX
 
@@ -511,7 +514,6 @@ Si Hanna est sauvée, elle demande à rentrer chez elle pour dire au revoir à c
 | Brassage (catastrophes)<br>Brassage (tests de)   | 161<br>160 | Crevasse                                       | 63         | Êtres du dessous<br>Éveil du bois                                     | 88<br>146  |
 | Brassage                                         | 160        | Cri de guerre du Druide                        | 87         | Exemples de grimoires                                                 | 165        |
 |                                                  |            |                                                |            |                                                                       |            |
-
 
 | F                                                |            | Invoquer un démon                                       | 31        | Motivations                                   | 210, 212   |
 |--------------------------------------------------|------------|---------------------------------------------------------|-----------|-----------------------------------------------|------------|
@@ -587,7 +589,6 @@ Si Hanna est sauvée, elle demande à rentrer chez elle pour dire au revoir à c
 | Invasion, L'                                     | 12         | Mort rapide                                             | 124       | Prédateur sanglant, Le                        | 32, 176    |
 |                                                  |            |                                                         |           |                                               |            |
 
-
 <span id="page-225-0" data-folio="222"></span>| Prédiction prodigieuse                    | 100     | Shyish à découvert                      | 125      | U                               |     |
 |-------------------------------------------|---------|-----------------------------------------|----------|---------------------------------|-----|
 | Premier Signe d'Amul, Le                  | 100     | Silence                                 | 27       | Un petit cou pour la route ?    | 84  |
@@ -650,7 +651,6 @@ Si Hanna est sauvée, elle demande à rentrer chez elle pour dire au revoir à c
 | Sergov Pfeiffer                           | 132     |                                         |          |                                 |     |
 
 Serres d'ambre 148
-
 
 # LICENCE MAGIQUE
 

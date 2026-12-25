@@ -761,6 +761,9 @@ sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
   au lieu de le perdre. Le récap en dérive PX du chapitre, chronique, tombés en chemin et
   lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) termine la séance (`terminerLaSeance`),
   sans fenêtre. Aucun journal parallèle n'est écrit.
+- **`recits`** (`recitDeRangeeSchema`, `src/data/schemas/defs-scenes/narratif.ts`) : `rangee` (id d'une rangée de table),
+  `prose`, `source?` ; quand le dé y tombe, la fenêtre dit ce récit à la place de la prose de la table, dont les effets
+  restent les siens. Une rencontre de voyage dont le livre n'est qu'en VO y reçoit sa narration maison.
 - **Édition.** À l'éditeur Godot, narratif ouvert : l'`ouverture` à l'inspecteur, les `clotures` à la zone Logique
   (« Fins de la campagne ») — le cadre est de la DONNÉE de campagne, jamais du texte au catalogue i18n.
 

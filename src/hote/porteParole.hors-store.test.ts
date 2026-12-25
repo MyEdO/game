@@ -17,7 +17,7 @@ import { A, D, jouerLesOps, poserSous } from '../noyau/tourDeCampagne.testkit';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass } from '../engine/money';
-import { enScene, type ReponseEnScene } from './enScene';
+import { conversationParSujet, enScene, type ReponseEnScene } from './enScene';
 import { auSiege } from './geste.testkit';
 import { combattantDeLEcran, plateauEnVue } from './projection';
 
@@ -55,6 +55,12 @@ describe('le capitaine de la garnison', () => {
     fermer(o, () => {
       expect(presents(o)).toEqual([['capitaine', 'capitaine']]);
       const avant = reponses(o, 'capitaine');
+      const dite = face(o, 'capitaine')!;
+      const [premier, second, revenu] = [null, 'autre', 'place'].map((x) => conversationParSujet(dite, x as never).reponses.map((r) => r.id));
+      expect(premier, 'les accords attendent derrière leur sujet').toEqual(['sujet/autre', 'laisser']);
+      expect(second.slice(-1)).toEqual(['sujet/revenir']);
+      expect(second.slice(0, -1)).toEqual(Object.keys(avant).filter((id) => id !== 'laisser'));
+      expect(revenu, 'un sujet dont rien ne se dit rend le premier niveau').toEqual(premier);
       expect([genres(avant['proposer/alliance']), genres(avant.present), avant['proposer/tribut'].note]).toEqual([['test'], ['prix'], expect.stringMatching(/Vous lui devrez .*\.$/u)]);
       expect(Object.keys(avant)).not.toEqual(expect.arrayContaining(['trahir']));
       expect(Object.keys(avant).filter((id) => id.startsWith('sommer') || id === 'assaillir')).toEqual([]);
@@ -89,6 +95,7 @@ describe('le capitaine de la garnison', () => {
       expect([genres(r['sommer/libreSortie']), r['sommer/libreSortie'].note, genres(r['sommer/prisonniers']), r.assaillir.refus]).toEqual([[], 'Ils acceptent : la place est à vous, ils gardent leurs armes.', ['test'], null]);
       expect(Object.keys(r), 'il ne traite que de sa place, à ce qu’il pourrait accepter').toEqual(['sommer/libreSortie', 'sommer/prisonniers', 'assaillir', 'laisser']);
       expect(r.assaillir.note).toBe('À la fin du tour : 12 hommes à vous contre 10 derrière leurs murs.');
+      expect(conversationParSujet(face(o, 'capitaine')!, null).reponses.map((x) => x.id), 'un sujet à une réponse la donne tout de suite').toEqual(['sommer/libreSortie', 'sommer/prisonniers', 'assaillir', 'laisser']);
       prendre(o, r['sommer/libreSortie']);
       expect([tenantEn(o, A), presents(o)]).toEqual([{ faction: { id: LIGUE } }, []]);
     });

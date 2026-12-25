@@ -5,7 +5,15 @@ import { PROSES_NOMMEES } from './champs-prose-de-scene';
 import { declarationProseNommee, proseNommee, sourceHeritee } from './prose';
 import { projetSchema } from '../defs-scenes/projet';
 import { indiceStadeSchema, documentNarratifSchema } from '../defs-scenes/narratif';
-import { ambitionSchema, designerHerosSchema, etapeDAmbitionSchema, ouvertureSchema, sousTitreOuvertureSchema, sousTitreClotureSchema } from './campagne';
+import {
+  ambitionSchema,
+  designerHerosSchema,
+  etapeDAmbitionSchema,
+  ouvertureSchema,
+  recitDeRangeeSchema,
+  sousTitreOuvertureSchema,
+  sousTitreClotureSchema,
+} from './campagne';
 import { origineSchema } from '../defs-scenes/origine';
 import { sousTitreDOrigineSchema, varianteDOrigineSchema } from './origine';
 import { massBattleSpecSchema, setObjectiveSchema, grantFavorSchema, journalSchema, sceneFlowSchema } from '../defs-scenes/effets';
@@ -31,6 +39,7 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'narratif.ouverture.pitch': { schema: ouvertureSchema, nu: { titre: 'Titre', pitch: 'Texte.' } },
   'narratif.indices[].stades[].prose': { schema: indiceStadeSchema, nu: { id: 'stade', prose: 'Texte.' } },
   'narratif.documents[].prose': { schema: documentNarratifSchema, nu: { id: 'document', titre: 'Titre', prose: 'Texte.' } },
+  'narratif.recits[].prose': { schema: recitDeRangeeSchema, nu: { rangee: 'rangee', prose: 'Texte.' } },
   'massBattle.terrain': { schema: massBattleSpecSchema, nu: { puissanceAlliee: 50, puissanceEnnemie: 50, terrain: 'Texte.' } },
   'scenes[].startMessage.texte': { schema: messageIntroductionSchema, nu: { texte: 'Texte.' } },
   'acces.refus.texte': { schema: refusDAccesSchema, nu: { texte: 'Texte.' } },
@@ -41,7 +50,7 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'narratif.ambitions[].etapes[].desc': { schema: etapeDAmbitionSchema, nu: { id: 'etape', quand: { kind: 'always' }, desc: 'Texte.' } },
   'narratif.origines[].desc': { schema: origineSchema, nu: { id: 'origine', titre: 'Titre.', desc: 'Texte.' } },
   'narratif.origines[].sousTitre.texte': { schema: sousTitreDOrigineSchema, nu: { texte: 'Texte.' } },
-  'narratif.origines[].selonLePersonnage[].texte': { schema: varianteDOrigineSchema, nu: { when: { kind: 'always' }, texte: 'Texte.' } },
+  'narratif.origines[].selonLePersonnage[].desc': { schema: varianteDOrigineSchema, nu: { when: { kind: 'always' }, desc: 'Texte.' } },
   'setObjective.desc': { schema: setObjectiveSchema, nu: { type: 'setObjective', id: 'objectif', titre: 'Texte.', desc: 'Texte.' } },
   'grantFavor.desc': { schema: grantFavorSchema, nu: { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', desc: 'Texte.' } },
   'journal.desc': { schema: journalSchema, nu: { type: 'journal', desc: 'Texte.' } },

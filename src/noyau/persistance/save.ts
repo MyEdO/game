@@ -764,8 +764,8 @@ const tourDeCampagneSchema = z.strictObject({
     z.strictObject({ route: z.string(), minute: z.number(), camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
     z.strictObject({ visite: z.string(), lieu: refDeLieuEtatSchema, minute: z.number(), fait: z.int().nonnegative() }),
   ])),
-  disperses: z.array(z.strictObject({ lieu: idDeLieuSchema, hommes: effectifDuLieuSchema })).optional(),
   mainRendue: z.literal(true).optional(),
+  disperses: z.array(z.strictObject({ lieu: idDeLieuSchema, hommes: effectifDuLieuSchema })).optional(),
 } satisfies Record<keyof NonNullable<DonneesDeSave['tourDeCampagne']>, z.ZodType>).nullable();
 
 /** Les détenus (`EtatDeJeu.detenus`) à la frontière de la save. MyEdO/game#7420 */

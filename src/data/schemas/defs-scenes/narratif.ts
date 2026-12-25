@@ -12,7 +12,7 @@ import { metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { maisonSchema, sourceRefSchema, entityAppearanceSchema } from '../grammaire/valeurs';
-import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, identiteSchema, ouvertureSchema } from '../grammaire/campagne';
+import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, identiteSchema, ouvertureSchema, recitDeRangeeSchema } from '../grammaire/campagne';
 import { couvreSchema, entreeDeFicheSchema } from './communs';
 import { listeCle } from '../grammaire/collection-cle';
 import { refuserLesAmbitionsFautives } from '../grammaire/ambition';
@@ -21,6 +21,7 @@ import { champAdapteDe, proseNommee, META_ADAPTE_DE } from '../grammaire/prose';
 import { entreePartielle as creatureEntreePartielle } from '../defs/creatures';
 import { entreeEmbarquee as trappingEntree } from '../defs/trappings';
 import { flowDeConsommableSchema } from '../grammaire/mecanique';
+import { rangeesNommees } from '../catalogue/effectTables';
 import { enjeuParle } from '../catalogue/enjeux';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { carriedFlows, walkFlow } from '../../../engine/flowCore';
@@ -183,6 +184,11 @@ const raffineNarratif = (lire: LecturesDuRaffinement) => {
       }
     });
 
+    const rangees = new Set(rangeesNommees(cat()).map(({ rangee }) => rangee.id));
+    nb.recits?.forEach((r, i) => {
+      if (!rangees.has(r.rangee)) faute(['recits', i, 'rangee'], `rangée inconnue « ${r.rangee} ».`);
+    });
+
     const verifierEnjeux = (flow: z.output<typeof flowDeConsommableSchema>, chemin: (string | number)[]): void => {
       walkFlow(flow, (noeud, relatif) => {
         if (noeud.kind === 'test' && !enjeuParle(noeud.test.stake))
@@ -221,8 +227,9 @@ const formeNarratif = nommerChamps(z.strictObject({
   origines: listeCle(origineSchema, 'id'),
   clotures: listeCle(clotureSchema, 'id'),
   ouverture: ouvertureSchema.optional(),
+  recits: listeCle(recitDeRangeeSchema, { nom: 'rangée', de: (r) => r.rangee }).optional(),
   ecartes: listeCle(ecartSchema, 'entree').optional(),
-}), { affaires: { label: "affaires" }, indices: { label: "indices" }, presetsPnj: { label: "PNJ précomposés" }, objets: { label: "objets" , texte: { regime: "atelier",usage: "objets embarqués au profil fixe"} }, documents: { label: "documents" }, etats: { label: "états de campagne" }, ambitions: { label: "Ambitions" }, origines: { label: "origines" }, clotures: { label: "fins de la campagne" }, ouverture: { label: "ouverture" }, ecartes: { label: "écarts" } });
+}), { affaires: { label: "affaires" }, indices: { label: "indices" }, presetsPnj: { label: "PNJ précomposés" }, objets: { label: "objets" , texte: { regime: "atelier",usage: "objets embarqués au profil fixe"} }, documents: { label: "documents" }, etats: { label: "états de campagne" }, ambitions: { label: "Ambitions" }, origines: { label: "origines" }, clotures: { label: "fins de la campagne" }, ouverture: { label: "ouverture" }, recits: { label: "récits des rencontres" }, ecartes: { label: "écarts" } });
 
 export const metaNarratif = metaDesChamps(formeNarratif, { exigees: true });
 

@@ -105,6 +105,11 @@ describe('paquet de campagne — bloc narratif', () => {
     })).toThrow(/Bloc narratif › PNJ « pnj-capitaine » › profil: Clé non reconnue : "id"/);
   });
 
+  it('(c4) LÈVE si un récit de rencontre nomme une rangée qu’aucune table ne porte', () => {
+    const n: NarratifBlock = { ...validNarratif(), recits: [{ rangee: 'rangee-fantome', prose: 'Le sol tremble.' }] };
+    expect(() => parseProject(doc(n))).toThrow(/rangée inconnue « rangee-fantome »/);
+  });
+
   it('(d) LÈVE si indice.refs pointe un indice inconnu', () => {
     const n = validNarratif();
     n.indices[1].refs = ['in-fantome'];
