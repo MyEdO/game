@@ -40,7 +40,7 @@ import {
 } from '../../engine/combat';
 import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
 import { armeSousLaConsequence, effectiveWeaponDamage } from '../../engine/weaponDamage';
-import { degatsDuProjectile, missileDamage, sortDesVoisins, toucheParLIncantation } from '../../engine/magic';
+import { degatsDuProjectile, missileDamage, sortDesVoisins, sortDuProjectile, toucheParLIncantation } from '../../engine/magic';
 import { garanti } from '../../lib/garanti';
 import { maxBy } from '../../engine/pick';
 import { overcastSourceOf } from '../../engine/overcast';
@@ -282,7 +282,7 @@ function missileComponent(caster: Combatant, target: Combatant | null, spell: Sp
 
 /** Ce que le Projectile de `spell` fait à `target` qu'il frappe. */
 function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue, drs: DrsDuCtx = drsMedians(cat)): number {
-  const md = toucheParLIncantation(spell) ? missileDamage(spell) : null;
+  const md = toucheParLIncantation(spell) ? missileDamage(spell, caster, cat) : null;
   if (!md || (target && !projectileFrappe(caster, spell, target, undefined, cat))) return 0;
   let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat) + slBonus(drs, spell.damagePerSL);
   if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);
@@ -306,10 +306,12 @@ function perteDeLObjetTenu(caster: Combatant, target: Combatant, spell: SpellDat
 /** Sortie BRUTE (Blessures, sans escompte de réussite) d'UNE op de DÉGÂTS (`wounds`/`reduceToZero`/
  *  `banish`) sur `target` ; 0 pour toute autre op. Gates de Groupe (`onlyGroups`) honorés ; `indice` : celui de la
  *  manœuvre qui joue l'op (`{indiceOf}`). */
-function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null, cat: Catalogue, drs: DrsDuCtx, indice: number | undefined = undefined): number {
+function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null, cat: Catalogue, drs: DrsDuCtx, indice: number | undefined = undefined, sort: SpellData | undefined = undefined): number {
   if (op.op === 'wounds') {
     if (target && op.onlyGroups && !op.onlyGroups.some((g) => groupMatch(g, groupesDe(target, cat), cat))) return 0;
     let dmg = finite(formulaExpectation(op.amount, caster, cat, target ?? GENERIC_DUMMY(cat), indice), 0) + slBonus(drs, op.perSL);
+    // LDB 46 l.101
+    if (op.projectile) return sort ? frappeDuProjectile(caster, target, sortDuProjectile(sort, op, dmg), cat, drs) : 0;
     // `wounds` d'`applyOps` (`engine/ops.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
     if (target) dmg -= (op.ignoreTB === false ? finite(bonus(effectiveChar(target, 'endurance', cat)), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
     return Math.max(op.min ?? 0, dmg);
@@ -326,7 +328,7 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
 /** Les ops « à la cible » des effets `effets` d'un sort ; s'il tue ou suspend la mort, celles seules que ses Conditions ouvrent contre `cible`. LDB 42 l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.93, l.107 ; CRB 071 l.139 */
 function opsSurLaCible(caster: Combatant, cible: Combatant, effets: FlowDeSort | undefined, cat: Catalogue, lieu?: Lieu): GameOp[] {
   const ops = spellOps(effets, 'target');
-  if (!effets || !ops.some((o) => o.op === 'kill' || o.op === 'deathWard')) return ops;
+  if (!effets || !ops.some((o) => o.op === 'kill' || o.op === 'deathWard' || (o.op === 'wounds' && o.projectile))) return ops;
   return spellOps(reecrireFlow(effets, brancheOuverte(combatConditionCtx(cible, { caster, catalogue: cat }, lieu), cat)), 'target');
 }
 
@@ -356,8 +358,14 @@ function malDuDieu(caster: Combatant, cible: Combatant, spell: SpellData, ctx: O
  */
 export function expectedSpellOutput(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue, drs: DrsDuCtx = drsMedians(cat)): number {
   let total = missileComponent(caster, target, spell, cat, drs);
-  for (const op of spellOps(sortDeplie(caster, spell, cat, drs).effects, 'target')) total += damageOpOutput(op, caster, target, cat, drs);
-  return total;
+  const { effects } = sortDeplie(caster, spell, cat, drs);
+  let projectile = 0; // une seule branche du Flow émet
+  for (const op of target ? opsSurLaCible(caster, target, effects, cat) : spellOps(effects, 'target')) {
+    const sortie = damageOpOutput(op, caster, target, cat, drs, undefined, spell);
+    if (op.op === 'wounds' && op.projectile) projectile = Math.max(projectile, sortie);
+    else total += sortie;
+  }
+  return total + projectile;
 }
 
 /**
@@ -482,7 +490,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
   switch (op.op) {
     // DÉGÂTS — sur un ennemi.
     case 'wounds': case 'reduceToZero': case 'banish':
-      return damageOpOutput(op, caster, subject, cat, drs);
+      return damageOpOutput(op, caster, subject, cat, drs, undefined, entreeDe('spells', ctx.sourceSpellId, cat));
     // SOIN — sur un allié/soi (plafonné aux PB manquants) ; `perSL` estimé à `MED_DR`, comme les dégâts.
     case 'heal':
       return Math.min(finite(formulaExpectation(op.amount, caster, cat, subject), 0) + slBonus(drs, op.perSL), op.perdues ? blessuresDExposition(subject, op.perdues) : missingWounds(subject));
@@ -518,6 +526,8 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return Math.max(1, subject.wounds.current);
     case 'consacrerLeCorps':
       return 0;
+    case 'ranimer':
+      return subject.dead ? Math.max(1, finite(formulaExpectation(op.blessures, caster, cat, subject), 1)) : 0;
     case 'castPenalty': case 'interruptFocus': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
     case 'corruption':
@@ -715,7 +725,7 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
     if (!evalCondition(chaine.si, combatConditionCtx(apres, { caster, blessuresRecues, catalogue: cat }, lieu), cat)) break;
     const suivante = suites.rebond(de, touchees);
     if (!suivante) break;
-    sort = { ...sort, damage: (sort.damage ?? 0) + (chaine.degatsParSaut ?? 0) };
+    sort = { ...sort, damage: valeurSansTirage(sort.damage ?? 0, caster, cat) + (chaine.degatsParSaut ?? 0) };
     total += signe(suivante) * expectedSpellOutput(caster, suivante, sort, cat);
     touchees.push(suivante.id);
     de = suivante;

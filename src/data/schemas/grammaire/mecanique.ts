@@ -1066,8 +1066,9 @@ const DECLARATIONS_D_OPS = {
   /** Lue par `engagedAdvantageGap`. ADE II 04 l.241 */
   avantageCompte: nommerChamps(z.strictObject({ op: z.literal('avantageCompte'), amount: z.number() }), { op: { label: "opération" }, amount: { label: 'Avantage compté en plus' } }),
   /** Une Action de plus à qui la porte, au Round `round` du combat, sinon au prochain Tour de qui la reçoit (`actionDePlusOfferte`).
-   *  ADE II 04 l.238 ; LDB 50 l.81 */
-  actionSupplementaire: nommerChamps(z.strictObject({ op: z.literal('actionSupplementaire'), round: z.number().int().positive().optional() }), { op: { label: "opération" }, round: { label: 'Round du combat', hint: 'Absent : le prochain Tour du porteur' } }),
+   *  ADE II 04 l.238 ; LDB 50 l.81. `quoi: 'mouvement'` : les `metres` que porte au moins son Mouvement (`mountMovement`). VDM 09 l.501 */
+  actionSupplementaire: nommerChamps(z.strictObject({ op: z.literal('actionSupplementaire'), quoi: z.literal('mouvement').optional(), metres: z.number().positive().optional(), round: z.number().int().positive().optional() })
+    .refine((o) => (o.quoi === 'mouvement') === (o.metres !== undefined), { error: 'Un Mouvement accordé porte ses « metres », et lui seul.', path: ['metres'] }), { op: { label: "opération" }, quoi: { label: 'ce qui est accordé', hint: 'Absent : une Action' }, metres: { label: 'mètres du Mouvement' }, round: { label: 'Round du combat', hint: 'Absent : le prochain Tour du porteur' } }),
   /** Les paliers d'Encombrement du porteur (`palierAtteint`) : `mod` de plus, ou jamais Surchargé (`aucun`). LDB 48 ; VDM 05 */
   paliersDeCharge: nommerChamps(z.strictObject({ op: z.literal('paliersDeCharge'), mod: z.number().int().positive().optional(), aucun: z.literal(true).optional() })
     .refine((o) => (o.mod === undefined) !== (o.aucun === undefined), { message: 'paliersDeCharge : exactement l’un de `mod` ou `aucun`.' }), { op: { label: "opération" }, mod: { label: 'paliers de plus' }, aucun: { label: 'jamais Surchargé' } }),
@@ -1490,13 +1491,16 @@ const DECLARATIONS_D_OPS = {
     min: z.number().optional(),
     extraAP: z.number().optional(),
     weaponHit: z.boolean().optional(),
+    /** La touche est un Projectile magique du Sort qui joue l'op : ses Dégâts reçoivent DR et Bonus de Force Mentale, et se réduisent des PA et du BE. LDB 46 l.101 ; VDM 10 l.518 */
+    projectile: z.literal(true).optional(),
     /** La perte qui mène à 0 Blessure ouvre la Blessure critique, et non la seule perte au-delà. CRB 042 l.41 */
     critiqueAZero: z.boolean().optional(),
     /** CRB 042 l.53 */
     jusquAZero: z.boolean().optional(),
     /** LDB 85 l.174 ; ADE II 04 l.366 */
     typeDeDegats: ref('damageType').optional(),
-  }).refine((o) => [o.localisationAuHasard, o.localisation, o.apFrom].filter((x) => x !== undefined).length <= 1, { path: ['localisation'], message: 'Une seule Localisation : nommée, tirée au hasard, ou celle dont on lit les PA.' }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, ignoreTB: { label: "ignore le Bonus d’Endurance" }, ignoreAP: { label: "ignore les PA" }, bypassArmour: { label: "armure percée" }, apFrom: { label: "PA lus à" }, localisation: { label: "Localisation touchée" }, localisationAuHasard: { label: "Localisation tirée au hasard" }, min: { label: "minimum" }, extraAP: { label: "PA additionnels" }, weaponHit: { label: "coup d’arme" }, critiqueAZero: { label: "Critique dès 0 Blessure", hint: "La perte qui mène à 0 Blessure ouvre la Blessure critique" }, jusquAZero: { label: "s’arrête à 0 Blessure" }, typeDeDegats: { label: "Type de Dégâts" } }),
+  }).refine((o) => [o.localisationAuHasard, o.localisation, o.apFrom].filter((x) => x !== undefined).length <= 1, { path: ['localisation'], message: 'Une seule Localisation : nommée, tirée au hasard, ou celle dont on lit les PA.' })
+    .refine((o) => !o.projectile || [o.weaponHit, o.apFrom, o.perSL, o.min, o.extraAP, o.critiqueAZero, o.jusquAZero, o.typeDeDegats].every((x) => x === undefined), { path: ['projectile'], message: 'Un Projectile magique ne porte que ses Dégâts, ce qu’il ignore, sa Localisation et ses Groupes.' }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, ignoreTB: { label: "ignore le Bonus d’Endurance" }, ignoreAP: { label: "ignore les PA" }, bypassArmour: { label: "armure percée" }, apFrom: { label: "PA lus à" }, localisation: { label: "Localisation touchée" }, localisationAuHasard: { label: "Localisation tirée au hasard" }, min: { label: "minimum" }, extraAP: { label: "PA additionnels" }, weaponHit: { label: "coup d’arme" }, projectile: { label: "Projectile magique", hint: "DR et Bonus de Force Mentale s’ajoutent aux Dégâts, que l’Endurance et les PA réduisent" }, critiqueAZero: { label: "Critique dès 0 Blessure", hint: "La perte qui mène à 0 Blessure ouvre la Blessure critique" }, jusquAZero: { label: "s’arrête à 0 Blessure" }, typeDeDegats: { label: "Type de Dégâts" } }),
   ap: nommerChamps(z.strictObject({
     op: z.literal('ap'),
     loc: hitLocationSchema.optional(),
@@ -1565,9 +1569,11 @@ const DECLARATIONS_D_OPS = {
     maxBounces: formuleSansTirageSchema,
     hopMeters: formuleSansTirageSchema,
     dansLaPortee: z.literal(true).optional(),
+    /** LDB 48 l.43 */
+    enLigne: z.literal(true).optional(),
     degatsParSaut: z.number().int().optional(),
     ciblesParDR: perSLSchema.optional(),
-  }), { op: { label: "opération"  }, si: { label: "rebondit si", hint: "Lue sur la cible qui vient d’être touchée" }, dansLaPortee: { label: "dans la portée du Sort", hint: "La cible du rebond est aussi à la portée initiale du Sort, depuis le lanceur" }, degatsParSaut: { label: "Dégâts par saut", hint: "Ce que chaque saut ajoute aux Dégâts du précédent" }, ciblesParDR: { label: "rebonds en plus, par DR" }, maxBounces: { label: "rebonds max" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, hopMeters: { label: "saut (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+  }), { op: { label: "opération"  }, si: { label: "rebondit si", hint: "Lue sur la cible qui vient d’être touchée" }, dansLaPortee: { label: "dans la portée du Sort", hint: "La cible du rebond est aussi à la portée initiale du Sort, depuis le lanceur" }, enLigne: { label: "en ligne droite", hint: "La touche suivante est la cible d’après sur la ligne du lanceur à la première, sans minimum de Blessures" }, degatsParSaut: { label: "Dégâts par saut", hint: "Ce que chaque saut ajoute aux Dégâts du précédent" }, ciblesParDR: { label: "rebonds en plus, par DR" }, maxBounces: { label: "rebonds max" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, hopMeters: { label: "saut (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   /** LDB 47 l.517 ; LDB 48 l.679, l.725 ; CRB 071 l.319, l.563 */
   teleport: nommerChamps(z.strictObject({
     op: z.literal('teleport'),
@@ -2241,7 +2247,17 @@ const DECLARATIONS_D_OPS = {
   spendAdvantage: nommerChamps(z.strictObject({ op: z.literal('spendAdvantage'), amount: z.number().optional() }), { op: { label: "opération"  }, amount: { label: "quantité" } }),
   /** Aucun Sort du Domaine `domaine` ne vise plus le corps. LDB 42 l.78, l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.77, l.93, l.107 ; CRB 071 l.139 */
   consacrerLeCorps: nommerChamps(z.strictObject({ op: z.literal('consacrerLeCorps'), domaine: ref('domain') }), { op: { label: "opération" }, domaine: { label: "Domaine écarté" } }),
-  kill: nommerChamps(z.strictObject({ op: z.literal('kill') }), { op: { label: "opération"  } }),
+  /** `survie` : ce que le Point de Destin laisse à la place de la mort, au lieu de sortir de la rencontre. LRCC 23 l.301 */
+  kill: nommerChamps(z.strictObject({
+    op: z.literal('kill'),
+    survie: nommerChamps(z.strictObject({ caracteristique: charKeySchema, valeur: z.number().int().positive(), blessures: z.number().int().min(0) }), {
+      caracteristique: { label: 'Caractéristique' }, valeur: { label: 'valeur au profil' }, blessures: { label: 'Blessures restantes' },
+    }).optional(),
+  }), { op: { label: "opération"  }, survie: { label: 'sauvé par le Destin' } }),
+  /** Le mort tué depuis `depuis` au plus revient à lui, `blessures` rendues ; un décapité reste mort. VDM 06 l.270 */
+  ranimer: nommerChamps(z.strictObject({ op: z.literal('ranimer'), depuis: nommerChamps(z.strictObject({ minutes: z.number().int().positive() }), { minutes: { label: 'minutes' } }), blessures: formulaSchema }), {
+    op: { label: "opération" }, depuis: { label: 'tué depuis au plus' }, blessures: { label: 'Blessures rendues', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
+  }),
   /** LDB 09 l.260 */
   preventInfection: nommerChamps(z.strictObject({ op: z.literal('preventInfection') }), { op: { label: "opération"  } }),
   /** Retire `jours` jours à la convalescence de la plus longue lésion de l'une des sortes `lesions`. MSRC 04 l.116 */
@@ -3317,13 +3333,15 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     magie: magieDeLArmeSchema.optional(),
     removeQualities: z.array(ouReserve(idDe('quality'), ARG_TEMPLATE)).optional(),
     removeType: polariteSchema.optional(),
+    /** VDM 05 l.326 */
+    empirerLesDefauts: z.literal(true).optional(),
     suppressEnchants: z.boolean().optional(),
     passive: liens.passifs().optional(),
     onHitEffects: effetsDArmeDe(liens.declenche()).optional(),
     /** L'instance désignée, tenue ou non ; absente, l'arme tenue. VDM 05 l.411 */
     objet: z.string().min(1).optional(),
     fragile: z.literal(true).optional(),
-  }), { op: { label: "opération"  }, objet: { label: 'instance désignée', texte: { regime: 'technique' } }, fragile: { label: 'brisé au premier Dégât' }, addQualities: { label: "qualités ajoutées" , texte: { regime: "technique"} }, auChoix: { label: "une qualité au choix" , texte: { regime: "technique"} }, damage: { label: "dégâts", hint: "Avec le Bonus de Force, à la place de ceux de l’arme", texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationRounds: META_D_ECHEANCE.durationRounds, damageBonus: { label: "bonus de dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, bypass: { label: "armure ignorée"  }, requiresWeapon: { label: "formes requises", texte: { regime: "technique" } }, magie: { label: "magie de l’arme" }, removeQualities: { label: "qualités retirées" , texte: { regime: "technique"} }, removeType: { label: "type retiré"  }, suppressEnchants: { label: "supprimer les enchantements" }, passive: { label: "passifs" }, onHitEffects: { label: "à la touche" } }), 'declarationsDOpsRecursives', 'augmentWeapon'),
+  }), { op: { label: "opération"  }, objet: { label: 'instance désignée', texte: { regime: 'technique' } }, fragile: { label: 'brisé au premier Dégât' }, addQualities: { label: "qualités ajoutées" , texte: { regime: "technique"} }, auChoix: { label: "une qualité au choix" , texte: { regime: "technique"} }, damage: { label: "dégâts", hint: "Avec le Bonus de Force, à la place de ceux de l’arme", texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationRounds: META_D_ECHEANCE.durationRounds, damageBonus: { label: "bonus de dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, bypass: { label: "armure ignorée"  }, requiresWeapon: { label: "formes requises", texte: { regime: "technique" } }, magie: { label: "magie de l’arme" }, removeQualities: { label: "qualités retirées" , texte: { regime: "technique"} }, removeType: { label: "type retiré"  }, empirerLesDefauts: { label: "Défauts empirés" }, suppressEnchants: { label: "supprimer les enchantements" }, passive: { label: "passifs" }, onHitEffects: { label: "à la touche" } }), 'declarationsDOpsRecursives', 'augmentWeapon'),
   /** Le Groupe `subType` de l'arme invoquée fixe son registre : de mêlée (allonge, forme au choix) ou à distance
    *  (Portée exigée, résolue en mètres à la pose). LRCC 23 l.69 */
   grantWeapon: controlerSousPortee(z.union([
@@ -5338,6 +5356,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   weatherWard: 'Immunité aux intempéries',
   auCavalier: 'Jouer sur le cavalier de la monture',
   deathWard: 'Suspendre la mort',
+  ranimer: 'Ramener un mort à la vie',
   critiqueFatal: 'Prochain Critique subi à « 00 »',
   soulever: 'Soulever du sol (chute à la fin)',
   sansDefense: 'Sans défense',

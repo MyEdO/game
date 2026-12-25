@@ -2267,7 +2267,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.conditionDeLancement'), s.conditionDeLancement ? humanizeCondition(s.conditionDeLancement, [], false, cat) : null),
         fact(tr('codex.fiche.usageUnique'), s.uneFois ? tr(`codex.fiche.usageUnique.${s.uneFois}`) : null),
         fact(tr('codex.fiche.origineVO'), s.titreVO ? join(s.titreVO, s.livreVO ? refLabelAuCatalogue('books', s.livreVO, undefined, cat) : null) : null),
-        fact(tr('codex.fiche.projectile'), s.missile ? tr('codex.fiche.degatsDrBfm', { v: s.damage ? `${s.damage} + ` : '', v2: mentionDesPAIgnores(s.bypass), v3: `${s.ignoreBE ? tr('codex.fiche.ignoreBe') : ''}${s.damagePerSL ? ` · ${humanizePerSL(s.damagePerSL)}` : ''}` }) : null),
+        fact(tr('codex.fiche.projectile'), s.missile ? tr('codex.fiche.degatsDrBfm', { v: s.damage ? `${humanizeFormula(s.damage, cat)} + ` : '', v2: mentionDesPAIgnores(s.bypass), v3: `${s.bonusFromBypass ? tr('codex.fiche.paAjoutes') : ''}${s.ignoreBE ? tr('codex.fiche.ignoreBe') : ''}${s.damagePerSL ? ` · ${humanizePerSL(s.damagePerSL)}` : ''}` }) : null),
         ...faitsDeLaTouche(s, cat),
       ),
       sections: sections(

@@ -44,7 +44,7 @@ import type { FormuleLiee } from '../engine/ops';
 import type { Dir8 } from '../geometry/dir8';
 import type { CapDePoussee } from './reglagesDIncantation';
 import type { Dialogue, Scene } from './monde/scene';
-import type { Teleportation } from './monde/zones';
+import type { PartDeZone, Teleportation } from './monde/zones';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense, SortDeLIllusion } from '../engine/ops';
 import type { IssuesSelonLaTaille } from '../engine/size';
@@ -848,6 +848,8 @@ export interface RebondDeChaine {
   maxBounces: number;
   hopTiles: number;
   initialRange: number | null;
+  /** La ligne droite du lanceur à la première cible, que suit un Projectile qui traverse (`chain.enLigne`). LDB 48 l.43 */
+  ligne?: PartDeZone[];
   /** Ce que la cible touchée doit vérifier pour que le Projectile la quitte. LDB 47 l.340 ; CRB 070 l.467 */
   si: Condition;
   /** Ce que chaque saut ajoute aux Dégâts du précédent. CRB 070 l.467 */
@@ -1054,6 +1056,8 @@ export interface SortSurLaCible {
   marge?: number;
   duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
   overcastDurationSteps: number;
+  /** Versés au Projectile que le Flow du Sort émet (`OpsCtx.overcastDamageSteps`). VDM 02 l.198 */
+  overcastDamageSteps: number;
   /** DR alloués à l'option du Sort (`OpsCtx.drDOption`). LDB 47 l.17 */
   drDOption: number;
   chosenTableRolls?: number;

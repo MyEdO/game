@@ -1283,7 +1283,7 @@ function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: Ga
 
 /** La suite d'une feuille de combat différée, sa touche (`woundsDealt`, `blessuresRecues`) écrite par les ops reprises :
  *  les nœuds suivants du Flow la lisent, comme au marcheur (`applyLeafOps`). */
-const suiteALaTouche = (suite: Suite, { woundsDealt, blessuresRecues }: OpsCtx): Suite => suite.map((c) =>
+export const suiteALaTouche = (suite: Suite, { woundsDealt, blessuresRecues }: Pick<OpsCtx, 'woundsDealt' | 'blessuresRecues'>): Suite => suite.map((c) =>
   (c.verbe === 'reprendreFlowDeCombat' ? { ...c, ctx: { ...c.ctx, gele: { ...c.ctx.gele, woundsDealt, blessuresRecues } } } : c));
 
 /** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */

@@ -400,6 +400,8 @@ import {
   prendUnComposant,
   castInfoIsPrayer,
   sortDesVoisins,
+  sortDuProjectile,
+  formeDeLigne,
   incantationCritique,
   castLandProbability,
   malepierreItemOf,
@@ -836,7 +838,16 @@ import {
   type WeaponContext,
 } from '../engine/weaponDamage';
 import { deDeDispersion, demiDistance, rangeeADistance, rangeeDeDispersion, scatter } from '../engine/scatter';
-import { dispellableSpellsOn, dissipateSpell, isFromSpell, sortsActifs, type DispellableSpell, type EffetsRetires, isSpellActive } from '../engine/dispel';
+import {
+  dispellableSpellsOn,
+  dissipateSpell,
+  isFromSpell,
+  lancerDe,
+  sortsActifs,
+  type DispellableSpell,
+  type EffetsRetires,
+  isSpellActive,
+} from '../engine/dispel';
 import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -1100,7 +1111,7 @@ import {
 } from '../engine/movement';
 import { plageNaturelle, type DiceSpec, type RNG } from '../engine/dice';
 import { consommableDe, isConsumable, objetChargeDe, pouvoirDeLObjet, type UsageVise, usageConsommeLObjet } from '../engine/consumables';
-import { ancreDeLaZdE, choixDuLancement, groupesDuSort, toucheApresSaPose, vortexDuSort } from '../engine/spellRange';
+import { ancreDeLaZdE, choixDuLancement, groupesDuSort, toucheApresSaPose, viseLesMorts, vortexDuSort } from '../engine/spellRange';
 import { meilleurePose } from './monde/vortex';
 import { invoquerLesVortex, obstaclesNus, ouvrirLeDeplacementDesVortex } from './combat/vortex';
 import { sautsDeLaScene } from './monde/jumpMove';
@@ -1163,6 +1174,7 @@ import {
   cloturer,
   comptePorteursDeSuite,
   confierLaSuite,
+  suiteALaTouche,
   ctxRepris,
   revealPurpose,
   nePeutPasDifferer,
@@ -3439,7 +3451,7 @@ function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: string; 
  *  `crediterLAuteur`). Atteignable par plusieurs chemins de bascule → garde d'unicité `slainNotified`, réarmée quand le
  *  combattant revient en action. Émet aussi `onDeath` UNE fois au passage à la mort (garde `mortNotifiee`), et `onKill`
  *  sur celui qui tue (`deces`) quand ce n'est pas l'auteur de la mise hors de combat : l'achèvement d'un Inconscient
- *  (LDB 85 l.17) ; un homme venu d'un poste le quitte (`perdreUnHomme`) ; l'autre bout de son lien est éprouvé (`eprouverLeLien`). Rend les entrées de journal par acteur : celles
+ *  (LDB 85 l.17) ; la mort constatée prend l'heure ; un homme venu d'un poste le quitte (`perdreUnHomme`) ; l'autre bout de son lien est éprouvé (`eprouverLeLien`). Rend les entrées de journal par acteur : celles
  *  d'`onKill` sous l'auteur, celles du lien sous l'éprouvé, les autres sous `c`. #5347 */
 function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lines: EntreeDuJournal[] }[] {
   const lines: EntreeDuJournal[] = [];
@@ -3459,6 +3471,7 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
   }
   if (c.dead && !c.mortNotifiee) {
     c.mortNotifiee = true;
+    if (c.deces) c.deces = { ...c.deces, a: get().gameTime };
     const tueur = c.deces ? auteurDeLaCause(c.deces) : null;
     if (tueur !== c.misHorsDeCombatPar) crediterLAuteur(get, set, c, tueur, parActeur);
     emitCombatEvent('onDeath', { get, set, battle: get().battle, self: c, sink, triggerCtx: { cause: sortDeLaCause(c.deces) } });
@@ -4355,6 +4368,7 @@ function pousserSauvegarde(set: SetFn, porteurId: string, seuils: SeuilDeSauvega
     actorId: porteurId,
     seuil: seuils[0],
     wardSave: { seuils, suite },
+    ...(suite.mode === 'projectile' ? { meta: { differeLaSuite: true } } : {}),
   }, revealPurpose('sequence', false));
 }
 
@@ -4365,6 +4379,7 @@ function pousserAbsorption(set: SetFn, porteurId: string, { objet, dice }: Absor
     id: `absorption-${porteurId}`, kind: 'absorption', icon: 'journal/critique',
     label: tr('step.absorption', { objet: dataLabel(objet.label) }),
     spec: dice, actorId: porteurId, absorption: { objet: objet.uid, suite },
+    ...(suite.mode === 'projectile' ? { meta: { differeLaSuite: true } } : {}),
   }, revealPurpose('sequence', false));
 }
 
@@ -8779,7 +8794,7 @@ function occupantsVises(
   // LDB 85 l.302 / LDB 10 l.1026). C'est ce filtre qui CONSTITUE la zone : chaque candidat est donc sa zone.
   const affected = (c: Combatant): boolean =>
     affects == null || evalCondition(affects, combatConditionCtx(c, { caster, now: ctx.now, issue: issueDeMarge(spellSLFor(sousLaResistance(ctx, [c], spell, cat).res.sl, c, undefined, cat)), catalogue: cat }, lieu), cat);
-  return pool.filter((c) => !isOutOfAction(c, cat) && !(caster.pos && auDepartDeLaLigne(forme, caster.pos, c)) && casesCouvrent(cases, c, scene, cat) && (!excludesCaster || c.id !== caster.id) && affected(c));
+  return pool.filter((c) => (c.dead ? viseLesMorts(spell) : !isOutOfAction(c, cat)) && !(caster.pos && auDepartDeLaLigne(forme, caster.pos, c)) && casesCouvrent(cases, c, scene, cat) && (!excludesCaster || c.id !== caster.id) && affected(c));
 }
 
 /** La pose d'une ZdE : sa visée et, quand sa forme est chiffrée, ses cases (`casesDeLaZdE`). */
@@ -8944,7 +8959,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
       ...arriveeEsperee(get, enemy, data),
       ...(data.voisins ? { voisins: (t: Combatant) => voisinsDeLaZone(get, enemy, data, centreDirectDeLaZone(data, enemy, t), [t], 0) } : {}),
       ...(data.breathAttack ? { souffle: valeurDuSouffleDuSort(get, enemy, data, data.breathAttack) } : {}),
-      ...(chaine ? { rebond: (de: Combatant, touchees: readonly string[]) => prochainRebond(get, enemy, de, touchees, mesuresDuRebond(get, enemy, data, chaine)) } : {}),
+      ...(chaine ? { rebond: (de: Combatant, touchees: readonly string[]) => prochainRebond(get, enemy, de, touchees, mesuresDuRebond(get, enemy, data, chaine, inBattleId(battle, touchees[0]))) } : {}),
       vise: (c) => voitPourSonSort(c) && !refusDeLaCibleNommee(get(), enemy, data, c) && !refusSelonLaCible(get(), enemy, data, c)
         && (typeof shape === 'object' || spellIsOffensive(data, get().catalogue) || !isSpellActive(data.id, undefined, [c], [], get().catalogue)),
     });
@@ -9529,6 +9544,10 @@ interface PasseDuLancer {
   /** DR versés à l'option du Sort. CRB 070 l.77 */
   duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
   overcastDurationSteps?: number;
+  /** VDM 02 l.198 */
+  overcastDamageSteps?: number;
+  /** Le d100 de l'Incantation, qui place le Projectile émis par le Flow. LDB 46 l.101 */
+  jet?: number;
   /** DR alloués à l'option du Sort. LDB 47 l.17 */
   drDOption: number;
   chosenTableRolls?: number;
@@ -9549,7 +9568,8 @@ interface PasseDuLancer {
 function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p: PasseDuLancer): OpsCtx {
   return {
     idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, issue: issueDeMarge(p.marge ?? p.sl, p.maladresse), ...(p.critique ? { incantationCritique: true } : {}), drDIncantation: p.sl, drDOption: p.drDOption,
-    overcastDurationSteps: p.overcastDurationSteps, chosenTableRolls: p.chosenTableRolls,
+    overcastDurationSteps: p.overcastDurationSteps, overcastDamageSteps: p.overcastDamageSteps, chosenTableRolls: p.chosenTableRolls,
+    ...(p.jet === undefined ? {} : { jet: { roll: p.jet, critical: false } }),
     ...p.duree,
     ...(p.sourceSpell ? { sourceSpell: p.sourceSpell } : {}), sourceSpellId: spell.id, ...(spell.lancement ? { lancement: spell.lancement } : {}),
     source: sourceDuLancer(caster.id, spell, p.sl),
@@ -9656,9 +9676,61 @@ interface ToucheAppliquee {
   blessures: number;
 }
 
+/** Les Blessures de la dernière touche de Projectile close pendant la reprise en cours (`rendreLaTouche`) ; `null` hors d'elle. */
+let toucheDeLaReprise: Parameters<typeof suiteALaTouche>[1] | null = null;
+
+/** Joue `reprise` de l'étape `step` ; close, sa touche de Projectile écrit ses Blessures dans la suite du Flow qui l'a émise
+ *  (`suiteALaTouche`). Ré-entrante. LDB 48 l.43 ; VDM 10 l.552 */
+function rendreLaTouche(step: CascadeStep, reprise: () => ReturnType<CascadeApplier>): ReturnType<CascadeApplier> {
+  const avant = toucheDeLaReprise;
+  toucheDeLaReprise = {};
+  try {
+    const rendu = reprise();
+    const suite = step.meta?.apresSuite;
+    return suite && toucheDeLaReprise.blessuresRecues !== undefined ? { ...rendu, suite: suiteALaTouche(suite, toucheDeLaReprise) } : rendu;
+  } finally {
+    toucheDeLaReprise = avant;
+  }
+}
+
+/** Le crochet d'une op `wounds` à `projectile` : le Sort qui joue l'op touche `cible` d'un Projectile magique, de son lanceur et au DR
+ *  du lancer, par la même touche qu'au lancer (`appliquerToucheDeProjectile`). LDB 46 l.101 ; VDM 10 l.518 */
+export const crochetDuProjectile = (get: Get, set: SetFn): Required<Pick<OpsCtx, 'onProjectile'>> => ({
+  onProjectile: (cible, op, { degats, lieu }, ctx, sortie) => {
+    const cat = get().catalogue;
+    const lancer = garanti(lancerDe({ spell: ctx.sourceSpell, source: ctx.source }), ctx.label, 'Sort qui émet le Projectile');
+    const sort = garanti(resolveSpell(lancer.spellId, cat), lancer.spellId, 'Sort qui émet le Projectile');
+    const caster = actorIn(get(), lancer.casterId);
+    if (!caster) {
+      sortie.push(entreeDeConsequencePerdue({ entite: { kind: 'sort', id: sort.id } }, 'cible'));
+      return 0;
+    }
+    if (immuneToSpellDomain(cible.traits, domaineDuLancement(caster, sort, cat), cat)) {
+      sortie.push(entreeDeSansObjet(nomDe(cible), { motif: 'immuniteAuDomaine', sort: sort.id }));
+      return 0;
+    }
+    const spell = sortDuProjectile(sort, op, degats);
+    // Le DR figé du lancer porte déjà la Résistance à la Magie de qui l'a reçu (`drDuSortContre`). LDB 85 l.302
+    const zoneTalentMod = talentSpellDRMod(cible, cat);
+    const { sl } = issueDeMarge((ctx.drDIncantation ?? 0) - spellDRModFor(cible, zoneTalentMod, cat));
+    const overcastDamageSteps = ctx.overcastDamageSteps ?? 0;
+    const res: CastResult = { cast: true, roll: ctx.jet?.roll ?? 0, target: 0, sl, isCritical: false, isFumble: false };
+    const mres = evaluateMissile(caster, cible, spell, res, lieu, overcastDamageSteps, cat);
+    markAttacked(caster, cible);
+    const touche: ToucheDeProjectile = {
+      casterId: caster.id, de: caster.id, targetId: cible.id, spell, mres, zoneTalentMod, critWound: false,
+      overcastDamageSteps, overcastDurationSteps: 0, drDOption: 0,
+    };
+    const appliquee = dansUnEvenement(() => appliquerToucheDeProjectile(get, set, { ...touche, ...nouvelleLocalisationDuProjectile(touche, cible, cat) }), true);
+    sortie.push(...appliquee.lignes);
+    return appliquee.blessures;
+  },
+});
+
 /** LA CLÔTURE d'une touche de Projectile, seul émetteur de son `ANIM_ATTACK`. LDB 46 l.30 ; LDB 18 l.17. */
-function clore(get: Get, touche: ToucheDeProjectile, lignes: EntreeDuJournal[], resultat: CastResult & Partial<MissileResult>, critiques: number, blessures = 0): ToucheAppliquee {
+function clore(get: Get, touche: ToucheDeProjectile, lignes: EntreeDuJournal[], resultat: CastResult & Partial<MissileResult>, critiques: number, blessures = 0, perdues = blessures): ToucheAppliquee {
   const result = { ...resultat, critiques };
+  if (toucheDeLaReprise) toucheDeLaReprise = { blessuresRecues: blessures, woundsDealt: perdues };
   if (get().battle) bus.emit(EVT.ANIM_ATTACK, { from: touche.de, to: touche.targetId, result, kind: 'spell', projectile: true, spell: touche.spell.id, defense: 'aucune' });
   return { issue: 'appliquee', lignes, blessures };
 }
@@ -9781,7 +9853,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     // durables d'un Projectile (dont ses États PORTÉS) ignoraient les DR dépensés sur la Durée.
     return runCastFlow(get, set, cible, caster, flow, ctxDuLancer(get, set, caster, spell, {
       sl: spellSLFor(mres.sl, cible, ch.zoneTalentMod, get().catalogue), duree: dureeDeLaTouche(),
-      overcastDurationSteps: ch.overcastDurationSteps, drDOption: ch.drDOption, chosenTableRolls: ch.chosenTableRolls,
+      jet: mres.roll, overcastDurationSteps: ch.overcastDurationSteps, overcastDamageSteps: ch.overcastDamageSteps, drDOption: ch.drDOption, chosenTableRolls: ch.chosenTableRolls,
       sourceSpell: ch.sourceSpell, critique: incantationCritique(mres, spell, get().catalogue), formeChoisie: ch.formeChoisie, objetVise: ch.objetVise, location: loc, woundsDealt: infligeesALaCible,
     }));
   };
@@ -9794,7 +9866,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   lignes.push(...riderDesAttributs(get, set, caster, spell, cible, { drDIncantation: mres.sl, location: loc, sort: () => ({ ...dureeDeLaTouche(), sourceSpellId: spell.id, ...(ch.sourceSpell ? { sourceSpell: ch.sourceSpell } : {}) }) }));
   if (ch.coeur) lignes.push(...jouerLesEffets(ch.coeur));
   suspendreSesEtapes();
-  return clore(get, ch, avecLaLigne({ ...coup, location: loc, woundsLost: blessures, critiques: infligees }), { ...mres, location: loc, woundsLost: blessures }, infligees, blessures);
+  return clore(get, ch, avecLaLigne({ ...coup, location: loc, woundsLost: blessures, critiques: infligees }), { ...mres, location: loc, woundsLost: blessures }, infligees, blessures, infligeesALaCible);
 }
 
 /** La nouvelle Localisation d'une touche de Projectile sur `cible` est-elle due à sa naissance (`relanceLaLocalisation`) ?
@@ -9820,7 +9892,7 @@ function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant, touche
   if (!atteinte.atteint) return clore(get, touche, atteinte.lignes, { ...touche.mres, woundsLost: 0 }, 0);
   // Les Dégâts suivent le DR réduit par la Résistance à la Magie ; le jet figé n'est pas rejoué. LDB 85 l.302 ; LDB 13 l.155-163
   const mres = atteinte.drMod !== 0
-    ? evaluateMissile(caster, cible, spell, { ...touche.mres, zoneSpellDRMod: touche.zoneTalentMod }, touche.mres.location, touche.overcastDamageSteps, get().catalogue)
+    ? evaluateMissile(caster, cible, spell, { ...touche.mres, zoneSpellDRMod: touche.zoneTalentMod }, touche.mres.location, touche.overcastDamageSteps, get().catalogue, touche.rebond?.ligne && touche.rebond.bounce > 0 ? 0 : 1)
     : touche.mres;
   const appliquee = dansUnEvenement(() => appliquerToucheDeProjectile(get, set, { ...touche, mres, ...nouvelleLocalisationDuProjectile(touche, cible, get().catalogue) }), true);
   return { ...appliquee, lignes: [...atteinte.lignes, ...appliquee.lignes] };
@@ -9882,7 +9954,7 @@ function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible:
   const avantLeCoup = s.critWound ? instantaneAvantLeCoup(cible) : null; // LDB 17 l.32
   const suspendreSesEtapes = avantLeCoup && releverLesEtapesDuCoup(get, set, cible.id, avantLeCoup);
   const jouerLesEffets = (flow: Flow): EntreeDuJournal[] => runCastFlow(get, set, cible, caster, flow, ctxDuLancer(get, set, caster, spell, {
-    sl: s.sl, ...(s.marge != null ? { marge: s.marge } : {}), duree: s.duree, overcastDurationSteps: s.overcastDurationSteps, drDOption: s.drDOption,
+    sl: s.sl, jet: s.roll, ...(s.marge != null ? { marge: s.marge } : {}), duree: s.duree, overcastDurationSteps: s.overcastDurationSteps, overcastDamageSteps: s.overcastDamageSteps, drDOption: s.drDOption,
     chosenTableRolls: s.chosenTableRolls, sourceSpell: s.sourceSpell, critique: s.critique, formeChoisie: s.formeChoisie, objetVise: s.objetVise,
   }));
   const lignes = jouerLesEffets(spellFlowFor(spell.effects, 'target'));
@@ -9901,21 +9973,29 @@ type OpDeChaine = Extract<GameOp, { op: 'chain' }>;
 /** L'op `chain` du Sort, jouée par le lanceur. LDB 47 l.340 ; CRB 070 l.467 */
 const opDeChaine = (spell: Pick<SortJoue, 'effects'>): OpDeChaine | undefined => spellOps(spell.effects, 'caster').find((o): o is OpDeChaine => o.op === 'chain');
 
-/** Les distances, en cases, que respecte chaque rebond : depuis la cible précédente, et depuis le lanceur (`null` : libre). */
-function mesuresDuRebond(get: Get, caster: Combatant, spell: SortJoue, chaine: OpDeChaine): Pick<RebondDeChaine, 'hopTiles' | 'initialRange'> {
+type MesuresDuRebond = Pick<RebondDeChaine, 'hopTiles' | 'initialRange' | 'ligne'>;
+/** Les distances, en cases, que respecte chaque rebond : depuis la cible précédente, et depuis le lanceur (`null` : libre) ; et la
+ *  ligne du lanceur à `premiere` que suit celui qui traverse. LDB 48 l.43 */
+function mesuresDuRebond(get: Get, caster: Combatant, spell: SortJoue, chaine: OpDeChaine, premiere: Combatant | undefined): MesuresDuRebond {
   const { scene, catalogue } = get();
+  const echelle = echelleDe(scene);
+  const longueur = chaine.enLigne ? spellRangeTiles({ ...spell, range: (spell.initiales ?? spell).range }, caster, echelle, catalogue) : null;
   return {
+    ...(longueur !== null && caster.pos && premiere?.pos ? { ligne: casesDeLaZdE({ ...formeDeLigne(1, 0, echelle), longueur }, caster.pos, premiere.pos, premiere.pos.z, echelle) } : {}),
     hopTiles: porteeEnCases(Math.max(0, valeurSansTirage(chaine.hopMeters, caster, catalogue)), echelleDe(scene)),
     initialRange: chaine.dansLaPortee ? spellRangeTiles({ ...spell, range: (spell.initiales ?? spell).range }, caster, echelleDe(scene), catalogue) : null,
   };
 }
 
-/** La cible du prochain rebond : la plus proche de `prev`, de tout camp, ni touchée ni le lanceur. LDB 47 l.340 ; CRB 070 l.467 */
-function prochainRebond(get: Get, caster: Combatant, prev: Combatant, touchees: readonly string[], mesures: Pick<RebondDeChaine, 'hopTiles' | 'initialRange'>): Combatant | undefined {
+/** La cible du prochain rebond : la plus proche de `prev`, de tout camp, ni touchée ni le lanceur ; sur une ligne, la première qu'elle
+ *  traverse au-delà de `prev`. LDB 47 l.340 ; LDB 48 l.43 ; CRB 070 l.467 */
+function prochainRebond(get: Get, caster: Combatant, prev: Combatant, touchees: readonly string[], mesures: MesuresDuRebond): Combatant | undefined {
   const { battle, scene, catalogue } = get();
   const depuisPrev = (c: Combatant): number => distanceDeCombat(scene, prev, c, catalogue);
+  const { ligne } = mesures;
+  const surLaLigne = (c: Combatant): boolean => !ligne || (casesCouvrent(ligne, c, scene, catalogue) && distanceDeCombat(scene, caster, c, catalogue) >= distanceDeCombat(scene, caster, prev, catalogue));
   return (battle?.combatants ?? [])
-    .filter((c) => c.id !== caster.id && !touchees.includes(c.id) && !isOutOfAction(c, catalogue) && !refusDuDetourne(get, caster, c) && c.pos && depuisPrev(c) <= mesures.hopTiles
+    .filter((c) => c.id !== caster.id && !touchees.includes(c.id) && !isOutOfAction(c, catalogue) && !refusDuDetourne(get, caster, c) && c.pos && depuisPrev(c) <= mesures.hopTiles && surLaLigne(c)
       && (mesures.initialRange == null || distanceDeCombat(scene, caster, c, catalogue) <= mesures.initialRange))
     .sort((a, b) => depuisPrev(a) - depuisPrev(b))[0];
 }
@@ -9948,9 +10028,9 @@ function jouerLeRebond(get: Get, set: SetFn, touche: ToucheDeProjectile, blessur
     // « infligeant de nouveau les mêmes Dégâts » : le jet ORIGINAL du lancement, ré-évalué CONTRE cette
     // cible — le résultat déjà atténué de la précédente (Résistance à la Magie, loc de Critique) la
     // contaminerait. La cible d'un rebond est HORS de la zone du lancement : elle est SA propre zone.
-    if (rebond.degatsParSaut) spell = { ...spell, damage: (spell.damage ?? 0) + rebond.degatsParSaut };
+    if (rebond.degatsParSaut) spell = { ...spell, damage: valeurSansTirage(spell.damage ?? 0, caster, get().catalogue) + rebond.degatsParSaut };
     const contre = sousLaResistance(rebond.res, [next], spell, get().catalogue);
-    const r2 = evaluateMissile(caster, next, spell, contre.res, undefined, touche.overcastDamageSteps, get().catalogue);
+    const r2 = evaluateMissile(caster, next, spell, contre.res, undefined, touche.overcastDamageSteps, get().catalogue, rebond.ligne ? 0 : 1);
     lignes.push(entreeDEtapeDuSort({ etape: 'rebond', sort: { id: spell.id }, cible: { id: next.id, nom: nomDe(next) } }), ...contre.lignes);
     hitIds = [...hitIds, next.id];
     const maillon = appliquerTouchePourCible(get, set, next, {
@@ -9993,7 +10073,7 @@ function appliquerLeLancerSurCible(
   { contact, opp, horsDePortee, objetVise }: { contact?: ContactDuSort; opp?: { resisted: boolean; margin: number }; horsDePortee?: boolean; objetVise?: string } = {},
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
-  const { res, overcastDamageSteps: _degats, spell, ...fixe } = lancer;
+  const { res, spell, ...fixe } = lancer;
   const atteinte = atteinteDuSort(get, caster, spell, cible, { mres: res, zoneTalentMod: modDeZoneContre(portee, cible, cat), resiste: opp?.resisted, contactManque: contactManque(contact), horsDePortee });
   if (!atteinte.atteint) return atteinte.lignes;
   return [...atteinte.lignes, ...appliquerLeSortSurCible(get, set, caster, cible, {
@@ -10075,7 +10155,7 @@ export function applyCast(
   const rituel = extras?.rituel;
   const degatsDOption = slBonus({ drDOption: extras?.drDOption ?? 0 }, sort.damagePerSL); // LDB 51 l.17
   const spell: SortJoue = {
-    ...sort, ...(degatsDOption ? { damage: (sort.damage ?? 0) + degatsDOption } : {}),
+    ...sort, ...(degatsDOption ? { damage: valeurSansTirage(sort.damage ?? 0, caster, get().catalogue) + degatsDOption } : {}),
     ...(extras?.optionsDeSurincantation?.length || extras?.drDOption ? { lancement: get().forgerUnId('lancement') } : {}),
   };
   const battle = get().battle; // null = incantation HORS COMBAT (couture D) : même applyCast, sortie journal
@@ -10265,7 +10345,7 @@ export function applyCast(
         hitIds: targets.map((t) => t.id), bounce: 0,
         maxBounces: Math.max(0, valeurSansTirage(chainOp.maxBounces, caster, get().catalogue)) + slBonus({ issue: issueDeMarge(res.sl), drDOption }, chainOp.ciblesParDR),
         si: structuredClone(chainOp.si), ...(chainOp.degatsParSaut ? { degatsParSaut: chainOp.degatsParSaut } : {}),
-        ...mesuresDuRebond(get, caster, spell, chainOp), res,
+        ...mesuresDuRebond(get, caster, spell, chainOp, premiere), res,
       }
       : undefined;
     // Sort offensif : lanceur vers la cible, cible vers le lanceur.
@@ -15040,7 +15120,7 @@ export const TABLES = {
         pousserSauvegarde(set, porteur.id, reste, ws.suite);
         return;
       }
-      return { applique: reprendreApresSauvegarde(get, set, ws.suite, { sauvegarde: { sauve } }) };
+      return rendreLaTouche(step, () => ({ applique: reprendreApresSauvegarde(get, set, ws.suite, { sauvegarde: { sauve } }) }));
     },
     /** L'objet qui absorbe se décharge, et la suite du coup RÉ-ENTRE à son site d'origine avec les Blessures retranchées.
      *  ADE II 04 l.481 */
@@ -15052,7 +15132,7 @@ export const TABLES = {
       if (!porteur || !objet) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const pouvoir = pouvoirDeLObjet(objet, objetDuNarratif(get().campaignNarratif, get().catalogue));
       const suites = pouvoir ? payerLUsage(get, set, porteur, objet).suites : [];
-      return { applique: [...suites, ...reprendreApresSauvegarde(get, set, a.suite, { absorption: total })] };
+      return rendreLaTouche(step, () => ({ applique: [...suites, ...reprendreApresSauvegarde(get, set, a.suite, { absorption: total })] }));
     },
     casseDArme: appliquerLeDeDeLaCasse,
     toucheDeMaladresse: appliquerLeDeDeLaCasse,
@@ -15106,7 +15186,7 @@ export const TABLES = {
       const coup = step.meta?.coupALocaliser;
       if (!coup) return;
       const lieu = localisationTiree(step.table?.result?.id);
-      reprendreLeCoup(get, set, coup.mode === 'marin' ? { ...coup, coupDuMarin: toucheLocalisee(coup.coupDuMarin, lieu) } : toucheLocalisee(coup, lieu), []);
+      return rendreLaTouche(step, () => { reprendreLeCoup(get, set, coup.mode === 'marin' ? { ...coup, coupDuMarin: toucheLocalisee(coup.coupDuMarin, lieu) } : toucheLocalisee(coup, lieu), []); });
     },
     // LDB 14 l.3 ; LDB 18 l.53 ; LDB 46 l.30 ; CRB 038 l.51
     localisationDuCritiqueSansTouche: (get, set, step) => {
@@ -15235,7 +15315,7 @@ export const TABLES = {
      *  `resume:false` → la reprise de l'IA part de la FERMETURE de séquence (`jetValider('cascade')`, la sortie du bilan
      *  → `resumeSuspendedAI`). Le reste de l'attaque re-déclenché APPEND ses conséquences à la séquence
      *  (préservées par le liveMerge de commitStep). */
-    deviation: (get, set, step) => {
+    deviation: (get, set, step) => rendreLaTouche(step, () => {
       const dev = step.deviation;
       // Le pli n'a pas posé le Critique : sa cible est introuvable, la conséquence se DIT (patron `sauvegarde`).
       if (!dev) return step.critSeverity ? { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] } : undefined;
@@ -15254,7 +15334,7 @@ export const TABLES = {
         ...(faits.length ? { applique: entreesDesFaits(get(), faits), dejaDites: true as const } : {}),
         ...(avant.length ? { faitsDesEtapesValidees: Object.fromEntries(avant) } : {}),
       };
-    },
+    }),
     ventsDuLancement: (get, set, step) => {
       const pc = get().pendingCast;
       const roll = step.table?.result?.roll;

@@ -297,11 +297,11 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
   if (existing.derivedFrom) existing.derivedFrom = { ...existing.derivedFrom, stacks: 0 };
 }
 
-/** Tous les Points de Blessure de `c` perdus d'un coup, par `auteur`, et le fait de cette perte dans `log`. LDB 16 l.113 ;
- *  LDB 18 l.44, l.46 */
-export function viderLesBlessures(c: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue, source?: EffectSource): void {
-  const perdues = c.wounds.current;
-  basculerHorsDeCombat(c, auteur, () => { c.wounds.current = 0; }, cat, { source });
+/** Tous les Points de Blessure de `c` au-delà de `reste` perdus d'un coup, par `auteur`, et le fait de cette perte dans `log`. LDB 16 l.113 ;
+ *  LDB 18 l.44, l.46 ; LRCC 23 l.301 */
+export function viderLesBlessures(c: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue, source?: EffectSource, reste = 0): void {
+  const perdues = Math.max(0, c.wounds.current - reste);
+  basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; }, cat, { source });
   if (perdues > 0) log.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues }));
 }
 

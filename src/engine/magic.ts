@@ -73,6 +73,8 @@ import {
   drDesEffetsDansLaCible,
   skillDRBonusLines,
   offTerrainTestDRLines,
+  type FormuleSansTirage,
+  type GameOp,
   type OpPassive,
   charDRBonusOf,
 } from './ops';
@@ -201,8 +203,9 @@ export interface SpellLike {
   family?: import('./combatFeatures/types').CastingKind;
   /** Projectile magique + Dégâts — DONNÉE (multilangue), cf. SpellData. Remplace les regex sur la desc. */
   missile?: boolean;
-  damage?: number;
+  damage?: FormuleSansTirage;
   bypass?: ArmourBypass;
+  bonusFromBypass?: boolean;
   ignoreBE?: boolean;
   /** Sort Souffle — cf. SpellData. LDB 47 l.509 ; LDB 51 l.17 */
   breathAttack?: object;
@@ -656,15 +659,17 @@ export function knowsCastingSkill(c: Combatant, skill: RefDesignee, cat: Catalog
 }
 
 /**
- * Dégâts d'un Projectile magique, LUS DANS LA DONNÉE (`SpellData.missile`/`damage`/`bypass`/
- * `ignoreBE`), jamais par regex sur la desc FR (data-driven + multilangue). `null` si non-missile.
+ * Dégâts d'un Projectile magique de `lanceur`, LUS DANS LA DONNÉE (`SpellData.missile`/`damage`/`bypass`/
+ * `ignoreBE`), jamais par regex sur la desc FR (data-driven + multilangue). `null` si non-missile. LDB 50 l.71 ; LDB 48 l.423
  * Les Dégâts sont ADDITIFS (+ DR + BFM) — cf. `evaluateMissile`.
  */
 export function missileDamage(
   spell: SpellLike,
+  lanceur: Combatant,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { damage: number; bypass: ArmourBypass | undefined; ignoreBE: boolean } | null {
   if (!spell.missile) return null;
-  return { damage: spell.damage ?? 0, bypass: spell.bypass, ignoreBE: !!spell.ignoreBE };
+  return { damage: valeurSansTirage(spell.damage ?? 0, lanceur, cat), bypass: spell.bypass, ignoreBE: !!spell.ignoreBE };
 }
 
 
@@ -673,9 +678,15 @@ export function isMagicMissile(spell: SpellLike): boolean {
   return spell.missile === true;
 }
 
-/** Le Sort est-il une attaque contre la cible désignée : Projectile magique ou Souffle. LDB 46 l.101 ; CRB 070 l.443 */
-export function attaqueSaCible(spell: SpellLike): boolean {
-  return isMagicMissile(spell) || spell.breathAttack !== undefined;
+/** Le Flow du Sort émet-il un Projectile magique sur sa cible (`wounds.projectile`) ? LDB 46 l.101 */
+export function emetUnProjectile<E>(spell: { effects?: Flow<E> }): boolean {
+  return spellOps(spell.effects, 'target').some((o) => o.op === 'wounds' && !!o.projectile);
+}
+
+/** Le Sort est-il une attaque contre la cible désignée : Projectile magique, au lancer ou émis par son Flow, ou Souffle.
+ *  LDB 46 l.101 ; CRB 070 l.443 */
+export function attaqueSaCible<E>(spell: SpellLike & { effects?: Flow<E> }): boolean {
+  return isMagicMissile(spell) || spell.breathAttack !== undefined || emetUnProjectile(spell);
 }
 
 /** Le Projectile magique touche-t-il la cible du Sort par l'Incantation ? Celui d'un Sort Souffle touche par son attaque
@@ -725,7 +736,7 @@ export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; la
 /** Une ligne de `largeurM` sur `longueurM` mètres en cases : la demi-largeur suit la règle de pose du disque
  *  (`rayonDuDisque`, bande de 2·hw+1 cases comme un disque a 2·r+1 cases de côté), la longueur celle
  *  de la portée (`casesDansLaPortee`), que mesure la visée. LRCC 23 l.191, l.381 */
-export const formeDeLigne = (largeurM: number, longueurM: number, echelle: Echelle): FormeDeZdE =>
+export const formeDeLigne = (largeurM: number, longueurM: number, echelle: Echelle): Extract<FormeDeZdE, { kind: 'ligne' }> =>
   ({ kind: 'ligne', largeur: enUnites(largeurM, echelle, (n) => 2 * Math.max(0, Math.floor(n / 2)) + 1), longueur: casesDansLaPortee(longueurM, echelle) });
 
 /** La Portée chiffrée `range` du Sort `spell` en mètres, multipliée par ce que porte son lanceur ; `undefined` sinon. ADE II 04 l.448 */
@@ -1558,6 +1569,13 @@ export function degatsDuProjectileContre(
 export const sortDesVoisins = <S extends Pick<EntreeDuDataset<'spells'>, 'damage' | 'bypass' | 'effects'>>(spell: S, voisins: NonNullable<EntreeDuDataset<'spells'>['voisins']>): S =>
   ({ ...spell, damage: voisins.damage, bypass: voisins.bypass, effects: voisins.effects ?? { kind: 'sequence', etapes: [] } });
 
+/** `spell` tel que le lance l'op `wounds` à `projectile` de son Flow, aux Dégâts `degats` : un Projectile magique nu, sans autre effet ni
+ *  cible. LDB 46 l.101 ; VDM 10 l.518 */
+export const sortDuProjectile = <S extends EntreeDuDataset<'spells'>>(spell: S, op: Extract<GameOp, { op: 'wounds' }>, degats: number): S => ({
+  ...spell, missile: true, damage: degats, bypass: op.ignoreAP ? 'all' : op.bypassArmour, ignoreBE: !!op.ignoreTB, effects: { kind: 'sequence', etapes: [] },
+  breathAttack: undefined, bonusFromBypass: undefined, missileContre: undefined, voisins: undefined, cibleObjet: undefined, localisationAuChoix: undefined,
+});
+
 /** « Puissance totale » d'une Incantation Critique : le Sort est lancé (LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16). Les
  *  dizaines du dé vont à la seule Surincantation (`castOvercastBudget`), jamais au DR du Sort. Renvoie `res` À L'IDENTIQUE
  *  quand il est déjà lancé. */
@@ -1618,6 +1636,8 @@ export function evaluateMissile(
   /** DR alloués à la colonne « Dégât en plus » du Tableau de Surincantation (`VDM 02 l.198`). */
   overcastDamageSteps = 0,
   cat: Catalogue = catalogueDuProcessus(),
+  /** Le minimum de Blessures de la touche, nul au-delà de la première cible d'une ligne. LDB 48 l.43 */
+  plancher = 1,
 ): MissileResult {
   // Résistance à la Magie de la cible (`LDB 85 l.302` / `LDB 10 l.1026`) : le DR du Sort CONTRE ELLE.
   // Sous l'arbitrage NI (#1007), un DR réduit qui retombe sous le NI ne lance rien sur cette cible.
@@ -1628,18 +1648,20 @@ export function evaluateMissile(
   // Localisation : le jet d'Incantation inversé (LDB 46), SAUF Coup Critique → 1d100 frais (`locOverride`,
   // LDB 18 l.53) ; les Dégâts ci-dessous sont alors RÉ-ÉVALUÉS à cette loc (PA + mods de Domaine, l.55).
   const loc = locOverride ?? hitLocationByShape(reverseRoll(cr.roll), target.bodyShape, cat);
-  const spellDmg = missileDamage(spell);
+  const spellDmg = missileDamage(spell, caster, cat);
   // Attribut de Domaine (LDB 48 — L14) : Métal ignore les PA métalliques ET les ajoute en Dégâts ;
   // Cieux ignore les PA métalliques ; Ombres ignore tous les PA non magiques.
   const totalAP = effectiveArmourAt(target, loc, cat); // PA portés + temporisés (Armure Aethyrique)
   const dom = domainMissileMods(target, auDomaineDuLancement(caster, spell, cat), loc, totalAP, cat); // LRCC 23 l.105 ; LDB 47 l.309
-  const damage = degatsDuProjectile(caster, spellDmg?.damage ?? 0, sl, overcastDamageSteps, overcastSourceOf(spell), cat) + dom.bonusDamage;
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).
   const tb = spellDmg?.ignoreBE ? 0 : bonus(effectiveChar(target, 'endurance', cat));
   const paDuSort = bypassedAP(target, loc, spellDmg?.bypass, totalAP, cat);
+  // Les mêmes PA ne s'ajoutent qu'une fois, du Domaine ou du Sort. LRCC 23 l.257
+  const paAjoutes = Math.max(dom.bonusDamage, spell.bonusFromBypass ? paDuSort : 0);
+  const damage = degatsDuProjectile(caster, spellDmg?.damage ?? 0, sl, overcastDamageSteps, overcastSourceOf(spell), cat) + paAjoutes;
   const ap = Math.max(0, totalAP - Math.max(dom.apIgnored, paDuSort));
   const types = typesDuSort(spell.id, auDomaineDuLancement(caster, spell, cat).domainId?.id, cat);
-  const woundsLost = incomingDamageNullified(target, caster, true, cat) ? 0 : blessuresInfligeesPar(caster, target, Math.max(1, degatsAttenues(target, loc, types, damage, cat) - reductionDesDegats(target, cat) - (tb + ap)), cat);
+  const woundsLost = incomingDamageNullified(target, caster, true, cat) ? 0 : blessuresInfligeesPar(caster, target, Math.max(plancher, degatsAttenues(target, loc, types, damage, cat) - reductionDesDegats(target, cat) - (tb + ap)), cat);
   const defeated = target.wounds.current - woundsLost <= 0;
   const touche: ToucheDuCoup = {
     id: 'touche', attaquant: nomDe(caster), cible: nomDe(target), forme: target.bodyShape,

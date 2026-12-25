@@ -51,6 +51,7 @@ import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { estSoignable, estUneOuverture, ouvertureDuSoin } from './soin';
 import { libelleDuSoin } from './jetsEnVue';
 import type { DispellableSpell } from '../engine/dispel';
+import { viseLesMorts } from '../engine/spellRange';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
@@ -318,9 +319,6 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
   return { kind: 'ok', line: 'dashed', title: `Bordée ${side}`, skill: 'Tir de batterie', base: 0, mod: 0, dmg: null };
 }
 
-/** Le sort peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 */
-const viseLesMorts = (spell: Pick<EntreeDuDataset<'spells'>, 'target'>): boolean => spell.target?.kind === 'count' && spell.target.morts === true;
-
 /** Celui qui gît sur la case `pt` et que le sort armé peut viser : un Inconscient, ou un mort au sort qui vise les morts.
  *  LDB 42 l.110 ; LDB 48 l.546 ; CRB 067 l.93 ; CRB 071 l.139 */
 export function gisantSousLeSort(get: Get, pt: Pt): Combatant | undefined {
@@ -353,7 +351,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   const horsAtteinte = castTargetBlock(get, active, spell, target);
   if (horsAtteinte) return horsAtteinte.reason === 'cible-invalide' ? { kind: 'none' } : { kind: 'invalid', reason: horsAtteinte.reason };
   const pv = previewCast(s, { missile: toucheParLIncantation(spell) }, active, target, spell, null, cat);
-  const dmg = missile ? missileDamage(spell) : null;
+  const dmg = missile ? missileDamage(spell, active, cat) : null;
   return {
     kind: 'ok',
     line: 'dashed',

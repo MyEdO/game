@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
   perSLSchema,
+  formuleSansTirageSchema,
   enumNomme,
   castingNumberModSchema,
 } from '../grammaire/valeurs';
@@ -135,10 +136,13 @@ const champs = {
   target: spellTargetSchema.nullable(),
   duration: spellDurationSchema.nullable(),
   missile: z.boolean().optional(),
-  damage: z.number().optional(),
+  /** LDB 48 l.423 ; LDB 50 l.71 */
+  damage: formuleSansTirageSchema.optional(),
   /** LDB 51 l.17 */
   damagePerSL: perSLSchema.optional(),
   bypass: armourBypassSchema.optional(),
+  /** LRCC 23 l.257 */
+  bonusFromBypass: z.literal(true).optional(),
   ignoreBE: z.boolean().optional(),
   /** LDB 48 l.582 ; CRB 071 l.127 */
   missileContre: conditionSurLaVue('Cibles du projectile').optional(),
@@ -216,9 +220,10 @@ const doc = document(
     target: { label: 'Cible' },
     duration: { label: 'Durée' },
     missile: { label: 'Est un projectile magique' },
-    damage: { label: 'Dégâts (projectile magique)', hint: 'Bonus additif de Dégâts du projectile magique' },
+    damage: { label: 'Dégâts (projectile magique)', hint: 'Bonus additif de Dégâts du projectile magique', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     damagePerSL: { label: 'Dégâts par DR (projectile magique)', hint: 'Dégâts que l’option du Sort ajoute au projectile magique, payés sur le surplus' },
     bypass: { label: 'PA ignorés', hint: 'Les Points d’Armure de la cible que le projectile magique ignore : un nombre, ou une matière' },
+    bonusFromBypass: { label: 'PA ignorés ajoutés aux Dégâts', hint: 'Les Points d’Armure que le projectile magique ignore s’ajoutent à ses Dégâts' },
     ignoreBE: { label: 'Ignore le Bonus d’Endurance', hint: 'Le projectile magique ignore le Bonus d’Endurance de la cible' },
     missileContre: { label: 'Projectile contre', hint: 'Les cibles que le projectile magique frappe ; les autres ne subissent que les effets du sort' },
     voisins: { label: 'Autres cibles de la Zone', hint: 'Ce que subissent les autres cibles de la Zone d’Effet, à la place de la cible' },
@@ -289,7 +294,10 @@ const doc = document(
         if (uneFois && (ancre === 'point' || ancre === 'caster')) {
           ctx.addIssue({ code: 'custom', path: ['uneFois'], message: 'un sort à usage unique désigne sa cible : sans zone à un point ni au lanceur.' });
         }
-        const { missile, damagePerSL, voisins } = v as { missile?: boolean; damagePerSL?: z.output<typeof perSLSchema>; voisins?: z.output<typeof voisinsDuProjectileSchema> };
+        const { missile, bypass, bonusFromBypass, damagePerSL, voisins } = v as { missile?: boolean; bypass?: unknown; bonusFromBypass?: true; damagePerSL?: z.output<typeof perSLSchema>; voisins?: z.output<typeof voisinsDuProjectileSchema> };
+        if (bonusFromBypass && (!missile || bypass === undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['bonusFromBypass'], message: 'les PA ajoutés aux Dégâts sont ceux qu’ignore (« bypass ») un Projectile magique (« missile »).' });
+        }
         if (voisins?.damage !== undefined && !missile) {
           ctx.addIssue({ code: 'custom', path: ['voisins', 'damage'], message: 'les Dégâts des autres cibles sont ceux d’un Projectile magique (« missile »).' });
         }
