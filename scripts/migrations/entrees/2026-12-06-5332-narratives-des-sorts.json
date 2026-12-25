@@ -20569,124 +20569,19 @@
     "avant": "526fd6579a7a29eb",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "rollTable",
-                  "die": {
-                    "n": 1,
-                    "sides": 10
-                  },
-                  "entries": [
-                    {
-                      "min": 1,
-                      "max": 1,
-                      "ops": [
-                        {
-                          "op": "grantNaturalWeapon",
-                          "label": "Griffe de démonette",
-                          "damage": 9,
-                          "plusBF": false,
-                          "subType": {
-                            "id": "bagarre"
-                          },
-                          "qualities": [
-                            "magique"
-                          ]
-                        },
-                        {
-                          "op": "maxWeaponHands",
-                          "hands": 1
-                        }
-                      ]
-                    },
-                    {
-                      "min": 2,
-                      "max": 2,
-                      "ops": [
-                        {
-                          "op": "grantTrait",
-                          "trait": {
-                            "id": "peur",
-                            "value": 2
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "min": 3,
-                      "max": 3,
-                      "ops": [
-                        {
-                          "op": "narrative",
-                          "text": "votre volonté domine n'importe quel ennemi engagé en combat avec vous : vous pouvez le forcer à attaquer toute créature se trouvant dans un rayon égal en mètres à votre Bonus de Force Mentale."
-                        }
-                      ]
-                    },
-                    {
-                      "min": 4,
-                      "max": 4,
-                      "ops": [
-                        {
-                          "op": "narrative",
-                          "text": "Toute personne engagée en combat contre vous doit réussir un Test de **Force Mentale Intermédiaire (+0)** par Round."
-                        }
-                      ]
-                    },
-                    {
-                      "min": 5,
-                      "max": 5,
-                      "ops": [
-                        {
-                          "op": "narrative",
-                          "text": "vous appelez un ennemi visible présent dans votre zone de portée (qui correspond à votre Force Mentale en mètres)."
-                        }
-                      ]
-                    },
-                    {
-                      "min": 6,
-                      "max": 6,
-                      "ops": [
-                        {
-                          "op": "grantTrait",
-                          "trait": {
-                            "id": "perturbant"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "min": 7,
-                      "max": 7,
-                      "ops": [
-                        {
-                          "op": "narrative",
-                          "text": "vous gagnez +10 aux Tests d'Initiative et d'Agilité par DR obtenu lors du lancement du sort."
-                        }
-                      ]
-                    },
-                    {
-                      "min": 8,
-                      "max": 10,
-                      "ops": [
-                        {
-                          "op": "narrative",
-                          "text": "Lancer deux fois"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "rollTable",
+              "table": {
+                "id": "don-de-slaanesh"
+              }
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -20874,10 +20769,6 @@
                   "op": "testMod",
                   "amount": 10,
                   "characteristic": "sociabilite"
-                },
-                {
-                  "op": "narrative",
-                  "text": "pendant toute la durée du sort, toute trace de blessure visible sur son corps est cachée (mais les Points de Blessure perdus ne sont pas regagnés)"
                 }
               ]
             }
@@ -20923,8 +20814,9 @@
                   }
                 },
                 {
-                  "op": "narrative",
-                  "text": "attaquent toutes les créatures qui les entourent, amies ou ennemies"
+                  "op": "tourImpose",
+                  "geste": "attaquer",
+                  "parmi": "tous"
                 }
               ]
             }
@@ -21127,10 +21019,6 @@
                   "op": "deathWard"
                 },
                 {
-                  "op": "narrative",
-                  "text": "tant qu'elle ne subit pas d'autres dégâts."
-                },
-                {
                   "op": "atExpiry",
                   "flow": {
                     "kind": "si",
@@ -21155,6 +21043,30 @@
                       }
                     }
                   }
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onWoundLoss",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "suspendre-la-mort"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -21177,8 +21089,17 @@
               "on": "target",
               "ops": [
                 {
+                  "op": "percer",
+                  "quoi": [
+                    "invisible"
+                  ],
+                  "groupes": [
+                    "mort-vivant"
+                  ]
+                },
+                {
                   "op": "narrative",
-                  "text": "Pour la durée du Sort, la cible peut sentir *Shyish*, mais pas les autres Vents de Magie. De plus, la cible peut voir les esprits défunts normalement invisibles pour ceux qui n'ont pas de sens spéciaux."
+                  "text": "la cible peut sentir *Shyish*, mais pas les autres Vents de Magie."
                 }
               ]
             }
@@ -21238,31 +21159,32 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "sonne"
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "insensible-a-la-douleur"
+                }
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "sonne"
+                    }
                   }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "La nourriture est instantanément et totalement cuite à la perfection, comme souhaité."
-                }
-              ]
+                ]
+              }
             }
           },
           {

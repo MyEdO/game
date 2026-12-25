@@ -59601,5 +59601,336 @@
         "ops": []
       }
     ]
+  },
+  {
+    "id": "don-de-slaanesh",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Don de Slaanesh",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "label": "Griffe de démonette",
+        "ops": [
+          {
+            "op": "grantNaturalWeapon",
+            "label": "Griffe de démonette",
+            "damage": 9,
+            "plusBF": false,
+            "subType": {
+              "id": "bagarre"
+            },
+            "qualities": [
+              "magique"
+            ]
+          },
+          {
+            "op": "maxWeaponHands",
+            "hands": 1
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "label": "Aspect démoniaque",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "peur",
+              "value": 2
+            }
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "label": "Sombre séduction",
+        "ops": [
+          {
+            "op": "gesteOffert",
+            "viseUnAdversaire": true,
+            "durationRounds": {
+              "bonusOf": "force-mentale"
+            },
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "engaged"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "allegeance",
+                      "conduite": "lanceur"
+                    },
+                    {
+                      "op": "effetsDeclenches",
+                      "effects": [
+                        {
+                          "trigger": "onDeplacement",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "not",
+                              "of": {
+                                "kind": "engaged"
+                              }
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "sort": {
+                                      "id": "don-de-slaanesh"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "label": "Aura enchanteresse",
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onRoundStart",
+                "on": "engages",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "intermediaire"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "restriction",
+                          "gating": {
+                            "action": "none",
+                            "cannotDefend": true
+                          }
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "effects": [
+                            {
+                              "trigger": "onRoundEnd",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "leverLEffetDurable",
+                                      "sort": {
+                                        "id": "don-de-slaanesh"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "label": "Chant des sirènes",
+        "ops": [
+          {
+            "op": "gesteOffert",
+            "viseUnAdversaire": true,
+            "durationRounds": {
+              "bonusOf": "force-mentale"
+            },
+            "flow": {
+              "kind": "choix",
+              "invite": "Que fait l’ennemi appelé ?",
+              "options": [
+                {
+                  "id": "venir",
+                  "label": "Il vient au plus vite",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "tourImpose",
+                          "geste": "rejoindre",
+                          "qui": "lanceur"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "briser",
+                  "label": "Il subit un État Brisé",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onAttacked",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "sort": {
+                          "id": "don-de-slaanesh"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "label": "Musc soporifique",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "perturbant"
+            }
+          }
+        ]
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "label": "Rapidité surnaturelle",
+        "ops": [
+          {
+            "op": "testMod",
+            "characteristic": "initiative",
+            "amount": {
+              "times": {
+                "of": {
+                  "sl": "incantation"
+                },
+                "factor": 10
+              }
+            }
+          },
+          {
+            "op": "testMod",
+            "characteristic": "agilite",
+            "amount": {
+              "times": {
+                "of": {
+                  "sl": "incantation"
+                },
+                "factor": 10
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 8,
+        "max": 10,
+        "label": "Lancer deux fois",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "don-de-slaanesh"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "don-de-slaanesh"
+            }
+          }
+        ]
+      }
+    ],
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 37,
+      "note": "PDTC 27 l.171"
+    }
   }
 ]
