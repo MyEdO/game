@@ -127,6 +127,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     /** Pourquoi la visite ne se quitte pas : le site ouvert, ou dont la rangée ne se connaît qu'à l'entrée. */
     const refusDeRepartir = (): string | null => (visite ? refusDeRendreLaVisite(etat(), visite.visite) : null);
     const rendre = () => {
+      section.setAttribute('aria-busy', String(calculDu));
       const s = etat();
       const { lieu, disposition, monde, commerce, pagesDuLieu, duJet, zones: vue } = vueDeGestion(table(), panneau, () => null);
       const { ici, employeur } = groupeALaTable(table());
@@ -269,7 +270,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const calculer = (agir: () => Iterator<void, void> | void) => {
       let travail: Iterator<void, void> | void;
       calculDu = true;
-      rendre();
+      if (section.getAttribute('aria-busy') !== 'true') rendre();
       const suivre = () => {
         const fin = typeof Worker === 'undefined' ? Infinity : performance.now() + A_COUP_MS[document.visibilityState];
         let suite: (() => void) | null = null;

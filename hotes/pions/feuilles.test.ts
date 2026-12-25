@@ -17,3 +17,30 @@ it('aucune classe réglée à la fois par le kit et par les pions : l’une chan
   expect([kit.size > 100, desPions.size > 50], 'les deux couches se lisent').toEqual([true, true]);
   expect([...desPions].filter((c) => kit.has(c))).toEqual([]);
 });
+
+/** `s` coupé là où `ici` le dit, hors de toute parenthèse et de tout crochet. */
+const couper = (s: string, ici: RegExp): string[] => {
+  const parts = [''];
+  let profondeur = 0;
+  for (const c of s) {
+    if (')]'.includes(c)) profondeur -= 1;
+    if (!profondeur && ici.test(c)) parts.push('');
+    else parts[parts.length - 1] += c;
+    if ('(['.includes(c)) profondeur += 1;
+  }
+  return parts.map((p) => p.trim()).filter(Boolean);
+};
+/** Le bout du sélecteur `s` désigne-t-il n'importe quel élément : ni balise, ni classe, ni id, ni attribut. */
+const viseTout = (s: string): boolean => {
+  const bout = couper(s, /[\s>+~]/).at(-1)!;
+  const choix = /:(?:is|where)\((.*)\)/.exec(bout);
+  if (choix) return couper(choix[1], /,/).some(viseTout);
+  return !/[\w.#[]/.test(bout.replace(/:[\w-]+(\(.*\))?/g, ''));
+};
+
+it('aucune règle ne vise tout élément sous un `:has()` : Chromium y recalcule le style de la page entière à chaque nœud posé. MyEdO/game#5982', () => {
+  const fautives = (['kit', 'pions'] as const).flatMap(feuillesDe).flatMap((f) => reglesCss(lire(`hotes/${f}`)).flatMap((r) => r.selecteurs)
+    .filter((s: string) => couper(s, /[\s>+~]/).slice(0, -1).some((c) => c.includes(':has(')) && viseTout(s)).map((s: string) => `${f} ${s}`));
+  expect([viseTout('.a:has(>.b)>*'), viseTout('.a>:is(.b,.c+:not(.d))'), viseTout('.a>:is(.b,li:first-child)')]).toEqual([true, true, false]);
+  expect(fautives).toEqual([]);
+});

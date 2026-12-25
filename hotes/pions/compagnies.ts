@@ -66,7 +66,7 @@ export function dessinerLesCompagnies(monde: MondeAMontrer, niveau: number, eche
     const p = pointDeLaRencontre(monde, r);
     const rayon = cote * 0.22;
     const [x, y] = [p.x * L, p.y * H];
-    return `<g class="rencontre" role="button" tabindex="-1" ${r.attrs}${apercuDe(r.apercu)}><circle cx="${x}" cy="${y}" r="${rayon}"/>`
+    return `<g class="rencontre" role="button" tabindex="-1" ${r.attrs}${apercuDe(r.apercu)}><circle cx="${x}" cy="${y}" r="${rayon}"/><circle class="lueur" cx="${x}" cy="${y}" r="${rayon}"/>`
       + `<path d="M${x - rayon * 0.55} ${y - rayon * 0.55}L${x + rayon * 0.55} ${y + rayon * 0.55}M${x + rayon * 0.55} ${y - rayon * 0.55}L${x - rayon * 0.55} ${y + rayon * 0.55}"/></g>`;
   });
   const trajets = monde.compagnies.flatMap((c) => {
@@ -86,8 +86,9 @@ export function dessinerLesCompagnies(monde: MondeAMontrer, niveau: number, eche
   const pions = monde.compagnies.map((c) => {
     const p = pieds.get(c.id)!;
     const choisie = c.id === m.choisie;
+    const anneau = `cx="0" cy="0" rx="${largeur * 0.75}" ry="${largeur * 0.3}"`;
     return `<g class="pion-de-compagnie${choisie ? ' choisie' : ''}"${styleDeLaTeinte(teinte(c.faction))} data-compagnie="${esc(c.id)}" transform="translate(${p.x} ${p.y})" role="button" tabindex="-1"${apercuDe(m.apercu(c))}>`
-      + (choisie ? `<ellipse class="anneau" cx="0" cy="0" rx="${largeur * 0.75}" ry="${largeur * 0.3}"/>` : '')
+      + (choisie ? `<ellipse class="lueur" ${anneau}/><ellipse class="anneau" ${anneau}/>` : '')
       + `${contenuDeLEcu(largeur, c.membres.length, emblemeDeLaCompagnie(c, m.emblemes))}</g>`;
   });
   return `<g class="compagnies"><g class="rencontres">${rencontres.join('')}</g><g class="trajets">${trajets.join('')}</g><g class="pions">${pions.join('')}</g></g>`;
