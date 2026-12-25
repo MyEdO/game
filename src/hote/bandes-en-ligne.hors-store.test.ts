@@ -918,6 +918,20 @@ describe('les fins, une par bande (MyEdO/game#5325)', () => {
     expect([get().partyWiped, termeDUneBande(get())?.bande.compagnie]).toEqual([true, bande]);
   });
 
+  it('un survivant aux mains de l’ennemi : la bande n’est pas anéantie, elle peut le racheter ; mort en captivité, elle l’est', () => {
+    const { o, bande } = session(A);
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    const [garde] = effectifDeLaCompagnie(get(), bande).filter((h) => h.id === 'garde');
+    set((s: Jeu) => ({
+      compagnies: s.compagnies.map((c) => (c.id === bande ? { ...c, reserve: c.reserve.filter((m) => m.heros.id !== 'garde') } : c)),
+      detenus: [{ heros: garde, compagnie: bande, lieu: { lieu: A as never }, geole: 'poste', gravite: 'mineur', depuis: s.gameTime, captif: {} }],
+    }));
+    tuer(o, 'anna');
+    expect([get().partyWiped, termeDUneBande(get())]).toEqual([false, undefined]);
+    set((s: Jeu) => ({ detenus: s.detenus.map((d) => ({ ...d, heros: { ...d.heros, dead: true } })) }));
+    expect(termeDUneBande(get())?.bande.compagnie).toBe(bande);
+  });
+
   it('un vivant dans une autre de ses compagnies : la bande n’est pas anéantie ; son dernier mort la fait quitter, toutes ses compagnies avec elle', () => {
     const { o, bande } = session(A);
     o.partie.etat().creerLaCompagnie('Seconde d’Anna', undefined);

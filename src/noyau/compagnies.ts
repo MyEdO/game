@@ -90,10 +90,10 @@ export const participantDeLaCompagnie = (s: Pick<Jeu, 'compagnies'>, id: IdDeCom
 export const compagniesDuParticipant = (s: Pick<Jeu, 'compagnies'>, participant: IdParticipantDeCampagne): Compagnie[] =>
   s.compagnies.filter((c) => !c.pilotage && !c.candidats && !groupeSansBande({ compagnieDuGroupe: c.id }) && participantDeLaCompagnie(s, c.id) === participant);
 
-/** Les compagnies du participant `participant` ont-elles des membres, et aucun qui survive : morts, ou damnés ? PUR.
- *  LDB 19 l.89 ; MyEdO/game#5325 */
-export function sansSurvivant(s: EtatDesCompagnies, participant: IdParticipantDeCampagne): boolean {
-  const siens = compagniesDuParticipant(s, participant).flatMap((c) => effectifDeLaCompagnie(s, c.id));
+/** Les compagnies du participant `participant` ont-elles des membres, détenus compris, et aucun qui survive : morts, ou damnés ? PUR.
+ *  LDB 19 l.89 ; MyEdO/game#5325 ; MyEdO/game#7658 */
+export function sansSurvivant(s: EtatDesCompagnies & Pick<Jeu, 'detenus'>, participant: IdParticipantDeCampagne): boolean {
+  const siens = compagniesDuParticipant(s, participant).flatMap((c) => [...effectifDeLaCompagnie(s, c.id), ...s.detenus.flatMap((d) => (d.compagnie === c.id ? [d.heros] : []))]);
   return siens.length > 0 && siens.every((h) => h.dead || h.damned);
 }
 
