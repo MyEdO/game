@@ -108,6 +108,17 @@ persistance — chaque combat spawn une coque fraîche.
   tient, joué une fois à chaque clôture du tour de campagne (`rapporterLeLieu`, `src/noyau/tourDeCampagne.ts`), présente
   ou non, sous son membre debout de moindre Corruption (`on: 'heros'`), les Expositions qu'il doit encore comptées. L'op
   `giveTrapping` sous `on: 'heros'` donne l'objet à ce porteur ; l'Effet `giveTrapping` en fait, au groupe, du butin à répartir.
+- SORTIES d'une scène (`sortiesDeLaScene`, `src/noyau/sortiesDeLaScene.ts`) — aucune ne s'écrit : la scène d'un lieu en a une
+  par voisin qu'une route connue du groupe relie, à la case atteinte à pied la plus avancée vers la position du voisin sur la carte
+  (nord vers `y` 0, ouest vers `x` 0). Une scène sans `zoneJouable` n'en a pas. Qui arrive d'un voisin entre du côté de sa
+  sortie ; l'`entry` du lieu (`MapPlace.entry`) l'emporte.
+- INTÉRIEUR d'un établissement (`PlaceService.scene`) — une scène sans `zoneJouable`, qui porte ses gens, son mobilier et son
+  `heroStart`, d'où l'on ressort dans la rue. On y entre par l'entité de la scène du lieu qui porte son `etablissement: { id }`
+  (enseigne, porte, étal), et l'on ressort devant elle. Sans intérieur, la même entité ouvre ce que l'établissement propose ;
+  portée par une personne, c'est elle qui le dit.
+- OFFRE dite dans une conversation (`DialogueChoice.offre: { etablissement: { id }, offre }`) — la réplique prend l'offre
+  de l'établissement (`offres[].id`, ou `entrer`, `dormir`, `informations` de sa sorte) : prix, refus et Flow s'y lisent, donc ne
+  s'écrivent pas au choix. `validateScene` refuse une sorte qui vend dans un lieu sans `taille` ni `port`.
 - Les deux `when` s'écrivent dans l'algèbre `Condition` (§ 9 : `setFlag` pose le drapeau, `evalCondition`
   — `src/engine/flowCore.ts` — l'évalue). Le contexte de la carte ne porte que drapeaux, horloge, groupe
   et bourse : les kinds qui lisent une cible, un lanceur ou un état de combat sont REFUSÉS à l'authoring

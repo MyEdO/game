@@ -54,6 +54,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import type { Dir8 } from '../../geometry/dir8';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import type { Calage } from '../../data/schemas/props.types';
+import type { IdDEtablissement } from '../../lib/idDeLieu';
 import { pointDeCase, type Pt } from './path';
 import { estAbsent, terrainHorsGrille, terrainWalkable } from './terrain';
 import { entityBlockedAt } from './sceneRules';
@@ -192,6 +193,9 @@ export interface SceneEntity {
    *  capacités (dialogue, marchand, jeu de taverne) vivent sur l'instance et se dérivent sans lui.
    *  Lu par le dériveur UNIQUE `actionsDe` (`noyau/monde/usable.ts`) et par personne d'autre. */
   usable?: { assise?: true; actions?: ActionAuthoree[] };
+  /** L'établissement du lieu que l'entité tient ou affiche (`PlaceService.id`) : sa porte quand il a une scène, ce qu'on y
+   *  fait sinon (`consulter`). MyEdO/game#7827 */
+  etablissement?: { id: IdDEtablissement };
   /** RÔLE combat optionnel (au même titre que dialogue/marchand) : présent = ce personnage peut être
    *  enrôlé dans une rencontre (cf. EncounterMember). Porte les choix d'auteur qui DÉCRIVENT la
    *  personne au combat — son profil (corps/statblock) et son apparence vivent déjà sur l'entité. */

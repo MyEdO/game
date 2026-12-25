@@ -26,8 +26,10 @@ import {
 import { procedureDeLaVoie } from '../engine/coque';
 import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { distanceDeRoute } from '../engine/travel';
-import { formatMoney, fromBrass } from '../engine/money';
-import { condCtx } from './bourseFlow';
+import { formatMoney, fromBrass, toBrass, type Money } from '../engine/money';
+import { condCtx, prixHorsChoix } from './bourseFlow';
+import { testAnnonce, type TestAnnonce } from './dialogue';
+import type { IdDeCompagnie } from './designations';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { wallApp } from './monde/volume/structures';
 import type { RecitEnVue } from './recitEnVue';
@@ -48,7 +50,6 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { montantAuSoldeDeLObjectif } from './combatEffects';
 import { gagesDeLaPersonne } from './creation/engagement';
-import { toBrass } from '../engine/money';
 import { referentDeScene } from './navireOps';
 import { walkFlow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
@@ -69,10 +70,10 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
  *  hebdomadaires, en sous, de la personne qu'engage `engagerAGages`. MyEdO/game#7024 ; MyEdO/game#7489 */
 export interface EngagementDeLOffre { recit?: string; poseur?: Designe; delaiJours?: number; montantAuSolde?: number; gages?: number }
 
-/** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), et ce
- *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif ou engage à gages, ou l'affiche à laquelle il répond et,
+/** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), le
+ *  prix et le Test de l'offre qu'il prend, ce qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif ou engage à gages, ou l'affiche à laquelle il répond et,
  *  quand elle lui est proposée, le geste qui la décline. */
-export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre; affiche?: AfficheEnVue; decliner?: Pick<GesteDuService, 'libelle' | 'geste'> }
+export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; prix?: Money; test?: TestAnnonce; engage?: EngagementDeLOffre; affiche?: AfficheEnVue; decliner?: Pick<GesteDuService, 'libelle' | 'geste'> }
 
 /** La rangée tirée d'une étape que le générateur d'un établissement montre (`vues`) : l'étape, son libellé, celui de la
  *  rangée et sa prose, `null` sans elle. MyEdO/game#7489 */
@@ -89,7 +90,7 @@ export interface PointDInteretEnVue { id: string; nom: string; geste: GesteDuSer
 /** Une compagnie du lieu auprès de qui le groupe joue : son nom, ce qu'elle fait d'abord (`premierBut`), `null` si elle ne suit
  *  aucun ordre, et ses gestes, la rejoindre ou la quitter (`gestesAupresDesCompagnies`), lui acheter ou lui céder une rumeur
  *  (`gestesDeRumeur`). MyEdO/game#7024 ; MyEdO/game#7128 */
-export interface CompagnieAuLieu { id: string; nom: string; but: string | null; gestes: GesteDuService[] }
+export interface CompagnieAuLieu { id: IdDeCompagnie; nom: string; but: Exclude<ButDeCampagne, 'replier'> | null; gestes: GesteDuService[] }
 
 /** Le site où se tient le groupe : son nom, ses fouilles ou la poursuite qui les précède, un geste par héros que l'IA ne
  *  tient pas, et l'entrée ou la sortie (`siteDuLieuEnVue`). Lustria 84 l.9-51 ; MyEdO/game#7024 */
@@ -166,7 +167,8 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
 function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
   const offres = svc.offres.filter((offre) => !offreTenue(s, offre)).map((offre): GesteDuService => {
     const engage = engagementDuFlow(s, offre.flow);
-    return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(engage ? { engage } : {}) };
+    const test = testAnnonce(offre.flow, { cc: condCtx(() => s), groupe: s.party, catalogue: catalogueDu(s) });
+    return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(offre.prix ? { prix: prixHorsChoix(s, offre.prix).montant } : {}), ...(test ? { test } : {}), ...(engage ? { engage } : {}) };
   });
   return [...offres, ...recrutementAuService(s, svc)];
 }
@@ -214,7 +216,7 @@ const idDuGesteDeRumeur = (g: GesteDeRumeur): string =>
   [g.axe, ...(g.axe === 'cederLaRumeur' ? [cleDeLaRumeur(g.rumeur)] : g.heros === undefined ? [] : [g.heros])].join('/');
 
 /** Les compagnies du lieu où le groupe joue un geste (`gestesAupresDesCompagnies`, `gestesDeRumeur`). */
-function compagniesAuLieu(s: Jeu): CompagnieAuLieu[] {
+export function compagniesAuLieu(s: Jeu): CompagnieAuLieu[] {
   const gestes = [
     ...gestesAupresDesCompagnies(s).map(({ compagnie, axe, refus }) => ({
       compagnie, geste: { id: axe, libelle: libelleDuChoix('ecranDuLieu', axe), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', axe, compagnie] }, refus } satisfies GesteDuService,
@@ -227,7 +229,7 @@ function compagniesAuLieu(s: Jeu): CompagnieAuLieu[] {
   return s.compagnies.flatMap((c) => {
     const siens = gestes.filter((g) => g.compagnie === c.id).map((g) => g.geste);
     const but = premierBut(s, c);
-    return siens.length ? [{ id: c.id, nom: c.label, but: but && t(`lieu.but.${but}`), gestes: siens }] : [];
+    return siens.length ? [{ id: c.id, nom: c.label, but, gestes: siens }] : [];
   });
 }
 

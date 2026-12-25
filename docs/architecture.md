@@ -839,6 +839,9 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             La matière des primitives se choisit (`hotes/kit/themes.ts`) : bois, ou matière unie claire ou sombre
                             (`themes/uni.css`), posée à la racine du document par `installerLaPage` et
                             choisie aux options de chaque page (`choisirLeTheme`, `hotes/pions/page.ts`).
+                            La grande scène (`grandeScene.ts`, montée par `hotes/pions/ecranDeScene.ts`) montre le lieu en plein
+                            écran, ses gens, ses sorties et la conversation ; ce qui s'ouvre d'elle prend sa matière
+                            (`fenetresDeScene.css`), et ses touches sont celles de `commandes.ts`, que le manuel lit.
                             La page de gestion de compagnie (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion,
                             le panneau ou les onglets et transmet les gestes au projet.
                             `hotes/pions/editeurDuPlateau.ts` monte le gabarit d'édition sur une scène ou une carte.

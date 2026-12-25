@@ -48,6 +48,7 @@ import { TIME_COST } from '../engine/timeCost';
 import { OCCUPER_LE_TOUR } from './tourDeCampagne';
 import { valeurSansTirage } from '../engine/formule';
 import { refuserGeste } from './refusVisible';
+import { refusDuService, servicesDuLieu } from './lieuFlow';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
 import { fenetreDuJeu } from './combatAuto';
@@ -78,6 +79,14 @@ const JOUER_CAPACITE: Readonly<Record<CapaciteId, (get: Get, set: Set, ent: Scen
     if (dlg) set({ dialogue: ouvrirDialogue(get(), dlg, ent.id) });
   },
   commercer: (get, _set, ent) => get().ouvrirLeMarchand(ent.id),
+  // Sa porte s'ouvre sur sa scène ; à l'intérieur, ou sans scène, ce qu'on y fait.
+  consulter: (get, set, ent, scene) => {
+    const tenu = servicesDuLieu(get()).find((x) => x.id === ent.etablissement?.id);
+    if (!tenu?.scene || tenu.scene.id === scene.id) return get().ouvrirLeLieu();
+    const refus = refusDuService(get(), tenu);
+    if (refus) return void refuserGeste(get, set, refus);
+    get().quitterLaScene(tenu.scene.id);
+  },
 };
 
 /** Places JOUABLES d'une entité : la géométrie vit sur le TYPE de décor, donc seule une instance de
@@ -242,7 +251,8 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
  *  Marchandage) : l'offre et son Flow modulés (`offreAuNegoce`), son prix payé (`payerLePrix`) par son preneur (sinon par
  *  le premier membre vivant de sa compagnie, sinon par le meneur du monde), ou ses apports
  *  (`payWithAllocation`), dont le refus se dit
- *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de ce même acteur, l'ordre qui occupe sa compagnie
+ *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de ce même acteur, tu quand l'offre du groupe ne fait
+ *  qu'ouvrir sa fenêtre, l'ordre qui occupe sa compagnie
  *  (`OCCUPER_LE_TOUR`) quand l'offre prend le tour, le Flow joué (`runFlow`), porté par
  *  le `preneur`, sinon par ce membre, puis
  *  l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de `jouerAction`, de
@@ -256,7 +266,8 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
     ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : { motif: 'apportsHorsBourse' })
     : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
   if (refus) return void refuserGeste(get, set, refus);
-  get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
+  const ouvreUneFenetre = !acteur && !offre.prix && flow.kind === 'effet' && flow.effet.type === 'ouvrirLEtablissement';
+  if (!ouvreUneFenetre) get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
     verbe: 'accepterLOffre', offre: dataLabel(libelle), ...(nom ? { lieu: dataLabel(nom) } : {}),
   }));
   if (offre.prendLeTour) get().ordonner(compagnie ?? get().compagnieDuGroupe, OCCUPER_LE_TOUR);

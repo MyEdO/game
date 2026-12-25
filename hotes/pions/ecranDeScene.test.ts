@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+/** L'écran de la grande scène (`monterLEcranDeScene`, MyEdO/game#7827) : le groupe marche le long de son chemin, ce qui
+ *  l'attend s'ouvre à son arrivée, ses sorties se pressent. Scène et carte CONSTRUITES. */
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
+import { engage } from '../../src/noyau/creation/engagement.testkit';
+import { lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
+import { emptyScene } from '../../src/noyau/monde/scene';
+import { emptyNarratif } from '../../src/noyau/monde/campaignNarratif';
+import type { WorldMap } from '../../src/noyau/worldMap';
+import { enScene } from '../../src/hote/enScene';
+import type { VueDeLaCompagnie } from '../kit/compagnieDeScene';
+import type { VueDeLaGrandeScene } from '../kit/grandeScene';
+import { monterLEcranDeScene } from './ecranDeScene';
+import { dessinsDeLaPage } from './page';
+import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
+
+type Porteur = VueDeLaGrandeScene['scene']['porteurs'][number];
+
+const [PORT, RUINE] = ['port-a-l-ecran', 'ruine-a-l-ecran'].map((id) => lieuDeTest(id));
+const CARTE = {
+  id: 'carte', label: 'Carte',
+  places: [
+    { id: PORT, label: 'Le Port', pos: { x: 0, y: 0 }, scene: { id: 'port' } },
+    { id: RUINE, label: 'La Ruine', pos: { x: 50, y: 0 }, scene: { id: 'ruine' } },
+  ],
+  routes: [{ id: 'piste', a: { id: PORT }, b: { id: RUINE }, km: 60, modes: ['pied'] }],
+} as unknown as WorldMap;
+
+poserLEcranDeJsdom();
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'setTimeout', 'clearTimeout'] });
+  vi.stubGlobal('Worker', class {});
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+});
+afterEach(() => {
+  for (const el of document.querySelectorAll<HTMLElement>('.grande-scene')) el.hidden = true;
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+/** L'écran monté sur un groupe de deux héros au port, montré une première fois ; `montrer` le montre à la case `x`, au bout
+ *  du chemin qui y mène, sa scène dite par `scene`. */
+function aLEcran() {
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4 } });
+  const port = { ...emptyScene('port', 12, 12), zoneJouable: { x: 1, y: 1, w: 10, h: 10 } };
+  port.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 5 } });
+  banc.getState().chargerLeProjet({ scenes: [port, emptyScene('ruine', 6, 6)], entryId: 'port', worldMap: CARTE, narratif: emptyNarratif(), projet: null });
+  for (const id of ['h1', 'h2']) banc.getState().recruterLeHeros(engage(id));
+  banc.setState({ partyPos: { x: 2, y: 5 } });
+  const racine = document.createElement('div');
+  document.body.replaceChildren(racine);
+  const clics: unknown[] = [];
+  const etat = () => banc.getState() as never;
+  const ecran = monterLEcranDeScene(racine, dessinsDeLaPage(etat), { cliquer: (cible, id) => clics.push([cible, id]) });
+  const montrer = (x: number, scene: Partial<VueDeLaGrandeScene['scene']> = {}, fenetre = false) => {
+    const de = banc.getState().partyPos.x;
+    banc.setState({ partyPos: { x, y: 5 } });
+    const chemin = Array.from({ length: Math.abs(x - de) + 1 }, (_, i) => ({ x: de + i * Math.sign(x - de), y: 5, z: 0 }));
+    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, outils: [], equipe: [], pied: [], mener: null, fenetre, nouvelles: [], refus: null }, chemin);
+  };
+  montrer(2);
+  const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-heros')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
+  return { racine, ecran, montrer, meneur, clics };
+}
+
+it('le meneur gagne sa case pas après pas, son compagnon avec lui, puis ce qui attend son arrivée se joue', () => {
+  const { racine, ecran, montrer, meneur } = aLEcran();
+  const [depart] = meneur();
+  montrer(8);
+  let arrive = 0;
+  ecran.aLArrivee(() => { arrive += 1; });
+  expect(meneur()).toEqual([depart, true]);
+  expect(racine.querySelectorAll('.pion.marche'), 'son compagnon aussi').toHaveLength(2);
+  vi.advanceTimersByTime(500);
+  const [enRoute] = meneur();
+  expect([enRoute > depart, arrive]).toEqual([true, 0]);
+  vi.advanceTimersByTime(3000);
+  const [arrivee, marche] = meneur();
+  expect([arrivee > enRoute, marche, arrive]).toEqual([true, false, 1]);
+});
+
+it('un autre geste en chemin repart de là où l’on en est, et ce qu’attendait la première arrivée ne se joue pas', () => {
+  const { ecran, montrer, meneur } = aLEcran();
+  montrer(8);
+  let arrive = 0;
+  ecran.aLArrivee(() => { arrive += 1; });
+  vi.advanceTimersByTime(400);
+  const [enRoute] = meneur();
+  montrer(4);
+  expect(meneur()).toEqual([enRoute, true]);
+  vi.advanceTimersByTime(4000);
+  expect([meneur()[1], arrive]).toEqual([false, 0]);
+});
+
+it('la conversation s’ouvre à l’arrivée ; une touche y mène d’un coup', () => {
+  const { racine, montrer, meneur } = aLEcran();
+  montrer(8, { conversation: { orateur: null, replique: 'Halte.', reponses: [] } });
+  vi.advanceTimersByTime(300);
+  expect(racine.querySelector('.gs-conversation')).toBeNull();
+  dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
+  expect([racine.querySelector('.gs-replique')?.textContent, meneur()[1]]).toEqual(['Halte.', false]);
+});
+
+it('sous une demande de mouvement réduit, le groupe est à sa case sur-le-champ', () => {
+  const { montrer, meneur } = aLEcran();
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  montrer(8);
+  expect(meneur()[1]).toBe(false);
+});
+
+it('une sortie porte le nom de son lieu, son voyage et le départ qu’elle joue', () => {
+  const { racine } = aLEcran();
+  const [sortie, ...autres] = racine.querySelectorAll<HTMLElement>('.gs-sortie');
+  expect(autres).toEqual([]);
+  expect([sortie.querySelector('b')!.textContent, sortie.dataset.partir, sortie.querySelector('small') !== null]).toEqual(['La Ruine', RUINE, true]);
+  expect(racine.querySelectorAll('.gs-seuil')).toHaveLength(1);
+});
+
+it('une porte se presse à son nom, sans marcher jusqu’à elle ; une fenêtre ouverte la retire avec les sorties', () => {
+  const { racine, montrer, clics } = aLEcran();
+  const porte: Porteur = { id: 'porte', nom: 'L’Atelier', role: 'Entrer', personne: false, cle: true, pos: { x: 5, y: 2, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } };
+  montrer(2, { porteurs: [porte] });
+  const bouton = racine.querySelector<HTMLElement>('.gs-sortie.porte')!;
+  expect([bouton.querySelector('b')!.textContent, bouton.querySelector('small')!.textContent, bouton.classList.contains('cle')]).toEqual(['L’Atelier', 'Entrer', true]);
+  bouton.click();
+  expect(clics).toEqual([[porte.pos, 'porte']]);
+  montrer(2, { porteurs: [porte] }, true);
+  expect(racine.querySelectorAll('.gs-sortie')).toHaveLength(0);
+});
+
+it('Échap referme la fenêtre ouverte sur la scène, même quand elle tient le focus ; ses autres touches restent à elle', () => {
+  const { racine, montrer } = aLEcran();
+  montrer(2, {}, true);
+  const [page, vue, dedans, retour] = ['en-scene', 'vue', 'dedans', 'retour'].map((className) => Object.assign(document.createElement('div'), { className }));
+  vue.append(dedans, retour);
+  page.append(vue);
+  racine.before(page);
+  let refermee = 0;
+  retour.onclick = () => { refermee += 1; };
+  const presser = (key: string) => dedans.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  presser('n');
+  expect(refermee).toBe(0);
+  presser('Escape');
+  expect(refermee).toBe(1);
+});
+
+it('la page du groupe se pose devant la scène assombrie : ses membres debout, les rôles de celui que l’on a choisi', () => {
+  const { racine, ecran } = aLEcran();
+  const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] => ({
+    id, nom, qui: null, vie: [9, 9], etats: [],
+    roles: [{ id: 'guetter', libelle: `Guet de ${nom}`, competence: null, tenu: true, refus: null, jeu: { type: 'fenetreFermer', args: ['carte'] } }],
+  });
+  ecran.enFond({ compagnie: { membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', bagages: ['3 jours de vivres'], outils: [], gestes: [], refus: null } });
+  expect(racine.classList.contains('en-fond')).toBe(true);
+  expect([...racine.querySelectorAll<HTMLElement>('.gs-compagnon')].map((el) => [el.dataset.membreEnScene, el.getAttribute('aria-pressed')])).toEqual([['h1', 'false'], ['h2', 'true']]);
+  expect([...racine.querySelectorAll('.gs-role')].map((el) => el.textContent)).toEqual(['Guet de Bruno']);
+  ecran.enFond({ heros: null });
+  expect(racine.querySelector('.gs-compagnie')).toBeNull();
+});

@@ -952,8 +952,8 @@ function domaineSurPlace(etat: Jeu): Entite[] {
 
 /** Le titre d'une affiche de recrutement, et son annonce ; dite par des Signes secrets, leur nom, et trois mots au plus.
  *  EDO 01 l.204-218 ; LDB 09 l.502 */
-const titreDeLAffiche = ({ metier, signes, proposee }: AfficheEnVue): string => (signes !== null && !proposee ? signes : t('ecran.preparatifs.onRecherche', { metier }));
-const annonceDeLAffiche = ({ metier, vers, parJour, contact, lieu, signes, proposee }: AfficheEnVue): string => {
+export const titreDeLAffiche = ({ metier, signes, proposee }: AfficheEnVue): string => (signes !== null && !proposee ? signes : t('ecran.preparatifs.onRecherche', { metier }));
+export const annonceDeLAffiche = ({ metier, vers, parJour, contact, lieu, signes, proposee }: AfficheEnVue): string => {
   if (signes !== null && !proposee) return t('ecran.preparatifs.signe', { metier, lieu });
   const annonce = { montant: formatMoney(parJour), contact, lieu };
   return vers === null ? t('ecran.preparatifs.annonceDesRangs', annonce) : t('ecran.preparatifs.annonce', { vers, ...annonce });
@@ -1019,7 +1019,7 @@ function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projecti
     })),
     ...(l.site ? [entite('site', l.site.nom, l.site.gestes.map((g) => boutonDuNoyau(g.id, g, cat)))] : []),
     ...(l.compagnies.length ? [ligne('lieu/compagnies', t('ecran.lieu.compagnies'))] : []),
-    ...l.compagnies.map((c) => entite(`compagnie/${c.id}`, c.nom, [...(c.but === null ? [] : [ligne('but', c.but)]), ...c.gestes.map((g) => boutonDuNoyau(g.id, g, cat))])),
+    ...l.compagnies.map((c) => entite(`compagnie/${c.id}`, c.nom, [...(c.but === null ? [] : [ligne('but', t(`lieu.but.${c.but}`))]), ...c.gestes.map((g) => boutonDuNoyau(g.id, g, cat))])),
     ...(l.trajets.length ? [ligne('lieu/trajets', t('ecran.lieu.trajets'))] : []),
     ...l.trajets.map((tr) => trajetEnEntite(tr, cat)),
     ...l.expeditions.map((x) => expeditionEnEntite(x, cat)),
@@ -2783,7 +2783,7 @@ export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, 
     const id = l.de === 'combat' && l.evenement.kind === 'round' ? `journal/round/${avant + i}` : `journal/${avant + i}`;
     return [...lignes, ...date, {
       ...ligne(id, texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), proseDeLaRangee(entree) ?? detailDeLEntree(entree)),
-      ...(entree.sorte === 'tour' && seJoueAuLoin(etat, entree.fait) ? { auLoin: true as const } : {}),
+      ...(entree.sorte === 'tirages' || (entree.sorte === 'tour' && (entree.fait.genre === 'ordre' || seJoueAuLoin(etat, entree.fait))) ? { horsRecit: true as const } : {}),
     }];
   }, []);
   return { lignes, jour };

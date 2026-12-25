@@ -55,6 +55,7 @@ import { ecarterLesNoms, poserLesMarques, voilerLesNomsCoupes } from '../kit/eta
 import { glose } from '../kit/textes';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import {
+  auxIdsPropres,
   CALQUES_DU_SOL,
   dessinerLePlateau,
   ECHELLE_DES_FIGURINES,
@@ -191,6 +192,15 @@ function glisserLesNavires(conteneur: HTMLElement, avant: SolDuCombat, apres: So
 const figuresDuCalque = (calque: HTMLElement): Map<string, HTMLElement> =>
   new Map([...calque.children].flatMap((el) => (el instanceof HTMLElement && el.classList.contains('pion') ? [[el.dataset.id!, el] as const] : [])));
 
+/** La clé des ids de chaque plateau de la page (`auxIdsPropres`), par conteneur. */
+const cles = new WeakMap<HTMLElement, string>();
+let plateaux = 0;
+const cleDuPlateau = (conteneur: HTMLElement): string => {
+  const cle = cles.get(conteneur) ?? `p${++plateaux}`;
+  cles.set(conteneur, cle);
+  return cle;
+};
+
 /** Pose dans `conteneur` ce qui porte les pions du `terrain`, à la place de ce que `avant` y montrait : la ville 3D vue de
  *  haut d'un terrain libre (`villeVueDeHaut`), sinon la carte à cases (`dessinerLePlateau`). */
 function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolDuCombat | undefined): SolDuCombat {
@@ -201,8 +211,9 @@ function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolD
   }
   const plateau = dessinerLePlateau(terrain);
   const sol = conteneur.querySelector<SVGSVGElement>(':scope > svg.plateau-sol');
-  if (sol) reposerLeSol(sol, plateau.svg);
-  else conteneur.innerHTML = `${plateau.svg}<div class="pions"></div>`;
+  const svg = auxIdsPropres(plateau.svg, cleDuPlateau(conteneur));
+  if (sol) reposerLeSol(sol, svg);
+  else conteneur.innerHTML = `${svg}<div class="pions"></div>`;
   if (avant) glisserLesNavires(conteneur, avant, plateau);
   return plateau;
 }

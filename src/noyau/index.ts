@@ -428,11 +428,13 @@ export { effectiveMovement } from '../engine/encumbrance';
 export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
 export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
-export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
+export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue, type TestAnnonce } from './dialogue';
 export type { IntrigueEnVue } from './intrigueFlow';
 export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue } from './campagne';
 export { intentionDuClicDExploration, porteursEnVue } from './interactionsDExploration';
 export { originesDuGroupe } from './origines';
+export { compagniesEnScene, type CompagnieEnScene } from './compagniesEnScene';
+export { aLInterieur, sortiesDeLaScene, versLaPersonne } from './sortiesDeLaScene';
 export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDesParticipants, stepInteraction, tableStepDef } from './cascade';
@@ -909,6 +911,7 @@ export type { AfficheEnVue } from './recrutement';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
+export { marcheursEnVue } from './travelPostes';
 export {
   avitaillementEnVue,
   escaleEnVue,

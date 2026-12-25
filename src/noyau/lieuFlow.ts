@@ -32,6 +32,7 @@ import { avecLeSiteVu } from './rumeurs';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import { declinerLaProposition, quitterLaCompagnie, rejoindreLaCompagnie, repondreALAffiche, seDirePret } from './compagnieRejointe';
+import { entreeDansLaScene } from './sortiesDeLaScene';
 import {
   lieuDuGroupe,
   refusDuNoeud,
@@ -539,7 +540,7 @@ export function devisMarchandeDuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, step
 /** Prend l'offre d'établissement de la prise `id` : sans `negoce`, au prix écrit (`conclureLaPrise`) ; sans marchandeur
  *  parmi les héros de la compagnie qui la prend, au prix écrit, dit ; sinon par les dés d'un marchand de MDG
  *  (`genererLOffreDuLieu`). Lustria 86 l.40, l.52 */
-function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void {
+export function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void {
   const prise = priseDuService(get(), id);
   const sens = prise.offre.negoce;
   if (!sens) return conclureLaPrise(get, set, prise, 0);
@@ -646,14 +647,18 @@ export function choixDuLieu(get: Get, set: Set) {
   } satisfies Partial<CorpsDesChoix>;
 }
 
-/** « Explorer » : l'écran se ferme sur la scène du lieu, où le groupe entre s'il n'y est pas, ou se tient de nouveau. */
+/** « Explorer » : l'écran se ferme sur la scène du lieu, où le groupe entre s'il n'y est pas, au point que son lieu nomme
+ *  (`MapPlace.entry`), sinon du côté d'où il vient (`entreeDansLaScene`), ou se tient de nouveau. */
 export function sortiesDuLieu(get: Get, set: Set) {
   return {
     ecranDuLieu: () => {
+      const { scene } = get();
       const ici = lieuDuGroupe(get());
-      const resteIci = !!ici && get().scene?.id === ici.scene.id;
+      const resteIci = !!ici && scene?.id === ici.scene.id;
       set({ lieuOuvert: false, ...(resteIci ? { enSceneDepuis: get().enSceneDepuis ?? get().gameTime } : {}) });
-      if (ici && !resteIci) get().quitterLaScene(ici.scene.id, ici.entry);
+      if (!ici || resteIci) return;
+      const cible = ici.entry === undefined ? sceneDuRegistre(ici.scene.id) : undefined;
+      get().quitterLaScene(ici.scene.id, ici.entry, cible && entreeDansLaScene(get(), cible));
     },
   } satisfies Partial<SortiesDeFenetre>;
 }

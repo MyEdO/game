@@ -3,6 +3,7 @@ import type { DialogueTransition } from './pendings';
 import { TIME_COST } from '../engine/timeCost';
 import { runFlow, cloturer, refusDOuvrirLeFlow } from './combatEffects';
 import { devisDeReponse, nomDeLInterlocuteur } from './dialogue';
+import { prendreLOffreDuService } from './lieuFlow';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { payerLePrix } from './bourseFlow';
@@ -44,7 +45,7 @@ function repondre(get: Get, set: Set, choix: string): void {
   const { prix, refus } = devisDeReponse(st, choice);
   if (refus || (choice.flow && refusDOuvrirLeFlow(st, choice.flow))) return;
   const interlocuteur = nomDeLInterlocuteur(st);
-  if (prix) payerLePrix(get, set, prix, interlocuteur === undefined ? undefined : { libelle: dataLabel(interlocuteur) });
+  if (prix && !choice.offre) payerLePrix(get, set, prix, interlocuteur === undefined ? undefined : { libelle: dataLabel(interlocuteur) });
   const transition: DialogueTransition = choice.next
     ? { ...etat, nodeId: choice.next.id } // même conversation : `session` et interlocuteur voyagent avec
     : { close: etat.session };
@@ -63,6 +64,12 @@ function repondre(get: Get, set: Set, choix: string): void {
     session: etat.session,
   };
   set((s) => ({ dialogueHistory: recordTurn(s.dialogueHistory, turn) }));
+  if (choice.offre) {
+    // Les dés du marchand tiennent la main devant le nœud suivant, qu'ils suspendent.
+    applyDialogueTransition(get, set, transition);
+    prendreLOffreDuService(get, set, { etablissement: choice.offre.etablissement.id, offre: choice.offre.offre });
+    return;
+  }
   // Logique du choix (effets + branches) → runFlow ; objet/argent reçu = fenêtre d'attribution (titrée du donateur).
   if (choice.flow) {
     // L'avancée du dialogue est une CLÔTURE (#1508, #2689) : elle attend le dé ou le geste que le Flow a ouvert

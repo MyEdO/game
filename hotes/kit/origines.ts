@@ -48,12 +48,15 @@ const entree = (titre: string, sous: string, attrs: string, { choisie = false, f
 
 const alineas = (texte: string): string => texte.split(/\n{2,}/).map((p) => `<p>${esc(p)}</p>`).join('');
 
+/** Le héros `id` en pied devant le lieu. */
+export const herosEnPied = (id: string, d: DessinsDeLHote): string => `<div class="gs-heros">${d.figurine?.(id) ?? ''}</div>`;
+
 /** La forme commune : le titre, la liste, le héros en pied, le récit choisi, l'appel et le geste discret. */
 function depart(d: DessinsDeLHote, v: { titre: string; liste: string; heros: HerosAuDepart | null; recit: string; appel: string; discret: string; refus: string | null }): string {
   return `<div class="gs-chrome gs-origines">
     <h1>${v.titre}</h1>
     <div class="gs-debuts">${v.liste}</div>
-    ${v.heros ? `<div class="gs-heros">${d.figurine?.(v.heros.id) ?? ''}</div><div class="gs-qui"><b>${esc(v.heros.nom)}</b><span>${esc(v.heros.qui)}</span></div>` : ''}
+    ${v.heros ? `${herosEnPied(v.heros.id, d)}<div class="gs-qui"><b>${esc(v.heros.nom)}</b><span>${esc(v.heros.qui)}</span></div>` : ''}
     <article>${v.recit}</article>
     <div class="gs-commencer">${v.refus ? `<p class="gs-refus" role="alert">${esc(v.refus)}</p>` : ''}${v.appel}${v.discret}</div>
   </div>`;

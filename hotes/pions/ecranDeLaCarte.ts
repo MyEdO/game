@@ -63,12 +63,13 @@ export type RencontreDeLaCarte = RencontreAMarquer & { geste: string };
  *  et les dessins des gestes de l'écran (`DessinDIcone` : `interface/fermer`, `interface/zoom-avant`,
  *  `interface/zoom-arriere`, et celui qui centre la vue). */
 export interface EcranDeLaCarte {
-  titre: { nom: string; sous: string; marque: string; icone: DessinDIcone };
+  titre: { nom: string; sous: string; marque?: string; icone: DessinDIcone };
   monde: MondeAMontrer;
   motifs: DessinsDeLaCarte;
   rencontres: readonly RencontreDeLaCarte[];
   panneaux: readonly PanneauDeLaCarte[];
-  appel: { libelle: string; attrs: string; icone: DessinDIcone; fermee: boolean };
+  /** L'appel du coin ; absent : la carte se regarde. */
+  appel?: { libelle: string; attrs: string; icone: DessinDIcone; fermee: boolean };
   /** le geste qui quitte la carte, au bout des ronds ; absent : aucun. */
   sortie?: GesteEnRond;
   /** Le geste local (`data-geste`) hors du jeu, avant sa sortie. */
@@ -223,8 +224,8 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions)
 export interface EcranDeLaCarteOuvert { redessiner(o?: { anime?: boolean }): void }
 
 /** Ouvre l'écran de la carte sous `racine`, écran à surface du kit (`.ecran-a-surface`, `ecran.css`), montrant ce que
- *  rend `modele`, relu à chaque redessin ; `compagnie` : celle que l'écran choisit et centre à son ouverture, quand son plan la montre. */
-export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDeLaCarte, compagnie?: string): EcranDeLaCarteOuvert {
+ *  rend `modele`, relu à chaque redessin ; `compagnie` : celle que l'écran centre à son ouverture, quand son plan la montre, et choisit, sauf `centree` seulement. */
+export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDeLaCarte, compagnie?: string, { centree = false } = {}): EcranDeLaCarteOuvert {
   racine.innerHTML = '<div class="ecran-a-surface ecran-de-la-carte"><div class="surface-de-l-ecran fond-de-carte" tabindex="0" aria-label="Carte du monde : glisser pour la déplacer, molette, + et − pour la rapprocher ou l’éloigner, Échap pour lâcher le choix"></div><div class="hud"></div></div>';
   const fond = racine.querySelector<HTMLElement>('.fond-de-carte')!;
   const hud = racine.querySelector<HTMLElement>('.hud')!;
@@ -336,14 +337,14 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     }));
     const neuf = ecran({
       nom: m.titre.nom, classe: 'lieu',
-      cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}</div>`
+      cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), ...(m.titre.marque ? { marque: esc(m.titre.marque) } : {}), taille: 'titre' })}</div>`
         + colonneDeGauche()
         + `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}${[m.aide, m.sortie].flatMap((g) => (g ? [gesteEnRond(g)] : [])).join('')}</div>`
         + panneau()
         + cadreA(PLACES_SUR_LA_SURFACE.miniCarte, miniCarte(m, vue, t), { fond: 'bois', classe: 'mini-carte' })
         + zoom()
         + vues()
-        + `<div class="appel-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: !m.appel.fermee, fermee: m.appel.fermee, taille: 'appel' })}</div>`,
+        + (m.appel ? `<div class="appel-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: !m.appel.fermee, fermee: m.appel.fermee, taille: 'appel' })}</div>` : ''),
       socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
     });
     if (neuf === pose) return filtrer();
@@ -576,6 +577,9 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   };
   poserLaCarte(true);
   poserLeHud();
-  if (compagnie && m.monde.compagnies.some((c) => c.id === compagnie)) choisir({ compagnie }, true);
+  if (compagnie && m.monde.compagnies.some((c) => c.id === compagnie)) {
+    choisir({ compagnie }, true);
+    if (centree) choisir(null);
+  }
   return { redessiner };
 }

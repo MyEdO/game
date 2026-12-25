@@ -13,7 +13,7 @@
 import { tempsSubiPar } from './meteoDuLieu';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, type Compagnie, type Jeu } from './etat';
-import type { GesteFermable } from './actionsDuNoyau';
+import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeCompagnie, IdDeModeDeVoyage, IdDeProfil, IdDeRoute } from './designations';
@@ -194,7 +194,7 @@ import {
   poserLAffiche,
   sonderLeLieu,
 } from './recrutement';
-import { previsionsDeTrajet, ravitaille, type TronconPaye } from './previsionsDeTrajet';
+import { previsionsDeTrajet, ravitaille, sePrepare, type TronconPaye } from './previsionsDeTrajet';
 import { partagerLesSacs } from './partageDesSacs';
 import { besoinsDuConvoi, cargaisonDe, livraisonDe, placeDansLesSacs } from './convoi';
 import {
@@ -1030,14 +1030,15 @@ export function cheminVers(s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: I
 }
 
 /** Le départ du groupe vers le lieu `cible`, au plus court (`cheminVers`) : le lieu que gagne sa première marche et l'offre
- *  de la faire (`gesteDeMarcher`), les jours et le prix de tout le chemin ; `null` sans chemin, hors de tout lieu ou au lieu
+ *  de la faire (`gesteDeMarcher`), ou d'ouvrir les préparatifs d'un chemin qui se prépare (`sePrepare`), les jours et le prix de tout le chemin ; `null` sans chemin, hors de tout lieu ou au lieu
  *  même. PUR. MyEdO/game#7827 */
-export function departVers(s: Jeu, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; jours: number; prix: number }) | null {
+export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (GesteFermable & { par: IdDeLieu; surLeChamp: boolean; jours: number; prix: number }) | null {
   const ici = lieuDuGroupe(s)?.id;
   const chemin = ici === undefined || ici === cible ? [] : cheminVers(s, s.compagnieDuGroupe, ici, cible, undefined);
   if (ici === undefined || !chemin.length) return null;
   const [{ route, mode, vers }] = chemin;
-  const { geste, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode);
+  const { geste: marcher, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode);
+  const geste: GesteDuNoyau = !surLeChamp && chemin.some((x) => sePrepare(s, x.route, x.mode, x.jours)) ? { verbe: 'ouvrirLesPreparatifs', args: [route.id, mode, cible] } : marcher;
   const somme = (f: (t: TronconPaye) => number) => chemin.reduce((n, t) => n + f(t), 0);
   return { geste, refus, par: vers, surLeChamp, jours: somme((t) => t.jours), prix: somme((t) => t.passage) };
 }

@@ -5,7 +5,11 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
 import { enScene } from '../../../src/hote/enScene';
+import type { Jeu } from '../../../src/hote/elements';
 import { entreeDe, flowFromEffects, intentionDuClicDExploration, paquetDuJeu, porteursEnVue } from '../../../src/noyau';
+import { echoppesDuLieu, servicesDuLieu } from '../../../src/noyau/lieuFlow';
+import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
+import { validateScene } from '../../../src/noyau/validateScene';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
@@ -29,6 +33,14 @@ function avec<R>(id: string, jouer: (j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['
   } finally {
     j.o.partie.fermer();
   }
+}
+
+/** Mène le groupe au lieu `lieu`, dans sa scène. */
+function aller(j: JoueurDeSkeggi, lieu: NonNullable<typeof PAQUET.worldMap>['places'][number]) {
+  const scene = PAQUET.scenes.find((x) => x.id === lieu.scene.id)!;
+  j.o.partie.entrer({ scene });
+  j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }]) });
+  return scene;
 }
 
 /** La page de Skeggi où le héros prêt `id` commence à sa première origine ouverte ; `touche` presse une touche. */
@@ -105,25 +117,99 @@ describe('la première heure à Skeggi', () => {
     }
   });
 
-  it('dans chaque lieu, chacun s’aborde, et chaque échoppe s’ouvre', () => {
+  it('une sortie pressée mène à pied au lieu voisin, d’où une autre ramène ; le groupe y entre de ce côté', () => {
+    const { page, touche } = pageDuHeros(PRETS[0].id);
+    try {
+      for (let pas = 0; pas < PAS && page.querySelector('.gs-reponse'); pas++) touche([...page.querySelectorAll<HTMLElement>('.gs-reponse:not([aria-disabled])')].pop()!.dataset.touche!);
+      const lieu = () => page.querySelector('.gs-lieu h1')!.textContent;
+      const sorties = () => [...page.querySelectorAll<HTMLElement>('.gs-sortie:not([aria-disabled])')];
+      const depart = lieu();
+      const courte = sorties().find((b) => !b.querySelector('small'))!;
+      courte.click();
+      expect(lieu()).toBe(courte.querySelector('b')!.textContent);
+      sorties().find((b) => b.querySelector('b')!.textContent === depart)!.click();
+      expect(lieu()).toBe(depart);
+    } finally {
+      page.remove();
+    }
+  });
+
+  it('la campagne passe la validation de l’atelier : ni erreur, ni avertissement', () => {
+    avec(PRETS[0].id, (_, s) => {
+      expect(validateScene([...PAQUET.scenes], PAQUET.worldMap, PAQUET.narratif, s().catalogue).map((w) => `${w.level} ${w.refId} : ${w.message}`)).toEqual([]);
+    });
+  });
+
+  it('dans chaque lieu et derrière chaque porte, chacun s’aborde et chaque échoppe s’ouvre ; une sortie mène à pied à chaque voisin', () => {
     avec(PRETS[0].id, (j, s) => {
       let echoppes = 0;
-      for (const lieu of PAQUET.worldMap!.places) {
-        const scene = PAQUET.scenes.find((x) => x.id === lieu.scene.id)!;
-        j.o.partie.entrer({ scene });
-        j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }]) });
+      const jouer = (jeu: Jeu) => ('suite' in jeu ? jeu.suite : [jeu]).forEach((x) => j.o.partie.envoyer(x as never));
+      const visiter = (lieu: string) => {
         for (const p of porteursEnVue(s())) {
-          expect(intentionDuClicDExploration(s(), p.pos, p.id)?.kind, `${lieu.id} / ${p.id} : on s’en approche`).not.toBe('refus');
+          expect(intentionDuClicDExploration(s(), p.pos, p.id)?.kind, `${lieu} / ${p.id} : on s’en approche`).not.toBe('refus');
         }
-        for (const e of scene.entities.filter((x) => 'merchant' in x && x.merchant)) {
-          j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'openMerchant', entityId: { id: e.id } }]) });
-          expect(s().merchant, `${lieu.id} / ${e.id} : son échoppe s’ouvre`).toBeTruthy();
+      };
+      for (const lieu of PAQUET.worldMap!.places) {
+        const scene = aller(j, lieu);
+        visiter(lieu.id);
+        for (const { id } of echoppesDuLieu(s())) {
+          j.o.partie.envoyer({ type: 'prendreLOffre', args: [id, 'entrer'] } as never);
+          expect(s().merchant, `${lieu.id} / ${id} : son échoppe s’ouvre`).toBeTruthy();
           j.o.partie.envoyer({ type: 'fenetreFermer', args: ['marchand'] } as never);
           echoppes++;
+        }
+        const { places, routes } = PAQUET.worldMap!;
+        const voisins = routes.flatMap((r) => (r.a.id === lieu.id ? r.b.id : r.b.id === lieu.id ? r.a.id : [])).filter((id) => !places.find((p) => p.id === id)!.when);
+        const { sorties } = enScene(s())!;
+        expect(sorties.map((x) => x.depart.lieu).sort(), `${lieu.id} : une sortie par voisin connu d’emblée`).toEqual([...voisins].sort());
+        for (const { pos, nom } of sorties) expect(intentionDuClicDExploration(s(), pos, null)?.kind, `${lieu.id} : on marche jusqu’à la sortie de ${nom}`).not.toBe('refus');
+        for (const service of (lieu.services ?? []).filter((x) => x.scene)) {
+          const porte = scene.entities.find((e) => 'etablissement' in e && e.etablissement?.id === service.id && !('dialogueId' in e && e.dialogueId))!;
+          expect(porte, `${lieu.id} / ${service.id} : une porte sur la rue`).toBeTruthy();
+          jouer(enScene(s())!.porteurs.find((p) => p.id === porte.id)!.jeu!);
+          expect(s().scene!.id, `${lieu.id} / ${service.id} : on y entre`).toBe(service.scene!.id);
+          visiter(service.scene!.id);
+          const [sortir, ...autres] = enScene(s())!.sorties;
+          expect(autres, `${service.id} : une seule sortie`).toEqual([]);
+          jouer(sortir.depart.jeu!);
+          expect(s().scene!.id, `${service.id} : on ressort dans la rue`).toBe(scene.id);
         }
       }
       expect(echoppes, 'des échoppes').toBeGreaterThan(1);
     });
+  });
+
+  it('chaque offre d’un établissement se prend auprès de quelqu’un, ou de ce qui la montre', () => {
+    avec(PRETS[0].id, (j, s) => {
+      const dites = new Set(PAQUET.scenes.flatMap((sc) => sc.dialogues.flatMap((d) => d.nodes.flatMap((n) => n.choices.flatMap((c) => (c.offre ? [`${c.offre.etablissement.id}/${c.offre.offre}`] : []))))));
+      const offertes = PAQUET.worldMap!.places.flatMap((lieu) => {
+        aller(j, lieu);
+        return servicesDuLieu(s()).flatMap((x) => {
+          const chez = PAQUET.scenes.find((sc) => sc.id === (x.scene?.id ?? lieu.scene.id))!;
+          return chez.entities.some((e) => 'etablissement' in e && e.etablissement?.id === x.id) ? [] : x.offres.map((o) => `${x.id}/${o.id}`);
+        });
+      });
+      expect(offertes.length).toBeGreaterThan(1);
+      expect(offertes.filter((o) => !dites.has(o))).toEqual([]);
+    });
+  });
+
+  it('chaque affaire qui s’ouvre au carnet a sa fin, et la personne où elle mène vit au lieu dit', () => {
+    const buts: Extract<Effect, { type: 'setObjective' }>[] = [];
+    const finis = new Set<string>();
+    JSON.parse(JSON.stringify(PAQUET.scenes), (_, x) => {
+      if (x?.type === 'setObjective') buts.push(x);
+      if (x?.type === 'clearObjective' || x?.quand) finis.add(x.id);
+      return x;
+    });
+    expect(buts.length).toBeGreaterThan(1);
+    expect(new Set(buts.map((b) => b.id).filter((id) => !finis.has(id))).size, 'un seul but reste ouvert : celui où l’histoire écrite s’arrête').toBeLessThanOrEqual(1);
+    const gens = (id: string) => {
+      const lieu = PAQUET.worldMap!.places.find((p) => p.id === id)!;
+      const scenes = new Set<string>([lieu.scene.id, ...(lieu.services ?? []).flatMap((x) => (x.scene ? [x.scene.id] : []))]);
+      return PAQUET.scenes.filter((x) => scenes.has(x.id)).flatMap((x) => x.entities.map((e) => e.id as string));
+    };
+    expect(buts.filter(({ vers }) => vers?.lieu && vers.qui && !gens(vers.lieu.id).includes(vers.qui)).map(({ id, vers }) => `${id} : ${vers!.qui} à ${vers!.lieu!.id}`)).toEqual([]);
   });
 
   it('chaque Classe de Carrière trouve à Skeggi quelqu’un qui reconnaît son métier', () => {

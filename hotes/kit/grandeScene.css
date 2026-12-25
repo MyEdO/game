@@ -12,7 +12,11 @@
 .gs-champ { position: absolute; inset: 0; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .gs-champ.glisse { cursor: grabbing; }
 .gs-champ > .plateau { transition: transform .45s ease-out; }
-.gs-champ.glisse > .plateau, .gs-champ.tout-de-suite > .plateau { transition: none; }
+.gs-champ:is(.glisse, .tout-de-suite, .marche) > .plateau, .gs-sorties.marche > .gs-sortie, .gs-champ:is(.glisse, .tout-de-suite) ~ .gs-sorties > .gs-sortie { transition: none; }
+.gs-champ :is(.plateau, .plateau-sol, .pions, .pion, .gs-noms) { will-change: transform; }
+.gs-champ.a-repeindre :is(.plateau, .plateau-sol, .pions, .pion, .gs-noms) { will-change: auto; }
+.gs-champ .pion.marche .figurine { animation: gs-pas .33s ease-in-out infinite; }
+@keyframes gs-pas { 50% { transform: translateY(-5px); } }
 .gs-champ .pion .pv-fig { display: none; }
 .gs-champ .pion .socle { stroke: #d8cfb8; stroke-width: 1.2; }
 .gs-champ .pion.camp-heros .socle { stroke: #7fd0c6; stroke-width: 3; }
@@ -30,14 +34,40 @@
 .grande-scene.parle > .gs-ombre { background: linear-gradient(rgba(var(--gs-fond), .8), transparent 18%, transparent 42%, rgba(var(--gs-fond), .96) 84%); }
 /* les noms : dans le repère du plateau, à la taille de l'écran */
 .gs-nom {
-  position: absolute; width: max-content; transform: translate(-50%, -100%) scale(calc(1 / var(--k, 1))); transform-origin: 50% 100%; pointer-events: none;
+  position: absolute; width: max-content; transform: translate(-50%, -100%) scale(calc(1 / var(--k, 1))); transform-origin: 50% 100%; cursor: pointer;
   font: 700 calc(20 * var(--u))/1.15 "Alegreya Sans", sans-serif; text-align: center; text-shadow: 0 0 6px #000, 0 1px 3px #000, 0 0 14px #000; white-space: nowrap;
 }
 .gs-nom small { display: block; font-weight: 400; font-size: calc(17 * var(--u)); color: #e8e0cc; }
-.gs-nom.chose { font-weight: 400; color: #e8e0cc; opacity: 0; transition: opacity .15s; }
+.gs-nom.vise > b { color: var(--gs-or); }
+.gs-nom.chose { font-weight: 400; color: #e8e0cc; opacity: 0; pointer-events: none; transition: opacity .15s; }
 .gs-nom.chose.vise, .gs-champ:hover > .plateau .gs-nom.chose.pres { opacity: 1; }
 .gs-nom.cle { color: #ffe2a0; }
 .gs-marque { display: block; width: calc(18 * var(--u)); height: calc(18 * var(--u)); margin: 0 auto calc(10 * var(--u)); transform: rotate(45deg); background: var(--gs-voile); border: calc(2 * var(--u)) solid var(--gs-toile); }
+/* les sorties : à leur case, ramenées au bord de l'écran quand la vue ne les montre pas */
+.gs-champ .lisere { display: none; }
+.gs-noms { position: absolute; left: 0; top: 0; }
+.gs-seuil { position: absolute; width: 54px; height: 27px; margin: -13.5px 0 0 -27px; border: 2px solid var(--gs-or); border-radius: 50%; background: radial-gradient(closest-side, #e9b75766, #e9b75722); animation: gs-seuil 2.4s ease-in-out infinite; pointer-events: none; }
+@keyframes gs-seuil { 50% { opacity: .45; } }
+.gs-sorties { position: absolute; inset: 0; pointer-events: none; }
+.grande-scene .gs-sortie {
+  position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: calc(10 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)) calc(12 * var(--u)); white-space: nowrap; pointer-events: auto; will-change: transform;
+  background: rgba(var(--gs-fond), .86); border: calc(1.5 * var(--u)) solid var(--gs-or); font: 700 calc(20 * var(--u))/1.1 "Alegreya Sans", sans-serif; transition: transform .45s ease-out;
+}
+.gs-sortie:not([aria-disabled="true"]):hover { background: var(--gs-or); color: var(--gs-nuit); }
+.gs-sortie small { font-weight: 400; font-size: calc(18 * var(--u)); color: var(--gs-os-2); }
+.gs-sortie:not([aria-disabled="true"]):hover small { color: inherit; }
+.gs-sortie[aria-disabled="true"] { border-color: #7f8a86; color: var(--gs-os-2); cursor: not-allowed; }
+.gs-sortie i { width: 0; height: 0; border: calc(7 * var(--u)) solid transparent; border-left: calc(12 * var(--u)) solid currentColor; border-right: 0; transform: rotate(-90deg); }
+.gs-sortie.porte { background: rgba(var(--gs-fond), .72); border-color: transparent transparent var(--gs-or); }
+.gs-sortie.porte small { color: var(--gs-or); }
+.gs-sortie.porte.cle { border-color: var(--gs-or); color: #ffe2a0; }
+.gs-sortie.porte i { transform: rotate(90deg); }
+.gs-sortie.au-bord i { transform: rotate(var(--vers)); }
+/* le noir d'un passage, et le lieu où l'on arrive (`voile.ts`) */
+.gs-voile { --u: min(100vw / 1920, 100vh / 1080); position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; gap: calc(10 * var(--u)); text-align: center; background: #05090b; color: #f1e9d8; }
+.gs-voile[hidden] { display: none; }
+.gs-voile h1 { margin: 0; font: 500 calc(84 * var(--u))/1.05 "Grenze Gotisch", serif; }
+.gs-voile p { margin: 0; font: calc(26 * var(--u)) "Alegreya Sans", sans-serif; color: #b9bfb4; }
 /* ce qui entoure la scène */
 .gs-chrome { position: absolute; inset: 0; pointer-events: none; }
 .gs-chrome button { pointer-events: auto; }
@@ -80,7 +110,7 @@
 .parle > .gs-nouvelles { bottom: auto; top: calc(40 * var(--u)); }
 .gs-chrome .gs-refus { justify-self: center; padding: calc(8 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .93); color: var(--gs-perte); }
 @keyframes gs-nouvelle { 0% { opacity: 0; } 6%, 80% { opacity: 1; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .gs-champ > .plateau, .gs-lumiere { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gs-champ > .plateau, .gs-lumiere, .gs-sortie { transition: none; } .gs-seuil { animation: none; } }
 /* la conversation, au pied de l'écran */
 .gs-conversation { position: absolute; left: calc(330 * var(--u)); right: calc(120 * var(--u)); bottom: calc(44 * var(--u)); display: grid; grid-template-columns: 1fr calc(790 * var(--u)); min-height: calc(392 * var(--u)); background: rgba(var(--gs-fond), .93); pointer-events: auto; }
 .gs-conversation.sans-visage { left: calc(120 * var(--u)); }
@@ -90,7 +120,7 @@
 .sans-visage .gs-dit { padding-left: calc(44 * var(--u)); }
 .gs-dit h2 { margin-bottom: calc(10 * var(--u)); font-size: calc(42 * var(--u)); }
 .gs-replique { display: grid; gap: calc(12 * var(--u)); max-height: calc(430 * var(--u)); overflow: auto; font-size: calc(26 * var(--u)); line-height: 1.36; }
-.gs-replique .gs-vu { font: calc(21 * var(--u))/1.35 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-replique :is(.gs-vu, i) { font: calc(21 * var(--u))/1.35 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-reponses { padding: calc(22 * var(--u)) 0 calc(14 * var(--u)); background: rgba(var(--gs-fond), .75); }
 .gs-reponses .gs-reponse { display: grid; grid-template-columns: calc(44 * var(--u)) 1fr auto; gap: 0 calc(14 * var(--u)); align-items: baseline; width: 100%; padding: calc(12 * var(--u)) calc(20 * var(--u)) calc(12 * var(--u)) calc(14 * var(--u)); font-size: calc(23 * var(--u)); line-height: 1.25; }
 .gs-reponse small { grid-column: 2 / 4; font: calc(18 * var(--u))/1.3 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
@@ -132,3 +162,32 @@
 .gs-commencer .gs-appel { padding: calc(20 * var(--u)) calc(26 * var(--u)); background: var(--gs-voile); font: 500 calc(42 * var(--u)) "Grenze Gotisch", serif; text-align: center; }
 .gs-commencer .gs-discret { font: calc(20 * var(--u)) "Alegreya Sans", sans-serif; text-align: center; color: var(--gs-os-2); }
 .gs-commencer .gs-discret:hover { color: var(--gs-os); }
+/* derrière une fenêtre, le lieu assombri et le héros dont elle parle ; la page de la compagnie, ses membres debout */
+.grande-scene.sous-fenetre > .gs-ombre { background: rgba(var(--gs-fond), .55); }
+.grande-scene.en-fond > .gs-champ { cursor: default; pointer-events: none; }
+.grande-scene:is(.en-fond, .sous-fenetre) :is(.gs-sorties, .gs-noms) { display: none; }
+.grande-scene.en-fond > .gs-ombre { background: linear-gradient(90deg, rgba(var(--gs-fond), .84), rgba(var(--gs-fond), .72) 24%, rgba(var(--gs-fond), .88) 44%, rgba(var(--gs-fond), .93)); }
+.gs-fond .gs-heros { left: calc(74 * var(--u)); top: calc(40 * var(--u)); bottom: auto; width: calc(400 * var(--u)); height: calc(520 * var(--u)); }
+.gs-compagnie > h1 { position: absolute; left: calc(64 * var(--u)); top: calc(44 * var(--u)); font-size: calc(56 * var(--u)); }
+.gs-compagnie > .gs-bagages { position: absolute; left: calc(66 * var(--u)); top: calc(112 * var(--u)); font: calc(21 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-rang { position: absolute; left: calc(64 * var(--u)); right: calc(720 * var(--u)); top: calc(200 * var(--u)); bottom: calc(70 * var(--u)); display: flex; justify-content: center; align-items: flex-end; }
+.gs-chrome .gs-compagnon { flex: 0 1 calc(280 * var(--u)); min-width: 0; padding: 0 calc(6 * var(--u)) calc(18 * var(--u)); text-align: center; text-shadow: 0 1px 8px #000; border-bottom: calc(5 * var(--u)) solid transparent; }
+.gs-pied { position: relative; display: block; height: calc(480 * var(--u)); }
+.gs-pied svg.figurine { position: absolute; left: 50%; bottom: 0; width: auto; height: 100%; transform: translateX(-50%); overflow: visible; filter: brightness(.62); transition: filter .15s; }
+.gs-pied svg.figurine > :not(defs, .corps) { display: none; }
+.gs-compagnon:is(.choisi, :hover) .gs-pied svg.figurine { filter: none; }
+.gs-compagnon.choisi { border-bottom-color: var(--gs-voile); }
+.gs-compagnon > b { display: block; margin-top: calc(14 * var(--u)); font: 500 calc(34 * var(--u))/1.05 "Grenze Gotisch", serif; }
+.gs-compagnon > span:not(.gs-pied, .gs-vie) { display: block; margin: calc(3 * var(--u)) 0 calc(10 * var(--u)); font: calc(19 * var(--u))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-compagnon > .gs-etat { font-style: normal; }
+.gs-ordres { position: absolute; right: calc(64 * var(--u)); top: calc(150 * var(--u)); width: calc(620 * var(--u)); max-height: calc(860 * var(--u)); display: flex; flex-direction: column; padding: calc(34 * var(--u)) 0 calc(26 * var(--u)); background: rgba(var(--gs-fond), .93); }
+.gs-ordres > :is(h2, p, .gs-outils) { margin: 0 calc(36 * var(--u)); }
+.gs-ordres h2 { font-size: calc(46 * var(--u)); }
+.gs-ordres > p { margin-top: calc(6 * var(--u)); font: 700 calc(20 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-roles { min-height: 0; margin: calc(12 * var(--u)) 0 calc(22 * var(--u)); overflow: auto; pointer-events: auto; scrollbar-width: thin; }
+.gs-chrome .gs-role { display: flex; justify-content: space-between; align-items: baseline; gap: calc(16 * var(--u)); width: 100%; padding: calc(10 * var(--u)) calc(36 * var(--u)); font-size: calc(23 * var(--u)); }
+.gs-role em { font: 700 calc(18 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-role:not([aria-disabled="true"]):hover { background: #c23b2a80; }
+.gs-role.choisi { background: var(--gs-voile); }
+.gs-role.choisi em { color: #ffe9df; }
+.gs-role[aria-disabled="true"] { color: #8d9892; }

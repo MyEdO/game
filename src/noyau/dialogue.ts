@@ -36,6 +36,7 @@ import type { EtatDialogue } from './pendings';
 import { condCtx, conditionCtxDe, prixHorsChoix, refusDuPrix, type EtatDesConditions, type PrixResolu } from './bourseFlow';
 import { refusDOuvrirLeFlow, voiesDuTestDeFlux } from './combatEffects';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
+import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
 import { ownsGroupDecision } from './netOwnership';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
@@ -151,8 +152,17 @@ function ouvreUnCombat(flow: Flow, ctx: ConditionCtx, cat: Catalogue): boolean {
   return !!branche && ouvreUnCombat(branche, ctx, cat);
 }
 
+/** L'offre d'établissement que la réponse `choix` prend (`DialogueChoice.offre`) ; `undefined` sans elle, ou hors de son lieu. */
+const offreDeLaReponse = (s: Jeu, { offre }: DialogueChoice) =>
+  offre && servicesDuLieu(s).find((x) => x.id === offre.etablissement.id)?.offres.find((o) => o.id === offre.offre);
+
 // LDB 22 l.64 ; CRB 046 l.5, l.89
 export function devisDeReponse(s: Jeu, choix: DialogueChoice): { prix?: PrixResolu; refus?: RaisonDuRefus } {
+  if (choix.offre) {
+    const offre = offreDeLaReponse(s, choix);
+    const refus = refusDeLOffreDuService(s, choix.offre.etablissement.id, choix.offre.offre);
+    return { ...(offre?.prix ? { prix: prixHorsChoix(s, offre.prix) } : {}), ...(refus ? { refus } : {}) };
+  }
   if (!choix.prix) return {};
   const nominal = prixHorsChoix(s, choix.prix);
   const cuivre = toBrass(nominal.montant);
@@ -183,7 +193,8 @@ export function reponsesDuNoeud(s: Jeu & Partial<CatalogueDeLaPartie>): ReponseD
     if (c.when && !evalCondition(c.when, cc, cat)) return;
     const devis = devisDeReponse(s, c);
     const titre = c.when && titreDeLaCondition(c.when, cc, cat);
-    const test = testAnnonce(c.flow, { cc, groupe: s.party, catalogue: cat });
+    const flow = c.flow ?? offreDeLaReponse(s, c)?.flow;
+    const test = testAnnonce(flow, { cc, groupe: s.party, catalogue: cat });
     const refus = devis.refus ?? (c.flow ? refusDOuvrirLeFlow(s, c.flow) : null) ?? test?.refus ?? null;
     out.push({
       id: c.id,
@@ -193,7 +204,7 @@ export function reponsesDuNoeud(s: Jeu & Partial<CatalogueDeLaPartie>): ReponseD
       ...(devis.prix ? { prix: devis.prix.montant } : {}),
       ...(refus ? { refus } : {}),
       ...(test ? { test } : {}),
-      ...(c.flow && ouvreUnCombat(c.flow, cc, cat) ? { combat: true } : {}),
+      ...(flow && ouvreUnCombat(flow, cc, cat) ? { combat: true } : {}),
       ...(c.note === undefined ? {} : { note: c.note }),
       ...(titre ? { titre } : {}),
     });

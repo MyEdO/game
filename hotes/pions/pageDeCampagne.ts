@@ -85,7 +85,7 @@ const chronique = (tours: readonly ChroniqueDuTour[]): string =>
 /** Ce que la partie d'une page de campagne rend à sa page : l'écran de la carte à montrer, son appel ouvert, et les
  *  combats des rencontres jouées depuis le rendu précédent, dans l'ordre, que la page garde pour les revoir ; après un
  *  tour ou un geste joué, la sauvegarde et le suivi à garder. Il passe d'un fil à l'autre par clonage (`postMessage`). */
-interface RenduDeLaPartie { modele: EcranDeLaCarte; combats: IssueDuCombat[]; garder: { save: Sauvegarde; suivi: SuiviDeLaCampagne } | null }
+interface RenduDeLaPartie { modele: EcranDeLaCarte & Required<Pick<EcranDeLaCarte, 'appel'>>; combats: IssueDuCombat[]; garder: { save: Sauvegarde; suivi: SuiviDeLaCampagne } | null }
 type Sauvegarde = ReturnType<PartieDeCampagne['sauver']>;
 /** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, neuve à la graine `de` ou reprise de la sauvegarde `de`, puis jouer le tour
  *  suivant, ou l'appel qu'un élément de la carte porte (`data-jeu`), celui qui montre sa carte au cadre d'une ville ou du
@@ -109,7 +109,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharg
     };
   };
   let refus: string | null = null;
-  const modele = (): EcranDeLaCarte => {
+  const modele = (): RenduDeLaPartie['modele'] => {
     const p = projeterLaPartie(o);
     const domaines = domainesDeLaPartie(o.partie.etat());
     const numero = o.partie.etat().tourDeCampagne!.numero;
@@ -211,7 +211,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const theme = page.dataset.theme;
   const combats: IssueDuCombat[] = [];
   let gardee = true;
-  let dernier: EcranDeLaCarte;
+  let dernier: RenduDeLaPartie['modele'];
   let ecran: EcranDeLaCarteOuvert | null = null;
   let enCours = false;
   let interrompue = false;

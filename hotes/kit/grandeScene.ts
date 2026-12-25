@@ -6,6 +6,7 @@
 import type { EnScene, MarqueDeReponse, ReponseEnScene } from '../../src/hote/enScene';
 import { joue, type DessinsDeLHote } from './elements';
 import { esc } from './kit';
+import { enLigne } from './pages';
 
 /** Un geste de la grande scène à sa touche. */
 export interface OutilDeScene { touche: string; nom: string; attrs: string; fermee?: string | null }
@@ -33,7 +34,8 @@ export const GRANDE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as
 
 const touche = (t: string): string => `<kbd class="gs-touche">${esc(t)}</kbd>`;
 
-const outil = ({ touche: t, nom, attrs, fermee }: OutilDeScene): string =>
+/** Un outil de la scène, à sa touche. */
+export const gesteDeScene = ({ touche: t, nom, attrs, fermee }: OutilDeScene): string =>
   `<button type="button" class="gs-outil" ${fermee ? `aria-disabled="true" data-bulle="${esc(fermee)}"` : attrs} data-touche="${esc(t)}">${touche(t)}${esc(nom)}</button>`;
 
 const filDeLHistoire = ({ ambition, but }: EnScene, mener: VueDeLaGrandeScene['mener']): string => (ambition || but ? `<div class="gs-fil">
@@ -42,10 +44,14 @@ const filDeLHistoire = ({ ambition, but }: EnScene, mener: VueDeLaGrandeScene['m
   ${mener ? `<button type="button" class="gs-aller" ${mener.fermee ? `aria-disabled="true" data-bulle="${esc(mener.fermee)}"` : mener.attrs} data-touche="${esc(mener.touche)}">${touche(mener.touche)}<span>${esc(mener.nom)}</span>${mener.precisions.map((x) => `<em>${esc(x)}</em>`).join('')}</button>` : ''}
 </div>` : '');
 
-const membre = ({ id, nom, vie: [courant, max], etats, attrs }: MembreEnScene, d: DessinsDeLHote): string => {
+/** La santé d'un membre, en barre. */
+export function vieEnScene([courant, max]: MembreEnScene['vie']): string {
   const part = Math.round((100 * Math.max(0, courant)) / Math.max(1, max));
-  return `<button type="button" class="gs-membre" ${attrs} data-bulle="${esc(`${nom} : ${courant} / ${max} Blessures${etats.length ? `, ${etats.join(', ')}` : ''}`)}"><span class="gs-rond">${d.portrait(id, 'grand')}</span><span class="gs-vie"><i class="${part < 50 ? 'bas' : ''}" style="width:${part}%"></i></span>${esc(nom)}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}</button>`;
-};
+  return `<span class="gs-vie"><i class="${part < 50 ? 'bas' : ''}" style="width:${part}%"></i></span>`;
+}
+
+const membre = ({ id, nom, vie, etats, attrs }: MembreEnScene, d: DessinsDeLHote): string =>
+  `<button type="button" class="gs-membre" ${attrs} data-bulle="${esc(`${nom} : ${vie.join(' / ')} Blessures${etats.length ? `, ${etats.join(', ')}` : ''}`)}"><span class="gs-rond">${d.portrait(id, 'grand')}</span>${vieEnScene(vie)}${esc(nom)}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}</button>`;
 
 const marque = ({ genre, texte }: MarqueDeReponse): string => `<em class="gs-marque-${genre}">${esc(texte)}</em>`;
 
@@ -54,10 +60,10 @@ const reponse = (r: ReponseEnScene, k: number): string => {
   return `<button type="button" class="gs-reponse" data-reponse="${esc(r.id)}" data-touche="${k + 1}" ${r.refus === null ? joue(r.jeu) : 'aria-disabled="true"'}>${touche(String(k + 1))}<span>${esc(r.texte)}</span><span class="gs-marques">${r.marques.map(marque).join('')}</span>${sous ? `<small>${esc(sous)}</small>` : ''}</button>`;
 };
 
-/** Les alinéas d'une réplique : l'alinéa en italique du Markdown (`*…*`) dit ce qui se voit, non ce qui se dit. */
+/** Les alinéas d'une réplique : l'italique du Markdown (`*…*`) dit ce qui se voit, non ce qui se dit. */
 const replique = (texte: string): string => texte.split(/\n{2,}/).map((p) => {
   const vu = /^\*([^*]+)\*$/.exec(p.trim());
-  return vu ? `<p class="gs-vu">${esc(vu[1])}</p>` : `<p>${esc(p)}</p>`;
+  return vu ? `<p class="gs-vu">${esc(vu[1])}</p>` : `<p>${enLigne(p)}</p>`;
 }).join('');
 
 const conversation = ({ orateur, replique: dit, reponses }: NonNullable<EnScene['conversation']>, d: DessinsDeLHote): string => `<section class="gs-conversation${orateur ? '' : ' sans-visage'}" aria-label="${esc(orateur?.nom ?? '')}">
@@ -71,10 +77,10 @@ export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
   const parle = scene.conversation;
   const libre = !parle && !v.fenetre;
   return `<div class="gs-chrome${parle ? ' parle' : ''}">
-    ${filDeLHistoire(scene, libre ? v.mener : null)}
-    ${libre ? `<nav class="gs-outils">${outils.map(outil).join('')}</nav>` : ''}
+    ${v.fenetre ? '' : filDeLHistoire(scene, libre ? v.mener : null)}
+    ${libre ? `<nav class="gs-outils">${outils.map(gesteDeScene).join('')}</nav>` : ''}
     <div class="gs-nouvelles" role="status">${nouvelles.map((n) => `<p>${esc(n)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>
     ${parle ? conversation(parle, d) : libre ? `<div class="gs-equipe">${equipe.map((m) => membre(m, d)).join('')}</div>
-    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)} · ${esc(scene.bourse)}</p><div class="gs-outils">${pied.map(outil).join('')}</div></div>` : ''}
+    <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)} · ${esc(scene.bourse)}</p><div class="gs-outils">${pied.map(gesteDeScene).join('')}</div></div>` : ''}
   </div>`;
 }

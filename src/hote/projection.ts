@@ -197,6 +197,7 @@ import {
   type RaisonDuRefus,
   lanceurDeLaCorde,
   couperLeTrajet,
+  compagniesEnScene,
   type EndroitDeLaCarte,
 } from '../noyau/index';
 
@@ -815,7 +816,8 @@ export function combattantsTries(etat: EtatPourLaProjection): CombattantProjete[
 
 /** Le plateau, projeté sans actif (ni distance ni engagement) : en combat, les combattants en vue (`combattantEnVue`) dans
  *  l'ordre de la bataille ; en exploration, le meneur (`meneurDuMonde`) à la case du groupe, puis chaque personnage connu
- *  de la scène (`entitesConnues`) à la sienne, puis le reste du groupe autour de lui (`compagnonsEnVue`). MyEdO/game#7827 */
+ *  de la scène (`entitesConnues`) à la sienne, les compagnies de passage (`compagniesEnScene`), puis le reste du groupe
+ *  autour de lui (`compagnonsEnVue`). MyEdO/game#7827 */
 export function plateauEnVue(etat: EtatPourLaProjection): CombattantProjete[] {
   if (etat.battle) return etat.battle.combatants.filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
   const meneur = etat.scene && meneurDuMonde(etat);
@@ -824,7 +826,8 @@ export function plateauEnVue(etat: EtatPourLaProjection): CombattantProjete[] {
     return c ? [{ ...combattant(etat, c, undefined), pos }] : [];
   });
   const { x, y, z = 0 } = etat.partyPos;
-  return [...(meneur ? [{ ...combattant(etat, meneur, undefined), pos: [x, y, z] as [number, number, number] }] : []), ...gens, ...(meneur ? compagnonsEnVue(etat, meneur) : [])];
+  const passants = compagniesEnScene(etat).map(({ meneur: chef, pos }): CombattantProjete => ({ ...combattant(etat, chef, undefined), pos: [pos.x, pos.y, pos.z ?? 0] }));
+  return [...(meneur ? [{ ...combattant(etat, meneur, undefined), pos: [x, y, z] as [number, number, number] }] : []), ...gens, ...passants, ...(meneur ? compagnonsEnVue(etat, meneur) : [])];
 }
 
 /** Où se tient chaque compagnon autour du meneur, du premier choix au dernier : de part et d'autre, derrière lui à la vue. */

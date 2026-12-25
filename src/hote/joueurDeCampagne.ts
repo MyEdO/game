@@ -36,6 +36,7 @@ import { brouillonDuHerosPret, type HerosPret } from './debutDePartie';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type RencontreClose } from './rencontre';
 import { sauvegardable } from './sauvegardes';
+import { departEnScene } from './enScene';
 import { fenetreADessiner } from './gestes';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { affaireEnAttente, ouvrirLaRencontre, rencontreDuMonde, rendreLeRapport } from './tour';
@@ -148,8 +149,10 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
     },
     /** Ce qu'est le héros en une ligne : son Espèce, sa Carrière, son Statut. MyEdO/game#7827 */
     quiEst: (h: Combatant) => [h.species && nomDeLEspece(h.species), careerLabelFor(h), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),
-    /** Mène le groupe vers le lieu `lieu` (`departVers`) jusqu'à y être dans sa ville, ou ordonne son départ. MyEdO/game#7827 */
+    /** Mène le groupe vers le lieu `lieu` (`departVers`) jusqu'à y être dans sa ville, ou ordonne son départ ; vers le sien,
+     *  il sort de l'établissement où il est. MyEdO/game#7827 */
     partir(lieu: string, panneau: PanneauDeLHote): CoupJoue {
+      if (lieu === lieuDuGroupe(etat())?.id) return jouerLeJeu(o, departEnScene(etat(), lieu)!.jeu, panneau);
       const cible = etat().worldMap!.places.find((x) => x.id === lieu)!.id;
       const total: CoupJoue = { panneau, journal: [], resultats: [] };
       for (let d = departVers(etat(), cible); d; d = d.surLeChamp ? departVers(etat(), cible) : null) {

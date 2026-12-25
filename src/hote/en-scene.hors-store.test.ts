@@ -5,15 +5,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
+import { draineCascade } from '../noyau/cascade.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
-import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
+import { registerScene, resetSceneRegistry } from '../noyau/monde/registreDesScenes';
 import { emptyScene, type Scene, type SceneEntity } from '../noyau/monde/scene';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { applyEffects, relireLesConditionsDEtat } from '../noyau/combatEffects';
 import { originesDuGroupe } from '../noyau/origines';
 import { porteursEnVue } from '../noyau/interactionsDExploration';
 import { departVers } from '../noyau/tourDeCampagne';
+import { avecLaPosition } from '../noyau/compagnies';
 import { ecrireActeur } from '../noyau/monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
@@ -23,7 +25,6 @@ import { enScene } from './enScene';
 import type { Ambition, Origine } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { WorldMap } from '../noyau/worldMap';
-import type { Jeu } from '../noyau/etat';
 import { t } from '../i18n';
 
 const [PORT, VILLE_HAUTE, RUINE] = ['port-de-fixture', 'haut-de-fixture', 'ruine-de-fixture'].map((id) => lieuDeTest(id));
@@ -81,7 +82,7 @@ function auPort(heros: readonly string[] = ['h1'], changer: (scene: Scene) => vo
   banc.setState((s) => ({ partyPos: { x: 2, y: 2 }, ...ecrireActeur(s, [...heros], (h) => withBourseMoney(h, fromBrass(2400), idsDeTest, s.catalogue)) }));
   return banc;
 }
-const partie = (banc: Banc) => banc.getState() as unknown as Jeu;
+const partie = (banc: Banc) => banc.getState() as unknown as Parameters<typeof departVers>[0];
 const jouer = (banc: Banc, ...effets: Effect[]) => { applyEffects(banc.getState, banc.setState, effets); relireLesConditionsDEtat(banc.getState, banc.setState); };
 const causer = (banc: Banc) => banc.getState().cliquerLaCase({ x: 4, y: 2 }, 'ada');
 /** Le groupe à côté d'Ada, sa conversation ouverte. */
@@ -114,14 +115,45 @@ describe('ce que le groupe voit et peut aborder', () => {
   });
 });
 
+describe('les sorties de la scène', () => {
+  const DEHORS = { x: 1, y: 1, w: 6, h: 6 };
+  const sorties = (banc: Banc) => enScene(partie(banc))!.sorties;
+
+  it('une par lieu voisin sur la carte, au bord jouable de son côté, avec le départ vers lui ; aucune sans dehors', () => {
+    const banc = auPort(['h1'], (port) => { port.zoneJouable = DEHORS; });
+    expect(sorties(banc)).toMatchObject([{ nom: 'La Ruine', pos: { x: 6, z: 0 }, depart: { lieu: RUINE, par: RUINE, surLeChamp: false } }]);
+    expect(sorties(auPort()), 'une scène que rien n’entoure').toEqual([]);
+  });
+
+  it('à l’écart de ce qui encombre le bord', () => {
+    const banc = auPort(['h1'], (port) => {
+      port.zoneJouable = DEHORS;
+      for (const y of [1, 2, 3, 4]) port.entities.push({ id: `tonneau-${y}`, kind: 'prop', pos: { x: 6, y }, decor: { id: 'tonneau' } } as SceneEntity);
+    });
+    const [{ pos }] = sorties(banc);
+    expect(banc.getState().scene!.entities.some((e) => Math.max(Math.abs(e.pos.x - pos.x), Math.abs(e.pos.y - pos.y)) <= 1 && e.kind === 'prop'), JSON.stringify(pos)).toBe(false);
+  });
+
+  it('le groupe qui rejoint la scène d’un lieu y entre du côté du lieu dont il vient', () => {
+    const banc = auPort(['h1'], (port) => { port.zoneJouable = DEHORS; });
+    registerScene({ ...emptyScene('ruine', 12, 12), zoneJouable: { x: 1, y: 1, w: 10, h: 10 }, entities: [{ id: 'hs', kind: 'heroStart', pos: { x: 9, y: 9 } }] } as Scene, banc.getState().catalogue);
+    banc.setState((s) => ({ ...avecLaPosition(s, { lieu: RUINE }), lieuOuvert: true }));
+    banc.getState().fenetreFermer('ecranDuLieu');
+    expect(banc.getState().scene!.id).toBe('ruine');
+    const [{ pos }] = sorties(banc);
+    expect([pos.x, banc.getState().partyPos.x], 'la sortie vers l’ouest, et trois pas au-delà').toEqual([1, 4]);
+  });
+});
+
 describe('où mène l’objectif', () => {
   const vers = (lieu: string): Effect => ({ type: 'setObjective', id: 'y-aller', titre: 'Y aller', desc: 'Loin.', vers: { lieu: { id: lieu } } }) as Effect;
 
-  it('le départ vers son lieu : ses jours et ce que tiennent les vivres ; aucun au lieu même, ni sans route', () => {
+  it('le départ vers son lieu : ses jours, ce que tiennent les vivres, et ses préparatifs quand il passe la nuit dehors ; aucun au lieu même, ni sans route', () => {
     const banc = auPort();
     jouer(banc, vers(RUINE));
     const depart = departVers(partie(banc), RUINE)!;
-    expect(depart.jours).toBeGreaterThan(0);
+    expect(depart.jours).toBeGreaterThan(1);
+    expect(depart.geste.verbe).toBe('ouvrirLesPreparatifs');
     expect(enScene(partie(banc))!.but!.depart).toMatchObject({ lieu: RUINE, geste: t('ecran.enScene.partir', { lieu: 'La Ruine' }), jours: depart.jours, vivres: 0, surLeChamp: false });
     expect([departVers(partie(banc), PORT), departVers(partie(banc), VILLE_HAUTE)]).toEqual([null, null]);
   });
@@ -157,6 +189,7 @@ describe('la conversation', () => {
   it('la personne engagée quitte la scène, entre au groupe sous son nom et finit sa phrase', () => {
     const banc = enConversation(auPort());
     repondre(banc, 'engager');
+    draineCascade(banc.getState);
     const { party, scene, dialogue } = banc.getState();
     expect(party.map((h) => h.label)).toEqual([party[0].label, 'Ada']);
     expect(scene!.entities.some((e) => e.id === 'ada')).toBe(false);
