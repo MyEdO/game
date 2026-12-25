@@ -102,6 +102,18 @@ it('le graveur apprend Découpe, la grave en deux séances, la prend en main et 
   expect(grave - degats(frapper(sansGravure, SNORRI))).toBe(1);
 });
 
+it.each<[string, (banc: Banc) => void, string]>([
+  ['le Talent et sa rune', (b) => b.actions.acheterLeTalent(SNORRI, { id: 'magie-des-runes', spec: 'rune-de-decoupe' }), 'Magie des runes (Rune de découpe)'],
+  ['la Compétence et sa spécialité', (b) => b.actions.acheterLaCompetence(SNORRI, { id: 'savoir', spec: 'runes' }), 'Savoir (Runes)'],
+  ['la Caractéristique', (b) => b.actions.acheterLaCaracteristique(SNORRI, 'dexterite'), 'Dextérité'],
+])('la dépense de PX nomme %s', (_, acheter, nom) => {
+  const banc = lancer();
+  const entrees = capterLesEntrees(banc);
+  acheter(banc);
+  expect(entrees.map((e) => redigerLEntree(e))).toContainEqual(expect.stringMatching(/^Snorri \(graveur de runes\) perd \d+ PX /));
+  expect(entrees.map((e) => redigerLEntree(e)).join('\n')).toContain(` PX (${nom}).`);
+});
+
 it('trois règles ferment la gravure, l’Orgueil endort la rune : chacune dit sa raison (DPG 33 l.17, l.29-33, l.37, l.43)', () => {
   const banc = lancer();
   const uid = (id: string) => possession(banc, SNORRI, id).uid;

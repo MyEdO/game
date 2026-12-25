@@ -92,8 +92,9 @@
 //   « Entreprendre » l'engage : l'ouvrage ne s'offre plus, l'Artisanat en cours se poursuit ; dans l'onglet du graveur,
 //   « Graver une rune » montre ses objets et ses runes, la fermée avec sa raison, puis engage la gravure (#7464).
 // - `bataille` (`--scenario bataille-de-masse`) : l'interlude clos, la bataille montre ses armées et les Scènes du
-//   Round ; « Résoudre » ouvre le jet de la première Scène à postes, lancé à l'Entrée puis appliqué : la Scène se
-//   ferme ; le Test spectaculaire ouvre l'entre-deux-Rounds, « Round suivant » le Round 2.
+//   Round ; un héros posté à la première Scène à postes, « Résoudre » en ouvre le Test
+//   opposé, chaque jet lancé à l'Entrée puis validé : la Scène se ferme ; le Test spectaculaire ouvre
+//   l'entre-deux-Rounds, « Round suivant » le Round 2.
 // - `fiche` : la fenêtre du round à l'Entrée, puis le statbloc du premier héros ouvert par le bouton de son rang, la puce d'un de
 //   ses Talents pressée à son onglet ouvre son volet, dont le bouton ouvre le Compendium sur son entrée, l'atelier caché, et « Fermer » le cache sur la
 //   fiche ; puis le statbloc d'un ennemi de l'ordre du tour, donc en vue, dont la case montre le monde (`auMonde`), ouvert au clic droit sur elle, et la fiche fermée par son bouton « Fermer ».
@@ -1975,27 +1976,31 @@ async function parcoursBataille() {
   await attendreLaVue("v.disposition === 'batailleDeMasse'")
   /** L'élément `id` du corps de la fenêtre. */
   const element = (v, id) => zone(v, 'fenetre.corps').find((e) => e.id === id)
+  /** Les Tests de `jeteurs`, dans l'ordre, lancés à l'Entrée puis validés. */
+  const jouerLesJets = async (...jeteurs) => {
+    for (const jeteur of jeteurs) {
+      assert.notEqual((await vue()).disposition, 'batailleDeMasse', `le Test ${jeteur} tient la main`)
+      await marquer()
+      await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+      await nouvelEcran()
+      await cliquerBouton({ element: 'bouton/jetValider@cascade' })
+    }
+  }
   let v = await vue()
   noter(`bataille : ${element(v, 'bataille/round').texte} ; ${zone(v, 'fenetre.corps').filter((e) => e.id.startsWith('scene/')).map((e) => e.nom).join(', ')}`)
   await capturer('3328-n1-1-bataille')
   const [scene] = zone(v, 'fenetre.corps').filter((e) => e.id.startsWith('scene/') && e.elements.some((x) => x.id === 'postes'))
+  await cliquerBouton(scene.elements.find((x) => x.id === 'postes').valeurs[0].libelle)
+  await attendreLaVue(`!v.zones['fenetre.corps'].find((e) => e.id === '${scene.id}').elements.find((x) => x.id === 'engager').refus`)
   await cliquerBouton('Résoudre')
-  await attendreLaVue("v.disposition === 'activite'")
-  await marquer()
-  await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-  await nouvelEcran()
-  await cliquerBouton('Appliquer')
+  await attendreLaVue("v.disposition !== 'batailleDeMasse'")
+  await capturer('3328-n1-1b-scene')
+  await jouerLesJets('du héros posté', 'de l’armée ennemie')
   await attendreLaVue("v.disposition === 'batailleDeMasse'")
   v = await vue()
   assert.equal(element(v, scene.id).elements.find((x) => x.id === 'engager').refus, 'Cette Scène est déjà résolue.', `${scene.nom} se ferme`)
   await cliquerBouton('Test spectaculaire de Puissance')
-  for (const armee of ['alliée', 'ennemie']) {
-    assert.notEqual((await vue()).disposition, 'batailleDeMasse', `le Test de Puissance de l’armée ${armee} tient la main`)
-    await marquer()
-    await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-    await nouvelEcran()
-    await cliquerBouton('Appliquer')
-  }
+  await jouerLesJets('de l’armée alliée', 'de l’armée ennemie')
   await attendreLaVue("v.zones['fenetre.corps'].some((e) => e.libelle === 'Round suivant')")
   await capturer('3328-n1-2-entre-deux-rounds')
   await cliquerBouton('Round suivant')
