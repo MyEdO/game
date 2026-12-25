@@ -148,6 +148,12 @@ export function tour(o: PartieAuGroupe, ...tiennent: string[]): void {
   draineLeTour(o);
 }
 
+/** Résout un tour où la compagnie `id` donne l'assaut à la place qu'elle assiège, ou fait une sortie de celle où elle est prise. */
+export function donnerLAssaut(o: PartieAuGroupe, id: string): void {
+  expect(ordonnerAuSiege(o, id, { verbe: 'assaillir' }).issue).toBe('appliquee');
+  tour(o);
+}
+
 export const noms = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i}`);
 export const auLieu = (o: PartieAuGroupe, lieu: string, poste?: PosteDuLieu) => nombreDHommes(o.partie.etat().worldMap!.places.find((p) => p.id === lieu)?.effectif, poste);
 export const tenantEn = (o: PartieAuGroupe, lieu: string) => tenantDe(o.partie.etat(), { lieu: lieu as never });
