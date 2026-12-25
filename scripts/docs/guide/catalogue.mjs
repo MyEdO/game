@@ -1,14 +1,15 @@
 // Les entrées nommées et les tables du Compendium, en fiches courtes pour la table de jeu.
 // `catalogue.json` dit quelles catégories servent et où elles se rangent ; `vf.json` porte en français la règle d'une entrée que
-// le dépôt n'a qu'en VO, ou que le livre de base de la 5e réécrit sans que le dépôt ait sa prose. Une page seule dit que ce livre
-// garde l'entrée de la 4e telle quelle ; une entrée de la 4e que `vf.json` ne place à aucune page n'existe pas en 5e.
+// le dépôt n'a qu'en VO, ou que le livre de base de la 5e réécrit sans que le dépôt ait sa prose : sans elle, la page ne se construit
+// pas. Une page seule dit que ce livre garde l'entrée de la 4e telle quelle ; une entrée de la 4e que `vf.json` ne place à aucune page
+// n'existe pas en 5e.
 import { alternationDe } from '../../../src/lib/regex.ts'
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
 import { livreDuSigle, REGISTRE_LIVRES } from '../../raw/_lib.mjs'
 import { echappe, enPistoles, jetDe, phrase, tableATirer, tableHtml } from './html.mjs'
 import { LIVRE_DE_COEUR } from './fiches.mjs'
 import { sansPages } from './renvois-de-page.mjs'
-import { convertiEn5e, motsAnglais, traducteurDe } from './traduction.mjs'
+import { convertiEn5e, motsAnglais } from './traduction.mjs'
 
 const EDITIONS = Object.keys(LIVRE_DE_COEUR)
 const COEURS = tableTotale(EDITIONS, (e) => LIVRE_DE_COEUR[e].abbr)
@@ -139,22 +140,20 @@ export function saRangee(md, nom, ailleurs = []) {
   return faits.length ? [...faits, reste.replace(/ ?Le tableau (?:suivant|ci-dessous)[^.]*\./g, '')].join('\n\n') : md
 }
 
-/** La fiche d'une entrée sous une édition, en HTML. */
-function ficheHtml(cle, e, edition, { lien, vf, titreDe, enFrancais }) {
+/** La fiche d'une entrée sous une édition, en HTML ; `enAnglais` reçoit la clé de celle qui n'a pas son texte français. */
+function ficheHtml(cle, e, edition, { lien, vf, titreDe, enAnglais }) {
   const { texte: enVF, faits: faitsEnVF } = vf(cle, e, edition)
   const recrite = Boolean(enVF) && estDuCoeur(livreDe(vf, cle, e, edition))
   const dire = recrite ? (md) => md : enEdition(edition)
   const prose = saRangee(enVF ?? e.desc ?? '', e.label, e.sections?.map((s) => s.title))
-  const anglais = !enVF && EN_VO.has(e.source?.book) && motsAnglais(prose) > 0
-  const lue = anglais ? '' : prose
   const sections = [...(e.sections ?? []), ...(e.tabs ?? []).flatMap((o) => o.sections)]
-    .filter((s) => !s.inverse && !(lue && REDITE_DE_LA_PROSE.test(s.title)))
-    .map((s) => (anglais ? { ...s, rows: s.rows.filter((r) => r.t !== 'text' || !motsAnglais(r.text)) } : s))
+    .filter((s) => !s.inverse && faitsEnVF?.[s.title] !== null && !(prose && REDITE_DE_LA_PROSE.test(s.title)))
+  if (EN_VO.has(e.source?.book) && [prose, ...sections.flatMap((s) => s.rows.map((r) => (r.t === 'text' ? r.text : '')))].some((t) => motsAnglais(t))) enAnglais.add(cle)
   const chiffree = Boolean(e.statblock) || sections.length > 2
-  const texte = lue ? proseHtml(dire(lue)) : ''
+  const texte = prose ? proseHtml(dire(prose)) : ''
   const faits = (e.meta ?? []).filter((m) => !META_DU_JEU.has(m.label) && faitsEnVF?.[m.label] !== null && !(recrite && META_DE_LA_4E.has(m.label)) && !(/^Coût (?:Av|Momentum)$/.test(m.label) && m.value === '0'))
   // un objet dont nos données ne savent que l'encombrement n'a rien à dire
-  if (!texte && !anglais && !sections.length && !e.statblock && faits.every((m) => m.label === 'Enc')) return ''
+  if (!texte && !sections.length && !e.statblock && faits.every((m) => m.label === 'Enc')) return ''
   return [
     faits.length ? `<div class="faits">${faits.map((m) => `<span>${echappe(enClair(m.label))} <b>${phrase(dire(elide(faitEnClair(m.label, faitsEnVF?.[m.label] ?? m.value)), m.label))}</b></span>`).join('')}</div>` : '',
     e.statblock ? profilHtml(e.statblock.profile) : '',
@@ -162,8 +161,33 @@ function ficheHtml(cle, e, edition, { lien, vf, titreDe, enFrancais }) {
     chiffree ? '' : texte,
     sections.map((s) => sectionHtml(s, lien, dire, titreDe)).join(''),
     chiffree && texte ? `<details class="pli"><summary>Description</summary>${texte}</details>` : '',
-    anglais ? `<details class="pli"><summary>Texte du livre, en anglais</summary>${proseHtml(dire(enFrancais(prose)))}</details>` : '',
   ].join('')
+}
+
+const originesDe = (races) => races.map((r) => /\((.*)\)$/.exec(r.label)?.[1] ?? 'ceux du livre de base')
+/** Des origines, où « Altdorf — Docks » et ses voisines font « Altdorf », « Sarl Norse » et les siennes « Norse », si toutes celles du peuple y sont. */
+function enFamilles(origines, duPeuple) {
+  const familleDe = (o) => /^(.*) — /.exec(o)?.[1] ?? o.split(' ').at(-1)
+  return [...new Set(origines.map((o) => {
+    const siens = duPeuple.filter((x) => familleDe(x) === familleDe(o))
+    return siens.length > 1 && siens.every((x) => origines.includes(x)) ? familleDe(o) : o
+  }))].join(', ')
+}
+
+/** Les races qui accèdent à une carrière, une fois par peuple : entier, ou dit par le plus court de ses origines admises et de ses exclues.
+ *  `accedants` les ids de celles qui y accèdent, `races` toutes les Races `{ id, label, group }`, `peuples` ceux des héros ; aucun d'eux
+ *  n'y accède : les autres, par leur nom. PURE. */
+export function racesEnClair(accedants, races, peuples) {
+  const admis = new Set(accedants)
+  const parPeuple = peuples.flatMap((peuple) => {
+    const siennes = races.filter((r) => r.group === peuple)
+    const [dedans, dehors] = [true, false].map((oui) => originesDe(siennes.filter((r) => admis.has(r.id) === oui)))
+    if (!dedans.length) return []
+    if (!dehors.length) return [peuple]
+    const [mot, origines] = dehors.length < dedans.length ? ['sauf', dehors] : ['seulement', dedans]
+    return [`${peuple} (${mot} ${enFamilles(origines, originesDe(siennes))})`]
+  })
+  return (parPeuple.length ? parPeuple : races.filter((r) => admis.has(r.id)).map((r) => r.label)).join(', ')
 }
 
 /** Le texte d'une rangée sans le titre par lequel il commence : « Voleurs ! : les Personnages… ». PURE. */
@@ -197,10 +221,10 @@ export function entreesDe(compendium, categorie, edition) {
 }
 
 /** Les listes du catalogue : `[titre, nom, [[clé, nom, sous-titre, livre, page, html 4e, html 5e, groupe, livre et page en 5e s'ils
- *  diffèrent], …], lue]`, « lue » quand les sujets du guide en disent déjà les fiches ; l'html à 1 s'il est celui de la 4e, à 0 si l'entrée n'existe pas sous l'édition ;
- *  `enFrancais` traduit la prose d'un livre en VO. D'une liste de tables déjà « lue », seules restent les `citees` d'un sujet : les autres,
+ *  diffèrent], …], lue]`, « lue » quand les sujets du guide en disent déjà les fiches ; l'html à 1 s'il est celui de la 4e, à 0 si l'entrée n'existe pas sous l'édition.
+ *  D'une liste de tables déjà « lue », seules restent les `citees` d'un sujet : les autres,
  *  il les dit à sa façon. Une table qui porte le nom d'une fiche la finit, ou celle que dit « finit ». PURE. */
-export function listesDuCatalogue(compendium, listes, traduites = {}, enFrancais = traducteurDe(), citees = undefined) {
+export function listesDuCatalogue(compendium, listes, traduites = {}, citees = undefined) {
   const groupeDe = (liste, e) => e.group ?? (liste.parSousTitre ? nu(e.sub ?? '') : '')
   /** Pour une liste à « familles », la famille d'une entrée : celle qui la nomme, sinon celle de son groupe. */
   const familles = new Map(listes.filter((l) => l.familles).map((l) => {
@@ -220,7 +244,7 @@ export function listesDuCatalogue(compendium, listes, traduites = {}, enFrancais
   })
   if (perdues.length) throw new Error(`vf.json : entrée absente du Compendium, ou qui en redit une autre, ${perdues.join(', ')}`)
   /** `{ nom, texte, page, faits }` de la règle écrite en français pour une entrée ; `page` quand c'est le livre de base de la 5e qui la réécrit,
-   *  `faits` ce qu'il change à son en-tête, `{ Portée: … }`. */
+   *  `faits` ce qu'il change à son en-tête, `{ Portée: … }`, et `null` ce que son texte dit à la place d'un fait ou d'une section. */
   const vf = (cle, e, edition) => {
     const [categorie, id] = cle.split('/')
     const ecrite = traduites[categorie]?.[id]
@@ -239,7 +263,14 @@ export function listesDuCatalogue(compendium, listes, traduites = {}, enFrancais
   /** Un nom qui ne mène à rien : une redite, ou, pour une entrée du livre de base, ce que celui de la 5e n'a plus. */
   const perduEn = (edition, duCoeur) => (r) => redites[edition].has(cleDe(r.category, r.id))
     || (duCoeur && (compendium[edition][r.category] ?? []).some((e) => e.id === r.id && !vaut(r.category, edition)(e)))
-  const fiche = (cle, e, edition, titreDe) => ficheHtml(cle, sansSesNoms(e, perduEn(edition, estDuCoeur(e.source))), edition, { lien: lienEn(edition), vf, enFrancais, titreDe })
+  /** Une page seule garde le texte de la 4e, que l'entrée de la 5e n'a plus. */
+  const gardee = (cle, e, edition) => {
+    const [categorie, id] = cle.split('/')
+    const { texte, page } = vf(cle, e, edition)
+    return edition === '5e' && page && !texte ? { ...e, desc: compendium['4e'][categorie]?.find((x) => x.id === id)?.desc ?? e.desc } : e
+  }
+  const enAnglais = new Set()
+  const fiche = (cle, e, edition, titreDe) => ficheHtml(cle, sansSesNoms(gardee(cle, e, edition), perduEn(edition, estDuCoeur(e.source))), edition, { lien: lienEn(edition), vf, enAnglais, titreDe })
   const nomDe = (cle, e, edition) => nu(vf(cle, e, edition).nom || e.label)
 
   const rangee = (categorie, edition) => (e) => {
@@ -268,7 +299,7 @@ export function listesDuCatalogue(compendium, listes, traduites = {}, enFrancais
     },
     /** Une entrée qui est une table : ses rangées vivent dans une autre catégorie, ou renvoient à des entrées, dépliées pour la catégorie dite. */
     parEntree: ({ rangees, deplie }) => (e, edition) => {
-      const siennes = rangees ? (compendium[edition][rangees] ?? []).filter((r) => r.group === e.label || r.group === `${e.label} (${e.source?.book})`) : []
+      const siennes = rangees ? (compendium[edition][rangees] ?? []).filter((r) => (r.group === e.label && r.source?.book === e.source?.book) || r.group === `${e.label} (${e.source?.book})`) : []
       const refs = (e.sections ?? []).flatMap((s) => s.rows).filter((r) => r.t === 'ref' && r.badge)
       return tableATirer(siennes.length ? siennes.map(rangee(rangees, edition)) : refs.length && refs.every((r) => jetDe(r.badge)) ? refs.map((r) => [r.badge, r.category === deplie ? renvoi(r, edition) : lienEn(edition)(r)]) : rangeesSousTitrees(e.sections ?? [], lienEn(edition), enEdition(edition)))
     },
@@ -286,6 +317,16 @@ export function listesDuCatalogue(compendium, listes, traduites = {}, enFrancais
     return [...parCle.values()]
   }
 
+  const peuples = listes.find((l) => l.en5e)?.groupes ?? []
+  /** La ligne des races d'une carrière : celles que le jeu y admet, ou, si aucune n'y commence, ce que `races` en dit. */
+  const lesRacesDe = (liste, e, edition) => {
+    if (!liste.races) return ''
+    const refs = [...(e.sections ?? []), ...(e.tabs ?? []).flatMap((o) => o.sections)].filter((s) => s.inverse === 'especes').flatMap((s) => s.rows)
+    const dites = refs.length ? racesEnClair(refs.map((r) => r.id), compendium[edition].especes ?? [], peuples) : liste.races[e.id]
+    if (!dites || (refs.length && liste.races[e.id])) throw new Error(`catalogue.json : « ${liste.titre} », ${dites ? `le jeu dit déjà quelles races accèdent à ${e.id}, retire-la de « races »` : `aucune race n'accède à ${e.id}, dis-la dans « races »`}`)
+    return `<p><b>Races :</b> ${echappe(dites)}</p>`
+  }
+
   const fichesDe = (liste, edition) => {
     if (liste.tables) {
       return Object.entries(liste.tables).flatMap(([nom, categories]) => categories.flatMap((c) => {
@@ -300,12 +341,14 @@ export function listesDuCatalogue(compendium, listes, traduites = {}, enFrancais
       const cle = cleDe(categorie, lue.id)
       const e = edition === '5e' && liste.sans5e && !estDuCoeur(lue.source) ? { ...lue, meta: lue.meta?.filter((m) => !liste.sans5e.includes(m.label)) } : lue
       const html = liste.nom === 'Table' ? tables.parEntree(liste)(e, edition) ?? fiche(cle, e, edition) : fiche(cle, e, edition)
-      return html ? [{ cle, nom: nomDe(cle, e, edition), sous: sousDe(liste, e), livre: livreDe(vf, cle, e, edition), html: `${html}${(liste.nom !== 'Table' && (suites[edition].get(cle) ?? suites[edition].get(plat(e.label)))) || ''}`, groupe: familles.get(liste)?.(e) ?? groupeDe(liste, e) }] : []
+      return html ? [{ cle, nom: nomDe(cle, e, edition), sous: sousDe(liste, e), livre: livreDe(vf, cle, e, edition), html: `${lesRacesDe(liste, e, edition)}${html}${(liste.nom !== 'Table' && (suites[edition].get(cle) ?? suites[edition].get(plat(e.label)))?.()) || ''}`, groupe: familles.get(liste)?.(e) ?? groupeDe(liste, e) }] : []
     })
   }
 
-  const tablesDeFiche = (edition) => new Map(listes.filter((l) => l.nom === 'Table' && l.lue && l.de).flatMap((l) => l.de.flatMap((c) => entreesDe(compendium, c, edition).filter((e) => !citees?.has(cleDe(c, e.id))).map((e) => [l.finit?.[e.id] ?? plat(nu(e.label)), tables.parEntree(l)(e, edition)]))))
+  const tablesDeFiche = (edition) => new Map(listes.filter((l) => l.nom === 'Table' && l.lue && l.de).flatMap((l) => l.de.flatMap((c) => entreesDe(compendium, c, edition).filter((e) => !citees?.has(cleDe(c, e.id))).map((e) => [l.finit?.[e.id] ?? plat(nu(e.label)), () => tables.parEntree(l)(e, edition)]))))
   const suites = tableTotale(EDITIONS, tablesDeFiche)
 
-  return listes.map((liste) => [liste.titre, liste.nom, ranger(EDITIONS.flatMap((ed) => fichesDe(liste, ed).map((f) => [ed, f]))), Boolean(liste.lue)])
+  const rangees = listes.map((liste) => [liste.titre, liste.nom, ranger(EDITIONS.flatMap((ed) => fichesDe(liste, ed).map((f) => [ed, f]))), Boolean(liste.lue)])
+  if (enAnglais.size) throw new Error(`vf.json : entrée sans son texte français, ${[...enAnglais].join(', ')}`)
+  return rangees
 }

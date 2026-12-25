@@ -10,8 +10,6 @@ import { compendiumParEdition } from './compendium.mjs'
 import { lecteurDesDonnees } from './donnees.mjs'
 import { chapitresDe, pageDuGuide } from './page.mjs'
 import { avecLesProfils } from './profils.mjs'
-import { termesDuCatalogue } from './termes.mjs'
-import { traducteurDe } from './traduction.mjs'
 import CATALOGUE from './catalogue.json' with { type: 'json' }
 import VF from './vf.json' with { type: 'json' }
 import MOTS from './mots-de-joueur.json' with { type: 'json' }
@@ -30,7 +28,7 @@ const SQUELETTE = readFileSync(new URL('./page.html', import.meta.url), 'utf8').
 const compendium = avecLesProfils(await compendiumParEdition(), LECTEUR_DU_DISQUE)
 const chapitres = chapitresDe(sectionsDeLAtlas(), SOMMAIRE, LECTEUR_DU_DISQUE, lecteurDesDonnees(compendium))
 const citees = new Set(chapitres.flatMap(([, sujets]) => sujets.flatMap(([, blocs]) => blocs.flatMap(({ r }) => r.flatMap(({ t }) => t ?? [])))))
-const listes = listesDuCatalogue(compendium, CATALOGUE, VF, traducteurDe(termesDuCatalogue()), citees)
+const listes = listesDuCatalogue(compendium, CATALOGUE, VF, citees)
 const page = (jour, version) => pageDuGuide(SQUELETTE, { chapitres, listes, motsDeJoueur: MOTS, synonymes: SYNONYMES, jour, version })
 const jour = new Date().toISOString().slice(0, 10)
 const version = createHash('sha256').update(page('', '')).digest('hex').slice(0, 12) // le contenu seul : une page refaite à l'identique n'est pas neuve

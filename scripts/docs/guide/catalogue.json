@@ -27,7 +27,7 @@
       "Personnages nommés": {"groupes": ["Bestiaire de Middenheim", "Lord Adalbert Knopp-Inzel", "Personnalités de Lustrie"], "fiches": ["bella-la-noire", "pol-dankels", "eusapia-balacanon", "jaego-roth", "long-drong-silver", "wulfrik", "olg-blodsalt", "august-sternwachter", "pere-pedragar", "brunner", "albrecht-le-poisson", "gunna-von-sperren"]}
     }
   },
-  {"titre": "Carrières", "de": ["careers"], "nom": "Carrière"},
+  {"titre": "Carrières", "de": ["careers"], "nom": "Carrière", "races": {"chevaucheur-de-blaireau": "Halflings du Mootland, si la table joue cette carrière", "pretre-de-stromfels": "Humains, jamais en première carrière : finis d’abord le niveau 1 d’une carrière de combattant"}},
   {"titre": "Toutes les Compétences", "de": ["skills"], "nom": "Compétence"},
   {"titre": "Tous les Talents", "de": ["talents"], "nom": "Talent"},
   {"titre": "Races", "de": ["especes"], "en5e": "especesCrb", "sans5e": ["Destin", "Résilience"], "nom": "Race", "groupes": ["Humains", "Halflings", "Nains", "Gnomes", "Ogres", "Hauts elfes", "Elfes sylvains"], "lue": true},
