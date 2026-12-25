@@ -16563,8 +16563,8 @@ export const TABLES = {
       const assaillant = porteurParId(get(), suite.attackerId);
       if (!porteur || !assaillant) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const cat = get().catalogue;
-      const { success, sl } = step.result;
-      const retires = success ? resolveFormula(op.amount, porteur, undefined, undefined, undefined, undefined, undefined, { issue: { success, sl } }, cat) : 0;
+      const issue = issueDeTest(step.result, { requis: 0 }, cat);
+      const retires = issue.reussi ? resolveFormula(op.amount, porteur, undefined, undefined, undefined, undefined, undefined, { issue }, cat) : 0;
       const amorti = amortirLeCoup(suite.res, retires, suite.weapon, assaillant, porteur, cat);
       if (!op.renvoi || amorti.damage) return { applique: reprendreApresSauvegarde(get, set, { ...suite, res: amorti }, {}) };
       const corps = corpsDuRenvoi(get(), porteur, assaillant, suite.weapon);

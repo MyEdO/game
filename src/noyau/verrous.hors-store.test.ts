@@ -217,8 +217,8 @@ describe('la porte et le contenant visés par un sort', () => {
   it('hors combat, l’offre admet la porte et le contenant que le groupe touche, et eux seuls', () => {
     const contenant = (id: string, x: number, y: number): SceneEntity => ({ id, kind: 'prop', pos: { x, y }, decor: { id: 'coffre' }, verrous: [SERRURE] });
     const s = piece([SERRURE]), mage = heros();
-    mage.talents = [...mage.talents, { talentId: 'magie-mineure', rank: 1 }] as never;
-    mage.knownSpells = ['serrure-ouverte'] as never;
+    mage.talents = [...mage.talents, { talentId: 'magie-mineure', times: 1 }];
+    mage.spells = ['serrure-ouverte'];
     const { g } = devant({ ...s, entities: [contenant('pres', 1, 2), contenant('loin', 3, 3)] }, [mage]);
     const refus = (cible: string) => gesteDIncantation(g(), mage.id, 'serrure-ouverte', cible)!.refus?.motif ?? null;
     expect([refus(PORTE_N), refus('pres')]).toEqual([null, null]);

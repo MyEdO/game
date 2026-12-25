@@ -22,6 +22,7 @@ import { reachable } from './monde/path';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { crochetDuFeu } from './feuDuDecor';
 import { heightAt, type Scene } from './monde/scene';
+import { drFixe } from '../engine/tests.testkit';
 import { zonesEnJeu } from './monde/zones';
 import { auCombat, CAT, incanter, sort } from './optionsDeSurincantation.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -34,7 +35,7 @@ function lancer(combat: Combat, id: string, { cible, en, choix, de = 50, prises,
   const jeu = combat.banc.getState;
   if (jeu().battle!.acted) donnerUnTourNeuf(combat.banc, 'l');
   incanter(combat, id, cible, choix);
-  if (sl) combat.banc.setState((s) => ({ pendingCast: { ...s.pendingCast!, result: { ...s.pendingCast!.result!, sl } } }));
+  if (sl) combat.banc.setState((s) => ({ pendingCast: { ...s.pendingCast!, result: { ...s.pendingCast!.result!, sl: drFixe(sl) } } }));
   if (option) jeu().jetRegler('incantation', 'surincantationOption', option);
   if (prises) jeu().jetRegler('incantation', 'optionsDeSurincantation', prises.map((o) => `spells:${id}:${o}` as CleDOption));
   const dr = jeu().pendingCast!.result!.sl;

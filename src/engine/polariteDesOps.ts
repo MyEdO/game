@@ -65,7 +65,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'grantCareerSkill': case 'grantCareerTalent': case 'fuiteSansRiposte': case 'reportDesBlessures': case 'disponibiliteAuTroc': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'dissipeParForceMentale': case 'dissipationSansPortee': case 'imposeLeDe': case 'maladresseEvitable': case 'blessuresContreDR': case 'statutAuxTests': case 'statutDouble': case 'disponibilite': case 'reussiteDOffice': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti': case 'issueDeSeance':
       return true;
     case 'issueDuTest': return issueFavorable(op);
-    case 'mitigateIncoming': return op.mode !== 'degats' || op.amount > 0;
+    case 'mitigateIncoming': return op.mode !== 'degats' || typeof op.amount !== 'number' || op.amount > 0;
     case 'augmentWeapon': return !degradeLArme(op);
     case 'tantQue': return op.passive.length > 0 && op.passive.every((o) => opIsBeneficial(o, cat));
     case 'confereDesQualites': return op.qualites.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');

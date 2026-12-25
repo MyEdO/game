@@ -3,6 +3,7 @@
 import type { OpsCtx } from '../engine/ops';
 import { DIFFICULTY_LADDER } from '../engine/tests';
 import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 import { bus, EVT } from './bus';
 import type { Get, Set } from './flowTypes';
 import { corpsDuMonde } from './marcheDuGroupe';
@@ -19,7 +20,7 @@ export function crochetDeLaPorte(get: Get, set: Set): Required<Pick<OpsCtx, 'onP
       const { scene, catalogue } = get();
       const visee = scene && fermetureDe(scene, cible.id, catalogue);
       if (!visee) return [];
-      const jouer = (suite: typeof scene, texte: string, n?: number) => {
+      const jouer = (suite: typeof scene, texte: PlayerText, n?: number) => {
         set({ scene: suite });
         bus.emit(EVT.SCENE_DIRTY);
         return [{ sorte: 'narration' as const, texte, ...(n === undefined ? {} : { nombre: n }) }];

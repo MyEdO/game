@@ -195,6 +195,8 @@ export interface SceneEntity {
    *  capacités (dialogue, marchand, jeu de taverne) vivent sur l'instance et se dérivent sans lui.
    *  Lu par le dériveur UNIQUE `actionsDe` (`noyau/monde/usable.ts`) et par personne d'autre. */
   usable?: { assise?: true; actions?: ActionAuthoree[] };
+  /** DÉCOR : ses verrous d'auteur (`verrousDe`). LDB 09 l.166-176 */
+  verrous?: Verrou[];
   /** RÔLE combat optionnel (au même titre que dialogue/marchand) : présent = ce personnage peut être
    *  enrôlé dans une rencontre (cf. EncounterMember). Porte les choix d'auteur qui DÉCRIVENT la
    *  personne au combat — son profil (corps/statblock) et son apparence vivent déjà sur l'entité. */

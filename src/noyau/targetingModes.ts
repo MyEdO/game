@@ -853,7 +853,7 @@ function castCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
   const cible = entreeDe('spells', battle?.selectedSpellId ?? undefined, cat)?.target;
   const decor = scene && cible?.kind === 'decor' && cible.quoi.includes('objet') ? decorsEnCaseEtage(scene, pt.x, pt.y, pt.z ?? 0, cat)[0] : undefined;
   const porte = scene && !decor && cible?.kind === 'decor' && cible.quoi.includes('porte')
-    ? [...decorsEnCaseEtage(scene, pt.x, pt.y, pt.z ?? 0, cat).map((e) => e.id), ...(scene.walls ?? []).filter((w) => (w.z ?? 0) === (pt.z ?? 0) && casesDeLArete(w.x, w.y, w.side).some((c) => c.x === pt.x && c.y === pt.y)).map(idDeLaStructure)]
+    ? [...decorsEnCaseEtage(scene, pt.x, pt.y, pt.z ?? 0, cat).map((e) => e.id), ...(scene.walls ?? []).filter((w) => (w.z ?? 0) === (pt.z ?? 0) && (w.side === 'N' || w.side === 'E') && casesDeLArete(w.x, w.y, w.side).some((c) => c.x === pt.x && c.y === pt.y)).map(idDeLaStructure)]
       .find((id) => fermetureDe(scene, id, cat)) : undefined;
   const visee = decor?.id ?? porte;
   const vise = visee ? decorVise(scene, visee, cat) : undefined;

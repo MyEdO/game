@@ -8259,7 +8259,7 @@ export const fr = {
   'codex.op.reapparition.foyer': ' ; un foyer de {n} m y brûle jusque-là (État {etat})',
   'codex.op.zone': 'pose un {forme} {taille} m{parDR}',
   'codex.op.malusHorsTerrain.etendue': ' (sur une étendue large d’au moins {n} m)',
-  'codex.op.protectionContreLesTirs': 'est à l’abri de tout tir, sauf des armes des Groupes {groupes}',
+  'codex.op.protectionContreLesTirs': 'est à l’abri de tout tir, sauf des armes des Groupes {noms}',
   'codex.op.zone.largeur': ', large de {n} m',
   'codex.op.zone.hauteur': ', haute de {n} m',
   'codex.op.zone.elevation': ', dont le sol s’élève de {n} m',

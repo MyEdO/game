@@ -488,7 +488,7 @@ import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './ro
 import { dataLabel } from '../data/schemas/dataLabel';
 import { flowStakeRef } from '../data';
 import { actionsAuthorees, libelleDAction, objetDuSol, type Drapeaux } from './monde/usable';
-import type { SceneEntity } from './monde/scene';
+import type { Scene, SceneEntity } from './monde/scene';
 import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantagePool';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { deplacerLEntite } from './monde/decorVise';

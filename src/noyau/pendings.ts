@@ -2244,6 +2244,7 @@ export interface CascadeStepMeta {
     | NaissanceEnCours
     | number
     | OpposedFreeze
+    | PendingAmorti
     | OpsCtxPorte
     | readonly import('./noeudDeChoix').OptionPortee[]
     | PendingCast
@@ -2257,6 +2258,7 @@ export interface CascadeStepMeta {
     | Readonly<Record<string, number>>
     | import('../engine/contacts').RefDeContact
     | import('../data/schemas/grammaire/lieu').RefDeLieu
+    | RenvoiDuCoup
     | RepartitionEnCours
     | import('./restFlow').RepriseDuRepos
     | RituelEnCours
