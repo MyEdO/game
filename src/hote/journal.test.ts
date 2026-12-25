@@ -1202,6 +1202,8 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     augmentWeapon: [[{ op: 'augmentWeapon' }, t('op.sansArmeAEnchanter', { name: 'Cobaye' })]],
     objetPerdu: [[{ op: 'objetPerdu' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
     reparerUnObjet: [[{ op: 'reparerUnObjet' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
+    prixFeint: [[{ op: 'prixFeint' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
+    horsDuMonde: [[{ op: 'horsDuMonde' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
     grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
     damageArmour: [
       [{ op: 'damageArmour' }, t('op.sansCuirAPourrir', { name: 'Cobaye' })],

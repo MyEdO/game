@@ -260,8 +260,9 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
  *  - `incantationImparfaite` : `onImparfaite` (`crochetDImparfaite`) ;
  *  - `lierLaBete`, `desapprendreLeTrait` : `onBetePossedee` (`crochetDuLien`), sur la bête possédée qu'elles visent ;
  *  - `auCavalier`, `desarconner` : `onCavalier` (`crochetDuCavalier`), sur la monture ou le cavalier qu'elles visent ;
+ *  - `reveler` : `onRevelation` (`crochetDeRevelation`), au siège du lanceur ;
  *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier. #5698 #7465 ; ADE II 04 l.162 */
-const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'auCavalier', 'desarconner'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'auCavalier', 'desarconner', 'reveler'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
 /** `push` : jouée par `onPoussee` (`crochetDePoussee`) sur la grille du combat, sans effet hors d'elle. #5698 */
@@ -888,3 +889,7 @@ export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx, avant: 
   const decl = (DES_DUNE_OP as Partial<Record<GameOp['op'], (op: GameOp, t: Combatant, c: OpsCtx, a: readonly GameOp[], rang: number) => DeDeclare[]>>)[o.op];
   return decl ? decl(o, target, ctx, avant, rang) : [];
 }
+
+/** L'op joue-t-elle l'objet que vise le sort (`SpellData.cibleObjet`) ? */
+export const joueLObjetVise = (n: { op?: unknown; tirage?: unknown; quoi?: unknown }): boolean =>
+  n.op === 'reparerUnObjet' || n.op === 'prixFeint' || n.op === 'horsDuMonde' || (n.op === 'objetPerdu' && n.tirage === 'vise') || (n.op === 'reveler' && n.quoi === 'objet');

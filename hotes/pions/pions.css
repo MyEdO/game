@@ -97,6 +97,7 @@
 .combat-ecran .plateau-sol { pointer-events: none; }
 .combat-ecran .plateau-sol .case { pointer-events: auto; }
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
+.combat-ecran .case.presence { stroke: var(--ivoire); stroke-width: 2.5; }
 .combat-ecran .case.jouable:hover { stroke: var(--ivoire); stroke-width: 3; }
 .combat-ecran > .main, .combat-ecran > .attente-du-tour {
   position: absolute; inset: auto var(--bord) max(10px, env(safe-area-inset-bottom, 0px)); z-index: 4;

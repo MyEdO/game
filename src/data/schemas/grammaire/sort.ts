@@ -37,12 +37,14 @@ export const cibleObjetSchema = structureDuDomaine(nommerChamps(z.strictObject({
   magique: z.literal(false).optional(),
   encMax: formuleAuDRSchema.optional(),
   unePartie: z.literal(true).optional(),
+  sol: z.literal(true).optional(),
 }), {
   dans: { label: 'Où' },
   matiere: { label: 'Matière' },
   magique: { label: 'Magique', hint: 'Non : jamais un objet magique' },
   encMax: { label: 'Encombrement maximal' },
   unePartie: { label: 'Une seule partie du corps', hint: 'Une armure visée ne couvre qu’une partie du corps' },
+  sol: { label: 'Au sol aussi', hint: 'Le lanceur qui se prend pour cible vise aussi un objet posé au sol, à portée' },
 }), { raison: 'le filtre des objets qu’un Sort vise chez sa cible : seul le def des Sorts le compose', ticket: 6255 });
 
 /** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
@@ -183,7 +185,7 @@ function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.Refinement
 
 /** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
  *  (VDM 10 l.327-330) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
- *  des autres crochets du walker ; l'op de navire vit dans une feuille `on: navire`, que joue la passe du lanceur ; la réparation, sur l'objet que vise le sort (`cibleObjet`) ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
+ *  des autres crochets du walker ; l'op de navire vit dans une feuille `on: navire`, que joue la passe du lanceur ; la réparation et l'altération, sur l'objet que vise le sort (`cibleObjet`) ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
 export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.envers': 'admis',
   'grantPsychTrait.resistanceSiAmis': 'admis',
@@ -207,6 +209,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   opsDuNavire: 'admis',
   repartitions: 'admis',
   reparations: 'admis',
+  alterations: 'admis',
 }).flow
   .superRefine((v, ctx) => {
     if (!isFlowNode(v)) return;

@@ -13,11 +13,21 @@ import { spellActionValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
 import { poserLObjet } from './objetsAuSol';
 import { purgeClockEffects } from './upkeep';
+import { ciblesDActivite } from './verdictsDInterlude';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
 import { findTrappingById, type SpellData } from '../data';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { detruireLObjetVise, itemFromTrappingById, objetsVisables, recomputeLoadout, totalEncumbrance, unitesDuTrapping } from '../engine/items';
+import {
+  armuresSousLesRegles,
+  detruireLObjetVise,
+  itemFromTrappingById,
+  objetsVisables,
+  recomputeLoadout,
+  totalEncumbrance,
+  unitesDuTrapping,
+} from '../engine/items';
 import type { CastResult } from '../engine/magic';
 import { toBrass } from '../engine/money';
 import { objetsDuSort } from '../engine/objetsDuSort';
@@ -201,6 +211,16 @@ describe('`horsDuMonde` : VDM 08 l.476-484', () => {
     expect(c.items!.map((i) => i.uid)).toEqual(['sac-a-dos', 'dague', 'epee']);
     const gestes = gestesDeLObjet(banc.getState(), 'a', 'epee')!;
     expect(Object.entries(gestes).filter(([, g]) => g && !Array.isArray(g) && 'refus' in g && !g.refus).map(([nom]) => nom)).toEqual(['sortir']);
+  });
+  it('ni l’activité d’intermède, ni la fonte des armures ne le touche', () => {
+    const s = ouvrir([pion('a', 'heros', 0, range())], false).getState();
+    const arme = { ...entreeDe('activities', 'evaluation', s.catalogue), armeAuChoix: true } as never;
+    expect(ciblesDActivite(s, s.party[0], arme).armes.map((i) => i.uid)).toEqual(['hallebarde']);
+    const [porte, rangee] = [objet('plastron', { equipped: true }), objet('plastron', { uid: 'range', equipped: true, ...HORS })];
+    const cat = catalogueDuJeu5e();
+    const sous = armuresSousLesRegles([porte, rangee], cat);
+    expect(sous.find((i) => i.uid === 'range')).toBe(rangee);
+    expect(sous.filter((i) => i.uid !== 'range')).toEqual(armuresSousLesRegles([porte], cat));
   });
   it('hors combat, l’objet en sort avec son contenu', () => {
     const banc = ouvrir([pion('a', 'heros', 0, range())], false);

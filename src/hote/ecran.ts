@@ -201,6 +201,7 @@ import {
   redigerLEntree,
   texteAuJournal,
   texteAuSiege,
+  seLitAuSiege,
   redigerSansRattache,
   texteDeDuree,
   texteDeLaMeteoEnMer,
@@ -1913,7 +1914,7 @@ function revelationDeLEtape(etat: Jeu): Element[] {
     ...r.lines.flatMap((l, i) => {
       const rangee = rangeeDuCritique(l);
       if (rangee) return [ligne(`${r.kind}/effet/${i}`, garanti(codexLookupById(rangee.category, rangee.id)?.desc, rangee.id, 'prose de la rangée de Critique au Codex'), 'neutre', redigerSansRattache(l))];
-      const texte = redigerSansRattache(l);
+      const texte = seLitAuSiege(l, etat) ? redigerSansRattache(l) : null;
       return texte === null ? [] : [ligne(`revelation/${i}`, texte, tonDeLEntree(l))];
     }),
   ];

@@ -65,8 +65,23 @@ export type RecapTone = 'reussite' | 'echec' | 'neutre';
 
 /** L'habit commun à toute entrée : `deFixe`, écrite pendant qu'un jet saisi par le joueur s'applique (#939) ;
  *  `rattache`, l'entrée détaille celle qui la précède (#4574) ; `ailleurs`, elle dit ce qui arrive loin du groupe (MyEdO/game#7574) ;
- *  `auMJ`, seul le siège MJ la lit (MyEdO/game#7472). */
-type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true; auMJ?: true };
+ *  `auMJ`, seul le siège MJ la lit (MyEdO/game#7472) ; `auSiegeDe`, seul le siège du porteur `auSiegeDe` la lit (MyEdO/game#6255). */
+type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true; auMJ?: true; auSiegeDe?: string };
+
+/** L'intention d'un être : son camp dans la rencontre, l'attaque que son dialogue peut déclencher, le but de sa compagnie ou rien d'arrêté. */
+export type IntentionRevelee =
+  | { nature: 'camp'; hostile: boolean }
+  | { nature: 'attaque' | 'rien' }
+  | { nature: 'but'; but: (typeof BUTS_DE_CAMPAGNE)[number]; lieu: PlayerText };
+
+/** Ce que l'op `reveler` dit de l'état. #6255 */
+export type FaitRevele =
+  | { quoi: 'corruption'; nom: PlayerText; points: number }
+  | { quoi: 'motivation'; nom: PlayerText; motivation?: string }
+  | { quoi: 'destinee'; nom: PlayerText; prediction?: string }
+  | { quoi: 'intention'; nom: PlayerText; intention: IntentionRevelee }
+  | { quoi: 'presences'; noms: readonly PlayerText[]; metres: number }
+  | { quoi: 'objetSansSecret' | 'aucunIndice' };
 
 type DetailDeDonnee =
   | { nature: 'prose' }
@@ -894,6 +909,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'incantation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLIncantation }
   | { sorte: 'focalisation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLaFocalisation }
   | { sorte: 'fiasco'; tirage: TirageDeFiasco }
+  | { sorte: 'revelation'; revele: FaitRevele }
   | { sorte: 'plaie'; issue: 'infectee' | 'pansee' | 'traitee' | 'persiste'; nom: PlayerText }
   | { sorte: 'critique'; critique: CritiqueDuCombattant }
   | { sorte: 'critiqueDeNavire'; critique: CritiqueDuNavire }

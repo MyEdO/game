@@ -1480,8 +1480,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
    *  rareté × dangerosité × Taille, que l'état de la pièce module à la lecture (`valeurDInstance`). Revendu en DIRECT (sans le taux de
    *  revente catalogue), cf. `merchantFlow.sellGain`. Absent pour un objet ordinaire (prix = catalogue). */
   valeurDeMarche?: import('./money').Money;
-  /** Ce que l'objet paraît valoir à un acheteur jusqu'à la minute `jusquA` : `facteur` fois sa valeur, qui ne change pas. ISS 13 l.37-39 */
-  prixFeint?: { facteur: number; jusquA: number };
+  /** Ce que l'objet paraît valoir à un acheteur, jusqu'à la minute `jusquA` ou à jamais : `facteur` fois sa valeur, qui ne change pas. ISS 13 l.37-39 */
+  prixFeint?: { facteur: number; jusquA?: number };
   /** L'objet est rangé hors du monde par le sort `sort`, comme chaque objet qu'il contient : ni poids, ni prise, ni usage tant qu'on ne
    *  l'en retire pas ; perdu passé la minute `jusquA`. VDM 08 l.482 ; ISS 11 l.29 */
   horsDuMonde?: { sort: string; jusquA?: number };

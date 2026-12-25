@@ -808,6 +808,15 @@ const META_D_ECHEANCE = {
   durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
   jusquALaFinDuProchainTour: { label: 'jusqu’à la fin du prochain Tour de son auteur' },
 } as const;
+/** Ce que l'op `reveler` dit d'une personne. */
+export const champsRevelesSchema = enumNomme({ corruption: 'la Corruption', motivation: 'la Motivation', destinee: 'la Destinée', intention: 'l’intention' });
+/** La durée d'horloge propre à une op qui altère un objet ; absente, celle du contexte. */
+const CHAMPS_DE_DUREE_D_OBJET = { durationMinutes: formulaSchema.optional(), durationHours: formulaSchema.optional(), durationDays: formulaSchema.optional() };
+const META_DE_DUREE_D_OBJET = {
+  durationMinutes: { label: 'durée en minutes', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  durationHours: { label: 'durée en heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+} as const;
 const uneSeuleEcheance = (o: { durationRounds?: unknown; durationMinutes?: unknown; durationHours?: unknown; jusquALaFinDuProchainTour?: true; finDeRencontre?: true }): boolean =>
   [o.durationRounds, o.durationMinutes, o.durationHours, o.jusquALaFinDuProchainTour].filter((d) => d !== undefined).length <= 1
   && !(o.jusquALaFinDuProchainTour && o.finDeRencontre);
@@ -1863,6 +1872,37 @@ const DECLARATIONS_D_OPS = {
   activitesDIntermede: nommerChamps(z.strictObject({ op: z.literal('activitesDIntermede'), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, delta: { label: "variation des Activités" }, groupe: { label: "tout le groupe" } }),
   /** `objetSousLeButin` : sous ce butin (sous de cuivre), l'objet le plus précieux du héros est pris aussi. LDB 22 l.107 */
   planquePillee: nommerChamps(z.strictObject({ op: z.literal('planquePillee'), objetSousLeButin: z.number().int().min(1).optional() }), { op: { label: "opération" }, objetSousLeButin: { label: "objet le plus précieux pris sous ce butin (sous de cuivre)" } }),
+  /** L'objet en jeu (`OpsCtx.objet`) paraît valoir `facteur` fois sa valeur à un acheteur, pour sa durée propre ou celle du
+   *  contexte. ISS 13 l.37-39 */
+  prixFeint: nommerChamps(z.strictObject({ op: z.literal('prixFeint'), facteur: formulaSchema, ...CHAMPS_DE_DUREE_D_OBJET }), {
+    op: { label: "opération" }, facteur: { label: "facteur de prix", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, ...META_DE_DUREE_D_OBJET,
+  }),
+  /** L'objet en jeu (`OpsCtx.objet`) et ce qu'il contient quittent le monde (`ItemInstance.horsDuMonde`), pour la durée propre de
+   *  l'op ou celle du contexte. VDM 08 l.476-484 ; ISS 11 l.29-31 */
+  horsDuMonde: nommerChamps(z.strictObject({ op: z.literal('horsDuMonde'), ...CHAMPS_DE_DUREE_D_OBJET }), { op: { label: "opération" }, ...META_DE_DUREE_D_OBJET }),
+  /** Dit au siège du lanceur un fait vrai de l'état, sans le changer (`revelation.ts`) : la Corruption, la Motivation, la Destinée ou
+   *  l'intention de la cible, les êtres d'un rayon, l'objet en jeu, ou un indice. VDM 05 l.340 ; VDM 04 l.527 ; LDB 50 l.23 ;
+   *  LDB 43 l.291 */
+  reveler: nommerChamps(z.strictObject({
+    op: z.literal('reveler'),
+    quoi: enumNomme({ personne: 'ce que cache la cible', presences: 'les êtres alentour', objet: 'l’objet visé', indice: 'un indice inconnu' }),
+    champs: listeSansCle(z.array(champsRevelesSchema).min(1)).optional(),
+    parmi: z.lazy(() => conditionSchema).optional(),
+    radiusMeters: formulaSchema.optional(),
+    nombre: formulaSchema.optional(),
+  }).superRefine((o, ctx) => {
+    const exige = (champ: 'champs' | 'parmi' | 'radiusMeters' | 'nombre', quoi: typeof o.quoi, requis: boolean): void => {
+      if (o[champ] !== undefined ? o.quoi !== quoi : requis && o.quoi === quoi) ctx.addIssue({ code: 'custom', path: [champ], message: `reveler : \`${champ}\` va avec \`${quoi}\`, et lui seul.` });
+    };
+    exige('champs', 'personne', true);
+    exige('radiusMeters', 'presences', true);
+    exige('parmi', 'presences', false);
+    exige('nombre', 'indice', false);
+  }), {
+    op: { label: "opération" }, quoi: { label: "révèle" }, champs: { label: "de la cible" }, parmi: { label: "seulement si", hint: "Jugée sur chaque être du rayon" },
+    radiusMeters: { label: "rayon en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
+    nombre: { label: "nombre d’indices", hint: "Absent : un seul", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
+  }),
   /** L'objet en jeu (`OpsCtx.objet`), à défaut un objet que choisit le héros visé à l'intermède (`choixDUnObjet`,
    *  `noyau/opsDIntermede.ts`) : endommagé ou détruit, il est remis en état ; sinon il gagne `qualite`, ou l'Indice
    *  qu'elle nomme. LSS 41 l.113 ; VDM 05 l.488 ; ISS 09 l.47 */
@@ -3457,7 +3497,7 @@ type ChargesAScission = ModDesBlessures | SortiesDOps<Regimes>['moveMod'] | Sort
 type ChargesDeScene = { op: NomsDesClasses['opsDuNavire' | 'attaquesSubies'] };
 /** Les charges qu'aucune liste passive ne porte, à tout régime (`construire`) : celles de scène, l'op différée et la
  *  zone. #5663 #5676 */
-type ChargesHorsDesPassifs = ChargesDeScene | { op: NomsDesClasses['opsDifferees' | 'zones' | 'reparations'] };
+type ChargesHorsDesPassifs = ChargesDeScene | { op: NomsDesClasses['opsDifferees' | 'zones' | 'reparations' | 'alterations'] };
 export type OpPassive = AQuantiteFigee<FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHorsDesPassifs>, false>> | ChargePsyExecutee | ModPassifDesBlessures | ModDeMouvementPassif | SuspensionDeTalentsPassive;
 
 /** L'op d'auteur de la feuille de scène, des Flows que `runFlow` joue et des listes qu'une feuille du navire joue en
@@ -3576,6 +3616,8 @@ const OPS_A_CHEMIN_RESTREINT = {
   opsDesHerosVises: { estNom: (op: string): boolean => estNomDOpDesHerosVises(op) && !estNomDeReparation(op), genre: 'une op du monde' },
   /** Jouée par `applyOps` sur l'objet en jeu, à défaut par l'intermède (`jouerLesOpsDuMonde`). VDM 05 l.488 */
   reparations: { estNom: estNomDeReparation, genre: 'une réparation d’objet' },
+  /** Jouées par `applyOps` sur l'objet que vise un sort (`SpellData.cibleObjet`). */
+  alterations: { estNom: (op: string): boolean => op === 'prixFeint' || op === 'horsDuMonde', genre: 'une altération de l’objet visé' },
   /** Jouées par `jouerLesOpsDuMonde` une fois pour le groupe : une liste rejouée par héros ne les porte pas. */
   opsDuGroupe: { estNom: estNomDOpDuGroupe, genre: 'une op du monde jouée pour le groupe' },
   /** Jouées par `appliquerAuNavire` (`noyau/navireOps.ts`) : feuille de scène à `on: 'navire'`. */
@@ -3610,6 +3652,7 @@ type OpsRefusees<R> = {
 type NomsDesClasses = {
   opsDesHerosVises: Exclude<NomDOpDesHerosVises, 'reparerUnObjet'>;
   reparations: 'reparerUnObjet';
+  alterations: 'prixFeint' | 'horsDuMonde';
   opsDuGroupe: NomDOpDuGroupe;
   opsDuNavire: NomDOpDuNavire;
   attaquesSubies: 'attaquesSubies';
@@ -5180,6 +5223,9 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   px: 'Points d’Expérience gagnés',
   objetPerdu: 'Objet perdu',
   poserDesQualites: 'Qualités posées sur l’objet',
+  prixFeint: 'L’objet paraît valoir plus ou moins',
+  horsDuMonde: 'L’objet est rangé hors du monde',
+  reveler: 'Révélation au lanceur',
   taillerLObjet: 'Taille pour laquelle l’objet est fait',
   confisquer: 'Biens confisqués',
   ecouler: 'Objet écoulé',

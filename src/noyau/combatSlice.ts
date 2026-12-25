@@ -158,7 +158,8 @@ import {
   etapeDeManoeuvre,
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
-import { removeEntity } from './combatPlacement';
+import { hebergerLePnjGarde, removeEntity } from './combatPlacement';
+import { pnjsAReveler } from './revelation';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
 import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
 import {
@@ -570,11 +571,11 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
 
 /** La cible hors combat de `spell` : le héros `cibleId` ou le lanceur, lui par défaut ; pour un Sort qui vise une bête du lanceur,
  *  la bête `cibleId`, la première admise par défaut ; pour un Sort qui vise un navire, la coque du trajet (`refusDeLaCibleNommee`).
- *  VDM 02 l.336 ; MDG 10 l.262 */
+ *  Un Sort qui révèle une personne vise aussi un PNJ de la scène (`pnjsAReveler`). VDM 02 l.336 ; MDG 10 l.262 */
 function cibleHorsCombat(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined): Combatant | undefined {
   const nommees = spell.target?.kind === 'bete' ? autresDuLien(s, lanceur) : spell.target?.kind === 'navire' && s.travelPlan?.vehicle ? [s.travelPlan.vehicle] : [];
   const admises = nommees.filter((c) => !refusDeLaCibleNommee(s, lanceur, spell, c));
-  return cibleId === undefined ? admises[0] ?? lanceur : [...admises, ...s.party, lanceur].find((c) => c.id === cibleId);
+  return cibleId === undefined ? admises[0] ?? lanceur : [...admises, ...s.party, lanceur, ...pnjsAReveler(s, spell)].find((c) => c.id === cibleId);
 }
 
 /** Refus de tout geste de magie hors combat (incanter, focaliser, évacuer) du lanceur `lanceur` tant qu'une étape à venir,
@@ -2616,7 +2617,8 @@ export function createCombatSlice(get: Get, set: Set) {
         return;
       }
       if (spell.isRitual) return void ouvrirLeRituel(get, set, lanceur, spell, { cibleId });
-      const cible = cibleHorsCombat(s, lanceur, spell, cibleId)!;
+      const visee = cibleHorsCombat(s, lanceur, spell, cibleId)!;
+      const cible = pnjsAReveler(s, spell).some((c) => c.id === visee.id) ? hebergerLePnjGarde(get, set, s.scene?.id, visee) : visee;
       castSpell(get, set, lanceur, cible, spellId, supportUid); // pose `pendingCast` (missile:false)
     },
 

@@ -3,6 +3,7 @@
  * `(get, set)` que combatFlow : ouverture/réassort, panier, achat/vente/réparation, Marchandage
  * (Test opposé), Évaluation.
  */
+import { objetsAuMonde } from '../engine/capabilities';
 import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
@@ -893,7 +894,7 @@ function visiteDUneEchoppeDuLieu(s: EtatDeLEtal, ici: MapPlace, svc: Echoppe, co
  *  `commercer` et par sa vente, qui vend exactement ces prises. PUR. Lustria 85 l.7 ; MyEdO/game#7016 ; MyEdO/game#7129 */
 export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu: IdDeLieu): { etal: Echoppe; lots: { uid: string; heroId: string }[] } | undefined {
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, s.catalogue);
-  const lots = effectifDeLaCompagnie(s, compagnie).flatMap((h) => (h.items ?? []).filter((it) => !it.horsDuMonde && ficheDObjetPorte(it, resolveTrapping)?.valeurDeRevente).map((it) => ({ uid: it.uid, heroId: h.id })));
+  const lots = effectifDeLaCompagnie(s, compagnie).flatMap((h) => objetsAuMonde(h).filter((it) => ficheDObjetPorte(it, resolveTrapping)?.valeurDeRevente).map((it) => ({ uid: it.uid, heroId: h.id })));
   const la = { ...s, ...avecLaPosition(s, { lieu }, compagnie) };
   const ici = lieuDuGroupe(la, compagnie);
   if (!lots.length || !ici) return undefined;
@@ -1225,7 +1226,7 @@ const prixDeLObjetPorte = (item: ItemInstance, fiche: TrappingData | undefined, 
 
 /** Ce que `item` paraît valoir à un acheteur à la minute `maintenant`, en part de sa valeur (`ItemInstance.prixFeint`). ISS 13 l.37-39 */
 const facteurFeint = (item: ItemInstance, maintenant: number): number =>
-  (item.prixFeint && item.prixFeint.jusquA > maintenant ? item.prixFeint.facteur : 1);
+  (item.prixFeint && (item.prixFeint.jusquA ?? Infinity) > maintenant ? item.prixFeint.facteur : 1);
 
 /** Ce que le receleur du héros `heroId` (`receleurDuHeros`) écoule de ses objets `objets`, dans leur ordre, à l'étal de la
  *  visite `m` : ce receleur et la valeur de chaque objet pris, par `uid`. Un objet passe s'il se vend au
@@ -1359,7 +1360,7 @@ const articleDeLObjet = (i: ItemInstance): IdDArticle | undefined => (i.trapping
 /** Exemplaires CÉDABLES au Troc de l'article `article` (`IdDArticle`) chez un héros : instances ni portées ni tenues
  *  (`isHeld`), de la Taille du premier, dont le prix est celui de sa version (ADE II 02 l.751). */
 function exemplairesCedables(hero: Combatant, article: IdDArticle): ItemInstance[] {
-  const tous = (hero.items ?? []).filter((i) => articleDeLObjet(i) === article && !i.horsDuMonde && !isHeld(hero, i));
+  const tous = objetsAuMonde(hero).filter((i) => articleDeLObjet(i) === article && !isHeld(hero, i));
   return tous.filter((i) => i.sizeFor === tous[0]?.sizeFor);
 }
 

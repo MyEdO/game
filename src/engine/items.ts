@@ -117,7 +117,7 @@ import { refKey } from './careerSlots';
 import { garanti } from '../lib/garanti';
 import { jsonCanonique, memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { itemCapability, type CapaciteDObjet } from './capabilities';
+import { itemCapability, objetsAuMonde, type CapaciteDObjet } from './capabilities';
 import { traitCapability } from './traits/dispatch';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import {
@@ -785,7 +785,7 @@ export const unitesDeLObjet = (it: Pick<ItemInstance, 'qty'>): number => it.qty 
 
 /** Unités intactes du trapping `trappingId` dans les inventaires de `porteurs`. */
 export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde'>[] }[], trappingId: string): number {
-  return porteurs.reduce((n, c) => n + (c.items ?? []).filter((i) => i.trappingId === trappingId && !i.destroyed && !i.horsDuMonde).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
+  return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => i.trappingId === trappingId && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
 }
 
 /** Unités prises à chaque porteur, par uid d'objet. */
@@ -797,9 +797,9 @@ export function prisesDesObjets(porteurs: readonly Pick<Combatant, 'id' | 'items
   let reste = n;
   const prises: PrisesDObjets = {};
   for (const c of porteurs) {
-    for (const i of c.items ?? []) {
+    for (const i of objetsAuMonde(c)) {
       if (reste <= 0) return prises;
-      if (i.destroyed || i.horsDuMonde || !convient(i)) continue;
+      if (i.destroyed || !convient(i)) continue;
       const m = Math.min(reste, unitesDeLObjet(i));
       (prises[c.id] ??= {})[i.uid] = m;
       reste -= m;
@@ -1486,6 +1486,18 @@ export function rederiverLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue
   const w = c.mannedPoste ? mannedPosteWeapon(c, c.mannedPoste, cat) : undefined;
   if (!w) { lacherLArme(c, weapon, cat); return; }
   c.weapons = c.weapons.map((x) => (x.uid === w.uid ? w : x));
+}
+
+/** L'objet `it` de `c`, et chaque objet qu'il contient. */
+export const objetEtContenu = (c: Combatant, it: ItemInstance): ItemInstance[] => [it, ...(c.items ?? []).filter((i) => i.inside === it.uid)];
+
+/** `it` quitte les mains et le corps de `c`, qui le garde. */
+export function quitterLePort(c: Combatant, it: ItemInstance): void {
+  it.equipped = false;
+  for (const lo of c.loadouts ?? []) {
+    if (lo.main === it.uid) lo.main = undefined;
+    if (lo.secondaire === it.uid) lo.secondaire = undefined;
+  }
 }
 
 /** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274-276 */
@@ -2378,7 +2390,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
   }
   const pieces = new Set(portees.flatMap((x) => x.pieces));
   const enSet = new Set((c.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));
-  const objets = (c.items ?? []).filter((i) => (i.kind === 'melee' || i.kind === 'distance') && !i.inside && !i.horsDuMonde && !i.destroyed && (i.equipped || enSet.has(i.uid)));
+  const objets = objetsAuMonde(c).filter((i) => (i.kind === 'melee' || i.kind === 'distance') && !i.inside && !i.destroyed && (i.equipped || enSet.has(i.uid)));
   for (const it of objets) {
     const issue = endommagerLObjetArme(it, cat);
     if (issue !== 'intacte') faits.push(faitDObjet(c, objetTenu(it), issue));
@@ -2448,12 +2460,12 @@ export function cuirAUser(c: Combatant, cat: Catalogue = catalogueDuProcessus())
   return loc ? { loc } : undefined;
 }
 
-/** Un objet qu'un sort peut viser sur `c`, et où il est : l'arme tenue, la pièce d'armure portée, ou le reste de ses
- *  possessions. CRB 071 l.444 */
+/** Un objet qu'un sort peut viser, et où il est : l'arme tenue, la pièce d'armure portée, le reste de ses
+ *  possessions, ou au sol. CRB 071 l.444 */
 export interface ObjetVise {
   uid: string;
   label: NomDeDonnee;
-  lieu: 'tenu' | 'porte' | 'sac';
+  lieu: 'tenu' | 'porte' | 'sac' | 'sol';
 }
 type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
 
@@ -2725,6 +2737,11 @@ function armureEnVigueur(it: ItemInstance, cat: Catalogue): ItemInstance {
  *  deux ne se superposent plus. Idempotente ; même référence quand rien ne change. LDB 63 l.60, l.74, l.95-103 ;
  *  ADE3 25 l.52-64 ; ADE3 26 l.5-33 */
 export function armuresSousLesRegles(items: ItemInstance[], cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+  const auMonde = objetsAuMonde({ items });
+  if (auMonde.length < items.length) {
+    const sous = armuresSousLesRegles(auMonde, cat);
+    return sous === auMonde ? items : [...sous, ...items.filter((i) => i.horsDuMonde)];
+  }
   const enVigueur = items.map((i) => armureEnVigueur(i, cat));
   const fondues = fondreLesArmures(enVigueur.some((it, k) => it !== items[k]) ? enVigueur : items, cat);
   const portees = new Set(fondues.filter((i) => i.equipped && estUneArmureDuPorteur(i)));

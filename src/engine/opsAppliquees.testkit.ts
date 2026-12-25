@@ -195,6 +195,14 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: () => unique({ op: 'poserDesQualites', qualites: [{ id: 'solide', value: 1 }, { id: 'laid' }] }, undefined, objetTenu(EPEE)),
   },
   {
+    nom: 'prixFeint', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'prixFeint', facteur: 5, durationHours: 2 }],
+    attendus: () => unique({ op: 'prixFeint', facteur: 5 }, { minutes: 120 }, objetTenu(EPEE)),
+  },
+  {
+    nom: 'horsDuMonde', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid, sourceSpellId: 'sort-de-fixture' }, ops: [{ op: 'horsDuMonde' }],
+    attendus: () => unique({ op: 'horsDuMonde' }, undefined, objetTenu(EPEE)),
+  },
+  {
     nom: 'taillerLObjet', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'taillerLObjet', pour: 'petite' }],
     attendus: () => unique({ op: 'taillerLObjet', pour: 'petite' }, undefined, objetTenu(EPEE)),
   },
