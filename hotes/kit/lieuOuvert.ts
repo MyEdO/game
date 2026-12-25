@@ -103,6 +103,7 @@ export function lieuOuvert(z: Zones, d: DessinsDeLHote, o: PagesDuLieu = {}): st
   const lignes = z['journal.lignes'] ?? [];
   const auLieu = famille('compagnie/');
   const parlent = famille('porteParole/');
+  const quiParle = (es: readonly Entite[]) => (es.length ? rubrique({ texte: MOTS.parler }) + interlocuteurs(es, d) : '');
   const site = deType('entite', 'site');
   const services = famille('service/').map((e) => service(e, d)).join('') + (site ? service(site, d) : '') + famille('poi/').map((e) => rangDeLEntite(e, d)).join('') + dessinerLesElements(famille('domaine/'), d);
   const volets: Partial<Record<VoletDuLieu, { nom: string; zone: string; icone: string; contenu: string }>> = {
@@ -110,7 +111,7 @@ export function lieuOuvert(z: Zones, d: DessinsDeLHote, o: PagesDuLieu = {}): st
     ...(lignes.length && { journal: { nom: MOTS.journal, zone: 'journal.lignes', icone: 'navigation/journal', contenu: dessinerLesElements(lignes, d) } }),
   };
   const montre = volets[o.volet ?? 'surPlace'];
-  const contenu = montre?.contenu ?? (o.gestes ? `<div class="gestes">${o.gestes}</div>` : '') + (services || (date ? glose({ texte: MOTS.rien, variante: 'vide' }) : '')) + (gestes.length ? `<div class="gestes">${dessinerLesElements(gestes, d)}</div>` : '') + (parlent.length ? rubrique({ texte: MOTS.parler }) + interlocuteurs(parlent, d) : '') + (auLieu.length ? rubrique({ texte: MOTS.compagnies }) + interlocuteurs(auLieu, d) : '') + (trajets.length ? rubrique({ texte: MOTS.partir }) + departs(trajets, d) : '') + (roles.length ? rubrique({ texte: MOTS.roles }) + marcheurs(roles, d) : '');
+  const contenu = montre?.contenu ?? quiParle(parlent.filter((e) => e.ton === 'alerte')) + (o.gestes ? `<div class="gestes">${o.gestes}</div>` : '') + (services || (date && !parlent.length ? glose({ texte: MOTS.rien, variante: 'vide' }) : '')) + (gestes.length ? `<div class="gestes">${dessinerLesElements(gestes, d)}</div>` : '') + quiParle(parlent.filter((e) => e.ton !== 'alerte')) + (auLieu.length ? rubrique({ texte: MOTS.compagnies }) + interlocuteurs(auLieu, d) : '') + (trajets.length ? rubrique({ texte: MOTS.partir }) + departs(trajets, d) : '') + (roles.length ? rubrique({ texte: MOTS.roles }) + marcheurs(roles, d) : '');
   const ronds = Object.entries(volets).map(([id, v]) => rond(d.icone(v.icone), v.nom, `data-volet="${id}" aria-pressed="${v === montre}"`, 'grand', { arme: v === montre }))
     .concat(ouvrirLaCarte ? rond(d.icone('expedition/cartographie'), esc(ouvrirLaCarte.libelle), gesteDuBouton(ouvrirLaCarte), 'grand', { ferme: ouvrirLaCarte.refus !== null }) : '')
     .concat((z['carnet.titre'] ?? []).map((c) => rond(d.icone(c.elements.find((x) => x.type === 'icone')?.icone ?? 'navigation/carnet'), esc(c.nom), 'data-a="carnet"', 'grand')))

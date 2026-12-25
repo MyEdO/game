@@ -1011,7 +1011,7 @@ export const detailDeLAccueil = (v: VisiteurEnVue): string => [
  *  qui ouvre la carte (`lieu/carte`) ; sous leur titre (`lieu/services`), chacun de ses services en entité, son fond
  *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`), chaque rangée vue de son tirage (`vue/<étape>`), son texte au détail, l'accueil réservé à chaque héros (`accueil/<héros>`, `detailDeLAccueil`), et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
  *  entrée ; son site (`site`), ses fouilles puis l'entrée ou la sortie ; sous leur titre (`lieu/compagnies`), chaque
- *  compagnie auprès de qui le groupe joue (`compagnie/<id>`), ce qu'elle fait (`but`) et ses gestes (`gesteDePourparler`) ; chaque porte-parole (`porteParole/<id>`), pour qui il parle (`role`), ce qu'il dit (`parole`) et les siens ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
+ *  compagnie auprès de qui le groupe joue (`compagnie/<id>`), ce qu'elle fait (`but`) et ses gestes (`gesteDePourparler`) ; chaque porte-parole (`porteParole/<id>`), pour qui il parle (`role`), ce qu'il dit (`parole`) et les siens, en `alerte` s'il attend la réponse ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
  *  (`departDuTrajet`), chaque lieu lointain et ses préparatifs (`expeditionEnEntite`), et sous le leur (`lieu/marche`) les rôles de marche de chaque membre du groupe (`marche/<héros>`),
  *  le sien pressé, ceux où il pratique une Compétence à part (`pratique`). */
 function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): Element[] {
@@ -1041,7 +1041,7 @@ function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projecti
     ...(l.site ? [entite('site', l.site.nom, l.site.gestes.map((g) => boutonDuNoyau(g.id, g, cat)))] : []),
     ...(l.compagnies.length ? [ligne('lieu/compagnies', t('ecran.lieu.compagnies'))] : []),
     ...l.compagnies.map((c) => entite(`compagnie/${c.id}`, c.nom, [...(c.but === null ? [] : [ligne('but', t(`lieu.but.${c.but}`))]), ...c.gestes.flatMap((g) => gesteDePourparler(g, cat))])),
-    ...l.porteParole.map((p) => entite(`porteParole/${p.id}`, p.nom, [ligne('role', p.role), ligne('parole', repliqueDuPorteParole(p.parole)), ...p.gestes.flatMap((g) => gesteDePourparler(g, cat))])),
+    ...l.porteParole.map((p) => entite(`porteParole/${p.id}`, p.nom, [ligne('role', p.role), ligne('parole', repliqueDuPorteParole(p.parole)), ...p.gestes.flatMap((g) => gesteDePourparler(g, cat))], p.pressant ? 'alerte' : 'neutre')),
     ...(l.trajets.length ? [ligne('lieu/trajets', t('ecran.lieu.trajets'))] : []),
     ...l.trajets.map((tr) => trajetEnEntite(tr, cat)),
     ...l.expeditions.map((x) => expeditionEnEntite(x, cat)),

@@ -64,8 +64,8 @@ export type ParoleDeLieu =
   | { de: 'envoye'; pour: 'proposition'; parole: NomDeDonnee; faction: NomDeDonnee }
   | { de: 'envoye'; pour: 'du'; faction: NomDeDonnee };
 
-/** Qui parle au groupe sans mener de compagnie : son id, son nom, pour qui il parle, sa fiche, ce qu'il dit et ce qu'on lui répond. */
-export interface PorteParole { id: string; nom: string; role: string; heros: Combatant; parole: ParoleDeLieu; gestes: GesteDuService[] }
+/** Qui parle au groupe sans mener de compagnie : son id, son nom, pour qui il parle, sa fiche, ce qu'il dit et ce qu'on lui répond ; `pressant`, il attend la réponse. */
+export interface PorteParole { id: string; nom: string; role: string; heros: Combatant; parole: ParoleDeLieu; pressant: boolean; gestes: GesteDuService[] }
 
 /** Les refus qui disent qu'un geste n'a pas lieu d'être entre ces deux-là, maintenant : il ne se propose pas. */
 const SANS_OBJET: ReadonlySet<RaisonDuRefus['motif']> = new Set([
@@ -216,7 +216,8 @@ export function porteParoleAuLieu(s: EnJeu): PorteParole[] {
   // Assiégé par le groupe, le capitaine ne traite que de sa place.
   const traite = assiegeantDuLieu(s, lieu) !== groupe && tenante !== undefined && !chefs.has(tenante) ? tenante : undefined;
   const representees = new Set([...chefs, ...(traite === undefined ? [] : [traite])]);
-  const duCapitaine = garde ? [...sommations(s, lieu), ...(traite === undefined ? [] : gestesEnversLaFaction(s, traite))] : [];
+  const sommes = garde ? sommations(s, lieu) : [];
+  const duCapitaine = garde ? [...sommes, ...(traite === undefined ? [] : gestesEnversLaFaction(s, traite))] : [];
   const envoyes = regleActive('diplomatie', s.catalogue) ? collectionDuCatalogue('factions', s.catalogue).flatMap(({ id, label }): PorteParole[] => {
     if (representees.has(id)) return [];
     const recue = propositionRecue(s, groupe, id);
@@ -226,11 +227,11 @@ export function porteParoleAuLieu(s: EnJeu): PorteParole[] {
     const cle = `envoye/${id}`;
     const heros = x && envoye(s, id, cle);
     const faction = dataLabel(label);
-    return x && heros ? [{ id: cle, nom: t('porteParole.envoye'), role: faction, heros, parole: recue ? { de: 'envoye', pour: 'proposition', parole: paroleDe(s, recue), faction } : { de: 'envoye', pour: 'du', faction }, gestes: gestesEnversLaFaction(s, id) }] : [];
+    return x && heros ? [{ id: cle, nom: t('porteParole.envoye'), role: faction, heros, parole: recue ? { de: 'envoye', pour: 'proposition', parole: paroleDe(s, recue), faction } : { de: 'envoye', pour: 'du', faction }, pressant: true, gestes: gestesEnversLaFaction(s, id) }] : [];
   }) : [];
   if (!garde || !duCapitaine.length || nombreDHommes(garde.effectif) === 0) return envoyes;
   return [{
     id: 'capitaine', nom: (leChef(s, { lieu, poste: 'garnison' }) ?? leChef(s, { lieu, poste: 'guet' }))?.nom ?? t('porteParole.capitaine'), role: t('porteParole.garnison', { lieu: nomDuLieu(s.worldMap, lieu) }), heros: capitaine(s, { lieu, garde }).heros,
-    parole: { de: 'capitaine', offre: s.postesDesLieux[lieu]?.vivres?.offre ?? null }, gestes: duCapitaine,
+    parole: { de: 'capitaine', offre: s.postesDesLieux[lieu]?.vivres?.offre ?? null }, pressant: sommes.length > 0, gestes: duCapitaine,
   }, ...envoyes];
 }
