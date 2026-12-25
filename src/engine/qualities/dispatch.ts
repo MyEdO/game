@@ -210,10 +210,11 @@ function indicesBaisses(qualites: ResolvedQuality[]): ResolvedQuality[] {
   });
 }
 
-/** La fiche de l'instance `q`, ses passifs et ceux de ses clauses paramétrés par son argument. ADE II 04 l.118-133 */
+/** La fiche de l'instance `q`, ses passifs et ceux de ses clauses paramétrés par son argument et son Indice. ADE II 04 l.118-133 ;
+ *  RM 05 l.235-237 */
 function ficheDeLInstance(q: QualityInstance, cat: Catalogue): QualityData | undefined {
   const fiche = entreeDe('qualities', q.id, cat);
-  if (!fiche || q.arg === undefined) return fiche;
+  if (!fiche || (q.arg === undefined && q.value === undefined)) return fiche;
   const parametrer = <D extends { passive?: OpPassive[] }>(d: D): D => (d.passive ? { ...d, passive: passifsDeLInstance(d.passive, { arg: q.arg, valeur: q.value }) } : d);
   return { ...parametrer(fiche), ...(fiche.selonLObjet ? { selonLObjet: fiche.selonLObjet.map(parametrer) } : {}) };
 }

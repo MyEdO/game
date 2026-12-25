@@ -215,14 +215,14 @@ describe('ce que la gravure laisse aux autres ouvrages', () => {
     expect([ouvrages(banc), avant[0].rune!.objet.uid]).toEqual([avant, uid]);
   });
 
-  it('abandonnée, elle quitte le graveur, l’objet reste nu, et le journal nomme l’objet', () => {
+  it('abandonnée, elle quitte le graveur, l’objet reste nu, et le journal nomme l’objet et la rune', () => {
     const { banc, uid } = engagee();
     seance(banc, 4);
     const ecrites = capterLesEntrees(banc);
     composer(banc);
     banc.actions.fenetreChoisir('interlude', 'abandonner', ouvrages(banc)[0].uid, A);
     expect([ouvrages(banc), runes(banc, uid)]).toEqual([[], []]);
-    expect(faitsDe(ecrites).filter((f) => f.genre === 'ouvrage')).toMatchObject([{ etape: 'abandonne', ouvrage: { type: 'trapping', id: LAME } }]);
+    expect(faitsDe(ecrites).filter((f) => f.genre === 'ouvrage')).toMatchObject([{ etape: 'abandonne', ouvrage: { type: 'trapping', id: LAME, rune: { id: SIMPLE } } }]);
   });
 });
 

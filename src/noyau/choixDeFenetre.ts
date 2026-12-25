@@ -541,9 +541,9 @@ const QUALITES_OFFERTES: readonly OffreDeQualites[] = [
   { lue: sousPlafond, offertes: (_c, cat) => qualitesDArtisanat(cat).atouts },
 ];
 /** Les qualités `lire` de l'ouvrage que compose le héros, parmi celles qu'il offre (`QUALITES_OFFERTES`), et ce qui ferme une rune à
- *  l'objet choisi (`refusDeLaRuneAGraver`). */
-const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', lire: (visees: readonly string[], offertes: readonly string[], cat: Catalogue, refusDe: (id: string) => RaisonDuRefus | null) => readonly ValeurDuReglage[]) =>
-  reglage('interlude', axe, (s, pid, cat) => {
+ *  l'objet choisi (`refusDeLaRuneAGraver`) ; une gravure les nomme runes. */
+const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', lire: (visees: readonly string[], offertes: readonly string[], cat: Catalogue, refusDe: (id: string) => RaisonDuRefus | null) => readonly ValeurDuReglage[]) => {
+  const lue = reglage('interlude', axe, (s, pid, cat) => {
     for (const { lue, offertes } of QUALITES_OFFERTES) {
       const lu = composee(s, pid, lue, cat);
       if (!lu) continue;
@@ -553,6 +553,9 @@ const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', lire: 
     }
     return [];
   });
+  return (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage =>
+    (composee(s, pid, aGraver, cat) ? { ...lue(s, pid, cat), libelle: t(`verbe.interlude.${axe}.rune`) } : lue(s, pid, cat));
+};
 /** Un ouvrage en cours, nommé, à ses DR. */
 const nomDuChantier = (o: OuvrageEnCours, cat: Catalogue): string => t('valeur.chantier', { objet: nomDeLOuvrage(o, cat), fait: o.fait, cible: o.cible });
 /** Les options (`lire`) de l'ouvrage à DR fixe que commence la composition du héros, chacune aux DR qu'elle compte, sous le total
