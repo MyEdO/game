@@ -37,6 +37,7 @@ import { faitsDeCargaison, persistCarriersCargo, surchargeDuNavireDeCampagne } f
 import { accueilDuMonde, jouerLaJournee, pushStep, type TableStepDef } from './cascade';
 import { ouvrirLesCritiques, TABLES as CRITIQUES, type FileDeCritiques } from './critiqueDeNavire';
 import { ecraser } from './ecrasement';
+import { touchActors } from './combatOrParty';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { BattleState, Jeu } from './etat';
 import { prendreToutLeMouvement } from './mount';
@@ -682,13 +683,23 @@ export function altitudePerdue(get: Get, coque: CoqueEnVol, commun: Pick<Paramet
   return dieStep({ ...commun, kind: 'altitudePerdue', label: t('air.altitudePerdue'), icon: 'nautique/vent', spec: { n, sides } });
 }
 
+/** Perdre `pieds` écrase-t-il l'appareil qui vole à `altitude` ? EER 014 l.109 */
+const ecrase = (altitude: number, pieds: number, cat: Catalogue): boolean => pieds > 0 && altitude - pieds <= navigationAerienne(cat).ecrasement.altitudeAuPlus;
+
+/** `coque` vole-t-elle assez haut pour que le pire dé d'altitude perdue (`altitudePerdue`) ne l'écrase pas ? EER 014 l.109 ; DPG 29 l.58 */
+export function perteSansDanger(get: Get, coque: CoqueEnVol): boolean {
+  const { catalogue } = get();
+  const { n, sides } = navigationAerienne(catalogue).tempete.altitudePerdue.dice;
+  return !ecrase(altitudeDe(get, coque), n * sides, catalogue);
+}
+
 /** `coque` en vol perd `pieds`, et descend au plus à son plafond en vigueur ; trop bas, elle s'écrase (`ecraser`) ; en voyage,
  *  seuls l'écrasement et l'atterrissage la posent. EER 014 l.29, l.103, l.109 ; DPG 29 l.21 */
 export function perdreDeLAltitude(get: Get, set: Set, coque: Combatant, pieds: number): Applique {
   const { battle, catalogue } = get();
   const avant = altitudeDe(get, coque);
   if (!avant) return [];
-  const brutale = pieds > 0 && avant - pieds <= navigationAerienne(catalogue).ecrasement.altitudeAuPlus;
+  const brutale = ecrase(avant, pieds, catalogue);
   const apres = brutale ? 0 : Math.max(battle ? 0 : 1, Math.min(avant - pieds, plafondEnVigueur(coque, catalogue)));
   if (apres === avant) return [];
   if (battle) poserLAltitude(battle.combatants, coque, apres);
@@ -852,8 +863,17 @@ export const TABLES = {
     },
     volTempete: (get, set, step) => (step.chosen === 'fuir' ? fuir(get, set) : step.chosen === 'tenir' ? tenirLAir(get, set) : sePoser(get, set, 'dansLaTempete')),
     volTenirLAir: (get, set, step) => (step.result ? apresAvoirTenu(get, set, step) : undefined),
-    /** EER 014 l.29 ; DPG 29 l.21 */
-    altitudePerdue: (get, set, step) => CRITIQUES.appliers.deDuCritiqueDeNavire(get, set, step),
+    /** EER 014 l.29 ; DPG 29 l.21, l.58 */
+    altitudePerdue: (get, set, step) => {
+      if (step.meta?.critiquesDeNavire) return CRITIQUES.appliers.deDuCritiqueDeNavire(get, set, step);
+      const coque = inBattleId(get().battle, step.actorId);
+      const pieds = step.de?.result?.total;
+      if (!coque || pieds === undefined) return;
+      const applique = perdreDeLAltitude(get, set, coque, pieds);
+      set(touchActors(get()));
+      bus.emit(EVT.SCENE_DIRTY);
+      return { applique };
+    },
     /** DPG 29 l.21, l.58 */
     volEnBataille: (get, set, step) => {
       const { battle } = get();

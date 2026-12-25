@@ -58,10 +58,10 @@ const carburantSchema = nommerChamps(z.strictObject({
 }), { heures: { label: 'heures de marche' }, cargaison: { label: 'prise dans la cale' } });
 
 /** Profil d'une propulsion : son entrée, Mouvement, équipage minimum et la Spécialisation que le bateau fixe à sa
- *  Compétence (MDG 12 l.41, l.114-133 ; MDG 13 l.18 ; LDB 09 l.571), le carburant qu'elle brûle — déclaré ICI une fois : `ship-construction` (tableau
+ *  Compétence (MDG 12 l.41, l.114-133 ; MDG 13 l.18 ; LDB 09 l.571), le facteur de sa pointe de vitesse (DPG 29 l.58), le carburant qu'elle brûle — déclaré ICI une fois : `ship-construction` (tableau
  *  standard) et `vehicles` le lisent. */
 export const profilDePropulsionSchema = nommerChamps(affinerAvecCatalogues(
-  z.strictObject({ propulsion: ref('propulsion'), m: z.number(), crew: z.number(), spec: z.string().min(1).optional(), carburant: carburantSchema.optional() }),
+  z.strictObject({ propulsion: ref('propulsion'), m: z.number(), crew: z.number(), spec: z.string().min(1).optional(), pointe: z.number().int().min(2).optional(), carburant: carburantSchema.optional() }),
   (lire) => {
     const cat = lire.catalogueLu('propulsion');
     const competences = lire.specialisations('skill');
@@ -78,6 +78,7 @@ export const profilDePropulsionSchema = nommerChamps(affinerAvecCatalogues(
   m: { label: 'Mouvement' },
   crew: { label: 'équipage' },
   spec: { label: 'Spécialisation de sa Compétence', texte: { regime: 'technique' } },
+  pointe: { label: 'pointe de vitesse, en fois son Mouvement' },
   carburant: { label: 'carburant' },
 });
 
@@ -140,6 +141,11 @@ export const tempeteEnVolSchema = structureDuDomaine(nommerChamps(z.strictObject
   source: { label: 'Source' },
   maison: { label: 'Arbitrage maison' },
 }), { raison: 'la tempête en vol', ticket: 7421 });
+
+/** Les DR d'échec dès lesquels une pointe de vitesse coûte de l'altitude. DPG 29 l.58 */
+export const pointeDeVitesseSchema = structureDuDomaine(nommerChamps(z.strictObject({ drDEchec: z.number().int().positive(), source: sourceRefSchema, maison: maisonSchema }), {
+  drDEchec: { label: 'DR d’échec' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'la pointe de vitesse ratée', ticket: 7421 });
 
 /** L'appareil qui s'écrase : jusqu'à quelle altitude, le Test de ses passagers, leur chute, ceux qu'il couvre. EER 014 l.109-111 */
 export const ecrasementSchema = structureDuDomaine(nommerChamps(z.strictObject({

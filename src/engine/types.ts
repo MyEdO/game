@@ -2350,9 +2350,12 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
  *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid` RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
- *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460. */
+ *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `pointeDeVitesse` DPG 21 l.159, DPG 29 l.58. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
-  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'intrigue' | 'oppose' | 'mendicite' | 'tourbillonADeuxArmes' | Amateur;
+  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'intrigue' | 'oppose' | 'mendicite' | 'tourbillonADeuxArmes' | 'pointeDeVitesse' | Amateur;
+
+/** Le contexte d'un jet de rôle : le Test d'équipage, ou la pointe de vitesse d'un appareil. MDG 09 l.54 ; DPG 21 l.159 */
+export type ContexteDEquipage = Extract<ContexteDeTest, 'equipage' | 'pointeDeVitesse'>;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

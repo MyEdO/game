@@ -588,8 +588,8 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
     resolve: (s, r, actor, get, forced, p) => {
       if (!actor || !p || refusSansJet(r) != null) return null; // LDB 09 l.30 ; #2588 Q1
       const critiques = critiquesDuNavire(s, p);
-      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense, critiques, get().catalogue);
-      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense, critiques, get().catalogue);
+      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense, critiques, get().catalogue, r.contexte);
+      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense, critiques, get().catalogue, r.contexte);
       return rr ? { result: rr } : null;
     },
     outcome: (r) => cleanRollOutcome(r.result), // d100 propre réussi (LDB 12 l.25-28)

@@ -403,7 +403,7 @@ const NOMMES = [
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|contraction|document|intrigue|contact|etat|froid|oppose|mendicite',
+  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|contraction|document|intrigue|contact|etat|froid|oppose|mendicite|pointeDeVitesse',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   'humeur|tout',

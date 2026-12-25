@@ -60,6 +60,8 @@ export interface PropulsionDuNavire {
   rig: ShipRig | null;
   /** MDG 12 l.41 ; apportée par un Trait : celui de la première de conception (#2853, lecture 2). */
   crew: number;
+  /** DPG 29 l.58 */
+  pointe?: number;
   /** EER 014 l.43 ; DPG 29 l.52, l.66 */
   carburant?: NonNullable<VehicleData['propulsions']>[number]['carburant'];
 }
@@ -102,9 +104,9 @@ export function propulsionsDuNavire(
   if (!vehicule?.propulsions) return [];
   const rig = rigDuNavire(vehicule, cat);
   const mDeLaVoie = vehicule.voies.find((v) => v.voie.id === voie)?.m;
-  const conception = vehicule.propulsions.map(({ propulsion: { id }, m, crew, spec, carburant }): PropulsionDuNavire => {
+  const conception = vehicule.propulsions.map(({ propulsion: { id }, m, crew, spec, pointe, carburant }): PropulsionDuNavire => {
     const propulsion = garanti(entreeDe('propulsions', id, cat), id, 'propulsion');
-    return { propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew, ...(carburant ? { carburant } : {}) };
+    return { propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew, ...(pointe === undefined ? {} : { pointe }), ...(carburant ? { carburant } : {}) };
   });
   const apportees = navalTraitsDe(vehicleId, upgrades, cat).flatMap((ref): PropulsionDuNavire[] => {
     const apport = entreeDe('navalTraits', ref.id, cat)?.apporte;

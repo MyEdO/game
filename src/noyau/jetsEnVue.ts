@@ -20,6 +20,7 @@ import type {
   BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCastOpposition, PendingDefense,
   ShipManeuverParticipant,
 } from './pendings';
+import { crewRoleValue } from '../engine/crewMorale';
 import { ligneDuRole } from './shipManeuver';
 import { fleeBackstab, fleeTouche } from './pendings';
 import {
@@ -903,17 +904,31 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
   };
 }
 
+type TestEnVue = { teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; domaine?: string; menace?: MenaceId; combat?: true; cadreDuTest?: CadreDuTest; composeSonDR?: true };
+
+/** Les DR que la fiche de `qui` ajoute à son Test `x` (`drDuPorteur`). */
+function partsDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | null | undefined, x: TestEnVue, cat: Catalogue): ReturnType<typeof drDuPorteur> {
+  const c = porteurDuJet(s, { porteur: qui ?? null });
+  const jet = x.teste && !('puissance' in x.teste) ? { ...x, teste: x.teste, cadre: x.cadreDuTest } : null;
+  return c && jet ? drDuPorteur(c, jet, !!x.combat, partieDuPorteur(s, c, jet), cat) : { toute: [], reussite: [] };
+}
+
+/** Les DR que la fiche de `qui` a ajoutés à la réussite `r` de son Test `x`, tant qu'elle les donne encore. LDB 10 l.19 */
+function surLaReussite(s: Jeu & Partial<CatalogueDeLaPartie>, qui: string, x: TestEnVue, r: ({ roll: number } & CibleMesuree) | null, cat: Catalogue): LigneDeDR[] {
+  if (!r?.drDeReussite || !verdictNaturel(r)) return [];
+  const parts = partsDuPorteur(s, qui, x, cat).reussite;
+  return sommeDesModificateursDR(parts) === r.drDeReussite ? parts : [];
+}
+
 /** Ce qui pèse sur le DR du Test `x` de `qui`, chaque part nommée : sa Difficulté au cœur qui la compte au DR, ses modificateurs
  *  déclarés (`modsDR`), puis ceux de toute issue de la fiche du porteur (`drDuPorteur`) ; le jet posé `r` en garde la
  *  somme (`drDeSequelle`), seule dite quand le porteur a changé depuis. CRB 024 l.58-63 ; CRB 042 l.13 ; MyEdO/game#7024 */
 function surLeDR(
   s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | null | undefined,
-  x: { difficulty?: Difficulty; modsDR?: LigneDeDR[]; teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; domaine?: string; menace?: MenaceId; combat?: true; cadreDuTest?: CadreDuTest; composeSonDR?: true },
+  x: TestEnVue & { difficulty?: Difficulty; modsDR?: LigneDeDR[] },
   r: Pick<TestResult, 'drDeSequelle'> | null, cat: Catalogue,
 ): LigneDeDR[] {
-  const c = porteurDuJet(s, { porteur: qui ?? null });
-  const jet = x.teste && !('puissance' in x.teste) ? { ...x, teste: x.teste, cadre: x.cadreDuTest } : null;
-  const duPorteur = c && jet ? drDuPorteur(c, jet, !!x.combat, partieDuPorteur(s, c, jet), cat).toute : [];
+  const duPorteur = partsDuPorteur(s, qui, x, cat).toute;
   const compte = r ? r.drDeSequelle ?? 0 : null;
   return [
     ...drDeLaDifficulte(x.difficulty, cat),
@@ -988,7 +1003,11 @@ function cibleDuLecteur(s: Jeu, id: string, lire: (c: Combatant) => CibleAnnonce
 function rangeeDEquipage(s: Jeu, p: ShipManeuverParticipant, cat: Catalogue): LigneLue {
   const marin = porteurParId(s, p.id);
   const annonce = marin && ligneDuRole(marin, p, cat);
-  return ligne(p.id, libelleDeRole(p, cat), jete(p.result), annonce, { mods: annonce?.mods, modsDR: annonce?.modsDR }, cat);
+  const role = entreeDe('crewRoles', p.roleId, cat);
+  const skill = marin && role ? crewRoleValue(marin, role, p.navigation, p.sense, cat).used : undefined;
+  const x = { modsDR: annonce?.modsDR, contexte: p.contexte, ...(skill ? { teste: { skill } } : {}) };
+  const r = jete(p.result);
+  return ligne(p.id, libelleDeRole(p, cat), r, annonce, { mods: annonce?.mods, modsDR: [...surLeDR(s, p.id, x, r, cat), ...surLaReussite(s, p.id, x, r, cat)] }, cat);
 }
 
 /** Le Test opposé d'un coup tranché : la ligne 0 (l'attaquant) gagne quand le coup touche ; `null` sans jet de

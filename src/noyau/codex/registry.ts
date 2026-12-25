@@ -3096,6 +3096,8 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
         fact(tr('codex.fiche.endurance'), v.hull?.char.endurance), fact(tr('codex.fiche.blessures'), v.hull?.char.B),
         fact(tr('codex.fiche.effetDuCoupCritique'), v.hull?.critique && refLabelAuCatalogue('etats', v.hull.critique, undefined, cat)),
+        // DPG 29 l.58
+        ...(v.propulsions ?? []).map(({ pointe }) => fact(tr('codex.vehicule.pointe'), pointe && tr('codex.vehicule.pointeDe', { facteur: pointe }))),
         // EER 014 l.7
         fact(tr('codex.vehicule.savoirDuPilote'), v.ship?.savoirDuPilote && tr('codex.vehicule.sansSavoir', {
           dr: avecSigne(v.ship.savoirDuPilote.dr), competence: refLabelAuCatalogue('skills', v.ship.savoirDuPilote.competence, undefined, cat),

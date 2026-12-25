@@ -115,6 +115,15 @@
     },
     "maison": "EER 014 l.66 vide la cale d’1 Enc par Round et par Coup Critique, sans dire quand la fuite cesse : hors bataille, dix Rounds, donc 10 Enc par Critique, une seule fois, le temps que l’équipage déplace la charge. #7421"
   },
+  "pointeDeVitesse": {
+    "drDEchec": 4,
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.58"
+    },
+    "maison": "DPG 29 l.58 réduit l’accélération ou fait perdre de l’altitude à qui rate sa pointe, sans chiffre. Raté, l’appareil avance au plus de son Mouvement ordinaire ; à −4 DR ou pire, il perd aussi 2d10 pieds, comme à un Critique. Le livre dit la pointe gourmande en charbon, sans chiffre : rien n’est compté. #7421"
+  },
   "ecrasement": {
     "altitudeAuPlus": 65,
     "difficulty": "intermediaire",

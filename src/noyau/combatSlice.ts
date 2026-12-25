@@ -369,17 +369,17 @@ import { decalage } from './translationDeLaScene';
 import { preparerPoussee } from './pousseeDeCombat';
 import {
   applyShipManeuver,
-  distanceMaximaleEnVol,
+  contexteDeLaManoeuvre,
   entreeDeManoeuvre,
   fenetreDeManoeuvre,
+  mouvementEnVol,
   maneuverCrewTotal,
-  deriveManeuverFromCrew,
+  issueDeLaManoeuvre,
   viragesAdmis,
 } from './shipManeuver';
 import {
   crewTestContributors,
   navigationDuNavire,
-  propulsionEnJeu,
   shipCrewAssignments,
   drPlatsDEquipage,
   shipUndercrew,
@@ -426,7 +426,7 @@ import { resolveVolley } from '../engine/volley';
 import { ligneAuDR, ligneDeRegle } from '../engine/reglesChiffrees';
 import type { ShipManeuverParticipant } from './pendings';
 import { estUnAeronef } from '../engine/airNavigation';
-import { estNavire, isVehicle, voieEnVigueur } from '../engine/coque';
+import { estNavire, isVehicle } from '../engine/coque';
 import { estAmarree, poserLesGrappins } from './grappins';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { sceneZonesToBattle } from './monde/zones';
@@ -1698,7 +1698,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const opened = openCrewTestPending(get, ship, 'manoeuvre');
       if (!opened) return; // aucun rôle tenu → le navire ne peut pas manœuvrer
       set({
-        pendingShipManeuver: { shipId: ship.id, turnSteps: 0, ...(aeronef ? { distance: distanceMaximaleEnVol(get, ship) } : {}), ...opened },
+        pendingShipManeuver: { shipId: ship.id, turnSteps: 0, ...(aeronef ? { distance: mouvementEnVol(get, ship) } : {}), ...opened },
         battle: { ...battle, action: null, preview: null },
       });
       // Auto-roule les TÉMOINS (marins PNJ) — leur jet initial est résolu sans influence (cf. makeRollFlow).
@@ -3339,7 +3339,10 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       distance: (metres) => {
         const p = get().pendingShipManeuver;
         const bornes = fenetreDeManoeuvre(get())?.distance.bornes;
-        if (p && bornes && Number.isInteger(metres) && metres >= bornes.min && metres <= bornes.max) set({ pendingShipManeuver: { ...p, distance: metres } });
+        const coque = inBattleId(get().battle, p?.shipId);
+        if (!p || !coque || !bornes || !Number.isInteger(metres) || metres < bornes.min || metres > bornes.max) return;
+        const contexte = contexteDeLaManoeuvre(get, coque, metres);
+        set({ pendingShipManeuver: { ...p, distance: metres, participants: p.participants.map((r) => ({ ...r, contexte })) } });
       },
     },
     chansonDeMarin: {
@@ -3464,8 +3467,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!battle || !p) return;
       const ship = inBattleId(battle, p.shipId);
       if (!ship) return;
-      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR); // Σ DR (essentiel ×2) + Manque de bras + DR plats du navire
-      const result = deriveManeuverFromCrew(ship, total, voieEnVigueur(ship, get().travelPlan, get().catalogue), get().catalogue, propulsionEnJeu(get, ship).propulsion.id); // virage si le Test d'équipage est réussi (MDG 14 l.13)
+      const result = issueDeLaManoeuvre(get, ship, p);
       const { catalogue: cat, scene } = get();
       const entree = entreeDeManoeuvre(ship, cat);
       set({ pendingShipManeuver: null, battle: { ...battle, log: prolonger(get(), battle.log, [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'joue', entite: { kind: 'action', id: entree } })]) } });

@@ -156,7 +156,7 @@ export interface RollRequest {
    *  `testValue`). AUCUN champ de texte ici : le libellé de compétence affiché est TOUJOURS DÉRIVÉ de
    *  `skill`/`spec`/`characteristic` par `testSkillLabel` (`data`) — insurchargeable,
    *  un call-site n'injecte aucun texte en position de compétence. */
-  test: SujetDuJet & { sense?: PairedSense; menace?: MenaceId };
+  test: SujetDuJet & { sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest };
   difficulty: Difficulty;
   /** Requis pour un côté `participants` ; défaut `summed-dr` (Test d'équipage, MDG 14). */
   aggregate?: RollAggregate;
@@ -912,6 +912,7 @@ function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: Cas
     ...cibleMesuree(line),
     result: null,
     menace: req.test.menace,
+    ...(req.test.contexte ? { contexte: req.test.contexte } : {}),
     ...(req.stake ? { stake: req.stake } : {}),
     meta,
   };

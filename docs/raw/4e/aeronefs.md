@@ -52,9 +52,9 @@ yards par Tour au combat et en miles par heure en voyage (DPG 28 l.19).
 
 **Source :** DPG 27 l.7 · DPG 29 l.40, l.52-58, l.66 · LDB 85 l.439
 
-> « Small airships […] are often surprisingly well-armed for their size, packing a pair of prow-mounted Breaker Cannons. » — DPG 29 l.40
+> « are often surprisingly well-armed for their size, packing a pair of prow-mounted Breaker Cannons » — DPG 29 l.40
 
-> « The largest Airships […] are equipped with Organ Gun broadsides. » — DPG 29 l.40
+> « can transport whole formations of Dwarf warriors, and are equipped with Organ Gun broadsides » — DPG 29 l.40
 
 > « Most are equipped with a Steam Gun, but some variants replace this weapon with a Brimstone Gun, or strip out the weapon entirely » — DPG 29 l.54
 
@@ -369,13 +369,33 @@ réussisse ou non, et une réussite répare aussi les Critiques. Ce qui était r
 
 ## Gyrocoptères : pointe de vitesse et variantes
 
-**Source :** DPG 29 l.52-60
+**Source :** DPG 21 l.157-161 · DPG 29 l.52-60
 
 > « all Gyrocopters can achieve incredible bursts of speed in combat, moving up to 5 times their Move with a **Challenging (+0) Sail (Skycraft)** Test » — DPG 29 l.58
 
-Décoller ou atterrir en combat coûte un Mouvement (DPG 29 l.58). Variantes imprimées : sans arme, M 25 (DPG 29 l.54) ; gyrobombardier
-sans bombes, Contenance 60 (DPG 29 l.56) ; « rapide », +25 % de Mouvement, Endurance 5 (DPG 29 l.58) ; « Pack Mule », 300 Enc, 250
-armé, −25 % de Mouvement (DPG 29 l.60).
+> « Failed Tests may place unexpected pressure upon the vehicle's steam engine, resulting in reduced acceleration or loss of altitude. » — DPG 29 l.58
+
+Le Talent *Casse-cou* donne son DR à ce Test :
+
+> « **Tests**: Sail (Skycraft) Tests to fly fast and dangerous » — DPG 21 l.161
+
+**Lecture du jeu** (maison, révisable, #7421). La pointe est la manœuvre du pilote, d'un seul Test, hors Test d'équipage : elle commence dès que la
+distance choisie dépasse le Mouvement en vigueur, et va jusqu'à cinq fois ce Mouvement. Réussie, l'appareil avance de toute la
+distance. Ratée, il avance comme à une manœuvre ratée, de son Mouvement au plus ; à −4 DR ou pire, il perd aussi
+2d10 pieds, et s'écrase s'il vole trop bas. Le livre la dit gourmande en charbon, sans chiffre : rien n'est compté. L'adversaire
+la prend quand sa cible reste hors de portée après une avance ordinaire et qu'il peut perdre 20 pieds sans s'écraser.
+
+Décoller ou atterrir en combat coûte un Mouvement (DPG 29 l.58). Variantes, une fiche chacune ; ce que le livre ne change pas,
+prix compris, est celui du modèle (maison) :
+
+| Variante | Change | Source |
+|---|---|---|
+| Au canon à soufre | un canon à soufre au lieu du canon à vapeur | DPG 29 l.54 |
+| Sans canon | aucune pièce, M 25 | DPG 29 l.54 |
+| Rapide | aucune pièce, aucune bombe, M 25, Endurance 5 | DPG 29 l.58 |
+| De bât (« Pack Mule ») | aucune pièce, M 15, 300 Enc | DPG 29 l.60 |
+| De bât, armé | M 15, 250 Enc ; le canon à vapeur est maison | DPG 29 l.60 |
+| Gyrobombardier de ravitaillement | aucun râtelier de bombes, 60 Enc | DPG 29 l.56 |
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsgyrocopteres-pointe-de-vitesse-et-variantes)
 

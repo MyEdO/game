@@ -194,6 +194,7 @@ export const contexteDeTestSchema = enumNomme({
   froid: 'pour résister au froid',
   oppose: 'dans un Test opposé',
   mendicite: 'en mendiant',
+  pointeDeVitesse: 'pour pousser un appareil à sa pointe de vitesse',
 } satisfies Record<ContexteDeTest, string>);
 
 /** L'issue d'un Test. LDB 12 l.11 ; MDG 15 l.274-286 ; HEPG 51 l.197-208 */

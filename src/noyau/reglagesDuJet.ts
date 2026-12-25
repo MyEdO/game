@@ -175,7 +175,7 @@ export interface ReglagesDuJet {
   manoeuvreDuNavire: {
     /** MDG 13 ; crans d'octant, un des `viragesAdmis`. */
     virage: number;
-    /** En mètres, de 0 à `distanceMaximaleEnVol`. DPG 28 l.19 ; DPG 29 l.54 */
+    /** En mètres, de 0 à `distanceMaximaleEnVol`. DPG 28 l.19 ; DPG 29 l.54, l.58 */
     distance: number;
   };
   enfoncerLaPorte: {

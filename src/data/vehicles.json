@@ -5002,7 +5002,7 @@
         "quote": "the engine is primed with enough coal to last eight hours"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, DPG 29 l.66 dit seulement que le ballon de guerre vole bien plus haut. Sa pièce de série est le canon à vapeur, DPG 29 l.52-54 ; le canon à soufre de certaines variantes se pose par une scène. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, DPG 29 l.66 dit seulement que le ballon de guerre vole bien plus haut. Sa pièce de série est le canon à vapeur, DPG 29 l.52-54. #7421",
     "purchase": {
       "price": {
         "gold": 250,
@@ -5029,6 +5029,7 @@
         },
         "m": 20,
         "crew": 1,
+        "pointe": 5,
         "carburant": {
           "heures": 8
         }
@@ -5104,6 +5105,7 @@
         },
         "m": 15,
         "crew": 1,
+        "pointe": 5,
         "carburant": {
           "heures": 8
         }
@@ -5139,6 +5141,441 @@
       "manoeuvre": 0,
       "lengthM": 8,
       "capacity": 20,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-au-canon-a-soufre",
+    "type": "vehicles",
+    "label": "Gyrocoptère au canon à soufre",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.54"
+    },
+    "maison": "Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 20,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "armement": [
+      {
+        "engin": {
+          "id": "canon-a-soufre"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 10,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-sans-canon",
+    "type": "vehicles",
+    "label": "Gyrocoptère sans canon",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.54"
+    },
+    "maison": "Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 25,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 10,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-rapide",
+    "type": "vehicles",
+    "label": "Gyrocoptère rapide",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.58"
+    },
+    "maison": "Le livre le dit 25 % plus rapide : Mouvement 25. Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 25,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 5,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 10,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-de-bat",
+    "type": "vehicles",
+    "label": "Gyrocoptère de bât",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.60"
+    },
+    "maison": "Le livre le surnomme « Pack Mule » et le dit 25 % plus lent : Mouvement 15. Il le dit plus grand et plus lourd, sans chiffre : longueur, Encombrement et Blessures ne changent pas. Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 15,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 300,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrocoptere-de-bat-arme",
+    "type": "vehicles",
+    "label": "Gyrocoptère de bât armé",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.60"
+    },
+    "maison": "Le livre donne sa Contenance armé, 250, sans dire son arme : le canon à vapeur du gyrocoptère. 25 % plus lent : Mouvement 15. Plus grand et plus lourd, sans chiffre : longueur, Encombrement et Blessures ne changent pas. Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 15,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "armement": [
+      {
+        "engin": {
+          "id": "canon-a-vapeur-nain"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 250,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrobombardier-de-ravitaillement",
+    "type": "vehicles",
+    "label": "Gyrobombardier de ravitaillement",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.56"
+    },
+    "maison": "Le livre lui ôte ses râteliers de bombes et porte sa Contenance à 60 ; il garde sa crépiteuse. Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrobombardier : le livre ne donne que ce qui change. #7421",
+    "purchase": {
+      "price": {
+        "gold": 350,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 60,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 15,
+        "crew": 1,
+        "pointe": 5,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "plafond": 1500,
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "armement": [
+      {
+        "engin": {
+          "id": "crepiteuse"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 45,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1,
+      "size": "enorme"
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 8,
+      "capacity": 60,
       "traits": []
     }
   },

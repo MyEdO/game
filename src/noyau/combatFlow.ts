@@ -977,8 +977,8 @@ import { avecLesCapsDuGeste } from './orientation';
 import { capEnCombat, provenanceDesNavires, provenanceDuCoup } from './planDeNavire';
 import { ouvrirLUsure } from './usureDArmure';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
-import { distanceMaximaleEnVol, entreeDeManoeuvre, manoeuvrerParLeBarreur, viragesAdmis } from './shipManeuver';
-import { altitudeDuDecollage, appareilAuxCommandes, estMeneeParSonPilote, prendreLeMouvementDuPilote } from './airVoyageFlow';
+import { distanceMaximaleEnVol, entreeDeManoeuvre, manoeuvrerParLeBarreur, mouvementEnVol, viragesAdmis } from './shipManeuver';
+import { altitudeDuDecollage, appareilAuxCommandes, estMeneeParSonPilote, perteSansDanger, prendreLeMouvementDuPilote } from './airVoyageFlow';
 import { estUnAeronef } from '../engine/airNavigation';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { armeServie, serviceDeLaPiece } from '../engine/warMachineCrew';
@@ -13955,8 +13955,8 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   endShipTurn(get, set, ship, menerLaCoque(get, set, ship, ship) ? TEMPO.aimTelegraph : undefined);
 }
 
-/** L'IA mène la coque `ship` au tour de `meneur`, elle-même ou le pilote d'un aéronef : sa bordée, sinon sa manœuvre. Rend
- *  `true` quand la bordée est partie. MDG 13 l.49-75 ; MDG 14 l.128 ; DPG 29 l.21, l.52-58 */
+/** L'IA mène la coque `ship` au tour de `meneur`, elle-même ou le pilote d'un aéronef : sa bordée, sinon sa manœuvre, une pointe
+ *  de vitesse quand sa cible est trop loin et qu'il vole assez haut (`perteSansDanger`). Rend `true` quand la bordée est partie. MDG 13 l.49-75 ; MDG 14 l.128 ; DPG 29 l.21, l.52-58 */
 function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): boolean {
   const battle = get().battle!;
   const scene = get().scene!;
@@ -13996,7 +13996,8 @@ function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant):
   if (!actionGate(entreeDeManoeuvre(ship, cat), { active: meneur, battle, scene, netMode: net.mode, gameTime, catalogue: cat }).ok) return false;
   set({ battle: { ...battle, ...prendreLeMouvementDuPilote(battle, meneur, echelleDe(scene), cat) } });
   const ecart = distMetres - Math.max(shipMaxPosteRange(ship), porteeDeLEquipage);
-  manoeuvrerParLeBarreur(get, set, ship.id, virage, ecart > 0 ? Math.min(porteeEnCases(ecart, mpt) * mpt, distanceMaximaleEnVol(get, ship)) : 0);
+  const voulue = ecart > 0 ? porteeEnCases(ecart, mpt) * mpt : 0;
+  manoeuvrerParLeBarreur(get, set, ship.id, virage, Math.min(voulue, perteSansDanger(get, ship) ? distanceMaximaleEnVol(get, ship) : mouvementEnVol(get, ship)));
   return false;
 }
 

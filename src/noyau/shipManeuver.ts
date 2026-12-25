@@ -18,13 +18,16 @@ import {
   cibleDe,
   cibleMesuree,
   bumpSL,
+  estJete,
+  verdictNaturel,
 } from '../engine/tests';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
-import { estUnAeronef } from '../engine/airNavigation';
+import { estUnAeronef, navigationAerienne } from '../engine/airNavigation';
+import type { DiceSpec } from '../engine/dice';
 import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, capToSuccesMinime, crewTestSuccess, difficulteDuRole, jetDuRole } from '../engine/crewMorale';
 import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
@@ -38,6 +41,8 @@ import { dansLaZoneJouable, type Scene } from './monde/scene';
 import { echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { casesDansLaPortee } from '../engine/grid';
 import { garanti } from '../lib/garanti';
+import { altitudePerdue } from './airVoyageFlow';
+import { pousserPourLaCoque } from './critiqueDeNavire';
 import { reparationTemporaireApresLaManoeuvre } from './seaVoyageFlow';
 import { refuserGeste } from './refusVisible';
 import type { CrewRoleData } from '../data';
@@ -48,7 +53,7 @@ import { metresParPoint, procedureDeLaVoie, profilNavalDe, estNavire, voieEnVigu
 import { navigationDuNavire, propulsionEnJeu, withCrewActed } from './shipCrew';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ContexteDEquipage, Difficulty } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type { Get, Set } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
@@ -56,7 +61,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type QuantiteNommee } from './reglages';
-import type { ShipManeuverParticipant } from './pendings';
+import type { PendingShipManeuver, ShipManeuverParticipant } from './pendings';
 
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';
@@ -94,7 +99,7 @@ export function ligneDuRole(crew: Combatant, p: Pick<ShipManeuverParticipant, 'r
 /** Résilience « Je ne faillirai pas ! » pour UN contributeur (PJ) : DR MAXIMAL à son rôle (LDB 17 l.68). PUR. */
 export function forceCrewRole(
   crew: Combatant, roleId: string, navigation: RefDesignee, cumul = false, sense: PairedSense | undefined = undefined,
-  critiques: readonly string[] | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  critiques: readonly string[] | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), contexte: ContexteDEquipage = 'equipage',
 ): Exclude<JetTente, EchecSansJet> | null {
   const role = entreeDe('crewRoles', roleId, cat);
   if (!role) return null;
@@ -112,7 +117,7 @@ export function forceCrewRole(
   const cible = cibleDe(ligne);
   const die = bestForcedRoll(target);
   const critique = drDuCritiqueDeNavire(critiques, rv.used.id, cat);
-  const t = bumpSL(forcedTR(jetDuRole(crew, rv.used), die, cible, { plancher: 1 - critique }, undefined, undefined, cat), critique);
+  const t = bumpSL(forcedTR(jetDuRole(crew, rv.used, contexte), die, cible, { plancher: 1 - critique }, undefined, undefined, cat), critique);
   return { roll: die, sl: t.sl, ...cibleMesuree(t) };
 }
 
@@ -225,8 +230,7 @@ function progressionDeLaManoeuvre(params: ManeuverParams, navDR: number, extraDR
  *  la Progression. PUR. LDB 12 l.11 ; MDG 13 l.68-75, l.119 ; MDG 12 l.50 */
 export function deriveManeuver(ship: Combatant, jet: { sl: number; success: boolean }, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string): ManeuverResult {
   const params = shipManeuverParams(ship, voie, cat, retenue);
-  const navDR = jet.sl + drDuCritiqueDeNavire(ship.critEntriesSuffered, params.competence.id, cat);
-  const out = progressionDeLaManoeuvre(params, navDR, params.extraDR + navalTestTypeDR(hullNavalTraits(ship, cat), 'manoeuvre', cat));
+  const out = progressionDeLaManoeuvre(params, jet.sl, params.extraDR + navalTestTypeDR(hullNavalTraits(ship, cat), 'manoeuvre', cat));
   return { ...out, success: jet.success };
 }
 
@@ -245,36 +249,73 @@ export const entreeDeManoeuvre = (ship: Pick<Combatant, 'creatureId'>, cat: Cata
 /** L'aéronef `coque` a-t-il fait sa manœuvre de ce Round (`applyShipManeuver`) ? DPG 28 l.19 */
 export const appareilAManoeuvre = (battle: Pick<BattleState, 'crewActed'>, coque: Combatant): boolean => !!battle.crewActed?.[coque.id]?.includes(coque.id);
 
-/** Les mètres du Mouvement en vigueur de l'aéronef `coque` : la plus grande avance que choisit son pilote. DPG 28 l.19 */
-export function distanceMaximaleEnVol(get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant): number {
+/** Les mètres du Mouvement en vigueur de l'aéronef `coque`. DPG 28 l.19 */
+export function mouvementEnVol(get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant): number {
   const { travelPlan, catalogue: cat } = get();
   const voie = voieEnVigueur(coque, travelPlan, cat);
   const { baseM, propulsionBloquee, facteurDeVitesse } = shipManeuverParams(coque, voie, cat, propulsionEnJeu(get, coque).propulsion.id);
   return propulsionBloquee ? 0 : Math.floor(baseM * facteurDeVitesse * metresParPoint(voie, cat));
 }
 
+/** La plus grande avance que choisit le pilote de l'aéronef `coque` : son Mouvement (`mouvementEnVol`), ou la pointe de sa
+ *  propulsion. DPG 28 l.19 ; DPG 29 l.58 */
+export const distanceMaximaleEnVol = (get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant): number =>
+  mouvementEnVol(get, coque) * (propulsionEnJeu(get, coque).pointe ?? 1);
+
+/** Avancer de `distance` mètres est-il une pointe de vitesse de l'aéronef `coque` ? Une distance absente est celle d'un bateau. DPG 29 l.58 */
+const estUnePointe = (get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant, distance: number | undefined): distance is number =>
+  distance !== undefined && distance > mouvementEnVol(get, coque);
+
+/** Le contexte du jet qui avance l'appareil `coque` de `distance` mètres. DPG 21 l.159 ; DPG 29 l.58 */
+export const contexteDeLaManoeuvre = (get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant, distance: number | undefined): ContexteDEquipage =>
+  (estUnePointe(get, coque, distance) ? 'pointeDeVitesse' : 'equipage');
+
+/** Ce que risque la pointe de vitesse que règle la fenêtre : la Difficulté de son Test, les mètres choisis, ceux de l'échec,
+ *  les DR d'échec qui coûtent de l'altitude, et le dé des pieds perdus. DPG 29 l.58 */
+export interface PointeAnnoncee { difficulte: Difficulty; metres: number; auPlus: number; drDEchec: number; altitude: DiceSpec }
+
 /** L'avance que choisit le pilote de la manœuvre en attente, de 0 (vol stationnaire) à `distanceMaximaleEnVol`, d'une case
- *  à l'autre ; `null` hors de la manœuvre d'un aéronef. DPG 28 l.19 ; DPG 29 l.54 */
-export function fenetreDeManoeuvre(s: Jeu & Partial<CatalogueDeLaPartie>): { distance: QuantiteNommee } | null {
+ *  à l'autre, et la pointe de vitesse qu'elle devient ; `null` hors de la manœuvre d'un aéronef. DPG 28 l.19 ; DPG 29 l.54, l.58 */
+export function fenetreDeManoeuvre(s: Jeu & Partial<CatalogueDeLaPartie>): { distance: QuantiteNommee; pointe: PointeAnnoncee | null } | null {
   const p = s.pendingShipManeuver;
   const coque = inBattleId(s.battle, p?.shipId);
   if (p?.distance === undefined || !coque) return null;
   const catalogue = catalogueDu(s);
-  const max = distanceMaximaleEnVol(() => ({ ...s, catalogue }), coque);
-  return { distance: {
+  const get = () => ({ ...s, catalogue });
+  const max = distanceMaximaleEnVol(get, coque);
+  const { pointeDeVitesse, tempete } = navigationAerienne(catalogue);
+  const pointe = estUnePointe(get, coque, p.distance)
+    ? { difficulte: difficulteDuRole(!!p.participants.find((r) => r.essential)?.cumul), metres: p.distance, auPlus: mouvementEnVol(get, coque), drDEchec: pointeDeVitesse.drDEchec, altitude: tempete.altitudePerdue.dice } : null;
+  return { pointe, distance: {
     geste: gesteDuReglage('manoeuvreDuNavire', 'distance'), libelle: libelleDuReglage('manoeuvreDuNavire', 'distance', catalogue), courante: p.distance,
     bornes: { min: 0, max, pas: Math.max(1, Math.min(sceneMetresPerTile(s.scene), max)) },
   } };
 }
 
+/** L'issue de la manœuvre `p` de `ship`, tous ses jets tombés : celle de son Test d'équipage (`maneuverCrewTotal`), ou, pour une pointe
+ *  de vitesse, celle du Test de son pilote seul. MDG 14 l.13 ; DPG 29 l.58 */
+export function issueDeLaManoeuvre(get: Parameters<typeof propulsionEnJeu>[0], ship: Combatant, p: PendingShipManeuver): ManeuverResult {
+  const { travelPlan, catalogue: cat } = get();
+  const voie = voieEnVigueur(ship, travelPlan, cat);
+  const retenue = propulsionEnJeu(get, ship).propulsion.id;
+  if (!estUnePointe(get, ship, p.distance)) return deriveManeuverFromCrew(ship, maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR), voie, cat, retenue);
+  const jet = p.participants.find((r) => r.essential)?.result ?? ECHEC_SANS_JET;
+  return deriveManeuver(ship, { sl: jet.sl, success: estJete(jet) && verdictNaturel(jet) }, voie, cat, retenue);
+}
+
 /** Applique une manœuvre : la réussite vire de `turnSteps` crans (`virerLeNavire`), et le navire avance le long de son cap
  *  dans tous les cas (`avancerLeNavire`), un aéronef d'au plus `distance` mètres, sa manœuvre du Round faite
- *  (`appareilAManoeuvre`). MDG 13 l.49-75, l.651 ; MSRC 7 l.117 ; DPG 28 l.19 ; DPG 29 l.54 */
-export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult, turnSteps: number, distance = Infinity): void {
+ *  (`appareilAManoeuvre`). Une pointe de vitesse (`estUnePointe`) réussie avance de toute la `distance` ; ratée, elle avance
+ *  comme une autre manœuvre, et de loin, coûte de l'altitude (`altitudePerdue`). MDG 13 l.49-75, l.651 ; MSRC 7 l.117 ; DPG 28 l.19 ; DPG 29 l.54, l.58 */
+export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult, turnSteps: number, distance?: number): void {
   const { travelPlan, catalogue: cat } = get();
   const ship = garanti(inBattleId(get().battle, shipId), shipId, 'applyShipManeuver');
+  const pointe = estUnePointe(get, ship, distance);
   if (result.success) get().virerLeNavire(shipId, turnSteps);
-  get().avancerLeNavire(shipId, casesDansLaPortee(Math.min(distance, metresParPoint(voieEnVigueur(ship, travelPlan, cat), cat) * result.movement), sceneMetresPerTile(get().scene)));
+  const metres = pointe && result.success ? distance : Math.min(distance ?? Infinity, metresParPoint(voieEnVigueur(ship, travelPlan, cat), cat) * result.movement);
+  get().avancerLeNavire(shipId, casesDansLaPortee(metres, sceneMetresPerTile(get().scene)));
+  if (pointe && !result.success && result.dr <= -navigationAerienne(cat).pointeDeVitesse.drDEchec)
+    pousserPourLaCoque(get, set, shipId, {}, (commun, index) => altitudePerdue(get, ship, { ...commun, id: `altitude-perdue-pointe-${index}`, stake: stakeRef('combat', POINTE_DE_VITESSE, undefined, cat) }));
   if (estUnAeronef(ship.creatureId, cat)) set((s) => ({ battle: s.battle && { ...s.battle, crewActed: withCrewActed(s.battle.crewActed, shipId, [shipId]) } }));
   reparationTemporaireApresLaManoeuvre(get, set, ship);
 }
@@ -292,13 +333,17 @@ export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnS
     applyShipManeuver(get, set, shipId, maneuverSansJet(ship, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id), turnSteps, distance);
     return;
   }
+  const pointe = estUnePointe(get, ship, distance);
+  const modificateurDR = drDuCritiqueDeNavire(ship.critEntriesSuffered, test.skill.id, catalogue);
   openRoll(get, set, {
-    side: { actorId: barreur.id }, test, difficulty: 'intermediaire', actionLabel: refLabel('actions', { id: entreeDeManoeuvre(ship, catalogue) }, undefined, catalogue),
-    stake: stakeRef('combat', MANOEUVRE_DU_BARREUR, undefined, catalogue),
-  }, MANOEUVRE_DU_BARREUR, { hullId: shipId, turnSteps, ...(distance === undefined ? {} : { distance }) });
+    side: { actorId: barreur.id }, test: { ...test, ...(pointe ? { contexte: 'pointeDeVitesse' } : {}) }, difficulty: 'intermediaire', actionLabel: refLabel('actions', { id: entreeDeManoeuvre(ship, catalogue) }, undefined, catalogue),
+    stake: stakeRef('combat', pointe ? POINTE_DE_VITESSE : MANOEUVRE_DU_BARREUR, undefined, catalogue),
+  }, MANOEUVRE_DU_BARREUR, { hullId: shipId, turnSteps, ...(distance === undefined ? {} : { distance }), ...(modificateurDR ? { modificateurDR } : {}) });
 }
 
 const MANOEUVRE_DU_BARREUR = 'manoeuvre-du-barreur';
+/** L'enjeu d'une pointe de vitesse (`stakes.json`), son Test et l'altitude qu'elle coûte. DPG 29 l.58 */
+const POINTE_DE_VITESSE = 'pointe-de-vitesse';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [MANOEUVRE_DU_BARREUR] as const;

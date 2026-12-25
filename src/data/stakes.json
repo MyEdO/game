@@ -3332,6 +3332,23 @@
     }
   },
   {
+    "id": "pointe-de-vitesse",
+    "type": "stakes",
+    "label": "Pointe de vitesse",
+    "cascade": "combat",
+    "template": "Réussi : l’appareil avance de toute la distance choisie. Raté : il avance au plus de son Mouvement ordinaire ; raté de loin, il perd aussi de l’altitude, et s’écrase s’il vole trop bas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 110,
+      "note": "DPG 29 l.58"
+    }
+  },
+  {
     "id": "combat-psychologie",
     "type": "stakes",
     "label": "Psychologie en combat",
