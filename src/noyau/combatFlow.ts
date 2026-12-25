@@ -243,7 +243,7 @@ import {
   refusRampe,
   refusSetDejaChange,
 } from './refusDuTour';
-import { actionDePlusOfferte } from './endTurnGuard';
+import { actionDePlusOfferte, rendreLAction } from './endTurnGuard';
 import {
   acrobatiesMeilleures,
   acrobatiesOffertes,
@@ -1513,9 +1513,10 @@ export function etapeDeConscience(get: Get, auteur: Combatant, { flow, effet }: 
 }
 
 /** L'issue du Test de Conscience `step` : réussi, `auteur` tient ce qu'il a consenti ; raté, ses gestes se ferment
- *  (`fermerLesGestes`), son Flow d'échec se joue en combat, l'Action qu'il lui ôte à son tour étant celle du tour, et le geste
- *  en préparation est abandonné : la zone d'un sort en pose, les cibles que la Surincantation ajoute, l'attaque déclarée, la case
- *  d'un pilonnage. LDB 41 l.76 ; CRB 066 l.77 */
+ *  (`fermerLesGestes`), son Flow d'échec se joue en combat, et le geste en préparation est abandonné : la zone d'un sort en
+ *  pose, les cibles que la Surincantation ajoute, l'attaque déclarée, la case d'un pilonnage. L'Action que l'échec lui ôte est
+ *  celle du tour qu'il tient, sinon celle de son prochain tour ; sans tour propre, son engagement du Round
+ *  (`coqueDuSansTour`). LDB 41 l.76 ; CRB 066 l.77 */
 function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { consentements, gestesFermes, onFail, source }: CascadeStepMeta, reussi: boolean): void {
   const enCombat = !!get().battle;
   if (reussi) auteur.infractionsConsenties = [...new Set([...auteur.infractionsConsenties ?? [], ...consentements ?? []])];
@@ -1524,11 +1525,13 @@ function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { consent
     const due = auteur.loseNextAction;
     auteur.loseNextAction = undefined;
     runCombatFlow({ get, set, target: auteur, caster: auteur, label: tr('fenetre.conscience'), opsCtx: { now: get().gameTime, round: get().battle!.round, ...(source ? { source } : {}) } }, onFail);
+    const perdue = auteur.loseNextAction;
     const { battle } = get();
-    if (auteur.loseNextAction && tientLeTour(battle, auteur.id)) {
-      set({ battle: { ...battle, acted: true, reserveTenue: true } });
-      auteur.loseNextAction = due;
-    } else auteur.loseNextAction ??= due;
+    const coque = battle && coqueDuSansTour(battle, auteur.id);
+    const aSonTour = tientLeTour(battle, auteur.id);
+    if (!perdue || aSonTour || coque) auteur.loseNextAction = due;
+    if (perdue && aSonTour) set({ battle: { ...battle, acted: true, actionPerdue: true } });
+    else if (perdue && coque) set({ battle: { ...battle, crewActed: withCrewActed(battle.crewActed, coque.id, [auteur.id]) } });
   }
   set(touchActors(get()));
   if (reussi) return;
@@ -4350,7 +4353,7 @@ function delierLeHorsDeCombat(get: Get, cible: Combatant): void {
 /** Le journal d'un coup appliqué : sous bataille, son `battle.log`, Action scellée selon `acted` ;
  *  hors bataille, `journaliser` puis `touchActors` (le groupe muté en place). */
 function journaliserLeCoup(get: Get, set: SetFn, battle: BattleState | null, lignes: CombatEvent[], acted: boolean): void {
-  if (battle) set({ battle: { ...battle, acted, action: null, log: prolonger(get(), battle.log, lignes) } });
+  if (battle) set({ battle: { ...rendreLAction(battle, acted), action: null, log: prolonger(get(), battle.log, lignes) } });
   else {
     journaliser(get, set, lignes.map((l) => l.entree));
     set(touchActors(get()));
@@ -5271,13 +5274,13 @@ function reprendreLesTirsRapides(get: Get, set: SetFn): boolean {
  *  compteur ou le budget du Tour et s'applique à la bataille courante après les effets. */
 function publierLaTransition(set: SetFn, suite:
   | { kind: 'round'; round: number }
-  | ({ kind: 'tour' } & Pick<BattleState, 'turn' | 'movementUsed' | 'acted' | 'reserveTenue'>),
+  | ({ kind: 'tour' } & Pick<BattleState, 'turn' | 'movementUsed' | 'acted' | 'actionPerdue'>),
 ): void {
   set(({ battle }) => {
     if (!battle) return {};
     if (suite.kind === 'round') return { battle: { ...battle, turn: 0, round: suite.round } };
-    const { turn, movementUsed, acted, reserveTenue } = suite;
-    return { battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted, reserveTenue } };
+    const { turn, movementUsed, acted, actionPerdue } = suite;
+    return { battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted, actionPerdue } };
   });
 }
 
@@ -5294,14 +5297,14 @@ function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
   const actif = inBattleId(battle, battle.order[turn]);
   let movementUsed = 0;
   let acted = false;
-  let reserveTenue: true | undefined;
+  let actionPerdue: true | undefined;
   if (actif) {
     actif.defensiveStance = false;
     actif.dualStrikeDefensePenalty = undefined;
     actif.bouclierAFrappe = undefined;
     if (actif.loseNextMovement) { movementUsed = mountMovement(battle, actif, echelleDe(get().scene)); actif.loseNextMovement = undefined; }
     // VDM 02 l.139
-    if (actif.loseNextAction) { acted = true; reserveTenue = actif.loseNextAction.cause === 'perdue' ? true : undefined; actif.loseNextAction = undefined; }
+    if (actif.loseNextAction) { acted = true; actionPerdue = actif.loseNextAction.cause === 'perdue' ? true : undefined; actif.loseNextAction = undefined; }
     fireTurnStartTriggers(get, set, actif);
     const gate = resolveActGates(get, set, actif);
     const courant = get().battle;
@@ -5309,7 +5312,7 @@ function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     courant.log = prolonger(get(), courant.log, gate.lines.map((line) => ev('detail', line, actif.id)));
     if (gate.loseMovement && movementUsed === 0) movementUsed = mountMovement(courant, actif, echelleDe(get().scene));
   }
-  publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, reserveTenue });
+  publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, actionPerdue });
   if (checkBattleOver(get, set)) return false;
   bus.emit(EVT.SCENE_DIRTY);
   if (actif) fuiteDeLaMontureNonDressee(get, set, actif);
@@ -6553,7 +6556,7 @@ function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, target: C
       break;
     case 'chaine': suspendu = resumeCleaveChain(get, set, attacker, target, enchainement, touche.hit, restitution); break; // la chaîne reprend où elle s'est arrêtée
     case 'bordee': // l'Action rendue APRÈS le `markActed` de l'application (MDG 14 l.37), puis le coup suivant
-      { const b = get().battle; if (b) set({ battle: { ...b, acted: enchainement.actedAvant } }); }
+      { const b = get().battle; if (b) set({ battle: rendreLAction(b, enchainement.actedAvant) }); }
       suspendu = jouerLesTirsDeBordee(get, set, enchainement);
       break;
     case 'auto':
@@ -6565,7 +6568,7 @@ function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, target: C
     case 'subie': suspendu = poursuivreLaSerie(get, set) === MAIN_RENDUE; break; // MDG 15 l.163-164, l.177-178
   }
   if (suspendu) return true;
-  if (restitution && !portee) set({ battle: { ...get().battle!, acted: restitution.prevActed } });
+  if (restitution && !portee) set({ battle: rendreLAction(get().battle!, restitution.prevActed) });
   // Gratuites `onHit` du coup principal (LDB 10 l.72), sur la touche RÉELLE : après la restitution, sauf chaîne
   // ouverte (`portee`), qui la garde jusqu'à sa fermeture.
   if (!suite?.gratuitesALaTouche || !touche.hit) return false;
@@ -10671,10 +10674,10 @@ export function resumeSuspendedAI(get: Get, set: SetFn): void {
  *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette (`devtools.ts`). Le site y ajoute ce qui
  *  lui est propre (index du Tour, Mouvement/Action déjà perdus, état de Round). Une valeur neuve par appel (`reachable`). */
 export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 'selectedAttack' | 'selectedSpellId' | 'selectedSupportUid' | 'movementUsed' | 'movedPreAction' | 'acted' | 'balayagesDuTour'
-  | 'reserveTenue' | 'actionsDePlus' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'fearGate' | 'moveSnapshot' | 'rupture'> {
+  | 'reserveTenue' | 'actionPerdue' | 'actionsDePlus' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'fearGate' | 'moveSnapshot' | 'rupture'> {
   return {
     action: null, teleportes: undefined, selectedAttack: undefined, selectedSpellId: null, selectedSupportUid: undefined, movementUsed: 0, movedPreAction: false, acted: false, balayagesDuTour: undefined,
-    reserveTenue: undefined, actionsDePlus: undefined,
+    reserveTenue: undefined, actionPerdue: undefined, actionsDePlus: undefined,
     loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, fearGate: null, moveSnapshot: null, rupture: undefined,
   };
 }
@@ -11584,6 +11587,10 @@ function aUneActionADonner(battle: BattleState, c: Combatant): boolean {
   return !aAgiCeRound(battle, c.id) && !c.loseNextAction && !Object.values(battle.crewActed ?? {}).some((ids) => ids.includes(c.id));
 }
 
+/** La coque que sert `id`, combattant sans tour propre : son Action est son engagement du Round (`crewActed`). MDG 14 l.53 */
+const coqueDuSansTour = (battle: BattleState, id: string): Combatant | undefined =>
+  (battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants)?.hull);
+
 /** L'Action de chacun de `payeurs` : l'actif paie par son tour (`markActed`), ou par son Mouvement quand l'action
  *  `source` coûte le Mouvement (`coutAction`) ; un combattant sans tour propre, par son engagement du Round sur sa coque
  *  (`crewActed`) ; un autre, par l'Action de son tour à venir (op `loseTurn`). Rend les faits du journal.
@@ -11601,7 +11608,7 @@ function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[], source
     const c = inBattleId(battle, id);
     if (!c || id === activeCombatant(battle)?.id) continue;
     gacherLaVisee(c);
-    const coque = battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants)?.hull;
+    const coque = coqueDuSansTour(battle, id);
     if (coque) crewActed = withCrewActed(crewActed, coque.id, [id]);
     else faits.push(...appliquerLesOps(c, [{ op: 'loseTurn', what: 'action', cause: 'prise' }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, source }));
   }
@@ -13143,7 +13150,7 @@ export const TABLES = {
       resolveManeuver(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer de la manœuvre'), attaquant, a.def, a.indice, hydrateTR(step.result, cat), Number(step.meta?.avantage), inBattleId(battle, String(step.meta?.cible)));
       const apres = inBattleId(get().battle, attaquant.id);
       if (apres && a.trigger === 'free') apres.freeAttacksThisTurn = { ...apres.freeAttacksThisTurn, [a.kind]: (apres.freeAttacksThisTurn?.[a.kind] ?? 0) + 1 };
-      set({ battle: a.trigger === 'action' ? markActed(get, set) : { ...get().battle!, acted: prevActed } });
+      set({ battle: a.trigger === 'action' ? markActed(get, set) : rendreLAction(get().battle!, prevActed) });
       checkBattleOver(get, set);
       return {};
     },

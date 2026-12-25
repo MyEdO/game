@@ -78,7 +78,7 @@ function rompreLaFocalisationEnFinDeTour(get: Get, set: SetFn, c: Combatant): vo
   const etat = get();
   const { battle } = etat;
   const cat = catalogueDu(etat);
-  if (!battle || isOutOfAction(c, cat) || !focalisationRompueParLeTour(c, battle.acted, battle.reserveTenue, cat)) return;
+  if (!battle || isOutOfAction(c, cat) || !focalisationRompueParLeTour(c, battle.acted, battle.reserveTenue || battle.actionPerdue, cat)) return;
   checkFocusInterruption(get, set, c);
   const extra = drainPendingLog(get, set);
   const b = get().battle;
@@ -277,7 +277,7 @@ export const TABLES = {
       const battle = get().battle;
       if (!tientLeTour(battle, hero.id)) return; // plus son tour → sans objet
       if (step.chosen === 'mouvement') {
-        set({ battle: { ...battle, acted: true, reserveTenue: true } });
+        set({ battle: { ...battle, acted: true, actionPerdue: true } });
         return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'action' }, valeur: 1 })] };
       }
       set({ battle: { ...battle, movementUsed: mountMovement(battle, hero, echelleDe(get().scene)) } });

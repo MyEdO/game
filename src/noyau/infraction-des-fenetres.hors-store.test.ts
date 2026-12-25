@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import {
+  advanceTurn,
   applyAttackResult,
   castSpell,
   jouerLeSortLance,
@@ -16,6 +17,7 @@ import {
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { runFlow } from './combatEffects';
 import { fenetreDIncantation } from './fenetreDIncantation';
+import { actionDePlusOfferte, actionPrise } from './endTurnGuard';
 import { enfreint, faitsDuSort } from './infraction';
 import { spendableAdvantage } from './combat/advantagePool';
 import { buildScene } from './mapSpec';
@@ -661,6 +663,127 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       tests = Math.max(tests, terme(95, { frapperLesFuyards: 'frapper' }));
       expect([tests, g().battle!.rupture?.voie, reste()]).toEqual([1, 'fuite', VIDE]);
     }
+  });
+
+  describe('l’Action qu’un Test raté coûte ne revient pas avant le tour suivant (LDB 41 l.76)', () => {
+    /** Remet `h` à son tour, son Action libre. */
+    const aSonTour = () => banc.setState({ battle: { ...g().battle!, turn: 0, acted: false } });
+    /** L'Action de `h` : celle du tour en cours, celle de son prochain tour. */
+    const action = () => [g().battle!.acted, vif().loseNextAction?.cause];
+    /** L'Action de `h` après son Test au dé `de`, à son tour : perdue, ou rendue par la suite du coup. */
+    const attendue = (protege: boolean, de: number) => [protege && de === 95, undefined];
+    /** L'Action de `h`, prise ou non à l'ouverture de son tour suivant. */
+    function auTourSuivant(): boolean {
+      do {
+        if (g().pendingRoundStart) g().fenetreValider('debutDuRound');
+        else advanceTurn(banc.getState, banc.setState);
+      } while (g().battle!.turn !== 0);
+      return g().battle!.acted;
+    }
+
+    it.each([['à son tour, celle de ce tour', 0, [true, undefined], [false, false]], ['hors de son tour, celle du suivant', 1, [false, 'perdue'], [true, false]]] as const)('%s', (_nom, turn, aussitot, ensuite) => {
+      const n = cible(false, true, { conditions: [{ id: 'surpris', value: 1 }] as never });
+      champ(false, 95, { talents: [talent('assaut-feroce')] as never, advantage: elanFixe(3) }, n);
+      engage(vif(), vif('nain'));
+      banc.setState({ battle: { ...g().battle!, turn, acted: false } });
+      applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, gratuitesALaTouche: true } });
+      expect([terme(95, { choixDeclenche: 'oui' }), action()]).toEqual([1, aussitot]);
+      vif('nain').loseNextAction = vif('nain').loseNextMovement = undefined;
+      expect([auTourSuivant(), auTourSuivant()]).toEqual(ensuite);
+    });
+
+    it.each([[95, [true, false, true]], [5, [false, true, false]]] as const)('aucune Action de plus après l’échec : dé %s (ADE II 04 l.238)', (de, attendu) => {
+      const salee = { ...qualiteDeFixture('salee-fx', {}), subType: 'arme', passive: [{ op: 'actionSupplementaire', round: 1 }] };
+      banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'qualities.json': [salee] } as never, { regles: SANS_DEROUTE }) });
+      const lame = { uid: 'epee', label: 'Épée', kind: 'melee', subType: 'base', hands: 1, enc: 1, damage: { plusBF: true, flat: 0 }, qualities: [{ id: 'salee-fx' }] };
+      champ(false, de, { weapons: [], items: [lame], loadouts: [{ id: 's', main: 'epee' }], activeLoadoutId: 's' } as never, cible(false, true));
+      recomputeLoadout(vif(), g().catalogue);
+      engage(vif(), vif('nain'));
+      aSonTour();
+      g().cliquerLeCombattant('nain', { confirm: true });
+      mener({}, de);
+      const apresLeTest = g().battle!.acted;
+      if (g().pendingAttack) g().jetAnnuler('attaque');
+      banc.setState({ battle: { ...g().battle!, acted: true } });
+      const offerte = actionDePlusOfferte(vif(), g().battle!, g().catalogue);
+      g().prendreLActionDePlus();
+      expect([apresLeTest, offerte, g().battle!.acted]).toEqual(attendu);
+    });
+
+    it('une arme à Salve encore chargée ne la rend pas (AA 10 l.262)', () => {
+      const batterie = { ...ARC, uid: 'batterie', chambered: 3, qualities: [{ id: 'salve', value: 9 }] } as never as Weapon;
+      champ(false, 95, { weapons: [arme('epee'), batterie], talents: [talent('assaut-feroce')] as never, advantage: elanFixe(3) }, cible(false, true, { conditions: [{ id: 'surpris', value: 1 }] as never }), cible(false, false, { id: 'humain', pos: { x: 8, y: 6 } }));
+      const tirer = () => { applyAttackResult(banc.getState, banc.setState, vif(), vif('humain'), vif().weapons[1], { ...TOUCHE, hit: false } as AttackResult, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } }); return g().battle!.acted; };
+      engage(vif(), vif('nain'));
+      aSonTour();
+      const avant = tirer();
+      applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, gratuitesALaTouche: true } });
+      expect([avant, terme(95, { choixDeclenche: 'oui' }), tirer()]).toEqual([false, 1, true]);
+    });
+
+    it('le servant sans tour propre perd celle de son Round sur sa coque, rien de plus (MDG 14 l.53)', () => {
+      const canon = { side: 'tribord', item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 6 }] }, crewIds: ['h'] };
+      const navire = combattant({ id: 'ship', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [] } as never);
+      bataille(navire, tenuPar('sigmar', 'garde', { kind: 'pnj', pos: { x: 5, y: 5 } }), cible(false, true, { pos: { x: 9, y: 5 } }));
+      banc.setState({ facing: { ship: 'N' }, battle: { ...g().battle!, order: ['ship', 'nain'], baseOrder: ['ship', 'nain'], turn: 0 } });
+      deDeCombat(95);
+      expect([g().tirerLaBordee('ship', 'nain'), g().battle!.crewActed, vif().loseNextAction, g().battle!.acted]).toEqual([false, { ship: ['h'] }, undefined, false]);
+    });
+
+    it.each(CAS)('l’attaque gratuite de talent : %o', ({ ia, protege, de }) => {
+      champ(ia, de, { talents: [talent('assaut-feroce')] as never, advantage: elanFixe(3) }, cible(ia, protege, { conditions: [{ id: 'surpris', value: 1 }] as never }), loin());
+      engage(vif(), vif('nain'));
+      aSonTour();
+      applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, gratuitesALaTouche: true } });
+      expect([terme(de, { choixDeclenche: 'oui' }), action(), reste()]).toEqual([protege ? 1 : 0, attendue(protege, de), VIDE]);
+    });
+
+    it.each(CAS)('la volée : %o', ({ ia, protege, de }) => {
+      const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never;
+      banc = ouvrirLeBanc({ catalogue: catalogueAvec(livre, { regles: SANS_DEROUTE }) });
+      champ(ia, de, { weapons: [{ ...ARC, qualities: [{ id: 'volee-fx' }] } as never] }, cible(ia, protege, { pos: { x: 6, y: 2 } }), loin());
+      aSonTour();
+      jouerLApresCoup(banc.getState, banc.setState, { attackerId: 'h', targetId: 'nain', weapon: vif().weapons[0], res: TOUCHE, depuis: 'volee', suite: { ...SUITE, volee: { restantes: 2 } } });
+      expect([terme(de), action(), reste()]).toEqual([protege ? 1 : 0, attendue(protege, de), VIDE]);
+    });
+
+    it.each(DE_LA_MACHINE)('la 2ᵉ frappe des deux armes : %o', ({ ia, protege, de }) => {
+      const lames = [{ ...arme('m'), hand: 'main', hands: 1 }, { ...arme('o'), hand: 'secondaire', hands: 1 }] as never as Weapon[];
+      champ(ia, de, { weapons: lames, talents: [talent('maniement-de-deux-armes')] as never }, cible(ia, protege));
+      engage(vif(), vif('nain'));
+      aSonTour();
+      applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, dualMain: { offWeaponUid: 'o', par: 'machine' } } });
+      expect([terme(de), action(), reste()]).toEqual([protege ? 1 : 0, attendue(protege, de), VIDE]);
+    });
+
+    it.each(CAS)('l’arme que le coup fait lâcher : %o', ({ ia, protege, de }) => {
+      const lame = { ...itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!, uid: 'lame' };
+      const n = cible(ia, false, { weapons: [], items: [lame], loadouts: [{ id: 'n', main: 'lame' }], activeLoadoutId: 'n' } as never);
+      const h = tenuPar(protege ? 'shallya' : 'sigmar', 'garde', { kind: camps(ia).h, weapons: [], items: [], loadouts: [{ id: 'h' }], activeLoadoutId: 'h', advantage: elanFixe(3), talents: [talent('desarmer')] } as never);
+      for (const c of [h, n]) recomputeLoadout(c, CAT);
+      engage(h, n);
+      bataille(h, n, loin());
+      deDeCombat(de);
+      jouerLApresCoup(banc.getState, banc.setState, { attackerId: 'h', targetId: 'nain', weapon: unarmedWeapon(), res: { ...TOUCHE, suiteDuMode: 'desarmement' }, depuis: 'reaction', suite: SUITE });
+      expect([terme(de, { saisieEnLAir: 'saisir' }), action(), reste()]).toEqual([protege ? 1 : 0, attendue(protege, de), VIDE]);
+    });
+
+    it.each(CAS)('le balayage d’une gratuite : %o', ({ ia, protege, de }) => {
+      const n = cible(ia, protege);
+      const touche = combattant({ id: 'touche', kind: camps(ia).autre, pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) });
+      champ(ia, de, {}, n, touche);
+      for (const c of ['nain', 'touche']) engage(vif(), vif(c));
+      aSonTour();
+      applyAttackResult(banc.getState, banc.setState, vif(), vif('touche'), vif().weapons[0], { ...TOUCHE, cleave: true } as never, { suite: { ...SUITE, enchainement: ia ? { mode: 'auto' } : { mode: 'heros', wasChain: false } } });
+      if (!ia) {
+        expect([g().pendingCleave?.restitution, actionPrise(g().battle!, g().pendingCleave)]).toEqual([{ prevActed: false }, false]);
+        g().frapperEnBalayage('nain');
+      }
+      const tests = terme(de);
+      expect(actionPrise(g().battle!, g().pendingCleave), 'la console, chaîne ouverte ou fermée').toBe(protege && de === 95);
+      if (g().pendingCleave) g().fenetreFermer('frappeMortelle');
+      expect([tests, action()]).toEqual([protege ? 1 : 0, attendue(protege, de)]);
+    });
   });
 
   it.each(DE_LA_MACHINE)('l’attaque déclarée, la main ensanglantée : le tour s’achève : %o', ({ protege, de }) => {

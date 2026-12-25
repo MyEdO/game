@@ -23,16 +23,20 @@ export function turnEconomyStamp(b: BattleState): string {
 
 /** L'Action est-elle PRISE pour le tour ? — `battle.acted`, sauf sous une chaîne de balayage qui porte
  *  la restitution d'une gratuite (`PendingCleave.restitution`, LDB 85 l.43, LDB 21 l.33) : la chaîne
- *  rendra `prevActed` à sa fermeture, c'est donc l'état vrai du tour. Source UNIQUE du compteur
+ *  rendra `prevActed` à sa fermeture (`rendreLAction`), c'est donc l'état vrai du tour. Source UNIQUE du compteur
  *  d'Action de la console et du garde-fou ci-dessous. */
 export function actionPrise(battle: BattleState, pendingCleave: PendingCleave | null): boolean {
-  return pendingCleave?.restitution ? pendingCleave.restitution.prevActed : battle.acted;
+  return pendingCleave?.restitution ? rendreLAction(battle, pendingCleave.restitution.prevActed).acted : battle.acted;
 }
 
-/** L'Action de `active` prise, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 */
+/** `battle`, l'Action du Tour remise à ce qu'elle était avant un coup qui ne la prend pas (`avant`) ; perdue entre-temps
+ *  (`actionPerdue`), elle le reste. LDB 85 l.43 ; LDB 21 l.33 ; LDB 41 l.76 */
+export const rendreLAction = (battle: BattleState, avant: boolean): BattleState => ({ ...battle, acted: avant || !!battle.actionPerdue });
+
+/** L'Action de `active` prise, et non perdue, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 ; LDB 41 l.76 */
 export function actionDePlusOfferte(active: Combatant, battle: BattleState, cat: Catalogue): boolean {
   const offertes = passiveMods(active, cat).filter(({ op }) => op.op === 'actionSupplementaire' && op.round === battle.round).length;
-  return battle.acted && offertes > (battle.actionsDePlus ?? 0) && canTakeAction(active, cat);
+  return battle.acted && !battle.actionPerdue && offertes > (battle.actionsDePlus ?? 0) && canTakeAction(active, cat);
 }
 
 /** Finir le tour MAINTENANT gâcherait-il l'Action ? (elle est intacte et l'acteur peut encore agir, ou il en a une de plus à prendre) —
