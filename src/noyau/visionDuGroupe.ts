@@ -22,6 +22,7 @@ import type { EtatDeJeu, Jeu } from './etat';
 import { combatGeomOfList } from './mount';
 import { inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { pointsDuCorps } from './monde/footprint';
+import { pieceInvisible } from './monde/shipPostes';
 import { abordsDeLaPart, discTiles, losBlockingTiles, type PartDeZone, type PoseDeZone } from './monde/zones';
 import { dansLaZoneJouable, wallOnSight, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
@@ -89,10 +90,10 @@ export function corpsEnVue(etat: EntreesDeLaConnaissance, c: Combatant, ancre?: 
 
 /** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
  *  rencontre du tour, plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.16), et un navire posé par ses ponts, qui est
- *  le plateau (`coquesEnVue`) ; sinon du camp du groupe (`duCampDuGroupe`), ou son corps (`corpsEnVue`). */
+ *  le plateau (`coquesEnVue`) ; sinon du camp du groupe (`duCampDuGroupe`), ou son corps (`corpsEnVue`), hors une pièce que sa rune cache (`pieceInvisible`). */
 export function combattantEnVue(etat: EntreesDeLaConnaissance, c: Combatant): boolean {
   return etat.party?.length === 0 || estPoseParSesPonts(etat.scene, c.id, etat.catalogue ?? catalogueDuProcessus())
-    || duCampDuGroupe(etat, c) || corpsEnVue(etat, c);
+    || duCampDuGroupe(etat, c) || (!pieceInvisible(c, etat.catalogue ?? catalogueDuProcessus()) && corpsEnVue(etat, c));
 }
 
 /** Le porteur `id` est-il en vue : un combattant du champ (`inBattleId`) l'est par `combattantEnVue`, tout autre
@@ -111,7 +112,7 @@ export function caseDeZoneEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissa
   if (scene?.deplacement === 'libre') return (c) => abordsDeLaPart(c, RAYON_DE_L_OEIL_M).some((p) => caseEnVue(etat, { ...p, altitude: c.altitude }));
   const cat = etat.catalogue ?? catalogueDuProcessus();
   const bordVu = (t: PartDeZone) => !!scene && discTiles(t, 1, t.z).some((v) => caseEnVue(etat, { ...v, altitude: t.altitude }) && !wallOnSight(scene, v, t, t.z ?? 0, undefined, cat));
-  const montrees = new Set((etat.battle?.zones ?? []).map((z) => losBlockingTiles([z])).filter((parts) => parts.some(bordVu)).flatMap((parts) => parts.map((t) => `${t.x},${t.y},${t.altitude ?? 0}`)));
+  const montrees = new Set((etat.battle?.zones ?? []).map((z) => losBlockingTiles([z], null)).filter((parts) => parts.some(bordVu)).flatMap((parts) => parts.map((t) => `${t.x},${t.y},${t.altitude ?? 0}`)));
   return (c) => caseEnVue(etat, c) || montrees.has(`${c.x},${c.y},${c.altitude ?? 0}`);
 }
 

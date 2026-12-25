@@ -88,7 +88,7 @@ function laisserPartirLaTroupe(get: Get, set: Set, id: IdDeCompagnie): void {
 }
 
 /** La solde des jours franchis depuis la minute `debut`, à la clôture d'un tour, sous la règle `cout-de-la-guerre` : chaque compagnie hors
- *  d'une garde paie ses hommes en nombre, entiers ou à demi ; une compagnie de l'IA dont la faction compte des hommes à un lieu (`compteLesSiens`)
+ *  d'une garde, et de la faction des déserteurs, qui vit de ce qu'elle prend (`ReglageDuTour.deserteurs`), paie ses hommes en nombre, entiers ou à demi ; une compagnie de l'IA dont la faction compte des hommes à un lieu (`compteLesSiens`)
  *  est payée par lui, valeur maison. Impayés deux jours, ils partent, sauf si son meilleur commandant debout réussit le Test qui les retient
  *  autant de jours que son DR (`retenirLaTroupe`), posé en une séquence. ADE II 08 l.55-56 */
 export function solderLesTroupes(get: Get, set: Set, debut: number): void {
@@ -101,7 +101,7 @@ export function solderLesTroupes(get: Get, set: Set, debut: number): void {
   for (const { id, garde } of get().compagnies) {
     const s = get();
     const c = compagnieParId(s, id)!;
-    if (garde || nombreDHommes(c.effectif) === 0) continue;
+    if (garde || nombreDHommes(c.effectif) === 0 || (c.faction !== undefined && c.faction === s.reglageDuTour?.deserteurs?.faction)) continue;
     const { demie, impayee } = c.solde ?? {};
     const du = fromBrass(Math.ceil((toBrass(soldeDuJour(c, cat)) * jours) / (demie ? 2 : 1)));
     if ((c.pilotage && compteLesSiens(s, c.faction)) || payerLesGages(get, set, du, { compagnie: id }) === null) {

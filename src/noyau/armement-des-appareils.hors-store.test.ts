@@ -12,7 +12,7 @@ import { incidentDeTir } from '../engine/oups';
 import { resolveVolley } from '../engine/volley';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ShipPoste } from '../engine/types';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { offresDeLActif } from './actionRegistry';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -27,7 +27,6 @@ import { availableAttacks } from './combatManeuvers';
 import { attackModifiers } from '../engine/combat';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { arena } from './mapSpec';
-import { armementRestant } from './monde/coqueDeCampagne';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -251,43 +250,58 @@ describe('la peinture du ballon de guerre (DPG 29 l.66)', () => {
 });
 
 describe('l’armement d’une bataille à l’autre (MDG 12 l.410-424 ; AA 10 l.270-277)', () => {
-  /** Une bataille du navire `vessel`, où l'on joue `geste` : son armement à l'entrée, et le navire à la sortie. */
+  /** L'engin et le coffre de chaque pièce ; `null`, perdue. */
+  const etatDe = (postes: readonly Pick<ShipPoste, 'item' | 'ammo'>[]) => postes.map(({ item, ammo }) => (item.destroyed ? null : [item.trappingId, ...(ammo ?? []).map((m) => m.qty)]));
+  /** Une bataille du navire `vessel`, où l'on joue `geste` : ses pièces à l'entrée, et à la sortie. */
   const bataille = (vessel: object, geste: () => void = () => {}, mise: Mise = {}) => {
     commencer({ vehicule: 'dirigeable-petit', distance: 20, ...mise, vessel });
-    const entree = armementRestant(lu(COQUE).postes!);
+    const entree = etatDe(lu(COQUE).postes!);
     geste();
     finalizeBattle(banc.getState, banc.setState);
-    return { entree, vessel: g().vessel! };
+    return { entree, sortie: etatDe(g().vessel!.pieces!), vessel: g().vessel! };
   };
-  const [BABORD, TRIBORD] = (['babord', 'tribord'] as const).map((side) => ({ engin: { id: ORGUE }, side }));
-  const briseur = (boulets: number) => ({ engin: { id: BRISEUR }, side: 'proue', ammo: { [BOULET]: boulets } });
+  const unTir = () => { aLui(PILOTE); tirer('poste'); };
+  const relire = () => chargerLaSave(JSON.parse(JSON.stringify(snapshotSave({ ...g(), battle: null }, '2026-12-25T00:00:00.000Z'))), g().catalogue).etat.vessel!;
+  const enVente = (vessel: ReturnType<typeof relire>) => devisDAvitaillement({ ...g(), vessel }, {}, 0).materiel.map(({ id, max }) => [id, max]);
+  /** La pièce du pilote explose. */
+  const exploser = () => {
+    const { item } = lu(PILOTE).mannedPoste!;
+    const arme = lu(PILOTE).weapons.find((w) => w.uid === item.uid)!;
+    applyOups(banc.getState, banc.setState, lu(PILOTE), arme, incidentDeTir(arme, 100, g().catalogue)!);
+    draineCascade(banc.getState);
+    expect(item.destroyed).toBe(true);
+  };
+  const QUI_EXPLOSE = { catalogue: catalogueDuBanc({ ...SANS_DEROUTE, 'incidents-de-tir-dpg': true }) };
 
   it('les boulets tirés manquent à la bataille suivante, sauvegarde comprise ; le port les vend', () => {
-    const unTir = () => { aLui(PILOTE); tirer('poste'); };
-    const { entree, vessel } = bataille({}, unTir);
-    expect([entree, vessel.armement]).toEqual([[briseur(10), briseur(10)], [briseur(10), briseur(9)]]);
-    const relue = chargerLaSave(JSON.parse(JSON.stringify(snapshotSave({ ...g(), battle: null }, '2026-12-25T00:00:00.000Z'))), g().catalogue).etat.vessel!;
-    expect(devisDAvitaillement({ ...g(), vessel: relue }, {}, 0).materiel).toContainEqual(expect.objectContaining({ id: BOULET, max: 1 }));
+    const { entree, sortie } = bataille({}, unTir);
+    expect([entree, sortie]).toEqual([[[BRISEUR, 10], [BRISEUR, 10]], [[BRISEUR, 10], [BRISEUR, 9]]]);
+    const relue = relire();
+    expect(enVente(relue)).toContainEqual([BOULET, 1]);
     const seconde = bataille(relue, unTir);
-    expect([seconde.entree, seconde.vessel.armement]).toEqual([[briseur(10), briseur(9)], [briseur(10), briseur(8)]]);
+    expect([seconde.entree, seconde.sortie]).toEqual([[[BRISEUR, 10], [BRISEUR, 9]], [[BRISEUR, 10], [BRISEUR, 8]]]);
   });
 
-  it('la pièce qui explose n’est plus à bord à la bataille suivante', () => {
-    const grand = { vehicule: 'dirigeable-grand', catalogue: catalogueDuBanc({ ...SANS_DEROUTE, 'incidents-de-tir-dpg': true }) };
-    const { entree, vessel } = bataille({}, () => {
-      const { item } = lu(PILOTE).mannedPoste!;
-      const arme = lu(PILOTE).weapons.find((w) => w.uid === item.uid)!;
-      applyOups(banc.getState, banc.setState, lu(PILOTE), arme, incidentDeTir(arme, 100, g().catalogue)!);
-      draineCascade(banc.getState);
-      expect(item.destroyed).toBe(true);
-    }, grand);
-    expect([entree, vessel.armement]).toEqual([[BABORD, TRIBORD], [BABORD]]);
-    expect(bataille(vessel, undefined, grand).entree).toEqual([BABORD]);
+  it('la pièce de série qui explose n’est plus à bord à la bataille suivante ; le port la vend', () => {
+    const grand = { vehicule: 'dirigeable-grand', ...QUI_EXPLOSE };
+    const { entree, sortie, vessel } = bataille({}, exploser, grand);
+    expect([entree, sortie]).toEqual([[[ORGUE], [ORGUE]], [[ORGUE], null]]);
+    expect(enVente(vessel)).toContainEqual([ORGUE, 1]);
+    expect(bataille(vessel, undefined, grand).entree).toEqual([[ORGUE]]);
   });
 
-  it('les `postes` d’une scène n’écrivent rien au navire, ni ne lisent son armement', () => {
-    const { entree, vessel } = bataille({ armement: [briseur(4)] }, () => { aLui(PILOTE); tirer('poste'); }, { postes: [{ ...briseur(5), crewIds: [PILOTE] }] });
-    expect([entree, coffres(), vessel.armement]).toEqual([[briseur(5)], [[4]], [briseur(4)]]);
+  it('la pièce que pose une scène garde son coffre d’une bataille à l’autre', () => {
+    const postes = [{ engin: { id: 'canon-moyen' }, side: 'proue', ammo: { [BOULET]: 5 }, crewIds: [PILOTE] }];
+    const { entree, vessel } = bataille({}, unTir, { postes });
+    expect(entree).toEqual([['canon-moyen', 5]]);
+    expect(bataille(vessel, undefined, { postes }).entree).toEqual([['canon-moyen', 4]]);
+    expect(bataille(vessel).entree, 'l’armement de série l’attendait, entier').toEqual([[BRISEUR, 10], [BRISEUR, 10]]);
+  });
+
+  it('perdue, la pièce que pose une scène ne se rachète pas : la fiche ne la donne pas', () => {
+    const postes = [{ engin: { id: ORGUE }, side: 'proue', crewIds: [PILOTE] }];
+    const { sortie, vessel } = bataille({}, exploser, { postes, ...QUI_EXPLOSE });
+    expect([sortie, enVente(vessel)]).toEqual([[null], []]);
   });
 });
 

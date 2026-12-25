@@ -30,7 +30,12 @@ import {
   type MentionDuPorteur,
   montantDe,
 } from './types';
-import { bonusDeForce, caracDeProfil } from './characteristics';
+import {
+  bonus,
+  bonusDeForce,
+  caracDeProfil,
+  effectiveChar,
+} from './characteristics';
 import { lectureDuProfil } from './formule';
 import { traitEncumbranceFactor } from './combatFeatures/dispatch';
 import { talentFormule } from './combatFeatures/talents';
@@ -43,6 +48,7 @@ import { partieDuBrasInutilisable } from './bras';
 import { cannotWieldTwoHanded, handAmputated, passiveMods } from './trauma';
 import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation, type Mutation } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import {
   collectionDuCatalogue,
   entreeDuCoeurDe,
@@ -93,7 +99,7 @@ import { slugId } from '../data/schemas/slug';
 import { localisationsDeLoc } from './classementDeTrait';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
-import { dansLaSousListe } from '../data/schemas/grammaire/ref';
+import { dansLaSousListe, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { sourceDeLieux } from '../data/schemas/grammaire/sourcesDeSpecs';
@@ -114,9 +120,10 @@ import {
   sansMagieEndormie,
   magazineSize,
   qualiteACapacite,
+  qualitesDeLArmeEtDeSonObjet,
   type QualityCarrier,
 } from './qualities/dispatch';
-import { armureUtilisableA, paDeLaPiece, paNette, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
+import { armureUtilisableA, paDeLaPiece, paNette, pieceEtendue, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import { reverseRoll } from './tests';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
@@ -762,6 +769,18 @@ export function itemFromTrappingRef(
   return g ? instanceDuGabarit(g, idNeuf('it')) : null;
 }
 
+/** L'objet du trapping `id`, à la spécialisation `spec`, tient-il le rôle `role` pour la Compétence `metier` : son
+ *  `outillage` le déclare, pour le seul Métier que nomme `spec` quand elle est du registre du trapping (`specsSource`),
+ *  sinon pour ceux qu'il liste, tous sans liste. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
+export function sertLeMetier(
+  { id, spec }: { id: string | undefined; spec?: string }, role: NonNullable<TrappingData['outillage']>['role'], metier: RefDesignee, cat: Catalogue = catalogueDuProcessus(),
+): boolean {
+  const t = entreeDe('trappings', id, cat);
+  if (t?.outillage?.role !== role) return false;
+  if (spec !== undefined && t.specsSource && poolDeSpecs({ specsSource: t.specsSource }, cat).includes(spec)) return spec === metier.spec;
+  return !t.outillage.metiers || t.outillage.metiers.some((x) => x === metier.spec);
+}
+
 /** Le gabarit (`GabaritDObjet`) d'une `TrappingRef` résolue : la couture de `itemFromTrappingRef`, sans uid. */
 function gabaritDeLaRef(
   ref: Extract<TrappingRef, { id: string; type?: never }>,
@@ -926,6 +945,15 @@ export function retirerLesUnites(
   for (const i of armuresSansLeurDoublure(avant, c.items, cat)) i.equipped = false;
   recomputeLoadout(c, cat);
   for (const { it, n } of sorties.values()) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(it, cat), -n), source));
+}
+
+/** L'objet `uid` de `c` seul de son lot : d'un paquet, une unité en sort, déposée, sous un `uid` neuf. Mute `c`. DPG 33 l.7 */
+export function isolerDuLot(c: Combatant, uid: string, idNeuf: FabriqueDId, cat: Catalogue): ItemInstance {
+  const lot = garanti(c.items?.find((i) => i.uid === uid), uid, 'objet du lot');
+  if (unitesDeLObjet(lot) <= 1) return lot;
+  const unite = { ...partDuLot(lot, 1), uid: idNeuf('it'), equipped: false };
+  retirerLesUnites(c, { [uid]: 1 }, [], undefined, cat);
+  return recevoirLObjet(c, unite, cat);
 }
 
 /** Objet « custom » minimal (trinket / objet de quête) quand le nom n'est PAS un vrai trapping de la
@@ -1541,6 +1569,25 @@ export function rederiverLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue
   c.weapons = c.weapons.map((x) => (x.uid === w.uid ? w : x));
 }
 
+/** L'arme tenue `weapon` de `c` est détruite, avec l'objet dont elle se projette. LDB 62 l.135 ; DPG 34 l.85 */
+export function detruireLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
+  const it = objetSourceDeLArme(c, weapon);
+  if (it) it.destroyed = true;
+  lacherLArme(c, weapon, cat);
+}
+
+/** La coque `coque` perd le poste `poste` : ses servants, parmi `equipage`, ne servent plus rien ; un engin sans autre poste
+ *  sort du combat. MDG 13 l.765 ; DPG 34 l.431 */
+export function retirerLePoste(coque: Combatant, poste: ShipPoste, equipage: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
+  coque.postes = coque.postes?.filter((p) => p !== poste);
+  for (const servant of equipage.filter((c) => c.mannedPoste?.item.uid === poste.item.uid)) {
+    servant.mannedPoste = undefined;
+    const piece = (servant.weapons ?? []).find((w) => w.uid === poste.item.uid);
+    if (piece) lacherLArme(servant, piece, cat);
+  }
+  if (coque.inert && !coque.postes?.length) coque.dead = true;
+}
+
 /** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274-276 */
 export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
   if (weapon.natural) return;
@@ -1668,10 +1715,24 @@ export type ProfilDArmePorte = Pick<Weapon, 'damage' | 'range' | 'traitsConferes
   ajustements?: TraitInstance['profilDArme'];
 };
 
+/** Les Dégâts du `profil` de fiche que porte `arme`, projetée d'`objet` : d'un total imprimé (`bfInclus`), ce que les Qualités
+ *  de la fiche ajoutent à plat à tout coup (`weaponDamageMod.flat`) se retire, elles le rendent au coup. Ni une Qualité posée
+ *  pour un temps, ni une rune gravée en jeu ne sont de la fiche. LDB 85 l.35 ; LSS 23 l.23-29 ; DPG 34 l.15 */
+function degatsDuProfil({ damage, ajustements }: ProfilDArmePorte, arme: Weapon, objet: QualityCarrier | undefined, cat: Catalogue): Weapon['damage'] {
+  if (!('bfInclus' in damage) || !damage.bfInclus) return damage;
+  const deLaFiche = <T extends QualityCarrier>(w: T): T => ({ ...w, qualities: w.qualities.filter((q) => q.jusquA === undefined && !q.rune) });
+  const imprimees = ajustements?.qualites ?? [];
+  const portee = deLaFiche({ ...arme, qualities: [...arme.qualities.filter((q) => !imprimees.some((i) => i.id === q.id)), ...imprimees.map((q) => qualityInstance(q))] });
+  const aPlat = qualitesDeLArmeEtDeSonObjet(portee, objet && deLaFiche(objet), cat)
+    .reduce((n, r) => r.passive.reduce((m, op) => m + (op.op === 'weaponDamageMod' && !op.envers ? op.flat ?? 0 : 0), n), 0);
+  return aPlat ? { ...damage, flat: damage.flat - aPlat } : damage;
+}
+
 /** LDB 85 l.9, l.31 ; ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
-export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
+export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), objet: QualityCarrier | undefined = undefined): Weapon {
   if (!profil) return arme;
-  const { damage, range, traitsConferes, ajustements } = profil;
+  const damage = degatsDuProfil(profil, arme, objet, cat);
+  const { range, traitsConferes, ajustements } = profil;
   const w: Weapon = {
     ...arme,
     damage,
@@ -1742,7 +1803,7 @@ function projeterLArmeDeLObjet(
     ...(it.teinte ? { teinte: it.teinte } : {}), apparence: it.apparence, hands: weaponHands(it, ctx, cat), hand, uid,
     mountSide: it.mountSide, resolveChar: warMachineResolveChar(it),
   });
-  return applyEnchants(appliquerProfilDuTrait(arme, profil, cat), it.enchants ?? []);
+  return applyEnchants(appliquerProfilDuTrait(arme, profil, cat, objet), it.enchants ?? []);
 }
 
 /** Objet qu'un slot `main`/`secondaire` d'un set désigne par `uid`, s'il peut y être : présent dans l'inventaire,
@@ -1893,6 +1954,28 @@ export function setCompatibleAvecSangle(
   return maniementAvecSangle({ ...porteur, weapons: armesDuSet(porteur, futur, cat) }, sangle, cat);
 }
 
+/** `w` est-elle le second profil d'une arme de `armes` (`profilsAjoutes`) ? */
+export const estUnProfilAjoute = (w: Weapon, armes: readonly Weapon[]): boolean =>
+  w.derivedFromItem !== undefined && armes.some((a) => a.uid === w.derivedFromItem);
+
+/** Les profils que les Qualités de l'arme tenue `w` lui ajoutent : l'arme lancée, puis le tir sans Dégâts. DPG 34 l.39, l.91 */
+function profilsAjoutes(w: Weapon, cat: Catalogue): Weapon[] {
+  return resolveQualities(w, cat).flatMap(({ id, def, caps }): Weapon[] => {
+    const { armeDeJet, projection } = caps ?? {};
+    const commun = { type: 'distance' as const, reload: 0, derivedFromItem: w.uid, source: { kind: 'qualite' as const, id } };
+    return [
+      ...(armeDeJet ? [{
+        ...w, ...commun, uid: `${w.uid}-${id}-lancee`, label: `${w.label} (${def.key})`, subType: armeDeJet.groupe.id, weaponGroup: undefined, manieAussi: undefined, reach: undefined, range: structuredClone(armeDeJet.portee),
+        qualities: [...w.qualities, ...armeDeJet.qualites.map(qualityInstance)], ...(armeDeJet.revient ? { revientEnMain: true as const } : {}),
+      }] : []),
+      ...(projection ? [{
+        ...commun, uid: `${w.uid}-${id}-tir`, label: `${w.label} (${def.key})`, hands: w.hands, hand: w.hand, damage: { aucun: true as const }, resolveChar: projection.jet, porteeDuBonus: projection.porteeDuBonus,
+        qualities: projection.qualites.map(qualityInstance), onHitEffects: structuredClone(projection.effects),
+      }] : []),
+    ];
+  });
+}
+
 /** Recalcule armes actives, PA des pièces et des mutations, et encombrement depuis leurs sources. #3684, #3693 */
 export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   const items = c.items ?? [];
@@ -1926,6 +2009,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
   // Le SET ACTIF tient-il une arme ? (mesuré ICI : seules les armes issues des slots main/secondaire comptent —
   // les armes naturelles/dérivées/de poste ajoutées plus bas ne « désarment » ni n'« arment » un set.)
   const setHoldsWeapon = tientUneArme(weapons);
+  for (const w of [...weapons]) weapons.push(...profilsAjoutes(w, cat));
 
   // LDB 73 l.19
   for (const i of items) {
@@ -1982,8 +2066,8 @@ export function porteurAvecArmementEffectif(c: Combatant, cat: Catalogue = catal
   const calcul = { ...c, loadouts: c.loadouts?.map((set) => ({ ...set })) };
   recomputeLoadout(calcul, cat);
   const objetsPortes = new Set((c.items ?? []).map((it) => it.uid));
-  const enMain = calcul.weapons.filter((w) => w.uid != null && objetsPortes.has(w.uid));
-  const synthetiques = c.weapons.filter((w) => (w.uid == null || !objetsPortes.has(w.uid)) && !isUnarmed(w));
+  const enMain = calcul.weapons.filter((w) => (w.uid != null && objetsPortes.has(w.uid)) || estUnProfilAjoute(w, calcul.weapons));
+  const synthetiques = c.weapons.filter((w) => (w.uid == null || !objetsPortes.has(w.uid)) && !isUnarmed(w) && !estUnProfilAjoute(w, c.weapons));
   const mainsNues = calcul.weapons.find(isUnarmed);
   return avecLesTraitsDesObjets({
     ...c,
@@ -2248,11 +2332,32 @@ const estFragile = (it: ItemInstance): boolean => !!it.enchants?.some((e) => e.f
 /** 1 Dégât à la pièce d'armure `it` de `c`, à l'Emplacement `loc`, et son fait ; brisée, son mécanisme ne la retient plus.
  *  L'appelant re-dérive. LDB 63 l.19, l.21 ; ADE3 27 l.28 */
 export function userLaPieceA(c: Combatant, it: ItemInstance, loc: HitLocation, cat: Catalogue): FaitDObjet {
+  return faitDObjet(c, { armure: loc }, degatALaPiece(c.items, it, loc, cat));
+}
+
+/** 1 Dégât à la pièce d'armure `it`, portée parmi `items`, à l'Emplacement `loc`. */
+function degatALaPiece(items: readonly ItemInstance[] | undefined, it: ItemInstance, loc: HitLocation, cat: Catalogue): 'usee' | 'brisee' {
   if (estFragile(it)) it.destroyed = true;
   it.usure = { ...it.usure, [loc]: (it.usure?.[loc] ?? 0) + 1 };
-  const tient = armureUtilisableA(it, loc, cat);
+  const tient = armureUtilisableA(pieceEtendue(items, it, cat), loc, cat);
   if (!tient) delete it.mecanismeBloque;
-  return faitDObjet(c, { armure: loc }, tient ? 'usee' : 'brisee');
+  return tient ? 'usee' : 'brisee';
+}
+
+/** 1 Dégât que ni l'Incassable ni une autre parade n'évite, à l'objet `it` porté parmi `items` : une armure à son premier
+ *  Emplacement encore protégé, une arme comme au combat (`degatALArme`), tout autre objet comme une pièce à 1 PA (*maison*).
+ *  L'appelant re-dérive. DPG 33 l.60 ; DPG 34 l.167 */
+export function degatSansRempart(items: readonly ItemInstance[], it: ItemInstance, cat: Catalogue): 'usee' | 'brisee' {
+  if (it.kind === 'melee' || it.kind === 'distance') return degatALArme(it, cat);
+  const locs = it.kind === 'armor' && it.pa ? it.locs ?? [] : [];
+  const loc = locs.find((l) => armureUtilisableA(pieceEtendue(items, it, cat), l, cat));
+  if (loc) {
+    degatALaPiece(items, it, loc, cat);
+    return locs.some((l) => armureUtilisableA(pieceEtendue(items, it, cat), l, cat)) ? 'usee' : 'brisee';
+  }
+  it.damageTaken = (it.damageTaken ?? 0) + 1;
+  if (it.damageTaken > 1) it.destroyed = true;
+  return it.destroyed ? 'brisee' : 'usee';
 }
 
 /** Le premier Dégât du jour de `it` s'ignore-t-il ? L'use alors (`premierDegatDuJour`). ADE II 04 l.349, l.376 */
@@ -2270,10 +2375,10 @@ function endommagerLaPieceA(c: Combatant, it: ItemInstance, loc: HitLocation, ca
   return avantagesDuModele(it, cat)?.usure ? faitDePieceMenacee(c, { ...objetTenu(it), uid: it.uid }, loc) : userLaPieceA(c, it, loc, cat);
 }
 
-/** Brise la pièce d'armure `it` à tous ses Emplacements ; son mécanisme ne la retient plus. L'appelant re-dérive.
+/** Brise la pièce d'armure `it` des `items` de son porteur à tous ses Emplacements ; son mécanisme ne la retient plus. L'appelant re-dérive.
  *  LDB 60 l.50 ; LDB 63 l.21 ; ADE3 27 l.28 */
-export function briserLaPiece(it: ItemInstance, cat: Catalogue): void {
-  it.usure = tableTotale(it.locs ?? [], () => paDeLaPiece(it, cat) + 1);
+export function briserLaPiece(items: Combatant['items'], it: ItemInstance, cat: Catalogue): void {
+  it.usure = tableTotale(it.locs ?? [], () => paDeLaPiece(pieceEtendue(items, it, cat), cat) + 1);
   delete it.mecanismeBloque;
 }
 
@@ -2303,7 +2408,7 @@ export function emplacementDeCape(items: ItemInstance[]): EmplacementPorte {
 }
 
 /** Les PA portés par `items`, ceux que `retenus` garde de chaque pièce à chaque Localisation (`paNette` par défaut).
- *  LDB 63 l.60, l.74 ; #4820 */
+ *  LDB 63 l.60, l.74 ; DPG 34 l.119 ; #4820 */
 export function wornArmourPoints<I extends GabaritDObjet>(
   items: readonly I[],
   retenus: ((it: I, loc: HitLocation) => number) | undefined = undefined,
@@ -2314,7 +2419,8 @@ export function wornArmourPoints<I extends GabaritDObjet>(
   for (const it of items) {
     if (!it.equipped || it.kind !== 'armor' || !it.pa || !it.locs || it.destroyed) continue;
     const couche = couches[armourLayer(it, cat)];
-    for (const l of it.locs) couche[l] = Math.max(couche[l], pa(it, l));
+    const piece = pieceEtendue(items, it, cat);
+    for (const l of it.locs) couche[l] = Math.max(couche[l], pa(piece, l));
   }
   const armour = emptyArmour();
   for (const l of Object.keys(armour) as HitLocation[]) armour[l] = COUCHES_D_ARMURE.reduce((n, c) => n + couches[c][l], 0);
@@ -2341,7 +2447,7 @@ export const paIgnoresParLaTouche = (c: Combatant, loc: HitLocation, arme: Weapo
  * PA portés à `loc` IGNORÉS par cette touche, selon les capacités des qualités de chaque pièce ; une pièce utilisable à
  * `loc` y comble les points faibles des types qu'elle nomme (`combleLesPointsFaibles`). Différence entre les PA dérivés
  * avec et sans les pièces ignorées ; négatif quand le modèle d'une pièce utilisable ajoute des PA à un tir venu de face
- * (`avantagesDuModele`). LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 ; CRB 036 l.19 ; CRB 021 l.676 ; ADE3 25 l.30 ; ADE3 27 l.15
+ * (`avantagesDuModele`). LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 ; CRB 036 l.19 ; CRB 021 l.676 ; ADE3 25 l.30 ; ADE3 27 l.15 ; DPG 34 l.167
  */
 export function ignoredArmourAP(
   c: Combatant,
@@ -2354,12 +2460,12 @@ export function ignoredArmourAP(
   const even = hit.roll % 2 === 0;
   const numero = hit.numeroDeLocalisation === undefined ? reverseRoll(hit.roll) : hit.numeroDeLocalisation;
   const localisationPaire = numero !== null && numero % 2 === 0;
-  const combles = new Set<string>(items.filter((d) => d.equipped && d.kind === 'armor' && d.locs?.includes(loc) && armureUtilisableA(d, loc, cat))
+  const combles = new Set<string>(items.filter((d) => d.equipped && d.kind === 'armor' && d.locs?.includes(loc) && armureUtilisableA(pieceEtendue(items, d, cat), loc, cat))
     .flatMap((d) => resolveQualities(d, cat).flatMap(({ caps }) => caps?.combleLesPointsFaibles ?? [])));
-  const ignored = (it: ItemInstance): boolean => qualitesEnVigueur(c, it, cat).some(({ id, caps }) => !!hit.defautsIgnores?.includes(id) || (!!caps && (
+  const ignored = (it: ItemInstance): boolean => !qualitesEnVigueur(c, it, cat).some(({ caps }) => caps?.paIrreductibles) && qualitesEnVigueur(c, it, cat).some(({ id, caps }) => !!hit.defautsIgnores?.includes(id) || (!!caps && (
     (caps.apIgnoredOnEven && even) || (caps.apIgnoredOnEvenLocation && localisationPaire) || (caps.apIgnoredOnCrit && hit.critical)
     || (caps.apIgnoredOnImpaleCrit && hit.critical && hit.empaleuse && !typesDArmure(it, cat).some((t) => combles.has(t))))));
-  const ajoutes = (it: ItemInstance): number => (hit.tirDeFace && armureUtilisableA(it, loc, cat) ? avantagesDuModele(it, cat)?.paDeFaceAuTir ?? 0 : 0);
+  const ajoutes = (it: ItemInstance): number => (hit.tirDeFace && armureUtilisableA(pieceEtendue(items, it, cat), loc, cat) ? avantagesDuModele(it, cat)?.paDeFaceAuTir ?? 0 : 0);
   if (!items.some((it) => it.equipped && it.kind === 'armor' && it.locs?.includes(loc) && (ignored(it) || ajoutes(it)))) return 0;
   return wornArmourPoints(items, undefined, cat)[loc] - wornArmourPoints(items, (it, l) => (ignored(it) ? 0 : paNette(it, l, cat) + ajoutes(it)), cat)[loc];
 }
@@ -2378,26 +2484,31 @@ function subirLeDommage(c: Combatant, piece: ItemInstance, endommager: () => Fai
   return faitDObjet(c, objetTenu(protecteur), 'brisee');
 }
 
+/** Les pièces portées à `loc` qu'un dommage peut user : toutes, hors les Incassables. LDB 63 l.19 ; DPG 34 l.167 */
+const piecesUsablesA = (c: Combatant, loc: HitLocation, cat: Catalogue): ItemInstance[] =>
+  piecesPorteesA(c, loc, cat).filter((i) => !isUnbreakable(pieceEtendue(c.items, i, cat), cat));
+
 /** Rend le fait de la pièce Bâclée brisée à `loc`. LDB 60 l.50 ; LDB 63 l.21. */
 export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
-  const piece = piecesPorteesA(c, loc, cat).find((i) => hasQuality(i, 'bacle', cat));
+  const piece = piecesUsablesA(c, loc, cat).find((i) => hasQuality(i, 'bacle', cat));
   if (!piece) return null;
-  const fait = subirLeDommage(c, piece, () => { briserLaPiece(piece, cat); return faitDObjet(c, { armure: loc }, 'brisee'); }, cat);
+  const fait = subirLeDommage(c, piece, () => { briserLaPiece(c.items, piece, cat); return faitDObjet(c, { armure: loc }, 'brisee'); }, cat);
   recomputeLoadout(c, cat);
   return fait;
 }
 
-/** LDB 63 l.19, l.21, l.30 · EDO App.2 l.196 */
+/** LDB 63 l.19, l.21, l.30 · EDO App.2 l.196 ; DPG 34 l.167 */
 export function deviatableArmourAt(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return piecesPorteesA(c, loc, cat).length > 0 || armourPhysiqueAt(c, loc, cat) - nonDeviatableMutationAP(c, loc) > 0;
+  return piecesUsablesA(c, loc, cat).length > 0 || armourPhysiqueAt(c, loc, cat) - nonDeviatableMutationAP(c, loc) - wornArmourPoints(c.items ?? [], undefined, cat)[loc] > 0;
 }
 
 /** 1 Dégât à l'armure de `c` à `loc`, à sa pièce la plus protectrice ; `usee` : au 1-5 du dé d'une pièce menacée
  *  (`endommagerLaPieceA`). LDB 63 l.19-21 ; ADE3 27 l.25 */
 export function damageArmour(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus(), usee = false): FaitDObjet | null {
-  const pieces = piecesPorteesA(c, loc, cat);
+  const pieces = piecesUsablesA(c, loc, cat);
   if (pieces.length) {
-    const piece = pieces.sort((a, b) => paNette(b, loc, cat) - paNette(a, loc, cat))[0];
+    const pa = (i: ItemInstance): number => paNette(pieceEtendue(c.items, i, cat), loc, cat);
+    const piece = pieces.sort((a, b) => pa(b) - pa(a))[0];
     const fait = usee ? userLaPieceA(c, piece, loc, cat) : subirLeDommage(c, piece, () => endommagerLaPieceA(c, piece, loc, cat), cat);
     recomputeLoadout(c, cat);
     return fait;
@@ -2411,8 +2522,8 @@ function armureDerivee(c: Combatant): boolean {
   return !!c.loadouts?.length;
 }
 
-function userLArmurePlate(c: Combatant, loc: HitLocation): boolean {
-  if ((c.armour?.[loc] ?? 0) <= 0) return false;
+function userLArmurePlate(c: Combatant, loc: HitLocation, cat: Catalogue): boolean {
+  if ((c.armour?.[loc] ?? 0) <= wornArmourPoints(c.items ?? [], undefined, cat)[loc]) return false;
   c.armour[loc] -= 1;
   return true;
 }
@@ -2425,7 +2536,7 @@ function userLArmureSansPiece(c: Combatant, loc: HitLocation, cat: Catalogue): b
     return true;
   }
   if (userLePADuTrait(c, loc, cat)) return true;
-  if (!derivee) return userLArmurePlate(c, loc);
+  if (!derivee) return userLArmurePlate(c, loc, cat);
   if (!userLePADeMutation(c, loc)) return false;
   recomputeLoadout(c, cat);
   return true;
@@ -2437,8 +2548,8 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
   const faits: FaitDObjet[] = [];
   const locs = LOCALISATIONS_DE_COUP;
   const portees = locs.map((loc) => ({ loc, pieces: piecesPorteesA(c, loc, cat) }));
-  for (const { loc, pieces } of portees) {
-    for (const piece of pieces) faits.push(subirLeDommage(c, piece, () => endommagerLaPieceA(c, piece, loc, cat), cat));
+  for (const { loc } of portees) {
+    for (const piece of piecesUsablesA(c, loc, cat)) faits.push(subirLeDommage(c, piece, () => endommagerLaPieceA(c, piece, loc, cat), cat));
   }
   const pieces = new Set(portees.flatMap((x) => x.pieces));
   const enSet = new Set((c.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));
@@ -2462,7 +2573,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
     else if (derivee && userLePADeMutation(c, loc)) {
       mutationUsee = true;
       faits.push(faitDObjet(c, { armure: loc }, 'usee'));
-    } else if (userLePADuTrait(c, loc, cat) || (!derivee && userLArmurePlate(c, loc))) {
+    } else if (userLePADuTrait(c, loc, cat) || (!derivee && userLArmurePlate(c, loc, cat))) {
       faits.push(faitDObjet(c, { armure: loc }, 'usee'));
     }
   }
@@ -2474,6 +2585,11 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
 function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'epargnee' | 'usee' | 'brisee' {
   if (isUnbreakable(it, cat)) return 'intacte';
   if (ignorerLePremierDegat(it, cat)) return 'epargnee';
+  return degatALArme(it, cat);
+}
+
+/** 1 Dégât à l'arme `it`, qui se brise en dessous d'une arme improvisée. LDB 62 l.135, l.262 */
+function degatALArme(it: ItemInstance, cat: Catalogue): 'usee' | 'brisee' {
   const deja = !!it.destroyed;
   if (estFragile(it) || it.improvised || isImprovised({ ...weaponFromItem(it, undefined, undefined, undefined, cat), damageTaken: it.damageTaken ?? 0 }, cat)) it.destroyed = true;
   it.damageTaken = (it.damageTaken ?? 0) + 1;
@@ -2505,7 +2621,7 @@ export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogu
 export function armureAUser(c: Combatant, visee: Extract<GameOp, { op: 'damageArmour' }>, cat: Catalogue = catalogueDuProcessus(), exemplaire?: string): { loc: HitLocation; piece?: ItemInstance } | undefined {
   for (const piece of c.items ?? []) {
     if (piece.kind !== 'armor' || (exemplaire === undefined || !visee.objet ? !piece.equipped : piece.uid !== exemplaire)) continue;
-    if (visee.objet ? piece.trappingId !== visee.objet.id : matiereDuGroupe(piece.subType, cat) !== 'leather') continue;
+    if ((visee.objet ? piece.trappingId !== visee.objet.id : matiereDuGroupe(piece.subType, cat) !== 'leather') || isUnbreakable(pieceEtendue(c.items, piece, cat), cat)) continue;
     const loc = (piece.locs ?? []).find((l) => armureUtilisableA(piece, l, cat) && paNette(piece, l, cat) > 0);
     if (loc) return { loc, piece };
   }
@@ -2940,6 +3056,7 @@ export function loadedAmmo(
 /** Portée de TIR de l'arme `w` aux mains de `c` (mètres) : sa munition chargée (`loadedAmmo`) et le BF
  *  courant du tireur (paresseux). SOURCE UNIQUE des sites de combat (bandes, gates, IA, rendu). LDB 62. */
 export function porteeDeTir(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon, cat: Catalogue = catalogueDuProcessus()): number | null {
+  if (w.porteeDuBonus) return bonus(effectiveChar(c, w.porteeDuBonus, cat));
   return effectiveWeaponRange(w, loadedAmmo(resolveTrapping, c, w, cat)?.ammoRangeMod, () => bonusDeForce(c, cat));
 }
 

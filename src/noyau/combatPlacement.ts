@@ -37,6 +37,7 @@ import { pruneSeatAssignments } from './monde/seating';
 import { combatantsWithinRadius, moveEnv, occupied, premiereCaseEnAnneaux, corpsEnPlace, placesEnCercles, seChevauchent } from './monde/combatGeometry';
 import { trajetSubi } from './monde/lineOfSight';
 import { jouerLaPriseDeZone } from './combat/triggeredTest';
+import { franchirLesAuras } from './combat/entreeDansLAura';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
@@ -85,7 +86,7 @@ export function displaceSmaller(get: Get, set: SetFn, mover: Combatant): boolean
     if (!free) continue;
     const depart = { ...c.pos };
     placerLeCouple(battle, scene, c, free);
-    applyZoneCrossings(get, set, c, trajetSubi(scene, depart, free));
+    applyZoneCrossings(get, set, c, depart, trajetSubi(scene, depart, free));
     moved = true;
   }
   return moved;
@@ -240,8 +241,10 @@ function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
 /** Traversée de zones persistantes au terme d'un déplacement : chacune prend une fois chaque corps du couple de `mover`, à
  *  l'empreinte de sa monture (`priseDeLaTraversee`, `combatGeomOf`), celles qu'un Test garde après les vortex où il entre
  *  (`toucherQuiEntre`) ; la Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn`
- *  (combat ou groupe) : mort ou inconscient, il reste le référent des formules. LDB 47 ; LDB 48 l.749 ; #211 */
-export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[]): void {
+ *  (combat ou groupe) : mort ou inconscient, il reste le référent des formules. Les auras où ce déplacement fait entrer se
+ *  jouent d'abord (`franchirLesAuras`), depuis la case `depart`. LDB 47 ; LDB 48 l.749 ; DPG 34 l.277 ; #211 */
+export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depart: Pt, path: Pt[]): void {
+  franchirLesAuras(get, set, mover, depart, path);
   const { battle } = get();
   if (!battle) return;
   const couple = corpsDuCouple(battle, mover);

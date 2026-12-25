@@ -12,11 +12,16 @@ import { hasWeaponGroupSkill } from '../../engine/combat';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { exposedCrew, stationOuverte } from '../../engine/shipCritical';
+import { perdreLElanDePoste } from '../../engine/elan';
 import { canTakeAction, isOutOfAction } from '../../engine/conditions';
 import { aRecharger, loadRegister } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
-import { coupsRestants, indiceDeRepetition } from '../../engine/qualities/dispatch';
+import {
+  coupsRestants,
+  indiceDeRepetition,
+  resolveQualities,
+} from '../../engine/qualities/dispatch';
 import { equipeDeLaPiece, serviceDeLaPiece } from '../../engine/warMachineCrew';
 import { auContact, EN_DECA_M, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
 import { espaceDeLaScene } from './espaceDeLaScene';
@@ -30,7 +35,14 @@ import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
-import type { Combatant, ContexteDeTest, ShipPoste, FireArc, Weapon } from '../../engine/types';
+import type {
+  Combatant,
+  ItemInstance,
+  ShipPoste,
+  FireArc,
+  Weapon,
+  ContexteDeTest,
+} from '../../engine/types';
 import { corpsEntraines } from './combatants';
 
 
@@ -395,6 +407,7 @@ export function serveChef(chef: Combatant, poste: ShipPoste, cat: Catalogue = ca
 export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
   const wasChef = poste.crewIds?.[0] === actor.id;
   delete actor.mannedPoste;
+  perdreLElanDePoste(actor, cat);
   poste.crewIds = (poste.crewIds ?? []).filter((id) => id !== actor.id);
   const piece = actor.weapons?.find((w) => w.uid === poste.item.uid);
   if (piece) lacherLArme(actor, piece, cat);
@@ -433,6 +446,17 @@ export function isPosteManned(poste: ShipPoste, combatants: Combatant[]): boolea
   return !!chef && !isOutOfAction(chef) && chef.mannedPoste?.item.uid === poste.item.uid;
 }
 
+/** `c` est-il une pièce inerte que cache à ses ennemis une Qualité `invisibleJusquAuTir`, tant qu'elle n'a pas tiré ?
+ *  DPG 34 l.425 */
+export const pieceInvisible = (c: Combatant, cat: Catalogue): boolean =>
+  !!c.inert && !c.aTire && !!c.postes?.some((p) => resolveQualities(p.item, cat).some((q) => q.data?.passive?.some((op) => op.op === 'invisibleJusquAuTir')));
+
+/** La pièce inerte qui porte le poste `uid` a tiré : elle paraît pour la rencontre (`pieceInvisible`). DPG 34 l.425 */
+export function revelerLaPiece(uid: string, combatants: Combatant[]): void {
+  const piece = posteDeLaBataille(uid, combatants)?.porteur;
+  if (piece?.inert) piece.aTire = true;
+}
+
 /** Le poste d'uid `uid` et le Combattant qui le porte (coque ou emplacement), parmi `combatants` : l'uid d'une pièce
  *  est sa place sur son porteur, unique dans la bataille (`hydratePoste`, #2907). `undefined` hors de la bataille. */
 export function posteDeLaBataille(uid: string, combatants: Combatant[]): { porteur: Combatant; poste: ShipPoste } | undefined {
@@ -454,6 +478,12 @@ export function crewPosteOf(id: string, combatants: Combatant[]): { hull: Combat
     for (const poste of hull.postes ?? []) if ((poste.crewIds ?? []).includes(id)) return { hull, poste };
   }
   return undefined;
+}
+
+/** Les objets dont `c` peut se servir à son Tour : les siens, puis la pièce qu'il sert (`crewPosteOf`). DPG 34 l.431 */
+export function objetsUtilisables(c: Combatant, combatants: Combatant[]): ItemInstance[] {
+  const piece = crewPosteOf(c.id, combatants)?.poste.item;
+  return [...(c.items ?? []), ...(piece ? [piece] : [])];
 }
 
 /** L'arme que recharge `porteur` : `arme` fusionnée avec la munition que la recharge charge (`selectedAmmo`), la pièce

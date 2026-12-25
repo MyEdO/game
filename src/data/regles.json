@@ -4066,6 +4066,94 @@
     ]
   },
   {
+    "id": "affamer-une-place",
+    "type": "regles",
+    "label": "Le siège d’une place",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "attribue-a-allurian-3325-ci",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1953e3f7bc1c529e"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 49,
+      "note": "AA 04 l.318-320"
+    },
+    "maison": "Au tour de campagne, une compagnie qui arrive devant une enceinte gardée campe au lieu d’attaquer ; elle donne l’assaut quand elle le veut. Un camp aussi nombreux que les défenseurs ferme les routes : nul des leurs ne sort sans assaillir, seul un ennemi de l’un des camps entre, et le lieu vit sur vingt-huit jours de vivres, une ration par bouche et par jour. Vides, la garde subit –10 à ses Tests de Puissance ; après deux jours, le chef de la garnison la retient au Test, à –20, autant de jours que son DR, ou elle cède, comme la troupe impayée du livre (ADE II 08 l.56). Des secours, ou une sortie, se battent en rase campagne ; la garde s’y joint si son camp vaut l’assiégeant. Chaque semaine au camp, la maladie prend un homme sur vingt, un sur dix en hiver. La garnison se rend en libre sortie à sept jours de vivres, prisonnière quand ils manquent, au pillage après quatre jours de faim ; des secours en marche valent quatorze jours de plus, un assiégeant qui peut l’emporter d’assaut, sept de moins. Une fois par semaine, une sommation peut l’y presser, chaque DR valant un jour.",
+    "rangees": [
+      {
+        "id": "vivres-epuises",
+        "label": "Vivres épuisés",
+        "valeur": -10,
+        "famille": "jet"
+      },
+      {
+        "id": "garnison-affamee",
+        "label": "Garnison affamée",
+        "valeur": -20,
+        "famille": "jet"
+      }
+    ],
+    "tests": [
+      {
+        "id": "retenir",
+        "label": "Retenir la garnison affamée",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 83,
+          "note": "ADE II 08 l.56"
+        },
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "sommer",
+        "label": "Sommer la place de se rendre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 123,
+          "note": "LDB 09 l.273"
+        },
+        "maison": "Le livre oppose presque toujours l’Intimidation au Calme, sans Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "tenir-bon",
+        "label": "Refuser de se rendre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 123,
+          "note": "LDB 09 l.273"
+        },
+        "maison": "Le livre oppose presque toujours l’Intimidation au Calme, sans Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
     "id": "peser-sur-un-conseil",
     "type": "regles",
     "label": "Peser sur un conseil",
@@ -14385,6 +14473,57 @@
       "book": "core-rulebook-5e",
       "page": 196,
       "note": "CRB 048 l.33-37"
+    }
+  },
+  {
+    "id": "runes-naines-regles",
+    "type": "regles",
+    "label": "Règles des runes naines",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "33",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rule-of-three",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "76b4ed17cb9da8ba"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rule-of-form",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "6a70c2f13c592af8"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rule-of-pride",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "rule-of-jealousy",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "3a14b269c27c3cf6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 125,
+      "note": "DPG 33 l.17, l.29-33, l.37, l.43, l.51-60"
+    },
+    "maison": "DPG 33 l.17 fait échouer d’office tout Test d’une quatrième rune, sauf le graveur d’un talent « once-in-a-generation » qu’aucune règle ne dit : la quatrième se refuse avant l’Activité.",
+    "runesNaines": {
+      "parObjet": 3,
+      "majeuresParObjet": 1,
+      "voisinageMeters": 100,
+      "defauts": {
+        "id": "defauts-runiques"
+      }
     }
   },
   {

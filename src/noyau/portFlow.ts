@@ -23,7 +23,7 @@ import { ouvrirEtal, ouvrirLeLot, rangerLEtal, type ContextesDeLot, type EtatDeL
 import { accosteEnToutLieu, commerceDuLieu, lieuDuGroupe, placeById, portDuLieu, visiblePlaces, type MapPlace } from './worldMap';
 import { materielDeBord } from '../engine/feuDeCoque';
 import { fixerLUsureDuMateriel } from './incendieDeCoque';
-import { regarnirLArmement } from './monde/coqueDeCampagne';
+import { regarnirLesPieces } from './monde/coqueDeCampagne';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
 import { entreeDeFait, faitDEquipage, type Applique } from '../engine/faits';
@@ -760,15 +760,15 @@ function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): {
 }
 
 /** Le matériel de bord entamé (`materielDeBord`), les pièces d'artillerie perdues et les munitions qui manquent aux coffres
- *  (`regarnirLArmement`), qui se remplacent, au prix du catalogue, `max` unités au plus. EER 014 l.79 ; MDG 12 l.410-424 */
+ *  (`regarnirLesPieces`), qui se remplacent, au prix du catalogue, `max` unités au plus. EER 014 l.79 ; MDG 12 l.410-424 */
 const materielARemplacer = (vessel: CampaignVessel, quantites: QuantitesDeVivres, cat: Catalogue): MaterielARemplacer[] => {
-  const { pieces, munitions } = regarnirLArmement(vessel, quantites, cat);
+  const { perdues, munitions } = regarnirLesPieces(vessel, quantites, cat);
   const objets = (id: Id<'trapping'>, max: number): MaterielARemplacer[] =>
     (max ? [{ categorie: 'trappings', id, max, prix: priceToMoney(entreeDe('trappings', id, cat)?.price ?? null) }] : []);
   return [
     ...materielDeBord({ creatureId: vessel.vehicleId, materielUse: vessel.materielUse }, cat)
       .flatMap(({ objet, usages, total, restants }) => objets(objet, Math.ceil((total - restants) / usages))),
-    ...[...pieces].map(([id, max]): MaterielARemplacer => ({ categorie: 'siegeEngines', id, max, prix: garanti(entreeDe('siegeEngines', id, cat), id, 'pièce de série').price })),
+    ...[...perdues].map(([id, max]): MaterielARemplacer => ({ categorie: 'siegeEngines', id, max, prix: garanti(entreeDe('siegeEngines', id, cat), id, 'pièce de série').price })),
     ...[...munitions].flatMap(([id, max]) => objets(id, max)),
   ];
 };
@@ -828,7 +828,7 @@ function remplacerLeMateriel(get: Get, set: Set, quantites: QuantitesDeVivres): 
   fixerLUsureDuMateriel(get, set, {
     ...(vessel.materielUse ? { materielUse: Object.fromEntries(materielDeBord({ creatureId: vessel.vehicleId, materielUse: vessel.materielUse }, catalogue)
       .map(({ objet, usages, total, restants }) => [objet, Math.max(0, total - restants - (quantites[objet] ?? 0) * usages)])) } : {}),
-    ...(vessel.armement ? { armement: regarnirLArmement(vessel, quantites, catalogue).armement } : {}),
+    ...(vessel.pieces ? { pieces: regarnirLesPieces(vessel, quantites, catalogue).pieces } : {}),
   });
 }
 

@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refKey } from './careerSlots';
 import type { OpPassive } from './ops';
-import { lecteurDeQualites, qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
+import { donsRetenus, lecteurDeQualites, qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
 import {
   passifsDeLaFiche,
   passifsDeLInstance,
@@ -28,9 +28,10 @@ export interface PassifsDObjet {
   ops: readonly OpPassive[];
 }
 
-/** Les ops passives que l'arme garde pour elle (`weaponPassiveOps`) : leur porteur n'en reçoit rien. */
-const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures', 'parerLesTirs']);
-const duPorteur = (op: OpPassive): boolean => !OPS_DE_L_ARME.has(op.op);
+/** Les ops passives que l'arme garde pour elle (`weaponPassiveOps`) : leur porteur n'en reçoit rien, hors ses
+ *  propres PA ajoutés à ses coups (`plusPA`, DPG 34 l.125). */
+const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures', 'parerLesTirs', 'confereDesQualites']);
+const duPorteur = (op: OpPassive): boolean => !OPS_DE_L_ARME.has(op.op) || (op.op === 'weaponDamageMod' && op.plusPA !== undefined);
 
 /** Lit les ops que `retient` garde des fiches d'objet. */
 const lecteurDesFiches = (retient: (op: OpPassive) => boolean) => (c: PorteurDObjets): PassifsDObjet[] =>
@@ -40,20 +41,21 @@ const lecteurDesFiches = (retient: (op: OpPassive) => boolean) => (c: PorteurDOb
     return [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? ops : passifsDeLInstance(ops, { arg: objet.spec }) }];
   });
 
-/** Lit les ops de PORTEUR que `retient` garde des Qualités qui servent un porteur par ses objets (`qualitesQuiServent`),
- *  chaque op d'une Qualité une fois par argument. LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.212, l.216 */
+/** Ce qui fait d'un don `don` de la Qualité `q` le même don qu'un autre : son écriture en donnée, et l'argument de l'instance. */
+export const cleDuDonDeQualite = <D extends object>({ id, instance: { arg } }: ResolvedQuality, don: D): D | string =>
+  (arg === undefined ? don : `${refKey(id, arg)}|${JSON.stringify(don)}`);
+
+/** Lit les ops de PORTEUR que `retient` garde des Qualités qui servent un porteur par ses objets (`qualitesQuiServent`), chaque op
+ *  d'une Qualité une fois par exemplaire de l'objet qui en porte le plus (`donsRetenus`). LDB 60 l.54 ; CRB 084 l.47 ;
+ *  ADE II 04 l.212, l.216 ; DPG 33 l.19 */
 function lecteurDesQualites(retient: (op: OpPassive) => boolean): (c: PorteurDObjets, cat: Catalogue) => PassifsDObjet[] {
   const sert = (op: OpPassive): boolean => duPorteur(op) && retient(op);
   /** L'objet a-t-il une Qualité qui donne une de ces ops à son porteur ? */
   const sertSonPorteur = lecteurDeQualites((q) => [...(q.passive ?? []), ...(q.selonLObjet ?? []).flatMap((c) => c.passive ?? [])].some(sert));
-  const cle = (op: OpPassive, { id, instance: { arg } }: ResolvedQuality) => (arg === undefined ? op : `${refKey(id, arg)}|${JSON.stringify(op)}`);
   return (c, cat) => {
-    const vues = new Set<OpPassive | string>();
-    return (c.items ?? []).filter((objet) => sertSonPorteur(objet, cat)).flatMap((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => {
-      const ops = q.passive.filter((op) => sert(op) && !vues.has(cle(op, q)));
-      ops.forEach((op) => vues.add(cle(op, q)));
-      return ops.length ? [{ objet, src: { kind: 'qualite' as const, id: q.id }, ops }] : [];
-    }));
+    const dons = (c.items ?? []).filter((objet) => sertSonPorteur(objet, cat)).map((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => q.passive.filter(sert).map((op) => ({ objet, q, op }))));
+    return donsRetenus(dons, ({ q, op }) => cleDuDonDeQualite(q, op)).flat()
+      .map(({ objet, q, op }) => ({ objet, src: { kind: 'qualite', id: q.id }, ops: [op] }));
   };
 }
 

@@ -28,6 +28,7 @@ import { t } from '../i18n';
 import { compagnieParId, placeDuHeros } from './compagnies';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { tenantEnPersonne } from './garde';
+import { paysDuLieu } from './paysDuLieu';
 
 export type Affaire = EntreeDuDataset<'affairesDeVille'>;
 export type VilleEnJeu = Jeu & Partial<CatalogueDeLaPartie>;
@@ -57,6 +58,11 @@ export const recettes = (s: VilleEnJeu, g: Gouvernement, impot: NiveauDImpot = '
   const cat = catalogueDu(s);
   return recettesDuJour(g.habitants, { pistoles: regle('impot-par-tete-pistoles', cat), imposes: regle('habitants-imposes-pct', cat), joursParAn: daysPerYear(cat), impot }) * (jours ?? joursParSemaine(cat));
 };
+
+/** Ce que lève en `jours` jours la ville `lieu`, que gouverne `g`, à l'impôt `impot` : ses recettes (`recettes`), à la part des habitants que la guerre
+ *  y a laissés (`paysDuLieu`). PUR. MyEdO/game#7713 */
+export const impotLeve = (s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, impot: NiveauDImpot = 'ordinaire', jours?: number): number =>
+  Math.round((recettes(s, g, impot, jours) * paysDuLieu(s, lieu).habitants) / 100);
 
 /** Les ouvriers qu'emploie aux rues la ville de `habitants` âmes : aucun, si elle les a laissées (`rues`). PUR. MCLB 02 l.2304 */
 export const ouvriersDe = (s: VilleEnJeu, { habitants }: Pick<Gouvernement, 'habitants'>, rues: SoinDesRues = 'tenues'): number =>

@@ -5,13 +5,13 @@
  * refusée (fiche `user-arbitrage-barre-materialisee-et-sans-pages`).
  */
 import type { RaisonDuRefus } from '../engine/journal';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { ACTION_PORTEURS, offreArmee, offreDeId, offresDeLActif, type Offre } from './actionRegistry';
 import {
-  cleEntree, CLE_D_ATTAQUE, CLE_DE_COMPETENCE, CLE_DE_MANOEUVRE, CLE_DE_PARCHEMIN, CLE_DE_SORT, CLE_D_OBJET, modeleDeParchemin, parcheminDuModele, RANGS_RAPIDES,
+  cleEntree, CLE_D_ATTAQUE, CLE_DE_COMPETENCE, CLE_DE_MANOEUVRE, CLE_DE_PARCHEMIN, CLE_DE_SORT, CLE_D_OBJET, entreesPossedees, materialiserLaBarre, modeleDeParchemin, parcheminDuModele, RANGS_RAPIDES,
 } from './dispositionConsole';
 import type { IconId } from '../data/schemas/icons';
 import type { SelecteurDAction } from '../data/schemas/defs/actions';
@@ -108,12 +108,23 @@ function offresRangees(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatan
 /** La raison qui ferme l'offre `o`, `null` ouverte. */
 const refusDeLOffre = (o: Offre): RaisonDuRefus | null => (o.gate.ok ? null : garanti(o.gate.reason, o.actionId, 'raison du refus de l’offre'));
 
-/** Ce que le joueur peut ranger dans un emplacement de `heros` : chaque modèle ou action que l'actif offre, ouvert ou
- *  fermé à cet instant (`refus`), une fois ; `id` : la clé de son entrée (`cleEntree`). */
+/** Ce que le joueur peut ranger dans un emplacement de `heros`, une fois chacun : en combat, chaque modèle ou action que
+ *  l'actif offre, ouvert ou fermé à cet instant (`refus`) ; hors combat, ce que `heros` possède (`entreesPossedees`) et
+ *  les actions de la barre qui s'offrent à tous, sans refus. `id` : la clé de son entrée (`cleEntree`). MyEdO/game#7779 */
 export interface Garniture { id: string; entree: EntreeBarre; def: ActionDef; label: string; refus: RaisonDuRefus | null }
 export function garnituresDe(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): Garniture[] {
-  return [...offresRangees(etat, heros)].map(([id, { entree, offre }]) => ({ id, entree, def: offre.def, label: nomDeLEntree(etat, heros, offre.def, entree, offre), refus: refusDeLOffre(offre) }));
+  if (etat.battle) return [...offresRangees(etat, heros)].map(([id, { entree, offre }]) => ({ id, entree, def: offre.def, label: nomDeLEntree(etat, heros, offre.def, entree, offre), refus: refusDeLOffre(offre) }));
+  const cat = catalogueDu(etat);
+  const communes = collectionDuCatalogue('actions', cat).filter((a) => a.surface === 'action' && !a.candidates).map((a): EntreeBarre => ({ actionId: a.id, cle: a.id }));
+  return [...entreesPossedees(heros, objetDuNarratif(etat.campaignNarratif, cat)), ...communes].map((entree) => {
+    const def = garanti(offreDeId(entree.actionId, cat), entree.actionId, 'action qui se range');
+    return { id: cleEntree(entree), entree, def, label: nomDeLEntree(etat, heros, def, entree, undefined), refus: null };
+  });
 }
+
+/** `heros` et la barre qu'il aura au combat : hors combat, matérialisée d'avance (`materialiserLaBarre`). */
+export const aSaBarre = (etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): Combatant =>
+  (etat.battle ? heros : materialiserLaBarre(heros, objetDuNarratif(etat.campaignNarratif, catalogueDu(etat))));
 
 /** Le nom de ce que porte l'entrée `e` de l'action `def` pour `heros` : son modèle au catalogue, sinon le candidat de son offre `o`,
  *  sinon l'action. */
@@ -123,24 +134,28 @@ function nomDeLEntree(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant
   return m?.libelle(e.cle.slice(m.prefixe.length), objetDuNarratif(etat.campaignNarratif, cat), cat, heros) ?? o?.candidat ?? def.label;
 }
 
-/** Les emplacements rapides du héros actif `heros`, rang par rang : `null` pour une case libre ou vidée. */
+/** Les emplacements rapides de `heros`, actif du combat ou hors combat (`aSaBarre`), rang par rang : `null` pour une case
+ *  libre ou vidée ; hors combat, sans geste, refusée quand il n'a plus ce qu'elle porte. */
 export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): (EmplacementRapide | null)[] {
   const catalogue = catalogueDu(etat);
-  const offres = offresRangees(etat, heros);
+  const { barre } = aSaBarre(etat, heros);
+  const offres = etat.battle ? offresRangees(etat, heros) : null;
+  const possedees = offres ? null : new Set(entreesPossedees(heros, objetDuNarratif(etat.campaignNarratif, catalogue)).map(cleEntree));
   return RANGS_RAPIDES.map((rang): EmplacementRapide | null => {
-    const e = heros.barre?.rangs[rang];
+    const e = barre?.rangs[rang];
     if (!e) return null;
     const action = offreDeId(e.actionId, catalogue);
     if (!action) return { entree: e, label: e.actionId, sort: null, icon: 'interface/interdit', geste: null, refus: { motif: 'plusEnMain' }, armee: false };
     const m = modeleDeLAction(action);
-    const o = offres.get(cleEntree(e))?.offre;
+    const o = offres?.get(cleEntree(e))?.offre;
+    const ouverte = possedees && (!m?.possede || possedees.has(cleEntree(e)));
     return {
       entree: e,
       label: nomDeLEntree(etat, heros, action, e, o),
       sort: m?.sort?.(e.cle.slice(m.prefixe.length)) ?? null,
       icon: action.icon,
       geste: o?.geste ?? null,
-      refus: o ? refusDeLOffre(o) : m?.possede ? { motif: 'plusEnMain' } : { motif: 'offreAbsente', action: { id: action.id } },
+      refus: ouverte ? null : o ? refusDeLOffre(o) : m?.possede ? { motif: 'plusEnMain' } : { motif: 'offreAbsente', action: { id: action.id } },
       armee: o ? offreArmee(etat, o.def, o.args) : false,
     };
   });

@@ -83,7 +83,7 @@ import {
 import { effetsAgissants, memeSource } from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
-import { eviterLePremier } from './premierEvite';
+import { eviterLePremier, eviteToujours } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
 import type {
   GameOp,
@@ -419,9 +419,12 @@ function poserEtatSansBascule(
 }
 
 /** Les `value` pions de l'État `id` que gagne `c`, un de moins à chaque gain qu'une de ses capacités réduit (`gainReduit`),
- *  sinon au premier d'une période (`premierEvite`), puis multipliés (`gainMultiplie`). CRB 021 l.332, l.624 ; ADE II 04 l.485, l.503 ; RM 48 l.380 */
+ *  sinon au premier d'une période (`premierEvite`), puis multipliés (`gainMultiplie`) ; aucun d'un État
+ *  qu'il évite toujours. CRB 021 l.332, l.624 ; ADE II 04 l.485, l.503 ; DPG 34 l.201 ; RM 48 l.380 */
 function pionsDuGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
-  if (value <= 0 || pose.derivedFrom) return value;
+  if (value <= 0) return value;
+  if (eviteToujours(c, { quoi: 'etat', id }, cat)) return 0;
+  if (pose.derivedFrom) return value;
   const reduit = featuresOf(c, cat).some(({ def }) => def.gainReduit?.etats.some((r) => r === id)) || eviterLePremier(c, { quoi: 'etat', id }, cat);
   const facteur = opsDuPorteur(c, 'gainMultiplie', cat).reduce((n, o) => (o.etat.id === id ? n * o.facteur : n), 1);
   return (reduit ? value - 1 : value) * facteur;
@@ -1348,7 +1351,7 @@ function dansSonTerrain(op: PassiveMod['op'], milieux: () => readonly string[], 
  *  les auras de Trait (`lignesDAura`). CRB 071 l.507 ; CRB 074 l.39 ; CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ;
  *  CRB 115 l.11, l.96, l.292 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () => readonly string[] = () => []): LigneDeDR[] {
-  const passifs = [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? []).filter((m) => !estAuraDeTrait(m))].flatMap((m) => {
+  const passifs = [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? []).filter((m) => !m.kind && !estAuraDeTrait(m))].flatMap((m) => {
     if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || !etatScopeApplies(m.op, ctx, cat) || !dansSonTerrain(m.op, milieux, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
@@ -1364,7 +1367,7 @@ const estAuraDeTrait = (m: PassiveMod): boolean => m.src?.category === 'traits';
  *  LDB 85 l.262 ; CRB 115 l.96 */
 function lignesDAura(c: Combatant, unite: 'dr' | undefined, ctx: EtatTestCtx, cat: Catalogue): Extract<ModLine, { value: number }>[] {
   return retenirParPool((c.passifsProjetes ?? []).flatMap((m) =>
-    (m.op.op === 'testMod' && m.op.unite === unite && m.op.characteristic == null && (!unite || estAuraDeTrait(m)) && (!m.op.movementOnly || impliqueDeplacement(ctx, cat)) && etatScopeApplies(m.op, ctx, cat)
+    (!m.kind && m.op.op === 'testMod' && m.op.unite === unite && m.op.characteristic == null && (!unite || estAuraDeTrait(m)) && (!m.op.movementOnly || impliqueDeplacement(ctx, cat)) && etatScopeApplies(m.op, ctx, cat)
       ? [{ label: srcLabel(m.src, t('cond.natureAura'), cat), value: m.op.amount, famille: 'jet' as const, ref: m.src, pool: 'aura' }] : [])))
     .map(({ pool: _pool, ...ligne }) => ligne);
 }

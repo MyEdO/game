@@ -37,6 +37,7 @@ import { isProfane } from '../../engine/corruption';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { VapeursPercees } from '../../engine/vapeurs';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
@@ -63,6 +64,8 @@ export interface BattleZone {
   /** Zone PERMANENTE (piège/hasard authoré dans la scène) : ignore le TTL — ne se dissipe jamais. */
   permanent?: boolean;
   blocksLoS?: boolean;
+  /** Une vapeur, qu'un regard peut percer (`vapeursPercees`) ; magique si un Sort l'a posée. MDG 06 l.259 ; DPG 34 l.183 */
+  vapeur?: boolean;
   /** `onCross` : ops appliquées à la traversée ; `perRound` : Flow joué sur chaque occupant à chaque fin de Round
    *  (cf. `op:'zone'`). VDM 10 l.278 */
   onCross?: GameOp[];
@@ -286,9 +289,14 @@ export const voilesDe = (scene: Scene, parts: readonly PartDeZone[], cat: Catalo
   return { cordes: cordesDeLaPart(t), bas, haut: bas + METRES_PER_LEVEL };
 });
 
-/** Cases bloquant la Ligne de Vue (toutes zones opaques confondues), chacune à l'altitude de sa zone. LDB 85 l.437 */
-export const losBlockingTiles = (zones: BattleZone[] | undefined): PartDeZone[] =>
-  (zones ?? []).filter((z) => z.blocksLoS).flatMap(({ tiles, altitude }) => (altitude ? tiles.map((t) => ({ ...t, altitude })) : tiles));
+/** Le regard qui perce les vapeurs `percees` voit-il au travers de la zone `z` ? MDG 06 l.259 ; DPG 34 l.183 */
+const percee = (z: BattleZone, percees: VapeursPercees | null): boolean =>
+  !!z.vapeur && (percees === 'toutes' || (percees === 'naturelles' && z.source?.kind !== 'sort'));
+
+/** Ce qui bloque la Ligne de Vue (toutes zones opaques confondues) d'un regard qui perce les vapeurs `percees`, chaque case à
+ *  l'altitude de sa zone. LDB 85 l.437 */
+export const losBlockingTiles = (zones: BattleZone[] | undefined, percees: VapeursPercees | null): PartDeZone[] =>
+  (zones ?? []).filter((z) => z.blocksLoS && !percee(z, percees)).flatMap(({ tiles, altitude }) => (altitude ? tiles.map((t) => ({ ...t, altitude })) : tiles));
 
 /** Disque de Chebyshev de `radiusTiles` cases (`porteeEnCases` d'un rayon en mètres). `z` propagé
  *  sur chaque case (défaut absent/0, byte-identique sans lui) — un disque posé à l'étage `z` ne

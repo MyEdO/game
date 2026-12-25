@@ -73,12 +73,12 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
 
   it('candidats : lanceur du camp opposé, ciblé ou point vu à ≤ FM mètres ; un seul essai par Round', () => {
     const { H, E } = setup();
-    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, voileDuLieu(banc.getState()), H, E, banc.getState().catalogue).map((c) => c.id)).toContain(E.id);
+    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, (c) => voileDuLieu(banc.getState(), c), H, E, banc.getState().catalogue).map((c) => c.id)).toContain(E.id);
     E.dispelledThisRound = true; // essai consommé
-    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, voileDuLieu(banc.getState()), H, E, banc.getState().catalogue)).toHaveLength(0);
+    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, (c) => voileDuLieu(banc.getState(), c), H, E, banc.getState().catalogue)).toHaveLength(0);
     E.dispelledThisRound = undefined;
     E.skills = []; // plus lanceuse (ni Compétence ni Trait)
-    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, voileDuLieu(banc.getState()), H, E, banc.getState().catalogue)).toHaveLength(0);
+    expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, (c) => voileDuLieu(banc.getState(), c), H, E, banc.getState().catalogue)).toHaveLength(0);
   });
 
   it('IA : l’ennemie contre le Sort du héros au « Valider » de son incantation, un essai par Round', () => {

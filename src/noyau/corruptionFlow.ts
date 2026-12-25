@@ -78,6 +78,7 @@ import { jouerLeGainDeCorruption } from './triggeredEffects';
 import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
 import { tenuParUnHumain } from './sieges';
+import { inversionsPassives } from '../engine/reverseToken';
 import { gardeDeDeuxJets, monoStep, plusHaut, tableStep, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
 import { rollSansPilote } from './testSansFenetre';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
@@ -89,7 +90,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
-import { perdreUnPointDeResilience, valeurDeLaReserve } from '../engine/talentEffects';
+import { perdreUnPointDeResilience, valeurDeLaReserve, varierLaReserve } from '../engine/talentEffects';
 import { campDuJet, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 
 /** Le Test d'EXPOSITION de nature `nature` : la fiche `influences-corruptrices` (LDB 19 l.29), à la Difficulté
@@ -208,7 +209,7 @@ function ouvrirLExposition(get: Get, set: Set, cible: Combatant, due: Exposition
   return rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
     { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
     ...denouementDExposition(get, set, cible, corruptionGain(due.niveau, tst.success, tst.sl, cat, due.surEchec), suiteDe(due), due.mutation),
-  ]);
+  ], { menace: 'corruption' });
 }
 
 /** Ceux qu'une Exposition de `c` expose aussi, vivants et qui reçoivent la Corruption : le propriétaire de la bête liée
@@ -306,6 +307,15 @@ export function corrompreParLaChance(get: Get, set: Set, hero: Combatant, depens
   journaliser(get, set, gainCorruption(get, set, hero, -depense.valeur), 'information', { actorId: hero.id });
 }
 
+/** `points` de Chance de `actor` dépensés par le geste `commettre`, qui reçoit la dépense à jouer s'il est commis ; leur
+ *  fait se journalise sur le canal du moment. LDB 17 l.23-25 */
+export function depenserLaChance(actor: Combatant, get: Get, set: Set, commettre: (depense: () => void) => void, points = 1): void {
+  let fait: FaitDeReserve | null = null;
+  commettre(() => { fait = varierLaReserve(actor, 'fortune', -points); });
+  if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
+  corrompreParLaChance(get, set, actor, fait);
+}
+
 /**
  * Ajoute `n` Points de Corruption à `hero`, applique seuil → mutation → limites ; `suite`, ce que la source du gain dit de la
  * mutation, voyage jusqu'à elle.
@@ -349,7 +359,7 @@ function recevoirLaCorruption(get: Get, set: Set, hero: Combatant, n: number, su
   lines.push(...rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
     { sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success },
     ...(tst.success ? [] : applyMutation(get, set, hero, suite, undefined, mutation)),
-  ]));
+  ], { menace: 'mutation' }));
   return sortie;
 }
 
@@ -470,9 +480,13 @@ export function mutationTableStep(
   return tableStep(mutationTableSpec(kind, porteurId, tableId, mutation, cat, meta));
 }
 
-/** L'étape à table de la mutation du héros, par `etapeDeMutation`. */
+/** L'étape à table de la mutation du héros, par `etapeDeMutation` ; celui qui inverse ses Tests contre la mutation choisit entre
+ *  le jet et ses chiffres inversés. DPG 34 l.337 */
 function mutationTableDuHeros(get: Get, hero: Combatant, tableId: string, ctx: PendingMutationStep): BuiltCascadeStep | undefined {
-  return etapeDeMutation(get, hero, mutationTableSpec('mutationTable', hero.id, tableId, ctx, get().catalogue));
+  const { catalogue: cat } = get();
+  const etape = mutationTableSpec('mutationTable', hero.id, tableId, ctx, cat);
+  return !lanceDeuxFois(hero, 'mutation', cat) && inversionsPassives(hero, { menace: 'mutation' }, cat).length
+    ? gardeDeDeuxJets(get, etape, hero.id, { inverse: true }) : etapeDeMutation(get, hero, etape);
 }
 
 /** L'étape à table de la Cible n° `ctx.cibles.length` que tire la mutation atteinte (`ctx.ligne`). EDOC 12 l.217, l.234 */

@@ -111,6 +111,8 @@ export type RuleId =
   | 'lieu-de-l-entretien-du-navire'
   /** ADE II 08 l.55-56 */
   | 'cout-de-la-guerre'
+  /** AA 04 l.318-320 ; ADE II 08 l.56 */
+  | 'affamer-une-place'
   /** VDM 12 l.23 ; CRB 099 l.9 */
   | 'objet-d-un-autre-domaine'
   /** DSLF 060 l.49-51 */
@@ -175,6 +177,7 @@ export const RANGEES_DE_REGLE = {
   'allure-forcee-attelage': ['par-km'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
   'cout-de-la-guerre': ['demi-solde', 'solde-impayee'],
+  'affamer-une-place': ['vivres-epuises', 'garnison-affamee'],
   'repousser-les-vents': ['tenue-inappropriee'],
   'objet-d-un-autre-domaine': ['domaine-non-pratique'],
   'bras-de-fer-en-ville': ['plus-nombreux', 'deux-fois-plus-nombreux'],
@@ -227,6 +230,7 @@ export const TESTS_DE_REGLE = {
   'temps-de-voyage': ['marche-forcee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
   'cout-de-la-guerre': ['retenir'],
+  'affamer-une-place': ['retenir', 'sommer', 'tenir-bon'],
   'peser-sur-un-conseil': ['charme', 'intimidation', 'subornation', 'mensonge'],
   'parler-en-public': ['conseil'],
   'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],

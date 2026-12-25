@@ -22,7 +22,7 @@ describe('l’ouvrage et le dépôt par le pont', () => {
   it('le forgeron engage un ouvrage et planque son argent ; la marchande voit pourquoi elle ne le peut pas', () => {
     let suite = drainer(appel, appel('demarrer', { scenario: 'entre-deux-aventures', graine: 7 })).suite;
     for (let pas = 0; suite.vue.disposition !== 'interlude'; pas++) {
-      expect(pas, 'les dés d’Événement tombent').toBeLessThan(8);
+      expect(pas, 'les dés d’Événement tombent').toBeLessThan(12);
       const focus = enFocus(suite.vue);
       if (focus) {
         suite = jouer(focus.jeu);

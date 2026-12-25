@@ -233,5 +233,13 @@
     "to Body": " au corps",
     "to Arms and Body": " aux bras et au corps",
     "and +1 SL when Opposing an attack with Dodge or Melee": ", et +1 DR pour s’opposer à une attaque en Esquive ou au Corps à corps"
+  },
+  "competences": {
+    "Melee": "Corps à corps",
+    "Perception": "Perception",
+    "Track": "Pistage"
+  },
+  "difficultes": {
+    "Difficult": "Complexe"
   }
 }

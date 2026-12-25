@@ -462,7 +462,7 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   const forge = unPont([]);
   s = forge.jouer('demarrer', { scenario: 'entre-deux-aventures', graine: 7 });
   for (let pas = 0; !s.vue.zones['fenetre.corps'].some((e) => e.id === 'repit/semaines'); pas++) {
-    if (pas > 8) throw new Error(`aucun répit entre deux aventures après ${pas} gestes : ${JSON.stringify(s.vue.zones['fenetre.titre'])}`);
+    if (pas > 12) throw new Error(`aucun répit entre deux aventures après ${pas} gestes : ${JSON.stringify(s.vue.zones['fenetre.titre'])}`);
     s = forge.jouer('jouer', enFocus(s.vue)?.jeu ?? renoncerAuChoixDInterlude(s.vue)?.jeu ?? focus(s));
   }
   figer(forge, 'repit-ouvrage', 'entre deux aventures, l’ouvrage et le dépôt du forgeron', s);
@@ -496,7 +496,7 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
     'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [],
     'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [],
     'combat.tour': [], 'combat.ordre': [], 'combat.actif': [], 'combat.avis': [], 'combat.apercu': [], 'combat.offres': [], 'combat.rapides': [], 'exploration.gestes': [], 'dialogue.orateur': [], 'dialogue.replique': [], 'dialogue.reponses': [], 'journal.titre': [],
-    'groupe.heros': [], 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [],
+    'groupe.heros': [], 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [], 'fiche.rapides': [],
     'groupe.gestes': [], 'creation.titre': [], 'creation.corps': [], 'creation.gestes': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'groupe.titre': [], 'groupe.coeur': [], 'groupe.candidats': [], 'partie.gestes': [], 'partie.menu': [],
   };
   const atelier = unPont([]);

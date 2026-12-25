@@ -5216,7 +5216,7 @@
           {
             "op": "incomingSpellDRMod",
             "amount": -3,
-            "auTest": true
+            "auTest": "plusForte"
           }
         ],
         "incompatible": [
@@ -12356,7 +12356,8 @@
     },
     "aura": {
       "rangeMeters": 10,
-      "affects": "chacun",
+      "affects": "tous",
+      "porteurCompris": true,
       "passive": [
         {
           "op": "castingNumberMod",

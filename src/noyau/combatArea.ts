@@ -243,7 +243,7 @@ export function resolveWeaponArea(
       // Les Indice plus proches VISIBLES du tireur ; sur une cible, l'arme porte déjà sa bande (`armeALaBandeDuTir`). AA 08 l.93-95 ; MDG 12 l.471-472
       const dmg = band === 'extreme' && !target ? hit.damage - indice : hit.damage;
       const depuis = hit.attacker.pos && pointDeVueDe(hit.attacker, hit.attacker.pos);
-      const voit = scene && depuis ? makeLosMemo(scene, voileDuLieu(get()), cat).clear : undefined;
+      const voit = scene && depuis ? makeLosMemo(scene, voileDuLieu(get(), hit.attacker), cat).clear : undefined;
       const visibles = targetsFor(tz)(hit, cat).filter((c) => !voit || !scene || !depuis || cibleDegagee(scene, depuis, c, voit, cat));
       for (const sec of visibles.slice(0, indice))
         lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id));

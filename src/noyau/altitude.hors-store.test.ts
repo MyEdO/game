@@ -255,7 +255,7 @@ describe('les aires et l’altitude', () => {
     lancer(90);
     const souffle = entreeDe('maneuvers', 'souffle', cat())!;
     const def = { ...souffle, ciblage: 'zone', range: { plus: 40 }, blast: { plus: 4 } } as never;
-    const vises = () => ciblesDeManoeuvre(g().scene, g().battle!, voileDuLieu(g()), { ...lu(g().party[0].id), pos: { x: 8, y: 5 } }, def, lu('p'), cat());
+    const vises = () => ciblesDeManoeuvre(g().scene, g().battle!, voileDuLieu(g(), lu(g().party[0].id)), { ...lu(g().party[0].id), pos: { x: 8, y: 5 } }, def, lu('p'), cat());
     expect([vises().center?.id, vises().affected.map((c) => c.id)]).toEqual(['s', ['s']]);
     poserLAltitude(tous(), lu('ballon'), 0);
     expect(vises().center?.id).toBe('p');
@@ -500,7 +500,7 @@ describe('une zone qui dure garde l’altitude de sa pose', () => {
     expect(g().battle!.zones).toHaveLength(1);
   };
   const finDuRound = () => runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: g().battle!, sink: () => {} });
-  const traverser = (id: string) => () => applyZoneCrossings(banc.getState, banc.setState, lu(id), [{ x: 20, y: 5 }, { x: 7, y: 6 }]);
+  const traverser = (id: string) => () => applyZoneCrossings(banc.getState, banc.setState, lu(id), lu(id).pos!, [{ x: 20, y: 5 }, { x: 7, y: 6 }]);
 
   it('posée au sol sous l’appareil, elle épargne le bord, à la traversée comme en fin de Round', () => {
     poser({ x: 7, y: 5 });
@@ -588,7 +588,7 @@ describe('la fumée a l’altitude de sa pose (LDB 85 l.437 ; maison #7421)', ()
   const vue = (libre: boolean, fumee: number, de: number, a: number, x = 6) => {
     const scene = { ...g().scene!, ...(libre ? { deplacement: 'libre' as const } : {}) };
     const tiles = libre ? [{ x: 10, y: 5, forme: { kind: 'disque' as const, rayon: 1.5 } }] : [9, 10, 11].map((c) => ({ x: c, y: 5 }));
-    const voile = voileDuLieu({ ...g(), battle: { ...g().battle!, zones: [{ label: fixtureText('Fumée'), tiles, rounds: 3, blocksLoS: true, ...(fumee ? { altitude: fumee } : {}) }] } });
+    const voile = voileDuLieu({ ...g(), battle: { ...g().battle!, zones: [{ label: fixtureText('Fumée'), tiles, rounds: 3, blocksLoS: true, ...(fumee ? { altitude: fumee } : {}) }] } }, null);
     const [oeil, vise] = [{ x, y: 5, altitude: de }, { x: 14, y: 5, altitude: a }];
     return [losClear(scene, oeil, vise, voile, cat()), losClear(scene, vise, oeil, voile, cat())];
   };
@@ -671,7 +671,7 @@ describe('la fumée a l’altitude de sa pose (LDB 85 l.437 ; maison #7421)', ()
     const souffle = { ...souffleDuType(entreeDe('maneuvers', 'souffle', cat())!, 'fumee', undefined, cat()), roundsDeFumee: 2 };
     resolveManeuver(banc.getState, banc.setState, hero, souffle, 0, null, 0, lu('q'));
     expect(g().battle!.zones!.map((z) => z.altitude)).toEqual([90]);
-    expect(voileDuLieu(g()).fumee.every((t) => t.altitude === 90)).toBe(true);
+    expect(voileDuLieu(g(), null).fumee.every((t) => t.altitude === 90)).toBe(true);
   });
 });
 

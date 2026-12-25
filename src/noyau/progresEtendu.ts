@@ -117,6 +117,15 @@ export function progresDeLEtape(jet: NonNullable<CascadeStep['result']>, avant: 
   return extendedTestStep(avant, { ...jet, isDouble: estJete(jet) && isDoubleRoll(jet.roll) }, cible, getTestPolicy(cat));
 }
 
+/** Progrès d'un ouvrage après les Tests `jets` d'une même séance, agrégés en `jet` : un double ne compte que d'un Test au DR
+ *  retenu. LDB 12 l.170-185 ; CRB 076 l.111-113 ; ADE II 04 l.98 */
+export function progresDeLaSeance(
+  jet: { success: boolean; sl: number }, jets: readonly CascadeStep['result'][], avant: number, cible: number, cat: Catalogue,
+): ReturnType<typeof extendedTestStep> {
+  const isDouble = jets.some((r) => r?.sl === jet.sl && r.roll !== undefined && isDoubleRoll(r.roll));
+  return extendedTestStep(avant, { ...jet, isDouble }, cible, getTestPolicy(cat));
+}
+
 /** Progrès d'une Activité à Test étendu (Artisanat) après son jet, `null` sans cible. Lu par le
  *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; LDB 12 l.170-185 */
 export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
@@ -155,11 +164,12 @@ export function roundsDeFocalisationAttendus(
   if (!recue) return null;
   const ni = garanti(niSansFocalisation(sort, lanceur, ctx.env, cat, ctx.niMods), sort.id, 'NI du Sort focalisé');
   const atSea = !!ctx.sea?.atSea;
+  const auDomaine = auDomaineDuLancement(lanceur, sort, cat);
   // Les cent dés, groupés par ce que le pas en lit.
   const issues = new Map<string, { jet: { success: boolean; sl: number; roll: number }; critique: boolean; poids: number }>();
   for (let roll = 1; roll <= 100; roll++) {
     const adj = withCastTestDRMods(lanceur, 'focalisation', issueModulee(roll, cible, recue, undefined, policy, cat), { ...ctx, spell: sort }, cat);
-    const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auDomaineDuLancement(lanceur, sort, cat), atSea, cat);
+    const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auDomaine, atSea, cat);
     const cle = [adj.success, adj.sl, adj.isDouble, isCritical].join();
     const issue = issues.get(cle) ?? { jet: { success: adj.success, sl: adj.sl, roll }, critique: isCritical, poids: 0 };
     issue.poids += 1 / 100;

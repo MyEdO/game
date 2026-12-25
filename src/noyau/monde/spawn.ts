@@ -40,7 +40,7 @@ import { competencesLuesSous, poolDeSpecs } from '../../data/schemas/catalogue/i
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
-import { postesDeSerie, vehicleCombatant } from '../../engine/vehicle';
+import { postesDeLaCoque, vehicleCombatant } from '../../engine/vehicle';
 import {
   idsDesTraitsGagnes,
   type LivingRef,
@@ -920,7 +920,7 @@ export function spawnEnemy(
   if (sorts.length) c.spells = sorts;
   if (opts?.crewIds) c.crewIds = opts.crewIds;
   const vehicule = 'vehicule' in porteur ? entreeDe('vehicles', porteur.vehicule, cat) : undefined;
-  const pieces = opts?.postes ?? (vehicule && postesDeSerie(vehicule));
+  const pieces = postesDeLaCoque(opts?.postes, vehicule);
   if (pieces) c.postes = hydraterLesPostes(pieces, id, cat); // #222 — réf catalogue → base HYDRATÉE (couture unique)
   if (opts?.upgrades) c.upgrades = opts.upgrades;
   // Blindage (MDG 12 l.234/236) : PA de coque depuis les Traits du TYPE (`ship.traits`) + les Améliorations

@@ -9,7 +9,7 @@ import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catal
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { formatDice } from '../engine/dice';
-import { sertLeMetier } from '../engine/activities';
+import { sertLeMetier } from '../engine/items';
 import type { Applique } from '../engine/faits';
 import { materielDeBord } from '../engine/feuDeCoque';
 import { entreeDeCompte, entreeDeGeste, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';

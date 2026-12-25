@@ -40,12 +40,12 @@ function budgetsDuJoueur(enemy: Combatant, hero: Combatant, budgets: { charge: n
   return budgetsDAllure(scene(), battle, enemy, budgets);
 }
 
-function planFor(heroX: number, over: Partial<Combatant> = {}) {
+function planFor(heroX: number, over: Partial<Combatant> = {}, chargeVersLui = BUDGETS_M4.charge) {
   const enemy = C('ennemi', 'e', 2, over);
   const hero = C('heros', 'h', heroX);
   const input: EnemyTurnInput = { enemy, heroes: [hero], scene: scene(), env: { blocked: new Set([`${heroX},10`]) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
   const action = chooseEnemyAction(input);
-  return { enemy, hero, ...aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, BUDGETS_M4)), action };
+  return { enemy, hero, ...aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, BUDGETS_M4), () => chargeVersLui), action };
 }
 
 describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () => {
@@ -55,7 +55,7 @@ describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () 
     const hero = C('heros', 'h', 25);
     const input: EnemyTurnInput = { enemy, heroes: [hero], scene: scene(), env: { blocked: new Set(['25,10']) }, movement: 2, manoeuvresSurSoiOffertes: [], spells: [] };
     const action = chooseEnemyAction(input);
-    const { plan, allure } = aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, { charge: 4, course: 6 }));
+    const { plan, allure } = aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, { charge: 4, course: 6 }), () => 4);
     expect(allure).toBe('marche');
     expect(plan).toBe(action);
   });
@@ -64,6 +64,10 @@ describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () 
     const { plan, action, allure } = planFor(5);
     expect(plan).toBe(action);
     expect(allure).toBe('marche');
+  });
+
+  it('une cible qui ralentit l’assaut hors de la Charge écourtée se rejoint à la Course, sans Charge (DPG 34 l.325)', () => {
+    expect([planFor(8, {}, 6).allure, planFor(8, {}, 4).allure]).toEqual(['charge', 'course']);
   });
 
   it('cible à 6 cases (M4) : CHARGE à portée de Course — arrive AU CONTACT, sans jet', () => {

@@ -86,6 +86,11 @@ describe('relations — graphe inverse id-based', () => {
     expect(careerRef!.detail).toMatch(/N\d/);
   });
 
+  it('la spécialisation d’un Talent de Carrière → la fiche qu’elle nomme, par rang : une rune, un Domaine ; « toutes » n’en nomme aucune (DPG 20 l.755)', () => {
+    const carrieres = (categorie: string, id: string) => reverseGroups(categorie, id).find((g) => g.category === 'careers')?.referrers.map((r) => [r.id, r.detail]) ?? [];
+    expect([carrieres('qualities', 'rune-de-pierre'), carrieres('qualities', 'rune-de-rancune')]).toEqual([[['forgeron-des-runes', 'N1']], []]);
+    expect(carrieres('domains', 'ombres')).toContainEqual(['umbramancien', 'N2']);
+  });
   it('niveau alternatif : un référent par carrière, à son rang ; l’onglet Progression le montre après le niveau remplacé', () => {
     const { etude, autre, variante, livre } = lignesDeTest();
     const skill = collectionDuCatalogue('skills', cat)[0].id;

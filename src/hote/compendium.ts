@@ -249,7 +249,7 @@ const formulaireDeTexte = (id: string, libelle: string, verbe: string, nom: stri
  *  ouvert, son formulaire tiré du schéma (`formulaireDeLAtelier`, `elementsDuFormulaireTire`), le formulaire de son
  *  identifiant, celui du dé de sa table s'il en porte un, et ses trois boutons, chacun sous les préfixes d'id
  *  `branches` (`dessine`). */
-function atelierDuCompendium(s: SessionDuCompendium, branches?: readonly string[]): (Ligne | Bouton | Choix | Formulaire)[] {
+export function atelierDuCompendium(s: SessionDuCompendium, branches?: readonly string[]): (Ligne | Bouton | Choix | Formulaire)[] {
   const a = s.atelier;
   if (!a) {
     if (s.categorie === null || !isEditableCategory(s.categorie)) return [];

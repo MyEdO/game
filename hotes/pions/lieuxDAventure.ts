@@ -41,12 +41,12 @@ type Lieu<M, V> = Pick<EcranDAventure<M, V>, 'nom' | 'socle' | 'vide'> & {
   carte: string;
   service: { cadre: string } | null;
 } & (
-  | { type: 'hameau'; panorama: Hameau; carnet: () => NonNullable<VuesDuVoyage['hameau']['carnet']> }
+  | { type: 'hameau'; panorama: Hameau; carnet?: () => NonNullable<VuesDuVoyage['hameau']['carnet']> }
   | { type: 'voyage'; fond: FondDuVoyage; carnet: () => NonNullable<VuesDuVoyage['voyage']['carnet']> }
 );
 
 /** Une fiche remplace la scène. Un carton garde le titre et le socle, un service fournit son propre panneau.
- *  Le carnet ne se construit que si le lieu est découvert. MyEdO/game#5236 */
+ *  Le carnet ne se construit que si le lieu est découvert ; le hameau d'avant la partie n'en a pas. MyEdO/game#5236 */
 export function lieuDAventure<M, V>(ecran: (vue: EcranDAventure<M, V>) => string, o: Lieu<M, V>): string {
   const dessins: DessinsDuVoyage = {
     icone: dessinDeLIcone, geste: attributsDAventure,
@@ -55,6 +55,6 @@ export function lieuDAventure<M, V>(ecran: (vue: EcranDAventure<M, V>) => string
   const vue = { nom: o.nom, sous: o.sous, fiche: o.fiche, carte: o.carte, service: o.service?.cadre };
   const couvert = o.fiche || o.carte || o.service;
   return o.type === 'hameau'
-    ? monterLeGabarit('hameau', { ...vue, panorama: panorama(o.panorama), carnet: couvert ? undefined : o.carnet() }, dessins)
+    ? monterLeGabarit('hameau', { ...vue, panorama: panorama(o.panorama), carnet: couvert ? undefined : o.carnet?.() }, dessins)
     : monterLeGabarit('voyage', { ...vue, fond: fondDuVoyage(o.fond), carnet: couvert ? undefined : o.carnet() }, dessins);
 }

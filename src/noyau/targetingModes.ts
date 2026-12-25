@@ -98,6 +98,7 @@ import {
   commitPlacedZone,
   overcastTargetCandidates,
   ciblesDuBalayage,
+  apercuDeLaSeconde,
   ciblesDeLaDoubleFrappe,
   etapeDeProtection,
   castZoneSpell,
@@ -121,7 +122,6 @@ import {
   effectiveSpellOf,
 } from './combatFlow';
 import { voileDuLieu } from './meteoDuLieu';
-import { pointDeVueDe } from './monde/lineOfSight';
 import {
   selectedAttackOption,
   freeAttackTargetOk,
@@ -295,7 +295,7 @@ export function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side
   return piecesQuiTirent(get, ship, side).filter((p) => {
     const chef = p.crewIds?.length ? inBattleId(battle, p.crewIds[0]) : undefined;
     const tireur = chef?.pos && !chef.outOfRencontre && !isOutOfAction(chef, cat) ? chef : ship;
-    return !castTargetSightBlocked(get, pointDeVueDe(tireur, tireur.pos!), target);
+    return !castTargetSightBlocked(get, tireur, target);
   });
 }
 
@@ -466,7 +466,7 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (option.freeManeuverId && !freeAttackTargetOk(s.scene, battle, active, option.freeManeuverId, target, cat)) {
     return { reason: 'cible-gratuite', raison: { motif: 'cibleGratuiteInterdite', qui: nomDe(target), attaque: dataLabel(option.label) } };
   }
-  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s), active, option.def, target, cat);
+  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s, active), active, option.def, target, cat);
   if (horsDAtteinte) {
     return { reason: horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
@@ -610,7 +610,7 @@ function overcastAffordance(get: Get, _active: Combatant, target: Combatant): Ho
   const caster = actorIn(s, pc.casterId);
   const cat = catalogueDu(s);
   const spell = effectiveSpellOf(pc, caster, cat);
-  if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat).some((c) => c.id === target.id)) return { kind: 'none' };
+  if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get, caster), cat).some((c) => c.id === target.id)) return { kind: 'none' };
   return { kind: 'ok', line: 'dashed', title: spell.label, skill: testSkillLabel(incantationArcane(), cat), base: 0, mod: 0, dmg: null };
 }
 
@@ -639,7 +639,7 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
   if (!atk || !off || !ciblesDeLaDoubleFrappe(s).some((c) => c.id === target.id)) return { kind: 'none' };
   // 2ᵉ frappe = une frappe : le réticule porte la valeur et la Difficulté de SON jet — celui de la main
   // SECONDAIRE (`LDB 14 l.181`, pénalité comprise), pas celui de l'arme principale déjà résolue.
-  const p = previewAttack(get, atk, target, undefined, { weaponUid: off.uid });
+  const p = apercuDeLaSeconde(get, atk, target, off);
   return { kind: 'ok', line: 'solid', title: 'Deux armes', skill: attackTestLabel(atk, off, p.kind, catalogueDu(s)), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
 }
 
@@ -904,7 +904,7 @@ const OVERCAST_MODE = {
     const cat = catalogueDu(s);
     const spell = pc && effectiveSpellOf(pc, caster ?? undefined, cat);
     if (!pc || !caster || !spell) return [];
-    return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat);
+    return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get, caster), cat);
   },
   commitCombatant: (get, _set, _active, id) => { get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(get().pendingCast?.extraTargetIds, id)); },
 } satisfies TargetingMode;

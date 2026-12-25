@@ -8,7 +8,7 @@ import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { tickDurations } from '../../engine/conditions';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { damageArmour, emptyArmour, estUneVraieArme, itemFromTrappingById, lacherLArme, recomputeLoadout } from '../../engine/items';
+import { damageArmour, emptyArmour, estUneVraieArme, hydratePoste, itemFromTrappingById, lacherLArme, recomputeLoadout } from '../../engine/items';
 import { applyOps } from '../../engine/ops';
 import { describe, it, expect } from 'vitest';
 import {
@@ -393,11 +393,13 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
   });
 });
 
-it('une pièce, un bord ou une munition inconnus à l’armement du navire refusent la save (MDG 12 l.410-424)', () => {
-  const lue = (plus: object) => {
-    const banc = ouvrirLeBanc({ etat: { vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), armement: [{ engin: { id: 'canon-moyen' }, side: 'tribord', ammo: { 'boulet-et-poudre': 3 }, ...plus }] } as never } });
+it('un engin, une munition ou un nombre inconnus aux pièces du navire refusent la save (MDG 12 l.410-424)', () => {
+  const lue = (trappingId: string, munition: object = {}) => {
+    const vessel = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() };
+    const { item, ammo } = hydratePoste({ engin: { id: 'canon-moyen' }, ammo: { 'boulet-et-poudre': 3 } }, 'navire-1-canon-moyen-0');
+    const banc = ouvrirLeBanc({ etat: { vessel: { ...vessel, pieces: [{ item: { ...item, trappingId }, ammo: ammo!.map((m) => ({ ...m, ...munition })) }] } as never } });
     const save = lireSave(sauverLeBanc(banc), null, banc.getState().catalogue);
-    return typeof save === 'string' ? save : save.data.vessel!.armement!.length;
+    return typeof save === 'string' ? save : save.data.vessel!.pieces!.length;
   };
-  expect([{}, { engin: { id: 'inconnu' } }, { side: 'inconnu' }, { ammo: { inconnu: 1 } }, { ammo: { 'boulet-et-poudre': 0 } }].map(lue)).toEqual([1, ...Array(4).fill('sceneInvalide')]);
+  expect([lue('canon-moyen'), lue('inconnu'), ...[{ trappingId: 'inconnu' }, { qty: 0 }, { qty: 1.5 }].map((m) => lue('canon-moyen', m))]).toEqual([1, ...Array(4).fill('sceneInvalide')]);
 });

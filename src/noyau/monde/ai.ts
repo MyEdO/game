@@ -165,6 +165,8 @@ export interface CastableSpell {
   arrivee?: number;
   /** Le sort admet-il cette cible (`viseSaBete`) ? Absent : toute cible. VDM 02 l.336 */
   vise?: (cible: Combatant) => boolean;
+  /** La rune frappée sur l'objet posé `supportUid` (`runesAPortee`) : sa zone, centrée sur lui, ne touche que `touche`. DPG 34 l.441-453 */
+  pose?: { centre: PoseDeZone['centre']; touche: (c: Combatant) => boolean };
 }
 
 /** Les suites de la touche de `sp` sur `cible`, lues par `spellActionValue`. */
@@ -484,10 +486,12 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
   return Math.max(1, danger) * reachability * fragility;
 }
 
-/** Ceux de `pool` que couvre la ZdE `forme` visée sur le corps `vise` par un lanceur en `origine`, à l'étage et à l'altitude
- *  de ce corps (`occupants`, comme `castCommitZone`). LDB 85 l.437 */
-const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, vise: Combatant, cat: Catalogue): ((pool: readonly Combatant[]) => Combatant[]) => {
-  const centre = { ...vise.pos!, altitude: vise.altitude }, cases = casesDeLaZdE(forme, origine, centre, centre.z, echelleDe(scene));
+/** Le centre d'une ZdE visée sur le corps `c`, à son altitude. LDB 85 l.437 */
+const centreSur = (c: Combatant): PoseDeZone['centre'] => ({ ...c.pos!, ...(c.altitude ? { altitude: c.altitude } : {}) });
+
+/** Ceux de `pool` que couvre la ZdE `forme` visée en `centre` par un lanceur en `origine` (`occupants`, comme `castCommitZone`). */
+const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, centre: PoseDeZone['centre'], cat: Catalogue): ((pool: readonly Combatant[]) => Combatant[]) => {
+  const cases = casesDeLaZdE(forme, origine, centre, centre.z, echelleDe(scene));
   return (pool) => occupants(scene, pool, { centre, cases }, cat, { forme, origine });
 };
 
@@ -507,13 +511,13 @@ function bestAreaCenter(
   range: number | null,
   losAt: (pt: PoseDeZone['centre']) => boolean,
   cat: Catalogue,
-): { center: Pt; covered: number } | null {
-  let best: { center: Pt; covered: number } | null = null;
+): { center: PoseDeZone['centre']; covered: number } | null {
+  let best: { center: PoseDeZone['centre']; covered: number } | null = null;
   for (const h of heroes) {
-    const center = h.pos!;
+    const center = centreSur(h);
     if (range != null && distanceEntre(echelleDe(scene), enemyPos, center) > range) continue;
-    if (!losAt({ ...center, altitude: h.altitude })) continue;
-    const covered = couvertureDeLaZdE(scene, forme, enemyPos, h, cat)(heroes).length;
+    if (!losAt(center)) continue;
+    const covered = couvertureDeLaZdE(scene, forme, enemyPos, center, cat)(heroes).length;
     if (
       !best || covered > best.covered ||
       (covered === best.covered && (center.x < best.center.x || (center.x === best.center.x && center.y < best.center.y)))
@@ -835,14 +839,14 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Peut-il LANCER un sort offensif ce tour ? (mono-cible en portée+LdV, OU ZdE couvrant ≥2 héros.) Gate
   // le bonus de portée préférée et le sous-bloc de REPOSITION (un lanceur kite). Les ZdE offensives comptent
   // ici (le lanceur a de quoi agir → il ne fonce pas bêtement au contact).
-  const canCast = !frenzied && spells.some((sp) => !sp.active && spellIsOffensive(sp.data, input.catalogue) && (
+  const canCast = !frenzied && spells.some((sp) => !sp.active && !sp.pose && spellIsOffensive(sp.data, input.catalogue) && (
     sp.shape === 'single' ? shootableHeroes.some((h) => aPorteeDuSort(sp, h) && sp.landProb(h) > 0)
       : sp.shape === 'self' ? false
         : sp.landProb(null) > 0 && !!bestAreaCenter(scene, pos, shootableHeroes, sp.shape.area, sp.range, losAt, cat)));
   // Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting.
   let castRange: number | null = 0;
   for (const sp of spells) {
-    if (sp.active || sp.shape === 'self' || sp.landProb(null) <= 0 || !spellIsOffensive(sp.data, input.catalogue)) continue;
+    if (sp.active || sp.pose || sp.shape === 'self' || sp.landProb(null) <= 0 || !spellIsOffensive(sp.data, input.catalogue)) continue;
     if (sp.range == null) { castRange = null; break; }
     castRange = Math.max(castRange ?? 0, sp.range);
   }
@@ -1365,12 +1369,12 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         const offensiveZde = spellIsOffensive(sp.data, input.catalogue);
         const allies = [enemy, ...squad].filter((a) => a.pos);
         let best: { center: PoseDeZone['centre']; net: number } | null = null;
-        for (const cand of offensiveZde ? shootableHeroes : allies) {
-          const center = { ...cand.pos!, ...(cand.altitude ? { altitude: cand.altitude } : {}) };
-          if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
-          if (!losAt(center)) continue;
-          const couverts = couvertureDeLaZdE(scene, forme, pos, cand, cat);
-          const adverses = couverts(shootableHeroes), siens = couverts(allies);
+        for (const center of sp.pose ? [sp.pose.centre] : (offensiveZde ? shootableHeroes : allies).map(centreSur)) {
+          if (!sp.pose && sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
+          if (!sp.pose && !losAt(center)) continue;
+          const couverts = couvertureDeLaZdE(scene, forme, pos, center, cat);
+          const touches = (pool: readonly Combatant[]): Combatant[] => couverts(pool).filter((c) => sp.pose?.touche(c) ?? true);
+          const adverses = touches(shootableHeroes), siens = touches(allies);
           const surEux = { ...sansCible, landProb: sp.landProb(null, [...adverses, ...siens]) };
           const net = valeurNetteDeZone(enemy, sp.data, adverses, siens, surEux) - prix(surEux.landProb);
           if (!best || net > best.net) best = { center, net };
