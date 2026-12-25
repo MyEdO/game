@@ -143,7 +143,7 @@ const NOMMES = [
   // `jauges.json › porteur` : qui tient la jauge.
   'navire|personnage|lieu|chef|avisDeChef|relation',
   // `jauges.json › circonstances[].fait` (#7672, #7711) : le constat qu'une jauge de lieu ou de chef lit. EERC 108 l.17 ; AA 04 l.32
-  'corvee|sansCorvee|guetAuComplet|guetDegarni|indemnise|impotHaut|impotBas|ruesLaissees|victoire|defaite|abandonne|sansGages|soldatsAuxTravaux|placeManquee|camaradeReleve|promu|laisseCaptif|rachete|ecoute|malEcoute|present|sansGrief|vaincuEnsemble|combattu|relache|hommesCombattus|lieuPris|aCede|combatCommun|captifsRendus|chefPerdu|cadeau|duRegle|duManque|parjure|rancuneOubliee|amitieRefroidie',
+  'corvee|sansCorvee|guetAuComplet|guetDegarni|indemnise|impotHaut|impotBas|ruesLaissees|pille|victoire|defaite|abandonne|sansGages|soldatsAuxTravaux|placeManquee|camaradeReleve|promu|laisseCaptif|rachete|ecoute|malEcoute|present|sansGrief|vaincuEnsemble|combattu|relache|hommesCombattus|lieuPris|aCede|combatCommun|captifsRendus|chefPerdu|cadeau|duRegle|duManque|parjure|rancuneOubliee|amitieRefroidie',
   // `caractereDeChefSchema` (#7711) : ce qui attache un chef à qui il sert. DSLF 100 l.9-11
   'devoir|ambition|interet|orgueil',
   // `jauges.json › paliers[].conduite` (#7711) : ce que fait un chef à ce palier. AA 04 l.32

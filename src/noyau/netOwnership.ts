@@ -779,7 +779,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
     // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
     ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
-    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, ses captifs et les siens, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
+    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, ses captifs et les siens, la place qu'elle assiège ou défend, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
     // (MyEdO/game#5221).
     ['ordonner', PAR_LA_COMPAGNIE_ARG0],
     ['affecterDesHommes', PAR_LA_COMPAGNIE_ARG0],
@@ -794,6 +794,8 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['traiterAvecLeChef', PAR_LA_COMPAGNIE_ARG0],
     ['proposerUnAccord', PAR_LA_COMPAGNIE_ARG0],
     ['traiterAvecUneFaction', PAR_LA_COMPAGNIE_ARG0],
+    ['sommerLaPlace', PAR_LA_COMPAGNIE_ARG0],
+    ['rendreLaPlace', PAR_LA_COMPAGNIE_ARG0],
     // Un héros au conseil d'une ville : le siège qui le tient. EERC 102 l.17
     ['peserSurUneVoix', PAR_LE_HEROS_ARG1],
     ['parlerAuConseil', PAR_LE_HEROS_ARG1],

@@ -86,6 +86,7 @@ import { TABLES as horloge } from './horloge';
 import { TABLES as siegerEnVille } from './siegerEnVille';
 import { TABLES as chefs } from './chefs';
 import { TABLES as accords } from './accords';
+import { TABLES as siegesDuTour } from './siegesDuTour';
 import { TABLES as sortDesCaptifs } from './sortDesCaptifs';
 import { TABLES as tourDeCampagne } from './tourDeCampagne';
 import { TABLES as interactionsDExploration } from './interactionsDExploration';
@@ -202,6 +203,7 @@ function assembler() {
     siegerEnVille.appliers,
     chefs.appliers,
     accords.appliers,
+    siegesDuTour.appliers,
     sortDesCaptifs.appliers,
     tourDeCampagne.appliers,
     trainDeVie.appliers,
@@ -242,6 +244,7 @@ function assembler() {
     rituelFlow.clotures,
     seaVoyageFlow.clotures,
     sites.clotures,
+    siegesDuTour.clotures,
     sortDesCaptifs.clotures,
     testsDeScene.clotures,
     tourDeCampagne.clotures,

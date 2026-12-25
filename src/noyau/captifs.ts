@@ -18,6 +18,7 @@ import { actorStatus, statutTenu } from '../engine/social';
 import { garanti } from '../lib/garanti';
 import { creditBourse, payerLesGages } from './bourseFlow';
 import { compagnieParId, effectifDeLaCompagnie, estDUnJoueur, hommesDebout, membresDebout } from './compagnies';
+import { estEnferme, lieuAffame } from './etatsDesLieux';
 import { compteLesSiens, factionDuTenant, tenantEnPersonne } from './garde';
 import { ecrireLaVille, gouvernementEnPlace, villeDe } from './villes';
 import { placeById } from './worldMap';
@@ -108,9 +109,11 @@ const nourritureDuJour = (s: EnJeu): number => toBrass(priceToMoney(garanti(entr
 export const vivresParJour = (s: EnJeu, g: Garde, nombre: number): number => (bourseDe(s, g) === null ? 0 : nombre * nourritureDuJour(s));
 
 /** La garde `g` nourrit `nombre` captifs pendant `jours` jours ; faux : elle n'en a pas les moyens. Une compagnie de l'IA dont la faction compte des hommes
- *  à un lieu est ravitaillée par lui, comme sa solde. */
+ *  à un lieu est ravitaillée par lui, comme sa solde ;
+ *  un lieu enfermé les nourrit de ses vivres, tant qu'il en a (`estEnferme`, `lieuAffame`). */
 export function nourrir(get: Get, set: Set, g: Garde, nombre: number, jours: number): boolean {
   const s = get();
+  if (g.gardien === undefined && estEnferme(s, g.lieu)) return !lieuAffame(s, g.lieu);
   const cout = jours * vivresParJour(s, g, nombre);
   const bourse = bourseDe(s, g);
   if (cout === 0 || bourse === null) return true;

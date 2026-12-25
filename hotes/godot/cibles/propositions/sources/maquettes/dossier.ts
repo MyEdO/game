@@ -54,7 +54,7 @@ const dossier = (uid: string, nom: string, o: { infos: Element[]; compteurs: Puc
  *  pressé ; `survol` : l'élément survolé. */
 const etat = (nom: string, d: Entite, pressee?: string, survol?: string): EtatDuKit<'fiche'> => ({
   nom, gabarit: 'fiche', kit: 'fiche', ...(pressee ? { tenue: { pressee } } : {}), ...(survol ? { survol } : {}),
-  zones: { 'fiche.porteur': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.objet': [d], 'fiche.gestes': [], 'fiche.source': [], 'groupe.heros': groupeAuBandeau() },
+  zones: { 'fiche.porteur': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.objet': [d], 'fiche.gestes': [], 'fiche.source': [], 'fiche.rapides': [], 'groupe.heros': groupeAuBandeau() },
 });
 
 /** La Sterne, son volet `ouvert` et ce qu'il montre. */
