@@ -2,6 +2,7 @@
  *  LDB 40 l.25-31 ; MyEdO/game#7680 */
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { chebyshev } from '../../../src/engine/grid';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
 import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { surUnBancHorsTest } from '../../../src/noyau/banc.testkit';
@@ -70,7 +71,7 @@ it('la zone en pose sur une scène à cases, la vue ouvre le champ sur chaque ca
   const { vue } = suiteDe(appel('charger', { charger: 1 }));
   expect([vue.champ, [...new Set(vue.cases.map((c) => c.zone))]]).toEqual(['cliquerLaCase', ['pose']]);
   const occupees = Object.keys(vue.occupants).map((k) => k.split(',').map(Number));
-  const loin = vue.cases.find(({ case: c }) => occupees.every(([x, y]) => Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) > 6))!;
+  const loin = vue.cases.find(({ case: c }) => occupees.every(([x, y]) => chebyshev({ x, y }, c) > 6))!;
   const { suite } = drainer(appel, appel('jouer', { type: vue.champ, args: [loin.case] } as never));
   expect([suite.vue.zones['combat.offres'].flatMap((c) => c.valeurs).some((b) => b.id === 'renoncement-zone'), suite.vue.projection.combat?.actif?.action, suite.vue.cases.filter((c) => c.zone === 'pose')]).toEqual([false, 'prise', []]);
 });
