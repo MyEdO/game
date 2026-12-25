@@ -39,7 +39,7 @@ function habillerLaFaceDesChamps(a: AtelierDeBati, travee: TraveeDeRonde) {
   const { sol, l, r, coupes, gauche, droite, type, centre, angle, faceDesChamps } = travee, s = faceDesChamps!.cote === 'droite' ? 1 : -1;
   const g = Math.max(...coupes.map(gauche)), d = Math.min(...coupes.map(droite)), eperons = eperonsDe(travee);
   const pans = type === 'passage' ? [[g, l - 1.9], [r + 1.9, d]] : [[g, d]];
-  for (const [u, v] of pans) if (v - u > 0.5) for (const [part, haut, avancee] of [[0.31, 0.34, 0.3], [0.7, 0.2, 0.16]]) {
+  for (const [u, v] of pans) if (v - u > 0.5) for (const [part, haut, avancee] of [[0.31, 0.5, 0.36], [0.7, 0.2, 0.16]]) {
     const y = part * sol, n = Math.floor((v - u) / 1.5);
     a.box((u + v) / 2, y, s * (2 + avancee / 2), v - u, haut, avancee, 'stone', chaperon);
     a.box((u + v) / 2, y - haut / 2 - 0.09, s * (2 + avancee / 4), v - u, 0.18, avancee / 2, 'stone', 0x998e7d);
@@ -82,26 +82,35 @@ const PLACE_D_UNE_BRETECHE_M = 3.5;
 /** Les deux tourelles d'une porte de la ville sous leurs flèches, et sa bretèche au-dessus de l'arche. */
 function tetesDeLaPorte(a: AtelierDeBati, travee: TraveeDeRonde, sommet: number) {
   const { l, r, sol } = travee, { rayonM, axeM, teteM, flecheM } = TOURELLE, haut = sol + teteM;
+  const flamme = (x: number, y: number, z: number) => {
+    a.rod([x, y - 0.1, z], [x, y + 0.75, z], 0.05, 0.05, fer, 'iron');
+    a.box(x - 0.25, y + 0.62, z, 0.5, 0.2, 0.03, 'iron', fer);
+  };
   for (const s of [-1, 1]) {
     for (const x of axesDesTourelles(travee)) {
       a.cyl(x, 0, s * axeM, rayonM, haut, 'stone', 0xc2b7a4, rayonM, 12);
-      for (const y of [0.6 * sol, haut - 0.3]) a.cyl(x, y, s * axeM, rayonM + 0.1, 0.3, 'stone', chaperon, rayonM + 0.1, 12);
-      for (const y of [0.68 * sol, 0.8 * sol, sol - 0.4, sol + 1.4]) a.box(x, y, s * (axeM + rayonM * Math.cos(Math.PI / 12)), 0.16, 0.5, 0.04, 'flat', JOUR);
+      a.cyl(x, 0, s * axeM, rayonM + 0.12, 0.6 * sol, 'stone', 0xc2b7a4, rayonM + 0.12, 12);
+      for (const [y, r] of [[0.6 * sol, 0.24], [0.68 * sol, 0.1], [haut - 0.3, 0.1]]) a.cyl(x, y, s * axeM, rayonM + r, 0.3, 'stone', chaperon, rayonM + r, 12);
+      for (const y of [0.82 * sol, sol - 0.4, sol + 1.4]) a.box(x, y, s * (axeM + rayonM * Math.cos(Math.PI / 12)), 0.16, 0.5, 0.04, 'flat', JOUR);
       a.cyl(x, haut, s * axeM, rayonM + 0.35, 0.9, 'roof', TUILE, 0.72 * rayonM, 12);
       a.cyl(x, haut + 0.9, s * axeM, 0.72 * rayonM, flecheM - 0.9, 'roof', TUILE, 0.03, 12);
+      flamme(x, haut + flecheM, s * axeM);
     }
-    const x = (l + r) / 2, demi = Math.min(1.5, 0.28 * (r - l)), bas = sommet + 1.35, egout = sol + 2.3, faite = egout + 1.7, dos = 2, nez = 3.15, milieu = (dos + nez) / 2;
+    const x = (l + r) / 2, demi = Math.min(1.15, 0.28 * (r - l)), bas = sommet + 1.05, egout = sol + 2.3, faite = egout + 2.2, dos = 2, nez = 3.15, milieu = (dos + nez) / 2;
     a.box(x, (bas + egout) / 2, s * milieu, 2 * demi, egout - bas, nez - dos, 'stone', 0xcac0af);
     a.box(x, bas + 0.12, s * milieu, 2 * demi + 0.24, 0.24, nez - dos + 0.24, 'stone', chaperon);
     for (const u of [-0.7, 0, 0.7]) a.box(x + u * demi, bas - 0.35, s * (dos + 0.4), 0.28, 0.7, 0.8, 'stone', pierre);
-    for (const u of [-0.45, 0.45]) a.box(x + u * demi, sol + 0.6, s * nez, 0.2, 1, 0.04, 'flat', JOUR);
+    a.cyl(x, bas + 0.24, s * nez, 0.42, egout - bas - 1.1, 'stone', chaperon, 0.42, 10);
+    a.cyl(x, egout - 0.86, s * nez, 0.54, 1.25, 'roof', TUILE, 0.02, 10);
+    for (const y of [0.3, 0.55, 0.8]) a.box(x, bas + y * (egout - bas - 1.1), s * (nez + 0.42 * Math.cos(Math.PI / 10)), 0.13, 0.36, 0.04, 'flat', JOUR);
     const pan = (mat: string, c: number, pts: PointDeBati[], w: number, h: number) => a.face(mat, c, s > 0 ? pts : pts.reverse(), w / 3, h / 3);
     pan('stone', 0xcac0af, [[x - demi, egout, s * nez], [x + demi, egout, s * nez], [x, faite, s * nez]], 2 * demi, faite - egout);
-    const bord = demi + 0.25, pied = egout - 0.33, avance = nez + 0.3;
+    const bord = demi + 0.55, pied = egout - 1.05, avance = nez + 0.3;
     for (const c of [-1, 1]) {
       const pts: PointDeBati[] = [[x + c * bord, pied, s * dos], [x + c * bord, pied, s * avance], [x, faite, s * avance], [x, faite, s * dos]];
       pan('roof', TUILE, c < 0 ? pts : pts.reverse(), avance - dos, Math.hypot(bord, faite - pied));
     }
+    flamme(x, faite, s * avance);
   }
 }
 

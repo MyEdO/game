@@ -863126,8 +863126,8 @@
            "embleme": {
             "id": "crane-couronne"
            },
-           "couleur": "#27406e",
-           "parti": "#8e2a22",
+           "couleur": "#2d3f66",
+           "parti": "#7f342c",
            "decoupe": "effrangee",
            "tailleDeLEmbleme": 4.692
           }
@@ -863493,8 +863493,8 @@
            "embleme": {
             "id": "crane-couronne"
            },
-           "couleur": "#27406e",
-           "parti": "#8e2a22",
+           "couleur": "#2d3f66",
+           "parti": "#7f342c",
            "decoupe": "effrangee",
            "tailleDeLEmbleme": 4.284
           }
@@ -867978,8 +867978,8 @@
            "embleme": {
             "id": "crane-couronne"
            },
-           "couleur": "#27406e",
-           "parti": "#8e2a22",
+           "couleur": "#2d3f66",
+           "parti": "#7f342c",
            "decoupe": "effrangee",
            "tailleDeLEmbleme": 4.692
           }
@@ -868462,8 +868462,8 @@
            "embleme": {
             "id": "crane-couronne"
            },
-           "couleur": "#27406e",
-           "parti": "#8e2a22",
+           "couleur": "#2d3f66",
+           "parti": "#7f342c",
            "decoupe": "effrangee",
            "tailleDeLEmbleme": 4.692
           }
@@ -874243,8 +874243,8 @@
            "embleme": {
             "id": "crane-couronne"
            },
-           "couleur": "#27406e",
-           "parti": "#8e2a22",
+           "couleur": "#2d3f66",
+           "parti": "#7f342c",
            "decoupe": "effrangee",
            "tailleDeLEmbleme": 5.1
           },
@@ -874257,8 +874257,8 @@
            "embleme": {
             "id": "crane-couronne"
            },
-           "couleur": "#27406e",
-           "parti": "#8e2a22",
+           "couleur": "#2d3f66",
+           "parti": "#7f342c",
            "decoupe": "effrangee",
            "tailleDeLEmbleme": 5.1
           }
@@ -877020,7 +877020,7 @@
        "embleme": {
         "id": "crane-couronne"
        },
-       "couleur": "#27406e",
+       "couleur": "#2d3f66",
        "decoupe": "effrangee",
        "tailleDeLEmbleme": 6.6,
        "cote": 0,
@@ -877029,7 +877029,7 @@
        "z": 0.34,
        "w": 3.6,
        "h": 5.4,
-       "parti": "#8e2a22"
+       "parti": "#7f342c"
       }
      ],
      "cotesAveugles": [
@@ -877234,7 +877234,7 @@
        "embleme": {
         "id": "crane-couronne"
        },
-       "couleur": "#27406e",
+       "couleur": "#2d3f66",
        "decoupe": "effrangee",
        "tailleDeLEmbleme": 6.6,
        "cote": 2,
@@ -877243,7 +877243,7 @@
        "z": 0.34,
        "w": 3.6,
        "h": 5.4,
-       "parti": "#8e2a22"
+       "parti": "#7f342c"
       }
      ],
      "cotesAveugles": [
@@ -879373,7 +879373,7 @@
        "embleme": {
         "id": "crane-couronne"
        },
-       "couleur": "#27406e",
+       "couleur": "#2d3f66",
        "decoupe": "effrangee",
        "tailleDeLEmbleme": 6.6,
        "cote": 2,
@@ -879382,7 +879382,7 @@
        "z": 0.34,
        "w": 3.6,
        "h": 5.4,
-       "parti": "#8e2a22"
+       "parti": "#7f342c"
       }
      ],
      "cotesAveugles": [
@@ -879599,7 +879599,7 @@
        "embleme": {
         "id": "crane-couronne"
        },
-       "couleur": "#27406e",
+       "couleur": "#2d3f66",
        "decoupe": "effrangee",
        "tailleDeLEmbleme": 6.6,
        "cote": 2,
@@ -879608,7 +879608,7 @@
        "z": 0.34,
        "w": 3.6,
        "h": 5.4,
-       "parti": "#8e2a22"
+       "parti": "#7f342c"
       }
      ],
      "cotesAveugles": [
@@ -881821,7 +881821,7 @@
        "embleme": {
         "id": "crane-couronne"
        },
-       "couleur": "#27406e",
+       "couleur": "#2d3f66",
        "decoupe": "effrangee",
        "tailleDeLEmbleme": 6.6,
        "cote": 0,
@@ -881830,7 +881830,7 @@
        "z": 0.34,
        "w": 3.6,
        "h": 5.4,
-       "parti": "#8e2a22"
+       "parti": "#7f342c"
       }
      ],
      "cotesAveugles": [
@@ -882006,7 +882006,7 @@
        "embleme": {
         "id": "crane-couronne"
        },
-       "couleur": "#27406e",
+       "couleur": "#2d3f66",
        "decoupe": "effrangee",
        "tailleDeLEmbleme": 6.6,
        "cote": 0,
@@ -882015,7 +882015,7 @@
        "z": 0.34,
        "w": 3.6,
        "h": 5.4,
-       "parti": "#8e2a22"
+       "parti": "#7f342c"
       }
      ],
      "cotesAveugles": [
