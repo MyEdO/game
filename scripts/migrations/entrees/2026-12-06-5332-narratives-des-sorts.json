@@ -3095,8 +3095,33 @@
                     }
                   },
                   {
-                    "op": "narrative",
-                    "text": "Filet d'Amyntok : Les cibles gagnent +1 État Sonné, qui ne peut être retiré tant que le Sort est actif."
+                    "op": "etatRetenu",
+                    "etat": {
+                      "id": "sonne"
+                    }
+                  },
+                  {
+                    "op": "atExpiry",
+                    "durationRounds": {
+                      "surLaCible": {
+                        "bonusOf": "intelligence"
+                      }
+                    },
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "filet-d-amyntok"
+                            }
+                          }
+                        ]
+                      }
+                    }
                   },
                   {
                     "op": "narrative",
@@ -3133,10 +3158,6 @@
                     "every": 1,
                     "amount": 1
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Lumière aveuglante : Quiconque regarde dans votre direction, à moins qu'il ne possède le Talent Magie des Arcanes (Lumière), reçoit +DR État Aveuglé."
                 }
               ]
             }
@@ -3154,16 +3175,25 @@
         },
         "excludesCaster": true,
         "affects": {
-          "kind": "not",
-          "of": {
-            "kind": "has",
-            "who": "target",
-            "what": "talent",
-            "ref": {
-              "id": "magie-des-arcanes",
-              "spec": "lumiere"
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "magie-des-arcanes",
+                  "spec": "lumiere"
+                }
+              }
+            },
+            {
+              "kind": "regarde",
+              "vers": "caster"
             }
-          }
+          ]
         }
       }
     }
@@ -3217,7 +3247,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "Creuset de Chamon : Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
+                  "text": "Creuset de Chamon : le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
                 }
               ]
             }
@@ -3330,11 +3360,63 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "L'Or des fous : Pour la durée du Sort, tout le métal de l'objet devient de l'or."
+                  "op": "prixFeint",
+                  "facteur": 5
                 }
               ]
             }
+          },
+          {
+            "kind": "choix",
+            "invite": "Quel objet change en or ?",
+            "options": [
+              {
+                "id": "arme",
+                "label": "Une arme",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "poserDesQualites",
+                        "qualites": [
+                          {
+                            "id": "peu-fiable"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "armure",
+                "label": "Une armure",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "poserDesQualites",
+                        "qualites": [
+                          {
+                            "id": "volumineux"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "autre",
+                "label": "Un autre objet"
+              }
+            ]
           }
         ]
       }
@@ -3348,17 +3430,73 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Métal changeant : Vous pouvez plier et tordre l'objet avec un Test de Force Accessible (+20). Si vous voulez effectuer une modification plus complexe, vous pouvez faire un Test de Métier (Forgeron ou similaire) Accessible (+20) à la place."
+            "kind": "choix",
+            "invite": "Que faire de l'objet ?",
+            "options": [
+              {
+                "id": "tordre",
+                "label": "Le plier et le tordre",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "force",
+                    "difficulty": "accessible",
+                    "noSupport": true,
+                    "jeteur": "auteur"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "objetPerdu",
+                          "tirage": "vise"
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
                 }
-              ]
-            }
+              },
+              {
+                "id": "modifier",
+                "label": "Le modifier",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "metier",
+                      "spec": "forgeron"
+                    },
+                    "difficulty": "accessible",
+                    "noSupport": true,
+                    "jeteur": "auteur"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "poserDesQualites",
+                          "auChoix": "atout"
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              }
+            ]
           }
         ]
       }
@@ -3431,8 +3569,17 @@
               "on": "target",
               "ops": [
                 {
+                  "op": "reveler",
+                  "quoi": "mort",
+                  "champs": [
+                    "cause",
+                    "date",
+                    "espece"
+                  ]
+                },
+                {
                   "op": "narrative",
-                  "text": "Dernières paroles : Pour la durée du Sort, vous pouvez communiquer avec elle, bien qu'elle ne puisse rien faire d'autre que parler. Elle n'est pas forcée de vous répondre, mais elle ne ment pas."
+                  "text": "Dernières paroles : (il y a moins d'une journée) vous pouvez communiquer avec elle"
                 }
               ]
             }
@@ -3478,8 +3625,20 @@
                   }
                 },
                 {
-                  "op": "narrative",
-                  "text": "La Faux de Shyish : Les ennemis possédant le Trait de créature Mort-vivant ne reçoivent pas d'Avantage quand ils sont Engagés en combat avec vous."
+                  "op": "aura",
+                  "rangeMeters": 2,
+                  "affects": "engages",
+                  "groupes": [
+                    "mort-vivant"
+                  ],
+                  "passive": [
+                    {
+                      "op": "grantTrait",
+                      "trait": {
+                        "id": "prive-d-avantage"
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -3499,11 +3658,22 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Sanctifier : Les créatures possédant le Trait de créature Mort-vivant ne peuvent ni entrer ni sortir du cercle."
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  },
+                  "barriere": {
+                    "deuxSens": true
+                  }
                 }
               ]
             }
@@ -3549,19 +3719,147 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Destrier d'Ombre : Quand le Destrier d'Ombre est hors de la lumière du soleil, il gagne également les Traits de créature suivants : Éthéré, Infravision, Magique, Insensible à la douleur, Furtif, Foulée, Peur 1 et Protection (9+)."
+                  "op": "summon",
+                  "creature": {
+                    "id": "cheval-de-monte"
+                  },
+                  "count": 1,
+                  "camp": "lanceur"
                 },
                 {
-                  "op": "narrative",
-                  "text": "Destrier d'Ombre : Les cavaliers possédant le Talent Magie des Arcanes (Ombre) le font avec un bonus de +20 aux Tests de Chevaucher. Ceux qui ne possèdent pas le Talent subissent une pénalité de -20 aux Tests de Chevaucher."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Destrier d'Ombre : S'ils sont toujours chevauchés quand le Sort prend fin, ou quand il est dissipé, les cavaliers subissent des Dégâts de Chute (voir page 166)."
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onCastResolved",
+                      "on": "invocation",
+                      "flow": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "tantQue",
+                                  "si": {
+                                    "kind": "not",
+                                    "of": {
+                                      "kind": "astreVisible",
+                                      "astre": {
+                                        "id": "soleil"
+                                      }
+                                    }
+                                  },
+                                  "passive": [
+                                    {
+                                      "op": "grantTrait",
+                                      "trait": {
+                                        "id": "ethere"
+                                      }
+                                    },
+                                    {
+                                      "op": "grantTrait",
+                                      "trait": {
+                                        "id": "infravision"
+                                      }
+                                    },
+                                    {
+                                      "op": "grantTrait",
+                                      "trait": {
+                                        "id": "magique"
+                                      }
+                                    },
+                                    {
+                                      "op": "grantTrait",
+                                      "trait": {
+                                        "id": "insensible-a-la-douleur"
+                                      }
+                                    },
+                                    {
+                                      "op": "grantTrait",
+                                      "trait": {
+                                        "id": "furtif"
+                                      }
+                                    },
+                                    {
+                                      "op": "grantTrait",
+                                      "trait": {
+                                        "id": "foulee"
+                                      }
+                                    },
+                                    {
+                                      "op": "grantTrait",
+                                      "trait": {
+                                        "id": "peur",
+                                        "value": 1
+                                      }
+                                    },
+                                    {
+                                      "op": "grantTrait",
+                                      "trait": {
+                                        "id": "protection",
+                                        "value": 9
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "op": "atExpiry",
+                                  "flow": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "auCavalier",
+                                          "flow": {
+                                            "kind": "effet",
+                                            "effet": {
+                                              "type": "ops",
+                                              "on": "target",
+                                              "ops": [
+                                                {
+                                                  "op": "fall",
+                                                  "hauteur": {
+                                                    "metres": 1
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "destrier-d-ombre"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -3570,24 +3868,11 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "caster",
+              "on": "target",
               "ops": [
                 {
-                  "op": "summon",
-                  "creature": {
-                    "id": "cheval"
-                  },
-                  "count": 1,
-                  "addTraits": [
-                    {
-                      "id": "magique"
-                    },
-                    {
-                      "id": "peur",
-                      "value": 1
-                    }
-                  ],
-                  "camp": "lanceur"
+                  "op": "narrative",
+                  "text": "Destrier d'Ombre : Les cavaliers possédant le Talent Magie des Arcanes (Ombre) le font avec un bonus de +20 aux Tests de Chevaucher. Ceux qui ne possèdent pas le Talent subissent une pénalité de -20 aux Tests de Chevaucher."
                 }
               ]
             }
@@ -3607,11 +3892,92 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Illusion : Vous trompez automatiquement quiconque ne possède pas le Talent Seconde vue. Ceux qui possèdent ce Talent doivent réussir un Test de **Perception Complexe (-10)** pour remarquer l'illusion."
+                  "op": "zone",
+                  "shape": "disc",
+                  "blocksLoS": true,
+                  "qui": {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "relation",
+                        "who": "target",
+                        "is": "adversaire"
+                      },
+                      {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "talent",
+                          "ref": {
+                            "id": "seconde-vue"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "barriere": {}
+                },
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "relation",
+                        "who": "target",
+                        "is": "adversaire"
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "talent",
+                        "ref": {
+                          "id": "seconde-vue"
+                        }
+                      }
+                    ]
+                  },
+                  "barriere": {
+                    "test": {
+                      "skill": {
+                        "id": "perception"
+                      },
+                      "difficulty": "complexe"
+                    }
+                  }
+                },
+                {
+                  "op": "gesteOffert",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "focalisation"
+                      },
+                      "difficulty": "difficile"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "deplacerLaZone"
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
                 }
               ]
             }
@@ -3624,7 +3990,6 @@
           "when": {
             "rule": "magie-vdm-incantation"
           },
-          "desc": "Vous tissez une toile de brins sinueux d'*Ulgu*, masquant la Zone d'Effet d'une image illusoire de votre choix. Vous trompez automatiquement quiconque ne possède pas le Talent *Seconde vue*. Ceux qui possèdent ce Talent doivent réussir un Test d'**Intuition Complexe (−10)** pour remarquer l'illusion. Cela ne leur permet pas de voir à travers le Sort ou de mettre fin à ses effets : ils comprennent simplement qu'il s'agit d'une illusion. Celle-ci est habituellement immobile. Pour votre Action, vous pouvez effectuer un Test de **Focalisation Difficile (−20)**  pour la déplacer au sein de la Zone d'Effet pour ce Round.",
           "source": {
             "book": "vents-de-la-magie",
             "page": 111
@@ -3636,11 +4001,92 @@
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
-                  "on": "target",
+                  "on": "caster",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Illusion : Vous trompez automatiquement quiconque ne possède pas le Talent *Seconde vue*. Ceux qui possèdent ce Talent doivent réussir un Test d'**Intuition Complexe (−10)** pour remarquer l'illusion."
+                      "op": "zone",
+                      "shape": "disc",
+                      "blocksLoS": true,
+                      "qui": {
+                        "kind": "all",
+                        "of": [
+                          {
+                            "kind": "relation",
+                            "who": "target",
+                            "is": "adversaire"
+                          },
+                          {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "talent",
+                              "ref": {
+                                "id": "seconde-vue"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "barriere": {}
+                    },
+                    {
+                      "op": "zone",
+                      "shape": "disc",
+                      "qui": {
+                        "kind": "all",
+                        "of": [
+                          {
+                            "kind": "relation",
+                            "who": "target",
+                            "is": "adversaire"
+                          },
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "talent",
+                            "ref": {
+                              "id": "seconde-vue"
+                            }
+                          }
+                        ]
+                      },
+                      "barriere": {
+                        "test": {
+                          "skill": {
+                            "id": "intuition"
+                          },
+                          "difficulty": "complexe"
+                        }
+                      }
+                    },
+                    {
+                      "op": "gesteOffert",
+                      "flow": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "focalisation"
+                          },
+                          "difficulty": "difficile"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "deplacerLaZone"
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
                     }
                   ]
                 }
@@ -3651,20 +4097,6 @@
         {
           "when": {
             "coeur": "5e"
-          },
-          "descRef": {
-            "book": "core-rulebook-5e",
-            "ch": "071",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "illusion",
-                "secOcc": 1,
-                "b0": 2,
-                "b1": 2,
-                "sum": "d0f166ef775b23dc"
-              }
-            ]
           },
           "source": {
             "book": "core-rulebook-5e",
@@ -3678,11 +4110,66 @@
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
-                  "on": "target",
+                  "on": "caster",
                   "ops": [
                     {
+                      "op": "zone",
+                      "shape": "disc",
+                      "blocksLoS": true,
+                      "qui": {
+                        "kind": "all",
+                        "of": [
+                          {
+                            "kind": "relation",
+                            "who": "target",
+                            "is": "adversaire"
+                          },
+                          {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "talent",
+                              "ref": {
+                                "id": "seconde-vue"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "barriere": {}
+                    },
+                    {
+                      "op": "gesteOffert",
+                      "flow": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "focalisation"
+                          },
+                          "difficulty": "difficile"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "deplacerLaZone"
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    },
+                    {
                       "op": "narrative",
-                      "text": "You automatically fool anyone without the *Second Sight* Talent. Those with that Talent must win an **Opposed Difficult (-1 SL) Intuition** Test against the Casting Test to notice the illusion."
+                      "text": "Those with that Talent must win an **Opposed Difficult (-1 SL) Intuition** Test against the Casting Test to notice the illusion."
                     }
                   ]
                 }
@@ -3721,8 +4208,17 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Jumeau maléfique : Votre apparence trompe quiconque ne possède pas le Talent Seconde vue, bien que certains puissent le remarquer si vos manières sont incorrectes. Ceux possédant ce Talent doivent réussir un Test de Perception Complexe (-10) pour remarquer que vous camouflez votre silhouette."
+                  "op": "inapercu",
+                  "forme": "leurre",
+                  "reperage": {
+                    "skill": {
+                      "id": "perception"
+                    },
+                    "difficulty": "complexe",
+                    "talent": {
+                      "id": "seconde-vue"
+                    }
+                  }
                 }
               ]
             }
@@ -3734,7 +4230,6 @@
           "when": {
             "rule": "magie-vdm-incantation"
           },
-          "desc": "Vous tissez un masque et une cape d'*Ulgu* autour de votre silhouette, adoptant l'apparence d'une autre créature humanoïde avec laquelle vous êtes familier (comme déterminé par le MJ). Votre apparence trompe quiconque ne possède pas le Talent *Seconde vue*, bien que certains puissent la remarquer si votre comportement n'est pas adapté. Ceux possédant ce Talent doivent réussir un Test d'**Intuition Complexe (−10)** pour remarquer le subterfuge. Cela ne leur permet pas de voir à travers le Sort. Pour ce faire, ils doivent le dissiper.",
           "source": {
             "book": "vents-de-la-magie",
             "page": 112
@@ -3749,8 +4244,17 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Jumeau maléfique : Votre apparence trompe quiconque ne possède pas le Talent *Seconde vue*, bien que certains puissent la remarquer si votre comportement n'est pas adapté. Ceux possédant ce Talent doivent réussir un Test d'**Intuition Complexe (−10)** pour remarquer le subterfuge."
+                      "op": "inapercu",
+                      "forme": "leurre",
+                      "reperage": {
+                        "skill": {
+                          "id": "intuition"
+                        },
+                        "difficulty": "complexe",
+                        "talent": {
+                          "id": "seconde-vue"
+                        }
+                      }
                     }
                   ]
                 }
@@ -3761,20 +4265,6 @@
         {
           "when": {
             "coeur": "5e"
-          },
-          "descRef": {
-            "book": "core-rulebook-5e",
-            "ch": "071",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "doppelganger",
-                "secOcc": 1,
-                "b0": 2,
-                "b1": 2,
-                "sum": "d48bf88497a6fb7b"
-              }
-            ]
           },
           "source": {
             "book": "core-rulebook-5e",
@@ -3791,8 +4281,18 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Those with Second Sight must win an **Opposed Difficult (-1 SL) Intuition** Test against the Casting Test to notice the disguise."
+                      "op": "inapercu",
+                      "forme": "leurre",
+                      "reperage": {
+                        "skill": {
+                          "id": "intuition"
+                        },
+                        "difficulty": "complexe",
+                        "contre": "incantation",
+                        "talent": {
+                          "id": "seconde-vue"
+                        }
+                      }
                     }
                   ]
                 }
@@ -3817,12 +4317,45 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Linceul d'Invisibilité : Elle devient alors invisible et ne peut pas être perçue par les sens ordinaires. Le Sort trompe automatiquement quiconque ne possède pas le Talent Seconde vue."
+                  "op": "inapercu",
+                  "forme": "invisible",
+                  "reperage": {
+                    "skill": {
+                      "id": "perception"
+                    },
+                    "difficulty": "intermediaire",
+                    "talent": {
+                      "id": "seconde-vue"
+                    }
+                  }
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onAttackResolved",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "linceul-d-invisibilite"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 },
                 {
                   "op": "narrative",
-                  "text": "Linceul d'Invisibilité : La cible est toujours perceptible par les autres sens, et le Sort prend fin si elle attire l'attention sur elle en faisant des bruits forts ou en attaquant quelqu'un."
+                  "text": "Linceul d'Invisibilité : le Sort prend fin si elle attire l'attention sur elle en faisant des bruits forts"
                 }
               ]
             }
@@ -3880,8 +4413,73 @@
                     "carried": true
                   },
                   {
-                    "op": "narrative",
-                    "text": "Miasme mystifiant : Toute personne atteinte tentant de se déplacer doit réussir un Test de Perception Intermédiaire (+0), ou gagner un État À Terre. Si le Sort est dissipé alors qu'il est encore actif, toute personne affectée par le Sort doit réussir un Test d'Initiative Facile (+40), ou gagner un État Sonné."
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onDeplacement",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "perception"
+                            },
+                            "difficulty": "intermediaire",
+                            "menace": "magie"
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "a-terre"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "atExpiry",
+                    "surDissipation": true,
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "characteristic": "initiative",
+                        "difficulty": "facile",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
                   }
                 ]
               }
@@ -3973,19 +4571,86 @@
     "avant": "af26ee8985d7b81d",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Que ranimer ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Don de Vie : Vous pouvez cibler un lit de rivière asséché, un puit, un champ ou un animal domestique."
+            "id": "champ",
+            "label": "Un champ",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "poserLaTerre",
+                    "etat": "garantie",
+                    "duree": {
+                      "n": 0,
+                      "unite": "saisons"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "animal",
+            "label": "Un animal domestique",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "bete"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "animaux-domestiques"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "cureDisease",
+                      "count": 99
+                    }
+                  ]
                 }
-              ]
+              }
+            }
+          },
+          {
+            "id": "eau",
+            "label": "Une rivière ou un puits",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Don de Vie : Une rivière asséchée recommence à couler. Un puit asséché ou pollué devient potable et frais"
+                  }
+                ]
+              }
             }
           }
         ]
@@ -4102,37 +4767,41 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Sang de la Terre : Pour lancer ce Sort, vous devez être debout et pieds nus, en contact direct avec la terre."
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
               "on": "caster",
               "ops": [
                 {
                   "op": "zone",
                   "shape": "disc",
                   "perRound": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "heal",
-                          "amount": {
-                            "bonusOf": "force-mentale"
-                          }
-                        }
+                    "kind": "si",
+                    "condition": {
+                      "kind": "terrain",
+                      "who": "target",
+                      "est": [
+                        "bois",
+                        "boue",
+                        "herbe",
+                        "route",
+                        "sable",
+                        "sol",
+                        "terre",
+                        "tourbe"
                       ]
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "heal",
+                            "amount": {
+                              "bonusOf": "force-mentale"
+                            }
+                          }
+                        ]
+                      }
                     }
                   }
                 }
@@ -4147,7 +4816,6 @@
           "when": {
             "rule": "magie-vdm-incantation"
           },
-          "desc": "Pour lancer ce Sort, vous devez être en contact direct avec la terre, soit en la touchant, soit en vous tenant debout pieds nus. Pendant la Durée du Sort, toutes les créatures vivantes également en contact direct avec la terre à l'intérieur de la Zone d'Effet guérissent d'un nombre de Blessures égal à votre Bonus de Force Mentale au début de chaque Round.",
           "source": {
             "book": "vents-de-la-magie",
             "page": 89
@@ -4159,41 +4827,79 @@
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Sang de la Terre : Pour lancer ce Sort, vous devez être en contact direct avec la terre, soit en la touchant, soit en vous tenant debout pieds nus."
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "Sang de la Terre : toutes les créatures vivantes également en contact direct avec la terre à l'intérieur de la Zone d'Effet guérissent"
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
                   "on": "caster",
                   "ops": [
                     {
                       "op": "zone",
                       "shape": "disc",
                       "perRound": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
+                        "kind": "si",
+                        "condition": {
+                          "kind": "all",
+                          "of": [
                             {
-                              "op": "heal",
-                              "amount": {
-                                "bonusOf": "force-mentale"
+                              "kind": "terrain",
+                              "who": "target",
+                              "est": [
+                                "bois",
+                                "boue",
+                                "herbe",
+                                "route",
+                                "sable",
+                                "sol",
+                                "terre",
+                                "tourbe"
+                              ]
+                            },
+                            {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "trait",
+                                "ref": {
+                                  "id": "mort-vivant"
+                                }
+                              }
+                            },
+                            {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "trait",
+                                "ref": {
+                                  "id": "demoniaque"
+                                }
+                              }
+                            },
+                            {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "trait",
+                                "ref": {
+                                  "id": "fabrique"
+                                }
                               }
                             }
                           ]
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "heal",
+                                "amount": {
+                                  "bonusOf": "force-mentale"
+                                }
+                              }
+                            ]
+                          }
                         }
                       }
                     }
@@ -4217,16 +4923,25 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "testMod",
-                  "amount": 10,
-                  "characteristic": "sociabilite"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Bonne Volonté : les Psychologies *Animosité* et *Haine* n'ont aucun effet."
+                  "op": "zone",
+                  "shape": "disc",
+                  "passive": [
+                    {
+                      "op": "testMod",
+                      "amount": 10,
+                      "characteristic": "sociabilite"
+                    },
+                    {
+                      "op": "immunitePsy",
+                      "psych": [
+                        "animosite",
+                        "haine"
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -4333,8 +5048,10 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Séparer les branches : Cela vous permet de percevoir les créatures invisibles, les esprits, les démons ainsi que celles indiquées comme étant impossible à repérer."
+                  "op": "percer",
+                  "quoi": [
+                    "invisible"
+                  ]
                 }
               ]
             }
@@ -4348,19 +5065,103 @@
     "avant": "20c0b286324a5532",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Que dégrader ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Dégradation : Vous pouvez cibler aussi bien un puits, qu'un champ ou encore un animal domestique."
+            "id": "champ",
+            "label": "Un champ",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "poserLaTerre",
+                    "etat": "pourrie",
+                    "duree": {
+                      "n": 0,
+                      "unite": "saisons"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "animal",
+            "label": "Un animal domestique",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "bete"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "animaux-domestiques"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "delayed",
+                      "afterDays": {
+                        "sum": [
+                          10,
+                          {
+                            "times": {
+                              "of": {
+                                "sl": true
+                              },
+                              "factor": -1
+                            }
+                          }
+                        ]
+                      },
+                      "ops": [
+                        {
+                          "op": "kill"
+                        }
+                      ]
+                    }
+                  ]
                 }
-              ]
+              }
+            }
+          },
+          {
+            "id": "eau",
+            "label": "Un puits",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Dégradation : L'eau d'un puits devient immédiatement stagnante et saumâtre"
+                  }
+                ]
+              }
             }
           }
         ]
@@ -4378,15 +5179,76 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Horreur obsédante : À moins de posséder le Talent Magie des Arcanes (Sorcellerie), ils subissent 1 État Exténué."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Horreur obsédante : De plus, à moins de réussir un Test de Calme Intermédiaire (+0), ils subissent de nouveau +1 État Exténué ainsi qu'un État Brisé, qui ne disparaitront que lorsqu'ils quitteront le lieu en question."
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "magie-des-arcanes",
+                        "spec": "sorcellerie"
+                      }
+                    }
+                  },
+                  "franchit": "entree",
+                  "onCross": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "calme"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    ]
+                  },
+                  "passiveDesPris": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      }
+                    },
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "brise"
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -4717,11 +5579,159 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Malédiction de douleur paralysante : Tant que le Sort est effectif, vous pouvez, pour votre Action, effectuer un Test de Focalisation en poignardant de nouveau la poupée pour choisir une nouvelle Localisation."
+                  "op": "gesteOffert",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "focalisation"
+                      },
+                      "difficulty": "intermediaire"
+                    },
+                    "reussite": {
+                      "kind": "choix",
+                      "invite": "Quelle nouvelle Localisation poignarder ?",
+                      "options": [
+                        {
+                          "id": "tete",
+                          "label": "Tête",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "ciblesDuSort",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "sonne"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "id": "corps",
+                          "label": "Corps",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "ciblesDuSort",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "extenue"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "id": "bras-gauche",
+                          "label": "Bras gauche",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "ciblesDuSort",
+                              "ops": [
+                                {
+                                  "op": "disarm",
+                                  "loc": "brasG"
+                                },
+                                {
+                                  "op": "amputer",
+                                  "sequels": [
+                                    "main-bras-ampute"
+                                  ],
+                                  "loc": "brasG",
+                                  "passagere": true
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "id": "bras-droit",
+                          "label": "Bras droit",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "ciblesDuSort",
+                              "ops": [
+                                {
+                                  "op": "disarm",
+                                  "loc": "brasD"
+                                },
+                                {
+                                  "op": "amputer",
+                                  "sequels": [
+                                    "main-bras-ampute"
+                                  ],
+                                  "loc": "brasD",
+                                  "passagere": true
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "id": "jambe-gauche",
+                          "label": "Jambe gauche",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "ciblesDuSort",
+                              "ops": [
+                                {
+                                  "op": "amputer",
+                                  "sequels": [
+                                    "membre-inferieur-ampute"
+                                  ],
+                                  "loc": "jambeG",
+                                  "passagere": true
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "id": "jambe-droite",
+                          "label": "Jambe droite",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "ciblesDuSort",
+                              "ops": [
+                                {
+                                  "op": "amputer",
+                                  "sequels": [
+                                    "membre-inferieur-ampute"
+                                  ],
+                                  "loc": "jambeD",
+                                  "passagere": true
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
                 }
               ]
             }
@@ -4762,22 +5772,81 @@
     "avant": "d695fbce2ef2819a",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Mauvais œil : Effectuez un Test opposé d'Intimidation/Calme, en ajoutant à votre résultat le DR obtenu à votre Test d'Incantation. Votre adversaire subit 1 État Exténué par DR+2 d'écart avec vous. Si vous l'emportez de plus de DR+6, votre adversaire subit un État Brisé."
-                }
-              ]
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire",
+          "menace": "magie",
+          "opposed": {
+            "attacker": "force",
+            "attackerSkill": {
+              "id": "intimidation"
+            },
+            "attackerSL": {
+              "sl": "incantation"
             }
           }
-        ]
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": {
+                      "parTranche": 2,
+                      "of": {
+                        "times": {
+                          "of": {
+                            "sl": true
+                          },
+                          "factor": -1
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<",
+                "value": -6
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "brise"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
       }
     }
   },
@@ -4796,7 +5865,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Menace rampante : Pour votre Action, vous pouvez effectuer un Test d'Emprise sur les animaux Intermédiaire (+0) afin d'envoyer une nuée, ou plus, attaquer une autre cible."
+                  "text": "Menace rampante : Pour votre Action, vous pouvez effectuer un Test d'**Emprise sur les animaux Intermédiaire (+0)** afin d'envoyer une nuée, ou plus, attaquer une autre cible."
                 }
               ]
             }
@@ -4812,7 +5881,7 @@
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
-                    "on": "caster",
+                    "on": "target",
                     "ops": [
                       {
                         "op": "summon",
@@ -4825,7 +5894,8 @@
                             "id": "nuee"
                           }
                         ],
-                        "camp": "lanceur"
+                        "camp": "lanceur",
+                        "surLaCible": true
                       }
                     ]
                   }
@@ -4838,7 +5908,7 @@
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
-                    "on": "caster",
+                    "on": "target",
                     "ops": [
                       {
                         "op": "summon",
@@ -4851,7 +5921,8 @@
                             "id": "nuee"
                           }
                         ],
-                        "camp": "lanceur"
+                        "camp": "lanceur",
+                        "surLaCible": true
                       }
                     ]
                   }
@@ -4864,7 +5935,7 @@
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
-                    "on": "caster",
+                    "on": "target",
                     "ops": [
                       {
                         "op": "summon",
@@ -4877,7 +5948,8 @@
                             "id": "nuee"
                           }
                         ],
-                        "camp": "lanceur"
+                        "camp": "lanceur",
+                        "surLaCible": true
                       }
                     ]
                   }
@@ -5184,8 +6256,23 @@
               "on": "caster",
               "ops": [
                 {
+                  "op": "reveler",
+                  "quoi": "presences",
+                  "radiusMeters": {
+                    "charOf": "force-mentale"
+                  },
+                  "parmi": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "demon"
+                    }
+                  }
+                },
+                {
                   "op": "narrative",
-                  "text": "Détection de démon : Vous savez immédiatement s'il y a un démon actif à portée, qu'il ait été invoqué, ou qu'il soit lié à un artefact, s'il possède quelqu'un d'autre, etc."
+                  "text": "Détection de démon : ou qu'il soit lié à un artefact, s'il possède quelqu'un d'autre"
                 }
               ]
             }
@@ -5205,19 +6292,6 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Manifestation de Démon mineur : Effectuez un Test opposé de Focalisation (Dhar)/Force Mentale avec le démon. Sur un succès, ce dernier répondra favorablement à un ordre que vous lui donnerez, littéralement, avant de disparaître (en partant du principe qu'il puisse accomplir ce que vous lui avez demandé avant la fin du Sort). Sur un échec, le démon attaque sur le champ."
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
               "on": "caster",
               "ops": [
                 {
@@ -5226,8 +6300,68 @@
                     "id": "sanguinaire-de-khorne"
                   },
                   "count": 1,
-                  "camp": "lanceur",
+                  "camp": "adverse",
                   "despawnIfCasterDown": true
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onCastResolved",
+                      "on": "invocation",
+                      "flow": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "test",
+                            "test": {
+                              "characteristic": "force-mentale",
+                              "difficulty": "intermediaire",
+                              "opposed": {
+                                "attacker": "force-mentale",
+                                "attackerSkill": {
+                                  "id": "focalisation",
+                                  "spec": "dhar"
+                                }
+                              }
+                            },
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "allegeance",
+                                    "conduite": "lanceur"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "manifestation-de-demon-mineur"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -5248,11 +6382,35 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "target",
+              "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Octogramme : Quiconque possède le Trait de créature Démoniaque ne peut entrer ou Sortir de l'octogramme à moins que sa Force Mentale ne soit deux fois supérieure à la vôtre."
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "demon"
+                    }
+                  },
+                  "barriere": {
+                    "si": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "characteristic": "force-mentale"
+                      },
+                      "op": "<",
+                      "value": {
+                        "who": "caster",
+                        "characteristic": "force-mentale",
+                        "factor": 2
+                      }
+                    },
+                    "deuxSens": true
+                  }
                 }
               ]
             }
@@ -5266,73 +6424,47 @@
     "avant": "81ea2272dde21d5c",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "not",
-              "of": {
-                "kind": "has",
-                "who": "target",
-                "what": "trait",
-                "ref": {
-                  "id": "mort-vivant"
-                }
-              }
-            },
-            "alors": {
-              "kind": "test",
-              "test": {
-                "skill": {
-                  "id": "calme"
-                },
-                "difficulty": "intermediaire",
-                "menace": "magie"
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "brise"
-                      }
-                    }
-                  ]
-                }
-              }
-            }
+        "kind": "si",
+        "condition": {
+          "kind": "woundsDealt",
+          "op": ">",
+          "value": 0
+        },
+        "alors": {
+          "kind": "repeter",
+          "fois": {
+            "woundsDealt": true
           },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Crâne hurlant : Le crâne se déplace en ligne droite sur toute la portée du Sort, suivant les contours du relief en passant à travers tous les obstacles qu'il rencontre."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Crâne hurlant : Crâne hurlant est un Projectile magique qui n'affecte que les cibles ne disposant pas du Trait de créature Mort-vivant"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Crâne hurlant : Pour chaque blessure infligée par le Sort, il faut réussir un Test de Calme Intermédiaire (+0) ou subir un État Brisé."
-                }
-              ]
+          "faire": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "intermediaire",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "brise"
+                    }
+                  }
+                ]
+              }
             }
           }
-        ]
+        }
       }
     }
   },

@@ -12564,5 +12564,32 @@
         "id": "priere"
       }
     }
+  },
+  {
+    "id": "prive-d-avantage",
+    "type": "traits",
+    "label": "Privé d’Avantage",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-faux-de-shyish",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "68005ee55c49e3c6"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 251,
+      "note": "LDB 48 l.530"
+    },
+    "capabilities": {
+      "pasDeGainDElan": true
+    }
   }
 ]

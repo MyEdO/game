@@ -504,8 +504,6 @@ const FLOW_FILES = [...RESOLVED_BY_FILE].filter(([, f]) => f.includes(MECHANICAL
  *  des 4 contradictions franches. La liste ne remonte JAMAIS — une entrée soldée la fait rougir. */
 const A_TRAITER_880 = [
   { id: 'l-egide-d-aqshy', tokens: ['trait:Souffle'] },
-  { id: 'metal-changeant', tokens: ['competence:Art'] },
-  { id: 'destrier-d-ombre', tokens: ['trait:Nerveux'] },
 ];
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
