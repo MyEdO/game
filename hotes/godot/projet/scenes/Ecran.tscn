@@ -263,7 +263,7 @@ masque = NodePath("../../../../..")
 formes = PackedStringArray("entite:meuble")
 
 [node name="Offres" type="MarginContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste/Meuble/Garni/Rangee"]
-custom_minimum_size = Vector2(468, 0)
+custom_minimum_size = Vector2(476, 0)
 mouse_filter = 2
 theme_type_variation = &"DroiteDuMeuble"
 
@@ -280,11 +280,17 @@ source = "combat.offres"
 ids = PackedStringArray("economie/action")
 formes = PackedStringArray("choix:plaques")
 
-[node name="Familles" type="HBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste/Meuble/Garni/Rangee/Offres/Pile"]
+[node name="Defilement" type="ScrollContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste/Meuble/Garni/Rangee/Offres/Pile"]
+mouse_filter = 2
+horizontal_scroll_mode = 4
+vertical_scroll_mode = 0
+
+[node name="Familles" type="HBoxContainer" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste/Meuble/Garni/Rangee/Offres/Pile/Defilement"]
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"RangeeTassee"
 
-[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste/Meuble/Garni/Rangee/Offres/Pile/Familles"]
+[node name="Zone" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene/Actif/Poste/Meuble/Garni/Rangee/Offres/Pile/Defilement/Familles"]
 script = ExtResource("1_zone")
 source = "combat.offres"
 formes = PackedStringArray("choix:pastilleDeChoix", "liste:pastilleDeChoix")
@@ -453,11 +459,14 @@ script = ExtResource("1_zone")
 source = "groupe.campagnes"
 masque = NodePath("../../../..")
 
-[node name="Disposition" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene" node_paths=PackedStringArray("journal", "coin_du_pied", "actif", "ordre", "tour", "chronique", "lignes", "panneau", "bascule", "menu")]
+[node name="Disposition" type="Node" parent="Interface/Ossature/Colonne/Milieu/Scene" node_paths=PackedStringArray("journal", "coin_du_pied", "actif", "chene", "fiche", "hud", "ordre", "tour", "chronique", "lignes", "panneau", "bascule", "menu")]
 script = ExtResource("2_disposition")
 journal = NodePath("../../../../Droite")
 coin_du_pied = NodePath("../../../Pied/Rangee/Coin")
 actif = NodePath("../Actif")
+chene = NodePath("../Actif/Poste/Meuble/Fond/Chene")
+fiche = NodePath("../../Fiche")
+hud = NodePath("../Hud")
 ordre = NodePath("../Hud/Corps/Ordre")
 tour = NodePath("../Tour")
 chronique = NodePath("../Chronique")

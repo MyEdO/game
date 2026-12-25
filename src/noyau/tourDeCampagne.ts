@@ -588,10 +588,15 @@ function modesDeLaCompagnie(s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: Id
   return candidats.filter((m) => refusDeLaMarche(s, id, route, lieu, m, heuresParJour, aPied) === null);
 }
 
-/** Les routes du lieu `lieu` que la compagnie `id` connaît (`routesConnues`), ouvertes à elle par au moins un mode
- *  (`modesDeLaCompagnie`), à sa vitesse à pied `aPied` (`vitesseAPied`). MyEdO/game#7023 */
-const routesOuvertes = (s: Jeu, id: IdDeCompagnie, lieu: IdDeLieu, aPied: number = vitesseAPied(s, { compagnie: id })): MapRoute[] =>
-  (s.worldMap ? routesConnues(s.worldMap, lieu, conditionCtxDe(s, id)) : []).filter((r) => modesDeLaCompagnie(s, id, r, lieu, undefined, aPied).length > 0);
+/** Les routes d'un lieu que la compagnie `id` connaît (`routesConnues`), ouvertes à elle par au moins un mode
+ *  (`modesDeLaCompagnie`), à sa vitesse à pied `aPied` (`vitesseAPied`) ; ses conditions lues une fois pour tous les
+ *  lieux. MyEdO/game#7023 ; MyEdO/game#5982 */
+function routesOuvertes(s: Jeu, id: IdDeCompagnie, aPied: number = vitesseAPied(s, { compagnie: id })): (lieu: IdDeLieu) => MapRoute[] {
+  const { worldMap } = s;
+  if (!worldMap) return () => [];
+  const ctx = conditionCtxDe(s, id);
+  return (lieu) => routesConnues(worldMap, lieu, ctx).filter((r) => modesDeLaCompagnie(s, id, r, lieu, undefined, aPied).length > 0);
+}
 
 /** Le devis du voyage de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure `heuresParJour` :
  *  le devis du trajet de la compagnie (`devisDeTrajet`), à sa vitesse à pied `aPied`. */
@@ -655,7 +660,7 @@ const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute): boole
 function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu === undefined) return [TENIR];
-  const routes = routesOuvertes(s, compagnie, lieu);
+  const routes = routesOuvertes(s, compagnie)(lieu);
   return [TENIR, TRAVAILLER, ...(peutRejoindreSonLieu(s, compagnieParId(s, compagnie)!) ? [REJOINDRE] : []), ...(peutAssaillir(s, compagnieParId(s, compagnie)!) ? [ASSAILLIR] : []), ...routes.filter((r) => seGuette(s, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...routes.flatMap((r) => modesDeLaCompagnie(s, compagnie, r, lieu)
     .map((mode): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) }, mode })))];
 }
@@ -924,7 +929,7 @@ function fraisDeRoute(s: Jeu & CatalogueDeLaPartie, c: Compagnie): FraisDeRoute 
  *  plus riche (`cargaisonDe`), à égalité la première. PUR. DSLF 099 l.7 ; MyEdO/game#7467 ; MyEdO/game#7625 */
 function routeAGuetter(s: Jeu, c: Compagnie): IdDeRoute | undefined {
   if (!c.position) return undefined;
-  const guettables = routesOuvertes(s, c.id, c.position.lieu).filter((r) => seGuette(s, r));
+  const guettables = routesOuvertes(s, c.id)(c.position.lieu).filter((r) => seGuette(s, r));
   const marches = marchesAnnoncees(s);
   return guettables.flatMap((r) => proiesDe(s, c, r.id, marches).map(({ proie, minute }) => ({ route: r.id, minute, valeur: cargaisonDe(s, proie)?.valeur ?? 0 })))
     .sort((a, b) => b.valeur - a.valeur || a.minute - b.minute)[0]?.route;
@@ -1023,27 +1028,38 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
 }
 
 /** Les distances en kilomètres de la compagnie `id` depuis `depuis` par ses routes ouvertes (`routesOuvertes`,
- *  `distancesDepuis`), à sa vitesse à pied `aPied`. PUR. */
-export const routesDepuis = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, aPied: number = vitesseAPied(s, { compagnie: id })) =>
-  distancesDepuis(depuis, (l) => arcsDesRoutes(routesOuvertes(s, id, l, aPied), l, (r) => r.km));
-
-/** Le chemin de la compagnie `id` depuis `depuis` jusqu'au lieu `cible`, au plus court (`routesDepuis`), chaque route aux jours et au prix du passage de sa marche au mode de l'IA
- *  (`modeDeLIA`), aucun jour à celle qu'elle fait sur-le-champ (`marcheSurLeChamp`) ; vide sans chemin. */
-export function cheminVers(s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: IdDeLieu, heuresParJour: number | undefined): TronconPaye[] {
+ *  `distancesDepuis`), et `cheminVers` : son chemin jusqu'à un lieu, au plus court, chaque route aux jours et au prix du
+ *  passage de sa marche au mode de l'IA (`modeDeLIA`), aucun jour à celle qu'elle fait sur-le-champ (`marcheSurLeChamp`) ;
+ *  vide sans chemin. Une route partagée par deux chemins se devise une fois. PUR. MyEdO/game#5982 */
+export function routesDepuis(s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, heuresParJour?: number) {
   const aPied = vitesseAPied(s, { compagnie: id });
-  const { precedent } = routesDepuis(s, id, depuis, aPied);
-  const troncons: TronconPaye[] = [];
-  for (let ici = cible; ici !== depuis;) {
-    const route = precedent.get(ici);
-    if (!route) return [];
-    const vers = ici;
-    ici = otherEnd(route, ici);
+  const ouvertes = routesOuvertes(s, id, aPied);
+  const atteints = distancesDepuis(depuis, (l) => arcsDesRoutes(ouvertes(l), l, (r) => r.km));
+  const troncons = new Map<IdDeLieu, TronconPaye>();
+  const tronconVers = (vers: IdDeLieu, route: MapRoute): TronconPaye => {
+    const ici = otherEnd(route, vers);
     const mode = modeDeLIA(s, id, route, ici, heuresParJour, aPied);
     const { plan, passage, peages, etapes } = devisDeMarche(s, id, route, ici, mode, heuresParJour, aPied);
-    troncons.unshift({ route, mode, vers, jours: marcheSurLeChamp(s, id, route, vers) ? 0 : garanti(plan, route.id, 'plan de la route ouverte').days, passage: passage?.cost ? toBrass(passage.cost) : 0, peages, etapes });
-  }
-  return troncons;
+    return { route, mode, vers, jours: marcheSurLeChamp(s, id, route, vers) ? 0 : garanti(plan, route.id, 'plan de la route ouverte').days, passage: passage?.cost ? toBrass(passage.cost) : 0, peages, etapes };
+  };
+  const cheminVers = (cible: IdDeLieu): TronconPaye[] => {
+    const chemin: TronconPaye[] = [];
+    for (let ici = cible; ici !== depuis;) {
+      const route = atteints.precedent.get(ici);
+      if (!route) return [];
+      const troncon = troncons.get(ici) ?? tronconVers(ici, route);
+      troncons.set(ici, troncon);
+      chemin.unshift(troncon);
+      ici = otherEnd(route, ici);
+    }
+    return chemin;
+  };
+  return { ...atteints, cheminVers };
 }
+
+/** Le chemin de la compagnie `id` depuis `depuis` jusqu'au lieu `cible` (`routesDepuis`). */
+export const cheminVers = (s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: IdDeLieu, heuresParJour: number | undefined): TronconPaye[] =>
+  routesDepuis(s, id, depuis, heuresParJour).cheminVers(cible);
 
 /** La part de ses vivres sous laquelle une compagnie se ravitaille avant de partir. Valeur maison MyEdO/game#7616 */
 const PART_DES_VIVRES = 1 / 2;
@@ -1228,9 +1244,10 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const expedition = c!.pilotage!.expedition;
   const visitee = expedition?.visitee === true;
   const aPied = vitesseAPied(s, { compagnie: id });
+  const ouvertes = routesOuvertes(s, id, aPied);
   const arcsLus = new Map<IdDeLieu, ReturnType<typeof arcsDesRoutes>>();
   const arcs = (l: IdDeLieu) => {
-    const lus = arcsLus.get(l) ?? arcsDesRoutes(routesOuvertes(s, id, l, aPied), l, (r) => r.km);
+    const lus = arcsLus.get(l) ?? arcsDesRoutes(ouvertes(l), l, (r) => r.km);
     arcsLus.set(l, lus);
     return lus;
   };
@@ -2077,7 +2094,7 @@ function cederLaPlace(get: Get, set: Set, gagnant: readonly IdDeCompagnie[], per
 function fuirAuLieuVoisin(get: Get, set: Set, id: IdDeCompagnie): void {
   const c = garanti(compagnieParId(get(), id), id, 'compagnie du fuyard');
   const ici = c.position?.lieu;
-  const [route] = c.pilotage && ici ? routesOuvertes(get(), id, ici) : [];
+  const [route] = c.pilotage && ici ? routesOuvertes(get(), id)(ici) : [];
   if (!route || !ici) return;
   quitterLeLogement(get, set, id);
   deplacer(get, set, id, { lieu: otherEnd(route, ici) });
