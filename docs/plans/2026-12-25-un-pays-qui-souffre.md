@@ -72,4 +72,4 @@ Les soldats qui se dispersent sans lieu où rentrer sont notés au tour (`TourDe
 
 ## Preuves
 
-Tests par clause ; conservation des hommes sur chaque trajet ; simulations à graine, six mois sur un banc de cinq lieux, trois sur le duché, onze semaines sur Chroniques ; règle éteinte : rien ne bouge.
+Tests par clause ; conservation des hommes sur chaque trajet ; simulations à graine, six mois sur un banc de cinq lieux, trois sur le duché, dix-huit semaines sur Chroniques ; règle éteinte : rien ne bouge.
