@@ -298,7 +298,7 @@ export interface TableStepDef {
   rows: TableStepRow[];
   /** Modificateur VIVANT, lu sur l'état et le porteur de l'étape à l'instant du TIRAGE (`liveTableDecl`) : celui
    *  que la règle date du LANCER. LDB 40 l.46 ; LSS 38 l.86 */
-  modVivant?: (s: Jeu, porteur: Combatant) => number;
+  modVivant?: (s: Jeu, porteur: Combatant, step: CascadeStep) => number;
   /** Lignes d'affichage de la ligne atteinte par le dé EFFECTIF (formatage du moteur de domaine).
    *
    *  `ctx` — CONTEXTE DU TIRAGE, transmis par le résolveur quand son pilote en a un (`{ get }`).
@@ -358,7 +358,7 @@ export function liveTableDecl(s: Jeu & Partial<CatalogueDeLaPartie>, step: Casca
   const decl = step.table as CascadeTableDecl;
   const { modVivant } = tableDuTirage(decl, catalogueDu(s));
   const porteur = modVivant && step.actorId !== undefined ? porteurParId(s, step.actorId) : undefined;
-  return modVivant && porteur ? { ...decl, mod: (decl.mod ?? 0) + modVivant(s, porteur) } : decl;
+  return modVivant && porteur ? { ...decl, mod: (decl.mod ?? 0) + modVivant(s, porteur, step) } : decl;
 }
 
 /** LA TABLE d'un tirage déclaré — refus NOMMÉ quand elle manque, jamais un repli sur une autre table ni
@@ -1357,9 +1357,12 @@ const ouvrirSur = (get: Get, etapes: CascadeStep[], purpose: PendingCascade['pur
  *  par la fenêtre d'insertion et fusionnée par `commitStep` sur le tableau du pilote, juste derrière
  *  l'étape courante. Le store reste la destination de toute poussée faite HORS application.
  *
+ *  `avantLeCurseur` : hors application, l'étape prend la place du curseur, et celle qui y attendait la suit (la porte
+ *  d'un geste qu'un hôte ou une offre de la séquence tient, `infraction.ouvrirLaPorte`). MyEdO/game#7680
+ *
  *  L'invariant de possession de bande (`assertBandeDeclarePossession`, ci-dessous) s'applique à l'APPEND
  *  comme à l'ouverture : une bande sans possession glissée par cette voie échapperait sinon à la garde. */
-export function pushStep(set: Set, step: CascadeStep | ((index: number) => CascadeStep | undefined), purpose: PendingCascade['purpose'] | ((s: Jeu) => PendingCascade['purpose'])): void {
+export function pushStep(set: Set, step: CascadeStep | ((index: number) => CascadeStep | undefined), purpose: PendingCascade['purpose'] | ((s: Jeu) => PendingCascade['purpose']), { avantLeCurseur }: { avantLeCurseur?: true } = {}): void {
   set((s) => {
     const p = typeof purpose === 'function' ? purpose(s) : purpose;
     const cur = s.pendingCascade;
@@ -1377,6 +1380,7 @@ export function pushStep(set: Set, step: CascadeStep | ((index: number) => Casca
     // (`poserLeCurseur`), comme à l'ouverture. `pushStep` n'a pas de `get` — l'état de CE `set` fait
     // office de lecture, il est celui qui reçoit l'étape.
     const g = (() => s) as Get;
+    if (same && avantLeCurseur) return { pendingCascade: poserLeCurseur(g, { ...same, participants: [...same.participants.slice(0, same.cursor), st, ...same.participants.slice(same.cursor)], seq: compteur + 1 }) };
     // APPEND : le curseur ne bouge QUE s'il était en bilan (`cursor === participants.length`) — sinon
     // il reste posé sur l'étape en cours, et ce n'est pas une ARRIVÉE (cf. `franchirLesHotesOrphelins`).
     if (same) return { pendingCascade: poserLeCurseur(g, { ...same, participants: [...same.participants, st], seq: compteur + 1 }, same.cursor >= same.participants.length) };
@@ -1512,13 +1516,16 @@ export function startCascade(
   });
 }
 
-/** L'issue entière (`issueEntiere`) de chaque Test joué de l'étape ; un pourcentage pur (`'seuil'`) n'est pas un Test, un statu quo n'a pas d'issue. MSRC 16 l.152-158 ; LDB 17 l.81 */
-function issuesDeLEtape(step: CascadeStep): Cloture[] {
-  if (step.meta?.issueTue) return [];
-  const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest): Cloture[] =>
-    (!result || (estJete(result) && result.statuQuo) ? [] : [{ verbe: 'issueDuTest', actorId, reussi: result.success, sl: result.sl, jet }]);
-  if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => (p.meta?.issueTue ? [] : issueDe(p.id, issueEntiere(p), jetDeLaRangee(p))));
-  return step.target != null && step.evaluation !== 'seuil' && step.actorId ? issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step)) : [];
+/** L'issue entière (`issueEntiere`) de chaque Test joué de l'étape, sous le Péché d'avant sa conséquence ; un pourcentage pur
+ *  (`'seuil'`) n'est pas un Test. MSRC 16 l.152-158 ; LDB 17 l.81 ; LDB 40 l.36 */
+function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
+  const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest, tue: boolean): Cloture[] =>
+    (!result ? [] : [{
+      verbe: 'issueDuTest', actorId, reussi: result.success, sl: result.sl, de: estJete(result) ? result.roll : null, jet, peche: porteurParId(get(), actorId)?.sinPoints ?? 0,
+      ...(tue ? { tue } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
+    }]);
+  if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => issueDe(p.id, issueEntiere(p), jetDeLaRangee(p), (step.meta?.issueTue ?? p.meta?.issueTue) === true));
+  return step.target != null && step.evaluation !== 'seuil' && step.actorId ? issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step), step.meta?.issueTue === true) : [];
 }
 
 /** LA conséquence d'une RANGÉE de bande, posée sur elle (`outcome`, `faits`) : le pendant, rangée par rangée, de ce
@@ -1625,6 +1632,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   let quittee: boolean;
   try {
     const differesAvant = comptePorteursDeSuite(get());
+    const issues = issuesDeLEtape(get, step);
     out = applierDe(step.kind)?.(get, set, step, hero, { steps, index: i });
     pilote.suiteDeLHote?.();
     // `applique` (#295 Lot 0, #4574) : rendu en LIGNES STRUCTURÉES (#349, `recapDe`) — seule voie de
@@ -1641,7 +1649,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     // ferait avant ce journal, et toute grandeur lue par différence après coup (les Blessures d'une
     // chute) serait faussée par ce que la suite a déjà changé. Un applier qui a poussé une étape qui attend
     // (`differeLaSuite`) la lui CONFIE (`cloturer`) : elle se joue à sa fermeture (#4011).
-    cloturer(get, set, differe, [...issuesDeLEtape(step), ...issuesDecideesDeLEtape(step), ...(out?.suite ?? step.meta?.apresSuite ?? [])]);
+    cloturer(get, set, differe, [...issues, ...issuesDecideesDeLEtape(step), ...(out?.suite ?? step.meta?.apresSuite ?? [])]);
   } finally {
     quittee = !fenetreInsertion;
     insereesParLApplier = fenetreInsertion?.inseres ?? [];

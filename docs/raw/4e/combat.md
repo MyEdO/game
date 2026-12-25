@@ -7137,7 +7137,9 @@ Le Personnage consulte le manuel d'entraînement d'**Allavandrel Fanmaris** et s
 | +4 à +5 | Vous infligez automatiquement un Coup Critique. |
 | +6 | Votre arme gagne l'Atout *Dévastatrice* (page 298 de WFJDR) pour cette attaque. Si elle est déjà *Dévastatrice*, elle gagne l'Atout *Percutante* (page 298 de WFJDR). |
 
-*— `AA 12 l.12-18`*
+- **Vous pouvez entreprendre cette Activité plusieurs fois** si vous le désirez.
+
+*— `AA 12 l.9-18`*
 
 ---
 
@@ -7150,7 +7152,6 @@ Le Personnage consulte le fascicule de la **Défense de Leitdorf**, censé rédi
 - **L'adversaire ne peut ni utiliser ses Talents ni ajouter ses Augmentations de Compétence** quand il se défend contre cette attaque.
 - **Si vous remportez le Test :** après avoir résolu l'attaque, **vous subissez 1d10 Dégâts qui ignorent l'Armure** (le contrecoup de la manœuvre risquée).
 - **Si l'adversaire remporte le Test :** **il vous inflige un Coup Critique** (la manœuvre risquée vous expose et vous rend vulnérable).
-- **Vous pouvez entreprendre cette Activité plusieurs fois** si vous le désirez.
 
 > « Votre adversaire ne peut ni utiliser ses Talents ni ajouter ses Augmentations de Compétence quand il se défend contre cette attaque. Après avoir résolu l'attaque, si vous remportez le Test, vous subissez 1d10 Dégâts qui ignorent l'Armure. Si votre adversaire remporte le Test, il vous inflige un Coup Critique […]. » — `AA 12 l.30`
 
@@ -7166,7 +7167,7 @@ Mélange de cris, menaces, discours, alcool et subornation pour transformer rapi
 - Les Personnages possédant déjà Coude-à-coude peuvent **augmenter de 1 leur rang**, sans dépasser le rang de Coude-à-coude du Personnage qui entreprend l'Activité.
 - Les Personnages dotés du Talent **Exaltant** multiplient le nombre de Personnages qui reçoivent Coude-à-coude, comme indiqué dans le Livre de Règles (page 137 de WFJDR). *Exemple RAW :* DR +3 au Test de Commandement + 2 rangs d'Exaltant → accorder +1 rang de Coude-à-coude à **jusqu'à 30 personnes**.
 
-*— `AA 12 l.36-44`*
+*— `AA 12 l.33-43`*
 
 ---
 
@@ -7286,9 +7287,9 @@ Listée dans la même annexe (le Personnage raconte ses aventures à un imprimeu
 
 **Sources RAW** :
 - `AA 12 l.3-5` — Annexe II « Activités de guerrier » : cadre général + règle d'accès (non-Guerrier = Difficulté +1 Niveau, p. ex. Complexe –10 → Difficile –20).
-- `AA 12 l.8-18` — Tir Parfait de Fanmaris : Test Projectiles (Arc) Complexe (–10) à l'entreprise ; bénéfice après 1 Round de visée (Test Projectiles incluant +20 visée) ; table d'effets cumulatifs par DR.
-- `AA 12 l.21-32` — Défense de Leitdorf : Test Corps à Corps Complexe (–10) à l'entreprise ; attaque en Test opposé Corps à Corps –10, adversaire privé de Talents et d'Augmentations ; succès = 1d10 Dégâts ignorant l'Armure pour soi ; échec = Coup Critique reçu ; renouvelable.
-- `AA 12 l.36-44` — Méthode Alcatani : pré-requis 2 rangs de Coude-à-coude ; Test Commandement Complexe (–10) ; 1 rang temporaire de Coude-à-coude par DR (durée d'aventure), plafonné au rang de l'instructeur ; interaction avec Exaltant (exemple : 30 personnes).
+- `AA 12 l.7-18` — Tir Parfait de Fanmaris : Test Projectiles (Arc) Complexe (–10) à l'entreprise ; bénéfice après 1 Round de visée (Test Projectiles incluant +20 visée) ; table d'effets cumulatifs par DR ; renouvelable.
+- `AA 12 l.20-30` — Défense de Leitdorf : Test Corps à Corps Complexe (–10) à l'entreprise ; attaque en Test opposé Corps à Corps –10, adversaire privé de Talents et d'Augmentations ; succès = 1d10 Dégâts ignorant l'Armure pour soi ; échec = Coup Critique reçu.
+- `AA 12 l.33-43` — Méthode Alcatani : pré-requis 2 rangs de Coude-à-coude ; Test Commandement Complexe (–10) ; 1 rang temporaire de Coude-à-coude par DR (durée d'aventure), plafonné au rang de l'instructeur ; interaction avec Exaltant (exemple : 30 personnes).
 - `AA 12 l.46-49` — Fabuleuse Vente du Comte de Punchausen : Test Charme Complexe (–10) ou Divertissement (Narration) Intermédiaire (+0) ; gain 2d10 pistoles + inversion des dés sur 1 Test de Charme/Divertissement.
 - `AA 12 l.52-61` — Remaniement du Contremaître : objet (Atouts) à coût ≤20 CO (MJ peut lever) ; Test Ragot Intermédiaire (+0) pour le contact ; mission = Test Corps à Corps ou Projectiles Complexe (–10) ; Succès = objet + Critique avec –20 au jet ; Échec = objet + Critique avec +coût-en-CO au jet ; Critique non déviable par armure mais Destin possible.
 - `AA 12 l.61-145` — Générateur de Mission : règle d'usage des 3 tableaux (`l.66`) + Tableau de Lieu (`l.68-92`), Tableau d'Objectif (`l.94-120`) et Tableau de Personnalité (`l.122-145`), tous en 1d100.

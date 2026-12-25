@@ -9,6 +9,7 @@ import { hasCondition } from '../engine/conditions';
 import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,7 +43,7 @@ describe('0 PB → État À Terre, MÊME sur overkill/Critique (LDB 18 l.15)', (
       hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 10, woundsLost: 10,
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
-    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res);
+    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res, { suite: { passe: PASSE } });
     draineCascade(banc.getState); // la sévérité du Critique se tire DANS la fenêtre (#1426)
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.wounds.current).toBeLessThanOrEqual(0);
@@ -60,7 +61,7 @@ describe('0 PB → État À Terre, MÊME sur overkill/Critique (LDB 18 l.15)', (
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 5, woundsLost: 5,
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
-    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res);
+    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res, { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.wounds.current).toBe(0);
     expect(hasCondition(h, 'a-terre')).toBe(true);

@@ -43,7 +43,7 @@ import {
   flowPorteUneOp,
 } from './flowCore';
 import { conditionLockCtx } from './actorView';
-import { tickRound, tickTurn, type Duration } from './duration';
+import { tickPenitence, tickRound, tickTurn, type Duration } from './duration';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import {
@@ -405,13 +405,13 @@ function poserEtatSansBascule(
   const pions = gagnes + pionsDeLaSurcharge(c, id, pose, cat);
   const elanAvant = elanDe(c) !== 0 && !groupAdvantage(cat);
   const aLaPose = regleDElanJoue('etat', cat);
-  const perteALaPose = elanAvant && aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'etat', cat) : null; // LDB 16 l.7
+  const perteALaPose = elanAvant && aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'etat', cat, sourceId) : null; // LDB 16 l.7
   const gagne = faitsDesPoses(c, [id], () => poserLesPions(c, id, pions, sourceId, pose, duree, cat, suites)).length > 0;
   const faits: FaitsDeLaPose = {
     elanEnJeu: elanAvant && (aLaPose || (gagne && entreeDe('etats', id, cat)?.condition === true && regleDElanJoue('conditionGagnee', cat))),
     ...(pose.source && { source: pose.source }),
   };
-  const perteAuGain = faits.elanEnJeu && !aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'conditionGagnee', cat) : null; // CRB 042 l.7
+  const perteAuGain = faits.elanEnJeu && !aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'conditionGagnee', cat, sourceId) : null; // CRB 042 l.7
   // EDOC 08 l.176
   if (gagne && id === COND.extenue && c.etapeDeRepos && c.etapeDeRepos.au === undefined) delete c.etapeDeRepos;
   if (aLaPose || gagne) onConditionGained?.(c, id, faits);
@@ -1465,6 +1465,8 @@ export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: st
   domaine?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
   vsGroups?: readonly string[];
+  /** Le dieu que sert l'interlocuteur du Test (`culteDe`). LDB 40 l.86 */
+  vsCulte?: string;
   /** Les Groupes de la source du Trait Psychologique auquel le Test résiste. GMB 23 l.23 */
   psychGroups?: readonly string[];
   /** La menace à laquelle le Test résiste (`FlowTest.menace`). LDB 10 l.1016-1020 */
@@ -1869,6 +1871,19 @@ export function ecoulerLeTourDe(c: Combatant, parId: string, moment: 'debut' | '
   return { journal: [...echus.map((e) => finDEffet(c, e)), ...porte], echus };
 }
 
+/** Les effets de `c` que lèvera une Pénitence achevée, ou plusieurs. LDB 40 l.78-88 */
+export const effetsAPenitence = (c: Pick<Combatant, 'activeEffects'>): ActiveEffect[] =>
+  (c.activeEffects ?? []).filter((e) => e.duration.scale === 'penitences');
+
+/** Une Pénitence que `c` achève : chaque effet à cette échéance en passe une (`tickPenitence`) et échoit à la dernière.
+ *  LDB 40 l.81, l.85-86 */
+export function acheverUnePenitence(c: Combatant, cat: Catalogue): RetraitDEffets {
+  for (const e of effetsAPenitence(c)) e.duration = tickPenitence(e.duration);
+  const porte: Applique = [];
+  const { echus } = echoirLesEffets(c, (e) => e.duration.scale === 'penitences' && e.duration.left <= 0, porte, cat);
+  return { journal: [...echus.map((e) => finDEffet(c, e)), ...porte], echus };
+}
+
 /**
  * Décrément des DURÉES à la frontière de Round — SOURCE UNIQUE (effets magiques temporisés, États de
  * sort, contrecoups d'incantation en Rounds, réserve de Focalisation aboutie) : un SEUL point décrémente les
@@ -2156,7 +2171,7 @@ export function loseWounds(
   if (amount <= 0 || c.wounds.current <= 0) return 0;
   const perdues = oterLesBlessures(c, amount, auteur, types, cat, { cause, source: source?.entite });
   a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }, source));
-  const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat) : null; // LDB 14 l.219 ; CRB 037 l.17
+  const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat, auteur) : null; // LDB 14 l.219 ; CRB 037 l.17
   if (perte) a.push(entreeDeFait(c, perte));
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat, source?.entite);
   onWoundsLost?.(c, perdues, types);

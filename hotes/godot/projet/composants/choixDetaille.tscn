@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://composants/choix.tscn" id="1_choix"]
+
+[node name="ChoixDetaille" instance=ExtResource("1_choix")]
+
+[node name="Zone" parent="Valeurs" index="0"]
+formes = PackedStringArray("bouton:valeurDeChoix")

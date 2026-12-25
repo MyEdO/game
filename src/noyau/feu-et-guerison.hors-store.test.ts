@@ -28,6 +28,7 @@ import { applyAttackResult, applyCast, applyCriticalToTarget, frapperLeMarin, re
 import { refusDuPatient } from './acteDeSoin';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { emptyScene } from './monde/scene';
+import { PASSE } from './laissezPasser.testkit';
 
 const trait = (id: string, champs: object) => ({ id, type: 'traits', label: id, source: sourceDuCoeur('4e'), ...champs });
 const FAROUCHE = trait('farouche-de-test', { effects: [{ trigger: 'onWoundLoss', on: 'soi', flow: {
@@ -69,13 +70,13 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
 
   it.each([[true, 3, 1], [false, 0, 0]] as const)('un coup d’arme (de feu : %s) relève %i Blessures et brise %i fois', (deFeu, relevees, brise) => {
     const { banc, cible, attaquant, cat, lu } = duel('farouche-de-test');
-    applyAttackResult(banc.getState, banc.setState, attaquant, cible, lame(deFeu), coup(3));
+    applyAttackResult(banc.getState, banc.setState, attaquant, cible, lame(deFeu), coup(3), { suite: { passe: PASSE } });
     expect([blessuresDeFeu(lu()), stacks(lu(), 'brise', cat)]).toEqual([relevees, brise]);
   });
 
   it('un coup de feu qui ne blesse pas ne brise pas', () => {
     const { banc, cible, attaquant, cat, lu } = duel('farouche-de-test');
-    applyAttackResult(banc.getState, banc.setState, attaquant, cible, lame(true), { ...coup(0), damage: 1 });
+    applyAttackResult(banc.getState, banc.setState, attaquant, cible, lame(true), { ...coup(0), damage: 1 }, { suite: { passe: PASSE } });
     expect([blessuresDeFeu(lu()), stacks(lu(), 'brise', cat)]).toEqual([0, 0]);
   });
 
@@ -84,7 +85,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     const sort = entreeDe('spells', id, cat)!;
     const incantation: CastResult = { cast: true, roll: 56, target: 90, sl: drFixe(4), isCritical: false, isFumble: false };
     const avant = lu().wounds.current;
-    applyCast(banc.getState, banc.setState, attaquant, [cible], sort, evaluateMissile(attaquant, cible, sort, incantation, undefined, undefined, cat), true);
+    applyCast(banc.getState, banc.setState, PASSE, attaquant, [cible], sort, evaluateMissile(attaquant, cible, sort, incantation, undefined, undefined, cat), true);
     draineEtapes(banc.getState, 10, poseSurDeNonTombe(99));
     expect(lu().wounds.current).toBeLessThan(avant);
     expect([blessuresDeFeu(lu()) > 0, stacks(lu(), 'brise', cat) > 0]).toEqual([deFeu, deFeu]);

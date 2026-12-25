@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import {
   newDraft, draftPorteur, withSpecies, withCareer, withCharMode, withAssignment, withIgnoreRestrictions, withStar, withGrantedTalentSpec,
   withSpeciesSkillDefaults, withEvenCareerSkillAdvances, withCareerTalent, withCareerTalentSpec, careerTalentOptions,
-  withPettySpellToggled, pettySpellQuota, withTrappingChoice, withEtatCivil, withSexeSuivant, nomATirer, physiqueATirer,
+  withSortChoisi, choixDeSortsDuBrouillon, withTrappingChoice, withEtatCivil, withSexeSuivant, nomATirer, physiqueATirer,
   validateStep,
 } from './brouillon';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
@@ -103,16 +103,16 @@ describe('Magie mineure', () => {
 
   it('quota 2 : deux sorts se retiennent, le troisième rend le brouillon inchangé ; un sort retenu se retire', () => {
     const s = sorcier();
-    expect(pettySpellQuota(s, cat)).toBe(2);
-    const deux = withPettySpellToggled(withPettySpellToggled(s, 'alerte', cat), 'bruits', cat);
-    expect(deux.pettySpells).toEqual(['alerte', 'bruits']);
-    expect(withPettySpellToggled(deux, 'choc', cat)).toBe(deux);
-    expect(withPettySpellToggled(deux, 'alerte', cat).pettySpells).toEqual(['bruits']);
+    expect(choixDeSortsDuBrouillon(s, cat)[0].quota).toBe(2);
+    const deux = withSortChoisi(withSortChoisi(s, 'alerte', cat), 'bruits', cat);
+    expect(deux.sortsChoisis).toEqual(['alerte', 'bruits']);
+    expect(withSortChoisi(deux, 'choc', cat)).toBe(deux);
+    expect(withSortChoisi(deux, 'alerte', cat).sortsChoisis).toEqual(['bruits']);
   });
 
   it('sans le Talent, aucun sort ne se retient', () => {
     const d = pret();
-    expect(withPettySpellToggled(d, 'alerte', cat)).toBe(d);
+    expect(withSortChoisi(d, 'alerte', cat)).toBe(d);
   });
 });
 

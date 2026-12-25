@@ -92,6 +92,7 @@ const KNOWN_CROSS = [
   'vision-nocturne', 'vomi-bileux', 'vomissement',
   'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
   'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
+  'tir-parfait-de-fanmaris', 'defense-de-leitdorf',
 ].sort();
 
 describe('intégrité des ids de données', () => {

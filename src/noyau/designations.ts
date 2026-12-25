@@ -5,6 +5,9 @@
  * pour les seules clés de cette table, et un hôte (`argumentsDuVerbe`, `src/hote/geste.ts`) refuse un id que la table ne
  * rend pas. Un genre neuf : un alias et une entrée ici, rien dans l'hôte.
  */
+import { cleDeLaCible } from '../engine/cibleDesignee';
+import { ciblesDesignables } from './cibleDesignee';
+import { natureDeCibleSchema } from '../data/schemas/grammaire/cibleDesignee';
 import type { Jeu } from './etat';
 import type { ActionId } from '../data';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -261,6 +264,8 @@ export type IdDObjetDuCatalogue = string;
 /** Une sorte d'établissement du catalogue (`lieux-services.json`). */
 export type IdDeSorteDEtablissement = string;
 export type IdDeSorteDeContact = string;
+/** La clé d'une cible désignée (`cleDeLaCible`). */
+export type CleDeCible = string;
 /** Un Niveau de Carrière du catalogue (`careerLevels.json`). */
 export type IdDeNiveauDeCarriere = string;
 /** La clé du nœud d'un établissement (`cleDuNoeud`), que son seul id ne désigne que dans son lieu. */
@@ -427,6 +432,8 @@ const atoutsDeLattaque = (s: Jeu) => (fenetreDAttaque(s)?.choixDAtout?.options ?
   o.valeur === null ? [] : [{ id: o.valeur, label: o.libelle }]);
 const defensesSociales = (s: Jeu) => (fenetreDeDefense(s)?.sociales ?? []).map((o) => ({ id: o.valeur, label: o.libelle }));
 /** Les Ambitions de la partie (`ambitionsDeLaPartie`). */
+const lesCibles = (s: JeuDesDesignations) => herosDeLInterlude(s).flatMap((h) => ciblesDesignables(s, h.id, natureDeCibleSchema.options))
+  .map((c) => ({ id: cleDeLaCible(c.designee), label: c.nom }));
 const lesAmbitions = (s: JeuDesDesignations) => [...ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).values()];
 /** Les lieux visables de la cible de l'attaque en attente ; sans attaque, ceux d'un corps. LDB 14 l.73 ; EDOC 07 l.314 */
 const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
@@ -725,6 +732,7 @@ export const DESIGNATIONS = {
   },
   IdDeSorteDEtablissement: { mot: 'id de sorte d’établissement', ...designationDeCollection('lieuxServices') },
   IdDeSorteDeContact: { mot: 'id de sorte de Contact', ...designationDeCollection('contacts') },
+  CleDeCible: { mot: 'clé de cible', lire: (s) => sansDoublon(ids(lesCibles(s))), nom: (s) => parLabel(lesCibles(s)) },
   IdDeNiveauDeCarriere: { mot: 'id de Niveau de Carrière', ...designationDeCollection('careerLevels') },
   IdDePossessionDuCatalogue: {
     mot: 'id de possession du catalogue',

@@ -471,12 +471,11 @@ describe.each([
 });
 
 describe.each(['4e', '5e'] as const)('l’État que seule la Prière lève, au cœur %s (LDB 40 l.59, l.72 ; CRB 065 l.46, l.56)', (coeur) => {
-  /** Un prêtre de `peche` Points de Péché sous la rangée de Colère atteinte au dé naturel `de`, ses ops posées comme au tirage. */
+  /** Un prêtre sous la rangée de Colère atteinte au dé naturel `de` et à `peche` Points de Péché, ses ops posées comme au tirage. */
   function frappe(de: number, peche = 0) {
     const c = mk();
     c.skills = [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] as never;
     c.characteristics.sociabilite = 30;
-    c.sinPoints = peche;
     const banc = decor([c], coeur === '5e' ? { catalogue: catalogueDuJeu5e() } : {});
     const { catalogue, forgerUnId, gameTime } = banc.getState();
     const { tirage, ops } = tirerAuDe('colere', de, catalogue, { peche });

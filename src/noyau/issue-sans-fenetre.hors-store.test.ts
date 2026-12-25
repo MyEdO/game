@@ -19,6 +19,7 @@ import { resolveManeuver } from './combatManeuvers';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { sleepParty } from './restFlow';
+import { PASSE } from './laissezPasser.testkit';
 
 const COLIQUE = { id: 'colique', phase: 'active' as const, symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
 const malade = (p: SurchargeDeCombattant = {}): Combatant => combattantDeTest({ id: 'm', label: 'M', kind: 'heros', diseases: [COLIQUE], ...p });
@@ -87,7 +88,7 @@ describe('manœuvre', () => {
     h.pos = { x: 5, y: 5 }; e.pos = { x: 5, y: 8 };
     e.wounds = blessuresDeBase(80, 80, e); e.characteristics.agilite = 1; e.skills = []; e.diseases = [COLIQUE];
     const souffle = creatureAttacks(h.traits, banc.getState().catalogue).find((a) => a.def.ciblage === 'zone')!;
-    resolveManeuver(banc.getState, banc.setState, h, souffle.def, 1, { roll: 11, target: 85, sl: drFixe(7), success: verdictFixe(true) } as never, 0, e);
+    resolveManeuver(banc.getState, banc.setState, PASSE, h, souffle.def, 1, { roll: 11, target: 85, sl: drFixe(7), success: verdictFixe(true) } as never, 0, e);
     expect(stacks(banc.getState().battle!.combatants.find((c) => c.id === e.id)!, 'sonne')).toBe(1);
   });
 });

@@ -171,6 +171,7 @@ import { estObjet } from '../../../src/lib/objet.mjs';
 import { fenetreADessiner } from '../../../src/hote/gestes';
 import { lignesDuJournal, zonesDeLEcran, type ZonesDeLaSuite, type ZonesDeLEcran } from '../../../src/hote/ecran';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
+import { nu } from '../../../src/hote/ficheDePnj';
 import {
   ameliorationsMontables,
   ameliorationsMontees,
@@ -566,8 +567,8 @@ export interface VueDuPont {
    */
   zones: ZonesDeLEcran;
   /**
-   * liste les cases que le champ peint au tour de l'actif (`casesAtteignables`, `porteesDuTour`), et rien hors de ce
-   * tour.
+   * liste les cases que le champ peint au tour de l'actif (`casesAtteignables`, `porteesDuTour`), celles où se pose sa
+   * zone en pose (`casesDeLaPose`), et rien hors de ce tour.
    */
   cases: CaseAtteignable[];
   /**
@@ -602,8 +603,8 @@ export interface VueDuPont {
    * nomme le verbe du clic du champ (`CLIC_DU_CHAMP`, `src/noyau/actionsDuNoyau.ts` ; la barre de l'actif ouverte, ou
    * en exploration sans fenêtre), qui prend la case cliquée, `{ x, y }` au rez, `{ x, y, z }` à la couche `z` (`Pt`),
    * puis, en combat, le combattant qui s'y tient : `{ type: champ, args: [case, occupant] }`, ou `[case]` sur une case
-   * libre et hors combat, où il mène le groupe à la case ; `null` quand la barre de l'actif n'est pas ouverte ou qu'une
-   * fenêtre tient la main hors combat : le champ ne se clique pas.
+   * libre et hors combat, où il mène le groupe à la case ; `null` quand la barre de l'actif n'est ni ouverte ni tenue par
+   * sa zone en pose, ou qu'une fenêtre tient la main hors combat : le champ ne se clique pas.
    */
   champ: typeof CLIC_DU_CHAMP | null;
   /**
@@ -706,10 +707,10 @@ export interface MarqueServie extends MarqueDEtat {
 const servirLaMarque = (m: MarqueDEtat): MarqueServie => ({ ...m, texte: texteDeLaMarque(m) });
 
 /** Le remplaçant de la réponse en JSON : un élément à `detail` nul qui porte un aperçu reçoit pour détail, que Godot montre
- *  au survol (`projet/scripts/bulle.gd`), le résumé du texte de son aperçu (`resume`), sa seule source. */
+ *  au survol (`projet/scripts/bulle.gd`), le résumé du texte nu de son aperçu (`nu`, `resume`), sa seule source. */
 export const bulleDeLApercu = (_cle: string, v: unknown): unknown => {
   if (!v || typeof v !== 'object' || !('apercu' in v) || !('detail' in v) || v.detail) return v;
-  const detail = resume((v.apercu as Apercu | undefined)?.texte ?? null);
+  const detail = resume(nu((v.apercu as Apercu | undefined)?.texte ?? ''));
   return detail ? { ...v, detail } : v;
 };
 

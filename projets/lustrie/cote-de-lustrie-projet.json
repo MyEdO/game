@@ -20386,7 +20386,7 @@
        },
        {
         "id": "espion-observe",
-        "label": "Un espion elfe observe une cible à votre place",
+        "label": "Un espion elfe observe Skeggi à votre place",
         "flow": {
          "kind": "effet",
          "effet": {
@@ -20398,6 +20398,11 @@
             "type": "confierUneActivite",
             "activite": {
              "id": "observer-une-cible-5e"
+            },
+            "cible": {
+             "lieu": {
+              "id": "skeggi"
+             }
             },
             "executant": {
              "profil": {

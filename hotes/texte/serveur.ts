@@ -23,7 +23,7 @@ import { catalogueDeLaPartie, type ContenuDUnJeu } from '../../src/hote/contenu'
 import { lireGeste, offresDeLaBarre, type Geste } from '../../src/hote/geste';
 import { VERBES } from '../../src/hote/verbes.generated';
 import { appelEcrit, type Lecture } from './outils';
-import { casesAtteignables } from '../../src/hote/projection';
+import { casesAtteignables, offresDuTour } from '../../src/hote/projection';
 import {
   borner,
   enSuspens,
@@ -187,7 +187,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
         if (aLEcran) return rendu(aLEcran);
         if (etat.mode === 'exploration') return rendu(rendreLesGestes(gestesDExploration(etat), depuis));
         const barre = etatDeLaBarre(etat);
-        if (barre.forme !== 'ouverte') return rendu([t('hote.refus.aucuneOffre', { raison: humanizeRefus(barre.raison, etat.catalogue), pistes: '' })]);
+        if (barre.forme !== 'ouverte' && !offresDuTour(etat)) return rendu([t('hote.refus.aucuneOffre', { raison: humanizeRefus(barre.raison, etat.catalogue), pistes: '' })]);
         return rendu(rendreLesOffres(etat, offresDeLaBarre(etat, PISTES_DU_TEXTE), { id, toutes: e.toutes ?? false, depuis }));
       }
     }

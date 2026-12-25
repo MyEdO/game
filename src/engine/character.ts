@@ -29,15 +29,17 @@ import {
   contexteDeNaissanceDObjet,
   recomputeLoadout,
   emptyArmour,
+  ensureDefaultLoadout,
   rapprocherDesMutations,
   resoudreLesDotations,
 } from './items';
 import { attachMutation, tablesDeCiblesDe } from './corruption';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
+import { leDieuReprouveLePort } from './magic';
+import { choixDeSorts, sortsRetenus } from './sortsDuPnj';
 import type { GameOp } from './ops';
 import type { PriseDOption } from './optionsDeCreation';
-import { magieMineureOuverte } from './grimoire';
 import { CharKey, CHAR_KEYS, Characteristics, Combatant, SkillInstance, TalentInstance, HeroDetails, type ItemInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -74,7 +76,7 @@ import {
 import { dotationsDuHeros, resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
 import { adresseDeCreation, type AdresseDeCreation } from './adresseDeCreation';
 import { appliquerAcquisitions, fortuneMax, resolveMax, careerSkillAdditions } from './talentEffects';
-import { appliquerLesOpsDeNaissance, pettySpellQuotaFor } from './creation';
+import { appliquerLesOpsDeNaissance } from './creation';
 import { sizeFromTalents, type SizeCategory } from './size';
 import { skillCharKeyById } from './skills';
 import { cleDuTrait, facultatifsOfferts, traitsDuPorteur } from './statEntry';
@@ -167,8 +169,9 @@ export interface ChoixDeCreation {
   speciesSkillAdvances?: { plus5: RefDesignee[]; plus3: RefDesignee[] };
   /** Choix des emplacements de dotation par adresse (`emplacementsDeDotation`). */
   trappingChoices?: ChoixDeDotation;
-  /** Sorts de Magie mineure choisis (ids de `spells.json`), dans la limite du quota (LDB 10 l.714). */
-  pettySpells?: string[];
+  /** Sorts et Prières que ses Talents lui donnent au choix (ids de `spells.json`), sous le quota de chaque liste
+   *  (`choixDeSorts`). LDB 10 l.714 ; ADE3 53 l.13 */
+  sortsChoisis?: string[];
 }
 
 /** Le Talent de la Taille que pose `pose`, quand son Trait se spécialise en Taille (`specsSource`) : celui dont la donnée
@@ -755,11 +758,11 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
 
   source?.franchir(heroSoFar);
 
-  // Sorts de Magie mineure (LDB 10 l.714).
-  const quota = pettySpellQuotaFor(heroSoFar, cat);
-  const ouverts = magieMineureOuverte(heroSoFar, cat);
-  const horsMagieMineure = (opts.pettySpells ?? []).filter((id) => !ouverts.includes(id));
-  if (horsMagieMineure.length) throw new Error(`Sorts de Magie mineure « ${horsMagieMineure.join(', ')} » : hors des sorts mineurs ouverts au héros (LDB 10 l.714 ; LRCC 23 l.37).`);
+  // LDB 10 l.714 ; ADE3 53 l.13 ; LRCC 23 l.37
+  const sortsChoisis = opts.sortsChoisis ?? [];
+  const ouverts = choixDeSorts(heroSoFar, [], cat).flatMap((l) => l.offerts);
+  const horsListes = sortsChoisis.filter((id) => !ouverts.includes(id));
+  if (horsListes.length) throw new Error(`Sorts choisis « ${horsListes.join(', ')} » : hors des listes que les Talents du héros ouvrent (LDB 10 l.714 ; LRCC 23 l.37).`);
 
   // 5) Possessions de Classe et de carrière (LDB 05 l.552, l.572), nées à la Taille du héros (ADE II 02 l.751 ; #4091).
   const porteur = { species: sp.id, career: opts.careerId, size: tailleDuHeros(heroSoFar.talents ?? [], opts.variante, cat), talents: heroSoFar.talents };
@@ -782,7 +785,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
     careerSlotChoices: heroSoFar.careerSlotChoices,
     choixDeDotation: opts.choixDeDotation,
     reserves,
-    spells: quota ? (opts.pettySpells ?? []).slice(0, quota) : [],
+    spells: sortsRetenus(heroSoFar, sortsChoisis, cat),
     // Les 5 Augmentations gratuites de la création (LDB 05 l.459) sont comptées dans charAdvances ; les PX
     // bonus des choix aléatoires (LDB 04/05) restent à dépenser.
     xp: opts.xpBonus ?? 0,
@@ -911,7 +914,11 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     for (const domaine of sous.length ? sous : [undefined]) retenirLeSort(hero, sort, domaine, cat);
   }
 
-  recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement ; auto-génère le loadout par défaut (Mêlée/Distance)
+  // LDB 40 l.25-31
+  const permis: Combatant = { ...hero, items: hero.items?.filter((i) => !leDieuReprouveLePort(hero, i, cat)) };
+  ensureDefaultLoadout(permis, cat);
+  Object.assign(hero, { loadouts: permis.loadouts, activeLoadoutId: permis.activeLoadoutId });
+  recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement
   // LDB 85 l.245 ; #6003
   const idDeMutation = mutationsAtSpawn(variante, cat)[0]?.mutationId;
   if (idDeMutation) {

@@ -46,6 +46,7 @@ import { acheverLesEffetsSansEtat } from './combat/triggeredTest';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
 import { travailEnCours } from './reprises';
 import { franchirLesEtapesSansSiege } from './cascade';
+import { jouerLesAppelsEnAttente } from './summonFlow';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
@@ -328,6 +329,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         if (detientLAutoriteDuJeu(get())) franchirLesEtapesSansSiege(get, set);
         acheverLesEffetsSansEtat(get, set);
         constaterLesMisesHorsDeCombat(get, set);
+        jouerLesAppelsEnAttente(get, set);
         relireLesConditionsDEtat(get, set);
         rattraperLesInstructionsDeDestinee(get(), set);
       }

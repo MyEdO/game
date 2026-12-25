@@ -806,7 +806,7 @@ describe('la bataille entre deux joueurs', () => {
   };
   const incanter = (banc: BancDeCarl, de: string, sur: string, sort: string) => {
     changer(banc, de, { characteristics: { ...de0(banc, de).characteristics, intelligence: 95 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }] });
-    castSpell(banc.getState, banc.setState, de0(banc, de), de0(banc, sur), sort);
+    castSpell(banc.getState, banc.setState, de0(banc, de), de0(banc, sur), sort, null);
     withActingSeat(siegeDuCombattant(banc.getState(), de0(banc, de))!, () => { banc.getState().jetLancer('incantation'); banc.getState().jetImposerLeResultat('incantation', 1); });
     expect(banc.getState().pendingCast?.result?.cast, 'prémisse : le Sort part').toBe(true);
   };

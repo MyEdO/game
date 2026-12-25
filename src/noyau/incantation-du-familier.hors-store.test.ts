@@ -239,7 +239,7 @@ it('l’Effet critique d’un Sort sans Projectile : la bête inflige la Blessur
     party: g().party.map((h) => ({ ...h, corruption: 2 })),
     possessions: [{ ...p, corps: { ...p.corps, spells: ['restauration'], talents: [...p.corps!.talents!, { talentId: 'magie-des-arcanes', spec: 'lumiere', times: 1 }] } }],
   });
-  castSpell(g, banc.setState, lu(bete), lu(maitre), 'restauration');
+  castSpell(g, banc.setState, lu(bete), lu(maitre), 'restauration', null);
   expect(g().refus).toBeNull();
   imposerLesD100(11, 40, 40, 40);
   g().jetLancer('incantation');

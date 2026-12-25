@@ -118,7 +118,7 @@ describe('le refus de lancer un sort est une raison typée (`refusDuLancer`)', (
   const MIRACLE = 'miracle-de-test';
   const cat = catalogueDeTest({
     'talents.json': [{ id: 'invocation', type: 'talents', label: 'Invocation de test', source: SOURCE, max: null, test: null, combat: { castingKind: 'invocation' }, specsSource: 'cultMiracles' }],
-    'gods.json': [{ id: CULTE, type: 'gods', label: 'Culte de test', blessings: [], miracles: [idDeFixture('spell', MIRACLE)], sinLocks: { invocation: 2 } }],
+    'gods.json': [{ id: CULTE, type: 'gods', label: 'Culte de test', blessings: [], miracles: [idDeFixture('spell', MIRACLE)], associatedSkills: ['priere'], sinLocks: { invocation: 2 } }],
     'spells.json': [{ id: MIRACLE, type: 'spells', label: 'Miracle de test', family: 'invocation', ecole: 'Invocation', subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort de test.', source: SOURCE }],
   });
   /** Le refus du prêtre `p` qui prie le miracle du culte de test sur lui-même, hors combat. */
