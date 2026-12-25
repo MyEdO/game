@@ -37,7 +37,7 @@
 - [Gabarits d'Orques et de Gobelins — TT 03](#gabarits-dorques-et-de-gobelins--tt-03)
 - [Gabarits de trolls — TT 10](#gabarits-de-trolls--tt-10)
 - [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm) — `TNP 06 l.7`, `TNP 12 l.5-7`, `TNP 23 l.25-33`, `WBM 13 l.5`, `WBM 14 l.5`
-- [Gabarits d'esprits des bois et d'objets animés (Salzenmund, EERC)](#gabarits-desprits-des-bois-et-dobjets-animés-salzenmund-eerc)
+- [Gabarits d'esprits des bois (Salzenmund)](#gabarits-desprits-des-bois-salzenmund)
 - [Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)](#où-vivent-les-morts-sans-repos-ldb-lrc-ade-i-eerc-ew-tnp) — `LDB 56 l.24`, `ADE I 05 l.166`, `EW 05 l.31`, `TNP 03 l.9`
 
 ---
@@ -752,129 +752,13 @@ Les deux profils impriment la même ligne de Traits (`SWC 03 l.392`, `l.408`).
 
 ### Règle
 
-#### Gabarits de morts-vivants › Appliquer un gabarit
+#### Gabarits › Le profil à prendre
 
-**Prends le profil du Squelette ou du Zombie**, ajoute ce que donne le gabarit, puis refais le total des Blessures. (TNP 04 l.7, TNP 11 l.5)
+- **Guerriers et sorciers du Chaos** : un profil du livre de base, celui du Guerrier du Chaos par exemple. (WBM 04 l.11)
 
-#### Gabarits de morts-vivants › Morts d'une fosse commune
+#### Gabarits › Sorcier du Chaos en armure
 
-**Sur un Squelette ou un Zombie.** Plusieurs corps n'en font plus qu'un. (TNP 06 l.5, TNP 06 l.7)
-
-- **Caractéristiques** : 20 de plus en Force et Endurance ; 5 de moins en Agilité et Dextérité ; Capacité de Tir à 0. (TNP 06 l.13, TNP 06 l.19)
-- **Traits** : *Corruption (Mineure), Insensible à la douleur, Stupide, Nuée*. (TNP 06 l.15)
-- **Si tu veux** : *Bestial, Régénération, Taille (Grande), Territorial*. (TNP 06 l.17)
-
-#### Gabarits de morts-vivants › Revenant
-
-- **Caractéristiques** : 15 de plus en Capacité de Combat et Endurance ; 10 de plus en Capacité de Tir, Force, Initiative, Intelligence, Force Mentale et Sociabilité. (TNP 09 l.11)
-- **Compétences** : 20 de plus en Corps à corps (Base ou Deux mains) ; 10 en Intimidation, Commandement et Perception. (TNP 09 l.13)
-- **Talents** : *Vigilance, Coude-à-coude, Menaçant, Robuste*. (TNP 09 l.15)
-- **Équipement** : armure de mailles, arme simple, et un bouclier ou une arme à deux mains. (TNP 09 l.17)
-
-#### Gabarits de morts-vivants › Champion revenant
-
-- **Caractéristiques** : 40 de plus en Force Mentale ; 30 de plus en Capacité de Combat, Intelligence et Sociabilité ; 25 de plus en Endurance ; 20 de plus en Capacité de Tir, Force et Initiative. (TNP 10 l.11)
-- **Compétences** : 30 de plus en Langue (Classique) et Savoir (Guerre) ; 20 en Intimidation, Corps à corps (Base ou Deux mains), Commandement, Savoir (Histoire) et Perception. (TNP 10 l.13)
-- **Talents** : *Vigilance, Combat instinctif, Coude-à-coude, Menaçant, Robuste, Coup puissant 2, Seigneur de guerre*. (TNP 10 l.15)
-- **Équipement** : armure de plates, arme simple, et un bouclier ou une arme à deux mains. (TNP 10 l.17)
-
-#### Gabarits de morts-vivants › Liche maître des cadavres
-
-**Sur un Zombie**, qui perd le Trait *Fabriqué*. (TNP 07 l.7)
-
-- **Caractéristiques** : 45 de plus en Force Mentale ; 40 de plus en Intelligence ; 20 de plus en Capacité de Tir ; 15 de plus en Initiative ; 10 de plus en Capacité de Combat, Endurance et Sociabilité. (TNP 07 l.13)
-- **Compétences** : 20 de plus en Calme ; 15 en Intimidation et Langue (Magick) ; 10 en Focalisation, Langue (Nehekhara), Savoir (Magie) et Perception. (TNP 07 l.15)
-- **Talents** : *Magie des Arcanes, Magie noire (Nécromancie), Dur à cuire, Menaçant, Magie mineure, Lire/Écrire, Seconde vue*. (TNP 07 l.17)
-- **Sorts** : 3 mineurs, 2 des Arcanes, 1 de Nécromancie. (TNP 07 l.19)
-
-#### Gabarits de morts-vivants › Seigneur liche
-
-**Sur un Zombie**, qui perd le Trait *Fabriqué*. (TNP 08 l.7)
-
-- **Caractéristiques** : 70 de plus en Force Mentale ; 65 de plus en Intelligence ; 30 de plus en Initiative ; 20 de plus en Capacité de Combat, Capacité de Tir, Endurance et Sociabilité ; 10 de plus en Dextérité. (TNP 08 l.13)
-- **Compétences** : 30 de plus en Calme, Langue (Magick) et Savoir (Magie) ; 25 en Intimidation ; 20 en Focalisation, Langue (Nehekhara), Commandement et Perception ; 15 en Corps à corps (Base ou Armes d'hast). (TNP 08 l.15)
-- **Talents** : *Harmonisation aethyrique, Magie des Arcanes (Shyish), Magie noire (Nécromancie), Dur à cuire, Diction instinctive, Perception de la magie, Menaçant 2, Magie mineure, Lire/Écrire, Seconde vue, Mage de guerre*. (TNP 08 l.17)
-- **Sorts** : 4 mineurs, 8 des Arcanes et du Domaine de la Mort, 3 de Nécromancie. (TNP 08 l.19)
-
-#### Gabarits de morts-vivants › Montures mortes-vivantes
-
-**Sur toute bête qu'on peut monter**, de Taille Grande au plus. Intelligence, Force Mentale et Sociabilité tombent à 0. (TNP 12 l.7, TNP 13 l.17, TNP 14 l.15)
-
-- **Les deux gagnent** : *Fabriqué, Infravision, Peur 2, Insensible à la douleur, Mort-vivant, Instable*. (TNP 13 l.13, TNP 14 l.13)
-- **Squelettique** : 10 de moins en Capacité de Combat, Capacité de Tir, Initiative et Agilité. Elle a *Armure 2* et ne vole plus. (TNP 13 l.5, TNP 13 l.11, TNP 13 l.13)
-- **Putréfiée** : Mouvement −1, Capacité de Combat divisée par deux, 25 de moins en Initiative et 20 en Agilité. Si elle volait, son *Vol* est divisé par deux. (TNP 14 l.5, TNP 14 l.11)
-- **Le cavalier** : un Squelette, un Zombie, un Revenant ou une Liche peut avoir 20 de plus en Chevaucher, pour sa sorte de monture. (TNP 12 l.5)
-
-#### Gabarits de morts-vivants › Charrette à cadavres
-
-- **À 8 mètres ou moins**, les autres morts-vivants ne sont plus *Instables*. (TNP 23 l.25)
-- **À 8 mètres ou moins**, +20 pour lancer un sort de Nécromancie. (TNP 23 l.27)
-- **Avec un brasero de malefeu**, elle perd ce bonus de Nécromancie : à la place, −20 à tout Test de Savoir (Magie) à 8 mètres ou moins. (TNP 23 l.31, TNP 23 l.33)
-- **Détruite**, tout cela s'arrête. (TNP 23 l.27)
-- **Une Liche ou un Nécromancien** peut la conduire, avec 20 de plus en Chevaucher (Charrette à cadavres). (TNP 12 l.5)
-
-#### Gabarits du Chaos › Appliquer un gabarit
-
-**Pars d'un profil du livre de base**, le Guerrier du Chaos par exemple, ajoute ce que donne le gabarit, puis refais le total des Blessures. (WBM 04 l.11)
-
-#### Gabarits du Chaos › Élu
-
-- **Caractéristiques** : 10 de plus en Capacité de Combat et Initiative ; 5 de plus en Force et Endurance. (WBM 08 l.11)
-- **Compétences** : 20 de plus en Corps à corps (deux au choix) ; 10 en Calme, Esquive et Langue (Bataille). (WBM 08 l.13)
-- **Talents** : *Combat instinctif, Déterminé*. (WBM 08 l.15)
-- **Équipement** : armure de plates complète, arme simple ou fléau, et un bouclier, une arme d'hast ou une arme à deux mains. (WBM 08 l.17)
-
-#### Gabarits du Chaos › Chevalier du Chaos
-
-- **Caractéristiques** : 10 de plus en Capacité de Combat et Agilité ; 5 de plus en Force et Initiative. (WBM 09 l.11)
-- **Compétences** : 20 de plus en Chevaucher ; 10 en Athlétisme, Soin aux animaux, Langue (Bataille) et Corps à corps (Base et Cavalerie). (WBM 09 l.13)
-- **Talents** : *Cavalier émérite, Coup puissant*. (WBM 09 l.15)
-- **Équipement** : un destrier du Chaos, armure de plates complète, lance, arme simple, bouclier. (WBM 09 l.17)
-
-#### Gabarits du Chaos › Réprouvé
-
-- **Caractéristiques** : 15 de plus en Force Mentale ; 10 de moins en Initiative et Agilité ; 15 de moins en Capacité de Combat ; 20 de moins en Intelligence et Sociabilité ; 30 de moins en Capacité de Tir. (WBM 10 l.11)
-- **Compétences** : 10 de plus en Corps à corps (Bagarre). (WBM 10 l.13)
-- **Talents** : *Sans peur (Tout), Frénésie, Endurci*. (WBM 10 l.15)
-- **Équipement** : armure de plates complète. (WBM 10 l.17)
-- **Mutations** : plusieurs. Ses os et ses cornes frappent comme un coup-de-poing. (WBM 10 l.19)
-
-#### Gabarits du Chaos › Héros exalté
-
-- **Caractéristiques** : 25 de plus en Capacité de Combat, Initiative et Force Mentale ; 20 de plus en Agilité ; 15 de plus en Force et Endurance ; 10 de plus en Capacité de Tir, Intelligence et Sociabilité. (WBM 11 l.11)
-- **Compétences** : 20 de plus en Corps à corps (deux au choix) ; 15 en Calme, Esquive, Intimidation, Intuition et Commandement ; 10 en Langue (Bataille), Savoir (Guerre) et Perception. (WBM 11 l.13)
-- **Talents** : *Vigilance, Maîtrise du combat, Combat instinctif, Exaltant, Déterminé, Seigneur de guerre*. (WBM 11 l.15)
-- **Équipement** : armure de plates complète, arme simple, bouclier, et une arme d'hast ou à deux mains. (WBM 11 l.17)
-- **À cheval**, s'il a un destrier du Chaos : 20 de plus en Chevaucher. (WBM 11 l.19)
-
-#### Gabarits du Chaos › Seigneur du Chaos
-
-- **Caractéristiques** : 35 de plus en Capacité de Combat et Force Mentale ; 30 de plus en Endurance et Initiative ; 25 de plus en Force et Agilité ; 15 de plus en Intelligence et Sociabilité ; 10 de plus en Capacité de Tir. (WBM 12 l.11)
-- **Compétences** : 30 de plus en Commandement ; 25 en Calme, Intimidation et Intuition ; 20 en Savoir (Guerre), Corps à corps (deux au choix) et Perception ; 15 en Esquive et Langue (Bataille). (WBM 12 l.13)
-- **Talents** : *Vigilance, Maîtrise du combat, Combat instinctif, Exaltant, Chanceux, Déterminé, Inébranlable, Seigneur de guerre*. (WBM 12 l.15)
-- **Équipement** : armure de plates complète, arme simple, bouclier, et une arme d'hast ou à deux mains. (WBM 12 l.17)
-- **À cheval**, s'il a un destrier du Chaos : 20 de plus en Chevaucher. (WBM 12 l.19)
-
-#### Gabarits du Chaos › Sorcier du Chaos
-
-- **Caractéristiques** : 20 de plus en Intelligence et Force Mentale ; 15 de plus en Initiative ; 10 de plus en Endurance, Dextérité et Sociabilité. (WBM 15 l.11)
-- **Compétences** : 20 de plus en Perception ; 15 en Calme et Intuition ; 10 en Esquive, Divertissement (Narration), Langue (Magick), Savoir (Magie) et Corps à corps (Base ou Armes d'hast) ; 5 en Focalisation. (WBM 15 l.13)
-- **Talents** : *Magie des Arcanes, Magie mineure, Seconde vue*. (WBM 15 l.15)
-- **Sorts** : 3 mineurs, et jusqu'à 6 des Arcanes. (WBM 15 l.19)
-- **À cheval**, s'il a un destrier du Chaos : 20 de plus en Chevaucher. (WBM 15 l.21)
-
-#### Gabarits du Chaos › Seigneur sorcier
-
-- **Caractéristiques** : 35 de plus en Intelligence ; 30 de plus en Force Mentale ; 20 de plus en Initiative et Dextérité ; 15 de plus en Endurance et Agilité ; 10 de plus en Capacité de Combat et Sociabilité ; 5 de plus en Force. (WBM 16 l.11)
-- **Compétences** : 30 de plus en Intuition et Perception ; 25 en Calme, Divertissement (Narration) et Langue (Magick) ; 20 en Focalisation, Esquive et Savoir (Magie) ; 15 en Commandement ; 10 en Savoir (Théologie) et Corps à corps (Base ou Armes d'hast). (WBM 16 l.13)
-- **Talents** : *Harmonisation aethyrique, Magie des Arcanes, Diction instinctive 2, Chanceux, Perception de la magie, Menaçant, Magie mineure, Seconde vue, Sixième sens*. (WBM 16 l.15)
-- **Sorts** : 6 mineurs, et jusqu'à 12 des Arcanes. (WBM 16 l.19)
-- **À cheval**, s'il a un destrier du Chaos : 20 de plus en Chevaucher. (WBM 16 l.21)
-
-#### Gabarits du Chaos › La magie des Sorciers
-
-- **Leur Domaine** : Feu, Mort, Métal ou Ombre. Marqué par un dieu, un Sorcier peut prendre celui de Tzeentch, de Slaanesh ou de Nurgle. (WBM 13 l.5)
-- **En armure**, ils lancent mal leurs sorts, comme tout le monde. Une armure du Chaos ne les gêne pas. (WBM 14 l.5)
+**Un Sorcier en armure** lance mal ses sorts, comme tout le monde. Une armure du Chaos ne le gêne pas. (WBM 14 l.5)
 
 ### Preuves
 
@@ -918,50 +802,13 @@ Les profils et les exemples nommés sont au [catalogue](catalogue-creatures.md).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairegabarits-de-morts-vivants-et-du-chaos-tnp-wbm)
 
-## Gabarits d'esprits des bois et d'objets animés (Salzenmund, EERC)
+## Gabarits d'esprits des bois (Salzenmund)
 
-**Source :** Salzenmund 59 l.27-105, EERC 027 l.13-17
+**Source :** Salzenmund 59 l.27-105
 
 ### Règle
 
-#### Esprits des bois › Appliquer un gabarit
-
-**Prends l'Esprit des bois et ajoute ce que donne sa nature.** Les Compétences sont leur valeur finale ; une Compétence plus basse que sa Caractéristique prend celle-ci. (Salzenmund 59 l.27, Salzenmund 59 l.29)
-
-**Un esprit qui sert une Naïade** peut avoir *Amphibie* au lieu d'*Arboricole*. (Salzenmund 59 l.105)
-
-#### Esprits des bois › Pie-grièche
-
-- **En plus** : 10 en Capacité de Combat, Initiative, Sociabilité. 6 en Dextérité. 5 en Capacité de Tir et en Endurance. 5 de moins en Intelligence. (Salzenmund 59 l.39)
-- **Traits** : *Vol 8, Rage, Nuée, Pisteur*. (Salzenmund 59 l.41)
-- **Compétences** : Corps à corps (Base) 58, Pistage 47. (Salzenmund 59 l.41)
-- **Talents** : *Charge berserk, Frappe précise, Frappe blessante*. (Salzenmund 59 l.41)
-
-#### Esprits des bois › Malicieux
-
-- **En plus** : 20 en Intelligence. 15 en Sociabilité. 10 en Capacité de Combat, Initiative, Force Mentale. (Salzenmund 59 l.51)
-- **Traits** : *Perturbant, Vol 6, Lanceur de Sorts (Magie mineure)*. (Salzenmund 59 l.53)
-- **Compétences** : Représentation (Danser) 65, Charme 62, Focalisation 56. (Salzenmund 59 l.55, Salzenmund 59 l.57)
-- **Talents** : *Attirant, Distraire, Imitation*. (Salzenmund 59 l.59)
-- **Sorts** : *Feux follets, Sommeil*. (Salzenmund 59 l.59)
-
-#### Esprits des bois › Terreur
-
-- **En plus** : 20 en Initiative. 10 en Force Mentale et en Sociabilité. 5 en Capacité de Combat et en Intelligence. 15 de moins en Force. (Salzenmund 59 l.69)
-- **Traits** : *Perturbant, Terreur 2*. (Salzenmund 59 l.71)
-- **Compétences** : Intimidation 64, Charme 58, Corps à corps (Base) 52. (Salzenmund 59 l.73)
-- **Talents** : *Menaçant, Discret*. (Salzenmund 59 l.75)
-
-#### Esprits des bois › Désespoir
-
-- **En plus** : 20 en Intelligence. 15 en Endurance et en Initiative. 10 en Force Mentale et en Sociabilité. 20 de moins en Agilité, 10 en Capacité de Combat et en Capacité de Tir. (Salzenmund 59 l.85)
-- **Traits** : *Condamnation, Lanceur de Sorts (Domaine de la Vie), Protection*. (Salzenmund 59 l.87)
-- **Compétences** : Divertissement (Prophétie) 71, Focalisation 60, Intuition 55, Charme 47. (Salzenmund 59 l.89)
-- **Talents** : *Détection d'artefact, Menaçant, Sixième sens*. (Salzenmund 59 l.91)
-- **Sorts** : *Forêt d'épines*. (Salzenmund 59 l.93)
-- ***Condamnation*** : il est *Béni (Morr)* et prononce le Miracle *Condamné*, sur sa Force Mentale. (Salzenmund 59 l.95)
-
-#### Esprits des bois › Un esprit pour compagnon
+#### Gabarits › Un esprit des bois pour compagnon
 
 **Un esprit peut suivre un lanceur de sorts qui lui a rendu un grand service, ou qui lui plaît.** Il compte comme un employé. (Salzenmund 59 l.99)
 
@@ -969,13 +816,7 @@ Les profils et les exemples nommés sont au [catalogue](catalogue-creatures.md).
 2. **Si tu échoues**, il n'est qu'une lueur de bougie pour la journée. (Salzenmund 59 l.99)
 3. **Après trois jours d'échec de suite**, il te quitte. (Salzenmund 59 l.99)
 
-#### Objets animés › Une enseigne ou une statue prend vie
-
-**Prends le profil de la créature représentée**, et change ceci : (EERC 027 l.17)
-
-- **Intelligence, Force Mentale, Sociabilité** : 0. (EERC 027 l.17)
-- **Traits en plus** : *Corruption (Mineure), Fabriqué, Immunité (Critiques), Immunité Psychologique, Instable*. (EERC 027 l.17)
-- **Statue** : *Armure 3* en métal, *Armure 4* en pierre. (EERC 027 l.17)
+**Un esprit qui sert une Naïade** peut avoir *Amphibie* au lieu d'*Arboricole*. (Salzenmund 59 l.105)
 
 ### Preuves
 
@@ -985,11 +826,9 @@ Les profils et les exemples nommés sont au [catalogue](catalogue-creatures.md).
 
 > « An attendant Spite is treated as a Hireling, as per the rules in **WFRP** page 309. » — Salzenmund 59 l.99
 
-> « Leur profil est le même que celui de la créature d'origine, avec les modifications suivantes : **Caractéristiques :** Intelligence, Force Mentale et Sociabilité sont toutes de 0. » — EERC 027 l.15
-
 Le Malicieux et le Désespoir portent des Compétences imprimées sous leur Caractéristique : Focalisation 56 et 60 pour une Force Mentale de 73, Charme 47 pour une Sociabilité de 51 (Salzenmund 59 l.55, Salzenmund 59 l.89).
 
-**Implémente :** [État calculé](../implemente.generated.md#4ebestiairegabarits-d-esprits-des-bois-et-d-objets-animes-salzenmund-eerc)
+**Implémente :** [État calculé](../implemente.generated.md#4ebestiairegabarits-d-esprits-des-bois-salzenmund)
 
 ## Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)
 
@@ -1122,87 +961,14 @@ Les chapitres `LDB 77-83`, `ZI`, `EDO`, `MSR/MSRC`, `PDT`, `NADJ`, `ADE I/II` co
 
 ### Règle
 
-#### Gabarits de peaux-vertes › Appliquer un gabarit
+#### Gabarits › Appliquer un gabarit
 
-1. **Choisis une créature et un gabarit**, et ajoute ses bonus au profil. (TT 03 l.340, TT 03 l.341)
-2. **Refais le total des Blessures.** (TT 03 l.342)
-3. **S'il a une monture**, 15 de plus en Chevaucher. (TT 03 l.343)
+**Choisis une créature et un gabarit.** Ajoute ses bonus au profil, puis refais le total des Blessures. (TT 03 l.340, TT 03 l.341, TT 03 l.342) <!-- 4e -->
 
-#### Gabarits de peaux-vertes › Qui prend quoi
+#### Gabarits › L'équipement qui change
 
-- **Orque noir** : pas de tirailleur ni de chaman. (TT 03 l.220)
-- **Gnoblar** : pas de seigneur de guerre ni de chaman. (TT 03 l.110)
-- **Snotling** : soldat ou tirailleur seulement, avec des armes de lancer pour tout équipement. (TT 03 l.276)
-- **Chaman et seigneur chaman** : retire le Trait *Armure*. (TT 03 l.487)
-- **Orque sauvage** : un bouclier pour toute armure, et ses peintures valent *Protection 10*. (TT 03 l.447)
-- **Ogre** : le chef est un Cogneur, le seigneur de guerre un Tyran, l'élite un Tripes-de-fer. (TT 09 l.46, TT 09 l.52)
-- **Équipement d'un Ogre** : un gant de fer au lieu du bouclier, qui compte comme une targe. (TT 09 l.42)
-- **Chasseur ogre** : un tirailleur, avec Projectiles (Lancer) et trois javelots. (TT 09 l.44)
-- **Boucher et maître massacreur** : le chaman et le seigneur chaman, avec la Magie de la Gueule. **Ventre-Feu** : un chaman du Domaine du Feu. (TT 09 l.48)
-- **Ogre qui lance des sorts** : échange les bonus d'Intelligence et d'Endurance du gabarit. (TT 09 l.50)
-
-#### Gabarits de peaux-vertes › Soldat
-
-- **En plus** : 5 en Capacité de Combat, Force, Endurance, Force Mentale. 10 en Initiative. (TT 03 l.369)
-- **Compétences, en plus** : 10 en Calme, Esquive, Corps à corps (Base ou Armes d'hast). (TT 03 l.371)
-- **Talents** : *Combat instinctif, Déterminé*. (TT 03 l.373)
-- **Équipement** : arme simple, lance, bouclier, armure de cuir. (TT 03 l.375)
-
-#### Gabarits de peaux-vertes › Tirailleur
-
-- **En plus** : 5 en Capacité de Tir et en Force Mentale. 10 en Initiative et en Agilité. (TT 03 l.385)
-- **Compétences, en plus** : 10 en Esquive, Perception, Projectiles (Arc, Fronde ou Lancer), Discrétion (Rurale ou Souterraine). (TT 03 l.387)
-- **Talents** : *Tir précis, Fuite !*. (TT 03 l.389)
-- **Équipement** : arc, arc court ou fronde avec 12 tirs, ou armes de lancer. Arme simple. (TT 03 l.391)
-
-#### Gabarits de peaux-vertes › Élite
-
-- **En plus** : 10 en Capacité de Combat, Force, Endurance, Agilité. 15 en Force Mentale. 20 en Initiative. (TT 03 l.401)
-- **Compétences, en plus** : 15 en Calme et en Esquive. 10 en Intimidation, 5 en Commandement. 20 en Corps à corps (Base, Armes d'hast ou À deux mains). (TT 03 l.403)
-- **Talents** : *Vigilance, Combat instinctif, Déterminé*. (TT 03 l.405)
-- **Équipement** : arme d'hast ou à deux mains, arme simple, bouclier, mailles. (TT 03 l.407)
-
-#### Gabarits de peaux-vertes › Chef
-
-- **En plus** : 25 en Capacité de Combat, Initiative, Force Mentale. 20 en Agilité. 15 en Force et en Endurance. 10 en Capacité de Tir, Intelligence, Sociabilité. (TT 03 l.417)
-- **Compétences, en plus** : 15 en Calme, Esquive, Intimidation, Intuition, Commandement, Corps à corps (deux au choix). 10 en Savoir (Guerre) et en Perception. (TT 03 l.419)
-- **Talents** : *Vigilance, Combat instinctif, Assaut féroce, Exaltant, Déterminé, Seigneur de guerre*. (TT 03 l.421)
-- **Équipement** : celui de l'élite, ou des plates. Au choix, un arc et 12 flèches, avec 10 en Projectiles (Arc). (TT 03 l.423, TT 03 l.425)
-
-#### Gabarits de peaux-vertes › Seigneur de guerre
-
-- **En plus** : 35 en Capacité de Combat et en Force Mentale. 30 en Endurance et en Initiative. 25 en Force et en Agilité. 15 en Intelligence et en Sociabilité. 10 en Capacité de Tir. (TT 03 l.435)
-- **Compétences, en plus** : 30 en Commandement. 25 en Calme, Intimidation, Intuition. 20 en Savoir (Guerre), Corps à corps (deux au choix), Perception. 15 en Esquive. (TT 03 l.437)
-- **Talents** : ceux du chef, avec *Chanceux* et *Inébranlable*. (TT 03 l.439)
-- **Équipement** : celui du chef. L'arc va avec 15 en Projectiles (Arc). (TT 03 l.441, TT 03 l.443)
-
-#### Gabarits de peaux-vertes › Chaman
-
-- **En plus** : 15 en Initiative, Intelligence, Force Mentale. 10 en Dextérité. 5 en Endurance. (TT 03 l.457)
-- **Compétences, en plus** : 20 en Perception. 15 en Calme et en Intuition. 10 en Esquive, Divertissement (Narration), Langue (Magick), Savoir (Magie), Corps à corps (Base ou Armes d'hast). 5 en Focalisation. (TT 03 l.459)
-- **Talents** : *Magie des Arcanes, Magie mineure, Seconde vue*. (TT 03 l.461)
-- **Sorts** : 3 mineurs et 3 de son Domaine au plus. (TT 03 l.465)
-
-#### Gabarits de peaux-vertes › Seigneur chaman
-
-- **En plus** : 35 en Intelligence. 30 en Force Mentale. 20 en Initiative et en Dextérité. 15 en Endurance et en Agilité. 10 en Capacité de Combat et en Sociabilité. 5 en Force. (TT 03 l.475)
-- **Compétences, en plus** : 30 en Intuition et en Perception. 25 en Calme, Divertissement (Narration), Langue (Magick). 20 en Focalisation, Esquive, Savoir (Magie). 15 en Commandement. 10 en Savoir (Théologie), Corps à corps (Base ou Armes d'hast). (TT 03 l.477)
-- **Talents** : ceux du chaman, avec *Harmonisation aethyrique, Diction instinctive 2, Chanceux, Perception de la magie, Menaçant, Sixième sens*. (TT 03 l.479)
-- **Sorts** : 6 mineurs et 9 de son Domaine au plus. (TT 03 l.483)
-
-#### Gabarits de peaux-vertes › Leurs montures
-
-| Cavalier | Monture |
-|---|---|
-| **Orque, Orque sauvage** | Sanglier de guerre |
-| **Orque noir**, chef ou seigneur de guerre | Sanglier de guerre |
-| **Gobelin, Hobgobelin** | Loup géant |
-| **Gobelin des forêts** | Araignée géante |
-| **Gobelin de la nuit**, soldat ou élite | Squig sauteur |
-| **Gobelin de la nuit**, chef, seigneur ou chaman | Squig géant |
-| **Ogre**, élite ou chef | Crocs-de-givre |
-
-(TT 03 l.537, TT 03 l.541, TT 03 l.545, TT 03 l.549, TT 03 l.553, TT 03 l.557, TT 03 l.561)
+- **Snotling** : des armes de lancer, et rien d'autre. (TT 03 l.276)
+- **Orque sauvage** : un bouclier pour toute armure. (TT 03 l.447)
 
 ### Preuves
 
@@ -1349,30 +1115,6 @@ Trappings: Hand Weapon, Ritual Dress incorporating many ingredients and fetishes
 ## Gabarits de trolls — TT 10
 
 **Source :** TT 10 l.99-227
-
-### Règle
-
-#### Gabarits de trolls › Appliquer un gabarit
-
-**Un seul type** : troll de pierre, des rivières, du Chaos ou de bile. (TT 10 l.99)
-
-**Puis ce que tu veux parmi** : vieux, affamé, massif. La sorcière troll part d'un troll des rivières. (TT 10 l.106, TT 10 l.111)
-
-#### Gabarits de trolls › Types
-
-- **De pierre** : 5 de plus en Endurance, 10 de plus en Escalade. *Armure 3, Résistance à la Magie 2, Vision nocturne*. Talents *Nomade, Bon marcheur (Terrain rocheux)*. (TT 10 l.121, TT 10 l.123, TT 10 l.125, TT 10 l.127)
-- **Des rivières** : 5 de plus en Initiative. *Amphibie, Perturbant, Vision nocturne, Furtif, Limicole*. (TT 10 l.137, TT 10 l.139)
-- **Du Chaos** : 10 de plus en Capacité de Combat et en Force Mentale, 5 de plus en Force et en Initiative. *Corruption (Mineure)*, et 2 jets sur la table des mutations physiques. Son vomi expose à une Corruption Modérée. (TT 10 l.149, TT 10 l.151, TT 10 l.153)
-- **De bile** : 10 de plus en Endurance et en Force Mentale, 5 de plus en Initiative, 10 de moins en Capacité de Combat. *Sang corrosif, Corruption (Modérée), Maladie (Flux Sanglant), Perturbant*. Il ne régénère que la moitié de 1d10, et son vomi suit le sort *Flot de corruption*. (TT 10 l.163, TT 10 l.165, TT 10 l.167, TT 10 l.169)
-
-#### Gabarits de trolls › Vieux, affamé, massif, sorcière
-
-- **Vieux** : 10 de plus en Capacité de Combat, Force, Endurance, 5 de plus en Force Mentale, 5 de moins en Initiative, 1 de moins en Mouvement. *Énorme, Insensible à la douleur, Vision nocturne*. *Furtif* tant qu'il ne bouge pas et n'agit pas. Talent *Bon marcheur* sur son terrain. (TT 10 l.179, TT 10 l.181, TT 10 l.183)
-- **Affamé** : 10 de plus en Capacité de Combat et en Initiative, 5 de plus en Agilité, 1 de plus en Mouvement, 5 de moins en Intelligence et 10 de moins en Force Mentale. *Frénésie, Affamé*. Un repas de Taille Moyenne pris en paix met fin au gabarit. Sans rien manger pendant 24 heures, il souffre de la Faim. (TT 10 l.193, TT 10 l.195)
-- **Massif** : 5 de plus en Force et en Endurance, 3 de moins en Initiative, 5 de moins en Agilité, 1 de moins en Mouvement. *Énorme, Insensible à la douleur*. (TT 10 l.205, TT 10 l.207)
-- **Sorcière** : 10 de plus en Force et en Endurance, 5 de plus en Initiative, 30 de plus en Intelligence, 20 de plus en Force Mentale. *Énorme, Souffle 10 (Poison)*. 20 de plus en Focalisation (Shyish) et en Langue (Magick), Domaine de la Mort. Talents *Harmonisation aethyrique, Baratiner, Diction instinctive, Perception de la magie, Seconde vue, Mage de guerre*. Dans l'eau, elle n'est plus *Stupide*. (TT 10 l.221, TT 10 l.223, TT 10 l.225, TT 10 l.227)
-
-### Preuves
 
 > « In order to create a unique Troll, a GM must first decide what type it is. There are Type Templates for four types of Troll, and only one of these templates can be applied. » — TT 10 l.99
 

@@ -1535,59 +1535,22 @@
       {
         "titre": "Gabarits d'adversaires",
         "sections": [
-          "5e/bestiaire#gabarits-de-créature"
+          "5e/bestiaire#gabarits-de-créature",
+          "4e/bestiaire#gabarits-dorques-et-de-gobelins--tt-03",
+          "4e/bestiaire#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm",
+          "5e/elfes-noirs#gabarits-delfe-noir-templates",
+          "4e/elfes#corsaires-de-flariel--profil-et-gabarits",
+          "4e/bestiaire#gabarits-desprits-des-bois-salzenmund"
         ],
-        "voir": [
-          "Orques et Gobelins",
-          "Gabarits de trolls",
-          "Morts-vivants et charrettes à cadavres",
-          "Guerriers et sorciers du Chaos",
-          "Gabarits d'Elfes noirs",
-          "Corsaires de Flariel",
-          "Esprits des bois et objets animés"
-        ]
+        "dites": [
+          "4e/bestiaire#gabarits-de-trolls--tt-10"
+        ],
+        "liste": "Gabarits de créature"
       },
       {
         "titre": "Orques et Gobelins",
         "sections": [
-          "4e/bestiaire#quand-les-peaux-vertes-se-disputent--tt-03",
-          "4e/bestiaire#gabarits-dorques-et-de-gobelins--tt-03"
-        ]
-      },
-      {
-        "titre": "Gabarits de trolls",
-        "sections": [
-          "4e/bestiaire#gabarits-de-trolls--tt-10"
-        ]
-      },
-      {
-        "titre": "Morts-vivants et charrettes à cadavres",
-        "sections": [
-          "4e/bestiaire#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm~Gabarits de morts-vivants"
-        ]
-      },
-      {
-        "titre": "Guerriers et sorciers du Chaos",
-        "sections": [
-          "4e/bestiaire#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm~Gabarits du Chaos"
-        ]
-      },
-      {
-        "titre": "Gabarits d'Elfes noirs",
-        "sections": [
-          "5e/elfes-noirs#gabarits-delfe-noir-templates"
-        ]
-      },
-      {
-        "titre": "Corsaires de Flariel",
-        "sections": [
-          "4e/elfes#corsaires-de-flariel--profil-et-gabarits"
-        ]
-      },
-      {
-        "titre": "Esprits des bois et objets animés",
-        "sections": [
-          "4e/bestiaire#gabarits-desprits-des-bois-et-dobjets-animés-salzenmund-eerc"
+          "4e/bestiaire#quand-les-peaux-vertes-se-disputent--tt-03"
         ]
       }
     ]

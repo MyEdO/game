@@ -91,13 +91,13 @@ L'année qui suit la mort d'un roi phénix compte encore à son règne (HEPG 03 
 
 #### Navires des Hauts Elfes › De guerre
 
-| Navire | Éq. | Voiles | Man | Taille | E | B | Cont. |
+| Navire | Éq. | Voiles | Man | Long. | E | B | Cont. |
 |---|---|---|---|---|---|---|---|
-| Navire-dragon | 80 | 12 (30) | +2 DR | 55 | = | = | 600 |
-| Navire-aigle | 45 | 12 (15) | +2 DR | 45 | = | = | 350 |
-| Navire-épervier | 20 | 10 (10) | +3 DR | 35 | = | = | 100 |
-| Faucon sanglant | 18 | 11 (8) | +3 DR | 30 | = | = | 75 |
-| Navire-faucon | 15 | 9 (8) | +2 DR | 25 | = | = | 50 |
+| Navire-dragon | = | = | = | = | = | = | = |
+| Navire-aigle | = | = | = | = | = | = | = |
+| Navire-épervier | = | = | = | = | = | = | = |
+| Faucon sanglant | = | = | = | = | = | = | = |
+| Navire-faucon | = | = | = | = | = | = | = |
 
 (HEPG 11 l.37-43)
 
@@ -172,11 +172,11 @@ Le faucon sanglant (*Bloodhawk*) n'a pas de batterie décrite (HEPG 11 l.72). R�
 
 #### Navires des Hauts Elfes › De commerce
 
-| Navire | Éq. | Voiles | Man | Taille | E | B | Cont. |
+| Navire | Éq. | Voiles | Man | Long. | E | B | Cont. |
 |---|---|---|---|---|---|---|---|
-| Albatros | 75 | 10 (30) | +1 DR | 50 | = | = | 700 |
-| Aigle royal | 20 | 8 (10) | +1 DR | 40 | = | = | 450 |
-| Torda | 4 | 6 (2) | +1 DR | 20 | = | = | 50 |
+| Albatros | = | = | = | = | = | = | = |
+| Aigle royal | = | = | = | = | = | = | = |
+| Torda | = | = | = | = | = | = | = |
 
 (HEPG 13 l.3-9)
 
@@ -1350,68 +1350,13 @@ Véhicules routiers du cœur : [`deplacement.md`](deplacement.md#dégâts-inflig
 
 ### Règle
 
-#### Corsaires de Flariel › Appliquer un gabarit
+#### Gabarits › Le profil à prendre
 
-**Prends un Elfe noir et ajoute les bonus de son rang à bord.** (CCF 05 l.3-7)
-
-#### Corsaires de Flariel › Capitaine
-
-- **En plus** : 20 en Capacité de Combat, Capacité de Tir, Initiative, Agilité, Force Mentale, Sociabilité. 10 en Force, Endurance, Dextérité, Intelligence. (CCF 06 l.11)
-- **Compétences, en plus** : 20 en Langue (au choix). 15 en Athlétisme, Calme, Intimidation, Intuition, Commandement, Corps à corps (deux au choix), Perception, Projectiles (au choix), Voile (au choix). 10 en Esquive, Résistance, Orientation, Ramer, Natation. 5 en Escalade. (CCF 06 l.13)
-- **Talents** : *Souplesse féline, Combat instinctif, Maniement de deux armes, Assaut féroce, Combattant au contact, Exaltant, Menaçant, Pilote, Orateur, Lire/Écrire, Pied marin, Nageur endurant*. (CCF 06 l.15)
-- **Équipement** : deux armes simples, armure de cuir ou de mailles, une arme à distance. (CCF 06 l.17)
-
-#### Corsaires de Flariel › Second
-
-- **En plus** : 15 en Capacité de Combat, Initiative, Agilité, Sociabilité. 10 en Capacité de Tir, Force, Endurance, Dextérité, Force Mentale. 5 en Intelligence. (CCF 07 l.11)
-- **Compétences, en plus** : 20 en Langue (au choix). 15 en Voile (au choix). 10 en Athlétisme, Calme, Résistance, Intimidation, Intuition, Corps à corps (deux au choix), Orientation, Perception, Projectiles (au choix), Ramer, Natation. 5 en Escalade, Esquive, Commandement. (CCF 07 l.13)
-- **Talents, au choix** : *Maniement de deux armes, Assaut féroce, Combattant au contact, Menaçant, Pilote, Orateur, Lire/Écrire, Pied marin, Nageur endurant*. (CCF 07 l.15)
-- **Équipement** : deux armes simples, armure de cuir ou de mailles, une arme à distance. (CCF 07 l.17)
-
-#### Corsaires de Flariel › Corsaire
-
-- **En plus** : 10 en Capacité de Combat et en Initiative. 5 en Capacité de Tir, Force, Endurance, Agilité, Dextérité, Force Mentale, Sociabilité. (CCF 08 l.11)
-- **Compétences, en plus** : 10 en Calme, Esquive, Corps à corps (Base), Projectiles (au choix). 5 en Athlétisme, Escalade, Orientation, Ramer, Voile (au choix), Natation. (CCF 08 l.13)
-- **Talents** : *Maniement de deux armes, Combattant au contact, Pied marin*. (CCF 08 l.15)
-- **Équipement** : deux armes simples, armure de cuir ou de mailles, une arme à distance. (CCF 08 l.17)
-
-#### Corsaires de Flariel › Matelot
-
-- **Profil** : celui de l'Elfe noir, sans rien de plus. (CCF 09 l.11)
-- **Compétences, en plus** : 10 en Voile (au choix) et en Natation. 5 en Escalade, Résistance à l'alcool, Esquive, Résistance, Orientation, Divertissement (Chant ou Narration), Musicien (au choix), Ramer, Corps à corps (Base). (CCF 09 l.13)
-- **Talents** : *Loup de mer, Pilote, Pied marin, Nageur endurant*. (CCF 09 l.15)
-- **Équipement** : seau, couteau, corde. (CCF 09 l.17)
-
-#### Corsaires de Flariel › Rameur
-
-- **En plus** : 10 en Force. 5 en Endurance et en Sociabilité. (CCF 10 l.11)
-- **Compétences, en plus** : 20 en Ramer. 15 en Résistance. 5 en Calme et en Esquive. (CCF 10 l.13)
-- **Talents** : *Loup de mer, Pied marin, Brouet, Costaud*. (CCF 10 l.15)
-- **Équipement** : chaînes, haillons. (CCF 10 l.17)
-
-#### Corsaires de Flariel › Vigie
-
-- **En plus** : 10 en Initiative. 5 en Agilité et en Dextérité. (CCF 11 l.11)
-- **Compétences, en plus** : 15 en Perception. 10 en Escalade, Esquive, Voile (au choix), Natation. 5 en Projectiles (au choix) et en Discrétion (Rurale). (CCF 11 l.13)
-- **Talents** : *Fuite !, Loup de mer, Pied marin*. (CCF 11 l.15)
-- **Équipement** : couteau, une arme à distance. (CCF 11 l.17)
-
-#### Corsaires de Flariel › Dompteur
-
-- **En plus** : 10 en Capacité de Tir. 5 en Capacité de Combat, Initiative, Agilité, Intelligence, Force Mentale. (CCF 12 l.11)
-- **Compétences, en plus** : 15 en Dressage (au choix), Emprise sur les animaux, Chevaucher (au choix). 10 en Soin aux animaux, Conduite d'attelage, Corps à corps (Base), Projectiles (Entraves), Pistage. 5 en Calme et en Intimidation. (CCF 12 l.13)
-- **Talents** : *Affinité avec les animaux, Claquer le fouet, Lire/Écrire*. (CCF 12 l.15)
-- **Équipement** : cravache ou fouet, filet. (CCF 12 l.17)
-
-#### Corsaires de Flariel › Sorcière
-
-- **En plus** : 20 en Intelligence et en Force Mentale. 10 en Initiative et en Sociabilité. 5 en Capacité de Combat, Agilité, Dextérité. (CCF 13 l.11)
-- **Compétences, en plus** : 20 en Focalisation, Calme, Esquive, Intuition, Langue (Magick), Savoir (Magie noire), Savoir (Magie). 15 en Intimidation et en Perception. 10 en Commandement et en Corps à corps (Base). (CCF 13 l.13)
-- **Talents** : *Harmonisation aethyrique, Magie des Arcanes* (au choix), *Attirant, Diction instinctive, Magie mineure, Lire/Écrire, Seconde vue, Sixième sens*. (CCF 13 l.15)
-- **Sorts** : 5 mineurs, et 7 des Domaines des Couleurs, de la Sorcellerie ou de la Magie noire. (CCF 13 l.19)
-- **Équipement** : diadème, arme simple, robe. (CCF 13 l.17)
+- **Pillards des mers** : un Elfe noir, un humain ou toute créature qui écume les mers, Gobelin ou mort-vivant compris. (CCF 04 l.47)
 
 ### Preuves
+
+> « The following templates will help GMs create Dark Elf reavers for their games, or modify the profile of Humans and other creatures to reflect other seaborne raiders. » — CCF 04 l.47
 
 **Elfe noir** (CCF 05 l.9-15) :
 

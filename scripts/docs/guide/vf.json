@@ -82,7 +82,7 @@
     "venin-d-araignee": "Blessée, la cible fait un **Test de Résistance Intermédiaire (+0)**, ou reçoit 1 État *Empoisonné*. Ce venin endort sans tuer : à 0 Blessure, elle est *Inconsciente*, et ses États *Empoisonné* ne risquent plus de la tuer.",
     "ithilmar": "L'acier d'étoile des Elfes, léger et incorruptible, trouvé sur le seul volcan de l'Enclume de Vaul. Plates, écailles, mailles ou barde de cheval.\n\n- **Encombrement** : au moins 1 par pièce de plates portée dans le sac.\n- **Disponibilité** : toujours Unique.\n- **Prix** : 128 fois celui de la pièce ordinaire. Un camail à 1 CO en coûte 128.",
     "armure-draconique": "Un acier enchanté, forgé à l'Enclume de Vaul, qui résiste au feu. Seulement des pièces de plates.\n\n- **À la Localisation couverte**, une attaque ne te donne pas d'État *En flammes*. En armure complète, rien ne t'en donne.\n- **Contre une attaque de chaleur**, comme le Souffle d'un Dragon ou un Sort du Feu : les PA comptent toujours, et ils sont **doublés**.\n- **Elle ne protège pas** du manque d'air, de la fumée ni d'une longue exposition à la chaleur.\n- **Disponibilité** : toujours Unique. **Prix** : 1 024 fois celui de la pièce ordinaire.",
-    "bois-du-bosquet-eternel": "Tout Test pour travailler ce bois subit **−4 DR**. L'arme d'hast ou l'arc obtenu a l'Atout *Solide 4*.",
+    "bois-du-bosquet-eternel": "",
     "trait-barbele": "**Si le tir blesse** : **Test d'Esquive Intermédiaire (+0)**, ou le harpon se loge dans la cible. Elle tombe *À Terre*, et le char la traîne sur 1d10 mètres à son Tour, avec les Dégâts qui vont avec.\n\n**L'arracher** : **Test Difficile (−20)**, et 1 Blessure de plus."
   },
   "skills": {
@@ -879,8 +879,8 @@
     "meneur": 364,
     "rapide": 364,
     "ruse": 364,
-    "vulnerable-au-froid": "**−4 DR** aux Tests de Résistance contre le froid.",
-    "vulnerable-a-la-chaleur": "**−4 DR** aux Tests de Résistance contre la chaleur."
+    "vulnerable-au-froid": "",
+    "vulnerable-a-la-chaleur": ""
   },
   "maneuvers": {
     "s-essuyer-les-yeux": "Un linge sur les yeux retire les États *Aveuglé* de l'*Écoulement oculaire* pendant 3 Rounds. Ils reviennent ensuite, un par Round."
@@ -1484,13 +1484,13 @@
     "feuillecoeur": "Séchée puis brûlée, cette herbe a une odeur forte et une lumière vive qui excitent les Dragons.\n\n- **Un Dragon qui en respire la fumée** perd 1 État *Exténué*.\n- **Un Dragon éveillé qui la voit ou la sent** remarque aussitôt où elle brûle. S'il a déjà aidé des Elfes, il comprend qu'on l'appelle, mais peut mal le prendre si on le dérange pour rien ou sans respect. Un Dragon sauvage ou hostile ne sera pas mieux disposé.",
     "palliatif-viridescent": "Un liquide vert pâle que les Elfes boivent pour calmer leurs désirs. Une dose par fiole. **Pendant 12 heures**, un Elfe :\n\n- a son *Yenlui* équilibré ;\n- ne peut pas entrer en *Frénésie* ;\n- ignore *Préjugé*, *Animosité* et *Haine* ;\n- relance ses Tests de Calme ratés contre la *Peur* et la *Terreur* ;\n- perd les bonus d'un Rêve ou d'une Obsession, et peut en ignorer les malus.",
     "baton-de-nightelm": "Fait dans un arbre d'Ellyrion devenu rare. Il te donne *Résistance à la Magie 3* contre les Sorts de Sorcellerie, de Démonologie, de Nécromancie, de Magie noire et du Chaos qui te visent. On en fait parfois le manche d'une arme d'hast.",
-    "baton-du-bosquet-eternel": "Un bois d'Eataine baigné de magie, si dur que tout Test pour le travailler subit **−4 DR**. Une arme d'hast ou un arc fait dans ce bâton a l'Atout *Solide 4*.",
+    "baton-du-bosquet-eternel": "Un bois d'Eataine baigné de magie, très dur à travailler.",
     "lame-epineuse": "*Ghlaith* en elfique : une vieille arme de duel courte, à lame crochue, faite pour paralyser d'un coup au bas du dos ou aux membres.",
     "faucheuse-d-ames": "*Lakelui* en elfique : une longue lame barbelée, pour achever l'adversaire d'un duel.",
     "lames-de-brassard": "Des lames de rasoir montées sur des brassards ajustés, pour taillader au corps à corps.",
     "filet-a-une-main": "Le filet des dompteurs et des gladiateurs elfes noirs, qui provoque et entrave l'adversaire. Il se manie d'une main, au contraire du filet lesté.",
     "arbalete-a-repetition": "*Uraithen*, la pluie de mort. Elle a remplacé l'arc chez les Elfes noirs : moins de portée et de puissance, mais bien plus de tirs.",
-    "arbalete-de-poing-a-repetition": "L'arme des corsaires, souvent portée par paire. **3 tirs** avant de recharger.",
+    "arbalete-de-poing-a-repetition": "L'arme des corsaires, souvent portée par paire.",
     "heaume-elfe-noir": "Un heaume haut à visage ouvert. La visière, la bavière ou le camail lui retire le Défaut *Partielle*.",
     "barvalk": "Une liqueur naine que les cavaliers noirs boivent contre le froid des nuits. Elle retire tes États *Exténué* et annule **1 Test de Résistance raté** contre le froid.",
     "hushalta": "Le « lait maternel », épais et âcre, fait guérir vite, au prix de cauchemars et d'hallucinations. À forte dose, on en perd la mémoire.\n\n**Pour chaque dose :**\n\n- tu dors 1d10 heures ;\n- tu récupères tout de suite ton Bonus d'Endurance en Blessures, puis autant chaque heure ;\n- **+2 DR** au Test de Résistance contre une *Infection Mineure* ou une *Blessure Purulente* ;\n- au réveil, **−20 en Initiative et en Intelligence** pendant 2 heures. Ces pertes doublent si tu en reprends moins de 10 heures après le réveil.",
@@ -4054,7 +4054,7 @@
   "vehicles": {
     "barge-fluviale": [
       "",
-      "Porte **300 Points d'Encombrement**. Trois membres d'équipage.",
+      "",
       312,
       {
         "Endurance": null,
@@ -4064,7 +4064,7 @@
     ],
     "barque-fluviale": [
       "",
-      "Porte **60 Points d'Encombrement**. Un seul rameur suffit.",
+      "",
       312,
       {
         "Endurance": null,
@@ -4074,22 +4074,22 @@
     ],
     "coracle": [
       "",
-      "Un petit bateau de cuir ou d'écorce tendu sur du bois, pour une personne, facile à porter et mû par une seule rame. Porte **10 Points d'Encombrement**.",
+      "Un petit bateau de cuir ou d'écorce tendu sur du bois, pour une personne, facile à porter.",
       312,
       {
         "Endurance": null,
         "Blessures": null
       }
     ],
-    "vaisseau-fantome": "Dix Grands canons sur le pont, cinq de chaque bord. Le navire est *À demi réel*.",
-    "barge-a-vapeur": "Un pont plat de 9 mètres sur 3, une roue à l'arrière, deux petites cabines. **Quatre nains** : un capitaine, un ingénieur, deux manœuvres. Le moteur sert aussi à une grue pliante.\n\nBien chargée, elle porte **800 Enc**. Lente, sans armure ni arme, elle voyage en convoi de cinq au plus, escortée par des *Canonnières* le jour, à l'abri d'une auberge fortifiée la nuit.",
-    "canonniere": "Un bateau blindé d'environ 8 mètres, avec une roue de chaque côté. **Huit nains**, et jusqu'à six de plus si le danger le demande.\n\n- **Armure** : 5 PA pour l'éperon, à l'avant ; 2 PA partout ailleurs.\n- **Deux tourelles**, pierrier ou canon orgue. Celle de l'avant tire sur 180 degrés, à l'abri lourd (−30 pour viser ses servants). Celle de l'arrière tire tout autour, à l'abri moyen (−20).",
-    "monitor": "Une coque d'acier basse sur l'eau, sous un château fermé. **20 à 25 nains.** Il garde les côtes : bas, il craint le gros temps.\n\n- **Armure** : 2 PA.\n- **Éperon.**\n- **Une tourelle** qui tire sur 270 degrés, avec deux Canons Briseurs. L'un peut céder la place à un canon à flammes, contre les navires de bois.\n- **Jusqu'à cinq Canons Briseurs** de chaque bord.",
-    "cuirasse": "Plus grand et plus stable que le *Monitor*, il va loin en mer. Deux roues, chacune son moteur, le font tourner court. **75 à 100 nains.**\n\n- **Armure** : 2 PA partout.\n- **Deux tourelles fermées**, avant et arrière, à deux Canons Tempête, avec un Canon Briseur au-dessus de chacune.\n- **Quatre Canons Briseurs** de chaque bord.\n- **Des meurtrières** pour l'abordage : pierriers, canons orgues ou arbalètes.",
-    "dreadnought": "Le plus grand navire nain, capable de couler une flottille à lui seul. Trois roues le portent jusque dans la mer du Sud.\n\n- **Armure** : 2 PA partout.\n- **Quatre tourelles**, deux à l'avant et deux à l'arrière, à deux Canons Tonnerre chacune : huit en tout.\n- **Deux petites tourelles** près de la passerelle, à un Canon Tempête.\n- **Cinq Canons Briseurs** de chaque bord, et des meurtrières pour l'abordage.\n\nL'armement change souvent selon l'ingénieur ou l'amiral.",
-    "foreuse-naine": "Un foret à vapeur sur roues, qui avance seul. **Quatre nains** la mènent. Un modèle de guerre emporte en plus jusqu'à douze nains en armure, pour surprendre les Skavens dans leurs repaires.\n\nAvec une *Tête de forage*, elle creuse la roche, à **Mouvement 1**. Un Coup critique bloque le foret et l'arrête ; si on ne le dégage pas, la chaudière s'emballe.",
+    "vaisseau-fantome": "Dix Grands canons sur le pont, cinq de chaque bord.",
+    "barge-a-vapeur": "Un pont plat, une roue à l'arrière, deux petites cabines. À bord : un capitaine, un ingénieur et deux manœuvres. Le moteur sert aussi à une grue pliante.\n\nLente, sans armure ni arme, elle voyage en convoi de cinq au plus, escortée par des *Canonnières* le jour, à l'abri d'une auberge fortifiée la nuit.",
+    "canonniere": "Un bateau blindé, avec une roue de chaque côté. Jusqu'à six nains de plus montent à bord si le danger le demande.\n\n- **Deux tourelles**, pierrier ou canon orgue. Celle de l'avant tire sur 180 degrés, à l'abri lourd (−30 pour viser ses servants). Celle de l'arrière tire tout autour, à l'abri moyen (−20).",
+    "monitor": "Une coque d'acier basse sur l'eau, sous un château fermé. Il garde les côtes : bas, il craint le gros temps.\n\n- **Une tourelle** qui tire sur 270 degrés, avec deux Canons Briseurs. L'un peut céder la place à un canon à flammes, contre les navires de bois.\n- **Jusqu'à cinq Canons Briseurs** de chaque bord.",
+    "cuirasse": "Plus grand et plus stable que le *Monitor*, il va loin en mer. Deux roues, chacune son moteur, le font tourner court.\n\n- **Deux tourelles fermées**, avant et arrière, à deux Canons Tempête, avec un Canon Briseur au-dessus de chacune.\n- **Quatre Canons Briseurs** de chaque bord.\n- **Des meurtrières** pour l'abordage : pierriers, canons orgues ou arbalètes.",
+    "dreadnought": "Le plus grand navire nain, capable de couler une flottille à lui seul. Trois roues le portent jusque dans la mer du Sud.\n\n- **Quatre tourelles**, deux à l'avant et deux à l'arrière, à deux Canons Tonnerre chacune : huit en tout.\n- **Deux petites tourelles** près de la passerelle, à un Canon Tempête.\n- **Cinq Canons Briseurs** de chaque bord, et des meurtrières pour l'abordage.\n\nL'armement change souvent selon l'ingénieur ou l'amiral.",
+    "foreuse-naine": "Un foret à vapeur sur roues, qui avance seul. Un modèle de guerre emporte en plus jusqu'à douze nains en armure, pour surprendre les Skavens dans leurs repaires.\n\nAvec une *Tête de forage*, elle creuse la roche, à **Mouvement 1**. Un Coup critique bloque le foret et l'arrête ; si on ne le dégage pas, la chaudière s'emballe.",
     "tete-de-forage": "Montée sur une *Foreuse naine*, elle creuse la roche pleine, à Mouvement 1.",
-    "draisine-miniere": "Un wagon à vapeur sur rails, avec un conducteur. Il porte environ 230 kilos de minerai, ou six blessés.\n\n- **Un wagonnet de plus** : +100 Enc, −1 en Mouvement.\n- **Un Coup critique** la fait dérailler : elle s'arrête jusqu'à ce qu'on la remette sur les rails.\n- **Sous terre**, sur les rares tronçons équipés, un **Test de Conduite d'attelage Intermédiaire (+0)** laisse ignorer une Rencontre du voyage.",
+    "draisine-miniere": "Un wagon à vapeur sur rails, pour le minerai ou six blessés.\n\n- **Un wagonnet de plus** : +100 Enc, −1 en Mouvement.\n- **Un Coup critique** la fait dérailler : elle s'arrête jusqu'à ce qu'on la remette sur les rails.\n- **Sous terre**, sur les rares tronçons équipés, un **Test de Conduite d'attelage Intermédiaire (+0)** laisse ignorer une Rencontre du voyage.",
     "navire-dragon": "L'orgueil de la flotte haut elfe : un catamaran à deux mâts, avec une haute tour à l'arrière d'où les mages et le commandement voient à des kilomètres. On n'en construit plus depuis que les Elfes noirs ont brûlé la forêt d'Anhara Draconis. Il ne prend la mer que pour la guerre.",
     "navire-aigle": "Le gros de la flotte haut elfe, rapide et mortel en haute mer.",
     "navire-epervier": "Un catamaran agile, conçu en Cothique contre les drakkars norses. Il vire court à pleine vitesse : idéal pour frapper et repartir.",
@@ -4106,7 +4106,7 @@
     "peniche-strigani": ""
   },
   "siegeEngines": {
-    "canon-barbe-de-bronze": "Un canon commandé au clan Barbe-de-Bronze a tout d'un canon nain, avec *Solide 2* et *Raffiné 2* en plus, et aucun malus à Longue ni à Extrême Portée. Prix : 1 000 CO.",
+    "canon-barbe-de-bronze": "Un canon nain, commandé au clan Barbe-de-Bronze.",
     "lance-vapeur": "La vapeur jaillit en arc. Choisis une cible à moins de 20 mètres : elle est visée, avec tous ceux à moins de 5 mètres d'elle, et ceux entre elle et toi. **Un seul jet de Projectiles (Ingénierie)**, que chacun oppose avec Esquive. Qui perd subit +6 Dégâts, sans compter l'armure. On n'y gagne ni n'y perd d'Avantage.",
     "harpon-ravageur": "L'arme des chars de dompteurs elfes noirs : elle tire des harpons barbelés au bout d'une chaîne.",
     "baliste-faucheuse": "La baliste des navires et des remparts elfes noirs. Elle lâche au choix une grêle de traits ou un seul, bien plus puissant.",
@@ -4144,8 +4144,31 @@
   },
   "navalTraits": {
     "a-demi-reel": "À chaque attaque contre le navire, sauf *Magique*, lance 1d10 : de 1 à 6, elle passe à travers ; de 7 à 10, les Dégâts comptent. On peut l'aborder, mais son équipage est *Éthéré*.",
-    "eperon-lame-dragon": "Un éperon de vrai-argent à chaque proue, trempé au feu de dragon, qui fend la coque ennemie. En collision de face, le navire a **15 PA**, et son Bonus d'Endurance compte **20 de plus** pour l'Indice de Collision.",
+    "eperon-lame-dragon": "Un éperon de vrai-argent à chaque proue, trempé au feu de dragon, qui fend la coque ennemie.",
     "voiles-elfiques": "Une toile enchantée, cousue de cheveux elfiques, légère et solide. Posées sur un bateau qui n'est pas elfe, elles donnent **+1 en Mouvement**. Les navires hauts elfes en ont déjà.",
-    "balancier": "Un flotteur qui stabilise un petit bateau : il porte **25 % de plus**."
+    "balancier": "Un flotteur qui stabilise un petit bateau."
+  },
+  "creatureTemplates": {
+    "capitaine-corsaire": "Le maître d'un navire de pillards. Il tient son équipage par la peur et la promesse du butin. Un échec peut lui valoir une mutinerie.",
+    "second-de-bord": "Le bras droit du capitaine. Il fait respecter ses ordres et frappe au premier signe de mutinerie.",
+    "corsaire": "Marin et guerrier à la fois. Il mène les abordages, pille à terre, et sert les canons ou les balistes en mer.",
+    "matelot-corsaire": "Un marin sournois et mal payé, qui se bat moins bien qu'un corsaire. Seule la peur le garde fidèle.",
+    "rameur": "Un captif enchaîné à son banc, qui rame au rythme du tambour et du fouet.",
+    "vigie-corsaire": "Il scrute la mer depuis le nid-de-pie, ou part en éclaireur à terre. Vif et attentif, il évite les bagarres.",
+    "dompteur": "Il lance ses bêtes sur les victimes : meutes de chiens de guerre pour les plus humbles, hydres et autres monstres pour les plus grands.",
+    "sorciere-elfe-noire": "Une sœur du Couvent noir, puissante et influente. Bien peu osent lui refuser le passage à bord d'un navire.",
+    "sorciere-supreme": "Une sorcière qui a survécu à l'ambition de ses sœurs et aux périls de la magie noire. Elle dirige au Couvent noir.",
+    "guerrier-elfe-noir": "Le cœur de toute armée elfe noire : épéistes et lanciers en armure noire derrière un mur de boucliers, arbalétriers aux arbalètes à répétition.",
+    "officier-elfe-noir": "Un petit seigneur qui commande un régiment avec une discipline brutale. Il cherche richesse et renom, et complote contre ses supérieurs.",
+    "elite-elfe-noire": "Chevaliers sur Sang-froid, bourreaux du culte de Khaine, ou Garde noire de Naggarond, l'armée personnelle de Malerion.",
+    "eclaireur-elfe-noir": "Une ombre des tribus autarii, maîtresse de la vie sauvage, ou un cavalier noir, messager et éclaireur des armées.",
+    "ombre-sanglante": "Le chef d'un ou de plusieurs clans autarii, jusqu'à ce qu'un plus fort lui tranche la gorge.",
+    "assassin-elfe-noir": "Un tueur loué à qui paie bien le temple de Khaine, ou lui-même. S'il a été formé par le culte de Khaine, il a de un à trois *Dons de Khaine* ; sinon, il n'en a aucun.",
+    "furie-elfe-noire": "Une fidèle de Khaine, qui vit pour l'extase du meurtre et offre à son dieu des cœurs arrachés.",
+    "matriarche-elfe-noire": "Elle mène les furies au rituel et au combat, au service des prêtresses de Khaine. Elle a de un à trois *Dons de Khaine*.",
+    "courtisan-elfe-noir": "Un membre de la suite d'un noble, débauché ou conseiller écouté, toujours ambitieux.",
+    "domestique-elfe-noir": "Il porte, court et transmet les messages. Au bas de l'échelle, il complote pour monter.",
+    "armure-elfe-noire": "",
+    "armure-d-oint": ""
   }
 }
