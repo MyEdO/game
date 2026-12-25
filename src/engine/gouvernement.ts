@@ -1,7 +1,7 @@
 /**
  * QUI TRANCHE (MyEdO/game#7769) : la position de chaque voix d'un gouvernement sur une délibération, et l'issue qui l'emporte. Le
  * seigneur présent décide ; sous un seuil, les voix qui l'atteignent décident pour lui ; sans lui, la majorité des présents.
- * PUR, sans dé. EERC 100 l.63 ; PDT 05 l.122-140
+ * PUR, sans dé. EERC 100 l.63 ; PDT 05 l.125-143
  */
 import type { z } from 'zod';
 import type { niveauDImpotSchema, soinDesRuesSchema } from '../data/schemas/grammaire/affaire-de-ville';
@@ -80,7 +80,7 @@ export const gagesDesOuvriers = (ouvriers: number): number => ouvriers * statusB
 
 /** L'issue qui l'emporte au gouvernement `g`, ses voix à ce que donnent `dites`, sinon à leurs penchants. `seigneurPresent` : son seigneur
  *  est là ; `duSeigneur`, l'issue qu'il a dite, sinon celle de ses penchants ; `presents`, les sièges occupés (absent : tous). Personne ne
- *  l'emporte, ou un veto arrête l'issue : `sinon` vaut ; un veto l'arrête aussi : ce que préfère qui s'oppose. EERC 100 l.63 ; PDT 05 l.122-140 */
+ *  l'emporte, ou un veto arrête l'issue : `sinon` vaut ; un veto l'arrête aussi : ce que préfère qui s'oppose. EERC 100 l.63 ; PDT 05 l.125-143 */
 export function trancher(g: Gouvernement, issues: readonly IssueProposee[], dites: Positions, { seigneurPresent, duSeigneur, presents, sinon }: {
   seigneurPresent: boolean; duSeigneur?: string | undefined; presents?: ReadonlySet<string> | undefined; sinon: string;
 }): Verdict {

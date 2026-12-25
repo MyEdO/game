@@ -644,6 +644,12 @@ describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
     expect(rationCount(ogre)).toBe(2);
   });
 
+  it('mangerLaCale dit le dernier jour à jeun quand aucune bouche ne mange, pas quand une seule mange (MDG 14 l.171, l.179)', () => {
+    const cale = lotsDeCale({ [FRAIS]: 4 }, 0);
+    expect(mangerLaCale(cale, 3, 2, 0, catalogue)).toMatchObject({ aJeun: false, manque: 2 });
+    expect(mangerLaCale(cale, 3, 3, 0, catalogue)).toMatchObject({ aJeun: true, manque: 5 });
+  });
+
   it('mangerLaCale rend le repas de chaque jour : le vivre qui a nourri seul toutes les bouches, absent si mêlé ou à court', () => {
     const cale = lotsDeCale({ [FRAIS]: 4, [SOUPE]: 5, [BISCUITS]: 2 }, 0);
     expect(mangerLaCale(cale, 3, 4, 0, catalogue).repas).toEqual([FRAIS, undefined, SOUPE, undefined]);

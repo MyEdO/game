@@ -566,9 +566,9 @@ export function retirerDuVivre(lots: readonly LotDeVivres[], vivre: Id<'trapping
   return lots.map((l) => ({ ...l, rations: l.rations - (pris.get(l) ?? 0) })).filter((l) => l.rations > 0);
 }
 
-/** Ce que des bouches ont mangé de la cale (`mangerLaCale`) : lots restants, jours-homme manquants, et le repas de
- *  chaque jour, dans l'ordre (`RepasDuJour` : le vivre qui a nourri seul toutes les bouches, absent si mêlé ou à court). */
-export interface RepasDeLaCale { lots: LotDeVivres[]; manque: number; repas: (Id<'trapping'> | undefined)[] }
+/** Ce que des bouches ont mangé de la cale (`mangerLaCale`) : lots restants, jours-homme manquants, le dernier jour
+ *  passé sans une ration (`aJeun`), et le repas de chaque jour, dans l'ordre (`RepasDuJour` : le vivre qui a nourri seul toutes les bouches, absent si mêlé ou à court). */
+export interface RepasDeLaCale { lots: LotDeVivres[]; manque: number; aJeun: boolean; repas: (Id<'trapping'> | undefined)[] }
 
 /** Le repas qui fait le jour d'un porteur : le vivre qui l'a nourri en entier, `'repas'` pour un repas pris
  *  (auberge, hôte : `feedFromMeal`), absent s'il n'a pas mangé ou a mêlé plusieurs vivres. */
@@ -602,7 +602,7 @@ export function lassitudeDuJour(c: Pick<Combatant, 'regimeDeBord'>, cat: Catalog
   return lassitude && seul.jours === lassitude.apresJours + 1 ? lassitude : undefined;
 }
 
-/** MDG 14 l.166, l.171, l.238, l.263 */
+/** MDG 14 l.166, l.171, l.179, l.238, l.263 */
 export function mangerLaCale(
   lots: readonly LotDeVivres[],
   bouches: number,
@@ -614,6 +614,7 @@ export function mangerLaCale(
   const rang = (l: LotDeVivres) => vivres.findIndex(({ id }) => id === l.vivre);
   const cale = [...lots].sort((a, b) => rang(a) - rang(b) || a.entre - b.entre).map((l) => ({ ...l }));
   let manque = 0;
+  let aJeun = false;
   const repas: RepasDeLaCale['repas'] = [];
   for (let k = 0; k < jours; k++) {
     const jour = now + k * MINUTES_PER_DAY;
@@ -628,9 +629,10 @@ export function mangerLaCale(
       manges.add(l.vivre);
     }
     manque += reste;
+    aJeun = reste > 0 && reste === bouches;
     repas.push(reste === 0 && manges.size === 1 ? [...manges][0] : undefined);
   }
-  return { lots: cale.filter((l) => l.rations > 0), manque, repas };
+  return { lots: cale.filter((l) => l.rations > 0), manque, aJeun, repas };
 }
 
 /** MDG 14 l.238, l.263 */

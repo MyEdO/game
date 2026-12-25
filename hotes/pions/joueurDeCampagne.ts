@@ -2,6 +2,7 @@
 import { domainesDeLaPartie, presenceAuPoste } from '../../src/hote/domaines';
 import { ligne, motifsDesPlans, type Bouton, type Entite, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
+import { fenetreADessiner } from '../../src/hote/gestes';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { ServiceDeVisite } from '../immersion/immersion';
 import type { Visite } from './immersion';
@@ -425,9 +426,9 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const seTenirAuLieu = () => {
       const s = etat();
       if (!commencee || s.partyWiped || panneau || s.interlude || s.travelPlan || !groupeALaTable(table()).ici) return;
+      const disposition = fenetreADessiner(s)?.disposition;
       if (enHistoire() && !visite) {
         const lieu = joueur.lieu();
-        const { disposition } = vueDeGestion(table(), panneau, () => null);
         if (lieu === enPlace) {
           // L'écran du lieu ne s'ouvre que sur qui le groupe aborde.
           if (disposition === 'ecranDuLieu' && !enScene(s, aborde)?.conversation) fermerLaFenetre();
@@ -441,7 +442,6 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         if (joueur.sauvegardable()) ecrireLaSauvegarde(garde, projet, HALTE_SLOT, campagne.sauver(o, new Date().toISOString()));
         return;
       }
-      const { disposition } = vueDeGestion(table(), panneau, () => null);
       if (disposition) return;
       poserLeCoup(jouerLeJeu(table(), { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, panneau));
     };

@@ -279,7 +279,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
   it.each([
     { loc: 'tete', pieces: ['heaume'], pa: 2, reste: 2 },
     { loc: 'corps', pieces: ['cotte-de-mailles', 'plastron'], pa: 4, reste: 0 },
-  ] as const)('MDG 16 l.497/499/506 : les pièces de Vrisk donnent $pa PA métalliques à la Localisation $loc, le Trait le reste', ({
+  ] as const)('MDG 16 l.499/501/508 : les pièces de Vrisk donnent $pa PA métalliques à la Localisation $loc, le Trait le reste', ({
     loc, pieces, pa, reste,
   }) => {
     const vrisk = spawnEnemy({ ref: 'vrisk-gratte-le-fer' }, 'vrisk', undefined, sourceDeLaGraine, undefined, cat);
@@ -297,7 +297,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(domainMissileMods(vrisk, { domainId: { id: 'metal' } }, loc, 4, cat)).toEqual({ apIgnored: pa, bonusDamage: pa });
   });
 
-  it('MDG 16 l.464 : Wulfrik joue 4 PA partout, plates et mailles sur les zones qu’elles couvrent', () => {
+  it('MDG 16 l.466 : Wulfrik joue 4 PA partout, plates et mailles sur les zones qu’elles couvrent', () => {
     const wulfrik = spawnEnemy({ ref: 'wulfrik' }, 'wulfrik', undefined, sourceDeLaGraine, undefined, cat);
     expect(sourcesDArmureA(wulfrik, 'tete', cat)).toEqual([{ pa: 4, matiere: 'metal', portee: true }]);
     for (const loc of LOCALISATIONS_DE_COUP.filter((loc) => loc !== 'tete')) {
@@ -341,7 +341,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(c.loadouts).toContainEqual(expect.objectContaining({ main: malelame?.uid }));
   });
 
-  it('MDG 16 l.405-407 : le pistolet de Long Drong est chargé dans son set et son crochet n’arme qu’une fois', () => {
+  it('MDG 16 l.407-409 : le pistolet de Long Drong est chargé dans son set et son crochet n’arme qu’une fois', () => {
     const c = spawnEnemy({ ref: 'long-drong-silver' }, 'drong', undefined, sourceDeLaGraine, undefined, cat);
     const pistolet = c.items?.find((it) => it.trappingId === 'pistolet');
     const munitions = c.items?.find((it) => it.trappingId === 'balle-et-poudre');
@@ -351,7 +351,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     ]);
   });
 
-  it('MDG 16 l.305-307/325 : le Triton a +16 avec son trident, le trident lâché garde la valeur catalogue', () => {
+  it('MDG 16 l.307-309/327 : le Triton a +16 avec son trident, le trident lâché garde la valeur catalogue', () => {
     const c = spawnEnemy({ ref: 'triton' }, 'triton', undefined, sourceDeLaGraine, undefined, cat);
     const trident = c.weapons.find((w) => w.trappingId === 'trident-de-triton')!;
     expect(trident.damage).toMatchObject({ plusBF: false, flat: 16 });
