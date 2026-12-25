@@ -26,6 +26,7 @@ import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition, issuesDuTest, removeActiveEffects, stacks } from '../engine/conditions';
 import { evalCondition } from '../engine/flowCore';
+import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -33,6 +34,7 @@ import type { CastResult } from '../engine/magic';
 import { incomingDamageNullified } from '../engine/mitigation';
 import { navalTestTypeDR } from '../engine/navalTraits';
 import { apercoit } from '../engine/perception';
+import { applyOps } from '../engine/ops';
 import { testValue } from '../engine/skills';
 import { actorStatus } from '../engine/social';
 import { tempsSuspendu } from '../engine/suspension';
@@ -68,12 +70,12 @@ function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enC
 }
 const lu = (b: Banc, id: string): Combatant => (b.getState().battle?.combatants ?? b.getState().party).find((c) => c.id === id)!;
 const cat = (b: Banc) => b.getState().catalogue;
-interface Lancer { sur?: string[]; decor?: string; choix?: string; centre?: { x: number; y: number }; rayon?: number; dr?: number; option?: number; objet?: string; cap?: string }
+interface Lancer { sur?: string[]; choix?: string; centre?: { x: number; y: number }; rayon?: number; dr?: number; option?: number; objet?: string; cap?: string }
 /** `mage` lance `id`, réussi à `dr` DR, et joue ses étapes. */
-function lancer(b: Banc, id: string, { sur = ['mage'], decor, choix, centre, rayon = 2, dr = 0, option, objet: uid, cap }: Lancer = {}): void {
+function lancer(b: Banc, id: string, { sur = ['mage'], choix, centre, rayon = 2, dr = 0, option, objet: uid, cap }: Lancer = {}): void {
   const auteur = lu(b, 'mage');
   const spell = effectiveSpellOf({ spellId: id, effetAuChoix: choix, directionDePoussee: cap } as Parameters<typeof effectiveSpellOf>[0], auteur, cat(b))!;
-  const cibles = decor ? [decorVise(b.getState().scene, decor, cat(b))!] : sur.map((x) => lu(b, x));
+  const cibles = sur.map((x) => lu(b, x));
   applyCast(b.getState, b.setState, auteur, cibles, spell, jet(dr), false, undefined, {
     ...(option ? { drDOption: option } : {}),
     ...(uid ? { objetsVises: { [cibles[0].id]: uid } } : {}),
@@ -175,7 +177,7 @@ describe('Manann', () => {
     finDuRound(b, de, choix);
     ouvrirLeTour(b, 'h', de);
     const s = b.getState().battle!;
-    expect([hasCondition(lu(b, 'h'), 'a-terre'), !!s.movementLost || s.movementUsed > 0]).toEqual([tombe, perdu]);
+    expect([hasCondition(lu(b, 'h'), 'a-terre'), s.movementUsed > 0]).toEqual([tombe, perdu]);
   });
 });
 
@@ -221,7 +223,7 @@ describe('les serviteurs divins', () => {
     const b = ouvrir('4e', [mage({ talents: [{ talentId: 'vision-nocturne', times: 1 }] as never }), pion('e', 'ennemi', 20)]);
     lancer(b, id);
     const envoye = b.getState().battle!.combatants.find((c) => c.summon?.spellId === id)!;
-    expect([envoye.creatureId ?? envoye.refId, yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)]).toEqual([creature, [envoye.id]]);
+    expect([envoye.creatureId, yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)]).toEqual([creature, [envoye.id]]);
     expect(incomingDamageNullified(envoye, lu(b, 'e'), false, cat(b))).toBe(true);
     for (let i = 0; i < 5; i++) finDuRound(b);
     expect(yeuxDe(b.getState(), lu(b, 'mage'), cat(b)).map((c) => c.id)).toEqual(['mage']);
@@ -237,7 +239,7 @@ describe('Myrmidia et Ranald', () => {
   it('Soleil flamboyant n’aveugle que les non-Myrmidiens qui regardent le lanceur, +1 par +2 DR', () => {
     const b = ouvrir('4e', [mage(), pion('face', 'ennemi', 10), pion('dos', 'ennemi', 11), pion('fidele', 'heros', 12, { groups: ['myrmidien'] as never })]);
     b.setState({ facing: { face: 'O', dos: 'E', fidele: 'O' } });
-    const cible = sort(b, 'soleil-flamboyant').target as { affects: never };
+    const cible = sort(b, 'soleil-flamboyant').target as unknown as { affects: never };
     const lieu = faitsDuLieu(b.getState);
     const touches = ['face', 'dos', 'fidele'].filter((x) => evalCondition(cible.affects, combatConditionCtx(lu(b, x), { label: '', caster: lu(b, 'mage'), now: 0, catalogue: cat(b) }, lieu), cat(b)));
     expect(touches).toEqual(['face']);
@@ -256,7 +258,7 @@ describe('Myrmidia et Ranald', () => {
     expect(refus(b, 'que-la-chance-persiste')).toBeUndefined();
   });
   it.each(COEURS)('Riche, pauvre, mendiant, voleur : la tenue change le Statut montré (%s)', (c) => {
-    const vu = (choix: string) => { const b = ouvrir(c, [mage({ status: { tier: 'argent', standing: 3 } as never })], {}, false); lancer(b, 'riche-pauvre-mendiant-voleur', { choix }); return actorStatus(lu(b, 'mage'), cat(b)); };
+    const vu = (choix: string) => { const b = ouvrir(c, [mage({ career: 'agitateur', careerLevel: 1 })], {}, false); lancer(b, 'riche-pauvre-mendiant-voleur', { choix }); return actorStatus(lu(b, 'mage'), cat(b)); };
     expect(vu('tenue-riche')).toMatchObject({ tier: 'or', standing: 1 });
     expect(vu('tenue-pauvre')).not.toEqual(vu('bourse-vide'));
   });
@@ -287,10 +289,10 @@ describe('Rhya', () => {
     expect(presencesRevelees(b.getState())).toEqual([]);
   });
   it.each([[0, 0, 0], [1, 0, 10], [2, 1, 0]])('Secours de Rhya sur %i États : il en reste %i, et +%i à tous les Tests', (pions, reste, bonus) => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6)]);
-    const calme = () => testValue(lu(b, 'h'), { skill: { id: 'calme' } } as never, undefined, cat(b));
-    const nu = calme();
-    lu(b, 'h').conditions = pions ? [{ id: 'assourdi', value: pions }] as never : [];
+    const etats = (n: number) => ouvrir('4e', [mage(), pion('h', 'heros', 6, { conditions: n ? [{ id: 'assourdi', value: n }] as never : [] })]);
+    const b = etats(pions);
+    const calme = (de = b) => testValue(lu(de, 'h'), { skill: { id: 'calme' } } as never, undefined, cat(de));
+    const nu = calme(etats(0));
     lancer(b, 'secours-de-rhya', { sur: ['h'] });
     expect([stacks(lu(b, 'h'), 'assourdi'), calme() - nu]).toEqual([reste, bonus]);
   });
@@ -303,7 +305,7 @@ describe('Rhya', () => {
 });
 
 describe('Shallya', () => {
-  it.each([['heros', 99, true], ['ennemi', 99, true]] as const)('Baume pour un esprit blessé endort %s à la fin du Miracle, et ce qui le dérange l’éveille', (kind) => {
+  it.each([['heros'], ['ennemi']] as const)('Baume pour un esprit blessé endort %s à la fin du Miracle, et ce qui le dérange l’éveille', (kind) => {
     const b = ouvrir('4e', [mage(), pion('c', kind, 6, { characteristics: { 'force-mentale': -200 } as never })]);
     lancer(b, 'baume-pour-un-esprit-blesse', { sur: ['c'] });
     expect(hasCondition(lu(b, 'c'), 'inconscient')).toBe(false);
@@ -336,7 +338,7 @@ describe('Shallya', () => {
 describe('Sigmar et Taal', () => {
   it('Flambeau de Vertu rend courage aux alliés seuls, et fait peur aux peaux-vertes seules', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 8, { conditions: [{ id: 'brise', value: 3 }] as never }), pion('gob', 'ennemi', 10, { groups: ['peau-verte'] as never }), pion('e', 'ennemi', 11)]);
-    const cible = sort(b, 'flambeau-de-vertu').target as { affects: never };
+    const cible = sort(b, 'flambeau-de-vertu').target as unknown as { affects: never };
     const touches = ['mage', 'h', 'gob', 'e'].filter((x) => evalCondition(cible.affects, combatConditionCtx(lu(b, x), { label: '', caster: lu(b, 'mage'), now: 0, catalogue: cat(b) }), cat(b)));
     expect(touches).toEqual(['h']);
     lancer(b, 'flambeau-de-vertu', { sur: touches });
@@ -353,7 +355,7 @@ describe('Sigmar et Taal', () => {
 
 describe('Ulric et Verena', () => {
   it.each(COEURS)('Frisson du givre prend 1 Avantage à chacun, au début de chaque Round (%s)', (c) => {
-    const b = ouvrir(c, [mage({ advantage: 3 }), pion('e', 'ennemi', 9, { advantage: 3 }), pion('h', 'heros', 8, { advantage: 3 })]);
+    const b = ouvrir(c, [mage({ advantage: elanFixe(3) }), pion('e', 'ennemi', 9, { advantage: elanFixe(3) }), pion('h', 'heros', 8, { advantage: elanFixe(3) })]);
     const zone = sort(b, 'frisson-du-givre').target;
     expect(zone).toMatchObject({ kind: 'area', excludesCaster: true });
     lancer(b, 'frisson-du-givre', { sur: ['e', 'h'] });
@@ -382,7 +384,8 @@ describe('Ulric et Verena', () => {
     expect(hasCondition(lu(b, 'e'), 'inconscient')).toBe(true);
     const frappe = () => { fireTriggers(b.getState, lu(b, 'e'), 'onAttacked', { set: b.setState, victim: lu(b, 'h') }); return ['mage', 'h', 'e'].map((x) => lu(b, x).sinPoints ?? 0); };
     expect(frappe()).toEqual([1, 0, 0]);
-    lu(b, 'e').conditions = [];
+    applyOps(lu(b, 'e'), [{ op: 'removeCondition', id: { id: 'inconscient' }, value: 99 }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b) });
+    expect(hasCondition(lu(b, 'e'), 'inconscient')).toBe(false);
     expect(frappe()).toEqual([1, 0, 0]);
   });
   it.each([['4e', 1, true], ['4e', 60, false], ['5e', 1, true], ['5e', 60, false]] as const)('La Vérité éclatera, %s, Force Mentale %i : la cible répond %s', (c, fm, dit) => {
