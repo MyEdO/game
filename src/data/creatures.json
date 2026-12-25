@@ -60945,7 +60945,7 @@
       },
       {
         "id": "discretion",
-        "choix": true,
+        "spec": "rurale",
         "value": 40
       },
       {
