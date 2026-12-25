@@ -473,6 +473,10 @@ export type PendingAttack = {
   /** Le tourbillon, déclaré AVANT le jet : la touche frappe tous les Engagés de l'attaquant, sans Coup Critique, contre des
    *  Points de Chance (`tourbillonOffert`). DPG 21 l.203 */
   tourbillon?: boolean;
+  /** L'id de la manœuvre déclarée AVANT le jet (`manoeuvreOfferte`), que porte l'arme du coup (`attackWeaponOf`). AA 12 l.9, l.28 */
+  manoeuvre?: string;
+  /** La Localisation que l'attaquant choisit APRÈS le jet, au palier de sa manœuvre (`localisationAuPalier`). AA 12 l.13 */
+  localisationAuPalier?: HitLocation;
   /** Attaque-Action en mode « des deux armes » (main directrice) : chaîne une 2ᵉ frappe si elle touche (LDB 10 l.767-773). */
   dualMode?: boolean;
   /** Cette attaque EST la 2ᵉ frappe (off-hand) d'un Maniement de deux armes : jet imposé, pas de relance. */

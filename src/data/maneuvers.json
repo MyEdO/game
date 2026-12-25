@@ -1604,6 +1604,115 @@
     "rendu": null
   },
   {
+    "id": "tir-parfait-de-fanmaris",
+    "type": "maneuvers",
+    "label": "Tir parfait de Fanmaris",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "distance",
+    "source": {
+      "book": "aux-armes",
+      "page": 138
+    },
+    "stake": "Selon le DR du Test : Localisation des Dégâts au choix, Atout Perforante, Coup Critique d’office, Atout Dévastatrice.",
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "surLAttaque": {
+      "apres": "visee",
+      "paliers": [
+        {
+          "dr": 1,
+          "localisationAuChoix": true
+        },
+        {
+          "dr": 2,
+          "atout": {
+            "id": "perforante"
+          },
+          "degatsSiDejaPorte": 2
+        },
+        {
+          "dr": 4,
+          "coupCritique": true
+        },
+        {
+          "dr": 6,
+          "atout": {
+            "id": "devastatrice"
+          },
+          "atoutSiDejaPorte": {
+            "id": "percutante"
+          }
+        }
+      ]
+    },
+    "effects": []
+  },
+  {
+    "id": "defense-de-leitdorf",
+    "type": "maneuvers",
+    "label": "Défense de Leitdorf",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "melee",
+    "difficulty": "complexe",
+    "source": {
+      "book": "aux-armes",
+      "page": 137
+    },
+    "stake": "Test remporté : l’auteur subit 1d10 Dégâts qui ignorent l’Armure. Test perdu : il subit un Coup Critique.",
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "surLAttaque": {
+      "apres": "engagement",
+      "acquisAdversesSuspendus": true
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ignoreAP": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onAttaquePerdue",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "blessureCritique",
+                "lieu": "aleatoire"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "envol-du-phenix",
     "type": "maneuvers",
     "label": "Envol du Phénix",

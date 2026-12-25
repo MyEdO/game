@@ -12,6 +12,9 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { armeAuPalier, critiqueAuPalier } from './manoeuvreDuCoup';
+import { acquisSuspendus, avecSesAcquis } from './suspension';
+import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import {
   rollTest,
   jeterLeDe,
@@ -50,7 +53,7 @@ import { skillBaseValue, sujetEmploye, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
-import { entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { ConsequenceDeManiement } from '../data/schemas/trappings.types';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -327,8 +330,8 @@ function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon: Weapo
   // aucune Compétence associée (comme l'Empoignade, `rollGrappleForce`) — court-circuite CC/CT et la Spé du Groupe.
   if (weapon?.resolveChar) return { charKey: weapon.resolveChar, advances: 0 };
   const charKey = combatCharKey(kind, weapon);
-  // TOS 15 l.57, l.157-159
-  if (weapon?.valeurDeTest !== undefined) return { charKey, advances: weapon.valeurDeTest - (c.characteristics[charKey] ?? 0) };
+  // TOS 15 l.57, l.157-159 ; AA 12 l.30
+  if (weapon?.valeurDeTest !== undefined) return { charKey, advances: acquisSuspendus(c) ? 0 : weapon.valeurDeTest - (c.characteristics[charKey] ?? 0) };
   const skillId = weaponSkillId(kind);
   // Tout PNJ à son arme de tir, `[entériné 2026-12-22]` ; créature du Bestiaire sans Compétences imprimées à toute arme.
   // LDB 85 l.9 ; CRB 103 l.19 ; MyEdO/game#7417 ; #6968
@@ -709,6 +712,8 @@ export interface AttackResult {
   paExterne?: PaExterne[];
   /** Coup Critique (LDB 13 l.183 ; LDB 62 l.248) — jamais le dépassement, compté par `critiquesDuCoup`. */
   critical: boolean;
+  /** Le Coup Critique vient d'un palier de la manœuvre du coup (`critiqueAuPalier`). AA 12 l.15 */
+  critiqueAuPalier?: true;
   /** Retenir ses coups effectif sur CE coup (`profilDuCoup`). LDB 18 l.30 ; AA 07 l.59, l.61. */
   retenu?: true;
   /** Ce qui change les Dégâts de CE coup (`AttackOptions.dmgProxy`), touché ou manqué : LDB 14 l.183 ; CRB 115 l.220. */
@@ -1000,7 +1005,7 @@ export type AttackModOpts = { kind: 'melee' | 'distance'; location?: HitLocation
   & ({ distanceTiles?: undefined } | { distanceTiles: number; metresPerTile: number; resolveTrapping: TrappingResolver });
 
 /** `c` vise-t-il `cible` : sa visée vaut contre elle seule quand elle retient sa cible. LDB 14 l.61 ; CRB 036 l.175 */
-const viseLaCible = (c: Combatant, cible: Combatant | null): boolean =>
+export const viseLaCible = (c: Combatant, cible: Combatant | null): boolean =>
   (typeof c.aiming === 'object' ? c.aiming.cible === cible?.id : !!c.aiming);
 
 /** Les circonstances de l'attaque de `c` contre `cible` à l'arme `weapon`, son jet au solde d'Avantage `solde`. CRB 021 l.9, l.71, l.101, l.175, l.632 */
@@ -1023,6 +1028,15 @@ export function ligneDeLocalisationVisee(
     ajuste: (mod) => penaliteDeLocalisationVisee(attacker, mod, weapon.type, lieu, weapon, circonstancesDe(attacker, target, solde, weapon), cat),
   }, cat);
   return l && montantDe(l) ? l : null;
+}
+
+/** La peine du Test d'attaque que porte la manœuvre déclarée de `weapon`, à l'échelle du cœur. AA 12 l.28 ; CRB 024 l.67-75 */
+function ligneDeLaManoeuvre({ manoeuvre }: Weapon, cat: Catalogue): LigneDeModificateur | null {
+  if (!manoeuvre?.difficulty) return null;
+  const coeur = coeurDeLaPartie(cat);
+  const mod = modificateurDeDifficulte(manoeuvre.difficulty, coeur);
+  const ligne = { label: manoeuvre.label, famille: 'circonstance' as const, ref: { category: 'maneuvers' as const, id: manoeuvre.id } };
+  return POLITIQUES_DU_COEUR[coeur].echelle === 'dr' ? { ...ligne, dr: mod } : { ...ligne, value: mod };
 }
 
 /**
@@ -1094,6 +1108,7 @@ export function attackModifiers(
   const visee = opts.emplacement ?? localisationDuCoup(attacker, weapon, opts.location);
   if (visee) verser(out, ligneDeLocalisationVisee(attacker, target, weapon, visee, opts.solde, cat));
   verser(out, ligneDArmeHorsDeSaTaille(attacker, weapon, cat));
+  verser(out, ligneDeLaManoeuvre(weapon, cat));
   // Main secondaire (LDB 14 l.78 ; CRB 036 l.170) ; Ambidextre la réduit via le registre combatFeatures.
   if (weapon.hand === 'secondaire') verser(out, penaliteDeMainSecondaire(attacker, cat, opts.kind));
   // AA 08 l.236 : la retenue du gantelet compte au DR quand sa rangée en vigueur est de DR.
@@ -2042,11 +2057,11 @@ export function peutRetenirSesCoups(weapon: Weapon, cat: Catalogue = catalogueDu
   return regimeDesBlessures(cat).regime === 'ldb' || (weapon.type === 'melee' && !weaponInflictsFlames(weapon));
 }
 
-/** Cause du Coup Critique d'une touche d'arme (LDB 13 l.183 ; LDB 62 l.248) — le double prime.
+/** Cause du Coup Critique d'une touche d'arme (LDB 13 l.183 ; LDB 62 l.248 ; AA 12 l.15) — le double prime.
  *  LDB 85 l.98 ; #1595 c.6229550544. */
-export function causeDuCoupCritique(res: Pick<AttackResult, 'critical' | 'attackerRoll' | 'sansPrise'>): CauseCoupCritique | null {
+export function causeDuCoupCritique(res: Pick<AttackResult, 'critical' | 'attackerRoll' | 'sansPrise' | 'critiqueAuPalier'>): CauseCoupCritique | null {
   if (!res.critical || res.sansPrise) return null;
-  return isDoubleRoll(res.attackerRoll) ? 'double' : 'empaleuse';
+  return isDoubleRoll(res.attackerRoll) ? 'double' : res.critiqueAuPalier ? 'palier' : 'empaleuse';
 }
 
 /** La cible après `n` Déviations à `loc`, puis sa pièce Bâclée cassée sous `casse`, sur une COPIE. Sous `usee`, chaque
@@ -2304,6 +2319,9 @@ function applyHit(
   withhold = false, // LDB 18 l.30 ; AA 07 l.59
 ): AttackResult {
   const cat = catalogueDu(derivation);
+  defender = avecSesAcquis(defender); // AA 12 l.30
+  const auPalier = critiqueAuPalier(weapon, atkBd.sl); // AA 12 l.15
+  weapon = armeAuPalier(weapon, atkBd.sl, cat);
   // LDB 18 l.30 ; AA 07 l.59, l.61.
   const withholding = withhold && peutRetenirSesCoups(effectiveWeapon(weapon, undefined, cat), cat);
   const retenue = withholding ? regimeDesBlessures(cat).regime : undefined;
@@ -2314,7 +2332,7 @@ function applyHit(
   // Coup Critique (LDB 13 l.183 ; LDB 62 l.248). Le compte des Blessures critiques, dépassement compris,
   // vit dans `critiquesDuCoup` (#1595 c.6220635824).
   const empale = atkBd.success && testDArmeOuDeCorpsACorps(atkBd) && qualityCritTriggered(weapon, atkBd.roll, cat);
-  const isCritical = (critical || empale) && !withholding && !weapon.sansCritique; // LDB 18 l.30 ; AA 07 l.59 ; DPG 21 l.203
+  const isCritical = (critical || empale || auPalier) && !withholding && !weapon.sansCritique; // LDB 18 l.30 ; AA 07 l.59 ; DPG 21 l.203
   // Éthéré (LDB 85 l.134) : « ne peut être blessée que par les Attaques magiques » — une attaque
   // non magique (créature non Magique/Démoniaque, arme non magique) passe au travers : 0 Blessure.
   const dmgSize = dmgProxy?.size ?? attacker.size; // Taille servant aux règles de DÉGÂTS (Atouts conférés + ×N)
@@ -2377,7 +2395,7 @@ function applyHit(
   const newWounds = defender.wounds.current - woundsLost;
   const defeated = newWounds <= 0;
   // LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544.
-  const coupCritique = causeDuCoupCritique({ critical: isCritical, attackerRoll: atkBd.roll, sansPrise });
+  const coupCritique = causeDuCoupCritique({ critical: isCritical, attackerRoll: atkBd.roll, sansPrise, ...(auPalier ? { critiqueAuPalier: true } : {}) });
   const relance = relanceLaLocalisation(defender, { coupCritique, prise: !sansPrise, current: defender.wounds.current }, undefined, cat);
   return {
     hit: true,
@@ -2393,6 +2411,7 @@ function applyHit(
     ...(tirDeFace ? { tirDeFace } : {}),
     ...(defautsIgnores.length ? { defautsIgnores } : {}),
     critical: isCritical,
+    ...(auPalier && isCritical ? { critiqueAuPalier: true as const } : {}),
     ...(withholding ? { retenu: true as const } : {}),
     ...(dmgProxy ? { dmgProxy } : {}),
     ...(sansPrise ? { sansPrise } : {}),
@@ -2410,7 +2429,7 @@ export function woundsAtCritLocation(
   // AA 10 l.105
   if (isStructure(defender)) throw new Error(`woundsAtCritLocation : ${defender.label} est une Structure — AA 10 l.105.`);
   if (res.degatsTransferes) return 0;
-  const profil = profilDuCoup(weapon, !!res.retenu, cat);
+  const profil = profilDuCoup(armeAuPalier(weapon, res.attackerDetail?.sl ?? 0, cat), !!res.retenu, cat);
   const ignoredAP = paIgnoresParLaTouche(defender, location, profil, { ...jetPourToucherDe(res), critical: true, tirDeFace: res.tirDeFace }, cat);
   return woundsFromHit(profil, defender, location, res.damage ?? 0, paExterneA(res.paExterne, location) - ignoredAP, 1, attaquant, cat, paMagiqueExterneA(res.paExterne, location));
 }

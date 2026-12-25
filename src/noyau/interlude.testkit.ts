@@ -115,7 +115,7 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
   });
 }
 
-/** Fait connaître un lieu à la partie du banc, et rend la clé qui le désigne à l'axe `cible`. LDB 23 l.216 */
+/** Fait connaître un lieu à la partie du banc, et rend la clé qui le désigne à l'axe `cible`. LDB 23 l.215 */
 export function faireConnaitreUnLieu(banc: Pick<Banc, 'setState'>): string {
   const lieu = lieuDeTest('altdorf');
   banc.setState({ worldMap: { id: 'carte-de-test', label: 'Carte', places: [{ id: lieu, label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'altdorf-centre' } }], routes: [] } });

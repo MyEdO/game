@@ -60,7 +60,7 @@ import { baseDeCoutSchema } from '../../data/schemas/grammaire/creationDArtefact
 import { porteeDeLaQualiteSchema } from '../../data/schemas/grammaire/objetMagique';
 import { file as fichierGroupesDArmes } from '../../data/schemas/defs/weaponGroups';
 import { file as fichierMutations } from '../../data/schemas/defs/mutations';
-import { file as fichierManoeuvres } from '../../data/schemas/defs/maneuvers';
+import { file as fichierManoeuvres, palierDuCoupSchema, surLAttaqueSchema } from '../../data/schemas/defs/maneuvers';
 import { file as fichierActions } from '../../data/schemas/defs/actions';
 import { file as fichierOups } from '../../data/schemas/defs/oups';
 import { file as fichierMateriaux } from '../../data/schemas/defs/materials';
@@ -672,6 +672,23 @@ const careerStatusRange = (levels: readonly NiveauDeCarriere[]): string | null =
  */
 const valeurFR = (fichier: string, champ: string, valeur: string): string =>
   libelleDeValeur(noeudDuChamp(fichier, champ), valeur);
+
+/** Ce qu'une manœuvre déclarée fait à l'attaque : ce qui l'ouvre, ce qu'elle ôte à la défense et ses paliers de DR. AA 12 l.7-30 */
+function sectionDuCoupDeclare(coup: EntreeDuDataset<'maneuvers'>['surLAttaque'], title: string, cat: Catalogue) {
+  if (!coup) return null;
+  const nom = (cle: string, noeud: unknown = surLAttaqueSchema) => libelleDuChamp(cle, { noeud, niveau: 'profondeur' }, cat);
+  const gains = (p: NonNullable<typeof coup.paliers>[number]): string => [
+    p.localisationAuChoix && nom('localisationAuChoix', palierDuCoupSchema), p.coupCritique && nom('coupCritique', palierDuCoupSchema),
+    p.atout && qualityRefLabel(p.atout, cat),
+    p.atoutSiDejaPorte && tr('codex.fiche.siDejaPorte', { gain: qualityRefLabel(p.atoutSiDejaPorte, cat) }),
+    p.degatsSiDejaPorte !== undefined && tr('codex.fiche.siDejaPorte', { gain: tr('codex.fiche.degatsEnPlus', { n: avecSigne(p.degatsSiDejaPorte) }) }),
+  ].filter(Boolean).join(', ');
+  return { title, layout: 'list' as const, rows: [
+    { t: 'kv' as const, k: nom('apres'), v: libelleDeValeur(surLAttaqueSchema.shape.apres, coup.apres) },
+    ...(coup.acquisAdversesSuspendus ? [{ t: 'kv' as const, k: nom('acquisAdversesSuspendus'), v: tr('codex.fiche.niTalentNiAugmentation') }] : []),
+    ...(coup.paliers ?? []).map((p) => ({ t: 'kv' as const, k: tr('codex.fiche.drAtteint', { dr: avecSigne(p.dr) }), v: gains(p) })),
+  ] };
+}
 
 /** Le Test d'Exposition d'une température (`weather.json › temperatures[]`), lu par sa fiche et par la météo marine ;
  *  `null` sans Test. MDG 13 l.203-225 ; EDOC 08 l.90 */
@@ -2309,7 +2326,7 @@ const CODEX_SPECS = {
           ...(['mouvement', 'modeDAvantage', 'stat', 'defense', 'entraine'] as const).map((cle) => fact(nom(cle), m[cle] ? valeurFR(fichierManoeuvres, cle, m[cle]) : null)),
           ...(['delaiHeures', 'ecartDeTailleMin', 'cibleVivante', 'magic', 'fumee'] as const).map((cle) => fact(nom(cle), valeurDeCharge(m[cle]))),
         ),
-        sections: sections(effectsSection(m.effects, ETATS_DU_CODEX, undefined, cat), ...reverseSections('maneuvers', m.id, bibliotheque, cat)),
+        sections: sections(sectionDuCoupDeclare(m.surLAttaque, nom('surLAttaque'), cat), effectsSection(m.effects, ETATS_DU_CODEX, undefined, cat), ...reverseSections('maneuvers', m.id, bibliotheque, cat)),
       }, cat));
     },
   },

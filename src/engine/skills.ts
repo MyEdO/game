@@ -74,7 +74,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
 import { t } from '../i18n';
 import { caracteristiqueSubstituee } from './traits/dispatch';
-import { effetsAgissants, passifsPosesSur } from './suspension';
+import { acquisSuspendus, effetsAgissants, passifsPosesSur } from './suspension';
 import { competencesTenues } from './competencesTenues';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
@@ -375,8 +375,10 @@ function auxVentsDesSorts(c: Combatant, op: CompetenceDeBase, cat: Catalogue): C
 }
 
 /** Les Augmentations de `c` dans la Compétence `ref` : celles de la première instance qu'il porte, sinon les plus hautes que
- *  lui donne une op `competenceDeBase`. LDB 09 l.17 ; CRB 115 l.33, l.182 */
+ *  lui donne une op `competenceDeBase` ; aucune quand ses acquis sont suspendus. LDB 09 l.17 ; CRB 115 l.33, l.182 ;
+ *  AA 12 l.30 */
 export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue): number {
+  if (acquisSuspendus(c)) return 0;
   const inst = competencesTenues(c).find((s) => competenceCouverte(ref, s, cat));
   return inst ? inst.advances : Math.max(0, ...competencesDeBase(c, ref, cat).map((o) => o.augmentations ?? 0));
 }

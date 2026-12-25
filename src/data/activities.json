@@ -6730,7 +6730,7 @@
       "personne",
       "lieu"
     ],
-    "maison": "Le livre laisse au MJ les informations selon le DR et la Difficulté à modifier (LDB 23 l.216-218). Valeur maison : un Succès dit qui est la cible, un Succès Impressionnant sa force, un Succès Stupéfiant sa faiblesse, un Échec Impressionnant un mensonge ; la Difficulté reste Intermédiaire (+0)."
+    "maison": "Le livre laisse au MJ les informations selon le DR et la Difficulté à modifier (LDB 23 l.215-218). Valeur maison : un Succès dit qui est la cible, un Succès Impressionnant sa force, un Succès Stupéfiant sa faiblesse, un Échec Impressionnant un mensonge ; la Difficulté reste Intermédiaire (+0)."
   },
   {
     "id": "observer-une-cible-5e",
@@ -7430,15 +7430,36 @@
         ]
       },
       "reussite": {
-        "kind": "effet",
-        "effet": {
-          "type": "journal",
-          "desc": "Une fois pendant ta prochaine aventure, après un Round de combat à viser ton adversaire, tu pourras accomplir un Tir parfait.",
-          "adapteDe": {
-            "book": "aux-armes",
-            "page": 138
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Une fois pendant ta prochaine aventure, après un Round de combat à viser ton adversaire, tu pourras accomplir un Tir parfait.",
+              "adapteDe": {
+                "book": "aux-armes",
+                "page": 138
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantTrait",
+                  "trait": {
+                    "id": "tir-parfait-de-fanmaris"
+                  },
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
           }
-        }
+        ]
       },
       "echec": {
         "kind": "sequence",
@@ -7497,15 +7518,36 @@
         ]
       },
       "reussite": {
-        "kind": "effet",
-        "effet": {
-          "type": "journal",
-          "desc": "Une fois pendant ta prochaine aventure, après au moins un Round Engagé contre un adversaire, tu pourras employer la Défense de Leitdorf.",
-          "adapteDe": {
-            "book": "aux-armes",
-            "page": 137
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "journal",
+              "desc": "Une fois pendant ta prochaine aventure, après au moins un Round Engagé contre un adversaire, tu pourras employer la Défense de Leitdorf.",
+              "adapteDe": {
+                "book": "aux-armes",
+                "page": 137
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "grantTrait",
+                  "trait": {
+                    "id": "defense-de-leitdorf"
+                  },
+                  "pourLaProchaineAventure": "pendant"
+                }
+              ]
+            }
           }
-        }
+        ]
       },
       "echec": {
         "kind": "sequence",

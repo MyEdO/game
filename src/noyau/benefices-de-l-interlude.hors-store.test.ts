@@ -1,5 +1,5 @@
 /**
- * Les bénéfices gagnés entre deux aventures et joués pendant la suivante : la cible observée (LDB 23 l.216-218 ;
+ * Les bénéfices gagnés entre deux aventures et joués pendant la suivante : la cible observée (LDB 23 l.215-218 ;
  * CRB 048 l.208-212), la foule que la dissension acquiert (LDB 23 l.240-248 ; CRB 048 l.129-137), et les rangs que prête la
  * Méthode Alcatani (AA 12 l.33-43 ; LDB 10 l.279, l.419-440). MyEdO/game#7649, #7084, #7696
  */
@@ -87,7 +87,7 @@ const lui = (banc: Banc, id: string): Combatant => banc.getState().party.find((h
 const effets = (banc: Banc, id: string) => (lui(banc, id).activeEffects ?? []).filter((e) => e.duration.scale === 'adventure');
 const dit = (banc: Banc, depuis: number) => banc.getState().journal.slice(depuis).map((e) => texteRedige(e)).join(' / ');
 
-describe.each(COEURS)('Observer une cible au cœur %s (LDB 23 l.216-218 ; CRB 048 l.208-212)', (coeur) => {
+describe.each(COEURS)('Observer une cible au cœur %s (LDB 23 l.215-218 ; CRB 048 l.208-212)', (coeur) => {
   const ACTIVITE = `observer-une-cible${suffixe(coeur)}`;
   let banc: Banc;
   beforeEach(() => { banc = auBourg([heros('a', coeur, 'charlatan'), heros('b', coeur, 'soldat')], coeur); ouvrir(banc); });
@@ -275,6 +275,35 @@ describe('Méthode Alcatani (AA 12 l.33-43)', () => {
     const banc = enseigner(quatre(rang(2)), true, 3);
     banc.actions.ouvrirLInterlude(1);
     expect(niveaux(banc)).toEqual([2, 0, 1, 2]);
+  });
+});
+
+describe.each([
+  ['fanmaris', 'tir-parfait-de-fanmaris', { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir' }],
+  ['leitdorf', 'defense-de-leitdorf', { id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat' }],
+] as const)('%s : la manœuvre gagnée (AA 12 l.9, l.28)', (activite, trait, competence) => {
+  const guerrier = (coeur: Coeur): Combatant => { const h = heros('a', coeur, 'soldat'); return { ...h, skills: [...h.skills.filter((s) => s.id !== competence.id), { ...competence, advances: 5 } as (typeof h.skills)[number]] }; };
+  const pratiquee = (coeur: Coeur, reussi: boolean): Banc => {
+    const banc = auBourg([guerrier(coeur)], coeur);
+    ouvrir(banc);
+    pratiquer(banc.getState, 'a', activite);
+    confirmerLeTestDuFlow(banc, reussi, reussi ? 1 : -1);
+    return banc;
+  };
+  const porte = (banc: Banc) => (lui(banc, 'a').traits ?? []).some((x) => x.id === trait);
+
+  it.each(COEURS)('au cœur %s : portée toute l’aventure suivante, lue sur la fiche, perdue à sa fin', (coeur) => {
+    const banc = pratiquee(coeur, true);
+    repartir(banc);
+    expect([porte(banc), marquesDuCombattant(lui(banc, 'a'), null, () => undefined, banc.getState().catalogue).map((m) => m.id.id)]).toEqual([true, [activite]]);
+    banc.actions.ouvrirLInterlude(1);
+    expect([porte(banc), effets(banc, 'a')]).toEqual([false, []]);
+  });
+
+  it('un Test raté ne donne rien', () => {
+    const banc = pratiquee('4e', false);
+    repartir(banc);
+    expect([porte(banc), effets(banc, 'a')]).toEqual([false, []]);
   });
 });
 

@@ -2503,7 +2503,7 @@ function refusDeComposer(s: EtatDInterlude, heroId: string, c: CompositionDActiv
 }
 
 /** La cible que désigne la composition `c` de `def`, parmi celles que connaît la partie (`ciblesDesignables`) ; `undefined` sans
- *  choix, ou sur une cible qui ne s'offre plus. LDB 23 l.216-218, l.240 */
+ *  choix, ou sur une cible qui ne s'offre plus. LDB 23 l.215-218, l.240 */
 export const cibleDeLaComposition = (s: EtatDInterlude, heroId: string, def: ActivityDef, { cibles }: Pick<CompositionDActivite, 'cibles'>): CibleNommee | undefined =>
   (cibles.cible === undefined ? undefined : ciblesDesignables(s, heroId, def.designe ?? []).find((x) => cleDeLaCible(x.designee) === cibles.cible));
 

@@ -418,7 +418,7 @@ const CONTACT = aCout<string>({
   libelle: (id, cat) => garanti(entreeDe('contacts', id, cat), id, 'Contact à établir').label,
   cout: (id, cat) => ({ prix: fromBrass(coutDuContact(id, cat)) }),
 });
-/** Les cibles que l'Activité peut désigner (`ciblesDesignables`). LDB 23 l.216, l.240 */
+/** Les cibles que l'Activité peut désigner (`ciblesDesignables`). LDB 23 l.215, l.240 */
 const CIBLE: CibleDeLaComposition<CibleNommee> = {
   lue: (d) => d.designe !== undefined, liste: (h, def, s, _c, cat) => ciblesDesignables({ ...s, catalogue: cat }, h.id, def.designe ?? []),
   valeur: (x) => cleDeLaCible(x.designee), libelle: (x) => x.nom,
@@ -861,7 +861,7 @@ export const OUVERTS_DU_CHOIX = {
     batiment: reglage('interlude', 'batiment', valeursDeLaCible('batiment', BATIMENT), (s, pid, cat) => composee(s, pid, BATIMENT.lue, cat)?.c.batiment ?? null),
     // DSLF 050 l.7-9
     contact: reglage('interlude', 'contact', valeursDeLaCible('contact', CONTACT), (s, pid, cat) => composee(s, pid, CONTACT.lue, cat)?.c.contact ?? null),
-    // LDB 23 l.216, l.240
+    // LDB 23 l.215, l.240
     cible: reglage('interlude', 'cible', valeursDeLaCible('cible', CIBLE), (s, pid, cat) => composee(s, pid, CIBLE.lue, cat)?.c.cibles.cible ?? null),
     // DSLF 040 l.37
     vise: reglage('interlude', 'vise', valeursDeLaCible('vise', VISE), (s, pid, cat) => composee(s, pid, VISE.lue, cat)?.c.vise ?? null),

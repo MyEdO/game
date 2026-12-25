@@ -1,6 +1,6 @@
 /**
  * LA CIBLE DÉSIGNÉE d'une Activité (`ActivityDef.designe`) : une personne, un lieu ou une faction que connaît la partie. Qui
- * peut l'être, comment elle se nomme, et si un Test la concerne. LDB 23 l.216-218, l.240-248 ; CRB 048 l.129-137, l.208-212
+ * peut l'être, comment elle se nomme, et si un Test la concerne. LDB 23 l.215-218, l.240-248 ; CRB 048 l.129-137, l.208-212
  */
 import { effectiveChar } from '../engine/characteristics';
 import { CHAR_KEYS } from '../engine/types';
@@ -52,7 +52,7 @@ const factionsDesignables = (s: EtatDesCibles, lieu: IdDeLieu): CibleNommee[] =>
   factionsPresentes(s, { lieu }).map((id) => ({ designee: { faction: { id } }, nom: nomDeLaFaction(s, id) }));
 
 /** Les cibles des natures `natures` que peut désigner le héros `heroId` : les personnes déjà vues (`personnesDesignables`), les
- *  lieux connus de la carte (`visiblePlaces`), les factions présentes là où il se tient. LDB 23 l.216, l.240 */
+ *  lieux connus de la carte (`visiblePlaces`), les factions présentes là où il se tient. LDB 23 l.215, l.240 */
 export function ciblesDesignables(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, natures: readonly NatureDeCible[]): CibleNommee[] {
   const ici = lieuDuHeros(s, heroId);
   return natures.flatMap((n): CibleNommee[] => {

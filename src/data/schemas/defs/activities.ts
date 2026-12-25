@@ -177,7 +177,7 @@ const doc = document(
     gatedByRule: ref('regleOptionnelle').optional(),
     /** Le service de la ville où l'interlude la mène ; absent : aucun en particulier. */
     service: ref('serviceDeLieu').optional(),
-    /** LDB 23 l.216, l.240 ; CRB 048 l.129, l.210 */
+    /** LDB 23 l.215, l.240 ; CRB 048 l.129, l.210 */
     designe: z.array(natureDeCibleSchema).min(1).optional(),
     /** Tests AU CHOIX (LDB 23 l.209 ; AA 12 l.49), chacun avec sa Difficulté. */
     tests: z.array(testFixeSchema).min(1).optional(),

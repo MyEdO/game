@@ -226,7 +226,7 @@ export interface ChoixDesFenetres {
     /** Lustria 88 l.39-41 : la structure que bâtit l'Activité. */
     batiment: IdDeSorteDEtablissement;
     contact: IdDeSorteDeContact;
-    /** LDB 23 l.216, l.240 : la personne, le lieu ou la faction que désigne l'Activité. */
+    /** LDB 23 l.215, l.240 : la personne, le lieu ou la faction que désigne l'Activité. */
     cible: CleDeCible;
     /** DSLF 040 l.37 : le héros dont l'Activité change le Statut. */
     vise: IdDeHeros;

@@ -39,7 +39,7 @@ import {
 } from '../engine/tests';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import { avantageDuTest } from '../engine/reverseToken';
-import { ecrireActeur, porteurParId } from './monde/combatants';
+import { ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
 import { nomEnVue } from './visionDuGroupe';
@@ -69,7 +69,7 @@ let branche: Branchement | null = null;
 /** Les Avantages que `c` garde de ceux que `auteur`, un ennemi, lui fait perdre au contact d'un allié actif du même rang
  *  (`avantagesGardes`). LDB 10 l.279 */
 function avantagesGardesAuRang({ battle, scene, catalogue: cat }: ReturnType<Get>, c: Combatant, auteur: string): number {
-  const ennemi = battle?.combatants.find((x) => x.id === auteur);
+  const ennemi = inBattleId(battle, auteur);
   if (!battle || !ennemi || campOf(ennemi) === campOf(c)) return 0;
   const gardes = avantagesGardes(c, cat);
   return gardes && alliesAuContactParmi(scene, battle.combatants, c, cat).some((a) => avantagesGardes(a, cat)) ? gardes : 0;
