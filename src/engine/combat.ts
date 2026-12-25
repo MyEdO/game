@@ -494,11 +494,11 @@ export function substitutionJetee(defender: Combatant, skillId: string, cat: Cat
 /** Contexte d'une Parade : l'arme oppose une attaque. LDB 62 l.151 */
 const EN_OPPOSITION = { enOpposition: true } as const;
 
-/** Arme de parade du défenseur : la déclarée (`uid`) qu'il tient, sinon la main principale, sous la conséquence de son
- *  maniement (`combatSkillPick`). LDB 62 l.139 ; CRB 086 l.19 */
-export function defaultParryWeapon(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uid: string | undefined = undefined): Weapon | undefined {
-  const w = (uid ? c.weapons.find((x) => x.uid === uid) : undefined) ?? c.weapons[0];
-  return w && armeSousLaConsequence(w, combatSkillPick(c, 'melee', w, { ...EN_OPPOSITION, cat }).consequence);
+/** Arme de parade du défenseur : la déclarée (`uid`) qu'il tient, sinon sa première arme de mêlée, sinon ses Mains nues,
+ *  sous la conséquence de son maniement (`combatSkillPick`). LDB 13 l.123 ; LDB 62 l.28, l.139 ; CRB 086 l.19, l.69 */
+export function defaultParryWeapon(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uid: string | undefined = undefined): Weapon {
+  const w = (uid ? c.weapons.find((x) => x.uid === uid) : undefined) ?? c.weapons.find((x) => x.type === 'melee') ?? mainsNuesDe(c, cat);
+  return armeSousLaConsequence(w, combatSkillPick(c, 'melee', w, { ...EN_OPPOSITION, cat }).consequence);
 }
 
 /**
@@ -746,6 +746,8 @@ export interface AttackResult {
   jetDePiece?: JetDePiece;
   /** Détail du jet de défense en Test opposé (cible, d100, DR) — absent si non opposé. */
   defenderDetail?: RollBreakdown;
+  /** L'échange manqué contre la cible visée, sa défense comprise, d'un tir dévié sur un autre. LDB 14 l.116 ; CRB 036 l.203 */
+  echangeVise?: AttackResult;
   /** Frappe Mortelle (LDB 14 l.9 / 85 l.299) : touche de mêlée réussie d'un attaquant plus grand
    *  → balayage possible vers un autre adversaire à portée. Orchestré par le store/combatFlow. */
   cleave?: boolean;
@@ -1238,13 +1240,13 @@ export function defenseModifiers(
   if (mode === 'parade') {
     verser(out, parryPenalty(defender, weapon, cat));
     const parante = weapon ?? defaultParryWeapon(defender, cat);
-    if (parante) verser(out, ligneDArmeHorsDeSaTaille(defender, parante, cat));
+    verser(out, ligneDArmeHorsDeSaTaille(defender, parante, cat));
     // LDB 18 l.251 l.263
     const amp = weapon ? amputationCombatPenalty(defender, weapon, cat) : 0;
     if (amp) out.mods.push({ label: 'Amputation', value: amp, famille: 'jet', ref: RULE_REF.amputation });
     // AA 08 l.236
-    if (parante) out.modsDR.push(...drDePrise(defender, parante));
-    if (!parante?.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante?.hand, deuxMains: parante?.hands === 2 }, cat));
+    out.modsDR.push(...drDePrise(defender, parante));
+    if (!parante.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante.hand, deuxMains: parante.hands === 2 }, cat));
   }
   if (mode !== 'social' && defender.dualStrikeDefensePenalty) out.mods.push({ label: 'Maniement deux armes', value: defender.dualStrikeDefensePenalty, famille: 'jet', ref: RULE_REF['combat-deux-armes'] }); // LDB 10 l.773
   out.mods.push(...weatherTestMods(defender.envWeather, defenseTestChar(mode), cat)); // EDOC 8 l.82

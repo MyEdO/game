@@ -1263,7 +1263,7 @@ export interface PendingDefense {
   location: HitLocation | null; // visée par l'IA (absente tant qu'aucune localisation choisie → null)
   atk: TestResult; // jet d'attaque figé (rollMeleeAttacker)
   mode: DefenseMode; // réaction choisie (défaut = bestDefenseMode) ; 'social' = substitution sociale (mêlée)
-  /** Arme de parade choisie (uid d'ItemInstance) ; absent = main principale (weapons[0]). */
+  /** Arme de parade choisie (uid d'ItemInstance) ; absent = `defaultParryWeapon`. */
   parryWeaponUid?: string;
   /** Substitution sociale (`mode:'social'`, LDB 09 l.207/287) : id de la Compétence substituée à Corps
    *  à corps (Intimidation/Dressage), figé au choix de l'option. Sa valeur de Test est re-dérivée à

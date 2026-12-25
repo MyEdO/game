@@ -1,0 +1,76 @@
+/**
+ * L'arme de la Parade non déclarée : la première arme de mêlée tenue, les Mains nues sans elle ; la fenêtre n'offre
+ * aucune arme à distance. LDB 13 l.123 ; LDB 62 l.28 ; #6033
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { defaultParryWeapon } from '../engine/combat';
+import { isUnarmed } from '../engine/items';
+import type { Combatant, Weapon } from '../engine/types';
+import { ouvrirLeBanc } from './banc.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { MELEE, poser } from './combatDeTest.testkit';
+import { openAttackCascade } from './combatFlow';
+import { fenetreDeDefense } from './fenetreDeDefense';
+
+const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, hand: 'main', uid: 'arc', qualities: [] };
+const EPEE: Weapon = { ...MELEE, uid: 'epee', hand: 'main' };
+const DAGUE: Weapon = { ...MELEE, label: 'Dague', uid: 'dague', hand: 'secondaire' };
+
+/** `kind` frappé au contact, armé de `weapons` ; l'attaque de l'adversaire est ouverte et jetée. */
+function frapper(kind: 'heros' | 'ennemi', weapons: Weapon[]) {
+  const banc = ouvrirLeBanc();
+  const camp = kind === 'heros' ? 'ennemi' : 'heros';
+  const frappeur = combattantDeTest({ id: 'frappeur', kind: camp, porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 0 }, weapons: [{ ...EPEE, uid: 'lame' }] });
+  const defenseur: Combatant = combattantDeTest({
+    id: 'defenseur', kind, porteurDeFiche: FICHE_DE_TEST, pos: { x: 0, y: 0 }, weapons, wounds: blessuresDeBase(60), characteristics: { 'capacite-de-combat': 60, agilite: 5 },
+  });
+  poser(banc, [frappeur, defenseur], frappeur.id);
+  imposerLesD100(20, 40);
+  openAttackCascade(banc.getState, banc.setState, { attackerId: frappeur.id, targetId: defenseur.id, location: null, result: null, weaponUid: 'lame' }, 'Attaque', 'action/attaquer');
+  banc.getState().jetLancer('attaque');
+  return banc;
+}
+
+describe('arme de parade par défaut', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('un défenseur conduit par la machine, l’arc en première arme, pare de son épée', () => {
+    const res = frapper('ennemi', [ARC, EPEE]).getState().pendingAttack!.result!;
+    expect(res.defenderDetail?.mode, 'prémisse : il pare').toBe('parade');
+    expect(res.parryWeapon?.uid).toBe('epee');
+  });
+
+  it('sans arme de mêlée, il pare à Mains nues', () => {
+    const res = frapper('ennemi', [ARC]).getState().pendingAttack!.result!;
+    expect(res.defenderDetail?.mode, 'prémisse : il pare').toBe('parade');
+    expect(isUnarmed(res.parryWeapon!)).toBe(true);
+  });
+
+  it('l’arme tenue que le défenseur déclare reste la sienne', () => {
+    const c = combattantDeTest({ weapons: [ARC, EPEE, DAGUE] });
+    expect(defaultParryWeapon(c, undefined, 'dague').uid).toBe('dague');
+    expect(defaultParryWeapon(c, undefined, 'absente').uid).toBe('epee');
+  });
+
+  it('la fenêtre de défense offre les seules armes de mêlée, la première choisie', () => {
+    const banc = frapper('heros', [ARC, EPEE, DAGUE]);
+    banc.getState().jetValider('attaque');
+    banc.getState().jetRegler('defense', 'reaction', 'parade');
+    const { armeDeParade, parade } = fenetreDeDefense(banc.getState())!;
+    expect(armeDeParade?.options.map((o) => o.valeur)).toEqual(['epee', 'dague']);
+    expect(armeDeParade?.choisie).toBe('epee');
+    expect(parade.uid).toBe('epee');
+  });
+
+  it('la Maladresse d’une Esquive porte sur l’arme principale tenue, fût-elle à distance (LDB 14 l.13)', () => {
+    const banc = frapper('heros', [ARC, EPEE]);
+    banc.getState().jetValider('attaque');
+    banc.getState().jetRegler('defense', 'reaction', 'esquive');
+    imposerLesD100(99);
+    banc.getState().jetLancer('defense');
+    banc.getState().jetValider('defense');
+    const reprises = banc.getState().pendingCascade?.participants.flatMap((e) => (e.casse?.reprise.mode === 'oups' ? [e.casse.reprise.weapon.uid] : []));
+    expect(reprises).toEqual(['arc']);
+  });
+});
