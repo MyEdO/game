@@ -230,6 +230,8 @@ export const TYPES = {
   croissance: { espace: 'croissances.json', catalogue: 'croissances' },
   // MyEdO/game#7769
   affaireDeVille: { espace: 'affaires-de-ville.json', catalogue: 'affaires d’une ville' },
+  // MyEdO/game#7712
+  accord: { espace: 'accords.json', catalogue: 'accords' },
   jauge: { espace: 'jauges.json', catalogue: 'jauges' },
   // EERC 103 l.11-41 ; EERC 104 l.25
   travail: { espace: 'mass-battle.json#travaux', catalogue: 'travaux de défense' },

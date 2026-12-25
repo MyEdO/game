@@ -37,6 +37,7 @@ import type {
 } from './monde/zones';
 import type { InterludeState, BankDeposit, PendingActivity } from './interludeFlow';
 import type { Favor } from '../engine/favor';
+import type { VieDeChef } from '../engine/vieDeChef';
 import type { MassBattleState } from './massBattleFlow';
 import type { SceneMutation } from './monde/sceneInstance';
 import type { ClueState } from './monde/clues';
@@ -297,6 +298,8 @@ export interface BattleState {
   /** Restriction d'armes à distance de la rencontre (#471, `EncounterDef.banRanged`) — copiée au
    *  démarrage du combat, lue par `resolveAttack`/`firedAttackBlock`. Absent/false = autorisées. */
   banRanged?: boolean;
+  /** Une rixe du tour (`RencontreDuTour.rixe`) : chacun y retient ses coups, à l'arme qui le permet. LDB 18 l.30 ; MyEdO/game#7194 */
+  coupsRetenus?: true;
   /** Rencontre de SIÈGE (`EncounterDef.siege`) — copiée au démarrage du combat, résolue par
    *  `assiege` et lue par `buildAiInput` (vivier de structures offert à l'IA du camp assaillant).
    *  Absent = pas de siège. */
@@ -631,22 +634,23 @@ export interface Logement {
 export type SejourDeLaReserve = Logement & { jusqua: number };
 
 /** Le chef d'un poste d'un lieu : son profil et son nom (`chefDePosteSchema`) ; `heros`, le héros qui a pris sa place ;
- *  `vacantDepuis`, la minute depuis laquelle nul ne tient le poste, son dernier chef `mort` ou parti. MyEdO/game#7672 */
-export type ChefDePoste = Readonly<NonNullable<ChefsDuLieu['garnison']>> & { readonly heros?: { readonly id: string }; readonly vacantDepuis?: number; readonly mort?: true };
+ *  `vacantDepuis`, la minute depuis laquelle nul ne tient le poste, son dernier chef `mort` ou parti ; `vie`, celle du chef, ou du dernier s'il est parti
+ *  vivant. MyEdO/game#7672 ; MyEdO/game#7711 */
+export type ChefDePoste = Readonly<NonNullable<ChefsDuLieu['garnison']>> & { readonly heros?: { readonly id: string }; readonly vacantDepuis?: number; readonly mort?: true; readonly vie?: VieDeChef };
 
 /** Un travail de défense entrepris à un lieu : ses journées faites, et les hommes que ses postes y ont mis (`noyau/travauxDuLieu.ts`), hors de
  *  son effectif tant qu'ils y sont. EERC 103 l.11-41 */
 export interface ChantierDuLieu { readonly journees: number; readonly equipe?: EffectifDuLieu }
 
 /** Des prisonniers de guerre gardés en nombre à un lieu (`noyau/prisonniers.ts`) : leur faction, la minute de leur prise, leurs hommes au
- *  poste qu'ils tenaient ; `chef` : l'homme seul du lot commandait ce poste (`ChefDePoste`) ; `rancon` : le prix de tous, en sous de cuivre ;
+ *  poste qu'ils tenaient ; `chef` : l'homme seul du lot commandait ce poste (`ChefDePoste`), et sa vie ; `rancon` : le prix de tous, en sous de cuivre ;
  *  `essai` : la minute où l'on a tenté de les enrôler. MyEdO/game#7707 */
 export interface LotDePrisonniers {
   readonly id: string;
   readonly faction: { readonly id: Id<'faction'> };
   readonly depuis: number;
   readonly hommes: EffectifDuLieu;
-  readonly chef?: { readonly lieu: IdDeLieu; readonly poste: PosteDuLieu; readonly nom: string };
+  readonly chef?: { readonly lieu: IdDeLieu; readonly poste: PosteDuLieu; readonly nom: string; readonly vie?: VieDeChef };
   readonly rancon?: number;
   readonly essai?: number;
 }
@@ -743,9 +747,14 @@ export interface Compagnie {
    *  (`MapPlace.effectif`) : ils la mettent en lice (`enLice`) et se battent en Puissance (`resumerLaRencontre`).
    *  MyEdO/game#7672 */
   readonly effectif?: EffectifDuLieu;
+  /** Absent : aucun chef connu. La vie du chef de la compagnie que mène l'ordinateur, son premier membre vivant, d'id `membre` (`noyau/viesDesChefs.ts`).
+   *  MyEdO/game#7711 */
+  readonly chef?: { readonly membre: string; readonly vie: VieDeChef };
   /** Absent : une bande. Les hommes d'un lieu, mis sur pied le temps d'une rencontre (`mettreSurPied`), que son issue lui rend
    *  (`rendreLaGarde`). MyEdO/game#7672 */
   readonly garde?: true;
+  /** La compagnie de la partie qui tient en personne le lieu de cette garde (`gardeDuLieu`). MyEdO/game#7712 */
+  readonly sert?: string;
   /** Absent : la solde des hommes en nombre est payée entière. `demie` : la compagnie n'en paie que la moitié
    *  (`fixerLaSolde`) ; `impayee` : les jours qu'elle ne leur a pas payés, et le dernier jour où leur commandant les retient
    *  (`solderLesTroupes`, `noyau/soldeDesTroupes.ts`). ADE II 08 l.55-56 ; MyEdO/game#7672 */
@@ -1217,9 +1226,16 @@ export interface EtatDeJeu {
   /** Les Entreprises des établissements de la carte, par `cleDuNoeud` : ce que chaque héros y a investi et la dette qui
    *  court (`noyau/entreprises.ts`). ADE3 06 l.22-24 ; ADE3 07 l.13 */
   entreprises: Record<string, import('./entreprises').Entreprise>;
-  /** Les attitudes entre factions que les ops `poserAttitude` ont posées (`noyau/tenueFlow.ts`) ; le reste se lit au
-   *  catalogue de la partie (`attitudeEnvers`). #5473 */
-  attitudes: import('../engine/factions').AttitudesPosees;
+  /** L'entente des factions que leurs actes (`noyau/ententes.ts`) et l'op `poserAttitude` (`noyau/tenueFlow.ts`) ont fait bouger ; le
+   *  reste se lit au catalogue de la partie (`attitudeEnvers`). MyEdO/game#5473 ; MyEdO/game#7194 */
+  ententes: import('../engine/factions').EntentesPosees;
+  /** Ce que les factions pensent des compagnies de la partie que leurs actes ont fait bouger, par id de compagnie (`noyau/ententes.ts`) ; le
+   *  reste vaut leur faction (`attitudeEntre`). MyEdO/game#7712 */
+  reputations: import('../engine/factions').ReputationsPosees;
+  /** Les accords en cours entre les factions, et avec les compagnies de la partie (`noyau/accords.ts`). MyEdO/game#7712 */
+  accords: readonly import('../engine/accords').AccordConclu[];
+  /** Les propositions d'accord faites il y a peu, celles qui attendent leur réponse et celles qu'on a refusées (`noyau/accords.ts`). MyEdO/game#7712 */
+  pourparlers: readonly import('../engine/accords').Pourparler[];
   /** Le fret des lieux de la carte, par id de lieu : les lots que l'op `apporterDuFret` y a posés et que les prix en fret y
    *  prennent (`noyau/etatsDesLieux.ts`). Lustria 86 l.40 ; MyEdO/game#5480 */
   fretDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/cargo').CargoLot[]>;
@@ -1348,7 +1364,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     worldMap: null,
     tenants: {},
     entreprises: {},
-    attitudes: {},
+    ententes: {}, reputations: {}, accords: [], pourparlers: [],
     fretDesLieux: {},
     ravitaillementEchange: {},
     mecenes: {},

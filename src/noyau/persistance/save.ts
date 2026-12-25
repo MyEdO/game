@@ -75,6 +75,7 @@ import { BUTS_DE_CAMPAGNE, type FaitDuTour } from '../../engine/journal';
 import { siteDuLieuSchema } from '../../data/schemas/grammaire/sites';
 import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
 import { decalageMeteoSchema } from '../../data/schemas/grammaire/region';
+import { caractereDeChefSchema } from '../../data/schemas/grammaire/jauge';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { effectTableDie, findEffectTableById } from '../../data/schemas/catalogue/effectTables';
@@ -380,6 +381,24 @@ const etatDeJaugeSchema = z.strictObject({
   score: z.int(), appliques: z.record(z.string(), z.int()).optional(), notes: z.array(z.string()).optional(), depuis: z.number().optional(),
 });
 
+/** Les accords en cours et les pourparlers (`engine/accords.ts`) à la frontière de la save. MyEdO/game#7712 */
+const partieDAccordSchema = z.union([z.strictObject({ faction: z.strictObject({ id: z.string() }) }), z.strictObject({ compagnie: z.strictObject({ id: z.string() }) })]);
+const lienDAccord = { nature: ref('accord'), entre: z.tuple([partieDAccordSchema, partieDAccordSchema]) };
+const accordsSchema = z.array(z.strictObject({
+  ...lienDAccord, depuis: z.number(), epoux: z.string().optional(), fief: z.strictObject({ id: idDeLieuSchema }).optional(),
+  du: z.strictObject({ echeance: z.number(), regle: z.literal(true).optional(), versements: z.int().nonnegative(), manques: z.int().nonnegative() }).optional(),
+}));
+const pourparlersSchema = z.array(z.strictObject({ ...lienDAccord, de: z.union([z.literal(0), z.literal(1)]), le: z.number(), refuse: z.literal(true).optional() }));
+
+/** La vie d'un chef (`VieDeChef`, `engine/vieDeChef.ts`) à la frontière de la save. MyEdO/game#7711 */
+const vieDeChefSchema = z.strictObject({
+  caractere: caractereDeChefSchema,
+  jauges: recordDIds('jauge', etatDeJaugeSchema, 'chef').optional(),
+  avis: z.record(z.string(), recordDIds('jauge', etatDeJaugeSchema, 'avisDeChef')).optional(),
+  souvenirs: z.array(z.strictObject({ jauge: z.string(), facteur: z.string(), effet: z.int() })).optional(),
+  gestes: z.record(z.string(), z.strictObject({ parole: z.number().optional(), present: z.number().optional() })).optional(),
+});
+
 /** Les postes d'un lieu (`EtatDeJeu.postesDesLieux`) à la frontière de la save : leurs chefs, ses morts à remplacer, ses travaux de défense, ses jauges. MyEdO/game#7672 */
 const etatDesPostesSchema = z.strictObject({
   chefs: z.partialRecord(posteDuLieuSchema, ref('creature', {
@@ -387,13 +406,14 @@ const etatDesPostesSchema = z.strictObject({
     heros: nommerNoeud(z.strictObject({ id: z.string().min(1) }).optional(), { nom: 'héros à ce poste' }),
     vacantDepuis: nommerNoeud(z.number().optional(), { nom: 'vacant depuis' }),
     mort: nommerNoeud(z.literal(true).optional(), { nom: 'dernier chef mort' }),
+    vie: nommerNoeud(vieDeChefSchema.optional(), { nom: 'vie du chef' }),
   })).optional(),
   manquants: effectifDuLieuSchema.optional(),
   travaux: recordDIds('travail', z.strictObject({ journees: z.int().nonnegative(), equipe: effectifDuLieuSchema.optional() })).optional(),
   jauges: recordDIds('jauge', etatDeJaugeSchema, 'lieu').optional(),
   prisonniers: z.array(z.strictObject({
     id: z.string().min(1), faction: ref('faction'), depuis: z.number(), hommes: effectifDuLieuSchema,
-    chef: z.strictObject({ lieu: idDeLieuSchema, poste: posteDuLieuSchema, nom: z.string().min(1) }).optional(),
+    chef: z.strictObject({ lieu: idDeLieuSchema, poste: posteDuLieuSchema, nom: z.string().min(1), vie: vieDeChefSchema.optional() }).optional(),
     rancon: z.int().positive().optional(), essai: z.number().optional(),
   })).optional(),
 });
@@ -710,7 +730,7 @@ const tourDeCampagneSchema = z.strictObject({
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(), ...champsDeLEtatDEtape,
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
-    z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
+    z.strictObject({ lieu: refDeLieuEtatSchema, rixe: z.literal(true).optional(), camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
     z.strictObject({ route: z.string(), minute: z.number(), camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
     z.strictObject({ visite: z.string(), lieu: refDeLieuEtatSchema, fait: z.int().nonnegative() }),
   ])),
@@ -759,7 +779,7 @@ const expertsRefuses = (data: DonneesDeSave, cat: Catalogue): boolean =>
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', entente: 'entente', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: z.strictObject({ id: z.string(), nom: z.string() }), poursuite: z.strictObject({ id: z.string(), nom: z.string() }) }).optional(),
@@ -870,8 +890,12 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const factions = [
     ...(data.compagnies ?? []).flatMap((c) => (c.faction === undefined ? [] : [c.faction])),
     ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
-    ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
+    ...Object.entries(data.ententes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
+    ...Object.values(data.reputations ?? {}).flatMap((de) => Object.keys(de ?? {})),
+    ...[...(data.accords ?? []), ...(data.pourparlers ?? [])].flatMap((x) => x.entre.flatMap((p) => ('faction' in p ? [p.faction.id] : []))),
   ];
+  if (![data.ententes, data.reputations].every((x) => z.record(z.string(), z.record(z.string(), etatDeJaugeSchema)).safeParse(x ?? {}).success)) return true;
+  if (!parserSousCatalogue(accordsSchema, data.accords, cat).success || !parserSousCatalogue(pourparlersSchema, data.pourparlers, cat).success) return true;
   if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsDEtapeRefuses(data) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || objetsRefuses(data, cat) || cargaisonsRefusees(data, cat) || rumeursRefusees(data, cat)
     || evenementsDInterludeRefuses(data, cat) || entreprisesRefusees(data, cat)
     || entreprisesDeDepartRefusees(data, cat)) return true;
@@ -913,7 +937,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success
       || !routesFiniesSchema.safeParse(compagnie.routesFinies).success) return true;
     if ([compagnie.vaincue, compagnie.cachee, compagnie.garde].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
-    if (!parserSousCatalogue(effectifDuLieuSchema.optional(), compagnie.effectif, cat).success || !soldeSchema.safeParse(compagnie.solde).success) return true;
+    if (!parserSousCatalogue(effectifDuLieuSchema.optional(), compagnie.effectif, cat).success || !soldeSchema.safeParse(compagnie.solde).success
+      || !parserSousCatalogue(z.strictObject({ membre: z.string().min(1), vie: vieDeChefSchema }).optional(), compagnie.chef, cat).success) return true;
     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
     const motif = compagnie.pilotage?.motif;
     if (motif !== undefined && (!z.strictObject({ but: z.enum(BUTS_DE_CAMPAGNE), cible: refDeLieuEtatSchema }).safeParse(motif).success || !resolu(motif.cible))) return true;

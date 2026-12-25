@@ -329,6 +329,11 @@ export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer',
 /** Un but de campagne (`BUTS_DE_CAMPAGNE`). */
 export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
+/** Ce qu'il advient d'un accord, ou de sa proposition. MyEdO/game#7712 */
+export type SuiteDUnAccord = { suite: 'propose' | 'refuse' | 'conclu' | 'verse' | 'manque' | 'echu' | 'denonce' | 'trahi' } | { suite: 'fief'; lieu: Designe };
+
+/** Où commande un chef : un poste d'un lieu, ou sa compagnie. MyEdO/game#7711 */
+type OuCommande = { lieu: Designe; poste: PosteDuLieu } | { compagnie: Designe };
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
  *  marche, `null` : elle tient ou travaille ; `travail` : elle travaille à son lieu, MyEdO/game#7147 ; `guet` : les deux bouts de la route qu'elle y guette, MyEdO/game#7467 ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
  *  tient (`OuDuFait`), sur une route à la minute de son croisement (`minute`, minute de jeu), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue ; `cause` : la règle qui l'a résumée sans combat, MyEdO/game#7010), la prise d'un lieu (`tenant` : la faction
@@ -353,7 +358,7 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; travail?: true; guet?: readonly [Designe, Designe]; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
   | { genre: 'arrivee'; compagnie: Designe; lieu: Designe; origine: number }
-  | ({ genre: 'rencontre'; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { minute: number })))
+  | ({ genre: 'rencontre'; rixe?: true; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { minute: number })))
   | ({ genre: 'issue'; vainqueurs: readonly Designe[] | null; origine: number; cause?: { entite: EffectSource & { kind: 'regle' } } } & OuDuFait)
   | { genre: 'prise'; lieu: Designe; tenant: Designe }
   | { genre: 'mort'; compagnie: Designe; heros: Designe; cause?: CauseDuDeces['genre'] }
@@ -393,8 +398,8 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'equipe-rentree'; compagnie: Designe; lieu: Designe; hommes: number }
   /** Le poste `poste` du lieu `lieu` n'a plus de chef : `chef`, qui le tenait, absent sans nom. MyEdO/game#7672 */
   | { genre: 'poste-vacant'; lieu: Designe; poste: PosteDuLieu; chef?: string }
-  /** Le poste `poste` du lieu `lieu` a un nouveau chef : le héros `heros`, absent : un homme sorti du rang. MyEdO/game#7672 */
-  | { genre: 'poste-pris'; lieu: Designe; poste: PosteDuLieu; heros?: Designe }
+  /** Le poste `poste` du lieu `lieu` a un nouveau chef : le héros `heros`, ou `chef`, celui d'un poste moindre, absents : un homme sorti du rang. MyEdO/game#7672 */
+  | { genre: 'poste-pris'; lieu: Designe; poste: PosteDuLieu; heros?: Designe; chef?: string }
   /** Le lieu `lieu` remplace `hommes` de ses morts (`remplacerLesMorts`). MyEdO/game#7672 */
   | { genre: 'releve'; lieu: Designe; hommes: number }
   /** La compagnie `compagnie` a `hommes` hommes en nombre qui montent d'un niveau de carrière après un combat (`aguerrirLesSurvivants`). MyEdO/game#7709 */
@@ -405,6 +410,15 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'travail-fini'; lieu: Designe; travail: Designe }
   /** Les habitants du lieu `lieu` passent au palier `palier` d'une jauge du lieu (`compterLHumeur`). EERC 108 l.5-29 */
   | { genre: 'humeur-du-lieu'; lieu: Designe; palier: Designe }
+  /** La faction `faction` passe au palier `palier` de son entente envers la faction `envers` (`noyau/ententes.ts`). MyEdO/game#7194 */
+  | { genre: 'entente'; faction: Designe; envers: Designe; palier: Designe }
+  /** Ce que `par` fait de l'accord `accord` avec `envers` : `suite` ; un `fief` est le lieu `lieu`, que `par` remet (`noyau/accords.ts`). MyEdO/game#7712 */
+  | ({ genre: 'accord'; accord: Designe; par: Designe; envers: Designe } & SuiteDUnAccord)
+  /** Le chef `chef` du poste `poste` du lieu `lieu`, ou de la compagnie `compagnie`, passe au palier `palier` de sa loyauté (`compterLesChefs`). MyEdO/game#7711 */
+  | ({ genre: 'loyaute-d-un-chef'; chef: string; palier: Designe } & OuCommande)
+  /** Le chef `chef` part avec `hommes` des siens : à la faction `faction`, à qui il `livre` son lieu, ou au lieu `refuge` ; sans elle ni lui, il déserte, ou entre au service de
+   *  qui le paie (`noyau/chefs.ts`). MyEdO/game#7711 */
+  | ({ genre: 'defection'; chef: string; hommes: number; livre: boolean; faction?: Designe; refuge?: Designe; pour?: Designe } & OuCommande)
   /** Le gouvernement du lieu `lieu` a tranché l'affaire `affaire` : son issue, et ce qui l'a tranchée, `sinon` sans décision
    *  (`tenirLesConseils`). MyEdO/game#7769 */
   | { genre: 'affaire-tranchee'; lieu: Designe; affaire: Designe; issue: Designe; par: MotifDuVote }
@@ -851,6 +865,11 @@ export type RaisonDuRefus =
   | { motif: 'sansConseil' | 'sansAffaire' | 'voixSansPrise' | 'voixAcquise' | 'voixHostile' | 'voixIncorruptible' | 'salleAcquise' | 'sansVoixAuConseil' | 'dejaAuConseil' | 'siegeFerme' | 'electionOuverte' | 'propositionRecente' }
   /** Ce qui ferme un geste sur un captif de guerre (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
   | { motif: 'captifHorsDePortee' | 'ranconDemandee' | 'sansRancon' | 'captifSansDelit' | 'captifFidele' | 'essaiRecent' | 'echangeInegal' | 'captifDUnJoueur' | 'captifDesAutres' | 'lieuSansGuet' | 'siensSansArgent' }
+  /** Ce qui ferme un geste envers un chef (`noyau/chefs.ts`). MyEdO/game#7711 */
+  | { motif: 'sansInterlocuteur' | 'dejaParle' | 'dejaOffert' | 'estimeTropBasse' | 'campHostile' | 'sansHommesADonner' | 'sonPropreCamp' | 'chefLoyal' | 'chefRival' | 'sansCamp' | 'posteSuperieurTenu' }
+  /** Ce qui ferme un accord entre factions (`noyau/accords.ts`). MyEdO/game#7712 */
+  | { motif: 'neTraitePas' | 'horsLaLoi' | 'dejaLies' | 'sertUnAutre' | 'tropFaible' | 'nulAMarier' | 'dejaEnPaix' | 'refusRecent' | 'dejaPropose' | 'sansProposition' | 'dejaBienVu' | 'sansAccord' | 'rienADevoir'
+      | 'dejaVerse' | 'pasSonVassal' | 'tientDejaUnLieu' | 'vassalTropNeuf' | 'sansFiefARemettre' | 'mariageIndissoluble' | 'accordTropNeuf' | 'duEnRetard' | 'cadeauRecent' | 'ententeTropBasse' | 'dejaDesSiens' }
   | { motif: 'statutTropBas'; statut: Status }
   | { motif: 'siegeDUneAutreClasse'; classes: readonly string[] }
   | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' | 'travailAuLieu' | 'lieuOuvert' | 'habitantsCalmes' | 'dejaIndemnises' }

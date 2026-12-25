@@ -25,7 +25,7 @@ import type {
   IdDePatient,
   IdDeCibleDeSort,
   IdDeHerosPlace,
-  IdDeCaptif, IdDeCompagnie,
+  IdDAccord, IdDeCaptif, IdDeChef, IdDeCompagnie, IdDeFaction,
   IdDeProfil,
   IdDePorteur,
   IdDePossession,
@@ -537,6 +537,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   racheterLeSien: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => void;
   /** Le détenu `captif` de la compagnie `compagnie` tente l'évasion au tour de campagne. Refus DIT (`refusDeSEvader`). DSLF 095 ; MyEdO/game#7707 */
   tenterLEvasion: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => void;
+  /** La compagnie `compagnie` fait le geste `geste` envers le chef `chef`, un poste du lieu où elle se tient ou une compagnie qui s'y tient (noyau/chefs). Refus DIT
+   *  (`refusDeTraiter`). AA 04 l.32 ; MyEdO/game#7711 */
+  proposerUnAccord: (compagnie: IdDeCompagnie, faction: IdDeFaction, accord: IdDAccord, doit: boolean) => void;
+  traiterAvecUneFaction: (compagnie: IdDeCompagnie, faction: IdDeFaction, geste: import('./accords').GesteEnversUneFaction) => void;
+  traiterAvecLeChef: (compagnie: IdDeCompagnie, chef: IdDeChef, geste: import('./chefs').GesteEnversUnChef) => void;
   /** Fixe la solde des hommes en nombre de la compagnie `compagnie`, à demi quand `demie` (noyau/soldeDesTroupes). Refus DIT
    *  (`refusDeFixerLaSolde`). ADE II 08 l.55-56 */
   fixerLaSolde: (compagnie: IdDeCompagnie, demie: boolean) => void;

@@ -109,6 +109,8 @@ export type RuleId =
   | 'cout-de-la-guerre'
   /** VDM 12 l.23 ; CRB 099 l.9 */
   | 'objet-d-un-autre-domaine'
+  /** DSLF 060 l.49-51 */
+  | 'bras-de-fer-en-ville'
   | 'statut'
   /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 13 l.641`). */
   | 'reparer-les-navires'
@@ -167,6 +169,7 @@ export const RANGEES_DE_REGLE = {
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
   'cout-de-la-guerre': ['demi-solde', 'solde-impayee'],
   'objet-d-un-autre-domaine': ['domaine-non-pratique'],
+  'bras-de-fer-en-ville': ['plus-nombreux', 'deux-fois-plus-nombreux'],
   statut: [
     'mendicite', 'charme-au-dessus', 'charme-au-dessous', 'standing-au-dessus', 'standing-au-dessous', 'intimidation-au-dessus', 'ragot-autre-echelon',
     'commandement-deux-echelons', 'commandement-un-echelon', 'commandement-au-dessus', 'intimidation-or', 'deux-echelons', 'un-echelon',
@@ -220,6 +223,8 @@ export const TESTS_DE_REGLE = {
   'parler-en-public': ['conseil'],
   'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
   'prisonniers-de-guerre': ['enroler', 'refuser'],
+  'loyaute-des-chefs': ['suivre', 'parler'],
+  diplomatie: ['negocier'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
   detroussement: ['menacer', 'tenir-bon'],
   poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],

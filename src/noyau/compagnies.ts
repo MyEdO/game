@@ -12,7 +12,7 @@ import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { lieuDeLaFaction, noeudDe, tenantDe } from '../engine/factions';
+import { lieuDeLaFaction, noeudDe, relationsDe, tenantDe } from '../engine/factions';
 import { nombreDHommes } from '../engine/effectifs';
 import type { Tenant } from '../data/schemas/grammaire/faction';
 import { isOutOfAction } from '../engine/conditions';
@@ -49,6 +49,15 @@ export interface CampsDeLaRencontre {
 /** La compagnie d'id `id` de `s`. */
 export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Compagnie | undefined =>
   s.compagnies.find((c) => c.id === id);
+
+/** La compagnie `c` est-elle celle d'un joueur : ni pilotée, ni la garde d'un lieu. PUR. */
+export const estDUnJoueur = (c: Pick<Compagnie, 'pilotage' | 'garde'>): boolean => !c.pilotage && !c.garde;
+
+/** La première affaire en attente du tour est-elle une rixe (`RencontreDuTour.rixe`). PUR. LDB 18 l.30 ; MyEdO/game#7194 */
+export const rixeEnCours = (s: Pick<Jeu, 'tourDeCampagne'>): boolean => {
+  const r = s.tourDeCampagne?.rencontres[0];
+  return r !== undefined && 'lieu' in r && 'camps' in r && r.rixe === true;
+};
 
 /** La compagnie `id` désignée au journal : son id, son libellé (son id, absente de `s`). */
 export const designeLaCompagnie = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Designe => ({ id, nom: compagnieParId(s, id)?.label ?? id });
@@ -431,11 +440,11 @@ export const compagniesQuiTiennent = (s: Parameters<typeof compagnieQuiTientLeNo
   new Set(noeuds.flatMap((ref) => compagnieQuiTientLeNoeud(s, ref) ?? []));
 
 /** Le lieu `lieu` est-il un lieu de la faction de la compagnie `c` (`lieuDeLaFaction`, alliées comprises) : où elle se
- *  replie et recrute, non sa place (`estUnePlaceDeLaCompagnie`) ; sans faction, aucun ne l'est. Lu par le but `replier`
+ *  replie et recrute, non sa place (`estUnePlaceDeLaCompagnie`) ; sans faction, ceux de ses alliées. Lu par le but `replier`
  *  (`CANDIDATS`, `tourDeCampagne.ts`) et le recrutement du pilote (`piloteDesCompagnies.ts`). MyEdO/game#5959 ;
  *  MyEdO/game#7129 */
-export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'attitudes'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'faction'>, lieu: IdDeLieu): boolean =>
-  c.faction !== undefined && lieuDeLaFaction({ worldMap: s.worldMap, tenants: s.tenants, attitudes: s.attitudes, cat: catalogueDu(s) }, c.faction, lieu);
+export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'ententes' | 'reputations' | 'accords'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'id' | 'faction'>, lieu: IdDeLieu): boolean =>
+  lieuDeLaFaction({ worldMap: s.worldMap, tenants: s.tenants, ...relationsDe(s) }, c, lieu);
 
 /** La compagnie tenue par l'IA (`Compagnie.pilotage`) qui tient `id` : la compagnie `id` elle-même, sinon la compagnie de
  *  tenue (`compagnieDeTenue`) du héros `id` ou du propriétaire de la possession `id`. MyEdO/game#5214 ; MyEdO/game#7015 */

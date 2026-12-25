@@ -287,7 +287,8 @@
     "delits": {
       "id": "delits-de-bandits"
     },
-    "captifs": "enrolement"
+    "captifs": "enrolement",
+    "traite": "accords"
   },
   {
     "id": "pirates-des-rivieres",
@@ -309,7 +310,8 @@
     "delits": {
       "id": "delits-de-bandits"
     },
-    "captifs": "enrolement"
+    "captifs": "enrolement",
+    "traite": "accords"
   },
   {
     "id": "gobelins-des-forets",
@@ -398,7 +400,8 @@
     "delits": {
       "id": "delits-de-gang"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "gangs-du-baron",
@@ -427,7 +430,8 @@
     "delits": {
       "id": "delits-de-gang"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "doigts-crochus",
@@ -442,7 +446,8 @@
     "delits": {
       "id": "delits-de-gang"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "gangs-des-aventuriers",
@@ -621,7 +626,8 @@
     "justice": {
       "id": "pris-par-la-patrouille"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "maison-aschaffenberg",
@@ -656,7 +662,8 @@
     "justice": {
       "id": "pris-par-la-patrouille"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "maison-bruner",
@@ -691,7 +698,8 @@
     "justice": {
       "id": "pris-par-la-patrouille"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "maison-schluessel",
@@ -726,7 +734,8 @@
     "justice": {
       "id": "pris-par-la-patrouille"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "maison-schadelfaust",
@@ -761,7 +770,8 @@
     "justice": {
       "id": "pris-par-la-patrouille"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "maison-hardenburg",
@@ -802,7 +812,8 @@
     "justice": {
       "id": "pris-par-la-patrouille"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "conseil-de-kemperbad",
@@ -843,7 +854,8 @@
     "justice": {
       "id": "pris-par-la-patrouille"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "maison-saponatheim",
@@ -884,7 +896,8 @@
     "justice": {
       "id": "pris-par-la-patrouille"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "maison-wallenstein",
@@ -925,7 +938,8 @@
     "justice": {
       "id": "pris-par-la-patrouille"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "mariages"
   },
   {
     "id": "dodvakt",
@@ -994,7 +1008,8 @@
     "justice": {
       "id": "pris-par-la-patrouille"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "reseau-skink-d-hexoatl",
@@ -1038,7 +1053,8 @@
         "attitude": "hostile"
       }
     ],
-    "captifs": "enrolement"
+    "captifs": "enrolement",
+    "traite": "accords"
   },
   {
     "id": "maisonnee-du-negociant",
@@ -1058,7 +1074,8 @@
         "attitude": "hostile"
       }
     ],
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "defricheurs-du-cap",
@@ -1070,7 +1087,8 @@
       "note": "Lustria 82 l.386"
     },
     "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée du cap de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011.",
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "defricheurs-de-la-baie",
@@ -1082,7 +1100,8 @@
       "note": "Lustria 82 l.386"
     },
     "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée de la baie de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011.",
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "poissons",
@@ -1104,7 +1123,8 @@
     "delits": {
       "id": "delits-de-gang"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "crochets",
@@ -1126,7 +1146,8 @@
     "delits": {
       "id": "delits-de-gang"
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "royaumes-nains",
@@ -1160,7 +1181,8 @@
       },
       "maison": "Dwarf Hospitality (LSS 40 l.7-11) : les exceptions que le livre donne en exemple s’ouvrent toutes ensemble, sous leur règle optionnelle, sauf « certain kinds of Income », dont le livre ne dit pas lesquels. L’accueil plus large de Barak Varr, de Karak Kadrin, de Karak aux Huit Pics et des amis des Nains n’est pas distingué."
     },
-    "captifs": "rancon"
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "chasseurs-de-primes",

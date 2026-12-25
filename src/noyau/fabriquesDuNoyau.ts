@@ -80,6 +80,8 @@ import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesChefsDePoste } from './chefsDePoste';
 import { creerActionsDuConseil } from './siegerEnVille';
 import { creerActionsDesCaptifs } from './sortDesCaptifs';
+import { creerActionsDesChefs } from './chefs';
+import { creerActionsDesAccords } from './accords';
 import { creerActionsDeLaSolde } from './soldeDesTroupes';
 import { creerActionsDeLHumeur } from './humeurDesLieux';
 import { creerActionsDesSites } from './sites';
@@ -164,7 +166,7 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aid
   | 'prendre' | 'proposer' | 'quitter' | 'racheter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'resoudre' | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer' | 'tirer'
-  | 'transmettre' | 'utiliser' | 'verser' | 'voter';
+  | 'traiter' | 'transmettre' | 'utiliser' | 'verser' | 'voter';
 /** Les actions des verbes de fenêtre, `fenetre<Action>` (`VerbeDeChoix`, `fenetreValider`, `fenetreFermer`). */
 type ActionDeFenetre = 'choisir' | 'valider' | 'fermer';
 
@@ -266,6 +268,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'annoncer'
   | 'annulation'
   | 'apercu'
+  | 'appel'
   | 'apport'
   | 'approche'
   | 'apres'
@@ -509,7 +512,9 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'delestage'
   | 'delit'
   | 'demande'
+  | 'demander'
   | 'demarquer'
+  | 'denoncer'
   | 'depart'
   | 'departage'
   | 'depecer'
@@ -684,6 +689,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'fermee'
   | 'fermer'
   | 'feu'
+  | 'fief'
   | 'file'
   | 'fin'
   | 'financee'
@@ -741,6 +747,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'hauteur'
   | 'hemorragie'
   | 'heros'
+  | 'hommes'
   | 'hors'
   | 'hostile'
   | 'hote'
@@ -932,6 +939,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'negatif'
   | 'negatifs'
   | 'neglige'
+  | 'negociation'
   | 'neutre'
   | 'niveau'
   | 'nocturne'
@@ -989,7 +997,9 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'parade'
   | 'parametres'
   | 'parchemin'
+  | 'parler'
   | 'parmi'
+  | 'parole'
   | 'part'
   | 'participants'
   | 'partout'
@@ -1362,6 +1372,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'tout'
   | 'toutes'
   | 'trace'
+  | 'trahir'
   | 'trahison'
   | 'train'
   | 'trait'
@@ -1667,6 +1678,8 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDesChefsDePoste(get, set),
     ...creerActionsDuConseil(get, set),
     ...creerActionsDesCaptifs(get, set),
+    ...creerActionsDesChefs(get, set),
+    ...creerActionsDesAccords(get, set),
     ...creerActionsDeLaSolde(get, set),
     ...creerActionsDeLHumeur(get, set),
     ...creerActionsDesSites(get, set),

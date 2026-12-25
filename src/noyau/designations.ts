@@ -89,6 +89,7 @@ import { findCargoById } from '../engine/cargo';
 import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { SEIGNEUR } from '../data/schemas/grammaire/gouvernement';
+import { leChef, lesChefs } from './viesDesChefs';
 import { captifsEnJeu } from './captifs';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
 import { deliberationDe, deliberationsOuvertes, gouvernementEnPlace, villeDe } from './villes';
@@ -104,10 +105,16 @@ export type IdDeVoix = string;
 export type IdDIssue = string;
 /** Un captif de guerre, en fiche ou en nombre (`captifsEnJeu`), ou un détenu. MyEdO/game#7707 */
 export type IdDeCaptif = string;
+/** Un chef que nul joueur ne mène, là où se tient qui le nomme : un poste du lieu, ou l'id de la compagnie qu'il commande (`chefEnVue`). MyEdO/game#7711 */
+export type IdDeChef = string;
 /** Un siège du conseil d'une ville. MyEdO/game#7769 */
 export type IdDeSiege = string;
 /** Une affaire du catalogue que son conseil tranche. MyEdO/game#7769 */
 export type IdDAffaireDeVille = string;
+/** Un accord que passent les factions (`accords.json`). MyEdO/game#7712 */
+export type IdDAccord = string;
+/** Une faction du catalogue. MyEdO/game#7712 */
+export type IdDeFaction = string;
 /** Un héros du groupe (`party`). */
 export type IdDeHeros = string;
 /** Un membre de la compagnie du groupe : un héros engagé, de sa réserve ou détenu (`membresEtDetenusDuGroupe`),
@@ -378,7 +385,7 @@ const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.c
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
-  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille'): Pick<Designation, 'lire' | 'nom'> => ({
+  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille' | 'accords' | 'factions'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
@@ -488,6 +495,7 @@ const lesVilles = (s: JeuDesDesignations) => (s.worldMap?.places ?? []).flatMap(
 const lesDeliberations = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ lieu, g }) => deliberationsOuvertes(villeDe(s, lieu, g)).map((id) => ({ ...garanti(deliberationDe(s, lieu, g, id), id, 'délibération ouverte'), id })));
 const lesIssues = (s: JeuDesDesignations) => [...collectionDuCatalogue('affairesDeVille', catalogueDu(s)), ...lesDeliberations(s)].flatMap((d): readonly { id: string; label: string }[] => d.issues);
 const lesCaptifs = (s: JeuDesDesignations) => [...s.detenus.map((d) => d.heros), ...captifsEnJeu(s).flatMap((c) => (c.lot ? [{ id: c.id, label: c.nom ?? t('tour.journal.prisonniers.hommes', { n: c.nombre }) }] : []))];
+const lesChefsEnJeu = (s: JeuDesDesignations) => lesChefs(s).map((ref) => ({ id: 'poste' in ref ? ref.poste : ref.compagnie, label: leChef(s, ref)!.nom }));
 const lesSieges = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ g }) => g.sieges);
 const lesVoix = (s: JeuDesDesignations) => [...lesVilles(s).flatMap(({ g }) => (g.seigneur ? [{ id: SEIGNEUR, label: g.seigneur.label }] : [])), ...lesSieges(s)];
 
@@ -506,8 +514,11 @@ export const DESIGNATIONS = {
   IdDeVoix: { mot: 'id de voix', lire: (s) => sansDoublon(ids(lesVoix(s))), nom: (s) => parLabel(lesVoix(s)) },
   IdDIssue: { mot: 'id d’issue', lire: (s) => sansDoublon(ids(lesIssues(s))), nom: (s) => parLabel(lesIssues(s)) },
   IdDeCaptif: { mot: 'id de captif', lire: (s) => ids(lesCaptifs(s)), nom: (s) => parLabel(lesCaptifs(s)) },
+  IdDeChef: { mot: 'id de chef', lire: (s) => sansDoublon(ids(lesChefsEnJeu(s))), nom: (s) => parLabel(lesChefsEnJeu(s)) },
   IdDeSiege: { mot: 'id de siège', lire: (s) => sansDoublon(ids(lesSieges(s))), nom: (s) => parLabel(lesSieges(s)) },
   IdDAffaireDeVille: { mot: 'id d’affaire de ville', ...designationDeCollection('affairesDeVille') },
+  IdDAccord: { mot: 'id d’accord', ...designationDeCollection('accords') },
+  IdDeFaction: { mot: 'id de faction', ...designationDeCollection('factions') },
   IdDeProfil: { mot: 'id de profil', lire: (s) => Object.keys(s.profilsDeCompagnie), nom: (_s) => sansNom },
   IdDeLieu: { mot: 'id de lieu', lire: (s) => ids(s.worldMap?.places ?? []), nom: (s) => parLabel(s.worldMap?.places ?? []) },
   IdDeRegion: { mot: 'id de région', lire: (s) => ids(s.worldMap?.regions ?? []), nom: (s) => parLabel(s.worldMap?.regions ?? []) },
