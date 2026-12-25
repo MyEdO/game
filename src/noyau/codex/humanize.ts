@@ -187,6 +187,13 @@ export function humanizeFormula(f: Formula, cat: Catalogue = catalogueDuProcessu
   return formuleEnMots(f, null, cat);
 }
 
+/** Ce dont son lanceur dirige une zone, à défaut du hasard (`ouHasard`) ou seul. HEPG 46 l.133, l.243 ; LRCC 23 l.269 */
+function zoneDirigee({ metres, action }: NonNullable<NonNullable<Extract<GameOp, { op: 'zone' }>['mouvement']>['dirige']>, ouHasard: boolean, cat: Catalogue): string {
+  const n = humanizeFormula(typeof metres === 'object' && 'sides' in metres ? { dice: metres } : metres, cat);
+  if (action) return t('codex.op.zone.dirigee.action', { n });
+  return metres === 0 ? t('codex.op.zone.dirigee.surPlace') : t(ouHasard ? 'codex.op.zone.dirigee.ouHasard' : 'codex.op.zone.dirigee', { n });
+}
+
 /** Le Trait OCTROYÉ (`grantTrait`) lisible : `traitLisible` de sa pose, un Indice formulé rendu par `formule`
  *  (omis sans elle), une Cible tirée par la table qui la tire. SEUL rendu d'un octroi : Codex, résumé
  *  d'éditeur, puces. */
@@ -1274,7 +1281,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'summon': return `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: refLabel('creatures', { id: o.creature.id }, undefined, cat) })}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}${o.etats ? t('codex.op.invocation.etat', { etats: etatsNommes(o.etats, cat) }) : ''}${o.poste ? t('codex.op.invocation.poste') : ''}${o.demeure ? t('codex.op.invocation.demeure') : ''}`;
     case 'scheduleRespawn': return t('codex.op.reapparition', { nom: refLabel('creatures', { id: o.creature.id }, undefined, cat), n: humanizeFormula(o.delayDays, cat), s: plural(o.delayDays, '', 's') });
     case 'zone': return t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.lengthMeters : o.radiusMeters) ?? 2, cat) })
-      + (!o.mouvement ? '' : o.mouvement.nombre ? t('codex.op.zone.mouvement.plusieurs', { nombre: o.mouvement.nombre }) : t('codex.op.zone.mouvement'));
+      + (!o.mouvement?.table ? '' : o.mouvement.nombre ? t('codex.op.zone.mouvement.plusieurs', { nombre: o.mouvement.nombre }) : t('codex.op.zone.mouvement'))
+      + (o.mouvement?.dirige ? zoneDirigee(o.mouvement.dirige, !!o.mouvement.table, cat) : '');
     case 'polymorph': return t('codex.op.polymorphie', {
       nom: o.creatures.map((id) => refLabel('creatures', { id }, undefined, cat)).join(' / '),
       detail: [

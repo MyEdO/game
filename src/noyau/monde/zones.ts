@@ -85,7 +85,7 @@ export interface BattleZone {
   rendu?: { id: string };
   /** Le Projectile magique qui tombe quand la zone s'épuise : elle demeure jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
   impact?: ImpactEnAttente;
-  /** Le Sort qui frappe tout ce que la zone balaie quand elle se déplace. VDM 02 l.76-97 */
+  /** Le Sort d'une zone qui se déplace : il frappe tout ce qu'elle balaie, ou suit son aire. VDM 02 l.76-97 ; HEPG 46 l.243 */
   errance?: SortErrant;
   /** Qui surgit à la case de la zone quand elle s'épuise. LDB 48 l.725 ; CRB 071 l.319 */
   arrivee?: Teleportation;
@@ -117,11 +117,14 @@ export interface SortEnAttente {
   sourceSpell?: OpsCtx['sourceSpell'];
 }
 
-/** Le Sort d'une zone qui se déplace : le rayon de son disque en cases, l'id de la table de ses mouvements, et le Round du
- *  lancer, où sa trajectoire l'a déjà déplacée. VDM 02 l.78, l.82 */
+/** Le Sort d'une zone qui se déplace : le rayon de son disque en cases, l'id de la table de ses mouvements, ce dont son
+ *  lanceur la dirige, l'échéance d'horloge du lancer, et le Round du lancer, où sa trajectoire l'a déjà déplacée.
+ *  VDM 02 l.78, l.82 ; HEPG 46 l.133, l.243 ; LRCC 23 l.269 */
 export interface SortErrant extends SortEnAttente {
   rayon: number;
-  table: string;
+  table?: string;
+  dirige?: NonNullable<Extract<GameOp, { op: 'zone' }>['mouvement']>['dirige'];
+  echeance?: number;
   roundDeTrajectoire?: number;
 }
 

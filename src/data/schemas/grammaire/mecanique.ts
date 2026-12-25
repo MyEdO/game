@@ -995,12 +995,17 @@ const opJaugeDe = <P extends 'personnage' | undefined = undefined>(porteur?: P) 
   },
 });
 
-/** Le déplacement d'une zone (`zone.mouvement`). VDM 02 l.76-97 ; HEPG 42 l.225 */
+/** Le déplacement d'une zone (`zone.mouvement`) : au hasard d'une `table`, au choix du lanceur (`dirige`, pour son Action
+ *  sous `action`), ou l'un à défaut de l'autre. VDM 02 l.76-97 ; HEPG 42 l.225 ; HEPG 46 l.133, l.243 ; LRCC 23 l.269 */
 const mouvementDeZoneSchema = nommerChamps(z.strictObject({
-  table: ref('table', undefined, 'tiree'),
+  table: ref('table', undefined, 'tiree').optional(),
+  dirige: nommerChamps(z.strictObject({ metres: z.union([deDeTirageSchema, formuleSansTirageSchema]), action: z.literal(true).optional() }), {
+    metres: { label: 'mètres', hint: 'Zéro : la zone tient sur place tant que son lanceur peut agir', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    action: { label: 'pour une Action', hint: 'Il la pose où il veut dans ce rayon autour de lui' },
+  }).optional(),
   trajectoire: z.lazy(() => flowTestSchema).optional(),
   nombre: z.number().int().min(2).max(8).optional(),
-}), { table: { label: 'table des mouvements', texte: { regime: 'technique' } }, trajectoire: { label: 'Test de trajectoire', hint: 'Réussi, la zone part dans la direction choisie ; absent, elle ne bouge qu’à la fin du Tour' }, nombre: { label: 'nombre de zones', hint: 'Absent : une' } });
+}).refine((m) => m.table ?? (m.dirige && !m.trajectoire && !m.nombre), 'Nommer la table des mouvements, ou les seuls mètres dont le lanceur dirige la zone.'), { table: { label: 'table des mouvements', texte: { regime: 'technique' } }, dirige: { label: 'dirigée par le lanceur' }, trajectoire: { label: 'Test de trajectoire', hint: 'Réussi, la zone part dans la direction choisie ; absent, elle ne bouge qu’à la fin du Tour' }, nombre: { label: 'nombre de zones', hint: 'Absent : une' } });
 
 /**
  * Payload STRICT par op (`src/engine/ops.ts`, union `GameOp`). Chaque entrée est un contrat POSITIF
@@ -3204,11 +3209,12 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     noCorruption: z.boolean().optional(),
     durationRounds: formulaSchema.optional(),
     rendu: ref('rendu').optional(),
-    /** La zone part au contact du lanceur et se déplace selon `table`, dont chaque rangée la pousse (`push`), la fait
-     *  disparaître (`banish`) ou l'immobilise ; le Sort frappe tout ce qu'elle balaie. VDM 02 l.76-97 ; HEPG 42 l.225 */
+    /** Sous `table`, la zone part au contact du lanceur, chaque rangée la pousse (`push`), la fait disparaître (`banish`) ou
+     *  l'immobilise, et le Sort frappe tout ce qu'elle balaie ; sans elle, elle part de l'aire du Sort, que ses effets
+     *  `dansLAire` suivent. VDM 02 l.76-97 ; HEPG 42 l.225 ; HEPG 46 l.243 */
     mouvement: mouvementDeZoneSchema.optional(),
   }).superRefine(refusDuDRPerduAuRound('perRound')).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'onCross', v.onCross, v.crossTest !== undefined))
-    .refine((v) => v.shape !== 'wall' || v.lengthMeters !== undefined, { path: ['lengthMeters'], message: '« wall » exige sa longueur' }), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, mouvement: { label: "mouvement aléatoire" }, barrier: { label: "barrière" }, gate: { label: "condition d’accès"  }, noCorruption: { label: "sans Corruption" } }), 'declarationsDOpsRecursives', 'zone'),
+    .refine((v) => v.shape !== 'wall' || v.lengthMeters !== undefined, { path: ['lengthMeters'], message: '« wall » exige sa longueur' }), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, mouvement: { label: "mouvement" }, barrier: { label: "barrière" }, gate: { label: "condition d’accès"  }, noCorruption: { label: "sans Corruption" } }), 'declarationsDOpsRecursives', 'zone'),
   /** Un effet durable nommé `effet` (id stable) posé sur le porteur, que la Condition `effetDurable` lit : sans échéance
    *  jusqu'à ce que `leverLEffetDurable` le lève, sinon pour `durationRounds` Rounds ou jusqu'à la fin du prochain Turn de
    *  l'auteur des ops (`jusquALaFinDuProchainTour`) ; le même effet de même échéance est remplacé. `finDeRencontre` : il

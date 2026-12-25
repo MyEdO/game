@@ -44425,11 +44425,15 @@
                     "ignoreAP": false,
                     "bypassArmour": "metal"
                   }
-                ]
-              },
-              {
-                "op": "narrative",
-                "text": "Si le lanceur du sort le souhaite, il peut utiliser son Action pour déplacer la tempête en cours vers n'importe quel emplacement situé dans un rayon de (Force Mentale) mètres."
+                ],
+                "mouvement": {
+                  "dirige": {
+                    "metres": {
+                      "charOf": "force-mentale"
+                    },
+                    "action": true
+                  }
+                }
               }
             ]
           }
@@ -62879,12 +62883,14 @@
                           "table": {
                             "id": "vdm-mouvements-du-vortex"
                           },
+                          "dirige": {
+                            "metres": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
                           "nombre": 2
                         }
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "You can move the elemental 2d10 yards per Round while concentrating, otherwise it moves like a *random vortex* spell (see **Winds of Magic**, page 21)."
                       },
                       {
                         "op": "narrative",
@@ -62940,12 +62946,14 @@
                           "table": {
                             "id": "vdm-mouvements-du-vortex"
                           },
+                          "dirige": {
+                            "metres": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
                           "nombre": 3
                         }
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "You can move the elemental 2d10 yards per Round while concentrating, otherwise it moves like a *random vortex* spell (see **Winds of Magic**, page 21)."
                       },
                       {
                         "op": "narrative",
@@ -63001,12 +63009,14 @@
                           "table": {
                             "id": "vdm-mouvements-du-vortex"
                           },
+                          "dirige": {
+                            "metres": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
                           "nombre": 4
                         }
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "You can move the elemental 2d10 yards per Round while concentrating, otherwise it moves like a *random vortex* spell (see **Winds of Magic**, page 21)."
                       },
                       {
                         "op": "narrative",
@@ -63059,12 +63069,14 @@
                 "mouvement": {
                   "table": {
                     "id": "vdm-mouvements-du-vortex"
+                  },
+                  "dirige": {
+                    "metres": {
+                      "n": 2,
+                      "sides": 10
+                    }
                   }
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "You can move the elemental 2d10 yards per Round while concentrating, otherwise it moves like a *random vortex* spell (see **Winds of Magic**, page 21)."
               },
               {
                 "op": "narrative",
@@ -63940,18 +63952,70 @@
             "id": "brume-mobile",
             "label": "Une brume qui se déplace",
             "dr": 3,
+            "remplace": true,
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "You can move the mist's Area of Effect up to your Willpower Bonus yards every Round."
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "relation",
+                      "who": "target",
+                      "is": "adversaire"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "brumes-tournoyantes",
+                          "dansLAire": true,
+                          "passive": [
+                            {
+                              "op": "incomingAttackMod",
+                              "mode": "distance",
+                              "amount": -20
+                            },
+                            {
+                              "op": "skillMod",
+                              "skill": {
+                                "id": "discretion"
+                              },
+                              "mod": 20
+                            }
+                          ]
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "zone",
+                        "shape": "disc",
+                        "mouvement": {
+                          "dirige": {
+                            "metres": {
+                              "bonusOf": "force-mentale"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -64045,8 +64109,13 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "The mist does not move and dissipates if you stop concentrating."
+                "op": "zone",
+                "shape": "disc",
+                "mouvement": {
+                  "dirige": {
+                    "metres": 0
+                  }
+                }
               }
             ]
           }

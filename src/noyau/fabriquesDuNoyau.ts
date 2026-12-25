@@ -554,6 +554,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'differe'
   | 'difficulte'
   | 'direction'
+  | 'dirigee'
   | 'discipline'
   | 'discret'
   | 'dispersion'
