@@ -159,6 +159,8 @@ Le Cheval et Palefrenier sert principalement aux marchands qui arrivent à Midde
 
 Bien que de nombreux petits criminels pourraient considérer le Cheval et Palefrenier comme une cible alléchante, aucun voleur sensé ne se risquerait à cambrioler l'endroit. Les Petits Rois savent qu'au bout du compte, leurs profits dépendent des riches marchands itinérants, et ils font donc leur possible pour que ceux-ci se sentent les bienvenus à l'Altmarkt.
 
+### VOLEURS, RÉFLÉCHISSEZ-Y À DEUX FOIS
+
 - Les Petits Rois savent que l'argent perdu en s'abstenant de dérober les riches marchands sera plus que compensé par celui qu'ils extorqueront aux vendeurs sur les marchés. Tout Personnage travaillant comme voleur à la tire à proximité du Cheval et Palefrenier se retrouvera lui-même pris pour cible.
 
 ### **La Glacière**
@@ -178,7 +180,6 @@ Pendant la majeure partie de la semaine, ce grand entrepôt est vide, gardé par
 Si l'on peut trouver des étals et des points de vente dans tout l'Altmarkt, pour se voir octroyer une place au marché des fruits et légumes, les vendeurs doivent avoir une solide réputation en ce qui concerne la qualité de leurs produits et l'intégrité de leurs pratiques commerciales. Les négociants que l'on trouve ici jouissent donc d'une bonne réputation, et les produits mis en vente sont toujours de saison et d'une qualité exceptionnelle.
 
 La Komission pour les Travaux Publics considère le marché aux fruits et légumes du Marktag comme un site à mettre en avant puisqu'apprécié par tous. Elle s'assure que les meilleurs musiciens et artistes de rues de la cité sont embauchés pour se produire sur un petit kiosque érigé au milieu de la zone.
-
 
 <span id="page-38-0" data-folio="36"></span>### **Association des fermiers du Middenland**
 
@@ -206,7 +207,6 @@ L'événement ne donne pas lieu à un comptage officiel du score. Cependant, cel
 
 - La joute verbale est principalement associée aux classes les plus modestes de Middenheim. Aucune personne d'importance ne risquerait sa réputation à y participer. Cependant, certaines personnes de haut rang s'intéressent à ces événements. Rallane Lafarel apprécie les joutes et s'en inspire pour ses spectacles comiques. Il visite la taverne incognito quelques fois par an en compagnie d'amis tels que Dieter Schmeidehammer. Si ces personnes venaient à être reconnues, elles apprécieraient grandement que l'on traite leur présence avec discrétion. Les Personnages qui font preuve de diplomatie à leur égard pourraient bien se faire des amis puissants.
 - Un jouteur humilié pourrait faire appel à un Personnage réputé pour sa vivacité d'esprit. Si les mauvais perdants ne sont guère respectés par la communauté des jouteurs, il arrive parfois qu'un participant peu doué embauche secrètement quelqu'un pour se venger. C'est une entreprise risquée, étant donné que les amateurs de joutes verbales condamnent sévèrement ce genre de manque d'esprit sportif.
-
 
 ### <span id="page-39-0" data-folio="37"></span>**L'HonorableGuildedes Législateurs**
 
@@ -1402,7 +1402,7 @@ Au cours de la journée, les marchands qui passent à côté du sanctuaire jette
 
 - Quelques fois, un mendiant ou un gamin des rues particulièrement culotté entre dans le quartier et tente de voler quelques pistoles lorsque tout le monde a le dos tourné. Tant qu'il n'y a pas de témoin, ces crimes ne sont pas pris au sérieux. La Garde est trop occupée pour s'intéresser à des pièces qu'on a laissées traîner en public, et les marchands sont plus que ravis de suggérer que ces chapardages comptent comme les dons charitables qu'ils sont censés faire. Toutefois, si un voleur était pris à piller le sanctuaire en flagrant délit, la Garde n'hésiterait pas à lui imposer un châtiment exemplaire sévère.
 
-<span id="page-78-0" data-folio="76"></span>considèrent généralement que les habitants du nord de la cité sont plutôt aisés. Il y a moins d'un siècle, le Nordtor était l'un des quartiers les plus prisés. Aujourd'hui, il tombe en ruine et semble négligé ; les rangées de maisons mitoyennes jadis si fières ont été découpées en appartements plus petits qui hébergent de nombreuses familles. Si l'endroit ne donne pas une impression de zone de nondroit et de pauvreté comme l'Altquartier ou Ostwald, certainement pas respectable pour autant. D'année en année, son délabrement s'accroît et sa réputation s'effondre.
+<span id="page-78-0" data-folio="76"></span>Le secteur de Nordtor est une zone en transition. Les Middenheimers considèrent généralement que les habitants du nord de la cité sont plutôt aisés. Il y a moins d'un siècle, le Nordtor était l'un des quartiers les plus prisés. Aujourd'hui, il tombe en ruine et semble négligé ; les rangées de maisons mitoyennes jadis si fières ont été découpées en appartements plus petits qui hébergent de nombreuses familles. Si l'endroit ne donne pas une impression de zone de nondroit et de pauvreté comme l'Altquartier ou Ostwald, certainement pas respectable pour autant. D'année en année, son délabrement s'accroît et sa réputation s'effondre.
 
 ### **Geist Haus**
 
@@ -2005,6 +2005,8 @@ Si on l'interroge sur son passé, Agna affirme qu'elle est venue à Middenheim p
 
 Lorsqu'elle est particulièrement ivre, Agna explique que le Haut Roi prévoit aussi de s'emparer du Fauschlag. Si elle tient de tels propos, les nains qui l'entendent expliquent aux autres personnes présentes que l'alcool lui a fait perdre la tête, et ils l'emmènent rapidement se coucher. Cependant, Agna maintient que le Haut Roi considère la Tour de Grungni comme faisant légitimement partie de son Royaume éternel et qu'il est prêt à affronter quiconque la lui refuserait. Quand elle n'est plus sous l'emprise de la boisson, Agna nie toute connaissance de tels projets.
 
+#### AGNA LOTTRISDOTTIR - ÉMISSAIRE NAIN (ARGENT 4)
+
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 3 | 41 | 28 | 33 | 40 | 32 | 25 | 31  | 34  | 52 | 19  | 16 |
@@ -2032,7 +2034,6 @@ Outre ses activités criminelles, Beckenbauer est aussi un grand joueur de Midde
 **Talents :** Combat déloyal, Coup puissant, Criminel, Destinée (*Repos sanglant et os en bouillie*), Frappe assommante, Menaçant, Robuste, Sans peur (Miliciens), Savoir-vivre (Criminels), Volonté de fer
 
 **Traits :** Arme (Coup-de-poing) +6, Arme (Dague) +6, Armure (Chemise de mailles) 2, Préjugé (Ceux qui ne savent pas apprécier un bon match de Middenball)
-
 
 <span id="page-98-0" data-folio="96"></span>
 
@@ -2069,7 +2070,6 @@ La Guilde des Médecins se trouve en face du Grand Temple d'Ulric. C'est un impr
 Cependant, contrairement à ses homologues dans le reste de l'Empire, la guilde ne peut pas poursuivre directement les personnes qui pratiquent illégalement la médecine. Elle doit porter plainte auprès de la Komission pour la Santé, l'Éducation et le Bien-être. Dans une telle situation, le patient n'est pas autorisé à parler au nom de l'accusé. La guilde reçoit également les réclamations au sujet de ses membres, et elle défend ces derniers auprès de la Komission. Comme de coutume dans l'Empire, les réclamations ne sont acceptées que si elles proviennent du patient lui-même, et elles sont généralement rejetées selon l'idée qu'un patient capable de se présenter devant la guilde n'a pas vraiment de raisons de venir demander des comptes (ce concept d'être « en état de se plaindre » fait l'objet de nombreuses protestations et a inspiré bien des œuvres satiriques).
 
 La Guilde des Médecins est étroitement liée au temple de Shallya et à la Komission pour la Santé, l'Éducation et le Bien-être. Les praticiens potentiels ne peuvent pas recevoir d'autorisation d'exercer sans l'aval de la Komission, et cette dernière n'accorde aucune licence sans l'approbation de la guilde. Les futurs étudiants doivent faire face au même paradoxe, mais ils peuvent généralement recevoir une formation pour la modique somme de 10 Couronnes.
-
 
 <span id="page-99-0" data-folio="97"></span>### **Les bureaux de la Komission pour les Intérêts des Elfes, Nains et Halflings (KIENH)**
 

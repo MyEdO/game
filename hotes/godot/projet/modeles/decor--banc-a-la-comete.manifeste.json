@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "banc-a-la-comete"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "clair",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    }
+  ],
+  "glb": {
+    "sha256": "bdb3999014296b72c94359f3d3f437460178169c609ec47f9d5b254425d38df9",
+    "octets": 30428
+  }
+}

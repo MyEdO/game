@@ -4,7 +4,7 @@
  */
 import type { pontonLibreSchema } from '../../../data/schemas/grammaire/bati';
 import type { z } from 'zod';
-import type { AtelierDeBati, PointDeBati, UvDeBati } from './atelier';
+import type { AtelierDeBati, FeuDuBati, PointDeBati, UvDeBati } from './atelier';
 import { clef, entrelacs, fenetreGeminee, pilastre, pileCentrale, treillis, type Tailleur } from './reliefsDuPont';
 
 type PontonLibre = z.output<typeof pontonLibreSchema>;
@@ -80,6 +80,7 @@ export function batirLePont(atelier: AtelierDeBati, pont: PontonLibre) {
   const box: Tailleur['box'] = (x, y, s, w, h, d, m, c, echelle) => atelier.box(ecarter(x), y, s - origine, x ? w : w + 2 * large, h, d, m, c, echelle);
   const cyl = (x: number, y: number, s: number, r: number, h: number, m: string, c: number, haut?: number, n?: number) =>
     atelier.cyl(ecarter(x), y, s - origine, r, h, m, c, haut, n);
+  const feu = (x: number, y: number, s: number, ton: FeuDuBati['ton']) => atelier.feu(ecarter(x), y, s - origine, ton);
   const taille: Tailleur = { face, box };
   const sculpter = (s: number, tailler: () => void) => { partir(s); atelier.sculpture(tailler); };
 
@@ -201,12 +202,14 @@ export function batirLePont(atelier: AtelierDeBati, pont: PontonLibre) {
         if (j % 10 && !(j % 2) && y > 9) atelier.sculpture(() => {
           cyl(f * 8, y + 1, s, 0.13, 0.42, 'iron', FER, 0.27, 6);
           cyl(f * 8, y + 1.4, s, 0.22, 0.62, 'glow', 0xffa53c, 0.03, 6);
+          feu(f * 8, y + 1.45, s, 'flamme');
         });
         if (j % 10) continue;
         box(f * 7.61, y + 0.77, s, 1.13, 1.64, 1.18, 'stone', CENDRE);
         box(f * 7.61, y + 1.63, s, 1.42, 0.25, 1.44, 'stone', CLAIR);
         cyl(f * 7.61, y + 1.74, s, 0.186, 0.52, 'iron', FER, 0.25);
         box(f * 7.61, y + 2.53, s, 0.39, 0.64, 0.39, 'glow', 0xffc478);
+        feu(f * 7.61, y + 2.53, s, 'lanterne');
         for (const i of DEUX) for (const q of DEUX) box(f * 7.61 + i * 0.21, y + 2.53, s + q * 0.21, 0.035, 0.67, 0.035, 'flat', NOIR);
         for (const i of [-1, 0, 1]) box(f * 7.61, y + 2.53 + 0.308 * i, s, 0.46, 0.031, 0.46, 'flat', NOIR);
         cyl(f * 7.61, y + 2.86, s, 0.49, 0.59, 'iron', FER, 0.05, 4);

@@ -1121,7 +1121,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     caseDuProfil('M', t('ecran.jauge.mouvement'), v.propulsions?.[0].m ?? v.travel?.movement);
     caseDuProfil('E', t('ecran.bien.endurance'), b.coque?.endurance);
     caseDuProfil('B', t('ecran.jauge.blessures'), b.coque?.B);
-    // MDG 12 l.50
+    // MDG 12 l.52
     caseDuProfil('Man', t('ecran.bien.manoeuvre'), n?.manoeuvre, avecSigne);
     caseDuProfil('Éq', t('ecran.bien.equipage'), n?.crew);
     caseDuProfil('Enc', t('ecran.bien.encombrement'), v.enc ?? undefined);

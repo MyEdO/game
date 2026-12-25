@@ -1,0 +1,21 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "graffitis-orques"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "sang",
+      "palette": "accent",
+      "matiere": "prop--sang-repandu"
+    }
+  ],
+  "glb": {
+    "sha256": "4ce655c0ee4e4d6d3f53d49368a3058fcd1faf97af49791da7d51663847befc8",
+    "octets": 44656
+  }
+}

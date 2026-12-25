@@ -95,6 +95,8 @@ Katam était un puissant démonologue qui vivait dans l'ancienne Mourkain, bien 
 
 Katam, s'il en a envie, peut apporter un bonus de +2 DR à tous les Tests de Focalisation. Le lanceur de sort doit alors réussir un Test de **Calme Difficile (−20)** ou subir un État *Exténué* et recevoir 1 Point de Corruption pendant que le crâne lui susurre des secrets qui lui font perdre la tête.
 
+# UN HOMME D'INFLUENCE
+
 Solentan, un célèbre magister de Jade, a découvert un culte de Nurgle à Talabheim. Si les Personnages l'aident à contrecarrer les plans des cultistes, le magister leur offrira du savoir et des informations, et les présentera à la noblesse et à l'armée du Talabecland. Toutefois, si la menace du culte est sérieuse, l'offre de Solentan, membre de la Cabale, ne l'est pas. Neutraliser ce danger est un test qui condamnera les Personnages qui le réussissent à devenir des pions de premier choix pour la Cabale. Ils effectueront alors pour elle des tâches qui paraissent utiles à l'Empire, mais qui en réalité servent les nombreuses intrigues tentaculaires de van Horstmann.
 
 # TROP C'EST TROP
@@ -110,7 +112,6 @@ Une légende en particulier raconte qu'un jour il se faufila dans le Palais des 
 Quelle que soit l'authenticité de cette histoire, parmi les nombreux objets magiques qui arrivèrent en possession d'Egrimm à la suite de son pacte avec Tzeentch, se trouvait une cape en soie dorée, imprégnée de puissantes propriétés magiques.
 
 Son porteur obtient les Traits de créature *Perturbant* et *Protection 9+*. Il est l'objet d'une Haine par les adeptes et les démons de Slaanesh, mais respectueux de la cape, ils prennent également grand soin de ne pas l'abîmer. Ils ne porteront donc pas d'attaque à distance contre le porteur de la cape, même avec des *Projectiles magiques*, et s'ils l'attaquent au corps à corps, ils devront toujours retenir leurs coups (**WFJDR**, page 173).
-
 
 # **LES SCRIBES BLEUS DE TZEENTCH**
 
@@ -143,7 +144,6 @@ En dehors des combats, ils se montrent plus fins. Xirat'p et P'tarix ont un don 
 Les Scribes Bleus sont une extension de Tzeentch et ils n'ont donc pas d'autre choix que de se donner du mal pour effectuer la tâche qu'il leur a confiée. Ils sont obligés de voyager sans relâche pour récupérer et consigner chaque nouveau sort au fil du temps. Celle-ci comprend des sorts, des incantations rituelles et des mots de pouvoir prononcés pendant la création d'objets magiques. Les Scribes surgissent le plus souvent au moment de la création d'un sort totalement nouveau, mais un jeune sorcier qui en lance un déjà existant peut également attirer leur attention. Une légère différence d'intonation produit d'infimes changements sur la manière dont un sort fonctionne. En revanche, ils ne s'intéressent pas aux faiseurs de miracles.
 
 Leur but ultime est de rassembler tous les sorts et de faire à nouveau partie de Tzeentch. C'est bien entendu impossible, puisqu'il existe un nombre infini de formulations magiques.
-
 
 | P'TARIX, CELUI QUI ÉCRIT |    |    |    |    |    |    |     |     |    |     |    |
 |--------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -192,7 +192,7 @@ Règle optionnelle : le MJ peut décider qu'il y a 2 % de chance que les Scribes
 
 #### NOUVEAU TRAIT : INCANTATEUR HASARDEUX
 
-Xirat'p peut lancer des sorts au hasard. Lorsqu'il est attaqué, lancez un dé une fois par Round sur le tableau qui suit pour connaître le type de sort qu'il lance. Puisque le domaine est déterminé aléatoirement, faites de même pour le sort ou choisissez-le. Il existe davantage de Sorts du Domaine de Tzeentch dans le **Compagnon de L'Ennemi dans l'Ombre** et dans celui de **Mort sur le Rei**k ; ceux du Domaine de Slaanesh se trouvent dans le **Compagnon du Pouvoir derrière le Trône**.
+Xirat'p peut lancer des sorts au hasard. Lorsqu'il est attaqué, lancez un dé une fois par Round sur le tableau qui suit pour connaître le type de sort qu'il lance. Puisque le domaine est déterminé aléatoirement, faites de même pour le sort ou choisissez-le. Il existe davantage de Sorts du Domaine de Tzeentch dans le **Compagnon de L'Ennemi dans l'Ombre** et dans celui de **Mort sur le Reik** ; ceux du Domaine de Slaanesh se trouvent dans le **Compagnon du Pouvoir derrière le Trône**.
 
 | 1d100  | Domaine                       |  |  |  |  |  |
 |--------|-------------------------------|--|--|--|--|--|

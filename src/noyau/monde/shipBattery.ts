@@ -6,7 +6,7 @@ import type { BattleState } from '../etat';
 import { inBattleId } from './combatants';
 import { isMerScene, type Scene } from './scene';
 
-/** Ordre de préférence des bords pour « le plus armé » : les BORDÉES (travers) massent les pièces (MDG 12 l.428),
+/** Ordre de préférence des bords pour « le plus armé » : les BORDÉES (travers) massent les pièces (MDG 12 l.430),
  *  la proue/poupe sont des postes de CHASSE étroits — départage stable à effectif égal. */
 export const SHIP_ARC_PREF: FireArc[] = ['tribord', 'babord', 'proue', 'poupe'];
 

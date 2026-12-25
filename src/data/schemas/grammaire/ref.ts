@@ -200,7 +200,7 @@ export const TYPES = {
   // VDM 12 l.147 ; MSRC 04 l.30-51 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
   terrainDElection: { espace: 'terrains-d-election.json', catalogue: 'terrains d’élection' },
-  // MDG 12 l.131-133 ; MDG 13 l.17-19 ; #7491
+  // MDG 12 l.133-135 ; MDG 13 l.17-19 ; #7491
   propulsion: { espace: 'propulsions.json', catalogue: 'propulsions' },
   // MSRC 07 l.11-17 ; MDG 13 l.9 ; #7491
   localisationDeCoque: { espace: 'localisations-de-coque.json', catalogue: 'localisations de coque' },

@@ -29,7 +29,7 @@ const SORTES_DE_PARTIE = ['fondation', 'semaine', 'affaire', 'jet', 'bataille'] 
  *  fenêtre du monde que sa bande tient, ou la bataille qu'elle livre à un autre joueur. MyEdO/game#6356 ; MyEdO/game#6358 */
 export type SorteDePartie = (typeof SORTES_DE_PARTIE)[number];
 
-const ETATS_DE_PLACE = ['choisit', 'fonde', 'joue', 'affaire', 'bataille', 'pret', 'fini', 'absent', 'attendu', 'parti'] as const;
+const ETATS_DE_PLACE = ['choisit', 'fonde', 'ensuite', 'joue', 'affaire', 'bataille', 'pret', 'fini', 'absent', 'attendu', 'parti'] as const;
 
 /** Une place de la table : le siège, son joueur, la faction qu'il tient et où il en est ; `fini`, sa bande a fini la
  *  campagne, `absent`, elle attend son retour, `attendu`, sa bataille aussi, `parti`, sa faction est à qui la prend. */

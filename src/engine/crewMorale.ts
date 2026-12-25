@@ -277,7 +277,7 @@ export function crewTestModOf(c: Combatant): number {
 }
 
 /** `ref` est-elle la Compétence d'une propulsion du catalogue, Spécialisation comprise quand la propulsion la fixe ?
- *  MDG 13 l.17-19 ; MDG 12 l.311. PUR. */
+ *  MDG 13 l.17-19 ; MDG 12 l.313. PUR. */
 export const estCompetenceDePropulsion = (ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean =>
   collectionDuCatalogue('propulsions', cat).some((p) => refCouvre(p.competence, ref));
 

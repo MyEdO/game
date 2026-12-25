@@ -400,7 +400,7 @@ describe('Compétences de statbloc, de Carrière et d’espèce — observations
     expect(violations).toEqual(NON_RECLAMES);
   });
 
-  // LDB 08 l.3327 ; LDB 08 l.3753 ; LDB 08 l.2450
+  // LDB 08 l.3327 ; LDB 08 l.3754 ; LDB 08 l.2450
   it('les compétences nues restent des observations nommées', () => {
     expect(nues.length).toBeGreaterThan(0);
     ecartIntegrite(nues.map((n) => n.site), duCorpus(COMPETENCES_NUES, fichiersDeSpecs), true);

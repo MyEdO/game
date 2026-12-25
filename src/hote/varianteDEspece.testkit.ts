@@ -2,7 +2,7 @@
  * Le livre de fixture de la variante d'espèce (#6003) : une espèce qui offre ses variantes et une qui ne les offre pas, sur
  * le profil standard dont les Facultatifs couvrent chaque cas du filtre de la création (Trait hors de la création, Trait
  * ordinaire, Trait déjà porté, Taille à Talent et sans, Trait de mutation), le Tableau physique réduit à ses trois mutations de
- * fixture, dont une à sous-table et sa sous-table, et un prétiré de l'espèce à variantes. LDB 76 l.45 ; LDB 77 l.110
+ * fixture, dont une à sous-table et sa sous-table, et un prétiré de l'espèce à variantes. LDB 76 l.45 ; LDB 77 l.111
  */
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';

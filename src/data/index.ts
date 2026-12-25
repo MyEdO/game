@@ -788,7 +788,7 @@ export const regles = datasetDe<typeof reglesDef>(reglesJson);
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
 export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJson);
-/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 13 l.275-316, l.388-405 */
+/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 13 l.275-316, l.389-406 */
 export const recolte = datasetDe<typeof recolteDef>(recolteJson);
 /** Maladie (LDB 20), son id fermé sur l'union générée (`Id<'maladie'>`) ; le cycle vit dans `engine/disease`. */
 export type DiseaseDef = EntreeDe<typeof maladiesDef>;
@@ -939,7 +939,7 @@ export const tablesDeLocalisation = datasetDe<typeof localisationDef>(localisati
 export const ambiance = datasetDe<typeof ambianceDef>(ambianceJson);
 
 /** Taille de navire MDG (catégorie dérivée de la LONGUEUR, tableau CARACTÉRISTIQUES DE BATEAU STANDARD,
- *  MDG 12 l.120-129 : 1-10 m Minuscule … 81 m+ Monstrueuse) — ids stables des bandes d'installation. */
+ *  MDG 12 l.122-131 : 1-10 m Minuscule … 81 m+ Monstrueuse) — ids stables des bandes d'installation. */
 export type ShipSize = 'minuscule' | 'tres-petite' | 'petite' | 'moyenne' | 'grande' | 'enorme' | 'monstrueuse';
 /** Trait naval ou Amélioration (`naval-traits.json`), keyé par id STABLE (`NavalTraitRef.id`). */
 type NavalTraitData = EntreeDe<typeof navalTraitsDef>;
@@ -983,7 +983,7 @@ export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstr
 /** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-262), lus par `engine/seaVoyage.ts`. */
 export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
 export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
-/** Le tableau PANNE DE VAPEUR (MDG 12 l.313-352), lu par `engine/shipBuild.ts`. */
+/** Le tableau PANNE DE VAPEUR (MDG 12 l.315-354), lu par `engine/shipBuild.ts`. */
 export type SteamBreakdownEntry = RangeeDe<typeof steamBreakdownDef>;
 export const STEAM_BREAKDOWNS: SteamBreakdownEntry[] = rangeesDe<typeof steamBreakdownDef>(steamBreakdownJson);
 

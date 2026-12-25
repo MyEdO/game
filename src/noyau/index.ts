@@ -328,6 +328,7 @@ export {
   fichierEnseigneSchema,
   MODELES_DE_PORTAIL,
   MODELES_DE_PORTE,
+  MODELES_DE_VITRAIL,
   PENTE_TOIT_DEG,
 } from '../data/schemas/grammaire/bati';
 export { encombrementDHabillage, estHabillageDeMur } from '../data/schemas/grammaire/encombrementDesAjouts';
@@ -538,7 +539,7 @@ export {
 export { altitudeDeLaScene, type AltitudeDeLaScene } from './monde/altitude';
 export type { SolBati } from './monde/terrasses';
 export { lotsDuTerrain } from './monde/bati/ouvragesDeTerre';
-export type { LotDeBati, PointDeBati, PorteeDeLot } from './monde/bati/atelier';
+export { estUneVitre, type LotDeBati, type PointDeBati, type PorteeDeLot } from './monde/bati/atelier';
 export { atelierDuMorceau, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
@@ -546,7 +547,7 @@ export type { DessinDeMorceau } from './monde/bati/dessinsServis';
 export { axeDuPortail } from './monde/bati/clotures';
 export type { Conduit } from './monde/bati/cheminees';
 export {
-  completerParallelogramme, couperEmprise, creerEmprise, guiderPoint, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, modifierContour, modifierTourelle, segmentsDeToit, enMonument, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit,
+  completerParallelogramme, couperEmprise, creerEmprise, guiderPoint, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, modifierContour, modifierTourelle, segmentsDeToit, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit,
   trajetDeVis, verifierLargeurDesPortes,
 } from './monde/bati/tracerEmprise';
 export { combleHabitable, MARGE_SOUS_TOIT_M } from './monde/bati/combleHabitable';
@@ -558,8 +559,10 @@ export {
   SORTIE_DU_PALIER_M,
   type EscalierDuBati,
 } from './monde/bati/escaliersDuBati';
+export { arretsDeLAscenseur, equipageDeLAscenseur } from './monde/batiment/ascenseur';
 export { ENJAMBEE_M, pleinDe } from './monde/batiment/espaceLibre';
-export { carreDeLaDistanceAuSegment, contourDuNiveau, dansLeContour } from '../geometry/contour';
+export type { PlanDuBatiment } from './monde/batiment/plan';
+export { carreDeLaDistanceAuSegment, dansLeContour } from '../geometry/contour';
 export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
 export { angleDuDecor } from '../data/schemas/props.types';
 export type { PorteDuBati } from './monde/bati/portesDuBati';
@@ -583,7 +586,7 @@ export {
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
-export { passageEntreConduits, toucheLaVis } from './monde/volume/partsDesCases';
+export { contourAuNiveau, passageEntreConduits, toucheLaVis } from './monde/volume/partsDesCases';
 export { decorsDuBati, type HorsDuTrajet, passageDeLOeil } from './monde/volume/passagesDuCorps';
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
@@ -786,7 +789,15 @@ export {
   type WallPaint,
   ZONE_VARIANTS,
 } from './sceneEditLecture';
-export { horsCarteVuDeHaut, lumiereDeLaScene, sourcesPoseesDeLaScene, terrainDuPourtour, type LumiereDeLaScene } from './lumiereDeLaScene';
+export {
+  horsCarteVuDeHaut,
+  lumiereDeLaScene,
+  sourceDuBati,
+  sourcesPoseesDeLaScene,
+  terrainDuPourtour,
+  type LumiereDeLaScene,
+  type SourceDeLumiere,
+} from './lumiereDeLaScene';
 export { avecLaLisiere, sceneEnJeu, type Lisiere } from './lisiere';
 export { ambientScalar, solEnVue, type PartVue } from './monde/vision';
 export { entreesDeLaVue, regardsDuGroupe } from './visionState';

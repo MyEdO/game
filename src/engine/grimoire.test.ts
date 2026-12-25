@@ -109,7 +109,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
     };
     expect([spellCost(c, sp('flechette'), CAT), prix({ sorts: true }), prix({ sorts: true }, 33), prix({ talents: ['affable'] })]).toEqual([50, 25, 34, 50]);
   });
-  it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, LDB 10 l.714), puis bandes inclusives ×50', () => {
+  it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, LDB 10 l.715), puis bandes inclusives ×50', () => {
     const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }] }); // FM 35 → BFM 3
     expect(spellCost(c, sp('flechette'), CAT)).toBe(0); // « vous mémorisez… BFM Sorts » au Talent
     c.spells = ['alerte', 'bruits']; // 2 connus < BFM → toujours inclus (ids de sort runtime)
@@ -151,7 +151,7 @@ describe('coûts de mémorisation (Talents LDB 10)', () => {
     expect(spellCost(c, ulric, CAT)).toBeNull(); // autre culte
   });
 
-  it('Magie du Chaos (Tzeentch) : le Sort de la prise inclus, les suivants du Dieu Sombre choisi à 100 PX ; autre dieu refusé (LDB 10 l.706-708)', () => {
+  it('Magie du Chaos (Tzeentch) : le Sort de la prise inclus, les suivants du Dieu Sombre choisi à 100 PX ; autre dieu refusé (LDB 10 l.707-709)', () => {
     const tzeentch = dieuDeTest('tzeentch').chaosSpells!.map(sp);
     expect(tzeentch.length).toBeGreaterThan(1);
     const neuf = hero({ talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }] });

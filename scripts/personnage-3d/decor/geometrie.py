@@ -675,8 +675,8 @@ def decoupee(m, contour, n, faces, arete, mat):
 
 def releve(m, chemin, sol, recul):
     """Le relevé OBJ `chemin`, objet par objet, posé à la hauteur `sol` et reculé de `recul` (m) : Y vertical et Z vers le
-    regard, indices absolus, ses `usemtl` aux noms des matériaux de `m`."""
-    sommets, materiaux = [], {mat.name: i for i, mat in enumerate(m.materiaux)}
+    regard, ses `usemtl` aux noms des matériaux de `m`."""
+    sommets, deja, materiaux = [], len(m.v), {mat.name: i for i, mat in enumerate(m.materiaux)}
     with chemin.open(encoding="utf-8") as fichier:
         for ligne in fichier:
             mot, *valeurs = ligne.split()
@@ -686,7 +686,7 @@ def releve(m, chemin, sol, recul):
             elif mot == "usemtl":
                 mat = materiaux[valeurs[0]]
             elif mot == "f":
-                m.f.append([int(i) - 1 for i in valeurs])
+                m.f.append([deja + int(i) - 1 for i in valeurs])
                 m.m.append(mat)
                 m.uv.append(None)
     m.v.extend(sommets)

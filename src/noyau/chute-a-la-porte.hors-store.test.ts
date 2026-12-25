@@ -76,7 +76,7 @@ const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(200), advantage: elanFixe(0), ...over,
   });
 
-/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.126) ; le nid-de-pie est une Amélioration d'instance. */
+/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.128) ; le nid-de-pie est une Amélioration d'instance. */
 const coque = (): Combatant => combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', upgrades: [{ id: 'nid-de-pie' }] });
 
 /** Les ops de la branche d'ÉCHEC de « Mât brisé » (d10 = 10), telles qu'AUTHORÉES. */

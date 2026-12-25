@@ -502,7 +502,7 @@ export type FormuleDe<J> =
   /** BLESSURES MAXIMALES du référent (`wounds.max`) — « Le vaisseau perd 75 % de ses Blessures »
    *  (MDG 15 l.33) s'écrit `{parTranche:4, of:{times:{of:{blessuresMax:true}, factor:3}}}`. 0 sans combattant. */
   | { blessuresMax: true }
-  /** TAILLE du navire référent, sa longueur en mètres (MDG 12 l.54) : « payer 1d10 CO plus la Taille du
+  /** TAILLE du navire référent, sa longueur en mètres (MDG 12 l.56) : « payer 1d10 CO plus la Taille du
    *  navire en pistoles » (MDG 15 l.246). 0 hors du référent du navire de campagne (`referentDuNavire`). */
   | { tailleDuNavire: true }
   /** VALEUR de la cargaison en cale du navire référent, en sous de cuivre (Enc × prix de base de chaque lot) :
@@ -1059,7 +1059,7 @@ export interface OpsCtx {
    *  démancipe le chef de pièce. Passé par `appliquerCritiqueDeNavire`. */
   crew?: Combatant[];
   /** COQUE dont le Critique est en cours de résolution — sa `ship.lengthM` donne la Taille
-   *  (`MDG 12 l.122-129`, via `hullShipSize`) que lisent les tables indexées par bateau (op `fall` : hauteur de chute,
+   *  (`MDG 12 l.124-131`, via `hullShipSize`) que lisent les tables indexées par bateau (op `fall` : hauteur de chute,
    *  `MDG 13 l.684`). Passée par la porte du coup à l'équipage (`applyCrewHit` en direct, `hullId` de
    *  l'étape pour la voie cascade). Absente = anomalie nommée par l'op, jamais une hauteur de 0. */
   hull?: Combatant;
@@ -1702,7 +1702,7 @@ export type RaisonSansObjet =
   | { op: 'heal'; perdues?: ExposureKind }
   /** Aucune maladie active à raccourcir, `ciblee` par l'op, ou toutes `benie`s déjà. */
   | { op: 'reduceDiseaseDays'; ciblee?: true; benie?: true }
-  /** Le porteur n'a ni l'effet durable `effet`, ni rien que l'op puisse lever de l'objet `origine`. CRB 047 l.89 ; ZI 13 l.519 */
+  /** Le porteur n'a ni l'effet durable `effet`, ni rien que l'op puisse lever de l'objet `origine`. CRB 047 l.89 ; ZI 13 l.520 */
   | { op: 'leverLEffetDurable'; effet: Extract<GameOp, { op: 'leverLEffetDurable'; effet: unknown }>['effet'] }
   | { op: 'leverLEffetDurable'; origine: string }
   | { op: 'leverLEffetDurable'; sort: string }
@@ -1736,7 +1736,7 @@ export type RaisonSansObjet =
   | { op: 'commission' }
   /** Le `suivi` du navire (vivres ou eau) n'est pas tenu. */
   | { op: 'provisions'; suivi: 'vivres' | 'eauDouce' }
-  /** Aucune recrue embarquable (`postesRecrutables`) ; `role`, celui de la recrue refusée quand elle en a un. MDG 12 l.21, l.72-75 */
+  /** Aucune recrue embarquable (`postesRecrutables`) ; `role`, celui de la recrue refusée quand elle en a un. MDG 12 l.21, l.74-77 */
   | { op: 'equipage'; role?: string }
   /** Le facteur `facteur` de la jauge `jauge` ne la déplace pas (`compterLeFacteur`). MDG 15 l.85 */
   | { op: 'jauge'; jauge: string; facteur: string; cause: 'dejaCompte' | 'depasse' }
@@ -1853,7 +1853,7 @@ export const entreeSansObjet = (c: Combatant, raison: RaisonSansObjet | FaitDeDu
   'genre' in raison ? entreeDeFait(c, raison) : entreeDeSansObjet(nomDe(c), raison);
 
 /** Ce que l'objet `id` a produit : tout ce qui vient de lui, ou, s'il a plusieurs préparations, de celles qui sont un
- *  poison. ZI 13 l.548 ; MSRC 04 l.77-93 */
+ *  poison. ZI 13 l.549 ; MSRC 04 l.77-93 */
 function vientDeLObjet(id: string, cat: Catalogue): (e: Parameters<typeof effectRef>[0]) => boolean {
   const origine = effectRef({ source: { kind: 'objet', id } });
   const fiche = entreeDe('trappings', id, cat);
@@ -1865,7 +1865,7 @@ function vientDeLObjet(id: string, cat: Catalogue): (e: Parameters<typeof effect
 }
 
 /** Les effets actifs que lève l'op `o` : l'effet durable qu'elle nomme, ou tout effet que son objet d'origine
- *  (`vientDeLObjet`) ou son Sort a posé sur le porteur ; l'enduit d'une arme (`enchantRef`) vise qui elle touche et reste. CRB 047 l.89 ; ZI 13 l.519 */
+ *  (`vientDeLObjet`) ou son Sort a posé sur le porteur ; l'enduit d'une arme (`enchantRef`) vise qui elle touche et reste. CRB 047 l.89 ; ZI 13 l.520 */
 function effetVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, cat: Catalogue): (e: ActiveEffect) => boolean {
   if (o.effet) return (e) => estLEffet(e, o.effet, o.cible);
   if (o.sort) return (e) => e.sourceSpellId === o.sort.id;
@@ -3874,7 +3874,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(posee, duration.scale === 'permanent' ? undefined : duration);
         break;
       }
-      // CRB 047 l.89 ; ZI 13 l.519
+      // CRB 047 l.89 ; ZI 13 l.520
       case 'leverLEffetDurable': {
         const portes: Applique = [];
         const leves = removeActiveEffects(target, effetVise(o, cat), portes, cat);
@@ -3960,20 +3960,20 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         break;
       }
-      // ZI 13 l.407
+      // ZI 13 l.408
       case 'piecesMaintenues': {
         const enc = maintenirLesPieces(target, o.enc, ctx.idNeuf, cat);
         if (enc) appliquer({ ...o, enc });
         break;
       }
-      // ZI 13 l.905
+      // ZI 13 l.906
       case 'sansVoix': {
         const duree = durationFromOp(o, ctx, sujets);
         applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, sansVoix: true, ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) }, sortie, cat);
         appliquer(sansDuree(o), duree);
         break;
       }
-      // ZI 13 l.972
+      // ZI 13 l.973
       case 'etatRetenu': {
         const duree = durationFromCtx(ctx);
         (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(source ? { source } : {}) });

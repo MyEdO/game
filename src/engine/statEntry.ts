@@ -185,7 +185,7 @@ export interface TraitInstance extends SansFourchette {
 
 /**
  * Valeur d'une fourchette pour son porteur, tirée entre ses bornes incluses sur une graine stable (le porteur,
- * l'id du Trait, son rang parmi ses homonymes). LDB 76 l.45 ; LDB 77 l.108 ; ZI 13 l.31 ; ZI 04 l.233 ; #1463.
+ * l'id du Trait, son rang parmi ses homonymes). LDB 76 l.45 ; LDB 77 l.109 ; ZI 13 l.31 ; ZI 04 l.233 ; #1463.
  */
 export function tirerLaFourchette(plage: Plage, graine: string): number {
   return makeRNG(hashSeed(`fourchette:${graine}`)).int(plage.min, plage.max);

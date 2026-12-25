@@ -1005,7 +1005,7 @@ function talentEnVue(ref: RefDesignee, note: PlayerText | null, cat: Catalogue):
   };
 }
 
-/** 4c) Les Talents (LDB 05 l.484, l.535 ; LDB 10 l.714) : ceux de race (acquis, « A ou B », tirés, leur
+/** 4c) Les Talents (LDB 05 l.484, l.535 ; LDB 10 l.715) : ceux de race (acquis, « A ou B », tirés, leur
  *  relance et leur utilisation), le Talent de carrière, puis chaque liste de sorts ou de Prières où un Talent laisse
  *  choisir (`choixDeSortsDuBrouillon`), à son quota : `sorts` celle du Talent de carrière, `sorts/<cle>` celle d'un autre. */
 function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {

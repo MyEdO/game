@@ -40,7 +40,7 @@ describe('spawn — Blindage (Amélioration d’instance) → PA de coque', () =
   });
 });
 
-describe('SURCHARGE de la cale (MDG 12 l.70-75) → shipManeuverParams (M ET Man)', () => {
+describe('SURCHARGE de la cale (MDG 12 l.72-77) → shipManeuverParams (M ET Man)', () => {
   const at = { x: 0, y: 0 };
   // cogue : Contenance 300, M voile 5, Man −1 DR.
   it('cale sous la Contenance → aucun effet de surcharge', () => {

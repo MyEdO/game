@@ -379,33 +379,33 @@ Une créature plus grande peut effectuer une **Attaque de Piétinement comme Act
 
 ## Caractéristiques aléatoires
 
-**Source RAW** : `LDB 77 l.108-110` (chapitre Les populations du Reikland)
+**Source RAW** : `LDB 77 l.109-111` (chapitre Les populations du Reikland)
 
 ### Règle
 
 #### Changer une créature › La rendre unique
 
-**Pour chaque Caractéristique** : retire 10 et ajoute 2d10. Si elle vaut 5, lance juste 1d10. (LDB 77 l.108)
+**Pour chaque Caractéristique** : retire 10 et ajoute 2d10. Si elle vaut 5, lance juste 1d10. (LDB 77 l.109)
 
-**Pour en faire un Personnage de joueur**, comme un Soldat ogre ou un Noble vampire : fais ces jets, puis donne-lui une Carrière. (LDB 77 l.110)
+**Pour en faire un Personnage de joueur**, comme un Soldat ogre ou un Noble vampire : fais ces jets, puis donne-lui une Carrière. (LDB 77 l.111)
 
 ### Preuves
 
 Les profils du Bestiaire présentent leurs Caractéristiques en **nombres ronds** (« comme 20, 25 ou 30 ») ; la règle vaut pour tout le Bestiaire, PNJ humains compris (`LDB 77 l.85`). Bascule d'auteur `combat.randomChars` (« Si vous souhaitez ») :
 
-> « Soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30 se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10. » — source `LDB 77 l.108`
+> « Soustrayez -10 et ajoutez 2d10. Une Caractéristique de 30 se traduit donc par 2d10+20. Si une Caractéristique vaut 5, lancez juste 1d10. » — source `LDB 77 l.109`
 
 Les Caractéristiques inexistantes (« – » → 0) **ne sont pas tirées**.
 
-La même méthode sert à créer un PJ d'une race réservée aux PNJ, avec une Carrière appropriée ; le livre prévient qu'il faut alors adapter un peu les règles, sans dire lesquelles (`LDB 77 l.110`) :
+La même méthode sert à créer un PJ d'une race réservée aux PNJ, avec une Carrière appropriée ; le livre prévient qu'il faut alors adapter un peu les règles, sans dire lesquelles (`LDB 77 l.111`) :
 
-> « Cette méthode peut aussi être utilisée pour créer des PJ à partir de races généralement réservées aux PNJ, en utilisant les Caractéristiques aléatoires et en ajoutant une Carrière appropriée, créant, par exemple, un Soldat ogre, un Ingénieur skaven ou un Noble vampire. Cela demandera bien sûr une petite adaptation des règles pour fonctionner, mais si vous désirez jouer avec ce genre de personnages, ce n'est pas bien difficile à faire. » — source `LDB 77 l.110`
+> « Cette méthode peut aussi être utilisée pour créer des PJ à partir de races généralement réservées aux PNJ, en utilisant les Caractéristiques aléatoires et en ajoutant une Carrière appropriée, créant, par exemple, un Soldat ogre, un Ingénieur skaven ou un Noble vampire. Cela demandera bien sûr une petite adaptation des règles pour fonctionner, mais si vous désirez jouer avec ce genre de personnages, ce n'est pas bien difficile à faire. » — source `LDB 77 l.111`
 
 Le cœur 5e porte la même règle sans la clause d'adaptation : [`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire) ; ses profils d'espèce : [`../5e/bestiaire.md`](../5e/bestiaire.md).
 
-La règle vaut aussi pour la base d'une espèce de création (`baseChar`, valeur du profil moins 10, `LDB 77 l.108`) : sous la création 4e, une base de −5 (profil à 5) lance juste 1d10. Réassignée, elle lit la première face de la paire qu'elle tient, et chaque jet de sa ligne affiche cette face (maison révisable, #5216 : `LDB 77 l.110` ; `LDB 05 l.339` ne dit rien d'une face) ; la répartition des 100 Points ne tire aucun dé (`LDB 05 l.341`). Au cœur 5e, la clause du 5 est absente ([`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire)) : un profil varié au hasard et une base d'espèce suivent toujours −10 + 2d10 (#5216, #5883).
+La règle vaut aussi pour la base d'une espèce de création (`baseChar`, valeur du profil moins 10, `LDB 77 l.109`) : sous la création 4e, une base de −5 (profil à 5) lance juste 1d10. Réassignée, elle lit la première face de la paire qu'elle tient, et chaque jet de sa ligne affiche cette face (maison révisable, #5216 : `LDB 77 l.111` ; `LDB 05 l.339` ne dit rien d'une face) ; la répartition des 100 Points ne tire aucun dé (`LDB 05 l.341`). Au cœur 5e, la clause du 5 est absente ([`../5e/creation.md`](../5e/creation.md#caractéristiques-dune-espèce-du-bestiaire)) : un profil varié au hasard et une base d'espèce suivent toujours −10 + 2d10 (#5216, #5883).
 
-Une Caractéristique de **1 à 4** sort **inchangée** (RAW déduit, `LDB 77 l.108` : la variation corrige un nombre rond, et la clause du 5 écarte un résultat nul ou négatif ; MyEdO/game#5748).
+Une Caractéristique de **1 à 4** sort **inchangée** (RAW déduit, `LDB 77 l.109` : la variation corrige un nombre rond, et la clause du 5 écarte un résultat nul ou négatif ; MyEdO/game#5748).
 
 Un **individu nommé** (`named`, `isNamed`) **n'est pas varié** : la bascule est sans objet sur sa fiche (RAW déduit, `LDB 77 l.85` : un PNJ nommé est le produit de la variation, pas un profil moyen de type ; MyEdO/game#5883).
 
@@ -450,15 +450,15 @@ Jeu sans MJ (règle 7) : l'auteur du PNJ choisit dans l'éditeur ses Talents, se
 
 **Sorts d'un PNJ lanceur de sorts** (#3715). Un PNJ, du Bestiaire comme de carrière, dont le profil n'imprime aucun sort reçoit d'office ce que ses Talents de lanceur chiffrent :
 
-> « Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. » — `LDB 10 l.714` (Magie mineure)
+> « Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. » — `LDB 10 l.715` (Magie mineure)
 
 > « Vous êtes béni par l'un des dieux, et pouvez donc effectuer l'un des Miracles de votre culte. » — `LDB 10 l.625` (Invocation)
 
-> « Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi » — `LDB 10 l.706` ; « Lorsque vous prenez ce Talent, qui coûte à chaque fois 100 PX, vous apprenez un autre Sort du Domaine choisi » — `LDB 10 l.708` (Magie du Chaos : un Sort par prise du Talent)
+> « Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi » — `LDB 10 l.707` ; « Lorsque vous prenez ce Talent, qui coûte à chaque fois 100 PX, vous apprenez un autre Sort du Domaine choisi » — `LDB 10 l.709` (Magie du Chaos : un Sort par prise du Talent)
 
 > « Un Personnage ayant Magie du Chaos (Tzeentch) peut sélectionner des Sorts dans la liste des Sorts d'Arcanes, la liste des Sorts d'Arcanes du Chaos et la liste des Sorts du Domaine de Tzeentch. » — `EDOC 13 l.262`
 
-Béni donne déjà les Bénédictions du culte au spawn (`LDB 10 l.109`). Magie des Arcanes (« Vous pouvez à présent mémoriser des Sorts du Domaine choisi pour le prix en PX suivant », `LDB 10 l.686`) et les Traits Lanceur de Sorts (« le type de magie spécifique est indiqué entre parenthèses », `LDB 85 l.207`) et Miracles (« La divinité concernée est indiquée entre parenthèses », `LDB 85 l.233`) ne chiffrent aucun sort.
+Béni donne déjà les Bénédictions du culte au spawn (`LDB 10 l.109`). Magie des Arcanes (« Vous pouvez à présent mémoriser des Sorts du Domaine choisi pour le prix en PX suivant », `LDB 10 l.687`) et les Traits Lanceur de Sorts (« le type de magie spécifique est indiqué entre parenthèses », `LDB 85 l.207`) et Miracles (« La divinité concernée est indiquée entre parenthèses », `LDB 85 l.233`) ne chiffrent aucun sort.
 
 Arbitrage utilisateur du 2026-11-08 (#3715, carte de décision, verbatim au ticket) : à la question « Combien de sorts connaît un PNJ à Magie des Arcanes dont le profil n'en liste aucun ? », Clément choisit « Aucun d'office », dont la conséquence lue sur la carte est : « L'auteur choisit tous les sorts dans l'éditeur. Sans choix de sa part, le PNJ n'en lance aucun. » Aucun sort de Domaine n'est donc tiré, pour Magie des Arcanes comme pour un Trait de lanceur.
 
@@ -879,10 +879,10 @@ Les livres situent ces morts-vivants au Reikland ; aucun ne chiffre leur nombre.
 | Blessures par Taille | `LDB 85 l.391-406` | ✅ table verbatim |
 | Utiliser les Tailles | `LDB 85 l.339-340` | ✅ verbatim |
 | Mods Taille en combat | `LDB 85 l.357-387` | ✅ |
-| Caractéristiques aléatoires | `LDB 77 l.108` | ✅ implémenté (`variationAleatoire` : `randomizeChars`, `variationDEspece`) |
+| Caractéristiques aléatoires | `LDB 77 l.109` | ✅ implémenté (`variationAleatoire` : `randomizeChars`, `variationDEspece`) |
 | PNJ de carrière | `EDO 11 l.17-21` | ✅ implémenté (`porterAuParcours`, arbitrages #773) |
 | L'argent des PNJ | `EDO 11 l.42-46` | ✅ implémenté (`argentDuPnj`, `richesseAuxFaces`), arbitrage du 2026-11-08 |
-| Sorts d'un PNJ lanceur de sorts | `LDB 10 l.625`, `l.706-714`, `EDOC 13 l.262` | ✅ implémenté (`sortsDuPnj`, arbitrage #3715) |
+| Sorts d'un PNJ lanceur de sorts | `LDB 10 l.625`, `l.707-715`, `EDOC 13 l.262` | ✅ implémenté (`sortsDuPnj`, arbitrage #3715) |
 | Index Traits — déclenchement | `LDB 85 l.83-455` | ✅ tableau de synthèse |
 
 ### Catalogue créatures — flagué
@@ -892,9 +892,9 @@ Les chapitres `LDB 77-83`, `ZI`, `EDO`, `MSR/MSRC`, `PDT`, `NADJ`, `ADE I/II` co
 ### Refs code confirmées
 
 - `src/engine/size.ts` — `LDB 85 l.343-406` (7 catégories, Blessures, mods combat).
-- `src/noyau/monde/spawn.ts` — `LDB 76 l.45` (Facultatifs), `LDB 77 l.108` (carac. aléatoires).
+- `src/noyau/monde/spawn.ts` — `LDB 76 l.45` (Facultatifs), `LDB 77 l.109` (carac. aléatoires).
 - `src/engine/pnjDeCarriere.ts` — `EDO 11 l.17-21` (PNJ de carrière : +5 par Niveau, Talents, dotations de la carrière actuelle), `EDO 11 l.42-46` (son argent, `argentDuPnj`).
-- `src/engine/sortsDuPnj.ts` — `LDB 10 l.625`, `l.706-714`, `EDOC 13 l.262` (sorts d'un PNJ : choix de l'auteur, quotas de Magie mineure, Invocation et Magie du Chaos).
+- `src/engine/sortsDuPnj.ts` — `LDB 10 l.625`, `l.707-715`, `EDOC 13 l.262` (sorts d'un PNJ : choix de l'auteur, quotas de Magie mineure, Invocation et Magie du Chaos).
 - `src/engine/creatureAttacks.ts` — `LDB 85 traits` (grantsManeuvers par id).
 - `src/engine/creatureEquip.ts` — `LDB 85 l.405` (Tentacules, compte/attaques gratuites).
 - `src/engine/combat.ts` — `LDB 85 l.253` (Nuée : ignore les règles de Taille), `l.360-362` (Atouts, multiplicateur de Dégâts, Frappe Mortelle par Taille), `l.366` (+10 au plus petit), `l.387` (Piétinement).

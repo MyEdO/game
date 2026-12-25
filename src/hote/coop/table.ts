@@ -65,12 +65,13 @@ export function clesChangees(dites: Map<string, string>, data: Record<string, un
 /** L'état d'une place qui joue la partie de cette sorte. */
 const ETAT_DE_LA_SORTE = { fondation: 'fonde', semaine: 'joue', affaire: 'affaire', jet: 'affaire', bataille: 'bataille' } as const satisfies Record<SorteDePartie, PlaceDeLaTable['etat']>;
 
-/** Où en est la place : absente, sa bataille l'attendant ou non, ou partie, à son choix, à la partie qu'elle joue ou que le monde attend d'elle (`attendu`), au terme de sa campagne, sinon prête. */
-function etatDeLaPlace({ lien, partie, faction }: Place, attendu: ReturnType<MondeDeLaTable['attendu']>): PlaceDeLaTable['etat'] {
+/** Où en est la place du siège `siege` : absente, sa bataille l'attendant ou non, ou partie, à son choix, à la partie qu'elle joue ou que le monde attend d'elle (`attendu`), en attente d'une semaine que le monde retient encore, au terme de sa campagne, sinon prête. */
+function etatDeLaPlace(siege: number, { lien, partie, faction }: Place, attendu: ReturnType<MondeDeLaTable['attendu']>): PlaceDeLaTable['etat'] {
   if (lien === 'absent' && partie?.sorte === 'bataille') return 'attendu';
   if (lien !== 'present') return lien;
   const sorte = partie?.sorte ?? attendu;
   if (sorte === 'fini') return sorte;
+  if (siege !== 0 && !partie && sorte === 'semaine') return 'ensuite';
   if (sorte) return ETAT_DE_LA_SORTE[sorte];
   return faction === undefined ? 'choisit' : 'pret';
 }
@@ -83,7 +84,7 @@ export function tenirLaTable(room: string, monde: MondeDeLaTable, dire: (m: Mess
 
   const laTable = (): MessageDeLaTable => ({
     kind: 'table',
-    places: [...places].sort(([a], [b]) => a - b).map(([siege, p]) => ({ siege, nom: p.nom, ...(p.faction === undefined ? {} : { faction: p.faction }), etat: etatDeLaPlace(p, monde.attendu(siege, p.faction)) })),
+    places: [...places].sort(([a], [b]) => a - b).map(([siege, p]) => ({ siege, nom: p.nom, ...(p.faction === undefined ? {} : { faction: p.faction }), etat: etatDeLaPlace(siege, p, monde.attendu(siege, p.faction)) })),
     ...monde.dit(),
   });
   const redire = (): void => {

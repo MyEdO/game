@@ -32,7 +32,7 @@ const doc = document(
     signal: signalDuPortSchema.optional(),
     /** Colonne Dirigeant, verbatim. */
     dirigeant: z.string().optional(),
-    /** Valeur d'ADAPTATION : présent, le port a un chantier où le Blindage se pose ; cite son passage. MDG 12 l.230 */
+    /** Valeur d'ADAPTATION : présent, le port a un chantier où le Blindage se pose ; cite son passage. MDG 12 l.232 */
     chantierNavalSpecialise: sourceRefSchema.optional(),
   },
   {
@@ -62,7 +62,7 @@ const doc = document(
     dirigeant: { label: 'Dirigeant', hint: 'Colonne Dirigeant de l’Index, verbatim' },
     chantierNavalSpecialise: {
       label: 'Chantier naval spécialisé',
-      hint: 'Présent : le port a un chantier où le Blindage se pose, cité à son passage (MDG 12 l.230)',
+      hint: 'Présent : le port a un chantier où le Blindage se pose, cité à son passage (MDG 12 l.232)',
     },
   },
   {

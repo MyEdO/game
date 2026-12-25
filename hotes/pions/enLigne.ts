@@ -93,11 +93,12 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
   // La partie qui porte le réseau : la neutre, puis chez l'hôte le monde.
   let courante = neutre;
   let desabonner: (() => void) | null = null;
-  // Ce que joue ce joueur : chez l'hôte, sa bande au monde ; chez un invité, la partie reçue, `rendue` une fois rendue.
+  // Ce que joue ce joueur : chez l'hôte, sa bande au monde ; chez un invité, la partie reçue, `rendue` une fois rendue,
+  // `close` une fois au monde : elle se relit, elle ne se joue plus.
   let monde: Session | null = null;
   // Un geste d'un invité est parti au monde, dont il attend la suite : aucun autre ne part.
   let gesteParti = false;
-  let sienne: { id: string; sorte: SorteDePartie; session: Session; rendue: Omit<PartieRendue, 'id'> | null } | null = null;
+  let sienne: { id: string; sorte: SorteDePartie; session: Session; rendue: Omit<PartieRendue, 'id'> | null; close: boolean } | null = null;
   // Ce que l'hôte tient du monde : ses règles, ses bandes de joueurs par faction, celles que leur joueur dit prêtes, la
   // cité ouverte, les semaines où il a donné ses ordres et demandé la résolution, les parties trop grosses.
   let coeur = coeurDuMonde(neutre);
@@ -188,7 +189,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       cloreLaPartie(id) {
         if (reflet?.id === id) return quitterLaBataille();
         if (sienne?.id !== id) return;
-        sienne.rendue = null;
+        sienne = { ...sienne, rendue: null, close: true };
         if (sienne.sorte !== 'jet') return rendre();
         sienne.session.fermer();
         sienne = null;
@@ -212,7 +213,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       (attendusEncore.has(participant) ? [{ siege: -participant, nom: courante.etat().participantsDeCampagne.find((p) => p.id === participant)!.nom, faction, etat: 'absent' }] : []));
     return {
       places: [...places, ...aRevenir].map((p) => (p.siege === mySeat && sienne?.rendue ? { ...p, etat: 'pret' } : p)), coeur: regles, moment, siege: mySeat, code: roomCode ?? '',
-      chezLui: monde !== null ? chez?.sorte !== 'jet' : sienne !== null,
+      chezLui: monde !== null ? chez?.sorte !== 'jet' : sienne !== null && (!sienne.close || maPlace()?.etat === 'pret'),
       aConfier: mode === 'hote' ? [...places, ...aRevenir].filter((p) => p.siege !== 0 && p.etat !== 'parti' && !finie(p.faction) && (p.etat === 'absent' || p.etat === 'attendu' || tropGrosses.has(p.siege))).map((p) => p.siege) : [],
       lien: mode !== 'invite' ? null : hoteAbsent ? t('coop.invite.attente.hoteAbsent') : connection === 'reconnexion' ? t('coop.invite.attente.reconnexion') : null,
     };
@@ -511,7 +512,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
       const { session } = garanti(sienne, 'sienne', 'partie de l’invité');
       const rendue = { save: campagne.sauver(o ?? session.partie, new Date().toISOString()), issue };
       o?.partie.fermer();
-      sienne = { id, sorte, session, rendue };
+      sienne = { id, sorte, session, rendue, close: false };
       montrerLaTable();
       salon.rendreLaPartie({ id, ...rendue });
     };
@@ -533,7 +534,7 @@ export function partieEnLigne({ campagne, jeu, duGroupe, reseau, poser, graine, 
         salon.jouerAuMonde(action, args);
       });
     }
-    sienne = { id, sorte, session, rendue: null };
+    sienne = { id, sorte, session, rendue: null, close: false };
     montrerLaSession();
   }
 

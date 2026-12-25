@@ -1,0 +1,13 @@
+{
+  "model": "decor--gravure-2.glb",
+  "model_sha256": "000e7e96de79ac11c09bc45e938590f4112faf8b2d2ac97eaca01aaad8f55aab",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -1,4 +1,5 @@
-import type { Combatant, VehicleData } from './types';
+import type { CargoOverload } from './seaVoyage';
+import type { Combatant, LigneDeDR, VehicleData } from './types';
 import type { CombatantEnVoie } from './vehicle';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -40,6 +41,10 @@ export const estVoieTerrestre = (voie: string | undefined, cat: Catalogue = cata
 export const voieSansVehicule = (cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'voiesDeDeplacement'> | undefined =>
   collectionDuCatalogue('voiesDeDeplacement', cat).find((v) => v.procedure === 'route');
 
+/** La ligne de DR que la `surcharge` donne à qui tient la barre, liée à sa table `ref` ; aucune sans palier. MSRC 07 l.182 ; EER 014 l.37. PUR. */
+export const ligneDeSurcharge = (surcharge: CargoOverload, ref: LigneDeDR['ref']): LigneDeDR[] =>
+  (surcharge.drDeManoeuvre !== 0 ? [{ label: surcharge.label, dr: surcharge.drDeManoeuvre, famille: 'circonstance', ref }] : []);
+
 /** EDOC 07 l.332-334 ; MDG 13 l.568-582 */
 export function isVehicle(c: Pick<Combatant, 'bodyShape'>): boolean {
   return c.bodyShape === 'vehicule';
@@ -49,7 +54,7 @@ export function isVehicle(c: Pick<Combatant, 'bodyShape'>): boolean {
 export const estCoqueTerrestre = (vehiculeId: string | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
   entreeDe('voiesDeDeplacement', premiereVoie(vehiculeId, cat), cat)?.procedure === 'route';
 
-/** MDG 12 l.85-91 */
+/** MDG 12 l.87-93 */
 export function profilNavalDe(
   c: Pick<Combatant, 'bodyShape' | 'creatureId'>,
   cat: Catalogue = catalogueDuProcessus(),
@@ -61,24 +66,24 @@ export function estNavire(c: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: C
   return profilNavalDe(c, cat) !== undefined;
 }
 
-/** Rang des Tailles de bateau. MDG 12 l.122-129 */
+/** Rang des Tailles de bateau. MDG 12 l.124-131 */
 export const SHIP_SIZE_ORDER: Record<ShipSize, number> = {
   minuscule: 0, 'tres-petite': 1, petite: 2, moyenne: 3, grande: 4, enorme: 5, monstrueuse: 6,
 };
 
-/** MDG 12 l.118-129 */
+/** MDG 12 l.120-131 */
 const standardLookup = memoParIdentite((cat: Catalogue) =>
   tableOuverte(collectionDuCatalogue('shipHullSizes', cat).map(({ lengthM, size }) => ({ ...lengthM, size })))
     .sort((a, b) => a.min - b.min),
 );
 
-/** MDG 12 l.122-129 */
+/** MDG 12 l.124-131 */
 export function shipSizeOfLength(lengthM: number, cat: Catalogue = catalogueDuProcessus()): ShipSize {
   const lookup = standardLookup(cat);
   const i = findTableEntryIndex(lookup, lengthM);
   if (i < 0) {
     throw new Error(
-      `shipSizeOfLength : la longueur ${lengthM} m ne tombe dans aucune bande de la colonne « Taille » (MDG 12 l.122-129) — le tableau couvre les longueurs ENTIÈRES à partir de 1 m, sans plafond.`,
+      `shipSizeOfLength : la longueur ${lengthM} m ne tombe dans aucune bande de la colonne « Taille » (MDG 12 l.124-131) — le tableau couvre les longueurs ENTIÈRES à partir de 1 m, sans plafond.`,
     );
   }
   return lookup[i].size;
@@ -93,7 +98,7 @@ export function postesDeLaFamille(
   return familles.map(deFamille).find((trouves) => trouves.length > 0) ?? [];
 }
 
-/** MDG 12 l.118-129 */
+/** MDG 12 l.120-131 */
 export function hullShipSize(hull: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue = catalogueDuProcessus()): ShipSize | undefined {
   const lengthM = profilNavalDe(hull, cat)?.lengthM;
   return lengthM === undefined ? undefined : shipSizeOfLength(lengthM, cat);

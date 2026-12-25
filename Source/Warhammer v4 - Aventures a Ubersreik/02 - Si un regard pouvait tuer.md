@@ -589,7 +589,7 @@ S'ils sont interrogés sur leur présence dans le marais, un représentant du gr
 
 « *Par la Barbe de Taal, c'était moins une ! On s'en s'rait point sortis sans votre aide. On est venus depuis Grausee que ce matin, pour attraper quelques anguilles dans l'schlamm. J'entends des histoires parlant d'une bête dans ce marécage depuis que ma mémé me fait sauter sur ses g'noux, mais j'y ai jamais vraiment cru. Que Shallya vous bénisse pour votre aide !* »
 
-Mais des Personnages observateurs pourraient remarquer que
+Mais des Personnages observateurs pourraient remarquer que certains détails ne collent pas.
 
 
 <span id="page-26-0"></span>**Les traces :** Les empreintes que les Personnages ont suivi depuis la scène du meurtre de Rutger avaient trois orteils. Le basilic lui-même en a quatre à chaque patte, et ils sont dotés de longues griffes acérées. Cet indice paraîtra évident à tout Personnage désireux de comparer les pattes du monstre, ou les empreintes qu'il a laissé autour du lac, avec les traces qui les ont amenés ici.

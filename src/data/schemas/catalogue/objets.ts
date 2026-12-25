@@ -49,11 +49,11 @@ export const capacitesMagiques = (cat: Catalogue, genre?: Id<'artefact'>): Quali
     .filter((q) => estQualiteMagique(q) && !q.rune && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
     .map((q) => q.id);
 
-/** Les matières d'ouvrage du catalogue. ZI 13 l.763-773, l.808-818 */
+/** Les matières d'ouvrage du catalogue. ZI 13 l.764-774, l.809-819 */
 export const matieresDOuvrage = memoParIdentite((cat: Catalogue): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat).filter((q) => q.matiere).map((q) => q.id));
 
-/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 13 l.763-773 ; DPG 33 l.31, 34 l.7 */
+/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 13 l.764-774 ; DPG 33 l.31, 34 l.7 */
 const repondAuFiltreDObjet = (
   t: Pick<TrappingData, 'subType' | 'weaponGroup' | 'matiere'>,
   filtre: { readonly groupes?: readonly string[]; readonly matiere?: string }, cat: Catalogue,
@@ -75,7 +75,7 @@ export function supportRunique(genre: Id<'artefact'>, objet: ObjetOuvre, cat: Ca
   return admet(runique?.supports) ? 'support' : admet(runique?.voisins) ? 'voisin' : undefined;
 }
 
-/** Les matières que peut recevoir l'objet `t`. ZI 13 l.763-773, l.808-818 */
+/** Les matières que peut recevoir l'objet `t`. ZI 13 l.764-774, l.809-819 */
 export const matieresDeLObjet = (t: Pick<TrappingData, 'categorie' | 'subType' | 'weaponGroup' | 'matiere'> | undefined, cat: Catalogue): QualityData['id'][] =>
   (t ? matieresDOuvrage(cat).filter((id) => {
     const m = entreeDe('qualities', id, cat)?.matiere;
@@ -226,7 +226,7 @@ export function trappingDesObjetsPuisDuCatalogue(
   return objets.get(id) ?? entreeDe('trappings', id, typeof cat === 'function' ? cat() : cat);
 }
 
-/** ZI 13 l.862 ; VDM 12 l.3 ; ADE II 04 l.490 */
+/** ZI 13 l.863 ; VDM 12 l.3 ; ADE II 04 l.490 */
 export const armesChoisissables = memoParIdentite((cat: Catalogue) => trappingsEnVente(cat)
   .filter((t) => (t.categorie === 'melee' || t.categorie === 'distance') && t.damage != null && !t.unarmed)
   .filter((t) => !t.artefact && !t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat))))

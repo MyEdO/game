@@ -1,0 +1,13 @@
+{
+  "model": "decor--banc-a-la-comete.glb",
+  "model_sha256": "bdb3999014296b72c94359f3d3f437460178169c609ec47f9d5b254425d38df9",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

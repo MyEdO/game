@@ -40,7 +40,7 @@ describe('scénario-étalon possessions — charrette + mule chargée (terrestre
     const encCharretteBefore = possessionTotalEnc(charretteBefore, before);
     const encMuleBefore = possessionTotalEnc(muleBefore, before);
     expect(encCharretteBefore).toBe(25); // 10 (own, catalogue) + 15 (cargo) + 0 (items)
-    expect(encMuleBefore).toBe(10); // 6 (own, Taille Moyenne, MDG 12 l.25-33) + 4 (cargo) + 0 (items)
+    expect(encMuleBefore).toBe(10); // 6 (own, Taille Moyenne, MDG 12 l.27-35) + 4 (cargo) + 0 (items)
 
     const save = snapshotSave(get(), '2512-01-01');
     const migrated = lireSave(JSON.stringify(save), null) as SaveGame;

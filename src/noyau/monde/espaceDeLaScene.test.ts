@@ -183,6 +183,11 @@ describe('le sol', () => {
     }
     expect(sonE.coteDe(en(42, 38, 1))).toBe(4.5);
   });
+
+  it('rend le plancher sous un lustre, si haut qu’il pende', () => {
+    const p = en(42, 38);
+    expect([1, 4.4, 4.6, 8].map((h) => sonE.solSous(p, h))).toEqual([0, 0, 4.5, 4.5]);
+  });
 });
 
 describe('un pont de pierre', () => {

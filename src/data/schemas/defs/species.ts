@@ -56,7 +56,7 @@ const doc = document(
       resilience: { label: 'Résilience' },
       extra: { label: 'Points supplémentaires' },
     }),
-    /** `null` : Caractéristique inexistante, forme du profil de créature (`creatures.ts` `char`). LDB 77 l.108. Une
+    /** `null` : Caractéristique inexistante, forme du profil de créature (`creatures.ts` `char`). LDB 77 l.109. Une
      *  variation (`VariationDeCaracteristique`) : les d10 et la part fixe que l'espèce imprime. ADE3 68 l.14-31 */
     baseChar: z.record(charKeySchema, z.union([z.number(), variationDeCaracteristiqueSchema]).nullable()),
     /** ADE3 68 l.91-94 */
@@ -69,7 +69,7 @@ const doc = document(
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }),
     /** LDB 77 l.7 */
     profilStandard: ref('creature').optional(),
-    /** LDB 77 l.110 ; #6003 */
+    /** LDB 77 l.111 ; #6003 */
     offreSesVariantes: z.boolean().optional(),
     /** Trait RACIAL de l'espèce (#572) — MÊME `TraitPose` que le bestiaire (Ogre `{id:'ogre'}`,
      *  encombrance/consommation ×2 ; la Taille est portée par le TALENT Massif/Petit, pas ici).

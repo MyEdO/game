@@ -241,7 +241,7 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     if (size) cands.push(size);
     const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
     if (inspire.causesTerreur) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
-    const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && (!op.creatures || estUneDesCreatures(self.creatureId, op.creatures, cat)) && !(op.saufTalent && porteLeTalent(self, op.saufTalent, cat)) ? op.indice : 0))) // ZI 13 l.933 ; VDM 11 l.275
+    const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && (!op.creatures || estUneDesCreatures(self.creatureId, op.creatures, cat)) && !(op.saufTalent && porteLeTalent(self, op.saufTalent, cat)) ? op.indice : 0))) // ZI 13 l.934 ; VDM 11 l.275
       + (foe.traits ?? []).reduce((n, t) => (t.sAjoute && entreeDe('traits', t.id, cat)?.capabilities?.psychType === PSY.peur ? n + (t.value ?? 0) : n), 0); // DPG 34 l.33
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
@@ -307,7 +307,7 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
   }
   // CRB 115 l.19 ; CRB 021 l.258
   if (elanDe(self) > 0 && immunitesPsyAvecElan(self.traits, cat).includes(channel)) return true;
-  // ADE II 04 l.484 ; CRB 021 l.258 ; ZI 13 l.915
+  // ADE II 04 l.484 ; CRB 021 l.258 ; ZI 13 l.916
   if (passiveMods(self, cat).some((m) => m.op.op === 'immunitePsy' && m.op.psych.includes(channel) && specVise(m.spec, s, self, cat) && specVise(m.op.groupe?.id, s, self, cat))) return true;
   return traitsToujoursEnvers(self, s, cat).some((d) => d.immuneToFromTarget?.includes(channel));
 }

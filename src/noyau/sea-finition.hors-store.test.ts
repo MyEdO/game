@@ -399,7 +399,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
   });
 
   it('#243 — headroom nominal vs plafond dur de surcharge (Cogue : Contenance 300, dur 450 ; 3 héros Moyens en surnombre, 18 Enc)', () => {
-    // MDG 12 l.21-33 : 15 inscrits remplissent l'Équipage 15, les 3 héros embarquent au-delà, 6 Enc chacun.
+    // MDG 12 l.21-35 : 15 inscrits remplissent l'Équipage 15, les 3 héros embarquent au-delà, 6 Enc chacun.
     set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 15 }], cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 270, basePriceGold: 1 }] } });
     expect(encLibreNominale(get())).toBe(12); // 300 − (270 + 18) (nominal)
     expect(encEmbarquable(get())).toBe(162); // 450 − (270 + 18) (surcharge possible)
@@ -408,7 +408,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     expect(encEmbarquable(get())).toBe(12); // 450 − (420 + 18)
   });
 
-  it('l’escale dit, au navire, combien de recrues il prend sans surcharge, et le marché qu’un achat surcharge la cale (MDG 12 l.21, l.70-75)', () => {
+  it('l’escale dit, au navire, combien de recrues il prend sans surcharge, et le marché qu’un achat surcharge la cale (MDG 12 l.21, l.72-77)', () => {
     seedBattleRng(2);
     // 15 inscrits remplissent l'Équipage 15 et les 3 héros en surnombre prennent 18 Enc de cale.
     const cale = (enc: number) => set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 15 }], cargo: [{ uid: 'lot-s', cargoId: 'bois-mer', enc, basePriceGold: 1 }] } });
@@ -432,7 +432,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     expect(achatEnSurcharge().every((a) => a), 'un achat au-delà de la Contenance surcharge la cale').toBe(true);
   });
 
-  it('l’escale dit au navire déjà surchargé son palier, même quand ses places d’Équipage libres prennent encore des recrues (MDG 12 l.68-77)', () => {
+  it('l’escale dit au navire déjà surchargé son palier, même quand ses places d’Équipage libres prennent encore des recrues (MDG 12 l.70-79)', () => {
     seedBattleRng(2);
     // 5 inscrits et les 3 héros laissent 7 places d'Équipage libres, hors cale.
     const cale = (enc: number) => set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 5 }], cargo: [{ uid: 'lot-c', cargoId: 'bois-mer', enc, basePriceGold: 1 }] } });
@@ -456,7 +456,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     entrerAuPort();
     const offer = get().port!.offers[0]; // production/surplus copieux (Taille 4 + Richesse 4 × d10 × 10)
     get().fenetreChoisir('port', 'offre', offer.cargoId);
-    const plafond = Math.min(offer.enc, 142); // plafond dur : 450 − (290 + 18 Enc des 3 héros en surnombre des 15 inscrits, MDG 12 l.21-33)
+    const plafond = Math.min(offer.enc, 142); // plafond dur : 450 − (290 + 18 Enc des 3 héros en surnombre des 15 inscrits, MDG 12 l.21-35)
     expect(reglageDuChoixDeFenetre(get(), 'port', 'encombrement').bornes?.max, 'l’Enc se borne au plafond dur').toBe(plafond);
     expect(acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond + 1), 'au-delà du plafond dur').toEqual({ motif: 'choixHorsBornes' });
     acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond);

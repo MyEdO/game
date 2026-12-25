@@ -58,9 +58,10 @@ interface Options {
   passe: (de: Point, vers: Point) => boolean;
   /** Les points du chemin de `de` à `vers`, `de` exclu, cherché par à-coups ; aucun s'il n'en est pas. */
   chemin: (de: Point, vers: Point) => Generator<void, Point[]>;
-  vueDegagee: (de: Point, vers: Point, hauteurM: number) => boolean;
+  vueDegagee: (de: Lieu, vers: Lieu, hauteurM: number) => boolean;
   arriveeLibre?: (x: number, z: number) => Point;
-  sol: (x: number, z: number) => number;
+  /** La cote du sol, ou du plancher qu'on foule depuis `depuis`. */
+  sol: (x: number, z: number, depuis?: number) => number;
   /** L'altitude (m) où ce sol se dessine. */
   altitude: (x: number, z: number) => number;
   suspendre: (pause: boolean) => void;
@@ -70,6 +71,8 @@ interface Options {
 
 const ECART_PIETONS_M = 2 * RAYON_DE_L_OEIL_M;
 const RECHERCHE_PAR_IMAGE_MS = 2;
+/** Un point, et la cote du plancher où l'on s'y tient s'il n'est pas de plain-pied avec la rue. */
+type Lieu = Point & { solM?: number };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function preparerLesArrets({ libre, passe, arriveeLibre, seuils, stationnement }: Options) {
@@ -99,14 +102,14 @@ function preparerLesArrets({ libre, passe, arriveeLibre, seuils, stationnement }
       if (pose.poste) reserves.push(pose);
     }
     const parcours = new Map<string, Point & { cap: number }>();
-    return ({ tournee }: HoraireDeVille, disponible: (p: Point) => boolean) => {
-      const etapes = [];
+    return ({ tournee }: HoraireDeVille, disponible: (p: Lieu) => boolean) => {
+      const etapes: (Lieu & { cap: number })[] = [];
       const fixe = tournee.length === 1;
       for (const [j, pose] of tournee.entries()) {
         if (pose.poste) {
           if (!disponible(pose)) return undefined;
           const angle = pose.lacet * Math.PI / 180;
-          etapes.push({ x: pose.x, z: pose.z, cap: Math.atan2(Math.sin(angle), -Math.cos(angle)) });
+          etapes.push({ x: pose.x, z: pose.z, solM: pose.solM, cap: Math.atan2(Math.sin(angle), -Math.cos(angle)) });
           continue;
         }
         const auSeuil = pose.adresse !== undefined && seuils.has(pose.adresse);
@@ -400,6 +403,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   const modeles = new Map(catalogue.modeles.map((m) => [m.id, m]));
   const { libre, passe, sol, altitude, origine, cat } = options;
   const preparer = preparerLesArrets(options);
+  const solSous = (p: Lieu) => sol(p.x, p.z, p.solM);
   const comptes = new Map<string, number>();
   const rangAuPoste = ({ emploi }: Habitant) => {
     if (!emploi || emploi.chef) return 0;
@@ -444,9 +448,9 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       fiche, modele, portees, horaires, i, rang: rangAuPoste(fiche), arrets: preparer(i, horaires),
       horaire: undefined as HoraireDeVille | undefined,
       adresse: undefined as AdresseDeVille | undefined,
-      etapes: [] as (Point & { cap: number })[],
+      etapes: [] as (Lieu & { cap: number })[],
       place: false, orientation: 0, recherche: undefined as ReturnType<Options['chemin']> | undefined,
-      position: { x: 0, z: 0, cap: 0 }, arret: -1, but: 0, reprise: 0,
+      position: { x: 0, z: 0, cap: 0 } as Lieu & { cap: number }, arret: -1, but: 0, reprise: 0,
       chemin: [] as Point[], attente: i % 7, charge: false, bloque: 0,
       acteur: undefined as ReturnType<typeof incarner> | undefined,
     };
@@ -455,8 +459,8 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   function occupeParUnAutre(v: Voisin, p: Point) {
     return voisins.some((autre) => autre !== v && autre.place && distance(autre.position, p) < 0.74);
   }
-  function posteLibre(v: Voisin, p: Point, oeil: Point) {
-    return libre(p.x, p.z) && distance(p, oeil) >= ECART_PIETONS_M && !occupeParUnAutre(v, p);
+  function posteLibre(v: Voisin, p: Lieu, oeil: Point) {
+    return (p.solM !== undefined || libre(p.x, p.z)) && distance(p, oeil) >= ECART_PIETONS_M && !occupeParUnAutre(v, p);
   }
   function placer(v: Voisin, arret: number) {
     v.arret = arret;
@@ -669,7 +673,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
         v.recherche = options.chemin(position, etapes[v.but]);
       }
       const d = distance(position, oeil);
-      const aPortee = !interactionsSuspendues && d < 3.5 && Math.abs(camera.position.y - sol(position.x, position.z) - 1.55) < 1.3;
+      const aPortee = !interactionsSuspendues && d < 3.5 && Math.abs(camera.position.y - solSous(position) - 1.55) < 1.3;
       let pas = 0;
       const cible = v.chemin[0];
       if (cible) {
@@ -725,14 +729,14 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       corps.visible = true;
       modifier = true;
       corps.rotation.y = v.orientation;
-      corps.position.set(position.x - origine.x, sol(position.x, position.z) + altitude(position.x, position.z), position.z - origine.z);
+      corps.position.set(position.x - origine.x, solSous(position) + altitude(position.x, position.z), position.z - origine.z);
       if (aPortee && etapes.length) {
         const hauteurBusteM = (fiche.hauteur ?? v.modele.hauteur) * 0.77;
         buste.copy(corps.position);
         buste.y += hauteurBusteM;
         buste.project(camera);
         if (actuel < rayon && buste.z >= -1 && buste.z <= 1 && Math.abs(buste.x) <= 0.96 && Math.abs(buste.y) <= 0.96
-          && options.vueDegagee(oeil, position, Math.min(hauteurBusteM, camera.position.y - sol(oeil.x, oeil.z)))) {
+          && options.vueDegagee({ ...oeil, solM: position.solM }, position, Math.min(hauteurBusteM, camera.position.y - sol(oeil.x, oeil.z, position.solM)))) {
           candidat = v;
           rayon = actuel;
         }
@@ -769,7 +773,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   function passageLibre(de: { x: number; y: number }, vers: { x: number; y: number }, solM: number) {
     const r2 = ECART_PIETONS_M ** 2;
     for (const v of voisins) {
-      if (!v.place || !v.horaire || !v.acteur?.corps.visible || Math.abs(sol(v.position.x, v.position.z) - solM) >= 1.3) continue;
+      if (!v.place || !v.horaire || !v.acteur?.corps.visible || Math.abs(solSous(v.position) - solM) >= 1.3) continue;
       const { x, z } = v.position;
       const depart2 = (de.x - x) ** 2 + (de.y - z) ** 2;
       if (carreDeLaDistanceAuSegment({ x, y: z }, de, vers) < Math.min(r2, depart2)) return false;

@@ -1,6 +1,6 @@
 /**
  * Les sorts et les Prières que les Talents d'un lanceur lui donnent au choix : création, achat, PNJ. Vieille Foi :
- * ADE3 53 l.13-15 ; barèmes : LDB 10 l.625, l.682-722 ; CRB 021 l.35-43, l.117-129, l.346-358, l.468-480.
+ * ADE3 53 l.13-15 ; barèmes : LDB 10 l.625, l.683-723 ; CRB 021 l.35-43, l.117-129, l.346-358, l.468-480.
  */
 import { describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
@@ -131,7 +131,7 @@ describe('le barème de chaque Talent de lanceur, par cœur', () => {
     expect([0, 1, 5, 6, 21, 26].map(prix(feu, 'arcane', CINQ, 'feu'))).toEqual([0, 100, 100, 200, 500, 500]);
     expect(prix(feu, 'arcane', QUATRE, 'feu')(0)).toBe(100);
   });
-  it('5e, Chaos : un Sort offert puis les bandes, sans reprendre le Talent ; 4e, 100 PX et une prise de plus (CRB 021 l.117-129 ; LDB 10 l.708)', () => {
+  it('5e, Chaos : un Sort offert puis les bandes, sans reprendre le Talent ; 4e, 100 PX et une prise de plus (CRB 021 l.117-129 ; LDB 10 l.709)', () => {
     expect([0, 1].map(prix(chaos, 'chaos', CINQ))).toEqual([0, 100]);
     expect(entreeDe('talents', 'magie-du-chaos', CINQ)!.max).toBe(1);
     const connus = entreeDe('gods', 'tzeentch', CINQ)!.chaosSpells!;

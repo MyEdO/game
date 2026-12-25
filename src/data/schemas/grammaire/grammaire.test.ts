@@ -798,7 +798,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     // #4898 — `especesCrb` naît adopté : chacune des espèces adresse son folio du CRB.
     'especesCrb.json · source',
     // #1657 — `stations` naît adopté : chacune des 5 présences porte le VERBATIM de la
-    // clause qui la nomme (MDG 13 l.714/730/751, MDG 12 l.303, MSRC 07 l.94), `desc` est donc exigible
+    // clause qui la nomme (MDG 13 l.714/730/751, MDG 12 l.305, MSRC 07 l.94), `desc` est donc exigible
     // dès la création. `source` ne l'est pas au def : c'est déjà l'enveloppe qui refuse une entrée sans
     // `source` NI `maison`.
     'stations.json · desc',
