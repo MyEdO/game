@@ -842,8 +842,8 @@ pour la défense ou l'attaque contre cette cible (avec accord MJ).
 ### Emprise sur les animaux (Fm) — Base
 LDB 09 l.214-219
 
-Se lier d'amitié, calmer ou asservir les animaux. Test réussi = influencer Bonus de Fm + DR animaux
-(les plus faibles Force Mentale en premier). Naturellement dociles : incontesté. Sinon : opposé à
+Se lier d'amitié, calmer ou asservir les animaux. Test réussi = influencer Bonus de Fm + DR animaux.
+Naturellement dociles : incontesté. Sinon : opposé à
 Force Mentale de la cible.
 
 **En combat :** sur succès, aucune cible affectée ne vous attaque ce Round, +1 Avantage. Peut se

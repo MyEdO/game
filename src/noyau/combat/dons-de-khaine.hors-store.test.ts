@@ -38,7 +38,7 @@ const SOURCE = { book: 'livre-de-base', page: 0 };
 const FAVEUR = {
   id: 'faveur-de-test', type: 'maneuvers', label: 'faveur-de-test', kind: 'technique', activation: 'free', coutEnAvantage: 0, ciblage: 'soi', rendu: null, source: SOURCE,
   ouverte: { kind: 'compare', subject: { who: 'caster', field: 'advantage' }, op: '>=', value: 2 },
-  effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'choix', invite: 'Payer', cout: { en: 'fortune', points: 1 }, oui: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'condition', id: { id: 'assourdi' } }] } } } }],
+  effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'choix', invite: 'Payer', options: [{ id: 'oui', label: 'Oui', cout: { en: 'fortune', points: 1 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'condition', id: { id: 'assourdi' } }] } } }, { id: 'non', label: 'Non' }] } }],
 };
 poserLeDataset('maneuvers', (livre) => [...livre, FAVEUR] as never);
 poserLeDataset('traits', (livre) => [...livre, { id: FAVEUR.id, type: 'traits', label: FAVEUR.id, grantsManeuvers: [{ id: FAVEUR.id }], source: SOURCE }] as never);

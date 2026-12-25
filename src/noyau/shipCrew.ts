@@ -4,6 +4,7 @@
  * `CrewAssignment[]` que la manœuvre attend. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
+import { tempsSubiPar } from './meteoDuLieu';
 import {
   entreeDeGeste,
   entreeDeRefus,
@@ -340,12 +341,12 @@ function avecLEquipage(vessel: CampaignVessel, equipage: CampaignVessel['porteur
   };
 }
 
-/** Le porteur vivant `h` à sa propre fiche (héros, bête) : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
-const porteurAFiche = (h: Combatant, ecrire: () => void, cat: Catalogue): PorteurABord => ({
+/** Le porteur vivant `h` à sa propre fiche (héros, bête), sous le temps qu'il subit dans `s` (`tempsSubiPar`) : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
+const porteurAFiche = (h: Combatant, ecrire: () => void, s: Jeu & CatalogueDeLaPartie): PorteurABord => ({
   id: h.id,
   porteur: h,
   rangee: { actor: h, ligne: { test: RESISTANCE } },
-  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, cat, sujet) }),
+  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, tempsSubiPar(s, h.id), s.catalogue, sujet) }),
   ecrire,
 });
 
@@ -355,12 +356,12 @@ const porteurAFiche = (h: Combatant, ecrire: () => void, cat: Catalogue): Porteu
 export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
   const s = get();
   const reserve = reserveSoumiseALEntretien(s).map((m) => actorIn(s, m.heros.id) ?? m.heros).filter((h) => !h.dead)
-    .map((heros) => porteurAFiche(heros, () => set(ecrireActeur(get(), heros.id, (h) => h)), s.catalogue));
+    .map((heros) => porteurAFiche(heros, () => set(ecrireActeur(get(), heros.id, (h) => h)), s));
   return [...porteursABord(get, set), ...betesEntretenues(s).filter(({ heros }) => !heros.dead).map(({ heros }) => porteurDeLaBete(get, set, heros)), ...reserve];
 }
 
 /** La bête `b` en porteur de maladies ; hors de la bataille, `touchActors` l'écrit dans sa possession. #6306 */
-const porteurDeLaBete = (get: Get, set: SetFn, b: Combatant): PorteurABord => porteurAFiche(b, () => set(touchActors(get())), get().catalogue);
+const porteurDeLaBete = (get: Get, set: SetFn, b: Combatant): PorteurABord => porteurAFiche(b, () => set(touchActors(get())), get());
 
 /** Les bêtes vivantes qui suivent le groupe (`betesALEntretien`) en porteurs de maladies, chacune sur sa copie en bataille.
  *  LDB 20 l.206 ; #6306 */
@@ -379,7 +380,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
     party: [...e.party],
     ...(equipage && e.vessel ? { vessel: avecLEquipage(e.vessel, equipage) } : {}),
   }));
-  const pjs = s.party.map((h) => actorIn(s, h.id) ?? h).filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s.catalogue));
+  const pjs = s.party.map((h) => actorIn(s, h.id) ?? h).filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s));
   const { crew, troupe } = shipboardSouls(s);
   if (!s.vessel || !(crew + troupe)) return pjs;
   const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
@@ -492,6 +493,13 @@ export function titulaireDuRole(get: Get<Pick<EtatDeJeu, 'travelPlan' | 'vessel'
   return maxBy(crew.filter((c) => postes.get(c.id) === roleId), (c) => crewRoleValue(c, role, navigation, undefined, catalogue).value ?? -Infinity)?.item;
 }
 
+/** Les rôles des figures d'autorité à bord : ceux qu'un officier tient, sous le profil du Capitaine. MDG 09 l.252 ;
+ *  MDG 14 l.342 */
+function rolesDAutorite(cat: Catalogue): string[] {
+  const profil = entreeDe('crewRoles', 'capitaine', cat)?.profil.id;
+  return collectionDuCatalogue('crewRoles', cat).filter((r) => r.profil.id === profil).map((r) => r.id);
+}
+
 /** Les passifs que les paliers des jauges du navire de campagne donnent aux titulaires de ses rôles, par id de marin : ceux de
  *  l'équipage de sa coque en combat, sinon ceux du groupe s'il est avec le navire (`navireAmarreAilleurs`). MDG 14 l.181,
  *  l.187-202 */
@@ -514,8 +522,8 @@ export function passifsDesRolesABord(s: EtatDeJeu & Partial<CatalogueDeLaPartie>
 
 /**
  * APPLIQUE une chanson de marin RÉUSSIE (MDG 09 l.36-40 + l.218-248) : ses `crewOps` sur CHAQUE membre
- * d'équipage APTE (« Une chanson de marin affecte un équipage entier », l.36) et ses `captainOps` sur le
- * seul TITULAIRE du rôle Capitaine (« Suivez le capitaine », l.246-248). Durée : « trois minutes plus un
+ * d'équipage APTE (« Une chanson de marin affecte un équipage entier », l.36) et ses `captainOps` sur les
+ * figures d'autorité à bord (`rolesDAutorite`, l.246-252). Durée : « trois minutes plus un
  * nombre de minutes égal au DR » (l.38) → effets d'HORLOGE (`defaultUntilTime`). Pose l'identité de chant
  * sur le chanteur (interruption sur Dégâts, l.38) et consomme le QUART du navire (l.40). Renvoie le journal.
  */
@@ -531,9 +539,9 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: singer.id, nom: nomDe(singer) }, { verbe: 'entonner', chanson: { category: 'seaShanties', id: shantyId } })];
   for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
   if (shanty.captainOps?.length) {
-    const captain = titulaireDuRole(get, ship, crew, 'capitaine');
-    if (captain) lines.push(...applyOps(captain, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
-    else lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
+    const officiers = new Set(rolesDAutorite(catalogue).flatMap((role) => titulaireDuRole(get, ship, crew, role) ?? []));
+    for (const c of officiers) lines.push(...applyOps(c, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
+    if (!officiers.size) lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
   }
   singer.singingShanty = { shantyId, label };
   ship.lastShantyQuart = quartIndex(get().gameTime);

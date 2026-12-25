@@ -19,8 +19,8 @@ import {
   OP_DEFS,
   REGIMES_DU_MONDE,
   conditionSchema,
-  flowSchema,
 } from '../../src/data/schemas/grammaire/mecanique.ts'
+import { effetsDeSortSchema } from '../../src/data/schemas/grammaire/sort.ts'
 import {
   estNomDAttaqueGratuite, estNomDAttaquesSubies, estNomDeMarqueurDeCombat, estNomDeZone, estNomDOpDesHerosVises, estNomDOpDifferee,
   estNomDOpDuGroupe, estNomDOpDuNavire,
@@ -44,7 +44,7 @@ function rendu() {
   // ---------------------------------------------------------------------------
   const CONCEPTS = [
     ['Bêtes possédées : incidents, séquelles de monte, naissance, lien', /^(?:incidentDeBete|sequelleDeMonte|lierLaBete|naitreLeFamilier|desapprendreLeTrait)\b/i],
-    ['Combat monté : tomber de selle, s\'y tenir, quitter la rencontre, ralentir la Charge', /^(?:desarconner|tenirEnSelle|quitterLaRencontre|ralentirLaCharge)\b/i],
+    ['Combat monté : tomber de selle, s\'y tenir, quitter la rencontre, ralentir la Charge, jouer un effet sur le cavalier', /^(?:desarconner|tenirEnSelle|quitterLaRencontre|ralentirLaCharge|auCavalier)\b/i],
     ['Ambitions : en recevoir une, l\'accomplir', /\bAmbition\b/i],
     ['Armure, Points d\'Armure, protection', /\bPA\b|armure|bouclier|d[ôo]me|prot[ée]ction|prot[ée]g/i],
     ['Armes : enchanter, altérer, invoquer, désarmer', /\barmes?\b|d'arme|lame|d[ée]sarm|\bl[âa]che l'objet|atout\/d[ée]faut|passif d'arme/i],
@@ -77,10 +77,10 @@ function rendu() {
     ['Narration de campagne', /narrati/i],
     ['Navire, coque, équipage, poste d\'artillerie', /navire|\bbateau\b|coque|[ée]quipage|pi[èe]ce d'artillerie|\bcommandant\b|\bposte\b|\bmer\b|\bcargaison\b|\btransport\b|\bport\b|\bescale\b|\bmanann\b/i],
     ['Objets, possessions, inventaire', /\bobjets?\b|possession|inventaire|cr[ée]e un objet|^revelerLeDefaut\b/i],
-    ['Position, zone, flanc, poussée, téléportation, rebond', /\bzone\b|\bsurnombre\b|pouss[ée]e|t[ée]l[ée]portation|attaques en cha[îi]ne|positionnel|sur la grille/i],
+    ['Position, zone, flanc, poussée, téléportation, rebond', /\bzone\b|\bsurnombre\b|pouss[ée]e|t[ée]l[ée]portation|attaques en cha[îi]ne|positionnel|sur la grille|^soulever\b/i],
     ['Psychologie : Peur, Terreur, Frénésie, Animosité, Obsession', /psycholog|fr[ée]n[ée]s|\bpeur\b|terreur|animosit|pr[ée]jug|obsession|psy\b|\bcommand[ée] par\b/i],
     ['Ressources : Chance, Destin, Résilience, Détermination', /(?:points?|regain) de chance|chance d[ée]pens[ée]e|\bdestin\b|r[ée]silience|d[ée]termination|relancer le prochain|^(?:chanceInterdite|reserveFermee)\b/i],
-    ['Sens et organes : vue, ouïe, cécité, surdité', /organe|\bvue\b|ou[ïi]e|c[ée]cit|surdit|sensoriel/i],
+    ['Sens et organes : vue, ouïe, cécité, surdité', /organe|\bvue\b|ou[ïi]e|c[ée]cit|surdit|sensoriel|^sonEtouffe\b/i],
     ['Soin, guérison, régénération, aide médicale', /\bsoins?\b|soign|gu[ée]ri|convalescence|blessures rendues|aide m[ée]dicale/i],
     ['Statut social, Réputation, Standing', /standing|r[ée]putation|statut/i],
     ['Suffocation, respiration, exposition météo', /suffocation|suffoqu|respirer|m[ée]t[ée]o|exposition m[ée]t[ée]o|intemp[ée]ries|^echecDExposition\b/i],
@@ -89,7 +89,7 @@ function rendu() {
     ['Voyage par Étapes : nombre d’Étapes, Activités de voyage, embuscade de la route, monture en fuite, jour de retard', /[ée]tapes du trajet|activit[ée] de voyage|embuscade de la route|monture (?:en fuite|retrouv[ée]e|perdue)|exposition \(voyage\)|jour de retard/i],
     ['Transformation, métamorphose, forme alternative', /m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
     ['Tour de jeu : gagner ou perdre son Action, son Mouvement', /^actionSupplementaire\b|perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
-    ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation|^detourneDuLanceur\b/i],
+    ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation|^detourneDeLAuteur\b/i],
   ]
 
   // ---------------------------------------------------------------------------
@@ -242,7 +242,8 @@ function rendu() {
   if (!opRows.length) throw new Error(`${TOOL} — charges de GameOp introuvables dans ${MECA_SRC}`)
   const opRawCount = opRows.reduce((compte, r) => compte + r.fieldGroups.length, 0)
   const conditions = lireBranches(conditionSchema, 'kind')
-  const flows = lireBranches(flowSchema, 'kind')
+  // Les effets d'un sort : la seule famille qui admet chaque forme.
+  const flows = lireBranches(effetsDeSortSchema, 'kind')
   const ops = loadSource(OPS_SRC)
   const meca = loadSource(MECA_SRC)
 

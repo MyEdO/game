@@ -20,6 +20,7 @@ import { sortirDeLHote } from './cascade';
 import { applyAttackResult, counterspellCandidates, openAttackCascade, openCastCascade, pousserLeContreSort } from './combatFlow';
 import type { BattleState } from './etat';
 import { fenetreDAttaque } from './fenetreDAttaque';
+import { voileDuLieu } from './meteoDuLieu';
 import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings';
 import { FLOWS } from './rollFlowSpecs';
@@ -73,7 +74,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
       FLOWS.incantation.lancer(banc.getState, banc.setState);
     }
     const { battle, scene, catalogue } = banc.getState();
-    const candidats = counterspellCandidates(battle, scene, enJeu(banc, 'chamane'), enJeu(banc, 'nain'), catalogue);
+    const candidats = counterspellCandidates(battle, scene, (c) => voileDuLieu(banc.getState(), c), enJeu(banc, 'chamane'), enJeu(banc, 'nain'), catalogue);
     if (candidats.length) sortirDeLHote(banc.getState, banc.setState, { pendingCast: { ...banc.getState().pendingCast! } }, () => pousserLeContreSort(banc.getState, banc.setState, candidats));
     return banc;
   }
@@ -195,7 +196,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
     expect([dissiper(banc, 73), persiste(banc)]).toEqual([37, false]);
     expect(enJeu(banc, 'chamane').castPenalties).toMatchObject([{ sort: { id: SORT.id }, roundsLeft: 4 }]);
     const { battle, scene, catalogue } = banc.getState();
-    expect(counterspellCandidates(battle, scene, enJeu(banc, 'chamane'), enJeu(banc, 'allie'), catalogue).map((c) => c.id)).toEqual(['nain']);
+    expect(counterspellCandidates(battle, scene, (c) => voileDuLieu(banc.getState(), c), enJeu(banc, 'chamane'), enJeu(banc, 'allie'), catalogue).map((c) => c.id)).toEqual(['nain']);
   });
 
   it('hors combat aussi, le lanceur du groupe est privé du Sort persistant dissipé (DPG 34 l.225, l.361)', () => {
@@ -234,7 +235,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
       const h = nain(runes);
       const banc = auCombat([h, { ...chamane(), pos: { x: 31, y: 0 } }, allie], undefined, emptyScene('plaine', 40, 4));
       const { battle, scene, catalogue } = banc.getState();
-      const candidats = counterspellCandidates(battle, scene, enJeu(banc, 'chamane'), enJeu(banc, 'allie'), catalogue).map((c) => c.id);
+      const candidats = counterspellCandidates(battle, scene, (c) => voileDuLieu(banc.getState(), c), enJeu(banc, 'chamane'), enJeu(banc, 'allie'), catalogue).map((c) => c.id);
       const { refus } = ditParLeGeste(banc, () => banc.actions.dissiperLeSort('nain', SORT.id, 'chamane'));
       return { candidats, refus, teste: refus ? null : courante(banc).teste };
     };

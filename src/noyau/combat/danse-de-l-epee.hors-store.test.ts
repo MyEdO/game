@@ -210,8 +210,8 @@ describe('ce que fait chaque technique', () => {
       if (acquis) H.talents = [{ talentId: 'seigneur-de-guerre', times: acquis }];
       combattre([H, E], [E]);
       tenter(H, 'voie-du-soleil', 35);
-      for (let i = 0; i < plus; i++) jouerLEtape(50, 'non');
-      finir(50, 'oui');
+      for (let i = 0; i < plus; i++) jouerLEtape(50, 'monter');
+      finir(50, 'garder');
       const h = reluDans(g, H);
       const niveau = () => effectiveTalents(h, g().catalogue).filter((t) => t.talentId === 'seigneur-de-guerre').reduce((n, t) => n + t.times, 0);
       const [pretes, rounds] = [niveau(), Math.max(...duree(H))];
@@ -321,7 +321,7 @@ it('le Talent ouvre neuf techniques à 100 PX par technique connue : la cinquiè
   expect(prix).toEqual([100, 200, 300, 400]);
 });
 
-it.each([['à l’aube', true, 'oui', 1, 1], ['au couchant', true, 'non', 1, -1], ['à 0 DR', true, 'oui', 0, 0], ['Test manqué', false, 'oui', -2, 0]] as const)('Rituel de purification %s', (_nom, reussi, choix, dr, yenlui) => {
+it.each([['à l’aube', true, 'lever', 1, 1], ['au couchant', true, 'coucher', 1, -1], ['à 0 DR', true, 'lever', 0, 0], ['Test manqué', false, 'lever', -2, 0]] as const)('Rituel de purification %s', (_nom, reussi, choix, dr, yenlui) => {
   ouvrir({ catalogue: catalogueDuBanc({ ...SANS_DEROUTE, yenlui: true }), desFixes: true });
   const H = de('H', 'heros', 5, 5);
   H.talents = [{ talentId: 'danse-de-l-epee', times: 1 }];

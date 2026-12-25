@@ -2,7 +2,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { hydratePoste, itemFromTrappingById, weaponFromItem } from './items';
 import type { ItemInstance, Weapon } from './types';
 
-type EtatDObjetDeTest = Partial<Pick<ItemInstance, 'uid' | 'equipped' | 'sortLie'>>;
+type EtatDObjetDeTest = Partial<Pick<ItemInstance, 'uid' | 'equipped' | 'sortLie' | 'sortsEcrits'>>;
 type EtatDArmeDeTest = EtatDObjetDeTest & Pick<Partial<Weapon>, 'hand'>;
 
 export function objetDeTest(id: string, etat: EtatDObjetDeTest = {}): ItemInstance {

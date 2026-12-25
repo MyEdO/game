@@ -39,6 +39,7 @@ import type * as roundHooks from './combat/roundHooks';
 import type * as initiativeDeCombat from './combat/initiativeDeCombat';
 import type * as triggeredTest from './combat/triggeredTest';
 import type * as turnHooks from './combat/turnHooks';
+import type * as vortex from './combat/vortex';
 import type * as agonie from './combat/agonie';
 import type * as cibleAcquise from './cibleAcquise';
 import type * as combatEffects from './combatEffects';
@@ -81,6 +82,8 @@ import type * as seaVoyageFlow from './seaVoyageFlow';
 import type * as shipManeuver from './shipManeuver';
 import type * as shipwreck from './shipwreck';
 import type * as siegerEnVille from './siegerEnVille';
+import type * as chefs from './chefs';
+import type * as accords from './accords';
 import type * as sortDesCaptifs from './sortDesCaptifs';
 import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
@@ -139,6 +142,7 @@ export type GenreDEtape =
   | (typeof turnHooks.GENRES_D_ETAPE)[number]
   | (typeof agonie.GENRES_D_ETAPE)[number]
   | (typeof cibleAcquise.GENRES_D_ETAPE)[number]
+  | (typeof vortex.GENRES_D_ETAPE)[number]
   | (typeof combatEffects.GENRES_D_ETAPE)[number]
   | (typeof combatFlow.GENRES_D_ETAPE)[number]
   | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
@@ -179,6 +183,8 @@ export type GenreDEtape =
   | (typeof shipManeuver.GENRES_D_ETAPE)[number]
   | (typeof shipwreck.GENRES_D_ETAPE)[number]
   | (typeof siegerEnVille.GENRES_D_ETAPE)[number]
+  | (typeof chefs.GENRES_D_ETAPE)[number]
+  | (typeof accords.GENRES_D_ETAPE)[number]
   | (typeof sortDesCaptifs.GENRES_D_ETAPE)[number]
   | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]

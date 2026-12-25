@@ -6,7 +6,7 @@
  */
 import type { IconId } from '../data/schemas/icons';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, type TerreurSubie } from './types';
-import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
+import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { extendedTestStep } from './tests';
@@ -40,7 +40,11 @@ import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './t
 import { elanDe } from './elan';
 import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
-import { traitsPortes, varierLaReserve } from './talentEffects';
+import {
+  effectiveTalents,
+  varierLaReserve,
+  traitsPortes,
+} from './talentEffects';
 import { opsDuPorteur, passiveMods } from './trauma';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
@@ -217,6 +221,9 @@ export function agressifEnvers(
     || !!source.attackedThisRound?.includes(cible.id);
 }
 
+const porteLeTalent = (c: Combatant, ref: RefDesignee, cat: Catalogue): boolean =>
+  effectiveTalents(c, cat).some((x) => refCouvre(ref, { id: x.talentId, spec: x.spec }));
+
 /** Source de Peur/Terreur que la source `s` représente pour `self` — TROIS portes distinctes : la Taille
  *  (LDB 85 l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, Trait « Peur (Indice) »
  *  LDB 85 l.264-266 : « engendre de la Peur surnaturelle chez les autres créatures »), et le Trait psy CIBLÉ de
@@ -234,7 +241,7 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     if (size) cands.push(size);
     const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
     if (inspire.causesTerreur) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
-    const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))) // ZI 13 l.933
+    const peur = Math.max(inspire.causesPeur ?? 0, agressif ? talentFearIndice(foe, cat) : 0, ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && (!op.creatures || estUneDesCreatures(self.creatureId, op.creatures, cat)) && !(op.saufTalent && porteLeTalent(self, op.saufTalent, cat)) ? op.indice : 0))) // ZI 13 l.933 ; VDM 11 l.275
       + (foe.traits ?? []).reduce((n, t) => (t.sAjoute && entreeDe('traits', t.id, cat)?.capabilities?.psychType === PSY.peur ? n + (t.value ?? 0) : n), 0); // DPG 34 l.33
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }

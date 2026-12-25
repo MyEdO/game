@@ -683,6 +683,8 @@ Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) 
 
 > « They are counted as Lore Spells in all ways, meaning they get the Lore Attributes of Lore Spells » — `CRB 070 l.397`
 
+Ces objets se lient au Domaine d’un Collège et ne servent que lui, sans malus pour un autre (`CRB 099 l.9-11`).
+
 > « Robes provide a bonus that can be added to any Channelling Tests. Practical Robes confer a bonus of +1 SL, Standard Robes a bonus of +2 SL, and Elaborate Robes a bonus of +3 SL. » — `CRB 099 l.22`
 
 > « The creation of even the most common magical items is arduous, dangerous, and can be undertaken only by those versed in both craftsmanship and magical enchantment. As such, they are always rare and expensive items. The prices given here are those that might be paid by a buyer on the black market. Purchasing such items will be much more expensive, and treating these items as commodities will earn the ire of the wizards of the Colleges of Magic who make them. » — `CRB 099 l.5`

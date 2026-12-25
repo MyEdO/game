@@ -25,6 +25,7 @@ import {
   estLieeAuMaitre,
   possessionLabel,
   exemplairesDeLaPossession,
+  type Possession,
 } from '../engine/possession';
 import {
   apresLeReport,
@@ -46,6 +47,7 @@ import type {
 } from '../engine/types';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { distanceDeCombat, type CibleVisee } from './monde/lineOfSight';
+import type { Pt } from './monde/path';
 
 /**
  * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null` ; ce qu'elle dit au journal va dans `dits`. Elle compose dix
@@ -102,18 +104,18 @@ function objetsPresents(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): ObjetPrese
   const cat = catalogueDu(s);
   const groupe: CibleVisee = { pos: s.partyPos, footprint: 1 };
   const enJeu = (id: string): CibleVisee | undefined => inBattleId(battle, id);
-  const de = (objets: readonly ItemInstance[] | undefined, ou: CibleVisee | null, porteur?: string, chance?: number) =>
+  const de = (objets: readonly ItemInstance[] | undefined, ou: CibleVisee | null, porteur?: () => string, chance?: number) =>
     (objets ?? []).map((objet) => ({ objet, ou, ...(porteur === undefined ? {} : { porteur }), ...(chance === undefined ? {} : { chance }) }));
   const combattants = battle?.combatants ?? [];
   const auSol = Object.values(objetsAuSol).flat();
   return [
-    ...combattants.flatMap((c) => [...de(c.items, c, nomDe(c), c.fortune), ...de(c.postes?.map((p) => p.item), c, nomDe(c))]),
-    ...combattants.flatMap((c) => de(c.mannedPoste && [c.mannedPoste.item], c, nomDe(c), c.fortune)),
-    ...herosPlaces(s).flatMap((h) => de(h.items, battle ? enJeu(h.id) ?? null : party.includes(h) ? groupe : null, nomDe(h), h.fortune)),
+    ...combattants.flatMap((c) => [...de(c.items, c, () => nomDe(c), c.fortune), ...de(c.postes?.map((p) => p.item), c, () => nomDe(c))]),
+    ...combattants.flatMap((c) => de(c.mannedPoste && [c.mannedPoste.item], c, () => nomDe(c), c.fortune)),
+    ...herosPlaces(s).flatMap((h) => de(h.items, battle ? enJeu(h.id) ?? null : party.includes(h) ? groupe : null, () => nomDe(h), h.fortune)),
     ...s.possessions.flatMap((p) => {
       const proprietaire = enJeu(p.ownerId);
       const suit = possessionLaOuEstLeGroupe(s, p) || (!p.destroyed && !!proprietaire && p.location.kind === 'avec-son-proprietaire');
-      return de(exemplairesDeLaPossession(p), enJeu(p.uid) ?? (suit ? proprietaire ?? groupe : null), possessionLabel(p, cat));
+      return de(exemplairesDeLaPossession(p), enJeu(p.uid) ?? (suit ? proprietaire ?? groupe : null), () => possessionLabel(p, cat));
     }),
     ...objetsPoses(scene, objetsAuSol, cat).filter(({ objet }) => auSol.includes(objet)).map(({ objet, pos }) => ({ objet, ou: { pos, footprint: 1 } })),
     ...de(auSol, null),
@@ -165,10 +167,10 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     const projetes = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
     return projetes.length ? projetes : undefined;
   };
-  const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
+  const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => (!voulus && !c.passifsProjetes) || JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
   let change = false;
   if (battle) {
-    const auras = aurasDuCombat(scene, battle.combatants, possessions, poses, cat);
+    const auras = aurasDuCombat(scene, battle.combatants, possessions, poses, battle.zones, cat);
     const desPassages = passifsDesPassages(scene, battle.combatants, cat);
     for (const c of battle.combatants) {
       const voulus = voulusPour(c, auras, desPassages);
@@ -182,22 +184,25 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   const duPersonnel = passifsDuPersonnel(s);
   const memeProjection = (a: ReadonlyMap<string, PassiveMod[]>, b: ReadonlyMap<string, PassiveMod[]>): boolean => JSON.stringify([...a]) === JSON.stringify([...b]);
   const memeAide = memeProjection(duPersonnel, passifsDuPersonnel(prev)) && memeProjection(desAvantages, passifsDesAvantages(prev));
-  // MyEdO/game#7689
-  const partySeule = memeAide && !s.vessel && ENTREES_DES_PASSIFS.every((k) => k === 'party' || s[k] === prev[k]);
-  const libres = new Map((partySeule ? s.party : herosPlaces(s)).filter((h) => !enFile.has(h.id)).map((h) => [h.id, h]));
-  const groupe = new Set(enCombat ? [] : s.party.map((h) => h.id));
-  const caseDuGroupe = (id: string) => (groupe.has(id) ? partyPos : undefined);
-  const betes = possessions.flatMap((p) =>
-    (libres.has(p.ownerId) && !enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat)
-      ? [{ ...tablesPosees().projeterLaBeteHorsRencontre(p, cat), pos: caseDuGroupe(p.ownerId) }] : []));
-  const horsRencontre = aurasDuCombat(scene, [...[...libres.values()].map((c) => ({ ...c, pos: caseDuGroupe(c.id) })), ...betes], possessions, poses, cat);
-  // Sans aura du groupe, sans navire et à même aide des Entreprises, l'écriture d'un héros ou d'une compagnie ne touche que les passifs de ceux qu'elle remplace.
-  const chacunPourSoi = !horsRencontre.size && ![...libres.values()].some((h) => h.passifsProjetes) && memeAide;
+  const libres = new Set(herosPlaces(s).filter((h) => !enFile.has(h.id)).map((h) => h.id));
+  /** Les bêtes liées de `possedees` qui sont avec leur maître, un héros de `maitres`, à la case `pos`. */
+  const betesDe = (possedees: readonly Possession[], maitres: ReadonlySet<string>, pos: Pt | undefined): Combatant[] => possedees.flatMap((p) =>
+    (maitres.has(p.ownerId) && !enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat)
+      ? [{ ...tablesPosees().projeterLaBeteHorsRencontre(p, cat), pos }] : []));
+  const membres = enCombat ? [] : s.party;
+  const groupe = new Set(membres.map((h) => h.id));
+  const auGroupe = aurasDuCombat(scene, [...membres.map((c) => ({ ...c, pos: partyPos })), ...betesDe(possessions, groupe, partyPos)], possessions, poses, [], cat);
+  /** Loin du groupe, une aura n'unit qu'un maître et ses bêtes liées (`aurasDuCombat`) : un héros se projette sans les autres. */
+  const seul = (c: Combatant): ReturnType<typeof aurasDuCombat> => {
+    const siennes = possessions.filter((p) => p.ownerId === c.id);
+    return aurasDuCombat(null, [{ ...c, pos: undefined }, ...betesDe(siennes, new Set([c.id]), undefined)], siennes, [], [], cat);
+  };
+  // Sans navire et à même aide des Entreprises, l'écriture d'un héros ou d'une compagnie ne touche que les passifs du groupe ou de ceux qu'elle remplace.
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {
     if (!libres.has(c.id)) return c;
-    const voulus = voulusPour(c, horsRencontre, duPersonnel);
+    const voulus = voulusPour(c, groupe.has(c.id) ? auGroupe : seul(c), duPersonnel);
     return memes(c, voulus) ? c : { ...c, passifsProjetes: voulus };
-  }, !battle && !s.vessel && chacunPourSoi && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
+  }, !battle && !s.vessel && memeAide && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
   return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}) };
 }
 
@@ -312,7 +317,7 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null
 }
 
 /** Les entrées de la vision du groupe (`VisionInput`, `visionState.ts`). */
-const ENTREES_DE_LA_VISION = ['scene', 'battle', 'party', 'meneurChoisi', 'partyPos', 'gameTime', 'lightLevel'] as const satisfies readonly (keyof EtatDeJeu)[];
+const ENTREES_DE_LA_VISION = ['scene', 'battle', 'party', 'meneurChoisi', 'partyPos', 'gameTime', 'lightLevel', 'travelPlan', 'tourDeCampagne', 'compagnieDuGroupe'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /**
  * @contrat Méthodes

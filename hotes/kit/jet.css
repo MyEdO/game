@@ -213,13 +213,13 @@
   .scene-fixe:has(>#jet)>#fin{position:sticky;bottom:0;z-index:2;flex-direction:row-reverse;justify-content:center;gap:10px;padding:10px 16px;background:linear-gradient(transparent,rgba(13,8,6,.94) 10px)}
   .scene-fixe:has(>#jet)>#fin .bouton-rond{width:48px;height:48px}
   .scene-fixe:has(>#jet~#fin:not(.ferme)){padding-bottom:0}
-  .scene-fixe:has(>#jet){display:flex;flex-direction:column;align-self:stretch;padding-top:22px}
-  .scene-fixe:has(>#jet)>*{flex:none}
+  .scene-fixe:has(>#jet){display:flex;flex-direction:column;align-self:stretch;padding-top:22px;--tenue:none}
+  :where(.scene-fixe)>*{flex:var(--tenue,0 1 auto)}
   :is(.scene-fixe,.epreuve-du-groupe)>#jet{margin:0 8px 12px;order:-1}
   .epreuve-du-groupe>#jet{width:auto !important;height:auto !important}
   .epreuve-du-groupe{justify-self:stretch;margin-bottom:12px}
   .scene-fixe:has(>#jet)>.avis-de-la-scene{order:-2}
-  .scene-fixe:has(>#jet)>:is(#titre,.banniere,:has(>:is(#titre,.banniere))){order:-3}
+  .scene-fixe:has(>#jet)>:is(#titre,.banniere,.place-cadre:has(>#titre),.issue-du-combat){order:-3}
   :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:20px 10px 0}
   :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>*{grid-column:1 / -1}
   :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond:has(>[data-place="fenetre/droite"])>[data-place="fenetre/gauche"]{grid-column:1}

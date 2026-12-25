@@ -452,21 +452,17 @@ function lireUnion(noeud: object, cat: Catalogue): UnionDuNoeud | undefined {
   return nommees.length === variantes.length ? { noeud: n, discriminant, variantes: nommees } : undefined;
 }
 
-/** La seule variante de l'union `u` qui déclare chaque clé de l'objet `valeur` ; `undefined` sans elle, ou à plusieurs. */
-function varianteDesCles(u: UnionDuNoeud, valeur: unknown): VarianteDuNoeud | undefined {
-  if (!estObjet(valeur)) return undefined;
-  const cles = Object.keys(valeur);
-  const admises = u.variantes.filter((v) => { const declarees = champsDeclares(v.noeud)?.map(([cle]) => cle); return declarees && cles.every((c) => declarees.includes(c)); });
-  return admises.length === 1 ? admises[0] : undefined;
-}
-
 /** La variante de l'union `u` où se lit la valeur `valeur` : celle de son discriminant (absent : la variante de clé
  *  vide), que sa co-descente ouvre (`ouverts`) ; d'une union sans discriminant, la première, dans l'ordre du parse,
- *  dont la valeur a la forme (`aLaFormeDe`), ou, d'une saisie inachevée, celle de ses clés (`varianteDesCles`) ;
- *  `undefined` sans elle. */
+ *  dont la valeur a la forme (`aLaFormeDe`), sinon la seule que dessinent ses clés (`formeDeLaValeur`) ; `undefined` sans elle. */
 export function varianteCourante(u: UnionDuNoeud, valeur: unknown): VarianteDuNoeud | undefined {
   if (valeur === null || valeur === undefined) return undefined;
-  if (u.discriminant === '') return u.variantes.find((v) => aLaFormeDe(v.noeud, valeur)) ?? varianteDesCles(u, valeur);
+  if (u.discriminant === '') {
+    const formee = u.variantes.find((v) => aLaFormeDe(v.noeud, valeur));
+    if (formee) return formee;
+    const dessinees = u.variantes.filter((v) => formeDeLaValeur(v.noeud, valeur) !== undefined);
+    return dessinees.length === 1 ? dessinees[0] : undefined;
+  }
   if (typeof valeur !== 'object') return undefined;
   const lu = (valeur as Record<string, unknown>)[u.discriminant] ?? '';
   const ouvertes = ouverts([u.noeud], valeur);

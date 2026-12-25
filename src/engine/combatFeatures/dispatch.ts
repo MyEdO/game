@@ -16,7 +16,8 @@ import type {
 import { isShieldItem } from '../items';
 import { contexteTenu } from '../tests';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { COVER_ORDER } from '../cover';
 import { canStrikeFirst, coupsRestants, hasQuality, qualityIndice, resolveQualities } from '../qualities/dispatch';
@@ -427,9 +428,17 @@ export function frenesieMaitrisee(c: Combatant, cat: Catalogue = catalogueDuProc
   return featuresOf(c, cat).some(({ def }) => def.frenesieMaitrisee);
 }
 
+/** Les États dont une capacité du catalogue ignore des pions (`pionsIgnores`). */
+const etatsAuxPionsIgnores = memoParIdentite((cat: Catalogue): ReadonlySet<string> => new Set(
+  [...collectionDuCatalogue('talents', cat), ...collectionDuCatalogue('psychologies', cat)]
+    .flatMap(({ combat }): CombatFeature[] => (combat ? [combat, ...('parPrise' in combat ? combat.parPrise ?? [] : [])] : []))
+    .flatMap((def) => (def.pionsIgnores ?? []).map((p) => p.etat.id)),
+));
+
 /** Les pions de l'État `etat` dont `c` ignore les pénalités, ou les effets de fin de Round (`pionsIgnores`).
  *  LDB 10 « Endurci » ; DPG 21 l.187 */
 export function pionsIgnores(c: Combatant, etat: string, de: NonNullable<CombatFeature['pionsIgnores']>[number]['de'], cat: Catalogue): number {
+  if (!etatsAuxPionsIgnores(cat).has(etat)) return 0;
   return featuresOf(c, cat).reduce((total, { def, ctx }) => (def.pionsIgnores ?? []).reduce((n, p) => (
     p.etat.id === etat && p.de === de ? n + (p.base ?? 0) + ctx.level : n
   ), total), 0);

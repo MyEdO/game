@@ -7,7 +7,7 @@ import { MINUTES_PER_DAY } from './clock';
 import type { Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
-import { slBonus } from './formule';
+import { slBonus, type DrsDuCtx } from './formule';
 import { dechirureFractureFicheId, traumaAvecConvalescence, type SequelleNeuve } from './trauma';
 import { bonus, effectiveChar } from './characteristics';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -36,10 +36,13 @@ import type { GenreDeDeuxJets } from './combatFeatures/types';
 import { tablesDeCiblesDe } from './corruption';
 import { deitySkills, priestCult } from './magic';
 import { tirerLeSort } from './lecture';
+import { ecrireLeGrimoire, type ChampDuGrimoire } from './grimoire';
+import { itemCapability } from './capabilities';
 import { tablesDuTirage } from './traitOctroye';
 import { deDuFacteur, etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, tientLaJauge } from './jauges';
 import { qualiteRefusee, qualiteSuperflue } from './qualities/dispatch';
 import { groupesDe, groupMatch } from './groups';
+import { DIR8_ORDER } from '../geometry/dir8';
 import { MAINS } from './types';
 import { exposureFailureRank } from './exposure';
 import { deDExposition } from './passifsDePrivation';
@@ -248,20 +251,22 @@ export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'att
  *  - `zone` : posée par le crochet `onZone` (`crochetDeZone`) à sa durée, ou par le sort qui la porte (`placeSpellZone`) ;
  *  - `grantFreeAttack` : jouée par `resolveFreeAttacks` (effet déclenché) ou par le plafond des attaques d'Arme gratuites
  *    (passif) ;
- *  - `interruptFocus`, `breakBlade`, `desarconner`, `tenirEnSelle`, `ralentirLaCharge`, `quitterLaRencontre` : marqueurs des Flows que le combat construit (`runCombatFlow`), jamais d'auteur. */
+ *  - `breakBlade`, `tenirEnSelle`, `ralentirLaCharge`, `quitterLaRencontre` : marqueurs des Flows que le combat construit (`runCombatFlow`), jamais d'auteur. */
 export const estNomDOpDifferee = (op: string): boolean => op === 'delayed';
 export const estNomDeZone = (op: string): boolean => op === 'zone';
 export const estNomDAttaqueGratuite = (op: string): boolean => op === 'grantFreeAttack';
-const MARQUEURS_DE_COMBAT = ['interruptFocus', 'breakBlade', 'desarconner', 'tenirEnSelle', 'ralentirLaCharge', 'quitterLaRencontre'] as const satisfies readonly GameOp['op'][];
+const MARQUEURS_DE_COMBAT = ['breakBlade', 'tenirEnSelle', 'ralentirLaCharge', 'quitterLaRencontre'] as const satisfies readonly GameOp['op'][];
 export type NomDeMarqueurDeCombat = (typeof MARQUEURS_DE_COMBAT)[number];
 export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_COMBAT as readonly string[]).includes(op);
 /** Les ops jouées par un crochet du WALKER DE COMBAT (`applyLeafOps`, `ctxRepris`, `noyau/combatEffects.ts`) :
  *  - `summon` : `onInvocation` (`crochetsDInvocation`) ;
  *  - `scheduleRespawn` : programmée par `onReconstitution` (`crochetsDInvocation`) ;
+ *  - `interruptFocus` : `applyFocusInterruption`, sur la feuille que joue `runCombatFlow` ; VDM 02 l.326 ;
  *  - `incantationImparfaite` : `onImparfaite` (`crochetDImparfaite`) ;
  *  - `lierLaBete`, `desapprendreLeTrait` : `onBetePossedee` (`crochetDuLien`), sur la bête possédée qu'elles visent ;
- *  - `naitreLeFamilier` : le même, sur le créateur du familier. #5698 #7465 ; ADE II 04 l.162 */
-const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait'] as const satisfies readonly GameOp['op'][];
+ *  - `auCavalier`, `desarconner` : `onCavalier` (`crochetDuCavalier`), sur la monture ou le cavalier qu'elles visent ;
+ *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier. #5698 #7465 ; ADE II 04 l.162 */
+const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'auCavalier', 'desarconner'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
 /** `oups` : tirée par `onOups` (`crochetDeLOups`), sur le jet manqué de l'auteur. HEPG 30 l.17 */
@@ -339,12 +344,13 @@ interface ChampsDOp {
   removeShipPoste: 'poste';
   disarm: 'main';
   detruireLObjet: 'sauvegarde';
+  push: 'direction';
   echecDExposition: 'degats';
   objetPerdu: 'objet';
   scheduleRespawn: 'blessures';
   poserDesQualites: `cible${number}` | 'enMunitions.nombre';
   grantTrait: `cible${number}`;
-  giveTrapping: 'cible' | 'famille' | 'niveau' | 'sort';
+  giveTrapping: 'cible' | 'famille' | 'niveau' | 'sort' | ChampDuGrimoire;
   rollMutation: string;
   effetDurable: `cible${number}`;
   deitySkillMod: 'competence';
@@ -595,8 +601,8 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     return length > 1 ? [{ champ: 'poste' as const, spec: { n: 1, sides: length }, libelle: t('op.posteDeNavire.de') }] : [];
   },
   // AA 07 l.144 ; #7583
-  disarm: (_o, target, ctx): DeDeclare<ChampsDOp['disarm']>[] => {
-    if (ctx.armeVisee || mainDuBras(ctx.location) || armeDeLaMain(target, 'main') === armeDeLaMain(target, 'secondaire')) return [];
+  disarm: (o, target, ctx): DeDeclare<ChampsDOp['disarm']>[] => {
+    if (ctx.armeVisee || mainDuBras(o.loc ?? ctx.location) || armeDeLaMain(target, 'main') === armeDeLaMain(target, 'secondaire')) return [];
     return [{ champ: 'main', spec: { n: 1, sides: MAINS.length }, libelle: t('op.desarmement.deMain') }];
   },
   // LDB 60 l.30
@@ -604,6 +610,8 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const seuil = o.vise === 'armeVisee' && ctx.armeVisee && armeADetruire(o, ctx.armeVisee, catalogueDu(ctx)) ? solideSaveThreshold(ctx.armeVisee, catalogueDu(ctx)) : null;
     return seuil !== null && !sauvegardeImperdable(seuil) ? [{ champ: 'sauvegarde' as const, spec: { n: 1, sides: 10 }, libelle: t('op.objetDetruit.de', { n: seuil }) }] : [];
   },
+  // VDM 11 l.273
+  push: (o) => (o.direction === 'auHasard' ? [{ champ: 'direction', spec: { n: 1, sides: DIR8_ORDER.length }, libelle: t('op.poussee.deCap') }] : []),
   // LDB 18 l.330, l.334
   echecDExposition: (o, target): DeDeclare<ChampsDOp['echecDExposition']>[] => {
     const de = o.retire ? undefined : deDExposition(exposureFailureRank(target, o.volet));
@@ -634,13 +642,20 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     ];
   },
   grantTrait: (o, _target, ctx) => desDesCibles(tablesDuTirage(o), catalogueDu(ctx)),
-  // ADE II 04 l.402-416
+  // ADE II 04 l.402-416 ; VDM 12 l.645-653
   giveTrapping: (o, _target, ctx, _avant, rang) => {
     const cat = catalogueDu(ctx);
     if (o.cible) return [deDeLaCible('cible', o.cible.id, cat)];
-    const { sortTire } = o;
-    if (!sortTire) return [];
     const des: DeDeclare<ChampsDOp['giveTrapping']>[] = [];
+    const { sortTire } = o;
+    if (!sortTire) {
+      const fiche = o.objet && (ctx.resolveTrapping?.(o.objet.id) ?? entreeDe('trappings', o.objet.id, cat));
+      if (fiche) ecrireLeGrimoire({ capabilities: fiche.capabilities }, (champ, spec) => {
+        des.push({ champ, spec, libelle: t('op.grimoire.de') });
+        return ctx.des?.get(cleDeDe(rang, champ));
+      }, cat);
+      return des;
+    }
     tirerLeSort(sortTire, (champ, spec) => {
       des.push({ champ, spec, ...(champ === 'sort' ? { libelle: t('op.sortTire.de') } : habillageDeLaTable(sortTire.table.id, 0, cat)) });
       return ctx.des?.get(cleDeDe(rang, champ));
@@ -781,13 +796,14 @@ function visiterLesDes(o: GameOp, voir: (champ: string, spec: DiceSpec, poser: (
   }
 }
 
-/** Les dés des formules que l'op `o` résout. Une chute et les munitions d'une Qualité disent elles-mêmes les leurs
+/** Les dés des formules que l'op `o` résout, ceux d'une somme grossis au DR (`dicePerSL`). Une chute et les munitions d'une Qualité disent elles-mêmes les leurs
  *  (`DES_DUNE_OP`) ; les attaques subies se jouent hors d'elle. */
-function desDesFormules(o: GameOp): DeDeclare[] {
+function desDesFormules(o: GameOp, drs: DrsDuCtx = {}): DeDeclare[] {
   if (o.op === 'fall' || estOpDAttaquesSubies(o)) return [];
   const des: DeDeclare[] = [];
+  const enPlus = o.op === 'money' ? slBonus(drs, o.dicePerSL) : 0; // VDM 05 l.506
   visiterLesDes(o, (champ, spec) => {
-    if (o.op !== 'poserDesQualites' || champ !== 'enMunitions.nombre') des.push({ champ, spec, ...habillageDuDe(o.op, champ) });
+    if (o.op !== 'poserDesQualites' || champ !== 'enMunitions.nombre') des.push({ champ, spec: enPlus ? { ...spec, n: spec.n + enPlus } : spec, ...habillageDuDe(o.op, champ) });
   });
   return des;
 }
@@ -865,21 +881,23 @@ export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: Op
     return [...(autres.length ? [de] : []), ...demandesDeDes(ops, target, { ...situe, location: bras })];
   }
   return ops.flatMap((o, rang) => (estOpDuMonde(o) || ('onlyGroups' in o && !viseLeGroupe(o, target, catalogueDu(ctx))) ? []
-    : [...desDeclaresDe(o, target, ctx, ops.slice(0, rang), rang), ...desDesFormules(o)]
+    : [...desDeclaresDe(o, target, ctx, ops.slice(0, rang), rang), ...desDesFormules(o, ctx)]
       .map(({ champ, ...d }) => ({ cle: cleDeDe(rang, champ), ...d }))));
 }
 
 /** L'op `op` demande-t-elle un dé à la porte (`demandesDeDes`) ? Jugée sans cible ni contexte : un appelant choisit son
- *  chemin avant d'avoir de quoi l'annoncer. #1508 */
-export function opDemandeUnDe(op: GameOp): boolean {
+ *  chemin avant d'avoir de quoi l'annoncer ; sous `cat`, le grimoire que donne `giveTrapping` compte. #1508 ; VDM 12 l.645-653 */
+export function opDemandeUnDe(op: GameOp, cat?: Catalogue): boolean {
   switch (op.op) {
     case 'wounds': return op.localisationAuHasard !== undefined || op.apFrom === 'jambe' || desDesFormules(op).length > 0;
     case 'reduceDiseaseDays': return op.dice !== undefined;
     case 'objetPerdu': return op.tirage === 'auHasard';
+    case 'push': return op.direction === 'auHasard' || desDesFormules(op).length > 0;
     case 'deitySkillMod': return op.pick !== 'all';
     case 'effetDurable': return op.mutation !== undefined || desDesFormules(op).length > 0;
     case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || ('enMunitions' in op && enDes(op.enMunitions?.nombre)) || desDesFormules(op).length > 0;
-    case 'giveTrapping': return op.cible !== undefined || op.sortTire !== undefined || desDesFormules(op).length > 0;
+    case 'giveTrapping': return op.cible !== undefined || op.sortTire !== undefined
+      || (!!cat && !!op.objet && itemCapability({ capabilities: entreeDe('trappings', op.objet.id, cat)?.capabilities }, 'isGrimoire')) || desDesFormules(op).length > 0;
     default: return op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE || desDesFormules(op).length > 0;
   }
 }

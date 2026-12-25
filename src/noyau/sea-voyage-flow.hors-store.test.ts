@@ -511,7 +511,7 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
   it('un Dégât de coque en cours de traversée se lit IDENTIQUEMENT sur vessel (damageVesselHull)', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     set({ travelPlan: plan });
-    damageVesselHull(get, set, get().travelPlan!.vehicle!, 8, { label: 'Écueil' });
+    damageVesselHull(get, set, get().travelPlan!.vehicle!, 12, { label: 'Écueil' });
     expect(get().vessel!.wounds!.current).toBe(get().travelPlan!.vehicle!.wounds.current);
     expect(get().vessel!.wounds!.current).toBe(plan.vehicle!.wounds.max - 8);
     healVesselHull(get, set, get().travelPlan!.vehicle!, 3, { label: 'Calfatage' });
@@ -544,7 +544,7 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
   it('la journée close ne porte que le DELTA de coque ; après un soin, la coque vive suit et la chronique du jour clos garde son delta', () => {
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     const hull0 = get().travelPlan!.vehicle!.wounds.current;
-    damageVesselHull(get, set, get().travelPlan!.vehicle!, 10, { label: 'Écueil' });
+    damageVesselHull(get, set, get().travelPlan!.vehicle!, 14, { label: 'Écueil' });
     for (let i = 0; i < 30 && !get().pendingRest; i++) {
       if (!get().pendingCascade) break;
       stepCascade();
@@ -4124,7 +4124,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     expect(perte).toBeLessThan(0);
     expect(j).toEqual([{
       sorte: 'fait', nom: nomDe(coque), source: { libelle: findSeaHazard('iceberg')!.label },
-      fait: { genre: 'blessures', cible: get().vessel!.uid, camp: 'groupe', valeur: perte, mitigation: 'sans' },
+      fait: { genre: 'blessures', cible: get().vessel!.uid, camp: 'groupe', valeur: perte, mitigation: { be: 'deduit', pa: 'touches' } },
     }]);
     expect(get().vessel!.cargo).toEqual(cargo);
   });
@@ -4520,9 +4520,9 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     const plan = planWithSea();
     plan.vehicle!.wounds.current = plan.vehicle!.wounds.max;
     const before = plan.vehicle!.wounds.current;
-    apply('mer-survitesse', -5, false, { overspeedDamage: 1 }); // ligne M+5 : 1+X, X=5 → 6
-    expect(get().travelPlan!.vehicle!.wounds.current).toBe(before - 6);
-    expect(get().vessel!.wounds!.current).toBe(before - 6); // persisté (#296)
+    apply('mer-survitesse', -5, false, { overspeedDamage: 1 }); // ligne M+5 : 1+X, X=5 → 6, moins le BE 4 de la coque
+    expect(get().travelPlan!.vehicle!.wounds.current).toBe(before - 2);
+    expect(get().vessel!.wounds!.current).toBe(before - 2); // persisté (#296)
   });
 
   it('applier mer-survitesse : succès → aucun Dégât', () => {
@@ -5859,7 +5859,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   });
 
   it('une séquence `test` close sous la halte, en mer, ne bâtit aucune journée (nœud `choix` d’un Flow)', () => {
-    const choix = { kind: 'choix', invite: 'Payer', oui: { kind: 'effet', effet: { type: 'setFlag', flag: 'oui', value: true } }, non: EMPTY_FLOW } as never;
+    const choix = { kind: 'choix', invite: 'Payer', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'oui', value: true } } }, { id: 'non', label: 'Non' }] } as never;
     for (const cadence of CADENCES) {
       freshState();
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence })!;
@@ -5888,7 +5888,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   });
 
   it('une séquence `test` close pendant le combat naval, ennemis hors de combat : le combat se conclut, aucune journée bâtie', () => {
-    const choix = { kind: 'choix', invite: 'Payer', oui: { kind: 'effet', effet: { type: 'setFlag', flag: 'oui', value: true } }, non: EMPTY_FLOW } as never;
+    const choix = { kind: 'choix', invite: 'Payer', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'oui', value: true } } }, { id: 'non', label: 'Non' }] } as never;
     for (const cadence of CADENCES) {
       jourOuLaTableTire('puissant-monstre-marin', cadence);
       expect(get().battle, `prémisse (${cadence}) : le Puissant monstre marin ouvre le combat`).toBeTruthy();
@@ -6027,7 +6027,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   const quitteLaMer: FlowDeScene = { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'branche' } }, { kind: 'effet', effet: { type: 'transition', scene: { id: 'ilot' } } }] };
   const NOEUDS_QUI_QUITTENT: { noeud: string; reward: FlowDeScene }[] = [
     { noeud: 'test', reward: { kind: 'test', test: { characteristic: 'force' }, reussite: quitteLaMer, echec: quitteLaMer } },
-    { noeud: 'choix', reward: { kind: 'choix', invite: 'Prier encore', oui: quitteLaMer, non: quitteLaMer } },
+    { noeud: 'choix', reward: { kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: quitteLaMer }, { id: 'non', label: 'Non', flow: quitteLaMer }] } },
     { noeud: 'si', reward: { kind: 'si', condition: { kind: 'always' }, alors: quitteLaMer } },
   ];
   for (const cadence of CADENCES) for (const { noeud, reward } of NOEUDS_QUI_QUITTENT) it(`cadence ${cadence}, péril d’auteur dont le nœud \`${noeud}\` change de scène dans sa branche : comme la transition au premier niveau, le voyage s’interrompt, le péril restant tombe, le jour se dénoue une fois (#4115)`, () => {

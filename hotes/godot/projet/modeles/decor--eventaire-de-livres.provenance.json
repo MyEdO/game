@@ -1,0 +1,13 @@
+{
+  "model": "decor--eventaire-de-livres.glb",
+  "model_sha256": "436ed3ba92f1d677557be1be4ebb2422c94a51c45fb2de4bc28af89286da0cae",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

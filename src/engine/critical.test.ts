@@ -441,19 +441,19 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
       { op: 'disarm' },
       {
         op: 'maxWeaponHands', hands: 1,
-        durationRounds: { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } },
+        durationRounds: { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } }, membreInutilisable: 'main',
       },
     ]);
   });
 
   it('« Clef de bras » (bras 51-55, l.118) : lâche l’objet + bras inutilisable 1d10 Rounds', () => {
     const r = resolveCritique('aa', cible(), 'brasG', seq(53));
-    expect(r.ops).toEqual([{ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }, { op: 'disarm' }, { op: 'maxWeaponHands', hands: 1, durationRounds: { dice: { n: 1, sides: 10 } } }]);
+    expect(r.ops).toEqual([{ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }, { op: 'disarm' }, { op: 'maxWeaponHands', hands: 1, durationRounds: { dice: { n: 1, sides: 10 } }, membreInutilisable: 'bras' }]);
   });
 
   it('« Clavicule tordue » (corps 41-45, l.144) : lâche l’objet + bras inutilisable 1d10 Rounds', () => {
     const r = resolveCritique('aa', cible(), 'corps', seq(43));
-    expect(r.ops).toEqual([{ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }, { op: 'disarm' }, { op: 'maxWeaponHands', hands: 1, durationRounds: { dice: { n: 1, sides: 10 } } }]);
+    expect(r.ops).toEqual([{ op: 'wounds', amount: 2, ignoreTB: true, ignoreAP: true }, { op: 'disarm' }, { op: 'maxWeaponHands', hands: 1, durationRounds: { dice: { n: 1, sides: 10 } }, membreInutilisable: 'bras' }]);
   });
 
   it('« Cheville tordue » (jambe 21-25, l.166) : −10 Ag pendant 1d10 Rounds', () => {

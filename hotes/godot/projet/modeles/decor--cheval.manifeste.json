@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "cheval"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "robe",
+      "palette": "corps",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "crins",
+      "palette": "accent",
+      "matiere": "prop--crin"
+    }
+  ],
+  "glb": {
+    "sha256": "db1784bed203efcf2c2bf2092a1e9ab1af357e493866ec7b5cc95eab3b739200",
+    "octets": 24848
+  }
+}

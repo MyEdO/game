@@ -53,12 +53,13 @@ import {
 import { degatsDEnfoncement, mitigationDuCoup, woundsFromHit } from './woundsCalc';
 import { peutEtreEmpoigne } from './grapple';
 import { isInanimate, isObjet, isStructure, structureEnduranceMult, structureTaille, structureImmune, siegeMultiplier } from './structures';
+import { competencesTenues } from './competencesTenues';
 import { isVehicle } from './coque';
 import { skillBaseValue, sujetEmploye, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
-import { coeurDeLaPartie, entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { ConsequenceDeManiement } from '../data/schemas/trappings.types';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -108,7 +109,6 @@ import {
   effetActif,
   type EtatTestCtx,
 } from './conditions';
-import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { armeSousLaConsequence, effectiveWeaponDamage, effectiveWeapon } from './weaponDamage';
 import { appliquerAtoutOptionnel } from './atoutsOptionnels';
 import {
@@ -126,11 +126,11 @@ import { groupMatch, groupesDe } from './groups';
 import { sansEsquive } from './jambes';
 import { effectivelyHostile } from './relations';
 import {
-  skillModParts,
   amputationCombatPenalty,
   passiveTestModParts,
   passivePartLine,
   passiveMods,
+  skillModParts,
 } from './trauma';
 import type { GameOp } from './ops';
 import type { CreatureAttack } from './creatureAttacks';
@@ -309,7 +309,7 @@ export function weaponSkillId(kind: 'melee' | 'distance'): 'corps-a-corps' | 'pr
  *  Groupe `couvertSansSpecialisation`, ses Augmentations et la conséquence du maniement qui l'ouvre ; `null` si aucune Spé
  *  du `skillId` de `kind` ne la couvre. CRB 115 l.260 */
 function matchGroupSpec(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', ctx: ContexteDuTest): { advances: number; spec: string | undefined; maniement?: ManiementRetenu } | null {
-  const matching = c.skills.filter((s) => s.id === weaponSkillId(kind));
+  const matching = competencesTenues(c).filter((s) => s.id === weaponSkillId(kind));
   for (const w of acceptableSpecs(c, weapon, ctx)) {
     const sk = matching.find((s) => s.spec === w.spec) ?? (couvertSansSpecialisation(w.spec, ctx.cat) ? matching.find((s) => s.spec === undefined) : undefined);
     if (sk) return { advances: sk.advances, spec: sk.spec, maniement: w.maniement };
@@ -353,7 +353,7 @@ function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon: Weapo
   };
   // Arme inhabituelle non maîtrisée : carac brute (ACE 12 l.17-21).
   if (weapon && weaponUnmastered(c, weapon)) return groupeExige(weapon) ? sansAugmentation(weapon) : { charKey, advances: 0 };
-  const matching = c.skills.filter((s) => s.id === skillId);
+  const matching = competencesTenues(c).filter((s) => s.id === skillId);
   if (!weapon || !groupeExige(weapon)) {
     if (matching.length === 0) return { charKey, advances: 0 };
     const meilleure = Math.max(0, ...matching.map((s) => s.advances));
@@ -414,7 +414,7 @@ export function combatValueModParts(c: Combatant, kind: 'melee' | 'distance', we
   const autreArme = (l: ModLine) => l.ref?.category === 'trappings' && l.ref.id !== weapon?.trappingId && c.weapons.some((w) => w.trappingId === l.ref!.id);
   return [
     ...skillModParts(c, { id: weaponSkillId(kind), ...(weapon?.subType ? { spec: weapon.subType } : {}) }, undefined, cat).filter((l) => !autreArme(l)),
-    ...passiveTestModParts(c, charKey, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
+    ...passiveTestModParts(c, charKey, {}, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
     ...activeCharTestModParts(c, charKey, { weaponHand: weapon?.hand }, cat),
   ];
 }
@@ -543,7 +543,7 @@ export function defenseValueModParts(c: Combatant, mode: DefenseMode, weapon: We
   if (mode === 'parade') return combatValueModParts(c, 'melee', weapon ?? defaultParryWeapon(c, cat), cat);
   return [
     ...skillModParts(c, { id: 'esquive' }, undefined, cat),
-    ...passiveTestModParts(c, 'agilite', cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
+    ...passiveTestModParts(c, 'agilite', {}, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
     ...activeCharTestModParts(c, 'agilite', { movement: true }, cat),
   ].filter((l) => l.value !== 0);
 }
@@ -949,7 +949,7 @@ export function defenseTargetMods(
   cat: Catalogue = catalogueDuProcessus(),
 ): ModificateursDuTest {
   const mods = defenseModifiers(defender, mode, defenseEnv, parryWeapon, cat, vsWeapon);
-  if (mode === 'parade' && avantageParInversion(cat)) verser(mods, ...inversionsALaParade(parryWeapon, vsWeapon, cat));
+  if (mode === 'parade' && getTestPolicy(cat).inversion === 'avantage') verser(mods, ...inversionsALaParade(parryWeapon, vsWeapon, cat));
   const rapide = mode === 'parade' ? rapideParryMod(vsWeapon, parryWeapon, cat) : 0;
   if (rapide) mods.mods.push({ label: 'Rapide', value: rapide, famille: 'jet', ref: RULE_REF.rapide });
   if (mode === 'parade' && vsWeapon && !defenseEnv?.sansAllonge && armePlusLongue(parryWeapon, vsWeapon)) verser(mods, ligneDeRegle('allonge-longueur-d-arme', 'parade-arme-plus-longue', undefined, cat));
@@ -959,9 +959,6 @@ export function defenseTargetMods(
 /** Les inversions que l'arme `parryWeapon` donne à sa parade, contre une attaque de mêlée. LSS 10 l.55 */
 export const inversionsALaParade = (parryWeapon: Weapon | undefined, vsWeapon: Weapon | undefined, cat: Catalogue): LigneDeSource[] =>
   (vsWeapon?.type === 'melee' ? inversionsDeLArme(parryWeapon, 'paradeDuDefenseur', { attaquant: undefined, cible: null }, cat) : []);
-
-/** Le cœur du catalogue inverse-t-il par l'Avantage, sans geste du joueur ? LDB 12 l.42 ; CRB 024 l.50-54 */
-export const avantageParInversion = (cat: Catalogue): boolean => POLITIQUES_DU_COEUR[coeurDeLaPartie(cat)].inversion === 'avantage';
 
 /** LDB 62 l.172 ; LDB 62 l.28, l.158 */
 export function weaponReachPenalty(attackerWeapon: Weapon, targetMelee: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
@@ -1100,7 +1097,7 @@ export function attackModifiers(
   // Le plus petit, mêlée ET tir (LDB 85 l.366). Une Nuée ignore TOUTES les règles de Taille (l.253).
   if (target && !attacker.swarm && !target.swarm && sizeGap(attacker.size, target.size, cat) < 0) verser(out, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
   out.mods.push(...lignesDAttaqueDeLObjet(weapon, { attaquant: attacker, cible: target }, cat));
-  if (avantageParInversion(cat)) verser(out, ...inversionsDeLArme(weapon, 'attaque', { attaquant: attacker, cible: target }, cat));
+  if (getTestPolicy(cat).inversion === 'avantage') verser(out, ...inversionsDeLArme(weapon, 'attaque', { attaquant: attacker, cible: target }, cat));
   // Arme d'équipe en sous-effectif re-recevant un Défaut déjà porté (MDG 12 l.460), baké sur l'arme tirée
   // par `crewedFireWeapon` (≠ le −1 DR d'Imprécise, qui reste sur la qualité).
   if (weapon.crewedTohitPenalty) out.mods.push({ label: 'Sous-effectif (Défaut redoublé)', value: weapon.crewedTohitPenalty, famille: 'jet', ref: { category: 'qualities', id: 'arme-d-equipe' } });
@@ -1835,7 +1832,7 @@ export function belowMinRangeBand(distanceTiles: number, rangeMeters: number, mi
 }
 
 /** L'arme arrose-t-elle en jet (capacité `jet`) ? EW 19 l.66 */
-export const enJet = (weapon: Weapon, cat: Catalogue): boolean => resolveQualities(weapon, cat).some((r) => r.caps?.jet);
+export const enJet = (weapon: Pick<Weapon, 'qualities'>, cat: Catalogue): boolean => resolveQualities(weapon, cat).some((r) => r.caps?.jet);
 
 /** Les Dégâts de l'arme de `attaquant` au jet `roll` gagné de `dr`. LDB 13 l.153 ; LDB 62 l.244, l.266 */
 export function degatsAuDR(attaquant: Combatant, arme: Weapon, roll: number, dr: number, cat: Catalogue): number {

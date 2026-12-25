@@ -126,7 +126,7 @@ describe('schéma des nœuds de cycle de maladie', () => {
     for (const [n, chemin, attendu] of [
       [{ reussite: branche }, 'reussite', 'ne serait jamais jouée'],
       [{ echec: { ...aLaTete, alors: symptome.onTick.test } }, 'echec', 'nœud interactif (« test »)'],
-      [{ echec: { kind: 'sequence', etapes: [{ kind: 'choix', invite: 'Fixture.', oui: branche }] } }, 'echec', 'nœud interactif (« choix »)'],
+      [{ echec: { kind: 'sequence', etapes: [{ kind: 'choix', invite: 'Fixture.', options: [{ id: 'oui', label: 'Oui', flow: branche }, { id: 'non', label: 'Non' }] }] } }, 'echec', 'nœud interactif (« choix »)'],
     ] as const) {
       const refus = fin(n);
       expect(refus.success).toBe(false);

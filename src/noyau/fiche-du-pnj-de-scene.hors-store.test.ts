@@ -277,6 +277,15 @@ describe('le PNJ qui sort d’un combat garde sa fiche', () => {
     expect(s().fichesDesPnj.map((g) => g.fiche.id), 'la brute, debout, garde la sienne').toEqual(['brute']);
   });
 
+  it('en fuite quand la rencontre s’achève, elle quitte la scène et le registre (VDM 11 l.267)', () => {
+    monte();
+    combat('enc-adverse');
+    frapper('brute', [{ op: 'effetDurable', effet: 'bete-en-fuite' }]);
+    fin();
+    expect(s().scene!.entities.map((e) => e.id)).toEqual(['start', 'soeur']);
+    expect(s().fichesDesPnj.map((g) => g.fiche.id)).toEqual(['soeur']);
+  });
+
   it('alliée à la première rencontre, adverse à la seconde : son camp suit la déclaration du membre', () => {
     monte();
     combat('enc-allie');

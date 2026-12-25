@@ -276,7 +276,67 @@
           "sum": "ebb50394ca20ba75"
         }
       ]
-    }
+    },
+    "maison": "MyEdO/game#7624 : l’espacement et le tarif prennent le milieu des bornes du livre (EDOC 10 l.30-32). Qui marche ou chevauche sans pouvoir payer contourne les postes à travers champs, plus lentement ; un véhicule ne le peut pas (EDOC 10 l.30). Les postes sont compris dans le billet d’un passage."
+  },
+  {
+    "id": "peage-fluvial",
+    "type": "reseau-routier",
+    "label": "Péage fluvial",
+    "kind": "peage",
+    "espacementKmMin": 30,
+    "espacementKmMax": 50,
+    "tarifBrassParMetre": 45,
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 24,
+      "note": "MSRC 06 l.44-48 — un péage tous les 30 à 50 km."
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ecluses-et-peages",
+          "secOcc": 1,
+          "b0": 2,
+          "finSec": "les-peages",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "166fbdc1193cd42a"
+        }
+      ]
+    },
+    "maison": "MyEdO/game#7624 : 45 sous de cuivre par mètre de coque, entre les bornes du livre : d’une poignée de pistoles à une couronne pour une petite barge, jusqu’à 6 ou 7 couronnes pour les plus grands bateaux (MSRC 06 l.48)."
+  },
+  {
+    "id": "droit-d-entree",
+    "type": "reseau-routier",
+    "label": "Droit d’entrée",
+    "kind": "peage",
+    "tarifBrassMin": 1,
+    "tarifBrassMax": 4,
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 16,
+      "note": "EDOC 05 l.240 — droits d’entrée des non-résidents."
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "impots-et-recettes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "1a7aeb599ae86f9e"
+        }
+      ]
+    },
+    "maison": "MyEdO/game#7624 : le livre ne dit pas le tarif : celui du poste de péage (EDOC 10 l.32), par jambe. Qui n’a pas de quoi le payer y laisse ce qu’il a. Les compagnies de la faction qui tient la ville n’en doivent rien : elles y résident (EDOC 05 l.240)."
   },
   {
     "id": "patrouille-routiere",

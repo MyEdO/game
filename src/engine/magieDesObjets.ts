@@ -9,7 +9,8 @@ import type { EntreeDuJournal } from './journal';
 import { refKey } from './careerSlots';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dawnMinute, dayIndex } from './clock';
 import { evalCondition, type Condition, type MagieEnLecture } from './flowCore';
 import { castBlockedBy, priestCult } from './magic';
@@ -89,14 +90,18 @@ export function synchroniserLaMagieDesObjets(c: Combatant, ou: CirconstancesDeLa
   return change;
 }
 
-/** Un objet présent devant les Règles de l'Orgueil et de la Jalousie : où il est, le nom de qui le porte, et la Chance de qui
+/** Un objet présent devant les Règles de l'Orgueil et de la Jalousie : où il est, le nom de qui le porte, lu quand une rune s'endort, et la Chance de qui
  *  s'en sert. Deux exemplaires d'un même `uid` (un combattant et sa copie) sont le même objet, là où est le premier, à la
  *  première Chance dite. */
-export interface ObjetPresent<L> { objet: ItemInstance; ou: L; porteur?: string; chance?: number }
+export interface ObjetPresent<L> { objet: ItemInstance; ou: L; porteur?: () => string; chance?: number }
 
 /** Le rang d'une rune ou d'un objet : sa minute de gravure, avant tout autre sans elle, puis l'ordre des identifiants. */
 type Rang = { le: number; uid: string };
 const parAnciennete = (a: Rang, b: Rang): number => (a.le === b.le ? (a.uid < b.uid ? -1 : 1) : a.le - b.le);
+
+/** Les Qualités du catalogue qui sont des runes, par id. */
+const runesDuCatalogue = memoParIdentite((cat: Catalogue): ReadonlyMap<string, NonNullable<Qualite['data']['rune']>> =>
+  new Map(collectionDuCatalogue('qualities', cat).flatMap(({ id, rune }) => (rune ? [[id, rune]] : []))));
 
 /** Juge les runes des objets `presents`, à `ecartMeters` l'un de l'autre, et écrit en place celles qui dorment. Orgueil : de deux
  *  objets voisins à la même combinaison de runes, seul le plus ancien agit, hors l'objet aux seules runes exemptes ; Jalousie,
@@ -106,12 +111,14 @@ const parAnciennete = (a: Rang, b: Rang): number => (a.le === b.le ? (a.uid < b.
  *  DPG 33 l.35-43, l.60 ; DPG 34 l.155 */
 export function jugerLesRunesVoisines<L>(presents: readonly ObjetPresent<L>[], reveillees: readonly RuneReveillee[], ecartMeters: (a: L, b: L) => number, cat: Catalogue): { touches: Set<ItemInstance>; dits: EntreeDuJournal[] } {
   const objets = new Map<string, ObjetPresent<L> & Rang & { exemplaires: ItemInstance[]; runes: { q: QualityInstance; i: number; data: NonNullable<Qualite['data']['rune']> }[] }>();
+  const desRunes = runesDuCatalogue(cat);
   for (const p of presents) {
+    if (!p.objet.qualities.some(({ id }) => desRunes.has(id))) continue;
     const vu = objets.get(p.objet.uid);
     if (vu) { vu.exemplaires.push(p.objet); vu.chance ??= p.chance; continue; }
     if (p.objet.destroyed) continue;
-    const runes = p.objet.qualities.flatMap((q, i) => { const data = entreeDe('qualities', q.id, cat)?.rune; return data ? [{ q, i, data }] : []; });
-    if (runes.length) objets.set(p.objet.uid, { ...p, uid: p.objet.uid, exemplaires: [p.objet], runes, le: Math.max(...runes.map(({ q }) => q.rune?.le ?? -Infinity)) });
+    const runes = p.objet.qualities.flatMap((q, i) => { const data = desRunes.get(q.id); return data ? [{ q, i, data }] : []; });
+    objets.set(p.objet.uid, { ...p, uid: p.objet.uid, exemplaires: [p.objet], runes, le: Math.max(...runes.map(({ q }) => q.rune?.le ?? -Infinity)) });
   }
   const touches = new Set<ItemInstance>();
   const dits: EntreeDuJournal[] = [];
@@ -126,7 +133,7 @@ export function jugerLesRunesVoisines<L>(presents: readonly ObjetPresent<L>[], r
     for (const c of candidats.sort(parAnciennete)) {
       const aines = veillent.get(c.cle) ?? [];
       const aine = aines.find((a) => ecartMeters(a.objet.ou, c.objet.ou) <= voisinageMeters);
-      if (aine) dorment.set(c, { motif, objet: itemLabel(aine.objet.objet, cat), ...(aine.objet.porteur === undefined ? {} : { porteur: aine.objet.porteur }) });
+      if (aine) dorment.set(c, { motif, objet: itemLabel(aine.objet.objet, cat), ...(aine.objet.porteur === undefined ? {} : { porteur: aine.objet.porteur() }) });
       else if (c.agit) veillent.set(c.cle, [...aines, c]);
     }
     return dorment;
@@ -138,7 +145,7 @@ export function jugerLesRunesVoisines<L>(presents: readonly ObjetPresent<L>[], r
   for (const o of parUid) {
     const voulus = (it: ItemInstance): (SommeilDeRune | undefined)[] => {
       const siens = it === o.objet ? caprices.get(o)! : capricesDe(it, o.chance ?? 0, reveillees, cat);
-      return it.qualities.map(({ id }, i) => (entreeDe('qualities', id, cat)?.rune ? inertes.get(o) ?? jalouses.get(`${o.uid}|${id}`) ?? siens[i] : undefined));
+      return it.qualities.map(({ id }, i) => (desRunes.has(id) ? inertes.get(o) ?? jalouses.get(`${o.uid}|${id}`) ?? siens[i] : undefined));
     };
     const avant = o.runes.find(({ q }) => q.rune?.dort)?.q.rune?.dort;
     const apres = voulus(o.objet).find((s) => s);

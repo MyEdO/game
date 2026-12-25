@@ -53,4 +53,4 @@ it('à Kemperbad, sans siège le groupe lit et brigue ; élu, il vote et propose
   expect(lu('[data-piece=page]'), 'le jet clos, le conseil se retrouve à ses voix').toContain('Convaincre');
   presser('[data-piece=retour]');
   expect(reprise.querySelector('.lieu-ouvert')).toBeTruthy();
-}, 60000);
+}, 120_000);

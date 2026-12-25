@@ -23,7 +23,7 @@ import { transitionDuJeu } from './transitionDuJeu';
 import { journaliser } from './combatLog';
 import type { EntreeDuJournal } from '../engine/journal';
 import { stabiliserLesPlaiesDuPatient } from './acteDeSoin';
-import { nouveauxDossiersDeDestinee, ouvrirLesInstructionsDeDestinee } from './instructionDeDestinee';
+import { ENTREES_DES_DOSSIERS, nouveauxDossiersDeDestinee, ouvrirLesInstructionsDeDestinee } from './instructionDeDestinee';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { planifierLeTickAuto } from './combatAuto';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
@@ -81,9 +81,9 @@ export function ouvrirLeProprietaire(
     if (!s.medic || s.net.mode === 'invite') return s;
     return { ...s, ...patchAvecIdsNeufs(s, (idNeuf) => stabiliserLesPlaiesDuPatient(s, idNeuf)) };
   };
-  const preparerLaPublication = (s: JeuDuNoyau) => {
+  const preparerLaPublication = (prev: JeuDuNoyau, s: JeuDuNoyau) => {
     const stabilise = stabiliserAvantPublication(s);
-    const dossiers = nouveauxDossiersDeDestinee(stabilise);
+    const dossiers = ENTREES_DES_DOSSIERS.every((k) => stabilise[k] === prev[k]) ? {} : nouveauxDossiersDeDestinee(stabilise);
     const etat = Object.keys(dossiers).length
       ? { ...stabilise, dossiersDeDestinee: { ...stabilise.dossiersDeDestinee, ...dossiers } }
       : stabilise;
@@ -98,7 +98,7 @@ export function ouvrirLeProprietaire(
     // Le patch de l'updater se fusionne sur l'état courant, lu après lui (zustand).
     const prev = etat;
     if (Object.is(patch, prev)) return;
-    const publication = preparerLaPublication({ ...prev, ...patch });
+    const publication = preparerLaPublication(prev, { ...prev, ...patch });
     etat = publication.etat;
     ouvrirLesInstructionsDeDestinee(etat, poserAvantPublication, publication.dossiers);
     if (etat.catalogue !== prev.catalogue && jeuBranche() === branchement) signalerLesRegles(etat.catalogue.composition.regles);

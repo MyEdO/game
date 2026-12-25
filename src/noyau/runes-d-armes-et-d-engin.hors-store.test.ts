@@ -14,7 +14,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Ba
 import { poserBattleRng } from './battleRng';
 import { bus, EVT, type ChargeDAttaque } from './bus';
 import { draineCascade } from './cascade.testkit';
-import { applyAttackResult, castCommitZone, finalizeBattle, openAttackCascade, previewAttack, previewCast } from './combatFlow';
+import { buildAiInput, applyAttackResult, castCommitZone, finalizeBattle, openAttackCascade, previewAttack, previewCast } from './combatFlow';
 import { armesDuCombattant } from './equipementDessine';
 import type { BattleState } from './etat';
 import { fenetreDAttaque } from './fenetreDAttaque';
@@ -139,6 +139,14 @@ describe('Fureur (DPG 34 l.45 ; LDB 10 l.765-773)', () => {
     banc.getState().frapperDeLaSecondeArme('e2');
     const seconde = banc.getState().pendingAttack!.result!;
     expect(premiere.attackerDetail!.target - seconde.attackerDetail!.target).toBe(20);
+  });
+  it('l’IA pèse la seconde frappe de l’arme seule, et sans la rune ne la pèse pas', () => {
+    const paire = (runes: string[]) => {
+      const banc = duel([grave('epee', runes)]);
+      return buildAiInput(enJeu(banc, 'h'), banc.getState).paireDesDeuxArmes;
+    };
+    expect(paire([FUREUR])).toMatchObject({ principale: { uid: 'epee' }, secondaire: { uid: 'epee' } });
+    expect(paire([])).toBeUndefined();
   });
   it('sans la rune, une arme seule n’offre pas les deux frappes', () => {
     const banc = duel([grave('epee')], { talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] });

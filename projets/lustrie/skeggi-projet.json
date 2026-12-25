@@ -82,6 +82,24 @@
       }
      ]
     }
+   },
+   {
+    "id": "commande-du-cast-away",
+    "label": "La commande du Cast Away",
+    "maison": "Une commande de vingt charges par mois : valeur d’adaptation MyEdO/game#7625",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "attendue",
+       "label": "Attendue"
+      },
+      {
+       "id": "confiee",
+       "label": "Confiée"
+      }
+     ]
+    }
    }
   ],
   "ambitions": [
@@ -1672,8 +1690,8 @@
      "id": "heroStart-0",
      "kind": "heroStart",
      "pos": {
-      "x": 20,
-      "y": 15
+      "x": 19,
+      "y": 11
      }
     }
    ],
@@ -39396,6 +39414,1569 @@
      ]
     }
    ]
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-camp-des-skinks",
+   "label": "Le camp des Skinks",
+   "dimensions": {
+    "w": 28,
+    "h": 22
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "cabane-sur-pilotis-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cabane-sur-pilotis"
+     },
+     "pos": {
+      "x": 6,
+      "y": 8
+     }
+    },
+    {
+     "id": "cabane-sur-pilotis-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cabane-sur-pilotis"
+     },
+     "pos": {
+      "x": 9,
+      "y": 5
+     }
+    },
+    {
+     "id": "cabane-sur-pilotis-3",
+     "kind": "prop",
+     "decor": {
+      "id": "cabane-sur-pilotis"
+     },
+     "pos": {
+      "x": 15,
+      "y": 4
+     }
+    },
+    {
+     "id": "cabane-sur-pilotis-4",
+     "kind": "prop",
+     "decor": {
+      "id": "cabane-sur-pilotis"
+     },
+     "pos": {
+      "x": 21,
+      "y": 6
+     }
+    },
+    {
+     "id": "cabane-sur-pilotis-5",
+     "kind": "prop",
+     "decor": {
+      "id": "cabane-sur-pilotis"
+     },
+     "pos": {
+      "x": 23,
+      "y": 10
+     }
+    },
+    {
+     "id": "cabane-sur-pilotis-6",
+     "kind": "prop",
+     "decor": {
+      "id": "cabane-sur-pilotis"
+     },
+     "pos": {
+      "x": 7,
+      "y": 15
+     }
+    },
+    {
+     "id": "cabane-sur-pilotis-7",
+     "kind": "prop",
+     "decor": {
+      "id": "cabane-sur-pilotis"
+     },
+     "pos": {
+      "x": 20,
+      "y": 15
+     }
+    },
+    {
+     "id": "sechoir-a-poisson-1",
+     "kind": "prop",
+     "decor": {
+      "id": "sechoir-a-poisson"
+     },
+     "pos": {
+      "x": 18,
+      "y": 17
+     }
+    },
+    {
+     "id": "sechoir-a-poisson-2",
+     "kind": "prop",
+     "decor": {
+      "id": "sechoir-a-poisson"
+     },
+     "pos": {
+      "x": 12,
+      "y": 17
+     }
+    },
+    {
+     "id": "pieu-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pieu"
+     },
+     "pos": {
+      "x": 10,
+      "y": 8
+     }
+    },
+    {
+     "id": "pieu-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pieu"
+     },
+     "pos": {
+      "x": 19,
+      "y": 9
+     }
+    },
+    {
+     "id": "cloture-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 5,
+      "y": 11
+     }
+    },
+    {
+     "id": "cloture-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 5,
+      "y": 12
+     }
+    },
+    {
+     "id": "cloture-3",
+     "kind": "prop",
+     "decor": {
+      "id": "cloture"
+     },
+     "pos": {
+      "x": 5,
+      "y": 13
+     }
+    },
+    {
+     "id": "pirogue-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pirogue"
+     },
+     "pos": {
+      "x": 17,
+      "y": 14
+     }
+    },
+    {
+     "id": "stele-glyphee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "stele-glyphee"
+     },
+     "pos": {
+      "x": 14,
+      "y": 7
+     }
+    },
+    {
+     "id": "pilier-glyphe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 12,
+      "y": 7
+     }
+    },
+    {
+     "id": "pilier-glyphe-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 16,
+      "y": 7
+     }
+    },
+    {
+     "id": "feu-camp-1",
+     "kind": "prop",
+     "decor": {
+      "id": "feu-camp"
+     },
+     "pos": {
+      "x": 8,
+      "y": 11
+     }
+    },
+    {
+     "id": "feu-camp-2",
+     "kind": "prop",
+     "decor": {
+      "id": "feu-camp"
+     },
+     "pos": {
+      "x": 20,
+      "y": 12
+     }
+    },
+    {
+     "id": "marmite-1",
+     "kind": "prop",
+     "decor": {
+      "id": "marmite"
+     },
+     "pos": {
+      "x": 9,
+      "y": 12
+     }
+    },
+    {
+     "id": "ossements-1",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 6,
+      "y": 12
+     }
+    },
+    {
+     "id": "ossements-2",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 11,
+      "y": 15
+     }
+    },
+    {
+     "id": "nenuphars-1",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 13,
+      "y": 10
+     }
+    },
+    {
+     "id": "nenuphars-2",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 15,
+      "y": 12
+     }
+    },
+    {
+     "id": "nenuphars-3",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 16,
+      "y": 11
+     }
+    },
+    {
+     "id": "roseaux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 11,
+      "y": 10
+     }
+    },
+    {
+     "id": "roseaux-2",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 17,
+      "y": 12
+     }
+    },
+    {
+     "id": "roseaux-3",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 12,
+      "y": 13
+     }
+    },
+    {
+     "id": "fromager-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 3,
+      "y": 4
+     }
+    },
+    {
+     "id": "fromager-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 24,
+      "y": 4
+     }
+    },
+    {
+     "id": "fromager-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 25,
+      "y": 16
+     }
+    },
+    {
+     "id": "fromager-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 4,
+      "y": 18
+     }
+    },
+    {
+     "id": "fromager-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 18,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougere-arborescente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougere-arborescente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 5,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougere-arborescente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 12,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougere-arborescente-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 21,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougere-arborescente-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 26,
+      "y": 7
+     }
+    },
+    {
+     "id": "fougere-arborescente-6",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 1,
+      "y": 9
+     }
+    },
+    {
+     "id": "fougere-arborescente-7",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 2,
+      "y": 15
+     }
+    },
+    {
+     "id": "fougere-arborescente-8",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 9,
+      "y": 19
+     }
+    },
+    {
+     "id": "fougere-arborescente-9",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 20,
+      "y": 19
+     }
+    },
+    {
+     "id": "fougere-arborescente-10",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 25,
+      "y": 19
+     }
+    },
+    {
+     "id": "bananier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 3,
+      "y": 7
+     }
+    },
+    {
+     "id": "bananier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 23,
+      "y": 5
+     }
+    },
+    {
+     "id": "bananier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 25,
+      "y": 14
+     }
+    },
+    {
+     "id": "bananier-4",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 6,
+      "y": 17
+     }
+    },
+    {
+     "id": "bananier-5",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 22,
+      "y": 17
+     }
+    },
+    {
+     "id": "bananier-6",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 11,
+      "y": 1
+     }
+    },
+    {
+     "id": "bananier-7",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 1,
+      "y": 13
+     }
+    },
+    {
+     "id": "palmier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 24,
+      "y": 13
+     }
+    },
+    {
+     "id": "palmier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 3,
+      "y": 16
+     }
+    },
+    {
+     "id": "palmier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 17,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 2,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 4,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 6,
+      "y": 4
+     }
+    },
+    {
+     "id": "fougeres-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 14,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougeres-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 20,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-6",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 25,
+      "y": 6
+     }
+    },
+    {
+     "id": "fougeres-7",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 26,
+      "y": 10
+     }
+    },
+    {
+     "id": "fougeres-8",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 26,
+      "y": 15
+     }
+    },
+    {
+     "id": "fougeres-9",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 24,
+      "y": 17
+     }
+    },
+    {
+     "id": "fougeres-10",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 22,
+      "y": 19
+     }
+    },
+    {
+     "id": "fougeres-11",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 18,
+      "y": 19
+     }
+    },
+    {
+     "id": "fougeres-12",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 10,
+      "y": 20
+     }
+    },
+    {
+     "id": "fougeres-13",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 7,
+      "y": 19
+     }
+    },
+    {
+     "id": "fougeres-14",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 5,
+      "y": 20
+     }
+    },
+    {
+     "id": "fougeres-15",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 2,
+      "y": 17
+     }
+    },
+    {
+     "id": "fougeres-16",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 1,
+      "y": 11
+     }
+    },
+    {
+     "id": "fougeres-17",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 2,
+      "y": 6
+     }
+    },
+    {
+     "id": "fougeres-18",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 23,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougeres-19",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 16,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-20",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 1,
+      "y": 19
+     }
+    },
+    {
+     "id": "fougeres-21",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 27,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-22",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 19,
+      "y": 20
+     }
+    },
+    {
+     "id": "blocs-moussus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 2,
+      "y": 11
+     }
+    },
+    {
+     "id": "blocs-moussus-2",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 24,
+      "y": 8
+     }
+    },
+    {
+     "id": "blocs-moussus-3",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 11,
+      "y": 19
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 14,
+      "y": 17
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Des huttes simples autour du bassin où la cohorte est née, à une journée de Pahuax.",
+   "entryPoints": {
+    "adverse": {
+     "x": 14,
+     "y": 6
+    }
+   },
+   "zoneJouable": {
+    "x": 3,
+    "y": 3,
+    "w": 22,
+    "h": 16
+   },
+   "lisiere": {
+    "id": "jungle-de-lustrie"
+   }
   }
  ],
  "worldMap": {
@@ -39427,7 +41008,184 @@
        "faction": {
         "id": "maisonnee-du-negociant"
        }
-      }
+      },
+      "offres": [
+       {
+        "id": "ravitailler-le-cast-away",
+        "label": "Porter des marchandises au Cast Away",
+        "prix": {
+         "montant": {
+          "brass": 720
+         },
+         "payeur": "groupe"
+        },
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "marchandises"
+            },
+            "qty": 5,
+            "price": {
+             "gold": 0,
+             "silver": 0,
+             "brass": 72
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "marchandises"
+            },
+            "qty": 5,
+            "price": {
+             "gold": 0,
+             "silver": 0,
+             "brass": 72
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "marchandises"
+            },
+            "qty": 5,
+            "price": {
+             "gold": 0,
+             "silver": 0,
+             "brass": 72
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "giveTrapping",
+            "objet": {
+             "id": "marchandises"
+            },
+            "qty": 5,
+            "price": {
+             "gold": 0,
+             "silver": 0,
+             "brass": 72
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "poserEtat",
+            "etat": "commande-du-cast-away",
+            "valeur": "confiee"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 32,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "poserEtat",
+              "etat": "commande-du-cast-away",
+              "valeur": "attendue"
+             }
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setObjective",
+            "id": "ravitaillement-du-cast-away",
+            "titre": "Ravitailler le Cast Away",
+            "desc": "Porter vingt charges de marchandises au Cast Away, à une journée de marche de la Playa : la Maisonnée du négociant rend la caution de 3 couronnes d’or et en paie 2 de plus.",
+            "afterDays": 16,
+            "quand": {
+             "kind": "all",
+             "of": [
+              {
+               "kind": "hasItem",
+               "objet": {
+                "id": "marchandises"
+               },
+               "count": 20
+              },
+              {
+               "kind": "position",
+               "lieu": {
+                "lieu": {
+                 "id": "cast-away"
+                }
+               }
+              }
+             ]
+            },
+            "poseur": {
+             "faction": {
+              "id": "maisonnee-du-negociant"
+             }
+            },
+            "montantAuSolde": {
+             "brass": 1200
+            },
+            "auSolde": {
+             "kind": "sequence",
+             "etapes": [
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                 {
+                  "op": "payerEnObjets",
+                  "objet": {
+                   "id": "marchandises"
+                  },
+                  "count": 20
+                 }
+                ]
+               }
+              },
+              {
+               "kind": "effet",
+               "effet": {
+                "type": "sessionEnd"
+               }
+              }
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "when": {
+         "kind": "not",
+         "of": {
+          "kind": "etat",
+          "etat": "commande-du-cast-away",
+          "value": "confiee"
+         }
+        },
+        "refus": {
+         "texte": "La commande du mois est déjà confiée : le Cast Away n’attend rien d’autre."
+        },
+        "exclusif": true
+       }
+      ]
      }
     ],
     "presences": [
@@ -40674,6 +42432,45 @@
       "id": "sergent-du-guet"
      }
     }
+   },
+   {
+    "id": "camp-des-skinks",
+    "label": "Le camp des Skinks",
+    "pos": {
+     "x": 50.6,
+     "y": 25.4
+    },
+    "scene": {
+     "id": "skeggi-camp-des-skinks"
+    },
+    "motif": "lieu/hameau",
+    "tenant": {
+     "faction": {
+      "id": "reseau-skink-d-hexoatl"
+     }
+    },
+    "region": {
+     "id": "territoire-de-pahuax"
+    },
+    "prose": "The smallest settlements are little more than camps. These semi-permanent villages consist of one cohort living in simple huts close to their spawning pool. Led by a Skink chief, they maintain a loose affiliation with a temple-city and concern themselves chiefly with hunting and foraging. Skink camps provide scouts to monitor the jungle over a wide area. The braves hunt and tether great reptiles which they lead to the city as tribute. An example is Huank'haxa, a small hunting camp near Spektazuma, where the Skinks hunt giant beetles and bats.",
+    "source": {
+     "book": "lustria",
+     "page": 156,
+     "note": "Lustria 65 l.19"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "skinks",
+       "nombre": 24
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "skinks"
+     }
+    }
    }
   ],
   "routes": [
@@ -40740,12 +42537,16 @@
      "id": "cast-away"
     },
     "km": 24,
+    "etapes": 0,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
       "maison": "Une journée de marche à l’ouest de Skeggi, sans Étape (Lustria 22 l.13), au pas de 4 km/h pendant 6 h ; valeur d’adaptation MyEdO/game#7011, MyEdO/game#7525 ; au monde de la page, l’arrière-pays de Skeggi se lit à 3 km par unité du cadre de la carte, MyEdO/game#7024."
+     },
+     "etapes": {
+      "maison": "Une journée de marche jusqu’au Cast Away, hors de l’expédition (Lustria 22 l.13) ; valeur d’adaptation MyEdO/game#7525."
      }
     },
     "ambush": {
@@ -41126,6 +42927,41 @@
     },
     "region": {
      "id": "skeggi"
+    }
+   },
+   {
+    "id": "piste-pahuax-camp-des-skinks",
+    "a": {
+     "id": "pahuax"
+    },
+    "b": {
+     "id": "camp-des-skinks"
+    },
+    "km": 30,
+    "etapes": 1,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "De Pahuax au camp par la jungle, à 3 km par unité du cadre de la carte ; valeur d’adaptation MyEdO/game#7770."
+     },
+     "etapes": {
+      "source": {
+       "book": "lustria",
+       "page": 202,
+       "note": "Lustria 83 l.11"
+      }
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-jungle"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "territoire-de-pahuax"
     }
    }
   ],

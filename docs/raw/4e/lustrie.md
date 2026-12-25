@@ -645,6 +645,16 @@ Effets, recopiés verbatim (VO) :
 
 > « If no Character successfully Finds Shelter, all Characters are hit on the body for 12 Damage. » — Lustria 83 l.60
 
+Joué : les deux saisons et les six temps vivent dans `weather.json`, tirés par le profil de voyage `lustrie`.
+
+- Moiteur étouffante : le Test d'Exposition à la chaleur se fait à l'ouverture de l'Étape (`aLOuverture`), avant les Activités ; ses pénalités pèsent toute l'Étape et se cumulent d'une Étape à l'autre tant qu'elle persiste.
+- Vapeurs persistantes : leurs pénalités tiennent de 5 h à 9 h, valeur maison (`creneau`), le livre ne donnant pas d'heure, « A thin coating of mist persists in the early hours of the day. » (Lustria 83 l.48) ; une Étape joue ses périls dans la brume, à toute heure.
+- Visibilité réduite : au-delà de 25 m, rien ne se voit, pour les deux camps, et ni tir, ni bordée, ni Sort ne part ; sous la Pluie torrentielle et la Tempête, « near zero » vaut 5 m, valeur maison (`visibiliteM`).
+- Poudre exposée : la charge de l'arme à poudre tenue à l'ouverture d'un combat est perdue, toutes les munitions en chambre comprises ; la réserve au sac reste au sec, valeur maison.
+- Averses : −1 DR au Test de Contraction ; Pluie torrentielle : −10 sur sa cible (`contraction`), ajouté au −10 des Tests physiques (LDB 14 l.95).
+- Pluie torrentielle et Tempête tropicale : chaque voyageur suivi d'une bête au Trait *Nerveux*, montée ou non, fait un Test ; manqué, une de ces bêtes s'enfuit et se cherche comme celle d'EDOC 08 l.233, valeur maison, Lustria 83 l.56 ne disant pas la suite.
+- Tempête tropicale : la suite se joue après l'Activité, une fois par Étape (`consequence`) ; seul *Trouver un abri* est offert (`activitesSeules`) ; l'Étape de plus coûte un jour sur place, valeur maison, ou la durée d'une Étape sous `voyage-etapes-duree`.
+
 Entrées de l'Atlas 4e qui correspondent : [Météo par Étape](deplacement.md#météo-par-étape) (EDOC) ; le renvoi `**WFRP** page 181` de Stifling Humidity tombe sur [12. Exposition (chaleur et froid)](traumatisme.md#12-exposition-chaleur-et-froid), même folio en VF (LDB 18 l.288 en ouvre l'ancre) : « **Chaleur :** sur un premier échec, vous subissez une pénalité de -10 en **Intelligence** et en **Force Mentale**, et vous gagnez un État *Exténué*. Le deuxième échec réduit toutes les autres caractéristiques de -10 % et vous gagnez un second État *Exténué*. À partir du troisième échec, vous subissez 1d10 Dégâts, qui ignore les PA, avec un minimum de 1 Blessure perdue. » (LDB 18 l.330).
 
 Défauts au Source : « **Difficulty (−10) Endurance** » (Lustria 83 l.40) pour *Difficult* ; la colonne s'intitule `Wet Season` (Lustria 83 l.29) quand le texte dit *Flood season* (Lustria 83 l.23), et `'Dry' Season` porte des guillemets (Lustria 83 l.29).
@@ -701,6 +711,8 @@ Une Activité par Personnage et par Étape, résolue avant les Rencontres (Lustr
 
 > « Make a **Difficult (−10) Outdoor Survival** Test, with a −10 modifier in Torrential Downpour, or a −20 modifier in a Tropical Storm. If you succeed, all Characters may ignore ongoing Test penalties due to Exposure or rainfall for the rest of the Stage, and avoid suffering injuries in a Tropical Storm. » — Lustria 83 l.72
 
+Joué : l'Activité `trouver-un-abri`, offerte aux routes du profil `lustrie` (`profils`). Une réussite suspend, jusqu'à la fin de l'Étape, les pénalités aux Tests de l'Exposition, celles de ses États *Exténué* comprises, et celles du temps, et épargne la blessure de la tempête, pour tous les voyageurs ; les États pris restent.
+
 **Forage for Food** (Lustria 83 l.74-76) :
 
 Test **Difficult (−10) Outdoor Survival** (Lustria 83 l.76) :
@@ -726,6 +738,16 @@ Test **Difficult (−10) Outdoor Survival** (Lustria 83 l.76) :
 **Practise a Skill** (Lustria 83 l.90-92) :
 
 > « Make a **Difficult (−10)** Test of a Skill you'd have an opportunity to practise during a jungle expedition — Outdoor Survival, Trade (Herbalism), Set Traps, etc. If you succeed, you may choose to reverse one Test roll of that Skill during the expedition or the rest of the adventure. » — Lustria 83 l.92
+
+Joué : les routes du profil `lustrie` offrent leurs propres Activités (`profils`), à la place de celles d'EDOC 08.
+
+- L'échec d'un Test coûte un État *Exténué*. Le repos ne l'ôte ni en route ni à un site à explorer (`fatigueTenace`) ; une colonie, si.
+- Une Étape résume ses journées (Lustria 83 l.17), valeur maison du profil `lustrie` (`journeesResumees`) : les nuits du trajet n'ouvrent aucun Test de camp (LDB 09 l.554), « N'importe qui peut planter une tente ou déployer une couverture. » (EDOC 08 l.180), l'effort de la route se joue aux Activités ; la Faim s'éprouve une fois à la fin de l'Étape (Lustria 83 l.119), pour qui la finit à jeun ; le fourrage réussi nourrit pour toute l'Étape (Lustria 83 l.76). Les nuits passées à un site gardent leur Test de camp.
+- *Forage for Food* : trois Activités, recherche, chasse et piégeage, selon ce que porte le héros ; aux échecs Impressionnant et Stupéfiant, l'État *Empoisonné* remplace l'*Exténué*.
+- *Keep Watch* : le dé de la Rencontre s'inverse d'office, une fois par Étape, valeur maison ; seulement au d100 de la table de jungle.
+- *Map the Route* : la carte achevée naît au sac, au prix de 1 couronne d'or ; elle vaut +20 au Test de départ du même trajet.
+- *Make Camp* : une Activité par Compétence. La Guérison choisit entre les *Exténué* et un soin, des Blessures ou d'un État qui se soigne ; les maladies restent à l'acte de soin ordinaire, valeur maison.
+- *Practise a Skill* : quatorze Compétences, liste maison sous le « etc. » du livre.
 
 **Repair a Boat** (Lustria 83 l.94-96) :
 

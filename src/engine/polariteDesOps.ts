@@ -65,6 +65,9 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'charMod': return op.mod > 0;
     case 'initiativeContre': return op.amount > 0;
     case 'tailleEnForceOpposee': return op.crans > 0;
+    case 'severiteSubie': return op.amount < 0;
+    case 'paliersDeCharge': return !!op.aucun;
+    case 'grantReverseToken': return (op.dr ?? 0) > 0 || (op.de ?? 0) < 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
     case 'testMod': case 'diseaseTestMod': return op.amount > 0;
     case 'gainResource': return montantSigne(op, cat) > 0;
@@ -86,10 +89,11 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'kill': case 'sansDefense':
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
     case 'blessureCritique': case 'fracturer': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
+    case 'auCavalier': case 'critiqueFatal': case 'soulever': case 'interruptFocus':
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'detruireLObjet': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'frappeEnDernier':
     case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
     case 'incantationImparfaite': case 'oups': case 'empriseDeLOccupant': case 'sortDeLOccupant':
-    case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'detourneDuLanceur':
+    case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'detourneDeLAuteur':
       return true;
     case 'echecDExposition': return !op.retire;
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
@@ -97,6 +101,8 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;
     case 'charMod': return op.mod < 0;
+    case 'paliersDeCharge': return !op.aucun;
+    case 'grantReverseToken': return (op.dr ?? 0) < 0 || (op.de ?? 0) > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;
     case 'testMod': case 'diseaseTestMod': return op.amount < 0;
     case 'gainResource': return montantSigne(op, cat) < 0;
@@ -117,7 +123,7 @@ export function spellIsOffensive(spell: Pick<SpellData, 'missile' | 'effects'> &
 /** Le sort tel que le vit qui se tient dans sa zone : les ops qu'elle joue à sa traversée ou à chaque Round comptent comme des
  *  effets à la cible. Une zone qui trie qui elle gêne (`barrier`, `gate`) n'y ajoute rien. LDB 48 l.252, l.286 ; CRB 071 l.177 */
 export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
-  const ops = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' && !o.barrier && !o.gate ? [...(o.onCross ?? []), ...(o.perRound ?? [])] : []));
+  const ops = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' && !o.barrier && !o.gate ? [...(o.onCross ?? []), ...spellOps(o.perRound, 'target')] : []));
   if (!ops.length || !spell.effects) return spell;
   return { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } }] } };
 }

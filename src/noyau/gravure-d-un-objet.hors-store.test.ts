@@ -43,8 +43,10 @@ const DE_LA_SUITE = catalogueAvec({
     outcomes: [{ consequence: {
       kind: 'si', condition: { kind: 'ouvrageSansDefaut' },
       alors: {
-        kind: 'choix', invite: 'Garder la rune sans défaut ?', oui: { kind: 'sequence', etapes: [] },
-        non: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'avancerLOuvrage', dr: 5, defaut: true }] } },
+        kind: 'choix', invite: 'Garder la rune sans défaut ?', options: [
+          { id: 'oui', label: 'Oui' },
+          { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'avancerLOuvrage', dr: 5, defaut: true }] } } },
+        ],
       },
     } }],
   }],

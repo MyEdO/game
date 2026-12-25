@@ -264,6 +264,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   baremeHorsFourchette: [{ poste: 'bonus', min: 25, max: 50 }],
   carriereInconnue: [{ id: 'absente' }],
   enginInconnu: [{ id: 'absent' }],
+  vehiculeInconnu: [{ id: 'absent' }],
   especeInconnue: [{ id: 'absente' }],
   especeSansCarriere: [{ espece: { id: 'humains-reiklander' }, carriere: { id: 'alchimiste' } }],
   ordresPoids: [{ but: 'chasser', poids: -0.5 }],
@@ -271,6 +272,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   projectileSansCible: [{ sort: { id: 'drain' } }],
   cibleHorsDesBetes: [{ sort: { id: 'drain' } }],
   sansLigneDeVue: [{ sort: { id: 'drain' } }],
+  domaineNonPratique: [{ qui: HILDA, domaine: { id: 'feu' } }],
   sansObjetVise: [{ sort: { id: 'drain' } }],
   corpsConsacre: [{ qui: HILDA, sort: { id: 'drain' } }],
   componentAlreadyBound: [{ objet: DAGUE, sort: { id: 'drain' } }],
@@ -422,6 +424,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   artefactSansCeGroupe: [{ objet: { id: 'anneau-de-protection' } }],
   orderInShops: [{ objet: DAGUE, disponibilite: 'commune' }],
   rituelNoFormula: [{ sort: { id: 'drain' } }],
+  sortDejaActif: [{ sort: { id: 'drain' } }],
   rituelNonAppris: [{ sort: { id: 'drain' } }],
   rituelNonJouable: [{ sort: { id: 'drain' } }],
   rituelEnCombat: [{ sort: { id: 'drain' } }],
@@ -603,7 +606,7 @@ describe('la composition du groupe, la table et l’engagement rendent leur rais
       refusDeLancer({ ...etat(), net: { ...initialNet(), mode: 'invite' } }),
       refusDeLancer({ ...etat(), party: [] }),
       refusComposition({ battle: {} as Jeu['battle'] }),
-      refusDeMettreEnReserve({ ...etat(), party: [HEROS], tientUneReserve: true }, 'absent'),
+      refusDeMettreEnReserve({ ...etat(), party: [HEROS] }, 'absent'),
     ]).toEqual([{ motif: 'lancementParLHote' }, { motif: 'groupeVide' }, { motif: 'partyInCombat' }, { motif: 'herosAbsentDuGroupe' }]);
   });
 

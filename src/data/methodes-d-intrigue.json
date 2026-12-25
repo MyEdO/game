@@ -1947,32 +1947,38 @@
         "consequence": {
           "kind": "choix",
           "invite": "Payer le maître chanteur, ou voir sa réputation entachée ?",
-          "prix": {
-            "montant": {
-              "brass": 1200
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "prix": {
+                "montant": {
+                  "brass": 1200
+                },
+                "payeur": "heros"
+              }
             },
-            "payeur": "heros"
-          },
-          "oui": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "testMod",
-                  "amount": -1,
-                  "unite": "dr",
-                  "contexte": "intrigue",
-                  "effet": "reputation-entachee"
+            {
+              "id": "non",
+              "label": "Non",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "testMod",
+                      "amount": -1,
+                      "unite": "dr",
+                      "contexte": "intrigue",
+                      "effet": "reputation-entachee"
+                    }
+                  ]
                 }
-              ]
+              }
             }
-          }
+          ]
         },
         "descRef": {
           "book": "guide-des-hauts-elfes",

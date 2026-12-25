@@ -123,7 +123,7 @@ describe('Garde du roi (DPG 21 l.117)', () => {
     const allie = porteur(null, 1, { id: 'seigneur', kind: 'heros', pos: { x: 10, y: 10 } });
     const garde = (i: number) => porteur('garde-du-roi', niveau, { id: `garde-${i}`, kind: 'heros', pos: { x: 11 + i, y: 10 }, ...over });
     const roster = [allie, ...Array.from({ length: gardes }, (_, i) => garde(i))];
-    return { allie, auras: aurasDuCombat(scene, roster, [], [], cat) };
+    return { allie, auras: aurasDuCombat(scene, roster, [], [], [], cat) };
   };
   const malus = (gardes: number, over: Partial<Combatant> = {}) => {
     const { auras } = autourDe(gardes, 2, over);

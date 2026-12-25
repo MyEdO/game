@@ -139,6 +139,7 @@ import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { banqueDeNoms } from '../../engine/names';
 import { plageNaturelle, totalDuDe, type DiceSpec } from '../../engine/dice';
+import { ecrireLesGrimoires } from '../../engine/grimoire';
 import { resoudreLesDotations } from '../../engine/items';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
 import { cleDuTrait } from '../../engine/statEntry';
@@ -1583,6 +1584,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
   appliquerLesOptions(hero, prises, pointsDeLEspece(d, cat) === 0, idNeuf, cat);
   if (d.star) hero.star = d.star;
   if (d.entrepriseDeDepart) hero.entrepriseDeDepart = d.entrepriseDeDepart;
+  ecrireLesGrimoires(hero, cat);
   return hero;
 }
 

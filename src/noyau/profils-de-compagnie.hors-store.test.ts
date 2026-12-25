@@ -96,6 +96,8 @@ describe('la frontière du profil de compagnie', () => {
     ['effectif infini', { ...PROFIL, effectif: Infinity }, { motif: 'profilEffectif', recrues: 1, effectif: Infinity }],
     ['effectif au-delà des recrues', { ...PROFIL, effectif: 2 }, { motif: 'profilEffectif', recrues: 1, effectif: 2 }],
     ['engin de siège inconnu', { ...PROFIL, engins: ['tour-de-siege' as never] }, { motif: 'enginInconnu', id: 'tour-de-siege' }],
+    ['véhicule inconnu', { ...PROFIL, vehicules: ['tapis-volant' as never] }, { motif: 'vehiculeInconnu', id: 'tapis-volant' }],
+    ['métier accueilli inconnu', { ...PROFIL, accueille: ['general-d-auberge' as never] }, { motif: 'carriereInconnue', id: 'general-d-auberge' }],
     ['période nulle', { ...PROFIL, periode: 0 }, { motif: 'profilPeriode', periode: 0 }],
     ['période non entière', { ...PROFIL, periode: 0.5 }, { motif: 'profilPeriode', periode: 0.5 }],
     ['période infinie', { ...PROFIL, periode: Infinity }, { motif: 'profilPeriode', periode: Infinity }],
@@ -150,7 +152,7 @@ describe('la frontière du profil de compagnie', () => {
 
   /** Le jeu du livre `LIVRE_A_CARRIERE_FERMEE` qui déclare le seul profil `errants`. */
   const jeuDeclarant = (errants: ProfilDeCompagnie<Livre>): JeuOuvert<Livre> => ({
-    tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null,
+    tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null,
     profilsDeCompagnie: { errants }, reglageDuTour: null, composition: { regles: {}, livre: LIVRE_A_CARRIERE_FERMEE },
   });
   const ouvrirLeJeu = (errants: ProfilDeCompagnie<Livre>, regles: Record<string, RuleValue> = {}) => () =>
@@ -203,7 +205,7 @@ describe('la frontière du profil de compagnie', () => {
 });
 
 describe('le pilotage d’une compagnie', () => {
-  const bancPilote = () => ouvrirLeBanc({ etat: { tailleDuGroupe: 4, tientUneReserve: true, profilsDeCompagnie: { pillards: PROFIL } } });
+  const bancPilote = () => ouvrirLeBanc({ etat: { tailleDuGroupe: 4, profilsDeCompagnie: { pillards: PROFIL } } });
 
   it('une compagnie créée sous un profil le désigne, son dernier tour au moment de jeu de sa création', () => {
     const banc = bancPilote();
@@ -228,7 +230,7 @@ describe('le pilotage d’une compagnie', () => {
     const { pilotage: _pilotage, ...bande } = pilotee;
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-03T00:00:00Z')), null) as SaveGame;
     expect(compagnieParId(chargerLaSave(lue).etat, bande.id)?.pilotage?.profil, 'la sauvegarde garde le pilotage').toBe('pillards');
-    const jeu = (profilsDeCompagnie: JeuOuvert['profilsDeCompagnie']): JeuOuvert => ({ tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie, reglageDuTour: null, composition: { regles: {} } });
+    const jeu = (profilsDeCompagnie: JeuOuvert['profilsDeCompagnie']): JeuOuvert => ({ tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie, reglageDuTour: null, composition: { regles: {} } });
     const lire = (profils: JeuOuvert['profilsDeCompagnie']) => {
       const { partie, retraits } = rouvrirLaSauvegarde(lue, jeu(profils), () => {});
       try {

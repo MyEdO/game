@@ -56,7 +56,7 @@ const possessions = (membre: string): Possession[] => [
  *  recruté au premier tour son membre, qui détient un navire. Sous `carte`, le groupe est à l'écran du seul lieu de la
  *  carte, où la compagnie s'est formée. */
 function bandeRecrutee(carte = false) {
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: PROFIL } } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { profilsDeCompagnie: { pillards: PROFIL } } });
   const g = banc.getState;
   if (carte) {
     resetSceneRegistry();

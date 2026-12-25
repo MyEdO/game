@@ -17,10 +17,11 @@ import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { meteoDuLieu } from './meteoDuLieu';
+import { tenirLExpositionDesEtapes } from './voyageursDuTrajet';
 import { groupeEnJeu, porteurParId } from './monde/combatants';
 import type { Cloture } from './pendings';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { compteurDeSequence } from './cascade';
+import { compteurDeSequence, ouvrirAuSlotLibre } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
 import { releaseSeatsOfDowned } from './combatFlow';
@@ -53,6 +54,7 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
       const echeances = echeancesDuPas(get, minutes);
       const depuis = get().gameTime;
       arreterLesDefautsEchus(get, set, depuis + minutes);
+      tenirLExpositionDesEtapes(get(), depuis + minutes);
       set({ gameTime: depuis + minutes });
       vieillirAuNouvelAn(get, set, depuis);
       vivreLesMaladiesDuPas(get, set, depuis);
@@ -111,8 +113,13 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number,
 /** CRB 038 l.13+31, CRB 039 l.173-175. Une avance directe (chantier naval, par
  *  exemple) ne doit pas préparer deux clôtures sur la même fiche. Les Rounds,
  *  puis les effets programmés, peuvent rendre la main avant l'entretien du jour.
- *  La reprise distingue les minutes déjà avancées de celles encore à jouer. */
+ *  La reprise distingue les minutes déjà avancées de celles encore à jouer.
+ *  La séquence qu'un pas ouvre et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`) ; son terme reprend l'avance. */
 function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): void {
+  ouvrirAuSlotLibre(get, set, () => jouerLesPasDHorloge(get, set, restantes, reprise));
+}
+
+function jouerLesPasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): void {
   while (reprise || restantes > 0) {
     const s = get();
     const avant = comptePorteursDeSuite(s);

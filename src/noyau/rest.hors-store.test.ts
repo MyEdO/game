@@ -66,6 +66,13 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l
     expect(hasCondition(c, 'extenue')).toBe(false);
   });
 
+  it('où la fatigue est tenace, la nuit laisse chaque Exténué et rend ses Blessures ; Lustria 83 l.66', () => {
+    const c = hero({ conditions: [{ id: 'extenue', value: 2 }], wounds: blessuresDeBase(20, 4), passifsProjetes: [{ op: { op: 'etatTenace', etat: { id: 'extenue' } } }] });
+    dormir(c, REUSSI, true);
+    expect(stacks(c, 'extenue')).toBe(2);
+    expect(c.wounds.current).toBe(4 + 11);
+  });
+
   // E 40 → BE 4. LDB 18 l.296
   it.each([
     { jet: REUSSI, repos: false, gain: 7 },

@@ -50,7 +50,7 @@ const AMBITIONS = [
 /** Le banc au cœur 5e, le nain `n1`, `h1` et `h2`, nains eux aussi selon `nains`. */
 function ouvrir(nains: readonly string[] = ['n1']): Banc {
   resetSceneRegistry();
-  const banc = ouvrirLeBanc({ etat: { tientUneReserve: true }, catalogue: CAT });
+  const banc = ouvrirLeBanc({ catalogue: CAT });
   const scene = emptyScene('scene', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'scene', worldMap: null, narratif: { ...emptyNarratif(), ambitions: AMBITIONS }, projet: null });

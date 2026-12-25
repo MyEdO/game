@@ -2908,8 +2908,8 @@ export function soutienDInterlude(s: EtatDInterlude, h: Combatant, test: SujetDu
 
 /** PRÉ-JET d'une Activité d'interlude : la voie, sa valeur, sa Difficulté et ses modificateurs, par la
  *  spec UNIQUE des Activités (`travelActivitySpec`), et sa LIGNE de jet montée par `rollLine` (base nue,
- *  composantes nommées, cible). Le geste (`openCatalogActivity`) en pose son pending, le volet en rend la
- *  ligne. `undefined` = rien à jeter (Activité sans Test, cible absente). */
+ *  composantes nommées, cible).
+ *  Le geste (`openCatalogActivity`) en pose son pending, le volet en rend la ligne. `undefined` = rien à jeter (Activité sans Test, cible absente). */
 export function preJetDActivite(
   s: EtatDInterlude, heroId: string, def: ActivityDef, cibles: CiblesChoisies = {},
 ): PreJetDActivite | undefined {

@@ -142,10 +142,10 @@ function referantsDe(categorie: string, entree: EntreeNommee, cat: Catalogue): R
   return [{ category: categorie, id: entree.id, label }];
 }
 
-/** États INFLIGÉS — ops `condition` des effets (Sort = Flow ; Trait/Qualité/Talent/Domaine =
+/** États INFLIGÉS — ops `condition` des effets, et arrivée d'une invocation (Sort = Flow ; Trait/Qualité/Talent/Domaine =
  *  TriggeredEffect[].flow). On réutilise le walker `spellEffectOps` (zéro parsing maison). */
 const conditionIdsInFlow = (flow: Flow | undefined): string[] =>
-  spellEffectOps(flow).flatMap((o) => (o.op === 'condition' ? [o.id.id] : []));
+  spellEffectOps(flow).flatMap((o) => (o.op === 'condition' ? [o.id.id] : o.op === 'summon' ? o.etats ?? [] : []));
 /** Ceux des options de Surincantation, prix compris. LDB 47 l.17 */
 const conditionIdsInSurincantation = (groupes: EntreeDuDataset<'spells'>['surincantation']): string[] =>
   (groupes ?? []).flatMap(({ prix, options }) => [

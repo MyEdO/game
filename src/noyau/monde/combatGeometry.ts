@@ -12,8 +12,7 @@ import { Scene, isWalkable, rectJouable } from './scene';
 import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
 import {
   auContact,
-  debordDuCorps,
-  distanceDeContact,
+  distanceAuSol,
   EN_DECA_M,
   footprintTiles,
   footprintN,
@@ -22,19 +21,19 @@ import {
   rayonDeLEntite,
   rayonDuCorps,
   footprintsOverlap,
+  distanceDeContact,
 } from './footprint';
-import { espaceDeLaScene, memeNiveau, type CorpsEnPlace, type PiedPose } from './espaceDeLaScene';
+import { espaceDeLaScene, memeNiveau, type CorpsEnPlace } from './espaceDeLaScene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
-import { inBattleId } from './combatants';
+import { estSuspendu, inBattleId } from './combatants';
 import { adversairesEngages } from '../combat/surnombre';
-import { losClear, pointVise, type CorpsVise } from './lineOfSight';
+import { cibleDegagee, losClear, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { sizeGap } from '../../engine/size';
-import { vapeursPercees } from '../../engine/vapeurs';
 import { requiredTerrains } from '../../engine/ops';
 import { passiveMods } from '../../engine/trauma';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';
-import { losBlockingTiles, barrierTilesFor, type PartDeZone } from './zones';
+import { barrierTilesFor } from './zones';
 import { terrainsFermesA } from './passages';
 import { chebyshev, distanceEntre, porteeEnCases, type GridPt } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -90,8 +89,8 @@ const barreA = (mover: Combatant | string, cat: Catalogue) => (c: Combatant): bo
 const traverseSansArret = (mover: Combatant, cat: Catalogue) => (c: Combatant): boolean =>
   footprintN(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && sizeGap(c.size, mover.size, cat) < 0;
 
-/** Le combattant a-t-il un corps posé et debout, que la scène ne porte pas (`porteParLaScene`) ? */
-const tientSaPlace = (c: Combatant): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !isOutOfAction(c) && !!c.pos && !porteParLaScene(c);
+/** Le combattant a-t-il un corps posé et debout, que ni la scène (`porteParLaScene`) ni un autre (`estSuspendu`) ne porte ? */
+const tientSaPlace = (c: Combatant): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !isOutOfAction(c) && !!c.pos && !porteParLaScene(c) && !estSuspendu(c);
 
 /** Les corps des combattants que `retenu` garde (`tientSaPlace`), sur une scène au déplacement libre. */
 export const corpsEnPlace = (scene: Scene, combatants: readonly Combatant[], retenu: (c: Combatant) => boolean, cat: Catalogue): CorpsEnPlace[] =>
@@ -426,9 +425,9 @@ export function entreDansLaZone(scene: Scene, rect: { x: number; y: number; z?: 
  *  - effets DÉCLENCHÉS d'aire (`TriggeredEffect.on = {near, radiusMeters}`, triggeredEffects : tout
  *    Trait/Talent/Atout/État qui pose une zone SOURCE-AGNOSTIQUE → `GameOp[]` à chaque cible).
  * Le tri par distance sert le plafond « N plus proches » (Tir de zone) ; les autres applicateurs sont
- * insensibles à l'ordre (effet indépendant par cible). `dist` (défaut : centre à centre, moins le débord du corps,
- * `debordDuCorps`, Z-AWARE #798) est surchargeable pour une distance d'EMPREINTE (footprint-aware, `distanceDeCombat`)
- * quand la Taille des combattants compte (effets déclenchés d'aire centrés sur un combattant).
+ * insensibles à l'ordre (effet indépendant par cible). `dist` (défaut : du centre au corps du combattant, `distanceAuSol`,
+ * Z-AWARE #798) est surchargeable pour une distance entre deux corps (`distanceDeCombat`), celle des effets déclenchés
+ * d'aire centrés sur un combattant.
  * CHOIX z du défaut : une aire de zone (souffle, munition, zone déclenchée) est HORIZONTALE — elle ne
  * porte qu'un centre `Pt` (jamais de portée verticale à mesurer) ; le défaut ne compte donc QUE les
  * combattants du MÊME étage que `center` (`memeNiveau`), les autres valant `Infinity` (hors rayon,
@@ -439,7 +438,7 @@ export function entreDansLaZone(scene: Scene, rect: { x: number; y: number; z?: 
 export function combatantsWithinRadius(
   scene: Scene | null, center: Pt, radiusTiles: number, combatants: Combatant[], filter?: (c: Combatant) => boolean,
   dist: (center: Pt, c: Combatant) => number = (ctr, c) =>
-    memeNiveau(scene, ctr, c.pos!) ? distanceEntre(echelleDe(scene), ctr, c.pos!) - debordDuCorps(scene, c) : Infinity,
+    memeNiveau(scene, ctr, c.pos!) ? distanceAuSol(scene, { pos: ctr }, { ...c, pos: c.pos! }) : Infinity,
 ): Combatant[] {
   return combatants
     .filter((c) => c.pos && dist(center, c) <= radiusTiles && (!filter || filter(c)))
@@ -447,22 +446,15 @@ export function combatantsWithinRadius(
 }
 
 /** Les adversaires en action d'`auteur` que son choix peut désigner : Engagés avec lui, à `portee` mètres, en Ligne de Vue à
- *  travers `fumees`. HEPG 30 ; TOS 29 ; SWC 04 l.147 */
-export function adversairesADesigner({ scene, combatants, fumees }: { scene: Scene | null; combatants: readonly Combatant[]; fumees: readonly PartDeZone[] }, auteur: Combatant, { engages, portee, enVue }: { engages?: true; portee?: number; enVue?: true }, cat: Catalogue): Combatant[] {
+ *  travers `voile`. HEPG 30 ; TOS 29 ; SWC 04 l.147 */
+export function adversairesADesigner({ scene, combatants, voile }: { scene: Scene | null; combatants: readonly Combatant[]; voile: VoileDeVue }, auteur: Combatant, { engages, portee, enVue }: { engages?: true; portee?: number; enVue?: true }, cat: Catalogue): Combatant[] {
   const depuis = auteur.pos;
-  const voit = (de: PiedPose, vers: CorpsVise): boolean => !scene || losClear(scene, de, vers, fumees, cat);
   const auContactDe = engages && adversairesEngages({ active: auteur, battle: { combatants } }, cat);
   return !depuis ? [] : combatants.filter((c) => c.pos && !isOutOfAction(c, cat) && effectivelyHostile(auteur, c)
     && (!auContactDe || auContactDe.includes(c))
     && (portee === undefined || distanceDeContact(scene, auteur, c, cat) * sceneMetresPerTile(scene) <= portee)
-    && (!enVue || !scene || voit(depuis, pointVise(scene, depuis, c, voit, cat))));
+    && (!enVue || !scene || cibleDegagee(scene, pointDeVueDe(auteur, depuis), c, (de, vers) => losClear(scene, de, vers, voile, cat), cat)));
 }
-
-/** Ce qui bloque la Ligne de Vue de `regard` (zones opaques : Fumée du Souffle…), hors les vapeurs qu'il perce ; de
- *  personne, toutes. L11 : lu de `battle.zones`. */
-export const smokeOf = (battle: Pick<BattleState, 'zones'>, regard: Combatant | null, cat: Catalogue): PartDeZone[] =>
-  losBlockingTiles(battle.zones, regard && battle.zones?.some((z) => z.vapeur) ? vapeursPercees(regard, cat) : null);
-
 /** Cosinus du demi-angle du champ de vision avant : 67,5°, la largeur des trois directions avant d'une grille. LDB 14 l.62 */
 const COS_DU_FRONT = Math.cos((3 * Math.PI) / 8);
 

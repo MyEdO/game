@@ -1,0 +1,13 @@
+{
+  "model": "decor--etal-pavillon.glb",
+  "model_sha256": "116d45879f28b938fec68a6b126d5a5347af4dfaa783eb5e122b21fd5f29be36",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

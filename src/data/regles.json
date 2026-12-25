@@ -1285,6 +1285,31 @@
     }
   },
   {
+    "id": "emprise-en-combat",
+    "type": "regles",
+    "label": "Emprise sur les animaux en combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "emprise-sur-les-animaux-fm-de-base",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9dada7399fe0242c"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 122,
+      "note": "LDB 09 l.217-219"
+    },
+    "ciblesDetournees": true
+  },
+  {
     "id": "sur-la-defensive",
     "type": "regles",
     "label": "Sur la défensive",
@@ -2781,6 +2806,71 @@
     ]
   },
   {
+    "id": "attaquer-sous-les-averses",
+    "type": "regles",
+    "label": "Attaquer sous les averses (Lustrie)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rain-showers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c372cd00e5628905"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.52"
+    },
+    "rangees": [
+      {
+        "id": "averses",
+        "label": "Météo : Averses",
+        "valeur": -10,
+        "famille": "circonstance"
+      }
+    ]
+  },
+  {
+    "id": "tirer-dans-les-vapeurs",
+    "type": "regles",
+    "label": "Tirer dans les vapeurs persistantes (Lustrie)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lingering-vapours",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ce71e0c2e52758f5"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.48"
+    },
+    "rangees": [
+      {
+        "id": "vapeurs-persistantes",
+        "label": "Météo : Vapeurs persistantes",
+        "valeur": -20,
+        "famille": "circonstance",
+        "canal": "distance"
+      }
+    ]
+  },
+  {
     "id": "neige-eau-terrain-difficile",
     "type": "regles",
     "label": "Attaquer ou esquiver dans la neige profonde, l’eau ou un terrain difficile",
@@ -4144,7 +4234,21 @@
       "page": 123,
       "note": "LDB 09 « Intimidation »"
     },
-    "maison": "En ville, deux compagnies de factions rivales ou hostiles qui se tiennent au même lieu ne s’y battent pas : quand l’une y arrive, elles s’opposent en un bras de fer, une fois les combats du lieu réglés. Le camp qui arrive l’initie ; quand les deux arrivent, le plus nombreux debout. L’initiateur jette Intimidation, l’autre Calme, en Test opposé Intermédiaire (+0), chaque camp par son Test de groupe. Le camp perdant cède la place et quitte le lieu, sans mort ni blessure ; sans vainqueur, rien ne change (décision utilisateur du 2026-12-18, MyEdO/game#7191 ; DSLF 060 l.49).",
+    "maison": "En ville, deux compagnies de factions rivales ou hostiles qui se tiennent au même lieu ne s’y battent pas : quand l’une y arrive, elles s’opposent en un bras de fer, une fois les combats du lieu réglés. Le camp qui arrive l’initie ; quand les deux arrivent, le plus nombreux debout. L’initiateur jette Intimidation, l’autre Calme, en Test opposé Intermédiaire (+0), chaque camp par son Test de groupe. Le camp perdant cède la place et quitte le lieu, sans mort ni blessure ; à égalité, rien ne change. À DR égal, quand la compagnie d’un joueur en est, nul ne cède : une rixe s’ensuit, à coups retenus, où nul ne laisse la vie et dont le perdant cède la place (décision utilisateur du 2026-12-18, MyEdO/game#7191 ; DSLF 060 l.49 ; LDB 18 l.30). Le camp le plus nombreux debout a +1 DR, +2 au double de l’autre, comme un gang de plus haut niveau (DSLF 060 l.51 ; Lustria 18 l.17). L’initiateur vise un seul homme, qui parle pour son camp, dont le Statut compte (MyEdO/game#7194). Dans une ville qu’une faction du dehors attaque, celles qui y ont une place s’unissent contre elle : aucun bras de fer ne les oppose tant qu’elle y est (Lustria 17 l.35 ; Lustria 18 l.25).",
+    "rangees": [
+      {
+        "id": "plus-nombreux",
+        "label": "Le camp le plus nombreux",
+        "dr": 1,
+        "famille": "circonstance"
+      },
+      {
+        "id": "deux-fois-plus-nombreux",
+        "label": "Deux fois plus nombreux",
+        "dr": 2,
+        "famille": "circonstance"
+      }
+    ],
     "tests": [
       {
         "id": "initier",
@@ -4356,6 +4460,32 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
       "note": "MSRC 7 l.99"
+    }
+  },
+  {
+    "id": "navigation-ecluse",
+    "type": "regles",
+    "label": "Navigation — Négocier les écluses",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "negocier-les-ecluses",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "ecluses-et-tableau-des-echecs",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "939405d539728eda"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 25,
+      "note": "MSRC 06 l.69-85"
     }
   },
   {
@@ -7877,6 +8007,14 @@
       "page": 237,
       "note": "LDB 46 l.150-152"
     },
+    "rangees": [
+      {
+        "id": "tenue-inappropriee",
+        "label": "Tenue inappropriée au Vent",
+        "dr": -1,
+        "famille": "jet"
+      }
+    ],
     "variants": [
       {
         "when": {
@@ -13333,6 +13471,108 @@
     ]
   },
   {
+    "id": "loyaute-des-chefs",
+    "type": "regles",
+    "label": "La loyauté des chefs",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-pays-des-mercenaires",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "46376d88265875b9"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 41,
+      "note": "AA 04 l.32"
+    },
+    "maison": "Au tour de campagne, le chef d’un poste, et celui d’une compagnie que le jeu mène, ont un caractère (devoir, ambition, intérêt ou orgueil, à chances égales), une Loyauté envers qui ils servent et une Estime pour chaque compagnie de la partie. À la Loyauté rompue, le chef part avec la moitié de ses hommes, un dixième de plus ou de moins par DR de son Test de Commandement, sans la milice : vers la faction ennemie ou rivale la plus proche, à qui il livre le lieu si plus de la moitié de la garnison le suit ; sinon vers une faction neutre ; sinon il déserte (AA 02 l.103). Une compagnie de la partie débauche un chef ébranlé contre un mois de solde de ses hommes. Un ami donne le quart des siens, si son poste garde ensuite la moitié de son complet, et son Estime revient à sa base. Un poste vacant depuis une semaine va d’abord au chef ambitieux d’un poste moindre ; un héros qui le prend s’en fait un rival. Relevé, un chef à la Loyauté entamée part avec ses hommes. Un chef qui change de maître repart de la base.",
+    "tests": [
+      {
+        "id": "suivre",
+        "label": "Entraîner ses hommes",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 83,
+          "note": "ADE II 08 l.56"
+        },
+        "maison": "Le livre retient une troupe impayée d’un Test de Commandement Intermédiaire : le même dit combien suivent un chef qui part.",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "parler",
+        "label": "Parler à un chef",
+        "source": {
+          "book": "livre-de-base",
+          "page": 119,
+          "note": "LDB 09 l.87"
+        },
+        "maison": "Un essai par semaine. Intermédiaire (+0), un Test que le MJ ne modifie pas (LDB 12 l.9). Réussi, le chef s’en souvient en bien, raté, en mal.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "diplomatie",
+    "type": "regles",
+    "label": "La diplomatie entre factions",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "54",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-domaines-du-reikland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f5dd9c84ceb4800f"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 277,
+      "note": "LDB 54 l.84-86"
+    },
+    "maison": "Au tour de campagne, une Entente chiffrée dit ce que chaque faction pense de chaque autre. Elle part de la relation du catalogue et bouge avec leurs actes, une fois par semaine. Une faction et une autre, ou la compagnie d’un joueur, passent une trêve, un tribut, une alliance, un mariage ou un serment de vassal, une proposition par semaine et par partie. Est acceptée celle dont l’Entente vaut ce que l’accord demande, 10 points de plus par doublement de force de qui propose, deux au plus, et par ennemi commun en guerre. Ce qui est dû se verse toutes les quatre semaines ; deux manques de suite valent une trahison. Trahir fait tomber l’Entente des deux côtés et ternit le nom du traître partout. Après huit semaines, qui ne doit rien peut dénoncer l’accord, et rend son fief.",
+    "tests": [
+      {
+        "id": "negocier",
+        "label": "Négocier un accord",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 143,
+          "note": "CRB 028 l.150-152"
+        },
+        "maison": "Intermédiaire (+0). Chaque DR vaut 10 points d’Entente, en plus ou en moins.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
     "id": "calendrier-elfique",
     "type": "regles",
     "label": "Calendrier elfique",
@@ -14163,6 +14403,30 @@
       "defauts": {
         "id": "defauts-runiques"
       }
+    }
+  },
+  {
+    "id": "mercenaires",
+    "type": "regles",
+    "label": "Mercenaires",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "75",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mercenaires",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bc3c1c95155e4270"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 309,
+      "note": "LDB 75 l.5-7"
     }
   },
   {

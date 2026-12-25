@@ -1454,6 +1454,31 @@
     "rendu": null
   },
   {
+    "id": "emprise-sur-les-animaux",
+    "type": "actions",
+    "label": "Emprise sur les animaux",
+    "icon": "voyage/dresse",
+    "surface": "situation",
+    "gate": [
+      "action-libre",
+      "emprise-en-combat",
+      "animal-a-influencer"
+    ],
+    "run": "tenterDIntimider",
+    "coutAction": "action",
+    "rule": {
+      "id": "emprise-en-combat",
+      "type": "regle"
+    },
+    "maison": "Un seul Test opposé, contre la meilleure Force Mentale des animaux en vue ; il touche jusqu’à Bonus de Force Mentale + DR d’entre eux, l’animal choisi d’abord, puis les plus proches (LDB 09 l.217-219). Est un animal ce que soigne Soin aux animaux. Un animal en Frénésie s’en détourne aussi. L’IA ne l’emploie pas ; un animal déjà détourné de l’auteur n’est pas offert.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 122,
+      "note": "LDB 09 l.217-219"
+    },
+    "rendu": null
+  },
+  {
     "id": "momentum-au-rang",
     "type": "actions",
     "label": "Transmettre le Momentum au rang",

@@ -9,6 +9,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { bonusDe } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
 import { engagesDe } from '../../engine/engagement';
+import { valeurSansTirage } from '../../engine/formule';
 import { groupesDe, groupMatch } from '../../engine/groups';
 import type { OpPassive, PassiveMod } from '../../engine/ops';
 import { cleDuDonDeQualite } from '../../engine/passifsDObjet';
@@ -26,6 +27,7 @@ import { vivante } from '../../engine/structures';
 import { distanceDeCombat } from './lineOfSight';
 import type { Pt } from './path';
 import type { Scene } from './scene';
+import { type BattleZone, zoneCovers, zoneSansEffetSur } from './zones';
 import { sceneMetresPerTile } from '../../geometry/grid';
 
 type AuraPortee = NonNullable<NonNullable<Combatant['activeEffects']>[number]['aura']>;
@@ -43,7 +45,8 @@ export const objetsPoses = (scene: Scene | null, objetsAuSol: Readonly<Record<st
     return [...(objetsAuSol[e.id] ?? []), ...(objet ? [objet] : [])].map((o) => ({ objet: o, pos: { ...e.pos, ...(e.z ? { z: e.z } : {}) } }));
   });
 
-const PORTEE_D_UN_ACTEUR = (c: Combatant, { rangeChar, rangeMeters }: AuraPortee, cat: Catalogue): number => rangeMeters ?? (rangeChar ? bonusDe(c, rangeChar, undefined, cat) : 0);
+const PORTEE_D_UN_ACTEUR = (c: Combatant, { rangeChar, rangeMeters }: AuraPortee, cat: Catalogue): number =>
+  (rangeMeters !== undefined ? valeurSansTirage(rangeMeters, c) : rangeChar ? bonusDe(c, rangeChar, undefined, cat) : 0);
 
 /** Un passif d'aura au Niveau `n` de son Talent : son montant multiplié. DPG 21 l.117 */
 const auNiveau = (op: OpPassive, n: number): OpPassive =>
@@ -89,7 +92,7 @@ const aurasDeLObjet = (it: ItemInstance, qualites: readonly ResolvedQuality[], p
 
 /** Les auras que la fiche de l'objet posé `it` émet à son rayon (`rangeMeters`). DPG 26 l.43 */
 const aurasDeLaFiche = (it: ItemInstance): (AuraEmise & { cle: unknown })[] =>
-  passifsDeLaFiche(it).flatMap((op) => (op.op === 'aura' && op.rangeMeters !== undefined && it.trappingId
+  passifsDeLaFiche(it).flatMap((op) => (op.op === 'aura' && typeof op.rangeMeters === 'number' && it.trappingId
     ? [{ aura: op, src: { category: 'trappings' as const, id: it.trappingId }, kind: 'intrinseque' as const, cle: op, porteeM: op.rangeMeters }] : []));
 
 /** Les auras de la pièce que `c` sert en chef, pour ceux qui la servent. DPG 34 l.407, l.413, l.419 */
@@ -99,10 +102,10 @@ const aurasDeLaPiece = (c: Combatant, cat: Catalogue): (AuraEmise & { cle: unkno
 
 /** Les `passifsProjetes` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. Une aura au `maitre` ne
  *  touche que le propriétaire de la bête émettrice qui lui est liée (`estLieeAuMaitre`) ; sans case, hors rencontre, un
- *  propriétaire et ses bêtes liées sont ensemble. Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source ; une rune que
+ *  propriétaire et ses bêtes liées sont ensemble. Une zone projette ses `passive` sur ceux qu'elle couvre. Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source ; une rune que
  *  plusieurs objets à portée portent joue pour le seul qui en a le plus d'exemplaires (`donsRetenus`) ; un objet de `poses` émet
- *  pour le camp des héros. ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 13 l.469 ; DPG 33 l.19 ; DPG 34 l.265 */
-export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], poses: readonly ObjetPose[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
+ *  pour le camp des héros. ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 13 l.469 ; DPG 33 l.19 ; DPG 34 l.265 ; VDM 02 l.349-351 */
+export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], poses: readonly ObjetPose[] = [], zones: readonly BattleZone[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
   const mpt = sceneMetresPerTile(scene);
   const sources: { de: Pick<Combatant, 'pos' | 'kind' | 'size' | 'footprint'>; porteur?: Combatant; auras: AuraEmise[]; objets: (AuraEmise & { cle: unknown })[][] }[] = [
     ...combatants.map((c) => ({
@@ -114,7 +117,8 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
   const maitres = new Map(possessions.filter((p) => estLieeAuMaitre(p, cat)).map((p) => [p.uid, p.ownerId]));
   const maitreOuSoi = (c: Combatant): string => maitres.get(c.id) ?? c.id;
   const out = new Map<string, PassiveMod[]>();
-  for (const c of sources.length ? combatants : []) {
+  const projetees = zones.filter((z) => z.passive);
+  for (const c of sources.length || projetees.length ? combatants : []) {
     if (isOutOfAction(c, cat)) continue;
     const touche = ({ de, porteur }: (typeof sources)[number]) => {
       const ensemble = !!porteur && !porteur.pos && !c.pos && maitreOuSoi(c) === maitreOuSoi(porteur);
@@ -133,7 +137,11 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
       ...desActeurs.filter((a, i) => !a.aura.sourceUnique || !desActeurs.slice(0, i).some((b) => memeSource(b.src, a.src))),
       ...donsRetenus(sources.flatMap((s) => s.objets.map((o) => o.filter(touche(s)))), ({ cle }) => cle).flat(),
     ];
-    if (recues.length) out.set(c.id, recues.flatMap(({ aura, src, kind, de, gravure }) => structuredClone(aura.passive).map((op): PassiveMod => ({ op, ...(src ? { src } : {}), ...(kind ? { kind } : {}), ...(de === undefined ? {} : { de }), ...(gravure ? { gravure } : {}) }))));
+    const desZones = projetees.filter((z) => zoneCovers(z, c, scene, cat) && !zoneSansEffetSur(z, c, cat)).flatMap((z) => {
+      const src = z.source && effectRef({ source: z.source });
+      return structuredClone(z.passive ?? []).map((op): PassiveMod => ({ op, ...(src ? { src } : {}), ...(z.casterId ? { de: z.casterId } : {}) }));
+    });
+    if (recues.length || desZones.length) out.set(c.id, [...recues.flatMap(({ aura, src, kind, de, gravure }) => structuredClone(aura.passive).map((op): PassiveMod => ({ op, ...(src ? { src } : {}), ...(kind ? { kind } : {}), ...(de === undefined ? {} : { de }), ...(gravure ? { gravure } : {}) }))), ...desZones]);
   }
   return out;
 }

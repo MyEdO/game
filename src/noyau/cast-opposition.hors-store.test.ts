@@ -152,7 +152,7 @@ describe('Incantation opposée (SpellSpec.opposed — multijet)', () => {
  * juge de #942) : la fenêtre d'incantation est ouverte par le lanceur, donc l'owner de l'étape `cast`
  * est le lanceur ; sans partage d'étape, AUCUN siège ne réunit « voir la fenêtre » ET « piloter la
  * rangée de la cible » → la cible subit sans opposer. Prédicats RÉELS : `modalOwnerOf` (visibilité,
- * `ActiveModal`), `ownsLocal` (gate de rangée, `CastModal`), `intentAllowedFor` (autorité hôte).
+ * fenêtre), `ownsLocal` (gate de rangée, `fenetreDIncantation`), `intentAllowedFor` (autorité hôte).
  */
 describe('Incantation opposée en COOP — la cible d’un autre siège tient sa rangée', () => {
   /** Lanceur (siège 0) + cible héros (siège 1), fenêtre d'incantation OUVERTE par les vraies coutures. */
@@ -188,7 +188,7 @@ describe('Incantation opposée en COOP — la cible d’un autre siège tient sa
     const owner = modalOwnerOf(s);
     return owner === '*' || owner === null || ownsLocal(s, owner);
   };
-  /** Le siège `seat` PILOTE-t-il la rangée de `id` ? (gate de rangée `CastModal` + autorité hôte.) */
+  /** Le siège `seat` PILOTE-t-il la rangée de `id` ? (gate de rangée + autorité hôte.) */
   const tientRangee = (seat: number, id: string): boolean => {
     banc.setState({ net: { ...banc.getState().net, mySeat: seat } });
     const s = banc.getState();
@@ -216,7 +216,7 @@ describe('Incantation opposée en COOP — la cible d’un autre siège tient sa
 
 /**
  * #1028 — la rangée d'OPPOSITION suit la POSSESSION (`jetSurfaced`), pas le `kind` : le PRODUCTEUR
- * (`openCastOpposition`) et le CONSOMMATEUR (gate de rangée `influencesLocally`, `CastModal`) lisent la
+ * (`openCastOpposition`) et le CONSOMMATEUR (gate de rangée `influencesLocally`) lisent la
  * MÊME table de vérité. Une rangée marquée interactive que personne ne peut jouer n'est ni cliquable ni
  * auto-roulée, et `jetValider('opposition')` refuse d'agréger → le flux se BLOQUE (mesuré en solo sur une
  * cible héros `aiControlled`).

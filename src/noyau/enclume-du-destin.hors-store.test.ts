@@ -135,7 +135,7 @@ describe('les trois runes (DPG 34 l.445-455)', () => {
     const banc = frapper(auCombat([graveur(), corps('n25', 26), corps('n26', 27), corps('humain', 2, 'humain')], catalogue && ouvrirLeBanc({ catalogue: catalogue() })), FOYER);
     expect(calme(banc, 'n25', 87)).toEqual({ offert: true, roll: 1 });
     expect(calme(banc, 'n25', 88), 'sans charge').toEqual({ offert: true, roll: 1 });
-    expect(calme(banc, 'n25', 88, false), 'au choix').toEqual({ offert: true, roll: 88 });
+    expect(calme(banc, 'n25', 71, false), 'au choix, et aucun Avantage').toEqual({ offert: true, roll: 71 });
     expect([calme(banc, 'n26', 87).roll, calme(banc, 'humain', 87).roll]).toEqual([87, 87]);
   });
   it('Serment et Acier : 2 PA à l’armure portée, rien sur un lieu nu, jusqu’à la fin du Round suivant', () => {

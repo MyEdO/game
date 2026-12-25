@@ -67,7 +67,7 @@ describe('checkPartyWiped — invariant global hors combat', () => {
       mort: juger({ dead: true }),
       damne: juger({ damned: true }),
       sansTour: juger(inconscient, null),
-      enVisite: juger(inconscient, { ...premierTour(0, 7743), rencontres: [{ visite: banc.getState().compagnieDuGroupe, lieu: { lieu: 'site' as never }, fait: 0 }] }),
+      enVisite: juger(inconscient, { ...premierTour(0, 7743), rencontres: [{ visite: banc.getState().compagnieDuGroupe, lieu: { lieu: 'site' as never }, minute: 0, fait: 0 }] }),
     }).toEqual({ sauveParLeDestin: false, aZero: false, aZeroAffameDebout: false, aZeroAffame: true, mort: true, damne: true, sansTour: true, enVisite: true });
   });
 
