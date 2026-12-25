@@ -98,8 +98,9 @@ const consequenceSurLeSujet = (): string => JSON.stringify({
  *  compte, et le témoin à branches vides annule la ligne que la résolution du jet y écrit de toute façon. */
 const lignesDeJournal = (): number => get().journal.length;
 
-/** DR injecté à la résolution du jet, par issue — le MÊME pour la porte, le témoin et l'oracle. */
-const slDe = (issue: boolean): number => (issue ? 2 : -3);
+/** DR injecté à la résolution du jet, par issue — le MÊME pour la porte, le témoin et l'oracle ; l'échec tient contre un
+ *  opposant au pire de ses dés. */
+const slDe = (issue: boolean): number => (issue ? 2 : -14);
 
 /** ORACLE du contrat positif : la MÊME branche appliquée DIRECTEMENT sur le sujet par le marcheur
  *  d'ACTEUR, dans le MÊME décor et avec le MÊME `OpsCtx` que sa porte (`preparerPorte` — coque et

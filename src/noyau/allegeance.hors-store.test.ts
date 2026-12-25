@@ -216,7 +216,7 @@ describe('la fin du combat', () => {
   });
 
   it('le butin et les pertes lisent le camp de nature', () => {
-    lu(e1).items = [{ uid: 'it-butin', trappingId: 'dague' }] as never;
+    lu(e1).items = [{ uid: 'it-butin', trappingId: 'dague', qualities: [] }] as never;
     const butin = () => { let n = 0; return butinDesVaincus(s().battle!.combatants, ((p: string) => `${p}-${n++}`) as never, CAT); };
     const pertes = () => pertesDuCombat(avantLesPertes([]), [{ ...lu('h2'), dead: true }], s().battle!.combatants, CAT);
     lu(e1).dead = true;

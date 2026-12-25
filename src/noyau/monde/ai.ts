@@ -1395,8 +1395,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         const allies = [enemy, ...squad].filter((a) => a.pos);
         let best: { center: Pt; net: number } | null = null;
         for (const center of sp.pose ? [sp.pose.centre] : (offensiveZde ? shootableHeroes : allies).filter((c) => sp.vise?.(c) !== false).map((c) => c.pos!)) {
-          if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
-          if (!sp.pose && !losAt(center)) continue;
+          if (!sp.pose && ((sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) || !losAt(center))) continue;
           const couvre = couvertureDeLaZdE(scene, forme, pos, center, cat);
           const touche = (c: Combatant): boolean => couvre(c) && (sp.pose?.touche(c) ?? true);
           const adverses = shootableHeroes.filter(touche), siens = allies.filter(touche);

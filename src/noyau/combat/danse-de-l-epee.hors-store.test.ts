@@ -198,7 +198,7 @@ describe('ce que fait chaque technique', () => {
       const [H, E] = [de('H', 'heros', 1, 5), de('E', 'ennemi', 5, 5)];
       if (perce) H.items![0].qualities.push({ id: 'rune-de-clairvoyance' });
       combattre([H, E]);
-      banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Fumée' as never, tiles: [{ x: 3, y: 5 }], duration: { rounds: 9 }, blocksLoS: true, vapeur: true }] } });
+      banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Fumée' as never, tiles: [{ x: 3, y: 5 }], duration: { scale: 'rounds', left: 9 }, blocksLoS: true, vapeur: true }] } });
       return frappes(() => tenter(H, 'envol-du-phenix', 45));
     };
     expect([coups(true), coups(false)]).toEqual([[['H', 'E']], []]);

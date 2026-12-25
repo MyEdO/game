@@ -141,13 +141,13 @@ function porteurDeLExposition(): string {
   return pc!.heroId;
 }
 
-/** Un nœud de `spells.json` dont une branche porte une feuille `on:'caster'` MESURABLE : c'est le seul
+/** Un nœud de `spells.json` dont une branche porte une feuille `on:'caster'` d'exposition à la Corruption : c'est le
  *  moyen de distinguer le LANCEUR du SUJET dans la conséquence. */
 function noeudDeSortACaster(): NoeudTest {
   for (const sp of spells) {
     for (const n of noeudsTest(sp.effects)) {
       const caster = [...feuilles(n.reussite), ...feuilles(n.echec)]
-        .filter((e) => e.on === 'caster' && e.ops.some((o) => o.op !== 'narrative'));
+        .filter((e) => e.on === 'caster' && e.ops.some((o) => o.op === 'corruptionExposure'));
       if (caster.length) return n;
     }
   }

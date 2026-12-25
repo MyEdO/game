@@ -106,7 +106,7 @@ function zonesDuCombatRendues(prev: EtatDeJeu, scene: EtatDeJeu['scene'], s: Eta
 /** Porte le corps posé `c` à la hauteur que ses passifs lui donnent, ou l'en redescend ; rend s'il a bougé. VDM 06 l.391 */
 function suivreSonAltitude(scene: EtatDeJeu['scene'], c: Combatant, cat: Catalogue): boolean {
   const { pos } = c, altitude = altitudeDe(c, cat);
-  if (!pos || isStructure(c) || porteParLaScene(c, cat) || (altitude === 0 && !pos.h)) return false;
+  if (!scene || !pos || isStructure(c) || porteParLaScene(c, cat) || (altitude === 0 && !pos.h)) return false;
   const voulue = positionPosee(scene, pos, cat, altitude);
   if (Math.abs((voulue.h ?? 0) - (pos.h ?? 0)) < 1e-9) return false;
   c.pos = voulue;
@@ -207,8 +207,9 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  * La bête d'un héros placé, hors de la file, et la fiche gardée d'un PNJ (`CHAMPS_DES_PNJ`) reçoivent les leurs de même.
  * LRCC 23 l.429 ; LDB 48 l.595-603 ; VDM 08 l.259-272
  */
-function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
-  if (ENTREES_DES_PASSIFS.every((k) => s[k] === prev[k])) return {};
+function passifsProjetesSuivis(prev: EtatDeJeu & Partial<CatalogueDeLaPartie>, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
+  const memeCatalogue = catalogueDu(s) === catalogueDu(prev);
+  if (memeCatalogue && ENTREES_DES_PASSIFS.every((k) => s[k] === prev[k])) return {};
   const { battle, possessions, scene, partyPos } = s;
   const cat = catalogueDu(s);
   const poses = objetsPoses(scene, s.objetsAuSol, cat);
@@ -285,7 +286,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
       poser(bete, voulusPour(bete, auras));
     }
     return poser(c, voulusPour(c, auras, duPersonnel)) ? ECRIT_EN_PLACE : c;
-  }, !battle && !s.vessel && memeAide && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
+  }, !battle && !s.vessel && memeCatalogue && memeAide && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
   return { ...ecriture, ...suivies, ...(change ? { battle: { ...battle!, ...suivies.battle } } : {}), ...(etats.length ? { pendingLogQueue: [...s.pendingLogQueue, ...etats] } : {}) };
 }
 

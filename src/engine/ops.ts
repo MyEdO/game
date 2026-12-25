@@ -3268,7 +3268,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Le bras de `duBras` : celui du coup, à défaut de sa main nommée. CRB 038 l.142
         const main = o.weaponHand ?? (o.duBras ? mainDuBras(ctx.location) : undefined);
         if (o.duBras && !main) break;
-        if ((o.unite && o.unite !== 'dr') || (testModRestreint(o) && !(o.movementOnly && o.characteristic))) {
+        if ((o.unite && o.unite !== 'dr') || (testModRestreint({ ...o, contexte: undefined }) && !(o.movementOnly && o.characteristic))) {
           const { effet, pourLaProchaineAventure: _aventure, ...passif } = charge;
           (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, ...(effet ? { effectId: effet } : {}), passive: [passif] });
           appliquer(charge, duree);

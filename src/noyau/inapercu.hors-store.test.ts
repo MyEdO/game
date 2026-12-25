@@ -246,7 +246,7 @@ describe('la fumée percée', () => {
   it('n’arrête ni la Ligne de Vue ni l’écran de qui porte `percer`', () => {
     const { scene } = s();
     const cases = Array.from({ length: 7 }, (_, i) => ({ x: 13, y: 7 + i }));
-    const zone = { id: 'z', label: 'Fumée', area: { kind: 'rect', x: 13, y: 7, w: 1, h: 7 }, tiles: cases, blocksLoS: true, roundsLeft: 5 };
+    const zone = { id: 'z', label: 'Fumée', area: { kind: 'rect', x: 13, y: 7, w: 1, h: 7 }, tiles: cases, blocksLoS: true, vapeur: true, duration: { scale: 'rounds', left: 5 } };
     lu(e1).pos = { x: 15, y: 10 };
     banc.setState({ battle: { ...s().battle!, zones: [zone] as never } });
     const enVue = () => [...sourcesEnVue(s().battle!, scene!, voileDuLieu(s(), lu('h1')), lu('h1'))].some((c) => c.id === e1);
@@ -262,7 +262,7 @@ describe('la fumée percée', () => {
     lu('h1').skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 }];
     const contre = () => counterspellCandidates(s().battle!, scene!, (c) => voileDuLieu(s(), c), lu(e1), lu('h2'), s().catalogue).some((c) => c.id === 'h1');
     expect(contre()).toBe(true);
-    const zone = { label: 'Fumée', tiles: Array.from({ length: 7 }, (_, i) => ({ x: 13, y: 7 + i })), blocksLoS: true, duration: { scale: 'rounds', left: 5 } };
+    const zone = { label: 'Fumée', tiles: Array.from({ length: 7 }, (_, i) => ({ x: 13, y: 7 + i })), blocksLoS: true, vapeur: true, duration: { scale: 'rounds', left: 5 } };
     banc.setState({ battle: { ...s().battle!, zones: [zone] as never } });
     const percee = () => [contre(), voileDuLieu(s(), lu('h1')).fumee.length];
     expect(percee()).toEqual([false, 7]);

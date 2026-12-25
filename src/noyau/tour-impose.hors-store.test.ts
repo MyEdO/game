@@ -17,7 +17,7 @@ import { rangeeDeDispersion } from '../engine/scatter';
 import { garanti } from '../lib/garanti';
 import { testScene } from '../scenes/test-fixture';
 import { ACTION_GATES } from './actionRegistry';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { auContact } from './monde/footprint';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
@@ -62,6 +62,7 @@ const SORTS = [
   { ...sort('trait-noir', 0, { op: 'wounds', amount: 5, type: 'magique' } as never), range: { kind: 'distance', value: 48, unit: 'm' }, target: { kind: 'count', value: 1 } } as never as SpellData,
 ];
 const CAT = catalogueAvec({ 'spells.json': SORTS });
+const CAT_5E = catalogueAvec({ 'spells.json': SORTS }, JEU_DE_TEST_5E.composition);
 
 let banc: Banc;
 let e1: string;
@@ -289,15 +290,16 @@ describe('les refus nomment le sort', () => {
     expect([debout > parLEffet, parLEffet]).toEqual([true, terrainsFermesA(lu('h1'), CAT, true)?.size ?? 0]);
   });
 
-  it('la gratuite au pistolet de l’autre main échappe à l’interdit de mêlée (CRB 036 l.209)', () => {
+  it('la gratuite au pistolet de l’autre main attend que rien n’interdise aucune des deux armes (CRB 036 l.209)', () => {
+    banc.recomposer(CAT_5E);
+    lu('h1').fate = 0;
     places({ h1: [10, 10], [e1]: [11, 10] });
     const pistolet = { label: 'Pistolet', type: 'distance', range: 20, uid: 'pistolet', hand: 'secondaire', damage: { flat: 8 }, qualities: [{ id: 'pistolet' }], loaded: true };
     lu('h1').weapons = [{ ...MELEE, uid: 'epee', hand: 'main' }, pistolet] as never;
     const prises = () => { accorderLAttaqueGratuite(banc.getState, banc.setState, lu('h1'), { op: 'grantFreeAttack', when: 'immediate', weapon: 'autreMain' } as never, { key: 'seconde', cap: 9, targetId: e1, apresLeCoup: { armeUid: 'epee', touche: true } } as never, {}); return lu('h1').freeAttacksThisRound?.seconde ?? 0; };
     expect(prises()).toBe(1);
-    lancer('main-close', 'h1');
     expect(prises()).toBe(2);
-    lancer('paix', 'h1');
+    lancer('main-close', 'h1');
     expect(prises()).toBe(2);
   });
 });

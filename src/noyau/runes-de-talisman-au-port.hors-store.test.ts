@@ -155,7 +155,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
 
   describe('Clairvoyance (DPG 34 l.183 ; MDG 06 l.259)', () => {
     const CLAIR = { id: 'rune-de-clairvoyance' };
-    const VAPEUR: BattleZone = { label: 'Vapeur' as never, tiles: [{ x: 3, y: 0 }], duration: { rounds: 9 }, blocksLoS: true, vapeur: true };
+    const VAPEUR: BattleZone = { label: 'Vapeur' as never, tiles: [{ x: 3, y: 0 }], duration: { scale: 'rounds', left: 9 }, blocksLoS: true, vapeur: true };
     const MAGIQUE: BattleZone = { ...VAPEUR, source: { kind: 'sort', id: 'voile-de-tenebres' } };
     const MUR: BattleZone = { ...MAGIQUE, vapeur: undefined, source: { kind: 'sort', id: 'edifice-erige' } };
     const auCombat = (n: number, zone: BattleZone, visibilite?: string) => {

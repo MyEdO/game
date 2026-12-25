@@ -493,7 +493,7 @@ import { optionDesignee } from '../engine/optionsDuChoix';
 import type { ObjetVise } from '../engine/items';
 import { caseDuRegard, caseOuSeTient, yeuxDe } from './visionState';
 import { aPorteeDe } from './monde/exploreNav';
-import { slBonus, valeurSansTirage, valeurAuDR, type DrsDuCtx, type FormuleAuDR } from '../engine/formule';
+import { slBonus, valeurSansTirage, valeurAuDR, type DrsDuCtx } from '../engine/formule';
 import {
   aUnePasseDuLanceur,
   certainFlowOps,
@@ -725,7 +725,7 @@ import {
   type JetPourToucher,
 } from '../engine/items';
 import { objetsDuSort } from '../engine/objetsDuSort';
-import type { FormuleSansTirage } from '../engine/ops';
+import type { FormuleAuDR, FormuleSansTirage } from '../engine/ops';
 import { crochetDuSol, porteurDuLot, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
 import { payerLesVictoires } from './paieDesAmbitions';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
@@ -7749,7 +7749,7 @@ export function drainerLesGratuites(get: Get, actor: Combatant): boolean {
 //    `test` EN AMONT (cadence-aware : héros manuel = jet influençable ; ennemi/auto = inline). ──
 
 /** `actor` peut-il se voir offrir l'attaque gratuite `op` contre `fa.targetId` : plafond /Round (`fa.cap` = niveau, via
- *  `freeAttacksThisRound[fa.key]`), 1× par chargeur, l'attaque que rien n'interdit à la portée de son arme (`refusDAttaquer`), sur qui il n'est pas détourné (`refusDuDetourne`), et payable à son prix (`attaquePayable`).
+ *  `freeAttacksThisRound[fa.key]`), 1× par chargeur, l'attaque que rien n'interdit (`refusDAttaquer`, `armeDeLAutreMain`), sur qui il n'est pas détourné (`refusDuDetourne`), et payable à son prix (`attaquePayable`).
  *  Prédicat unique de l'offre (`resolveFreeAttacks`, la Fuite) et de la frappe (`applyTalentFreeAttack`).
  *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500 ; CRB 037 l.21 ; CRB 036 l.209 ; DPG 21 l.99 */
 function attaqueGratuiteOffrable(get: Get, actor: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, fa: FreeAttackFreeze): boolean {
@@ -7759,8 +7759,7 @@ function attaqueGratuiteOffrable(get: Get, actor: Combatant, op: Extract<GameOp,
   if (cible && refusDuDetourne(get, actor, cible)) return false;
   if (op.coutEnChance !== undefined && !peutDepenserLaChance(actor, op.coutEnChance, get().catalogue)) return false;
   if (op.perChargerOncePerRound && (uses[`${fa.key}:${fa.targetId}`] ?? 0) >= 1) return false;
-  const portee = op.weapon === 'autreMain' && cible ? armeDeLAutreMain(get, actor, cible, fa.apresLeCoup?.armeUid)?.type : undefined;
-  if (refusDAttaquer(actor, portee ?? 'melee', get().catalogue)) return false;
+  if (op.weapon === 'autreMain' ? cible && !armeDeLAutreMain(get, actor, cible, fa.apresLeCoup?.armeUid) : refusDAttaquer(actor, 'melee', get().catalogue)) return false;
   return attaquePayable(get().battle, actor, coutDeLAttaqueGratuite(op), get().catalogue);
 }
 
@@ -14661,8 +14660,9 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Omit<Dis
 }
 
 /** Le Sort `spellId` de `casterId` prend fin sur `porteurs` : ses effets et ses États, ses zones, celles des scènes quittées comprises, ses invoqués, puis la fin de ses
- *  effets (`jouerLesFinsDEffet`) et ce qu'elle pose encore de lui. LDB 46 l.160 ; LRCC 23 l.69 ; ADE3 27 l.21 */
-export function leverLeSort(get: Get, set: SetFn, porteurs: readonly Combatant[], { spellId, casterId }: { spellId: string; casterId?: string }, dissipe: boolean): Applique {
+ *  effets (`jouerLesFinsDEffet`) et ce qu'elle pose encore de lui. LDB 46 l.160 ; LRCC 23 l.69 ; ADE3 27 l.21 `atteinte`, ce qui le lève, se dit
+ *  entre ce qui part et ce que cette fin entraîne. */
+export function leverLeSort(get: Get, set: SetFn, porteurs: readonly Combatant[], { spellId, casterId }: { spellId: string; casterId?: string }, dissipe: boolean, atteinte: Applique = []): Applique {
   const lignes: Applique = [];
   const invoque = (c: Readonly<Combatant>): boolean => c.summon?.spellId === spellId && (casterId === undefined || c.summon.byId === casterId);
   const retirerSesPoses = (): void => {
@@ -14680,6 +14680,7 @@ export function leverLeSort(get: Get, set: SetFn, porteurs: readonly Combatant[]
   };
   const retraits = dissipateSpell([...porteurs], spellId, casterId, lignes, get().catalogue);
   retirerSesPoses();
+  lignes.push(...atteinte);
   for (const { porteur, echus } of retraits) lignes.push(...jouerLesFinsDEffet(get, set, porteur, echus, dissipe, retraits));
   retirerSesPoses();
   return lignes;
@@ -14714,7 +14715,7 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
   if (done) {
     const tous = [...porteursDeSorts(get())];
     for (const c of tous) if (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId) c.dispel = undefined;
-    lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni }, ...leverLeSort(get, set, tous, { spellId: sort.spellId, casterId: sort.spellCasterId }, true));
+    lignes.push(...leverLeSort(get, set, tous, { spellId: sort.spellId, casterId: sort.spellCasterId }, true, [{ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni }]));
     const { travelPlan } = get();
     if (travelPlan?.vehicle) set({ travelPlan: { ...travelPlan } });
     if (participants[0]) sortDissipePar(get, set, participants[0], step.teste, sort.spellCasterId, sort.spellId);

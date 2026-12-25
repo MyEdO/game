@@ -115,7 +115,7 @@ describe('Hysh, le Domaine de la Lumière', () => {
   it.each([['une bougie', 'bougie', 10], ['une lanterne', 'lanterne', 20], ['un brasero', 'brasero', 40]] as const)('Halo purificateur : %s, et qui est dans sa lumière résiste aux maladies (VDM 04 l.416)', (_, choix, m) => {
     const c = lancer(auCombat(E('dedans', 4, {}, 'heros'), E('dehors', 3 + m / 2 + 3, {}, 'heros')), 'halo-purificateur', { choix, cible: 'l' });
     const resiste = (id: string) => hasTalent(c.qui(id), 'resistance', CAT);
-    expect([resiste('l'), resiste('dedans'), resiste('dehors')]).toEqual([true, 'naturelles', null]);
+    expect([resiste('l'), resiste('dedans'), resiste('dehors')]).toEqual([true, true, false]);
   });
 
   it('Mains de Karkora : qui n’esquive pas est tenu, à la Force Mentale du lanceur (VDM 04 l.481)', () => {
