@@ -950,7 +950,7 @@ import { capEnCombat, provenanceDesNavires, vientDeFace } from './planDeNavire';
 import { ouvrirLUsure } from './usureDArmure';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { manoeuvrerParLeBarreur, viragesAdmis } from './shipManeuver';
-import { armeDeChoc, avancerLesCoquesLancees } from './conduiteDeCoque';
+import { armeDeChoc, avancerLesCoquesLancees, prixDeLAllure } from './conduiteDeCoque';
 import { auPasEnCombat } from './problemeDeVehicule';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachineCrew';
@@ -1512,7 +1512,7 @@ function effectifDeLArmeSuffisant(active: Combatant, arme: Weapon, combatants: C
  *  (la Recharge ne concerne que l'arme effectivement tirée, `firedWeapon`). */
 export function firedAttackBlock(get: Get, active: Combatant, target: Combatant, weaponUid?: string): Extract<RaisonDuRefus, { motif: 'equipeTropReduite'
   | 'attaqueInterdite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir' | 'engageSansPistolet' | 'armeARecharger'
-  | 'armesADistanceBannies' | 'sansMunition' | 'tirTropProche' | 'tirHorsArc' | 'pieceDejaTiree' | 'reserveDuVehicule' | 'bordFerme' }> | null {
+  | 'armesADistanceBannies' | 'sansMunition' | 'tirTropProche' | 'tirHorsArc' | 'pieceDejaTiree' | 'pieceHorsService' | 'vehiculeEpave' | 'reserveDuVehicule' | 'bordFerme' }> | null {
   const b = get().battle;
   // Arme effectivement testée + distance PAR CETTE ARME (#BUG-A, poule-et-œuf) : choix EXPLICITE (poste
   // servi → `weaponUid`) sinon chaque candidate de mêlée évaluée avec SA PROPRE géométrie (`pickAttackWeapon`,
@@ -3670,7 +3670,8 @@ export function applyCriticalToTarget(
   }
   if (porteur === 'coque') {
     const emplacement = ctx?.coup?.mode === 'melee' ? ctx.coup.res.emplacement : undefined;
-    if (!emplacement && !tableDeLaCoque(target, cat)?.tirage) {
+    const table = tableDeLaCoque(target, cat);
+    if (!emplacement && !table?.tirage && !table?.parDefaut) {
       log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'sansTable' })); // EDOC 07 l.334
       return 'aucune';
     }
@@ -14379,7 +14380,7 @@ function secoursVoulu(get: Get, active: Combatant): { marin: string; etat: strin
 function arretVoulu(get: Get, conducteur: Combatant): string | undefined {
   const s = get(), { battle, catalogue: cat } = s;
   const coque = conducteur.station && battle ? vehiculeDeBord(battle.combatants, conducteur, cat) : undefined;
-  if (!battle || !coque || auPasEnCombat(coque, cat) || !coque.conditions.some(({ id }) => entreeDe('etats', id, cat)?.effects?.some((e) => e.trigger === 'onAllureForcee'))) return undefined;
+  if (!battle || !coque || auPasEnCombat(coque, cat) || !prixDeLAllure(coque, cat).length) return undefined;
   const offertes = offresDeLActif({ active: conducteur, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).flatMap((o) => (o.gate.ok && o.args.maneuverId ? [o.args.maneuverId] : []));
   const porte = (def: ManeuverDef, pred: (op: GameOp) => boolean): boolean => maneuverEffects(def).some((e) => flowPorteUneOp(e.flow, pred));
   return selfManeuversOf(traitsPortes(conducteur, cat), cat)

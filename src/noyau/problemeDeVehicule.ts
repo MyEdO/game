@@ -7,6 +7,7 @@
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { etatAZeroTenu } from '../engine/shipBuild';
 import { hasCondition, isOutOfAction, retirerLEtat } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import type { FlowTestNode } from '../engine/flowCore';
@@ -43,9 +44,9 @@ const VEHICULE_HORS_D_USAGE = 'vehicule-hors-d-usage';
 export const vehiculeAuPas = (plan: TravelPlan, cat: Catalogue): boolean =>
   !!plan.vehicle && hasCondition(plan.vehicle, VEHICULE_ENDOMMAGE, cat);
 
-/** `vehicule` ne se conduit plus. EDOC 07 l.268, l.274 ; SWC 05 l.95 */
+/** `vehicule` ne se conduit plus : hors d'usage, ou une épave. EDOC 07 l.268, l.274 ; SWC 05 l.95 ; EW 19 l.122 */
 export const vehiculeHorsDUsage = (vehicule: Combatant | undefined, cat: Catalogue): boolean =>
-  !!vehicule && hasCondition(vehicule, VEHICULE_HORS_D_USAGE, cat);
+  !!vehicule && (hasCondition(vehicule, VEHICULE_HORS_D_USAGE, cat) || !!etatAZeroTenu(vehicule, cat));
 
 /** L'id de la table des Problèmes de véhicule. EDOC 07 l.259-264 */
 export const PROBLEMES_DE_VEHICULE = 'problemes-vehicule';

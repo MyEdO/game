@@ -35,6 +35,7 @@ import {
   iconeDeLObjet,
   etatDeLaJauge,
   jaugesTenues,
+  sureteDe,
   rechargeDuTour,
   refusDeLaPiece,
   vehiculeDeBord,
@@ -1952,26 +1953,29 @@ const mouvementEnJetons = ([restant, total]: readonly [number, number], echelle:
   ],
 });
 
-/** Le véhicule où l'actif `c` est à bord : sa réserve sur son maximum, les places tenues de chaque bord, puis la pièce qu'il
- *  sert, son prix, et pourquoi elle ne tire pas (`refusDeLaPiece`) ; chacun de ses États, ce qui en reste et ce qui le lève. EW 16 l.11-31 ; EW 18 l.7-15 ; EW 19 l.5-9 */
+/** Le véhicule où l'actif `c` est à bord : sa réserve sur son maximum en vigueur, chacun de ses États, ce qui en reste et ce qui
+ *  le lève, les places tenues de chaque bord, ses pièces hors service, puis celle qu'il sert, son prix, et pourquoi elle ne tire
+ *  pas (`refusDeLaPiece`). EW 16 l.11-31 ; EW 18 l.7-15 ; EW 19 l.5-9 */
 function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue): Element[] {
   const coque = vehiculeDeBord(combatants, c, cat);
   if (!coque) return [];
   const fiche = entreeDe('vehicles', coque.creatureId, cat);
   const reserve = jaugesTenues(coque, cat).find((j) => j.surete);
+  const surete = reserve && sureteDe(coque, reserve, cat);
   const tenues = (id: string) => combatants.filter((x) => coque.crewIds?.includes(x.id) && fiche?.stations?.some((s) => s.bord?.id === id && s.station.id === x.station)).length;
   const piece = coque.postes?.find((p) => p.item.uid === c.mannedPoste?.item.uid);
   const refus = humanizeRefus(refusDeLaPiece(combatants, piece?.item.uid, cat), cat);
   return [
-    ...(reserve?.surete ? [jauge('reserve', reserve.label, [etatDeLaJauge(coque.jauges, reserve).score, reserve.surete.max])] : []),
-    ...(fiche?.bords ?? []).map((b) => puce(`bord/${b.id}`, t(b.ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), t('ecran.jauge', { courant: tenues(b.id), max: b.places }))),
-    ...(piece?.cout ? [puce('piece', piece.item.label, `${piece.cout.points} ${entreeDe('jauges', piece.cout.en.id, cat)?.label}`, null, refus ? 'alerte' : 'neutre')] : []),
-    ...(refus ? [ligne('piece/refus', refus, 'alerte')] : []),
+    ...(surete ? [jauge('reserve', reserve.label, [etatDeLaJauge(coque.jauges, reserve).score, surete.max])] : []),
     ...etatsEnPuces(coque.conditions.map((e) => ({ id: e.id, valeur: e.value })), cat).map((p, i) => {
       const { id, roundsLeft: n } = coque.conditions[i];
       const dits = [n && t('ecran.vehicule.etat.rounds', { n, s: n > 1 ? 's' : '' }), entreeDe('etats', id, cat)?.recover?.enjeu].filter(Boolean);
       return { ...p, id: `vehicule/${p.id}`, detail: dits.length ? dits.join(' ') : null };
     }),
+    ...(fiche?.bords ?? []).map((b) => puce(`bord/${b.id}`, t(b.ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), t('ecran.jauge', { courant: tenues(b.id), max: b.places }))),
+    ...(coque.postes ?? []).filter((p) => p.horsService).map((p) => puce(`horsService/${p.item.uid}`, p.item.label, t('ecran.piece.horsService'), null, 'alerte')),
+    ...(piece?.cout ? [puce('piece', piece.item.label, `${piece.cout.points} ${entreeDe('jauges', piece.cout.en.id, cat)?.label}`, null, refus ? 'alerte' : 'neutre')] : []),
+    ...(refus ? [ligne('piece/refus', refus, 'alerte')] : []),
   ];
 }
 
@@ -2044,7 +2048,7 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
 }
 
 /** Les refus qui ferment un candidat sans le retirer de la barre : il y reste, sa raison dite. EW 16 l.29-31 ; EW 19 l.5-7 */
-const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['pieceDejaTiree', 'reserveDuVehicule', 'tropGrandPourLaPlace', 'allieRetenu']);
+const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['pieceDejaTiree', 'pieceHorsService', 'vehiculeEpave', 'reserveDuVehicule', 'tropGrandPourLaPlace', 'allieRetenu']);
 
 /** Les parts de l'économie du tour montrées en emplacements fixes : les plaques de l'Action et le coin du tour. */
 const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);

@@ -84,10 +84,14 @@ function forcer(get: Get, set: Set, coque: Combatant): void {
   if (battle && !auPasEnCombat(coque, cat)) emitCombatEvent('onAllureForcee', { get, set, battle, self: coque, sink: (e) => enfilerAuJournal(get, set, [e], coque.id) });
 }
 
-/** L'allure `quoi`, plus vive que le pas, dite avec ce que les États de `coque` y paient (`onAllureForcee`). EDOC 07 l.280 */
+/** Ce que chaque État de `coque` lui fait payer d'une allure plus vive que le pas (`onAllureForcee`). EDOC 07 l.280 */
+export const prixDeLAllure = (coque: Combatant, cat: Catalogue) =>
+  coque.conditions.flatMap(({ id }) => entreeDe('etats', id, cat) ?? []).flatMap(({ label, effects }) =>
+    (effects ?? []).flatMap(({ trigger, flow }) => (trigger === 'onAllureForcee' ? [{ etat: dataLabel(label), flow }] : [])));
+
+/** L'allure `quoi`, plus vive que le pas, dite avec son prix (`prixDeLAllure`). EDOC 07 l.280 */
 const allurePayee = (coque: Combatant, quoi: PlayerText, cat: Catalogue): PlayerText =>
-  coque.conditions.flatMap(({ id }) => entreeDe('etats', id, cat) ?? []).reduce((dit, { label, effects }) =>
-    (effects ?? []).filter((e) => e.trigger === 'onAllureForcee').reduce((d, { flow }) => t('opt.conduite.forcee', { allure: d, etat: dataLabel(label), effet: humanizeFlow(flow, [], cat) }), dit), quoi);
+  prixDeLAllure(coque, cat).reduce((dit, { etat, flow }) => t('opt.conduite.forcee', { allure: dit, etat, effet: humanizeFlow(flow, [], cat) }), quoi);
 
 /** Les États de `coque` qui ferment sa conduite (`gating.action`). EDOC 07 l.284 */
 const emballements = (coque: Combatant, cat: Catalogue) =>

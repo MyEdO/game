@@ -206,7 +206,7 @@ interface SecoursALaCoque { marin: Combatant; coque: Combatant; etat: string }
 
 /** Les secours que l'actif offre à son véhicule : les siens, s'il est de l'équipage (`shipOfCrew`) ; ceux de son équipage sans
  *  tour propre, s'il est le véhicule. Qui n'est pas en état d'agir n'en offre aucun, ni qui ne tient pas la
- *  station que l'État exige (`recover.stations`). EDOC 07 l.284 ; MDG 13 l.491, l.588, l.676 ; MDG 14 l.39 */
+ *  station que l'État exige (`recover.stations`). EDOC 07 l.284 ; EW 17 l.20 ; MDG 13 l.491, l.588, l.676 ; MDG 14 l.39 */
 function secoursALaCoque({ active, battle, catalogue }: Pick<ActionSelectorCtx, 'active' | 'battle' | 'catalogue'>): SecoursALaCoque[] {
   const cat = catalogueDu({ catalogue });
   const coque = isVehicle(active) ? active : shipOfCrew(battle.combatants, active.id);

@@ -470,10 +470,14 @@ export type RaisonDuRefus =
   | { motif: 'manoeuvreFermee'; manoeuvre: NomDeDonnee; condition: Condition }
   /** `minute` : celle de `gameTime` où elle rouvre. */
   | { motif: 'manoeuvreEnDelai'; manoeuvre: NomDeDonnee; minute: number }
-  | { motif: 'attelageIncomplet' | 'vehiculeHorsDUsage' | 'vehiculeIncontrolable' | 'vehiculeALArret' | 'vehiculeDejaAvance' | 'vehiculeSansChoc' }
+  | { motif: 'attelageIncomplet' | 'vehiculeHorsDUsage' | 'vehiculeALArret' | 'vehiculeDejaAvance' | 'vehiculeSansChoc' }
+  /** L'État `etat` du véhicule arrête sa marche. EW 17 l.20 */
+  | { motif: 'vehiculeArrete'; etat: NomDeDonnee }
+  /** L'État `etat` du véhicule en fait une épave. EW 19 l.122 */
+  | { motif: 'vehiculeEpave'; etat: NomDeDonnee }
   | { motif: 'stationDejaServie'; station: NomDeDonnee }
   | { motif: 'bordFerme' }
-  | { motif: 'pieceDejaTiree'; arme: NomDeDonnee }
+  | { motif: 'pieceDejaTiree' | 'pieceHorsService'; arme: NomDeDonnee }
   | { motif: 'tropGrandPourLaPlace'; qui: NomDeDonnee; vehicule: NomDeDonnee }
   | { motif: 'allieRetenu'; qui: NomDeDonnee }
   /** Le véhicule n'a que `reserve` points de `jauge`, le geste en coûte `cout`. */

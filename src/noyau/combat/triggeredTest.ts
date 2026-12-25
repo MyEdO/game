@@ -104,6 +104,7 @@ import {
   issuesDuFlow,
   lierLesTirages,
   flowHasImpureOp,
+  flowPorteUneOp,
   flowHasOpADe,
   flowOffreUnChoixDOp,
   flowHasTest,
@@ -212,7 +213,7 @@ import { ligneParSeuil } from '../../engine/reglesChiffrees';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { reachTiles } from '../../engine/engagement';
 import { caracDuCombattant, resolveFormula, valeurSansTirage, type Referent } from '../../engine/formule';
-import { etatDeLaJauge, jaugesTenues } from '../../engine/jauges';
+import { etatDeLaJauge, jaugesTenues, sureteDe } from '../../engine/jauges';
 import { t } from '../../i18n';
 import { libelleDuCout } from '../codex/humanize';
 import { depenserLaChance } from '../rollFlowFactory';
@@ -227,6 +228,8 @@ import {
   interrompreParUnEtat,
   poursuivreLesFrappes,
 } from '../combatFlow';
+import { isVehicle } from '../../engine/coque';
+import { ouvrirLesCritiques } from '../critiqueDeNavire';
 import { ralentirLaCharge } from './chargeDeChoc';
 import { desarconner, quitterLaRencontre, sAccrocher, subirEnSelle } from './desarconnement';
 import {
@@ -289,11 +292,11 @@ const conditionsDuFlow = (ctx: ExecCtx, catalogue: Catalogue): ConditionCtx => {
   return cc;
 };
 
-/** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet, un Test
+/** La branche d'un Test déclenché passe par le walker de COMBAT (`runCombatFlow`) : elle porte une op à crochet, un Critique de coque, un Test
  *  imbriqué, une op qui demande un dé à la porte (#1508) ou un choix à sa cible, ou une feuille au héros qu'elle désigne (`heroId`), que le
  *  chemin pur ne joue pas. */
 export const brancheDuWalkerDeCombat = (branch: Flow): boolean =>
-  flowHasImpureOp(branch) || flowHasTest(branch) || flowHasOpADe(branch) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
+  flowHasImpureOp(branch) || flowPorteUneOp(branch, (o) => o.op === 'shipCritical') || flowHasTest(branch) || flowHasOpADe(branch) || flowOffreUnChoixDOp(branch) || !walkFlow(branch, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.heroId !== undefined ? 'stop' : undefined));
 
 /** L'issue du `jet` de l'étape `step`, ou de sa `rangee` quand chaque rangée joue sa branche : au DR net de l'opposition
  *  figée de l'étape ; sinon au DR exigé (`requireSL`), la Maladresse d'une étape à rangées se lisant sur elles sous l'agrégat
@@ -860,6 +863,22 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
           return FIN_DU_FLOW;
         }
       }
+      // Les Critiques qu'ouvre la réserve du véhicule (`ouvrirLesCritiques`) : leurs dés retiennent les autres ops de la
+      // feuille et la suite. EW 18 l.13
+      const critiques = node.effet.ops.flatMap((op) => (op.op === 'shipCritical' ? [op] : []));
+      if (critiques.length && isVehicle(unit)) {
+        const avant = comptePorteursDeSuite(ctx.get());
+        enfilerAuJournal(ctx.get, ctx.set, ouvrirLesCritiques(ctx.get, ctx.set, {
+          coqueId: unit.id, file: critiques.flatMap((op) => Array.from({ length: Math.round(resolveFormula(op.count, caracDuCombattant(unit, catalogue), undefined, undefined, undefined, undefined, undefined, undefined, catalogue)) }, () => (op.location === 'aleatoire' ? 'aTirer' as const : { id: op.location.id }))),
+          ...(critiques.some((op) => op.equipageEpargne) ? { equipageEpargne: true as const } : {}),
+        }), unit.id);
+        ctx.set(touchActors(ctx.get()));
+        const ops = node.effet.ops.filter((op) => op.op !== 'shipCritical');
+        const etapes: Flow[] = [...(ops.length ? [{ ...node, effet: { ...node.effet, ops } }] : []), ...reste().etapes];
+        if (comptePorteursDeSuite(ctx.get()) <= avant) { runCombatFlow({ ...vivant }, { kind: 'sequence', etapes }); return FIN_DU_FLOW; }
+        if (etapes.length) confierLaSuite(ctx.set, [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes })]);
+        return FIN_DU_FLOW;
+      }
       // `applyLeafOps` = SOURCE UNIQUE d'application d'une feuille : contexte de FEUILLE
       // (untilTime/label bakés — consommable) + programmation des ops IMPURES `delayed`.
       const lines = applyLeafOps(ctx.get, ctx.set, unit, node.effet, oc);
@@ -1165,8 +1184,9 @@ function risqueLaSurete(ctx: ExecCtx, puis: Flow, ref: Referent): boolean {
   const { catalogue: cat } = ctx.get();
   const { hull } = ctx.opsCtx ?? {};
   const reserve = hull && jaugesTenues(hull, cat).find((j) => j.surete);
-  if (!hull || !reserve?.surete) return false;
-  const { min, max } = reserve.surete;
+  const surete = reserve && sureteDe(hull, reserve, cat);
+  if (!surete) return false;
+  const { min, max } = surete;
   const { score } = etatDeLaJauge(hull.jauges, reserve);
   const cc = conditionsDuFlow(ctx, cat);
   const valeur = (f: Formula) => Math.round(resolveFormula(f, ref, undefined, undefined, undefined, undefined, undefined, { issue: ctx.opsCtx?.issue, jetDeLAuteur: { sl: 0 } }, cat));

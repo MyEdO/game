@@ -174,6 +174,7 @@ import {
 } from './ref';
 import { nombreDHommesSchema, posteDuLieuSchema, troupeDeCreaturesSchema } from './effectif';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, RACINE_D_APPARENCE, SANS_CONVALESCENCE } from './sousListes';
+import { META_PROSE, proseAdressable } from './prose';
 import { customStatblockSchema, PERSONNAGES_DE_LA_SCENE } from '../defs-scenes/communs';
 
 /** Régime d'une liste d'ops, posé par sa fabrique (`passifsDe`, `executeesDe`) et lu par IDENTITÉ : une
@@ -2351,6 +2352,10 @@ const DECLARATIONS_D_OPS = {
   gainMultiplie: nommerChamps(z.strictObject({ op: z.literal('gainMultiplie'), etat: ref('etat'), facteur: z.number().int().min(2) }), {
     op: { label: 'opération' }, etat: { label: 'État gagné', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, facteur: { label: 'pions multipliés par' },
   }),
+  /** `jaugeSurete` — passif : le maximum de la plage sûre de `jauge` varie de `amount`, chaque pion compté d'un État `perStack` (`sureteDe`). EW 17 l.28 */
+  jaugeSurete: nommerChamps(z.strictObject({ op: z.literal('jaugeSurete'), jauge: ref('jauge', undefined, 'vehicule'), amount: z.number().int() }), {
+    op: { label: 'opération' }, jauge: { label: 'jauge' }, amount: { label: 'variation du maximum sûr' },
+  }),
   /** `reserveFermee` — passif : le porteur ne gagne aucun point de cette réserve (`varierLaReserve`). RM 48 l.313 */
   reserveFermee: nommerChamps(z.strictObject({ op: z.literal('reserveFermee'), reserve: reserveVarieeSchema }),
     { op: { label: 'opération' }, reserve: { label: 'réserve fermée' } }),
@@ -3162,7 +3167,7 @@ type SuspensionDeTalentsPassive = z.output<typeof suspensionDeTalentsPassiveSche
 type ChargesAScission = ModDesBlessures | SortiesDOps<Regimes>['moveMod'] | SortiesDOps<Regimes>['suppressTalents'];
 /** Les charges que seule une feuille de scène joue : aucun passif (`gameOpPassif`) ni aucune liste d'auteur hors des
  *  familles de scène (`GameOpAuteur`) ne les porte. #5663 */
-type ChargesDeScene = { op: NomsDesClasses['opsDuNavire' | 'attaquesSubies'] };
+type ChargesDeScene = { op: NomsDesClasses['opsDuNavire' | 'critiquesDeCoque' | 'attaquesSubies'] };
 /** Les charges qu'aucune liste passive ne porte, à tout régime (`construire`) : celles de scène, l'op différée et la
  *  zone. #5663 #5676 */
 type ChargesHorsDesPassifs = ChargesDeScene | { op: NomsDesClasses['opsDifferees' | 'zones'] };
@@ -3281,7 +3286,9 @@ const OPS_A_CHEMIN_RESTREINT = {
   /** Jouées par `jouerLesOpsDuMonde` une fois pour le groupe : une liste rejouée par héros ne les porte pas. */
   opsDuGroupe: { estNom: estNomDOpDuGroupe, genre: 'une op du monde jouée pour le groupe' },
   /** Jouées par `appliquerAuNavire` (`noyau/navireOps.ts`) : feuille de scène à `on: 'navire'`. */
-  opsDuNavire: { estNom: estNomDOpDuNavire, genre: 'une op de navire' },
+  opsDuNavire: { estNom: (op: string) => estNomDOpDuNavire(op) && op !== 'shipCritical', genre: 'une op de navire' },
+  /** Jouée par `appliquerAuNavire`, ou par `runCombatFlow` sur le véhicule dont la jauge la porte (`jauges.json`). EW 18 l.13 */
+  critiquesDeCoque: { estNom: (op: string) => op === 'shipCritical', genre: 'un Critique de coque' },
   /** Jouée par la feuille de scène `ops`, seule, sur une cible unique (`noyau/combatEffects.ts`). */
   attaquesSubies: { estNom: estNomDAttaquesSubies, genre: 'une op de feuille de scène' },
   /** Programmée par `applyLeafOps` (`noyau/combatEffects.ts`) au premier niveau d'une feuille. */
@@ -3316,7 +3323,8 @@ type OpsRefusees<R> = {
 type NomsDesClasses = {
   opsDesHerosVises: NomDOpDesHerosVises;
   opsDuGroupe: NomDOpDuGroupe;
-  opsDuNavire: NomDOpDuNavire;
+  opsDuNavire: Exclude<NomDOpDuNavire, 'shipCritical'>;
+  critiquesDeCoque: 'shipCritical';
   attaquesSubies: 'attaquesSubies';
   opsDifferees: 'delayed';
   zones: 'zone';
@@ -3405,7 +3413,7 @@ export const REGIMES_DU_MONDE = { ...REGIMES_DES_HEROS_VISES, opsDuGroupe: 'admi
  *  ceux du monde, les ops de navire, que la feuille admet à `on: 'navire'`, les attaques subies, seules dans leur
  *  feuille et sur une cible unique (`controlerLaCibleDeLaFeuille`), et l'op différée, que `applyLeafOps` programme. #5663
  *  #5676 */
-export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', attaquesSubies: 'admis', opsDifferees: 'admis' } as const satisfies Regimes;
+export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', critiquesDeCoque: 'admis', attaquesSubies: 'admis', opsDifferees: 'admis' } as const satisfies Regimes;
 
 /** Les régimes d'un effet déclenché dont la source est énumérée par `effectSourcesOf` (`noyau/triggeredEffects.ts`) : la
  *  zone, posée à sa durée par le walker de combat (`crochetDeZone`), et les ops de ses autres crochets, hors des
@@ -3501,7 +3509,7 @@ export const relationOrCampSchema = enumNomme({
 
 /** Donnée FIXE d'un acteur, comparable par la Condition `compare` (`ActorField`, `engine/flowCore`).
  *  UNE instance pour les deux côtés de la comparaison (sujet et valeur). */
-export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement' });
+export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', piecesEnEtat: 'Pièces en état', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement' });
 
 /** QUANTIFICATEUR sur le groupe des héros (`partyDead`/`skill`/`career`/`species`/`status`) — déclaré
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
@@ -4695,23 +4703,30 @@ const DU_CRITIQUE_DE_COQUE = { raison: 'ce qu’un Critique de coque fait à la 
 /**
  * QUI encaisse un coup à l'ÉQUIPAGE — les trois désignations que les livres impriment, et rien
  * d'autre :
- *  - `{ poste }` : l'équipage d'une pièce de la première des `familles` que la coque porte (`MDG 13 l.763`) ;
+ *  - `{ poste }` : l'équipage d'une pièce de la première des `familles` que la coque porte, de toute pièce sans elles, que
+ *    `horsService` met hors service (`MDG 13 l.763` ; `EW 17 l.32`) ;
  *  - `{ stations }` : la ou les PRÉSENCES nommées (`stations.json`) — `MDG 13 l.680/l.714/
  *    l.730/l.751`, `MSRC 07 l.78/l.82/l.94`. Une rangée qui frappe deux présences d'une même
  *    épreuve les liste (`MDG 13 l.680`), elle ne se dédouble pas en deux coups ;
  *  - `{ role }` : le seul cas où le livre nomme un RÔLE d'équipage (`MSRC 07 l.86`) ;
- *  - `{ occupants }` : tous ceux que porte la coque, ou un seul au hasard (`EDOC 07 l.343, l.347`), ou tous et ceux qui la
+ *  - `{ occupants }` : tous ceux que porte la coque, ou un seul au hasard (`EDOC 07 l.343, l.347`), d'un `bord` du véhicule
+ *    (`EW 17 l.24`), ou tous et ceux qui la
  *    tirent (`SWC 05 l.165`).
  * Résolution : `applyCrewHit` (`src/engine/shipCritical.ts`) compare l'ÉPINGLAGE du joueur
  * (`Combatant.station` / `Combatant.shipRole`) — jamais une inférence par Compétence.
  */
 export const crewTargetSchema = z.union([
   nommerChamps(z.strictObject({
-    poste: nommerChamps(z.strictObject({ familles: famillesDEnginSchema }), { familles: FAMILLES_DENGIN }),
+    poste: nommerChamps(z.strictObject({ familles: famillesDEnginSchema.optional(), horsService: z.literal(true).optional() }), {
+      familles: { ...FAMILLES_DENGIN, hint: 'Absentes : toutes' },
+      horsService: { label: 'pièce mise hors service', hint: 'Parmi celles en état : elle ne tire plus' },
+    }),
   }), { poste: { label: "poste" } }),
   nommerChamps(z.strictObject({ stations: refs('station', { min: 1 }) }), { stations: { label: "présences" , texte: { regime: "technique"} } }),
   cibleDeRoleSchema,
-  nommerChamps(z.strictObject({ occupants: enumNomme({ tous: 'Tous', un: 'Un, au hasard', attelageCompris: 'Tous, bêtes de l’attelage comprises' }) }), { occupants: { label: "occupants" } }),
+  nommerChamps(z.strictObject({ occupants: enumNomme({ tous: 'Tous', un: 'Un, au hasard', attelageCompris: 'Tous, bêtes de l’attelage comprises' }), bord: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).optional() }).refine((v) => v.bord === undefined || v.occupants === 'un', { path: ['bord'], message: 'Seul un occupant tiré au hasard se cherche à un bord.' }), {
+    occupants: { label: "occupants" }, bord: { label: 'bord', hint: 'Le bord du véhicule où l’occupant se tire ; absent : tous', texte: { regime: 'technique' } },
+  }),
 ]);
 
 // ============================================================================
@@ -4777,6 +4792,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   severiteSubie: 'Critiques subis aggravés',
   psychDevient: 'Un Trait psychologique en devient un autre',
   gainMultiplie: 'Pions d’un État multipliés à chaque gain',
+  jaugeSurete: 'Maximum sûr de la réserve d’un véhicule',
   reserveFermee: 'Réserve qui ne se regagne pas',
   detourneDuLanceur: 'Détourné du lanceur',
   desertionALaRelache: 'Désertion de l’équipage à la relâche',
@@ -5123,8 +5139,8 @@ const listesDuNavire = <O,>(liens: { rangee: () => z.ZodType<O>; differee: () =>
 const OPS_AU_REGIME_DU_NAVIRE = {
   jauge: opJaugeDe(),
   ...listesDuNavire({
-    rangee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ opsDuNavire: 'admis', opsDifferees: 'admis' }).gameOp),
-    differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuNavire: 'admis', [DUREE_DE_LA_SOURCE]: 'admis' }).gameOp),
+    rangee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ opsDuNavire: 'admis', critiquesDeCoque: 'admis', opsDifferees: 'admis' }).gameOp),
+    differee: () => z.lazy((): z.ZodType<GameOpDeSceneAuteur> => mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuNavire: 'admis', critiquesDeCoque: 'admis', [DUREE_DE_LA_SOURCE]: 'admis' }).gameOp),
   }),
 };
 
@@ -5435,6 +5451,15 @@ const controlerLaJaugeDeLEffet = raffinementDeCatalogue<{ on?: unknown; flow?: u
   };
 });
 
+/** Les ops d'une rangée de Critique de coque ne déplacent qu'une jauge de véhicule. EW 17 l.40 */
+const controlerLaJaugeDeLaCoque = raffinementDeCatalogue<{ ops?: readonly { op: string; jauge?: { id: string } }[] }>((lire) => {
+  const catalogue = lire.catalogueLu('jauge');
+  return ({ ops }, ctx) => ops?.forEach((o, i) => {
+    const jauge = o.op === 'jauge' ? entreeDe('jauges', o.jauge?.id, catalogue()) : undefined;
+    if (jauge && jauge.porteur !== 'vehicule') ctx.addIssue({ code: 'custom', path: ['ops', i, 'jauge', 'id'], message: `« ${jauge.label} » n’est pas une jauge de véhicule.` });
+  });
+});
+
 /** Effet DÉCLENCHÉ authoré (`TriggeredEffect`, `engine/flowCore.ts`) : un Flow d'ops appliqué à `on` quand
  *  `trigger` se produit, porté indifféremment par un Trait, un Atout, un talent, un État… Même vocabulaire
  *  que les sorts (`runPureFlowLines`/`applyOps`), jamais un handler en dur. */
@@ -5569,7 +5594,7 @@ function construire<R extends Regimes>(regimes: R) {
   const moveModPassif = nommerNoeud(modDeMouvementPassifSchema, { label: OP_LABEL.moveMod });
   // Un passif ne se joue jamais en feuille : ni op de navire, ni attaques subies, ni op différée, ni zone, quel que soit le
   // régime. #5663 #5676
-  const { opsDuNavire: _navire, attaquesSubies: _attaques, opsDifferees: _differees, zones: _zones, ...regimesDuPassif } = regimes;
+  const { opsDuNavire: _navire, critiquesDeCoque: _critiques, attaquesSubies: _attaques, opsDifferees: _differees, zones: _zones, ...regimesDuPassif } = regimes;
   const { suppressTalents: _suspensionExecutee, ...opsDuPassif } = opDefs;
   const chargesDuPassif = { ...opsDuPassif, attrMod: attrModPassif, moveMod: moveModPassif };
   const { schema: gameOpPassif } = regimes[SUSPENSIONS_PASSIVES] === 'admis'
@@ -5626,12 +5651,15 @@ function construire<R extends Regimes>(regimes: R) {
 
   /** `ShipCritEntry` (`src/data/schemas/catalogue/shipCriticals.ts`) — une rangée de Critique de coque, à fourchette quand
    *  sa table se tire. MDG 13 l.694-766 ; MSRC 07 l.72-94 */
-  const shipCritEntry = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+  const shipCritEntry = structureDuDomaine(marquerProduit(nommerChamps(proseAdressable(z.strictObject({
     min: plageSchema.shape.min.optional(),
     max: plageSchema.shape.max.optional(),
     id: z.string(),
     label: z.string(),
-    ops: executeesDe(gameOp).optional(),
+    /** EW 17 l.32, l.36 */
+    relanceSi: conditionSurLaVue('Relance d’un Critique de coque').optional(),
+    /** EW 17 l.40 */
+    ops: executeesDe(z.lazy((): z.ZodType<GameOpAuteur> => mecaniqueDe({ [QUANTITES]: 'admis' }).gameOp)).optional(),
     passive: passifsDe().optional(),
     reparationDeVoile: reparationDeVoile.optional(),
     shrapnel: z.number().optional(),
@@ -5645,8 +5673,10 @@ function construire<R extends Regimes>(regimes: R) {
     problemeEnMarche: ref('problemeDeVehicule').optional(),
     /** MSRC 07 l.94 */
     sansAvarie: z.literal(true).optional(),
-    note: z.string(),
-  }), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparationDeVoile: { label: "réparation de la voile" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, critiquesA: { label: "Critiques à d’autres localisations" }, detruitLeMoteur: { label: "détruit le moteur" }, crewHit: { label: "coup à l’équipage" }, problemeEnMarche: { label: "problème subi à la place, en marche" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry'), DU_CRITIQUE_DE_COQUE);
+    note: z.string().optional(),
+  }), { type: 'critiques-de-coque', exigeProse: false, porteurs: ['descRef'] }).superRefine((v, ctx) => {
+    if ((v.note === undefined) === (v.descRef === undefined)) ctx.addIssue({ code: 'custom', path: ['note'], message: 'Un seul texte : la note du livre, ou l’adresse de son passage.' });
+  }).check(controlerLaJaugeDeLaCoque), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ...META_PROSE, relanceSi: { label: 'relancée si', hint: 'Jugée sur la coque quand la rangée tombe : le dé se rejette' }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparationDeVoile: { label: "réparation de la voile" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, critiquesA: { label: "Critiques à d’autres localisations" }, detruitLeMoteur: { label: "détruit le moteur" }, crewHit: { label: "coup à l’équipage" }, problemeEnMarche: { label: "problème subi à la place, en marche" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry'), DU_CRITIQUE_DE_COQUE);
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;

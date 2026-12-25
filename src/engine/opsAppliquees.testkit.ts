@@ -155,6 +155,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'severiteSubie', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'severiteSubie', amount: 20 }], attendus: () => unique({ op: 'severiteSubie', amount: 20 }, { rounds: 3 }) },
   { nom: 'gainMultiplie', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }], attendus: () => unique({ op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }, { rounds: 3 }) },
   { nom: 'psychDevient', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'psychDevient', de: { id: 'prejuge' }, vers: { id: 'haine' } }], attendus: () => unique({ op: 'psychDevient', de: { id: 'prejuge' }, vers: { id: 'haine' } }, { rounds: 3 }) },
+  { nom: 'jaugeSurete', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'jaugeSurete', jauge: { id: 'points-de-vapeur' }, amount: -1 }], attendus: () => unique({ op: 'jaugeSurete', jauge: { id: 'points-de-vapeur' }, amount: -1 }, { rounds: 3 }) },
   { nom: 'reserveFermee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'reserveFermee', reserve: 'fortune' }], attendus: () => unique({ op: 'reserveFermee', reserve: 'fortune' }, { rounds: 3 }) },
   { nom: 'detourneDuLanceur', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'detourneDuLanceur' }], attendus: () => unique({ op: 'detourneDuLanceur' }, { rounds: 3 }) },
   { nom: 'incomingAttackMod', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'incomingAttackMod', mode: 'melee', amount: -10 }], attendus: () => unique({ op: 'incomingAttackMod', mode: 'melee', amount: -10 }, { rounds: 3 }) },

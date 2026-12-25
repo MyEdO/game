@@ -1153,10 +1153,11 @@ function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, t?: Trauma
 }
 
 /** Multiplie la magnitude d'une op d'État par le nombre de pions (perStack — Exténué −10/pion). Seul
- *  `testMod` (la pénalité par pion) est mis à l'échelle ; les autres ops d'État ne sont pas perStack. */
+ *  `testMod` (la pénalité par pion) et `jaugeSurete` (EW 17 l.28) sont mis à l'échelle ; les autres ops d'État ne sont pas perStack. */
 function scaleEtatOp(op: OpPassive, mult: number): OpPassive {
-  if (mult === 1 || op.op !== 'testMod') return op;
-  return { ...op, amount: op.amount * mult };
+  if (mult === 1) return op;
+  if (op.op === 'testMod') return { ...op, amount: op.amount * mult };
+  return op.op === 'jaugeSurete' ? { ...op, amount: op.amount * mult } : op;
 }
 
 /** Ops PASSIVES des SÉQUELLES seules (`c.traumas`), `kind` résolu (surcharge de fiche > `traumaOpKind`) et

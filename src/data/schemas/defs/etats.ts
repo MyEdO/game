@@ -47,7 +47,7 @@ const recoverSchema = nommerChamps(z.strictObject({
   rounds: z.number().int().min(1).optional(),
   /** MDG 12 l.329-348 ; MSRC 12 l.262-264 */
   ensuite: executeesDe().optional(),
-  /** SWC 05 l.101 ; EDOC 07 l.284 */
+  /** SWC 05 l.101 ; EDOC 07 l.284 ; EW 17 l.20 */
   stations: refs('station', { min: 1 }).optional(),
 }), {
   ...metaDesChamps(jetSchema, { exigees: true }),

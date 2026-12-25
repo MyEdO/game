@@ -1242,7 +1242,7 @@ describe('un véhicule incontrôlable', () => {
     emporter(4, 3);
     expect(portes()).toEqual([['vehicule-incontrolable', 3]]);
     aLui(hero());
-    expect(refusDits()).toEqual(['le véhicule est incontrôlable : il file droit devant jusqu’à ce qu’on le reprenne']);
+    expect(refusDits()).toEqual(['Véhicule incontrôlable : le véhicule n’obéit plus à qui le conduit']);
     g().manoeuvrerSurSoi('manoeuvre-simple');
     expect([ou(), g().battle!.acted, etape()]).toEqual([{ x: 5, y: 10 }, false, undefined]);
     roundSuivant();
