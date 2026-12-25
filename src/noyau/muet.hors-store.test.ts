@@ -48,7 +48,7 @@ function pouvoirs(a: Combatant) {
   const e = s.battle!.combatants[1];
   const sort = garanti(entreeDe('spells', SORT.id, cat()), SORT.id, 'sort de fixture');
   const offre = offresDeLActif({ state: s, active: a, battle: s.battle!, scene: s.scene, gameTime: s.gameTime }).some((o) => o.actionId === 'dissipation-sort');
-  const contre = counterspellCandidates(s.battle, null, voileDuLieu(s), e, a, cat()).some((c) => c.id === 'a');
+  const contre = counterspellCandidates(s.battle, null, (c) => voileDuLieu(s, c), e, a, cat()).some((c) => c.id === 'a');
   const refusDeDissiper = ditParLeGeste(banc, () => s.dissiperLeSort('a', SORT.id, 'e')).refus;
   return { lancer: refusDuLancer(s, a, e, sort), contre, offre, refusDeDissiper, focaliser: refusDeFocalisation(a, sort, cat()) };
 }
@@ -64,8 +64,8 @@ const opsDe = (n: unknown): GameOp[] => (Array.isArray(n) ? n.flatMap(opsDe)
 describe('la privation de parole', () => {
   it('un lanceur qui parle peut tout', () => expect(pouvoirs(enCombat({}))).toEqual(libre));
 
-  /** MUTATIONS : `sansVoix` rend null (`voix.ts`) ; `castBlockedBy(…, 'dissipation')` retiré de `tenteLeContreSort` (`combatFlow.ts`), de
-   *  `sortsDissipables` (`actionRegistry.ts`), et son refus de `dissiperLeSort` (`combatSlice.ts`) — rouge à chacune. */
+  /** MUTATIONS : `sansVoix` rend null (`voix.ts`) ; `castBlockedBy(…, 'dissipation')` retiré de `peutDissiper` (`magic.ts`),
+   *  et le motif `incantationBloquee` de `dissiperLeSort` (`combatSlice.ts`) — rouge à chacune. */
   it('l’op `sansVoix` : ni Incantation, ni Contre-sort, ni dissipation, mais la Focalisation', () => {
     expect(pouvoirs(enCombat({ activeEffects: [effet({ passive: [{ op: 'sansVoix' }] as never })] }))).toEqual(muet('Effet témoin'));
   });

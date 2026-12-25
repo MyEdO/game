@@ -47,3 +47,26 @@ describe('Talents suspendus par un symptôme déclaré (CRB 039 l.187)', () => {
     expect(possede('4e', 'active')).toBe(true);
   });
 });
+
+describe('un Talent octroyé qui s’ajoute (`grantTalent.sAjoute`, DPG 34 l.45)', () => {
+  const PLAFONNE = 'talent-plafonne-7464';
+  const source = { book: 'guide-des-nains', page: 1 };
+  const avec = catalogueAvec({
+    'talents.json': [{ id: PLAFONNE, type: 'talents', label: 'Talent plafonné', max: 2, desc: 'Talent de fixture.', source }] as never,
+    'qualities.json': [true, undefined].map((sAjoute) => ({
+      id: sAjoute ? 'ajoute-7464' : 'octroie-7464', type: 'qualities', label: 'Qualité', polarite: 'atout', subType: 'objet', desc: 'Qualité de fixture.', source,
+      capabilities: { repetable: true }, passive: [{ op: 'grantTalent', talent: { id: PLAFONNE }, ...(sAjoute ? { sAjoute } : {}) }],
+    })) as never,
+  });
+  const niveau = (qualite: string, n: number, propres: number): number | undefined => {
+    const bague = { uid: 'bague', label: 'Bague', kind: 'misc' as const, enc: 0, equipped: true, qualities: Array.from({ length: n }, () => ({ id: qualite })) };
+    const c = combattantDeTest({ items: [bague], talents: propres ? [{ talentId: PLAFONNE, times: propres }] : [] });
+    return effectiveTalents(c, avec).find((t) => t.talentId === PLAFONNE)?.times;
+  };
+  it('chaque exemplaire donne un Niveau de plus, au-delà du Maxi', () => {
+    expect([niveau('ajoute-7464', 1, 0), niveau('ajoute-7464', 3, 0), niveau('ajoute-7464', 2, 2)]).toEqual([1, 3, 4]);
+  });
+  it('sans lui, l’octroi répété ne donne qu’un Niveau, et rien à qui a déjà le Talent', () => {
+    expect([niveau('octroie-7464', 3, 0), niveau('octroie-7464', 3, 2)]).toEqual([1, 2]);
+  });
+});

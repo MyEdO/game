@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { defricheurs, jeuAccompagne, lancer, poserLeBancDeLExpedition } from '../bancDeLExpedition.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { chebyshev } from '../engine/grid';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
@@ -77,8 +78,7 @@ describe('la porte d’un établissement', () => {
     expect(dedans.sorties).toMatchObject([{ pos: { x: 3, y: 4 }, nom: 'Le Bourg', depart: { lieu: BOURG, geste: t('ecran.enScene.sortir'), surLeChamp: true } }]);
     const { jeu } = departEnScene(partie(banc), BOURG)!;
     for (const { type, args } of (jeu as { suite: { type: 'ouvrirLeLieu' | 'fenetreFermer'; args: never }[] }).suite) (banc.getState()[type] as (...a: unknown[]) => void)(...(args as unknown[]));
-    const { x, y } = banc.getState().partyPos;
-    expect([banc.getState().scene!.id, Math.max(Math.abs(x - 5), Math.abs(y - 2))], 'une case devant la porte').toEqual(['rue', 1]);
+    expect([banc.getState().scene!.id, chebyshev(banc.getState().partyPos, { x: 5, y: 2 })], 'une case devant la porte').toEqual(['rue', 1]);
   });
 
   it('est ce qui mène, de la rue, à la personne qui se tient derrière', () => {
@@ -130,7 +130,7 @@ describe('la compagnie de passage', () => {
       o.partie.etat().recruterLeHeros(engage('r1'));
       const s = () => o.partie.etat() as unknown as Jeu;
       const [passante] = interlocuteursEnScene(s());
-      expect([passante.id, Math.max(Math.abs(passante.pos.x - passante.devant.x), Math.abs(passante.pos.y - passante.devant.y))]).toEqual([c, 1]);
+      expect([passante.id, chebyshev(passante.pos, passante.devant)]).toEqual([c, 1]);
       expect(enScene(s())!.porteurs).toContainEqual(expect.objectContaining({ id: passante.heros.id, personne: true, role: passante.nom }));
       o.partie.etat().ouvrirLeLieu();
       const { orateur, reponses } = enScene(s(), passante.heros.id)!.conversation!;

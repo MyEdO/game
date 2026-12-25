@@ -29,6 +29,7 @@ import { designeLaCompagnie, herosPlaces } from '../compagnies';
 import { integriteDuLieuSchema } from '../../data/schemas/grammaire/integrite';
 import { geoleSchema, graviteSchema } from '../../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../../data/schemas/grammaire/contacts';
+import { exemplairesDeLaPossession } from '../../engine/possession';
 import { memeContact } from '../../engine/contacts';
 import { INTEGRITE } from '../../engine/persuasion';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
@@ -443,6 +444,11 @@ const soldeSchema = z.strictObject({
   demie: z.literal(true).optional(), impayee: z.strictObject({ jours: z.int().positive(), tenueJusquA: z.int().nonnegative().optional() }).optional(),
 }).optional();
 
+/** Le contrat d'une compagnie franche (`Compagnie.franche`) à la frontière de la save, à l'heure `maintenant`. AA 04 l.57 */
+const francheSchema = (maintenant: number) => z.strictObject({
+  capitaine: z.string().min(1).optional(), depuis: z.number().max(maintenant), jusqua: z.number().optional(), rejointe: z.number().max(maintenant).optional(), sansCapitaine: z.number().max(maintenant).optional(),
+}).optional();
+
 /** La tenue d'un lieu de la carte de l'état à la frontière de la save : celle d'un établissement, ses compagnies de
  *  départ, ses hommes en armes et leurs chefs de départ. MyEdO/game#5587 ; MyEdO/game#7672 */
 const tenueDuLieuSchema = tenueDuNoeudSchema.extend({ compagnies: z.array(compagnieDeDepartSchema).optional(), site: siteDuLieuSchema.optional(), effectif: effectifDuLieuSchema.optional(), guet: guetDuLieuSchema.optional(),
@@ -490,7 +496,7 @@ const mesuresSchema = z.strictObject({
 /** Un jour de campagne (`dayIndex`) persisté : un entier positif ou nul. MyEdO/game#7023 */
 const jourSchema = z.int().nonnegative();
 
-/** Un objet d'un combattant, d'une possession ou du sol de `data` est-il refusé : son grief par sa porte (`griefSchema`), une
+/** Un objet d'un combattant, d'une possession, du navire de campagne ou du sol de `data` est-il refusé : son grief par sa porte (`griefSchema`), une
  *  puissance lésée absente du catalogue, une activité sans poursuite, ou un site hors de la carte de l'état ; le jour de
  *  son sujet (`ItemInstance.jourDuSujet`) par sa porte (`jourSchema`), sans sujet ou après le jour de la save ; ses
  *  mesures par la leur (`mesuresSchema`) ? Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7023 */
@@ -500,7 +506,7 @@ function objetsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
     portes.push(c);
     return c;
   });
-  const objets = [...portes.flatMap((c) => c.items ?? []), ...(data.possessions ?? []).flatMap((p) => p.items), ...Object.values(data.objetsAuSol ?? {}).flat()];
+  const objets = [...portes.flatMap((c) => c.items ?? []), ...(data.possessions ?? []).flatMap(exemplairesDeLaPossession), ...(data.vessel?.pieces ?? []).map((p) => p.item), ...Object.values(data.objetsAuSol ?? {}).flat()];
   return objets.some(({ grief, spec, jourDuSujet, mesures }) => {
     if (mesures !== undefined && !mesuresSchema.safeParse(mesures).success) return true;
     if (jourDuSujet !== undefined && (!jourSchema.safeParse(jourDuSujet).success || spec === undefined || jourDuSujet > dayIndex(data.gameTime))) return true;
@@ -805,7 +811,7 @@ const expertsRefuses = (data: DonneesDeSave, cat: Catalogue): boolean =>
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ ordre: 'ordre', approche: 'approche', 'siege-d-une-place': 'siege-d-une-place', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', rumeur: 'rumeur', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', entente: 'entente', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie', 'pays-du-lieu': 'pays-du-lieu', refugies: 'refugies', deserteurs: 'deserteurs' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ ordre: 'ordre', approche: 'approche', 'siege-d-une-place': 'siege-d-une-place', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', rumeur: 'rumeur', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', entente: 'entente', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', franche: 'franche', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie', 'pays-du-lieu': 'pays-du-lieu', refugies: 'refugies', deserteurs: 'deserteurs' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: designeSchema, poursuite: designeSchema }).optional(),
@@ -969,6 +975,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     if (compagnie.assiege !== undefined && (!z.number().max(data.gameTime).safeParse(compagnie.assiege).success || !compagnie.position)) return true;
     if (!parserSousCatalogue(effectifDuLieuSchema.optional(), compagnie.effectif, cat).success || !soldeSchema.safeParse(compagnie.solde).success
       || !parserSousCatalogue(z.strictObject({ membre: z.string().min(1), vie: vieDeChefSchema }).optional(), compagnie.chef, cat).success) return true;
+    if (!z.string().min(1).optional().safeParse(compagnie.sert).success || !francheSchema(data.gameTime).safeParse(compagnie.franche).success) return true;
     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
     if (!z.int().nonnegative().optional().safeParse(compagnie.epargne).success) return true;
     if (!z.record(idDeLieuSchema, z.partialRecord(z.enum(APPROCHES), z.number().max(data.gameTime))).optional().safeParse(compagnie.approches).success) return true;

@@ -12,7 +12,7 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { campagneDuJeu, type BuiltinCampaign } from './campagneLivree';
 import { poserLaCampagne } from './campagne.testkit';
-import { draineEtapes, parLaVoie } from './cascade.testkit';
+import { draineCascade, draineEtapes, parLaVoie, poseSansEffet } from './cascade.testkit';
 import { relireLesConditionsDEtat } from './combatEffects';
 import { avecLaPosition } from './compagnies';
 import type { Jeu } from './etat';
@@ -37,6 +37,7 @@ function ouvrirAuLieu({ campagne, profils, catalogue, coeur, carriere }: Intrigu
   }
   banc.actions.fixerLeGroupe([coeur === '5e' ? { ...heros, progression: coeur } : heros]);
   expect(poserLaCampagne(banc.getState, campagneDuJeu(campagne))).toBeNull();
+  draineCascade(banc.getState, 200, poseSansEffet);
   return banc;
 }
 

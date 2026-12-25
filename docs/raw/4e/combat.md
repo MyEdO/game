@@ -7718,28 +7718,6 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 
 ## AA, EER et EERC : affamer une place assiégée
 
-### Règle
-
-#### Affamer la place › Attendre ou donner l'assaut
-
-**L'assiégeant choisit : attendre ou donner l'assaut.** Aucun livre ne chiffre la durée d'un blocus, le MJ la fixe. (AA 04 l.318, AA 04 l.320)
-
-- **Attendre** que la ville ait faim ou se rende expose l'assiégeant à une armée de secours, qui le surprend en terrain découvert, et aux épidémies. (AA 04 l.318)
-- **Donner l'assaut** lui coûte presque toujours de lourdes pertes. (AA 04 l.320)
-
-#### Affamer la place › Faire durer les réserves
-
-**Compte les réserves de la ville en jours.** Des silos mal entretenus peuvent n'en laisser que deux. (EERC 103 l.29)
-
-**Quand elles baissent**, la ville peut vider les celliers des guildes, abattre les chevaux de trait ou racheter le bétail à ses propriétaires. (EERC 107 l.9, EERC 107 l.17, EERC 107 l.61)
-
-#### Affamer la place › Se rendre
-
-- **L'assiégeant envoie un héraut** poser ses conditions. Le conseil de la ville vote, et les Personnages peuvent en négocier de meilleures. (EERC 102 l.45)
-- **Les habitants** peuvent réclamer eux-mêmes la reddition. (EERC 103 l.7)
-
-### Preuves
-
 Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant risque à attendre, ce que l'assaut lui coûte, comment une ville vit sur ses réserves, et qu'elle peut traiter.
 
 **Attendre ou donner l'assaut** [AA 04 l.318-320] :
@@ -7779,32 +7757,6 @@ Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant ri
 ---
 
 ## AA, EER et EERC : un pays qui souffre de la guerre
-
-### Règle
-
-#### Un pays en guerre
-
-Des pillards passent la frontière, rasent un village et emportent ce qu'ils peuvent. (EER 068 l.51)
-
-Les prix montent à mesure que l'armée ennemie approche. Les gens accusent les commerçants de profiter de la guerre : sans hommes en armes dans les rues, la colère peut tourner à la violence, et se retourner contre le conseil s'il ne règle pas les tarifs aux yeux de tous. (EERC 107 l.13)
-
-#### Les réfugiés
-
-Les habitants des villages alentour se ruent derrière les murs de la ville la plus sûre. (EERC 100 l.73)
-
-Bien des villages refusent ceux qui passent : personne ne veut d'une bande de réfugiés sur son seuil. (EER 068 l.11)
-
-Fermer les portes trop tôt fâche les citoyens, qui jugent de leur devoir d'accueillir. Une fois la ville engorgée, ils changent d'avis, et la tension monte entre eux et les déplacés. (EERC 107 l.21)
-
-Refoulés, les réfugiés se rassemblent sous des tentes devant les murs, et n'en partent que lorsque l'ennemi n'est plus qu'à un jour de marche. (EERC 107 l.27)
-
-À l'abri, ils font volontiers tout le travail nécessaire. (EERC 102 l.15)
-
-#### Les déserteurs
-
-Des soldats désertent. Certains s'installent dans un coin tranquille ; d'autres deviennent des hors-la-loi, des criminels, ou rejoignent une compagnie de mercenaires. (AA 02 l.103)
-
-### Preuves
 
 Aucun livre ne chiffre ce qu'une guerre coûte à un lieu, ni le temps qu'il met à s'en relever. Ils disent ce qui le ruine et ce qu'il devient.
 

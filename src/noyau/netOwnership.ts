@@ -17,7 +17,7 @@ import {
   type QuiValideLaFenetre,
 } from './modalArbiter';
 import { inBattleId, porteurParId } from './monde/combatants';
-import { porteurDeLObjet } from './monde/carrier';
+import { porteurDeLObjet, utilisateurDeLObjet } from './monde/carrier';
 import { nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
 import type { RaisonDuRefus } from '../engine/journal';
 import { testDeSortie } from './sortieDeLEtat';
@@ -504,13 +504,16 @@ const porteurDeLArg0 = (s: Jeu, args: unknown[]): string | undefined => {
   return uid ? porteurDeLObjet(s, uid) : undefined;
 };
 /** Possession du porteur de l'objet désigné par le 1ᵉʳ argument ; objet sans porteur → personne. */
-const PAR_PORTEUR_DE_L_OBJET: Route = {
+const parQui = (quiDeLArg0: typeof porteurDeLArg0): Route => ({
   rule: (s, seat, args) => {
-    const porteur = porteurDeLArg0(s, args);
-    return !!porteur && seatOwns(s, seat, porteur);
+    const qui = quiDeLArg0(s, args);
+    return !!qui && seatOwns(s, seat, qui);
   },
-  sujets: (s, args) => [porteurDeLArg0(s, args)],
-};
+  sujets: (s, args) => [quiDeLArg0(s, args)],
+});
+const PAR_PORTEUR_DE_L_OBJET = parQui(porteurDeLArg0);
+/** Possession de qui se sert de l'objet désigné par le 1ᵉʳ argument (`utilisateurDeLObjet`). */
+const PAR_UTILISATEUR_DE_L_OBJET = parQui((s, args) => { const uid = idArg(args[0]); return uid ? utilisateurDeLObjet(s, uid) : undefined; });
 
 /**
  * CLIC DE CARTE pendant un ciblage détenu par une fenêtre HORS registre de modales (#1016) — c'est
@@ -789,6 +792,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['racheterLeSien', PAR_LA_COMPAGNIE_ARG0],
     ['tenterLEvasion', PAR_LA_COMPAGNIE_ARG0],
     ['traiterAvecLeChef', PAR_LA_COMPAGNIE_ARG0],
+    ['traiterAvecUneFranche', PAR_LA_COMPAGNIE_ARG0],
     ['proposerUnAccord', PAR_LA_COMPAGNIE_ARG0],
     ['traiterAvecUneFaction', PAR_LA_COMPAGNIE_ARG0],
     ['sommerLaPlace', PAR_LA_COMPAGNIE_ARG0],
@@ -831,9 +835,10 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // le siège qui influence ce combattant (`seatInfluences`), jamais celui qui tient la main.
     ['depenserLaDetermination', { rule: (s, seat, [id]) => typeof id === 'string' && seatInfluences(s, seat, id), sujets: PAR_ARG0.sujets }],
     // Les gestes d'un PORTEUR, en combat comme hors combat : le siège du porteur de l'objet, lu dans l'état.
-    ['utiliserLObjet', PAR_PORTEUR_DE_L_OBJET],
+    ['utiliserLObjet', PAR_UTILISATEUR_DE_L_OBJET],
     ['poserLObjet', PAR_PORTEUR_DE_L_OBJET],
     ['basculerLaVisiere', PAR_PORTEUR_DE_L_OBJET],
+    ['reveillerLaRune', PAR_ARG0],
     // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ
     // argument), ses objets (leur porteur ; le donneur transmet) et ses possessions (leur propriétaire, `siegeDe` ;
     // l'embarquée décide de son embarquement, dont l'hôte, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.

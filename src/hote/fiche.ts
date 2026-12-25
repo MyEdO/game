@@ -35,6 +35,7 @@ import {
   gestesDeLObjet,
   gestesDeRachat,
   itemLabel,
+  jourImperial,
   loadoutLabel,
   LOCALISATIONS_DE_COUP,
   locationLabel,
@@ -62,6 +63,7 @@ import {
   humanizeRefus,
   ligneDuHeros,
   setADeuxMains,
+  toDate,
   weaponStatParts,
   wornArmourPoints,
   type Catalogue,
@@ -993,7 +995,7 @@ const pageDuPorteur = (etat: Jeu & Partial<CatalogueDeLaPartie>, id: string, nom
 const GREEMENT = { avirons: 'ecran.bien.navire.rames', voile: 'ecran.bien.navire.voile', mixte: 'ecran.bien.navire.voileEtRames' } as const satisfies Record<string, MsgKey>;
 
 /**
- * Le dossier d'une bête, d'un véhicule ou d'un navire (#4411). La section et la confirmation
+ * Le dossier d'une bête, d'un véhicule, d'un engin ou d'un navire (#4411). La section et la confirmation
  * d'abandon restent dans le choix de fiche de l'hôte. Chaque ouverture relit la possession.
  */
 function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, objet: string): Entite[] {
@@ -1051,10 +1053,11 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   if (n) infos.push(puce('longueur', t('ecran.bien.longueur', { n: n.lengthM }), null));
   if (b.place !== undefined && !n) infos.push(puce('place', t('ecran.bien.place'), String(b.place)));
   const etatDuBien: Element[] = v?.desc ? [ligne('livre', v.desc)] : [];
+  if (b.degatsSubis !== undefined) etatDuBien.push(puce('degatsSubis', t('ecran.bien.degatsSubis'), String(b.degatsSubis)));
   const decrire = (xs: readonly { libelle: string; desc?: string | null; icone?: string }[]) => xs.map((x, i) => ({
     ...entite('trait/' + i, x.libelle, x.desc ? [ligne('texte', x.desc)] : []), icone: x.icone ?? ICONE_DE_REGLE,
   }));
-  if (b.traits.length) etatDuBien.push(entite('traits', t('ecran.bien.traits'), decrire(b.traits)));
+  if (b.traits.length) etatDuBien.push(entite('traits', t(forme === 'engin' ? 'codex.fiche.qualites' : 'ecran.bien.traits'), decrire(b.traits)));
   if (n) {
     const compte = (id: 'salissures' | 'avaries', x: number): Puce => ({ ...puce(id, t(`ecran.bien.${id}`), String(x)), ...(x === 0 ? { couple: { rubrique: t(`ecran.bien.${id}`), valeur: t('ecran.bien.sans') } } : {}) });
     if (b.eau !== undefined) etatDuBien.push({ ...puce('eau', t('ecran.bien.eau'), String(b.eau)), couple: { rubrique: t('ecran.bord.eau'), valeur: t('ecran.bord.litres', { n: b.eau.toLocaleString('fr') }) } });
@@ -1135,7 +1138,11 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     p.argent === null ? null : puce('argent', formatMoney(p.argent), null),
     p.contenant === null ? null : puce('contenant', t('ecran.objet.contenant', { contenant: p.contenant.nom }), null),
     ...(p.etat?.sorte !== 'grimoire' ? [] : p.etat.sorts.length ? p.etat.sorts.map((x, i) => terme(puce(`sort/${i}`, x.libelle, null), x, cat)) : [puce('sorts', t('ecran.fiche.grimoireVierge'), null)]),
-    p.dort && puce('dort', t('ecran.objet.dort'), p.dort.particularite),
+    p.dort && puce('dort', t('ecran.objet.dort'), p.dort.cause),
+    ...p.runes.flatMap((r, i) => [
+      { ...puce(`rune/${i}`, r.libelle, r.le === null ? t('ecran.objet.runeAncienne') : jourImperial(toDate(r.le, cat))), apercu: apercuDuRenvoyable(r, cat) },
+      r.defaut && ligne(`rune/${i}/defaut`, t('ecran.objet.defautDeRune', { rune: r.libelle, issue: t(`rune.defaut.${r.defaut}`) })),
+    ]),
     ...boutonDuRenvoi(p),
     g.emporte.length ? ligne('emporte', t('ecran.objet.emporte', { armures: listeEt(g.emporte.map((i) => itemLabel(i, cat))) })) : null,
     essai === 'bien' ? null : ligne('mesures', t(`ecran.objet.mesures.${essai}`)),
@@ -1146,6 +1153,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     ] : []),
     simple('porter', t(g.porter?.porte ? 'ecran.fiche.oter' : 'ecran.objet.porter')),
     g.visiere && boutonDeGeste('visiere', t(g.visiere.ouverte ? 'ecran.objet.visiere.fermer' : 'ecran.objet.visiere.ouvrir'), g.visiere.geste, humanizeRefus(g.visiere.refus, cat)),
+    g.reveiller && listeDObjet('reveiller', t('ecran.objet.reveiller'), g.reveiller, cat),
     ...(g.mains ? (['main', 'secondaire'] as const).map((m) => boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, humanizeRefus(g.mains![m].refus, cat), g.mains![m].tenue)) : []),
     g.utiliser && ('choix' in g.utiliser
       ? listeDObjet('utiliser', t('ecran.objet.utiliser'), g.utiliser, cat)

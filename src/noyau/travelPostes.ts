@@ -62,7 +62,7 @@ import { COND, pionsRetirables, removeActiveEffects, retirerLEtat, stacks } from
 import type { Applique } from '../engine/faits';
 import { extendedTestSteps, isDoubleRoll, type EchecSansJet, type JetPose } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
+import { appliquerIssueActivite, applyOpsDeLActivite } from './activityIssue';
 import { rollStep, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
@@ -689,7 +689,7 @@ function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
 function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number, cat: Catalogue) {
   const def = garanti(activityById(jets[0].activityId, cat), jets[0].activityId, 'Activité du Test étendu');
   const reussi = jets.findIndex((j) => j.success);
-  const { cloture, ...progres } = def.extended?.reussiteParEtape
+  const { cloture, ...progres } = def.extended && 'reussiteParEtape' in def.extended && def.extended.reussiteParEtape
     ? { cloture: reussi >= 0 && prev + 1 >= cible ? reussi : undefined, total: prev + (reussi >= 0 ? 1 : 0), done: reussi >= 0 && prev + 1 >= cible, echoue: false }
     : extendedTestSteps(prev, jets.map((j) => ({ ...j, isDouble: isDoubleRoll(j.roll) })), cible, getTestPolicy(cat));
   const objet = dataLabel(def.label);
@@ -700,9 +700,9 @@ function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number,
  *  (`extended.acheve`). EDOC 8 l.161 */
 function appliquerLAchevement(get: Get, set: Set, acheveur: JetDEtendu): Applique {
   const def = garanti(activityById(acheveur.activityId, get().catalogue), acheveur.activityId, 'Activité du Test étendu');
-  const ops = def.extended?.acheve;
+  const ops = def.extended && 'acheve' in def.extended ? def.extended.acheve : undefined;
   const auteur = porteurParId(get(), acheveur.actorId);
-  return ops && auteur ? appliquerLesOpsDeLActivite(get, set, auteur, def, ops, undefined) : [];
+  return ops && auteur ? applyOpsDeLActivite(get, set, auteur, def, ops, undefined) : [];
 }
 
 /** Les rations que porte `h`, par `uid`. */
@@ -774,7 +774,7 @@ function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis:
   const prises = bilan.prises.flatMap(({ chasseur, activityId, prise, sl }) => {
     const hero = porteurParId(get(), chasseur);
     const def = garanti(activityById(activityId, catalogue), activityId, 'Activité de chasse');
-    return hero ? appliquerLesOpsDeLActivite(get, set, hero, def, [prise], issueDeMarge(sl)) : [];
+    return hero ? applyOpsDeLActivite(get, set, hero, def, [prise], issueDeMarge(sl)) : [];
   });
   const { carte } = bilan;
   let etendu: Applique = [];

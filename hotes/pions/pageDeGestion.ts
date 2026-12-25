@@ -137,7 +137,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (combatOuvert()) return fermerLeCombat();
     if (!pause.hidden) return void (ev.preventDefault(), poserLaPause(false));
     if (!(ev.target as Element).closest('input, textarea, select')) {
-      [...racine.querySelectorAll<HTMLElement>('[data-a="fermer-panneau"], [data-piece="fermer"], [data-geste="scene"]')].filter((b) => b.getClientRects().length).slice(0, 1).forEach((b) => { ev.preventDefault(); b.click(); });
+      const quitter = [...racine.querySelectorAll<HTMLElement>('[data-a="fermer-panneau"], [data-piece="fermer"], [data-geste="scene"]')].find((b) => !b.closest('[hidden]'));
+      if (quitter) { ev.preventDefault(); quitter.click(); }
     }
   });
 

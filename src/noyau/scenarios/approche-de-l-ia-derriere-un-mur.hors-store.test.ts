@@ -59,7 +59,8 @@ function tourDeLEnnemi(E: Combatant): { action: ReturnType<typeof chooseEnemyAct
   const input = buildAiInput(E, banc.getState);
   const action = chooseEnemyAction(input);
   const battle = banc.getState().battle!;
-  const { plan } = aiApproachPlan(input, action, { charge: budgetDeCharge(battle, E, sceneMetresPerTile(scene())), course: budgetDeCourse(battle, E, sceneMetresPerTile(scene())) });
+  const versLaCible = (cible: Combatant | null) => budgetDeCharge(battle, E, cible, sceneMetresPerTile(scene()));
+  const { plan } = aiApproachPlan(input, action, { charge: versLaCible(null), course: budgetDeCourse(battle, E, sceneMetresPerTile(scene())) }, versLaCible);
   if (plan.kind === 'deplacement') placeCombatant(E, scene(), plan.to);
   return { action: action.kind, movement: input.movement };
 }

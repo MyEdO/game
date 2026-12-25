@@ -1,6 +1,6 @@
 /** La recharge d'un pouvoir d'objet : tant d'usages par période glissante, comptés sur l'exemplaire. ADE II 04 l.465-468 */
 import { describe, expect, it } from 'vitest';
-import { decharger, estCharge, rechargeA, type PouvoirRechargeable } from './recharge';
+import { decharger, estCharge, rechargeA, rechargerPourLAventure, type PouvoirRechargeable } from './recharge';
 import type { ItemInstance } from './types';
 
 const HEURE = 60;
@@ -34,5 +34,17 @@ describe('recharge d’un pouvoir d’objet', () => {
     const it = neuf();
     decharger(it, pouvoir(), 0);
     expect(() => decharger(it, pouvoir(), 1)).toThrow();
+  });
+
+  it('par aventure : aucune heure ne le rend, seule la fin de l’aventure, qui laisse les périodes courir (DPG 34 l.219)', () => {
+    const it = neuf();
+    const parAventure: PouvoirRechargeable = { src: { kind: 'qualite', id: 'rune' }, recharge: { aventure: true, usages: 2 } };
+    decharger(it, pouvoir(), 0);
+    decharger(it, parAventure, 0);
+    expect(estCharge(it, parAventure, 0)).toBe(true);
+    decharger(it, parAventure, 0);
+    expect(rechargeA(it, parAventure, 1e9)).toBe(Infinity);
+    rechargerPourLAventure(it);
+    expect([estCharge(it, parAventure, 0), estCharge(it, pouvoir(), 0)]).toEqual([true, false]);
   });
 });

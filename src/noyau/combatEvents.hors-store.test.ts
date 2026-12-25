@@ -33,7 +33,7 @@ describe('emitCombatEvent — bus unique (machinerie PUIS données)', () => {
     const log: string[] = [];
     const c = bare();
     emitCombatEvent('onCombatStart', { triggerCtx: {},
-      get: (() => ({ battle: { combatants: [c] } })) as never, set: (() => {}) as never,
+      get: (() => ({ battle: { combatants: [c] }, net: {} })) as never, set: (() => {}) as never,
       battle: { combatants: [c] } as never, sink: (e) => log.push(texteRedige(e)), audience: [c],
     });
     expect(log).toEqual([]); // crochet onCombatStart inerte hors rencontre dangereuse + pas d'effet de données → no-op

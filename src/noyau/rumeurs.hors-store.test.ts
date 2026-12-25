@@ -24,6 +24,7 @@ import { draineCascade } from './cascade.testkit';
 import { cloturer } from './combatEffects';
 import { avecLaPosition, effectifDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
+import { draineLeTourDuBanc } from './equipes.testkit';
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { lieuEnVue } from './lieuEnVue';
@@ -68,10 +69,11 @@ function monter(compagnies: readonly Compagnie[] = [], { site, du = COMPTOIR }: 
 }
 
 /** Le tour se résout, le groupe tenant son lieu. */
-const resoudre = ({ get }: { get: Get }): void => {
-  get().ordonner(get().compagnieDuGroupe, { verbe: 'tenir' });
-  get().resoudreLeTour();
-  draineCascade(get);
+const resoudre = (banc: Banc): void => {
+  const { ordonner, compagnieDuGroupe } = banc.getState();
+  ordonner(compagnieDuGroupe, { verbe: 'tenir' });
+  banc.actions.resoudreLeTour();
+  draineLeTourDuBanc(banc);
 };
 const connait = (s: Jeu, compagnie?: string): boolean => visiblePlaces(s.worldMap!, conditionCtxDe(s, compagnie)).some((p) => p.id === RUINES);
 const duSite = (s: Jeu, porteur: string, plus: Partial<RumeurDeSite> = {}): RumeurDeSite => ({ genre: 'site', porteur, neeA: COMPTOIR, jour: dayIndex(s.gameTime), lieu: RUINES, ...plus });
@@ -143,7 +145,7 @@ describe('une rumeur s’entend (EDOC 08 l.149-153 ; MyEdO/game#7128)', () => {
   it('le détenteur d’un objet à grief s’apprend ; fausse, la rumeur en nomme un autre', () => {
     const nommes = [100, 1].map((d100) => {
       const detenteur = explorateurs(DEFRICHEURS, GUILDE);
-      const or = { uid: 'or-1', trappingId: OBJETS.or, label: 'L’or', qty: 1, grief: { poursuite: 'fouille-fixture-poursuite', depuis: 0 } };
+      const or = { uid: 'or-1', trappingId: OBJETS.or, label: 'L’or', qty: 1, qualities: [], grief: { poursuite: 'fouille-fixture-poursuite', depuis: 0 } };
       const b = monter([{ ...detenteur, reserve: detenteur.reserve.map((m) => ({ ...m, heros: { ...m.heros, items: [or] } })) } as unknown as Compagnie, explorateurs(AUTRES, null)]);
       pose(b, duSite(b.get(), b.get().compagnieDuGroupe));
       entendre(b, d100);
@@ -240,7 +242,7 @@ describe('une rumeur se vend, ou se doit d’une Faveur, à qui n’est pas du m
     expect([avantGroupe - avoir(b.get(), b.get().compagnieDuGroupe), avoir(b.get(), DEFRICHEURS) - avantEux]).toEqual([prix(b.get()), prix(b.get())]);
     expect(chez(b.get(), b.get().compagnieDuGroupe)).toEqual([duSite(b.get(), b.get().compagnieDuGroupe, { fausse: true })]);
     expect(b.get().journal.filter((e) => e.sorte === 'piste')).toEqual([expect.objectContaining({ piste: expect.objectContaining({ genre: 'oui-dire', sujet: { site: { id: RUINES, nom: 'Ruines' } } }) })]);
-    expect(b.get().faitsDuTour.map(({ fait }) => fait)).toEqual([expect.objectContaining({ genre: 'rumeur', de: expect.objectContaining({ id: DEFRICHEURS }), contre: 'argent' })]);
+    expect(b.get().faitsDuTour.map(({ fait }) => fait)).toEqual([expect.objectContaining({ genre: 'rumeur', de: expect.objectContaining({ id: DEFRICHEURS }), contre: 'paiement' })]);
     expect(gestesDeRumeur(b.get())).toEqual([expect.objectContaining({ axe: 'cederLaRumeur', refus: { motif: 'rumeurConnue', qui: expect.anything() } })]);
   });
 

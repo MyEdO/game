@@ -118953,6 +118953,219 @@
     "sansRecolte": "Corps de pierres et de débris animé par la magie, sans chair ni organe (LSS 55 l.7-9)."
   },
   {
+    "id": "kazgar-rognisson",
+    "type": "creatures",
+    "label": "Kazgar Rognisson",
+    "title": "Gardien de la porte nain",
+    "named": true,
+    "folder": "Bestiaire des karaks",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 65,
+      "capacite-de-tir": 45,
+      "force": 50,
+      "endurance": 60,
+      "initiative": 30,
+      "agilite": 25,
+      "dexterite": 42,
+      "intelligence": 30,
+      "force-mentale": 60,
+      "sociabilite": 25,
+      "B": 23
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 4,
+        "matiere": "metal"
+      },
+      {
+        "id": "arme",
+        "value": 12,
+        "arg": "grande-hache"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 70
+      },
+      {
+        "id": "escalade",
+        "value": 65
+      },
+      {
+        "id": "calme",
+        "value": 75
+      },
+      {
+        "id": "esquive",
+        "value": 35
+      },
+      {
+        "id": "resistance",
+        "value": 75
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 50
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "langue",
+        "spec": "bataille",
+        "value": 40
+      },
+      {
+        "id": "langue",
+        "spec": "reikspiel",
+        "value": 35
+      },
+      {
+        "id": "savoir",
+        "spec": "nains",
+        "value": 33
+      },
+      {
+        "id": "savoir",
+        "spec": "guerre",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains",
+        "value": 88
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "projectiles",
+        "spec": "poudre-noire",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "impitoyable"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "inebranlable"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "cape"
+      },
+      {
+        "id": "vetements"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "clef"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "id": "grande-hache",
+        "qualities": [
+          {
+            "id": "rune-de-decoupe"
+          },
+          {
+            "id": "rune-de-tranchant"
+          }
+        ]
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 30,
+      "note": "LSS 23 l.17-29"
+    },
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "kazgar-rognisson",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "205bce8125e77fe4"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "nain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "nain"
+    ]
+  },
+  {
     "id": "heritier-de-mathlann",
     "type": "creatures",
     "label": "Héritier de Mathlann",
@@ -122730,6 +122943,349 @@
         "note": "EW 14 l.5"
       }
     }
+  },
+  {
+    "id": "absolem-trott",
+    "type": "creatures",
+    "label": "Absolem Trott",
+    "title": "Capitaine mercenaire (Or 1)",
+    "named": true,
+    "folder": "Soldats & Mercenaires",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 54,
+      "capacite-de-tir": 35,
+      "force": 51,
+      "endurance": 51,
+      "initiative": 28,
+      "agilite": 32,
+      "dexterite": 35,
+      "intelligence": 28,
+      "force-mentale": 41,
+      "sociabilite": 29,
+      "B": 19
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "marteau-de-guerre"
+      },
+      {
+        "id": "armure",
+        "value": 2,
+        "matiere": "metal"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 42
+      },
+      {
+        "id": "calme",
+        "value": 51
+      },
+      {
+        "id": "commandement",
+        "value": 39
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 62,
+        "spec": "bagarre"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 59,
+        "spec": "base"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 67,
+        "spec": "deux-mains"
+      },
+      {
+        "id": "dressage",
+        "value": 38,
+        "spec": "chien"
+      },
+      {
+        "id": "emprise-sur-les-animaux",
+        "value": 46
+      },
+      {
+        "id": "escalade",
+        "value": 56
+      },
+      {
+        "id": "esquive",
+        "value": 42
+      },
+      {
+        "id": "intimidation",
+        "value": 63
+      },
+      {
+        "id": "langue",
+        "value": 33,
+        "spec": "bataille"
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "resistance",
+        "value": 66
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "charge-berserk"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "infatigable",
+        "times": 2
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "maitrise-du-combat"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "mercenaires"
+      },
+      {
+        "id": "vigilance"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "marteau-de-guerre"
+      },
+      {
+        "id": "cotte-de-mailles"
+      },
+      {
+        "id": "chausses-de-mailles"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "aventures-a-ubersreik-2",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capitaine-absolem-trott",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "bbb4a22f4aeae07e"
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 97
+    },
+    "appearance": {
+      "species": "humain",
+      "tenue": "garde",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "vidar-skarost",
+    "type": "creatures",
+    "label": "Vidar Skarost",
+    "title": "Chef mercenaire (Argent 5)",
+    "named": true,
+    "folder": "Soldats & Mercenaires",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 48,
+      "capacite-de-tir": 31,
+      "force": 42,
+      "endurance": 47,
+      "initiative": 37,
+      "agilite": 41,
+      "dexterite": 35,
+      "intelligence": 31,
+      "force-mentale": 36,
+      "sociabilite": 40,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "hache-a-barbe"
+      },
+      {
+        "id": "armure",
+        "value": 3,
+        "matiere": "metal"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 51
+      },
+      {
+        "id": "calme",
+        "value": 41
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 53,
+        "spec": "bagarre"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 57,
+        "spec": "base"
+      },
+      {
+        "id": "esquive",
+        "value": 46
+      },
+      {
+        "id": "intimidation",
+        "value": 47
+      },
+      {
+        "id": "intuition",
+        "value": 42
+      },
+      {
+        "id": "langue",
+        "value": 46,
+        "spec": "reikspiel"
+      },
+      {
+        "id": "marchandage",
+        "value": 50
+      },
+      {
+        "id": "pari",
+        "value": 41
+      },
+      {
+        "id": "perception",
+        "value": 44
+      },
+      {
+        "id": "representation",
+        "value": 51,
+        "spec": "combat"
+      },
+      {
+        "id": "resistance",
+        "value": 52
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 60
+      },
+      {
+        "id": "savoir",
+        "value": 41,
+        "spec": "norsca"
+      },
+      {
+        "id": "savoir",
+        "value": 36,
+        "spec": "theologie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "ambidextre"
+      },
+      {
+        "id": "combat-deloyal"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "combattant-au-contact"
+      },
+      {
+        "id": "machoires-d-acier"
+      },
+      {
+        "id": "maniement-de-deux-armes"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "renversement"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "hache-a-barbe",
+        "count": {
+          "fixed": 2
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "aventures-a-ubersreik-2",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vidar-skarost-thane-d-horvenghaast",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0380b9e2c11a11d3"
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-2",
+      "page": 97
+    },
+    "appearance": {
+      "species": "humain",
+      "tenue": "garde",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
   },
   {
     "id": "mecanicien-de-tank-a-vapeur",

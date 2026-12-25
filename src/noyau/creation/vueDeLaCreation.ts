@@ -68,7 +68,6 @@ import {
   withIgnoreRestrictions,
   withImportance,
   withPettySpellToggled,
-  withEtatCivil,
   withGrantedTalentSpec,
   withRandomTalentSpec,
   withSexe,
@@ -102,6 +101,7 @@ import {
   type CreatorDraft,
   type SkillsSub,
   type StepId,
+  withEtatCivil,
   caracteristiquesARelancer,
   nomATirer,
   physiqueATirer,
@@ -956,7 +956,7 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
           paliers.map((p): OptionDeCreation => ({ genre: 'palier', n: p, geste: geste('palier', ref, p), choisie: p === palier, refus: p !== palier && withSpeciesSkillTier(d, ref, p, cat) === d ? { motif: 'rienAREpartir' } : null })), undefined, descDeLaCompetence(designee.id, cat)),
         ...(ref.choix != null && retenue
           ? [choix(`specialite/${i}`, { genre: 'specialite', competence: { id: ref.id, nom: refLabel('skills', { id: ref.id }, undefined, cat) } },
-              poolDuJoker('skill', ref, cat).filter(libreDEspece(sp!, ref, autres)).map((s) => nomme(specLabel('skills', ref.id, s, cat), geste('specialiteDEspece', ref, s), retenue.spec === s)))]
+              poolDuJoker('skill', ref, cat).filter(libreDEspece(sp!, ref, autres, cat)).map((s) => nomme(specLabel('skills', ref.id, s, cat), geste('specialiteDEspece', ref, s), retenue.spec === s)))]
           : []),
       ];
     }),

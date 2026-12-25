@@ -93,6 +93,8 @@ import {
   tradeRumourMult,
   type QualiteSecreteDuVin,
 } from '../engine/landCargo';
+import { demasqueLeFaux } from '../engine/fauxEtMorts';
+import { isOutOfAction } from '../engine/conditions';
 import {
   type CargoDef,
   type CargoLot,
@@ -351,16 +353,31 @@ export function refusDEvaluerLeVin(s: Pick<Jeu, 'landMarket' | 'party'>, offreId
   if (!offre) return { motif: 'offreRetiree' };
   if (!offre.wine) return { motif: 'pasDuVin', offre: dataLabel(offre.label) };
   if (offre.vinEvalue) return { motif: 'vinEvalue', offre: dataLabel(offre.label) };
-  return appraiseRefus(s.party, cat);
+  return s.party.some((h) => !isOutOfAction(h, cat) && demasqueLeFaux(h, cat)) ? null : appraiseRefus(s.party, cat);
+}
+
+/** Pose au lot proposé `offreId` le rang jugé par `evaluateur`, et son constat au journal. MSRC 13 l.95 */
+function jugerLeVin(get: Get, set: Set, offreId: string, evaluateur: Combatant, rang: number, fiable: boolean): Applique {
+  const st = garanti(get().landMarket, offreId, 'halle du vin évalué');
+  const offer = garanti(st.offers.find((o) => o.id === offreId), offreId, 'vin à évaluer');
+  set({ landMarket: { ...st, offers: st.offers.map((o) => (o.id === offreId ? { ...o, vinEvalue: { rang, fiable } } : o)) } });
+  const { libelles } = garanti(offer.qualiteSecreteDuVin, offreId, 'qualité secrète du vin');
+  return [{ sorte: 'qualiteJugee', evaluateur: nomDe(evaluateur), lot: dataLabel(offer.label), qualite: dataLabel(libelles[rang]) }];
 }
 
 /** ÉVALUATION de la qualité secrète d'un lot de Vin/Eau-de-vie proposé (MSRC 13 l.95) : le Test d'Évaluation du
- *  meneur (`wineEvalDifficulty`), dont l'application pose le rang révélé (`wineEvalReveal`, `LandOffer.vinEvalue`). */
+ *  meneur (`wineEvalDifficulty`), dont l'application pose le rang révélé (`wineEvalReveal`, `LandOffer.vinEvalue`) ;
+ *  sans Test, le vrai rang, à qui reconnaît le faux (`demasqueLeFaux`). DPG 34 l.189 */
 export function evaluerLeVin(get: Get, set: Set, offreId: string): void {
   const cat = get().catalogue;
   const refus = refusDEvaluerLeVin(get(), offreId, cat);
   if (refus) { refuserGeste(get, set, refus); return; }
   const offer = garanti(get().landMarket?.offers.find((o) => o.id === offreId), offreId, 'vin à évaluer');
+  const devin = get().party.find((h) => !isOutOfAction(h, cat) && demasqueLeFaux(h, cat));
+  if (devin) {
+    log(get, set, jugerLeVin(get, set, offreId, devin, garanti(offer.qualiteSecreteDuVin, offreId, 'qualité secrète du vin').rang, true));
+    return;
+  }
   openPartyTest(get, set, {
     skill: { id: 'evaluation' }, sansSoutien: true,
     actionLabel: t('lm.evaluer', { offre: offer.label }),
@@ -892,14 +909,11 @@ export const TABLES = {
     [LAND_WINE_EVAL_KIND]: (get, set, step, actor) => {
       if (!step.result) return {};
       const offreId = String(step.meta?.offreId ?? '');
-      const st = get().landMarket;
-      const offer = st?.offers.find((o) => o.id === offreId);
-      if (!st || !offer) return {};
+      const offer = get().landMarket?.offers.find((o) => o.id === offreId);
+      if (!offer) return {};
       const { success, sl } = step.result;
-      const qualite = garanti(offer.qualiteSecreteDuVin, offreId, 'qualité secrète du vin');
-      const rang = wineEvalReveal(qualite, success, sl);
-      set({ landMarket: { ...st, offers: st.offers.map((o) => o.id === offreId ? { ...o, vinEvalue: { rang, fiable: success } } : o) } });
-      return { applique: [{ sorte: 'qualiteJugee', evaluateur: nomDe(garanti(actor, step.actorId, 'évaluation du vin')), lot: dataLabel(offer.label), qualite: dataLabel(qualite.libelles[rang]) }] };
+      const rang = wineEvalReveal(garanti(offer.qualiteSecreteDuVin, offreId, 'qualité secrète du vin'), success, sl);
+      return { applique: jugerLeVin(get, set, offreId, garanti(actor, step.actorId, 'évaluation du vin'), rang, success) };
     },
     [LAND_SELL_BUYER_KIND]: (get, set, step) => {
       if (!step.result) return {};

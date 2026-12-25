@@ -197,8 +197,9 @@ function recrutementAuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: Resolv
 }
 
 /** Le but au plus fort poids du profil de la compagnie `c` (`ProfilDeCompagnie.ordres`), à égalité le premier de
- *  `BUTS_DE_CAMPAGNE` ; `null` : elle n'en suit aucun. */
+ *  `BUTS_DE_CAMPAGNE` ; d'une compagnie franche, ses contrats ; `null` : elle n'en suit aucun. */
 function premierBut(s: Jeu, c: Compagnie): Exclude<ButDeCampagne, 'replier'> | null {
+  if (c.franche) return 'servir';
   const buts = (c.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres?.buts) ?? {};
   return BUTS_DE_CAMPAGNE.reduce<Exclude<ButDeCampagne, 'replier'> | null>((m, b) => (b !== 'replier' && (buts[b] ?? 0) > (m ? buts[m] ?? 0 : 0) ? b : m), null);
 }

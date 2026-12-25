@@ -19032,6 +19032,111 @@
     "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
   },
   {
+    "id": "graver-une-rune",
+    "type": "activities",
+    "label": "Graver une rune",
+    "icon": "objet/divers",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "forgeron"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "33",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "crafting-runes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "5c57475b3238fd66"
+        },
+        {
+          "kind": "blocs",
+          "sec": "flawed-creations",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b3ccf0ec2a1f2623"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 125,
+      "note": "DPG 33 l.7-9, l.49"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "forgeage-de-runes"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "ouvrage": {
+      "cote": "rune",
+      "difficultes": {
+        "ordinaire": "intermediaire",
+        "majeure": "difficile"
+      },
+      "outilsDe": {
+        "id": "metier",
+        "spec": "forgeron"
+      },
+      "faveur": "mineure"
+    },
+    "outcomes": [
+      {
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "ouvrageSansDefaut"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Garder la rune sans défaut ? Un défaut caché avancerait la gravure de 5 DR, une seule fois.",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui"
+              },
+              {
+                "id": "non",
+                "label": "Non",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "avancerLOuvrage",
+                        "dr": 5,
+                        "defaut": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total de la gravure ; à la cible atteinte, la rune marque l'objet. La gravure inachevée se conserve, et peut prendre une fois un défaut caché contre 5 DR."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
     "id": "rituel-de-purification",
     "type": "activities",
     "label": "Rituel de purification",

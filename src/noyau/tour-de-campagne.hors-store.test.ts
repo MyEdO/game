@@ -2045,7 +2045,7 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
     const r = tues(rouverteChangee(o, (data) => ({ ...data, objectives: [porte('du-mort', { heros: 'l1' }), porte('de-la-ligue', { compagnie: videe })] as never }), JEU), ['l1'], JEU);
     try {
       const nom = nomDe(membre(r, 'l1'));
-      auSiege(r, 'resoudreLeTour');
+      resoudreAuSiege(r);
       expect(r.partie.etat().compagnies.some((c) => c.id === videe), 'dissoute').toBe(false);
       expect(faitsDuTour(r).flatMap((f) => (f.genre === 'objectif-echoue' ? [[f.objectif.id, f.porteur?.nom]] : []))).toEqual([['du-mort', nom], ['de-la-ligue', 'Ligue']]);
     } finally {

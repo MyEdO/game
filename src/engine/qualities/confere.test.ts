@@ -9,7 +9,7 @@ import type { QualityInstance } from '../types';
 import { combattantDeTest } from '../combattantDeTest.testkit';
 import { passiveMods } from '../trauma';
 import { describeQuality } from './describe';
-import { qualitySum, resolveQualities } from './dispatch';
+import { lignesDAttaqueDeLObjet, resolveQualities } from './dispatch';
 
 const q = (id: string, champs: object = {}) => ({ id, type: 'qualities', label: id, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: { book: 'livre-de-base', page: 1 }, ...champs }) as const;
 const cat = catalogueDeTest({
@@ -43,7 +43,7 @@ describe('resolveQualities — Qualités conférées (ADE II 04 l.216)', () => {
 
 describe('resolveQualities — une Qualité, une fois (LDB 60 l.26 ; ADE II 04 l.216)', () => {
   it('imprimée et attachée, une Qualité non répétable ne donne qu’une fois son bonus', () => {
-    expect(qualitySum({ qualities: [{ id: 'juste-738' }, { id: 'juste-738' }] }, 'attackMod', cat)).toBe(10);
+    expect(lignesDAttaqueDeLObjet({ label: 'Arme', qualities: [{ id: 'juste-738' }, { id: 'juste-738' }] }, { attaquant: undefined, cible: null }, cat).map((l) => l.value)).toEqual([10]);
   });
   it('une Qualité répétable compte à chaque prise', () => {
     expect(lues([{ id: 'repetee-738' }, { id: 'repetee-738' }])).toHaveLength(2);

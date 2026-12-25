@@ -124,9 +124,9 @@ describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
     expect(journee([chasseur({ niveau: 2 }), bouche('Bert', 2), bouche('Carl', 3)]).rations).toEqual([2, 2, 3]);
   });
 
-  it('plus de bouches que de places : ceux qui ont le moins de vivres d’abord, quel que soit leur rang au groupe', () => {
+  it('plus de bouches que de places : ceux qui ont le moins de vivres d’abord, quel que soit leur rang au groupe ; les autres mangent au sac, puis à celui qui a de trop', () => {
     expect(journee([bouche('Anna', 4), bouche('Bert', 1), chasseur(), bouche('Carl', 0)])).toMatchObject({ rations: [3, 0, 2, 0], faim: [] });
-    expect(journee([bouche('Anna', 0), bouche('Bert', 0), chasseur()])).toMatchObject({ rations: [0, 0, 2], faim: ['Bert'] });
+    expect(journee([bouche('Anna', 0), bouche('Bert', 0), chasseur()])).toMatchObject({ rations: [0, 0, 1], faim: [] });
   });
 
   it('au cœur 5e, il nourrit autant de compagnons que son Bonus d’Initiative (CRB 021 l.324)', () => {
@@ -199,7 +199,7 @@ describe('les vivres du trajet (`vivresDuTrajet`)', () => {
   it('compte les vivres de ceux que le Talent ne nourrit pas, quand toute la route est de son terrain', () => {
     const groupe = [chasseur(), bouche('Bert', 1), bouche('Carl', 3)];
     expect(vivres(groupe, 'sentier'), 'Hans et Bert nourris').toBe(3);
-    expect(vivres(groupe, 'faubourg'), 'une part de la route hors de son terrain').toBe(1);
+    expect(vivres(groupe, 'faubourg'), 'une part de la route hors de son terrain : six rations pour trois').toBe(2);
     expect(vivres([chasseur(), bouche('Bert', 1)], 'sentier'), 'tous nourris').toBeNull();
     expect([vivres([pecheur()], 'ruisseau'), vivres([chasseur()], 'ruisseau')], 'l’eau longe toute la route fluviale, sans rien ôter ni donner au chasseur').toEqual([null, 2]);
   });
@@ -242,7 +242,7 @@ describe('les jours que l’entretien n’a pas jugés à l’arrivée se jugent
     ['venu à pied, de nuit', 'nocturne', { depart: 21 }],
   ])('arrivé après minuit, %s, le chasseur nourrit les siens la veille et le jour de l’arrivée', (_, trajet, options) => {
     expect(voyage([chasseur({ rations: 0, batelier: true }), bouche('Bert', 3)], trajet, { ...options, arrivee: 2 })).toEqual([['Hans', 0, 0], ['Bert', 3, 0]]);
-    expect(voyage([chasseur({ rations: 0, batelier: true }), bouche('Bert', 3)], trajet, { ...options, arrivee: 2, jours: 2 }), 'pas le lendemain').toEqual([['Hans', 0, 1], ['Bert', 2, 0]]);
+    expect(voyage([chasseur({ rations: 0, batelier: true }), bouche('Bert', 3)], trajet, { ...options, arrivee: 2, jours: 2 }), 'le lendemain, au sac de Bert').toEqual([['Hans', 0, 0], ['Bert', 1, 0]]);
   });
 
   it.each([[['court', 'pre-court']], [['pre-court', 'court']]])('deux routes le même jour, %s : celle de son terrain nourrit', (trajets) => {

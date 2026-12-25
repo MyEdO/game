@@ -51,7 +51,7 @@ import { journaliser } from './combatLog';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { placeDeLAdversaire, sceneAuxAdversaires } from './bandeDeRencontre';
 import { flowFromEffects } from './monde/flow';
-import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
+import { sceneDuLieu } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { designeLeLieu, lieuDuGroupe, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
@@ -525,12 +525,8 @@ function gardeEnScene(s: EtatDeFouille): ActivityDef[] {
   return enCours && fouillesOffertes(enCours.etat, enCours.rangee).length ? defenses(enCours.etat, enCours.rangee) : [];
 }
 
-/** Le plateau de la garde ou des poursuivants : la scène du lieu où se tient le groupe (`MapPlace.scene`), telle qu'il la
- *  joue s'il y est entré ; hors de tout lieu, celle où il est. MyEdO/game#7442 */
-function sceneDuLieu(s: Pick<Jeu, 'scene'> & EtatDuLieuDuGroupe): Scene | null | undefined {
-  const lieu = lieuDuGroupe(s);
-  return !lieu || s.scene?.id === lieu.scene.id ? s.scene : sceneAuteurDuRegistre(lieu.scene.id);
-}
+/** Le plateau de la garde ou des poursuivants : la scène du lieu où se tient le groupe (`sceneDuLieu`). MyEdO/game#7442 */
+const plateauDeLaGarde = (s: Pick<Jeu, 'scene'> & EtatDuLieuDuGroupe): Scene | null | undefined => sceneDuLieu(s.scene, lieuDuGroupe(s));
 
 /** La case de la scène où se tient un adversaire (`placeDeLAdversaire`). */
 const placeDeLaGarde = (scene: Scene | null | undefined) =>
@@ -544,7 +540,7 @@ const engagesDuGroupe = (s: Jeu & Partial<CatalogueDeLaPartie>) => s.party.filte
  *  pour des poursuivants ; une fouille en cours ; aucun héros debout ; `null` : le combat
  *  s'engage. PUR. MyEdO/game#7442 */
 function refusDAffronterLaGarde(s: Jeu & Partial<CatalogueDeLaPartie>, fouille: string): RaisonDuRefus | null {
-  if (!gardeEnScene(s).some((d) => d.id === fouille && d.adversaires && (d.poursuite || s.site?.lieu)) || !placeDeLaGarde(sceneDuLieu(s))) return { motif: 'sansGarde' };
+  if (!gardeEnScene(s).some((d) => d.id === fouille && d.adversaires && (d.poursuite || s.site?.lieu)) || !placeDeLaGarde(plateauDeLaGarde(s))) return { motif: 'sansGarde' };
   if (!poursuivants(s).length && semaineDeVisitePassee(s)) return { motif: 'semaineDeVisitePassee' };
   return refusDeLaFouilleEnCours(s) ?? (engagesDuGroupe(s).length ? null : { motif: 'aucunCombattant' });
 }
@@ -606,7 +602,7 @@ export function creerActionsDesSites(get: Get, set: Set) {
       const refus = refusDAffronterLaGarde(get(), fouille);
       if (refus) return void refuserGeste(get, set, refus);
       const def = garanti(activityById(fouille), fouille, 'garde affrontée');
-      const retour = garanti(sceneDuLieu(get()), fouille, 'scène de la garde');
+      const retour = garanti(plateauDeLaGarde(get()), fouille, 'scène de la garde');
       get().entrerDansLaScene(sceneDeLaGarde(get, retour, def), [RENCONTRE_DE_LA_GARDE, victoireSurLaGarde(retour, def)]);
     },
     franchirLaGarde: (fouille) => {
@@ -656,7 +652,7 @@ function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, ra
     activite: def.id, nom: def.label, jours: def.jours ?? 0, repetable: !!rangee?.repetable, surPiste: !!rangee?.surPiste,
     close: !!s.site?.closes.includes(def.id),
     gestes: s.party.map((h) => ({ heros: h.id, test: testDuFouilleur(h, def, catalogueDu(s)), geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeLaTenue(compagnieTenante(s, h.id)) ?? refusDeFouillerLeSite(s, h.id, def.id) })),
-    combat: def.adversaires && placeDeLaGarde(sceneDuLieu(s)) ? {
+    combat: def.adversaires && placeDeLaGarde(plateauDeLaGarde(s)) ? {
       engages: engagesDuGroupe(s).length,
       adversaires: def.adversaires.map(({ id, nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, catalogueDu(s)), nombre })),
       geste: { verbe: 'affronterLaGarde', args: [def.id] }, refus: refusDAffronterLaGarde(s, def.id),
@@ -677,7 +673,7 @@ export function siteEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): SiteEnVue | nu
   const defs = rangee.fouilles.map((id) => garanti(activityById(id), id, 'Activité de fouille'));
   const fouilles = defs.filter((d) => !d.poursuite && !d.defense);
   const gardes = fouilles.some((d) => !etat.closes.includes(d.id)) ? defenses(etat, rangee) : [];
-  const plateau = sceneDuLieu(s);
+  const plateau = plateauDeLaGarde(s);
   return {
     rangee: { id: rangee.id, nom: rangee.label },
     regles: [...new Set(defs.flatMap((d) => (d.rule ? [d.rule.id] : [])))],
