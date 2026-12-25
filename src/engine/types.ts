@@ -1865,6 +1865,9 @@ export interface Combatant {
   /** L'offrande que le niveau courant d'une carrière d'ascension (`CareerData.ascension`) exige pour monter : posée par
    *  `poserLOffrande` (`noyau/partyFlow.ts`), effacée par `changeCareer`. MSRC 17 l.303 */
   offrandeAuNiveau?: true;
+  /** Par Carrière, le Niveau qu'on a reconnu au héros en jeu et qui reste à prendre (op `ouvrirLePassage`), effacé par
+   *  `poserLaCarriere`. MyEdO/game#7827 */
+  passagesOuverts?: Record<string, number>;
   /** Drapeau POSITIONNEL dérivé « hors de son terrain d'élection » (op passive `offTerrainMod` — Créature
    *  marine/Aquatique : la case occupée n'est pas `eau`) : posé par `placeCombatant` à CHAQUE placement,
    *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDRLines` (`ops.ts`). Re-dérivé au

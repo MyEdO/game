@@ -63,7 +63,7 @@ describe('le thème', () => {
     expect(pose()).toBe('sombre');
     expect(menu().open, 'un pas laisse le menu ouvert').toBe(true);
     const relue = recharger();
-    expect([pose(), ...[...relue.querySelectorAll<HTMLElement>('[data-a="theme"]')].map((b) => b.dataset.k)]).toEqual(['sombre', 'clair', 'bois']);
+    expect([pose(), ...[...relue.querySelectorAll<HTMLElement>('[data-a="theme"]')].map((b) => b.dataset.k)]).toEqual(['sombre', 'clair', 'nuit', 'bois']);
   });
 });
 

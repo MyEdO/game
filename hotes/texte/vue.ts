@@ -67,7 +67,12 @@ import { t } from '../../src/i18n';
 import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/formes';
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
-import { detailDeLEntree, libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
+import {
+  libelleDuStupefiant,
+  texteAuJournal,
+  texteDuSujetDeRumeur,
+  detailDeLEntree,
+} from '../../src/hote/journal';
 import { detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
 import { avecCout } from '../../src/hote/elements';
 import {
@@ -656,7 +661,7 @@ export function rendreLeCarnet(etat: Jeu, depuis?: number): string[] {
   const { affaires, rumeurs, objectifs, choix } = carnetEnVue(etat);
   const lignes = [
     ...affaires.flatMap((a) => [`affaire ${a.titre} (${a.id})`, ...a.indices.map((i) => `  indice ${i.titre} (${i.id})${i.epingle ? ' · épinglé' : ''}${i.ecarte ? ' · écarté' : ''}`)]),
-    ...rumeurs.map((r) => `rumeur ${r.lieu.nom} · jour ${r.jour}${r.biens.length ? ` · ${r.biens.map((b) => b.nom).join(', ')}` : ''} : ${r.texte}`),
+    ...rumeurs.map((r) => r.genre !== 'prix' ? `rumeur · jour ${r.jour}${r.neeA ? ` · ${r.neeA.nom}` : ''} : ${texteDuSujetDeRumeur(r.sujet)}` : `rumeur ${r.lieu.nom} · jour ${r.jour}${r.biens.length ? ` · ${r.biens.map((b) => b.nom).join(', ')}` : ''} : ${r.texte}`),
     ...objectifs.flatMap((o) => o.nature === 'objectif'
       ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`, ...(o.intrigue ? lignesDeLIntrigue(o.intrigue) : [])]
       : [`ambition ${o.ambition.nom} (${o.ambition.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.comme ? ` · prise comme ${o.comme.nom}` : ''}${o.accomplie ? ' · accomplie' : ''}`, ...o.etapes.map((e) => `  étape ${e.etape.nom} (${e.etape.id}) · ${e.franchie ? 'franchie' : 'à faire'}${e.declarer ? ` · ${e.declarer.verbe}(${e.declarer.args.join(', ')})` : ''}`)]),

@@ -574,10 +574,19 @@ export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompa
   return nourrisAuSite(s.worldMap, sites, membres, { marcheForcee: heures > baseHoursPerDay(s.worldMap) + 1e-9, bouches }, s.catalogue);
 }
 
-/** Le sac du voyageur `h`, ou le fourrage qui l'a ravitaillé dans une Étape qui résume ses journées. LDB 66 l.20 ; Lustria 83 l.76 */
-const vivresDuVoyageur = (get: Get, h: Combatant, cat: Catalogue): GardeManger => {
+/** Le sac du voyageur `h`, puis celui de qui mange à sa table (`siens`), ou le fourrage qui l'a ravitaillé dans une Étape
+ *  qui résume ses journées. LDB 66 l.20 ; Lustria 83 l.76 ; MyEdO/game#7827 */
+const vivresDuVoyageur = (get: Get, h: Combatant, siens: readonly Combatant[], cat: Catalogue): GardeManger => {
   const fourrage = etapeResumeePour(get(), h.id)?.ravitailles[h.id];
-  return fourrage ? fourrageDeLEtape(h, fourrage, cat) : rationsDuSac(h, cat);
+  if (fourrage) return fourrageDeLEtape(h, fourrage, cat);
+  const sacs = [h, ...siens.filter((c) => c !== h)].map((c) => rationsDuSac(c, cat));
+  return (besoin, a) => {
+    for (const sac of sacs) {
+      const repas = sac(besoin, a);
+      if (repas !== null) return repas;
+    }
+    return null;
+  };
 };
 
 /** Le temps que subit en route le voyageur `heroId` (`tempsSubiPar`), aucun hors d'un trajet. EDOC 08 l.82 ; Lustria 83 l.56 */
@@ -1038,6 +1047,7 @@ export function runDailyUpkeep(
         attabler(h, !assure(h));
       }
       for (const heros of membresNonLoges(reserveDuJour, idsAuMonde)) if (!absent(heros)) attabler(vivant(heros), !assure(heros));
+      const tableDe = (h: Combatant) => [...tables.values()].find(({ membres }) => membres.includes(h))?.membres ?? [];
       // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324
       const nourris = new Map([...tables].flatMap(([compagnie, { membres, bouches }]) => [...nourrisDuJour(etat, compagnie, membres, d - 1, bouches)]));
       for (const porteur of new Set(nourris.values())) {
@@ -1048,7 +1058,7 @@ export function runDailyUpkeep(
         if (absent(h)) continue;
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) || assure(h) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, cat),
+          gardeManger: nourris.has(h.id) || assure(h) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : vivresDuVoyageur(get, h, tableDe(h), cat),
           hasWater,
           soigne: soigne(h, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
@@ -1071,7 +1081,7 @@ export function runDailyUpkeep(
           for (const c of contagionsDesCouchages(service!.nuit, prise, h, dayIndex(debut), cat)) contagion(c);
         }
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) || (!lieu && assure(h)) ? vivresDuGroupe : vivresDuVoyageur(get, h, cat), hasWater: eauDuPays || (!lieu && assure(h)), soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
+          gardeManger: nourris.has(h.id) || (!lieu && assure(h)) ? vivresDuGroupe : vivresDuVoyageur(get, h, tableDe(h), cat), hasWater: eauDuPays || (!lieu && assure(h)), soigne: soigne(h, lieu, !nourriParSonTravail(h.id, minuit)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),
         }, d, gameTime, defer, cat, perdre);
         entretienDesPlaies(h, d, defer);

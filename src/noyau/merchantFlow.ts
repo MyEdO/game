@@ -93,6 +93,7 @@ import {
   soloPayer,
   faitsDuMouvement,
   creditBourse,
+  encaisserLePaiement,
   payerUnHerosDeLaCompagnie,
   refusDeBourse,
   refusDesPorteurs,
@@ -1154,12 +1155,7 @@ function payerLesAchats(get: Get, set: Set): void {
     };
   });
   const receveur = contexte.contrepartie?.receveur;
-  const encaisse = margeDeLEtal(m, total);
-  if (receveur) creditBourse(get, set, receveur.id, encaisse);
-  get().ecrireAuJournal([
-    ...faitsDuMouvement(get(), debits, -1, { libelle: t('mf.achat') }), ...rabais,
-    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: encaisse }, 1, { libelle: t('mf.achat') }) : []),
-  ]);
+  get().ecrireAuJournal([...encaisserLePaiement(get, set, debits, receveur && { id: receveur.id, montant: margeDeLEtal(m, total) }, { libelle: t('mf.achat') }), ...rabais]);
 }
 
 /** Ce que le tenant de l'étal garde de `montant`, le prix d'un article de son stock : le reste paie son fournisseur, à la
@@ -1182,11 +1178,7 @@ function reglerLEcartDeTaille(get: Get, set: Set, m: MerchantState, contexte: Co
       ? payFromGroup(get, set, montant, { motif: 'achat' }, contexte.cotisation)
       : payWithAllocation(get, set, { debits: seul, motif: 'achat' }) ? seul : null;
     if (!debits) return !refuserGeste(get, set, { motif: 'ecartDeTailleImpayable', objet: dataLabel(label), cout: montant });
-    if (receveur) creditBourse(get, set, receveur.id, marge);
-    get().ecrireAuJournal([
-      ...faitsDuMouvement(get(), debits, -1, source),
-      ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: marge }, 1, source) : []),
-    ]);
+    get().ecrireAuJournal(encaisserLePaiement(get, set, debits, receveur && { id: receveur.id, montant: marge }, source));
     return true;
   }
   if (receveur && !payWithAllocation(get, set, { debits: soloPayer(receveur.id, marge), motif: 'achat' })) {
@@ -1688,12 +1680,11 @@ function reparerLObjet(get: Get, set: Set, cle: IdDeTravail): void {
   const debits = soloPayer(hero.id, cout);
   payWithAllocation(get, set, { debits, motif: 'reparation' });
   const receveur = contrepartieDeLEtal(s, etal)?.receveur;
-  if (receveur) creditBourse(get, set, receveur.id, cout);
   set((s) => ecrireLExemplaire(s, hero.id, item.uid, (it) => remettreEnEtat(it, cat, undefined, pour), cat));
   const source = { libelle: t(pour ? 'mf.ajustement' : 'mf.reparation') };
   get().ecrireAuJournal([
-    ...faitsDuMouvement(get(), debits, -1, source), entreeDeFait(hero, pour ? faitDObjet(hero, objetTenu(item), 'ajustee') : faitDObjet(hero, objetTenu(item), 'reparee')),
-    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: cout }, 1, source) : []),
+    ...encaisserLePaiement(get, set, debits, receveur && { id: receveur.id, montant: cout }, source),
+    entreeDeFait(hero, pour ? faitDObjet(hero, objetTenu(item), 'ajustee') : faitDObjet(hero, objetTenu(item), 'reparee')),
   ]);
 }
 

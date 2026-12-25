@@ -57,7 +57,7 @@ const PREMIERE = 2;
 const GRAINES = 10;
 const TOURS = 16;
 /** Les expéditions qu'il suit au plus, et l'Exténuation où il rentre : une défense manquée en coûte un pion et un jour. */
-const EXPEDITIONS = 3;
+const EXPEDITIONS = 6;
 const EXTENUATION = 3;
 
 /** Le brouillon d'un pilleur de tombes de la partie, sous son édition et d'une espèce qui l'offre, levé d'une partie à part. */
@@ -114,14 +114,15 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
     const ouverts = (fouilles: ReturnType<typeof poursuitesEnVue>) => fouilles.flatMap((f) => f.gestes)
       .filter(({ geste, refus }) => !refus && !refusDuSiege(etat(), { type: geste.verbe, args: geste.args }));
     const fouillesDuPilleur = () => (contrat() || pionsPortes(placeDuHeros(etat(), h)!.heros, COND.extenue) >= EXTENUATION ? [] : siteEnVue(etat())?.fouilles ?? []);
-    for (let visites = 0; !visites || !contrat(); visites++) {
+    for (let visites = 0, aPahuax = false; !aPahuax || !contrat(); visites++) {
       if (visites === EXPEDITIONS) throw new Error('aucun contrat né de l’expédition');
       for (let n = 0; n < TOURS && !r.affaire; n++) tour();
       if (!r.affaire || !('visite' in r.affaire)) throw new Error('aucune visite');
-      expect(r.affaire.visite).toBe(PAHUAX);
+      const ici = r.affaire.visite === PAHUAX;
+      aPahuax ||= ici;
       jouer('entrerAuSite');
       for (;;) {
-        const [suite] = ouverts([...poursuitesEnVue(etat()), ...fouillesDuPilleur()]);
+        const [suite] = ouverts([...poursuitesEnVue(etat()), ...(ici ? fouillesDuPilleur() : [])]);
         if (!suite) break;
         jouer(suite.geste.verbe, ...suite.geste.args);
       }

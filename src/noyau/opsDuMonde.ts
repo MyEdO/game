@@ -137,7 +137,7 @@ import { statusMeets } from '../engine/social';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import { crediterLesPx, entrerEnCarriere } from './partyFlow';
+import { crediterLesPx, entrerEnCarriere, ouvrirLePassage } from './partyFlow';
 import { leveeAuPlafond, membreParId, referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
@@ -387,6 +387,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx);
   if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h)), sourceDuLot({ label: ctx.label }));
   if (o.op === 'entrerEnCarriere') return ctx.heros().flatMap((id) => entrerEnCarriere(get, set, id, o, sourceDuLot({ label: ctx.label })));
+  if (o.op === 'ouvrirLePassage') return ctx.heros().flatMap((id) => ouvrirLePassage(get, set, id, o, sourceDuLot({ label: ctx.label })));
   if (estOpDuMarche(o)) {
     return lignesOuDe(get, set, o, ctx, alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref))), ctx.des));
   }

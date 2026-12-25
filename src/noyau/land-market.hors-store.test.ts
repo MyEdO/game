@@ -16,7 +16,7 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './p
 import { carrierById, persistCarriersCargo } from './carriers';
 import { marcheDuLieu, type WorldMap } from './worldMap';
 import type { CargoLot } from '../engine/cargo';
-import type { TradeRumour } from '../engine/landCargo';
+import type { RumeurDePrix } from '../engine/landCargo';
 import type { Possession } from '../engine/possession';
 import { texteRedige } from '../hote/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -367,15 +367,15 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
   it('rumeur commerciale (l.180) : le bien se vend au DOUBLE au Lieu DÉSIGNÉ par la rumeur du board (#99)', () => {
     const mkt = { taille: 4, richesse: 3, produits: ['vivres', 'commerce-terre'] };
     const lot: CargoLot = { uid: 'lot-5', cargoId: 'vivres', enc: 100, basePriceGold: 1 };
-    const rum: TradeRumour = { porteur: get().compagnieDuGroupe, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', heardDay: 0 };
+    const rum: RumeurDePrix = { genre: 'prix', porteur: get().compagnieDuGroupe, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', jour: 0 };
     setCarrierCargo([lot]);
-    banc.setState({ tradeRumours: [], landMarket: { placeId: 'A', label: 'X', market: mkt, offers: [] } } as never);
+    banc.setState({ rumeurs: [], landMarket: { placeId: 'A', label: 'X', market: mkt, offers: [] } } as never);
     seedBattleRng(2);
     const b0 = toBrass(partyMoneyTotal(get));
     vendre('lot-5');
     const base = toBrass(partyMoneyTotal(get)) - b0;
     setCarrierCargo([lot]);
-    banc.setState({ tradeRumours: [rum], landMarket: { placeId: 'A', label: 'X', market: mkt, offers: [] } } as never);
+    banc.setState({ rumeurs: [rum], landMarket: { placeId: 'A', label: 'X', market: mkt, offers: [] } } as never);
     seedBattleRng(2);
     const b1 = toBrass(partyMoneyTotal(get));
     vendre('lot-5');
@@ -388,18 +388,18 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const mkt = { taille: 4, richesse: 3, produits: ['vivres', 'commerce-terre'] };
     const lot: CargoLot = { uid: 'lot-6', cargoId: 'metal', enc: 100, basePriceGold: 1 };
     const porteur = get().compagnieDuGroupe;
-    const rums: TradeRumour[] = [
-      { porteur, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', heardDay: 0 },
-      { porteur, placeId: lieuDeTest('B'), biens: ['metal'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', heardDay: 0 },
+    const rums: RumeurDePrix[] = [
+      { genre: 'prix', porteur, placeId: lieuDeTest('A'), biens: ['vivres'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', jour: 0 },
+      { genre: 'prix', porteur, placeId: lieuDeTest('B'), biens: ['metal'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', jour: 0 },
     ];
     setCarrierCargo([lot]);
-    banc.setState({ tradeRumours: [], landMarket: { placeId: 'A', label: 'X', market: mkt, offers: [] } } as never);
+    banc.setState({ rumeurs: [], landMarket: { placeId: 'A', label: 'X', market: mkt, offers: [] } } as never);
     seedBattleRng(2);
     const b0 = toBrass(partyMoneyTotal(get));
     vendre('lot-6');
     const base = toBrass(partyMoneyTotal(get)) - b0;
     setCarrierCargo([lot]);
-    banc.setState({ tradeRumours: rums, landMarket: { placeId: 'A', label: 'X', market: mkt, offers: [] } } as never);
+    banc.setState({ rumeurs: rums, landMarket: { placeId: 'A', label: 'X', market: mkt, offers: [] } } as never);
     seedBattleRng(2);
     const b1 = toBrass(partyMoneyTotal(get));
     vendre('lot-6');

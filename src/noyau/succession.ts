@@ -60,7 +60,7 @@ type SortieDefinitive = (typeof SORTIES_DEFINITIVES)[number];
 
 export const sortieDe = (h: Combatant): SortieDefinitive | undefined => (h.deces ? 'decede' : h.damned ? 'damne' : h.retraite ? 'retraite' : undefined);
 
-export function etatDuHerosRetire(s: Pick<EtatDeSuccession, 'retires'>, id: string): HerosRetire | undefined {
+export function etatDuHerosRetire(s: EtatDeSuccession, id: string): HerosRetire | undefined {
   return s.retires && Object.prototype.hasOwnProperty.call(s.retires, id) ? s.retires[id] : undefined;
 }
 

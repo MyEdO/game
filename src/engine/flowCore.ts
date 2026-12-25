@@ -53,6 +53,7 @@ import type { MatiereDArmure, PeriodeDHorloge } from '../data/schemas/grammaire/
 import type { Offre } from '../data/schemas/grammaire/offre';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
 import {
@@ -332,8 +333,9 @@ export interface ConditionCtx {
   devoirs?: Readonly<Record<string, true>>;
   /** La gravure inachevée du Flow, lue par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
   ouvrage?: { defaut?: true };
-  /** La compagnie pour les Conditions qui la déclarent. MyEdO/game#5251 */
-  compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse };
+  /** La compagnie pour les Conditions qui la déclarent (MyEdO/game#5251), et les lieux que ses rumeurs lui font connaître,
+   *  lus par son brouillard (`visiblePlaces`). MyEdO/game#7128 */
+  compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse; lieuxDits: readonly IdDeLieu[] };
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
    *  Condition `etat` et le sélecteur `{etat}`. Absent → aucun état n'est défini. */
   etats?: Record<string, string>;

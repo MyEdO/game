@@ -43,6 +43,7 @@ import {
   type DureeDuFait,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type SujetDeRumeur,
   type EtenduAcheveParUnFait,
   type IncidentDuCoup,
   type ToucheDuCoup,
@@ -495,6 +496,8 @@ export function texteDeLaPiste(p: Piste): string {
     }
     case 'succession': return t(p.sortie === 'retraite' ? 'retraite.depart' : 'retraite.legs', { nom: p.heros.nom, px: p.px });
     case 'rumeur': return t(p.milieu ? `lm.rumeurDuMilieu.${p.milieu}` : 'lm.rumeur', { biens: p.biens.map((b) => refLabel(b.category, { id: b.id })).join(', '), lieu: p.lieu.nom });
+    case 'oui-dire': return t(p.neeA ? 'rumeur.piste' : 'rumeur.piste.enChemin', { ...(p.neeA ? { lieu: p.neeA.nom } : {}), sujet: texteDuSujetDeRumeur(p.sujet) });
+    case 'rumeur-dementie': return t('rumeur.dementie', { site: p.site.nom });
     default: { const jamais: never = p; return jamais; }
   }
 }
@@ -627,6 +630,10 @@ function texteDuGrappin(f: FaitDuGrappin): string {
   }
 }
 
+/** Ce que dit une rumeur qui voyage. MyEdO/game#7128 */
+export const texteDuSujetDeRumeur = (sujet: SujetDeRumeur): string => ('site' in sujet
+  ? t('rumeur.site', { site: sujet.site.nom })
+  : t('rumeur.detenteur', { objet: sujet.objet.nom, compagnie: sujet.detenteur.nom, lieu: sujet.lieu.nom }));
 /** Un chef et où il commande : « {chef}, qui commande le Guet de {lieu} ». MyEdO/game#7711 */
 const chefDit = (f: Extract<FaitDuTour, { genre: 'loyaute-d-un-chef' | 'defection' }>): string =>
   ('compagnie' in f ? t('tour.journal.chef.deCompagnie', { chef: f.chef, compagnie: f.compagnie.nom }) : t('tour.journal.chef.aLieu', { chef: f.chef, lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) }));
@@ -727,6 +734,10 @@ function texteDuTour(f: FaitDuTour): string {
     case 'troupe-partie':
       return f.refuge ? t('tour.journal.troupePartieA', { compagnie: f.compagnie.nom, n: f.hommes, refuge: f.refuge.nom })
         : t('tour.journal.troupePartie', { compagnie: f.compagnie.nom, n: f.hommes });
+    case 'rumeur': {
+      const sujet = { compagnie: f.compagnie.nom, sujet: texteDuSujetDeRumeur(f.sujet) };
+      return f.de ? t(f.contre ? `tour.journal.rumeurAchetee.${f.contre}` : 'tour.journal.rumeurPassee', { ...sujet, de: f.de.nom }) : t('tour.journal.rumeur', sujet);
+    }
     case 'prisonniers': {
       const sujet = { lieu: f.lieu.nom, qui: f.nom ?? t('tour.journal.prisonniers.hommes', { n: f.hommes }) };
       if (f.montant !== undefined && (f.sort === 'rancon' || f.sort === 'rachetes')) return t(`tour.journal.prisonniers.${f.sort}`, { ...sujet, montant: formatMoney(fromBrass(f.montant)) });
@@ -1442,6 +1453,7 @@ function texteDAcquis(f: Extract<FaitApplique, { genre: 'acquis' }>, name: strin
     case 'main': return t('journal.acquis.main', { name });
     case 'maitrise': return t('journal.acquis.maitrise', { name, item: a.objet.nom });
     case 'carriere': return t('journal.acquis.carriere', { name, career: a.carriere.nom, level: a.niveau });
+    case 'passage': return t('journal.acquis.passage', { name, career: a.carriere.nom, level: a.niveau });
     case 'palier': return t('journal.acquis.palier', { name, item: a.objet.nom, tier: a.palier });
   }
 }

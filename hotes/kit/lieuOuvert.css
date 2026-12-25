@@ -23,6 +23,7 @@
 .lieu-ouvert .sur-place details[open] > .plaque { margin: 4px 4px 0 0; }
 /* le groupe sur place, la fenêtre du lieu fermée : ses gestes l’un sous l’autre */
 .lieu-ouvert .sur-place .gestes { display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
+.lieu-ouvert .sur-place .rang + .gestes { margin-top: 7px; }
 /* le socle se serre sur les héros présents, au lieu et sur la carte du tour */
 :is(.lieu-ouvert, .carte-du-tour) .socle-compagnie { flex: 0 1 auto; margin-inline: auto; }
 :is(.lieu-ouvert, .carte-du-tour) .socle-compagnie .rang-heros { grid-auto-columns: minmax(150px, 220px); }

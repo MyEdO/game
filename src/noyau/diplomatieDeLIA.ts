@@ -6,15 +6,18 @@ import type { Get, Set as Ecrire } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Id } from '../data/schemas/grammaire/ref';
-import { collectionDuCatalogue, regle } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { minutesParSemaine } from '../engine/clock';
 import { rangDansLAccord, SEMAINES_AVANT_DE_ROMPRE, type AccordConclu, type PartieDAccord } from '../engine/accords';
 import { attitudeDuScore, gravite } from '../engine/entente';
+import { nombreDHommes } from '../engine/effectifs';
 import { cranEntre, relationsDe } from '../engine/factions';
+import { garanti } from '../lib/garanti';
 import {
   deLaCompagnie,
   deLaFaction,
   forceDe,
+  hommesEnNombre,
   jugee,
   ontUnEnnemiCommun,
   proposer,
@@ -33,8 +36,8 @@ type EnJeu = Jeu & CatalogueDeLaPartie;
 const FORCE_DU_TRAITRE = 3;
 /** Combien de fois plus forte est celle à qui l'on demande une trêve, et celle à qui l'on offre un tribut. */
 const FORCE_POUR_UNE_TREVE = 2, FORCE_POUR_UN_TRIBUT = 4;
-/** L'entente que deux maisons ont l'une pour l'autre avant de s'unir. */
-const ENTENTE_D_UN_MARIAGE = 70;
+/** Ce qu'il faut d'estime en plus de l'entente demandée pour qu'une faction fasse le premier pas vers une compagnie. */
+const ESTIME_DU_PREMIER_PAS = 10;
 
 /** L'accord que la faction `id` trahirait : assez vieux, avec une bien plus faible qu'elle tient au plus pour rivale. PUR. */
 const aTrahir = (s: EnJeu, id: Id<'faction'>, force: (p: PartieDAccord) => number): AccordConclu | undefined => s.accords.find((x) => {
@@ -44,7 +47,8 @@ const aTrahir = (s: EnJeu, id: Id<'faction'>, force: (p: PartieDAccord) => numbe
   return force(autre) * FORCE_DU_TRAITRE <= force(x.entre[rang]) && gravite(attitudeDuScore(ententeEnvers(s, id, jugee(s, autre)), s.catalogue)) >= gravite('rival');
 });
 
-/** Ce que la faction `id` proposerait à la partie `autre` : à une ennemie bien plus forte, une trêve ou un tribut ; à qui partage une ennemie, une alliance ; à une maison amie, un mariage. PUR. */
+/** Ce que la faction `id` proposerait à la partie `autre` : à une ennemie bien plus forte, une trêve ou un tribut ; à une compagnie qu'elle estime, la garde d'un lieu, ou à sa troupe un contrat ; à qui partage une
+ *  ennemie, une alliance ; à une maison amie, un mariage. PUR. LDB 54 l.84-86 ; AA 04 l.32 */
 function aProposer(s: EnJeu, id: Id<'faction'>, autre: PartieDAccord, force: (p: PartieDAccord) => number): Proposition[] {
   const elle = deLaFaction(id);
   const offre = (accord: Id<'accord'>): Proposition => ({ nature: { id: accord }, entre: [elle, autre], de: 0 });
@@ -52,8 +56,15 @@ function aProposer(s: EnJeu, id: Id<'faction'>, autre: PartieDAccord, force: (p:
   if (gravite(cranEntre(relationsDe(s), { faction: id }, jugee(s, autre))) >= gravite('hostile')) {
     return rapport >= FORCE_POUR_UN_TRIBUT ? [offre('tribut')] : rapport >= FORCE_POUR_UNE_TREVE ? [offre('treve')] : [];
   }
-  const amies = ententeEnvers(s, id, jugee(s, autre)) >= ENTENTE_D_UN_MARIAGE && ('compagnie' in autre || ententeEnvers(s, autre.faction.id, { faction: id }) >= ENTENTE_D_UN_MARIAGE);
-  return [...(amies ? [offre('mariage')] : []), ...(ontUnEnnemiCommun(s, elle, autre) ? [offre('alliance')] : [])];
+  const entente = ententeEnvers(s, id, jugee(s, autre));
+  const demandee = (accord: Id<'accord'>): number => garanti(entreeDe('accords', accord, s.catalogue), accord, 'nature d’un accord').entente;
+  const aUneCompagnie = (accord: Id<'accord'>): Proposition[] =>
+    ('compagnie' in autre && entente >= demandee(accord) + ESTIME_DU_PREMIER_PAS ? [accord === 'serment' ? { nature: { id: accord }, entre: [autre, elle], de: 1 } : offre(accord)] : []);
+  const amies = entente >= demandee('mariage') && ('compagnie' in autre || ententeEnvers(s, autre.faction.id, { faction: id }) >= demandee('mariage'));
+  return [
+    ...aUneCompagnie('serment'), ...(amies ? [offre('mariage')] : []), ...(ontUnEnnemiCommun(s, elle, autre) ? [offre('alliance')] : []),
+    ...(nombreDHommes(hommesEnNombre(s, autre)) > 0 ? aUneCompagnie('contrat') : []),
+  ];
 }
 
 /** La semaine de diplomatie des factions, dans l'ordre du catalogue, au premier tour clos de chaque semaine : une trahison, sinon une proposition, chacune. */
