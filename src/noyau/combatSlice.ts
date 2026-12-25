@@ -430,6 +430,7 @@ import { estUnAeronef } from '../engine/airNavigation';
 import { estNavire, isVehicle } from '../engine/coque';
 import { estAmarree, poserLesGrappins } from './grappins';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
+import { chargeDuNavireDeCampagne } from './carriers';
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
@@ -2432,6 +2433,7 @@ export function createCombatSlice(get: Get, set: Set) {
         && estNavire(coqueDeCampagne, cat) && lierLaCoqueDeCampagne(coqueDeCampagne, vessel0)) {
         if (vessel0.armement && !roster[enemies.indexOf(coqueDeCampagne)].ent.postes) coqueDeCampagne.postes = hydraterLesPostes(vessel0.armement, coqueDeCampagne.id, cat); // MDG 12 l.410-424 ; MDG 13 l.765
         rechargerLesAvariesDuNavire(coqueDeCampagne, vessel0, cat);
+        coqueDeCampagne.cargoEnc = chargeDuNavireDeCampagne(get(), cat);
         if (travelPlan?.vehicle && estLeNavireDeCampagne(travelPlan.vehicle, vessel0)) synchroniserLesEtatsNavals(coqueDeCampagne, travelPlan.vehicle, cat);
         if (vessel0.label) coqueDeCampagne.label = vessel0.label;
       }
@@ -3036,15 +3038,15 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       reaction: (mode) => {
         const { pendingDefense: pd, battle, catalogue: cat } = get();
         if (mode === 'renoncement') {
-          if (pd && defenseRenoncable(cat)) set({ pendingDefense: { ...pd, renonce: true } });
+          if (pd && !pd.cibleId && defenseRenoncable(cat)) set({ pendingDefense: { ...pd, renonce: true } });
           return;
         }
-        if (!pd || !battle || pd.feinte || (mode !== 'social' && pd.modes && !pd.modes.includes(mode))) return;
+        if (!pd || !battle || pd.feinte || pd.cibleId || (mode !== 'substituee' && pd.modes && !pd.modes.includes(mode))) return;
         const defenseur = inBattleId(battle, pd.defenderId);
         const attaquant = inBattleId(battle, pd.attackerId);
         // LDB 09 l.207, l.287
-        const substitut = mode === 'social' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense', cat)?.skillId : undefined;
-        set({ pendingDefense: { ...pd, mode, substituteSkillId: substitut, renonce: undefined } });
+        const substitut = mode === 'substituee' && defenseur && attaquant ? combatSubstitute(defenseur, attaquant, 'defense', cat)?.skillId : undefined;
+        set({ pendingDefense: { ...pd, mode, competenceSubstituee: substitut === undefined ? undefined : { id: substitut }, renonce: undefined } });
       },
       // L'arme déclarée est une entrée des lignes de contexte de la Parade (`defenseEnv`) : elles se recalculent pour elle.
       armeDeParade: (uid) => {
@@ -3532,7 +3534,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!pd) return;
       // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.145
       const attacker = porteurParId(get(), pd.attackerId);
-      const defender = porteurParId(get(), pd.defenderId);
+      const defender = porteurParId(get(), pd.cibleId ?? pd.defenderId);
       const lance = garanti(pd.renonce && attacker && defender ? coupSansOpposition(get(), attacker, defender, pd) : pd.result, pd.defenderId, 'issue de la défense');
       // CE QUE CETTE FENÊTRE FERA APRÈS LE COUP (#1858) : la DÉCLARATION de celui qui l'a ouverte, lue
       // ICI et nulle part ailleurs. Une sauvegarde « 1d10 ≥ Indice » (LDB 85 l.98) ou une Déviation

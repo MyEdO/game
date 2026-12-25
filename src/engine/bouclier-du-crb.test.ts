@@ -90,7 +90,7 @@ describe('Shield au cœur 5e (CRB 087 l.32-40)', () => {
   });
 
   it('une défense sociale n’est ni Esquive ni Corps à corps : ni +1 DR ni PA (CRB 087 l.34)', () => {
-    expect(gain(defenseur([EPEE]), defenseur([EPEE, bouclier(2)]), 'social', CAT_5E)).toEqual({ dr: 0, blessures: 0 });
+    expect(gain(defenseur([EPEE]), defenseur([EPEE, bouclier(2)]), 'substituee', CAT_5E)).toEqual({ dr: 0, blessures: 0 });
   });
 
   it('Défensive et bouclier ne cumulent pas : +1', () => {

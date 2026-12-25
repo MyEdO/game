@@ -131,8 +131,8 @@ describe('defenseBaseValue / defenseValueMods — Esquive, Parade, substitution 
     const c = hero({ skills: SKILLS_CC, activeEffects: fx([{ testModChar: 'capacite-de-combat', testMod: -10 }]) });
     expect(defenseBaseValue(c, 'parade', epee, undefined, cat)).toBe(combatBaseValue(c, 'melee', epee, { cat }));
     expect(defenseValue(c, 'parade', epee, undefined, cat)).toBe(combatValue(c, 'melee', epee, cat));
-    expect(defenseBaseValue(c, 'social', undefined, 62, cat)).toBe(62);
-    expect(defenseValueMods(c, 'social', undefined, cat)).toBe(0);
-    expect(defenseValue(c, 'social', undefined, 62, cat)).toBe(62);
+    expect(defenseBaseValue(c, 'substituee', undefined, { base: 62, label: 'Intimidation', competence: { id: 'intimidation' } }, cat)).toBe(62);
+    expect(defenseValueMods(c, 'substituee', undefined, cat)).toBe(0);
+    expect(defenseValue(c, 'substituee', undefined, { base: 62, label: 'Intimidation', competence: { id: 'intimidation' } }, cat)).toBe(62);
   });
 });

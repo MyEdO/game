@@ -318,20 +318,6 @@
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
   },
   {
-    "id": "4e/aeronefs#localisations-d-un-dirigeable",
-    "type": "raw.manifest",
-    "label": "Localisations d'un dirigeable",
-    "ticket": "#7421",
-    "bloque": "Sans cas en jeu : l'opposition d'un coup au corps à corps à la Voile du pilote (DPG 28 l.23), un appareil en vol n'étant frappé que de son bord ; la manœuvre d'esquive et son charbon (EER 014 l.43)."
-  },
-  {
-    "id": "4e/aeronefs#gyrocopteres-pointe-de-vitesse-et-variantes",
-    "type": "raw.manifest",
-    "label": "Gyrocoptères : pointe de vitesse et variantes",
-    "ticket": "#7421",
-    "bloque": "Non joué : le charbon que brûle le canon à vapeur (DPG 29 l.52, quatre heures au lieu de huit)."
-  },
-  {
     "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",
     "type": "raw.manifest",
     "label": "Suivre la réputation (Tracking Reputation)",

@@ -713,6 +713,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const combattants = combattantsDeLaDecision(input);
   // Géométrie de combat : la monture d'un cavalier porte portée, contact et empreinte. LDB 14 l.179
   const corps = attackGeomOfList([...combattants], enemy, null);
+  /** Le corps qui porte la cible, sa coque ou sa monture, d'où se mesure le contact, comme au geste du joueur. */
+  const corpsVise = (cible: Combatant): Combatant => combatGeomOfList([...combattants], cible);
   // Ligne de Vue de CE tour : toutes les questions `from → to` de la décision passent par le mémo (le
   // positionnement en pose des dizaines de milliers, cf. `makeLosMemo`). Verdicts IDENTIQUES à l'appel direct.
   const los = input.losMemo ?? makeLosMemo(scene, smoke ?? []);
@@ -748,13 +750,13 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     const k = `${cleCase(a)}|${h.id}`;
     const vu = memo.contacts.get(k);
     if (vu !== undefined) return vu;
-    const v = distanceDeContact(scene, { ...corps, pos: positionPosee(scene, a) }, h, cat) <= mr;
+    const v = distanceDeContact(scene, { ...corps, pos: positionPosee(scene, a) }, corpsVise(h), cat) <= mr;
     memo.contacts.set(k, v);
     return v;
   };
   // Au CONTACT par empreinte (LDB 15 l.12) : un grand ennemi touche depuis n'importe quelle de ses tuiles.
   // `distanceDeContact` plie empreinte ET Δhauteur à l'échelle de la scène → s'aligne sur la grille d'engagement de la résolution.
-  const inMelee = (h: Combatant) => distanceDeContact(scene, corps, h, cat) <= mr;
+  const inMelee = (h: Combatant) => distanceDeContact(scene, corps, corpsVise(h), cat) <= mr;
 
   // Possède-t-il un sort OFFENSIF jouable (data-driven : Projectile ou op de dégât/contrôle hostile) ? Si
   // oui, il LANCE plutôt que de tirer (parité avec l'ancien `offensiveSpell == null` du gate de tir).

@@ -200,9 +200,23 @@ Côté de côté, Arrière de l'arrière. Le Critique et le Test raté ne coûte
 
 > « L'aéronef contient 90 Enc de charbon quand les Personnages embarquent à bord. Le moteur à vapeur consomme 10 Enc de charbon par tranche de 6 heures d'utilisation. » — EER 014 l.43
 
-Une esquive, ou un vent Très fort de côté ou de face, le porte à 1 Enc par Round (EER 014 l.43). Le gyrocoptère part avec
-huit heures de charbon, quatre s'il use souvent de son canon à vapeur (DPG 29 l.52) ; le ballon de guerre, avec une semaine
-(DPG 29 l.66).
+Une esquive, ou un vent Très fort de côté ou de face, le porte à 1 Enc par Round :
+
+> « Il brûle aussi du charbon plus rapidement si l'aéronef est forcé d'effectuer une manœuvre d'esquive ou de continuer de voler avec un vent latéral ou de face *Très fort*. » — EER 014 l.43
+
+> « S'il est poussé à ces extrémités, le moteur devient très peu efficace et brûle 1 Enc de charbon par Round. » — EER 014 l.43
+
+Le gyrocoptère part avec huit heures de charbon ; le ballon de guerre, avec une semaine (DPG 29 l.66) :
+
+> « Before takeoff, the engine is primed with enough coal to last eight hours, or four if repeated use is made of the steam cannon. » — DPG 29 l.52
+
+**Lecture du jeu** (maison, révisable, #7421). En combat, un Round brûle 1 Enc au plus, que l'appareil esquive, tienne ce vent, ou
+les deux. L'esquive est la Voile que le pilote oppose à un coup de corps à corps (DPG 28 l.23) : elle brûle quand le coup
+s'applique, une relance n'ajoute rien. Sans esquive, le vent brûle en fin de Round, en vol. Seul le navire de campagne en voyage
+aérien suit son charbon, et seule une propulsion qui brûle une cargaison en perd. Cale vide, elle s'arrête, en combat comme en
+voyage : il reste les ailettes. L'usage répété du canon à vapeur commence à son deuxième tir depuis le décollage ; ce qui reste
+des huit heures est alors réduit de moitié, une seule fois par vol. Le gyrocoptère de bât armé suit la même règle ; les autres
+pièces, dont le canon à soufre, ne prennent rien à la réserve.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefspropulsions-et-charbon)
 
@@ -237,11 +251,17 @@ elle se vise et se frappe comme au sol.
 
 **Source :** EER 014 l.49-58 · DPG 28 l.23
 
+> « Attacks against vehicles usually gain a bonus due to the vehicle's Enormous or Monstrous Size, and in melee are opposed by the driver's Drive, Row, or Sail Skill (as appropriate). » — DPG 28 l.23
+
 > « If a melee attack is made against a stationary vehicle, or a vehicle the attacker is on board, the defender does not roll and counts as scoring –10 SL. » — DPG 28 l.23
 
-Au corps à corps, un appareil en vol n'est à portée que de son propre bord : la phrase vaut pour chaque coup de mêlée que le jeu
-porte à un aéronef, et l'opposition à la Voile du pilote (DPG 28 l.23) n'y a aucun cas. L'esquive en vol et son charbon
-(EER 014 l.43) n'en ont pas davantage.
+**Lecture du jeu** (maison, révisable, #7421). Deux appareils accolés à la même altitude se frappent d'un bord à l'autre. Un appareil
+est en marche quand il vole et qu'il a quitté une case au moins à sa dernière manœuvre : celle du Round, ou celle du Round d'avant
+tant que son pilote n'a pas manœuvré. Son pilote jette alors sa Voile (Aéronef), avec les DR de ses manœuvres (Savoir (Ingénierie),
+surcharge), contre chaque coup de corps à corps venu du dehors, seconde frappe à deux armes comprise. L'Avantage de l'échange est au
+pilote, les Dégâts et les Critiques à la coque ; son propre double ne fait aucun Critique. À l'arrêt, au sol, frappé de son bord, ou
+sans pilote en état de se défendre, personne ne jette et la coque compte −10 DR. Un tir ne s'oppose jamais à la Voile. L'esquive
+brûle du charbon (EER 014 l.43, [Propulsions et charbon](#propulsions-et-charbon)).
 
 L'Endurance modifie les Dégâts subis, les Blessures disent ce qu'il encaisse. La Localisation se lit au dé d'attaque inversé, ou à
 1d100, selon le côté d'où vient l'attaque (EER 014 l.49).
@@ -386,7 +406,8 @@ distance. Ratée, il avance comme à une manœuvre ratée, de son Mouvement au p
 la prend quand sa cible reste hors de portée après une avance ordinaire et qu'il peut perdre 20 pieds sans s'écraser.
 
 Décoller ou atterrir en combat coûte un Mouvement (DPG 29 l.58). Variantes, une fiche chacune ; ce que le livre ne change pas,
-prix compris, est celui du modèle (maison) :
+prix compris, est celui du modèle (maison). Le canon à vapeur tire sa vapeur du moteur et use sa réserve (DPG 29 l.52,
+[Propulsions et charbon](#propulsions-et-charbon)) :
 
 | Variante | Change | Source |
 |---|---|---|

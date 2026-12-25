@@ -3117,7 +3117,9 @@ const CODEX_SPECS = {
           t: 'kv', k: refLabelAuCatalogue('propulsions', propulsion, undefined, cat),
           v: carburant.cargaison
             ? tr('codex.vehicule.cargaisonBrulee', { enc: carburant.cargaison.enc, cargaison: refLabelAuCatalogue('cargoes', carburant.cargaison.cargaison, undefined, cat), heures: carburant.heures })
-            : tr('codex.vehicule.reservoir', { heures: carburant.heures }),
+            : carburant.vapeurDUnePiece
+              ? tr('codex.vehicule.reservoirALaVapeur', { heures: carburant.heures, moins: carburant.vapeurDUnePiece.heures, piece: libelleDUnEnginAuCodex(carburant.vapeurDUnePiece.engin.id, cat) })
+              : tr('codex.vehicule.reservoir', { heures: carburant.heures }),
         } as CodexRow] : [])),
       }),
     }, cat)),

@@ -53,7 +53,7 @@ describe('fenêtre de Défense — la cible de chaque réaction est celle du jet
     const pd0 = g().pendingDefense;
     expect(pd0, 'chemin : la Défense du héros s’ouvre').toBeTruthy();
     const offertes = fenetreDeDefense(g())!.reaction!.options.map((o) => o.valeur);
-    expect(offertes, 'fixture : les trois réactions s’offrent').toEqual(['parade', 'esquive', 'social']);
+    expect(offertes, 'fixture : les trois réactions s’offrent').toEqual(['parade', 'esquive', 'substituee']);
     for (const mode of offertes as DefenseMode[]) {
       banc.setState({ pendingDefense: pd0 });
       const annoncee = fenetreDeDefense(g())!.reaction!.options.find((o) => o.valeur === mode)!.cible;
@@ -71,7 +71,7 @@ describe('fenêtre de Défense — la cible de chaque réaction est celle du jet
 
 it('annonce la réaction sociale choisie sous le même catalogue que ses options', () => {
   ouvrirLaDefense();
-  g().jetRegler('defense', 'reaction', 'social');
+  g().jetRegler('defense', 'reaction', 'substituee');
   const etat = g();
   const autre = catalogueDeTest({
     ...livreDe(CATALOGUE),
@@ -81,7 +81,7 @@ it('annonce la réaction sociale choisie sous le même catalogue que ses options
   const lire = (catalogue: typeof autre) => fenetreDeDefense({ ...etat, catalogue });
   const privee = lire(autre);
   expect(privee?.test).toBe('Menace du témoin');
-  expect(privee?.reaction?.options).toContainEqual(expect.objectContaining({ valeur: 'social', libelle: 'Menace du témoin' }));
+  expect(privee?.reaction?.options).toContainEqual(expect.objectContaining({ valeur: 'substituee', libelle: 'Menace du témoin' }));
   expect(lire(CATALOGUE)?.test).toBe('Intimidation');
   expect(lire(autre)?.test).toBe(privee?.test);
 });

@@ -958,8 +958,8 @@ const reactionsDeMelee = (defender: Combatant, cat: Catalogue): Pick<PendingDefe
 /** La défense que la fenêtre de Défense de `defender` ouvre contre une Melee Attack : la Compétence `feinte` seule quand
  *  l'attaquant le feinte (`feinteOfferte`), sinon sa meilleure (`bestDefenseMode`) parmi ses réactions
  *  (`reactionsDeMelee`). CRB 021 l.262 ; CRB 021 l.63 */
-export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue): Pick<PendingDefense, 'mode' | 'modes' | 'substituteSkillId' | 'feinte'> =>
-  (feinte ? { mode: 'social', substituteSkillId: feinte.id, feinte: true } : { mode: bestDefenseMode(defender, cat), ...reactionsDeMelee(defender, cat) });
+export const defenseDeMelee = (defender: Combatant, feinte: RefDesignee | undefined, cat: Catalogue): Pick<PendingDefense, 'mode' | 'modes' | 'competenceSubstituee' | 'feinte'> =>
+  (feinte ? { mode: 'substituee', competenceSubstituee: { ...feinte }, feinte: true } : { mode: bestDefenseMode(defender, cat), ...reactionsDeMelee(defender, cat) });
 
 // ---------------------------------------------------------------------------
 // Manœuvres de TALENT liées à l'Avantage (Battement / Distraire) — LDB 10 / AA

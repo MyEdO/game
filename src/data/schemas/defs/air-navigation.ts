@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
-  baremeDeSurchargeSchema, brecheHorsBatailleSchema, ecrasementSchema, effetDuVentEnVolSchema, heuresParPiloteSchema, pointeDeVitesseSchema, remorquageSchema, reussiteDuPiloteSchema, tempeteEnVolSchema, testDuPiloteSchema, volRateSchema,
+  baremeDeSurchargeSchema, brecheHorsBatailleSchema, carburantAuCombatSchema, ecrasementSchema, effetDuVentEnVolSchema, heuresParPiloteSchema, pointeDeVitesseSchema, remorquageSchema, reussiteDuPiloteSchema, tempeteEnVolSchema, testDuPiloteSchema, usageRepeteSchema, volRateSchema,
 } from '../grammaire/deplacement';
 import { affinerAvecCatalogues } from '../grammaire/ref';
 import { riverWindDirId } from './river-navigation';
@@ -35,6 +35,8 @@ const doc = document(
     altitudeDeCroisiere: z.number().positive(),
     tempete: tempeteEnVolSchema,
     brecheHorsBataille: brecheHorsBatailleSchema,
+    carburantAuCombat: carburantAuCombatSchema,
+    canonAVapeur: usageRepeteSchema,
     pointeDeVitesse: pointeDeVitesseSchema,
     ecrasement: ecrasementSchema,
     surcharge: baremeDeSurchargeSchema,
@@ -52,6 +54,8 @@ const doc = document(
     altitudeDeCroisiere: { label: 'Altitude de croisière (pieds)' },
     tempete: { label: 'Tempête', hint: 'Ce que coûte un Test raté pour tenir l’air' },
     brecheHorsBataille: { label: 'Brèche hors bataille', hint: 'Ce que la cale perd, une seule fois, par une brèche ouverte hors bataille' },
+    carburantAuCombat: { label: 'Carburant au combat', hint: 'Ce que brûle un Round où l’appareil esquive ou tient un vent de tempête' },
+    canonAVapeur: { label: 'Canon à vapeur', hint: 'L’usage répété qui entame la réserve de charbon' },
     pointeDeVitesse: { label: 'Pointe de vitesse', hint: 'Les DR d’échec dès lesquels la pointe coûte de l’altitude' },
     ecrasement: { label: 'Écrasement', hint: 'Une perte d’altitude qui écrase l’appareil, et ce que subissent ceux qu’il porte ou couvre' },
     surcharge: { label: 'Surcharge', hint: 'Paliers de surcharge des aéronefs' },

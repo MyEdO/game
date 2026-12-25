@@ -1275,6 +1275,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'statut'
   | 'stock'
   | 'stupefiant'
+  | 'substituee'
   | 'subi'
   | 'subie'
   | 'subies'

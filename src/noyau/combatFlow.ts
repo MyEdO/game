@@ -48,6 +48,7 @@ import type {
   DeclarationDeContreSort,
   RituelEnCours,
   ReactionDeBouclier,
+  PendingDefense,
   RevealEntry,
 } from './pendings';
 import { cloreLesJets, FLOWS, parryWeaponOf } from './rollFlowSpecs';
@@ -991,7 +992,17 @@ import {
   survole,
   viragesAdmis,
 } from './shipManeuver';
-import { altitudeDuDecollage, appareilAuxCommandes, estMeneeParSonPilote, perteSansDanger, prendreLeMouvementDuPilote } from './airVoyageFlow';
+import {
+  altitudeDuDecollage,
+  appareilAuxCommandes,
+  brulerAuCombat,
+  defenseDuPilote,
+  estMeneeParSonPilote,
+  perteSansDanger,
+  piloteQuiSOppose,
+  prendreLeMouvementDuPilote,
+  tirerALaVapeur,
+} from './airVoyageFlow';
 import { estUnAeronef } from '../engine/airNavigation';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { armeServie, serviceDeLaPiece } from '../engine/warMachineCrew';
@@ -2122,6 +2133,7 @@ export function resolveAttack(
   sansOpposition?: boolean, // CRB 086 l.246
   gratuite?: boolean, // CRB 115 l.220
   emplacement?: string, // EDOC 07 l.314
+  def?: TestResult, // LDB 17 l.23
 ): { res: AttackResult; weapon: Weapon; victim?: Combatant; defenseEnv: LignesDeDefense } | null {
   // Hors bataille (série d'attaques subies, `serieSubie`), aucune file de combat.
   const s = get();
@@ -2164,7 +2176,7 @@ export function resolveAttack(
       }
       return { res, weapon, defenseEnv: lignesDeDefense };
     }
-    const res = resolveRanged(resolveTrapping, attacker, target, weapon, battleRng(), dist, location, env, defenseAutoDuTir(get, target, auTir, lignesDeDefense), mpt, withhold, modsDR, undefined, provenanceDuCoup(s, attacker, target), cat, emplacement);
+    const res = resolveRanged(resolveTrapping, attacker, target, weapon, battleRng(), dist, location, env, defenseAutoDuTir(get, target, auTir, lignesDeDefense, def), mpt, withhold, modsDR, undefined, provenanceDuCoup(s, attacker, target), cat, emplacement);
     return { ...tirDevieDansLaMelee(s, attacker, weapon, res, inMelee, withhold), weapon, defenseEnv: lignesDeDefense };
   }
   // LDB 14 l.183-184
@@ -2172,10 +2184,12 @@ export function resolveAttack(
   // Défenseur SURFACÉ (`defenseSurfaced`) : sa défense se joue dans SA fenêtre, jamais ici — on résout le
   // seul jet d'ATTAQUANT (`defense:'aucune'`) et l'interposition (`openSurfacedDefense`, chemin piloté) ou la
   // fenêtre réactive (`maybeOpenDefense`, chemin IA) opposera le jet de défense au jet figé.
-  const surfaced = defenseSurfaced(get(), target);
-  const defense = surfaced || sansOpposition ? 'aucune' : feinte ? 'social' : bestDefenseMode(target, cat);
+  const pilote = sansOpposition ? undefined : piloteQuiSOppose(s, attacker, target);
+  const surfaced = defenseSurfaced(s, pilote ?? target);
+  const sub = pilote ? defenseDuPilote(s, pilote, target) : feinte && !surfaced ? substitutionJetee(target, feinte, cat) : undefined;
+  const defense = surfaced || sansOpposition ? 'aucune' : sub ? 'substituee' : bestDefenseMode(target, cat);
   const lignesDeDefense = defenseEnv(s, target, attacker, defaultParryWeapon(target, cat));
-  return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense, ...(feinte && !surfaced ? { sub: substitutionJetee(target, feinte.id, cat) } : {}), location, emplacement, cote: provenanceDuCoup(s, attacker, target).cote, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
+  return { res: resolveMelee(attacker, target, weapon, battleRng(), { defense, ...(sub ? { sub } : {}), ...(def ? { def } : {}), location, emplacement, cote: provenanceDuCoup(s, attacker, target).cote, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
 }
 
 /** Le tir manqué par la seule ligne du tir dans la mêlée dévie et frappe l'un des engagés `inMelee` de la cible autre que
@@ -2204,9 +2218,9 @@ function tirDevieDansLaMelee(
  *  fenêtre réactive → `undefined`. Le `kind` ne décide de rien : un héros `aiControlled` n'est pas surfacé.
  *  Les lignes de contexte de la défense (`defenseEnv`) pèsent aussi sur la défense contre un tir. LDB 14 l.40-44 ;
  *  LDB 14 l.79, l.184 ; CRB 024 l.31 */
-function defenseAutoDuTir(get: Get, target: Combatant, best: ReturnType<typeof bestRangedDefense>, lignesDeDefense: LignesDeDefense): Parameters<typeof resolveRanged>[8] {
+function defenseAutoDuTir(get: Get, target: Combatant, best: ReturnType<typeof bestRangedDefense>, lignesDeDefense: LignesDeDefense, def?: TestResult): Parameters<typeof resolveRanged>[8] {
   if (defenseSurfaced(get(), target)) return undefined;
-  return best && { ...best, defenseEnv: lignesDeDefense };
+  return best && { ...best, defenseEnv: lignesDeDefense, ...(def ? { def } : {}) };
 }
 
 /** 2ᵉ attaque du Maniement de deux armes, au jet d'attaquant IMPOSÉ `jet` (`PendingDualStrike.jet`) ; un
@@ -2239,7 +2253,10 @@ export function resolveDualSecond(
   }
   applyIncomingMeleeAdvantage(get, attacker, target, arme); // LDB 16 l.125
   const lignesDeDefense = defenseEnv(s, target, attacker, defaultParryWeapon(target, cat));
-  const avantLeJet = { kind: 'melee' as const, location: opts?.location, env };
+  const pilote = piloteQuiSOppose(s, attacker, target);
+  const jeteur = pilote ?? target;
+  const sub = pilote && defenseDuPilote(s, pilote, target);
+  const avantLeJet = { kind: 'melee' as const, location: opts?.location, env, oppose: !!pilote };
   const m = attackModifiers(attacker, target, arme, avantLeJet, cat);
   const valeur = combatValue(attacker, 'melee', arme, cat); // `TestResult.base` : départage du Test opposé (LDB 12 l.160), même grandeur que `rollMeleeAttacker`
   // Cible par le MONTEUR CANONIQUE (#1153) : plafond des Difficultés (LDB 14 l.91-96) puis MÊME
@@ -2252,10 +2269,11 @@ export function resolveDualSecond(
   // MÊME composition que la cible montée ci-dessus (`mods`, plafond compris) : les deux branches la
   // reçoivent FIGÉE — la 2ᵉ frappe annonce la Difficulté qui a fait sa cible.
   const compo = composeAttack(attackModifiers(attacker, target, arme, { ...avantLeJet, solde: atk.soldeDAvantage }, cat), cat);
-  const mode = (cannotDefend(target, cat) || isInanimate(target) || defenseSurfaced(get(), target)) ? 'aucune' : bestDefenseMode(target, cat); // OBJET INANIMÉ (structure/véhicule/affût) : jamais de défense
+  const mode = (cannotDefend(jeteur, cat) || isInanimate(jeteur) || defenseSurfaced(s, jeteur)) ? 'aucune' : sub ? 'substituee' : bestDefenseMode(target, cat);
+  const provenance = { ...provenanceDuCoup(s, attacker, target), catalogue: cat };
   const res = mode === 'aucune'
-    ? resolveMeleePassive(attacker, target, arme, atk, { catalogue: cat }, opts?.location, env, { gratuite: true }, false, compo)
-    : finishMelee(attacker, target, arme, atk, rollMeleeDefender(target, mode, battleRng(), lignesDeDefense, defaultParryWeapon(target, cat), arme, undefined, cat), mode, { catalogue: cat }, opts?.location, env, lignesDeDefense, { gratuite: true }, defaultParryWeapon(target, cat), false, undefined, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
+    ? resolveMeleePassive(attacker, target, arme, atk, provenance, opts?.location, env, { gratuite: true }, false, compo)
+    : finishMelee(attacker, target, arme, atk, rollMeleeDefender(jeteur, mode, battleRng(), lignesDeDefense, defaultParryWeapon(jeteur, cat), arme, sub, cat), mode, provenance, opts?.location, env, lignesDeDefense, { gratuite: true }, defaultParryWeapon(jeteur, cat), false, sub, compo, bouclierDuBinomeEnJeu(get(), target, cat), cat);
   if (res.hit && tueDOffice(target, 'melee', cat)) res.autoKill = true;
   return { res, weapon: arme, defenseEnv: lignesDeDefense };
 }
@@ -2342,8 +2360,9 @@ export function previewAttack(
   // valeur (lignes volatiles de Caractéristique — issue #202 — et mods de Test char-qualifiés) en
   // chips, PALIER composé par les circonstances (LDB 14 l.91-96) et MÊME écrêtage que le jet
   // (`clampTarget`). La Difficulté RENDUE est celle du monteur, jamais celle déclarée à l'entrée.
+  const oppose = kind === 'melee' && !!piloteQuiSOppose(s, attacker, target);
   const monter = (vise?: { location?: HitLocation; emplacement?: string }, solde?: number) => {
-    const m = attackModifiers(attacker, target, weapon, { kind, ...vise, distanceTiles, env, metresPerTile: mpt, resolveTrapping, solde }, catalogueDu(get()));
+    const m = attackModifiers(attacker, target, weapon, { kind, ...vise, distanceTiles, env, metresPerTile: mpt, resolveTrapping, solde, oppose }, catalogueDu(get()));
     return { m, line: rollLine({
       actor: attacker, difficulty: 'intermediaire', combat: { kind, weapon },
       surLaCible: m.mods, plafond: 'difficultes', sources: m.sources,
@@ -2398,11 +2417,11 @@ export function previewDefense(
 ): { label: string; test: ReturnType<typeof defenseTestOf>; mods: ModLine[]; modsDR?: LigneDeDR[]; sources?: readonly LigneDeSource[]; difficulty: Difficulty; difficultyCombined?: number; difficultyParts?: ModLine[] } {
   const sub = ctx?.sub;
   const armee = ctx?.mode ?? bestDefenseMode(defender, cat);
-  const mode = sub ? 'social' : armee;
+  const mode = sub ? 'substituee' : armee;
   const arme = ctx && 'parryWeapon' in ctx ? ctx.parryWeapon : defaultParryWeapon(defender, cat);
-  const { mods, modsDR, sources, difficulty, difficultyCombined, difficultyParts } = ligneDeDefense(defender, { ...ctx, mode, parryWeapon: arme, socialBase: sub?.base }, cat);
+  const { mods, modsDR, sources, difficulty, difficultyCombined, difficultyParts } = ligneDeDefense(defender, { ...ctx, mode, parryWeapon: arme }, cat);
   return {
-    label: sub?.label ?? DEFENSE_LABEL[armee], test: defenseTestOf(defender, mode, arme, sub?.skillId, cat), mods, difficulty,
+    label: sub?.label ?? DEFENSE_LABEL[armee], test: defenseTestOf(defender, mode, arme, sub?.competence, cat), mods, difficulty,
     ...(modsDR ? { modsDR } : {}),
     ...(sources ? { sources } : {}),
     ...(difficultyCombined != null ? { difficultyCombined } : {}),
@@ -2412,18 +2431,18 @@ export function previewDefense(
 
 /** La ligne ENTIÈRE du jet de défense `mode` avant le dé, valeur et cible comprises : ce que le défenseur lit de sa
  *  propre réaction. Montée comme `rollMeleeDefender` la jette (valeur `defenseValue`, nommée en base NUE et
- *  `defenseValueModParts`, modificateurs qui font la cible `defenseTargetMods`, LDB 13 l.118), par le monteur canonique en mode plafonné. `socialBase` : la valeur de la
- *  Compétence substituée (LDB 09 l.207, l.287). */
+ *  `defenseValueModParts`, modificateurs qui font la cible `defenseTargetMods`, LDB 13 l.118), par le monteur canonique en mode plafonné. `sub` : la Compétence
+ *  substituée. LDB 09 l.207, l.287 ; DPG 28 l.23 */
 export function ligneDeDefense(
   defender: Combatant,
-  ctx: { mode: DefenseMode; parryWeapon?: Weapon; vsWeapon?: Weapon; defenseEnv?: LignesDeDefense; socialBase?: number },
+  ctx: { mode: DefenseMode; parryWeapon?: Weapon; vsWeapon?: Weapon; defenseEnv?: LignesDeDefense; sub?: SubstitutionJetee },
   cat: Catalogue,
 ): RollLineParts {
-  const { mods, modsDR, sources } = defenseTargetMods(defender, ctx.mode, ctx.defenseEnv, ctx.parryWeapon, ctx.vsWeapon, cat);
+  const { mods, modsDR, sources } = defenseTargetMods(defender, ctx.mode, ctx.defenseEnv, ctx.parryWeapon, ctx.vsWeapon, cat, ctx.sub);
   return {
     ...rollLine({
       difficulty: 'intermediaire', // LDB 13 l.118
-      valeur: defenseValue(defender, ctx.mode, ctx.parryWeapon, ctx.socialBase, cat), dansLaValeur: defenseValueModParts(defender, ctx.mode, ctx.parryWeapon, cat), valeurEtrangere: true,
+      valeur: defenseValue(defender, ctx.mode, ctx.parryWeapon, ctx.sub, cat), dansLaValeur: defenseValueModParts(defender, ctx.mode, ctx.parryWeapon, cat, ctx.sub), valeurEtrangere: true,
       surLaCible: mods, surLeDR: modsDR, plafond: 'difficultes', sources,
     }, cat),
     ...(ctx.mode === 'parade' ? { combat: true as const } : {}), // CRB 036 l.72-74
@@ -4518,6 +4537,10 @@ function entamerLArmure(res: AttackResult, arme: Weapon, auteur: Combatant, cibl
   return fait;
 }
 
+/** Qui a opposé son Test au coup `res` porté à `cible` (`AttackResult.opposant`), la cible sans lui. DPG 28 l.23 */
+export const opposantDuCoup = ({ battle }: Pick<Jeu, 'battle'>, cible: Combatant, { opposant }: Pick<AttackResult, 'opposant'>): Combatant =>
+  (opposant === undefined ? undefined : inBattleId(battle, opposant)) ?? cible;
+
 /**
  * LES FAITS AU JET d'une touche d'arme (#4574), ceux que son application posera. La touche passe d'abord par les
  * modificateurs de touche sans rien écrire (`toucheAuJet`), puis par l'Empoignade déclarée (`coupAApplique`) : sa
@@ -4535,10 +4558,11 @@ export function faitsAuJet(
   const cat = catalogueDu(s);
   const blessures = (c: Combatant, n: number): FaitApplique[] => (n > 0 ? [{ genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -n }] : []);
   const localisation = (valeur: HitLocation): FaitApplique => ({ genre: 'localisation', cible: cible.id, camp: campOf(cible), valeur });
+  const opposant = opposantDuCoup(s, cible, jete);
   const touche = toucheAuJet(s, { attacker: attaquant, target: cible, weapon: arme, attaque: arme.type === 'melee' ? 'melee' : 'distance', res: jete, differe });
   const res = coupAApplique(touche.res, grapple, cible);
   if (touche.suspendu || (localisationATirer(res) && !res.autoKill)) {
-    const avantage = res.hit && res.autoKill ? [] : avantageDuCoup('touche', res, arme, attaquant, cible, etatDAvantage(s.battle, attaquant, cible), differe, cat).faits;
+    const avantage = res.hit && res.autoKill ? [] : avantageDuCoup('touche', res, arme, attaquant, opposant, etatDAvantage(s.battle, attaquant, opposant), differe, cat).faits;
     const { lieu, lieuATirer } = compteDuCoup(res, arme, attaquant, cible, 0, cat);
     return [...(res.hit && !lieuATirer ? [localisation(lieu)] : []), ...avantage];
   }
@@ -4551,7 +4575,7 @@ export function faitsAuJet(
   let d = deroulerLesCritiques(s, p, cat);
   for (; d.fenetre && !d.fenetre.deviable; d = deroulerLesCritiques(s, { ...p, decides: [...d.plan, {}] }, cat));
   const aTirer = { ...d.compte.compte, critiques: d.compte.compte.critiques.filter((_, i) => d.plan[i]?.deviation !== 'devier') };
-  const avantages = avantagesAuJet(s.battle, res, arme, attaquant, cible, aTirer, differe, cat);
+  const avantages = avantagesAuJet(s.battle, res, arme, attaquant, opposant, aTirer, differe, cat);
   if (!res.hit) return avantages;
   const { compte, lieu, coupCritique } = d.compte;
   if (d.fenetre) return [localisation(lieu), ...tiers, ...avantages];
@@ -4930,6 +4954,7 @@ export function applyAttackResult(
   if (bouclierQuiCompte({ weapons: [weapon] }, undefined, 'melee', get().catalogue)) attacker.bouclierAFrappe = weapon.uid;
   const finale = dansUnEvenement(() => appliquerLaTouche(get, set, attacker, target, weapon, res, coup), true);
   if (!finale) return MAIN_RENDUE;
+  if (finale.opposant) journaliser(get, set, brulerAuCombat(get, set, target), 'information', { actorId: finale.opposant }); // EER 014 l.43
   const { suite } = coup;
   // LDB 10 l.773 ; LDB 13 l.123 ; CRB 037 l.11.
   if (suite?.secondeFrappe && finale.advantageTo === 'attaquant') { campGain(get, attacker, 1, weapon.type === 'melee' ? 'opposeDeMeleeGagne' : 'toucheSansOpposition'); attacker.gainedAdvThisRound = true; }
@@ -5072,9 +5097,10 @@ function appliquerLaTouche(
   // Critique (LDB 13 l.177, après les étapes 2 et 3) : un déclencheur `onCrit` lit ainsi la MÊME réserve
   // que `onHit`, et l'offre à X Avantages qu'il pose (Taillade, AA 08 l.87) est abordable comme le store
   // l'entend à l'application (`spendableAdvantage` reste l'unique source des deux verdicts).
-  const touche = avantageDuCoup('touche', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target), !!deferAttackerAdvantage, get().catalogue);
-  appliquerLAvantage(get, touche.faits, [attacker, target]);
-  critLog.push(...faitsDuRenversement(touche, [attacker, target]));
+  const opposant = opposantDuCoup(get(), target, res);
+  const touche = avantageDuCoup('touche', res, weapon, attacker, opposant, etatDAvantage(get().battle, attacker, opposant), !!deferAttackerAdvantage, get().catalogue);
+  appliquerLAvantage(get, touche.faits, [attacker, opposant]);
+  critLog.push(...faitsDuRenversement(touche, [attacker, opposant]));
   if (touche.aGagne) attacker.gainedAdvThisRound = true;
   // LDB 14 l.159 — pose APRÈS `engage`.
   if (res.sansPrise === 'empoignade') {
@@ -5142,12 +5168,12 @@ function appliquerLaTouche(
   }
   // LDB 62 l.335 ; LDB 09 l.308 ; LDB 43 l.97 ; CRB 070 l.65 ; CRB 067 l.296. Valeur maison, MyEdO/game#3549
   if (res.hit && res.woundsLost) target.traitement = undefined;
-  const apres = avantageDuCoup('apresCoup', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target), !!deferAttackerAdvantage, get().catalogue);
-  appliquerLAvantage(get, apres.faits, [attacker, target]);
-  critLog.push(...faitsDuRenversement(apres, [attacker, target]));
-  if (apres.aGagne) target.gainedAdvThisRound = true;
+  const apres = avantageDuCoup('apresCoup', res, weapon, attacker, opposant, etatDAvantage(get().battle, attacker, opposant), !!deferAttackerAdvantage, get().catalogue);
+  appliquerLAvantage(get, apres.faits, [attacker, opposant]);
+  critLog.push(...faitsDuRenversement(apres, [attacker, opposant]));
+  if (apres.aGagne) opposant.gainedAdvThisRound = true;
   const kind = weapon.type === 'distance' ? 'distance' : 'melee';
-  const defense = weapon.type === 'distance' ? 'aucune' : bestDefenseMode(target, cat);
+  const defense = weapon.type === 'distance' || isInanimate(target) ? 'aucune' : bestDefenseMode(target, cat);
   // Orientation : l'attaquant se tourne vers la cible, le défenseur vers l'attaquant (frappe offensive) ; la monture du tireur
   // se tourne si le tir le demande. AA 09 l.40
   if (attacker.pos && target.pos) {
@@ -5158,7 +5184,7 @@ function appliquerLaTouche(
   // `weapon`/`parryWeapon` voyagent dans l'événement : le geste est celui de l'arme EMPLOYÉE
   // (2e frappe de dague gauche, tentacule…) et la parade de l'arme QUI A PARÉ (main-gauche,
   // bouclier) — pas ceux de l'arme principale.
-  const entree = coupDApresLElan(coupApplique(res), !res.hit, apres.faits, target);
+  const entree = coupDApresLElan(coupApplique(res), !res.hit, apres.faits, opposant);
   bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: target.id, result: res, kind, defense, weapon, parryWeapon: res.parryWeapon, creatureAttack: creatureAttackKind(weapon), coup: entree });
   const evKind: CombatEventKind = weapon.type === 'distance' ? 'tir' : 'attaque';
   const log = [ev(evKind, entree, attacker.id, target.id), ...evLines(apresModifiers.consequences, 'information', attacker.id, target.id)];
@@ -5223,7 +5249,7 @@ function appliquerLaTouche(
   // consomme PAS son Action — il peut tirer encore ce tour (chaque tir suivant à −10 cumulatif).
   const salvoContinues = tireSesMunitions(attacker) && weapon.type === 'distance' && hasQuality(weapon, 'salve', cat) && (loadRegister(attacker, weapon).chambered ?? 0) > 0;
   // LDB 09 l.287
-  if (res.hit && res.defenderDetail?.substituteSkillId) log.push(...evLines(leverLaPeurDeLAction(get, target, res.defenderDetail.substituteSkillId), 'peur', target.id));
+  if (res.hit && res.defenderDetail?.competenceSubstituee) log.push(...evLines(leverLaPeurDeLAction(get, opposant, res.defenderDetail.competenceSubstituee.id), 'peur', opposant.id));
   // Effet déclenché « après résolution de l'attaque » (touche OU raté) — dispatcher générique via le bus.
   // Point d'émission = fin de résolution d'attaque (LDB 14, Test de combat résolu). Inerte sans donnée.
   emitCombatEvent('onAttackResolved', { get, set, battle, self: attacker, weapon, res, ...(objetDuCoup ? { objet: objetDuCoup } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}), sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, ...(maladroit ? { maladresse: true } : {}) } });
@@ -5233,7 +5259,7 @@ function appliquerLaTouche(
   // issue. Cadence-aware (`set` → héros : le FM de palier 2 en cascade ; PNJ inline). MSRC 16 l.152 ; LDB 17 l.81
   const { attackerDetail: attaque, defenderDetail: parade } = res;
   if (attaque) log.push(...evLines(jouerLIssueDuTest(get, attacker, { reussi: attaque.success, sl: attaque.sl, jet: { porteur: attacker.id, teste: attackTestOf(attacker, weapon, weapon.type, { cat }) }, set }), 'etat', attacker.id));
-  if (parade?.mode) log.push(...evLines(jouerLIssueDuTest(get, target, { reussi: parade.success, sl: parade.sl, jet: { porteur: target.id, teste: designeGaranti(defenseTestOf(target, parade.mode, res.parryWeapon, parade.substituteSkillId, cat), target.id) }, set }), 'etat', target.id));
+  if (parade?.mode) log.push(...evLines(jouerLIssueDuTest(get, opposant, { reussi: parade.success, sl: parade.sl, jet: { porteur: opposant.id, teste: designeGaranti(defenseTestOf(opposant, parade.mode, res.parryWeapon, parade.competenceSubstituee, cat), opposant.id) }, set }), 'etat', opposant.id));
   // Lignes différées par un hook profond déclenché depuis le premier drain → foldées dans le MÊME `log` réécrit,
   // avant que ce `set` ne le clobbere.
   log.push(...drainPendingLog(get, set));
@@ -5260,6 +5286,7 @@ function depenserLeTir(get: Get, set: SetFn, attacker: Combatant, target: Combat
     const propre = attacker.weapons.find((w) => weapon.uid != null && w.uid === weapon.uid) ?? weapon;
     dechargerApresUsage(objetDuNarratif(get().campaignNarratif, cat), attacker, propre, attacker.mannedPoste?.item.uid === weapon.uid ? attacker.mannedPoste : undefined, get().battle?.combatants, cat);
   }
+  log.push(...tirerALaVapeur(get, set, weapon)); // DPG 29 l.52
   // Munition + Salve du tireur qui tire ses munitions (`tireSesMunitions`), et toute bombe larguée ; `consumeAmmo` = source unique du décrément
   // (stock du poste servi OU inventaire).
   if (compteSesCoups) {
@@ -5624,7 +5651,7 @@ function riposteDeclaree(attacker: Combatant, target: Combatant, q: QueueDuCoup,
 /** Le Test opposé de défense est-il GAGNÉ en mêlée, les deux camps encore en état de frapper et d'être
  *  frappés ? LDB 13 l.123 ; LDB 12 l.160. */
 export function defenseGagneeEnMelee(attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (weapon.type !== 'melee' || res.advantageTo !== 'defenseur' || !res.defenderDetail) return false;
+  if (weapon.type !== 'melee' || res.advantageTo !== 'defenseur' || !res.defenderDetail || res.opposant !== undefined) return false;
   return !isOutOfAction(target, cat) && !isOutOfAction(attacker, cat);
 }
 
@@ -5700,11 +5727,11 @@ function maladresseDeLAttaquant(get: Get, set: SetFn, attacker: Combatant, targe
 }
 
 /** Maladresse du DÉFENSEUR (Test opposé, LDB 14 l.13) : sa Parade/Esquive ratée sur un double, sur
- *  l'arme qui a PARÉ ; son jet ne tire pas, aucun Incident de Tir (LDB 14 l.34). Substitution sociale :
- *  pas un Test d'arme, aucune Maladresse. */
+ *  l'arme qui a PARÉ ; son jet ne tire pas, aucun Incident de Tir (LDB 14 l.34). Une Compétence
+ *  substituée n'en fait aucune. */
 function maladresseDuDefenseur(get: Get, set: SetFn, target: Combatant, res: AttackResult, suivant: QueueDuCoup): boolean {
   const arme = res.parryWeapon ?? defaultParryWeapon(target, get().catalogue);
-  if (!arme || !res.defenderDetail || res.defenderDetail.mode === 'social' || isOutOfAction(target, get().catalogue)) return false;
+  if (!arme || !res.defenderDetail || res.defenderDetail.mode === 'substituee' || isOutOfAction(target, get().catalogue)) return false;
   if (!defenderFumbled(res, target, get().catalogue)) return false;
   return ecrireLaMaladresse(get, set, target, arme, { tableau: 'oups', jetDuTest: res.defenderDetail.roll }, suivant);
 }
@@ -6434,8 +6461,9 @@ type RefusDeDefenseReactive = 'defense-en-cours' | 'non-surfacee' | 'tir-non-opp
 function verdictDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, target: Combatant, weapon: Weapon | undefined):
   { refus: RefusDeDefenseReactive } | { refus: null; tir?: { distanceTiles: number; modes: ReturnType<typeof rangedDefenseModes> } } {
   if (defenseEnCours(s)) return { refus: 'defense-en-cours' };
-  if (!defenseSurfaced(s, target)) return { refus: 'non-surfacee' };
   const cat = catalogueDu(s);
+  const jeteur = (weapon?.type === 'melee' ? piloteQuiSOppose(s, attacker, target) : undefined) ?? target;
+  if (!defenseSurfaced(s, jeteur)) return { refus: 'non-surfacee' };
   // TIR : LDB 62 l.296 ; LDB 14 l.40 ; LDB 14 l.44. LoS acquise : l'IA ne tire que si elle voit (doAttack).
   if (weapon?.type === 'distance') {
     const distanceTiles = distanceDeLAttaque(s, attacker, target, weapon, cat);
@@ -6444,7 +6472,7 @@ function verdictDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant, targ
   }
   if (weapon?.type !== 'melee') return { refus: 'sans-arme-de-coup' };
   if (!auContactDeLaSerie(s, attacker, target) && distanceDeLAttaque(s, attacker, target, weapon, cat) > reachTiles(weapon, echelleDe(s.scene))) return { refus: 'hors-allonge' };
-  if (cannotDefend(target, cat)) return { refus: 'ne-peut-se-defendre' }; // LDB 16 l.135
+  if (cannotDefend(jeteur, cat) || isInanimate(jeteur)) return { refus: 'ne-peut-se-defendre' }; // LDB 16 l.135
   return { refus: null };
 }
 
@@ -6458,6 +6486,15 @@ export function refusDeDefenseReactive(s: JeuAvecCatalogue, attacker: Combatant,
  *  cible. Lu par les deux interpositions qui reçoivent un coup résolu (`openSurfacedDefense`, `maybeOpenDefense`). */
 function jetFige(detail: RollBreakdown, cat: Catalogue): { atk: TestResult; atkCompo: ReturnType<typeof frozenDifficulty> } {
   return { atk: hydrateAttackTR(detail, cat), atkCompo: frozenDifficulty(detail) };
+}
+
+/** Qui se défend à la fenêtre d'un coup de mêlée sur `cible`, et comment : `pilote` à la place de sa coque, sinon la cible
+ *  (`defenseDeMelee`). DPG 28 l.23 */
+function defenseDeLaFenetre(
+  s: ReturnType<Get>, pilote: Combatant | undefined, cible: Combatant, feinte: RefDesignee | undefined,
+): Pick<PendingDefense, 'defenderId' | 'cibleId'> & ReturnType<typeof defenseDeMelee> {
+  if (!pilote) return { defenderId: cible.id, ...defenseDeMelee(cible, feinte, s.catalogue) };
+  return { defenderId: pilote.id, cibleId: cible.id, mode: 'substituee', competenceSubstituee: defenseDuPilote(s, pilote, cible).competence };
 }
 
 /** Ouvre la fenêtre de défense réactive quand rien ne la ferme (`verdictDeDefenseReactive` — le pilote de
@@ -6507,21 +6544,21 @@ export function maybeOpenDefense(
   // (bonus d'Assourdi de flanc, LDB 16 l.29) ; ce qui voyage ensuite dans la fenêtre, c'est `env`.
   const { env, flankRear } = attackEnv(get, attacker, target, weapon);
   if (!resolu?.attackerDetail) applyIncomingMeleeAdvantage(get, attacker, target, weapon); // +1 Avantage si cible Sonnée, AVANT le jet que CE site tire (une seule fois)
+  const pilote = piloteQuiSOppose(get(), attacker, target);
   const { atk, atkCompo } = resolu?.attackerDetail ? jetFige(resolu.attackerDetail, get().catalogue) : {
     atk: rollMeleeAttacker(attacker, target, weapon, battleRng(), undefined, env, flankRear, get().catalogue), // jet d'attaque figé, flanc/dos compris
     // Les MÊMES options que le jet figé (flanc/dos compris) : la Difficulté affichée après la fenêtre est
     // celle qui a fait la cible, pas une recomposition d'un contexte appauvri.
-    atkCompo: composeAttack(attackModifiers(attacker, target, weapon, { kind: 'melee', env, flankRear }, get().catalogue), get().catalogue),
+    atkCompo: composeAttack(attackModifiers(attacker, target, weapon, { kind: 'melee', env, flankRear, oppose: !!pilote }, get().catalogue), get().catalogue),
   };
   // La fenêtre porte le proxy des Dégâts, sinon l'opposition différée le perdrait (le chemin inline le passe,
   // resolveAttack). LDB 14 l.183 ; CRB 036 l.243
   const dmgProxy = dmgProxyDuCoup(get().battle?.combatants, attacker, { fromCharge, gratuite: coupGratuit(suite) }, get().catalogue);
-  const defense = defenseDeMelee(target, feinte, get().catalogue);
+  const defense = defenseDeLaFenetre(get(), pilote, target, feinte);
   const lignesDeDefense = defenseEnv(get(), target, attacker, defaultParryWeapon(target, get().catalogue));
   set({
     pendingDefense: {
       attackerId: attacker.id,
-      defenderId: target.id,
       weapon,
       location: null, // l'IA ne vise pas de localisation
       atk,
@@ -6537,7 +6574,7 @@ export function maybeOpenDefense(
       suite: { mode: 'machine', coup: suite ?? {} },
     },
   });
-  return openDefenseCascade(get, set, target);
+  return openDefenseCascade(get, set, pilote ?? target);
 }
 
 /**
@@ -6560,12 +6597,13 @@ export function surfacedDefensePending(s: JeuAvecCatalogue, attacker: Combatant,
   if (pa.siege) return false;
   if (s.battle && victimeDuCoup(s.battle, target, pa).id !== target.id) return false;
   const cat = catalogueDu(s);
-  if (!defenseSurfaced(s, target) || cannotDefend(target, cat) || isInanimate(target)) return false;
+  const jeteur = (weapon.type === 'melee' ? piloteQuiSOppose(s, attacker, target) : undefined) ?? target;
+  if (!defenseSurfaced(s, jeteur) || cannotDefend(jeteur, cat) || isInanimate(jeteur)) return false;
   if (weapon.type === 'distance') {
     const dist = pa.distanceTiles ?? distanceDeLAttaque(s, attacker, target, weapon, cat);
     return rangedDefenseModes(objetDuNarratif(s.campaignNarratif, cat), attacker, target, weapon, dist, true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, target, cat), cat).length > 0;
   }
-  return weapon.type === 'melee' && distanceDeContact(s.scene, attacker, target, cat) <= reachTiles(weapon, echelleDe(s.scene));
+  return weapon.type === 'melee' && distanceDeLAttaque(s, attacker, target, weapon, cat) <= reachTiles(weapon, echelleDe(s.scene));
 }
 
 /**
@@ -6582,6 +6620,7 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
   // eux, la même attaque donnerait des Dégâts différents selon qu'elle traverse ou non la fenêtre.
   const { env } = attackEnv(get, attacker, target, weapon);
   const { dmgProxy } = pa.result;
+  const pilote = weapon.type === 'melee' ? piloteQuiSOppose(get(), attacker, target) : undefined;
   const base = {
     attackerId: attacker.id, defenderId: target.id, weapon, location: pa.location, ...jetFige(pa.result.attackerDetail!, get().catalogue), def: null, result: null,
     env, withhold: pa.withhold, defenseEnv: pa.defenseEnv,
@@ -6599,9 +6638,9 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
     const best = bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, binome, get().catalogue);
     set({ pendingDefense: { ...base, mode: best?.mode ?? modes[0], parryWeaponUid: best?.parryWeapon?.uid, modes, distanceTiles: dist } });
   } else {
-    set({ pendingDefense: { ...base, ...defenseDeMelee(target, pa.feinte ? feinteOfferte(get().battle, attacker, target, get().catalogue) : undefined, get().catalogue) } });
+    set({ pendingDefense: { ...base, ...defenseDeLaFenetre(get(), pilote, target, pa.feinte ? feinteOfferte(get().battle, attacker, target, get().catalogue) : undefined) } });
   }
-  return openDefenseCascade(get, set, target);
+  return openDefenseCascade(get, set, pilote ?? target);
 }
 
 /** Le TIR IMMOBILE est-il armable ? Renvoie la RAISON du refus, `null` si armable.
@@ -12413,7 +12452,8 @@ export function enterRoundStartPause(get: Get, set: SetFn): void {
   const b = get().battle;
   if (!b || b.over) return;
   for (const c of b.combatants) if (c.shotsThisTurn) c.shotsThisTurn = 0; // Salve : compteur de tirs réinitialisé à chaque Round
-  const reset = { ...b, ...etatDeTourNeuf(), crewActed: {}, survolees: {} }; // par Round (`BattleState.crewActed`, `survolees`)
+  const enMarche = Object.entries(b.survolees ?? {}).flatMap(([id, cases]) => (cases.length ? [id] : []));
+  const reset = { ...b, ...etatDeTourNeuf(), crewActed: {}, survolees: {}, enMarche, carburantBrule: undefined }; // par Round (`BattleState.crewActed`, `survolees`, `enMarche`, `carburantBrule`)
   // Après le Round 1, les Rounds s'enchaînent sans pause en coop (sauf main levée) et en Auto-combat SOLO (l'IA joue
   // tout le groupe) ; le Round 1 garde sa pause (ready-check de la coop), comme le mode manuel/Rapide chaque Round.
   const enchaine = get().net.mode === 'local' ? cadenceAutoCombat() : !(b.handRaisedBy?.length);
@@ -14113,7 +14153,8 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
 }
 
 /** L'IA mène la coque `ship` au tour de `meneur`, elle-même ou le pilote d'un aéronef : sa bordée, sinon sa manœuvre, qui
- *  passe au-dessus du plus grand groupe d'adversaires tant qu'une bombe se largue (`passageAuDessus`), une pointe
+ *  passe au-dessus du plus grand groupe d'adversaires tant qu'une bombe se largue (`passageAuDessus`), à défaut met sa cible
+ *  à portée de ses pièces ou de son équipage, d'une case sans arme à distance, une pointe
  *  de vitesse quand sa cible est trop loin et qu'il vole assez haut (`perteSansDanger`). Rend `true` quand la bordée est partie. MDG 13 l.49-75 ; MDG 14 l.128 ; DPG 27 l.115 ; DPG 29 l.21, l.52-58 */
 function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): boolean {
   const battle = get().battle!;
@@ -14145,7 +14186,7 @@ function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant):
   const bearingRange = Math.max(0, ...bearingPostes(ship, side).map(posteRangeM));
   if (!largueur && bearingRange > 0 && distMetres <= bearingRange && get().tirerLaBordee(ship.id, target.id)) return true;
   if (estAmarree(battle, ship.id)) return false; // MSRC 14 l.161
-  const porteeDeLEquipage = Math.max(0, ...equipage.flatMap((c) => c.weapons.filter((w) => w.type === 'distance' && !seLargue(w, cat)).map((w) => porteeDeTir(objetDuNarratif(get().campaignNarratif, cat), c, w, cat) ?? 0)));
+  const porteeDeLEquipage = Math.max(equipage.length ? mpt : 0, ...equipage.flatMap((c) => c.weapons.filter((w) => w.type === 'distance' && !seLargue(w, cat)).map((w) => porteeDeTir(objetDuNarratif(get().campaignNarratif, cat), c, w, cat) ?? 0)));
   // 2) MANŒUVRE : aligner le bord le plus armé (si à portée) ou fermer la distance (hors portée).
   const primary = mostArmedSide(ship);
   if (surTerre && !largueur && !primary && distMetres <= Math.max(shipMaxPosteRange(ship), porteeDeLEquipage)) return false;

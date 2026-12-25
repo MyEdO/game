@@ -115,6 +115,24 @@
     },
     "maison": "EER 014 l.66 vide la cale d’1 Enc par Round et par Coup Critique, sans dire quand la fuite cesse : hors bataille, dix Rounds, donc 10 Enc par Critique, une seule fois, le temps que l’équipage déplace la charge. #7421"
   },
+  "carburantAuCombat": {
+    "encParRound": 1,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.43"
+    },
+    "maison": "EER 014 l.43 fait brûler 1 Enc de charbon par Round à l’appareil forcé d’esquiver, ou de voler dans un vent Très fort de côté ou de face, sans dire si les deux se cumulent : 1 Enc par Round au plus, dès le premier coup auquel le pilote s’oppose, sinon en fin de Round sous ce vent. #7421"
+  },
+  "canonAVapeur": {
+    "tirs": 2,
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.52"
+    },
+    "maison": "DPG 29 l.52 réduit la réserve de huit à quatre heures quand le canon à vapeur sert de façon répétée, sans dire combien de tirs font la répétition : dès le deuxième tir depuis le décollage, une seule fois, ce qui reste du réservoir est réduit dans la même proportion. #7421"
+  },
   "pointeDeVitesse": {
     "drDEchec": 4,
     "source": {

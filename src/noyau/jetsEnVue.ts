@@ -1046,8 +1046,8 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const referenceAttaque = referenceDeLAttaque(attaquant, arme, cat);
     if (pa.result) {
       const mode = pa.result.defenderDetail?.mode;
-      const test = cible && mode ? defenseTestOf(cible, mode, pa.result.parryWeapon, undefined, cat) : undefined;
-      return lireCoup('attaque', pa.attackerId, pa.targetId, pa.result, referenceAttaque, referenceDuSujet(test), fenetreDAttaque(s)?.issue?.faits, cat);
+      const test = cible && mode ? defenseTestOf(cible, mode, pa.result.parryWeapon, pa.result.defenderDetail?.competenceSubstituee, cat) : undefined;
+      return lireCoup('attaque', pa.attackerId, pa.result.opposant ?? pa.targetId, pa.result, referenceAttaque, referenceDuSujet(test), fenetreDAttaque(s)?.issue?.faits, cat);
     }
     const annonce = fenetreDAttaque(s);
     if (!annonce?.jet || !('pending' in annonce.jet)) return null;
@@ -1057,7 +1057,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       composition: compositionDuJet(attaque),
     }, cat)];
     const defense = annonce.defense;
-    if (defense && 'pending' in defense) lignes.push(ligne(pa.targetId, defense.pending.label, null, null, {
+    if (defense && 'pending' in defense) lignes.push(ligne(defense.pending.opposant ?? pa.targetId, defense.pending.label, null, null, {
       id: 'defenseur', reference: referenceDuSujet(defense.pending.test), mods: defense.pending.mods, modsDR: defense.pending.modsDR, sources: defense.pending.sources, composition: compositionDuJet({ ...defense.pending, base: null }),
     }, cat));
     return vue('attaque', lignes, null, undefined, defense ? 'oppose' : 'simple');
@@ -1069,7 +1069,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const defenseur = actorIn(s, pd.defenderId);
     const referenceAttaque = referenceDeLAttaque(attaquant, pd.weapon, cat);
     const test = defenseur && defenseTestOf(defenseur, pd.result?.defenderDetail?.mode ?? pd.mode,
-      pd.result?.parryWeapon ?? parryWeaponOf(defenseur, pd, cat), pd.substituteSkillId, cat);
+      pd.result?.parryWeapon ?? parryWeaponOf(defenseur, pd, cat), pd.competenceSubstituee, cat);
     const referenceDefense = referenceDuSujet(test || undefined);
     if (pd.result) return lireCoup('defense', pd.attackerId, pd.defenderId, pd.result, referenceAttaque, referenceDefense, fenetreDeDefense(s)?.issue?.faits, cat);
     const revele = jetFigeRevele(s, JET_FIGE.defense(pd));

@@ -55,6 +55,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 import { navigationAerienne } from '../engine/airNavigation';
+import { brulerAuCombat, tientLeVentDeTempete } from './airVoyageFlow';
 import { encPerduParRound } from '../engine/shipCritical';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
@@ -73,6 +74,7 @@ import {
   heurterLePeril,
   navireHostileEnVue,
   noteSeaLine,
+  peserLaCoque,
   persistHullWounds,
   reparationTemporaireDuNavire,
   setVesselHull,
@@ -217,6 +219,7 @@ export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpA
         const { auFeu } = 'auFeu' in o ? o : {};
         const { lots, pertes } = o.perduePct !== undefined ? spoilCargoByPct(vessel.cargo ?? [], o.perduePct) : spoilCargoByEnc(vessel.cargo ?? [], quantite(o.perdueEnc), auFeu && ((l) => lotQuiBrule(l, auFeu.bien?.id, cat)));
         set({ vessel: { ...vessel, cargo: lots } });
+        peserLaCoque(get);
         return faitsDeCargaison(get(), vessel.uid, pertes.map((p) => ({ ...p, enc: -p.enc })), cargoTotalEnc(lots), source);
       }
       const enc = Math.max(0, Math.round(quantite(o.enc)));
@@ -289,6 +292,15 @@ export const TABLES = {
     run: ({ get, set, battle, sink }) => {
       const coque = battle.combatants.find((c) => estLeNavireDeCampagne(c, get().vessel));
       if (coque) for (const e of fuiteDeLaCale(get, set, coque, encPerduParRound(coque.critEntriesSuffered, get().catalogue))) sink(e, coque);
+    },
+  }, {
+    /** EER 014 l.43 */
+    id: 'charbon-du-vent',
+    phase: 'onRoundEnd',
+    order: 23,
+    run: ({ get, set, battle, sink }) => {
+      const coque = battle.combatants.find((c) => estLeNavireDeCampagne(c, get().vessel));
+      if (coque && tientLeVentDeTempete(get(), coque)) for (const e of brulerAuCombat(get, set, coque)) sink(e, coque);
     },
   }],
 } satisfies FragmentDeTables;

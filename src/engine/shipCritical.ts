@@ -208,12 +208,12 @@ export type PropulsionEnVigueur = PropulsionDuNavire & { avarie: AvarieDePropuls
 export function propulsionAvarieeDuNavire(
   vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, voie: string | undefined,
   critiques: readonly string[] | undefined, retenue: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-  ecartee: ((propulsion: PropulsionDuNavire['propulsion']) => boolean) | undefined = undefined,
+  ecartee: ((propulsion: PropulsionDuNavire) => boolean) | undefined = undefined,
 ): PropulsionEnVigueur | null {
   const toutes = propulsionsDuNavire(vehicleId, upgrades, voie, cat).map((p) => ({ ...p, avarie: avarieDeLaPropulsion(p.propulsion, critiques, cat) }));
   const mobiles = toutes.filter((p) => !p.avarie.bloque);
   return mobiles.find((p) => p.propulsion.id === retenue)
-    ?? mobiles.find((p) => !ecartee?.(p.propulsion))
+    ?? mobiles.find((p) => !ecartee?.(p))
     ?? mobiles[0] ?? toutes[0] ?? null;
 }
 

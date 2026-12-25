@@ -598,6 +598,13 @@ export function coqueDuNavireDeCampagne(plan: TravelPlan | null | undefined, ves
   if (estLeNavireDeCampagne(coque, vessel)) return coque;
 }
 
+/** Repèse la charge du navire de campagne sur ses coques de trajet et de bataille. MDG 12 l.68-77 */
+export function peserLaCoque(get: Get): void {
+  const s = get();
+  for (const coque of [s.travelPlan?.vehicle, ...(s.battle?.combatants ?? [])])
+    if (coque && estLeNavireDeCampagne(coque, s.vessel)) coque.cargoEnc = chargeDuNavireDeCampagne(s, s.catalogue);
+}
+
 function avecBlessuresDeCoque(vessel: CampaignVessel, current: number, max: number): CampaignVessel {
   const usure = Math.min(vessel.usure ?? 0, Math.max(0, max - current));
   return { ...vessel, wounds: { current, max }, ...(vessel.usure === undefined ? {} : { usure: usure || undefined }) };

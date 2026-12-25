@@ -1225,23 +1225,24 @@ export interface PendingBladeTrap {
  *  suspendu tant que `pendingDefense` est non-null. */
 export interface PendingDefense {
   attackerId: string; // ennemi
-  defenderId: string; // héros
+  defenderId: string; // qui jette la défense
+  /** La coque que le coup touche, quand son pilote (`defenderId`) s'oppose à sa place. DPG 28 l.23 */
+  cibleId?: string;
   weapon: Weapon; // arme active de l'attaquant, figée
   location: HitLocation | null; // visée par l'IA (absente tant qu'aucune localisation choisie → null)
   atk: TestResult; // jet d'attaque figé (rollMeleeAttacker)
-  mode: DefenseMode; // réaction choisie (défaut = bestDefenseMode) ; 'social' = substitution sociale (mêlée)
+  mode: DefenseMode; // réaction choisie (défaut = bestDefenseMode) ; 'substituee' = une autre Compétence (mêlée)
   /** Arme de parade choisie (uid d'ItemInstance) ; absent = main principale (weapons[0]). */
   parryWeaponUid?: string;
-  /** Substitution sociale (`mode:'social'`, LDB 09 l.207/287) : id de la Compétence substituée à Corps
-   *  à corps (Intimidation/Dressage), figé au choix de l'option. Sa valeur de Test est re-dérivée à
-   *  l'affichage/résolution (`skillBaseValue`) — le gate `fear` n'est vérifié qu'à l'OFFRE de l'option. */
-  substituteSkillId?: string;
+  /** La Compétence substituée à Corps à corps (`mode: 'substituee'`), figée à l'ouverture ou au choix de l'option ; sa valeur
+   *  se relit au jet (`defenseSubOf`). LDB 09 l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
+  competenceSubstituee?: RefDesignee;
   /** Modes de réaction AUTORISÉS — limite le segmented control de la modale : contre un tir (LDB 14 l.40/44, 62 l.307 :
    *  Esquive seule à Bout Portant, Parade seule avec bouclier Protectrice 2+), ou en mêlée pour un défenseur battu
    *  (CRB 021 l.63 : Esquive seule). Absent = Parade/Esquive libres. `distanceTiles` sert au breakdown Projectiles
    *  (finishRanged). */
   modes?: ('parade' | 'esquive')[];
-  /** L'attaquant feinte : la défense se fait dans la Compétence substituée (`substituteSkillId`), seule offerte.
+  /** L'attaquant feinte : la défense se fait dans la Compétence substituée (`competenceSubstituee`), seule offerte.
    *  CRB 021 l.262 */
   feinte?: true;
   distanceTiles?: number;

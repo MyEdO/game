@@ -871,7 +871,8 @@ describe('Codex — Demeures célestes', () => {
 describe('la fiche d’un véhicule dit ce qu’il brûle et le savoir de son pilote (EER 014 l.7, l.43 ; DPG 29 l.52, l.66)', () => {
   it.each([
     ['dirigeable-petit', ['7 Enc de Charbon par 6 h'], '−3 DR sans Savoir (Ingénierie)'],
-    ['gyrocoptere', ['Réservoir de 8 h'], undefined],
+    ['gyrocoptere', ['Réservoir de 8 h, 4 h quand la pièce Canon à vapeur (DPG) tire à répétition'], undefined],
+    ['gyrocoptere-au-canon-a-soufre', ['Réservoir de 8 h'], undefined],
     ['diligence', undefined, undefined],
   ])('%s', (id, carburant, savoir) => {
     const fiche = codexLookupById('vehicles', id)!;

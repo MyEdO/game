@@ -5031,7 +5031,13 @@
         "crew": 1,
         "pointe": 5,
         "carburant": {
-          "heures": 8
+          "heures": 8,
+          "vapeurDUnePiece": {
+            "engin": {
+              "id": "canon-a-vapeur-nain"
+            },
+            "heures": 4
+          }
         }
       }
     ],
@@ -5500,7 +5506,13 @@
         "crew": 1,
         "pointe": 5,
         "carburant": {
-          "heures": 8
+          "heures": 8,
+          "vapeurDUnePiece": {
+            "engin": {
+              "id": "canon-a-vapeur-nain"
+            },
+            "heures": 4
+          }
         }
       }
     ],

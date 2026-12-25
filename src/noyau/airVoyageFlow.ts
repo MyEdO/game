@@ -7,26 +7,27 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
-  autonomie, carburantBrule, deuxSensPossibles, effetDuVentEnVol, estUnAeronef, forceApresLaBascule, issueDuVolRate, kmDeLaTranche, lignesDeDRDuPilote,
-  navigationAerienne, prochaineRevueDuVent, tempeteEnVue, type EffetDuVentEnVol,
+  autonomieDeLaCale, carburantBrule, deuxSensPossibles, effetDuVentEnVol, estUnAeronef, forceApresLaBascule, issueDuVolRate, kmDeLaTranche, lignesDeDRDuPilote,
+  navigationAerienne, prochaineRevueDuVent, tempeteEnVue, vapeurPerdue, type EffetDuVentEnVol,
 } from '../engine/airNavigation';
 import { catalogueDu } from '../engine/catalogueDu';
-import { isOutOfAction } from '../engine/conditions';
+import { substitutionJetee, type SubstitutionJetee } from '../engine/combat';
+import { cannotDefend, isOutOfAction } from '../engine/conditions';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
 import { dawnMinute, duskMinute, isTravelDaylight, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
-import { premiereVoie, procedureDeLaVoie, profilNavalDe, voieEnVigueur } from '../engine/coque';
+import { isVehicle, premiereVoie, procedureDeLaVoie, profilNavalDe, voieEnVigueur } from '../engine/coque';
 import { entreeDeFait, faitDeJauge, type Applique } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { navigationFluviale } from '../engine/riverNavigation';
 import { cargoOverload, type CargoOverload } from '../engine/seaVoyage';
 import { campOf } from '../engine/relations';
-import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
+import { propulsionsDuNavire, tableDeLaCoque, type PropulsionDuNavire } from '../engine/shipBuild';
 import { avarieDeLaPropulsion, mApresAvarie, plafondEnVigueur } from '../engine/shipCritical';
-import { possesses, refusPersonneNePeutTenter } from '../engine/skills';
+import { membreAuTest, possesses, refusPersonneNePeutTenter } from '../engine/skills';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { ECHEC_SANS_JET } from '../engine/tests';
 import type { TravelMode } from '../engine/travel';
-import type { Combatant, Difficulty } from '../engine/types';
+import type { Combatant, Difficulty, Weapon } from '../engine/types';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
@@ -34,6 +35,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { bus, EVT } from './bus';
 import { faitsDeCargaison, persistCarriersCargo, surchargeDuNavireDeCampagne } from './carriers';
+import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { accueilDuMonde, jouerLaJournee, pushStep, type TableStepDef } from './cascade';
 import { ouvrirLesCritiques, TABLES as CRITIQUES, type FileDeCritiques } from './critiqueDeNavire';
 import { ecraser } from './ecrasement';
@@ -51,8 +53,9 @@ import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
 import { accosterLeTrajet, lignesDuJour, trajetDuPlan } from './riverVoyageFlow';
 import { etapeDuChoixDeReparation } from './reparationEnRoute';
 import { choiceStep, dieStep, idDansLaSequence, monoStep, ouvrirLEtape, tableStep, testeurDOffice } from './rollSeam';
-import { damageVesselHull, openSeaHalt, voyageShip } from './seaVoyageFlow';
-import { nombreDInscrits } from './shipCrew';
+import { damageVesselHull, openSeaHalt, peserLaCoque, voyageShip } from './seaVoyageFlow';
+import { provenanceDesNavires } from './planDeNavire';
+import { nombreDInscrits, propulsionEnJeu } from './shipCrew';
 import { cloreLeTrajetPerdu } from './shipwreck';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
@@ -100,6 +103,8 @@ export interface AirVoyageState {
   jusqua?: number;
   /** La propulsion en marche. */
   propulsion?: Id<'propulsion'>;
+  /** Tirs, depuis le décollage, de la pièce qui boit la vapeur de la propulsion ; absent sans tir. DPG 29 l.52 */
+  tirsDeVapeur?: number;
   /** Le jour de vol en cours, posé à son ouverture (`ouvrirLeJour`), effacé à sa clôture (`continueAirDayAfterCascade`). */
   jour?: JourDeVol;
   /** La journée close, figée pendant les Tests de santé du trajet (`avancerLeTrajet`). */
@@ -160,8 +165,7 @@ function propulsionsPretes(s: EtatDuVol, marche: number, facteur = 1): Propulsio
   const critiques = coqueDuVol(s).critEntriesSuffered;
   return propulsionsDuNavire(vessel.vehicleId, vessel.upgrades, premiereVoie(vessel.vehicleId, cat), cat).flatMap((p) => {
     const avarie = avarieDeLaPropulsion(p.propulsion, critiques, cat);
-    const soute = p.carburant?.cargaison ? cargoTotalEnc(vessel.cargo ?? [], p.carburant.cargaison.cargaison.id) : 0;
-    const minutes = Math.floor(autonomie(p.carburant, marche, soute) / facteur);
+    const minutes = Math.floor(autonomieDeLaCale(p.carburant, marche, vessel.cargo) / facteur);
     const m = mApresAvarie(p.m, avarie);
     return avarie.bloque || m <= 0 || minutes < 1 ? [] : [{ ...p, m, minutes }];
   });
@@ -458,7 +462,7 @@ export const altitudeDuDecollage = (coque: Pick<Combatant, 'creatureId' | 'critE
   Math.min(navigationAerienne(cat).altitudeDeCroisiere, plafondEnVigueur(coque, cat));
 
 const prendreSonAltitude = (get: Get, set: Set): void =>
-  patchVol(get, set, { altitude: altitudeDuDecollage(coqueDuVol(get()), get().catalogue) });
+  patchVol(get, set, { altitude: altitudeDuDecollage(coqueDuVol(get()), get().catalogue), ...(leVol(get).altitude === 0 ? { tirsDeVapeur: undefined } : {}) });
 
 /** Le groupe tire au sol l'appareil sans pilote, sans propulsion ou sans plafond, vers son but, au plus `reste` minutes. */
 function remorquer(get: Get, set: Set, reste: number): SuiteDeVol {
@@ -487,18 +491,56 @@ function cloreLaTranche(get: Get, set: Set, { minutes, km, propulsion, facteur =
   };
   const marche = propulsion?.carburant ? minutes * facteur : 0;
   const brule = carburantBrule(propulsion?.carburant, vol.minutesDeMarche, marche);
-  const cargaison = propulsion?.carburant?.cargaison?.cargaison.id;
   set({ travelPlan: aLEcart ? { ...plan, km: plan.km - km } : { ...plan, kmDone: plan.kmDone + km } });
   patchVol(get, set, { minutesDeMarche: vol.minutesDeMarche + marche, ...(propulsion ? { propulsion: propulsion.propulsion.id } : {}) });
-  patchJour(get, set, {
-    heure: jour.heure + minutes, tranches: [...jour.tranches, tranche],
-    ...(cargaison ? { carburant: { cargaison, brule: (jour.carburant?.brule ?? 0) + brule } } : {}),
-  });
-  if (!cargaison || brule <= 0) return [];
-  const vessel = garanti(get().vessel, plan.routeId, 'navire de campagne en vol');
-  const cargo = removeCargo(vessel.cargo ?? [], cargaison, brule).lots;
+  patchJour(get, set, { heure: jour.heure + minutes, tranches: [...jour.tranches, tranche] });
+  return propulsion ? brulerDansLaCale(get, set, propulsion, brule) : [];
+}
+
+/** Brûle `enc` de la cargaison que consomme `propulsion` dans la cale du navire de campagne : seul écrivain du carburant, qui
+ *  tient aussi le compte du jour et la charge de la coque. EER 014 l.43 */
+function brulerDansLaCale(get: Get, set: Set, { propulsion, carburant }: PropulsionDuNavire, enc: number): Applique {
+  const cargaison = carburant?.cargaison?.cargaison.id;
+  if (!cargaison) return [];
+  const { jour } = leVol(get);
+  if (jour) patchJour(get, set, { carburant: { cargaison, brule: (jour.carburant?.brule ?? 0) + enc } });
+  if (enc <= 0) return [];
+  const vessel = garanti(get().vessel, cargaison, 'navire de campagne en vol');
+  const cargo = removeCargo(vessel.cargo ?? [], cargaison, enc).lots;
   set(persistCarriersCargo(get(), [{ carrierId: vessel.uid, cargo }]));
-  return faitsDeCargaison(get(), vessel.uid, [{ cargoId: cargaison, enc: -brule }], cargoTotalEnc(cargo, cargaison), { libelle: dataLabel(propulsion!.propulsion.label) });
+  peserLaCoque(get);
+  return faitsDeCargaison(get(), vessel.uid, [{ cargoId: cargaison, enc: -enc }], cargoTotalEnc(cargo, cargaison), { libelle: dataLabel(propulsion.label) });
+}
+
+/** Ce qu'un Round de combat brûle dans la cale quand `coque`, le navire de campagne en vol, esquive ou tient un vent de
+ *  tempête : une fois par Round (`BattleState.carburantBrule`), de la propulsion qui marche. EER 014 l.43 */
+export function brulerAuCombat(get: Get, set: Set, coque: Combatant): Applique {
+  const { battle, travelPlan, vessel, catalogue } = get();
+  if (!battle || battle.carburantBrule || !travelPlan?.air || !vessel || !estLeNavireDeCampagne(coque, vessel)) return [];
+  const propulsion = propulsionEnJeu(get, coque);
+  const cargaison = propulsion.carburant?.cargaison?.cargaison.id;
+  if (!cargaison || propulsion.avarie.bloque) return [];
+  set({ battle: { ...battle, carburantBrule: true } });
+  return brulerDansLaCale(get, set, propulsion, Math.min(navigationAerienne(catalogue).carburantAuCombat.encParRound, cargoTotalEnc(vessel.cargo ?? [], cargaison)));
+}
+
+/** `coque` vole-t-elle dans un vent Très fort de côté ou de face, celui du trajet ? EER 014 l.23, l.43 */
+export const tientLeVentDeTempete = ({ travelPlan, catalogue }: Pick<ReturnType<Get>, 'travelPlan' | 'catalogue'>, coque: Combatant): boolean =>
+  !!coque.altitude && !!travelPlan?.air && !!effetDuVentEnVol(travelPlan.air.windForce, travelPlan.air.windDir, catalogue).tempete;
+
+/** Compte le tir de l'arme `arme` quand elle boit la vapeur de la propulsion du navire de campagne en vol ; l'usage répété
+ *  entame le réservoir (`vapeurPerdue`). DPG 29 l.52 */
+export function tirerALaVapeur(get: Get, set: Set, arme: Weapon): Applique {
+  const { battle, travelPlan, vessel, catalogue } = get();
+  const coque = battle?.combatants.find((c) => estLeNavireDeCampagne(c, vessel) && c.postes?.some((p) => p.item.uid === arme.uid));
+  if (!coque?.altitude || !travelPlan?.air) return [];
+  const { carburant } = propulsionEnJeu(get, coque);
+  if (!carburant?.vapeurDUnePiece || carburant.vapeurDUnePiece.engin.id !== arme.trappingId) return [];
+  const { minutesDeMarche } = travelPlan.air;
+  const tirsDeVapeur = (travelPlan.air.tirsDeVapeur ?? 0) + 1;
+  const perdues = vapeurPerdue(carburant, minutesDeMarche, tirsDeVapeur, catalogue);
+  patchVol(get, set, { tirsDeVapeur, minutesDeMarche: minutesDeMarche + perdues });
+  return perdues ? [entreeDeFait(coque, faitDeJauge(coque, 'autonomie', -perdues, autonomieDeLaCale(carburant, minutesDeMarche + perdues, undefined)), { libelle: dataLabel(arme.label) })] : [];
 }
 
 // ── Décoller, se poser ───────────────────────────────────────────────────────────────────────────
@@ -730,6 +772,36 @@ export const estMeneeParSonPilote = (combatants: Combatant[], c: Combatant, merS
 export const prendreLeMouvementDuPilote = (battle: BattleState, pilote: Combatant, echelle: Echelle, cat: Catalogue): Pick<BattleState, 'movementUsed' | 'action' | 'preview' | 'reachable'> =>
   ({ movementUsed: Math.max(1, prendreToutLeMouvement(battle, pilote, echelle, cat).movementUsed), action: null, preview: null, reachable: new Map() });
 
+/** La surcharge de la coque `coque` d'une bataille. EER 014 l.37 */
+const surchargeEnBataille = (coque: Combatant, travelPlan: TravelPlan | null | undefined, cat: Catalogue): CargoOverload =>
+  cargoOverload(coque.cargoEnc ?? 0, profilNavalDe(coque, cat)?.capacity ?? 0, procedureDeLaVoie(voieEnVigueur(coque, travelPlan, cat), cat), cat);
+
+/** L'aéronef `coque` est-il en marche : en vol, une case au moins quittée à sa dernière manœuvre, celle du Round, à défaut
+ *  celle du Round d'avant (`BattleState.enMarche`). DPG 28 l.23 */
+const estEnMarche = ({ survolees, enMarche }: Pick<BattleState, 'survolees' | 'enMarche'>, coque: Combatant): boolean =>
+  !!coque.altitude && (survolees?.[coque.id] ? survolees[coque.id].length > 0 : !!enMarche?.includes(coque.id));
+
+/** Le pilote qui s'oppose à la place de l'aéronef `coque` au coup de corps à corps de `attaquant` : le meilleur de ses
+ *  pilotes en état de se défendre, la coque en marche et l'attaquant hors de son bord, équipier ou sur ses ponts ;
+ *  `undefined` : personne ne jette. DPG 28 l.23 */
+export function piloteQuiSOppose(s: Pick<Jeu, 'scene' | 'battle'> & Partial<CatalogueDeLaPartie>, attaquant: Combatant, coque: Combatant): Combatant | undefined {
+  const { battle, scene } = s;
+  const cat = catalogueDu(s);
+  if (!battle || !isVehicle(coque) || tableDeLaCoque(coque, cat)?.drDuDefenseurImmobile === undefined || !estEnMarche(battle, coque)) return undefined;
+  const pont = attaquant.pos && scene ? provenanceDesNavires(scene, cat).cases.get(`${attaquant.pos.x},${attaquant.pos.y},${attaquant.pos.z ?? 0}`) : undefined;
+  if (coque.crewIds?.includes(attaquant.id) || (pont !== undefined && inBattleId(battle, pont) === coque)) return undefined;
+  const pilotes = appareilAuxCommandes(battle, coque, cat)?.pilotes.filter((p) => !cannotDefend(p, cat)) ?? [];
+  return membreAuTest(pilotes, { skill: competenceDePilotage({ ...coque, vehicleId: coque.creatureId }, cat) }, 'meilleur', cat);
+}
+
+/** La défense que `pilote` jette à la place de l'aéronef `coque` : la Compétence qui le pilote, ses lignes de DR de la
+ *  manœuvre. DPG 28 l.23 ; EER 014 l.7, l.37 */
+export function defenseDuPilote(s: Pick<Jeu, 'travelPlan'> & Partial<CatalogueDeLaPartie>, pilote: Combatant, coque: Combatant): SubstitutionJetee {
+  const cat = catalogueDu(s);
+  const competence = competenceDePilotage({ ...coque, vehicleId: coque.creatureId }, cat);
+  return { ...substitutionJetee(pilote, competence, cat), par: pilote, modsDR: lignesDeDRDuPilote(pilote, coque, competence.id, surchargeEnBataille(coque, s.travelPlan, cat), cat) };
+}
+
 /** Le Test qui porte l'appareil `coque` de la bataille à `pieds` du sol, par un pilote de `membres`, sur la fenêtre d'une
  *  étape seule ; raté, l'appareil reste où il est. DPG 29 l.21, l.58 */
 export function changerDAltitude(get: Get, set: Set, coque: Combatant, membres: readonly Combatant[], pieds: number): void {
@@ -740,7 +812,7 @@ export function changerDAltitude(get: Get, set: Set, coque: Combatant, membres: 
     stake: stakeRef('combat', 'vol-en-bataille', undefined, cat), meta: { hullId: coque.id, altitude: pieds },
   }, {
     hull: coque, membres, competence: competenceDePilotage({ ...coque, vehicleId: coque.creatureId }, cat),
-    surcharge: cargoOverload(coque.cargoEnc ?? 0, profilNavalDe(coque, cat)?.capacity ?? 0, procedureDeLaVoie(voieEnVigueur(coque, travelPlan, cat), cat), cat),
+    surcharge: surchargeEnBataille(coque, travelPlan, cat),
   }, cat);
   if (step) ouvrirLEtape(get, set, step, label);
 }
@@ -883,7 +955,8 @@ export const TABLES = {
       const apres = issueDuPilote(get, step).reussi ? Number(step.meta?.altitude) : avant;
       if (apres === avant) return;
       poserLAltitude(battle.combatants, coque, apres);
-      set({ battle: { ...battle } });
+      if (!avant && get().travelPlan?.air && estLeNavireDeCampagne(coque, get().vessel)) patchVol(get, set, { tirsDeVapeur: undefined });
+      set(touchActors(get()));
       bus.emit(EVT.SCENE_DIRTY);
       return { applique: [entreeDeFait(coque, faitDeJauge(coque, 'altitude', apres - avant, apres))] };
     },

@@ -48,14 +48,19 @@ export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strict
 }), { propulsion: { label: 'Propulsion' }, m: { label: 'Mouvement par voie' } }), { raison: 'la propulsion qu’une Amélioration de navire ajoute', ticket: 7491 });
 
 /** Ce que brûle une propulsion : `cargaison.enc` de cette marchandise de la cale par `heures`, ou, sans cargaison, un
- *  réservoir qui tient `heures`. EER 014 l.43 ; DPG 29 l.52, l.66 */
+ *  réservoir qui tient `heures`, ou `vapeurDUnePiece.heures` quand cette pièce, qui tire sa vapeur, sert à répétition.
+ *  EER 014 l.43 ; DPG 29 l.52, l.66 */
 const carburantSchema = nommerChamps(z.strictObject({
   heures: z.number().positive(),
   cargaison: nommerChamps(z.strictObject({ cargaison: ref('cargo'), enc: z.number().positive() }), {
     cargaison: { label: 'marchandise' },
     enc: { label: 'Encombrement brûlé' },
   }).optional(),
-}), { heures: { label: 'heures de marche' }, cargaison: { label: 'prise dans la cale' } });
+  vapeurDUnePiece: nommerChamps(z.strictObject({ engin: ref(idDe('engin', undefined, { nue: true })), heures: z.number().positive() }), {
+    engin: { label: 'pièce' },
+    heures: { label: 'heures de marche à l’usage répété' },
+  }).optional(),
+}), { heures: { label: 'heures de marche' }, cargaison: { label: 'prise dans la cale' }, vapeurDUnePiece: { label: 'pièce qui tire sa vapeur' } });
 
 /** Profil d'une propulsion : son entrée, Mouvement, équipage minimum et la Spécialisation que le bateau fixe à sa
  *  Compétence (MDG 12 l.41, l.114-133 ; MDG 13 l.18 ; LDB 09 l.571), le facteur de sa pointe de vitesse (DPG 29 l.58), le carburant qu'elle brûle — déclaré ICI une fois : `ship-construction` (tableau
@@ -160,6 +165,16 @@ export const ecrasementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   source: { label: 'Source' },
   maison: { label: 'Arbitrage maison' },
 }), { raison: 'l’écrasement d’un aéronef', ticket: 7421 });
+
+/** Ce qu'un Round de combat brûle dans la cale. EER 014 l.43 */
+export const carburantAuCombatSchema = structureDuDomaine(nommerChamps(z.strictObject({ encParRound: z.number().positive(), source: sourceRefSchema, maison: maisonSchema }), {
+  encParRound: { label: 'Encombrement brûlé par Round' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'le carburant que brûle un combat en vol', ticket: 7421 });
+
+/** Le nombre de tirs dès lequel une pièce à vapeur sert à répétition. DPG 29 l.52 */
+export const usageRepeteSchema = structureDuDomaine(nommerChamps(z.strictObject({ tirs: z.number().int().min(2), source: sourceRefSchema, maison: maisonSchema }), {
+  tirs: { label: 'Tirs depuis le décollage' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'l’usage répété d’une pièce à vapeur', ticket: 7421 });
 
 /** Les Rounds de fuite que coûte une brèche ouverte hors bataille. EER 014 l.66 */
 export const brecheHorsBatailleSchema = structureDuDomaine(nommerChamps(z.strictObject({ rounds: z.number().int().positive(), source: sourceRefSchema, maison: maisonSchema }), {

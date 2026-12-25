@@ -5,6 +5,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import { cargoTotalEnc, type CargoLot } from './cargo';
 import { dawnMinute, duskMinute, minutesUntilNext, MINUTES_PER_DAY } from './clock';
 import { premiereVoie, procedureDeLaVoie } from './coque';
 import type { DiceSpec } from './dice';
@@ -74,6 +75,17 @@ export function autonomie(carburant: Carburant, deja: number, soute: number): nu
   const { heures, cargaison } = carburant;
   const total = cargaison ? Math.floor(((brule(cargaison, heures, deja) + soute) * heures * 60) / cargaison.enc) : heures * 60;
   return Math.max(0, total - deja);
+}
+
+/** `autonomie` sur la cale `cale` : ce qui y reste de la cargaison brûlée. EER 014 l.43. PUR. */
+export const autonomieDeLaCale = (carburant: Carburant, deja: number, cale: readonly CargoLot[] | undefined): number =>
+  autonomie(carburant, deja, carburant?.cargaison ? cargoTotalEnc(cale ?? [], carburant.cargaison.cargaison.id) : 0);
+
+/** Les minutes du réservoir que `tirs`, le nombre de tirs de la pièce qui en boit la vapeur, lui ôte après `deja` minutes de
+ *  marche : la part de l'usage répété, une seule fois, au tir qui le fait naître. DPG 29 l.52. PUR. */
+export function vapeurPerdue(carburant: Carburant, deja: number, tirs: number, cat: Catalogue): number {
+  if (!carburant?.vapeurDUnePiece || tirs !== navigationAerienne(cat).canonAVapeur.tirs) return 0;
+  return Math.round(autonomie(carburant, deja, 0) * (1 - carburant.vapeurDUnePiece.heures / carburant.heures));
 }
 
 // ── Pilotage ─────────────────────────────────────────────────────────────────────────────────────
