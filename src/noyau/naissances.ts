@@ -32,7 +32,7 @@ import { confierALaSequenceDeLaFenetre, runCascadeImmediate } from './cascade';
 import { desDeLaGrappe, groupeDe, jouerLesClotures } from './combatEffects';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { ficheDuPersonnage, ficheGardee, nomDEntite, pnjAuPreset } from './monde/sceneNpc';
-import { ficheDeLaBete, spawnEnemy } from './monde/spawn';
+import { ficheDeLaBete, naitreAuxTraits } from './monde/spawn';
 import { ficheDeLEngage } from './creation/engagement';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { dieStep, sourceAuxFaces, sourceDeLaGraine, stepDetail } from './rollSeam';
@@ -83,7 +83,7 @@ function etapesDeLaNaissance(get: Get, sujet: SujetDeNaissance, faces: ReadonlyM
     return sujet.individus.flatMap((ne) => {
       const deriver = (des: SourceDeDes) => ('engage' in ne ? ficheDeLEngage(ne.engage, ne.id, des, catalogue)
         : 'preset' in ne ? garanti(pnjAuPreset(ne.preset, ne.id, presetDuNarratif(campaignNarratif), des, objetDuNarratif(campaignNarratif, catalogue), catalogue), ne.preset, 'preset du PNJ')
-          : spawnEnemy(ne.porteur, ne.id, undefined, des, { sansBourse: ne.sansBourse }, catalogue));
+          : naitreAuxTraits(ne.porteur, ne.ajoutes ?? [], ne.id, des, { sansBourse: ne.sansBourse }, catalogue).c);
       return etapesDesJets(sujet.individus[0].id, sujet, faces, deriver, (des) => nomDe(deriver(des)));
     });
   }

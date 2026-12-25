@@ -644,7 +644,7 @@ export type RaisonDuRefus =
       | 'craftNoSkill' | 'craftNone' | 'inventionNonPlanifiee' | 'entrainementUnknown' | 'rituelNoSelection' | 'rituelEntame' | 'noSavoirMagie'
       | 'noPsychTrait' | 'psychTraitNotTarget' | 'sansArme' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'
       | 'noArmourToRepair' | 'armourNotTarget'
-      | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'aucunFamilierAAmeliorer' | 'aucunObjetAEcouler' | 'aucunObjetAGraver' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
+      | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'aucunFamilierAAmeliorer' | 'aucunObjetAEcouler' | 'aucunProduitAVendreIci' | 'aucunVentARefracter' | 'aucunObjetAGraver' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
       | 'mecenatDepotKo' | 'faveurNonDue' | 'fermeAuxDetenus' | 'repondDUnDelit' | 'tuteurAbsentDeLaGeole' | 'carriereHorsDeLaGeole' | 'passageFerme' | 'sansAmende'; qui: NomDeDonnee }
   | { motif: 'possessionRequiseManquante'; qui: NomDeDonnee; objets: readonly { id: string }[] }
   | { motif: 'sansOutils' | 'sansAtelier'; qui: NomDeDonnee; metier: RefDesignee }
@@ -764,6 +764,8 @@ export type RaisonDuRefus =
   | { motif: 'preparationSansCompetence'; objet: NomDeDonnee; competence: RefDesignee }
   | { motif: 'domaineNonPratique'; qui: NomDeDonnee; domaine: { id: string } }
   | { motif: 'preparationPerimee'; objet: NomDeDonnee; preparation: PreparationId }
+  /** ZI 13 l.588 */
+  | { motif: 'dosesInsuffisantes'; objet: NomDeDonnee; restent: number; demande: number }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }
   | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'sortInconnuDuMaitre' | 'grimoireRefuse' | 'grimoireMainsPrises' | 'supportSansCeSort' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }
@@ -1133,6 +1135,8 @@ export type JalonDeFlux =
   | { flux: 'poursuite'; moment: 'cloture'; role: RoleDansLaPoursuite; issue: IssueDePoursuite }
   | { flux: 'poursuite'; moment: 'cloture'; enMer: true; issue: Exclude<IssueDePoursuite, 'abandon'> }
   | { flux: 'sequence'; moment: 'borne'; tours: number }
+  /** VDM 03 l.777-789 */
+  | { flux: 'prisme'; moment: 'pose'; de: { id: string }; vers: { id: string } }
   | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'sousLaTable'; joueur: Designe }
   | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'plusDeMiseur' }
   | { flux: 'jeuDeTaverne'; moment: 'potVide' }

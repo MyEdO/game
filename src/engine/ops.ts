@@ -1489,9 +1489,9 @@ const duMemeLancement = (e: ActiveEffect, ctx: OpsCtx): boolean => e.lancement =
 export const chuteDe = (metres: number): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres } }] } });
 
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
- *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`), passifs (`passive`) ou Flow à jouer pour s'en remettre (`rachat`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
+ *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`), passifs (`passive`) Flow à jouer pour s'en remettre (`rachat`) ou manœuvre offerte (`manoeuvreOfferte`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
  *  de Durée incluse. L'effet garde de ce contexte ce que le re-jeu relaie : l'origine du coup et le DR d'Incantation. VDM 10 l.518 */
-function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'rachat' | 'gardeDesCommandements' | 'effectId' | 'passive'>, ctx: OpsCtx, duration?: Duration): void {
+function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'rachat' | 'manoeuvreOfferte' | 'gardeDesCommandements' | 'effectId' | 'passive'>, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
   target.activeEffects.push({
     label: nomDeSource(ctx), bonus: 0,
@@ -2683,7 +2683,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.activite ? { activite: o.activite.id } : {}), ...(o.entreDeuxAventures ? { entreDeuxAventures: true } : {}),
           ...(o.sort ? { sort: o.sort.id } : {}), ...(o.competenceDeGain ? { competenceDeGain: true } : {}),
           ...(o.competences ? { competences: [...o.competences] } : {}), ...(o.domaines ? { domaines: [...o.domaines] } : {}), ...(o.dr !== undefined ? { dr: o.dr } : {}), ...(o.de !== undefined ? { de: o.de } : {}),
-          ...(o.cessible ? { cessible: true } : {}), ...(o.cible ? { cible: structuredClone(o.cible) } : {}),
+          ...(o.cessible ? { cessible: true } : {}), ...(o.coutEnChance !== undefined ? { coutEnChance: o.coutEnChance } : {}), ...(o.cible ? { cible: structuredClone(o.cible) } : {}),
         } });
         appliquer(sansDuree(o), duree.scale === 'adventure' ? undefined : duree);
         break;
@@ -3319,6 +3319,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         poserUnPorteur(target, { rachat: { flow: o.flow, ...(o.minutes !== undefined ? { minutes: o.minutes } : {}) }, ...(o.effet ? { effectId: o.effet } : {}) }, ctx, garanti(o.sansEcheance || o.durationRounds !== undefined || duree.scale === 'clock' ? duree : undefined, 'rachat', 'échéance de l’op ou d’horloge de la source'));
         break;
       }
+      case 'manoeuvreOfferte':
+        poserUnPorteur(target, { manoeuvreOfferte: { manoeuvre: o.manoeuvre.id, flow: o.flow }, ...(source ? { source } : {}) }, ctx);
+        break;
       case 'fermerLeRachat': {
         const duree = durationFromCtx(ctx);
         const ref = effectRef(ctx);
@@ -3332,7 +3335,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           effects: stampSource(o.effects, source ?? sourceDuCtx(ctx)), ...(o.effet ? { effectId: o.effet } : {}),
         }, ctx, o.pourLaProchaineAventure ? { scale: 'adventure' } : o.sansEcheance ? { scale: 'permanent' }
           : o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuProchainTourDe(target.id, false)
-            : o.penitences !== undefined ? durationFromOp(o, ctx, sujets) : undefined);
+            : o.penitences !== undefined ? durationFromOp(o, ctx, sujets) : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)));
         break;
       }
       case 'rollThreshold': {
@@ -3737,6 +3740,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'paliersDeCharge':
       case 'psychDevient':
       case 'gainMultiplie':
+      case 'retraitDiffere':
       case 'reserveFermee':
       case 'detourneDeLAuteur':
       case 'competenceALaPlace':
@@ -3745,7 +3749,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o],
-          ...(o.op === 'detourneDeLAuteur' ? { detournement: { de: garanti(ctx.auteurId, o.op, 'auteur de l’op') } } : {}) });
+          ...(o.op === 'detourneDeLAuteur' ? { detournement: { de: garanti(ctx.auteurId, o.op, 'auteur de l’op'), ...(o.manoeuvre ? { manoeuvre: o.manoeuvre.id } : {}) }, ...(o.finDeRencontre ? { finDeRencontre: true } : {}) } : {}) });
         if (o.op === 'psychDevient') changerLesAfflictions(target, [{ de: o.de.id, vers: o.vers.id }], cat);
         appliquer(o, duree);
         break;
@@ -3890,6 +3894,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         absorber(portes);
         break;
       }
+      // ZI 13 l.642
+      case 'prolongerLEffet': {
+        const deLui = vientDeLObjet(o.origine.id, cat);
+        const durees = (target.activeEffects ?? []).flatMap((e) => (!e.enchantRef && deLui(e) && e.duration.scale === 'clock' ? [e.duration] : []));
+        const heures = formuleDuCtx(o.heures, sujets, ctx);
+        if (!durees.length) break;
+        const fin = durees[0].until + heures * 60;
+        for (const d of durees) d.until = fin;
+        appliquer({ ...o, heures });
+        break;
+      }
       // MSRC 04 l.211
       case 'suspendreLObjet': {
         const duree = durationFromCtx(ctx);
@@ -3973,11 +3988,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(sansDuree(o), duree);
         break;
       }
-      // ZI 13 l.973
+      // ZI 13 l.631, l.973
       case 'etatRetenu': {
-        const duree = durationFromCtx(ctx);
+        const duree = durationFromOp(o, ctx, sujets);
         (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(source ? { source } : {}) });
-        appliquer(o, duree);
+        appliquer(sansDuree(o), duree);
         break;
       }
       // Lustria 88 l.68 ; LSS 36 l.15

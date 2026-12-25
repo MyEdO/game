@@ -204,7 +204,12 @@ export { penalitesEnVigueur } from '../engine/wearPenalty';
 export { consommableDe, isConsumable } from '../engine/consumables';
 export { effectiveWeaponDamage } from '../engine/weaponDamage';
 export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
-export { armourCastDRPenalty, leDieuReprouveLePort, priestCult } from '../engine/magic';
+export {
+  armourCastDRPenalty,
+  priestCult,
+  ventDuDomaine,
+  leDieuReprouveLePort,
+} from '../engine/magic';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { formatDiseaseTime, sansEcheance } from '../engine/disease';
 export { corruptionThreshold } from '../engine/corruption';

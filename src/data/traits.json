@@ -123,12 +123,14 @@
           "page": 357,
           "note": "CRB 115 l.62"
         },
-        "capabilities": {
-          "premierRetraitDiffere": [
-            "surpris"
-          ]
-        },
+        "capabilities": {},
         "passive": [
+          {
+            "op": "retraitDiffere",
+            "etat": {
+              "id": "surpris"
+            }
+          },
           {
             "op": "testMod",
             "amount": 1,

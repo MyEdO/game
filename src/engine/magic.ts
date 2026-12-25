@@ -113,7 +113,7 @@ import {
   avantageDuLieu,
 } from './domainAttributes';
 import type { WindContext } from './domainAttributes';
-import { lignesDuLieu, environmentWidensCrit, environmentNIMods } from './magicEnvironment';
+import { lignesDuLieu, environmentWidensCrit, environmentNIMods, sousLePrisme, ventsDominants } from './magicEnvironment';
 import type { MagicEnvironment } from './magicEnvironment';
 import { issueDeMarge } from './issueDeTest';
 import { castingNumberScopeMatches, effectiveCastingNumber } from './castingNumber';
@@ -711,10 +711,12 @@ export function auDomaineDeFocalisation<S extends SpellLike>(c: Combatant, spell
   return id === undefined ? auSien : { ...spell, domainId: { id } };
 }
 
-/** Les sources d'Avantage du Test de Focalisation de `spell` par `c` au lieu `lieu` (`avantageDuLieu`) : celles du Vent que
+/** Les sources d'Avantage du Test de Focalisation de `spell` par `c` au lieu `lieu` (`avantageDuLieu`), son prisme compris : celles du Vent que
  *  sa Focalisation nomme, ou du Domaine du Sort quand elle n'en nomme aucun. CRB 070 l.71 */
-export function sourcesDeFocalisation(c: Combatant, spell: SpellLike, lieu: Parameters<typeof avantageDuLieu>[1], cat: Catalogue): LigneDeSource[] {
-  return avantageDuLieu(focalisationTestee(c, spell, cat)?.spec ?? domaineAssocie(auDomaineDuLancement(c, spell, cat), cat), lieu, cat);
+export function sourcesDeFocalisation(c: Combatant, spell: SpellLike, lieu: MagicEnvironment & Parameters<typeof avantageDuLieu>[1], cat: Catalogue): LigneDeSource[] {
+  const vent = focalisationTestee(c, spell, cat)?.spec ?? domaineAssocie(auDomaineDuLancement(c, spell, cat), cat);
+  const recu = vent === undefined ? undefined : sousLePrisme({ domainId: { id: vent } }, lieu).domainId.id;
+  return avantageDuLieu(vent, { environment: lieu.environment, dominantWinds: ventsDominants(lieu) }, cat, recu);
 }
 
 /** Le lanceur peut-il tenter le Test de Compétence d'incantation `skill` : il la possède (`possesses`), ou il porte le
@@ -1287,6 +1289,39 @@ function sansSaMalepierre(caster: Combatant, spell: SpellLike, cat: Catalogue): 
 export const maitriseLaMalepierre = (c: Combatant, cat: Catalogue): boolean =>
   c.creatureId !== undefined && !!regleDeMalepierre(c, cat)?.accomplis.some((id) => id === c.creatureId);
 
+/** Ce que le Vent du Sort `lance` ajoute à un Test : la mer, la rubrique de son Domaine et le lieu, sous le prisme de celui-ci
+ *  (`sousLePrisme`). MDG 02 l.182-186 ; VDM 03 l.777-789 ; VDM 04 l.48-56 ; VDM 14 l.26 */
+function lignesDuVent(caster: Combatant, lance: SpellLike | null, kind: CastTestKind, part: 'toujours' | 'porteur' | 'reussite', ctx: CastTestModsContext, cat: Catalogue): LigneDeDR[] {
+  const sort = lance && sousLePrisme(lance, ctx.env);
+  const lieu = part === 'porteur' ? [] : lignesDuLieu(sort ?? {}, kind, part, ctx.env, caster, cat);
+  if (part !== 'toujours') return lieu;
+  const mer = !sort ? 0 : kind === 'focalisation'
+    ? domainSeaFocalisationDR(sort, !!ctx.sea?.atSea, cat)
+    : domainSeaIncantationDR(sort, !!ctx.sea?.atSea, ctx.sea?.wind, cat);
+  const vent = lance && sort && kind !== 'dissipation' ? domainWindDR(lance, kind, ctx.wind ?? {}, cat, sort) : 0;
+  const accessible = kind === 'incantation' && ventToujoursAccessible(caster, lance?.domainId?.id, cat); // HEPG 38 l.21
+  const domaine = sort?.domainId && { category: 'domains', id: sort.domainId.id };
+  const nomDuVent = ventDuDomaine(sort?.domainId?.id, cat) ?? '';
+  return [
+    ...(mer && !(accessible && mer < 0) ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, famille: 'circonstance' as const, ref: domaine }] : []),
+    ...(vent && !(accessible && vent < 0) ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, famille: 'circonstance' as const, ref: domaine }] : []),
+    ...lieu,
+  ];
+}
+
+/** Ce que gagne un Sort du Vent `domaine` au lieu : la somme de ses lignes d'Incantation et de Focalisation, et un de plus quand la mer
+ *  double sa Focalisation. MDG 02 l.186 ; VDM 03 l.777-789 */
+export function faveurDuVent(caster: Combatant, domaine: string, ctx: CastTestModsContext, cat: Catalogue): number {
+  const sort = { domainId: { id: domaine } } as SpellLike;
+  const lignes = (['incantation', 'focalisation'] as const).flatMap((kind) => (['toujours', 'reussite'] as const).flatMap((part) => lignesDuVent(caster, sort, kind, part, ctx, cat)));
+  return sommeDesModificateursDR(lignes) + (domainSeaFocalisationDoubled(sousLePrisme(sort, ctx.env), !!ctx.sea?.atSea, cat) ? 1 : 0);
+}
+
+/** Le Sort `spell` au Domaine où `caster` le lance (`auDomaineDuLancement`), sous le prisme du lieu `env` (`sousLePrisme`) : celui dont
+ *  il subit la magie des mers. MDG 02 l.178-186 ; VDM 03 l.777-789 */
+export const auVentDuLieu = <S extends SpellLike>(caster: Combatant, spell: S, env: MagicEnvironment, cat: Catalogue): S =>
+  sousLePrisme(auDomaineDuLancement(caster, spell, cat), env);
+
 /** Les lignes de DR propres à un Test de la famille Incantation, SOURCE UNIQUE de ce que le moteur compte et de ce que
  *  l'écran montre. `toujours` : armure, robe d'un autre Domaine (`robeDUnAutreDomaine`)
  *  ou, sans elle, tenue inappropriée au Vent (`sansLaTenueDuVent`), mer, vent du Domaine, Résistance à la Magie de la cible désignée, objet tenu contre le Projectile magique dissipé, cibles
@@ -1300,24 +1335,8 @@ export function lignesDuTestDeMagie(
   caster: Combatant, kind: CastTestKind, part: 'toujours' | 'porteur' | 'reussite', ctx: CastTestModsContext, cat: Catalogue = catalogueDuProcessus(),
 ): LigneDeDR[] {
   const spell = kind === 'dissipation' || !ctx.spell ? null : auDomaineDuLancement(caster, ctx.spell, cat);
-  const duVent = (sort: SpellLike | null): LigneDeDR[] => {
-    const lieu = part === 'porteur' ? [] : lignesDuLieu(sort ?? {}, kind, part, ctx.env, caster, cat);
-    if (part !== 'toujours') return lieu;
-    const mer = !sort ? 0 : kind === 'focalisation'
-      ? domainSeaFocalisationDR(sort, !!ctx.sea?.atSea, cat)
-      : domainSeaIncantationDR(sort, !!ctx.sea?.atSea, ctx.sea?.wind, cat);
-    const vent = sort && kind !== 'dissipation' ? domainWindDR(sort, kind, ctx.wind ?? {}, cat) : 0;
-    const accessible = kind === 'incantation' && ventToujoursAccessible(caster, sort?.domainId?.id, cat); // HEPG 38 l.21
-    const domaine = sort?.domainId && { category: 'domains', id: sort.domainId.id };
-    const nomDuVent = ventDuDomaine(sort?.domainId?.id, cat) ?? '';
-    return [
-      ...(mer && !(accessible && mer < 0) ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, famille: 'circonstance' as const, ref: domaine }] : []),
-      ...(vent && !(accessible && vent < 0) ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, famille: 'circonstance' as const, ref: domaine }] : []),
-      ...lieu,
-    ];
-  };
   // HEPG 37 l.7
-  const circonstances = (spell ? aChacunDeSesVents(spell) : [null]).map(duVent)
+  const circonstances = (spell ? aChacunDeSesVents(spell) : [null]).map((sort) => lignesDuVent(caster, sort, kind, part, ctx, cat))
     .reduce((pire, lignes) => (sommeDesModificateursDR(lignes) < sommeDesModificateursDR(pire) ? lignes : pire));
   if (part !== 'toujours') {
     const teste: TestDesigne = ctx.teste && parLaResistance(ctx.teste) ? RESISTANCE_A_LA_MAGIE
@@ -1496,7 +1515,7 @@ function jugeDeLIncantation(
 ): (jet: TestResult) => CastResult {
   const info = castInfo(spell);
   const ni = info.requireNI || (spell.lecture && !estUneRune(spell)) ? garanti(castingNumberOf(spell, env, niMods, caster, cat), spell.id, 'NI du Sort incanté') : undefined;
-  const elargiEnMer = domainSeaWidensCritFumble(auDomaineDuLancement(caster, spell, cat), atSea, cat);
+  const elargiEnMer = domainSeaWidensCritFumble(auVentDuLieu(caster, spell, env, cat), atSea, cat);
   const elargiAuLieu = !castInfoIsPrayer(spell) && environmentWidensCrit(env, cat);
   const reserve = reserveAuDr(caster, spell, cat);
   // `base` : le Niveau de Compétence du lanceur, RELU à sa source canonique — jamais `t.base`, que le
@@ -1988,9 +2007,9 @@ export interface FocusResult extends Partial<CibleMesuree> {
 /** DR qu'un jet de Focalisation ajoute à la Focalisation de `caster`, depuis son verdict et son DR modificateurs propres
  *  compris (`withCastTestDRMods`) : source de `focusDROf`. Malepierre : lecture seule de la réserve, l'écriture vit au site de résolution (`consumeMalepierre`). LDB 46 l.130, LDB 46 l.173,
  *  MDG 02 l.186 */
-export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: { success: boolean; sl: number }, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): { dr: number; malepierreConsumed: number } {
+export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: { success: boolean; sl: number }, atSea: boolean, env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): { dr: number; malepierreConsumed: number } {
   let dr = jet.success ? jet.sl : 0;
-  if (dr > 0 && domainSeaFocalisationDoubled(auDomaineDuLancement(caster, spell, cat), atSea, cat)) dr *= 2;
+  if (dr > 0 && domainSeaFocalisationDoubled(auVentDuLieu(caster, spell, env, cat), atSea, cat)) dr *= 2;
   const malepierreConsumed = dr > 0 ? malepierreDR(dr, malepierreReserveOf(caster, cat)) : 0;
   return { dr: dr + malepierreConsumed, malepierreConsumed };
 }
@@ -2001,7 +2020,7 @@ export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: 
  *  CRB 024 l.43-46, l.63 */
 export function focusDROf(caster: Combatant, spell: SpellLike, jet: TestResult, atSea: boolean, windCtx: WindContext, env: MagicEnvironment, cat: Catalogue): { adj: TestResult; dr: number; malepierreConsumed: number } {
   const adj = withCastTestDRMods(caster, 'focalisation', jet, { spell, sea: { atSea }, wind: windCtx, env }, cat);
-  return { adj, ...drDuJetDeFocalisation(caster, spell, { success: adj.success, sl: adj.sl }, atSea, cat) };
+  return { adj, ...drDuJetDeFocalisation(caster, spell, { success: adj.success, sl: adj.sl }, atSea, env, cat) };
 }
 
 /** Critique et Maladresse d'un jet de Focalisation : LDB 46 l.136, l.140 ; MDG 02 l.180 ; VDM 02 l.149 ;

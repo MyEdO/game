@@ -968,12 +968,17 @@ export function spawnEnemy(
   return structuredClone(c); // #2097
 }
 
+/** L'individu `id` né de `porteur` aux dés de `des`, et les Traits qu'il tire de ses poses `ajoutes`. */
+export function naitreAuxTraits(porteur: PorteurDeFiche, ajoutes: TraitsDesignes, id: string, des: SourceDeDes, options: Parameters<typeof spawnEnemy>[4], cat: Catalogue): { c: Combatant; traits: TraitInstance[] } {
+  const c = spawnEnemy(porteur, id, undefined, des, options, cat);
+  return { c, traits: traitsDeLIndividu(ajoutes, { id, indice: indiceSurLeProfil(c, cat) }, des, { dejaPortes: c.traits }, cat) };
+}
+
 /** Ce que décide le premier dé que demande la fiche du porteur `porteur`, ses Traits `ajoutes` compris, qu'un figurant né
  *  sans dé (`sourceSansDe`) ne tire pas ; `null` : aucun. #7589 */
-function deDuFigurant(porteur: PorteurDeFiche, ajoutes: TraitsDesignes, cat: Catalogue): string | null {
+export function deDuFigurant(porteur: PorteurDeFiche, ajoutes: TraitsDesignes = [], cat: Catalogue): string | null {
   try {
-    const c = spawnEnemy(porteur, '__figurant__', undefined, sourceSansDe, undefined, cat);
-    traitsDeLIndividu(ajoutes, { id: c.id, indice: indiceSurLeProfil(c, cat) }, sourceSansDe, { dejaPortes: c.traits }, cat);
+    naitreAuxTraits(porteur, ajoutes, '__figurant__', sourceSansDe, undefined, cat);
     return null;
   } catch (e) {
     if (!(e instanceof DeSansPorte)) throw e;
@@ -981,21 +986,19 @@ function deDuFigurant(porteur: PorteurDeFiche, ajoutes: TraitsDesignes, cat: Cat
   }
 }
 
-/** Le refus d'auteur du figurant `porteur` aux Traits `ajoutes`, posé à l'emplacement `ou`, dont la fiche demande un dé ;
+/** Le refus d'auteur du figurant `porteur`, posé à l'emplacement `ou`, dont la fiche demande un dé ;
  *  `null` s'il n'en demande aucun. #7589 */
-export function refusDuFigurant(ou: string, porteur: PorteurDeFiche, cat: Catalogue, ajoutes: TraitsDesignes = []): string | null {
-  const quoi = porteur.ref !== undefined && !entreeDe('creatures', porteur.ref, cat) ? null : deDuFigurant(porteur, ajoutes, cat);
+export function refusDuFigurant(ou: string, porteur: PorteurDeFiche, cat: Catalogue): string | null {
+  const quoi = porteur.ref !== undefined && !entreeDe('creatures', porteur.ref, cat) ? null : deDuFigurant(porteur, [], cat);
   return quoi && tr('naissance.figurantAuTirageLibre', { ou, nom: profilDuPorteur(porteur, cat)?.label ?? porteur.ref ?? '', quoi });
 }
 
-/** Les refus des figurants que `valeur` (Effet, op, entrée de donnée) fait naître sans dé : la créature d'une invocation
- *  (`summon`), l'équipage d'un navire hostile, dont les vagues montent (`monterLesVagues`), les adversaires d'une poursuite (`startPursuit`), le passant qu'un Obstacle de course met en péril, à toute profondeur. #7589 */
+/** Les refus des figurants que `valeur` (Effet, op, entrée de donnée) fait naître sans dé : l'équipage d'un navire hostile, dont les vagues montent (`monterLesVagues`), les adversaires d'une poursuite (`startPursuit`), le passant qu'un Obstacle de course met en péril, à toute profondeur. #7589 */
 export function refusDesFigurants(valeur: unknown, cat: Catalogue): string[] {
   if (Array.isArray(valeur)) return valeur.flatMap((v) => refusDesFigurants(v, cat));
   if (typeof valeur !== 'object' || valeur === null) return [];
-  const v = valeur as { op?: unknown; type?: unknown; creature?: { id: string }; addTraits?: TraitsDesignes; foes?: LivingRef[]; equipage?: { id: string }; passant?: { id: string } };
+  const v = valeur as { op?: unknown; type?: unknown; foes?: LivingRef[]; equipage?: { id: string }; passant?: { id: string } };
   const siens = [
-    v.op === 'summon' && v.creature ? refusDuFigurant('Invocation', { ref: v.creature.id }, cat, v.addTraits) : null,
     v.op === 'navireHostile' && v.equipage ? refusDuFigurant('Équipage hostile', { ref: v.equipage.id }, cat) : null,
     v.passant ? refusDuFigurant('Passant', { ref: v.passant.id }, cat) : null,
     ...(v.type === 'startPursuit' ? v.foes ?? [] : []).map((f) => refusDuFigurant('Poursuite', 'id' in f ? { ref: f.id } : { statblock: f.custom }, cat)),

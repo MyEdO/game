@@ -40,9 +40,9 @@ describe('Enfoncer une porte (EDO 11 l.89-95)', () => {
 
   it('dégâts : hache +BF+4, BF 4, DR 2 → 2 + ⌊8/2⌋ = 6 ; mains nues, DR 2, BF 4 → 6 ; BE retranché', () => {
     const h = heros({ characteristics: { force: 40 } as Combatant['characteristics'] });
-    expect(degatsDEnfoncement(h, hache(), 2, 0)).toBe(6);
-    expect(degatsDEnfoncement(h, undefined, 2, 0)).toBe(6);
-    expect(degatsDEnfoncement(h, { ...hache(), damage: { plusBF: true, flat: 5 } } as Weapon, 2, 4)).toBe(2);
+    expect(degatsDEnfoncement(h, hache(), 2, 0, 99)).toBe(6);
+    expect(degatsDEnfoncement(h, undefined, 2, 0, 99)).toBe(6);
+    expect(degatsDEnfoncement(h, { ...hache(), damage: { plusBF: true, flat: 5 } } as Weapon, 2, 4, 99)).toBe(2);
   });
 
   it('la porte cède quand la somme du Round atteint ses Blessures restantes, et tient sinon', () => {

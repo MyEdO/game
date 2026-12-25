@@ -39,6 +39,7 @@ import {
   testSkillLabel,
   toDate,
   tonDuFait,
+  ventDuDomaine,
   type ContexteDuJet,
   type Designe,
   type DureeDuFait,
@@ -400,6 +401,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
           : t('journal.jalon.poursuite.ouverture', { ...params, camp: t(j.role === 'fleeing' ? 'pursuit.openFleeing' : 'pursuit.openPursuing') });
       }
       return 'enMer' in j ? t(`journal.jalon.poursuite.mer.${j.issue}`) : t(`journal.jalon.poursuite.${j.issue}.${j.role}`);
+    case 'prisme': return t('journal.jalon.prisme.pose', { de: ventDuDomaine(j.de.id, catalogueDuProcessus()) ?? j.de.id, vers: ventDuDomaine(j.vers.id, catalogueDuProcessus()) ?? j.vers.id });
     case 'sequence': return t('journal.jalon.sequence.borne', { tours: j.tours });
     case 'jeuDeTaverne':
       switch (j.moment) {
