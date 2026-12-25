@@ -847,57 +847,57 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Dieux des autres peuples › Déesse-Araignée, déesse des gobelins
 
-**Bénédictions :** =. (ZI 01 l.171)
+**Bénédictions :** =. (ZI 01 l.193)
 
-**Miracles :** =. (ZI 01 l.173)
+**Miracles :** =. (ZI 01 l.195)
 
 #### Dieux des autres peuples › Evawn, déesse gnome
 
-**Domaine :** voyage, commerce et vol. (NADJ 15 l.125)
-
-**Bénédictions :** =. (NADJ 15 l.125)
-
-**Miracles :** =. (NADJ 15 l.125)
-
-**Commandements :** (NADJ 15 l.139)
-
-- Une pièce sur dix appartient à Evawn. (NADJ 15 l.141)
-- Fais un profit chaque jour, par le vol ou par le commerce. (NADJ 15 l.142)
-- Ne te fais jamais prendre à mentir. (NADJ 15 l.143)
-- Ne reste jamais plus d'un mois au même endroit. (NADJ 15 l.144)
-- Vole ce qui est utile aux gnomes et rapporte-le à ton clan. (NADJ 15 l.145)
-
-#### Dieux des autres peuples › Mabyn, déesse gnome
-
-**Domaine :** ombres, vengeance et magie. (NADJ 15 l.126)
+**Domaine :** voyage, commerce et vol. (NADJ 15 l.126)
 
 **Bénédictions :** =. (NADJ 15 l.126)
 
-**Miracles :** = (NADJ 15 l.126)
+**Miracles :** =. (NADJ 15 l.126)
 
-**Commandements :** (NADJ 15 l.151)
+**Commandements :** (NADJ 15 l.140)
 
-- Protège à tout prix les galeries des gnomes. (NADJ 15 l.153)
-- Venge toujours un tort fait à toi, à ton clan ou à ton terrier. (NADJ 15 l.154)
-- Ne révèle jamais à l'extérieur où se trouve ton terrier. (NADJ 15 l.155)
-- Exerce-toi à l'épée au moins une heure par jour. (NADJ 15 l.156)
-- Ne te laisse jamais repérer quand tu veux passer inaperçu. (NADJ 15 l.157)
+- Une pièce sur dix appartient à Evawn. (NADJ 15 l.142)
+- Fais un profit chaque jour, par le vol ou par le commerce. (NADJ 15 l.143)
+- Ne te fais jamais prendre à mentir. (NADJ 15 l.144)
+- Ne reste jamais plus d'un mois au même endroit. (NADJ 15 l.145)
+- Vole ce qui est utile aux gnomes et rapporte-le à ton clan. (NADJ 15 l.146)
 
-#### Dieux des autres peuples › Ringil, dieu gnome
+#### Dieux des autres peuples › Mabyn, déesse gnome
 
-**Domaine :** divertissement, espionnage et tromperie. (NADJ 15 l.127)
+**Domaine :** ombres, vengeance et magie. (NADJ 15 l.127)
 
 **Bénédictions :** =. (NADJ 15 l.127)
 
-**Miracles :** =. (NADJ 15 l.127)
+**Miracles :** = (NADJ 15 l.127)
 
-**Commandements :** (NADJ 15 l.163)
+**Commandements :** (NADJ 15 l.152)
 
-- Ne refuse jamais une demande raisonnable de divertir autrui. (NADJ 15 l.165)
-- Ne partage aucun secret hors de ton clan, de ton culte ou de tes amis. (NADJ 15 l.166)
-- Pas de moment sérieux sans une plaisanterie, une chanson ou un tour. (NADJ 15 l.167)
-- Une farce est la meilleure des vengeances. (NADJ 15 l.168)
-- Apprends un secret utile chaque semaine. (NADJ 15 l.169)
+- Protège à tout prix les galeries des gnomes. (NADJ 15 l.154)
+- Venge toujours un tort fait à toi, à ton clan ou à ton terrier. (NADJ 15 l.155)
+- Ne révèle jamais à l'extérieur où se trouve ton terrier. (NADJ 15 l.156)
+- Exerce-toi à l'épée au moins une heure par jour. (NADJ 15 l.157)
+- Ne te laisse jamais repérer quand tu veux passer inaperçu. (NADJ 15 l.158)
+
+#### Dieux des autres peuples › Ringil, dieu gnome
+
+**Domaine :** divertissement, espionnage et tromperie. (NADJ 15 l.128)
+
+**Bénédictions :** =. (NADJ 15 l.128)
+
+**Miracles :** =. (NADJ 15 l.128)
+
+**Commandements :** (NADJ 15 l.164)
+
+- Ne refuse jamais une demande raisonnable de divertir autrui. (NADJ 15 l.166)
+- Ne partage aucun secret hors de ton clan, de ton culte ou de tes amis. (NADJ 15 l.167)
+- Pas de moment sérieux sans une plaisanterie, une chanson ou un tour. (NADJ 15 l.168)
+- Une farce est la meilleure des vengeances. (NADJ 15 l.169)
+- Apprends un secret utile chaque semaine. (NADJ 15 l.170)
 
 #### Dieux des autres peuples › Prêtres nains, elfes et halflings
 

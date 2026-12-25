@@ -16,7 +16,7 @@ const DIESDORF = lire({
     { id: 'hayek', label: 'Capitaine Hayek', corps: 'La garnison', sansVote: true, penchants: { defense: 2, ordre: 1 } },
   ],
 });
-/** PDT 05 l.122-134, l.140 */
+/** PDT 05 l.125-137, l.143 */
 const POUR_LES_TAXES = [['chancelier', 2], ['champion', 1], ['emmanuelle', 2], ['ar-ulric', 1], ['lois', 3]] as const;
 const INDECIS = [['lafarel', 1], ['katarina', 3], ['zimperlich', 1], ['middenmarshalls', 1], ['sorciers', 1], ['pavarotti', 1]] as const;
 const MIDDENHEIM = lire({
@@ -34,7 +34,7 @@ const BOGENHAFEN = lire({
     { id: 'magistrat', label: 'Heinz Richter', sansVote: true, penchants: { ordre: 2 } },
   ],
 });
-/** MSR 04 l.303 */
+/** MSR 04 l.323 */
 const KEMPERBAD = lire({
   label: 'Conseil des treize',
   sieges: [{ id: 'guildes', label: 'Élus des guildes', poids: 7, pourvu: 'election' }, { id: 'familles', label: 'Élus des familles', poids: 6, pourvu: 'election' }],

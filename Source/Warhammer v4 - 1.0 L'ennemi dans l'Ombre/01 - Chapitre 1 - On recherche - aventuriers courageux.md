@@ -256,8 +256,8 @@ Il est près de 10 heures lorsque la diligence est finalement prête et que les 
 
 Les Personnages prêts à braver les éléments peuvent voyager sur le toit, mais aucun des PNJ n'acceptera de le faire. Chercher à entasser des passagers supplémentaires à l'intérieur rencontrera une forte opposition de la part de Dame Isolde, qui menacera de représailles de la part de ses très importants parents d'Altdorf. Se faire rembourser par les cochers est impossible : l'argent a depuis longtemps été dépensé, et a contribué à leur état actuel.
 
-<span id="page-17-0" data-folio="18"></span>
-## OPTIONS : À LA RECHERCHE D'UN TRICHEUR
+La situation peut se résoudre de plusieurs façons. Un Personnage peut convaincre la dame grâce à un chant, un récital (grâce à un Test de **Divertissement** ou de **Musicien** réussi), ou à l'usage de la Compétence Charme. **Note :** lors des interactions avec Dame Isolde, tous les aventuriers d'Échelon Bronze ou Argent souffrent d'un malus de -10 (voir **WFJDR** page 50). S'ils échouent à la convaincre, tous ceux qui ne pourront prendre place à l'intérieur devront voyager sur le toit.
+## <span id="page-17-0" data-folio="18"></span>OPTIONS : À LA RECHERCHE D'UN TRICHEUR
 
 Les joueurs expérimentés s'attendront à ce que Phillipe Descartes triche, et il ne fait pas de doute que leurs Personnages garderont un œil attentif sur ses cartes. Faites-le jouer honnêtement, et, puisque les aventuriers le surveillent de près, faites surgir une surprise ou deux en arrière-plan.
 
