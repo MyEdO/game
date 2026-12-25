@@ -9,7 +9,7 @@ type Centre = { x: number; z: number };
 type Anneau = Emprise3['anneau'];
 type Courtine = NonNullable<MaisonMarchande['courtines']>[number];
 type Tour = {
-  plan: Emprise3; centre: Centre; riveVers?: string; chenalVers?: string; courtines: readonly Courtine[]; pierre: string;
+  plan: Emprise3; centre: Centre; riveVers?: string; chenalVers?: string; courtines: readonly Courtine[]; pierre: string; parement: MaisonMarchande['parement'];
   niveau: number; sol: number; escalier?: EscalierDuBati;
   bords: { origine: Point; baies: BaieDeRonde[] }[];
   voisines: Set<Tour>;
@@ -21,8 +21,10 @@ export interface TraveeDeRonde {
   emprise: string; centre: Centre; angle: number; sol: number; type: 'arche' | 'chenal' | 'courtine' | 'passage';
   coupes: number[]; gauche: (z: number) => number; droite: (z: number) => number;
   l: number; r: number; courte?: true;
-  /** La pierre des tours, que prend la courtine. */
+  /** La pierre des tours et son parement, que prend la courtine. */
   pierre: string;
+  parement?: MaisonMarchande['parement'];
+  faceDesChamps?: Courtine['faceDesChamps'];
 }
 /** Le tablier entre deux tours : son plancher, et l'axe de chacun de ses parapets. */
 export interface TablierDeRonde { emprise: string; niveau: number; sol: number; contour: Point[]; parapets: Point[][] }
@@ -104,7 +106,7 @@ function bordDuTablier(mur: ReturnType<typeof appui>, axe: ReturnType<typeof rep
   return [...angles, z].map((v) => axe.monde(mur.x(v) + mur.sens * 0.003, v));
 }
 
-function relier(plan: PlanDeRonde, depart: Tour, opposee: Tour, type: TraveeDeRonde['type'], suite: Map<Point, Point>, { coude, sansRonde }: Pick<Courtine, 'coude' | 'sansRonde'>) {
+function relier(plan: PlanDeRonde, depart: Tour, opposee: Tour, type: TraveeDeRonde['type'], suite: Map<Point, Point>, { coude, sansRonde, largeurDuPassageM, faceDesChamps }: Omit<Courtine, 'vers' | 'passageVoute'>) {
   const debut = repere(depart.centre, coude ?? opposee.centre);
   const fin = coude ? repere(coude, opposee.centre) : debut;
   const g = appui(depart.plan.anneau.map(([x, z]) => debut.local(x, z)), 1);
@@ -114,7 +116,7 @@ function relier(plan: PlanDeRonde, depart: Tour, opposee: Tour, type: TraveeDeRo
   const gaucheMax = Math.max(...gauches), droiteMin = Math.min(...droites);
   const l = gaucheMax + 0.85, r = droiteMin - 0.85;
   const { sol } = depart;
-  const commun = { emprise: depart.plan.id, sol, type, coupes, pierre: depart.pierre };
+  const commun = { emprise: depart.plan.id, sol, type, coupes, pierre: depart.pierre, parement: depart.parement, faceDesChamps };
   // Intersection des parallèles à chaque profondeur, du pied de la courtine aux chaperons.
   const pente = Math.tan((fin.angle - debut.angle) / 2);
   const joint = (z: number) => debut.longueur - z * pente;
@@ -130,7 +132,7 @@ function relier(plan: PlanDeRonde, depart: Tour, opposee: Tour, type: TraveeDeRo
     if (type === 'courtine') {
       if (!gauches.every((x, i) => Number.isFinite(droites[i] - x) && droites[i] - x > EPS)) return;
     } else if (r - l < 3) return;
-    const portee = r - l < 3 ? { l: gaucheMax, r: droiteMin, courte: true as const } : { l, r };
+    const portee = largeurDuPassageM && largeurDuPassageM < r - l ? { l: (l + r - largeurDuPassageM) / 2, r: (l + r + largeurDuPassageM) / 2 } : r - l < 3 ? { l: gaucheMax, r: droiteMin, courte: true as const } : { l, r };
     plan.travees.push({ ...commun, centre: debut.centre, angle: debut.angle, gauche: g.x, droite: d.x, ...portee });
   }
   if (sansRonde || !depart.escalier || !opposee.escalier || opposee.niveau !== depart.niveau || Math.abs(opposee.sol - sol) > EPS) return;
@@ -206,7 +208,7 @@ export function tracerRondes({ emprises: siennes = [], ...scene }: Scene, escali
       const [x, y] = p.anneau[p.sens > 0 ? i : (i + 1) % p.anneau.length];
       return { origine: { x, y }, baies: [] };
     });
-    tours.set(e.id, { plan: p, centre: e.repere, ...b.tourDeTreuil, courtines: b.courtines ?? [], pierre: b.pierre,
+    tours.set(e.id, { plan: p, centre: e.repere, ...b.tourDeTreuil, courtines: b.courtines ?? [], pierre: b.pierre, parement: b.parement,
       niveau, sol, escalier, bords, voisines: new Set() });
   }
   const ordre = (a: Tour, b: Tour) => a.plan.id.localeCompare(b.plan.id);
@@ -215,7 +217,7 @@ export function tracerRondes({ emprises: siennes = [], ...scene }: Scene, escali
   const suite = new Map<Point, Point>();
   for (const t of ordonnees) {
     if (leurs.has(t.plan.id)) continue;
-    function joindre(id: string | undefined, type: TraveeDeRonde['type'], courtine: Pick<Courtine, 'coude' | 'sansRonde'> = {}) {
+    function joindre(id: string | undefined, type: TraveeDeRonde['type'], courtine: Partial<Courtine> = {}) {
       const autre = id && tours.get(id);
       if (!autre || autre === t) return;
       const cle = JSON.stringify([t.plan.id, autre.plan.id].sort());

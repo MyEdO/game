@@ -5,10 +5,13 @@ import {
 } from './airNavigation';
 import { cargoOverload, overloadMaxEnc, overloadNominalMaxEnc } from './seaVoyage';
 import { propulsionsDuNavire } from './shipBuild';
+import { critiqueLu } from './shipCritical.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, NAVIGATION_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema } from '../data/schemas/defs/air-navigation';
+import { schema as schemaDesVehicules } from '../data/schemas/defs/vehicles';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { MINUTES_PER_DAY } from './clock';
 
@@ -30,7 +33,11 @@ const AIR = {
   effets: EFFETS,
   louvoyage: { difficulty: 'accessible' as const, source }, decollageEtAtterrissage: { difficulty: 'accessible' as const, source },
   tenirLAir: { difficulty: 'complexe' as const, source }, guet: { difficulty: 'intermediaire' as const, source },
-  altitudeDeCroisiere: 100, tempete: { altitudePerdue: { dice: { n: 2, sides: 10 } }, facteurDeCarburant: 2, source, maison: 'test' },
+  altitudeDeCroisiere: 100, tempete: { altitudePerdue: { dice: { n: 2, sides: 10 } }, facteurDeCarburant: 2, source, maison: 'test' }, brecheHorsBataille: { rounds: 10, source, maison: 'test' },
+  carburantAuCombat: { encParRound: 2, source, maison: 'Valeur du témoin' },
+  canonAVapeur: { tirs: 3, source, maison: 'Valeur du témoin' },
+  pointeDeVitesse: { drDEchec: 4, source, maison: 'Pointe du témoin' },
+  ecrasement: { altitudeAuPlus: 30, difficulty: 'accessible' as const, chute: 9, branches: { dice: { n: 1, sides: 6 } }, sousLEpave: { dice: { n: 1, sides: 4 } }, source, maison: 'Écrasement du témoin' },
   surcharge: { pctPlafond: 150, seuilInclus: true, paliers: [1, 2, 3, 4, 5].map(palier), source },
   rate: { heuresParDR: 1, heuresAuMoins: 1, degatsDeCoque: { dice: de }, source, maison: 'Raté du témoin' },
   heuresParPilote: { heures: 12, maison: 'Quart du témoin' },
@@ -48,11 +55,11 @@ const MEMBRANES = 'membranes-de-fixture' as Id<'propulsion'>;
 const FORGE = { id: 'metier', spec: 'forge-de-fixture' };
 
 const aeronef = (id: string) => ({
-  id, type: 'vehicles' as const, label: id, source, voies: [{ voie: { id: CIEL } }],
+  id, type: 'vehicles' as const, label: id, source, voies: [{ voie: { id: CIEL } }], plafond: 800,
   hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' as const },
 });
 const propulsion = (id: string) => ({
-  id, type: 'propulsions' as const, label: id, source, competence: VOILE_D_AERONEF, vent: 'voiles' as const, colonne: 'avirons' as const, localisations: [],
+  id, type: 'propulsions' as const, label: id, source, competence: VOILE_D_AERONEF, vent: 'voiles' as const, localisations: [],
 });
 
 const cat = catalogueDeTest({
@@ -69,7 +76,7 @@ const cat = catalogueDeTest({
   'propulsions.json': [...NAVIGATION_DE_TEST['propulsions.json'], propulsion(CHAUFFERIE), propulsion(MEMBRANES)],
   'voies-de-deplacement.json': [
     ...NAVIGATION_DE_TEST['voies-de-deplacement.json'],
-    { id: CIEL, type: 'voies-de-deplacement', label: 'Ciel', source, procedure: 'air', decor: { relief: [], avant: [] } },
+    { id: CIEL, type: 'voies-de-deplacement', label: 'Ciel', source, procedure: 'air', metresParPoint: 1, decor: { relief: [], avant: [] } },
   ],
   'vehicles.json': [
     {
@@ -98,11 +105,17 @@ const cat = catalogueDeTest({
     ] },
     windTickThreshold: 1, windTicksPerDay: 4,
     driftPctOfSpeed: 25, driftNavPenalty: -10, navBaseDifficulty: 'intermediaire', tackDifficulty: 'accessible',
-    savoirVoiesFluvialesDR: 1, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, failCritLocation: { id: 'greement' }, source },
+    savoirVoiesFluvialesDR: 1, surcharge: { pctPlafond: 150, seuilInclus: true, paliers: [], source }, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, failCritLocation: { id: 'greement' }, source },
     horsDeControle: { navPenalty: -20, source }, echouage: { hullDamage: 12, source },
     permanentRepairCarpenterPenalty: 0, permanentRepairGoldPerDamage: 1, permanentRepairWounds: fleuve, permanentRepairHours: fleuve,
     temporaryRepair: { woundsPerRepair: fleuve, enduranceDifficulty: 'accessible', failDamage: fleuve, source, maison: 'Durée du témoin' },
   },
+});
+
+it('un véhicule d’une voie des airs sans altitude maximum est refusé au parse (EER 014 l.45)', () => {
+  const planeur = { ...aeronef(PLANEUR), ship: { crew: 1, manoeuvre: 0, lengthM: 5, capacity: 20, traits: [] }, propulsions: [{ propulsion: { id: MEMBRANES }, m: 9, crew: 1 }] };
+  const refus = (fiche: object) => (parserSousCatalogue(schemaDesVehicules, [fiche], cat).error?.issues ?? []).map((i) => i.path);
+  expect([refus(planeur), refus({ ...planeur, plafond: undefined })]).toEqual([[], [[0, 'plafond']]]);
 });
 
 describe('le tableau des vents en vol (EER 014 l.17-23)', () => {
@@ -185,11 +198,19 @@ describe('la surcharge d’un aéronef (EER 014 l.37)', () => {
 
 describe('le pilote', () => {
   const pilote = (...skills: { id: string; spec: string }[]) => combattantDeTest({ skills: skills.map((s) => ({ ...s, characteristic: 'agilite' as const, advances: 10 })) });
-  const drs = (c: ReturnType<typeof pilote>, vehicule: string, enc = 0) => lignesDeDRDuPilote(c, vehicule, cargoOverload(enc, 100, 'air', cat), cat).map((l) => l.dr);
+  const drs = (c: ReturnType<typeof pilote>, vehicule: string, enc = 0) => lignesDeDRDuPilote(c, { creatureId: vehicule }, 'voile', cargoOverload(enc, 100, 'air', cat), cat).map((l) => l.dr);
 
   it('perd le DR du Savoir que sa fiche de véhicule exige, et celui de la surcharge', () => {
     expect([drs(pilote(VOILE_D_AERONEF), ZEPPELIN), drs(pilote(VOILE_D_AERONEF, FORGE), ZEPPELIN), drs(pilote(VOILE_D_AERONEF), PLANEUR)]).toEqual([[-2], [], []]);
     expect([drs(pilote(VOILE_D_AERONEF), ZEPPELIN, 125), drs(pilote(VOILE_D_AERONEF, FORGE), ZEPPELIN, 125)]).toEqual([[-2, -2], [-2]]);
+  });
+
+  it('perd le DR de chaque Critique du moteur à son Test de Voile, une ligne chacun à sa fiche, et de lui seul (EER 014 l.99)', () => {
+    const livre = catalogueDuProcessus();
+    const moteur = critiqueLu('dirigeable', 'moteur', null).critique.rangee.id;
+    const lignes = (critEntriesSuffered: string[], competence: string) =>
+      lignesDeDRDuPilote(pilote(VOILE_D_AERONEF, { id: 'savoir', spec: 'ingenierie' }), { creatureId: 'dirigeable-moyen', critEntriesSuffered }, competence, cargoOverload(0, 120, 'air', livre), livre).map((l) => [l.dr, l.ref?.id]);
+    expect([lignes([], 'voile'), lignes([moteur], 'voile'), lignes([moteur, moteur], 'voile'), lignes([moteur], 'ramer')]).toEqual([[], [[-1, moteur]], [[-1, moteur], [-1, moteur]], []]);
   });
 
   it('raté, il perd une heure par DR d’échec, une au moins, et la coque souffre à l’Échec stupéfiant (DPG 29 l.21)', () => {

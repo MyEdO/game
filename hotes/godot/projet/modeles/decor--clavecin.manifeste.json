@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "clavecin"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "ivoire",
+      "palette": "corps",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "papier",
+      "palette": "vet2",
+      "matiere": "prop--papier"
+    },
+    {
+      "nom": "velours",
+      "palette": "accent",
+      "matiere": "prop--velours"
+    }
+  ],
+  "glb": {
+    "sha256": "86cbbf4c478c43d3d1cd6616be85fdd8582225efda182b3e8b8d8b51a7840b33",
+    "octets": 89384
+  }
+}

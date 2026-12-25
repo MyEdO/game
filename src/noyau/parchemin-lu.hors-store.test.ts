@@ -1,5 +1,5 @@
 /** Le parchemin de sort lu en jeu : son Test, sa destruction, ses Expositions, la Résistance à la Magie d’une Zone. ADE II 04 l.418-424 ; CRB 115 l.174 ; CRB 070 l.16 ; VDM 12 l.61-69 ;
- *  LDB 09 l.312 ; LDB 10 l.650 ; MyEdO/game#741 */
+ *  LDB 09 l.312 ; LDB 10 l.651 ; MyEdO/game#741 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -136,7 +136,7 @@ describe('la langue du parchemin (ADE II 04 l.420 ; VDM 12 l.63-65)', () => {
     const { fenetre } = lire(h, enReikspiel, 98);
     expect(fenetre.ligne).toMatchObject({ difficulty: 'difficile', base: h.characteristics.intelligence });
   });
-  it('refuse qui n’en parle pas la langue, et qui ne lit pas (LDB 10 l.650)', () => {
+  it('refuse qui n’en parle pas la langue, et qui ne lit pas (LDB 10 l.651)', () => {
     const p = parchemin(SORT);
     const offre = (h: Combatant) => { banc.setState({ party: [h] }); return gestesDeLObjet(banc.getState(), h.id, p.uid)!.lire!; };
     expect(offre(lecteur(p, { magick: 0 }))).toMatchObject({ refus: { motif: 'nonTentable' }, choix: [] });

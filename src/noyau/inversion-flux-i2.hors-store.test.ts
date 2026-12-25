@@ -1,6 +1,6 @@
 /**
  * Inversion de Test (LDB 12 l.42) sur les flux du lot I2 : chaque source ne s'offre que sur les Tests que
- * son passage vise. Studieux LDB 11 l.55, Lecture rapide LDB 10 l.634, Sociable LDB 11 l.25, Entraînement
+ * son passage vise. Studieux LDB 11 l.55, Lecture rapide LDB 10 l.635, Sociable LDB 11 l.25, Entraînement
  * au Combat LDB 23 l.209, À sang-froid LDB 85 l.13, Mécénat ACE 12 l.60-62.
  */
 import { elanFixe } from '../engine/elan.testkit';

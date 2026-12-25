@@ -30,7 +30,7 @@ const talent = (id: string, label: string, castingKind: CastingKind, specsSource
 });
 
 const culte = (id: string, label: string, { blessings = [], miracles = [], chaosSpells }: Partial<Dieu>): Dieu =>
-  ({ id, type: 'gods', label, blessings, miracles, chaosSpells });
+  ({ id, type: 'gods', label, blessings, miracles, chaosSpells, associatedSkills: ['priere'] });
 
 const SHALLYA = culte('shallya', 'Shallya de test', {
   blessings: [

@@ -2,7 +2,7 @@
  * Les fenêtres du bâti, au repère d'un côté, la rue en +z : `windowAt` de `joinery` du POC d'Ubersreik (`joinery.js`), son
  * plein cintre, et ce qu'un modèle (`MODELES_DE_FENETRE`, `data/schemas/grammaire/bati.ts`) bâtit autour. MyEdO/game#7652
  */
-import type { ModeleDeFenetre, VoletsDeFenetre } from '../../../data/schemas/grammaire/bati';
+import type { ModeleDeFenetre, ModeleDeVitrail, VoletsDeFenetre } from '../../../data/schemas/grammaire/bati';
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { poseDesBardeaux } from './garnitures';
 import { menuiserieDeVantail } from './modelesDePorte';
@@ -147,6 +147,31 @@ export function poseDesFenetres(atelier: AtelierDeBati) {
     appuiEtVolets(x, y, z, w, h, paint, seed, modele === 'breteche' ? undefined : volets);
   }
 
+  /** Un vitrail de centre (`x`, `y`) dans son cadre de pierre : une seule vitre, dont le dessin se lit dans ses UV, en largeurs de baie, sous zéro pour une rose. */
+  function vitrail(modele: ModeleDeVitrail, x: number, y: number, z: number, w: number, h: number) {
+    const r = w / 2, bas = y - h / 2, rose = modele === 'rose', fleche = Math.min(h - 0.1, w * 0.95), naissance = bas + h - fleche;
+    // L'arc brisé : deux arcs de rayon `R` centrés à la naissance.
+    const R = (r * r + fleche * fleche) / (2 * r), ouverture = Math.asin(fleche / R), N = 5;
+    const tour: [number, number][] = rose ? Array.from({ length: 16 }, (_, i) => [x + r * cos((i * PI) / 8), y + (h / 2) * sin((i * PI) / 8)])
+      : [[x - r, bas], [x + r, bas], ...Array.from({ length: 2 * N + 1 }, (_, i): [number, number] => {
+        const k = i <= N ? i : 2 * N - i, s = i <= N ? 1 : -1, t = (ouverture * k) / N;
+        return [x + s * (r - R + R * cos(t)), naissance + R * sin(t)];
+      })];
+    face('vitrail', 0xffffff, tour.map(([u, v]) => [u, v, z + 0.05]), 1, 1, 0, 0, tour.map(([u, v]) => [(u - x) / w, rose ? (v - y) / h - 1 : (v - bas) / w]), 'exacts');
+    const dehors = tour.map(([u, v], i): [number, number] => {
+      const [a, b] = [tour[(i + tour.length - 1) % tour.length], tour[(i + 1) % tour.length]], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      return [u + (0.14 * (b[1] - a[1])) / l, v - (0.14 * (b[0] - a[0])) / l];
+    });
+    const pierre = [PALE, patine(PALE, 0.9)];
+    tour.forEach(([u, v], i) => {
+      const j = (i + 1) % tour.length, [U, V] = tour[j], [a, b] = dehors[i], [A, B] = dehors[j];
+      face('ashlar', pierre[i % 2], [[a, b, z + 0.13], [A, B, z + 0.13], [U, V, z + 0.13], [u, v, z + 0.13]], 0.3, 0.14);
+      face('ashlar', patine(PALE, 0.7), [[u, v, z + 0.13], [U, V, z + 0.13], [U, V, z], [u, v, z]], 0.3, 0.13);
+      face('ashlar', patine(PALE, 0.8), [[A, B, z + 0.13], [a, b, z + 0.13], [a, b, z], [A, B, z]], 0.3, 0.13);
+    });
+    if (!rose) box(x, bas - 0.12, z + 0.1, w + 0.3, 0.13, 0.22, 'ashlar', PALE);
+  }
+
   /** L'appui d'une fenêtre et ses `volets` : clos, ils se rabattent sur la baie, jusqu'à l'arc de rayon `cintre` qui la couvre. */
   function appuiEtVolets(x: number, y: number, z: number, w: number, h: number, paint: number, seed: number, volets?: VoletsDeFenetre, cintre = 0) {
     const t = w / 2, l = h / 2, clos = volets === 'clos';
@@ -178,5 +203,5 @@ export function poseDesFenetres(atelier: AtelierDeBati) {
     }
   }
 
-  return { windowAt, fenetreCintree, vitreCintree };
+  return { windowAt, fenetreCintree, vitreCintree, vitrail };
 }

@@ -477,6 +477,14 @@ describe('AXE — un cylindre dit son axe, et un cylindre couché ne passe pas s
       .toEqual([expect.stringMatching(/^x: primitive cylinder « fer-noirci » — descend à -0\.04\d* m, sous le sol de sa case$/)]);
   });
 
+  it('un décor qui dit sa profondeur plonge jusque-là, et pas plus bas', () => {
+    const pieu = (longueurM: number) => propFixture({
+      profondeurM: 4, volume: { capIdentite: 'S', primitives: [{ kind: 'cylinder', center: { xM: 0, yM: 0, hM: 1 - longueurM / 2 }, axis: 'h', radiusM: 0.3, longueurM, sides: 8, material: 'bois-chene' }] },
+    });
+    expect(validatePropCatalog([pieu(5)], MPT)).toEqual([]);
+    expect(validatePropCatalog([pieu(6)], MPT)).toEqual(['x: primitive cylinder « bois-chene » — descend à -5 m, plus bas que la profondeur dite']);
+  });
+
   it('une primitive SOUS LE SOL garde une géométrie : l’empreinte et l’abord restent contrôlés', () => {
     const enfouie = propFixture({
       volume: { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.2 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'bois-chene' }] },
@@ -492,14 +500,14 @@ describe('AXE — un cylindre dit son axe, et un cylindre couché ne passe pas s
 describe('materials.json, domaine `prop` — les matières du décor', () => {
   it('porte les matières du décor, en couleur hexadécimale et sans émission', () => {
     expect(matieresDe('prop').map((m) => m.id)).toEqual([
-      'bois-chene', 'pierre-atre', 'fer-noirci', 'braises', 'prop-ardoise', 'toile-rouge', 'laiton-dore',
-      'albatre', 'feuillage', 'bois-mort', 'os', 'sang-repandu', 'eau-dormante', 'paille', 'toile-ecrue', 'toile-de-jute', 'toile-orange', 'toile-bleu-vert',
+      'bois-chene', 'noyer', 'bois-blond', 'pierre-atre', 'fer-noirci', 'braises', 'prop-ardoise', 'toile-rouge', 'laiton-dore',
+      'albatre', 'gres-blond', 'feuillage', 'bois-mort', 'os', 'sang-repandu', 'eau-dormante', 'paille', 'toile-ecrue', 'toile-de-jute', 'toile-orange', 'toile-bleu-vert', 'toile-bleue', 'toile-ecarlate',
       'toile-chaos', 'pierre-chaos', 'rune-chaos', 'ombre', 'terre-battue', 'roseau', 'soie', 'ecaille',
       'chapeau-rouge', 'drap-terne', 'peau-morte', 'corde', 'cuir-tanne',
-      'laine', 'fourrure', 'acier-battu', 'mailles', 'verre', 'verre-opaque', 'verre-bouteille-vert', 'verre-bouteille-ambre', 'papier', 'cire', 'cire-a-cacheter', 'encre-noire', 'brique', 'croute', 'terre-cuite',
+      'laine', 'fourrure', 'acier-battu', 'argenterie', 'mailles', 'verre', 'verre-opaque', 'verre-bouteille-vert', 'verre-bouteille-ambre', 'papier', 'cire', 'cire-a-cacheter', 'encre-noire', 'brique', 'croute', 'terre-cuite',
       'chitine', 'petale', 'toile-peinte', 'crin', 'corne', 'chevelure', 'chair-champignon', 'massette',
       'ecorce', 'ecorce-hetre', 'ecorce-pin',
-      'cuivre', 'bronze-patine', 'or-fin', 'plume', 'osier', 'emaille', 'velours', 'fer-rouille', 'cuir-use',
+      'cuivre', 'bronze-antique', 'bronze-poli', 'bronze-patine', 'or-fin', 'plume', 'osier', 'emaille', 'velours', 'fer-rouille', 'cuir-use',
     ]);
     for (const m of matieresDe('prop')) {
       expect(m.color, m.id).toMatch(/^#[0-9a-f]{6}$/);

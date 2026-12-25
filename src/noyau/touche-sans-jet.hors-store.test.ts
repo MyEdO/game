@@ -1,7 +1,7 @@
 /**
  * Une touche sans jet propre est une attaque : elle compte ses Blessures critiques comme telle, sa victime peut les dévier,
  * et son auteur est crédité. LDB 13 l.161 ; LDB 18 l.17, l.46 ; LDB 63 l.30 ; LDB 62 l.254 ; LDB 14 l.30, l.34, l.163 ;
- * AA 07 l.25, l.36, l.42 ; AA 08 l.91-93 ; MDG 12 l.349-352, l.470 ; CRB 038 l.9 ; CRB 086 l.212
+ * AA 07 l.25, l.36, l.42 ; AA 08 l.91-93 ; MDG 12 l.351-354, l.472 ; CRB 038 l.9 ; CRB 086 l.212
  */
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -30,6 +30,7 @@ import { journaliser } from './combatLog';
 import { applyOups, firedWeapon, jouerLesTirsDeBordee, previewAttack } from './combatFlow';
 import { choiceStep } from './rollSeam';
 import { fireTriggers } from './triggeredEffects';
+import { PASSE } from './laissezPasser.testkit';
 
 const BE = 3;
 const ARC = { label: 'Arc', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities: [], uid: 'arc' } as unknown as Weapon;
@@ -52,7 +53,7 @@ const dites = (b: Banc): number => b.getState().battle!.log.filter((l) => l.entr
 const drainer = (b: Banc, voie: 'devier' | 'subir' = 'subir') => draineCascade(b.getState, 60, () => 1, (e) => (e.options?.some((o) => o.key === voie) ? voie : undefined));
 
 const aire = (qualite: 'a-explosion' | 'tir-de-zone') => (b: Banc) =>
-  resolveWeaponArea(b.getState, b.setState, {
+  resolveWeaponArea(b.getState, b.setState, { passe: PASSE,
     attacker: relu(b, 'auteur'), primaryTarget: relu(b, 'cible'), weapon: { ...ARC, qualities: [{ id: qualite, value: 4 }] } as Weapon,
     damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10,
   }, () => () => [relu(b, 'v')]).lines;
@@ -130,7 +131,7 @@ describe('la victime tenue peut dévier (LDB 63 l.30)', () => {
     w!.wounds.current = 5;
     const etat = { trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'assourdi' }, value: 1 }] } } };
     const b = monter(cat, [aPlat({ id: 'auteur', pos: { x: 0, y: 5 } }), aPlat({ id: 'cible', pos: { x: 10, y: 5 } }), v!, w!]);
-    resolveWeaponArea(b.getState, b.setState, {
+    resolveWeaponArea(b.getState, b.setState, { passe: PASSE,
       attacker: relu(b, 'auteur'), primaryTarget: relu(b, 'cible'), weapon: { ...ARC, qualities: [{ id: 'a-explosion', value: 4 }], onHitEffects: [etat] } as unknown as Weapon,
       damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10,
     }, () => () => [relu(b, 'v'), relu(b, 'w')]);
@@ -170,7 +171,7 @@ describe('le figurant et l’auteur', () => {
     expect(critiques(relu(b, 'v'))).toBe(1);
   });
 
-  it.each([['subir', 1], ['devier', 0]] as const)('sans auteur (chaudière, MDG 12 l.349-352) : %s → %i Critique', (voie, attendu) => {
+  it.each([['subir', 1], ['devier', 0]] as const)('sans auteur (chaudière, MDG 12 l.351-354) : %s → %i Critique', (voie, attendu) => {
     const cat = catalogueDuBanc();
     const v = aPlat({ id: 'v', wounds: blessuresDeBase(40, 2), items: [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest, undefined, undefined, cat)!, equipped: true }] });
     recomputeLoadout(v, cat);
@@ -182,7 +183,7 @@ describe('le figurant et l’auteur', () => {
   });
 });
 
-describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l.91, l.95 ; MDG 12 l.470)', () => {
+describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l.91, l.95 ; MDG 12 l.472)', () => {
   const TROMBLON = { ...ARC, label: 'Tromblon', uid: 'tromblon', qualities: [{ id: 'tir-de-zone', value: 3 }] } as Weapon;
   const face = (x: number, regles: Parameters<typeof catalogueDuBanc>[0] = {}): Banc => {
     const tireur = aPlat({ id: 'auteur', label: 'auteur', pos: { x: 5, y: 5 }, weapons: [TROMBLON] });
@@ -201,7 +202,7 @@ describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l
   it.each([['cœur 4e', {}, 10, 0], ['cœur 4e', {}, 7, 1], ['Aux Armes', { 'combat-aa-blessures': 'aa' }, 8, 1], ['Aux Armes', { 'combat-aa-blessures': 'aa' }, 7, 1]] as const)('%s : le coup complet compte un seul Critique et une seule perte', (_n, regles, pb, attendu) => {
     const b = face(6, regles);
     relu(b, 'v').wounds.current = pb;
-    jouerLesTirsDeBordee(b.getState, b.setState, { targetId: 'v', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon: TROMBLON, jet: JET }] });
+    jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'v', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon: TROMBLON, jet: JET }] });
     drainer(b);
     expect(critiques(relu(b, 'v'))).toBe(attendu);
     const coup = b.getState().battle!.log.map((l) => l.entree).find((e) => e.sorte === 'coup');
@@ -217,7 +218,7 @@ describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l
       aPlat({ id: 'w', kind: 'ennemi', important: true, pos: { x, y: 6 } }),
     ]);
     const avant = ['v', 'w'].map((id) => relu(b, id).wounds.current);
-    jouerLesTirsDeBordee(b.getState, b.setState, { targetId: 'v', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon, jet: JET }] });
+    jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'v', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon, jet: JET }] });
     drainer(b);
     return { b, perdues: ['v', 'w'].map((id, i) => avant[i]! - relu(b, id).wounds.current) };
   };
@@ -243,7 +244,7 @@ describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l
 describe('la touche secondaire fait perdre au moins une Blessure, comme la primaire (LDB 13 l.159)', () => {
   const perte = (victime: Parameters<typeof combattantDeTest>[0], weapon: Weapon): number => {
     const b = monter(catalogueDuBanc(), [aPlat({ id: 'auteur', pos: { x: 0, y: 5 } }), aPlat({ id: 'cible', pos: { x: 10, y: 5 } }), aPlat({ id: 'v', pos: { x: 11, y: 5 }, ...victime })]);
-    resolveWeaponArea(b.getState, b.setState, { attacker: relu(b, 'auteur'), primaryTarget: relu(b, 'cible'), weapon, damage: 1, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10 }, () => () => [relu(b, 'v')]);
+    resolveWeaponArea(b.getState, b.setState, { passe: PASSE, attacker: relu(b, 'auteur'), primaryTarget: relu(b, 'cible'), weapon, damage: 1, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10 }, () => () => [relu(b, 'v')]);
     return 40 - relu(b, 'v').wounds.current;
   };
   const BOMBE = { ...ARC, qualities: [{ id: 'a-explosion', value: 4 }] } as Weapon;

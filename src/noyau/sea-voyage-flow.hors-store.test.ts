@@ -658,7 +658,7 @@ describe('Test d’équipage par CASCADE — seuil de succès injecté par le fl
     expect(manqueDeBras(progressionAvec('loup-imperial', 25))).toEqual({ dr: 0, plafond: undefined }); // 28/30 : 6,7 %
   });
 
-  it('le minimum est le (É) de la propulsion du jour : 5 bras tiennent les voiles d’un langskip, pas ses avirons (MDG 12 l.41)', () => {
+  it('le minimum est le (É) de la propulsion du jour : 5 bras tiennent les voiles d’un langskip, pas ses avirons (MDG 12 l.43)', () => {
     expect(manqueDeBras(progressionAvec('langskip', 2))).toEqual({ dr: 0, plafond: undefined }); // voile (É) 4
     const plan = get().travelPlan!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, modeToday: 'avirons' } } });
@@ -963,7 +963,7 @@ describe('Infestation de rats géants — Extermination des nuisibles Complexe (
     const infestation = infestationDeLaDonnee();
     freshState();
     const vessel0 = get().vessel!;
-    const contenance = entreeDe('vehicles', vessel0.vehicleId, get().catalogue)!.ship!.capacity; // MDG 12 l.70-75
+    const contenance = entreeDe('vehicles', vessel0.vehicleId, get().catalogue)!.ship!.capacity; // MDG 12 l.72-77
     const seen = new Set<number>();
     for (let seed = 1; seed <= 60; seed++) {
       freshState();
@@ -1828,6 +1828,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] } } as never); // lancerLaScene remet le vessel de campagne — repose-le
   }
 
+  /** Deux coques séparées de `ecartEnCases` cases de bord à bord, la première en x = 1. */
   function abordageAvecCoques(ecartEnCases: number, metresPerTile = 1, alliees: AuthoredEnemy[] = [
     { vehicule: { id: 'cogue' }, side: 'allie', navireDeCampagne: true, pos: { x: 1, y: 5 } },
   ]) {
@@ -1835,9 +1836,11 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     scene.metresPerTile = metresPerTile;
     return avecRencontres(scene, [{
       id: 'enc-abordage',
-      enemies: [...alliees, { vehicule: { id: 'cogue' }, pos: { x: 1 + ecartEnCases, y: 5 } }],
+      enemies: [...alliees, { vehicule: { id: 'cogue' }, pos: { x: 1 + (COTE_DE_LA_COGUE - 1) + ecartEnCases, y: 5 } }],
     }]);
   }
+
+  const COTE_DE_LA_COGUE = 3;
 
   function jourDAbordageAvecVisibilite(visibilite: NonNullable<MeteoImposee['visibilite']>['id'], scene = abordageScene()) {
     freshAmbush(abordageMap, scene);
@@ -1923,11 +1926,11 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       ],
     });
     const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [hostile, repli, { ...designee, ship, propulsions, hull: undefined }] });
-    const scene = avecRencontres({ ...emptyScene('ls-abordage', 17, 10), metresPerTile: 1 }, [{
+    const scene = avecRencontres({ ...emptyScene('ls-abordage', 19, 10), metresPerTile: 1 }, [{
       id: 'enc-abordage', enemies: [
         { vehicule: { id: repli.id }, side: 'allie', pos: { x: 3, y: 5 } },
         { vehicule: { id: designee.id }, side: 'allie', navireDeCampagne: true, pos: { x: 2, y: 5 } },
-        { vehicule: { id: hostile.id }, pos: { x: 13, y: 5 } },
+        { vehicule: { id: hostile.id }, pos: { x: 15, y: 5 } },
       ],
     }]);
     for (const catalogue of [catA, catB, catA]) {
@@ -3188,7 +3191,7 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
   it('« livrer » : UN fait d’équipage, sans jet de Moral ; le déplaisir de Manann joue au seul recalcul qui suit, une fois pour deux tributs (MDG 14 l.143, l.170)', () => {
     const tribut = livrerUnMarin();
     const coque = navireVise(get())!.coque;
-    expect(tribut).toEqual([{ genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'tribut', valeur: -1, effectif: get().party.length + 14, nominal: 15 }]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-35)
+    expect(tribut).toEqual([{ genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'tribut', valeur: -1, effectif: get().party.length + 14, nominal: 15 }]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-37)
     expect(moralDe(get().vessel)).toEqual(moralDe({ jauges: moralDeTest({ notes: ['deplaisir-de-manann'] }) }));
     livrerUnMarin();
     expect(moralDe(get().vessel).notes, 'deux tributs la même semaine').toEqual(['deplaisir-de-manann']);
@@ -4209,7 +4212,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     expect(sourceDeLEtat(coque, 'empetre-navire')).toBe('debris-marins');
     expect(get().travelPlan!.sea!.degagement).toBe(0);
   });
-  // MDG 13 l.485-491 ; MDG 12 l.122-129 ; #5338
+  // MDG 13 l.485-491 ; MDG 12 l.124-131 ; #5338
   it.each([
     { longueur: 40, taille: 'grande', manDR: -1 },
     { longueur: 60, taille: 'enorme', manDR: 0 },
@@ -4313,7 +4316,7 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     expect(get().pendingCascade?.participants.map((st) => st.kind), 'aucun jour de voyage, aucun repère à prendre (MDG 13 l.311)').not.toContain('equipage-orientation');
   });
 
-  it('ÉCHOUÉ, cargaison de 18 Enc et 3 héros Moyens en surnombre (18 Enc) : le Test de Force de dégagement reste Intermédiaire et porte −36 sur la cible (MDG 13 l.473 ; MDG 12 l.21-33)', () => {
+  it('ÉCHOUÉ, cargaison de 18 Enc et 3 héros Moyens en surnombre (18 Enc) : le Test de Force de dégagement reste Intermédiaire et porte −36 sur la cible (MDG 13 l.473 ; MDG 12 l.21-35)', () => {
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-6', cargoId: 'vin', enc: 18, basePriceGold: 0 }] } });
     const plan = planWithSea();
     set({ travelPlan: { ...plan, orders: { cadence: 'jourParJour' } } });
@@ -4499,11 +4502,11 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     const st = out?.insert?.find((s) => s.kind === 'mer-survitesse');
     expect(st).toBeTruthy();
     expect(st!.meta?.overspeedDamage).toBe(row.damage);
-    expect(st!.worldOwner, 'MDG 12 l.58 : le navire teste, le MONDE tient le dé').toBe(true);
+    expect(st!.worldOwner, 'MDG 12 l.60 : le navire teste, le MONDE tient le dé').toBe(true);
     expect(st!.actorId).toBeUndefined();
   });
 
-  it('le Test se lance sur l’Endurance du NAVIRE ± la Difficulté, tenu par le MONDE (MDG 13 l.125, MDG 12 l.58)', () => {
+  it('le Test se lance sur l’Endurance du NAVIRE ± la Difficulté, tenu par le MONDE (MDG 13 l.125, MDG 12 l.60)', () => {
     planWithSea(5);
     const st = apply('equipage-progression', 2, true)?.insert?.find((s) => s.kind === 'mer-survitesse');
     const hullE = effectiveChar(get().travelPlan!.vehicle!, 'endurance');
@@ -4583,7 +4586,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     expect(st!.meta?.overspeedDamage).toBe(overspeedRow(4, 11, get().catalogue)!.damage);
   });
 
-  it('navire à VAPEUR (Cogue + propulsion à vapeur), sans `modeToday` → référent M 4, pas la voile (MDG 12 l.311)', () => {
+  it('navire à VAPEUR (Cogue + propulsion à vapeur), sans `modeToday` → référent M 4, pas la voile (MDG 12 l.313)', () => {
     set({ vessel: { ...get().vessel!, vehicleId: 'cogue', upgrades: [{ id: 'propulsion-a-vapeur' }] } });
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     const sea = { ...plan.sea!, modeToday: undefined, milesToday: 1, effMToday: 10 }; // M 4 → M+6 (sail.m 5 → M+5)
@@ -4955,7 +4958,7 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
     expect(nav!.clamped, 'l’écrêtage est MESURÉ à la construction').toBeTruthy();
   });
 
-  it('« Survitesse » sous ÉTAT du groupe : la cible reste l’Endurance du navire ± la Difficulté (MDG 12 l.58)', () => {
+  it('« Survitesse » sous ÉTAT du groupe : la cible reste l’Endurance du navire ± la Difficulté (MDG 12 l.60)', () => {
     seaDay({ forcePace: 1, milesToday: 50, effMToday: 12 });
     set({ party: get().party.map((h) => ({ ...h, conditions: [{ id: 'empoisonne', value: 1 }] })) } as never);
     const porteur = get().party[0]!;
@@ -5091,7 +5094,7 @@ describe('Test d’équipage — la chanson de marin est NOMMÉE sur la rangée 
 /**
  * #1341 (2ᵉ site, trouvé par la passe V8c₃) — la SPÉCIALISATION d'un Test se demande par son ID.
  *
- * `engineerOf` (`seaVoyageFlow.ts`, PANNE DE VAPEUR, MDG 12 l.326) demandait le meilleur de `apt` en `'metier',
+ * `engineerOf` (`seaVoyageFlow.ts`, PANNE DE VAPEUR, MDG 12 l.328) demandait le meilleur de `apt` en `'metier',
  * …, 'Ingénieur')` : le LIBELLÉ, là où `skills.json` stocke la spec `ingenieur` et où `testValue`
  * compare STRICTEMENT (`s.spec === spec`). Conséquence MESURÉE avant le correctif : la valeur retombait
  * sur la valeur SANS compétence (33 au lieu de 58 sur la fixture de ce fichier), et l'élection
@@ -5247,7 +5250,7 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
     expect(get().vessel!.fouling).toBeUndefined();
   });
 
-  it('le Test est une ÉTAPE de la journée, tenue par le MONDE, sur l’Endurance du NAVIRE (MDG 12 l.58)', () => {
+  it('le Test est une ÉTAPE de la journée, tenue par le MONDE, sur l’Endurance du NAVIRE (MDG 12 l.60)', () => {
     jourDeMer();
     const st = jusquAuxSalissures(5);
     expect(st, 'le Test de la semaine passe par la porte des jets').toBeTruthy();

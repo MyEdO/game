@@ -12,6 +12,7 @@ import { MAIN_RENDUE } from './combatEffects';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -38,7 +39,7 @@ describe('Conséquences d’attaque en révélation (store)', () => {
       hit: true, attackerRoll: 33, netSL: 2, critical: true, advantageTo: 'attaquant',
       defenderDefeated: false, woundsLost: 3, location: 'corps', critLocation: 'corps', issue: TOUCHE_DE_TEST,
     } as AttackResult;
-    applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], res);
+    applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], res, { suite: { passe: PASSE } });
     // La Blessure critique se tire d'abord (étape unique, #1426) — aucun siège ne tenant l'ennemi, le
     // socle l'a résolue d'office : on la franchit, et la RÉVÉLATION riche s'appende derrière.
     avanceEtapeCascade(banc.getState);
@@ -112,7 +113,7 @@ describe('Conséquences d’attaque en révélation (store)', () => {
 
     // (1) Le Critique sur le héros armé SUSPEND, en posant une ÉTAPE DE CHOIX (Critique pré-tiré + options).
     banc.setState({ pendingCascade: null });
-    const suspended = applyAttackResult(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], res);
+    const suspended = applyAttackResult(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], res, { suite: { passe: PASSE } });
     expect(suspended).toBe(MAIN_RENDUE);
     const devId = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'deviation')!.id;
     banc.getState().jetLancer('cascadeTirage', devId); // le dé de sévérité tombe DANS la MÊME fenêtre (#1426)
@@ -130,7 +131,7 @@ describe('Conséquences d’attaque en révélation (store)', () => {
     h.wounds = blessuresDeBase(20, 20, h);
     h.criticalWounds = 0;
     banc.setState({ pendingCascade: null });
-    applyAttackResult(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], res);
+    applyAttackResult(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], res, { suite: { passe: PASSE } });
     const devId2 = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'deviation')!.id;
     banc.getState().jetLancer('cascadeTirage', devId2);
     banc.getState().jetRegler('cascade', 'choix', 'devier', devId2);

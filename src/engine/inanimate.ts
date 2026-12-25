@@ -18,7 +18,7 @@ import { blessuresPosees } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** La seule Caractéristique au profil d'un objet inanimé, celle de ses Tests. MDG 12 l.85 ; MDG 13 l.125, l.651 ; MDG 16 l.329 */
+/** La seule Caractéristique au profil d'un objet inanimé, celle de ses Tests. MDG 12 l.87 ; MDG 13 l.125, l.651 ; MDG 16 l.329 */
 export const CARACTERISTIQUE_D_OBJET = 'endurance' satisfies CharKey;
 
 const ZERO_CHARS: Characteristics = { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 };
@@ -44,6 +44,8 @@ export interface InanimateSpec {
   /** Empreinte de grille (`footprintN`) : coque (`hull.footprint`), engin qui en déclare une (`siegeFootprint`). Posée
    *  seulement si fournie. */
   footprint?: number;
+  /** DPG 28 l.23 */
+  size?: Combatant['size'];
   /** Pièce SERVIE explicitement inerte (affût d'artillerie) : pas de tour propre, pas de PV. */
   inert?: boolean;
 }
@@ -67,6 +69,7 @@ export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueD
     bodyShape: s.bodyShape,
     psychImmune: true, // un objet inerte ignore la Psychologie
     movement: 0,
+    ...(s.size ? { size: s.size } : {}),
   };
   const c: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures, s.hull?.woundsB ?? 0, undefined, cat) };
   if (s.traits) c.traits = s.traits;

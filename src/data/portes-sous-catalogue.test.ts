@@ -1,7 +1,7 @@
 /**
  * Les PORTES de la donnée jugent sous le catalogue qu'elles reçoivent (#5070, étape B) : une donnée qui désigne une
  * entrée absente de l'index des ids, présente au catalogue passé, passe chaque porte ; un id mort y est refusé.
- * Fixtures : un Groupe, un livre et un dieu DÉCLARÉS par la suite, seuls au catalogue (`catalogueDeTest`).
+ * Fixtures : un Groupe, un livre, une Compétence et un dieu DÉCLARÉS par la suite, seuls au catalogue (`catalogueDeTest`).
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
@@ -12,15 +12,17 @@ import { refs } from './schemas/grammaire/ref';
 const GROUPE = 'groupe-du-catalogue-des-portes';
 const MORT = 'id-mort-du-catalogue-des-portes';
 const ID_DU_LIVRE = 'livre-du-catalogue-des-portes';
+const COMPETENCE = 'competence-du-catalogue-des-portes';
 const LIVRE = idDeFixture('book', ID_DU_LIVRE);
 const CAT = catalogueDeTest({
   'groups.json': [{ id: GROUPE, type: 'groups', label: 'Groupe du catalogue des portes' }],
+  'skills.json': [{ id: COMPETENCE, type: 'skills', label: 'Compétence du catalogue des portes', characteristic: 'force-mentale', acces: 'base', specs: [], source: { book: LIVRE, page: 1 } }],
   'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Livre du catalogue des portes', abbr: 'LCP', language: null, folder: null }],
 });
 
 /** Un `gods.json` d'un seul dieu, qui accorde le groupe `groupe`. */
 const dieux = (groupe: string) => [
-  { id: 'dieu-du-catalogue-des-portes', type: 'gods', label: 'Dieu du catalogue des portes', blessings: [], miracles: [], grantGroups: [groupe], source: { book: LIVRE, page: 1 } },
+  { id: 'dieu-du-catalogue-des-portes', type: 'gods', label: 'Dieu du catalogue des portes', blessings: [], miracles: [], associatedSkills: [COMPETENCE], grantGroups: [groupe], source: { book: LIVRE, page: 1 } },
 ];
 
 describe('portes de la donnée — chaque id jugé sous le catalogue passé', () => {

@@ -43,6 +43,7 @@ const station = (id: string, plus: object) => ({ id: `${id}-de-test`, type: 'sta
 const A_BORD = (...stations: [string, number?][]) => stations.map(([id, nombre]) => ({ station: { id: `${id}-de-test` }, ...(nombre ? { nombre } : {}) }));
 const CHAR = 'char-de-test';
 const FOURGON = 'fourgon-de-test';
+const [NEF, NEF_A_PONTS] = ['nef-de-test', 'nef-a-ponts-de-test'];
 
 poserLeDataset('maneuvers', (l) => [...l, ...TRAITS.map(manoeuvre)] as never);
 poserLeDataset('traits', (l) => [...l, ...TRAITS.map((id) => ({ id: `${id}-de-test`, type: 'traits', label: id, grantsManeuvers: [{ id: `${id}-geste-de-test` }], source: SOURCE }))] as never);
@@ -56,9 +57,12 @@ poserLeDataset('stations', (l) => [...l,
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, ...charrette } = l.find((v) => v.id === 'charrette')!;
   const modele = { ...charrette, hull: { ...charrette.hull, couvertPenalty: 'complexe' } };
+  const { vues: _vuesDeNef, sommetDesVues: _sommetDeNef, postes: _postes, ...nef } = l.find((v) => v.id === 'gyrocoptere')!;
   return [...l,
     { ...modele, id: CHAR, label: 'Char de fixture', stations: A_BORD(['conduite', 1], ['tir', 1], ['guet']) },
     { ...modele, id: FOURGON, label: 'Fourgon de fixture', stations: A_BORD(['banc'], ['caisse']) },
+    { ...nef, id: NEF, label: 'Nef de fixture', stations: A_BORD(['conduite', 1], ['tir', 1], ['guet']) },
+    { ...nef, id: NEF_A_PONTS, label: 'Nef à ponts de fixture', ponts: l.find((v) => v.id === 'cogue')!.ponts },
   ] as never;
 });
 
@@ -265,6 +269,45 @@ describe('la case partagée d’un véhicule adverse', () => {
     expect(g().pendingMountTarget?.ids).toEqual(['p', 'q', 'r', 'char']);
     g().fenetreChoisir('cibleDeMonture', 'cible', 'r');
     expect([g().pendingMountTarget, g().pendingAttack?.targetId]).toEqual([null, 'r']);
+  });
+});
+
+describe('l’équipage d’un appareil en vol est à bord dès l’entrée en combat (DPG 29 l.52 ; #7421)', () => {
+  const bord = (...ids: string[]) => ids.map((id) => [lu(id).station, lu(id).pos!.x, lu(id).pos!.y, lu(id).altitude]);
+  const equipe = (type: string, altitude?: number, plus: Partial<SceneEntity> = {}) =>
+    [vehicule(type, ['p', 'q', 'r'], altitude ? { altitude } : {}), corps('p', 8, 5, plus), corps('q', 9, 5), corps('r', 10, 5)];
+
+  it('qui n’a pas de station prend la première libre et sans couvert, avec son effet, sur la case de l’appareil ; dans les deux camps', () => {
+    for (const allies of [true, false]) {
+      lancer(equipe(NEF, 60), allies);
+      expect(bord('p', 'q', 'r')).toEqual([['conduite-de-test', 5, 5, 60], ['guet-de-test', 5, 5, 60], ['guet-de-test', 5, 5, 60]]);
+      expect([effets(lu('p')).length, effets(lu('q')).length]).toEqual([1, 1]);
+    }
+  });
+
+  it('la station déclarée reste la sienne', () => {
+    lancer(equipe(NEF, 60, tient('tir')));
+    expect(bord('p', 'q')).toEqual([['tir-de-test', 5, 5, 60], ['conduite-de-test', 5, 5, 60]]);
+  });
+
+  it('un héros de l’équipage aussi, sauf hors de combat', () => {
+    const hero = heroDuDuel();
+    const entrer = (h: Combatant) => { banc.setState({ party: [h] }); lancer([vehicule('gyrocoptere', [h.id], { altitude: 60 })]); return bord(h.id)[0]; };
+    expect(entrer(hero)).toEqual(['pont', 5, 5, 60]);
+    const assomme = heroDuDuel();
+    poserLEtat(assomme, 'inconscient', 1, cat(), { auteur: null });
+    expect(entrer(assomme)[0]).toBeUndefined();
+  });
+
+  it('l’appareil plein ne loge pas les suivants ; au sol, et à bord d’un navire à ponts, rien ne change', () => {
+    lancer(equipe('gyrocoptere', 60));
+    expect(bord('p', 'q', 'r')).toEqual([['pont', 5, 5, 60], [undefined, 9, 5, 60], [undefined, 10, 5, 60]]);
+    for (const type of [CHAR, NEF]) {
+      lancer(equipe(type));
+      expect(bord('p', 'q')).toEqual([[undefined, 8, 5, undefined], [undefined, 9, 5, undefined]]);
+    }
+    lancer([{ ...vehicule(NEF_A_PONTS, ['p'], { altitude: 60 }), pos: { x: 12, y: 8 } }, corps('p', 12, 8)]);
+    expect(bord('p').map(([station]) => station)).toEqual([undefined]);
   });
 });
 

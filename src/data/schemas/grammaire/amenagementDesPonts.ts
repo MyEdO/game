@@ -46,15 +46,15 @@ const apportAuxPontsSchema = structureDuDomaine(nommerChamps(z.strictObject({
  *  Amélioration y ajoute ; une Amélioration absente n'y ajoute rien. Lu par `noyau/pontsDeLaFiche.ts`. Valeurs
  *  d'adaptation (#3686, #3772, #3815). */
 export const amenagementSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  /** MDG 12 l.286 */
+  /** MDG 12 l.288 */
   pieces: structureDuDomaine(nommerChamps(z.strictObject({
     cartes: z.record(z.string().regex(/^z\d+$/), z.array(z.string())),
     legende: z.record(z.string().regex(/^[A-Z]$/), pieceDesPontsSchema),
   }), { cartes: { label: 'cartes des pièces' }, legende: { label: 'légende' } }), DES_PONTS).optional(),
   sols: listeSansCle(z.array(solDesPontsSchema)).optional(),
-  /** MDG 12 l.286 ; MDG 09 l.87 ; MDG 12 l.213 ; planche du Bérébéli */
+  /** MDG 12 l.288 ; MDG 09 l.87 ; MDG 12 l.215 ; planche du Bérébéli */
   decors: decorsPosesSchema.optional(),
-  /** MDG 12 l.297 ; MDG 12 l.266 */
+  /** MDG 12 l.299 ; MDG 12 l.268 */
   ameliorations: listeCle(apportAuxPontsSchema, { nom: 'amelioration', de: (a) => a.amelioration.id }).optional(),
 }), { pieces: { label: 'pièces' }, sols: { label: 'sols' }, decors: { label: 'décors' }, ameliorations: { label: 'Améliorations' } }), DES_PONTS);
 

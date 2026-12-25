@@ -43,7 +43,9 @@ La Couronne Rouge est la rivale principale de la Main Pourpre. De nombreuses cel
 
 Les deux cultes sont des ennemis jurés. Pour les meneurs de la Main Pourpre, les membres de la Couronne Rouge sont des naïfs. Ils doutent que l'Empire contienne suffisamment de mutants pour présenter une menace sérieuse à une armée entraînée, et pensent que les efforts déployés pour les réunir seraient coûteux et futiles. Les meneurs de la Couronne Rouge considèrent la Main Pourpre comme des hypocrites dangereux qui utilisent la puissance du changement pour leur propre évolution. Il est ironique que ces rivaux en conflit aient tous deux un quartier général important dans la même ville.
 
-### **La hiérarchie du culte** AVERHEIM ? WOLFENBURG ?
+### **La hiérarchie du culte**
+
+LA CELLULE DE MIDDENHEIM — BRÛLER AVANT QUE RK LE TROUVE ! — AVERHEIM ? WOLFENBURG ?
 
 TALABHEIM
 
@@ -79,7 +81,6 @@ Les dirigeants sont choisis selon des concepts vagues comme le volontariat et la
 
 Le meneur du culte reçoit le titre de Maître du Changement. De nombreux individus ont dirigé le culte au fil des ans, mais ils ont tous porté ce titre. Le Maître du Changement organise les activités du culte dans sa sphère d'influence.
 
-
 ### <span id="page-138-0" data-folio="136"></span>**Le plan de la Couronne Rouge**
 
 Pour la Couronne Rouge, Middenheim est un point stratégique idéal. Les forêts alentour abritent de nombreux hommes-bêtes. Même si ces hardes sont dispersées, elles seraient redoutables si elles étaient unies par un meneur puissant.
@@ -103,7 +104,6 @@ L'auberge d'Oberfast, un vieux et gigantesque relais pour diligences sur la rout
 La structure du culte est semblable à celle d'une religion révélée, et ses initiés n'ont aucune connaissance du fonctionnement interne du culte ni de ses meneurs. La spécialité de l'Œil Errant est d'intercepter et d'examiner les lettres que des messagers et cochers corrompus leur apportent. Il tire parti de la majorité des informations qu'il reçoit pour aider ses membres à exploiter des opportunités. Cependant, la plupart de ces informations sont simplement consignées dans une collection encyclopédique de livres de comptes rangés dans un bureau de l'auberge d'Oberfast.
 
 > Un sorcier accompli de Tzeentch est responsable des livres dans l'auberge. Il passe la majorité de son temps à méditer, et n'émerge de ses transes que pour vérifier les notes dans ses livres ou informer ses subalternes d'une nouvelle opportunité. Ses projets à long terme sont un secret entre lui et les entités qui communient avec lui lors de ses transes.
-
 
 ### <span id="page-139-0" data-folio="137"></span>**KHORNE**
 

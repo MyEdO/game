@@ -254,7 +254,7 @@ describe('simulerAchatsDeProgression', () => {
 });
 
 describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
-  /** Un sorcier à Magie mineure, BFM 2, deux sorts mineurs déjà connus : le suivant coûte 50 PX (LDB 10 l.718). */
+  /** Un sorcier à Magie mineure, BFM 2, deux sorts mineurs déjà connus : le suivant coûte 50 PX (LDB 10 l.719). */
   const sorcier = (xp: number): Combatant => {
     const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' } });
     w.spells = ['flechette', 'choc'];
@@ -281,7 +281,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
     });
   });
 
-  it('Magie du Chaos au Maxi : la prise payée hors de son Domaine épuise le Talent, et le sort suivant est refusé comme le verbe le refuse (LDB 10 l.704-708)', () => {
+  it('Magie du Chaos au Maxi : la prise payée hors de son Domaine épuise le Talent, et le sort suivant est refusé comme le verbe le refuse (LDB 10 l.705-709)', () => {
     const domaine = chaosSpellsOf('nurgle');
     const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000 };
     w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];

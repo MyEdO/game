@@ -279,6 +279,11 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     // #7264 — la Marktplatz d'Ubersreik : étals de 3,90 × 2,30 m et de 3,62 m de côté, tentes de 5,40 × 4 m, souche de 4,10 m, socle de 5,40 × 4,40 m.
     ...tableTotale(['etal-de-primeurs', 'etal-de-drapier', 'etal-de-charcutier', 'etal-de-potier', 'etal-pavillon'], () => ({ ns: [2, 2], eo: [2, 2] })),
     'grande-tente-de-marche': { ns: [3, 2], eo: [2, 3] },
+    // #7264 — les quais du Teufel, à Ubersreik : pieux de 1,70 m, garde-corps de 4,20 m, épave de 6,60 × 2,50 m, tour de 8,60 m.
+    'pieux-d-amarrage': { ns: [1, 1], eo: [1, 1] },
+    'garde-corps-a-chaines': { ns: [3, 1], eo: [1, 3] },
+    'epave-engloutie': { ns: [4, 2], eo: [2, 4] },
+    'tour-en-ruine': { ns: [5, 5], eo: [5, 5] },
     // #7264 — le chapiteau du marché aux bestiaux et ses haubans.
     'chapiteau-de-marche': { ns: [11, 11], eo: [11, 11] },
     'souche-geante': { ns: [3, 3], eo: [3, 3] },
@@ -291,6 +296,24 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     'charrette-chargee': { ns: [2, 1], eo: [1, 2] },
     'etal-nappe': { ns: [1, 1], eo: [1, 1] },
     'maison-longue-sur-pilotis': { ns: [3, 2], eo: [2, 3] },
+    // #7264, #7374 — le mobilier des forteresses d'Ubersreik.
+    ...tableTotale([
+      'buffet-a-la-carafe', 'vitre-percee', 'caque-de-brochets', 'pile-de-boulets', 'barils-de-poudre', 'ratelier-de-hallebardes', 'harnais-de-la-reiksgard',
+      'table-aux-soldats-de-plomb', 'table-a-dessin', 'banniere-d-altdorf', 'trophee-de-cerf', 'lit-de-dispensaire', 'table-de-chirurgien', 'pupitre-de-copiste',
+      'globe-celeste', 'lunette-astronomique', 'rayonnage-a-linge', 'lit-de-camp', 'vases-du-cathay', 'gravure-1', 'gravure-2', 'gravure-3', 'gravure-4',
+      'gravure-5', 'gravure-6', 'gravure-7', 'benitier-de-pierre', 'graffitis-orques',
+    ], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale([
+      'table-du-caporal', 'tapis-au-verre-brise', 'treuil-a-contrepoids', 'piece-en-revision', 'ratelier-d-arbaletes', 'corne-a-soufflet', 'bannieres-arrachees',
+      'trone-ducal', 'table-de-siege', 'carte-au-mur', 'malles-et-draps', 'coffre-des-taxes', 'grande-bibliotheque', 'puits-d-oubliette', 'chevalet-de-question',
+      'baignoire-au-drap', 'paravent-du-cathay', 'lit-lune-du-cathay', 'table-basse-laquee', 'tableau-de-la-main-pourpre', 'statue-de-saint-arnold',
+      'travee-de-lecture', 'chaire-a-precher', 'banc-a-la-comete', 'autel-de-saint-arnold', 'cachette-de-wendelin',
+    ], () => ({ ns: [2, 1], eo: [1, 2] })),
+    'cheminee-monumentale': { ns: [3, 1], eo: [1, 3] },
+    'clavecin': { ns: [1, 2], eo: [2, 1] },
+    ...tableTotale([
+      'lit-a-baldaquin', 'estrade-des-musiciens',
+    ], () => ({ ns: [2, 2], eo: [2, 2] })),
   };
 
   it('la liste des empreintes attendues couvre EXACTEMENT le catalogue des recettes', () => {

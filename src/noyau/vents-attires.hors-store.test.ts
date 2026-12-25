@@ -44,7 +44,7 @@ const combat = (vents: BattleState['windsOfMagic'], ...combatants: Combatant[]) 
 };
 const lancer = (id = 'l') => {
   const c = (banc.getState().battle?.combatants ?? banc.getState().party).find((x) => x.id === id)!;
-  castSpell(banc.getState, banc.setState, c, c, SORT);
+  castSpell(banc.getState, banc.setState, c, c, SORT, null);
 };
 const etapes = () => (banc.getState().pendingCascade?.participants ?? []).map((e) => e.kind);
 /** Souffle le vent au d10 `d10`, puis lance le Sort : la cible du jet, et son chiffre annoncé avant le dé. */
@@ -132,7 +132,7 @@ describe('ce que l’objet n’atteint pas', () => {
     banc.recomposer(cat);
     combat(null, lanceur({ items: [venteux()], spells: [PRIERE], talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }], skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] as never }));
     const c = banc.getState().battle!.combatants[0];
-    castSpell(banc.getState, banc.setState, c, c, PRIERE);
+    castSpell(banc.getState, banc.setState, c, c, PRIERE, null);
     expect(etapes()).toEqual(['incantation']);
   });
 });

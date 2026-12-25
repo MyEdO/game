@@ -21,6 +21,7 @@ import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   activeCombatant,
   actorIn,
+  critiquesEnVigueur,
   idDeLaStructure,
   ambientScalar,
   ARMES_DU_LIEU,
@@ -63,6 +64,7 @@ import {
   tientDebout,
   meneurDuMonde,
   stepInteraction,
+  casesDeLaPose,
   porteesDuTour,
   tileFromKey,
   capEnCombat,
@@ -138,6 +140,7 @@ import {
   marquesDuCombattant,
   type MarqueDEtat,
   isOutOfAction,
+  isVehicle,
   type DayPhaseId,
   type ImperialDate,
   type VoyageEnVue,
@@ -347,6 +350,10 @@ export interface CombattantProjete {
   engage: boolean;
   /** Ses États (`conditions`), chacun avec sa valeur. */
   etats: { id: string; valeur: number }[];
+  /** La hauteur de son vol, en pieds (`Combatant.altitude`) ; 0 au sol. */
+  altitude: number;
+  /** D'une coque (`isVehicle`), l'id de la rangée de chacun de ses Critiques en vigueur (`critEntriesSuffered`) ; vide pour un corps. */
+  critiques: string[];
   horsCombat: boolean;
   /** Hors de combat au sens de la règle (`isOutOfAction`), que l'hôte éteint ; `horsCombat` n'en est que la part
    *  retirée du combat, mort ou sorti. */
@@ -653,7 +660,7 @@ export interface Projection {
     intention: string | null;
     finDeTourArmee: boolean;
     cibles: { liste: string[]; enPlus: number };
-    /** Les offres ouvertes de l'actif ; `null` : la barre n'est pas ouverte. */
+    /** Les offres de l'actif, `null` sans offre (`offresDuTour`). */
     offres: { liste: OffreEnVue[]; enPlus: number } | null;
     /** Les gestes d'arête du mobile du tour (`gestesDuMobileDuTour`), chacun prêt à jouer. */
     gestes: { liste: GesteDExploration[]; enPlus: number };
@@ -785,6 +792,8 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     distance: Number.isFinite(d) ? d : null,
     engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),
     etats: corps.conditions.map((e) => ({ id: e.id, valeur: e.value })),
+    altitude: corps.altitude ?? 0,
+    critiques: isVehicle(corps) ? critiquesEnVigueur(corps.critEntriesSuffered) : [],
     horsCombat: horsCombat(c) || horsCombat(corps),
     horsDAction: isOutOfAction(c, cat) || isOutOfAction(corps, cat),
     sorti: !!c.outOfRencontre && !corps.dead,
@@ -1137,9 +1146,18 @@ function etapeDe(etat: Jeu, f: NonNullable<ReturnType<typeof fenetreDuJeu>>): { 
   return { etape: { id: f.etape.id, genre: f.etape.kind, interaction: stepInteraction(f.etape), choix: (f.etape.options ?? []).map((o) => o.key), ...(consequences.length ? { consequences } : {}) } };
 }
 
-/** Les offres de l'actif d'une barre ouverte (`offresDeLActif`, l'énumération que lit la console). */
-export const offresDeLaBarreOuverte = (etat: Jeu, barre: Extract<EtatDeLaBarre, { forme: 'ouverte' }>): Offre[] =>
-  offresDeLActif({ active: barre.active, battle: barre.battle, scene: etat.scene, netMode: etat.net.mode, gameTime: etat.gameTime, state: etat });
+/** Les offres de l'actif (`offresDeLActif`, l'énumération que lit la console) : toutes, sa barre ouverte ; les sorties du
+ *  ciblage, quand la carte tient la barre sans fenêtre (`fenetreDuJeu`) ; `null` sinon. */
+export function offresDuTour(etat: Jeu): Offre[] | null {
+  const { forme } = etatDeLaBarre(etat);
+  const { battle } = etat;
+  const active = battle && activeCombatant(battle);
+  if (!active || forme === 'spectatrice' || (forme === 'tenue' && fenetreDuJeu(etat))) return null;
+  const offres = offresDeLActif({ active, battle, scene: etat.scene, netMode: etat.net.mode, gameTime: etat.gameTime, state: etat });
+  if (forme === 'ouverte') return offres;
+  const sorties = offres.filter((o) => o.def.surface === 'interlude' && o.geste);
+  return sorties.length ? sorties : null;
+}
 
 /** Les offres, une par action, dans l'ordre du registre : ses candidats ouverts comptés ; fermée quand aucun ne
  *  l'ouvre, avec la raison de son premier candidat (loi du refus visible, `offresDeLActif`). */
@@ -1184,19 +1202,19 @@ export function apercuDe(etat: Jeu): Apercu | null {
   return { genre: a.kind, cible: null, case: [a.tile.x, a.tile.y, a.tile.z ?? 0], cout: 'cost' in a ? a.cost : null, couvert: null };
 }
 
-/** Une case que le champ peint au tour de l'actif : sa zone (`porteesDuTour`), la case, son coût. */
+/** Une case que le champ peint au tour de l'actif : sa zone (`porteesDuTour`, `pose` sous une zone en pose), la case, son coût. */
 export interface CaseAtteignable {
   zone: string;
   case: Pt;
   cout: number;
 }
 
-/** Les cases que le champ peint au tour de l'actif (`porteesDuTour`, le lecteur de sa surbrillance), par zone, puis par
- *  coût et par case. Hors combat, ou hors du tour du joueur (par défaut : la barre n'est pas ouverte, `etatDeLaBarre`) :
- *  aucune. */
+/** Les cases que le champ peint au tour de l'actif (`porteesDuTour`, le lecteur de sa surbrillance) ou celles où se pose sa zone
+ *  (`casesDeLaPose`), par zone, puis par coût et par case. Hors combat, ou hors du tour du joueur (`laCarteAttend` ; `monTour`, par
+ *  défaut : la barre ouverte, `etatDeLaBarre`) : aucune. */
 export function casesAtteignables(etat: Jeu, monTour = etatDeLaBarre(etat).forme === 'ouverte'): CaseAtteignable[] {
   if (!etat.battle) return [];
-  const portees = porteesDuTour(() => etat, monTour);
+  const portees = { ...porteesDuTour(() => etat, monTour), pose: laCarteAttend(etat) ? casesDeLaPose(() => etat) : new Map<string, number>() };
   return (Object.entries(portees) as [string, Map<string, number>][]).flatMap(([zone, cases]) =>
     [...cases].map(([cle, cout]) => ({ zone, case: tileFromKey(cle), cout })).sort((a, b) => a.cout - b.cout || a.case.y - b.case.y || a.case.x - b.case.x));
 }
@@ -1218,10 +1236,10 @@ export function motsDeLaCase({ zone, cout }: CaseAtteignable): string {
 }
 
 /** La carte attend-elle un geste de l'actif du joueur : sa barre est ouverte (`etatDeLaBarre`), ou tenue par la zone qu'il
- *  pose (`zoneEnPose`) ? */
+ *  pose (`zoneEnPose`), sans fenêtre devant elle (`fenetreDuJeu`) ? */
 function laCarteAttend(etat: EtatPourLaProjection): boolean {
   const { forme } = etatDeLaBarre(etat);
-  return forme === 'ouverte' || (forme === 'tenue' && !!zoneEnPose(etat));
+  return forme === 'ouverte' || (forme === 'tenue' && !!zoneEnPose(etat) && !fenetreDuJeu(etat));
 }
 
 /** Ce que l'actif peut faire du sol de la scène au déplacement libre (`solDuTour`) ; `null` hors du tour du joueur (par
@@ -1253,10 +1271,10 @@ export const portesDuTour = (etat: EtatPourLaProjection): PorteDuTour[] =>
 
 export type EtatPourLaProjection = Jeu & { readonly catalogue?: Catalogue };
 
-/** Le verbe du clic du champ (`CLIC_DU_CHAMP`) : en combat, la barre de l'actif ouverte ; hors combat, sans fenêtre
- *  (`fenetreDuJeu`) ; `null` sinon. */
+/** Le verbe du clic du champ (`CLIC_DU_CHAMP`) : en combat, quand la carte attend l'actif (`laCarteAttend`) ; hors combat, sans
+ *  fenêtre (`fenetreDuJeu`) ; `null` sinon. */
 export const champDuClic = (etat: EtatPourLaProjection, projection: Pick<Projection, 'combat' | 'exploration'>): typeof CLIC_DU_CHAMP | null =>
-  (projection.combat ? projection.combat.barre.forme === 'ouverte' : projection.exploration && !fenetreDuJeu(etat)) ? CLIC_DU_CHAMP : null;
+  (projection.combat ? laCarteAttend(etat) : projection.exploration && !fenetreDuJeu(etat)) ? CLIC_DU_CHAMP : null;
 
 /** Par case et couche `"x,y,z"`, l'id de l'occupant que le clic du champ désigne : en combat, tout combattant posé, hors
  *  de combat exclus (`horsCombat`), seuls ceux en vue pendant la désignation d'une personne (`personneChoisie`,
@@ -1315,7 +1333,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const tour = tourEnVue(etat);
   const fenetre = fenetreDuJeu(etat);
   const barre = etatDeLaBarre(etat);
-  const offres = barre.forme === 'ouverte' ? offresDeLaBarreOuverte(etat, barre) : null;
+  const offres = offresDuTour(etat);
   const tous = combattantsTries(etat);
   const engages = tous.filter((c) => c.id === actif?.id || c.engage);
   const autres = tous.filter((c) => c.id !== actif?.id && !c.engage);
@@ -1358,7 +1376,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
           barre: { forme: barre.forme, raison: barre.forme === 'ouverte' ? null : barre.raison },
           intention: etat.localIntent?.actionId ?? null,
           finDeTourArmee: endTurnArmed(b),
-          cibles: tranche(offres ? validTargets(() => etat).map((c) => c.id) : [], bornes.cibles),
+          cibles: tranche(barre.forme === 'ouverte' ? validTargets(() => etat).map((c) => c.id) : [], bornes.cibles),
           offres: offres ? tranche(offresEnVue(etat, offres), bornes.offres) : null,
           gestes: tranche(gestesDuMobileDuTour(etat), bornes.gestes),
           voisins: { liste: [...engages, ...autres.slice(0, bornes.autres)], enPlus: Math.max(0, autres.length - bornes.autres) },

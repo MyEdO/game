@@ -23,6 +23,7 @@ import {
   entreeDeCompte,
   entreeDeJalon,
   entreeDeRefus,
+  type DetailDeDonnee,
   type EffetDeBataille,
   type EntreeDuJournal,
   type FermetureDuJet,
@@ -31,15 +32,30 @@ import {
 } from '../engine/journal';
 import type { IssueDuGroupe } from '../engine/combat';
 import type { FabriqueDId } from '../engine/fabriqueDId';
+import type { Flow } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type ModLine } from '../engine/types';
 import { ecrireActeur } from './monde/combatants';
 import { isOutOfAction } from '../engine/conditions';
 import { maxBy } from '../engine/pick';
+import { compteursDeRencontreRemis } from '../engine/persistence';
 import { meilleurTestDe, peutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { isStructure } from '../engine/structures';
-import { dieStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, ouvrirLEtape, participantsDuJet, rollStep, tableStep } from './rollSeam';
+import {
+  choiceStep,
+  coutureStep,
+  dieStep,
+  idDansLaSequence,
+  libelleDuTeste,
+  monoStep,
+  openSequence,
+  ouvrirLEtape,
+  participantsDuJet,
+  rollStep,
+  stepDetail,
+  tableStep,
+} from './rollSeam';
 import { issueEntiere, oppositionDeLEtape, type TableStepDef } from './cascade';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeRoll, CascadeSecondRead, CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
@@ -49,7 +65,8 @@ import { applyOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Equipe } from '../engine/relations';
-import { jouerLesClotures } from './combatEffects';
+import { jouerLeFlowDeLaCompagnie, jouerLesClotures } from './combatEffects';
+import { emitCombatEvent } from './combatEvents';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -78,7 +95,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { StakeRef } from '../data';
-import type { IdDAleaDeBataille } from './designations';
+import { aleaQuiPese, rangeeDeLAlea, type AleaQuiPese } from './aleaDeBataille';
 import { refusDActivite, type EtatDInterlude } from './verdictsDInterlude';
 import { refuseSi } from './verrousDeFiche';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -135,8 +152,12 @@ function armyWithStartMightDelta(a: MassBattleArmy, delta: number, cat: Catalogu
   if (delta === 0) return a;
   const { wounds } = a.combatant;
   const newMax = clampMight(wounds.max + delta);
-  return { ...a, combatant: { ...a.combatant, wounds: blessuresPosees(a.combatant, newMax, Math.max(0, Math.min(newMax, wounds.current + delta)), cat) } };
+  return armeeA(a, newMax, Math.max(0, wounds.current + delta), cat);
 }
+
+/** L'armée `a` à la Puissance de départ `depart`, la courante bornée à elle. PUR. */
+const armeeA = (a: MassBattleArmy, depart: number, courante: number, cat: Catalogue): MassBattleArmy =>
+  ({ ...a, combatant: { ...a.combatant, wounds: blessuresPosees(a.combatant, depart, Math.min(depart, courante), cat) } });
 
 /** Clone profond (suffisant) du Combattant-armée pour muter les Blessures hors de l'état Zustand. */
 function cloneArmyCombatant(c: Combatant): Combatant {
@@ -157,9 +178,9 @@ export interface MassBattleCombatScene {
  *  DR, sa réussite, et la Puissance qu'il ôte à l'adversaire. ADE II 08 l.120 */
 export interface ChocDUneArmee { puissance: number; bonus: number; jet: number; dr: number; reussi: boolean; ote: number }
 
-/** Ce que rend une bataille finie : son issue, la Puissance de départ et finale de chaque armée, et si le général ennemi y est
- *  tombé. ADE II 08 l.19, l.124, l.208, l.225 */
-export interface BatailleRendue { issue: IssueDeLaBataille; puissances: Readonly<Record<Equipe, { depart: number; finale: number }>>; generalAbattu: boolean }
+/** Ce que rend une bataille finie : son issue, la Puissance de départ et finale de chaque armée, si le général ennemi y est
+ *  tombé, et si l'armée alliée vaincue a tenu. ADE II 08 l.19, l.124, l.208, l.225 */
+export interface BatailleRendue { issue: IssueDeLaBataille; puissances: Readonly<Record<Equipe, { depart: number; finale: number }>>; generalAbattu: boolean; aTenu: boolean }
 
 /** La suite d'une bataille ouverte par une rencontre du tour (clôture `suivreLaBataille`) : la scène `retour` que le groupe y
  *  retrouve, absente s'il ne l'a pas quittée, et ce que son issue lit du monde d'avant elle (`avantLaRencontre`,
@@ -198,8 +219,8 @@ export interface MassBattleState {
   /** Bonus cumulé au Test de Planification (Repérage/Infiltration, l.75/100). */
   planningBonus: number;
   // ── Round courant ──
-  /** ADE II 08 l.309-322 */
-  hazard?: IdDAleaDeBataille;
+  /** Le facteur environnemental qui pèse. ADE II 08 l.309-322 */
+  hazard?: AleaQuiPese;
   /** Catalogue des Scènes disponibles (pioche des situations). */
   pool: string[];
   /** Situations AUTHORÉES par Round (l.128) : `situations[round-1]` sinon la dernière ; à défaut, tirage. */
@@ -221,12 +242,14 @@ export interface MassBattleState {
   assignment: Record<string, string[]>;
   /** PJ ayant tenté le Rassemblement CE Round (l.122). */
   ralliedHeroes: string[];
-  /** Post-clash : en attente du Rassemblement / passage au Round suivant. */
+  /** Post-clash : en attente du Rassemblement, puis du Round suivant ou de l'issue. */
   awaitingNext?: boolean;
   /** Le Test spectaculaire joué CE Round, gardé jusqu'au suivant. ADE II 08 l.120 */
   choc?: Readonly<Record<'allie' | 'ennemi', ChocDUneArmee>>;
   /** Issue finale (phase 'over'). */
   outcome?: IssueDeLaBataille;
+  /** L'armée alliée vaincue a tenu : elle est détruite. ADE II 08 l.124 */
+  aTenu?: true;
   /** Scène de combat tactique en attente de reprise (lancerLeCombat). */
   combatScene?: MassBattleCombatScene;
   /** Rencontres de la scène à démarrer pour les Scènes de COMBAT/MENACE (par id de Scène). */
@@ -277,12 +300,18 @@ function scenesSansDe(mb: MassBattleState): readonly string[] | undefined {
   return mb.pool.length <= mb.situationSize ? mb.pool : undefined;
 }
 
-/** Pose la SITUATION du Round courant : les Scènes `base`, les Scènes imposées par le Round précédent et les Menaces
- *  actives. ADE II 08 l.128 */
+/** La Scène qui met fin au facteur de la bataille `mb`, tant qu'elle n'est pas réussie. ADE II 08 l.314-322 */
+function sceneDeFin(mb: MassBattleState, cat: Catalogue): string[] {
+  const fin = mb.hazard && mb.hazard.finApres === undefined && !mb.hazard.ennemiSeul ? rangeeDeLAlea(mb.hazard, cat).fin : undefined;
+  return fin ? [fin.scene.id] : [];
+}
+
+/** Pose la SITUATION du Round courant : les Scènes `base`, les Scènes imposées par le Round précédent, les Menaces
+ *  actives et la Scène qui met fin au facteur environnemental. ADE II 08 l.128, l.314-322 */
 function poserLaSituation(get: Get, set: Set, base: readonly string[]): void {
   const mb = garanti(get().massBattle, 'situation', 'bataille en cours');
   const cat = get().catalogue;
-  const situation = uniq([...base, ...mb.imposed, ...mb.activeThreats]).filter((id) => !!battleSceneById(id, cat));
+  const situation = uniq([...base, ...mb.imposed, ...mb.activeThreats, ...sceneDeFin(mb, cat)]).filter((id) => !!battleSceneById(id, cat));
   const activeThreats = uniq([...mb.activeThreats, ...situation.filter((id) => battleSceneById(id, cat)?.sceneKind === 'threat')]);
   set({ massBattle: { ...mb, situation, activeThreats, imposed: [] } });
 }
@@ -332,7 +361,8 @@ export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec, suit
   const enemyMight = clampMight(spec.puissanceEnnemie);
   const cat = get().catalogue;
   // ADE II 08 l.116-118, l.122-124
-  const defaultPool = ROUND_SCENES(cat).filter((d) => d.sceneKind !== 'rally').map((d) => d.id).filter((id) => !scenesSansRencontre([id], spec.sceneEncounters, cat).length);
+  const desFacteurs = new Set<string>(collectionDuCatalogue('massBattleHazards', cat).flatMap(({ fin }) => (fin ? [fin.scene.id] : [])));
+  const defaultPool = ROUND_SCENES(cat).filter((d) => d.sceneKind !== 'rally' && !desFacteurs.has(d.id)).map((d) => d.id).filter((id) => !scenesSansRencontre([id], spec.sceneEncounters, cat).length);
   const pool = (spec.scenes && spec.scenes.length ? spec.scenes : defaultPool).filter((id) => !!battleSceneById(id, cat));
   const mb: MassBattleState = {
     allie: makeArmy(nomDArmee(spec, 'allie'), allyMight, cat),
@@ -384,19 +414,23 @@ export function engagerLaBataille(get: Get, set: Set): void {
 
 /** Les genres d'étape de la bataille : le dé des Scènes du Round, l'Activité de préparation, la Scène de Test, la Scène
  *  « Tenez votre position » (le Test des PJ, puis celui de l'armée ennemie), le Test spectaculaire de Puissance de chaque
- *  armée, le Rassemblement et le facteur environnemental. ADE II 08 l.65-128, l.161-163, l.309-322 */
+ *  armée, la fin du Round sous un facteur environnemental et le Test de la troupe alliée, le choix de l'armée vaincue, le
+ *  Rassemblement et le tirage du facteur. ADE II 08 l.65-128, l.161-163, l.309-322 */
 const BATTLE_SITUATION_KIND = 'bataille-ouverture';
 const BATTLE_PREP_KIND = 'bataille-preparation';
 const BATTLE_SCENE_KIND = 'bataille-scene';
 const BATTLE_HOLD_KIND = 'bataille-tenue';
 const BATTLE_ENEMY_HOLD_KIND = 'bataille-tenue-ennemi';
 const BATTLE_CLASH_KIND = 'bataille-puissance';
+const BATTLE_ROUND_END_KIND = 'bataille-fin-de-round';
+const BATTLE_TROOP_KIND = 'bataille-troupe';
+const BATTLE_ROUT_KIND = 'bataille-cloture';
 const BATTLE_RALLY_KIND = 'bataille-rassemblement';
 const BATTLE_HAZARD_KIND = 'bataille-alea';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  BATTLE_SITUATION_KIND, BATTLE_PREP_KIND, BATTLE_SCENE_KIND, BATTLE_ENEMY_HOLD_KIND, BATTLE_HOLD_KIND, BATTLE_CLASH_KIND, BATTLE_RALLY_KIND, BATTLE_HAZARD_KIND,
+  BATTLE_SITUATION_KIND, BATTLE_PREP_KIND, BATTLE_SCENE_KIND, BATTLE_ENEMY_HOLD_KIND, BATTLE_HOLD_KIND, BATTLE_CLASH_KIND, BATTLE_ROUND_END_KIND, BATTLE_TROOP_KIND, BATTLE_ROUT_KIND, BATTLE_RALLY_KIND, BATTLE_HAZARD_KIND,
 ] as const;
 
 /** Le Test de Puissance de l'armée `armee`, à sa Puissance courante, sous `surLaCible`. ADE II 08 l.120, l.161 */
@@ -539,9 +573,10 @@ function ecrireLePoste(get: Get, set: Set, posteId: string, heroIds: string[]): 
   set({ massBattle: { ...mb, assignment } });
 }
 
-/** Le Personnage peut-il TENTER le Test de cette action de bataille ? Les deux compétences d'un Test combiné,
- *  l'une des compétences au choix sinon. LDB 09 l.30, LDB 12 l.202-206, ADE II 8 l.75. */
+/** Le Personnage peut-il TENTER le Test de cette action de bataille ? La lame qu'elle exige, les deux compétences d'un Test
+ *  combiné, l'une des compétences au choix sinon. LDB 09 l.30, LDB 12 l.202-206, ADE II 8 l.75, l.318. */
 export function peutTenterAction(c: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (def.lame && !c.items?.some((it) => it.bladed && !it.destroyed)) return false;
   const tentable = (test: TestDesigne): boolean => peutTenter(c, test, cat);
   const tests = testsDeLActivite(def);
   if (def.combined) return voiesCombinees(tests).some((voie) => voie.every(tentable));
@@ -671,26 +706,45 @@ function openMassBattleRally(get: Get, set: Set): void {
 
 // ── Application des issues (les appliers des genres d'étape de la bataille, `TABLES`) ──────────────────
 
-/** Applique un delta de Puissance COURANTE à un camp par `GameOp` (`heal`/`wounds`). */
-function applyDelta(mb: MassBattleState, side: 'allie' | 'ennemi', delta: number, idNeuf: FabriqueDId, cat: Catalogue): MassBattleState {
-  return { ...mb, [side]: armyWithMightDelta(mb[side], delta, idNeuf, cat) };
+/** Change ensemble la Puissance COURANTE des deux armées : ce que perd l'armée alliée rejoint l'ennemi sous un facteur qui
+ *  relève les morts, au-delà de son départ, et `releves` en rend le compte. ADE II 08 l.120, l.135, l.321 */
+function varierLesPuissances(mb: MassBattleState, deltas: Partial<Record<Equipe, number>>, idNeuf: FabriqueDId, cat: Catalogue): { mb: MassBattleState; releves: number } {
+  const allie = armyWithMightDelta(mb.allie, deltas.allie ?? 0, idNeuf, cat);
+  const pese = aleaQuiPese({ massBattle: mb, catalogue: cat });
+  const morts = pese?.rangee.releve ? Math.max(0, armyMight(mb.allie) - armyMight(allie)) : 0;
+  if (!pese || !morts) return { mb: { ...mb, allie, ennemi: armyWithMightDelta(mb.ennemi, deltas.ennemi ?? 0, idNeuf, cat) }, releves: 0 };
+  const depart = armyStartMight(mb.ennemi);
+  const sansEux = Math.min(depart, armyMight(mb.ennemi) + (deltas.ennemi ?? 0));
+  const avecEux = clampMight(sansEux + morts);
+  const releves = Math.min(morts, clampMight(100) - sansEux);
+  const { puissance, depart: initiale } = pese.alea.releves ?? { puissance: 0, depart };
+  return { mb: { ...mb, allie, ennemi: armeeA(mb.ennemi, Math.max(depart, avecEux), avecEux, cat), hazard: { ...pese.alea, releves: { puissance: puissance + releves, depart: initiale } } }, releves };
 }
+
+/** L'armée ennemie de `mb` sans les morts relevés : leur Puissance perdue, son départ retrouvé. ADE II 08 l.321 */
+const ennemiSansLesMorts = ({ ennemi, hazard }: MassBattleState, cat: Catalogue): MassBattleArmy =>
+  (hazard?.releves ? armeeA(ennemi, hazard.releves.depart, clampMight(armyMight(ennemi) - hazard.releves.puissance), cat) : ennemi);
+
+/** L'entrée du journal de `puissance` morts que le facteur de `mb` a relevés ; aucune sans eux. ADE II 08 l.321 */
+const entreesDesReleves = (mb: MassBattleState, puissance: number): EntreeDuJournal[] =>
+  (puissance && mb.hazard ? [entreeDeDonnee({ category: 'massBattleHazards', id: mb.hazard.id }, { nature: 'aleaDeBataille', suite: 'releve', puissance })] : []);
 
 /** Applique une issue de bataille (`BattleOutcome`) de montant `amount` à l'état : delta de Puissance courante/départ ou
  *  modificateur de Test. Retourne l'état muté et l'effet appliqué, son camp résolu. */
-function applyBattleOutcome(mb: MassBattleState, o: BattleOutcome, amount: number, idNeuf: FabriqueDId, cat: Catalogue): { mb: MassBattleState; effet: EffetDeBataille } {
+function applyBattleOutcome(mb: MassBattleState, o: BattleOutcome, amount: number, idNeuf: FabriqueDId, cat: Catalogue): { mb: MassBattleState; effet: EffetDeBataille; lignes: EntreeDuJournal[] } {
   switch (o.target) {
     case 'might': {
       const side = campDeLIssue(o);
-      return { mb: applyDelta(mb, side, amount, idNeuf, cat), effet: { target: 'might', side, amount } };
+      const { mb: apres, releves } = varierLesPuissances(mb, { [side]: amount }, idNeuf, cat);
+      return { mb: apres, effet: { target: 'might', side, amount }, lignes: entreesDesReleves(apres, releves) };
     }
     case 'startMight': {
       const side = campDeLIssue(o);
-      return { mb: { ...mb, [side]: armyWithStartMightDelta(mb[side], amount, cat) }, effet: { target: 'startMight', side, amount } };
+      return { mb: { ...mb, [side]: armyWithStartMightDelta(mb[side], amount, cat) }, effet: { target: 'startMight', side, amount }, lignes: [] };
     }
-    case 'allyTestMod': return { mb: { ...mb, modificateurAllie: mb.modificateurAllie + amount }, effet: { target: 'allyTestMod', amount } };
-    case 'firstRoundBonus': return { mb: { ...mb, firstRoundBonus: mb.firstRoundBonus + amount }, effet: { target: 'firstRoundBonus', amount } };
-    case 'planningBonus': return { mb: { ...mb, planningBonus: mb.planningBonus + amount }, effet: { target: 'planningBonus', amount } };
+    case 'allyTestMod': return { mb: { ...mb, modificateurAllie: mb.modificateurAllie + amount }, effet: { target: 'allyTestMod', amount }, lignes: [] };
+    case 'firstRoundBonus': return { mb: { ...mb, firstRoundBonus: mb.firstRoundBonus + amount }, effet: { target: 'firstRoundBonus', amount }, lignes: [] };
+    case 'planningBonus': return { mb: { ...mb, planningBonus: mb.planningBonus + amount }, effet: { target: 'planningBonus', amount }, lignes: [] };
   }
 }
 
@@ -711,6 +765,7 @@ function applyBattleBands(
   const bands = matchBattleOutcomes(def, res, cat);
   const chains: string[] = [];
   const effets: EffetDeBataille[] = [];
+  const lignesDesEffets: EntreeDuJournal[] = [];
   for (const b of bands) {
     for (const o of (b.battle ?? [])) {
       const amount = battleOutcomeAmount(o, res);
@@ -718,6 +773,7 @@ function applyBattleBands(
       const r = applyBattleOutcome(next, o, amount, idNeuf, cat);
       next = r.mb;
       effets.push(r.effet);
+      lignesDesEffets.push(...r.lignes);
     }
     chains.push(...(b.chains ?? []));
   }
@@ -726,7 +782,7 @@ function applyBattleBands(
     flux: 'batailleDeMasse', quoi: 'resolution', ...(isScene ? { scene: ref } : { activite: ref }),
     ...(effets.length ? { effets: [effets[0], ...effets.slice(1)] as const } : { effets: [] as const, reussie: res.issue.reussi }),
     enchaine: uniq(chains).map((id) => ({ category: 'activities', id })),
-  })];
+  }), ...lignesDesEffets];
   next = {
     ...next,
     ...(res.generalDown ? { generalAbattu: true } : {}),
@@ -755,6 +811,7 @@ function applyHoldResolution(
     // ADE II 08 l.163
     const tenue = testResolution({ reussi: true, sl: jet.sl }, jet.roll, scene, cat);
     const effets: EffetDeBataille[] = [];
+    const lignesDesEffets: EntreeDuJournal[] = [];
     for (const b of matchBattleOutcomes(scene, tenue, cat)) {
       for (const o of (b.battle ?? [])) {
         const amount = battleOutcomeAmount(o, tenue);
@@ -762,11 +819,12 @@ function applyHoldResolution(
         const ap = applyBattleOutcome(next, o, amount, idNeuf, cat);
         next = ap.mb;
         effets.push(ap.effet);
+        lignesDesEffets.push(...ap.lignes);
       }
     }
     lines.push(entreeDeCompte(r.next.broken
       ? { flux: 'batailleDeMasse', quoi: 'tenue', scene: ref, effets }
-      : { flux: 'batailleDeMasse', quoi: 'tenue', scene: ref, effets, bonus: r.nextEnemyBonus }));
+      : { flux: 'batailleDeMasse', quoi: 'tenue', scene: ref, effets, bonus: r.nextEnemyBonus }), ...lignesDesEffets);
   }
   if (r.next.broken) {
     lines.push(entreeDeCompte({ flux: 'batailleDeMasse', quoi: 'rupture', scene: ref, pointDeRupture: r.next.breakpoint, seuil: hold.breakpoint }));
@@ -800,15 +858,38 @@ function appliquerLaPreparation(get: Get, set: Set, step: CascadeStep & { result
   return applied.lines;
 }
 
-/** L'application de la Scène de Test jetée `step` : le delta de Puissance de son issue ; chacun de ses participants a
- *  agi ce Round. ADE II 08 l.116-225 */
+/** La Scène `scene` réussie met fin au facteur de `mb` dont elle est la fin : aussitôt, au bout de ses Rounds de plus, ou
+ *  pour la seule armée alliée. Aucun effet sur un autre. ADE II 08 l.314-322 */
+function mettreFinALAlea(mb: MassBattleState, scene: ActivityDef, cat: Catalogue): { mb: MassBattleState; lines: EntreeDuJournal[] } {
+  const { hazard } = mb;
+  if (!hazard || !sceneDeFin(mb, cat).includes(scene.id)) return { mb, lines: [] };
+  const { rounds, resteALEnnemi } = garanti(rangeeDeLAlea(hazard, cat).fin, hazard.id, 'fin du facteur');
+  const dit = (detail: Extract<DetailDeDonnee, { nature: 'aleaDeBataille' }>) => [entreeDeDonnee({ category: 'massBattleHazards', id: hazard.id }, detail)];
+  if (resteALEnnemi) return { mb: { ...mb, hazard: { ...hazard, ennemiSeul: true } }, lines: dit({ nature: 'aleaDeBataille', suite: 'surLEnnemi' }) };
+  if (rounds !== undefined) return { mb: { ...mb, hazard: { ...hazard, finApres: mb.round + rounds } }, lines: dit({ nature: 'aleaDeBataille', suite: 'finira', rounds }) };
+  return { mb: { ...mb, ennemi: ennemiSansLesMorts(mb, cat), hazard: undefined }, lines: dit({ nature: 'aleaDeBataille', suite: 'fini', puissance: hazard.releves?.puissance ?? 0 }) };
+}
+
+/** Les participants `ids` d'une Scène ont traversé le champ de bataille : `onDeplacement` joue pour chacun. ADE II 08 l.116,
+ *  l.314, l.320 */
+function traverserLeChamp(get: Get, set: Set, ids: readonly string[]): void {
+  for (const self of get().party.filter((h) => ids.includes(h.id) && !isOutOfAction(h, get().catalogue))) {
+    emitCombatEvent('onDeplacement', { get, set, battle: null, self, sink: (entree) => get().ecrireAuJournal(entree) });
+  }
+}
+
+/** L'application de la Scène de Test jetée `step` : le delta de Puissance de son issue, et la fin du facteur qu'elle lève ;
+ *  chacun de ses participants a agi ce Round, et traversé le champ. ADE II 08 l.116-225, l.314-322 */
 function appliquerLaScene(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de bataille');
   const r = issueEntiere(step);
-  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issueDeTest(r, { requis: 0 }, cat), r.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
-  set({ massBattle: applied.mb });
-  return applied.lines;
+  const issue = issueDeTest(r, { requis: 0 }, cat);
+  const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issue, r.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
+  const fin = issue.reussi ? mettreFinALAlea(applied.mb, scene, cat) : { mb: applied.mb, lines: [] };
+  set({ massBattle: fin.mb });
+  traverserLeChamp(get, set, participantsDuJet(step));
+  return [...applied.lines, ...fin.lines];
 }
 
 /** Le Test de l'armée ennemie contre la position que tiennent les PJ de l'étape jetée `step`, au bonus cumulatif des Rounds
@@ -829,8 +910,8 @@ function opposerLArmee(get: Get, step: CascadeStep & { result: CascadeRoll }): B
 }
 
 /** L'application d'un Round de « Tenez votre position », le Test `step` de l'armée ennemie opposé à celui des PJ, l'étape
- *  `tenue` : son DR net accumule le Point de rupture ; chacun des participants a agi ce Round. ADE II 08 l.161-163 ;
- *  LDB 12 l.160 */
+ *  `tenue` : son DR net accumule le Point de rupture ; chacun des participants a agi ce Round, et traversé le champ. ADE II 08 l.161-163,
+ *  l.314, l.320 ; LDB 12 l.160 */
 function appliquerLaTenue(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }, tenue: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de tenue');
@@ -838,6 +919,7 @@ function appliquerLaTenue(get: Get, set: Set, step: CascadeStep & { result: Casc
   const jet = { sl: tenue.result.sl, roll: tenue.result.roll, enemySL: o.defender.sl - o.attacker.sl };
   const applied = applyHoldResolution(garanti(get().massBattle, step.id, 'bataille de la tenue'), scene, jet, participantsDuJet(tenue), get().forgerUnId, cat);
   set({ massBattle: applied.mb });
+  traverserLeChamp(get, set, participantsDuJet(tenue));
   return applied.lines;
 }
 
@@ -913,18 +995,19 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
 
 // ── Aléa, Test spectaculaire, Rounds, issue (l.120-124/309) ──────────────────────────────────────
 
-/** Refus de poser le facteur environnemental du Round, tiré ou choisi : la raison, ou `null`. ADE II 08 l.309 */
+/** Refus de poser un facteur environnemental, tiré ou choisi : un seul pèse à la fois. ADE II 08 l.309 */
 export function refusDAlea(s: Pick<Jeu, 'massBattle'>, cat: Catalogue): RaisonDuRefus | null {
   const mb = s.massBattle;
   if (!mb || mb.phase !== 'round') return { motif: 'aleaHorsRound' };
   if (mb.awaitingNext) return { motif: 'roundJoue' };
-  return mb.hazard ? { motif: 'aleaDejaPose', alea: dataLabel(garanti(entreeDe('massBattleHazards', mb.hazard, cat), mb.hazard, 'aléa de bataille').label) } : null;
+  return mb.hazard ? { motif: 'aleaDejaPose', alea: dataLabel(rangeeDeLAlea(mb.hazard, cat).label) } : null;
 }
 
-/** Pose le facteur environnemental `h` du Round, que `refusDAlea` admet. */
+/** Pose le facteur environnemental `h`, que `refusDAlea` admet : la Scène qui y met fin rejoint la situation. ADE II 08 l.309-322 */
 function poserLAlea(get: Get, set: Set, h: HazardRow): void {
   const mb = get().massBattle!;
-  set({ massBattle: { ...mb, hazard: h.id } });
+  const posee: MassBattleState = { ...mb, hazard: { id: h.id } };
+  set({ massBattle: { ...posee, situation: uniq([...mb.situation, ...sceneDeFin(posee, get().catalogue)]) } });
   get().ecrireAuJournal(entreeDeDonnee({ category: 'massBattleHazards', id: h.id }, { nature: 'aleaDeBataille' }));
 }
 
@@ -973,55 +1056,117 @@ export function choixDeLaBataille(get: Get, set: Set) {
   } satisfies Partial<CorpsDesChoix>;
 }
 
-/** Ce qui s'ajoute au Test spectaculaire de l'armée `camp` à ce Round : l'état de ses troupes, et pour l'alliée sa préparation.
- *  PUR. ADE II 08 l.55-56, l.71, l.81 */
-const lignesDuChoc = (mb: MassBattleState, camp: Equipe): ModLine[] => [
-  ...(camp === 'allie' ? activityModLines(mb.modificateurAllie + (mb.round === 1 ? mb.firstRoundBonus : 0), t('mbf.modPrep')) : []),
-  ...(mb.lignes?.[camp] ?? []),
-];
+/** Ce qui s'ajoute au Test spectaculaire de l'armée `camp` à ce Round : l'état de ses troupes, et pour l'alliée sa
+ *  préparation et le facteur environnemental. PUR. ADE II 08 l.55-56, l.71, l.81, l.322 */
+function lignesDuChoc(mb: MassBattleState, camp: Equipe, cat: Catalogue): ModLine[] {
+  const rangee = camp === 'allie' ? aleaQuiPese({ massBattle: mb, catalogue: cat })?.rangee : undefined;
+  return [
+    ...(camp === 'allie' ? activityModLines(mb.modificateurAllie + (mb.round === 1 ? mb.firstRoundBonus : 0), t('mbf.modPrep')) : []),
+    ...(rangee?.puissance ? activityModLines(rangee.puissance, dataLabel(rangee.label)) : []),
+    ...(mb.lignes?.[camp] ?? []),
+  ];
+}
 
 /** La somme de ce qui s'ajoute au Test spectaculaire de l'armée `camp` à ce Round (`lignesDuChoc`). PUR. */
-export const bonusDuChoc = (mb: MassBattleState, camp: Equipe): number => lignesDuChoc(mb, camp).reduce((somme, l) => somme + l.value, 0);
+export const bonusDuChoc = (mb: MassBattleState, camp: Equipe, cat: Catalogue): number => lignesDuChoc(mb, camp, cat).reduce((somme, l) => somme + l.value, 0);
 
 /** Ouvre le Test spectaculaire de Puissance du Round : celui de chaque armée, à sa Puissance courante (`lignesDuChoc`).
  *  ADE II 08 l.120 */
 function jouerLeTestSpectaculaire(get: Get, set: Set): void {
   const mb = get().massBattle!;
-  const stake = combatStakeRef(BATTLE_CLASH_KIND, undefined, get().catalogue);
+  const cat = get().catalogue;
+  const stake = combatStakeRef(BATTLE_CLASH_KIND, undefined, cat);
   openSequence(get, set, { title: t('mbf.testSpectaculaire'), purpose: 'test', steps: [
-    etapeDePuissance(get, BATTLE_CLASH_KIND, mb.allie, lignesDuChoc(mb, 'allie'), stake),
-    etapeDePuissance(get, BATTLE_CLASH_KIND, mb.ennemi, lignesDuChoc(mb, 'ennemi'), stake),
+    etapeDePuissance(get, BATTLE_CLASH_KIND, mb.allie, lignesDuChoc(mb, 'allie', cat), stake),
+    etapeDePuissance(get, BATTLE_CLASH_KIND, mb.ennemi, lignesDuChoc(mb, 'ennemi', cat), stake),
   ] });
 }
 
 /** L'issue du Test spectaculaire de Puissance, `allie` et `ennemi` jetés : chaque armée perd la réduction de l'autre
- *  (`mightReduction`), en même temps ; puis la bataille finit, ou attend le Rassemblement et le Round suivant.
- *  ADE II 08 l.120-124 */
-function appliquerLeChoc(get: Get, set: Set, allie: CascadeRoll, ennemi: CascadeRoll): Applique {
+ *  (`mightReduction`), en même temps ; le facteur environnemental joue sa fin de Round ; puis vient le Rassemblement, une
+ *  rencontre pour les soins et les doses des héros (`compteursDeRencontreRemis`). ADE II 08 l.120-122, l.315-316, l.321 */
+function appliquerLeChoc(get: Get, set: Set, allie: CascadeRoll, ennemi: CascadeRoll): { applique: Applique; insert: BuiltCascadeStep[] } {
   const mb = garanti(get().massBattle, BATTLE_CLASH_KIND, 'bataille du Test spectaculaire');
-  const { catalogue: cat, forgerUnId } = get();
+  const { catalogue: cat, forgerUnId, party } = get();
   const pertes = { allie: mightReduction(ennemi.sl), ennemi: mightReduction(allie.sl) };
-  const ally = armyWithMightDelta(mb.allie, -pertes.allie, forgerUnId, cat);
-  const enemy = armyWithMightDelta(mb.ennemi, -pertes.ennemi, forgerUnId, cat);
-  const lines: EntreeDuJournal[] = [entreeDeCompte({ flux: 'batailleDeMasse', quoi: 'choc', round: mb.round, pertes })];
   const joue = ({ roll, sl, success }: CascadeRoll, armee: MassBattleArmy, bonus: number, ote: number): ChocDUneArmee => ({ puissance: armyMight(armee), bonus, jet: roll, dr: sl, reussi: success, ote });
-  let next: MassBattleState = {
-    ...mb, allie: ally, ennemi: enemy,
-    choc: { allie: joue(allie, mb.allie, bonusDuChoc(mb, 'allie'), pertes.ennemi), ennemi: joue(ennemi, mb.ennemi, bonusDuChoc(mb, 'ennemi'), pertes.allie) },
-  };
-  const destroyed = isDestroyed(armyMight(ally)) || isDestroyed(armyMight(enemy));
-  if (destroyed || mb.round >= mb.plannedRounds) {
-    const outcome = battleOutcome(armyMight(ally), armyMight(enemy));
-    next = { ...next, phase: 'over', outcome };
-    lines.push(entreeDeJalon({
-      flux: 'batailleDeMasse', moment: 'cloture', issue: outcome,
-      allie: { id: next.allie.combatant.id, nom: next.allie.label }, ennemi: { id: next.ennemi.combatant.id, nom: next.ennemi.label }, detruite: destroyed,
-    }));
-  } else {
-    next = { ...next, awaitingNext: true };
-  }
-  set({ massBattle: next });
-  return lines;
+  const { mb: apres, releves } = varierLesPuissances(mb, { allie: -pertes.allie, ennemi: -pertes.ennemi }, forgerUnId, cat);
+  set({
+    massBattle: {
+      ...apres, awaitingNext: true,
+      choc: { allie: joue(allie, mb.allie, bonusDuChoc(mb, 'allie', cat), pertes.ennemi), ennemi: joue(ennemi, mb.ennemi, bonusDuChoc(mb, 'ennemi', cat), pertes.allie) },
+    },
+    party: party.map((h) => compteursDeRencontreRemis(h, cat)),
+  });
+  return { applique: [entreeDeCompte({ flux: 'batailleDeMasse', quoi: 'choc', round: mb.round, pertes }), ...entreesDesReleves(apres, releves)], insert: finDuRound(get) };
+}
+
+/** Ce que le facteur environnemental joue à la fin du Round : son Flow, que passe chaque héros vivant, puis le Test de la
+ *  troupe alliée ; rien sans lui. ADE II 08 l.315-316 */
+function finDuRound(get: Get): BuiltCascadeStep[] {
+  const cat = get().catalogue;
+  const rangee = aleaQuiPese(get())?.rangee;
+  if (!rangee) return [];
+  const { id, finDeRound, troupe } = rangee;
+  const deLaTroupe = troupe && garanti(monoStep({
+    id: idDansLaSequence(get, BATTLE_TROOP_KIND, 'test'), kind: BATTLE_TROOP_KIND, label: dataLabel(rangee.label), rollLabel: libelleDuTeste({ skill: troupe.test.skill }, cat),
+    difficulty: troupe.test.difficulty, stake: combatStakeRef(BATTLE_TROOP_KIND, { entryId: id, entryCategory: 'massBattleHazards' }, cat),
+    monde: t('mbf.troupesAlliees'), ligne: { valeur: troupe.valeur, test: { skill: troupe.test.skill } }, meta: { alea: id },
+  }, cat), id, 'Test de la troupe alliée');
+  return [
+    ...(finDeRound ? [coutureStep({ id: idDansLaSequence(get, BATTLE_ROUND_END_KIND, 'test'), kind: BATTLE_ROUND_END_KIND, label: stepDetail(t('mbf.finDuRound'), dataLabel(rangee.label)), meta: { alea: id } })] : []),
+    ...(deLaTroupe ? [deLaTroupe] : []),
+  ];
+}
+
+/** Joue `flow` du facteur `rangee` pour les héros, sous le premier vivant. ADE II 08 l.315-316 */
+const jouerPourLesHeros = (get: Get, set: Set, rangee: HazardRow, flow: Flow): { applique: Applique } =>
+  jouerLeFlowDeLaCompagnie(get, set, get().party.find((h) => !h.dead), flow, rangee.label);
+
+/** Le facteur que joue l'étape `step` de la fin du Round. */
+const aleaDeLEtape = (get: Get, step: CascadeStep): HazardRow => garanti(entreeDe('massBattleHazards', String(step.meta?.alea), get().catalogue), step.id, 'aléa de bataille');
+
+/** Une armée de la bataille `mb` est-elle détruite ? ADE II 08 l.19, l.124 */
+const uneArmeeDetruite = (mb: MassBattleState): boolean => isDestroyed(armyMight(mb.allie)) || isDestroyed(armyMight(mb.ennemi));
+
+/** Le Round joué de la bataille `mb` est-il son dernier ? ADE II 08 l.124 */
+export const dernierRoundJoue = (mb: MassBattleState): boolean => !!mb.awaitingNext && (mb.round >= mb.plannedRounds || uneArmeeDetruite(mb));
+
+/** Termine la bataille sur son issue ; l'armée alliée vaincue choisit de fuir ou de tenir (`choixDuVaincu`). ADE II 08 l.124 */
+function terminerLaBataille(get: Get, set: Set): void {
+  const mb = get().massBattle!;
+  const finie: MassBattleState = { ...mb, awaitingNext: false, phase: 'over', outcome: battleOutcome(armyMight(mb.allie), armyMight(mb.ennemi)) };
+  set({ massBattle: finie });
+  const choix = finie.outcome === 'ennemi' && !uneArmeeDetruite(finie) ? choixDuVaincu(get) : undefined;
+  if (choix) ouvrirLEtape(get, set, choix, t('mbf.choixDuVaincu'));
+  else get().ecrireAuJournal(clotureDeLaBataille(finie, uneArmeeDetruite(finie)));
+}
+
+/** La clôture de la bataille `mb` au journal, son armée vaincue `detruite` ou en fuite. ADE II 08 l.124 */
+const clotureDeLaBataille = (mb: MassBattleState, detruite: boolean): EntreeDuJournal => entreeDeJalon({
+  flux: 'batailleDeMasse', moment: 'cloture', issue: garanti(mb.outcome, BATTLE_ROUT_KIND, 'issue de la bataille'),
+  allie: { id: mb.allie.combatant.id, nom: mb.allie.label }, ennemi: { id: mb.ennemi.combatant.id, nom: mb.ennemi.label }, detruite,
+});
+
+/** Le choix de l'armée alliée vaincue, que prend le premier héros vivant ; `undefined` sans lui : elle fuit. ADE II 08 l.124 */
+function choixDuVaincu(get: Get): BuiltCascadeStep | undefined {
+  const meneur = get().party.find((h) => !h.dead);
+  return meneur && choiceStep({
+    id: idDansLaSequence(get, BATTLE_ROUT_KIND, 'test'), kind: BATTLE_ROUT_KIND, actorId: meneur.id, icon: 'objet/arme', label: t('mbf.choixDuVaincu'),
+    options: [
+      { key: 'fuir', label: t('mbf.fuir'), detail: t('mbf.fuir.detail') },
+      { key: 'tenir', label: t('mbf.tenir'), detail: t('mbf.tenir.detail') },
+    ],
+    defaultChoice: 'fuir', stakeRule: { category: 'regles', id: 'cloture-de-la-bataille' },
+  });
+}
+
+/** L'armée alliée vaincue tient, et elle est détruite, ou fuit avec la Puissance qui lui reste. ADE II 08 l.124 */
+function appliquerLeChoixDuVaincu(get: Get, set: Set, tient: boolean): Applique {
+  const mb = garanti(get().massBattle, BATTLE_ROUT_KIND, 'bataille perdue');
+  const finie = tient ? { ...mb, allie: armyWithMightDelta(mb.allie, -armyMight(mb.allie), get().forgerUnId, get().catalogue), aTenu: true as const } : mb;
+  set({ massBattle: finie });
+  return [clotureDeLaBataille(finie, tient)];
 }
 
 /** Ce qui ferme le passage au Round suivant, la validation de la bataille : la préparation, la bataille terminée, ou
@@ -1033,28 +1178,36 @@ export function fermetureDuRoundSuivant(s: Pick<Jeu, 'massBattle'>): FermetureDu
   return mb?.awaitingNext ? null : 'testSpectaculaireDu';
 }
 
-/** Passe au Round suivant (l.124) : compose la nouvelle SITUATION et réinitialise l'état par-Round. */
+/** Passe au Round suivant : compose la nouvelle SITUATION et réinitialise l'état par-Round ; le facteur environnemental qui
+ *  finissait ne pèse plus. ADE II 08 l.124, l.320 */
 function passerAuRoundSuivant(get: Get, set: Set): void {
   const mb = get().massBattle!;
-  const advanced: MassBattleState = { ...mb, round: mb.round + 1 };
+  const fini = mb.hazard?.finApres !== undefined && mb.hazard.finApres <= mb.round ? mb.hazard : undefined;
   set({ massBattle: {
-    ...advanced, situation: [], resolvedScenes: [], actedHeroes: [], assignment: {}, ralliedHeroes: [], hazard: undefined, awaitingNext: false, choc: undefined,
+    ...mb, round: mb.round + 1, situation: [], resolvedScenes: [], actedHeroes: [], assignment: {}, ralliedHeroes: [], hazard: fini ? undefined : mb.hazard, awaitingNext: false, choc: undefined,
   } });
+  if (fini) get().ecrireAuJournal(entreeDeDonnee({ category: 'massBattleHazards', id: fini.id }, { nature: 'aleaDeBataille', suite: 'fini', puissance: 0 }));
   configurerLeTerrain(get, set);
 }
 
-/** La validation de la bataille : le Round suivant (`fermetureDuRoundSuivant`). ADE II 08 l.124 */
+/** La validation de la bataille (`fermetureDuRoundSuivant`) : le Round suivant, ou après le dernier son issue. ADE II 08 l.124 */
 export function validationsDeBatailleDeMasse(get: Get, set: Set) {
-  return { batailleDeMasse: () => passerAuRoundSuivant(get, set) } satisfies Partial<ValidationsDeFenetre>;
+  return { batailleDeMasse: () => (dernierRoundJoue(get().massBattle!) ? terminerLaBataille : passerAuRoundSuivant)(get, set) } satisfies Partial<ValidationsDeFenetre>;
 }
 
-/** Ferme la bataille et revient au jeu, puis joue sa suite (`MassBattleState.suite`). */
+/** Ferme la bataille et revient au jeu, puis joue sa suite (`MassBattleState.suite`) ; les morts relevés ne comptent plus.
+ *  ADE II 08 l.321 */
 function cloreLaBataille(get: Get, set: Set): void {
-  const { allie, ennemi, outcome, suite, generalAbattu = false } = garanti(get().massBattle, 'massBattle', 'bataille à clore');
-  set({ massBattle: null, screen: get().scene ? 'campaign' : 'menu' });
+  const mb = garanti(get().massBattle, 'massBattle', 'bataille à clore');
+  const cat = get().catalogue;
+  const { allie, outcome, suite, generalAbattu = false, aTenu = false } = mb;
+  const ennemi = ennemiSansLesMorts(mb, cat);
+  const party = structuredClone(get().party);
+  for (const h of party) applyOps(h, [{ op: 'leverLEffetDurable', effet: 'pieges-reperes' }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: cat });
+  set({ party, massBattle: null, screen: get().scene ? 'campaign' : 'menu' });
   if (!suite) return;
   const lue = (a: MassBattleArmy) => ({ depart: armyStartMight(a), finale: armyMight(a) });
-  jouerLesClotures(get, set, [{ verbe: 'suivreLaBataille', ...suite, issue: garanti(outcome, 'outcome', 'issue de la bataille'), puissances: { allie: lue(allie), ennemi: lue(ennemi) }, generalAbattu }]);
+  jouerLesClotures(get, set, [{ verbe: 'suivreLaBataille', ...suite, issue: garanti(outcome, 'outcome', 'issue de la bataille'), puissances: { allie: lue(allie), ennemi: lue(ennemi) }, generalAbattu, aTenu }]);
 }
 
 // ── Sélecteurs pour la vue ───────────────────────────────────────────────────────────────────────
@@ -1075,10 +1228,12 @@ const BATTLE_WHEN_LABEL = (): Record<string, string> => ({
   combatWon: t('mbf.whenCombatWon'), combatLost: t('mbf.whenCombatLost'),
 });
 
-/** Aperçu chiffré des effets d'une Scène de Round (base + conditionnels). */
-export function battleSceneEffectLabel(def: ActivityDef): string {
+/** Aperçu chiffré des effets d'une Scène de Round (base + conditionnels), précédé du facteur environnemental qu'elle lève.
+ *  ADE II 08 l.314-322 */
+export function battleSceneEffectLabel(def: ActivityDef, cat: Catalogue): string {
   if (def.threat) return t('mbf.threatEffect', { penalty: def.threat.penalty });
-  const parts: string[] = [];
+  const leve = collectionDuCatalogue('massBattleHazards', cat).find(({ fin }) => fin?.scene.id === def.id);
+  const parts: string[] = leve ? [t(leve.fin?.resteALEnnemi ? 'mbf.facteurALEnnemi' : 'mbf.leveLeFacteur', { label: leve.label })] : [];
   for (const b of def.outcomes ?? []) {
     for (const o of (b.battle ?? [])) {
       const cond = b.when ? t('mbf.condWhen', { what: BATTLE_WHEN_LABEL()[b.when] ?? b.when }) : b.minSL === 6 ? t('mbf.condAstounding') : '';
@@ -1120,8 +1275,19 @@ export const TABLES = {
     [BATTLE_CLASH_KIND]: (get, set, step, _hero, { steps, index }) => {
       const allie = steps[index - 1];
       if (allie?.kind !== BATTLE_CLASH_KIND || !estJete(allie.result) || !estJete(step.result)) return {};
-      return { applique: appliquerLeChoc(get, set, allie.result, step.result) };
+      return appliquerLeChoc(get, set, allie.result, step.result);
     },
+    /** ADE II 08 l.315-316 */
+    [BATTLE_ROUND_END_KIND]: (get, set, step) => {
+      const rangee = aleaDeLEtape(get, step);
+      return jouerPourLesHeros(get, set, rangee, garanti(rangee.finDeRound, rangee.id, 'fin de Round du facteur'));
+    },
+    /** ADE II 08 l.316 */
+    [BATTLE_TROOP_KIND]: (get, set, step) => {
+      const rangee = aleaDeLEtape(get, step);
+      return estJete(step.result) && !step.result.success ? jouerPourLesHeros(get, set, rangee, garanti(rangee.troupe, rangee.id, 'Test de la troupe').echec) : {};
+    },
+    [BATTLE_ROUT_KIND]: (get, set, step) => ({ applique: appliquerLeChoixDuVaincu(get, set, step.chosen === 'tenir') }),
     [BATTLE_HAZARD_KIND]: (get, set, step) => {
       poserLAlea(get, set, battleHazard(garanti(step.table?.result, step.id, 'facteur environnemental tiré').die, get().catalogue));
     },

@@ -209,6 +209,7 @@ test('un ci.yml sans bloc `jobs:` LÈVE au lieu de rendre une règle vide', () =
 // hors des conditions de course.
 
 const JOBS = blocsDeJobs({ cwd: RACINE })
+const SI_DE_REPRISE = "${{ steps.depot.outcome != 'success' }}"
 
 // #3412, #5041 : un job est sauté hors de sa course par l'`if:` de niveau job de `SI_DE_COURSE`. Une condition
 // fausse rend des checks requis VERTS SANS JEU, sur la file ou sur la branche ; une condition d'événement sur
@@ -218,17 +219,17 @@ const JOBS = blocsDeJobs({ cwd: RACINE })
 const ecartsDeCourse = (jobs) => jobs.flatMap((bloc) => {
   const { job, cles, texte } = bloc
   const attendue = SI_DE_COURSE[courseDuJob(job)]
-  const [checkout, prologue] = stepsDu(texte)
+  const [checkout, reprise, prologue] = stepsDu(texte)
   return [
     ...((cles.if ?? null) === attendue ? [] : [`${job} : \`if: ${cles.if ?? '(absent)'}\``]),
     ...(matriceDe(bloc) && job !== JOB_DE_LA_SUITE ? [`${job} : job matrice sans course de tête`] : []),
-    ...[['checkout', checkout], ['prologue', prologue]]
-      .filter(([, step]) => !step || step.si !== null)
+    ...[['checkout', checkout, null], ['reprise du checkout', reprise, SI_DE_REPRISE], ['prologue', prologue, null]]
+      .filter(([, step, si]) => !step || step.si !== si)
       .map(([nom, step]) => `${job} / ${nom} : ${step ? `\`if: ${step.si}\`` : 'absent'}`),
   ]
 })
 
-test('chaque job de `ci.yml` porte au niveau JOB EXACTEMENT la condition de sa course (`SI_DE_COURSE`), son checkout et son prologue aucune', () => {
+test('chaque job de `ci.yml` porte au niveau JOB EXACTEMENT la condition de sa course (`SI_DE_COURSE`), son checkout et son prologue aucune, la reprise du checkout la sienne', () => {
   assert.ok(JOBS.some((b) => b.job === JOB_DE_BRANCHE), `le job de branche « ${JOB_DE_BRANCHE} » est absent de ci.yml`)
   assert.deepEqual(ecartsDeCourse(JOBS), [])
 })
@@ -244,13 +245,25 @@ test('une course INVERSÉE sur un job de file, ou une condition absente, est un 
   assert.deepEqual(variante(`\n  ${JOB_DE_BRANCHE}:\n    runs-on: ubuntu-latest\n    if: ${SI_DE_COURSE.branche}\n`, `\n  ${JOB_DE_BRANCHE}:\n    runs-on: ubuntu-latest\n`),
     [`${JOB_DE_BRANCHE} : \`if: (absent)\``])
   assert.deepEqual(variante(/(\n {2}suite:\n[\s\S]*?) {4}if: [^\n]*\n/, '$1'), ['suite : `if: (absent)`'])
-  assert.deepEqual(variante(/(\n {2}suite:\n[\s\S]*?) {6}- uses: actions\/checkout@v7\n/, `$1      - if: ${SI_DE_COURSE.file}\n        uses: actions/checkout@v7\n`),
+  assert.deepEqual(variante(/(\n {2}suite:\n[\s\S]*?) {6}- id: depot\n/, `$1      - id: depot\n        if: ${SI_DE_COURSE.file}\n`),
     [`suite / checkout : \`if: ${SI_DE_COURSE.file}\``])
+})
+
+test('le premier checkout d’un job de `ci.yml` se coupe à 5 minutes sans rougir, et le second est le même, qui rougit (#5041)', () => {
+  const corps = ({ bloc }) => bloc.split('\n').filter((l) => !/^ {6}- |^ {8}continue-on-error: /.test(l)).join('\n').trimEnd()
+  for (const { job, texte } of JOBS) {
+    const [checkout, reprise, ...suite] = stepsDu(texte)
+    assert.equal(checkout.id, 'depot', job)
+    assert.match(checkout.bloc, /^ {8}timeout-minutes: 5$/m, job)
+    assert.deepEqual([checkout.tolerant, reprise.tolerant, suite.some((s) => s.tolerant)], [true, false, false], job)
+    assert.equal(corps(reprise), corps(checkout), job)
+  }
 })
 
 test('un job matrice de `ci.yml` que `suite.yml` ne joue pas est un écart nommé : ses checks manqueraient à la tête de la PR', () => {
   const texte = `on:\n  merge_group:\njobs:\n  lot:\n    runs-on: x\n    if: ${SI_DE_COURSE.file}\n${MATRICE}    steps:\n` +
-    '      - uses: actions/checkout@v7\n      - id: prologue\n        uses: ./.github/actions/prologue\n'
+    `      - uses: actions/checkout@v7\n      - if: ${SI_DE_REPRISE}\n        uses: actions/checkout@v7\n` +
+    '      - id: prologue\n        uses: ./.github/actions/prologue\n'
   assert.deepEqual(ecartsDeCourse(blocsDeJobs({ texte })), ['lot : job matrice sans course de tête'])
 })
 

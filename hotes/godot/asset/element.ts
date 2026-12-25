@@ -16,7 +16,7 @@
  * son Amélioration offre, où elle montre son nœud `ouvert` si une pièce y est montée, `ferme` sinon (#2987). Un véhicule
  * ou une pièce d'Amélioration dit, `selon` une Amélioration montée, ce qui change : ses nœuds `avec-<amelioration>`
  * (`noeudSelon`), montrés seulement quand elle est montée, `sans-<amelioration>` seulement quand elle ne l'est pas, et,
- * pour un véhicule, les postes qu'elle offre, qui remplacent ceux de chaque bord qu'elle nomme (MDG 12 l.362, Sabord). Un
+ * pour un véhicule, les postes qu'elle offre, qui remplacent ceux de chaque bord qu'elle nomme (MDG 12 l.364, Sabord). Un
  * décor dit de même, `selon` la saison du jeu (`SAISONS`), ses nœuds `avec-<saison>` et `sans-<saison>`, et la couleur que
  * prend en cette saison l'emplacement de palette d'une de ses surfaces (#4335). Une arête (`arete`) porte, en un nœud
  * racine par pièce (`PieceDArete`, surface du noyau), les pièces que l'hôte pose sur les arêtes des apparences de sa

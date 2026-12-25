@@ -72,7 +72,7 @@ describe('recruterLEquipage / renvoyerLEquipage (#228)', () => {
     expect(weeklyCrewWageBrass(v.crew)).toBe(1152);
   });
 
-  it('l’embauche s’arrête à la borne : les places d’Équipage libres, puis la cale jusqu’à son plafond dur en gens de Taille Moyenne (MDG 12 l.21-35, l.72-75 ; MDG 14 l.293-302)', () => {
+  it('l’embauche s’arrête à la borne : les places d’Équipage libres, puis la cale jusqu’à son plafond dur en gens de Taille Moyenne (MDG 12 l.21-37, l.74-77 ; MDG 14 l.293-302)', () => {
     // Cogue (Équipage 15, Contenance 300, plafond dur 450) : 1 héros et 13 inscrits laissent 1 place ; 438 Enc de cale en
     // laissent 12 sous le plafond, soit 2.
     const { get, set, read } = mkStore({

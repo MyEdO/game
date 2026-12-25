@@ -22,7 +22,7 @@ import { refKey } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { degatsSubis, isRepairable } from '../../engine/repair';
 import { casterTalents, talentOuvre } from '../../engine/grimoire';
-import { priestCult } from '../../engine/magic';
+import { leDieuReprouveLePort, priestCult } from '../../engine/magic';
 import { castingKindOf } from '../../engine/combatFeatures/dispatch';
 import { isPrayerFamily } from '../../engine/combatFeatures/types';
 import { cleDeLaListe, fluxDesSorts, sortsDuPnj } from '../../engine/sortsDuPnj';
@@ -352,13 +352,16 @@ function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string, cat: Catalogue): bool
 }
 
 /** L'équipement que le plan de `c` (`planDe`) attend à son niveau courant (`equipementAttendu`) et que `c` ne possède
- *  pas : une possession qui sert encore ou se répare (`isRepairable`) compte pour un objet qu'elle couvre (`couvreAuPlan`),
- *  l'armure d'une pièce pour tous ceux qu'elle couvre. CRB 018 l.25 ; LDB 62 l.135 ; MyEdO/game#5601 ; MyEdO/game#5602 */
+ *  pas, hors l'objet que son dieu réprouve (`leDieuReprouveLePort`) : une possession qui sert encore ou se répare
+ *  (`isRepairable`) compte pour un objet qu'elle couvre (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle couvre.
+ *  CRB 018 l.25 ; LDB 40 l.25-31 ; LDB 62 l.135 ; MyEdO/game#5601 ; MyEdO/game#5602 */
+
 export function equipementManquant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ObjetDuPlan[] {
   const plan = planDe(c, cat);
   if (!plan) return [];
   const libres = (c.items ?? []).flatMap((i) => (i.trappingId && (degatsSubis(i) === 0 || isRepairable(i, cat)) ? [i.trappingId] : []));
   return equipementAttendu(plan, c.careerLevel ?? 1, cat).filter(({ ref }) => {
+    if (leDieuReprouveLePort(c, garanti(gabaritDObjet(ref.id, undefined, undefined, cat), ref.id, 'objet du plan'), cat)) return false;
     const i = libres.findIndex((id) => couvreAuPlan(ref, id, cat));
     if (i < 0) return true;
     if (!entreeDe('trappings', libres[i], cat)?.remplace) libres.splice(i, 1);
@@ -436,7 +439,7 @@ type PasSimule = { heros: Combatant; etapes: EtapeDeProgression[] };
 /** Les sorts que le Talent de lanceur `talent`, que `heros` vient d'acheter, lui donne d'office : ceux que `sortsDuPnj`
  *  tire de `des` au quota de sa liste, ses sorts connus pris pour choisis, que `talent` ouvre (`talentOuvre`) et que `selection` retient,
  *  achetés un à un (`acheterLeSort`) ; aucun si `talent` n'est pas un Talent de lanceur. LDB 10 l.625 ;
- *  LDB 10 l.706 ; LDB 10 l.714 */
+ *  LDB 10 l.707 ; LDB 10 l.715 */
 function sortsInclus(heros: Combatant, talent: RefDesignee, des: SourceDeDes, selection: SelectionDuJeu, cat: Catalogue): PasSimule {
   const lanceur = casterTalents(heros, cat).find((t) => t.talentId === talent.id && memeSpecialisation(t.spec, talent.spec));
   if (!lanceur) return { heros, etapes: [] };

@@ -29,6 +29,7 @@ import { applyAttackResult, firedWeapon } from './combatFlow';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { leaveChef } from './monde/shipPostes';
+import { PASSE } from './laissezPasser.testkit';
 
 const cat = catalogueDuProcessus();
 /** L'objet `id` du catalogue, gravé de `n` exemplaires de `rune` ; hors service sans `porte`. */
@@ -62,12 +63,12 @@ const lu = (banc: Banc, id: string): Combatant => banc.getState().battle!.combat
 const enMelee = (a: Combatant, c: Combatant, jet: number, location: HitLocation = 'corps'): AttackResult =>
   resolveMelee(a, c, a.weapons[0], desEnSuite([jet], { ensuite: 50 }), { defense: 'aucune', location }, cat);
 const auTir = (a: Combatant, c: Combatant, arme: Weapon, jet: number): AttackResult =>
-  resolveRanged(() => undefined, a, c, arme, desEnSuite([jet], { ensuite: 50 }), 4, 'corps', undefined, undefined, 2, false, undefined, undefined, false, cat);
+  resolveRanged(() => undefined, a, c, arme, desEnSuite([jet], { ensuite: 50 }), 4, 'corps', undefined, undefined, 2, false, undefined, undefined, { deFace: false }, cat);
 
 /** Le coup `res` de `a` porté à `c` par `arme`, chaque dé de la suite tombé sur 5 : les étapes tirées, et la partie. */
 function frapper(a: Combatant, c: Combatant, res: AttackResult, arme = a.weapons[0]) {
   const banc = auCombat([a, c], 5);
-  applyAttackResult(banc.getState, banc.setState, a, c, arme, res);
+  applyAttackResult(banc.getState, banc.setState, a, c, arme, res, { suite: { passe: PASSE } });
   return { etapes: draineEtapes(banc.getState, 50, (e) => 5 * (e.de?.spec.n ?? 1)), banc };
 }
 
@@ -91,7 +92,7 @@ describe('talismans : le porteur seul (DPG 34 l.175-261)', () => {
       const c = heros([grave('amulette', 'rune-de-garde', true, n)]);
       return [
         resolveMelee(epeiste, c, epeiste.weapons[0], desEnSuite([12], { ensuite: 50 }), { defense: 'aucune' }, cat),
-        resolveRanged(() => undefined, archer, c, archer.weapons[0], desEnSuite([12], { ensuite: 50 }), 4, undefined, undefined, undefined, 2, false, undefined, undefined, false, cat),
+        resolveRanged(() => undefined, archer, c, archer.weapons[0], desEnSuite([12], { ensuite: 50 }), 4, undefined, undefined, undefined, 2, false, undefined, undefined, { deFace: false }, cat),
       ].map((r) => r.attackerDetail!.target);
     };
     const nu = cibles(0);
@@ -182,7 +183,7 @@ describe.each(['4e', '5e'] as const)('runes d’ingénierie : les servants, cœu
     const archer = heros([grave('arc')], { id: 'e', kind: 'ennemi', pos: { x: 9, y: 0 } });
     archer.characteristics['capacite-de-tir'] = 70;
     const couverts = (['moyenne', 'totale', 'couvert-ou-a-terre'] as const).flatMap((rangee) => ligneDeRegle('cible-sous-couverture', rangee, { canal: 'distance' }, sous) ?? []);
-    const cibles = (rune: string, n: number, env: LigneDeModificateur[] = []) => chacun(equipage(rune, n), (c) => resolveRanged(() => undefined, archer, c, archer.weapons[0], desEnSuite([50], { ensuite: 50 }), 6, undefined, env, undefined, 2, false, undefined, undefined, false, sous).attackerDetail!.target);
+    const cibles = (rune: string, n: number, env: LigneDeModificateur[] = []) => chacun(equipage(rune, n), (c) => resolveRanged(() => undefined, archer, c, archer.weapons[0], desEnSuite([50], { ensuite: 50 }), 6, undefined, env, undefined, 2, false, undefined, undefined, { deFace: false }, sous).attackerDetail!.target);
     const DEFENSE = 'rune-maitresse-de-defense';
     const perte = (env?: LigneDeModificateur[]) => { const nu = cibles(DEFENSE, 0); return cibles(DEFENSE, 1, env).map((v, i) => v - nu[i]); };
     expect(perte()).toEqual([-30, -30, -30, 0]);

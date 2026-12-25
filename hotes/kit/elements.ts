@@ -164,7 +164,7 @@ export function saisie(s: Saisie): string {
   switch (s.type) {
     case 'fixe': return place('', ` data-valeur="${esc(JSON.stringify(s.valeur))}"`);
     case 'saisieChoix': return place(
-      `${rubrique({ texte: esc(s.libelle) })}${segments(s.valeurs.map((v, i) => [String(i), esc(v.libelle), v.refus] as const), String(s.valeurs.findIndex((v) => v.presse)), 'data-a="valeur"')}`,
+      `${rubrique({ texte: esc(s.libelle) })}${segments(s.valeurs.map((v, i) => [String(i), esc(v.libelle), v.refus, v.detail] as const), String(s.valeurs.findIndex((v) => v.presse)), 'data-a="valeur"')}`,
       ` data-valeurs="${esc(JSON.stringify(s.valeurs.map((v) => v.valeur)))}"${s.optionnel ? '' : ` data-attente="${esc(s.attente)}"`}`,
     );
     case 'saisieNombre': return place(champ(esc(s.libelle), `min="${s.min}" max="${s.max}" step="${s.pas}"`, { valeur: String(s.valeur), nature: 'nombre' }));

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { BoxGeometry, Group, Mesh, PerspectiveCamera } from 'three';
 import { expect, it } from 'vitest';
-import { EYE_H, type Scene } from '../../src/noyau/index';
-import { armerLesBarques, suivreLesBarques } from './passeurs';
+import { EYE_H, type PlanDuBatiment, type Scene } from '../../src/noyau/index';
+import { armerLesAscenseurs, armerLesBarques, suivreLesNavettes } from './passeurs';
 
 const EAU_M = -2.5;
 const scene = { pontons: [
@@ -12,11 +12,11 @@ const scene = { pontons: [
 
 async function auBordDeLEau() {
   const racine = document.createElement('div'), camera = new PerspectiveCamera();
-  const { barques } = await armerLesBarques(scene, { x: 10, z: 0 }, EAU_M, async () => new Group().add(new Mesh(new BoxGeometry(2, 1, 5))));
-  const passeurs = suivreLesBarques(racine, camera, barques, () => EYE_H), bouton = racine.querySelector('button')!;
+  const { navettes } = await armerLesBarques(scene, { x: 10, z: 0 }, EAU_M, async () => new Group().add(new Mesh(new BoxGeometry(2, 1, 5))));
+  const passeurs = suivreLesNavettes(racine, camera, navettes, ({ y }) => y + EYE_H, EYE_H), bouton = racine.querySelector('button')!;
   const aide = () => { passeurs.indiquer(); return bouton.hidden ? null : bouton.textContent; };
   const jusquAuQuai = () => { for (let i = 0; i < 1000; i++) if (passeurs.avancer(0.1)) return i / 10; return undefined; };
-  return { camera, passeurs, corps: barques[0].corps, aide, jusquAuQuai };
+  return { camera, passeurs, corps: navettes[0].corps, aide, jusquAuQuai };
 }
 
 it('la barque du ponton porte le visiteur jusqu’à l’autre, debout sur ses planches, et l’en ramène', async () => {
@@ -55,4 +55,29 @@ it('elle laisse là qui la quitte en route, et revient d’où elle partait', as
   expect(corps.position.z).toBeGreaterThan(10);
   passeurs.debarquer();
   expect([passeurs.aBord(), corps.position.z]).toEqual([false, 6.85]);
+});
+
+it('l’ascenseur mène le visiteur de la rue à l’étage, son contrepoids à l’inverse, et redescend', async () => {
+  const racine = document.createElement('div'), camera = new PerspectiveCamera(), HAUT_M = 15;
+  const plan = { planchers: [{ emprise: 'tour' }], ascenseurs: [{ passage: 'tour|entree', seuil: { x: 10, y: 8 }, dehors: { x: 0, y: 1 }, haut: HAUT_M, largeur: 1.9 }] } as unknown as PlanDuBatiment;
+  const { equipages, navettes } = await armerLesAscenseurs([plan], { x: 10, z: 0 }, () => 4, async (lots) => {
+    expect(lots.length).toBeGreaterThan(0);
+    return new Group();
+  });
+  const [{ corps, contrepoids, rives: [rue, etage] }] = navettes, ascenseur = suivreLesNavettes(racine, camera, navettes, ({ y }) => y + EYE_H, EYE_H), bouton = racine.querySelector('button')!;
+  const aide = () => { ascenseur.indiquer(); return bouton.hidden ? null : bouton.textContent; };
+  expect(equipages.children[0].position.y, 'levé avec sa maison').toBe(4);
+  expect([rue.bout.z > 8, etage.bout.z < 8]).toEqual([true, true]);
+  camera.position.set(0, EYE_H, rue.bout.z);
+  expect(aide()).toBe('E · Monter par l’ascenseur');
+  ascenseur.actionner();
+  ascenseur.avancer(8);
+  expect(corps.position.y).toBeGreaterThan(2);
+  expect(corps.position.y + contrepoids!.position.y).toBeCloseTo(rue.quai.y + etage.quai.y);
+  expect(camera.position.y - corps.position.y, 'debout sur le plancher').toBeCloseTo(EYE_H);
+  while (!ascenseur.avancer(0.1));
+  expect(camera.position.toArray()).toEqual([0, HAUT_M + EYE_H, etage.bout.z]);
+  expect(aide()).toBe('E · Descendre par l’ascenseur');
+  camera.position.set(0, EYE_H, rue.bout.z);
+  expect(aide(), 'la cabine est en haut').toBe('E · Appeler l’ascenseur');
 });

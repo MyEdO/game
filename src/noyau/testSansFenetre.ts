@@ -37,18 +37,20 @@ import { jouerLIssueDuTest } from './triggeredEffects';
  * Un acteur surfacé est refusé par `refusePorte` ; en PROD le jet est rendu quand même.
  *
  * `teste` : ce que le Test teste, dont `actor` est le porteur (#4848) ; `value`/`difficulty`/`rng`, et `modifier`/`dr` de
- * `sur` : la forme de `rollTest` (`engine/tests.ts`), passés tels quels ; le reste de `sur` : le contexte du jet
+ * `sur` : la forme de `rollTest` (`engine/tests.ts`), passés tels quels ; son `set` et son `tue` vont à l'issue
+ * (`jouerLIssueDuTest`) ; le reste de `sur` : le contexte du jet
  * (`contexteDuJet`).
  */
 export function rollSansPilote(
   get: Get, actor: Combatant, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG, denouer: (jet: TestResult) => EntreeDuJournal[],
-  sur: { modifier?: number; dr?: number } & ReturnType<typeof contexteDuJet> = {},
+  sur: { modifier?: number; dr?: number; set?: SetFn; tue?: boolean } & ReturnType<typeof contexteDuJet> = {},
 ): EntreeDuJournal[] {
   if (surfaceOf(get, actor.id)) refusePorte(`jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`);
   const porte: JetDeTest = { porteur: actor.id, teste, ...contexteDuJet(sur) };
+  const peche = actor.sinPoints ?? 0; // LDB 40 l.36, l.46
   const jet = rollTest(porte, value, difficulty, rng, sur.modifier, undefined, catalogueDu(get()), [], sur.dr);
   const entrees = denouer(jet);
-  return [...entrees, ...jouerLIssueDuTest(get, actor, { reussi: jet.success, sl: jet.sl, jet: porte })];
+  return [...entrees, ...jouerLIssueDuTest(get, actor, { reussi: jet.success, sl: jet.sl, de: jet.roll, jet: porte, peche, set: sur.set, enLigne: true, tue: sur.tue })];
 }
 
 /** La réaction de `defenseur` contre le jet figé `aT` : `denouer` joue ce que l'opposition décide, puis
@@ -63,7 +65,7 @@ export function reagirSansFenetre(
   const opposition = resolveOpposed(aT, jet);
   const entrees = denouer(jet, opposition);
   if (opposition.winner === 'egalite') return entrees;
-  return [...entrees, ...jouerLIssueDuTest(get, defenseur.id, { reussi: opposition.winner === 'defenseur', sl: jet.sl, jet: porte, set })];
+  return [...entrees, ...jouerLIssueDuTest(get, defenseur.id, { reussi: opposition.winner === 'defenseur', sl: jet.sl, de: jet.roll, jet: porte, set })];
 }
 
 /** Le jet d'un Test sans porteur, l'entrave ou l'objet qui veille : personne n'en joue l'issue. */

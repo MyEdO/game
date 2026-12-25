@@ -1,7 +1,8 @@
 import { dayIndex, MINUTES_PER_DAY } from '../../engine/clock';
 
 type Position = { x: number; z: number; lacet?: number };
-type Etape = Position & { adresse?: string } & ({ poste?: never } | { poste: true; lacet: number });
+/** Une étape de tournée ; `solM`, la cote (m) au-dessus de la rue du plancher d'un poste à l'étage. */
+type Etape = Position & { adresse?: string } & ({ poste?: never; solM?: never } | { poste: true; lacet: number; solM?: number });
 export interface HoraireDeVille {
   debut: number;
   fin: number;
@@ -38,12 +39,13 @@ export function lireLesHorairesDeVille(id: string, horaires: unknown, adresses: 
         const pose = adresse === undefined ? etape : adresses.get(adresse)?.arrivee;
         if (!estUnePosition(pose)) throw new Error('Étape invalide pour ' + id + ' : ' + JSON.stringify(etape));
         if (adresse === undefined && 'poste' in pose) {
-          const lieu = 'adresse' in pose ? pose.adresse : undefined;
+          const lieu = 'adresse' in pose ? pose.adresse : undefined, solM = 'solM' in pose ? pose.solM : undefined;
           if (pose.poste !== true || pose.lacet === undefined
-            || (lieu !== undefined && (typeof lieu !== 'string' || !adresses.has(lieu)))) {
+            || (lieu !== undefined && (typeof lieu !== 'string' || !adresses.has(lieu)))
+            || (solM !== undefined && !(typeof solM === 'number' && Number.isFinite(solM)))) {
             throw new Error('Poste invalide pour ' + id + ' : ' + JSON.stringify(etape));
           }
-          return { x: pose.x, z: pose.z, lacet: pose.lacet, poste: true, adresse: lieu };
+          return { x: pose.x, z: pose.z, lacet: pose.lacet, poste: true, adresse: lieu, ...(solM !== undefined && { solM }) };
         }
         return { x: pose.x, z: pose.z, lacet: pose.lacet, adresse };
       }),

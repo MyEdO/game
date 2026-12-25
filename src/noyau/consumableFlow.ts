@@ -25,7 +25,7 @@ import {
   bakeConsumableFlow,
   cleDeDose,
   compterLUsage,
-  epuiserUneDose,
+  prendreDesDoses,
   pouvoirDeLObjet,
   compterLaDose,
   prendreLaDose,
@@ -173,12 +173,13 @@ const payerLeCaprice = (get: Get, set: SetFn, porteur: Combatant): void =>
 /** PAIE l'usage de `item` `vise` par `hero`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
  *  quitte son porteur sauf s'il lui reste (`usageConsommeLObjet`), une pièce récoltée pour les unités de son usage (`usageBrutDe`), son pouvoir entre en recharge et la dose de cet usage se
  *  consigne, puis ce que son usage déclenche joue (`utiliserLObjetPorte`). Rend ce que le porteur perd et les suites de
- *  l'usage. LDB 72 l.22-30 ; ADE II 04 l.162, l.465-468 ; ZI 13 l.459-462 */
+ *  l'usage. LDB 72 l.22-30 ; ADE II 04 l.162, l.465-468 ; ZI 13 l.460-463 */
 export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance, vise?: UsageVise): { perdu: Applique; suites: EntreeDuJournal[] } {
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
-  if (usageConsommeLObjet(item, resoudre, catalogueDu(s)) && epuiserUneDose(item, resoudre)) {
+  const doses = usageDeLObjet(item, resoudre, catalogueDu(s), vise)?.usage.dosesParUsage;
+  if (usageConsommeLObjet(item, resoudre, catalogueDu(s)) && prendreDesDoses(item, resoudre, doses)) {
     const unites = ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item);
     retirerLesUnites(hero, { [item.uid]: unites }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
@@ -258,7 +259,7 @@ function jouerSurSonPorteur(
 
 /** `hero` joue le rachat `rachat` (`refusDeRachat` l'admet) : ce que son Test pose tient ses minutes, sans survivre à l'effet
  *  dont il se remet, et son résultat, quel qu'il soit, le ferme d'autant (op `fermerLeRachat`) ; sans minutes, il se rejoue aussitôt.
- *  MSRC 04 l.211 ; ZI 13 l.972 */
+ *  MSRC 04 l.211 ; ZI 13 l.973 */
 export function jouerLeRachat(get: Get, set: SetFn, hero: Combatant, { effet, until }: RachatPorte): void {
   const { flow: test, minutes } = effet.rachat;
   if (test.kind !== 'test') throw new Error('jouerLeRachat : le rachat ne s’ouvre pas par un Test');

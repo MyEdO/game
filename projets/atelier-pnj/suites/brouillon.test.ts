@@ -128,10 +128,10 @@ describe('la fiche qui suit l’écart de deux brouillons', () => {
   });
 
   it('un sort retiré du brouillon part, celui que l’auteur ajoute reste', () => {
-    const [d, [retire]] = brouillonOu((x) => (x.pettySpells.length ? x.pettySpells : undefined));
+    const [d, [retire]] = brouillonOu((x) => (x.sortsChoisis.length ? x.sortsChoisis : undefined));
     const ent = auNiveau1(d);
     const ajoute = entreesDuCodex('spells').find((s) => !ent.heros!.spells.some((x) => x === s.id))!.id;
-    const suivi = suivre(avecLesSorts(ent, [ajoute]), d, { ...d, pettySpells: d.pettySpells.filter((x) => x !== retire) });
+    const suivi = suivre(avecLesSorts(ent, [ajoute]), d, { ...d, sortsChoisis: d.sortsChoisis.filter((x) => x !== retire) });
     expect([...suivi.heros!.spells].sort()).toEqual([...ent.heros!.spells.filter((x) => x !== retire), ajoute].sort());
   });
 

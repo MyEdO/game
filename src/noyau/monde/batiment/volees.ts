@@ -10,6 +10,7 @@ import type { Conduit } from '../bati/cheminees';
 import type { Comble } from '../bati/combleHabitable';
 import { battantsOuverts, distanceAuDebattement, vantauxDePorte } from '../bati/charniere';
 import type { PorteDuBati } from '../bati/portesDuBati';
+import type { Vitre } from '../bati/vitres';
 import { CONTREMARCHE_M, EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import { espaceLibre } from './espaceLibre';
 import {
@@ -30,8 +31,6 @@ import {
 
 type Segment = { a: Point; b: Point };
 type Volee = Extract<NonNullable<Batiment['passages']>[number], { type: 'volee' }>;
-/** Une fenêtre sur son mur, entre deux cotes. */
-export type Vitre = Segment & { bas: number; haut: number };
 
 export interface MaisonADesservir {
   /** Le bâtiment, ce qu'il dit déjà de son dedans compris, et ses niveaux. */

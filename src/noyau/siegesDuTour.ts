@@ -1,6 +1,6 @@
 /**
  * LE SIÈGE D'UNE PLACE AU TOUR DE CAMPAGNE (MyEdO/game#7708) : qui met le siège, ce que la clôture du tour fait des vivres, de la faim et du camp, et la reddition,
- * offerte, exigée ou arrachée par la faim. AA 04 l.318-320 ; ADE II 08 l.56 ; EERC 102 l.45
+ * offerte, exigée ou arrachée par la faim. AA 04 l.319-321 ; ADE II 08 l.56 ; EERC 102 l.45
  */
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -88,7 +88,7 @@ const marquerLeSiege = (get: Get, set: Set, id: IdDeCompagnie, assiege: boolean)
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, ({ assiege: _assiege, ...c }) => (assiege ? { ...c, assiege: s.gameTime } : c)) }));
 };
 
-/** La compagnie `id`, qui entre au lieu où elle se tient, y met le siège si sa garde la combattrait (`placeAssiegee`). AA 04 l.318 */
+/** La compagnie `id`, qui entre au lieu où elle se tient, y met le siège si sa garde la combattrait (`placeAssiegee`). AA 04 l.319 */
 export function mettreLeSiege(get: Get, set: Set, id: IdDeCompagnie): void {
   const { lieu } = garanti(compagnieParId(get(), id)?.position, id, 'lieu de la compagnie');
   if (placeAssiegee(get(), lieu)?.camps.some((camp) => camp.some((c) => c.id === id))) marquerLeSiege(get, set, id, true);
@@ -182,7 +182,7 @@ const etapeDeLaFaim = (s: EnJeu, lieu: IdDeLieu, heros: Combatant) => {
 
 const titre = (s: EnJeu): string => garanti(entreeDe('regles', REGLE_DU_SIEGE.id, catalogueDu(s)), REGLE_DU_SIEGE.id, 'règle du siège').label;
 
-/** La maladie prend les hommes en nombre des compagnies `assiegeantes` du lieu `lieu` pour chaque semaine entière de siège finie depuis la minute `debut` (`mortsAuCamp`). AA 04 l.318 */
+/** La maladie prend les hommes en nombre des compagnies `assiegeantes` du lieu `lieu` pour chaque semaine entière de siège finie depuis la minute `debut` (`mortsAuCamp`). AA 04 l.319 */
 function souffrirAuCamp(get: Get, set: Set, lieu: IdDeLieu, assiegeantes: PlaceAssiegee['garde'][], debut: number): void {
   const { gameTime } = get();
   const cat = catalogueDu(get());

@@ -33,17 +33,17 @@ function suivreLOmbre(rendu: WebGLRenderer, soleil: DirectionalLight, direction:
     visee.multiplyScalar(portee).add(camera.position);
     visee.y = camera.matrixWorld.elements[13] - camera.position.y;
     if (rayon === dernierRayon && cap.distanceToSquared(direction) < 1e-10 && ancre.distanceTo(visee) < rayon * 0.095) return;
+    const texel = 2 * rayon / soleil.shadow.mapSize.x;
     if (rayon !== dernierRayon) {
       dernierRayon = rayon;
       Object.assign(cadre, { left: -rayon, right: rayon, bottom: -rayon, top: rayon, near: 1, far: 4 * rayon + 100 });
       cadre.updateProjectionMatrix();
-      soleil.shadow.normalBias = 0.022 * Math.sqrt(rayon / 54);
+      soleil.shadow.normalBias = 2 * texel;
     }
     ancre.copy(visee);
     cap.copy(direction);
     droite.crossVectors(cadre.up, direction).normalize();
     haut.crossVectors(direction, droite).normalize();
-    const texel = 2 * rayon / soleil.shadow.mapSize.x;
     const cible = soleil.target.position.copy(ancre);
     const caler = (axe: Vector3) => {
       const d = cible.dot(axe);

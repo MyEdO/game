@@ -76,7 +76,7 @@ const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(200), advantage: elanFixe(0), ...over,
   });
 
-/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.126) ; le nid-de-pie est une Amélioration d'instance. */
+/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.128) ; le nid-de-pie est une Amélioration d'instance. */
 const coque = (): Combatant => combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', upgrades: [{ id: 'nid-de-pie' }] });
 
 /** Les ops de la branche d'ÉCHEC de « Mât brisé » (d10 = 10), telles qu'AUTHORÉES. */
@@ -1061,7 +1061,7 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
   const monteLeCombat = (victimes: Combatant[], sieges: Combatant[] = victimes): void => {
     seedBattleRng(3);
     banc.setState({
-      battle: { combatants: [...victimes, coqueMoyenne()], log: [], round: 1, turn: 0, over: false } as never,
+      battle: { combatants: [...victimes, coqueMoyenne()], order: [], log: [], round: 1, turn: 0, over: false } as never,
       pendingCascade: null, suspendedCascades: [], journal: [], pendingTest: null, party: sieges,
     } as never);
   };

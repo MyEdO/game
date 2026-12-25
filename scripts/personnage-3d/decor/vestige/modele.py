@@ -8,10 +8,10 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (ANGLES, COTES, FRONT, HAUT, X, Y, barre, bosselee, bossue, coque, decoupee, feuille,
-                       lisse, octogone, pave, profile, tournee)
+from geometrie import (ANGLES, COTES, FRONT, HAUT, X, Y, barre, bosselee, bossue, cap, coque, decoupee, feuille,
+                       lisse, moellon, octogone, pave, profile, tournee)
 
-DECORS = ("stele-glyphee", "pilier-glyphe", "serpent-de-pierre", "pierre-runique")
+DECORS = ("stele-glyphee", "pilier-glyphe", "serpent-de-pierre", "pierre-runique", "tour-en-ruine")
 PIERRE = "pierre"
 
 
@@ -205,7 +205,58 @@ def runique(D, G, pieces, a):
                PIERRE, base + HAUT * r)
 
 
-BATIR = {"stele-glyphee": stele, "pilier-glyphe": pilier, "serpent-de-pierre": serpent, "pierre-runique": runique}
+def interpolee(table, x):
+    """La valeur en `x` de la `table` [(abscisse, valeur)], croissante, sur ses segments."""
+    i = max(i for i, (x0, _) in enumerate(table[:-1]) if x0 <= x or i == 0)
+    (x0, v0), (x1, v1) = table[i:i + 2]
+    return v0 + (v1 - v0) * (x - x0) / (x1 - x0)
+
+
+def tour(D, G, pieces, a):
+    """Une tour ronde en ruine d'après `RUINE` : mur, pierres en saillie, crête rompue, meurtrières, éboulis."""
+    R, m = D["RUINE"], pieces[PIERRE]
+    crete = lambda azimut: interpolee(R["crete"], azimut % 360)
+    dehors = lambda z: interpolee(R["dehors"], z)
+    au_mur = lambda azimut, z, saillie=0.0: cap(azimut) * (dehors(z) + saillie) + HAUT * z
+    sections = []
+    for k in range(R["pans"]):
+        azimut = 360 * k / R["pans"]
+        haut = crete(azimut)
+        dedans = dehors(haut) - R["mur"]
+        hauteurs = [z for z, _ in R["dehors"][:-1]] + [haut]
+        sections.append([*(au_mur(azimut, z) for z in hauteurs), cap(azimut) * dedans + HAUT * haut, cap(azimut) * dedans + HAUT * R["fond"]])
+    coque(m, [*sections, sections[0]], PIERRE)
+
+    nombre, part, saillies = R["pierres"]
+    rang, z = 0, R["fond"] + 1.2
+    while z < max(h for _, h in R["crete"]):
+        for j in range(nombre):
+            azimut = 360 * (j + rang % 2 / 2 + a.uniform(-0.12, 0.12)) / nombre
+            demi = math.pi * dehors(z) / nombre * a.uniform(0.6, 0.92)
+            if a.random() < part and z + R["assise"] / 2 < min(crete(azimut + d) for d in (-9, 0, 9)):
+                moellon(m, au_mur(azimut, z, a.uniform(*saillies)), cap(azimut), cap(azimut + 90), demi, R["assise"] / 2, 0.4, R["taille"], a)
+        rang, z = rang + 1, z + R["assise"]
+    nombre, demis, demi_haut = R["couronne"]
+    for k in range(nombre):
+        azimut = 360 * (k + a.uniform(-0.2, 0.2)) / nombre
+        n, du = cap(azimut), a.uniform(*demis)
+        z = crete(azimut) + demi_haut * a.uniform(-0.6, 0.7)
+        recul = a.uniform(0.0, R["mur"] * 0.25)
+        moellon(m, n * (dehors(z) - recul) + HAUT * z, n, cap(azimut + 90), du, demi_haut, R["mur"] * a.uniform(0.5, 0.75), R["taille"], a)
+    for azimut, z, du, dv in R["fentes"]:
+        n, u = cap(azimut), cap(azimut + 90)
+        p = au_mur(azimut, z)
+        relief(pieces["ombre"], p, n, u, du, dv, 0.05, 0.0, "ombre")
+        for cote in COTES:
+            moellon(m, p + n * 0.1 + HAUT * (cote * (dv + 0.13)), n, u, du * 3.4, 0.13, 0.4, R["taille"], a)
+            moellon(m, p + n * 0.09 + u * (cote * du * 2.2), n, u, du * 1.2, dv, 0.4, R["taille"], a)
+    C = R["caillou"]
+    for azimut, rayon, taille in R["eboulis"]:
+        pied = cap(azimut) * (rayon - taille * 0.5) + HAUT * (-2.5 - taille * 0.35)
+        bossue(m, pied, pied + HAUT * taille, bosselee(a, X, Y, C["cotes"], C["bosse"]), taille, C["profil"], PIERRE, pied + HAUT * taille)
+
+
+BATIR = {"tour-en-ruine": tour, "stele-glyphee": stele, "pilier-glyphe": pilier, "serpent-de-pierre": serpent, "pierre-runique": runique}
 
 
 def construire(D, id_):

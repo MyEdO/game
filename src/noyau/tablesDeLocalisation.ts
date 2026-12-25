@@ -1,5 +1,7 @@
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import type { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
+import type { z } from 'zod';
 import { locationLabel, type ShipRig } from '../engine/combat';
 import { formeDeLocalisation } from '../engine/localisationDuCoup';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
@@ -38,36 +40,41 @@ export const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<
   }),
 ]));
 
-const GREEMENTS: readonly ShipRig[] = ['avirons', 'voile', 'mixte'];
+/** L'id tirable de la colonne `colonne` de la table de coque `table`. */
+const idDeLaColonne = (table: string, colonne: string): string => `localisation-${table}-${colonne}`;
 
-/** L'id tirable de la localisation d'un coup sur une coque : sa table, à la colonne de son gréement quand elle en a ;
- *  `undefined` sans tirage, ou sans colonne à lire. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
-export function tableDeLocalisationDeNavire(table: EntreeDuDataset<'tablesDeCoque'> | undefined, greement: ShipRig | null): string | undefined {
+/** L'id tirable de la localisation d'un coup sur une coque : sa table, à la colonne de son gréement ou du côté `cote` de
+ *  l'attaque ; `undefined` sans tirage, ou sans colonne à lire. MDG 13 l.573-582 ; MSRC 07 l.48-58 ; EER 014 l.49-58 */
+export function tableDeLocalisationDeNavire(
+  table: EntreeDuDataset<'tablesDeCoque'> | undefined, greement: ShipRig | null, cote: z.output<typeof coteDeCoqueSchema> = 'cote',
+): string | undefined {
   if (!table?.tirage) return undefined;
-  if (table.tirage.selon === 'aucun') return `localisation-${table.id}`;
-  return greement ? `localisation-${table.id}-${greement}` : undefined;
+  const colonne = { aucun: 'localisation', propulsion: greement, cote }[table.tirage.selon];
+  return colonne ? idDeLaColonne(table.id, colonne) : undefined;
 }
 
-/** Les localisations de coque, une table tirable par table et par colonne. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
-export const tablesDeLocalisationDeNavire = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
-  collectionDuCatalogue('tablesDeCoque', cat).flatMap((table) => {
-    const { tirage } = table;
-    if (!tirage) return [];
-    const colonnes = tirage.selon === 'aucun'
-      ? [{ greement: null, rangees: tirage.entries }]
-      : GREEMENTS.map((greement) => ({ greement, rangees: tirage.entries.map((r) => ({ min: r.min, max: r.max, localisation: r[greement] })) }));
-    return colonnes.map(({ greement, rangees }): [string, TableStepDef] => {
-      const id = garanti(tableDeLocalisationDeNavire(table, greement), table.id, 'table de localisation de coque');
-      const rows = rangees.map(({ min, max, localisation }) => ({ min, max, id: localisation.id, label: refLabel('localisationsDeCoque', localisation, undefined, cat) }));
-      return [id, {
+/** Les localisations de coque, une table tirable par table et par colonne. MDG 13 l.573-582 ; MSRC 07 l.48-58 ; EER 014 l.53-58 */
+export const tablesDeLocalisationDeNavire = memoParIdentite((cat: Catalogue) => {
+  const tables = new Map<string, TableStepDef>();
+  for (const { id: table, tirage } of collectionDuCatalogue('tablesDeCoque', cat)) {
+    const colonnes = new Map<string, { min: number; max: number; id: string; label: string }[]>();
+    for (const { min, max, ...lieux } of tirage?.entries ?? []) {
+      for (const [colonne, lieu] of Object.entries(lieux)) {
+        const rangee = { min, max, id: lieu.id, label: refLabel('localisationsDeCoque', lieu, undefined, cat) };
+        colonnes.set(colonne, [...(colonnes.get(colonne) ?? []), rangee]);
+      }
+    }
+    for (const [colonne, rows] of colonnes) {
+      tables.set(idDeLaColonne(table, colonne), {
         label: t('step.localisation'),
         die: deDeLaTableTiree({ die: { n: 1, sides: 100 } }),
         rows,
         lines: (die) => [findTableEntry(rows, die).label],
-      }];
-    });
-  }),
-));
+      });
+    }
+  }
+  return tables;
+});
 
 /** La table de Localisation d'un corps de forme `forme` (`formeDeLocalisation`). LDB 76 l.25 */
 export const tableDeLocalisation = (forme: BodyShape, cat: Catalogue): string =>

@@ -3246,8 +3246,9 @@ Les Coupe-jarret et les Rançonneurs sont toujours prêts à recourir aux menace
 
 **Possessions :** chefs de gangs subalternes, réseau d'Informateurs, vêtements et chapeau de qualité
 
+# <span id="page-107-0" data-folio="106"></span>**RECELEUR** Halfling, Humain, Nain
 
-<span id="page-107-0" data-folio="106"></span>*Expert avisé en objets de valeur, vous achèterez tout, légal ou non, et inverserez la situation pour ramasser un joli profit.*
+*Expert avisé en objets de valeur, vous achèterez tout, légal ou non, et inverserez la situation pour ramasser un joli profit.*
 
 Un Receleur achète les butins des Voleurs et les revend pour faire du profit, souvent à ceux qui ignorent que les biens sont volés. Les Receleurs brillants travaillent parfois comme prêteurs sur gages, importateurs et autres marchands. D'autres préfèrent rester itinérants, trafiquant uniquement des objets transportables. Bien que le Receleur moyen revende des marchandises et des objets de valeur, on trouve aussi des spécialistes bien informés qui se concentrent sur les informations et savoirs interdits. Certains Receleurs déplacent les objets volés à travers l'Empire. Une peinture volée à Altdorf est plus facile à vendre à Talabheim à une clientèle ignorant le cambriolage. Quand des objets prestigieux disparaissent, les Receleurs sont aussi les premiers à être consultés par ceux qui cherchent à les acquérir. Certains Receleurs prennent même des commissions à leurs clients, pour les mettre en contact avec ceux qui peuvent voler sur demande.
 
@@ -3300,7 +3301,6 @@ assommante
 **Talents :** Combat déloyal, Menaçant, Suborneur, Volonté de
 
 fer **Possessions :** gros bras, réseau d'Informateurs, entrepôt
-
 
 # <span id="page-108-0" data-folio="107"></span>**SORCIER DISSIDENT** Humain
 
@@ -3727,8 +3727,9 @@ Obstiné, Perception de la magie
 
 **Possessions :** outils de la profession (Astrologie)
 
+# <span id="page-116-0" data-folio="115"></span>**SORCIER DE VILLAGE** Humain
 
-<span id="page-116-0" data-folio="115"></span>*D'une grande sagesse et nimbé d'une aura de mystère, vous guidez votre communauté grâce à une antique magie transmise de génération en génération*.
+*D'une grande sagesse et nimbé d'une aura de mystère, vous guidez votre communauté grâce à une antique magie transmise de génération en génération*.
 
 Les Répurgateurs utilisent le terme « Sorcier de village » pour désigner toute personne utilisant illégalement la magie, mais cela n'a pas toujours été le cas. Autrefois, les Sorciers de village étaient des membres très respectés des communautés rurales et pratiquaient une magie plus ancienne encore que les forêts. Mais des décennies de persécution, engendrées par l'émergence des Collèges de Magie, ont réduit leur nombre à quelques survivants, dispersés à travers le monde et totalement brisés. Ils se terrent désormais dans les endroits les plus calmes du Vieux Monde, dans leurs huttes fumantes et leurs masures grinçantes sises à la frontière entre les zones civilisées et les étendues sauvages. La plupart des Sorciers de village ont décidé de vivre en solitaires afin de se protéger des visiteurs indésirables. Mais leurs talents sont connus de tous les habitants du coin. Ils gardent pour eux les secrets leur permettant de se protéger du mal, mais, très souvent, on les sollicite pour bénéficier de leur savoir en herboristerie, ou pour aider à un accouchement, ou encore pour se voir administrer des soins.
 
@@ -3786,8 +3787,9 @@ Outils de la profession (Herboriste)
 
 cérémonie et couronne de fleurs
 
+# <span id="page-117-0" data-folio="116"></span>**VILLAGEOIS** Halfling, Humain, Nain
 
-<span id="page-117-0" data-folio="116"></span>*Vous constituez le cœur de la vie rurale et travaillez les terres pour nourrir les populations.*
+*Vous constituez le cœur de la vie rurale et travaillez les terres pour nourrir les populations.*
 
 Le très fertile Empire de Sigmar regorge de cultures, de bétail et de tout un tas d'autres biens facilement commercialisables. C'est pourquoi il y a toujours beaucoup de travail à effectuer sur ces terres. Les Villageois représentent la grande majorité de la population de l'Empire et occupent beaucoup de rôles importants, dont ceux de fermiers, charbonniers, bûcherons, meuniers, bergers et bien d'autres encore. La plupart des Villageois dépendent du domaine d'une noble famille, où l'administration des tâches quotidiennes est assurée par un Bailli. Les affaires du village sont le plus souvent gérées par un conseil, composé à parts égales de fermiers et de commerçants et dirigé par un Doyen. Un Échevin ou un Doyen peuvent exercer une influence considérable au niveau local en supervisant les nombreuses décisions concernant les terres environnantes.
 
