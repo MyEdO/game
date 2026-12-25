@@ -1891,13 +1891,13 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    /** L'Action de plus de l'actif (`actionDePlusOfferte`) : son Action lui est rendue, ses gestes d'avant restent faits.
-     *  ADE II 04 l.238 */
+    /** L'Action de plus de l'actif (`actionDePlusOfferte`) : son Action lui est rendue, ses gestes d'avant restent faits ;
+     *  prise pour autre chose, elle rompt sa Focalisation (`reserveTenue`). ADE II 04 l.238 ; VDM 02 l.139 */
     prendreLActionDePlus: () => {
       const battle = get().battle;
       const active = battle && activeCombatant(battle);
       if (!battle || battle.over || !active || !actionDePlusOfferte(active, battle, get().catalogue)) return;
-      set({ battle: { ...battle, acted: false, actionsDePlus: (battle.actionsDePlus ?? 0) + 1, action: null, moveSnapshot: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })]) } });
+      set({ battle: { ...battle, acted: false, reserveTenue: undefined, actionsDePlus: (battle.actionsDePlus ?? 0) + 1, action: null, moveSnapshot: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 

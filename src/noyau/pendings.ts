@@ -1951,7 +1951,8 @@ export interface CascadeStepMeta {
   expositionDue?: import('./contagion').ContagionSpec;
   /** LDB 47 l.509 ; LDB 51 l.17 */
   souffleDeSort?: SouffleDeSort;
-  /** Le coup que le Test de l'étape retient, et la main gatée qu'il teste. LDB 41 l.142 ; AA 07 l.117 */
+  /** Le coup que l'étape retient, et la main gatée qu'elle teste : ce qui suit le coup attend son issue, comme sous
+   *  `differeLaSuite`. LDB 41 l.76, l.142 ; AA 07 l.117 */
   coupRetenu?: CoupRetenu;
   /** L'incantation que retient le Test de contact, et la cible à toucher. LDB 46 l.105 */
   lancerRetenu?: LancerRetenu;

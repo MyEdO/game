@@ -856,6 +856,7 @@ import {
   servablePostes,
   equipeComplete,
   serveAtPoste,
+  coqueDuSansTour,
   crewPosteOf,
   rechargeDuTour,
   posteDeLaBataille,
@@ -1029,6 +1030,7 @@ import { issueDeLaRecuperation } from './combat/recover';
 import {
   fireTurnStartTriggers,
   fireTurnEndTriggers,
+  oublierLeTour,
   ouvrirLeTestDePerteDeSang,
   resolveActGates,
 } from './combat/turnHooks';
@@ -4353,7 +4355,7 @@ function delierLeHorsDeCombat(get: Get, cible: Combatant): void {
 /** Le journal d'un coup appliqué : sous bataille, son `battle.log`, Action scellée selon `acted` ;
  *  hors bataille, `journaliser` puis `touchActors` (le groupe muté en place). */
 function journaliserLeCoup(get: Get, set: SetFn, battle: BattleState | null, lignes: CombatEvent[], acted: boolean): void {
-  if (battle) set({ battle: { ...battle, acted: acted || !!battle.actionPerdue, action: null, log: prolonger(get(), battle.log, lignes) } });
+  if (battle) set({ battle: { ...battle, acted: acted || battle.acted, action: null, log: prolonger(get(), battle.log, lignes) } });
   else {
     journaliser(get, set, lignes.map((l) => l.entree));
     set(touchActors(get()));
@@ -5274,13 +5276,13 @@ function reprendreLesTirsRapides(get: Get, set: SetFn): boolean {
  *  compteur ou le budget du Tour et s'applique à la bataille courante après les effets. */
 function publierLaTransition(set: SetFn, suite:
   | { kind: 'round'; round: number }
-  | ({ kind: 'tour' } & Pick<BattleState, 'turn' | 'movementUsed' | 'acted' | 'actionPerdue' | 'reserveTenue'>),
+  | ({ kind: 'tour' } & Pick<BattleState, 'turn' | 'movementUsed' | 'acted' | 'reserveTenue'>),
 ): void {
   set(({ battle }) => {
     if (!battle) return {};
     if (suite.kind === 'round') return { battle: { ...battle, turn: 0, round: suite.round } };
-    const { turn, movementUsed, acted, actionPerdue, reserveTenue } = suite;
-    return { battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted, actionPerdue, reserveTenue } };
+    const { turn, movementUsed, acted, reserveTenue } = suite;
+    return { battle: { ...battle, ...etatDeTourNeuf(), turn, movementUsed, acted, reserveTenue } };
   });
 }
 
@@ -5297,14 +5299,14 @@ function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
   const actif = inBattleId(battle, battle.order[turn]);
   let movementUsed = 0;
   let acted = false;
-  let actionPerdue: true | undefined;
+  let reserveTenue: true | undefined;
   if (actif) {
     actif.defensiveStance = false;
     actif.dualStrikeDefensePenalty = undefined;
     actif.bouclierAFrappe = undefined;
     if (actif.loseNextMovement) { movementUsed = mountMovement(battle, actif, echelleDe(get().scene)); actif.loseNextMovement = undefined; }
     // VDM 02 l.139
-    if (actif.loseNextAction) { acted = true; actionPerdue = actif.loseNextAction.cause === 'perdue' ? true : undefined; actif.loseNextAction = undefined; }
+    if (actif.loseNextAction) { acted = true; reserveTenue = actif.loseNextAction.cause === 'perdue' ? true : undefined; actif.loseNextAction = undefined; }
     fireTurnStartTriggers(get, set, actif);
     const gate = resolveActGates(get, set, actif);
     const courant = get().battle;
@@ -5312,7 +5314,7 @@ function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     courant.log = prolonger(get(), courant.log, gate.lines.map((line) => ev('detail', line, actif.id)));
     if (gate.loseMovement && movementUsed === 0) movementUsed = mountMovement(courant, actif, echelleDe(get().scene));
   }
-  publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, actionPerdue, reserveTenue: actionPerdue });
+  publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, reserveTenue });
   if (checkBattleOver(get, set)) return false;
   bus.emit(EVT.SCENE_DIRTY);
   if (actif) fuiteDeLaMontureNonDressee(get, set, actif);
@@ -5335,6 +5337,7 @@ function ouvrirLeRound(get: Get, set: SetFn): void {
       break;
     }
     ecoulerLeTour(get, set, battle.order[i], 'tour');
+    oublierLeTour(get, set, battle.order[i]);
     battle = get().battle;
     if (!battle || battle.over) return;
   }
@@ -6033,7 +6036,7 @@ function jouerAvantLeCoup(get: Get, set: SetFn, coup: CoupRetenu, etape: () => B
 
 /** Rend à son cours le coup que le Test de `acteur` retenait : `passe`, il part ; sinon l'acteur y renonce, et ce qui
  *  suivait se poursuit ; rend la suspension de ce qu'il joue. LDB 41 l.142 ; AA 07 l.117 */
-export function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu, passe: boolean): SignalDeSuite {
+function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu, passe: boolean): SignalDeSuite {
   switch (coup.mode) {
     case 'declaration': {
       const { pa, title, icon } = coup;
@@ -6071,6 +6074,16 @@ export function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: Coup
       return undefined;
     }
   }
+}
+
+/** Dénoue l'étape `step`, qui retenait un coup d'`acteur` : le coup part ou se perd (`rendreLeCoup`), et la suite confiée à
+ *  l'étape passe à ce qu'il ouvre ; sinon elle se joue au commit de l'étape. LDB 41 l.76, l.142 ; AA 07 l.117 */
+export function denouerLeCoupRetenu(get: Get, set: SetFn, step: CascadeStep, acteur: Combatant, passe: boolean): { suite?: Suite } {
+  const signal = rendreLeCoup(get, set, acteur, garanti(step.meta?.coupRetenu, step.id, 'coup retenu'), passe);
+  const suite = step.meta?.apresSuite ?? [];
+  if (signal !== MAIN_RENDUE || !suite.length) return {};
+  confierLaSuite(set, suite);
+  return { suite: [] };
 }
 
 /** Le coup `coup` d'`acteur` que la porte ne laisse pas partir : il attend son choix ou son Test, ou ce qui le suivait se
@@ -10783,6 +10796,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
     const next = inBattleId(battle, battle.order[turn]);
     if (next && !isOutOfAction(next, catalogue)) break;
     ecoulerLeTour(get, set, battle.order[turn], 'tour');
+    oublierLeTour(get, set, battle.order[turn]);
     battle = get().battle;
     if (!battle || battle.over) return;
   }
@@ -11586,10 +11600,6 @@ const COURSE_KIND = 'course';
 function aUneActionADonner(battle: BattleState, c: Combatant): boolean {
   return !aAgiCeRound(battle, c.id) && !c.loseNextAction && !Object.values(battle.crewActed ?? {}).some((ids) => ids.includes(c.id));
 }
-
-/** La coque que sert `id`, combattant sans tour propre : son Action est son engagement du Round (`crewActed`). MDG 14 l.53 */
-const coqueDuSansTour = (battle: BattleState, id: string): Combatant | undefined =>
-  (battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants)?.hull);
 
 /** L'Action de chacun de `payeurs` : l'actif paie par son tour (`markActed`), ou par son Mouvement quand l'action
  *  `source` coûte le Mouvement (`coutAction`) ; un combattant sans tour propre, par son engagement du Round sur sa coque
@@ -13108,8 +13118,8 @@ export const TABLES = {
         set(touchActors(get()));
         bus.emit(EVT.SCENE_DIRTY);
       }
-      jouerFlowEntier(rendreLeCoup(get, set, porteur, coupRetenu, !glisse || glisse.tient));
-      return glisse ? { applique: glisse.lignes, dejaDites: true } : {};
+      const suite = denouerLeCoupRetenu(get, set, step, porteur, !glisse || glisse.tient);
+      return glisse ? { applique: glisse.lignes, dejaDites: true, ...suite } : suite;
     },
     // Réussi, le coup retenu part (`rendreLeCoup`), ou l'attaque déclarée sur la cible bénie reprend par son clic, au
     // siège de l'attaquant, la garde franchie (`wardCleared`), une fois l'étape close (`chainStep`) ; raté, rien n'est
@@ -13121,14 +13131,13 @@ export const TABLES = {
         const { geste, coupRetenu } = step.meta;
         const auteur = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'auteur du geste gardé');
         conclureLaConscience(get, set, auteur, step.meta, success);
-        if (coupRetenu) jouerFlowEntier(rendreLeCoup(get, set, auteur, coupRetenu, success));
-        else if (geste && success) chainStep(get, () => rejouer(get, set, auteur.id, geste));
-        return { applique: drainPendingLog(get, set).map((e) => e.entree) };
+        const suite = coupRetenu ? denouerLeCoupRetenu(get, set, step, auteur, success) : {};
+        if (geste && success) chainStep(get, () => rejouer(get, set, auteur.id, geste));
+        return { applique: drainPendingLog(get, set).map((e) => e.entree), ...suite };
       }
       if (step.meta?.coupRetenu) {
         const assaillant = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'assaillant de la Protection');
-        jouerFlowEntier(rendreLeCoup(get, set, assaillant, step.meta.coupRetenu, success));
-        return {};
+        return denouerLeCoupRetenu(get, set, step, assaillant, success);
       }
       const battle = garanti(get().battle, step.id, 'combat de la Protection');
       const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant de la Protection');

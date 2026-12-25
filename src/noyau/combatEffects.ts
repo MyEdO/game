@@ -1336,7 +1336,9 @@ export function refuserUnSecondGeste(s: Jeu, geste: (typeof PORTEURS_DE_GESTE)[n
   if (ouvert) throw new Error(`#2689 — « ${geste} » s'ouvre alors que « ${ouvert} » tient la main : sa suite serait perdue.`);
 }
 
-const attend = (p: { meta?: CascadeStepMeta }): boolean => p.meta?.differeLaSuite === true;
+/** L'étape `p` fait-elle attendre ce qui la suit : elle le déclare (`differeLaSuite`), ou retient un coup (`coupRetenu`), dont
+ *  la suite attend l'issue. LDB 40 l.25-31 ; LDB 41 l.76, l.142 ; AA 07 l.117 */
+const attend = (p: { meta?: CascadeStepMeta }): boolean => p.meta?.differeLaSuite === true || !!p.meta?.coupRetenu;
 
 /** Le rang de la dernière étape de `c` qui fait attendre sa conséquence, hors l'étape `enValidation` et celles que le
  *  curseur a passées, dont la suite est rendue ; -1 sans elle. */
@@ -1344,8 +1346,8 @@ const derniereQuiAttend = (c: PendingCascade, enValidation: string | null): numb
   c.participants.map((x, k) => k >= c.cursor && x.id !== enValidation && attend(x)).lastIndexOf(true);
 
 /**
- * NOMBRE de porteurs qui tiennent une suite : les étapes qui font attendre leur conséquence (`meta.differeLaSuite` :
- * dé à la porte, étape-hôte d'un geste) — dans la séquence au slot, dans les séquences PARQUÉES (une ouverture d'un
+ * NOMBRE de porteurs qui tiennent une suite : les étapes qui font attendre leur conséquence (`attend` : dé à la porte,
+ * étape-hôte d'un geste, coup retenu) — dans la séquence au slot, dans les séquences PARQUÉES (une ouverture d'un
  * autre `purpose` parque celle en vol sans la clore) et dans la fenêtre d'insertion —, et le geste hors cascade
  * ouvert. Les walkers s'en servent tous de la MÊME façon : si ce nombre a AUGMENTÉ pendant qu'ils appliquaient,
  * l'application a rendu la main — le reste de leur lot/pile est la suite du porteur, pas la suite immédiate. Lu sur
@@ -1439,7 +1441,7 @@ function indexDeLEtapeQuiAttend(p: PendingCascade): number {
       throw new Error(`#1508 — identité d'étape AMBIGUË : ${porteurs.length} étapes portent l'id « ${pousse} » `
         + '(indices ' + porteurs.join(', ') + '). Le compteur `PendingCascade.seq` doit donner un id NEUF à chaque poussée.');
     }
-    if (porteurs.length === 1 && p.participants[porteurs[0]].meta?.differeLaSuite === true) return porteurs[0];
+    if (porteurs.length === 1 && attend(p.participants[porteurs[0]])) return porteurs[0];
   }
   return derniereQuiAttend(p, idDeLEtapeEnValidation());
 }

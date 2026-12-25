@@ -24,6 +24,7 @@ import { pointDeCase, tileKey } from './path';
 import { estAbsent } from './terrain';
 import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
+import type { BattleState } from '../etat';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
 import type { LaissezPasser } from '../../engine/actesReconnus';
@@ -423,6 +424,11 @@ export function crewPosteOf(id: string, combatants: Combatant[]): { hull: Combat
   }
   return undefined;
 }
+
+/** La coque que sert `id`, combattant sans tour propre : son Action est son engagement du Round (`crewActed`), et son tour
+ *  celui de la coque. MDG 14 l.37, l.53 */
+export const coqueDuSansTour = (battle: Pick<BattleState, 'order' | 'combatants'>, id: string): Combatant | undefined =>
+  (battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants)?.hull);
 
 /** L'arme que recharge `porteur` : `arme` fusionnée avec la munition que la recharge charge (`selectedAmmo`), la pièce
  *  qu'elle est (`mannedPoste`) et l'effectif de `combatants` qui la sert (`servingCrewPresent`). Lue par l'étape du Test,

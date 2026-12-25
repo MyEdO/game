@@ -27,6 +27,7 @@ import {
 } from '../engine/magic';
 import { cadenceAuto } from '../engine/cadence';
 import { conjureFormOptions, type ConjureForm } from '../engine/conjuredWeapons';
+import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { spellOpsVisees } from '../engine/flowCore';
@@ -36,8 +37,8 @@ import type { Combatant } from '../engine/types';
 import { pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { jouerPourLIA, purposeDeLaCascadeEnCours, pushStep } from './cascade';
-import { jouerFlowEntier } from './combatEffects';
-import { etapeDeConscience, rendreLeCoup } from './combatFlow';
+import { journaliser } from './combatLog';
+import { denouerLeCoupRetenu, etapeDeConscience } from './combatFlow';
 import { chainStep } from './enchainerEtape';
 import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -157,13 +158,15 @@ export function franchirLaPorte<R extends Reprise>(get: Get, set: SetFn, c: Comb
 }
 
 /** Le geste de `c` est-il fermé (`gesteFerme`) : le Test d'une garde qu'il porte a déjà échoué contre ce que `faits`
- *  trahirait ? Le refus se dit, sans nouveau Test. LDB 41 l.76 ; CRB 066 l.77 */
+ *  trahirait ? Le refus se dit, sans nouveau Test : à l'écran du joueur qui a choisi (`choisitLuiMeme`), sinon au journal. LDB 41 l.76 ; CRB 066 l.77 */
 function refuseParLaConscience(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[]): boolean {
   const { catalogue: cat, gameTime, battle } = get();
   const auteur = porteurParId(get(), c.id) ?? c;
   const garde = gardesDesCommandements(auteur).find(({ dieu }) => gestesTrahis(auteur, dieu, faits, cat).some((cle) => gesteFerme(auteur, cle, gameTime, cat)));
   if (!garde) return false;
-  refuserGeste(get, set, { motif: 'gesteFerme', qui: nomDe(auteur), culte: { id: garde.dieu }, jusqua: battle ? 'tour' : 'jour' });
+  const raison: RaisonDuRefus = { motif: 'gesteFerme', qui: nomDe(auteur), culte: { id: garde.dieu }, jusqua: battle ? 'tour' : 'jour' };
+  if (choisitLuiMeme(get(), auteur)) refuserGeste(get, set, raison);
+  else journaliser(get, set, [entreeDeRefus(raison)], 'information', { actorId: auteur.id });
   return true;
 }
 
@@ -255,8 +258,8 @@ export const TABLES = {
       const acteurId = garanti(step.actorId, step.id, 'prêtre averti');
       const { geste, coupRetenu, consentements } = step.meta ?? {};
       if (persiste) set(ecrireActeur(get(), acteurId, (c) => ({ ...c, infractionsConsenties: [...new Set([...c.infractionsConsenties ?? [], ...garanti(consentements, step.id, 'consentements de la porte')])] })));
-      if (coupRetenu) jouerFlowEntier(rendreLeCoup(get, set, garanti(porteurParId(get(), acteurId), step.id, 'prêtre averti'), coupRetenu, persiste));
-      else if (persiste) chainStep(get, () => rejouer(get, set, acteurId, garanti(geste, step.id, 'geste retenu')));
+      if (coupRetenu) return denouerLeCoupRetenu(get, set, step, garanti(porteurParId(get(), acteurId), step.id, 'prêtre averti'), persiste);
+      if (persiste) chainStep(get, () => rejouer(get, set, acteurId, garanti(geste, step.id, 'geste retenu')));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;
