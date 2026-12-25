@@ -233,8 +233,8 @@ const NOMMES = [
   // `windAspectSchema` (MDG 13 l.267-270).
   'arriere|lateral|face',
   'atout|defaut',
-  // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-178).
-  'maladie|manqueDeBras|disette|relacheAccordee|relacheRefusee',
+  // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-179).
+  'maladie|manqueDeBras|disette|famine|relacheAccordee|relacheRefusee',
   // `accord` d'un libellé, clé d'enveloppe des documents (#6916).
   'masculin|feminin|masculinPluriel|femininPluriel',
   // `voie` du catalogue des cargaisons (#1684) : la table du livre qui porte l'entrée (MDG 15, MSRC 13).

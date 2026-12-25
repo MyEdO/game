@@ -298,7 +298,7 @@ Quand le Test de Résistance au seuil est raté :
 - Les **Halflings** mutent principalement mentalement (10 % physique).
 
 - Les **Ogres** : Corps 01–10, Esprit 11–00 (`ADE II 02 l.172-177`).
-- Les **Gnomes** « mutent de la même manière que les humains » (`NADJ 15 l.173`).
+- Les **Gnomes** « mutent de la même manière que les humains » (`NADJ 15 l.174`).
 
 Données : `src/data/mutation-nature.json`, un document par race (`refChar` de l'espèce), dé `d100`.
 

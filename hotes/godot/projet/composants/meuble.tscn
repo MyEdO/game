@@ -7,7 +7,7 @@
 theme_type_variation = &"RangeeDuMeuble"
 
 [node name="Gauche" type="MarginContainer" parent="."]
-custom_minimum_size = Vector2(405, 154)
+custom_minimum_size = Vector2(405, 159)
 theme_type_variation = &"GaucheDuMeuble"
 
 [node name="Pile" type="VBoxContainer" parent="Gauche"]
@@ -43,22 +43,27 @@ source = "elements"
 ids = PackedStringArray("avantage")
 formes = PackedStringArray("puce:compte")
 
-[node name="Suite" type="HBoxContainer" parent="Gauche/Pile"]
+[node name="Defilement" type="ScrollContainer" parent="Gauche/Pile"]
+horizontal_scroll_mode = 4
+vertical_scroll_mode = 0
+
+[node name="Suite" type="HBoxContainer" parent="Gauche/Pile/Defilement"]
+size_flags_horizontal = 3
 theme_type_variation = &"LigneDuMeuble"
 
-[node name="Mouvement" type="HBoxContainer" parent="Gauche/Pile/Suite"]
+[node name="Mouvement" type="HBoxContainer" parent="Gauche/Pile/Defilement/Suite"]
 
-[node name="Zone" type="Node" parent="Gauche/Pile/Suite/Mouvement"]
+[node name="Zone" type="Node" parent="Gauche/Pile/Defilement/Suite/Mouvement"]
 script = ExtResource("2_zone")
 source = "elements"
 ids = PackedStringArray("mouvement")
 formes = PackedStringArray("entite:jetons")
 
-[node name="Etats" type="HFlowContainer" parent="Gauche/Pile/Suite"]
+[node name="Etats" type="HBoxContainer" parent="Gauche/Pile/Defilement/Suite"]
 size_flags_horizontal = 3
-theme_type_variation = &"FluxSerre"
+theme_type_variation = &"RangeeSerree"
 
-[node name="Zone" type="Node" parent="Gauche/Pile/Suite/Etats" node_paths=PackedStringArray("masque")]
+[node name="Zone" type="Node" parent="Gauche/Pile/Defilement/Suite/Etats" node_paths=PackedStringArray("masque")]
 script = ExtResource("2_zone")
 source = "elements"
 ids = PackedStringArray("etat/")
