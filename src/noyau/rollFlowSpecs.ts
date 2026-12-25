@@ -85,6 +85,7 @@ import { d100, plageNaturelle } from '../engine/dice';
 import { touchActors } from './combatOrParty';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { arreterLeTestEtendu } from './testsDeScene';
+import { paresseux } from '../lib/paresseux';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
 import {
@@ -921,25 +922,6 @@ function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pendin
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
   const plancher = resilience && castInfo(spell).requireNI ? Math.max(0, castingNumberOf(spell, env, p.rituel?.niMods, actor, cat) - reserveAuDr(actor, spell, cat) - jet.sl) : 0;
   return castRelance(s, p, rederiveCastSL(actor, t, spell, lancerRepose(jet, p.result.base, malepierreConsumed), missile, plancher, env, cat, p.rituel?.niMods));
-}
-
-/** Table dont chaque entrée se CONSTRUIT au premier accès, puis se fige à sa valeur. `FLOWS`
- *  n'appelle donc aucune fabrique au chargement : un module en cycle d'import avec
- *  `rollFlowFactory` peut être chargé en premier (#3058). */
-function paresseux<T extends Record<string, () => unknown>>(fabriques: T): { readonly [K in keyof T]: ReturnType<T[K]> } {
-  const table = {} as { [K in keyof T]: ReturnType<T[K]> };
-  for (const cle of Object.keys(fabriques) as (keyof T & string)[]) {
-    Object.defineProperty(table, cle, {
-      enumerable: true,
-      configurable: true,
-      get() {
-        const valeur = fabriques[cle]();
-        Object.defineProperty(table, cle, { value: valeur, enumerable: true, configurable: false, writable: false });
-        return valeur;
-      },
-    });
-  }
-  return table;
 }
 
 /** Pourquoi l'Annuler d'avant le jet est refusé, `null` s'il est offert : la 2ᵉ frappe d'un Maniement de deux armes

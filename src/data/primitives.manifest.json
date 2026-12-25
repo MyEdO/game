@@ -828,6 +828,15 @@
     "verrou": "src/noyau/monde/sceneMemo.test.ts ; mémo nourri d'un corpus refusé (`MEMOS`, `scripts/guards/lib/analyseRetenue.mjs`, `src/analyse-retention-guard.test.ts`)"
   },
   {
+    "id": "paresseux",
+    "type": "primitives.manifest",
+    "label": "paresseux/champParesseux",
+    "fichier": "src/lib/paresseux.ts",
+    "concept": "une valeur CONSTRUITE au premier accès, puis figée : `champParesseux` en pose le champ sur un objet, `paresseux` en fait une table entière depuis ses fabriques ; copiée à plat, elle est lue",
+    "perimetre": "toute vue bâtie souvent dont peu de champs se lisent (`src/engine/actorView.ts`, `src/noyau/monde/advancement.ts`, `src/noyau/rollFlowSpecs.ts`)",
+    "verrou": "src/lib/paresseux.test.ts"
+  },
+  {
     "id": "catalogue",
     "type": "primitives.manifest",
     "label": "composer/bibliothequeDe/entreeDe/collectionDuCatalogue/regle/ouvertParSaRegle/catalogueDeTest",

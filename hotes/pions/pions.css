@@ -184,17 +184,20 @@
 .pion-de-compagnie .effectif, .ecu-de-compagnie .effectif { font-family: "Chiffres", sans-serif; font-weight: 700; fill: var(--ivoire); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .pion-de-compagnie:hover .ecu { stroke-width: 2.5; }
 .pion-de-compagnie.choisie .ecu { stroke-width: 3; filter: drop-shadow(0 0 4px var(--or-eclat)) drop-shadow(0 0 2px var(--or-eclat)); }
-.pion-de-compagnie .anneau { fill: rgba(255,226,166,.35); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; animation: anneau 1.4s ease-in-out infinite; }
-@keyframes anneau { 50% { fill: rgba(255,226,166,.6); } }
+.pion-de-compagnie .anneau { fill: rgba(255,226,166,.35); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }
+/* ce qui bat sur la carte, une lueur que le compositeur seul joue */
+.pion-de-compagnie .lueur { fill: rgba(255,226,166,.385); }
+.carte-du-monde :is(.pion-de-compagnie, .rencontre) .lueur { opacity: 0; pointer-events: none; animation: lueur 1.4s ease-in-out infinite; }
+@keyframes lueur { 50% { opacity: 1; } }
 g.trajet line { stroke: var(--teinte); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 g.trajet .sous-trait { stroke: var(--carte-parchemin); stroke-width: 6; opacity: .75; }
 g.trajet path { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1; vector-effect: non-scaling-stroke; }
 g.trajet.choisie line { stroke-width: 5; }
 g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity: .9; }
 .carte-du-monde .rencontre { cursor: pointer; }
-.carte-du-monde .rencontre circle { fill: var(--cire); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; animation: rencontre 1.6s ease-in-out infinite; }
+.carte-du-monde .rencontre circle { fill: var(--cire); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.carte-du-monde .rencontre .lueur { fill: #ff8a5c; }
 .carte-du-monde .rencontre path { stroke: var(--ivoire); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
-@keyframes rencontre { 50% { fill: #ff8a5c; } }
 /* l'écran de la carte, un écran à surface du kit (`ecran.css`) : la carte sous la scène du lieu, la mini-carte, le zoom,
    les ronds, le panneau */
 .fond-de-carte { --repos: grab; }
@@ -227,7 +230,7 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 :is(.fiche-de-la-carte, [data-registre-domaines]) .ligne-de-liste { height: auto; min-height: 44px; }
 :is(.fiche-de-la-carte, [data-registre-domaines]) .ligne-de-liste > .n { white-space: normal; }
 .portrait-de-compagnie { display: grid; place-items: center; width: 44px; flex: none; }
-@media (prefers-reduced-motion: reduce) { .carte-du-monde .rencontre circle, .pion-de-compagnie .anneau { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .carte-du-monde .lueur { animation: none; } }
 
 /* Le tour sans main des pas animés (`.attente-du-tour`) cède sa place à la décision du joueur. */
 .combat-ecran > .attente-du-tour:empty,

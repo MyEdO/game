@@ -100,7 +100,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     const projetes = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
     return projetes.length ? projetes : undefined;
   };
-  const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
+  const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => (!voulus && !c.passifsProjetes) || JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
   let change = false;
   if (battle) {
     const auras = aurasDuCombat(s.scene, battle.combatants, possessions, cat);
@@ -119,7 +119,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     const siennes = possessions.filter((p) => p.ownerId === c.id);
     const betes = siennes.flatMap((p) =>
       (!enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat) ? [tablesPosees().projeterLaBeteHorsRencontre(p, cat)] : []));
-    return aurasDuCombat(null, [c, ...betes].map((x) => ({ ...x, pos: undefined })), siennes, cat);
+    return aurasDuCombat(null, betes.length ? [c, ...betes].map((x) => ({ ...x, pos: undefined })) : [c], siennes, cat);
   };
   const duPersonnel = passifsDuPersonnel(s);
   const memeProjection = (a: ReadonlyMap<string, PassiveMod[]>, b: ReadonlyMap<string, PassiveMod[]>): boolean => JSON.stringify([...a]) === JSON.stringify([...b]);

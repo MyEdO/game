@@ -11,7 +11,7 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeMembre } from './designations';
-import { offreDAchat, suivreLePlan, type AchatDObjet, type CanalDAchat, type RepriseDuPlan } from './monde/planDuNiveau';
+import { offreDAchat, suivreLePlan, type AchatDObjet, type CanalDAchat, type RepriseDuPlan, type SelectionDuJeu } from './monde/planDuNiveau';
 import type { Cloture } from './pendings';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { jouerPourLIA, runCascadeImmediate } from './cascade';
@@ -31,6 +31,7 @@ import { bourseOf } from '../engine/bourse';
 import { nomDe } from '../engine/nom';
 import { refKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
+import { memoByDeps } from '../lib/memoParIdentite';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 
@@ -136,12 +137,13 @@ function leverLeDeDuPlan(get: Get, set: Set, heroId: string, { cle, spec: { n, s
 }
 
 /** Le héros `heros` suit son plan (`suivreLePlan`) depuis `reprise` par le canal du noyau, sous la sélection du lieu relue à
- *  chaque achat (`selectionDuLieu`), ses dés à la porte (`leverLeDeDuPlan`). Le refus de l'objet (`refusDObjet`) se dit
+ *  chaque état (`selectionDuLieu`), ses dés à la porte (`leverLeDeDuPlan`). Le refus de l'objet (`refusDObjet`) se dit
  *  (`refuserGeste`) ; rien d'acheté, celui qui arrête le plan aussi. MyEdO/game#5601 ; MyEdO/game#5214 ; #7589 */
 function suivre(get: Get, set: Set, { heros, reprise }: Pick<SuiteDuPlan, 'heros' | 'reprise'>): void {
   const lancer = (jet: JetDeSource, enCours: RepriseDuPlan<RaisonDuRefus>) =>
     leverLeDeDuPlan(get, set, heros, jet, { verbe: 'suivreLePlan', heros, reprise: enCours, ...(piloteIAAgit() ? { ia: true as const } : {}) });
-  const r = suivreLePlan(canalDuNoyau(get(), get, heros), heros, lancer, (a) => selectionDuLieu(get(), heros)(a), reprise);
+  const selection = memoByDeps<SelectionDuJeu>();
+  const r = suivreLePlan(canalDuNoyau(get(), get, heros), heros, lancer, (a) => selection([get()], () => selectionDuLieu(get(), heros))(a), reprise);
   if (r.enAttente) return;
   const refus = r.achats.length ? r.refusDObjet : r.refus ?? r.refusDObjet;
   if (refus) refuserGeste(get, set, refus);
