@@ -41,6 +41,7 @@ import {
   priseDeLaTraversee,
   entreeDeZone,
   traverseeATest,
+  sansLesVapeursChassees,
   zoneEpuisee,
   zonesEnJeu,
   type BattleZone,
@@ -48,7 +49,16 @@ import {
 import { journaliser } from './combatLog';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
-import { combatantsWithinRadius, moveEnv, occupied, premiereCaseEnAnneaux, corpsEnPlace, placesEnCercles, seChevauchent } from './monde/combatGeometry';
+import {
+  combatantsWithinRadius,
+  largeurDeLEtendue,
+  moveEnv,
+  occupied,
+  premiereCaseEnAnneaux,
+  corpsEnPlace,
+  placesEnCercles,
+  seChevauchent,
+} from './monde/combatGeometry';
 import { trajetSubi } from './monde/lineOfSight';
 import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { franchirLesAuras } from './combat/entreeDansLAura';
@@ -340,7 +350,7 @@ export function subirLaPerteDuSol(get: Get, set: SetFn, avant: Scene, corps: rea
     if (c.dead) continue;
     const perte = hauteurDe(avant, pos) - hauteurDe(scene, pos), sol = terrainSousLeCorps(scene, pos, cat);
     if (perte > 0) tomberOuSePoser(get, set, c, perte);
-    if (sol !== terrainSousLeCorps(avant, pos, cat) && !terrainEntree(sol, cat)?.walkable && !requiredTerrains(c, cat).includes(sol)) immerges.push(c);
+    if (sol !== terrainSousLeCorps(avant, pos, cat) && !terrainEntree(sol, cat)?.walkable && !requiredTerrains(c, cat, () => largeurDeLEtendue(scene, pos)).includes(sol)) immerges.push(c);
   }
   openWaterExposure(get, set, immerges, { mode: 'immersion' });
 }
@@ -349,7 +359,7 @@ export function subirLaPerteDuSol(get: Get, set: SetFn, avant: Scene, corps: rea
  *  zone retirée le perd (`subirLaPerteDuSol`). */
 export function ecrireLesZones(get: Get, set: SetFn, zones: BattleZone[]): void {
   const { battle, scene, party, partyPos } = get();
-  if (battle) set({ battle: { ...battle, zones } });
+  if (battle) set({ battle: { ...battle, zones: sansLesVapeursChassees(zones) } });
   else if (scene) {
     set({ scene: avecLesZonesPosees(scene, zones) });
     if (scene.zonesPosees?.some((z) => !zones.includes(z))) subirLaPerteDuSol(get, set, scene, party.map((c) => ({ c, pos: partyPos })));

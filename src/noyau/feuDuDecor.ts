@@ -9,7 +9,8 @@ import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
 import { decorDeLaScene } from './monde/decorVise';
 import { leFeuBrule, poserLesFeux } from './monde/scene';
-import { casesContiennent, casesCouvrent, discTiles } from './monde/zones';
+import { structureAppearance } from './monde/volume/structures';
+import { avecLesZonesPosees, casesContiennent, casesCouvrent, discTiles, zonesEnJeu } from './monde/zones';
 import { echelleDe } from '../geometry/grid';
 import { touchActors } from './combatOrParty';
 import { isHeld } from '../engine/weaponLoad';
@@ -48,12 +49,16 @@ export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDu
         const light = e.kind === 'prop' ? entreeDe('props', e.decor?.id, catalogue)?.light : undefined;
         return !!light?.feu && leFeuBrule(scene, e.id) !== allume && (op.max === undefined || (e.light?.radiusM ?? light.radiusM) <= op.max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, catalogue);
       });
+      const enJeu = zonesEnJeu({ battle, scene });
+      const brulees = !allume ? [] : enJeu.filter((z) => z.structure && structureAppearance(z.structure.id, catalogue).wood && z.tiles.some((c) => casesContiennent(cases, c, scene, catalogue)));
+      for (const c of battle?.combatants ?? []) if (c.zoneTenue && brulees.some((z) => z.id === c.id)) c.effondree = true;
+      const lieu = battle || !brulees.length ? scene : avecLesZonesPosees(scene, enJeu.filter((z) => !brulees.includes(z)));
       const eteints = !op.portes ? 0 : (battle?.combatants ?? party)
         .filter((c) => casesCouvrent(cases, { ...c, pos: caseDuRegard(get(), c) }, scene, catalogue))
         .reduce((n, c) => n + eteindreSesFlammes(c, op.max ?? Infinity, catalogue), 0);
-      if (!feux.length && !eteints) return [];
-      set({ ...(feux.length ? { scene: poserLesFeux(scene, feux.map((e) => e.id), allume) } : {}), ...(eteints ? touchActors(get()) : {}) });
-      return [{ sorte: 'narration', texte: t(allume ? 'op.feuxAllumes' : 'op.feuxEteints'), nombre: feux.length + eteints }];
+      if (!feux.length && !eteints && !brulees.length) return [];
+      set({ ...(feux.length || lieu !== scene ? { scene: poserLesFeux(lieu, feux.map((e) => e.id), allume) } : {}), ...(eteints ? touchActors(get()) : {}) });
+      return [{ sorte: 'narration', texte: t(allume ? 'op.feuxAllumes' : 'op.feuxEteints'), nombre: feux.length + eteints + brulees.length }];
     },
   };
 }

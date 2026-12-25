@@ -42,7 +42,7 @@ import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
 import { prisesDuRound, zonesEnJeu } from '../monde/zones';
-import { losClear, pointDeVueDe } from '../monde/lineOfSight';
+import { aCouvertDuPoint, losClear, pointDeVueDe } from '../monde/lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
@@ -507,7 +507,8 @@ export const TABLES = {
       run: ({ get, set, battle, sink }) => {
         const { scene, catalogue } = get();
         const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);
-        for (const zone of zonesEnJeu({ battle, scene })) for (const prise of prisesDuRound(zone, battle.combatants, scene, catalogue, voit))
+        const aCouvert = (c: Combatant, p: Pt): boolean => !!scene && aCouvertDuPoint(scene, c, p, catalogue);
+        for (const zone of zonesEnJeu({ battle, scene })) for (const prise of prisesDuRound(zone, battle.combatants, scene, catalogue, voit, aCouvert))
           for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
       },
     },

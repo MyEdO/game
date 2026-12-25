@@ -524,8 +524,9 @@ export interface PendingSiegeAim {
    *  Test de tir gère l'éloignement) ; le point se pose hors de vue comme en vue (`placedZoneValidAt`). */
   rangeTiles: number | null;
 }
-/** Les zones du Sort `spellId` que son lanceur `casterId` déplace attendent leur case (op `deplacerLaZone`). LDB 48 l.100 */
-export interface PendingZoneADeplacer { casterId: string; spellId: string }
+/** Les zones du Sort `spellId` que son lanceur `casterId` déplace attendent leur case (op `deplacerLaZone`) ; `zoneId` : la seule de
+ *  celles qu'il vient de poser qui attend la sienne. LDB 47 l.160 ; LDB 48 l.100 */
+export interface PendingZoneADeplacer { casterId: string; spellId: string; zoneId?: string }
 /** Balayage en attente (Frappe Mortelle d'un HÉROS plus grand, LDB 14 l.9 / 85 l.299) : après une
  *  touche de mêlée, le joueur enchaîne sur d'autres adversaires adjacents (jusqu'à BCC), via le flux
  *  `pendingAttack` standard. `count` = enchaînements déjà résolus ; `hitIds` = cibles déjà frappées ce balayage. */

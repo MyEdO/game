@@ -571,6 +571,7 @@ function texteDuLancer(i: IssueDuLancer): string {
  *  mur sur un plan sans cases, un compte de cases sinon. */
 function dimensionsDeLaZone(forme: NonNullable<FenetreDIncantation['zone']>['forme'], echelle: Echelle): PlayerText {
   if (forme.kind === 'ligne') return t('ecran.incantation.ligne', { largeur: estContinue(echelle) ? distanceEnMots(forme.largeur, echelle) : forme.largeur, distance: distanceEnMots(forme.longueur, echelle) });
+  if (forme.kind === 'mur' && forme.largeur !== undefined) return t('ecran.incantation.ligne', { largeur: estContinue(echelle) ? distanceEnMots(forme.largeur, echelle) : forme.largeur, distance: distanceEnMots(forme.longueur, echelle) });
   if (forme.kind === 'mur') return t('ecran.incantation.mur', { distance: distanceEnMots(forme.longueur, echelle) });
   const distance = distanceEnMots(forme.cote, echelle);
   return estContinue(echelle) ? t('ecran.incantation.disque', { distance }) : t('ecran.incantation.cote', { cote: forme.cote, distance });

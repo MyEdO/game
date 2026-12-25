@@ -1250,7 +1250,7 @@ export interface ActiveEffect {
   frappeEnDernier?: { drAdverse: number };
   /** Bouclier anti-flèches (LDB 47 — L11) : les projectiles ORGANIQUES (flèches, carreaux,
    *  javelots) entrant dans la zone de `radiusMeters` autour du porteur sont détruits. */
-  arrowWard?: { radiusMeters: number };
+  arrowWard?: { radiusMeters: number; saufGroupes?: string[] };
   /** Dôme (LDB 47 l.410) : quiconque dans la zone gagne le TRAIT `ward` contre les attaques magiques
    *  ou à distance provenant de l'EXTÉRIEUR du dôme. Le Trait et son Indice viennent de la DONNÉE du
    *  sort (op `domeWard`) — aucun seuil n'est écrit dans le code. */
@@ -1939,6 +1939,8 @@ export interface Combatant {
   /** Structure tirée sur la ligne Effondrement (AA 10 l.127), posé par `applyStructureCriticalToTarget`, ou détruite par l'op `kill` ; la
    *  brèche et le retrait suivent au balayage de `checkBattleOver`. */
   effondree?: boolean;
+  /** La Structure que vaut la zone de même id (`structuresDesZones`). VDM 04 l.363 ; VDM 06 l.335 */
+  zoneTenue?: true;
   /** Objet INERTE explicite (ni structure de siège, ni véhicule-coque) : une pièce SERVIE inanimée — affût
    *  d'artillerie d'un emplacement (AA/MDG 12) — qui se REND par son espèce (engin) mais n'a NI réaction de
    *  combat (Parade/Esquive/Localisation/Engagement, via `isInanimate`) NI tour propre (hors `order`). Son seul

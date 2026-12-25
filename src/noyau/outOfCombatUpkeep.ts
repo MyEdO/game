@@ -41,6 +41,7 @@ import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { applyTriggeredEffects, sourcesDEtats, sourcesDesEffetsActifs } from './triggeredEffects';
 import { betesEntretenues, porteurParId } from './monde/combatants';
+import { aCouvertDuPoint } from './monde/lineOfSight';
 import { prisesDuRound, zonesEnJeu, type PriseDeZone } from './monde/zones';
 import { jouerLaPriseDeZone, jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
@@ -197,7 +198,7 @@ function prisesDesZones(get: Get, p: PorteurDesRounds): PriseDeZone[] {
   const c = party.find((h) => h.id === p.id);
   if (!c) return [];
   const groupe = party.map((h) => ({ ...h, pos: partyPos }));
-  return zonesEnJeu(get()).flatMap((z) => prisesDuRound(z, groupe, scene, catalogue)).filter((x) => x.cible.id === p.id).map((x) => ({ ...x, cible: c }));
+  return zonesEnJeu(get()).flatMap((z) => prisesDuRound(z, groupe, scene, catalogue, undefined, (h, p) => aCouvertDuPoint(scene, h, p, catalogue))).filter((x) => x.cible.id === p.id).map((x) => ({ ...x, cible: c }));
 }
 
 /** Les porteurs dont l'Action du Round va à leur propre État (`etatQueSonActionRetire`). */

@@ -59,7 +59,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['indestructible', '`mitigateIncoming` sans exception lu par `incomingDamageNullified` (VDM 10 l.400)'],
   ['ombre-insaisissable', '`capabilities.inattaquable` et passif `inapercu` lus par le ciblage et `apercoit` (VDM 09 l.434)'],
   ['flammes-vives', 'En flammes sur PB infligés — `effects` AUTHORÉ du trait (fireTriggers onHit, VDM 10 l.314)'],
-  ['guide-ses-lames', 'marqueur du lanceur lu par la Condition `has` des Épées sanguines (VDM 10 l.400)'],
+  ['guide-son-invocation', 'marqueur du lanceur lu par la Condition `has` des Épées sanguines et de l’Ombre errante (VDM 08 l.447 ; VDM 10 l.400)'],
   ['prive-d-avantage', '`capabilities.pasDeGainDElan` lu par `peutGagnerLElan` (LDB 48 l.530)'],
   ['se-cabrer','Piétinement payé par l’Action de Mouvement — `capabilities.freeTrample` lu par `freeAttackCost` (LDB 85 l.314)'],
   // Bestiaire fluvial (MSRC 15) — mécanique AUTHORÉE en `effects` (fireTriggers), comme Constricteur/Venin.

@@ -417,6 +417,7 @@ import {
   rederiveCastSL,
   zdeDiameterMeters,
   formeDeLaZdE,
+  formeDuMur,
   porteeDeLaVisee,
   facteurDesSorts,
   type FormeDeZdE,
@@ -492,7 +493,7 @@ import { optionDesignee } from '../engine/optionsDuChoix';
 import type { ObjetVise } from '../engine/items';
 import { caseDuRegard, caseOuSeTient, yeuxDe } from './visionState';
 import { aPorteeDe } from './monde/exploreNav';
-import { slBonus, valeurSansTirage, valeurAuDR, type DrsDuCtx } from '../engine/formule';
+import { quantiteParDR, slBonus, valeurSansTirage, valeurAuDR, type DrsDuCtx } from '../engine/formule';
 import {
   aUnePasseDuLanceur,
   certainFlowOps,
@@ -724,7 +725,8 @@ import {
   type JetPourToucher,
 } from '../engine/items';
 import { objetsDuSort } from '../engine/objetsDuSort';
-import type { FormuleAuDR, FormuleSansTirage } from '../engine/ops';
+import type { FormuleSansTirage } from '../engine/ops';
+import type { DimensionAuDR } from '../data/schemas/grammaire/mecanique';
 import { crochetDuSol, porteurDuLot, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
 import { payerLesVictoires } from './paieDesAmbitions';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
@@ -827,6 +829,10 @@ import {
   zoneHorsCombat,
   zonesEnJeu,
   zoneSansEffetSur,
+  milieuDeLaZone,
+  surLaCarte,
+  sansLesVapeursChassees,
+  structuresDesZones,
   zoneEpuisee,
   zoneTargets,
   poseurDeLaZone,
@@ -1054,6 +1060,7 @@ import {
   couvertDuCoup,
   couvertDuTir,
   lineOfSightCover,
+  aCouvertDuPoint,
   losClear,
   pointVise,
   corpsInterposes,
@@ -4305,6 +4312,8 @@ export function applyStructureCriticalToTarget(
  *  → pas de clobber. No-op (réf inchangée pour la scène) si la cible n'a pas d'arête (structure hors scène). */
 export function collapseStructure(get: Get, set: SetFn, target: Combatant): void {
   const e = target.structureEdge;
+  const tenues = target.zoneTenue ? zonesEnJeu(get()).filter((z) => z.id === target.id) : [];
+  if (tenues.length) { ecrireLesZones(get, set, zonesEnJeu(get()).filter((z) => !tenues.includes(z))); accorderLesSols(get, set, tenues); }
   // QUI tombe et de QUELLE hauteur — LU AVANT la transaction, sur la scène et la file courantes : un
   // updater Zustand est une fonction PURE de l'état, il ne remplit pas un tableau au passage (il peut
   // être rejoué). Le 1d10 des Dégâts est un dé comme un autre et part à la porte APRÈS (#1508,
@@ -5871,10 +5880,17 @@ const SUITES_DU_MODE: Readonly<Record<SuiteDuMode, (get: Get, set: SetFn, attack
 };
 
 /** Accorde les sols de la scène aux zones en jeu (`solsDesZones`), la pose permanente `neuve` en plus, et y repose les corps dont
- *  le sol change ; à la fin d'une zone, ils le perdent (`subirLaPerteDuSol`). VDM 04 l.329 */
-function accorderLesSols(get: Get, set: SetFn, cause: 'pose' | 'fin', neuve?: SolPose): void {
+ *  le sol change ; ceux des zones `finies` le perdent (`subirLaPerteDuSol`), celui qu'une illusion réservait à ses dupes compris, et leurs
+ *  Structures avec (`structuresDesZones`). VDM 04 l.329 ; VDM 08 l.392 */
+function accorderLesSols(get: Get, set: SetFn, finies?: readonly BattleZone[], neuve?: SolPose): void {
   const { scene, battle, catalogue: cat } = get();
+  if (battle) battle.combatants = structuresDesZones(battle.combatants, zonesEnJeu({ battle }), cat);
   if (!scene) return;
+  for (const z of finies ?? []) if (battle && z.sol && z.qui) {
+    const caster = poseurDeLaZone(z, battle.combatants);
+    const portes = battle.combatants.filter((c) => !isStructure(c) && !c.dead && zoneCovers(z, c, scene, cat) && zoneTargets(z, c, caster, cat));
+    subirLaPerteDuSol(get, set, poserLesSols(scene, [...(scene.solsPoses?.poses ?? []), solPose(z.sol, z.tiles)]), portes.map((c) => ({ c, pos: { ...c.pos! } })));
+  }
   const accordee = solsDesZones(scene, zonesEnJeu({ battle, scene }));
   const apres = neuve ? poserLesSols(accordee, [...(accordee.solsPoses?.poses ?? []), neuve]) : accordee;
   if (apres === scene) return;
@@ -5882,7 +5898,7 @@ function accorderLesSols(get: Get, set: SetFn, cause: 'pose' | 'fin', neuve?: So
   const corps = (battle?.combatants ?? []).flatMap((c) => (c.pos && !isStructure(c) ? [{ c, pos: { ...c.pos } }] : []));
   for (const { c, pos } of corps)
     if (hauteurDe(scene, pos) !== hauteurDe(apres, pos) || terrainSousLeCorps(scene, pos, cat) !== terrainSousLeCorps(apres, pos, cat)) placeCombatant(c, apres, pos, cat);
-  if (cause === 'fin') subirLaPerteDuSol(get, set, scene, corps);
+  if (finies) subirLaPerteDuSol(get, set, scene, corps);
   bus.emit(EVT.SCENE_DIRTY);
 }
 
@@ -9400,10 +9416,13 @@ export function placingZoneOf(s: Pick<Jeu, 'pendingCast' | 'pendingSiegeAim' | '
 
 /** Les zones en jeu du Sort `spellId` de `casterId`. */
 const zonesDuLancer = (battle: BattleState | null, { spellId, casterId }: PendingZoneADeplacer): BattleZone[] => zonesEnJeu({ battle }).filter((z) => isFromSpell(z, spellId, casterId));
+/** Celles que `deplacee` déplace : toutes, ou celle qui attend sa place. */
+const zonesADeplacer = (battle: BattleState | null, deplacee: PendingZoneADeplacer): BattleZone[] =>
+  zonesDuLancer(battle, deplacee).filter((z) => deplacee.zoneId === undefined || z.id === deplacee.zoneId);
 
 /** Le gabarit des zones que déplace un geste offert, à la portée de leur Sort. LDB 48 l.100 ; LRCC 23 l.269 */
 function zoneADeplacerEnPose(s: Pick<Jeu, 'battle' | 'scene'>, deplacee: PendingZoneADeplacer, cat: Catalogue): PlacingZone | null {
-  const [zone] = zonesDuLancer(s.battle, deplacee);
+  const [zone] = zonesADeplacer(s.battle, deplacee);
   const caster = inBattleId(s.battle, deplacee.casterId);
   const sort = resolveSpell(deplacee.spellId, cat);
   if (!zone?.forme || !caster || !sort) return null;
@@ -9413,14 +9432,24 @@ function zoneADeplacerEnPose(s: Pick<Jeu, 'battle' | 'scene'>, deplacee: Pending
 /** La moyenne de `v`. */
 const moyenne = (v: readonly number[]): number => v.reduce((s, x) => s + x, 0) / Math.max(1, v.length);
 
-/** Les zones du Sort `deplacee` prennent leur gabarit autour de `pt`. LDB 48 l.100 ; LRCC 23 l.269 ; VDM 07 l.402 */
+/** Les zones du Sort `deplacee` se déplacent d'un même pas, la première sur `pt`, chacune sur la carte. LDB 47 l.160 ; LDB 48 l.100 ;
+ *  LRCC 23 l.269 ; VDM 07 l.402 */
 function deplacerLesZones(get: Get, set: SetFn, deplacee: PendingZoneADeplacer, pt: Pt): EntreeDuJournal[] {
   const { battle, scene } = get();
   const origine = inBattleId(battle, deplacee.casterId)?.pos;
   if (!battle || !origine) return [];
-  const mues = zonesDuLancer(battle, deplacee).flatMap((z) => (z.forme ? [{ z, tiles: clampZoneTiles(casesDeLaZdE(z.forme, origine, pt, pt.z, echelleDe(scene)), scene?.dimensions) }] : []));
-  set({ battle: { ...battle, zones: battle.zones?.map((z) => { const mue = mues.find((m) => m.z === z); return mue ? { ...z, tiles: mue.tiles } : z; }) } });
-  for (const { z, tiles } of mues) bus.emit(EVT.ANIM_AOE, { de: deplacee.casterId, centre: { ...pt }, tiles, sort: deplacee.spellId, ...(z.rendu ? { rendu: z.rendu.id } : {}) });
+  const siennes = zonesADeplacer(battle, deplacee), ancre = siennes[0] && milieuDeLaZone(siennes[0]);
+  const mues = siennes.flatMap((z) => {
+    const milieu = milieuDeLaZone(z);
+    if (!z.forme || !milieu || !ancre) return [];
+    const centre = surLaCarte({ ...pt, x: pt.x + milieu.x - ancre.x, y: pt.y + milieu.y - ancre.y }, scene?.dimensions);
+    return [{ z, centre, tiles: clampZoneTiles(casesDeLaZdE(z.forme, origine, centre, centre.z, echelleDe(scene)), scene?.dimensions) }];
+  });
+  set({ battle: { ...battle, zones: battle.zones?.map((z) => {
+    const mue = mues.find((m) => m.z === z);
+    return mue ? { ...z, tiles: mue.tiles, ...(typeof z.lumiere === 'object' ? { lumiere: { ...z.lumiere, centre: mue.centre } } : {}) } : z;
+  }) } });
+  for (const { z, centre, tiles } of mues) bus.emit(EVT.ANIM_AOE, { de: deplacee.casterId, centre: { ...centre }, tiles, sort: deplacee.spellId, ...(z.rendu ? { rendu: z.rendu.id } : {}) });
   bus.emit(EVT.SCENE_DIRTY);
   return mues.slice(0, 1).map(({ z, tiles }) => {
     const [de, vers] = [z.tiles, tiles].map((cases) => ({ x: moyenne(cases.map((c) => c.x)), y: moyenne(cases.map((c) => c.y)) }));
@@ -9512,7 +9541,8 @@ export function commitPlacedZone(get: Get, set: SetFn, pt: Pt): void {
     case 'deplacement': {
       const deplacee = get().pendingZoneADeplacer;
       if (!deplacee || !placedZoneValidAt(get, pz, pt)) return;
-      set({ pendingZoneADeplacer: null });
+      const siennes = zonesDuLancer(get().battle, deplacee), suivante = deplacee.zoneId === undefined ? undefined : siennes[siennes.findIndex((z) => z.id === deplacee.zoneId) + 1]?.id;
+      set({ pendingZoneADeplacer: suivante === undefined ? null : { ...deplacee, zoneId: suivante } });
       journaliser(get, set, deplacerLesZones(get, set, deplacee, pt), 'sort', { actorId: deplacee.casterId });
       return;
     }
@@ -9564,11 +9594,12 @@ function occupantsVises(
   // `affects` (`SpellTarget`, `src/engine/spellRange.ts`) : Condition évaluée PAR CANDIDAT (`target` = le candidat,
   // `caster` = le lanceur). Absente → LDB 47 l.28.
   const affects = filtreDeCiblesDuSort(spell.target, choixDeCibles);
+  const abrites = zonesDuSort(spell).some((z) => z.abri);
   // Le DR confronté par la Condition est celui que SUBIT le candidat (Résistance à la Magie,
   // LDB 85 l.302 / LDB 10 l.1026). C'est ce filtre qui CONSTITUE la zone : chaque candidat est donc sa zone.
   const affected = (c: Combatant): boolean =>
     affects == null || evalCondition(affects, combatConditionCtx(c, { caster, now: ctx.now, centreDeZone: ctx.centreDeZone, issue: issueDeMarge(spellSLFor(sousLaResistance(ctx, [c], spell, cat).res.sl, c, undefined, cat, auDomaineDuLancement(caster, spell, cat))), catalogue: cat }, lieu), cat);
-  return pool.filter((c) => !tempsSuspendu(c) && (c.dead ? viseLesMorts(spell) : !isOutOfAction(c, cat)) && !(caster.pos && auDepartDeLaLigne(forme, caster.pos, c)) && casesCouvrent(cases, c, scene, cat) && (!excludesCaster || c.id !== caster.id) && affected(c));
+  return pool.filter((c) => !tempsSuspendu(c) && (c.dead ? viseLesMorts(spell) : !isOutOfAction(c, cat) || (spell.target?.kind === 'area' && !!spell.target.inconscients && hasCondition(c, COND.inconscient))) && !(caster.pos && auDepartDeLaLigne(forme, caster.pos, c)) && casesCouvrent(cases, c, scene, cat) && !(abrites && scene && c.pos && aCouvertDuPoint(scene, c, ctx.centreDeZone, cat)) && (!excludesCaster || c.id !== caster.id) && affected(c));
 }
 
 /** Les acteurs en jeu de `s`, chacun à la case où il se tient (`caseDuCorps`). */
@@ -10071,13 +10102,18 @@ function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<PendingCast, 
   }) : dirige;
   if (!options.length) return effects === e ? spell : { ...spell, effects };
   const change: S = Object.assign({ ...spell, effects }, ...options.map((o) => o.sort));
-  const plus = <F extends Formula>(valeur: F, quoi: 'zone' | 'cibles' | 'duree'): F | { sum: (F | FormuleSansTirage)[] } => {
+  const plus = <F extends Formula>(valeur: F, quoi: keyof NonNullable<OptionDuLancement['ajoute']>): F | { sum: (F | FormuleSansTirage)[] } => {
     const ajouts = options.flatMap((o) => o.ajoute?.[quoi] ?? []);
     return ajouts.length ? { sum: [valeur, ...ajouts] } : valeur;
   };
   const { target, duration } = change;
+  const auMur = options.some(({ ajoute }) => ajoute?.longueurM !== undefined || ajoute?.largeurM !== undefined || ajoute?.hauteurM !== undefined);
   return {
     ...change,
+    ...(auMur && effects ? { effects: reecrireLesOps(effects, (o) => (o.op !== 'zone' || o.shape !== 'wall' ? o : {
+      ...o, lengthMeters: plus(garanti(o.lengthMeters, 'lengthMeters', 'longueur du mur'), 'longueurM'),
+      ...(o.largeurM === undefined ? {} : { largeurM: plus(o.largeurM, 'largeurM') }), ...(o.hauteurM ? { hauteurM: { ...o.hauteurM, metres: plus(o.hauteurM.metres, 'hauteurM') } } : {}),
+    })) } : {}),
     ...(target?.kind === 'area' ? { target: { ...target, meters: plus(target.meters, 'zone') } } : {}),
     ...(target?.kind === 'count' ? { target: { ...target, n: plus(target.n, 'cibles') } } : {}),
     ...(duration?.kind === 'rounds' || duration?.kind === 'clock' ? { duration: { ...duration, value: plus(duration.value, 'duree') } } : {}),
@@ -11005,8 +11041,9 @@ function toucherLesStructures(get: Get, set: SetFn, caster: Combatant, { spell, 
   const { battle, scene, catalogue: cat } = get();
   const flow = spell.target?.kind === 'area' ? spell.target.structures : undefined;
   if (!flow || !battle || !scene) return [];
+  const cible = (pos: Pt): boolean => casesCouvrent(cases, { pos }, scene, cat);
   const franchies = [...battle.combatants.filter((c) => isStructure(c) && !isOutOfAction(c, cat)), ...obstaclesNus(scene, cat)]
-    .filter((s) => structureFaceCells(s).every((pos) => casesCouvrent(cases, { pos }, scene, cat)));
+    .filter((s) => (s.zoneTenue ? zonesEnJeu({ battle }).some((z) => z.id === s.id && z.tiles.some(cible)) : (s.structureEdge ? structureFaceCells(s) : [s.pos!]).every(cible)));
   return franchies.flatMap((s) => {
     const lignes = runCastFlow(get, set, s, caster, flow, ctxDuLancer(get, set, caster, spell, { sl: res.sl, drDOption, duree, ...(sourceSpell ? { sourceSpell } : {}) }));
     if (s.effondree) collapseStructure(get, set, s);
@@ -11608,8 +11645,23 @@ function placeSpellZone(
   jet?: number,
 ): void {
   if (!pose) { logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansPlace' })); return; }
-  for (const pz of zones) placeZoneFromOp(get, set, caster, pose, pz, spell.label, duration, drs, logLines, sourceDuLancer(caster.id, spell, drs.drDIncantation ?? 0),
-    spell.domainId?.id, spell.missile && jet !== undefined ? hitLocationByShape(reverseRoll(jet), undefined, get().catalogue) : undefined); // LDB 46 l.101 ; LDB 48 l.286
+  const source = sourceDuLancer(caster.id, spell, drs.drDIncantation ?? 0), { scene, catalogue } = get();
+  for (const pz of zones) {
+    const nombre = pz.nombre === undefined ? 1 : Math.max(1, Math.floor(valeurSansTirage(pz.nombre, caster, catalogue)));
+    for (let n = 0; n < nombre; n++) placeZoneFromOp(get, set, caster, n ? poseVoisine(pose, n, scene) : pose, pz, spell.label, duration, drs, logLines, source,
+      spell.domainId?.id, spell.missile && jet !== undefined ? hitLocationByShape(reverseRoll(jet), undefined, catalogue) : undefined); // LDB 46 l.101 ; LDB 48 l.286
+    if (nombre > 1 && get().battle && !aiDriven(get(), caster)) {
+      const deplacee = { spellId: spell.id, casterId: caster.id }, seconde = zonesDuLancer(get().battle, deplacee)[1]?.id;
+      if (seconde !== undefined) set({ pendingZoneADeplacer: { ...deplacee, zoneId: seconde } });
+    }
+  }
+}
+
+/** La `n`-ième pose autour de `pose`, sur la carte, où attend une zone de plus du même lancer. LDB 47 l.160 */
+function poseVoisine(pose: PoseDeZone, n: number, scene: Scene | null): PoseDeZone {
+  const { gx, gy } = DIR8_DELTA[DIR8_ORDER[(n - 1) % DIR8_ORDER.length]], pas = Math.ceil(n / DIR8_ORDER.length);
+  const centre = surLaCarte({ ...pose.centre, x: pose.centre.x + pas * gx, y: pose.centre.y + pas * gy }, scene?.dimensions);
+  return { centre, ...(pose.forme ? { forme: pose.forme } : {}) };
 }
 
 /** Pose une zone persistante sur les cases du gabarit. Sans elles, le disque tire son rayon de l'op.
@@ -11621,14 +11673,14 @@ function placeZoneFromOp(get: Get, set: SetFn, caster: Combatant, pose: PoseDeZo
   const { centre } = pose;
   const echelle = echelleDe(get().scene);
   const forme: FormeDeZdE = pose.forme ?? (pz.shape === 'wall'
-    ? { kind: 'mur', longueur: porteeEnCases(resolveZoneMeters(garanti(pz.lengthMeters, 'lengthMeters', 'longueur du mur'), pz.lengthPerSL, caster, drs, get().catalogue), echelle) }
+    ? formeDuMur(pz, resolveZoneMeters(garanti(pz.lengthMeters, 'lengthMeters', 'longueur du mur'), pz.lengthPerSL, caster, drs, get().catalogue), caster, echelle, get().catalogue)
     : { kind: 'disque', rayon: porteeEnCases(Math.max(0, valeurSansTirage(pz.radiusMeters ?? 2, caster, get().catalogue)), echelle) });
   const tiles = clampZoneTiles(pose.cases ?? casesDeLaZdE(forme, ici, centre, centre.z, echelle), get().scene?.dimensions);
   const zone: BattleZone = { ...zoneDeLOp(get, caster, pz, label, tiles, centre, duration, drs, source, domaineLance, location), forme };
   if (pz.expulse) expulserDeLaZone(get, set, zone, centre);
-  if (battle) battle.zones = [...zonesEnJeu({ battle }), zone];
-  else ecrireLesZones(get, set, [...zonesEnJeu(get()), ...zoneHorsCombat(zone, get().gameTime)]);
-  accorderLesSols(get, set, 'pose', pz.sol?.permanent ? solPose(solDeLOp(pz.sol, caster, drs, get().catalogue), tiles) : undefined);
+  if (battle) battle.zones = sansLesVapeursChassees([...zonesEnJeu({ battle }), zone]);
+  else ecrireLesZones(get, set, sansLesVapeursChassees([...zonesEnJeu(get()), ...zoneHorsCombat(zone, get().gameTime)]));
+  accorderLesSols(get, set, undefined, pz.sol?.permanent ? solPose(solDeLOp(pz.sol, caster, drs, get().catalogue), tiles) : undefined);
   logLines.push(entreeDeZone(zone, 'posee', get().gameTime));
   bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles, ...(source?.kind === 'sort' ? { sort: source.id, ...(zone.domainId ? { domaine: zone.domainId.id } : {}) } : {}), ...(pz.rendu ? { rendu: pz.rendu.id } : {}) });
 }
@@ -11658,9 +11710,23 @@ function expulserDeLaZone(get: Get, set: SetFn, zone: BattleZone, centre: Pt): v
   }
 }
 
+/** Les mètres de la dimension `d` au lancer `drs` de `caster` : ses mètres, étirés de ceux de chaque tranche de DR, au plus `max`. VDM 04 l.329, l.359 */
+function metresAuDR({ metres, perSL, max }: DimensionAuDR, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): number {
+  const m = valeurAuDR(metres, caster, drs, cat);
+  return Math.sign(m) * Math.min(max === undefined ? Infinity : valeurSansTirage(max, caster, cat), Math.abs(m) + quantiteParDR(perSL, drs, caster, cat));
+}
+
+/** Sans échéance, une zone dont la Condition `permanentSi` tient sur le camp de `caster` ; `durationHours` : ce temps, et non `duration`. VDM 04 l.361 ; ISS 12 l.27 */
+function dureeDeLOp(get: Get, caster: Combatant, { permanentSi, durationHours }: Extract<GameOp, { op: 'zone' }>, duration: Duration): Duration {
+  const { catalogue: cat, gameTime } = get();
+  const party = acteursEnJeu(get()).filter((c) => campOf(c) === campOf(caster) && !isOutOfAction(c, cat));
+  if (permanentSi && evalCondition(permanentSi, { ...combatConditionCtx(caster, { caster, now: gameTime, catalogue: cat }), party }, cat)) return { scale: 'permanent' };
+  return durationHours === undefined ? { ...duration } : { scale: 'clock', until: gameTime + valeurSansTirage(durationHours, caster, cat) * 60 };
+}
+
 /** Le sol `sol` d'une op `zone`, son élévation résolue au lancer de `caster`. VDM 04 l.262, l.329 */
-const solDeLOp = (sol: Omit<SolDeZone, 'hauteurM'> & { hauteurM?: FormuleAuDR }, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): SolDeZone => ({
-  ...(sol.terrain ? { terrain: sol.terrain } : {}), ...(sol.hauteurM === undefined ? {} : { hauteurM: valeurAuDR(sol.hauteurM, caster, drs, cat) }),
+const solDeLOp = (sol: Omit<SolDeZone, 'hauteurM'> & { hauteurM?: DimensionAuDR }, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): SolDeZone => ({
+  ...(sol.terrain ? { terrain: sol.terrain } : {}), ...(sol.hauteurM === undefined ? {} : { hauteurM: metresAuDR(sol.hauteurM, caster, drs, cat) }),
 });
 
 /** La zone de l'op `pz` sur les cases `tiles`, autour de `centre`, posée par `caster` pour `duration`. */
@@ -11668,14 +11734,18 @@ function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone'
   const sort = source?.kind === 'sort' ? resolveSpell(source.id, get().catalogue) : undefined;
   const domaine = domaineLance ?? (sort && domaineDuLancement(caster, sort, get().catalogue));
   return {
-    label, tiles, duration: { ...duration }, casterId: caster.id,
-    ...(pz.barriere?.test || pz.passiveDesPris || (pz.sol && !pz.sol.permanent) ? { id: get().forgerUnId('zone') } : {}),
+    label, tiles, duration: dureeDeLOp(get, caster, pz, duration), casterId: caster.id,
+    ...(pz.barriere?.test || pz.passiveDesPris || pz.nombre !== undefined || pz.structure || (pz.sol && !pz.sol.permanent) ? { id: get().forgerUnId('zone') } : {}),
     ...(pz.sol && !pz.sol.permanent ? { sol: solDeLOp(pz.sol, caster, drs, get().catalogue) } : {}),
     ...(drs.drDIncantation !== undefined ? { drDIncantation: drs.drDIncantation } : {}),
     ...(pz.duLanceur ? { duLanceur: pz.duLanceur, drDOption: drs.drDOption ?? 0 } : {}),
     ...(location ? { location } : {}),
     ...(pz.blocksLoS ? { blocksLoS: true } : {}),
     ...(pz.vapeur ? { vapeur: true } : {}),
+    ...(pz.hauteurM ? { hauteurM: metresAuDR(pz.hauteurM, caster, drs, get().catalogue) } : {}),
+    ...(pz.structure ? { structure: { id: pz.structure.id } } : {}),
+    ...(pz.abri ? { abri: pz.abri } : {}),
+    ...(pz.chasse ? { chasse: pz.chasse } : {}),
     ...(pz.onCross ? { onCross: pz.onCross } : {}),
     ...(pz.perRound ? { perRound: pz.perRound } : {}),
     ...(pz.quiLaVoit ? { quiLaVoit: pz.quiLaVoit } : {}),
@@ -13701,9 +13771,9 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   decayEngagement(battle.combatants);
   // Zones persistantes (L11) : leur durée ; les zones épuisées se dissipent (fumée, Mur de feu…).
   if (battle.zones?.length) {
-    const d = decayZones(battle.zones, get().gameTime);
+    const d = decayZones(zonesEnJeu({ battle }), get().gameTime);
     battle.zones = d.zones;
-    accorderLesSols(get, set, 'fin');
+    accorderLesSols(get, set, d.finies);
     const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, d.journal.map((e) => ev('information', e)));
   }
   // « Avantages et Magie » : la convergence de Domaine ne vaut que DANS le Round (LDB 46 l.123-125).
@@ -14692,7 +14762,7 @@ export function leverLeSort(get: Get, set: SetFn, porteurs: readonly Combatant[]
     else if (siennes.length) ecrireLesZones(get, set, zonesEnJeu(get()).filter((z) => !duSort(z)));
     const { sceneInstances } = get(), quittees = Object.entries(sceneInstances).filter(([, m]) => m.zonesPosees?.some(duSort));
     if (quittees.length) set({ sceneInstances: { ...sceneInstances, ...Object.fromEntries(quittees.map(([id, m]) => [id, { ...m, zonesPosees: m.zonesPosees?.filter((z) => !duSort(z)) }])) } });
-    accorderLesSols(get, set, 'fin');
+    accorderLesSols(get, set, siennes);
     if (!battle) return;
     lignes.push(...retirerLesInvocations(get, set, battle, invoque));
   };

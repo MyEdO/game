@@ -158,6 +158,7 @@ import {
   payeurSchema,
   senseSchema,
   sourceDeLaPosePsy,
+  type DimensionAuDR,
   type FormuleParDR,
   type PartDeLEntreprise,
   type PrixDuChoix,
@@ -818,6 +819,10 @@ const traitsNommes = (traits: readonly TraitPose[], cat: Catalogue): string => t
 /** Les mètres que l'op gagne par DR, en suffixe entre parenthèses ; vide sans eux. */
 const metresParDR = (q: FormuleParDR | undefined, cat: Catalogue): string => (q ? ` (${quantiteParDRDite(q, cat, (n) => `${n} m`)})` : '');
 
+/** Une dimension, ce que les DR y ajoutent et son plus. */
+const dimensionDite = ({ metres, perSL, max }: DimensionAuDR, cat: Catalogue): string =>
+  nombreEtParDR(metres, perSL, cat) + (max === undefined ? '' : t('codex.op.modificateurDeTrait.max', { max: humanizeFormula(max, cat) }));
+
 /** Un nombre et ce que les DR y ajoutent : « 2, +1 par 2 DR ». */
 const nombreEtParDR = (nombre: Formula | undefined, q: FormuleParDR | undefined, cat: Catalogue): string =>
   [...(nombre === undefined ? [] : [humanizeFormula(nombre, cat)]), ...(q ? [quantiteParDRDite(q, cat)] : [])].join(', ');
@@ -1151,7 +1156,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     // LDB 43 l.145
     case 'castWard': return t('codex.op.protectionContreLesSorts', { mod: avecSigne(o.mod), rayon: deFormule(o.radius, cat), parDR: metresParDR(o.perSL, cat) });
     case 'suffocate': return t('codex.op.asphyxie') + pendant(o, cat);
-    case 'arrowWard': return t('codex.op.protectionContreLesFleches');
+    case 'arrowWard': return o.saufGroupes ? t('codex.op.protectionContreLesTirs', { groupes: o.saufGroupes.map((id) => refLabel('weaponGroups', { id }, undefined, cat)).join(', ') }) : t('codex.op.protectionContreLesFleches');
     case 'domeWard': return t('codex.op.domeProtecteur', { trait: formatWardSave({ ...D10_AU_MOINS, source: { kind: 'trait', id: o.trait.id }, indice: o.trait.value === undefined ? '?' : humanizeFormula(o.trait.value, cat) }, cat) });
     case 'attackWardFM': {
       const difficulte = libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat));
@@ -1479,7 +1484,12 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         n: o.vortex.nombre ?? 1, des: formatDice(deplacementDuVortex(o.vortex.mouvements, cat).distance), test: testSkillLabel(deplacementDuVortex(o.vortex.mouvements, cat).test, cat) ?? t('codex.flow.unTest'),
         petits: o.vortex.petits ? t('codex.op.zone.vortex.supplement', { n: quantiteParDRDite(o.vortex.petits.nombre, cat), max: o.vortex.petits.max, metres: o.vortex.petits.jusquA, degats: o.vortex.petits.degats }) : '',
       }) + (o.vortex.duree ? t('codex.op.zone.vortex.duree', { duree: formatSpellDuration(o.vortex.duree) }) : '')
-      : t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.lengthMeters : o.radiusMeters) ?? 2, cat), parDR: metresParDR(o.lengthPerSL, cat) }) + (o.expulse ? t('codex.op.zone.expulse') : '')
+      : t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.lengthMeters : o.radiusMeters) ?? 2, cat), parDR: metresParDR(o.lengthPerSL, cat) })
+        + (o.largeurM === undefined ? '' : t('codex.op.zone.largeur', { n: humanizeFormula(o.largeurM, cat) })) + (o.hauteurM ? t('codex.op.zone.hauteur', { n: dimensionDite(o.hauteurM, cat) }) : '') + (o.dansLAxe ? t('codex.op.zone.dansLAxe') : '')
+        + (o.durationHours === undefined ? '' : t('codex.op.zone.heures', { n: humanizeFormula(o.durationHours, cat) })) + (o.permanentSi ? t('codex.op.zone.permanentSi', { condition: humanizeCondition(o.permanentSi, [], false, cat) }) : '')
+        + (o.structure ? t('codex.op.zone.structure', { nom: refLabel('structures', o.structure, undefined, cat) }) : '') + (o.chasse ? t('codex.op.zone.chasse') : '') + (o.abri ? t('codex.op.zone.abri') : '')
+        + (o.sol?.terrain ? t('codex.op.zone.sol', { nom: refLabel('terrains', o.sol.terrain, undefined, cat) }) : '') + (o.sol?.hauteurM ? t('codex.op.zone.elevation', { n: dimensionDite(o.sol.hauteurM, cat) }) : '')
+        + (o.nombre === undefined ? '' : t('codex.op.zone.nombre', { n: humanizeFormula(o.nombre, cat) })) + (o.expulse ? t('codex.op.zone.expulse') : '')
         + (o.duLanceur ? t('codex.op.zone.duLanceur', { effet: humanizeFlow(o.duLanceur, [], cat) }) : '') + (o.quiLaVoit ? t('codex.op.zone.quiLaVoit', { effet: humanizeFlow(o.quiLaVoit, [], cat) }) : '')
         + (o.onCross ? t(o.franchit ? `codex.op.zone.traversee.${o.franchit}` : 'codex.op.zone.traversee', { effet: humanizeFlow(o.onCross, [], cat) }) : '') + (o.franchitAuDelaDe ? t(`codex.op.zone.franchitAuDelaDe.${o.franchitAuDelaDe}`) : '')
         + (o.perRound ? t('codex.op.zone.parRound', { effet: humanizeFlow(o.perRound, [], cat) }) : '')
@@ -1591,7 +1601,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         : t(o.mod >= 0 ? 'codex.op.modificateurDeMouvement.gagne' : 'codex.op.modificateurDeMouvement.subit', { mod: avecSigne(o.mod) });
       return `${mod}${echelle}${borne ? `, ${borne}` : ''}`;
     }
-    case 'offTerrainMod': return t('codex.op.malusHorsTerrain');
+    case 'offTerrainMod': return t('codex.op.malusHorsTerrain') + (o.etendueMinM === undefined ? '' : t('codex.op.malusHorsTerrain.etendue', { n: o.etendueMinM }));
     case 'etatTenace': return t(o.verrou ? 'codex.op.etatRetraitInterdit' : 'codex.op.etatTenace', { etat: refLabel('etats', o.etat, undefined, cat) });
     case 'marcheSousEtat': return t('codex.op.marcheSousEtat', { etat: refLabel('etats', o.etat, undefined, cat) });
     case 'esquiveInterdite': return t('codex.op.esquiveInterdite');

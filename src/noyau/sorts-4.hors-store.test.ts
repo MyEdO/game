@@ -128,6 +128,7 @@ describe('la Magie mineure', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 20)], { ambiance: 'exterieur' });
     const zone = () => b.getState().battle!.zones![0];
     lancer(b, 'feux-follets', { choix, centre: { x: 10, y: 5 }, rayon: 1 });
+    while (b.getState().pendingZoneADeplacer) commitPlacedZone(b.getState, b.setState, { x: 10, y: 5 });
     expect(sceneLightSources(b.getState()).map((l) => l.radiusTiles)).toContain(rayon);
     jouerLeGeste(b, 'feux-follets');
     commitPlacedZone(b.getState, b.setState, { x: 14, y: 5 });

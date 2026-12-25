@@ -192,6 +192,9 @@ export const effetDeLOption = ({ remplace, sort, ajoute, effects }: Pick<OptionD
   sort?.damage !== undefined && t('codex.surincantation.degats', { v: sort.damage }),
   ajoute?.zone !== undefined && t('codex.surincantation.ajoutDeZone', { v: formuleSignee(ajoute.zone, cat) }),
   ajoute?.cibles !== undefined && t('codex.surincantation.ajoutDeCibles', { v: formuleSignee(ajoute.cibles, cat) }),
+  ajoute?.longueurM !== undefined && t('codex.surincantation.ajoutDeLongueur', { v: formuleSignee(ajoute.longueurM, cat) }),
+  ajoute?.largeurM !== undefined && t('codex.surincantation.ajoutDeLargeur', { v: formuleSignee(ajoute.largeurM, cat) }),
+  ajoute?.hauteurM !== undefined && t('codex.surincantation.ajoutDeHauteur', { v: formuleSignee(ajoute.hauteurM, cat) }),
   ajoute?.duree !== undefined && t('codex.surincantation.duree', { v: formuleSignee(ajoute.duree, cat) }),
   effects && humanizeFlow(effects, etats, cat),
 ].filter(Boolean).join(' ; ');

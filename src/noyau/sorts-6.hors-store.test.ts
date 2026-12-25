@@ -165,8 +165,8 @@ describe('Manann', () => {
   });
   it('Marcher sur les eaux ouvre l’eau à qui l’invoque', () => {
     const vide = emptyScene('gue', 30, 11);
-    const b = ouvrir('4e', [mage(), loin()], { layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map((t, i) => (i % 30 >= 7 && i % 30 <= 9 ? 'eau' : t)) }] } as never);
-    const passe = () => reachable(b.getState().scene!, lu(b, 'mage').pos!, 20, moveEnv(b.getState().scene, b.getState().battle!, lu(b, 'mage'), cat(b))).has('10,5');
+    const b = ouvrir('4e', [mage(), loin()], { layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map((t, i) => (i % 30 >= 7 && i % 30 <= 16 ? 'eau' : t)) }] } as never);
+    const passe = () => reachable(b.getState().scene!, lu(b, 'mage').pos!, 20, moveEnv(b.getState().scene, b.getState().battle!, lu(b, 'mage'), cat(b))).has('17,5');
     expect(passe()).toBe(false);
     lancer(b, 'marcher-sur-les-eaux');
     expect(passe()).toBe(true);

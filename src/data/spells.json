@@ -2772,7 +2772,7 @@
       "kind": "area",
       "span": "diameter",
       "meters": 1,
-      "maison": "LDB 47 l.150-162 : la Cible « Spécial » est le point où paraissent les lumières ; elles y tiennent groupées."
+      "maison": "LDB 47 l.150-162 : la Cible « Spécial » est le point où paraît la première lumière ; les autres se posent une à une."
     },
     "duration": {
       "kind": "clock",
@@ -2817,6 +2817,9 @@
                     "tone": {
                       "id": "lanterne"
                     }
+                  },
+                  "nombre": {
+                    "bonusOf": "intelligence"
                   }
                 },
                 {
@@ -2847,10 +2850,6 @@
                       "etapes": []
                     }
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Feux follets : Vous créez des lumières magiques scintillantes jusqu'à un nombre égal à votre Bonus d'Intelligence."
                 }
               ]
             }
@@ -2874,6 +2873,9 @@
                     "tone": {
                       "id": "flamme"
                     }
+                  },
+                  "nombre": {
+                    "bonusOf": "intelligence"
                   }
                 },
                 {
@@ -2904,10 +2906,6 @@
                       "etapes": []
                     }
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Feux follets : Vous créez des lumières magiques scintillantes jusqu'à un nombre égal à votre Bonus d'Intelligence."
                 }
               ]
             }
@@ -6097,11 +6095,8 @@
       "unit": "m"
     },
     "target": {
-      "kind": "area",
-      "span": "diameter",
-      "meters": {
-        "bonusOf": "force-mentale"
-      }
+      "kind": "special",
+      "text": "ZdE (voir description)"
     },
     "duration": {
       "kind": "rounds",
@@ -6135,7 +6130,14 @@
             "ops": [
               {
                 "op": "zone",
-                "shape": "disc",
+                "shape": "wall",
+                "lengthMeters": {
+                  "bonusOf": "force-mentale"
+                },
+                "largeurM": {
+                  "bonusOf": "force-mentale"
+                },
+                "dansLAxe": true,
                 "sol": {
                   "terrain": {
                     "id": "planches"
@@ -6156,20 +6158,30 @@
       {
         "options": [
           {
-            "id": "longueur-et-largeur",
-            "label": "(Bonus de Force Mentale) mètres de longueur et de largeur de plus",
-            "dr": 4,
+            "id": "longueur",
+            "label": "(Bonus de Force Mentale) mètres de longueur de plus",
+            "dr": 2,
             "chaque": true,
             "ajoute": {
-              "zone": {
+              "longueurM": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          },
+          {
+            "id": "largeur",
+            "label": "(Bonus de Force Mentale) mètres de largeur de plus",
+            "dr": 2,
+            "chaque": true,
+            "ajoute": {
+              "largeurM": {
                 "bonusOf": "force-mentale"
               }
             }
           }
         ]
       }
-    ],
-    "maison": "Valeur maison : la longueur et la largeur sont le diamètre d'un pont rond, que +4 DR agrandit des deux côtés, +2 DR chacun (LDB 47 l.471), #6255."
+    ]
   },
   {
     "id": "poussee",
@@ -19149,22 +19161,106 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "esprit-astral"
+            },
+            "count": 1,
+            "camp": "lanceur",
+            "conduite": "lanceur",
+            "mouvement": true,
+            "caracteristiques": {
+              "initiative": {
+                "charOf": "initiative"
+              },
+              "agilite": {
+                "charOf": "agilite"
+              },
+              "intelligence": {
+                "charOf": "intelligence"
+              },
+              "force-mentale": {
+                "charOf": "force-mentale"
+              }
+            }
+          },
+          {
+            "op": "restriction",
+            "gating": {
+              "action": "none",
+              "movement": "none",
+              "cannotDefend": true
+            }
+          },
+          {
+            "op": "sansDefense"
+          },
+          {
+            "op": "regardDepuis",
+            "corps": "invocation",
+            "exclusif": true
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
               {
-                "op": "narrative",
-                "text": "Chevaucher l'Obscurité : Pendant la durée du Sort, vous vous trouvez hors du monde, témoin invisible sans pouvoir l'affecter d'aucune manière que ce soit."
+                "trigger": "onCastResolved",
+                "on": "invocation",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "inapercu",
+                        "forme": "invisible"
+                      },
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "sans-parole"
+                        }
+                      },
+                      {
+                        "op": "traverserLesObstacles"
+                      },
+                      {
+                        "op": "restriction",
+                        "gating": {
+                          "action": "none"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "trigger": "onDeath",
+                "on": "invocation",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "kill"
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "livre-de-base",
@@ -19173,7 +19269,163 @@
     "family": "arcane",
     "domainId": {
       "id": "magie-naturelle"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "072",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mirkride",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 4,
+              "sum": "d25b649bd7e118d6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 256,
+          "note": "CRB 072 l.35-39"
+        },
+        "effects": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "summon",
+                "creature": {
+                  "id": "esprit-astral"
+                },
+                "count": 1,
+                "camp": "lanceur",
+                "conduite": "lanceur",
+                "mouvement": true,
+                "caracteristiques": {
+                  "initiative": {
+                    "charOf": "initiative"
+                  },
+                  "agilite": {
+                    "charOf": "agilite"
+                  },
+                  "intelligence": {
+                    "charOf": "intelligence"
+                  },
+                  "force-mentale": {
+                    "charOf": "force-mentale"
+                  }
+                }
+              },
+              {
+                "op": "restriction",
+                "gating": {
+                  "action": "none",
+                  "movement": "none",
+                  "cannotDefend": true
+                }
+              },
+              {
+                "op": "sansDefense"
+              },
+              {
+                "op": "regardDepuis",
+                "corps": "invocation",
+                "exclusif": true
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onCastResolved",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "inapercu",
+                            "forme": "invisible"
+                          },
+                          {
+                            "op": "grantTrait",
+                            "trait": {
+                              "id": "sans-parole"
+                            }
+                          },
+                          {
+                            "op": "traverserLesObstacles"
+                          },
+                          {
+                            "op": "restriction",
+                            "gating": {
+                              "action": "none"
+                            }
+                          },
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onWoundLoss",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "sort": {
+                                          "id": "chevaucher-l-obscurite"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onDeath",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "kill"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "narrative",
+                "text": "You can see and interact with spirits, other *Ethereal* creatures, and daemons, even invisible ones, and vice versa."
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "nepenthes",
@@ -25763,11 +26015,8 @@
                 "op": "offTerrainMod",
                 "terrain": {
                   "id": "eau"
-                }
-              },
-              {
-                "op": "narrative",
-                "text": "Marcher sur les eaux : Cela ne fonctionne que sur les grandes étendues d'au moins dix mètres de large."
+                },
+                "etendueMinM": 10
               }
             ]
           }
@@ -25778,7 +26027,8 @@
       "book": "livre-de-base",
       "page": 222
     },
-    "family": "invocation"
+    "family": "invocation",
+    "maison": "Valeur maison : la largeur d’une étendue d’eau est son plus petit côté, et le côté que coupe le bord de la carte ne la borne pas (LDB 42 l.33), #6255."
   },
   {
     "id": "mer-dechainee",
@@ -32277,35 +32527,40 @@
                   "id": "peur",
                   "value": 1
                 }
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+              },
               {
-                "op": "effetsDeclenches",
-                "effects": [
+                "op": "zone",
+                "shape": "disc",
+                "qui": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "soi"
+                  }
+                },
+                "passive": [
                   {
-                    "trigger": "onRoundStart",
-                    "on": "soi",
-                    "flow": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "spendAdvantage",
-                            "amount": 1
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onRoundStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "spendAdvantage",
+                                "amount": 1
+                              }
+                            ]
                           }
-                        ]
+                        }
                       }
-                    }
+                    ]
                   }
                 ]
               }
@@ -32366,34 +32621,39 @@
                       "id": "peur",
                       "value": 1
                     }
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
+                  },
                   {
-                    "op": "effetsDeclenches",
-                    "effects": [
+                    "op": "zone",
+                    "shape": "disc",
+                    "qui": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "relation",
+                        "who": "target",
+                        "is": "soi"
+                      }
+                    },
+                    "passive": [
                       {
-                        "trigger": "onRoundStart",
-                        "on": "soi",
-                        "flow": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "spendAdvantage"
+                        "op": "effetsDeclenches",
+                        "effects": [
+                          {
+                            "trigger": "onRoundStart",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "spendAdvantage"
+                                  }
+                                ]
                               }
-                            ]
+                            }
                           }
-                        }
+                        ]
                       }
                     ]
                   }
@@ -35967,7 +36227,9 @@
                 "op": "zone",
                 "shape": "disc",
                 "sol": {
-                  "hauteurM": 5,
+                  "hauteurM": {
+                    "metres": 5
+                  },
                   "permanent": true
                 }
               }
@@ -36269,7 +36531,22 @@
     "target": {
       "kind": "area",
       "span": "diameter",
-      "meters": 3
+      "meters": 3,
+      "structures": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 20,
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        }
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -36304,86 +36581,140 @@
                 "op": "zone",
                 "shape": "disc",
                 "sol": {
-                  "hauteurM": -3
+                  "hauteurM": {
+                    "metres": -3,
+                    "perSL": {
+                      "every": 2,
+                      "formule": 1,
+                      "de": "option"
+                    },
+                    "max": 10
+                  }
+                },
+                "lengthPerSL": {
+                  "every": 2,
+                  "formule": 1,
+                  "de": "option"
                 }
               },
               {
                 "op": "narrative",
-                "text": "Crevasse : Vous pouvez en augmenter la longueur et la profondeur d'1 mètre pour chaque +2 DR jusqu'à atteindre une profondeur maximale de 10 mètres",
-                "nombre": 3,
-                "perSL": {
-                  "every": 2,
-                  "formule": 1,
-                  "de": "option"
-                },
-                "max": 10
-              },
-              {
-                "op": "narrative",
-                "text": "Crevasse : Les chevaux et les véhicules y tombent automatiquement, et les structures touchées peuvent en partie s'effondrer."
+                "text": "Crevasse : les véhicules y tombent automatiquement"
               }
             ]
           }
         },
         {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "esquive"
-            },
-            "difficulty": "intermediaire",
-            "menace": "magie"
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "chevaux"
+            }
           },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": "<=",
-              "value": -2
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "fall",
-                    "hauteur": {
-                      "metres": 3,
-                      "perSL": {
-                        "every": 2,
-                        "formule": 1,
-                        "de": "option"
-                      },
-                      "max": 10
-                    }
-                  },
-                  {
-                    "op": "atExpiry",
-                    "flow": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "ops": [
-                          {
-                            "op": "wounds",
-                            "amount": 20,
-                            "ignoreTB": false,
-                            "ignoreAP": false
-                          },
-                          {
-                            "op": "suffocate"
-                          }
-                        ]
-                      }
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "fall",
+                  "hauteur": {
+                    "metres": 3,
+                    "perSL": {
+                      "every": 2,
+                      "formule": 1,
+                      "de": "option"
+                    },
+                    "max": 10
+                  }
+                },
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 20,
+                          "ignoreTB": false,
+                          "ignoreAP": false
+                        },
+                        {
+                          "op": "suffocate"
+                        }
+                      ]
                     }
                   }
-                ]
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "esquive"
+              },
+              "difficulty": "intermediaire",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": -2
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "fall",
+                      "hauteur": {
+                        "metres": 3,
+                        "perSL": {
+                          "every": 2,
+                          "formule": 1,
+                          "de": "option"
+                        },
+                        "max": 10
+                      }
+                    },
+                    {
+                      "op": "atExpiry",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": 20,
+                              "ignoreTB": false,
+                              "ignoreAP": false
+                            },
+                            {
+                              "op": "suffocate"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
               }
             }
           }
@@ -36520,20 +36851,28 @@
             "shape": "wall",
             "lengthMeters": 5,
             "blocksLoS": true,
-            "lengthPerSL": {
-              "every": 2,
-              "formule": 5,
-              "de": "option"
+            "barriere": {},
+            "hauteurM": {
+              "metres": 1
             },
-            "barriere": {}
-          },
-          {
-            "op": "narrative",
-            "text": "Édifice érigé : Pour chaque +2 DR, vous pouvez passer un round supplémentaire à ajouter 5 mètres de longueur ou 1 mètre de hauteur."
-          },
-          {
-            "op": "narrative",
-            "text": "Édifice érigé : à moins que vous ne possédiez la Compétence Savoir (Ingénierie) ou Métier (Maçonnerie)"
+            "structure": {
+              "id": "terrassement"
+            },
+            "permanentSi": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "skill",
+                  "id": "savoir",
+                  "spec": "ingenierie"
+                },
+                {
+                  "kind": "skill",
+                  "id": "metier",
+                  "spec": "macon"
+                }
+              ]
+            }
           }
         ]
       }
@@ -36546,7 +36885,31 @@
       "id": "lumiere"
     },
     "family": "arcane",
-    "plusieursExemplaires": true
+    "plusieursExemplaires": true,
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "longueur",
+            "label": "5 mètres de longueur de plus",
+            "dr": 2,
+            "chaque": true,
+            "ajoute": {
+              "longueurM": 5
+            }
+          },
+          {
+            "id": "hauteur",
+            "label": "1 mètre de hauteur de plus",
+            "dr": 2,
+            "chaque": true,
+            "ajoute": {
+              "hauteurM": 1
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "edifice-illumine",
@@ -39842,7 +40205,8 @@
             }
           }
         ]
-      }
+      },
+      "inconscients": true
     },
     "duration": {
       "kind": "rounds",
@@ -39865,32 +40229,73 @@
       ]
     },
     "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "target",
-        "ops": [
-          {
-            "op": "heal",
-            "amount": 0,
-            "perSL": {
-              "every": 1,
-              "amount": 1
-            }
-          },
-          {
-            "op": "testMod",
-            "amount": {
-              "sl": "incantation"
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "inconscient"
             },
-            "unite": "dr"
+            "op": ">=",
+            "value": 1
           },
-          {
-            "op": "narrative",
-            "text": "Chant revigorant : Celles qui étaient endormies ou inactives doivent passer 1 Round à se réveiller avant de pouvoir agir."
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "removeCondition",
+                  "id": {
+                    "id": "inconscient"
+                  },
+                  "all": true
+                },
+                {
+                  "op": "loseTurn"
+                }
+              ]
+            }
           }
-        ]
-      }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "heal",
+                "amount": 0,
+                "perSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": {
+                  "sl": "incantation"
+                },
+                "unite": "dr"
+              }
+            ]
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -40069,11 +40474,10 @@
                     }
                   }
                 },
-                "franchitAuDelaDe": "moitieDuMouvement"
-              },
-              {
-                "op": "narrative",
-                "text": "Cri de guerre du Druide : La Forêt de Sang reste en place jusqu'à ce qu'elle soit coupée ou brûlée."
+                "franchitAuDelaDe": "moitieDuMouvement",
+                "structure": {
+                  "id": "palissade-de-pieux"
+                }
               }
             ]
           }
@@ -40087,7 +40491,8 @@
     "domainId": {
       "id": "vie"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Valeur maison : la Forêt de Sang vaut une palissade de pieux, BE 5 et 30 Blessures (AA 10), sous les coups ; tout feu qui la touche la brûle (VDM 06 l.335), #6255."
   },
   {
     "id": "croissance-vitale",
@@ -43094,16 +43499,41 @@
                       }
                     },
                     {
-                      "op": "grantTrait",
-                      "trait": {
-                        "id": "peur",
-                        "value": 1
-                      },
-                      "durationRounds": 1
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "Tempête de Shemtek : Quiconque assiste au Sort et ne possède pas le Talent *Magie des Arcanes (Cieux)* doit réussir un Test contre la Peur (1) (**WFJDR**, page 190)."
+                      "op": "zone",
+                      "shape": "disc",
+                      "radiusMeters": 1,
+                      "quiLaVoit": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "not",
+                          "of": {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "talent",
+                            "ref": {
+                              "id": "magie-des-arcanes",
+                              "spec": "cieux"
+                            }
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "beginPsych",
+                                "type": {
+                                  "id": "peur"
+                                },
+                                "indice": 1,
+                                "source": "caster"
+                              }
+                            ]
+                          }
+                        }
+                      }
                     }
                   ]
                 }
@@ -43447,14 +43877,15 @@
                 "passive": [
                   {
                     "op": "revele"
+                  },
+                  {
+                    "op": "incomingAttackMod",
+                    "mode": "all",
+                    "amount": -10
                   }
                 ]
               }
             ]
-          },
-          {
-            "op": "narrative",
-            "text": "Bosquet d'Ombre : Les attaques contre des opposants découverts ont une pénalité de −10."
           }
         ]
       }
@@ -44446,103 +44877,184 @@
       ]
     },
     "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "caster",
-        "ops": [
-          {
-            "op": "zone",
-            "shape": "disc",
-            "blocksLoS": true,
-            "qui": {
-              "kind": "all",
-              "of": [
+      "kind": "choix",
+      "invite": "Que montre l’illusion ?",
+      "options": [
+        {
+          "id": "obstacle",
+          "label": "Un obstacle",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
                 {
-                  "kind": "relation",
-                  "who": "target",
-                  "is": "adversaire"
+                  "op": "zone",
+                  "shape": "disc",
+                  "blocksLoS": true,
+                  "qui": {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "relation",
+                        "who": "target",
+                        "is": "adversaire"
+                      },
+                      {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "talent",
+                          "ref": {
+                            "id": "seconde-vue"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "barriere": {}
                 },
                 {
-                  "kind": "not",
-                  "of": {
-                    "kind": "has",
-                    "who": "target",
-                    "what": "talent",
-                    "ref": {
-                      "id": "seconde-vue"
+                  "op": "zone",
+                  "shape": "disc",
+                  "qui": {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "relation",
+                        "who": "target",
+                        "is": "adversaire"
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "talent",
+                        "ref": {
+                          "id": "seconde-vue"
+                        }
+                      }
+                    ]
+                  },
+                  "barriere": {
+                    "test": {
+                      "skill": {
+                        "id": "intuition"
+                      },
+                      "difficulty": "complexe"
+                    }
+                  }
+                },
+                {
+                  "op": "gesteOffert",
+                  "sansEcheance": true,
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "focalisation"
+                      },
+                      "difficulty": "difficile"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "deplacerLaZone"
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
                     }
                   }
                 }
               ]
-            },
-            "barriere": {}
-          },
-          {
-            "op": "zone",
-            "shape": "disc",
-            "qui": {
-              "kind": "all",
-              "of": [
-                {
-                  "kind": "relation",
-                  "who": "target",
-                  "is": "adversaire"
-                },
-                {
-                  "kind": "has",
-                  "who": "target",
-                  "what": "talent",
-                  "ref": {
-                    "id": "seconde-vue"
-                  }
-                }
-              ]
-            },
-            "barriere": {
-              "test": {
-                "skill": {
-                  "id": "intuition"
-                },
-                "difficulty": "complexe"
-              }
             }
-          },
-          {
-            "op": "gesteOffert",
-            "sansEcheance": true,
-            "flow": {
-              "kind": "test",
-              "test": {
-                "skill": {
-                  "id": "focalisation"
-                },
-                "difficulty": "difficile"
-              },
-              "reussite": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "deplacerLaZone"
-                    }
-                  ]
-                }
-              },
-              "echec": {
-                "kind": "sequence",
-                "etapes": []
-              }
-            }
-          },
-          {
-            "op": "narrative",
-            "text": "Illusion grandiose : Pour ceux qui y croient, l'illusion apparaît comme réelle. Ainsi l'*Illusion grandiose* d'un pont peut être véritablement franchie par ceux qu'elle dupe."
           }
-        ]
-      }
+        },
+        {
+          "id": "passage",
+          "label": "Un passage",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "sol": {
+                    "terrain": {
+                      "id": "planches"
+                    }
+                  },
+                  "qui": {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "not",
+                        "of": {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "soi"
+                        }
+                      },
+                      {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "talent",
+                          "ref": {
+                            "id": "seconde-vue"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "gesteOffert",
+                  "sansEcheance": true,
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "focalisation"
+                      },
+                      "difficulty": "difficile"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "deplacerLaZone"
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -44742,12 +45254,58 @@
                     ]
                   }
                 }
+              },
+              {
+                "trigger": "onTurnEnd",
+                "on": "invocation",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "trait",
+                      "ref": {
+                        "id": "guide-son-invocation"
+                      }
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "loseTurn"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           },
           {
-            "op": "narrative",
-            "text": "Ombre errante : Vous devez effectuer une Action pour guider son déplacement, autrement elle reste immobile."
+            "op": "gesteOffert",
+            "sansEcheance": true,
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "guide-son-invocation"
+                    },
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            }
           }
         ]
       }
@@ -47927,20 +48485,8 @@
                       }
                     ]
                   }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Blizzard ardent d'Ygethmor : Seule une couverture totale permet de se protéger des effets du blizzard ardent."
+                },
+                "abri": "couvertureTotale"
               }
             ]
           }
@@ -48667,7 +49213,7 @@
                       {
                         "op": "grantTrait",
                         "trait": {
-                          "id": "guide-ses-lames"
+                          "id": "guide-son-invocation"
                         },
                         "durationRounds": 1
                       }
@@ -48690,7 +49236,7 @@
                           "who": "caster",
                           "what": "trait",
                           "ref": {
-                            "id": "guide-ses-lames"
+                            "id": "guide-son-invocation"
                           }
                         }
                       },
@@ -64561,8 +65107,18 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Vous pouvez aussi invoquer un vent plus doux qui dure votre Bonus de Force Mentale heures."
+                  "op": "zone",
+                  "shape": "disc",
+                  "durationHours": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "chasse": "vapeurs",
+                  "passive": [
+                    {
+                      "op": "vent",
+                      "favorable": true
+                    }
+                  ]
                 }
               ]
             }
@@ -69756,12 +70312,14 @@
                       "id": "natation"
                     },
                     "bonus": 4
+                  },
+                  {
+                    "op": "offTerrainMod",
+                    "terrain": {
+                      "id": "eau"
+                    }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "your speed is your Movement rate when moving through water, rather than half."
               }
             ]
           }
@@ -69881,8 +70439,18 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "only gunpowder or artillery weapons can attack targets within the area of effect."
+                "op": "zone",
+                "shape": "disc",
+                "passive": [
+                  {
+                    "op": "arrowWard",
+                    "saufGroupes": [
+                      "poudre-noire",
+                      "poudre-noire-et-ingenierie",
+                      "armes-de-siege"
+                    ]
+                  }
+                ]
               }
             ]
           }

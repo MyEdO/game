@@ -68,6 +68,7 @@ export const REPORT_DE_COMBATTANT = {
   offTerrain: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), inert: rencontre(COQUE), aTire: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
   effondree: rencontre(REGLE), // AA 10 l.127
+  zoneTenue: rencontre(REGLE), // VDM 04 l.363
   causesPeur: PERSISTE, causesTerreur: PERSISTE, psychImmune: PERSISTE,
   psychState: rencontre(REGLE), // LDB 21 l.9
   groups: PERSISTE, aiDoctrine: PERSISTE, psychTraits: PERSISTE, terreursSubies: PERSISTE, traits: PERSISTE, liveTraits: PERSISTE, swarm: PERSISTE,

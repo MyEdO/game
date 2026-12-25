@@ -117,7 +117,7 @@ import {
   tablesDeCiblesDe,
 } from '../../engine/corruption';
 import { heroDeFiche } from '../../engine/heroDeFiche';
-import { opsDuPorteur } from '../../engine/trauma';
+import { altitudeDe } from '../../engine/trauma';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { partDeLaFiche, possessionsAuxDes, quantiteImprimee, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import { groupsFor } from '../../engine/groups';
@@ -139,9 +139,6 @@ export function positionPosee(scene: Scene | null | undefined, p: { x: number; y
   const h = altitude + (!scene ? 0 : scene.deplacement === 'libre' ? espaceDeLaScene(scene, cat).coteDe(p) ?? 0 : hauteurDe(scene, p));
   return { x: p.x, y: p.y, ...(z ? { z } : {}), ...(h ? { h } : {}) };
 }
-
-/** La hauteur (m) où `c` se tient au-dessus du sol : la plus grande de ses ops `altitude`. VDM 06 l.391 ; VDM 04 l.316 */
-export const altitudeDe = (c: Parameters<typeof opsDuPorteur>[0], cat: Catalogue): number => Math.max(0, ...opsDuPorteur(c, 'altitude', cat).map((o) => o.m));
 
 /**
  * Pose la position d'un combattant (`positionPosee`) et re-dérive ses drapeaux positionnels — SOURCE UNIQUE de la

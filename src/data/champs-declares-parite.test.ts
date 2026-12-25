@@ -39,7 +39,7 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
       'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
       'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
       'sang-verse-pour-khaine', 'mise-a-mort-pour-khaine', 'don-de-khaine-invoque', 'etreinte-etouffante',
-      'etreinte-gluante', 'flammes-vives', 'guide-ses-lames', 'indestructible', 'ombre-insaisissable',
+      'etreinte-gluante', 'flammes-vives', 'guide-son-invocation', 'indestructible', 'ombre-insaisissable',
     ].sort());
   });
 

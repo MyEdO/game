@@ -246,7 +246,7 @@ import { touchActors } from '../combatOrParty';
 import { campSpend, spendableAdvantage } from './advantagePool';
 import { adversairesEngages } from './surnombre';
 import { chanceDisponible, partagerLaChance } from '../reserveCommune';
-import { adversairesADesigner } from '../monde/combatGeometry';
+import { adversairesADesigner, largeurDeLEtendue } from '../monde/combatGeometry';
 import { voileDuLieu } from '../meteoDuLieu';
 import { parValeurAttendue, vautSaChance } from '../monde/aiSpellValue';
 import { CIBLE_CHOISIE_KIND } from '../targetingHolder';
@@ -806,7 +806,7 @@ function quitterSonTerrain(get: Get, set: SetFn, c: Combatant, echus: readonly A
   if (!scene || !c.pos || !ouverts.length) return;
   placeCombatant(c, scene, c.pos, cat);
   const sol = terrainSousLeCorps(scene, c.pos, cat);
-  if (!ouverts.includes(sol) || terrainEntree(sol, cat)?.walkable || requiredTerrains(c, cat).includes(sol)) return;
+  if (!ouverts.includes(sol) || terrainEntree(sol, cat)?.walkable || requiredTerrains(c, cat, () => largeurDeLEtendue(scene, c.pos!)).includes(sol)) return;
   openWaterExposure(get, set, [c], { mode: 'immersion' });
 }
 

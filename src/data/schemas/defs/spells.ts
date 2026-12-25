@@ -32,7 +32,7 @@ import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } f
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
 import { cibleLue, opsRetenues, type Condition } from '../../../engine/flowCore';
-import { ancreDeLaZdE } from '../../../engine/spellRange';
+import { ancreDeLaZdE, murDuSort } from '../../../engine/spellRange';
 import {
   effetsDeSortSchema,
   refuserLesPosesEnTrop,
@@ -319,11 +319,13 @@ const doc = document(
         }
         const { range, target, breathAttack } = v as Parameters<typeof ancreDeLaZdE>[0] & { breathAttack?: true };
         for (const { sort, ajoute, chemin } of options) {
-          const attendre = (quoi: 'zone' | 'cibles' | 'duree', tenu: boolean, valeur: string): void => {
+          const attendre = (quoi: 'zone' | 'cibles' | 'duree' | 'longueurM' | 'largeurM' | 'hauteurM', tenu: boolean, valeur: string): void => {
             if (ajoute?.[quoi] !== undefined && !tenu) ctx.addIssue({ code: 'custom', path: [...chemin, 'ajoute', quoi], message: `« ajoute.${quoi} » augmente ${valeur}, que le sort n’a pas sous cette option.` });
           };
           const cible = sort?.target ?? target;
           attendre('zone', cible?.kind === 'area', 'une zone chiffrée');
+          const mur = murDuSort(v as Parameters<typeof murDuSort>[0]);
+          for (const dimension of ['longueurM', 'largeurM', 'hauteurM'] as const) attendre(dimension, !!mur && (dimension !== 'hauteurM' || mur.hauteurM !== undefined), 'une dimension de mur');
           attendre('cibles', cible?.kind === 'count', 'un nombre de cibles');
           attendre('duree', [e, ...(e.variants ?? [])].every((forme) => ['rounds', 'clock'].includes((sort?.duration ?? forme.duration ?? e.duration)?.kind ?? '')), 'une Durée chiffrée');
           if (!sort) continue;

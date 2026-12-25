@@ -763,8 +763,8 @@ function diviseurDuJetDeTrait(c: Combatant, source: EffectSource | undefined, ca
 
 /** Terrains d'ÉLECTION requis par les passifs `offTerrainMod` (`eau` pour Créature marine/Aquatique) —
  *  vide = aucune contrainte. Lu par le state (`placeCombatant`) pour poser le drapeau `offTerrain`. PUR. */
-export function requiredTerrains(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return [...new Set(offTerrainOps(c, cat).map((o) => o.terrain.id))];
+export function requiredTerrains(c: Combatant, cat: Catalogue = catalogueDuProcessus(), largeurM: (terrain: string) => number = () => Infinity): string[] {
+  return [...new Set(offTerrainOps(c, cat).filter((o) => o.etendueMinM === undefined || largeurM(o.terrain.id) >= o.etendueMinM).map((o) => o.terrain.id))];
 }
 
 /** Mouvement IMPOSÉ hors de son terrain (op `offTerrainMod.mSet` — Créature marine : « son M tombe à 1 »,
@@ -3582,7 +3582,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
-          arrowWard: { radiusMeters: rayonDeGarde(ctx, 'arrowWard') },
+          arrowWard: { radiusMeters: rayonDeGarde(ctx, 'arrowWard'), ...(o.saufGroupes ? { saufGroupes: [...o.saufGroupes] } : {}) },
         });
         appliquer(o, duree);
         break;
@@ -3967,6 +3967,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'revele':
       case 'immunitePsy':
       case 'peurInspiree':
+      case 'traverserLesObstacles':
       case 'tempsSuspendu': {
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
@@ -4388,7 +4389,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'refusDeServir':
       case 'assistance':
       case 'visionLointaine':
-      case 'traverserLesObstacles':
       case 'ralentitLAssaut':
       case 'invisibleJusquAuTir':
       case 'testInterdit':
@@ -4413,7 +4413,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `desertionALaRelache` : passif de palier de jauge, lu à la relâche accordée (`seuilDeDesertion`, `noyau/shipCrew.ts`).
         // `refusDeServir` : passif de palier de jauge de lieu, lu par la garde du lieu (`postesRefuses`, `noyau/garde.ts`).
         // `assistance` : passif d'aura, lu par `assistantsDe` (`engine/skills.ts`).
-        // `visionNocturne`, `visionLointaine` : lus par `spectateurDe` (`noyau/visionState.ts`) ; `traverserLesObstacles` : par `moveEnv` ;
+        // `visionNocturne`, `visionLointaine` : lus par `spectateurDe` (`noyau/visionState.ts`) ;
         // `ralentitLAssaut` : par `budgetDeCharge` ; `invisibleJusquAuTir` : par `pieceInvisible` ; `testInterdit` : par `peutTenter` ;
         // `demasquerLeFaux` : par `demasqueLeFaux` (`engine/fauxEtMorts.ts`) ; `chatieLesProfanateurs` : par `chatierLeProfanateur`.
         // `echecDuSortHostile` : lu par `seuilsContreLeSort` (`noyau/combat/hitModifiers.ts`).

@@ -39,17 +39,9 @@ describe('Le journal dit la quantité obtenue', () => {
   it.each<[string, string, number, number, number]>([
     ['odieux-messager', 'un court message', 25, 4, 75],
     ['invitation', 'systèmes de verrouillage', 1, 4, 3],
-    ['crevasse-lumiere', 'augmenter la longueur et la profondeur', 3, 4, 5],
     ['shyish-a-decouvert', 'ajoute un mois à cet intervalle', 1, 5, 6],
   ])('%s, « %s » : %i, puis à +%i DR %i', (id, fragment, base, dr, apres) => {
     expect([nombres(id, fragment), nombres(id, fragment, { dr })]).toEqual([[base], [apres]]);
-  });
-
-  it('Crevasse s’arrête au maximum du livre : 10 mètres', () => {
-    const { effects } = sort('crevasse-lumiere') as unknown as { effects: { etapes: [{ effet: { ops: GameOp[] } }] } };
-    const l = combattantDeTest({ id: 'l' });
-    const profondeur = (drDOption: number) => recits(applyOps(l, effects.etapes[0].effet.ops, { idNeuf: idsDeTest, caster: l, auteurId: 'l', drDOption })).find((d) => d.texte.includes('augmenter'))!.nombre;
-    expect([profondeur(12), profondeur(14), profondeur(16)]).toEqual([9, 10, 10]);
   });
 
   it('Dévoiler l’inconnu : aucun détail de plus sans DR, un tous les 2 DR', () => {
@@ -83,11 +75,11 @@ describe('Un palier remplace le précédent', () => {
 });
 
 describe('Une alternative se prend option par option', () => {
-  it('Pont : (Bonus de Force Mentale) mètres de longueur et de largeur de plus par prise', () => {
-    verifierLOffre('pont', [['longueur-et-largeur', 4]]);
-    const rayon = (...prises: string[]) => (lancer('pont', { prises }).banc.getState().battle!.zones![0].forme as { rayon: number }).rayon;
-    // Bonus de Force Mentale 3 : 3 m de diamètre, puis 6, en cases de 2 m.
-    expect([rayon(), rayon('longueur-et-largeur')]).toEqual([0, 1]);
+  it('Pont : (Bonus de Force Mentale) mètres de longueur ou de largeur de plus par prise', () => {
+    verifierLOffre('pont', [['longueur', 2], ['largeur', 2]]);
+    const cotes = (...prises: string[]) => { const { tiles } = lancer('pont', { prises }).banc.getState().battle!.zones![0]; return [new Set(tiles.map((t) => t.x)).size, new Set(tiles.map((t) => t.y)).size]; };
+    // Bonus de Force Mentale 3 : 3 m de côté, puis 6, en cases de 2 m.
+    expect([cotes(), cotes('longueur'), cotes('largeur')]).toEqual([[2, 2], [3, 2], [2, 3]]);
   });
 
   it('Shyish à découvert : les mois et les questions se paient sur le même surplus', () => {

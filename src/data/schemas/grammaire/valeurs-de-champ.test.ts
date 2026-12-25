@@ -133,6 +133,7 @@ const NOMMES = [
   // `inversionPassiveSchema.incantationAdverse` : l'incantation ennemie qu'un passif inverse. DPG 34 l.237, l.349
   'contreLePorteur|enVue',
   'couvert',
+  'couvertureTotale',
   // `sexeSchema` (#1897) : le sexe d'une apparence, porté par `entityAppearanceSchema` et `pregens`.
   'M|F',
   'N|NE|E|SE|S|SO|O|NO',
@@ -717,6 +718,7 @@ const NOMMES = [
   // `detruireDesStructures.substitution` (#5480) : la substitution d'une Fortification, Lustria 87 l.23, l.27.
   'unique|aucune',
   'units-lowest|nul|remise',
+  'vapeurs',
   // `castPenalty.sort` (#5480, #7464) : le malus qui ne vise qu'un sort, ouvert par un effet `sortOuvert` ou dissipé par le porteur. Lustria 87 l.143 ; DPG 34 l.225
   'ouvert|dissipe',
   // `imposeLeDe.test` (#7464) : le Test dont le dé est compté. DPG 34 l.219, l.383

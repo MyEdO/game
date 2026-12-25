@@ -28,6 +28,7 @@ import { engagesDe } from '../../engine/engagement';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
+import { opsDuPorteur } from '../../engine/trauma';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -114,15 +115,18 @@ function aurasCouvrant<T extends { radiusMeters: number }>(
   return out;
 }
 
-/** PRÉSENCE d'une aura couvrante — la lecture booléenne d'`aurasCouvrant`. */
+/** Le tir de `weapon` contre `target` est-il arrêté : sous une garde qui le couvre et non `attacker` (`aurasCouvrant`), ou sous celle qu'il porte
+ *  (`arrowWard`) ? Tout tir hors de ses `saufGroupes`, ou les projectiles organiques. LDB 47 l.356 ; DSLF 079 l.61 */
 export function wardedAgainst(
   combatants: Combatant[],
   attacker: Combatant,
   target: Combatant,
-  field: 'arrowWard' | 'domeWard',
+  weapon: Weapon,
   scene: Scene | null,
+  cat: Catalogue,
 ): boolean {
-  return aurasCouvrant(combatants, attacker, target, scene, (e) => e[field]).length > 0;
+  const gardes = [...aurasCouvrant(combatants, attacker, target, scene, (e) => e.arrowWard).map((a) => a.saufGroupes), ...opsDuPorteur(target, 'arrowWard', cat).map((o) => o.saufGroupes)];
+  return gardes.some((sauf) => (sauf ? !sauf.some((g) => g === weapon.subType) : organicProjectile(weapon)));
 }
 
 /** Les Traits que les Dômes couvrant la cible lui OCTROIENT (LDB 47 l.410) — la charge de l'aura est
@@ -533,8 +537,7 @@ export const TABLES = {
       id: 'arrow-ward',
       order: 8,
       toucher: ({ etat, attacker, target, weapon, attaque, res }) => {
-        if (res.hit && attaque === 'distance' && weapon && organicProjectile(weapon)
-          && wardedAgainst(etat.battle?.combatants ?? [], attacker, target, 'arrowWard', etat.scene)) {
+        if (res.hit && attaque === 'distance' && weapon && wardedAgainst(etat.battle?.combatants ?? [], attacker, target, weapon, etat.scene, catalogueDu(etat))) {
           return { res: { ...res, woundsLost: 0, damage: 0, sansPrise: 'bouclier-anti-fleches' } };
         }
         return { res };
