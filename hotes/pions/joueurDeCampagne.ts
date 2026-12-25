@@ -21,7 +21,7 @@ import { esc, plaque, type GesteEnRond } from '../kit/kit';
 import { cartesDesHeros } from '../kit/lieuOuvert';
 import { poserLEcran } from '../kit/pose';
 import { glose, nom as nomDuKit } from '../kit/textes';
-import { dessinsDeLaPage, type installerLaPage } from './page';
+import { apresLaPeinture, dessinsDeLaPage, type installerLaPage } from './page';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert } from './ecranDeLaCarte';
 import { monterLaGestion, noteDuLieu } from './pageDeGestion';
@@ -33,12 +33,6 @@ const EN_MEMOIRE = 'Sauvegarde en mémoire uniquement, jusqu’au rechargement.'
 /** Ce que dure au moins (ms) un à-coup d'un calcul long du tour : entre deux images de la page à l'écran, ou d'une page
  *  cachée, que le navigateur ne réveille qu'une fois par seconde. */
 const A_COUP_MS = { visible: 40, hidden: 1000 };
-
-/** Joue `calcul` une fois peint ce que la page montre ; sans `Worker` (jsdom), sur-le-champ. MyEdO/game#7392 */
-function apresLaPeinture(calcul: () => void): void {
-  if (typeof Worker === 'undefined') return calcul();
-  requestAnimationFrame(() => setTimeout(calcul, 0));
-}
 
 /** D'où la page ouvre la partie du groupe, et où sa sortie ramène : son libellé, et ce que la composition du groupe en dit. */
 const SORTIES = {
@@ -286,7 +280,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         calculDu = true;
         setTimeout(suivre);
       };
-      apresLaPeinture(suivre);
+      void apresLaPeinture(suivre);
     };
     /** Mène le geste `geste` du joueur quand il a la main. */
     const prendre = (geste: () => void) => {

@@ -16,7 +16,7 @@ import { CHOISIR_LE_THEME, choisirLeTheme, reglageDuTheme } from './page';
 import { feuilletDuClic, pageDuClic, repartirLesRegles } from '../kit/options';
 
 /** Le menu de la partie d'une vue : ses zones (`monterLeGabarit('menu')`), les gestes de la page qu'il offre après
- *  ceux de la partie, et les zones des options qu'il ouvre (`monterLeGabarit('options')`). */
+ *  ceux de la partie, et les zones des options qu'il ouvre (`monterLeGabarit('options')`), composées à leur ouverture. */
 export type Menu = { zones: Parameters<typeof monterLeGabarit<'menu'>>[1]; raccourcis: GesteDePage[]; reglages: Parameters<typeof monterLeGabarit<'options'>>[1] };
 
 /** Le menu de la partie `etat` du jeu `jeu` sur `stockage` : les options, que la page ouvre elle-même, et les gestes de
@@ -26,7 +26,7 @@ export function menuDeLaPage(stockage: Stockage | null, jeu: JeuQuiRelitSesSauve
   const partie = etat ? zonesDeLaPartie(etat, null, []) : zonesDuMenuDeLaPartie();
   return {
     zones: { 'partie.menu': partie['partie.menu'], 'partie.gestes': partie['partie.gestes'].filter((b) => 'reglages' in b.jeu || sert(b.jeu)), ...zonesDeLaPause(stockage, jeu) }, raccourcis,
-    reglages: { ...zonesDesReglages(stockage, reglesDuStockage(stockage), etat), ...zonesDeLaPageDesReglages() },
+    get reglages() { return { ...zonesDesReglages(stockage, reglesDuStockage(stockage), etat), ...zonesDeLaPageDesReglages() }; },
   };
 }
 

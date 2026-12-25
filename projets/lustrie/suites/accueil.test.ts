@@ -17,6 +17,14 @@ const presser = (selecteur: string) => document.querySelector<HTMLElement>(selec
 
 afterEach(() => { document.body.innerHTML = ''; });
 
+describe('la colonie qui ne s’ouvre pas (MyEdO/game#7810)', () => {
+  it('le démarrage échoue, que la page construite dit au joueur', async () => {
+    const ouvrirEnEchec = () => { throw new Error('coupure'); };
+    const page = pageDeColonie({ titre: 'Lustrie', jeu: JEU, accueil: { sur: '', nom: 'Lustrie', campagne: '' }, introduction: '', ouvrir: ouvrirEnEchec, garder, reprendre, cycle, apres });
+    await expect(page(document.createElement('main'), stockageEnMemoire(), 9)).rejects.toThrow('coupure');
+  });
+});
+
 describe('l’écran titre de Lustrie (MyEdO/game#7160)', () => {
   const ouvrir = (stockage = stockageEnMemoire()) => {
     document.body.innerHTML = '<main id="jeu" data-theme="gestion"></main>';
