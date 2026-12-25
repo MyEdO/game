@@ -13,8 +13,15 @@
               "on": "target",
               "ops": [
                 {
+                  "op": "testAvantLePeche",
+                  "test": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible"
+                  }
+                },
+                {
                   "op": "narrative",
-                  "text": "Bénédiction de Conscience : Votre cible doit réussir un Test de **Force Mentale Accessible (+20)** pour briser n'importe quel Commandement de votre divinité."
+                  "text": "Bénédiction de Conscience : Sur un échec, elle est couverte de honte et ne peut pas effectuer d'Action."
                 }
               ]
             }
@@ -3412,14 +3419,11 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "ignoreStatePenalties"
+                  "op": "ignoreStatePenalties",
+                  "pensees": true
                 },
                 {
                   "op": "suppressPsych"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Clarté d'esprit : Tous les modificateurs négatifs agissant sur ses pensées – issus d'États, de mutations mentales, de Trait Psychologique ou de n'importe quelle autre source – sont ignorés tant que le Sort est actif."
                 }
               ]
             }
@@ -3514,14 +3518,24 @@
                             "sort": {
                               "id": "filet-d-amyntok"
                             }
+                          },
+                          {
+                            "op": "competenceALaPlace",
+                            "characteristic": "intelligence",
+                            "tests": [
+                              {
+                                "skill": {
+                                  "id": "resistance"
+                                },
+                                "etat": {
+                                  "id": "sonne"
+                                }
+                              }
+                            ]
                           }
                         ]
                       }
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Filet d'Amyntok : En se remettant de cet État, les cibles effectuent un Test d'Intelligence au lieu d'un Test de Résistance."
                   }
                 ]
               }
@@ -6100,7 +6114,8 @@
                       "skill": {
                         "id": "focalisation"
                       },
-                      "difficulty": "intermediaire"
+                      "difficulty": "intermediaire",
+                      "jeteur": "auteur"
                     },
                     "reussite": {
                       "kind": "choix",
@@ -6110,38 +6125,109 @@
                           "id": "tete",
                           "label": "Tête",
                           "flow": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "ciblesDuSort",
-                              "ops": [
-                                {
-                                  "op": "condition",
-                                  "id": {
-                                    "id": "sonne"
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "ciblesDuSort",
+                                  "ops": [
+                                    {
+                                      "op": "condition",
+                                      "id": {
+                                        "id": "sonne"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "kind": "test",
+                                "test": {
+                                  "skill": {
+                                    "id": "resistance"
+                                  },
+                                  "difficulty": "accessible",
+                                  "menace": "magie"
+                                },
+                                "reussite": {
+                                  "kind": "sequence",
+                                  "etapes": []
+                                },
+                                "echec": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "ciblesDuSort",
+                                    "ops": [
+                                      {
+                                        "op": "condition",
+                                        "id": {
+                                          "id": "inconscient"
+                                        },
+                                        "durationRounds": {
+                                          "bonusOf": "force-mentale"
+                                        }
+                                      }
+                                    ]
                                   }
                                 }
-                              ]
-                            }
+                              }
+                            ]
                           }
                         },
                         {
                           "id": "corps",
                           "label": "Corps",
                           "flow": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "ciblesDuSort",
-                              "ops": [
-                                {
-                                  "op": "condition",
-                                  "id": {
-                                    "id": "extenue"
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "ciblesDuSort",
+                                  "ops": [
+                                    {
+                                      "op": "condition",
+                                      "id": {
+                                        "id": "extenue"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "kind": "test",
+                                "test": {
+                                  "skill": {
+                                    "id": "resistance"
+                                  },
+                                  "difficulty": "difficile",
+                                  "menace": "magie"
+                                },
+                                "reussite": {
+                                  "kind": "sequence",
+                                  "etapes": []
+                                },
+                                "echec": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "ciblesDuSort",
+                                    "ops": [
+                                      {
+                                        "op": "condition",
+                                        "id": {
+                                          "id": "a-terre"
+                                        }
+                                      }
+                                    ]
                                   }
                                 }
-                              ]
-                            }
+                              }
+                            ]
                           }
                         },
                         {
@@ -6198,42 +6284,146 @@
                           "id": "jambe-gauche",
                           "label": "Jambe gauche",
                           "flow": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "ciblesDuSort",
-                              "ops": [
-                                {
-                                  "op": "amputer",
-                                  "sequels": [
-                                    "membre-inferieur-ampute"
-                                  ],
-                                  "loc": "jambeG",
-                                  "passagere": true
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "all",
+                                  "of": [
+                                    {
+                                      "kind": "compare",
+                                      "subject": {
+                                        "who": "target",
+                                        "field": "enCourse"
+                                      },
+                                      "op": ">=",
+                                      "value": 1
+                                    },
+                                    {
+                                      "kind": "compare",
+                                      "subject": {
+                                        "who": "target",
+                                        "condition": "a-terre"
+                                      },
+                                      "op": "==",
+                                      "value": 0
+                                    }
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "ciblesDuSort",
+                                    "ops": [
+                                      {
+                                        "op": "condition",
+                                        "id": {
+                                          "id": "a-terre"
+                                        }
+                                      },
+                                      {
+                                        "op": "fall",
+                                        "hauteur": {
+                                          "metres": 1
+                                        }
+                                      }
+                                    ]
+                                  }
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "ciblesDuSort",
+                                  "ops": [
+                                    {
+                                      "op": "amputer",
+                                      "sequels": [
+                                        "membre-inferieur-ampute"
+                                      ],
+                                      "loc": "jambeG",
+                                      "passagere": true
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
                           }
                         },
                         {
                           "id": "jambe-droite",
                           "label": "Jambe droite",
                           "flow": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "ciblesDuSort",
-                              "ops": [
-                                {
-                                  "op": "amputer",
-                                  "sequels": [
-                                    "membre-inferieur-ampute"
-                                  ],
-                                  "loc": "jambeD",
-                                  "passagere": true
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "all",
+                                  "of": [
+                                    {
+                                      "kind": "compare",
+                                      "subject": {
+                                        "who": "target",
+                                        "field": "enCourse"
+                                      },
+                                      "op": ">=",
+                                      "value": 1
+                                    },
+                                    {
+                                      "kind": "compare",
+                                      "subject": {
+                                        "who": "target",
+                                        "condition": "a-terre"
+                                      },
+                                      "op": "==",
+                                      "value": 0
+                                    }
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "ciblesDuSort",
+                                    "ops": [
+                                      {
+                                        "op": "condition",
+                                        "id": {
+                                          "id": "a-terre"
+                                        }
+                                      },
+                                      {
+                                        "op": "fall",
+                                        "hauteur": {
+                                          "metres": 1
+                                        }
+                                      }
+                                    ]
+                                  }
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "ciblesDuSort",
+                                  "ops": [
+                                    {
+                                      "op": "amputer",
+                                      "sequels": [
+                                        "membre-inferieur-ampute"
+                                      ],
+                                      "loc": "jambeD",
+                                      "passagere": true
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
                           }
                         }
                       ]
@@ -12119,11 +12309,8 @@
           "on": "target",
           "ops": [
             {
-              "op": "actionSupplementaire"
-            },
-            {
-              "op": "narrative",
-              "text": "Distorsion temporelle : qui est résolue par ordre d'initiative en ignorant les ennemis ou les personnages neutres."
+              "op": "actionSupplementaire",
+              "immediate": true
             }
           ]
         }
@@ -12285,15 +12472,32 @@
                           "id": "resistance",
                           "spec": "maladie"
                         }
+                      },
+                      {
+                        "op": "testMod",
+                        "amount": 0,
+                        "unite": "dr",
+                        "contexte": "dissipation",
+                        "skills": [
+                          {
+                            "id": "langue"
+                          }
+                        ],
+                        "domains": [
+                          "necromancie",
+                          "demonologie",
+                          "dhar"
+                        ],
+                        "perSL": {
+                          "every": 1,
+                          "amount": 1,
+                          "de": "incantation"
+                        }
                       }
                     ],
                     "lumiere": {
                       "radiusMeters": 10
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Halo purificateur : De plus, les sorciers reçoivent un bonus pour dissiper les sorts de Magie noire et du Chaos égal au total de vos DR lors du Test d'Incantation."
                   }
                 ]
               }
@@ -12319,15 +12523,32 @@
                           "id": "resistance",
                           "spec": "maladie"
                         }
+                      },
+                      {
+                        "op": "testMod",
+                        "amount": 0,
+                        "unite": "dr",
+                        "contexte": "dissipation",
+                        "skills": [
+                          {
+                            "id": "langue"
+                          }
+                        ],
+                        "domains": [
+                          "necromancie",
+                          "demonologie",
+                          "dhar"
+                        ],
+                        "perSL": {
+                          "every": 1,
+                          "amount": 1,
+                          "de": "incantation"
+                        }
                       }
                     ],
                     "lumiere": {
                       "radiusMeters": 20
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Halo purificateur : De plus, les sorciers reçoivent un bonus pour dissiper les sorts de Magie noire et du Chaos égal au total de vos DR lors du Test d'Incantation."
                   }
                 ]
               }
@@ -12353,15 +12574,32 @@
                           "id": "resistance",
                           "spec": "maladie"
                         }
+                      },
+                      {
+                        "op": "testMod",
+                        "amount": 0,
+                        "unite": "dr",
+                        "contexte": "dissipation",
+                        "skills": [
+                          {
+                            "id": "langue"
+                          }
+                        ],
+                        "domains": [
+                          "necromancie",
+                          "demonologie",
+                          "dhar"
+                        ],
+                        "perSL": {
+                          "every": 1,
+                          "amount": 1,
+                          "de": "incantation"
+                        }
                       }
                     ],
                     "lumiere": {
                       "radiusMeters": 40
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Halo purificateur : De plus, les sorciers reçoivent un bonus pour dissiper les sorts de Magie noire et du Chaos égal au total de vos DR lors du Test d'Incantation."
                   }
                 ]
               }
@@ -18645,8 +18883,9 @@
                   "metres": 100
                 },
                 {
-                  "op": "narrative",
-                  "text": "Vitesse de Lykos : Une cible tuée alors qu'elle est sous les effets de ce Sort peut immédiatement effectuer une action supplémentaire avant de mourir."
+                  "op": "actionSupplementaire",
+                  "immediate": true,
+                  "avantDeMourir": true
                 }
               ]
             }
@@ -20347,7 +20586,8 @@
                       "ops": [
                         {
                           "op": "moveMod",
-                          "mod": -1
+                          "mod": -1,
+                          "sansCumul": true
                         },
                         {
                           "op": "charMod",

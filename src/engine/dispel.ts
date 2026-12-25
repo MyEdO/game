@@ -118,7 +118,7 @@ export interface EffetsRetires {
 }
 
 /** Lève de TOUS les combattants un Sort, celui du lanceur `casterId` ou de quiconque : ses effets actifs (réversion propre
- *  des octrois via `removeActiveEffects`, comme l'expiration naturelle) et ses pions d'État, hors ceux qu'un verrou tient ;
+ *  des octrois via `removeActiveEffects`, comme l'expiration naturelle) et ses pions d'État, hors ceux qu'un verrou tient, le sien compris ;
  *  une créature qu'il a invoquée échoit sur l'heure (`purgeExpiredSummons`).
  *  Couture UNIQUE de la Dissipation et de l'op `leverLEffetDurable{sort}`. Rend, par combattant nettoyé, les effets retirés,
  *  dont l'appelant joue la fin (`flowAtExpiry`) (LDB 46 l.160 ; VDM 08 l.518). `recueil` reçoit, par porteur, la fin de
@@ -127,8 +127,9 @@ export function dissipateSpell(combatants: Combatant[], spellId: string, casterI
   return combatants.flatMap((porteur) => {
     const local: Applique = [];
     if (porteur.summon?.spellId === spellId && (casterId === undefined || porteur.summon.byId === casterId)) porteur.summon.expiresAtRound = 0;
+    const tenus = new Set(porteur.conditions.filter((inst) => isConditionLocked(inst, porteur, cat)).map(({ id }) => id)); // LDB 48 l.353
     const echus = removeActiveEffects(porteur, (e) => isFromSpell(e, spellId, casterId), local, cat);
-    retirerLesPions(porteur, (p, inst) => pionLeveAvecLeSort(p, inst, porteur, spellId, casterId, cat), local, cat);
+    retirerLesPions(porteur, (p, inst) => !tenus.has(inst.id) && pionLeveAvecLeSort(p, inst, porteur, spellId, casterId, cat), local, cat);
     recueil.push(...echus.map((e) => finDEffet(porteur, e)), ...local);
     return echus.length ? [{ porteur, echus }] : [];
   });

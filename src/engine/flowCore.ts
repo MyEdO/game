@@ -958,6 +958,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
    *  pose. LDB 21 l.27 ; GMB 23 l.23 */
   psych?: string;
   psychGroups?: readonly string[];
+  /** L'État que sa réussite retire au testeur : le moteur le pose (`avecLeContexteDEtat`). LDB 48 l.353 */
+  etat?: string;
   /** L'interlocuteur du dialogue fait le Test. ADE II 04 l.498 */
   interlocuteur?: z.output<typeof testDeSceneSchema>['interlocuteur'];
 }
@@ -1765,13 +1767,16 @@ function branchePorteSurLeTesteur(branche: unknown, op: 'condition' | 'removeCon
   return !opsRetenues(branche, (n) => n.op === op && admis((n.id as { id?: string } | undefined)?.id), (n) => n.kind === 'test' || (horsDe !== undefined && n.type === 'ops' && n.on === horsDe)).next().done;
 }
 
-/** Le nœud `test` à son contexte : celui que sa donnée déclare, sinon `empetre` quand son échec pose au testeur un État dont
+/** Le nœud `test` à l'État que sa réussite retire au testeur (`etat`) et à son contexte : celui que sa donnée déclare, sinon `empetre` quand son échec pose au testeur un État dont
  *  on se libère contre sa source (`recover.opposedBy`), `etat` quand il en pose un autre ou que sa réussite en retire un.
- *  DPG 19 l.103 ; VDM 11 l.475 ; LDB 16 l.66 */
-export function avecLeContexteDEtat<N extends { test: { contexte?: ContexteDeTest }; reussite: unknown; echec: unknown }>(noeud: N, cat: Catalogue = catalogueDuProcessus()): N {
+ *  DPG 19 l.103 ; VDM 11 l.475 ; LDB 16 l.66 ; LDB 48 l.353 */
+export function avecLeContexteDEtat<N extends { test: { contexte?: ContexteDeTest; etat?: string }; reussite: unknown; echec: unknown }>(declare: N, cat: Catalogue = catalogueDuProcessus()): N {
+  let etat: string | undefined;
+  const retire = branchePorteSurLeTesteur(declare.reussite, 'removeCondition', undefined, (id) => { etat = id; return true; });
+  const noeud = etat === undefined ? declare : { ...declare, test: { ...declare.test, etat } };
   if (noeud.test.contexte !== undefined) return noeud;
   if (branchePorteSurLeTesteur(noeud.echec, 'condition', 'caster', (id) => entreeDe('etats', id, cat)?.recover?.opposedBy === 'source')) return { ...noeud, test: { ...noeud.test, contexte: 'empetre' } };
-  const vise = branchePorteSurLeTesteur(noeud.echec, 'condition', 'caster') || branchePorteSurLeTesteur(noeud.reussite, 'removeCondition', undefined);
+  const vise = branchePorteSurLeTesteur(noeud.echec, 'condition', 'caster') || retire;
   return vise ? { ...noeud, test: { ...noeud.test, contexte: 'etat' } } : noeud;
 }
 

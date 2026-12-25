@@ -26,7 +26,7 @@ export const jeteurDuTest = (ft: Pick<FlowTest, 'jeteur'>, cible: Combatant, aut
   (ft.jeteur === 'auteur' ? garanti(auteur, cible.id, 'auteur du Test') : cible);
 
 /** Ce que la décision lit d'un Test : le jet et sa décision, son soutien, sa menace et ses doses. */
-type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte' | 'opposed' | 'psychGroups'>;
+type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte' | 'opposed' | 'psychGroups' | 'etat'>;
 
 /** Ce que la décision lit hors du Test. */
 export interface ContexteDuTest {

@@ -1670,16 +1670,16 @@ export interface ChoixDuFlow {
 }
 
 /** Un terme de Formula que la composition fige en littéral. */
-type TermeFige = 'tailleDuLieu' | 'mise';
-/** `v` où chaque terme `terme` vaut `valeur`. Immuable. */
-const figerLeTerme = <T>(v: T, terme: TermeFige, valeur: number): T => {
+type TermeFige = 'tailleDuLieu' | 'mise' | 'presents';
+/** `v` où chaque terme `terme` vaut `valeur`, ou ce qu'elle rend du contenu du terme. Immuable. */
+export const figerLeTerme = <T>(v: T, terme: TermeFige, valeur: number | ((contenu: never) => number)): T => {
   if (Array.isArray(v)) return v.map((x) => figerLeTerme(x, terme, valeur)) as T;
   if (!v || typeof v !== 'object') return v;
-  if (terme in v) return valeur as T;
+  if (terme in v) return (typeof valeur === 'number' ? valeur : valeur((v as Record<string, unknown>)[terme] as never)) as T;
   return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, figerLeTerme(x, terme, valeur)])) as T;
 };
 /** `v` lit-il le terme `terme` ? */
-const litLeTerme = (v: unknown, terme: TermeFige): boolean =>
+export const litLeTerme = (v: unknown, terme: TermeFige): boolean =>
   Array.isArray(v) ? v.some((x) => litLeTerme(x, terme)) : !!v && typeof v === 'object' && (terme in v || Object.values(v).some((x) => litLeTerme(x, terme)));
 
 /** `v` où chaque Condition `soutien` ne lit que les Contacts de la sorte `contact`. Immuable. DSLF 066 l.32 */

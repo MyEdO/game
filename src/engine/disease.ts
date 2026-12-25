@@ -59,6 +59,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { causeDuDecesDe, fateSaveOrDie } from './fortune';
 import { caracDeProfil } from './characteristics';
 import { perteSansCritique, poserLEtat } from './conditions';
+import { opsDuPorteur } from './trauma';
 import { campOf } from './relations';
 import { groupMatch } from './groups';
 import { suspendSource, effetsAgissants } from './suspension';
@@ -652,6 +653,7 @@ export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, 
   if (!magique && 'traits' in c && traitCapability((c as Combatant).traits, 'etatsDeSourceMagique', cat)) return sans('immunise');
   const suite = entreeDe('maladies', diseaseName, cat)?.apresGuerison;
   if (survecue(c, diseaseName) && (suite === 'immunite' || suite === 'accoutumance')) return sans('immunise');
+  if ('characteristics' in c && opsDuPorteur(c as Combatant, 'issueDuTest', cat).some(({ plancher, diseases }) => plancher !== undefined && diseases?.some((id) => id === diseaseName))) return sans('immunise'); // CRB 070 l.475
   const { neToucheQue, epargne } = entreeDe('maladies', diseaseName, cat) ?? {};
   if (!neToucheQue && !epargne) return null;
   return (neToucheQue && !repond(c, neToucheQue, cat)) || (epargne && repond(c, epargne, cat)) ? sans('horsDeSaCible') : null;

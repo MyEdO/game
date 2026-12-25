@@ -3354,6 +3354,23 @@
     }
   },
   {
+    "id": "combat-commandement",
+    "type": "stakes",
+    "label": "Commandement bravé",
+    "cascade": "combat",
+    "template": "Réussite : l’acte a lieu, et son Péché. Échec : il n’a pas lieu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "priere",
+      "type": "skill"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 221,
+      "note": "LDB 41 l.76"
+    }
+  },
+  {
     "id": "combat-coup-amorti",
     "type": "stakes",
     "label": "Coup amorti",
