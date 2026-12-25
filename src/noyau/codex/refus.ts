@@ -191,7 +191,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'pointsSousLeMinimum': return { car: CHAR_LABELS[r.car], min: r.min };
     case 'pointsAuDelaDuMaximum': return { car: CHAR_LABELS[r.car], max: r.max };
     case 'stateLockFlee': return { qui: r.qui, etat: refLabel('etats', r.etat, undefined, cat) };
-    case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'sansObjetVise': case 'cibleHorsDesBetes': case 'rituelNonAppris': case 'rituelNonJouable': case 'rituelEnCombat': case 'sortHorsCommande':
+    case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'sansObjetVise': case 'sansPorteVisee': case 'cibleHorsDesBetes': case 'rituelNonAppris': case 'rituelNonJouable': case 'rituelEnCombat': case 'sortHorsCommande':
       return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'rituelBeteDejaLiee': case 'rituelBeteSansTrait': return { animal: r.animal, trait: refLabel('traits', r.trait, undefined, cat) };
     case 'traitContraireAuFamilier': return { trait: refLabel('traits', r.trait, undefined, cat), familier: refLabel('creatures', r.creature, undefined, cat) };

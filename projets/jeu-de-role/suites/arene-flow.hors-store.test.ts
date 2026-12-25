@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { runFlow } from '../../../src/noyau/combatEffects';
 import type { RectDeCases } from '../../../src/data/schemas/grammaire/valeurs';
-import { wallBetween, type Scene, type WallSeg } from '../../../src/noyau/monde/scene';
+import { defaireLesVerrous, verrousDe, wallBetween, type Scene, type WallSeg } from '../../../src/noyau/monde/scene';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
@@ -14,6 +14,8 @@ import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from '../../../src/noyau/interlude.testkit';
+import { totalDesBourses } from '../../../src/noyau/bourseFlow';
+import { toBrass } from '../../../src/engine/money';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 
 let banc: Banc;
@@ -64,6 +66,23 @@ describe('Arène — la boucle tourne sur le moteur existant (zéro code)', () =
     const dlgHub = hub.dialogues.find((d) => d.id === 'dlg-hub')!;
     const ruines = dlgHub.nodes.flatMap((n) => n.choices).find((c) => c.label.includes('Ruines'))!;
     expect(condOk(ruines.when!)).toBe(true); // zone1_clear && !zone2_clear
+  });
+
+  it.each([['arene-hub', 'Le coffre du maître', 1200, 0], ['arene-zone10', 'Cage du garde-manger', 480, 50]])('%s : « %s » ne s’ouvre que déverrouillé, et donne une fois son contenu', (idDeScene, label, cuivre, px) => {
+    banc.getState().fixerLeGroupe(groupeVitrineDeScenario(idsDeTest));
+    expect(poserLaCampagne(banc.getState, campagneDuJeu(areneCampaign), 'arene-zone1')).toBeNull();
+    banc.actions.lancerLaScene(project.find((s) => s.id === idDeScene)!);
+    draineCascade(banc.getState);
+    const { scene } = banc.getState(), ent = scene!.entities.find((e) => e.label === label)!;
+    banc.setState({ partyPos: { x: ent.pos.x + 1, y: ent.pos.y } });
+    const etat = () => { const { party } = banc.getState(); return [toBrass(totalDesBourses(party)), party[0].xp ?? 0]; };
+    const [avant, xpAvant] = etat();
+    banc.getState().jouerAction(ent.id, 'fouiller');
+    expect([...etat(), banc.getState().refus?.raison.motif]).toEqual([avant, xpAvant, 'offreAbsente']);
+    banc.setState({ scene: defaireLesVerrous(scene!, verrousDe(ent), ent.verrous!.map((_, rang) => rang)) });
+    banc.getState().jouerAction(ent.id, 'fouiller');
+    banc.getState().jouerAction(ent.id, 'fouiller');
+    expect(etat()).toEqual([avant + cuivre, xpAvant + px]);
   });
 
   it('au Bourg, l’interlude ouvre le gang des Poissons à qui veut le rejoindre', () => {

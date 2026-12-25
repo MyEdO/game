@@ -10,7 +10,7 @@
  * (`src/engine/reglesChiffrees.ts`) : #1173, commentaire 2.
  */
 import { z } from 'zod';
-import { nommerChamps } from '../grammaire/meta';
+import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
@@ -25,6 +25,7 @@ import { echangeDActeRuineuxSchema, gainDActeReconnuSchema } from '../grammaire/
 import { courseComplexeSchema, epreuvesDePoursuiteSchema } from '../grammaire/poursuite';
 import {
   castingNumberModSchema,
+  cibleEtendueSchema,
   difficultySchema,
   enumNomme,
   formuleSansTirageSchema,
@@ -127,6 +128,9 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: testFixeAVoiesSchema,
   /** LDB 09 l.91 */
   siReticente: z.literal(true).optional(),
+  /** LDB 09 l.170-176 ; EDO 11 l.89-95 */
+  ...cibleEtendueSchema.partial().shape,
+  structure: ref('structure').optional(),
 }).superRefine((t, ctx) => {
   if (t.siReticente && !t.test.opposed)
     ctx.addIssue({ code: 'custom', path: ['siReticente'], message: `test « ${t.id} » : seul un Test opposé dépend de la réticence de l’auditoire.` });
@@ -139,6 +143,8 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   maison: { label: 'arbitrage maison' },
   test: { label: 'Test' },
   siReticente: { label: 'Opposé à une assistance réticente seulement' },
+  ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
+  structure: { label: 'Ce qui cède à qui l’enfonce' },
 });
 
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé

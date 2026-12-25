@@ -54,7 +54,7 @@ import type { DispellableSpell } from '../engine/dispel';
 import { viseLesMorts } from '../engine/spellRange';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { isInanimate, isStructure, structureImmune } from '../engine/structures';
+import { idDeLaStructure, isInanimate, isStructure, structureImmune } from '../engine/structures';
 import { tileKey, type Pt } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import {
@@ -65,7 +65,8 @@ import {
 import { distanceDeCombat } from './monde/lineOfSight';
 import { targetArc } from './monde/fireArc';
 import { decorsEnCaseEtage } from './monde/decorIndex';
-import { decorVise } from './monde/decorVise';
+import { casesDeLArete } from './monde/scene';
+import { decorVise, fermetureDe } from './monde/decorVise';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';
 import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
@@ -846,12 +847,16 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
 }
 
 /** Sort de ZONE sélectionné : le clic-case OUVRE la modale — le centre se choisit APRÈS le jet.
- *  Sort qui vise un objet : celui de la case cliquée. Tout autre : clic-sol sans effet en mode cast. */
+ *  Sort qui vise un objet : celui de la case cliquée ; une porte : celle qui borde la case, ou le contenant qui s'y tient. Tout autre : clic-sol sans effet en mode cast. */
 function castCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   const cible = entreeDe('spells', battle?.selectedSpellId ?? undefined, cat)?.target;
   const decor = scene && cible?.kind === 'decor' && cible.quoi.includes('objet') ? decorsEnCaseEtage(scene, pt.x, pt.y, pt.z ?? 0, cat)[0] : undefined;
-  const vise = decor && decorVise(scene, decor.id, cat);
+  const porte = scene && !decor && cible?.kind === 'decor' && cible.quoi.includes('porte')
+    ? [...decorsEnCaseEtage(scene, pt.x, pt.y, pt.z ?? 0, cat).map((e) => e.id), ...(scene.walls ?? []).filter((w) => (w.z ?? 0) === (pt.z ?? 0) && casesDeLArete(w.x, w.y, w.side).some((c) => c.x === pt.x && c.y === pt.y)).map(idDeLaStructure)]
+      .find((id) => fermetureDe(scene, id, cat)) : undefined;
+  const visee = decor?.id ?? porte;
+  const vise = visee ? decorVise(scene, visee, cat) : undefined;
   if (vise && battle?.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) return castSpell(get, set, active, vise, battle.selectedSpellId, battle.selectedSupportUid, undefined, battle.sortLibre);
   if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) {
     castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre);

@@ -61,6 +61,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     advantage: elanDe(c), camp: campOf(c),
     groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c.traits, cat),
     armes: c.weapons.map(weaponIdentity),
+    ...(c.items ? { objets: c.items } : {}),
     conditions: Object.fromEntries((c.conditions ?? []).map((x) => [x.id, x.value ?? 1])), capabilities: aggregateCapabilities(c, cat),
     ...(sortsDesEtats.length ? { sortsDesEtats: Object.fromEntries(sortsDesEtats) } : {}),
     ...(chaosDomain ? { chaosDomain } : {}),

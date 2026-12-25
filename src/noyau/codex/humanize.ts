@@ -544,6 +544,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'time': return neg ? t('codex.c.time.non', { creneau: timePhrase(c.window) }) : timePhrase(c.window);
     case 'hasItem': {
       const label = refLabel('trappings', c.objet, undefined, cat);
+      if (c.provenance) return t(neg ? 'codex.c.hasItem.provenance.non' : 'codex.c.hasItem.provenance', { objet: label });
       const cle = c.duTrajet ? (neg ? 'codex.c.hasItem.duTrajet.non' : 'codex.c.hasItem.duTrajet') : neg ? 'codex.c.hasItem.non' : 'codex.c.hasItem';
       return `${t(cle, { objet: label })}${c.count && c.count > 1 ? ` (×${c.count})` : ''}`;
     }
@@ -926,10 +927,13 @@ function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): stri
 }
 
 /** Les objets que vise un sort, en clair : où, puis chaque borne du filtre. */
-export const mentionDeLObjetVise = ({ dans, matiere, magique, encMax, unePartie, sol }: NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>, cat: Catalogue): string => [
+export const mentionDeLObjetVise = ({ dans, nature, matiere, magique, deValeur, encMax, unePartie, nombre, sol }: NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>, cat: Catalogue): string => [
   libelleDeValeur(cibleObjetSchema.shape.dans, dans),
+  nombre && libelleDeValeur(cibleObjetSchema.shape.nombre, nombre),
+  nature && libelleDeValeur(cibleObjetSchema.shape.nature, nature),
   matiere && t('codex.fiche.objetVise.matiere', { matiere: libelleDeValeur(matiereViseeSchema, matiere) }),
   magique === false && t('codex.fiche.objetVise.nonMagique'),
+  deValeur && t('codex.fiche.objetVise.deValeur'),
   encMax !== undefined && t('codex.fiche.objetVise.encMax', { enc: humanizeFormula(encMax, cat) }),
   unePartie && t('codex.fiche.objetVise.unePartie'),
   sol && t('codex.fiche.objetVise.sol'),
@@ -1079,6 +1083,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         ...(o.damage != null ? [t('codex.op.armeAugmentee.degatsDeLArme', { n: humanizeFormula(o.damage, cat) })] : []),
         ...(o.auChoix ? [t('codex.op.armeAugmentee.auChoix', { noms: o.auChoix.map((id) => qualityRefLabel({ id }, cat)).join(', ') })] : []),
         ...(o.magie ? [libelleDeValeur(magieDeLArmeSchema, o.magie)] : []),
+        ...(o.matiere ? [t('codex.fiche.objetVise.matiere', { matiere: libelleDeValeur(matiereViseeSchema, o.matiere) })] : []),
         ...(o.damageBonus != null ? [t('codex.op.armeAugmentee.degats', { n: humanizeFormula(o.damageBonus, cat) })] : []),
         ...(o.severiteDesCritiques != null ? [t('codex.op.armeAugmentee.severite', { n: humanizeFormula(o.severiteDesCritiques, cat) })] : []),
         ...(o.onHitEffects?.length ? [t('codex.op.armeAugmentee.aLaTouche')] : []),
@@ -1771,6 +1776,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'planquePillee': return t('codex.op.planquePillee') + (o.objetSousLeButin !== undefined ? t('codex.op.planquePillee.objet', { seuil: montantEnSous(o.objetSousLeButin, cat) }) : '');
     case 'prixFeint': return t('codex.op.prixFeint', { n: humanizeFormula(o.facteur, cat), duree: pendant(o, cat) });
     case 'horsDuMonde': return t('codex.op.horsDuMonde', { duree: pendant(o, cat) });
+    case 'porteDuDecor': return o.geste === 'fermer' ? t('codex.op.porteDuDecor.fermer')
+      : t('codex.op.porteDuDecor.deverrouiller', { n: humanizeFormula(o.nombre ?? 1, cat) }) + (o.saufMagique ? t('codex.op.porteDuDecor.saufMagique') : '');
     case 'feuDuDecor': return t(`codex.op.feuDuDecor.${o.geste}`) + (o.max ? t('codex.op.feuDuDecor.max', { n: o.max }) : '') + (o.portes ? t('codex.op.feuDuDecor.portes') : '');
     case 'reveler': return revelation(o, cat);
     case 'concevoir': return t('codex.op.concevoir');

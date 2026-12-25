@@ -307,6 +307,7 @@ import {
   refusDuMecanisme,
 } from '../engine/items';
 import { decorVise } from './monde/decorVise';
+import { portesDuMobile } from './marcheDuGroupe';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/dispatch';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
@@ -627,12 +628,20 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
   return cible ? refusDuLancer(s, lanceur, cible, spell, supportUid) : { motif: 'cibleAbsente', id: cibleId! };
 }
 
+/** Les ids de décor que `quoi` fait viser hors combat : les objets de la scène, ou les contenants que le groupe atteint pour une cible
+ *  `porte` seule ; puis les portes qu'il touche (`portesDuMobile`), les verrouillées d'abord. LDB 47 l.107, l.267 */
+function decorsAPortee(s: Jeu & Partial<CatalogueDeLaPartie>, quoi: readonly string[]): string[] {
+  const portes = quoi.includes('porte') ? portesDuMobile(s).map((p) => ({ id: 'edge' in p ? idDeLaStructure({ ...p.edge, z: p.z }) : p.id, tenue: !!p.verrous })) : [];
+  const decors = (s.scene?.entities ?? []).filter((e) => quoi.includes('objet') || (quoi.includes('porte') && aPorteeDe(s.scene, s.partyPos, e, catalogueDu(s))));
+  return [...decors, ...portes.filter((p) => p.tenue), ...portes.filter((p) => !p.tenue)].map((x) => x.id);
+}
+
 /** La cible hors combat de `spell` : le héros `cibleId` ou le lanceur, lui par défaut ; pour un Sort qui vise une bête du lanceur,
  *  celle qui est auprès du groupe (`betesHorsRencontre`) d'id `cibleId`, la première admise par défaut ; pour un Sort qui vise un navire, la coque du trajet (`refusDeLaCibleNommee`).
  *  Un Sort qui révèle une personne vise aussi un PNJ de la scène (`pnjsAReveler`). VDM 02 l.336 ; MDG 10 l.262 */
 function cibleHorsCombat(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined): Combatant | undefined {
   const nommees = spell.target?.kind === 'bete' ? betesHorsRencontre(s) : spell.target?.kind === 'navire' && s.travelPlan?.vehicle ? [s.travelPlan.vehicle]
-    : spell.target?.kind === 'decor' ? (s.scene?.entities ?? []).flatMap((e) => decorVise(s.scene, e.id, catalogueDu(s)) ?? []) : [];
+    : spell.target?.kind === 'decor' ? decorsAPortee(s, spell.target.quoi).flatMap((id) => decorVise(s.scene, id, catalogueDu(s)) ?? []) : [];
   const admises = nommees.filter((c) => !refusDeLaCibleNommee(s, lanceur, spell, c));
   return cibleId === undefined ? admises[0] ?? lanceur : [...admises, ...s.party, lanceur, ...pnjsAReveler(s, spell)].find((c) => c.id === cibleId);
 }
@@ -2278,7 +2287,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const scene = s.scene!;
       const ent = scene.entities.find((e) => e.id === entityId && e.kind === 'prop');
       const objetDe = objetDuNarratif(s.campaignNarratif, s.catalogue);
-      const pickable = ent && entityPickables(ent, s.flags, objetDe, s.objetsAuSol, s.catalogue).find((p) => p.key === key);
+      const pickable = ent && entityPickables(s.scene, ent, s.flags, objetDe, s.objetsAuSol, s.catalogue).find((p) => p.key === key);
       if (!ent || !pickable) return void refuserGesteDuSiege(get, set, { motif: 'ramasserInconnu' });
       if (!active.pos || !aPorteeDe(get().scene, active.pos, ent, get().catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'ramasserHorsDePortee', objet: dataLabel(pickable.label) });
       if (s.objetsAuSol[entityId]) {
@@ -2305,7 +2314,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Pool de ramassables vidé : `consume` → le décor disparaît ; sinon il reste (ses Effets non-objet
       // — journal/document — restent fouillables en exploration ; pas de sens à les grappiller en combat).
       const apres = get();
-      if (action.consume && entityPickables(ent, apres.flags, objetDuNarratif(apres.campaignNarratif, apres.catalogue), apres.objetsAuSol, apres.catalogue).length === 0) {
+      if (action.consume && entityPickables(apres.scene, ent, apres.flags, objetDuNarratif(apres.campaignNarratif, apres.catalogue), apres.objetsAuSol, apres.catalogue).length === 0) {
         removeEntity(get, set, entityId);
         set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('objet', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'ramassage' } })]) } });
       } else {

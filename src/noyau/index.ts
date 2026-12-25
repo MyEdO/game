@@ -743,6 +743,8 @@ export {
   rectJouable,
   reposDeScene,
   secretAuteur,
+  verrousAuteur,
+  type Verrou,
   setDoorOpen,
   setStructureDown,
   startOf,

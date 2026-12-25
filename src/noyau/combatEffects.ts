@@ -339,7 +339,7 @@ import {
   payerUnHerosDeLaCompagnie,
 } from './bourseFlow';
 import { exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, type ContexteDuMonde } from './opsDuMonde';
-import { setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
+import { setDoorOpen, setDoorRevealed, setDoorTentee, verrousDe, verrousMis } from './monde/scene';
 import { groupePosable } from './monde/exploreNav';
 import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
 import { caseDuRegard, computeStateVisible, eclairagePourLePorteur } from './visionState';
@@ -458,6 +458,7 @@ import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
 import { crochetDuLien } from './lienDeLaBete';
 import { crochetDuFeu } from './feuDuDecor';
+import { crochetDeLaPorte } from './porteDuDecor';
 import { crochetDeRevelation } from './revelation';
 import { crochetDeLaTerre } from './terreDesLieux';
 import { crochetDeLaConception, naissanceAuTerme } from './enfants';
@@ -624,11 +625,12 @@ const estFeuilleDArgent = (e: Effect): boolean =>
 /** Items ramassables d'un décor : l'objet posé au sol qu'il montre (`objetDuSol`, clé = son uid), puis un par feuille
  *  `effet` « donneuse » de CHAQUE action authorée encore jouable (`actionsAuthorees`). `key` =
  *  `<actionId>:eff:<index dans flowEffects(action.flow)>` — elle porte l'action, parce que le ramassage épuise UNE
- *  action, pas un décor. Effets non-objet & branches (test) ignorés. */
+ *  action, pas un décor. Aucun d'un décor que ses verrous tiennent fermé. Effets non-objet & branches (test) ignorés. */
 export function entityPickables(
-  ent: SceneEntity, flags: Drapeaux, objetDe: TrappingResolver, objetsAuSol: Jeu['objetsAuSol'],
+  scene: Pick<Scene, 'flags'> | null, ent: SceneEntity, flags: Drapeaux, objetDe: TrappingResolver, objetsAuSol: Jeu['objetsAuSol'],
   cat: Catalogue = catalogueDuProcessus(),
 ): { key: string; label: string }[] {
+  if (scene && verrousMis(scene, verrousDe(ent)).length) return [];
   const out: { key: string; label: string }[] = objetDuSol(ent, objetsAuSol, cat);
   for (const a of actionsAuthorees(ent, flags))
     flowEffects(a.flow).forEach((e, i) => {
@@ -1082,7 +1084,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const ctx = leafOpsCtx({
     ...base, ...(lanceur ? { caster: lanceur } : {}), now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get, set), ...crochetsDInvocation(get, set), ...crochetDImparfaite(get, set), ...crochetDeLOups(get, set), ...crochetDeLaTerreur(get, set), ...crochetDeLOccupant(get, set), ...crochetDePoussee(get, set),
-    ...crochetDeTeleportation(get, set), ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set),
+    ...crochetDeTeleportation(get, set), ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set), ...crochetDeLaPorte(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(base.onTempsDeMaladie ? { onTempsDeMaladie: base.onTempsDeMaladie } : {}),
   }, e);
@@ -1414,7 +1416,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
     ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set),
-    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set),
+    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set), ...crochetDeLaPorte(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),
@@ -3218,7 +3220,7 @@ export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: 
 
 /** Ouvre le Test étendu `effet` sur ses candidats (`candidatsDuTestEtendu`), avec l'issue de domaine et le temps par Round
  *  que son appelant lui donne ; rien quand il ne se joue pas. LDB 12 l.170-200 ; CRB 076 l.115 */
-export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { type: 'extendedTest' }>, suite: Pick<PendingExtendedTest, 'outcome' | 'minutesParRound' | 'contexte'> = {}): void {
+export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { type: 'extendedTest' }>, suite: Pick<PendingExtendedTest, 'outcome' | 'tentativesMax' | 'minutesParRound' | 'contexte'> = {}): void {
   const e = structuredClone(effet); // #2097
   const cat = get().catalogue;
   const groupe = candidatsDuTestEtendu(get(), e, suite.contexte);

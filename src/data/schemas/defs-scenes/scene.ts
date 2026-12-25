@@ -85,7 +85,7 @@ import {
   ptSchema,
 } from './communs';
 import { sceneFlowSchema } from './effets';
-import { cleDArete, wallSegSchema, wallSideSchema } from '../grammaire/arete';
+import { cleDArete, verrousSchema, wallSegSchema, wallSideSchema } from '../grammaire/arete';
 import { entityKindSchema, kindDEntite, META_DE_PLACE, META_DE_POSE, PLACE_D_ENTITE, POSE_DU_DECOR } from '../grammaire/entiteDeScene';
 import { batimentSchema, empriseEnDeuxBatiments, PORTEES_DES_BATIMENTS } from '../grammaire/batiment';
 import { champsDuTerrain, LIBELLES_DU_TERRAIN, refusDesCourbes } from '../grammaire/terrain';
@@ -363,8 +363,8 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
 const brancheDEntite = <C extends z.ZodRawShape>(kind: EntityKindId, corps: C, metaDuCorps: MetaDesChamps<C>) =>
   nommerChamps(z.strictObject({ ...baseDEntiteSchema.shape, kind: kindDEntite(kind), ...corps }), { ...metaDesChamps(baseDEntiteSchema, { exigees: true }), kind: { label: "type"  }, ...metaDuCorps });
 
-/** Branche d'un DÉCOR : celle de toute entité, et sa POSE dans la case (`POSE_DU_DECOR`). */
-const brancheDuDecor = brancheDEntite('prop', POSE_DU_DECOR, META_DE_POSE);
+/** Branche d'un DÉCOR : celle de toute entité, sa POSE dans la case (`POSE_DU_DECOR`), et ce qui le tient fermé. */
+const brancheDuDecor = brancheDEntite('prop', { ...POSE_DU_DECOR, verrous: verrousSchema.optional() }, { ...META_DE_POSE, verrous: { label: "verrous" } });
 
 type EntityKindId = z.infer<typeof entityKindSchema>;
 

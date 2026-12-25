@@ -580,7 +580,15 @@ const NOMMES = [
   // `matiereViseeSchema` (`grammaire/valeurs.ts`) : la matière de l'objet que vise un Sort. VDM 05 l.409
   'metal|leather|chaos|peau|verre|organique|nonMetal',
   // Cible `decor` (`grammaire/sort.ts`) : ce qu'un Sort vise du décor. Lustria 53 l.151 ; LDB 47 l.392
-  'structure|batiment|objet',
+  'structure|batiment|objet|porte',
+  // `cibleObjet.nature` (#6255) : ce que l'objet visé est. LDB 47 l.230
+  'aliment|liquide',
+  // `hasItem.provenance` (#6255) : au corps de qui l'objet fut pris. EDOC 13 l.493
+  'target',
+  // `verrouSchema` (#6255) : le genre et la qualité d'un verrou ; `porteDuDecor.geste` : ce que le sort fait de la porte. LDB 09 l.166-176
+  'serrure|loquet|corde',
+  'loquet|classique|securisee|coffre|blindee',
+  'deverrouiller|fermer',
   // `matiereDObjetSchema` (`grammaire/valeurs.ts`) : la matière d'un objet (`trappings.matiere`). LDB 47 l.238
   'metal|leather|chaos|peau|verre|organique',
   // Payloads d'`OP_DEFS` : `loseTurnWhatSchema`, `zoneShapeSchema`

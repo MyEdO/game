@@ -42,7 +42,9 @@ const ROUILLE = auContact('rouille', {
   cibleObjet: { dans: 'possessions', matiere: 'metal', magique: false, encMax: { sum: [1, { parTranche: 2, of: { sl: 'incantation' } }] } }, effects: surLaCible({ op: 'objetPerdu', tirage: 'vise' }),
 });
 const REMISE = auContact('remise', { cibleObjet: { dans: 'possessions' }, effects: surLaCible({ op: 'reparerUnObjet' }) });
-poserLesSorts(ROUILLE, REMISE);
+const FEINTE = (filtre: object) => auContact('feinte', { cibleObjet: { dans: 'possessions', ...filtre }, effects: surLaCible({ op: 'prixFeint', facteur: 2 }) });
+const TOUTES_LES_FEINTES = FEINTE({ deValeur: true, nombre: 'tous' });
+poserLesSorts(ROUILLE, REMISE, TOUTES_LES_FEINTES);
 
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });
 const objet = (id: string, over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...over });
@@ -85,6 +87,37 @@ function optionsDeLObjet(banc: Banc, cible: string, s: { id: string }, dr = 0): 
 }
 
 describe('`cibleObjet` : le filtre des objets visés', () => {
+  it('la nature et la valeur, jamais la bourse : LDB 47 l.230 ; DSLF 018 l.49', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, [objet('ration'), objet('vin-bouteille'), objet('epee'), objet('eau'), objet('bourse', { money: { gold: 5, silver: 0, brass: 0 } })])]);
+    const uids = (filtre: object) => objetsDuSort(lu(banc, 'mage'), lu(banc, 'a'), FEINTE(filtre), undefined, banc.getState().catalogue).map((o) => o.uid).sort();
+    expect(uids({ nature: 'aliment' })).toEqual(['ration']);
+    expect(uids({ nature: 'liquide' })).toEqual(['eau', 'vin-bouteille']);
+    expect(uids({ deValeur: true })).toEqual(['epee', 'ration', 'vin-bouteille']);
+    expect(uids({})).toEqual(['eau', 'epee', 'ration', 'vin-bouteille']);
+  });
+  it('`nombre: tous` les joue tous, sans choix à faire : DSLF 018 l.49', () => {
+    const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, [objet('epee'), objet('eau'), objet('vin-bouteille')])]);
+    banc.setState({ pendingCast: { casterId: 'mage', targetId: 'a', spellId: TOUTES_LES_FEINTES.id, missile: false, result: jet() } });
+    banc.getState().jetValider('incantation');
+    expect(banc.getState().pendingCascade?.participants.some((e) => e.kind === 'objetDuSort') ?? false).toBe(false);
+    draineCascade(banc.getState);
+    expect(['epee', 'eau', 'vin-bouteille'].map((u) => item(banc, 'a', u)!.prixFeint?.facteur)).toEqual([2, undefined, 2]);
+  });
+  it('« Défaut » n’altère qu’une arme au moins en partie de métal : VDM 05 l.326', () => {
+    const arme = (id: string) => {
+      const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'ennemi', 1, [objet(id, { equipped: true })])]);
+      lancer(banc, 'a', { id: 'defaut-metal' });
+      return item(banc, 'a', id)!.enchants?.length ?? 0;
+    };
+    expect([arme('epee'), arme('massue')]).toEqual([1, 0]);
+  });
+  it('« La Main Pourpre » exige un morceau pris à sa cible, et à elle : EDOC 13 l.493', () => {
+    const refus = (provenance?: string) => {
+      const banc = ouvrir([pion('mage', 'heros', 0, [objet('meche-de-cheveux', provenance ? { provenance } : {})]), pion('a', 'ennemi', 1), pion('b', 'ennemi', 2)]);
+      return castTargetBlock(banc.getState, lu(banc, 'mage'), sort(banc, { id: 'la-main-pourpre' }), lu(banc, 'a'))?.refus.motif ?? null;
+    };
+    expect([refus('a'), refus('b'), refus()]).toEqual([null, 'conditionDeLancement', 'conditionDeLancement']);
+  });
   const garni = () => [objet('epee'), objet('hallebarde'), objet('dague'), objet('sac-a-dos')];
   it('les possessions, l’Encombrement selon le DR : VDM 05 l.411', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, garni())]);

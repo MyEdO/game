@@ -506,7 +506,7 @@ const lesGarnitures = (s: JeuDesDesignations) => {
 const lesRamassables = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);
   const objetDe = objetDuNarratif(s.campaignNarratif, cat);
-  return (s.scene?.entities ?? []).flatMap((e) => entityPickables(e, s.flags, objetDe, s.objetsAuSol, cat));
+  return (s.scene?.entities ?? []).flatMap((e) => entityPickables(s.scene, e, s.flags, objetDe, s.objetsAuSol, cat));
 };
 const nomDArticle = (id: string): string | null => catalogEntryOf(id)?.label ?? null;
 const lesTraitsPsyPortes = (s: Jeu) => s.party.flatMap(traitsPsyChoisissables);

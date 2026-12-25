@@ -838,7 +838,7 @@ import {
   solsDesZones,
 } from './monde/zones';
 import { batimentDeLArete, batimentTientEn, casesDuBatiment, deplacerLeBatiment } from './batimentDeplace';
-import { casesDuDecor, decorDeLaScene, decorTientEn, decorVise, deplacerLEntite, plusGrandeDimensionM, sansLeDecor } from './monde/decorVise';
+import { casesDuDecor, decorDeLaScene, decorTientEn, decorVise, deplacerLEntite, fermetureDe, plusGrandeDimensionM, sansLeDecor } from './monde/decorVise';
 import { carryOverState, entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import {
   auteurDeLaCause,
@@ -8651,9 +8651,10 @@ export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanc
   }
   if (target?.kind !== 'navire' && target?.kind !== 'decor') return null;
   const cat = catalogueDu(s);
-  if (target.kind === 'decor' && target.quoi.includes('objet')) {
-    if (decorDeLaScene(s.scene, cible.id)) return null;
-    if (target.quoi.length === 1) return { motif: 'sansObjetVise', sort: { id: spell.id } };
+  if (target.kind === 'decor') {
+    const objet = target.quoi.includes('objet'), porte = target.quoi.includes('porte');
+    if ((objet && decorDeLaScene(s.scene, cible.id)) || (porte && s.scene && fermetureDe(s.scene, cible.id, cat))) return null;
+    if (target.quoi.every((q) => q === 'objet' || q === 'porte')) return { motif: objet ? 'sansObjetVise' : 'sansPorteVisee', sort: { id: spell.id } };
   }
   const ctx = combatConditionCtx(cible, { caster: lanceur, now: s.gameTime, catalogue: cat }, faitsDuLieu(() => ({ ...s, catalogue: cat })));
   const nature = { kind: target.kind === 'decor' ? 'structure' : 'navire', who: 'target' } as const;
@@ -9282,6 +9283,11 @@ export function objetsQueViseLeSort(s: JeuAvecCatalogue, caster: Combatant, cibl
   const auSol = scene.entities.filter((e) => objetsAuSol[e.id] && (portee === null ? aPorteeDe(scene, depuis, e, cat) : distanceEntre(echelleDe(scene), depuis, e.pos) <= portee));
   return [...surLaCible, ...auSol.flatMap((e) => objetsDuSort(caster, porteurDuLot(caster, objetsAuSol[e.id]), spell, drs, cat).map((o): ObjetVise => ({ ...o, lieu: 'auSol' })))];
 }
+
+/** Ce que `spell` joue des `objets` qu'il admet (`ObjetVise.uid`) : tous sous `cibleObjet.nombre`, sinon le `choisi`, à défaut le premier.
+ *  CRB 071 l.444 ; DSLF 018 l.49 */
+const objetEnJeu = (spell: SortJoue, objets: readonly ObjetVise[], choisi?: string): string | readonly string[] | undefined =>
+  (spell.cibleObjet?.nombre === 'tous' ? objets.map((o) => o.uid) : (objets.find((o) => o.uid === choisi) ?? objets[0])?.uid);
 
 /** Le Domaine du Sort effectif `spell`, pour la charge de ses appels. */
 export const domaineDe = (spell: Pick<SpellData, 'domainId'>): { domaine?: string } => (spell.domainId ? { domaine: spell.domainId.id } : {});
@@ -10438,8 +10444,8 @@ interface PasseDuLancer {
   chosenTableRolls?: number;
   sourceSpell?: OpsCtx['sourceSpell'];
   formeChoisie?: string;
-  /** L'objet de la cible que vise le sort (`ObjetVise.uid`). CRB 071 l.444 */
-  objetVise?: string;
+  /** L'objet de la cible que vise le sort (`ObjetVise.uid`), ou tous (`objetEnJeu`). CRB 071 l.444 */
+  objetVise?: string | readonly string[];
   /** Localisation de la touche d'un Projectile. ISS 15 l.39 */
   location?: HitLocation;
   /** Blessures que la touche d'un Projectile inflige à la cible. CRB 071 l.87 ; Salzenmund 56 l.71 */
@@ -10486,7 +10492,7 @@ export function jouerLeSortLance(get: Get, set: SetFn, caster: Combatant, target
   const cibles = apresSaPose ? [] : (couvertsHorsCombat(get(), caster, spell, 0, { sl }) ?? [target])
     .filter((c) => !affects || evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, centreDeZone: centreDirect, issue: issueDeMarge(sl) }, faitsDuLieu(get))));
   const lignes = cibles.flatMap((cible) => runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'),
-    ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell, objetVise: objetsQueViseLeSort(get(), caster, cible, spell, { issue: issueDeMarge(sl), drDIncantation: sl, drDOption: 0 })[0]?.uid })));
+    ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell, objetVise: objetEnJeu(spell, objetsQueViseLeSort(get(), caster, cible, spell, { issue: issueDeMarge(sl), drDIncantation: sl, drDOption: 0 })) })));
   if (aUnePasseDuLanceur(spell.effects)) {
     lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'),
       { ...ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell }), victime: target, ciblesDuSort: cibles.map((c) => c.id), ciblesDesignables: ciblesDesignables(get, caster, spell, 0, () => cibles) }));
@@ -10953,7 +10959,7 @@ const toucheDuLancer = (lancer: LancerDuSort, cible: Combatant, mres: ToucheDePr
 };
 
 /** Le Projectile `lancer` sur `cible` hors de la touche initiale : le même jet, évalué contre elle. LDB 47 l.28-31 */
-function toucherParLeLancer(get: Get, set: SetFn, caster: Combatant, cible: Combatant, lancer: LancerDuSort, portee: PorteeDuSort, objetVise: string | undefined): EntreeDuJournal[] {
+function toucherParLeLancer(get: Get, set: SetFn, caster: Combatant, cible: Combatant, lancer: LancerDuSort, portee: PorteeDuSort, objetVise: PasseDuLancer['objetVise']): EntreeDuJournal[] {
   const cat = get().catalogue;
   const mres = evaluateMissile(caster, cible, lancer.spell, lancer.res, undefined, lancer.overcastDamageSteps, cat);
   return appliquerTouchePourCible(get, set, cible, { ...toucheDuLancer(lancer, cible, mres, modDeZoneContre(portee, cible, cat)), ...(objetVise ? { objetVise } : {}) }).lignes;
@@ -10963,7 +10969,7 @@ function toucherParLeLancer(get: Get, set: SetFn, caster: Combatant, cible: Comb
  *  les ops portent sur sa marge de DR. */
 function appliquerLeLancerSurCible(
   get: Get, set: SetFn, caster: Combatant, cible: Combatant, lancer: LancerDuSort, portee: PorteeDuSort,
-  { contact, opp, horsDePortee, objetVise }: { contact?: ContactDuSort; opp?: { resisted: boolean; margin: number }; horsDePortee?: boolean; objetVise?: string } = {},
+  { contact, opp, horsDePortee, objetVise }: { contact?: ContactDuSort; opp?: { resisted: boolean; margin: number }; horsDePortee?: boolean; objetVise?: PasseDuLancer['objetVise'] } = {},
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
   const { res, spell, ...fixe } = lancer;
@@ -10987,7 +10993,7 @@ export function toucherLesCouverts(get: Get, set: SetFn, caster: Combatant, lanc
   const lignes: EntreeDuJournal[] = [...resistance];
   for (const c of cibles) {
     if (projectile) markAttacked(caster, c);
-    const objetVise = objetsQueViseLeSort(get(), caster, c, spell, { issue: issueDeMarge(res.sl), drDIncantation: res.sl, drDOption: lancer.drDOption })[0]?.uid;
+    const objetVise = objetEnJeu(spell, objetsQueViseLeSort(get(), caster, c, spell, { issue: issueDeMarge(res.sl), drDIncantation: res.sl, drDOption: lancer.drDOption }));
     const touche: LancerDuSort = { ...lancer, res, ...(coeur?.cibles.includes(c) ? { coeur: structuredClone(coeur.effets) } : {}) }; // #2097
     lignes.push(...(projectile ? toucherParLeLancer(get, set, caster, c, touche, portee, objetVise) : appliquerLeLancerSurCible(get, set, caster, c, touche, portee, { objetVise })));
     if (projectile && !isOutOfAction(c, cat)) emitCombatEvent('onStartled', { get, set, battle: get().battle, self: c, sink: (e) => lignes.push(e), triggerCtx: { startleCause: 'magic' } });
@@ -11096,16 +11102,14 @@ export function applyCast(
   /** La cible qu'une option de Portée, non prise, admettait au ciblage. */
   const horsDePortee = (t: Combatant): boolean => porteeSansOption !== null && !!caster.pos && !!t.pos && distanceDeCombat(get().scene, caster, t, get().catalogue) > porteeSansOption;
   const drDuLancer = res.sl;
-  /** L'objet de `t` que vise le sort : le choisi, sinon le premier. CRB 071 l.444 */
-  const objetsVises = new Map(targets.map((t) => {
-    const possibles = objetsQueViseLeSort(get(), caster, t, spell, { issue: issueDeMarge(drDuLancer), drDIncantation: drDuLancer, drDOption });
-    return [t.id, possibles.find((o) => o.uid === extras?.objetsVises?.[t.id]) ?? possibles[0]];
-  }));
-  const objetDe = (t: Combatant): { objetVise?: string } => {
-    const vise = objetsVises.get(t.id);
-    return vise ? { objetVise: vise.uid } : {};
+  const possibles = new Map(targets.map((t) => [t.id, objetsQueViseLeSort(get(), caster, t, spell, { issue: issueDeMarge(drDuLancer), drDIncantation: drDuLancer, drDOption })]));
+  const objetDe = (t: Combatant): { objetVise?: PasseDuLancer['objetVise'] } => {
+    const objetVise = objetEnJeu(spell, possibles.get(t.id) ?? [], extras?.objetsVises?.[t.id]);
+    return objetVise ? { objetVise } : {};
   };
-  const frappees = missile ? targets.filter((t) => projectileFrappe(caster, spell, t, get().gameTime, get().catalogue) && (!spell.cibleObjet || objetsVises.get(t.id)?.lieu === 'surLui')) : [];
+  /** L'objet que vise le sort est-il porté par `t` ? CRB 071 l.444 */
+  const surElle = (t: Combatant): boolean => !!possibles.get(t.id)?.some((o) => o.lieu === 'surLui' && [objetDe(t).objetVise].flat().includes(o.uid));
+  const frappees = missile ? targets.filter((t) => projectileFrappe(caster, spell, t, get().gameTime, get().catalogue) && (!spell.cibleObjet || surElle(t))) : [];
   const [premiere, ...autres] = frappees;
   const lieuDe = (t: Combatant): HitLocation | undefined => extras?.localisations?.[t.id] ?? lieuDuContact(contactDe(t), t, get().catalogue);
   const evaluer = (t: Combatant, jet: CastResult & Partial<MissileResult>): CastResult & Partial<MissileResult> =>

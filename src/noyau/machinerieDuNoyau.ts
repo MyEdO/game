@@ -115,7 +115,7 @@ export interface MachinerieDuNoyau {
   /** Test Étendu SÉQUENTIEL (LDB 12) : ouvre le flux (ex. crocheter DR 5) ; un Round à la fois. */
   ouvrirLeTestEtendu: (opts: Omit<CibleMesuree, 'forcee' | 'drDAvantage'> & { actorId: IdDeCombattant; label: string; skillLabel: string; skill?: PendingExtendedTest['skill']; characteristic?: CharKey; drCible: number; tentativesMax?: number; flag?: string; support?: SupportDetail; aidants?: PendingExtendedTest['aidants']; candidats?: CandidatDuTest[]; outcome?: PendingExtendedTest['outcome']; minutesParRound?: number; contexte?: PendingExtendedTest['contexte']; stake?: StakeRef; suite?: Flow }) => void;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2) : ouvre le flux (objet BE/B) ; chacun frappe. */
-  enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; suite?: Flow }) => void;
+  enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; verrou?: string; suite?: Flow }) => void;
   orienterLesCombattants: () => void;
   orienterSelonLeChemin: (id: IdDeCombattant, path?: Pt[] | null) => void;
   orienterVers: (id: IdDeCombattant, from?: Pt, to?: Pt) => void;

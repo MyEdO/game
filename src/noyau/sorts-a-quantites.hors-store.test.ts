@@ -38,7 +38,6 @@ const nombres = (id: string, fragment: string, r?: Reglages) => lancer(id, r).di
 describe('Le journal dit la quantité obtenue', () => {
   it.each<[string, string, number, number, number]>([
     ['odieux-messager', 'un court message', 25, 4, 75],
-    ['invitation', 'systèmes de verrouillage', 1, 4, 3],
     ['crevasse-lumiere', 'augmenter la longueur et la profondeur', 3, 4, 5],
     ['shyish-a-decouvert', 'ajoute un mois à cet intervalle', 1, 5, 6],
   ])('%s, « %s » : %i, puis à +%i DR %i', (id, fragment, base, dr, apres) => {

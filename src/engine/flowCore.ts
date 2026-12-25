@@ -234,6 +234,8 @@ export interface ActorView {
   immunities?: string[];
   /** Armes tenues, par leur identité (`weaponIdentity`), lues par `has what:'arme'`. */
   armes?: string[];
+  /** Les objets de l'acteur (`Combatant.items`), lus par `hasItem` sous `provenance`. EDOC 13 l.493 */
+  objets?: Combatant['items'];
   /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.675 */
   objetsAgissants?: string[];
   conditions: Record<string, number>;
@@ -579,7 +581,9 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'hasItem': {
       const need = Math.max(1, cond.count ?? 1);
       const id = cond.objet.id;
-      const porteurs = cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
+      const { target, caster } = ctx;
+      const porteurs = cond.provenance ? (target ? [{ items: caster?.objets?.filter((i) => i.provenance === target.id) }] : [])
+        : cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
       return unitesDuTrapping(cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [], id) >= need;
     }
     case 'money': {

@@ -63,6 +63,8 @@ import type { Jeu, PendingInteract } from './etat';
 import type { Combatant } from '../engine/types';
 import type { RoomFocus } from './monde/rooms';
 import type { Pt } from './monde/path';
+import { ouvrirParMoyen } from './verrous';
+import { estMoyenDOuverture } from './monde/moyensDOuverture';
 import { sourceDeLaGraine } from './rollSeam';
 
 type JeuDExploration = Jeu & Partial<CatalogueDeLaPartie>;
@@ -516,6 +518,10 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       }
       if (offre.origine === 'assise') {
         if (!seLeverDe(get, set, entityId)) sasseoirA(get, set, entityId);
+        return;
+      }
+      if (offre.origine === 'verrou') {
+        if (estMoyenDOuverture(actionId)) ouvrirParMoyen(get, set, entityId, actionId, get().party);
         return;
       }
       if (offre.origine === 'objet-pose') {

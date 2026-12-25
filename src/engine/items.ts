@@ -2665,9 +2665,12 @@ export interface ObjetVise {
 }
 type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
 
-/** La matière `m` d'un objet est-elle de celle que vise un sort ? Le cuir et la peau sont organiques. LDB 47 l.238 ; VDM 05 l.409 */
-const deLaMatiereVisee = (m: MatiereDObjet | undefined, visee: NonNullable<FiltreDObjet['matiere']>): boolean =>
-  visee === 'nonMetal' ? m !== 'metal' : m === visee || (visee === 'organique' && (m === 'leather' || m === 'peau'));
+/** L'objet ou l'arme `it` est-il de la matière que vise un sort, `undefined` les admettant toutes ? Le cuir et la peau sont organiques.
+ *  LDB 47 l.238 ; VDM 05 l.326, l.409 */
+export function deLaMatiereVisee(it: { matiere?: MatiereDObjet; subType?: ItemInstance['subType'] }, visee: FiltreDObjet['matiere'], cat: Catalogue): boolean {
+  const m = it.matiere ?? matiereDuGroupe(it.subType, cat);
+  return visee === undefined || (visee === 'nonMetal' ? m !== 'metal' : m === visee || (visee === 'organique' && (m === 'leather' || m === 'peau')));
+}
 
 /** Les objets de `c` qu'admet le filtre `vise` d'un sort : tenus, puis portés, puis ses autres possessions, les plus
  *  précieuses d'abord ; les deux bras, ou les deux jambes, sont une seule partie du corps. `encMax` : l'Encombrement que le
@@ -2675,14 +2678,14 @@ const deLaMatiereVisee = (m: MatiereDObjet | undefined, visee: NonNullable<Filtr
  *  comme un seul objet. LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 */
 export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue, { encMax = Infinity, brises = false }: { encMax?: number; brises?: boolean } = {}): ObjetVise[] {
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
-  const deLaMatiere = (m: MatiereDObjet | undefined): boolean => vise.matiere === undefined || deLaMatiereVisee(m, vise.matiere);
   const admis = (it: ItemInstance): boolean => (brises || !it.destroyed) && it.money === undefined && !it.horsDuMonde
-    && deLaMatiere(it.matiere ?? matiereDuGroupe(it.subType, cat)) && (vise.magique === undefined || !estMagique(it, cat))
+    && deLaMatiereVisee(it, vise.matiere, cat) && (vise.nature === undefined || !!entreeDe('trappings', it.trappingId, cat)?.[vise.nature])
+    && (!vise.deValeur || valeurDeLObjet(it, cat) > 0) && (vise.magique === undefined || !estMagique(it, cat))
     && (!vise.unePartie || parties(it) <= 1) && encDeLObjet(it, cat) <= encMax;
   const tenus = c.weapons.filter((w) => {
     if (!estUneVraieArme(w) || w.uid === undefined || w.derivedFromItem != null) return false;
     const it = objetSourceDeLArme(c, w);
-    return it ? admis(it) : deLaMatiere(w.matiere) && (vise.magique === undefined || !estMagique(w, cat));
+    return it ? admis(it) : vise.nature === undefined && !vise.deValeur && deLaMatiereVisee({ matiere: w.matiere }, vise.matiere, cat) && (vise.magique === undefined || !estMagique(w, cat));
   }).map((w): ObjetVise => ({ uid: w.uid!, label: dataLabel(w.label), lieu: 'tenu' }));
   const vus = new Set(tenus.map((o) => o.uid));
   const dOu = (lieu: 'surLui' | 'sac') => (it: ItemInstance): ObjetVise => ({ uid: it.uid, label: dataLabel(it.label), lieu });

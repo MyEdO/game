@@ -7,7 +7,7 @@ import type { OpsCtx } from '../engine/ops';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
-import { decorDeLaScene } from './monde/decorVise';
+import { decorDeLaScene, fermetureDe } from './monde/decorVise';
 import { leFeuBrule, poserLesFeux } from './monde/scene';
 import { casesContiennent, casesCouvrent, discTiles } from './monde/zones';
 import { echelleDe } from '../geometry/grid';
@@ -34,14 +34,14 @@ function eteindreSesFlammes(c: Combatant, max: number, cat: Catalogue): number {
   return objets.length + effets.length;
 }
 
-/** Le crochet d'`applyOps` qui JOUE l'op `feuDuDecor` (`OpsCtx.onFeuDuDecor`), à la case
+/** Le crochet d'`applyOps` qui JOUE l'op `feuDuDecor` (`OpsCtx.onFeuDuDecor`), inerte sur une porte visée, à la case
  *  du décor visé, ou au contact de qui l'allume (LDB 47 l.170). VDM 10 l.262-270 ; ISS 12 l.10-28 */
 export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDuDecor'>> {
   return {
     onFeuDuDecor: (op, cible, ctx) => {
       const { scene, battle, party, catalogue } = get();
       const point = ctx.centreDeZone ?? caseDuRegard(get(), cible);
-      if (!scene || !point) return [];
+      if (!scene || !point || (!decorDeLaScene(scene, cible.id) && fermetureDe(scene, cible.id, catalogue))) return [];
       const allume = op.geste === 'allumer', auContact = allume && !decorDeLaScene(scene, cible.id);
       const cases = ctx.casesDeZone ?? (auContact ? discTiles(point, 1, point.z, echelleDe(scene)) : [point]);
       const feux = scene.entities.filter((e) => {

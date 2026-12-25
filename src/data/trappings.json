@@ -4495,7 +4495,8 @@
     "rangement": {
       "id": "ceinture_d"
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "matiere": "metal"
   },
   {
     "id": "hache-de-lancer",
@@ -4594,7 +4595,8 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "javelot",
@@ -5029,7 +5031,8 @@
         ],
         "onHitEffects": []
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "arquebuse-drac-de-feu",
@@ -5085,7 +5088,8 @@
     "munitions": [
       "feu-dragon",
       "torpille-marteau-de-troll"
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "arquebuse-naine-a-repetition",
@@ -5135,7 +5139,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "racleuse-de-rancunes",
@@ -5192,7 +5197,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "pistolet-a-repetition",
@@ -9417,7 +9423,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "liquide": true
   },
   {
     "id": "poudre-pour-le-visage",
@@ -10033,7 +10040,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "biere-de-brassin",
@@ -10104,7 +10112,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "biere-tonnelet",
@@ -10144,7 +10153,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "liquide": true
   },
   {
     "id": "biere-de-bugman-xxxxxx-pinte",
@@ -10184,7 +10194,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "liquide": true
   },
   {
     "id": "chambre-commune-nuit",
@@ -10396,7 +10407,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "liquide": true
   },
   {
     "id": "vin-bouteille",
@@ -10422,7 +10434,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "liquide": true
   },
   {
     "id": "vin-spiritueux-verre",
@@ -10489,7 +10502,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "ration",
@@ -10581,7 +10595,8 @@
       "book": "livre-de-base",
       "page": 86,
       "note": "LDB 08 l.2084"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "rhum-tord-boyaux",
@@ -10689,7 +10704,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "dejeuner",
@@ -10749,7 +10765,8 @@
       "book": "livre-de-base",
       "page": 101,
       "note": "LDB 08 l.2987"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "aiguille",
@@ -12469,6 +12486,31 @@
     }
   },
   {
+    "id": "meche-de-cheveux",
+    "type": "trappings",
+    "label": "Mèche de cheveux",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 82,
+      "note": "EDOC 13 l.493"
+    },
+    "price": null,
+    "matiere": "organique",
+    "maison": "Aucune table d'équipement ne liste cet objet (EDOC 13 l.493) : sans prix ni Encombrement."
+  },
+  {
     "id": "encre",
     "type": "trappings",
     "label": "Encre",
@@ -12490,7 +12532,8 @@
       "book": "livre-de-base",
       "page": 56,
       "note": "LDB 08 l.352-354"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "canne-a-peche",
@@ -15389,7 +15432,8 @@
         }
       }
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "liquide": true
   },
   {
     "id": "delice-de-ranald",
@@ -16591,7 +16635,8 @@
       "id": "fiole"
     },
     "dose": "rencontre",
-    "editionExclusive": true
+    "editionExclusive": true,
+    "liquide": true
   },
   {
     "id": "potion-de-vitalite",
@@ -16649,7 +16694,8 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "racine-de-terre",
@@ -16856,7 +16902,8 @@
     },
     "consumableDuration": {
       "days": 1
-    }
+    },
+    "liquide": true
   },
   {
     "id": "gesundheit",
@@ -23142,7 +23189,8 @@
           }
         ]
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pistolet-nain",
@@ -23239,7 +23287,8 @@
           }
         ]
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "hache-arquebuse",
@@ -24697,7 +24746,8 @@
           }
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "lance-maleflamme",
@@ -24802,7 +24852,8 @@
           }
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "pistolet-a-malepierre",
@@ -25837,7 +25888,8 @@
         ],
         "unites": 2
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "boursoufleur",
@@ -25994,7 +26046,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "long-sommeil",
@@ -26116,7 +26169,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "sibilance",
@@ -26590,7 +26644,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "remede-de-lurek",
@@ -26636,7 +26691,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "solvant-a-bezoard",
@@ -26748,7 +26804,8 @@
         }
       ]
     },
-    "preparation": "potion"
+    "preparation": "potion",
+    "liquide": true
   },
   {
     "id": "acide-de-troll",
@@ -26798,7 +26855,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "bouclier-de-la-forge",
@@ -26964,7 +27022,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "esprit-clair",
@@ -27009,7 +27068,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "feu-de-carroburg",
@@ -27054,7 +27114,8 @@
         ],
         "unites": 2
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "feu-liquide",
@@ -27099,7 +27160,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "fleau-de-la-sorciere",
@@ -27144,7 +27206,8 @@
         ],
         "unites": 2
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "furie-du-preyton",
@@ -27197,7 +27260,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "liqueur-de-serpent-du-prophete",
@@ -27250,7 +27314,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "malveillance",
@@ -27295,7 +27360,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "poudre-de-veine",
@@ -27581,7 +27647,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "razorflamme",
@@ -27681,7 +27748,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "sang-de-la-mer",
@@ -27726,7 +27794,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "dague-funeste",
@@ -29317,7 +29386,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "grande-lance",
@@ -29785,7 +29855,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
-    }
+    },
+    "liquide": true
   },
   {
     "id": "tonneau-de-petite-biere",
@@ -29825,7 +29896,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127
-    }
+    },
+    "liquide": true
   },
   {
     "id": "ration-biscuits-de-mer",
@@ -31021,7 +31093,8 @@
     "milieux": [
       "prairie-temperee"
     ],
-    "difficulteDesIngredients": 0
+    "difficulteDesIngredients": 0,
+    "liquide": true
   },
   {
     "id": "concentre-de-pouvoir",
@@ -31073,7 +31146,8 @@
     "milieux": [
       "foret-temperee"
     ],
-    "difficulteDesIngredients": 0
+    "difficulteDesIngredients": 0,
+    "liquide": true
   },
   {
     "id": "lotion-capillaire",
@@ -31126,7 +31200,8 @@
     "milieux": [
       "regions-cotieres"
     ],
-    "difficulteDesIngredients": -10
+    "difficulteDesIngredients": -10,
+    "liquide": true
   },
   {
     "id": "musc-de-sanglier",
@@ -31198,7 +31273,8 @@
     "milieux": [
       "marais-tempere"
     ],
-    "difficulteDesIngredients": 10
+    "difficulteDesIngredients": 10,
+    "liquide": true
   },
   {
     "id": "nectar-de-beaute",
@@ -31259,7 +31335,8 @@
     "milieux": [
       "foret-temperee"
     ],
-    "difficulteDesIngredients": -20
+    "difficulteDesIngredients": -20,
+    "liquide": true
   },
   {
     "id": "nectar-de-veracite",
@@ -31319,7 +31396,8 @@
     "milieux": [
       "prairie-temperee"
     ],
-    "difficulteDesIngredients": -20
+    "difficulteDesIngredients": -20,
+    "liquide": true
   },
   {
     "id": "nectar-de-vitalite",
@@ -31381,7 +31459,8 @@
     "milieux": [
       "marais-tempere"
     ],
-    "difficulteDesIngredients": -20
+    "difficulteDesIngredients": -20,
+    "liquide": true
   },
   {
     "id": "panacea-universalis",
@@ -31489,7 +31568,8 @@
     "milieux": [
       "foret-temperee"
     ],
-    "difficulteDesIngredients": -10
+    "difficulteDesIngredients": -10,
+    "liquide": true
   },
   {
     "id": "potion-d-invisibilite",
@@ -31549,7 +31629,8 @@
     "shape": {
       "id": "fiole"
     },
-    "difficulteDesIngredients": -20
+    "difficulteDesIngredients": -20,
+    "liquide": true
   },
   {
     "id": "potion-de-divination",
@@ -31604,7 +31685,8 @@
     "milieux": [
       "montagne"
     ],
-    "difficulteDesIngredients": -10
+    "difficulteDesIngredients": -10,
+    "liquide": true
   },
   {
     "id": "potion-de-focalisation",
@@ -31667,7 +31749,8 @@
     "shape": {
       "id": "fiole"
     },
-    "difficulteDesIngredients": -10
+    "difficulteDesIngredients": -10,
+    "liquide": true
   },
   {
     "id": "potion-de-puissance",
@@ -31740,7 +31823,8 @@
     "milieux": [
       "foret-temperee"
     ],
-    "difficulteDesIngredients": 0
+    "difficulteDesIngredients": 0,
+    "liquide": true
   },
   {
     "id": "potion-de-vol",
@@ -31806,7 +31890,8 @@
     "milieux": [
       "montagne"
     ],
-    "difficulteDesIngredients": -20
+    "difficulteDesIngredients": -20,
+    "liquide": true
   },
   {
     "id": "tonifiant-de-lucidite",
@@ -31896,7 +31981,8 @@
     "milieux": [
       "prairie-temperee"
     ],
-    "difficulteDesIngredients": -10
+    "difficulteDesIngredients": -10,
+    "liquide": true
   },
   {
     "id": "ingredients-de-potion",
@@ -34798,7 +34884,8 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "fusee-funeste",
@@ -35449,7 +35536,8 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "condensateur-d-energie",
@@ -37777,7 +37865,8 @@
       "page": 131,
       "note": "DSLF 124 l.10"
     },
-    "matiere": "organique"
+    "matiere": "organique",
+    "liquide": true
   },
   {
     "id": "depouille-tetras",
@@ -39975,7 +40064,8 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "amulette-de-scarabee",
@@ -40073,7 +40163,8 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "huile-sainte-de-morr",
@@ -40112,7 +40203,8 @@
     },
     "shape": {
       "id": "fiole"
-    }
+    },
+    "liquide": true
   },
   {
     "id": "purge-de-taal",
@@ -42053,7 +42145,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "biere-forte-pinte",
@@ -42127,7 +42220,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "biere-naine-pinte",
@@ -42272,7 +42366,8 @@
           }
         }
       ]
-    }
+    },
+    "liquide": true
   },
   {
     "id": "alcool-rude-verre",
@@ -42346,7 +42441,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "alcool-d-excellence-verre",
@@ -42420,7 +42516,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "vin-fin-verre",
@@ -42494,7 +42591,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "vin-legendaire-verre",
@@ -42568,7 +42666,8 @@
           ]
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "petite-biere-mauvaise",
@@ -42689,7 +42788,8 @@
           }
         }
       ]
-    }
+    },
+    "liquide": true
   },
   {
     "id": "biere-mauvaise",
@@ -42810,7 +42910,8 @@
           }
         }
       ]
-    }
+    },
+    "liquide": true
   },
   {
     "id": "en-cas",
@@ -44946,7 +45047,8 @@
           }
         ]
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "potion-de-realite",
@@ -44998,7 +45100,8 @@
           }
         ]
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "epee-malum",
@@ -46963,7 +47066,8 @@
           "sides": 10
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "miche-de-walden",
@@ -48147,7 +48251,8 @@
           }
         }
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "extrait-de-racine-soleil",
@@ -48204,7 +48309,8 @@
     "consumableDuration": {
       "days": 7
     },
-    "doses": 10
+    "doses": 10,
+    "liquide": true
   },
   {
     "id": "palliatif-viridescent",
@@ -48295,7 +48401,8 @@
     },
     "consumableDuration": {
       "hours": 12
-    }
+    },
+    "liquide": true
   },
   {
     "id": "plume-de-phenix-flamboyant",
@@ -49044,7 +49151,8 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "cape-de-dragon-des-mers",
@@ -49269,7 +49377,8 @@
           }
         ]
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "hushalta",
@@ -49394,7 +49503,8 @@
           }
         ]
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "manbane",
@@ -50028,7 +50138,8 @@
         }
       }
     ],
-    "permanentAuNiemeUsage": 10
+    "permanentAuNiemeUsage": 10,
+    "liquide": true
   },
   {
     "id": "breuvage-de-sorciere",
@@ -50153,7 +50264,8 @@
         ]
       }
     },
-    "maison": "L’attaque de fin de combat ne vise pas la monture que chevauche le buveur."
+    "maison": "L’attaque de fin de combat ne vise pas la monture que chevauche le buveur.",
+    "liquide": true
   },
   {
     "id": "zha-kheril",
@@ -50228,7 +50340,8 @@
           }
         ]
       }
-    }
+    },
+    "liquide": true
   },
   {
     "id": "anneau-de-pierre-voile",

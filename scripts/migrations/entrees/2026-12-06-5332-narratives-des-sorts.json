@@ -175,8 +175,8 @@
                   "max": 10
                 },
                 {
-                  "op": "narrative",
-                  "text": "Coup de vent : faire claquer une porte ouverte"
+                  "op": "porteDuDecor",
+                  "geste": "fermer"
                 }
               ]
             }
@@ -839,8 +839,13 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Serrure ouverte : Une serrure non magique que vous touchez se déverrouille."
+                  "op": "porteDuDecor",
+                  "geste": "deverrouiller",
+                  "nombre": 1,
+                  "genres": [
+                    "serrure"
+                  ],
+                  "saufMagique": true
                 }
               ]
             }
@@ -7466,7 +7471,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "le sorcier doit d'abord obtenir un petit morceau de sa Cible : un cheveu perdu ou une rognure d'ongle d'orteil suffisent."
+                  "text": "la paumes des mains de la Cible deviennent d'un profond violet."
                 }
               ]
             }
@@ -8718,8 +8723,8 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Invitation : L'un des systèmes de verrouillage d'une porte, une fenêtre ou d'une trappe ciblée cède",
+                  "op": "porteDuDecor",
+                  "geste": "deverrouiller",
                   "nombre": 1,
                   "perSL": {
                     "every": 2,
@@ -12370,6 +12375,7 @@
                 {
                   "op": "augmentWeapon",
                   "magie": "absente",
+                  "matiere": "metal",
                   "removeType": "atout",
                   "empirerLesDefauts": true,
                   "passive": [
@@ -12379,10 +12385,6 @@
                       "drMod": -1
                     }
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "Défaut : L'arme ciblée doit être au moins partiellement faite en métal."
                 }
               ]
             }
@@ -12404,6 +12406,7 @@
                   {
                     "op": "augmentWeapon",
                     "magie": "requise",
+                    "matiere": "metal",
                     "suppressEnchants": true
                   }
                 ]

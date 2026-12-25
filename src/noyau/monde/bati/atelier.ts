@@ -5,6 +5,7 @@
  * tranche de 56 m et par matière, normales de `normals` (`maconnerie.js`).
  */
 import type { ModeleDePortail } from '../../../data/schemas/grammaire/bati';
+import type { Verrou } from '../scene';
 import { trianglesDuPolygone, type Vec3 } from '../volume/worldTris';
 
 export type PointDeBati = [number, number, number];
@@ -38,7 +39,7 @@ export interface PieceDeBati {
   faces: FaceDeBati[];
   versant?: true;
   usure?: UsureDuBati;
-  seuil?: { centre: PointDeBati; largeur: number; hauteur: number; naissance?: number; maconnerie?: true; deuxVantaux?: true; teinte?: number; modele?: ModeleDePortail; ouverteAuDepart?: true };
+  seuil?: { centre: PointDeBati; largeur: number; hauteur: number; naissance?: number; maconnerie?: true; deuxVantaux?: true; teinte?: number; modele?: ModeleDePortail; ouverteAuDepart?: true; verrous?: readonly Verrou[] };
   vantail?: true;
   ornement?: true;
   /** Une pièce du dedans d'une maison. */
@@ -74,7 +75,7 @@ export interface AtelierDeBati {
   horsDuMur(poser: () => void): void;
   base(x: number, z: number, a?: number): void;
   pt(x: number, y: number, z: number): PointDeBati;
-  marquerSeuil(x: number, z: number, largeur: number, hauteur: number, debut?: number, profil?: { naissance: number } | { maconnerie: true } | { deuxVantaux: true; teinte: number; modele?: ModeleDePortail; ouverteAuDepart?: true }): void;
+  marquerSeuil(x: number, z: number, largeur: number, hauteur: number, debut?: number, profil?: { naissance: number; verrous?: readonly Verrou[] } | { maconnerie: true } | { deuxVantaux: true; teinte: number; modele?: ModeleDePortail; ouverteAuDepart?: true }): void;
   face(mat: string, c: number, points: readonly PointDeBati[], u?: number, v?: number, s?: number, t?: number, uv?: readonly UvDeBati[] | null, modeUv?: 'exacts'): void;
   box(x: number, y: number, z: number, w: number, h: number, d: number, m?: string, c?: number, scale?: number): void;
   cyl(x: number, y: number, z: number, r: number, h: number, m: string, c: number, top?: number, n?: number): void;

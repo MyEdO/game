@@ -3001,7 +3001,49 @@
      "decor": {
       "id": "coffre"
      },
-     "label": "Le coffre du maître"
+     "label": "Le coffre du maître",
+     "verrous": [
+      {
+       "genre": "serrure",
+       "qualite": "classique"
+      }
+     ],
+     "usable": {
+      "actions": [
+       {
+        "id": "fouiller",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 1200
+              },
+              "groupe": true
+             }
+            ]
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "journal",
+            "desc": "Le coffre cède : 5 couronnes !"
+           }
+          }
+         ]
+        },
+        "unique": true
+       }
+      ]
+     }
     },
     {
      "id": "p2",
@@ -3811,75 +3853,6 @@
          "icon": "fichier/document",
          "next": {
           "id": "contrats"
-         }
-        },
-        {
-         "id": "crocheter-vieux-coffre",
-         "label": "Crocheter le vieux coffre du maître.",
-         "icon": "interface/verrou",
-         "when": {
-          "kind": "flag",
-          "expr": "!coffre_pris"
-         },
-         "flow": {
-          "kind": "test",
-          "test": {
-           "skill": {
-            "id": "crochetage"
-           },
-           "difficulty": "intermediaire",
-           "label": "Crocheter le coffre",
-           "stake": {
-            "authored": "Forcer la serrure : 5 couronnes dans le coffre, sinon le mécanisme rouillé tient bon."
-           }
-          },
-          "reussite": {
-           "kind": "sequence",
-           "etapes": [
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "setFlag",
-              "flag": "coffre_pris"
-             }
-            },
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "ops",
-              "on": "groupe",
-              "ops": [
-               {
-                "op": "money",
-                "montant": {
-                 "brass": 1200
-                },
-                "groupe": true
-               }
-              ]
-             }
-            },
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "journal",
-              "desc": "Le coffre cède : 5 couronnes !"
-             }
-            }
-           ]
-          },
-          "echec": {
-           "kind": "sequence",
-           "etapes": [
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "journal",
-              "desc": "Le mécanisme rouillé résiste — peut-être plus tard."
-             }
-            }
-           ]
-          }
          }
         },
         {
@@ -16827,7 +16800,62 @@
      "decor": {
       "id": "cage"
      },
-     "label": "Cage du garde-manger"
+     "label": "Cage du garde-manger",
+     "verrous": [
+      {
+       "genre": "serrure",
+       "qualite": "loquet"
+      }
+     ],
+     "usable": {
+      "actions": [
+       {
+        "id": "fouiller",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "money",
+              "montant": {
+               "brass": 480
+              },
+              "groupe": true
+             }
+            ]
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+             {
+              "op": "px",
+              "amount": 50
+             }
+            ]
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "journal",
+            "desc": "Le colporteur halfling s’extrait de la cage, vous fourre sa bourse (40 pa) dans les mains et détale vers la surface."
+           }
+          }
+         ]
+        },
+        "unique": true
+       }
+      ]
+     }
     },
     {
      "id": "p1",
@@ -17163,94 +17191,6 @@
        "id": "accueil",
        "desc": "« Psst ! Par ici ! Les hommes-rats m’engraissent pour leur table — la serrure est grossière, sortez-moi de là ! »",
        "choices": [
-        {
-         "id": "crocheter-cage",
-         "label": "Crocheter la cage.",
-         "icon": "interface/verrou",
-         "when": {
-          "kind": "flag",
-          "expr": "!prisonnier_libre"
-         },
-         "flow": {
-          "kind": "test",
-          "test": {
-           "skill": {
-            "id": "crochetage"
-           },
-           "difficulty": "accessible",
-           "label": "Crocheter la cage du garde-manger",
-           "stake": {
-            "authored": "Ouvrir la cage du colporteur : sa liberté, sa bourse de 40 pistoles et 50 XP ; raté, le crochet ripe et il reste dedans."
-           }
-          },
-          "reussite": {
-           "kind": "sequence",
-           "etapes": [
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "setFlag",
-              "flag": "prisonnier_libre"
-             }
-            },
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "ops",
-              "on": "groupe",
-              "ops": [
-               {
-                "op": "money",
-                "montant": {
-                 "brass": 480
-                },
-                "groupe": true
-               }
-              ]
-             }
-            },
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "ops",
-              "on": "groupe",
-              "ops": [
-               {
-                "op": "px",
-                "amount": 50
-               }
-              ]
-             }
-            },
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "journal",
-              "desc": "Le colporteur halfling s’extrait de la cage, vous fourre sa bourse (40 pa) dans les mains et détale vers la surface."
-             }
-            },
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "endDialogue"
-             }
-            }
-           ]
-          },
-          "echec": {
-           "kind": "sequence",
-           "etapes": [
-            {
-             "kind": "effet",
-             "effet": {
-              "type": "journal",
-              "desc": "La serrure est grossière mais voilée — le crochet ripe. Réessayez."
-             }
-            }
-           ]
-          }
-         }
-        },
         {
          "id": "revenir-te-chercher",
          "label": "« On revient te chercher. » (Plus tard.)",

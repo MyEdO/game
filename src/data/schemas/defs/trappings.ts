@@ -373,6 +373,8 @@ const doc = document(
     service: z.boolean().optional(),
     /** CRB 046 l.57, l.89 ; LDB 22 l.56, l.64 */
     aliment: z.literal(true).optional(),
+    /** LDB 47 l.230 ; CRB 070 l.335 */
+    liquide: z.literal(true).optional(),
     /** SYL 16 l.72 */
     lassitude: lassitudeDuVivreSchema.optional(),
     /** LDB 68 l.25, l.48 */
@@ -511,6 +513,7 @@ const doc = document(
       hint: 'Marque un tarif de service (chambre, écurie…), pas un objet possédable',
     },
     aliment: { label: 'Aliment vendu au marché' },
+    liquide: { label: 'Liquide', hint: 'Une boisson, une potion, un poison ou une huile : ce que vise un sort sur un liquide' },
     lassitude: { label: 'Lassitude', hint: 'Mangé seul trop de jours de suite, ce vivre peut rendre malade' },
     licenceDeGuilde: {
       label: 'Licence de Guilde identifiée',

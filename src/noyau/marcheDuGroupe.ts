@@ -27,6 +27,9 @@ import { barrierePassee, zonesEnJeu } from './monde/zones';
 import { activeCombatant, actifDuTour, refusDuTour } from './combatFlow';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { IdDePorte } from './designations';
+import { ouvrirParMoyen } from './verrous';
+import { moyensDOuverture, type MoyenDOuverture } from './monde/moyensDOuverture';
+import type { Combatant } from '../engine/types';
 
 /** Le pas du groupe vers `pt` est-il une MARCHE : un seul pas depuis sa place (`dUnPas`, la connectivité du
  *  pathfinder) ? La garde du verbe `deplacerLeGroupe`, que l'écran lit avant d'animer un pas. */
@@ -150,7 +153,7 @@ export function refusDeLaPorte(s: Jeu): RaisonDuRefus | null {
 
 /** Les corps que porte une scène au déplacement libre : les combattants, hors combat le meneur, et les personnages que
  *  la bataille ne tient pas. */
-function corpsDuMonde(s: Jeu, scene: Scene, cat: Catalogue): CorpsEnPlace[] {
+export function corpsDuMonde(s: Jeu, scene: Scene, cat: Catalogue): CorpsEnPlace[] {
   const mpt = sceneMetresPerTile(scene);
   return [
     ...(s.battle ? corpsEnPlace(scene, s.battle.combatants, () => true, cat) : [{ p: s.partyPos, rayonM: rayonDuCorps(meneurDuMonde(s) ?? {}, mpt, cat) }]),
@@ -160,10 +163,21 @@ function corpsDuMonde(s: Jeu, scene: Scene, cat: Catalogue): CorpsEnPlace[] {
 }
 
 /** Le geste qu'ouvre l'activation d'un accès. */
-export type GesteDuPortail = { verbe: 'actionnerLaPorte'; args: [IdDePorte] } | { verbe: 'cliquerLaCase'; args: [Pt] };
+export type GesteDuPortail = { verbe: 'actionnerLaPorte'; args: [IdDePorte, MoyenDOuverture?] } | { verbe: 'cliquerLaCase'; args: [Pt] };
 
-/** Le geste qui actionne la porte `id`. */
-export const gesteDeLaPorte = (id: IdDePorte) => ({ verbe: 'actionnerLaPorte' as const, args: [id] as [IdDePorte] });
+/** Le geste qui actionne la porte `id`, ou l'ouvre par le moyen `moyen`. */
+export const gesteDeLaPorte = (id: IdDePorte, moyen?: MoyenDOuverture) => ({ verbe: 'actionnerLaPorte' as const, args: (moyen ? [id, moyen] : [id]) as [IdDePorte, MoyenDOuverture?] });
+
+/** Ceux dont le groupe joue les moyens sur un verrou : les siens, en combat le héros actif seul. */
+const ouvreursDuGroupe = (s: Jeu): readonly Combatant[] => {
+  if (!s.battle) return s.party;
+  const actif = activeCombatant(s.battle);
+  return actif?.kind === 'heros' ? [actif] : [];
+};
+
+/** Les moyens offerts sur la porte tenue fermée `portail` (`moyensDOuverture`), vides sans verrou mis. */
+export const moyensDeLaPorte = (s: Jeu & Partial<CatalogueDeLaPartie>, portail: RoomPortal | PorteBatie): MoyenDOuverture[] =>
+  s.scene && portail.verrous ? moyensDOuverture(s.scene, portail.verrous, ouvreursDuGroupe(s), !!s.battle, catalogueDu(s)) : [];
 
 /** Le geste qu'ouvre l'activation d'un accès : l'actionner s'il s'actionne (`porteActionnable`), sinon, la marche
  *  ouverte (`marcheOuverte`), marcher jusqu'à sa case d'en face ; `null` en dialogue ou sans scène. */
@@ -247,7 +261,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       jouerFlowEntier(runFlow(get, set, plan.flow));
       return false;
     },
-    actionnerLaPorte: (porte) => {
+    actionnerLaPorte: (porte, moyen) => {
       const { scene, mode, dialogue, catalogue } = get();
       if (dialogue || !scene) return false;
       const refus = refusDeLaPorte(get());
@@ -257,6 +271,14 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       if (!porteActionnable(mode, portail)) {
         if (mode === 'exploration') refuserGeste(get, set, { motif: 'accesDejaOuvert' });
         return false;
+      }
+      if (portail.verrous || moyen) {
+        if (!portail.verrous || !moyen || !moyensDeLaPorte(get(), portail).includes(moyen)) {
+          refuserGeste(get, set, { motif: portail.verrous ? 'porteVerrouillee' : 'porteSansVerrou' });
+          return false;
+        }
+        ouvrirParMoyen(get, set, portail.verrous.cle, moyen, ouvreursDuGroupe(get()));
+        return true;
       }
       if (!('edge' in portail) && !espaceDeLaScene(scene, catalogue).courseLibre(portail.porte, corpsDuMonde(get(), scene, catalogue))) {
         refuserGeste(get, set, { motif: 'corpsDansLaPorte' });

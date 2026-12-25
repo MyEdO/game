@@ -8,10 +8,8 @@ import { DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
 import { echelleDe } from '../../geometry/grid';
 import { quantiteParDR, valeurSansTirage } from '../../engine/formule';
 import { isOutOfAction } from '../../engine/conditions';
-import { inanimateCombatant } from '../../engine/inanimate';
-import { idDeLaStructure } from '../../engine/structures';
 import type { SpellData } from '../../data';
-import { entreeDeLaCollection, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
 import { nomDe } from '../../engine/nom';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
@@ -39,7 +37,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep, EtapeDeVortex } from '../pendings';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { corpsDuCouple, inBattleId } from '../monde/combatants';
-import { apparenceDArete } from '../monde/facades';
+import { corpsDeLArete } from '../monde/decorVise';
 import { estUneEchelle, structureIsDown, type Scene } from '../monde/scene';
 import type { Pt } from '../monde/path';
 import {
@@ -152,10 +150,7 @@ function ouvrirLaDistance(get: Get, set: SetFn, zoneId: string, cap: Dir8): void
 /** Les murs et portes debout de `scene` sans Structure, chacun un objet inanimé sur son arête, hors de la bataille. VDM 09 l.303 */
 export const obstaclesNus = (scene: Scene, cat: Catalogue): Combatant[] => (scene.walls ?? [])
   .filter((w) => !w.structure && !estUneEchelle(w) && !structureIsDown(scene, w))
-  .map((w) => {
-    const apparence = garanti(entreeDeLaCollection(cat['structureAppearance.json'] ?? [], apparenceDArete(scene, w), cat), idDeLaStructure(w), 'apparence de l’arête');
-    return { ...inanimateCombatant({ id: idDeLaStructure(w), label: apparence.label, refId: apparence.id, bodyShape: 'structure' }, cat), pos: { x: w.x, y: w.y }, structureEdge: { x: w.x, y: w.y, side: w.side, z: w.z ?? 0 } };
-  });
+  .map((w) => corpsDeLArete(scene, w, cat));
 
 /** Le rayon du cœur `coeur` d'un vortex de `lanceur`, dans l'unité du plan de `scene`. VDM 09 l.301 */
 const rayonDuCoeur = (scene: Scene | null, coeur: NonNullable<VortexDeZone['mouvement']['coeur']>, lanceur: Combatant, cat: Catalogue): number =>

@@ -16,6 +16,7 @@ import type { VerbeDeReglage } from './reglagesDuJet';
 import type { VerbeDeChoix } from './choixDesFenetres';
 import type * as tavernFlow from './tavernFlow';
 import type { ModeDEvaluation } from './merchantFlow';
+import type { MoyenDOuverture } from './monde/moyensDOuverture';
 import type { Pt } from './monde/path';
 import type { GesteDeplacant } from './aretes';
 import type {
@@ -423,8 +424,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  (`marcherLeChemin`), et s'arrête au premier pas qui ne se joue plus. */
   cliquerLaCase: (pt: Pt, entite?: IdDuClic, opts?: OptionsDuClic) => void;
   /** Ouvre ou ferme la porte d'un accès que le mobile du monde emprunte (`portesDuMobile`) : en combat toute porte,
-   *  en exploration une porte fermée, ou toute porte du bâti d'une scène au déplacement libre. Rend `true` si la porte a bougé. */
-  actionnerLaPorte: (porte: IdDePorte) => boolean;
+   *  en exploration une porte fermée, ou toute porte du bâti d'une scène au déplacement libre ; tenue par un verrou,
+   *  elle ne cède qu'au `moyen` offert (`moyensDeLaPorte`). Rend `true` si la porte a bougé ou si le moyen se joue. */
+  actionnerLaPorte: (porte: IdDePorte, moyen?: MoyenDOuverture) => boolean;
   /** FRANCHIT l'arête de la case du mobile vers `vers` (case cardinale d'en face) par le `geste` que le joueur choisit
    *  parmi ceux qu'elle offre (`capacitesDuPas`, `aretes.ts`) : du haut d'une escalade, l'escalade ou la chute.
    *  Porteur = le mobile de `gesteDArete`, dont la case se lit dans l'état (exploration : le meneur, le groupe suit ;

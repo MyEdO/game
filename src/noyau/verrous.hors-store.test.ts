@@ -1,0 +1,233 @@
+/** Les verrous d'une porte et d'un contenant : leur document, ce qui les ouvre, et l'état qu'ils gardent. LDB 09 l.166-176 ; EDO 11 l.89-95 ; CRB 027 l.144-170 */
+import { describe, expect, it } from 'vitest';
+import { createHero } from '../engine/character';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import type { CastResult } from '../engine/magic';
+import type { Combatant, ItemInstance } from '../engine/types';
+import type { SpellData } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { wallSegSchema } from '../data/schemas/grammaire/arete';
+import { garanti } from '../lib/garanti';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
+import { applyCast, castTargetBlock } from './combatFlow';
+import { gesteDIncantation } from './combatSlice';
+import { entityPickables } from './combatEffects';
+import { decorVise } from './monde/decorVise';
+import { gestesDExploration } from './gestesDExploration';
+import { portesDuMobile } from './marcheDuGroupe';
+import { buildScene } from './mapSpec';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { portesAOuvrir, sceneAuxPortesOuvertes } from './monde/roomPortals';
+import {
+  basculerLaPorteBatie, emptyScene, FABRIQUES_DE_CLE_D_ARETE, setDoorOpen, structureIsDown, verrouKey, verrousDe, verrousDeLArete, verrousMis, wallIsOpen,
+  type Scene, type SceneEntity, type Verrou, type WallSeg,
+} from './monde/scene';
+
+const SERRURE: Verrou = { genre: 'serrure', qualite: 'securisee', cle: { id: 'clef' } };
+const PORTE = (verrous: Verrou[]): WallSeg => ({ x: 1, y: 1, side: 'N', door: true, closed: true, verrous });
+
+/** Le groupe dans la pièce (1,1), sa porte au N tenue par `verrous`. */
+function piece(verrous: Verrou[]): Scene {
+  const s = emptyScene('scene-test', 4, 4);
+  s.effectZones = [{ id: 'piece', label: 'Pièce', presentation: 'interior', area: { kind: 'rect', x: 1, y: 1, w: 1, h: 1 } }];
+  s.walls = [PORTE(verrous)];
+  return s;
+}
+
+const objet = (id: string): ItemInstance => garanti(itemFromTrappingById(id, idsDeTest), id, 'objet de test');
+function heros(items: string[] = [], crocheteur = false): Combatant {
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+  h.skills = [...h.skills.filter((s) => s.id !== 'crochetage'), ...(crocheteur ? [{ id: 'crochetage', characteristic: 'dexterite' as const, advances: 20 }] : [])];
+  h.items = items.map(objet);
+  h.characteristics = { ...h.characteristics, dexterite: 60, force: 45 };
+  return h;
+}
+
+function devant(scene: Scene, party: Combatant[], coeur?: '5e'): { banc: Banc; g: Banc['getState'] } {
+  const banc = ouvrirLeBanc({ graine: 7, etat: { party }, ...(coeur ? { catalogue: catalogueDuJeu5e() } : {}) });
+  banc.actions.lancerLaScene(scene);
+  banc.setState({ partyPos: { x: 1, y: 1 } });
+  return { banc, g: banc.getState };
+}
+const porteDe = (g: Banc['getState']) => garanti(portesDuMobile(g()).find((p) => 'edge' in p && p.edge.side === 'N' && p.edge.x === 1 && p.edge.y === 1), 'N', 'porte de la pièce');
+const mis = (g: Banc['getState']) => verrousMis(g().scene!, verrousDeLArete(g().scene!.walls![0])).length;
+const moyens = (g: Banc['getState']) => gestesDExploration(g()).flatMap((x) => x.gestes).flatMap((x) => (x.verbe === 'actionnerLaPorte' ? [x.args[1]] : []));
+/** Le Round courant du Test étendu rend `dr`. */
+function round(banc: Banc, dr: number): void {
+  const p = garanti(banc.getState().pendingExtendedTest, 'crochetage', 'Test étendu ouvert');
+  banc.setState({ pendingExtendedTest: { ...p, rounds: [...p.rounds.slice(0, -1), { ...p.rounds[p.rounds.length - 1], result: { target: 50, roll: dr < 0 ? 90 : 13, sl: drFixe(dr), success: verdictFixe(dr >= 0) } }] } });
+  banc.actions.jetValider('testEtendu');
+}
+
+describe('le document', () => {
+  const fautes = (v: object) => (parserSousCatalogue(wallSegSchema, { x: 0, y: 0, side: 'N', ...v }, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
+  it('`verrous` exige `door` et `closed` ; la clé, une serrure ; la qualité, tout genre sauf la corde', () => {
+    expect(fautes({ door: true, closed: true, verrous: [SERRURE] })).toEqual([]);
+    expect(fautes({ verrous: [SERRURE] })).toContain('verrous');
+    expect(fautes({ door: true, verrous: [SERRURE] })).toEqual(['verrous']);
+    expect(fautes({ door: true, closed: true, verrous: [{ genre: 'loquet', qualite: 'loquet', cle: { id: 'clef' } }] })).toEqual(['verrous.0.cle']);
+    expect(fautes({ door: true, closed: true, verrous: [{ genre: 'serrure' }] })).toEqual(['verrous.0.qualite']);
+    expect(fautes({ door: true, closed: true, verrous: [{ genre: 'corde', qualite: 'loquet' }] })).toEqual(['verrous.0.qualite']);
+    expect(fautes({ door: true, closed: true, verrous: [{ genre: 'corde' }] })).toEqual([]);
+  });
+  it('`WallSpec.verrous` compile en porte fermée ; ses clés de drapeau sont aux fabriques d’arête', () => {
+    const s = buildScene({ id: 't', label: 't', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', door: true, verrous: [SERRURE] }] });
+    expect(s.walls).toEqual([{ x: 1, y: 1, side: 'E', door: true, closed: true, verrous: [SERRURE] }]);
+    expect(FABRIQUES_DE_CLE_D_ARETE.map((f) => f(1, 1, 'E', 0))).toContain(verrouKey(verrousDeLArete(s.walls![0]).cle, 0));
+  });
+  it('ouverte par un effet, la porte garde ses verrous défaits quand elle se referme', () => {
+    const ouverte = setDoorOpen(piece([SERRURE]), 1, 1, 'N', 0, true);
+    expect(verrousMis(setDoorOpen(ouverte, 1, 1, 'N', 0, false), verrousDeLArete(PORTE([SERRURE])))).toEqual([]);
+    const batie = { id: 'porte-du-bati', verrous: [SERRURE] };
+    expect(verrousMis(basculerLaPorteBatie(emptyScene('scene-test', 2, 2), batie), verrousDe(batie))).toEqual([]);
+  });
+});
+
+describe('la porte verrouillée', () => {
+  it('ne se pousse pas, pour le groupe ni pour l’IA, avant comme après la sauvegarde', () => {
+    const { banc, g } = devant(piece([SERRURE]), [heros()]);
+    expect([g().actionnerLaPorte(porteDe(g).id), g().refus?.raison, mis(g)]).toEqual([false, { motif: 'porteVerrouillee' }, 1]);
+    const scene = g().scene!;
+    expect(sceneAuxPortesOuvertes(scene)).toBe(scene);
+    expect(portesAOuvrir(scene, { x: 1, y: 1 }, 0.3, 4)).toEqual([]);
+    banc.setState({ scene: JSON.parse(JSON.stringify(scene)) as Scene });
+    expect([g().actionnerLaPorte(porteDe(g).id), mis(g)]).toEqual([false, 1]);
+  });
+  it('la clé d’un des siens l’ouvre, sans être consommée ; la porte se pousse ensuite', () => {
+    const { g } = devant(piece([SERRURE]), [heros(), heros(['clef'])]);
+    expect(moyens(g)).toEqual(['cle', 'force']);
+    expect(g().actionnerLaPorte(porteDe(g).id, 'cle')).toBe(true);
+    expect([mis(g), g().party[1].items!.length]).toEqual([0, 1]);
+    expect(g().actionnerLaPorte(porteDe(g).id)).toBe(true);
+    expect(wallIsOpen(g().scene!, g().scene!.walls![0])).toBe(true);
+  });
+  it.each([[undefined, 2], ['5e' as const, 5]])('se crochète au Test étendu de sa qualité (%s)', (coeur, drCible) => {
+    const { banc, g } = devant(piece([SERRURE]), [heros([], true)], coeur);
+    expect(moyens(g)).toEqual(['crochetage', 'force']);
+    g().actionnerLaPorte(porteDe(g).id, 'crochetage');
+    expect(g().pendingExtendedTest).toMatchObject({ drCible, skill: { id: 'crochetage' } });
+    round(banc, 1);
+    expect(mis(g)).toBe(1);
+    round(banc, 5);
+    expect([mis(g), g().pendingExtendedTest]).toEqual([0, null]);
+  });
+  it('les crochets improvisés ôtent 10 au Test', () => {
+    const cible = (items: string[]) => {
+      const { g } = devant(piece([SERRURE]), [heros(items, true)]);
+      g().actionnerLaPorte(porteDe(g).id, 'crochetage');
+      return g().pendingExtendedTest!.target;
+    };
+    expect(cible(['outils-de-crochetage']) - cible([])).toBe(10);
+  });
+  it('sans la Compétence, une serrure simple se tente une seule fois en Dextérité Très difficile ; une sécurisée, jamais', () => {
+    const simple: Verrou = { genre: 'serrure', qualite: 'classique' };
+    const { banc, g } = devant(piece([simple]), [heros()]);
+    expect(moyens(g)).toEqual(['dexterite', 'force']);
+    g().actionnerLaPorte(porteDe(g).id, 'dexterite');
+    expect(g().pendingExtendedTest).toMatchObject({ characteristic: 'dexterite', target: 30, tentativesMax: 1 });
+    round(banc, -2);
+    expect([g().pendingExtendedTest, mis(g), moyens(g)]).toEqual([null, 1, ['force']]);
+    const reussie = devant(piece([simple]), [heros()]);
+    reussie.g().actionnerLaPorte(porteDe(reussie.g).id, 'dexterite');
+    round(reussie.banc, 0);
+    expect(mis(reussie.g)).toBe(0);
+    expect(moyens(devant(piece([SERRURE]), [heros()]).g)).toEqual(['force']);
+  });
+  it('enfoncée, elle est abattue et ses verrous ne comptent plus', () => {
+    const { g } = devant(piece([SERRURE]), [heros()]);
+    g().actionnerLaPorte(porteDe(g).id, 'force');
+    expect(g().pendingForceDoor).toMatchObject({ doorBE: 5, doorB: 10 });
+    const p = g().pendingForceDoor!;
+    const banc = devant(piece([SERRURE]), [heros()]);
+    banc.g().actionnerLaPorte(porteDe(banc.g).id, 'force');
+    banc.banc.setState({ pendingForceDoor: { ...banc.g().pendingForceDoor!, participants: banc.g().pendingForceDoor!.participants.map((x) => ({ ...x, result: { roll: 1, sl: drFixe(20), damage: p.doorB, target: 50 } })) } });
+    banc.g().jetValider('enfoncerLaPorte');
+    const scene = banc.g().scene!;
+    expect([structureIsDown(scene, scene.walls![0]), wallIsOpen(scene, scene.walls![0]), mis(banc.g)]).toEqual([true, true, 0]);
+  });
+  it('en combat, seule la clé de l’actif l’ouvre', () => {
+    const { banc, g } = devant(piece([SERRURE]), [heros(['clef'], true)]);
+    const h = g().party[0];
+    banc.setState({ mode: 'battle', battle: { ...g().battle, combatants: [{ ...h, kind: 'heros', pos: { x: 1, y: 1 } }], order: [h.id], baseOrder: [h.id], turnIndex: 0, turn: 0, round: 1, log: [] } as never });
+    expect(g().actionnerLaPorte(porteDe(g).id, 'crochetage')).toBe(false);
+    expect(g().actionnerLaPorte(porteDe(g).id, 'cle')).toBe(true);
+    expect(mis(g)).toBe(0);
+  });
+});
+
+describe('le contenant verrouillé', () => {
+  const COFFRE: SceneEntity = {
+    id: 'coffre', kind: 'prop', pos: { x: 1, y: 2 }, decor: { id: 'chest' }, verrous: [{ genre: 'serrure', qualite: 'coffre' }],
+    usable: { actions: [{ id: 'fouiller', unique: true, flow: { type: 'seq', steps: [] } as never }] },
+  };
+  it('n’offre que ses moyens d’ouverture, puis ses actions', () => {
+    const scene = { ...emptyScene('scene-test', 4, 4), entities: [COFFRE] };
+    const { banc, g } = devant(scene, [heros([], true)]);
+    const offres = () => gestesDExploration(g()).flatMap((x) => x.gestes).flatMap((x) => (x.verbe === 'jouerAction' && x.args[0] === 'coffre' ? [x.args[1]] : []));
+    expect(offres()).toEqual(['crochetage', 'force']);
+    expect(entityPickables(g().scene, COFFRE, {}, objetDuNarratif(g().campaignNarratif), { coffre: [objet('clef')] })).toEqual([]);
+    g().jouerAction('coffre', 'crochetage');
+    round(banc, 5);
+    expect(offres()).toEqual(['fouiller']);
+  });
+});
+
+describe('la porte et le contenant visés par un sort', () => {
+  const PORTE_N = 'structure-1-1-N-0', LOQUET: Verrou = { genre: 'loquet', qualite: 'loquet' }, BLINDEE: Verrou = { genre: 'serrure', qualite: 'blindee' };
+  function lancer(banc: Banc, id: string, cible: string, drDOption = 0): void {
+    const { catalogue, scene, party } = banc.getState(), sort = garanti(catalogue['spells.json']!.find((x) => x.id === id), id, 'sort') as SpellData;
+    const vise = garanti(decorVise(scene, cible, catalogue), cible, 'décor visé');
+    expect(castTargetBlock(banc.getState, party[0], sort, vise)?.refus.motif ?? null).toBeNull();
+    applyCast(banc.getState, banc.setState, party[0], [vise], sort, { cast: true, roll: 42, target: 80, sl: drFixe(drDOption), isCritical: false, isFumble: false, niRequired: 0 } as CastResult, false, undefined, { drDOption });
+    draineCascade(banc.getState, 20);
+  }
+  const restent = (g: Banc['getState'], verrous: Verrou[]) => { const m = verrousMis(g().scene!, verrousDeLArete(PORTE(verrous))).map((x) => x.rang); return m; };
+  it.each([undefined, '5e' as const])('« Serrure ouverte » défait une serrure non magique, et elle seule (%s)', (coeur) => {
+    const verrous = [LOQUET, { ...BLINDEE, magique: true as const }, SERRURE];
+    const { banc, g } = devant(piece(verrous), [heros()], coeur);
+    lancer(banc, 'serrure-ouverte', PORTE_N);
+    expect(restent(g, verrous)).toEqual([0, 1]);
+    lancer(banc, 'serrure-ouverte', PORTE_N);
+    expect(restent(g, verrous)).toEqual([0, 1]);
+    const sort = g().catalogue['spells.json']!.find((x) => x.id === 'serrure-ouverte') as SpellData;
+    expect(castTargetBlock(g, g().party[0], sort, g().party[0])?.refus.motif).toBe('sansPorteVisee');
+  });
+  it('« Invitation » défait le système le plus dur, un de plus par +2 DR alloués à l’option', () => {
+    const verrous: Verrou[] = [{ genre: 'corde' }, LOQUET, BLINDEE, SERRURE];
+    const { banc, g } = devant(piece(verrous), [heros()]);
+    lancer(banc, 'invitation', PORTE_N);
+    expect(restent(g, verrous)).toEqual([0, 1, 3]);
+    lancer(banc, 'invitation', PORTE_N, 4);
+    expect(restent(g, verrous)).toEqual([]);
+    expect(wallIsOpen(g().scene!, g().scene!.walls![0])).toBe(false);
+    expect(g().actionnerLaPorte(porteDe(g).id)).toBe(true);
+  });
+  it.each([undefined, '5e' as const])('« Coup de vent » claque la porte ouverte et ne touche pas la fermée (%s)', (coeur) => {
+    const { banc, g } = devant(piece([LOQUET]), [heros()], coeur);
+    lancer(banc, 'coup-de-vent', PORTE_N);
+    expect(restent(g, [LOQUET])).toEqual([0]);
+    banc.setState({ scene: setDoorOpen(g().scene!, 1, 1, 'N', 0, true) });
+    lancer(banc, 'coup-de-vent', PORTE_N);
+    expect(wallIsOpen(g().scene!, g().scene!.walls![0])).toBe(false);
+  });
+  it('hors combat, l’offre admet la porte et le contenant que le groupe touche, et eux seuls', () => {
+    const contenant = (id: string, x: number, y: number): SceneEntity => ({ id, kind: 'prop', pos: { x, y }, decor: { id: 'coffre' }, verrous: [SERRURE] });
+    const s = piece([SERRURE]), mage = heros();
+    mage.talents = [...mage.talents, { talentId: 'magie-mineure', rank: 1 }] as never;
+    mage.knownSpells = ['serrure-ouverte'] as never;
+    const { g } = devant({ ...s, entities: [contenant('pres', 1, 2), contenant('loin', 3, 3)] }, [mage]);
+    const refus = (cible: string) => gesteDIncantation(g(), mage.id, 'serrure-ouverte', cible)!.refus?.motif ?? null;
+    expect([refus(PORTE_N), refus('pres')]).toEqual([null, null]);
+    expect(refus('loin')).not.toBeNull();
+  });
+  it('« Serrure ouverte » ouvre un contenant verrouillé', () => {
+    const coffre: SceneEntity = { id: 'coffre', kind: 'prop', pos: { x: 1, y: 2 }, decor: { id: 'coffre' }, verrous: [{ genre: 'serrure', qualite: 'coffre' }] };
+    const { banc, g } = devant({ ...emptyScene('scene-test', 4, 4), entities: [coffre] }, [heros()]);
+    lancer(banc, 'serrure-ouverte', 'coffre');
+    expect(verrousMis(g().scene!, verrousDe(coffre))).toEqual([]);
+  });
+});
