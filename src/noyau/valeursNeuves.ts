@@ -409,6 +409,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'parChance': return { op: 'parChance', chance: 10, ops: [] };
     case 'copierCaracteristique': return { op: 'copierCaracteristique', caracteristiques: ['force'] };
     case 'entrerEnCarriere': return { op: 'entrerEnCarriere', carrieres: [''] };
+    case 'ouvrirLePassage': return { op: 'ouvrirLePassage' };
     case 'reparerUnObjet': return { op: 'reparerUnObjet', qualite: { id: '' } };
     case 'argentParEchelon': return { op: 'argentParEchelon', parEchelon: [{ echelon: 'bronze', montant: { brass: 1 } }] };
     case 'faveurAcquittee': return { op: 'faveurAcquittee', niveaux: ['majeure'] };

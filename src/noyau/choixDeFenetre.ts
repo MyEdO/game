@@ -722,7 +722,7 @@ export const OUVERTS_DU_CHOIX = {
     }, (s, pid) => (pid === undefined ? null : s.pendingRest?.perHero[pid]?.lodging ?? null)),
     pitance: reglage('repos', 'pitance', (s, pid) => {
       const nuit = nuitDuDormeur(s, pid);
-      return nuit ? (nuit.dormeur ? foodOptions(nuit.p, nuit.dormeur) : nourrituresDeTroupe(nuit.p)).map((v) => duRepos(v, 'pitance')) : [];
+      return nuit ? (nuit.dormeur ? foodOptions(nuit.p, s.party) : nourrituresDeTroupe(nuit.p)).map((v) => duRepos(v, 'pitance')) : [];
     }, (s, pid) => (pid === undefined ? null : s.pendingRest?.perHero[pid]?.food ?? null)),
   },
   // LDB 17 l.25, LDB 11 l.97-103
@@ -956,7 +956,7 @@ const gagesDesActivites = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros
   return new Map(collectionDuCatalogue('activities', cat).flatMap((def) => {
     const engages: PersonneAEngager[] = [];
     if (def.flow) walkFlow(def.flow, (n) => {
-      if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages') return;
+      if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages' || (n.effet.personne !== 'expert' && 'entite' in n.effet.personne)) return;
       const personne = n.effet.personne === 'expert' ? expert : n.effet.personne;
       if (personne) engages.push(personne);
     });

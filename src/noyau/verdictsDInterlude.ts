@@ -46,7 +46,7 @@ import {
 } from '../data/schemas/catalogue/objets';
 import { levelsForCareer, ligneDuHeros, niveauVise, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
-import { niveauNeuf } from '../engine/advancement';
+import { niveauNeuf, passageOuvert } from '../engine/advancement';
 import { genreDArtefactDe, prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { qualiteSuperflue } from '../engine/qualities/dispatch';
 import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
@@ -430,14 +430,16 @@ function refusDuNiveauReserve(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Comba
 }
 
 /** Refus de changer de carrière (`refusDeChangerDeCarriere`), puis, en partie, de l'offrande d'une carrière d'ascension
- *  (`refusDOffrande`), de l'accès réservé du niveau (`refusDuNiveauReserve`), à un détenu d'une carrière qui ne se pratique pas en geôle (`enGeole`), et de l'Activité qui porte le changement (`activiteDuChangement`) : hors de l'interlude, ou faute
+ *  (`refusDOffrande`), de l'accès réservé du niveau (`refusDuNiveauReserve`), à un détenu d'une carrière qui ne se pratique pas en geôle (`enGeole`), du niveau que rien n'a ouvert en jeu (`passageOuvert`) sous la règle `avancement-reconnu-en-jeu`, sinon de l'Activité qui porte le changement (`activiteDuChangement`) : hors de l'interlude, ou faute
  *  d'Activité restante à son coût. Verdict UNIQUE du geste `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ;
  *  CRB 048 l.45, l.72 ; MSRC 17 l.303 ; DSLF 099 l.43 */
 export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number, completed: boolean, alternatif?: string): RaisonDuRefus | null {
   const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed, alternatif) ?? (s.horsPartie ? null : refusDOffrande(s, hero, newCareer, newLevel) ?? refusDuNiveauReserve(s, hero, newCareer, newLevel, alternatif));
   if (refus || s.horsPartie) return refus;
-  const activite = activiteDuChangement(hero, newCareer, newLevel, catalogueDu(s));
+  const reconnu = regle('avancement-reconnu-en-jeu', catalogueDu(s));
+  const activite = reconnu ? undefined : activiteDuChangement(hero, newCareer, newLevel, catalogueDu(s));
   if (estDetenu(s, hero.id) && !entreeDe('careers', newCareer, catalogueDu(s))?.enGeole && (activite || newCareer !== hero.career)) return { motif: 'carriereHorsDeLaGeole', qui: nomDe(hero) };
+  if (reconnu && !passageOuvert(hero, newCareer, newLevel)) return { motif: 'passageFerme', qui: nomDe(hero) };
   if (!activite) return null;
   return s.interlude?.perHero[hero.id]
     ? refusDActivite(s, hero.id, activite.id, coutDeLActivite(s, hero.id, activite))

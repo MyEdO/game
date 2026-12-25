@@ -1409,6 +1409,7 @@ function texteDAcquis(f: Extract<FaitApplique, { genre: 'acquis' }>, name: strin
     case 'main': return t('journal.acquis.main', { name });
     case 'maitrise': return t('journal.acquis.maitrise', { name, item: a.objet.nom });
     case 'carriere': return t('journal.acquis.carriere', { name, career: a.carriere.nom, level: a.niveau });
+    case 'passage': return t('journal.acquis.passage', { name, career: a.carriere.nom, level: a.niveau });
     case 'palier': return t('journal.acquis.palier', { name, item: a.objet.nom, tier: a.palier });
   }
 }

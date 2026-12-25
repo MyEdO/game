@@ -696,7 +696,8 @@ const tourDeCampagneSchema = z.strictObject({
     z.strictObject({ route: z.string(), minute: z.number(), camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
     z.strictObject({ visite: z.string(), lieu: refDeLieuEtatSchema, minute: z.number(), fait: z.int().nonnegative() }),
   ])),
-}).nullable();
+  mainRendue: z.literal(true).optional(),
+} satisfies Record<keyof NonNullable<DonneesDeSave['tourDeCampagne']>, z.ZodType>).nullable();
 
 /** Les détenus (`EtatDeJeu.detenus`) à la frontière de la save. MyEdO/game#7420 */
 const detenusSchema = z.array(z.strictObject({
@@ -814,7 +815,7 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
     || !(data.scheduledEffects ?? []).every((e) => e.detenu === undefined || lus.data.some((d) => d.heros.id === e.detenu && d.terme !== undefined));
 }
 
-/** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
+/** Une scène de `data` (la courante, avec les entités du paquet que la partie en a retirées, que ses dialogues nomment encore ; celles du paquet de campagne) est-elle refusée par la porte des scènes
  *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
  *  (`reposDAubergeSchema`), le niveau d'un établissement que sa sorte ne déclare pas (`fauteDuNiveau`), son ravitaillement
  *  en plus autre que 1 ou sur une sorte dont le niveau n'en apporte pas (`fauteDuRavitaillementEnPlus`), une Bénédiction d'établissement fautive (`fauteDeLaBenediction`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
@@ -837,7 +838,9 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
  *  (`Compagnie.pilotage.libreDepuis`) hors de sa forme ou à venir (MyEdO/game#7022), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
-  const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
+  const { scene } = data;
+  const retirees = (paquet?.scenes.find(({ id }) => id === scene?.id)?.entities ?? []).filter(({ id }) => !scene?.entities.some((e) => e.id === id));
+  const scenes = [...(scene ? [{ ...scene, entities: [...scene.entities, ...retirees] }] : []), ...(paquet?.scenes ?? [])];
   const lieux = data.worldMap?.places ?? [];
   if (lieux.some((p) => p.site?.repli && !lieux.some((l) => l.id === p.site?.repli?.id))) return true;
   const services = lieux.flatMap((p) => p.services ?? []);

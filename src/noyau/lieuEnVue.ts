@@ -146,7 +146,7 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
   walkFlow(flow, (n) => {
     if (engage || n.kind !== 'effet') return;
     const e = n.effet;
-    if (e.type === 'engagerAGages' && e.personne !== 'expert') engage = { gages: toBrass(gagesDeLaPersonne(e.personne, catalogueDu(s))) };
+    if (e.type === 'engagerAGages' && e.personne !== 'expert' && 'profil' in e.personne) engage = { gages: toBrass(gagesDeLaPersonne(e.personne, catalogueDu(s))) };
     if (e.type === 'setObjective') {
       const montantAuSolde = referentDeScene(s) && montantAuSoldeDeLObjectif(s, e, undefined);
       engage = {

@@ -33,6 +33,7 @@ const catalogue = catalogueDeTest({
     id: BOURSE_TRAPPING_ID, type: 'trappings', label: 'Bourse du dialogue', accord: 'feminin', categorie: 'trapping', subType: null,
     availability: null, price: null, qualities: [], source,
   }],
+  'skills.json': [{ id: 'intuition', type: 'skills', label: 'Intuition', characteristic: 'initiative', acces: 'base', specs: [], source }],
 });
 const cc = conditionCtx({ flags: {}, gameTime: 0 });
 const contexte = { cc, catalogue };
@@ -124,6 +125,18 @@ describe('testAnnonce — le jet vient du FLUX, en ids stables', () => {
     expect(testAnnonce({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'endDialogue' } }] } as Flow, contexte)).toBeUndefined();
   });
 
+  it('Test d’une Compétence avancée que nul du groupe n’a, sans autre voie : la réponse se voit, fermée, sa raison dite ; une autre voie, un Test secret ou de l’interlocuteur l’ouvre. LDB 09 l.30', () => {
+    const cat = catalogueDeTest({
+      'trappings.json': catalogue['trappings.json'],
+      'skills.json': [{ id: 'nage-de-test', type: 'skills', label: 'Nage de test', characteristic: 'force', acces: 'avancee', specs: [], source } as never],
+    });
+    const plongeon = (de: object = {}): Flow => ({ ...testDIntuition, test: { skill: { id: 'nage-de-test' }, difficulty: 'difficile', label: 'Plonger', ...de } }) as Flow;
+    const refus = (de?: object) => reponsesDuNoeud(etat(noeud([{ id: 'plonger', label: 'Plonger', flow: plongeon(de) }] as DialogueNode['choices']), {}, cat))[0].refus;
+    expect(refus()).toEqual({ motif: 'nonTentable', qui: null, quoi: { skill: { id: 'nage-de-test' } } });
+    expect(refus({ ou: [{ characteristic: 'force' }] }), 'une autre voie').toBeUndefined();
+    expect(refus({ interlocuteur: true }), 'l’interlocuteur le jette').toBeUndefined();
+  });
+
   it('nœud `test` dont le `gate` est FERMÉ : l’annonce suit la Condition du flux — aucun tag', () => {
     const ferme = { ...testDIntuition, test: { ...(testDIntuition as { test: object }).test, gate: { kind: 'flag', expr: 'jamais' } } } as Flow;
     expect(testAnnonce(ferme, contexte)).toBeUndefined();
@@ -142,17 +155,17 @@ describe('ouvrirDialogue — une conversation naît avec sa SESSION', () => {
   it('l’id est DÉRIVÉ de l’archive, sans état caché : deux appels sur le MÊME historique concordent', () => {
     // PURETÉ : aucune variable de module ne survit d'un appel à l'autre — la 2ᵉ ouverture d'un même
     // état rend le même id, et un test n'hérite pas du compteur du test précédent.
-    const a = ouvrirDialogue({ dialogueHistory: [archive(7)] }, dlg, 'pnj');
-    const b = ouvrirDialogue({ dialogueHistory: [archive(7)] }, dlg, 'pnj');
+    const a = ouvrirDialogue({ ...initial, dialogueHistory: [archive(7)] }, dlg, 'pnj');
+    const b = ouvrirDialogue({ ...initial, dialogueHistory: [archive(7)] }, dlg, 'pnj');
     expect(a.session).toBe(8);
     expect(b.session).toBe(8);
   });
 
   it('une conversation qui a ARCHIVÉ un tour cède le numéro SUIVANT', () => {
-    const premiere = ouvrirDialogue({ dialogueHistory: [] }, dlg, 'pnj');
+    const premiere = ouvrirDialogue({ ...initial, dialogueHistory: [] }, dlg, 'pnj');
     expect(premiere.session).toBe(1);
     // …le joueur répond : le tour part à l'archive avec CETTE session (le choix `dialogue.reponse`).
-    const seconde = ouvrirDialogue({ dialogueHistory: [archive(premiere.session)] }, dlg, 'pnj');
+    const seconde = ouvrirDialogue({ ...initial, dialogueHistory: [archive(premiere.session)] }, dlg, 'pnj');
     expect(seconde.session).toBe(2);
   });
 
@@ -160,13 +173,13 @@ describe('ouvrirDialogue — une conversation naît avec sa SESSION', () => {
     // Une conversation qu'on quitte sans répondre n'archive RIEN : aucun tour ne porte cet id, donc
     // la relecture ne peut pas confondre deux groupes — elle ne voit QUE l'archive
     // (`groupConversations`, épinglé par `ui/DialogueHistoryScreen.test.tsx`).
-    const a = ouvrirDialogue({ dialogueHistory: [] }, dlg);
-    const b = ouvrirDialogue({ dialogueHistory: [] }, dlg);
+    const a = ouvrirDialogue({ ...initial, dialogueHistory: [] }, dlg);
+    const b = ouvrirDialogue({ ...initial, dialogueHistory: [] }, dlg);
     expect(b.session).toBe(a.session);
   });
 
   it('l’id part de ce qui est DÉJÀ archivé : une partie rechargée ne réattribue pas un numéro passé', () => {
-    const suivant = ouvrirDialogue({ dialogueHistory: [archive(41), archive(42)] }, dlg);
+    const suivant = ouvrirDialogue({ ...initial, dialogueHistory: [archive(41), archive(42)] }, dlg);
     expect(suivant.session).toBe(43);
     expect(suivant.nodeId).toBe('n1'); // la conversation s'ouvre au nœud de DÉPART du dialogue
   });
@@ -176,7 +189,7 @@ describe('ouvrirDialogue — une conversation naît avec sa SESSION', () => {
     // GRAND id survit toujours, donc la dérivation ne peut pas régresser.
     const plein = Array.from({ length: DIALOGUE_HISTORY_CAP + 5 }, (_, i) => archive(i + 1));
     const borne = recordTurn(plein.slice(0, -1), plein[plein.length - 1]);
-    expect(ouvrirDialogue({ dialogueHistory: borne }, dlg).session).toBe(plein.length + 1);
+    expect(ouvrirDialogue({ ...initial, dialogueHistory: borne }, dlg).session).toBe(plein.length + 1);
   });
 });
 
@@ -273,7 +286,7 @@ describe('Dialogue sous le catalogue de la partie', () => {
     const locuteur = { id: 'locuteur', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 0, y: 0 } };
     const nom = (cat: Catalogue) => conversationEnVue(etat(dlg, {
       scene: { entities: [locuteur] } as never,
-      dialogue: ouvrirDialogue({ dialogueHistory: [] }, dlg, locuteur.id),
+      dialogue: ouvrirDialogue({ ...initial, dialogueHistory: [] }, dlg, locuteur.id),
     }, cat))?.orateur;
     const aline = { id: 'locuteur', nom: 'Aline Témoin' };
     expect(catalogues.map(nom)).toEqual([aline, { id: 'locuteur', nom: 'Basile Témoin' }, aline]);

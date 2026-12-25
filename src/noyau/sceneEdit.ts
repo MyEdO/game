@@ -1163,6 +1163,7 @@ export function renameDialogueNode(dialogue: Dialogue, from: string, to: string)
   return {
     ...dialogue,
     start: dialogue.start.id === from ? { id: next } : dialogue.start,
+    ...(dialogue.reprises ? { reprises: dialogue.reprises.map((r) => (r.noeud.id === from ? { ...r, noeud: { id: next } } : r)) } : {}),
     nodes: dialogue.nodes.map((n) => ({
       ...n,
       id: n.id === from ? next : n.id,
@@ -1173,7 +1174,7 @@ export function renameDialogueNode(dialogue: Dialogue, from: string, to: string)
 
 /** Supprime le nœud `id` et COUPE chaque `next` qui le visait : le choix mène à la fin
  *  (`dialogueChoiceSchema.next` facultatif). Refusé (dialogue inchangé) pour le nœud de départ, que
- *  `dialogueSchema.start` exige. */
+ *  `dialogueSchema.start` exige. Une reprise qui le visait s'en va avec lui. */
 export function removeDialogueNode(dialogue: Dialogue, id: string): Dialogue {
   if (dialogue.start.id === id || !dialogue.nodes.some((n) => n.id === id)) return dialogue;
   const coupe = (c: DialogueChoice): DialogueChoice => {
@@ -1181,7 +1182,9 @@ export function removeDialogueNode(dialogue: Dialogue, id: string): Dialogue {
     const { next: _coupe, ...reste } = c;
     return reste;
   };
-  return { ...dialogue, nodes: dialogue.nodes.filter((n) => n.id !== id).map((n) => ({ ...n, choices: n.choices.map(coupe) })) };
+  const { reprises, ...reste } = dialogue;
+  const gardees = reprises?.filter((r) => r.noeud.id !== id);
+  return { ...reste, ...(gardees?.length ? { reprises: gardees } : {}), nodes: dialogue.nodes.filter((n) => n.id !== id).map((n) => ({ ...n, choices: n.choices.map(coupe) })) };
 }
 
 /** Crée une rencontre sans membre (id frais). */
@@ -1640,6 +1643,7 @@ const CORPS_NEUFS: { readonly [R in RegistreCreable]: (narratif: NarratifBlock, 
   etats: () => ({ label: tr('ecran.editeur.narratif.etatNeuf'), forme: { kind: 'heros' } }),
   objets: () => ({ type: 'trappings', label: tr('ecran.editeur.narratif.objetNeuf'), accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null }),
   ambitions: ({ ambitions }) => ({ titre: tr('ecran.editeur.narratif.ambitionNeuve'), desc: tr('ecran.editeur.narratif.recitNeuf'), sorte: { id: 'ambition-longue' }, etapes: [{ id: idFrais('etape', [], ambitions.flatMap((a) => a.etapes)), desc: tr('ecran.editeur.narratif.etapeNeuve'), quand: { kind: 'always' } }] }),
+  origines: () => ({ titre: tr('ecran.editeur.narratif.origineNeuve'), desc: tr('ecran.editeur.narratif.recitNeuf') }),
   clotures: () => ({ titre: tr('ecran.editeur.narratif.finNeuve'), when: { kind: 'flag', expr: '' } }),
 };
 

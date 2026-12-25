@@ -54,7 +54,8 @@ export {
 } from '../engine/types';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export { avecLeMontant, enCo, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, spellMoney, toBrass, type Money } from '../engine/money';
-export { rationCount } from '../engine/provisions';
+export { actorStatus } from '../engine/social';
+export { joursALaTable, rationCount } from '../engine/provisions';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { uniteDeScore } from '../engine/tavernGame';
 export { texteDeLIssueDuPot } from './sequenceCore';
@@ -115,7 +116,7 @@ export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
-export { libelleDuTeste, opposedAttackerLabel, stepDetail, stepPrecision, surfaceDesEtapes } from './rollSeam';
+export { effectiveTarget, libelleDuTeste, opposedAttackerLabel, stepDetail, stepPrecision, surfaceDesEtapes } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
   aubeApresNuits,
@@ -425,6 +426,8 @@ export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
 export type { IntrigueEnVue } from './intrigueFlow';
 export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue } from './campagne';
+export { intentionDuClicDExploration, porteursEnVue } from './interactionsDExploration';
+export { originesDuGroupe } from './origines';
 export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDesParticipants, stepInteraction, tableStepDef } from './cascade';
@@ -906,13 +909,13 @@ export {
 } from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
 export { libreAuTerme } from './justiceFlow';
-export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';
+export { echoppesDuLieu, hebergementsDuLieu, objectifsDeLOffre } from './lieuFlow';
 export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
 export { compagnieTenante, detenusDuGroupe, employeurDuGroupe, herosDuGroupeEmployes } from './compagnies';
-export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type SiteEnVue } from './sites';
+export { poursuitesEnVue, siteEnVue, siteDuLieuEnVue, type FouilleEnVue, type SiteEnVue } from './sites';
 export { voyageEnVue, type VoyageEnVue } from './voyageEnVue';
 export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voyageCadence';
 export { recitEnVue, type RecitEnVue } from './recitEnVue';
@@ -932,7 +935,7 @@ export {
 export { RYTHME_DES_ACTIVITES } from './interludeFlow';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
-export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos } from './restFlow';
+export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos, refusDuRepos } from './restFlow';
 export { gesteDeLaisserPasserLeTemps } from './horloge';
 export { fenetreDuButin, REGLAGES_DU_BUTIN } from './fenetreDuButin';
 export { fenetreDeDetermination } from './determinationDuJet';
@@ -947,7 +950,7 @@ export {
   libelleDuJet,
 } from './libelles';
 export { argumentsPosesDuGeste, fermeturesDeLaFenetre } from './verbesOuverts';
-export { cleDuGeste, type GesteDuJeu } from './modalArbiter';
+export { cleDuGeste, surfaceTientLaMain, type GesteDuJeu } from './modalArbiter';
 export { verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
 export { FERMETURES_DITES } from './rollFlowFactory';
 export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage } from './reglages';
@@ -1005,6 +1008,7 @@ export {
   refusEmplacementDeMain,
   simulerAchatsDeProgression,
 } from './partyFlow';
+export { ambitionsDuPorteur } from './partyFlow';
 export {
   apercuDuHeros,
   refusDuBrouillon,
@@ -1060,6 +1064,7 @@ export {
 export { refusDuProfil, type ProfilsDeCompagnie } from './profilsDeCompagnie';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export {
+  departVers,
   gesteDeResoudreLeTour,
   ouDeLaRencontre,
   partieDeLaRencontre,
@@ -1074,6 +1079,7 @@ export {
   type RencontreDuTour,
   type RapportDeRencontre,
   type ReglageDuTour,
+  tourADerouler,
 } from './tourDeCampagne';
 export { sceneAuteurDuRegistre, sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';

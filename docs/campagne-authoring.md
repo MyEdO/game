@@ -321,10 +321,11 @@ chaîne de nom dupliquée dans la donnée.
   conversation (ex. une tablée à plusieurs PNJ). Un nœud sans `speakerId` retombe sur la session.
 - Le nom affiché = le `label` de l'entité résolue — jamais un
   champ `speaker` de texte (supprimé, #669).
-- **Patron de reprise** — pas de mécanisme dédié : les `DialogueChoice.when` (algèbre `Condition`) gatent
-  les choix d'un même nœud d'accueil sur un flag posé au premier passage (« premier contact » vs
-  « on se reconnaît »). Voir `src/scenes/test-scenarios/dialogue-multi.ts` (patron complet, alternance +
-  reprise).
+- **Reprise** — `Dialogue.reprises` (`{ when, noeud }`, dans l'ordre) dit où la conversation s'ouvre : au nœud de la
+  première reprise vraie, sinon à `start` (MyEdO/game#7827). À l'intérieur d'un nœud, `DialogueChoice.when` garde ou
+  retire une réponse (`src/scenes/test-scenarios/dialogue-multi.ts`).
+- **Réponse qui coûte** — `DialogueChoice.prix` (`{ montant, payeur }`) et `note`, ce qu'on y risque ou y gagne, écrit
+  sous la réponse.
 - **Coop** — un dialogue est une décision de GROUPE (jeton d'exploration unique) : le choix `dialogue.reponse` et
   `cliquerLaCase` sont réservés au siège hôte/MJ (`netOwnership.intentAllowedFor`), les
   autres sièges LISENT. Un Test social DÉCLENCHÉ depuis un choix reste arbitré normalement par le
@@ -430,10 +431,11 @@ Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Je
 `id`) (`memeCleDObjectif`). Le porteur est la compagnie du héros qui porte le Flow (`porteurDuFlow`) ; la compagnie du
 groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `objectifsDeLaPartie`.
 
-- `setObjective { id, titre, desc, quand?, poseur?, montantAuSolde?, auSolde?, pendantJours? } & ScheduleSpec` — pose OU met
+- `setObjective { id, titre, desc, vers?, quand?, poseur?, montantAuSolde?, auSolde?, pendantJours? } & ScheduleSpec` — pose OU met
   à jour (re-poser la même clé remplace l’objectif et le remonte en fin de pile). `titre` = nom court de l’affaire, que
   le rail du carnet affiche (`Objective.titre`) ; `desc` = consigne joueur verbatim, son récit (`Prose`-safe : pas d'id de
-  code ni de réf RAW brute). `quand` : soldé, atteint, dès que vraie au contexte de son porteur. Une `ScheduleSpec`
+  code ni de réf RAW brute). `vers` : le lieu et la personne (`{ lieu, qui? }`) où il mène, que l'écran propose de rejoindre
+  puis d'aborder. `quand` : soldé, atteint, dès que vraie au contexte de son porteur. Une `ScheduleSpec`
   optionnelle (#668) pose `Objective.deadline` (minute absolue) : passée, l’objectif échoue. `poseur` (`{ faction }`,
   résolu quand l’Effet s’applique en la compagnie de cette faction qui se tient au lieu de la compagnie du porteur,
   `compagnieDeLaFactionAuLieu` ; sans elle, l’Effet se refuse et ne pose rien) et `montantAuSolde` (formule sans tirage,
@@ -556,7 +558,7 @@ projet — jamais per-scène), typé `NarratifBlock` (`src/data/schemas/defs-sce
 ```
 narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; objets: z.output<typeof trappings.entreeEmbarquee>[];
             etats: EtatNarratif[]; ambitions: Ambition[]; clotures: ClotureBlock[]; documents: DocumentNarratif[];
-            ouverture?: OuvertureBlock; ecartes?: EcartDeFiche[] }
+            origines: Origine[]; ouverture?: OuvertureBlock; ecartes?: EcartDeFiche[] }
 ```
 
 - **`affaires`** (`Affaire`) — fils d'enquête ; **`indices`** (`Indice`, `kind: 'indice' | 'rumeur'`)
@@ -578,6 +580,16 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   l'ordre) dit qui succède à la Cible. La Condition `abattu { cible, min? }` compte les adversaires que le groupe a mis
   hors de combat ; quand une étape l'attend de la Cible, chaque héritier doit avoir la sienne. Les ops
   `accorderUneAmbition` et `accomplirUneAmbition` donnent une place de plus au carnet et règlent la plus ancienne.
+  Une Ambition à long terme commence vague et se précise : l'Effet `poserAmbition` la pose, et `ambitionQuittee` nomme
+  celle qu'elle remplace, une envie devenue projet (MyEdO/game#7827).
+- **Origines** (`Origine`) — comment commence la partie d'un personnage (MyEdO/game#7827) : son récit, le lieu où elle
+  commence, l'accès qui la réserve à une race, une Carrière ou un Statut (`when` et la raison du `refus`), ce qu'elle dit
+  de plus à tel personnage (`selonLePersonnage`), et le premier objectif qu'elle pose (`flow`). Le joueur la choisit après
+  son personnage, parmi celles qui lui sont ouvertes. L'Ambition à long terme ne s'y pose pas : elle se dit en jeu.
+- **Le métier reconnu** — sous la règle `avancement-reconnu-en-jeu`, un niveau de Carrière ne se prend qu'une fois ouvert
+  par l'op `ouvrirLePassage`, que joue quelqu'un du monde devant ce que le groupe a fait : le niveau suivant de sa
+  Carrière (`classes` la réserve à des Classes), ou l'entrée dans une autre (`carrieres`). Les PX et les cases à cocher
+  restent dus. Chaque Classe de héros jouable trouve quelqu'un qui la reconnaît (MyEdO/game#7827).
 - **Registres.** Les listes à `id` du narratif sont déclarées UNE fois, dans `REGISTRES_NARRATIFS`
   (`src/data/schemas/defs-scenes/registres-narratifs.ts`) : schéma (unicité inter-registres,
   anti-collision globale), résolveur (`resolveursDuNarratif.ts`), narratif vide (`emptyNarratif`) et éditeur la

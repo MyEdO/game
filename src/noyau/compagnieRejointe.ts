@@ -27,21 +27,27 @@ export interface GesteAupresDUneCompagnie { compagnie: IdDeCompagnie; axe: 'rejo
 const premierRefus = (offres: readonly CandidatOffert[], ids: readonly string[]): RaisonDuRefus | null =>
   offres.find((o) => o.refus && ids.includes(o.id))?.refus ?? null;
 
+/** La compagnie `id` ne quitte-t-elle jamais son lieu : son profil n'y a d'autre but que de le défendre. PUR. */
+function tientSaPlace(s: Jeu, id: IdDeCompagnie): boolean {
+  const pilotage = compagnieParId(s, id)?.pilotage;
+  const buts = Object.entries((pilotage && s.profilsDeCompagnie[pilotage.profil]?.ordres?.buts) ?? {}).filter(([, poids]) => (poids ?? 0) > 0);
+  return buts.length > 0 && buts.every(([but]) => but === 'defendre');
+}
+
 /** Ce que le groupe de `s` joue aux compagnies de son lieu : quitter celle qui l'emploie ; sinon rejoindre chacune de
- *  celles qui offrent une place à ses héros, qui y vont tous. Rien dans un jeu sans réserve (`tientUneReserve`). PUR. */
+ *  celles qui offrent une place à ses héros, qui y vont tous, hors de celle qui garde son lieu (`tientSaPlace`). Rien dans un jeu sans réserve (`tientUneReserve`). PUR. */
 export function gestesAupresDesCompagnies(s: Jeu): GesteAupresDUneCompagnie[] {
   if (!s.tientUneReserve) return [];
   const employeur = employeurDuGroupe(s);
   if (employeur) {
     const ids = herosDuGroupeEmployes(s, employeur.id).map((h) => h.id);
-    const rappels = candidatsOfferts(s).filter((o) => ids.includes(o.id));
-    return rappels.length ? [{ compagnie: employeur.id, axe: 'quitter', refus: premierRefus(rappels, ids) }] : [];
+    return [{ compagnie: employeur.id, axe: 'quitter', refus: refusAutreLieu(s, s.compagnieDuGroupe, employeur.id) ?? premierRefus(candidatsOfferts(s), ids) }];
   }
   const ids = s.party.flatMap((h) => (h.dead ? [] : [h.id]));
   if (!ids.length) return [];
   const refus = ids.reduce<RaisonDuRefus | null>((r, id) => r ?? refusDeMettreEnReserve(s, id), null);
   const places = placesOffertes({ ...s, ...patchDeLaMiseEnReserve(s, ids) }).filter((o) => ids.includes(o.id));
-  return [...new Set(places.map((o) => o.engagement.args[1]))].map((compagnie) => ({
+  return [...new Set(places.map((o) => o.engagement.args[1]))].filter((compagnie) => !tientSaPlace(s, compagnie)).map((compagnie) => ({
     compagnie, axe: 'rejoindre', refus: refus ?? premierRefus(places.filter((o) => o.engagement.args[1] === compagnie), ids),
   }));
 }

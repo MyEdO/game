@@ -39,7 +39,9 @@ import type { RNG } from '../../engine/dice';
 import { carriereActuelle, refusDuParcours } from '../../engine/pnjDeCarriere';
 import type { PorteurDeFiche } from '../../engine/statblock';
 import { porteurDuProfil } from '../../engine/trappingChoices';
+import { parcoursDe } from '../../engine/pnjDeCarriere';
 import { spawnEnemy } from '../monde/spawn';
+import type { SceneEntity } from '../monde/scene';
 import { individuDeRace, nomSurLaGraine } from '../monde/sceneNpc';
 import { armuresSousLesRegles, recomputeLoadout, type DotationResolue } from '../../engine/items';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -103,6 +105,16 @@ export type PersonneAEngager = z.output<typeof executantSchema>;
 export function engagementDeLaPersonne(p: PersonneAEngager, cat: Catalogue): EngagementDUneFiche {
   const sexe = individuDuProfil(p.profil.id, cat)?.sexe;
   return { fiche: { ref: p.profil.id, parcours: { carrieres: { [carriereSousLEdition(p.carriere.id, cat) ?? p.carriere.id]: p.niveau } }, ...(sexe && { sexe }) } };
+}
+
+/** L'engagement du personnage `ent` de la scène : à son nom, à son sexe et à son parcours de carrière sous l'édition de
+ *  `cat` ; `null` sans profil du Bestiaire ni carrière. PUR. LDB 75 l.5-7 ; CRB 101 l.13 ; MyEdO/game#7827 */
+export function engagementDuPersonnage(ent: SceneEntity, cat: Catalogue): EngagementDUneFiche | null {
+  const parcours = parcoursDe(ent);
+  if (!ent.creature || !parcours) return null;
+  const sexe = ent.appearance?.sex ?? individuDuProfil(ent.creature.id, cat)?.sexe;
+  const carrieres = Object.fromEntries(Object.entries(parcours.carrieres).map(([id, niveau]) => [carriereSousLEdition(id, cat) ?? id, niveau]));
+  return { fiche: { ref: ent.creature.id, parcours: { ...parcours, carrieres }, ...(ent.label ? { nom: ent.label } : {}), ...(sexe && { sexe }) } };
 }
 
 /** L'individu de race qu'est la personne du profil `profil` (`individuDeRace`). */

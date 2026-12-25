@@ -800,7 +800,7 @@ const CARTES_DE_LA_FENETRE = 3;
  *  le Test, au dé près qu'il nomme (« Désertion (4d100) »), le nom de l'enjeu qui les répète, le poste qui répète le titre. */
 function sansRedite(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>): Partial<ZonesDeLEcran & ZonesDeLaSuite> {
   const titre = (z['fenetre.titre'] ?? []).map((l) => l.texte).join(''), corps = z['fenetre.corps'] ?? [];
-  const dits = [titre, ...corps.flatMap((e) => (e.type === 'jet' ? [...eprouve(e), ...[titre, e.poste?.nom].map((nom) => `${nom} (${e.libelle})`)] : []))].filter(Boolean);
+  const dits = [titre, ...corps.flatMap((e) => (e.type === 'jet' ? [...eprouve(e), ...[titre, e.poste?.nom].flatMap((nom) => [`${nom} (${e.libelle})`, `${quiJette(e)} — ${nom} (${e.libelle})`])] : []))].filter(Boolean);
   const dit = (texte: string) => redit(dits, texte);
   const redite = (e: Element) => e.type === 'ligne' && dit(e.texte);
   const allege = (e: Element): Element => (e.type === 'entite' && e.id === 'enjeu' && dit(e.nom) ? { ...e, nom: '' } : e.type === 'jet' && e.poste?.nom === titre ? { ...e, poste: { ...e.poste, nom: '' } } : e);
@@ -825,6 +825,8 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
   const html = (p: typeof placees[number][0]) => pieces[p].join('');
   const de = (p: typeof placees[number][0]) => placees.find(([q]) => q === p)?.[1] ?? [];
   const sous = [html('etape'), html('sous')].filter(Boolean).join(separateur());
+  // Une table sans personne à ses côtés prend toute la fenêtre, sa consigne au-dessus d'elle.
+  const seulAuLarge = !!html('large') && !de('gauche').length && !de('droite').length;
   const testeurALaPlace = de('gauche').find((e) => e.type === 'jet');
   const horsTable = [etape, corps, reglages].flatMap((cle): readonly Element[] => z[cle] ?? []).filter((e) => !prises.has(e));
   // Un choix que la table ne nomme pas s'offre en cartes comme les autres, tant qu'aucun jet ne tient la fenêtre.
@@ -841,7 +843,7 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
     gauche: html('gauche') + restes,
     large: cartesPaginees(PIECES_DE_LA_FENETRE.choix([pagine], d), pagine.valeurs.findIndex((v) => v.presse), CARTES_DE_LA_FENETRE, { precedent: d.icone('interface/precedent'), suivant: d.icone('interface/suivant') }),
   } : choisis.length ? choixEnCartes(html('gauche') + restes || html('centre'), de('droite'), choisis, PIECES_DE_LA_FENETRE.choix(choisis, d), z[gestes]?.length ? 'large' : 'pleine-large', d) : {
-    gauche: html('gauche'), droite, large: html('large'), testeurs: html('testeurs'),
+    gauche: html('gauche'), droite, large: seulAuLarge ? '' : html('large'), testeurs: html('testeurs'),
     ...(html('pas')
       ? { [droite ? 'centre' : 'large']: surincantation({ sous, sort: html('sort'), consigne: html('consigneDuSort'), pas: html('pas'), axes: html('axes') }) }
       : (html('issue') || html('verdict') || (tombe && !html('large'))) && !z[reglages]?.length
@@ -854,7 +856,7 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
         lignes: LIGNES_DU_REGLAGE.map((l, k) => l.map(html).join('') + (k || html('reglages') ? '' : html('notes'))),
         cumul: html('cumul'), phrase: html('phrase'),
       })
-      : { [html('gauche') || droite || de('centre').reduce((n, e) => n + (e.type === 'ligne' ? e.texte.length : 0), 0) <= LETTRES_DU_CENTRE ? 'centre' : 'toute']: html('centre') }),
+      : { [html('gauche') || droite || de('centre').reduce((n, e) => n + (e.type === 'ligne' ? e.texte.length : 0), 0) <= LETTRES_DU_CENTRE ? 'centre' : 'toute']: html('centre'), ...(seulAuLarge ? { centre: '', toute: html('centre') + html('large') } : {}) }),
   };
   const plaques = (z[gestes] ?? []).filter((b) => b.type !== 'formulaire').map((b) => (b.type === 'bouton' ? bouton(b, d, 'geste') : dessinerLesElements([b], d)));
   // Une pause que rien n'occupe (le round qui débute sans choix) tient en son seul geste et laisse le plateau visible.

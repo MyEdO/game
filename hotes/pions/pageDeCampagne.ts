@@ -17,6 +17,7 @@ import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
 import { ecrireLeTexte, lireDictionnaire, type Stockage } from '../../src/lib/stockage';
+import type { TitreDuJeu } from '../../src/hote/accueil';
 import { dessinsSansPartie, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
 import { retenuDuFil, SIGNALER, tenirLeFond } from './signalement';
@@ -26,6 +27,7 @@ import { PAYSAGE_DU_SOIR } from '../kit/decision';
 import type { VueDeLAnnonce } from '../kit/annonce';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc, plaque } from '../kit/kit';
+import type { ThemeDuKit } from '../kit/themes';
 import { SIGNALEMENT } from '../kit/signalement';
 import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { ligneDeListe, puce } from '../kit/listes';
@@ -177,6 +179,10 @@ interface Campagne {
   joueur: JeuQuiRelitSesSauvegardes;
   /** Le lieu où « Jouer » fait partir le groupe. Valeur d'adaptation MyEdO/game#7541 */
   depart: string;
+  /** Le thème du kit de ses fenêtres, tant que le joueur n'en choisit pas un ; `bois` sans lui. */
+  theme?: ThemeDuKit;
+  /** Les couches du paysage de l'écran titre ; `PAYSAGE_DU_SOIR` sans elles. */
+  decor?: TitreDuJeu['decor'];
   visites?: ReadonlyMap<string, Visite>;
   survol?: { accueil: Visite; vues: readonly string[] };
 }
@@ -198,10 +204,10 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, visites, survol }: Campagne, stockage: Stockage | null, tirerUneGraine: () => number): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere, decor = [...PAYSAGE_DU_SOIR], visites, survol }: Campagne, stockage: Stockage | null, tirerUneGraine: () => number): void {
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
-  const poser = installerLaPage();
+  const poser = installerLaPage(matiere);
   const theme = page.dataset.theme;
   const combats: IssueDuCombat[] = [];
   let gardee = true;
@@ -291,7 +297,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const { afficher, brancher } = monterLaGestion(seuil, dessins, poser);
   const titrer = () => {
     page.dataset.theme = 'gestion';
-    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne: 'La campagne', decor: [...PAYSAGE_DU_SOIR] }, ['jouer', 'observer']);
+    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne: 'La campagne', decor }, ['jouer', 'observer']);
     afficher({ ...vue, zones: { ...vue.zones, 'partie.gestes': [] }, refus: null });
   };
   /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */

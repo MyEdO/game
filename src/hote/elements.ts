@@ -72,6 +72,8 @@ export interface Ligne {
   gain?: ChampDuKit<string>;
   /** L'événement raconté que son texte dit : son titre, le dé qui l'a tiré. */
   evenement?: ChampDuKit<{ titre: string; de: string | null }>;
+  /** Un fait du tour de campagne où ni le groupe ni le lieu où il se tient n'ont part. MyEdO/game#7827 */
+  auLoin?: ChampDuKit<true>;
   /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
   code?: ChampDuKit<string>;
   /** Le joueur d'un siège de la table en ligne, que le texte nomme avec son état. */

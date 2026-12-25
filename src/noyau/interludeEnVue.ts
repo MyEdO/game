@@ -77,7 +77,7 @@ export interface DepotEnVue {
 /** Un héros de l'interlude : ses Activités restantes sur celles qu'il a reçues, ses PX et sa bourse, l'Événement de sa
  *  période (`null` tant que son dé n'est pas tombé), l'Activité qu'il compose, son icône et son enjeu par issue (`null` :
  *  il n'en compose aucune, ou sa donnée ne déclare aucun enjeu), les choix de cette Activité et sa pratique (`null` : il
- *  n'en compose aucune), ses Activités jouées par leur verbe, et son dépôt en banque (`null` : une bête n'en fait pas).
+ *  n'en compose aucune), ses Activités jouées par leur verbe, et son dépôt en banque (`null` : une bête ni un détenu n'en font).
  *  Un familier à qui son créateur a offert une Activité en est un, derrière lui : ses Activités restantes sont ses offres,
  *  sa bourse celle de son créateur, qui paie. VDM 02 l.783-790 */
 export interface HerosDInterlude {
@@ -126,17 +126,17 @@ function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'compos
   };
 }
 
-/** Le changement de carrière du détenu `h`, vers celles qui se pratiquent en geôle (`CareerData.enGeole`). DSLF 094 l.7 */
-function carrieresDeLaGeole(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue {
+/** Le changement de carrière du détenu `h`, vers celles qui se pratiquent en geôle (`CareerData.enGeole`) et lui sont ouvertes ; aucun sinon. DSLF 094 l.7 */
+function carrieresDeLaGeole(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue[] {
   const vue = buildAdvancementView(s, h);
-  const offres = autresCarrieres(s, h, vue).flatMap((c) => c.offres.map((o) => ({ label: o.label, ...changementVers(s, h, vue, o.id, o.niveau) }))).filter((o) => o.refus?.motif !== 'carriereHorsDeLaGeole');
-  return { id: 'carriere', activite: activiteDuVerbe(h, 'changementDeCarriere', catalogueDu(s))?.id, libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) };
+  const offres = autresCarrieres(s, h, vue).flatMap((c) => c.offres.map((o) => ({ label: o.label, ...changementVers(s, h, vue, o.id, o.niveau) }))).filter((o) => o.refus?.motif !== 'carriereHorsDeLaGeole' && o.refus?.motif !== 'passageFerme');
+  return offres.length ? [{ id: 'carriere', activite: activiteDuVerbe(h, 'changementDeCarriere', catalogueDu(s))?.id, libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) }] : [];
 }
 
 /** Les Activités de `h` que joue leur verbe : Commande (l'invention planifiée d'abord, CRB 048 l.170), Faveurs dues, puis la préparation de bataille de ce lieu ; d'un détenu, le
  *  seul changement de carrière. DSLF 094 l.5-7 */
 function activitesDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue[] {
-  if (estDetenu(s, h.id)) return [carrieresDeLaGeole(s, h)];
+  if (estDetenu(s, h.id)) return carrieresDeLaGeole(s, h);
   const cat = catalogueDu(s);
   const ferme = refusDActivite(s, h.id);
   const parCible = (id: string, activite: string, libelle: string, gestes: GesteDInterlude[]): ActiviteEnVue => ({ id, activite, libelle, refus: gestes.length ? ferme : ferme ?? { motif: 'activiteSansCible' }, cible: true, gestes });
@@ -269,7 +269,7 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
       return {
         id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (bete ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
         composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
-        ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete ? null : depotDuHeros(s, h),
+        ...compositionDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) ? null : depotDuHeros(s, h),
       };
     }),
     depots: (s.bank ?? []).map((d) => depotEnVue(s, d)),

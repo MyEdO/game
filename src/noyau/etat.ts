@@ -413,6 +413,8 @@ export interface Objective {
    *  `setObjective` ; `piste`, le porteur sait où il se cache (`Compagnie.cachee`) ; `refus`, il ne s'est pas rendu et se
    *  bat (`noyau/chasse.ts`). Le mandat clos, l'objectif échoue. MyEdO/game#7467 */
   mandat?: { cible: IdDeHerosPlace; lieu: IdDeLieu; piste?: true; refus?: true };
+  /** Où il mène : le lieu de la carte, et le personnage de sa scène à y voir (`qui`, `SceneEntity.id`). MyEdO/game#7827 */
+  vers?: { lieu: { id: IdDeLieu }; qui?: string };
   /** L'intrigue que mène l'objectif, et le Flow de l'intrigant démasqué ; seul écrivain, `noyau/intrigueFlow.ts`.
    *  Démasquée, l'objectif échoue. HEPG 51 ; MyEdO/game#7489 */
   intrigue?: EtatDIntrigue & { demasque?: Flow };

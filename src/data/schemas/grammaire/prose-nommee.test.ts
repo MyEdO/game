@@ -6,6 +6,8 @@ import { declarationProseNommee, proseNommee, sourceHeritee } from './prose';
 import { projetSchema } from '../defs-scenes/projet';
 import { indiceStadeSchema, documentNarratifSchema } from '../defs-scenes/narratif';
 import { ambitionSchema, designerHerosSchema, etapeDAmbitionSchema, ouvertureSchema, sousTitreOuvertureSchema, sousTitreClotureSchema } from './campagne';
+import { origineSchema } from '../defs-scenes/origine';
+import { sousTitreDOrigineSchema, varianteDOrigineSchema } from './origine';
 import { massBattleSpecSchema, setObjectiveSchema, grantFavorSchema, journalSchema, sceneFlowSchema } from '../defs-scenes/effets';
 import { dialogueNodeSchema, messageIntroductionSchema } from '../defs-scenes/scene';
 import { mapPlaceSchema } from '../defs-scenes/worldmap';
@@ -37,6 +39,9 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'narratif.clotures[].sousTitre.texte': { schema: sousTitreClotureSchema, nu: { texte: 'Texte.' } },
   'narratif.ambitions[].desc': { schema: ambitionSchema, nu: { id: 'ambition', titre: 'Titre.', sorte: { id: 'ambition-longue' }, etapes: [], desc: 'Texte.' } },
   'narratif.ambitions[].etapes[].desc': { schema: etapeDAmbitionSchema, nu: { id: 'etape', quand: { kind: 'always' }, desc: 'Texte.' } },
+  'narratif.origines[].desc': { schema: origineSchema, nu: { id: 'origine', titre: 'Titre.', desc: 'Texte.' } },
+  'narratif.origines[].sousTitre.texte': { schema: sousTitreDOrigineSchema, nu: { texte: 'Texte.' } },
+  'narratif.origines[].selonLePersonnage[].texte': { schema: varianteDOrigineSchema, nu: { when: { kind: 'always' }, texte: 'Texte.' } },
   'setObjective.desc': { schema: setObjectiveSchema, nu: { type: 'setObjective', id: 'objectif', titre: 'Texte.', desc: 'Texte.' } },
   'grantFavor.desc': { schema: grantFavorSchema, nu: { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', desc: 'Texte.' } },
   'journal.desc': { schema: journalSchema, nu: { type: 'journal', desc: 'Texte.' } },
@@ -151,7 +156,7 @@ describe('prose nommée — déclaration et provenance locales', () => {
     });
     expect(trouves).toEqual(['Journal maison.', 'Narration maison.']);
   });
-  it.each(['scenes[].startMessage.texte', 'acces.refus.texte', 'narratif.ouverture.sousTitre.texte', 'narratif.clotures[].sousTitre.texte'] as const)('%s refuse l’ancienne chaîne', chemin => {
+  it.each(['scenes[].startMessage.texte', 'acces.refus.texte', 'narratif.ouverture.sousTitre.texte', 'narratif.clotures[].sousTitre.texte', 'narratif.origines[].sousTitre.texte'] as const)('%s refuse l’ancienne chaîne', chemin => {
     expect(SITES[chemin].schema.safeParse('Texte.').success).toBe(false);
     expect(SITES[chemin].schema.safeParse({ texte: '   ' }).success).toBe(false);
   });

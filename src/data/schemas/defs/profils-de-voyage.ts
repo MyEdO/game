@@ -59,6 +59,8 @@ const doc = document(
     journeesResumees: z.literal(true).optional(),
     /** La couche qui tient lieu de ciel et de relief au paysage du voyage (`paysageDuVoyage`, `src/hote/ecran.ts`). */
     relief: idDeCoucheSchema.optional(),
+    /** La couche d'une nuit au campement dans ce pays (`paysageDeLaHalte`, `src/hote/ecran.ts`) ; absente, `halte-feu`. */
+    halte: idDeCoucheSchema.optional(),
     /** EDOC 08 l.131 ; LSS 36 l.7 */
     activites: refs('activity', { min: 1 }).optional(),
     /** Les passifs de chaque voyageur du départ à l'arrivée, et de qui se tient à un lieu à explorer (`passifsDuVoyage`).
@@ -86,6 +88,7 @@ const doc = document(
     decalageDeLatitude: { label: 'Décalage de latitude', hint: 'Le jet de météo d’Étape admet le décalage de météo de la région' },
     journeesResumees: { label: 'Journées résumées', hint: 'L’Étape résume ses journées : aucun Test de camp la nuit, un seul Test de Faim à la fin de l’Étape pour qui la finit à jeun, un fourrage qui nourrit pour toute l’Étape' },
     relief: { label: 'Relief du paysage', hint: 'La couche qui remplace le ciel et le relief à l’écran du voyage ; absente, le paysage du plein air' },
+    halte: { label: 'Campement du soir', hint: 'Le dessin d’une nuit au campement dans ce pays ; absent, le feu au bord d’une forêt de sapins' },
     activites: { label: 'Activités de voyage', hint: 'Les Activités qu’on peut tenir à l’Étape ; absentes : toute Activité de voyage' },
     passive: { label: 'Effets passifs', hint: 'Ce que subit chaque voyageur du départ à l’arrivée, et à un lieu à explorer' },
     cadence: { label: 'Dé de rencontre de l’Étape', hint: 'Le dé qui décide si l’Étape tire une rencontre, à la place du dé de rencontre du jour ; absent, chaque Étape en tire une' },

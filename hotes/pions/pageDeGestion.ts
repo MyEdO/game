@@ -63,7 +63,7 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'gestion'; zones: ZonesDeLEcran; depart: DepartDeLaCompagnie }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: PagesDuLieu['sortie']; avis?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; tenir?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
+  | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auCarnet?: () => void; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; tenir?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
   | ({ type: 'onglets'; pages: readonly { id: string; libelle: string; icone: string; ouvert: boolean }[]; campement: Omit<TenueDuCampement, 'deployee'> } & ({ bande: Entite[] } | { zones: ZonesDuPanneau }))
 );
 
@@ -130,7 +130,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (ev.key !== 'Escape') return;
     if (combatOuvert()) return fermerLeCombat();
     if (!pause.hidden) return poserLaPause(false);
-    if (!(ev.target as Element).closest('input, textarea, select')) vue.querySelector<HTMLElement>('[data-a="fermer-panneau"], [data-piece="fermer"]')?.click();
+    if (!(ev.target as Element).closest('input, textarea, select')) {
+      [...racine.querySelectorAll<HTMLElement>('[data-a="fermer-panneau"], [data-piece="fermer"], [data-geste="scene"]')].find((b) => b.getClientRects().length)?.click();
+    }
   });
 
   // Le commerce montré : ce que la page en tient (`TenueAuCommerce`, le rayon ou le porteur ouvert à l'échoppe compris), l'étal
@@ -194,6 +196,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       else {
         carnet.ouvert = auCarnet.dataset.a === 'carnet';
         if (auCarnet.dataset.id) carnet.pressee = auCarnet.dataset.id;
+        if (!carnet.ouvert && escale.auCarnet) return escale.auCarnet();
       }
       return afficher(escale);
     }
@@ -325,6 +328,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     }
     montree = v;
     if (v.type !== 'panneau' || !v.zones['carnet.titre'].length) carnet.ouvert = false;
+    else if (v.auCarnet) carnet.ouvert = true;
     if (v.type !== 'panneau' || (v.disposition ?? 'ecranDuLieu') !== 'ecranDuLieu') volet = 'surPlace';
     const annonces = tableau && v.type === 'panneau' ? annoncesDe(v.zones, tableau.service) : undefined;
     if (!annonces) tableau = undefined;

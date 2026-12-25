@@ -82,7 +82,7 @@ import {
   type ForcedPaceAnimal, type ForcedPaceAnimalOutcome,
 } from '../engine/vehicle';
 import { bonus } from '../engine/characteristics';
-import { entamerLesVivresAssures, joursDeVivres } from '../engine/provisions';
+import { entamerLesVivresAssures, joursALaTable } from '../engine/provisions';
 import { nourrisAuSite } from './milieuxDeLaCarte';
 import { mountIncidentEffects } from '../engine/travelTables';
 import {
@@ -490,7 +490,7 @@ export interface DevisDeTrajet {
   plan: TravelPlanCalc | null;
   /** Héros qui voyagent (vivants, dans la rencontre). */
   voyageurs: number;
-  /** Les jours que tient le voyageur le moins pourvu en vivres (`joursDeVivres`) ; `null` : la route a ses auberges, les
+  /** Les jours que les vivres des voyageurs les tiennent à leur table (`joursALaTable`) ; `null` : la route a ses auberges, les
    *  vivres sont assurés (`joursANourrir`), un Talent nourrit les siens sur toute la route (`nourrisAuSite`), ou
    *  personne n'a faim. LDB 18 l.338 ; LDB 51 l.195 ; Lustria 88 l.68 ; LDB 10 l.864, l.915 */
   vivres: number | null;
@@ -568,7 +568,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const aNourrir = joursANourrir({ worldMap: map, catalogue: cat }, passagers, [{ route, jours, etapes }]);
   const sansVivres = route.inns || aNourrir === 0 ? [] : passagers;
   const nourris = nourrisAuSite(map, [{ route: route.id }], sansVivres, { marcheForcee: mode === 'pied' && hours > base, partout: true }, cat);
-  const vivres = Math.min(...sansVivres.filter((h) => !nourris.has(h.id)).map((h) => joursDeVivres(h, cat) + jours - aNourrir));
+  const vivres = joursALaTable(sansVivres.filter((h) => !nourris.has(h.id)), cat) + jours - aNourrir;
   const peages = aSec && (contourne || !dus.postes) ? Math.min(dus.octrois, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisation)))) : dus.postes + dus.octrois;
   return {
     hours, allure, kmh, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, vivres: Number.isFinite(vivres) ? vivres : null, ...(etapes === undefined ? {} : { etapes }),

@@ -120,10 +120,10 @@ export function sitesDeLaScene(scene: unknown, chemin: Chemin = []): SitesDuPaqu
   });
   liste(sc.dialogues).forEach((d, i) => {
     const id = idDe(objet(d));
+    const ou = { lieu: `${nom} › dialogue ${id}`, porteur: { liste: 'dialogues' as const, id } };
+    liste(objet(d).reprises).forEach((r, j) => pousseCondition(out, objet(r).when, [...chemin, 'dialogues', i, 'reprises', j, 'when'], ou));
     liste(objet(d).nodes).forEach((n, j) =>
-      liste(objet(n).choices).forEach((c, k) =>
-        pousseCondition(out, objet(c).when, [...chemin, 'dialogues', i, 'nodes', j, 'choices', k, 'when'], { lieu: `${nom} › dialogue ${id}`, porteur: { liste: 'dialogues', id } }),
-      ),
+      liste(objet(n).choices).forEach((c, k) => pousseCondition(out, objet(c).when, [...chemin, 'dialogues', i, 'nodes', j, 'choices', k, 'when'], ou)),
     );
   });
   for (const r of racinesDeFlow(scene))
@@ -166,13 +166,28 @@ export function sitesDeLaCarte(worldMap: unknown, chemin: Chemin = []): SitesDuP
   return out;
 }
 
-/** Les sites du narratif (le `when` de chaque fin de campagne, le `quand` de chaque étape d'Ambition), chemins préfixés de `chemin`. */
+/** Les sites d'un accès réservé `acces` (`champsDAcces`) : son `when`, et celui de chaque cas de son `refus`. */
+function sitesDeLAcces(acces: Objet, chemin: Chemin, ou: Ou, out: Sortie): void {
+  pousseCondition(out, acces.when, [...chemin, 'when'], ou);
+  liste(objet(acces.refus).cas).forEach((c, i) => pousseCondition(out, objet(c).when, [...chemin, 'refus', 'cas', i, 'when'], ou));
+}
+
+/** Les sites du narratif (le `when` de chaque fin de campagne, le `quand` de chaque étape d'Ambition, l'accès, les variantes et
+ *  le flux de chaque origine), chemins préfixés de `chemin`. */
 export function sitesDuNarratifDuPaquet(narratif: unknown, chemin: Chemin = []): SitesDuPaquet {
   const out = vide();
   liste(objet(narratif).clotures).forEach((c, i) =>
     pousseCondition(out, objet(c).when, [...chemin, 'clotures', i, 'when'], { lieu: `narratif › fin « ${idDe(objet(c))} »`, porteur: { liste: 'clotures', id: idDe(objet(c)) } }));
   liste(objet(narratif).ambitions).forEach((a, i) => liste(objet(a).etapes).forEach((e, j) =>
     pousseCondition(out, objet(e).quand, [...chemin, 'ambitions', i, 'etapes', j, 'quand'], { lieu: `narratif › Ambition « ${idDe(objet(a))} »`, porteur: { liste: 'ambitions', id: idDe(objet(a)) } })));
+  liste(objet(narratif).origines).forEach((x, i) => {
+    const o = objet(x);
+    const ici = [...chemin, 'origines', i];
+    const ou = { lieu: `narratif › origine « ${idDe(o)} »`, porteur: { liste: 'origines', id: idDe(o) } };
+    sitesDeLAcces(o, ici, ou, out);
+    liste(o.selonLePersonnage).forEach((v, j) => pousseCondition(out, objet(v).when, [...ici, 'selonLePersonnage', j, 'when'], ou));
+    if (isFlowNode(o.flow)) sitesDeFlow(o.flow, [...ici, 'flow'], ou, out);
+  });
   return out;
 }
 

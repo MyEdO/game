@@ -616,7 +616,7 @@ export function auNouveauMonde(carte: Pick<WorldMap, 'regions'> | null | undefin
 
 /** Le profil de voyage où se tient `ou` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
  *  sans (`profils-de-voyage.json`, qui en garantit exactement un). EDOC 08 l.25 ; MyEdO/game#6498 */
-function profilDeVoyageOu(carte: WorldMap | null | undefined, ou: OuSurLaCarte, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
+export function profilDeVoyageOu(carte: WorldMap | null | undefined, ou: OuSurLaCarte, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
   const id = lignee(carte, regionDe(carte, ou)).find((r) => r.profilDeVoyage !== undefined)?.profilDeVoyage?.id;
   return id === undefined
     ? garanti(collectionDuCatalogue('profilsDeVoyage', cat).find((p) => p.parDefaut), 'parDefaut', 'profil de voyage par défaut')

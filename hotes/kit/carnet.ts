@@ -41,6 +41,7 @@ const MOTS = {
   precedentes: 'Lectures précédentes',
   annonces: 'Annonces',
   objectifs: 'Objectifs',
+  finis: 'Terminés',
   ambitions: 'Ambitions',
   rumeurs: 'Rumeurs',
   contrat: 'Contrat',
@@ -207,17 +208,20 @@ export function carnet(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { presse
   const affaires = entrees.filter((a) => a.id.startsWith('affaire/'));
   const annonces = entrees.every((a) => a.id.startsWith('offre/'));
   const epingles = affaires.flatMap(indicesDe).filter((i) => boutonDe(i, 'epingle')?.presse).length;
-  const engagements = (prefixe: string, icone: string) => entrees.filter((a) => a.id.startsWith(prefixe))
+  const engagements = (prefixe: string, icone: string, parmi = entrees) => parmi.filter((a) => a.id.startsWith(prefixe))
     .map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone(accomplie(a) ? 'interface/fait' : icone), armee: a === ouverte, gauche: true }));
+  const issue = (ton: Entite['ton']) => entrees.filter((a) => pucesDe(a).some((p) => p.id === 'etat' && p.ton === ton));
+  const [reussis, manques] = [issue('reussite'), issue('echec')];
   const rail = [
     sousRubrique(MOTS.affaires, affaires.length ? [
       plaque(MOTS.epingles, '', { icone: d.icone('outil-de-carte/epingle'), prix: String(epingles) }),
       ...affaires.map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone('interface/oeil'), armee: a === ouverte, prix: String(indicesDe(a).length) })),
     ] : []),
-    sousRubrique(MOTS.objectifs, engagements('objectif/', 'fichier/document')),
+    sousRubrique(MOTS.objectifs, engagements('objectif/', 'fichier/document', entrees.filter((a) => !reussis.includes(a) && !manques.includes(a)))),
     sousRubrique(MOTS.ambitions, [...engagements('ambition/', 'interface/etoile'), ...engagements('choix/', 'interface/ajouter')]),
     sousRubrique(MOTS.rumeurs, engagements('rumeur/', 'journal/dialogue')),
     sousRubrique('', engagements('offre/', 'fichier/document')),
+    sousRubrique(MOTS.finis, [...engagements('objectif/', 'interface/fait', reussis), ...engagements('objectif/', 'interface/fermer', manques)]),
   ].join('');
   const documents = (z['carnet.documents'] ?? []).map((doc) => plaque(esc(doc.nom), designe('entite', doc.id), { icone: d.icone('fichier/lettre') })).join('');
   const lire = boutonDe(ouverte, 'lecture');

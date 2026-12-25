@@ -36,7 +36,7 @@ import { actionNommeeAuCatalogue, type Offre, type OffreDEtablissement, type Tem
 import type { NomDeDonnee } from '../i18n/playerText';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PorteurDuFlow, Suite } from './pendings';
-import { EMPTY_FLOW, reecrireFlow, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
+import { EMPTY_FLOW, flowEffects, reecrireFlow, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
 import { aPorteeDe, cheminsDuGroupe, corpsSolideEn, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
@@ -113,6 +113,17 @@ const offresDe = (s: JeuDExploration, scene: Scene, ent: SceneEntity): OffreAPri
 
 const estLoffreDeCommerce = (offre: ActionOfferte | undefined): boolean =>
   offre?.origine === 'capacite' && estCapacite(offre.id) && CAPACITES[offre.id].pendantLesAchatsDInterlude === true;
+
+/** La conversation de `ent` ouvre-t-elle son commerce (Effet `openMerchant`) ? MyEdO/game#7827 */
+const vendEnParlant = (scene: Scene, ent: SceneEntity): boolean =>
+  !!(ent.dialogueId && dialoguesDeLaScene(scene).get(ent.dialogueId.id))?.nodes.some((n) =>
+    n.choices.some((c) => c.flow && flowEffects(c.flow).some((e) => e.type === 'openMerchant' && e.entityId.id === ent.id)));
+
+/** Les offres de `ent` que son clic sert : son commerce y manque quand sa conversation l'ouvre. */
+const offresServies = (s: JeuDExploration, scene: Scene, ent: SceneEntity): OffreAPrix[] => {
+  const parlant = vendEnParlant(scene, ent);
+  return offresDe(s, scene, ent).filter((o) => !(parlant && estLoffreDeCommerce(o)));
+};
 
 /** Le nom de l'offre `id` visée parmi les offres `offres` de son porteur, sinon celui du catalogue des actions ; `null` :
  *  rien ne la nomme. */
@@ -283,6 +294,16 @@ function decouverteDesOffres(s: JeuDExploration) {
   });
 }
 
+/** Ce que le groupe connaît de sa scène et qui lui offre un geste (`estUtilisable`), à portée ou non, hors embuscade :
+ *  chaque porteur à sa case, son genre et son nom à l'écran. Le clic du champ y mène (`cliquerLaCase`). PUR. MyEdO/game#7827 */
+export function porteursEnVue(s: JeuDExploration): { id: string; genre: SceneEntity['kind']; nom: string | undefined; pos: Pt }[] {
+  const { scene } = s;
+  if (!scene || s.battle) return [];
+  const cat = catalogueDu(s);
+  return scene.entities.filter((ent) => !enEmbuscade(ent) && entiteConnue(s, ent) && estUtilisable(scene, ent, s, cat))
+    .map((ent) => ({ id: ent.id, genre: ent.kind, nom: nomDEntite(ent, presetDuNarratif(s.campaignNarratif), cat), pos: { ...ent.pos, z: ent.z ?? 0 } }));
+}
+
 /** Les offres d'exploration du champ et ce qui ferme leur jeu. */
 export function offresDExploration(s: JeuDExploration): OffresDExplorationParPorteur[] {
   return decouverteDesOffres(s).map(({ scene, ent, offres, nom }) => ({
@@ -351,7 +372,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   }
   if (ent && estUtilisable(sc, ent, s, cat)) {
     // Les offres OUVERTES à l'assise (`porteDOffre`) : UNE se joue, et le verbe dit son refus ; N se servent à la pastille.
-    const offres = offresDe(s, sc, ent).filter((o) => porteDOffre(sc, ent, o.origine, cat).ok);
+    const offres = offresServies(s, sc, ent).filter((o) => porteDOffre(sc, ent, o.origine, cat).ok);
     const seule = offres.length === 1 ? offres[0] : null;
     if (aPorteeDe(s.scene, s.partyPos, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
@@ -481,7 +502,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       // compte l'étage). Ici, aucune des affordances de proximité ne s'ouvre ; le déplacement-puis-fouille
       // est armé par l'UI (poserLInteraction).
       if (!horsPortee) {
-        const offres = offresDe(get(), scene, ent).filter((o) => o.origine !== 'assise');
+        const offres = offresServies(get(), scene, ent).filter((o) => o.origine !== 'assise');
         // UNE offre → on la joue ; N → rien ici : le PANNEAU borné de la pastille les sert (« Que faire ? »),
         // et deviner à la place du joueur serait le choisir pour lui ; zéro → la chaîne d'assise, puis rien.
         if (offres.length === 1) { get().jouerAction(entityId, offres[0].id); return; }

@@ -922,6 +922,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
       ambitions: [],
+      origines: [],
       clotures: [],
     };
     expect(fautes(projet({ narratif }))).toEqual([
@@ -938,6 +939,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
       ambitions: [],
+      origines: [],
       clotures: [],
     };
     expect(fautes(projet({ narratif }))).toEqual([
@@ -946,7 +948,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
   });
 
   it('(b ter) un preset sans base ni profil → rouge nommé (contrat de `presetPnjSchema`)', () => {
-    const narratif = { affaires: [], indices: [], presetsPnj: [{ id: 'le-borgne' }], objets: [], documents: [], etats: [], ambitions: [], clotures: [] };
+    const narratif = { affaires: [], indices: [], presetsPnj: [{ id: 'le-borgne' }], objets: [], documents: [], etats: [], ambitions: [], origines: [], clotures: [] };
     expect(fautes(projet({ narratif }))).toEqual([
       'Bloc narratif › PNJ « le-borgne » :: ni base ni profil (au moins l\'un des deux est requis).',
     ]);
@@ -969,6 +971,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
       ambitions: [],
+      origines: [],
       clotures: [],
     };
     expect(parserSousCatalogue(projetSchema, projet({ scenes, narratif }), catalogueDuProcessus()).success).toBe(true);

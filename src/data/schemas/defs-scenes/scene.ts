@@ -92,6 +92,7 @@ import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID } 
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { proseNommee } from '../grammaire/prose';
+import { NOEUDS_DU_DIALOGUE, repriseDeDialogueSchema } from '../grammaire/repriseDeDialogue';
 import { exigerLesProvenances } from '../grammaire/document';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { porteurDuProfil } from '../../../engine/trappingChoices';
@@ -110,8 +111,6 @@ import { PARTS_RELIEF } from '../materials.types';
  *  VISIBLE au checker (type contextuel d'un littéral) sans rien refuser à `string` (#1789). */
 export type Terrain = string & {};
 
-/** Les nœuds du dialogue, que désignent `start` et `choices[].next`. */
-const NOEUDS = { collection: 'nodes', catalogue: 'nœuds du dialogue' } as const satisfies PorteeLocale;
 /** Les pièces que désignent les étages et façades des bâtiments de la scène. */
 export const PIECES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones intérieures de la scène', retient: [{ champ: 'presentation', vaut: 'interior' }] } as const satisfies PorteeLocale;
 /** Les montures de la rencontre, ses membres qui portent `mount`, que désigne la monture chevauchée d'un membre. #3606 */
@@ -649,13 +648,16 @@ export const dialogueChoiceSchema = nommerChamps(z.strictObject({
    *  désactivé si on ne peut pas payer ; à la sélection, le montant est débité AVANT le flow. */
   prix: prixSchema.optional(),
   aliment: z.literal(true).optional(),
+  /** Ce que le personnage sait d'avance de la réponse, en une ligne : ce qu'elle engage, ce que coûte un échec.
+   *  MyEdO/game#7827 */
+  note: z.string().min(1, 'note vide.').optional(),
   /** LOGIQUE exécutée à la sélection : séquence d'effets + branches `si`/`test` (exécutée par `runFlow`). */
   flow: sceneFlowSchema.optional(),
-  next: ref(NOEUDS).optional(),
+  next: ref(NOEUDS_DU_DIALOGUE).optional(),
 }).refine((choix) => !choix.aliment || choix.prix !== undefined, {
   path: ['prix'],
   message: 'prix requis pour un choix tarifé comme aliment.',
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, icon: { label: "icône" , texte: { regime: "technique"} }, when: { label: "condition" }, prix: { label: "prix" }, aliment: { label: "Aliment vendu" }, flow: { label: "enchaînement", transparent: true }, next: { label: "nœud suivant" , texte: { regime: "technique"} } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, icon: { label: "icône" , texte: { regime: "technique"} }, when: { label: "condition" }, prix: { label: "prix" }, aliment: { label: "Aliment vendu" }, note: { label: "ce qu’elle engage", texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, next: { label: "nœud suivant" , texte: { regime: "technique"} } });
 /** `DialogueNode` — `speakerId` = personnage de la scène dont le portrait/nom porte CE nœud. Réplique :
  *  `descRef` (verbatim) ⊕ `adapteDe` (`grammaire/prose.ts`). */
 export const dialogueNodeSchema = proseNommee(nommerChamps(z.strictObject({
@@ -666,13 +668,14 @@ export const dialogueNodeSchema = proseNommee(nommerChamps(z.strictObject({
   speakerId: ref(PERSONNAGES_DE_LA_SCENE).optional(),
   choices: listeCle(dialogueChoiceSchema, 'id'),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, speakerId: { label: "locuteur" , texte: { regime: "technique"} }, choices: { label: "réponses" } }), 'dialogues[].nodes[].desc');
-/** `Dialogue` — arbre de nœuds, `start` le nœud d'entrée. */
+/** `Dialogue` — arbre de nœuds, `start` le nœud d'entrée, que la première reprise vraie (`reprises`) remplace. */
 export const dialogueSchema = nommerChamps(ouvrirPortees(z.strictObject({
   id: z.string(),
-  start: ref(NOEUDS),
+  start: ref(NOEUDS_DU_DIALOGUE),
+  reprises: listeSansCle(z.array(repriseDeDialogueSchema).min(1)).optional(),
   nodes: listeCle(dialogueNodeSchema, 'id'),
   couvre: couvreSchema.optional(),
-}), [NOEUDS]), { id: { label: "identifiant" , texte: { regime: "technique"} }, start: { label: "nœud de départ" , texte: { regime: "technique"} }, nodes: { label: "nœuds" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
+}), [NOEUDS_DU_DIALOGUE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, start: { label: "nœud de départ" , texte: { regime: "technique"} }, reprises: { label: 'reprises', hint: 'La première dont la condition est vraie remplace le nœud de départ' }, nodes: { label: "nœuds" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
 
 // ── Déclencheur ─────────────────────────────────────────────────────────────────────────────────
 

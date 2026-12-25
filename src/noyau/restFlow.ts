@@ -945,9 +945,9 @@ export function lodgingOptions(p: Pick<PendingRest, 'places' | 'couchages'>): Co
 export const pitancesDuLieu = (p: Pick<PendingRest, 'places' | 'couchages'>): Extract<RestFood, 'repas' | 'maison'>[] => [...(couchageDuRepos(p, 'repas') ? ['repas' as const] : []), ...(p.places.maison ? ['maison' as const] : [])];
 
 /** Pitances proposées à un héros (orthogonales au couchage : manger à l'auberge et dormir dehors est permis).
- *  « ration » seulement si le héros en a une. */
-export function foodOptions(p: Pick<PendingRest, 'places' | 'couchages'>, hero: Combatant): RestFood[] {
-  return [...pitancesDuLieu(p), ...((hero.items ?? []).some(isRation) ? ['ration' as const] : []), 'rien'];
+ *  « ration » seulement si le sac de l'un de ceux de sa table (`table`, lui compris) en a une. LDB 18 l.338 */
+export function foodOptions(p: Pick<PendingRest, 'places' | 'couchages'>, table: readonly Combatant[]): RestFood[] {
+  return [...pitancesDuLieu(p), ...(table.some((h) => (h.items ?? []).some(isRation)) ? ['ration' as const] : []), 'rien'];
 }
 
 /** Pitances du choix « pour toute la troupe » : celles du lieu, sans la ration, qui dépend du sac de chacun. */
@@ -1063,7 +1063,7 @@ function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 
   const toits: ((h: Combatant) => RestLodging)[] = [
     ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
   ];
-  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(nuit, h)));
+  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(nuit, vivants)));
   const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));

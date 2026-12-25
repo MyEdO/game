@@ -1550,6 +1550,17 @@
     "hint": "Un héros 5e monte de niveau et change de carrière à l’intermède, en y consacrant une Activité, jamais ailleurs. Désactiver rend ces achats libres à tout moment, sans Activité."
   },
   {
+    "id": "avancement-reconnu-en-jeu",
+    "type": "reglesOptionnelles",
+    "label": "Niveaux de Carrière reconnus en jeu (maison)",
+    "ref": "CRB 018 l.21-27 / CRB 048 l.45",
+    "maison": "CRB 048 l.45 fait payer le Niveau d’une Activité passée à fréquenter les bonnes personnes et à impressionner ses supérieurs ; ces moments se jouent. Arbitrage utilisateur du 25 décembre 2026 (MyEdO/game#7827) : « D ailleurs l evolution de ta carrière doit pour moi se débloquer en avançant. Car un niveau de carrière correspond a ce que tu fais  réellement en jeu ».",
+    "group": "Avancement",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un héros monte de niveau ou change de carrière quand quelqu’un, en jeu, reconnaît ce qu’il a fait. Il le prend alors sur sa fiche, à tout moment, contre les cases et les PX d’usage, sans Activité. Désactivée, l’avancement suit l’intermède."
+  },
+  {
     "id": "interlude-assister-coute-un-creneau",
     "type": "reglesOptionnelles",
     "label": "Assister une Entreprise coûte un créneau (maison)",

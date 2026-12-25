@@ -204,7 +204,7 @@ export interface EtatDialogue {
 
 /** Avancée d'un dialogue une fois un Test suspendu résolu : transition vers un nœud (dialogue ET
  *  session CONSERVÉS — on avance DANS la conversation, on n'en ouvre pas une autre), ou clôture. */
-export type DialogueTransition = EtatDialogue | 'close';
+export type DialogueTransition = EtatDialogue | { close: number };
 
 /** Le héros qui porte un Flow (`runFlow`) ; la rangée de table qui l'a tiré (`source`, id stable), sous laquelle les ops du
  *  monde de ses branches s'écrivent (`jouerLesOpsDuMonde`) ; l'Activité d'interlude qu'il pratique (`activite`), que ses

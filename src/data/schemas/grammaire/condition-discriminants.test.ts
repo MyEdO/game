@@ -87,4 +87,10 @@ describe('les discriminants de Condition et leur régime', () => {
     }
     expect(conditionSchema.safeParse({ kind: 'condition-inconnue' }).success).toBe(false);
   });
+
+  it('une Condition de drapeaux n’admet que des noms séparés par des virgules, « ! » devant un absent : `&&` et `||`, que rien ne lit, se refusent', () => {
+    const admise = (expr: string) => conditionSchema.safeParse({ kind: 'flag', expr }).success;
+    expect(['vu', '!vu', 'vu, !pris', ' vu ,pris '].map(admise)).toEqual([true, true, true, true]);
+    expect(['', 'vu && pris', 'vu || pris', '(vu)', 'vu pris', '!!vu', 'vu,'].map(admise)).toEqual(Array(7).fill(false));
+  });
 });

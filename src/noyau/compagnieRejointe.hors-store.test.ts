@@ -69,6 +69,21 @@ describe('la compagnie rejointe à l’écran du lieu', () => {
     }
   });
 
+  it('une compagnie qui n’a d’autre but que de défendre son lieu n’offre pas de la rejoindre ; elle garde sa place dès qu’un autre but l’emmène (MyEdO/game#7827)', () => {
+    const jeu = (buts: object) => {
+      const base = jeuAccompagne();
+      return { ...base, profilsDeCompagnie: { explorateurs: { ...base.profilsDeCompagnie.explorateurs, ordres: { buts, portee: 10 } } } } as typeof base;
+    };
+    for (const [buts, offre] of [[{ defendre: 1 }, false], [{ defendre: 1, explorer: 1 }, true]] as const) {
+      const { o, c } = auComptoir(['r1'], jeu(buts));
+      try {
+        expect(auLieu(o)).toEqual(offre ? [[c, 'rejoindre', null]] : []);
+      } finally {
+        o.partie.fermer();
+      }
+    }
+  });
+
   it('un groupe sans héros, ou un jeu sans réserve, ne rejoint personne', () => {
     for (const { o } of [auComptoir([]), auComptoir(['r1'], jeuDeLExpedition())]) {
       try {

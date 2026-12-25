@@ -12,6 +12,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { memoParVersion } from '../data/versionDataset';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { activityById, cibleAtteinte, seTenteAuSite, travelActivitySpec, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bourseBrass } from '../engine/bourse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
@@ -500,7 +501,7 @@ export function siteDuLieuEnVue(s: Jeu): (GesteFermable & { nom: string }) | nul
   const site = siteIci(s);
   if (!site) return null;
   return {
-    nom: t('site.entrer', { lieu: site.rangee ? rangeeParId(site.rangee)?.label ?? site.lieu.label : site.lieu.label }),
+    nom: t('site.entrer', { lieu: site.lieu.label }),
     geste: { verbe: 'entrerAuSite', args: [] },
     refus: refusDeChangerDeSite(s) ?? refusDEntrerAuSite(site.rangee),
   };
@@ -613,14 +614,15 @@ export function creerActionsDesSites(get: Get, set: Set) {
 /** Une fouille de la rangée en vue : son Activité, ses jours, sa répétition, sa piste, si elle est close, son geste par
  *  héros du groupe avec son refus, et le combat des membres debout du groupe (`engages`) contre ses adversaires (`refusDAffronterLaGarde`), `null` quand
  *  elle n'en oppose aucun ici. */
-interface FouilleEnVue {
+export interface FouilleEnVue {
   activite: string;
   nom: string;
   jours: number;
   repetable: boolean;
   surPiste: boolean;
   close: boolean;
-  gestes: (GesteFermable & { heros: string })[];
+  /** `test` : la Compétence du Test et sa cible pour ce héros ; `null` sans jet. */
+  gestes: (GesteFermable & { heros: string; test: { libelle: string; cible: number } | null })[];
   combat: (GesteFermable & { engages: number; adversaires: { creature: string; nom: string; nombre: number }[] }) | null;
 }
 
@@ -635,11 +637,16 @@ export interface SiteEnVue {
   victoire?: FlowDeScene;
 }
 
+function testDuFouilleur(h: Combatant, def: ActivityDef, cat: Catalogue): { libelle: string; cible: number } | null {
+  const spec = travelActivitySpec(h, def, {}, cat);
+  return spec && spec.target !== null && !spec.refus ? { libelle: libelleDuTeste(spec.test, cat), cible: spec.target } : null;
+}
+
 function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, rangee?: RangeeDeSite): FouilleEnVue {
   return {
     activite: def.id, nom: def.label, jours: def.jours ?? 0, repetable: !!rangee?.repetable, surPiste: !!rangee?.surPiste,
     close: !!s.site?.closes.includes(def.id),
-    gestes: s.party.map((h) => ({ heros: h.id, geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeFouillerLeSite(s, h.id, def.id) })),
+    gestes: s.party.map((h) => ({ heros: h.id, test: testDuFouilleur(h, def, catalogueDu(s)), geste: { verbe: 'fouillerLeSite', args: [h.id, def.id] }, refus: refusDeFouillerLeSite(s, h.id, def.id) })),
     combat: def.adversaires && placeDeLaGarde(sceneDuLieu(s)) ? {
       engages: engagesDuGroupe(s).length,
       adversaires: def.adversaires.map(({ id, nombre }) => ({ creature: id, nom: refLabel('creatures', { id }, undefined, catalogueDu(s)), nombre })),

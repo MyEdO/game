@@ -21,6 +21,7 @@ import {
 } from '../noyau/index';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { ContenuDUnJeu } from './contenu';
+import type { DebutDePartie } from './debutDePartie';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe } from './partie';
 import { PROJECTION_SANS_BORNE, projeter, type Projection } from './projection';
 import { choisirSansJoueur } from './rencontre';
@@ -30,6 +31,8 @@ import { jouerLeTourDeCampagne, type RencontreJouee, type TourJoue } from './tou
 export interface PartieDeCampagne {
   /** Le jeu ouvert de ses parties, celui des parties dérivées de leurs rencontres (`ouvrirLaRencontre`). */
   contenu: JeuOuvert<Livre>;
+  /** Ce que la page dit du jeu avant tout héros, et ses héros prêts ; `null` : le groupe se compose à sa table. */
+  debut: DebutDePartie | null;
   /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), sur la carte
    *  du paquet, ses scènes et ses compagnies de départ, ouverte à l'écran de campagne au tour 1. */
   ouvrir(graine: number, coeur?: Coeur): PartieAuGroupe;
@@ -56,10 +59,11 @@ export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, con
   return ouvrirAuGroupe({ ...entrees, regles: { ...contenu.composition.regles, ...entrees.regles } }, contenu, persisterLeHeros, premierJeton, { campaignDoc, worldMap, screen: 'campaign' });
 }
 
-/** La partie du jeu `contenu` sur la carte de sa campagne `campagne`. */
-export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>): PartieDeCampagne {
+/** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, au début `debut`. */
+export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, debut: DebutDePartie | null = null): PartieDeCampagne {
   return {
     contenu,
+    debut,
     ouvrir: (graine, coeur) => ouvrirLaCampagne(campagne, contenu, entreesDuJeu(graine, {}, coeur), sansPersistance, 0),
     sauver: (o, date) => snapshotSave(o.partie.etat(), date),
     recharger: (save) => rouvrirLaSauvegarde(save, contenu, sansPersistance),

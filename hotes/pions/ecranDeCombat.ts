@@ -81,8 +81,11 @@ const sons = lecteurDeSons(gainDuSon);
 const dessines = new WeakMap<HTMLElement, SolDuCombat>();
 const sourcesDesFigurines = new WeakMap<HTMLElement, string>();
 
+/** Ce qu'un plateau posé montre, en combat (`Pas`) ou hors de lui (`ecranDeScene.ts`) : ses pions, leurs marques, son terrain et son actif. */
+export type PlateauDuPas = Pick<Pas, 'plateau' | 'marques' | 'terrain' | 'actif'>;
+
 /** Les pions d'un pas : chaque combattant posé, sauf la monture que son cavalier chevauche encore. */
-export const pionsDu = (p: Pas): CombattantProjete[] => p.plateau.filter((c) => c.pos && !p.plateau.some((r) => r.id === c.cavalier && !r.horsCombat));
+export const pionsDu = (p: Pick<Pas, 'plateau'>): CombattantProjete[] => p.plateau.filter((c) => c.pos && !p.plateau.some((r) => r.id === c.cavalier && !r.horsCombat));
 
 /** Un pion couché : sa figure tourne de `angle` degrés autour de son pied, vers l'arrière de son camp, puis recule de
  *  `recul` px et se lève de `levee` px (`.couche .corps`, `pions.css`). */
@@ -226,7 +229,7 @@ function poserAuPlan(sol: SolDuCombat, el: HTMLElement) {
  *  montre lui-même (`TerrainEnVue.parLeMonde`), sa corde tendue s'il est une ligne tenue (`poserLaCorde`), avec son nom en bulle, sa jauge de Blessures et sa marque
  *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus), estompé derrière les autres à un étage que
  *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; rend le sol posé. */
-export function poserLePas(conteneur: HTMLElement, pas: Pas): SolDuCombat {
+export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas): SolDuCombat {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain && !plateau?.reprendre?.(pas.terrain)) {
     plateau = poserLeSol(conteneur, pas.terrain, plateau);

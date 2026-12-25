@@ -1097,6 +1097,12 @@
             "id": "imperturbable"
           }
         ]
+      },
+      {
+        "pick": 3,
+        "table": {
+          "id": "talents-aleatoires"
+        }
       }
     ],
     "source": {

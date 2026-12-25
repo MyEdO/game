@@ -4,7 +4,15 @@ import { ambitionsDeLaPartie, documentDuNarratif } from './monde/resolveursDuNar
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { decidingSeat } from './netOwnership';
 import { coupleDIdentite } from './monde/identites';
-import { contexteDuPorteur, designeLePorteur, jouerLesClotures, poserLesEtapes, refuserUnSecondGeste, solderLesObjectifs } from './combatEffects';
+import {
+  contexteDuPorteur,
+  designeLePorteur,
+  jouerLesClotures,
+  poserLesEtapes,
+  quitterLesEtapes,
+  refuserUnSecondGeste,
+  solderLesObjectifs,
+} from './combatEffects';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
@@ -208,10 +216,9 @@ export function creerActionsDeCampagne(get: Get, set: Set) {
       const ambition = garanti(ambitionsDeLaPartie(avant.campaignNarratif, catalogueDu(avant)).get(ambitionId), ambitionId, 'Ambition de la partie');
       const autreSorte = sorteId === undefined || sorteId === ambition.sorte.id ? {} : { sorte: sorteId };
       const { porteur, tenues, prochaine, recue } = garanti(emplacementDe(avant, ambitionId, heroId, quittee), ambitionId, 'emplacement de l’Ambition choisie');
-      const quittees = prochaine !== undefined ? [] : tenues.flatMap(({ enPile }) => enPile.map((e) => ({ id: e.id, porteur })));
+      if (prochaine === undefined) quitterLesEtapes(set, tenues.flatMap(({ enPile }) => enPile), porteur);
       set((s) => ({
         ...(recue ? { placesDAmbition: s.placesDAmbition.filter((x) => x !== recue) } : {}),
-        objectives: s.objectives.filter((o) => !quittees.some((q) => memeCleDObjectif(o, q))),
         ambitionsPrises: [
           ...s.ambitionsPrises.filter((p) => !(p.sorte && p.ambition === ambitionId && duPorteur(porteur)(p))),
           ...(prochaine === undefined && !autreSorte.sorte ? [] : [{ ambition: ambitionId, ...autreSorte, ...(porteur ? { porteur } : {}), ...(prochaine ? { chance: prochaine } : {}) }]),
