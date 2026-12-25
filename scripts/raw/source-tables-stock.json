@@ -19,14 +19,6 @@
     },
     {
       "famille": "banniere-suspecte",
-      "fichier": "Source/WH - V4 - Aux Armes/09 - LE COMBAT MONTE.md",
-      "ref": "la-monture-demigriffon#1 :: mont ure demigriffon||||||||||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "banniere-suspecte",
       "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
       "ref": "les-poursuites-complexes#1 :: |tableau de progression d'un personnage||",
       "occurrence": 1,
@@ -76,7 +68,7 @@
     {
       "famille": "banniere-suspecte",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "tableau-de-comparaison-des-tailles#1 :: |taille du personn age qui attaque|||",
+      "ref": "tableau-de-comparaison-des-tailles#1 :: |taille du personnage qui attaque|||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -109,14 +101,6 @@
       "famille": "banniere-suspecte",
       "fichier": "Source/WH - V4 - Le zoo imperial/13 - Sirene.md",
       "ref": "dangerosite#1 :: multiplicateur de dangerosité de créature||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "banniere-suspecte",
-      "fichier": "Source/WH - V4 - Le zoo imperial/14 - Expeditions prevues.md",
-      "ref": "comp-groupees-et-avancees#3 :: |||aug. comp.",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -454,14 +438,6 @@
       "famille": "banniere-suspecte",
       "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik/09 - CHAPITRE 7 - Chateau von Wittgenstein.md",
       "ref": "position-des-gardes#2 :: ||nombre de gardes|||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "banniere-suspecte",
-      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/07 - LE CARNAVAL.md",
-      "ref": "les-demi-finales#1 :: middenball de tickets des prix|",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1194,14 +1170,6 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - Aux Armes/09 - LE COMBAT MONTE.md",
-      "ref": "la-monture-demigriffon#1 :: mont ure demigriffon||||||||||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - Aux Armes/09 - LE COMBAT MONTE.md",
       "ref": "les-actions-de-la-monture#1 :: |avec trait nerveux|sans trait nerveux||",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -1250,7 +1218,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
-      "ref": "les-poursuites-complexes#1 :: environnement dans lequel la poursuite a lieu|distance nécessaire pour s'échapp er",
+      "ref": "les-poursuites-complexes#1 :: environnement dans lequel la poursuite a lieu|distance nécessaire pour s'échapper",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1266,7 +1234,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
-      "ref": "rompre-le-combat-en-poursuite-simple-et-en-poursuite-complexe#1 :: mét hode|poursuite|poursuite complexe",
+      "ref": "rompre-le-combat-en-poursuite-simple-et-en-poursuite-complexe#1 :: méthode|poursuite|poursuite complexe",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1298,7 +1266,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
-      "ref": "tableau-des-obstacles#1 :: obstacle|perçu|test po ur négocier|conséquences d'un échec sur le test|",
+      "ref": "tableau-des-obstacles#1 :: obstacle|perçu|test pour négocier|conséquences d'un échec sur le test|",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1306,7 +1274,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
-      "ref": "tableau-des-structures-courantes#1 :: structure|enc|limite d'encombrement|endurance|bless ures|pénalité de couvert",
+      "ref": "tableau-des-structures-courantes#1 :: structure|enc|limite d'encombrement|endurance|blessures|pénalité de couvert",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1322,7 +1290,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - Aux Armes/11 - ANNEXE I AVANTAGES DE GROUPE.md",
-      "ref": "remplir-les-reserves-d-avantages-des-le-depart#1 :: circ onstances|avantages ordés|",
+      "ref": "remplir-les-reserves-d-avantages-des-le-depart#1 :: circonstances|avantages accordés|",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1426,7 +1394,15 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/12 - Navires et construction navale.md",
-      "ref": "clinfoc#1 :: résultat du d10|vent arr ière|vent latéral|vent de face||",
+      "ref": "carrure-de-l-equipage#1 :: taille|espaces d'équipage occupés|enc|",
+      "occurrence": 1,
+      "lot": "#1384 B1",
+      "date": "2026-09-14"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/WH - V4 - La Mer de Griffe/12 - Navires et construction navale.md",
+      "ref": "clinfoc#1 :: résultat du d10|vent arrière|vent latéral|vent de face||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1435,22 +1411,6 @@
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/12 - Navires et construction navale.md",
       "ref": "contenance#1 :: degré d'encombrement supplémentaire|effet sur le vaisseau||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/12 - Navires et construction navale.md",
-      "ref": "equipage#1 :: taille|espaces d'équipage occ upés|enc|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/12 - Navires et construction navale.md",
-      "ref": "navires-et-construction-navale-regles-de-base-pour-fabriquer-un-bateau-et-equiper-un-vaisseau#1 :: nom du navire|coût|équipage|voiles|avirons|man|taille|e|b|contenanc e|traits et",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1474,7 +1434,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "autres-formes-de-propulsion#1 :: forme de propulsion|les tests de navigation à… font app el||",
+      "ref": "autres-formes-de-propulsion#1 :: forme de propulsion|les tests de navigation font appel à…||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1546,7 +1506,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "facteurs-attenuants-ou-aggravants#1 :: facteur|eff et|||",
+      "ref": "facteurs-attenuants-ou-aggravants#1 :: facteur|effet|||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1594,7 +1554,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "phares#1 :: |test de percep tion||",
+      "ref": "phares#1 :: |test de perception||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1602,7 +1562,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "salissures#1 :: niveau|description|eff ets|réparation|",
+      "ref": "salissures#1 :: niveau|description|effets|réparation|",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1610,7 +1570,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "tableau-de-comparaison-des-tailles#1 :: |taille du personn age qui attaque|||",
+      "ref": "tableau-de-comparaison-des-tailles#1 :: |taille du personnage qui attaque|||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1714,7 +1674,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: lieu|taill e|dirigeant|r|production|surpl us|demande|notes|||",
+      "ref": "generer-les-cargaisons-disponibles#1 :: lieu|taille|dirigeant|r|production|surplus|demande|notes|||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1738,7 +1698,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/16 - Bestiaire.md",
-      "ref": "archiseigneur-des-mers-vrisk-gratte-le-fer#1 :: nom du navire|équipage|roue à aubes m (é)|man|taille|e|b|cont enanc e|traits et améliorations",
+      "ref": "archiseigneur-des-mers-vrisk-gratte-le-fer#1 :: nom du navire|équipage|roue à aubes m (é)|man|taille|e|b|contenance|traits et améliorations",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1778,7 +1738,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/16 - Bestiaire.md",
-      "ref": "long-drong-silver-capitaine-des-pirates-tueurs-m-cc-ct-f-e-i-ag-dex-int-fm-soc-b-3-72-62-56-69-40-29-32-40-71-52-30#1 :: nom du navire équipage propulsion||à vapeur m (é)|man|taille|e|b|cont enanc e|traits et améliorations||",
+      "ref": "long-drong-silver-capitaine-des-pirates-tueurs-m-cc-ct-f-e-i-ag-dex-int-fm-soc-b-3-72-62-56-69-40-29-32-40-71-52-30#1 :: nom du navire équipage propulsion||à vapeur m (é)|man|taille|e|b|contenance|traits et améliorations||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -1851,14 +1811,6 @@
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - Le zoo imperial/13 - Sirene.md",
       "ref": "tableau-de-dangerosite-et-de-prix#1 :: créature|rareté|taille normale (encombrement) dangerosité||coût par|page|utilisations supposées",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - Le zoo imperial/14 - Expeditions prevues.md",
-      "ref": "comp-groupees-et-avancees#3 :: |||aug. comp.",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -2886,22 +2838,6 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/07 - LE CARNAVAL.md",
-      "ref": "les-demi-finales#1 :: middenball de tickets des prix|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/07 - LE CARNAVAL.md",
-      "ref": "les-demi-finales#1 :: tour|debout|assis",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/07 - LE CARNAVAL.md",
       "ref": "les-pnj-suivants-assistent-a-cet-evenement#14 :: jour|heure|spectacle",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -2959,14 +2895,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/10 - Fiches de PNJ.md",
       "ref": "le-kommission-convenor-gotthard-wallenstein#1 :: m cc ct f e i ag dex int fm soc b|||||||||||||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/10 - Fiches de PNJ.md",
-      "ref": "les-autres-pnj#3 :: la princesse||:",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -3614,7 +3542,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/06 - Ghyran - Domaine de la Vie.md",
-      "ref": "le-vent-de-jade#1 :: 1d10|marque",
+      "ref": "marques-arcaniques-de-ghyran#1 :: 1d10|marque",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -3622,7 +3550,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/08 - Ulgu - Domaine des Ombres.md",
-      "ref": "le-vent-gris#1 :: 1d10|marque",
+      "ref": "marques-arcaniques-d-ulgu#1 :: 1d10|marque",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -3662,7 +3590,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/11 - Ghur - Domaine de la Bete.md",
-      "ref": "le-vent-d-ambre#1 :: 1d10|marque",
+      "ref": "marques-arcaniques-de-ghur#1 :: 1d10|marque",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -4542,7 +4470,7 @@
     {
       "famille": "cle-de-ligne-ambigue",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md",
-      "ref": "wolfgang-kellerman-l-homme-avec-un-passe#1 :: 4",
+      "ref": "bruno-l-agent-double#1 :: 4",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -4558,7 +4486,7 @@
     {
       "famille": "cle-de-ligne-ambigue",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre/07 - Chapitre 7 - Dans les tenebres.md",
-      "ref": "rein-et-rein#1 :: 4",
+      "ref": "reinhold-et-reinhardt-coupe-jarrets-humain-bronze-3#1 :: 4",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -5528,7 +5456,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - Aux Armes/09 - LE COMBAT MONTE.md",
-      "ref": "la-monture-demigriffon#1 :: mont ure demigriffon||||||||||||",
+      "ref": "la-monture-demigriffon#1 :: m|cc|ct|f|e|i|ag|dex|int|fm soc||b|",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -5688,7 +5616,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - Aux Armes/10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md",
-      "ref": "tableau-des-obstacles#1 :: obstacle|perçu|test po ur négocier|conséquences d'un échec sur le test|",
+      "ref": "tableau-des-obstacles#1 :: obstacle|perçu|test pour négocier|conséquences d'un échec sur le test|",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -5696,7 +5624,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - Aux Armes/11 - ANNEXE I AVANTAGES DE GROUPE.md",
-      "ref": "remplir-les-reserves-d-avantages-des-le-depart#1 :: circ onstances|avantages ordés|",
+      "ref": "remplir-les-reserves-d-avantages-des-le-depart#1 :: circonstances|avantages accordés|",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -5864,7 +5792,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/12 - Navires et construction navale.md",
-      "ref": "clinfoc#1 :: résultat du d10|vent arr ière|vent latéral|vent de face||",
+      "ref": "carrure-de-l-equipage#1 :: taille|espaces d'équipage occupés|enc|",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -5872,7 +5800,15 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/12 - Navires et construction navale.md",
-      "ref": "clinfoc#1 :: résultat du d10|vent arr ière|vent latéral|vent de face||",
+      "ref": "clinfoc#1 :: résultat du d10|vent arrière|vent latéral|vent de face||",
+      "occurrence": 1,
+      "lot": "#1820 T1",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "colonne-vide",
+      "fichier": "Source/WH - V4 - La Mer de Griffe/12 - Navires et construction navale.md",
+      "ref": "clinfoc#1 :: résultat du d10|vent arrière|vent latéral|vent de face||",
       "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -5890,14 +5826,6 @@
       "fichier": "Source/WH - V4 - La Mer de Griffe/12 - Navires et construction navale.md",
       "ref": "contenance#1 :: degré d'encombrement supplémentaire|effet sur le vaisseau||",
       "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/12 - Navires et construction navale.md",
-      "ref": "equipage#1 :: taille|espaces d'équipage occ upés|enc|",
-      "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
@@ -5944,7 +5872,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "autres-formes-de-propulsion#1 :: forme de propulsion|les tests de navigation à… font app el||",
+      "ref": "autres-formes-de-propulsion#1 :: forme de propulsion|les tests de navigation font appel à…||",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -5952,7 +5880,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "autres-formes-de-propulsion#1 :: forme de propulsion|les tests de navigation à… font app el||",
+      "ref": "autres-formes-de-propulsion#1 :: forme de propulsion|les tests de navigation font appel à…||",
       "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -6024,7 +5952,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "facteurs-attenuants-ou-aggravants#1 :: facteur|eff et|||",
+      "ref": "facteurs-attenuants-ou-aggravants#1 :: facteur|effet|||",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -6032,7 +5960,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "facteurs-attenuants-ou-aggravants#1 :: facteur|eff et|||",
+      "ref": "facteurs-attenuants-ou-aggravants#1 :: facteur|effet|||",
       "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -6040,7 +5968,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "facteurs-attenuants-ou-aggravants#1 :: facteur|eff et|||",
+      "ref": "facteurs-attenuants-ou-aggravants#1 :: facteur|effet|||",
       "occurrence": 3,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -6088,7 +6016,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "phares#1 :: |test de percep tion||",
+      "ref": "phares#1 :: |test de perception||",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -6096,7 +6024,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "phares#1 :: |test de percep tion||",
+      "ref": "phares#1 :: |test de perception||",
       "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -6104,7 +6032,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "salissures#1 :: niveau|description|eff ets|réparation|",
+      "ref": "salissures#1 :: niveau|description|effets|réparation|",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -6288,7 +6216,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: lieu|taill e|dirigeant|r|production|surpl us|demande|notes|||",
+      "ref": "generer-les-cargaisons-disponibles#1 :: lieu|taille|dirigeant|r|production|surplus|demande|notes|||",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -6296,7 +6224,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: lieu|taill e|dirigeant|r|production|surpl us|demande|notes|||",
+      "ref": "generer-les-cargaisons-disponibles#1 :: lieu|taille|dirigeant|r|production|surplus|demande|notes|||",
       "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -6304,7 +6232,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: lieu|taill e|dirigeant|r|production|surpl us|demande|notes|||",
+      "ref": "generer-les-cargaisons-disponibles#1 :: lieu|taille|dirigeant|r|production|surplus|demande|notes|||",
       "occurrence": 3,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -6672,7 +6600,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/16 - Bestiaire.md",
-      "ref": "long-drong-silver-capitaine-des-pirates-tueurs-m-cc-ct-f-e-i-ag-dex-int-fm-soc-b-3-72-62-56-69-40-29-32-40-71-52-30#1 :: nom du navire équipage propulsion||à vapeur m (é)|man|taille|e|b|cont enanc e|traits et améliorations||",
+      "ref": "long-drong-silver-capitaine-des-pirates-tueurs-m-cc-ct-f-e-i-ag-dex-int-fm-soc-b-3-72-62-56-69-40-29-32-40-71-52-30#1 :: nom du navire équipage propulsion||à vapeur m (é)|man|taille|e|b|contenance|traits et améliorations||",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -6680,7 +6608,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/16 - Bestiaire.md",
-      "ref": "long-drong-silver-capitaine-des-pirates-tueurs-m-cc-ct-f-e-i-ag-dex-int-fm-soc-b-3-72-62-56-69-40-29-32-40-71-52-30#1 :: nom du navire équipage propulsion||à vapeur m (é)|man|taille|e|b|cont enanc e|traits et améliorations||",
+      "ref": "long-drong-silver-capitaine-des-pirates-tueurs-m-cc-ct-f-e-i-ag-dex-int-fm-soc-b-3-72-62-56-69-40-29-32-40-71-52-30#1 :: nom du navire équipage propulsion||à vapeur m (é)|man|taille|e|b|contenance|traits et améliorations||",
       "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -7921,7 +7849,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md",
-      "ref": "lauengram-l-agent-simple#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
+      "ref": "bruno-l-agent-double#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -7929,7 +7857,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md",
-      "ref": "lauengram-l-agent-simple#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
+      "ref": "bruno-l-agent-double#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
       "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -7937,40 +7865,40 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md",
-      "ref": "le-captif-halfling#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md",
-      "ref": "le-captif-halfling#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md",
-      "ref": "wolfgang-kellerman-l-homme-avec-un-passe#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md",
-      "ref": "wolfgang-kellerman-l-homme-avec-un-passe#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md",
-      "ref": "wolfgang-kellerman-l-homme-avec-un-passe#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
+      "ref": "bruno-l-agent-double#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
       "occurrence": 3,
+      "lot": "#1820 T1",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "colonne-vide",
+      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md",
+      "ref": "lauengram-l-agent-simple#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
+      "occurrence": 1,
+      "lot": "#1820 T1",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "colonne-vide",
+      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md",
+      "ref": "lauengram-l-agent-simple#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
+      "occurrence": 2,
+      "lot": "#1820 T1",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "colonne-vide",
+      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md",
+      "ref": "le-captif-halfling#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
+      "occurrence": 1,
+      "lot": "#1820 T1",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "colonne-vide",
+      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md",
+      "ref": "le-captif-halfling#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
+      "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
@@ -9009,7 +8937,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre/07 - Chapitre 7 - Dans les tenebres.md",
-      "ref": "rein-et-rein#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
+      "ref": "reinhold-et-reinhardt-coupe-jarrets-humain-bronze-3#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -9017,7 +8945,7 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre/07 - Chapitre 7 - Dans les tenebres.md",
-      "ref": "rein-et-rein#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
+      "ref": "reinhold-et-reinhardt-coupe-jarrets-humain-bronze-3#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
       "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30"
@@ -10731,14 +10659,6 @@
       "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/07 - LE CARNAVAL.md",
       "ref": "le-tournoi-de-tir-a-l-arc-wellentag-marktag-de-14h-a-16h#1 :: dr|résultat|points|réaction de la foule||||||",
       "occurrence": 6,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/07 - LE CARNAVAL.md",
-      "ref": "les-demi-finales#1 :: middenball de tickets des prix|",
-      "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
@@ -13361,22 +13281,6 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
-      "ref": "johann-schmidt-et-frau-schmidt#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
-      "ref": "johann-schmidt-et-frau-schmidt#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
       "ref": "johann-schmidt-et-frau-schmidt#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
       "occurrence": 1,
       "lot": "#1820 T1",
@@ -13395,30 +13299,6 @@
       "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
       "ref": "johann-schmidt-et-frau-schmidt#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
       "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
-      "ref": "johann-schmidt-et-frau-schmidt#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
-      "occurrence": 4,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
-      "ref": "johann-schmidt-et-frau-schmidt#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
-      "occurrence": 5,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
-      "ref": "johann-schmidt-et-frau-schmidt#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
-      "occurrence": 6,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
@@ -13483,6 +13363,46 @@
       "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
       "ref": "serviteurs-balayeurs-et-equivalents-domestiques-bronze-3#1 :: m|cc ct||f|e|i|agi|dex int||fm|soc b||",
       "occurrence": 1,
+      "lot": "#1820 T1",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "colonne-vide",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
+      "ref": "thomas-prahmhandler-et-ses-comparses#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
+      "occurrence": 1,
+      "lot": "#1820 T1",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "colonne-vide",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
+      "ref": "thomas-prahmhandler-et-ses-comparses#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b||",
+      "occurrence": 2,
+      "lot": "#1820 T1",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "colonne-vide",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
+      "ref": "thomas-prahmhandler-et-ses-comparses#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
+      "occurrence": 1,
+      "lot": "#1820 T1",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "colonne-vide",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
+      "ref": "thomas-prahmhandler-et-ses-comparses#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
+      "occurrence": 2,
+      "lot": "#1820 T1",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "colonne-vide",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
+      "ref": "thomas-prahmhandler-et-ses-comparses#1 :: m|cc|ct|f|e|i|ag|dex|int|fm|soc|b|||",
+      "occurrence": 3,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
@@ -14771,14 +14691,6 @@
       "fichier": "Source/WH - V4 - Le zoo imperial/14 - Expeditions prevues.md",
       "ref": "comp-groupees-et-avancees#2 :: nom||carac.||aug. comp.",
       "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - Le zoo imperial/14 - Expeditions prevues.md",
-      "ref": "comp-groupees-et-avancees#3 :: |||aug. comp.",
-      "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },

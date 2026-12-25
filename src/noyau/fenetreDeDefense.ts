@@ -12,7 +12,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { porteurParId } from './monde/combatants';
 import { avantageDiffere, coupDApresLElan, spendableAdvantage } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
-import { defenseSubOf, parryWeaponOf } from './rollFlowSpecs';
+import { cibleDeLaDefense, defenseSubOf, parryWeaponOf } from './rollFlowSpecs';
 import { ligneDeDefense, faitsAuJet } from './combatFlow';
 import { difficultyText } from './difficultyText';
 import { DEFENSE_LABEL, coupAApplique, coupAuJet, defenseRenoncable, type DefenseMode, type ModeDeDefenseArmee } from '../engine/combat';
@@ -26,11 +26,12 @@ import { defenseGagneeEnMelee } from './combatFlow';
 import { shieldReactionCost, contreSurDefenseGagnee, contresEpuisees } from '../engine/combatFeatures/dispatch';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import type { ReglageDu, ReglagesDuJet } from './reglagesDuJet';
-import type { IdDeDefenseSociale } from './designations';
+import type { IdDeDefenseSubstituee } from './designations';
 import type { ReactionDeBouclier } from './pendings';
 import { bouclierDeLaDefense, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type {
   EntreeDuCoup,
   RaisonDuRefus,
@@ -50,12 +51,14 @@ export type ChoixDeReaction = Omit<ChoixNomme<Reaction>, 'options'> & { options:
 export interface FenetreDeDefense {
   attaquantId: string;
   defenseurId: string;
+  /** Celui que le coup touche : la coque dont le pilote s'oppose, sinon le défenseur. DPG 28 l.23 */
+  cibleId: string;
   arme: string;
   test: string;
   jete: boolean;
-  /** Les défenses dans une Compétence sociale : celle de la feinte, ou celles qui s'offrent à la place de Corps à corps
-   *  (`combatSubstitute`), chacune avec la condition qui l'ouvre, `null` pour la feinte. */
-  sociales: { valeur: IdDeDefenseSociale; skillId: string; libelle: string; gate: ReturnType<typeof combatSubstitute>[number]['gate'] | null }[];
+  /** Les défenses dans une Compétence substituée : l'imposée (feinte, pilote d'une coque), ou celles qui s'offrent à la place de
+   *  Corps à corps (`combatSubstitute`), chacune avec la condition qui l'ouvre, `null` pour l'imposée. */
+  substituees: { valeur: IdDeDefenseSubstituee; competence: RefDesignee; libelle: string; gate: ReturnType<typeof combatSubstitute>[number]['gate'] | null }[];
   /** Les armes qui parent (hors Mains nues) et celle du jet (`parryWeaponOf`). */
   armesDeParade: Weapon[];
   parade: Weapon | undefined;
@@ -85,33 +88,36 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   if (!pd) return null;
   const attaquant: Combatant | undefined = porteurParId(s, pd.attackerId);
   const defenseur: Combatant | undefined = porteurParId(s, pd.defenderId);
-  if (!attaquant || !defenseur) return null;
+  const cible = cibleDeLaDefense(s, pd);
+  if (!attaquant || !defenseur || !cible) return null;
   const cat = catalogueDu(s);
   const jete = !!pd.result;
-  const ouvert = (m: ModeDeDefenseArmee) => !pd.feinte && (!pd.modes || pd.modes.includes(m));
-  // LDB 09 l.103-105, l.207, l.287 ; LDB 85 l.59 ; CRB 021 l.262
-  const substituts = pd.feinte && pd.substituteSkillId ? [{ skillId: pd.substituteSkillId, gate: null }]
-    : pd.weapon.type === 'melee' && ouvert('parade') ? combatSubstitute(defenseur, attaquant, 'defense', cat).filter(({ gate }) => gate !== 'sensible' || !!s.battle) : [];
-  const enCompetence = (skillId: string) => ({ valeur: `social:${skillId}` as const, skillId, libelle: refLabel('skills', { id: skillId }, undefined, cat) });
-  const sociales = substituts.map(({ skillId, gate }) => ({ ...enCompetence(skillId), gate }));
+  const imposee = pd.feinte || pd.cibleId !== undefined;
+  const ouvert = (m: ModeDeDefenseArmee) => !imposee && (!pd.modes || pd.modes.includes(m));
+  // LDB 09 l.103-105, l.207, l.287 ; LDB 85 l.59 ; CRB 021 l.262 ; DPG 28 l.23
+  const substituts = imposee ? (pd.competenceSubstituee ? [{ competence: pd.competenceSubstituee, gate: null }] : [])
+    : pd.weapon.type === 'melee' && ouvert('parade')
+      ? combatSubstitute(defenseur, attaquant, 'defense', cat).filter(({ gate }) => gate !== 'sensible' || !!s.battle).map(({ skillId, gate }) => ({ competence: { id: skillId }, gate })) : [];
+  const enCompetence = (competence: RefDesignee) => ({ valeur: `substituee:${competence.id}` as const, competence, libelle: refLabel('skills', competence, undefined, cat) });
+  const substituees = substituts.map(({ competence, gate }) => ({ ...enCompetence(competence), gate }));
   const armesDeParade = defenseur.weapons.filter((w) => !isUnarmed(w) && !!w.uid);
   const parade = parryWeaponOf(defenseur, pd, cat);
-  // Le jet du mode `mode`, sa Compétence sociale `skillId` posée comme le réglage `defense.reaction` la pose.
-  const ligneDu = (mode: DefenseMode, skillId = pd.substituteSkillId) => ligneDeDefense(defenseur, {
+  // Le jet du mode `mode`, sa Compétence substituée `competence` posée comme le réglage `defense.reaction` la pose.
+  const ligneDu = (mode: DefenseMode, competence = pd.competenceSubstituee) => ligneDeDefense(defenseur, {
     mode, parryWeapon: parade, vsWeapon: pd.weapon, defenseEnv: pd.defenseEnv,
-    socialBase: defenseSubOf(defenseur, { ...pd, mode, substituteSkillId: skillId }, cat)?.base,
+    sub: defenseSubOf(s, defenseur, { ...pd, mode, competenceSubstituee: competence }),
   }, cat);
   const reactions: ChoixDeReaction['options'] = [
     ...(['parade', 'esquive'] as const).filter(ouvert).map((m) => ({ valeur: m, libelle: DEFENSE_LABEL[m], cible: seuilDeReussite(ligneDu(m), undefined, cat) })),
-    ...sociales.map(({ valeur, libelle, skillId }) => ({ valeur, libelle, cible: seuilDeReussite(ligneDu('social', skillId), undefined, cat) })),
-    ...(defenseRenoncable(cat) ? [{ valeur: 'renoncement' as const, libelle: t('valeur.renoncement'), cible: null }] : []), // CRB 036 l.187
+    ...substituees.map(({ valeur, libelle, competence }) => ({ valeur, libelle, cible: seuilDeReussite(ligneDu('substituee', competence), undefined, cat) })),
+    ...(pd.cibleId === undefined && defenseRenoncable(cat) ? [{ valeur: 'renoncement' as const, libelle: t('valeur.renoncement'), cible: null }] : []), // CRB 036 l.187
   ];
   const choix = <V extends string | boolean>(reglage: ReglageDu<'defense'>, choisie: V | null, options: ChoixNomme<V>['options'], libelle = libelleDuReglage('defense', reglage, cat)): ChoixNomme<V> => ({ geste: gesteDuReglage('defense', reglage), libelle, choisie, options });
   const res = pd.result;
-  const gagnee = !!res && defenseGagneeEnMelee(attaquant, defenseur, pd.weapon, res, cat);
+  const gagnee = !!res && defenseGagneeEnMelee(attaquant, cible, pd.weapon, res, cat);
   const jetLance: RaisonDuRefus = { motif: 'jetFerme', fermeture: 'jetLance' };
   // AA 13 l.84 ; LDB 13 l.123 ; CRB 021 l.592
-  const coutDuBouclier = shieldReactionCost(defenseur, bouclierDeLaDefense(defenseur, pd.mode === 'parade' ? parade : undefined, cat), cat);
+  const coutDuBouclier = pd.cibleId !== undefined ? 0 : shieldReactionCost(defenseur, bouclierDeLaDefense(defenseur, pd.mode === 'parade' ? parade : undefined, cat), cat);
   const refusDuBouclier = (genre: ReactionDeBouclier): RaisonDuRefus | null => {
     if (res) return reactionSurDefenseGagnee(genre, cat) && !gagnee ? { motif: 'defenseNonGagnee', geste: genre } : jetLance;
     if (pd.shieldReaction === genre) return null;
@@ -120,26 +126,27 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     return avantage < coutDuBouclier ? { motif: 'elanInsuffisant', qui: garanti(nomEnVue(s, defenseur.id), defenseur.id, 'défenseur'), cout: coutDuBouclier, avantage } : null;
   };
   // LDB 10 l.1037 ; CRB 021 l.526
-  const contre = contreSurDefenseGagnee(defenseur, pd.mode === 'parade' ? parade : undefined, cat);
+  const contre = pd.cibleId !== undefined ? undefined : contreSurDefenseGagnee(defenseur, pd.mode === 'parade' ? parade : undefined, cat);
   const portees = contre ? contresEpuisees(defenseur, contre) : null;
   const plafond = contre?.plafond;
   const refusDeLaRiposte: RaisonDuRefus | null = portees != null && plafond != null ? { motif: 'ripostesPortees', n: portees, plafond } : null;
   const grapple = pd.suite.mode === 'pilotee' ? pd.suite.pa.grapple : pd.suite.coup.grapple;
-  const auJet = res && coupAApplique(res, grapple, defenseur);
-  const coup = auJet ? coupAuJet(defenseur, auJet, pd.weapon, attaquant, cat) : null;
+  const auJet = res && coupAApplique(res, grapple, cible);
+  const coup = auJet ? coupAuJet(cible, auJet, pd.weapon, attaquant, cat) : null;
   const differe = pd.suite.mode === 'pilotee' ? avantageDiffere(pd.suite.pa) : !!pd.suite.coup.deferAttackerAdvantage;
-  const faits = res ? faitsAuJet(s, res, pd.weapon, attaquant, defenseur, grapple, differe) : [];
+  const faits = res ? faitsAuJet(s, res, pd.weapon, attaquant, cible, grapple, differe) : [];
   const ligne = res || pd.renonce ? null : ligneDu(pd.mode);
-  const choisie = pd.mode === 'social'
-    ? enCompetence(garanti(pd.substituteSkillId, defenseur.id, 'Compétence de la défense sociale'))
+  const choisie = pd.mode === 'substituee'
+    ? enCompetence(garanti(pd.competenceSubstituee, defenseur.id, 'Compétence substituée'))
     : { valeur: pd.mode, libelle: DEFENSE_LABEL[pd.mode] };
   return {
     attaquantId: attaquant.id,
     defenseurId: defenseur.id,
+    cibleId: cible.id,
     arme: pd.weapon.label,
     test: choisie.libelle,
     jete,
-    sociales,
+    substituees,
     armesDeParade,
     parade,
     reaction: res ? null : { geste: gesteDuReglage('defense', 'reaction'), libelle: libelleDuReglage('defense', 'reaction', cat), choisie: pd.renonce ? 'renoncement' : choisie.valeur, options: reactions },

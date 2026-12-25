@@ -63,7 +63,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.311 ; MSRC 12 l.255"
+      "note": "MDG 12 l.313 ; MSRC 12 l.255"
     },
     "maison": "MDG 13 l.573-582 n'imprime que trois colonnes de Localisation (Avirons, Voile, Avirons et Voile) : un bateau que seule la vapeur meut lit la colonne Avirons, celle d'un bateau sans gréement. #7491",
     "competence": {
@@ -90,14 +90,14 @@
         "quote": "Steam Engine"
       }
     ],
-    "maison": "Colonne Avirons, celle d’un bateau sans gréement, pour tout aéronef : DPG 29 l.29-36 n’en imprime aucune, et celle du dirigeable, EER 014 l.53-58, attend la visée d’une partie du véhicule (#7491). #7421",
     "competence": {
       "id": "voile",
       "spec": "aeronef"
     },
     "vent": "voiles",
-    "colonne": "avirons",
-    "localisations": []
+    "localisations": [
+      "moteur"
+    ]
   },
   {
     "id": "ailettes",
@@ -116,14 +116,14 @@
         "quote": "Wind"
       }
     ],
-    "maison": "Colonne Avirons, celle d’un bateau sans gréement, pour tout aéronef : DPG 29 l.29-36 n’en imprime aucune, et celle du dirigeable, EER 014 l.53-58, attend la visée d’une partie du véhicule (#7491). #7421",
     "competence": {
       "id": "voile",
       "spec": "aeronef"
     },
     "vent": "voiles",
-    "colonne": "avirons",
-    "localisations": []
+    "localisations": [
+      "moteur"
+    ]
   },
   {
     "id": "roues-a-aubes",

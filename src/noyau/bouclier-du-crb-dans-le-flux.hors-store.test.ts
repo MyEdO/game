@@ -16,6 +16,7 @@ import { bouclierDeFixture, QUALITE_SHIELD_FX } from '../engine/bouclierDuCrb.te
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
+import { PASSE } from './laissezPasser.testkit';
 
 const CAT_FX_5E = catalogueAvec({ 'qualities.json': [QUALITE_SHIELD_FX] } as never, JEU_DE_TEST_5E.composition);
 const EPEE: Weapon = { ...MELEE, uid: 'epee', hand: 'main' };
@@ -35,14 +36,14 @@ function esquivePerdue(avecBouclier: boolean, moment: Moment): { netSL: number; 
   const order = [H.id, E.id];
   banc.setState({ battle: { ...banc.getState().battle!, order, baseOrder: order, turn: 0 } });
   vif(H).weapons = avecBouclier ? [EPEE, BOUCLIER] : [EPEE];
-  if (moment !== 'avant') applyAttackResult(banc.getState, banc.setState, vif(H), vif(E), avecBouclier ? BOUCLIER : EPEE, MANQUE);
+  if (moment !== 'avant') applyAttackResult(banc.getState, banc.setState, vif(H), vif(E), avecBouclier ? BOUCLIER : EPEE, MANQUE, { suite: { passe: PASSE } });
   if (moment === 'tourRouvert') {
     advanceTurn(banc.getState, banc.setState);
     advanceTurn(banc.getState, banc.setState);
     lancerLeRoundDu(banc);
   }
   imposerLesD100(21);
-  expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre de défense s’ouvre').toBe(true);
+  expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE, { passe: PASSE }), 'la fenêtre de défense s’ouvre').toBe(true);
   banc.getState().jetRegler('defense', 'reaction', 'esquive');
   banc.getState().jetLancer('defense');
   banc.getState().jetImposerLeResultat('defense', 80);

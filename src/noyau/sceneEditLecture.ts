@@ -111,6 +111,7 @@ import { champsDeclares, choixDuNoeud, formeAuPoint, recordDuNoeud, type ChoixDu
 import { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 import { cleDuTrait, isOptionalNote } from '../engine/statEntry';
 import { chargeLArme, gabaritDObjet } from '../engine/items';
+import { estUnAeronef } from '../engine/airNavigation';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { stationOuverte } from '../engine/shipCritical';
 import { shipOfCrew } from './monde/shipPostes';
@@ -745,7 +746,7 @@ const APPARENCE_DU_PNJ_DE_CARRIERE: CheminsOfferts = champsDeclares(entityAppear
 /** Les sorts que l'auteur choisit pour un personnage. */
 const SORTS_CHOISIS = ['combat', 'spells'] as const;
 
-/** Les Caractéristiques aléatoires d'un personnage (LDB 77 l.108). */
+/** Les Caractéristiques aléatoires d'un personnage (LDB 77 l.109). */
 const CARACTERISTIQUES_ALEATOIRES = ['combat', 'randomChars'] as const;
 
 /** Les choix que le contexte du personnage `ent` pose à ses Caractéristiques aléatoires : sur la fiche d'un individu
@@ -762,7 +763,7 @@ function choixDuTirage(ent: SceneEntity, { projet: { narratif }, catalogue }: Ca
  *  (`dialoguesDeLaScene`) ; l'établissement qu'il tient (`champDeLEtablissement`) ; chaque objet de son inventaire d'auteur, à son port, son nombre et sa somme
  *  (`objetDAuteurSchema`, MyEdO/game#5816) ; ses sorts choisis s'il en porte, ou si sa fiche (`ficheEditee`)
  *  ouvre une liste de sorts (`listesDeSorts`) sans imprimer les siens (`sortsImprimes`) ; d'une coque, son véhicule,
- *  ses Améliorations et ses postes (MDG 12) ; d'un membre d'équipage, sa station ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
+ *  ses Améliorations, ses postes (MDG 12) et, d'un aéronef ou s'il en porte une, son altitude ; d'un membre d'équipage, sa station ; d'un PNJ créé façon PJ, sa fiche de héros, sans ce qui en est exclu
  *  (`HORS_DU_FORMULAIRE_DU_HEROS`) ; d'un PNJ de carrière (`parcoursDe`), aucun de ses profils d'auteur (`PROFILS_D_AUTEUR`),
  *  et son apparence sans tenue (`APPARENCE_DU_PNJ_DE_CARRIERE`). */
 function champsDuPersonnage(ent: SceneEntity, cadre: CadreDuPorteur): CheminsOfferts {
@@ -771,7 +772,8 @@ function champsDuPersonnage(ent: SceneEntity, cadre: CadreDuPorteur): CheminsOff
   const dialogue = ent.dialogueId !== undefined || dialoguesDeLaScene(scene).size ? [['dialogueId']] : [];
   const fiche = ent.combat?.spells?.length ? undefined : ficheEditee(ent, narratif, catalogue);
   const sorts = ent.combat?.spells?.length || (fiche && !sortsImprimes(fiche.porteurDeFiche, catalogue) && listesDeSorts(fiche, catalogue).length) ? [SORTS_CHOISIS] : [];
-  const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes']] : [];
+  const vol = ent.vehicule && (ent.altitude !== undefined || estUnAeronef(ent.vehicule.id, catalogue)) ? [['altitude']] : [];
+  const coque = ent.vehicule ? [['vehicule'], ['upgrades'], ['postes'], ...vol] : [];
   const bord = ent.station || shipOfCrew(scene.entities, ent.id) ? [['station']] : [];
   const tenus = Object.keys(ent.inventaire ?? {}).map((id) => ['inventaire', id]);
   const champs = [...preset, ...dialogue, ...champDeLEtablissement(ent, cadre), ...CHAMPS_DU_PERSONNAGE, ...tenus, ...sorts, ...coque, ...bord];
@@ -995,7 +997,7 @@ export function choixDesApparencesDObjets(
 }
 
 /** Les munitions du coffre d'une pièce `trappingId` : chaque munition du catalogue qu'elle charge (`chargeLArme`).
- *  MDG 12 l.410-424 */
+ *  MDG 12 l.412-426 */
 function munitionsDeLaPiece(trappingId: string, cat: Catalogue): ChoixDuContexte[] {
   const piece = { trappingId, subType: entreeDe('siegeEngines', trappingId, cat)?.subType?.id };
   const objetDe = (id: string) => entreeDe('trappings', id, cat);
@@ -1138,7 +1140,8 @@ const champsSauf = (schema: unknown, exclues: readonly string[]): CheminsOfferts
  *  carte (`pos`, donnée spatiale), de ses établissements et de ses points d'intérêt ; de chacun de ses établissements, à
  *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, sa réserve au bien d'un héros, ses factions présentes, sa scène, ses offres et, s'il est tiré, ses étapes parties (`tirageDEtablissementSchema`), son type et son identifiant posés à sa création
  *  (`etablissementAjoute`), son niveau si sa sorte se développe, son ravitaillement en plus si son niveau en apporte
- *  (`apportDuNiveau`, Lustria 87 l.127), sa Bénédiction si sa sorte la lit (`litLaBenediction`, Lustria 86 l.82), les
+ *  (`apportDuNiveau`, Lustria 87 l.127), sa Bénédiction si sa sorte la lit (`litLaBenediction`, Lustria 86 l.82), son dieu
+ *  si elle le lit aussi ou si elle est consacrée (LDB 40 l.50), les
  *  issues de son évasion si sa sorte est une prison (DSLF 095 l.19-27), et, s'il héberge
  *  (`estUnHebergement`), la qualité de son repos et, de chacun de ses couchages déclarés, à son rang, chaque champ hors de
  *  son identifiant, le couchage s'ajoutant et se retirant par ses écrivains (`couchageAjoute`, `couchageRetire`) ; de chacun de
@@ -1170,7 +1173,7 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ...(sv.tirage ? [['services', i, 'tirage', 'parties']] : []),
     ...(niveauxDeLaSorte(sv, catalogue).length ? [['services', i, 'niveau']] : []),
     ...(apportDuNiveau(sv, catalogue) > 0 ? [['services', i, 'ravitaillementEnPlus']] : []),
-    ...(litLaBenediction(sv.kind.id, catalogue) ? [['services', i, 'benediction'], ['services', i, 'dieu']] : []),
+    ...(litLaBenediction(sv.kind.id, catalogue) ? [['services', i, 'benediction'], ['services', i, 'dieu']] : entreeDe('lieuxServices', sv.kind.id, catalogue)?.consacre ? [['services', i, 'dieu']] : []),
     ...(['prison', 'maitre'].includes(entreeDe('lieuxServices', sv.kind.id, catalogue)?.geole ?? '') ? [['services', i, 'evasion']] : []),
     ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesCouchages(['services', i, 'rest'], sv.rest?.couchages)] : []),
   ]),

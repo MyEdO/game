@@ -107,7 +107,7 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
       expect(joue(naitre(profil(), { optionals: [{ id: 'nuee' }] as never }), cat).profil).toEqual({ ...LU, 'capacite-de-combat': 56 });
     });
 
-    it('un profil tiré joue son tirage, sans que ses Talents s’y ajoutent (LDB 77 l.108)', () => {
+    it('un profil tiré joue son tirage, sans que ses Talents s’y ajoutent (LDB 77 l.109)', () => {
       for (const id of ['tire-0', 'tire-1', 'tire-2']) {
         expect(joue(naitre(profil(), { randomChars: true }, id), cat).profil).toEqual(randomizeChars(LU as Characteristics, id, sourceDeLaGraine, cat));
       }

@@ -17,7 +17,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
+import { combatReduit, heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { actionALaClotureDeLaFrenesie, deDeCombat, franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { combatAdvanceBlocked } from './combatGate';
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
@@ -102,6 +102,22 @@ function tourDuFrenetique(distance: number, fm: number, de: number, { scene = te
     tourDeLIA: tientLeTour(g().battle, E.id),
   };
 }
+
+it.each([0, 1])('Frénésie IA — la gratuite part sur le plus blessé des adversaires au contact, rang %i de la liste, et se compte (LDB 21 l.33)', (rang) => {
+  const party = [1, 2].map((seed) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${seed}`, seed }));
+  const { H, E: [E] } = combatReduit(banc, testScene(), party, 1);
+  H.forEach((h, i) => { h.pos = { x: 10, y: 10 + 2 * i }; h.wounds = blessuresDeBase(20, i === rang ? 15 : 20); });
+  E.pos = { x: 10, y: 11 };
+  E.psychState = [{ type: 'frenesie' }];
+  banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(E.id), acted: true } });
+  deDeCombat(5);
+  aiAvailableFreeAttack(banc.getState, reluDans(g, E));
+  banc.jusquA((s) => !!s.pendingDefense, 10);
+  expect(g().pendingDefense?.defenderId).toBe(H[rang].id);
+  g().jetLancer('defense');
+  g().jetValider('defense');
+  expect(reluDans(g, E).freeAttacksThisTurn?.arme).toBe(1);
+});
 
 describe('Frénésie IA — entrée par le geste du joueur, puis le tour continue (LDB 21 l.31-33 ; LDB 15 l.35)', () => {
   it('(i) à 11 cases : entre en Frénésie, l’Action prise, puis Marche sans frappe', () => {

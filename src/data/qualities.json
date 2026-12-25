@@ -7838,7 +7838,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 113,
-      "note": "ZI 13 l.808-818, l.855"
+      "note": "ZI 13 l.809-819, l.856"
     },
     "confere": [
       {
@@ -7858,7 +7858,7 @@
         "brass": 0
       }
     },
-    "maison": "ZI 13 l.812, l.855 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
+    "maison": "ZI 13 l.813, l.856 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
   },
   {
     "id": "ecailles-de-leviathan",
@@ -7883,7 +7883,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 112,
-      "note": "ZI 13 l.763-773"
+      "note": "ZI 13 l.764-774"
     },
     "capabilities": {
       "encDelta": -1
@@ -7900,7 +7900,7 @@
         "crabe-prometheen"
       ]
     },
-    "maison": "ZI 13 l.773 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
+    "maison": "ZI 13 l.774 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
   },
   {
     "id": "meche-prise-de-force",
@@ -7925,7 +7925,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 116,
-      "note": "ZI 13 l.907"
+      "note": "ZI 13 l.908"
     },
     "passive": [
       {
@@ -7938,7 +7938,7 @@
       }
     ],
     "agit": "fourreau",
-    "maison": "ZI 13 l.907 : une mèche récoltée sur la dépouille d’une sirène est prise de force ; toute autre a été donnée."
+    "maison": "ZI 13 l.908 : une mèche récoltée sur la dépouille d’une sirène est prise de force ; toute autre a été donnée."
   },
   {
     "id": "ramure-prise-de-force",
@@ -7963,7 +7963,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 113,
-      "note": "ZI 13 l.800-804"
+      "note": "ZI 13 l.801-805"
     },
     "effects": [
       {
@@ -8006,7 +8006,7 @@
         }
       }
     ],
-    "maison": "ZI 13 l.804 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
+    "maison": "ZI 13 l.805 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
   },
   {
     "id": "brise-tibias",
@@ -13123,5 +13123,34 @@
         }
       }
     ]
+  },
+  {
+    "id": "poudre-noire-amelioree",
+    "type": "qualities",
+    "label": "Poudre noire améliorée",
+    "polarite": "atout",
+    "subType": "arme",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.716-719"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "cee37e84faac643b"
+        }
+      ]
+    },
+    "capabilities": {
+      "incidentDeTirEvitable": "intermediaire"
+    }
   }
 ]

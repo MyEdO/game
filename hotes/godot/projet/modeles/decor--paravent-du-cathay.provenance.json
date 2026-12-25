@@ -1,0 +1,13 @@
+{
+  "model": "decor--paravent-du-cathay.glb",
+  "model_sha256": "736e24c827b752749d75820cf5d9d29cd1ffb092e051fb744d3785455b6becfd",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

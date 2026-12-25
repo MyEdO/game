@@ -44,6 +44,7 @@ import {
   profilsDeVoyage,
   rangeesNommees,
   lieuxServices,
+  massBattleHazards,
 } from '../data';
 import { avecLEtablissement } from './lieuFlow';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
@@ -126,6 +127,12 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
       .filter((n) => [ty.effets, ty.testDesDegats].flatMap((f) => noeudsTestDe(f as Flow | undefined)).some((m) => m.test === n.test))
       .map((n) => ({ entryId: souffle.id, stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: souffle.id }).stake })));
   },
+  // Effets déclenchés et fin de Round d'un facteur environnemental de bataille : la source des effets est la RANGÉE
+  // (`passifsDeLAlea`), et la fin de Round porte l'enjeu authoré. ADE II 08 l.314-320
+  'mass-battle.json': () => massBattleHazards.flatMap((h) => [
+    ...(h.occupants ?? []).flatMap((o) => (o.passive ?? []).flatMap((op) => (op.op === 'effetsDeclenches' ? op.effects.flatMap((e) => noeudsTestDe(e.flow as Flow)) : []))),
+    ...noeudsTestDe(h.finDeRound),
+  ].map((n) => ({ entryId: h.id, stake: withDerivedStake(n.test, { kind: 'aleaDeBataille', id: h.id }).stake }))),
   // Effets déclenchés posés par une rangée de contrecoup (`effetsDeclenches`) : le document est la TABLE, la source des
   // effets est la RANGÉE tirée (`miscastRowSource`), dont la porte dérive l'enjeu. CRB 065 l.56
   'miscast.json': () => (JSON.parse(readFileSync(fileURLToPath(new URL('../data/miscast.json', import.meta.url)), 'utf8')) as TableDeContrecoupLue[]).flatMap((t) =>

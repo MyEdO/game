@@ -215,7 +215,7 @@ describe('les Sorts que le maître enseigne au familier de sorts (VDM 13 l.284)'
     expect(j.offres().map((o) => [o.id, o.refus])).toEqual([['choc', null]]);
   });
 
-  it('les sorts mineurs inclus au Talent restent gratuits, dans la même borne (LDB 10 l.714)', () => {
+  it('les sorts mineurs inclus au Talent restent gratuits, dans la même borne (LDB 10 l.715)', () => {
     const j = banc(SORTS, { duMaitre: 4, enseignes, xp: 0 });
     expect(j.offres().map((o) => [o.cout, o.refus])).toEqual([[0, null], [0, null]]);
     for (const id of MINEURS) j.g().acheterLeSort(UID, id);

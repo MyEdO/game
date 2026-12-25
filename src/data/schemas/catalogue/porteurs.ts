@@ -69,7 +69,7 @@ export function genresDeLaCreature(creature: Pick<EntreeDuDataset<'creatures'>, 
   return genres;
 }
 
-/** La fiche `id` est-elle une des `creatures`, ou une créature de leur genre ? ZI 13 l.761 */
+/** La fiche `id` est-elle une des `creatures`, ou une créature de leur genre ? ZI 13 l.762 */
 export function estUneDesCreatures(id: string | undefined, creatures: readonly string[], cat: Catalogue): boolean {
   const creature = entreeDe('creatures', id, cat);
   return !!creature && [creature, ...genresDeLaCreature(creature, cat)].some((e) => creatures.includes(e.id));

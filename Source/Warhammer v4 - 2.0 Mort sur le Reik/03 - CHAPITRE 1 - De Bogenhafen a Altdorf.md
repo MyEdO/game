@@ -395,7 +395,7 @@ Si les adeptes sont capturés ou tués, la seule information que les aventuriers
 
 Poursuivez la filature en remplaçant tous les adeptes tués jusqu'à ce que les aventuriers soient confrontés, à Kemperbad.
 
-À : Loorbeer et Kuhn Nos agents rappor tent que la cible se dirige vers vous en compagnie du groupe évoqué lors de notre dernière réunion. Les premières tentatives de contact ont été peu fructueuses. Assurez-vous que nous ne perdions plus la trace de notre magot en établissant des rappor ts réguliers de la manière usuelle. N'oubliez pas que la paume pourpre a déjà été transmise. Le Temps des Changements est proche ! L'Arch Lumen
+À : Loorbeer et Kuhn Nos agents rapportent que la cible se dirige vers vous en compagnie du groupe évoqué lors de notre dernière réunion. Les premières tentatives de contact ont été peu fructueuses. Assurez-vous que nous ne perdions plus la trace de notre magot en établissant des rapports réguliers de la manière usuelle. N'oubliez pas que la paume pourpre a déjà été transmise. Le Temps des Changements est proche ! L'Arch Lumen
 
 ### **À la poursuite des ravisseurs**
 

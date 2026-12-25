@@ -8,6 +8,7 @@ import { testScene } from '../scenes/test-fixture';
 import { effectiveMovement } from '../engine/encumbrance';
 import type { AttackResult } from '../engine/combat';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,7 +45,7 @@ describe('Tir immobile (tirImmobile)', () => {
     const M = effectiveMovement(H);
     banc.setState({
       battle: { ...banc.getState().battle!, acted: false, movementUsed: 0, movedPreAction: false },
-      pendingAttack: { attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] }, tirImmobile: true },
+      pendingAttack: { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] }, tirImmobile: true },
     });
     banc.getState().jetValider('attaque');
     const st = banc.getState();
@@ -57,7 +58,7 @@ describe('Tir immobile (tirImmobile)', () => {
     const { H, E } = setup();
     banc.setState({
       battle: { ...banc.getState().battle!, acted: false, movementUsed: 0, movedPreAction: false },
-      pendingAttack: { attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } },
+      pendingAttack: { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } },
     });
     banc.getState().jetValider('attaque');
     const st = banc.getState();

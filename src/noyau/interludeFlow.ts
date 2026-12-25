@@ -4,6 +4,9 @@
  * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.191 ;
  * CRB 044 l.21-25
  */
+import type { CibleNommee } from '../data/schemas/grammaire/cibleDesignee';
+import type { EffetDurableId } from '../data/schemas/grammaire/valeurs';
+import { nommerLaCible } from './cibleDesignee';
 import { metierDeLaPersonne, porteurDeLExecutant } from './creation/engagement';
 import { drDesMatieres } from '../engine/qualities/craftEconomy';
 import {
@@ -51,6 +54,7 @@ import {
 import { engagerLUsage } from './usagesDeSeanceDuJet';
 import { aggregateBatchRolls, pushStep, startCascade } from './cascade';
 import { appliquerLeChoixDeLEntreprise, jouerLesOpsDuMonde } from './opsDuMonde';
+import { appliquerLeChoixDuPret } from './pretDeTalent';
 import { estOpDuMonde } from '../engine/faitsDOp';
 import {
   cloturer,
@@ -92,7 +96,7 @@ import { pnjSansCase } from './monde/spawn';
 import { ouvrirLesNaissancesPuis } from './naissances';
 import type { ConfierUneActivite, Flow, SeFaireAider } from '../data/schemas/defs-scenes/effets';
 import type { CascadeApplier, TableStepDef } from './cascade';
-import { fromBrass, fromBrassParCle, formatMoney, PA_PER_SC, toBrass, toMoney, type Money } from '../engine/money';
+import { fromBrass, fromBrassParCle, formatMoney, PA_PER_SC, type Money } from '../engine/money';
 import {
   payWithAllocation,
   soloPayer,
@@ -200,6 +204,7 @@ import {
   inventionsPlanifiees,
   avecLOption,
   chantierVise,
+  cibleDeLaComposition,
   objetDuChantier,
   optionsDuChantier,
   sansLOption,
@@ -286,6 +291,7 @@ import {
   carriereDesRevenus,
   dansLaCarriere,
   type PriseDesRevenus,
+  clienteleVisee,
 } from './verdictsDInterlude';
 import { oublierLInterlude } from './intrigueFlow';
 import { resetInterruptedFavorProgress } from './favorFlow';
@@ -322,8 +328,14 @@ import {
   coteDeLOuvrage,
   coteDeLaRune,
   nomDeLOuvrage,
-  ouvrageDeRuneDe,
+  activitesDeLOuvrage,
+  materiauxDeLOuvrage,
+  objetDeLOuvrageEnCours,
+  optionsRetenues,
   ouvrageFixeDe,
+  seJoueDUnTest,
+  unitesRendues,
+  ouvrageDeRuneDe,
 } from '../engine/ouvrages';
 import type { OuvrageDeRune, OuvrageFixe } from '../data/schemas/grammaire/ouvrage';
 import { actorStatus } from '../engine/social';
@@ -332,8 +344,9 @@ import { campOf } from '../engine/relations';
 import { applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtxGele } from '../engine/ops';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { ecrireLeGrimoire, jetsDeLIdentite, ecrireLesGrimoires } from '../engine/grimoire';
-import { jouerLIssueDuTest } from './triggeredEffects';
-import { applyMiscast } from './combatFlow';
+import { accomplirLActe, jouerLAugmentation, jouerLIssueDuTest } from './triggeredEffects';
+import { franchirLaPorte } from './infraction';
+import type { FaitAccompli } from '../engine/actesReconnus';
 import { depenserPx, jouerAchatDeProgression } from './partyFlow';
 import { cleDuTeste, peutTenter, refusNePeutTenter, type TestDesigne } from '../engine/skills';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -855,12 +868,12 @@ function jouerLActiviteConfiee(get: Get, set: Set, effet: ConfierUneActivite, he
 /** Pose le Test de l'Activité confiée `c`, l'exécutant né aux faces tombées (`Cloture`) : une étape de l'interlude, jetée
  *  par l'exécutant, sa Difficulté jugée sur lui, porteuse de la suite (`differeLaSuite`), ou, secret, le tire et joue sa
  *  suite (`tirerEnSecret`). MyEdO/game#7489 */
-function jeterLActiviteConfiee(get: Get, set: Set, { id, effet: { activite, executant, revers }, heroId, label, malus, faces }: Extract<Cloture, { verbe: 'jeterLActiviteConfiee' }>): void {
+function jeterLActiviteConfiee(get: Get, set: Set, { id, effet: { activite, executant, cible, revers }, heroId, label, malus, faces }: Extract<Cloture, { verbe: 'jeterLActiviteConfiee' }>): void {
   const cat = get().catalogue;
   const def = garanti(activityById(activite.id, cat), activite.id, 'Activité confiée');
   const cc = conditionCtxDe(get());
   const ici = lieuDuGroupe(get());
-  const flow = garanti(testConfie(flowDeLActivite({ ...def, flow: garanti(def.flow, def.id, 'Flow de l’Activité confiée') }, undefined, undefined, ici ? { taille: tailleDuLieu(ici, cc) } : {})), def.id, 'Test de l’Activité confiée');
+  const flow = garanti(testConfie(flowDeLActivite({ ...def, flow: garanti(def.flow, def.id, 'Flow de l’Activité confiée') }, undefined, undefined, { ...(ici ? { taille: tailleDuLieu(ici, cc) } : {}), ...(cible ? { designee: nommerLaCible(get(), cible) } : {}) })), def.id, 'Test de l’Activité confiée');
   const { test } = flow;
   const actor = executantDe(executant, `${id}-executant`, sourceAuxFaces(new Map(Object.entries(faces))).des, cat);
   const sien = ccDuTesteur(cc, actor, cat);
@@ -1299,6 +1312,8 @@ export interface PendingActivity extends PendingBase, CibleMesuree, MetaDuPrix {
   dr?: number;
   /** L'ouvrage que le Test avance, et le héros qui l'a engagé (`Chantier`). */
   chantier?: { heroId: string; uid: string };
+  /** La cible que l'Activité désigne. LDB 23 l.240 ; CRB 048 l.129 */
+  designee?: CibleNommee;
   /** L'invention dont le Test tranche le Plan. CRB 048 l.165 */
   invention?: Id<'trapping'>;
   /** Son Test étendu : progression (avant ce jet) et cible. */
@@ -1351,7 +1366,7 @@ const activitySource = (pa: PendingActivity): EffectSource | undefined =>
 /** Engage un Artisanat : la Compétence Métier du héros (`metierDeLOuvrage`), ou des créateurs d'un artefact
  *  (`rolesDeLArtefact`), matériaux payés avant l'Activité, sauf offerts (`materiauxOfferts`), composants versés (`verserLesComposants`) ; l'engagement n'en consomme aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`).
  *  Par le Talent `parTalent`, une Activité lui est offerte (`offrirLaConcoction`).
- *  LDB 23 l.76 ; ADE II 04 l.94-98 ; ADE3 11 l.19 ; ZI 13 l.761 ; CRB 021 l.149 */
+ *  LDB 23 l.76 ; ADE II 04 l.94-98 ; ADE3 11 l.19 ; ZI 13 l.762 ; CRB 021 l.149 */
 function engagerLOuvrage(get: Get, set: Set, heroId: string, def: ActivityDef, c: CompositionDActivite, source: SourceDuFait): void {
   const { atouts, defauts, cibles: { parTalent } } = c;
   const trappingId = garanti(c.ouvrage, heroId, 'ouvrage composé');
@@ -1406,16 +1421,20 @@ function payerLesMateriaux(get: Get, set: Set, heroId: string, brass: number): R
   return debits;
 }
 
-/** Engage par `def` l'ouvrage à DR fixe `o` de `h`, aux options que compose `c` : ses matériaux payés, ses DR comptés option par
- *  option (`coteDeLOuvrage`), le lieu noté de celui qui se mène sur place ; rend l'ouvrage. LSS 42 l.15-73 */
+/** Engage par `def` l'ouvrage à DR fixe `o` de `h`, aux options que compose `c` : ses matériaux payés, les Activités que son
+ *  premier Test prend en plus dépensées, ses DR comptés option par option (`coteDeLOuvrage`), le lieu noté de celui qui se mène
+ *  sur place ; rend l'ouvrage. LSS 42 l.15-73 ; VDM 03 l.665-707 */
 function commencerLOuvrageFixe(get: Get, set: Set, h: Combatant, def: ActivityDef, o: OuvrageFixe, c: CompositionDActivite): OuvrageEnCours {
   const source = { entite: { kind: 'activite', id: def.id } } as const;
   const prises = optionsDuChantier(get(), h, o, c);
-  const debits = payerLesMateriaux(get, set, h.id, toBrass(toMoney(o.materiaux ?? {})));
+  const valeursPrises = prises.flatMap(({ valeurs }) => valeurs);
+  const debits = payerLesMateriaux(get, set, h.id, materiauxDeLOuvrage(o, valeursPrises));
+  const enPlus = activitesDeLOuvrage(valeursPrises) - 1;
+  if (enPlus) depenserDesActivites(get, set, h.id, enPlus);
   const options = Object.fromEntries(prises.flatMap(({ groupe, valeurs }) => (valeurs.length ? [[groupe, valeurs.map((v) => v.id)]] : [])));
   const lieu = o.surPlace ? garanti(lieuDuHeros(get(), h.id), h.id, 'lieu de l’ouvrage').id : undefined;
   const ouvrage: OuvrageEnCours = {
-    uid: get().forgerUnId('it'), activite: def.id, fait: 0, cible: coteDeLOuvrage(o.dr, prises.flatMap(({ valeurs }) => valeurs)),
+    uid: get().forgerUnId('it'), activite: def.id, fait: 0, cible: o.dr === undefined ? 0 : coteDeLOuvrage(o.dr, valeursPrises), ...(o.prealable ? { aPreparer: true as const } : {}),
     ...(Object.keys(options).length ? { options } : {}), ...(lieu === undefined ? {} : { lieu }),
   };
   const h2 = garanti(herosDeLInterlude(get()).find((x) => x.id === h.id), h.id, 'héros de l’ouvrage');
@@ -1472,7 +1491,7 @@ function perdreLesConcoctions(h: Combatant, cat: Catalogue): Applique {
 }
 
 /** Ce que l'ouvrage retient des `pieces` versées : l'état de la moins bien gardée, et si l'une vient d'une dépouille. Une
- *  pièce qu'aucune récolte ne date est conservée. ZI 13 l.388-400, l.447-466, l.804 */
+ *  pièce qu'aucune récolte ne date est conservée. ZI 13 l.389-401, l.448-467, l.805 */
 function composantVerse(pieces: readonly ItemInstance[]): Pick<NonNullable<OuvrageEnCours['objet']>, 'composant'> {
   if (!pieces.length) return {};
   const etats = pieces.map((p) => p.recolte?.etat ?? 'conserve');
@@ -1481,7 +1500,7 @@ function composantVerse(pieces: readonly ItemInstance[]): Pick<NonNullable<Ouvra
 }
 
 /** Verse les `composants` d'un ouvrage, des pièces que porte `heroId` (`prisesDesComposants`), sous `source` ; rend ces
- *  pièces et ce qui le dit. ZI 13 l.761 */
+ *  pièces et ce qui le dit. ZI 13 l.762 */
 function verserLesComposants(get: Get, set: Set, heroId: string, composants: readonly ComposantEssentiel[], source: SourceDuFait): { faits: Applique; pieces: ItemInstance[] } {
   const cat = get().catalogue;
   const faits: Applique = [];
@@ -1545,7 +1564,7 @@ function livrerLOuvrage(get: Get, set: Set, h: Combatant, uid: string, activite:
 
 /** L'objet de l'ouvrage achevé `ouvrage` de `h` naît chez lui, à ses Atouts et Défauts et à ce que lui laisse son composant, sous l'Activité `activite`, et
  *  l'ouvrage s'éteint ; de son Métier `metier`, aux doses que ses Talents y ajoutent (`dosesEnPlusDeLOuvrage`) ; rend l'objet et la ligne qui le dit.
- *  LDB 23 l.78 ; ADE II 04 l.102 ; ZI 13 l.447-466, l.804 ; CRB 021 l.149, l.482 */
+ *  LDB 23 l.78 ; ADE II 04 l.102 ; ZI 13 l.448-467, l.805 ; CRB 021 l.149, l.482 */
 function naitreLOuvrage(get: Get, { proprietaire: h, ouvrage }: Chantier, activite: EffectSource | undefined, metier: RefDesignee | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
   const cat = get().catalogue;
   const { id, spec, atouts, defauts, composant, concoction } = garanti(ouvrage.objet, h.id, 'objet de l’ouvrage');
@@ -1564,15 +1583,17 @@ function naitreLOuvrage(get: Get, { proprietaire: h, ouvrage }: Chantier, activi
 
 /** Le travail à DR fixe `ouvrage` de `h` s'achève, sous l'Activité `activite` : l'objet qu'il donne naît chez `h`, aux Qualités
  *  et à la spécialisation de ses options, ou la ligne dit l'achèvement ; rend ces lignes, et ce que jouent l'ouvrage puis ses
- *  options (`acheve`). LSS 42 l.15-73 */
-function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chantier, def: ActivityDef, o: OuvrageFixe): { lines: EntreeDuJournal[]; flows: Flow[] } {
+ *  options (`acheve`) ; `sl`, les DR du Test qui l'achève (`unitesRendues`). LSS 42 l.15-73 ; VDM 03 l.665-671 */
+function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chantier, def: ActivityDef, o: OuvrageFixe, sl: number): { lines: EntreeDuJournal[]; flows: Flow[] } {
   const cat = get().catalogue;
   const activite: EffectSource = { kind: 'activite', id: def.id };
-  const prises = (o.options ?? []).flatMap((g) => g.valeurs.filter((v) => ouvrage.options?.[g.id]?.includes(v.id)));
+  const prises = optionsRetenues(o, ouvrage);
   ecrireLOuvrage(h, ouvrage.uid, undefined);
   const flows = [o, ...prises].flatMap(({ acheve }) => acheve ?? []);
-  if (!o.donne) return { lines: [{ sorte: 'etendu', test: 'activite', objet: dataLabel(def.label), cible: ouvrage.cible, cumul: ouvrage.cible }], flows };
-  const { objet: modele, unites } = o.donne;
+  const don = prises.find((v) => v.donne)?.donne ?? o.donne;
+  if (!don) return { lines: [{ sorte: 'etendu', test: 'activite', objet: dataLabel(def.label), cible: ouvrage.cible, cumul: ouvrage.cible }], flows };
+  const { objet: modele } = don;
+  const unites = don.unites === undefined ? undefined : unitesRendues(don.unites, o.rendement, sl);
   const spec = prises.flatMap((v) => v.specialisation ?? [])[0];
   const qualities = qualitesALaNaissance(prises.flatMap((v) => v.qualite?.id ?? []), cat);
   const objet = garanti(objetDeLOuvrage({ id: modele.id, spec, qualities }, h, get().forgerUnId, cat), modele.id, 'objet du travail');
@@ -1581,19 +1602,25 @@ function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chantier, d
 
 /** Le Test de `h` avance ou achève l'ouvrage que vise `pa`, engagé par `def` : rend ce qui se dit, puis ce que joue son
  *  achèvement. D'une équipe, `h` compte parmi ceux qui le poursuivent, et tient seul le Test qu'un seul tente
- *  (`equipe.voie`) s'il l'a passé. LDB 23 l.78, l.102 ; LDB 12 l.174 ; LSS 42 l.17 ; DPG 33 l.9 ; #897 */
+ *  (`equipe.voie`) s'il l'a passé. Un ouvrage qui se joue d'un seul Test (`seJoueDUnTest`) attend sa réussite.
+ *  LDB 23 l.78, l.102 ; LDB 12 l.174 ; LSS 42 l.17 ; DPG 33 l.9 ; VDM 03 l.665-681, l.736 ; #897 */
 function seanceDeLOuvrage(get: Get, set: Set, pa: PendingActivity, h: Combatant, def: ActivityDef): { lines: EntreeDuJournal[]; flows: Flow[] } {
   const cat = get().catalogue;
   const { proprietaire, ouvrage } = chantierDe(get, garanti(pa.chantier, h.id, 'ouvrage du Test'));
-  const { total, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible de l’ouvrage');
   const fixe = ouvrageFixeDe(def);
+  if (fixe && seJoueDUnTest(ouvrage)) {
+    if (!pa.success) return { lines: [], flows: [] };
+    const { aPreparer, ...prepare } = ouvrage;
+    return aPreparer ? { lines: [cumulerLOuvrage({ proprietaire, ouvrage: prepare }, 0, false, cat)], flows: [] } : acheverLOuvrageFixe(get, { proprietaire, ouvrage }, def, fixe, pa.sl);
+  }
+  const { total, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible de l’ouvrage');
   const voie = fixe?.equipe?.voie;
   const suivi: OuvrageEnCours = fixe?.equipe ? {
     ...ouvrage, oeuvre: true, equipiers: [...new Set([...(ouvrage.equipiers ?? []), h.id])],
     ...(voie && cleDuTeste({ skill: voie.skill }) === cleDuTeste(pa.teste) ? { specialiste: h.id } : {}),
   } : ouvrage;
   if (!done) return { lines: [cumulerLOuvrage({ proprietaire, ouvrage: suivi }, total, echoue, cat)], flows: [] };
-  if (fixe) return acheverLOuvrageFixe(get, { proprietaire, ouvrage: suivi }, def, fixe);
+  if (fixe) return acheverLOuvrageFixe(get, { proprietaire, ouvrage: suivi }, def, fixe, pa.sl);
   if (ouvrage.rune) return { lines: poserLaRune(get, set, { proprietaire, ouvrage }), flows: [] };
   const ne = naitreLOuvrage(get, { proprietaire, ouvrage }, activitySource(pa), 'skill' in pa.teste ? pa.teste.skill : undefined);
   return { lines: ne ? [ne.ligne] : [], flows: [] };
@@ -1792,10 +1819,9 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
     if (!chantier) return ouverteSansCible(def);
     const { proprietaire, ouvrage } = chantier;
     extra.chantier = { heroId: proprietaire.id, uid: ouvrage.uid };
-    extra.drBefore = ouvrage.fait;
-    extra.drTarget = ouvrage.cible;
+    if (!seJoueDUnTest(ouvrage)) Object.assign(extra, { drBefore: ouvrage.fait, drTarget: ouvrage.cible });
     if (ouvrage.objet?.concoction !== undefined) extra.concoction = ouvrage.objet.concoction;
-    if (ouvrage.objet) extra.label = stepDetail(dataLabel(def.label), dataLabel(nomDeLOuvrage(ouvrage, cat)));
+    if (objetDeLOuvrageEnCours(ouvrage, cat) !== undefined) extra.label = stepDetail(dataLabel(def.label), dataLabel(nomDeLOuvrage(ouvrage, cat)));
   } else if (def.resolver === 'invention') {
     extra.invention = garanti(idDObjet(st.composition?.ouvrage, cat), heroId, 'invention composée');
   } else if (def.resolver === 'dressageAnimal') {
@@ -1823,6 +1849,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
     extra.costBrass = cost;
     extra.label = stepDetail(dataLabel(def.label), dataLabel(formatMoney(fromBrass(cost))));
   }
+  if (def.designe) extra.designee = cibleDeLaComposition(get(), heroId, def, { cibles: opts }) ?? ouverteSansCible(def);
   const preJet = preJetDActivite(get(), heroId, def, opts) ?? ouverteSansCible(def);
   // Modificateurs NOMMÉS du pré-jet, fondus en UNE ligne de mod (`pa.mod`/`modLabel`), comme la Menace.
   const mod = preJet.mods.reduce((n, m) => n + m.value, 0);
@@ -1920,6 +1947,10 @@ function revenusDeLActivite(get: Get, set: Set, pa: PendingActivity, h: Combatan
   const def = pa.activityId === undefined ? undefined : activityById(pa.activityId, get().catalogue);
   return compteCommeLesRevenus(def, h) ? prendreLesRevenus(get, set, h, reussie ? 100 : 50, { gain: { carriere: h.career, reussi: reussie } }) : { lines: [] };
 }
+
+/** Ce que gagne qui sème la dissension avec succès : la foule contre sa cible, et l'oreille d'une foule contre une autre.
+ *  LDB 23 l.244, l.248 ; CRB 048 l.133, l.137 */
+const FOULE_ACQUISE = ['foule-acquise', 'oreille-d-une-foule'] as const satisfies readonly EffetDurableId[];
 
 /** Réputation : `costBrass` dépensé dans tous les cas ; le `statusMod` de `delta` vaut « pour la prochaine aventure », il se
  *  pose à la clôture (`closeOps`, appliqués par `cloreLInterlude`). LDB 23 l.228-234 ; CRB 048 l.188 */
@@ -2047,9 +2078,6 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       if (pa.sl <= -2) return apprend({ issue: 'meprise', valeur: 0 }); // ADE II 04 l.50-52
       return { lines: [] }; // ADE II 04 l.49
     }
-    case 'wrathOfTheGods':
-      // Point d'entrée hors-Prière sur la table existante (engine/miscast). ACE 12 l.15
-      return { lines: applyMiscast(get, set, h, 'colere') };
     case 'masterWeapon': {
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it?.trappingId) return { lines: [] };
@@ -2114,9 +2142,11 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       return { lines: [], patch: { dissensionReady: true } };
     }
     case 'dissensionEmeute': {
-      // LDB 23 l.242-248
+      // LDB 23 l.242-248 ; CRB 048 l.133-137
       const revenus = revenusDeLActivite(get, set, pa, h, pa.success);
-      return { lines: revenus.lines, patch: { ...revenus.patch, dissensionReady: false } };
+      const cible = pa.designee;
+      const gagnes = pa.success && cible ? applyOps(h, FOULE_ACQUISE.map((effet) => ({ op: 'effetDurable', effet, cible, pourLaProchaineAventure: 'pendant' })), { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) : [];
+      return { lines: [...revenus.lines, ...gagnes], patch: { ...revenus.patch, dissensionReady: false } };
     }
     case 'invention': {
       // Plan d'une invention : CRB 048 l.165, l.169
@@ -2279,6 +2309,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
   payerLeTuteur(get, set, h.id, tuteur, source);
   depenserDesActivites(get, set, heroId, def);
   get().ecrireAuJournal(entreeDeFait(h, faitDAcquis(h, opt.kind === 'caracteristique' ? { quoi: 'caracteristique', caracteristique: { id: opt.id } } : { quoi: 'competence', competence: { id: opt.id, ...(opt.spec === undefined ? {} : { spec: opt.spec }) } }, true), source));
+  if (opt.kind === 'caracteristique') accomplirLActe(get, set, heroId, (c) => jouerLAugmentation(get, set, c, opt.id));
 }
 
 /** Ce que le tuteur d'une Activité enseigne : un Talent, ou l'option d'Entraînement (`cleDEntrainement`). */
@@ -2359,6 +2390,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   const itl = get().interlude;
   const st = itl?.perHero[pa.heroId];
   const h = porteurParId(get(), pa.heroId);
+  const peche = h?.sinPoints ?? 0; // LDB 40 l.36, l.46
   const def = activityById(pa.activityId, get().catalogue);
   set({ pendingActivity: null });
   if (refuseSi(get, set, (s) => refusDeConfirmerLActivite(s, pa))) return;
@@ -2404,7 +2436,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   // MSRC 16 l.152 ; LDB 17 l.81) se joue AVANT l'écriture UNIQUE, qui capte ses mutations. CADENCE-AWARE : `set` threadé → le
   // sous-Test de FM (palier 2) d'un héros s'ouvre en MODALE de jet scène (`routeTriggeredTest` hors combat), qui SURVIT à
   // l'écriture interlude/party finale (clés disjointes).
-  lines.push(...jouerLIssueDuTest(get, pa.heroId, { reussi: pa.success, sl: pa.sl, jet: { porteur: pa.heroId, teste: pa.teste }, set }));
+  lines.push(...jouerLIssueDuTest(get, pa.heroId, { reussi: pa.success, sl: pa.sl, de: pa.roll, jet: { porteur: pa.heroId, teste: pa.teste }, peche, set }));
   lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
   differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, auteurId: null, label: def.label, source, issue }) });
@@ -2686,7 +2718,7 @@ function aiderLesOuvrages(get: Get, set: Set): void {
     ecrireLOuvrage(proprietaire, ouvrage.uid, ouvrage);
     if (!gens) continue;
     const total = ouvrage.fait + gens;
-    const { lines, flows } = total >= ouvrage.cible ? acheverLOuvrageFixe(get, { proprietaire, ouvrage }, def, fixe) : { lines: [cumulerLOuvrage({ proprietaire, ouvrage }, total, false, cat)], flows: [] };
+    const { lines, flows } = total >= ouvrage.cible ? acheverLOuvrageFixe(get, { proprietaire, ouvrage }, def, fixe, 0) : { lines: [cumulerLOuvrage({ proprietaire, ouvrage }, total, false, cat)], flows: [] };
     set(touchActors(get()));
     get().ecrireAuJournal(lines);
     for (const flow of flows) jouerFlowEntier(runFlow(get, set, flow, def.label, { heroId: proprietaire.id, activite: def.id }));
@@ -2766,6 +2798,12 @@ export function creerActionsDInterlude(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
+/** Ce qu'accomplirait `heros` à pratiquer l'Activité composée `c` : elle, et l'Augmentation qu'elle lui donne. LDB 40 l.25-31 */
+export function faitsDeLaPratique(heros: Combatant, c: CompositionDActivite, cat: Catalogue): FaitAccompli[] {
+  const augmente = c.entrainement === undefined ? undefined : optionDEntrainement(heros, c.entrainement, cat);
+  return [{ trigger: 'onActivite', activite: c.activite }, ...(augmente?.kind === 'caracteristique' ? [{ trigger: 'onAugmentation', caracteristique: augmente.id } as const] : [])];
+}
+
 /** Pratique l'Activité `c` que compose le héros `heroId`, que le choix `pratiquer` a jugée (`refusDeLaComposition`) :
  *  la dépense seule d'une Activité prise en commun qui en attend d'autres (`attendusEnCommun`), engage ou poursuit un ouvrage (`pratiquerLOuvrage`), suit l'Entraînement, accomplit le Rituel (VDM 02 l.777), sinon ouvre l'Activité sur ses cibles.
  *  LDB 23 l.5 */
@@ -2776,7 +2814,10 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
   if (attendus.length) {
     depenserDesActivites(get, set, heroId, def);
     get().ecrireAuJournal(entreeDeDonnee({ category: 'activities', id: def.id }, { nature: 'activiteEnAttente', nom: nomDe(heros), autres: attendus.map((h) => nomDe(h)) }));
-  } else if (def.flow) {
+    return;
+  }
+  if (!franchirLaPorte(get, set, heros, faitsDeLaPratique(heros, c, get().catalogue), { verbe: 'fenetreChoisir', args: ['interlude', 'pratiquer', true, heroId] })) return;
+  if (def.flow) {
     // L'entrée d'offre se prend par le cœur de l'offre, qui paie le prix de la composition, portée par le héros qui la
     // pratique ; puis elle se décompte de son budget. LDB 23 l.5, l.197 ; `docs/plans/2026-12-01-lieu-unique.md` § 7.4
     const cat = get().catalogue;
@@ -2785,6 +2826,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const benediction = benedictionDeLaComposition(get(), heroId, def, c);
     const rejoint = sorteARejoindre(def) === undefined ? undefined : etablissementDeLaComposition(get(), heroId, def, c)?.ref;
     const ouvrage = ouvrageACommander(def, c, cat);
+    const designee = def.designe && garanti(cibleDeLaComposition(get(), heroId, def, c), def.id, 'cible désignée');
     const prix = prixDeLaComposition(get(), heroId, def, c);
     if (ouvrage) get().ecrireAuJournal(verserLesComposants(get, set, heroId, composantsACommander(garanti(entreeDe('trappings', ouvrage.id, cat), ouvrage.id, 'ouvrage commandé')), { entite: { kind: 'activite', id: def.id } }).faits);
     const finance = niveauAFinancer(get(), heroId, def, c);
@@ -2793,6 +2835,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     const aComposer = objetAComposer(def);
     const auNoir = objetsAuNoir(aComposer, cat).find((o) => o.id === c.ouvrage);
     const objet = aComposer && !auNoir && c.ouvrage !== undefined ? garanti(objetCompose(heros, c.ouvrage, c.atouts, cat), c.ouvrage, 'objet composé') : undefined;
+    const clientele = clienteleVisee(heros, def, c, cat);
     const region = regionOuSeTientLeGroupe(get())?.id;
     if (developpe && prix && 'montant' in prix) noterLeCout(get, set, developpe, garanti(typeof prix.montant.brass === 'number' ? prix.montant.brass : undefined, def.id, 'coût littéral d’un niveau'));
     conclureLaPrise(get, set, {
@@ -2801,6 +2844,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
       flow: flowDeLActivite(def, viseDuTrait(heros, c.cibles.traitPsy), specialisationChoisie(def, c.ouvrage, cat), {
         ...(c.batiment === undefined ? {} : { batiment: c.batiment }),
         ...(c.contact === undefined ? {} : { contact: c.contact }),
+        ...(designee ? { designee } : {}),
         ...(c.possession === undefined ? {} : { possession: c.possession }),
         ...(ouvrage ? { ouvrage } : {}),
         ...(c.montant === undefined ? {} : { montant: c.montant }),
@@ -2812,6 +2856,7 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
         ...(objet ? { objet } : {}),
         ...(auNoir ? { auNoir } : {}),
         ...(c.cibles.itemUid === undefined ? {} : { ecoule: c.cibles.itemUid }),
+        ...(clientele ? { clientele: clientele.difficulty } : {}),
         ...(c.vise === undefined ? {} : { vise: c.vise }),
         ...(c.sens === undefined ? {} : { sens: c.sens }),
         ...(c.cibles.identite === undefined ? {} : { identite: { statut: garanti(entreeDe('careerLevels', c.cibles.identite, cat), c.cibles.identite, 'identité').status, ...(region === undefined ? {} : { region }) } }),
@@ -2911,6 +2956,7 @@ export function choixDInterlude(get: Get, set: Set) {
       discipline: poser('discipline'),
       batiment: poser('batiment'),
       contact: poser('contact'),
+      cible: poser('cible'),
       vise: poser('vise'),
       sens: poser('sens'),
       identite: (identite, pid) => {
@@ -2969,7 +3015,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'tableDuGroupe', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'exploitationDuBien', 'evolutionDuContact', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'choixDUnObjet', 'bonusDeDressage', 'expeditionFinancee', 'effetDiffere', 'conscienceDeLExecutant', 'ordreALExecutant', 'activiteConfiee', 'seanceDArtefact', 'produitFini', 'qualiteDObjet', 'cibleRenommee'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'tableDuGroupe', 'tableDEvenement', 'choixDeLEntreprise', 'choixDuPret', 'suiteDEvenement', 'evenementDuBien', 'exploitationDuBien', 'evolutionDuContact', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'choixDUnObjet', 'bonusDeDressage', 'expeditionFinancee', 'effetDiffere', 'conscienceDeLExecutant', 'ordreALExecutant', 'activiteConfiee', 'seanceDArtefact', 'produitFini', 'qualiteDObjet', 'cibleRenommee'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Le d10 de l'Indice d'un placement (`etapeDeLIndice`). */
@@ -3039,6 +3085,8 @@ export const TABLES = {
     /** Ce que choisit le héros de l'étape pour une op de son Entreprise (`appliquerLeChoixDeLEntreprise`).
      *  ADE3 09 l.107, l.123, l.127 ; ADE3 16 l.31 ; ADE3 17 l.37 */
     choixDeLEntreprise: (get, set, step, hero) => (hero ? { applique: appliquerLeChoixDeLEntreprise(get, set, step, hero.id) } : undefined),
+    /** Le Personnage à qui l'enseignant prête un rang de Talent (`appliquerLeChoixDuPret`). AA 12 l.41 */
+    choixDuPret: (get, set, step, hero) => (hero ? { applique: appliquerLeChoixDuPret(get, set, step, hero.id) } : undefined),
     /** La rangée de la suite jouée pour le héros de l'étape (`etapeDeLaSuite`). ADE3 18 l.31 */
     suiteDEvenement: (get, set, step, hero) => {
       const id = step.meta?.rangeeDeSuite;

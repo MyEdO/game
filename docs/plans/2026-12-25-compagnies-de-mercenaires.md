@@ -10,7 +10,7 @@ Fini : au duché d'Ubersreik, le joueur trouve une compagnie franche, l'engage a
 
 ## Ce que disent les livres
 
-- Un contrat pour une durée, au plus offrant ; certains changent de camp en pleine campagne ; malheur à l'employeur qui viole le sien (AA 04 l.32, l.57). « Si vous ne pouvez pas les battre, achetez-les ! » (AA 04 l.252).
+- Un contrat pour une durée, au plus offrant ; certains changent de camp en pleine campagne ; malheur à l'employeur qui viole le sien (AA 04 l.32, l.57). « Si vous ne pouvez pas les battre, achetez-les ! » (AA 04 l.253).
 - Une licence de recrutement s'achète au dirigeant du lieu, un noble ou le conseil d'une ville franche (AA 04 l.88-92).
 - Les mercenaires se paient au Statut, chaque jour ; impayés deux jours, ils partent, sauf Commandement (ADE II 08 l.55-56). Déjà joué par `soldeDesTroupes.ts`.
 - Au duché : les Maraudeurs du duc Trott, enrôlés par les Jungfreud alliés par mariage, tiennent Alteberg sous Absolem (AU2 55 l.9-27 ; AU2 49 l.7-9). La Compagnie Nuvala, des piquiers tiléens, doute de lui (AU2 55 l.71). Un chef se défie au combat (AU2 55 l.83).

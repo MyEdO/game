@@ -125,6 +125,7 @@ const LIVRE: Required<TableDuCoeur> = {
   },
   'allonge-longueur-d-arme': { 'arme-plus-longue': { mod: -10, ref: 'LDB 62 l.172' } },
   'equipe-incomplete-machine-de-guerre': { 'equipe-incomplete': { mod: -20, ref: 'ADE II 8 l.233' } },
+  'servants-manquants': { 'par-servant': { mod: -10, ref: 'DPG 27 l.7' } },
   avantage: { 'par-point': { mod: 10, ref: 'LDB 14 l.215' } },
   'allure-forcee-attelage': { 'par-km': { mod: -10, ref: 'EDOC 07 l.229' } },
   'faim-et-soif': { 'test-suivant': { mod: -10, ref: 'LDB 18 l.338' } },
@@ -403,7 +404,7 @@ describe('valeurs chiffrées des entités — la donnée porte le nombre du livr
     expect(findTraitById('nuee')?.passive).toContainEqual({ op: 'incomingAttackMod', mode: 'distance', amount: 40 });
     expect(findTraitById('parasite')?.passive).toContainEqual({ op: 'incomingAttackMod', mode: 'melee', amount: -10 });
   });
-  it('Salve : −10 par tir suivant (AA 10 l.262) ; Arme d’équipe : −10 par Défaut redoublé (MDG 12 l.460)', () => {
+  it('Salve : −10 par tir suivant (AA 10 l.262) ; Arme d’équipe : −10 par Défaut redoublé (MDG 12 l.462)', () => {
     expect(findQualityById('salve')?.capabilities?.salvo).toEqual({ parTirSuivant: -10 });
     expect(findQualityById('arme-d-equipe')?.capabilities?.crewedTeam).toBe(-10);
   });

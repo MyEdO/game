@@ -25,8 +25,8 @@ describe('Blessures critiques sur un navire (MDG 13)', () => {
     expect(findTableEntry(rangees('coque'), 8).shrapnel).toBe(6);
     expect(findTableEntry(rangees('coque'), 10).ops).toEqual([{ op: 'condition', id: { id: 'voie-d-eau' }, value: 4 }]);
     // Cargaison : 3-4 → En flammes 1 ; 9-10 → 3 En flammes + 1d10 Critiques Coque.
-    expect(findTableEntry(rangees('cargaison'), 3).ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 1 }]);
-    expect(findTableEntry(rangees('cargaison'), 10).ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 3 }]);
+    expect(findTableEntry(rangees('cargaison'), 3).ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 1, emplacement: { id: 'cargaison' } }]);
+    expect(findTableEntry(rangees('cargaison'), 10).ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 3, emplacement: { id: 'cargaison' } }]);
     expect(findTableEntry(rangees('cargaison'), 10).hullCrits).toEqual({ dice: { n: 1, sides: 10 } });
     // Gréement : 10 → Mât brisé (réf par id), Éclats 10.
     expect(findTableEntry(rangees('greement'), 10).id).toBe('mat-brise');

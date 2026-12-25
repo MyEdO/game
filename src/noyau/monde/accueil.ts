@@ -50,7 +50,7 @@ export function accueilDuVisiteur(accueil: AccueilDuGroupe, v: Visiteur, devant:
   const rangee = findTableEntry(findEffectTableById(accueil.table, cat).entries, ecart);
   return {
     ecart,
-    traits: rangee.ops.flatMap((op) => (op.op === 'grantPsychTrait' && psychologieOfferte(op.psychType.id, cat)
+    traits: rangee.ops.flatMap((op) => (op.op === 'grantPsychTrait' && op.psychType && psychologieOfferte(op.psychType.id, cat)
       ? [{ ...traitOctroye(op), cible: ciblePsy.individu(v.heros.id), src: SOURCE_DE_L_ACCUEIL }] : [])),
   };
 }

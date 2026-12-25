@@ -45,7 +45,7 @@ export function toutJouer(
     const jette = !!pt || etape?.target != null;
     if (jette) tests.push([id, skill]);
     if (etape) genres.push(etape.kind);
-    lesDesA(5, !jette || reussi({ id, skill }) ? 1 : 99, () => {
+    lesDesA(5, !jette || reussi({ id, skill }) ? 1 : 98, () => {
       if (pt) { banc.actions.jetLancer('test'); banc.actions.jetValider('test'); return; }
       avanceEtapeCascade(banc.getState, undefined, (e) => {
         if (!e.options?.some((o) => o.key === 'oui')) return undefined;

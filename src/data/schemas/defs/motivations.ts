@@ -7,7 +7,7 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { listeCle } from '../grammaire/collection-cle';
-import { acteDeMotivationSchema } from '../grammaire/motivation';
+import { acteReconnuSchema } from '../grammaire/motivation';
 
 export const file = 'motivations.json';
 export const famille = 'entite';
@@ -16,7 +16,7 @@ const doc = document(
   'motivations',
   famille,
   {
-    reconnue: listeCle(acteDeMotivationSchema, 'id'),
+    reconnue: listeCle(acteReconnuSchema, 'id'),
     /** GMB 30 l.129-131 */
     ruineuse: z.literal(true).optional(),
   },

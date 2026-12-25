@@ -21,6 +21,7 @@ import type { TraitList } from '../engine/statEntry';
 import type { SuiteDeCoup } from './pendings';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -75,7 +76,7 @@ function nomsDeLAttaque(kind: string): { option: string; reticule: string; modal
 /** Côté défenseur : nom que la modale de défense lit (`pd.weapon.label`), par gratuite de la file du tour. */
 function nomsDeLaDefense(): Map<string, string> {
   const { H, E } = engage('creature');
-  const suite: SuiteDeCoup = { restitution: { prevActed: false }, manoeuvre: { id: 'arme' }, enchainement: { mode: 'aucun' } };
+  const suite: SuiteDeCoup = { passe: PASSE, restitution: { prevActed: false }, manoeuvre: { id: 'arme' }, enchainement: { mode: 'aucun' } };
   expect(maybeOpenDefense(g, banc.setState, E, H, E.weapons[0], suite), 'la fenêtre de l’attaque d’Arme s’ouvre').toBe(true);
   const noms = new Map<string, string>();
   for (let garde = 0; garde < 10 && g().pendingDefense; garde++) {

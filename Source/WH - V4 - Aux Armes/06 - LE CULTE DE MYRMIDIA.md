@@ -409,7 +409,8 @@ Comme l'éducation est très importante pour le culte, la plupart des temples ab
 
 Les autres bâtiments sont les quartiers des prêtres et les baraquements des défenseurs du temple.
 
-<span id="page-80-0" data-folio="78"></span>
+## <span id="page-80-0" data-folio="78"></span>**PRÊTRE DE MYRMIDIA** Humains
+
 *Vous prisez l'honneur, l'obéissance et l'excellence martiale et tactique, pour suivre l'exemple de votre déesse protectrice, Myrmidia*.
 
 Les prêtres de Myrmidia de l'Ordre de la Lance Vertueuse et de l'Ordre de la Furie aident à organiser les rassemblements du culte, à répandre ses enseignements et à mener ses cérémonies. Ils sont souvent recherchés comme conseillers par les généraux et les commandants de mercenaires, surtout en Tilée et en Estalie.
@@ -426,7 +427,6 @@ Les prêtres de Myrmidia de l'Ordre de la Lance Vertueuse et de l'Ordre de la Fu
 |---------------------------------------------|----|---|---|---|----|-----|-----|----|-----|
 | CC                                          | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 | h                                           |    | ④ |   | ② | ③  |     | h   |    | h   |
-
 
 
 ## **Évolution de Carrière**

@@ -9,6 +9,7 @@ import { doAttack } from './combatFlow';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 // LDB 21 l.33 ; LDB 85 l.41-43 — #4011 (G4).
 let banc: Banc;
@@ -31,7 +32,7 @@ function jouer(fenetre: Fenetre) {
   banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(E.id) } });
   if (fenetre === 'deviation') imposerLesD100(11, 23, 11, 23, 11, 23, 11, 23);
   else imposerLesD100(20, 23, 20, 23, 20, 23, 20, 23, 20, 23, 20, 23);
-  doAttack(g, banc.setState, E, H);
+  doAttack(g, banc.setState, PASSE, E, H);
   const tour = g().battle!.turn;
   const defenseEchoue = () => { g().jetLancer('defense'); g().jetImposerLeResultat('defense', 97); g().jetValider('defense'); };
   defenseEchoue();

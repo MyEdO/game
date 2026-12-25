@@ -1044,7 +1044,7 @@ export function dupliquerLEntite(scene: Scene, ent: SceneEntity, contexte: Conte
 }
 
 /** Pose une troupe de `n` copies du personnage `ent` (`placerDesCopies`). Chaque copie tire ses Caractéristiques
- *  au hasard (LDB 77 l.108), sauf sur la fiche d'un individu nommé (`ficheNommee`, LDB 77 l.85), et entre dans les
+ *  au hasard (LDB 77 l.109), sauf sur la fiche d'un individu nommé (`ficheNommee`, LDB 77 l.85), et entre dans les
  *  rencontres de `ent` (`avecLesAppartenancesDe`). Moins de `n` copies quand la couche manque de cases. */
 export function poserUneTroupe(scene: Scene, ent: SceneEntity, n: number, contexte: ContexteDesCopies): { scene: Scene; ids: string[] } {
   const modele: SceneEntity = ficheNommee(ent, contexte.presetDe, contexte.catalogue) ? ent : { ...ent, combat: { ...ent.combat, randomChars: true } };

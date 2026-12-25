@@ -18,6 +18,7 @@ import { stepInteraction } from './cascade';
 import { MAIN_RENDUE } from './combatEffects';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -155,7 +156,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     const e = enemy({});
     const h = hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, criticalWounds: 0 });
     setBattle([e, h]);
-    const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes());
+    const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes(), { suite: { passe: PASSE } });
     // La sévérité se tire DANS la fenêtre pour TOUT porteur — la déviation, elle, n'a rien à sacrifier :
     // l'étape existe, sans voies. Une étape et une seule (jamais une 2ᵉ fenêtre pour le même coup).
     expect(suspended).toBe(MAIN_RENDUE);
@@ -174,7 +175,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     const e = enemy({});
     const h = hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, items: [wornPiece(3)], criticalWounds: 0 });
     setBattle([e, h]);
-    expect(applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes()), 'suspendu').toBe(MAIN_RENDUE);
+    expect(applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes(), { suite: { passe: PASSE } }), 'suspendu').toBe(MAIN_RENDUE);
     expect(tireLaSeverite().options?.map((o) => o.key)).toEqual(['devier', 'subir']);
     const hh = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(degatsSubis(hh.items!.find((i) => i.uid === 'arm1')!)).toBe(0);
@@ -184,7 +185,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     const e = enemy({});
     const h = hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, items: [wornPiece(3)], criticalWounds: 0 });
     setBattle([e, h]);
-    const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes());
+    const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes(), { suite: { passe: PASSE } });
     expect(suspended).toBe(MAIN_RENDUE);
     const tiree = tireLaSeverite();
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true); // « Dévier »
@@ -201,7 +202,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     expect(tenuParUnHumain(banc.getState(), 'e1'), 'sans siège MJ, personne ne tient cet ennemi').toBe(false);
     // Sa décision se prend AVANT toute poussée d'étape : un dé tiré ici serait tiré puis JETÉ
     // (`applyCritAndFinalize` est sauté quand la déviation a eu lieu).
-    const des = comptesDes(() => applyAttackResult(banc.getState, banc.setState, h, e, critWeapon, critRes()));
+    const des = comptesDes(() => applyAttackResult(banc.getState, banc.setState, h, e, critWeapon, critRes(), { suite: { passe: PASSE } }));
     const ee = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;
     expect(ee.armour.corps).toBe(2);        // l'automate dévie : −1 PA de statbloc
     expect(ee.criticalWounds ?? 0).toBe(0); // Critique ignoré
@@ -217,7 +218,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: 1 } });
     expect(tenuParUnHumain(banc.getState(), 'e1'), 'un siège MJ tient les ennemis').toBe(true);
     // La décision appartient à la VICTIME : le MJ la tient, donc c'est LUI qui tranche — pas l'automate.
-    const suspended = applyAttackResult(banc.getState, banc.setState, h, e, critWeapon, critRes());
+    const suspended = applyAttackResult(banc.getState, banc.setState, h, e, critWeapon, critRes(), { suite: { passe: PASSE } });
     expect(suspended, 'la fenêtre doit s’ouvrir pour le porteur tenu').toBe(MAIN_RENDUE);
     const etapes = banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'deviation');
     expect(etapes, 'une seule fenêtre pour la Blessure critique').toHaveLength(1);
@@ -232,7 +233,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     const e = enemy({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, criticalWounds: 0 });
     setBattle([h, e]);
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: 1 } });
-    applyAttackResult(banc.getState, banc.setState, h, e, critWeapon, critRes());
+    applyAttackResult(banc.getState, banc.setState, h, e, critWeapon, critRes(), { suite: { passe: PASSE } });
     const tiree = tireLaSeverite();
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, false); // « Subir »
     const ee = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;
@@ -244,7 +245,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     const h = hero({});
     const e = avecEcailles(enemy({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, criticalWounds: 0 }));
     setBattle([h, e]);
-    applyAttackResult(banc.getState, banc.setState, h, e, critWeapon, critRes());
+    applyAttackResult(banc.getState, banc.setState, h, e, critWeapon, critRes(), { suite: { passe: PASSE } });
     // Aucun siège humain ne tient l'ennemi : le socle résout sa table D'OFFICE au rang du curseur et
     // l'étape se franchit (`cascade.poserLeCurseur`) — même code que pour un porteur tenu.
     draineCascade(banc.getState);
@@ -257,7 +258,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     const e = enemy({});
     const h = avecEcailles(hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, items: [wornPiece(3)], criticalWounds: 0 }));
     setBattle([e, h]);
-    const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes());
+    const suspended = applyAttackResult(banc.getState, banc.setState, e, h, critWeapon, critRes(), { suite: { passe: PASSE } });
     expect(suspended).toBe(MAIN_RENDUE);
     const tiree = tireLaSeverite();
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true);

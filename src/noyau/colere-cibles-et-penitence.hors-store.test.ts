@@ -193,10 +193,10 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
     expect(gate(H, 'mouvement').ok).toBe(true);
     expect(gate(H, 'usage-objet').ok, 'Action gratuite, LDB 13 l.106').toBe(true);
 
-    castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, E), 'arme-aethyrique');
+    castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, E), 'arme-aethyrique', null);
     expect(banc.getState().pendingCast).toBeNull();
     expect(banc.getState().refus?.raison).toEqual({ motif: 'priereImposee', qui: 'Prêtre', source: 'Effet' });
-    castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, H), GUERISON);
+    castSpell(banc.getState, banc.setState, reluDans(banc.getState, H), reluDans(banc.getState, H), GUERISON, null);
     expect(banc.getState().pendingCast?.spellId).toBe(GUERISON);
   });
 

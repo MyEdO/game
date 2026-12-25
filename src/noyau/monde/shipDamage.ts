@@ -1,6 +1,6 @@
 /**
  * Foyer COQUE — vocabulaire UNIQUE des Dégâts/soins de coque (MSRC 7, MDG 13-15) : les Dégâts reçus (bélier,
- * échouage, collision) se déduisent du BE et des PA de la coque par l'op `wounds` (MSRC 07 l.46 ; MDG 12 l.58) ; ceux de
+ * échouage, collision) se déduisent du BE et des PA de la coque par l'op `wounds` (MSRC 07 l.46 ; MDG 12 l.60) ; ceux de
  * la coque même, dont la réparation temporaire cède, non (`sansDeduction` ; MSRC 07 l.117 ; MDG 13 l.651).
  *
  * SOURCE UNIQUE de la coque : `state.vessel.wounds` (#296). Le Combattant-coque de trajet
@@ -18,7 +18,7 @@ import { applyOps, type OpsCtx } from '../../engine/ops';
 export type LotDeCoque = Pick<OpsCtx, 'label' | 'source'> & { sansDeduction?: true };
 
 /** Inflige `amount` Dégâts au Combattant-coque, BE et PA de la coque déduits sauf `sansDeduction`.
- *  MSRC 07 l.46 ; MDG 12 l.58. Mute `hull` en place ; renvoie le journal `applyOps`, ses faits sous la source de `lot`
+ *  MSRC 07 l.46 ; MDG 12 l.60. Mute `hull` en place ; renvoie le journal `applyOps`, ses faits sous la source de `lot`
  *  (`sourceDuLot`). */
 export function damageHull(hull: Combatant, amount: number, { sansDeduction, ...lot }: LotDeCoque & Pick<OpsCtx, 'idNeuf'>): EntreeDuJournal[] {
   if (amount <= 0) return [];

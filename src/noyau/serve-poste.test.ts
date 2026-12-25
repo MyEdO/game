@@ -32,7 +32,7 @@ const enemyAt = (id: string, x: number, y: number): Combatant =>
 
 /** Coque AMIE dont l'équipage inclut le canonnier — son cap (`facing[hull]`) détermine l'arc. */
 const hull = (): Combatant =>
-  ({ id: 'hull', label: 'Chaloupe', kind: 'pnj', pos: { x: 5, y: 5 }, crewIds: ['gunner'], wounds: { current: 20, max: 20 }, conditions: [], weapons: [] }) as unknown as Combatant;
+  ({ id: 'hull', label: 'Chaloupe', kind: 'pnj', pos: { x: 5, y: 5 }, crewIds: ['gunner'], postes: [poste], wounds: { current: 20, max: 20 }, conditions: [], weapons: [] }) as unknown as Combatant;
 
 const battle = (combatants: Combatant[]): BattleState =>
   ({ combatants, order: combatants.map((c) => c.id), turn: 0, movementUsed: 0, action: null, selectedSpellId: null, acted: false, over: null }) as unknown as BattleState;

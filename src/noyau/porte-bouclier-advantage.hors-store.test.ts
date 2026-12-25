@@ -11,6 +11,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -58,7 +59,7 @@ describe('Porte-Bouclier — Avantage en défense PERDUE (LDB 10 l.972)', () => 
   it('défense PERDUE au Bouclier + Porte-Bouclier 2 → le défenseur gagne 2 Avantages (consolation)', () => {
     seedBattleRng(7);
     const { attacker, defender } = setup([{ talentId: 'porte-bouclier', times: 2 }]);
-    applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0], loseWithShield);
+    applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0], loseWithShield, { suite: { passe: PASSE } });
     expect(adv(defender.id)).toBe(2); // +niveau, APRÈS la perte d'Avantage due à la Blessure
   });
 
@@ -66,7 +67,7 @@ describe('Porte-Bouclier — Avantage en défense PERDUE (LDB 10 l.972)', () => 
     seedBattleRng(7);
     const { attacker, defender } = setup([{ talentId: 'porte-bouclier', times: 2 }]);
     applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0],
-      { ...loseWithShield, hit: false, issue: MANQUE_DE_TEST, woundsLost: 0, advantageTo: 'defenseur' });
+      { ...loseWithShield, hit: false, issue: MANQUE_DE_TEST, woundsLost: 0, advantageTo: 'defenseur' }, { suite: { passe: PASSE } });
     expect(adv(defender.id)).toBe(1); // défense gagnée = +1 standard, aucun niveau de Bouclier ajouté
   });
 
@@ -74,14 +75,14 @@ describe('Porte-Bouclier — Avantage en défense PERDUE (LDB 10 l.972)', () => 
     seedBattleRng(7);
     const { attacker, defender } = setup([{ talentId: 'porte-bouclier', times: 2 }]);
     applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0],
-      { ...loseWithShield, parryWeapon: SWORD });
+      { ...loseWithShield, parryWeapon: SWORD }, { suite: { passe: PASSE } });
     expect(adv(defender.id)).toBe(0);
   });
 
   it('défense PERDUE au Bouclier mais SANS le Talent → aucune consolation', () => {
     seedBattleRng(7);
     const { attacker, defender } = setup([]);
-    applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0], loseWithShield);
+    applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0], loseWithShield, { suite: { passe: PASSE } });
     expect(adv(defender.id)).toBe(0);
   });
 
@@ -89,7 +90,7 @@ describe('Porte-Bouclier — Avantage en défense PERDUE (LDB 10 l.972)', () => 
     seedBattleRng(7);
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const { attacker, defender } = setup([{ talentId: 'porte-bouclier', times: 2 }]);
-    applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0], loseWithShield);
+    applyAttackResult(banc.getState, banc.setState, attacker, defender, attacker.weapons[0], loseWithShield, { suite: { passe: PASSE } });
     expect(adv(defender.id)).toBe(0); // le gain va (ou non) à la réserve de camp, jamais au combattant
   });
 });
