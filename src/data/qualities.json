@@ -1879,7 +1879,9 @@
               },
               "opposed": {
                 "attacker": "force",
-                "attackerSkill": "athletisme",
+                "attackerSkill": {
+                  "id": "athletisme"
+                },
                 "attackerLabel": "Force/Athlétisme"
               }
             },

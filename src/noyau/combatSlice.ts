@@ -128,7 +128,6 @@ import {
   siegeBlastRadiusTiles,
   startleOnStormAtCombatStart,
   stampEnvWeatherAtCombatStart,
-  windsOfMagicAtCombatStart,
   releaseSeatsOfCombatants,
   payerLeTirRapide,
   defenseEnv,
@@ -136,6 +135,7 @@ import {
   coupPrincipal,
   tenirLaPanoplie,
   refusDuSupport,
+  reprendreLaRelance,
   caseDeLaMontureEmportee,
   startVisee,
 } from './combatFlow';
@@ -270,7 +270,7 @@ import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
-import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
+import { spendResolveForPsychImmunity, ciblesDAnimositeAcquise } from '../engine/psychology';
 import {
   recomputeLoadout,
   chargerLesArmesDuCombattant,
@@ -383,15 +383,15 @@ import { continueSeaActivitiesAfterCascade } from './seaActivities';
 import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleValue } from '../engine/crewMorale';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
-import { acquerirLeTrait } from './cibleAcquise';
+import { testerLAnimosite } from './cibleAcquise';
 import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   actionDuVerbe,
-  coeurDeLaPartie,
   collectionDuCatalogue,
   depenseOfferteDe,
   entreeDe,
   regle,
+  regleActive,
   type Catalogue,
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
@@ -430,7 +430,7 @@ import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
 import { batteryBlock, currentTargetingMode, lancerLaManoeuvre, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
 import { etapeDeLiberation } from './combat/recover';
-import { fireRoundStartTriggers } from './combat/roundHooks';
+import { fireRoundStartTriggers, tirerLesVents } from './combat/roundHooks';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
 import {
@@ -456,7 +456,7 @@ import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
 import { tileKey, Pt } from './monde/path';
 import { chebyshev, distanceEntre } from '../engine/grid';
 import { coteDeLEmpreinte, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
-import { combatOrder, departageEn5e, rollInitiative, type Departage } from './combatSetup';
+import { combatOrder } from './combatSetup';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './combat/initiativeDeCombat';
 import { dansLaZoneJouable, isMerScene, type Scene } from './monde/scene';
 import { dansLaCarte } from './sceneEditLecture';
@@ -667,16 +667,10 @@ function refuseParSonEntree(get: Get, set: Set, entree: string, active: Combatan
   return true;
 }
 
-/** Animosité & Haine sur Destin dépensé (ADE II 09 l.15) : sur un Test de Calme raté (`calmeDAcquisition`), le
- *  Trait envers l'une des Cibles qu'offre le tueur `foeId` (`ciblesDAnimositeAcquise`, `acquerirLeTrait`) ; rend
- *  son entrée de journal, `null` sans Trait posé d'office. */
-function acquireAnimositeOnFate(get: Get, set: Set, hero: Combatant, foeId: string | undefined): EntreeDuJournal | null {
-  const jeu = get();
-  const tueur = foeId === undefined ? undefined : porteurParId(jeu, foeId);
-  if (!tueur) return null;
-  const calme = calmeDAcquisition(hero, 'intermediaire', battleRng(), jeu.catalogue);
-  if (!calme || calme.success) return null;
-  return acquerirLeTrait(get, set, hero, PSY.animosite, ciblesDAnimositeAcquise(hero, tueur, jeu.catalogue));
+/** L'Animosité que le héros qui vient de sacrifier son Destin peut acquérir envers le tueur `foeId`. ADE II 09 l.15 */
+function animositeDuDestin(get: Get, set: Set, hero: Combatant, foeId: string | undefined): void {
+  const tueur = foeId === undefined ? undefined : porteurParId(get(), foeId);
+  if (tueur) testerLAnimosite(get, set, hero, ciblesDAnimositeAcquise(hero, tueur, get().catalogue));
 }
 
 /** Hors bataille, le Destin résolu du héros `heroId` rend la main à ce qui l'attendait : la série d'attaques subies
@@ -967,23 +961,17 @@ export const DETERMINATION_CONSCIENCE_ID = 'determination-conscience';
  *  État » par point) ouvrent DEUX fenêtres — la seconde n'écrase plus la première. */
 export const determinationWindowId = (conditionId: string): string => `${DETERMINATION_CONSCIENCE_ID}:${conditionId}`;
 
-/** L'ordre d'Initiative d'ouverture (`combatOrder`) trié par `departage`, sans les objets inanimés hors coque, qui restent
- *  ciblables dans `battle.combatants` (`isInanimate`). MDG 14 ; LDB 62 l.331 */
-function ordreDOuverture(all: Combatant[], scene: Scene, cat: Catalogue, departage?: Departage): string[] {
-  const turnlessIds = new Set(all.filter((c) => isInanimate(c) && !isVehicle(c)).map((c) => c.id));
-  return combatOrder(all, isMerScene(scene), battleRng(), cat, departage).filter((id) => !turnlessIds.has(id));
-}
-
-/** La phase d'Initiative du cœur 5e close : l'ordre se pose (`departageEn5e`), ses égalités exactes se départagent
- *  (`ouvrirLeDepartage`), puis l'ouverture du combat se poursuit. CRB 033 l.29 */
+/** L'Initiative de l'ouverture déterminée : l'ordre se pose (`combatOrder`), sans les objets inanimés hors coque, qui restent
+ *  ciblables dans `battle.combatants` (`isInanimate`), ses égalités exactes se départagent (`ouvrirLeDepartage`), puis
+ *  l'ouverture du combat se poursuit. LDB 13 l.31 ; CRB 033 l.29 ; MDG 14 ; LDB 62 l.331 */
 function reprendreLOuverture(get: Get, set: Set, ouverture: NonNullable<PendingCascade['ouvertureDuCombat']>): void {
-  const battle = get().battle;
-  const scene = get().scene;
+  const { battle, scene, catalogue } = get();
   if (!battle || !scene) return;
   if (!battle.order.length) {
-    const order = ordreDOuverture(battle.combatants, scene, get().catalogue, departageEn5e);
+    const sansTour = new Set(battle.combatants.filter((c) => isInanimate(c) && !isVehicle(c)).map((c) => c.id));
+    const order = combatOrder(battle.combatants, isMerScene(scene), catalogue).filter((id) => !sansTour.has(id));
     set({ battle: { ...battle, order, baseOrder: order } });
-    if (ouvrirLeDepartage(get, set, ouverture)) return;
+    if (ouvrirLeDepartage(get, set, { ouvertureDuCombat: ouverture })) return;
   }
   poursuivreLOuverture(get, set, ouverture);
 }
@@ -998,10 +986,9 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
   emitCombatEvent('onCombatStart', {
     get, set, battle, sink: auJournal,
     audience: battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue)),
-    
   });
   stampEnvWeatherAtCombatStart(get, set);
-  windsOfMagicAtCombatStart(get, set);
+  if ((regleActive('vents-tourbillonnants', get().catalogue) ?? 'off') !== 'off') tirerLesVents(get, set);
   startleOnStormAtCombatStart(get, set);
   if (surprise) { if (isMerScene(get().scene)) applyNavalSurprisePosition(get, set, surprise); else applySurprise(get, set, surprise); }
   fireRoundStartTriggers(get, set, auJournal);
@@ -1073,6 +1060,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   // bornes suivantes (jamais un accident de chaîne) — combat TERMINÉ ⇒ ni tour à reprendre, ni Round
   // suivant à ouvrir.
   if (done?.ouvertureDuCombat) { reprendreLOuverture(get, set, done.ouvertureDuCombat); handled = true; }
+  if (done?.relanceDInitiative) { reprendreLaRelance(get, set, done.relanceDInitiative); handled = true; }
   if (done?.combatEndBoundary) { finishCombatEnd(get, set); handled = true; } // Tests de fin de combat clos → écran de victoire/défaite
   // PRÉCÉDENCE déclarée `maneuverResume` > `roundBoundary` (le défaut que corrige #942 L1 était l'inverse :
   // la borne de Round, première dans la chaîne, AFFAMAIT la reprise de tour d'une séquence FUSIONNÉE).
@@ -2490,16 +2478,12 @@ export function createCombatSlice(get: Get, set: Set) {
       const groupeProtege = enc.surprise === 'groupe'
         && (opts?.noSurprise === 'groupe' || (!!travelPlan?.land && groupeAuxAguets(travelPlan.stage)));
       const doSurprise = !!enc.surprise && opts?.noSurprise !== true && !groupeProtege;
-      // Initiative du cœur 4e à l'ouverture (`rollInitiative`) ; celle du cœur 5e se tire par la porte après la pose du
-      // combat (`ouvrirLaPhaseDInitiative`). LDB 13 l.29 ; CRB 033 l.29
-      const phaseDInitiative = coeurDeLaPartie(get().catalogue) === '5e';
-      if (!phaseDInitiative) for (const c of all) c.initiative = rollInitiative(c, all, battleRng(), cat);
       prendreLesPostures(scene, all, get().catalogue);
-      const order = phaseDInitiative ? [] : ordreDOuverture(all, scene, get().catalogue);
       const battle: BattleState = {
         combatants: all,
-        order,
-        baseOrder: order,
+        // L'ordre se pose après la phase d'Initiative (`reprendreLOuverture`).
+        order: [],
+        baseOrder: [],
         // Pause d'ouverture : PERSONNE n'est actif (turn -1) tant qu'on n'a pas « Commencé » —
         // toutes les affordances (marche/course, anneaux, visée, clics, IA) dérivent de l'actif
         // et se taisent d'elles-mêmes ; `lancerLeRound` pose le vrai tour (LDB 17 l.25).
@@ -2543,8 +2527,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // (`compteursDeRencontreRemis`). #5347 ; MyEdO/game#5204
       set({ ...resetFields('combatStart'), battle, mode: 'battle', scene: deboutScene, party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
       const ouverture = doSurprise ? { surprise: enc.surprise! } : {};
-      if (!phaseDInitiative) poursuivreLOuverture(get, set, ouverture);
-      else if (!ouvrirLaPhaseDInitiative(get, set, ouverture)) reprendreLOuverture(get, set, ouverture);
+      if (!ouvrirLaPhaseDInitiative(get, set, all, { ouvertureDuCombat: ouverture })) reprendreLOuverture(get, set, ouverture);
       get().orienterLesCombattants();
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -2852,9 +2835,8 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         }
       }
       const sacrifice = varierLaReserve(hero, 'fate', -1);
-      const anim = acquireAnimositeOnFate(get, set, hero, p.cause.assaillantId); // ADE II 09 l.15
       journaliser(get, set, sacrifice ? [entreeDeFait(hero, sacrifice, { libelle: t('journal.destin.eviter') })] : [], 'information', { actorId: hero.id });
-      if (anim) journaliser(get, set, [anim], 'peur', { actorId: hero.id });
+      animositeDuDestin(get, set, hero, p.cause.assaillantId);
       reprendreApresLeChoix(p, 'eviter');
     },
     survivre: () => {
@@ -2866,9 +2848,8 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const defaite = hero.mortEnSuspens?.defaite;
       const sortie: Applique = [];
       if (!survivreParLeDestin(hero, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), !apresLeReport(get()) && !!inBattleId(get().battle, hero.id), sortie, get().catalogue)) return; // #237
-      const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
       journaliser(get, set, sortie, 'information', { actorId: hero.id });
-      if (anim) journaliser(get, set, [anim], 'peur', { actorId: hero.id });
+      if (p.source === 'hit') animositeDuDestin(get, set, hero, p.cause.assaillantId);
       reprendreApresLeChoix(p, 'survivre', defaite);
     },
     accepter: () => {

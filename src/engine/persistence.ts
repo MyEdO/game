@@ -133,6 +133,7 @@ export const REPORT_DE_COMBATTANT = {
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
   zeroNotifie: { sort: true, raison: SUIT_LA_BASCULE },
   misHorsDeCombatPar: rencontre('auteur de la mise hors de combat, lu par le balayage de la rencontre'),
+  dernierCoup: rencontre('dernier coup d’arme encaissé, lu par le balayage de la rencontre'),
   misHorsDeCombat: { sort: true, entree: [] }, // #5347
   cadavresRencontres: rencontre(REGLE, []), // LDB 85 l.17 ; #5576
   corpsConsacre: PERSISTE, // LDB 42 l.110 ; CRB 067 l.93

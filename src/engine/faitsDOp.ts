@@ -168,7 +168,7 @@ export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 
 /** Les ops de l'ENTREPRISE : jouées sur l'Entreprise de chaque héros visé (`entrepriseDuHeros`, `noyau/opsDuMonde.ts`),
  *  inertes dans `applyOps`. ADE3 07 l.27-29 ; ADE3 09 */
 const OPS_DE_L_ENTREPRISE = [
-  'interetMajore', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'creancierChange',
+  'interetMajore', 'entrepriseSaisie', 'faveurAuCreancier', 'interetMultiplie', 'niveauPerdu', 'detteReduite', 'entrepriseRachetee', 'bienDeLEntreprise', 'graceDuCulte', 'competenceAuChoix', 'creancierChange',
   'evenementDeLaSorte', 'statutDeSource', 'sourceInventee', 'modDeGain', 'suiteDEvenement', 'suiteLevee', 'faveurRabaissee', 'marquer', 'demarquer',
   'adherer', 'quotaAcquitte', 'mettreAuTravail', 'rivalite',
 ] as const satisfies readonly GameOp['op'][];
@@ -262,6 +262,8 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
 const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
+/** `oups` : tirée par `onOups` (`crochetDeLOups`), sur le jet manqué de l'auteur. HEPG 30 l.17 */
+export const estNomDOups = (op: string): boolean => op === 'oups';
 /** `push` : jouée par `onPoussee` (`crochetDePoussee`) sur la grille du combat, sans effet hors d'elle. #5698 */
 export const estNomDePoussee = (op: string): boolean => op === 'push';
 /** `teleport` : mise en file par `onTeleportation` (`crochetDeTeleportation`), sa case d'arrivée choisie au mode
@@ -272,7 +274,7 @@ export const estNomDeRebond = (op: string): boolean => op === 'chain';
 /** Op À CROCHET (cf. ci-dessus) : un Flow qui en porte une ne passe jamais par `runPureFlowLines`. */
 export const estNomDOpACrochet = (op: string): boolean =>
   estNomDOpDifferee(op) || estNomDeZone(op) || estNomDAttaqueGratuite(op) || estNomDeMarqueurDeCombat(op)
-  || estNomDOpDuWalkerDeCombat(op) || estNomDePoussee(op) || estNomDeTeleportation(op) || estNomDeRebond(op);
+  || estNomDOpDuWalkerDeCombat(op) || estNomDOups(op) || estNomDePoussee(op) || estNomDeTeleportation(op) || estNomDeRebond(op);
 
 /**
  * CLÉ d'un dé d'op (#1508) — rang de l'op dans SON tableau + champ qui le porte (`#3.hauteur`).

@@ -396,6 +396,9 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  par `subType`) restent NET-IDENTIQUES. Posé par les profils EXHAUSTIFS (improvisée, Retenir ses coups) qui remplacent la liste de qualités par un ensemble volontairement
    *  clos — sans ce drapeau, une qualité de FAMILLE réapparaîtrait (absente de la liste propre). */
   noFamilyQualities?: boolean;
+  /** Sévérité que ses altérations ajoutent aux Blessures critiques qu'elle inflige (`WeaponEnchant.severiteDesCritiques`,
+   *  lue par `severiteDesCritiquesDe`). HEPG 30 l.45 */
+  severiteDesCritiques?: number;
   /** La frappe portée avec cette arme compte comme en Charge, elle seule (`grantFreeAttack.enCharge`). SWC 05 */
   enCharge?: true;
   /** Passifs d'ARME conférés par une ALTÉRATION (op `augmentWeapon.passive`, repliés par `applyEnchants`) —
@@ -523,6 +526,8 @@ export interface WeaponEnchant {
   damage?: number;
   /** Dégâts supplémentaires (Marteau ardent : +BSoc) — déjà résolu. */
   damageBonus?: number;
+  /** Ce que le jet du Tableau des Critiques ajoute aux Blessures critiques de l'arme, déjà résolu. HEPG 30 l.45 */
+  severiteDesCritiques?: number;
   /** Ignorance de PA conférée (Épée de justice → 'all') — descripteur général ArmourBypass. */
   bypass?: ArmourBypass;
   /** Effets DÉCLENCHÉS « à la touche » — forme `TriggeredEffect` (Marteau ardent → En flammes/À Terre). */
@@ -859,8 +864,9 @@ export interface ActiveEffect {
   expiresOnRespite?: true;
   /** SORT SOURCE de cet effet actif (posé à l'incantation via `OpsCtx.sourceSpell`) : identité + NI, pour
    *  la DISSIPATION (LDB 46 l.158-162 : Test étendu de Langue (Magick) jusqu'au NI → retrait de TOUS les
-   *  effets de ce sort). Absent = effet non-magique ou sort instantané (rien à dissiper). */
-  spell?: { spellId: string; ni: number; casterId: string; label: string };
+   *  effets de ce sort), et le Domaine où il fut lancé (`domaineDuLancement`, HEPG 35 l.29). Absent = effet non-magique
+   *  ou sort instantané (rien à dissiper). */
+  spell?: { spellId: string; ni: number; casterId: string; label: string; domaine?: string };
   /** id STABLE du sort/prière SOURCE de cet effet actif (posé à l'incantation via `OpsCtx.sourceSpellId`),
    *  posé pour TOUT effet durable issu d'un lancement — Prières COMPRISES (contrairement à `spell`, réservé
    *  aux Sorts dissipables). Ne porte AUCUNE sémantique de dissipation : sert l'IDENTITÉ du sort (anti-spam
@@ -1094,6 +1100,9 @@ export interface ActiveEffect {
    *  que l'État À Terre/Empêtré (engine/conditions `isMovementSkill`). Lu par `testValue`/`defenseValue`
    *  (Esquive). Absent = tous les Tests de la carac visée. */
   testModMovementOnly?: boolean;
+  /** RESTREINT `testMod`/`testModDR` aux Tests de ces Compétences (op `testMod.skills`, `porteeDuTestMod`). HEPG 30 l.57 ;
+   *  TOS 29 l.21, l.49 */
+  testModSkills?: readonly RefDesignee[];
   /** La case où l'effet agit, celle où il fut posé (op `effetDurable.surPlace`) : ailleurs, il ne donne rien. DPG 26 l.31 */
   surPlace?: { x: number; y: number; z?: number };
   /** RESTREINT `testMod` aux Tests de ce contexte (op `testMod.contexte`), lu par `effectGlobalTestLines` contre le contexte
@@ -1335,6 +1344,8 @@ export interface GriefDeLObjet {
 /** Instance d'objet portée par un personnage (dérivée d'un trapping à stats). */
 export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   uid: string;
+  /** L'Entreprise dont cet objet est le bien. ADE3 06 l.42 */
+  bien?: import('./possession').BienDEntreprise;
   // ── ÉTAT DE CHARGE de CET objet-arme : chaque arme à distance possédée gère son propre
   // rechargement et sa propre munition (arbitrage utilisateur 2026-08-16 : « si j ai 2 armes à distance
   // elles gèrent chacune leur propre rechargement et munition ») —
@@ -2164,6 +2175,9 @@ export interface Combatant {
   /** L'auteur de la dernière mise hors de combat (`isOutOfAction`) ou chute à 0 Blessure, écrit par la primitive de bascule
    *  (`basculerHorsDeCombat`) ; `null` quand le chemin n'en a pas. #5347 */
   misHorsDeCombatPar?: string | null;
+  /** Le dernier coup d'arme encaissé (`marquerLeCoup`, `noyau/combatFlow.ts`) : son auteur et son type d'attaque, jusqu'au
+   *  balayage des mises hors de combat, qui le lit pour `onKill`. TOS 29 l.9 ; #7492 */
+  dernierCoup?: { par: string; attaque: Weapon['type'] };
   /** Les ids des adversaires que ce combattant a mis hors de combat dans la rencontre (`onKill`). #5347 */
   misHorsDeCombat?: string[];
   /** Les ids des cadavres récents que ce combattant a rencontrés dans la rencontre (`onCorpseFound`). LDB 85 l.17 ; #5576 */
@@ -2343,9 +2357,8 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
 
 /** VOCABULAIRE FERMÉ des étapes qui se jettent en bande par la machinerie de nuit (`nightBands`, #1117) — la cascade
  *  de NUIT et les routes qui empruntent sa bande d'Exposition (mer, Étape) ; les 27 `kind` réellement émis : 16 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont le tirage `localisation-de-maladie` et l'entretien des bêtes `animal-neglige` et
- *  `soin-des-animaux`, `upkeep.ts`), 7 construits par le flux de nuit (l'abri de fortune, Test de groupe, n'en est pas :
- *  LDB 12 l.187-200),
- *  2 par le camp d'une compagnie au monde (`campement`, `campement-resistance`, `upkeep.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
+ *  `soin-des-animaux`, `upkeep.ts`), 7 construits par le flux de nuit,
+ *  2 par le camp d'une compagnie (`campement`, `campement-resistance`, `restFlow.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
  *  les ORDRES d'une traversée ne commandent que le sien, cf. `voyageCadence.KINDS_SOUS_ORDRES`), 1 par l'Étape de
  *  voyage (`etapeExposition`, même règle, route terrestre).
  *  Union au TYPE = premier rideau : un kind inventé ne compile pas ; le résolveur d'enjeu jette en

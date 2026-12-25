@@ -36,7 +36,7 @@ import { siegeDuHeros } from './sieges';
 import { passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
 import type { PassiveMod } from '../engine/ops';
-import { passifsDuPersonnel } from './entreprises';
+import { passifsDesAvantages, passifsDuPersonnel } from './entreprises';
 import { recomputeLoadout, rederiverLArmeTenue } from '../engine/items';
 import { nomDe } from '../engine/nom';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -71,7 +71,7 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu, dits: EntreeDuJou
 }
 
 /** Ce que lit la projection des passifs (`passifsProjetesSuivis`). */
-const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'partyPos', 'objetsAuSol', 'lightLevel', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'ravitaillementEchange', 'detenus'] as const satisfies readonly (keyof EtatDeJeu)[];
+const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'partyPos', 'objetsAuSol', 'lightLevel', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'interlude', 'ravitaillementEchange', 'detenus'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /**
  * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.388-398), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
@@ -145,8 +145,8 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace une de ses entrées (`ENTREES_DES_PASSIFS`) reprojette
  * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411 ; DPG 34 l.265) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
  * (déplacement, lancer, dissipation, fin de Round), et les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202),
- * du voyage (`passifsDuVoyage` ; LSS 35 l.55), du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76) et des
- * passages (`passifsDesPassages` ; LSS 38 l.13-27). En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
+ * du voyage (`passifsDuVoyage` ; LSS 35 l.55), du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76), des
+ * passages (`passifsDesPassages` ; LSS 38 l.13-27) et des avantages d'une Entreprise (`passifsDesAvantages` ; ADE3 10 à 19). En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
  * copier son tableau `combatants` (à la différence de `touchActors`), que si un passif a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
@@ -159,7 +159,8 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   const { battle, possessions, scene, partyPos } = s;
   const cat = catalogueDu(s);
   const poses = objetsPoses(scene, s.objetsAuSol, cat);
-  const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s)];
+  const desAvantages = passifsDesAvantages(s);
+  const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s), desAvantages];
   const voulusPour = (c: Combatant, ...places: readonly ReadonlyMap<string, PassiveMod[]>[]): Combatant['passifsProjetes'] => {
     const projetes = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
     return projetes.length ? projetes : undefined;
@@ -178,9 +179,11 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   }
   const enCombat = battle !== null && !apresLeReport(s);
   const enFile = new Set(enCombat ? battle.combatants.map((c) => c.id) : []);
-  const duPersonnel = passifsDuPersonnel(s), memePersonnel = JSON.stringify([...duPersonnel]) === JSON.stringify([...passifsDuPersonnel(prev)]);
+  const duPersonnel = passifsDuPersonnel(s);
+  const memeProjection = (a: ReadonlyMap<string, PassiveMod[]>, b: ReadonlyMap<string, PassiveMod[]>): boolean => JSON.stringify([...a]) === JSON.stringify([...b]);
+  const memeAide = memeProjection(duPersonnel, passifsDuPersonnel(prev)) && memeProjection(desAvantages, passifsDesAvantages(prev));
   // MyEdO/game#7689
-  const partySeule = memePersonnel && !s.vessel && ENTREES_DES_PASSIFS.every((k) => k === 'party' || s[k] === prev[k]);
+  const partySeule = memeAide && !s.vessel && ENTREES_DES_PASSIFS.every((k) => k === 'party' || s[k] === prev[k]);
   const libres = new Map((partySeule ? s.party : herosPlaces(s)).filter((h) => !enFile.has(h.id)).map((h) => [h.id, h]));
   const groupe = new Set(enCombat ? [] : s.party.map((h) => h.id));
   const caseDuGroupe = (id: string) => (groupe.has(id) ? partyPos : undefined);
@@ -188,8 +191,8 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     (libres.has(p.ownerId) && !enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat)
       ? [{ ...tablesPosees().projeterLaBeteHorsRencontre(p, cat), pos: caseDuGroupe(p.ownerId) }] : []));
   const horsRencontre = aurasDuCombat(scene, [...[...libres.values()].map((c) => ({ ...c, pos: caseDuGroupe(c.id) })), ...betes], possessions, poses, cat);
-  // Sans aura du groupe, sans navire et à même aide du personnel, l'écriture d'un héros ou d'une compagnie ne touche que les passifs de ceux qu'elle remplace.
-  const chacunPourSoi = !horsRencontre.size && ![...libres.values()].some((h) => h.passifsProjetes) && memePersonnel;
+  // Sans aura du groupe, sans navire et à même aide des Entreprises, l'écriture d'un héros ou d'une compagnie ne touche que les passifs de ceux qu'elle remplace.
+  const chacunPourSoi = !horsRencontre.size && ![...libres.values()].some((h) => h.passifsProjetes) && memeAide;
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {
     if (!libres.has(c.id)) return c;
     const voulus = voulusPour(c, horsRencontre, duPersonnel);

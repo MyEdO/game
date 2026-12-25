@@ -12,6 +12,7 @@ import { isHeld } from '../../engine/weaponLoad';
 import { revelerLesDefauts, reveillerDOffice } from '../defautsDeRune';
 import { aiDriven } from '../netOwnership';
 import { objetsPoses } from '../monde/auras';
+import { inBattleId } from '../monde/combatants';
 import type { CombatHook, CombatHookCtx } from '../combatHooks';
 import type { FragmentDeTables } from '../tablesPosees';
 import { utiliserLObjetPorte } from '../triggeredEffects';
@@ -62,7 +63,7 @@ const lesRunesSeReveillent: CombatHook = {
   phase: 'onCombatStart',
   run: ({ get, set, battle }) => {
     for (const { id, kind, aiControlled } of battle.combatants) {
-      const c = garanti(get().battle!.combatants.find((x) => x.id === id), id, 'combattant');
+      const c = garanti(inBattleId(get().battle, id), id, 'combattant');
       if ((kind === 'ennemi' || aiControlled) && aiDriven(get(), c) && !isOutOfAction(c, get().catalogue)) reveillerDOffice(get, set, c);
     }
   },

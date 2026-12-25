@@ -21,7 +21,6 @@ import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '..
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { refKey } from '../engine/careerSlots';
-import { getTestPolicy } from '../engine/testPolicy';
 import {
   CATEGORY_BY_SOURCE_KIND,
   sommeDesModificateursDR,
@@ -95,6 +94,7 @@ import { modeleDe } from '../engine/modeleDeProgression';
 import { viseLeTest } from '../engine/talentsPossedes';
 import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceOf } from './rollSeam';
+import { rollSansPilote } from './testSansFenetre';
 import { battleRng } from './battleRng';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { jaugesDuPorteur, tientLaJauge } from '../engine/jauges';
@@ -109,7 +109,7 @@ import { echelleDe } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';
 import { activeSymptoms } from '../engine/disease';
 import type { TraitInstance } from '../engine/statEntry';
-import { contexteDuJet, difficulteDeLArg, rollTest, type JetDeTest } from '../engine/tests';
+import { contexteDuJet, difficulteDeLArg, type JetDeTest } from '../engine/tests';
 import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
@@ -516,8 +516,8 @@ export interface TriggerCtx {
   onCorruptionExposure?: OpsCtx['onCorruptionExposure'];
   /** Où tombe l'objet que lâche la victime (`onDesarmement`) — alimente `OpsCtx.onLacher`. CRB 021 l.195 */
   onLacher?: OpsCtx['onLacher'];
-  /** TYPE de l'attaque courante (`weapon.type` : 'melee'/'distance') — filtre les effets `onHit`
-   *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onAttacked. */
+  /** TYPE de l'attaque courante (`weapon.type` : 'melee'/'distance') — filtre les effets `onHit`/`onKill`
+   *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onAttacked/onKill. */
   attackType?: 'melee' | 'distance';
   /** D'où naît la Blessure critique (`onCrit`) — filtre les effets `coupCritique` par `estUnCoupCritique`. */
   origine?: OrigineCritique;
@@ -561,9 +561,9 @@ export function faitsDeLArmeAdverse(weapon: Weapon, cat: Catalogue): Pick<Trigge
  *  inline ; toute autre forme n'a pas de voie d'interaction ici — ses parties PURES jouent (l'État
  *  automatique d'un Critique de Taillade), le nœud `choix` n'est PAS offert. Un `test` ENFOUI lève
  *  toujours (`resolveInlineFlowTest`) : une branche de jet muette n'est jamais acceptable. */
-function resoudreSansRouteur(t: Combatant, actor: Combatant, flow: Flow, ctx: OpsCtx, get?: Get, set?: SetFn): EntreeDuJournal[] {
+function resoudreSansRouteur(t: Combatant, actor: Combatant, flow: Flow, ctx: OpsCtx, get: Get, set?: SetFn): EntreeDuJournal[] {
   if (flow.kind === 'test' || !flowHasChoiceSeulement(flow)) return resolveInlineFlowTest(t, actor, flow, ctx, get, set);
-  return runPureFlowLines(t, actor, flow, ctx, get && (() => conditionCtxDe(get()).monde));
+  return runPureFlowLines(t, actor, flow, ctx, () => conditionCtxDe(get()).monde);
 }
 
 /** Le Flow ne doit son caractère interactif qu'à des nœuds `choix` (aucun `test` à jouer). */
@@ -582,13 +582,13 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
 }
 
 /** Résolution INLINE d'un nœud `test` TOP-LEVEL sans routeur cadence-aware (entretien HORS COMBAT, Test de fin de Round
- *  que personne ne tient) — jumeau de la branche NON-interactive de `resolveFlowTest` : jet du Test (`combatTestPenalty`
- *  comme un Test simple), puis branche `reussite`/`echec` jouée par `runPureFlowLines` (mêmes ops), ou par le walker de
- *  combat (`applyTriggeredTestBranch`) quand un store est là et que la branche l'exige. Sans store, un `test` ENFOUI
+ *  que personne ne tient) — jumeau de la branche NON-interactive de `resolveFlowTest` : le jet passe par `rollSansPilote`
+ *  (`combatTestPenalty` comme un Test simple), puis branche `reussite`/`echec` jouée par `runPureFlowLines` (mêmes ops), ou par le walker de
+ *  combat (`applyTriggeredTestBranch`) quand `set` est là et que la branche l'exige. Un `test` ENFOUI
  *  LÈVE — un tel cas exige la voie cadence-aware (jamais de branche succès muette).
  *  `c` SUBIT le Test (son jet) ; `porteur` est le `caster` de la branche — même paire que la voie routée
  *  (`routeTriggeredTest(get, set, t, actor, …)`). */
-function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get?: Get, set?: SetFn): EntreeDuJournal[] {
+function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get: Get, set?: SetFn): EntreeDuJournal[] {
   if (flow.kind !== 'test') throw new Error('resolveInlineFlowTest: nœud non-`test` (un test enfoui exige un routeur cadence-aware).');
   const ft = avecLeContexteDEtat(flow).test;
   // GATE (op-level groupes + Condition générique `gate`) + difficulté DYNAMIQUE (`difficultyBy`) :
@@ -596,7 +596,8 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   // géométrie d'arène déjà injectée dans `ctx` par le dispatcher (Brisé : caché/Engagé/proximité). Gate
   // fermée ⇒ no-op (ni jet ni branche, comme `onlyGroups` — un Test top-level n'a pas d'`after`).
   const cat = catalogueDu(ctx);
-  const decision = resoudreFlowTest(ft, { cc: combatConditionCtx(c, ctx, get && (() => conditionCtxDe(get()).monde)), sujet: c, catalogue: cat });
+  const cc = combatConditionCtx(c, ctx, () => conditionCtxDe(get()).monde);
+  const decision = resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat });
   if (!decision.joue) return [];
   // `base` BRUT (sans pénalité d'État) + `combatTestPenalty` une SEULE fois (RAW : −10 d'Empoisonné/Sonné/
   // Brisé compté une fois, LDB 16) — MÊME convention que `simpleTriggeredTestStep` (héros) → récupération identique.
@@ -605,18 +606,18 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const teste = designeGaranti(ft, skillLabel);
   const crans = cransDuJetBrut(c, ft, difficulty, cat);
-  const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(ft) };
-  const res = rollTest(jet, base, difficulty, battleRng(), combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + crans.value, getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR) + crans.dr);
-  // La branche suit le verdict au DR exigé (`issueDeTest`). LDB 12 l.92-94
-  const issue = issueDeTest(res, { requis: ft.requireSL ?? 0 }, cat);
-  const branch = issue.reussi ? flow.reussite : flow.echec;
-  // Une branche que seul le walker de combat joue (op à crochet, op à dé) y passe dès qu'un store est là. #5676
-  const lines = [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...(get && set && brancheDuWalkerDeCombat(branch)
-    ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
-    : runPureFlowLines(c, porteur, branch, { ...ctx, caster: porteur, issue }, get && (() => conditionCtxDe(get()).monde)))];
-  // `get` absent (appelant sans store) ⇒ inerte. MSRC 16 l.152 ; LDB 17 l.81
-  if (get) lines.push(...jouerLIssueDuTest(get, c, { reussi: res.success, sl: res.sl, jet }));
-  return lines;
+  return rollSansPilote(get, c, teste, base, difficulty, battleRng(), (res) => {
+    // La branche suit le verdict au DR exigé (`issueDeTest`). LDB 12 l.92-94
+    const issue = issueDeTest(res, { requis: ft.requireSL ?? 0 }, cat);
+    const branch = issue.reussi ? flow.reussite : flow.echec;
+    // Une branche que seul le walker de combat joue (op à crochet, op à dé) y passe dès que `set` est là. #5676
+    return [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...(set && brancheDuWalkerDeCombat(branch)
+      ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
+      : runPureFlowLines(c, porteur, branch, { ...ctx, caster: porteur, issue }, () => conditionCtxDe(get()).monde))];
+  }, {
+    modifier: combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + crans.value,
+    dr: sommeDesModificateursDR(surLeDRDuJeteur(ft, cc, cat).surLeDR) + crans.dr, ...contexteDuJet(ft),
+  });
 }
 
 /** Écart d'Avantage de `actor` avec ses adversaires ENGAGÉS : `max(0, meilleur Avantage ennemi engagé −

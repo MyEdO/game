@@ -3,6 +3,7 @@
  * `(get, set)` que combatFlow : ouverture/réassort, panier, achat/vente/réparation, Marchandage
  * (Test opposé), Évaluation.
  */
+import { passifsPosesSur } from '../engine/suspension';
 import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
@@ -133,7 +134,7 @@ import {
 import { echoppesAchetables, echoppesDuLieu, refusDuService, type Echoppe } from './lieuFlow';
 import { coutDesMateriaux, facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments, type EtatDuMarche } from './opsDIntermede';
 import { ajouterLaPossession } from './possessionsFlow';
-import type { PossessionInput } from '../engine/possession';
+import { possessionNeuve } from '../engine/possessionGrants';
 import { traitsDeDressage } from '../engine/possession';
 import { resoudreLeDressage } from './dressageDInterlude';
 import { refuserGeste } from './refusVisible';
@@ -654,11 +655,13 @@ function stockApresRecours(set: Set, recours: NonNullable<ReturnType<typeof lire
  *  libellés (`Combatant.career` porte l'id de la Carrière). */
 const COHERENT_AVAILABILITY_CAREERS = new Set(['marchand', 'receleur']);
 /** Bonus de recherche de Disponibilité du groupe (LDB 59 l.50) : Carrière cohérente et journée de recherche
- *  active (`gossipDay`), plafonné par `availabilitySearchBonus`. Renvoie le % à ajouter aux Tests de
+ *  active (`gossipDay`), plafonné par `availabilitySearchBonus`, puis le meilleur modificateur que l'un de ses membres y
+ *  apporte (op passive `disponibilite` ; ADE3 16 l.19). Renvoie le % à ajouter aux Tests de
  *  Disponibilité du stock. */
 function partyAvailabilityBonus(party: Combatant[], gossipDay = false): number {
   const coherent = party.some((h) => COHERENT_AVAILABILITY_CAREERS.has(h.career ?? ''));
-  return availabilitySearchBonus({ coherentCareer: coherent, gossipDay });
+  const deLEntreprise = Math.max(0, ...party.flatMap((h) => passifsPosesSur(h).flatMap((o) => (o.op === 'disponibilite' ? [o.mod] : []))));
+  return availabilitySearchBonus({ coherentCareer: coherent, gossipDay }) + deLEntreprise;
 }
 
 /** L'entrée d'un tirage de Disponibilité réussi (LDB 59 l.50) — à une table sans MJ dont les dés tombent en silence
@@ -986,14 +989,8 @@ function quitterLeMarchand(get: Get, set: Set): void {
  *  appris sans dé. ADE3 69 l.13 */
 export function livrerLUnite(get: Get, set: Set, unit: UniteVendue, ownerId: string, purpose: Parameters<typeof resoudreLeDressage>[4]): { uid: string; appris: EntreeDuJournal[] } {
   const commun = { ownerId, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
-  const livree = ((): PossessionInput => {
-    switch (unit.kind) {
-      case 'bete': return { nature: 'bete', ref: { id: unit.id }, ...(unit.jeune ? { jeune: true } : {}), ...commun };
-      case 'vehicule-terrestre': return { nature: 'vehicule', vehicleId: unit.id, ...commun };
-      case 'engin': return { nature: 'engin', trappingId: unit.id, ...commun };
-    }
-  })();
-  const uid = ajouterLaPossession(get, set, livree);
+  const type = ({ bete: 'creature', 'vehicule-terrestre': 'vehicle', engin: 'engin' } as const)[unit.kind];
+  const uid = ajouterLaPossession(get, set, { ...possessionNeuve({ id: unit.id, type }, commun, get().gameTime, get().catalogue), ...(unit.kind === 'bete' && unit.jeune ? { jeune: true } : {}) });
   const proprietaire = garanti(membreParId(get(), ownerId), ownerId, 'propriétaire de l’unité livrée');
   const dresse = unit.kind === 'bete' ? entreeDe('creatures', unit.id, get().catalogue)?.purchase?.dresse ?? [] : [];
   return { uid, appris: dresse.flatMap((disciplineId) => resoudreLeDressage(get, set, proprietaire, { animalUid: uid, disciplineId }, purpose)) };

@@ -39,7 +39,7 @@ export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
 
 /** Les ops passives que l'arme garde pour elle (`weaponPassiveOps`) : leur porteur n'en reçoit rien, hors ses
  *  propres PA ajoutés à ses coups (`plusPA`, DPG 34 l.125). */
-const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures', 'confereDesQualites']);
+const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures', 'parerLesTirs', 'confereDesQualites']);
 const duPorteur = (op: OpPassive): boolean => !OPS_DE_L_ARME.has(op.op) || (op.op === 'weaponDamageMod' && op.plusPA !== undefined);
 
 /** L'objet a-t-il une Qualité qui donne une op passive à son porteur ? */

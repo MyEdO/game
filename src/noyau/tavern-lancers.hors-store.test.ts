@@ -21,7 +21,6 @@
  */
 import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
@@ -42,13 +41,15 @@ import {
 import { SEQUENCE_HARD_MAX_ROUNDS, type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { type SequenceThrowTurn, type SequenceVolleyRules } from '../engine/sequenceVocab';
 import { resolveTavernRound } from '../engine/tavernGame';
-import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, type TavernPayload, HABITUE } from './tavernFlow';
+import { TAVERN_SEQUENCE, type TavernPayload, HABITUE } from './tavernFlow';
+import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
-import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { redigerLEntree } from '../hote/journal';
 import { entreeDeJalon } from '../engine/journal';
@@ -425,18 +426,10 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     };
   }
 
-  /** Manche close : le jet du challenger et le jet adverse FIGÉ. */
+  /** Manche close, chaque camp à 40 de Savoir. */
   function manche(actorId: string, mien: { roll: number; sl: number }, sien: { roll: number; sl: number }): MancheClose {
-    const step: CascadeStep = {
-      id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, actorId, teste: TESTE_DE_TEST,
-      label: fixtureText('L\'Alvatafl'), rollLabel: 'Savoir', difficulty: 'intermediaire', base: 40, target: 40,
-      result: { roll: mien.roll, target: 40, sl: drFixe(mien.sl), success: verdictFixe(true) },
-      meta: {
-        gameId: 'alvatafl', opponentValue: 40, opponentName: NOM_HABITUE, stakeBrass: 0, round: 2,
-        opposed: { aT: { roll: sien.roll, target: 40, sl: drFixe(sien.sl), success: verdictFixe(true), isDouble: false, base: 40 }, attackerName: NOM_HABITUE },
-      },
-    };
-    return { participants: [step] };
+    const camp = (id: string, { roll, sl }: { roll: number; sl: number }) => ({ id, base: 40, jet: { roll, target: 40, sl: drFixe(sl), success: verdictFixe(true) } });
+    return mancheDeTaverneClose(fixtureText('alvatafl'), { gameId: 'alvatafl', opponentName: NOM_HABITUE, stakeBrass: 0 }, 2, 'intermediaire', [camp(actorId, mien), camp(HABITUE, sien)]);
   }
 
   it('la donnée porte les deux camps : 48 pièces naines, 12 elfes, et leurs conversions', () => {

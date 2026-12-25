@@ -4949,6 +4949,10 @@
     "refChar": "haut-elfe",
     "refCareer": "haut-elfe",
     "arcaneDomainsBonusOf": "force-mentale",
+    "seuilsDesDomaines": {
+      "augmentations": 20,
+      "sorts": 8
+    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "05",
@@ -5200,6 +5204,10 @@
     ],
     "profilStandard": {
       "id": "elfe-haut-et-sylvain"
+    },
+    "seuilsDesDomaines": {
+      "augmentations": 20,
+      "sorts": 8
     }
   },
   {

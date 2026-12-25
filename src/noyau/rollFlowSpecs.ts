@@ -179,7 +179,7 @@ import {
 } from '../engine/tests';
 import { sommeDesModificateursDR, type Difficulty } from '../engine/types';
 import { ligneDeRegle, type TestNomme } from '../engine/reglesChiffrees';
-import { rollCrewRole, forceCrewRole } from './shipManeuver';
+import { forceCrewRole } from './shipManeuver';
 import {
   deDEtape,
   poserLeDeDEtape,
@@ -244,7 +244,7 @@ import { blessuresContreDREnAttente } from './reglagesDIncantation';
 import { payerLUsage } from './consumableFlow';
 import { estOperation, roundSansTest, soinAEngager, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
-import { crewRoleValue } from '../engine/crewMorale';
+import { crewRoleValue, rollCrewRole } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';

@@ -520,8 +520,9 @@ export { altitudeDeLaScene, type AltitudeDeLaScene } from './monde/altitude';
 export type { SolBati } from './monde/terrasses';
 export { lotsDuTerrain } from './monde/bati/ouvragesDeTerre';
 export type { LotDeBati, PointDeBati, PorteeDeLot } from './monde/bati/atelier';
-export { atelierDuMorceau, decorsDuBati, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
+export { atelierDuMorceau, decorsDuBati, ebaucheDuMorceau, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
+export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
 export { axeDuPortail } from './monde/bati/clotures';
 export type { Conduit } from './monde/bati/cheminees';
 export {
@@ -670,6 +671,7 @@ export { type CheminsOfferts, type RefusDeValeur, type Segment } from './edition
 export { empriseNeuve, ecritureDEmprise, formulaireDEmprise, libellesDesAjouts, monteeDEmprise } from './edition/formulaireDEmprise';
 export { batimentsDeLEmpriseRenommee, batimentsSansLEmprise, ecritureDeBatiment, formulaireDeBatiment, idsDuBatiment } from './edition/formulaireDeBatiment';
 export { interieurDuTrace } from './edition/interieurDuTrace';
+export { vignetteDuTrace } from './edition/vignetteDuTrace';
 export {
   atelierIdentifiable,
   categorieOfferte,
@@ -923,6 +925,7 @@ export { recitEnVue, type RecitEnVue } from './recitEnVue';
 export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
 export { domainesEnVue } from './domainesEnVue';
 export { tientSonPoste, type EmploiEnArmes } from './gardeEnVue';
+export { villeEnVue } from './villeEnVue';
 export { lieuTenuEnVue } from './lieuTenuEnVue';
 export {
   forcesAPreparer,

@@ -490,6 +490,8 @@ const PAR_LA_COMPAGNIE_ARG0: Route = {
   },
   sujets: (_s, [c]) => [idArg(c)],
 };
+/** Le siège qui tient le héros du 2ᵉ argument (`seatOwns`), sa compagnie (1ᵉʳ argument) et lui en sujets. */
+const PAR_LE_HEROS_ARG1: Route = { rule: (s, seat, args) => seatOwns(s, seat, idArg(args[1])), sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] };
 /** Le geste de composition sur le héros du 1ᵉʳ argument, tranché par son corps (`TOUJOURS`). */
 const COMPOSITION_PAR_ARG0: Route = { ...TOUJOURS, sujets: PAR_ARG0.sujets };
 /** Le porteur de l'objet désigné par le 1ᵉʳ argument, lu dans l'état (`porteurDeLObjet`). */
@@ -780,6 +782,11 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['indemniserLesHabitants', PAR_LA_COMPAGNIE_ARG0],
     ['prendreLePoste', PAR_LA_COMPAGNIE_ARG0],
     ['quitterLeCommandement', PAR_LA_COMPAGNIE_ARG0],
+    // Un héros au conseil d'une ville : le siège qui le tient. EERC 102 l.17
+    ['peserSurUneVoix', PAR_LE_HEROS_ARG1],
+    ['voterAuConseil', PAR_LE_HEROS_ARG1],
+    ['briguerUnSiege', PAR_LE_HEROS_ARG1],
+    ['proposerUneAffaire', PAR_LE_HEROS_ARG1],
     // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu, sa fouille
     // d'un site (Lustria 84 l.44).
     ['affecterAuRang', PAR_ARG0],

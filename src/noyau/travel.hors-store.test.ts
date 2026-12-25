@@ -23,9 +23,8 @@ import { rationCount } from '../engine/provisions';
 import { allumerLesEtapes, reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, avanceJusquAuGenre, draineEtapes } from './cascade.testkit';
 import { devisDeTrajet, refusDOuvrirLaCarte } from './travelFlow';
-import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis, trajetsDepuis } from './carteEnVue';
 import { TRAVEL_DEFAULTS } from '../engine/travel';
@@ -33,7 +32,7 @@ import { placeById } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { entreeDe, livreAugmente } from '../data/schemas/catalogue/catalogue';
 import { recitEnVue } from './recitEnVue';
-import { donneeDe } from '../engine/journal.testkit';
+import { donneeDe, jetsDeCompetence } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
@@ -212,28 +211,28 @@ describe('partirEnVoyage — à pied', () => {
     setup(map({ km: 30 }));
     const t0 = banc.getState().gameTime;
     banc.getState().partirEnVoyage('r1', 'pied', { hoursPerDay: 10 });
+    const jouees = draineEtapes(banc.getState, 40);
     const st = banc.getState();
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.gameTime - t0).toBe(450); // 30 km ÷ 4 km/h = 7 h 30, d'une traite
-    // Marche forcée (LDB 51 l.195) : Tests de Résistance journalisés.
-    expect(st.journal).toContainEqual(expect.objectContaining({ sorte: 'jet', contexte: { id: 'marcheForcee' } }));
+    expect(jouees.filter((e) => e.kind === 'marche-forcee'), 'le Test de marche forcée du marcheur (LDB 51 l.195)').toHaveLength(1);
   });
 
   it.each([
-    { endurance: 1, reussi: false },
-    { endurance: 100, reussi: true },
-  ])('marche forcée roulée d’office à l’arrivée (Endurance $endurance) : son jet, puis le fait de son échec, au journal comme à l’issue du récap (LDB 51 l.195)', ({ endurance, reussi }) => {
-    const h = hero({ characteristics: { ...hero().characteristics, endurance }, items: [ration('r1')] });
+    { de: 100, reussi: false },
+    { de: 1, reussi: true },
+  ])('marche forcée d’un jour sans halte : le dé du marcheur, posé à $de, s’ouvre avant l’arrivée, puis le fait de son échec (LDB 51 l.195)', ({ de, reussi }) => {
+    banc = ouvrirLeBanc({ cadence: 'manuel' });
+    const h = hero({ items: [ration('r1')] });
     setup(map({ km: 30 }), [h]);
-    seedBattleRng(1);
     banc.getState().partirEnVoyage('r1', 'pied', { hoursPerDay: 10 });
-    const { journal, travelRecap } = banc.getState();
-    const i = journal.findIndex((e) => e.sorte === 'jet' && e.contexte?.id === 'marcheForcee');
-    const faits = reussi ? [] : [{ sorte: 'fait', fait: { genre: 'etat', cible: h.id, id: 'extenue', valeur: 1 } }];
-    expect(journal.slice(i, i + 1 + faits.length), 'le jet, puis ses faits').toMatchObject([{ sorte: 'jet', reussi, contexte: { id: 'marcheForcee' } }, ...faits]);
-    const rangee = travelRecap!.days.flatMap((d) => d.entries ?? []).find((e) => e.label === t('step.marcheForcee'));
-    expect(rangee?.issue, 'l’issue de la rangée du récap').toMatchObject(faits);
-    expect(rangee?.issue).toHaveLength(faits.length);
+    const marche = avanceJusquAuGenre(banc.getState, 'marche-forcee');
+    expect([marche.participants?.map((r) => r.id), positionDuGroupe(banc.getState())?.lieu === 'pb']).toEqual([[h.id], false]);
+    draineEtapes(banc.getState, 40, () => de);
+    const { journal } = banc.getState();
+    const extenue = journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'extenue' ? [[e.fait.cible, e.fait.valeur]] : []));
+    expect(extenue).toEqual(reussi ? [] : [[h.id, 1]]);
+    expect(positionDuGroupe(banc.getState())?.lieu, 'la journée se clôt une fois le Test tombé').toBe('pb');
   });
 
   it('cœur 5e : l’allure de 10 h/jour ne recense aucune marche forcée, règle du seul LDB (LDB 51 l.195 ; #1816)', () => {
@@ -242,7 +241,7 @@ describe('partirEnVoyage — à pied', () => {
     banc.getState().partirEnVoyage('r1', 'pied', { hoursPerDay: 10 });
     const st = banc.getState();
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
-    expect(st.journal.filter((e) => e.sorte === 'jet' && e.contexte?.id === 'marcheForcee')).toEqual([]);
+    expect(jetsDeCompetence('resistance', st.journal)).toEqual([]);
   });
 });
 
@@ -885,6 +884,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       draineCascade(banc.getState);
       // La bascule à pied se joue en tête de la journée suivante (#4804).
       if (banc.getState().pendingRest) banc.getState().fenetreValider('repos');
+      draineCascade(banc.getState); // LDB 09 l.554
       const st = banc.getState();
       if (st.journal.some((l) => l.sorte === 'geste' && l.geste.verbe === 'continuerAPied')) {
         degraded = true;

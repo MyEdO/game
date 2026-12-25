@@ -272,7 +272,13 @@ describe('les pièces du navire de campagne', () => {
 
   it('leur charge par aventure survit au combat, et l’aventure suivante la rend', () => {
     const { banc, combat } = enMer();
-    const tirer = (): string[] => { const etapes = maladresse(banc, combat('louve')[2], 'pirate'); finir(banc); return etapes; };
+    const tirer = (): string[] => {
+      const pierrier = combat('louve')[2];
+      draineCascade(banc.getState, 60, () => 5);
+      const etapes = maladresse(banc, pierrier, 'pirate');
+      finir(banc);
+      return etapes;
+    };
     combat('louve')[2].item.qualities.push({ id: FORGE });
     finir(banc);
     expect(tirer()).toEqual(['maladresseAAnnuler']);

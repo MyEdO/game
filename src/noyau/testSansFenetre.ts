@@ -1,15 +1,14 @@
 import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { TestDesigne } from '../engine/skills';
-import type { EntreeDuJournal, IssueSansFenetre } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 import type { RNG } from '../engine/dice';
-import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
+import { getTestPolicy } from '../engine/testPolicy';
 import {
   contexteDuJet,
   resolveOpposed,
   rollTest,
   type CeQueTeste,
-  type ContexteDuJet,
   type JetDeTest,
   type OpposedResult,
   type TestResult,
@@ -24,10 +23,6 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { refusePorte, surfaceOf } from './rollSeam';
 import { jouerLIssueDuTest } from './triggeredEffects';
 
-/** L'issue des Tests que le jeu de `get` résout sans fenêtre (`jouerLIssueDuTest`). */
-export const issueSansFenetre = (get: Get): IssueSansFenetre => (porteur, teste, jet) =>
-  jouerLIssueDuTest(get, porteur, { reussi: jet.success, sl: jet.sl, jet: { porteur: porteur.id, teste } });
-
 /**
  * PORTE DE REPLI SANS-PILOTE (#918 phase 2a), jumelle d'`openRoll` : quand AUCUN siège humain ne tient l'acteur, il n'y a
  * rien à surfacer, le Test se roule ; `denouer` joue sa conséquence, puis son issue se joue. Rend les entrées, dans cet ordre.
@@ -39,18 +34,19 @@ export const issueSansFenetre = (get: Get): IssueSansFenetre => (porteur, teste,
  *
  * Un acteur surfacé est refusé par `refusePorte` ; en PROD le jet est rendu quand même.
  *
- * `teste` : ce que le Test teste et son contexte, dont `actor` est le porteur (#4848) ; `value`/`difficulty`/`rng`/`modifier` : la
- * forme de `rollTest` (`engine/tests.ts`), passés tels quels.
+ * `teste` : ce que le Test teste, dont `actor` est le porteur (#4848) ; `value`/`difficulty`/`rng`, et `modifier`/`dr` de
+ * `sur` : la forme de `rollTest` (`engine/tests.ts`), passés tels quels ; le reste de `sur` : le contexte du jet
+ * (`contexteDuJet`).
  */
 export function rollSansPilote(
-  get: Get, actor: Combatant, { contexte, psych, menace, vsGroups, ...ceQui }: CeQueTeste & ContexteDuJet, value: number, difficulty: Difficulty, rng: RNG, denouer: (jet: TestResult) => EntreeDuJournal[],
-  modifier = 0, policy?: TestPolicy,
+  get: Get, actor: Combatant, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG, denouer: (jet: TestResult) => EntreeDuJournal[],
+  sur: { modifier?: number; dr?: number } & ReturnType<typeof contexteDuJet> = {},
 ): EntreeDuJournal[] {
   if (surfaceOf(get, actor.id)) refusePorte(`jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`);
-  const teste = ceQui as CeQueTeste;
-  const jet = rollTest({ porteur: actor.id, teste, ...contexteDuJet({ contexte, psych, menace, vsGroups }) }, value, difficulty, rng, modifier, policy, catalogueDu(get()));
+  const porte: JetDeTest = { porteur: actor.id, teste, ...contexteDuJet(sur) };
+  const jet = rollTest(porte, value, difficulty, rng, sur.modifier, undefined, catalogueDu(get()), [], sur.dr);
   const entrees = denouer(jet);
-  return [...entrees, ...issueSansFenetre(get)(actor, teste, jet)];
+  return [...entrees, ...jouerLIssueDuTest(get, actor, { reussi: jet.success, sl: jet.sl, jet: porte })];
 }
 
 /** La réaction de `defenseur` contre le jet figé `aT` : `denouer` joue ce que l'opposition décide, puis

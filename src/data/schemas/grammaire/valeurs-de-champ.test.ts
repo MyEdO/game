@@ -126,7 +126,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|apparence-embellie|bande-du-recherche|battue|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|purulence|sens-exacerbes|voile-d-ombre|test-compromis',
+  'accuse-de-sorcellerie|apparence-embellie|bande-du-recherche|battue|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|purulence|sens-exacerbes|voile-d-ombre|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -136,13 +136,19 @@ const NOMMES = [
   // `jauges.json › porteur` : qui tient la jauge.
   'navire|personnage|lieu',
   // `jauges.json › circonstances[].fait` (#7672) : le constat qu'une jauge de lieu lit. EERC 108 l.17
-  'corvee|sansCorvee|guetAuComplet|guetDegarni|indemnise',
+  'corvee|sansCorvee|guetAuComplet|guetDegarni|indemnise|impotHaut|impotBas|ruesLaissees',
+  // Le gouvernement d'un lieu et les affaires d'une ville (#7769). EERC 100 l.63 ; EDOC 05 l.238-240 ; MSR 04 l.303 ; MCLB 02 l.2304
+  'bas|ordinaire|haut',
+  'tenues|laissees',
+  'commerce|foi|humbles|ordre|defense|impot|etrangers',
+  'election|nomination|fonction|rotation',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
   'perdue|morte',
   // `grantPsychTrait.envers` : qui le Trait vise. VDM 10 l.327 ; ADE II 04 l.256
   'personneChoisie|porteur',
   // `rollTable.memoriser` (#5277) : la rangée tirée comme Destinée du héros.
   'destinee',
+  'dieu|benediction|miracle',
   // `idDIconeSchema` : les ids du registre d'icônes (`ICON_DEFS`), libellés par leur propre `label`.
   Object.keys(LIBELLES_DES_ICONES).join('|'),
   // `idDeCoucheSchema` : les ids du registre des paysages, libellés par leur propre `label`.
@@ -210,10 +216,6 @@ const NOMMES = [
   'obsessions|creature-aleatoire',
   // `windAspectSchema` (MDG 13 l.267-270).
   'arriere|lateral|face',
-  // Ouvrage d'une Activité (`grammaire/ouvrage.ts`) : ses viviers de Qualités, son objet, sa cote.
-  'atoutDObjet|defautDObjet|capaciteMagique|matiere|rune',
-  'catalogue|possede',
-  'prix|entree',
   'atout|defaut',
   // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-179).
   'maladie|manqueDeBras|disette|relacheAccordee|relacheRefusee',
@@ -326,6 +328,7 @@ const NOMMES = [
   'creature|vehicle',
   // `typeDeDotationDePossessionSchema` (#4143) : le `type` d'une dotation de POSSESSION, bête, véhicule ou engin de siège.
   'creature|vehicle|engin',
+  'creature|vehicle|trapping',
   'cru|infusion|cataplasme|potion|onguent',
   // `grandeurSchema` (#5599) : les grandeurs du cœur discrétionnaire de l'IA de combat, clés des poids d'une doctrine.
   'damageDealt|threat|killSecure|overkill|flankRear|coverGain|preferredRange|approachDist|dangerAvoid|cohesion',
@@ -341,8 +344,9 @@ const NOMMES = [
   'profond|boue',
   // `maneuvers.json › entraine` (#7040) : la proie que la touche entraîne, Engagée ou non (LDB 85 l.213 ; CRB 115 l.328).
   'proie|proieEngagee',
-  // `classeDeQualiteSchema` (#4110) : la classe de qualité d'une dotation dont les Atouts sont au choix (LDB 60 l.7 ; LDB 60 l.11).
-  'qualite|haute',
+  // `classeDeQualiteSchema` (#4110) : la classe de qualité d'une dotation dont les Atouts sont au choix (LDB 60 l.7 ; LDB 60 l.11), ou les runes, celles d'un lot gravé. DPG 20
+  'qualite|haute|rune|runeMaitresse',
+  'rune|runeMaitresse',
   // `difficultySchema` (#1921) : l'échelle canon des Difficultés (LDB 12 l.143-151, EDO App.2), nommée
   // par `DIFFICULTY_NAMES` ; `couvertDifficultySchema` en est le sous-univers de couvert (AA 10 l.28-51).
   'tresFacile|facile|accessible|intermediaire|complexe|difficile|tresDifficile|presqueImpossible|impossible',
@@ -654,7 +658,7 @@ const NOMMES = [
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
   'naine|nordique',
   // `champsDesValeursDeMaison` : le genre, la couverture, la girouette, le remplissage et le motif d'ossature, les lucarnes, le modèle
-  // des fenêtres et des auvents, l'ornement du faîtage, les rives, les cheminées, les appuis des étages et le degré d'usure d'une maison marchande.
+  // des fenêtres et des auvents, l'ornement du faîtage, les rives, les cheminées, les appuis des étages, le degré d'usure et la tête de tour d'une maison marchande.
   'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
   'planchesARecouvrement|tuiles',
   'cometeDoree|cometeBrunie',
@@ -668,6 +672,7 @@ const NOMMES = [
   'coudees',
   'solives|consoles',
   'legere|forte',
+  'machicoulis|hourd',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|stone',
   'ferme|ouvert',
@@ -679,9 +684,9 @@ const NOMMES = [
   'mur|muret|pilierDeCloture',
   // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, l'expression d'un mascaron, le modèle d'une applique et d'une traverse, le montage d'une
   // enseigne suspendue, le modèle d'une lanterne et du cadre d'une enseigne peinte, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
-  'stone',
+  'stone|oak|worn',
   'comedie|tragedie',
-  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|tronc|guirlande',
+  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|tronc|guirlande|contrefort|colonne|arcature|fronton|comete',
   'poutre|corde|linge',
   'potence|applique',
   'ronde|cage|fleuron',
@@ -701,6 +706,10 @@ const NOMMES = [
   // `modeleDePorteSchema`, `modeleDePortailSchema` (#7260) : les dessins des portes et des grandes portes du bâti.
   'cintree|linteau|coupee|vitree|panneaux|cloutee|naine|fortune',
   'lames|croix|panneaux|ferree',
+  // Op `bienDeLEntreprise` : le geste d'un Événement sur un bien. ADE3 09 l.19, l.27, l.91, l.131
+  'voler|degrader|ameliorer|acquerir',
+  // `etendueDeRegionSchema` : l'étendue d'une région de carte. ADE3 10 l.21, l.27
+  'localite|province|grande-province',
 ].sort();
 
 /**

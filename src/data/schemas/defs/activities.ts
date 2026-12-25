@@ -30,6 +30,7 @@ import {
   REGIMES_DU_MONDE,
   executeesDe,
   mecaniqueDe,
+  palierDuJetSchema,
   prixDActiviteSchema,
   REGIMES_DES_HEROS_VISES,
   stageOutcomeSchema,
@@ -46,7 +47,6 @@ import { recordDIds, ref, refOuSpec, refs } from '../grammaire/ref';
 import { voieDeGroupeSchema } from '../grammaire/dressage';
 import { campDEtapeSchema } from '../grammaire/campDEtape';
 import { ouvrageDActiviteSchema } from '../grammaire/ouvrage';
-import type { SLTier } from '../../../engine/tests';
 import { CONDITION_KINDS_CARTE, conditionAuxKinds, type ConditionCondCtx } from '../grammaire/campagne';
 
 type TestFixe = z.output<typeof testFixeSchema>;
@@ -144,14 +144,11 @@ export const sceneKindSchema = enumNomme({
 /** Issue du Test qui ouvre une bande (absente = toute issue). */
 export const outcomeOnSchema = enumNomme({ reussite: 'Succès', echec: 'Échec', maladresse: 'Maladresse' });
 
-/** Palier du jet qui ouvre une bande (`palierDuJet`, `engine/tests.ts`). */
-const palierDeBandeSchema = enumNomme({ minime: 'Minime', normal: 'Normal', impressionnant: 'Impressionnant', stupefiant: 'Stupéfiant' } satisfies Record<SLTier, string>);
-
 const outcomeBandSchema = nommerChamps(z.strictObject({
   on: outcomeOnSchema.optional(),
   minSL: z.number().optional(),
   maxSL: z.number().optional(),
-  palier: palierDeBandeSchema.optional(),
+  palier: palierDuJetSchema.optional(),
   jet: z.number().int().min(1).max(100).optional(),
   /** Les ops du monde y sont jouées sur le héros qui pratique (`appliquerLActivite`, `noyau/interludeFlow.ts`), en
    *  interlude seul. LSS 41 l.33 */

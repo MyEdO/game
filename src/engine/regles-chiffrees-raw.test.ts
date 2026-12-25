@@ -291,6 +291,10 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
     'tenir-tete': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
   },
   'cout-de-la-guerre': { retenir: { skill: 'commandement', difficulty: 'intermediaire', ref: 'ADE II 08 l.56' } },
+  'peser-sur-un-conseil': {
+    charme: { skill: 'charme', difficulty: 'accessible', ref: 'EERC 100 l.63' },
+    intimidation: { skill: 'intimidation', difficulty: 'accessible', ref: 'EERC 100 l.63' },
+  },
   'chasse-a-l-homme': {
     sommer: { skill: 'intimidation', difficulty: 'tresDifficile', ref: 'DSLF 104 l.19' },
     'sommer-sous-termes-favorables': { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 104 l.19' },

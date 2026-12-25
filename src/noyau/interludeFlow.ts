@@ -119,6 +119,7 @@ import {
   porteurDuPalier,
   modDeLAtelier,
   sorteDeLEntreprise,
+  seuilDeLaPlanque,
   sourceDuHeros,
   TABLE_DES_IMPAYES,
   type IdDeSource,
@@ -333,6 +334,9 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
 import { terminerLaSeance } from './paieDesAmbitions';
 import { remplacer, remplacerLePersonnel } from './personnel';
+import { jouerLesSuitesDuGain } from './gainsDEntreprise';
+import { amenager } from './amenagements';
+import { compterLesBiens, compterLesPertes, entretenirLesBiens } from './biensDEntreprise';
 import { groupsFor } from '../engine/groups';
 import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance, buyCharAdvance as engineBuyCharAdvance } from '../engine/advancement';
 import { skillCharacteristicById } from '../engine/character';
@@ -845,11 +849,12 @@ function jouerLActiviteConfiee(get: Get, set: Set, { activite, executant, revers
   const { test } = flow;
   const id = idDansLaSequence(get, 'activiteConfiee', INTERLUDE_PURPOSE);
   const actor = executantDe(executant, `${id}-executant`, cat);
-  const decision = resoudreFlowTest(test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
+  const sien = ccDuTesteur(cc, actor, cat);
+  const decision = resoudreFlowTest(test, { cc: sien, sujet: actor, catalogue: cat });
   const suite = (branche: Flow): Flow => structuredClone({ kind: 'sequence', etapes: [branche, ...(revers ? [revers] : [])] });
   if (!decision.joue) return;
   const ligne = {
-    test: { ...decision.sujet, sense: test.sense, modificateurs: test.modificateurs, monde: cc.monde }, ...surLeDRDuJeteur(test),
+    test: { ...decision.sujet, sense: test.sense, modificateurs: test.modificateurs, monde: cc.monde }, ...surLeDRDuJeteur(test, sien, cat),
     ...(malus ? { surLaCible: [{ label: libelleDeValeur(effetDurableSchema, 'travail-bacle'), value: malus, famille: 'jet' as const, ref: { category: 'reglesOptionnelles', id: CONSCIENCE_PROFESSIONNELLE } }] } : {}),
   };
   if (test.secret) {
@@ -985,6 +990,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   lines.push(...rendreLesBetesGueries(get, set)); // LSS 41 l.45
   // DSLF 060
   userLesMarques(get, set, 'aventure');
+  // ADE3 06 l.42 ; ADE3 10 l.25
+  for (const ref of etablissementsDEntreprise(get())) lines.push(...compterLesPertes(get, set, ref), ...amenager(get, set, ref), ...entretenirLesBiens(get, set, ref));
   // HEPG 16 l.15
   const recalculs: BuiltCascadeStep[] = [];
   for (const h of herosPlaces(get())) {
@@ -1957,7 +1964,8 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const source = sourceDuHeros(get(), h.id, pa.sourceId);
       const emprunt = pa.identite === undefined ? undefined : { ...garanti(entreeDe('careerLevels', pa.identite, cat), pa.identite, 'identité').status, impose: true } as const;
       const revenus = prendreLesRevenus(get, set, h, pct, source ? { statut: source.statut, sourceId: source.id } : { statut: emprunt, gain });
-      return source ? { ...revenus, patch: { ...revenus.patch, sourcesDeRevenus: [...st.sourcesDeRevenus ?? [], source.id] } } : revenus;
+      if (!source) return revenus;
+      return { ...revenus, lines: [...revenus.lines, ...jouerLesSuitesDuGain(get, set, h, source.id)], patch: { ...revenus.patch, sourcesDeRevenus: [...st.sourcesDeRevenus ?? [], source.id] } };
     }
     case 'learnTalent': {
       // Apprentissage particulier (LDB 23 l.66-72) : « Sur un succès, vous avez appris le Talent. Sinon,
@@ -2425,21 +2433,23 @@ function etapeDeLIndice(h: Combatant, amountBrass: number): DieStepSpec {
   };
 }
 
-/** Constitue le dépôt `kind` de `amountBrass` de `h` à l'Indice `r` (0 hors placement) : le débit, le dépôt, l'Activité
+/** Constitue le dépôt `kind` de `amountBrass` de `h` à l'Indice `r` (0 hors placement), une planque au seuil que lui donne
+ *  son Entreprise (`seuilDeLaPlanque`) : le débit, le dépôt, l'Activité
  *  dépensée, puis la vérification de faillite que la période exige. Rend ce qui s'écrit. LDB 23 l.164-170 ; LDB 22 l.111 */
 function constituerLeDepot(get: Get, set: Set, h: Combatant, kind: GenreDeDepot, amountBrass: number, r: number): EntreeDuJournal[] {
   const heroId = h.id;
+  const decouverte = kind === 'planque' ? seuilDeLaPlanque(get(), heroId) : undefined;
   const { debite: amount, depose: deposited } = devisDeDepot(get(), heroId, kind, amountBrass);
   const lines: EntreeDuJournal[] = [];
   for (const m of depotsDeLaPeriode(get(), heroId).effets) lines.push(entreeDuModificateur(m, 'depots', get().catalogue));
   const debits = soloPayer(heroId, fromBrass(amount));
   payWithAllocation(get, set, { debits, motif: 'depot' });
   const uid = get().forgerUnId('it');
-  set({ bank: [...(get().bank ?? []), { uid, heroId, kind, brass: deposited, rate: r }] });
+  set({ bank: [...(get().bank ?? []), { uid, heroId, kind, brass: deposited, rate: decouverte ?? r }] });
   depenserDesActivites(get, set, heroId, 1, { aBanque: true });
   const source = { libelle: msg('if.deBancaireTitre') };
   lines.push(...faitsDuMouvement(get(), debits, -1, source), entreeDeFait(h, {
-    genre: 'depot', cible: h.id, camp: campOf(h), montant: deposited, valeur: 1, ...(kind === 'investir' ? { depot: kind, indice: r } : { depot: kind }),
+    genre: 'depot', cible: h.id, camp: campOf(h), montant: deposited, valeur: 1, ...(kind === 'investir' ? { depot: kind, indice: r } : kind === 'planque' && decouverte !== undefined ? { depot: kind, decouverte } : { depot: kind }),
   }, source));
   // Un dépôt en banque réputée vérifie la faillite sous la période qui l'exige. LDB 22 l.111
   const depot = (get().bank ?? []).find((b) => b.uid === uid);
@@ -2590,11 +2600,13 @@ function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeClotu
 
 /** Chaque Entreprise garde les Sources que ses investisseurs ont prises cet interlude (`entreprisesALaCloture`), puis ce
  *  que ses Événements ont posé jusqu'à la clôture meurt (`entreprisesPurgees`), et les marques des établissements s'usent
- *  (`userLesMarques`). ADE3 09 l.15, l.35 ; ADE3 18 l.27 ; ADE3 19 l.25 ; DSLF 060 */
+ *  (`userLesMarques`), ses aménagements accordés au niveau qui lui reste (`amenager`) et ses biens comptés (`compterLesBiens`). ADE3 06 l.42 ; ADE3 09 l.15, l.35 ; ADE3 18 l.27 ; ADE3 19 l.25 ; DSLF 060 */
 function cloreLesEntreprises(get: Get, set: Set): void {
   const prises = Object.fromEntries(Object.entries(get().interlude?.perHero ?? {}).map(([id, st]) => [id, st.sourcesDeRevenus ?? []]));
   ecrireLesEntreprises(get, set, () => entreprisesPurgees(entreprisesALaCloture(get(), prises), 'cloture'));
   userLesMarques(get, set, 'cloture');
+  for (const ref of etablissementsDEntreprise(get())) for (const l of amenager(get, set, ref)) get().ecrireAuJournal(l);
+  compterLesBiens(get, set);
 }
 
 /** Applique au groupe le devis `devis` de la clôture de son interlude : les rétrogradations, à chaque copie du héros
@@ -3065,7 +3077,7 @@ export const TABLES = {
     choixDeBete: appliquerLeChoixDeBete,
     testDeBete: appliquerLeTestDeBete,
     choixDUnObjet: appliquerLeChoixDUnObjet,
-    bonusDeDressage: appliquerLeBonusDeDressage,
+    bonusDeDressage: (...args) => appliquerLeBonusDeDressage(...args),
     deBancaire: (get, set, step) => ({ applique: appliquerLeDeBancaire(get, set, step) }),
     interetBancaire: (get, set, step) => ({ applique: appliquerLIndiceBancaire(get, set, step) }),
     chargesDuPouvoir: (get, set, step, hero) => ({ applique: appliquerLesChargesDuPouvoir(get, set, step, hero) }),

@@ -46,12 +46,8 @@ function formeDe(e: Emprise): FormeDuFormulaire {
 
 /** L'ajout neuf `a` posé comme l'emprise `e` pose ses ajouts (`empriseSchema`) : une maison marchande, au repère de son
  *  premier côté qui n'est pas aveugle, ni déjà garni de parties du chantier pour des parties du chantier, réduites aux
- *  parties absentes de l'emprise ; une maison de lieu, au sien. */
+ *  parties absentes de l'emprise. */
 function poseeSur(e: Emprise, a: Ajout): Ajout {
-  if (e.batisseur?.type === 'maisonDeLieu') {
-    const { cote: _cote, ...sansCote } = a as Ajout & { cote?: number };
-    return sansCote as Ajout;
-  }
   if (e.batisseur?.type !== 'maisonMarchande') return a;
   if (a.type !== 'partiesDuChantier') return { ...a, cote: e.contour.findIndex((_, rang) => !e.cotesAveugles?.includes(rang)) };
   const chantiers = (e.ajouts ?? []).filter((x) => x.type === a.type);

@@ -43,7 +43,7 @@ export function seedStartingPossessions(get: Get, set: Set): void {
 }
 
 /** Le GÉNÉRATEUR des Possessions de dotation : un dé par dotation dont la Carrière tire le nombre. #663 */
-function genererLesDotations({ party, possessions, catalogue }: EtatDeLEtal, _lot: object, tirer: TirerAuLot): RenduDuLot {
+function genererLesDotations({ party, possessions, gameTime, catalogue }: EtatDeLEtal, _lot: object, tirer: TirerAuLot): RenduDuLot {
   const dotees = party.flatMap((hero) => {
     if (!hero.career || possessions.some((p) => p.ownerId === hero.id)) return [];
     // #2089 « Semis des Possessions : les choix de dotation du créateur sont ignorés »
@@ -51,7 +51,7 @@ function genererLesDotations({ party, possessions, catalogue }: EtatDeLEtal, _lo
     const refs = resolveTrappingChoices(dotationsEchangeables([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], hero, catalogue), hero.choixDeDotation ?? {}, catalogue).map(({ ref }) => ref);
     return possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
       id: `${hero.id}:${idDuCatalogue(dotee)}`, label: t('possession.deDeDotation', { dotation: possessionLabel(dotee, catalogue), name: nomDe(hero) }), spec,
-    }));
+    }), gameTime, catalogue);
   });
   return { poser: (get, set) => { for (const p of dotees) ajouterLaPossession(get, set, p); } };
 }

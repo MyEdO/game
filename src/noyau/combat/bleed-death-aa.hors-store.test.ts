@@ -9,6 +9,7 @@ import { ev, prolonger } from '../combatLog';
 import { stacks, COND, poserLEtat } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { draineEtapes } from '../cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -40,7 +41,8 @@ describe('#38 (d) — gate AA du jet de mort par Hémorragique (AA 07 l.7)', () 
     const sink: CombatHookCtx['sink'] = (entree, c) => { const vivante = banc.getState().battle!; vivante.log = prolonger(banc.getState(), vivante.log, [ev('etat', entree, c?.id)]); };
     const ctx: CombatHookCtx = { get: banc.getState, set: banc.setState, battle, sink };
     runCombatHooks('onRoundEnd', ctx);
-    return battle;
+    draineEtapes(banc.getState);
+    return banc.getState().battle!;
   }
 
   it('mode AA : un bleeder CONSCIENT n’est PAS soumis au jet (aucune coagulation, stack inchangé)', () => {
@@ -50,7 +52,7 @@ describe('#38 (d) — gate AA du jet de mort par Hémorragique (AA 07 l.7)', () 
     poserLEtat(E, COND.hemorragique, 3, catalogueDuProcessus(), { auteur: null }); // pas d'État Inconscient → gate AA 07 l.7 l'exclut
     const battle = roundEndHooksOnly();
     expect(stacks(E, COND.hemorragique)).toBe(3); // jamais roulé → pas de coagulation
-    expect((battle.bleedDoomed ?? []).some((d) => d.id === E.id)).toBe(false);
+    expect((battle.bleedDoomed ?? []).includes(E.id)).toBe(false);
   });
 
   it('mode AA : un bleeder INCONSCIENT est soumis au jet (double → coagulation, stack 3 → 2)', () => {

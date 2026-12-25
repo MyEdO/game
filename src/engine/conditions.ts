@@ -64,7 +64,7 @@ import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, ty
 import { campOf, estUnHeros } from './relations';
 import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
-import { d10, d100, RNG } from './dice';
+import { DE_CENT, DE_DIX, type DiceSpec } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { trouveDans } from './milieux';
 import {
@@ -98,10 +98,8 @@ import type { ETATS_A_AUTEUR } from './etatsAAuteur.generated';
 import { ETATS_HORS_DE_COMBAT } from './etatsHorsDeCombat';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import {
-  rollTest,
   isDoubleRoll,
   DIFFICULTY_LADDER,
-  type TestResult,
   contexteTenu,
 } from './tests';
 import { effectiveSkillCharKey, type TestDesigne } from './skills';
@@ -1159,18 +1157,19 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
+type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
 
 /** La portée d'un `testMod`, passif ou effet actif. */
-type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace'> & { psych?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
+type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace'> & { skills?: readonly { readonly id: string }[]; psych?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
 
-/** Un `testMod` borné au contexte `contexte` ou à tout autre que `saufContexte`, sous le contexte `psych` aux Traits
- *  Psychologiques `psych`, sous le contexte `incantation` aux Domaines `domains`, aux Tests qui résistent à `menace`, et aux
- *  membres de l'un des Groupes `groupes` (l'interlocuteur du Test, la source du Trait sous le contexte `psych`), porte-t-il
- *  sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit passif ou effet actif.
- *  LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 ; MSRC 04 l.128 ; RM 48 l.183 */
+/** Un `testMod` borné aux Compétences `skills`, au contexte `contexte` ou à tout autre que `saufContexte`, sous le contexte
+ *  `psych` aux Traits Psychologiques `psych`, sous le contexte `incantation` aux Domaines `domains`, aux Tests qui résistent
+ *  à `menace`, et aux membres de l'un des Groupes `groupes` (l'interlocuteur du Test, la source du Trait sous le contexte
+ *  `psych`), porte-t-il sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit passif ou effet actif.
+ *  LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 ; HEPG 30 l.57 ; MSRC 04 l.128 ; RM 48 l.183 */
 function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest, cat: Catalogue): boolean {
-  return (portee.contexte == null || contexteTenu(portee.contexte, ctx, cat))
+  return (portee.skills == null || portee.skills.some((r) => r.id === ctx.skill))
+    && (portee.contexte == null || contexteTenu(portee.contexte, ctx, cat))
     && (portee.saufContexte == null || !contexteTenu(portee.saufContexte, ctx, cat))
     && (portee.menace == null || portee.menace === ctx.menace)
     && (portee.domains == null || (ctx.domaine !== undefined && portee.domains.includes(ctx.domaine)))
@@ -1180,7 +1179,7 @@ function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest, cat: C
 
 /** L'effet `e` porte-t-il sur le Test `ctx` (`porteeDuTestMod`). */
 const effetDuTest = (e: ActiveEffect, ctx: PorteeDuTest, cat: Catalogue): boolean =>
-  porteeDuTestMod({ contexte: e.testModContexte, saufContexte: e.testModSaufContexte, menace: e.testModMenace as MenaceId | undefined, psych: e.testModPsych, groupes: e.testModGroupes, domains: e.testModDomains }, ctx, cat);
+  porteeDuTestMod({ skills: e.testModSkills, contexte: e.testModContexte, saufContexte: e.testModSaufContexte, menace: e.testModMenace as MenaceId | undefined, psych: e.testModPsych, groupes: e.testModGroupes, domains: e.testModDomains }, ctx, cat);
 
 /** Les modificateurs de DR GLOBAUX d'effets actifs (`testModDR` sans Caractéristique ni main) au Test `ctx`, bornés comme
  *  les `testMod` globaux (`effetDuTest`). CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
@@ -1367,7 +1366,7 @@ import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
 import { matchApplies, type JugeDesConditions, type SujetDeLaLigneTests } from './talentsPossedes';
-import { campDuJet, entreeDeSansObjet, type EntreeDuJournal, type IssueSansFenetre, type RaisonDuRefus, type SourceDuFait } from './journal';
+import { entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
 export { passivePartLine };
 
 // `effectRef` (couture UNIQUE effet→fiche Codex) vit dans `types.ts`, à côté de la table
@@ -1445,7 +1444,6 @@ function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
 function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestCtx, cat: Catalogue): boolean {
   if (!porteeDuTestMod(op, ctx, cat)) return false;
   if (op.sense && !(entreeDe('skills', ctx.skill, cat)?.senses?.includes(op.sense) && (ctx.sense == null || ctx.sense === op.sense))) return false;
-  if (op.skills && !op.skills.some((r) => r.id === ctx.skill)) return false;
   if (op.exceptSkills?.some((r) => r.id === ctx.skill)) return false;
   if (op.characteristic && op.characteristic !== (ctx.characteristic ?? entreeDe('skills', ctx.skill, cat)?.characteristic)) return false;
   if (op.attaque && !(ctx.attaque && (op.attaque === 'all' || op.attaque === ctx.attaque))) return false;
@@ -1900,17 +1898,6 @@ export function epuiserLesRoundsHorsCombat(c: Combatant, cat: Catalogue): Appliq
 /** Ce que teste la nuit d'un Personnage aux Cauchemars. LDB 21 l.95 */
 export const TEST_DES_CAUCHEMARS: TestDesigne = { skill: { id: 'calme' } };
 
-/** LDB 21 l.95 */
-export function nightmareCheck(
-  c: Combatant, calme: number, rng: RNG, issueDe: IssueSansFenetre,
-  out: { base: number; result: TestResult }[] | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): Applique {
-  const res = rollTest({ porteur: c.id, teste: TEST_DES_CAUCHEMARS, contexte: 'etat' }, calme, 'facile', rng, undefined, undefined, cat);
-  out?.push({ base: calme, result: res });
-  return [...(res.success ? [] : poserLEtat(c, COND.extenue, 1, cat)), ...issueDe(c, TEST_DES_CAUCHEMARS, res)];
-}
-
 const seuilHemorragique = 10;
 
 /** CRB 042 l.55. Le dernier des trois faits déclenche la mort, quel que soit leur ordre. */
@@ -1929,30 +1916,34 @@ function resoudreHemorragieImmediate(c: Combatant, sortie: Applique, cat: Catalo
   else constaterDeces(c, { genre: 'hemorragie' }, auteur, sortie, cat);
 }
 
-/** Un jet de perte de sang (`bleedDeathRoll`) attend `c` à la fin du Round. AA 07 l.7 ; LDB 16 l.105 ; #2915 */
+/** Un dé d'agonie (`deDAgonie`) attend `c` à la fin du Round. AA 07 l.7 ; LDB 16 l.105 ; #2915 */
 export function saigneAuRound(c: Readonly<Combatant>): boolean {
   return !c.dead && !c.outOfRencontre && pionsPortes(c, COND.hemorragique) > 0 && porteEtat(c, COND.inconscient);
 }
 
-/** LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31 ; CRB 042 l.55. */
-export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { died: boolean; log: EntreeDuJournal[] } {
-  if (hemorragieImmediate(c, cat)) return { died: true, log: [] };
+/** Le dé que l'agonie de `c` lui doit à la fin du Round, et le `seuil` jusqu'où il tue ; `undefined` s'il n'en doit aucun,
+ *  sa mort immédiate comprise. LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31 ; CRB 042 l.55 */
+export function deDAgonie(c: Readonly<Combatant>, cat: Catalogue = catalogueDuProcessus()): { spec: DiceSpec; seuil: number } | undefined {
+  if (!saigneAuRound(c) || hemorragieImmediate(c, cat)) return undefined;
   const n = pionsPortes(c, COND.hemorragique);
-  if (!saigneAuRound(c)) return { died: false, log: [] };
+  if (regimeDesBlessures(cat).regime !== 'crb') return { spec: DE_CENT, seuil: 10 * n };
+  return c.wounds.current > 0 || n >= seuilHemorragique ? undefined : { spec: DE_DIX, seuil: n };
+}
+
+/** Le dé d'agonie de `c` tombé à `de` contre `seuil` (`deDAgonie`) : la mort qu'il décide, laissée à l'appelant, sinon la
+ *  coagulation ou la mort suspendue, qu'il applique et dit. LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31 ; CRB 042 l.55 */
+export function lireLeDeDAgonie(c: Combatant, de: number, seuil: number, cat: Catalogue = catalogueDuProcessus()): { mort: boolean; applique: Applique } {
   const { regime } = regimeDesBlessures(cat);
-  const crb = regime === 'crb';
-  if (crb && c.wounds.current > 0) return { died: false, log: [] };
-  if (crb && n >= seuilHemorragique) return { died: false, log: [] }; // ISS 14 l.31
-  const r = crb ? d10(rng) : d100(rng);
-  const coagulation = crb ? r === 10 : isDoubleRoll(r);
-  const threshold = crb ? n : 10 * n;
-  const died = r <= threshold && (!coagulation || regime === 'aa') && !hasActiveFlag(c, 'mortSuspendue'); // ISS 14 l.31
-  if (coagulation && !died) {
-    return { died: false, log: [{ sorte: 'de', nom: nomDe(c), libelle: t('cond.deDeCoagulation'), roll: r, total: r }, ...retirerLEtat(c, COND.hemorragique, 1, cat)] };
-  }
-  const reussi = r <= threshold;
-  const camp = campDuJet(nomDe(c), { libelle: t('cond.deDAgonie') }, { roll: r, target: threshold });
-  return { died, log: [{ sorte: 'jet', camp, reussi, contexte: { id: 'hemorragie', ...(reussi && !died ? { suspendue: true } : {}) } }] };
+  const coagulation = regime === 'crb' ? de === DE_DIX.sides : isDoubleRoll(de);
+  const mortel = de <= seuil && (!coagulation || regime === 'aa');
+  if (mortel && !hasActiveFlag(c, 'mortSuspendue')) return { mort: true, applique: [] };
+  return {
+    mort: false,
+    applique: [
+      ...(mortel ? [entreeDeFait(c, { genre: 'mortSuspendue', cible: c.id, camp: campOf(c), cause: 'hemorragie', valeur: 0 })] : []),
+      ...(coagulation ? retirerLEtat(c, COND.hemorragique, 1, cat) : []),
+    ],
+  };
 }
 
 /** LDB 18 l.42-46 ; AA 07 l.65-67 ; CRB 038 l.96-98 ; MDG 13 l.656 ; MSRC 07 l.74 ; EDOC 07 l.334. */

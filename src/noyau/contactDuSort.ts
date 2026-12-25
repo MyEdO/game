@@ -49,6 +49,7 @@ import {
   effectiveSpellOf,
   ligneDeDefense,
   testMaladroit,
+  drDeSurincantation,
 } from './combatFlow';
 import { bestDefenseMode } from './combatManeuvers';
 import type { Get, Set } from './flowTypes';
@@ -223,6 +224,7 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
     objetsVises: pc.objetsVises,
     rituel: pc.rituel,
     aidants: pc.soutien?.ids,
+    drDeSurincantation: drDeSurincantation(lanceur, pc, spell, cat),
   }), true);
 }
 

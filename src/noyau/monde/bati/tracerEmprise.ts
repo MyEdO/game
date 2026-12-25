@@ -22,6 +22,7 @@ import type { Emprise } from '../scene';
 import { emprisesDuBati } from './angles';
 import { atelierDeBati } from './atelier';
 import { liaisonsDePortails } from './clotures';
+import type { MaisonMarchande } from './comble';
 import { HAUTEUR_RAMPE } from './escaliersDuBati';
 import { lotDe } from './lot';
 import { versantsAPenteEgale } from './penteEgale';
@@ -273,7 +274,6 @@ export function enMonument(e: Emprise): Emprise {
   return { id, ...(label !== undefined && { label }), style, ...(lieu && { lieu }), graine, contour, repere, batisseur };
 }
 
-type MaisonMarchande = Extract<NonNullable<Emprise['batisseur']>, { type: 'maisonMarchande' }>;
 export type ValeursDeMaison = Pick<MaisonMarchande, keyof typeof champsDesValeursDeMaison>;
 
 /** Les valeurs de la maison `b` (`champsDesValeursDeMaison`), dans l'ordre de ses clés : ce qu'un modèle copie,
@@ -457,6 +457,8 @@ function changerLesCotes(e: Emprise, contour: PointTrace[], m: number) {
   }
   if (resultat.batisseur?.type === 'maisonMarchande' && resultat.batisseur.retraitsDeNiveau) {
     const retraits = resultat.batisseur.retraitsDeNiveau;
+    if (retraits.some((r) => r.biaisM && (ajout ? r.cote === fusion : r.cote === k || r.cote === precedent)))
+      throw new Error('Retirez le biais de ce mur à chaque niveau avant de le diviser ou de le réunir.');
     if (!ajout) {
       for (const { niveau, cote, retraitM } of retraits) {
         if (cote !== k && cote !== precedent) continue;

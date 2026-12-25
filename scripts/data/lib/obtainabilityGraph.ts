@@ -2,7 +2,7 @@
  * Mécanique de la lentille « obtenabilité réelle » (#321 lentille 1) : graphe DONNÉE→DONNÉE pour
  * chaque Talent (talents.json) et chaque Sort (spells.json) — chemins RÉELS de carrière/niveau,
  * espèce, créature-statblock, Table des Talents aléatoires (LDB), Table d'effets (`tables.json`),
- * GameOp `grantTalent` (mutations/étoiles/possessions/sorts/scènes), Effet de scène `learnSpell`, ou
+ * GameOp `grantTalent` (mutations/étoiles/possessions/sorts/scènes), liste d'un Talent (`ouvrirDesTalents`), Effet de scène `learnSpell`, ou
  * achat PX légal (Talent de lanceur + Domaine/Culte atteignable, cf. `engine/grimoire.ts`). Réutilise `specPoolOf`
  * (src/data/index.ts, SOURCE UNIQUE du pool de spéc) plutôt que ré-implémenter la mécanique
  * des Talents de lanceur. Module PUR — consommé par le CLI (`obtainability-graph.mts`) ET par la
@@ -71,6 +71,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
   for (const tr of trappingsInstanciables()) walkNode(tr, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `possession:${tr.id}`); });
   for (const sp of spells) walkNode(sp, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `sort:${sp.id}`); });
   for (const t of effectTables) walkNode(t, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `table:${t.id}`); });
+  for (const t of talents) for (const op of t.passive ?? []) if (op.op === 'ouvrirDesTalents') for (const vendu of op.talents) addTalentSource(vendu.id, `talent:${t.id}`);
 
   const learnSpellIds = new Set<string>();
   for (const f of paquets) {

@@ -159,7 +159,7 @@ function blocs(e: Entite, tenue: { choisi?: string; voie?: Bouton }, auJet: bool
       rendus.push(x.texte === undefined ? { soude: true, html: `<div class="combien"><span class="r">${esc(x.libelle)}</span>${compter(x, d)}</div>` } : { html: quantite(x, d) });
     } else if (x.type === 'formulaire') rendus.push({ html: dessinerLesElements([x], d) });
   }
-  if (tenue.voie?.page) rendus.push({ html: dessinerLesElements(tenue.voie.page.elements, d) });
+  if (tenue.voie?.page?.elements.length) rendus.push({ html: dessinerLesElements(tenue.voie.page.elements, d) });
   if (total) table('compte', puces);
   return rendus.map((b, k) => (b.sansFilet || rendus[k - 1]?.soude ? '' : filet()) + b.html).join('');
 }

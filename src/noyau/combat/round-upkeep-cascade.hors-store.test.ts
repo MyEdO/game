@@ -190,6 +190,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     H.characteristics.endurance = 90;
     poserLEtat(H, COND.sonne, 1, banc.getState().catalogue);
     poserLEtat(H, COND.extenue, 1, banc.getState().catalogue); // DÉJÀ Exténué
+    H.aiControlled = true;
     // Résolution INLINE (hors cascade) avec un jet réussi forcé → on isole le caveat sur l’Exténué.
     lesDesA(1, 1, () => { fireConditionEffects(banc.getState, H, 'onRoundEnd', {}); });
     expect(hasCondition(H, COND.sonne, banc.getState().catalogue)).toBe(false);
@@ -202,6 +203,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     const hpBefore = H.wounds.current;
     endOfRound(H, idsDeTest, undefined, banc.getState().catalogue);                             // endOfRound ne touche pas le poison (ni dégâts ni Test)
     expect(H.wounds.current).toBe(hpBefore);              // endOfRound seul : rien
+    H.aiControlled = true;
     // Sans `set` (= entretien HORS COMBAT) : le dispatcher applique les dégâts PUIS résout le Test inline.
     // RNG forcé à l'ÉCHEC (jet 99) → la Résistance rate, le poison persiste : on isole les dégâts.
     lesDesA(1, 99, () => { fireConditionEffects(banc.getState, H, 'onRoundEnd', {}); });

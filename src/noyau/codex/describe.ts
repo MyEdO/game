@@ -35,6 +35,7 @@ import {
   humanizeInversionPassive,
   libelleDuCout,
   precisionsDuJet,
+  adversairesAuChoixDits,
 } from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
@@ -81,7 +82,10 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
         non: flowMuet(f.non) ? '' : t('codex.tech.choix.non', { non: flowSummary(f.non!, etats, cat) }),
       });
     }
-    case 'pourChaque': return t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire: flowSummary(f.faire, etats, cat) });
+    case 'pourChaque': {
+      const faire = flowSummary(f.faire, etats, cat);
+      return typeof f.qui === 'object' ? t('codex.tech.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.qui.auChoix, cat), faire }) : t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire });
+    }
   }
 }
 

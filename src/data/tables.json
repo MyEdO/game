@@ -12560,7 +12560,7 @@
           "kind": "si",
           "condition": {
             "kind": "gereUneEntreprise",
-            "expansee": true
+            "developpee": true
           },
           "alors": {
             "kind": "effet",
@@ -12588,7 +12588,7 @@
             }
           }
         },
-        "maison": "Faillite imminente (M27, #5481) : sans dette à solder, le dernier niveau est perdu sans retour ; sans Expansion, l’établissement redescend au niveau 0 et l’Entreprise garde sa dette ; la vente des Possessions attend le lot F ; le dernier stratagème désespéré, accroche d’aventure, est omis"
+        "maison": "Faillite imminente (M27, #5481) : sans dette à solder, le dernier niveau est perdu sans retour ; sans Expansion, l’établissement redescend au niveau 0 et l’Entreprise garde sa dette ; ses biens sont vendus pour couvrir les frais, sans entamer la dette ; le dernier stratagème désespéré, accroche d’aventure, est omis"
       },
       {
         "id": "entreprise-recession",
@@ -12637,8 +12637,13 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "ops": [
+          {
+            "op": "bienDeLEntreprise",
+            "geste": "voler"
+          }
+        ],
+        "maison": "Vol à l’étalage : la bête ou l’objet le plus cher de l’Entreprise, hors des véhicules, que rien ne met à l’abri du vol ; le rechercher (ADE3 09 l.19) est une accroche d’aventure."
       },
       {
         "id": "entreprise-interest-inflation",
@@ -12687,12 +12692,14 @@
         },
         "ops": [
           {
-            "op": "demarquer",
-            "auHasard": true,
-            "absents": true
+            "op": "bienDeLEntreprise",
+            "geste": "degrader",
+            "qualites": [
+              "peu-fiable"
+            ]
           }
         ],
-        "maison": "L’état qu’y gagne un employé de l’Entreprise l’éloigne de son poste jusqu’à l’interlude suivant (ADE3 09 l.27). Une Possession ne s’y dégrade pas tant que le lot F (#5481) ne les pose pas : écart au manifeste RAW."
+        "maison": "Possession dégradée : un bien ou un des gens de l’Entreprise, tiré au dé. Un objet ou un véhicule devient Peu fiable, une bête perd un Dressage appris ou tombe malade, un employé s’absente jusqu’à l’interlude suivant (ADE3 09 l.27) ; ce qui l’est déjà est perdu."
       },
       {
         "id": "entreprise-new-competition",
@@ -13147,7 +13154,7 @@
           "kind": "si",
           "condition": {
             "kind": "gereUneEntreprise",
-            "expansee": true
+            "developpee": true
           },
           "alors": {
             "kind": "choix",
@@ -13169,8 +13176,7 @@
               }
             }
           }
-        },
-        "maison": "Occasion de scission : la perte des Possessions de la dernière Expansion attend le lot F"
+        }
       },
       {
         "id": "entreprise-alternate-event-1",
@@ -13303,8 +13309,17 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "La Compétence qu’y gagne un employé et l’état dont il guérit restent sans effet joué : ses gens n’ont pas de profil, et un absent revient de lui-même à l’interlude suivant. Une Possession ne s’y améliore pas tant que le lot F (#5481) ne les pose pas : écart au manifeste RAW."
+        "ops": [
+          {
+            "op": "bienDeLEntreprise",
+            "geste": "ameliorer",
+            "qualites": [
+              "pratique",
+              "solide"
+            ]
+          }
+        ],
+        "maison": "Possession améliorée : un bien ou un des gens de l’Entreprise, tiré au dé. Un objet ou un véhicule abîmé se répare, sinon il devient Pratique, puis Solide ; une bête gagne un Dressage ; un employé absent revient, sinon il apprend une Compétence où il aidera (ADE3 09 l.91)."
       },
       {
         "id": "entreprise-merger-opportunity",
@@ -13494,7 +13509,7 @@
             "op": "sourceInventee"
           }
         ],
-        "maison": "Innovation (M25, #5481) : la Source inventée prend pour Test de gain une Compétence de gain du héros qu’aucune Source n’emploie, à son choix, et le Statut de la deuxième plus haute Source (de la seule, s’il n’y en a qu’une) ; ses Possessions attendent le lot F"
+        "maison": "Innovation (M25, #5481) : la Source inventée prend pour Test de gain une Compétence de gain du héros qu’aucune Source n’emploie, à son choix, et le Statut de la deuxième plus haute Source (de la seule, s’il n’y en a qu’une) ; elle ne demande aucune Possession"
       },
       {
         "id": "entreprise-rolling-profits",
@@ -13543,8 +13558,13 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Rangée à Possession ou employé de l’Entreprise : sans effet joué tant que le lot F (#5481) ne pose pas les Possessions des niveaux ; écart au manifeste RAW"
+        "ops": [
+          {
+            "op": "bienDeLEntreprise",
+            "geste": "acquerir"
+          }
+        ],
+        "maison": "Nouvelle possession : au choix, le double d’un bien de l’Entreprise, ou un de ceux que livre une Entreprise de sa sorte, à un prix au plus de son coût de référence (ADE3 09 l.131)."
       },
       {
         "id": "entreprise-unexpected-generosity",
@@ -15906,7 +15926,9 @@
                   ],
                   "opposed": {
                     "attacker": "force",
-                    "attackerSkill": "intimidation",
+                    "attackerSkill": {
+                      "id": "intimidation"
+                    },
                     "adversaire": {
                       "id": "racketteur-dslf"
                     },
@@ -15926,98 +15948,98 @@
                         "mod": 10,
                         "label": "Il connaît votre gang"
                       }
-                    ],
-                    "bonus": [
-                      {
-                        "dr": 1,
-                        "label": "Gang de niveau 1"
-                      },
-                      {
-                        "when": {
-                          "kind": "etablissements",
-                          "sortes": [
-                            "gang"
-                          ],
-                          "min": 1,
-                          "duHeros": true,
-                          "niveau": 2
-                        },
-                        "dr": 1,
-                        "label": "Gang de niveau 2"
-                      },
-                      {
-                        "when": {
-                          "kind": "etablissements",
-                          "sortes": [
-                            "gang"
-                          ],
-                          "min": 1,
-                          "duHeros": true,
-                          "niveau": 3
-                        },
-                        "dr": 1,
-                        "label": "Gang de niveau 3"
-                      },
-                      {
-                        "when": {
-                          "kind": "etablissements",
-                          "sortes": [
-                            "gang"
-                          ],
-                          "min": 1,
-                          "duHeros": true,
-                          "niveau": 4
-                        },
-                        "dr": 1,
-                        "label": "Gang de niveau 4"
-                      },
-                      {
-                        "when": {
-                          "kind": "etablissements",
-                          "sortes": [
-                            "gang"
-                          ],
-                          "min": 1,
-                          "duHeros": true,
-                          "marque": {
-                            "id": "informateur-chez-le-rival"
-                          }
-                        },
-                        "dr": 2,
-                        "label": "Informateur chez le rival"
-                      },
-                      {
-                        "when": {
-                          "kind": "etablissements",
-                          "sortes": [
-                            "gang"
-                          ],
-                          "min": 1,
-                          "duHeros": true,
-                          "marque": {
-                            "id": "appui-du-guet"
-                          }
-                        },
-                        "dr": 2,
-                        "label": "Le Guet contre le rival"
-                      },
-                      {
-                        "when": {
-                          "kind": "etablissements",
-                          "sortes": [
-                            "gang"
-                          ],
-                          "min": 1,
-                          "duHeros": true,
-                          "marque": {
-                            "id": "repaire-perdu"
-                          }
-                        },
-                        "dr": -1,
-                        "label": "Repaire perdu"
-                      }
                     ]
-                  }
+                  },
+                  "bonusSL": [
+                    {
+                      "dr": 1,
+                      "label": "Gang de niveau 1"
+                    },
+                    {
+                      "when": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "niveau": 2
+                      },
+                      "dr": 1,
+                      "label": "Gang de niveau 2"
+                    },
+                    {
+                      "when": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "niveau": 3
+                      },
+                      "dr": 1,
+                      "label": "Gang de niveau 3"
+                    },
+                    {
+                      "when": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "niveau": 4
+                      },
+                      "dr": 1,
+                      "label": "Gang de niveau 4"
+                    },
+                    {
+                      "when": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "informateur-chez-le-rival"
+                        }
+                      },
+                      "dr": 2,
+                      "label": "Informateur chez le rival"
+                    },
+                    {
+                      "when": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "appui-du-guet"
+                        }
+                      },
+                      "dr": 2,
+                      "label": "Le Guet contre le rival"
+                    },
+                    {
+                      "when": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "repaire-perdu"
+                        }
+                      },
+                      "dr": -1,
+                      "label": "Repaire perdu"
+                    }
+                  ]
                 },
                 "reussite": {
                   "kind": "effet",
@@ -16277,7 +16299,9 @@
                     ],
                     "opposed": {
                       "attacker": "force",
-                      "attackerSkill": "intimidation",
+                      "attackerSkill": {
+                        "id": "intimidation"
+                      },
                       "adversaire": {
                         "id": "racketteur-dslf"
                       },
@@ -16297,55 +16321,55 @@
                           "mod": 10,
                           "label": "Il connaît votre gang"
                         }
-                      ],
-                      "bonus": [
-                        {
-                          "when": {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "gang"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "informateur-chez-le-rival"
-                            }
-                          },
-                          "dr": 2,
-                          "label": "Informateur chez le rival"
-                        },
-                        {
-                          "when": {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "gang"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "appui-du-guet"
-                            }
-                          },
-                          "dr": 2,
-                          "label": "Le Guet contre le rival"
-                        },
-                        {
-                          "when": {
-                            "kind": "etablissements",
-                            "sortes": [
-                              "gang"
-                            ],
-                            "min": 1,
-                            "duHeros": true,
-                            "marque": {
-                              "id": "repaire-perdu"
-                            }
-                          },
-                          "dr": -1,
-                          "label": "Repaire perdu"
-                        }
                       ]
-                    }
+                    },
+                    "bonusSL": [
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "marque": {
+                            "id": "informateur-chez-le-rival"
+                          }
+                        },
+                        "dr": 2,
+                        "label": "Informateur chez le rival"
+                      },
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "marque": {
+                            "id": "appui-du-guet"
+                          }
+                        },
+                        "dr": 2,
+                        "label": "Le Guet contre le rival"
+                      },
+                      {
+                        "when": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "marque": {
+                            "id": "repaire-perdu"
+                          }
+                        },
+                        "dr": -1,
+                        "label": "Repaire perdu"
+                      }
+                    ]
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -16516,7 +16540,9 @@
                   ],
                   "opposed": {
                     "attacker": "force",
-                    "attackerSkill": "intimidation",
+                    "attackerSkill": {
+                      "id": "intimidation"
+                    },
                     "adversaire": {
                       "id": "racketteur-dslf"
                     },
@@ -16536,55 +16562,55 @@
                         "mod": 10,
                         "label": "Il connaît votre gang"
                       }
-                    ],
-                    "bonus": [
-                      {
-                        "when": {
-                          "kind": "etablissements",
-                          "sortes": [
-                            "gang"
-                          ],
-                          "min": 1,
-                          "duHeros": true,
-                          "marque": {
-                            "id": "informateur-chez-le-rival"
-                          }
-                        },
-                        "dr": 2,
-                        "label": "Informateur chez le rival"
-                      },
-                      {
-                        "when": {
-                          "kind": "etablissements",
-                          "sortes": [
-                            "gang"
-                          ],
-                          "min": 1,
-                          "duHeros": true,
-                          "marque": {
-                            "id": "appui-du-guet"
-                          }
-                        },
-                        "dr": 2,
-                        "label": "Le Guet contre le rival"
-                      },
-                      {
-                        "when": {
-                          "kind": "etablissements",
-                          "sortes": [
-                            "gang"
-                          ],
-                          "min": 1,
-                          "duHeros": true,
-                          "marque": {
-                            "id": "repaire-perdu"
-                          }
-                        },
-                        "dr": -1,
-                        "label": "Repaire perdu"
-                      }
                     ]
-                  }
+                  },
+                  "bonusSL": [
+                    {
+                      "when": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "informateur-chez-le-rival"
+                        }
+                      },
+                      "dr": 2,
+                      "label": "Informateur chez le rival"
+                    },
+                    {
+                      "when": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "appui-du-guet"
+                        }
+                      },
+                      "dr": 2,
+                      "label": "Le Guet contre le rival"
+                    },
+                    {
+                      "when": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "repaire-perdu"
+                        }
+                      },
+                      "dr": -1,
+                      "label": "Repaire perdu"
+                    }
+                  ]
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -19152,7 +19178,9 @@
               "difficulty": "intermediaire",
               "opposed": {
                 "attacker": "initiative",
-                "attackerSkill": "perception",
+                "attackerSkill": {
+                  "id": "perception"
+                },
                 "adversaire": {
                   "id": "homme-du-guet"
                 },
@@ -19238,7 +19266,9 @@
               "difficulty": "intermediaire",
               "opposed": {
                 "attacker": "initiative",
-                "attackerSkill": "perception",
+                "attackerSkill": {
+                  "id": "perception"
+                },
                 "adversaire": {
                   "id": "homme-du-guet"
                 },
@@ -19324,7 +19354,9 @@
               "difficulty": "intermediaire",
               "opposed": {
                 "attacker": "initiative",
-                "attackerSkill": "perception",
+                "attackerSkill": {
+                  "id": "perception"
+                },
                 "adversaire": {
                   "id": "homme-du-guet"
                 },
@@ -19402,7 +19434,9 @@
             "difficulty": "intermediaire",
             "opposed": {
               "attacker": "agilite",
-              "attackerSkill": "athletisme",
+              "attackerSkill": {
+                "id": "athletisme"
+              },
               "adversaire": {
                 "id": "homme-du-guet"
               },
@@ -20066,7 +20100,12 @@
               },
               "difficulty": "intermediaire",
               "requireSL": 2,
-              "bonusSL": 2
+              "bonusSL": [
+                {
+                  "dr": 2,
+                  "label": "Renseignement payé"
+                }
+              ]
             },
             "reussite": {
               "kind": "effet",
@@ -21223,7 +21262,9 @@
             ],
             "opposed": {
               "attacker": "initiative",
-              "attackerSkill": "perception",
+              "attackerSkill": {
+                "id": "perception"
+              },
               "adversaire": {
                 "id": "homme-du-guet"
               },
@@ -21287,7 +21328,9 @@
             ],
             "opposed": {
               "attacker": "initiative",
-              "attackerSkill": "perception",
+              "attackerSkill": {
+                "id": "perception"
+              },
               "adversaire": {
                 "id": "homme-du-guet"
               },
@@ -21351,7 +21394,9 @@
             ],
             "opposed": {
               "attacker": "initiative",
-              "attackerSkill": "perception",
+              "attackerSkill": {
+                "id": "perception"
+              },
               "adversaire": {
                 "id": "homme-du-guet"
               },
@@ -23489,7 +23534,9 @@
             "difficulty": "intermediaire",
             "opposed": {
               "attacker": "initiative",
-              "attackerSkill": "perception",
+              "attackerSkill": {
+                "id": "perception"
+              },
               "adversaire": {
                 "id": "patrouilleur-rural"
               }
@@ -23658,7 +23705,9 @@
                 "difficulty": "intermediaire",
                 "opposed": {
                   "attacker": "agilite",
-                  "attackerSkill": "athletisme",
+                  "attackerSkill": {
+                    "id": "athletisme"
+                  },
                   "adversaire": {
                     "id": "chien-de-chasse"
                   }
@@ -23879,7 +23928,9 @@
               "difficulty": "intermediaire",
               "opposed": {
                 "attacker": "initiative",
-                "attackerSkill": "perception",
+                "attackerSkill": {
+                  "id": "perception"
+                },
                 "adversaire": {
                   "id": "homme-du-guet"
                 }
@@ -25206,7 +25257,9 @@
             "difficulty": "intermediaire",
             "opposed": {
               "attacker": "capacite-de-combat",
-              "attackerSkill": "corps-a-corps",
+              "attackerSkill": {
+                "id": "corps-a-corps"
+              },
               "adversaire": {
                 "id": "homme-du-guet"
               }
@@ -25250,7 +25303,9 @@
             "difficulty": "intermediaire",
             "opposed": {
               "attacker": "capacite-de-combat",
-              "attackerSkill": "corps-a-corps",
+              "attackerSkill": {
+                "id": "corps-a-corps"
+              },
               "adversaire": {
                 "id": "homme-du-guet"
               }
@@ -25325,7 +25380,9 @@
             "difficulty": "intermediaire",
             "opposed": {
               "attacker": "capacite-de-combat",
-              "attackerSkill": "corps-a-corps",
+              "attackerSkill": {
+                "id": "corps-a-corps"
+              },
               "adversaire": {
                 "id": "homme-du-guet"
               }

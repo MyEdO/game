@@ -107,7 +107,7 @@ function banc(voyageurs: Voyageur[], { coeur = '4e', ou = { route: 'sentier' }, 
 function journee(voyageurs: Voyageur[], options: Journee = {}) {
   const b = banc(voyageurs, options);
   const differes: DeferredUpkeepTest[] = [];
-  const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: (x) => differes.push(x), onContagion: () => {} }).map(({ entree }) => entree).filter((e) => e.sorte === 'repasDuTalent');
+  const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: (x) => differes.push(x), onContagion: () => {}, onCamp: () => {} }).map(({ entree }) => entree).filter((e) => e.sorte === 'repasDuTalent');
   const { party } = b.getState();
   return { rations: party.map((h) => rationCount(h)), faim: party.filter((h) => (h.hunger?.days ?? 0) > 0).map((h) => h.id), dit };
 }
@@ -180,7 +180,7 @@ describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
       greta.activeEffects = [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: true }];
     } });
     b.setState((s) => ({ compagnies: avecLaReserve(s.compagnies, s.compagnieDuGroupe, () => [{ heros: voyageur(bouche('Rolf', 1), '4e'), lieu: null }]) }));
-    const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: () => {}, onContagion: () => {} }).map(({ entree }) => entree).filter((e) => e.sorte === 'repasDuTalent');
+    const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} }).map(({ entree }) => entree).filter((e) => e.sorte === 'repasDuTalent');
     const { party, compagnies } = b.getState();
     expect([...party, ...compagnies.flatMap((c) => c.reserve.map(({ heros }) => heros))].map((h) => [h.id, rationCount(h), h.hunger?.days ?? 0])).toEqual([['Greta', 0, 0], ['Bert', 0, 0], ['Rolf', 1, 0]]);
     expect(dit).toEqual([repas('Greta', false, 'Rolf')]);

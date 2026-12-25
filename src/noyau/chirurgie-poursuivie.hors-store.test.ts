@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { t } from '../i18n';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
@@ -11,7 +11,6 @@ import { traumaAuxDes } from '../engine/trauma.testkit';
 import { COND, hasCondition, inDeathCondition, raisonVerrouEtat, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { raisonDeModeDeSoin } from '../engine/healing';
 import { TIME_COST } from '../engine/timeCost';
-import { campDuJet } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -160,7 +159,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     expect(s().gameTime, 'le Round attend le Test que la Critique impose (LDB 18 l.167)').toBe(0);
     draineCascade(s);
     expect(s().gameTime, 'un Round s’écoule après la passe (LDB 12 l.172)').toBe(TIME_COST.combatRound);
-    expect(s().journal, 'le Round joue l’Hémorragique').toContainEqual({ sorte: 'jet', camp: campDuJet(nomDe(p), { libelle: t('cond.deDAgonie') }, { roll: 50, target: 10 }), reussi: false, contexte: { id: 'hemorragie' } });
+    expect(s().journal, 'le Round joue l’Hémorragique').toContainEqual({ sorte: 'de', nom: nomDe(p), libelle: t('step.agonie', { seuil: 10 }), roll: 50, total: 50 });
     expect(s().medic?.surgery?.cumDR).toBe(0);
     attendLaReprise();
   });
@@ -331,7 +330,9 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
   it('en bataille puis au groupe : sorti de la rencontre sans Hémorragique, ≥ 1 Blessure, l’entretien ne rouvre aucun jet de mort', () => {
     banc.setState({ party: [saigne()] });
     s().lancerLaScene(testScene());
+    seedBattleRng(1);
     s().lancerLeCombat('enc-mutants');
+    draineEtapes(s);
     s().fenetreValider('debutDuRound');
     banc.abandonner();
     const W = s().battle!.combatants.find((c) => c.label === 'Saigne')!;
@@ -366,7 +367,9 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
       }));
       banc.setState({ party: [saigne()] });
       s().lancerLaScene(testScene());
+      seedBattleRng(1);
       s().lancerLeCombat('enc-mutants');
+      draineEtapes(s);
       s().fenetreValider('debutDuRound');
       banc.abandonner();
       const W = s().battle!.combatants.find((c) => c.label === 'Saigne')!;

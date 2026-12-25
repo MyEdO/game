@@ -1,6 +1,6 @@
 /** Les lecteurs de test d'une entrée du journal (#4574). */
 import { expect } from 'vitest';
-import type { CampDuJet, EntreeDuJournal, IssueSansFenetre, SourceDuFait } from './journal';
+import type { CampDuJet, EntreeDuJournal, SourceDuFait } from './journal';
 import type { FaitApplique, MitigationDesBlessures, OpAppliquee } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { CharKey, Combatant, EffectSource, HitLocation } from './types';
@@ -172,5 +172,6 @@ export const dePoseDe = (nom: PlayerText | null, roll: number, des = { n: 1, sid
 export const issuesDesTestsDe = (characteristic: CharKey, entrees: readonly EntreeDuJournal[]): (boolean | undefined)[] => entrees.flatMap((e) =>
   (e.sorte === 'jet' && 'teste' in e.camp.sujet && 'characteristic' in e.camp.sujet.teste && e.camp.sujet.teste.characteristic === characteristic ? [e.reussi] : []));
 
-/** L'issue d'un Test sans fenêtre pour un porteur sans aucune source qui la joue. */
-export const SANS_ISSUE: IssueSansFenetre = () => [];
+/** Les jets de la Compétence `skill` parmi `entrees`, dans l'ordre, ceux de `nom` seul s'il est donné. */
+export const jetsDeCompetence = (skill: string, entrees: readonly EntreeDuJournal[], nom?: PlayerText): Extract<EntreeDuJournal, { sorte: 'jet' }>[] => entrees.flatMap((e) =>
+  (e.sorte === 'jet' && 'teste' in e.camp.sujet && 'skill' in e.camp.sujet.teste && e.camp.sujet.teste.skill?.id === skill && (nom === undefined || e.camp.nom === nom) ? [e] : []));

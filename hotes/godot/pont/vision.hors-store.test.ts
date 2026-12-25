@@ -25,6 +25,7 @@ import { hash32AuMillieme } from '../../../src/lib/hash';
 import { t } from '../../../src/i18n';
 import type { VisionDuMonde } from '../../../src/noyau/index';
 import type { Ligne } from '../../../src/hote/elements';
+import { draineEtapes } from '../../../src/noyau/cascade.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -238,6 +239,7 @@ describe('casesDesCibles — un couple monté partage sa case', () => {
   it('le cavalier et sa monture, au contact du chasseur, cibles tous deux, ont chacun leur case', () => {
     const banc = ouvrirLeBanc();
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((s) => s.id === 'embuscade-fluviale')!, idsDeTest, banc.getState().catalogue));
+    draineEtapes(banc.getState);
     const etat = () => banc.getState() as unknown as Jeu;
     banc.getState().fenetreValider('debutDuRound');
     const [cavalier, monture] = ['pirate-1', 'pirate-2'];

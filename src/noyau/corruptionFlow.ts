@@ -194,10 +194,10 @@ function ouvrirLExposition(get: Get, set: Set, cible: Combatant, level: Exposure
     return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: level })];
   }
   const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
-  return rollSansPilote(get, cible, { skill: test.skill, menace: 'corruption' }, testValue(cible, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
+  return rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
     { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
     ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl, cat)),
-  ]);
+  ], { menace: 'corruption' });
 }
 
 /** Ceux qu'une Exposition de `c` expose aussi, vivants et qui reçoivent la Corruption : le propriétaire de la bête liée
@@ -309,10 +309,10 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   // REPLI AUTO-RÉSOLU — atteint SEULEMENT quand AUCUN siège humain ne tient le porteur (le `return`
   // ci-dessus a déjà emporté tous les autres) : l'automate ne tient aucune modale, ni de seuil, ni de
   // renoncement. Le Test est donc jeté ici et la mutation appliquée d'office.
-  lines.push(...rollSansPilote(get, hero, { skill: test.skill, menace: 'mutation' }, testValue(hero, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
+  lines.push(...rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
     { sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success },
     ...(tst.success ? [] : applyMutation(get, set, hero, align)),
-  ]));
+  ], { menace: 'mutation' }));
   return sortie;
 }
 
