@@ -50,6 +50,7 @@ import { tenantDe } from '../engine/factions';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
+import { surfaceTientLaMain } from './modalArbiter';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 import { poserEnjeu, reecrireFlow, refusDAcces, walkFlow } from '../engine/flowCore';
@@ -419,14 +420,13 @@ const estUnAchatDInterlude = (s: Jeu, etablissement: string, offreId: string): b
     || offresDInterlude(s).some((e) => e.etablissement.id === etablissement && e.offre.id === offreId));
 
 /** Pourquoi le verbe `prendreLOffre` ne prend pas l'offre `offreId` de l'établissement `etablissement` pour la compagnie
- *  `compagnie`, dans l'ordre : une autre fenêtre que l'écran du lieu tient la main, hors achat d'interlude
+ *  `compagnie`, dans l'ordre : une autre surface que l'écran du lieu tient la main (`surfaceTientLaMain`), hors achat d'interlude
  *  (`estUnAchatDInterlude`), le combat, la décision de groupe d'un achat d'interlude (`refusDeDecisionDeGroupe`), puis le
  *  refus de l'offre (`refusDeLOffreDuService`) ; `null` : elle se prend. Verdict UNIQUE du verbe et de son geste
  *  (`lieuEnVue`). PUR. */
 export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
-  const fenetre = fenetreDuJeu(s);
   const achatDInterlude = estUnAchatDInterlude(s, etablissement, offreId);
-  if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return { motif: 'mainTenue' };
+  if (!achatDInterlude && surfaceTientLaMain(s, 'ecranDuLieu')) return { motif: 'mainTenue' };
   if (s.battle || s.mode !== 'exploration') return { motif: 'actionDExploration' };
   return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLOffreDuService(s, etablissement, offreId, compagnie);
 }
