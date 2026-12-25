@@ -4,6 +4,7 @@
  * EW 16 l.11-31 ; EW 18 l.31-41 ; EW 19 l.13-15, l.112-126 ; #7491
  */
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { purgerLesEtats } from '../engine/conditions';
 import { jaugesTenues } from '../engine/jauges';
 import type { Combatant } from '../engine/types';
@@ -42,12 +43,12 @@ export const homme = (id: string, x: number, y: number, station?: Station): Scen
   statblock: { type: 'statblock', label: 'Homme', char: { M: 4, B: 60, 'capacite-de-combat': 40, initiative: 30, endurance: 30, force: 30, agilite: 40, 'capacite-de-tir': 40, dexterite: 40 }, skills: [{ id: 'conduite-d-attelage', value: 50 }, { id: 'chevaucher', value: 50 }] },
 });
 
-export interface Mise { type?: string; heros?: (Station | undefined)[]; gens?: SceneEntity[]; allies?: string[]; camp?: 'allie' | 'ennemi'; plus?: Partial<MapSpec>; reserve?: number }
+export interface Mise { type?: string; heros?: (Station | undefined)[]; gens?: SceneEntity[]; allies?: string[]; camp?: 'allie' | 'ennemi'; plus?: Partial<MapSpec>; reserve?: number; catalogue?: Catalogue }
 
 /** Le combat sur un banc neuf, l'engin en (5, 10) cap à l'est, à 2 m la case ; `h0`, `h1`… à leur poste, ou à pied au sud ; `gens`,
  *  ennemis sauf `allies`, à bord de l'engin s'ils nomment une station ; le tour à `h0`. */
-export function lancerLEngin({ type = 'belier-de-test', heros = ['locomotion'], gens = [], allies = [], camp = 'allie', plus = {}, reserve = 6 }: Mise = {}): Banc {
-  const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }), g = banc.getState;
+export function lancerLEngin({ type = 'belier-de-test', heros = ['locomotion'], gens = [], allies = [], camp = 'allie', plus = {}, reserve = 6, catalogue = catalogueDuBanc(SANS_DEROUTE) }: Mise = {}): Banc {
+  const banc = ouvrirLeBanc({ catalogue }), g = banc.getState;
   const party: Combatant[] = heros.map((station, i) => ({ ...heroDuDuel(), id: `h${i}`, label: `H${i}`, station,
     skills: [...heroDuDuel().skills, { id: 'conduite-d-attelage', characteristic: 'agilite', advances: 20 }, { id: 'chevaucher', characteristic: 'agilite', advances: 20 }] }));
   banc.setState({ party });
@@ -67,6 +68,8 @@ export function lancerLEngin({ type = 'belier-de-test', heros = ['locomotion'], 
 }
 
 export const corpsDuBanc = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+/** Une bête attelée à l'engin que pose `lancerLEngin`. */
+export const bete = (id: string): SceneEntity => ({ id, kind: 'personnage', label: id, creature: { id: 'cheval-de-trait' }, pos: { x: 5, y: 10 }, station: { id: 'attelage' } });
 /** Tous les corps calmes : ni État, ni Peur. */
 export function apaiser(banc: Banc): void {
   const { battle, catalogue } = banc.getState();

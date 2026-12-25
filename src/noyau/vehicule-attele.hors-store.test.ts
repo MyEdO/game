@@ -745,7 +745,7 @@ describe('les manœuvres de combat', () => {
     ])('%s', (_nom, agilite, esquive, de, frappent, attendu) => {
       heurter(agilite, esquive, { des: [12, de] });
       jouerLeReste();
-      const riposte = coups.some(([d]) => d === 'passant'), renverse = horsDUsage();
+      const riposte = coups.some(([d]) => d === 'passant'), renverse = horsDUsage() && verse();
       expect([coups.map(([d]) => d).filter((d) => d !== 'passant'), { net: net()[0], aTerre: lu('passant').conditions.some((e) => e.id === 'a-terre'), perdu: perdu(), riposte, renverse }])
         .toEqual([frappent(), { aTerre: false, perdu: [false, false], riposte: false, renverse: false, ...attendu }]);
       expect(course()).toEqual(renverse ? [{ x: 7, y: 10 }, 'E', { allure: 0, avanceAuRound: 1 }] : [{ x: 13, y: 10 }, 'E', { allure: 8, avanceAuRound: 1 }]);
@@ -962,6 +962,8 @@ function subir(d100 = 95): [string, string | undefined][][] {
 const etats = (ids: string[], avant: Record<string, number>) => ids.map((id) => [avant[id] - lu(id).wounds.current, lu(id).conditions.some((e) => e.id === 'a-terre')]);
 const blessures = (): Record<string, number> => Object.fromEntries(g().battle!.combatants.map((c) => [c.id, c.wounds.current]));
 const horsDUsage = (): boolean => lu('char').conditions.some((e) => e.id === 'vehicule-hors-d-usage');
+/** La coque porte l'État que pose le renversement, et lui seul. SWC 05 l.95, l.174 */
+const verse = (): boolean => lu('char').conditions.some((e) => e.id === 'vehicule-renverse');
 const abord = (): string[] => [hero(), ...BETES];
 /** `ids`, chacun à la même Difficulté. */
 const tousA = (difficulte: string, ids = abord()) => [ids.map((id) => [id, difficulte])];
@@ -975,7 +977,7 @@ describe('un véhicule renversé', () => {
     const lieux = () => g().pendingCascade?.participants.filter((p) => p.label === 'Localisation touchée').map((p) => p.actorId) ?? [];
     expect(lieux(), 'une Localisation tirée par gens et bêtes').toEqual(renverse ? abord() : []);
     expect(subir()).toEqual(renverse ? tousA('tresDifficile') : []);
-    expect([ou(), lu('char').conduite!.allure, horsDUsage()]).toEqual([arrivee, renverse ? 0 : 4, renverse]);
+    expect([ou(), lu('char').conduite!.allure, horsDUsage(), verse()]).toEqual([arrivee, renverse ? 0 : 4, renverse, renverse]);
     expect(etats(abord(), avant), '2d10 à 10, moins le Bonus d’Endurance, 3 et 4').toEqual(renverse ? [[7, true], ...BETES.map(() => [6, true])] : abord().map(() => [0, false]));
   });
 
@@ -1023,7 +1025,7 @@ describe('la mort d’une bête d’attelage', () => {
     const siens = [hero(), ...VIFS];
     expect(subir()).toEqual(difficulte ? tousA(difficulte, siens) : []);
     expect(etats(siens, avant)).toEqual([[heros, !!difficulte], ...VIFS.map(() => [betes, !!difficulte])]);
-    expect([ou(), lu('char').conduite!.allure, horsDUsage()]).toEqual([{ x: 5, y: 10 }, 0, renverse]);
+    expect([ou(), lu('char').conduite!.allure, horsDUsage(), verse()]).toEqual([{ x: 5, y: 10 }, 0, renverse, renverse]);
   });
 
   it('deux bêtes tuées du même coup : un seul Test', () => {
@@ -1077,16 +1079,16 @@ describe('une roue brisée', () => {
     const avant = blessures();
     ouvrirLesCritiques(g, banc.setState, { coqueId: 'char', file: [{ id: 'roues' }] });
     const epreuves = subir();
-    return [epreuves.flat().map(([id, difficulte]) => [id, difficulte]), etats([hero(), 'b1'], avant), horsDUsage()];
+    return [epreuves.flat().map(([id, difficulte]) => [id, difficulte]), etats([hero(), 'b1'], avant), horsDUsage(), verse()];
   };
   it('en marche : le véhicule se renverse, gens et bêtes', () => {
-    expect(briser('charrette', 4)).toEqual([tousA('tresDifficile', [hero(), 'b1'])[0], [[7, true], [6, true]], true]);
-    expect(briser('diligence', 4)).toEqual([tousA('tresDifficile')[0], [[7, true], [6, true]], true]);
+    expect(briser('charrette', 4)).toEqual([tousA('tresDifficile', [hero(), 'b1'])[0], [[7, true], [6, true]], true, true]);
+    expect(briser('diligence', 4)).toEqual([tousA('tresDifficile')[0], [[7, true], [6, true]], true, true]);
   });
-  it('à l’arrêt : la rangée du livre, le cheval indemne', () => {
-    const [, [[heros], cheval], hs] = briser('charrette', 0) as [unknown, [[number, boolean], [number, boolean]], boolean];
-    expect([heros > 0, cheval, hs]).toEqual([true, [0, false], true]);
-    expect(briser('diligence', 0)).toEqual([[], [[0, false], [0, false]], true]);
+  it('à l’arrêt : la rangée du livre, le cheval indemne, le véhicule debout', () => {
+    const [, [[heros], cheval], hs, renverse] = briser('charrette', 0) as [unknown, [[number, boolean], [number, boolean]], boolean, boolean];
+    expect([heros > 0, cheval, hs, renverse]).toEqual([true, [0, false], true, false]);
+    expect(briser('diligence', 0)).toEqual([[], [[0, false], [0, false]], true, false]);
   });
 });
 

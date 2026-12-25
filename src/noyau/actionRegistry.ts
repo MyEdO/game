@@ -311,7 +311,7 @@ function placeVisee(ctx: ActionCtx): ReturnType<typeof placeAPrendre> | undefine
   const piece = posteUid === undefined ? undefined : posteDeLaBataille(posteUid, ctx.battle.combatants);
   const vehicule = piece?.porteur ?? inBattleId(ctx.battle, shipId);
   const station = entreeDe('stations', piece ? piece.poste.station?.id : stationId, cat);
-  return vehicule && station && placeAPrendre(ctx.battle, ctx.scene, ctx.active, { vehicule, station }, cat, piece?.poste);
+  return vehicule && station && placeAPrendre({ possessions: ctx.state?.possessions ?? [] }, ctx.battle, ctx.scene, ctx.active, { vehicule, station }, cat, piece?.poste);
 }
 
 /** Les PRÉDICATS d'offre du registre, par id (`gate` de `actions.json`). */

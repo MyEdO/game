@@ -1,5 +1,5 @@
 import { nommerChamps } from '../grammaire/meta';
-/** CRB 115 l.206-226 ; LDB 85 l.358-362 ; CRB 115 l.246-252 ; MDG 12 l.25-33 ; LDB 15 l.12 */
+/** CRB 115 l.206-226 ; LDB 85 l.358-362 ; CRB 115 l.246-252 ; MDG 12 l.25-33 ; LDB 15 l.12 ; SWC 05 l.11 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { sizeCategorySchema } from '../grammaire/valeurs';
@@ -41,6 +41,8 @@ const doc = document(
     cranCRB: marquerCollection(sizeTable, marqueDeRecord({ espace: {} })),
     compteAuSurnombre: z.record(sizeCategorySchema, z.number().int().min(1)),
     shipboardEnc: marquerCollection(sizeTable, marqueDeRecord()),
+    /** SWC 05 l.11 */
+    vehicleEnc: z.record(sizeCategorySchema, z.number().int().min(0)),
     footprintSide: marquerCollection(sizeTable, marqueDeRecord()),
     /** Absent : la Taille n'ajoute aucun Dégât. LDB 85 l.358-362 ; CRB 115 l.218-226 */
     degatsDeTaille: degatsDeTailleSchema.optional(),
@@ -58,6 +60,7 @@ const doc = document(
     cranCRB: { label: 'Cran de Taille du 5e', hint: 'Le cran de la Taille sur l’échelle à cinq crans du cœur 5e' },
     compteAuSurnombre: { label: 'Compte au Surnombre du 5e', hint: 'Le nombre de créatures que compte un être de cette Taille au Surnombre, sous le cœur 5e' },
     shipboardEnc: { label: 'Encombrement à bord', hint: "Encombrement occupé à bord selon la Taille de l'être" },
+    vehicleEnc: { label: 'Encombrement sur un véhicule', hint: 'Ce que pèse un être de cette Taille dans le Chargement d’un véhicule terrestre' },
     footprintSide: {
       label: "Côté d'empreinte",
       hint: 'Côté par défaut de l’empreinte de grille de cette Taille (barre chiffrée maison : le LDB ne donne que « 2, 4 ou même plus »)',

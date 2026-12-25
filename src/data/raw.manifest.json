@@ -350,14 +350,7 @@
     "type": "raw.manifest",
     "label": "Véhicules et profil d’un char",
     "ticket": "#7491",
-    "bloque": "Restent au catalogue les cinq chars de la table (SWC 05 l.25-29) ; charrette et chariots y sont, au profil d’EDOC et au Choc de la table."
-  },
-  {
-    "id": "4e/chars#test-de-man-uvre",
-    "type": "raw.manifest",
-    "label": "Test de manœuvre",
-    "ticket": "#7491",
-    "bloque": "Reste la plate-forme de combat que perd un char renversé (SWC 05 l.95) : aucun véhicule n’en porte l’état."
+    "bloque": "Reste le dixième d’Encombrement que se partage l’attelage (SWC 05 l.13), au voyage."
   },
   {
     "id": "4e/chars#chars-volants-et-chars-de-mer",
@@ -371,14 +364,14 @@
     "type": "raw.manifest",
     "label": "Plate-forme de combat",
     "ticket": "#7491",
-    "bloque": "Restent le +2 DR contre plus petit que la plate-forme, le −10 à qui vise le passager et le −20 à l’Esquive à bord (SWC 05 l.157) ; seul le Tour de la bête dressée à la guerre est joué."
+    "bloque": "Reste la Course du conducteur à la Conduite d’attelage (SWC 05 l.157)."
   },
   {
     "id": "4e/chars#mort-d-une-bete-de-trait",
     "type": "raw.manifest",
     "label": "Mort d’une bête de trait",
     "ticket": "#7491",
-    "bloque": "Restent la bête à remplacer pour repartir (SWC 05 l.172-173) et la plate-forme perdue au renversement (l.165, l.174)."
+    "bloque": "Reste la bête à remplacer pour repartir (SWC 05 l.172-173)."
   },
   {
     "id": "4e/tank-a-vapeur#places-et-charge-d-un-tank",

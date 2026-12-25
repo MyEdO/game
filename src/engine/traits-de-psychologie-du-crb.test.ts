@@ -80,7 +80,7 @@ const ETATS = [...livre['etats.json'], { id: 'surpris', type: 'etats', label: 'S
 
 
 const CRANS = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 2, grande: 3, enorme: 4, monstrueuse: 5 };
-const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, footprintSide: CRANS };
+const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, vehicleEnc: CRANS, footprintSide: CRANS };
 
 const sous = (coeur: '4e' | '5e'): Catalogue => composer(
   {

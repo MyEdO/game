@@ -113,7 +113,9 @@ export type RuleId =
   /** LDB 46 l.150-152 ; CRB 070 l.143 */
   | 'repousser-les-vents'
   /** SWC 05 l.31-43 */
-  | 'conduite-de-coque';
+  | 'conduite-de-coque'
+  /** SWC 05 l.153-157 */
+  | 'plate-forme-de-combat';
 
 /**
  * Les règles CHIFFRÉES et les rangées que le moteur lit de leur fiche (`regles.json`, champ `rangees`) :
@@ -159,6 +161,7 @@ export const RANGEES_DE_REGLE = {
   encombrement: ['resister-a-l-extenue'],
   'allure-forcee-attelage': ['par-km'],
   'conduite-de-coque': ['pas', 'trot', 'petit-galop', 'galop', 'ventre-a-terre'],
+  'plate-forme-de-combat': ['cible-plus-petite'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
   'cout-de-la-guerre': ['demi-solde', 'solde-impayee'],
   statut: [

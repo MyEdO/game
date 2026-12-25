@@ -1388,7 +1388,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       const choisie = active && stationsAPrendre(battle, scene, active, catalogue).find((s) => s.vehicule.id === vehiculeId && s.station.id === station);
       if (!choisie) return;
-      const place = placeAPrendre(battle, scene, active, choisie, catalogue);
+      const place = placeAPrendre(get(), battle, scene, active, choisie, catalogue);
       if ('refus' in place) return;
       const aCote = place.saut && scene ? (place.saut.chute ? nearestFreeFoot(battle, scene, choisie.vehicule, active) : { ...active.pos! }) : undefined;
       const faits = prendreStation(battle, scene, active, choisie, { idNeuf: get().forgerUnId, catalogue }, place.avec);
@@ -1828,7 +1828,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!chosen) return;
       const { hull: vehicule, poste } = chosen;
       const station = entreeDe('stations', poste.station?.id, catalogue);
-      const place = station && placeAPrendre(battle, scene, active, { vehicule, station }, catalogue, poste);
+      const place = station && placeAPrendre(get(), battle, scene, active, { vehicule, station }, catalogue, poste);
       if (place && 'refus' in place) return;
       const aCote = place?.saut && scene ? nearestFreeFoot(battle, scene, vehicule, active) : undefined;
       const faits = station && place ? prendreStation(battle, scene, active, { vehicule, station }, { idNeuf: get().forgerUnId, catalogue }, place.avec) : [];

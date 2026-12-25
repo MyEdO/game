@@ -260,6 +260,12 @@
           "id": {
             "id": "vehicule-hors-d-usage"
           }
+        },
+        {
+          "op": "condition",
+          "id": {
+            "id": "vehicule-renverse"
+          }
         }
       ],
       "arrete": true,

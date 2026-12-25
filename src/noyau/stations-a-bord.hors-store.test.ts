@@ -55,7 +55,7 @@ poserLeDataset('stations', (l) => [...l,
 ] as never);
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, ...charrette } = l.find((v) => v.id === 'charrette')!;
-  const modele = { ...charrette, hull: { ...charrette.hull, couvertPenalty: 'complexe' } };
+  const modele = { ...charrette, chargement: 100, hull: { ...charrette.hull, couvertPenalty: 'complexe' } };
   return [...l,
     { ...modele, id: CHAR, label: 'Char de fixture', stations: A_BORD(['conduite', 1], ['tir', 1], ['guet']) },
     { ...modele, id: FOURGON, label: 'Fourgon de fixture', stations: A_BORD(['banc'], ['caisse']) },

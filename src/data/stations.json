@@ -191,6 +191,61 @@
     "posee": true
   },
   {
+    "id": "plate-forme",
+    "type": "stations",
+    "label": "Plate-forme",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 80,
+      "note": "SWC 05 l.153-157, l.165"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fighting-platforms",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "32b96359d944da04"
+        }
+      ]
+    },
+    "regle": {
+      "id": "plate-forme-de-combat"
+    },
+    "perdueSous": [
+      "a-terre",
+      "vehicule-renverse"
+    ]
+  },
+  {
+    "id": "passager",
+    "type": "stations",
+    "label": "Place de passager",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 26,
+      "note": "EDOC 07 l.190, l.204, l.223"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "diligences",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "a6db4d07acdba126"
+        }
+      ]
+    }
+  },
+  {
     "id": "machines",
     "type": "stations",
     "label": "Machines",

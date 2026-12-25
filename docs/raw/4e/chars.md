@@ -25,10 +25,10 @@
 
 ## Véhicules et profil d’un char
 
-**Sources RAW :** `SWC 05 l.7-15` · `SWC 05 l.17-29` (table)
+**Sources RAW :** `SWC 05 l.7-15` · `SWC 05 l.17-29` (table) · `TOS 24 l.25-30` (table)
 
 - Les règles des chars adaptent celles des véhicules d’EDOC et valent aussi pour charrettes, chariots et diligences ; le livre invite alors le MJ à les modérer ou à les pénaliser (l.9).
-- **Charge utile** (*Carries*, l.11) : en points d’Encombrement ; un corps de Taille *Petite* y compte 2 (*Little*) ou 5 (*Small*), *Moyenne* 10, *Grande* 30. Ce que porte un Personnage n’y compte pas, sauf objet très volumineux.
+- **Charge utile** (*Carries*, l.11) : en points d’Encombrement ; un corps de Taille *Très petite* (*Little*) y compte 2, *Petite* (*Small*) 5, *Moyenne* 10, *Grande* 30. Ce que porte un Personnage n’y compte pas, sauf objet très volumineux.
 - **Traction** (*Motive Power*, l.13) : le nombre de bêtes. L’Encombrement du véhicule, de ses occupants et de sa cargaison se réduit au dixième, réparti sur l’attelage.
 
 | Véhicule | Prix | Enc | Charge | Disponibilité | Traction | E | B | Choc |
@@ -42,6 +42,8 @@
 | *Tiranoc Chariot* | 440 CO | 15 | 24 | Exotique | 2 | 50 | 20 | M + 1 |
 | *White Lion Chariot* | 440 CO | 25 | 24 | Exotique | 2 | 50 | 20 | M + 1 |
 | *Heavy Chariot* | 150 CO | 50 | 32 | Exotique | 4 | 50 | 30 | M |
+| *Scourgerunner* (TOS) | aucun | 15 | 26 | Exotique | 2 | 50 | 18 | M |
+| *Cold One Chariot* (TOS) | aucun | 20 | 30 | Limitée | 2 | 60 | 20 | M + 1 |
 
 > **Verbatim** (`SWC 05 l.9`) : « If other vehicles are used to do the job of a chariot, the GM should consider moderating these rules or imposing significant additional penalties to Tests. »
 

@@ -16,7 +16,14 @@ import {
   sizeCategorySchema,
 } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { BORDS_DU_VEHICULE, bordDuVehiculeSchema, defenseDuVehiculeSchema, marcheDuVehiculeSchema, stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
+import {
+  BORDS_DU_VEHICULE,
+  bordDuVehiculeSchema,
+  defenseDuVehiculeSchema,
+  marcheDuVehiculeSchema,
+  stationDuVehiculeSchema,
+  voieDuVehiculeSchema,
+} from '../grammaire/deplacement';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
@@ -102,7 +109,8 @@ const doc = document(
     traction: tractionSchema.optional(),
     /** Disponibilité : LDB 70 l.7-14 ; MSRC 07 l.172-178. */
     purchase: nommerChamps(z.strictObject({
-      price: moneySchema,
+      /** Absent : le livre n'en imprime aucun, le marché ne le vend pas. TOS 24 l.27-30 */
+      price: moneySchema.optional(),
       availability: availabilitySchema.optional(),
     }), { price: { label: "prix" }, availability: { label: "disponibilité" } }).optional(),
     /** Passage payant (LDB 51 l.178-189). */
@@ -139,7 +147,7 @@ const doc = document(
       footprint: z.number().int().positive().optional(),
       /** AA 10 l.23 ; AA 10 l.28-39 */
       couvertPenalty: couvertDifficultySchema.optional(),
-      /** EW 19 l.118 */
+      /** EW 19 l.118 ; EDOC 07 l.332 */
       taille: sizeCategorySchema.optional(),
       /** EW 19 l.114 */
       traits: z.array(traitDeVehiculeSchema).optional(),
@@ -179,10 +187,10 @@ const doc = document(
     enc: { label: 'Encombrement (objet)', hint: 'Encombrement propre du véhicule, vide : inconnu, ou il ne se porte pas' },
     chargement: {
       label: 'Chargement',
-      hint: 'Points d’Encombrement que la section bagages contient (véhicules terrestres)',
+      hint: 'Points d’Encombrement que contient un véhicule terrestre ; en combat, les gens à bord y pèsent selon leur Taille',
     },
     traction: { label: 'Mode', hint: 'Animaux qui tirent le véhicule ou porteurs qui le mènent, de combien à combien' },
-    purchase: { label: 'Facette Achat', hint: 'Prix, et Disponibilité quand le livre en imprime une' },
+    purchase: { label: 'Facette Achat', hint: 'Prix et Disponibilité quand le livre les imprime ; sans prix, il ne se vend pas' },
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse du trajet, classes de passage' },
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement et équipage minimum, ou nombre de bêtes, et Spécialisation', inverseCodex: true },

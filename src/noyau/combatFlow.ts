@@ -1909,7 +1909,7 @@ export function attackEnv(
     // LDB 14 l.112-116 ; CRB 036 l.203
     const inMelee = engagesDuTirDansLaMelee(battle, attacker, target, cat);
     if (inMelee.length && !opts?.dansLeTas) poser(ligneDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', { canal }, cat)); // « Tirer dans le tas » la REMPLACE (LDB 14 l.116 ; CRB 036 l.205)
-    env.push(...mountedAttackMods(battle, attacker, target, weapon, cat)); // LDB 14 l.180 ; CRB 036 l.240
+    env.push(...mountedAttackMods(battle, attacker, target, weapon, cat)); // LDB 14 l.180 ; CRB 036 l.240 ; SWC 05 l.157
     // « Tirer dans le tas » (LDB 14 l.106) : selon la taille du groupe serré.
     const crowd = opts?.dansLeTas ? crowdEligible(scene, battle, attacker, target, cat) : [];
     const cm = opts?.dansLeTas ? crowdMod(crowd.length, cat) : null;
@@ -1945,15 +1945,15 @@ export function attackEnv(
     poser({ label: tr('attaque.sansConducteur'), dr: -conduite.drSansConducteur, famille: 'circonstance', ref: { category: 'vehicles', id: garanti(target.creatureId, target.id, 'véhicule qui se défend') } });
   if (enBataille) {
     poser(surnombreDeLAttaque(scene, enBataille.combatants, attacker, target, cat)); // LDB 14 l.110 ; CRB 036 l.167, l.195
-    env.push(...mountedAttackMods(enBataille, attacker, target, weapon, cat)); // LDB 14 l.180-181 ; CRB 036 l.240-241
+    env.push(...mountedAttackMods(enBataille, attacker, target, weapon, cat)); // LDB 14 l.180-181 ; CRB 036 l.240-241 ; SWC 05 l.157
   }
   return { env, blocked: null, inMelee: [], crowd: [], cm: null, flankRear };
 }
 
 /** Environnement de défense — SOURCE UNIQUE des lignes de contexte du jet de défense de `defenseur`, par mode,
  *  symétrique d'`attackEnv` : l'aperçu et le jet les lisent, l'attente (`PendingAttack`, `PendingDefense`) les fige à
- *  sa création ; le réglage de l'arme de parade (`armeDeParade`, celle que le jet lira) les recalcule. Esquive : la monture
- *  (`mountedDodgeMods`) et le sol profond sous le défenseur. Parade : `attaquant` dans le noir pour le défenseur
+ *  sa création ; le réglage de l'arme de parade (`armeDeParade`, celle que le jet lira) les recalcule. Esquive : la monture ou
+ *  la plate-forme (`mountedDodgeMods`) et le sol profond sous le défenseur. Parade : `attaquant` dans le noir pour le défenseur
  *  (`eclairagePourLePorteur` sous le champ de lumière de l'attaque), les rangées de `cible-dissimulee` au canal
  *  du Corps à corps, contre la mêlée comme contre le tir ; l'espace clos du pareur à l'Allonge de `armeDeParade` ; la
  *  rangée de `defense-contre-les-grosses-creatures` à l'écart de Taille, hors Nuée. Sans attaquant (Désengagement),
@@ -1965,7 +1965,7 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
   // Le sol sous le défenseur (`terrains.json › difficulte`) : LDB 14 l.82.
   const sol = s.scene ? terrainEntree(terrainSousLeCorps(s.scene, caseDuDefenseur, cat), cat)?.difficulte : undefined;
   const esquive = [
-    ...mountedDodgeMods(defenseur, cat),
+    ...mountedDodgeMods(s.battle?.combatants ?? [], defenseur, cat),
     ...(sol === 'profond' ? [ligneDeRegle('neige-eau-terrain-difficile', 'esquive-en-terrain-profond', undefined, cat)].filter((l) => l !== null) : []),
   ];
   if (!attaquant) return { parade: [], esquive };
@@ -8658,7 +8658,7 @@ function prendreUnePlaceUtile(get: Get, c: Combatant): void {
   const coque = battle && vehiculeDeBord(battle.combatants, c, cat);
   if (!battle || battle.movementUsed > 0 || c.mannedPoste || (!coque && adversairesEngages({ active: c, battle }, cat).some((x) => !isVehicle(x))) || stationTenue(battle.combatants, c, cat)?.passive?.length) return;
   const libre = (vehicule: Combatant, station: StationAPrendre['station'] | undefined, piece?: ShipPoste): boolean => {
-    const place = station && (coque ? vehicule === coque : seDeplace(vehicule)) && placeAPrendre(battle, scene, c, { vehicule, station }, cat, piece);
+    const place = station && (coque ? vehicule === coque : seDeplace(vehicule)) && placeAPrendre(get(), battle, scene, c, { vehicule, station }, cat, piece);
     if (!place || 'refus' in place || place.avec) return false;
     return !place.saut || chanceDuTest(place.saut.test, c, place.saut.test.difficulty, cat) >= 0.5;
   };
@@ -8669,7 +8669,7 @@ function prendreUnePlaceUtile(get: Get, c: Combatant): void {
   const vide = offertes.find(({ vehicule, station }) => station.passive?.length && libre(vehicule, station)
     && !battle.combatants.some((x) => vehicule.crewIds?.includes(x.id) && x.station === station.id && !isOutOfAction(x, cat)));
   const prise = vide ?? offertes.find(({ vehicule, station }) => {
-    const place = effectivelyHostile(vehicule, c) && abordageVoulu(battle, c, vehicule, station.id, cat) && placeAPrendre(battle, scene, c, { vehicule, station }, cat);
+    const place = effectivelyHostile(vehicule, c) && abordageVoulu(battle, c, vehicule, station.id, cat) && placeAPrendre(get(), battle, scene, c, { vehicule, station }, cat);
     return place && !('refus' in place) && (!place.saut || chanceDuTest(place.saut.test, c, place.saut.test.difficulty, cat) >= 0.5);
   });
   if (prise) jouerSousLePiloteIA(get, c, (a) => a.prendreLaStation(prise.vehicule.id, prise.station.id));

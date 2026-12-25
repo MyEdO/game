@@ -77,7 +77,7 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
 
   it('Bateau-trésor cathayen : ligne verbatim de la table (MDG 12 l.103)', () => {
     const bt = ships.find((s) => s.id === 'bateau-tresor-cathayen')!;
-    expect(bt.purchase!.price.gold).toBe(10000);
+    expect(bt.purchase!.price!.gold).toBe(10000);
     expect(bt.hull!.char).toEqual({ endurance: 50, B: 400 });
     expect(rigDuNavire(bt, catalogueDuProcessus())).toBe('voile');
     expect(bt).toMatchObject({ manoeuvre: 0, ship: { crew: 220, lengthM: 130, capacity: 4000 } });

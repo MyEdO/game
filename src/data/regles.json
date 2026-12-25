@@ -3022,7 +3022,7 @@
       },
       {
         "id": "cibler-le-cavalier",
-        "label": "Cibler le cavalier (plus petit que la monture)",
+        "label": "Cibler qui est porté (plus petit que la monture ou la bête de trait)",
         "valeur": -10,
         "famille": "circonstance",
         "canal": "melee"
@@ -3066,7 +3066,7 @@
           },
           {
             "id": "cibler-le-cavalier",
-            "label": "Cibler le cavalier (plus petit que la monture)",
+            "label": "Cibler qui est porté (plus petit que la monture ou la bête de trait)",
             "sens": "desavantage",
             "famille": "circonstance",
             "canal": "melee",
@@ -3351,7 +3351,7 @@
     "rangees": [
       {
         "id": "esquive-montee",
-        "label": "Esquive à cheval",
+        "label": "Esquive en selle ou à bord d’un char",
         "palier": "difficile",
         "famille": "circonstance"
       }
@@ -3383,7 +3383,7 @@
         "rangees": [
           {
             "id": "esquive-montee",
-            "label": "Esquive à cheval",
+            "label": "Esquive en selle ou à bord d’un char",
             "sens": "desavantage",
             "famille": "circonstance"
           }
@@ -13332,6 +13332,40 @@
         "famille": "circonstance",
         "seuil": 17,
         "dr": -4
+      }
+    ]
+  },
+  {
+    "id": "plate-forme-de-combat",
+    "type": "regles",
+    "label": "Plate-forme de combat",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 80,
+      "note": "SWC 05 l.153-157"
+    },
+    "maison": "Qui chevauche une bête de l’attelage suit le combat monté, jamais la plate-forme en plus. Viser l’un des gens à bord coûte sa pénalité dès qu’une bête en état de l’attelage est plus grande que l’attaquant : le livre parle d’une monture, un attelage en compte plusieurs.",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fighting-platforms",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "d508c8436bb6da06"
+        }
+      ]
+    },
+    "rangees": [
+      {
+        "id": "cible-plus-petite",
+        "label": "Plate-forme de combat (cible plus petite)",
+        "dr": 2,
+        "famille": "circonstance",
+        "canal": "melee"
       }
     ]
   },

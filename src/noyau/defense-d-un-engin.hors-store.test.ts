@@ -53,7 +53,7 @@ const parts = (banc: Banc, id = 'h0') => {
 };
 
 describe('la Taille et la Terreur de la coque (EW 19 l.114, l.118)', () => {
-  it.each([['belier-de-test', 'moyenne', 40, 10], ['belier-de-test', 'enorme', 40, 0], ['belier-de-test', 'petite', 40, 10], ['tortue-de-test', 'moyenne', 20, 10], ['charrette', 'moyenne', 0, 0]] as const)(
+  it.each([['belier-de-test', 'moyenne', 40, 10], ['belier-de-test', 'enorme', 40, 0], ['belier-de-test', 'petite', 40, 10], ['tortue-de-test', 'moyenne', 20, 10], ['charrette', 'moyenne', 20, 10]] as const)(
     '%s, attaquant %s : %i au tir, %i en mêlée', (type, size, tir, melee) => {
       expect([ARC, MELEE].map((arme) => {
         const banc = faceALEngin(arme, type === 'charrette' ? { type, gens: [] } : { type });

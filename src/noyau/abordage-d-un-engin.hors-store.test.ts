@@ -69,7 +69,7 @@ describe('monter sur un engin ennemi (EW 19 l.13, l.116)', () => {
   it('les places comptent, amis et ennemis ensemble', () => {
     const banc = auPied({ gens: [homme('pilote', 5, 10, 'locomotion'), homme('g1', 5, 10, 'toit'), homme('g2', 5, 10, 'toit')] });
     const { battle, scene, catalogue } = banc.getState(), h0 = corpsDuBanc(banc, 'h0');
-    expect(stationsAPrendre(battle!, scene, h0, catalogue).map((s) => placeAPrendre(battle!, scene, h0, s, catalogue))).toEqual([{ refus: { motif: 'sansPlaceLibre' } }]);
+    expect(stationsAPrendre(battle!, scene, h0, catalogue).map((s) => placeAPrendre({ possessions: [] }, battle!, scene, h0, s, catalogue))).toEqual([{ refus: { motif: 'sansPlaceLibre' } }]);
     grimper(banc, 5);
     expect(etat(banc).station).toBeUndefined();
   });

@@ -38,7 +38,7 @@ const SOURCE = { book: 'LDB', page: 0 };
 poserLeDataset('stations', (l) => [...l, { ...BANC, type: 'stations', label: 'Banc', desc: 'Fixture.', source: SOURCE }]);
 poserLeDataset('vehicles', (l) => [...l, ...['charrette', 'diligence'].map((de) => {
   const v = l.find((x) => x.id === de)!;
-  return { ...v, id: de === 'diligence' ? 'patache-de-test' : 'carriole-de-test', label: 'Fixture', stations: [...v.stations!, { station: BANC }] };
+  return { ...v, id: de === 'diligence' ? 'patache-de-test' : 'carriole-de-test', label: 'Fixture', stations: [...v.stations!.filter((s) => ['conduite', 'attelage'].includes(s.station.id)), { station: BANC }] };
 })]);
 
 let banc: Banc;

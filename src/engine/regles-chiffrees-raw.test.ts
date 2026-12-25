@@ -76,6 +76,7 @@ const LIVRE: Required<TableDuCoeur> = {
     'cibler-le-cavalier': { mod: -10, ref: 'LDB 14 l.181' },
   },
   'esquive-montee': { 'esquive-montee': { mod: -20, ref: 'LDB 14 l.184' } },
+  'plate-forme-de-combat': { 'cible-plus-petite': { mod: 2, echelle: 'dr', ref: 'SWC 05 l.157' } },
   'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 2 l.753' } },
   'cible-dissimulee': {
     penombre: { mod: -20, ref: 'LDB 14 l.75' },

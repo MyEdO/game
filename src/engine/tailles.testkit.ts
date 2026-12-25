@@ -9,7 +9,7 @@ export const TAILLES_DOSEES = {
   id: 'sizes', type: 'sizes', label: 'Barèmes de test', source: { book: 'livre-de-test' }, valeur: {},
   provenanceDeLaValeur: { maison: 'fixture' },
   cranCRB: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
-  compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
+  compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, vehicleEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
   dosage: { menace: 'poison', parCran: [{ compte: 4, pour: 1 }, { compte: 1, pour: 1 }, { compte: 1, pour: 2 }, { compte: 1, pour: 5 }, { compte: 1, pour: 20 }] },
 } satisfies NonNullable<LivreDeTest['sizes.json']>;
 
@@ -18,7 +18,7 @@ export const TAILLES_DOSEES = {
 export const TAILLES_DU_COUP = {
   id: 'sizes', type: 'sizes', label: 'Dégâts de test', source: { book: 'livre-de-test' }, valeur: {},
   provenanceDeLaValeur: { maison: 'fixture' },
-  cranCRB: TAILLES_DOSEES.cranCRB, compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
+  cranCRB: TAILLES_DOSEES.cranCRB, compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, vehicleEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
   degatsDeTaille: { parEcart: [{ ecart: 1, atouts: ['devastatrice'] }, { ecart: 2, atouts: ['devastatrice', 'percutante'] }], frappeMortelle: 1 },
   variants: [{ when: { coeur: '5e' }, source: { book: 'livre-de-test' }, degatsDeTaille: { enBonusDeForce: { grande: 1, enorme: 1, monstrueuse: 2 } } }],
 } satisfies NonNullable<LivreDeTest['sizes.json']>;

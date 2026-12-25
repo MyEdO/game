@@ -137,7 +137,7 @@ describe('Puissance de départ de deux camps (ADE II 08 l.24-48)', () => {
     const parTaille = { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
     const cinquieme = catalogueDeTest({ ...livreDe(cat), coeur: '5e', 'sizes.json': {
       id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du 5e',
-      cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, footprintSide: parTaille,
+      cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, vehicleEnc: parTaille, footprintSide: parTaille,
     } } as LivreDeTest);
     expect(puissancesDeDepart([membre({ size: 'moyenne' }, cinquieme)], [membre({ size: 'petite' }, cinquieme)], cinquieme))
       .toEqual({ allie: 30, ennemi: 20, decided: false });

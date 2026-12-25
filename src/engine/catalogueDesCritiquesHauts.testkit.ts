@@ -6,7 +6,7 @@ const source = { book: 'livre-des-temoins', page: 1 };
 const tailles = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 1, enorme: 1, monstrueuse: 1 };
 const livre: LivreDeTest = {
   'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du témoin',
-    cranCRB: tailles, compteAuSurnombre: tailles, shipboardEnc: tailles, footprintSide: tailles },
+    cranCRB: tailles, compteAuSurnombre: tailles, shipboardEnc: tailles, vehicleEnc: tailles, footprintSide: tailles },
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'etats.json': ['hemorragique', 'aveugle', 'extenue', 'a-terre', 'inconscient', 'sonne'].map((id) => ({
     id, type: 'etats' as const, label: id, nonCumulable: id === 'a-terre' || id === 'inconscient',

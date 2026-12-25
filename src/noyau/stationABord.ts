@@ -16,14 +16,16 @@ import { rangeesDeRegle, testDeRegle, type TestNomme } from '../engine/reglesChi
 import { campOf, effectivelyHostile } from '../engine/relations';
 import type { RegleATest, TestDe } from '../engine/ruleRefs';
 import { exposedCrew, stationOuverte } from '../engine/shipCritical';
-import { sizeGap } from '../engine/size';
+import { possessionLoadEnc } from '../engine/possession';
+import { effectiveSize, sizeGap, sizeVehicleEnc } from '../engine/size';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { echelleDe } from '../geometry/grid';
-import { pointeurDeplace, type BattleState } from './etat';
+import { pointeurDeplace, type BattleState, type Jeu } from './etat';
+import { possessionEnJeu } from './monde/combatants';
 import { distanceDeContact } from './monde/footprint';
 import type { Scene } from './monde/scene';
-import { leaveChef, serveAtPoste, shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import { bordDe, leaveChef, serveAtPoste, shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { insertByInitiative, mountMovement, nearestFreeFoot, sansTourPropre } from './mount';
 
@@ -84,11 +86,23 @@ function sautVers(battle: BattleState, c: Combatant, vehicule: Combatant, cat: C
   return bande(vehiculeDeBord(combatants, c, cat)) === bande(vehicule) ? sautEnMarche('meme-allure', cat) : sautEnMarche('allure-differente', cat);
 }
 
+/** Ce que ferait peser `c` au chargement de `vehicule`, aucun depuis son bord : lui et les gens en état, chacun selon sa
+ *  Taille, et ce que porte la possession du registre qu'il projette ; `undefined` sans chargement, ou quand ses places se
+ *  comptent par bord. SWC 05 l.11 */
+function chargeAvec(s: Pick<Jeu, 'possessions'>, combatants: readonly Combatant[], c: Combatant, vehicule: Combatant, cat: Catalogue): { used: number; capacity: number } | undefined {
+  const fiche = entreeDe('vehicles', vehicule.creatureId, cat);
+  if (fiche?.chargement === undefined || fiche.bords || vehicule.crewIds?.includes(c.id)) return undefined;
+  const gens = [...(bordDe(combatants, vehicule, cat)?.gens ?? []).filter((x) => !isOutOfAction(x, cat)), c];
+  const p = possessionEnJeu(s, vehicule.id), poids = sizeVehicleEnc(cat);
+  return { used: gens.reduce((n, x) => n + poids[effectiveSize(x.size)], p ? possessionLoadEnc(p, s.possessions, cat) : 0), capacity: fiche.chargement };
+}
+
 /** La place que `c` prend à `station` à bord de `vehicule`, pour y servir `piece` si elle est dite : libre, ou `avec` l'allié
  *  qui la tient et prend la sienne ; sinon ce qui la ferme. Seuls comptent ceux qui se tiennent à bord en état ; un bord compte ses
- *  places pour la Taille Moyenne au plus. `saut` : le Test à passer pour rejoindre ce bord (`sautVers`).
- *  EW 16 l.11-15, l.31 */
-export function placeAPrendre(battle: BattleState, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, cat: Catalogue, piece?: ShipPoste): { refus: RaisonDuRefus } | { avec?: Combatant; saut?: Saut } {
+ *  places pour la Taille Moyenne au plus ; un chargement plein le ferme (`chargeAvec`). `saut` : le Test à passer pour
+ *  rejoindre ce bord (`sautVers`).
+ *  EW 16 l.11-15, l.31 ; SWC 05 l.11 */
+export function placeAPrendre(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, cat: Catalogue, piece?: ShipPoste): { refus: RaisonDuRefus } | { avec?: Combatant; saut?: Saut } {
   const fiche = entreeDe('vehicles', vehicule.creatureId, cat);
   const ligneDe = (id: string | undefined) => fiche?.stations?.find((s) => s.station.id === id);
   const bordDeLa = (id: string | undefined) => fiche?.bords?.find((b) => b.id === ligneDe(id)?.bord?.id);
@@ -99,7 +113,11 @@ export function placeAPrendre(battle: BattleState, scene: Scene | null, c: Comba
   const autres = exposedCrew(battle.combatants.filter((x) => x.id !== c.id && vehicule.crewIds?.includes(x.id) && !isOutOfAction(x, cat)));
   const [ligne, bord] = [ligneDe(station.id), bordDeLa(station.id)];
   const tenants = autres.filter((x) => x.station === station.id);
-  if (tenants.length < (ligne?.nombre ?? Infinity)) return bord && autres.filter((x) => bordDeLa(x.station) === bord).length >= bord.places ? { refus: { motif: 'sansPlaceLibre' } } : { saut: sautVers(battle, c, vehicule, cat) };
+  if (tenants.length < (ligne?.nombre ?? Infinity)) {
+    if (bord && autres.filter((x) => bordDeLa(x.station) === bord).length >= bord.places) return { refus: { motif: 'sansPlaceLibre' } };
+    const charge = chargeAvec(s, battle.combatants, c, vehicule, cat);
+    return charge && charge.used > charge.capacity ? { refus: { motif: 'embarquementCapacite', ...charge } } : { saut: sautVers(battle, c, vehicule, cat) };
+  }
   if (shipOfCrew(battle.combatants, c.id) !== vehicule || !c.station) return { refus: { motif: 'sansPlaceLibre' } };
   const allies = tenants.filter((x) => campOf(x) === campOf(c) && (!piece || x.mannedPoste?.item.uid === piece.item.uid));
   const retenu = (x: Combatant): RaisonDuRefus | null => refusVerrouDAction(x, cat) || mountMovement(battle, x, echelleDe(scene), cat) <= 0

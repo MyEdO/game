@@ -3613,6 +3613,41 @@
     "persistsAfterCombat": true
   },
   {
+    "id": "vehicule-renverse",
+    "type": "etats",
+    "label": "Renversé",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.343"
+    },
+    "alsoIn": [
+      {
+        "book": "sea-wardens-of-cothique",
+        "page": 78,
+        "note": "SWC 05 l.95",
+        "quote": "The chariot topples over."
+      }
+    ],
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "roues",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "77fb5cd47250a499"
+        }
+      ]
+    },
+    "marqueCouleur": "#5a4632",
+    "nonCumulable": true,
+    "persistsAfterCombat": true
+  },
+  {
     "id": "emballement",
     "type": "etats",
     "label": "Emballement",
