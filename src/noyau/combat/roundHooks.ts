@@ -6,7 +6,17 @@
  * l'import. Le golden `roundBoundary.golden.hors-store.test.ts` fige l'ordre + les tirages RNG byte-pour-byte.
  */
 import { campOf } from '../../engine/relations';
-import { dieStep, idDansLaSequence, jouerLaSequence, surfaceOf, monoStep, choiceStep, pousseSi, type RollRequest } from '../rollSeam';
+import {
+  dieStep,
+  idDansLaSequence,
+  jouerLaSequence,
+  surfaceOf,
+  monoStep,
+  choiceStep,
+  pousseSi,
+  type RollRequest,
+  surfaceDuJet,
+} from '../rollSeam';
 import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
@@ -167,12 +177,13 @@ function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Cat
  * surface (`interactive`) et la ligne (`rollStep`).
  */
 export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeStep[] {
-  // Étapes de cascade SEULEMENT pour un porteur SURFACÉ (`surfaceOf` : un siège humain QUELCONQUE le tient,
-  // cadence manuelle) ; en rapide/auto, ou sans siège pour le tenir, il est auto-résolu COMME un monstre →
+  // Étapes de cascade SEULEMENT pour un porteur SURFACÉ (`surfaceDuJet` : un siège humain QUELCONQUE tient
+  // son jet, cadence manuelle) ; en rapide/auto, ou sans siège pour le tenir, il est auto-résolu COMME un monstre →
   // ses Tests se résolvent sans fenêtre dans les hooks ci-dessus, qui portent le prédicat MIROIR.
   const { catalogue } = get();
-  if (surfaceOf(get, c.id) && vitSesEtats(get, c)) return collectRoundEndTestSteps(get, c, sourcesDEtats(c, catalogue));
-  if (!aSonPilote(get, c)) return [];
+  if (!surfaceDuJet(get, c.id)) return [];
+  if (vitSesEtats(get, c)) return collectRoundEndTestSteps(get, c, sourcesDEtats(c, catalogue));
+  if (isOutOfAction(c, catalogue)) return [];
   const steps: BuiltCascadeStep[] = [];
   // 0) Récupération d'États en DONNÉES (Empoisonné Résistance LDB 16 l.70-72 ; plus tard En Flammes/Sonné) —
   //    chaque État porté dont la donnée déclare un `effects: onRoundEnd` à nœud `test` devient une étape
@@ -194,7 +205,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
     }, catalogue);
     pousseSi(steps, step);
   }
-  steps.push(...etapesDeProlongation(get, c, pendingPlusExtensions(c)));
+  if (aSonPilote(get, c)) steps.push(...etapesDeProlongation(get, c, pendingPlusExtensions(c)));
   return steps;
 }
 
@@ -501,7 +512,7 @@ export const TABLES = {
           c.effortRounds = (c.effortRounds ?? 0) + 1;
           if (c.effortRounds < fatigueThreshold(c, catalogue)) continue;
           // Porteur SURFACÉ au seuil : différé à la cascade influençable (MIROIR du collecteur).
-          if (surfaceOf(get, c.id)) continue;
+          if (surfaceDuJet(get, c.id)) continue;
           const cible = testValue(c, { ...RESISTANCE, contexte: 'etat' }, undefined, catalogue);
           for (const e of rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), (jet) => [
             { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, jet), reussi: jet.success },

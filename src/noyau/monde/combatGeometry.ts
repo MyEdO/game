@@ -31,7 +31,7 @@ import { losClear, pointVise, type CorpsVise } from './lineOfSight';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
-import { opsDuPorteur } from '../../engine/trauma';
+import { perceLaFumee } from '../../engine/perception';
 import type { Designe } from '../../engine/journal';
 import { casesBarrees, contourDeLaPart, coteDeLaBarriere, enDecaDuBord, losBlockingTiles, type PartDeZone } from './zones';
 import { terrainsFermesA } from './passages';
@@ -490,7 +490,7 @@ export function adversairesADesigner({ scene, combatants, fumees }: { scene: Sce
  *  `observateur` qui voit à travers la fumée (op `percer`). VDM 04 l.434 */
 export function smokeOf(battle: Pick<BattleState, 'zones'>, observateur?: Combatant, cat: Catalogue = catalogueDuProcessus()): PartDeZone[] {
   const cases = losBlockingTiles(battle.zones);
-  return cases.length && observateur && opsDuPorteur(observateur, 'percer', cat).some((o) => !o.test && o.quoi.includes('fumee')) ? [] : cases;
+  return cases.length && observateur && perceLaFumee(observateur, cat) ? [] : cases;
 }
 
 /** Cosinus du demi-angle du champ de vision avant : 67,5°, la largeur des trois directions avant d'une grille. LDB 14 l.62 */

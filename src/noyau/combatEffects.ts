@@ -446,6 +446,7 @@ import { chasseEncore } from './mandats';
 import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
 import { crochetDuLien } from './lienDeLaBete';
+import { crochetDuFeu } from './feuDuDecor';
 import { crochetDeRevelation } from './revelation';
 import { crochetDeLaTerre } from './terreDesLieux';
 import { crochetDeLaConception, naissanceAuTerme } from './enfants';
@@ -1041,7 +1042,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const ctx = leafOpsCtx({
     ...base, ...(lanceur ? { caster: lanceur } : {}), now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get, set), ...crochetsDInvocation(get, set), ...crochetDImparfaite(get, set), ...crochetDeLOups(get, set), ...crochetDeLaTerreur(get, set), ...crochetDeLOccupant(get, set), ...crochetDePoussee(get, set),
-    ...crochetDeTeleportation(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set),
+    ...crochetDeTeleportation(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
   }, e);
   const maintenant = reporterALaProchaineAventure(get, set, visee.id, e.ops, ctx);
@@ -1370,7 +1371,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetDeLOccupant(get, set),
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
-    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set),
+    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set), ...crochetDuFeu(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),

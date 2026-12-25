@@ -10,35 +10,44 @@ import { distanceEntre } from '../engine/grid';
 import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
+import { directionVers } from '../geometry/dir8';
 import { echelleDe } from '../geometry/grid';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu } from './etat';
 import { circonstancesDuGroupe } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
-import { smokeOf } from './monde/combatGeometry';
-import { tileSeenByFoe } from './monde/lineOfSight';
-import { estUnEspaceClos } from './monde/path';
+import { isFlankOrRear, smokeOf } from './monde/combatGeometry';
+import { cibleDegagee, makeLosMemo, tileSeenByFoe } from './monde/lineOfSight';
+import { estUnEspaceClos, type Pt } from './monde/path';
 import { sourcesEnVue } from './monde/porteurs';
 import { terrainSousLeCorps } from './monde/spawn';
 import { eclairageDeLaCase } from './monde/vision';
+import { capEnCombat } from './planDeNavire';
 import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
 import { ouSeTient } from './worldMap';
 
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
-export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'>;
+export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatDeJeu, 'battle' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'> & Partial<Pick<EtatDeJeu, 'facing'>>;
 
 /** Le monde (`conditionCtxDe`) et le lieu de chaque corps, lus sur l'état que rend `get`. L'éclairage est celui de la
  *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps. LDB 16 l.54-56 ;
- *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 04 l.367 ; VDM 12 l.147 */
-export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly duCorps: (c: Combatant) => FaitsDuLieu } {
+ *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 04 l.367 ; VDM 12 l.147
+ *  `visee` : le lanceur et le point du sort en jeu, que lit `regarde`. */
+export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt }) => FaitsDuLieu } {
   const adversaires = (s: EtatDuLieu, c: Combatant): Combatant[] =>
     (s.battle && c.pos ? s.battle.combatants.filter((e) => campOf(e) !== campOf(c) && !isOutOfAction(e, catalogueDu(s)) && e.pos) : []);
-  // Un héros placé hors du groupe n'est pas sur la scène.
-  const caseDuCorps = (s: EtatDuLieu, c: Combatant) => (!s.battle && (placeDuHeros(s, c.id)?.ou ?? 'groupe') !== 'groupe' ? undefined : caseDuRegard(s, c));
+  // Hors combat, un héros placé hors du groupe n'est pas sur la scène, ni sa bête ; un PNJ s'y tient à sa case.
+  const caseDuCorps = (s: EtatDuLieu, c: Combatant): Pt | undefined => {
+    if (s.battle) return caseDuRegard(s, c);
+    const enScene = s.scene?.entities.find((e) => e.id === c.id);
+    if (enScene) return { ...enScene.pos, z: enScene.z };
+    const placee = placeDuHeros(s, s.possessions?.find((p) => p.uid === c.id)?.ownerId ?? c.id);
+    return (placee?.ou ?? 'groupe') === 'groupe' ? caseDuRegard(s, c) : undefined;
+  };
   return {
     get monde() { return conditionCtxDe(get()).monde; },
-    duCorps: (c) => ({
+    duCorps: (c, visee) => ({
       get eclairage() {
         const s = get();
         const cat = catalogueDu(s);
@@ -77,6 +86,18 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
       get nearestFoeDist() {
         const s = get();
         return Math.min(...adversaires(s, c).map((e) => distanceEntre(echelleDe(s.scene), c.pos!, e.pos!)));
+      },
+      regarde: (vers) => {
+        const s = get();
+        const cat = catalogueDu(s);
+        const lanceur = vers === 'caster' ? visee?.lanceur : undefined;
+        const de = caseDuCorps(s, c), but = lanceur ? caseDuCorps(s, lanceur) : visee?.point;
+        if (!s.scene || !de || !but || (lanceur && !apercoit(c, lanceur, cat))) return false;
+        if (de.x === but.x && de.y === but.y) return true;
+        const { clear } = makeLosMemo(s.scene, s.battle ? smokeOf(s.battle, c, cat) : [], cat);
+        const cap = capEnCombat(s, c.id);
+        return (lanceur ? cibleDegagee(s.scene, de, { ...lanceur, pos: but }, clear, cat) : clear(de, but))
+          && !(cap && isFlankOrRear(cap, directionVers(de, but, echelleDe(s.scene))));
       },
     }),
   };

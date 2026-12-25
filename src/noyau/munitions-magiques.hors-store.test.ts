@@ -92,6 +92,16 @@ describe.each(COEURS)('la volée (ADE II 04 l.287), cœur %s', (_nom, cat) => {
     draineEtapes(banc.getState, 60);
     expect(tirs(banc)).toEqual(['voisin', 'voisin']);
   });
+
+  it('l’adversaire invisible n’est pas une cible de la volée', () => {
+    const cache = (banc: Banc) => { de(banc, 'voisin').activeEffects = [{ label: 'invisible', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'inapercu', forme: 'invisible' }] }]; return banc; };
+    const seule = cache(tirer(cat, ['volee-fx'], touche));
+    draineEtapes(seule.getState, 60, undefined, (e) => (e.kind === 'cibleDeLaVolee' ? 'voisin' : undefined));
+    expect(tirs(seule)).toEqual(['cible', 'cible', 'cible']);
+    const tombee = cache(tirer(cat, ['volee-fx'], { ...touche, autoKill: true }, { machine: true }));
+    draineEtapes(tombee.getState, 60);
+    expect(tirs(tombee)).toEqual([]);
+  });
 });
 
 describe.each(COEURS)('la munition magique qui manque sa cible (ADE II 04 l.278), cœur %s', (_nom, cat) => {

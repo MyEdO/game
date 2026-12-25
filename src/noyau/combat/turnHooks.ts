@@ -8,7 +8,7 @@ import { nomDe } from '../../engine/nom';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { candidatsDuTest, idDansLaSequence, surfaceOf, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
+import { candidatsDuTest, idDansLaSequence, surfaceDuJet, surfaceOf, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
 import type { CombatHookCtx } from '../combatHooks';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { designeGaranti } from '../ligneDeJet';
@@ -28,7 +28,7 @@ import { auContact } from '../monde/footprint';
 import { inBattleId, tientLeTour } from '../monde/combatants';
 import { smokeOf } from '../monde/combatGeometry';
 import { cibleDegagee, makeLosMemo } from '../monde/lineOfSight';
-import { reperagesOuverts } from '../../engine/perception';
+import { reperagesOuverts, reperer } from '../../engine/perception';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { applyOps, incomingTestLines } from '../../engine/ops';
 import { auDRRequis, cibleDuTest } from '../../engine/tests';
@@ -134,7 +134,7 @@ export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'):
   const catalogue = catalogueDu(get());
   if (c.wounds.current > 0 || !c.conditions.some((inst) => inst.id === COND.hemorragique && inst.value > 0)
     || isOutOfAction(c, catalogue) || tempsSuspendu(c) || regimeDesBlessures(catalogue).regime !== regime) return undefined;
-  if (surfaceOf(get, c.id)) {
+  if (surfaceDuJet(get, c.id)) {
     const enjeu = regime === 'aa' ? 'combat-aa-hemorragie' : 'combat-crb-hemorragie';
     return monoStep({
       id: get().battle ? `${regime}Bleed-${c.id}` : idDansLaSequence(get, `crbBleed-${c.id}`, 'upkeep'),
@@ -240,7 +240,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
   for (const [rang, { label, src, tests, echec }] of [...gates.values()].entries()) {
     const voies = tests.map(({ difficulty, ...test }) => ({ test, difficulty: () => difficulty }));
     const jet = { groupe: { membres: [c], impose: c, sansSoutien: true as const }, difficulty: tests[0].difficulty, ligne: { combat: { kind: 'test' as const } } };
-    if (surfaceOf(get, c.id)) {
+    if (surfaceDuJet(get, c.id)) {
       // ENJEU (#1117) : le gabarit dit la mécanique du gate ; le RENVOI descend à l'ENTITÉ qui l'exige
       // (`ActiveEffect.source`, estampillée génériquement par `applyOps`) — la Racine de mandragore
       // ouvre SA fiche d'objet, jamais une fiche de règle générique. La catégorie vient de la table
@@ -283,7 +283,7 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   const enVue = !!scene && !!c.pos && !!cible.pos && cibleDegagee(scene, c.pos, cible, makeLosMemo(scene, smokeOf(battle, c, cat), cat).clear, cat);
   const souvenir = c.activeEffects?.find((e) => e.effectId?.startsWith(memoireDeLInvisible(cible.id)));
   const duSouvenir = souvenir && souvenir.effectId !== `${memoireDeLInvisible(cible.id)}${battle.round}` ? rangeeDeRegle('adversaire-invisible', 'reperer', cat)?.palier : undefined;
-  const voies: { test: { skill?: TestDesigne['skill']; characteristic?: TestDesigne['characteristic'] }; difficulty: Difficulty; contre?: 'incantation' | 'lanceur'; effet: ActiveEffect; surprend?: true }[] = [
+  const voies: { test: { skill?: TestDesigne['skill']; characteristic?: TestDesigne['characteristic'] }; difficulty: Difficulty; contre?: 'incantation' | 'lanceur'; effet?: ActiveEffect; surprend?: true }[] = [
     ...(enVue ? ouverts.flatMap(({ effet, tests }) => tests.map(({ skill, characteristic, difficulty, contre }) => ({ test: { skill, characteristic }, difficulty, contre, effet }))) : []),
     ...(duSouvenir ? [{ test: { characteristic: 'intelligence' as const }, difficulty: duSouvenir, effet: ouverts[0].effet, surprend: true as const }] : []),
   ];
@@ -294,12 +294,12 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   const voie = voies.reduce<(typeof voies)[number] | undefined>((m, v) => (m && chance(m) >= chance(v) ? m : v), undefined);
   if (!voie) return undefined;
   const teste = designeGaranti(voie.test, c.id);
-  const lanceur = voie.contre === 'lanceur' ? inBattleId(battle, voie.effet.spell?.casterId ?? cible.id) ?? cible : undefined;
+  const lanceur = voie.contre === 'lanceur' ? inBattleId(battle, voie.effet?.spell?.casterId ?? cible.id) ?? cible : undefined;
   return monoStep({
     id: `reperage-${c.id}-${cible.id}-${battle.round}`, kind: 'reperage', icon: 'etat/surpris', label: t('turn.reperage'),
     actor: c, ligne: { test: { ...teste, contexte: 'localiser', autrePartie: cible.id }, ...incomingTestLines(cible, { ...teste, contexte: 'localiser' }, scene?.environment, cat) }, difficulty: voie.difficulty,
     stake: enjeuDeCombatSousCatalogue('embuscade-reperer', undefined, cat),
-    ...(voie.contre === 'incantation' && voie.effet.drDIncantation !== undefined ? { requireSL: voie.effet.drDIncantation + 1 } : {}),
+    ...(voie.contre === 'incantation' && voie.effet?.drDIncantation !== undefined ? { requireSL: voie.effet.drDIncantation + 1 } : {}),
     meta: {
       cibleId: cible.id, ...(voie.surprend ? { surprend: true } : {}),
       ...(lanceur ? { opposed: { aT: rollFrozenOpposedAttacker(lanceur, teste, voie.difficulty, conditionsTenues(etat), cat), attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty: voie.difficulty, defenderMustWin: true } } : {}),
@@ -315,7 +315,7 @@ export function ouvrirLesReperages(get: Get, set: SetFn, c: Combatant): void {
     if (isOutOfAction(cible, catalogueDu(get()))) continue;
     const step = etapeDeReperage(get, c, cible);
     if (!step) continue;
-    if (surfaceOf(get, c.id)) pushStep(set, () => step, 'combat');
+    if (surfaceDuJet(get, c.id)) pushStep(set, () => step, 'combat');
     else openSequence(get, set, { title: t('turn.reperage'), icon: step.icon, purpose: 'combat', steps: [step] });
   }
 }
@@ -338,7 +338,7 @@ export const TABLES = {
       const cible = inBattleId(get().battle, String(step.meta?.cibleId));
       if (!hero || !cible || !step.result) return;
       if (auDRRequis(step.result, step.requireSL ?? 0)) {
-        for (const { effet } of reperagesOuverts(hero, cible, get().catalogue)) effet.repereePar = [...(effet.repereePar ?? []), hero.id];
+        reperer(hero, cible, get().catalogue);
         hero.activeEffects = hero.activeEffects?.filter((e) => !e.effectId?.startsWith(memoireDeLInvisible(cible.id)));
         set(touchActors(get()));
         return {};

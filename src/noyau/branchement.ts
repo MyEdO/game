@@ -31,6 +31,7 @@ import {
   deModifie,
   poserLaLectureDuPorteur,
   poserLObservateurDesJets,
+  poserLaRelanceDUnTiers,
   poserLeModulateurDesJets,
   type JetDeTest,
   type Cible,
@@ -43,6 +44,7 @@ import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
 import { nomEnVue } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
+import { relanceDeLIA } from './rollFlowFactory';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import { handleConditionGained, handleWoundsLost } from './combat/triggeredTest';
@@ -84,6 +86,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   });
   poserLaLectureDuPorteur((jet, cible) => lireLePorteur(get(), jet, cible));
   poserLeModulateurDesJets((jet, roll, cible, origine) => modulerLeJet(get, set, jet, roll, cible, origine));
+  poserLaRelanceDUnTiers((jet) => relanceDeLIA(get, set, jet));
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
 }
 
@@ -191,6 +194,7 @@ export function debrancherLeJeu(): void {
   poserLObservateurDesJets(undefined);
   poserLaLectureDuPorteur(undefined);
   poserLeModulateurDesJets(undefined);
+  poserLaRelanceDUnTiers(undefined);
   setClotureDeCascade(undefined);
 }
 

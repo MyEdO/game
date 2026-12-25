@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { deDeTirageSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
-import { armourBypassSchema, conditionSurLaVue, flowSchema, voieDuTestSchema } from './mecanique';
+import { armourBypassSchema, conditionSurLaVue, flowSchema, SUJETS_DU_REGARD, voieDuTestSchema } from './mecanique';
 import { ref, refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
@@ -56,7 +56,7 @@ export const impactDiffereSchema = structureDuDomaine(nommerChamps(z.strictObjec
 export const voisinsDuProjectileSchema = structureDuDomaine(nommerChamps(z.strictObject({
   damage: z.number().int().optional(),
   bypass: armourBypassSchema.optional(),
-  parmi: conditionSurLaVue('Autres cibles touchées').optional(),
+  parmi: conditionSurLaVue('Autres cibles touchées', SUJETS_DU_REGARD).optional(),
   effects: flowSchema.optional(),
 }), {
   damage: { label: 'Dégâts', hint: 'Ceux d’un Projectile magique ; absents, les seuls Effets' },

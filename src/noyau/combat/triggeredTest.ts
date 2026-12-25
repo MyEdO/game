@@ -182,6 +182,7 @@ import {
   candidatsDuTest,
   entreeDOppositionFigee,
   rollStep,
+  surfaceDuJet,
   surfaceOf,
   bandStep,
   monoStep,
@@ -1094,7 +1095,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const oc: ExecCtx['opsCtx'] = { ...(ctx.caster ? { caster: ctx.caster } : {}), ...ctx.opsCtx, catalogue: cat };
   // La SURFACE est le seul critère de la fenêtre : un porteur hors d'action reçoit son étape (un Test déclenché le vise
   // LUI, il ne demande pas d'agir — le gate d'Action du tour, lui, filtre ; #1265).
-  const surface = surfaceOf(ctx.get, c.id);
+  const surface = surfaceDuJet(ctx.get, c.id);
   const ft = surface ? declare : surLaVoieRetenue(c, declare, cc, whenHolds, cat);
   const decision = resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat });
   if (!decision.joue) {
@@ -1568,7 +1569,7 @@ export function bandeTriggeredTest(
 ): BuiltCascadeStep | undefined {
   const surfaces: Combatant[] = [];
   for (const c of testeurs) {
-    if (surfaceOf(get, c.id)) { surfaces.push(c); continue; }
+    if (surfaceDuJet(get, c.id)) { surfaces.push(c); continue; }
     runCombatFlow({ get, set, target: c, caster: c, label: nomDeSource(opsCtx), ...(opsCtx ? { opsCtx } : {}) }, node);
   }
   if (!surfaces.length) return undefined;

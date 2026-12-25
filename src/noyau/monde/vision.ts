@@ -12,20 +12,20 @@
  * `CRB 021 l.432`) sont en mètres dans la DONNÉE, et `rayonEnCases` les convertit à l'échelle de la scène
  * (`Scene.metresPerTile`, défaut `LDB 15 l.12`).
  */
-import { Scene, type SceneDuVolume, type SceneEntity, heightAt, hauteurDe, tileAt } from './scene';
+import { Scene, type SceneDuVolume, type SceneEntity, heightAt, hauteurDe, leFeuBrule, tileAt } from './scene';
 import { echelleDe, type Echelle, sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent } from './terrain';
 import { caseDansGrille, regardSurLaGrille, type Occ } from './opacite';
 import { oeilDeLaCase } from './iso';
 import { buildOpaque, hauteursVisees, losClear } from './lineOfSight';
 import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
-import { type PartDeZone, voilesDe } from './zones';
+import { casesContiennent, contourDeLaPart, type PartDeZone, voilesDe } from './zones';
 import { sceneIsDark } from './sceneRules';
 import { ancreDuDecor } from './footprint';
 import { piedDuDecor } from './poseDuDecor';
 import { Pt } from './path';
 import { chebyshev, distanceEntre } from '../../engine/grid';
-import { eventail, type Sommet } from '../../geometry/contour';
+import { eventail, resteSansConvexes, type Sommet } from '../../geometry/contour';
 import { isHeld } from '../../engine/weaponLoad';
 import { passifsDeLaFiche } from '../../engine/qualities/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -94,6 +94,8 @@ export interface LightField {
   at(x: number, y: number, z?: number): number;
   ambient: number;
   sourceLit?: Set<string>;
+  /** Les cases que des ténèbres noircissent, quelle que soit la lumière. VDM 08 l.365-374 */
+  tenebres?: ReadonlySet<string>;
 }
 
 /** Les rayons déjà jugés d'une scène : par case de l'œil, un octet par case visée (1 : la scène la cache, 2 : non). Un
@@ -178,6 +180,7 @@ function placerLesLumieres(scene: SceneDuVolume, cat: Catalogue): readonly Light
     const prop = entreeDe('props', e.decor?.id, cat);
     const type = prop?.light;
     const rM = inst?.radiusM ?? type?.radiusM;
+    if (type?.feu && !leFeuBrule(scene, e.id)) continue;
     if (rM && rM > 0) out.push({ pos: e.pos, z: e.z, radiusTiles: rayonEnCases(rM, mpt), srcId: e.id, tone: inst?.tone ?? type?.tone, ...foyerDe(scene, e, prop, mpt, cat) });
   }
   return out;
@@ -268,6 +271,7 @@ export function combatantLights(c: {
  */
 export function eclairageDeLaCase(c: Pt, light: LightField, spectateur: Viewer | null, cat: Catalogue, echelle: Echelle = 1): 'plein' | 'penombre' | 'noir' {
   const z = c.z ?? 0;
+  if (light.tenebres?.has(`${c.x},${c.y},${z}`)) return spectateur?.seesInDark ? 'plein' : 'noir';
   if (light.sourceLit?.has(`${c.x},${c.y},${z}`) || light.ambient >= regle('eclairage-seuil-pleine-lumiere', cat) || spectateur?.seesInDark) return 'plein';
   if (spectateur && distanceEntre(echelle, spectateur.pos, c) <= spectateur.darkTiles && light.at(c.x, c.y, z) > 0) return 'plein';
   return light.ambient > 0 ? 'penombre' : 'noir';
@@ -341,6 +345,17 @@ function lumiereAuPoint(scene: Scene, ambient: number, sources: readonly LightSo
   return { at: (x, y, z = 0) => Math.max(ambient, eclat({ x, y, z })), ambient, sourceLit: new PointsJuges((p) => eclat(p) >= 0) };
 }
 
+/** Le champ `light` de `scene` où les cases `tenebres` sont noires, quelle que soit la lumière. VDM 08 l.365-374 */
+export function sousLesTenebres(scene: Scene, light: LightField, tenebres: readonly PartDeZone[], cat: Catalogue): LightField {
+  if (!tenebres.length) return light;
+  const noires = new PointsJuges((p) => casesContiennent(tenebres, p, scene, cat));
+  const { sourceLit } = light;
+  return {
+    at: (x, y, z = 0) => (noires.has(`${x},${y},${z}`) ? 0 : light.at(x, y, z)), ambient: light.ambient, tenebres: noires,
+    ...(sourceLit ? { sourceLit: sourceLit instanceof PointsJuges ? new PointsJuges((_, cle) => sourceLit.has(cle) && !noires.has(cle)) : new Set([...sourceLit].filter((cle) => !noires.has(cle))) } : {}),
+  };
+}
+
 /** Ce que voient les `viewers` d'une scène sans cases : un point qu'ils regardent, éclairé pour l'un d'eux. */
 function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField, smoke: readonly PartDeZone[], cat: Catalogue): Set<string> {
   const echelle = echelleDe(scene), seuilDeVue = regle('eclairage-seuil-de-vue', cat);
@@ -357,10 +372,19 @@ function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField,
  *  qui l'arrête. */
 const PAS_DU_REGARD = Math.PI / 60, CAPS_D_UNE_PART = 5, FINESSE_DU_REGARD = 0.05;
 
+/** L'éventail `part` autour de son premier sommet, percé des `trous` convexes : lui-même quand aucun ne l'entame. */
+function perceDe(part: Sommet[], trous: readonly (readonly Sommet[])[]): Sommet[][] {
+  const [centre, ...bord] = part;
+  const triangles = trous.length ? bord.slice(1).map((q, i) => [centre, bord[i], q]) : [];
+  const restes = triangles.map((t) => resteSansConvexes(t.map(({ x, y }) => [x, y]), trous));
+  if (restes.every((r, i) => r.length === 1 && r[0].length === 3 && r[0].every(([x, y], k) => x === triangles[i][k].x && y === triangles[i][k].y))) return [part];
+  return restes.flat().map((r) => r.map(([x, y]) => ({ x, y })));
+}
+
 /** Le sol que voient les `viewers` d'une scène au déplacement libre (`vueAuPoint`), à l'étage `z` et sous lui là où il n'a
- *  pas de sol, part après part. */
+ *  pas de sol, part après part, percé des parts `tenebres` que chacun n'y voit pas (`sousLesTenebres`). VDM 08 l.365-374 */
 export function* solEnVue(
-  scene: Scene, viewers: readonly Viewer[], { ambient, sources }: { ambient: number; sources: readonly LightSource[] }, smoke: readonly PartDeZone[], z: number, cat: Catalogue,
+  scene: Scene, viewers: readonly Viewer[], { ambient, sources, tenebres }: { ambient: number; sources: readonly LightSource[]; tenebres: readonly PartDeZone[] }, smoke: readonly PartDeZone[], z: number, cat: Catalogue,
 ): Generator<PartVue, void> {
   const espace = espaceDeLaScene(scene, cat), pleine = ambient >= regle('eclairage-seuil-pleine-lumiere', cat), assez = ambient >= regle('eclairage-seuil-de-vue', cat);
   const auSol = (p: Sommet): Required<Pt> => ({ ...p, z: espace.coteDe({ ...p, z }) === null ? 0 : z });
@@ -370,12 +394,13 @@ export function* solEnVue(
       yield eventail(centre, caps, portee, (p) => voit(auSol(p)), FINESSE_DU_REGARD);
     }
   }
+  const noires = tenebres.filter((t) => (t.z ?? 0) === auSol(t).z).map(contourDeLaPart);
   const eclaires = new Map<number, Sommet[][]>();
   for (const v of viewers) {
     const { x, y } = v.pos, extension = v.extensionTiles ?? 0;
     const rayon = pleine || v.seesInDark ? Math.max(v.radiusTiles, v.darkTiles) : Math.max(assez ? v.radiusTiles : 0, ambient > 0 ? v.darkTiles : 0);
     const voit = (p: Required<Pt>) => losClear(scene, { x, y, z: v.z }, p, v.percerFumee ? [] : smoke, cat);
-    for (const contour of tour({ x, y }, () => rayon, voit)) yield { contour };
+    for (const part of tour({ x, y }, () => rayon, voit)) for (const contour of perceDe(part, v.seesInDark ? [] : noires)) yield { contour };
     const auLoin = sources.filter((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension > rayon);
     if (!auLoin.length) continue;
     if (!eclaires.has(extension)) {
@@ -390,7 +415,7 @@ export function* solEnVue(
       eclaires.set(extension, flaques);
     }
     const jusquAuBout = Math.max(...auLoin.map((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension));
-    for (const contour of tour({ x, y }, () => jusquAuBout, voit)) yield { contour, eclaire: eclaires.get(extension)! };
+    for (const part of tour({ x, y }, () => jusquAuBout, voit)) for (const contour of perceDe(part, noires)) yield { contour, eclaire: eclaires.get(extension)! };
   }
 }
 

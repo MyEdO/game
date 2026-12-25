@@ -486,6 +486,12 @@ const NOMMES = [
   'plusPrecieux|auHasard|plusLourds|reclames|designe|vise',
   // `sortDeLOccupant.parmi.cible` (#738) : la cible du Sort qu'essaie l'occupant d'un objet. ADE II 04 l.179
   'adversaire|adversaireBlesse',
+  // `feuDuDecor.geste` (#6255) : ce que le sort fait des feux du décor. ISS 12 l.10-28
+  'allumer|eteindre',
+  // `regarde.vers` (#6255) : ce que la cible regarde. LDB 48 l.335-365
+  'caster|point',
+  // `regardDepuis.corps` (#6255) : le corps qui prête ses yeux. VDM 11 l.523-533
+  'lanceur|invocation',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
   'investir|planque|mecenat',
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.

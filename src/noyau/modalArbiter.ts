@@ -23,6 +23,8 @@ import { WORLD_STEP_OWNER } from './pendings';
 import type { PendingKey } from './stateFields';
 import { PORTEURS_D_ETAPE, sansCorps } from './slotsDeJet';
 import { porteurParId } from './monde/combatants';
+import { payeurDeLEtape } from './relanceImposee';
+import { siegeDe, tenuParUnHumain } from './sieges';
 import type { FermetureDuJet } from '../engine/journal';
 import type { VerdictDuJet } from '../engine/tests';
 import type { IssueDuGroupe } from '../engine/combat';
@@ -200,6 +202,10 @@ export const MODAL_DEFS = [
     // `sieges.seatOwns` ; sinon le héros de l'étape.
     const cur = s.pendingCascade?.participants[s.pendingCascade.cursor];
     if (cur?.groupOwner) return '*';
+    // Le lanceur qui peut faire relancer ce jet le voit : à sa fenêtre si nul siège ne tient l'acteur, sinon à celle des deux. LDB 48 l.197
+    const partie = s as Jeu;
+    const payeur = cur && payeurDeLEtape(partie, cur);
+    if (payeur) return !tenuParUnHumain(partie, cur.actorId) ? payeur : siegeDe(partie, payeur) === siegeDe(partie, cur.actorId) ? cur.actorId : '*';
     if (!cur?.actorId && cur?.worldOwner) return WORLD_STEP_OWNER;
     return cur?.actorId;
   }, auto: { mode: 'partial' },

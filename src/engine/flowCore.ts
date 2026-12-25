@@ -344,6 +344,8 @@ export interface FaitsDuLieu {
   readonly engaged: boolean;
   /** Distance (cases) à l'adversaire vivant le plus proche, +∞ sans aucun. */
   readonly nearestFoeDist: number;
+  /** Il voit le lanceur, ou le point visé, et ne lui tourne pas le dos. LDB 48 l.355-365 */
+  readonly regarde: (vers: Extract<Condition, { kind: 'regarde' }>['vers']) => boolean;
 }
 
 /** Contexte d'évaluation d'une Condition (lecture seule) — ensemble CLOS : drapeaux, horloge, et état
@@ -740,6 +742,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'foeInLoS': return !!faitLu(ctx, cond.kind, 'foeInLoS');
     case 'cibleEnVue': return !!(cond.hostiles ? ctx.cibleEnVue?.hostile : ctx.cibleEnVue?.present);
     case 'hiddenFromFoes': return !!faitLu(ctx, cond.kind, 'hiddenFromFoes');
+    case 'regarde': return !!faitLu(ctx, cond.kind, 'regarde')?.(cond.vers);
     case 'enEspaceClos': return !!faitLu(ctx, cond.kind, 'enEspaceClos');
     case 'engaged': return cond.auDebutDuTour ? !!ctx.engageAuDebutDuTour : !!faitLu(ctx, cond.kind, 'engaged');
     case 'eclairage': {

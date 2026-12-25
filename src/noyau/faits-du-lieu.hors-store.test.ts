@@ -137,6 +137,17 @@ describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
     banc.setState({ mode: 'exploration', scene: dehors(), partyPos: { x: 0, y: 0 }, lightLevel: 0, battle: null, party: [ensorcele(corps('c', 0), effrayant)], compagnies: compagnies.map((x, i) => (i ? x : { ...x, reserve: [{ heros: ensorcele(corps('r', 0), effrayant), lieu: null }] })) } as never);
     expect([banc.getState().party[0], banc.getState().compagnies[0].reserve[0].heros].map(traits)).toEqual([['peur2'], []]);
   });
+  it('une fiche de PNJ gardée hors rencontre se juge à sa case, dans sa scène', () => {
+    const banc = ouvrirLeBanc();
+    const feu = { id: 'feu', kind: 'prop', pos: { x: 12, y: 0 }, decor: { id: 'feu-camp' } };
+    const pnj = (x: number) => ({ id: 'pnj', kind: 'personnage', pos: { x, y: 0 } });
+    const scene = (x: number) => dehors({ entities: [feu, pnj(x)] as never });
+    banc.setState({ mode: 'exploration', scene: scene(0), partyPos: { x: 12, y: 0 }, gameTime: MIDI, lightLevel: 0, battle: null, party: [corps('h', 0)], fichesDesPnj: [{ sceneId: 'scene-du-lieu', fiche: ensorcele(corps('pnj', 0), effrayant) }] } as never);
+    const traitsDuPnj = () => traits(banc.getState().fichesDesPnj[0].fiche);
+    expect(traitsDuPnj()).toEqual(['peur2']);
+    banc.setState({ scene: scene(11) });
+    expect(traitsDuPnj()).toEqual([]);
+  });
   it('le Trait est pris et rendu, sa psychologie avec lui, sans toucher au Trait que le porteur a en propre', () => {
     const banc = enCombat(1, ensorcele(corps('c', 0), effrayant), ensorcele(corps('natif', 2, { traits: [{ id: 'peur', value: 2 }] }), effrayant));
     const etat = () => ['c', 'natif'].map((id) => traits(lu(banc, id)));

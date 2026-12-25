@@ -229,9 +229,11 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'castWard': return { op: 'castWard', radius: 5, mod: 0 };
     case 'aura': return { op: 'aura', rangeChar: 'force-mentale', passive: [] };
     case 'inapercu': return { op: 'inapercu', forme: 'invisible' };
+    case 'regardDepuis': return { op: 'regardDepuis', corps: 'lanceur' };
     case 'percer': return { op: 'percer', quoi: ['invisible'] };
     case 'tempsSuspendu': return { op: 'tempsSuspendu' };
     case 'revele': return { op: 'revele' };
+    case 'feuDuDecor': return { op: 'feuDuDecor', geste: 'allumer' };
     case 'reveler': return { op: 'reveler', quoi: 'personne', champs: ['corruption'] };
     case 'prixFeint': return { op: 'prixFeint', facteur: 2 };
     case 'horsDuMonde': return { op: 'horsDuMonde' };
@@ -381,6 +383,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'psychDevient': return { op: 'psychDevient', de: { id: '' }, vers: { id: '' } };
     case 'fuiteSansRiposte': return { op: 'fuiteSansRiposte' };
     case 'gainMultiplie': return { op: 'gainMultiplie', etat: { id: '' }, facteur: 2 };
+    case 'relanceImposee': return { op: 'relanceImposee' };
     case 'reserveDeChance': return { op: 'reserveDeChance', partage: 'commune' };
     case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };
     case 'restriction': return { op: 'restriction', gating: { action: 'none' } };

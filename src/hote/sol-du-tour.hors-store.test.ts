@@ -139,6 +139,18 @@ describe('ce que voit le groupe', () => {
     expect(points.filter((p) => vu(p) !== dessine(p) && !auBord(p))).toEqual([]);
   });
 
+  it('une zone de ténèbres y fait le trou qu’elle fait dans la vue du groupe', () => {
+    const tenebres = (x: number, y: number): BattleZone => ({ label: 'Ténèbres', tiles: [{ x, y, forme: { kind: 'disque', rayon: 1.5 } }], duration: { scale: 'rounds', left: 2 }, lumiere: 'tenebres' });
+    const e = { ...depart, battle: { ...depart.battle!, zones: [tenebres(31, 41), tenebres(29, 36)] } };
+    const [sans, vue, parts] = [computeStateVisible(depart), computeStateVisible(e), [...terrainEnVue(e).sol!.vu(0)]];
+    const vu = (p: { x: number; y: number }) => vue.has(tileKey(p.x, p.y, 0));
+    const dessine = (p: { x: number; y: number }) => parts.some((s) => dansLeContour(p, s.contour));
+    const auBord = (p: { x: number; y: number }) => autour(p, 0.12, 0.06).some((q) => vu(q) !== vu(p));
+    const points = autour({ x: 31, y: 38 }, 9, 0.83);
+    expect(points.filter((p) => sans.has(tileKey(p.x, p.y, 0)) && !vu(p)).length).toBeGreaterThan(5);
+    expect(points.filter((p) => vu(p) !== dessine(p) && !auBord(p))).toEqual([]);
+  });
+
   it('se retient d’un relevé à l’autre, et change quand un héros bouge', () => {
     const avant = terrainEnVue(depart).sol;
     expect(terrainEnVue({ ...depart }).sol).toBe(avant);

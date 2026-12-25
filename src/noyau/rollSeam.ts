@@ -102,6 +102,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { memeSource } from '../engine/suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import { payeurDeLEtape, payeurHumain } from './relanceImposee';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
 import { tirageVisible } from './netOwnership';
 import { porteurParId } from './monde/combatants';
@@ -343,15 +344,15 @@ function surfaceDesTenus(s: Jeu, tenus: readonly (string | undefined)[], kinds: 
   return 'M';
 }
 
-export function surfaceDesPorteurs(get: Get, porteurs: readonly (string | undefined)[], kinds: readonly GenreDeCascade[]): Surface {
+export function surfaceDesPorteurs(get: Get, porteurs: readonly (string | undefined)[], kinds: readonly GenreDeCascade[], surface: (id: string | undefined) => boolean = (id) => surfaceOf(get, id)): Surface {
   if (cadenceAuto()) return 'I';
-  return surfaceDesTenus(get(), porteurs.filter((id) => surfaceOf(get, id)), kinds);
+  return surfaceDesTenus(get(), porteurs.filter(surface), kinds);
 }
 
 /** La surface d'une étape ouverte SEULE (`ouvrirLEtape`) : ses porteurs (`porteursDeLEtape`) passés
  *  au calcul unique ci-dessus. */
 export function surfaceDeLEtape(get: Get, step: CascadeStep): Surface {
-  return surfaceDesPorteurs(get, porteursDeLEtape(step), [step.kind]);
+  return surfaceDesPorteurs(get, porteursDeLEtape(step), [step.kind], (id) => surfaceDeLEtapeA(get, step, id));
 }
 
 /**
@@ -367,7 +368,7 @@ export function surfaceDeLEtape(get: Get, step: CascadeStep): Surface {
  */
 export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surface {
   const s = get();
-  const tenus = steps.flatMap(porteursDeLEtape).filter((id) => tenuParUnHumain(s, id));
+  const tenus = steps.flatMap((st) => porteursDeLEtape(st).filter((id) => tenuParUnHumain(s, id) || relanceOfferte(s, st, id)));
   // MOMENT PARTAGÉ : une étape qui DÉCLARE `groupOwner` SANS rangées (l'incantation d'un ennemi,
   // `combatFlow.openCastCascade`) est possédée par TOUS les sièges (`modalArbiter` → `'*'`) : elle est
   // tenue par construction, quel que soit son porteur. Une BANDE, elle, répond par ses rangées.
@@ -402,6 +403,18 @@ export function surfaceOf(get: Get<Jeu>, porteurId: string | undefined): boolean
   return tenuParUnHumain(get(), porteurId);
 }
 
+/** Un JET de `porteurId` se surface aussi quand un siège humain peut le faire relancer (`payeurHumain`) : il s'ouvre à sa fenêtre.
+ *  LDB 48 l.197 */
+export const surfaceDuJet = (get: Get<Jeu>, porteurId: string | undefined): boolean => surfaceOf(get, porteurId) || !!payeurHumain(get(), porteurId);
+
+/** L'étape `step` se surface-t-elle : son jet (`surfaceDuJet`, une relance déjà payée comprise), sinon son porteur (`surfaceOf`). */
+export const surfaceDeLEtapeA = (get: Get<Jeu>, step: CascadeStep, porteurId: string | undefined): boolean =>
+  surfaceOf(get, porteurId) || (!cadenceAuto() && relanceOfferte(get(), step, porteurId));
+
+/** Un siège humain peut-il faire relancer le jet de `step`, ou de sa rangée `porteurId`, ou l'a-t-il déjà payé ? */
+const relanceOfferte = (s: Jeu, step: CascadeStep, porteurId: string | undefined): boolean =>
+  (step.target != null || !!step.jet || !!step.participants) && (!!payeurHumain(s, porteurId) || !!payeurDeLEtape(s, step));
+
 /**
  * CONSTRUCTEUR de rangée surfacée ou TÉMOIN (#1262) — patron possédé par le socle (calque
  * `coureurs.rangeeDeCourse`) : une rangée qu'aucun siège ne tient NAÎT roulée (`interactive:false` +
@@ -413,7 +426,7 @@ export function surfaceOf(get: Get<Jeu>, porteurId: string | undefined): boolean
  * d'une bande opposée se roule contre le jet figé (`stepOpposedFreeze`).
  */
 export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant, meta?: CascadeStepMeta): BatchParticipant {
-  if (surfaceOf(get, porteurId)) return { ...row, interactive: true, result: row.result ?? null };
+  if (surfaceDuJet(get, porteurId)) return { ...row, interactive: true, result: row.result ?? null };
   return { ...row, interactive: false, result: row.result ?? rollBatchParticipant(row, battleRng(), stepOpposedFreeze({ meta })) };
 }
 

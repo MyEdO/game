@@ -472,7 +472,7 @@ import {
 } from '../engine/optionsDuLancement';
 import { optionDesignee } from '../engine/optionsDuChoix';
 import type { ObjetVise } from '../engine/items';
-import { caseDuRegard } from './visionState';
+import { caseDuRegard, yeuxDe } from './visionState';
 import { aPorteeDe } from './monde/exploreNav';
 import { slBonus, valeurSansTirage, valeurAuDR, type DrsDuCtx } from '../engine/formule';
 import {
@@ -1247,6 +1247,7 @@ import { sonParvient } from '../engine/voix';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
+import { payeurHumain } from './relanceImposee';
 import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
 import { issueDeLaRecuperation } from './combat/recover';
 // effets de bord de tour (onTurnStart/onTurnEnd, dont la sortie de Frénésie en données) + gate d'action (Mandragore)
@@ -1393,6 +1394,7 @@ import {
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import {
   rollStep,
+  surfaceDuJet,
   surfaceOf,
   surfaceRow,
   monoStep,
@@ -1845,11 +1847,11 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   // SURFACE (#1262), pas affordance locale : le guetteur d'un AUTRE siège entre dans la bande — c'est SON
   // joueur qui roulera sa rangée. Les deux boucles lisent le MÊME prédicat : décaler l'une perdrait le
   // Test (ni rangée ni inline) ou le doublerait.
-  const bande = aSurprendre.filter((c) => surfaceOf(get, c.id));
+  const bande = aSurprendre.filter((c) => surfaceDuJet(get, c.id));
   const step = bande.length ? frozenOpposedBatchStep(bande, avecLeContexteDEtat({ test, reussite: branches.onSuccess, echec: branches.onFail }, cat).test, branches, EMPTY_FLOW, sneak, aT, whenHolds, cat, get().scene?.environment, faitsDuLieu(get)) : undefined;
   if (step) pushCombatStep(set, step);
   for (const c of aSurprendre) {
-    if (surfaceOf(get, c.id)) continue; // sa rangée est dans la bande
+    if (surfaceDuJet(get, c.id)) continue; // sa rangée est dans la bande
     runCombatFlow({ get, set, target: c, caster: sneak, label: 'Surprise', opposedFreeze: aT }, testFlow<Effect>(test, branches.onSuccess, branches.onFail));
   }
   // Inline (embusqué ennemi / héros auto) : les lignes partent dans la file différée → on les folde dans le
@@ -2575,22 +2577,28 @@ export function outOfSightTargetIds(get: Get): Set<string> {
 export function castSightBlocked(get: Get<JeuAvecCatalogue>, from: Combatant, to: Pt): boolean {
   const { scene, battle } = get();
   if (!scene || !from.pos) return false;
-  return !losClear(scene, from.pos, to, battle ? smokeOf(battle, from, catalogueDu(get())) : [], catalogueDu(get()));
+  const cat = catalogueDu(get());
+  return yeuxDe({ battle }, from, cat).every((x) => !losClear(scene, x.pos!, to, battle ? smokeOf(battle, x, cat) : [], cat));
 }
 
-/** `castSightBlocked` vers le point que `from` vise sur `cible` (`pointVise`). */
-export function castTargetSightBlocked(get: Get<JeuAvecCatalogue>, from: Combatant, cible: Combatant): boolean {
+/** Rien de `cible` n'est-il dans la Ligne de Vue du corps de `from` (`pointVise`) ? */
+function cibleMasquee(get: Get<JeuAvecCatalogue>, from: Combatant, cible: Combatant): boolean {
   const { scene, battle } = get();
   if (!scene || !from.pos) return false;
   return !cibleDegagee(scene, from.pos, cible, makeLosMemo(scene, battle ? smokeOf(battle, from, catalogueDu(get())) : [], catalogueDu(get())).clear, catalogueDu(get()));
+}
+
+/** `castSightBlocked` vers le point que `from` vise sur `cible`, par tous ses yeux (`yeuxDe`). */
+export function castTargetSightBlocked(get: Get<JeuAvecCatalogue>, from: Combatant, cible: Combatant): boolean {
+  return yeuxDe(get(), from, catalogueDu(get())).every((x) => cibleMasquee(get, x, cible));
 }
 
 /** Ce que `lanceur` ne voit pas de `cible`, sa Ligne de Vue mise à part : il ne l'aperçoit pas (`apercoit`), ou sa case est au
  *  noir pour lui (`eclairagePourLePorteur`). LDB 46 l.121 */
 function sortSansVoirSaCible(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant): boolean {
   const cat = catalogueDu(s);
-  return !apercoit(lanceur, cible, cat)
-    || (!!s.battle && !!s.scene && lanceur.id !== cible.id && !!lanceur.pos && !!cible.pos && eclairagePourLePorteur(s, lanceur, lanceur.pos, cible.pos, cat) === 'noir');
+  return yeuxDe(s, lanceur, cat).every((x) => !apercoit(x, cible, cat)
+    || (!!s.battle && !!s.scene && lanceur.id !== cible.id && !!x.pos && !!cible.pos && eclairagePourLePorteur(s, x, x.pos, cible.pos, cat) === 'noir'));
 }
 
 /** Raisons pour lesquelles `resolveMovement` refuse une case. `course-non-armee` et `frenesie-eloigne`
@@ -5531,7 +5539,7 @@ function ciblesDeLaVolee(get: Get, attacker: Combatant, principale: Combatant, r
   if (!battle || !attacker.pos || !principale.pos) return [];
   return combatantsWithinRadius(
     scene, principale.pos, porteeEnCases(rayonMeters, echelleDe(scene)), battle.combatants,
-    (c) => (c === principale ? !isOutOfAction(c, cat) : peutPrendrePourCible(attacker, c, cat)) && !refusDuDetourne(get, attacker, c) && !castTargetSightBlocked(get, attacker, c),
+    (c) => (c === principale ? !isOutOfAction(c, cat) : peutPrendrePourCible(attacker, c, cat)) && !refusDuDetourne(get, attacker, c) && !cibleMasquee(get, attacker, c),
     (_centre, c) => distanceDeCombat(scene, principale, c, cat),
   );
 }
@@ -5575,6 +5583,7 @@ function tirerDeLaVolee(get: Get, set: SetFn, attacker: Combatant, cible: Combat
   if (maybeOpenDefense(get, set, attacker, cible, q.weapon, suite)) return true;
   const r = resolveAttack(get, attacker, cible, q.weapon);
   if (!r) return jouerLApresCoup(get, set, suivants);
+  if (ouvrirLaRelanceDuCoup(get, set, attacker, cible, r, suite)) return true;
   return applyAttackResult(get, set, attacker, r.victim ?? cible, r.weapon, r.res, { suite }) === MAIN_RENDUE;
 }
 
@@ -6041,6 +6050,7 @@ function jouerLeTirRapide(get: Get, set: SetFn, tireur: Combatant, cible: Combat
   if (maybeOpenDefense(get, set, tireur, cible, weapon, suite)) return true;
   const r = resolveAttack(get, tireur, cible, weapon);
   if (!r) return runPreemptShots(get, set, faits);
+  if (ouvrirLaRelanceDuCoup(get, set, tireur, cible, r, suite)) return true;
   return applyAttackResult(get, set, tireur, r.victim ?? cible, r.weapon, r.res, { suite }) === MAIN_RENDUE;
 }
 
@@ -6597,6 +6607,26 @@ function jetFige(detail: RollBreakdown, cat: Catalogue): { atk: TestResult; atkC
   return { atk: hydrateAttackTR(detail, cat), atkCompo: frozenDifficulty(detail) };
 }
 
+/** Le coup `r` de `attacker` sur `target`, jeté sans Défense réactive, montré dans la fenêtre de Défense, son issue posée, quand un
+ *  siège humain peut en faire relancer l'attaque (`payeurHumain`). Un tir dévié n'en ouvre pas, ni un résultat choisi
+ *  (`cible-sans-defense`). Rend `true` quand la fenêtre s'ouvre. LDB 48 l.197 ; LDB 14 l.116 */
+function ouvrirLaRelanceDuCoup(get: Get, set: SetFn, attacker: Combatant, target: Combatant, r: NonNullable<ReturnType<typeof resolveAttack>>, suite: SuiteDeCoup): boolean {
+  const { catalogue: cat } = get();
+  const { res, weapon } = r;
+  const { attackerDetail: ad, defenderDetail: dd } = res;
+  if (!ad || r.victim || !payeurHumain(get(), attacker.id) || (cannotDefend(target, cat) && !!entreeDe('regles', 'cible-sans-defense', cat)?.resultatChoisi)) return false;
+  set({
+    pendingDefense: {
+      attackerId: attacker.id, defenderId: target.id, weapon, location: null, ...jetFige(ad, cat), env: attackEnv(get, attacker, target, weapon).env, defenseEnv: r.defenseEnv,
+      ...(res.dmgProxy ? { dmgProxy: res.dmgProxy } : {}), ...(res.critLocation ? { critLocation: res.critLocation } : {}),
+      ...(weapon.type === 'distance' ? { distanceTiles: distanceDeLAttaque(get(), attacker, target, weapon, cat) } : {}),
+      mode: dd?.mode ?? 'parade', ...(res.parryWeapon?.uid ? { parryWeaponUid: res.parryWeapon.uid } : {}),
+      def: dd ? hydrateAttackTR(dd, cat) : null, result: res, suite: { mode: 'machine', coup: suite },
+    },
+  });
+  return openDefenseCascade(get, set, target);
+}
+
 /** Ouvre la fenêtre de défense réactive quand rien ne la ferme (`verdictDeDefenseReactive` — le pilote de
  *  l'attaquant n'entre PAS dans la condition). Fige le jet d'attaque et suspend le tour de l'attaquant. Retourne true si la fenêtre s'est
  *  ouverte. Chemin d'attaque INSTANTANÉE (IA, attaques gratuites) ; le chemin d'attaque PILOTÉE (modale
@@ -6965,6 +6995,7 @@ export function doAttack(get: Get, set: SetFn, attacker: Combatant, target: Comb
     if (controlsCombatant(get(), attacker)) refuserGeste(get, set, refusDuJetNul(get, attacker, target, arme));
     return undefined;
   }
+  if (ouvrirLaRelanceDuCoup(get, set, attacker, target, r, suite)) return MAIN_RENDUE;
   // r.victim = allié touché par un tir dévié (LDB 14 l.116) ; l'enchaînement non déclaré est le balayage
   // de la machine (`autoCleave`), joué par l'après-coup.
   return applyAttackResult(get, set, attacker, r.victim ?? target, r.weapon, r.res, { suite });
@@ -7171,6 +7202,7 @@ function runCleaveChain(get: Get, set: SetFn, attacker: Combatant, chain: Chaine
     if (maybeOpenDefense(get, set, attacker, next, arme, suite)) return true; // chaîne suspendue : la reprise part de `jetValider('defense')`
     const r = resolveAttack(get, attacker, next, arme, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, coupGratuit(suite));
     if (!r) continue;
+    if (ouvrirLaRelanceDuCoup(get, set, attacker, next, r, suite)) return true;
     // Le maillon suivant est la SUITE de ce coup : son après-coup la joue (`resumeCleaveChain`).
     return applyAttackResult(get, set, attacker, r.victim ?? next, r.weapon, r.res, { suite }) === MAIN_RENDUE;
   }
@@ -7563,6 +7595,7 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   if (!sansOpposition && maybeOpenDefense(get, set, actor, target, arme, suite, op.enCharge)) return MAIN_RENDUE;
   const r = resolveAttack(get, actor, target, arme, undefined, op.enCharge, undefined, undefined, undefined, undefined, undefined, sansOpposition, coupGratuit(suite));
   if (!r) return undefined;
+  if (ouvrirLaRelanceDuCoup(get, set, actor, target, r, suite)) return MAIN_RENDUE;
   return applyAttackResult(get, set, actor, r.victim ?? target, r.weapon, r.res, { suite });
 }
 
@@ -9121,7 +9154,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   }
   const cases = casesDeLaZdE(forme, caster.pos, centre, centre.z, echelleDe(get().scene));
   const apresSaPose = agitApresSaPose(spell);
-  const inZone = apresSaPose ? [] : occupantsVises(get().scene, battle.combatants, caster, spell, forme, cases, pc.choixDeCibles, { now: get().gameTime, sl: res.sl, resistance: res.resistance }, get().catalogue, faitsDuLieu(get));
+  const inZone = apresSaPose ? [] : occupantsVises(get().scene, battle.combatants, caster, spell, forme, cases, pc.choixDeCibles, { now: get().gameTime, sl: res.sl, resistance: res.resistance, centreDeZone: centre }, get().catalogue, faitsDuLieu(get));
   const pose = { centre: { ...centre }, cases };
   set({ pendingCast: { ...pc, zone: { ...pc.zone, center: { ...centre }, placing: false } } });
   if (!apresSaPose && !zonesDuSort(spell).length) bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles: clampZoneTiles(cases, get().scene?.dimensions), sort: spell.id, ...domaineDe(spell) });
@@ -9130,7 +9163,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
 
 /** Les combattants de `pool` que la ZdE `forme` de `spell` vise sur `cases`. LDB 47 l.28 */
 function occupantsVises(
-  scene: Scene | null, pool: readonly Combatant[], caster: Combatant, spell: SortJoue, forme: FormeDeZdE, cases: readonly PartDeZone[], choixDeCibles: string | undefined, ctx: { now?: number; sl: number; resistance?: number }, cat: Catalogue, lieu?: ReturnType<typeof faitsDuLieu>,
+  scene: Scene | null, pool: readonly Combatant[], caster: Combatant, spell: SortJoue, forme: FormeDeZdE, cases: readonly PartDeZone[], choixDeCibles: string | undefined, ctx: { now?: number; sl: number; resistance?: number; centreDeZone: Pt }, cat: Catalogue, lieu?: ReturnType<typeof faitsDuLieu>,
 ): Combatant[] {
   // `excludesCaster` (`SpellTarget` kind:'area', `src/engine/spellRange.ts`) : le lanceur n'est pas
   // compté parmi les combattants touchés par sa propre Zone d'Effet.
@@ -9141,7 +9174,7 @@ function occupantsVises(
   // Le DR confronté par la Condition est celui que SUBIT le candidat (Résistance à la Magie,
   // LDB 85 l.302 / LDB 10 l.1026). C'est ce filtre qui CONSTITUE la zone : chaque candidat est donc sa zone.
   const affected = (c: Combatant): boolean =>
-    affects == null || evalCondition(affects, combatConditionCtx(c, { caster, now: ctx.now, issue: issueDeMarge(spellSLFor(sousLaResistance(ctx, [c], spell, cat).res.sl, c, undefined, cat)), catalogue: cat }, lieu), cat);
+    affects == null || evalCondition(affects, combatConditionCtx(c, { caster, now: ctx.now, centreDeZone: ctx.centreDeZone, issue: issueDeMarge(spellSLFor(sousLaResistance(ctx, [c], spell, cat).res.sl, c, undefined, cat)), catalogue: cat }, lieu), cat);
   return pool.filter((c) => (c.dead ? viseLesMorts(spell) : !isOutOfAction(c, cat)) && !(caster.pos && auDepartDeLaLigne(forme, caster.pos, c)) && casesCouvrent(cases, c, scene, cat) && (!excludesCaster || c.id !== caster.id) && affected(c));
 }
 
@@ -9495,7 +9528,7 @@ export function aiOvercastPlan(
       const centre: Pt | undefined = ancreDeLaZdE(sort) === 'caster' ? caster.pos : pc.zone.autoCenter;
       const forme = formeDeLaZdE(sort, caster, SANS_PALIER, echelleDe(scene), cat);
       if (!centre || !caster.pos || !forme) return 0;
-      const couverts = occupantsVises(scene, pool, caster, sort, forme, casesDeLaZdE(forme, caster.pos, centre, centre.z, echelleDe(scene)), pc.choixDeCibles, { sl: res.sl, resistance: res.resistance }, cat, lieu);
+      const couverts = occupantsVises(scene, pool, caster, sort, forme, casesDeLaZdE(forme, caster.pos, centre, centre.z, echelleDe(scene)), pc.choixDeCibles, { sl: res.sl, resistance: res.resistance, centreDeZone: centre }, cat, lieu);
       return valeurNetteDeZone(caster, sortDansSaZone(sort), couverts.filter((c) => effectivelyHostile(caster, c)), couverts.filter((c) => !effectivelyHostile(caster, c)), ctx);
     }
     return [...(cible && !(extras.length && viseAutrui(sort)) ? [cible] : []), ...extras]
@@ -9916,6 +9949,8 @@ interface PasseDuLancer {
   woundsDealt?: number;
   /** Centre de la zone visée. LDB 50 l.94 */
   centreDeZone?: OpsCtx['centreDeZone'];
+  /** Les cases qu'elle couvre. LDB 47 l.28 */
+  casesDeZone?: OpsCtx['casesDeZone'];
 }
 
 /** Le contexte d'ops d'une passe de Flow de sort : SITE UNIQUE des passes cible, lanceur, Projectile
@@ -9932,7 +9967,7 @@ function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p
     ...(spell.cibleObjet ? { objet: p.objetVise ?? [] } : {}),
     ...(p.location ? { location: p.location, origineDuCoup: 'attaque' } : {}),
     ...(p.woundsDealt !== undefined ? { woundsDealt: p.woundsDealt } : {}),
-    ...(p.centreDeZone ? { centreDeZone: p.centreDeZone } : {}),
+    ...(p.centreDeZone ? { centreDeZone: p.centreDeZone } : {}), ...(p.casesDeZone ? { casesDeZone: p.casesDeZone } : {}),
     ...campAdvantageHooks(get), ...crochetDuSol(get, set),
   };
 }
@@ -9950,8 +9985,8 @@ export function jouerLeSortLance(get: Get, set: SetFn, caster: Combatant, target
   const sourceSpell = sourceDuSort(get(), spell, caster, 0, get().catalogue);
   const affects = filtreHorsPoseDuSort(spell);
   const apresSaPose = agitApresSaPose(spell);
-  const cibleAdmise = !apresSaPose && (!affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, issue: issueDeMarge(sl) }, faitsDuLieu(get))));
   const centreDirect = centreDirectDeLaZone(spell, caster, target);
+  const cibleAdmise = !apresSaPose && (!affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, centreDeZone: centreDirect, issue: issueDeMarge(sl) }, faitsDuLieu(get))));
   const lignes = cibleAdmise
     ? runCastFlow(get, set, target, caster, spellFlowFor(spell.effects, 'target'),
       ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell, objetVise: objetsQueViseLeSort(get(), caster, target, spell, { issue: issueDeMarge(sl), drDIncantation: sl, drDOption: 0 })[0]?.uid }))
@@ -10518,14 +10553,17 @@ export function applyCast(
     ...(extras?.optionsDeSurincantation?.length || extras?.drDOption ? { lancement: get().forgerUnId('lancement') } : {}),
   };
   const battle = get().battle; // null = incantation HORS COMBAT (couture D) : même applyCast, sortie journal
-  if (res.cast && spellIsOffensive(spell, get().catalogue)) for (const cible of ciblesDuLancer) leverParLaTrahison(get, set, caster, cible);
+  if (res.cast && spellIsOffensive(spell, get().catalogue)) for (const cible of ciblesDuLancer) {
+    surprendreParLInvisible(get, caster, cible);
+    leverParLaTrahison(get, set, caster, cible);
+  }
   const reserveServie = reserveDeFocalisation(caster, spell, magieDuLieu(get()), get().catalogue, rituel?.niMods) > 0;
   const composantEngage = reserveServie && caster.focus?.spell === spell.id && !!caster.focus.composant; // LDB 46 l.111-113
   // La réserve est consommée au lancement, avant toute touche ; celle d'un Rituel finit avec lui. LDB 46 l.132 ; VDM 02 l.133 ; CRB 070 l.59
   if (rituel || lancerVideLaReserve(caster, spell, magieDuLieu(get()), get().catalogue)) caster.focus = undefined;
   const affects = extras?.pose ? undefined : filtreHorsPoseDuSort(spell);
   const targets = affects
-    ? ciblesDuLancer.filter((c) => evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, issue: issueDeMarge(spellSLFor(sousLaResistance(res, [c], spell, get().catalogue).res.sl, c, undefined, get().catalogue)) }, faitsDuLieu(get))))
+    ? ciblesDuLancer.filter((c) => evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, centreDeZone: centreDirectDeLaZone(spell, caster, ciblesDuLancer[0]), issue: issueDeMarge(spellSLFor(sousLaResistance(res, [c], spell, get().catalogue).res.sl, c, undefined, get().catalogue)) }, faitsDuLieu(get))))
     : ciblesDuLancer;
   // Durée surincantée DÉCOMPOSÉE (engine/overcast) : `rounds = base × mult + bonus`. Arcane/Miracle :
   // mult = 1+pas, bonus = 0 (×initial, joue aussi sur une durée d'horloge). Bénédiction : mult = 1,
@@ -10775,7 +10813,7 @@ export function applyCast(
 
   // Un Rituel joue le sien quand il finit (`poursuivreLeRituel`). LDB 43 l.91 ; EDOC 13 l.519 ; VDM 02 l.391
   if (!res.cast && !res.dispelled && !rituel) {
-    const passe: PasseDuLancer = { sl: res.sl, maladresse: res.isFumble, critique, drDOption, duree: dureeDuLancer(get, caster, spell, res.sl), centreDeZone: extras?.pose?.centre, ...(sourceSpell ? { sourceSpell } : {}) };
+    const passe: PasseDuLancer = { sl: res.sl, maladresse: res.isFumble, critique, drDOption, duree: dureeDuLancer(get, caster, spell, res.sl), centreDeZone: extras?.pose?.centre, casesDeZone: extras?.pose?.cases, ...(sourceSpell ? { sourceSpell } : {}) };
     if (spellOps(spell.echec, 'target').length) for (const t of targets) logLines.push(...runCastFlow(get, set, t, caster, spellFlowFor(spell.echec, 'target'), ctxDuLancer(get, set, caster, spell, passe)));
     if (spellOps(spell.echec, 'caster').length) logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.echec, 'caster'), { ...ctxDuLancer(get, set, caster, spell, passe), ...(targets[0] ? { victime: targets[0] } : {}) }));
   }
@@ -10806,7 +10844,7 @@ export function applyCast(
       const atteintes = () => targets.filter((t) => atteinteDuSort(get, caster, spell, t, { mres: res, zoneTalentMod: zoneMod(t), resiste: extras?.opposedOutcome?.[t.id]?.resisted }).atteint);
       logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), { ...ctxDuLancer(get, set, caster, spell, {
         sl: slFor(caster), duree: dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds),
-        overcastDurationSteps, drDOption, chosenTableRolls, sourceSpell, critique, formeChoisie: extras?.formeChoisie, centreDeZone: extras?.pose?.centre,
+        overcastDurationSteps, drDOption, chosenTableRolls, sourceSpell, critique, formeChoisie: extras?.formeChoisie, centreDeZone: extras?.pose?.centre, casesDeZone: extras?.pose?.cases,
       }), ...(targets[0] ? { victime: targets[0] } : {}), ciblesDesignables: ciblesDesignables(get, caster, spell, extras?.overcastRangeSteps ?? 0, atteintes) }));
     }
   }
@@ -10878,7 +10916,7 @@ function occupants(get: Get, cases: readonly PartDeZone[], sauf: readonly Combat
 const voisinsDeLaZone = (get: Get, caster: Combatant, spell: SortJoue, centre: Pt | undefined, frappees: readonly Combatant[], paliers: number): Combatant[] => {
   const { catalogue, gameTime: now } = get(), parmi = spell.voisins?.parmi;
   return occupants(get, poseDirecte(get, caster, spell, centre, paliers)?.cases ?? [], frappees)
-    .filter((c) => !parmi || evalCondition(parmi, combatConditionCtx(c, { caster, now, catalogue }), catalogue));
+    .filter((c) => !parmi || evalCondition(parmi, combatConditionCtx(c, { caster, now, catalogue, centreDeZone: centre }, faitsDuLieu(get)), catalogue));
 };
 
 /** Un Sort qui n'agit qu'après sa pose : sur ce que ses zones couvrent (`toucheApresSaPose`), ou à son impact différé.
@@ -11050,7 +11088,7 @@ function placeZoneFromOp(get: Get, set: SetFn, caster: Combatant, pose: PoseDeZo
     ? wallTiles(caster.pos, centre, porteeEnCases(resolveZoneMeters(garanti(pz.lengthMeters, 'lengthMeters', 'longueur du mur'), pz.lengthPerSL, caster, drs, get().catalogue), echelle), centre.z, echelle)
     : discTiles(centre, porteeEnCases(Math.max(0, valeurSansTirage(pz.radiusMeters ?? 2, caster, get().catalogue)), echelle), centre.z, echelle));
   const tiles = clampZoneTiles(casesDeLaZone, get().scene?.dimensions);
-  const zone = zoneDeLOp(get, caster, pz, label, tiles, duration, drs, source, domaineLance, location);
+  const zone = zoneDeLOp(get, caster, pz, label, tiles, centre, duration, drs, source, domaineLance, location);
   if (pz.expulse) expulserDeLaZone(get, set, zone, centre);
   battle.zones = [...(battle.zones ?? []), zone];
   logLines.push(entreeDeZone(zone, 'posee', get().gameTime));
@@ -11082,8 +11120,8 @@ function expulserDeLaZone(get: Get, set: SetFn, zone: BattleZone, centre: Pt): v
   }
 }
 
-/** La zone de l'op `pz` sur les cases `tiles`, posée par `caster` pour `duration`. */
-function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone' }>, label: SansMarqueNonAffichable, tiles: Pt[], duration: Duration, drs: DrsDuCtx, source?: EffectSource, domaineLance?: string, location?: HitLocation): BattleZone {
+/** La zone de l'op `pz` sur les cases `tiles`, autour de `centre`, posée par `caster` pour `duration`. */
+function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone' }>, label: SansMarqueNonAffichable, tiles: Pt[], centre: Pt, duration: Duration, drs: DrsDuCtx, source?: EffectSource, domaineLance?: string, location?: HitLocation): BattleZone {
   const sort = source?.kind === 'sort' ? resolveSpell(source.id, get().catalogue) : undefined;
   const domaine = domaineLance ?? (sort && domaineDuLancement(caster, sort, get().catalogue));
   return {
@@ -11101,6 +11139,7 @@ function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone'
     ...(pz.qui ? { qui: pz.qui } : {}),
     ...(pz.noCorruption ? { noCorruption: true } : {}),
     ...(pz.passive ? { passive: pz.passive } : {}),
+    ...(!pz.lumiere ? {} : { lumiere: pz.lumiere === 'tenebres' ? pz.lumiere : { centre: { ...centre }, radiusM: valeurSansTirage(pz.lumiere.radiusMeters, caster, get().catalogue), ...(pz.lumiere.tone ? { tone: pz.lumiere.tone.id } : {}) } }),
     ...(source ? { source } : {}),
     ...(domaine ? { domainId: { id: domaine } } : {}),
     ...(pz.rendu ? { rendu: pz.rendu } : {}),
@@ -11129,7 +11168,7 @@ function designerLesGroupes(get: Get, set: SetFn, caster: Combatant, lancer: Lan
   const { pos } = caster;
   const centres = aPorteeDuLanceur(get, caster, spell, paliers.range).flatMap((c) => (c.pos ? [{ id: c.id, pos: c.pos }] : []));
   const couverts = Object.fromEntries(centres.map((c) => [c.id,
-    occupantsVises(scene, battle.combatants, caster, spell, forme, casesDeLaZdE(forme, pos, c.pos, c.pos.z, echelleDe(scene)), undefined, { now: get().gameTime, sl: res.sl, resistance: res.resistance }, cat).map((v) => v.id)]));
+    occupantsVises(scene, battle.combatants, caster, spell, forme, casesDeLaZdE(forme, pos, c.pos, c.pos.z, echelleDe(scene)), undefined, { now: get().gameTime, sl: res.sl, resistance: res.resistance, centreDeZone: c.pos }, cat, faitsDuLieu(get)).map((v) => v.id)]));
   const opsCtx = ctxDuLancer(get, set, caster, spell, { sl: res.sl, drDOption: lancer.drDOption, duree: lancer.duree, sourceSpell: lancer.sourceSpell });
   jouerLaRepartition({ get, set, target: caster, caster, label: spell.label, opsCtx },
     { noeud: structuredClone(noeud), rang: 1, total: nombreDeDesignations(noeud, opsCtx, caster, cat), ids: centres.map((c) => c.id), groupes: { lancer: structuredClone(lancer), couverts } }, EMPTY_FLOW); // #2097
@@ -11154,7 +11193,7 @@ function poserLesVortex(get: Get, set: SetFn, caster: Combatant, lancer: LancerD
     logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansPlace' }));
     return;
   }
-  const zone = zoneDeLOp(get, caster, pz, spell.label, [], dureeDeLaZone(spell, lancer.duree), { drDIncantation: res.sl, drDOption: lancer.drDOption }, sourceDuLancer(caster.id, spell, res.sl), spell.domainId?.id);
+  const zone = zoneDeLOp(get, caster, pz, spell.label, [], caster.pos, dureeDeLaZone(spell, lancer.duree), { drDIncantation: res.sl, drDOption: lancer.drDOption }, sourceDuLancer(caster.id, spell, res.sl), spell.domainId?.id);
   logLines.push(...invoquerLesVortex(get, set, caster, zone, {
     centre: { ...caster.pos }, rayon: forme.rayon, deplaceAu: battle.round, mouvement: pz.vortex,
     lancer: structuredClone(pz.vortex.duree ? { ...lancer, duree: dureeDuLancer(get, caster, { ...spell, duration: pz.vortex.duree }, res.sl) } : lancer), // #2097
@@ -13604,7 +13643,7 @@ export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, from
   const bandes = new Map<string, typeof dues>();
   for (const d of dues) {
     // SURFACE (#1262), pas affordance locale : le craintif d'un AUTRE siège a SA rangée dans la bande.
-    if (!surfaceOf(get, d.c.id)) continue; // sa résolution reste inline (ci-dessous)
+    if (!surfaceDuJet(get, d.c.id)) continue; // sa résolution reste inline (ci-dessous)
     const cle = `${d.sourceIds.join('+')}-${d.indice ?? ''}`;
     bandes.set(cle, [...(bandes.get(cle) ?? []), d]);
   }
@@ -13619,7 +13658,7 @@ export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, from
     ));
   }
   for (const d of dues) {
-    if (surfaceOf(get, d.c.id)) continue; // sa rangée est dans la bande
+    if (surfaceDuJet(get, d.c.id)) continue; // sa rangée est dans la bande
     const ft = testFor(d);
     runCombatFlow({ get, set, target: d.c, caster: d.c, label: ft.label, opsCtx }, testFlow<Effect>(ft, branches.onSuccess, branches.onFail));
   }

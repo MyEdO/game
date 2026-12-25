@@ -37,7 +37,7 @@ import { visibilityOf } from './visibility';
 import { RAYON_DE_L_OEIL_M } from './monde/relief';
 import { coquesDeLaScene, estPoseParSesPonts, type CoqueDeLaScene } from './planDeNavire';
 import { garanti } from '../lib/garanti';
-import { computeStateVisible, duCampDuGroupe, yeuxDuGroupe, type VisionInput } from './visionState';
+import { computeStateVisible, duCampDuGroupe, yeuxDe, yeuxDuGroupe, type VisionInput } from './visionState';
 import { sourceDeLaGraine } from './rollSeam';
 
 /** La tranche d'état que lisent les lecteurs : les entrées de la vue du groupe et la mémoire de carte. */
@@ -93,7 +93,7 @@ export function corpsEnVue(etat: EntreesDeLaConnaissance, c: Combatant, ancre?: 
 function apercuDuGroupe(etat: EntreesDeLaConnaissance, c: Combatant, comme: Parameters<typeof apercoit>[3]): boolean {
   const cat = etat.catalogue ?? catalogueDuProcessus();
   if (!etat.battle) return true;
-  const yeux = yeuxDuGroupe(etat, cat);
+  const yeux = yeuxDuGroupe(etat, cat).flatMap((x) => yeuxDe(etat, x, cat));
   return (yeux.length ? yeux : etat.battle.combatants.filter((x) => duCampDuGroupe(etat, x))).some((x) => apercoit(x, c, cat, comme));
 }
 

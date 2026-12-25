@@ -74,6 +74,7 @@ import {
   entreeDOppositionFigee,
   participantsDuJet,
   surfaceDesEtapes,
+  surfaceDeLEtapeA,
   surfaceOf,
 } from './rollSeam';
 import { rangeesDuRound, rangeesDuRoundCourant, roundsOuverts } from './progresEtendu';
@@ -2066,7 +2067,7 @@ function tirageSansSiege(get: Get, st: CascadeStep | undefined): boolean {
   const interaction = stepInteraction(st);
   if (interaction !== 'table' && interaction !== 'de' && interaction !== 'jet') return false;
   if (interaction === 'jet' && (st.result || st.target == null)) return false;
-  return !surfaceOf(get, porteurDe(st));
+  return !surfaceDeLEtapeA(get, st, porteurDe(st));
 }
 
 /** Le CHOIX que l'étape `st` prend d'office : son défaut authoré, quand personne ne tient son porteur, hors cadence
@@ -2305,7 +2306,7 @@ export function advanceCascade(get: Get, set: Set): PendingCascade | null {
 export function franchirLeTirageDOuverture(get: Get, set: Set): void {
   const p = get().pendingCascade;
   const cur = p?.participants[p.cursor];
-  if (!cur || !(cur.result || cur.de?.result) || surfaceOf(get, porteurDe(cur))) return;
+  if (!cur || !(cur.result || cur.de?.result) || surfaceDeLEtapeA(get, cur, porteurDe(cur))) return;
   franchirLEtape(get, set);
 }
 
@@ -2362,7 +2363,7 @@ function avanceUnPas(get: Get, set: Set, suiteDeLHote: (() => void) | undefined)
   // (`surfaceOf(porteurDe)`), jamais d'un champ d'étape : rien n'entre dans la sauvegarde.
   // Un DÉ NU (#1508) posé d'office se lit à la MÊME condition, mais pas à la même interaction : une
   // fois tiré il n'est plus `'de'` (son `result` est là), donc c'est le PORTEUR DE DÉ qui le dit.
-  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && !surfaceOf(get, porteurDe(cur));
+  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && !surfaceDeLEtapeA(get, cur, porteurDe(cur));
   if (cur) {
     // Une séquence que le pilote immédiat a parquée garde la surface de rangées DÉCLARÉE à son lancement.
     const r = commitStep(get, set, steps, p.cursor, { seq, purpose: p.purpose, liveMerge: true, unwitnessed: dOffice, rowSurface: p.piloteImmediat?.rowSurface, suiteDeLHote }); // liveMerge : préserve les appends d'une conséquence foldée
@@ -2454,7 +2455,7 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
     const interaction = stepInteraction(st);
     if (interaction === 'jet' || interaction === 'table' || interaction === 'de') {
       const porteur = porteurDe(st);
-      if (surfaceOf(get, porteur) && !resoutLaRangeeIci(get(), porteur)) {
+      if (surfaceDeLEtapeA(get, st, porteur) && !resoutLaRangeeIci(get(), porteur)) {
         set({ pendingCascade: curseurPose(get, { ...fondu, participants: steps, seq }, i) });
         return null;
       }
@@ -2600,7 +2601,7 @@ export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
   const p = porteurDe(st);
   const tirage = (tire: boolean) => !tire && surfaceOf(get, p) && (canFixDie(get(), p) || !influencesLocally(get(), p));
   switch (stepInteraction(st)) {
-    case 'jet': return !st.result && surfaceOf(get, p);
+    case 'jet': return !st.result && surfaceDeLEtapeA(get, st, p);
     case 'batch': return st.participants!.some((r) => r.interactive !== false && !r.result);
     case 'table': return tirage(!!st.table!.result);
     case 'de': return tirage(!!st.de!.result);

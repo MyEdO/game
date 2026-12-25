@@ -89,7 +89,7 @@ import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { viseLeTest } from '../engine/talentsPossedes';
 import { lieuDuGroupe } from './worldMap';
-import { pushDie, surfaceOf } from './rollSeam';
+import { pushDie, surfaceDuJet, surfaceOf } from './rollSeam';
 import { ouiOuNon } from './noeudDeChoix';
 import { rollSansPilote } from './testSansFenetre';
 import { battleRng } from './battleRng';
@@ -436,7 +436,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
     const candidats = combatantsWithinRadius(get().scene, center.pos, radius, battle.combatants,
       (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat)
         && (inner === undefined || dist(c) > inner)
-        && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, catalogue: cat }, faitsDuLieu(get)), cat)),
+        && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, centreDeZone: center.pos, catalogue: cat }, faitsDuLieu(get)), cat)),
       (_ctr, c) => dist(c));
     if (!on.auHasard || candidats.length < 2) return { cibles: candidats };
     return {
@@ -896,7 +896,7 @@ export function exercerSurLaCible(
     // pilotage / cadence auto → résolu INLINE (lignes RENDUES → sinkées dans le journal comme les dégâts).
     // Prédicat MIROIR de celui du collecteur : le décaler d'un côté PERD le Test (ni différé ni collecté)
     // ou le DOUBLE (inline + étape).
-    if (deferInteractiveTest) return surfaceOf(get, t.id) ? designee : [...designee, ...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, set)];
+    if (deferInteractiveTest) return surfaceDuJet(get, t.id) ? designee : [...designee, ...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, set)];
     // Le gain et l'entretien des États confient leur suite à la cascade pendant le Test.
     // Les effets opt-in passent par le même Flow de choix.
     if (set) {

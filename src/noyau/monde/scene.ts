@@ -871,6 +871,18 @@ export function doorIsOpen(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   return f !== undefined ? f : !seg.closed;
 }
 
+/** Clé de flag d'état d'un feu du décor (`scene.flags`) : `true` = allumé, `false` = éteint, absent = allumé. */
+const feuKey = (id: string): string => `__feu_${id}`;
+
+/** Le feu du décor `id` brûle-t-il ? */
+export const leFeuBrule = (scene: Pick<Scene, 'flags'>, id: string): boolean => scene.flags?.[feuKey(id)] !== false;
+
+/** Allume ou éteint les feux du décor `ids` : une NOUVELLE Scène, la même sans rien à changer. PUR. */
+export function poserLesFeux<S extends Pick<Scene, 'flags'>>(scene: S, ids: readonly string[], allume: boolean): S {
+  const neufs = ids.filter((id) => leFeuBrule(scene, id) !== allume);
+  return neufs.length ? { ...scene, flags: { ...scene.flags, ...Object.fromEntries(neufs.map((id) => [feuKey(id), allume])) } } : scene;
+}
+
 /** Clé de flag de RÉVÉLATION d'une porte secrète (`scene.flags`) — présent & `true` = révélée.
  *  Absent = masquée (défaut authored de `WallSeg.secret`). `EDO 08 l.404`. */
 export function secretKey(x: number, y: number, side: WallSide, z = 0): string {

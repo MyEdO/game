@@ -107,6 +107,17 @@ describe('en scène', () => {
     expect(octrois(maitre.id)).toEqual(DE_LA_BETE);
   });
 
+  it('la bête placée reçoit ce que le lieu tient, et le rend', () => {
+    const maitre = heros('Maître', 1);
+    const effet = { label: 'sort', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'tantQue', si: { kind: 'eclairage', who: 'target', est: ['noir'] }, passive: [{ op: 'grantTrait', trait: { id: 'peur', value: 2 } }] }] };
+    banc.setState({ scene: testScene(), lightLevel: 0 });
+    poser(maitre, familier(maitre.id, { corps: { activeEffects: [effet] } } as never));
+    const peur = () => lu('pos-a').traits?.some((t) => t.id === 'peur' && t.value === 2) ?? false;
+    expect(peur()).toBe(true);
+    banc.setState({ lightLevel: 1 });
+    expect(peur()).toBe(false);
+  });
+
   it('le maître en réserve la reçoit aussi', () => {
     const maitre = heros('Maître', 1);
     banc.setState({
