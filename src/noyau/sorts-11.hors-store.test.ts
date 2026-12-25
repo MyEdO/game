@@ -25,7 +25,7 @@ import { fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { removeActiveEffects, refusDeDetermination, stacks, toursImposes } from '../engine/conditions';
+import { projeterLesEtats, removeActiveEffects, refusDeDetermination, stacks, toursImposes } from '../engine/conditions';
 import { EMPTY_FLOW, evalCondition, type Condition, type Flow } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
@@ -125,7 +125,7 @@ function tester(b: Banc, skill: string, de: number, auChoix = false): number {
   imposerLesD100(de);
   b.getState().jetLancer('test');
   const sl = b.getState().pendingTest!.sl!;
-  b.getState().fenetreValider('test');
+  b.getState().jetValider('test');
   return sl;
 }
 afterEach(() => { vi.restoreAllMocks(); });
@@ -216,7 +216,7 @@ describe('Guide de Frenchy (HCVM)', () => {
       const b = ouvrir('4e', [mage(), ennemi(), loin()]);
       lancer(b, 'algues-cruelles', { sur: ['e'], dr: 3 });
       expect([etats(b, 'e', 'empetre'), etouffe(b, 'e')]).toEqual([[3], false]);
-      if (libre) lu(b, 'e').conditions = [];
+      if (libre) projeterLesEtats(lu(b, 'e'), []);
       finDuRound(b, 95);
       expect(etouffe(b, 'e')).toBe(noye);
     }
@@ -326,7 +326,7 @@ describe('Myrmidia (AA 06)', () => {
   it('Fureur Vengeresse : charge l’adversaire, et relance chaque Test de Corps à corps', () => {
     const b = ouvrir('4e', [mage(), ennemi()]);
     lancer(b, 'fureur-vengeresse');
-    expect([toursImposes(lu(b, 'mage'), cat(b)).map((t) => t.op.geste), !!freeRerollOf(lu(b, 'mage'), 'corps-a-corps'), !!freeRerollOf(lu(b, 'mage'), 'esquive')]).toEqual([['attaquer'], true, false]);
+    expect([toursImposes(lu(b, 'mage'), cat(b)).map((t) => t.op.geste), !!freeRerollOf(lu(b, 'mage'), 'corps-a-corps', false), !!freeRerollOf(lu(b, 'mage'), 'esquive', false)]).toEqual([['attaquer'], true, false]);
   });
 });
 
@@ -375,7 +375,7 @@ describe('La Gueule (ADE2 02)', () => {
       const b = ouvrir('4e', [mage(), ennemi(), loin()]);
       lancer(b, 'la-gueule', { sur: ['e'], test: 95 });
       expect([blessuresPerdues(b, 'e'), etats(b, 'e', 'empetre')]).toEqual([7, [3]]);
-      if (libre) lu(b, 'e').conditions = [];
+      if (libre) projeterLesEtats(lu(b, 'e'), []);
       echoir(b, 'e', 'la-gueule', 50);
       expect(lu(b, 'e').criticalWounds ?? 0).toBe(critiques);
     }
