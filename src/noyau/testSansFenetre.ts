@@ -2,7 +2,7 @@ import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { TestDesigne } from '../engine/skills';
 import type { EntreeDuJournal, IssueSansFenetre } from '../engine/journal';
-import type { RNG } from '../engine/dice';
+import { rollDice, type DiceSpec, type RNG } from '../engine/dice';
 import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
 import { resolveOpposed, rollTest, type CeQueTeste, type JetDeTest, type OpposedResult, type TestResult } from '../engine/tests';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -55,3 +55,6 @@ export function reagirSansFenetre(
 /** Le jet d'un Test sans porteur, l'entrave ou l'objet qui veille : personne n'en joue l'issue. */
 export const jetSansPorteur = (get: Get, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG): TestResult =>
   rollTest({ porteur: null, teste }, value, difficulty, rng, 0, undefined, catalogueDu(get()));
+
+/** Le tirage d'un dé du monde que nul ne regarde tomber : le compte d'une jauge à la clôture du tour. */
+export const deSansFenetre = (de: DiceSpec, rng: RNG): number => rollDice(de, rng);

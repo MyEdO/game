@@ -37,6 +37,7 @@ import { spawnEnemy } from './monde/spawn';
 import { jouerLesOpsDuTour } from './opsDuTour';
 import {
   auxMainsDeLIA,
+  chefRendu,
   demanderLaRancon,
   direLeSort,
   enrolerLeCaptif,
@@ -51,6 +52,7 @@ import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
 import { jetSansPorteur } from './testSansFenetre';
 import { evadeursPossibles } from './verdictsDInterlude';
+import { juger } from './viesDesChefs';
 import { placeById } from './worldMap';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
@@ -230,7 +232,11 @@ export function creerActionsDesCaptifs(get: Get, set: SetFn) {
       switch (sort) {
         case 'rancon': return demanderLaRancon(get, set, c);
         case 'enrolement': return tenterDEnroler(get, set, compagnie, c);
-        case 'liberation': return rendreLaLiberte(get, set, c, 'relaches');
+        case 'liberation': {
+          rendreLaLiberte(get, set, c, 'relaches');
+          const ref = chefRendu(get(), c);
+          return ref && juger(get, set, ref, compagnie, 'relache');
+        }
         case 'justice': return livrerALaJustice(get, set, compagnie, c);
       }
     }),

@@ -11647,6 +11647,65 @@
     ]
   },
   {
+    "id": "loyaute-des-chefs",
+    "type": "regles",
+    "label": "La loyauté des chefs",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-pays-des-mercenaires",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "46376d88265875b9"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 41,
+      "note": "AA 04 l.32"
+    },
+    "maison": "Au tour de campagne, le chef d’un poste, et celui d’une compagnie que le jeu mène, ont un caractère (devoir, ambition, intérêt ou orgueil, à chances égales), une Loyauté envers qui ils servent et une Estime pour chaque compagnie de la partie. À la Loyauté rompue, le chef part avec la moitié de ses hommes, un dixième de plus ou de moins par DR de son Test de Commandement, sans la milice : vers la faction ennemie ou rivale la plus proche, à qui il livre le lieu si plus de la moitié de la garnison le suit ; sinon vers une faction neutre ; sinon il déserte (AA 02 l.103). Une compagnie de la partie débauche un chef ébranlé contre un mois de solde de ses hommes. Un ami donne le quart des siens, si son poste garde ensuite la moitié de son complet, et son Estime revient à sa base. Un poste vacant depuis une semaine va d’abord au chef ambitieux d’un poste moindre ; un héros qui le prend s’en fait un rival. Relevé, un chef à la Loyauté entamée part avec ses hommes. Un chef qui change de maître repart de la base.",
+    "tests": [
+      {
+        "id": "suivre",
+        "label": "Entraîner ses hommes",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 83,
+          "note": "ADE II 08 l.56"
+        },
+        "maison": "Le livre retient une troupe impayée d’un Test de Commandement Intermédiaire : le même dit combien suivent un chef qui part.",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "parler",
+        "label": "Parler à un chef",
+        "source": {
+          "book": "livre-de-base",
+          "page": 119,
+          "note": "LDB 09 l.87"
+        },
+        "maison": "Un essai par semaine. Intermédiaire (+0), un Test que le MJ ne modifie pas (LDB 12 l.9). Réussi, le chef s’en souvient en bien, raté, en mal.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
     "id": "boyau",
     "type": "regles",
     "label": "Boyau",

@@ -3,10 +3,21 @@
  * groupe, aux zones que le gabarit `commerce` du kit dessine, à la page de leurs services. Ce que le joueur y prépare est tenu par
  * sa page (`TenueAuCommerce`) et jugé par le noyau (`lieuTenuEnVue`). Lecteur PUR.
  */
-import { catalogueDu, formatDice, formatMoney, humanizeRefus, lieuTenuEnVue, type Catalogue, type IconId, type Jeu } from '../noyau/index';
+import {
+  catalogueDu,
+  formatDice,
+  formatMoney,
+  humanizeRefus,
+  libelleDeDifficulte,
+  coeurDeLaPartie,
+  lieuTenuEnVue,
+  type Catalogue,
+  type IconId,
+  type Jeu,
+} from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { enTete, listeEt, pluriel, t } from '../i18n';
-import { avecIcone, curseur, page, PREPARER, type TenueAuCommerce } from './commerce';
+import { avecIcone, curseur, page, PREPARER, voiesDuNoyau, type TenueAuCommerce, type Voie } from './commerce';
 import type { ZonesDeLEcran } from './ecran';
 import { bouton, boutonDuNoyau, choix, entite, jauge, ligne, puce, type Bouton, type Element, type Entite } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -58,7 +69,7 @@ export const quitterLeLieu = (libelle: string): Bouton => bouton(NOM_DE_VERBE.fe
 
 export function zonesDuLieuTenu(etat: Partie, tenue: TenueAuCommerce): Partial<ZonesDeLEcran> | null {
   const { choisi, voie, hommes: combien } = tenue;
-  const lieu = lieuTenuEnVue(etat, { troupe: choisi, hommes: combien, travail: voie, poste: choisi?.startsWith('chef/') ? choisi.slice('chef/'.length) : undefined });
+  const lieu = lieuTenuEnVue(etat, { troupe: choisi, hommes: combien, travail: voie, chef: choisi?.startsWith('chef/') ? choisi.slice('chef/'.length) : undefined });
   if (!lieu) return null;
   const cat = catalogueDu(etat);
   /** Le geste `g` en bouton, ce qui le ferme dit au nom du groupe. */
@@ -66,7 +77,7 @@ export function zonesDuLieuTenu(etat: Partie, tenue: TenueAuCommerce): Partial<Z
     ({ ...boutonDuNoyau(id, { ...g, libelle }, cat), refus: g.refus && (g.refus.motif === 'lieuNonCommande' ? t('ecran.lieuTenu.nonCommande') : refus ?? humanizeRefus(g.refus, cat)) });
   const contenu: Partial<Record<keyof typeof SERVICES, Service>> = {
     hommes: lesHommes(lieu, geste), ...(lieu.travaux ? { travaux: lesTravaux(lieu, lieu.travaux, geste) } : {}),
-    ...(lieu.commandement ? { chefs: lesChefs(lieu, lieu.commandement, geste) } : {}), habitants: lesHabitants(lieu, geste),
+    ...(lieu.commandement ? { chefs: lesChefs(lieu, lieu.commandement, geste, cat) } : {}), habitants: lesHabitants(lieu, geste),
   };
   const { commandes } = lieu;
   const pied = commandes.length ? t('ecran.lieuTenu.commande', { postes: listeEt(commandes.map((p) => t(`tour.poste.${p}`))), lieu: lieu.nom })
@@ -141,15 +152,59 @@ function lesTravaux(lieu: Lieu, x: NonNullable<Lieu['travaux']>, geste: Geste): 
   };
 }
 
-/** Les chefs des postes, et le héros qui en prend ou en quitte un. */
-function lesChefs(lieu: Lieu, c: NonNullable<Lieu['commandement']>, geste: Geste): Service {
-  const etat = ({ nom, mort, jours }: typeof c.vu['chef']) => nom ?? t(`ecran.lieuTenu.${mort ? 'mort' : 'parti'}${jours ? '' : '.0'}`, { n: jours, s: pluriel(jours) });
-  return { elements: enScene(lieu), page: page(lieu.nom, t('ecran.lieuTenu.leCommandement'), t('ecran.lieuTenu.unChef'), [
-    ...c.postes.map(({ poste, chef }) => entite(`chef/${poste}`, t(`ecran.lieuTenu.poste.${poste}`), [ligne('sous', etat(chef)), puce('prix', '', t(chef.nom === null ? 'ecran.lieuTenu.vacant' : 'ecran.lieuTenu.enPoste'))])),
-    puce('effet', t('ecran.lieuTenu.chefCommande', { duPoste: t(`ecran.lieuTenu.duPoste.${c.vu.poste}`) }), compte('hommes', c.vu.hommes)),
-    ...(c.prendre ? [geste('prendre', t('ecran.lieuTenu.prendre', { nom: c.prendre.nom }), c.prendre)] : []),
-    ...(c.quitter ? [geste('quitter', t('ecran.lieuTenu.quitterUnPoste'), c.quitter)] : []),
-  ], t('ecran.lieuTenu.noteDesChefs')) };
+type Commandement = NonNullable<Lieu['commandement']>;
+type Chef = Commandement['vu'];
+type Vie = NonNullable<Chef['vie']>;
+
+/** Ce que commande le chef `c` : son poste, ou sa compagnie. */
+const commandementDe = ({ poste, compagnie }: Chef): string => (poste ? t(`ecran.lieuTenu.poste.${poste}`) : compagnie!);
+/** Le chef `c` dans la scène : pourquoi il sert, sa loyauté, son estime du groupe, et ce que ses dernières semaines lui ont fait. */
+const portrait = (c: Chef, { caractere, loyaute, estime, souvenirs }: Vie): Entite[] => [
+  avecIcone(entite('chef', c.chef.nom!, [
+    ligne('sous', [commandementDe(c), ...(caractere ? [t(`ecran.lieuTenu.sert.${caractere}`)] : [])].join(t('ecran.separateur'))),
+    jauge('loyaute', t('ecran.lieuTenu.loyaute', { palier: loyaute.palier.label.toLocaleLowerCase('fr') }), [loyaute.score, 100]), jauge('estime', t('ecran.lieuTenu.estime'), [estime.score, 100]),
+  ]), SERVICES.chefs),
+  ...(souvenirs.length ? [avecIcone(entite('memoire', t('ecran.lieuTenu.dernieresSemaines'), souvenirs.map((x, i) => puce(`souvenir/${i}`, x.nom, avecSigne(x.effet)))), 'journal/dialogue')] : []),
+];
+
+/** Ce que le groupe fait du chef de vie `v`. */
+function gestesEnvers({ caractere, parler, present, appel, debaucher, promouvoir, relever }: Vie, cat: Catalogue): Voie[] {
+  const partiront = relever?.partiraient ?? 0;
+  return [
+    {
+      id: 'parler', nom: t('ecran.lieuTenu.parler'), dessin: 'journal/dialogue', geste: parler, prix: parler.chance === null ? '' : t('ecran.lieuTenu.chance', { n: parler.chance }),
+      exige: parler.test === null || parler.difficulte === null ? '' : t('ecran.lieuTenu.parlerExige', { test: parler.test, difficulte: libelleDeDifficulte(parler.difficulte, coeurDeLaPartie(cat)) }), aide: t('ecran.lieuTenu.parlerAide'),
+    },
+    { id: 'present', nom: t('ecran.lieuTenu.present'), dessin: 'ressource/bourse', geste: present, exige: t(caractere === 'interet' ? 'ecran.lieuTenu.presentDouble' : 'ecran.lieuTenu.presentExige'), prix: formatMoney(present.prix), aide: t('ecran.lieuTenu.presentAide') },
+    ...(appel ? [{
+      id: 'appel', nom: t('ecran.lieuTenu.appel'), dessin: 'action/commander' as const, geste: appel, condition: t(appel.refus ? 'ecran.lieuTenu.appelExige' : 'ecran.lieuTenu.appelRejoint'),
+      exige: t('ecran.lieuTenu.appelAide'), prix: appel.refus ? '' : compte('hommes', appel.hommes),
+    }] : []),
+    ...(debaucher ? [{ id: 'debaucher', nom: t('ecran.lieuTenu.debaucher'), dessin: 'journal/reddition' as const, geste: debaucher, exige: t('ecran.lieuTenu.debaucherExige'), prix: formatMoney(debaucher.prix), aide: t('ecran.lieuTenu.debaucherAide') }] : []),
+    ...(promouvoir ? [{
+      id: 'promouvoir', nom: t('ecran.lieuTenu.promouvoir'), dessin: 'objet/couronne' as const, geste: promouvoir, condition: t('ecran.lieuTenu.promouvoirExige'), exige: t('ecran.lieuTenu.promouvoirAide'),
+      prix: promouvoir.vers ? t(`ecran.lieuTenu.poste.${promouvoir.vers}`) : '',
+    }] : []),
+    ...(relever ? [{
+      id: 'relever', nom: t('ecran.lieuTenu.relever'), dessin: 'interface/verrou' as const, geste: relever, grave: true as const, exige: t(partiront ? 'ecran.lieuTenu.releverAffront' : 'ecran.lieuTenu.releverAuRang'),
+      prix: partiront ? t(partiront > 1 ? 'ecran.lieuTenu.partiraient' : 'ecran.lieuTenu.partirait', { n: nombre(partiront) }) : '', aide: t('ecran.lieuTenu.releverAide'),
+    }] : []),
+  ];
+}
+
+/** Les chefs du lieu : celui que l'on regarde et ce que le groupe en fait, ou le poste vacant ou tenu par un des siens, qui se prend et se quitte. */
+function lesChefs(lieu: Lieu, { chefs, vu, prendre, quitter }: Commandement, geste: Geste, cat: Catalogue): Service {
+  const nom = ({ nom: n, mort, jours }: Chef['chef']) => n ?? t(`ecran.lieuTenu.${mort ? 'mort' : 'parti'}${jours ? '' : '.0'}`, { n: jours, s: pluriel(jours) });
+  const { vie, poste } = vu;
+  const note = !vie ? 'noteDesChefs' : vie.debaucher?.refus === null ? 'noteDebaucher' : vie.appel?.refus === null ? 'noteAppel' : 'noteLoyaute';
+  return { elements: vie ? portrait(vu, vie) : enScene(lieu), page: page(lieu.nom, t('ecran.lieuTenu.leCommandement'), t(chefs.some((c) => c.compagnie) ? 'ecran.lieuTenu.chefsPresents' : 'ecran.lieuTenu.unChef'), [
+    ...chefs.map((c) => entite(`chef/${c.id}`, commandementDe(c), [ligne('sous', nom(c.chef)), puce('prix', '', c.vie ? c.vie.loyaute.palier.label : t(c.chef.nom === null ? 'ecran.lieuTenu.vacant' : 'ecran.lieuTenu.enPoste'))])),
+    ...(vie ? [voiesDuNoyau(t('ecran.lieuTenu.ceChef'), gestesEnvers(vie, cat), cat)] : [
+      ...(poste ? [puce('effet', t('ecran.lieuTenu.chefCommande', { duPoste: t(`ecran.lieuTenu.duPoste.${poste}`) }), compte('hommes', vu.hommes))] : []),
+      ...(prendre ? [geste('prendre', t('ecran.lieuTenu.prendre', { nom: prendre.nom }), prendre)] : []),
+      ...(quitter ? [geste('quitter', t('ecran.lieuTenu.quitterUnPoste'), quitter)] : []),
+    ]),
+  ], t(`ecran.lieuTenu.${note}`)) };
 }
 
 /** L'humeur des habitants, ce que la semaine lui fait, qui refusera de servir, et l'indemnité. EERC 108 l.5-39 */

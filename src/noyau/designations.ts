@@ -84,6 +84,7 @@ import { jaugeDuMoral } from '../engine/crewMorale';
 import { findCargoById } from '../engine/cargo';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { SEIGNEUR } from '../data/schemas/grammaire/gouvernement';
+import { leChef, lesChefs } from './viesDesChefs';
 import { captifsEnJeu } from './captifs';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
 import { deliberationDe, deliberationsOuvertes, gouvernementEnPlace, villeDe } from './villes';
@@ -99,6 +100,8 @@ export type IdDeVoix = string;
 export type IdDIssue = string;
 /** Un captif de guerre, en fiche ou en nombre (`captifsEnJeu`), ou un détenu. MyEdO/game#7707 */
 export type IdDeCaptif = string;
+/** Un chef que nul joueur ne mène, là où se tient qui le nomme : un poste du lieu, ou l'id de la compagnie qu'il commande (`chefEnVue`). MyEdO/game#7711 */
+export type IdDeChef = string;
 /** Un siège du conseil d'une ville. MyEdO/game#7769 */
 export type IdDeSiege = string;
 /** Une affaire du catalogue que son conseil tranche. MyEdO/game#7769 */
@@ -444,6 +447,7 @@ const lesVilles = (s: JeuDesDesignations) => (s.worldMap?.places ?? []).flatMap(
 const lesDeliberations = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ lieu, g }) => deliberationsOuvertes(villeDe(s, lieu, g)).map((id) => ({ ...garanti(deliberationDe(s, lieu, g, id), id, 'délibération ouverte'), id })));
 const lesIssues = (s: JeuDesDesignations) => [...collectionDuCatalogue('affairesDeVille', catalogueDu(s)), ...lesDeliberations(s)].flatMap((d): readonly { id: string; label: string }[] => d.issues);
 const lesCaptifs = (s: JeuDesDesignations) => [...s.detenus.map((d) => d.heros), ...captifsEnJeu(s).flatMap((c) => (c.lot ? [{ id: c.id, label: c.nom ?? t('tour.journal.prisonniers.hommes', { n: c.nombre }) }] : []))];
+const lesChefsEnJeu = (s: JeuDesDesignations) => lesChefs(s).map((ref) => ({ id: 'poste' in ref ? ref.poste : ref.compagnie, label: leChef(s, ref)!.nom }));
 const lesSieges = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ g }) => g.sieges);
 const lesVoix = (s: JeuDesDesignations) => [...lesVilles(s).flatMap(({ g }) => (g.seigneur ? [{ id: SEIGNEUR, label: g.seigneur.label }] : [])), ...lesSieges(s)];
 
@@ -462,6 +466,7 @@ export const DESIGNATIONS = {
   IdDeVoix: { mot: 'id de voix', lire: (s) => sansDoublon(ids(lesVoix(s))), nom: (s) => parLabel(lesVoix(s)) },
   IdDIssue: { mot: 'id d’issue', lire: (s) => sansDoublon(ids(lesIssues(s))), nom: (s) => parLabel(lesIssues(s)) },
   IdDeCaptif: { mot: 'id de captif', lire: (s) => ids(lesCaptifs(s)), nom: (s) => parLabel(lesCaptifs(s)) },
+  IdDeChef: { mot: 'id de chef', lire: (s) => sansDoublon(ids(lesChefsEnJeu(s))), nom: (s) => parLabel(lesChefsEnJeu(s)) },
   IdDeSiege: { mot: 'id de siège', lire: (s) => sansDoublon(ids(lesSieges(s))), nom: (s) => parLabel(lesSieges(s)) },
   IdDAffaireDeVille: { mot: 'id d’affaire de ville', ...designationDeCollection('affairesDeVille') },
   IdDeProfil: { mot: 'id de profil', lire: (s) => Object.keys(s.profilsDeCompagnie), nom: (_s) => sansNom },

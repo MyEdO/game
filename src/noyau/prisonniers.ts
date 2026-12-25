@@ -36,6 +36,7 @@ import { avecLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompag
 import { commandeLeLieu, ecrireLesPrisonniers, engagerEnFiche, factionDuTenant, rejoindreUnLieu, reprendreSonPoste } from './garde';
 import { attendusParLaJustice } from './justiceDuTour';
 import { capturer, ecrireLeDetenu, liberer, payerLAmende, remettreALaCompagnie } from './justiceFlow';
+import { chefDeLaCompagnie, constater, leChef, type RefDeChef } from './viesDesChefs';
 import { gouvernementEnPlace, villeDe } from './villes';
 import { designeLeLieu } from './worldMap';
 
@@ -93,13 +94,26 @@ export function capturerLesVaincus(get: Get, set: SetFn, vainqueurs: readonly Id
 export const leCaptif = (s: Jeu, id: string): Captif => garanti(captifsEnJeu(s).find((c) => c.id === id), id, 'captif de guerre');
 
 /** `partis` hommes du captif `c` recouvrent la liberté, tous par défaut, fait `sort` au journal : en fiche, il rentre à sa compagnie (`liberer`) ; un chef de poste reprend
- *  le sien (`reprendreSonPoste`) ; des hommes rejoignent un lieu de leur faction (`rejoindreUnLieu`). */
+ *  le sien (`reprendreSonPoste`), et se souvient d'avoir été racheté, ou laissé une semaine (`constater`) ; des hommes rejoignent un lieu de leur faction (`rejoindreUnLieu`). */
 export function rendreLaLiberte(get: Get, set: SetFn, c: Captif, sort: SortDesPrisonniers, partis = c.nombre, montant?: number): void {
   direLeSort(get, sort, c, partis, montant);
-  if (c.detenu) return void liberer(get, set, c.detenu);
-  const lot = c.lot!;
-  const hommes = retirerDuLot(get, set, c, partis);
-  if (!lot.chef || !reprendreSonPoste(get, set, lot.faction.id, lot.chef)) rejoindreUnLieu(get, set, lot.faction.id, c.lieu, hommes);
+  if (c.detenu) liberer(get, set, c.detenu);
+  else {
+    const lot = c.lot!;
+    const hommes = retirerDuLot(get, set, c, partis);
+    if (!lot.chef || !reprendreSonPoste(get, set, lot.faction.id, lot.chef)) rejoindreUnLieu(get, set, lot.faction.id, c.lieu, hommes);
+  }
+  const ref = chefRendu(get(), c);
+  if (!ref) return;
+  if (sort === 'rachetes') constater(get, set, ref, 'rachete');
+  else if (get().gameTime - c.depuis >= minutesParSemaine(catalogueDu(get()))) constater(get, set, ref, 'laisseCaptif');
+}
+
+/** Le chef que redevient le captif `c`, rendu aux siens : à la tête de son poste, ou de sa compagnie ; `undefined` : il n'en est pas un, ou plus. PUR. */
+export function chefRendu(s: EnJeu, { id, detenu, lot }: Captif): RefDeChef | undefined {
+  const c = detenu && compagnieParId(s, detenu.compagnie);
+  if (c) return chefDeLaCompagnie(c)?.id === id ? { compagnie: c.id } : undefined;
+  return lot?.chef && leChef(s, lot.chef)?.nom === lot.chef.nom ? { lieu: lot.chef.lieu, poste: lot.chef.poste } : undefined;
 }
 
 /** Retire `nombre` hommes du lot du captif `c` (`apresLesPertes`), sa rançon ramenée au reste, et les rend. */
@@ -147,7 +161,7 @@ export function enrolerLeCaptif(get: Get, set: SetFn, c: Captif, compagnie: IdDe
   if (c.detenu) return remettreALaCompagnie(get, set, c.id, compagnie);
   const hommes = retirerDuLot(get, set, c, nombre);
   const { nom } = c;
-  if (nom !== undefined && engagerEnFiche(get, set, compagnie, troupesDe(hommes)[0].id, (m) => ({ ...m, heros: { ...m.heros, label: nom } }))) return;
+  if (nom !== undefined && engagerEnFiche(get, set, compagnie, troupesDe(hommes)[0].id, { nom })) return;
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (x) => ({ ...x, effectif: reunis(x.effectif ?? {}, hommes) })) }));
 }
 

@@ -1249,6 +1249,17 @@
     "hint": "Part de ses hommes qu’une garnison ou un Guet forme chaque semaine parmi ses recrues. À 0, une recrue n’apprend qu’au combat. Par défaut : 5 %."
   },
   {
+    "id": "loyaute-des-chefs",
+    "type": "reglesOptionnelles",
+    "label": "La loyauté des chefs",
+    "ref": "AA 04 l.32",
+    "maison": "Le livre dit que la loyauté va à la bourse la plus remplie et que des mercenaires changent de camp en pleine campagne, sans dire quand. Allumée par défaut, chaque chef a un caractère, une Loyauté et une Estime chiffrées.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Au tour de campagne, un chef maltraité change de camp avec ses hommes, un chef ami en envoie, un ambitieux brigue les places vacantes. Désactivée : les chefs n’ont ni caractère ni loyauté."
+  },
+  {
     "id": "indemnite-des-habitants-pistoles",
     "type": "reglesOptionnelles",
     "label": "Indemnité des habitants (pistoles par homme)",

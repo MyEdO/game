@@ -1,0 +1,31 @@
+/**
+ * LA PRISE D'UN LIEU (MyEdO/game#7672) : ce qu'un lieu qui change de tenant devient, qu'une bataille, une marche sans combat ou la
+ * défection de son chef le livre (`noyau/tourDeCampagne.ts`, `noyau/chefs.ts`).
+ */
+import type { Get, Set } from './flowTypes';
+import type { IdDeCompagnie } from './designations';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import type { Id } from '../data/schemas/grammaire/ref';
+import { catalogueDu } from '../engine/catalogueDu';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { effectifDeLaCompagnie } from './compagnies';
+import { viderLePoste } from './garde';
+import { poserLOffrande } from './partyFlow';
+import { jouerLOpDeLaTenue } from './tenueFlow';
+import { changerDeMaitre } from './viesDesChefs';
+import { designeLeLieu } from './worldMap';
+
+/** Le lieu `ref`, pris par les compagnies `preneuses`, passe à la faction `faction` (op `changerDeTenant`), fait `prise`
+ *  au journal, et leur vaut l'offrande (`poserLOffrande`) ; le chef de sa garnison la quitte, ceux qui restent servent un nouveau maître
+ *  (`changerDeMaitre`). MSRC 17 l.303 */
+export function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'faction'>, preneuses: readonly IdDeCompagnie[]): void {
+  const lieu = { lieu: { id: ref.lieu }, ...(ref.etablissement ? { etablissement: { id: ref.etablissement } } : {}) };
+  jouerLOpDeLaTenue(get, set, { op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } });
+  const nom = entreeDe('factions', faction, catalogueDu(get()))?.label ?? faction;
+  get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: { id: faction, nom } } });
+  if (!ref.etablissement) {
+    viderLePoste(get, set, ref.lieu, 'garnison');
+    for (const poste of ['guet', 'milice'] as const) changerDeMaitre(get, set, { lieu: ref.lieu, poste });
+  }
+  poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));
+}

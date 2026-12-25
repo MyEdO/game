@@ -2116,6 +2116,8 @@ export interface CascadeStepMeta {
   traque?: import('./chasse').ActeDeTraque;
   /** Le captif de guerre que l'étape tente d'enrôler (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
   captif?: string;
+  /** Le chef à qui parle la compagnie de l'étape (`noyau/chefs.ts`). MyEdO/game#7711 */
+  chef?: string;
   /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
   embuscade?: import('./embuscade').ActeDEmbuscade;
   /** La journée dont l'étape joue la récupération (`journeeDeRepos`). CRB 038 l.13 */

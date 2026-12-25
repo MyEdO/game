@@ -783,6 +783,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['echangerDesCaptifs', PAR_LA_COMPAGNIE_ARG0],
     ['racheterLeSien', PAR_LA_COMPAGNIE_ARG0],
     ['tenterLEvasion', PAR_LA_COMPAGNIE_ARG0],
+    ['traiterAvecLeChef', PAR_LA_COMPAGNIE_ARG0],
     // Un héros au conseil d'une ville : le siège qui le tient. EERC 102 l.17
     ['peserSurUneVoix', PAR_LE_HEROS_ARG1],
     ['parlerAuConseil', PAR_LE_HEROS_ARG1],

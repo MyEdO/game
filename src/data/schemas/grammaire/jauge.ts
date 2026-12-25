@@ -20,8 +20,9 @@ export const facteurDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObje
   source: { label: 'Source' },
 }), { raison: 'ce qui déplace une jauge : seul le catalogue des jauges (`jauges.json`) déclare des facteurs', ticket: 7488 });
 
-/** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`). EERC 103 l.13 ; EERC 108 l.5-39 */
-export const constatDuLieuSchema = enumNomme({
+/** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`), et d'un chef, d'un poste ou d'une compagnie (`noyau/viesDesChefs.ts`).
+ *  EERC 103 l.13 ; EERC 108 l.5-39 ; AA 04 l.32 ; MyEdO/game#7711 */
+export const constatDeJaugeSchema = enumNomme({
   corvee: 'La milice est aux travaux',
   sansCorvee: 'La milice n’est pas aux travaux',
   guetAuComplet: 'Le Guet est au complet',
@@ -30,16 +31,44 @@ export const constatDuLieuSchema = enumNomme({
   impotHaut: 'L’impôt est haut',
   impotBas: 'L’impôt est bas',
   ruesLaissees: 'Les rues ne sont plus entretenues',
+  victoire: 'Ses hommes ont vaincu',
+  defaite: 'Ses hommes sont battus',
+  abandonne: 'Ses hommes sont battus sans que nul des siens ne les secoure',
+  sansGages: 'Lui et ses hommes ne sont pas payés',
+  soldatsAuxTravaux: 'Ses soldats sont aux travaux',
+  placeManquee: 'Une place vacante du lieu va à un autre',
+  camaradeReleve: 'Un autre chef du lieu est relevé',
+  promu: 'Il est promu',
+  laisseCaptif: 'Les siens le laissent captif',
+  rachete: 'Les siens le rachètent',
+  ecoute: 'Une parole le gagne',
+  malEcoute: 'Une parole le fâche',
+  present: 'Il reçoit un présent',
+  sansGrief: 'Rien ne lui déplaît',
+  vaincuEnsemble: 'La compagnie a vaincu à ses côtés',
+  combattu: 'La compagnie l’a combattu',
+  relache: 'La compagnie l’a relâché sans rançon',
 });
+export type ConstatDeJauge = z.output<typeof constatDeJaugeSchema>;
 
-export type ConstatDuLieu = z.output<typeof constatDuLieuSchema>;
+/** Les constats faits à un lieu ; les autres se font d'un chef. */
+const DU_LIEU = ['corvee', 'sansCorvee', 'guetAuComplet', 'guetDegarni', 'indemnise', 'impotHaut', 'impotBas', 'ruesLaissees'] as const satisfies readonly ConstatDeJauge[];
+export type ConstatDuLieu = (typeof DU_LIEU)[number];
+export type ConstatDuChef = Exclude<ConstatDeJauge, ConstatDuLieu>;
+/** Le constat `fait` est-il de ceux d'un lieu. */
+export const estConstatDuLieu = (fait: ConstatDeJauge): fait is ConstatDuLieu => (DU_LIEU as readonly ConstatDeJauge[]).includes(fait);
 
-/** Un constat fait à un lieu et le facteur qu'il suscite. EERC 108 l.5-39 */
-export const circonstanceDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  fait: constatDuLieuSchema,
+/** Le caractère d'un chef : ce qui l'attache à qui il sert (`noyau/chefs.ts`). DSLF 100 l.9-11 ; MyEdO/game#7711 */
+export const caractereDeChefSchema = enumNomme({ devoir: 'Par devoir', ambition: 'Par ambition', interet: 'Par intérêt', orgueil: 'Par orgueil' });
+export type CaractereDeChef = z.output<typeof caractereDeChefSchema>;
+
+/** Un constat fait à un lieu ou d'un chef, et le facteur qu'il suscite ; `caractere` : chez les seuls chefs de ce caractère. EERC 108 l.5-39 ; MyEdO/game#7711 */
+export const circonstanceDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  fait: constatDeJaugeSchema,
+  caractere: caractereDeChefSchema.optional(),
   facteur: ref(z.string().min(1)),
-}), { fait: { label: 'Constat' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } }), {
-  raison: 'ce qu’un lieu fait à une jauge : seul le catalogue des jauges (`jauges.json`) le dit', ticket: 7672,
+}), { fait: { label: 'Constat' }, caractere: { label: 'Caractère', hint: 'Présent : le constat ne vaut que pour un chef de ce caractère' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } }), {
+  raison: 'ce qu’un lieu ou un chef fait à une jauge : seul le catalogue des jauges (`jauges.json`) le dit', ticket: 7672,
 });
 
 /** Un facteur désigné, l'un de ceux d'une jauge : le formulaire d'une op `jauge` les offre au point (`noeudDuChampAuPoint`). */

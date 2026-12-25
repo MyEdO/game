@@ -6,7 +6,7 @@ import { passifsDe } from './mecanique';
 import { metaDesChamps, nommerChamps } from './meta';
 import { META_PROSE, proseAdressable } from './prose';
 import { ref } from './ref';
-import { plageOuverteSchema, sourceRefSchema } from './valeurs';
+import { enumNomme, plageOuverteSchema, sourceRefSchema } from './valeurs';
 
 /** MDG 14 l.188-189, l.192, l.199-200 */
 const passifsDuRoleSchema = structureDuDomaine(nommerChamps(z.strictObject({ role: ref('crewRole'), passive: passifsDe() }), {
@@ -20,6 +20,16 @@ const passifsDeLAgeSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...
   passive: { label: 'Effets passifs' },
 }), { raison: 'les effets d’un palier selon l’âge du porteur : seul le catalogue des jauges (`jauges.json`) déclare des paliers', ticket: 7492 });
 
+/** Ce que fait un chef à ce palier de sa loyauté, ou de son estime d'une compagnie (`noyau/chefs.ts`). AA 04 l.32 ; MyEdO/game#7711 */
+export const conduiteDeChefSchema = enumNomme({
+  rentreDansLeRang: 'Relevé de son poste, il rentre dans le rang',
+  seVend: 'Se laisse débaucher',
+  changeDeCamp: 'Se laisse débaucher, et change de camp à la fin du tour',
+  donneDesHommes: 'Donne des hommes à qui l’appelle',
+  nObeitPlus: 'Ses hommes n’obéissent plus à cette compagnie',
+});
+export type ConduiteDeChef = z.output<typeof conduiteDeChefSchema>;
+
 export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(proseAdressable(z.strictObject({
   ...plageOuverteSchema.shape,
   id: z.string().min(1),
@@ -27,6 +37,7 @@ export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(proseAdressab
   passive: passifsDe().optional(),
   parRole: listeSansCle(z.array(passifsDuRoleSchema).min(1)).optional(),
   parAge: listeSansCle(z.array(passifsDeLAgeSchema).min(2)).optional(),
+  conduite: conduiteDeChefSchema.optional(),
   source: sourceRefSchema,
 }), { type: 'jauges', exigeProse: true }), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
@@ -36,5 +47,6 @@ export const palierDeJaugeSchema = structureDuDomaine(nommerChamps(proseAdressab
   passive: { label: 'Effets passifs' },
   parRole: { label: 'Effets passifs du titulaire d’un rôle' },
   parAge: { label: 'Effets passifs selon l’âge' },
+  conduite: { label: 'Conduite du chef' },
   source: { label: 'Source' },
 }), { raison: 'l’effet passif d’une jauge selon son score : seul le catalogue des jauges (`jauges.json`) déclare des paliers', ticket: 7488 });

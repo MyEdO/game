@@ -21,6 +21,7 @@ import { ecrireLEffectif, ecrireLesManquants } from './garde';
 import { constaterAuLieu, noterAuLieu } from './humeurDesLieux';
 import { pourvoirLeSiege, tenirLesSieges } from './siegerEnVille';
 import { soldeDuJour } from './soldeDesTroupes';
+import { constater } from './viesDesChefs';
 import {
   coutDeLIssue,
   deliberationDe,
@@ -98,13 +99,15 @@ function jouerLIssue(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, issue:
 export const gagesDeLaVille = (s: VilleEnJeu, { id, effectif }: Pick<MapPlace, 'id' | 'effectif'>, g: Gouvernement): number =>
   toBrass(soldeDuJour({ effectif: { guet: effectif?.guet } }, catalogueDu(s))) + gagesDesOuvriers(ouvriersDe(s, g, villeDe(s, id, g).rues));
 
-/** L'impôt et les gages des `jours` écoulés à la ville `lieu` : la caisse ne passe pas sous zéro ; un impôt haut ou bas, des rues
+/** L'impôt et les gages des `jours` écoulés à la ville `lieu` : la caisse ne passe pas sous zéro, et le chef d'un Guet qu'elle ne paie pas s'en souvient (`constater`) ; un impôt haut ou bas, des rues
  *  laissées se ressentent. EDOC 05 l.238-240 ; MCLB 02 l.2304 */
 function tenirLaCaisse(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, jours: number): void {
   const s = get();
   const { impot = 'ordinaire', rues } = villeDe(s, lieu, g);
   const gages = gagesDeLaVille(s, placeById(s.worldMap!, lieu)!, g) * jours;
-  ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, caisse: Math.max(0, v.caisse + recettes(s, g, impot, jours) - gages) }));
+  const solde = villeDe(s, lieu, g).caisse + recettes(s, g, impot, jours) - gages;
+  ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, caisse: Math.max(0, solde) }));
+  if (solde < 0) constater(get, set, { lieu, poste: 'guet' }, 'sansGages');
   if (impot !== 'ordinaire') constaterAuLieu(get, set, lieu, impot === 'haut' ? 'impotHaut' : 'impotBas');
   if (rues === 'laissees') constaterAuLieu(get, set, lieu, 'ruesLaissees');
 }
