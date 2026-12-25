@@ -19,6 +19,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -124,7 +125,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     poserLElan(banshee, 3);
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
-    jouerLaManoeuvreSansTest(banc.getState, banc.setState, banshee, 'hurlement-fantomatique');
+    jouerLaManoeuvreSansTest(banc.getState, banc.setState, PASSE, banshee, 'hurlement-fantomatique');
 
     // Le `do(1d10)` AVANT le test tombe à la porte, puis s'applique ; le test qui le suit ouvre alors son étape.
     const step = avanceJusquAuGenre(banc.getState, 'testDeclenche');
@@ -175,7 +176,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     trueUndead.wounds = blessuresDeBase(15);
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
-    jouerLaManoeuvreSansTest(banc.getState, banc.setState, banshee, 'hurlement-fantomatique');
+    jouerLaManoeuvreSansTest(banc.getState, banc.setState, PASSE, banshee, 'hurlement-fantomatique');
     draineCascade(banc.getState);
 
     const live = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
@@ -214,7 +215,7 @@ describe('Hurlement fantomatique — Test de trigger enfoui routé (cadence-awar
     chariot.dead = false; chariot.bodyShape = 'vehicule'; chariot.wounds = blessuresDeBase(15);
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
-    jouerLaManoeuvreSansTest(banc.getState, banc.setState, banshee, 'hurlement-fantomatique');
+    jouerLaManoeuvreSansTest(banc.getState, banc.setState, PASSE, banshee, 'hurlement-fantomatique');
     draineCascade(banc.getState);
 
     const live = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;

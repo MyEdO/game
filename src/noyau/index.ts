@@ -40,7 +40,8 @@ export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
 export { integritesDeLieu } from './integrite';
 export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
-export { previewAttack, activeCombatant, ordreDuRoundSuivant } from './combatFlow';
+export { previewAttack, activeCombatant, casesDeLaPose, objetsPrisEnMain, ordreDuRoundSuivant } from './combatFlow';
+
 export {
   AVAILABILITIES,
   CHAR_KEYS,
@@ -88,6 +89,8 @@ export {
   humanizeLevee,
   humanizeOp,
   humanizeSansObjet,
+  gardeDite,
+  jusquAuxPenitences,
   libelleDeLEntite,
   libelleDeLEvenement,
   humanizeSommeil,
@@ -198,7 +201,7 @@ export { penalitesEnVigueur } from '../engine/wearPenalty';
 export { consommableDe, isConsumable } from '../engine/consumables';
 export { effectiveWeaponDamage } from '../engine/weaponDamage';
 export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
-export { armourCastDRPenalty, priestCult } from '../engine/magic';
+export { armourCastDRPenalty, leDieuReprouveLePort, priestCult } from '../engine/magic';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { formatDiseaseTime, sansEcheance } from '../engine/disease';
 export { corruptionThreshold } from '../engine/corruption';
@@ -816,6 +819,7 @@ export {
   ficheDuCombattant,
   ficheDuPorteur,
   iconeDeLObjet,
+  foiDe,
   porteurDeLaFiche,
   renvoyable,
   type EntreeDeLaFiche,
@@ -824,6 +828,9 @@ export {
   type Renvoyable,
 } from './ficheDuPorteur';
 export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine/weaponStats';
+export { agressionDe, avertissementDInfraction } from './infraction';
+export { atteintsDuCoup } from './combatFlow';
+export type { FaitAccompli } from '../engine/actesReconnus';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
 export { objetsPrevusEnVue } from './objetPrevu';
 export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
@@ -947,7 +954,7 @@ export {
   type InterludeEnVue,
   type LieuDInterlude,
 } from './interludeEnVue';
-export { RYTHME_DES_ACTIVITES } from './interludeFlow';
+export { faitsDeLaPratique, RYTHME_DES_ACTIVITES } from './interludeFlow';
 export { batailleEnVue } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
 export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos } from './restFlow';

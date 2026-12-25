@@ -23,6 +23,7 @@ import { humanizeRefus } from '../codex/refus';
 import { issuesDeLaManoeuvre } from '../monde/aiSpellValue';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { hoverTargeting } from '../targeting';
+import { PASSE } from '../laissezPasser.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -135,7 +136,7 @@ describe('un Test à DR exigé et ses trois suites', () => {
 
   it.each(SUITES)('ennemi en ligne — %s', (_nom, d100, attendus) => {
     donner(E, MANOEUVRES.exigee);
-    lesDesA(5, d100, () => jouerLaManoeuvre(g, banc.setState, E, { def: MANOEUVRES.exigee as never, indice: 0 }, null, 0, E));
+    lesDesA(5, d100, () => jouerLaManoeuvre(g, banc.setState, PASSE, E, { def: MANOEUVRES.exigee as never, indice: 0 }, null, 0, E));
     expect(g().pendingCascade ?? null).toBeNull();
     expect(etats(E)).toEqual(attendus);
   });
@@ -202,13 +203,13 @@ describe('une figure sur autrui que son auteur jette', () => {
     E.traits = [{ id: 'depit-de-test' }];
     poserLElan(E, 1);
     donner(E, MANOEUVRES.touche);
-    lesDesA(5, 90, () => jouerLaManoeuvreSansTest(g, banc.setState, E, MANOEUVRES.touche.id, H));
+    lesDesA(5, 90, () => jouerLaManoeuvreSansTest(g, banc.setState, PASSE, E, MANOEUVRES.touche.id, H));
     expect([etats(H), etats(E), elanDe(reluDans(g, E))]).toEqual([['assourdi'], ['aveugle'], 0]);
   });
 
   it('auteur à +5 et visé qui rate : « 10 + DR de l’auteur » vaut 15', () => {
     donner(E, MANOEUVRES.resistee);
-    lesDesA(5, 4, () => jouerLaManoeuvreSansTest(g, banc.setState, E, MANOEUVRES.resistee.id, H));
+    lesDesA(5, 4, () => jouerLaManoeuvreSansTest(g, banc.setState, PASSE, E, MANOEUVRES.resistee.id, H));
     expect(etapes().map((s) => [s.kind, s.actorId])).toEqual([['testDeclenche', H.id]]);
     jouerLEtape(90);
     expect(perdues(H)).toBe(15);
@@ -217,7 +218,7 @@ describe('une figure sur autrui que son auteur jette', () => {
   it('le Test opposé du visé s’oppose au jet de l’auteur, sans le rejeter, et ses effets lisent la marge nette', () => {
     donner(E, MANOEUVRES.opposee);
     imposerLesD100(4);
-    jouerLaManoeuvreSansTest(g, banc.setState, E, MANOEUVRES.opposee.id, H);
+    jouerLaManoeuvreSansTest(g, banc.setState, PASSE, E, MANOEUVRES.opposee.id, H);
     vi.restoreAllMocks();
     expect(etapeEnCours().meta?.opposed?.aT).toMatchObject({ roll: 4, sl: 5, base: 50 });
     jouerLEtape(50);

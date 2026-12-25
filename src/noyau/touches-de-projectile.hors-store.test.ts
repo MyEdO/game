@@ -21,6 +21,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
+import { PASSE } from './laissezPasser.testkit';
 
 const FM = { bonusOf: 'force-mentale' } as const;
 const rien: SpellData['effects'] = { kind: 'sequence', etapes: [] };
@@ -93,7 +94,7 @@ function appliquer(banc: Banc, cibles: string[], spell: { id: string }, drDOptio
   const s = sort(banc, spell);
   const mage = relu(banc, 'mage');
   const mres = evaluateMissile(mage, relu(banc, cibles[0]), s, jet(jets), undefined, 0, banc.getState().catalogue);
-  applyCast(banc.getState, banc.setState, mage, cibles.map((id) => relu(banc, id)), s, mres, true, undefined, { drDOption, ...extras });
+  applyCast(banc.getState, banc.setState, PASSE, mage, cibles.map((id) => relu(banc, id)), s, mres, true, undefined, { drDOption, ...extras });
   draineCascade(banc.getState);
 }
 

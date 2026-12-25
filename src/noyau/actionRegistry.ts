@@ -387,7 +387,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'etat-recuperable-par-test': (ctx) =>
     entreeDe('etats', etatDeclare(ctx.def), catalogueDu(ctx))?.recover ? ok : no({ motif: 'stateNoRecoverTest' }),
   /** Verdict `refusDeRachat` de la source que sa case désigne, que lit aussi `seRemettre`. MSRC 04 l.211 */
-  'rachat-ouvert': ({ active, args, gameTime }) => verdict(refusDeRachat(active, args?.afflictionId, gameTime) ?? null),
+  'rachat-ouvert': (ctx) => verdict(refusDeRachat(ctx.active, ctx.args?.afflictionId, ctx.gameTime, catalogueDu(ctx)) ?? null),
   /** PERTINENCE de la dépense contre l'ivresse. LDB 09 l.487 */
   'sous-l-ivresse': ({ active }) => (subitLIvresse(active) ? ok : no({ motif: 'sansMalusDIvresse' })),
   /** Cumuler l'Avantage (LDB 09 l.305-308) : chaque méthode a SON plafond (`skillAdvantageCap`), et
@@ -1223,6 +1223,8 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
       default: return pz.source satisfies never;
     }
   }),
+  /** Le sort jeté dont la zone est en pose se résout sans cible ; le pilonnage n'en a pas. LDB 47 l.28 */
+  renoncerAuSortJete: horsDuTour(({ etat }) => (placingZoneOf(etat, catalogueDu(etat))?.source === 'incantation' ? geste('jetAnnuler', 'incantation') : null)),
   /** L'adversaire désigné sur la carte, validé dans la fenêtre de son étape. */
   validerLaDesignation: horsDuTour(() => geste('jetValider', 'cascade')),
   desarmerLaBatterie: horsDuTour(() => geste('desarmerLeMode')),
@@ -1465,8 +1467,8 @@ function pertinente(def: ActionDef, ctx: ActionCtx): boolean {
  *  • Une entrée dont le sélecteur ne rend aucun candidat n'offre rien.
  *  • Toute autre entrée est UNE offre, sans argument, au verdict d'`actionGate`.
  * Une offre fermée reste une offre (`gate.ok === false`), et sa surface la montre avec sa raison (loi du refus
- * visible, arbitrage 2026-08-19). Des entrées d'interlude, seule compte la sortie du ciblage courant
- * (`currentInterludeAction`).
+ * visible, arbitrage 2026-08-19). Des entrées d'interlude, seules comptent les sorties du ciblage courant
+ * (`currentInterludeActions`).
  */
 export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
   // Le combat de l'offre est celui du contexte, que l'état lu par son geste reprend.
@@ -1474,13 +1476,13 @@ export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
   const etat = { ...ctx.state, battle: ctx.battle, catalogue: cat };
   const contexte = { ...ctx, catalogue: cat, campaignNarratif: ctx.state.campaignNarratif };
   verifierLesClesDesignables(cat);
-  const interlude = currentInterludeAction(() => etat);
+  const interludes = currentInterludeActions(() => etat);
   const offre = (def: ActionDef, args: ContexteDOffre, p?: ActionPorteur, economie = coutDeLAction(def, ctx.active)): Offre => ({
     actionId: def.id, def, label: def.label, ...(p ? { porteurId: p.porteurId, candidat: p.label } : {}),
     icon: def.icon, economie, cost: actionCostLabel(economie), args, gate: actionGate(def.id, { ...contexte, args }), geste: gesteSurLActif(etat, ctx.active, def, args),
   });
   return collectionDuCatalogue('actions', cat).flatMap((def): Offre[] => {
-    if (def.surface === 'interlude' && def !== interlude) return [];
+    if (def.surface === 'interlude' && !interludes.includes(def)) return [];
     if (!pertinente(def, contexte)) return [];
     const selecteur = def.candidates ? ACTION_CANDIDATES[def.candidates] : undefined;
     if (!selecteur) return [offre(def, {})];
@@ -1526,11 +1528,10 @@ export function etatDeLaBarre(s: Jeu): EtatDeLaBarre {
   return { forme: 'ouverte', active, battle };
 }
 
-/** L'action d'INTERLUDE du ciblage COURANT : l'entrée `surface: 'interlude'` dont le `mode` est celui
- *  que rend l'aiguilleur (`currentTargetingMode`). C'est la SORTIE d'un ciblage par la carte — le
- *  bandeau de phase de la console la rend, la touche d'annulation ne prend que celles qui portent
- *  `exitSafe`. `undefined` = aucun interlude en cours (mode ordinaire : attaque, cast, soin…). */
-export function currentInterludeAction(get: () => Jeu & Partial<CatalogueDeLaPartie>): ActionDef | undefined {
+/** Les actions d'INTERLUDE du ciblage COURANT : les entrées `surface: 'interlude'` dont le `mode` est celui
+ *  que rend l'aiguilleur (`currentTargetingMode`). Ce sont les SORTIES d'un ciblage par la carte ; la touche
+ *  d'annulation ne prend que celles qui portent `exitSafe`. Aucune : mode ordinaire (attaque, cast, soin…). */
+export function currentInterludeActions(get: () => Jeu & Partial<CatalogueDeLaPartie>): ActionDef[] {
   const modeId = currentTargetingMode(get).id;
-  return collectionDuCatalogue('actions', catalogueDu(get())).find((a) => a.surface === 'interlude' && a.mode === modeId);
+  return collectionDuCatalogue('actions', catalogueDu(get())).filter((a) => a.surface === 'interlude' && a.mode === modeId);
 }

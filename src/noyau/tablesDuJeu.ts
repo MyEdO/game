@@ -81,6 +81,7 @@ import { TABLES as deroute } from './deroute';
 import { TABLES as ecrasement } from './ecrasement';
 import { TABLES as incendieDeCoque } from './incendieDeCoque';
 import { TABLES as reparationEnRoute } from './reparationEnRoute';
+import { TABLES as infraction } from './infraction';
 import { TABLES as integrite } from './integrite';
 import { TABLES as grappins } from './grappins';
 import { TABLES as navireOps } from './navireOps';
@@ -165,6 +166,7 @@ function assembler() {
     engendrer.appliers,
     gages.appliers,
     gesteDArete.appliers,
+    infraction.appliers,
     initiativeDeCombat.appliers,
     innFlow.appliers,
     instructionDeDestinee.appliers,
@@ -300,6 +302,7 @@ function assembler() {
     lancerLeSort: combatFlow.lancerLeSort,
     lancerLeSortGaranti: combatFlow.lancerLeSortGaranti,
     jouerLOccupant,
+    jouerLaColereDuTest: combatFlow.jouerLaColereDuTest,
     projeterLaBeteHorsRencontre: laBeteHorsRencontre,
     apresToucheDeManoeuvre: combatFlow.apresToucheDeManoeuvre,
     sequences: disjointes('sequences', tavernFlow.sequences, poursuiteComplexe.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],

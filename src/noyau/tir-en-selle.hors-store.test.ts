@@ -15,6 +15,7 @@ import { mountMovement, mountUp } from './mount';
 import { echelleDe } from '../geometry/grid';
 import { seedBattleRng } from './battleRng';
 import { sourceDeLaGraine } from './rollSeam';
+import { PASSE } from './laissezPasser.testkit';
 
 const COEURS: [string, () => Catalogue][] = [['4e', () => catalogueDuBanc()], ['5e', catalogueDuJeu5e]];
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, qualities: [], hands: 2, hand: 'main' } as unknown as Weapon;
@@ -118,14 +119,14 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 09 l.40)', (_coeur, cata
     expect(previewAttack(banc.getState, cavalier, cible('S'), undefined, { tirImmobile: true }).blocked).toBe('horsDuTirEnSelle');
     expect(previewAttack(banc.getState, cavalier, cible('N'), undefined, { tirImmobile: true }).blocked).toBeNull();
     const { res, weapon } = resolveAttack(banc.getState, cavalier, cible('S'), arc)!;
-    applyAttackResult(banc.getState, banc.setState, cavalier, cible('S'), weapon, res);
+    applyAttackResult(banc.getState, banc.setState, cavalier, cible('S'), weapon, res, { suite: { passe: PASSE } });
     expect(banc.getState().facing.monture).toBe('S');
   });
 
   it('un tir du côté permis ne tourne pas la monture', () => {
     selle('heros', pistolet('main'));
     const { res, weapon } = resolveAttack(banc.getState, cavalier, cible('E'), cavalier.weapons[0])!;
-    applyAttackResult(banc.getState, banc.setState, cavalier, cible('E'), weapon, res);
+    applyAttackResult(banc.getState, banc.setState, cavalier, cible('E'), weapon, res, { suite: { passe: PASSE } });
     expect(banc.getState().facing).toMatchObject({ monture: 'N', [cavalier.id]: 'E' });
   });
 

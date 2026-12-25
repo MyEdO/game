@@ -193,7 +193,7 @@ describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath �
 
   it('une Animosité suspendue par un effet devient Haine, et ne revient pas à la fin de l’effet', () => {
     const suspendue = { type: 'animosite' as const, cible: ciblePsy.groupe('skaven') };
-    frolerLaMort(adversaire(['skaven']), { activeEffects: [{ id: 'baume', suppressedPsych: [suspendue] }] as never });
+    frolerLaMort(adversaire(['skaven']), { activeEffects: [{ label: 'Baume', bonus: 0, duration: { scale: 'permanent' }, suppressedPsych: [suspendue] }] });
     const h = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(h.psychTraits).toEqual([{ type: 'haine', cible: ciblePsy.groupe('skaven') }]);
     expect(h.activeEffects?.[0].suppressedPsych).toEqual([]);

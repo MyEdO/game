@@ -2,7 +2,11 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant, ShipPoste, FireArc } from '../../engine/types';
+import { piecesServies } from '../../engine/volley';
 import { seLargue } from '../../engine/weaponGroup';
+import type { BattleState } from '../etat';
+import { inBattleId } from './combatants';
+import { isMerScene, type Scene } from './scene';
 
 /** Ordre de préférence des bords pour « le plus armé » : les BORDÉES (travers) massent les pièces (MDG 12 l.428),
  *  la proue/poupe sont des postes de CHASSE étroits — départage stable à effectif égal. */
@@ -30,4 +34,9 @@ export function postesPretsAFaireFeu(ship: Combatant, cat: Catalogue = catalogue
  *  une bordée ». PUR. */
 export function bearingPostes(ship: Combatant, side: FireArc): ShipPoste[] {
   return postesPretsAFaireFeu(ship).filter((p) => p.side === side);
+}
+
+/** Les pièces du bord `side` de `ship` que son équipage sert dans la rencontre `battle` (`piecesServies`). MDG 14 l.39 */
+export function piecesDuBord(scene: Scene | null, battle: Pick<BattleState, 'combatants'> | null, ship: Combatant, side: FireArc, cat: Catalogue): ReturnType<typeof piecesServies> {
+  return piecesServies(ship, bearingPostes(ship, side), (ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []), isMerScene(scene), cat);
 }

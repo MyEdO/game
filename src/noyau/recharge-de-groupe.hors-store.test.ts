@@ -12,6 +12,7 @@ import { participantsDuJet } from './rollSeam';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,7 +43,7 @@ function setup(cts: { chef: number; s1: number; s2: number } = { chef: 70, s1: 4
   const adversaire = servant('adversaire', 15, 30);
   adversaire.kind = 'ennemi';
   const all = [emplacement, chef, s1, s2];
-  for (const c of [chef, s1, s2]) serveAtPoste(c, poste, all);
+  for (const c of [chef, s1, s2]) serveAtPoste(PASSE, c, poste, all);
   banc.setState({
     battle: { combatants: [...all, adversaire], order: [...order, 'adversaire'], turn: order.indexOf('chef'), round: 1, acted: false, log: [], crewActed: {} } as never,
     party: [chef, s1, s2], facing: {}, scene: null as never,

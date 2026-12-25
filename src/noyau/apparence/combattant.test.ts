@@ -134,7 +134,7 @@ const cat = catalogueDeTest({
     { id: TALENT_DE_PRIERE, type: 'talents', label: 'Béni de test', combat: { castingKind: 'beni' }, source: SOURCE, test: null, max: 1 },
   ],
   'gods.json': [
-    { id: CULTE, type: 'gods', label: 'Dieu de test', desc: '', blessings: [], miracles: [], source: SOURCE },
+    { id: CULTE, type: 'gods', label: 'Dieu de test', desc: '', blessings: [], miracles: [], associatedSkills: ['priere'], source: SOURCE },
   ],
   'apparences.json': [{ id: FORME, type: 'apparences', label: 'Forme de test' }],
   'weaponGroups.json': [

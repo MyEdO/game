@@ -413,7 +413,7 @@ describe('le journal rédige un coup (#4574)', () => {
     const tete = 'Brawn touche Gobelin (Corps) : 9 dégâts − 4 (BE+PA) = 5 Blessures.';
     expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: true }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard (succès dû au bonus → 0 DR).`);
     expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: false }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard.`);
-    expect(avec([{ id: 'tirDevieDansLaMelee' }])).toBe(`${tete} Le tir dévie dans la mêlée et touche Gobelin !`);
+    expect(avec([{ id: 'tirDevieDansLaMelee', visee: 'g' }])).toBe(`${tete} Le tir dévie dans la mêlée et touche Gobelin !`);
     expect(avec([{ id: 'riposte' }])).toBe(`${tete} Brawn contre-attaque en défendant.`);
     expect(avec([{ id: 'reactionDeBouclier' }])).toBe(`${tete} Brawn riposte du bouclier comme si c’était son Action.`);
     expect(avec([{ id: 'reveil' }, { id: 'riposte' }])).toBe(`${tete} Brawn réveille Gobelin en l’attaquant. Brawn contre-attaque en défendant.`);
@@ -958,8 +958,8 @@ describe('le journal rédige une progression acquise, chose par chose, et la dé
   it.each<[string, FaitApplique, string]>([
     ['la Caractéristique hors carrière', acquis({ quoi: 'caracteristique', caracteristique: { id: 'intelligence' } }, true), 'Cobaye : Intelligence +1, hors carrière.'],
     ['la Compétence', acquis({ quoi: 'competence', competence: { id: 'competence-du-banc' } }), 'Cobaye : competence-du-banc +1.'],
-    ['le Talent et ses sorts de Magie mineure', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' }, sortsMineurs: 2 }),
-      'Cobaye : Talent talent-du-banc. 2 sorts de Magie mineure inclus — à mémoriser (Avancement).'],
+    ['le Talent et ses sorts au choix', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' }, sortsOfferts: 2 }),
+      'Cobaye : Talent talent-du-banc. 2 au choix inclus — à apprendre (Avancement).'],
     ['le Talent hors carrière', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' } }, true), 'Cobaye : Talent talent-du-banc, hors carrière.'],
     ['le Talent quitté', acquis({ quoi: 'talentQuitte', talent: { id: 'talent-du-banc' } }), 'Cobaye se défait du Talent talent-du-banc.'],
     ['le Sort et sa remise', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, remise: 100 }), 'Cobaye apprend sort-du-banc, remise de 100 PX — Recherche universitaire.'],
@@ -1005,6 +1005,8 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
       'Au prochain interlude : Cobaye obtient Épée du banc (Effet).'],
     ['reconstitution dans 3 jours', { sorte: 'differe', echeance: { jours: 3 }, fait: { genre: 'presence', ...sur, raison: 'reconstitution', valeur: 1 }, nom: fixtureText('Cobaye') },
       'Dans 3 jours : Cobaye se reconstitue (Effet).'],
+    ['appel qui attend la prochaine scène', { sorte: 'differe', echeance: 'prochaineScene', fait: { genre: 'presence', ...sur, raison: 'invocation', valeur: 1 }, nom: fixtureText('Démonette'), source: { libelle: fixtureText('Interférences') } },
+      'À la prochaine scène : Démonette entre dans la rencontre, par invocation (Interférences).'],
   ])('%s', (_cas, e, texte) => {
     expect(redigerLEntree(e)).toBe(texte);
   });
@@ -1198,6 +1200,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     endTransform: [[{ op: 'endTransform' }, t('op.horsDeLaForme', { name: 'Cobaye' })]],
     removePsychTrait: [[{ op: 'removePsychTrait' }, t('op.sansPsychologieARetirer', { name: 'Cobaye' })]],
     sinMod: [[{ op: 'sinMod' }, t('op.sansPecheARetirer', { name: 'Cobaye' })]],
+    penitenceAchevee: [[{ op: 'penitenceAchevee' }, t('op.sansPenitenceDue', { name: 'Cobaye' })]],
     convalescenceAbregee: [[{ op: 'convalescenceAbregee' }, t('op.sansLesionAAbreger', { name: 'Cobaye' })]],
     cureDisease: [[{ op: 'cureDisease' }, t('op.sansMaladieAGuerir', { name: 'Cobaye' })]],
     abregerLaFracture: [[{ op: 'abregerLaFracture' }, t('op.sansFractureAAbreger', { name: 'Cobaye' })]],
@@ -1240,6 +1243,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     oublierLeSort: [[{ op: 'oublierLeSort' }, t('op.sortNonOublie', { name: 'Cobaye' })]],
     suppressTalents: [[{ op: 'suppressTalents' }, t('op.talentDuSortAbsent', { name: 'Cobaye' })]],
     deityBan: [[{ op: 'deityBan' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
+    gardeDesCommandements: [[{ op: 'gardeDesCommandements' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
     martyr: [[{ op: 'martyr' }, t('op.martyrSansPretre', { name: 'Cobaye' })]],
     contractDisease: [
       [{ op: 'contractDisease', maladie: 'mal-du-banc', cause: 'porteur' }, `Cobaye est déjà porteur de ${refLabel('maladies', { id: 'mal-du-banc' })} : rien de nouveau.`],

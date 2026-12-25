@@ -35,11 +35,10 @@ import {
   recrueDeLaCarriere,
   withCareer,
   withCareerTalent,
-  withPettySpellToggled,
+  withSortChoisi,
   withSpecies,
   type CreatorDraft,
 } from './creation/brouillon';
-import { magieMineureOuverte } from '../engine/grimoire';
 import { refusDeLaPrise } from '../engine/careerSlots';
 import { planDe } from './monde/planDuNiveau';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -74,12 +73,11 @@ function talentDuPlan(d: CreatorDraft, r: RecrueAuNiveau, cat: Catalogue): RefDe
   return undefined;
 }
 
-/** Le brouillon `d` dont les sorts retenus sont ceux du niveau 1 du plan de la recrue `r` (`planDe`) ouverts à sa Magie
- *  mineure (`magieMineureOuverte`), chacun par `withPettySpellToggled`, dans l'ordre du plan. LDB 10 l.714 */
+/** Le brouillon `d` dont les sorts retenus sont ceux du niveau 1 du plan de la recrue `r` (`planDe`) que les
+ *  listes de ses Talents retiennent, chacun par `withSortChoisi`, dans l'ordre du plan. LDB 10 l.714 */
 function sortsDuPlan(d: CreatorDraft, r: RecrueAuNiveau, cat: Catalogue): CreatorDraft {
-  const ouverts = magieMineureOuverte(probeHero(d, true, false, cat), cat);
   const vises = planDe({ career: carriereDeLaRecrue(r, cat), planDeCarriere: r.plan }, cat)?.sorts?.['1'] ?? [];
-  return vises.filter(({ id }) => ouverts.includes(id)).reduce<CreatorDraft>((b, { id }) => withPettySpellToggled(b, id, cat), { ...d, pettySpells: [] });
+  return vises.reduce<CreatorDraft>((b, { id }) => withSortChoisi(b, id, cat), { ...d, sortsChoisis: [] });
 }
 
 /** Une recrue de la création : toute recrue d'un profil sans fiche de la donnée. */
@@ -88,8 +86,8 @@ type RecrueDeLaCreation = Exclude<RecrueDuProfil<Livre>, { fiche: unknown }>;
 /** L'engagement de la recrue de la création `r` sous la graine `graine` : un brouillon de création de cette graine, d'un PNJ important ou non selon elle (`CreatorDraft.pnj`,
  *  LDB 17 l.9), à sa carrière et à l'espèce qu'elle fixe, levé dans la partie
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
- *  celles qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de
- *  Magie mineure ceux qu'il vise sous son quota (`sortsDuPlan`), levé jusqu'à sa présentation, sous le plan et le budget
+ *  celles qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts
+ *  au choix ceux qu'il vise sous leur quota (`sortsDuPlan`), levé jusqu'à sa présentation, sous le plan et le budget
  *  de la recrue, ou au niveau où elle entre, les dés de ce plan tirés aux flux de l'id que la partie forgera à la recrue
  *  (`auxDesDuPlan`), puis ceux de sa bourse au Statut du niveau qu'elle atteint (`tirerLaBourse`) ; aucun si aucune
  *  espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;

@@ -4,21 +4,19 @@ import {
   carrieresOffertes,
   especesQuiOffrent,
   newDraft,
-  pettySpellQuota,
-  probeHero,
+  choixDeSortsDuBrouillon,
   validateStep,
   stepIds,
   withCareer,
   withCareerTalent,
   withCoastalSwap,
-  withPettySpellToggled,
+  withSortChoisi,
   withSpecies,
   caracteristiquesTirees,
   refusDuTalentDeCarriere,
   speciesTalentChoiceEntries,
   withSpeciesTalentChoice,
 } from './brouillon';
-import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { rangee } from '../../data/schemas/defs/carrieres-aleatoires';
@@ -120,11 +118,11 @@ describe('le brouillon complété par les défauts s’engage, pour chaque carri
 describe('les sorts de Magie mineure du brouillon complété (LDB 10 l.714)', () => {
   it('un sort choisi hors des premiers ouverts se garde, le quota se complète des premiers ouverts', () => {
     const sorcier = withCareerTalent(withCareer(withSpecies(newDraft(4242, cat), 'humains-reiklander'), 'sorcier'), { id: 'magie-mineure' });
-    const ouverts = magieMineureOuverte(probeHero(sorcier, true, false, cat), cat);
+    const ouverts = choixDeSortsDuBrouillon(sorcier, cat)[0].offerts;
     const choisi = ouverts[ouverts.length - 1];
-    const d = brouillonAuxJets(withPettySpellToggled(sorcier, choisi, cat), 'presentation', cat);
-    const quota = pettySpellQuota(d, cat);
+    const d = brouillonAuxJets(withSortChoisi(sorcier, choisi, cat), 'presentation', cat);
+    const quota = choixDeSortsDuBrouillon(d, cat)[0].quota;
     expect(quota).toBeGreaterThan(1);
-    expect(d.pettySpells).toEqual([choisi, ...ouverts.slice(0, quota - 1)]);
+    expect(d.sortsChoisis).toEqual([choisi, ...ouverts.slice(0, quota - 1)]);
   });
 });

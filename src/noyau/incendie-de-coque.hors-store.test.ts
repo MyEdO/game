@@ -28,6 +28,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { voyageShip } from './seaVoyageFlow';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { emporterHorsDuBord, prendreStation } from './stationABord';
+import { PASSE } from './laissezPasser.testkit';
 
 const FEU = 'en-flammes-navire';
 const BRANDON = sortDeTest('brandon', {
@@ -320,7 +321,7 @@ describe('le coup qui enflamme (MDG 13 l.588 ; EER 014 l.68, l.95, l.99, l.105)'
     h.pos = { ...coque().pos!, x: coque().pos!.x - 4 };
     const sort = entreeDe('spells', BRANDON.id, cat())!;
     const jet: CastResult = { cast: true, roll, target: 90, sl: drFixe(4), isCritical: false, isFumble: false, niRequired: 0 };
-    applyCast(banc.getState, banc.setState, h, [coque()], sort, evaluateMissile(h, coque(), sort, jet, undefined, 0, cat()), true);
+    applyCast(banc.getState, banc.setState, PASSE, h, [coque()], sort, evaluateMissile(h, coque(), sort, jet, undefined, 0, cat()), true);
     draineCascade(banc.getState);
     return 100 - coque().wounds.current;
   }

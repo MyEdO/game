@@ -11600,6 +11600,64 @@
     "rendu": null
   },
   {
+    "id": "tir-parfait-de-fanmaris",
+    "type": "traits",
+    "label": "Tir parfait de Fanmaris",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tir-parfait-de-fanmaris-guerriers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "19ccf380bbd123c3"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 137
+    },
+    "grantsManeuvers": [
+      {
+        "id": "tir-parfait-de-fanmaris"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "defense-de-leitdorf",
+    "type": "traits",
+    "label": "Défense de Leitdorf",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "defense-de-leitdorf-guerriers",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "1bbeb3409ae5e035"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 137
+    },
+    "grantsManeuvers": [
+      {
+        "id": "defense-de-leitdorf"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
     "id": "envol-du-phenix",
     "type": "traits",
     "label": "Envol du Phénix",

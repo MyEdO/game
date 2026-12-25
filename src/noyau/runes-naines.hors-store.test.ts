@@ -29,6 +29,7 @@ import { applyAttackResult } from './combatFlow';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { effectSourcesOf } from './triggeredEffects';
+import { PASSE } from './laissezPasser.testkit';
 
 const cat = catalogueDuProcessus();
 /** L'objet `id` du catalogue, gravé de `n` exemplaires de `rune`, l'argument `arg` à chacun. */
@@ -65,7 +66,7 @@ function frapper(a: Combatant, c: Combatant, res: AttackResult, de: number) {
     battle: { combatants: [a, c], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
   poserBattleRng(deDeLaPartie(deFixe(de)));
-  applyAttackResult(banc.getState, banc.setState, a, c, a.weapons[0], res);
+  applyAttackResult(banc.getState, banc.setState, a, c, a.weapons[0], res, { suite: { passe: PASSE } });
   const etapes = draineEtapes(banc.getState, 50, () => de);
   return { etapes, cible: banc.getState().battle!.combatants.find((x) => x.id === c.id)! };
 }

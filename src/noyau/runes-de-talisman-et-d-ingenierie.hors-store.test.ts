@@ -29,6 +29,7 @@ import { applyAttackResult, firedWeapon } from './combatFlow';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { leaveChef } from './monde/shipPostes';
+import { PASSE } from './laissezPasser.testkit';
 
 const cat = catalogueDuProcessus();
 /** L'objet `id` du catalogue, gravé de `n` exemplaires de `rune` ; hors service sans `porte`. */
@@ -67,7 +68,7 @@ const auTir = (a: Combatant, c: Combatant, arme: Weapon, jet: number): AttackRes
 /** Le coup `res` de `a` porté à `c` par `arme`, chaque dé de la suite tombé sur 5 : les étapes tirées, et la partie. */
 function frapper(a: Combatant, c: Combatant, res: AttackResult, arme = a.weapons[0]) {
   const banc = auCombat([a, c], 5);
-  applyAttackResult(banc.getState, banc.setState, a, c, arme, res);
+  applyAttackResult(banc.getState, banc.setState, a, c, arme, res, { suite: { passe: PASSE } });
   return { etapes: draineEtapes(banc.getState, 50, (e) => 5 * (e.de?.spec.n ?? 1)), banc };
 }
 

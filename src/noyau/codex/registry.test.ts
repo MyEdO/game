@@ -782,7 +782,7 @@ describe('Codex — rangées de référence par id (#1897)', () => {
   const culte = 'culte-de-fixture';
   const bibliotheque = {
     'spells.json': [{ ...sort, id: premier }, { ...sort, id: second }],
-    'gods.json': [{ id: culte, type: 'gods', label: 'Culte de test', source: sort.source, blessings: [], miracles: [second] }],
+    'gods.json': [{ id: culte, type: 'gods', label: 'Culte de test', source: sort.source, blessings: [], miracles: [second], associatedSkills: ['priere'] }],
   } satisfies LivreDeTest;
   const catalogueDesHomonymes = catalogueDeTest(bibliotheque);
 

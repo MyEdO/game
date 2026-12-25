@@ -13,6 +13,7 @@ import { emptyScene } from './monde/scene';
 import { rederivePassiveAttack, type AttackResult } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -48,7 +49,7 @@ const doubleReussi = (h: Combatant, cible: Combatant): AttackResult =>
 function frappe(h: Combatant, cible: Combatant, res: AttackResult, grapple = false): { finale: AttackResult; etapes: string[] } {
   let finale: AttackResult | undefined;
   const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'melee' && p.to === cible.id) finale = p.result; });
-  applyAttackResult(banc.getState, banc.setState, h, cible, epee, res, grapple ? { suite: { grapple: true } } : {});
+  applyAttackResult(banc.getState, banc.setState, h, cible, epee, res, { suite: { passe: PASSE, ...(grapple ? { grapple } : {}) } });
   const etapes = draineCascade(banc.getState, 200, (st) => (st.kind === 'sauvegarde' ? 9 : undefined));
   lache();
   expect(finale, 'la touche finale est émise').toBeDefined();

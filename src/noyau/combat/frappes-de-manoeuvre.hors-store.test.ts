@@ -22,6 +22,7 @@ import { cliquerSurLeCombattant } from '../combatOrParty';
 import type { BattleState } from '../etat';
 import { emptyScene } from '../monde/scene';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -114,7 +115,7 @@ function figurer(c: Combatant, m: { id: string }, cible?: Combatant, d100 = 20):
 }
 /** Joue la figure `m` de l'ennemi `c`, sur lui-même ou sur `cible`. */
 const menerLaFigure = (c: Combatant, m: { id: string }, cible?: Combatant): void =>
-  jouerLaManoeuvre(g, banc.setState, c, { def: entreeDe('maneuvers', m.id, g().catalogue)!, indice: 0 }, null, 0, cible);
+  jouerLaManoeuvre(g, banc.setState, PASSE, c, { def: entreeDe('maneuvers', m.id, g().catalogue)!, indice: 0 }, null, 0, cible);
 /** Joue l'étape en cours : son Test, sa défense, ou son choix. */
 function jouerLEtape(d100: number, choix?: string): void {
   const etape = etapeEnCours()!;

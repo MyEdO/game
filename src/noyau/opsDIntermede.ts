@@ -71,6 +71,7 @@ import {
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import { leverLesMarques } from './marques';
+import { accomplirLActe, jouerLActivite } from './triggeredEffects';
 import { amenager } from './amenagements';
 import { t } from '../i18n';
 
@@ -568,7 +569,9 @@ export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: n
     ...st, ...patch, left: st.left - n, ...(modificateurs ? { modificateurs } : {}),
     ...(typeof cout === 'number' ? {} : { activitesPrises: [...(st.activitesPrises ?? []), cout.id] }),
   } } } });
-  if (typeof cout !== 'number') leverLesMarques(get, set, heroId, cout.id);
+  if (typeof cout === 'number') return;
+  leverLesMarques(get, set, heroId, cout.id);
+  accomplirLActe(get, set, heroId, (h) => jouerLActivite(get, set, h, cout.id));
 }
 
 /** L'op `o` n'agit-elle que pendant la prochaine aventure (`pourLaProchaineAventure` `pendant`) ? LDB 22 l.48 */

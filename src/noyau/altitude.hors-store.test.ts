@@ -71,6 +71,7 @@ import { monterLesVagues } from './shipCrew';
 import { stationsAPrendre } from './stationABord';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { batteryBlock } from './targetingModes';
+import { PASSE } from './laissezPasser.testkit';
 
 const BLESSE: SpellData['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
 const AIRE = { kind: 'area', span: 'diameter', meters: 12 } as SpellData['target'];
@@ -406,7 +407,7 @@ describe('les Sorts et l’altitude (LDB 85 l.437 ; LDB 47 l.28)', () => {
   it.each([['en vol, il reste à bord', 90, ['ballon', 'q']], ['posé, il descend au plus proche', undefined, ['ballon', 's', 'q']]] as const)('le rebond d’une chaîne : %s', (_, altitude, suite) => {
     const hero = lanceur(CHAINE, altitude);
     lu('q').pos = { x: 5, y: 8 };
-    applyCast(banc.getState, banc.setState, hero, [lu('p')], du(CHAINE), evaluateMissile(hero, lu('p'), du(CHAINE), JET, undefined, 0, cat()), true);
+    applyCast(banc.getState, banc.setState, PASSE, hero, [lu('p')], du(CHAINE), evaluateMissile(hero, lu('p'), du(CHAINE), JET, undefined, 0, cat()), true);
     draineCascade(banc.getState);
     expect(g().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'etapeDuSort' && e.etape.etape === 'rebond' ? [e.etape.cible.id] : []))).toEqual(suite);
   });
@@ -415,7 +416,7 @@ describe('les Sorts et l’altitude (LDB 85 l.437 ; LDB 47 l.28)', () => {
     const hero = lanceur(TRAIT, 90);
     hero.pos = pos;
     lu('ballon').wounds.current = 0;
-    applyCast(banc.getState, banc.setState, hero, [lu('ballon')], du(TRAIT), evaluateMissile(hero, lu('ballon'), du(TRAIT), { ...JET, roll: 17 }, undefined, 0, cat()), true);
+    applyCast(banc.getState, banc.setState, PASSE, hero, [lu('ballon')], du(TRAIT), evaluateMissile(hero, lu('ballon'), du(TRAIT), { ...JET, roll: 17 }, undefined, 0, cat()), true);
     const genres = jouerLaFile(banc.getState, { altitude: 5 });
     expect(genres).not.toContain('localisationDeNavire');
     const entrees = g().battle!.log.map((l) => l.entree);
@@ -669,7 +670,7 @@ describe('la fumée a l’altitude de sa pose (LDB 85 l.437 ; maison #7421)', ()
     const hero = lancer(90);
     Object.assign(hero, { altitude: 90, pos: { x: 8, y: 5 } });
     const souffle = { ...souffleDuType(entreeDe('maneuvers', 'souffle', cat())!, 'fumee', undefined, cat()), roundsDeFumee: 2 };
-    resolveManeuver(banc.getState, banc.setState, hero, souffle, 0, null, 0, lu('q'));
+    resolveManeuver(banc.getState, banc.setState, PASSE, hero, souffle, 0, null, 0, lu('q'));
     expect(g().battle!.zones!.map((z) => z.altitude)).toEqual([90]);
     expect(voileDuLieu(g(), null).fumee.every((t) => t.altitude === 90)).toBe(true);
   });

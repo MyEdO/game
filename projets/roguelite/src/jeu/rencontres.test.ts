@@ -128,8 +128,9 @@ describe('les rencontres neuves et le roster', () => {
       const h = recrue(e, p);
       e.envoyer({ type: 'mettreEnReserve', args: [e.engages[e.engages.length - 1].c.id] });
       e.envoyer({ type: 'engagerLeHeros', args: [h.c.id] });
+      const refus = refusDAction(e, e.heros(h.c.id)!, action);
       const r = agirDansLaSalle(e, action, h.c.id);
-      expect(typeof r === 'string' ? r : r.epreuve!.testeur, `${p.id} · ${action}`).toBe(refusDAction(e, h, action) ?? h.c.id);
+      expect(typeof r === 'string' ? r : r.epreuve!.testeur, `${p.id} · ${action}`).toBe(refus ?? h.c.id);
     }
   }, 60_000);
 });
