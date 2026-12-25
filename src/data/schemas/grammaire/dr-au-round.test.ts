@@ -64,15 +64,15 @@ it('admet un État récurrent dont les pions se comptent à la pose', () => {
   expect(validateDataset('spells.json', document('target', { op: 'condition', id: { id: 'aveugle' }, perRound: true, valuePerSL: PAR_DR }), catalogueDuProcessus())).toBeNull();
 });
 
-const traversee = (op: object, champs: object = {}) => ({ op: 'zone', shape: 'disc', onCross: [op], ...champs });
+const traversee = (onCross: object) => ({ op: 'zone', shape: 'disc', onCross });
 const CROSS_TEST = { crossTest: { characteristic: 'agilite', difficulty: 'difficile' } };
 
 describe('à l’expiration et à la traversée d’un Sort', () => {
   it.each([
     ['atExpiry, hors d’un Test', 'target', (perSL: object) => aLExpiration(feuille(blesse(1, perSL))), [PAR_DR, INCANTATION, OPTION], []],
     ['atExpiry, sous un Test', 'target', (perSL: object) => aLExpiration(sousUnTest(blesse(1, perSL))), [INCANTATION, OPTION], [PAR_DR]],
-    ['onCross', 'caster', (perSL: object) => traversee(blesse(1, perSL)), [PAR_DR, OPTION], [INCANTATION]],
-    ['onCross sous crossTest', 'caster', (perSL: object) => traversee(blesse(1, perSL), CROSS_TEST), [OPTION], [PAR_DR, INCANTATION]],
+    ['onCross', 'caster', (perSL: object) => traversee(feuille(blesse(1, perSL))), [PAR_DR, OPTION], [INCANTATION]],
+    ['onCross, sous un Test', 'caster', (perSL: object) => traversee(sousUnTest(blesse(1, perSL))), [OPTION], [PAR_DR, INCANTATION]],
   ] as const)('%s ne lit que le DR d’un Test', (_cas, on, porter, refuses, admis) => {
     for (const perSL of refuses) expect(juger(on, porter(perSL))).toContain('aucun Test ne donne ce DR ici');
     for (const perSL of admis) expect(juger(on, porter(perSL))).toBeNull();

@@ -74,7 +74,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
 import { t } from '../i18n';
 import { caracteristiqueSubstituee } from './traits/dispatch';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, passifsRecus } from './suspension';
 import { competencesTenues } from './competencesTenues';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
@@ -644,7 +644,7 @@ export function testValueSplit(
  *  VDM 13 l.493 ; ADE3 11 l.21 */
 function assistances(meneur: Combatant, { skill }: SujetDuJet, employes = false): Map<string, number> {
   const out = new Map<string, number>();
-  for (const { op, de, horsJeu } of meneur.passifsProjetes ?? []) {
+  for (const { op, de, horsJeu } of passifsRecus(meneur)) {
     if (!skill || de === undefined || (employes && !horsJeu) || op.op !== 'assistance' || !op.tests.some((t) => refCouvre(t.skill, skill))) continue;
     out.set(de, Math.max(out.get(de) ?? 0, op.bonus ?? assistBonus(1, 1)));
   }

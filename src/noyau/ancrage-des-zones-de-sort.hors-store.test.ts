@@ -110,7 +110,7 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
 
     expect(jeu().pendingCast).toBeNull();
     expect(zones()).toHaveLength(1);
-    expect(zones()[0]).toMatchObject({ casterId: lanceur.id, source: { kind: 'sort', id: cible.id }, rounds: 4 });
+    expect(zones()[0]).toMatchObject({ casterId: lanceur.id, source: { kind: 'sort', id: cible.id }, duration: { scale: 'rounds', left: 4 } });
     expect(zones()[0].tiles).toHaveLength(25);
     expect(zoneCovers(zones()[0], { pos: centre })).toBe(true);
     expect(zoneCovers(zones()[0], { pos: { x: 10, y: 5, z: 1 } })).toBe(true);
@@ -142,11 +142,11 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
 
     expect(jeu().pendingCast).toBeNull();
     expect(zones()).toHaveLength(1);
-    expect(zones()[0]).toMatchObject({ casterId: lanceur.id, source: { kind: 'sort', id: point.id }, rounds: 2 });
+    expect(zones()[0]).toMatchObject({ casterId: lanceur.id, source: { kind: 'sort', id: point.id }, duration: { scale: 'rounds', left: 2 } });
     expect(zones()[0].tiles).toHaveLength(9);
     expect(zoneCovers(zones()[0], { pos: dansLeVide })).toBe(true);
     resolveRoundBoundary(jeu, banc.setState);
-    expect(zones().map((zone) => zone.rounds)).toEqual([1]);
+    expect(zones().map((zone) => zone.duration)).toEqual([{ scale: 'rounds', left: 1 }]);
     resolveRoundBoundary(jeu, banc.setState);
     expect(zones()).toEqual([]);
   });

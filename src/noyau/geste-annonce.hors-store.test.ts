@@ -34,6 +34,7 @@ import { entiteDeLaLigne } from './combatLog';
 import type { AttackResult } from '../engine/combat';
 import type { Weapon } from '../engine/types';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
+import { surLOccupant } from './monde/zones.testkit';
 import type { PendingTest } from './pendings';
 
 const EPEE = 'epee-de-la-fixture-6998';
@@ -399,7 +400,7 @@ describe('la traversée d’une zone se dit par les faits de ses ops, sourcés p
   it('une zone de fixture qui blesse de 1 : le seul fait des Blessures', () => {
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 4 } });
     poser(banc, [h], 'h');
-    banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Zone (fixture)', tiles: [{ x: 3, y: 4 }], rounds: 3, onCross: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] }] } });
+    banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Zone (fixture)', tiles: [{ x: 3, y: 4 }], duration: { scale: 'rounds', left: 3 }, onCross: surLOccupant({ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }) }] } });
     const n = g().battle!.log.length;
     applyZoneCrossings(g, banc.setState, g().battle!.combatants[0]!, [{ x: 3, y: 4 }]);
     expect(g().battle!.log.slice(n).map((l) => l.entree)).toEqual([

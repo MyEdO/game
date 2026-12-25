@@ -784,7 +784,7 @@ export function vitrineDesEffets(cat: Catalogue = catalogueDuProcessus()): Vitri
   const zones = rendus.filter((r) => r.zoneVisuel ?? r.impactVisuel).map((r) => ({
     id: r.id,
     label: r.label,
-    zone: zonesQuiDurent([{ label: r.label, tiles: casesDeLaZone, rounds: 1, rendu: { id: r.id } }], () => true, cat)[0],
+    zone: zonesQuiDurent([{ label: r.label, tiles: casesDeLaZone, duration: { scale: 'rounds', left: 1 }, rendu: { id: r.id } }], () => true, cat)[0],
   }));
   const marquees: { kind: EffectSourceKind; entrees: readonly { id: string; label: string; marqueCouleur?: string; marqueVisuel?: string }[] }[] = [
     { kind: 'etat', entrees: etats },

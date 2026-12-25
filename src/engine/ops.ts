@@ -260,7 +260,7 @@ import { armeAuProfilDeLaForme, conjureFormOptions, equipConjuredWeapon, specDAr
 import { competencesDeLaForme, formeDeLaMetamorphose, polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, jusquAuDebutDuProchainTourDe, type Duration } from './duration';
 import { fermerLeGesteOffert } from './gesteOffert';
-import { effetsAgissants, memeSource, suspendSource } from './suspension';
+import { effetsAgissants, memeSource, passifsSousCondition, suspendSource } from './suspension';
 import { eligibleTalent } from './grimoire';
 import { tirerLeSort } from './lecture'; // cycle runtime (lecture→items→ops) : appelé à l'application, jamais à l'init du module
 import {
@@ -616,10 +616,10 @@ function jetEspere(t: TermeDeJet): number {
 export const drDesEffetsDansLaCible = (cat: Catalogue): boolean => getTestPolicy(cat).verdict === 'dr';
 
 /** Les ops passives de `c` que lisent les DR par Compétence et par Caractéristique, hors Traits de `c.traits`, auras et
- *  objets possédés : ses séquelles et ses jauges, et au cœur dont le DR juge la réussite ses autres passifs (`passiveMods` : maladies,
+ *  objets possédés : ses séquelles, ses jauges et ce qu'un `tantQue` tenu lui sert, et au cœur dont le DR juge la réussite ses autres passifs (`passiveMods` : maladies,
  *  mutations, Talents, Traits reçus). LDB 18 l.61, l.72 ; CRB 039 l.153-197 */
 function passifsADR(c: Combatant, cat: Catalogue): PassiveMod[] {
-  if (!drDesEffetsDansLaCible(cat)) return [...traumaPassiveMods(c, cat), ...passifsDesJaugesDuPersonnage(c, cat)];
+  if (!drDesEffetsDansLaCible(cat)) return [...traumaPassiveMods(c, cat), ...passifsDesJaugesDuPersonnage(c, cat), ...passifsSousCondition(c)];
   return passiveMods(c, cat).filter((m) => m.src?.category !== 'trappings' && !(m.src?.category === 'traits' && c.traits?.some((t) => t.id === m.src?.id)));
 }
 
@@ -1053,6 +1053,9 @@ export interface OpsCtx {
   defaultUntilTime?: number;
   /** Durée héritée d'une source ni en Rounds ni d'horloge (`sortDeLEffet`) : jusqu'à un Turn, ou pour l'aventure. Exclusive des deux autres. */
   defaultDuree?: Extract<Duration, { scale: 'tours' | 'adventure' }>;
+  /** Le Test qu'une barrière de zone oppose à un déplacement : la zone, le corps qui l'éprouve et celui qui se déplace, le trajet (départ
+   *  compris), le rang du point où l'échec l'arrête, et les barrières déjà éprouvées. VDM 04 l.373-380 ; LDB 42 l.116 */
+  franchissement?: { mobile: string; trajet: { x: number; y: number; z?: number }[]; arret: number; eprouvees: string[] };
   /** Horloge de jeu (minutes) — base des `castPenalty` à durée en minutes/jours. */
   now?: number;
   /** L'issue du Test courant : son DR alimente les échelles « par +N DR » (`PerSL`) des ops, sa Maladresse la Condition
@@ -1253,6 +1256,10 @@ export function durationFromCtx(ctx: Pick<OpsCtx, 'defaultUntilTime' | 'defaultD
   if (ctx.defaultDurationRounds != null) return { scale: 'rounds', left: ctx.defaultDurationRounds };
   return { scale: 'permanent' };
 }
+
+/** Ce que lit `durationFromCtx` pour rendre la durée `d`. LDB 46 l.119 */
+export const ctxDeLaDuree = (d: Duration): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree'> =>
+  d.scale === 'rounds' ? { defaultDurationRounds: d.left } : d.scale === 'clock' ? { defaultUntilTime: d.until } : d.scale === 'permanent' ? {} : { defaultDuree: { ...d } };
 
 /** Ce qu'une Blessure critique illusoire garde du Sort qui la donne : ses Rounds, son nom, son identité. RM 48 l.405 */
 export type SortDeLIllusion = Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'sourceSpell' | 'sourceSpellId' | 'label'>;
@@ -1461,7 +1468,7 @@ export const OPS_CTX_GELES = [
   'defaultDurationRounds', 'defaultUntilTime', 'defaultDuree', 'now', 'round', 'issue', 'drDIncantation', 'jetDeLAuteur', 'drDOption', 'overcastDurationSteps', 'chosenTableRolls',
   'issueTue', 'woundsDealt', 'degatsDuCoup', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'membreAleatoire', 'causeDeRetenue', 'attackKind', 'origineDuCoup', 'magique', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'affliction', 'cibleEnVue',
-  'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'maladresse', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'ciblesDesignables', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
+  'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'maladresse', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'ciblesDesignables', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound', 'franchissement',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as const;

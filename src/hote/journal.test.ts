@@ -767,13 +767,13 @@ describe('le journal rédige la pose et la dissipation d’une zone de bataille 
   it('C11 : chaque issue, sa phrase et son ton', () => {
     const zone = (libelle: string) => ({ libelle: fixtureText(libelle) });
     const entrees: EntreeDuJournal[] = [
-      { sorte: 'zone', zone: zone('Fumée'), issue: 'posee', rounds: 4, bloqueLaVue: true },
-      { sorte: 'zone', zone: zone('Mur (fixture)'), issue: 'posee', rounds: 3 },
+      { sorte: 'zone', zone: zone('Fumée'), issue: 'posee', duree: { rounds: 4 }, bloqueLaVue: true },
+      { sorte: 'zone', zone: zone('Mur (fixture)'), issue: 'posee', duree: { rounds: 3 } },
       { sorte: 'zone', zone: zone('Mur (fixture)'), issue: 'dissipee' },
     ];
     expect(entrees.map((e) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual([
-      ['Fumée : la zone persiste 4 Round(s) — Lignes de vue bloquées.', 'neutre'],
-      ['Mur (fixture) : la zone persiste 3 Round(s).', 'neutre'],
+      ['Fumée : la zone persiste 4 Rounds — Lignes de vue bloquées.', 'neutre'],
+      ['Mur (fixture) : la zone persiste 3 Rounds.', 'neutre'],
       ['Mur (fixture) se dissipe.', 'neutre'],
     ]);
   });

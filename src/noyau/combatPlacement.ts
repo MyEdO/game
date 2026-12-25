@@ -22,16 +22,19 @@ import {
   footprintN,
   rayonDuCorps,
 } from './monde/footprint';
-import { actorIn, corpsDuCouple, estSuspendu, inBattleId } from './monde/combatants';
+import { actorIn, corpsDuCouple, corpsEntraines, estSuspendu, inBattleId } from './monde/combatants';
 import { emitCombatEvent } from './combatEvents';
 import type { EntreeDuJournal } from '../engine/journal';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
-import { chuteDe } from '../engine/ops';
+import { chuteDe, type OpsCtx } from '../engine/ops';
 import type { Applique } from '../engine/faits';
 import {
+  barriereFranchie,
+  poseurDeLaZone,
   priseDeLaTraversee,
+  traverseeATest,
 } from './monde/zones';
 import { journaliser } from './combatLog';
 import { bus, EVT } from './bus';
@@ -87,7 +90,7 @@ export function displaceSmaller(get: Get, set: SetFn, mover: Combatant): boolean
     if (!free) continue;
     const depart = { ...c.pos };
     placerLeCouple(battle, scene, c, free);
-    applyZoneCrossings(get, set, c, trajetSubi(scene, depart, free));
+    applyZoneCrossings(get, set, c, trajetSubi(scene, depart, free), depart);
     moved = true;
   }
   return moved;
@@ -253,16 +256,29 @@ export function emettreLeDeplacement(get: Get, set: SetFn, mobile: Combatant): b
 /** Traversée de zones persistantes au terme d'un déplacement : chacune prend une fois chaque corps du couple de `mover`, à
  *  l'empreinte de sa monture (`priseDeLaTraversee`, `combatGeomOf`), celles qu'un Test garde après les vortex où il entre
  *  (`toucherQuiEntre`) ; la Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn`
- *  (combat ou groupe) : mort ou inconscient, il reste le référent des formules. LDB 47 ; LDB 48 l.749 ; #211 */
-export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[]): void {
-  const { battle } = get();
-  if (!battle) return;
-  const couple = corpsDuCouple(battle, mover);
+ *  (combat ou groupe) : mort ou inconscient, il reste le référent des formules. Parti de `depart`, il éprouve d'abord les barrières à
+ *  Test de son trajet, une par une dans l'ordre où il les atteint, hors des `eprouvees` : le reste attend l'issue
+ *  (`poursuivreLeFranchissement`). Rend si l'une d'elles l'attend ou l'a jugé. LDB 47 ; LDB 48 l.749 ; VDM 04 l.373-380 ; #211 */
+export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[], depart: Pt = path[0], eprouvees: readonly string[] = []): boolean {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle) return false;
+  const couple = corpsDuCouple(battle, mover), trajet = [depart, ...path];
+  const [garde] = couple.flatMap((c) => (battle.zones ?? []).flatMap((z) => {
+    const cle = `${z.id}:${c.id}`;
+    const f = eprouvees.includes(cle) ? null : barriereFranchie(z, c, trajet, poseurDeLaZone(z, battle.combatants), scene, cat, combatGeomOf(battle, c));
+    return f ? [{ ...f, cle }] : [];
+  })).sort((a, b) => a.arret - b.arret);
+  if (garde) {
+    const { prise, arret, cle } = garde;
+    const franchissement = { mobile: mover.id, trajet, arret, eprouvees: [...eprouvees, cle] };
+    journaliser(get, set, [], 'information', { extra: jouerLaPriseDeZone(get, set, { ...prise, ctx: { ...prise.ctx, franchissement } }) });
+    return true;
+  }
   for (const c of couple) quitterLesAires(get, set, c);
   const traverser = (gardees: boolean): void => {
     for (const c of couple) for (const z of get().battle?.zones ?? []) {
-      if (!!z.crossTest !== gardees) continue;
-      const prise = priseDeLaTraversee(z, c, path, (id) => actorIn(get(), id), get().scene, get().catalogue, combatGeomOf(battle, c));
+      if (traverseeATest(z) !== gardees) continue;
+      const prise = priseDeLaTraversee(z, c, path, (id) => actorIn(get(), id), get().scene, get().catalogue, combatGeomOf(battle, c), depart);
       if (!prise) continue;
       journaliser(get, set, [], 'information', { extra: jouerLaPriseDeZone(get, set, prise) });
       bus.emit(EVT.SCENE_DIRTY);
@@ -271,4 +287,19 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
   traverser(false);
   toucherQuiEntre(get, set, mover, path);
   traverser(true);
+  return eprouvees.length > 0;
+}
+
+/** Le Test d'une barrière de zone est jugé : `franchi`, le déplacement se poursuit ; sinon le couple revient au dernier point avant
+ *  son bord. Les zones du trajet qu'il a fait le prennent alors (`applyZoneCrossings`). VDM 04 l.373-380 ; LDB 42 l.116 */
+export function poursuivreLeFranchissement(get: Get, set: SetFn, { mobile, trajet, arret, eprouvees }: NonNullable<OpsCtx['franchissement']>, franchi: boolean): void {
+  const { battle, scene, catalogue: cat } = get();
+  const mover = inBattleId(battle, mobile);
+  if (!battle || !mover) return;
+  const [depart, ...chemin] = franchi ? trajet : trajet.slice(0, arret + 1);
+  if (!franchi && placerLeCouple(battle, scene, mover, trajet[arret], cat)) {
+    for (const { id } of corpsEntraines(battle, mover)) bus.emit(EVT.ANIM_MOVE, { id, path: [trajet[trajet.length - 1], trajet[arret]] });
+    bus.emit(EVT.SCENE_DIRTY);
+  }
+  applyZoneCrossings(get, set, mover, chemin, depart, eprouvees);
 }

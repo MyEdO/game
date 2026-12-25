@@ -335,12 +335,12 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     // `summon.count` : une `Formula` porte le terme `{rule}`, feuille `idDe('regleOptionnelle')` ; `summon.addTraits`
     // des `traitInstanceSchema`, dont l'`id` est la feuille `idDe('trait')` ; `rollThreshold.thresholds` : le seuil
     // `atLeast` est une `Formula` (terme `{rule}`), ses `ops` imbriquées n'y comptent pas ;
-    // `zone.perRound` : un Flow, dont le Test et les Conditions désignent par id.
-    for (const k of ['grantTrait.trait', 'removeTrait.trait', 'diseaseTestMod.diseases', 'testMod.exceptSkills', 'rollTable.table', 'transform.creature', 'summon.count', 'summon.addTraits', 'grantWeapon.form', 'rollThreshold.thresholds', 'zone.perRound']) {
+    // `zone.perRound`, `zone.onCross` : un Flow, dont le Test et les Conditions désignent par id.
+    for (const k of ['grantTrait.trait', 'removeTrait.trait', 'diseaseTestMod.diseases', 'testMod.exceptSkills', 'rollTable.table', 'transform.creature', 'summon.count', 'summon.addTraits', 'grantWeapon.form', 'rollThreshold.thresholds', 'zone.perRound', 'zone.onCross']) {
       expect(champs.has(k), k).toBe(true);
     }
-    // `entries`/`ops`/`onCross`/`passive` portent des ops IMBRIQUÉES (`z.lazy`) : aucun n'est un champ à slot.
-    for (const k of ['rollTable.entries', 'transform.ops', 'perRound.ops', 'delayed.ops', 'zone.onCross', 'augmentWeapon.passive']) {
+    // `entries`/`ops`/`passive` portent des ops IMBRIQUÉES (`z.lazy`) : aucun n'est un champ à slot.
+    for (const k of ['rollTable.entries', 'transform.ops', 'perRound.ops', 'delayed.ops', 'augmentWeapon.passive']) {
       expect(champs.has(k), k).toBe(false);
     }
   });

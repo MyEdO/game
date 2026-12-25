@@ -18,6 +18,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { flowPorteUneOp } from '../engine/flowCore';
 import type { GameOp } from '../engine/ops';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { spellEffectOps } from '../engine/flowCore';
 import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -49,8 +50,8 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     castCommitZone(banc.getState, banc.setState, T.pos!);
     const wall = (banc.getState().battle!.zones ?? []).find((z) => z.label === 'Mur de feu')!;
     expect(wall).toBeTruthy();
-    expect(wall.rounds).toBe(4); // (BFM 4) Rounds
-    expect(wall.onCross?.some((o) => o.op === 'condition' && o.id.id === 'en-flammes')).toBe(true);
+    expect(wall.duration).toEqual({ scale: 'rounds', left: 4 }); // (BFM 4) Rounds
+    expect(spellEffectOps(wall.onCross).some((o) => o.op === 'condition' && o.id.id === 'en-flammes')).toBe(true);
     // axe O→E → mur VERTICAL passant par le point ; longueur : BFM 4 m + 6 DR alloués / 2 × 4 m = 16 m → 8 cases
     expect(wall.tiles.every((t) => t.x === 10)).toBe(true);
     expect(wall.tiles).toHaveLength(8);
@@ -67,7 +68,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     castCommitZone(banc.getState, banc.setState, { x: 8, y: 10 });
     const zone = (banc.getState().battle!.zones ?? []).find((z) => z.label === 'Forêt d\'épines')!;
     expect(zone).toBeTruthy();
-    const empetreOp = zone.onCross?.find((o): o is Extract<GameOp, { op: 'condition' }> => o.op === 'condition' && o.id.id === 'empetre');
+    const empetreOp = spellEffectOps(zone.onCross).find((o): o is Extract<GameOp, { op: 'condition' }> => o.op === 'condition' && o.id.id === 'empetre');
     expect(empetreOp?.escapeStrength).toEqual({ charOf: 'force-mentale' });
   });
 
@@ -131,7 +132,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     applyCast(banc.getState, banc.setState, caster, [T], findSpellById('grands-feux-d-u-zhul')!, ok, true);
     const fire = (banc.getState().battle!.zones ?? []).find((z) => z.label === "Grands feux d'U'Zhul")!;
     expect(fire).toBeTruthy();
-    expect(fire.rounds).toBe(4); // (BFM) Rounds
+    expect(fire.duration).toEqual({ scale: 'rounds', left: 4 }); // (BFM) Rounds
     expect(flowPorteUneOp(fire.perRound!, (o) => o.op === 'wounds' && o.ignoreAP === true)).toBe(true);
     expect(fire.tiles).toHaveLength(9);
     expect(fire.tiles.some((t) => t.x === 10 && t.y === 10)).toBe(true);

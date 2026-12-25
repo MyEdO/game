@@ -16,11 +16,12 @@ import type { PendingAttack } from '../pendings';
 export function menerAuBout(get: Get, set: Set, mobile: Combatant, dest: Pt, chemin: Pt[], allure?: 'charge'): readonly string[] | undefined {
   const { battle, scene, catalogue: cat } = get();
   if (!battle) return undefined;
+  const depart = mobile.pos && { ...mobile.pos };
   placerLeCouple(battle, scene, mobile, dest, cat);
   displaceSmaller(get, set, mountOf(battle, mobile) ?? mobile);
   for (const c of corpsEntraines(battle, mobile)) get().orienterSelonLeChemin(c.id, chemin);
   const glisses = emettreLApproche(battle, mobile, chemin, allure);
-  applyZoneCrossings(get, set, mobile, chemin);
+  applyZoneCrossings(get, set, mobile, chemin, depart);
   journaliserLEscalade(get, mobile, chemin);
   return glisses;
 }

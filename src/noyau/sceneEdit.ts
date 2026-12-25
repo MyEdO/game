@@ -1243,7 +1243,7 @@ export interface PatchDeZone {
   forme?: ZoneArea['kind'];
   pleine?: true;
   blocksLoS?: boolean;
-  barrier?: boolean;
+  barriere?: boolean;
   couvre?: string[] | null;
 }
 
@@ -1836,7 +1836,7 @@ function zoneDEffetPatchee(zone: SceneEffectZone, patch: PatchDeZone): SceneEffe
   if (patch.forme) out = setEffectZoneArea(out, effectZoneArea(patch.forme, effectZoneRect(out.area)));
   if (patch.pleine) out = clearEffectZoneCarve(out);
   if (patch.blocksLoS !== undefined) out = champ(out, 'blocksLoS', patch.blocksLoS || undefined);
-  if (patch.barrier !== undefined) out = champ(out, 'barrier', patch.barrier ? zone.barrier ?? {} : undefined);
+  if (patch.barriere !== undefined) out = champ(out, 'barriere', patch.barriere ? zone.barriere ?? {} : undefined);
   return patch.couvre === undefined ? out : champ(out, 'couvre', sansVide(patch.couvre));
 }
 

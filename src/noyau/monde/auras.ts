@@ -20,7 +20,7 @@ import { effectRef, type Combatant } from '../../engine/types';
 import type { CodexTarget } from '../../engine/ruleRefs';
 import { distanceDeCombat } from './lineOfSight';
 import { type Scene } from './scene';
-import { type BattleZone, zoneCovers, zoneSansEffetSur } from './zones';
+import { type BattleZone, poseurDeLaZone, zoneCovers, zoneSansEffetSur, zoneTargets } from './zones';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { effetsAgissants } from '../../engine/suspension';
 import { vivante } from '../../engine/structures';
@@ -42,9 +42,9 @@ function aurasEmises(c: Combatant, cat: Catalogue): { aura: AuraPortee; src: Cod
 
 /** Les `passifsProjetes` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. Une aura au `maitre` ne
  *  touche que le propriétaire de la bête émettrice qui lui est liée (`estLieeAuMaitre`) ; sans case, hors rencontre, un
- *  propriétaire et ses bêtes liées sont ensemble. Une zone projette ses `passive` sur ceux qu'elle couvre. Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source.
- *  ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 13 l.469 ; VDM 02 l.349-351 */
-export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], zones: readonly BattleZone[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
+ *  propriétaire et ses bêtes liées sont ensemble. Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source.
+ *  ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 13 l.469 */
+export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
   const mpt = sceneMetresPerTile(scene);
   const out = new Map<string, PassiveMod[]>();
   const maitres = new Map(possessions.filter((p) => estLieeAuMaitre(p, catalogueDuProcessus())).map((p) => [p.uid, p.ownerId]));
@@ -69,12 +69,22 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
       }
     }
   }
+  return out;
+}
+
+/** Les passifs que les `zones` donnent à ceux qu'elles couvrent et concernent (`zoneTargets`), par id : une seule fois chaque passif d'un même
+ *  Sort, sans cumul. VDM 02 l.349-351 ; LDB 46 l.119 */
+export function passifsDesZones(scene: Scene | null, combatants: readonly Combatant[], zones: readonly BattleZone[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
+  const out = new Map<string, PassiveMod[]>();
   for (const zone of zones) {
     if (!zone.passive) continue;
     const src = zone.source && effectRef({ source: zone.source });
+    const caster = poseurDeLaZone(zone, combatants);
     for (const c of combatants) {
-      if (isOutOfAction(c, cat) || !zoneCovers(zone, c, scene, cat) || zoneSansEffetSur(zone, c, cat)) continue;
-      out.set(c.id, [...(out.get(c.id) ?? []), ...structuredClone(zone.passive).map((op) => ({ op, ...(src ? { src } : {}), ...(zone.casterId ? { de: zone.casterId } : {}) }))]);
+      if (isOutOfAction(c, cat) || !zoneCovers(zone, c, scene, cat) || !zoneTargets(zone, c, caster, cat) || zoneSansEffetSur(zone, c, cat)) continue;
+      const recus = out.get(c.id) ?? [];
+      const neufs = zone.passive.filter((op) => !recus.some((m) => memeSource(m.src, src) && JSON.stringify(m.op) === JSON.stringify(op)));
+      out.set(c.id, [...recus, ...structuredClone(neufs).map((op) => ({ op, ...(src ? { src } : {}), ...(zone.casterId ? { de: zone.casterId } : {}) }))]);
     }
   }
   return out;

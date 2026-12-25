@@ -86,7 +86,7 @@ import {
   passifsAvecLesTraits,
 } from './trauma';
 import { incomingDamageNullified } from './mitigation';
-import { effetsAgissants, memeSource, quiSEcoule, suiviDeLaSuspension, suspendLeTemps, tempsSuspendu } from './suspension';
+import { effetsAgissants, memeSource, passifsRecus, quiSEcoule, suiviDeLaSuspension, suspendLeTemps, tempsSuspendu } from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { apercoit } from './perception';
@@ -553,7 +553,7 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   if (inst.id === COND.inconscient && saignementRetientLeReveil(c, cat)) return { motif: 'etatVerrouille' };
   const acte = acteQuiLeve(inst);
   if (acte != null) return { motif: inst.unlockBy == null ? 'verrouJusquALaFinDeLaRencontre' : 'verrouParActe', acte };
-  const passage = c.passifsProjetes?.find((m) => m.op.op === 'etatTenace' && m.op.verrou && m.op.etat.id === inst.id)?.src;
+  const passage = passifsRecus(c).find((m) => m.op.op === 'etatTenace' && m.op.verrou && m.op.etat.id === inst.id)?.src;
   if (passage) return { motif: 'verrouDUnPassif', etat: { id: inst.id }, par: passage };
   if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 13 l.972
   const type = entreeDe('etats', inst.id, cat);
@@ -660,7 +660,7 @@ export function pionsRetirables(c: Combatant, name: string, parSaSource = false,
   etatExige(name, cat);
   const existing = c.conditions.find((x) => x.id === name);
   if (!existing || (!parSaSource && isConditionLocked(existing, c, cat))) return 0;
-  if (parLeRepos && c.passifsProjetes?.some((m) => m.op.op === 'etatTenace' && m.op.etat.id === name)) return 0;
+  if (parLeRepos && passifsRecus(c).some((m) => m.op.op === 'etatTenace' && m.op.etat.id === name)) return 0;
   return parSaSource ? existing.value : Math.max(0, natifs(existing) - nombreProtege(existing, c, cat, parLeRepos));
 }
 

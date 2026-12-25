@@ -7,6 +7,7 @@ import { combattantsReecrits, type ChampAuxCombattants } from './combattantsDeLE
 import { circonstancesDuGroupe, faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
 import { evalCondition } from '../engine/flowCore';
+import { syncDerivedConditions } from '../engine/conditions';
 import { passiveMods } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -16,7 +17,7 @@ import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { EtatDeJeu, PorteurDObjectif } from './etat';
 import { brouillonTenu } from './acteDeSoin';
-import { aurasDuCombat } from './monde/auras';
+import { aurasDuCombat, passifsDesZones } from './monde/auras';
 import { passifsDesPassages } from './monde/passages';
 import { passifsDuSeulPorteur } from './tenebres';
 import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
@@ -97,7 +98,7 @@ function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  * lui (`avec-son-proprietaire`, comme `compagnonsDuHeros`), et l'aide des employés de son Entreprise
  * (`passifsDuPersonnel`) : il est copié (`combattantsReecrits`). ADE3 70 l.27 ; ADE3 71 l.15 ; ADE3 11 l.21
  * Un `tantQue` se juge là où se tient qui le reçoit : reçu d'autrui et tenu, il se projette déplié ; du porteur lui-même et tenu, il se
- * projette tel quel, et `passifsSousCondition` en sert les passifs. Les Traits prêtés suivent (`synchroniserLesTraitsConferes`).
+ * projette tel quel, et `passifsSousCondition` en sert les passifs ; ceux d'une zone (`passifsDesZones`) aussi, sous un `tantQue` toujours tenu. Les Traits prêtés suivent (`synchroniserLesTraitsConferes`), et en combat les États dérivés (`syncDerivedConditions`).
  * LRCC 23 l.429 ; LDB 48 l.595-603 ; VDM 08 l.259-272
  */
 function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
@@ -108,10 +109,12 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   const lieu = faitsDuLieu(() => s);
   const tenu = (c: Combatant, { op, de }: PassiveMod): boolean => op.op === 'tantQue'
     && evalCondition(op.si, combatConditionCtx(c, { caster: inBattleId(battle, de) ?? c, now: s.gameTime, catalogue: cat }, lieu), cat);
+  const desZones = passifsDesZones(s.scene, battle?.combatants ?? [], battle?.zones);
   const voulusPour = (c: Combatant, ...places: readonly ReadonlyMap<string, PassiveMod[]>[]): Combatant['passifsProjetes'] => {
     const recus = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
     const projetes = [
       ...recus.flatMap((m) => (m.op.op !== 'tantQue' ? [m] : tenu(c, m) ? m.op.passive.map((op) => ({ ...m, op })) : [])),
+      ...(desZones.get(c.id) ?? []).flatMap((m): PassiveMod[] => (m.op.op !== 'tantQue' ? [{ ...m, op: { op: 'tantQue', si: { kind: 'always' }, passive: [m.op] } }] : tenu(c, m) ? [m] : [])),
       ...structuredClone(passiveMods(c, cat).filter((m) => tenu(c, m))), // #2097
     ];
     return projetes.length ? projetes : undefined;
@@ -119,8 +122,9 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
   const sansPret = (c: Combatant): boolean => !c.traits?.some((t) => t.donneur !== undefined);
   let change = false;
+  const etats: EtatDeJeu['pendingLogQueue'] = [];
   if (battle) {
-    const auras = aurasDuCombat(s.scene, battle.combatants, possessions, battle.zones);
+    const auras = aurasDuCombat(s.scene, battle.combatants, possessions);
     const desPassages = passifsDesPassages(s.scene, battle.combatants);
     for (const c of battle.combatants) {
       const voulus = voulusPour(c, auras, desPassages);
@@ -128,6 +132,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
       if (inchange && sansPret(c)) continue;
       c.passifsProjetes = voulus;
       if (!synchroniserLesTraitsConferes(c, cat) && inchange) continue;
+      etats.push(...syncDerivedConditions(c, cat, s.gameTime).map((entree) => ({ entree, cid: c.id })));
       change = true;
     }
   }
@@ -151,7 +156,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     const rapproche = { ...c, passifsProjetes: voulus };
     return synchroniserLesTraitsConferes(rapproche, cat) || !inchange ? rapproche : c;
   }, !battle && !s.vessel && memeAide && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
-  return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}) };
+  return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}), ...(etats.length ? { pendingLogQueue: [...s.pendingLogQueue, ...etats] } : {}) };
 }
 
 /**

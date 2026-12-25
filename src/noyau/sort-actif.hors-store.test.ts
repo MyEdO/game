@@ -112,7 +112,7 @@ describe('un Sort actif ne se relance pas (LDB 46 l.119)', () => {
     const banc = ouvrir();
     lancer(banc, MUR);
     let { zones } = banc.getState().battle!;
-    while (zones?.length) ({ zones } = decayZones(zones));
+    while (zones?.length) ({ zones } = decayZones(zones, 0));
     banc.setState({ battle: { ...banc.getState().battle!, zones } });
     expect(refus(banc, MUR)).toBeNull();
   });

@@ -8,7 +8,7 @@ import { appliquerLInstantane, instantaneDeLaCoop } from '../noyau/coop';
 import { casesDeLaFuite } from '../noyau/combatFlow';
 import { computeStateVisible } from '../noyau/visionState';
 import { effetsDeLAppel } from '../noyau/effetsDeLAppel';
-import type { PartDeZone } from '../noyau/monde/zones';
+import type { BattleZone, PartDeZone } from '../noyau/monde/zones';
 import type { CatalogueDeLaPartie } from '../noyau/machinerieDuNoyau';
 import { contenu } from '../scenes/fixtures/contenuDuCommun';
 import { scenario } from '../scenes/test-scenarios/rue-du-48';
@@ -146,7 +146,7 @@ describe('ce que voit le groupe', () => {
 
   it('une zone qui dure et la visée d’un adversaire se posent au sol dans leur forme', () => {
     const disque = { x: 31, y: 41, forme: { kind: 'disque' as const, rayon: 1.5 } };
-    const zones = [{ label: 'Fumée', tiles: [disque], rounds: 2, rendu: { id: 'souffle-de-fumee' } }];
+    const zones: BattleZone[] = [{ label: 'Fumée', tiles: [disque], duration: { scale: 'rounds', left: 2 }, rendu: { id: 'souffle-de-fumee' } }];
     const { nappes } = terrainEnVue({ ...depart, battle: { ...depart.battle!, zones }, actorAoe: { casterId: 'x', cases: [{ ...disque, y: 43 }] } }).sol!;
     expect(nappes.map((n) => [n.couleur === null, Math.max(...n.contour.map((p) => p.x))])).toEqual([[false, 32.5], [true, 32.5]]);
   });

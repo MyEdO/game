@@ -46,7 +46,7 @@ export const famille = 'entite';
 /** Ce que lit la Condition de lancement d'un sort : la vue du lanceur et de la cible, le lieu où ils se tiennent, la fiche de la
  *  cible et l'heure (`refusSelonLaCible`, `noyau/combatFlow.ts`). LDB 43 l.115 ; DSLF 024 l.13 */
 const KINDS_DU_LANCEMENT: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
-  'always', 'all', 'any', 'not', 'time', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'personnageJoueur', 'immunitePsychologique',
+  'always', 'all', 'any', 'not', 'time', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'personnageJoueur', 'immunitePsychologique', 'profane',
   'eclairage', 'terrain', 'pleinAir', 'milieu', 'astreVisible', 'environnement', 'engaged', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
 ]);
 

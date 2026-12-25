@@ -2,6 +2,7 @@
  * Les clauses que des Sorts posent sur ce que la cible porte, teste, charge ou subit, chacune jouée de l'incantation à son
  * lecteur. MyEdO/game#7528
  */
+import { dureeEnMinutes } from './monde/zones.testkit';
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { severiteDuPorteur } from '../engine/critical';
@@ -11,7 +12,6 @@ import { cibleDuTest, jeterLeDe, probabiliteDeReussite, relancer, seuilModule, t
 import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { skillDRBonusLines } from '../engine/ops';
-import { TIME_COST } from '../engine/timeCost';
 import { imposerLesD100 } from './battleRng.testkit';
 import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
@@ -442,7 +442,7 @@ describe('Les clauses sous un choix', () => {
     const combat = silence();
     const { banc, qui } = combat;
     const [zone] = banc.getState().battle!.zones!;
-    expect(zone.rounds * TIME_COST.combatRound).toBe(6);
+    expect(dureeEnMinutes(zone, banc.getState().gameTime)).toBe(6);
     deplacer(combat, 'c', 9);
     deplacer(combat, 'loin', 2);
     expect([sonParvient(qui('c'), qui('c')), sonParvient(qui('loin'), qui('l'))]).toEqual([true, false]);

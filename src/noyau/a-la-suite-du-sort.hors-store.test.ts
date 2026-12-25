@@ -23,6 +23,7 @@ import { etatInitialDuJeu, type BattleState } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { actorIn } from './monde/combatants';
 import { emptyScene } from './monde/scene';
+import { surLOccupant } from './monde/zones.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
 import { netDuTest } from './contre-sort.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
@@ -69,7 +70,7 @@ const TANT_QUE = sort('tant-que-son-etat-tient', {
   ] }),
 });
 const MUR = sort('mur-projectile', { missile: true, duration: { kind: 'rounds', value: 5 }, effects: ops('caster', {
-  op: 'zone', shape: 'wall', lengthMeters: 4, onCross: [{ op: 'wounds', amount: 10, ignoreTB: false, ignoreAP: false }],
+  op: 'zone', shape: 'wall', lengthMeters: 4, onCross: surLOccupant({ op: 'wounds', amount: 10, ignoreTB: false, ignoreAP: false }),
 }) });
 const SORTS = [FEU, ESPRIT, EXPLOSE, TANT_QUE, MUR];
 

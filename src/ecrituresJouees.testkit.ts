@@ -297,8 +297,8 @@ const tenirUnObjet = (s: SessionDEdition): SessionDEdition => presser(s, choixDe
 const ENROLE = { fiche: 'sergent-du-guet', branches: ['valeur/appearance/ajouter', 'valeur/appearance/apparencesObjets'] } as const;
 
 /** Les zones tracées à l'outil Zone, chacune par sa sorte, de la case `(de, de)` à la case `(a, a)`, et les boutons de
- *  son inspecteur pressés avant son jeu : la zone d'effet barre le passage (`zone/barrier`). */
-const ZONES = [['effect', 2, 3, ['zone/barrier']], ['trigger', 0, 1, []]] as const;
+ *  son inspecteur pressés avant son jeu : la zone d'effet barre le passage (`zone/barriere`). */
+const ZONES = [['effect', 2, 3, ['zone/barriere']], ['trigger', 0, 1, []]] as const;
 
 /** La case du point d'entrée posé avant l'inspecteur de la rencontre, que son adversaire ancre (#5252). */
 const ANCRE = { x: 1, y: 8 } as const;
