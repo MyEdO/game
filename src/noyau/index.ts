@@ -40,7 +40,7 @@ export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
 export { integritesDeLieu } from './integrite';
 export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
-export { previewAttack, activeCombatant, objetsPrisEnMain, ordreDuRoundSuivant } from './combatFlow';
+export { previewAttack, activeCombatant, casesDeLaPose, objetsPrisEnMain, ordreDuRoundSuivant } from './combatFlow';
 
 export {
   AVAILABILITIES,

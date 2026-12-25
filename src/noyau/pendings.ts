@@ -1796,8 +1796,6 @@ export type LancerRetenu = PendingCast & { passe: LaissezPasser };
 /** Ce que l'adversaire d'un fuyard fait de son Attaque gratuite : la porter, y renoncer, ou y renoncer pour le poursuivre de
  *  plus près. LDB 15 l.63 ; AA 10 l.434 */
 export type IssueDuCoupDeFuite = 'frapper' | 'laisser' | 'poursuivre';
-/** Une séquelle infligée par une scène, à la `location` du coup. LDB 18 l.194-286 */
-export type TraumaInflige = Pick<Extract<Effect, { type: 'inflictTrauma' }>, 'trauma' | 'location'>;
 /** Ce que devient un coup que la porte d'infraction ne laisse pas partir : il attend un choix ou un Test, ou il est perdu. LDB 40 l.25-31 ; LDB 41 l.76 */
 export type SortDuCoup = 'attend' | 'perdu';
 /** Le coup qu'un Test joué avant lui retient (étapes `protection`, `mainEnsanglantee` et `pointage`), par site de reprise : l'attaque

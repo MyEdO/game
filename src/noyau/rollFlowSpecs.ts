@@ -87,6 +87,7 @@ import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { arreterLeTestEtendu } from './testsDeScene';
 import { paresseux } from '../lib/paresseux';
 import { garanti } from '../lib/garanti';
+import { zoneEnPose } from './targetingHolder';
 import { nomEnVue } from './visionDuGroupe';
 import {
   lancerLAttaque,
@@ -1218,6 +1219,8 @@ export const FLOWS = paresseux({
       blessuresDuMoteurContreDR(get, set);
     },
     onCancel: renoncerALIncantation,
+    // LDB 47 l.15, l.28
+    clotures: { annuler: (p) => !!zoneEnPose({ pendingCast: p, pendingSiegeAim: null }) },
     colereAuCorps: true,
     // LDB 46 l.24 (#1031) ; ADE II 04 l.181
     refusDAnnuler: (s, p) => (p.rituel ? { motif: 'rituelEntame', qui: nomDuPorteurOuAbsence(s, p.casterId) } // VDM 02 l.391

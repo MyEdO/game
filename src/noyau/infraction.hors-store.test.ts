@@ -73,8 +73,7 @@ const porte = () => g().pendingCascade?.participants[g().pendingCascade!.cursor]
 /** Répond `cle` à la porte ouverte, et laisse le geste se rejouer. */
 function repondre(cle: 'renoncer' | 'persister'): void {
   expect(porte()?.kind).toBe('infraction');
-  g().jetRegler('cascade', 'choix', cle, porte()!.id);
-  g().jetValider('cascade');
+  avanceEtapeCascade(g, undefined, () => cle);
   banc.avancer(1);
 }
 const frapper = (opts: object = {}) => g().cliquerLeCombattant('e', { confirm: true, ...opts });

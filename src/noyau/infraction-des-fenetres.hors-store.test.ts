@@ -3,6 +3,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { avecLesTables } from './noyau.testkit';
+import { tablesDuJeu } from './tablesDuJeu';
 import {
   advanceTurn,
   aiAvailableFreeAttack,
@@ -42,6 +44,7 @@ import type { AttackResult } from '../engine/combat';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/conditions';
+import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage } from '../engine/engagement';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
@@ -56,6 +59,8 @@ import { choixDuLancement } from '../engine/spellRange';
 import { drFixe } from '../engine/tests.testkit';
 import { catalogueDesVents, DOMAINE_A, SORT_A } from '../engine/ventsDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { cleDuConsentement } from '../engine/actesReconnus';
+import { fermerLesGestes, infractionsDuGeste } from '../engine/magic';
 import { focaliserJusquA } from './sortDeTest.testkit';
 import { nomDe } from '../engine/nom';
 
@@ -1481,6 +1486,148 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       });
     });
 
+    it('la Conscience ratée de la machine, qui ne lui coûte pas l’Action, passe son tour au lieu de le rouvrir (CRB 066 l.77)', () => {
+      banc = ouvrirLeBanc({ catalogue: catalogueFacile5e() });
+      const h = { ...tenuPar('sigmar', 'garde', mage(POUSSEE)), kind: 'ennemi' } as Combatant;
+      const effet = h.activeEffects![0] as { gardeDesCommandements: { flow: object } };
+      effet.gardeDesCommandements.flow = { ...effet.gardeDesCommandements.flow, echec: { kind: 'sequence', etapes: [] } };
+      bataille(h, cible(true, true, { pos: { x: 13, y: 12 } }));
+      deDeCombat(95);
+      armerLaSuite(banc.getState, banc.setState, vif(), { kind: 'zone', spellId: POUSSEE, centre: { x: 12, y: 12 } }, 0);
+      expect([g().battle!.turn, g().battle!.acted, !!g().pendingCast, vif('nain').conditions]).toEqual([1, false, false, []]);
+    });
+
+    describe('l’incantation en Action gratuite passe la même porte', () => {
+      const LIBRE = { id: 'libre-de-test', type: 'talents', label: 'Libre', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, test: null, combat: { incantationLibre: { niMax: 5 } } };
+      const etatDuGeste = () => [kinds()[0] ?? null, !!g().pendingCast, vif().sinPoints ?? 0, elanDe(vif())];
+      function ouvrir(tenu: Tenu, de: number) {
+        const cat = catalogueFacile5e();
+        banc = ouvrirLeBanc({ catalogue: { ...cat, 'talents.json': [...cat['talents.json'], LIBRE] } as unknown as Catalogue });
+        bataille(tenuPar('sigmar', tenu, { ...mage(POUSSEE), talents: [talent('libre-de-test')] as never, advantage: elanFixe(2) }), cible(false, true, { pos: { x: 13, y: 12 } }), loin());
+        deDeCombat(de);
+        g().incanterEnActionGratuite('h', POUSSEE);
+      }
+      function lancer() {
+        g().jetLancer('incantation');
+        g().jetImposerLeResultat('incantation', 13);
+        g().jetValider('incantation');
+        return combien(mener({}), 'infraction');
+      }
+
+      it('un prêtre renonce sans rien payer, puis persiste : un avertissement, 2 Points de Péché', () => {
+        ouvrir('pretre', 20);
+        expect(etatDuGeste()).toEqual(['infraction', false, 0, 2]);
+        mener({ infraction: 'renoncer' });
+        expect(etatDuGeste()).toEqual([null, false, 0, 2]);
+        g().incanterEnActionGratuite('h', POUSSEE);
+        avanceEtapeCascade(g, undefined, () => 'persister');
+        banc.avancer(1);
+        expect(etatDuGeste()).toEqual(['incantation', true, 0, 2]);
+        expect([lancer(), ...etatDuGeste(), vif('nain').conditions.length]).toEqual([0, null, false, 2, 0, 1]);
+      });
+
+      it.each([[5, true], [95, false]])('sous la garde, la Conscience au dé %i décide du lancement', (de, part) => {
+        ouvrir('garde', 20);
+        expect(etatDuGeste()).toEqual(['protection', false, 0, 2]);
+        avanceEtapeCascade(g, () => de);
+        banc.avancer(1);
+        expect(etatDuGeste()).toEqual([part ? 'incantation' : null, part, 0, 2]);
+        if (part) expect([lancer(), ...etatDuGeste(), vif('nain').conditions.length]).toEqual([0, null, false, 0, 0, 1]);
+      });
+    });
+
+    describe('la zone d’un sort jeté peut toujours s’abandonner à sa pose (LDB 47 l.15, l.28)', () => {
+      const COMETE = 'comete-a-deux-queues';
+      /** La Comète de `h` jetée dans une salle de 5 cases de côté, le Nain au milieu : chaque case le touche. */
+      function enPose(croyant: boolean) {
+        banc = ouvrirLeBanc({ catalogue: FACILE });
+        const h = tenuPar('sigmar', 'pretre', { ...mage(COMETE), pos: { x: 1, y: 1 }, talents: [talent('invocation', 'sigmar')] as never });
+        if (!croyant) h.talents = h.talents!.filter((x) => x.talentId !== 'beni');
+        bataille(h, cible(false, true, { pos: { x: 2, y: 2 } }), autre({ pos: { x: 3, y: 3 } }));
+        banc.setState({ scene: emptyScene('salle', 5, 5) });
+        deDeCombat(20);
+        g().incanterLeSort('h', COMETE);
+        g().jetLancer('incantation');
+        g().jetImposerLeResultat('incantation', 13);
+        expect(g().jetAnnuler('incantation'), 'avant la pose, le jet lancé tient').toBeUndefined();
+        expect(!!g().pendingCast).toBe(true);
+        g().jetValider('incantation');
+        expect(g().pendingCast!.zone).toMatchObject({ placing: true, center: null });
+      }
+      const sorti = () => [vif().sinPoints ?? 0, vif('nain').wounds.current, vif('autre').wounds.current, !!g().pendingCast, g().battle!.acted, reste()];
+      const SANS_EFFET = [0, 90, 90, false, true, VIDE];
+
+      it('chaque case enfreint : renoncer à chacune ramène à la pose, renoncer au sort en sort', () => {
+        enPose(true);
+        for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) {
+          g().cliquerLaCaseDuCombat({ x, y });
+          expect(kinds()[0], `${x},${y}`).toBe('infraction');
+          avanceEtapeCascade(g, undefined, () => 'renoncer');
+          banc.avancer(1);
+          expect(g().pendingCast?.zone?.placing).toBe(true);
+        }
+        banc.jouerLaCase('renoncement-zone');
+        mener({});
+        expect(sorti()).toEqual(SANS_EFFET);
+      });
+
+      it.each([[false], [true]])('un laïc aussi, le jet figé par un Contre-sort : %s (LDB 46 l.156)', (fige) => {
+        enPose(false);
+        if (fige) banc.setState({ pendingCast: { ...g().pendingCast!, counterspellRouted: true } });
+        banc.jouerLaCase('renoncement-zone');
+        mener({});
+        expect(sorti()).toEqual(SANS_EFFET);
+      });
+
+      it('revenu à la fenêtre, le jet lancé ne s’annule plus', () => {
+        enPose(false);
+        banc.jouerLaCase('retour-zone');
+        g().jetAnnuler('incantation');
+        expect([!!g().pendingCast, g().refus?.raison.motif, g().battle!.acted]).toEqual([true, 'castCancelLocked', false]);
+      });
+
+      describe('l’issue du Test du sort se joue une fois, par quelque chemin qu’il se close (MSRC 16 l.152)', () => {
+        /** Les lanceurs dont l'issue du Test d'incantation s'est jouée (`issueDuTest`), dans l'ordre. */
+        let closes: string[] = [];
+        /** `h`, tenu par `tenu`, a jeté et réussi `sort` sur `vise` ; `ensuite` règle la fenêtre. */
+        function jete(tenu: Tenu, sort: string, vise?: string, ensuite: () => void = () => {}): void {
+          banc = ouvrirLeBanc({ catalogue: FACILE });
+          closes = [];
+          const { clotures } = tablesDuJeu();
+          avecLesTables({ clotures: { ...clotures, issueDuTest: (get, set, c) => { if ('skill' in c.jet.teste && ['langue', 'priere'].includes(c.jet.teste.skill?.id ?? '')) closes.push(c.actorId); clotures.issueDuTest(get, set, c); } } });
+          const h = tenuPar('sigmar', tenu, { ...mage(sort), talents: [talent('invocation', 'sigmar')] as never });
+          bataille(h, cible(false, true, { pos: { x: 15, y: 12 } }), autre({ pos: { x: 15, y: 13 } }), loin());
+          deDeCombat(20);
+          g().incanterLeSort('h', sort);
+          if (vise) g().cliquerLeCombattant(vise, { confirm: true });
+          g().jetLancer('incantation');
+          g().jetImposerLeResultat('incantation', 13);
+          ensuite();
+        }
+        const agrandie = () => g().jetRegler('incantation', 'surincantationZone', 1);
+        const ajoutee = () => { g().jetRegler('incantation', 'surincantationCibles', 1); g().jetRegler('incantation', 'ciblesSupplementaires', ['nain']); };
+        const valide = () => g().jetValider('incantation');
+        /** Une Conscience ratée ferme à `h` ce que `geste` trahit, le jet encore à valider. */
+        const dejaRatee = () => {
+          const faits = faitsDuSort(vif(), [vif('nain')], entreeDe('spells', g().pendingCast!.spellId, CAT)!, CAT, undefined);
+          fermerLesGestes(vif(), faits.flatMap((f) => infractionsDuGeste(vif(), 'sigmar', f, g().gameTime, CAT).map((k) => cleDuConsentement(k.cle, f.victime))), g().gameTime, true);
+        };
+        it.each<[string, () => void]>([
+          ['la fenêtre d’infraction après le jet, renoncée', () => { jete('pretre', 'poussee', undefined, agrandie); valide(); expect(kinds()[0]).toBe('infraction'); mener({ infraction: 'renoncer' }); }],
+          ['la Conscience ratée, la zone en pose', () => { jete('garde', COMETE); valide(); g().cliquerLaCaseDuCombat({ x: 15, y: 12 }); expect(mener({ infraction: 'persister' }, 95).map((e) => e.kind)).toContain('protection'); }],
+          ['l’annulation à la pose', () => { jete('pretre', COMETE); valide(); g().jetAnnuler('incantation'); }],
+          ['les cibles de la Surincantation retirées', () => { jete('pretre', 'flechette', 'autre', ajoutee); valide(); mener({ infraction: 'renoncer' }); }],
+          ['le geste déjà perdu, à la validation', () => { jete('garde', 'poussee', undefined, agrandie); dejaRatee(); valide(); }],
+          ['le geste déjà perdu, les cibles ajoutées retirées', () => { jete('garde', 'flechette', 'autre', ajoutee); dejaRatee(); valide(); }],
+          ['la zone posée', () => { jete('pretre', COMETE); valide(); g().cliquerLaCaseDuCombat({ x: 12, y: 20 }); }],
+        ])('%s', (_nom, jouer) => {
+          jouer();
+          for (let i = 0; i < 5; i++) { mener({}); banc.avancer(1); }
+          expect([g().pendingCast, closes, vif('nain').wounds.current]).toEqual([null, ['h'], 90]);
+        });
+      });
+    });
+
     it('le tourbillon pris dans la fenêtre d’attaque juge tous les Engagés (DPG 21 l.203)', () => {
       const h = tenuPar('sigmar', 'pretre', { talents: [talent('tourbillon-de-mort')] as never, fortune: 2, characteristics: { ...CARS, 'capacite-de-combat': 90 } });
       const [n, a] = [cible(false, true), autre()];
@@ -1535,6 +1682,11 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       g().jetImposerLeResultat('incantation', 13);
       expect(g().pendingCast?.result).toMatchObject({ cast: true });
       valider();
+    };
+    /** Le cœur 5e, chaque Sort au Niveau d'Incantation 2. */
+    const catalogueFacile5e = (): Catalogue => {
+      const cat = catalogueDuJeu5e();
+      return { ...cat, 'spells.json': cat['spells.json'].map((s) => (s.cn == null ? s : { ...s, cn: 2 })) } as Catalogue;
     };
     /** Le livre, ses Sorts à NI 2. */
     const FACILE = { ...CAT, 'spells.json': CAT['spells.json'].map((s) => (s.cn == null ? s : { ...s, cn: 2 })) } as Catalogue;

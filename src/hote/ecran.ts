@@ -2226,10 +2226,11 @@ function partDuTour(e: (typeof ACTIONS)[number]['coutAction'], valeurs: Bouton[]
   };
 }
 
-/** La fin du tour d'un combat en cours dont la barre n'est pas ouverte : fermée de la `raison` de la barre, sans suite. */
-function finDuTourFermee(raison: string): Choix {
+/** Le tour d'un combat en cours dont la barre n'est pas ouverte : les `sorties` du ciblage que la carte tient, et la fin du
+ *  tour fermée de la `raison` de la barre, sans suite. */
+function tourTenu(raison: string, sorties: Bouton[]): Choix {
   const fin = actionDeLOffre('fin-de-tour');
-  return partDuTour('aucun', [{
+  return partDuTour('aucun', [...sorties, {
     type: 'bouton', id: fin.id, libelle: fin.label, jeu: { suite: [] }, presse: false, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[fin.id] ?? null, refus: raison, icone: fin.icon,
     place: PLACE_DE_LA_SURFACE[fin.surface],
   }]);
@@ -2247,10 +2248,12 @@ function finDuTourFermee(raison: string): Choix {
  *  pas projetée. Une offre sans geste, dont la case attend un paramètre que seule la console choisit, n'a pas de bouton.
  *  Chaque offre porte la place de la barre où se dessine son action (`PLACE_DE_LA_SURFACE`), et le candidat d'une
  *  pastille du champ l'entité qui le porte (`sur`).
- *  Hors de la barre ouverte, un combat en cours ne porte que la fin du tour fermée (`finDuTourFermee`). */
+ *  Hors de la barre ouverte, un combat en cours ne porte que les sorties du ciblage que la carte
+ *  tient et la fin du tour fermée (`tourTenu`). */
 function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Choix[] {
   const cat = catalogueDu(etat);
-  if (c.offres === null) return c.fin === null && c.barre.raison !== null ? [finDuTourFermee(humanizeRefus(c.barre.raison, cat))] : [];
+  const raison = c.fin === null && c.barre.raison !== null ? humanizeRefus(c.barre.raison, cat) : null;
+  if (c.offres === null) return raison === null ? [] : [tourTenu(raison, [])];
   const barre = etatDeLaBarre(etat);
   const items = barre.forme === 'ouverte' ? barre.active.items ?? [] : [];
   const offres = c.offres.liste.filter((o) => o.geste || o.candidats.some((k) => k.geste));
@@ -2266,6 +2269,7 @@ function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comba
     type: 'bouton', id: o.id, libelle: action(o).label, jeu: jeuDe(garanti(o.geste, o.id, 'geste de l’offre')), presse: o.armee, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[o.id] ?? null, refus: humanizeRefus(o.refus, cat), icone: action(o).icon,
     apercu: apercuDeLAction(action(o)), ...place(o),
   });
+  if (raison !== null) return [tourTenu(raison, offres.map(bouton))];
   const pageDuCandidat = (o: (typeof offres)[number], k: (typeof offres)[number]['candidats'][number]): Pick<Bouton, 'page' | 'detail'> => {
     if (k.ctx.spellId && barre.forme === 'ouverte') return ficheDuSort(etat, barre.active, k.ctx.spellId, action(o).coutAction, cat);
     const munition = k.ctx.ammoUid && items.find((i) => i.uid === k.ctx.ammoUid);

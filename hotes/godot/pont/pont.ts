@@ -568,8 +568,8 @@ export interface VueDuPont {
    */
   zones: ZonesDeLEcran;
   /**
-   * liste les cases que le champ peint au tour de l'actif (`casesAtteignables`, `porteesDuTour`), et rien hors de ce
-   * tour.
+   * liste les cases que le champ peint au tour de l'actif (`casesAtteignables`, `porteesDuTour`), celles où se pose sa
+   * zone en pose (`casesDeLaPose`), et rien hors de ce tour.
    */
   cases: CaseAtteignable[];
   /**
@@ -604,8 +604,8 @@ export interface VueDuPont {
    * nomme le verbe du clic du champ (`CLIC_DU_CHAMP`, `src/noyau/actionsDuNoyau.ts` ; la barre de l'actif ouverte, ou
    * en exploration sans fenêtre), qui prend la case cliquée, `{ x, y }` au rez, `{ x, y, z }` à la couche `z` (`Pt`),
    * puis, en combat, le combattant qui s'y tient : `{ type: champ, args: [case, occupant] }`, ou `[case]` sur une case
-   * libre et hors combat, où il mène le groupe à la case ; `null` quand la barre de l'actif n'est pas ouverte ou qu'une
-   * fenêtre tient la main hors combat : le champ ne se clique pas.
+   * libre et hors combat, où il mène le groupe à la case ; `null` quand la barre de l'actif n'est ni ouverte ni tenue par
+   * sa zone en pose, ou qu'une fenêtre tient la main hors combat : le champ ne se clique pas.
    */
   champ: typeof CLIC_DU_CHAMP | null;
   /**

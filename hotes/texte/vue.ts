@@ -498,7 +498,7 @@ function offresListees(offres: readonly Offre[], options: { id?: string; toutes:
 }
 
 /** Les offres de l'actif, une par ligne, en pages (`depuis`), chacune avec le geste qui la joue : ouvertes, ou fermées
- *  comprises avec leur raison (`toutes`) ; pour un id, ses candidats, ou la raison de l'absence (le gate de pertinence). */
+ *  comprises avec leur raison (`toutes`), une sortie de ciblage avec son libellé ; pour un id, ses candidats, ou la raison de l'absence (le gate de pertinence). */
 export function rendreLesOffres(etat: Jeu, offres: readonly Offre[], options: { id?: string; toutes: boolean; depuis?: number }): string[] {
   const choisies = offresListees(offres, options);
   if (!choisies.length) {
@@ -511,7 +511,7 @@ export function rendreLesOffres(etat: Jeu, offres: readonly Offre[], options: { 
   }
   const { elements, suite } = page(choisies, options.depuis, 'debut', (k) => appelEcrit('lire', { quoi: 'offres', id: options.id, toutes: options.toutes || undefined, depuis: k }));
   const lignes = elements.map((o) => {
-    const tete = `${o.actionId}${o.candidat ? `[${o.candidat}]` : ''} → ${o.cost ?? '—'}`;
+    const tete = `${o.actionId}${o.candidat ? `[${o.candidat}]` : ''}${o.def.surface === 'interlude' ? ` « ${o.label} »` : ''} → ${o.cost ?? '—'}`;
     const geste = o.geste ? ` · ${JSON.stringify({ verbe: o.geste.verbe, ...(o.geste.args.length ? { args: o.geste.args } : {}) })}` : ' · paramètre de la case à choisir';
     return `${tete}${geste} · ${o.gate.ok ? 'ouverte' : `fermée : ${humanizeRefus(o.gate.reason ?? null) ?? 'sans raison'}`}`;
   });

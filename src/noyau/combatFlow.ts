@@ -962,6 +962,7 @@ import {
   surfaceDAtterrissage,
   structureIsDown,
   climbEdgeBetween,
+  tileAt,
   type VictoryCondition,
 } from './monde/scene';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
@@ -1146,7 +1147,7 @@ import {
   arretSurLeChemin,
   porteeFiltree,
 } from './monde/path';
-import { terrainEntree } from './monde/terrain';
+import { estAbsent, terrainEntree } from './monde/terrain';
 import { casesDansLaPortee, chebyshev, distanceEntre, porteeEnCases } from '../engine/grid';
 import {
   adversairesDe,
@@ -1875,7 +1876,7 @@ function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { consent
   set(touchActors(get()));
   if (reussi) return;
   const { pendingCast, pendingAttack, pendingSiegeAim } = get();
-  if (pendingCast?.zone && pendingCast.casterId === auteur.id) chainStep(get, () => renoncerALaPose(get, set));
+  if (pendingCast?.zone && pendingCast.casterId === auteur.id) renoncerAuLancement(get, set);
   if (pendingAttack && !pendingAttack.result && pendingAttack.attackerId === auteur.id) reprendreLeClic(get, auteur.id, () => get().jetAnnuler('attaque'));
   if (pendingSiegeAim?.gunnerId === auteur.id) set({ pendingSiegeAim: null });
 }
@@ -7163,7 +7164,7 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
     case 'incantation': {
       const { pose } = coup;
       if (passe) reprendreLeClic(get, acteur.id, () => (pose ? get().cliquerLaCaseDuCombat(pose) : get().jetValider('incantation')));
-      else if (!pose || aiDriven(get(), acteur)) chainStep(get, () => renoncerAuLancement(get, set));
+      else if (!pose || aiDriven(get(), acteur)) renoncerAuLancement(get, set);
       return undefined;
     }
     case 'vortex':
@@ -8858,7 +8859,8 @@ export function lancerLIncantation(get: Get, set: SetFn): void {
 export function renoncerALIncantation(get: Get, set: SetFn): void {
   const pc = get().pendingCast;
   if (!pc) return;
-  // Le jet lancé refuse le geste avant ce point (`FLOWS.incantation.refusDAnnuler`).
+  // Un jet lancé n'arrive ici que sa zone en pose (`FLOWS.incantation`, `clotures.annuler`). LDB 47 l.15, l.28
+  if (zoneEnPose({ pendingCast: pc, pendingSiegeAim: null })) return renoncerALaPose(get, set);
   // TERMINAL : ferme data + cascade-hôte par la sortie d'hôte (#4006).
   sortirDeLHote(get, set, { pendingCast: null }, () => {});
 }
@@ -9431,6 +9433,24 @@ export function zoneSousLeCurseur(get: Get<JeuAvecCatalogue>, hover: Pt): { case
   };
 }
 
+/** Les cases de la scène où la zone EN POSE se pose (`placedZoneValidAt`, la règle du clic), et leur distance au lanceur ; un
+ *  étage n'a que ses cases bâties. Vide sans zone en pose. */
+export function casesDeLaPose(get: Get<JeuAvecCatalogue>): Map<string, number> {
+  const s = get(), { scene, battle } = s, cat = catalogueDu(s);
+  const pz = placingZoneOf(s, cat), origine = pz?.forme && inBattleId(battle, pz.casterId)?.pos;
+  const cases = new Map<string, number>();
+  if (!scene || !pz || !origine) return cases;
+  const { w, h } = scene.dimensions;
+  for (const { z } of scene.layers) {
+    for (let i = 0; i < w * h; i++) {
+      const pt: Pt = { x: i % w, y: Math.floor(i / w), ...(z ? { z } : {}) };
+      if (z && estAbsent(tileAt(scene, pt.x, pt.y, z, cat), cat)) continue;
+      if (placedZoneValidAt(get, pz, pt)) cases.set(tileKey(pt.x, pt.y, pt.z), distanceEntre(echelleDe(scene), origine, pt));
+    }
+  }
+  return cases;
+}
+
 /** Dépose la zone en cours sur `pt` — dispatch par source (chaque consommateur garde ses gates). */
 export function commitPlacedZone(get: Get, set: SetFn, pt: Pt): void {
   const pz = placingZoneOf(get(), get().catalogue);
@@ -9491,19 +9511,24 @@ export function choixDuSortPermis(get: Get, set: SetFn, choisi: Pick<PendingCast
   return !!franchirLaPorte(get, set, caster, faitsDuSort(caster, cibles, spell, cat, pc.formeChoisie), geste, { enchaine: true });
 }
 
-/** Le lanceur renonce à ce que son sort jeté enfreindrait : les cibles que la Surincantation ajoute d'abord, puis toutes. LDB 40 l.25-31 ; LDB 41 l.76 */
+/** Le lanceur renonce à ce que son sort jeté enfreindrait : les cibles que la Surincantation ajoute d'abord, puis toutes. Joué une
+ *  fois rendu le geste en cours (`chainStep`, l'hôte du sort dans sa séquence), dont la clôture (`cloreLesJets`) laisse l'issue du
+ *  Test à la sienne. LDB 40 l.25-31 ; LDB 41 l.76 */
 export function renoncerAuLancement(get: Get, set: SetFn): void {
-  const { pendingCast: pc } = get();
-  const caster = pc?.result ? actorIn(get(), pc.casterId) : undefined;
-  if (!pc || !caster) return;
-  if (pc.extraTargetIds?.length) {
-    set({ pendingCast: { ...pc, extraTargetIds: [] } });
-    return reprendreLeClic(get, caster.id, () => get().jetValider('incantation'));
-  }
-  renoncerALaPose(get, set);
+  chainStep(get, () => {
+    const { pendingCast: pc } = get();
+    const caster = pc?.result ? actorIn(get(), pc.casterId) : undefined;
+    if (!pc || !caster) return;
+    if (pc.extraTargetIds?.length) {
+      set({ pendingCast: { ...pc, extraTargetIds: [] } });
+      return reprendreLeClic(get, caster.id, () => get().jetValider('incantation'));
+    }
+    renoncerALaPose(get, set);
+  });
 }
 
-/** Le lanceur renonce à toute cible de son sort jeté, zone à poser comprise : il se résout sans elles. LDB 47 l.28 */
+/** Le lanceur renonce à toute cible de son sort jeté, zone à poser comprise : il se résout sans elles, l'issue de son Test
+ *  jouée (`cloreLesJets`). LDB 47 l.28 */
 function renoncerALaPose(get: Get, set: SetFn): void {
   const pc = get().pendingCast;
   if (!pc?.result) return;
@@ -9511,7 +9536,8 @@ function renoncerALaPose(get: Get, set: SetFn): void {
   const spell = effectiveSpellOf(pc, caster, get().catalogue);
   if (!caster || !spell) return;
   const passe = franchirLaPorte(get, set, caster, faitsDuSort(caster, [], spell, get().catalogue, pc.formeChoisie), { verbe: 'jetAnnuler', args: ['incantation'] }, { enchaine: true });
-  if (passe) resoudreLeSortDeZone(get, set, passe, pc, caster, spell, pc.result, []);
+  const { result } = pc;
+  if (passe) cloreLesJets(FLOWS.incantation, get, set, () => resoudreLeSortDeZone(get, set, passe, pc, caster, spell, result, []));
 }
 
 /** Les combattants de `pool` que la ZdE `forme` de `spell` vise sur `cases`. LDB 47 l.28 */
