@@ -1,4 +1,4 @@
-/** #1667 C-g — les tables Capricieux (MSRC 15 l.151-159) et Réaction au Statut (LDB 08 l.40-46) se
+/** #1667 C-g — les tables Capricieux (MSRC 15 l.162-170) et Réaction au Statut (LDB 08 l.40-46) se
  *  tirent, à l'ouverture d'un Test social (`openSkillTest`), au dé que porte la table. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

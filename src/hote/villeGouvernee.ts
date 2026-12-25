@@ -111,7 +111,7 @@ function lesVoix(v: Ville, geste: Geste): Service {
   ], commentTranche(v)) };
 }
 
-/** Les sièges du conseil, et le héros qui se présente à l'un d'eux. MSR 04 l.303 */
+/** Les sièges du conseil, et le héros qui se présente à l'un d'eux. MSR 04 l.323 */
 function lesCharges(v: Ville, c: NonNullable<Ville['charges']>, geste: Geste): Service {
   const { vu, briguer, statutExige } = c;
   const pourvu = (x: typeof vu) => t(`ecran.gouverner.pourvu.${x.pourvu ?? 'fonction'}`);
