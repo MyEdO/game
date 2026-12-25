@@ -9,6 +9,7 @@ import {
   CLE_DU_STOCKAGE,
   cleDeLIllisible,
   ecrireLeDocument,
+  FORMAT,
   lireLeDocument,
   rencontreNeuve,
   type PnjGarde,
@@ -107,6 +108,21 @@ describe('ce que la lecture refuse', () => {
     presser(racine, 'lieu', 'rencontres');
     presser(racine, 'nouvelleRencontre');
     expect(JSON.parse(localStorage.getItem(CLE_DU_STOCKAGE)!).pnj).toEqual(JSON.parse(JSON.stringify([TROLL, refuse])));
+  });
+
+  it('reste au document quand c’est une conversion qui l’écarte, et une relecture ne le redit qu’une fois', () => {
+    const ABIMEE = { nom: 'Abîmée', scene: {}, combat: null };
+    const SANS_CAMP = { ...TROLL, rencontre: 'Pont', dansLeCamp: { camp: 'nulle part', fois: 1 } };
+    for (const [brut, attendus] of [
+      [{ format: FORMAT, version: 4, pnj: [TROLL], rencontres: [ABIMEE] }, { pnj: [TROLL], rencontres: [ABIMEE] }],
+      [{ format: FORMAT, version: 2, pnj: [SANS_CAMP, TROLL] }, { pnj: [TROLL, SANS_CAMP], rencontres: [] }],
+    ] as const) {
+      const l = lu(JSON.stringify(brut));
+      expect(l.refus).toHaveLength(1);
+      const ecrit = ecrireLeDocument(l.pnj, l.rencontres, l.ecartes);
+      expect(JSON.parse(ecrit)).toMatchObject(JSON.parse(JSON.stringify(attendus)));
+      expect([lu(ecrit).ecartes, lu(ecrit).refus.length]).toEqual([l.ecartes, 1]);
+    }
   });
 
   it('un document illisible en entier se garde à part', () => {

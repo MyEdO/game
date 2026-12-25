@@ -14,7 +14,6 @@
  */
 import { traitsPortes } from '../engine/talentsPossedes';
 import { elanDe, poserLElan } from '../engine/elan';
-import { ancreDeLaZdE } from '../engine/spellRange';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
 import type { Get, Set } from './flowTypes';
@@ -107,7 +106,6 @@ import {
   atteintsDeLAttaque,
   withArmedStance,
   castZoneSpell,
-  visesAutourDuLanceur,
   souffleDuSort,
   castSpell,
   sortElu,
@@ -823,16 +821,8 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   frapperAuBout(get, set, active, target, pa, coutPaye, apresDeplacement);
 }
 
-/** Le sort `spell` que `active` lancerait sur `cibles` attend-il la porte d'infraction ? LDB 40 l.25-31 */
-const incantationRetenue = (get: Get, set: Set, active: Combatant, spell: EntreeDuDataset<'spells'>, cibles: readonly Combatant[], geste: GesteRetenu): boolean =>
-  !franchirLaPorte(get, set, active, faitsDuSort(active, cibles, spell, get().catalogue, 'aChoisir'), geste);
-
-/** Ceux que `spell`, lancé d'un clic sur `cible`, viserait : elle, ceux du Souffle qu'il délivre, ou les occupants de la zone ancrée au lanceur ; personne
- *  encore pour la zone d'un point, que sa pose juge (`castCommitZone`). LDB 47 l.28 */
+/** Ceux que `spell`, lancé sur `cible`, viserait : elle, ou ceux du Souffle qu'il délivre. */
 export const visesDuClic = (s: Jeu & CatalogueDeLaPartie, active: Combatant, spell: EntreeDuDataset<'spells'>, cible: Combatant): Combatant[] => {
-  const ancrage = ancreDeLaZdE(spell);
-  if (ancrage === 'point') return [];
-  if (ancrage === 'caster') return visesAutourDuLanceur(s, active, spell);
   return spell.breathAttack && s.battle ? ciblesDeManoeuvre(s.scene, s.battle, voileDuLieu(s, active), active, souffleDuSort(active, spell, spell.breathAttack, drsMedians(s.catalogue), s.catalogue).def, cible, s.catalogue).affected : [cible];
 };
 
@@ -849,11 +839,11 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   const spell = entreeDe('spells', battle.selectedSpellId, cat);
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
   if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
-  if (spell && incantationRetenue(get, set, active, spell, visesDuClic(get(), active, spell, target), { verbe: 'cliquerLeCombattant', args: [id, { confirm: true }] })) return;
+  const geste: GesteRetenu = { verbe: 'cliquerLeCombattant', args: [id, { confirm: true }] };
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
-  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre)) return;
+  if (castZoneSpell(get, set, active, battle.selectedSpellId, geste, battle.selectedSupportUid, battle.sortLibre)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.
-  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid, undefined, battle.sortLibre);
+  castSpell(get, set, active, target, battle.selectedSpellId, geste, battle.selectedSupportUid, undefined, battle.sortLibre);
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -871,11 +861,9 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
 /** Sort de ZONE sélectionné : le clic-case OUVRE la modale — le centre se choisit APRÈS le jet.
  *  Sort non-zone : clic-sol sans effet en mode cast. */
 function castCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
-  const { battle, catalogue: cat } = get();
+  const { battle } = get();
   if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) {
-    const spell = entreeDe('spells', battle.selectedSpellId, cat);
-    if (spell && incantationRetenue(get, set, active, spell, visesAutourDuLanceur(get(), active, spell), { verbe: 'cliquerLaCaseDuCombat', args: [{ ...pt }] })) return;
-    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre);
+    castZoneSpell(get, set, active, battle.selectedSpellId, { verbe: 'cliquerLaCaseDuCombat', args: [{ ...pt }] }, battle.selectedSupportUid, battle.sortLibre);
   }
 }
 
@@ -955,7 +943,7 @@ const OVERCAST_MODE = {
     const [caster, cible] = [pc ? actorIn(s, pc.casterId) : undefined, actorIn(s, id)];
     const spell = pc && effectiveSpellOf(pc, caster, s.catalogue);
     if (caster && cible && spell && !pc.extraTargetIds?.includes(id)
-      && incantationRetenue(get, set, caster, spell, [cible], { verbe: 'cliquerLeCombattant', args: [id] })) return;
+      && !franchirLaPorte(get, set, caster, faitsDuSort(caster, [cible], spell, s.catalogue, 'aChoisir'), { verbe: 'cliquerLeCombattant', args: [id] })) return;
     get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(pc?.extraTargetIds, id));
   },
 } satisfies TargetingMode;

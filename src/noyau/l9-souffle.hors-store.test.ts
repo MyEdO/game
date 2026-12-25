@@ -171,7 +171,7 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
       talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }],
       spells: ['flot-de-test'],
     } as Partial<Combatant>);
-    castSpell(get, banc.setState, lanceur, relu('t1'), 'flot-de-test');
+    castSpell(get, banc.setState, lanceur, relu('t1'), 'flot-de-test', null);
     expect(get().pendingCast?.missile).toBe(false);
   });
 });

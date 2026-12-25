@@ -506,7 +506,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
         skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }] as never }), ...cibles);
       banc.setState({ net: { ...banc.getState().net, gmSeat: undefined } });
       banc.getState().battle!.combatants.find((c) => c.id === 'lanceur')!.pos = { x: 0, y: 23 };
-      castZoneSpell(banc.getState, banc.setState, lu('sorcier'), VENTS);
+      castZoneSpell(banc.getState, banc.setState, lu('sorcier'), VENTS, null);
       return banc.getState().pendingCast?.effetAuChoix;
     };
     expect(joues([12, 2], [22, 12], [2, 12], [12, 22])).toBe('groupes');

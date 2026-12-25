@@ -1393,6 +1393,8 @@ export interface ChargeDeChoc {
   passees: string[];
   offre: Pick<PendingAttack, 'freeManeuverId' | 'weaponUid' | 'coutPaye'> & { reach?: number; forceMelee?: boolean };
   riposteDe?: string;
+  /** Ce qui admet son renversement. LDB 40 l.25-31 */
+  passe?: LaissezPasser;
 }
 /** Une file de frappes accordées en cours (`combatFlow.poursuivreLesFrappes`) : celles qui restent à jouer, dans l'ordre, et
  *  la suite que joue sa fin. Chaque frappe porte son frappeur, les corps entre lesquels il choisit, la clé d'imputation
@@ -1802,7 +1804,8 @@ export type SortDuCoup = 'attend' | 'perdu';
  *  déclarée `pa` ; une attaque de la série subie, les Tests `franchis` à sa reprise ; un Tir rapide de l'IA, les tireurs
  *  `faits` ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ ; un projectile
  *  de la volée `queue` ; l'attaque gratuite `op` ; la frappe passive du défenseur, à l'après-coup `queue` ; le coup dans le dos de `fuyardId` ; la saisie au vol
- *  de l'arme `arme` que perd `porteurId` ; le guidage à `point` de l'impact de `zoneId` ; le départ du vortex `zoneId` vers `cap`. LDB 48 l.147 ; VDM 02 l.78 ; ADE II 04 l.287 ; LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.145 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
+ *  de l'arme `arme` que perd `porteurId` ; le guidage à `point` de l'impact de `zoneId` ; le départ du vortex `zoneId` vers `cap` ; le sort jeté
+ *  (`pendingCast`), à la case `pose` de sa zone ; le renversement des créatures du chemin de `charge`. LDB 48 l.147 ; VDM 02 l.78 ; ADE II 04 l.287 ; LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.145 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
 export type CoupRetenu =
   | { mode: 'declaration'; pa: PendingAttack; title: string; icon: IconId }
   | { mode: 'serie'; franchis: ('protection' | 'main')[] }
@@ -1814,7 +1817,9 @@ export type CoupRetenu =
   | { mode: 'fuite'; fuyardId: string }
   | { mode: 'saisie'; porteurId: string; arme: Weapon }
   | { mode: 'impact'; zoneId: string; point: Pt }
-  | { mode: 'vortex'; zoneId: string; cap: Dir8 };
+  | { mode: 'vortex'; zoneId: string; cap: Dir8 }
+  | { mode: 'incantation'; pose?: Pt }
+  | { mode: 'renversement'; charge: ChargeDeChoc };
 /** Contexte SÉRIALISABLE d'une ATTAQUE GRATUITE de talent (op `grantFreeAttack`) porté par une étape de
  *  cascade : la CIBLE de la frappe (`targetId` — un TIERS : le chargeur pour Frappe réactive), le plafond
  *  /Round (`cap` = niveau du talent) et la `key` d'imputation (`freeAttacksThisRound`). Reconstruit l'`exec`

@@ -32,7 +32,7 @@ import { nomDe } from '../engine/nom';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { spellOpsVisees } from '../engine/flowCore';
 import { campOf } from '../engine/relations';
-import { choixDuLancement } from '../engine/spellRange';
+import { choixDuLancement, toucheApresSaPose } from '../engine/spellRange';
 import { estJete } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { pluriel, t } from '../i18n';
@@ -45,6 +45,7 @@ import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { aiDriven, withActingSeat } from './netOwnership';
+import { auteurDeLActe } from './mount';
 import type { CascadeStep, CascadeStepMeta, CoupRetenu, GesteRetenu, SortDuCoup } from './pendings';
 import { refuserGeste } from './refusVisible';
 import { choiceStep, idDansLaSequence, openSequence, ouvrirLEtape, surfaceDeLEtape } from './rollSeam';
@@ -124,21 +125,22 @@ const refuser = <R extends Reprise | undefined>(reprise: R, sort: SortDuCoup): R
 const repriseDe = (reprise: Reprise): Pick<CascadeStepMeta, 'geste' | 'coupRetenu'> => ('verbe' in reprise ? { geste: reprise } : { coupRetenu: reprise });
 
 /** Joue `etape`, que retient `reprise`, sur sa fenêtre : à la suite du coup que joue la séquence de combat ; devant l'étape où
- *  un geste joué au milieu d'une séquence du combat la trouve arrêtée ; sinon seule (`ouvrir`). */
+ *  un geste joué au milieu d'une séquence du combat, ou un sort jeté, la trouve arrêtée ; sinon seule (`ouvrir`). */
 function ouvrirLaPorte(get: Get, set: SetFn, reprise: Reprise | undefined, etape: CascadeStep, ouvrir: () => void): void {
   const { battle, pendingCascade } = get();
-  if (reprise && 'mode' in reprise && purposeDeLaCascadeEnCours(get()) === 'combat') pushStep(set, etape, 'combat');
+  if (reprise && 'mode' in reprise && reprise.mode !== 'incantation' && purposeDeLaCascadeEnCours(get()) === 'combat') pushStep(set, etape, 'combat');
   else if (battle && pendingCascade) pushStep(set, etape, pendingCascade.purpose, { avantLeCurseur: true });
   else ouvrir();
 }
 
-/** Le laissez-passer du geste de `c` qui accomplirait `faits` ; à défaut `Refuse`, s'il attend son choix, quand ils enfreignent un
+/** Le laissez-passer du geste de `porteur`, acte de `c` (`auteurDeLActe`), qui accomplirait `faits` ; à défaut `Refuse`, s'il attend son choix, quand ils enfreignent un
  *  commandement auquel il n'a pas consenti et qu'un joueur choisit pour lui (`choisitLuiMeme`), ou un Test de Conscience
  *  (`franchirLaConscience`). `reprise` part ou se perd au choix ; `enchaine` : la suite d'un même geste. Hors combat, un
  *  consentement ne vaut que pour le geste rejoué et sa suite. LDB 40 l.25-31 ; LDB 41 l.76 */
-export function franchirLaPorte<R extends Reprise>(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], reprise: R, { enchaine }: { enchaine?: true } = {}): LaissezPasser | Refuse<R> {
+export function franchirLaPorte<R extends Reprise>(get: Get, set: SetFn, porteur: Combatant, faits: readonly FaitAccompli[], reprise: R, { enchaine }: { enchaine?: true } = {}): LaissezPasser | Refuse<R> {
   const s = get();
   const { catalogue: cat, battle } = s;
+  const c = auteurDeLActe(battle, porteur, cat);
   if (refuseParLaConscience(get, set, c, faits)) return refuser(reprise, 'perdu');
   const vaut = battle || auRejeu || enchaine;
   if (!vaut) retirerLesConsentements(get, set, c.id);
@@ -191,8 +193,8 @@ const gestesTrahis = (c: Combatant, dieu: string, faits: readonly FaitAccompli[]
  *  retient `reprise`, qui part ou se perd à l'issue du Test ; sans fenêtre, le geste suit son cours.
  *  LDB 41 l.76 ; CRB 066 l.77 */
 export function franchirLaConscience<R extends Reprise | undefined = undefined>(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], { reprise, enchaine }: { reprise?: R; enchaine?: true } = {}): LaissezPasser | Refuse<R> {
-  const { catalogue: cat } = get();
-  const auteur = porteurParId(get(), c.id) ?? c;
+  const { catalogue: cat, battle } = get();
+  const auteur = auteurDeLActe(battle, porteurParId(get(), c.id) ?? c, cat);
   if (refuseParLaConscience(get, set, auteur, faits)) return refuser(reprise as R, 'perdu');
   if (!enchaine) oublierLesGestesEnConscience(auteur);
   for (const garde of gardesDesCommandements(auteur)) {
@@ -222,7 +224,7 @@ export function sortSEnPrendA(lanceur: Combatant, cible: Combatant, spell: Entre
     && (!!spell.opposed || spellOpsVisees(spell.effects, 'target').some((op) => opIsDamage(op) || opIsHostileControl(op, cat)));
 }
 
-/** Ce que `spell`, lancé par `lanceur` sur `cibles`, accomplirait : s'en prendre à celles qu'il attaque (`sortSEnPrendA`), et
+/** Ce que `spell`, lancé par `lanceur` sur `cibles`, accomplirait : s'en prendre à celles qu'il attaque (`sortSEnPrendA`), sauf s'il ne touche qu'après sa pose (`toucheApresSaPose`), et
  *  prendre l'arme qu'il se donne (`grantWeapon`), à la forme `forme` ; `aChoisir`, seulement si toutes les formes, et tous
  *  les effets de son choix de lancement (`choixDuLancement`), qui lui sont offerts sont réprouvés. LDB 40 l.25-31 ; LDB 41 l.76 */
 export function faitsDuSort(lanceur: Combatant, cibles: readonly Combatant[], spell: EntreeDuDataset<'spells'>, cat: Catalogue, forme: string | undefined): FaitAccompli[] {
@@ -233,7 +235,7 @@ export function faitsDuSort(lanceur: Combatant, cibles: readonly Combatant[], sp
   }
   const ops = [...(cibles.some((c) => c.id === lanceur.id) ? spellOpsVisees(spell.effects, 'target') : []), ...spellOpsVisees(spell.effects, 'caster')];
   return [
-    ...cibles.filter((c) => sortSEnPrendA(lanceur, c, spell, cat)).map(agressionDe),
+    ...(toucheApresSaPose(spell.effects) ? [] : cibles).filter((c) => sortSEnPrendA(lanceur, c, spell, cat)).map(agressionDe),
     ...ops.flatMap((o) => {
       if (o.op !== 'grantWeapon') return [];
       if (!('chooseForm' in o && o.chooseForm)) return [portDe([{ trappingId: o.form?.id, subType: o.subType?.id }])];

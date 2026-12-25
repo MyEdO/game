@@ -123,6 +123,7 @@ import { battleRng } from './battleRng';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { jaugesDuPorteur, tientLaJauge } from '../engine/jauges';
+import { auteurDeLActe } from './mount';
 import { autresDuLien, actorIn, inBattleId, porteurParId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 
@@ -1215,8 +1216,9 @@ export function accomplirLActe(get: Get, set: SetFn, heroId: string, emettre: (h
   if (lignes.length) get().ecrireAuJournal(lignes);
 }
 
-/** ÉMETTEUR UNIQUE d'un acte admis (`passe`) par lequel `c` s'en prend à `victime`, à sa résolution. LDB 40 l.25-31 */
-export const jouerLAgression = (get: Get, set: SetFn, _passe: LaissezPasser, c: Combatant, victime: Combatant): EntreeDuJournal[] => {
+/** ÉMETTEUR UNIQUE d'un acte admis (`passe`), celui de `c` (`auteurDeLActe`), par lequel `porteur` s'en prend à `victime`, à sa résolution. LDB 40 l.25-31 */
+export const jouerLAgression = (get: Get, set: SetFn, _passe: LaissezPasser, porteur: Combatant, victime: Combatant): EntreeDuJournal[] => {
+  const c = auteurDeLActe(get().battle, porteur, catalogueDu(get()));
   accomplirEnConscience(c, victime);
   return fireTriggers(get, c, 'onAgression', { victim: victime, set });
 };

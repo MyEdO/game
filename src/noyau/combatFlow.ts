@@ -1011,6 +1011,7 @@ import {
   isControlledMount,
   ciblesDeLaMonture,
   ciblesDirigees,
+  auteurDeLActe,
   courtSansAction,
   prendreLActionDeLaMonture,
   pickAttackWeaponList,
@@ -1492,7 +1493,7 @@ import {
 import { revealToStep } from './revealStep';
 import { ouvrirLeCritique, cloreLeCritique } from '../engine/suiviDesCritiques';
 import type { Cloture, PendingCascade } from './pendings';
-import { poursuivreLaChargeDeChoc } from './combat/chargeDeChoc';
+import { poursuivreLaChargeDeChoc, reprendreLaChargeDeChoc } from './combat/chargeDeChoc';
 import type { BuiltCascadeStep } from './stepBrand';
 import { zoneEnPose, zoneNonPosee, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -1875,10 +1876,6 @@ function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { consent
   if (reussi) return;
   const { pendingCast, pendingAttack, pendingSiegeAim } = get();
   if (pendingCast?.zone && pendingCast.casterId === auteur.id) chainStep(get, () => renoncerALaPose(get, set));
-  else if (pendingCast?.extraTargetIds?.length && pendingCast.casterId === auteur.id) {
-    set({ pendingCast: { ...pendingCast, extraTargetIds: [] } });
-    reprendreLeClic(get, auteur.id, () => get().jetValider('incantation'));
-  }
   if (pendingAttack && !pendingAttack.result && pendingAttack.attackerId === auteur.id) reprendreLeClic(get, auteur.id, () => get().jetAnnuler('attaque'));
   if (pendingSiegeAim?.gunnerId === auteur.id) set({ pendingSiegeAim: null });
 }
@@ -7160,6 +7157,15 @@ function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu,
     }
     case 'impact':
       return passe ? porterLImpact(get, set, coup.zoneId, coup.point) : laisserTomberLImpact(get, set, coup.zoneId);
+    case 'renversement':
+      reprendreLaChargeDeChoc(get, set, acteur, coup.charge, passe);
+      return undefined;
+    case 'incantation': {
+      const { pose } = coup;
+      if (passe) reprendreLeClic(get, acteur.id, () => (pose ? get().cliquerLaCaseDuCombat(pose) : get().jetValider('incantation')));
+      else if (!pose || aiDriven(get(), acteur)) chainStep(get, () => renoncerAuLancement(get, set));
+      return undefined;
+    }
     case 'vortex':
       journaliser(get, set, passe ? lancerVers(get, set, coup.zoneId, coup.cap) : dissiperLeVortex(get, set, coup.zoneId), 'sort', { actorId: acteur.id });
       return undefined;
@@ -7470,7 +7476,7 @@ function runCleaveChain(get: Get, set: SetFn, attacker: Combatant, chain: Chaine
     const arme = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, attacker, next, undefined, battle.combatants, undefined, undefined, get().catalogue);
     // Un prêtre que la machine conduit n'enchaîne pas sur qui son dieu protège. LDB 40 l.25-31 ; LDB 41 l.76
     const faits = atteintsDuCoup(get, attacker, next, arme).map(agressionDe);
-    const passe = enfreint(attacker, faits, get().gameTime, get().catalogue) ? null : franchirLaConscience(get, set, attacker, faits, { enchaine: true });
+    const passe = enfreint(auteurDeLActe(battle, attacker, get().catalogue), faits, get().gameTime, get().catalogue) ? null : franchirLaConscience(get, set, attacker, faits, { enchaine: true });
     if (!passe) { n -= 1; continue; }
     // Le maillon SUIVANT entre AVEC le coup, par le HAUT : la MÊME valeur va à la fenêtre du défenseur
     // surfacé (qui la joue à sa fermeture) et à l'application instantanée ; la case libérée ne se lit
@@ -7745,12 +7751,12 @@ export function aiAvailableFreeAttack(get: Get, actor: Combatant): boolean {
 }
 
 /** Le cavalier piloté `actor` fait attaquer sa monture sans y mettre son Action, au geste du joueur. Rend vrai si une fenêtre tient la
- *  main. AA 09 l.30 */
+ *  main. AA 09 l.30 ; LDB 40 l.25-31 */
 function faireAttaquerLaMonture(get: Get, actor: Combatant): boolean {
   const { battle, scene, catalogue } = get();
   if (!battle || battle.over || !actor.mountId || !aiDriven(get(), actor)) return false;
   if (!actionGate('diriger-la-monture-gratuite', { active: actor, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, catalogue }).ok) return false;
-  const cible = ciblesDirigees(scene, battle, actor, catalogue)[0];
+  const cible = ciblesDirigees(scene, battle, actor, catalogue).find((c) => !enfreint(actor, [agressionDe(c)], get().gameTime, catalogue));
   if (!cible) return false;
   jouerSousLePiloteIA(get, actor, (a) => a.dirigerLaMonture(cible.id));
   return !get().battle!.over && (combatAdvanceBlocked(get()) || frappePiloteeEnAttente(get().battle!, actor.id));
@@ -8994,13 +9000,23 @@ function domaineDeLIA(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant,
 export const sortAuSupport = (s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData, uid: string | undefined): SortJoue =>
   effectiveSpellOf({ spellId: spell.id, ...poseDuSupport(s, lanceur, spell, uid) }, lanceur, catalogueDu(s)) ?? spell;
 
-/** Ouvre la modale d'incantation (jet différé, façon attaque) : pose `pendingCast` sans lancer. */
+/** La porte d'infraction retient-elle `caster`, avant tout dé et tout coût, de lancer de l'objet `supportUid` le sort `spell` sur ceux que `vises` lui
+ *  trouve ? `geste`, que rejoue le joueur averti ; `null` quand nul joueur ne choisit ce lancement. LDB 40 l.25-31 ; LDB 41 l.76 */
+function lancementRetenu(get: Get, set: SetFn, caster: Combatant, spell: SpellData, supportUid: string | undefined, geste: GesteRetenu | null, vises: (sort: SortJoue) => readonly Combatant[]): boolean {
+  const { catalogue: cat } = get();
+  const sort = sortARegler({ spellId: spell.id, ...poseDuSupport(get(), caster, spell, supportUid) }, cat) ?? spell;
+  const faits = faitsDuSort(caster, vises(sort), sort, cat, 'aChoisir');
+  return !(geste ? franchirLaPorte(get, set, caster, faits, geste) : franchirLaConscience(get, set, caster, faits));
+}
+
+/** Ouvre la modale d'incantation (jet différé, façon attaque) : pose `pendingCast` sans lancer, la porte franchie (`lancementRetenu`). */
 export function castSpell(
   get: Get,
   set: SetFn,
   caster: Combatant,
   target: Combatant,
   spellId: string,
+  geste: GesteRetenu | null,
   supportUid?: string,
   rituel?: RituelEnCours,
   libre?: true,
@@ -9015,6 +9031,7 @@ export function castSpell(
     castRefused(get, set, caster, refus);
     return;
   }
+  if (lancementRetenu(get, set, caster, spell, supportUid, geste, (sort) => visesDuClic(get(), caster, sort, target))) return;
   const domaineDuMoteur = domaineDeLIA(get(), caster, target, spell);
   const support = poseDuSupport(get(), caster, spell, supportUid);
   const option = optionDeDepart(get(), caster, target, sortARegler({ spellId: spell.id, ...support, ...domaineDuMoteur }, get().catalogue) ?? spell);
@@ -9278,8 +9295,8 @@ export function formeDuLancer(
 }
 
 /** Ouvre le jet et le gabarit d'une ZdE centrée sur un point ou le lanceur. Les occupants
- *  sont recensés à la pose, après la Surincantation. LDB 47 l.15, l.28. */
-export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: string, supportUid?: string, libre?: true): boolean {
+ *  sont recensés à la pose, après la Surincantation ; la porte (`lancementRetenu`) juge d'abord ceux de la zone ancrée au lanceur. LDB 47 l.15, l.28. */
+export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: string, geste: GesteRetenu | null, supportUid?: string, libre?: true): boolean {
   const spell = resolveSpell(label, get().catalogue);
   if (!spell || ancreDeLaZdE(spell) === 'target') return false;
   if (!formeDeLaZdE(spell, caster, SANS_PALIER, echelleDe(get().scene), get().catalogue)) return false;
@@ -9288,6 +9305,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
     castRefused(get, set, caster, refus);
     return true; // c'était bien une zone — l'entrée est consommée (refus signalé)
   }
+  if (lancementRetenu(get, set, caster, spell, supportUid, geste, (sort) => visesAutourDuLanceur(get(), caster, sort))) return true;
   const support = poseDuSupport(get(), caster, spell, supportUid);
   set({
     pendingCast: {
@@ -9450,20 +9468,46 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   const cases = casesDeLaZdE(forme, caster.pos, centre, centre.z, echelleDe(get().scene));
   const apresSaPose = agitApresSaPose(spell);
   const vises = occupantsVises(get().scene, battle.combatants, caster, spell, forme, cases, pc.choixDeCibles, { now: get().gameTime, sl: res.sl, resistance: res.resistance }, get().catalogue);
-  const geste: GesteRetenu = ancrage === 'point' ? { verbe: 'cliquerLaCaseDuCombat', args: [{ ...pt }] } : { verbe: 'jetValider', args: ['incantation'] };
-  const passe = franchirLaPorte(get, set, caster, faitsDuSort(caster, toucheApresSaPose(spell.effects) ? [] : vises, spell, get().catalogue, pc.formeChoisie), geste);
-  if (!passe) return;
+  const coup: CoupRetenu = { mode: 'incantation', ...(ancrage === 'point' ? { pose: { ...pt } } : {}) };
+  const passe = franchirLaPorte(get, set, caster, faitsDuSort(caster, vises, spell, get().catalogue, pc.formeChoisie), coup);
+  if (passe === 'attend' || passe === 'perdu') {
+    jouerFlowEntier(coupNonParti(get, set, caster, coup, passe));
+    return;
+  }
   const pose = { centre: { ...centre }, cases };
   set({ pendingCast: { ...pc, zone: { ...pc.zone, center: { ...centre }, placing: false } } });
   if (!apresSaPose && !zoneDuSort(spell)) bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles: clampZoneTiles(cases, get().scene?.dimensions), sort: spell.id, ...domaineDe(spell) });
   resoudreLeSortDeZone(get, set, passe, pc, caster, spell, res, apresSaPose ? [] : vises, pose);
 }
 
-/** Le lanceur renonce à poser la zone de son sort jeté : il se résout sans cible. LDB 47 l.28 */
+/** Le choix `choisi` que le lanceur fait pour le sort en attente, son effet ou la forme de son arme, passe-t-il la porte d'infraction ? `geste` le
+ *  refait. LDB 40 l.25-31 ; LDB 41 l.76 */
+export function choixDuSortPermis(get: Get, set: SetFn, choisi: Pick<PendingCast, 'effetAuChoix'> | Pick<PendingCast, 'formeChoisie'>, geste: GesteRetenu): boolean {
+  const { catalogue: cat, pendingCast } = get();
+  const pc = { ...garanti(pendingCast, 'pendingCast', 'choix du sort'), ...choisi };
+  const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
+  const spell = garanti(effectiveSpellOf(pc, caster, cat), pc.spellId, 'sort');
+  const cibles = pc.zone ? visesAutourDuLanceur(get(), caster, spell) : ciblesDeLIncantation(get(), pc, spell);
+  return !!franchirLaPorte(get, set, caster, faitsDuSort(caster, cibles, spell, cat, pc.formeChoisie), geste, { enchaine: true });
+}
+
+/** Le lanceur renonce à ce que son sort jeté enfreindrait : les cibles que la Surincantation ajoute d'abord, puis toutes. LDB 40 l.25-31 ; LDB 41 l.76 */
+export function renoncerAuLancement(get: Get, set: SetFn): void {
+  const { pendingCast: pc } = get();
+  const caster = pc?.result ? actorIn(get(), pc.casterId) : undefined;
+  if (!pc || !caster) return;
+  if (pc.extraTargetIds?.length) {
+    set({ pendingCast: { ...pc, extraTargetIds: [] } });
+    return reprendreLeClic(get, caster.id, () => get().jetValider('incantation'));
+  }
+  renoncerALaPose(get, set);
+}
+
+/** Le lanceur renonce à toute cible de son sort jeté, zone à poser comprise : il se résout sans elles. LDB 47 l.28 */
 function renoncerALaPose(get: Get, set: SetFn): void {
   const pc = get().pendingCast;
   if (!pc?.result) return;
-  const caster = inBattleId(get().battle, pc.casterId);
+  const caster = actorIn(get(), pc.casterId);
   const spell = effectiveSpellOf(pc, caster, get().catalogue);
   if (!caster || !spell) return;
   const passe = franchirLaPorte(get, set, caster, faitsDuSort(caster, [], spell, get().catalogue, pc.formeChoisie), { verbe: 'jetAnnuler', args: ['incantation'] }, { enchaine: true });
@@ -11374,11 +11418,11 @@ function impactsDus(get: Get, set: SetFn): BuiltCascadeStep[] {
 
 /** Le Test du lanceur, au DR `sl`, guide l'impact : il le déplace où il veut dans la portée que donne son DR ; à DR négatif,
  *  l'impact dévie au hasard. LDB 48 l.147-149 ; CRB 071 l.239 */
-function guiderLImpact(get: Get, set: SetFn, zoneId: string, sl: number): BuiltCascadeStep | undefined {
+function guiderLImpact(get: Get, set: SetFn, etape: CascadeStep, zoneId: string, sl: number): { insert?: BuiltCascadeStep[]; suite?: Suite } {
   const { battle, scene, catalogue: cat } = get();
   const zone = zoneAImpact(get, zoneId);
   const caster = zone && inBattleId(battle, zone.casterId ?? '');
-  if (!zone || !caster) return undefined;
+  if (!zone || !caster) return {};
   const { lancer: { spell }, centre } = zone.impact;
   const attente = garanti(spell.impactDiffere, spell.id, 'impact différé');
   if (sl < 0) {
@@ -11387,7 +11431,7 @@ function guiderLImpact(get: Get, set: SetFn, zoneId: string, sl: number): BuiltC
       depuis: centre, vers: centre, unite: 'm', chute: { genre: 'impact', zoneId },
       ...(typeof parDR === 'object' && 'sides' in parDR ? { distance: { n: -sl * parDR.n, sides: parDR.sides } } : { distance: DISTANCE_DE_DISPERSION, distancePosee: -sl * valeurSansTirage(parDR, caster, cat) }),
     }, cat);
-    return undefined;
+    return {};
   }
   const issues = issuesDImpact(get, zone, caster, sl ? porteeEnCases(sl * valeurSansTirage(attente.metresParDR, caster, cat), echelleDe(scene)) : 0);
   const cle = (p: Pt) => `${p.x},${p.y}`;
@@ -11404,8 +11448,9 @@ function guiderLImpact(get: Get, set: SetFn, zoneId: string, sl: number): BuiltC
     }),
     meta: { source: { kind: 'sort', id: spell.id }, zoneDImpact: zoneId },
   }) : undefined;
-  if (!step) porterLImpact(get, set, zoneId, issues[0].point);
-  return step;
+  if (step) return { insert: [step] };
+  const signal = porterLImpact(get, set, zoneId, issues[0].point);
+  return confierLaSuiteDeLEtape(set, etape, signal);
 }
 
 /** L'op `zone` du sort, la première de ses feuilles `on: caster` : la grammaire n'en admet qu'une (`defs/spells.ts`). */
@@ -13670,22 +13715,19 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
         const cible = inBattleId(battle, geste.cibleId);
         if (!cible) { advanceTurn(get, set); return; }
         const avant = etatDuGeste(get, acteur);
-        const retenu = incantationRetenueParLaConscience(get, set, acteur, cible, geste.spellId);
-        if (retenu && combatAdvanceBlocked(get())) return;
-        if (!retenu) castSpell(get, set, acteur, cible, geste.spellId, geste.supportUid, undefined, geste.libre);
+        castSpell(get, set, acteur, cible, geste.spellId, null, geste.supportUid, undefined, geste.libre);
         // Étape tenue (ennemi `groupOwner`, héros en Auto-combat) : la modale d'incantation témoin (Lancer →
         // Appliquer, Contre-sort en étapes entre deux) SUSPEND le tour de l'IA ; non tenue, elle se joue d'office (#3892). La reprise
         // est portée par le dénouement de la séquence → resumeEnemyTurn. castSpell peut refuser (contrecoup bloquant,
         // hors de portée…) → pas de modale → l'acteur passe.
-        if (get().pendingCast) return;
+        if (get().pendingCast || combatAdvanceBlocked(get())) return;
         if (rienNaBouge(get, acteur, avant)) advanceTurn(get, set);
         else armerLaSuite(get, set, acteur, { kind: 'poursuivre' }, beatHold(get, 'enemyAdvance'));
         return;
       }
       case 'zone':
         clearActorAoe(get, set, acteur.id);
-        if (!incantationRetenueParLaConscience(get, set, acteur, acteur, geste.spellId)) lancerLaZone(get, set, acteur, geste);
-        else if (!combatAdvanceBlocked(get())) advanceTurn(get, set);
+        lancerLaZone(get, set, acteur, geste);
         return;
       case 'deplacer':
         clearActorMove(get, set, acteur.id);
@@ -13840,18 +13882,12 @@ function intimidationVoulue(get: Get, enemy: Combatant, cible: Combatant): boole
   return testValue(enemy, { skill: { id: 'intimidation' } }, undefined, cat) > attaque;
 }
 
-/** Le sort `spellId` que l'IA lancerait de `acteur` sur `cible` attend-il un Test de Conscience, ou l'a-t-il perdu ? LDB 41 l.76 */
-function incantationRetenueParLaConscience(get: Get, set: SetFn, acteur: Combatant, cible: Combatant, spellId: string): boolean {
-  const cat = get().catalogue;
-  const spell = entreeDe('spells', spellId, cat);
-  return !!spell && !franchirLaConscience(get, set, acteur, faitsDuSort(acteur, visesDuClic(get(), acteur, spell, cible), spell, cat, 'aChoisir'));
-}
-
 /** Le sort de ZONE d'un tour d'IA (ZdE, LDB 47 l.28), au centre décidé par l'IA pure. */
 function lancerLaZone(get: Get, set: SetFn, acteur: Combatant, { spellId, supportUid, centre, libre }: Extract<GesteDeSuite, { kind: 'zone' }>): void {
-  if (!castZoneSpell(get, set, acteur, spellId, supportUid, libre)) { advanceTurn(get, set); return; } // pas une zone chiffrable → passe
+  if (!castZoneSpell(get, set, acteur, spellId, null, supportUid, libre)) { advanceTurn(get, set); return; } // pas une zone chiffrable → passe
   const pc = get().pendingCast;
-  if (!pc) { resumeEnemyTurn(get, set); return; } // refus (contrecoup bloquant) — castZoneSpell a journalisé
+  // Un refus, ou un Test de Conscience perdu, passe le tour ; celui qu'une fenêtre joue le reprend à sa fermeture.
+  if (!pc) { if (!combatAdvanceBlocked(get())) advanceTurn(get, set); return; }
   // Porte le centre auto-choisi sur le pending (zone non encore posée, `center` reste null pour que le
   // Contre-sort s'intercale) — `jetValider('incantation')` PARTAGÉ posera la zone dessus, sur l'hôte qui l'applique.
   if (pc.zone) set({ pendingCast: { ...pc, zone: { ...pc.zone, autoCenter: centre } } });
@@ -14566,9 +14602,9 @@ function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { res
 function reprendreLeClic(get: Get, acteurId: string, clic: () => void): void {
   chainStep(get, () => {
     const s = get();
-    const acteur = inBattleId(s.battle, acteurId);
+    const acteur = porteurParId(s, acteurId);
     if (!acteur) return;
-    if (aiDriven(s, acteur)) jouerPourLIA(get, acteurId, clic);
+    if (s.battle && aiDriven(s, acteur)) jouerPourLIA(get, acteurId, clic);
     else withActingSeat(siegeDe(s, acteurId), clic);
   });
 }
@@ -16288,8 +16324,7 @@ export const TABLES = {
     guidageDeLImpact: (get, set, step) => {
       const zoneId = step.meta?.zoneDImpact;
       if (!zoneId || !estJete(step.result)) return;
-      const choix = guiderLImpact(get, set, zoneId, step.result.sl);
-      return { applique: [], ...(choix ? { insert: [choix] } : {}) };
+      return { applique: [], ...guiderLImpact(get, set, step, zoneId, step.result.sl) };
     },
     // LDB 48 l.147 ; CRB 071 l.239
     pointDImpact: (get, set, step) => {
@@ -16299,7 +16334,8 @@ export const TABLES = {
       const { forme, centre, lancer } = zone.impact;
       const caster = inBattleId(get().battle, lancer.casterId);
       if (caster) consentir(caster, faitsDuGuidage(get, caster, zone, { x, y }, occupants(get, casesDeLaZdE(forme, centre, { x, y }, centre.z, echelleDe(get().scene)))), get().gameTime, get().catalogue);
-      return { applique: [], ...confierLaSuiteDeLEtape(set, step, porterLImpact(get, set, zone.id, { x, y })) };
+      const signal = porterLImpact(get, set, zone.id, { x, y });
+      return { applique: [], ...confierLaSuiteDeLEtape(set, step, signal) };
     },
     /** La direction de l'arme désarmée est choisie : elle tombe à la distance et dans la direction choisies. LDB 10 l.306 */
     directionDuDesarmer: (get, set, step) => {
@@ -16702,7 +16738,7 @@ export const TABLES = {
   },
   // Effet d'auteur `castSpell` (#98, scene.ts) : EN COMBAT, route par CE flux standard — enregistré ici
   // (pas dans combatEffects.ts, module FEUILLE qui n'importe rien de combatFlow).
-  lancerLeSort: castSpell,
+  lancerLeSort: (get, set, caster, target, spellId) => castSpell(get, set, caster, target, spellId, null),
   lancerLeSortGaranti,
   jouerLaColereDuTest,
   // Câble la conséquence POST-TOUCHE (entraînement de la Langue) dans le résolveur feuille (inversion de

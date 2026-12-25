@@ -294,7 +294,7 @@ describe('le lanceur que conduit le moteur écrit sa politique au jet ; le lance
     for (let seed = 1; seed <= 200 && !res; seed++) {
       banc.getState().ensemencerLeTirage(seed);
       banc.setState({ pendingCast: null, pendingCascade: null });
-      castSpell(banc.getState, banc.setState, E, H, FIXTURES.degats.id);
+      castSpell(banc.getState, banc.setState, E, H, FIXTURES.degats.id, null);
       const pc = banc.getState().pendingCast;
       if (pc?.result?.isCritical) res = pc;
     }

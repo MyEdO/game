@@ -173,7 +173,7 @@ describe('Colérique en combat', () => {
 
   it('un héros vise un Mutant envers un héros : pas d’amis, pas de Test de Calme', () => {
     const { banc, a, e0, e1 } = enCombat('sorcier');
-    castSpell(banc.getState, banc.setState, a, e0, 'colerique');
+    castSpell(banc.getState, banc.setState, a, e0, 'colerique', null);
     const vues = reussirEtJouer(banc, 10, { sentiment: 'haine', personne: a.label });
     const designation = vues.find((v) => v.kind === 'personneChoisie')!;
     const defaut = designation.options?.find((o) => o.key === designation.defaultChoice);
@@ -185,7 +185,7 @@ describe('Colérique en combat', () => {
   it('un lanceur PNJ désigne l’allié le plus proche de la cible et prend le palier le plus haut (#3045)', () => {
     const { banc, s, p, e0 } = enCombat('chasseur');
     e0.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 } as never);
-    castSpell(banc.getState, banc.setState, e0, s, 'colerique');
+    castSpell(banc.getState, banc.setState, e0, s, 'colerique', null);
     const vues = reussirEtJouer(banc, 10, { calme: 100 });
     expect(genres(vues), 'rien ne se surface au camp des héros, sinon le Test de la cible').toEqual(['testDeclenche']);
     expect(accordes(s).traits).toEqual([{ type: 'haine', cible: ciblePsy.individu(p.id), src: SOURCE }]);
@@ -205,7 +205,7 @@ describe('Colérique en combat', () => {
     S.pos = { x: 5, y: 11 };
     e0.pos = { x: 6, y: 11 };
     e0.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 } as never);
-    castSpell(banc.getState, banc.setState, e0, S, 'colerique');
+    castSpell(banc.getState, banc.setState, e0, S, 'colerique', null);
     reussirEtJouer(banc, 10);
     expect(accordes(S)).toEqual({ traits: [], echeances: [] });
     expect(banc.getState().battle!.log.map((l) => l.entree)).toContainEqual({ sorte: 'sansObjet', nom: 'Colérique', raison: { motif: 'sansPersonneADesigner' } });
@@ -321,7 +321,7 @@ describe('Colérique — la personne désignée par le groupe (#4017)', () => {
 
 
     banc.abandonner();
-    castSpell(jeu, banc.setState, sorcier, parId(soldat.id), SOURCE.id);
+    castSpell(jeu, banc.setState, sorcier, parId(soldat.id), SOURCE.id, null);
     reussirLIncantation(banc, 2);
     const cascade = jeu().pendingCascade!;
     const choix = cascade.participants[cascade.cursor];

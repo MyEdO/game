@@ -48,7 +48,7 @@ const etats = (banc: Banc, id: string): string[] => lu(banc, id).conditions.map(
 /** Lance la Comète sur la case (12,10). */
 function lancer(banc: Banc): void {
   const { getState: jeu } = banc;
-  castZoneSpell(jeu, banc.setState, lu(banc, 'lanceur'), COMETE);
+  castZoneSpell(jeu, banc.setState, lu(banc, 'lanceur'), COMETE, null);
   jeu().jetLancer('incantation');
   jeu().jetImposerLeResultat('incantation', 13);
   expect(jeu().pendingCast?.result).toMatchObject({ cast: true });

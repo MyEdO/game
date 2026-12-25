@@ -63,7 +63,7 @@ describe('L11 — zones persistantes posées par les sorts', () => {
 
   it('Forêt d’épines : onCross Empêtré porte escapeStrength = FM du lanceur (LDB 48 l.749)', () => {
     const { caster } = setup();
-    castZoneSpell(banc.getState, banc.setState, caster, 'foret-d-epines');
+    castZoneSpell(banc.getState, banc.setState, caster, 'foret-d-epines', null);
     banc.getState().jetLancer('incantation');
     banc.getState().jetImposerLeResultat('incantation', 3);
     banc.getState().jetValider('incantation');

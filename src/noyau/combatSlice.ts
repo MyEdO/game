@@ -31,7 +31,7 @@ import {
 } from './actionRegistry';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
 import { portDe, type FaitAccompli, type LaissezPasser } from '../engine/actesReconnus';
-import type { AttaqueJetee, SuiteDeCoup, PendingCascade, PendingAttack, EnchainementDuCoup } from './pendings';
+import type { AttaqueJetee, GesteRetenu, SuiteDeCoup, PendingCascade, PendingAttack, EnchainementDuCoup } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu, issueDOppose } from './pendings';
 import { SceneEntity, porteMasquee, structureIsDown } from './monde/scene';
 import * as travelFlow from './travelFlow';
@@ -72,10 +72,11 @@ import {
   modificateursDeVisibiliteDuTir,
   openSurfacedDefense,
   castSpell,
+  choixDuSortPermis,
+  renoncerAuLancement,
   refusDIncanter,
   refusDuLancer,
   viseSaBete,
-  sortAuSupport,
   effectiveSpellOf,
   autresDuTourbillon,
   ciblesDeLIncantation,
@@ -1388,7 +1389,7 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    // AA 09 l.27-30, l.44-53
+    // AA 09 l.27-30, l.44-53 ; LDB 40 l.25-31
     dirigerLaMonture: (cibleId: string) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
@@ -1399,6 +1400,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const entree = libre ? 'diriger-la-monture-gratuite' : 'diriger-la-monture';
       if (refuseParSonEntree(get, set, entree, active, battle)) return;
       if (!monture || !ciblesDirigees(get().scene, battle, active, cat).some((c) => c.id === cibleId)) return;
+      const cible = garanti(inBattleId(battle, cibleId), cibleId, 'cible de la monture dirigée');
+      if (!franchirLaPorte(get, set, active, [agressionDe(cible)], { verbe: 'dirigerLaMonture', args: [cibleId] })) return;
       prendreLActionDeLaMonture(monture);
       set({ battle: { ...(libre ? battle : markActed(get, set)), action: null } });
       const sansTest = libre || !montureNonDressee(monture, cat);
@@ -2693,16 +2696,16 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!lanceur || !spell) return;
       const refus = refusDIncantation(s, lanceur, spell, cibleId, supportUid);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
+      const geste = (viseeId: string): GesteRetenu => ({ verbe: 'incanterLeSort', args: [lanceurId, spellId, viseeId, ...(supportUid === undefined ? [] : [supportUid])] });
       if (battle) {
         set({ battle: { ...battle, action: 'incantation', selectedSpellId: spellId, selectedSupportUid: supportUid, sortLibre: undefined, reachable: new Map() } });
-        castZoneSpell(get, set, lanceur, spellId, supportUid); // no-op si le sort n'est pas une ZdE chiffrable
+        castZoneSpell(get, set, lanceur, spellId, geste(lanceurId), supportUid); // no-op si le sort n'est pas une ZdE chiffrable
         bus.emit(EVT.SCENE_DIRTY);
         return;
       }
       if (spell.isRitual) return void ouvrirLeRituel(get, set, lanceur, spell, { cibleId });
       const cible = cibleHorsCombat(s, lanceur, spell, cibleId)!;
-      if (!franchirLaPorte(get, set, lanceur, faitsDuSort(lanceur, [cible], sortAuSupport(s, lanceur, spell, supportUid), get().catalogue, 'aChoisir'), { verbe: 'incanterLeSort', args: [lanceurId, spellId, cible.id, ...(supportUid === undefined ? [] : [supportUid])] })) return;
-      castSpell(get, set, lanceur, cible, spellId, supportUid); // pose `pendingCast` (missile:false)
+      castSpell(get, set, lanceur, cible, spellId, geste(cible.id), supportUid); // pose `pendingCast` (missile:false)
     },
 
     /** Qui se sert de l'objet `uid` (`utilisateurDeLObjet`) l'utilise (potion, drogue, bandage, outil, pièce servie), dans son usage
@@ -2758,7 +2761,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const indisponible = refusDuSortIndisponible(lanceur, spell, s.catalogue);
       if (indisponible) return void refuserGesteDuSiege(get, set, indisponible);
       set({ battle: { ...battle, action: 'incantation', selectedSpellId: spellId, selectedSupportUid: undefined, sortLibre: true, reachable: new Map() } });
-      castZoneSpell(get, set, lanceur, spellId, undefined, true);
+      castZoneSpell(get, set, lanceur, spellId, { verbe: 'incanterEnActionGratuite', args: [lanceurId, spellId] }, undefined, true);
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -3166,7 +3169,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
       },
       /** Refusé par `refusDeLaForme`, que la fenêtre lit aussi. */
       formeConjuree: (forme) => {
-        if (refuseSi(get, set, (s) => refusDeLaForme(s, forme))) return;
+        if (refuseSi(get, set, (s) => refusDeLaForme(s, forme)) || !choixDuSortPermis(get, set, { formeChoisie: forme }, { verbe: 'jetRegler', args: ['incantation', 'formeConjuree', forme] })) return;
         const pc = garanti(get().pendingCast, 'pendingCast', 'forme au choix du lanceur');
         // Les options d'une forme (ses Traits facultatifs) tombent avec elle.
         set({ pendingCast: { ...pc, formeChoisie: forme, ...((pc.formeChoisie ?? formesEnAttente(get())[0]?.id) === forme ? {} : { optionsDeSurincantation: undefined }) } });
@@ -3182,7 +3185,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         set({ pendingCast: { ...pc, choixDeCibles: id } });
       },
       effetAuChoix: (id) => {
-        if (refuseSi(get, set, (s) => refusDeLOptionDuSort(s, id))) return;
+        if (refuseSi(get, set, (s) => refusDeLOptionDuSort(s, id)) || !choixDuSortPermis(get, set, { effetAuChoix: id }, { verbe: 'jetRegler', args: ['incantation', 'effetAuChoix', id] })) return;
         const pc = garanti(get().pendingCast, 'pendingCast', 'option du sort');
         set({ pendingCast: { ...pc, effetAuChoix: id } });
       },
@@ -3653,8 +3656,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
       }
       // La Surincantation a pu ajouter des cibles depuis le clic. LDB 47 l.28-31 ; LDB 40 l.29-31
       const cibles = ciblesDeLIncantation(get(), pc, joue);
-      const passe = franchirLaPorte(get, set, lanceur, castAfterCrit(lance, pc.critChoice) ? faitsDuSort(lanceur, cibles, joue, get().catalogue, pc.formeChoisie) : [], { verbe: 'jetValider', args: ['incantation'] }, { enchaine: true });
-      if (!passe) return;
+      const passe = franchirLaPorte(get, set, lanceur, castAfterCrit(lance, pc.critChoice) ? faitsDuSort(lanceur, cibles, joue, get().catalogue, pc.formeChoisie) : [], { mode: 'incantation' }, { enchaine: true });
+      if (passe === 'attend') return;
+      if (passe === 'perdu') return renoncerAuLancement(get, set);
       // OPPOSITION (`spec.opposed`) : un Sort réussi dont la/les cible(s) opposent leur Test (FM/Int) voit
       // son application DIFFÉRÉE — on ouvre d'abord le multijet d'opposition DANS la modale (GARDE pendingCast).
       // `jetValider('opposition')` repose `opposedOutcome` puis revalide l'incantation (ce bloc est alors sauté).

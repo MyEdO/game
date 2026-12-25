@@ -169,13 +169,15 @@ export function lireLeBrut(lu: unknown): Lecture | { erreur: string } {
   const tete = z.looseObject({ format: z.literal(FORMAT), version: z.number() }).safeParse(brut);
   if (!tete.success) return { erreur: 'Ce fichier n’est pas un document de l’atelier.' };
   if (tete.data.version === 1) return { erreur: REFUS_DE_LA_VERSION_1 };
-  const lecture: { pnj: PnjGarde[]; ecartes: unknown[]; refus: string[] } = { pnj: [], ecartes: [], refus: [] };
+  const lecture: { pnj: PnjGarde[]; ecartes: { pnj: unknown[]; rencontres: unknown[] }; refus: string[] } = { pnj: [], ecartes: { pnj: [], rencontres: [] }, refus: [] };
   let { version } = tete.data;
   for (const [de, convertir] of [[2, convertirLeDocumentV2], [3, convertirLeDocumentV3], [4, convertirLeDocumentV4], [5, convertirLeDocumentV5]] as const) {
     if (version !== de) continue;
     const converti = convertir(brut);
     if ('erreur' in converti) return converti;
     lecture.refus.push(...converti.refus);
+    lecture.ecartes.pnj.push(...converti.ecartes?.pnj ?? []);
+    lecture.ecartes.rencontres.push(...converti.ecartes?.rencontres ?? []);
     brut = converti.document;
     version = de + 1;
   }
@@ -184,14 +186,14 @@ export function lireLeBrut(lu: unknown): Lecture | { erreur: string } {
   doc.data.pnj.forEach((x, i) => {
     const p = lireUnPnj(x, i + 1);
     if ('refus' in p) {
-      lecture.ecartes.push(x);
+      lecture.ecartes.pnj.push(x);
       return void lecture.refus.push(p.refus);
     }
     lecture.pnj.push(p.pnj);
     if (p.dit) lecture.refus.push(p.dit);
   });
   const { rencontres, ecartees, refus } = lireLesRencontres(doc.data.rencontres);
-  return { pnj: lecture.pnj, rencontres, ecartes: { pnj: lecture.ecartes, rencontres: ecartees }, refus: [...lecture.refus, ...refus] };
+  return { pnj: lecture.pnj, rencontres, ecartes: { pnj: lecture.ecartes.pnj, rencontres: [...lecture.ecartes.rencontres, ...ecartees] }, refus: [...lecture.refus, ...refus] };
 }
 
 const AUCUN_ECARTE: Ecartes = { pnj: [], rencontres: [] };
@@ -199,9 +201,9 @@ const AUCUN_ECARTE: Ecartes = { pnj: [], rencontres: [] };
 export const ecrireLeDocument = (pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[], ecartes = AUCUN_ECARTE): string =>
   JSON.stringify({ format: FORMAT, version: 6, pnj: [...pnj, ...ecartes.pnj], rencontres: [...rencontres, ...ecartes.rencontres] }, null, 1);
 
-/** Un convertisseur d'une version du document : le document brut de la version suivante et ce que la conversion dit, ou
- *  l'erreur qui le refuse entier. */
-export type Conversion = { document: unknown; refus: string[] } | { erreur: string };
+/** Un convertisseur d'une version du document : le document brut de la version suivante, ce que la conversion dit et ce
+ *  qu'elle écarte, ou l'erreur qui le refuse entier. */
+export type Conversion = { document: unknown; refus: string[]; ecartes?: Ecartes } | { erreur: string };
 
 /** Garde les PNJ `pnj`, les rencontres `rencontres` et les `ecartes` sous la clé `cle` au stockage du navigateur ; faux
  *  si le stockage est absent ou refuse. */
