@@ -123,3 +123,4 @@ Les gnomes suivent les mêmes règles pour la Classe et la Carrière qu'en page 
 |            | Éclaireur                                               | 84-87 |
 |            | Herboriste                                              | 88    |
 |            | Mineur                                                  | 89-96 |
+|            | Villageois                                              | 97-00 |
