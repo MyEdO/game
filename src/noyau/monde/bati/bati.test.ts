@@ -12,10 +12,10 @@ import {
   empriseSchema,
   MODELES_D_APPLIQUE,
   type ModeleDApplique,
-  MODELES_DE_FENETRE,
+  MODELES_DE_FENETRE, MODELES_DE_VITRAIL,
   MODELES_DE_PORTAIL,
   MODELES_DE_PORTE,
-  type ModeleDeFenetre,
+  type ModeleDeFenetre, type ModeleDeVitrail,
   type ModeleDePortail,
   type ModeleDePorte,
 } from '../../../data/schemas/grammaire/bati';
@@ -98,6 +98,15 @@ describe('les meubles de cave', () => {
     const corps = obstaclesDesDecors(scene, cat, EYE_H);
     expect(corps.length).toBeGreaterThan(0);
     for (const { bas, haut } of corps) expect([bas, haut > -2.5, haut < 0]).toEqual([-2.6, true, true]);
+  });
+});
+
+describe('les meubles d’une maison à retraits', () => {
+  it('tiennent au contour de leur propre niveau, celui du rez en cave', () => {
+    const large = maison('large', rectangle(10, 10, 20, 18)), coffre = (id: string, z: number, xM: number) => ({ id, kind: 'prop' as const, decor: { id: 'coffre' as const }, z, pos: { x: xM / m, y: 14 / m } });
+    const e: Emprise = { ...large, batisseur: { ...(large.batisseur as Maison), floors: 3, h: 9.6, retraitsDeNiveau: [{ niveau: 0, cote: 1, retraitM: -4 }, { niveau: 1, cote: 1, retraitM: -2 }] } };
+    const scene = sceneDe(30, [e], [coffre('cave', -1, 23), coffre('premier', 1, 21), coffre('hors', 1, 23), coffre('dernier', 2, 21)], [{ id: 'large', emprises: ['large'], caveM: 2.6 }]);
+    expect(scene.entities.slice(0, 4).map((d) => solDEtage(scene, d, cat))).toEqual([-2.6, 3.2, undefined, undefined]);
   });
 });
 
@@ -295,6 +304,16 @@ describe('la silhouette d’une maison', () => {
     expect(Math.hypot(X - x, Z - z)).toBeGreaterThan(0.1);
     expect(Y).toBeCloseTo(y, 6);
   });
+  it('dit où brûlent ses lanternes, de chaque modèle, devant leur mur', () => {
+    const lanternes = (['ronde', 'cage', 'fleuron'] as const).map((modele, i) => ({ type: 'lanterne' as const, cote: 2, x: 2 * i - 2, y: 2.4, z: 0.1, modele }));
+    const { feux } = batir(30, [maison('logis', rectangle(x0, z0, x1, z1), lanternes)]);
+    expect(feux.map((f) => f.ton)).toEqual(['lanterne', 'lanterne', 'lanterne']);
+    for (const { foyer: [x, y, z] } of feux) {
+      expect(y).toBeCloseTo(2.35, 6);
+      expect(x > x0 && x < x1).toBe(true);
+      expect(z > z0 && z < z1).toBe(false);
+    }
+  });
   it('recourbe la pointe d’une tourelle sans toucher son fût', () => {
     const tour = (recourbee: boolean) => batie({ tourelles: [{ x: 15 / m, y: 14 / m, rayonM: 1.6, futM: 3, flecheM: 5, recourbee }] });
     const pointe = (b: ReturnType<typeof batir>) => sommets(b).reduce((p, q) => (q[1] > p[1] ? q : p));
@@ -458,6 +477,8 @@ describe('les habillages d’un mur', () => {
         const { x, y, z, w, h, graine } = fenetre;
         poseDesFenetres(a)[cintree ? 'fenetreCintree' : 'windowAt'](x, y, z, w, h, 0x584333, graine, volets, fenetres);
       }]))),
+    ...(Object.keys(MODELES_DE_VITRAIL) as ModeleDeVitrail[]).map((vitrail): (typeof poses)[number] =>
+      [`vitrail en ${vitrail}`, { ...fenetre, volets: undefined, vitrail }, {}, (a) => poseDesFenetres(a).vitrail(vitrail, fenetre.x, fenetre.y, fenetre.z, fenetre.w, fenetre.h)]),
     ...(['ronde', 'cage', 'fleuron'] as const).map((modele): (typeof poses)[number] =>
       [`lanterne ${modele}`, { ...lanterne, modele }, {}, (a) => poseDesLanternes(a)(0, 2.2, 0.1, modele)]),
     ...(['moulure', 'fronton', 'volutes'] as const).map((cadre): (typeof poses)[number] =>
@@ -689,6 +710,16 @@ describe('les rives du fleuve', () => {
     }));
     expect(rives.filter((r) => !r.auSud)).toEqual([{ xs: [0, 50], auSud: false, versLeSud: true }, { xs: [50, 90], auSud: false, versLeSud: true }]);
     expect(rives.filter((r) => r.auSud)).toEqual([{ xs: [0, 50], auSud: true, versLeSud: false }, { xs: [50, 90], auSud: true, versLeSud: false }]);
+  });
+});
+
+describe('un pont de pierre', () => {
+  it('dit où brûlent les lanternes et les feux de ses parapets, chacun dans son verre ou sa vasque', () => {
+    const atelier = atelierDeBati();
+    poserOuvragesFluviaux(atelier, { ...sceneDe(40, []), pontons: [{ id: 'p', passerelle: [{ x: 60, z: 10 }, { x: 60, z: 175 }], largeurM: 17, hauteurM: 15.8, pont: true }] }, { travees: [], baies: [], tabliers: [] });
+    const verres = atelier.pieces.flatMap((p) => p.faces).filter((f) => f.mat === 'glow').flatMap((f) => f.pts);
+    expect(new Set(atelier.feux.map((f) => f.ton))).toEqual(new Set(['lanterne', 'flamme']));
+    for (const { foyer: [x, y, z] } of atelier.feux) expect(Math.min(...verres.map(([a, b, c]) => Math.hypot(a - x, b - y, c - z)))).toBeLessThan(0.45);
   });
 });
 

@@ -183,10 +183,11 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
 type Emprise = { id: string; contour: { x: number; y: number }[] };
 
 type Adresses = typeof adresses;
-/** Les adresses du nord au sud, en quatre visites : chacune ne bâtit que les abords des siennes. */
-const PAR_VISITE = Math.ceil(adresses.length / 4);
+/** Les adresses du nord au sud, en huit visites : chacune ne bâtit que les abords des siennes. */
+const VISITES = 8;
+const PAR_VISITE = Math.ceil(adresses.length / VISITES);
 const duNordAuSud = [...adresses].sort((a, b) => a.arrivee.z - b.arrivee.z);
-const visitees = [0, 1, 2, 3].map((i): Adresses => duNordAuSud.slice(i * PAR_VISITE, (i + 1) * PAR_VISITE));
+const visitees = Array.from({ length: VISITES }, (_, i): Adresses => duNordAuSud.slice(i * PAR_VISITE, (i + 1) * PAR_VISITE));
 
 /** La ville d'Ubersreik réduite au bâti à moins de 14 m d'une arrivée de `siennes`, un bâtiment toujours entier : tout ce
  *  qu'une arrivée, cherchée à 12 m au plus, puis trois pas peuvent rencontrer. */

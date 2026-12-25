@@ -4,7 +4,7 @@ import { carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../../g
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import type { Emprise, Scene } from '../scene';
 import { RAYON_DE_L_OEIL_M } from '../relief';
-import { contourAuRez, partsDesCases, type DecorsDuBati } from '../volume/partsDesCases';
+import { contourAuNiveau, partsDesCases, type DecorsDuBati } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
 import { atelierDeBati, flush, type LotDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { battantDePorte, distanceAuDebattement, NB_PANS_CINTRE, vantauxDePorte } from './charniere';
@@ -239,7 +239,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
   const emprises = emprisesDuBati({ ...scene, emprises: scene.emprises?.filter((e) => e.batisseur?.type === 'maisonMarchande') });
   if (!emprises.size) return [];
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 }, mpc = sceneMetresPerTile(scene);
-  const rez = scene.emprises!.map((e) => ({ id: e.id, contour: contourAuRez(e, mpc) }));
+  const rez = scene.emprises!.map((e) => ({ id: e.id, contour: contourAuNiveau(e, 0, mpc) }));
   const rue = rueDuPlateau(scene, decors.map((contour) => ({ contour })), rez);
   const surRue = ({ x, z, nx, nz }: Omit<PorteDuBati, 'id'>) => [0.58, 1].every((d) => rue(x + nx * d, z + nz * d));
   const pans = new Map([...emprises.values()].map((e) => [e.id, pansDe(planAuNiveau(e, 0))]));

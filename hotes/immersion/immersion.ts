@@ -7,10 +7,11 @@
  */
 import {
   ACESFilmicToneMapping, AgXToneMapping, AlwaysDepth, Box3, BufferAttribute, BufferGeometry, CineonToneMapping, DoubleSide, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
-  type Object3D, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, TextureLoader, type ToneMapping, Vector3, WebGLRenderer,
+  type Object3D, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, TextureLoader, type ToneMapping, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { boiteDe } from '../../src/geometry/indexDeBoites';
+import { paresseux } from '../../src/lib/paresseux';
 import { noeudsCachesSelon, paletteSelon } from '../../src/lib/variantesDeModele';
 import {
   altitudeDeLaScene,
@@ -18,7 +19,7 @@ import {
   aretesDeLaScene,
   carreDeLaDistanceAuSegment,
   cleDInstance,
-  contourDuNiveau,
+  contourAuNiveau,
   couronnesDuMonde,
   currentSeason,
   dansLeContour,
@@ -43,6 +44,8 @@ import {
   sceneDuVolume as sceneSansLeBati,
   sceneMetresPerTile,
   sceneSun,
+  sourceDuBati,
+  sourcesPoseesDeLaScene,
   toitsDuMonde,
   volumeDuMonde,
   type AreteDessinee,
@@ -54,6 +57,7 @@ import {
   type Pt,
   type ReleveServi,
   type RoleDAnimation,
+  type SourceDeLumiere,
   angleDuDecor,
 } from '../../src/noyau/index';
 import { adressesDevantLesSeuils, devantLeSeuil, type AdresseDeVille } from './adresses';
@@ -84,6 +88,8 @@ import { suivreLaPortee, suivreLesDecors } from './portee';
 import { lens } from './optique';
 import { poserLesPortes, type EtatDesPortes, type Passant } from './portes';
 import { suivreLesEscaliers } from './escaliers';
+import { allumerLesFeux, selonSesFlammes } from './feux';
+import { brulerLesFoyers, foyersDuModele, foyersPoses, type FoyerPose } from './flammes';
 import { hauteurDeLOeil, menerLOeil, poseDeLaVue, type VueDeLOeil } from './oeil';
 
 export { respiration } from './respiration';
@@ -217,13 +223,14 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) return { batiment: lireLeReleve(servi), dessins: servi.dessins };
     return { batiment: await batiEnFond(morceaux, (part) => avancer(0.7 * part), ville?.signal), dessins: undefined };
   }
-  const rez = (scene3d.emprises ?? []).map(({ contour, batisseur: b }) =>
-    b?.type === 'maisonMarchande' && b.retraitsDeNiveau?.length ? contourDuNiveau(contour, b.retraitsDeNiveau, 0, mpc) : contour);
+  const rez = (scene3d.emprises ?? []).map((e) => contourAuNiveau(e, 0, mpc));
 
   const cadres = rez.map((contour) => {
     const xs = contour.map((p) => p.x), ys = contour.map((p) => p.y);
     return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
   });
+  /** Le point `p` de la scène, en cases, est-il dans une maison ? */
+  const sousUnToit = (p: Pt) => cadres.some((c, i) => p.x >= c.x0 && p.x <= c.x1 && p.y >= c.y0 && p.y <= c.y1 && dansLeContour(p, rez[i]));
 
   const milieu = {
     atmosphere: atmosphere(),
@@ -238,13 +245,13 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const [{ batiment, dessins }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
     lireLeBati(),
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
-    decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), currentSeason(etat.gameTime, cat), mpc, servis, (p) => rez.some((c) => dansLeContour(p, c))),
+    decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), currentSeason(etat.gameTime, cat), mpc, servis, sousUnToit),
     releve && !reglages.apercu ? lireAuReleve<EauDuReleve>(`${releve}/eau.json`, ville?.signal) : undefined,
     ville && chargerLaFlotte(ville, cat, servis),
     reglages.controle ? undefined : chargeur.loadAsync(`${servis.textures}/sky.png`),
   ]);
   await respirer();
-  const { lots, cheminees, portes, escaliers, conduits, plans } = batiment;
+  const { lots, cheminees, feux: feuxDuBati, portes, escaliers, conduits, plans } = batiment;
   deposerLeBati(scene3d, cat, batiment);
   const altitude = altitudeDeLaScene(scene3d, portes);
   let jouee = scene3d, espace = espaceDeLaScene(jouee, cat);
@@ -362,6 +369,13 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   });
   ensemble.add(ascenseurs.equipages);
   const fumer = fumees(scene, altitude ? cheminees.map(([x, y, z]) => [x, y + altitude.a(x, z), z]) : cheminees, origine);
+  const feuxDesRues = feuxDuBati.map(({ foyer: [x, y, z], ton }) => ({ ton, foyer: [x - origine.x, y, z - origine.z] as const }));
+  const foyers: FoyerPose[] = [
+    ...decors.flatMap((g) => (g.luminaire ? foyersPoses(foyersDuModele(g.racine), g.poses, g.abrite === true) : [])),
+    ...feuxDesRues.map(({ ton, foyer: [x, y, z] }): FoyerPose => ({ place: new Vector3(x, y + altitudeA(x, z, y), z), abrite: false, ...(ton === 'flamme' ? { genre: 'feu', largeurM: 0.5 } : { genre: 'lampe', largeurM: 0.3 }) })),
+  ];
+  const tampon = new Vector2();
+  const flammes = foyers.length ? brulerLesFoyers(scene, foyers) : undefined;
 
   ville?.signal.throwIfAborted();
   const toile = racine.ownerDocument.createElement('canvas');
@@ -372,6 +386,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   let derniere: number | undefined;
   let ciel: ReturnType<typeof eclairer> | undefined;
   let averses: ReturnType<typeof precipitations> | undefined;
+  let feux: ReturnType<typeof allumerLesFeux> | undefined;
   let survol: {
     pilote: ReturnType<typeof piloterLePanorama>;
     position: Vector3; rotation: Euler; fov: number; near: number;
@@ -395,6 +410,8 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     rendu.setAnimationLoop(null);
     survol?.pilote.demonter();
     averses?.demonter();
+    feux?.demonter();
+    flammes?.demonter();
     ciel?.demonter();
     flotte?.traverse((o) => {
       if (!(o instanceof InstancedMesh)) return;
@@ -442,6 +459,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       const instant = instantDuCiel();
       ciel.actualiser(camera, instant);
       averses?.actualiser(camera, instant);
+      feux?.actualiser(camera.getWorldPosition(new Vector3()), camera.getWorldDirection(new Vector3()), camera.position.y - oeilDuVisiteurM, sousUnToit({ x: camera.position.x / mpc, y: camera.position.z / mpc }), Math.max(0, milieu.atmosphere.night.value - 0.16));
     }
     peindre();
   }
@@ -491,6 +509,14 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     else {
       ciel = eclairer(scene, rendu, milieu.atmosphere, panorama, origine, eau, soleilA);
       averses = precipitations(scene, rendu, ensemble, milieu.atmosphere);
+      const feuDe = ({ x, y, hM, couleur, energie, rayonCases }: SourceDeLumiere, abrite: boolean) => {
+        const sol = paresseux({ cote: () => espace.solSous({ x, y }, hM) ?? 0 });
+        return selonSesFlammes({ place: new Vector3(x * mpc, hM + altitudeA(x * mpc, y * mpc, hM), y * mpc), couleur, energie, porteeM: rayonCases * mpc, abrite, solM: () => sol.cote }, foyers);
+      };
+      feux = allumerLesFeux(scene, [
+        ...feuxDesRues.map((f) => feuDe(sourceDuBati(f, mpc, cat), false)),
+        ...sourcesPoseesDeLaScene(scene3d, cat).map((s) => feuDe(s, sousUnToit(s))),
+      ]);
       for (const m of refletantes) m.envMap = ciel.reflets;
     }
     const enCases = (x: number, z: number) => enScene({ x, y: z });
@@ -535,8 +561,9 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
         battants?.indiquer(etages?.auRez());
         navettes?.indiquer(etages?.auRez());
       }
-      if (!aDessiner && !mouvement && !rotation && !fumer && !survol && !ville && !(averses && instantFixe?.fx.temps?.precip)) return;
+      if (!aDessiner && !mouvement && !rotation && !fumer && !flammes && !survol && !ville && !(averses && instantFixe?.fx.temps?.precip)) return;
       fumer?.(t, camera.position.x, camera.position.z);
+      flammes?.animer(t, milieu.atmosphere.night.value, rendu.getDrawingBufferSize(tampon).y);
       dessiner();
     };
     function survoler(vue: Panorama | null) {
@@ -851,6 +878,8 @@ export async function instancier(monde: Group, groupes: GroupeDePoses[], fichier
   return { refletantes, instances };
 }
 
+/** La matière des mèches qui brûlent dans les modèles, et la couleur de leur flamme (`flambeau`, `chapelles-nefs.js`). */
+const MATIERE_DE_FLAMME = 'flamme', COULEUR_DE_FLAMME = 0xffd27a;
 /** La rugosité sous laquelle une matière est un miroir. */
 const MIROIR = 0.3;
 
@@ -891,8 +920,10 @@ async function peindre({ racine, surfaces, arete, palette, caches, luminaire, ab
         refletantes.push(peinte);
       }
       if (emissifs.has(m)) {
-        peinte.emissive.copy(peinte.color);
-        peinte.emissiveMap = peinte.map;
+        const flamme = luminaire && base.name === MATIERE_DE_FLAMME;
+        if (flamme) peinte.color.set(0);
+        peinte.emissive.set(flamme ? COULEUR_DE_FLAMME : peinte.color);
+        peinte.emissiveMap = flamme ? null : peinte.map;
         peinte.emissiveIntensity = luminaire ? ENERGIE_EN_THREE : 0;
       }
       return peinte;

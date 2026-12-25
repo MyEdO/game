@@ -7,6 +7,9 @@
 import type { ModeleDePortail } from '../../../data/schemas/grammaire/bati';
 import { trianglesDuPolygone, type Vec3 } from '../volume/worldTris';
 
+/** Les matières des vitres : le verre au plomb d'une croisée et le verre peint d'un vitrail. */
+export const estUneVitre = (mat: string | undefined) => mat === 'lattice' || mat === 'vitrail';
+
 export type PointDeBati = [number, number, number];
 export type UvDeBati = [number, number];
 
@@ -64,6 +67,9 @@ export interface LotDeBati {
   indices: Uint16Array | Uint32Array;
 }
 
+/** Un feu qui brûle au bâti, lanterne ou vasque : l'emprise qui le porte, son foyer au repère du relevé et son ton (`lightTones.json`). */
+export interface FeuDuBati { emprise: string; foyer: PointDeBati; ton: 'lanterne' | 'flamme' }
+
 export interface AtelierDeBati {
   /** Les émissions qui suivent appartiennent à `emprise`, à son côté `cote` (ou à aucun), au rôle `role`, et sont des
    *  versants si `versant`. */
@@ -81,7 +87,10 @@ export interface AtelierDeBati {
   panel(m: string, c: number, x: number, y: number, z: number, w: number, h: number, u?: number, v?: number, s?: number, t?: number): void;
   rod(a: PointDeBati, b: PointDeBati, w: number, d: number, color: number, mat?: string): void;
   hoop(x: number, y: number, z: number, r: number, col: number, q?: number): void;
+  /** Un feu brûle en `x`, `y`, `z`. */
+  feu(x: number, y: number, z: number, ton: FeuDuBati['ton']): void;
   readonly pieces: readonly PieceDeBati[];
+  readonly feux: readonly FeuDuBati[];
 }
 
 // three r180, `SRGBToLinear`, `LinearToSRGB` et `Color.getHex` (three.core.min.js)
@@ -110,7 +119,7 @@ export function teinteDe(c: number): Teinte {
 const formeDe = (prim: PrimitiveDeBati): PieceDeBati['forme'] => (prim === 'face' || prim === 'panel' || prim === 'sculpture' ? 'lame' : 'convexe');
 
 export function atelierDeBati(): AtelierDeBati {
-  const pieces: PieceDeBati[] = [];
+  const pieces: PieceDeBati[] = [], feux: FeuDuBati[] = [];
   let emprise = '', cote: number | null = null, role: RoleDePiece = 'masse', versant: true | undefined;
   let ox = 0, oz = 0, ca = 1, sa = 0, tranche = 0;
   let ouverte: PieceDeBati | null = null;
@@ -218,7 +227,9 @@ export function atelierDeBati(): AtelierDeBati {
       const seuil = { centre: pt(x, 0, z), largeur, hauteur, ...profil };
       for (let i = debut; i < pieces.length; i++) pieces[i].seuil = seuil;
     },
+    feu(x, y, z, ton) { feux.push({ emprise, foyer: pt(x, y, z), ton }); },
     get pieces() { return pieces; },
+    get feux() { return feux; },
   };
 }
 

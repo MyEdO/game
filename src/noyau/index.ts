@@ -311,6 +311,7 @@ export {
   fichierEnseigneSchema,
   MODELES_DE_PORTAIL,
   MODELES_DE_PORTE,
+  MODELES_DE_VITRAIL,
   PENTE_TOIT_DEG,
 } from '../data/schemas/grammaire/bati';
 export { encombrementDHabillage, estHabillageDeMur } from '../data/schemas/grammaire/encombrementDesAjouts';
@@ -511,7 +512,7 @@ export {
 export { altitudeDeLaScene, type AltitudeDeLaScene } from './monde/altitude';
 export type { SolBati } from './monde/terrasses';
 export { lotsDuTerrain } from './monde/bati/ouvragesDeTerre';
-export type { LotDeBati, PointDeBati, PorteeDeLot } from './monde/bati/atelier';
+export { estUneVitre, type LotDeBati, type PointDeBati, type PorteeDeLot } from './monde/bati/atelier';
 export { atelierDuMorceau, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
@@ -558,7 +559,7 @@ export {
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
-export { passageEntreConduits, toucheLaVis } from './monde/volume/partsDesCases';
+export { contourAuNiveau, passageEntreConduits, toucheLaVis } from './monde/volume/partsDesCases';
 export { decorsDuBati, type HorsDuTrajet, passageDeLOeil } from './monde/volume/passagesDuCorps';
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
@@ -761,7 +762,15 @@ export {
   type WallPaint,
   ZONE_VARIANTS,
 } from './sceneEditLecture';
-export { horsCarteVuDeHaut, lumiereDeLaScene, sourcesPoseesDeLaScene, terrainDuPourtour, type LumiereDeLaScene } from './lumiereDeLaScene';
+export {
+  horsCarteVuDeHaut,
+  lumiereDeLaScene,
+  sourceDuBati,
+  sourcesPoseesDeLaScene,
+  terrainDuPourtour,
+  type LumiereDeLaScene,
+  type SourceDeLumiere,
+} from './lumiereDeLaScene';
 export { avecLaLisiere, sceneEnJeu, type Lisiere } from './lisiere';
 export { ambientScalar, solEnVue, type PartVue } from './monde/vision';
 export { entreesDeLaVue, regardsDuGroupe } from './visionState';

@@ -61,7 +61,7 @@ export function reunirLeBati(morceaux: readonly BatiDUnMorceau[]): BatiDUnMorcea
   if (morceaux.length === 1) return morceaux[0];
   const tout = <C extends keyof BatiDUnMorceau>(champ: C) => morceaux.flatMap((m) => m[champ] as (BatiDUnMorceau[C] & readonly unknown[])[number][]);
   return {
-    lots: fondreLesLots(tout('lots')), cheminees: tout('cheminees'), portes: tout('portes'), escaliers: tout('escaliers'), conduits: tout('conduits'),
+    lots: fondreLesLots(tout('lots')), cheminees: tout('cheminees'), feux: tout('feux'), portes: tout('portes'), escaliers: tout('escaliers'), conduits: tout('conduits'),
     solsFluviaux: tout('solsFluviaux'), courtines: tout('courtines'), batiments: tout('batiments'), plans: tout('plans'), sansAcces: tout('sansAcces'),
     vitres: new Map(morceaux.flatMap((m) => [...m.vitres])),
   };
@@ -182,11 +182,12 @@ function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avance
   const { conduits, cheminees: sorties } = etape(poserLesCheminees(scene, decors, toiture.souches, pieces, portes, escaliers, plans));
   const silhouettes = silhouettesDe(scene, conduits);
   const cheminees = [...sorties.filter((c) => sienne(c.emprise)).map((c) => silhouettes.point(c.emprise, c.bouche)), ...marchandes.filter((e) => sienne(e.id)).flatMap((e) => bouchesDesTourelles(e, scene))];
+  const feux = [...atelier.feux, ...dehors.feux].filter((f) => sienne(f.emprise)).map(({ emprise, foyer, ton }) => ({ foyer: silhouettes.point(emprise, foyer), ton }));
   portes.push(...portails, ...hersesDesPassages(siennes), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0])));
   const siens = <T extends { emprise: string }>(liste: readonly T[]) => liste.filter((x) => sienne(x.emprise));
   const ici = batiments.map((b) => sienne(b.emprises[0]));
   return {
-    pieces: pieces.filter((p) => sienne(p.emprise)).map(silhouettes.piece), seuils: portes, cheminees, portes: siens(portes), escaliers: siens(escaliers), conduits: [...siens([...conduits, ...cages.map(({ l, emprise }) => pleinDeLaCage(l, emprise))]), ...pleins], solsFluviaux, courtines,
+    pieces: pieces.filter((p) => sienne(p.emprise)).map(silhouettes.piece), seuils: portes, cheminees, feux, portes: siens(portes), escaliers: siens(escaliers), conduits: [...siens([...conduits, ...cages.map(({ l, emprise }) => pleinDeLaCage(l, emprise))]), ...pleins], solsFluviaux, courtines,
     batiments: batiments.filter((_, i) => ici[i]), plans: [...plans.filter((_, i) => ici[i]), ...tours], sansAcces: siens(sansAcces),
     vitres: new Map([...vitres].filter(([id]) => sienne(id))),
   };

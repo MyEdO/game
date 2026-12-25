@@ -213,6 +213,9 @@ const degreDUsureSchema = enumNomme({ legere: 'Légère', forte: 'Forte' });
 export const MODELES_DE_FENETRE = { abritee: 'Sous un petit toit de bardeaux', breteche: 'En bretèche, sur consoles', pignon: 'Sous un petit pignon', balcon: 'Sur un balcon de bois', fronton: 'Dans un cadre de pierre, sous un fronton' } as const;
 const modeleDeFenetreSchema = enumNomme(MODELES_DE_FENETRE);
 export type ModeleDeFenetre = z.infer<typeof modeleDeFenetreSchema>;
+export const MODELES_DE_VITRAIL = { lancette: 'Lancette de verre peint', rose: 'Rose de verre peint' } as const;
+const modeleDeVitrailSchema = enumNomme(MODELES_DE_VITRAIL);
+export type ModeleDeVitrail = z.infer<typeof modeleDeVitrailSchema>;
 const modeleDeLanterneSchema = enumNomme({ ronde: 'Ronde, à barreaux', cage: 'En cage, sur volute', fleuron: 'À six pans, sous un fleuron' });
 export type ModeleDeLanterne = z.infer<typeof modeleDeLanterneSchema>;
 const modeleDeCadreSchema = enumNomme({ moulure: 'À moulures', fronton: 'Sous un fronton', volutes: 'À volutes, sous un soleil doré' });
@@ -242,7 +245,7 @@ export const champsDesValeursDeMaison = {
   rise: z.number().positive(),
   couleurDuToit: couleurHexSchema,
   couverture: enumNomme({ planchesARecouvrement: 'Planches à recouvrement', tuiles: 'Tuiles avec faîtières' }).optional(),
-  girouette: enumNomme({ cometeDoree: 'Comète dorée', cometeBrunie: 'Comète brunie' }).optional(),
+  girouette: enumNomme({ cometeDoree: 'Comète dorée', cometeBrunie: 'Comète brunie', marteauDore: 'Marteau doré' }).optional(),
   enduit: couleurHexSchema,
   pierre: couleurHexSchema,
   style: z.number().int().min(0).max(3),
@@ -396,7 +399,8 @@ const variantesDAjout = {
   fenetre: variante('Fenêtre', nommerChamps(z.strictObject({
     type: z.literal('fenetre'), cote: rangDeCoteSchema, x: z.number(), y: z.number(), z: z.number(), w: z.number().positive(), h: z.number().positive(),
     couleur: couleurHexSchema, graine: z.number().int().nonnegative(), volets: voletsDeFenetreSchema.optional(), cintree: z.boolean().optional(),
-  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 1.5 }, z: { label: "profondeur de pose", neuve: 0.06 }, w: { label: "largeur", neuve: 0.45 }, h: { label: "hauteur", neuve: 1.26 }, couleur: { label: "couleur", neuve: '#584333', texte: { regime: 'technique' } }, graine: { label: "graine" }, volets: { label: "volets" }, cintree: { label: "plein cintre" } })),
+    vitrail: modeleDeVitrailSchema.optional(),
+  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 1.5 }, z: { label: "profondeur de pose", neuve: 0.06 }, w: { label: "largeur", neuve: 0.45 }, h: { label: "hauteur", neuve: 1.26 }, couleur: { label: "couleur", neuve: '#584333', texte: { regime: 'technique' } }, graine: { label: "graine" }, volets: { label: "volets" }, cintree: { label: "plein cintre" }, vitrail: { label: "vitrail" } })),
   mascaron: variante('Mascaron', nommerChamps(z.strictObject({
     type: z.literal('mascaron'), cote: rangDeCoteSchema, x: z.number(), y: z.number(), z: z.number(), w: z.number().positive(), h: z.number().positive(),
     couleur: couleurHexSchema, expression: enumNomme({ comedie: 'Comédie', tragedie: 'Tragédie' }),
@@ -611,6 +615,8 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
     }
     if (ajout.type === 'porteDeFacade' && ajout.modele === 'cintree' && ajout.hauteur <= ajout.largeur / 2)
       ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'hauteur'], message: 'La hauteur d’une porte à arc de pierre doit dépasser la moitié de sa largeur.' });
+    if (ajout.type === 'fenetre' && ajout.vitrail === 'lancette' && ajout.h <= ajout.w)
+      ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'h'], message: 'Une lancette de verre peint est plus haute que large.' });
     if (ajout.type === 'fenetre' && ajout.cintree && ajout.h <= ajout.w / 2) {
       ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'h'], message: 'La hauteur d’une fenêtre cintrée doit dépasser la moitié de sa largeur.' });
     }

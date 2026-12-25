@@ -288,6 +288,10 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       else if (ajout.type === 'passageCouvert') atelier.horsDuMur(() => poserPassageCouvert(atelier, detail, maison, ajout));
       else if (ajout.type === 'fenetre') {
         if (sansFenetres) continue;
+        if (ajout.vitrail) {
+          detail.vitrail(ajout.vitrail, ajout.x, ajout.y, ajout.z, ajout.w, ajout.h);
+          continue;
+        }
         const poser = ajout.cintree ? detail.fenetreCintree : detail.windowAt;
         poser(ajout.x, ajout.y, ajout.z, ajout.w, ajout.h, couleur(ajout.couleur), ajout.graine, ajout.volets, fenetres);
       } else if (ajout.type === 'lanterne') detail.lantern(ajout.x, ajout.y, ajout.z, ajout.modele);

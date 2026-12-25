@@ -500,14 +500,14 @@ describe('AXE — un cylindre dit son axe, et un cylindre couché ne passe pas s
 describe('materials.json, domaine `prop` — les matières du décor', () => {
   it('porte les matières du décor, en couleur hexadécimale et sans émission', () => {
     expect(matieresDe('prop').map((m) => m.id)).toEqual([
-      'bois-chene', 'pierre-atre', 'fer-noirci', 'braises', 'prop-ardoise', 'toile-rouge', 'laiton-dore',
-      'albatre', 'feuillage', 'bois-mort', 'os', 'sang-repandu', 'eau-dormante', 'paille', 'toile-ecrue', 'toile-de-jute', 'toile-orange', 'toile-bleu-vert',
+      'bois-chene', 'noyer', 'bois-blond', 'pierre-atre', 'fer-noirci', 'braises', 'prop-ardoise', 'toile-rouge', 'laiton-dore',
+      'albatre', 'gres-blond', 'feuillage', 'bois-mort', 'os', 'sang-repandu', 'eau-dormante', 'paille', 'toile-ecrue', 'toile-de-jute', 'toile-orange', 'toile-bleu-vert', 'toile-bleue', 'toile-ecarlate',
       'toile-chaos', 'pierre-chaos', 'rune-chaos', 'ombre', 'terre-battue', 'roseau', 'soie', 'ecaille',
       'chapeau-rouge', 'drap-terne', 'peau-morte', 'corde', 'cuir-tanne',
-      'laine', 'fourrure', 'acier-battu', 'mailles', 'verre', 'verre-opaque', 'verre-bouteille-vert', 'verre-bouteille-ambre', 'papier', 'cire', 'cire-a-cacheter', 'encre-noire', 'brique', 'croute', 'terre-cuite',
+      'laine', 'fourrure', 'acier-battu', 'argenterie', 'mailles', 'verre', 'verre-opaque', 'verre-bouteille-vert', 'verre-bouteille-ambre', 'papier', 'cire', 'cire-a-cacheter', 'encre-noire', 'brique', 'croute', 'terre-cuite',
       'chitine', 'petale', 'toile-peinte', 'crin', 'corne', 'chevelure', 'chair-champignon', 'massette',
       'ecorce', 'ecorce-hetre', 'ecorce-pin',
-      'cuivre', 'bronze-patine', 'or-fin', 'plume', 'osier', 'emaille', 'velours', 'fer-rouille', 'cuir-use',
+      'cuivre', 'bronze-antique', 'bronze-poli', 'bronze-patine', 'or-fin', 'plume', 'osier', 'emaille', 'velours', 'fer-rouille', 'cuir-use',
     ]);
     for (const m of matieresDe('prop')) {
       expect(m.color, m.id).toMatch(/^#[0-9a-f]{6}$/);

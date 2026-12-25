@@ -8,7 +8,7 @@ import {
 import type { Scene } from '../scene';
 import type { DecorsDuBati } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
-import { atelierDeBati, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
+import { atelierDeBati, estUneVitre, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { combleHabitable } from './combleHabitable';
 import type { EscalierDuBati } from './escaliersDuBati';
 import { boutsDeVolee, type PlanDuBatiment } from '../batiment/plan';
@@ -36,7 +36,7 @@ export interface Conduit {
 export function releverLesVitres(pieces: readonly PieceDeBati[], plans: Map<string, Emprise3>) {
   const fenetres = new Map<string, Fenetre[]>();
   for (const p of pieces) {
-    if (p.cote === null || p.faces[0]?.mat !== 'lattice') continue;
+    if (p.cote === null || !estUneVitre(p.faces[0]?.mat)) continue;
     const reference = plans.get(p.emprise);
     if (!reference) continue;
     const liste = fenetres.get(p.emprise) ?? [];

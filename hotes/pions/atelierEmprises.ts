@@ -245,7 +245,7 @@ function planTourelle({ x, y }: Point, rayon: number, coiffe: TourelleDeToit['co
 export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAtelier): void {
   const {
     axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, couperEmprise, creerEmprise, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, modifierContour, modifierTourelle,
-    MODELES_DE_PORTAIL, MODELES_DE_PORTE, segmentsDeToit, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
+    MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL, segmentsDeToit, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
   } = options.trace;
   const { repere, fond } = options;
   const { fortifications } = fond;
@@ -354,6 +354,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
               <label>Allège (m)<input data-allege type="number" step="any" min="0" value="1" required></label>
               <label>Volets<select data-volets><option value="">Aucun</option>${Object.entries(VOLETS).map(([id, nom], rang) => `<option value="${id}"${rang === 0 ? ' selected' : ''}>${nom}</option>`).join('')}</select></label>
               <label>Haut cintré<input type="checkbox" data-cintree></label>
+              <label>Vitrail<select data-vitrail><option value="">Aucun</option>${optionsDeModele(MODELES_DE_VITRAIL)}</select></label>
             </div>
             ${outil('facade', 'Régler une façade')}
             <div class="ae-dimensions" data-options-facade hidden>
@@ -499,6 +500,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const pavesRue = entree('paves-rue'), pavesCour = entree('paves-cour');
   const niveau = chercher<HTMLSelectElement>('[data-niveau]'), facade = chercher<HTMLSelectElement>('[data-facade]');
   const voletsNeufs = chercher<HTMLSelectElement>('[data-volets]');
+  const vitrailNeuf = chercher<HTMLSelectElement>('[data-vitrail]');
   const modelePorte = chercher<HTMLSelectElement>('[data-modele-porte]'), modelePortail = chercher<HTMLSelectElement>('[data-modele-portail]');
   const typeEnseigne = chercher<HTMLSelectElement>('[data-type-enseigne]'), montageEnseigne = chercher<HTMLSelectElement>('[data-montage-enseigne]');
   const enseignes = chercher<HTMLSelectElement>('[data-enseignes]');
@@ -917,7 +919,10 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         return { erreur: 'Vérifiez les dimensions de la fenêtre et son allège.' };
       const h = entree('hauteur-fenetre').valueAsNumber, w = entree('largeur-fenetre').valueAsNumber;
       const y = etage * maison.story + entree('allege').valueAsNumber + h / 2;
-      ajout = { type: 'fenetre', cote, x, y, z: 0.06, w, h, graine: e.graine, couleur: '#674633', ...(voletsNeufs.value && { volets: voletsNeufs.value as VoletsDeFenetre }), cintree: entree('cintree').checked };
+      const vitrail = vitrailNeuf.value as keyof typeof MODELES_DE_VITRAIL | '';
+      if (vitrail === 'lancette' && h <= w) return { erreur: 'Une lancette est plus haute que large.' };
+      ajout = { type: 'fenetre', cote, x, y, z: 0.06, w, h, graine: e.graine, couleur: '#674633',
+        ...(vitrail ? { vitrail } : { ...(voletsNeufs.value && { volets: voletsNeufs.value as VoletsDeFenetre }), cintree: entree('cintree').checked }) };
     } else {
       const acces = mode === 'porte' ? 'porte' : 'portail';
       const largeur = entree('largeur-' + acces), hauteur = entree('hauteur-' + acces);

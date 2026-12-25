@@ -17,7 +17,7 @@ import type { PropData } from '../../../data/schemas/props.types';
 import { aUnCorpsSolide } from '../sceneRules';
 import { ancreDuDecor } from '../footprint';
 import { piedDuDecor, solDEtage, solDuDecor } from '../poseDuDecor';
-import { contourAuRez, passageEntreConduits, toucheLaVis, toucheLeBati, type ContourDeDecor, type DecorsDuBati } from './partsDesCases';
+import { contourAuNiveau, passageEntreConduits, toucheLaVis, toucheLeBati, type ContourDeDecor, type DecorsDuBati } from './partsDesCases';
 import { buildPropVolumes, decorEnVolume } from './propVolumes';
 
 type Point = Emprise['contour'][number];
@@ -139,7 +139,7 @@ const maisonsRetenues = memoByRefDeps<Scene, MaisonAuPied[]>();
 const maisonsAuPied = (scene: Scene, z: number, portes: readonly PorteDuBati[], conduits: readonly Conduit[], enCases: (p: { x: number; z: number }) => Point, mpc: number) =>
   maisonsRetenues(scene, [z, portes, conduits], () => (scene.emprises ?? []).map((reference): MaisonAuPied => {
     const emprise = reference.id;
-    const contour = z === 0 ? contourAuRez(reference, mpc) : reference.contour;
+    const contour = contourAuNiveau(reference, z, mpc);
     const e = contour === reference.contour ? reference : { ...reference, contour };
     const seuils = z === 0 ? portes.filter((p) => p.emprise === e.id || p.voisine?.emprise === e.id) : [];
     if (!seuils.length) return { emprise, plein: contour };

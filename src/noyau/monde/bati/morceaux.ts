@@ -7,7 +7,7 @@ import { sceneMetresPerTile } from '../../../geometry/grid';
 import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
 import type { Emprise, Scene } from '../scene';
 import { ECART_MITOYEN_M } from './portesDuBati';
-import { contourAuRez, type DecorsDuBati } from '../volume/partsDesCases';
+import { contourAuNiveau, type DecorsDuBati } from '../volume/partsDesCases';
 
 /** Un morceau de scène, les décors du sol qui l'approchent, les tours d'autres morceaux que ses courtines rejoignent, et ses
  *  emprises qui ne sont là que pour leurs voisines, bâties par un autre morceau : ce que bâtit `atelierDuMorceau`. */
@@ -124,7 +124,7 @@ export function morceauxDuBati(scene: Scene, decors: DecorsDuBati): MorceauDeBat
     const voisines = voisinesDe(g, m), idsVoisins = new Set(voisines.map((i) => emprises[i].id));
     const ici = new Set([...g, ...voisines]), emprisesIci = [...ici].sort((a, b) => a - b).map((i) => emprises[i]);
     /** Le reste de l'îlot ferme ses cours. */
-    const auLoin = ilot.filter((i) => !ici.has(i)).map((i) => contourAuRez(emprises[i], mpc));
+    const auLoin = ilot.filter((i) => !ici.has(i)).map((i) => contourAuNiveau(emprises[i], 0, mpc));
     return [
       { ...scene, emprises: emprisesIci, batiments: siens[m].batiments, ...(m > 0 && { quais: undefined, pontons: undefined, fleuve: undefined }) },
       { auSol: [...siens[m].auSol, ...auLoin], foyers: siens[m].foyers },

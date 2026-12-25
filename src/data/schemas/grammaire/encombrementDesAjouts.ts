@@ -56,6 +56,7 @@ export function encombrementDHabillage(a: HabillageDeMur, { fenetres, auvents }:
     case 'auvent': return auvents ? { bas: a.y - 1.27, haut: a.y + 0.05, demi: a.w / 2 + 0.03 } : { bas: a.y - TOMBEE_AU_DORMANT_M, haut: a.y, demi: a.w / 2 };
     case 'banniereMurale': return { bas: a.y - a.h, haut: a.y + 0.1, demi: a.w / 2 + 0.29 };
     case 'fenetre': {
+      if (a.vitrail) return { bas: a.y - a.h / 2 - 0.2, haut: a.y + a.h / 2 + 0.16, demi: a.w / 2 + 0.16 };
       const volet = a.volets === 'ouverts' && fenetres !== 'breteche' ? 0.067 + Math.min(a.w / 2 + 0.05, 0.65) : 0;
       const { cote, dessous, dessus } = fenetres ? ENTOURAGES[fenetres] : { cote: 0.2175, dessous: 0.2275, dessus: 0.105 };
       return { bas: a.y - a.h / 2 - dessous, haut: a.y + a.h / 2 + dessus, demi: a.w / 2 + Math.max(cote, volet) };

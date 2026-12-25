@@ -35,7 +35,7 @@ import { reperesDuReleve } from './reperesDuReleve';
 import { hauteurDe, heightAt, porteBatieOuverte, surfaceDAtterrissage, type Scene } from './scene';
 import { memoByRefDeps } from './sceneMemo';
 import { aUnCorpsSolide } from './sceneRules';
-import { contourAuRez, FROLEMENT_DE_LA_VIS_M, toucheLeBati } from './volume/partsDesCases';
+import { contourAuNiveau, FROLEMENT_DE_LA_VIS_M, toucheLeBati } from './volume/partsDesCases';
 import { contoursDesDecors, decorsDuBati, type HorsDuTrajet, obstaclesDesDecors, passagesDuCorps } from './volume/passagesDuCorps';
 
 type Point = { x: number; y: number };
@@ -292,7 +292,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       return [...paliers, bas, haut];
     }
     return ebauches.get(rayonM) ?? ebauches.set(rayonM, semerLesEbauches([
-      ...auxCoins(emprises.map((e) => contourAuRez(e, sceneMetresPerTile(scene)).map(enReleve))),
+      ...auxCoins(emprises.map((e) => contourAuNiveau(e, 0, sceneMetresPerTile(scene)).map(enReleve))),
       ...auxCoins(contoursDesDecors(scene, cat, 0, EYE_H).map((c) => c.map(enReleve))),
       ...auxCoins(bati.courtines),
       ...auxCoins([...marchesDesVis(bati.escaliers, EYE_H), ...soutenements].map(([a, b]) => bande(a, b, 0.01))),
@@ -502,6 +502,8 @@ export interface Espace {
   coteDe(p: Pt): number | null;
   /** Le point de la scène à la cote `h` : son étage est l'inverse de `coteDe`. */
   pointA(p: Point, h: number): Pt;
+  /** La cote du plus haut sol sous `p`, à la cote `h` au plus ; `null` s'il n'y en a pas. */
+  solSous(p: Point, h: number): number | null;
   /** Un plancher, une paroi pleine ou une porte fermée sépare-t-il deux corps posés ? */
   separe(a: PiedPose, b: PiedPose): boolean;
   /** Ce qui cache à l'œil `oeil`, à la cote `h`, la silhouette `cible` : fumées et corps compris. LDB 13 l.114 */
@@ -536,7 +538,7 @@ function espaceDuSocle(socle: Socle, portesOuvertes: ReadonlySet<string>): Espac
   const [p, q] = [{ x: socle.bornes.x0, y: socle.bornes.y0 }, { x: socle.bornes.x1, y: socle.bornes.y1 }].map(enScene);
   const pied = (c: PiedPose): Pied => ({ ...enReleve(c), h: c.h ?? 0 }), piedDe = (c: PiedPose) => c.h ?? coteDe(c) ?? 0;
   const espace: Espace = {
-    bati, coteDe, bornes: { x0: p.x, y0: p.y, x1: q.x, y1: q.y }, pointA: (c, h) => pointAu({ ...enReleve(c), h }),
+    bati, coteDe, bornes: { x0: p.x, y0: p.y, x1: q.x, y1: q.y }, pointA: (c, h) => pointAu({ ...enReleve(c), h }), solSous: (c, h) => socle.solSous(enReleve(c), h),
     pieceA(c) { const h = coteDe(c); return h === null ? undefined : socle.pieceA(enReleve(c), h); },
     separe: (a, b) => separe(pied(a), pied(b), (id) => portesOuvertes.has(id)),
     regard: (oeil, { cotes, rayonM, ...cible }, { corps = [], voiles = [] } = {}) => socle.regard()(pied(oeil), { ...enReleve(cible), cotes, rayonM }, (id) => portesOuvertes.has(id), {

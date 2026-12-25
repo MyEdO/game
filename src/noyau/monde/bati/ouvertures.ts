@@ -5,7 +5,7 @@ import type { Scene } from '../scene';
 import { appliquer, emprisesDuBati, EPS, normaleDehors, planAuNiveau, type Emprise3, type PlanDeCoupe } from './angles';
 import { LAMBRIS, PAREMENTS, plancherPerce, SOL_DE_PIERRE } from '../batiment/batir';
 import { entrePoints, type PlanDuBatiment, type Point } from '../batiment/plan';
-import { atelierDeBati, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
+import { atelierDeBati, estUneVitre, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { NB_PANS_CINTRE } from './charniere';
 import { escalierEnBois, tremie } from './escalierEnBois';
 import { coteDuPalier, type EscalierDeTour, type EscalierDuBati } from './escaliersDuBati';
@@ -109,7 +109,7 @@ function percer(m: Mur, pieces: readonly PieceDeBati[], resultat: PieceDeBati[],
     const ops = coupes.filter((c) => !(p.seuil && p.seuil === c.porte?.seuil && (p.seuil.naissance !== undefined || p.seuil.maconnerie || p.seuil.deuxVantaux))
       && gauche < c.droite - EPS && droite > c.gauche + EPS && bas < c.haut - EPS && haut > c.bas + EPS
       && avant > c.fond + EPS && fond < (structure ? c.parement : c.avant) - EPS
-      && (c.porte || ((avant <= c.avant + EPS || structure) && p.faces[0].mat !== 'lattice')));
+      && (c.porte || ((avant <= c.avant + EPS || structure) && !estUneVitre(p.faces[0].mat))));
     if (!ops.length) resultat.push(p);
     else resultat.push(...appliquer(p, ops.map((c) => c.op)).fragments);
   }
@@ -396,7 +396,7 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
     const mat = p.faces[0]?.mat;
     if (p.vantail || p.ornement || mat === 'door' || mat === 'baie' || (p.seuil && !seuilsVisibles.has(p.seuil))) continue;
     m.pieces.push(p);
-    for (const f of p.faces) if (f.mat === 'lattice') vitre(m, f.pts);
+    for (const f of p.faces) if (estUneVitre(f.mat)) vitre(m, f.pts);
   }
   for (const p of portes) {
     const mur = murs.get(p.emprise)?.[0].cotes[p.cote];
