@@ -613,8 +613,9 @@ export type RaisonDuRefus =
   | { motif: 'talentManquant'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
   | { motif: 'priereImposee'; qui: NomDeDonnee; source: NomDeDonnee }
-  /** LDB 41 l.76 ; CRB 066 l.77 */
-  | { motif: 'gesteFerme'; qui: NomDeDonnee; culte: { id: string }; jusqua: 'tour' | 'jour' }
+  /** Un geste que retient un Test de Conscience raté, `jusqua` sa fin, ou, sans terme, le culte de qui le ferait.
+   *  LDB 40 l.25-31 ; LDB 41 l.76 ; CRB 066 l.77 */
+  | { motif: 'gesteFerme'; qui: NomDeDonnee; culte: { id: string }; jusqua?: 'tour' | 'jour' }
   | { motif: 'soinsParLaBarre' | 'personneASoigner' | 'patientIntrouvable' | 'infirmerieFermee' | 'jetDeSoinEnCours'
       | 'operationEnCours' | 'acteAuDelaDuRound' | 'soigneursDuRoundPris' | 'aideMedicaleRequise' | 'aucunChirurgien' | 'aucunSoigneurDAnimal' }
   | { motif: 'sansFournitures' | 'poseSansTest' | 'bandageAEngager' | 'exigeSoinAuxAnimaux' | 'sansGuerison'

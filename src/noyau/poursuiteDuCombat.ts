@@ -22,7 +22,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { advanceTurn, casesDeLaFuite, checkBattleOver, completeFlee, fuirDevant, tientSonCamp } from './combatFlow';
 import { bus, EVT } from './bus';
-import { agressionDe, choixAverti, consentir, enfreint, franchirLaConscience } from './infraction';
+import { agressionDe, choixAverti, consentir, franchirLaConscience, refuseParSonDieu } from './infraction';
 import { entiteDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { confierLaSuite } from './combatEffects';
 import { sortirDeLHote } from './cascade';
@@ -133,11 +133,11 @@ function peutQuitterLePlateau(s: ReturnType<Get>, mover: Combatant, foe: Combata
  *  renoncer ; la machine le porte, sauf si son dieu ou sa Conscience la retient. `true` quand la Fuite reprend par
  *  `jouerLaFuite`. LDB 15 l.63 ; LDB 40 l.25-31 ; LDB 41 l.76 */
 export function trancherLeCoupDeLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant): boolean {
-  const { gameTime, catalogue: cat, pendingDisengage } = get();
+  const { catalogue: cat, pendingDisengage } = get();
   if (offrirLeCoup(get, set, mover, foe)) return true;
   if (!pendingDisengage || !regleDElanJoue('fuiteDuLDB', cat)) return false;
   const faits = [agressionDe(mover)];
-  const retenue = enfreint(foe, faits, gameTime, cat);
+  const retenue = refuseParSonDieu(get, set, foe, faits);
   if (retenue || gardesDesCommandements(foe).length) {
     sortirDeLHote(get, set, { pendingDisengage: null }, () => jouerLaFuite(get, set, { verbe: 'jouerLaFuite', moverId: mover.id, foeId: foe.id, issue: retenue ? 'laisser' : 'frapper' }));
     return true;

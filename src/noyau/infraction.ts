@@ -170,6 +170,15 @@ function refuseParLaConscience(get: Get, set: SetFn, c: Combatant, faits: readon
   return true;
 }
 
+/** Le dieu de `c` retient-il un geste ordonné que nul joueur n'a choisi, et qui accomplirait `faits` (`enfreint`) ? Le refus se
+ *  lit au journal. Qui contourne une cible de lui-même lit `enfreint`. LDB 40 l.25-31 */
+export function refuseParSonDieu(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[]): boolean {
+  const [infraction] = infractionsDesFaits(c, faits, get().gameTime, get().catalogue);
+  if (!infraction) return false;
+  journaliser(get, set, [entreeDeRefus({ motif: 'gesteFerme', qui: nomDe(c), culte: { id: infraction.commandement.dieu } })], 'information', { actorId: c.id });
+  return true;
+}
+
 /** Ce que `faits`, accomplis par `c`, trahiraient du dieu `dieu`, par clé (`cleDuConsentement`). */
 const gestesTrahis = (c: Combatant, dieu: string, faits: readonly FaitAccompli[], cat: Catalogue): string[] =>
   faits.flatMap((fait) => commandementsTrahis(c, dieu, fait, cat).map((k) => cleDuConsentement(k.cle, fait.victime)));

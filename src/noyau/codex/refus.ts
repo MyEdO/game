@@ -88,7 +88,7 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'elanInsuffisant': return `refus.elanInsuffisant.${uniteDElan(cat)}`;
     case 'noFocusSkill': return ventRefuse(r, cat) ? 'refus.noFocusSkill.vent' : 'refus.noFocusSkill';
     case 'plafondDElan': case 'reglesVerrouilleesEnCombat': return `refus.${r.motif}.${uniteDElan(cat)}`;
-    case 'gesteFerme': return `refus.gesteFerme.${r.jusqua}`;
+    case 'gesteFerme': return `refus.gesteFerme.${r.jusqua ?? 'culte'}`;
     case 'doseDejaPrise': return `refus.doseDejaPrise.${r.periode}`;
     case 'preparationRequise': return `refus.preparationRequise.${r.prerequis}`;
     case 'offreAbsente': return r.action === null ? 'refus.offreAbsente.sansNom' : 'refus.offreAbsente';

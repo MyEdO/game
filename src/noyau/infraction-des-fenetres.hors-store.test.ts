@@ -558,6 +558,8 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     banc.setState({ battle: { ...g().battle!, turn: 1, acted: true } });
     deDeCombat(de);
   }
+  /** Les refus que dit le journal. */
+  const refus = () => g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'refus' ? [entree.raison] : []));
   const jetsDeConscience = () => g().battle!.log.filter(({ entree }) => entree.sorte === 'jet' && JSON.stringify(entree).includes('force-mentale')).length;
   /** Mène jusqu'à leur terme les fenêtres ouvertes ; rend les Tests de Conscience joués. */
   function terme(de: number, choix: Record<string, string> = {}): number {
@@ -683,6 +685,32 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     expect(g().battle!.log.map((l) => `${l.kind}:${l.actorId}`)).toEqual(['fuite:nain', 'information:h', de === 5 ? 'attaque:h' : 'information:h', 'peur:nain']);
   });
 
+  describe('ce que le dieu d’un prêtre conduit par l’IA retient (LDB 40 l.25-31)', () => {
+    const pretre = () => tenuPar('sigmar', 'pretre', { kind: 'ennemi' });
+
+    it.each([['4e', catalogueDuBanc()], ['5e', catalogueDuJeu5e()]])('le coup dû au fuyard, cœur %s : le refus se lit au journal, une fois (LDB 15 l.63 ; CRB 035 l.57)', (_coeur, cat) => {
+      banc = ouvrirLeBanc({ catalogue: cat });
+      bataille({ ...pretre(), advantage: elanFixe(2) }, cible(true, true), loin());
+      engage(vif(), vif('nain'));
+      deDeCombat(5);
+      banc.setState({ battle: { ...g().battle!, turn: 1 }, pendingDisengage: { moverId: 'nain', foeId: 'h', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } } as never);
+      g().jetRegler('desengagement', 'fuir', true);
+      terme(5);
+      expect([refus(), vif('nain').wounds.current, g().battle!.rupture?.voie, reste()]).toEqual([[{ motif: 'gesteFerme', qui: nomDe(vif()), culte: { id: 'sigmar' } }], 90, 'fuite', VIDE]);
+    });
+
+    it('la cible qu’il contourne de lui-même ne dit rien', () => {
+      const autre = combattant({ id: 'autre', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) });
+      bataille(pretre(), cible(true, true), autre);
+      glacis();
+      for (const id of ['nain', 'autre']) engage(vif(), vif(id));
+      deDeCombat(5);
+      runEnemyAI(banc.getState, banc.setState, 'h');
+      for (let i = 0; i < 5 && g().battle!.turn === 0; i++) { banc.jusquA((s) => !!s.pendingDefense || !!s.pendingCascade || s.battle?.turn !== 0); terme(5); }
+      expect([g().battle!.log.some((l) => l.kind === 'attaque' && l.actorId === 'h'), vif('nain').wounds.current, refus()]).toEqual([true, 90, []]);
+    });
+  });
+
   it.each([true, false])('la Fuite retentée à l’échec du même tour laisse filer sans nouveau Test : ia %s', (ia) => {
     const n = cible(ia, true);
     champ(ia, 95, {}, n, loin());
@@ -794,7 +822,6 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     describe('le servant d’une pièce, sans tour propre (MDG 14 l.37, l.53)', () => {
       const canon = { side: 'tribord', item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 6 }] }, crewIds: ['h'] };
       const bordee = () => g().tirerLaBordee('ship', 'nain');
-      const refus = () => g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'refus' ? [entree.raison] : []));
       beforeEach(() => {
         const navire = combattant({ id: 'ship', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [], wounds: blessuresDeBase(900) } as never);
         bataille(navire, tenuPar('sigmar', 'garde', { kind: 'pnj', pos: { x: 5, y: 5 } }), cible(false, true, { pos: { x: 9, y: 5 }, weapons: [], movement: 0, wounds: blessuresDeBase(900) }), combattant({ id: 'pj', pos: { x: 1, y: 30 } }));
@@ -809,6 +836,12 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       it('le geste refusé se lit au journal, sans nouveau Test, et rien à l’écran (LDB 41 l.76)', () => {
         bordee();
         expect([bordee(), jetsDeConscience(), g().refus ?? null, refus()]).toEqual([false, 1, null, [{ motif: 'gesteFerme', qui: nomDe(vif()), culte: { id: 'sigmar' }, jusqua: 'tour' }]]);
+      });
+
+      it('le dieu du servant prêtre retient la bordée ordonnée : le refus se lit au journal, sans Test (LDB 40 l.25-31)', () => {
+        const { talents, activeEffects } = tenuPar('sigmar', 'pretre');
+        Object.assign(vif(), { talents, activeEffects });
+        expect([bordee(), jetsDeConscience(), g().refus ?? null, refus()]).toEqual([false, 0, null, [{ motif: 'gesteFerme', qui: nomDe(vif()), culte: { id: 'sigmar' } }]]);
       });
 
       it('le refus tombe à la fin du tour de sa coque : au Round suivant, un nouveau Test décide', () => {
@@ -836,43 +869,63 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([pendant, g().battle!.round, vif().infractionsConsenties ?? []]).toEqual([1, 2, []]);
     });
 
-    describe('perdue hors de son tour, une seule Action : celle de plus reste offerte (LDB 14 l.28 ; ADE II 04 l.238)', () => {
+    describe('l’Action de plus, et la Focalisation que les Actions du tour rompent (VDM 02 l.139 ; ADE II 04 l.238)', () => {
       const lame = { uid: 'epee', label: 'Épée', kind: 'melee', subType: 'base', hands: 1, enc: 1, damage: { plusBF: true, flat: 0 }, qualities: [{ id: 'de-sel-et-de-saumure' }] };
       const batterie = { ...ARC, uid: 'batterie', chambered: 3, qualities: [{ id: 'salve', value: 9 }] } as never as Weapon;
       const offerte = () => actionDePlusOfferte(vif(), g().battle!, g().catalogue);
-      /** `h`, qui focalise, ouvre son tour après un Oups qui lui a coûté sa prochaine Action. */
+      /** `h`, une réserve de Focalisation en cours, à qui l'épée offre une Action de plus ; le tour est au nain. */
       beforeEach(() => {
         banc = ouvrirLeBanc({ catalogue: catalogueDesVents(catalogueAvec({} as never, { regles: SANS_DEROUTE }), { 'magie-vdm-incantation': true }) });
         const h = combattant({ id: 'h', pos: { x: 2, y: 2 }, weapons: [], items: [lame], loadouts: [{ id: 's', main: 'epee' }], activeLoadoutId: 's', spells: [SORT_A.id], focus: { spell: SORT_A.id, dr: 2 }, skills: [{ id: 'focalisation', spec: DOMAINE_A.id, characteristic: 'force-mentale', advances: 8 }] } as never);
         recomputeLoadout(h, g().catalogue);
         bataille(cible(false, true), h);
         engage(vif(), vif('nain'));
-        applyOups(banc.getState, banc.setState, vif(), vif().weapons[0], { tableau: 'oups', jetDuTest: 99 } as never, new Map([['tirage', 75]]));
-        expect(vif().loseNextAction?.cause).toBe('perdue');
-        advanceTurn(banc.getState, banc.setState);
       });
+      const attaquer = () => { applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } }); };
+      const focaliser = () => { focaliserJusquA(g, 'h', SORT_A.id, (vif().focus?.dr ?? 0) + 1); };
+      const dePlus = () => { expect(offerte()).toBe(true); g().prendreLActionDePlus(); };
       /** L'Interruption que coûte la fin du tour de `h`. */
       const interruptions = () => { advanceTurn(banc.getState, banc.setState); return (g().pendingCascade?.participants ?? []).filter((e) => e.kind === 'testDeclenche' && e.actorId === 'h').length; };
 
-      it('l’Action de plus, prise, se joue ; il n’y en a pas d’autre', () => {
-        const ouverture = [g().battle!.acted, offerte()];
-        g().prendreLActionDePlus();
-        const prise = [g().battle!.acted, offerte()];
-        banc.setState({ battle: { ...g().battle!, acted: true } });
-        expect([ouverture, prise, offerte()]).toEqual([[true, true], [false, false], false]);
-      });
-
-      it('un tir à Salve ne rend pas l’Action perdue (AA 10 l.262)', () => {
-        applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), batterie, { ...TOUCHE, hit: false } as AttackResult, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } });
-        expect(g().battle!.acted).toBe(true);
-      });
-
-      it.each([['laissée, la Focalisation tient', false, 0], ['prise pour attaquer, elle rompt', true, 1]] as const)('l’Action de plus %s (VDM 02 l.139)', (_nom, attaque, attendu) => {
-        if (attaque) {
-          g().prendreLActionDePlus();
-          applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } });
-        }
+      it.each<[string, (() => void)[], number]>([
+        ['attaquer, l’Action de plus laissée', [attaquer], 1],
+        ['attaquer, l’Action de plus prise et non dépensée', [attaquer, dePlus], 1],
+        ['attaquer, puis focaliser', [attaquer, dePlus, focaliser], 1],
+        ['focaliser, puis attaquer', [focaliser, dePlus, attaquer], 1],
+        ['focaliser, l’Action de plus prise et non dépensée', [focaliser, dePlus], 0],
+        ['focaliser deux fois', [focaliser, dePlus, focaliser], 0],
+        ['attaquer sans réserve, puis commencer à focaliser', [() => { vif().focus = undefined; }, attaquer, dePlus, focaliser], 0],
+      ])('%s : interruptions', (_nom, gestes, attendu) => {
+        advanceTurn(banc.getState, banc.setState);
+        for (const geste of gestes) geste();
         expect([!!vif().focus, interruptions()]).toEqual([true, attendu]);
+      });
+
+      describe('perdue hors de son tour, une seule : celle de plus reste offerte (LDB 14 l.28)', () => {
+        /** `h` ouvre son tour après un Oups qui lui a coûté sa prochaine Action. */
+        beforeEach(() => {
+          applyOups(banc.getState, banc.setState, vif(), vif().weapons[0], { tableau: 'oups', jetDuTest: 99 } as never, new Map([['tirage', 75]]));
+          expect(vif().loseNextAction?.cause).toBe('perdue');
+          advanceTurn(banc.getState, banc.setState);
+        });
+
+        it('prise, elle se joue ; il n’y en a pas d’autre', () => {
+          const ouverture = [g().battle!.acted, offerte()];
+          g().prendreLActionDePlus();
+          const prise = [g().battle!.acted, offerte()];
+          banc.setState({ battle: { ...g().battle!, acted: true } });
+          expect([ouverture, prise, offerte()]).toEqual([[true, true], [false, false], false]);
+        });
+
+        it('un tir à Salve ne rend pas l’Action perdue (AA 10 l.262)', () => {
+          applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), batterie, { ...TOUCHE, hit: false } as AttackResult, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } });
+          expect(g().battle!.acted).toBe(true);
+        });
+
+        it.each<[string, (() => void)[], number]>([['laissée, la Focalisation tient', [], 0], ['prise pour focaliser, elle tient', [dePlus, focaliser], 0], ['prise pour attaquer, elle rompt', [dePlus, attaquer], 1]])('%s', (_nom, gestes, attendu) => {
+          for (const geste of gestes) geste();
+          expect([!!vif().focus, interruptions()]).toEqual([true, attendu]);
+        });
       });
     });
 

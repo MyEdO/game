@@ -2,6 +2,7 @@ import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import type { PendingCleave } from './pendings';
 import { canTakeAction } from '../engine/conditions';
+import { focalisationRompueParLeTour } from '../engine/magic';
 import { passiveMods } from '../engine/trauma';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -32,12 +33,23 @@ export function actionPrise(battle: BattleState, pendingCleave: PendingCleave | 
 /** `battle`, l'Action du Tour remise à ce qu'elle était avant un coup qui ne la prend pas (`avant`) ; perdue entre-temps
  *  (`actionPerdue`), elle le reste, sans avoir été prise. LDB 85 l.43 ; LDB 21 l.33 ; LDB 41 l.76 */
 export const rendreLAction = (battle: BattleState, avant: boolean): BattleState =>
-  (battle.actionPerdue && !avant ? { ...battle, acted: true, reserveTenue: true } : { ...battle, acted: avant });
+  (battle.actionPerdue && !avant ? tenirLaFocalisation({ ...battle, acted: true }) : { ...battle, acted: avant });
 
 /** `battle`, l'Action du Tour perdue : prise avant pour autre chose, elle rompt encore la Focalisation, sauf quand un coup qui
  *  ne la prend pas la rend (`rendreLAction`). LDB 41 l.76 ; VDM 02 l.139 */
 export const perdreLAction = (battle: BattleState): BattleState =>
-  ({ ...battle, acted: true, actionPerdue: true, reserveTenue: battle.acted ? battle.reserveTenue : true });
+  ({ ...(battle.acted ? battle : tenirLaFocalisation(battle)), acted: true, actionPerdue: true });
+
+/** `battle`, l'Action en cours ne rompant pas la Focalisation de l'actif : un Test de Focalisation, ou l'Action perdue ; ce
+ *  qu'une Action close a rompu le reste. VDM 02 l.139 */
+export const tenirLaFocalisation = (battle: BattleState): BattleState => ({ ...battle, focalisationDuTour: battle.focalisationDuTour ?? 'tenue' });
+
+/** `battle`, l'Action de l'actif close et une de plus libre : prise pour autre chose, elle a rompu sa Focalisation, quoi que
+ *  fasse la suivante. ADE II 04 l.238 ; VDM 02 l.139 */
+export const ouvrirLActionDePlus = (active: Combatant, battle: BattleState, cat: Catalogue): BattleState => ({
+  ...battle, acted: false, actionsDePlus: (battle.actionsDePlus ?? 0) + 1,
+  focalisationDuTour: focalisationRompueParLeTour(active, battle.acted, battle.focalisationDuTour, cat) ? 'rompue' : undefined,
+});
 
 /** L'Action de `active` prise, et non perdue, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 ; LDB 41 l.76 */
 export function actionDePlusOfferte(active: Combatant, battle: BattleState, cat: Catalogue): boolean {

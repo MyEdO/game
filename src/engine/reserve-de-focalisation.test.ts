@@ -182,9 +182,10 @@ describe('une réserve, un Vent, rompue par une autre Action (VDM 02 l.131, l.13
     const c = lanceur(2);
     expect(reserveAEvacuer(c, cat)).toBe(true);
     expect(focalisationRompueParLeTour(c, true, undefined, cat)).toBe(true);
-    expect(focalisationRompueParLeTour(c, true, true, cat)).toBe(false);
+    expect(focalisationRompueParLeTour(c, true, 'tenue', cat)).toBe(false);
+    expect([true, false].map((depensee) => focalisationRompueParLeTour(c, depensee, 'rompue', cat)), 'une Action close l’a rompue').toEqual([true, true]);
     expect(focalisationRompueParLeTour(c, false, undefined, cat)).toBe(false);
-    expect(focalisationRompueParLeTour(lanceur(0), true, undefined, cat)).toBe(false);
+    expect(focalisationRompueParLeTour(lanceur(0), true, 'rompue', cat)).toBe(false);
     expect(focalisationRompueParLeTour(wiz(), true, undefined, cat)).toBe(false);
   });
 });

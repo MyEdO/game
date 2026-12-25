@@ -9,6 +9,7 @@ import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { GameOp } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { FocalisationDuTour } from '../engine/magic';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
 import type { IssueDuGroupe } from '../engine/combat';
 import type { Cadence } from '../engine/cadence';
@@ -236,9 +237,10 @@ export interface BattleState {
   /** Les attaquants dont une chaîne de Frappe Mortelle s'est ouverte ce Tour : il ne leur en naît pas d'autre avant
    *  le Tour suivant. LDB 14 l.9 ; LDB 85 l.362 ; arbitrage #5031 du 2026-11-25. */
   balayagesDuTour?: string[];
-  /** L'Action de ce Tour ne rompt pas la Focalisation de l'actif : un Test de Focalisation, ou l'Action perdue sans avoir été
-   *  prise (`perdreLAction`). VDM 02 l.139 */
-  reserveTenue?: true;
+  /** Ce que les Actions de ce Tour font de la Focalisation de l'actif (`focalisationRompueParLeTour`) : `tenue`, celle en
+   *  cours est un Test de Focalisation, ou perdue sans avoir été prise ; `rompue`, une Action close a fait autre chose, et
+   *  rien ne la retient avant le Tour suivant. VDM 02 l.139 */
+  focalisationDuTour?: FocalisationDuTour;
   /** L'Action de ce Tour est PERDUE (`loseTurn`, cause `perdue`) : rien ne la rend avant le Tour suivant (`rendreLAction`).
    *  LDB 41 l.76 */
   actionPerdue?: true;

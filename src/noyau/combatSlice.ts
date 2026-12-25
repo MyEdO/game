@@ -156,7 +156,7 @@ import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { seChevauchent, smokeOf, captureMoveSnapshot, capDeLaFormation, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { campOf } from '../engine/relations';
-import { actionDePlusOfferte, endTurnArmed, rendreLAction, turnEconomyStamp, wastesAction } from './endTurnGuard';
+import { actionDePlusOfferte, endTurnArmed, ouvrirLActionDePlus, rendreLAction, turnEconomyStamp, wastesAction } from './endTurnGuard';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects } from '../engine/flowCore';
 import { champAttendSaFenetre, zoneNonPosee } from './targetingHolder';
@@ -180,7 +180,7 @@ import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSour
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import { agressionDe, enfreint, faitsDuSort, franchirLaConscience, franchirLaPorte } from './infraction';
+import { agressionDe, faitsDuSort, franchirLaConscience, franchirLaPorte, refuseParSonDieu } from './infraction';
 import type { GesteFermable } from './actionsDuNoyau';
 import { refuseSi } from './verrousDeFiche';
 import { lacherLeBouclierDuBinome, ramasserDuSol, ramasserHorsCombat } from './objetsAuSol';
@@ -1549,7 +1549,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos, target.pos); // bord qui porte (auto-dérivé de la cible)
       if (!bearingPostes(ship, side).length) return false; // aucune pièce chargée sur ce bord → rien à lâcher
       // La coque ne lâche pas la bordée d'un servant que son dieu ou sa Conscience retient. LDB 40 l.25-31 ; LDB 41 l.76
-      const passe = franchirLaBordee(get, ship, target, side, (tireur, faits) => (enfreint(tireur, faits, get().gameTime, get().catalogue) ? null : franchirLaConscience(get, set, tireur, faits)));
+      const passe = franchirLaBordee(get, ship, target, side, (tireur, faits) => (refuseParSonDieu(get, set, tireur, faits) ? null : franchirLaConscience(get, set, tireur, faits)));
       if (!passe) return false;
       const navigation = navigationDuNavire(get, ship);
       const assignments = shipCrewAssignments(ship, battle.combatants, 'batterie', navigation, get().catalogue); // équipage abstrait → rôles tenus (Artilleur ★)
@@ -1891,13 +1891,13 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    /** L'Action de plus de l'actif (`actionDePlusOfferte`) : son Action lui est rendue, ses gestes d'avant restent faits ;
-     *  prise pour autre chose, elle rompt sa Focalisation (`reserveTenue`). ADE II 04 l.238 ; VDM 02 l.139 */
+    /** L'Action de plus de l'actif (`actionDePlusOfferte`) : son Action lui est rendue, ses gestes d'avant restent faits
+     *  (`ouvrirLActionDePlus`). ADE II 04 l.238 */
     prendreLActionDePlus: () => {
       const battle = get().battle;
       const active = battle && activeCombatant(battle);
       if (!battle || battle.over || !active || !actionDePlusOfferte(active, battle, get().catalogue)) return;
-      set({ battle: { ...battle, acted: false, reserveTenue: undefined, actionsDePlus: (battle.actionsDePlus ?? 0) + 1, action: null, moveSnapshot: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })]) } });
+      set({ battle: { ...ouvrirLActionDePlus(active, battle, get().catalogue), action: null, moveSnapshot: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 

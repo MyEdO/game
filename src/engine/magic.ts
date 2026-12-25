@@ -512,10 +512,13 @@ export function reserveAEvacuer(c: Combatant, cat: Catalogue = catalogueDuProces
   return regle('magie-vdm-incantation', cat) === true && (c.focus?.dr ?? 0) > 0;
 }
 
-/** Sous `magie-vdm-incantation`, l'Action dépensée de ce Tour (`actionDepensee`, lue à sa fin) rompt-elle la réserve
- *  de `c`, faute d'avoir été tenue (`reserveTenue` : Focalisation, ou Action perdue) ? VDM 02 l.139 */
-export function focalisationRompueParLeTour(c: Combatant, actionDepensee: boolean, reserveTenue: boolean | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return reserveAEvacuer(c, cat) && actionDepensee && !reserveTenue;
+/** Ce que les Actions d'un Tour font d'une Focalisation : celle en cours la tient, ou une Action close l'a rompue. VDM 02 l.139 */
+export type FocalisationDuTour = 'tenue' | 'rompue';
+
+/** Sous `magie-vdm-incantation`, une Action de ce Tour a-t-elle fait autre chose que servir la réserve de `c` : une Action close
+ *  (`rompue`), ou celle en cours, dépensée (`actionDepensee`) sans la tenir ? VDM 02 l.139 */
+export function focalisationRompueParLeTour(c: Combatant, actionDepensee: boolean, duTour: FocalisationDuTour | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return reserveAEvacuer(c, cat) && (duTour === 'rompue' || (actionDepensee && duTour !== 'tenue'));
 }
 
 /** Réserve de Focalisation de `c` que le lancement de `spell` consomme, en points de NI. LDB 46 l.132 :
