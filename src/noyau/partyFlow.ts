@@ -302,6 +302,7 @@ import {
   premierJeuDuHeros,
   reprendreLeHeros,
   inscrireLeRetrait,
+  type EtatDeSuccession,
 } from './succession';
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import { garanti } from '../lib/garanti';
@@ -1973,6 +1974,15 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
   const s = get();
   const place = placeDuHeros(s, heroId);
   if (place) set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== heroId) });
+}
+
+/** Les membres `ids` sortis sans retour d'une affaire jouée dans sa partie dérivée quittent leur place (`patchDuRetrait`), leur sortie prise à `sortis`,
+ *  leurs biens et leur bourse déjà rendus à qui les a reçus. LDB 19 l.89 ; MyEdO/game#7713 */
+export function retirerLesSortis(get: Get, set: Set, ids: readonly string[], sortis: NonNullable<EtatDeSuccession['retires']>): void {
+  if (!ids.length) return;
+  const s = get();
+  const { succession, ...retrait } = patchDuRetrait(s, ids.map((id) => garanti(placeDuHeros(s, id), id, 'place du sorti')), s);
+  set({ ...retrait, succession: { ...succession, retires: { ...succession.retires, ...sortis } }, possessions: s.possessions.filter((p) => !ids.includes(p.ownerId)) });
 }
 
 /** Le membre à gages `h` quitte la partie pour `cause` (`laisserPartirLeHeros`) ; rend l'entrée du journal qui le dit.
