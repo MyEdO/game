@@ -16,8 +16,8 @@ const EXPOSITION = { op: 'corruptionExposure', level: 'moderee', nature: 'physiq
 const bourse = (n: number) => ({ op: 'money', montant: { brass: { times: { of: { dice: { n, sides: 10 } }, factor: 12 } } } }) as const;
 
 /** Chaque rangée de la table des ruines : ses bornes au dé de cent, la dernière ouverte au modificateur du vainqueur, son nom et sa phrase, et la fouille qui la solde, son
- *  Test, ses gains et leur texte. Le gros lot est l'éclat (DSLF 027 l.58), les lots courants la bourse et le joyau (Lustria 85
- *  l.31). Valeur d'adaptation MyEdO/game#5215 */
+ *  Test, ses gains et leur texte. Le gros lot est l'éclat (DSLF 027 l.58), les lots courants la bourse et le joyau
+ *  (Lustria 85 l.31). Valeur d'adaptation MyEdO/game#5215 */
 const RUINES = [
   ['pierres-nues', 1, 10, 'Pierres nues', 'D’autres sont passés avant vous.', 'retourner-les-pierres', 'Retourner les pierres', { skill: { id: 'perception' }, difficulty: 'difficile' }, [bourse(1)], '1d10 pistoles d’argent.'],
   ['demeure-effondree', 11, 35, 'Demeure effondrée', 'Le toit a cédé, les coffres sont restés.', 'fouiller-la-demeure', 'Fouiller la demeure', { skill: { id: 'perception' }, difficulty: 'intermediaire' }, [bourse(3)], '3d10 pistoles d’argent.'],
@@ -214,8 +214,8 @@ export const LIVRE = {
 } as const;
 
 /** L'éclat de malepierre vaut 3 CO (DSLF 027 l.58) ; le raffiné, au même prix. Brut ou raffiné, il se revend à un cours qui
- *  baisse à chaque exemplaire de la semaine : le premier au prix listé, puis vers la moitié d'une revente ordinaire (LDB 59
- *  l.54), et dessous. Valeur d'adaptation MyEdO/game#5215 */
+ *  baisse à chaque exemplaire de la semaine : le premier au prix listé, puis vers la moitié d'une revente ordinaire
+ *  (LDB 59 l.54), et dessous. Valeur d'adaptation MyEdO/game#5215 */
 const ECLAT_VENDU = { price: { gold: 3, silver: 0, brass: 0 }, valeurDeRevente: { cours: { marche: 'malepierre', parts: [100, 60, 45, 40] } } };
 
 const MODIFICATIONS: NonNullable<JeuOuvert['composition']['modifications']> = {

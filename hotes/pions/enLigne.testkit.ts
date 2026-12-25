@@ -5,7 +5,6 @@ import { garanti } from '../../src/lib/garanti';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { t } from '../../src/i18n';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
-import type { Cadence } from '../../src/noyau';
 import type { Compression } from '../../src/hote/coop/relay';
 import { parseMessage } from '../../src/hote/coop/protocol';
 import { FakeSocket, minuterieDuTest, relaisFactice, roomOuverte, stockageEnMap } from '../../src/hote/coop/relay.testkit';
@@ -69,7 +68,7 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
   }
   /** Pose, autour des tests de la suite qui l'appelle, l'écran, la `cadence` de combat et les minuteurs de ces pages, et les ferme après
    *  chacun : la fenêtre et le document n'en gardent aucune écoute. */
-  function tenirLesPages(cadence: Cadence = 'auto'): void {
+  function tenirLesPages(cadence: Parameters<typeof sousLaCadence>[0] = 'auto'): void {
     poserLEcranDeJsdom();
     sousLaCadence(cadence);
     let avant: string[];

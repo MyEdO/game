@@ -23,6 +23,7 @@ import { draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
 import { etatInitialDuJeu, type EtatDeJeu } from './etat';
 import { interludeEnVue } from './interludeEnVue';
+import { echoppesDInterlude } from './interludeFlow';
 import { contexteDAchat, devisDeTroc, devisDuPanier, lignesDAchat, prixDeLigne, sansRabaisDIntermede, type DemandeDeTroc } from './merchantFlow';
 import { marchandEnVue } from './marchandEnVue';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -80,6 +81,16 @@ function titulaire(partie: Partie) {
 const droit = (partie: Partie) => effetActif(titulaire(partie), EFFET_DU_RABAIS_D_INTERMEDE);
 
 describe('rabais personnel du marché d’intermède', () => {
+  it('un groupe sans vivant engagé n’a aucune échoppe où acheter', () => {
+    const { partie } = preparerLaPartie();
+    try {
+      const forge = (party: EtatDeJeu['party']) => echoppesDInterlude({ ...partie.etat(), party }).find((e) => e.id === FORGE.id)?.refus;
+      expect([forge(partie.etat().party), forge([])]).toEqual([null, { motif: 'groupeVide' }]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
   it('reprend le choix et le droit depuis une save, puis débite le devis du payeur désigné', () => {
     const { partie: premiere, entrees } = preparerLaPartie();
     let partie = premiere;

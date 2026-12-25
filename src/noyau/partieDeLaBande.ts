@@ -61,10 +61,13 @@ const compagnieAuLoin = ({ id, label, position, faction }: Compagnie): Compagnie
 
 type Monde = Jeu & CatalogueDeLaPartie & Pick<MachinerieDuNoyau, 'reserverDesIds'>;
 
+/** Les clés `cles` de la partie, chacune à la valeur que rend `f`. PUR. */
+const clesDeLaPartie = <K extends keyof EtatDeJeu>(cles: readonly K[], f: (cle: K) => EtatDeJeu[K]): Partial<Pick<EtatDeJeu, K>> => tableTotale(cles, f) as Partial<Pick<EtatDeJeu, K>>;
+
 /** Les clés de part `partie`, à l'état initial d'une partie à la minute `minute`. PUR. */
 function clesNeuves(minute: number): Partial<EtatDeJeu> {
   const neuf = etatInitialDuJeu(minute);
-  return Object.fromEntries((Object.keys(PART_DES_CLES) as (keyof DonneesDeSave)[]).filter((cle) => partDeLaCle(cle) === 'partie').map((cle) => [cle, neuf[cle]]));
+  return clesDeLaPartie((Object.keys(PART_DES_CLES) as (keyof DonneesDeSave)[]).filter((cle) => partDeLaCle(cle) === 'partie'), (cle) => neuf[cle]);
 }
 
 /** La sauvegarde de la partie où la compagnie `compagnie` du monde `monde` est au groupe (`vuDeLaBande`), ses compagnies seules au
@@ -216,7 +219,7 @@ export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P,
   }));
   const neuf = etatInitialDuJeu(partie.gameTime);
   const deLaPartie = (Object.keys(PART_DES_CLES) as (keyof DonneesDeSave)[]).filter((cle) => partDeLaCle(cle) === 'partie' && cle !== 'scene' && cle !== 'net');
-  const fenetresCachees = cache(fenetreDuJeu(partie)?.proprietaire) ? Object.fromEntries(deLaPartie.filter((cle) => cle.startsWith('pending')).map((cle) => [cle, neuf[cle]])) : {};
+  const fenetresCachees = cache(fenetreDuJeu(partie)?.proprietaire) ? clesDeLaPartie(deLaPartie.filter((cle) => cle.startsWith('pending')), (cle) => neuf[cle]) : {};
   const adverse = actorMove && !vue.party.some((h) => h.id === actorMove.id);
   const jouee = {
     ...vue, ...jetFigeEnVue(partie, vue, siege), ...(battle ? finEnVue(partie, vue, batailleEnVue(vue, battle, caches, siennes), siege) : {}), ...fenetresCachees,
@@ -231,7 +234,7 @@ export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P,
   const cles = clesFiltrees(partie, vue, participant, (id) => siennes.has(id));
   return {
     ...partie, ...jouee, ...cles, compagnies, tourDeCampagne: { ...cles.tourDeCampagne!, graine: neuf.suiteDesBrouillons.graine }, suiteDesBrouillons: neuf.suiteDesBrouillons,
-    ...Object.fromEntries([...deLaPartie, 'journal' as const].map((cle) => [cle, pourLeLecteur(jouee[cle], textes, caches)])),
+    ...clesDeLaPartie([...deLaPartie, 'journal' as const], (cle) => pourLeLecteur(jouee[cle], textes, caches)),
   };
 }
 
@@ -271,7 +274,7 @@ export function fenetreDeLaBande(monde: Monde, compagnie: IdDeCompagnie): SaveGa
   const save = partieDerivee(monde, compagnie, (c) => siennes.includes(c.id), ['fenetre', compagnie]);
   const covers = modaleActive(monde)?.covers ?? [monde.pendingChapterRecap ? 'pendingChapterRecap' as const : 'partyWiped' as const];
   const cascade = covers.some((cle) => cle === 'pendingCascade') ? monde.pendingCascade : null;
-  const fenetre = Object.fromEntries(covers.map((cle) => [cle, monde[cle]]));
+  const fenetre = clesDeLaPartie(covers, (cle) => monde[cle]);
   return { ...save, data: { ...save.data, ...structuredClone(fenetre), ...(cascade ? { pendingCascade: structuredClone(etapesDeLaBande(cascade, siens)) } : {}) } };
 }
 

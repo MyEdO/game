@@ -4,7 +4,7 @@
  *  à sa cachette, puis se livre, par le joueur comme par l'IA. DSLF 102 ; DSLF 104 l.7-29, l.43-90 */
 import { describe, expect, it } from 'vitest';
 import { bourseDeLaCompagnie, exporterLaSauvegarde, lireSave, placeDuHeros, toBrass, type SaveGame } from '../../../src/noyau';
-import { poserLesDes } from '../../../src/engine/desDesTests.testkit';
+import { poserLesDes, rendreLesDes } from '../../../src/engine/desDesTests.testkit';
 import { contratsOuverts, refusDeLOffreDuService } from '../../../src/noyau/lieuFlow';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import type { Compagnie } from '../../../src/noyau/etat';
@@ -156,7 +156,9 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       expect([o.partie.etat().gameTime, o.partie.etat().tourDeCampagne!.ordres[chasseurs as never]], 'le tour pris, l’horloge commune en place').toEqual([gameTime, { verbe: 'tenir', occupee: true }]);
       expect(refusDeLOffreDuService(o.partie.etat(), TRIBUNAL, 'trainer-au-tribunal', chasseurs as never), 'une prise par tour').toMatchObject({ motif: 'compagnieOccupee' });
       jouerLeTour(o);
+      rendreLesDes();
       o = sansNoble(o);
+      poserLesDes(LA_TRAQUE_REUSSIT);
       const [recherche] = recherchesDe(o);
       expect(recherche).toMatchObject({ cachee: true });
       const cible = recherche.reserve[0].heros.id;

@@ -23,6 +23,7 @@ import type { Id } from '../../../src/data/schemas/grammaire/ref';
 import { malepierre, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
 import { IDS_DES_BANDES, LIVRE } from '../livre';
 import { JEU, partie } from '../partie';
+import { tableTotale } from '../../../src/lib/tableTotale';
 import { campagneSansJoueur, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -248,7 +249,7 @@ describe('une campagne entière (MyEdO/game#5215)', () => {
       const membres = effectifDeLaCompagnie(s, compagnie(o, f).id);
       return { px: membres.reduce((n, h) => n + (h.xp ?? 0), 0), or: totalDesBourses(membres) };
     };
-    const depart = Object.fromEntries(Object.keys(RIVALES_EN_LICE).map((f) => [f, bilan(f)]));
+    const depart = tableTotale(Object.keys(RIVALES_EN_LICE), bilan);
     let tours = 0;
     while (!o.partie.etat().pendingChapterRecap) {
       expect(tours, 'la campagne finit').toBeLessThan(9);
@@ -318,7 +319,7 @@ describe('les fins de la campagne (MyEdO/game#5215)', () => {
   });
 
   it('de deux fins vraies, la défaite passe avant la victoire, puis l’ordre du paquet', () => {
-    const tenues = (...fins: string[]) => ({ finsTenues: { [PARTICIPANT_LOCAL]: Object.fromEntries(fins.map((f) => [f, neuf.gameTime - 16 * MINUTES_PER_DAY])) } });
+    const tenues = (...fins: string[]) => ({ finsTenues: { [PARTICIPANT_LOCAL]: tableTotale(fins, () => neuf.gameTime - 16 * MINUTES_PER_DAY) } });
     expect(due(reduite(4), domaine(BANDE, 12), tenues('bande-reduite', 'cite-prise'))).toBe('bande-reduite');
     expect(due(MITTHERBST, domaine(BANDE, 12), tenues('cite-prise'))).toBe('cite-prise');
     expect(due(MITTHERBST, sansRivale(), domaine(BANDE, 3))).toBe('derniere-bande');

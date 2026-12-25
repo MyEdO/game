@@ -397,12 +397,16 @@ function tenantDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceS
   return tenant && 'heros' in tenant ? tenant.heros.id : undefined;
 }
 
+/** Les membres vivants de la compagnie `compagnie`, par défaut celle du groupe, qui peuvent prendre une offre. */
+const preneursDe = (s: Jeu, compagnie: IdDeCompagnie | undefined): Combatant[] =>
+  membresDeLaCotisation(s, compagnie === undefined ? undefined : { compagnie }).filter((h) => !h.dead);
+
 /** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie` (par défaut
  *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage
  *  (`offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
  *  le tenant du bien d'un héros absent de la compagnie (`tenantDuBien`),
  *  l'offre absente de ses offres ou tenue (`offreTenue`, prise par ce tenant, sinon par son premier membre vivant, le
- *  référent de `conclureLaPrise`), une compagnie sans vivant pour la prendre, puis, quand elle prend le tour de la compagnie, le refus de l'y occuper
+ *  référent de `conclureLaPrise`), puis, quand elle prend le tour de la compagnie, le refus de l'y occuper
  *  (`refusDOrdonner`, `OCCUPER_LE_TOUR`), et le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend.
  *  MyEdO/game#7017 ; MyEdO/game#7467. Le refus de
  *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
@@ -413,10 +417,9 @@ export function refusDeLOffreDuService(s: Jeu & Partial<CatalogueDeLaPartie>, et
   const ferme = refusDuService(s, svc, compagnie);
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
-  const vivants = membresDeLaCotisation(s, compagnie === undefined ? undefined : { compagnie }).filter((h) => !h.dead);
+  const vivants = preneursDe(s, compagnie);
   const tenant = tenantDuBien(s, svc, compagnie);
   if (tenant !== undefined && !vivants.some((h) => h.id === tenant)) return { motif: 'tenantAbsent', qui: dataLabel(svc.label) };
-  if (!vivants.length) return { motif: 'groupeVide' };
   const preneur = tenant !== undefined ? vivants.find((h) => h.id === tenant) : compagnie === undefined ? undefined : vivants[0];
   if (!offre || offreTenue(s, offre, preneur)) return { motif: 'offreAbsente', action: nomDeLOffreVisee(svc.offres, offreId) };
   const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, lieuDeLaPrise(s, compagnie), svc, catalogueDu(s), compagnie), pct);
@@ -431,17 +434,22 @@ const estUnAchatDInterlude = (s: Jeu, etablissement: string, offreId: string): b
   && (echoppesAchetables(s).some((e) => e.echoppe.id === etablissement && e.offre.id === offreId)
     || offresDInterlude(s).some((e) => e.etablissement.id === etablissement && e.offre.id === offreId));
 
+/** Pourquoi la compagnie `compagnie` ne prend pas l'offre `offreId` de `etablissement`, quelle que soit la fenêtre : le refus de
+ *  l'offre (`refusDeLOffreDuService`), puis aucun vivant pour la prendre (`preneursDe`) ; `null` : elle se prend. PUR. */
+export const refusDeLaPrise = (s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): RaisonDuRefus | null =>
+  refusDeLOffreDuService(s, etablissement, offreId, compagnie) ?? (preneursDe(s, compagnie).length ? null : { motif: 'groupeVide' });
+
 /** Pourquoi le verbe `prendreLOffre` ne prend pas l'offre `offreId` de l'établissement `etablissement` pour la compagnie
  *  `compagnie`, dans l'ordre : une autre fenêtre que l'écran du lieu tient la main, hors achat d'interlude
  *  (`estUnAchatDInterlude`), le combat, la décision de groupe d'un achat d'interlude (`refusDeDecisionDeGroupe`), puis le
- *  refus de l'offre (`refusDeLOffreDuService`) ; `null` : elle se prend. Verdict UNIQUE du verbe et de son geste
+ *  refus de la prise (`refusDeLaPrise`) ; `null` : elle se prend. Verdict UNIQUE du verbe et de son geste
  *  (`lieuEnVue`). PUR. */
 export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
   const fenetre = fenetreDuJeu(s);
   const achatDInterlude = estUnAchatDInterlude(s, etablissement, offreId);
   if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return { motif: 'mainTenue' };
   if (s.battle || s.mode !== 'exploration') return { motif: 'actionDExploration' };
-  return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLOffreDuService(s, etablissement, offreId, compagnie);
+  return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLaPrise(s, etablissement, offreId, compagnie);
 }
 
 /** L'identité de la prise d'une offre d'établissement, que l'étape de son Marchandage porte et que sa conclusion

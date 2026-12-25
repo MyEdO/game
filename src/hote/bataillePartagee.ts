@@ -12,6 +12,7 @@ import {
 } from '../noyau/index';
 import { jouerLIntentionRecue } from './geste';
 import { jouerLeResultat, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
+import { tableTotale } from '../lib/tableTotale';
 import { choisirSansJoueur, rencontreParReprise, temoinDeLaRencontre, type IssueDeRencontre } from './rencontre';
 
 type Reseau = Jeu['net'];
@@ -19,7 +20,7 @@ type Reseau = Jeu['net'];
 /** Le réseau `net` tel que le lit une bataille : un siège en reconnexion y tient encore sa bande, que nul ne joue avant sa
  *  fermeture (`fermerLeSiege`). PUR. */
 const pendantLaGrace = (net: Reseau): Reseau =>
-  ({ ...net, presence: Object.fromEntries(Object.keys(net.presence).map((siege) => [siege, 'present'])) });
+  ({ ...net, presence: tableTotale(Object.keys(net.presence), () => 'present') });
 
 /** La bataille tenue par l'hôte. */
 export interface BataillePartagee {

@@ -392,7 +392,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './lieuFlow';
+import { echoppesAchetables, offresDInterlude, refusDeLaPrise } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene, refusDAccesDuPreneur } from './interactionsDExploration';
 import {
@@ -1177,15 +1177,15 @@ export interface EchoppeDInterlude {
 
 /** L'accès marchand du groupe, utilisé aussi pour décider si la phase des achats a lieu : l'offre d'achat de chaque
  *  échoppe du lieu qui en a une (`echoppesAchetables`) et les offres d'interlude des établissements du lieu
- *  (`offresDInterlude`), prises par `prendreLOffre` sous le refus de l'offre (`refusDeLOffreDuService`), et les capacités
+ *  (`offresDInterlude`), prises par `prendreLOffre` sous le refus de la prise (`refusDeLaPrise`), et les capacités
  *  de commerce des PNJ de la scène. #5477 ; Lustria 86 l.34-40 */
 export function echoppesDInterlude(s: Jeu): EchoppeDInterlude[] {
   const boutiques = echoppesAchetables(s).map(({ echoppe, offre }): EchoppeDInterlude => ({
-    id: echoppe.id, libelle: echoppe.label, geste: { verbe: 'prendreLOffre', args: [echoppe.id, offre.id] }, refus: refusDeLOffreDuService(s, echoppe.id, offre.id),
+    id: echoppe.id, libelle: echoppe.label, geste: { verbe: 'prendreLOffre', args: [echoppe.id, offre.id] }, refus: refusDeLaPrise(s, echoppe.id, offre.id),
   }));
   const offres = offresDInterlude(s).map(({ etablissement, offre }): EchoppeDInterlude => ({
     id: `${etablissement.id}/${offre.id}`, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [etablissement.id, offre.id] },
-    refus: refusDeLOffreDuService(s, etablissement.id, offre.id),
+    refus: refusDeLaPrise(s, etablissement.id, offre.id),
   }));
   const marchands = offresDeCommerceDeScene(s).map((o): EchoppeDInterlude => ({
     id: `scene/${o.id}`, libelle: o.libelle, geste: { verbe: 'jouerAction', args: [o.id, o.actionId] }, refus: null,

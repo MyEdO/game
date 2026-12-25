@@ -54,6 +54,7 @@ import { nomDe } from '../engine/nom';
 import { stacks } from '../engine/conditions';
 import { encumbrancePenalties } from '../engine/encumbrance';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { gesteDeLaisserPasserLeTemps } from './horloge';
 import { tenantDe } from '../engine/factions';
 import { aiDriven, intentAllowedFor, ownsLocal } from './netOwnership';
@@ -2535,7 +2536,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       for (const [siege, p] of [[1, anna], [2, bruno]] as const) if (p === 'parti') table = fermerLeSiege(table, siege);
       o.partie.etat().poserLeReseau(table);
       const s = o.partie.etat();
-      expect(Object.fromEntries(['a1', 'a2', 'b1', 'b2'].map((id) => [id, siegeDuCombattant(s, garanti(actorIn(s, id), id, 'combattant'))]))).toEqual({
+      expect(tableTotale(['a1', 'a2', 'b1', 'b2'], (id) => siegeDuCombattant(s, garanti(actorIn(s, id), id, 'combattant')))).toEqual({
         a1: anna === 'present' ? 1 : null, a2: null, b1: bruno === 'present' ? 2 : gmSeat, b2: null,
       });
     } finally {

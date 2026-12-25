@@ -22,7 +22,6 @@ import {
   herosDuRosterOfferts,
   membresDeLaCompagnieDuGroupe,
   memoByRef,
-  meneurDuMonde,
   nomDeLaScene,
   paquetDuJeu,
   partieEnCours,
@@ -206,7 +205,7 @@ function factionsAMener(etat: Parameters<typeof figuresDeLaFaction>[0] & Pick<Pa
   return departs.map(({ lieu, faction, especes, presentation }) => ({
     ...entite(`faction/${faction.id}`, faction.label, [
       ligne('court', presentation?.nomCourt ?? faction.label),
-      ...(presentation ? [ligne('texte', presentation.texte)] : []),
+      ...(presentation ? [ligne('texte', presentation.propos)] : []),
       puce('depart', t('ecran.groupe.factions.depart'), lieu.label),
       puce('especes', t('ecran.groupe.factions.especes'), especes.map((id) => garanti(entreeDe('races', id, cat), id, 'race').groupe).join(', ')),
       ...(faction.effectifMax === undefined ? [] : [puce('effectif', t('ecran.groupe.factions.effectif'), t('ecran.groupe.factions.effectif.texte', { n: faction.effectifMax }))]),
@@ -270,9 +269,6 @@ export function zonesDeLaPartie(
     }),
   };
 }
-
-/** L'id du meneur du groupe de `etat`. */
-export const idDuMeneur = (etat: Partie): string | undefined => meneurDuMonde(etat)?.id;
 
 /** Le bouton des zones `groupe.roster` et `groupe.import` de `z` qui joue le geste du roster `roster`, égal en
  *  profondeur (`memeJsonCanonique`) ; `undefined` quand l'écran n'en offre aucun. */

@@ -150,7 +150,6 @@ export {
   hashSeed,
   makeRNG,
   type RNG,
-  tirerUn,
   rollDice,
   roll,
 } from '../engine/dice';
@@ -998,7 +997,6 @@ export {
 export {
   candidatsOfferts,
   engagement,
-  herosDeLEngagement,
   herosDuRosterOfferts,
   intentionDAffectationAuPatron,
   intentionDEngagement,

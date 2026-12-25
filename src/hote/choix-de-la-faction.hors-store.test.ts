@@ -18,7 +18,7 @@ import { ErreurDeGeste } from './partie';
 /** La partie neuve sur une carte où le chapitre, qui déclare ses espèces, part de A, et la ligue, qui n'en déclare aucune, de D. */
 function partieNeuve() {
   const c = carte();
-  const places = c.places.map((p) => (p.id === A ? { ...p, compagnies: [{ faction: { id: CHAPITRE }, label: 'Chapitre', profil: 'x', presentation: { nomCourt: 'Chapitre', texte: 'Trois nains.', rang: 1 } }] } : p.id === D ? { ...p, compagnies: [{ faction: { id: LIGUE }, label: 'Ligue', profil: 'x' }] } : p));
+  const places = c.places.map((p) => (p.id === A ? { ...p, compagnies: [{ faction: { id: CHAPITRE }, label: 'Chapitre', profil: 'x', presentation: { nomCourt: 'Chapitre', propos: 'Trois nains.', rang: 1 } }] } : p.id === D ? { ...p, compagnies: [{ faction: { id: LIGUE }, label: 'Ligue', profil: 'x' }] } : p));
   return ouvrirLeBanc({ etat: { worldMap: { ...c, places } } as Partial<Jeu>, catalogue: bibliothequeAvecLeChapitre() });
 }
 const factionsDe = (etat: Parameters<typeof zonesDeLaPartie>[0]) => zonesDeLaPartie(etat, null, [])['groupe.factions'];

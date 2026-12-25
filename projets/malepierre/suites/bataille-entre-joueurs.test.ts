@@ -368,7 +368,7 @@ describe('la bataille entre deux joueurs', () => {
     const d = ouvrirAuRepos(o, jeu);
     jouer(d, [ANNA, CARL], () => !fenetreDuJeu(etat(d)));
     const { net } = etat(d);
-    const presents = (ici: readonly number[]): NetState => ({ ...net, presence: { ...net.presence, ...Object.fromEntries([ANNA, CARL].map((k) => [k, ici.includes(k) ? 'present' : 'absent'])) } });
+    const presents = (ici: readonly number[]): NetState => ({ ...net, presence: { ...net.presence, [ANNA]: ici.includes(ANNA) ? 'present' : 'absent', [CARL]: ici.includes(CARL) ? 'present' : 'absent' } });
     const passer = () => {
       const { battle } = etat(d);
       const etape = JSON.stringify([battle!.round, battle!.turn, battle!.log.length]);

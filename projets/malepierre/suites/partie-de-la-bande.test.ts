@@ -11,6 +11,7 @@ import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { jeuBranche } from '../../../src/noyau/branchement';
 import { runFlow } from '../../../src/noyau/combatEffects';
 import { garanti } from '../../../src/lib/garanti';
+import { tableTotale } from '../../../src/lib/tableTotale';
 import { bourseDeLaCompagnie } from '../../../src/noyau/bourseFlow';
 import { initialNet, type EtatDeJeu } from '../../../src/noyau/etat';
 import { PLAGE_D_IDS, plusGrandRangPorte } from '../../../src/noyau/idsDuMonde';
@@ -427,8 +428,8 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
     etat(derivee);
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     runFlow(get, set, { kind: 'effet', effet: { type: 'setFlag', flag: `vu-${id}`, value: true } as Effect }, 'Effet');
-    const releve = (s: EtatDeJeu) => Object.fromEntries((rencontre as { camps: readonly string[][] }).camps.flat().map((c) => [c, effectifDeLaCompagnie(s, c)
-      .map((h) => ({ id: h.id, mort: h.dead ?? false, blessures: h.wounds.current, sac: (h.items ?? []).map((i) => i.uid) }))]));
+    const releve = (s: EtatDeJeu) => tableTotale((rencontre as { camps: readonly string[][] }).camps.flat(), (c) => effectifDeLaCompagnie(s, c)
+      .map((h) => ({ id: h.id, mort: h.dead ?? false, blessures: h.wounds.current, sac: (h.items ?? []).map((i) => i.uid) })));
     const [rendu, drapeaux] = [releve(etat(derivee)), { ...etat(derivee).flags }];
     const { marquerLesIdsPortes } = etat(o);
     const auMonde: unknown[] = [];

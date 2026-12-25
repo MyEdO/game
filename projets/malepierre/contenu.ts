@@ -8,6 +8,7 @@ import {
 import { composerLeJeu } from '../../src/hote/catalogue';
 import type { OuvertureDuJeu } from '../../src/hote/partieDeCampagne';
 import { COMPOSITION, IDS_DES_BANDES, type Bande, type LIVRE } from './livre';
+import { tableTotale } from '../../src/lib/tableTotale';
 import malepierreProjet from './malepierre-projet.json';
 
 /** Le paquet du projet et ses scènes, jugés sous la composition du jeu. */
@@ -131,7 +132,7 @@ export const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'recrues-du-petit-moot': sansOrdres([...(['voleur', 'eclaireur', 'herboriste', 'milicien'] as const).flatMap((c) => recrues(1, c, 'halflings')), ...francs('halfling-a-louer', 'eclaireur-elfe')]),
   'recrues-de-l-amphitheatre': sansOrdres([...recrues(3, 'gladiateur', HUMAINE), ...francs('gladiateur-a-louer', 'ogre-a-louer')]),
   'recrues-de-la-porte-sud': sansOrdres([...recrues(2, 'soldat', HUMAINE), ...recrues(2, 'spadassin', HUMAINE), ...francs('chevalier-solitaire', 'tueur-de-trolls-a-louer')]),
-  ...Object.fromEntries((['aenur', 'johann-le-surin', 'bertha-bestraufrung', 'veskit'] as const).map((id) => [id, sansOrdres(francs(id))])),
+  ...tableTotale(['aenur', 'johann-le-surin', 'bertha-bestraufrung', 'veskit'] as const, (id) => sansOrdres(francs(id))),
 };
 
 /** La levée de chaque bande, sous son profil et le nom de sa compagnie de départ, au plafond d'une compagnie. Valeur

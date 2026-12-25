@@ -95,20 +95,21 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
   }
 }
 
+/** L'état `s` ne laisse plus rien jouer, au monde comme dans la partie dérivée d'une visite : le groupe péri
+ *  (`Jeu.partyWiped`), ou le menu que rouvre l'écran de sa perte. MyEdO/game#7024 */
+export const partieFinie = (s: Jeu): boolean => s.screen === 'menu' || s.partyWiped;
+
 /** La première affaire du monde `s` qui attend l'hôte : la tête de la file du tour (`TourDeCampagne.rencontres`), le monde
  *  au repos, sans cascade en attente (`Jeu.pendingCascade`) ni suspendue (`Jeu.suspendedCascades`), ni bataille
- *  (`Jeu.massBattle`), le groupe en vie (`Jeu.partyWiped`) ; rien sinon. Une escarmouche résumée en cours, ou la bataille que le groupe y joue, garde sa rencontre
+ *  (`Jeu.massBattle`), la partie en cours (`partieFinie`) ; rien sinon. Une escarmouche résumée en cours, ou la bataille que le groupe y joue, garde sa rencontre
  *  en tête de file. MyEdO/game#7230 */
 export const affaireEnAttente = (s: Jeu): RencontreDuTour | undefined =>
-  (s.pendingCascade || s.suspendedCascades.length || s.massBattle || s.partyWiped ? undefined : s.tourDeCampagne?.rencontres[0]);
+  (s.pendingCascade || s.suspendedCascades.length || s.massBattle || partieFinie(s) ? undefined : s.tourDeCampagne?.rencontres[0]);
 
 /** Ce qui retient la visite du site `lieu` dans sa partie dérivée d'état `s` : le site encore ouvert ou jamais visité ;
  *  `null` : elle se rend au tour (`rendreLeRapport`). MyEdO/game#7024 ; MyEdO/game#7230 */
 export const refusDeRendreLaVisite = (s: Jeu, lieu: IdDeLieu): string | null =>
   (!s.site && s.sitesVisites[lieu] ? null : t('hote.refus.visiteEnCours'));
-
-/** La visite dont l'état `s` de la partie dérivée ne laisse plus rien jouer : le groupe péri, ou le menu. MyEdO/game#7024 */
-export const visiteFinie = (s: Jeu): boolean => s.screen === 'menu' || s.partyWiped;
 
 /** Rend au monde `o` le rapport de l'affaire jouée dans la partie dérivée `derivee` (`ouvrirLaRencontre`), d'une rencontre
  *  d'issue `issue`, d'une visite sans issue (`rapportDeLaRencontre`, MyEdO/game#7015), la partie dérivée fermée : le

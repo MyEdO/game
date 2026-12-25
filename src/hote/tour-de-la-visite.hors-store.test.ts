@@ -6,7 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from '../noyau/sites.testkit';
 import { defricheurs, jeuAccompagne, lancer, objets, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
+import { engage } from '../noyau/creation/engagement.testkit';
 import { flowFromEffects } from '../noyau';
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { draineCascade } from '../noyau/cascade.testkit';
 import { snapshotSave } from '../noyau/persistance/save';
 import { effectifDeLaCompagnie } from '../noyau/compagnies';
@@ -19,6 +21,7 @@ import { jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLaRencontreJouee } from
 
 poserLeBancDeLExpedition();
 const JEU = jeuAccompagne();
+const ECHOPPE = 'echoppe-de-test';
 
 describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
   it('le tour s’arrête sur la visite et la rend à l’appelant ; ouverte, elle entre à la scène de son lieu sans combat ; rendue sans issue, la file se vide', () => {
@@ -100,6 +103,68 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
       }
     } finally {
       hote.o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('l’explorateur à gages impayé pendant la visite la quitte, et le monde avec elle, son bien d’Entreprise remis une fois ; le rapport se rend et la file se vide (MyEdO/game#5215)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    const c = defricheurs(o);
+    const x = rouverte(o, JEU, (data) => ({
+      ...data, compagnies: data.compagnies!.map((k) => (k.id === c ? { ...k, reserve: k.reserve.map((m) => (m.heros.id === 'd1' ? { ...m, heros: { ...m.heros, gages: { payeeJusqua: 1_000 } } } : m)) } : k)),
+    }));
+    try {
+      resoudreLeTour(x);
+      x.partie.etat().recruterLeHeros(engage('associe'));
+      draineCascade(x.partie.etat);
+      const bien = x.partie.etat().ajouterLaPossession({ ownerId: 'd1', nature: 'bete', ref: { id: 'cheval' }, bien: { etablissement: ECHOPPE }, location: { kind: 'avec-son-proprietaire' }, items: [] });
+      const derivee = ouvrirLaRencontre(x, JEU as never);
+      const e = derivee.partie.etat;
+      expect(e().party.map((h) => h.id), 'prémisse : deux visiteurs').toEqual(['d1', 'r1']);
+      for (const partie of [x.partie, derivee.partie]) partie.etat().entreprises[ECHOPPE] = { investi: { associe: 1, d1: 1, r1: 1 } };
+      e().party[0].gages = { payeeJusqua: -1, promis: 1_000_000 };
+      derivee.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
+      e().avancerLeTemps(MINUTES_PER_DAY);
+      draineCascade(e);
+      expect(e().party.map((h) => h.id), 'prémisse : d1 impayé est parti').toEqual(['r1']);
+      rendreLaRencontreJouee(x, derivee);
+      const s = x.partie.etat();
+      expect([effectifDeLaCompagnie(s, c).map((h) => h.id), s.possessions.map((p) => [p.uid, p.ownerId]), s.tourDeCampagne!.rencontres]).toEqual([['r1'], [[bien, 'r1']], []]);
+    } finally {
+      x.partie.fermer();
+    }
+  }, 120_000);
+
+  it('le visiteur mis en réserve pendant la visite reste au monde, ses biens avec lui (MyEdO/game#5215)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    const c = defricheurs(o);
+    try {
+      resoudreLeTour(o);
+      const derivee = ouvrirLaRencontre(o, JEU as never);
+      derivee.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
+      derivee.partie.etat().mettreEnReserve('r1' as never);
+      expect(derivee.partie.etat().party.map((h) => h.id), 'prémisse : r1 n’est plus engagé').toEqual(['d1']);
+      rendreLaRencontreJouee(o, derivee);
+      expect([effectifDeLaCompagnie(o.partie.etat(), c).map((h) => h.id), o.partie.etat().tourDeCampagne!.rencontres]).toEqual([['d1', 'r1'], []]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('le visiteur mis à la geôle pendant la visite l’est au monde, au terme de sa peine il en sort (MyEdO/game#7658)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    const c = defricheurs(o);
+    try {
+      resoudreLeTour(o);
+      const derivee = ouvrirLaRencontre(o, JEU as never);
+      derivee.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
+      derivee.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: 'r1', ops: [{ op: 'emprisonner', geole: 'poste', terme: { jours: 3, puis: [{ op: 'liberer' }] } }] }]) });
+      expect([derivee.partie.etat().party, derivee.partie.etat().detenus].map((l) => l.length), 'prémisse : r1 est pris').toEqual([1, 1]);
+      rendreLaRencontreJouee(o, derivee);
+      const s = o.partie.etat();
+      expect([effectifDeLaCompagnie(s, c).map((h) => h.id), s.detenus.map((d) => [d.heros.id, d.compagnie]), s.scheduledEffects.map((e) => e.detenu), s.tourDeCampagne!.rencontres])
+        .toEqual([['d1'], [['r1', c]], ['r1'], []]);
+    } finally {
+      o.partie.fermer();
     }
   }, 120_000);
 

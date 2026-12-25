@@ -185,6 +185,26 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
   });
 });
 
+describe('un membre quitte sa compagnie pendant la rencontre (MyEdO/game#5215)', () => {
+  it('damné à sa sortie, il n’est pas au rapport : le monde le laisse partir aussi, damné, son legs au légataire ; la file se vide', () => {
+    const { o, g1 } = partieDuTour();
+    try {
+      jouerLeTourDeCampagne(o, JEU);
+      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      const vrai = rapportDeLaRencontre(o.partie.etat(), 'victoire');
+      const [damne, ...restants] = compagnieParId(o.partie.etat(), g1)!.reserve.map((m) => m.heros.id);
+      const biens = vrai.possessions.map((p) => (p.ownerId === damne ? { ...p, ownerId: restants[0] } : p));
+      const rapport = { ...vrai, compagnies: vrai.compagnies.map((c) => (c.id === g1 ? { ...c, reserve: c.reserve.slice(1) } : c)), possessions: biens, retires: { [damne]: { sortie: 'damne' as const } } };
+      expect(o.partie.rendreLaRencontre({ ...rapport, retires: {}, compagnies: vrai.compagnies.map((c) => (c.id === g1 ? { ...c, reserve: [...c.reserve, c.reserve[0]] } : c)) }).refus, 'un membre en double').toEqual({ motif: 'autresMembres' });
+      expect(o.partie.rendreLaRencontre(rapport).issue).toBe('appliquee');
+      const s = o.partie.etat();
+      expect([compagnieParId(s, g1)!.reserve.map((m) => m.heros.id), s.possessions, s.tourDeCampagne!.rencontres, s.succession.retires]).toEqual([restants, biens, [], { [damne]: { sortie: 'damne' } }]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
+
 describe('le tour franchit la mutation d’un membre que personne ne tient (#7452 ; MyEdO/game#5215)', () => {
   it('le lieu tenu corrompt sa compagnie de l’IA : ses mutations se tirent et s’attachent, le tour se clôt', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
@@ -337,6 +357,7 @@ describe('l’affaire qui attend l’hôte (MyEdO/game#7230)', () => {
       const [tete] = o.partie.etat().tourDeCampagne!.rencontres;
       expect(affaireEnAttente(o.partie.etat()), 'au repos').toBe(tete);
       expect(affaireEnAttente({ ...o.partie.etat(), partyWiped: true }), 'le groupe péri, la fenêtre de la défaite tient la main').toBeUndefined();
+      expect(affaireEnAttente({ ...o.partie.etat(), screen: 'menu' }), 'la défaite lue, la partie est au menu').toBeUndefined();
       recruter();
       expect(deDeLaRecrue(o), 'le dé de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
       expect([o.partie.etat().tourDeCampagne!.rencontres[0], affaireEnAttente(o.partie.etat())], 'la rencontre en tête, une cascade en attente').toEqual([tete, undefined]);

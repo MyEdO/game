@@ -38,7 +38,7 @@ const vivants = (membres: readonly Combatant[]) => membres.filter((h) => !h.dead
 describe('la fondation d’une bande (MyEdO/game#5215)', () => {
   sousLaCadence('auto');
 
-  it('les huit factions à leur rang, chacune à son nom court, son texte, son écu et sa bande en portraits', () => {
+  it('les huit factions à leur rang, chacune à son nom court, son propos, son écu et sa bande en portraits', () => {
     const joueur = ouvrirLaPartieJoueur(partie, { graine: 1 });
     ouvertes.push(joueur);
     const etat = joueur.o.partie.etat();
@@ -46,8 +46,8 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const factions = zonesDeLaPartie(etat, null, [])['groupe.factions'];
     expect(factions.map((f) => rangs.get(f.id)!.rang)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     for (const f of factions) {
-      const { nomCourt, texte } = rangs.get(f.id)!;
-      expect(f.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : [])), f.id).toEqual([nomCourt, texte]);
+      const { nomCourt, propos } = rangs.get(f.id)!;
+      expect(f.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : [])), f.id).toEqual([nomCourt, propos]);
       expect([/^#[0-9a-f]{6}$/i.test(f.blason!.champ!), f.blason!.embleme === undefined, f.elements.filter((e) => e.type === 'portrait').length], f.id).toEqual([true, false, expect.any(Number)]);
       expect(f.elements.filter((e) => e.type === 'portrait').length, f.id).toBeGreaterThan(4);
     }

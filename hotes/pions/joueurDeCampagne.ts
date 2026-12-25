@@ -14,7 +14,7 @@ import { groupeALaTable, ouvrirLaPartieJoueur, type AffaireOuverte, type DebutDe
 import { recitDeLaFenetre } from '../../src/hote/recit';
 import type { PartieEnvoyee, SorteDePartie } from '../../src/hote/coop/protocol';
 import type { IssueDeRencontre, RencontreClose } from '../../src/hote/rencontre';
-import { affaireEnAttente, refusDeRendreLaVisite, visiteFinie } from '../../src/hote/tour';
+import { affaireEnAttente, refusDeRendreLaVisite, partieFinie } from '../../src/hote/tour';
 import { AUTO_SLOT, avisDesRetraits, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { avecLaMemoire, type Stockage } from '../../src/lib/stockage';
@@ -331,7 +331,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         agir();
         if (ailleurs) return;
         if (tableEnLigne?.sorte === 'jet') return rendre();
-        if (visite && visiteFinie(etat())) return jouer(repartir);
+        if (visite && partieFinie(etat())) return jouer(repartir);
         if (commencee() && etat().screen === 'menu') return quitter();
         poserLeCoup(joueur.sansJoueur(panneau, table()));
         if (etat().battle) {
