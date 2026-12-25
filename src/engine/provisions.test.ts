@@ -1,4 +1,3 @@
-import { SANS_ISSUE } from './journal.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from './faits';
@@ -37,7 +36,7 @@ import { lotsDeCale } from './caleDeTest.testkit';
 import { effectiveChar } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { refDeRegle } from './reglesChiffrees';
-import { restRecovery, needsRecoveryRoll } from './rest';
+import { needsRecoveryRoll, nuitDuDormeur } from './rest';
 import { stacks, poserLEtat } from './conditions';
 import { deSelonLaPlage } from './dice.testkit';
 import { nomDe } from './nom';
@@ -338,26 +337,25 @@ describe('le journal dit chaque issue de la Faim et de la Soif en fait de privat
 });
 
 describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans provisions', () => {
-  it('affamé : le repos ne rend ni PB ni Exténué (les maladies suivent leur cours)', () => {
-    const c = hero({ rations: 0 });
-    c.hunger = { days: 2, tests: 1, failures: 0 };
+  /** Un blessé à 5 PB, Exténué ×2, qui porte `rations`, et ce que sa nuit dit et lui demande (`nuitDuDormeur`). */
+  const dormir = (rations: number, hunger?: Combatant['hunger']) => {
+    const c = hero({ rations });
+    Object.assign(c, hunger && { hunger });
     c.wounds.current = 5;
     poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
-    c.etapeDeRepos = { du: 0 };
-    const log = restRecovery(c, makeRNG(1), SANS_ISSUE, [{ jour: 0 }], undefined, catalogue);
-    expect(c.wounds.current).toBe(5);
-    expect(stacks(c, 'extenue')).toBe(2);
+    const tests: string[] = [];
+    const log = nuitDuDormeur(c, (test) => { tests.push(test.kind); }, { jour: 0 }, catalogue);
+    return { c, tests, log };
+  };
+
+  it('affamé : ni Test de récupération, ni Exténué dissipé, et la nuit dit pourquoi', () => {
+    const { c, tests, log } = dormir(0, { days: 2, tests: 1, failures: 0 });
+    expect([c.wounds.current, stacks(c, 'extenue'), tests]).toEqual([5, 2, []]);
     expect(log).toContainEqual({ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'prive' } });
   });
 
-  it('nourri : le repos fonctionne normalement', () => {
-    const c = hero({ rations: 1 });
-    c.wounds.current = 5;
-    poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
-    c.etapeDeRepos = { du: 0 };
-    restRecovery(c, makeRNG(1), SANS_ISSUE, [{ jour: 0 }], undefined, catalogue);
-    expect(c.wounds.current).toBeGreaterThan(5);
-    expect(stacks(c, 'extenue')).toBe(0);
+  it('nourri : le repos demande son Test de récupération', () => {
+    expect(dormir(1).tests).toEqual(['recuperation']);
   });
 });
 

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
-import { ref } from './ref';
+import { raffinementDeCatalogue, ref } from './ref';
 import { enumNomme, sourceRefSchema } from './valeurs';
 
 /** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`). EERC 103 l.13 ; EERC 108 l.5-39 */
@@ -13,6 +13,9 @@ export const constatDuLieuSchema = enumNomme({
   guetAuComplet: 'Le Guet est au complet',
   guetDegarni: 'Le Guet n’est pas au complet',
   indemnise: 'Les habitants sont indemnisés',
+  impotHaut: 'L’impôt est haut',
+  impotBas: 'L’impôt est bas',
+  ruesLaissees: 'Les rues ne sont plus entretenues',
 });
 
 export type ConstatDuLieu = z.output<typeof constatDuLieuSchema>;
@@ -28,19 +31,20 @@ export const circonstanceDuLieuSchema = structureDuDomaine(nommerChamps(z.strict
 /** Un facteur désigné, l'un de ceux d'une jauge : le formulaire d'une op `jauge` les offre au point (`noeudDuChampAuPoint`). */
 export const facteurDeLaJaugeSchema = ref(z.string().min(1));
 
-/** Le facteur d'une jauge de lieu, que note un fait du lieu. EERC 103 l.41 */
-export const facteurDuneJaugeDeLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  jauge: ref('jauge', undefined, 'lieu'),
-  facteur: facteurDeLaJaugeSchema,
-}), { jauge: { label: 'Jauge du lieu' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } }), {
-  raison: 'ce qu’un travail fini fait à l’humeur d’un lieu : seul `mass-battle.json` le dit', ticket: 7672,
-});
-
 /** Refuse à `path` un `facteur` que la jauge `jauge` ne porte pas sous `cat` ; une jauge inconnue est refusée par sa référence. */
 export function refuserLeFacteurInconnu(jauge: string, facteur: string, cat: Catalogue, ctx: z.RefinementCtx, path: (string | number)[]): void {
   const portee = entreeDe('jauges', jauge, cat);
   if (portee && !portee.facteurs.some((f) => f.id === facteur)) ctx.addIssue({ code: 'custom', path, message: `« ${facteur} » n’est pas un facteur de la jauge « ${portee.label} ».` });
 }
+
+/** Le facteur d'une jauge de lieu, que note un fait du lieu. EERC 103 l.41 */
+export const facteurDuneJaugeDeLieuSchema = nommerChamps(z.strictObject({
+  jauge: ref('jauge', undefined, 'lieu'),
+  facteur: facteurDeLaJaugeSchema,
+}).check(raffinementDeCatalogue((lire) => {
+  const cat = lire.catalogueLu('jauge');
+  return ({ jauge, facteur }, ctx) => refuserLeFacteurInconnu(jauge.id, facteur.id, cat(), ctx, ['facteur', 'id']);
+})), { jauge: { label: 'Jauge du lieu' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } });
 
 /** MDG 15 l.28, l.89, l.129 */
 export const humeurLueSchema = structureDuDomaine(nommerChamps(z.strictObject({

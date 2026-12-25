@@ -100,6 +100,7 @@ describe('#340 / #2533 — budget d’heures PAR JOUR CALENDAIRE (LDB 51 l.195)'
 
     // Trajet 2 : cumul 8 h > 6 h → marche forcée TESTÉE, marquée pour le jour.
     get().partirEnVoyage('r1', 'pied', { hoursPerDay: forcee });
+    expect(draineCascade(get)).toEqual(['marche-forcee']);
     expect(get().travelDayHours.foot).toBeCloseTo(8, 1);
     expect(get().travelDayHours.marched).toBe(true);
 
@@ -115,11 +116,13 @@ describe('#340 / #2533 — budget d’heures PAR JOUR CALENDAIRE (LDB 51 l.195)'
     const forcee = maxHoursPerDay(get().worldMap);
     get().partirEnVoyage('r1', 'pied', { hoursPerDay: forcee }); // 4 h
     get().partirEnVoyage('r1', 'pied', { hoursPerDay: forcee }); // cumul 8 h, même jour
+    draineCascade(get);
     expect(get().travelDayHours.foot).toBeCloseTo(8, 1);
     const day0 = get().travelDayHours.day;
 
     // Une nuit jouée fait passer au jour suivant → l'accumulateur repart de zéro au prochain trajet.
     get().reposerLeGroupe(1);
+    draineCascade(get);
     get().partirEnVoyage('r1', 'pied');
     expect(get().travelDayHours.day).toBe(dayIndex(get().gameTime));
     expect(get().travelDayHours.day).not.toBe(day0);
@@ -243,7 +246,7 @@ it('en route, deux Rounds puis un effet programmé rendent la main avant le seul
         reprendre();
         pertes++;
       }
-      jets.push(...draineCascade(get, 1, () => pertes === 1 ? 10 : 95));
+      jets.push(...draineCascade(get, 1, ({ de }) => (de ? undefined : pertes === 1 ? 10 : 95)));
     }
   });
   expect(jets.filter((k) => ['jetDeTestDeScene', 'hemorragieInconscient', 'recuperation'].includes(k)))

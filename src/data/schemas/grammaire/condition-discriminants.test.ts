@@ -42,6 +42,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
     case 'race':
     case 'motivation': return [{ ...condition, id: [...idsDe(condition.kind, catalogueDuProcessus())][0] }];
     case 'domaineDeLObjet': return [jugerSousCatalogue(catalogueDuProcessus(), () => famille.condition.parse({ ...condition, parmi: [[...idsDe('domain', catalogueDuProcessus())][0]] }))];
+    case 'surLeTerrain': return [jugerSousCatalogue(catalogueDuProcessus(), () => famille.condition.parse({ ...condition, terrains: [[...idsDe('terrain', catalogueDuProcessus())][0]] }))];
     case 'has': {
       const ids = {
         group: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()),

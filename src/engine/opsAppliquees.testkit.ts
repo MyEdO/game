@@ -197,6 +197,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     ops: [{ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 3, chooseForm: true }],
     attendus: () => unique({ op: 'grantWeapon', label: ARME_DE_LA_MATRICE, damage: 3, chooseForm: true }, { rounds: 3 }, { id: 'conjure-neuf', nom: dataLabel(ARME_EN_RAPIERE) }),
   },
+  { nom: 'phenomene', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'phenomene', pose: { id: 'faille-du-warp', dr: 2 }, durationRounds: 1 }], attendus: () => unique({ op: 'phenomene', pose: { id: 'faille-du-warp', dr: 2 } }, { rounds: 1 }) },
   { nom: 'arrowWard', ctx: { ...PENDANT_3_ROUNDS, ...ZONE }, ops: [{ op: 'arrowWard' }], attendus: () => unique({ op: 'arrowWard' }, { rounds: 3 }) },
   {
     nom: 'domeWard', ctx: { ...PENDANT_3_ROUNDS, ...ZONE, caster: LANCEUR_DE_LA_MATRICE }, ops: [{ op: 'domeWard', trait: { id: 'protection', value: 6 } }],

@@ -90,6 +90,7 @@ describe('la nuit de la sœur gardée blessée : son Test de récupération, une
     const avant = soeur();
     imposerLesD100(cibleDeRecuperation(avant));
     sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
+    draineCascade(s);
     expect(soeur().wounds.current).toBe(avant.wounds.current + be(avant));
     expect(faitsDe(s().journal)).toContainEqual({ genre: 'blessures', cible: avant.id, camp: campOf(avant), valeur: be(avant) });
     expect(s().pnjsHeberges).toEqual([]);

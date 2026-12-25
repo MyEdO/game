@@ -7,7 +7,7 @@ import type { Condition } from './flowCore';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import type { SeuilDeSauvegarde } from './traits/dispatch';
-import { palierDuJet, seuilDeReussite, type CeQueTeste, type TestResult, type VainqueurOppose, type VerdictDuJet } from './tests';
+import { palierDuJet, seuilDeReussite, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
 import type {
   Availability,
   CauseDuDeces,
@@ -18,7 +18,6 @@ import type {
   EffectSource,
   FireArc,
   HitLocation,
-  Combatant,
 } from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
@@ -37,6 +36,7 @@ import type { FacteurDePoursuite, IssueDePoursuite } from './pursuit';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import type { IssueDeLaBataille } from './massBattle';
 import type { PosteDuLieu } from './effectifs';
+import type { MotifDuVote } from './gouvernement';
 import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool, PrerequisDeBataille } from './activities';
 import type { Equipe } from './relations';
 import type { CampDeTaverne, TavernGameResult, TavernRoundOutcome } from './tavernGame';
@@ -142,6 +142,12 @@ type DetailDeDonnee =
   /** `n` des gens d'un poste absents jusqu'à l'interlude suivant ; `n` promus à un poste. ADE3 09 l.27 ; ADE3 11 l.23 */
   | { nature: 'gensAbsents'; marque: PlayerText; n: number }
   | { nature: 'gensPromus'; marque: PlayerText; n: number }
+  /** Ce que ses investisseurs consacrent au lieu de culte : son dieu, une Bénédiction ou un Miracle. ADE3 13 l.19, l.25-27 */
+  | { nature: 'consacre'; quoi: 'dieu' | 'benediction' | 'miracle'; a: PlayerText }
+  /** Un bien ou un des gens d'une Entreprise, abîmé ou amélioré de `par`, ou remis en état. ADE3 09 l.27, l.91 */
+  | { nature: 'bienDEntreprise'; fait: 'degrade' | 'ameliore' | 'gueri'; bien: PlayerText; par?: PlayerText }
+  /** `n` biens d'une Entreprise perdus en aventure, qui baissent le Statut de ses Sources. ADE3 06 l.42 */
+  | { nature: 'biensPerdus'; n: number }
   /** Le concurrent d'une Entreprise au lieu `lieu`, à son niveau `niveau` : installé, agrandi, réduit ou fermé ; `n` gens d'un
    *  poste passés à l'Entreprise, partis de chez lui, ou passés chez lui. ADE3 09 l.31 */
   | { nature: 'rival'; etat: 'installe' | 'agrandi' | 'reduit' | 'ferme'; lieu: PlayerText; niveau: number }
@@ -256,16 +262,13 @@ export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, ta
 
 /** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */
 export type ContexteDuJet =
-  | { id: 'marcheForcee' | 'naufrage' | 'dansLeDos' }
-  | { id: 'ambitionAneantie' | 'calfatage' | 'detection' }
-  /** Une bête de trait forcée au pas de course : ses États Exténué et ses Blessures. EDOC 07 l.229, l.253 */
-  | { id: 'beteExtenuee'; etats: number; blessures: number }
+  | { id: 'naufrage' | 'dansLeDos' }
+  | { id: 'calfatage' | 'detection' }
   | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
   | { id: 'contreSort'; net: number }
   | { id: 'disponibilite'; quantite: number }
   | { id: 'seuil'; verdict: PlayerText }
-  | { id: 'testDAgir' | 'secondeVue' | 'petitePriere' }
-  | { id: 'hemorragie'; suspendue?: true };
+  | { id: 'testDAgir' };
 
 /** Les chiffres d'une touche : Localisation (relancée ou non), marque Critique, Dégâts bruts et Blessures ; une nouvelle
  *  Localisation encore à tirer tait le lieu, et ses Blessures sont celles de la touche. LDB 18 l.53, l.55 */
@@ -392,6 +395,11 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'travail-fini'; lieu: Designe; travail: Designe }
   /** Les habitants du lieu `lieu` passent au palier `palier` d'une jauge du lieu (`compterLHumeur`). EERC 108 l.5-29 */
   | { genre: 'humeur-du-lieu'; lieu: Designe; palier: Designe }
+  /** Le gouvernement du lieu `lieu` a tranché l'affaire `affaire` : son issue, et ce qui l'a tranchée, `sinon` sans décision
+   *  (`tenirLesConseils`). MyEdO/game#7769 */
+  | { genre: 'affaire-tranchee'; lieu: Designe; affaire: Designe; issue: Designe; par: MotifDuVote }
+  /** L'élection du héros `heros` au siège `siege` du conseil du lieu `lieu`, `elu` ou écarté. MyEdO/game#7769 */
+  | { genre: 'siege-de-ville'; lieu: Designe; heros: Designe; siege: Designe; elu: boolean }
   /** Les hommes en nombre de la compagnie `compagnie` ne sont plus payés depuis `jours` jours, ou, retenus par leur
    *  commandant, tiennent `jours` jours de plus. ADE II 08 l.55-56 */
   | { genre: 'solde'; compagnie: Designe; etat: 'impayee' | 'retenue'; jours: number }
@@ -584,6 +592,7 @@ export type RaisonDuRefus =
   | { motif: 'incomeBlocked'; qui: NomDeDonnee; evenement?: CodexTarget }
   | { motif: 'sourceInterdite'; source: NomDeDonnee; evenement?: CodexTarget }
   | { motif: 'sourceEnRepos'; source: NomDeDonnee }
+  | { motif: 'sourceSansPiece'; source: NomDeDonnee }
   | { motif: 'apportHorsBourse' | 'reputationPurseKo' | 'craftMaterialsKo' | 'bourseDuPayeurInsuffisante'; qui: NomDeDonnee; cout: Money }
   | { motif: 'orderTooExpensive' | 'apportHorsRichesse' | 'apportAuDela'; cout: Money }
   | { motif: 'apportMinimal'; minimum: Money }
@@ -591,7 +600,6 @@ export type RaisonDuRefus =
   | { motif: 'mecenatMin'; min: Money }
   | { motif: 'etablissementSansCredit'; sorte: { id: string } }
   | { motif: 'bankIndiceHorsBornes'; indice: number }
-  | { motif: 'craftBusy'; qui: NomDeDonnee; ouvrage: { id: string } }
   | { motif: 'outilManquant'; qui: NomDeDonnee; objet: { id: string } }
   | { motif: 'equipementInconnu' | 'artefactSansTarif' | 'inventionSansRecette' | 'ouvrageHorsDuRegistre' | 'artefactSansCeGroupe'; objet: { id: string } }
   | { motif: 'ingredientsSansEmplacement' | 'ingredientsLoin'; objet: NomDeDonnee }
@@ -706,6 +714,7 @@ export type RaisonDuRefus =
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }
   | { motif: 'talentDePriereManquant'; qui: NomDeDonnee; talent: 'beni' | 'invocation' }
   | { motif: 'talentSuspendu'; qui: NomDeDonnee; talent: { id: string } }
+  | { motif: 'ventAbsent'; qui: NomDeDonnee; sort: { id: string }; domaine: { id: string } }
   | { motif: 'talentManquant'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
   | { motif: 'priereImposee'; qui: NomDeDonnee; source: NomDeDonnee }
@@ -757,7 +766,7 @@ export type RaisonDuRefus =
   | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'blessuresHorsBornes' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'domaineNonOffert' | 'axeFerme' | 'aucunPasARendre'
       | 'surincantationEpuisee' | 'horsCranDOption' | 'sortNonLance' | 'aucunJetADecliner' | 'tousLesJetsFaits' }
   | { motif: 'conditionDOptionNonTenue'; condition: Condition }
-  | { motif: 'poseEnDouble'; pose: 'zone' | 'chain' }
+  | { motif: 'poseEnDouble'; pose: 'zone' | 'chain' | 'remplace' }
   | { motif: 'bandagesConditionDeLaDexterite' | 'fournitureSansEffet' | 'fournitureHorsContact' | 'soigneurEnCombat' | 'depecageEnCombat' | 'usageHorsCombat' }
   | { motif: 'consommableSansEffet'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'doseDejaPrise'; qui: NomDeDonnee; objet: NomDeDonnee; periode: PeriodeDeDose }
@@ -816,6 +825,10 @@ export type RaisonDuRefus =
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
   | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
       | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
+  /** Ce qui ferme un geste d'un héros au conseil d'une ville (`noyau/siegerEnVille.ts`). MyEdO/game#7769 */
+  | { motif: 'sansConseil' | 'sansAffaire' | 'voixSansPrise' | 'voixAcquise' | 'voixHostile' | 'sansVoixAuConseil' | 'dejaAuConseil' | 'siegeFerme' | 'electionOuverte' | 'propositionRecente' }
+  | { motif: 'statutTropBas'; statut: Status }
+  | { motif: 'siegeDUneAutreClasse'; classes: readonly string[] }
   | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' | 'travailAuLieu' | 'lieuOuvert' | 'habitantsCalmes' | 'dejaIndemnises' }
   | { motif: 'travailFini'; travail: { id: string } }
   | { motif: 'equipeComplete'; travail: { id: string }; places: number }
@@ -950,9 +963,6 @@ export type EntreeDuJournal = HabitCommun & (
   /** La piste `piste` que le groupe suit. */
   | { sorte: 'piste'; piste: Piste }
 );
-
-/** Joue l'issue du Test `teste` que `porteur` a résolu sans fenêtre par `jet`, et rend ses entrées. */
-export type IssueSansFenetre = (porteur: Combatant, teste: CeQueTeste, jet: Pick<TestResult, 'success' | 'sl'>) => EntreeDuJournal[];
 
 /** Quand un fait différé se pose : à la clôture de l'interlude, à l'ouverture du prochain, ou dans `jours` jours. */
 export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number };

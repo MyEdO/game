@@ -246,19 +246,23 @@ Le Guide du joueur nain le vend aussi tout prêt, douze tirs à la fois (DPG 25 
 
 Un brassin se fait pour soi ; un brasseur nain qui vend le sien passe par l’Activité *Revenus* (LSS 42 l.48). Sa force se choisit au brassage : c’est la Difficulté du Test de Résistance à l’alcool de qui le boit. Aucun Nain qui se respecte ne brasse en dessous d’Intermédiaire (+0), et Difficile (−20) n’a rien de rare (LSS 42 l.50).
 
+Le brasser est une Activité d'interlude : 6 sous d'ingrédients, une brasserie et des outils de brasseur, un Test étendu de 5 DR, un Test de **Métier (Brasseur) Accessible (+20)** par Activité (LSS 42 l.50). Chaque particularité change les DR à réunir, 1 au moins (LSS 42 l.56).
+
 Un brassin a trois particularités au plus (LSS 42 l.56). Un enrichissement joue au Test réussi (LSS 42 l.54), un baume allège l’échec (LSS 42 l.55), un effet secondaire complique la vie du buveur (LSS 42 l.56).
 
-| Particularité | Effet | Réf |
-|---|---|---|
-| Exaltante | Test réussi : les Tests de Calme s’inversent pendant 1 + DR heures | LSS 42 l.63 |
-| Réparatrice | Test réussi : deux fois le Bonus d’Endurance en Blessures | LSS 42 l.64 |
-| Fortifiante | Test réussi : Bonus d’Endurance doublé contre la première attaque qui touche, dans les 1 + DR heures ; une chope de plus vaut une attaque de plus | LSS 42 l.65 |
-| Vivifiante | Aucun malus de CC ni d’Agilité ; « la pièce tourne » ignoré au Tableau d’Ivresse | LSS 42 l.67 |
-| Stabilisante | Aucun malus de CT ni de Dextérité ; « tous vous prendre un par un » ignoré | LSS 42 l.68 |
-| Clémente | +20 aux Tests qui fixent la durée de l’ivresse et de la gueule de bois | LSS 42 l.69 |
-| Punitive | Malus de Caractéristique doublés, plafond −30 ; moitié du Bonus d’Endurance pour devenir Ivre | LSS 42 l.71 |
-| Indigeste | Test raté : 4 Blessures, sans Endurance ni armure | LSS 42 l.72 |
-| Ruineuse | L’Exténué de la gueule de bois dure 5 − DR jours, non des heures | LSS 42 l.73 |
+| Particularité | Effet | DR | Réf |
+|---|---|---|---|
+| Exaltante | Test réussi : les Tests de Calme s’inversent pendant 1 + DR heures | +2 | LSS 42 l.63 |
+| Réparatrice | Test réussi : deux fois le Bonus d’Endurance en Blessures | +4 | LSS 42 l.64 |
+| Fortifiante | Test réussi : Bonus d’Endurance doublé contre la première attaque qui touche, dans les 1 + DR heures ; une chope de plus vaut une attaque de plus | +6 | LSS 42 l.65 |
+| Vivifiante | Aucun malus de CC ni d’Agilité ; « la pièce tourne » ignoré au Tableau d’Ivresse | +2 | LSS 42 l.67 |
+| Stabilisante | Aucun malus de CT ni de Dextérité ; « tous vous prendre un par un » ignoré | +2 | LSS 42 l.68 |
+| Clémente | +20 aux Tests qui fixent la durée de l’ivresse et de la gueule de bois | +4 | LSS 42 l.69 |
+| Punitive | Malus de Caractéristique doublés, plafond −30 ; moitié du Bonus d’Endurance pour devenir Ivre | −4 | LSS 42 l.71 |
+| Indigeste | Test raté : 4 Blessures, sans Endurance ni armure | −4 | LSS 42 l.72 |
+| Ruineuse | L’Exténué de la gueule de bois dure 5 − DR jours, non des heures | −4 | LSS 42 l.73 |
+
+**Lecture retenue** : un brassin donne huit pintes, dont les ingrédients valent le quart du prix (LDB 23 l.76), au prix de la bière du Livre de base, et ne se revend pas (l.48) ; la brasserie est l'atelier du lieu ; la force va d'Intermédiaire (+0) à Très difficile (−30), sans DR de plus (maison).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eforteresses-nainesbiere-de-brassin-force-et-particularites)
 

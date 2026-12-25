@@ -14,6 +14,7 @@ import { hoverTargeting } from '../../noyau/targeting';
 import type { Combatant } from '../../engine/types';
 import { chebyshev } from '../../engine/grid';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
+import { draineEtapes } from '../cascade.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -39,6 +40,7 @@ function startBelier(): { soldat: Combatant; crew: Combatant[]; ram: Combatant; 
   banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
   banc.getState().lancerLaScene(scenarioConstruit.scene);
   banc.getState().lancerLeCombat('siege-belier');
+  draineEtapes(banc.getState);
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;

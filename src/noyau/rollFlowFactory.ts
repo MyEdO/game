@@ -157,13 +157,13 @@ export interface RollInfluenceView {
 const competenceDuTest = (teste: CeQueTeste | undefined): string | undefined => (teste && 'skill' in teste ? teste.skill?.id : undefined);
 
 /** Le jet dont se juge une relance gratuite : ce qu'il teste, et le Domaine du Sort qu'il sert. */
-type JetARelancer = Pick<JetDeTest, 'teste' | 'domaine'>;
+type JetARelancer = Pick<JetDeTest, 'teste' | 'domaine' | 'relanceOfferte'>;
 
 /** Relance GRATUITE armée sur l'acteur pour le jet `jet` : celle d'un Test réussi comme raté, sinon celle d'un
  *  échec seulement. LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 */
 export function freeRerollAvailable(actor: Combatant | null | undefined, jet: JetARelancer | undefined): RollActorView['freeReroll'] {
   if (freeRerollOf(actor, competenceDuTest(jet?.teste), false, jet?.domaine)) return {};
-  return freeRerollOf(actor, competenceDuTest(jet?.teste), true, jet?.domaine) ? { surEchecSeulement: true } : undefined;
+  return jet?.relanceOfferte || freeRerollOf(actor, competenceDuTest(jet?.teste), true, jet?.domaine) ? { surEchecSeulement: true } : undefined;
 }
 
 /** Construit la vue de ressources — CONSTRUCTEUR UNIQUE : l'acteur fait foi, les primitives ne
@@ -251,9 +251,9 @@ export interface PendingBase {
   chefDeGuerrePris?: true;
   /** Réussite forcée, posée par `forcerLaReussite`, qui ouvre `imposerLeResultat`. LDB 17 l.68 ; CRB 025 l.32 */
   forcee?: true;
-  /** Issue que le porteur a décidée (`deciderLIssue`), et la source de l'usage pris : elle ferme toute influence.
+  /** Issue que le porteur a décidée (`deciderLIssue`), et la source de l'usage pris (`null` : aucun) : elle ferme toute influence.
    *  LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */
-  decidee?: { issue: VerdictDuJet; de: SourceDUsage };
+  decidee?: { issue: VerdictDuJet; de: SourceDUsage | null };
   /** MENACE à laquelle ce Test résiste, posée par le site qui ouvre le pending ou l'étape ; lue par le verbe
    *  `deciderLIssue`. LDB 10 l.1016-1020 */
   menace?: MenaceId;
@@ -438,7 +438,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Le jet compose les DR de son porteur (`JetDeTest.composeSonDR`). LDB 46 l.173 */
     composeSonDR?: true;
     /** Le contexte du Test que jette le dé du slot, quand le slot ne le porte pas (`contexteDuJet`). */
-    contexte?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine'>;
+    contexte?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine' | 'relanceOfferte'>;
     /** Le dé est au choix de l'acteur par la règle, sans l'option « Dés fixés » ni dépense : cible sans défense
      *  (`deAuChoixContre`). CRB 036 l.183 */
     auChoix?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => boolean;
@@ -623,11 +623,13 @@ export function opReroll<P extends PendingBase>(
 ): void {
   const { catalogue: cat } = get();
   if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, jet, cat), { rolled, failed, rerolled: slot.rerolled, forcee: slot.forcee })) return;
-  const free = relanceGratuite(actor, competenceDuTest(jet?.teste), failed, jet?.domaine);
+  const offerte = failed && jet?.relanceOfferte;
+  const free = offerte ? undefined : relanceGratuite(actor, competenceDuTest(jet?.teste), failed, jet?.domaine);
   const premier = reresolve();
   const second = premier && free?.relanceTrompeuse ? reresolve() : null;
   const patch = premier && second ? pire(premier, second) : premier;
   if (!patch) return;
+  if (offerte) { commit(patch, { rerolled: true, touch: true }); return; }
   if (free) {
     const consommee = garanti(consommerLaRelance(actor, competenceDuTest(jet?.teste), failed, jet?.domaine), actor.id, 'relance gratuite');
     journaliser(get, set, [finDEffet(actor, consommee)], 'information', { actorId: actor.id });
@@ -986,7 +988,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   };
   /** La décision de `issue` offerte sur le slot, la première de ses sources qui soit ouverte, au DR qu'elle pose ; ou ce qui la
    *  ferme. Lue par le verbe et par `fermetures`. LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */
-  const offreDeLIssue = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get<Jeu>, p: P, slot: Slot, actor: Combatant | undefined, issue: VerdictDuJet): { de: SourceDUsage; sl: number } | FermetureDuJet => {
+  const offreDeLIssue = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get<Jeu>, p: P, slot: Slot, actor: Combatant | undefined, issue: VerdictDuJet): { de: SourceDUsage | null; sl: number } | FermetureDuJet => {
     if (!spec.caps?.deciderLIssue) return 'nonOffert';
     if (slot.decidee) return 'jetImpose';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
@@ -994,7 +996,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     const rolled = spec.rolled(slot, s);
     const { extendedDrTarget = 0, extendedDrDone = 0, requireSL = 0 } = slot as Slot & { extendedDrTarget?: number; extendedDrDone?: number; requireSL?: number };
     let fermee: FermetureDuJet = 'sansIssueOfferte';
-    for (const { issue: offerte, de, avantLeJet, dr = Math.max(0, extendedDrTarget - extendedDrDone, requireSL) } of issuesOffertes(actor, contexteDuSlot(s, actor, slot, p), catalogueDu(s))) {
+    for (const { issue: offerte, de, avantLeJet, dr = Math.max(0, extendedDrTarget - extendedDrDone, requireSL) } of issuesOffertes(actor, { ...contexteDuSlot(s, actor, slot, p), skill: competenceDuTest(jetDuDe(s, slot, actor, p)?.teste) }, catalogueDu(s))) {
       if (offerte !== issue) continue;
       const sl = issue === 'reussite' ? dr : 0;
       if (!rolled || (!avantLeJet && changeLIssue({ issue, sl: sl + (issue === 'reussite' ? partsDuPorteur(s, slot, actor, p) : 0) }, spec.outcome(slot, s)))) return { de, sl };
@@ -1237,7 +1239,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const patch = auChefDeGuerre(get, loc.slot, actor, () => (L
         ? L.applyRoll(s, loc.slot, actor!, get, deciderLeTest(jetDuSlot(s, actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), lensDieTarget(loc.slot, actor, s) ?? cibleDuTest(0), { issue, sl }, cur?.base), p)
         : spec.resolve(s, loc.slot, actor, get, { decidee: { issue, sl } }, p)));
-      if (patch && loc.commit({ ...patch, decidee: { issue, de } }, { touch: true, depense: () => prendreLUsageDeSeance(actor!, de) })) journaliser(get, set, [entreeDUsage(actor!, de)], 'information', { actorId: actor!.id });
+      if (patch && loc.commit({ ...patch, decidee: { issue, de } }, { touch: true, ...(de ? { depense: () => prendreLUsageDeSeance(actor!, de) } : {}) }) && de) journaliser(get, set, [entreeDUsage(actor!, de)], 'information', { actorId: actor!.id });
     },
     annuler(get, set) {
       const p = pendingInfluencable(get, set, true);

@@ -126,6 +126,7 @@ describe('Test opposé : la branche lit le DR net et la Maladresse du jet propre
 
   /** Le Test opposé des deux camps à Force 50, le porteur au dé `sien`, l'attaquant au dé `autre`, par la `voie`. */
   function marqueApres(voie: 'étape' | 'bande' | 'sans fenêtre', sien: number, autre: number, branches: { reussite: Flow; echec: Flow }): boolean {
+    vi.restoreAllMocks();
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     for (const c of [H, E]) c.characteristics.force = 50;
     const [porteur, adverse] = voie === 'sans fenêtre' ? [E, H] : [H, E];

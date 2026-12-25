@@ -9,7 +9,7 @@ import type { Formula } from '../engine/ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { noeudTestNeuf } from '../data/valeursNeuves';
-import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
+import { effetDurableSchema, type FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
 import {
   contactSeme,
@@ -298,6 +298,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'ouvrageEnCours': return { op: 'ouvrageEnCours', rouvre: true };
     case 'abregerLaFracture': return { op: 'abregerLaFracture', dice: { n: 1, sides: 10 } };
     case 'dissiper': return { op: 'dissiper', sorts: 'tous' };
+    case 'phenomene': return { op: 'phenomene', pose: { id: '' } };
     case 'reveler': return { op: 'reveler', quoi: 'maladies' };
     case 'cureCriticalWound': return { op: 'cureCriticalWound', count: 1 };
     case 'poserLaSequelle': return { op: 'poserLaSequelle', trauma: { id: '' } };
@@ -352,6 +353,10 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'etatTenace': return { op: 'etatTenace', etat: { id: '' } };
     case 'marcheSousEtat': return { op: 'marcheSousEtat', etat: { id: '' } };
     case 'esquiveInterdite': return { op: 'esquiveInterdite' };
+    case 'competenceAuChoix': return { op: 'competenceAuChoix', skills: [''], effet: effetDurableSchema.options[0] };
+    case 'statutDouble': return { op: 'statutDouble' };
+    case 'disponibilite': return { op: 'disponibilite', mod: 10 };
+    case 'reussiteDOffice': return { op: 'reussiteDOffice', skills: [''] };
     case 'statutAuxTests': return { op: 'statutAuxTests', competences: [''], echelons: 1 };
     case 'issueDeSeance': return { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', contexte: 'psych' };
     case 'traitSuspendu': return { op: 'traitSuspendu', trait: { id: '' } };

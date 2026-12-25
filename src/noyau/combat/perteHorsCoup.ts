@@ -5,16 +5,16 @@
  * son porteur rattrape. LDB 18 l.17 ; CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109
  */
 import type { OpsCtx } from '../../engine/ops';
-import { dispellableSpellsOn, dissipateSpell, dissiperLesPrieres } from '../../engine/dispel';
+import { dispellableSpellsOn, dissipateSpell, dissiperLesPrieres, isFromSpell, type DispellableSpell } from '../../engine/dispel';
 import { nomDe } from '../../engine/nom';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';
-import { ouvrirAuSlotLibre } from '../cascade';
+import { ouvrirAuSlotLibre, pushStep } from '../cascade';
 import type { Get, Set } from '../flowTypes';
-import { instantaneAvantLeCoup, perdreDesBlessures, porterUneTouche, subirUneBlessureCritique } from '../combatFlow';
+import { etapeDeDissipation, instantaneAvantLeCoup, perdreDesBlessures, porterUneTouche, subirUneBlessureCritique } from '../combatFlow';
 import { ouvrirLUsure } from '../usureDArmure';
-import { rattraperLaChute } from '../combatEffects';
+import { rattraperLaChute, revealPurpose } from '../combatEffects';
 import { crochetDeMaladie } from '../maladiesALaPorte';
 import { jouerLesFinsDEffet, routeTriggeredTest } from './triggeredTest';
 
@@ -26,13 +26,24 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
       ? porterUneTouche(get, set, cible, perte, perte.touche, sortie)
       : perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible)))),
     onBlessureCritique: (cible, blessure, sortie, sort) => subirUneBlessureCritique(get, set, cible, blessure, sortie, sort),
-    onDissiper: (cible, { sorts, prieres, focalisation }, sortie) => {
+    onDissiper: (cible, { sorts, prieres, focalisation, domaines, chaos, essai }, sortie, auteur) => {
       const cat = get().catalogue;
-      const vises = sorts ? dispellableSpellsOn([cible]).filter(({ spellId }) => {
+      const duDomaine = (s: DispellableSpell): boolean => (!domaines && !chaos) || (!!chaos && entreeDe('spells', s.spellId, cat)?.family === 'chaos')
+        || !!cible.activeEffects?.some((e) => isFromSpell(e, s.spellId, s.casterId) && domaines?.some((d) => d === e.spell?.domaine));
+      const vises = sorts ? dispellableSpellsOn([cible]).filter((s) => {
+        const { spellId } = s;
+        if (!duDomaine(s)) return false;
         if (sorts === 'tous') return true;
         const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort dissipé');
         return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && spellIsOffensive(sort, cat); // RM 48 l.45
       }) : [];
+      if (essai) {
+        for (const s of auteur ? vises : []) {
+          const etape = etapeDeDissipation(get, garanti(auteur, s.spellId, 'auteur de la dissipation'), s, true);
+          if (etape) pushStep(set, etape, revealPurpose('sequence', false));
+        }
+        return;
+      }
       const retraits = [
         ...vises.flatMap(({ spellId, casterId }) => dissipateSpell([cible], spellId, casterId, sortie, cat)),
         ...(prieres ? dissiperLesPrieres(cible, sortie, cat) : []),

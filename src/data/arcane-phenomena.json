@@ -1231,6 +1231,7 @@
           },
           "dr": 1,
           "drMax": 5,
+          "windRestricted": true,
           "source": {
             "book": "vents-de-la-magie",
             "page": 198

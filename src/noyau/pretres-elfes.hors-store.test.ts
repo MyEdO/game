@@ -161,19 +161,20 @@ describe('Sort sur l’ouvrage en cours (HEPG 45 l.87-215)', () => {
     return banc;
   }
   const heros = (banc: Banc) => banc.getState().party[0];
+  const objet = (banc: Banc) => heros(banc).ouvrages?.[0].objet;
   const lancer = (banc: Banc, op: object) => runCombatFlow({ get: banc.getState, set: banc.setState, target: heros(banc), caster: heros(banc), label: 'Fixture' }, ops('caster', { op: 'ouvrageEnCours', ...op }) as never);
 
   it('les DR exigés, la qualité et l’Encombrement changent, et l’objet naît avec', () => {
     const banc = forger('marteau-de-guerre');
-    const { drTarget } = heros(banc).craft!;
+    const { cible } = heros(banc).ouvrages![0];
     lancer(banc, { sur: 'ordinaire', drDivise: 4, qualites: ['raffine'], enc: -1 });
-    expect(heros(banc).craft).toMatchObject({ drTarget: Math.ceil(drTarget / 4), atouts: ['raffine'], enc: -1, sort: 'pris' });
+    expect(heros(banc).ouvrages![0]).toMatchObject({ cible: Math.ceil(cible / 4), objet: { atouts: ['raffine'], enc: -1, sort: 'pris' } });
     pratiquer(banc.getState, 'A', 'craft');
     banc.getState().jetLancer('activite');
     banc.getState().jetImposerLeResultat('activite', 11);
     banc.getState().jetValider('activite');
     draineEtapes(banc.getState, 50);
-    expect(heros(banc).craft).toBeUndefined();
+    expect(objet(banc)).toBeUndefined();
     const ne = heros(banc).items!.find((i) => i.trappingId === 'marteau-de-guerre')!;
     expect([ne.enc, ne.qualities?.map((q) => q.id)]).toEqual([itemFromTrappingById('marteau-de-guerre', idsDeTest)!.enc! - 1, expect.arrayContaining(['raffine'])]);
   });
@@ -182,16 +183,16 @@ describe('Sort sur l’ouvrage en cours (HEPG 45 l.87-215)', () => {
     const banc = forger('dague');
     lancer(banc, { sur: 'magique', qualites: ['leger'] });
     lancer(banc, { sur: 'ordinaire', categories: ['armor'], qualites: ['leger'] });
-    expect(heros(banc).craft).toMatchObject({ atouts: [] });
+    expect(objet(banc)).toMatchObject({ atouts: [] });
     lancer(banc, { sur: 'ordinaire', qualites: ['raffine'] });
     lancer(banc, { sur: 'ordinaire', qualites: ['leger'] });
-    expect(heros(banc).craft!.atouts).toEqual(['raffine']);
+    expect(objet(banc)!.atouts).toEqual(['raffine']);
     lancer(banc, { rouvre: true });
     lancer(banc, { sur: 'magique', qualites: ['leger'] });
-    expect(heros(banc).craft!.atouts).toEqual(['raffine', 'leger']);
+    expect(objet(banc)!.atouts).toEqual(['raffine', 'leger']);
     const vide = forger('');
     lancer(vide, { sur: 'ordinaire', qualites: ['raffine'] });
-    expect(heros(vide).craft).toBeUndefined();
+    expect(objet(vide)).toBeUndefined();
   });
 
   it('la matière exigée se possède, sinon l’ouvrage reste tel quel (HEPG 45 l.207)', () => {
@@ -199,7 +200,7 @@ describe('Sort sur l’ouvrage en cours (HEPG 45 l.87-215)', () => {
     const travailler = () => {
       runCombatFlow({ get: banc.getState, set: banc.setState, target: heros(banc), caster: heros(banc), label: 'Fixture' },
         { kind: 'si', condition: { kind: 'has', who: 'caster', what: 'possession', ref: { id: 'plastron' } }, alors: ops('caster', { op: 'ouvrageEnCours', sur: 'ordinaire', enc: -2 }) } as never);
-      return heros(banc).craft!.enc;
+      return objet(banc)!.enc;
     };
     expect(travailler()).toBeUndefined();
     banc.setState({ party: [{ ...heros(banc), items: [...heros(banc).items!, itemFromTrappingById('plastron', idsDeTest)!] }] });

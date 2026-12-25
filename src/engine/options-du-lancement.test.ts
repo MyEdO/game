@@ -92,7 +92,8 @@ describe('schéma des options d’un Sort', () => {
     expect(lire([{ options: [pose()] }])).toEqual([]);
     refuse([{ options: [pose()] }], 'au plus une zone', { effects: ops('caster', ZONE) });
     expect(lire([{ options: [pose(true)] }], { effects: ops('caster', ZONE) })).toEqual([]);
-    refuse([{ options: [pose(true), { ...pose(true), id: 'b' }] }], 'au plus une zone');
+    refuse([{ options: [pose(true), { ...pose(true), id: 'b' }] }], 'au plus une zone', { effects: ops('caster', ZONE) });
+    expect(lire([{ options: [pose(), { ...pose(), id: 'b' }] }])).toEqual([]); // HEPG 42 l.51-53
   });
 
   it('juge les effets d’une option à la durée qu’elle pose, et son rebond au Projectile', () => {
@@ -114,8 +115,8 @@ describe('schéma des options d’un Sort', () => {
       refuse(change({ target: zone(8) }), ANCRAGE);
       refuse(change({ target: { kind: 'count', n: 2 } }), ANCRAGE, { target: zone(4) });
       refuse(change({ target: zone(8, { anchor: 'target' }) }), ANCRAGE, { target: zone(4) });
-      refuse(change({ range: VOUS }), ANCRAGE, { target: zone(4) });
-      refuse(change({ range: { kind: 'touch' } }), ANCRAGE, { range: VOUS, target: zone(4) });
+      expect(lire(change({ range: VOUS }), { target: zone(4) })).toEqual([]); // HEPG 42 l.199
+      expect(lire(change({ range: { kind: 'touch' } }), { range: VOUS, target: zone(4) })).toEqual([]);
       for (const champs of [{ target: zone(4) }, { range: VOUS, target: zone(4) }]) expect(lire(change({ target: zone(8) }), champs)).toEqual([]);
     });
 

@@ -1709,6 +1709,102 @@
           "page": 99,
           "note": "EERC 108 l.13"
         }
+      },
+      {
+        "id": "impot-haut",
+        "label": "L’impôt est trop lourd",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 98,
+          "note": "EERC 108 l.5"
+        }
+      },
+      {
+        "id": "impot-bas",
+        "label": "L’impôt est léger",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 98,
+          "note": "EERC 108 l.5"
+        }
+      },
+      {
+        "id": "rues-laissees",
+        "label": "Les rues ne sont plus entretenues",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 98,
+          "note": "EERC 108 l.5"
+        }
+      },
+      {
+        "id": "bienfait-de-la-ville",
+        "label": "La ville donne à ses habitants",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.13"
+        }
+      },
+      {
+        "id": "couvre-feu",
+        "label": "Un couvre-feu est imposé",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.39"
+        }
+      },
+      {
+        "id": "couvre-feu-sans-hommes",
+        "label": "Un couvre-feu que nul ne fait respecter",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 99,
+          "note": "EERC 108 l.39"
+        }
       }
     ],
     "circonstances": [
@@ -1740,6 +1836,24 @@
         "fait": "indemnise",
         "facteur": {
           "id": "indemnisation"
+        }
+      },
+      {
+        "fait": "impotHaut",
+        "facteur": {
+          "id": "impot-haut"
+        }
+      },
+      {
+        "fait": "impotBas",
+        "facteur": {
+          "id": "impot-bas"
+        }
+      },
+      {
+        "fait": "ruesLaissees",
+        "facteur": {
+          "id": "rues-laissees"
         }
       }
     ],

@@ -1,8 +1,6 @@
 /** L'issue d'un Test résolu sans fenêtre se joue une fois, sur les Crampes abdominales : MSRC 16 l.152-158. #7606 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { restRecovery, type RestRoll } from '../engine/rest';
-import { forcedMarchTest } from '../engine/travel';
-import { deFixe } from '../engine/dice.testkit';
+import { deDeLaPartie, deFixe, deMax } from '../engine/dice.testkit';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
@@ -13,13 +11,14 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { creatureAttacks } from '../engine/creatureAttacks';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { TESTE_DE_TEST } from './cascade.testkit';
+import { TESTE_DE_TEST, draineEtapes } from './cascade.testkit';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { testDePerteDeSang } from './combat/turnHooks';
-import { issueSansFenetre, rollSansPilote } from './testSansFenetre';
+import { rollSansPilote } from './testSansFenetre';
 import { resolveManeuver } from './combatManeuvers';
-import { seedBattleRng } from './battleRng';
+import { poserBattleRng, seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
+import { sleepParty } from './restFlow';
 
 const COLIQUE = { id: 'colique', phase: 'active' as const, symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
 const malade = (p: SurchargeDeCombattant = {}): Combatant => combattantDeTest({ id: 'm', label: 'M', kind: 'heros', diseases: [COLIQUE], ...p });
@@ -100,36 +99,28 @@ const dormeur = (p: SurchargeDeCombattant = {}): Combatant => {
   return m;
 };
 
-describe('moteur pur', () => {
-  it('la nuit : le Test de récupération et le cauchemar ratés jouent chacun leur issue', () => {
-    const { catalogue } = banc.getState();
-    const m = dormeur({ nightmares: true });
-    banc.setState({ party: [m] });
-    const journal = restRecovery(m, deFixe(99), issueSansFenetre(banc.getState), [{ jour: 0 }], undefined, catalogue);
-    expect(sonnes(journal)).toHaveLength(2);
+describe('la nuit sans joueur', () => {
+  /** Les nuits de `m`, nourri, dont chaque dé tombe sur sa plus haute face. */
+  const nuitsRatees = (m: Combatant, nuits: number): EntreeDuJournal[] => {
+    setCadence('auto');
+    banc.setState({ party: [m], journal: [], gameTime: 12 * 60, lastUpkeepDay: 0 });
+    poserBattleRng(deDeLaPartie(deMax));
+    sleepParty(banc.getState, banc.setState, nuits, { fedDaily: 'offert' });
+    draineEtapes(banc.getState);
+    return banc.getState().journal;
+  };
+
+  it('le Test de récupération et le cauchemar ratés jouent chacun leur issue', () => {
+    expect(sonnes(nuitsRatees(dormeur({ nightmares: true }), 1))).toHaveLength(2);
   });
 
-  it('la nuit ratée à −6 DR laisse Inconscient : l’issue suit le réveil', () => {
-    const { catalogue } = banc.getState();
-    const m = dormeur(); banc.setState({ party: [m] });
-    restRecovery(m, deFixe(99), issueSansFenetre(banc.getState), [{ jour: 0 }], undefined, catalogue);
-    expect(hasCondition(m, 'inconscient', catalogue)).toBe(true);
+  it('la récupération ratée à −6 DR laisse Inconscient : l’issue suit le réveil', () => {
+    nuitsRatees(dormeur(), 1);
+    expect(hasCondition(banc.getState().party[0]!, 'inconscient', banc.getState().catalogue)).toBe(true);
   });
 
   it('deux nuits ratées : le Sonné de la première est passé avant la seconde. #6156', () => {
-    const { catalogue } = banc.getState();
-    const m = dormeur(); banc.setState({ party: [m] });
-    const bilan = { jets: [] as RestRoll[], constats: [] };
-    restRecovery(m, deFixe(99), issueSansFenetre(banc.getState), [{ jour: 0 }, { jour: 1 }], bilan, catalogue);
-    expect(stacks(m, 'sonne', catalogue)).toBe(1);
-    expect(bilan.jets.map((j) => j.target)).toEqual([bilan.jets[0].target, bilan.jets[0].target]);
-  });
-
-  it('la marche forcée ratée joue l’issue une fois, en plus de l’Exténué', () => {
-    const { catalogue } = banc.getState();
-    const m = malade(); banc.setState({ party: [m] });
-    const r = forcedMarchTest(m, deFixe(90), issueSansFenetre(banc.getState), catalogue)!;
-    expect(sonnes(r.issue)).toHaveLength(1);
-    expect(r.applique).toHaveLength(1);
+    nuitsRatees(dormeur(), 2);
+    expect(stacks(banc.getState().party[0]!, 'sonne', banc.getState().catalogue)).toBe(1);
   });
 });

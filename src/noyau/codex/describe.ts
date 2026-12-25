@@ -19,7 +19,8 @@ import {
   flowFromEffects,
 } from '../../engine/flowCore';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../../engine/types';
 import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../../engine/spellRangeFormat';
 import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { statName } from '../../engine/statEntry';
@@ -173,14 +174,24 @@ export function spellFlowSection(flow: Flow | undefined, etats: readonly EtatDec
   return rows.length ? { title, layout: 'list', rows } : null;
 }
 
-/** Ce qu'une option de Surincantation change et joue, sur une ligne. LDB 47 l.17 */
-export const effetDeLOption = ({ remplace, sort, effects }: Pick<OptionDuLancement, 'remplace' | 'sort' | 'effects'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
+/** Les Dégâts d'un projectile magique contre certaines cibles, par rangée. HEPG 42 l.151 */
+export const degatsContreDits = (rangees: NonNullable<EntreeDuDataset<'spells'>['degatsContre']>, etats: readonly EtatDeclare[], cat: Catalogue): string =>
+  rangees.map((r) => `${r.damage} (${humanizeCondition(r.contre, etats, false, cat)})`).join(', ');
+
+/** Ce qu'une option de Surincantation change et joue, sur une ligne, puis ce qu'elle ajoute sous son Test. LDB 47 l.17 ; HEPG 42 l.69 */
+export const effetDeLOption = ({ remplace, sort, effects, epreuve }: Pick<OptionDuLancement, 'remplace' | 'sort' | 'effects' | 'epreuve'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
   remplace && t('codex.surincantation.remplace'),
   sort?.range && t('codex.surincantation.portee', { v: formatSpellRange(sort.range) }),
   sort?.target && t('codex.surincantation.cible', { v: formatSpellTarget(sort.target) }),
   sort?.duration && t('codex.surincantation.duree', { v: formatSpellDuration(sort.duration) }),
   sort?.damage !== undefined && t('codex.surincantation.degats', { v: sort.damage }),
+  sort?.degatsContre && t('codex.surincantation.degats', { v: degatsContreDits(sort.degatsContre, etats, cat) }),
   effects && humanizeFlow(effects, etats, cat),
+  epreuve && t('codex.surincantation.epreuve', {
+    // lecture déclarée : la fiche Codex dit la Difficulté authorée
+    test: [testSkillLabel(epreuve.test, cat), libelleDeDifficulte(epreuve.test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat))].join(' '),
+    effet: effetDeLOption(epreuve, etats, cat),
+  }),
 ].filter(Boolean).join(' ; ');
 
 /** Le prix d'un groupe d'options, subi par le lanceur. LDB 47 l.17 */

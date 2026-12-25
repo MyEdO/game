@@ -232,6 +232,9 @@ const doc = document(
 
       singleWind: z.boolean().optional(),
 
+      /** Seuls se lancent les Sorts des Vents que porte son occurrence. TOS 27 l.44 */
+      seulsSesVents: z.literal(true).optional(),
+
       cancelsTraitId: ref('trait').optional(),
 
       refractedWindsOnly: attestedNote.optional(),
@@ -274,6 +277,7 @@ const doc = document(
       critOnTens: { label: 'critiques sur les dizaines' },
       daemonsDoubled: { label: 'démons doublés' },
       singleWind: { label: 'Vent unique' },
+      seulsSesVents: { label: 'aucun Sort d’un autre Vent' },
       cancelsTraitId: { label: 'Trait annulé' },
       refractedWindsOnly: { label: 'Vents réfractés uniquement' },
       stonePropertySlots: { label: 'emplacements de propriétés de pierre' },

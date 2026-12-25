@@ -137,7 +137,7 @@ function offresDuHeros(s: JeuDExploration, h: Combatant): OffreDeHeros[] {
   const cat = catalogueDu(s);
   const porteurs = [
     ...[...new Set(effectiveTalents(h, cat).map((x) => x.talentId))].map((id) => ({ cle: `talents:${id}`, offres: entreeDe('talents', id, cat)?.offres })),
-    ...(magieDuLieu(s).phenomena ?? []).map(({ id }) => {
+    ...(magieDuLieu(s, h).phenomena ?? []).map(({ id }) => {
       const p = findArcanePhenomenonById(id, cat);
       return { cle: `phenomena:${id}`, offres: p && ouvertParSaRegle(p, cat) ? p.offres : undefined };
     }),

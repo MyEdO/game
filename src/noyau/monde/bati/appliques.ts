@@ -8,11 +8,12 @@ import type { ModeleDApplique, ModeleDeTraverse } from '../../../data/schemas/gr
 import { seedStream } from '../../../lib/hash';
 import { patine, trianglesDeLaFace, type AtelierDeBati, type PointDeBati } from './atelier';
 import { poseDesBardeaux } from './garnitures';
+import { tailleDePierre, type OuvrageDePierre, type PlaceAuMur } from './pierreDeTaille';
 
 const { PI, sin, cos, max, min, round } = Math;
 const FER = 0x2f2a27, OS = 0xcfc3a4, NUIT = 0x15110f, PLANCHE = 0x8a7357, LIN = 0x9c8f78;
 type Coin = [number, number];
-interface Place { x: number; y: number; z: number; w: number; h: number; graine: number }
+interface Place extends PlaceAuMur { graine: number }
 
 /** Un contour rond et irrégulier de `n` points, de demi-axes `a` et `b`. */
 const tache = (n: number, a: number, b: number, de: () => number): Coin[] => Array.from({ length: n }, (_, i) => {
@@ -50,7 +51,8 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
     }
   }
 
-  const MODELES: Readonly<Record<ModeleDApplique, (p: Place) => void>> = {
+  const MODELES: Readonly<Record<ModeleDApplique, (p: Place & OuvrageDePierre) => void>> = {
+    ...tailleDePierre(atelier),
     cordage({ x, y, z, w, h }) {
       const chanvre = 0xa58c62;
       box(x, y + h / 2, z + 0.06, 0.07, 0.07, 0.16, 'iron', FER);
@@ -264,5 +266,5 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
       d += l + 0.12 + 0.35 * de();
     }
   }
-  return { cabane, traverse, applique: (modele: ModeleDApplique, p: Place) => MODELES[modele](p), etai };
+  return { cabane, traverse, applique: (modele: ModeleDApplique, p: Place & OuvrageDePierre) => MODELES[modele](p), etai };
 }

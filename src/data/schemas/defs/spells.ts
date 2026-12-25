@@ -27,7 +27,15 @@ import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
 import { opsRetenues } from '../../../engine/flowCore';
 import { ancreDeLaZdE } from '../../../engine/spellRange';
-import { effetsDeSortSchema, refuserLesPosesEnTrop, spellDurationSchema, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
+import {
+  degatsContreSchema,
+  effetsDeSortSchema,
+  refuserLesPosesEnTrop,
+  spellDurationSchema,
+  spellRangeSchema,
+  spellTargetSchema,
+  surincantationSchema,
+} from '../grammaire/sort';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 
@@ -127,6 +135,8 @@ const champs = {
   duration: spellDurationSchema.nullable(),
   missile: z.boolean().optional(),
   damage: z.number().optional(),
+  /** HEPG 42 l.151 */
+  degatsContre: degatsContreSchema.optional(),
   /** LDB 51 l.17 */
   damagePerSL: perSLSchema.optional(),
   bypass: armourBypassSchema.optional(),
@@ -196,6 +206,7 @@ const doc = document(
     duration: { label: 'Durée' },
     missile: { label: 'Est un projectile magique' },
     damage: { label: 'Dégâts (projectile magique)', hint: 'Bonus additif de Dégâts du projectile magique' },
+    degatsContre: { label: 'Dégâts contre certaines cibles', hint: 'La première rangée que la cible remplit remplace les Dégâts du projectile magique' },
     damagePerSL: { label: 'Dégâts par DR (projectile magique)', hint: 'Dégâts que l’option du Sort ajoute au projectile magique, payés sur le surplus' },
     bypass: { label: 'PA ignorés', hint: 'Les Points d’Armure de la cible que le projectile magique ignore : un nombre, ou une matière' },
     ignoreBE: { label: 'Ignore le Bonus d’Endurance', hint: 'Le projectile magique ignore le Bonus d’Endurance de la cible' },
@@ -254,18 +265,21 @@ const doc = document(
         if (s.commun && (s.family !== 'arcane' || s.domainId !== undefined || s.ritual !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['commun'], message: 'un Sort d’Arcane commun est de la famille « arcane », sans Domaine ni rubriques de Rituel.' });
         }
-        const { missile, damagePerSL } = v as { missile?: boolean; damagePerSL?: z.output<typeof perSLSchema> };
+        const { missile, damagePerSL, degatsContre } = v as { missile?: boolean; degatsContre?: unknown; damagePerSL?: z.output<typeof perSLSchema> };
         if (damagePerSL && (!missile || damagePerSL.de !== 'option')) {
           ctx.addIssue({ code: 'custom', path: ['damagePerSL'], message: 'des Dégâts par DR sont ceux de l’option (« de: option ») d’un Projectile magique (« missile »).' });
         }
+        if (degatsContre && !missile) ctx.addIssue({ code: 'custom', path: ['degatsContre'], message: 'des Dégâts contre certaines cibles sont ceux d’un Projectile magique (« missile »).' });
         const { range, target, breathAttack } = v as Parameters<typeof ancreDeLaZdE>[0] & { breathAttack?: true };
+        // HEPG 42 l.199 : la zone au lanceur se pose à un point
+        const pose = (forme: Parameters<typeof ancreDeLaZdE>[0]) => { const a = ancreDeLaZdE(forme); return a === 'caster' ? 'point' : a; };
         for (const { sort, chemin } of options) {
           if (!sort) continue;
-          if (ancreDeLaZdE({ range: sort.range ?? range, target: sort.target ?? target }) !== ancreDeLaZdE({ range, target })) {
-            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.target ? 'target' : 'range'], message: 'une option garde l’ancrage de la Cible du sort : sans zone, zone au lanceur, zone à la cible ou zone à un point.' });
+          if (pose({ range: sort.range ?? range, target: sort.target ?? target }) !== pose({ range, target })) {
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.target ? 'target' : 'range'], message: 'une option garde l’ancrage de la Cible du sort : sans zone, zone à la cible, ou zone au lanceur ou à un point.' });
           }
-          if (sort.damage !== undefined && (!missile || breathAttack)) {
-            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', 'damage'], message: 'les Dégâts d’une option sont ceux d’un Projectile magique (« missile »), hors Souffle.' });
+          if ((sort.damage !== undefined || sort.degatsContre) && (!missile || breathAttack)) {
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.damage === undefined ? 'degatsContre' : 'damage'], message: 'les Dégâts d’une option sont ceux d’un Projectile magique (« missile »), hors Souffle.' });
           }
           if (sort.duration && [e, ...(e.variants ?? [])].some((forme) => forme.duration !== undefined && ajoutDeDuree(forme.duration) !== ajoutDeDuree(sort.duration))) {
             ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', 'duration'], message: 'la Durée d’une option garde le « + » de la Durée du sort (« plus ») : l’écrire aux deux, ou à aucune.' });
@@ -291,7 +305,7 @@ const doc = document(
           // #6043
           if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry').next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
           // LRCC 23 l.245 ; un Rituel sans durée pose ses effets à demeure (LSS 55 l.49)
-          if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches').next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.');
+          if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches' && [n.sansEcheance, n.durationRounds, n.durationHours, n.commeLEffet].every((d) => d === undefined)).next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.');
           // #1695 ; #6723
           for (const message of portesSansDuree(forme.effects)) refuser(message);
         }

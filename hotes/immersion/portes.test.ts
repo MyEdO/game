@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Group, MeshStandardMaterial, PerspectiveCamera } from 'three';
+import { MeshStandardMaterial, PerspectiveCamera } from 'three';
 import { expect, it } from 'vitest';
 import { EYE_H } from '../../src/noyau/index';
 import { poserLesPortes } from './portes';
@@ -10,7 +10,7 @@ const rectangle = (x0: number, z0: number, x1: number, z1: number) => [{ x: x0, 
 async function aideDepuis(x: number, z: number, contours = [rectangle(-3, -4, 3, 0), rectangle(-3, 0, 3, 4)]) {
   const racine = document.createElement('div'), camera = new PerspectiveCamera();
   const porte = { id: 'mitoyenne', emprise: 'nord', cote: -1, x: 0, z: 0, nx: 0, nz: -1, largeur: 1, hauteur: 2, baseM: 0, epaisseurM: 0.5 };
-  const portes = await poserLesPortes(racine, new Group(), camera, [porte], { origine: { x: 0, z: 0 }, contours }, async () => new MeshStandardMaterial(),
+  const portes = await poserLesPortes(racine, camera, [porte], { origine: { x: 0, z: 0 }, contours }, async () => new MeshStandardMaterial(),
     { flags: {} }, { auContact: () => new Set([porte.id]), passant: () => false });
   camera.position.set(x, EYE_H, z);
   camera.rotation.set(0, Math.atan2(x, z - porte.z), 0, 'YXZ');

@@ -13,7 +13,7 @@ import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { COUTS_DE_L_INTERLUDE, refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet, type Composee, ouvrageDe, approcherLesOuvrages } from './interlude.testkit';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const [PARCHEMIN, BAGUETTE, BATON] = ['parchemin-de-test', 'baguette-de-test', 'baton-de-test'];
@@ -104,12 +104,12 @@ describe('un parchemin', () => {
   it('se crée en 20 DR au Savoir et au Métier, et naît avec son Sort', () => {
     const banc = interludeDe(createur('A'));
     expect(engager(banc, { ouvrage: PARCHEMIN, spellId: CONNU })).toBe(15);
-    expect(heros(banc, 'A').craft).toMatchObject({ trappingId: PARCHEMIN, spec: CONNU, drTarget: 20, difficulty: 'accessible' });
-    heros(banc, 'A').craft!.drDone = 19;
+    expect(ouvrageDe(heros(banc, 'A'))).toMatchObject({ objet: { id: PARCHEMIN, spec: CONNU, difficulty: 'accessible' }, cible: 20 });
+    approcherLesOuvrages(banc);
     pratiquer(banc.getState, 'A', ARTISANAT);
     const suite = [11, 11, 71, 91];
     expect(draineCascade(banc.getState, 50, () => suite.shift())).toEqual(['seanceDArtefact', 'seanceDArtefact', 'produitFini', 'produitFini']);
-    expect(heros(banc, 'A').craft).toBeUndefined();
+    expect(ouvrageDe(heros(banc, 'A'))).toBeUndefined();
     expect(heros(banc, 'A').items!.filter((i) => i.trappingId === PARCHEMIN).map((i) => i.spec)).toEqual([CONNU]);
   });
 });
@@ -143,6 +143,6 @@ describe('un anneau', () => {
     expect(conclure(banc)).toEqual({ motif: 'choixAFaire', choix: 'groupe' });
     const [groupe] = reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'groupe', 'A').valeurs!.map((v) => v.valeur as string);
     expect(engager(banc, { ouvrage: CONTRE_UN_GROUPE, groupId: groupe })).toBe((3 * 7) / 4);
-    expect(heros(banc, 'A').craft).toMatchObject({ trappingId: CONTRE_UN_GROUPE, spec: groupe });
+    expect(ouvrageDe(heros(banc, 'A'))).toMatchObject({ objet: { id: CONTRE_UN_GROUPE, spec: groupe } });
   });
 });

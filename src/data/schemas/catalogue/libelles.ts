@@ -17,6 +17,7 @@ import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCat
 import type { CountSpec, Sexe, SourceRef, SpecsSource } from '../grammaire/valeurs';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { findArcanePhenomenonById } from './arcanePhenomena';
 import { rangeesNommees } from './effectTables';
 import { rangeesDeCritiqueDeCoque } from './shipCriticals';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
@@ -193,6 +194,7 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
     case 'breathTypes': return entreeDe('breathTypes', id, cat);
     case 'damageTypes': return entreeDe('damageTypes', id, cat);
     case 'qualityTypes': return entreeDe('qualityTypes', id, cat);
+    case 'arcanePhenomena': return findArcanePhenomenonById(id, cat);
     case 'effectTableRows': {
       const rangee = rangeesNommees(cat).find((r) => r.rangee.id === id)?.rangee;
       return rangee && typeof rangee.label === 'string' ? { id, label: rangee.label } : undefined;

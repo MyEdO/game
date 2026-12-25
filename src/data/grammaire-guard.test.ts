@@ -346,6 +346,7 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.castPenalty|skill',
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.competenceALaPlace|skill',
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.empriseDeLOccupant|skill',
+      'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.graceDuCulte|skill',
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.sentinelle|skill',
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.skillDRBonus|skill',
       'src/data/schemas/grammaire/mecanique.ts:DECLARATIONS_D_OPS.skillMod|skill',
