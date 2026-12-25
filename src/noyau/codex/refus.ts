@@ -1,5 +1,6 @@
 /** Le rédacteur des refus (`RaisonDuRefus`) : le texte d'un refus est celui de la clé `refus.<motif>`, qu'une valeur du
  *  motif précise au besoin (`cleDuRefus`), ses trous remplis par les champs du motif (`trousDuRefus`). #6853 */
+import { DATASET_DU_TENU } from '../../engine/acquisitionTalents';
 import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus } from '../../engine/journal';
 import { formatImperial, formatJourImperial, MINUTES_PER_DAY } from '../../engine/clock';
 import { estActeDuCorps } from '../../engine/healing';
@@ -236,10 +237,11 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'challengerAbsent': case 'adversaireAbsent': case 'equipeSansCoequipier': case 'coequipierHorsEquipe':
       return { jeu: refLabel('tavernGames', r.jeu, undefined, cat) };
     case 'coequipierSansProfil': return { jeu: refLabel('tavernGames', r.jeu, undefined, cat), profil: refLabel('creatures', r.profil, undefined, cat) };
+    case 'carrierePrealable': return { carrieres: ouListe(r.carrieres.map((id) => refLabel('careers', { id }, undefined, cat))) };
     case 'parcoursSansTalent': return { talent: refLabel('talents', r.talent, undefined, cat) };
     case 'protectionInterdite': return { qui: r.qui, carriere: refLabel('careers', r.carriere, undefined, cat) };
     case 'carriereAProlonger': return { carriere: refLabel('careers', r.carriere, undefined, cat), niveau: r.niveau };
-    case 'incompatible': return { avec: refLabel({ talent: 'talents', trait: 'traits', skill: 'skills' }[r.avec.type], r.avec, undefined, cat) };
+    case 'incompatible': return { avec: refLabel(DATASET_DU_TENU[r.avec.type], r.avec, undefined, cat) };
     case 'conditionsManquantes': return { texte: r.texte, manque: r.manque.map((c) => humanizeCondition(c, [], true, cat)).join(t('refus.conditionsManquantes.puis')) };
     case 'plafondDeFocalisation': return { domaine: refLabel('domains', r.domaine, undefined, cat), n: r.augmentations };
     case 'prevDomain': return { domain: refLabel('domains', r.domain, undefined, cat), augmentations: r.augmentations ? t('refus.prevDomain.augmentations', { advances: r.advances, augmentations: r.augmentations }) : '', known: r.known, sorts: r.sorts };

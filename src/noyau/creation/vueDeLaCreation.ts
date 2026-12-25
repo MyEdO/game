@@ -76,6 +76,9 @@ import {
   withSpeciesSkillSpec,
   withSpeciesSkillTier,
   withSpeciesTalentChoice,
+  withTalentAbandonne,
+  echangesOfferts,
+  refusDeLEchange,
   utilisationsOctroyees,
   withEntrepriseDeDepart,
   withStar,
@@ -235,6 +238,7 @@ const GESTES_DU_BROUILLON = {
     return libres.length === 1 ? avecLaSpecialisation(d, cible, libres[0], cat) : d;
   },
   utilisation: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, spec: string) => withRandomTalentSpec(d, adresse, spec),
+  echangerUnTalent: (d: CreatorDraft, cat: Catalogue, competence: string, adresse: AdresseDeCreation | null) => withTalentAbandonne(d, competence, adresse, cat),
   utilisationOctroyee: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, spec: string) => withGrantedTalentSpec(d, adresse, spec),
   talentDeCarriere: (d: CreatorDraft, _cat: Catalogue, talent: RefDesignee) => withCareerTalent(d, talent),
   sortMineur: (d: CreatorDraft, cat: Catalogue, id: string) => withPettySpellToggled(d, id, cat),
@@ -351,6 +355,7 @@ type SujetDuChoix =
   | { genre: 'specialite'; competence: Nomme }
   | { genre: 'talent'; nom: PlayerText }
   | { genre: 'utilisation'; talent: Nomme }
+  | { genre: 'echange'; competence: Nomme; points: number }
   | { genre: 'sorts'; quota: number }
   | { genre: 'dotationsDuNiveauSuivant'; quota: number }
   | { genre: 'branche' }
@@ -424,7 +429,7 @@ type DonneeDeValeur =
   | { genre: 'signe'; id: string; nom: PlayerText; renvoi: CibleDuCompendium | null; constellation: PlayerText | null; classique: PlayerText | null; dates: PlayerText | null; apparence: PlayerText | null; attributs: { cle: CharKey; mod: number }[] }
   | { genre: 'option'; id: string; nom: PlayerText; jet: { n: number; seuil: number } | null; rangees: { nom: PlayerText; age: { min: number | null; max: number | null } | null; choisie: boolean }[]; mutation: PlayerText | null; renvoi: CibleDuCompendium | null }
   | { genre: 'astre'; astre: PlayerText; signe: PlayerText }
-  | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | null; talent: TalentEnVue; jet: { de: DiceSpec; n: number } | null }
+  | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | 'abandonne' | null; talent: TalentEnVue; jet: { de: DiceSpec; n: number } | null }
   | { genre: 'langue'; id: string; spec?: string; nom: PlayerText; points: number }
   | { genre: 'nom'; nom: string }
   | { genre: 'dotations'; source: PlayerText; objets: (Renvoyable & Pick<PossessionDeLaFiche, 'icone'>)[] }
@@ -1002,9 +1007,10 @@ function talentEnVue(ref: RefDesignee, note: PlayerText | null, cat: Catalogue):
 }
 
 /** 4c) Les Talents (LDB 05 l.484, l.535 ; LDB 10 l.714) : ceux de race (acquis, « A ou B », tirés, leur
- *  relance et leur utilisation), le Talent de carrière, les sorts de Magie mineure qu'un Talent inclut. */
+ *  relance et leur utilisation), la Compétence qui se prend à la place d'un tiré (VDM 03 l.600), le Talent de carrière, les sorts de Magie mineure qu'un Talent inclut. */
 function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const aTirer = tiragesDeTalentAFaire(d, cat);
+  const tires = speciesTalentRandomDrawn(d, cat);
   const relanceOfferte = procedureDe(d).talentEnDoublon === 'relanceOfferte';
   const probe = probeHero(d, false, undefined, cat);
   const quota = pettySpellQuota(d, cat);
@@ -1022,14 +1028,21 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
     ...(aTirer.length
       ? [gesteDe('tirage', geste('tirerLesTalents'), { genre: 'talents', n: aTirer.length, des: [...new Set(aTirer.map((a) => a.table.id))].map((id): DiceSpec => tableDeTalents({ id }, cat).die) })]
       : []),
-    ...speciesTalentRandomDrawn(d, cat).flatMap((x) => {
+    ...tires.flatMap((x) => {
       const talent = { id: x.ref.id, nom: refLabel('talents', { id: x.ref.id }, undefined, cat) };
       return [
-        valeur(`tire/${x.adresse}`, { genre: 'talent', id: x.ref.id, ...specDe(x.ref.spec), nom: refLabel('talents', x.ref, undefined, cat), etat: !x.doublon ? null : x.auMaxi ? 'auMaxi' : 'dejaPossede', talent: talentEnVue(x.ref, espece, cat), jet: { de: x.de, n: x.jet } }, descDuTalent(x.ref.id, cat)),
+        valeur(`tire/${x.adresse}`, { genre: 'talent', id: x.ref.id, ...specDe(x.ref.spec), nom: refLabel('talents', x.ref, undefined, cat), etat: x.abandonne ? 'abandonne' : !x.doublon ? null : x.auMaxi ? 'auMaxi' : 'dejaPossede', talent: talentEnVue(x.ref, espece, cat), jet: { de: x.de, n: x.jet } }, descDuTalent(x.ref.id, cat)),
         ...(x.doublon && relanceOfferte ? [gesteDe(`relance/${x.adresse}`, geste('relancerLeTalent', x.adresse), { genre: 'relanceDeTalent', talent })] : []),
-        ...(x.utilisations.length ? [choixDUtilisation(x.adresse, x.ref.id, x.utilisations, x.ref.spec, 'utilisation', cat)] : []),
+        ...(x.utilisations.length && !x.abandonne ? [choixDUtilisation(x.adresse, x.ref.id, x.utilisations, x.ref.spec, 'utilisation', cat)] : []),
       ];
     }),
+    ...(tires.length ? echangesOfferts(d, cat).map(({ id, points }) => {
+      const tenu = tires.find((x) => x.abandonne && x.adresse === d.talentsAbandonnes?.[id]?.adresse);
+      return choix(`echange/${id}`, { genre: 'echange', competence: { id, nom: refLabel('skills', { id }, undefined, cat) }, points }, [
+        nomme(t('crea.vue.aucunEchange'), geste('echangerUnTalent', id, null), !tenu),
+        ...tires.map((x) => nomme(refLabel('talents', x.ref, undefined, cat), geste('echangerUnTalent', id, x.adresse), x === tenu, refusDeLEchange(d, id, x.adresse, cat), renvoyable('talents', x.ref.id, x.ref.id, cat).renvoi)),
+      ]);
+    }) : []),
     choix('talentDeCarriere', null, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r): OptionDeCreation => {
       const nom = refLabel('talents', r, undefined, cat);
       return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentVise(probe, r, cat) };

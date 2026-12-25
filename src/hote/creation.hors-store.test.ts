@@ -13,6 +13,7 @@ import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { PROJECTION_SANS_BORNE, projeter } from './projection';
 import {
   acquisDuBrouillon,
+  apresLeGeste,
   etatInitialDuJeu,
   pagesAtteignables,
   pagesDeCreation,
@@ -284,6 +285,16 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(puceDe('maxi')).toMatchObject({ libelle: t('crea.vue.maxi'), valeur: talentMaxLabel(talent?.max ?? null) });
     expect(puceDe('tests')?.valeur ?? null).toBe(talent?.test?.raw ?? null);
     expect(page.elements.find((e): e is Ligne => e.id === 'note')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
+  });
+
+  it('l’échange d’un Talent tiré dit la Compétence, ses points et « Aucun échange » ; le Talent cédé se dit abandonné (VDM 03 l.600)', () => {
+    const d = avecLesTalents(soldat());
+    const [x] = speciesTalentRandomDrawn(d);
+    const echange = de<Choix>(d, 'skills.talents', 'echange/psychometrie');
+    expect(echange.libelle).toBe('Psychométrie (+5) à la place d’un Talent tiré');
+    expect(echange.valeurs[0]).toMatchObject({ libelle: 'Aucun échange', presse: true });
+    const cede = apresLeGeste(d, (echange.valeurs[1].jeu as { creation: GesteDuBrouillon }).creation);
+    expect(de<Puce>(cede, 'skills.talents', `tire/${x.adresse}`).valeur).toBe('Abandonné');
   });
 
   it('les sorts de Magie mineure : ce qu’il reste à répartir de leur quota (LDB 10 l.714)', () => {

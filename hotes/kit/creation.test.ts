@@ -293,6 +293,18 @@ describe('la création d’un héros au gabarit du kit', () => {
       .toEqual([['utilisation/9/0', { type: 'utilisation/9/0', args: [] }], ['utilisation/9/1', { type: 'utilisation/9/1', args: [] }]]);
   });
 
+  it('l’échange d’un Talent tiré se dessine à la suite des tirés, son libellé et chaque Talent à céder à son geste, l’abandonné à son état (VDM 03 l.600)', () => {
+    const tire = (i: number, nom: string, etat: string | null = null): Puce => ({ ...puce(`tire/${i}`, nom, etat), page: entite(`tire/${i}`, nom, [puce('de', 'd100', '15')]) });
+    const echange = { ...choix('echange/don', [bouton('echange/don/0', 'Aucun échange'), bouton('echange/don/1', 'Chanceux', { presse: true })]), libelle: 'Don (+5) à la place d’un Talent tiré' };
+    const z = zones('skills.talents', [tire(0, 'Chanceux', 'Abandonné'), echange]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.talents', 'Talents', { presse: true })] }];
+    const rangee = place(poser(z, 'tire/0'), 'rangee-3')!;
+    expect(rangee.querySelector('.tire .precision')!.textContent).toBe('Abandonné');
+    expect(rangee.textContent).toContain('Don (+5) à la place d’un Talent tiré');
+    expect([...rangee.querySelectorAll<HTMLElement>('[data-jeu]')].map((e) => [e.dataset.id, JSON.parse(e.dataset.jeu!), e.textContent]))
+      .toEqual([['echange/don/0', { type: 'echange/don/0', args: [] }, 'Aucun échange'], ['echange/don/1', { type: 'echange/don/1', args: [] }, 'Chanceux']]);
+  });
+
   for (const [type, n] of [['choix', 2], ['liste', 12]] as const) {
     it(`l’utilisation du Talent que le signe octroie, en ${type} de ${n} usages : chacun se dessine et joue son geste (#7158)`, () => {
       const usages = Array.from({ length: n }, (_, k) => bouton(`utilisation/signe:1/${k}`, `Usage ${k}`));
