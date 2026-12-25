@@ -1,4 +1,5 @@
 /** Types partagés du moteur de règles WFRP v4. */
+import type { CibleDesignee, CibleNommee } from '../data/schemas/grammaire/cibleDesignee';
 import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import type { HitLocation } from './localisations';
@@ -828,6 +829,8 @@ export interface ActiveEffect {
   /** id STABLE de l'effet (langue-indépendant) pour les effets que le moteur reconnaît par identité
    *  (« Exposition (froid) » → 'exposition-froid') plutôt que par libellé. Le `label` reste l'affichage. */
   effectId?: string;
+  /** La cible contre qui vaut l'effet durable `effectId`. LDB 23 l.244 ; CRB 048 l.133 */
+  cible?: CibleNommee;
   /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle
    *  encore à soigner (`Trauma.uid`), ou le Test de Main ensanglantée de la main `mainGatee` (`handGates`). AA 08 l.236 */
   tantQue?: { sequelles: readonly string[] } | { mainGatee: Main };
@@ -917,9 +920,9 @@ export interface ActiveEffect {
   /** Jeton d'INVERSION de Test CONSOMMABLE « pour votre prochaine aventure » (op `grantReverseToken` —
    *  LDB 23 l.209 « Entraînement au Combat »/l.218 « Observer une cible ») : une UTILISATION, retirée à
    *  la consommation (`consumeReverseToken`) — sinon expire à l'interlude suivant comme `statusMod`
-   *  (MÊME canal `duration:{scale:'adventure'}`, `purgeAdventureEffects`). `skill` absent = tout Test
-   *  (scope « concernant votre cible », l.218 — le lot données/UI arbitre le filtrage par cible). `contexte`
-   *  présent : le jeton ne vaut que sur un Test de ce contexte (ADE II 09 l.33). */
+   *  (MÊME canal `duration:{scale:'adventure'}`, `purgeAdventureEffects`). `skill` absent = tout Test. `contexte`
+   *  présent : le jeton ne vaut que sur un Test de ce contexte (ADE II 09 l.33) ; `cible` présente, que sur un Test qui la
+   *  concerne (LDB 23 l.218). */
   reverseToken?: JetonDInversion;
   /** Ce PA (apAll/apAt) ne peut pas servir à la Déviation Critique (op ap avec noDeviation — LDB 63 l.30 + EDO App.2 l.196). Le PA de sort (couche magique) n'entre de toute façon pas dans le PA déviatable. */
   noDeviation?: boolean;
@@ -2431,8 +2434,9 @@ export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesE
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
  *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `sort` : le sort dont c'est
- *  le Test de lancement. `allies` : ceux dont un jeton `cessible` sert aussi ce Test (Lustria 88 l.60). */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; psych?: string; suiteDeRencontre?: true; horsAventure?: true; activite?: string; sort?: string; domaine?: string; allies?: () => readonly Combatant[];
+ *  le Test de lancement. `allies` : ceux dont un jeton `cessible` sert aussi ce Test (Lustria 88 l.60). `concerne` : ce
+ *  Test concerne-t-il cette cible désignée (LDB 23 l.218 ; CRB 048 l.212). */
+export interface ReverseQuery extends SujetDuJet { concerne?: (cible: CibleDesignee) => boolean; contexte?: ContexteDeTest; psych?: string; suiteDeRencontre?: true; horsAventure?: true; activite?: string; sort?: string; domaine?: string; allies?: () => readonly Combatant[];
   /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé. CRB 115 l.58 */
   elanEngage?: number }
 
@@ -2463,6 +2467,8 @@ export interface JetonDInversion extends SujetDuJet {
   de?: number;
   entame?: true;
   cessible?: true;
+  /** Il ne vaut qu'aux Tests qui concernent cette cible (`ReverseQuery.concerne`). LDB 23 l.218 ; CRB 048 l.212 */
+  cible?: CibleNommee;
 }
 
 /** FORME DÉCLARÉE d'un texte d'ENJEU (#1117) : `verbatim` = contigu au Source, bloc par bloc ;

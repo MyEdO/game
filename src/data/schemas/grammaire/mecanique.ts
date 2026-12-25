@@ -37,6 +37,7 @@ import { geoleSchema, graviteSchema, issueDuDelitSchema } from './justice';
 import { departDuContactSchema, relationDuContactSchema, serviceDuContactSchema } from './contacts';
 import { relationSchema, tenantDeFactionSchema } from './faction';
 import { facteurDeLaJaugeSchema, refuserLeFacteurInconnu } from './jauge';
+import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from './cibleDesignee';
 import { idDeRegionSchema, refDeLieuSchema } from './lieu';
 import { ptSchema } from '../defs-scenes/communs';
 import { declarerEnfants, defDe } from './descente';
@@ -2652,10 +2653,20 @@ const DECLARATIONS_D_OPS = {
    *  rangée tirée sur la table des experts, à la place du précédent (`Combatant.expertConnu`), beau parleur sous `trompeur`. LDB 23 l.118-126 ;
    *  CRB 048 l.88-90 ; LSS 41 l.85 */
   expertTrouve: nommerChamps(z.strictObject({ op: z.literal('expertTrouve'), personne: executantSchema.optional(), trompeur: z.literal(true).optional() }), { op: { label: "opération" }, personne: { label: 'personne', hint: 'Vide : tirée sur la table des experts, à la taille du lieu' }, trompeur: { label: 'beau parleur', hint: 'Rien ne le dit au joueur' } }),
-  /** Lève du porteur l'effet durable `effet`, ou tout effet et tout État que l'objet `origine` lui a posés, hors les États
+  /** Op du MONDE jouée pour chaque héros visé (`noyau/cibleDesignee.ts`) : il apprend de la cible ce que nomme `revele`, ou un
+   *  mensonge du même genre sous `faux`, que rien ne dit au joueur. LDB 23 l.218 ; CRB 048 l.212 */
+  renseignerSurLaCible: declarerPayload({
+    op: z.literal('renseignerSurLaCible'),
+    revele: enumNomme({ identite: 'qui elle est', force: 'sa force', faiblesse: 'sa faiblesse' }),
+    faux: z.literal(true).optional(), ...champsDeCible,
+  }, { op: { label: "opération" }, revele: { label: 'ce qu’elle révèle', hint: 'D’une personne : son métier ou sa nature, sa meilleure Caractéristique, la plus basse. D’un lieu : ses établissements, les factions présentes, qui le tient' }, faux: { label: 'mensonge', hint: 'Rien ne le dit au joueur' }, ...META_DE_CIBLE }),
+  /** Op du MONDE (`noyau/pretDeTalent.ts`) : le héros visé prête un rang du Talent `talent` pour la prochaine aventure à un
+   *  Personnage par DR, que multiplie son auditoire (`combat.auditoire`). AA 12 l.41 ; LDB 10 l.421 */
+  preterUnTalent: declarerPayload({ op: z.literal('preterUnTalent'), talent: ref('talent') }, { op: { label: "opération" }, talent: { label: 'Talent prêté' } }),
+  /** Lève du porteur l'effet durable `effet`, celui de sa `cible` quand elle en nomme une, ou tout effet et tout État que l'objet `origine` lui a posés, hors les États
    *  `sauf`, ou tout effet que le Sort `sort` lui a posé. CRB 047 l.89 ; ZI 13 l.519 ; CRB 042 l.95 ; RM 48 l.261, l.273 */
   leverLEffetDurable: z.union([
-    nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, effet: effetDurableSchema }), { op: { label: "opération" }, effet: { label: "effet durable" } }),
+    nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, effet: effetDurableSchema, ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { op: { label: "opération" }, effet: { label: "effet durable" }, ...META_DE_CIBLE }),
     nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, origine: ref(ouReserve(idDe('trapping', undefined, { nue: true }), ARG_TEMPLATE)), sauf: listeSansCle(z.array(ref('etat')).min(1)).optional() }), { op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } }, sauf: { label: "États qui restent", texte: { regime: "technique" } } }),
     nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, sort: ref('spell') }), { op: { label: "opération" }, sort: { label: "Sort d’origine", texte: { regime: "technique" } } }),
   ], {
@@ -2776,6 +2787,7 @@ const DECLARATIONS_D_OPS = {
     deLaBenediction: z.literal(true).optional(),
     competenceDeGain: z.literal(true).optional(),
     cessible: z.literal(true).optional(),
+    ...champsDeCible,
     ...champsDuModExecute,
   }).refine((o) => !(o.jusquALaFinDuTourDuPorteur && o.durationRounds != null)
     && (!(o.jusquALaFinDuTourDuPorteur || o.durationRounds != null) || (!o.entreDeuxAventures && !o.pourLaProchaineAventure && (!!o.sens || o.dr !== undefined || o.de !== undefined))), {
@@ -2784,8 +2796,9 @@ const DECLARATIONS_D_OPS = {
     path: ['durationHours'], message: 'Un jeton à durée en heures ne porte pas d’autre échéance.',
   }).refine((o) => (o.dr === undefined && o.de === undefined) || !(o.sens || o.illimite || o.pourLaProchaineAventure), { path: ['dr'], message: '`dr` et `de` valent au prochain Test : ni `sens`, ni `illimite`, ni aventure.' }).refine((o) => !(o.sort && o.deLaBenediction), { path: ['deLaBenediction'], message: 'Le jeton vise un sort nommé ou la Bénédiction de l’établissement choisi, pas les deux.' })
     .refine((o) => !(o.skill && o.competenceDeGain), { path: ['competenceDeGain'], message: 'Le jeton vise une Compétence nommée ou la Compétence de gain, pas les deux.' })
-    .refine((o) => !(o.cessible && o.sens), { path: ['cessible'], message: 'Seule une inversion se cède à un allié.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, characteristic: { label: "Caractéristique du Test" }, contexte: { label: "contexte du Test" }, competences: { label: "Compétences visées", texte: { regime: "technique" } }, domaines: { label: "Domaines du sort", texte: { regime: "technique" } }, dr: { label: "DR ajoutés" }, de: { label: "points ajoutés au d100" }, illimite: { label: "jamais consommé" }, sens: { label: "Avantage ou Désavantage" }, movementOnly: { label: "Déplacement uniquement" },
-    durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, activite: { label: "Activité dont les Tests sont visés" }, entreDeuxAventures: { label: "entre deux aventures seulement" }, sort: { label: "sort dont le Test de lancement est visé" }, deLaBenediction: { label: "Bénédiction de l’établissement choisi" }, competenceDeGain: { label: "Compétence de gain du porteur" }, cessible: { label: "sert aussi le Test d’un allié" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+    .refine((o) => !(o.cessible && o.sens), { path: ['cessible'], message: 'Seule une inversion se cède à un allié.' })
+    .refine(cibleUnique, CIBLE_UNIQUE), { op: { label: "opération"  }, skill: { label: "Compétence" }, characteristic: { label: "Caractéristique du Test" }, contexte: { label: "contexte du Test" }, competences: { label: "Compétences visées", texte: { regime: "technique" } }, domaines: { label: "Domaines du sort", texte: { regime: "technique" } }, dr: { label: "DR ajoutés" }, de: { label: "points ajoutés au d100" }, illimite: { label: "jamais consommé" }, sens: { label: "Avantage ou Désavantage" }, movementOnly: { label: "Déplacement uniquement" },
+    durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, activite: { label: "Activité dont les Tests sont visés" }, entreDeuxAventures: { label: "entre deux aventures seulement" }, sort: { label: "sort dont le Test de lancement est visé" }, deLaBenediction: { label: "Bénédiction de l’établissement choisi" }, competenceDeGain: { label: "Compétence de gain du porteur" }, cessible: { label: "sert aussi le Test d’un allié" }, ...META_DE_CIBLE, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   exposeDisease: nommerChamps(z.strictObject({
     op: z.literal('exposeDisease'),
     disease: ref(ouReserve(idDe('maladie', undefined, { nue: true }), ARG_TEMPLATE)),
@@ -3322,9 +3335,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   effetDurable: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, durationMinutes: formulaSchema.optional(), durationHours: formulaSchema.optional(), finDeRencontre: z.literal(true).optional(), surPlace: z.literal(true).optional(), passive: liens.passifs().optional(), objet: ref('trapping').optional(), remetEnEtat: z.literal(true).optional(),
     /** La mutation que l'effet porte, détachée avec lui. SKC 23 l.67 */
-    mutation: ref('mutation').optional(), ...champsDuModExecute,
-  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine((o) => (o.objet ? Object.keys(o).every((k) => ['op', 'effet', 'objet', 'remetEnEtat'].includes(k)) : !o.remetEnEtat), { path: ['objet'], message: 'L’effet durable d’un objet n’a ni échéance ni passif, et seul un objet se remet en état.' }), {
-    op: { label: "opération" }, effet: { label: "effet durable" }, mutation: { label: "mutation portée", texte: { regime: "technique" } }, ...META_D_ECHEANCE, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' }, remetEnEtat: { label: 'remet l’objet en état', hint: 'Il lui rend ses Dégâts subis, sauf irréparables' }, surPlace: { label: 'sur place', hint: 'Il n’agit que tant que le porteur reste sur la case où il fut posé' }, passive: { label: "passifs" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, objet: { label: "sur l’objet", hint: "L’effet s’attache à l’exemplaire que possède la cible, et le suit" },
+    mutation: ref('mutation').optional(), ...champsDuModExecute, ...champsDeCible,
+  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine(cibleUnique, CIBLE_UNIQUE).refine((o) => (o.objet ? Object.keys(o).every((k) => ['op', 'effet', 'objet', 'remetEnEtat'].includes(k)) : !o.remetEnEtat), { path: ['objet'], message: 'L’effet durable d’un objet n’a ni échéance ni passif, et seul un objet se remet en état.' }), {
+    op: { label: "opération" }, effet: { label: "effet durable" }, ...META_DE_CIBLE, mutation: { label: "mutation portée", texte: { regime: "technique" } }, ...META_D_ECHEANCE, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' }, remetEnEtat: { label: 'remet l’objet en état', hint: 'Il lui rend ses Dégâts subis, sauf irréparables' }, surPlace: { label: 'sur place', hint: 'Il n’agit que tant que le porteur reste sur la case où il fut posé' }, passive: { label: "passifs" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, objet: { label: "sur l’objet", hint: "L’effet s’attache à l’exemplaire que possède la cible, et le suit" },
   }), 'declarationsDOpsRecursives', 'effetDurable'),
   augmentWeapon: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('augmentWeapon'),
@@ -3905,6 +3918,8 @@ const conditionDeCompetenceSchema = refOuSpec('skill', {
 /** `{ kind: 'talent' }` — un héros du groupe porte le Talent (Béni (Manann) : MDG 15 l.157). */
 const conditionDeTalentSchema = refOuSpec('talent', {
   kind: nommerNoeud(z.literal('talent'), { nom: 'type' }),
+  /** AA 12 l.43 */
+  rang: nommerNoeud(z.number().int().min(2).optional(), { nom: 'rang au moins' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
   portee: nommerNoeud(porteeDeCotisationSchema.optional(), { nom: 'Cotisation de la compagnie' }),
 });
@@ -5109,6 +5124,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   leverLEffetDurable: 'Lever un effet durable',
   suspendreLObjet: 'Suspendre les effets d’un objet',
   expertTrouve: 'Connaître un expert',
+  renseignerSurLaCible: 'Apprendre un fait de la cible désignée',
+  preterUnTalent: 'Prêter un rang de Talent à des Personnages',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
   statutDouble: 'Bonus et pénalités de Statut doublés',
   reussiteDOffice: 'Réussite d’office à des Tests',

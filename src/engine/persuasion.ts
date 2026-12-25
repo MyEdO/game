@@ -26,4 +26,4 @@ export const potDeVinNegocie = (brass: number, c: Combatant, cat: Catalogue): nu
 
 /** Combien de personnes le discours de `c`, réussi de `dr` DR, gagne au plus. LDB 09 l.91-93 ; LDB 10 l.866-884 */
 export const auditoireGagne = (c: Combatant, dr: number, cat: Catalogue): number =>
-  (bonusDe(c, 'sociabilite', undefined, cat) + Math.max(0, dr)) * multiplicateurDAuditoire(c, cat);
+  (bonusDe(c, 'sociabilite', undefined, cat) + Math.max(0, dr)) * multiplicateurDAuditoire(c, 'charme', cat);

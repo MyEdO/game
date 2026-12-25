@@ -158,7 +158,7 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
   'artilleur': { off: { reloadDR: 'blackpowder' }, on: { reloadDR: 'blackpowder', reloadAssessAdvantage: true } },
   'battement': { off: { battement: true }, on: { battement: true } },
   'cavalier-emerite': { off: { dirigeSansAction: true }, on: { fearSizeAsMount: true, dirigeSansAction: true } },
-  'coude-a-coude': { off: undefined, on: { transferWeight: 2 } },
+  'coude-a-coude': { off: { gardeLAvantagePerdu: true }, on: { transferWeight: 2 } },
   'distraire': { off: { distraire: DISTRAIRE_DU_LDB }, on: { distraire: DISTRAIRE_DU_LDB } },
   'frappe-blessante': { off: { critExtraWounds: true }, on: { critExtraWounds: false, deuxJets: ['critique'] } },
   'fuite': { off: { fleeBonus: true }, on: { fleeBonus: true, poursuite: { role: 'fleeing', mouvement: 1, mouvementPar: { id: 'athletisme' } } } },

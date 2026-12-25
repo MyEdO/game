@@ -5,6 +5,9 @@
  * ouvre vivent dans la table totale `OUVERTS_DU_CHOIX`, que lisent le refus du verbe (`refusDuChoix`) et les hôtes du
  * noyau (`reglagesDesChoix`) ; son corps vit dans la table totale `CorpsDesChoix`, assemblée par `fabriquesDuNoyau.ts`.
  */
+import type { CibleNommee } from '../data/schemas/grammaire/cibleDesignee';
+import { cleDeLaCible } from '../engine/cibleDesignee';
+import { ciblesDesignables } from './cibleDesignee';
 import { gagesDeLaPersonne, type PersonneAEngager } from './creation/engagement';
 import { walkFlow } from '../engine/flowCore';
 import { coutDesMateriaux } from './opsDIntermede';
@@ -415,6 +418,11 @@ const CONTACT = aCout<string>({
   libelle: (id, cat) => garanti(entreeDe('contacts', id, cat), id, 'Contact à établir').label,
   cout: (id, cat) => ({ prix: fromBrass(coutDuContact(id, cat)) }),
 });
+/** Les cibles que l'Activité peut désigner (`ciblesDesignables`). LDB 23 l.216, l.240 */
+const CIBLE: CibleDeLaComposition<CibleNommee> = {
+  lue: (d) => d.designe !== undefined, liste: (h, def, s, _c, cat) => ciblesDesignables({ ...s, catalogue: cat }, h.id, def.designe ?? []),
+  valeur: (x) => cleDeLaCible(x.designee), libelle: (x) => x.nom,
+};
 /** Les héros de l'interlude dont l'Activité change le Statut, et le sens du changement (`viseUnStatut`). DSLF 040 l.37 */
 const VISE: CibleDeLaComposition<IdDeHeros> = {
   lue: (d) => viseUnStatut(d), liste: (_h, _activite, s) => herosDeLInterlude(s).filter((h) => !h.dead && s.interlude?.perHero[h.id]).map((h) => h.id), valeur: (id) => id,
@@ -853,6 +861,8 @@ export const OUVERTS_DU_CHOIX = {
     batiment: reglage('interlude', 'batiment', valeursDeLaCible('batiment', BATIMENT), (s, pid, cat) => composee(s, pid, BATIMENT.lue, cat)?.c.batiment ?? null),
     // DSLF 050 l.7-9
     contact: reglage('interlude', 'contact', valeursDeLaCible('contact', CONTACT), (s, pid, cat) => composee(s, pid, CONTACT.lue, cat)?.c.contact ?? null),
+    // LDB 23 l.216, l.240
+    cible: reglage('interlude', 'cible', valeursDeLaCible('cible', CIBLE), (s, pid, cat) => composee(s, pid, CIBLE.lue, cat)?.c.cibles.cible ?? null),
     // DSLF 040 l.37
     vise: reglage('interlude', 'vise', valeursDeLaCible('vise', VISE), (s, pid, cat) => composee(s, pid, VISE.lue, cat)?.c.vise ?? null),
     sens: reglage('interlude', 'sens', valeursDeLaCible('sens', SENS), (s, pid, cat) => composee(s, pid, SENS.lue, cat)?.c.sens ?? null),

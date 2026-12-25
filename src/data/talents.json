@@ -3004,6 +3004,9 @@
       "book": "livre-de-base",
       "page": 135
     },
+    "combat": {
+      "gardeLAvantagePerdu": true
+    },
     "variants": [
       {
         "when": {
@@ -5356,6 +5359,23 @@
       "book": "livre-de-base",
       "page": 137
     },
+    "combat": {
+      "auditoire": {
+        "par": {
+          "id": "commandement"
+        },
+        "fois": [
+          5,
+          10,
+          20,
+          50,
+          100,
+          200,
+          500,
+          1000
+        ]
+      }
+    },
     "variants": [
       {
         "when": {
@@ -5393,7 +5413,8 @@
               "donne": "avantage"
             }
           ]
-        }
+        },
+        "combat": {}
       }
     ]
   },
@@ -10258,16 +10279,21 @@
       "page": 142
     },
     "combat": {
-      "auditoire": [
-        5,
-        10,
-        20,
-        50,
-        100,
-        200,
-        500,
-        1000
-      ]
+      "auditoire": {
+        "par": {
+          "id": "charme"
+        },
+        "fois": [
+          5,
+          10,
+          20,
+          50,
+          100,
+          200,
+          500,
+          1000
+        ]
+      }
     },
     "variants": [
       {
