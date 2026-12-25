@@ -60,7 +60,7 @@ import {
   valeurSansTirage,
   caracDuCombattant,
 } from '../../engine/formule';
-import { etatDeLaJauge, jaugesTenues } from '../../engine/jauges';
+import { etatDeLaJauge, jaugesTenues, sureteDe } from '../../engine/jauges';
 import {
   totalDuDe,
   type DiceSpec,
@@ -514,8 +514,9 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
     // RÉSERVE du véhicule — les points qui la rapprochent de son maximum sûr. EW 18 l.7-23
     case 'jauge': {
       const reserve = op.facteur === undefined ? jaugesTenues(subject, cat).find((j) => j.id === op.jauge.id && j.surete) : undefined;
-      if (!reserve?.surete || op.facteur !== undefined || (typeof op.delta === 'object' && 'sign' in op.delta)) return null;
-      const { max } = reserve.surete;
+      const surete = reserve && sureteDe(subject, reserve, cat);
+      if (!surete || op.facteur !== undefined || (typeof op.delta === 'object' && 'sign' in op.delta)) return null;
+      const { max } = surete;
       const { score } = etatDeLaJauge(subject.jauges, reserve);
       const apres = score + valeurAuVehicule(op.delta, caster, subject, drs, cat);
       return Math.max(0, Math.abs(max - score) - Math.abs(max - apres));

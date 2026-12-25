@@ -1842,6 +1842,26 @@
           "sum": "770b475d606c8eb6"
         }
       ]
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onHorsSurete",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "shipCritical",
+                "location": "aleatoire",
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
   }
 ]

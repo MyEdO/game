@@ -43,6 +43,8 @@ const recoverSchema = nommerChamps(z.strictObject({
   ...cibleEtendueSchema.partial().shape,
   /** Rounds consacrés avant chaque Test. Absent : le Test se joue aussitôt. MDG 13 l.676 */
   rounds: z.number().int().min(1).optional(),
+  /** EW 17 l.20 */
+  station: ref('station').optional(),
   /** MDG 12 l.329-348 ; MSRC 12 l.262-264 */
   ensuite: executeesDe().optional(),
 }), {
@@ -55,6 +57,7 @@ const recoverSchema = nommerChamps(z.strictObject({
   aLaReussite: { label: 'pions retirés à la réussite', hint: 'Absent : un pion' },
   ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   rounds: { label: 'Rounds consacrés avant le Test', hint: 'Absent : aucun' },
+  station: { label: 'station', hint: 'L’État d’un véhicule ne se retire que par qui y tient cette station ; absente : par tout son équipage' },
   ensuite: { label: 'ensuite', hint: 'Effets joués sur le porteur quand un Test réussi retire l’État entier, avec les DR de ce Test' },
 });
 

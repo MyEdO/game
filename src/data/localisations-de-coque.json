@@ -120,5 +120,16 @@
       "page": 30,
       "note": "EDOC 07 l.345-347"
     }
+  },
+  {
+    "id": "rouages",
+    "type": "localisations-de-coque",
+    "label": "rouages",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.120-124"
+    },
+    "nonVisable": true
   }
 ]

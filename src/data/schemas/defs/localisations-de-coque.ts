@@ -14,10 +14,13 @@ const doc = document(
     frappeEquipage: z.literal(true).optional(),
     /** MDG 12 l.313 ; MSRC 12 l.255 */
     ebranleLeMoteur: z.literal(true).optional(),
+    /** EW 19 l.120 */
+    nonVisable: z.literal(true).optional(),
   },
   {
     frappeEquipage: { label: 'Frappe l’équipage', hint: 'Le coup touche un marin exposé au lieu de la coque' },
     ebranleLeMoteur: { label: 'Ébranle le moteur', hint: 'Un Critique à cette localisation en tire un au moteur de chaque propulsion du navire' },
+    nonVisable: { label: 'Non visable', hint: 'Aucune attaque ne la choisit : un Critique y porte sans visée' },
   },
   {
     codex: { keys: ['localisationsDeCoque'] },

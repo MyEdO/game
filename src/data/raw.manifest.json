@@ -392,7 +392,7 @@
     "type": "raw.manifest",
     "label": "Points de Vapeur",
     "ticket": "#7491",
-    "bloque": "Reste ce qui change la Pression maximale (EW 18 l.11), avec les incidents et les modifications qui la changent."
+    "bloque": "Reste ce que les modifications changent à la Pression maximale (EW 18 l.11) ; la réserve, sa plage sûre, l’incident qu’elle ouvre et le maximum qu’une Surchauffe réduit sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#marche-d-un-tank-en-combat",
@@ -413,7 +413,7 @@
     "type": "raw.manifest",
     "label": "Incidents d’un tank",
     "ticket": "#7491",
-    "bloque": "Reste la table (EW 17 l.9-40) : la réserve hors de sa plage sûre appelle l’incident que déclare sa jauge, et les Points de Vapeur n’en déclarent aucun."
+    "bloque": "Restent la marche forcée d’un tank emballé et l’incident qu’elle tire à 0 point (EW 17 l.20), le mille à l’heure que Fuite et Surchauffe retirent en route (l.24, l.28), et la réparation de chaque incident hors combat ; la table, ses six effets, leurs victimes et leurs relances sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#armes-d-un-tank",
@@ -427,14 +427,14 @@
     "type": "raw.manifest",
     "label": "Combattre un tank",
     "ticket": "#7491",
-    "bloque": "Reste tout le topic : le profil du tank, la défense à la Conduite et l’attaque ciblée d’un composant."
+    "bloque": "Restent le profil du tank et sa Terreur (EW 19 l.114-120), la défense à la Conduite (l.116) et l’attaque ciblée d’un composant (l.126-131) ; l’incident ouvert par un coup (l.124) et l’épave à 0 Blessure (l.122) sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#reparer-un-tank",
     "type": "raw.manifest",
     "label": "Réparer un tank",
     "ticket": "#7491",
-    "bloque": "Reste tout le topic : aucune réparation d’un tank ni de ses incidents."
+    "bloque": "Reste tout le topic, hors l’Action qui reprend un tank emballé (EW 17 l.20) : aucune réparation d’un tank, de ses incidents ni de son épave."
   },
   {
     "id": "4e/tank-a-vapeur#modifications-d-un-tank",

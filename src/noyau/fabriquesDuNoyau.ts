@@ -1270,6 +1270,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'supplementaires'
   | 'suppression'
   | 'sur'
+  | 'surete'
   | 'surincantation'
   | 'surplus'
   | 'survie'

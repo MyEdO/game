@@ -30,7 +30,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { NavalTraitRef, VehicleData } from './types';
+import type { Combatant, NavalTraitRef, VehicleData } from './types';
 import type { ShipRig } from './combat';
 import { navalTraitsDe } from './navalTraits';
 import { premiereVoie, type CoqueEnVoie } from './coque';
@@ -73,6 +73,12 @@ export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuP
     ? enVoie.tirage.selon !== 'propulsion' || (!!vehicule && rigDuNavire(vehicule, cat) !== null)
     : !!vehicule?.voies.some((v) => v.voie.id === coque.voie);
   return (lisible ? enVoie : undefined) ?? deLaVoie(premiereVoie(coque.creatureId, cat));
+}
+
+/** L'État que la table de `coque` pose à 0 Blessure (`etatAZero`), quand elle le porte. EW 19 l.122. PUR. */
+export function etatAZeroTenu(coque: CoqueEnVoie & Pick<Combatant, 'conditions'>, cat: Catalogue): string | undefined {
+  const etat = coque.conditions.length ? tableDeLaCoque(coque, cat)?.etatAZero?.id : undefined;
+  return etat !== undefined && coque.conditions.some((c) => c.id === etat) ? etat : undefined;
 }
 
 /** Les propulsions d'un navire, désigné par son couple (id de véhicule, améliorations) comme `navalTraitsDe`, sur la voie

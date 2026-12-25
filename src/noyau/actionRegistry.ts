@@ -205,14 +205,14 @@ const instanceDeLEtat = ({ active, def }: ActionCtx) =>
 interface SecoursALaCoque { marin: Combatant; coque: Combatant; etat: string }
 
 /** Les secours que l'actif offre à son véhicule : les siens, s'il est de l'équipage (`shipOfCrew`) ; ceux de son équipage sans
- *  tour propre, s'il est le véhicule. Qui n'est pas en état d'agir n'en offre aucun. MDG 13 l.491, l.588, l.676 ; MDG 14 l.39 */
+ *  tour propre, s'il est le véhicule ; à la station que l'État exige (`recover.station`, EW 17 l.20). Qui n'est pas en état d'agir n'en offre aucun. MDG 13 l.491, l.588, l.676 ; MDG 14 l.39 */
 function secoursALaCoque({ active, battle, catalogue }: Pick<ActionSelectorCtx, 'active' | 'battle' | 'catalogue'>): SecoursALaCoque[] {
   const cat = catalogueDu({ catalogue });
   const coque = isVehicle(active) ? active : shipOfCrew(battle.combatants, active.id);
   if (!coque) return [];
   const marins = coque === active ? battle.combatants.filter((c) => coque.crewIds?.includes(c.id) && !battle.order.includes(c.id)) : [active];
-  const etats = coque.conditions.filter(({ id }) => entreeDe('etats', id, cat)?.recover);
-  return marins.filter((m) => !refusHorsDEtatDAgir(m, cat)).flatMap((marin) => etats.map(({ id }) => ({ marin, coque, etat: id })));
+  const etats = coque.conditions.flatMap(({ id }) => { const recover = entreeDe('etats', id, cat)?.recover; return recover ? [{ id, station: recover.station?.id }] : []; });
+  return marins.filter((m) => !refusHorsDEtatDAgir(m, cat)).flatMap((marin) => etats.filter(({ station }) => !station || station === marin.station).map(({ id }) => ({ marin, coque, etat: id })));
 }
 
 /** Le porteur est-il libre de tout État qui VERROUILLE son Action et son Mouvement (`restrictsAction`,

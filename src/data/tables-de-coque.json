@@ -276,5 +276,26 @@
       "note": "EDOC 07 l.332-347, l.249"
     },
     "critiqueAZero": "depassement"
+  },
+  {
+    "id": "engin-a-vapeur",
+    "type": "tables-de-coque",
+    "label": "Engin à vapeur",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.118-124"
+    },
+    "parDefaut": {
+      "id": "rouages"
+    },
+    "critiqueAZero": "depassement",
+    "critiqueSurBlessures": {
+      "seuil": 20,
+      "minimum": 1
+    },
+    "etatAZero": {
+      "id": "epave"
+    }
   }
 ]

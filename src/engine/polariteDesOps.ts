@@ -88,6 +88,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
       return true;
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
     case 'severiteSubie': return op.amount > 0;
+    case 'jaugeSurete': return op.amount < 0;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;
     case 'charMod': return op.mod < 0;

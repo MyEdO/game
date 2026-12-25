@@ -1014,9 +1014,16 @@ function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catal
 
 
 function crewTargetLabel(cible: CrewTarget, cat: Catalogue): string {
-  if ('poste' in cible) return tr('codex.crewTarget.poste', { familles: cible.poste.familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') });
+  if ('poste' in cible) {
+    const { familles, horsService } = cible.poste;
+    const poste = familles ? tr('codex.crewTarget.poste', { familles: familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') }) : tr('codex.crewTarget.pieceSansFamille');
+    return horsService ? tr('codex.crewTarget.horsService', { poste }) : poste;
+  }
   if ('role' in cible) return refLabelAuCatalogue('crewRoles', cible.role, undefined, cat);
-  if ('occupants' in cible) return tr(`codex.crewTarget.occupants.${cible.occupants}`);
+  if ('occupants' in cible) {
+    const occupants = tr(`codex.crewTarget.occupants.${cible.occupants}`);
+    return cible.bord ? tr('codex.crewTarget.aBord', { occupants, bord: cible.bord }) : occupants;
+  }
   return cible.stations.map((id) => refLabelAuCatalogue('stations', { id }, undefined, cat)).join(' · ');
 }
 
@@ -1028,8 +1035,9 @@ function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: Shi
   return depuisEnveloppe({ id: e.id, label: e.label, source: document.source, maison: document.maison }, {
     group: document.label,
     sub: bandeDuCritique(document, e),
-    desc: e.note,
+    desc: e.note ?? e.desc,
     meta: facts(
+      e.relanceSi ? fact(tr('codex.fiche.relanceSi'), humanizeCondition(e.relanceSi, ETATS_DU_CODEX, false, cat)) : null,
       typeof e.shrapnel === 'number' ? fact(tr('codex.fiche.eclatsIndice'), e.shrapnel) : null,
       e.hullCrits ? fact(tr('codex.fiche.critiquesCoqueSuppl'), formatDice(e.hullCrits.dice)) : null,
       fact(tr('codex.fiche.critiquesA'), e.critiquesA?.map((id) => refLabelAuCatalogue('localisationsDeCoque', { id }, undefined, cat)).join(', ')),
@@ -2441,6 +2449,7 @@ const CODEX_SPECS = {
   localisationsDeCoque: {
     label: 'codex.fiche.localisationsDeCoque', genre: 'codex.genre.localisationsDeCoque', group: 'effets',
     build: (bibliotheque, cat) => collectionDuCatalogue('localisationsDeCoque', cat).map((l) => depuisEnveloppe(l, {
+      meta: facts(fact(tr('codex.fiche.nonVisable'), l.nonVisable ? tr('codex.fiche.oui') : null)),
       sections: sections(...reverseSections('localisationsDeCoque', l.id, bibliotheque, cat)),
     }, cat)),
   },
@@ -2452,6 +2461,9 @@ const CODEX_SPECS = {
         meta: facts(
           fact(tr('codex.fiche.regleACritiqueZero'), valeurFR(fichierTablesDeCoque, 'critiqueAZero', table.critiqueAZero)),
           fact(tr('codex.fiche.localisationParDefaut'), table.parDefaut && lieu(table.parDefaut)),
+          fact(tr('codex.fiche.critiqueAuSeuil'), table.critiqueSurBlessures?.seuil),
+          fact(tr('codex.fiche.critiqueAuMinimum'), table.critiqueSurBlessures?.minimum),
+          fact(tr('codex.fiche.etatAZero'), table.etatAZero && refLabelAuCatalogue('etats', table.etatAZero, undefined, cat)),
         ),
         sections: sections(
           table.tirage && {

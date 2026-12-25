@@ -19,7 +19,8 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 
-import { applyCrewHit, lireCritiqueDeNavire } from '../engine/shipCritical';
+import { applyCrewHit, lireCritiqueDeNavire, stationOuverte } from '../engine/shipCritical';
+import { hullNavalTraits } from '../engine/navalTraits';
 import { spellOps } from '../engine/flowCore';
 import { hydratePoste } from '../engine/items';
 import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
@@ -69,7 +70,7 @@ const coqueAvecPostes = ([un, deux]: string[]): Combatant => combattantDeTest({
 describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#1657 B2c)', () => {
   it('les porteurs sont LUS par la grammaire partagée, et chacun dit ce qu’il est', () => {
     const tous = coups();
-    expect(tous.length, 'la sonde mesure quelque chose').toBe(23);
+    expect(tous.length, 'la sonde mesure quelque chose').toBe(28);
     expect(tous.filter((c) => c.hit.test).map((c) => c.id)).toEqual([
       // Les CINQ rangées du gréement MDG (l.711/l.714/l.715/l.717/l.718) : « sous peine de tomber »
       // — leur échec fait CHUTER (op `fall`, hauteur au livre l.684), #1657 B3-2b-c.
@@ -79,8 +80,9 @@ describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#16
       'greement-fluvial', 'superstructure-fluvial', 'fuite-de-vapeur-fluvial',
     ]);
     // Aucun Test appelé par le livre → pas de nœud : MSRC 07 l.82 « les échardes infligent +5 Dégâts
-    // aux rameurs », MSRC 07 l.86 « … au timonier », EDOC 07 l.343, l.347, MDG 12 l.313-349, MSRC 12 l.255-265.
-    expect(tous.filter((c) => c.hit.ops).map((c) => c.id)).toEqual(['explosion', 'rames-fluvial', 'gouvernail-fluvial', 'explosion-fluvial', 'vehicule-renverse', 'siege-ou-chargement-troue', 'brancard-brise']);
+    // aux rameurs », MSRC 07 l.86 « … au timonier », EDOC 07 l.343, l.347, MDG 12 l.313-349, MSRC 12 l.255-265, EW 17 l.24-40.
+    expect(tous.filter((c) => c.hit.ops).map((c) => c.id)).toEqual(['explosion', 'rames-fluvial', 'gouvernail-fluvial', 'explosion-fluvial', 'vehicule-renverse', 'siege-ou-chargement-troue', 'brancard-brise',
+      'engin-fuite', 'engin-surchauffe', 'engin-piece-hors-service', 'engin-immobilise', 'engin-fusion']);
 
     for (const { fichier, id, hit } of tous) {
       expect(Boolean(hit.test) !== Boolean(hit.ops), `${fichier}/${id} : XOR test ⊕ ops rompu`).toBe(true);
@@ -135,7 +137,9 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
       const epingle = 'poste' in cible ? {} : 'occupants' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { station: cible.stations[0] };
       const equipage = ids.map((i) => Object.assign(sailor(i), epingle));
       const designe = 'poste' in cible || ('occupants' in cible && cible.occupants === 'un');
-      const attendues = designe ? ['m2'] : ids;
+      // La barge n’a ni station « dedans » ni poste de chaudière : le coup qui les vise n’y trouve personne. EW 17 l.24, l.36
+      const absente = 'occupants' in cible ? !!cible.bord : 'stations' in cible && !cible.stations.some((s) => stationOuverte('barge-fluviale', hullNavalTraits(coqueAvecPostes(ids), catalogue), s, catalogue));
+      const attendues = absente ? [] : designe ? ['m2'] : ids;
       const des = new Map(designe ? ['equipage.poste', 'equipage.occupant'].map((cle) => [cle, 2] as const) : []);
       const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, des, catalogue);
 

@@ -52,6 +52,7 @@ describe('persistence — classement RAW des États', () => {
       'besmirched', 'brise', 'empoisonne', 'en-flammes', 'extenue', 'hemorragique', 'inconscient', 'munition-logee', 'panique',
       'en-flammes-navire', 'voie-d-eau', 'inondation', 'alourdi', 'naufrage', 'derive', 'gouvernail-brise', 'echoue', 'empetre-navire', 'hors-de-controle', 'chavire', 'reparation-temporaire',
       'charbon-humide', 'foyer-noye', 'moteur-a-reparer', 'moteur-a-reparer-fluvial', 'moteur-qui-broute', 'moteur-qui-broute-fluvial', 'moteur-qui-refroidit', 'pression-perdue', 'pression-qui-remonte', 'reservoir-rompu', 'reservoir-rompu-fluvial',
+      'emballement', 'epave', 'fuite-de-vapeur', 'surchauffe', 'vehicule-hors-d-usage',
     ].sort());
   });
 });

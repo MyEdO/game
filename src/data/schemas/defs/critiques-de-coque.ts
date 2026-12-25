@@ -9,7 +9,7 @@ import { entreeDe } from '../catalogue/catalogue';
 export const file = 'critiques-de-coque.json';
 export const famille = 'entite';
 
-type Rangee = { id: string; min?: number; max?: number; shrapnel?: number };
+type Rangee = { id: string; min?: number; max?: number; shrapnel?: number; relanceSi?: unknown };
 type DocumentDeCritiques = { id: string; localisation: { id: string }; tables: string[]; die?: unknown; entries: readonly Rangee[] };
 
 const doc = document(
@@ -37,6 +37,8 @@ const doc = document(
       couvertureDeclareeDuDe<TableTiree>(file, () => 'fermee')(entree).superRefine((v, ctx) => {
         const { id, die, entries } = v as DocumentDeCritiques;
         if (!die && entries.length !== 1) ctx.addIssue({ code: 'custom', path: ['entries'], message: `${file} › ${id} : sans dé, une seule rangée.` });
+        // EW 17 l.32
+        if (entries.every((r) => r.relanceSi !== undefined)) ctx.addIssue({ code: 'custom', path: ['entries'], message: `${file} › ${id} : chaque rangée se relance, le dé ne finirait pas.` });
         entries.forEach((r, i) => {
           for (const borne of ['min', 'max'] as const) {
             if ((r[borne] === undefined) === !!die)

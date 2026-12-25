@@ -9,8 +9,10 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { critiquesDeLaTable, documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { conditionLockCtx } from '../engine/actorView';
 import { stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
+import { evalCondition } from '../engine/flowCore';
 import { entreeDeConsequencePerdue, entreeDeSansObjet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { OpsCtx } from '../engine/ops';
@@ -27,7 +29,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
-import { cloturer, drainPendingLog } from './combatEffects';
+import { cloturer, drainPendingLog, emettreHorsSurete } from './combatEffects';
 import { journaliser } from './combatLog';
 import { apresLeCritiqueDe, cloreLaReprise, frapperLeMarin } from './combatFlow';
 import { touchActors } from './combatOrParty';
@@ -60,7 +62,7 @@ export interface FileDeCritiques {
   /** La coque en bataille ou du trajet ; absente, le navire de campagne (`navireVise`). */
   coqueId?: string;
   auteurId?: string;
-  /** `parDefaut` : la localisation par défaut de la table de la coque. */
+  /** `parDefaut` : la localisation par défaut de la table de la coque, celle de tout Critique `aTirer` sans tirage. */
   file: readonly ({ readonly id: string } | 'aTirer' | 'parDefaut')[];
   /** L'équipage n'encaisse rien de cette file. MDG 15 l.49-51 */
   equipageEpargne?: true;
@@ -120,6 +122,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const sansTable = (): Applique => [
     entreeDeSansObjet(nomDe(coque), { motif: 'critiqueEcartee', cause: 'sansTable' }), ...ouvrirLesCritiques(get, set, suiteDeLaFile(f, reste)),
   ];
+  if (tete === 'aTirer' && !table?.tirage && table?.parDefaut) return ouvrirLesCritiques(get, set, { ...f, file: ['parDefaut', ...reste] });
   if (tete === 'aTirer') {
     const vehicule = entreeDe('vehicles', coque.creatureId, cat);
     const tableId = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null);
@@ -147,6 +150,10 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     return [];
   }
   const lu = lireCritiqueDeNavire(critiques, f.de ?? null, cat);
+  if (!f.des && lu.relanceSi && evalCondition(lu.relanceSi, conditionLockCtx(coque, cat), cat)) {
+    const { de: _, ...relance } = f;
+    return [entreeDeSansObjet(nomDe(coque), { motif: 'critiqueEcartee', cause: 'relance', rangee: lu.critique.rangee.id }), ...ouvrirLesCritiques(get, set, relance)];
+  }
   const probleme = coque.conduite?.allure ? lu.problemeEnMarche : undefined;
   const crit = probleme ? { ...lu, ops: [], crewHit: undefined } : lu;
   const auteurId = f.auteurId ?? null;
@@ -170,6 +177,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const dejaSubis = coque.critEntriesSuffered?.length ?? 0;
   const voiesAvant = stacks(coque, VOIE_D_EAU, cat);
   const auMoteur = mecanicienDOffice(coque, equipage, tete.id, cat);
+  const { conditions, jauges } = structuredClone({ conditions: coque.conditions, jauges: coque.jauges });
   const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { shrapnelHit: table.shrapnelHit, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose, now: get().gameTime }, cat);
   const applique: Applique = [...issue.lines];
   const neufs = coque.critEntriesSuffered?.slice(dejaSubis) ?? [];
@@ -192,6 +200,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
       testFlow: crewHit.testFlow, ctxDeLEpreuve: { idNeuf: ctx.idNeuf, auteurId, label: crit.label, hull: coque }, ...(moteurAtteint ? { horsOrdres: true as const } : {}),
     }));
   }
+  emettreHorsSurete(get, set, coque, { etat: { conditions, jauges }, dUnServant: false });
   if (f.coup) {
     const auteur = f.auteurId === undefined ? undefined : actorIn(get(), f.auteurId);
     apresLeCritiqueDe({ get, set, auteur, cible: coque, lieu: f.coup.lieu, log: applique, ctx: f.coup.ctx })('subie', f.coup.origine);

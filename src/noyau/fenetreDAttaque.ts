@@ -90,7 +90,7 @@ export const LOCALISATIONS_A_L_ECRAN: readonly HitLocation[] = [tete, corps, bra
 type LieuVisable = { location: HitLocation; emplacement?: undefined } | { location?: undefined; emplacement: EntreeDuDataset<'localisationsDeCoque'>['id'] };
 
 /** Les lieux qu'une attaque peut viser sur `cible` : les Localisations d'un corps, ou les emplacements dont la table de la
- *  coque écrit les Critiques, à la colonne de sa propulsion quand elle se tire ; aucun sur un autre objet inanimé ni sur
+ *  coque écrit les Critiques, à la colonne de sa propulsion quand elle se tire, hors d'une localisation `nonVisable` ; aucun sur un autre objet inanimé ni sur
  *  l'équipage. LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 */
 export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVisable[] {
   if (!isInanimate(cible)) return LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
@@ -99,9 +99,10 @@ export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVi
   const vehicule = entreeDe('vehicles', cible.creatureId, cat);
   const tirage = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null);
   const tirees = table.tirage && ((tirage && tablesDeLocalisationDeNavire(cat).get(tirage)?.rows) || []);
-  return documentsDeCritiques(cat).filter(({ document: { tables, localisation: { id } } }) =>
-    tables.some((t) => t === table.id) && (!tirees || tirees.some((r) => r.id === id)) && !entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage,
-  ).map(({ document }) => ({ emplacement: document.localisation.id }));
+  return documentsDeCritiques(cat).filter(({ document: { tables, localisation: { id } } }) => {
+    const lieu = entreeDe('localisationsDeCoque', id, cat);
+    return tables.some((t) => t === table.id) && (!tirees || tirees.some((r) => r.id === id)) && !lieu?.frappeEquipage && !lieu?.nonVisable;
+  }).map(({ document }) => ({ emplacement: document.localisation.id }));
 }
 
 /** Une posture de tir, AFFICHÉE en lecture seule (son contrôle vit dans la console, spec HUD §1a G5) : armée sur ce

@@ -22,6 +22,7 @@ import { battleRng } from './battleRng';
 import { attelageComplet, routeVers } from './conduiteDeCoque';
 import { bordQuiSepare, posteDeLaBataille, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
+import { etatAZeroTenu } from '../engine/shipBuild';
 import { etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../engine/jauges';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { gacherLaVisee } from './visee';
@@ -108,7 +109,7 @@ import {
 } from './monde/footprint';
 import { type Scene } from './monde/scene';
 import type { IdDIntimidation } from './designations';
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { profilDuPorteur } from '../engine/statblock';
 import { fearsBy } from '../engine/skillCombatApps';
 import { valeurDuChefDeGuerre } from './monde/commandTeam';
@@ -310,11 +311,24 @@ function refusDuPrix(coque: Combatant | undefined, { en, points }: NonNullable<S
   return reserve < points ? { motif: 'reserveDuVehicule', jauge: dataLabel(jauge.label), cout: points, reserve } : null;
 }
 
-/** Pourquoi la pièce d'uid `uid` ne tire pas : elle a tiré ce Round (`unParRound`), ou la réserve de son porteur est sous son
- *  prix (`refusDuPrix`) ; `null` hors d'une pièce. EW 16 l.29 ; EW 19 l.5-7 */
-export function refusDeLaPiece(combatants: Combatant[], uid: string | undefined, cat: Catalogue): RaisonDuRefus & { motif: 'pieceDejaTiree' | 'reserveDuVehicule' } | null {
+/** L'État de `coque` qui l'arrête (passive `moveScale` nulle), par son nom : elle ne se conduit plus. EW 17 l.20 */
+const etatQuiArrete = (coque: Combatant | undefined, cat: Catalogue): NomDeDonnee | undefined =>
+  coque?.conditions.flatMap(({ id }) => { const e = entreeDe('etats', id, cat); return e?.passive?.some((o) => o.op === 'moveScale' && o.num === 0) ? [dataLabel(e.label)] : []; })[0];
+
+/** Pourquoi `coque` ne sert plus : l'État que lui a posé sa dernière Blessure (`etatAZeroTenu`). EW 19 l.122 */
+function refusDeLEpave(coque: Combatant | undefined, cat: Catalogue): RaisonDuRefus & { motif: 'vehiculeEpave' } | null {
+  const etat = coque && entreeDe('etats', etatAZeroTenu(coque, cat), cat);
+  return etat ? { motif: 'vehiculeEpave', etat: dataLabel(etat.label) } : null;
+}
+
+/** Pourquoi la pièce d'uid `uid` ne tire pas : son porteur est une épave (`refusDeLEpave`), elle est hors service, elle a tiré ce Round (`unParRound`), ou la réserve de son porteur est sous son
+ *  prix (`refusDuPrix`) ; `null` hors d'une pièce. EW 16 l.29 ; EW 17 l.32 ; EW 19 l.5-7, l.122 */
+export function refusDeLaPiece(combatants: Combatant[], uid: string | undefined, cat: Catalogue): RaisonDuRefus & { motif: 'pieceDejaTiree' | 'pieceHorsService' | 'vehiculeEpave' | 'reserveDuVehicule' } | null {
   const { porteur, poste } = (uid !== undefined && posteDeLaBataille(uid, combatants)) || {};
   if (!poste) return null;
+  const epave = refusDeLEpave(porteur, cat);
+  if (epave) return epave;
+  if (poste.horsService) return { motif: 'pieceHorsService', arme: dataLabel(poste.item.label) };
   if (poste.unParRound && porteur!.servisCeRound?.includes(poste.item.uid)) return { motif: 'pieceDejaTiree', arme: dataLabel(poste.item.label) };
   return poste.cout ? refusDuPrix(porteur, poste.cout, cat) : null;
 }
@@ -341,7 +355,7 @@ const issuesDesEffets = (effets: ReturnType<typeof maneuverEffects>): GameOp[][]
 
 /** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
  *  (`conditionLockCtx`) et l'Engagement où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
- *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`refusDuPrix`) ; elle conduit un véhicule hors d'usage (`vehiculeHorsDUsage`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`), ou frappe du choc d'un véhicule qui n'en a pas (`vehicles.json › choc`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
+ *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`refusDuPrix`) ; elle conduit un véhicule hors d'usage (`vehiculeHorsDUsage`) ou qu'un État arrête (`etatQuiArrete`) ; elle conduit une épave ou touche à sa réserve (`refusDeLEpave`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`), ou frappe du choc d'un véhicule qui n'en a pas (`vehicles.json › choc`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
  *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 ; SWC 05 l.141 */
 export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), engaged: battle.engageAuDebutDuTour === c.id }, cat))
@@ -349,7 +363,12 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
   const delai = suspensionDe(c, sourceDeLaManoeuvre(def))?.duration;
   if (delai?.scale === 'clock') return { motif: 'manoeuvreEnDelai', manoeuvre: dataLabel(def.label), minute: delai.until };
   const coque = vehiculeDeBord(battle.combatants, c, cat);
-  if (vehiculeHorsDUsage(coque, cat) && issuesDesEffets(maneuverEffects(def)).some((ops) => ops.some(seConduitPar))) return { motif: 'vehiculeHorsDUsage' };
+  const joue = (quoi: (o: GameOp) => boolean): boolean => issuesDesEffets(maneuverEffects(def)).some((ops) => ops.some(quoi));
+  const epave = refusDeLEpave(coque, cat);
+  if (epave && (def.cout || joue((o) => o.op === 'jauge' || seConduitPar(o)))) return epave;
+  if (vehiculeHorsDUsage(coque, cat) && joue(seConduitPar)) return { motif: 'vehiculeHorsDUsage' };
+  const arret = etatQuiArrete(coque, cat);
+  if (arret && joue(seConduitPar)) return { motif: 'vehiculeArrete', etat: arret };
   const servie = stationAUnGeste(battle, c, def, cat);
   if (servie?.coque.servisCeRound?.includes(servie.station.id)) return { motif: 'stationDejaServie', station: dataLabel(servie.station.label) };
   const cher = def.cout && refusDuPrix(coque, def.cout, cat);
@@ -366,7 +385,7 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
 /** `c` peut-il jouer la manœuvre sur soi `def` dans `battle` ? Son Avantage en paie le prix (`avantageDebite`), une
  *  gratuite sans prix lui reste ce tour (`gratuitesRestantes`), et une de ses issues au moins (`issuesDuFlow`) n'a que des ops
  *  avec objet : aucune sans objet pour qui la reçoit, lui ou son véhicule (`opSansObjet`), la Cible de chaque pose psychologique ayant un membre en action, une au moins des ops de conduite d'un véhicule attelé
- *  (`attelageComplet`) y changeant quelque chose, ou hors d'usage, que `refusDeLaManoeuvre` dit. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
+ *  (`attelageComplet`) y changeant quelque chose, ou qu'il ne se conduit plus, que `refusDeLaManoeuvre` dit. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
 export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (avantageDebite(battle, c, def) == null) return false;
   if (def.activation === 'free' && def.coutEnAvantage === 0 && gratuitesRestantes(c, { def }) === 0) return false; // LDB 85 l.237
@@ -377,7 +396,7 @@ export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: M
   const aObjet = (o: GameOp): boolean => (auVehicule.has(o) ? !!coque && !opSansObjet(coque, o, { catalogue: cat }) : !opSansObjet(c, o, { catalogue: cat }))
     && (o.op !== 'beginPsych' || o.cible === undefined || battle.combatants.some((f) => !isOutOfAction(f, cat) && vise(cibleDeRef(o.cible!), sourceCombattant(f), 'appartenance', c, cat)));
   const attele = !!coque && attelageComplet(battle, coque, cat);
-  const lancee = !!coque?.conduite?.allure, horsDUsage = vehiculeHorsDUsage(coque, cat);
+  const lancee = !!coque?.conduite?.allure, horsDUsage = vehiculeHorsDUsage(coque, cat) || !!etatQuiArrete(coque, cat);
   const seConduit = (ops: readonly GameOp[]): boolean => {
     const conduites = ops.filter(seConduitPar);
     return !conduites.length || horsDUsage || (attele && conduites.some((o) => (o.op === 'conduire' && (o.virage || o.allure || o.ecart || (lancee && o.arret)))
