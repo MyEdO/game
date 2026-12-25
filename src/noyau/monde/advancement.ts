@@ -5,6 +5,7 @@
  * ici on ne fait que router les listes des Niveaux de Carrière. LDB 07 l.43, l.76, l.103 ; CRB 045 l.58
  */
 import { libelleDuStatut } from '../../engine/money';
+import { statutTenu } from '../../engine/social';
 import { Combatant, CharKey, CHAR_KEYS, CHAR_LABELS } from '../../engine/types';
 import {
   coutDeLAugmentation,
@@ -379,7 +380,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     career,
     careerLevel,
     levelLabel: cur ? displayLabelForSex(sex, cur.label, cur.labelF) : career,
-    status: cur ? libelleDuStatut(cur.status) : '',
+    status: cur ? libelleDuStatut(statutTenu(hero, cat)) : '',
     completed,
     talentDuNiveauAcquis: tientUnTalentDuNiveau(hero, tSlots.filter((slot) => slot.level === careerLevel), designations, cat),
     competencesDeCompletionValidees: competencesDeCompletionValidees(hero, careerLevel, { skillSlots: sSlots, designations }, cat),

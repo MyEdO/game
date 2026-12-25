@@ -1,5 +1,4 @@
-import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
-import { tableTotale } from '../../../lib/tableTotale';
+import { metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
 /**
  * Schéma de `trappings.json` — vocabulaire UNIFIÉ des objets (armes/armures/munitions/possessions/
  * consommables/véhicules-marqueur). Dérivé de l'interface `TrappingData` EXISTANTE
@@ -21,7 +20,6 @@ import {
   rechargeSchema,
   contenantSchema,
   entrainementDeProtheseSchema,
-  enumNomme,
   issueDUsureSchema,
   itemCapabilitiesSchema,
   matiereDArmureSchema,
@@ -32,6 +30,7 @@ import {
   sizeCategorySchema,
   specsSourceDObjetSchema,
   weaponDamageSpecSchema,
+  trappingCategorieSchema,
   weaponRangeSpecSchema,
   preparationSchema,
   type PreparationId,
@@ -90,19 +89,6 @@ export const apparenceDObjetSchema = nommerChamps(z.strictObject({
 }), {
   shape: { label: 'Forme racine', hint: 'Forme par défaut de l’objet, fixée sur l’instance à sa naissance' },
   formChoices: { label: 'Formes proposées', hint: 'Formes racines parmi lesquelles l’apparence de l’objet peut être choisie' },
-});
-
-export const categorieDArmeSchema = enumNomme({
-  melee: 'Armes de mêlée',
-  distance: 'Armes à distance',
-});
-
-/** CATÉGORIE de catalogue d'une possession — id de logique qui ne s'affiche jamais nu. */
-export const trappingCategorieSchema = enumNomme({
-  ...tableTotale(categorieDArmeSchema.options, (id) => libelleDeValeur(categorieDArmeSchema, id)),
-  ammunition: 'Munitions',
-  armor: 'Armures',
-  trapping: 'Équipement',
 });
 
 type Categorie = z.infer<typeof trappingCategorieSchema>;
@@ -364,6 +350,8 @@ const doc = document(
     licenceDeGuilde: z.literal(true).optional(),
     /** ADE II 04 l.34-36 */
     artefact: ref('artefact').optional(),
+    /** HEPG 45 l.169 */
+    ingredientDArtefact: z.number().int().positive().optional(),
     /** LDB 63 l.95-103 ; #4208 */
     gatedByRule: ref('regleOptionnelle').optional(),
     /** ADE3 27 l.5-34 */
@@ -496,6 +484,7 @@ const doc = document(
       hint: 'Licence dont la Guilde émettrice est identifiée',
     },
     artefact: { label: 'Genre d’artefact magique', inverseCodex: true, hint: 'Présent : l’objet est magique de naissance, de ce genre' },
+    ingredientDArtefact: { label: 'Ingrédient d’artefact', hint: 'Les crans dont une unité allège le Savoir (Magie) d’une séance d’artefact' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
     valeurDeRevente: { label: 'Valeur de revente', hint: 'Le prix est le montant que paie le premier acheteur avant Marchandage' },
     consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },

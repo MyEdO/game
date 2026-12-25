@@ -408,8 +408,8 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
  *  CRB 047 l.89 ; DSLF 059 l.29 ; ADE II 04 l.451 ; DSLF 099 l.21, l.34, l.38 ; DSLF 104 l.89-90 ; LDB 22 l.56 ; MSRC 04 l.211 ; ZI 13 l.673, l.960 ; Salzenmund 65 l.41-51, l.90 ; SWC 07 l.189 ;
- *  DPG 26 l.29-35 ; CRB 071 l.507 ; CRB 074 l.11, l.39 ; HEPG 17 l.42 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'apparence-embellie': 'Apparence embellie', 'bande-du-recherche': 'Sa bande avec lui', battue: 'Battu', 'camp-menace': 'Camp menacé', 'debout-sur-sa-pierre-de-serment': 'Debout sur sa pierre de serment', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'cecite-divine': 'Frappé de cécité', 'devotion-a-prouver': 'Dévotion à prouver', endolori: 'Endolori', 'marque-du-mutin': 'Marque du mutin', 'travail-bacle': 'Travail bâclé', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler', 'venin-qui-endort': 'Venin qui endort sans tuer', 'vents-defavorables-ignores': 'Vents défavorables ignorés', 'mauvaise-humeur': 'Mauvaise humeur générale', 'menace-sur-la-route': 'Menacé sur la route', 'paleur-cadaverique': 'Pâleur cadavérique', 'poudre-de-veine': 'Poudre de veine', 'reputation-entachee': 'Réputation entachée', 'reputation-redoree': 'Réputation redorée', souille: 'Souillé', 'membre-de-guilde': 'Membre d’une guilde', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus', 'parmi-les-esprits': 'Perçoit les esprits et leur parle', purulence: 'Plaies prêtes à s’infecter', 'sens-exacerbes': 'Sens et tentations exacerbés', 'voile-d-ombre': 'Voilé d’ombres', 'test-compromis': 'Test compromis' });
+ *  DPG 26 l.29-35 ; CRB 071 l.507 ; CRB 074 l.11, l.39 ; HEPG 17 l.42 ; HEPG 44 l.195 ; HEPG 45 l.55, l.69, l.77, l.149 */
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'apparence-embellie': 'Apparence embellie', 'bande-du-recherche': 'Sa bande avec lui', battue: 'Battu', 'camp-menace': 'Camp menacé', 'debout-sur-sa-pierre-de-serment': 'Debout sur sa pierre de serment', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'cecite-divine': 'Frappé de cécité', 'devotion-a-prouver': 'Dévotion à prouver', endolori: 'Endolori', 'marque-du-mutin': 'Marque du mutin', 'travail-bacle': 'Travail bâclé', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler', 'venin-qui-endort': 'Venin qui endort sans tuer', 'vents-defavorables-ignores': 'Vents défavorables ignorés', 'mauvaise-humeur': 'Mauvaise humeur générale', 'menace-sur-la-route': 'Menacé sur la route', 'paleur-cadaverique': 'Pâleur cadavérique', 'poudre-de-veine': 'Poudre de veine', 'reputation-entachee': 'Réputation entachée', 'reputation-redoree': 'Réputation redorée', souille: 'Souillé', 'membre-de-guilde': 'Membre d’une guilde', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus', 'parmi-les-esprits': 'Perçoit les esprits et leur parle', purulence: 'Plaies prêtes à s’infecter', 'sens-exacerbes': 'Sens et tentations exacerbés', 'voile-d-ombre': 'Voilé d’ombres', 'test-compromis': 'Test compromis', 'offrande-de-vaul': 'Offrande faite à Vaul', 'meditation-des-cadai': 'Méditation des Cadai faite aujourd’hui', 'esprit-domine-le-corps': 'L’esprit domine le corps', 'sanctuaire-ouvert': 'Sanctuaire ouvert', 'veille-des-flammes': 'Veille des flammes' });
 /** Les 5 issues du Tableau d'Ivresse, affichées par la fiche de la rangée. */
 export const drunkennessOutcomeSchema = enumNomme({
   bravoure: 'Bravoure du Marienburgher',
@@ -418,6 +418,17 @@ export const drunkennessOutcomeSchema = enumNomme({
   belligerent: 'Tous, un par un',
   blackout: 'Trou noir (gueule de bois)',
 });
+const ARMES = { melee: 'Armes de mêlée', distance: 'Armes à distance' } as const;
+export const categorieDArmeSchema = enumNomme(ARMES);
+
+/** CATÉGORIE de catalogue d'une possession — id de logique qui ne s'affiche jamais nu. */
+export const trappingCategorieSchema = enumNomme({
+  ...ARMES,
+  ammunition: 'Munitions',
+  armor: 'Armures',
+  trapping: 'Équipement',
+});
+
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -1573,6 +1584,9 @@ export const moneyPartialSchema = nommerChamps(z.strictObject({ gold: z.number()
 /** `DiceSpec` (`src/engine/dice.ts`) — jet `{n, sides, fois?, plus?}`, partagé par `Formula.dice` et `details`. */
 export const diceSpecSchema = nommerChamps(z.strictObject({ n: z.number(), sides: z.number(), fois: z.number().positive().optional(), plus: z.number().optional() }), { n: { label: "nombre" }, sides: { label: "faces" }, fois: { label: "multiplicateur" }, plus: { label: "ajout" } });
 
+/** Des dés dont le nombre est le DR du Test courant, aucun sans DR positif (« SLd10 »). HEPG 45 l.69 */
+const desAuDRSchema = nommerChamps(z.strictObject({ n: nommerChamps(z.strictObject({ sl: z.literal(true) }), { sl: { label: "DR" } }), sides: diceSpecSchema.shape.sides }), { n: { label: "nombre, le DR" }, sides: { label: "faces" } });
+
 /** Dé de TIRAGE d'une table à fourchettes (`die`) ou d'une quantité (`CountSpec.roll`) : le `DiceSpec` restreint
  *  à NdM, N et M entiers de 1. UNE déclaration pour la fabrique (`options.deDeTirage`, `grammaire/document.ts`),
  *  les tables de `arcane-phenomena.json`, les porteurs de N tables (
@@ -2033,7 +2047,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ charOf: charKeySchema }), { charOf: { label: "valeur de caractéristique" } }), 'optionsDeFormule', 'charOf'),
     ),
     ...(dialecte === 'tirage' ? [
-      marquerProduit(nommerChamps(z.strictObject({ dice: diceSpecSchema }), { dice: { label: "dés" } }), 'optionsDeFormule', 'dice'),
+      marquerProduit(nommerChamps(z.strictObject({ dice: z.union([diceSpecSchema, desAuDRSchema]) }), { dice: { label: "dés" } }), 'optionsDeFormule', 'dice'),
       marquerProduit(nommerChamps(z.strictObject({ rolled: z.literal(true) }), { rolled: { label: "résultat du jet" } }), 'optionsDeFormule', 'rolled'),
     ] : []),
     ...deLActeur(

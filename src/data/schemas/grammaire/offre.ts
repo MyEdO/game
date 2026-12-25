@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps } from './meta';
 import { prixSchema } from './mecanique';
-import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
+import { champsDAcces, champsDAccesDuPorteur, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
 import { sceneFlowSchema } from '../defs-scenes/effets';
 import { estUneCle } from '../../../i18n';
 import { listeCle, ouvrirPortees } from './collection-cle';
@@ -51,6 +51,13 @@ export const offreSchema = nommerChamps(z.strictObject({
     ctx.addIssue({ code: 'custom', path: ['label'], message: 'libellé requis : aucun libellé du catalogue ne nomme cet identifiant d’action.' });
   refuserLAccesMuet(offre, ctx, 'une offre');
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, temps: { label: "temps" }, prix: { label: "prix" }, ...META_DE_L_ACCES });
+
+/** Une offre jugée sur le seul héros qui la prend (`champsDAccesDuPorteur`). */
+const offreDUnHerosSchema = nommerChamps(offreSchema.safeExtend({ when: champsDAccesDuPorteur.when }), metaDesChamps(offreSchema, { exigees: true }));
+
+/** Les offres d'une entrée du catalogue (Talent, phénomène), que prend un héros, une par `id` ; hors de toute scène, leurs
+ *  portées s'ouvrent VIDES (`ouvrirPortees`). HEPG 45 l.55, l.69 ; HEPG 44 l.195 */
+export const offresDuCatalogueSchema = listeCle(nommerChamps(ouvrirPortees(offreDUnHerosSchema, PORTEES_DE_LA_SCENE, 'vide'), metaDesChamps(offreDUnHerosSchema, { exigees: true })), 'id');
 
 /** Une offre (`offreSchema`). */
 export type Offre = z.output<typeof offreSchema>;

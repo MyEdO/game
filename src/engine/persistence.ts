@@ -183,6 +183,17 @@ export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catal
   return champsQuiSortent(copie);
 }
 
+/** `c` sorti de la scène : ses effets bornés à elle (`ActiveEffect.finDeScene`) retirés, leurs sorties émises dans `a`.
+ *  Copie quand il en porte. HEPG 44 l.195 */
+export function horsDeLaScene(c: Combatant, a: Applique, cat: Catalogue): Combatant {
+  if (!c.activeEffects?.some((e) => e.finDeScene)) return c;
+  const copie = structuredClone(c);
+  const portes: Applique = [];
+  const echus = removeActiveEffects(copie, (e) => !!e.finDeScene, portes, cat);
+  a.push(...echus.map((e) => finDEffet(copie, e)), ...portes);
+  return copie;
+}
+
 /** Les champs de `c` qui sortent d'une rencontre (`REPORT_DE_COMBATTANT`), en copie, ses États tels quels. */
 function champsQuiSortent(c: Combatant): Partial<Combatant> {
   const out: Record<string, unknown> = {};

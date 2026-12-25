@@ -79,6 +79,8 @@
   - [Surmenage magique (HEPG)](#surmenage-magique-hepg) — `HEPG 39 l.9-17`, `HEPG 41 l.19-21`
   - [Runes des Cadai (HEPG)](#runes-des-cadai-hepg) — `HEPG 40 l.5-15`
   - [Domaine de la Haute Magie (HEPG)](#domaine-de-la-haute-magie-hepg) — `HEPG 42 l.5-247`
+  - [Prêtres elfes et sanctuaires (HEPG)](#prêtres-elfes-et-sanctuaires-hepg) — `HEPG 44 l.195`, `HEPG 44 l.207-228`
+  - [Prêtre-forgeron de Vaul (HEPG)](#prêtre-forgeron-de-vaul-hepg) — `HEPG 45 l.3-77`, `HEPG 45 l.85-242`
   - [Robes de sorcier et bâtons enchantés](#robes-de-sorcier-et-bâtons-enchantés) — `VDM 12 l.7-52`, `HEPG 41 l.27-35`
   - [Surincantation révisée + Tableau de Surincantation (VDM)](#surincantation-révisée--tableau-de-surincantation-vdm) — `VDM 02 l.194-215`
   - [Tableau des Incantations Imparfaites Mineures — révision VDM (d100 verbatim)](#tableau-des-incantations-imparfaites-mineures--révision-vdm-d100-verbatim) — `VDM 02 l.220-240`
@@ -1278,6 +1280,65 @@ Seize sorts, réservés au Talent *Haute Magie*. Quatre portent aussi un texte d
 **Voir aussi :** [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg), [Vortex aléatoires (nouveau — VDM)](#vortex-aléatoires-nouveau--vdm)
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagiedomaine-de-la-haute-magie-hepg)
+
+---
+
+## Prêtres elfes et sanctuaires (HEPG)
+
+**Sources RAW :** `HEPG 44 l.195`, `HEPG 44 l.207-228`
+
+**Carrières** : elles couvrent les Niveaux 3 à 5 et se prennent le Niveau 2 de Mage achevé, jamais à la création. Le Niveau 4 demande les Caractéristiques et les Talents du Niveau 3 ; les Compétences des Niveaux 1 et 2 comptent. La Compétence de gain devient celle du Niveau 3.
+
+**Sorts du culte** : ce sont des Sorts de Haute Magie. Un prêtre qui apprend un autre Sort de Haute Magie avant ceux de son culte est traité comme un Étudiant mage (Argent 2) pour son Statut et ses Revenus. Un Mage peut les apprendre auprès d'un tuteur ou dans leurs livres.
+
+**Sacrifices** : certaines options de Surincantation demandent un sacrifice, et souvent un état de Yenlui ; un Mage s'y plie aussi.
+
+**Conduite** : ni Point de Péché ni Commandement. Le prêtre qui vit selon son culte peut changer de +1 ou −1 DR tout Test qui touche son Yenlui, et gagne +1 DR à ses Tests de Sociabilité envers les Elfes qui respectent son dieu.
+
+**Sanctuaire** : pour l'Elfe sorcier, mage ou prêtre qui réussit un Test de **Prière Intermédiaire (+0)**, le lieu vaut une jonction tellurique (+1 à +3 DR à l'Incantation).
+
+> **Verbatim** (HEPG 44 l.195) : « Elven Wizards, Mages, and Priests can access this divine magic by passing a **Challenging (+0) Pray** Test. »
+> **Verbatim** (HEPG 44 l.211) : « will be treated as a Student Mage (Silver 2) for the purposes of Status and *Income* Endeavours. »
+> **Verbatim** (HEPG 44 l.228) : « They may benefit from +1 SL to any Fellowship tests they make with other Elves who respect the god they follow. »
+
+**Voir aussi :** [Prêtre-forgeron de Vaul (HEPG)](#prêtre-forgeron-de-vaul-hepg), [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiepretres-elfes-et-sanctuaires-hepg)
+
+---
+
+## Prêtre-forgeron de Vaul (HEPG)
+
+**Sources RAW :** `HEPG 45 l.3-77`, `HEPG 45 l.85-242`
+
+Haut elfe ou elfe sylvain. Neuf Sorts, dont six jouent sur un **objet en cours de fabrication** : un seul de ces Sorts par objet, sauf exception écrite.
+
+**Sacrifices** : l'état de Yenlui doit être Clair. La **cécité** est un sacrifice permanent. Un **objet ouvragé** inflammable d'au moins 2 CO, détruit avant la Focalisation, vaut sacrifice pour 1d10 heures.
+
+***Mind over Body*** (max 3) : 20 minutes de contemplation puis un Test de **Prière Intermédiaire (+0)** ; les effets durent 1d10 heures, plus autant de d10 que de DR. Niveau 1, insensible à la douleur ; niveau 2, vue divine et immunité à *Aveuglé* ; niveau 3, la Détermination ignore les pénalités des Blessures critiques aux Tests étendus.
+
+***Cadai Meditation*** : une heure par jour, puis un Test de **Prière Accessible (+20)** ; réussi, le Yenlui devient Clair.
+
+| Sort | NI | Effet | Options (Yenlui Clair et sacrifice) |
+|---|---|---|---|
+| *Artist's Touch* | 0 | *Raffiné*, objet non magique | — |
+| *Patience of Vaul* | 0 | DR exigés au quart, objet non magique | — |
+| *Vaul's Grace* | 7 | *Léger*, arme ou armure non magique | — |
+| *Vaul's Rage* | 5 | Projectile +6 et 2 *En flammes* à BFM mètres, Esquive ou *À terre* et *Sonné* ; +3 et 1 *En flammes* à deux fois BFM | — |
+| *Divination of Flames* | 4 | voit autour de la forge | objet : +2 DR invisibles, +3 DR cibles sans ligne de vue |
+| *Divination of Stones* | 6 | trouve les minéraux rares, de quoi servir 1d10 d'Encombrement d'objets magiques : Savoir (Magie) Difficile (−10) au lieu de Très difficile (−30) | objet : +3 DR ithilmar |
+| *Fires of Perfection* | 9 | objet magique sans Défaut, Particularité ni Malédiction | cécité : +5 DR un autre Sort sur l'objet |
+| *Wisdom of the Skysteel* | 11 | objet non magique en ithilmar, Enc −2 (minimum 0) | cécité : +4 DR fragilise l'ithilmar, Yenlui vers Sombre ; +6 DR objet magique |
+| *Fortress of Hotek* | 14 | une défense de la forge parmi quatre | cécité : une défense de plus par +2 DR |
+
+> **Verbatim** (HEPG 45 l.55) : « The sacrifice of an object will count towards the stipulation for 1d10 hours. »
+> **Verbatim** (HEPG 45 l.69) : « If you pass, you gain the following benefits for 1d10 + SLd10 hours. »
+> **Verbatim** (HEPG 45 l.87) : « Unless otherwise specified, only one such spell may be cast for the improvement of each item. »
+> **Verbatim** (HEPG 45 l.111) : « the SL required for any Extended Tests involved in the process is reduced to a quarter with no impact on the quality of the finished product. »
+
+**Voir aussi :** [Prêtres elfes et sanctuaires (HEPG)](#prêtres-elfes-et-sanctuaires-hepg), [Domaine de la Haute Magie (HEPG)](#domaine-de-la-haute-magie-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiepretre-forgeron-de-vaul-hepg)
 
 ---
 

@@ -22,13 +22,13 @@ import { ramasserHorsCombat } from './objetsAuSol';
 import { type SceneEntity, Scene, dialoguesDeLaScene } from './monde/scene';
 import { ouvrirDialogue } from './dialogue';
 import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type SeatPose, assignSeat } from './monde/seating';
-import { meneurDuMonde, poserCapDuGroupe, possessionEnJeu } from './monde/combatants';
+import { estDebout, meneurDuMonde, poserCapDuGroupe, possessionEnJeu } from './monde/combatants';
 import { referentDeScene } from './navireOps';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
 import { fromBrassParCle, montantAuPct } from '../engine/money';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
-import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow, voiesDuTestDeFlux } from './combatEffects';
+import { ccDuHeros, cloturer, refusDeLaBranche, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow, voiesDuTestDeFlux } from './combatEffects';
 import { garanti } from '../lib/garanti';
 import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
 import { membreParId, placeDuHeros } from './compagnies';
@@ -55,7 +55,10 @@ import { porteurDExploration } from './gesteDArete';
 import { marcherLeChemin } from './marcheDuGroupe';
 import { roomFocusAt } from './monde/rooms';
 import { fouilleDeLaPiece } from './monde/decouvertePorteSecrete';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
+import { effectiveTalents } from '../engine/talentEffects';
+import { magieDuLieu } from './magieDuLieu';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
@@ -121,14 +124,56 @@ export function nomDeLOffreVisee(offres: readonly Pick<Offre, 'id' | 'label'>[],
   return visee ? dataLabel(libelleDAction(visee)) : null;
 }
 
+/** L'offre du catalogue `offre` que le héros `h` peut prendre, sous l'identifiant qui la désigne chez lui. */
+interface OffreDeHeros {
+  id: string;
+  h: Combatant;
+  offre: Offre;
+}
+
+/** Les offres du catalogue qu'ouvre au héros `h` ce qu'il est et où il se tient : ses Talents, puis les phénomènes arcaniques
+ *  du lieu que leur règle ouvre. HEPG 45 l.55, l.69, l.77 ; HEPG 44 l.195 */
+function offresDuHeros(s: JeuDExploration, h: Combatant): OffreDeHeros[] {
+  const cat = catalogueDu(s);
+  const porteurs = [
+    ...[...new Set(effectiveTalents(h, cat).map((x) => x.talentId))].map((id) => ({ cle: `talents:${id}`, offres: entreeDe('talents', id, cat)?.offres })),
+    ...(magieDuLieu(s).phenomena ?? []).map(({ id }) => {
+      const p = findArcanePhenomenonById(id, cat);
+      return { cle: `phenomena:${id}`, offres: p && ouvertParSaRegle(p, cat) ? p.offres : undefined };
+    }),
+  ];
+  return porteurs.flatMap(({ cle, offres }) => (offres ?? []).map((offre) => ({ id: `${cle}:${offre.id}`, h, offre })));
+}
+
+/** Pourquoi le héros ne prend pas son offre `o`, `null` : il la prend. Le verdict commun de l'offre (`refusDeLOffre`), et ce
+ *  qu'elle lui demande de donner (`refusDeLaBranche`). HEPG 45 l.55 */
+const refusDeLOffreDuHeros = (s: JeuDExploration, { h, offre }: OffreDeHeros): RaisonDuRefus | null =>
+  refusDeLOffre(s, offre, offre.flow, h) ?? refusDeLaBranche(offre.flow, h, catalogueDu(s));
+
+/** Les offres des héros du groupe (`offresDuHeros`) dont l'accès leur est ouvert, chacune avec le refus de la prendre ;
+ *  aucune en combat ou pendant un dialogue. */
+export function offresDesHeros(s: JeuDExploration): { heroId: string; actionId: string; libelle: string; refus: RaisonDuRefus | null }[] {
+  if (s.battle || s.dialogue || s.mode !== 'exploration') return [];
+  return s.party.filter(estDebout).flatMap((h) => offresDuHeros(s, h)
+    .filter(({ offre }) => refusDAccesDuPreneur(s, offre, h) === null)
+    .map((o) => ({ heroId: h.id, actionId: o.id, libelle: libelleDAction(o.offre), refus: refusDeJouerAction(s, h.id, o.id) })));
+}
+
 /** Pourquoi l'offre `actionId` de l'entité `entityId` ne se joue pas (`jouerAction`), dans l'ordre : une fenêtre tient
  *  la main, le combat, l'offre absente (hors des offres d'`actionsDe`, d'une entité en embuscade, ou pendant un dialogue),
  *  hors de portée (`aPorteeDe`, sauf l'assise, mesurée à l'abord de sa place), puis le refus d'ouverture du Flow que
  *  l'action authorée joue (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`), ou, pour
  *  une capacité, un personnage qui refuse d'interagir avec chaque héros présent (`refusDInteragir`, LDB 21 l.39) ;
  *  `null` : elle se joue. Verdict UNIQUE du verbe et de son offre
- *  (`offresDExploration`). PUR. */
+ *  (`offresDExploration`). Pour un héros du groupe, celui de son offre (`refusDeLOffreDuHeros`). PUR. */
 function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: string): RaisonDuRefus | null {
+  const heros = s.party.find((h) => h.id === entityId);
+  if (heros) {
+    if (surfaceTientLaMain(s)) return { motif: 'mainTenue' };
+    if (s.battle || s.mode !== 'exploration') return { motif: 'actionDExploration' };
+    const o = !s.dialogue && estDebout(heros) ? offresDuHeros(s, heros).find((x) => x.id === actionId) : undefined;
+    return o ? refusDeLOffreDuHeros(s, o) : { motif: 'offreAbsente', action: null };
+  }
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   const offre = s.scene && ent && !s.dialogue && !enEmbuscade(ent) ? offresDe(s, s.scene, ent).find((o) => o.id === actionId) : undefined;
   const achatDInterlude = s.interlude?.phase === 'achats' && !s.travelPlan
@@ -506,6 +551,11 @@ export function creerActionsDInteraction(get: Get, set: Set) {
     jouerAction: (entityId, actionId) => {
       const refus = refusDeJouerAction(get(), entityId, actionId);
       if (refus) return void refuserGeste(get, set, refus);
+      const heros = get().party.find((h) => h.id === entityId);
+      if (heros) {
+        const { offre } = garanti(offresDuHeros(get(), heros).find((x) => x.id === actionId), actionId, 'offre du héros');
+        return conclureLaPrise(get, set, { offre, flow: offre.flow, nom: undefined, libelle: libelleDAction(offre), clotures: [], preneur: { heroId: heros.id } }, 0);
+      }
       const scene = garanti(get().scene, entityId, 'scène de l’offre');
       const ent = garanti(scene.entities.find((e) => e.id === entityId), entityId, 'porteur de l’offre');
       const offre = garanti(offresDe(get(), scene, ent).find((o) => o.id === actionId), actionId, 'offre jouée');

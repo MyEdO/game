@@ -182,6 +182,7 @@ export const DOTATIONS_TEXTES = [
   { famille: 'dotation-texte', fichier: 'src/data/careerLevels.json', ref: '["druide-3","trappings.text","","3a70e02606d5e6695c20fc2db5929712480a334eb7a82377ead46154d736255b"]', occurrence: 1 },
   { famille: 'dotation-texte', fichier: 'src/data/careerLevels.json', ref: '["hierophante-3","trappings.text","","3a70e02606d5e6695c20fc2db5929712480a334eb7a82377ead46154d736255b"]', occurrence: 1 },
   { famille: 'dotation-texte', fichier: 'src/data/careerLevels.json', ref: '["magister-vigilant-3","trappings.text","","3a70e02606d5e6695c20fc2db5929712480a334eb7a82377ead46154d736255b"]', occurrence: 1 },
+  { famille: 'dotation-texte', fichier: 'src/data/careerLevels.json', ref: '["pretre-forgeron-de-vaul-5","trappings.text","","3a70e02606d5e6695c20fc2db5929712480a334eb7a82377ead46154d736255b"]', occurrence: 1 },
   { famille: 'dotation-texte', fichier: 'src/data/careerLevels.json', ref: '["pyromancien-3","trappings.text","","3a70e02606d5e6695c20fc2db5929712480a334eb7a82377ead46154d736255b"]', occurrence: 1 },
   { famille: 'dotation-texte', fichier: 'src/data/careerLevels.json', ref: '["sorcier-3","trappings.text","","3a70e02606d5e6695c20fc2db5929712480a334eb7a82377ead46154d736255b"]', occurrence: 1 },
   { famille: 'dotation-texte', fichier: 'src/data/careerLevels.json', ref: '["sorcier-5e-3","trappings.text","","3a70e02606d5e6695c20fc2db5929712480a334eb7a82377ead46154d736255b"]', occurrence: 1 },

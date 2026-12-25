@@ -452,6 +452,7 @@ import {
   type DrsDuCtx,
   valeurAuDR,
   valeurSansTirage,
+  estAuDR,
 } from '../engine/formule';
 import { demandesDeDes } from '../engine/faitsDOp';
 import {
@@ -10097,7 +10098,7 @@ export function applyCast(
   const touchePlusTard = impactPose || !!errante;
   const centreDirect = centreDirectDeLaZone(spell, caster, ancre);
   // Un impact différé n'affecte personne avant sa chute (`faireTomberLImpact`). CRB 115 l.174 ; CRB 021 l.394
-  const voisins = missile && spell.voisins ? voisinsDeLaZone(get, caster, spell, centreDirect, targets, extras?.overcastZoneSteps ?? 0) : [];
+  const voisins = missile && spell.voisins ? voisinsDeLaZone(get, caster, spell, centreDirect ?? extras?.pose?.centre, targets, extras?.overcastZoneSteps ?? 0) : [];
   const resistance = sousLaResistance(res, touchePlusTard ? [] : [...targets, ...voisins], spell, get().catalogue);
   if (resistance.res !== res) res = premiere ? evaluer(premiere, resistance.res) : resistance.res;
   const portee: PorteeDuSort = { sl: res.sl, niRequired: res.niRequired, resistance: res.resistance, zoneTalentMod: zoneTalentSpellDRMod(targets, get().catalogue), cibles: targets.map((t) => t.id) };
@@ -10397,9 +10398,14 @@ function occupants(get: Get, cases: readonly Pt[], sauf: readonly Combatant[] = 
   return (battle?.combatants ?? []).filter((c) => c.pos && !isOutOfAction(c, catalogue) && casesCouvrent(cases, c.pos) && !sauf.includes(c));
 }
 
-/** Les autres cibles de la Zone ancrée à la cible du Sort, tout camp. LDB 48 l.252 ; CRB 071 l.207 */
-const voisinsDeLaZone = (get: Get, caster: Combatant, spell: SortJoue, centre: Pt | undefined, frappees: readonly Combatant[], paliers: number): Combatant[] =>
-  occupants(get, poseDirecte(get, caster, spell, centre, paliers)?.cases ?? [], frappees);
+/** Les autres cibles de la Zone centrée en `centre`, ou de celle de `voisins.metres`, tout camp, hors du lanceur que le Sort
+ *  exclut. LDB 48 l.252 ; CRB 071 l.207 ; HEPG 45 l.135 */
+function voisinsDeLaZone(get: Get, caster: Combatant, spell: SortJoue, centre: Pt | undefined, frappees: readonly Combatant[], paliers: number): Combatant[] {
+  const { target, voisins } = spell;
+  const aire = target?.kind === 'area' ? target : undefined;
+  const large = aire && voisins?.metres !== undefined ? { ...spell, target: { ...aire, meters: voisins.metres } } : spell;
+  return occupants(get, poseDirecte(get, caster, large, centre, paliers)?.cases ?? [], aire?.excludesCaster ? [...frappees, caster] : frappees);
+}
 
 /** Pose la zone de l'impact différé de `spell`, visible jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
 function poserLImpact(
@@ -10517,7 +10523,7 @@ function deDuMouvement(get: Get, zoneId: string, direction?: Dir8): BuiltCascade
   const zone = zoneErrante(get, zoneId);
   if (!zone) return [];
   const table = findEffectTableById(zone.errance.table, get().catalogue);
-  const spec = direction === undefined ? effectTableDie(zone.errance.table, get().catalogue) : table.entries.flatMap(({ ops = [] }) => ops.flatMap((o) => (o.op === 'push' && o.direction === direction && typeof o.meters === 'object' && 'dice' in o.meters ? [o.meters.dice] : [])))[0];
+  const spec = direction === undefined ? effectTableDie(zone.errance.table, get().catalogue) : table.entries.flatMap(({ ops = [] }) => ops.flatMap((o) => (o.op === 'push' && o.direction === direction && typeof o.meters === 'object' && 'dice' in o.meters && !estAuDR(o.meters.dice) ? [o.meters.dice] : [])))[0];
   const step = dieStep({
     id: idDansLaSequence(get, `mouvementDeZone-${zoneId}`), kind: 'mouvementDeZone', icon: 'navigation/des', worldOwner: true,
     label: tr(direction === undefined ? 'step.mouvementDeZone.direction' : 'step.mouvementDeZone.distance', { zone: zone.label }),

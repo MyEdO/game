@@ -120,6 +120,7 @@ import {
   idDIconeSchema,
   lesionEnConvalescenceSchema,
   enumNomme,
+  trappingCategorieSchema,
   genreDExpositionSchema,
   exposureLevelSchema,
   formulaSchema,
@@ -1110,6 +1111,21 @@ const DECLARATIONS_D_OPS = {
     count: z.number().optional(),
     countPerSL: perSLSchema.optional(),
   }), { op: { label: "opération" }, count: { label: "nombre de Blessures critiques" }, countPerSL: { label: "nombre par DR" } }),
+  /** Ce qu'un Sort change à l'ouvrage d'Artisanat en cours du porteur (`Combatant.craft`), un ouvrage `sur` non magique ou
+   *  magique, un Sort par ouvrage ; `rouvre` : un autre Sort s'y ajoute, quel que soit l'ouvrage. HEPG 45 l.87-215 */
+  ouvrageEnCours: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('ouvrageEnCours'),
+    sur: enumNomme({ ordinaire: 'un ouvrage non magique', magique: 'un ouvrage magique' }).optional(),
+    categories: listeSansCle(z.array(trappingCategorieSchema).min(1)).optional(),
+    qualites: refs('quality', { min: 1 }).optional(),
+    drDivise: z.number().int().min(2).optional(),
+    enc: z.number().int().optional(),
+    sansAleas: z.literal(true).optional(),
+    rouvre: z.literal(true).optional(),
+  }).refine((o) => !o.rouvre || Object.keys(o).length === 2, { path: ['rouvre'], message: '« rouvre » laisse un autre Sort agir sur l’ouvrage : seul dans son op.' })
+    .refine((o) => !!o.rouvre === (o.sur === undefined), { path: ['sur'], message: 'nommez l’ouvrage que vise l’op (« sur »), ou « rouvre ».' }), {
+    op: { label: "opération" }, sur: { label: "visant" }, categories: { label: "catégories d’objet" }, qualites: { label: "qualités gagnées", texte: { regime: "technique" } }, drDivise: { label: "DR exigés divisés par" }, enc: { label: "Encombrement (±)" }, sansAleas: { label: "ni Défaut, ni Particularité, ni Malédiction" }, rouvre: { label: "un autre Sort s’y ajoute" },
+  }), 'declarationsDOpsRecursives', 'ouvrageEnCours'),
   /** RM 48 l.35 */
   abregerLaFracture: nommerChamps(z.strictObject({
     op: z.literal('abregerLaFracture'),
@@ -1566,14 +1582,17 @@ const DECLARATIONS_D_OPS = {
    *  (`objetsADelester`, `engine/items.ts`). CRB 047 l.69 ; Lustria 83 l.120 */
   objetPerdu: nommerChamps(z.strictObject({
     op: z.literal('objetPerdu'),
-    tirage: enumNomme({ plusPrecieux: 'le plus précieux', auHasard: 'au hasard', plusLourds: 'les plus lourds', reclames: 'ceux qu’un peuple réclame' }),
+    tirage: enumNomme({ plusPrecieux: 'le plus précieux', moinsPrecieux: 'le moins précieux qu’il ne porte pas', auHasard: 'au hasard', plusLourds: 'les plus lourds', reclames: 'ceux qu’un peuple réclame' }),
     encGarde: z.number().int().min(0).optional(),
     peuple: ref('groupe').optional(),
     magiques: z.literal(true).optional(),
-  }).refine((o) => !o.magiques || o.tirage === 'plusPrecieux' || o.tirage === 'auHasard', { path: ['magiques'], message: '`magiques` borne les seuls tirages `plusPrecieux` et `auHasard`.' })
+    /** HEPG 45 l.55 */
+    valeurMin: z.number().int().min(1).optional(),
+  }).refine((o) => (o.tirage === 'moinsPrecieux') === (o.valeurMin !== undefined), { path: ['valeurMin'], message: '`valeurMin` va avec le tirage `moinsPrecieux`, et lui seul.' })
+    .refine((o) => !o.magiques || o.tirage === 'plusPrecieux' || o.tirage === 'auHasard', { path: ['magiques'], message: '`magiques` borne les seuls tirages `plusPrecieux` et `auHasard`.' })
     .refine((o) => (o.tirage === 'plusLourds') === (o.encGarde !== undefined), { path: ['encGarde'], message: '`encGarde` va avec le tirage `plusLourds`, et lui seul.' })
     .refine((o) => (o.tirage === 'reclames') === (o.peuple !== undefined), { path: ['peuple'], message: '`peuple` va avec le tirage `reclames`, et lui seul.' }),
-  { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" }, peuple: { label: "peuple qui réclame" }, magiques: { label: 'parmi ses objets magiques' } }),
+  { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" }, peuple: { label: "peuple qui réclame" }, magiques: { label: 'parmi ses objets magiques' }, valeurMin: { label: 'valeur minimale (sous de cuivre)' } }),
   /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`), l'argument de la seule Qualité posé
    *  (`arg`) ou TIRÉ (`cible`, une pose par tirage, comme `grantTrait.cible`) ; ou, sous `auChoix`, celle de cette polarité
    *  que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas. `enMunitions` : sur
@@ -3091,15 +3110,15 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   /** Un effet durable nommé `effet` (id stable) posé sur le porteur, que la Condition `effetDurable` lit : sans échéance
    *  jusqu'à ce que `leverLEffetDurable` le lève, sinon pour `durationRounds` Rounds ou jusqu'à la fin du prochain Turn de
    *  l'auteur des ops (`jusquALaFinDuProchainTour`) ; le même effet de même échéance est remplacé. `finDeRencontre` : il
-   *  ne sort pas de la rencontre, comme toute échéance au Turn. `surPlace` : il n'agit que sur la case où il
-   *  fut posé. `passive` : ce que le porteur en tient tant qu'il dure.
-   *  CRB 047 l.89 ; DPG 26 l.31 ; CRB 021 l.63 ; CRB 021 l.199 ; LDB 10 l.364 ; Salzenmund 65 l.90 */
+   *  ne sort pas de la rencontre, comme toute échéance au Turn. `finDeScene` : il ne sort pas de la
+   *  scène. `surPlace` : il n'agit que sur la case où il fut posé. `passive` : ce que le porteur en tient tant qu'il dure.
+   *  CRB 047 l.89 ; DPG 26 l.31 ; CRB 021 l.63 ; CRB 021 l.199 ; LDB 10 l.364 ; Salzenmund 65 l.90 ; HEPG 44 l.195 */
   effetDurable: marquerProduit(nommerChamps(z.strictObject({
-    op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, durationMinutes: formulaSchema.optional(), durationHours: formulaSchema.optional(), finDeRencontre: z.literal(true).optional(), surPlace: z.literal(true).optional(), passive: liens.passifs().optional(),
+    op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, durationMinutes: formulaSchema.optional(), durationHours: formulaSchema.optional(), finDeRencontre: z.literal(true).optional(), finDeScene: z.literal(true).optional(), surPlace: z.literal(true).optional(), passive: liens.passifs().optional(),
     /** La mutation que l'effet porte, détachée avec lui. SKC 23 l.67 */
     mutation: ref('mutation').optional(),
   }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), {
-    op: { label: "opération" }, effet: { label: "effet durable" }, mutation: { label: "mutation portée", texte: { regime: "technique" } }, ...META_D_ECHEANCE, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' }, surPlace: { label: 'sur place', hint: 'Il n’agit que tant que le porteur reste sur la case où il fut posé' }, passive: { label: "passifs" },
+    op: { label: "opération" }, effet: { label: "effet durable" }, mutation: { label: "mutation portée", texte: { regime: "technique" } }, ...META_D_ECHEANCE, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' }, finDeScene: { label: 'jusqu’à la sortie de la scène' }, surPlace: { label: 'sur place', hint: 'Il n’agit que tant que le porteur reste sur la case où il fut posé' }, passive: { label: "passifs" },
   }), 'declarationsDOpsRecursives', 'effetDurable'),
   augmentWeapon: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('augmentWeapon'),
@@ -3583,7 +3602,7 @@ export const partySelectorSchema = z.union([
 export const startleCauseSchema = enumNomme({ noise: 'Bruits forts', magic: 'Magie' });
 
 /** Nature de l'appartenance testée par la Condition `has`. */
-export const hasWhatSchema = enumNomme({ group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence', possession: 'l’objet possédé', arme: 'l’arme tenue', objet: 'l’effet de l’objet' });
+export const hasWhatSchema = enumNomme({ group: 'le Groupe', talent: 'le Talent', trait: 'le Trait', psych: 'l’état psy', immunity: 'l’Immunité', skill: 'la Compétence', possession: 'l’objet possédé', arme: 'l’arme tenue', objet: 'l’effet de l’objet', effet: 'l’effet durable', sequelle: 'la séquelle' });
 
 /** Le `what` d'une branche de la Condition `has`, NOMMÉ par `hasWhatSchema`. */
 const whatDeHas = <W extends z.output<typeof hasWhatSchema>>(what: W) =>
@@ -3605,6 +3624,10 @@ export const hasConditionSchema = z.discriminatedUnion('what', [
   /** Un objet possédé, porté ou rangé (`ActorView.possessions`). HEPG 40 l.5 */
   nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('possession'), ref: ref('trapping') }), metaDeHas),
   nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('objet'), ref: ref('trapping') }), metaDeHas),
+  /** Une séquelle durable de l'acteur (`ActorView.sequelles`). HEPG 45 l.55 */
+  nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('sequelle'), ref: ref('trauma') }), metaDeHas),
+  /** Un effet durable qui agit sur l'acteur (`ActorView.effetsDurables`). HEPG 45 l.55 */
+  nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('effet'), effet: effetDurableSchema }), { kind: metaDeHas.kind, who: metaDeHas.who, what: metaDeHas.what, effet: { label: 'effet durable' } }),
 ]);
 
 /** Ce que mesure un écart de Statut (`ecartDeStatuts`, `engine/social.ts`). LDB 08 l.9-11 */
@@ -3648,6 +3671,8 @@ const conditionDeCompetenceSchema = refOuSpec('skill', {
 /** `{ kind: 'talent' }` — un héros du groupe porte le Talent (Béni (Manann) : MDG 15 l.157). */
 const conditionDeTalentSchema = refOuSpec('talent', {
   kind: nommerNoeud(z.literal('talent'), { nom: 'type' }),
+  /** HEPG 45 l.71 */
+  niveau: nommerNoeud(z.number().int().min(2).optional(), { nom: 'niveau au moins' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
   portee: nommerNoeud(porteeDeCotisationSchema.optional(), { nom: 'Cotisation de la compagnie' }),
 });
@@ -3775,9 +3800,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Compétence du groupe', conditionDeCompetenceSchema),
     variante('Talent du groupe', conditionDeTalentSchema),
     // MyEdO/game#7492
-    variante('Sorts connus du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sorts'), sorts: refs('spell', { min: 1 }).optional(), domaine: ref('domain').optional(), min: z.number().int().min(1), who: partySelectorSchema.optional() })
+    variante('Sorts connus du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sorts'), sorts: refs('spell', { min: 1 }).optional(), domaine: ref('domain').optional(), hors: refs('spell', { min: 1 }).optional(), min: z.number().int().min(1), who: partySelectorSchema.optional() })
+      .refine((c) => c.hors === undefined || c.domaine !== undefined, { path: ['hors'], message: 'Condition « sorts » : `hors` écarte des sorts d’un Domaine : nommez `domaine`.' })
       .refine((c) => (c.sorts === undefined) !== (c.domaine === undefined), { message: 'Condition « sorts » : `sorts` (une liste) ou `domaine` (ceux d’un Domaine), exactement l’un des deux.' })
-      .refine((c) => c.sorts === undefined || c.min <= new Set(c.sorts).size, { path: ['min'], message: 'Condition « sorts » : `min` dépasse le nombre de sorts listés — baissez-le, ou listez d’autres sorts.' }), { kind: { label: "type" }, sorts: { label: "sorts", texte: { regime: "technique" } }, domaine: { label: "d’un Domaine" }, min: { label: "minimum" }, who: { label: "acteur" } }), 'conditionDe', 'condition.sorts')),
+      .refine((c) => c.sorts === undefined || c.min <= new Set(c.sorts).size, { path: ['min'], message: 'Condition « sorts » : `min` dépasse le nombre de sorts listés — baissez-le, ou listez d’autres sorts.' }), { kind: { label: "type" }, sorts: { label: "sorts", texte: { regime: "technique" } }, domaine: { label: "d’un Domaine" }, hors: { label: "hors ces sorts", texte: { regime: "technique" } }, min: { label: "minimum" }, who: { label: "acteur" } }), 'conditionDe', 'condition.sorts')),
     variante('Carrière du groupe', conditionDeCarriereSchema),
     variante('Espèce du groupe', conditionDEspeceSchema),
     variante('Race du groupe', conditionDeRaceSchema),
@@ -5044,6 +5070,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   cureCriticalWound: 'Guérir une Blessure critique',
   fracturer: 'Fracturer la Localisation touchée',
   abregerLaFracture: 'Abréger la convalescence d’une fracture',
+  ouvrageEnCours: 'Améliorer l’ouvrage en cours',
   dissiper: 'Dissiper la magie portée',
   poserLaSequelle: 'Poser une séquelle',
   amputer: 'Amputer (plaie + séquelles permanentes)',

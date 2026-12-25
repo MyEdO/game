@@ -61243,5 +61243,1122 @@
       "page": 82,
       "note": "HEPG 37 l.75"
     }
+  },
+  {
+    "id": "touche-de-l-artiste",
+    "type": "spells",
+    "label": "Touche de l’artiste",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 objet",
+      "surUnObjet": true
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "ouvrageEnCours",
+            "sur": "ordinaire",
+            "qualites": [
+              "raffine"
+            ]
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a0d30b91e623bcc2"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 102,
+      "note": "HEPG 45 l.89"
+    }
+  },
+  {
+    "id": "patience-de-vaul",
+    "type": "spells",
+    "label": "Patience de Vaul",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 objet",
+      "surUnObjet": true
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "ouvrageEnCours",
+            "sur": "ordinaire",
+            "drDivise": 4
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3be60c33709f3246"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 102,
+      "note": "HEPG 45 l.101"
+    }
+  },
+  {
+    "id": "grace-de-vaul",
+    "type": "spells",
+    "label": "Grâce de Vaul",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 objet",
+      "surUnObjet": true
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "ouvrageEnCours",
+            "sur": "ordinaire",
+            "categories": [
+              "melee",
+              "distance",
+              "armor"
+            ],
+            "qualites": [
+              "leger"
+            ]
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b34db6d578f4b41e"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 102,
+      "note": "HEPG 45 l.113"
+    }
+  },
+  {
+    "id": "rage-de-vaul",
+    "type": "spells",
+    "label": "Rage de Vaul",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 5,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "bonusOf": "force-mentale"
+      },
+      "excludesCaster": true
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "missile": true,
+    "damage": 6,
+    "bypass": "all",
+    "voisins": {
+      "metres": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 2
+        }
+      },
+      "damage": 3,
+      "effects": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "en-flammes"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 2
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "intermediaire",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  }
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Flammable terrain within the affected radius is set alight, but you and your trade tools are unaffected."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 4,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f528ca9f67d4672c"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 102,
+      "note": "HEPG 45 l.125"
+    }
+  },
+  {
+    "id": "divination-par-les-flammes",
+    "type": "spells",
+    "label": "Divination par les flammes",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 4,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "initiative"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 forge ou feu de camp (maximum)"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "intelligence"
+      },
+      "unit": "hours"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "caster",
+                  "what": "effet",
+                  "effet": "offrande-de-vaul"
+                },
+                {
+                  "kind": "has",
+                  "who": "caster",
+                  "what": "sequelle",
+                  "ref": {
+                    "id": "cecite"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "dr-2",
+            "label": "Percevoir aussi les créatures invisibles",
+            "dr": 2,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "You can detect invisible creatures within the affected area."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-3",
+            "label": "Prendre pour cible sans ligne de vue",
+            "dr": 3,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "You can target detected creatures with spells even if you do not have line of sight, so long as they are still within range."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "veille-des-flammes",
+            "durationHours": {
+              "bonusOf": "intelligence"
+            },
+            "passive": [
+              {
+                "op": "sentinelle",
+                "skill": {
+                  "id": "perception"
+                },
+                "valeur": 100,
+                "tailleMin": "minuscule"
+              }
+            ]
+          },
+          {
+            "op": "narrative",
+            "text": "You can detect and perceive any creature within your Intelligence yards of the targeted forge (or campfire), even if they are hidden. You can see targets remotely, irrespective of line of sight or your distance from the forge."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacrifice-1-item",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "overcasting",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "bd912721d7f480f4"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 102,
+      "note": "HEPG 45 l.137"
+    },
+    "maison": "HEPG 45 l.149 fait percevoir toute créature sans chiffrer la perception : une veille de Perception à 100, à toute Taille, qui empêche la Surprise. Valeur maison révisable."
+  },
+  {
+    "id": "divination-par-les-pierres",
+    "type": "spells",
+    "label": "Divination par les pierres",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "special",
+      "text": "(Bonus d’Intelligence) milles"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "intelligence"
+      },
+      "unit": "hours"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "caster",
+                  "what": "effet",
+                  "effet": "offrande-de-vaul"
+                },
+                {
+                  "kind": "has",
+                  "who": "caster",
+                  "what": "sequelle",
+                  "ref": {
+                    "id": "cecite"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "dr-3",
+            "label": "Déceler aussi l’ithilmar",
+            "dr": 3,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "In addition to other minerals, you detect the presence of ithilmar."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "mineraux-rares"
+            },
+            "count": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacrifice-1-item",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 3,
+          "sum": "3422aa7bb9c824b4"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 103,
+      "note": "HEPG 45 l.157"
+    },
+    "maison": "HEPG 45 l.169 laisse au MJ la présence des minéraux et leur quantité : le Sort réussi en trouve partout, 1d10 unités prises sur place. Valeur maison révisable."
+  },
+  {
+    "id": "feux-de-la-perfection",
+    "type": "spells",
+    "label": "Feux de la perfection",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 objet",
+      "surUnObjet": true
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "sequelle",
+              "ref": {
+                "id": "cecite"
+              }
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "dr-5",
+            "label": "Ouvrir l’objet à un autre sort de Vaul",
+            "dr": 5,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "ouvrageEnCours",
+                    "rouvre": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "ouvrageEnCours",
+            "sur": "magique",
+            "sansAleas": true
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacrifice-blindness",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "a36c206d23e87f3e"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 103,
+      "note": "HEPG 45 l.177"
+    }
+  },
+  {
+    "id": "sagesse-de-l-acier-celeste",
+    "type": "spells",
+    "label": "Sagesse de l’acier céleste",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 11,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 objet",
+      "surUnObjet": true
+    },
+    "duration": {
+      "kind": "special",
+      "text": "1 Activité"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "sequelle",
+              "ref": {
+                "id": "cecite"
+              }
+            }
+          ]
+        },
+        "prix": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "delta": {
+              "sign": -1,
+              "dice": {
+                "n": 0,
+                "sides": 10,
+                "plus": 1
+              }
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-4",
+            "label": "Fragiliser un objet d’ithilmar",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "You can instantly weaken an ithilmar item, making it brittle as dry wood."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "sequelle",
+              "ref": {
+                "id": "cecite"
+              }
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "dr-6",
+            "label": "Forger un objet magique en ithilmar",
+            "dr": 6,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "ouvrageEnCours",
+                    "sur": "magique",
+                    "enc": -2
+                  }
+                ]
+              }
+            },
+            "remplace": true
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "ouvrageEnCours",
+            "sur": "ordinaire",
+            "enc": -2
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacrifice-blindness",
+          "secOcc": 2,
+          "b0": 0,
+          "finSec": "overcasting",
+          "finSecOcc": 2,
+          "b1": 1,
+          "sum": "276930885c82a34d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 103,
+      "note": "HEPG 45 l.197"
+    }
+  },
+  {
+    "id": "forteresse-de-hotek",
+    "type": "spells",
+    "label": "Forteresse de Hotek",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 14,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 salle ou bâtiment abritant une forge (maximum)"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "surincantation": [
+      {
+        "condition": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "caster",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "sequelle",
+              "ref": {
+                "id": "cecite"
+              }
+            }
+          ]
+        },
+        "options": [
+          {
+            "id": "barriere-de-flammes",
+            "label": "Une défense de plus : barrière de flammes",
+            "dr": 2,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "The chamber or building is surrounded by a *Firewall* spell (**WFRP**, page 248)."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "armure-magique",
+            "label": "Une défense de plus : armure magique",
+            "dr": 2,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "protection",
+                      "value": 9
+                    },
+                    "durationHours": {
+                      "bonusOf": "force-mentale"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "garde-metallique",
+            "label": "Une défense de plus : garde métallique",
+            "dr": 2,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Metal objects that touch the walls are cursed by the *Crucible* of Chamon spell (**WFRP**, page 249). When you cast the spell, you can exempt creatures from having their objects melted."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "portes-renforcees",
+            "label": "Une défense de plus : portes renforcées",
+            "dr": 2,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Regular doors become magically reinforced (TB 5, W 15), and reinforced doors become equivalent to gates (TB 10, W 30). Gates can only be harmed by siege weapons."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "choix",
+      "invite": "La forge reçoit l’une de ces défenses : barrière de flammes, armure magique, garde métallique ou portes renforcées",
+      "alternative": true,
+      "oui": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "narrative",
+              "text": "The chamber or building is surrounded by a *Firewall* spell (**WFRP**, page 248)."
+            }
+          ]
+        }
+      },
+      "non": {
+        "kind": "choix",
+        "invite": "La forge reçoit l’une de ces défenses : barrière de flammes, armure magique, garde métallique ou portes renforcées",
+        "alternative": true,
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "protection",
+                  "value": 9
+                },
+                "durationHours": {
+                  "bonusOf": "force-mentale"
+                }
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "choix",
+          "invite": "La forge reçoit l’une de ces défenses : barrière de flammes, armure magique, garde métallique ou portes renforcées",
+          "alternative": true,
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Metal objects that touch the walls are cursed by the *Crucible* of Chamon spell (**WFRP**, page 249). When you cast the spell, you can exempt creatures from having their objects melted."
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Regular doors become magically reinforced (TB 5, W 15), and reinforced doors become equivalent to gates (TB 10, W 30). Gates can only be harmed by siege weapons."
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacrifice-blindness",
+          "secOcc": 3,
+          "b0": 0,
+          "finSec": "overcasting",
+          "finSecOcc": 3,
+          "b1": 2,
+          "sum": "c55d9829e630810c"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 103,
+      "note": "HEPG 45 l.217"
+    }
   }
 ]

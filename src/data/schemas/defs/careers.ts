@@ -19,8 +19,10 @@ import {
 import { levelsForCareer, premierNiveau } from '../catalogue/porteurs';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { mutationALEntreeDeNiveauSchema } from '../grammaire/avancement';
+import { statutSousConditionSchema } from '../grammaire/campagne';
 import { coeurSchema, seuilsDesDomainesSchema } from '../grammaire/valeurs';
 import { sceneFlowSchema } from '../defs-scenes/effets';
+import { passifsDe } from '../grammaire/mecanique';
 
 export const file = 'careers.json';
 /** Les champs qui bornent la substitution `aLaPlaceDe`, refusés sans elle. */
@@ -68,6 +70,10 @@ const doc = document(
     suiteDesRevenus: sceneFlowSchema.optional(),
     /** HEPG 35 l.23 */
     seuilsDesDomaines: seuilsDesDomainesSchema.optional(),
+    /** HEPG 44 l.211 */
+    statutSous: statutSousConditionSchema.optional(),
+    /** HEPG 44 l.228 */
+    passive: passifsDe().optional(),
     /** CRB 021 l.460 */
     mendicite: z.literal(true).optional(),
     /** DSLF 094 l.7 */
@@ -102,6 +108,8 @@ const doc = document(
     avantLesRevenus: { label: 'Avant les Revenus', hint: 'Présent : ce que joue le héros avant de prendre ses Revenus de cette carrière, et qui pèse sur eux' },
     suiteDesRevenus: { label: 'Suite des Revenus', hint: 'Présent : ce que joue le héros après avoir pris ses Revenus de cette carrière' },
     seuilsDesDomaines: { label: 'Seuils d’un Domaine de plus', hint: 'Présents : ce que le dernier Domaine tenu exige avant un autre, à la place des seuils de l’espèce' },
+    statutSous: { label: 'Statut sous condition', hint: 'Présent : tant que sa condition est vraie, le porteur est tenu pour de ce Statut, à la place de celui de son niveau' },
+    passive: { label: 'Effets continus', hint: 'Présents : ce que tient qui suit la carrière' },
     mendicite: { label: 'Vit de mendicité', hint: 'Présente : le Test de gain de cette carrière se passe en mendiant' },
     enGeole: { label: 'Pratiquée en prison', hint: 'Présente : un détenu peut prendre cette carrière, et trouver parmi ses codétenus un tuteur pour ses Compétences et ses Talents' },
   },

@@ -34,6 +34,7 @@ import { champsDAccesDuPorteur, META_DE_L_ACCES, refuserLAccesMuet } from '../gr
 import { metierIllegalSchema } from '../grammaire/metierIllegal';
 import { passifsDUneSpecSchema } from '../grammaire/passifsDUneSpec';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
+import { offresDuCatalogueSchema } from '../grammaire/offre';
 import { ref, refs } from '../grammaire/ref';
 import { incompatibleSchema, metaDIncompatible } from '../grammaire/reference';
 import { surincantationDuDomaineSchema } from '../grammaire/sort';
@@ -137,6 +138,8 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
+    /** HEPG 45 l.55, l.69, l.77 */
+    offres: offresDuCatalogueSchema.optional(),
     /** HEPG 19 l.25, l.27 ; HEPG 20 l.24-26 */
     passiveParSpec: listeSansCle(z.array(passifsDUneSpecSchema).min(1)).optional(),
     /** ADE3 71 l.11 ; DPG 21 l.117 */
@@ -187,6 +190,7 @@ const doc = document(
       hint: 'Capacité de combat à laquelle le Talent se rattache (parade, initiative, avantage de groupe…)',
     },
     chefDeGuerre: { label: 'Chef de guerre', hint: 'Forme `resiste` : les alliés commandés résistent à une Psychologie par le Commandement du porteur ; forme `niveauAuDR` : les alliés en vue ajoutent son Niveau au DR d’un Test de la Caractéristique nommée' },
+    offres: { label: 'Offres', hint: 'Ce que le porteur peut entreprendre hors combat' },
     surincantation: { label: 'Options de Surincantation', hint: 'Options que le Talent ouvre aux sorts d’un Domaine' },
     incompatible: metaDIncompatible,
     metierIllegal: { label: 'Métier illégal', hint: 'Présent : le Talent ajoute aux Revenus et coûte un Échelon de Statut devant qui n’est pas du milieu' },

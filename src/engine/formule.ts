@@ -12,7 +12,7 @@ import { niveauDuTalent } from './talentsPossedes';
 import { formatDice, type DiceSpec } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
-import type { Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
+import type { DesAuDR, Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
 
 /** Le champ du contexte où se lit chaque DR du lancer qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
 export const CHAMP_DU_DR = { incantation: 'drDIncantation', option: 'drDOption' } as const satisfies Record<Exclude<NonNullable<PerSL['de']>, 'auteur'>, keyof OpsCtx>;
@@ -153,9 +153,25 @@ export function valeurAuxDes(
 /** Le DR que lit le terme `t`, 0 hors d'un Test. */
 const valeurDuDR = (t: Extract<TermeDeJet, { sl: unknown }>, drs: DrsDuCtx): number => drLu(drs, t.sl === true ? undefined : t.sl) ?? 0;
 
+/** Les dés `spec` comptent-ils autant de dés que le DR ? */
+export const estAuDR = (spec: DiceSpec | DesAuDR): spec is DesAuDR => typeof spec.n === 'object';
+
+/** Les dés à lancer pour `spec` sous les DR `drs`, `undefined` quand aucun ne tombe. HEPG 45 l.69 */
+export function desTires(spec: DiceSpec | DesAuDR, drs: DrsDuCtx): DiceSpec | undefined {
+  if (!estAuDR(spec)) return spec;
+  const n = Math.max(0, drLu(drs, undefined) ?? 0);
+  return n ? { n, sides: spec.sides } : undefined;
+}
+
+/** La valeur des dés `spec`, résolus par `de` ; 0 sans dé à lancer. */
+const valeurDesDes = (spec: DiceSpec | DesAuDR, de: (spec: DiceSpec) => number, drs: DrsDuCtx): number => {
+  const tires = desTires(spec, drs);
+  return tires ? de(tires) : 0;
+};
+
 /** Le terme de jet `t`, son dé résolu par `de`. */
 const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, drs: DrsDuCtx = {}): number =>
-  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? valeurDuDR(t, drs) : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
+  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? valeurDuDR(t, drs) : 'tire' in t ? valeurNonLiee(t) : valeurDesDes(t.dice, de, drs));
 
 /** Le DR que lit un terme `{ sl }`, une échelle ou un palier : celui du Test courant, ou celui que nomme `de`. LRCC 23 l.235 ;
  *  LDB 47 l.17 */

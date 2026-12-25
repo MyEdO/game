@@ -7526,5 +7526,100 @@
       "page": 78,
       "note": "DPG 20 l.783"
     }
+  },
+  {
+    "id": "pretre-forgeron-de-vaul",
+    "type": "careers",
+    "label": "Prêtre-forgeron de Vaul",
+    "labelF": "Prêtresse-forgeronne de Vaul",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "haut-elfe",
+      "elfe-sylvain"
+    ],
+    "coeur": "4e",
+    "prolonge": {
+      "id": "mage"
+    },
+    "statutSous": {
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "sorts",
+              "sorts": [
+                "touche-de-l-artiste",
+                "patience-de-vaul",
+                "grace-de-vaul",
+                "rage-de-vaul",
+                "divination-par-les-flammes",
+                "divination-par-les-pierres",
+                "feux-de-la-perfection",
+                "sagesse-de-l-acier-celeste",
+                "forteresse-de-hotek"
+              ],
+              "min": 9
+            }
+          },
+          {
+            "kind": "sorts",
+            "domaine": {
+              "id": "haute-magie"
+            },
+            "hors": [
+              "touche-de-l-artiste",
+              "patience-de-vaul",
+              "grace-de-vaul",
+              "rage-de-vaul",
+              "divination-par-les-flammes",
+              "divination-par-les-pierres",
+              "feux-de-la-perfection",
+              "sagesse-de-l-acier-celeste",
+              "forteresse-de-hotek"
+            ],
+            "min": 1
+          }
+        ]
+      },
+      "statut": {
+        "tier": "argent",
+        "standing": 2
+      }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "characteristic": "sociabilite",
+        "groupes": [
+          "elfe"
+        ]
+      }
+    ],
+    "maison": "HEPG 44 l.225-228 : le livre laisse au MJ de juger la conduite du prêtre ; lecture maison révisable : elle est réputée fidèle, et ses Tests de Sociabilité envers un Elfe y gagnent +1 DR.",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf-wood-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9a008b9c405f83b5"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 100,
+      "note": "HEPG 45 l.3 ; HEPG 44 l.211, l.228"
+    }
   }
 ]

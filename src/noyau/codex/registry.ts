@@ -47,6 +47,7 @@ import {
   saisonSchema,
   symptomSeveritySchema,
   genreDArmeSchema,
+  trappingCategorieSchema,
 } from '../../data/schemas/grammaire/valeurs';
 import { file as fichierDisponibilite } from '../../data/schemas/defs/disponibilite';
 import { file as fichierRecolte } from '../../data/schemas/defs/recolte';
@@ -110,7 +111,6 @@ import {
   issueDuTestSchema,
 } from '../../data/schemas/grammaire/valeurs';
 import { graviteSchema } from '../../data/schemas/grammaire/campagne';
-import { trappingCategorieSchema } from '../../data/schemas/defs/trappings';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { garanti } from '../../lib/garanti';

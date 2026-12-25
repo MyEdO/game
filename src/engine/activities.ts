@@ -903,12 +903,14 @@ export function prisesDesComposants(h: Pick<Combatant, 'id' | 'items'>, composan
   return { prises };
 }
 
-/** Les crans dont la pièce de créature `it` allège le Savoir (Magie) d'une séance, selon sa rareté de récolte ;
- *  `undefined` : elle n'y sert pas. ADE II 04 l.98 ; ZI 13 l.286 */
+/** Les crans dont l'objet `it` allège le Savoir (Magie) d'une séance : ceux de sa fiche, ou ceux de la rareté de récolte
+ *  d'une pièce de créature ; `undefined` : il n'y sert pas. ADE II 04 l.98 ; ZI 13 l.286 ; HEPG 45 l.169 */
 export function cransDeLIngredient(it: ItemInstance, cat: Catalogue): number | undefined {
   const { crans, parSeance } = creationDArtefact(cat).ingredient;
+  if (it.destroyed || unitesDeLObjet(it) < parSeance) return undefined;
   const rarete = rareteDeLaPiece(it, cat);
-  return rarete && !it.destroyed && unitesDeLObjet(it) >= parSeance ? crans[rarete] : undefined;
+  const fiche: Pick<TrappingData, 'ingredientDArtefact'> | undefined = entreeDe('trappings', it.trappingId, cat);
+  return fiche?.ingredientDArtefact ?? (rarete && crans[rarete]);
 }
 
 /** Prix listé en sous de cuivre (`priceToMoney` = SOURCE UNIQUE de la conversion, marques comprises). */
@@ -946,6 +948,31 @@ export interface OuvrageVise { atouts: readonly string[]; defauts: readonly stri
  *  ADE II 04 l.25-36, l.92-94 */
 export const estUnArtefact = (t: Pick<TrappingData, 'artefact'> | undefined, atouts: readonly string[], cat: Catalogue): boolean =>
   !!t?.artefact || capacitesMagiques(cat).some((q) => atouts.includes(q));
+
+type Ouvrage = NonNullable<Combatant['craft']>;
+type OpDeLOuvrage = Extract<GameOp, { op: 'ouvrageEnCours' }>;
+
+/** Pourquoi l'op `o` ne change rien à l'ouvrage `craft` ; `null` : elle joue. HEPG 45 l.87, l.99, l.123, l.195 */
+export function refusDAmeliorerLOuvrage(craft: Ouvrage | undefined, o: OpDeLOuvrage, cat: Catalogue): 'aucun' | 'dejaAmeliore' | 'horsDeSaCible' | null {
+  if (!craft) return 'aucun';
+  if (o.rouvre) return null;
+  if (craft.sort === 'pris') return 'dejaAmeliore';
+  const t = entreeDe('trappings', craft.trappingId, cat);
+  if (o.categories && !(t && o.categories.some((c) => c === t.categorie))) return 'horsDeSaCible';
+  return craft.sort === 'rouvert' || estUnArtefact(t, craft.atouts, cat) === (o.sur === 'magique') ? null : 'horsDeSaCible';
+}
+
+/** L'ouvrage `craft` sous l'op `o`, que `refusDAmeliorerLOuvrage` admet. PUR. HEPG 45 l.87-215 */
+export function ouvrageAmeliore(craft: Ouvrage, o: OpDeLOuvrage): Ouvrage {
+  if (o.rouvre) return { ...craft, sort: 'rouvert' };
+  return {
+    ...craft, sort: 'pris',
+    atouts: [...new Set([...craft.atouts, ...(o.qualites ?? [])])],
+    ...(o.drDivise ? { drTarget: Math.ceil(craft.drTarget / o.drDivise) } : {}),
+    ...(o.enc ? { enc: (craft.enc ?? 0) + o.enc } : {}),
+    ...(o.sansAleas ? { sansAleas: true } : {}),
+  };
+}
 
 /** L'ouvrage `t` porte-t-il un Sort que choisit son créateur ? ADE II 04 l.400 */
 export const porteUnSort = (t: Pick<TrappingData, 'specsSource'> | undefined): boolean => t?.specsSource === 'sorts';

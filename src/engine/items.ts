@@ -829,9 +829,13 @@ export const objetsAPrix = (c: Combatant, cat: Catalogue): ItemInstance[] => (c.
 /** Les objets de `c` qui portent une magie (`estMagique`). HEPG 42 l.31, l.95 */
 export const objetsMagiques = (c: Combatant, cat: Catalogue): ItemInstance[] => (c.items ?? []).filter((i) => !i.destroyed && estMagique(i, cat));
 
-/** Les objets de `c` entre lesquels tire l'op `objetPerdu` `o` : ses objets magiques, sinon ceux qui ont un prix. */
-export const objetsAPerdre = (c: Combatant, o: { magiques?: true }, cat: Catalogue): ItemInstance[] =>
-  (o.magiques ? objetsMagiques(c, cat).filter((i) => !refusDOter(i, cat)) : objetsAPrix(c, cat));
+/** Les objets de `c` entre lesquels tire l'op `objetPerdu` `o` : ses objets magiques, sinon ceux qui ont un prix ; sous
+ *  `valeurMin`, ceux de ces derniers qui la valent et qu'il ne porte pas. HEPG 45 l.55 */
+export const objetsAPerdre = (c: Combatant, o: { magiques?: true; valeurMin?: number }, cat: Catalogue): ItemInstance[] => {
+  if (o.magiques) return objetsMagiques(c, cat).filter((i) => !refusDOter(i, cat));
+  const { valeurMin } = o;
+  return valeurMin === undefined ? objetsAPrix(c, cat) : objetsAPrix(c, cat).filter((i) => !i.equipped && valeurDeLObjet(i, cat) >= valeurMin);
+};
 
 /** L'objet le plus précieux de `c` parmi `parmi`, ceux qui ont un prix par défaut (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
 export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus(), parmi: readonly ItemInstance[] = objetsAPrix(c, cat)): ItemInstance | undefined {

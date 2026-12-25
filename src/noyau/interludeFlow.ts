@@ -130,6 +130,7 @@ import {
   EMPTY_FLOW,
   evalCondition,
   lierLesTirages,
+  reecrireFlow,
   tableQuiRemplace,
 } from '../engine/flowCore';
 import { apportAtteint, avecLaBenediction, etablissementsBatis, marqueDeLaSorte, marquesActives, niveauEnVue, structuresVacantes } from '../engine/croissances';
@@ -1397,13 +1398,14 @@ function livrerLOuvrage(get: Get, set: Set, h: Combatant, uid: string, activite:
  *  LDB 23 l.78 ; ADE II 04 l.102 ; ZI 13 l.447-466, l.804 ; CRB 021 l.149, l.482 */
 function naitreLOuvrage(get: Get, h: Combatant, activite: EffectSource | undefined, metier: RefDesignee | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
   const cat = get().catalogue;
-  const { trappingId, spec, atouts, defauts, composant, concoction } = garanti(h.craft, h.id, 'ouvrage d’Artisanat');
+  const { trappingId, spec, atouts, defauts, composant, concoction, enc } = garanti(h.craft, h.id, 'ouvrage d’Artisanat');
   const t = entreeDe('trappings', trappingId, cat);
   const deForce = composant?.prisDeForce ? t?.fabrication?.composant?.prisDeForce ?? [] : [];
   const qualities = [...atouts, ...defauts, ...deForce].flatMap((id) => { const q = entreeDe('qualities', id, cat); return q ? [{ id: q.id }] : []; });
   const objet = objetDeLOuvrage({ id: trappingId, spec, qualities }, h, get().forgerUnId, cat);
   h.craft = undefined;
   if (!objet) return undefined;
+  if (enc) objet.enc = Math.max(0, (objet.enc ?? 0) + enc);
   const doses = t && metier ? dosesEnPlusDeLOuvrage(h, metier, t, cat) : 0;
   if (doses) objet.qty = unitesDeLObjet(objet) + doses;
   if (concoction !== undefined) objet.concoction = concoction;
@@ -1534,6 +1536,10 @@ const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
   return { applique, insert };
 };
 
+/** La feuille `n` sans les ops qui tirent une Particularité ou une Malédiction, ou posent un Défaut. HEPG 45 l.195 */
+const sansLesAleas = (n: Flow): Flow => (n.kind === 'effet' && n.effet.type === 'ops'
+  ? { ...n, effet: { ...n.effet, ops: n.effet.ops.filter((o) => o.op !== 'rollTable' && !(o.op === 'poserDesQualites' && o.auChoix === 'defaut')) } } : n);
+
 /** Le total des deux Tests du produit fini dit ce que devient l'artefact, né chez le héros du projet ou livré à qui l'a
  *  commandé : la conséquence de sa bande sur l'objet, puis ses ops sur chacun des créateurs. ADE II 04 l.102-115 */
 const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => {
@@ -1546,6 +1552,7 @@ const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => 
   const def = garanti(activityById(produitFini.id, cat), produitFini.id, 'Activité du produit fini');
   const activite = { kind: 'activite', id: def.id } as const;
   const commandeDe = step.meta?.objetCommande;
+  const { sansAleas } = (commandeDe === undefined ? h.craft : undefined) ?? {};
   const ne = commandeDe === undefined ? { commande: undefined, ...garanti(naitreLOuvrage(get, h, activite, undefined), h.id, 'artefact achevé') } : livrerLOuvrage(get, set, h, commandeDe, activite);
   set(touchActors(get()));
   const applique = [ne.ligne];
@@ -1559,7 +1566,8 @@ const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => 
     ...(consequence ? [consequence] : []),
     ...(ops?.length ? createurs.map((heroId): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops } })) : []),
   ]);
-  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes }, def.label, { heroId: h.id, objet: { uid: ne.objet.uid, ...(ne.commande ? { commande: ne.commande } : {}) } }, issue));
+  const voulues = sansAleas ? etapes.map((e) => reecrireFlow(e, sansLesAleas)) : etapes;
+  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: voulues }, def.label, { heroId: h.id, objet: { uid: ne.objet.uid, ...(ne.commande ? { commande: ne.commande } : {}) } }, issue));
   return { applique, dejaDites: true };
 };
 

@@ -61,6 +61,7 @@ import { OCCUPER_LE_TOUR, refusDOrdonner } from './tourDeCampagne';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { fromBrass, type Money } from '../engine/money';
+import { horsDeLaScene } from '../engine/persistence';
 import type { Applique } from '../engine/faits';
 import type { PlayerText } from '../i18n/playerText';
 import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
@@ -641,7 +642,10 @@ export function sortiesDuLieu(get: Get, set: Set) {
     ecranDuLieu: () => {
       const ici = lieuDuGroupe(get());
       const resteIci = !!ici && get().scene?.id === ici.scene.id;
-      set({ lieuOuvert: false, ...(resteIci ? { enSceneDepuis: get().enSceneDepuis ?? get().gameTime } : {}) });
+      const sortis: Applique = [];
+      const { party, enSceneDepuis, gameTime, catalogue } = get();
+      set({ lieuOuvert: false, ...(resteIci && enSceneDepuis === null ? { enSceneDepuis: gameTime, party: party.map((h) => horsDeLaScene(h, sortis, catalogue)) } : {}) });
+      if (sortis.length) get().ecrireAuJournal(sortis);
       if (ici && !resteIci) get().quitterLaScene(ici.scene.id, ici.entry);
     },
   } satisfies Partial<SortiesDeFenetre>;

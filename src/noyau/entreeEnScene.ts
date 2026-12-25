@@ -35,13 +35,15 @@ import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { compteursDeRencontreRemis } from '../engine/persistence';
+import { compteursDeRencontreRemis, horsDeLaScene } from '../engine/persistence';
+import type { Applique } from '../engine/faits';
 
 /** La BORNE hors combat des compteurs de rencontre (`compteursDeRencontreRemis`) : la scène quittée `sceneId` les remet
- *  aux héros du groupe et aux fiches gardées de ses PNJ (`fichesDesPnj`). #2333 ; LDB 41 l.17 ; LDB 09 l.260 ; #5056 */
-function compteursDeRencontreBornesALaScene(s: Pick<Jeu, 'party' | 'fichesDesPnj'>, sceneId: string, cat: Catalogue): Pick<Jeu, 'party' | 'fichesDesPnj'> {
+ *  aux héros du groupe, dont les effets bornés à elle sortent dans `sortis` (`horsDeLaScene`), et aux fiches gardées de ses
+ *  PNJ (`fichesDesPnj`). #2333 ; LDB 41 l.17 ; LDB 09 l.260 ; #5056 ; HEPG 44 l.195 */
+function compteursDeRencontreBornesALaScene(s: Pick<Jeu, 'party' | 'fichesDesPnj'>, sceneId: string, sortis: Applique, cat: Catalogue): Pick<Jeu, 'party' | 'fichesDesPnj'> {
   return {
-    party: s.party.map((h) => compteursDeRencontreRemis(h, cat)),
+    party: s.party.map((h) => horsDeLaScene(compteursDeRencontreRemis(h, cat), sortis, cat)),
     fichesDesPnj: s.fichesDesPnj.map((g) => (g.sceneId === sceneId ? { ...g, fiche: compteursDeRencontreRemis(g.fiche, cat) } : g)),
   };
 }
@@ -211,8 +213,9 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe
       // courant n'atteint pas).
       const scene = garanti(sceneOuLOnEntre({ ...get(), sceneInstances }, sceneId), sceneId, 'scène auteur d’arrivée');
+      const sortis: Applique = [];
       set((s) => ({
-        ...(leaving ? compteursDeRencontreBornesALaScene(s, leaving.id, get().catalogue) : {}),
+        ...(leaving ? compteursDeRencontreBornesALaScene(s, leaving.id, sortis, get().catalogue) : {}),
         scene,
         sceneInstances,
         mode: 'exploration',
@@ -231,6 +234,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         campaignSceneId: target.id,
         enSceneDepuis: s.travelPlan ? null : s.gameTime,
       }));
+      if (sortis.length) get().ecrireAuJournal(sortis);
       if (target.startMessage) get().ecrireAuJournal(entreeDeNarration(dataLabel(target.startMessage.texte)));
       get().avancerLeTemps(TIME_COST.sceneTransition); // seam « tout est horodaté » : 0 en intérieur (paramétrable, #T2 extérieur/voyage)
       bus.emit(EVT.SCENE_DIRTY);

@@ -1192,6 +1192,11 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'reduceDiseaseDays' }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: '', benie: '' })],
       [{ op: 'reduceDiseaseDays', ciblee: true, benie: true }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: t('rest.fragTargeted'), benie: t('rest.fragAlreadyBlessed') })],
     ],
+    ouvrageEnCours: [
+      [{ op: 'ouvrageEnCours', cause: 'aucun' }, 'Cobaye n’a aucun ouvrage en cours, sans effet.'],
+      [{ op: 'ouvrageEnCours', cause: 'dejaAmeliore' }, 'Cobaye : son ouvrage en cours a déjà reçu un Sort, sans effet.'],
+      [{ op: 'ouvrageEnCours', cause: 'horsDeSaCible' }, 'Cobaye : ce Sort ne vise pas son ouvrage en cours, sans effet.'],
+    ],
     aideMedicale: [[{ op: 'aideMedicale' }, t('op.sansAideMedicaleAttendue', { name: 'Cobaye' })]],
     nourrir: [
       [{ op: 'nourrir', cause: 'journeeCouverte' }, 'Cobaye a déjà mangé à sa faim aujourd’hui.'],

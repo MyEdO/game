@@ -59612,5 +59612,188 @@
       "page": 61,
       "note": "DPG 20 l.309"
     }
+  },
+  {
+    "id": "pretre-forgeron-de-vaul-3",
+    "type": "careerLevels",
+    "label": "Prêtre-forgeron",
+    "labelF": "Prêtresse-forgeronne",
+    "career": {
+      "id": "pretre-forgeron-de-vaul"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "art",
+        "spec": "gravure"
+      },
+      {
+        "id": "focalisation",
+        "spec": "haute-magie"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "metier",
+        "spec": "forgeron"
+      }
+    ],
+    "gain": {
+      "id": "metier",
+      "spec": "forgeron"
+    },
+    "talents": [
+      {
+        "id": "artiste",
+        "spec": "gravure"
+      },
+      {
+        "id": "meditation-des-cadai"
+      },
+      {
+        "id": "maitre-artisan",
+        "spec": "forgeron"
+      },
+      {
+        "id": "haute-magie"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "livre-religion"
+      },
+      {
+        "id": "symbole-religieux",
+        "spec": "Vaul"
+      },
+      {
+        "id": "outils-professionnels-forgeron"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "dexterite",
+      "intelligence",
+      "force-mentale",
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 2
+    },
+    "maison": "HEPG 44 l.209 renvoie à la Compétence en italique du niveau 3, que HEPG 45 l.23 n’imprime pas ; lecture maison révisable : Métier (Forgeron).",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 100,
+      "note": "HEPG 45 l.21"
+    }
+  },
+  {
+    "id": "pretre-forgeron-de-vaul-4",
+    "type": "careerLevels",
+    "label": "Maître prêtre-forgeron",
+    "labelF": "Maîtresse prêtresse-forgeronne",
+    "career": {
+      "id": "pretre-forgeron-de-vaul"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "intuition"
+      }
+    ],
+    "talents": [
+      {
+        "id": "travailleur-qualifie",
+        "spec": "forgeron"
+      },
+      {
+        "id": "l-esprit-domine-le-corps"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "perseverant"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Cécité",
+        "nature": "intangible"
+      },
+      {
+        "id": "atelier-forgeron"
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 4
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 100,
+      "note": "HEPG 45 l.29"
+    }
+  },
+  {
+    "id": "pretre-forgeron-de-vaul-5",
+    "type": "careerLevels",
+    "label": "Archiprêtre de la forge",
+    "labelF": "Archiprêtresse de la forge",
+    "career": {
+      "id": "pretre-forgeron-de-vaul"
+    },
+    "level": 5,
+    "skills": [
+      {
+        "id": "commandement"
+      }
+    ],
+    "talents": [
+      {
+        "id": "visions-sacrees"
+      },
+      {
+        "id": "magnum-opus"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "obstine"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "minerai-d-ithilmar"
+      },
+      {
+        "text": "Objet magique"
+      },
+      {
+        "label": "Apprenti prêtre-forgeron",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 7
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 100,
+      "note": "HEPG 45 l.37"
+    }
   }
 ]

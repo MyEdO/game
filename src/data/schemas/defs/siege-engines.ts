@@ -4,7 +4,8 @@ import { metaDesChamps } from '../grammaire/meta';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { availabilitySchema, familleDEnginSchema, moneySchema } from '../grammaire/valeurs';
 import { champsDesVues, metaDesVues, refuserLesVues } from '../grammaire/vues';
-import { categorieDArmeSchema, lireLesGroupesDeSiege, profilDArmeDeCatalogueSchema } from './trappings';
+import { categorieDArmeSchema } from '../grammaire/valeurs';
+import { lireLesGroupesDeSiege, profilDArmeDeCatalogueSchema } from './trappings';
 
 export const file = 'siege-engines.json';
 export const famille = 'entite';

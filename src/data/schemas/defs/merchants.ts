@@ -9,7 +9,7 @@ import { marqueDeListe, marquerCollection } from '../grammaire/collection-cle';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../grammaire/sousListes';
 import { document } from '../grammaire/document';
-import { trappingCategorieSchema } from './trappings';
+import { trappingCategorieSchema } from '../grammaire/valeurs';
 
 export const file = 'merchants.json';
 export const famille = 'entite';

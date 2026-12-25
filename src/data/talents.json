@@ -15630,7 +15630,7 @@
       ]
     },
     "refus": {
-      "texte": "La Haute Magie demande de canaliser Qhaysh et la bénédiction d’Isha.",
+      "texte": "La Haute Magie demande de canaliser Qhaysh et la bénédiction d’Isha, *Béni d’Isha*, que donnent la carrière de Mage, au niveau 3, ou un Apprentissage particulier.",
       "adapteDe": {
         "book": "guide-des-hauts-elfes",
         "page": 83,
@@ -15639,7 +15639,109 @@
     },
     "confereTrait": {
       "id": "runes-des-cadai"
-    }
+    },
+    "offres": [
+      {
+        "id": "offrande-de-vaul",
+        "label": "Sacrifier un objet ouvragé à Vaul",
+        "when": {
+          "kind": "sorts",
+          "sorts": [
+            "divination-par-les-flammes",
+            "divination-par-les-pierres"
+          ],
+          "min": 1
+        },
+        "refus": {
+          "texte": "Aucun de ses sorts ne demande un tel sacrifice.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 101,
+            "note": "HEPG 45 l.55"
+          }
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "objetPerdu",
+                "tirage": "moinsPrecieux",
+                "valeurMin": 480
+              },
+              {
+                "op": "effetDurable",
+                "effet": "offrande-de-vaul",
+                "durationHours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "s-aveugler-pour-vaul",
+        "label": "Sacrifier ses yeux à Vaul",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "sorts",
+              "sorts": [
+                "divination-par-les-flammes",
+                "divination-par-les-pierres",
+                "feux-de-la-perfection",
+                "sagesse-de-l-acier-celeste",
+                "forteresse-de-hotek"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "sequelle",
+                "ref": {
+                  "id": "cecite"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Aucun de ses sorts ne demande un tel sacrifice, ou il est déjà fait.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 101,
+            "note": "HEPG 45 l.55"
+          }
+        },
+        "flow": {
+          "kind": "choix",
+          "invite": "Perdre la vue, à jamais",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "poserLaSequelle",
+                  "trauma": {
+                    "id": "cecite"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "assistant-animal",
@@ -17525,5 +17627,396 @@
         "tir-en-vol"
       ]
     }
+  },
+  {
+    "id": "l-esprit-domine-le-corps",
+    "type": "talents",
+    "label": "L’esprit domine le corps",
+    "max": 3,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-3",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8aba8806853763ab"
+        }
+      ]
+    },
+    "specs": [],
+    "offres": [
+      {
+        "id": "niveau-1",
+        "label": "Contempler en silence",
+        "temps": {
+          "minutes": 20
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "talent",
+                "id": "l-esprit-domine-le-corps",
+                "niveau": 2
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Ce que donne la méditation dépend du niveau du Talent.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 101,
+            "note": "HEPG 45 l.71"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "esprit-domine-le-corps",
+                  "durationHours": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "dice": {
+                          "n": {
+                            "sl": true
+                          },
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "grantTrait",
+                      "trait": {
+                        "id": "insensible-a-la-douleur"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "id": "niveau-2",
+        "label": "Contempler en silence",
+        "temps": {
+          "minutes": 20
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "talent",
+              "id": "l-esprit-domine-le-corps",
+              "niveau": 2
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "talent",
+                "id": "l-esprit-domine-le-corps",
+                "niveau": 3
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Ce que donne la méditation dépend du niveau du Talent.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 101,
+            "note": "HEPG 45 l.71"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "esprit-domine-le-corps",
+                  "durationHours": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "dice": {
+                          "n": {
+                            "sl": true
+                          },
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "grantTrait",
+                      "trait": {
+                        "id": "insensible-a-la-douleur"
+                      }
+                    },
+                    {
+                      "op": "conditionWard",
+                      "etats": [
+                        "aveugle"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "narrative",
+                  "text": "You gain divine sight. You can see the shapes of objects or creatures in your mind's eye, but not colours, facial expressions, or fine details, save in crafted objects."
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "id": "niveau-3",
+        "label": "Contempler en silence",
+        "temps": {
+          "minutes": 20
+        },
+        "when": {
+          "kind": "talent",
+          "id": "l-esprit-domine-le-corps",
+          "niveau": 3
+        },
+        "refus": {
+          "texte": "Ce que donne la méditation dépend du niveau du Talent.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 101,
+            "note": "HEPG 45 l.71"
+          }
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "esprit-domine-le-corps",
+                  "durationHours": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      {
+                        "dice": {
+                          "n": {
+                            "sl": true
+                          },
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "grantTrait",
+                      "trait": {
+                        "id": "insensible-a-la-douleur"
+                      }
+                    },
+                    {
+                      "op": "conditionWard",
+                      "etats": [
+                        "aveugle"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "narrative",
+                  "text": "You gain divine sight. You can see the shapes of objects or creatures in your mind's eye, but not colours, facial expressions, or fine details, save in crafted objects."
+                },
+                {
+                  "op": "narrative",
+                  "text": "You can use Resolve to ignore Critical Wound penalties on Extended Tests (such as *Crafting* Endeavours)."
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 101,
+      "note": "HEPG 45 l.65"
+    },
+    "test": null
+  },
+  {
+    "id": "meditation-des-cadai",
+    "type": "talents",
+    "label": "Méditation des Cadai",
+    "max": 1,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "talent-cadai-meditation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4bc92aabe4c3ad72"
+        }
+      ]
+    },
+    "specs": [],
+    "offres": [
+      {
+        "id": "mediter",
+        "label": "Méditer une heure",
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "effetDurable",
+            "id": "meditation-des-cadai"
+          }
+        },
+        "refus": {
+          "texte": "La méditation ne se tente qu’une fois par jour.",
+          "adapteDe": {
+            "book": "guide-des-hauts-elfes",
+            "page": 101,
+            "note": "HEPG 45 l.77"
+          }
+        },
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "meditation-des-cadai",
+                    "durationHours": 24
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "priere"
+                },
+                "difficulty": "accessible"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "yenlui"
+                      },
+                      "delta": {
+                        "sign": 1,
+                        "dice": {
+                          "n": 0,
+                          "sides": 10,
+                          "plus": 2
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 101,
+      "note": "HEPG 45 l.75"
+    },
+    "test": null
   }
 ]

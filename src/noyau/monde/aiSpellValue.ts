@@ -530,7 +530,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return 4;
     case 'kill':
       return Math.max(1, subject.wounds.current);
-    case 'consacrerLeCorps':
+    case 'consacrerLeCorps': case 'ouvrageEnCours':
       return 0;
     case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
