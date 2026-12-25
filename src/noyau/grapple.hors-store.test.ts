@@ -2,13 +2,15 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult, runEnemyAI } from './combatFlow';
 import { availableAttacks } from './combatManeuvers';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { areGrappling, setGrapple } from '../engine/grapple';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
+import { resetCadence, setCadence } from '../engine/cadence';
+import { willAutoResolve } from './combatAuto';
 import { emptyScene } from './monde/scene';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -168,6 +170,42 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     expect([choix.options?.map((o) => o.key), choix.defaultChoice, choix.options?.[0].refus]).toEqual([['tester', 'briser'], 'tester', undefined]);
     draineCascade(g, 5, undefined, () => 'briser');
     expect([areGrappling(vif('h'), vif('e')), hasCondition(vif('h'), COND.empetre), g().battle!.acted, g().pendingCascade]).toEqual([false, false, false, null]);
+  });
+
+  /** MUTATION : `ouvrirLEtape` sur le choix de `startGrapple` (`noyau/combatFlow.ts`) — rouge. */
+  it('en cadence Rapide, le choix d’ouverture attend le joueur, le Test choisi se joue d’office (#7103)', () => {
+    lutte({ advantage: elanFixe(2) });
+    try {
+      setCadence('rapide');
+      g().ouvrirLEmpoignade('e');
+      banc.reprendreLesEnAttente();
+      const choix = etape('ouvertureDEmpoignade');
+      expect([choix?.kind, choix?.chosen, willAutoResolve(g()), g().battle!.acted]).toEqual(['ouvertureDEmpoignade', undefined, false, false]);
+      imposerLesD100(10, 99); // la Force de e figée à la construction du Test, puis celle de h
+      g().jetRegler('cascade', 'choix', 'tester', choix!.id);
+      g().jetValider('cascade');
+      banc.jusquA((s) => !s.pendingCascade);
+      expect([g().pendingCascade, g().battle!.acted, areGrappling(vif('h'), vif('e'))]).toEqual([null, true, true]);
+    } finally { resetCadence(); }
+  });
+
+  it('en cadence Auto, le héros conduit par l’IA brise d’office au défaut du choix, sans l’Action (#7103)', () => {
+    banc = ouvrirLeBanc({ cadence: 'auto' });
+    lutte({ advantage: elanFixe(2), weapons: [ARC] });
+    const dOffice: boolean[] = [];
+    let actionAuBris: boolean | undefined;
+    const fin = banc.subscribe((s) => {
+      const choix = etape('ouvertureDEmpoignade');
+      if (choix && !choix.chosen) dOffice.push(willAutoResolve(g()));
+      if (actionAuBris === undefined && !areGrappling(vif('h'), vif('e'))) actionAuBris = s.battle!.acted;
+    });
+    runEnemyAI(banc.getState, banc.setState, 'h');
+    banc.jusquA((s) => actionAuBris !== undefined || s.battle!.turn !== 0);
+    fin();
+    banc.abandonner();
+    expect(dOffice, 'le pilote tranche le choix ouvert').toContain(true);
+    expect(dOffice).not.toContain(false);
+    expect([areGrappling(vif('h'), vif('e')), actionAuBris]).toEqual([false, false]);
   });
 
   it('briser dit tout l’Empêtré du héros retiré (LDB 14 l.161)', () => {

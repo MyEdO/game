@@ -64,7 +64,7 @@ import { fromBrass, type Money } from '../engine/money';
 import type { Applique } from '../engine/faits';
 import type { PlayerText } from '../i18n/playerText';
 import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
-import { ouvrirLEtape, testeurDOffice } from './rollSeam';
+import { testeurDOffice } from './rollSeam';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   appliqueDuChoixDeNegoce,
@@ -75,6 +75,7 @@ import {
   issueDuNegoce,
   entreesDuPrixTelQuel,
   oppositionDuMarchand,
+  ouvrirLeChoixDeNegoce,
   porteurDuChoix,
   refusDuNegoce,
   sansMarchander,
@@ -561,13 +562,14 @@ function genererLOffreDuLieu(s: EtatDeLEtal, { etablissement, offre, compagnie }
   return { poser: (get, set) => ouvrirLeNegoceDeLaPrise(get, set, id, sens, { merchantNegotiator: negociateur, opposed: oppositionDuMarchand(jet, label) }) };
 }
 
+/** Ouvre le choix de négoce de la prise `id` (`ouvrirLeChoixDeNegoce`), dans le sens `sens`. MyEdO/game#7103 */
 function ouvrirLeNegoceDeLaPrise(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensDuPrix, opposition: CascadeStepMeta): void {
   const prise = priseDuService(get(), id);
   const marchandeur = garanti(marchandeurDeLaPrise(get(), id), id.offre, 'marchandeur de la prise');
   const issue = sansMarchander(marchandeur);
   const decision = decisionDeLaPrise(get(), id, sens, issue);
   const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');
-  ouvrirLEtape(get, set, sens === 'achat'
+  ouvrirLeChoixDeNegoce(get, set, sens === 'achat'
     ? etapeDAchat(OFFRE_ACHAT_CHOIX, marchandeur, { ...id, ...opposition }, plein)
     : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), prise.libelle);
 }

@@ -1357,6 +1357,7 @@ import {
   candidatsDeLEtape,
   participantsDuJet,
   ouvrirLEtape,
+  openChoice,
   type ChoiceSpec,
   type HostSpec,
   type LigneDuGroupe,
@@ -2978,7 +2979,9 @@ export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combat
   });
   const voie = voieDEmpoignade(actor, foe, !!refusActionDepensee(battle!), !membre && gardeSaDistance(actor, sorts, banRangedActive(battle), cat), cat);
   const step = voie ? ouvertureDEmpoignade(get, actor, foe, membre, voie) : etapeDEmpoignade(get, actor, foe, membre);
-  if (step) ouvrirLEtape(get, set, step, tr('fenetre.empoignade'));
+  if (!step) return;
+  if (voie) openSequence(get, set, { title: tr('fenetre.empoignade'), purpose: 'test', steps: [step] });
+  else ouvrirLEtape(get, set, step, tr('fenetre.empoignade'));
 }
 
 /** Une victoire d'Empoignade (LDB 14 l.161) : applique `win[mode]` (DONNÉE) — `liberer` se libère SOI-MÊME,
@@ -13134,11 +13137,10 @@ export function startVisee(get: Get, set: SetFn, tireur: Combatant): void {
   const [premier] = cibles;
   if (!premier) return;
   if (cibles.length === 1) return viser(get, set, tireur, premier);
-  const etape = choiceStep({
-    id: idDansLaSequence(get, VISEE_KIND), kind: VISEE_KIND, label: tr('fenetre.viser'), actorId: tireur.id,
+  openChoice(get, set, {
+    title: tr('fenetre.viser'), purpose: 'test', id: idDansLaSequence(get, VISEE_KIND), kind: VISEE_KIND, label: tr('fenetre.viser'), actorId: tireur.id,
     options: cibles.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id, meta: { source: entiteDAction('visee') }, annulable: {},
   });
-  if (etape) ouvrirLEtape(get, set, etape, tr('fenetre.viser'));
 }
 
 /** `tireur` prend l'Action de Viser, sur `cible` quand la visée la retient. LDB 14 l.61 ; CRB 036 l.175 */

@@ -78,7 +78,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { jetDeLOpposition, oppositionDeLEtape, startCascade } from './cascade';
 import { tenuParUnHumain } from './sieges';
-import { choiceStep, entreeDOppositionFigee, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
+import { entreeDOppositionFigee, idDansLaSequence, monoStep, openChoice, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { garanti } from '../lib/garanti';
 import { designeGaranti } from './ligneDeJet';
@@ -1093,11 +1093,12 @@ function etapeDeBattement(get: Get, attacker: Combatant, foe: Combatant): BuiltC
 export function startBattement(get: Get, set: SetFn, attacker: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
-  const step = candidats.length === 1 ? etapeDeBattement(get, attacker, premier) : choiceStep({
-    id: idDansLaSequence(get, 'adversaireDuBattement'), kind: 'adversaireDuBattement', label: t('fenetre.battement'), actorId: attacker.id,
+  if (candidats.length > 1) return openChoice(get, set, {
+    title: t('fenetre.battement'), purpose: 'test', id: idDansLaSequence(get, 'adversaireDuBattement'), kind: 'adversaireDuBattement', label: t('fenetre.battement'), actorId: attacker.id,
     options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
     meta: { source: entiteDAction('battement') }, annulable: {},
   });
+  const step = etapeDeBattement(get, attacker, premier);
   if (step) ouvrirLEtape(get, set, step, t('fenetre.battement'));
 }
 
@@ -1121,11 +1122,12 @@ function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCasc
 export function startDistraire(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
-  const step = candidats.length === 1 ? etapeDeDistraire(get, mover, premier) : choiceStep({
-    id: idDansLaSequence(get, 'adversaireADistraire'), kind: 'adversaireADistraire', label: t('fenetre.distraire'), actorId: mover.id,
+  if (candidats.length > 1) return openChoice(get, set, {
+    title: t('fenetre.distraire'), purpose: 'test', id: idDansLaSequence(get, 'adversaireADistraire'), kind: 'adversaireADistraire', label: t('fenetre.distraire'), actorId: mover.id,
     options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
     meta: { source: entiteDAction('distraire') }, annulable: {},
   });
+  const step = etapeDeDistraire(get, mover, premier);
   if (step) ouvrirLEtape(get, set, step, t('fenetre.distraire'));
 }
 
@@ -1151,11 +1153,12 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
 export function startDesarmer(get: Get, set: SetFn, mover: Combatant, candidats: readonly Combatant[]): void {
   const [premier] = candidats;
   if (!premier) return;
-  const step = candidats.length === 1 ? etapeDuDesarmer(get, mover, premier) : choiceStep({
-    id: idDansLaSequence(get, 'adversaireADesarmer'), kind: 'adversaireADesarmer', label: t('fenetre.desarmer'), actorId: mover.id,
+  if (candidats.length > 1) return openChoice(get, set, {
+    title: t('fenetre.desarmer'), purpose: 'test', id: idDansLaSequence(get, 'adversaireADesarmer'), kind: 'adversaireADesarmer', label: t('fenetre.desarmer'), actorId: mover.id,
     options: candidats.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: premier.id,
     meta: { source: entiteDAction('desarmer') }, annulable: {},
   });
+  const step = etapeDuDesarmer(get, mover, premier);
   if (step) ouvrirLEtape(get, set, step, t('fenetre.desarmer'));
 }
 
@@ -1301,10 +1304,11 @@ export function startIntimider(get: Get, set: SetFn, mover: Combatant, action: I
   const options = intimidation.options(get, mover);
   const [premier] = options;
   if (!premier) return;
-  const step = cle ? intimidation.etape(get, mover, cle) : options.length === 1 ? intimidation.etape(get, mover, premier.key) : choiceStep({
-    id: idDansLaSequence(get, 'cibleDIntimidation'), kind: 'cibleDIntimidation', label: t('fenetre.intimider'), actorId: mover.id,
+  if (!cle && options.length > 1) return openChoice(get, set, {
+    title: t('fenetre.intimider'), purpose: 'test', id: idDansLaSequence(get, 'cibleDIntimidation'), kind: 'cibleDIntimidation', label: t('fenetre.intimider'), actorId: mover.id,
     options, defaultChoice: premier.key, meta: { source: entiteDAction(action) }, annulable: {},
   });
+  const step = intimidation.etape(get, mover, cle ?? premier.key);
   if (step) ouvrirLEtape(get, set, step, t('fenetre.intimider'));
 }
 
