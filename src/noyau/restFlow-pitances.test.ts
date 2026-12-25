@@ -22,18 +22,19 @@ const sansRation = combattantDeTest({ items: [] });
 const avecRation = combattantDeTest({
   items: [itemFromTrappingById('vivres-du-banc', idsDeTest, undefined, undefined, catalogue)!],
 });
+const A_TERRE = { travelPlan: null, vessel: null, gameTime: 0 };
 const nuit = (places: RestPlaces) => ({ places, couchages: places.auberge ? couchagesDeLAubergeDeScene(catalogue) : [] });
 const LIEUX: [string, ReturnType<typeof nuit>][] = [['auberge', nuit({ auberge: true })], ['maison', nuit({ maison: true })], ['plein air', nuit({ camp: true })], ['auberge et maison', nuit({ auberge: true, maison: true })]];
 
 describe('pitances du repos : le choix de troupe et celui du héros ont une source (#3059)', () => {
   it('le choix « pour toute la troupe » est le choix d’un héros sans ration, partout', () => {
-    for (const [nom, lieu] of LIEUX) expect(nourrituresDeTroupe(lieu), nom).toEqual(foodOptions(lieu, sansRation));
+    for (const [nom, lieu] of LIEUX) expect(nourrituresDeTroupe(lieu), nom).toEqual(foodOptions(A_TERRE, lieu, sansRation, catalogue));
   });
 
   it('la ration est personnelle : offerte au héros qui en porte une, jamais au choix de troupe', () => {
     for (const [nom, lieu] of LIEUX) {
-      expect(foodOptions(lieu, avecRation), nom).toContain('ration');
-      expect(foodOptions(lieu, avecRation).filter((f) => f !== 'ration'), nom).toEqual(nourrituresDeTroupe(lieu));
+      expect(foodOptions(A_TERRE, lieu, avecRation, catalogue), nom).toContain('ration');
+      expect(foodOptions(A_TERRE, lieu, avecRation, catalogue).filter((f) => f !== 'ration'), nom).toEqual(nourrituresDeTroupe(lieu));
     }
   });
 });

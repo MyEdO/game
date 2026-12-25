@@ -46,7 +46,7 @@ describe('l’asile de nuit (ACE 04 l.247)', () => {
     reposA({ id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { couchages: ASILE } });
     const [h] = vivants();
     expect(couchagesDeLaNuit(nuit(), g().party, h.id).map((c) => c.id)).toEqual(['commune', 'dehors']);
-    expect(foodOptions(nuit(), h).filter((f) => f !== 'ration')).toEqual(['repas', 'rien']);
+    expect(foodOptions(g(), nuit(), h, g().catalogue).filter((f) => f !== 'ration')).toEqual(['repas', 'rien']);
     expect(vivants().map((x) => nuit().perHero[x.id].lodging)).toEqual(vivants().map(() => 'commune'));
   });
 

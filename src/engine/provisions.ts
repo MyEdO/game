@@ -310,6 +310,9 @@ export type GardeManger = (besoin: number, a: Applique) => RepasDuJour | null;
  *  repas, sans rien prendre. Lustria 88 l.68 ; LDB 10 l.864, l.915 */
 export const vivresDuGroupe: GardeManger = () => 'repas';
 
+/** Le garde-manger de qui a choisi de ne rien manger. LDB 18 l.342 */
+export const aucunVivre: GardeManger = () => null;
+
 /** Le sac du héros : ses objets `isRations`, dans l'ordre de l'inventaire. LDB 66 l.20 */
 export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus()): GardeManger {
   return (besoin, a) => {

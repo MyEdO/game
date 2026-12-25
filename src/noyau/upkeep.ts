@@ -64,6 +64,7 @@ import { faitsDuRecalcul } from '../engine/faitsDeJauge';
 import { desDuRecalcul, type DeDuRecalcul } from './jaugesALaPorte';
 import { jaugesTenues, reglerLesJauges, type Jauge } from '../engine/jauges';
 import {
+  aucunVivre,
   dailyFoodUpkeep,
   dailyWaterUpkeep,
   feedFromMeal,
@@ -79,6 +80,7 @@ import {
   eauAssureeParmi,
   vivresDuGroupe,
   type GardeManger,
+  type LotDeVivres,
 } from '../engine/provisions';
 import { faitsDesVivres, navireVise } from './navireOps';
 import { peutTenter, testValue } from '../engine/skills';
@@ -507,6 +509,12 @@ interface ServiceDuJour {
   peutDeclarer?: CycleDeFiche['peutDeclarer'];
 }
 
+/** La cale où mange le groupe : celle du navire à bord en mer, `undefined` hors d'elle. MDG 14 l.238 */
+export function caleDuGroupe(s: Pick<Jeu, 'travelPlan' | 'vessel'>): { lots: LotDeVivres[] } | undefined {
+  const provisions = s.travelPlan?.sea != null ? s.vessel?.provisions : undefined;
+  return provisions && { lots: provisions };
+}
+
 /** Le voyageur `heroId` est-il sur un trajet aux vivres gâtés (`vivresGates`) ? Lustria 83 l.119 */
 const vivresGatesPour = (get: Get, heroId: string): boolean => !!trajetDEtape(get(), voyageursDuHeros(get(), heroId))?.vivresGates;
 
@@ -749,7 +757,9 @@ export function prochaineAubeDuCamp(s: Jeu & CatalogueDeLaPartie): number | unde
  *  (`repas`) n'ouvrent aucune révélation au pas d'horloge. */
 export function runDailyUpkeep(
   get: Get, set: Set,
-  opts: { fedDaily?: CouvertDuJour; nuitPayee?: Readonly<Record<string, Money>>; reposDepuis?: number; onDeferTest: (t: DeferredUpkeepTest) => void; onContagion: (c: ContagionSpec) => void;
+  opts: { fedDaily?: CouvertDuJour; nuitPayee?: Readonly<Record<string, Money>>; reposDepuis?: number;
+    /** Le couchage et la pitance réglés de chaque dormeur du repos ouvert à `reposDepuis`. #4770 */
+    perHero?: PendingRest['perHero']; onDeferTest: (t: DeferredUpkeepTest) => void; onContagion: (c: ContagionSpec) => void;
     /** Le camp de la compagnie du groupe à l'aube du jour `day` : ses `campeurs`. LDB 09 l.554 ; MyEdO/game#5859 */
     onCamp: (campeurs: Combatant[], day: number) => void },
 ): LigneDEntretien[] {
@@ -829,8 +839,10 @@ export function runDailyUpkeep(
   // Lustria 88 l.68 ; LSS 36 l.15
   const assures = vivresAssuresParmi(party);
   const hasWater = assures || eauAssureeParmi(party) || (waterLitres != null ? waterLitres > 0 : eauDuPays);
-  const provisions = aBord ? get().vessel?.provisions : undefined;
-  const cale = provisions && { lots: provisions };
+  const cale = caleDuGroupe(get());
+  const provisions = cale?.lots;
+  /** `h` a-t-il choisi « rien » (`perHero`) pour le jour qui finit à `minuit`, pendant son repos ? LDB 18 l.342 ; #4770 */
+  const jeune = (h: Combatant, minuit: number): boolean => opts.perHero?.[h.id]?.food === 'rien' && minuit > (opts.reposDepuis ?? minuit);
   const incubation = incubationPendantLeVoyage(get);
   const contagion = contracte(get, set, opts.onContagion);
   // LDB 66 l.12-16 ; MyEdO/game#5906
@@ -979,7 +991,7 @@ export function runDailyUpkeep(
         if (opts.fedDaily === 'offert' || nourriParSonTravail(h.id, minuit) || (opts.fedDaily === 'paye' && payeParSaCompagnie(h, d))) {
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
         }
-        attabler(h, !assures || vivresGatesPour(get, h.id));
+        attabler(h, !jeune(h, minuit) && (!assures || vivresGatesPour(get, h.id)));
       }
       for (const heros of membresNonLoges(reserveDuJour, idsAuMonde)) if (!absent(heros)) attabler(vivant(heros), true);
       // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324
@@ -992,7 +1004,7 @@ export function runDailyUpkeep(
         if (absent(h)) continue;
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const lignesDuJour = journeeDuHeros(h, {
-          gardeManger: nourris.has(h.id) || (assures && !vivresGatesPour(get, h.id)) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
+          gardeManger: jeune(h, minuit) ? aucunVivre : nourris.has(h.id) || (assures && !vivresGatesPour(get, h.id)) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
           hasWater,
           soigne: soigne(h, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)),
           joursEntreLesTestsDeFaim: joursEntreLesTestsDeFaim(get, h.id),

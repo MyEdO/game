@@ -101,6 +101,7 @@ import {
   appliquerLeTestDePrivation,
   donnerLesRations,
   jourSansSoins,
+  rationsDeLaCale,
   type Besoin,
   nourrirParLeFourrage,
 } from '../engine/provisions';
@@ -114,7 +115,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
-import { differe, reservistesAuCamp, runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from './upkeep';
+import { caleDuGroupe, differe, reservistesAuCamp, runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite, jouerDesOps, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
@@ -232,7 +233,7 @@ import { refuserGeste } from './refusVisible';
 import { garanti } from '../lib/garanti';
 import { libelleDuLitteral } from './libelles';
 import type { PlayerText } from '../i18n/playerText';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
@@ -758,7 +759,7 @@ function effectuerLEntretienDeLaNuitReglee(
   const contagion = [...exposition];
   const deferred: DeferredUpkeepTest[] = [];
   const camps: BuiltCascadeStep[] = [];
-  runDailyUpkeep(get, set, { ...couvert, reposDepuis: pas.debut, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
+  runDailyUpkeep(get, set, { ...couvert, reposDepuis: pas.debut, perHero: p.perHero, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
     // Le camp de cette aube se joue après le sommeil (`construireLesEtapesDeLaNuitReglee`).
     onCamp: (campeurs, day) => { if (day !== dayIndex(pas.fin)) camps.push(...etapesDuCampDuGroupe(get, campeurs, day)); } });
   const s = get();
@@ -942,12 +943,15 @@ export function lodgingOptions(p: Pick<PendingRest, 'places' | 'couchages'>): Co
 export const pitancesDuLieu = (p: Pick<PendingRest, 'places' | 'couchages'>): Extract<RestFood, 'repas' | 'maison'>[] => [...(couchageDuRepos(p, 'repas') ? ['repas' as const] : []), ...(p.places.maison ? ['maison' as const] : [])];
 
 /** Pitances proposées à un héros (orthogonales au couchage : manger à l'auberge et dormir dehors est permis).
- *  « ration » seulement si le héros en a une. */
-export function foodOptions(p: Pick<PendingRest, 'places' | 'couchages'>, hero: Combatant): RestFood[] {
-  return [...pitancesDuLieu(p), ...((hero.items ?? []).some(isRation) ? ['ration' as const] : []), 'rien'];
+ *  « ration » si le garde-manger de l'état `s` en a une au prochain minuit : la cale à bord en mer (`caleDuGroupe`), sinon
+ *  le sac du héros. MDG 14 l.238 ; LDB 66 l.20 ; #4770 */
+export function foodOptions(s: Pick<Jeu, 'travelPlan' | 'vessel' | 'gameTime'>, p: Pick<PendingRest, 'places' | 'couchages'>, hero: Combatant, cat: Catalogue): RestFood[] {
+  const cale = caleDuGroupe(s);
+  const servie = cale ? rationsDeLaCale(cale, (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY, cat)(1, []) !== null : (hero.items ?? []).some(isRation);
+  return [...pitancesDuLieu(p), ...(servie ? ['ration' as const] : []), 'rien'];
 }
 
-/** Pitances du choix « pour toute la troupe » : celles du lieu, sans la ration, qui dépend du sac de chacun. */
+/** Pitances du choix « pour toute la troupe » : celles du lieu, sans la ration, qui dépend du garde-manger de chacun. */
 export function nourrituresDeTroupe(p: Pick<PendingRest, 'places' | 'couchages'>): RestFood[] {
   return [...pitancesDuLieu(p), 'rien'];
 }
@@ -1049,10 +1053,11 @@ export function gesteDuRepos(s: Jeu): GesteFermable {
   return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDuRepos(s) };
 }
 
-/** Le réglage que la nuit propose à chaque héros vivant de `party`, le premier dont les bourses couvrent la note : sous un
+/** Le réglage que la nuit propose à chaque héros vivant du groupe, le premier dont les bourses couvrent la note : sous un
  *  toit d'abord, la chambre de troupe puis les couchages sans chambre, dehors en dernier ; sous chacun, la première
  *  pitance offerte, puis la suivante, aucune à qui a déjà pris le repas de la seule journée. LDB 66 l.12-16, l.28 */
-function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 'places'>, party: Combatant[], cat?: Catalogue): PendingRest['perHero'] {
+function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 'places'>): PendingRest['perHero'] {
+  const { party, catalogue: cat } = s;
   const vivants = party.filter((h) => !h.dead);
   const chambre = chambreDeTroupe(nuit);
   const chambres = chambre && appariementEnChambres(vivants, chambre);
@@ -1060,7 +1065,7 @@ function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 
   const toits: ((h: Combatant) => RestLodging)[] = [
     ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
   ];
-  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(nuit, h)));
+  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(s, nuit, h, cat)));
   const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
@@ -1085,7 +1090,7 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
       : couchages.map((couchage) => couchage === repas ? { ...couchage, prix: prixDuCouchage(couchage, quality, facteurAliments, st.catalogue) } : couchage),
   };
   const days = Math.max(1, opts.days ?? 1);
-  const perHero = nuitParDefaut({ ...nuit, quality, days }, st.party, st.catalogue);
+  const perHero = nuitParDefaut(st, { ...nuit, quality, days });
   // CHRONIQUE de voyage (#333) : une halte de voyage porte le jour FINALISÉ — on l'accumule sur le plan
   // (même `set` que la nuit à régler) pour que le trajet en vue (`voyageEnVue`) en tienne le journal (une journée par
   // jour passé), source unique (STRUCTURE `TravelRecapDay`, jamais une chaîne recomposée). No-op hors halte.
@@ -1166,7 +1171,14 @@ function servirLaPitance(h: Combatant, food: RestFood): Applique {
  *  validation du repos (`fenetreValider('repos')`), que l'hôte joue au quorum, la note couverte. */
 function dormir(get: Get, set: Set): void {
   const s = get();
-  const p = s.pendingRest!;
+  const reglee = s.pendingRest!;
+  // « rien » ne refuse que la ration offerte (`foodOptions`) : à qui n'en a pas, le garde-manger du jour reste ouvert à ce
+  // que le camp ou un des siens y apporte. LDB 09 l.554 ; LDB 10 l.864, l.915 ; #4770
+  const p: PendingRest = { ...reglee, perHero: { ...reglee.perHero } };
+  for (const h of s.party) {
+    const cfg = p.perHero[h.id];
+    if (cfg?.food === 'rien' && !foodOptions(s, reglee, h, s.catalogue).includes('ration')) p.perHero[h.id] = { ...cfg, food: 'ration' };
+  }
 
   // 1. La note d'auberge (LDB 66) — dépense de BANDE tirée gloutonnement des bourses, au profit de chaque dormeur
   //    pour sa part (`partsDuRepos`), couverte par la validation (`FERMETURES_DE_LA_VALIDATION.rest`) ; la part de
@@ -1187,7 +1199,7 @@ function dormir(get: Get, set: Set): void {
     const cfg = p.perHero[h.id];
     if (!cfg || h.dead) continue;
     repas.push(...servirLaPitance(h, cfg.food));
-    // 'ration' : consommée par l'entretien quotidien (#T3) ; 'rien' : la Faim suivra son cours.
+    // 'ration' et 'rien' : le garde-manger du jour franchi (`runDailyUpkeep`, `perHero`).
     extraContagion.push(...contagionsDesCouchages(p, cfg, h, dayIndex(get().gameTime), s.catalogue));
   }
   if (repas.length) get().ecrireAuJournal(repas);
