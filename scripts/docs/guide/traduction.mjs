@@ -3,6 +3,9 @@
 /** La part de mots anglais d'un texte : ce qui reste d'une citation dans une synthèse. PURE. */
 const MOT_ANGLAIS = /(?<!\p{L})(?:the|of|and|your|you|with|when|from|that|this|if|is|are|for|their|any|must|may|which)(?!\p{L})/giu
 export const motsAnglais = (texte) => (texte.match(MOT_ANGLAIS) ?? []).length
+const MOT_FRANCAIS = /[àâçèéêëîïôùûœ]|(?<!\p{L})(?:l[ea]s?|une?|d[eu]s?|et|en|sur|est|ou|par|aux?|dans|pour|son|sa|ses|ne|pas)(?!\p{L})|[ldnscj][’'](?=\p{L})/iu
+/** Un texte d'un livre en VO que rien ne montre français : « Garlic Ropes » n'a aucun mot-outil anglais. PURE. */
+export const resteEnAnglais = (texte) => motsAnglais(texte) > 0 || (/\p{L}{3}/u.test(texte) && !MOT_FRANCAIS.test(texte))
 
 const AVANTAGE = [
   [/([ldLD]|[Qq]u)['’]Avantages?\b/g, '$1’Élan'],

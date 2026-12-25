@@ -37,6 +37,7 @@
 - [Gabarits d'Orques et de Gobelins — TT 03](#gabarits-dorques-et-de-gobelins--tt-03)
 - [Gabarits de trolls — TT 10](#gabarits-de-trolls--tt-10)
 - [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm) — `TNP 06 l.7`, `TNP 12 l.5-7`, `TNP 23 l.25-33`, `WBM 13 l.5`, `WBM 14 l.5`
+- [Gabarits d'esprits des bois et d'objets animés (Salzenmund, EERC)](#gabarits-desprits-des-bois-et-dobjets-animés-salzenmund-eerc)
 - [Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)](#où-vivent-les-morts-sans-repos-ldb-lrc-ade-i-eerc-ew-tnp) — `LDB 56 l.24`, `ADE I 05 l.166`, `EW 05 l.31`, `TNP 03 l.9`
 
 ---
@@ -917,6 +918,79 @@ Les profils et les exemples nommés sont au [catalogue](catalogue-creatures.md).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairegabarits-de-morts-vivants-et-du-chaos-tnp-wbm)
 
+## Gabarits d'esprits des bois et d'objets animés (Salzenmund, EERC)
+
+**Source :** Salzenmund 59 l.27-105, EERC 027 l.13-17
+
+### Règle
+
+#### Esprits des bois › Appliquer un gabarit
+
+**Prends l'Esprit des bois et ajoute ce que donne sa nature.** Les Compétences sont leur valeur finale ; une Compétence plus basse que sa Caractéristique prend celle-ci. (Salzenmund 59 l.27, Salzenmund 59 l.29)
+
+**Un esprit qui sert une Naïade** peut avoir *Amphibie* au lieu d'*Arboricole*. (Salzenmund 59 l.105)
+
+#### Esprits des bois › Pie-grièche
+
+- **En plus** : 10 en Capacité de Combat, Initiative, Sociabilité. 6 en Dextérité. 5 en Capacité de Tir et en Endurance. 5 de moins en Intelligence. (Salzenmund 59 l.39)
+- **Traits** : *Vol 8, Rage, Nuée, Pisteur*. (Salzenmund 59 l.41)
+- **Compétences** : Corps à corps (Base) 58, Pistage 47. (Salzenmund 59 l.41)
+- **Talents** : *Charge berserk, Frappe précise, Frappe blessante*. (Salzenmund 59 l.41)
+
+#### Esprits des bois › Malicieux
+
+- **En plus** : 20 en Intelligence. 15 en Sociabilité. 10 en Capacité de Combat, Initiative, Force Mentale. (Salzenmund 59 l.51)
+- **Traits** : *Perturbant, Vol 6, Lanceur de Sorts (Magie mineure)*. (Salzenmund 59 l.53)
+- **Compétences** : Représentation (Danser) 65, Charme 62, Focalisation 56. (Salzenmund 59 l.55, Salzenmund 59 l.57)
+- **Talents** : *Attirant, Distraire, Imitation*. (Salzenmund 59 l.59)
+- **Sorts** : *Feux follets, Sommeil*. (Salzenmund 59 l.59)
+
+#### Esprits des bois › Terreur
+
+- **En plus** : 20 en Initiative. 10 en Force Mentale et en Sociabilité. 5 en Capacité de Combat et en Intelligence. 15 de moins en Force. (Salzenmund 59 l.69)
+- **Traits** : *Perturbant, Terreur 2*. (Salzenmund 59 l.71)
+- **Compétences** : Intimidation 64, Charme 58, Corps à corps (Base) 52. (Salzenmund 59 l.73)
+- **Talents** : *Menaçant, Discret*. (Salzenmund 59 l.75)
+
+#### Esprits des bois › Désespoir
+
+- **En plus** : 20 en Intelligence. 15 en Endurance et en Initiative. 10 en Force Mentale et en Sociabilité. 20 de moins en Agilité, 10 en Capacité de Combat et en Capacité de Tir. (Salzenmund 59 l.85)
+- **Traits** : *Condamnation, Lanceur de Sorts (Domaine de la Vie), Protection*. (Salzenmund 59 l.87)
+- **Compétences** : Divertissement (Prophétie) 71, Focalisation 60, Intuition 55, Charme 47. (Salzenmund 59 l.89)
+- **Talents** : *Détection d'artefact, Menaçant, Sixième sens*. (Salzenmund 59 l.91)
+- **Sorts** : *Forêt d'épines*. (Salzenmund 59 l.93)
+- ***Condamnation*** : il est *Béni (Morr)* et prononce le Miracle *Condamné*, sur sa Force Mentale. (Salzenmund 59 l.95)
+
+#### Esprits des bois › Un esprit pour compagnon
+
+**Un esprit peut suivre un lanceur de sorts qui lui a rendu un grand service, ou qui lui plaît.** Il compte comme un employé. (Salzenmund 59 l.99)
+
+1. **Nourris-le de magie chaque jour**, comme un sort de NI 3. (Salzenmund 59 l.99)
+2. **Si tu échoues**, il n'est qu'une lueur de bougie pour la journée. (Salzenmund 59 l.99)
+3. **Après trois jours d'échec de suite**, il te quitte. (Salzenmund 59 l.99)
+
+#### Objets animés › Une enseigne ou une statue prend vie
+
+**Prends le profil de la créature représentée**, et change ceci : (EERC 027 l.17)
+
+- **Intelligence, Force Mentale, Sociabilité** : 0. (EERC 027 l.17)
+- **Traits en plus** : *Corruption (Mineure), Fabriqué, Immunité (Critiques), Immunité Psychologique, Instable*. (EERC 027 l.17)
+- **Statue** : *Armure 3* en métal, *Armure 4* en pierre. (EERC 027 l.17)
+
+### Preuves
+
+> « The following templates are applied to the base characteristics above to create different forms of Spites. » — Salzenmund 59 l.29
+
+> « The Spite uses its Willpower for Dooming, not the *Invoke* Talent. » — Salzenmund 59 l.95
+
+> « An attendant Spite is treated as a Hireling, as per the rules in **WFRP** page 309. » — Salzenmund 59 l.99
+
+> « Leur profil est le même que celui de la créature d'origine, avec les modifications suivantes : **Caractéristiques :** Intelligence, Force Mentale et Sociabilité sont toutes de 0. » — EERC 027 l.15
+
+Le Malicieux et le Désespoir portent des Compétences imprimées sous leur Caractéristique : Focalisation 56 et 60 pour une Force Mentale de 73, Charme 47 pour une Sociabilité de 51 (Salzenmund 59 l.55, Salzenmund 59 l.89).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ebestiairegabarits-d-esprits-des-bois-et-d-objets-animes-salzenmund-eerc)
+
 ## Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)
 
 **Source RAW** : `LDB 56 l.24`, `LRC 079 l.58`, `ADE I 05 l.166`, `ADE I 05 l.454-460`, `EERC 115 l.25-27`, `EW 05 l.31`, `TNP 03 l.9`, `TNP 04 l.43`
@@ -1044,7 +1118,7 @@ Les chapitres `LDB 77-83`, `ZI`, `EDO`, `MSR/MSRC`, `PDT`, `NADJ`, `ADE I/II` co
 
 ## Gabarits d'Orques et de Gobelins — TT 03
 
-**Source :** TT 03 l.110, TT 03 l.220, TT 03 l.276, TT 03 l.302-304, TT 03 l.338-343, TT 03 l.365-487, TT 03 l.531-561
+**Source :** TT 03 l.110, TT 03 l.220, TT 03 l.276, TT 03 l.302-304, TT 03 l.338-343, TT 03 l.365-487, TT 03 l.531-561, TT 09 l.40-52
 
 ### Règle
 
@@ -1061,7 +1135,11 @@ Les chapitres `LDB 77-83`, `ZI`, `EDO`, `MSR/MSRC`, `PDT`, `NADJ`, `ADE I/II` co
 - **Snotling** : soldat ou tirailleur seulement, avec des armes de lancer pour tout équipement. (TT 03 l.276)
 - **Chaman et seigneur chaman** : retire le Trait *Armure*. (TT 03 l.487)
 - **Orque sauvage** : un bouclier pour toute armure, et ses peintures valent *Protection 10*. (TT 03 l.447)
-- **Ogre** : le chef est un Cogneur, le seigneur de guerre un Tyran. (TT 03 l.304)
+- **Ogre** : le chef est un Cogneur, le seigneur de guerre un Tyran, l'élite un Tripes-de-fer. (TT 09 l.46, TT 09 l.52)
+- **Équipement d'un Ogre** : un gant de fer au lieu du bouclier, qui compte comme une targe. (TT 09 l.42)
+- **Chasseur ogre** : un tirailleur, avec Projectiles (Lancer) et trois javelots. (TT 09 l.44)
+- **Boucher et maître massacreur** : le chaman et le seigneur chaman, avec la Magie de la Gueule. **Ventre-Feu** : un chaman du Domaine du Feu. (TT 09 l.48)
+- **Ogre qui lance des sorts** : échange les bonus d'Intelligence et d'Endurance du gabarit. (TT 09 l.50)
 
 #### Gabarits de peaux-vertes › Soldat
 
@@ -1137,6 +1215,12 @@ Les chapitres `LDB 77-83`, `ZI`, `EDO`, `MSR/MSRC`, `PDT`, `NADJ`, `ADE I/II` co
 > « A caste of Ogres known as Butchers play a similar role as Shamans or Priests. They practice a debased form of magic incorporating the consumption of particular food and invoking the Great Maw. This magical lore is covered on page 82, though additional information can be found in **Archives of the Empire Volume 2**. Another caste of Ogre spellcasters are known as Firebellies, who derive their powers through the worship of a volcano known as the Fire Mouth, which the Ogres believe imbues a supplicant with magical power provided they survive an ordeal involving the consumption of molten lava. Firebellies can be made using the Shaman template and have access to spells from the Lore of Fire. Note that Ogres use Toughness rather than Intelligence for the basis of casting spells. » — TT 03 l.302
 
 > « Ogre leaders are known as Bruisers and their overlords as Tyrants, and can be represented by the Chief and Warlord templates respectively. » — TT 03 l.304
+
+> « Ogres do not use shields, however they may take Ironfists instead. Rules for Ironfists can be found in **Archives of the Empire Volume 2**. They can be counted as Bucklers. » — TT 09 l.42
+
+> « Ogre Hunters live alongside Ogre communities. They can be made using the Skirmisher Template. However they have *Ranged (Throwing)* and three javelins rather than a bow or a sling. » — TT 09 l.44
+
+> « Ogre spellcasters use Toughness rather than Intelligence for the purpose of determining their Language (Magick) Skill, so swap the bonus for Intelligence with that of the bonus for Toughness when using a template to make an Ogre Butcher or Firebelly. » — TT 09 l.50
 
 > « To use a template, abide by the following process: » — TT 03 l.338
 

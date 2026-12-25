@@ -1,5 +1,5 @@
 // Guide des règles pour humains : une page HTML construite depuis l'Atlas.
-//   npm run guide:construire → dist/guide-des-regles/ : la page, seule nécessaire à la lecture ; `version.json`, que compare une page
+//   npm run guide:construire [-- <dossier>] → dist/guide-des-regles/ : la page, seule nécessaire à la lecture ; `version.json`, que compare une page
 //   gardée hors ligne ; `hors-ligne.js`, qui l'ouvre sans réseau
 import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -16,7 +16,7 @@ import MOTS from './mots-de-joueur.json' with { type: 'json' }
 import SYNONYMES from './synonymes.json' with { type: 'json' }
 import SOMMAIRE from './sommaire.json' with { type: 'json' }
 
-const DOSSIER = 'dist/guide-des-regles'
+const DOSSIER = process.argv[2] ?? 'dist/guide-des-regles'
 const CIBLE = `${DOSSIER}/index.html`
 const POLICES = ['400-normal', '400-italic', '500-normal', '700-normal', '800-normal'].map((nom) => {
   const [graisse, style] = nom.split('-')

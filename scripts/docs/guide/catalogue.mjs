@@ -9,7 +9,7 @@ import { livreDuSigle, REGISTRE_LIVRES } from '../../raw/_lib.mjs'
 import { echappe, enPistoles, jetDe, phrase, tableATirer, tableHtml } from './html.mjs'
 import { LIVRE_DE_COEUR } from './fiches.mjs'
 import { sansPages } from './renvois-de-page.mjs'
-import { convertiEn5e, motsAnglais } from './traduction.mjs'
+import { convertiEn5e, motsAnglais, resteEnAnglais } from './traduction.mjs'
 
 const EDITIONS = Object.keys(LIVRE_DE_COEUR)
 const COEURS = tableTotale(EDITIONS, (e) => LIVRE_DE_COEUR[e].abbr)
@@ -148,7 +148,7 @@ function ficheHtml(cle, e, edition, { lien, vf, titreDe, enAnglais }) {
   const prose = saRangee(enVF ?? e.desc ?? '', e.label, e.sections?.map((s) => s.title))
   const sections = [...(e.sections ?? []), ...(e.tabs ?? []).flatMap((o) => o.sections)]
     .filter((s) => !s.inverse && faitsEnVF?.[s.title] !== null && !(prose && REDITE_DE_LA_PROSE.test(s.title)))
-  if (EN_VO.has(e.source?.book) && [prose, ...sections.flatMap((s) => s.rows.map((r) => (r.t === 'text' ? r.text : '')))].some((t) => motsAnglais(t))) enAnglais.add(cle)
+  if (EN_VO.has(e.source?.book) && ((enVF === undefined && resteEnAnglais(prose)) || sections.some((s) => s.rows.some((r) => r.t === 'text' && motsAnglais(r.text))))) enAnglais.add(cle)
   const chiffree = Boolean(e.statblock) || sections.length > 2
   const texte = prose ? proseHtml(dire(prose)) : ''
   const faits = (e.meta ?? []).filter((m) => !META_DU_JEU.has(m.label) && faitsEnVF?.[m.label] !== null && !(recrite && META_DE_LA_4E.has(m.label)) && !(/^Coût (?:Av|Momentum)$/.test(m.label) && m.value === '0'))
