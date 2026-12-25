@@ -4,9 +4,8 @@
  * devant regarde vers les `z` croissants. MyEdO/game#7252
  */
 import { z } from 'zod';
-import { nommerChamps } from './meta';
+import { nommerChamps, variante } from './meta';
 import { couleurHexSchema, enumNomme } from './valeurs';
-import { variante } from './mecanique';
 
 const champsDePose = { x: z.number(), z: z.number(), y: z.number().min(0), a: z.number().optional() };
 const libellesDePose = {

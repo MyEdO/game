@@ -182,7 +182,7 @@ export function horsCarteVuDeHaut(cat: Catalogue = catalogueDuProcessus()): { fo
 }
 
 /** La lumière de la scène de `etat` à son heure, sous le regard `regard`, telle que le groupe la voit. */
-export function lumiereDeLaScene(etat: Pick<Jeu, 'battle' | 'travelPlan'> & EntreesDeLaConnaissance & { scene: Scene }, regard: Regard, cat: Catalogue = catalogueDuProcessus()): LumiereDeLaScene {
+export function lumiereDeLaScene(etat: Pick<Jeu, 'battle' | 'travelPlan' | 'meteosDuCiel'> & EntreesDeLaConnaissance & { scene: Scene }, regard: Regard, cat: Catalogue = catalogueDuProcessus()): LumiereDeLaScene {
   const { scene, gameTime } = etat;
   const vue = { ...etat, catalogue: cat };
   const interieur = isIndoor(scene);

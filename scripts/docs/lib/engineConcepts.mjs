@@ -16,6 +16,7 @@
 //     (motif obsolète, cf. la même règle sur `CONCEPTS` de `build-vocabulaire.mjs`).
 export const FILE_CONCEPTS = new Map([
   ['src/engine/acquisitionTalents.ts', 'Acquisition et retrait des Talents, Maxi'],
+  ['src/engine/acquisPerdus.ts', 'Talents et Compétences perdus ou volés'],
   ['src/engine/activeFlags.ts', "Drapeaux d'effet actif : consommation, relance gratuite"],
   ['src/engine/activities.ts', 'Activités hors combat : contexte, issues, bandes de résultat'],
   ['src/engine/advancement.ts', 'Avancement de personnage : Points d\'Expérience, changement de Carrière'],

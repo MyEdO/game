@@ -233,6 +233,7 @@ import {
   refusDuLancer,
 } from './combatFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { crochetDuTourPerdu } from './mount';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import {
   designeLeLieu,
@@ -435,6 +436,7 @@ import { chasseEncore } from './mandats';
 import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
 import { crochetDuLien } from './lienDeLaBete';
+import { crochetDuCiel } from './meteoDuLieu';
 import { ajouterLaPossession } from './possessionsFlow';
 import { possessionNeuve } from '../engine/possessionGrants';
 import { estNeeEnPersonnage, possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
@@ -1009,7 +1011,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const ctx = leafOpsCtx({
     ...base, now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get), ...crochetsDInvocation(get, set), ...crochetDImparfaite(get, set), ...crochetDeLOups(get, set), ...crochetDeLaTerreur(get, set), ...crochetDeLOccupant(get, set), ...crochetDePoussee(get, set),
-    ...crochetDeTeleportation(get, set), ...crochetDuLien(get, set),
+    ...crochetDeTeleportation(get, set), ...crochetDuLien(get, set), ...crochetDuCiel(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
   }, e);
   const maintenant = reporterALaProchaineAventure(get, set, visee.id, e.ops, ctx);
@@ -1058,8 +1060,11 @@ function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof c
   if (o.op === 'grantTrait') return { label: t('step.choixDOp.trait', { trait: refLabel('traits', o.trait, undefined, cat) }), icon: 'magie/puissance' };
   if (o.op === 'augmentWeapon') return { label: t('step.choixDOp.arme'), icon: 'objet/arme' };
   if (o.op === 'suspendreLObjet') return { label: t('step.choixDOp.suspension'), icon: 'magie/puissance' };
-  if (o.op === 'effetsDeclenches') return { label: t('step.choixDOp.cap'), icon: 'voyage/boussole' };
+  if (o.op === 'effetsDeclenches' || o.op === 'push') return { label: t('step.choixDOp.cap'), icon: 'voyage/boussole' };
   if (o.op === 'sortOuvert') return { label: t('step.choixDOp.sort'), icon: 'magie/puissance' };
+  if (o.op === 'grantPsychTrait' || o.op === 'aura') return { label: t('step.choixDOp.psychologie'), icon: 'mecanique/psychologie' };
+  if (o.op === 'meteoImposee') return { label: t(`step.choixDOp.ciel.${o.auChoix[0]}`), icon: 'meteo/pluie' };
+  if (o.op === 'perdreUnAcquis') return { label: t('step.choixDOp.acquis'), icon: 'magie/puissance' };
   if (o.op === 'objetPerdu') return { label: t('step.choixDOp.objetPerdu'), icon: 'objet/divers' };
   return { label: t(o.auChoix === 'atout' ? 'step.choixDOp.atout' : 'step.choixDOp.defaut'), icon: 'objet/divers' };
 }
@@ -1331,7 +1336,8 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetDeLOccupant(get, set),
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
-    ...crochetDuLien(get, set),
+    ...crochetDuLien(get, set), ...crochetDuCiel(get, set),
+    ...crochetDuTourPerdu(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),

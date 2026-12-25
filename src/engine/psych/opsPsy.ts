@@ -3,7 +3,7 @@
  * `removePsychTrait`) : SEULE graphie de leurs références emboîtées (`{ id }`), la Cible passant par
  * `refDeCible`. #1468 #1463 #3045
  */
-import type { GameOp } from '../ops';
+import type { GameOp, PassiveMod } from '../ops';
 import type { PsychTrait } from '../psychology';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -11,7 +11,7 @@ import { t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import type { EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { PSY } from './registry';
-import { cibleDeRef, libelleDePsy, refDeCible, type CiblePsy } from './ciblage';
+import { cibleDeRef, ciblePsy, libelleDePsy, refDeCible, type CiblePsy } from './ciblage';
 
 type PeurInfligee = NonNullable<EntreeDuDataset<'regles'>['peurInfligee']>;
 
@@ -59,6 +59,10 @@ export const opPsy = {
 export function traitOctroye(op: OpDe<'grantPsychTrait'>): Pick<PsychTrait, 'type' | 'cible'> {
   return { type: op.psychType.id, ...(op.cible !== undefined ? { cible: cibleDeRef(op.cible) } : {}) };
 }
+
+/** Les Traits psy que des auras projettent envers qui les porte (`grantPsychTrait` `envers: 'porteur'`). TOS 28 l.133 */
+export const traitsPsyProjetes = (passifs: readonly PassiveMod[] | undefined): PsychTrait[] =>
+  (passifs ?? []).flatMap(({ op, de }) => (op.op === 'grantPsychTrait' && op.envers === 'porteur' && de !== undefined ? [{ type: op.psychType.id, cible: ciblePsy.individu(de) }] : []));
 
 /** VDM 10 l.327 */
 export function libelleDuTraitOctroye(op: OpDe<'grantPsychTrait'>, cat: Catalogue = catalogueDuProcessus()): PlayerText {

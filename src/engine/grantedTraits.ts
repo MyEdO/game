@@ -19,6 +19,7 @@ import { memeSource as memeEntite } from './suspension';
 import type { PsychTrait } from './psychology';
 import { parsePsychTraits } from './psych/registry';
 import { identiteDeCiblage, type CiblePsy } from './psych/ciblage';
+import { traitsPsyProjetes } from './psych/opsPsy';
 import type { TraitInstance } from './statEntry';
 import type { FabriqueDId } from './fabriqueDId';
 import { armureDuTrait } from './armourBypass';
@@ -167,11 +168,11 @@ export function dropExpiredGrantedPsych(c: Combatant, expired: readonly { grante
   }
 }
 
-/** Désactive l'affliction de même identité de ciblage que `pt` quand plus aucun Trait de la fiche de `c` ne la
+/** Désactive l'affliction de même identité de ciblage que `pt` quand plus aucun Trait de la fiche de `c`, ni d'une aura qu'il subit, ne la
  *  porte. Mute `c`. */
 export function desactiverLAfflictionSansTrait(c: Combatant, pt: Pick<PsychTrait, 'type' | 'cible'>): void {
   const identite = identiteDeCiblage(pt.type, pt.cible);
-  if ((c.psychTraits ?? []).some((x) => identiteDeCiblage(x.type, x.cible) === identite)) return;
+  if ([...(c.psychTraits ?? []), ...traitsPsyProjetes(c.passifsProjetes)].some((x) => identiteDeCiblage(x.type, x.cible) === identite)) return;
   for (const a of c.psychState ?? []) if (a.active === true && identiteDeCiblage(a.type, a.cible) === identite) a.active = false;
 }
 

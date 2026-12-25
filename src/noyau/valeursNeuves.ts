@@ -418,6 +418,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'parChance': return { op: 'parChance', chance: 10, ops: [] };
     case 'drDeFocalisationDouble': return { op: 'drDeFocalisationDouble', domaines: [''] };
     case 'partagerLesTraitsPsy': return { op: 'partagerLesTraitsPsy' };
+    case 'perdreUnAcquis': return { op: 'perdreUnAcquis', parmi: ['talent'], auHasard: true };
     case 'copierCaracteristique': return { op: 'copierCaracteristique', caracteristiques: ['force'] };
     case 'entrerEnCarriere': return { op: 'entrerEnCarriere', carrieres: [''] };
     case 'reparerUnObjet': return { op: 'reparerUnObjet', qualite: { id: '' } };

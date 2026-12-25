@@ -639,12 +639,12 @@ type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene'>;
 
 /** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, ou les meilleurs que son choix désigne
  *  (`parValeurAttendue`), au DR médian. HEP 30 ; HEPG 30 */
-function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, { combatants = [], scene = null }: PlateauDeLIA, cat: Catalogue): Combatant[] {
+function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, { combatants = [], scene = null }: PlateauDeLIA, cat: Catalogue): Combatant[] {
   if (typeof n.qui !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat));
   const { nombre, portee, ...qui } = n.qui.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, (de) => totalDuDe(de, de.n * (de.sides + 1) / 2), cat, undefined, undefined, undefined, undefined, drsMedians(cat))));
-  const designables = adversairesADesigner({ scene, combatants, fumees: [] }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cat);
-  return parValeurAttendue(n.faire, auteur, designables, { catalogue: cat, combatants, scene }).slice(0, quantite(nombre));
+  const designables = adversairesADesigner({ scene, combatants, fumees: [] }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cible, cat);
+  return [...(qui.autourDeLaCible ? [cible] : []), ...parValeurAttendue(n.faire, auteur, designables, { catalogue: cat, combatants, scene }).slice(0, quantite(nombre))];
 }
 
 /** Les `candidats` de la meilleure à la moins bonne valeur attendue du sous-Flow `faire` d'`auteur` joué contre chacun. */
@@ -670,7 +670,7 @@ export function issuesDeLaManoeuvre(def: { readonly effects?: readonly { readonl
       return flow;
     };
     const suites = issuesDuFlow(e.flow, (n) => (n.kind === 'pourChaque'
-      ? [{ flow: { kind: 'sequence', etapes: visesParLeNoeud(n, auteur, plateau, cat).map((c) => contre(c, n.faire)) }, poids: 1 }]
+      ? [{ flow: { kind: 'sequence', etapes: visesParLeNoeud(n, auteur, vise, plateau, cat).map((c) => contre(c, n.faire)) }, poids: 1 }]
       : branchesAttendues(n, auteur, sousFlow.get(n) ?? vise, elan, plateau, cat)));
     return debuts.flatMap((d) => suites.map((s) => ({
       poids: d.poids * s.poids,

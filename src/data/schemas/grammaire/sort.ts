@@ -126,7 +126,9 @@ function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.Refineme
  *  des autres crochets du walker ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
 export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.envers': 'admis',
+  'grantPsychTrait.auChoix': 'admis',
   'grantPsychTrait.resistanceSiAmis': 'admis',
+  'grantPsychTrait.durationRounds': 'admis',
   'grantPsychTrait.durationHours': 'admis',
   'grantPsychTrait.durationWeeks': 'admis',
   opsDifferees: 'admis',
@@ -134,8 +136,13 @@ export const effetsDeSortSchema = mecaniqueDe({
   opsDuWalkerDeCombat: 'admis',
   poussees: 'admis',
   teleportations: 'admis',
+  meteos: 'admis',
   rebonds: 'admis',
   jeteurDuTest: 'admis',
+  parAdversaireEngage: 'admis',
+  attaquesGratuites: 'admis',
+  'grantFreeAttack.aLaRonde': 'admis',
+  'grantFreeAttack.nue': 'admis',
   dureeDeLaSource: 'admis',
 }).flow
   .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); });
@@ -325,7 +332,7 @@ export const chiffresDuTestSchema = listeSansCle(z.array(nommerChamps(z.strictOb
 })).min(1));
 
 /** Ce que canaliser un Vent, ou lancer dans un Domaine, fait risquer au lanceur. EDOC 13 l.228-232 ; LDB 49 l.5 ; TOS 27 l.11-13 */
-export const contrecoupSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const contrecoupSchema = nommerChamps(z.strictObject({
   gatedByRule: ref('regleOptionnelle').optional(),
   toutSortCanalise: z.literal(true).optional(),
   pasDeSurincantation: z.number().int().min(1).optional(),
@@ -343,4 +350,4 @@ export const contrecoupSchema = structureDuDomaine(nommerChamps(z.strictObject({
   composantSansEffet: { label: 'Composant sans effet', hint: 'Le composant n’allège aucune Incantation Imparfaite' },
   corruptionParTirage: { label: 'Corruption par tirage', hint: 'Points de Corruption gagnés à chaque jet sur une table d’Incantation Imparfaite' },
   chiffres: { label: 'Chiffres du dé' },
-}), { raison: 'le contrecoup d’un Vent : seul le def des Domaines le compose', ticket: 7492 });
+});

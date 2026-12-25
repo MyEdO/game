@@ -124,6 +124,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'deathWard', ops: [{ op: 'deathWard' }], attendus: () => unique({ op: 'deathWard' }) },
   { nom: 'drDeFocalisationDouble', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'drDeFocalisationDouble', domaines: ['dhar'] }], attendus: () => unique({ op: 'drDeFocalisationDouble', domaines: ['dhar'] }, { rounds: 3 }) },
   { nom: 'partagerLesTraitsPsy', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'partagerLesTraitsPsy' }], attendus: () => unique({ op: 'partagerLesTraitsPsy' }, { rounds: 3 }) },
+  { nom: 'perdreUnAcquis', porteur: { talents: [{ talentId: 'beni', times: 1 }] }, ops: [{ op: 'perdreUnAcquis', parmi: ['talent'], talent: { id: 'beni' } }], attendus: () => unique({ op: 'perdreUnAcquis', parmi: ['talent'], talent: { id: 'beni' } }) },
   { nom: 'copierCaracteristique', ops: [{ op: 'copierCaracteristique', caracteristiques: ['force-mentale'] }], attendus: () => unique({ op: 'copierCaracteristique', caracteristiques: ['force-mentale'] }) },
   { nom: 'charDamage', ops: [{ op: 'charDamage', amount: { bonusOf: 'force-mentale' }, characteristic: 'endurance' }], attendus: () => unique({ op: 'charDamage', amount: 4, characteristic: 'endurance' }) },
   { nom: 'grantNaturalWeapon', ops: [{ op: 'grantNaturalWeapon', label: 'Griffes', damage: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'grantNaturalWeapon', label: 'Griffes', damage: 4 }) },

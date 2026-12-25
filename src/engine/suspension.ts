@@ -43,11 +43,11 @@ export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEff
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 
-/** Le Trait `traitId` de `c` est-il suspendu (op `traitSuspendu`), par un passif qu'un autre porteur lui projette ou par un
- *  de ses effets ? TNP 23 l.25 ; FOB 23 l.15 */
+/** Le Trait `traitId` de `c` est-il suspendu, par un passif qu'un autre porteur lui projette ou par un de ses effets (op
+ *  `traitSuspendu`), ou par une suspension de la source (`sourceSuspended`) ? TNP 23 l.25 ; FOB 23 l.15 ; TOS 28 l.73 */
 export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes' | 'activeEffects'>, traitId: string): boolean {
   const vise = (op: OpPassive): boolean => op.op === 'traitSuspendu' && op.trait.id === traitId;
-  return !!c.passifsProjetes?.some(({ op }) => vise(op)) || effetsAgissants(c).some((e) => e.passive?.some(vise));
+  return sourceSuspended(c, { category: 'traits', id: traitId }) || !!c.passifsProjetes?.some(({ op }) => vise(op)) || effetsAgissants(c).some((e) => e.passive?.some(vise));
 }
 
 /** Ce qu'un effet actif dit de sa source et de celle qu'il suspend. */

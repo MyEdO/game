@@ -849,6 +849,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
   /** L'auteur du Flow jette le Test, dont les branches visent la cible ; sans lui, sa cible. CRB 071 l.408 ; HEPG 36 l.29 ; #7491 */
   jeteur?: 'auteur';
+  /** Le Test se refait pour chacun des pions de cet État que la cible porte quand il s'ouvre, aucun sans pion. TOS 28 l.107 */
+  parPion?: { id: Id<'etat'> };
   /** Tiré par le noyau sans fenêtre ni influence. LDB 23 l.118 ; CRB 048 l.90 */
   secret?: z.output<typeof testDeSceneSchema>['secret'];
   /** Les cases que le Test examine à la vue, dont l'éclairage pour chaque testeur pose ses sources. CRB 024 l.31 */
@@ -1160,6 +1162,10 @@ export function testDeLAuteur<E = EffectOp>(flow: Flow<E>): FlowTest | undefined
   walkFlow(flow, (n) => (n.kind === 'test' && n.test.jeteur ? (test = n.test, 'stop') : undefined));
   return test;
 }
+
+/** Le Flow porte-t-il un Test où son auteur jette, à la place de la cible ou contre elle ? TOS 28 l.107 */
+export const flowOuJetteLAuteur = <E = EffectOp>(flow: Flow<E>): boolean =>
+  !walkFlow(flow, (n) => (n.kind === 'test' && (n.test.jeteur || n.test.opposed) ? 'stop' : undefined));
 
 /** Le Flow porte-t-il un Test que jette son auteur ? #7491 */
 export const flowJeteParLAuteur = <E = EffectOp>(flow: Flow<E>): boolean => !!testDeLAuteur(flow);

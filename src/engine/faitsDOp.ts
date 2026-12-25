@@ -6,6 +6,7 @@ import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 import { referentDuLancer, resolveFormula, slBonus } from './formule';
 import { paUnParUn } from './armourBypass';
+import { acquisAPerdre, acquisDesigne, desDesAcquis } from './acquisPerdus';
 import { dechirureFractureFicheId, traumaAvecConvalescence, type SequelleNeuve } from './trauma';
 import { bonus, effectiveChar } from './characteristics';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -43,14 +44,17 @@ import { MAINS } from './types';
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
  *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
  *  #5663 */
-const OPS_DU_NAVIRE = ['shipCritical', 'navireMod', 'meteoImposee', 'cargaison', 'provisions', 'equipage', 'perilDeMer', 'navireHostile', 'infestation', 'combatEnMer', 'commission', 'constructeurDEscale', 'rationsDEscale'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_NAVIRE = ['shipCritical', 'navireMod', 'cargaison', 'provisions', 'equipage', 'perilDeMer', 'navireHostile', 'infestation', 'combatEnMer', 'commission', 'constructeurDEscale', 'rationsDEscale'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuNavire = (typeof OPS_DU_NAVIRE)[number];
 export type OpDuNavire = Extract<GameOp, { op: NomDOpDuNavire }>;
 export const estNomDOpDuNavire = (op: string): boolean => (OPS_DU_NAVIRE as readonly string[]).includes(op);
-/** Les ops qu'`appliquerAuNavire` (`noyau/navireOps.ts`) résout sur le navire : celles de NAVIRE, et l'op `jauge` d'une jauge
- *  que tient un navire, celle d'un personnage étant jouée par `applyOps`. */
-const estNomDOpABord = (op: string): boolean => op === 'jauge' || estNomDOpDuNavire(op);
-export type OpABord = OpDuNavire | Extract<GameOp, { op: 'jauge' }>;
+/** L'op de MÉTÉO : sur la cible `navire` d'une feuille de scène, le temps qu'il fait au navire (`noyau/navireOps.ts`) ; ailleurs,
+ *  le ciel du lieu (`OpsCtx.onMeteo`). MDG 15 l.153 ; TOS 28 l.164 */
+export const estNomDeMeteo = (op: string): op is 'meteoImposee' => op === 'meteoImposee';
+/** Les ops qu'`appliquerAuNavire` (`noyau/navireOps.ts`) résout sur le navire : celles de NAVIRE, la météo, et l'op `jauge` d'une
+ *  jauge que tient un navire, celle d'un personnage étant jouée par `applyOps`. */
+const estNomDOpABord = (op: string): boolean => op === 'jauge' || estNomDeMeteo(op) || estNomDOpDuNavire(op);
+export type OpABord = OpDuNavire | Extract<GameOp, { op: 'jauge' | 'meteoImposee' }>;
 export const estOpABord = (o: GameOp): o is OpABord => estNomDOpABord(o.op);
 
 /** Une op dont se lisent les listes imbriquées (`opsJoueesEnPlace`) : celle du moteur comme celle de l'auteur. */
@@ -335,6 +339,7 @@ interface ChampsDOp {
   removeShipPoste: 'poste';
   disarm: 'main';
   objetPerdu: 'objet';
+  perdreUnAcquis: string;
   damageArmour: `pa${number}`;
   poserDesQualites: `cible${number}` | 'enMunitions.nombre';
   grantTrait: `cible${number}`;
@@ -602,6 +607,13 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const { length } = o.tirage === 'auHasard' ? objetsAPerdre(target, o, catalogueDu(ctx)) : [];
     return length > 1 ? [{ champ: 'objet', spec: { n: 1, sides: length }, libelle: t('op.objetPerdu.de') }] : [];
   },
+  // TOS 28 l.115 ; EDOC 13 l.295
+  perdreUnAcquis: (o, target, ctx) => {
+    if (acquisDesigne(o)) return [];
+    const cat = catalogueDu(ctx);
+    if (o.aDefaut && !acquisAPerdre(target, o, cat).length) return demandesDeDes([o.aDefaut], target, { ...ctx, des: undefined }).map(({ cle, ...d }) => ({ champ: `defaut${cle}`, ...d }));
+    return desDesAcquis(target, o, ctx, cat).flatMap((spec, i) => (spec.sides > 1 ? [{ champ: `acquis${i}`, spec, libelle: t('op.acquisPerdu.de') }] : []));
+  },
   // ADE II 04 l.250
   poserDesQualites: (o, target, ctx, avant) => {
     const cat = catalogueDu(ctx);
@@ -732,7 +744,7 @@ type ChampsDe<O> = O extends unknown ? Extract<keyof O, string> : never;
 /** Les champs dont `appliquerAuNavire` (`noyau/navireOps.ts`) résout la formule en jouant une op À BORD ; ceux qu'elle garde
  *  pour plus tard, et ceux des Flows qu'elle porte, demandent leurs dés quand ils se jouent. MDG 15 l.83-125, l.132-262 */
 const FORMULES_A_BORD: { readonly [K in OpABord['op']]: readonly ChampsDe<Extract<OpABord, { op: K }>>[] } = {
-  jauge: [], shipCritical: ['count'], navireMod: ['jusqua'], meteoImposee: ['jours'],
+  jauge: [], shipCritical: ['count'], navireMod: ['jusqua'], meteoImposee: ['jours', 'heures'],
   cargaison: ['perteAuDechargement', 'perdueEnc', 'enc'], provisions: ['rations', 'eauTonneaux', 'jours'], equipage: ['delta'],
   perilDeMer: [], navireHostile: [], infestation: [], combatEnMer: [], commission: ['montant'], constructeurDEscale: [], rationsDEscale: ['montant'],
 };
@@ -853,6 +865,7 @@ export function opDemandeUnDe(op: GameOp): boolean {
     case 'wounds': return op.localisationAuHasard !== undefined || op.apFrom === 'jambe' || desDesFormules(op).length > 0;
     case 'reduceDiseaseDays': return op.dice !== undefined;
     case 'objetPerdu': return op.tirage === 'auHasard';
+    case 'perdreUnAcquis': return op.auHasard === true || (!acquisDesigne(op) && op.aDefaut !== undefined && opDemandeUnDe(op.aDefaut));
     case 'damageArmour': return op.auHasard !== undefined;
     case 'deitySkillMod': return op.pick !== 'all';
     case 'effetDurable': return op.mutation !== undefined || desDesFormules(op).length > 0;

@@ -9,7 +9,7 @@
  * (apparition — exempte d'onCross).
  */
 import type { Pt } from './path';
-import { type Echelle, estContinue } from '../../geometry/grid';
+import { type Echelle, echelleDe, estContinue } from '../../geometry/grid';
 import { cordeDuDisque, cordesDuContour } from '../../geometry/contour';
 import { bande, entrePoints } from './batiment/plan';
 import { coteDuPied, memeNiveau, type PiedPose } from './espaceDeLaScene';
@@ -90,6 +90,8 @@ export interface BattleZone {
   errance?: SortErrant;
   /** Qui surgit à la case de la zone quand elle s'épuise. LDB 48 l.725 ; CRB 071 l.319 */
   arrivee?: Teleportation;
+  /** La porte que la zone ouvre : on y entre pour ressortir au `centre` de la zone `sortie`. `dedans` : qui s'y tient sans y être entré. TOS 28 l.31 */
+  porte?: { centre: Pt; sortie: string; dedans: readonly string[] };
 }
 
 /** La téléportation du combattant `id` par l'op `op`, que nomme `label`. LDB 47 l.517 ; LDB 48 l.679, l.725 ; CRB 071 l.319, l.563 */
@@ -407,6 +409,20 @@ export function prisesDuRound(z: BattleZone, combatants: Combatant[], scene: Sce
   return occupants.map((cible) => ({
     zone: z, cible, caster, ops, ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, cible, zoneTalentMod, cat) }),
   }));
+}
+
+/** La zone posée en `centre`, et sa jumelle devant `lanceur` du côté du centre, chacune la porte de l'autre pour qui n'y est pas déjà. TOS 28 l.31-33 */
+export function portesJumelles(zone: BattleZone, centre: Pt, lanceur: Pt, idNeuf: () => string, combatants: readonly Combatant[], scene: Scene | null, cat: Catalogue): [BattleZone, BattleZone] {
+  const rayon = Math.max(...zone.tiles.map((t) => (t.forme?.kind === 'disque' ? t.forme.rayon : chebyshev(t, centre))));
+  const ecart = Math.hypot(centre.x - lanceur.x, centre.y - lanceur.y), part = ecart ? Math.min(1, (rayon + 1) / ecart) : 0;
+  const pas = (de: number, vers: number): number => (estContinue(echelleDe(scene)) ? de + (vers - de) * part : Math.round(de + (vers - de) * part));
+  const pres = { ...lanceur, x: pas(lanceur.x, centre.x), y: pas(lanceur.y, centre.y) };
+  const [dx, dy] = [pres.x - centre.x, pres.y - centre.y];
+  const [loin, proche] = [idNeuf(), idNeuf()];
+  const tuiles = clampZoneTiles(zone.tiles.map((t) => ({ ...ancreDePart({ ...t, x: t.x + dx, y: t.y + dy }, lanceur.z), ...(t.forme ? { forme: t.forme } : {}) })), scene?.dimensions);
+  const porte = (z: BattleZone, id: string, la: Pt, sortie: string): BattleZone =>
+    ({ ...z, id, porte: { centre: { ...la }, sortie, dedans: combatants.filter((c) => c.pos && zoneCovers(z, c.pos, scene, cat)).map((c) => c.id) } });
+  return [porte(zone, loin, centre, proche), porte({ ...zone, tiles: tuiles }, proche, pres, loin)];
 }
 
 /** Ce que balaie le disque de `rayon` cases qui va de `de` à `vers` (`delta`, un cap, `pas` fois). VDM 02 l.79 */

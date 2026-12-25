@@ -1885,6 +1885,21 @@
     "hint": "Les Sorts de Sorcellerie appliquent les règles de ce Domaine (LDB 49) : +1 Point de Corruption à chaque jet d’Incantation Imparfaite et possibilité d’infliger l’État Hémorragique à la cible. Sans les ingrédients requis, une Incantation Imparfaite Mineure est systématique. Ces ingrédients coûtent le Niveau d’Incantation en sous de cuivre. L’option est désactivée par défaut."
   },
   {
+    "id": "sorts-du-chaos",
+    "type": "reglesOptionnelles",
+    "label": "Sorts du Chaos",
+    "ref": "EDOC 13 l.293-295",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 79
+    },
+    "group": "Magie",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Les ingrédients ne protègent pas des Sorts du Chaos. Tout double à leur Test de Langue (Magick) ou de Focalisation fait perdre une Augmentation, au choix, dans une Compétence hors de la Carrière actuelle ; à défaut, un Talent hors de cette Carrière ; à défaut, 1d10 Intelligence, à jamais. L’option est désactivée par défaut."
+  },
+  {
     "id": "magie-vdm-incantation",
     "type": "reglesOptionnelles",
     "label": "Règles d'incantation révisées (VDM)",

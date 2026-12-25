@@ -6,7 +6,7 @@ import type { Scene } from './monde/scene';
 
 /** La météo du lieu, repliée axe par axe (#2533 c.6071899887 ; EDOC 08 l.82). */
 const lieu = (scene: Partial<Scene> | null, travelPlan: unknown = null) =>
-  meteoDuLieu({ scene: scene && ({ ambiance: 'exterieur', ...scene } as Scene), travelPlan } as Pick<Jeu, 'scene' | 'travelPlan'>);
+  meteoDuLieu({ scene: scene && ({ ambiance: 'exterieur', ...scene } as Scene), travelPlan, gameTime: 0, meteosDuCiel: [] as Jeu['meteosDuCiel'] } as Pick<Jeu, 'scene' | 'travelPlan' | 'gameTime' | 'meteosDuCiel'>);
 const enMer = (visibilite: string) => ({ sea: { weather: { visibilite } } });
 
 describe('meteoDuLieu — le temps et la visibilité du lieu, chacun replié seul', () => {

@@ -89,6 +89,10 @@ export function nommerNoeud<N extends z.ZodType>(noeud: N, nom: NomDeNoeud): N {
   return noeud;
 }
 
+/** La variante `noeud` d'une union (`Condition`, `Flow`, sélecteur, fenêtre, cible, objectif de victoire), nommée
+ *  `label` à l'affichage. */
+export const variante = <T extends z.ZodType>(label: string, noeud: T): T => nommerNoeud(noeud, { label });
+
 export function metasExtra(extra: Record<string, z.ZodType> | undefined): Readonly<Record<string, MetaChamp>> {
   return Object.fromEntries(Object.entries(extra ?? {}).map(([cle, noeud]) => {
     const nom = nomDeNoeud(noeud);

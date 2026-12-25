@@ -27,6 +27,8 @@ import { siegeDuHeros } from './sieges';
 import { passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
 import type { PassiveMod } from '../engine/ops';
+import { traitsPsyProjetes } from '../engine/psych/opsPsy';
+import { desactiverLAfflictionSansTrait } from '../engine/grantedTraits';
 import { passifsDesAvantages, passifsDuPersonnel } from './entreprises';
 import type { Combatant } from '../engine/types';
 
@@ -108,7 +110,9 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     for (const c of battle.combatants) {
       const voulus = voulusPour(c, auras, desPassages);
       if (memes(c, voulus)) continue;
+      const quittes = traitsPsyProjetes(c.passifsProjetes);
       c.passifsProjetes = voulus;
+      for (const pt of quittes) desactiverLAfflictionSansTrait(c, pt);
       change = true;
     }
   }

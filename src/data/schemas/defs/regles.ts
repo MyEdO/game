@@ -9,6 +9,7 @@
  * le livre (`rangees`) et les Tests qu'elle nomme (`tests`), que le moteur LIT
  * (`src/engine/reglesChiffrees.ts`) : #1173, commentaire 2.
  */
+import { contrecoupSchema } from '../grammaire/sort';
 import { z } from 'zod';
 import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
@@ -233,6 +234,7 @@ const doc = document(
     grimoireSurincante: z.boolean().optional(),
     /** LDB 46 l.89 ; VDM 02 l.157 ; CRB 070 l.127-129 */
     influenceCorruptrice: influenceCorruptriceSchema.optional(),
+    contrecoupDuChaos: contrecoupSchema.optional(),
     /** VDM 02 l.205-215 ; CRB 070 l.81-91 */
     table: ref('tableDeSurincantation').optional(),
     /** CRB 070 l.75 */
@@ -329,6 +331,7 @@ const doc = document(
     drApresContreSort: { label: 'DR après un Contre-sort perdu', hint: 'Le DR que garde le Sort que le Contre-sort n’a pas dissipé' },
     niDuGrimoire: { label: 'NI au grimoire', hint: 'Les modificateurs du NI d’un Sort lu au grimoire' },
     grimoireSurincante: { label: 'Surincantation au grimoire', hint: 'Vrai : un Sort lu au grimoire se surincante' },
+    contrecoupDuChaos: { label: 'Contrecoup des Sorts du Chaos', hint: 'Ce que lancer ou focaliser un Sort du Chaos fait risquer au lanceur, sous sa règle optionnelle' },
     influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce que fait la proximité d’une Influence corruptrice au Test d’Incantation ou de Focalisation' },
     table: { label: 'Table de Surincantation', hint: 'La table où se dépense le surplus d’un Sort, colonne Dégâts comprise ; absente : un pas par +2 DR, et le DR s’ajoute aux Dégâts d’un Projectile magique' },
     plafond: { label: 'Plafond de Surincantation', hint: 'Le plus grand nombre de DR dépensés en Surincantation ; absent : sans plafond' },

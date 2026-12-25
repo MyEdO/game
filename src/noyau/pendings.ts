@@ -1177,6 +1177,8 @@ export interface PendingMiscastStep {
   /** Le Sort incanté ou focalisé : son Domaine résout les rangées à `domainTable`, ses ops le nomment
    *  (`OpsCtx.sortDuContrecoup`). VDM 02 l.238 ; CRB 070 l.193, l.208 */
   sort?: string;
+  /** Le Sort que le lanceur subit au lieu de tirer sur la table (`SpellData.imparfaite`). TOS 28 l.33 */
+  sortSubi?: { id: string };
   /** Modificateur du jet, sauf des relances. CRB 070 l.63, l.184 */
   mod?: number;
   /** Le naturel imposé : l'excès au-delà de 100 d'une mineure reporté sur la majeure. CRB 070 l.184 */
@@ -1451,6 +1453,9 @@ export interface PendingCast {
   vents?: WindsRoll;
   /** L'objet porté où le Sort est lu (`effectiveSpellOf`) ; absent : le Sort est lancé de mémoire. */
   support?: SupportDuSort;
+  /** L'issue du Test qu'exige chaque occupant de la zone avant un acte hostile contre lui, par occupant : manqué, il n'est pas visé.
+   *  TOS 28 l.13, l.190 */
+  gardes?: Readonly<Record<string, boolean>>;
   /** Les contacts déjà tranchés du Sort, par cible (`noyau/contactDuSort.ts`). LDB 46 l.105 ; CRB 070 l.35-37 */
   contacts?: Readonly<Record<string, ContactDuSort>>;
   /** OPPOSITION de la cible RÉSOLUE (issue figée du flux `castOpposition`) : par cible, indique si
@@ -1741,9 +1746,9 @@ export interface SouffleDeSort extends Pick<ManeuverDefenseFreeze, 'def' | 'indi
  *  `faits` ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ.
  *  LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.145 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
 export type CoupRetenu =
-  | { mode: 'declaration'; pa: PendingAttack; title: string; icon: IconId }
+  | { mode: 'declaration'; pa: PendingAttack; title: string; icon: IconId; franchis?: ('protection')[] }
   | { mode: 'serie'; franchis: ('protection' | 'main')[] }
-  | { mode: 'tirRapide'; cibleId: string; faits: string[] }
+  | { mode: 'tirRapide'; cibleId: string; faits: string[]; franchis: ('protection' | 'main')[] }
   | { mode: 'secondeFrappe'; offWeaponUid: string; jet: number; premiere: QueueDuCoup };
 /** Contexte SÉRIALISABLE d'une ATTAQUE GRATUITE de talent (op `grantFreeAttack`) porté par une étape de
  *  cascade : la CIBLE de la frappe (`targetId` — un TIERS : le chargeur pour Frappe réactive), le plafond
@@ -1948,7 +1953,9 @@ export type Cloture =
    *  cible avant eux (`combatManeuvers.ts`). LDB 85 l.170 */
   | { verbe: 'acheverLaManoeuvre'; touche: ToucheDeManoeuvre; avant: { pb: number; empetre: number } }
   /** Les Blessures que la coque a perdues depuis `avant` comptent comme Usure (`seaVoyageFlow.ts`). MDG 15 l.159 */
-  | { verbe: 'compterLUsure'; avant: number };
+  | { verbe: 'compterLUsure'; avant: number }
+  /** Les Traits et les Talents que la frappe nue de `frappeurs` faisait taire jouent à nouveau (`combatFlow.taireLesDons`). TOS 28 l.73 */
+  | { verbe: 'rendreLesDons'; frappeurs: string[] };
 
 /** Les `nombre` Particularités qu'une étude ratée fait soupçonner à tort à l'objet `objet`, dont `soupcons` déjà désignées.
  *  ADE II 04 l.51-52 */
@@ -2024,9 +2031,10 @@ export interface DesarmementEnSuspens {
   distance?: number;
 }
 
-/** Le sous-Flow qu'un auteur joue contre chacun des adversaires `choisis`, `reste` à désigner, l'étape en cours comprise. HEPG 30 ;
+/** Le sous-Flow qu'un auteur joue contre chacun des adversaires `choisis`, `reste` à désigner, l'étape en cours comprise ;
+ *  `facultatif` : il peut n'en désigner aucun autre. HEPG 30 ; TOS 28 l.180 ;
  *  TOS 29 */
-type DesignationEnCours = { faire: Flow; choisis: string[]; reste: number };
+type DesignationEnCours = { faire: Flow; choisis: string[]; reste: number; facultatif?: true };
 /** L'option de création dont l'étape tire l'accès ou la mutation, et la rangée vécue dont elle tire la Carrière.
  *  HEPG 19 l.13, l.27 ; HEPG 20 l.9 */
 type OptionAuJet = { id: string; rangee?: string };
@@ -2199,8 +2207,9 @@ export interface CascadeStepMeta {
   souffleDeSort?: SouffleDeSort;
   /** Le coup que le Test de l'étape retient, et la main gatée qu'il teste. LDB 41 l.142 ; AA 07 l.117 */
   coupRetenu?: CoupRetenu;
-  /** Le Sort que le Test de l'étape `protection` retient, repris réussi. TOS 28 l.13, l.190 */
-  sortRetenu?: { spellId: string; supportUid?: string };
+  /** Le Sort que le Test de l'étape `protection` retient, repris réussi ; `enZone`, l'incantation figée qui couvre `adversaire`, que
+   *  l'issue y compte ou non (`PendingCast.gardes`). TOS 28 l.13, l.190 */
+  sortRetenu?: { spellId: string; supportUid?: string; enZone?: true };
   /** Ce que l'échec de l'étape `protection` ou `testDAgir` applique à qui se teste, et l'entité qui l'exige. TOS 28 l.13, l.89 */
   echec?: EchecDuTestDAgir;
   /** L'option de Surincantation que tranche le Test de l'étape `epreuveDOption` (`CleDOption`). HEPG 42 l.247 */

@@ -844,6 +844,39 @@
       ],
       "lanceurCompris": true
     },
+    "contrecoupDuChaos": {
+      "gatedByRule": {
+        "id": "sorts-du-chaos"
+      },
+      "composantSansEffet": true,
+      "chiffres": [
+        {
+          "quand": {
+            "double": true
+          },
+          "ops": [
+            {
+              "op": "perdreUnAcquis",
+              "parmi": [
+                "competence",
+                "talent"
+              ],
+              "horsCarriere": true,
+              "aDefaut": {
+                "op": "charDamage",
+                "characteristic": "intelligence",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
     "variants": [
       {
         "when": {
@@ -929,7 +962,7 @@
         }
       }
     ],
-    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris."
+    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris. Les Sorts du Chaos sont ceux que donnent les dieux du Chaos et les Arcanes du Chaos, non les Domaines skavens (EDOC 13 l.293-295). Lecture révisable."
   },
   {
     "id": "surincantation",
