@@ -76,6 +76,13 @@
     "bloque": "Seuls « Créer un familier » (VDM 02 l.497-533), « Imprégner un bâton » et « Lien spirituel » (ADE3 70 l.9-23) se jouent. En dette, leurs sacrifices, épreuves de chaque Round, conditions de lieu, conséquences ou effets n’étant pas joués : Art de la malédiction, Corrompre une pierre gardienne, Créer un Fabriqué, Créer une pierre de pouvoir, Créer une propriété de pierre gardienne, Les Faux croisées, Graver une pierre d’ogham, Invocation de démon, Invocation de l’élémentaire incarné de la Mort, Invocation de Jack des Cendres, Invocation du Prédateur sanglant, Lever une malédiction, Lier une bête monstrueuse, Lier un esprit à une pierre de pouvoir, Matérialiser le marais-vivant, et les trois Rituels de Lords of Stone and Steel (LSS 55 l.29-43), Éveiller l’idole de Gork (ou Mork), Éveiller l’idole de Gork (ou Mork) (Énorme), Éveiller l’idole de Gork (ou Mork) (Monstrueuse). Les invocations n’ont aucune créature durable hors combat ; un Rituel ne se joue pas en combat (VDM 02 l.361-764)."
   },
   {
+    "id": "4e/magie#oubli-definitif-d-un-sort-tt",
+    "type": "raw.manifest",
+    "label": "Oubli définitif d'un Sort (TT)",
+    "ticket": "#7695",
+    "bloque": "TT 11 l.80 : l'oubli attend l'op `perdreUnAcquis`, écrite au ticket #7695 par un autre lot ; la rangée ne pose que l'Aveuglé."
+  },
+  {
     "id": "4e/combat#tableau-des-incidents-de-tir-d-artillerie-par-salve",
     "type": "raw.manifest",
     "label": "Tableau des Incidents de Tir d'Artillerie par Salve",

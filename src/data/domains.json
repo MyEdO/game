@@ -143,9 +143,13 @@
       }
     ],
     "castBonus": {
-      "perCondition": "en-flammes",
-      "radiusStat": "force-mentale",
-      "bonus": 10
+      "compte": {
+        "etat": "en-flammes"
+      },
+      "rayon": {
+        "bonusOf": "force-mentale"
+      },
+      "mod": 10
     },
     "seaModifier": {
       "focalisationDR": -1
@@ -2734,11 +2738,93 @@
       "page": 140,
       "note": "EER 079 l.69"
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh. Foule (#7695) : le chaman ne se compte pas ; alliés et ennemis comptent, les hors de combat non ; les paires de Gobelins s’arrondissent à l’inférieur ; il est isolé quand la scène n’a nul autre Orc, Hobgobelin ou Gobelin vivant (TT 11 l.21-23). En 5e, une seule unité fait la foule qui donne l’Avantage (CRB 070 l.109). Lecture révisable.",
     "alsoIn": [
       {
         "book": "guide-frenchy",
         "page": 449
+      },
+      {
+        "book": "tribes-and-tribulations",
+        "page": 98,
+        "note": "TT 11 l.124",
+        "quote": "Spells of the Little Waaagh!"
+      }
+    ],
+    "castBonus": {
+      "compte": {
+        "groupes": [
+          {
+            "groupe": {
+              "id": "orcs"
+            }
+          },
+          {
+            "groupe": {
+              "id": "hobgobelins"
+            }
+          },
+          {
+            "groupe": {
+              "id": "gobelins"
+            },
+            "pour": 2
+          }
+        ]
+      },
+      "rayon": {
+        "charOf": "force-mentale"
+      },
+      "tests": [
+        "focalisation"
+      ],
+      "dr": 1,
+      "isole": -2
+    },
+    "sortsSansDomaine": true,
+    "contrecoup": {
+      "imparfaites": {
+        "table": {
+          "id": "miscast-waaagh"
+        },
+        "foule": {
+          "rayon": {
+            "bonusOf": "force-mentale"
+          },
+          "mod": 2
+        }
+      }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "chance-du-chaman",
+            "label": "Prendre confiance : 1 Point de Chance",
+            "dr": 1,
+            "attribut": [
+              {
+                "trigger": "onCastResolved",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "gainResource",
+                        "resource": "fortune",
+                        "amount": 1,
+                        "finDeRencontre": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
       }
     ],
     "variants": [
@@ -2746,12 +2832,35 @@
         "when": {
           "coeur": "5e"
         },
-        "environmentBonus": {
-          "environments": [],
-          "donne": "avantage",
+        "castBonus": {
+          "compte": {
+            "groupes": [
+              {
+                "groupe": {
+                  "id": "orcs"
+                }
+              },
+              {
+                "groupe": {
+                  "id": "hobgobelins"
+                }
+              },
+              {
+                "groupe": {
+                  "id": "gobelins"
+                },
+                "pour": 2
+              }
+            ]
+          },
+          "rayon": {
+            "charOf": "force-mentale"
+          },
           "tests": [
             "focalisation"
-          ]
+          ],
+          "donne": "avantage",
+          "isole": -2
         }
       }
     ]
@@ -2774,12 +2883,98 @@
       "book": "guide-frenchy",
       "page": 473
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; un vert plus sombre que la Waaagh mineure et le rendu de la Bête, pour la force brute de la Waaagh.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; un vert plus sombre que la Waaagh mineure et le rendu de la Bête, pour la force brute de la Waaagh. Foule (#7695) : le chaman ne se compte pas ; alliés et ennemis comptent, les hors de combat non ; les paires de Gobelins s’arrondissent à l’inférieur ; il est isolé quand la scène n’a nul autre Orc, Hobgobelin ou Gobelin vivant (TT 11 l.21-23). En 5e, une seule unité fait la foule qui donne l’Avantage (CRB 070 l.109). Lecture révisable.",
     "alsoIn": [
       {
         "book": "lustria",
         "page": 182,
         "quote": "Arcane Magic (WAAAGH!)"
+      },
+      {
+        "book": "tribes-and-tribulations",
+        "page": 100,
+        "note": "TT 11 l.298",
+        "quote": "Spells of the Big Waaagh!"
+      }
+    ],
+    "castBonus": {
+      "compte": {
+        "groupes": [
+          {
+            "groupe": {
+              "id": "orcs"
+            }
+          },
+          {
+            "groupe": {
+              "id": "hobgobelins"
+            }
+          },
+          {
+            "groupe": {
+              "id": "gobelins"
+            },
+            "pour": 2
+          }
+        ]
+      },
+      "rayon": {
+        "charOf": "force-mentale"
+      },
+      "tests": [
+        "focalisation"
+      ],
+      "dr": 1,
+      "isole": -2
+    },
+    "sortsSansDomaine": true,
+    "contrecoup": {
+      "imparfaites": {
+        "table": {
+          "id": "miscast-waaagh"
+        },
+        "foule": {
+          "rayon": {
+            "bonusOf": "force-mentale"
+          },
+          "mod": 2
+        }
+      }
+    },
+    "effects": [
+      {
+        "trigger": "onCastResolved",
+        "on": {
+          "near": "soi",
+          "radiusMeters": {
+            "charOf": "force-mentale"
+          },
+          "centreCompris": true,
+          "parmi": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "orcs-et-gobelins"
+            }
+          }
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "brise"
+                },
+                "all": true
+              }
+            ]
+          }
+        }
       }
     ],
     "variants": [
@@ -2787,12 +2982,35 @@
         "when": {
           "coeur": "5e"
         },
-        "environmentBonus": {
-          "environments": [],
-          "donne": "avantage",
+        "castBonus": {
+          "compte": {
+            "groupes": [
+              {
+                "groupe": {
+                  "id": "orcs"
+                }
+              },
+              {
+                "groupe": {
+                  "id": "hobgobelins"
+                }
+              },
+              {
+                "groupe": {
+                  "id": "gobelins"
+                },
+                "pour": 2
+              }
+            ]
+          },
+          "rayon": {
+            "charOf": "force-mentale"
+          },
           "tests": [
             "focalisation"
-          ]
+          ],
+          "donne": "avantage",
+          "isole": -2
         }
       }
     ]

@@ -1179,6 +1179,10 @@ export interface PendingMiscastStep {
   sort?: string;
   /** Modificateur du jet, sauf des relances. CRB 070 l.63, l.184 */
   mod?: number;
+  /** La table du Domaine, tirée à la place de la Mineure et de la Majeure (`contrecoup.imparfaites`). TT 11 l.23 */
+  table?: string;
+  /** Le DR du Test dont naît l'Imparfaite. TT 11 l.71 */
+  dr?: number;
   /** Le naturel imposé : l'excès au-delà de 100 d'une mineure reporté sur la majeure. CRB 070 l.184 */
   jetImpose?: number;
   /** Le lanceur garde ce tirage, qu'une relance gratuite lui offrait de refaire (`imparfaiteARelancer`). HEPG 40 l.11 */

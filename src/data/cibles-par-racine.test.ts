@@ -32,6 +32,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'declenche', champ: /^\.(integrite\.(eboulement|effondrement)\.flow|tenebres\.course)[.[]/, fichier: 'regles.json' },
   { racine: 'declenche', champ: /^\.surmenage\.(temporaire|definitif|marque)[.[]/, fichier: 'domains.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.surincantation\[\d+\]\.options\[\d+\]\.attribut\[\d+\]\.flow[.[]/, fichier: 'spells.json' },
+  { racine: 'declenche', champ: /^\.surincantation\[\d+\]\.options\[\d+\]\.attribut\[\d+\]\.flow[.[]/, fichier: 'domains.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.surincantation\.groupes\[\d+\]\.options\[\d+\]\.attribut\[\d+\]\.flow[.[]/, fichier: 'talents.json' },
   { racine: 'consequenceDeRangee', champ: /^\.(boardEvents|portEvents|fastVoyage)\.entries\[\d+\]\.consequence[.[]/, fichier: 'sea-events.json' },
   { racine: 'consequenceDeRangee', champ: /^\.entries\[\d+\](\.enGeole)?\.consequence[.[]/, fichier: 'tables.json' },

@@ -4186,7 +4186,8 @@
     },
     "grantGroups": [
       "peau-verte",
-      "gobelins-et-snotlings"
+      "gobelins-et-snotlings",
+      "snotlings"
     ],
     "milieux": [
       "montagne",
@@ -4322,7 +4323,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "hobgobelins"
     ],
     "milieux": [
       "prairie",
@@ -71270,7 +71272,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -71411,7 +71414,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -72724,7 +72728,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "milieux": [
       "montagne",
@@ -72783,7 +72788,8 @@
     },
     "grantGroups": [
       "peau-verte",
-      "gobelins-et-snotlings"
+      "gobelins-et-snotlings",
+      "snotlings"
     ],
     "milieux": [
       "montagne",
@@ -72968,7 +72974,8 @@
     },
     "grantGroups": [
       "peau-verte",
-      "gobelins-et-snotlings"
+      "gobelins-et-snotlings",
+      "snotlings"
     ],
     "milieux": [
       "montagne",
@@ -74870,7 +74877,8 @@
       "species": "orc"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "orcs"
     ],
     "milieux": [
       "montagne"
@@ -106200,7 +106208,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins-et-snotlings"
     ],
     "provenanceDesMilieux": {
       "maison": "Musiciens attachés à la suite de leur chamane : jamais rencontrés au hasard."

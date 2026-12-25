@@ -37,7 +37,7 @@ const GRAND = { ...SORT_A, id: 'grand-sort-du-contexte', label: 'Grand sort de t
 /** Les fixtures, le Domaine A modifié par la mer, les flammes et le lieu (LDB 48 l.203, l.690), les Prières murmurées à Difficulté accrue. MDG 02 l.182-186 ; LDB 40 l.42 */
 const catalogueDuContexte = (fond: Catalogue, regles: Catalogue['composition']['regles'] = {}): Catalogue => {
   const livre = livreDe(catalogueDesVents(fond, { 'priere-conviction': true, ...regles }, PRIERE, PROJECTILE, GRAND));
-  return catalogueDeTest({ ...livre, coeur: fond.composition.coeur, 'domains.json': (livre['domains.json'] ?? []).map((d) => d.id === DOMAINE_A.id ? { ...d, seaModifier: { incantationStormDR: -1, focalisationDR: -1 }, castBonus: { perCondition: 'en-flammes' as never, radiusStat: 'force-mentale' as const, bonus: 10 }, environmentBonus: { environments: ['rural'], mod: 5 } } : d) });
+  return catalogueDeTest({ ...livre, coeur: fond.composition.coeur, 'domains.json': (livre['domains.json'] ?? []).map((d) => d.id === DOMAINE_A.id ? { ...d, seaModifier: { incantationStormDR: -1, focalisationDR: -1 }, castBonus: { compte: { etat: 'en-flammes' }, rayon: { bonusOf: 'force-mentale' as const }, mod: 10 }, environmentBonus: { environments: ['rural'], mod: 5 } } : d) });
 };
 
 let banc: Banc;

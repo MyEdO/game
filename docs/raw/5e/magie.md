@@ -255,6 +255,8 @@ Le Talent *Second Sight* aide aux Tests où des traces de magie renseignent, et 
 | Ulgu | Spellcasters who study the Lore of Shadows | Mist shrouded moors, shadowy forests, caves | `CRB 070 l.108` |
 | Waaagh! | Orc and goblin shamans | Wherever enough orcs and goblins gather | `CRB 070 l.109` |
 
+Pour la Waaagh, le lieu est la foule : les Orcs, Hobgobelins et paires de Gobelins que compte [`TT 11 l.22`](../4e/magie.md#magie-de-la-waaagh-tt). Dès le premier, le Chaman a l'Advantage au Channelling Test, à la place du +1 DR par tête ; combien font « enough » est laissé ouvert **[au MJ]**, lu au champ `maison` des deux Domaines. L'isolement (`TT 11 l.21`) et le tableau d'Imparfaites (`TT 11 l.23`) valent aussi à la 5e.
+
 **Implémente :** [État calculé](../implemente.generated.md#5emagiesecond-sight-et-types-of-magic-in-the-old-world-ou-les-vents-se-rassemblent)
 
 ## Overcasting — dépenser le surplus de SL

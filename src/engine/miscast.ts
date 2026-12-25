@@ -76,6 +76,8 @@ export interface MiscastResult {
   duree?: { [U in keyof NonNullable<JsonRow['duree']>]?: Formula };
   /** L'aire autour du lanceur où jouent les ops et le Test. CRB 070 l.173, l.196, l.207, l.209 */
   autour?: Omit<NonNullable<JsonRow['autour']>, 'radiusMeters'> & { radiusMeters: Formula };
+  /** Le Sort du contrecoup se lance sur l'un de ceux qui se tiennent dans cette aire, tiré au hasard. TT 11 l.70 */
+  sortAuHasard?: JsonRow['sortAuHasard'];
   /** RELANCE prescrite par la ligne tirée : le tirage s'ARRÊTE avant de relancer (`ops` vide, rien
    *  d'appliqué), et l'appelant pilote la relance niveau par niveau. LDB 46 l.54-55 ; VDM 02 l.238-240 */
   relance?: JsonRow['relance'];
@@ -116,8 +118,10 @@ export const miscastTables = (cat: Catalogue) => datasetDe<typeof miscastDef>(ca
 
 /** La table que tire la gravité `severity` parmi celles de l'édition de la partie (`entreeDeLEdition`) : celle qui la
  *  déclare (`gravite`) sans en remplacer aucune, ou la table qui la remplace (`tableQuiRemplace`), les tables `levees` n'en
- *  remplaçant aucune. LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 · CRB 070 l.161-209 */
-export function miscastTableId(severity: MiscastSeverity, cat: Catalogue, levees?: readonly string[]): string {
+ *  remplaçant aucune ; `duDomaine`, la table qu'un Domaine tire à la place de la Mineure et de la Majeure.
+ *  LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 · CRB 070 l.161-209 · TT 11 l.23 */
+export function miscastTableId(severity: MiscastSeverity, cat: Catalogue, levees?: readonly string[], duDomaine?: string): string {
+  if (duDomaine !== undefined && (severity === 'mineure' || severity === 'majeure')) return duDomaine;
   const toutes: EntreeDe<typeof miscastDef>[] = cat[FICHIER_DES_MISCAST] ?? [];
   const tables = toutes.filter((table) => entreeDeLEdition(table, toutes, coeurDeLaPartie(cat), cat));
   const { id } = garanti(tables.find((table) => table.gravite === severity && !table.remplace), severity, 'table de la gravité');
@@ -233,7 +237,7 @@ export function rollMiscast(
   const targetOps = lierLesOps(row.targetOps ?? [], sinPoints, cat);
   const testFlow = row.test ? mkTest(row.test, row.id, cat) : undefined;
   const lie = <V>(v: V): V => lierLePeche(v, sinPoints) as V;
-  return { tirage, ops, targetOps, ...(testFlow ? { testFlow } : {}), ...(row.duree ? { duree: lie(row.duree) as MiscastResult['duree'] } : {}), ...(row.autour ? { autour: lie(row.autour) as MiscastResult['autour'] } : {}) };
+  return { tirage, ops, targetOps, ...(testFlow ? { testFlow } : {}), ...(row.duree ? { duree: lie(row.duree) as MiscastResult['duree'] } : {}), ...(row.autour ? { autour: lie(row.autour) as MiscastResult['autour'] } : {}), ...(row.sortAuHasard ? { sortAuHasard: row.sortAuHasard } : {}) };
 }
 
 /** Le contrecoup `m`, la durée commune et le rayon de sa rangée posés en valeurs liées (`lierLesTirages`) : leurs dés

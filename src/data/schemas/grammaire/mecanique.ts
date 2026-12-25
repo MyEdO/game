@@ -5949,16 +5949,25 @@ export const dureeDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObjec
   durationHours: { label: 'en heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
 }), { raison: 'la durée d’une rangée de contrecoup : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7377 });
 
-/** L'aire autour du lanceur où jouent les opérations et le Test de la rangée. CRB 070 l.173, l.196, l.207, l.209 ; TOS 27 l.40, l.43 */
+/** L'aire autour du lanceur où se tire la cible du Sort que la rangée lance. TT 11 l.70 */
+export const sortAuHasardSchema = structureDuDomaine(nommerChamps(z.strictObject({ radiusMeters: formuleSansTirageSchema }), { radiusMeters: { label: 'rayon en mètres', hint: 'Lanceur compris' } }),
+  { raison: 'le Sort qu’un contrecoup détourne : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7695 });
+
+/** L'aire autour du lanceur où jouent les opérations et le Test de la rangée. CRB 070 l.173, l.196, l.207, l.209 ; TOS 27 l.40, l.43 ;
+ *  TT 11 l.65, l.72-73, l.78, l.81, l.84 */
 export const autourDuLanceurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   radiusMeters: formulaSinSchema,
   centreCompris: z.literal(true).optional(),
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
+  parmi: conditionSurLaVue('Filtre de l’aire').optional(),
+  auLanceur: executeesDe(opDeContrecoupSchema).optional(),
   siPersonne: executeesDe(gameOpSchema).optional(),
 }), {
   radiusMeters: { label: 'rayon en mètres', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   centreCompris: { label: 'lanceur compris' },
   onlyGroups: { label: 'groupes concernés', hint: 'Vide : tous' },
+  parmi: { label: 'parmi ceux où' },
+  auLanceur: { label: 'opérations sur le lanceur', hint: 'Jouées d’abord, en plus de celles de l’aire' },
   siPersonne: { label: 'opérations sur le lanceur si personne n’est à portée' },
 }), { raison: 'l’aire d’une rangée de contrecoup : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7377 });
 export const flowSchema: z.ZodType<FlowAuteur> = FERMEE.flow;

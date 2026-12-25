@@ -24,6 +24,7 @@ import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import type { CastingNumberMod, CastingNumberScope } from '../../engine/castingNumber';
 import type { PhenomenonScope } from '../../data/arcanePhenomena';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { testDeFouleSchema } from '../../data/schemas/grammaire/sort';
 import { graviteSchema } from '../../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../../data/schemas/grammaire/contacts';
 import { donneDuTalentSchema } from '../../data/schemas/defs/talents';
@@ -89,7 +90,6 @@ import {
   libelleDeDifficulte,
   HIT_LOCATION_LABELS,
   montantAffiche,
-  type CharKey,
   type ArmourBypass,
   type EffectSource,
   locationLabel,
@@ -1842,10 +1842,17 @@ export function humanizeFlowSentence(f: Flow, etats: readonly EtatDeclare[], cat
   return accorder(enTete(humanizeFlow(f, etats, cat)));
 }
 
-/** Bonus d'incantation d'un Domaine (`castBonus`) en français JOUEUR — « +10 par cible affectée par En
- *  flammes dans un rayon égal à votre Bonus de Force Mentale en mètres ». Contexte PLEIN TEXTE (fact
- *  « Bonus d'incantation », `registry.ts`) : ni jargon (« ≤ BFM m »), ni Markdown — État et Caractéristique
- *  en libellé résolu, jamais l'id brut. */
-export function humanizeCastBonus(cb: { bonus: number; perCondition: string; radiusStat: CharKey }, cat: Catalogue = catalogueDuProcessus()): string {
-  return t('codex.castBonus', { bonus: cb.bonus, etat: refLabel('etats', { id: cb.perCondition }, undefined, cat), car: CHAR_LABELS[cb.radiusStat] });
+/** Ce qu'un Domaine compte autour du lanceur (`castBonus`), en français de joueur et en texte plat. */
+export function humanizeCastBonus({ compte, rayon, tests, mod, dr, donne, isole }: NonNullable<EntreeDuDataset<'domains'>['castBonus']>, cat: Catalogue = catalogueDuProcessus()): string {
+  const quoi = 'etat' in compte
+    ? t('codex.castBonus.etat', { etat: refLabel('etats', { id: compte.etat }, undefined, cat) })
+    : compte.groupes.map(({ groupe, pour }) => {
+      const nom = refLabel('groups', groupe, undefined, cat);
+      return pour ? t('codex.castBonus.pour', { pour, groupe: nom }) : t('codex.castBonus.un', { groupe: nom });
+    }).join(t('codex.ou'));
+  const gain = donne ? t('codex.castBonus.avantage') : dr === undefined ? avecSigne(mod ?? 0) : t('codex.castBonus.dr', { dr: avecSigne(dr) });
+  return [
+    t(donne ? 'codex.castBonus.des' : 'codex.castBonus', { gain, quoi, rayon: deFormule(rayon, cat) }) + (tests ? t('codex.castBonus.tests', { tests: tests.map((test) => libelleDeValeur(testDeFouleSchema, test)).join(', ') }) : ''),
+    ...(isole ? [t('codex.castBonus.isole', { dr: avecSigne(isole) })] : []),
+  ].join(' ; ');
 }

@@ -600,9 +600,16 @@ function canauxEmployes(c: Combatant, spell: SpellLike, test: 'incantation' | 'f
   });
 }
 
+/** Le Domaine dont la foule, le contrecoup et les options valent au lancement de `spell` par `c` : celui où il le lance
+ *  (`domaineDuLancement`), sinon, hors Prière, celui qu'il pratique et qui régit les Sorts sans Domaine. TT 11 l.17-23 */
+export function domaineQuiRegit(c: Combatant, spell: SpellLike, cat: Catalogue): string | undefined {
+  return domaineDuLancement(c, spell, cat)
+    ?? (castInfoIsPrayer(spell) ? undefined : domainesPratiques(c, cat).find((d) => entreeDe('domains', d, cat)?.sortsSansDomaine));
+}
+
 /** Les contrecoups que court `c` au Test `test` de `spell` (`contrecoupsDuTest`) ; aucun pour une Prière. EDOC 13 l.228-232 */
 export const contrecoupsDuSort = (c: Combatant, spell: SpellLike, test: 'incantation' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): ContrecoupDuDomaine[] =>
-  (castInfoIsPrayer(spell) ? [] : contrecoupsDuTest(domaineDuLancement(c, spell, cat), canauxEmployes(c, spell, test, cat), test, cat));
+  (castInfoIsPrayer(spell) ? [] : contrecoupsDuTest(domaineQuiRegit(c, spell, cat), canauxEmployes(c, spell, test, cat), test, cat));
 
 /** Le Vent du Domaine `spec`, son libellé à défaut. */
 export function ventDuDomaine(spec: string | undefined, cat: Catalogue): string | undefined {
@@ -1011,9 +1018,10 @@ export interface CastResult extends CibleMesuree {
   resistance?: number;
 }
 
-/** L'état magique où se joue un Test : celui du lieu, et ce que la Résistance à la Magie de la cible désignée ôte au Test
- *  d'Incantation (`resistanceAuTest`). VDM 14 l.26 ; CRB 115 l.174 ; CRB 021 l.394 */
-export type MagieDuTest = MagicEnvironment & { resistance?: LigneDeDR };
+/** L'état magique où se joue un Test : celui du lieu, ce que la Résistance à la Magie de la cible désignée ôte au Test
+ *  d'Incantation (`resistanceAuTest`), et ce que la foule du Domaine donne au Test ou lui ôte (`apportDeLaFoule`).
+ *  VDM 14 l.26 ; CRB 115 l.174 ; CRB 021 l.394 ; TT 11 l.21-22 */
+export type MagieDuTest = MagicEnvironment & { resistance?: LigneDeDR; foule?: readonly LigneDeDR[] };
 
 /**
  * NIVEAU D'INCANTATION EFFECTIF d'un Sort au moment de sa résolution — SITE UNIQUE de lecture du NI.
@@ -1210,6 +1218,7 @@ export function lignesDuTestDeMagie(
     ...(autreDomaine && estLigneDeDR(autreDomaine) ? [autreDomaine] : []),
     ...(spell && kind !== 'dissipation' ? sansSaMalepierre(caster, spell, cat) : []),
     ...(kind === 'incantation' && ctx.env.resistance ? [ctx.env.resistance] : []),
+    ...(kind !== 'dissipation' && ctx.env.foule ? ctx.env.foule : []),
     ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),
     ...circonstances,
   ];
@@ -1247,6 +1256,10 @@ function modulateurDuTestDeMagie(caster: Combatant, kind: CastTestKind, ctx: Cas
   };
 }
 
+/** L'issue de `spell` lancé sans Test, au DR `dr` : le dé ne sert qu'à la Localisation d'une touche. ADE II 04 l.459 ; LDB 46 l.101 */
+export const lancementSansTest = (spell: SpellLike, rng: RNG, dr = 0): CastResult =>
+  ({ cast: true, sansTest: true, roll: toucheParLIncantation(spell) ? d100(rng) : 0, target: 0, base: 0, sl: issueAgregee(dr, true).sl, isCritical: false, isFumble: false });
+
 /** Test d'Incantation / de Prière. */
 export function resolveCasting(
   caster: Combatant,
@@ -1271,9 +1284,7 @@ export function resolveCasting(
   /** Les sources d'Avantage du Test (`SupportDetail.avantage`). CRB 024 l.144 */
   sources: readonly LigneDeSource[] = [],
 ): CastResult {
-  if (castInfo(spell).sansTest) {
-    return { cast: true, sansTest: true, roll: toucheParLIncantation(spell) ? d100(rng) : 0, target: 0, base: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
-  }
+  if (castInfo(spell).sansTest) return lancementSansTest(spell, rng);
   const cible = castTestTarget(caster, spell, difficulty, extraMod, cat, sources);
   if (!cible) return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   const jet = jeterLeTest({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, cible, rng, undefined, getTestPolicy(cat), cat);

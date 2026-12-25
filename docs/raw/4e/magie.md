@@ -51,6 +51,8 @@
 - [Magie Naturelle](#magie-naturelle)
 - [Sorcellerie (domaine hors-Collège)](#sorcellerie-domaine-hors-collège)
 - [Magie skaven (LRCC 23)](#magie-skaven-lrcc-23)
+- [Magie de la Waaagh (TT)](#magie-de-la-waaagh-tt)
+- [Oubli définitif d'un Sort (TT)](#oubli-définitif-dun-sort-tt)
 - [Bilan de fidélité](#bilan-de-fidélité)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
@@ -1292,6 +1294,46 @@ Seize sorts, réservés au Talent *Haute Magie*. Quatre portent aussi un texte d
 
 ---
 
+## Magie de la Waaagh (TT)
+
+**Sources RAW :** `TT 11 l.15-23` ; `TT 11 l.61-84` ; `TT 11 l.122-124` ; `TT 11 l.298`
+
+Les Chamans orcs et gobelins suivent les règles de magie du livre de base, avec ces ajouts, quel que soit le Sort lancé, Magie mineure comprise :
+
+- **Isolé** : sans autre Orc ni Gobelin en vue ni aux alentours, −2 DR à la Focalisation et à l'Incantation (`l.21`).
+- **La foule** : à la Focalisation, +1 DR par Orc, par Hobgobelin et par paire de Gobelins à Force Mentale mètres ou moins (`l.22`).
+- **L'Imparfaite** : toute Imparfaite se tire sur le tableau de la Waaagh, à la place des tableaux Mineur et Majeur, à +2 par Orc, par Hobgobelin et par paire de Gobelins à Bonus de Force Mentale mètres ou moins ; sa dernière rangée court de 111 au-delà (`l.23`, `l.84`).
+- **Petite Waaagh, prendre confiance** : dès qu'une Incantation donne des DR, un Point de Chance s'achète à la place de la Surincantation ; il peut dépasser le maximum et se perd à la fin de la rencontre (`l.124`).
+- **Grande Waaagh** : tout Sort lancé retire l'État *Brisé* aux Orcs, Hobgobelins et Gobelins à Force Mentale mètres ou moins (`l.298`).
+
+> **Verbatim** (TT 11 l.21) : « they suffer –2 SL to any Channelling or Casting Tests. »
+> **Verbatim** (TT 11 l.22) : « the Shaman benefits by +1 SL for every Orc, Hobgoblin, and 2 Goblins within Willpower yards. »
+> **Verbatim** (TT 11 l.23) : « use the Waaagh! Miscast Table on page 96 rather than the Major or Minor Miscast Tables, and add 2 to the result for every Orc, Hobgoblin, and 2 Goblins within Willpower Bonus yards. »
+> **Verbatim** (TT 11 l.124) : « If they generate any SL on their Casting Tests, they may spend it on Overcasting or may use it to buy a single Fortune Point. »
+> **Verbatim** (TT 11 l.298) : « any Orcs, Hobgoblins, or Goblins within Willpower yards lose any *Broken* Conditions. »
+
+Le livre ne dit pas si le Chaman se compte, ni si l'ennemi compte, ni l'arrondi d'une paire incomplète **[lacune]** : lectures au champ `maison` des Domaines `waaagh-mineure` et `waaagh-majeure`.
+
+**Voir aussi :** [Maladresse d'incantation → Incantation Imparfaite](#maladresse-dincantation--incantation-imparfaite)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiemagie-de-la-waaagh-tt)
+
+---
+
+## Oubli définitif d'un Sort (TT)
+
+**Sources RAW :** `TT 11 l.80`
+
+De 91 à 95 sur le tableau de la Waaagh, le Chaman gagne l'État *Aveuglé* et oublie pour toujours l'un de ses Sorts, tiré au hasard.
+
+> **Verbatim** (TT 11 l.80) : « permanently forgets one of his spells, determined at random. »
+
+**Voir aussi :** [Magie de la Waaagh (TT)](#magie-de-la-waaagh-tt)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagieoubli-definitif-d-un-sort-tt)
+
+---
+
 ## Robes de sorcier et bâtons enchantés
 
 **Sources RAW :** `VDM 12 l.7-52`, `HEPG 41 l.27-35`
@@ -2011,11 +2053,13 @@ Table de synthèse des modificateurs (Incantation / Focalisation / Saturation) e
 | Malepierre | LDB 45 l.113-119 | OK |
 | Sorcellerie (corruption + Hémorragique + Imparfaite systématique) | LDB 49 l.5-7 | OK |
 | Magie Naturelle (composants obligatoires) | LDB 48 l.792-798 | OK |
+| Magie de la Waaagh — foule, isolement, tableau d'Imparfaites | TT 11 l.21-23, l.61-84 | OK — `noyau/fouleDuDomaine.ts` |
 
 ### Tables d100 transcrites
 
 - Tableau des Incantations Imparfaites Mineures (20 entrées, 01–00) — verbatim LDB 46 l.34-55.
 - Tableau des Incantations Imparfaites Majeures (20 entrées, 01–00) — verbatim LDB 46 l.58-80.
+- Tableau des Imparfaites de la Waaagh (22 entrées, 01–111 et plus) → **non transcrit ici**, VO : `TT 11 l.61-84`. Implémenté dans `src/data/miscast.json` (table `miscast-waaagh`).
 - Tableau de la Colère des dieux (LDB 40 l.52-101) → **non transcrit ici** — appartient à `religion.md`, « Table d100 — Colère des dieux (verbatim) ». Implémenté dans `src/data/miscast.json` (table `miscast-colere`).
 
 ### Refs-code couvertes

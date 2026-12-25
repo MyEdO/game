@@ -1125,7 +1125,7 @@
       "page": 54,
       "note": "ADE II 04 l.118-133"
     },
-    "maison": "Porté par les créatures que leur nom dit gobelin ou snotling, et l’espèce Gobelins. Lecture révisable."
+    "maison": "Porté par les créatures que leur nom ou leur chapitre dit gobelin ou snotling, et l’espèce Gobelins. Lecture révisable."
   },
   {
     "id": "orcs",
@@ -1136,7 +1136,59 @@
       "page": 54,
       "note": "ADE II 04 l.118-133"
     },
-    "maison": "Porté par les créatures que leur nom dit orc, et l’espèce Orcs. Lecture révisable."
+    "maison": "Porté par les créatures que leur nom ou leur chapitre dit orc, et l’espèce Orcs. Lecture révisable."
+  },
+  {
+    "id": "hobgobelins",
+    "type": "groups",
+    "label": "Hobgobelins",
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 12,
+      "note": "TT 03 l.234-258"
+    }
+  },
+  {
+    "id": "snotlings",
+    "type": "groups",
+    "label": "Snotlings",
+    "source": {
+      "book": "livre-de-base",
+      "page": 326
+    }
+  },
+  {
+    "id": "gobelins",
+    "type": "groups",
+    "label": "Gobelins",
+    "inclut": [
+      "gobelins-et-snotlings"
+    ],
+    "exceptGroups": [
+      "snotlings"
+    ],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 94,
+      "note": "TT 11 l.22"
+    },
+    "maison": "Groupe composite (#7695) : la magie de la Waaagh compte les Gobelins, et non les Snotlings. Lecture révisable."
+  },
+  {
+    "id": "orcs-et-gobelins",
+    "type": "groups",
+    "label": "Orcs et Gobelins",
+    "inclut": [
+      "orcs",
+      "hobgobelins",
+      "gobelins"
+    ],
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 94,
+      "note": "TT 11 l.21-23"
+    },
+    "maison": "Groupe composite (#7695) : les Orcs, les Hobgobelins et les Gobelins que nomme la magie de la Waaagh, ni Snotling ni Gnoblar. Lecture révisable."
   },
   {
     "id": "demons-de-tzeentch",
