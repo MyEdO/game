@@ -198,7 +198,7 @@ bandeau de jet opposé est celui du combat.
 - Le décor `salle` est celui des soins entre héros, la salle qui recule derrière eux.
 - Zones : `src/hote/villeGouvernee.ts`, sur `src/noyau/villeEnVue.ts`. Verbes : `src/noyau/siegerEnVille.ts`.
 - « Écarter la rivale » attend l'intrigue (#7489).
-- RAW : EERC 100 l.63 ; LDB 09 l.91-93 ; MCLB 02 l.2304 ; MSR 04 l.303-307 ; EDOC 05 l.238-240 ; EDO 10 l.23-39.
+- RAW : EERC 100 l.63 ; LDB 09 l.91-93 ; MCLB 02 l.2304 ; MSR 04 l.323-327 ; EDOC 05 l.238-240 ; EDO 10 l.23-39.
 
 ## prisonniers (2026-12-24, #7707)
 - Les captifs que garde le groupe et les siens aux mains d'un autre, au gabarit `commerce` : `sources/maquettes/prisonniers.ts`, trois

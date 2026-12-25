@@ -209,6 +209,14 @@ describe('un pont de pierre', () => {
     expect(coteDe(bord)).toBeCloseTo(cote, 6);
     expect(marche.trajet(en(50, 18), en(70, 18))).toBeNull();
   });
+
+  it('porte aussi le corps qui grimpe, par-dessus ce qui est posé sous son arche, et non le vide à côté', () => {
+    const meublee = { ...scene, entities: [...scene.entities, { id: 'table', kind: 'prop' as const, label: 'Table', pos: { x: 30, y: 19 }, z: 0, decor: { id: 'table' } }] };
+    const grimpeur = espace(meublee).pour(HOMME_M, undefined, { climb: true, climbFullSpeed: true }), dessus = en(60, 34, 1);
+    expect(grimpeur.trajet(en(55, 38), en(65, 38)), 'la table arrête au sol').toBeNull();
+    expect(grimpeur.trajet(dessus, en(60, 42))?.z).toBe(1);
+    expect(grimpeur.trajet(dessus, en(75, 34))).toBeNull();
+  });
 });
 
 it('lit le bâti déposé au lieu de le calculer', () => {

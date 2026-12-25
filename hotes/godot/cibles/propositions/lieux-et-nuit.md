@@ -48,24 +48,24 @@ dans les lits d'une chambre ou les places d'un abri, et à part ceux qui restent
 - Prix du livre (LDB 66 l.12-16) : chambre commune 10 sc, chambre privée 10/–, écurie 10 sc, repas 1/–, bière la pinte
   3 sc, vin la bouteille 10 sc ; la grande chambre « coûte le double du prix et convient à 4 invités » (LDB 66 l.28).
 - Piètre, une taverne d'Altstadt (« Les tavernes bon marché et répugnantes, offrent des atmosphères enfumées sous des
-  plafonds bas », EDO 10 l.179) : chambre commune 5 sc, repas 6 sc, bière 3 sc ; avis « méfiez-vous des voleurs »
+  plafonds bas », EDO 10 l.181) : chambre commune 5 sc, repas 6 sc, bière 3 sc ; avis « méfiez-vous des voleurs »
   (« les invités qui dorment dans des chambres communes doivent se méfier des voleurs », LDB 66 l.26) et 10 % de
   Courante galopante (« Consommer des aliments et des boissons de piètre qualité comporte un risque de 10 %
   d'exposition à la *Courante galopante* », LDB 66 l.5) ; les quatre en chambre commune, 11 sc chacun.
-- Normale, La Fin du Voyage (« une vaste auberge respectable », EDO 10 l.517) : chambre commune 10 sc, chambre privée
+- Normale, La Fin du Voyage (« une vaste auberge respectable », EDO 10 l.519) : chambre commune 10 sc, chambre privée
   10/– (2 lits), grande chambre 20/– (4 lits), repas 1/–, écurie 10 sc par cheval ; avis des voleurs. Qui dort où : les
   quatre portraits dans la grande chambre, « 4 sur 4 » ; tarif par personne (#3004), la part de chacun (6/–) sous son
   nom, réglable, et le total ; « Passer la nuit ». Postes de soirée : boire (bière, la pinte 3 sc), écouter les
   rumeurs, jouer, se faire soigner (le barbier de la maison), dormir.
 - Grande, une auberge de la Dreieckeplatz (« plusieurs auberges et tavernes haut de gamme […] Les prix sont élevés en
-  conséquence (le double de ceux indiqués […] page 302) », EDO 10 l.293) : chambre privée 1 CO, grande chambre 2 CO,
+  conséquence (le double de ceux indiqués […] page 302) », EDO 10 l.295) : chambre privée 1 CO, grande chambre 2 CO,
   repas 2/– ; boire le vin, 10 sc la bouteille ; les quatre en grande chambre, 12/– chacun.
 - À valider : une seule activité de soirée par héros (transposition de l'Étape, aucun RAW) ; « Boire » demande une
   offre au noyau (M12 de l'audit ; la règle d'ivresse existe, LDB 09 l.475) ; l'écurie n'est pas une offre du noyau
   (`PRIX_DU_LIVRE` ne la connaît pas) ; l'offre de l'hôte à gauche, alors que les jeux montrent le rail des services de
   la maison ; les offres de chaque maison sont une donnée d'adaptation (la piètre sans chambre ni écurie, sur le modèle
   de l'asile de nuit d'ACE 04 l.247, qui ne vend que la chambre commune et le repas ; la grande sans chambre commune) ;
-  à la Dreieckeplatz, EDO 10 l.293 double tous les prix, LDB 66 l.5 les seules chambres et repas : le vin reste au prix
+  à la Dreieckeplatz, EDO 10 l.295 double tous les prix, LDB 66 l.5 les seules chambres et repas : le vin reste au prix
   du livre ; le barbier n'est qu'à la Fin du Voyage ; tenancier et maître d'hôtel anonymes, leurs répliques sont des
   exemples ; un avis par risque, sans pictogramme propre ; le ruban de l'hôte, « La nuit et le repas », libellé neuf
   repris du service `nuit` du rail de la même maison.

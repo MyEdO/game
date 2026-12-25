@@ -52,9 +52,6 @@ import { deElide, enTete } from '../../src/i18n';
  *  s'affiche au panneau de droite. MyEdO/game#7320 */
 export interface PanneauDeLaCarte { id: string; nom: string; icone: DessinDIcone; contenu: string | Registre; aGauche?: true }
 
-/** Une rencontre à marquer sur la carte (`RencontreAMarquer`) et le libellé du geste qui la revoit. */
-export type RencontreDeLaCarte = RencontreAMarquer & { geste: string };
-
 /** Ce que le projet montre sur l'écran de la carte : le cartouche (son nom, sa ligne, son étiquette, le dessin de son
  *  médaillon), le
  *  plan et ses dessins, les rencontres à marquer, ses panneaux, son appel du coin (`fermee` : il ne se presse pas) et ce
@@ -66,7 +63,7 @@ export interface EcranDeLaCarte {
   titre: { nom: string; sous: string; marque: string; icone: DessinDIcone };
   monde: MondeAMontrer;
   motifs: DessinsDeLaCarte;
-  rencontres: readonly RencontreDeLaCarte[];
+  rencontres: readonly RencontreAMarquer[];
   panneaux: readonly PanneauDeLaCarte[];
   appel: { libelle: string; attrs: string; icone: DessinDIcone; fermee: boolean };
   /** le geste qui quitte la carte, au bout des ronds ; absent : aucun. */
@@ -212,7 +209,7 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions)
     + consulter + explorer + jouer + etablissements
     + (ici.length || viennent.length ? liste('Compagnies ici', ici) + liste('En route vers lui', viennent) : `<p class="aucun">${glose({ texte: 'Aucune compagnie ici ni en route.' })}</p>`)
     + routes
-    + (rencontres.length ? `${rubrique({ texte: 'Rencontres' })}${rencontres.map((r) => ligneDeListe({ marque: puce(), nom: esc(r.apercu.nom), precision: esc(r.apercu.nature ?? ''), fin: plaque(esc(r.geste), r.attrs, { taille: 'petite' }) })).join('')}` : '')
+    + (rencontres.length ? `${rubrique({ texte: 'Rencontres' })}${rencontres.map((r) => ligneDeListe({ marque: puce(), nom: esc(r.apercu.nom), precision: esc(r.apercu.nature ?? ''), ...(r.revoir ? { fin: plaque(esc(r.revoir.geste), r.revoir.attrs, { taille: 'petite' }) } : {}) })).join('')}` : '')
     + '</div>';
 }
 

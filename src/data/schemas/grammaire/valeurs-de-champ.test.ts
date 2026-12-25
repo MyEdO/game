@@ -86,16 +86,18 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `combatSubstitute.gate` : ce qui ouvre une Compétence sociale à la place de la Compétence de combat. LDB 09 l.103, l.287
+  'peur|sensible',
   // `directionDePousseeSchema` : le cap que l'op `push` ne fixe pas. LDB 47 l.479 ; VDM 11 l.273-274 ; TOS 19 l.60
   'auChoix|auHasard|versLePlusProche|lanceur',
   // `gateDeZoneSchema` : ceux qu'une zone concerne. LDB 48 l.387-393 ; EDOC 13 l.325
   'profane|vivant',
-  // `castingKindSchema` : les familles de sorts d'un sort, d'un Trait et d'une Résistance à la Magie. HEPG 09 l.184
-  'mineure|arcane|invocation|beni|chaos',
+  // `castingKindSchema` : les familles de sorts d'un sort, d'un Trait et d'une Résistance à la Magie. HEPG 09 l.184 ; DPG 34 l.441-443
+  'mineure|arcane|invocation|beni|chaos|runique',
   // `lesionEnConvalescenceSchema` : les lésions dont l'op `convalescenceAbregee` raccourcit la convalescence. MSRC 04 l.116
   'fracture|dechirure|luxation',
   // `champsDAura.affects` : qui l'aura touche. LDB 85 l.262 ; ADE3 71 l.15
-  'ennemis|allies|tous|maitre|chacun',
+  'ennemis|allies|tous|maitre',
   // `momentDeLUsageSchema` : quand se prend l'usage de séance qui décide l'issue d'un Test. LDB 10 l.1016-1020 ; CRB 021 l.514
   'avantLeJet|toutMoment',
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
@@ -120,7 +122,9 @@ const NOMMES = [
   // `preparationDeBatailleSchema` : ce qu'une Activité de bataille exige de déjà réussi. ADE II 8
   'fleeing|pursuing',
   'planned|scouted',
-  'dr|avantage',
+  'dr|avantage|desavantage',
+  // `inversionPassiveSchema.incantationAdverse` : l'incantation ennemie qu'un passif inverse. DPG 34 l.237, l.349
+  'contreLePorteur|enVue',
   'couvert',
   // `sexeSchema` (#1897) : le sexe d'une apparence, porté par `entityAppearanceSchema` et `pregens`.
   'M|F',
@@ -139,14 +143,14 @@ const NOMMES = [
   // `incidentDeBete.deces` (#7465) : la cause dont la bête meurt sur un Échec, LDB 22 l.103.
   'maladie',
   // `jauges.json › porteur` : qui tient la jauge.
-  'navire|personnage|lieu|chef|avisDeChef|relation',
+  'navire|personnage|lieu|pays|chef|avisDeChef|relation',
   // `jauges.json › circonstances[].fait` (#7672, #7711) : le constat qu'une jauge de lieu ou de chef lit. EERC 108 l.17 ; AA 04 l.32
-  'corvee|sansCorvee|guetAuComplet|guetDegarni|indemnise|impotHaut|impotBas|ruesLaissees|victoire|defaite|abandonne|sansGages|soldatsAuxTravaux|placeManquee|camaradeReleve|promu|laisseCaptif|rachete|ecoute|malEcoute|present|sansGrief|vaincuEnsemble|combattu|relache|hommesCombattus|lieuPris|aCede|combatCommun|captifsRendus|chefPerdu|cadeau|duRegle|duManque|parjure|rancuneOubliee|amitieRefroidie',
+  'corvee|sansCorvee|guetAuComplet|guetDegarni|indemnise|impotHaut|impotBas|ruesLaissees|pille|refugies|bataille|assiege|detrousse|enPaix|garde|victoire|defaite|abandonne|sansGages|soldatsAuxTravaux|placeManquee|camaradeReleve|promu|laisseCaptif|rachete|ecoute|malEcoute|present|sansGrief|vaincuEnsemble|combattu|relache|hommesCombattus|lieuPris|aCede|combatCommun|captifsRendus|chefPerdu|cadeau|duRegle|duManque|parjure|rancuneOubliee|amitieRefroidie',
   // `caractereDeChefSchema` (#7711) : ce qui attache un chef à qui il sert. DSLF 100 l.9-11
   'devoir|ambition|interet|orgueil',
   // `jauges.json › paliers[].conduite` (#7711) : ce que fait un chef à ce palier. AA 04 l.32
   'rentreDansLeRang|seVend|changeDeCamp|donneDesHommes|nObeitPlus',
-  // Le gouvernement d'un lieu et les affaires d'une ville (#7769). EERC 100 l.63 ; EDOC 05 l.238-240 ; MSR 04 l.303 ; MCLB 02 l.2304
+  // Le gouvernement d'un lieu et les affaires d'une ville (#7769). EERC 100 l.63 ; EDOC 05 l.238-240 ; MSR 04 l.323 ; MCLB 02 l.2304
   'bas|ordinaire|haut',
   'tenues|laissees',
   'commerce|foi|humbles|ordre|defense|impot|etrangers',
@@ -189,6 +193,7 @@ const NOMMES = [
   'bois|pierre',
   // `kitDeToitSchema` (#4471) : la famille du kit 3D de toit d'une couverture (`materials.json`).
   'ardoise|tuile|chaume',
+  'armeVisee|objetUtilise',
   'colonne|portion|variante',
   // `temperatureSchema.exposure` (#6498) : l'Exposition d'une température (`weather.json › temperatures[]`).
   'chaleur|froid',
@@ -229,7 +234,7 @@ const NOMMES = [
   'arriere|lateral|face',
   'atout|defaut',
   // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-179).
-  'maladie|manqueDeBras|disette|relacheAccordee|relacheRefusee',
+  'maladie|manqueDeBras|disette|famine|relacheAccordee|relacheRefusee',
   // `accord` d'un libellé, clé d'enveloppe des documents (#6916).
   'masculin|feminin|masculinPluriel|femininPluriel',
   // `voie` du catalogue des cargaisons (#1684) : la table du livre qui porte l'entrée (MDG 15, MSRC 13).
@@ -239,7 +244,7 @@ const NOMMES = [
   // `capabilities.explosion` d'une qualité (#6968) : la dimension de l'aire que chiffre son Indice (LDB 62 l.254, CRB 086 l.212).
   'radius|diameter',
   // `capabilities.piegeALame` d'une qualité (#6968) : ce que fait le choix de piéger une lame (LDB 62 l.280, CRB 086 l.272).
-  'opposeDeForce|arrachement',
+  'opposeDeForce|arrachement', 'ordinaire|majeure',
   // `target.span` d'un sort à Zone d'Effet (#5363) : la dimension que nomme sa Cible (LDB 47 l.15, LRCC 23 l.191, l.381).
   'radius|diameter|ligne-largeur|ligne-longueur',
   'rancon|enrolement',
@@ -356,8 +361,9 @@ const NOMMES = [
   'profond|boue',
   // `maneuvers.json › entraine` (#7040) : la proie que la touche entraîne, Engagée ou non (LDB 85 l.213 ; CRB 115 l.328).
   'proie|proieEngagee',
-  // `classeDeQualiteSchema` (#4110) : la classe de qualité d'une dotation dont les Atouts sont au choix (LDB 60 l.7 ; LDB 60 l.11).
-  'qualite|haute',
+  // `classeDeQualiteSchema` (#4110) : la classe de qualité d'une dotation dont les Atouts sont au choix (LDB 60 l.7 ; LDB 60 l.11), ou les runes, celles d'un lot gravé. DPG 20
+  'qualite|haute|rune|runeMaitresse',
+  'rune|runeMaitresse',
   // `difficultySchema` (#1921) : l'échelle canon des Difficultés (LDB 12 l.143-151, EDO App.2), nommée
   // par `DIFFICULTY_NAMES` ; `couvertDifficultySchema` en est le sous-univers de couvert (AA 10 l.28-51).
   'tresFacile|facile|accessible|intermediaire|complexe|difficile|tresDifficile|presqueImpossible|impossible',
@@ -378,6 +384,9 @@ const NOMMES = [
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.
   'lanceur|cible',
   'lanceur|neutre|adverse',
+  // Rune naine (`fabrication.ts`) : l'issue de son défaut, puis ce qui le révèle, DPG 33 l.51-60.
+  'consumee|dissipee|ephemere|usure|capricieuse',
+  'attaque|coup|combat',
   // `statutSchema.tier` (#4056) : l'Échelon d'un Statut (`ECHELONS_DE_STATUT`), LDB 08 l.9.
   'bronze|argent|or',
   // `issueDeReactionSchema` (`reaction-au-statut.ts`) : l'issue d'une rangée de Réaction au Statut, LDB 08 l.43-45.
@@ -418,12 +427,15 @@ const NOMMES = [
   'metal|nonMagic',
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
+  // `cibleSelonLePorteurSchema` (#7464) : la cible qu'exige un passif d'arme. DPG 34 l.59, l.401
+  'plusForte|nuisible',
+  'plusGrand|enVol',
   'premier|courant|extreme',
   // `modDuLieu` d'une table (#7420, #7489) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22 ; LDB 23 l.118
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|apaiserLEquipage|endormissement|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|contraction|document|intrigue|contact|etat|froid|influence|empetre|chaleur|rencontreDExpedition|oppose|mendicite|mensonge|foule|potDeVin|reparation',
+  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|apaiserLEquipage|endormissement|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|influence|empetre|chaleur|rencontreDExpedition|oppose|mendicite|mensonge|foule|potDeVin|reparation',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   'humeur|tout',
@@ -463,9 +475,11 @@ const NOMMES = [
   'projectileMagique|nonMagique',
   'prolongation|suites',
   'distance',
+  // `mitigateIncoming.contre` (#7464). DPG 34 l.149
+  'distanceOuSort',
   'jetImpair|avantZeroBlessure',
   ...hasWhatSchema.options,
-  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative|toutTest',
+  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative|toutTest|critique',
   'attaque|defense',
   // `perilDuLieu.acte`, `regles.integrite.risques` (#7490) : l'acte qui met un lieu en péril, l'issue de son tirage. LSS 38 l.96-118
   'attaque|sortDeZone|maladresse|course|renversement|traversee|secousse|seisme',
@@ -523,9 +537,9 @@ const NOMMES = [
   'noise|magic',
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster|victime',
-  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
+  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|runes|runesMajeures|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeMetal|enCourse|meilleureArme|armesAPoudre|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin',
-  'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onZeroWounds|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption|onBoisson|onIssueChoisie',
+  'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onZeroWounds|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onHorloge|onWake|onReveilDuDormeur|onTestDArmeGagne|onAttackResolved|onCastResolved|onMiscast|onSortDissipe|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption|onBoisson|onIssueChoisie',
   'soi|victime|engages|empoigne|maitre|cavalier|temoins|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
@@ -559,7 +573,7 @@ const NOMMES = [
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'portee|duree',
   'porteuse|voisine|les-deux',
-  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364 ; LDB 69 l.5-30 ; ADE II 04 l.468 ; ZI 13 l.276
+  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364 ; LDB 69 l.5-30 ; ADE II 04 l.468 ; ZI 13 l.275
   'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   // `outillageSchema` : le rôle d'une possession au Métier (`trappings.outillage.role`). LDB 23 l.76
   'outils|atelier',
@@ -571,7 +585,9 @@ const NOMMES = [
   'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown|navalTrait',
   // `defs/tables.ts` (#6551) : le kind d'une table de rencontre de voyage et sa catégorie. EDOC 08 l.186 ; CRB 076 l.183
   'rencontre|accueil',
-  'rencontre|jour|aube',
+  'rencontre|jour|aube|toujours',
+  // `aura.affects` (#7464). DPG 34 l.407
+  'ennemis|allies|tous|maitre|servants',
   'positives|fortuites|dangereuses',
   // `defs/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
   'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
@@ -645,8 +661,10 @@ const NOMMES = [
   // `detruireDesStructures.substitution` (#5480) : la substitution d'une Fortification, Lustria 87 l.23, l.27.
   'unique|aucune',
   'units-lowest|nul|remise',
-  // `castPenalty.sort` (#5480) : le malus qui ne vise qu'un sort ouvert par un effet `sortOuvert`, Lustria 87 l.143.
-  'ouvert',
+  // `castPenalty.sort` (#5480, #7464) : le malus qui ne vise qu'un sort, ouvert par un effet `sortOuvert` ou dissipé par le porteur. Lustria 87 l.143 ; DPG 34 l.225
+  'ouvert|dissipe',
+  // `imposeLeDe.test` (#7464) : le Test dont le dé est compté. DPG 34 l.219, l.383
+  'dissipation|tirCritique',
   'ouvert|peuple',
   'ouvrir|debaucher|menacer|frapper|subir',
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.

@@ -22,7 +22,7 @@ import { reachTiles } from '../engine/engagement';
 import { objetsDeMetal, objetViseDOffice, unarmedWeapon } from '../engine/items';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
-import { castAfterCrit, evaluateMissile, type CastResult } from '../engine/magic';
+import { castAfterCrit, sousLaResistance, evaluateMissile, type CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import { incomingAttackLines } from '../engine/ops';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
@@ -191,13 +191,13 @@ function choixDu(get: Get, pc: PendingCast, caster: Combatant, cible: Combatant,
  *  CRB 071 l.65, l.444 */
 export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
   const { catalogue: cat, battle } = get();
-  const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
   const enIncantation = { ...get(), pendingCast: pc };
   const lanceur = garanti(actorIn(enIncantation, pc.casterId), pc.casterId, 'lanceur');
   const spell = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort'); // LDB 47 l.21
   const cibles = ciblesDeLIncantation(enIncantation, pc, spell);
   garanti(cibles[0], pc.targetId, 'cible du sort');
-  const exposees = battle && castAfterCrit(lance, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.resisted) : [];
+  const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
+  const exposees = battle && castAfterCrit(sousLaResistance(lance, cibles, spell, cat).res, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.resisted) : [];
   for (const cible of exposees) {
     if (pc.contacts?.[cible.id]) continue;
     const contact = contactDu(get, pc, lanceur, cible, spell);

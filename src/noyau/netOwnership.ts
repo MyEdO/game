@@ -17,7 +17,7 @@ import {
   type QuiValideLaFenetre,
 } from './modalArbiter';
 import { inBattleId, porteurParId } from './monde/combatants';
-import { porteurDeLObjet } from './monde/carrier';
+import { porteurDeLObjet, utilisateurDeLObjet } from './monde/carrier';
 import { nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
 import type { RaisonDuRefus } from '../engine/journal';
 import { roundOuvertAuxSoins } from './sortieDeLEtat';
@@ -504,13 +504,16 @@ const porteurDeLArg0 = (s: Jeu, args: unknown[]): string | undefined => {
   return uid ? porteurDeLObjet(s, uid) : undefined;
 };
 /** Possession du porteur de l'objet désigné par le 1ᵉʳ argument ; objet sans porteur → personne. */
-const PAR_PORTEUR_DE_L_OBJET: Route = {
+const parQui = (quiDeLArg0: typeof porteurDeLArg0): Route => ({
   rule: (s, seat, args) => {
-    const porteur = porteurDeLArg0(s, args);
-    return !!porteur && seatOwns(s, seat, porteur);
+    const qui = quiDeLArg0(s, args);
+    return !!qui && seatOwns(s, seat, qui);
   },
-  sujets: (s, args) => [porteurDeLArg0(s, args)],
-};
+  sujets: (s, args) => [quiDeLArg0(s, args)],
+});
+const PAR_PORTEUR_DE_L_OBJET = parQui(porteurDeLArg0);
+/** Possession de qui se sert de l'objet désigné par le 1ᵉʳ argument (`utilisateurDeLObjet`). */
+const PAR_UTILISATEUR_DE_L_OBJET = parQui((s, args) => { const uid = idArg(args[0]); return uid ? utilisateurDeLObjet(s, uid) : undefined; });
 
 /**
  * CLIC DE CARTE pendant un ciblage détenu par une fenêtre HORS registre de modales (#1016) — c'est
@@ -779,7 +782,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
     // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
     ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
-    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, ses captifs et les siens, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
+    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, ses captifs et les siens, la place qu'elle assiège ou défend, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
     // (MyEdO/game#5221).
     ['ordonner', PAR_LA_COMPAGNIE_ARG0],
     ['affecterDesHommes', PAR_LA_COMPAGNIE_ARG0],
@@ -794,6 +797,8 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['traiterAvecLeChef', PAR_LA_COMPAGNIE_ARG0],
     ['proposerUnAccord', PAR_LA_COMPAGNIE_ARG0],
     ['traiterAvecUneFaction', PAR_LA_COMPAGNIE_ARG0],
+    ['sommerLaPlace', PAR_LA_COMPAGNIE_ARG0],
+    ['rendreLaPlace', PAR_LA_COMPAGNIE_ARG0],
     // Un héros au conseil d'une ville : le siège qui le tient. EERC 102 l.17
     ['peserSurUneVoix', PAR_LE_HEROS_ARG1],
     ['parlerAuConseil', PAR_LE_HEROS_ARG1],
@@ -832,9 +837,10 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // le siège qui influence ce combattant (`seatInfluences`), jamais celui qui tient la main.
     ['depenserLaDetermination', { rule: (s, seat, [id]) => typeof id === 'string' && seatInfluences(s, seat, id), sujets: PAR_ARG0.sujets }],
     // Les gestes d'un PORTEUR, en combat comme hors combat : le siège du porteur de l'objet, lu dans l'état.
-    ['utiliserLObjet', PAR_PORTEUR_DE_L_OBJET],
+    ['utiliserLObjet', PAR_UTILISATEUR_DE_L_OBJET],
     ['poserLObjet', PAR_PORTEUR_DE_L_OBJET],
     ['basculerLaVisiere', PAR_PORTEUR_DE_L_OBJET],
+    ['reveillerLaRune', PAR_ARG0],
     // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ
     // argument), ses objets (leur porteur ; le donneur transmet) et ses possessions (leur propriétaire, `siegeDe` ;
     // l'embarquée décide de son embarquement, dont l'hôte, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.

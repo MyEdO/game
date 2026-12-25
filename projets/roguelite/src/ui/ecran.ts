@@ -12,6 +12,8 @@ const sousLeCatalogue = (cat: J.Catalogue) => aventure<J.Heros, Visee>({
   carte: (h, ...reste) => carteDeHeros(h, cat, ...reste),
 });
 export const ecran = (cat: J.Catalogue, o: Parameters<ReturnType<typeof sousLeCatalogue>['ecran']>[0]) => sousLeCatalogue(cat).ecran(o);
+/** Un lieu montré avant toute partie, son socle vide. #7810 */
+export const lieuSansPartie = aventure<never, never>({ priorite: (h) => h, carte: (h) => h }).lieuDAventure;
 export const lieuDAventure = (cat: J.Catalogue, o: Parameters<ReturnType<typeof sousLeCatalogue>['lieuDAventure']>[0]) => sousLeCatalogue(cat).lieuDAventure(o);
 
 export const { taille } = preferencesDAventure('grisefosse-taille');

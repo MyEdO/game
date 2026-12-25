@@ -158,8 +158,8 @@ La Fraternité et l'Association ne s'entendent pas depuis longtemps, mais récem
 
 # DU SANG DANS LES EAUX
 
-<span id="page-17-0" data-folio="14"></span>
-# **Le collège du baron Henryk**
+Des membres importants de la Fraternité ont disparu. Tout le monde soupçonne l'Association des bateliers, mais une lame elfique a été retrouvée sur les lieux de la dernière disparition. Quelqu'un veut faire porter le chapeau à quelqu'un d'autre, mais s'agit-il de l'Association, des habitants d'Elfburg ou des deux ?
+# <span id="page-17-0" data-folio="14"></span>**Le collège du baron Henryk**
 
 Fondée en 1947 CI, la meilleure institution d'enseignement de Marienburg est l'un des établissements d'éducation les plus renommés du Vieux Monde. Situés dans un ancien palais du quartier de Tempelwijk, les couloirs du collège sentant le renfermé grouillent constamment d'érudits, d'étudiants et de leurs serviteurs à la grande patience. Les rues et les places des alentours comportent des salons de thé, des auberges, des tavernes et des pensions où les jeunes et riches élèves se mélangent à leurs professeurs et débattent de sujets ésotériques, s'enivrent ou débattent de sujets ésotériques une fois ivres.
 

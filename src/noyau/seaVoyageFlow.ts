@@ -154,6 +154,7 @@ import {
   dailyWaterLitres, seaExposureTestsPerDay, affalerDe, windForces,
   axesImposes, visibilityTestDRMods, type SeaWeather, type WindDirection, type WindAspect,
 } from '../engine/seaWeather';
+import { vapeursPercees } from '../engine/vapeurs';
 import {
   seaMilesPerDay, orientationOutcome, coteDeLaDerive, deDuChangementDeCap, rangeesDuChangementDeCap, foulingEffects, weeklyFoulingLevel,
   lighthouseSpotDifficulty, lighthouseOrientationDR, pursuitDistanceGain, zoneDeMer, zoneDeLaTraversee, repereDeLaZone,
@@ -511,10 +512,10 @@ export function touchParty(get: Get, set: Set): void {
 
 /**
  * VIVRES de l'équipage PNJ sur `days` jour(s) depuis l'heure de jeu, sur `vessel.provisions` (`mangerLaCale`), leurs
- * faits dits sur la coque. Le facteur de Moral du dernier jour (constats `disette` et `vivreSeul` de
+ * faits dits sur la coque. Le facteur de Moral du dernier jour (constats `disette`, `famine` et `vivreSeul` de
  * `crew-morale.json`) se note au prochain recalcul, à la place de celui d'un jour précédent ; le repas
  * de chaque jour écrit le régime de bord de l'équipage collectif (`noterLeRepas`). `provisions` absent : aucune
- * consommation. MDG 14 l.143, l.156, l.166, l.171, l.230-232, l.238, l.263 ; #245 ; #1652 ; #4058 ; #4243
+ * consommation. MDG 14 l.143, l.156, l.166, l.171, l.179, l.230-232, l.238, l.263 ; #245 ; #1652 ; #4058 ; #4243
  */
 function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeDuJournal[] {
   const { vessel, gameTime: now, catalogue } = get();
@@ -523,10 +524,10 @@ function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeDuJourna
   const bouches = crew + troupe;
   const need = bouches * Math.max(0, days);
   if (vessel.provisions == null || need <= 0) return [];
-  const { lots: provisions, manque, repas } = mangerLaCale(vessel.provisions, bouches, days, now, catalogue);
+  const { lots: provisions, manque, aJeun, repas } = mangerLaCale(vessel.provisions, bouches, days, now, catalogue);
   const vivre = repas[repas.length - 1];
-  const constat = facteursDuConstat((fait) => (manque > 0 ? fait === 'disette' : typeof fait === 'object' && fait.vivreSeul.id === vivre), catalogue);
-  const deNourriture = facteursDuConstat((fait) => fait === 'disette' || typeof fait === 'object', catalogue);
+  const constat = facteursDuConstat((fait) => (manque > 0 ? fait === (aJeun ? 'famine' : 'disette') : typeof fait === 'object' && fait.vivreSeul.id === vivre), catalogue);
+  const deNourriture = facteursDuConstat((fait) => fait === 'disette' || fait === 'famine' || typeof fait === 'object', catalogue);
   const jauge = jaugeDuMoral(catalogue);
   const moral = constat.reduce((e, id) => noterLeFacteur(e, jauge, facteurDeLaJauge(jauge, id)), oublierLesFacteurs(etatDeLaJauge(vessel.jauges, jauge), deNourriture));
   set({ vessel: { ...vessel, provisions, jauges: { ...vessel.jauges, [jauge.id]: moral } } });
@@ -830,7 +831,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   // + Manque de bras, et son plafond) et l'ID de son prédicat de succès (`crew-test` →
   // `crewTestSuccess`, MDG 14 l.13) : l'agrégat générique ne connaît aucun seuil naval.
   const flatDR = drPlats + navDirDR + undercrew.dr;
-  const modsDR = [...(opts.surLeDR ?? []), ...(participants.some((p) => p.teste?.skill?.id === navigation.id) ? navigationSousSesEtats(ship, catalogue).surLeDR : []), ...(opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue))];
+  const modsDR = [...(opts.surLeDR ?? []), ...(participants.some((p) => p.teste?.skill?.id === navigation.id) ? navigationSousSesEtats(ship, catalogue).surLeDR : []), ...(opts.distanceVueM === undefined || contributors.every((a) => vapeursPercees(a.crew, catalogue)) ? [] : visibilityTestDRMods(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue))];
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un
   // seul ⇒ son porteur. Déclarée nulle part ici — c'est ce qui laissait la fenêtre à l'hôte seul (#1268).
   const st = bandStep({

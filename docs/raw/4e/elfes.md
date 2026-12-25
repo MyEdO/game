@@ -91,13 +91,13 @@ L'année qui suit la mort d'un roi phénix compte encore à son règne (HEPG 03 
 
 #### Navires des Hauts Elfes › De guerre
 
-| Navire | Éq. | Voiles | Man | Taille | E | B | Cont. |
+| Navire | Éq. | Voiles | Man | Long. | E | B | Cont. |
 |---|---|---|---|---|---|---|---|
-| Navire-dragon | 80 | 12 (30) | +2 DR | 55 | = | = | 600 |
-| Navire-aigle | 45 | 12 (15) | +2 DR | 45 | = | = | 350 |
-| Navire-épervier | 20 | 10 (10) | +3 DR | 35 | = | = | 100 |
-| Faucon sanglant | 18 | 11 (8) | +3 DR | 30 | = | = | 75 |
-| Navire-faucon | 15 | 9 (8) | +2 DR | 25 | = | = | 50 |
+| Navire-dragon | = | = | = | = | = | = | = |
+| Navire-aigle | = | = | = | = | = | = | = |
+| Navire-épervier | = | = | = | = | = | = | = |
+| Faucon sanglant | = | = | = | = | = | = | = |
+| Navire-faucon | = | = | = | = | = | = | = |
 
 (HEPG 11 l.37-43)
 
@@ -172,11 +172,11 @@ Le faucon sanglant (*Bloodhawk*) n'a pas de batterie décrite (HEPG 11 l.72). R�
 
 #### Navires des Hauts Elfes › De commerce
 
-| Navire | Éq. | Voiles | Man | Taille | E | B | Cont. |
+| Navire | Éq. | Voiles | Man | Long. | E | B | Cont. |
 |---|---|---|---|---|---|---|---|
-| Albatros | 75 | 10 (30) | +1 DR | 50 | = | = | 700 |
-| Aigle royal | 20 | 8 (10) | +1 DR | 40 | = | = | 450 |
-| Torda | 4 | 6 (2) | +1 DR | 20 | = | = | 50 |
+| Albatros | = | = | = | = | = | = | = |
+| Aigle royal | = | = | = | = | = | = | = |
+| Torda | = | = | = | = | = | = | = |
 
 (HEPG 13 l.3-9)
 
@@ -1347,6 +1347,16 @@ Véhicules routiers du cœur : [`deplacement.md`](deplacement.md#dégâts-inflig
 ## Corsaires de Flariel : profil et gabarits
 
 **Source :** CCF 05 l.3-15 ; CCF 06 l.3-17 ; CCF 07 l.3-17 ; CCF 08 l.3-17 ; CCF 09 l.3-17 ; CCF 10 l.3-17 ; CCF 11 l.3-17 ; CCF 12 l.3-17 ; CCF 13 l.3-19
+
+### Règle
+
+#### Gabarits › Le profil à prendre
+
+- **Pillards des mers** : un Elfe noir, un humain ou toute créature qui écume les mers, Gobelin ou mort-vivant compris. (CCF 04 l.47)
+
+### Preuves
+
+> « The following templates will help GMs create Dark Elf reavers for their games, or modify the profile of Humans and other creatures to reflect other seaborne raiders. » — CCF 04 l.47
 
 **Elfe noir** (CCF 05 l.9-15) :
 

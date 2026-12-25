@@ -5,6 +5,7 @@
  * aplat sombre du kit ; une recherche filtre par libellé ou id.
  */
 import { sectionsDeLaGalerie, type PionDeLaGalerie, type SectionDeLaGalerie } from '../../src/hote/galerieDesPions';
+import { aDessiner, dessinerALApproche } from '../kit/aLApproche';
 import { cadre, esc, poserLesTextures } from '../kit/kit';
 import { champ } from '../kit/saisies';
 import { glose, rubrique, titre } from '../kit/textes';
@@ -14,10 +15,10 @@ import { ECHELLE_DES_FIGURINES } from './plateau';
 /** Les échelles d'une figurine dans la galerie : sa taille sur le plateau, et le triple. */
 const ECHELLES = [ECHELLE_DES_FIGURINES, 3 * ECHELLE_DES_FIGURINES];
 
-/** La figurine de `apparence` à chaque échelle, chacune dans une case à son emprise, puis son buste. */
+/** La figurine de `apparence` à chaque échelle, chacune dans une case à son emprise, puis son buste, dessinés à l'approche. */
 const poses = (apparence: NonNullable<PionDeLaGalerie['apparence']>, camp: SectionDeLaGalerie['camp']) => {
   const { largeur, hauteur } = empriseDeLaFigurine(apparence);
-  return `<div class="poses">${ECHELLES.map((s) => `<div class="pose" style="--s:${s};--l:${largeur};--h:${hauteur}">${figurine(apparence, camp)}</div>`).join('')}<div class="buste">${buste(apparence, camp)}</div></div>`;
+  return `<div class="poses">${ECHELLES.map((s) => `<div class="pose" style="--s:${s};--l:${largeur};--h:${hauteur}" ${aDessiner(() => figurine(apparence, camp))}></div>`).join('')}<div class="buste" ${aDessiner(() => buste(apparence, camp))}></div></div>`;
 };
 
 const carte = ({ id, libelle, apparence }: PionDeLaGalerie, camp: SectionDeLaGalerie['camp']) =>
@@ -34,6 +35,7 @@ export const galerie = (sections: readonly SectionDeLaGalerie[]): string =>
 /** Monte la galerie dans `racine`, et sa recherche. */
 export function monterLaGalerie(racine: HTMLElement, sections: readonly SectionDeLaGalerie[]): void {
   racine.innerHTML = galerie(sections);
+  dessinerALApproche(racine);
   racine.querySelector<HTMLInputElement>('[data-recherche]')!.addEventListener('input', (ev) => {
     const cherche = (ev.target as HTMLInputElement).value.trim().toLowerCase();
     racine.querySelectorAll<HTMLElement>('[data-cherche]').forEach((el) => { el.hidden = !el.dataset.cherche!.includes(cherche); });

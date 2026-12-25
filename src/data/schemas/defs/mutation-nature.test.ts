@@ -1,4 +1,4 @@
-/** LDB 19 l.76-81 ; ADE II 02 l.172-177 ; NADJ 15 l.173. */
+/** LDB 19 l.76-81 ; ADE II 02 l.172-177 ; NADJ 15 l.174. */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, documentDeRaceDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { lecteurDe, parserSousCatalogue } from '../catalogue/references';

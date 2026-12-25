@@ -22,12 +22,13 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { poolDeSpecs, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { matiereDArmureSchema } from '../data/schemas/grammaire/valeurs';
 import type { SkillRef, TalentRef } from '../data/schemas/catalogue/refFormatLivre';
 import type { ChoixDeGabarit, GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import type { InventaireDAuteur, ObjetsLibres } from '../data/schemas/defs-scenes/scene';
 import { SIZE_ORDER } from './size';
 import { traitLisible } from './traits/dispatch';
-import { dataLabel } from '../data/schemas/dataLabel';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { designationDuTrait, type OptionalSwap } from './statEntry';
 import { CLES_DE_VALEUR_DU_TRAIT, type TraitPose } from '../data/schemas/grammaire/reference';
@@ -92,9 +93,9 @@ const talentsDe = (gabarit: Gabarit, g: GabaritApplique) => [...gabarit.talents 
 export function libelleDeLOption(o: NonNullable<Gabarit['options']>[number], cat: Catalogue): string {
   const monture = o.monture === undefined ? [] : [entreeDe('creatures', o.monture.id, cat)?.label ?? o.monture.id];
   const objets = (o.dotations ?? []).flatMap((d) => ('id' in d && typeof d.id === 'string' ? [entreeDe('trappings', d.id, cat)?.label ?? d.id] : []));
-  const traits = (o.ajouteTraits ?? []).map((x) => dataLabel(traitLisible(x, undefined, cat)));
+  const traits = (o.ajouteTraits ?? []).map((x) => `${traitLisible(x, undefined, cat)}${x.matiere ? ` (${libelleDeValeur(matiereDArmureSchema, x.matiere)})` : ''}`);
   const competences = (o.competences ?? []).flatMap(({ plus, emplacements }) => emplacements.flatMap((e) =>
-    ('id' in e ? [`${entreeDe('skills', e.id, cat)?.label ?? e.id}${e.spec ? ` (${e.spec})` : ''} +${plus}`] : [])));
+    ('id' in e ? [`${refLabel('skills', { id: e.id, spec: e.spec }, undefined, cat)} +${plus}`] : [])));
   const talents = (o.talents ?? []).flatMap((x) => ('id' in x ? [refLabel('talents', x, undefined, cat)] : []));
   return [...monture, ...objets, ...traits, ...competences, ...talents].join(', ');
 }

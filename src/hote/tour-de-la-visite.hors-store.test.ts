@@ -3,6 +3,7 @@
  * à l'appelant, sans combat ; `ouvrirLaRencontre` l'entre à la scène de son lieu, sans combat ; `rendreLaRencontreJouee`
  * la rend sans issue. Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`).
  */
+import { jusquAuBout } from '../lib/jusquAuBout';
 import { describe, expect, it } from 'vitest';
 import { COMPTOIR, RANGEES, RUINES, carteAuSite } from '../noyau/sites.testkit';
 import { defricheurs, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
@@ -49,7 +50,7 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
     const joueur = ouvrirLaPartieJoueur(campagne, COMPTOIR, save);
     const etat = () => joueur.o.partie.etat();
     try {
-      joueur.tourSuivant(null);
+      jusquAuBout(joueur.tourSuivant(null));
       draineCascade(etat);
       const visite = joueur.affaire(null);
       if (!visite || 'sansJoueur' in visite || visite.visite === null) throw new Error('la visite des employeurs du groupe s’ouvre à l’écran');
