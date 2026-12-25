@@ -676,13 +676,13 @@ function refusDeJouerLeGesteOffert(s: Jeu & Partial<CatalogueDeLaPartie>, porteu
   const refus = battle
     ? refusDeLEntree({ ...s, battle }, porteur, collectionDuCatalogue('actions', cat).find((a) => a.run === 'jouerLeGesteOffert' && a.coutAction === cout), { gesteOffertId: id })
     : refusHorsDEtatDAgir(porteur, cat) ?? refusDuGesteOffert(porteur, id, s.gameTime) ?? null;
-  return refus ?? (ciblesDuGesteOffert(battle, s.scene, voileDuLieu(s), porteur, offert, cat).some((c) => c?.id === cibleId) ? null : { motif: 'sansCandidatDuContexte' });
+  return refus ?? (ciblesDuGesteOffert(battle, s.scene, voileDuLieu(s), porteur, offert, cat, s.party).some((c) => c?.id === cibleId) ? null : { motif: 'sansCandidatDuContexte' });
 }
 
 /** Les gestes que les effets de `porteurId` lui offrent (`gestesDesEffets`), sur chacune de leurs cibles, chacun nommé, son verbe et son refus. */
 export function offresDesGestesOfferts(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string): (Pick<GesteOffertPorte, 'id' | 'ref'> & { libelle: string } & GesteFermable)[] {
   const porteur = actorIn(s, porteurId);
-  return porteur ? gestesDesEffets(porteur).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s), porteur, offert, catalogueDu(s)).map((cible) => ({
+  return porteur ? gestesDesEffets(porteur).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s), porteur, offert, catalogueDu(s), s.party).map((cible) => ({
     id: offert.id, ref: offert.ref, libelle: cible ? t('offre.gesteSurCible', { geste: offert.effet.label, cible: nomDe(cible) }) : offert.effet.label,
     geste: { verbe: 'jouerLeGesteOffert' as const, args: [porteurId, offert.id, ...(cible ? [cible.id] : [])] }, refus: refusDeJouerLeGesteOffert(s, porteur, offert.id, cible?.id),
   }))) : [];

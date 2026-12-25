@@ -91367,6 +91367,69 @@
     }
   },
   {
+    "id": "aigle-spectral",
+    "type": "creatures",
+    "label": "Aigle spectral",
+    "title": null,
+    "folder": "Créatures d'autrefois",
+    "char": {
+      "M": 2,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": null,
+      "force": 20,
+      "endurance": 25,
+      "initiative": 55,
+      "agilite": 35,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 20,
+      "sociabilite": null,
+      "B": 6
+    },
+    "traits": [
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "vol",
+        "value": 100
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "immunite-attaques-ordinaires"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "perception",
+        "value": 75
+      }
+    ],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "livre-de-base",
+      "page": 224,
+      "note": "LDB 42 l.157"
+    },
+    "appearance": {
+      "species": "grand-aigle"
+    },
+    "grantGroups": [
+      "bete",
+      "predateur"
+    ],
+    "sansRecolte": "Un aigle spectral est fait de magie : il ne laisse aucun reste (LDB 42 l.157)."
+  },
+  {
     "id": "renard",
     "type": "creatures",
     "label": "Renard",

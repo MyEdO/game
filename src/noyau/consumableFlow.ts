@@ -234,8 +234,8 @@ function jouerSurSonPorteur(
   }
 }
 
-/** `porteur` joue le geste que lui offre `effet` (`refusDuGesteOffert` l'admet), sur l'adversaire `cible` quand le geste en vise un
- *  (en combat), sur lui-même sinon : ce que le geste pose tient ses minutes, sans survivre à l'effet, et son résultat, quel qu'il soit,
+/** `porteur` joue le geste que lui offre `effet` (`refusDuGesteOffert` l'admet), sur `cible` quand le geste en vise une,
+ *  sur lui-même sinon : ce que le geste pose tient ses minutes, sans survivre à l'effet, et son résultat, quel qu'il soit,
  *  le ferme d'autant (op `fermerLeGesteOffert`) ; sans minutes, il se rejoue aussitôt ;
  *  un geste à cumul passe ses minutes à l'horloge. MSRC 04 l.211 ; ZI 13 l.972 ; VDM 10 l.398 ; RM 48 l.83 */
 export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { effet }: GesteOffertPorte, cible: Combatant | undefined): void {
@@ -245,7 +245,7 @@ export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { 
   const untilTime = Number.isFinite(echeance) ? echeance : undefined;
   const resolu = (suite: FlowDuMoteur): FlowDuMoteur => ({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'fermerLeGesteOffert' }] } }, suite] });
   const flow = minutes === undefined ? geste : geste.kind === 'test' ? { ...geste, reussite: resolu(geste.reussite), echec: resolu(geste.echec) } : resolu(geste);
-  if (!battle) {
+  if (!battle && !cible) {
     const avant = comptePorteursDeSuite(get());
     jouerSurSonPorteur(get, set, porteur, flow, { untilTime, label, source });
     if (cumul && minutes !== undefined) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes }]);
@@ -254,7 +254,7 @@ export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { 
   runCombatFlow({
     get, set, target: cible ?? porteur, caster: porteur, label, groupe: drinkerCtx(get(), porteur).party,
     opsCtx: {
-      now: gameTime, round: battle.round, label, ...(source ? { source } : {}), ...(sourceSpellId ? { sourceSpellId } : {}),
+      now: gameTime, ...(battle ? { round: battle.round } : {}), label, ...(source ? { source } : {}), ...(sourceSpellId ? { sourceSpellId } : {}),
       ...(untilTime !== undefined ? { defaultUntilTime: untilTime } : duration.scale === 'rounds' ? { defaultDurationRounds: duration.left } : {}),
     },
   }, flow);

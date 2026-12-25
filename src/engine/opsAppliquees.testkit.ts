@@ -157,6 +157,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'premierEvite', ctx: { now: 600 }, ops: [{ op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' }], attendus: () => unique({ op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' }, { minutes: 840 }) },
   { nom: 'premierEvite sous une durée', ctx: { now: 600, defaultUntilTime: 900 }, ops: [{ op: 'premierEvite', quoi: 'testDePsy', psych: { id: 'peur' }, periode: 'jour' }], attendus: () => unique({ op: 'premierEvite', quoi: 'testDePsy', psych: { id: 'peur' }, periode: 'jour' }, { minutes: 300 }) },
   { nom: 'issueDuTest', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'issueDuTest', plancher: 0 }], attendus: () => unique({ op: 'issueDuTest', plancher: 0 }, { rounds: 3 }) },
+  { nom: 'offTerrainMod', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'offTerrainMod', terrain: { id: 'eau' } }], attendus: () => unique({ op: 'offTerrainMod', terrain: { id: 'eau' } }, { rounds: 3 }) },
   { nom: 'deuxJets', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'deuxJets', contexte: 'incantation' }], attendus: () => unique({ op: 'deuxJets', contexte: 'incantation' }, { rounds: 3 }) },
   { nom: 'severiteSubie', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'severiteSubie', amount: 20 }], attendus: () => unique({ op: 'severiteSubie', amount: 20 }, { rounds: 3 }) },
   { nom: 'gainMultiplie', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }], attendus: () => unique({ op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }, { rounds: 3 }) },

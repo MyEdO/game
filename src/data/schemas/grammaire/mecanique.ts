@@ -6688,8 +6688,9 @@ const DES_HEROS_VISES = mecaniqueDe(REGIMES_DES_HEROS_VISES);
 const DIFFEREES = mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, [DUREE_DE_LA_SOURCE]: 'admis' });
 /** La famille de la feuille de scène `ops` et des Flows que `runFlow` joue (`REGIMES_DE_SCENE`). #5663 */
 const DE_SCENE = mecaniqueDe(REGIMES_DE_SCENE);
-/** Le Flow d'une op que joue le walker de combat. */
-const DU_WALKER = mecaniqueDe({ opsDuWalkerDeCombat: 'admis' });
+/** Le Flow d'une op que joue le walker de combat, sur les cibles du Sort qui offre un geste comprises (`viseLesCiblesDuSort`), au Test
+ *  jeté par son auteur aussi. LDB 49 l.43 ; LDB 43 l.289 */
+const DU_WALKER = mecaniqueDe({ opsDuWalkerDeCombat: 'admis', [CIBLES_DU_SORT]: 'admis', [JETEUR_DU_TEST]: 'admis' });
 export const OP_DEFS: Readonly<Record<string, z.ZodType<unknown>>> = FERMEE.opDefs;
 /** L'op qu'admet la famille fermée, à la sortie comme au parse : hors des classes à chemin restreint (`OPS_A_CHEMIN_RESTREINT`). */
 export const gameOpSchema: z.ZodType<Exclude<GameOpAuteur, { op: OpsRefusees<Record<never, never>> }>> = FERMEE.gameOp;

@@ -21085,16 +21085,26 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Consentement : La Caractéristique d'Initiative de la cible passe à 10, si elle n'était pas déjà inférieure, alors que son esprit se referme."
+                "op": "charMod",
+                "characteristic": "initiative",
+                "mod": -100,
+                "min": 10
               },
               {
-                "op": "narrative",
-                "text": "Consentement : Pendant le Tour de la cible, ses déplacements sont faits au hasard"
+                "op": "tourImpose",
+                "geste": "errer"
               },
               {
-                "op": "narrative",
-                "text": "Consentement : De plus, la cible ne peut effectuer une action que si elle réussit un Test de Calme Intermédiaire (+0) ; sur un échec, la cible est trop occupée à ressasser tout ce qui s'est passé pour entreprendre quoi que ce soit d'autre."
+                "op": "testDAgir",
+                "tests": [
+                  {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "intermediaire"
+                  }
+                ],
+                "echec": "action"
               }
             ]
           }
@@ -22777,8 +22787,12 @@
       "unit": "km"
     },
     "target": {
-      "kind": "special",
-      "text": "1 voilier dans la Ligne de vue"
+      "kind": "navire",
+      "affects": {
+        "kind": "navire",
+        "who": "target",
+        "voiles": true
+      }
     },
     "duration": {
       "kind": "clock",
@@ -22809,8 +22823,10 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Encalminé : Vous volez le vent des voiles d'un navire ou d'un bateau. Il est complètement encalminé."
+                "op": "vent",
+                "force": {
+                  "id": "calme-plat"
+                }
               }
             ]
           }
@@ -22873,12 +22889,32 @@
                 "objet": {
                   "id": "ration"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Générosité de Manann : En restant dans un plan d'eau, vous attrapez suffisamment de poisson pour nourrir 1 personne ; si c'est en mer, vous en obtenez suffisamment pour 2 personnes."
               }
             ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "milieu",
+            "est": [
+              "mer"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "ration"
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -22887,7 +22923,28 @@
       "book": "livre-de-base",
       "page": 222
     },
-    "family": "invocation"
+    "family": "invocation",
+    "conditionDeLancement": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "terrain",
+          "who": "caster",
+          "est": [
+            "eau"
+          ]
+        },
+        {
+          "kind": "milieu",
+          "est": [
+            "mer",
+            "lac",
+            "riviere"
+          ]
+        }
+      ]
+    },
+    "maison": "Valeur maison : « dans un plan d’eau » est un site de mer, de lac ou de rivière, ou une case d’eau (LDB 42 l.31), #6255."
   },
   {
     "id": "marcher-sur-les-eaux",
@@ -22933,8 +22990,14 @@
             "on": "caster",
             "ops": [
               {
+                "op": "offTerrainMod",
+                "terrain": {
+                  "id": "eau"
+                }
+              },
+              {
                 "op": "narrative",
-                "text": "Marcher sur les eaux : Vous faites appel à Manann pour vous permettre de traverser une étendue d'eau libre comme s'il s'agissait d'un terrain solide."
+                "text": "Marcher sur les eaux : Cela ne fonctionne que sur les grandes étendues d'au moins dix mètres de large."
               }
             ]
           }
@@ -23013,8 +23076,70 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Mer déchainée : doit effectuer un Test d'Agilité Accessible (+20) pour utiliser son Mouvement. Sur un échec, elle gagne aussi l'État À Terre."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onRoundStart",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "choix",
+                      "invite": "Utiliser son Mouvement ?",
+                      "options": [
+                        {
+                          "id": "bouger",
+                          "label": "Utiliser son Mouvement",
+                          "flow": {
+                            "kind": "test",
+                            "test": {
+                              "characteristic": "agilite",
+                              "difficulty": "accessible"
+                            },
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "a-terre"
+                                    }
+                                  },
+                                  {
+                                    "op": "loseTurn",
+                                    "what": "movement"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "id": "rester",
+                          "label": "Rester sur place",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "loseTurn",
+                                  "what": "movement"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -23042,8 +23167,12 @@
       "unit": "km"
     },
     "target": {
-      "kind": "special",
-      "text": "1 voilier dans la Ligne de vue"
+      "kind": "navire",
+      "affects": {
+        "kind": "navire",
+        "who": "target",
+        "voiles": true
+      }
     },
     "duration": {
       "kind": "clock",
@@ -23074,8 +23203,15 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Vents favorables : Tant que ce Miracle est actif, le voilier se déplace à sa vitesse maximale, peu importe le vent, la marée ou le courant. Tous les Tests effectués pour diriger le vaisseau gagnent un bonus de +10."
+                "op": "vent",
+                "favorable": true
+              },
+              {
+                "op": "skillDRBonus",
+                "testType": {
+                  "id": "manoeuvre"
+                },
+                "bonus": 1
               }
             ]
           }
@@ -23086,7 +23222,8 @@
       "book": "livre-de-base",
       "page": 222
     },
-    "family": "invocation"
+    "family": "invocation",
+    "maison": "Valeur maison : le +10 aux Tests pour diriger le vaisseau vaut +1 DR à la manœuvre (LDB 42 l.60), #6255."
   },
   {
     "id": "visage-de-l-homme-noye",
@@ -23525,8 +23662,17 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Condamné : Ce Miracle ne peut être pratiqué qu'une seule fois par Personnage, après quoi le Talent Destinée peut être acheté par des PX comme s'il faisait partie de la Carrière de la cible."
+                "op": "reveler",
+                "quoi": "personne",
+                "champs": [
+                  "destinee"
+                ]
+              },
+              {
+                "op": "grantCareerTalent",
+                "talent": {
+                  "id": "destinee"
+                }
               }
             ]
           }
@@ -23537,7 +23683,8 @@
       "book": "livre-de-base",
       "page": 223
     },
-    "family": "invocation"
+    "family": "invocation",
+    "uneFois": "parCible"
   },
   {
     "id": "main-de-morr",
@@ -23578,49 +23725,64 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "si",
-          "condition": {
-            "kind": "all",
-            "of": [
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
               {
-                "kind": "compare",
-                "subject": {
-                  "who": "target",
-                  "field": "woundsCurrent"
+                "op": "condition",
+                "id": {
+                  "id": "inconscient"
                 },
-                "op": "==",
-                "value": 0
+                "durationHours": {
+                  "bonusOf": "sociabilite"
+                }
               },
               {
-                "kind": "not",
-                "of": {
-                  "kind": "relation",
-                  "who": "target",
-                  "is": "adversaire"
+                "op": "deathWard"
+              },
+              {
+                "op": "tempsSuspendu"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gesteOffert",
+                "minutes": 1,
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "ciblesDuSort",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "sort": {
+                          "id": "main-de-morr"
+                        }
+                      },
+                      {
+                        "op": "consacrerLeCorps",
+                        "domaine": {
+                          "id": "necromancie"
+                        }
+                      },
+                      {
+                        "op": "kill"
+                      }
+                    ]
+                  }
                 }
               }
             ]
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "inconscient"
-                  },
-                  "durationHours": {
-                    "bonusOf": "sociabilite"
-                  }
-                },
-                {
-                  "op": "deathWard"
-                }
-              ]
-            }
           }
         },
         {
@@ -23630,12 +23792,74 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Main de Morr : la cible gagne l'État Inconscient et ne se dégradera pas jusqu'à la fin du Miracle, repoussant la maladie, ignorant les Blessures Critiques, les poisons ou autre."
-              },
-              {
-                "op": "narrative",
-                "text": "Main de Morr : Le Miracle prend fin si une guérison appropriée est apportée, ou si vous pratiquez les rites funéraires. Si vous le faites, ce qui prend environ une minute, l'âme de la cible passera par le Portail vers la mort, et le cadavre ne pourra jamais être utilisé par la Nécromancie."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "woundsCurrent"
+                        },
+                        "op": ">",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "main-de-morr"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onHorloge",
+                    "tousLes": {
+                      "minutes": 1
+                    },
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "woundsCurrent"
+                        },
+                        "op": ">",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "main-de-morr"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -23675,49 +23899,64 @@
           "kind": "sequence",
           "etapes": [
             {
-              "kind": "si",
-              "condition": {
-                "kind": "all",
-                "of": [
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
                   {
-                    "kind": "compare",
-                    "subject": {
-                      "who": "target",
-                      "field": "woundsCurrent"
+                    "op": "condition",
+                    "id": {
+                      "id": "inconscient"
                     },
-                    "op": "==",
-                    "value": 0
+                    "durationHours": {
+                      "bonusOf": "sociabilite"
+                    }
                   },
                   {
-                    "kind": "not",
-                    "of": {
-                      "kind": "relation",
-                      "who": "target",
-                      "is": "adversaire"
+                    "op": "deathWard"
+                  },
+                  {
+                    "op": "tempsSuspendu"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "gesteOffert",
+                    "minutes": 1,
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "ciblesDuSort",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "main-de-morr"
+                            }
+                          },
+                          {
+                            "op": "consacrerLeCorps",
+                            "domaine": {
+                              "id": "necromancie"
+                            }
+                          },
+                          {
+                            "op": "kill"
+                          }
+                        ]
+                      }
                     }
                   }
                 ]
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "inconscient"
-                      },
-                      "durationHours": {
-                        "bonusOf": "sociabilite"
-                      }
-                    },
-                    {
-                      "op": "deathWard"
-                    }
-                  ]
-                }
               }
             },
             {
@@ -23727,12 +23966,74 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "For the duration of the Miracle, the target gains the *Unconscious* Condition and will not deteriorate until the Miracle ends, staving off disease, ignoring Critical Wounds and poisons, and similar."
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "This Miracle comes to an end should appropriate healing be provided, or should you perform the last rites. If you do this, which takes about a minute, the target's soul will pass through Morr's portal upon death, and the resulting corpse may never be targeted by Necromancy."
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "compare",
+                            "subject": {
+                              "who": "target",
+                              "field": "woundsCurrent"
+                            },
+                            "op": ">",
+                            "value": 0
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "main-de-morr"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onHorloge",
+                        "tousLes": {
+                          "minutes": 1
+                        },
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "compare",
+                            "subject": {
+                              "who": "target",
+                              "field": "woundsCurrent"
+                            },
+                            "op": ">",
+                            "value": 0
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "main-de-morr"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -23740,7 +24041,30 @@
           ]
         }
       }
-    ]
+    ],
+    "conditionDeLancement": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "field": "woundsCurrent"
+          },
+          "op": "==",
+          "value": 0
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "relation",
+            "who": "target",
+            "is": "adversaire"
+          }
+        }
+      ]
+    },
+    "maison": "Valeur maison : est consentant qui n’est pas un adversaire, et la guérison appropriée remonte les Blessures au-dessus de 0 (LDB 42 l.94), #6255."
   },
   {
     "id": "masque-mortuaire",
@@ -24033,15 +24357,69 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Seuil du Portail : Les créatures ayant le Trait de créature Mort-vivant doivent réussir un Test de **Force Mentale Intermédiaire (+0)** pour passer la ligne."
+                "op": "zone",
+                "shape": "wall",
+                "lengthMeters": 8,
+                "qui": {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "fabrique"
+                      }
+                    }
+                  ]
+                },
+                "barriere": {}
               },
               {
-                "op": "narrative",
-                "text": "Seuil du Portail : Les créatures possédant à la fois les Traits Mort-vivant et Fabriqué ne peuvent tout simplement pas la franchir."
+                "op": "zone",
+                "shape": "wall",
+                "lengthMeters": 8,
+                "qui": {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "fabrique"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "barriere": {
+                  "test": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "intermediaire"
+                  }
+                }
               }
             ]
           }
@@ -24559,15 +24937,31 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Œil de l'aigle : Pendant que le Miracle est actif, vous pouvez voir à travers les yeux de l'aigle et contrôler son vol, surveillant le champ de bataille et espionnant vos ennemis."
+                "op": "summon",
+                "creature": {
+                  "id": "aigle-spectral"
+                },
+                "count": 1,
+                "camp": "lanceur"
               },
               {
-                "op": "narrative",
-                "text": "Œil de l'aigle : Pendant que vous regardez à travers les yeux de l'aigle, vous ne pouvez pas le faire par vos propres yeux, ce qui vous laisse potentiellement vulnérable."
+                "op": "regardDepuis",
+                "corps": "invocation",
+                "exclusif": true
+              },
+              {
+                "op": "suppressTalents",
+                "talents": [
+                  {
+                    "id": "vision-nocturne"
+                  },
+                  {
+                    "id": "sens-aiguise"
+                  }
+                ]
               }
             ]
           }
@@ -24578,7 +24972,8 @@
       "book": "livre-de-base",
       "page": 224
     },
-    "family": "invocation"
+    "family": "invocation",
+    "maison": "Valeur maison : les Talents propres écartés sont ceux des sens, Vision nocturne et Sens aiguisé (LDB 42 l.157), #6255."
   },
   {
     "id": "soleil-flamboyant",
@@ -24591,8 +24986,33 @@
       "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "Zone d'Effet"
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "charOf": "sociabilite"
+      },
+      "excludesCaster": true,
+      "affects": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "myrmidien"
+              }
+            }
+          },
+          {
+            "kind": "regarde",
+            "vers": "caster"
+          }
+        ]
+      },
+      "maison": "Le texte ne chiffre pas la Zone d’Effet : (Sociabilité) mètres, la portée des autres Miracles de Myrmidia (LDB 42 l.120), #6255."
     },
     "duration": {
       "kind": "instant"
@@ -24631,10 +25051,6 @@
                   "amount": 1,
                   "de": "option"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Soleil flamboyant : Tous les non Myrmidiens qui regardent dans votre direction reçoivent 1 État *Aveuglé*."
               }
             ]
           }
@@ -25386,10 +25802,6 @@
                   "formule": 1,
                   "de": "option"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Invitation : une serrure se déverrouille, un loquet se débloque, une corde se détache."
               }
             ]
           }
@@ -25453,8 +25865,75 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Que la chance persiste : Vous ne pouvez plus invoquer ce Miracle avant d'avoir atteint 0 Point de Chance."
+                "op": "effetsDeclenches",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "chance"
+                        },
+                        "op": "==",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "que-la-chance-persiste"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onHorloge",
+                    "tousLes": {
+                      "minutes": 1
+                    },
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "chance"
+                        },
+                        "op": "==",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "que-la-chance-persiste"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -25555,8 +26034,8 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Riche, pauvre, mendiant, voleur : La tenue de la cible semble bon marché et insignifiante."
+                      "op": "statusMod",
+                      "amount": -5
                     }
                   ]
                 }
@@ -25572,8 +26051,12 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "narrative",
-                      "text": "Riche, pauvre, mendiant, voleur : La tenue de la cible semble riche et bien taillée."
+                      "op": "statusMod",
+                      "amount": 0,
+                      "plancher": {
+                        "tier": "or",
+                        "standing": 1
+                      }
                     }
                   ]
                 }
@@ -25661,11 +26144,11 @@
                         "kind": "effet",
                         "effet": {
                           "type": "ops",
-                          "on": "caster",
+                          "on": "target",
                           "ops": [
                             {
-                              "op": "narrative",
-                              "text": "Riche, pauvre, mendiant, voleur : La tenue de la cible semble bon marché et insignifiante."
+                              "op": "statusMod",
+                              "amount": -5
                             }
                           ]
                         }
@@ -25678,11 +26161,15 @@
                         "kind": "effet",
                         "effet": {
                           "type": "ops",
-                          "on": "caster",
+                          "on": "target",
                           "ops": [
                             {
-                              "op": "narrative",
-                              "text": "Riche, pauvre, mendiant, voleur : La tenue de la cible semble riche et bien taillée."
+                              "op": "statusMod",
+                              "amount": 0,
+                              "plancher": {
+                                "tier": "or",
+                                "standing": 1
+                              }
                             }
                           ]
                         }
@@ -25741,22 +26228,105 @@
           "kind": "sequence",
           "etapes": [
             {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "For each target affected, choose one option:\n- The target's purse appears empty.\n- The target's purse appears full.\n- The target's attire appears cheap and unremarkable.\n- The target's attire appears rich and finely crafted.\n- A single valuable item is impossible to perceive.\nFor every +2 SL, you may select an additional effect for one of your targets."
+              "kind": "choix",
+              "invite": "Que percevoir de la cible ?",
+              "options": [
+                {
+                  "id": "bourse-vide",
+                  "label": "La bourse de la cible semble vide",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "narrative",
+                          "text": "The target's purse appears empty."
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
+                },
+                {
+                  "id": "bourse-pleine",
+                  "label": "La bourse de la cible semble pleine",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "narrative",
+                          "text": "The target's purse appears full."
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "tenue-pauvre",
+                  "label": "La tenue de la cible semble bon marché et insignifiante",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "statusMod",
+                          "amount": -5
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "tenue-riche",
+                  "label": "La tenue de la cible semble riche et bien taillée",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "statusMod",
+                          "amount": 0,
+                          "plancher": {
+                            "tier": "or",
+                            "standing": 1
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "objet-cache",
+                  "label": "Le seul objet de valeur disponible est impossible à percevoir",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "narrative",
+                          "text": "A single valuable item is impossible to perceive."
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
             }
           ]
         }
       }
-    ]
+    ],
+    "maison": "Valeur maison : une tenue riche montre au moins le Statut Or 1, une tenue insignifiante abaisse le Standing de 5 (LDB 42 l.199-201), #6255."
   },
   {
     "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas",
@@ -25806,8 +26376,59 @@
             "on": "target",
             "ops": [
               {
+                "op": "inapercu",
+                "forme": "leurre"
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onAttackResolved",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onCastResolved",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "vous-ne-m-avez-pas-vu-n-est-ce-pas"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
                 "op": "narrative",
-                "text": "Vous ne m'avez pas vu, n'est-ce pas? : Les cibles affectées par ce Miracle peuvent passer inaperçues, à condition qu'elles n'attirent pas l'attention sur elles, en touchant, attaquant, appelant quelqu'un, lançant un Sort, ou en faisant du bruit."
+                "text": "Vous ne m'avez pas vu, n'est-ce pas? : appelant quelqu'un"
+              },
+              {
+                "op": "narrative",
+                "text": "Vous ne m'avez pas vu, n'est-ce pas? : en faisant du bruit."
               },
               {
                 "op": "narrative",
@@ -25868,15 +26489,36 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Yeux de chat : Pendant que le Miracle est actif, vous percevez tout ce que le chat perçoit – ce qu'il voit, entend, touche – et vous contrôlez son Mouvement."
+                "op": "summon",
+                "creature": {
+                  "id": "chats-domestiques"
+                },
+                "count": 1,
+                "camp": "lanceur",
+                "addTraits": [
+                  {
+                    "id": "immunite-attaques-ordinaires"
+                  }
+                ]
               },
               {
-                "op": "narrative",
-                "text": "Yeux de chat : Pendant que le Miracle est actif, vous ne pouvez rien percevoir à travers vos propres sens, ce qui vous rend vulnérable."
+                "op": "regardDepuis",
+                "corps": "invocation",
+                "exclusif": true
+              },
+              {
+                "op": "suppressTalents",
+                "talents": [
+                  {
+                    "id": "vision-nocturne"
+                  },
+                  {
+                    "id": "sens-aiguise"
+                  }
+                ]
               }
             ]
           }
@@ -25887,7 +26529,8 @@
       "book": "livre-de-base",
       "page": 224
     },
-    "family": "invocation"
+    "family": "invocation",
+    "maison": "Valeur maison : les Talents propres écartés sont ceux des sens, Vision nocturne et Sens aiguisé (LDB 42 l.228), #6255."
   },
   {
     "id": "abri-de-rhya",
@@ -25931,10 +26574,6 @@
             "ops": [
               {
                 "op": "weatherWard"
-              },
-              {
-                "op": "narrative",
-                "text": "Abri de Rhya : Une association de terre et d'arbres a formé un endroit idéal pour camper pour la nuit."
               }
             ]
           }
@@ -25965,7 +26604,25 @@
           }
         ]
       }
-    ]
+    ],
+    "conditionDeLancement": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "pleinAir"
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "milieu",
+            "est": [
+              "village",
+              "ville"
+            ]
+          }
+        }
+      ]
+    }
   },
   {
     "id": "caresse-de-rhya",
@@ -26195,8 +26852,22 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Enfants de Rhya : Vous ressentez la présence et le passage de toutes les créatures conscientes dans un rayon de (Sociabilité) mètres."
+                "op": "reveler",
+                "quoi": "presences",
+                "parmi": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "bestial"
+                    }
+                  }
+                },
+                "radiusMeters": {
+                  "charOf": "sociabilite"
+                }
               }
             ]
           }
@@ -26224,7 +26895,26 @@
           }
         ]
       }
-    ]
+    ],
+    "conditionDeLancement": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "pleinAir"
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "milieu",
+            "est": [
+              "village",
+              "ville"
+            ]
+          }
+        }
+      ]
+    },
+    "maison": "Valeur maison : une créature sans le Trait Bestial est consciente (LDB 43 l.28), #6255."
   },
   {
     "id": "recolte-de-rhya",
@@ -26333,8 +27023,11 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "(Bonus de Sociabilité) alliés"
+      "kind": "count",
+      "n": {
+        "bonusOf": "sociabilite"
+      },
+      "maximum": true
     },
     "duration": {
       "kind": "instant"
@@ -26357,6 +27050,32 @@
       "kind": "sequence",
       "etapes": [
         {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": []
+            },
+            "op": "==",
+            "value": 1
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 10,
+                  "jusquALaFinDuProchainTour": true
+                }
+              ]
+            }
+          }
+        },
+        {
           "kind": "effet",
           "effet": {
             "type": "ops",
@@ -26364,10 +27083,6 @@
             "ops": [
               {
                 "op": "removeCondition"
-              },
-              {
-                "op": "narrative",
-                "text": "Secours de Rhya : Si cela retire tous les États subis, les cibles se sentent aussi revigorées qu'après une bonne nuit de sommeil, et gagnent un bonus de +10 à tous les Tests lors de leur prochain Tour."
               }
             ]
           }
@@ -26391,8 +27106,9 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "count",
+      "n": 2,
+      "maximum": true
     },
     "duration": {
       "kind": "clock",
@@ -26419,17 +27135,35 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Union de Rhya : Pendant que le Miracle est actif, et si c'est biologiquement possible, le couple concevra un enfant."
+          "kind": "choix",
+          "par": "cible",
+          "invite": "Consentir à l’union ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Consentir",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "concevoir"
+                    }
+                  ]
+                }
               }
-            ]
-          }
+            },
+            {
+              "id": "non",
+              "label": "Refuser",
+              "flow": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          ]
         }
       ]
     },
@@ -26466,22 +27200,41 @@
           "kind": "sequence",
           "etapes": [
             {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "While the Miracle is in effect, if biologically possible, the couple will conceive a child."
+              "kind": "choix",
+              "par": "cible",
+              "invite": "Consentir à l’union ?",
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Consentir",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "concevoir"
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
+                },
+                {
+                  "id": "non",
+                  "label": "Refuser",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              ]
             }
           ]
         }
       }
-    ]
+    ],
+    "maison": "Valeur maison : une grossesse de 280 jours, un enfant, deux parents d’une même espèce (LDB 43 l.50), #6255."
   },
   {
     "id": "amere-catharsis",
@@ -26878,8 +27631,178 @@
                 "op": "suppressPsych"
               },
               {
-                "op": "narrative",
-                "text": "Baume pour un esprit blessé : les cibles plongent ensuite dans un sommeil profond et réparateur jusqu'au lever de soleil suivant, en supposant qu'elles ne soient pas dérangées. Des cibles non volontaires peuvent effectuer un Test de **Calme Intermédiaire (+0)** pour résister au sommeil."
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "adversaire"
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "intermediaire"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "inconscient"
+                            },
+                            "jusquALAube": true
+                          },
+                          {
+                            "op": "effetsDeclenches",
+                            "sansEcheance": true,
+                            "effects": [
+                              {
+                                "trigger": "onStartled",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "sort": {
+                                          "id": "baume-pour-un-esprit-blesse"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "trigger": "onHorloge",
+                                "tousLes": {
+                                  "minutes": 1
+                                },
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "compare",
+                                    "subject": {
+                                      "who": "target",
+                                      "condition": "inconscient"
+                                    },
+                                    "op": "==",
+                                    "value": 0
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "sort": {
+                                            "id": "baume-pour-un-esprit-blesse"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "inconscient"
+                          },
+                          "jusquALAube": true
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "sansEcheance": true,
+                          "effects": [
+                            {
+                              "trigger": "onStartled",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "leverLEffetDurable",
+                                      "sort": {
+                                        "id": "baume-pour-un-esprit-blesse"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "trigger": "onHorloge",
+                              "tousLes": {
+                                "minutes": 1
+                              },
+                              "on": "soi",
+                              "flow": {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "compare",
+                                  "subject": {
+                                    "who": "target",
+                                    "condition": "inconscient"
+                                  },
+                                  "op": "==",
+                                  "value": 0
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "sort": {
+                                          "id": "baume-pour-un-esprit-blesse"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }
@@ -26890,7 +27813,8 @@
       "book": "livre-de-base",
       "page": 225
     },
-    "family": "invocation"
+    "family": "invocation",
+    "maison": "Valeur maison : seul un adversaire n’est pas volontaire (LDB 43 l.70), #6255."
   },
   {
     "id": "endurance-de-l-anachorete",
@@ -27050,14 +27974,6 @@
                   "amount": -1,
                   "de": "option"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Innocence immaculée : Si une tentative pour invoquer le Miracle se traduit par une Maladresse, vous et votre cible gagnez 1d10 Points de Corruption, en plus des autres effets."
-              },
-              {
-                "op": "narrative",
-                "text": "Innocence immaculée : Ce Miracle doit être déclenché dans l'heure qui suit le moment où la cible a gagné un Point de Corruption."
               }
             ]
           }
@@ -27068,7 +27984,63 @@
       "book": "livre-de-base",
       "page": 225
     },
-    "family": "invocation"
+    "family": "invocation",
+    "conditionDeLancement": {
+      "kind": "compare",
+      "subject": {
+        "who": "target",
+        "field": "minutesDepuisCorruption"
+      },
+      "op": "<=",
+      "value": 60
+    },
+    "echec": {
+      "kind": "si",
+      "condition": {
+        "kind": "maladresse"
+      },
+      "alors": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "corruption",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruption",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   },
   {
     "id": "larmes-de-shallya",
@@ -27274,19 +28246,6 @@
               ]
             }
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Comète à Deux Queues : L'endroit ciblé doit se trouver à l'extérieur"
-              }
-            ]
-          }
         }
       ]
     },
@@ -27295,7 +28254,10 @@
       "page": 226
     },
     "family": "invocation",
-    "maison": "Valeur maison : « ceux que Sigmar jugerait être des ennemis » sont les adversaires du lanceur (Condition relation adversaire), seuls frappés par les Dégâts et l'État Enflammé (LDB 43 l.115), #5332."
+    "maison": "Valeur maison : « ceux que Sigmar jugerait être des ennemis » sont les adversaires du lanceur (Condition relation adversaire), seuls frappés par les Dégâts et l'État Enflammé (LDB 43 l.115), #5332.",
+    "conditionDeLancement": {
+      "kind": "pleinAir"
+    }
   },
   {
     "id": "feu-de-l-ame",
@@ -27541,8 +28503,15 @@
       "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "Zone d'Effet"
+      "kind": "area",
+      "span": "radius",
+      "meters": 100,
+      "affects": {
+        "kind": "relation",
+        "who": "target",
+        "is": "allie"
+      },
+      "maison": "Le texte vise la Ligne de Vue sans la chiffrer : 100 mètres (LDB 43 l.129), #6255."
     },
     "duration": {
       "kind": "rounds",
@@ -27589,10 +28558,22 @@
               {
                 "op": "narrative",
                 "text": "Flambeau de Vertu : Ce qui persiste tant qu'ils restent dans votre Ligne de vue."
-              },
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
               {
-                "op": "narrative",
-                "text": "Flambeau de Vertu : Toutes les peaux-vertes dans votre Ligne de Vue sont sujet à *Peur 1*."
+                "op": "peurInspiree",
+                "indice": 1,
+                "groupes": [
+                  "peau-verte"
+                ]
               }
             ]
           }
@@ -27961,8 +28942,14 @@
                 "mod": 1
               },
               {
-                "op": "narrative",
-                "text": "Bondissant comme un cerf : De plus, vous réussissez automatiquement tous les Tests d'Athlétisme pour sauter avec au moins 0 DR ; si vous obtenez moins, augmentez le DR à 0."
+                "op": "issueDuTest",
+                "skills": [
+                  {
+                    "id": "athletisme"
+                  }
+                ],
+                "contexte": "saut",
+                "plancher": 0
               },
               {
                 "op": "grantTalent",
@@ -28476,8 +29463,12 @@
       "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "Zone d'Effet"
+      "kind": "area",
+      "span": "radius",
+      "meters": {
+        "charOf": "sociabilite"
+      },
+      "excludesCaster": true
     },
     "duration": {
       "kind": "rounds",
@@ -28525,8 +29516,26 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Frisson du givre : tous ceux qui se trouvent dans un rayon de (Sociabilité) mètres de vous perdent -1 Avantage au début de chaque Round, car ils sont gelés jusqu'aux os."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onRoundStart",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "spendAdvantage",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -29396,19 +30405,10 @@
                     {
                       "op": "sinMod",
                       "amount": 1
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
+                    },
                     {
-                      "op": "narrative",
-                      "text": "Entraves à la vérité : vous gagnez +1 Point de Péché et devez immédiatement effectuer un lancer sur le tableau de **la Colère des dieux**."
+                      "op": "incantationImparfaite",
+                      "gravite": "colere"
                     }
                   ]
                 }
@@ -29524,10 +30524,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "op": "narrative",
-                "text": "Épée de justice : Si n'importe quel crime est perpétré contre les adversaires inconscients, vous subissez +1 Point de Péché par crime."
               }
             ]
           }
@@ -29630,15 +30626,42 @@
                         }
                       }
                     ]
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "If any crime is perpetrated on the unconscious opponents, you suffer +1 Sin Point per crime."
                   }
                 ]
               }
             }
           ]
+        }
+      }
+    ],
+    "declenches": [
+      {
+        "trigger": "onAttacked",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "inconscient"
+            },
+            "op": ">=",
+            "value": 1
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "sinMod",
+                  "amount": 1
+                }
+              ]
+            }
+          }
         }
       }
     ]
@@ -29686,12 +30709,51 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Justice aveugle : Vous pouvez effectuer un Test **de Perception Intermédiaire (+0)** pour percer à jour les Sorts et les Miracles impliquant une illusion ou une mauvaise direction."
+                "op": "percer",
+                "quoi": [
+                  "illusion"
+                ],
+                "test": {
+                  "skill": {
+                    "id": "perception"
+                  },
+                  "difficulty": "intermediaire"
+                }
               },
               {
-                "op": "narrative",
-                "text": "Justice aveugle : Vous pouvez aussi effectuer un Test d'**Intuition Accessible (+20)** pour savoir si un Personnage qui vous parle est en train de mentir."
+                "op": "gesteOffert",
+                "cout": "gratuit",
+                "viseUnAdversaire": true,
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "intuition"
+                    },
+                    "difficulty": "accessible",
+                    "jeteur": "auteur"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "reveler",
+                          "quoi": "personne",
+                          "champs": [
+                            "intention"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
               }
             ]
           }
@@ -29737,12 +30799,51 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "You may make a **Challenging (+0 SL) Perception** Test to see through Spells and Miracles involving illusion or misdirection."
+                    "op": "percer",
+                    "quoi": [
+                      "illusion"
+                    ],
+                    "test": {
+                      "skill": {
+                        "id": "perception"
+                      },
+                      "difficulty": "intermediaire"
+                    }
                   },
                   {
-                    "op": "narrative",
-                    "text": "You may also make an **Average (+2 SL) Intuition** Test to tell whether a character speaking to you is lying. **Note:** This will only tell you if the character believes they speak the truth; it will not alert you if they are mistaken."
+                    "op": "gesteOffert",
+                    "cout": "gratuit",
+                    "viseUnAdversaire": true,
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "intuition"
+                        },
+                        "difficulty": "accessible",
+                        "jeteur": "auteur"
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "reveler",
+                              "quoi": "personne",
+                              "champs": [
+                                "intention"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
                   }
                 ]
               }
@@ -29791,16 +30892,36 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "La Vérité éclatera : Vous pouvez poser une seule question aux cibles. Elles y répondront immédiatement, sincèrement et entièrement. Les cibles peuvent tenter de résister en contestant votre DR avec un Test de **Calme Accessible (+20)**."
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible",
+            "opposed": {
+              "attacker": "sociabilite",
+              "attackerSkill": {
+                "id": "priere"
               }
-            ]
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "reveler",
+                  "quoi": "indice",
+                  "nombre": 1
+                }
+              ]
+            }
           }
         }
       ]
@@ -29838,16 +30959,36 @@
           "kind": "sequence",
           "etapes": [
             {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "You may ask the target a single question. It will be immediately answered truthfully and fully. The target may resist with an **Opposed Average (+2 SL) Cool** Test against your SL. If they win, they may stubbornly refuse to answer. If they achieve +2 SL, they may withhold minor information. +4 SL allows them to withhold significant information, while +6 SL allows them to lie outright."
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "accessible",
+                "opposed": {
+                  "attacker": "sociabilite",
+                  "attackerSkill": {
+                    "id": "priere"
                   }
-                ]
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "reveler",
+                      "quoi": "indice",
+                      "nombre": 1
+                    }
+                  ]
+                }
               }
             }
           ]
@@ -30038,8 +31179,9 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Verena est mon témoin : Pour la durée du Miracle, à condition que vous ne disiez que la vérité, tous les auditeurs croiront ce que vous dites."
+                "op": "issueDuTest",
+                "contexte": "veracite",
+                "plancher": 0
               }
             ]
           }
@@ -30085,8 +31227,9 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "For the duration of the Miracle, provided you speak only the truth, all listeners will believe you speak truly."
+                    "op": "issueDuTest",
+                    "contexte": "veracite",
+                    "plancher": 0
                   }
                 ]
               }
