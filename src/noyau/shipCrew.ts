@@ -4,6 +4,7 @@
  * `CrewAssignment[]` que la manœuvre attend. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
+import { tempsSubiPar } from './meteoDuLieu';
 import {
   entreeDeGeste,
   entreeDeRefus,
@@ -340,12 +341,12 @@ function avecLEquipage(vessel: CampaignVessel, equipage: CampaignVessel['porteur
   };
 }
 
-/** Le porteur vivant `h` à sa propre fiche (héros, bête) : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
-const porteurAFiche = (h: Combatant, ecrire: () => void, cat: Catalogue): PorteurABord => ({
+/** Le porteur vivant `h` à sa propre fiche (héros, bête), sous le temps qu'il subit dans `s` (`tempsSubiPar`) : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
+const porteurAFiche = (h: Combatant, ecrire: () => void, s: Jeu & CatalogueDeLaPartie): PorteurABord => ({
   id: h.id,
   porteur: h,
   rangee: { actor: h, ligne: { test: RESISTANCE } },
-  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, cat, sujet) }),
+  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, tempsSubiPar(s, h.id), s.catalogue, sujet) }),
   ecrire,
 });
 
@@ -355,12 +356,12 @@ const porteurAFiche = (h: Combatant, ecrire: () => void, cat: Catalogue): Porteu
 export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
   const s = get();
   const reserve = reserveSoumiseALEntretien(s).map((m) => actorIn(s, m.heros.id) ?? m.heros).filter((h) => !h.dead)
-    .map((heros) => porteurAFiche(heros, () => set(ecrireActeur(get(), heros.id, (h) => h)), s.catalogue));
+    .map((heros) => porteurAFiche(heros, () => set(ecrireActeur(get(), heros.id, (h) => h)), s));
   return [...porteursABord(get, set), ...betesEntretenues(s).filter(({ heros }) => !heros.dead).map(({ heros }) => porteurDeLaBete(get, set, heros)), ...reserve];
 }
 
 /** La bête `b` en porteur de maladies ; hors de la bataille, `touchActors` l'écrit dans sa possession. #6306 */
-const porteurDeLaBete = (get: Get, set: SetFn, b: Combatant): PorteurABord => porteurAFiche(b, () => set(touchActors(get())), get().catalogue);
+const porteurDeLaBete = (get: Get, set: SetFn, b: Combatant): PorteurABord => porteurAFiche(b, () => set(touchActors(get())), get());
 
 /** Les bêtes vivantes qui suivent le groupe (`betesALEntretien`) en porteurs de maladies, chacune sur sa copie en bataille.
  *  LDB 20 l.206 ; #6306 */
@@ -379,7 +380,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
     party: [...e.party],
     ...(equipage && e.vessel ? { vessel: avecLEquipage(e.vessel, equipage) } : {}),
   }));
-  const pjs = s.party.map((h) => actorIn(s, h.id) ?? h).filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s.catalogue));
+  const pjs = s.party.map((h) => actorIn(s, h.id) ?? h).filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s));
   const { crew, troupe } = shipboardSouls(s);
   if (!s.vessel || !(crew + troupe)) return pjs;
   const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };

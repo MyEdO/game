@@ -40,7 +40,7 @@ const possessions = (journal: readonly EntreeDuJournal[]) => journal.flatMap((e)
   ? [[e.fait.cible, e.fait.valeur, e.fait.objet.nom]] : []));
 
 beforeEach(() => {
-  banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
+  banc = ouvrirLeBanc();
   const [a, b, c] = tousLesHerosDeScenario(idsDeTest);
   set({
     party: [porteur(a, 2), porteur(b, 1), porteur(c, 0, 3)],

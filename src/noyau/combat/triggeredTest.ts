@@ -208,7 +208,8 @@ import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psychology';
 import { touchActors } from '../combatOrParty';
 import { campSpend, spendableAdvantage } from './advantagePool';
 import { adversairesEngages } from './surnombre';
-import { adversairesADesigner, smokeOf } from '../monde/combatGeometry';
+import { adversairesADesigner } from '../monde/combatGeometry';
+import { voileDuLieu } from '../meteoDuLieu';
 import { parValeurAttendue, vautSaChance } from '../monde/aiSpellValue';
 import { CIBLE_CHOISIE_KIND } from '../targetingHolder';
 import { distanceDeContact } from '../monde/footprint';
@@ -928,7 +929,7 @@ function designerLesAdversaires(ctx: ExecCtx, auteur: Combatant, qui: AuChoixDeL
   const { battle, scene, catalogue: cat } = ctx.get();
   const quantite = (f: FormuleAuDR): number => Math.max(0, Math.round(valeurAuDR(f, auteur, oc, cat)));
   const candidats = !battle ? [] : parValeurAttendue(faire as Parameters<typeof parValeurAttendue>[0], auteur, adversairesADesigner(
-    { scene, combatants: battle.combatants, fumees: smokeOf(battle) }, auteur, { ...qui, portee: qui.portee === undefined ? undefined : quantite(qui.portee) }, cat,
+    { scene, combatants: battle.combatants, voile: voileDuLieu(ctx.get()) }, auteur, { ...qui, portee: qui.portee === undefined ? undefined : quantite(qui.portee) }, cat,
   ), { catalogue: cat, combatants: battle.combatants, scene });
   const nombre = quantite(qui.nombre);
   if (candidats.length <= nombre || nombre === 0 || !surfaceOf(ctx.get, auteur.id)) { jouerContreLesDesignes(ctx, candidats.slice(0, nombre), faire, oc, after); return; }

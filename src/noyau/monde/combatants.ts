@@ -23,6 +23,7 @@ import { ecrireLeCorpsDeLaBete, estNeeEnPersonnage, partageLaCorruption } from '
 import { entreeDeFait, type FaitApplique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 import {
   compagnieDeLaPlace,
   effectifDeLaCompagnie,
@@ -73,14 +74,20 @@ export function laBeteEnJeu(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie
   return (apresLeReport(s) ? undefined : inBattleId(s.battle, p.uid)) ?? tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue);
 }
 
+/** Les bêtes des `possessions`, et l'uid de celles nées en Personnage (`estNeeEnPersonnage`). MyEdO/game#5982 */
+const betesPossedees = memoParIdentite((possessions: readonly Possession[]) => {
+  const betes = possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete');
+  return { betes, nees: new Set(betes.filter(estNeeEnPersonnage).map((p) => p.uid)) };
+});
+
 /** Hors combat, les bêtes possédées parmi les acteurs, chacune par sa projection : celles nées en Personnage qui
  *  accompagnent le groupe (`betesHorsRencontre`), et celle que vise l'Incantation en cours. ADE3 70 l.11-17 ; VDM 02 l.509 */
 export function betesActrices(s: Parameters<typeof acteursEnJeu>[0]): Combatant[] {
   const { party, possessions, compagnies, compagnieDuGroupe, detenus = [], pendingCast, catalogue } = s;
-  const betes = (possessions ?? []).filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete');
-  const nees = new Set(betes.filter(estNeeEnPersonnage).map((p) => p.uid));
+  if (!possessions?.length) return [];
+  const { betes, nees } = betesPossedees(possessions);
   const visee = betes.find((p) => p.uid === pendingCast?.targetId);
-  const suivent = nees.size && party && possessions && compagnies && compagnieDuGroupe !== undefined
+  const suivent = nees.size && party && compagnies && compagnieDuGroupe !== undefined
     ? betesHorsRencontre({ battle: null, party, possessions, compagnies, compagnieDuGroupe, detenus, catalogue }).filter((c) => nees.has(c.id)) : [];
   return visee && !suivent.some((c) => c.id === visee.uid) ? [...suivent, tablesPosees().projeterLaBeteHorsRencontre(visee, catalogue)] : suivent;
 }

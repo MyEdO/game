@@ -17,6 +17,9 @@ const cat = catalogueDuProcessus();
 export const villesDe = (fichiers: readonly string[]) => fichiers.filter((f) => f.endsWith('.json'))
   .map((fichier): [string, ReturnType<typeof lireVille>] => [fichier, lireVille(JSON.parse(readFileSync(`${import.meta.dirname}/${fichier}`, 'utf8')), cat)]);
 
+/** Le délai d'un secteur : le plus lourd, `repos-empereur` d'Ubersreik, prend 7 s seul et 17 s dans la suite. */
+const DELAI_DU_SECTEUR = 90_000;
+
 const etagesDe = ({ batisseur: b }: NonNullable<Scene['emprises']>[number]) => b?.type === 'maisonMarchande' ? b.floors : 0;
 
 /** Un appel n'étale jamais une collection de la taille de la ville : ses arguments passent par la pile, courte dans un fil de fond. */
@@ -35,7 +38,7 @@ export function jugerLesInterieurs(fichiers: readonly string[], url: string) {
 
   const parts = fichiers.filter((f) => /^interieurs-\d+\./.test(f)), part = parts.indexOf(basename(fileURLToPath(url)));
   const secteurs = villesDe(fichiers).flatMap(([fichier, ville]) => ville.secteurs.map(({ id }) => ({ fichier, ville, id })));
-  it.each(secteurs.filter((_, i) => i % parts.length === part))('$fichier, $id : dessert chaque étage de chaque maison, et toutes les pièces de ses bâtiments entre leurs portes ouvertes, leurs meubles et les maisons voisines, relie chaque foyer au toit, et ne pose aucun meuble dans un conduit ni devant une porte qui s’ouvre', ({ ville, id }) => {
+  it.each(secteurs.filter((_, i) => i % parts.length === part))('$fichier, $id : dessert chaque étage de chaque maison, et toutes les pièces de ses bâtiments entre leurs portes ouvertes, leurs meubles et les maisons voisines, relie chaque foyer au toit, et ne pose aucun meuble dans un conduit ni devant une porte qui s’ouvre', { timeout: DELAI_DU_SECTEUR }, ({ ville, id }) => {
     let n = 0;
     const { scene } = scenarioDeVille(ville, id).construire(() => `e${n++}`, cat);
     const maisons = (scene.emprises ?? []).filter((e) => etagesDe(e) > 1);

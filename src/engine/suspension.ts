@@ -39,7 +39,7 @@ export function sourceSuspended(c: { readonly activeEffects?: readonly EffetSusp
 /** L'effet qui suspend `src` chez `c` (`sourceSuspended`) : son échéance dit quand elle revient. */
 export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[] }, src: CodexTarget | undefined, conditionId?: string): E | undefined {
   if (!src) return undefined;
-  return (c.activeEffects ?? []).find((e) => memeSource(e.suppressedSource, src)
+  return c.activeEffects?.find((e) => memeSource(e.suppressedSource, src)
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 
@@ -81,6 +81,11 @@ export function suspendSource(c: Combatant, src: CodexTarget, duration: Duration
   const garde = (c.activeEffects ?? []).filter((e) => !effectId || e.effectId !== effectId);
   const effet: ActiveEffect = { label, bonus: 0, duration, suppressedSource: src, ...(effectId ? { effectId } : {}), ...(conditionId ? { suppressedCondition: conditionId } : {}) };
   c.activeEffects = [...garde, effet];
+}
+
+/** Lève la suspension que `suspendSource` a posée sous l'identité `effectId`. */
+export function leverLaSuspension(c: Combatant, effectId: string): void {
+  c.activeEffects = c.activeEffects?.filter((e) => e.effectId !== effectId);
 }
 
 /** Les ops passives que posent sur `c` les effets qu'il porte (`ActiveEffect.passive`) et d'autres porteurs

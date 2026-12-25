@@ -33,7 +33,7 @@ import { etiquette, glose, nom } from '../kit/textes';
 import { carteFigee, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, fermerLeCombat } from './ecranDeCombat';
 import { installerLaPage } from './page';
-import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, REPRENDRE, repriseDuMenu, type Menu, type OptionsTenues } from './pause';
+import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type Menu, type OptionsTenues } from './pause';
 
 type ZonesDuPanneau = ZonesDeLEcran & Partial<ZonesDeLaSuite>;
 
@@ -486,6 +486,13 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
             else if (carte && groupe) carte.scrollTo(groupe.offsetLeft - carte.clientWidth / 2, groupe.offsetTop - carte.clientHeight / 2);
           });
         }
+        const surface = v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, { choisi: ici?.id ?? null }) : '';
+        const depart = monterLeGabarit('preparatifs', v.zones, dessins, { surface, nom: ici?.nom, avis: message });
+        if (depart) {
+          const defile = () => vue.querySelector<HTMLElement>('.preparer-le-depart .demandes');
+          const haut = defile()?.scrollTop ?? 0;
+          return poser(depart, () => defile()?.scrollTo(0, haut));
+        }
         if (alEcranDuLieu(v, disposition)) {
           const avant = panneauDuLieu;
           panneauDuLieu = JSON.stringify([ici?.id, v.zones['fenetre.titre'][0]?.texte, volet]);
@@ -493,7 +500,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           const relu = panneauDuLieu === avant;
           const haut = relu ? defile()?.scrollTop ?? 0 : 0, page = relu ? vue.querySelector('.ecran-plein')?.scrollTop ?? 0 : 0;
           return poser(monterLeGabarit('lieuOuvert', { 'journal.lignes': [], ...v.zones }, dessins, {
-            surface: v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, { choisi: ici?.id ?? null }) : '',
+            surface,
             ...v.auLieu, gestes: (Object.keys(PLAQUES_DU_LIEU) as PageDuLieu[]).map((p) => (v.pagesDuLieu?.[p]({}) ? plaque(t(PLAQUES_DU_LIEU[p]), `data-page-du-lieu="${p}"`) : '')).join('') + (v.auLieu?.gestes ?? ''), nom: ici?.nom, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
           }), () => {
             retenirLeDecor();
@@ -535,7 +542,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       const ong = cible.closest<HTMLElement>('[data-a="onglet"]');
       if (ong) return actions.onglet(ong.dataset.k!);
       const geste = cible.closest<HTMLButtonElement>('[data-geste]');
-      if (geste && !geste.disabled && geste.dataset.geste !== OUVRIR_LE_MENU && geste.dataset.geste !== REPRENDRE) return actions.geste(geste.dataset.geste!);
+      if (geste && !geste.disabled && geste.dataset.geste !== OUVRIR_LE_MENU && !refermeLeMenu(geste.dataset.geste)) return actions.geste(geste.dataset.geste!);
       const membre = cible.closest<HTMLElement>('.membre[data-id]');
       if (membre) actions.membre(membre.dataset.id!);
     });

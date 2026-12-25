@@ -25,7 +25,7 @@ import type {
   IdDePatient,
   IdDeCibleDeSort,
   IdDeHerosPlace,
-  IdDeCaptif, IdDeCompagnie,
+  IdDAccord, IdDeCaptif, IdDeChef, IdDeCompagnie, IdDeFaction,
   IdDeProfil,
   IdDePorteur,
   IdDePossession,
@@ -90,7 +90,7 @@ import type {
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
-import type { IdDeRegion } from '../lib/idDeLieu';
+import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 
 /** Ce qu'un verbe reçoit sans le désigner, parce que le geste le crée : le brouillon d'un héros et l'id que son roster
@@ -537,6 +537,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   racheterLeSien: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => void;
   /** Le détenu `captif` de la compagnie `compagnie` tente l'évasion au tour de campagne. Refus DIT (`refusDeSEvader`). DSLF 095 ; MyEdO/game#7707 */
   tenterLEvasion: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => void;
+  /** La compagnie `compagnie` fait le geste `geste` envers le chef `chef`, un poste du lieu où elle se tient ou une compagnie qui s'y tient (noyau/chefs). Refus DIT
+   *  (`refusDeTraiter`). AA 04 l.32 ; MyEdO/game#7711 */
+  proposerUnAccord: (compagnie: IdDeCompagnie, faction: IdDeFaction, accord: IdDAccord, doit: boolean) => void;
+  traiterAvecUneFaction: (compagnie: IdDeCompagnie, faction: IdDeFaction, geste: import('./accords').GesteEnversUneFaction) => void;
+  traiterAvecLeChef: (compagnie: IdDeCompagnie, chef: IdDeChef, geste: import('./chefs').GesteEnversUnChef) => void;
   /** Fixe la solde des hommes en nombre de la compagnie `compagnie`, à demi quand `demie` (noyau/soldeDesTroupes). Refus DIT
    *  (`refusDeFixerLaSolde`). ADE II 08 l.55-56 */
   fixerLaSolde: (compagnie: IdDeCompagnie, demie: boolean) => void;
@@ -551,6 +556,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   // (Psychologie de combat (LDB 21 l.9, l.25) : passes de Round openRoundStartPsych / openRoundEndCascade,
   //  résolues par les verbes de jet de la cascade, applier 'psychologieDeCombat'.)
   ouvrirLaCarte: () => void;
+  /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné (`Jeu.preparation`). MyEdO/game#5602 */
+  ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu) => void;
   /** Montre la carte au cadre `cadre` (`Jeu.cadreDeLaCarte`) : le plan de la ville à plan (`Region.plan`) d'id `cadre`,
    *  `null` : la carte du monde ; tout autre id ne change rien. MyEdO/game#4277 */
   changerDeCadre: (cadre: IdDeRegion | null) => void;
@@ -621,7 +628,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   avitaillerLeNavire: (quantites: import('../engine/provisions').QuantitesDeVivres, tonneaux: number, carburants?: import('../engine/provisions').QuantitesDeCarburant) => void;
   /** Ouvre l'écran Marché si le groupe est à un Lieu de commerce terrestre de la carte (`MapPlace.market`) ; ses
    *  achats, ventes et bradages sont ses choix (`fenetreChoisir('marcheDeTerre', …)`, comme au port, `cargaison.ts`). */
-  ouvrirLeMarche: () => void;
+  ouvrirLeMarche: (compagnie?: IdDeCompagnie) => void;
   /** Cherche une cargaison de contrebande à la halle ouverte (Test de Ragot, Salzenmund 71 l.13), une fois par lieu et par
    *  jour ; le refus est dit (`refusDeChercherLaContrebande`, `landMarketFlow.ts`). */
   chercherLaContrebande: () => void;

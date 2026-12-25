@@ -1119,12 +1119,6 @@ function isAmputationTrauma(t: SequelleNeuve, cat: Catalogue): boolean {
   return entreeDe('traumas', t.traumaId, cat)?.amputation === true;
 }
 
-/** Insensible à la douleur (LDB 85 l.195) : les pénalités de Blessures Critiques NE DÉCOULANT PAS
- *  d'amputations sont ignorées (les États restent subis). Pur — lit les Traits portés (`traitsPortes`). CRB 021 l.274 */
-function painlessIgnores(c: Combatant, t: Trauma, cat: Catalogue): boolean {
-  return isPainless(traitsPortes(c, cat), cat) && !isAmputationTrauma(t, cat);
-}
-
 /** Quels « annulateurs » neutralisent chaque `kind` d'effet passif — TABLE de la fondation unifiée
  *  (LDB 17 Détermination / 85 Insensible / 73 prothèse). Le `kind` (flag de typage) → ses annulateurs. */
 const PASSIVE_CANCELLERS: Record<PassiveKind, ('determination' | 'painless' | 'prosthesis-all' | 'prosthesis-move')[]> = {
@@ -1163,14 +1157,15 @@ function traumaOpKind(op: GameOp): PassiveKind {
 }
 
 /** Un effet passif SURVIT-il à l'état du combattant (Détermination/Insensible/prothèse), selon son `kind` ?
- *  `t` (la séquelle porteuse) n'est requis que pour les annulateurs liés au porteur (Insensible/prothèse) ;
+ *  `sequelle` (la séquelle porteuse `t`, et si son porteur est Insensible à la douleur, qui ne garde que les pénalités
+ *  d'amputation : LDB 85 l.195 ; CRB 021 l.274) n'est requise que pour les annulateurs liés au porteur (Insensible/prothèse) ;
  *  les sources SANS séquelle (maladie/faim — gating par Détermination seule) l'omettent. */
-function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, t?: Trauma): boolean {
+function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, sequelle?: { t: Trauma; insensible: () => boolean }): boolean {
   for (const canc of PASSIVE_CANCELLERS[kind]) {
     if (canc === 'determination' && effetsAgissants(c).some((e) => e.ignoreCritMods)) return false;
-    if (canc === 'painless' && t && painlessIgnores(c, t, cat)) return false;
-    if (canc === 'prosthesis-all' && t && prosthesisCancels(c, t, 'all')) return false;
-    if (canc === 'prosthesis-move' && t && prosthesisCancels(c, t, 'movement')) return false;
+    if (canc === 'painless' && sequelle && !isAmputationTrauma(sequelle.t, cat) && sequelle.insensible()) return false;
+    if (canc === 'prosthesis-all' && sequelle && prosthesisCancels(c, sequelle.t, 'all')) return false;
+    if (canc === 'prosthesis-move' && sequelle && prosthesisCancels(c, sequelle.t, 'movement')) return false;
   }
   return true;
 }
@@ -1189,11 +1184,13 @@ function scaleEtatOp(op: OpPassive, mult: number): OpPassive {
  *  et n'a pas de recouvrement avec celle-ci. */
 export function traumaPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = pertesDesPieds(c);
+  let lu: boolean | undefined;
+  const insensible = (): boolean => (lu ??= isPainless(traitsPortes(c, cat), cat));
   for (const t of c.traumas ?? []) {
     // `label` = LA séquelle porteuse (« Fracture à la jambe ») : elle porte son nom sur le Combattant,
     // donc une composante de jet issue d'elle n'a jamais à se replier sur sa famille. Aucun `src` : les
     // séquelles ne sont pas une catégorie du Codex — le NOM tient, le LIEN n'existe pas.
-    for (const o of traumaOps(t)) { const kind = t.passiveKind ?? traumaOpKind(o); if (modSurvives(c, kind, cat, t)) out.push({ op: o, kind, label: t.label }); }
+    for (const o of traumaOps(t)) { const kind = t.passiveKind ?? traumaOpKind(o); if (modSurvives(c, kind, cat, { t, insensible })) out.push({ op: o, kind, label: t.label }); }
   }
   return out;
 }
@@ -1247,8 +1244,13 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
     const ignores = pionsIgnores(c, cond.id, 'penalites', cat); // DPG 21 l.187
     const pions = Math.max(1, cond.value ?? 1) - ignores;
     if (pions <= 0) continue;
-    const mult = ed.perStack ? pions : 1; // Exténué −10/pion (LDB 16 l.90)
-    for (const op of ed.passive) out.push({ op: scaleEtatOp(op, mult), kind: 'etat', src: { category: 'etats', id: cond.id } });
+    const tus = (cond.pionsLies ?? []).filter((p) => p.source && sourceSuspended(c, effectRef(p))).length; // Lustria 83 l.72
+    for (const op of ed.passive) {
+      const portants = op.op === 'testMod' ? pions - tus : pions;
+      if (portants <= 0) continue;
+      const mult = ed.perStack ? portants : 1; // Exténué −10/pion (LDB 16 l.90)
+      out.push({ op: scaleEtatOp(op, mult), kind: 'etat', src: { category: 'etats', id: cond.id } });
+    }
   }
   // États PSYCHOLOGIQUES ACTIFS (LDB 21, `psychology.json`) : leur `passive` émis dans le MÊME pool `etat` que les
   // États, avec la source de l'affliction. LDB 21 l.33 ; CRB 041 l.25
@@ -1304,7 +1306,9 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // (#1695) Une fenêtre de Détermination NOMME l'État qu'elle écarte (LDB 17 l.61, « Retirez un État ») :
   // le mod interrogé porte son id quand c'est une op `condition`, et lui seul tombe.
   const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
-  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
+  const suspend = !!c.activeEffects?.some((e) => e.suppressedSource);
+  if (!suspend && !ignores.size) return out;
+  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !(suspend && sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined)));
 }
 
 /** Les passifs de `c` avec ceux de TOUS ses Traits, inhérents compris (`passiveMods` ne rend que ceux de `liveTraits`) :

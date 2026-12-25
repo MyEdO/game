@@ -7,9 +7,13 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { cascadeDeTest } from './cascade.testkit';
 import { cleDeFixture } from './noyau.testkit';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { requeteDuTesteur } from './voyageursDuTrajet';
 import { FLOWS } from './rollFlowSpecs';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
@@ -17,6 +21,8 @@ import { appliquerIssueActivite } from './activityIssue';
 import { retenuParLaPeur } from './combatFlow';
 import { applyOps, type GameOp } from '../engine/ops';
 import { activityById, travelActivitySpec } from '../engine/activities';
+import { getTestPolicy } from '../engine/testPolicy';
+import { cibleDuTest, jeterLeDe } from '../engine/tests';
 import { unarmedWeapon } from '../engine/items';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -228,5 +234,55 @@ describe('coop : l’inversion se joue au siège du porteur', () => {
     expect(intention(banc, 2, 'jetInverser', ['cascadeEnBande', 'h2'])).toBe('refusee');
     expect(intention(banc, 1, 'jetInverser', ['cascadeEnBande', 'h2'])).toBe('appliquee');
     expect(banc.getState().pendingCascade!.participants[0].participants![0].result!.roll).toBe(46);
+  });
+});
+
+describe('l’inversion cessible d’un compagnon face à une Rencontre d’expédition (Lustria 88 l.60)', () => {
+  const patrouilleur = () => jeton(heros('P'), { contexte: 'rencontreDExpedition', cessible: true });
+
+  it('offerte au jet de l’allié ; le clic inverse sa rangée et consomme le jeton de qui le porte', () => {
+    const banc = ouvrirLeBanc();
+    banc.setState({
+      battle: null, party: [heros('H'), patrouilleur()],
+      pendingCascade: cascadeDeTest([{ id: 'b1', kind: cleDeFixture('batch'), aggregate: 'none', contexte: 'rencontreDExpedition', participants: [RANGEE] }]),
+    });
+    expect(FLOWS.cascadeEnBande.reverseAvailable(banc.getState, 'H')).toBe(true);
+    banc.getState().jetInverser('cascadeEnBande', 'H');
+    expect(rangee(banc).result).toMatchObject({ roll: 46, success: true });
+    expect(jetonsDe(banc, 'P')).toEqual([]);
+  });
+
+  it('au 5e, la porte des jets l’engage d’office quand elle sauve le Test, et le retire à qui le porte (CRB 024 l.50-54)', () => {
+    const catalogue = catalogueDuJeu5e();
+    const banc = ouvrirLeBanc({ catalogue });
+    banc.setState({ battle: null, party: [heros('H'), patrouilleur()] });
+    const jeter = (contexte?: 'rencontreDExpedition') =>
+      jeterLeDe({ porteur: 'H', teste: { characteristic: 'force-mentale' }, contexte }, 64, cibleDuTest(55, undefined, 0, getTestPolicy(catalogue)), undefined, getTestPolicy(catalogue)).roll;
+    expect([jeter(), jetonsDe(banc, 'P').length], 'hors de son contexte').toEqual([64, 1]);
+    expect([jeter('rencontreDExpedition'), jetonsDe(banc, 'P').length]).toEqual([46, 0]);
+  });
+
+  it('en expédition, elle suit l’Empoisonnement et la Contraction qui naissent d’une rencontre, et d’elle seule', () => {
+    const banc = ouvrirLeBanc();
+    const { regles, ...livre } = livreDe(banc.getState().catalogue);
+    const [profil] = livre['profils-de-voyage.json']!.filter((p) => p.parDefaut);
+    const [table] = livre['tables.json']!.filter((x) => 'nature' in x && x.nature === 'rencontre');
+    const sous = (journeesResumees: boolean) => composer({
+      ...livre, 'profils-de-voyage.json': livre['profils-de-voyage.json']!.map((p) => (p === profil ? { ...p, journeesResumees: journeesResumees || undefined } : p)),
+    } as LivreDeTest, { regles: regles ?? {} });
+    const [A, B] = ['va', 'vb'].map((id) => lieuDeTest(id));
+    const tirage = { id: 't', kind: cleDeFixture('table'), icon: 'voyage/etape' as const, label: fixtureText('Rencontre'), table: { tableId: table.id, result: { roll: 1 } } };
+    const maladie = { id: 'm', kind: 'maladieDeFinDeCombat' as const, icon: 'voyage/etape' as const, label: fixtureText('Contraction') };
+    const suit = (contexte: 'poison' | 'contraction', expedition: boolean, etapes: object[] = [tirage, maladie]) => {
+      banc.setState({
+        battle: null, party: [heros('H')],
+        worldMap: { id: 'c', label: 'c', regions: [], places: [A, B].map((id) => ({ id, label: id, pos: { x: 0, y: 0 } })), routes: [{ id: 'r', a: { id: A }, b: { id: B }, km: 10, modes: ['pied'], perilDie: 0 }] } as never,
+        travelPlan: { routeId: 'r', km: 10, mode: 'pied' } as never,
+        pendingCascade: { ...cascadeDeTest(etapes as never), cursor: etapes.length - 1 },
+      });
+      return !!requeteDuTesteur({ ...banc.getState(), catalogue: sous(expedition) }, 'H', contexte).suiteDeRencontre;
+    };
+    expect([suit('poison', true), suit('contraction', true)]).toEqual([true, true]);
+    expect([suit('poison', false), suit('contraction', false), suit('contraction', true, [maladie])], 'hors expédition, ou sans rencontre').toEqual([false, false, false]);
   });
 });

@@ -35,7 +35,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'consequenceDeRangee', champ: /^\.entries\[\d+\](\.enGeole)?\.consequence[.[]/, fichier: 'tables.json' },
   { racine: 'consequenceDeRangee', champ: /^\.evenements\[\d+\]\.consequence[.[]/, fichier: 'lieux-services.json' },
   { racine: 'consequenceDeRangee', champ: /^\.orientation[.[]/, fichier: 'profils-de-voyage.json' },
-  { racine: 'consequenceDeRangee', champ: /^\.(temperatures\[\d+\]\.consequence|conditions\[\d+\]\.epreuve)[.[]/, fichier: 'weather.json' },
+  { racine: 'consequenceDeRangee', champ: /^\.(conditions|temperatures)\[\d+\]\.(consequence|epreuve)[.[]/, fichier: 'weather.json' },
   { racine: 'consequenceDeRangee', champ: /^\.complications\[\d+\]\.consequence[.[]/, fichier: 'methodes-d-intrigue.json' },
   { racine: 'consequenceDeRangee', champ: /^\.outcomes\[\d+\]\.consequence[.[]/, fichier: 'activities.json' },
   { racine: 'offre', champ: /^((\.variants\[\d+\])?\.flow|\.ouvrage(\.options\[\d+\]\.valeurs\[\d+\])?\.acheve)[.[]/, fichier: 'activities.json' },

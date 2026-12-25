@@ -45,6 +45,7 @@ import type { DiceSpec } from '../engine/dice';
 import { touchActors } from './combatOrParty';
 import { journaliser } from './combatLog';
 import { surfaceOf } from './rollSeam';
+import { requeteDuTesteur } from './voyageursDuTrajet';
 import {
   payerLePacte,
   corrompreParLaChance,
@@ -941,7 +942,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     if (!spec.rolled(slot, s)) return 'jetNonLance';
     const actor = spec.actor(s, slot, p); if (!actor) return 'sansActeur';
     const pose = rev.current(slot, p, s);
-    const q = pose && rev.skillOf(s, slot, actor, get, p);
+    const teste = pose && rev.skillOf(s, slot, actor, get, p);
+    const q = teste && { ...teste, ...requeteDuTesteur(s, actor.id, teste.contexte) };
     if (!pose || !q) return 'sansVoieDInversion';
     const cur = { roll: pose.roll, cible: cibleBrute(pose) };
     const evaluerLaRangee = (tr: TestResult) => rev.evaluate(s, slot, actor, get, { ...tr, ...(pose.drDeSequelle ? { drDeSequelle: pose.drDeSequelle } : {}) }, p);

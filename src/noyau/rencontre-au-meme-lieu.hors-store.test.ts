@@ -90,7 +90,7 @@ const projection = (s: Jeu) => [
 
 beforeEach(() => {
   resetSceneRegistry();
-  banc = ouvrirLeBanc({ cadence: 'auto', desFixes: false, etat: { tientUneReserve: true } });
+  banc = ouvrirLeBanc({ cadence: 'auto', desFixes: false });
   g().chargerLeProjet({ scenes: L.map((_, i) => scene(`s${i + 1}`)), entryId: 's1', worldMap: carte(), projet: null });
 });
 

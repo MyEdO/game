@@ -7,6 +7,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { LancerUnDe } from './dice';
+import { moyenneDuDe } from './dice';
 import { deDeLaTableTiree, findTableEntry } from './tables';
 import type { Season } from './travelStages';
 import type { PossessionLocation } from './possession';
@@ -93,6 +94,10 @@ const fichierParVoie = { mer: 'sea-cargo.json', terre: 'land-cargo.json' } as co
 export function prixParPointDEnc(prixDuLivre: number, voie: Voie, cat: Catalogue = catalogueDuProcessus()): number {
   return prixDuLivre / cat[fichierParVoie[voie]].prixDuLivre.encParPrix;
 }
+
+/** Le prix de base au dé moyen, là où un dé le fixe. PUR. MSRC 13 l.80-91 ; MDG 15 l.420-436 */
+export const prixDeBaseAttendu = (cargo: CargoDef, season: Season, cat: Catalogue): number =>
+  prixParPointDEnc('dice' in cargo.price ? moyenneDuDe(cargo.price.dice) : cargo.price[season], cargo.voie, cat);
 
 /** MSRC 13 l.80-91 ; MDG 15 l.420-436 */
 export function cargoBasePrice(cargo: CargoDef, season: Season, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): number {

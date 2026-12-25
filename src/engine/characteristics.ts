@@ -1,7 +1,7 @@
 /**
  * Calculs dérivés des Caractéristiques — Livre de base, chapitre Personnage.
  */
-import { CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures, type Weapon } from './types';
+import { CHAR_KEYS, CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures, type Weapon } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
 import type { CodexTarget } from './ruleRefs';
 import { penalitesDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
@@ -18,6 +18,7 @@ import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { effetsAgissants } from './suspension';
+import { tableTotale } from '../lib/tableTotale';
 
 /** Le malus `mod` (≤ 0) borné pour que `base + mod` ne descende pas sous `plancher`, sans relever une `base` déjà en
  *  dessous : `max(mod, min(0, plancher − base))`. EDO 11 l.190 ; LDB 61 l.38-39 ; CRB 085 l.41-42 */
@@ -130,6 +131,12 @@ function charRetenue(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => bo
 /** Valeur effective d'une Caractéristique : tous les effets actifs (`charRetenue`). */
 export function effectiveChar(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
   return charRetenue(c, key, () => true, cat, passiveMods(c, cat));
+}
+
+/** La valeur effective de chaque Caractéristique de `c` (`effectiveChar`). */
+export function caracteristiquesEffectives(c: Combatant, cat: Catalogue): Record<CharKey, number> {
+  const mods = passiveMods(c, cat);
+  return tableTotale(CHAR_KEYS, (k) => charRetenue(c, k, () => true, cat, mods));
 }
 
 /** Part PASSIVE du Bonus de Force de `c` : Σ des passifs `sbBonus`. LDB 21 l.33 */

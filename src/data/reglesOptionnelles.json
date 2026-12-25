@@ -1308,6 +1308,20 @@
     "hint": "Quantité disponible d’un objet en stock dans une cité. La valeur par défaut de 99 représente un stock pratiquement illimité. Réduisez-la pour représenter le rationnement."
   },
   {
+    "id": "marche-route-stock",
+    "type": "reglesOptionnelles",
+    "label": "Vivres et Bandages : quantité en stock",
+    "ref": "LDB 59 l.34",
+    "maison": "LDB 59 l.34 laisse au MJ le nombre de pièces en stock et ne donne qu’une règle générale, 1 objet dans un village et 1d10 dans une ville, doublée pour un objet commun. Un voyageur mange une ration par jour (LDB 18 l.338) et use un Bandage par plaie (CRB 100 l.44) : à ce compte, un village n’équipe personne.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 200,
+    "min": 1,
+    "max": 999,
+    "step": 1,
+    "hint": "Quantité minimale de Bandages et de chaque sorte de rations de voyage qu’un marchand a en stock, quelle que soit la taille du lieu. La valeur par défaut de 200 nourrit quatre voyageurs pendant cinquante jours. À 1, la règle générale du livre s’applique."
+  },
+  {
     "id": "atelier-a-la-taille",
     "type": "reglesOptionnelles",
     "label": "Ateliers à louer selon la Taille",
@@ -1397,6 +1411,28 @@
     "max": 100,
     "step": 1,
     "hint": "Part de ses hommes qu’une garnison ou un Guet forme chaque semaine parmi ses recrues. À 0, une recrue n’apprend qu’au combat. Par défaut : 5 %."
+  },
+  {
+    "id": "loyaute-des-chefs",
+    "type": "reglesOptionnelles",
+    "label": "La loyauté des chefs",
+    "ref": "AA 04 l.32",
+    "maison": "Le livre dit que la loyauté va à la bourse la plus remplie et que des mercenaires changent de camp en pleine campagne, sans dire quand. Allumée par défaut, chaque chef a un caractère, une Loyauté et une Estime chiffrées.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Au tour de campagne, un chef maltraité change de camp avec ses hommes, un chef ami en envoie, un ambitieux brigue les places vacantes. Désactivée : les chefs n’ont ni caractère ni loyauté."
+  },
+  {
+    "id": "diplomatie",
+    "type": "reglesOptionnelles",
+    "label": "La diplomatie entre factions",
+    "ref": "LDB 54 l.84-86",
+    "maison": "Le livre dit des seigneurs, leurs vassaux et ce qu’ils se doivent, sans dire ce qui les rapproche ou les brouille. Allumée par défaut, l’Entente de deux factions est un score que leurs actes déplacent.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Au tour de campagne, les factions se brouillent et se rapprochent selon leurs actes. Désactivée : leurs relations restent celles du catalogue."
   },
   {
     "id": "indemnite-des-habitants-pistoles",

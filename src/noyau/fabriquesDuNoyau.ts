@@ -80,10 +80,13 @@ import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesChefsDePoste } from './chefsDePoste';
 import { creerActionsDuConseil } from './siegerEnVille';
 import { creerActionsDesCaptifs } from './sortDesCaptifs';
+import { creerActionsDesChefs } from './chefs';
+import { creerActionsDesAccords } from './accords';
 import { creerActionsDeLaSolde } from './soldeDesTroupes';
 import { creerActionsDeLHumeur } from './humeurDesLieux';
 import { creerActionsDesSites } from './sites';
 import { creerFabriqueDIds } from './idsDuMonde';
+import { choixDesPreparatifs, creerActionsDesPreparatifs, sortiesDesPreparatifs, validationsDesPreparatifs } from './preparerLeDepart';
 import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './travelFlow';
 import { choixDuLieu, creerActionsDuLieu, sortiesDuLieu } from './lieuFlow';
 import { creerActionsDesPostesDeVoyage } from './travelPostes';
@@ -164,7 +167,7 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aid
   | 'prendre' | 'proposer' | 'quitter' | 'racheter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'resoudre' | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer' | 'tirer'
-  | 'transmettre' | 'utiliser' | 'verser' | 'voter';
+  | 'traiter' | 'transmettre' | 'utiliser' | 'verser' | 'voter';
 /** Les actions des verbes de fenêtre, `fenetre<Action>` (`VerbeDeChoix`, `fenetreValider`, `fenetreFermer`). */
 type ActionDeFenetre = 'choisir' | 'valider' | 'fermer';
 
@@ -266,6 +269,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'annoncer'
   | 'annulation'
   | 'apercu'
+  | 'appel'
   | 'apport'
   | 'approche'
   | 'apres'
@@ -381,6 +385,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'caudale'
   | 'cavalier'
   | 'certain'
+  | 'cessible'
   | 'chacun'
   | 'chaine'
   | 'chance'
@@ -509,7 +514,9 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'delestage'
   | 'delit'
   | 'demande'
+  | 'demander'
   | 'demarquer'
+  | 'denoncer'
   | 'depart'
   | 'departage'
   | 'depecer'
@@ -583,6 +590,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'echelle'
   | 'echelon'
   | 'echouage'
+  | 'ecluse'
   | 'ecouler'
   | 'ecran'
   | 'editeur'
@@ -684,6 +692,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'fermee'
   | 'fermer'
   | 'feu'
+  | 'fief'
   | 'file'
   | 'fin'
   | 'financee'
@@ -741,6 +750,8 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'hauteur'
   | 'hemorragie'
   | 'heros'
+  | 'heures'
+  | 'hommes'
   | 'hors'
   | 'hostile'
   | 'hote'
@@ -932,6 +943,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'negatif'
   | 'negatifs'
   | 'neglige'
+  | 'negociation'
   | 'neutre'
   | 'niveau'
   | 'nocturne'
@@ -989,7 +1001,9 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'parade'
   | 'parametres'
   | 'parchemin'
+  | 'parler'
   | 'parmi'
+  | 'parole'
   | 'part'
   | 'participants'
   | 'partout'
@@ -1075,6 +1089,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'precedente'
   | 'precieux'
   | 'premier'
+  | 'preparatifs'
   | 'preparation'
   | 'presence'
   | 'present'
@@ -1362,6 +1377,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'tout'
   | 'toutes'
   | 'trace'
+  | 'trahir'
   | 'trahison'
   | 'train'
   | 'trait'
@@ -1373,6 +1389,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'traumatisme'
   | 'travail'
   | 'travailler'
+  | 'travaux'
   | 'tribut'
   | 'troc'
   | 'troquer'
@@ -1569,6 +1586,7 @@ function choixDesFenetres(get: Get, set: SetDesClesReservees): CorpsDesChoix {
     ...choixDeLaBataille(get, set),
     ...choixDesMarches(get, set),
     ...choixDuLieu(get, set),
+    ...choixDesPreparatifs(get, set),
   } satisfies CorpsDesChoix;
 }
 
@@ -1588,6 +1606,7 @@ function sortiesDeFenetre(get: Get, set: SetDesClesReservees): SortiesDeFenetre 
     ...sortiesDuRepos(get, set),
     ...sortiesDeLEquipage(get, set),
     ...sortiesDuVoyage(get, set),
+    ...sortiesDesPreparatifs(get, set),
     ...sortiesDuLieu(get, set),
     ...sortiesDuPort(get, set),
     ...sortiesDuMarcheTerrestre(get, set),
@@ -1604,6 +1623,7 @@ function validationsDeFenetre(get: Get, set: SetDesClesReservees): ValidationsDe
     ...validationsDuMarchand(get, set),
     ...validationsDuRepos(get, set),
     ...validationsDuVoyage(get, set),
+    ...validationsDesPreparatifs(get, set),
     ...validationsDeLaSemaineEnMer(get, set),
     ...validationsDeLaCreation(get, set),
     ...validationsDeBatailleDeMasse(get, set),
@@ -1667,10 +1687,13 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDesChefsDePoste(get, set),
     ...creerActionsDuConseil(get, set),
     ...creerActionsDesCaptifs(get, set),
+    ...creerActionsDesChefs(get, set),
+    ...creerActionsDesAccords(get, set),
     ...creerActionsDeLaSolde(get, set),
     ...creerActionsDeLHumeur(get, set),
     ...creerActionsDesSites(get, set),
     ...creerActionsDuVoyage(get, set),
+    ...creerActionsDesPreparatifs(get, set),
     ...creerActionsDuLieu(get, set),
     ...creerActionsDesPostesDeVoyage(get, set),
     ...creerActionsDuBillet(get, set),

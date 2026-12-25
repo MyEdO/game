@@ -117,6 +117,7 @@ describe('l’Auberge relais', () => {
         c.hunger = { days: 1, tests: 0, failures: 0 };
         c.items = (c.items ?? []).filter((i) => i.trappingId !== 'ration');
         c.wounds.current = 1;
+        c.soinRencontreUtilise = true;
         return c.id;
       });
       const [recrute, voyageur] = candidats;
@@ -379,7 +380,7 @@ describe('le soin de l’hospice', () => {
   });
 
   it('opéré, le héros est soigné entre deux passes, le chirurgien n’abandonne qu’au seuil des Blessures critiques, et il séjourne une semaine à l’hospice', () => {
-    const { e, id, refus } = operer(2, 1);
+    const { e, id, refus } = operer(2, 4);
     try {
       expect(refus).toBeNull();
       const opere = e.heros(id)!.c;

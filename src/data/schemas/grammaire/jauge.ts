@@ -31,8 +31,9 @@ export const facteurDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObje
   source: { label: 'Source' },
 }), { raison: 'ce qui déplace une jauge : seul le catalogue des jauges (`jauges.json`) déclare des facteurs', ticket: 7488 });
 
-/** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`). EERC 103 l.13 ; EERC 108 l.5-39 */
-export const constatDuLieuSchema = enumNomme({
+/** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`), et d'un chef, d'un poste ou d'une compagnie (`noyau/viesDesChefs.ts`).
+ *  EERC 103 l.13 ; EERC 108 l.5-39 ; AA 04 l.32 ; MyEdO/game#7711 */
+export const constatDeJaugeSchema = enumNomme({
   corvee: 'La milice est aux travaux',
   sansCorvee: 'La milice n’est pas aux travaux',
   guetAuComplet: 'Le Guet est au complet',
@@ -41,16 +42,60 @@ export const constatDuLieuSchema = enumNomme({
   impotHaut: 'L’impôt est haut',
   impotBas: 'L’impôt est bas',
   ruesLaissees: 'Les rues ne sont plus entretenues',
+  victoire: 'Ses hommes ont vaincu',
+  defaite: 'Ses hommes sont battus',
+  abandonne: 'Ses hommes sont battus sans que nul des siens ne les secoure',
+  sansGages: 'Lui et ses hommes ne sont pas payés',
+  soldatsAuxTravaux: 'Ses soldats sont aux travaux',
+  placeManquee: 'Une place vacante du lieu va à un autre',
+  camaradeReleve: 'Un autre chef du lieu est relevé',
+  promu: 'Il est promu',
+  laisseCaptif: 'Les siens le laissent captif',
+  rachete: 'Les siens le rachètent',
+  ecoute: 'Une parole le gagne',
+  malEcoute: 'Une parole le fâche',
+  present: 'Il reçoit un présent',
+  sansGrief: 'Rien ne lui déplaît',
+  vaincuEnsemble: 'La compagnie a vaincu à ses côtés',
+  combattu: 'La compagnie l’a combattu',
+  relache: 'La compagnie l’a relâché sans rançon',
+  hommesCombattus: 'Elle a combattu ses hommes',
+  lieuPris: 'Elle lui a pris un lieu',
+  aCede: 'Elle l’a fait céder en ville',
+  combatCommun: 'Elles ont vaincu ensemble',
+  captifsRendus: 'Elle lui a rendu des prisonniers sans rançon',
+  chefPerdu: 'Elle lui a pris un chef',
+  cadeau: 'Elle lui a fait un présent',
+  duRegle: 'Elle lui a versé son dû',
+  duManque: 'Elle ne lui a pas versé son dû',
+  parjure: 'Elle a trahi un accord avec une autre',
+  rancuneOubliee: 'Rien ne ravive un grief',
+  amitieRefroidie: 'Rien n’entretient une amitié',
 });
+export type ConstatDeJauge = z.output<typeof constatDeJaugeSchema>;
 
-export type ConstatDuLieu = z.output<typeof constatDuLieuSchema>;
+/** Les constats faits à un lieu. */
+const DU_LIEU = ['corvee', 'sansCorvee', 'guetAuComplet', 'guetDegarni', 'indemnise', 'impotHaut', 'impotBas', 'ruesLaissees'] as const satisfies readonly ConstatDeJauge[];
+export type ConstatDuLieu = (typeof DU_LIEU)[number];
+/** Les constats qu'une faction fait d'une autre (`noyau/ententes.ts`). MyEdO/game#7194 */
+const DE_RELATION = ['hommesCombattus', 'lieuPris', 'aCede', 'combatCommun', 'captifsRendus', 'chefPerdu', 'cadeau', 'duRegle', 'duManque', 'parjure', 'rancuneOubliee', 'amitieRefroidie'] as const satisfies readonly ConstatDeJauge[];
+export type ConstatDeRelation = (typeof DE_RELATION)[number];
+export type ConstatDuChef = Exclude<ConstatDeJauge, ConstatDuLieu | ConstatDeRelation>;
+/** De qui se fait le constat `fait` : d'un lieu, d'une relation entre factions, ou d'un chef. */
+export const sujetDuConstat = (fait: ConstatDeJauge): 'lieu' | 'relation' | 'chef' =>
+  ((DU_LIEU as readonly ConstatDeJauge[]).includes(fait) ? 'lieu' : (DE_RELATION as readonly ConstatDeJauge[]).includes(fait) ? 'relation' : 'chef');
 
-/** Un constat fait à un lieu et le facteur qu'il suscite. EERC 108 l.5-39 */
-export const circonstanceDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  fait: constatDuLieuSchema,
+/** Le caractère d'un chef : ce qui l'attache à qui il sert (`noyau/chefs.ts`). DSLF 100 l.9-11 ; MyEdO/game#7711 */
+export const caractereDeChefSchema = enumNomme({ devoir: 'Par devoir', ambition: 'Par ambition', interet: 'Par intérêt', orgueil: 'Par orgueil' });
+export type CaractereDeChef = z.output<typeof caractereDeChefSchema>;
+
+/** Un constat fait à un lieu ou d'un chef, et le facteur qu'il suscite ; `caractere` : chez les seuls chefs de ce caractère. EERC 108 l.5-39 ; MyEdO/game#7711 */
+export const circonstanceDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  fait: constatDeJaugeSchema,
+  caractere: caractereDeChefSchema.optional(),
   facteur: ref(z.string().min(1)),
-}), { fait: { label: 'Constat' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } }), {
-  raison: 'ce qu’un lieu fait à une jauge : seul le catalogue des jauges (`jauges.json`) le dit', ticket: 7672,
+}), { fait: { label: 'Constat' }, caractere: { label: 'Caractère', hint: 'Présent : le constat ne vaut que pour un chef de ce caractère' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } }), {
+  raison: 'ce qu’un lieu ou un chef fait à une jauge : seul le catalogue des jauges (`jauges.json`) le dit', ticket: 7672,
 });
 
 /** Un facteur désigné, l'un de ceux d'une jauge : le formulaire d'une op `jauge` les offre au point (`noeudDuChampAuPoint`). */

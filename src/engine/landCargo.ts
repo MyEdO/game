@@ -17,11 +17,15 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Trafic } from './contrebande';
-import { DE_CENT, type LancerUnDe } from './dice';
+import {
+  moyenneDuDe,
+  DE_CENT,
+  type LancerUnDe,
+} from './dice';
 import { deDeLaTableTiree, findTableEntryIndex } from './tables';
 import type { Difficulty } from './types';
 import type { Season } from './travelStages';
-import { type CargoDef, type Voie, isTradeHubColumn, rollSeasonalCargo, cargoBasePrice, prixParPointDEnc } from './cargo';
+import { type CargoDef, type Voie, isTradeHubColumn, rollSeasonalCargo, cargoBasePrice, prixDeBaseAttendu, prixParPointDEnc } from './cargo';
 
 /** La voie du catalogue que porte la table de ce livre (MSRC 13 l.71-78). */
 export const VOIE_TERRESTRE: Voie = 'terre';
@@ -99,10 +103,14 @@ function invertD100(v: number): number {
  *  grand des deux arrondis (l.40-42). PUR. */
 export function rollCargoQuantity(place: LandMarketProfile, lancer: LancerUnDe): { d100: number; enc: number } {
   const r = lancer(DE_CENT);
-  // L'inversion (l.40-42) ne concerne QUE les Lieux « tirant leur Richesse du Commerce » (`commerceRichesse`),
-  // pas tout Lieu ayant « Commerce » en Produits — cf. l'exemple Grünburg (Commerce, mais 46 → 50, sans inversion).
+  return { d100: r, enc: quantiteDeCargaison(place, r) };
+}
+
+/** La taille de la cargaison au d100 `r`. L'inversion (l.40-42) ne concerne que les Lieux « tirant leur Richesse du
+ *  Commerce » (`commerceRichesse`), pas tout Lieu ayant « Commerce » en Produits : Grünburg, 46 → 50. PUR. MSRC 13 l.36-42 */
+function quantiteDeCargaison(place: LandMarketProfile, r: number): number {
   const tens = place.commerceRichesse ? Math.max(roundUpToTens(r), roundUpToTens(invertD100(r))) : roundUpToTens(r);
-  return { d100: r, enc: (place.taille + place.richesse) * tens };
+  return (place.taille + place.richesse) * tens;
 }
 
 /** Cargaison ALÉATOIRE de la saison (Tableau des cargaisons aléatoires, l.71-78) — table TERRESTRE. PUR. */
@@ -117,15 +125,15 @@ export interface QualiteSecreteDuVin {
 }
 
 /** MSRC 13 l.91, l.95-104, l.166 */
-export function rollWineQuality(lancer: LancerUnDe, bonusEchelons = 0, cat: Catalogue = catalogueDuProcessus()): {
-  roll: number;
-  label: string;
-  price: number;
-  qualite: QualiteSecreteDuVin;
-} {
-  const table = cat['land-cargo.json'].qualiteDuVin;
-  const { entries } = table;
-  const tirage = lancer(deDeLaTableTiree(table));
+export const rollWineQuality = (lancer: LancerUnDe, bonusEchelons = 0, cat: Catalogue = catalogueDuProcessus()): QualiteTireeDuVin =>
+  qualiteDuVinAuDe(lancer(deDeLaTableTiree(cat['land-cargo.json'].qualiteDuVin)), bonusEchelons, cat);
+
+/** Une qualité du vin tirée : son dé, son nom, son prix en CO par point d'Enc, et le secret qu'elle fait. */
+interface QualiteTireeDuVin { roll: number; label: string; price: number; qualite: QualiteSecreteDuVin }
+
+/** La qualité du vin au dé `tirage`. PUR. MSRC 13 l.93-104 */
+function qualiteDuVinAuDe(tirage: number, bonusEchelons: number, cat: Catalogue): QualiteTireeDuVin {
+  const { entries } = cat['land-cargo.json'].qualiteDuVin;
   const rangTire = Math.max(0, findTableEntryIndex(entries, tirage));
   const rang = Math.min(entries.length - 1, rangTire + Math.max(0, bonusEchelons));
   const tier = entries[rang];
@@ -145,6 +153,15 @@ export function landCargoBasePrice(cargo: CargoDef, season: Season, place: LandM
   if (!cargo.wine) return { basePrice: cargoBasePrice(cargo, season, lancer, cat) };
   const { price, qualite } = rollWineQuality(lancer, place?.wineBonusEchelons ?? 0, cat);
   return { basePrice: price, qualiteSecreteDuVin: qualite };
+}
+
+/** Ce que l'offre de `cargo` à la halle `place` vaut au dé moyen, avant de s'y rendre : sa taille (`quantiteDeCargaison`) et
+ *  son prix de base. PUR. MSRC 13 l.24-50, l.80-104 */
+export function offreAttendue(cargo: CargoDef, season: Season, place: LandMarketProfile, cat: Catalogue): { enc: number; basePrice: number } {
+  const enc = quantiteDeCargaison(place, 50);
+  if (!cargo.wine) return { enc, basePrice: prixDeBaseAttendu(cargo, season, cat) };
+  const milieu = Math.floor(moyenneDuDe(deDeLaTableTiree(cat['land-cargo.json'].qualiteDuVin)));
+  return { enc, basePrice: qualiteDuVinAuDe(milieu, place.wineBonusEchelons ?? 0, cat).price };
 }
 
 /** Difficulté du Test d'Évaluation de la qualité du Vin (l.95) : Intermédiaire, ou Accessible si le

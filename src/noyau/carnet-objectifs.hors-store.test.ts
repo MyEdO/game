@@ -70,7 +70,7 @@ const CARTE: WorldMap = {
  *  compagnie de l'IA `bande` avec `b1`. */
 function ouvrir(): { banc: Banc; bande: IdDeCompagnie } {
   resetSceneRegistry();
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const g = banc.getState;
   const scene = emptyScene('scene-bourg', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
