@@ -60,7 +60,8 @@ import { baseDeCoutSchema } from '../../data/schemas/grammaire/creationDArtefact
 import { porteeDeLaQualiteSchema } from '../../data/schemas/grammaire/objetMagique';
 import { file as fichierGroupesDArmes } from '../../data/schemas/defs/weaponGroups';
 import { file as fichierMutations } from '../../data/schemas/defs/mutations';
-import { file as fichierManoeuvres, palierDuCoupSchema, surLAttaqueSchema } from '../../data/schemas/defs/maneuvers';
+import { file as fichierManoeuvres } from '../../data/schemas/defs/maneuvers';
+import { palierDuCoupSchema, surLAttaqueSchema } from '../../data/schemas/grammaire/manoeuvreDuCoup';
 import { file as fichierActions } from '../../data/schemas/defs/actions';
 import { file as fichierOups } from '../../data/schemas/defs/oups';
 import { file as fichierMateriaux } from '../../data/schemas/defs/materials';
