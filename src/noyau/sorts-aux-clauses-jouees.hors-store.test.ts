@@ -404,10 +404,9 @@ describe('Les clauses sous un choix', () => {
   });
 
   it.each([['nu', []], ['de cuir', ['plastron-de-cuir']]])('Inscription ne fait rien à l’adversaire %s, sans armure en métal (VDM 05 l.397)', (_, pieces) => {
-    const { banc, qui } = choisir(vetu(...pieces), 'inscription', 'c');
+    const { qui } = choisir(vetu(...pieces), 'inscription', 'c');
     const c = qui('c');
     expect([c.wounds.current, c.activeEffects ?? []]).toEqual([c.wounds.max, []]);
-    expect(dits(banc)).not.toContain('Vous gravez une surface en métal');
   });
 
   it('l’ennemi que l’IA joue enlève l’acide quand rien ne le presse', () => {
@@ -451,7 +450,6 @@ describe('Les clauses sous un choix', () => {
 
   it.each<[string, string, Combatant['kind']]>([['lui-même', 'l', 'ennemi'], ['un allié', 'c', 'heros']])('Inscription gravée sur ce que porte %s n’inflige rien (VDM 05 l.395)', (_, cible, kind) => {
     const combat = choisir(auCombat({ id: 'c', x: 3, kind }), 'inscription', cible);
-    expect(dits(combat.banc)).toContain('Vous gravez une surface en métal');
     const c = combat.qui(cible);
     expect([c.wounds.current, c.activeEffects ?? []]).toEqual([c.wounds.max, []]);
   });

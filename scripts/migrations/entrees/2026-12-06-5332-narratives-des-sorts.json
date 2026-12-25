@@ -8471,7 +8471,8 @@
                     "op": "wounds",
                     "amount": 10,
                     "ignoreTB": false,
-                    "ignoreAP": false
+                    "ignoreAP": false,
+                    "localisationAuHasard": true
                   }
                 ]
               }
@@ -8486,7 +8487,8 @@
                     "op": "wounds",
                     "amount": 20,
                     "ignoreTB": false,
-                    "ignoreAP": false
+                    "ignoreAP": false,
+                    "localisationAuHasard": true
                   }
                 ]
               }
@@ -8499,8 +8501,12 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Assaut de pierre : La terre et la roche remuent pour former une colline d'environ 20 mètres de diamètre et de 5 mètres de haut."
+                  "op": "zone",
+                  "shape": "disc",
+                  "sol": {
+                    "hauteurM": 5,
+                    "permanent": true
+                  }
                 }
               ]
             }
@@ -8514,26 +8520,35 @@
     "avant": "066c4d3e73dd59db",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "testMod",
+              "amount": {
+                "sum": [
+                  1,
+                  {
+                    "sl": "incantation"
+                  }
+                ]
+              },
+              "unite": "dr",
+              "skills": [
                 {
-                  "op": "narrative",
-                  "text": "Bibliothécaire instantané de Meissner : Vous localisez un parchemin, un ouvrage ou un grimoire que vous désirez, ce qui entraîne son illumination pendant (Bonus de Force Mentale + DR) rounds."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Bibliothécaire instantané de Meissner : Utiliser ce sort vous accorde immédiatement (1 + DR) aux DR de votre Test étendu de Recherche."
+                  "id": "recherche"
                 }
-              ]
+              ],
+              "usage": "prochain"
+            },
+            {
+              "op": "narrative",
+              "text": "Bibliothécaire instantané de Meissner : Vous localisez un parchemin, un ouvrage ou un grimoire que vous désirez, ce qui entraîne son illumination pendant (Bonus de Force Mentale + DR) rounds."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -8611,8 +8626,11 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Crevasse : Dans un grondement, vous ouvrez une crevasse de 3 mètres de large, de long et de profondeur."
+                  "op": "zone",
+                  "shape": "disc",
+                  "sol": {
+                    "hauteurM": -3
+                  }
                 },
                 {
                   "op": "narrative",
@@ -8704,22 +8722,20 @@
     "avant": "64a328d602b3345d",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Distorsion temporelle : Tous les personnages alliés reçoivent une Action supplémentaire (mais pas de Mouvement supplémentaire) qui est résolue par ordre d'initiative en ignorant les ennemis ou les personnages neutres."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "actionSupplementaire"
+            },
+            {
+              "op": "narrative",
+              "text": "Distorsion temporelle : qui est résolue par ordre d'initiative en ignorant les ennemis ou les personnages neutres."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -8728,37 +8744,33 @@
     "avant": "fbd3f74f0c0fbf47",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "zone",
-                  "shape": "wall",
-                  "lengthMeters": 5,
-                  "blocksLoS": true,
-                  "lengthPerSL": {
-                    "every": 2,
-                    "formule": 5,
-                    "de": "option"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Édifice érigé : Le mur fait 5 mètres de long, 1 mètre de haut, 15 centimètres d'épaisseur et est une couverture totale (**WFJDR**, page 161)."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Édifice érigé : Lancer ce sort plusieurs fois permet de construire le squelette d'un bâtiment."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "zone",
+              "shape": "wall",
+              "lengthMeters": 5,
+              "blocksLoS": true,
+              "lengthPerSL": {
+                "every": 2,
+                "formule": 5,
+                "de": "option"
+              },
+              "barriere": {}
+            },
+            {
+              "op": "narrative",
+              "text": "Édifice érigé : Pour chaque +2 DR, vous pouvez passer un round supplémentaire à ajouter 5 mètres de longueur ou 1 mètre de hauteur."
+            },
+            {
+              "op": "narrative",
+              "text": "Édifice érigé : à moins que vous ne possédiez la Compétence Savoir (Ingénierie) ou Métier (Maçonnerie)"
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -8767,106 +8779,82 @@
     "avant": "796d9b90cf1e6748",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "light",
-                  "radiusM": 10,
-                  "tone": {
-                    "id": "magique"
-                  }
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "zone",
+              "shape": "disc",
+              "lumiere": {
+                "radiusMeters": 10,
+                "tone": {
+                  "id": "magique"
                 }
-              ]
-            }
-          },
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 4,
-              "de": "option"
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
+              },
+              "qui": {
+                "kind": "any",
+                "of": [
                   {
-                    "op": "narrative",
-                    "text": "Édifice illuminé : avec +4 DR un château."
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "demoniaque"
+                    }
                   }
                 ]
+              },
+              "barriere": {
+                "test": {
+                  "characteristic": "force-mentale",
+                  "difficulty": "intermediaire",
+                  "menace": "magie"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "sl": "incantation"
+                        },
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                }
               }
             },
-            "sinon": {
-              "kind": "si",
-              "condition": {
-                "kind": "slThreshold",
-                "op": ">=",
-                "value": 2,
-                "de": "option"
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Édifice illuminé : Si vous obtenez +2 DR vous pourrez faire de même pour une tour ou un grand manoir"
-                    }
-                  ]
-                }
-              },
-              "sinon": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Édifice illuminé : Vous éclairez comme en plein jour l'intérieur d'une maison."
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Édifice illuminé : Pour entrer dans le bâtiment, les démons et les morts-vivants doivent réussir un Test de **Force Mentale Intermédiaire (+0)**."
+            {
+              "op": "zone",
+              "shape": "disc",
+              "qui": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "characteristic": "force-mentale"
                 },
-                {
-                  "op": "narrative",
-                  "text": "Édifice illuminé : S'ils le réussissent et y entrent, ils subissent un nombre de Dégâts égal au total de vos DR lors du Test d'Incantation",
-                  "nombre": {
-                    "sl": "incantation"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Édifice illuminé : Ces Dégâts ignorent leur Bonus d'Endurance et Points d'Armure. Les créatures ne disposant pas de Force Mentale ne peuvent pas entrer."
-                }
-              ]
+                "op": "<=",
+                "value": 0
+              },
+              "barriere": {}
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -8875,43 +8863,109 @@
     "avant": "2d2f091c0c2f2f13",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Quelle source de lumière imprégner ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "resistance",
-                    "spec": "maladie"
+            "id": "bougie",
+            "label": "Une bougie ou une torche",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": 10,
+                    "passive": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "resistance",
+                          "spec": "maladie"
+                        }
+                      }
+                    ],
+                    "lumiere": {
+                      "radiusMeters": 10
+                    }
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Halo purificateur : De plus, les sorciers reçoivent un bonus pour dissiper les sorts de Magie noire et du Chaos égal au total de vos DR lors du Test d'Incantation."
                   }
-                }
-              ]
+                ]
+              }
             }
           },
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Halo purificateur : Quiconque se trouve à l'intérieur de la zone éclairée bénéficie du Talent *Résistance (Maladie)*."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Halo purificateur : De plus, les sorciers reçoivent un bonus pour dissiper les sorts de Magie noire et du Chaos égal au total de vos DR lors du Test d'Incantation."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Halo purificateur : La source de lumière (**WFJDR**, page 308-309) détermine la Portée et la Durée du sort, soit 1 kilomètre et une journée maximum."
-                }
-              ]
+            "id": "lanterne",
+            "label": "Une lanterne ou une lampe-tempête",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": 20,
+                    "passive": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "resistance",
+                          "spec": "maladie"
+                        }
+                      }
+                    ],
+                    "lumiere": {
+                      "radiusMeters": 20
+                    }
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Halo purificateur : De plus, les sorciers reçoivent un bonus pour dissiper les sorts de Magie noire et du Chaos égal au total de vos DR lors du Test d'Incantation."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "brasero",
+            "label": "Un brasero",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": 40,
+                    "passive": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "resistance",
+                          "spec": "maladie"
+                        }
+                      }
+                    ],
+                    "lumiere": {
+                      "radiusMeters": 40
+                    }
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Halo purificateur : De plus, les sorciers reçoivent un bonus pour dissiper les sorts de Magie noire et du Chaos égal au total de vos DR lors du Test d'Incantation."
+                  }
+                ]
+              }
             }
           }
         ]
@@ -8997,32 +9051,29 @@
     "avant": "24ffdf44121614fb",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "vision-nocturne"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Lever le voile : Vous obtenez la capacité de voir à travers les ténèbres, la brume, la fumée et le brouillard comme si vous étiez en pleine lumière."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Lever le voile : Vous pouvez également voir l'invisible et les illusions ainsi qu'à travers l'obscurité magique en réussissant un Test opposé de **Force Mentale** contre le lanceur du Sort."
-                }
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "infravision"
+              }
+            },
+            {
+              "op": "percer",
+              "quoi": [
+                "fumee"
               ]
+            },
+            {
+              "op": "narrative",
+              "text": "Lever le voile : Vous pouvez également voir l'invisible et les illusions ainsi qu'à travers l'obscurité magique en réussissant un Test opposé de **Force Mentale** contre le lanceur du Sort."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -9031,77 +9082,94 @@
     "avant": "2a1f62a4b4dad57f",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Que font les mains de ceux qu'elles attrapent ?",
+        "options": [
           {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "esquive"
+            "id": "frapper",
+            "label": "Leur infliger des Dégâts",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "esquive"
+                },
+                "difficulty": "intermediaire",
+                "menace": "magie"
               },
-              "difficulty": "intermediaire",
-              "menace": "magie"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "empetre"
-                        },
-                        "value": 1,
-                        "escapeStrength": {
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "mains-surgies-de-karkora"
+                      },
+                      "count": 1,
+                      "caracteristiques": {
+                        "force": {
                           "charOf": "force-mentale"
-                        },
-                        "durationRounds": {
-                          "bonusOf": "force-mentale"
                         }
                       },
-                      {
-                        "op": "narrative",
-                        "text": "Mains de Karkora : Celles qui sont attrapées sont Empoignées (**WFJDR**, page 163) par les mains, dont la Force est égale à votre Force Mentale."
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "choix",
-                  "invite": "Déclarer, au lancement, l'intention d'étouffer les cibles : les mains les entraînent sous terre (Suffocation)",
-                  "options": [
-                    {
-                      "id": "oui",
-                      "label": "Oui",
-                      "flow": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
-                            {
-                              "op": "suffocate"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "id": "non",
-                      "label": "Non"
+                      "conduite": "soi",
+                      "empoigne": true
                     }
                   ]
                 }
-              ]
+              }
+            }
+          },
+          {
+            "id": "etouffer",
+            "label": "Les entraîner sous terre",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "esquive"
+                },
+                "difficulty": "intermediaire",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "mains-surgies-de-karkora"
+                      },
+                      "count": 1,
+                      "caracteristiques": {
+                        "force": {
+                          "charOf": "force-mentale"
+                        }
+                      },
+                      "addTraits": [
+                        {
+                          "id": "etreinte-etouffante"
+                        }
+                      ],
+                      "conduite": "soi",
+                      "empoigne": true
+                    }
+                  ]
+                }
+              }
             }
           }
         ]
@@ -9113,22 +9181,27 @@
     "avant": "b669323e70306c94",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Manteau miroitant : Les attaques au corps à corps et les projectiles portés contre vous perdent leur indice de Dégâts et ne vous infligent que leur DR en Blessures. Vous annulez complètement tous les autres types de dégâts (comme ceux engendrés par du feu, une chute…). Les attaques magiques ne sont pas impactées par le *Manteau miroitant* et tant que ce Sort est actif vous ne pouvez pas vous cacher."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "restriction",
+              "gating": {
+                "competences": [
+                  {
+                    "id": "discretion"
+                  }
+                ]
+              }
+            },
+            {
+              "op": "narrative",
+              "text": "Manteau miroitant : Les attaques au corps à corps et les projectiles portés contre vous perdent leur indice de Dégâts et ne vous infligent que leur DR en Blessures. Vous annulez complètement tous les autres types de dégâts (comme ceux engendrés par du feu, une chute…). Les attaques magiques ne sont pas impactées"
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -9165,33 +9238,34 @@
     "avant": "78c19824cb8978d2",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "testMod",
+              "amount": -2,
+              "unite": "dr",
+              "skills": [
                 {
-                  "op": "skillDRBonus",
-                  "skill": {
-                    "id": "perception"
-                  },
-                  "bonus": -2
-                },
-                {
-                  "op": "narrative",
-                  "text": "Yeux de Volans : Vous subissez un malus de −2 DR pour les Tests de Perception basés sur la vue, à moins que vous n'utilisiez le Talent *Seconde vue* pour voir les vents, auquel cas vous bénéficiez d'un bonus de +20."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Yeux de Volans : Vous pouvez voir la corruption et reconnaître des mutations chez les humains et autres races civilisées, mais pas chez les animaux et les plantes. Une mutation cachée sous des vêtements peut toujours passer inaperçue. En regardant simplement une cible, vous pouvez savoir combien de Points de Corruption elle a ou si elle possède le Trait de créature *Corruption*."
+                  "id": "perception"
                 }
-              ]
+              ],
+              "sense": "vue",
+              "saufContexte": "secondeVue"
+            },
+            {
+              "op": "testMod",
+              "amount": 20,
+              "contexte": "secondeVue"
+            },
+            {
+              "op": "narrative",
+              "text": "Yeux de Volans : Vous pouvez voir la corruption et reconnaître des mutations chez les humains et autres races civilisées, mais pas chez les animaux et les plantes. Une mutation cachée sous des vêtements peut toujours passer inaperçue. En regardant simplement une cible, vous pouvez savoir combien de Points de Corruption elle a ou si elle possède le Trait de créature *Corruption*."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -9200,26 +9274,29 @@
     "avant": "b5e14ffa6dbfc479",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "ap",
-                  "amount": -2
-                },
-                {
-                  "op": "narrative",
-                  "text": "Armure de fer blanc : Vous rendez les armures métalliques fragiles et molles."
-                }
-              ]
-            }
+        "kind": "si",
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "field": "armureDeMetal"
+          },
+          "op": ">=",
+          "value": 1
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "ap",
+                "amount": -2
+              }
+            ]
           }
-        ]
+        }
       }
     }
   },
@@ -9228,30 +9305,25 @@
     "avant": "4716b09551e6bf2b",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "corruptionExposure",
-                  "easeSteps": 2
-                },
-                {
-                  "op": "narrative",
-                  "text": "Bouclier en acier doré : Les surfaces protégées ne peuvent pas être endommagées par des phénomènes naturels comme du feu, des tremblements de terre ou des ouragans, et leur Armure augmente de 4."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Bouclier en acier doré : confère +1 DR aux Tests de Dissipation contre les Sorts qui vous ciblent."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "corruptionExposure",
+              "easeSteps": 2
+            },
+            {
+              "op": "narrative",
+              "text": "Bouclier en acier doré : Les surfaces protégées ne peuvent pas être endommagées par des phénomènes naturels comme du feu, des tremblements de terre ou des ouragans"
+            },
+            {
+              "op": "narrative",
+              "text": "Bouclier en acier doré : confère +1 DR aux Tests de Dissipation contre les Sorts qui vous ciblent."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -9260,22 +9332,21 @@
     "avant": "000d95a95456f560",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Boussole d'argent de Puchta : Pendant la Durée du Sort, celle-ci fonctionne comme une Boussole d'argent météorique (page 53)."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "skillDRBonus",
+              "skill": {
+                "id": "orientation"
+              },
+              "bonus": 2,
+              "contexte": "magieLocalisee"
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -9284,22 +9355,34 @@
     "avant": "30496ef18eccc4da",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Cage dorée : Vous invoquez des barreaux dorés qui émergent du sol pour enfermer des cibles dans une cage. Les barres font deux centimètres et demi d'épaisseur et un Personnage peut les plier en réussissant un Test de **Force Difficile (−20)** ou les scier avec les outils appropriés. Comme l'espace entre deux barreaux est de 30 centimètres, les prisonniers de Taille Minuscule ou Très Petite peuvent passer à travers. Les Personnages en dehors de la cage ne peuvent pas y entrer, mais les armes et les projectiles peuvent toujours passer entre les barres."
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "zone",
+              "shape": "disc",
+              "qui": {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "size"
+                },
+                "op": ">=",
+                "value": 2
+              },
+              "barriere": {
+                "deuxSens": true,
+                "test": {
+                  "characteristic": "force",
+                  "difficulty": "difficile",
+                  "label": "Plier ou scier les barreaux"
                 }
-              ]
+              }
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -9405,20 +9488,33 @@
                               ]
                             }
                           }
+                        },
+                        {
+                          "trigger": "onWoundLoss",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "contact-dore"
+                                  }
+                                }
+                              ]
+                            }
+                          }
                         }
                       ]
                     },
                     {
-                      "op": "narrative",
-                      "text": "Contact doré : Après avoir lancé ce Sort, la prochaine créature vivante que vous touchez se transforme en statue dorée."
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "Contact doré : Sous forme de statue, la cible ne peut pas voir, entendre ou sentir quoi que ce soit"
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "Contact doré : La cible est considérée comme ayant un Bonus d'Endurance de 10, mais elle subit des Blessures normalement. Si elle en reçoit, le Sort prend immédiatement fin."
+                      "op": "charMod",
+                      "characteristic": "endurance",
+                      "mod": 100,
+                      "max": 100
                     }
                   ]
                 }
@@ -9437,6 +9533,32 @@
         "kind": "sequence",
         "etapes": [
           {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "augmentWeapon",
+                  "magie": "absente",
+                  "removeType": "atout",
+                  "empirerLesDefauts": true,
+                  "passive": [
+                    {
+                      "op": "weaponRollMod",
+                      "phase": "attaque",
+                      "drMod": -1
+                    }
+                  ]
+                },
+                {
+                  "op": "narrative",
+                  "text": "Défaut : L'arme ciblée doit être au moins partiellement faite en métal."
+                }
+              ]
+            }
+          },
+          {
             "kind": "si",
             "condition": {
               "kind": "slThreshold",
@@ -9452,59 +9574,11 @@
                 "ops": [
                   {
                     "op": "augmentWeapon",
-                    "removeType": "atout",
-                    "passive": [
-                      {
-                        "op": "weaponRollMod",
-                        "phase": "attaque",
-                        "drMod": -1
-                      }
-                    ],
+                    "magie": "requise",
                     "suppressEnchants": true
                   }
                 ]
               }
-            },
-            "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "augmentWeapon",
-                    "removeType": "atout",
-                    "passive": [
-                      {
-                        "op": "weaponRollMod",
-                        "phase": "attaque",
-                        "drMod": -1
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Défaut : L'arme ciblée doit être au moins partiellement faite en métal."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Défaut : De plus, certains Défauts d'arme empirent : les Maladresses de *Dangereuse* se font sur un 9, un 8 ou un double ; le temps de *Recharge* est doublé ; *Lente* accorde +2 DR aux défenseurs."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Défaut : Les armes magiques ne sont pas modifiées par ce Sort"
-                }
-              ]
             }
           }
         ]
@@ -9516,35 +9590,24 @@
     "avant": "cc7ea6c36bb45c25",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "skillDRBonus",
-                  "skill": {
-                    "id": "savoir"
-                  },
-                  "bonus": 2
-                },
-                {
-                  "op": "narrative",
-                  "text": "Dénouer les nœuds : Le MJ doit vous donner un indice amenant à trouver la solution",
-                  "nombre": 1,
-                  "perSL": {
-                    "every": 2,
-                    "formule": 1,
-                    "de": "option"
-                  }
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "skillDRBonus",
+              "skill": {
+                "id": "savoir"
+              },
+              "bonus": 2
+            },
+            {
+              "op": "reveler",
+              "quoi": "indice"
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -9730,12 +9793,33 @@
                               ]
                             }
                           }
+                        },
+                        {
+                          "trigger": "onWoundLoss",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "globe-dore-de-gehenna"
+                                  }
+                                }
+                              ]
+                            }
+                          }
                         }
                       ]
                     },
                     {
-                      "op": "narrative",
-                      "text": "Globe doré de Gehenna : Les cibles à l'intérieur de la Zone d'Effet sont impactées comme si elles l'étaient avec le Sort Contact doré (voir plus haut)."
+                      "op": "charMod",
+                      "characteristic": "endurance",
+                      "mod": 100,
+                      "max": 100
                     }
                   ]
                 }
@@ -9870,44 +9954,26 @@
             }
           },
           "alors": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Inscription : Vous gravez une surface en métal avec des mots ou des images en passant simplement votre main dessus."
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "si",
-                "condition": {
-                  "kind": "slThreshold",
-                  "op": ">=",
-                  "value": 2,
-                  "de": "option"
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "narrative",
-                        "text": "Inscription : l'inscription peut être cryptée en tant que rune secrète. Un autre sorcier Doré peut révéler la rune secrète en lançant ce Sort sur sa surface, sans quoi elle est invisible."
-                      }
-                    ]
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 2,
+              "de": "option"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Inscription : l'inscription peut être cryptée en tant que rune secrète. Un autre sorcier Doré peut révéler la rune secrète en lançant ce Sort sur sa surface, sans quoi elle est invisible."
                   }
-                }
+                ]
               }
-            ]
+            }
           }
         }
       }
@@ -10152,23 +10218,51 @@
     "avant": "5dafb74be75a5182",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Que faire de l'objet en métal ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Réparer du métal : Vous réparez un objet en métal abîmé de n'importe quelle taille dans son état d'origine. Les pièces manquantes sont magiquement remplacées, sous réserve que vous disposiez au moins des trois quarts de l'objet."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Réparer du métal : Le frittage peut apporter de l'aide à des Tests de Métier (Forgeron) ou bien faire fusionner des parties d'armure d'un ennemi pour en réduire son efficacité (ajoutez alors les Défauts d'objet *Peu fiable* et *Volumineux*, **WFJDR**, page 292)."
-                }
-              ]
+            "id": "reparer",
+            "label": "Le réparer",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "reparerUnObjet"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "fritter",
+            "label": "Fritter ses pièces",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "poserDesQualites",
+                    "qualites": [
+                      {
+                        "id": "peu-fiable"
+                      },
+                      {
+                        "id": "volumineux"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Réparer du métal : Le frittage peut apporter de l'aide à des Tests de Métier (Forgeron)"
+                  }
+                ]
+              }
             }
           }
         ]
@@ -10254,10 +10348,6 @@
                           "de": "option"
                         },
                         "jusquAuTerme": true
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "Reproduction de Levorg : cette formule est interdite par le Collège Doré."
                       }
                     ]
                   }
@@ -10364,18 +10454,38 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "corruptionExposure",
-                  "level": "moderee"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Apothéose verdoyante : Après avoir aperçu le royaume de la mort, les cibles qui ont été tuées au cours de la dernière minute se réveillent d'un sommeil profond"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Apothéose verdoyante : Ce Sort ne peut pas soigner des Blessures critiques ou faire repousser des membres perdus, et un corps décapité ne peut plus être sauvé."
+                  "op": "ranimer",
+                  "depuis": {
+                    "minutes": 1
+                  },
+                  "blessures": 1
                 }
               ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "field": "woundsCurrent"
+              },
+              "op": ">",
+              "value": 0
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "level": "moderee"
+                  }
+                ]
+              }
             }
           }
         ]
@@ -10393,13 +10503,66 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "caster",
+              "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Cercueil de Jade : La cible doit être morte au cours de la dernière heure. La créature se ranime avec le maximum de ses Points de Blessures. Vous pouvez lui donner des ordres simples, par ailleurs elle vous protégera instinctivement du danger. La cible conserve toutes ses Compétences, Traits et Talents non magiques, mais elle ne peut pas parler. Même si elle n'est pas réellement vivante et n'a aucune mémoire de sa vie passée, elle n'est pas non plus une créature Morte-vivante."
+                  "op": "ranimer",
+                  "depuis": {
+                    "minutes": 60
+                  },
+                  "blessures": {
+                    "surLaCible": {
+                      "blessuresMax": true
+                    }
+                  }
                 }
               ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "field": "woundsCurrent"
+              },
+              "op": ">",
+              "value": 0
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "allegeance",
+                    "conduite": "lanceur"
+                  },
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "sans-parole"
+                    }
+                  },
+                  {
+                    "op": "atExpiry",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "kill"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
             }
           }
         ]
@@ -10411,34 +10574,32 @@
     "avant": "ddca81c90c8eaffe",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "heal",
-                  "amount": 0,
-                  "perSL": {
-                    "every": 1,
-                    "amount": 1
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Chant revigorant : Celles qui étaient endormies ou inactives doivent passer 1 Round à se réveiller avant de pouvoir agir."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Chant revigorant : reçoivent un bonus de +DR à tous leurs Tests pendant la Durée du Sort"
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "heal",
+              "amount": 0,
+              "perSL": {
+                "every": 1,
+                "amount": 1
+              }
+            },
+            {
+              "op": "testMod",
+              "amount": {
+                "sl": "incantation"
+              },
+              "unite": "dr"
+            },
+            {
+              "op": "narrative",
+              "text": "Chant revigorant : Celles qui étaient endormies ou inactives doivent passer 1 Round à se réveiller avant de pouvoir agir."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -10447,32 +10608,29 @@
     "avant": "73e56d109a0eb9ca",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "contorsionniste"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Chute de feuilles : Les attaques de projectiles effectuées contre vous subissent un malus de −2 DR"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Chute de feuilles : Vous réduisez également de 3 les Dégâts de Chute et des armes contondantes ou écrasantes (comme les gourdins ou les marteaux)."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "grantTalent",
+              "talent": {
+                "id": "contorsionniste"
+              }
+            },
+            {
+              "op": "incomingAttackMod",
+              "mode": "distance",
+              "amount": -2,
+              "unite": "dr"
+            },
+            {
+              "op": "narrative",
+              "text": "Chute de feuilles : Vous réduisez également de 3 les Dégâts de Chute et des armes contondantes ou écrasantes (comme les gourdins ou les marteaux)."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -10540,24 +10698,12 @@
                         ]
                       }
                     }
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Cri de guerre du Druide : La Forêt de Sang reste en place jusqu'à ce qu'elle soit coupée ou brûlée."
+                  },
+                  "franchitAuDelaDe": "moitieDuMouvement"
                 },
                 {
                   "op": "narrative",
-                  "text": "Cri de guerre du Druide : Quiconque la traverse de plus de la moitié de son Mouvement doit effectuer un Test d'**Agilité Intermédiaire (+0)** ou recevoir 1 État *Hémorragique*."
+                  "text": "Cri de guerre du Druide : La Forêt de Sang reste en place jusqu'à ce qu'elle soit coupée ou brûlée."
                 }
               ]
             }
@@ -10595,45 +10741,50 @@
     "avant": "d9e3962f082d505e",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "ap",
-                  "amount": 3
-                },
-                {
-                  "op": "narrative",
-                  "text": "Escalier en colimaçon : Vous êtes immédiatement emporté dans les airs par un escalier brumeux en colimaçon, dont la hauteur est égale à votre Force Mentale en mètres",
-                  "nombre": {
-                    "charOf": "force-mentale"
-                  },
-                  "perSL": {
-                    "every": 2,
-                    "formule": {
-                      "charOf": "force-mentale"
-                    },
-                    "de": "option"
-                  },
-                  "max": 200
-                },
-                {
-                  "op": "narrative",
-                  "text": "Escalier en colimaçon : sa hauteur s'ajoute à la distance que des attaques de projectiles doivent parcourir pour vous toucher"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Escalier en colimaçon : Les autres sorciers de Jade qui connaissent ce Sort peuvent gravir l'escalier en réussissant un Test de **Savoir (Magie) Intermédiaire (+0)**, mais pour toute autre personne la structure n'est pas tangible."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "ap",
+              "amount": 3
+            },
+            {
+              "op": "altitude",
+              "m": {
+                "sum": [
+                  200,
+                  {
+                    "times": {
+                      "of": {
+                        "minimum": 0,
+                        "of": {
+                          "sum": [
+                            200,
+                            {
+                              "times": {
+                                "of": {
+                                  "charOf": "force-mentale"
+                                },
+                                "factor": -1
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "factor": -1
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "op": "narrative",
+              "text": "Escalier en colimaçon : Les autres sorciers de Jade qui connaissent ce Sort peuvent gravir l'escalier en réussissant un Test de **Savoir (Magie) Intermédiaire (+0)**"
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -10762,6 +10913,11 @@
               "type": "ops",
               "on": "caster",
               "ops": [
+                {
+                  "op": "vivresAssures",
+                  "eauSeule": true,
+                  "durationDays": 1
+                },
                 {
                   "op": "narrative",
                   "text": "Geyser : Après que le geyser a jailli, une mare d'eau de source fraîche se forme à sa place."
