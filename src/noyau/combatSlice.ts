@@ -407,7 +407,7 @@ import {
   porteurParId,
   autresDuLien,
 } from './monde/combatants';
-import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
+import { effectifDeLaCompagnie, membreParId, possessionLaOuEstLeGroupe, type CampsDeLaRencontre } from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { etapesQuiAttendent, refusDeDepenserLaDetermination } from './determinationDuJet';
 import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier } from './monde/carrier';
@@ -434,6 +434,8 @@ import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sor
 import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
 import { tileKey, Pt } from './monde/path';
 import { chebyshev, distanceEntre } from '../engine/grid';
+import { maxBy } from '../engine/pick';
+import { tireLaCoque } from '../engine/shipCritical';
 import { coteDeLEmpreinte, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
 import { combatOrder, departageEn5e, rollInitiative, type Departage } from './combatSetup';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './combat/initiativeDeCombat';
@@ -794,6 +796,7 @@ function applyNavalSurprisePosition(get: Get, set: Set, surprisedSide: 'groupe' 
     battle.log = prolonger(get(), battle.log, [evDuGeste('detail', { id: amb.id, nom: nomDe(amb) }, { verbe: 'surgir', cible: { id: victim.id, nom: nomDe(victim) } })]);
   }
   set({ facing, battle: { ...battle } });
+  for (const amb of ambushers) autoFormCrews(battle.combatants, scene, (h) => facing[h.id], get().catalogue, amb); // TOS 24 l.9
 }
 
 
@@ -1792,7 +1795,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       if (!active || isOutOfAction(active, get().catalogue)) return;
-      const servable = servablePostes(get().scene, active, battle.combatants);
+      const servable = servablePostes(get().scene, active, battle.combatants, get().catalogue);
       // Pièce DÉSIGNÉE (clic sur la pièce) → ce poste ; sinon (bouton hotbar) → le 1er servable.
       const chosen = posteUid === undefined ? servable[0] : servable.find((sp) => sp.poste.item.uid === posteUid);
       if (!chosen) return;
@@ -2379,7 +2382,15 @@ export function createCombatSlice(get: Get, set: Set) {
       });
       // Formation runtime des servants d'un poste TERRESTRE crewé (#210 résidu) : un servant sans position
       // PROPRE authorée (pos == celle de la coque) est réparti en anneau autour de l'empreinte.
-      autoFormCrews([...heroes, ...adverses, ...enemies], scene, (hull) => byEntity.get(hull.id)?.facing);
+      // Un navire tiré, sans cap d'auteur, prend celui de `orienterLesCombattants` : vers l'adversaire le plus proche.
+      const capALaPose = (corps: readonly Combatant[]) => (hull: Combatant): Dir8 | undefined => {
+        const cap = byEntity.get(hull.id)?.facing, { pos } = hull;
+        if (cap || !pos || !corps.some((c) => hull.crewIds?.includes(c.id) && tireLaCoque(c, cat)) || !estNavire(hull, cat)) return cap;
+        const adversaire = maxBy(corps.filter((c) => c.pos && (campOf(c) === 'groupe') !== (campOf(hull) === 'groupe')), (c) => -distanceEntre(echelleDe(scene), c.pos!, pos))?.item;
+        return adversaire && facingToward(pos, adversaire.pos!, echelleDe(scene));
+      };
+      const poses = [...heroes, ...adverses, ...enemies];
+      autoFormCrews(poses, scene, capALaPose(poses), cat);
       const zones = sceneZonesToBattle(scene.effectZones, scene.dimensions);
       separerLesCorps(scene, zones, [...heroes, ...adverses, ...machines], enemies, cat);
       const sortieDePoursuite = opts?.poursuite && entrerParLaPoursuite(heroes, enemies, opts.poursuite, sortieALEntree, cat);
@@ -2427,9 +2438,22 @@ export function createCombatSlice(get: Get, set: Set) {
           compagnons.push(compagnon);
         }
       }
+      // Les bêtes du groupe à l'attelage de son navire, à l'eau devant sa proue ; sans place, comme sur la scène du pont,
+      // elles n'entrent pas en rencontre. TOS 24 l.9-19
+      const coqueTiree = enemies.find((c) => c.pos && estLeNavireDeCampagne(c, vessel0));
+      const betesDuNavire = coqueTiree ? get().possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, cat) && possessionLaOuEstLeGroupe(get(), p) ? [projeterLaBete(p, { ...coqueTiree.pos! }, cat)] : [])) : [];
+      const attelage: Combatant[] = [];
+      if (coqueTiree && betesDuNavire.length) {
+        const equipage = coqueTiree.crewIds ?? [];
+        coqueTiree.crewIds = [...equipage, ...betesDuNavire.map((c) => c.id)];
+        const corps = [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...mountCombatants, ...compagnons, ...betesDuNavire];
+        const placees = new Set(autoFormCrews(corps, scene, capALaPose(corps), cat, coqueTiree).map(({ mobile }) => mobile.id));
+        attelage.push(...betesDuNavire.filter((c) => placees.has(c.id)).map((c) => entreeEnRencontre(c, sortieALEntree, cat)));
+        coqueTiree.crewIds = [...equipage, ...attelage.map((c) => c.id)];
+      }
       // MSRC 14 l.159-161 : les cordes des lignes de grappin, objets à Blessures, et les amarrages qu'elles tiennent.
-      const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...mountCombatants, ...compagnons], cat);
-      const all = [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...mountCombatants, ...compagnons, ...cordes];
+      const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...mountCombatants, ...compagnons, ...attelage], cat);
+      const all = [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...mountCombatants, ...compagnons, ...attelage, ...cordes];
       // COUCHE MER (navire-unité, MDG 14) : le groupe EMBARQUE — les PJ tiennent les rôles de leur navire
       // (l.39 « la performance des Personnages représente celle de tout l'équipage »). On les rattache à la coque
       // ALLIÉE (celle de campagne si connue, sinon la 1re coque alliée) → PASSAGERS (hors ordre ET hors rendu),
@@ -2514,10 +2538,10 @@ export function createCombatSlice(get: Get, set: Set) {
       // La rencontre est celle du GROUPE : chaque membre, entrant ou non, y repart de ses compteurs de rencontre
       // (`compteursDeRencontreRemis`). #5347 ; MyEdO/game#5204
       set({ ...resetFields('combatStart'), battle, mode: 'battle', scene: deboutScene, party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
+      get().orienterLesCombattants();
       const ouverture = doSurprise ? { surprise: enc.surprise! } : {};
       if (!phaseDInitiative) poursuivreLOuverture(get, set, ouverture);
       else if (!ouvrirLaPhaseDInitiative(get, set, ouverture)) reprendreLOuverture(get, set, ouverture);
-      get().orienterLesCombattants();
       bus.emit(EVT.SCENE_DIRTY);
     },
 

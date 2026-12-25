@@ -485,10 +485,12 @@ jamais une action de combat ; le Moral qu'elle réduit est celui du voyage. ⬜ 
 
 ## Navires menés par une bête (Temple of Spite)
 
-**Sources RAW :** `TOS 24 l.9-11` (Trait *Captive Beast*) · `TOS 24 l.13-23` (les trois navires) · `TOS 24 l.41-47` (profils) · `TOS 15 l.305-424` (leurs bêtes) · `TOS 19 l.34, l.46, l.50` (reaper bolt thrower).
+**Sources RAW :** `TOS 24 l.7` (la bête au combat) · `TOS 24 l.9-11` (Trait *Captive Beast*) · `TOS 24 l.13-23` (les trois navires) · `TOS 24 l.41-47` (profils) · `TOS 15 l.305-424` (leurs bêtes) · `TOS 19 l.34, l.46, l.50` (reaper bolt thrower).
 
 - Une créature marine vivante porte ou tire le navire : ses Tests de Navigation se font à l’**Animal Training** au lieu de Sail ou Row (l.11).
 - La créature morte, le navire est **encalminé** (l.11) ; la Death Fortress, elle, **sombre** avec sa bête (l.19).
+- Au combat, la créature propulse le navire et **se bat pour son équipage**, réduit (l.7) ; le Doomreaver n’a pas d’arme montée et compte
+  sur la férocité de son helldrake contre les navires adverses (l.15).
 - Le Mouvement *Swim* porte entre parenthèses l’équipage minimum, comme *Sail* et *Oar* (l.41-47).
 
 | Navire | Équipage | Swim M (min.) | Man | Taille | E | B | Contenance | Traits | Bête |
@@ -500,6 +502,11 @@ jamais une action de combat ; le Moral qu'elle réduit est celui du voyage. ⬜ 
 - La Death Fortress porte trois *reaper bolt throwers*, à bâbord, à tribord et en poupe (l.19).
 - *Reaper bolt thrower* : Groupe Crossbow, Portée 120, Dégâts +12, ou +9 en Salve, Accurate, Salvo 6, Crewed 2, Reload 12, 120 CO (`TOS 19 l.46, l.50`).
 - Le vent : la colonne des navires « propulsés par d’autres moyens » (`MDG 13 l.274`).
+
+**État du code.** ✅ En bataille, la bête est un combattant : sa place à l’eau devant la proue (`autoFormCrews`), qu’elle reprend quand la
+coque bouge, son tour (`isPassengerInBattle`), visée pour elle-même ; ni marin, ni couverte, ni touchée, ni prise, ni noyée avec la coque
+(`tireLaCoque`). ✅ Morte, `tenirLesBetesDuNavire` arrête le navire et joue la `perte` de son profil. ✅ La Salve de la faucheuse vient de sa
+munition. ⬜ Les trois balistes de la Death Fortress.
 
 > **Verbatim** (`TOS 24 l.11`) : « Should the creature die, the ship is becalmed. »
 

@@ -19,7 +19,10 @@ import { mentionsParNature } from '../data/schemas/catalogue/objets';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { porteurParId } from './monde/combatants';
+import { porteurParId, possessionEnJeu } from './monde/combatants';
+import { shipOfCrew } from './monde/shipPostes';
+import { nomDuNavire } from './carriers';
+import { tireLaCoque } from '../engine/shipCritical';
 import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import type { OpPassive } from '../engine/ops';
@@ -47,7 +50,7 @@ import {
 } from '../engine/types';
 import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
-import { isVehicle } from '../engine/coque';
+import { estNavire, isVehicle } from '../engine/coque';
 import { isEngin } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, testValue } from '../engine/skills';
@@ -158,6 +161,8 @@ export interface FicheDuPorteur {
   carriere: Renvoyable | null;
   /** La rangée de sa Conscience professionnelle (`conscienceDuPorteur`), que seul le siège MJ lit. AA 09 l.450-471 */
   conscience?: Renvoyable;
+  /** Le navire qu'il tire (`tireLaCoque`). TOS 24 l.9 */
+  tire?: string;
   blessures: [courant: number, max: number];
   /** Ses réserves de Points, par le champ qu'elles écrivent, et le modèle qui les lit ; absente, une réserve qu'il n'a
    *  pas (une créature). LDB 17 ; CRB 116 l.35 */
@@ -253,6 +258,16 @@ function conscienceDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant
   return renvoyable('effectTableRows', c.conscience, refLabel('effectTableRows', { id: c.conscience }, undefined, cat), cat);
 }
 
+/** Le nom du navire que tire `c` (`tireLaCoque`) : celui à l'attelage duquel il est en bataille, sinon, pour une bête du groupe,
+ *  le navire de campagne. TOS 24 l.9 */
+function navireTire(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): string | undefined {
+  const cat = catalogueDu(s);
+  if (!tireLaCoque(c, cat)) return undefined;
+  const coque = s.battle && shipOfCrew(s.battle.combatants, c.id);
+  if (coque) return estNavire(coque, cat) ? nomDe(coque) : undefined;
+  return s.vessel && possessionEnJeu(s, c.id) ? nomDuNavire(s.vessel, cat) : undefined;
+}
+
 /** La fiche du porteur `id`, `null` sans porteur ou pour une coque (`ficheDuCombattant`). PUR. */
 export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): FicheDuPorteur | null {
   const c = porteurDeLaFiche(s, id);
@@ -261,9 +276,11 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   if (!c || !fiche) return null;
   const gestes = gestesDeLaDestinee(s, id);
   const conscience = conscienceDuPorteur(s, c);
+  const tire = navireTire(s, c);
   return {
     ...fiche,
     ...(conscience ? { conscience } : {}),
+    ...(tire === undefined ? {} : { tire }),
     ...(c.destinee || gestes ? {
       destinee: {
         prediction: c.destinee ? predictionDeLaFiche(c.destinee, cat) : null,

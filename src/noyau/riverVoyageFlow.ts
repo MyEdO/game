@@ -29,7 +29,6 @@ import type { IconId } from '../data/schemas/icons';
 import type { PlayerText } from '../i18n/playerText';
 import { minutesUntilNext, duskMinute, MINUTES_PER_DAY } from '../engine/clock';
 import { effectTargets, etapesDExpositionHydrique } from './combatEffects';
-import { BETES_PERDUES } from './navireOps';
 import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
 import { designeLeLieu, estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
 import { arriverAuLieu } from './lieuFlow';
@@ -413,12 +412,12 @@ function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogue): Pro
   return garanti(propulsionAvarieeDuNavire(hull?.creatureId, hull?.upgrades, hull?.voie, hull, undefined, cat), hull?.creatureId, 'propulsion de l’embarcation');
 }
 
-/** Les États de `coque` qui bloquent à eux seuls sa propulsion en vigueur, sans échéance ni Test propre, hors la perte de ses bêtes,
- *  qu'aucune réparation ne rend (`tenirLesBetesDuNavire`). MSRC 07 l.38,
- *  l.78-82 ; MSRC 12 l.260-264 */
+/** Les États de `coque` qui bloquent à eux seuls sa propulsion en vigueur, sans échéance ni Test propre, hors ceux du
+ *  harnachement de ses bêtes (`propulsions.json › station`), qu'aucune réparation ne rend. MSRC 07 l.38, l.78-82 ; MSRC 12 l.260-264 */
 function etatsQuiBloquent(coque: Combatant, cat: Catalogue): string[] {
   const { propulsion } = riverPropulsion(coque, cat);
-  return coque.conditions.filter((etat) => etat.id !== BETES_PERDUES && etat.roundsLeft === undefined && etat.untilTime === undefined && !entreeDe('etats', etat.id, cat)?.recover && avarieDeLaPropulsion(propulsion, { conditions: [etat] }, cat).bloque).map(({ id }) => id);
+  const tientAuxBetes = ({ id }: { id: string }): boolean => propulsion.station !== undefined && propulsion.localisations.some((l) => l === entreeDe('etats', id, cat)?.localisation?.id);
+  return coque.conditions.filter((etat) => !tientAuxBetes(etat) && etat.roundsLeft === undefined && etat.untilTime === undefined && !entreeDe('etats', etat.id, cat)?.recover && avarieDeLaPropulsion(propulsion, { conditions: [etat] }, cat).bloque).map(({ id }) => id);
 }
 
 /** MSRC 07 l.11-41/119-125 */

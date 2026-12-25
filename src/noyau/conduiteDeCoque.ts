@@ -30,7 +30,7 @@ import { auContact, footprintN } from './monde/footprint';
 import type { Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
-import { vehiculeDeBord } from './monde/shipPostes';
+import { shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { corpsQuiPorte } from './mount';
 import { capEnCombat } from './planDeNavire';
 import { pushChoice, surfaceOf } from './rollSeam';
@@ -44,7 +44,7 @@ function attelageEnLigne({ combatants }: Pick<BattleState, 'combatants'>, coque:
   for (const p of entreeDe('vehicles', coque.creatureId, cat)?.propulsions ?? []) {
     const station = entreeDe('propulsions', p.propulsion.id, cat)?.station?.id;
     if (!('betes' in p) || !station) continue;
-    const betes = combatants.filter((c) => c.station === station && vehiculeDeBord(combatants, c, cat)?.id === coque.id);
+    const betes = combatants.filter((c) => stationTenue(combatants, c, cat)?.id === station && shipOfCrew(combatants, c.id)?.id === coque.id);
     if (betes.length >= p.betes.min && betes.every((c) => !isOutOfAction(c, cat))) return betes;
   }
   return [];

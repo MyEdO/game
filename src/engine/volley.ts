@@ -13,7 +13,7 @@ import { attackDRAdjust, crewedTeamIndice } from './qualities/dispatch';
 import { mannedPosteWeapon, loadedAmmo, porteeDeTir, weaponWithAmmo } from './items';
 import { crewedFireWeapon } from './crewedWeapon';
 import { armeSousLaConsequence, sansEquipe } from './weaponDamage';
-import { exposedCrew } from './shipCritical';
+import { exposedCrew, occupantsExposes } from './shipCritical';
 import type { Combatant, ShipPoste, Weapon, ItemInstance } from './types';
 
 export interface VolleyShot {
@@ -32,10 +32,10 @@ export interface VolleyShot {
 }
 
 /** Qui sert `poste` : ses servants exposés, à défaut l'équipage abstrait à l'échelle de la mer, et celui qui tire. */
-function serviceDeLaPiece(poste: ShipPoste, crew: Combatant[], merScale: boolean | undefined): { tireur: Combatant; servants: Combatant[]; abstract: boolean } | undefined {
+function serviceDeLaPiece(poste: ShipPoste, crew: Combatant[], merScale: boolean | undefined, cat: Catalogue): { tireur: Combatant; servants: Combatant[]; abstract: boolean } | undefined {
   const servants = exposedCrew((poste.crewIds ?? []).map((id) => crew.find((c) => c.id === id)).filter((c): c is Combatant => !!c));
   const abstract = !!merScale && !servants.length; // MDG 14 l.39
-  const tireur = servants[0] ?? (abstract ? exposedCrew(crew)[0] : undefined);
+  const tireur = servants[0] ?? (abstract ? occupantsExposes(crew, cat)[0] : undefined);
   return tireur && { tireur, servants, abstract };
 }
 
@@ -43,7 +43,7 @@ function serviceDeLaPiece(poste: ShipPoste, crew: Combatant[], merScale: boolean
  *  sert (`serviceDeLaPiece`), à défaut du navire. `null` pour une pièce sans portée. LDB 62 l.198-206 ; MDG 12 l.410-424 */
 export function porteeDeLaPiece(ship: Combatant, poste: ShipPoste, crew: Combatant[], opts: { merScale?: boolean }, cat: Catalogue): number | null {
   const weapon = mannedPosteWeapon(ship, poste, cat);
-  const tireur: Combatant = { ...(serviceDeLaPiece(poste, crew, opts.merScale)?.tireur ?? ship), mannedPoste: poste };
+  const tireur: Combatant = { ...(serviceDeLaPiece(poste, crew, opts.merScale, cat)?.tireur ?? ship), mannedPoste: poste };
   return weapon ? porteeDeTir((id) => entreeDe('trappings', id, cat), tireur, weapon, cat) : null;
 }
 
@@ -62,7 +62,7 @@ export function resolveVolley(
 ): VolleyShot[] {
   const shots: VolleyShot[] = [];
   for (const poste of postes) {
-    const service = serviceDeLaPiece(poste, crew, opts.merScale);
+    const service = serviceDeLaPiece(poste, crew, opts.merScale, cat);
     if (!service) continue;
     const { tireur, servants, abstract } = service;
     let weapon = mannedPosteWeapon(firingShip, poste, cat);

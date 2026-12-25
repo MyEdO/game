@@ -463,6 +463,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...(espece === null ? [] : [ouvrir(terme(puce('espece', espece.libelle, null), espece, cat), () => voletDuTerme('espece', espece, ICONE_DE_REGLE, cat))]),
       ...(carriere === null ? [] : [ouvrir(terme(puce('carriere', carriere.libelle, null), carriere, cat), () => voletDeLaCarriere(carriere, achats, cat))]),
       ...(f.conscience ? [ouvrir(terme(puce('conscience', t('ecran.fiche.conscience'), f.conscience.libelle), f.conscience, cat), () => voletDuTerme('conscience', f.conscience!, ICONE_DE_REGLE, cat))] : []),
+      ...(f.tire === undefined ? [] : [puce('tire', t('ecran.fiche.tire'), f.tire)]),
       jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
       ...reservesDuPorteur(f.reserves, 'fiche'),
       ...(etat.party.some((h) => h.id === f.id) ? [puceDeBourse(f.bourse)] : []),

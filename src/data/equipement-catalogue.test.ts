@@ -563,6 +563,17 @@ describe('Munitions & rechargement', () => {
 
 // #222 — hydratation d'un poste d'artillerie : la base est RÉSOLUE du catalogue au spawn, l'état d'instance
 // préservé ; une réf inconnue échoue franchement (fail-fast).
+it.each([['carreau-de-faucheuse', 12, undefined], ['volee-de-faucheuse', 9, 6]] as const)('Baliste faucheuse, %s : Dégâts +%i, Salve %s, son magasin (TOS 19 l.46, l.50)', (munition, degats, salve) => {
+  const cat = catalogueDuProcessus();
+  const poste = hydratePoste({ engin: { id: 'faucheuse' }, ammo: { 'carreau-de-faucheuse': 6, 'volee-de-faucheuse': 6 }, selectedAmmo: { id: munition } }, 'poste-de-test', cat);
+  const chef = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Chef', seed: 1 });
+  chef.mannedPoste = poste;
+  const piece = mannedPosteWeapon(chef, poste, cat)!;
+  const tir = weaponWithAmmo(piece, selectedAmmo(findTrappingById, chef, piece, cat)!, cat);
+  loadWeapon(findTrappingById, chef, piece, poste, cat);
+  expect([damageString(tir.damage), tir.qualities.find((q) => q.id === 'salve')?.value, poste.chambered]).toEqual([`+${degats}`, salve, salve]);
+});
+
 describe('hydratePoste (#222) — réf catalogue → arme hydratée, fail-fast', () => {
   const chef = { characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, weapons: [] } as unknown as Combatant;
 

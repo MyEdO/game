@@ -41299,7 +41299,12 @@
       "plusBF": false,
       "flat": -3
     },
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "salve",
+        "value": 6
+      }
+    ],
     "source": {
       "book": "temple-of-spite",
       "page": 57,

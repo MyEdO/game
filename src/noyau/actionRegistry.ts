@@ -58,6 +58,7 @@ import { adversairesEngages } from './combat/surnombre';
 import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire } from '../engine/coque';
+import { tireLaCoque } from '../engine/shipCritical';
 import {
   compatibleAmmo,
   activeLoadout,
@@ -211,7 +212,7 @@ function secoursALaCoque({ active, battle, catalogue }: Pick<ActionSelectorCtx, 
   if (!coque) return [];
   const marins = coque === active ? battle.combatants.filter((c) => coque.crewIds?.includes(c.id) && !battle.order.includes(c.id)) : [active];
   const etats = coque.conditions.filter(({ id }) => entreeDe('etats', id, cat)?.recover);
-  return marins.filter((m) => !refusHorsDEtatDAgir(m, cat)).flatMap((marin) => etats.map(({ id }) => ({ marin, coque, etat: id })));
+  return marins.filter((m) => !(estNavire(coque, cat) && tireLaCoque(m, cat)) && !refusHorsDEtatDAgir(m, cat)).flatMap((marin) => etats.map(({ id }) => ({ marin, coque, etat: id })));
 }
 
 /** Le porteur est-il libre de tout État qui VERROUILLE son Action et son Mouvement (`restrictsAction`,
@@ -639,7 +640,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'montures-adjacentes': ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active),
   /** Les stations que l'actif peut demander, à bord ou au contact d'un véhicule de son camp (`stationsAPrendre`). */
   'stations-a-prendre': (ctx) => stationsAPrendre(ctx.battle, ctx.scene, ctx.active, catalogueDuSelecteur(ctx)),
-  'pieces-servables': ({ active, battle, scene }) => servablePostes(scene, active, battle.combatants),
+  'pieces-servables': (ctx) => servablePostes(ctx.scene, ctx.active, ctx.battle.combatants, catalogueDuSelecteur(ctx)),
   /** La pièce POUSSABLE que l'actif sert — l'entité qui porte le geste de Pousser (spec zone 4 : le
    *  geste vit sur ce qui l'offre). Le verdict d'AFFORDANCE est celui de la source unique déjà écrite
    *  (`pushSlot.show` : chef d'un engin à roues résolu, arme + affût présents, ADE II 8 l.258) — une
@@ -1035,7 +1036,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   calmerLaMonture: { args: [{ entree: etatDeclare }] },
   dirigerLaMonture: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   prendreLaStation: { args: [{ cle: 'shipId' }, { cle: 'stationId' }], requis: ['shipId', 'stationId'] },
-  servirLePoste: { args: [{ cle: 'posteUid', defaut: ({ active, battle, scene }) => servablePostes(scene, active, battle.combatants)[0]?.poste.item.uid, omissible: true }] },
+  servirLePoste: { args: [{ cle: 'posteUid', defaut: (ctx) => servablePostes(ctx.scene, ctx.active, ctx.battle.combatants, catalogueDuSelecteur(ctx))[0]?.poste.item.uid, omissible: true }] },
   quitterLePoste: {},
   pousserLEngin: {},
   aiderLEquipe: {},

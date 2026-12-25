@@ -9,7 +9,7 @@ import { commerceDOpportunite } from '../engine/seaVoyage';
 import { scoreDuMoral } from '../engine/crewMorale';
 import { vesselNavalTraits } from '../engine/navalTraits';
 import { rationsDeCale } from '../engine/provisions';
-import { stationOuverte } from '../engine/shipCritical';
+import { stationOuverte, tireLaCoque } from '../engine/shipCritical';
 import { encLibreNominale, nomDuNavire } from './carriers';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { Jeu } from './etat';
@@ -17,7 +17,10 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { reposAsPoste } from './poste';
 import { seaActivitiesCatalog } from './seaActivities';
 import { avarieImmobilisante, blessuresDeCoqueARestaurer, coqueDuNavireDeCampagne } from './seaVoyageFlow';
-import { equipageApte } from './monde/combatants';
+import { equipageApte, laBeteEnJeu } from './monde/combatants';
+import { isOutOfAction } from '../engine/conditions';
+import { possessionLaOuEstLeGroupe } from './compagnies';
+import { possessionLabel } from '../engine/possession';
 import { navigationDuNavire, shipboardSouls, shipDefaultRoles } from './shipCrew';
 
 /** Les Tests d'équipage que la journée de mer jouera, chacun sous son enjeu. MDG 14 l.63, l.88, l.98-104, l.116-124 */
@@ -46,7 +49,9 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   const v = s.vessel;
   if (!v) return null;
   const traits = vesselNavalTraits(v, cat);
-  const stations = collectionDuCatalogue('stations', cat).filter((x) => !x.posee && stationOuverte(v.vehicleId, traits, x.id, cat));
+  const ouvertes = collectionDuCatalogue('stations', cat).filter((x) => stationOuverte(v.vehicleId, traits, x.id, cat));
+  const stations = ouvertes.filter((x) => !x.posee);
+  const attelages = ouvertes.filter((x) => tireLaCoque({ station: x.id }, cat));
   const essentiels = (id: string) => collectionDuCatalogue('crewTestTypes', cat).filter((x) => x.essential.id === id).map((x) => dataLabel(x.label, x.id));
   const roles = collectionDuCatalogue('crewRoles', cat).map((r) => ({
     id: r.id, label: r.label, desc: r.desc, icone: r.icon, essentiel: essentiels(r.id),
@@ -68,7 +73,14 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
     catalogue: cat, nom: nomDuNavire(v, cat), marins, troupe,
     coque, immobile, journee, encLibre: encLibreNominale(s, cat), moral: scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),
-    roles, stations, repos: reposAsPoste(),
+    roles, stations, attelages, repos: reposAsPoste(),
+    // TOS 24 l.9-11 ; MSRC 07 l.38
+    betes: attelages.length ? s.possessions.flatMap((p) => {
+      const morte = !!p.destroyed;
+      if (p.nature !== 'bete' || (morte && !p.corps?.dead) || !possessionLaOuEstLeGroupe(s, { ...p, destroyed: undefined })) return [];
+      const c = laBeteEnJeu(s, p);
+      return [{ id: p.uid, nom: dataLabel(possessionLabel(p, cat)), station: c.station, tire: attelages.some((x) => x.id === c.station), morte, enEtat: !isOutOfAction(c, cat), blessures: c.wounds }];
+    }) : [],
     heros: s.party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => {
       const regler = (axe: 'activite' | 'investir' | 'cacher') => reglageDuChoixDeFenetre(s, 'activitesEnMer', axe, h.id, cat);
       const choix = semaine ? regler('activite') : null;

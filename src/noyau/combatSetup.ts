@@ -49,6 +49,6 @@ export const departageEn5e: Departage = (all, cat) => [...all].sort((a, b) => co
  * restent dans `battle.combatants`. LDB 62 l.331 ; MDG 14 ; LDB 14 l.182 ; CRB 115 l.274 ; SWC 05 l.157
  */
 export function combatOrder(all: Combatant[], merScale: boolean, rng: RNG, cat: Catalogue, departage: Departage = departageEn4e(rng)): string[] {
-  const ordered = departage(all, cat).filter((c) => !isPassengerInBattle(c, all, merScale) && !sansTourPropre(all, c, cat));
+  const ordered = departage(all, cat).filter((c) => !isPassengerInBattle(c, all, merScale, cat) && !sansTourPropre(all, c, cat));
   return [...ordered.filter((c) => !strikesLast(c, cat)), ...ordered.filter((c) => strikesLast(c, cat))].map((c) => c.id);
 }

@@ -52,14 +52,20 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
     puce('marins', t('ecran.bord.marins'), String(b.marins), b.troupe ? t('ecran.bord.troupe', { n: b.troupe }) : null),
     { ...puce('coque', t('ecran.escale.coque'), `${b.coque.current} / ${b.coque.max}`), part: b.coque.current / Math.max(1, b.coque.max) },
     { ...puce('moral', t('ecran.bord.moral'), String(b.moral)), part: b.moral / MORAL_ENTIER },
+    ...b.betes.filter((x) => x.tire).map((x) => puce('bete/' + x.id, x.nom, x.enEtat ? `${x.blessures.current} / ${x.blessures.max}` : t('ecran.issue.horsDeCombat'), t('ecran.bord.tireLeNavire'), x.enEtat ? 'neutre' : 'alerte')),
     ...(b.eau == null ? [] : [puce('eau', t('ecran.bord.eau'), t('ecran.bord.litres', { n: b.eau.toLocaleString('fr') }))]),
     ...(b.vivres == null ? [] : [puce('vivres', t('ecran.bord.vivres'), t('ecran.bord.rations', { n: b.vivres.toLocaleString('fr') }))]),
   ]), ...(b.journee.length ? { jouera: b.journee.map((j) => ({ ...puce('jouera/' + j.id, j.nom, `${j.tenants.join(', ') || j.role} · ${j.competence}`), icone: j.icone })) } : {}) };
+  const posteDe = (h: { id: string; station?: string; role?: string }) => (id: string | null, label: string, station = false) => bouton(
+    (station ? 'station/' : 'poste/') + (id ?? 'libre'), label,
+    { type: station ? NOM_DE_VERBE.affecterALaStation : NOM_DE_VERBE.affecterAuRoleABord, args: [h.id, id] },
+    (station ? h.station : h.role) === (id ?? undefined));
+  const betes = semaine ? [] : b.betes.filter((x) => !x.morte).map((x) => entite('bete/' + x.id, x.nom, [
+    ...b.attelages.map((s) => ({ ...posteDe(x)(s.id, s.label, true), detail: s.desc ?? null })),
+    posteDe(x)(null, t('ecran.bord.sansStation'), true),
+  ]));
   const membres = b.heros.map((h) => {
-    const poste = (id: string | null, label: string, station = false) => bouton(
-      (station ? 'station/' : 'poste/') + (id ?? 'libre'), label,
-      { type: station ? NOM_DE_VERBE.affecterALaStation : NOM_DE_VERBE.affecterAuRoleABord, args: [h.id, id] },
-      (station ? h.station : h.role) === (id ?? undefined));
+    const poste = posteDe(h);
     const elements: Element[] = semaine ? [
       ...h.activites.map((a) => ({
         ...bouton('activite/' + (a.valeur ?? 'repos'), a.libelle,
@@ -81,5 +87,5 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
     ];
     return entite('heros/' + h.id, h.nom, elements);
   });
-  return [navire, ...membres];
+  return [navire, ...membres, ...betes];
 }

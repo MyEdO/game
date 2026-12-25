@@ -31,7 +31,7 @@ import type { Scene } from './monde/scene';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { loseWounds, isOutOfAction } from '../engine/conditions';
 import type { EntreeDuJournal } from '../engine/journal';
-import { exposedCrew } from '../engine/shipCritical';
+import { occupantsExposes } from '../engine/shipCritical';
 import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { faitsDeLArmeAdverse } from './triggeredEffects';
@@ -86,7 +86,7 @@ export function blastRadiusTiles(qualite: ResolvedQuality, echelle: Echelle): nu
  */
 export function areaTargets(scene: Scene | null, combatants: Combatant[], echelle: Echelle, crewOf: (ship: Combatant) => Combatant[] = () => []): (qualite: ResolvedQuality) => AreaTargets {
   return (qualite) => (hit, cat) => {
-    if (hit.primaryTarget && estNavire(hit.primaryTarget)) return exposedCrew(crewOf(hit.primaryTarget)); // MDG 13 l.584
+    if (hit.primaryTarget && estNavire(hit.primaryTarget)) return occupantsExposes(crewOf(hit.primaryTarget), cat); // MDG 13 l.584
     // Centre : le point d'impact CHOISI (pilonnage indirect) sinon la position de la primaire (tir direct/bordée).
     const center = hit.center ?? hit.primaryTarget?.pos;
     if (!center) return [];

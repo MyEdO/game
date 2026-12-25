@@ -7,6 +7,7 @@ import type { Combatant, LigneDeModificateur } from './types';
 import type { Possession } from './possession';
 import { possessionRideable, profilDeLaBete } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
+import { tireLaCoque } from './shipCritical';
 import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
 import { mountIncidentEffects } from './travelTables';
 import { t, type MsgKey } from '../i18n';
@@ -57,9 +58,13 @@ export function betesQuiPeuventLePorter(h: Combatant, possessions: Possession[],
     p.ownerId === h.id && p.nature === 'bete' && accepteUnCavalier(profilDeLaBete(p, cat), h, cat));
 }
 
-/** Bêtes qui peuvent porter `h` (`betesQuiPeuventLePorter`), avec lui (`avec-son-proprietaire`) et montables (`possessionRideable`). */
+/** La bête `p` est-elle à l'attelage d'une coque (`tireLaCoque`) ? TOS 24 l.9 */
+const attelee = (p: Possession & { nature: 'bete' }, cat: Catalogue): boolean => tireLaCoque({ station: p.corps?.station }, cat);
+
+/** Bêtes qui peuvent porter `h` (`betesQuiPeuventLePorter`), avec lui (`avec-son-proprietaire`), montables (`possessionRideable`)
+ *  et dételées (`attelee`). */
 export function betesEnSelle(h: Combatant, possessions: Possession[], cat: Catalogue): (Possession & { nature: 'bete' })[] {
-  return betesQuiPeuventLePorter(h, possessions, cat).filter((p) => p.location.kind === 'avec-son-proprietaire' && possessionRideable(p, cat));
+  return betesQuiPeuventLePorter(h, possessions, cat).filter((p) => p.location.kind === 'avec-son-proprietaire' && possessionRideable(p, cat) && !attelee(p, cat));
 }
 
 /** Bêtes en selle de `h` (`betesEnSelle`) qu'il n'a pas laissées sans cavalier (`sansCavalier`, #4804). */
@@ -83,14 +88,14 @@ export function heroCombatMount(h: Combatant, possessions: Possession[], cat: Ca
 }
 
 /** Les bêtes-compagnons de `h` : ses bêtes avec lui (`avec-son-proprietaire`) et non détruites, hors sa monture de combat
- *  (`heroCombatMount`), dans l'ordre du registre ; `montable` quand elle pourrait le porter (`betesEnSelle`).
+ *  (`heroCombatMount`) et celles qui tirent une coque (`attelee`), dans l'ordre du registre ; `montable` quand elle pourrait le porter (`betesEnSelle`).
  *  LDB 75 l.11 ; LDB 13 l.14 ; #4804 */
 export function compagnonsDuHeros(h: Combatant, possessions: Possession[], cat: Catalogue = catalogueDuProcessus()): { bete: Possession & { nature: 'bete' }; montable: boolean }[] {
   const monture = heroCombatMount(h, possessions, cat);
   const enSelle = new Set(betesEnSelle(h, possessions, cat).map((p) => p.uid));
   return possessions
     .filter((p): p is Possession & { nature: 'bete' } =>
-      p.ownerId === h.id && p.nature === 'bete' && p.location.kind === 'avec-son-proprietaire' && !p.destroyed && p.uid !== monture?.uid)
+      p.ownerId === h.id && p.nature === 'bete' && p.location.kind === 'avec-son-proprietaire' && !p.destroyed && p.uid !== monture?.uid && !attelee(p, cat))
     .map((bete) => ({ bete, montable: enSelle.has(bete.uid) }));
 }
 

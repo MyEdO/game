@@ -68,7 +68,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { SHIP_SIZE_ORDER, estNavire, hullShipSize, voieEnVigueur, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } from './carriers';
-import { exposedCrew, propulsionAvarieeDuNavire, type PropulsionEnVigueur } from '../engine/shipCritical';
+import { exposedCrew, occupantsExposes, propulsionAvarieeDuNavire, tireLaCoque, type PropulsionEnVigueur } from '../engine/shipCritical';
 import { windAspect, windEffect, type WindEffectCell } from '../engine/seaWeather';
 import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
 import { peutTenter, testValue } from '../engine/skills';
@@ -225,7 +225,7 @@ export function shipCrewAssignments(ship: Combatant, combatants: Combatant[], te
   const roleSet = new Set<string>(entreeDe('crewTestTypes', testTypeId, cat)?.roles ?? []);
   const crew = (ship.crewIds ?? [])
     .map((id) => combatants.find((c) => c.id === id))
-    .filter((c): c is Combatant => !!c);
+    .filter((c): c is Combatant => !!c && !tireLaCoque(c, cat));
   // Une entrée PAR titulaire de rôle (le rôle vient du défaut GLOBAL `shipDefaultRoles` : essentiel rempli + PJ étalés).
   // Filtré aux rôles de CE Test (exclut 'repos' et les rôles d'un autre Test). MULTI possible si épinglé (MDG 14 l.9).
   const roles = shipDefaultRoles(crew, testTypeId, navigation, cat);
@@ -415,7 +415,7 @@ function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): {
   const voie = voieEnVigueur(ship, etat.travelPlan, catalogue);
   if (campagne) return { minimum, presents: brasDeLEquipage(equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)), voie, catalogue) + shipboardSouls(etat).crew + shipboardSouls(etat).troupe };
   const nominal = profilNavalDe(ship, catalogue)?.crew ?? 0;
-  const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
+  const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c && !tireLaCoque(c, catalogue));
   const valides = exposedCrew(named);
   return { minimum, presents: Math.max(0, nominal - (named.length - valides.length)) + brasDeLEquipage(valides, voie, catalogue) - valides.length };
 }
@@ -447,10 +447,10 @@ export const quartIndex = (gameTime: number): number => Math.floor(gameTime / QU
 /** Le quart en cours a-t-il déjà eu la chanson de ce navire ? MDG 09 l.40. */
 export const quartChante = (ship: Combatant, gameTime: number): boolean => ship.lastShantyQuart === quartIndex(gameTime);
 
-/** Le CHANTEUR du navire (`exposedCrew`, `knownShanties`, `singingShanty`), lu par le gate `chanteur-disponible`
+/** Le CHANTEUR du navire (`occupantsExposes`, `knownShanties`, `singingShanty`), lu par le gate `chanteur-disponible`
  *  et `chanterLaChanson`. MDG 09 l.32-38. */
 export function chanteurDuNavire(ship: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
-  const crew = exposedCrew((ship.crewIds ?? []).map((id) => inBattleId(battle, id)).filter((c): c is Combatant => !!c));
+  const crew = occupantsExposes((ship.crewIds ?? []).map((id) => inBattleId(battle, id)).filter((c): c is Combatant => !!c), cat);
   return crew.filter((c) => knownShanties(c, cat).length > 0 && !c.singingShanty)
     .sort((a, b) => knownShanties(b, cat).length - knownShanties(a, cat).length)[0];
 }
@@ -497,7 +497,7 @@ export function passifsDesRolesABord(s: EtatDeJeu & Partial<CatalogueDeLaPartie>
   const enBataille = battle?.combatants.find((c) => estLeNavireDeCampagne(c, vessel));
   const coque = enBataille ?? navireVise(s)?.coque;
   if (!coque || (!enBataille && navireAmarreAilleurs(s))) return parMarin;
-  const equipage = enBataille ? battle!.combatants.filter((c) => enBataille.crewIds?.includes(c.id)) : s.party;
+  const equipage = enBataille ? battle!.combatants.filter((c) => enBataille.crewIds?.includes(c.id) && !tireLaCoque(c, catalogue)) : s.party;
   for (const [role, passifs] of parRole) {
     const marin = titulaireDuRole(() => ({ ...s, catalogue }), coque, equipage, role);
     if (marin) parMarin.set(marin.id, [...(parMarin.get(marin.id) ?? []), ...passifs]);
@@ -520,7 +520,7 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const minutes = dureeDeChanson(sl);
   const until = get().gameTime + minutes;
   const combatants = get().battle?.combatants ?? get().party;
-  const crew = exposedCrew((ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c));
+  const crew = occupantsExposes((ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c), catalogue);
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: singer.id, nom: nomDe(singer) }, { verbe: 'entonner', chanson: { category: 'seaShanties', id: shantyId } })];
   for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
   if (shanty.captainOps?.length) {
@@ -564,6 +564,7 @@ export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
  *    déterminé »). Sans personne à bord pour la défendre ou la manœuvrer, la coque sort du combat
  *    (`outOfRencontre`). Sans ça, vaincre l'équipage ne conclurait jamais (la coque, inentamable en mêlée,
  *    resterait un ennemi « vivant »).
+ * Qui tire la coque (`tireLaCoque`) n'est pas à son bord : il ne sombre ni n'est pris avec elle, ni ne la garde. TOS 24 l.9.
  * KIND-AGNOSTIQUE (coque amie ou ennemie) mais ne s'active QUE sur une coque à équipage DÉCLARÉ
  * (`crewIds.length`) : une coque SANS équipage n'est jamais déclarée prise (l'ensemble vide serait vacuément
  * vaincu), et ne tient pas son camp dans l'issue du combat (`tientSonCamp`, MDG 13 l.119 ; MDG 14 l.128). Mute EN PLACE, renvoie le
@@ -575,7 +576,7 @@ export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catal
     if (!estNavire(hull, cat) || !hull.crewIds?.length || !hull.wounds) continue;
     const crew = hull.crewIds
       .map((id) => combatants.find((c) => c.id === id))
-      .filter((c): c is Combatant => !!c);
+      .filter((c): c is Combatant => !!c && !tireLaCoque(c, cat));
     if (isOutOfAction(hull)) {
       // Naufrage : l'équipage encore en état sombre avec le navire (sort de la rencontre).
       for (const c of exposedCrew(crew).filter((m) => !isOutOfAction(m))) sortirDeLaRencontre(c, 'naufrage', null, lines, cat);
@@ -600,7 +601,7 @@ export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogu
   for (const hull of [...battle.combatants]) {
     const r = hull.reserveDAbordage;
     if (!r?.restant || !hull.pos || !hull.crewIds?.length || isOutOfAction(hull)) continue;
-    if (!hull.crewIds.every((id) => { const c = inBattleId(battle, id); return !c || isOutOfAction(c); })) continue;
+    if (!hull.crewIds.every((id) => { const c = inBattleId(battle, id); return !c || isOutOfAction(c) || tireLaCoque(c, cat); })) continue;
     const base = battle.combatants.length;
     const marin = (i: number): Combatant => {
       const c = spawnEnemy({ ref: r.ref }, `${hull.id}-vague-${base}-${i}`, undefined, undefined, cat);

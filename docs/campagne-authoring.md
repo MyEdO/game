@@ -197,6 +197,8 @@ Le corps d'une entité nomme son type (#2968) : `decor` (`props.json`), et d'un 
 le valide dans son catalogue (`corpsValide`, `projets/jeu-de-role/campagnes/lib.mjs`).
 Une coque RICHE (équipage exposé `crewIds`, artillerie `postes`, améliorations `upgrades`) se pose en
 `entities` + s'enrôle via `encounters[].members` (plus expressif que le terse).
+La bête qui tire un navire est une entité `creature` à la `station` `{ id: 'attelage' }`, nommée aux `crewIds` de la coque et enrôlée
+comme elle : posée sur sa case, elle prend place à l'eau devant la proue (`autoFormCrews`).
 
 **Échelle & modèle de combat naval — `metresPerTile` toggle `isMerScene`.** `metresPerTile≥4`
 (`isMerScene`, `src/noyau/monde/scene.ts`) bascule le combat naval en modèle NAVIRE-UNITÉ (équipage passager hors

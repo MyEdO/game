@@ -121,7 +121,7 @@ export function coqueReprise(get: Get, set: Set, id: string): ReturnType<typeof 
 }
 
 /** L'État d'un navire que ses bêtes ne mènent plus. TOS 24 l.11 */
-export const BETES_PERDUES = 'betes-perdues';
+const BETES_PERDUES = 'betes-perdues';
 
 /** Les attelages qui mènent sur l'eau le véhicule `vehicleId` : le profil à Mouvement propre et la station de ses bêtes. */
 const attelagesDuNavire = (vehicleId: string | undefined, cat: Catalogue) =>

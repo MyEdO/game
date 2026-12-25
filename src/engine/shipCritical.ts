@@ -275,7 +275,7 @@ export const tireLaCoque = (c: Pick<Combatant, 'station'>, cat: Catalogue): bool
   c.station !== undefined && collectionDuCatalogue('propulsions', cat).some((p) => p.station?.id === c.station);
 
 /** L'équipage exposé (`exposedCrew`) que porte la coque, sans ceux qui la tirent (`tireLaCoque`). EDOC 07 l.343, l.347 */
-const occupantsExposes = (crew: Combatant[], cat: Catalogue): Combatant[] => exposedCrew(crew).filter((c) => !tireLaCoque(c, cat));
+export const occupantsExposes = (crew: Combatant[], cat: Catalogue): Combatant[] => exposedCrew(crew).filter((c) => !tireLaCoque(c, cat));
 
 /** Les marins ÉPINGLÉS au rôle `roleId` (`Combatant.shipRole`, jamais une inférence par Compétence) : la cible
  *  `{ role }` d'un coup d'équipage et d'une feuille de scène. MSRC 07 l.86 ; MDG 15 l.174 */
@@ -379,7 +379,7 @@ export function appliquerCritiqueDeNavire(
   { shrapnelHit, equipageEpargne, repliSansExpose, des, now }: { shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; now?: number } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
-  const exposed = equipageEpargne ? [] : exposedCrew(crew);
+  const exposed = equipageEpargne ? [] : occupantsExposes(crew, cat);
   memoriserLeCritique(hull, crit, cat);
   const tete: CritiqueDeCoque = { ...crit.critique, ...(crit.shrapnel ? { eclats: crit.shrapnel } : {}), ...(repliSansExpose ? { repliSansExpose } : {}) };
   const surLaCoque = applyOps(hull, crit.ops, { idNeuf, crew, auteurId: auteur, catalogue: cat, now, ...(des ? { des } : {}) });

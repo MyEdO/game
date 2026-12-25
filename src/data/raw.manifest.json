@@ -11,7 +11,7 @@
     "type": "raw.manifest",
     "label": "Navires menés par une bête (Temple of Spite)",
     "ticket": "#7491",
-    "bloque": "Restent la bête en bataille (sa case, son tour, la cible qu’elle offre, TOS 24 l.7, l.15), les trois balistes de la forteresse (TOS 24 l.19 : un véhicule du catalogue ne porte pas de pièce, sa scène les pose) et la Salve, dont le tireur choisit la munition au lieu d’y être tenu (TOS 19 l.50)."
+    "bloque": "Restent les trois balistes de la forteresse (TOS 24 l.19 : un véhicule du catalogue ne porte pas de pièce, sa scène les pose)."
   },
   {
     "id": "4e/combat#detail-mecanique-de-chaque-miracle",

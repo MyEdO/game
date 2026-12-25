@@ -2837,13 +2837,14 @@ export function loadWeapon(
   if (!weapon && !poste) return;
   // Munition capturée : celle choisie pour CETTE arme ; pour une pièce dont l'arme n'est pas résolue
   // (équipage sans arme dérivée), la sélection persistante de la pièce fait foi (MDG 12).
-  const captured = weapon ? selectedAmmo(resolveTrapping, c, weapon, cat)?.uid : poste?.ammoUid;
+  const munition = weapon && selectedAmmo(resolveTrapping, c, weapon, cat);
+  const captured = weapon ? munition?.uid : poste?.ammoUid;
   const reg: WeaponLoadState = poste ?? loadRegister(c, weapon!, 'ecriture');
   reg.loaded = true;
   reg.reloadProgress = 0;
   reg.loadedAmmoUid = captured;
   reg.indisponible = undefined;
-  if (weapon) reg.chambered = magazineSize(weapon, cat); // LDB 62 l.229, l.231
+  if (weapon) reg.chambered = magazineSize(munition ? weaponWithAmmo(weapon, munition, cat) : weapon, cat); // LDB 62 l.229, l.231 ; TOS 19 l.50
 }
 
 /** Entrée en rencontre : CHARGE chaque arme à distance de `c`, tenue ou rangée (`armesRangees`). Une arme servie en

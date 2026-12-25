@@ -16,7 +16,7 @@ import { nomDe } from '../engine/nom';
 import type { OpsCtx } from '../engine/ops';
 import { propulsionsDuNavire, rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import {
-  appliquerCritiqueDeNavire, DE_DES_CRITIQUES_DE_COQUE, demandesDuCritique, exposedCrew, lireCritiqueDeNavire,
+  appliquerCritiqueDeNavire, DE_DES_CRITIQUES_DE_COQUE, demandesDuCritique, lireCritiqueDeNavire, occupantsExposes,
 } from '../engine/shipCritical';
 import { findTableEntry } from '../engine/tables';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -246,7 +246,7 @@ function critiqueSurLEquipage(get: Get, set: Set, f: FileDeCritiques, localisati
   const visee = coqueDeLaFile(get, f);
   if (!visee) return ouvrirLesCritiques(get, set, f);
   if (f.equipageEpargne) return [entreeDeSansObjet(nomDe(visee.coque), { motif: 'critiqueEcartee', cause: 'equipageEpargne' }), ...ouvrirLesCritiques(get, set, suiteDeLaFile(f, reste))];
-  const marin: Combatant | undefined = exposedCrew(visee.equipage)[0];
+  const marin: Combatant | undefined = occupantsExposes(visee.equipage, get().catalogue)[0];
   if (f.coup && marin) {
     const dit: Applique = [{ sorte: 'critiqueDeNavire', critique: { localisation, marin: nomDe(marin) } }];
     return [...dit, ...frapperLeMarin(get, set, f.coup.ctx, marin), ...ouvrirLesCritiques(get, set, suiteDeLaFile(f, reste))];

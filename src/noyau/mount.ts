@@ -43,7 +43,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
-import { vehiculeDeBord } from './monde/shipPostes';
+import { shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { structureImmune } from '../engine/structures';
 import {
   approcheUtile,
@@ -73,6 +73,13 @@ export const isMount = (c: Combatant): boolean => !!c.riderId;
 export function sansTourPropre(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): boolean {
   if (c.riderId) return isSkittishMount(c.traits, cat) || (!!entreeDe('regles', DIRIGER, cat)?.montureNonDresseeSansTour && montureNonDressee(c, cat));
   return !!vehiculeDeBord(combatants, c, cat) && tireLaCoque(c, cat) && montureNonDressee(c, cat);
+}
+
+/** `c` tire-t-il un navire en état (`tireLaCoque`), dont le cap et l'allure mènent seuls sa place ? TOS 24 l.11 */
+function retenuAuHarnais(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): boolean {
+  if (!tireLaCoque(c, cat) || !stationTenue(combatants, c, cat) || vehiculeDeBord(combatants, c, cat)) return false;
+  const coque = shipOfCrew(combatants, c.id);
+  return !!coque && !isOutOfAction(coque, cat);
 }
 
 /** La fiche de l'Action dirigée, et la clé d'imputation (`freeAttacksThisRound`) de l'Action de la monture. */
@@ -427,8 +434,9 @@ export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue)
 /** Le budget de Déplacement du Tour en CASES à l'échelle `echelle` : le Mouvement à pied (`metresDuMouvement`), ou
  *  le Vol en mètres (`mouvementDeVol`) s'il porte plus loin. LDB 15 l.18-31 ; CRB 035 l.9 ; LDB 85 l.433.
  *  Plancher d'une case de `casesDansLaPortee` sur la Marche : `maison`, lacune (LDB 15 l.12 ne règle que la grille à
- *  2 m), #4127. */
+ *  2 m), #4127. Nul au harnais d'un navire (`retenuAuHarnais`). */
 export function mountMovement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
+  if (retenuAuHarnais(battle.combatants, c, cat)) return 0;
   const vol = mouvementDeVol(mountOf(battle, c) ?? c, cat) ?? 0;
   return Math.max(casesDansLaPortee(metresDuMouvement(battle, c, cat), echelle), casesDansLaPortee(vol, echelle));
 }

@@ -29,9 +29,9 @@ import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNav
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
-import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
+import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, occupantsExposes, propulsionAvarieeDuNavire, tireLaCoque } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, jetDuRole, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
-import { emettreLaFormation, placementPenalty, translaterFormation, vehiculeDeBord } from './monde/shipPostes';
+import { autoFormCrews, emettreLaFormation, placementPenalty, translaterFormation, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { deplacerLeNavire } from './monde/sceneInstance';
@@ -183,10 +183,10 @@ export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, voie:
   return { ...out, success: crewTestSuccess(out.dr, cat) && !auGreDuCourant(params.propulsionBloquee, voie, cat) };
 }
 
-/** Le barreur : le testeur d'office de `competence` (Voile/Ramer) parmi l'équipage présent (`exposedCrew`).
+/** Le barreur : le testeur d'office de `competence` (Voile/Ramer) parmi l'équipage présent (`occupantsExposes`).
  *  LDB 16 l.113 */
 function bestHelmsman(crew: Combatant[], competence: RefDesignee, cat: Catalogue): Combatant | undefined {
-  return testeurDOffice({ membres: exposedCrew(crew), sansSoutien: true }, { skill: competence }, 'role', cat)?.actor;
+  return testeurDOffice({ membres: occupantsExposes(crew, cat), sansSoutien: true }, { skill: competence }, 'role', cat)?.actor;
 }
 
 export interface ManeuverResult extends ShipManeuverOutcome {
@@ -335,6 +335,20 @@ export function viragesAdmis(scene: Scene | null | undefined, id: string, cat: C
   return Array.from({ length: (2 * maximum) / pas + 1 }, (_, i) => i * pas - maximum);
 }
 
+/** `c` tire-t-il le navire `hull` (`tireLaCoque`) ? TOS 24 l.9 */
+const tireLeNavire = (hull: Combatant | undefined, c: Combatant, cat: Catalogue): boolean =>
+  !!hull && !!hull.crewIds?.includes(c.id) && estNavire(hull, cat) && tireLaCoque(c, cat);
+
+/** Les bêtes du navire `hull`, qui vient de bouger, reprennent leur place devant sa proue (`autoFormCrews`) ; l'Engagement avec
+ *  qui n'est plus au contact est rompu. TOS 24 l.9-19 */
+function ramenerLAttelage(get: Get, hull: Combatant): void {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !scene) return;
+  const deplacees = autoFormCrews(battle.combatants, scene, (h) => capEnCombat(get(), h.id), cat, hull);
+  for (const { mobile } of deplacees) for (const f of adversairesEngages({ active: mobile, battle }, cat)) if (!auContact(scene, mobile, f, cat)) desengagerLeCouple(battle, mobile, f);
+  emettreLaFormation(deplacees, hull.id);
+}
+
 /** Porte le navire posé `id` à la pose `vers` (`deplacerLeNavire`) et, avec lui, le groupe posé sur ses ponts (`partyPos`)
  *  et, en combat, les combattants à son bord (`translaterFormation`) ; `false` si l'un d'eux n'y trouve pas sa place ou si ses ponts n'y tiennent pas, rien
  *  n'ayant bougé. */
@@ -345,19 +359,20 @@ export function porterLeNavire(get: Get, set: Set, id: string, vers: PoseDemande
   const d = deplacementDuNavire(scene, id, vers, cat);
   const arrivee = deplacerLeNavire(scene, auteur, id, vers, cat);
   if (!d || !arrivee) return false;
-  const combatants = battle?.combatants ?? [];
+  const hull = inBattleId(battle, id);
+  const combatants = (battle?.combatants ?? []).filter((c) => !tireLeNavire(hull, c, cat));
   const aBord = combatants.filter((c) => c.id !== id && c.pos && d.bord.has(`${c.pos.x},${c.pos.y},${c.pos.z ?? 0}`)).map((c) => c.id);
   const deplaces = translaterFormation(combatants, arrivee, aBord, d.carte);
   if (!deplaces) return false;
   const { partyPos } = get();
   const groupeABord = d.bord.has(`${partyPos.x},${partyPos.y},${partyPos.z ?? 0}`);
   set({ scene: arrivee, ...(groupeABord ? { partyPos: { ...partyPos, ...d.carte(partyPos) } } : {}) });
-  const hull = combatants.find((c) => c.id === id && c.pos);
-  if (hull) {
-    deplaces.unshift({ mobile: hull, depart: { ...hull.pos! } });
-    placeCombatant(hull, arrivee, hull.pos!, cat);
+  if (hull?.pos) {
+    deplaces.unshift({ mobile: hull, depart: { ...hull.pos } });
+    placeCombatant(hull, arrivee, hull.pos, cat);
   }
   emettreLaFormation(deplaces, id);
+  if (hull?.pos) ramenerLAttelage(get, hull);
   return true;
 }
 
@@ -366,7 +381,7 @@ export function manoeuvrerLeNavirePose(get: Get, set: Set, hull: Combatant, vers
   const { battle, catalogue: cat } = get();
   const scene = garanti(get().scene, hull.id, 'scène du navire posé');
   const auteur = garanti(sceneAuteurDuRegistre(scene.id), scene.id, 'scène auteur du navire posé');
-  const refus = refusDeLaPose(scene, auteur, hull.id, vers, battle?.combatants ?? [], cat);
+  const refus = refusDeLaPose(scene, auteur, hull.id, vers, (battle?.combatants ?? []).filter((c) => !tireLeNavire(hull, c, cat)), cat);
   return refus ?? (porterLeNavire(get, set, hull.id, vers) ? null : { kind: 'occupee' });
 }
 
@@ -448,7 +463,10 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       } else if (seMontreParLeMonde(scene, shipId, cat)) {
         if (!porterLaCoque(get, set, shipId, { pos: garanti(ship.pos, shipId, 'case de la coque virée'), facing: next })) return void refuserGeste(get, set, { motif: 'formationBloquee' });
       }
-      else set({ facing: { ...etat.facing, [shipId]: next } });
+      else {
+        set({ facing: { ...etat.facing, [shipId]: next } });
+        ramenerLAttelage(get, ship);
+      }
       // Re-mappe TOUS les arcs de bordée d'un coup : firedAttackBlock / targeting relisent son cap (`capEnCombat`).
       journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'virerDeBord', cap: next })] });
       bus.emit(EVT.SCENE_DIRTY);
@@ -469,8 +487,9 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         const auteur = garanti(sceneAuteurDuRegistre(scene!.id), scene!.id, 'scène auteur du navire posé');
         const vers = (n: number): PoseDemandee => ({ pos: { x: ent.pos.x + d.gx * n, y: ent.pos.y + d.gy * n }, facing: dir });
         let refus: RefusDePose | null = null;
+        const autres = battle.combatants.filter((c) => !tireLeNavire(hull, c, cat));
         for (let step = 1; step <= Math.max(0, cases) && !refus; step++) {
-          refus = refusDeLaPose(scene!, auteur, shipId, vers(step), battle.combatants, cat);
+          refus = refusDeLaPose(scene!, auteur, shipId, vers(step), autres, cat);
           if (!refus) moved = step;
         }
         if (refus?.kind === 'collision') {
@@ -513,13 +532,14 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         // Coque + équipage À BORD : formation rigide (`translaterFormation`), qui refuse une arrivée invalide ; le
         // navire s'arrête alors au dernier pas où toute la formation passe, sans percuter. MÊME patron de commit que
         // le mouvement de combat (combatSlice : ANIM_MOVE).
-        const voulu = moved;
+        const voulu = moved, sansAttelage = battle.combatants.filter((c) => !tireLeNavire(hull, c, cat));
         let deplaces: ReturnType<typeof translaterFormation> = null;
-        while (moved > 0 && !(deplaces = translaterFormation(battle.combatants, scene, [hull.id, ...hull.crewIds ?? []], decalage(d.gx * moved, d.gy * moved)))) {
+        while (moved > 0 && !(deplaces = translaterFormation(sansAttelage, scene, [hull.id, ...hull.crewIds ?? []], decalage(d.gx * moved, d.gy * moved)))) {
           moved--;
           victim = undefined;
         }
         emettreLaFormation(deplaces ?? [], hull.id);
+        if (deplaces) ramenerLAttelage(get, hull);
         if (moved === 0 && voulu > 0) refuserGeste(get, set, { motif: 'formationBloquee' });
       }
       if (moved > 0) journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: hull.id, nom: nomDe(hull) }, { verbe: 'avancer', cases: moved, ...echelleDuFait(scene), cap: dir })] });

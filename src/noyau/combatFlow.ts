@@ -559,7 +559,7 @@ import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelle
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { file as fichierDesActions } from '../data/schemas/defs/actions';
-import { exposedCrew, synchroniserLesEtatsNavals } from '../engine/shipCritical';
+import { exposedCrew, occupantsExposes, synchroniserLesEtatsNavals, tireLaCoque } from '../engine/shipCritical';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { tenirLesBetesDuNavire } from './navireOps';
 import { endShanty, membreDuBord, monterLesVagues, resolveShipUnits, withCrewActed } from './shipCrew';
@@ -641,6 +641,7 @@ import {
   gabaritDObjet,
   profilDArmeDuGabarit,
   type JetPourToucher,
+  mannedPosteWeapon,
 } from '../engine/items';
 import type { FormuleSansTirage } from '../engine/ops';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
@@ -5628,7 +5629,7 @@ function degagerDUnRound(get: Get, set: SetFn, { porteur, arme, poste, etat }: R
   const { battle, catalogue, scene, campaignNarratif } = get();
   if (etat.rounds > 1) { setIndisponibilite(porteur, arme, { rounds: etat.rounds - 1 }, poste); return; }
   setIndisponibilite(porteur, arme, undefined, poste);
-  const equipage = (battle?.combatants ?? []).filter((c) => (poste?.crewIds ?? []).includes(c.id) || (isMerScene(scene) && porteur.crewIds?.includes(c.id)));
+  const equipage = (battle?.combatants ?? []).filter((c) => (poste?.crewIds ?? []).includes(c.id) || (isMerScene(scene) && porteur.crewIds?.includes(c.id) && !tireLaCoque(c, catalogue)));
   const servants = (poste ? exposedCrew(equipage) : [porteur]).filter((c) => !isOutOfAction(c, catalogue));
   if (!servants.length) return;
   const chef = poste && servants.find((c) => c.mannedPoste?.item.uid === poste.item.uid && c.weapons.some((w) => w.uid === poste.item.uid));
@@ -5934,7 +5935,7 @@ function exposesDeLOups(s: Jeu, c: Combatant, weapon: Weapon, r: OupsResolved, c
   if (!r.explosion || !piece || !(hasQuality(weapon, 'arme-d-equipe', cat) || (deLaPiece && (r.explosion.touche === 'equipe' || hasQuality(piece.item, 'arme-d-equipe', cat))))) return [];
   const exposes = (ids: readonly string[] = []): Combatant[] => exposedCrew(ids.map((id) => porteurParId(s, id)).filter((x): x is Combatant => !!x));
   const servants = exposes(piece.crewIds);
-  const abstraits = !servants.length && deLaPiece ? exposes(posteDeLaBataille(piece.item.uid, s.battle?.combatants ?? [])?.porteur.crewIds) : [];
+  const abstraits = !servants.length && deLaPiece ? occupantsExposes(exposes(posteDeLaBataille(piece.item.uid, s.battle?.combatants ?? [])?.porteur.crewIds), cat) : [];
   return [...servants.filter((x) => x.id !== c.id), ...abstraits.filter((x) => x.id !== c.id).slice(0, abstraits.length ? equipeDeLaPiece(piece.item, cat) - 1 : 0)];
 }
 
@@ -8859,7 +8860,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     memoDeLaDecision: nouveauMemoDeLaDecision(),
     // « Servir cette pièce » (MDG 12) : postes de siège adjacents à l'équipe incomplète (`equipeComplete`) — KIND-AGNOSTIQUE (l'appelant
     // impur a la liste complète des combattants). Vide en scène sans emplacement → aucun candidat (parité golden).
-    servablePostes: servablePostes(get().scene, enemy, battle.combatants).filter(({ hull, poste }) => !equipeComplete(poste, battle.combatants, get().catalogue)
+    servablePostes: servablePostes(get().scene, enemy, battle.combatants, get().catalogue).filter(({ hull, poste }) => !equipeComplete(poste, battle.combatants, get().catalogue)
       && !(poste.item.kind === 'melee' && assiege(battle, enemy) && machineSansEmploi(battle, scene, hull.pos!, heroes, get().catalogue))).map(({ hull, poste }) => ({ hullId: hull.id, posteUid: poste.item.uid })),
     // Les manœuvres sur soi que la barre du joueur lui offre ouvertes, désignées par leur argument `maneuverId` (#5042) ;
     // sans manœuvre sur soi (`selfManeuversOf`), aucune à offrir.
@@ -13698,10 +13699,28 @@ function endShipTurn(get: Get, set: SetFn, ship: Combatant, delay?: number): voi
   armerLaSuite(get, set, ship, { kind: 'poursuivre' }, delay ?? beatHold(get, 'enemyAdvance'));
 }
 
+/** La part de ce qui reste de Blessures à `cible` qu'emporterait la bordée de `ship` sur elle : les Blessures espérées de chaque
+ *  pièce qui porte (`batteryBlock`, `degatsDeLaFrappe`), son servant au tir ; 0 sans pièce à portée. MDG 14 l.39, l.128 */
+function partDeLaBordee(get: Get, ship: Combatant, cible: Combatant): number {
+  const { scene, catalogue: cat, campaignNarratif } = get();
+  const battle = garanti(get().battle, ship.id, 'combat de la bordée');
+  const bord = batteryBlock(get, ship, cible);
+  if ('refus' in bord) return 0;
+  const equipage = occupantsExposes(battle.combatants.filter((c) => ship.crewIds?.includes(c.id)), cat);
+  const ctx = { combattants: battle.combatants, scene, resolveTrapping: objetDuNarratif(campaignNarratif, cat) };
+  const dist = distanceDeCombat(scene, ship, cible, cat);
+  const blessures = bord.postes.reduce((somme, poste) => {
+    const tireur = equipage.find((c) => poste.crewIds?.includes(c.id)) ?? equipage[0], piece = mannedPosteWeapon(ship, poste, cat);
+    return somme + (tireur && piece ? degatsDeLaFrappe(ctx, tireur, cible, piece, { dist }) : 0);
+  }, 0);
+  return blessures / Math.max(1, cible.wounds.current);
+}
+
 /**
  * IA d'une COQUE à son tour (échelle MER) — décision RAW-sensée, headless (aucune modale) :
  *  1. si un bord ARMÉ porte sur une coque adverse ET qu'elle est à portée → BORDÉE (`tirerLaBordee` : Test
- *     d'équipage des Artilleurs résolu sans modale, mêmes fns pures que le joueur) ;
+ *     d'équipage des Artilleurs résolu sans modale, mêmes fns pures que le joueur), sur la coque ou sur une bête qui la tire,
+ *     celle dont elle emporte la plus grande part des Blessures (`partDeLaBordee`) ;
  *  2. sinon MANŒUVRE (`manoeuvrerParLeBarreur`, barreur = meilleur de l'équipage APTE) : virer pour amener le bord le plus
  *     armé en batterie quand la cible est déjà à portée, sinon fermer la distance cap sur elle (la coque avance
  *     TOUJOURS le long du cap, MDG 13) — l'approche se joue donc sur plusieurs Rounds. Sans barreur apte, le
@@ -13718,7 +13737,10 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
     if (combatAdvanceBlocked(get())) return endShipTurn(get, set, ship);
   }
   const campAdverse = campOf(ship) === 'hostile' ? 'groupe' : 'hostile';
-  const targets = battle.combatants.filter((c) => campOf(c) === campAdverse && isVehicle(c) && !isOutOfAction(c, get().catalogue) && c.pos);
+  const { catalogue: cat } = get();
+  const adverses = battle.combatants.filter((c) => campOf(c) === campAdverse && !isOutOfAction(c, cat) && c.pos);
+  const coques = adverses.filter((c) => isVehicle(c)), betes = adverses.filter((c) => tireLaCoque(c, cat) && estNavire(shipOfCrew(battle.combatants, c.id) ?? c, cat));
+  const targets = coques.length ? coques : betes;
   if (!ship.pos || !targets.length) return endShipTurn(get, set, ship);
   const shipPos = ship.pos;
   const target = targets.reduce((a, b) => (chebyshev(shipPos, b.pos!) < chebyshev(shipPos, a.pos!) ? b : a));
@@ -13726,7 +13748,9 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   const heading = capEnCombat(get(), ship.id) ?? 'N';
   const bearing = facingToward(shipPos, targetPos);
   // 1) Le bord qui porte (cap courant) est-il armé ET la cible à portée de ses pièces ? → FEU.
-  if (get().tirerLaBordee(ship.id, target.id)) {
+  const visees = [target, ...betes.filter((c) => c !== target && target.crewIds?.includes(c.id))];
+  const visee = visees.length > 1 ? maxBy(visees, (c) => partDeLaBordee(get, ship, c))!.item : target;
+  if (get().tirerLaBordee(ship.id, visee.id)) {
     return endShipTurn(get, set, ship, TEMPO.aimTelegraph);
   }
   if (estAmarree(battle, ship.id)) return endShipTurn(get, set, ship); // MSRC 14 l.161

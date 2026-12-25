@@ -21,11 +21,13 @@ import { auContact, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } 
 import { espaceDeLaScene } from './espaceDeLaScene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, DELTA_DIR8, type Dir8 } from '../../geometry/dir8';
-import { dansLaZoneJouable, isWalkable, tileAt, type Scene } from './scene';
-import { pointDeCase, tileKey } from './path';
-import { estAbsent } from './terrain';
+import { dansLaZoneJouable, isMerScene, isWalkable, tileAt, type Scene } from './scene';
+import { footFits, pointDeCase, tileKey } from './path';
+import { estAbsent, terrainDeCoque } from './terrain';
 import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
+import { provenanceDesNavires } from '../planDeNavire';
+import { requiredTerrains } from '../../engine/ops';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
 import type { Combatant, ShipPoste, FireArc, Weapon } from '../../engine/types';
@@ -136,11 +138,13 @@ export function stationTenue(combatants: readonly CorpsABord[], c: CorpsABord, c
   return bord && stationOuverte(bord.creatureId, hullNavalTraits(bord, cat), c.station, cat) ? entreeDe('stations', c.station, cat) : undefined;
 }
 
-/** Le véhicule sans ponts à bord duquel `c` tient une station (`stationTenue`) : il porte `c`, qui partage sa case. #7491 */
+/** Le véhicule sans ponts à bord duquel `c` tient une station (`stationTenue`) : il porte `c`, qui partage sa case ; jamais un
+ *  navire pour qui le tire (`tireLaCoque`), à l'eau devant lui. #7491 ; TOS 24 l.9 */
 export function vehiculeDeBord<C extends CorpsABord>(combatants: readonly C[], c: CorpsABord, cat: Catalogue = catalogueDuProcessus()): C | undefined {
   if (!stationTenue(combatants, c, cat)) return undefined;
   const bord = shipOfCrew(combatants, c.id);
-  return bord && !entreeDe('vehicles', bord.creatureId, cat)?.ponts ? bord : undefined;
+  const vehicule = bord && entreeDe('vehicles', bord.creatureId, cat);
+  return bord && !vehicule?.ponts && !(vehicule?.ship && tireLaCoque(c, cat)) ? bord : undefined;
 }
 
 /** Le véhicule de `c` parmi `combatants` (`vehiculeDeBord`), `corps` : tous ceux qui y tiennent une station, `c` compris, et
@@ -154,14 +158,15 @@ export function bordDe(combatants: readonly Combatant[], c: Combatant, cat: Cata
 /** `c` est-il un PASSAGER au combat — un membre d'ÉQUIPAGE d'une coque présente, à l'échelle MER ? Le NAVIRE agit
  *  alors en UNITÉ : « la performance des Personnages représente celle de tout l'équipage » (MDG 14 l.39) →
  *  l'équipage n'a pas de slot d'initiative. Le passager RESTE dans `battle.combatants` (cible d'Éclats / Critiques
- *  d'équipage, futur combattant de Pont à l'abordage) ; seul son SLOT d'`order` est retiré. PUR.
+ *  d'équipage, futur combattant de Pont à l'abordage) ; seul son SLOT d'`order` est retiré. Qui tire la coque
+ *  (`tireLaCoque`) n'est pas à son bord : il garde le sien. TOS 24 l.9. PUR.
  *
  *  NE COUVRE PAS les MONTURES : RAW « Combat monté » (LDB 14 l.182) — « une monture sans le Trait Nerveux est un
  *  autre combattant à part entière, et peut effectuer sa propre Action » → une monture GARDE son tour. (La désynchro
  *  monture/cavalier est un bug de SYNCHRO DE POSITION — le cavalier utilise le Mouvement de sa monture, l.179 —, pas
  *  un bug de tour : à corriger côté mouvement, pas ici.) */
-export function isPassengerInBattle(c: Combatant, combatants: Combatant[], merScale: boolean): boolean {
-  return merScale && !!shipOfCrew(combatants, c.id);
+export function isPassengerInBattle(c: Combatant, combatants: Combatant[], merScale: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return merScale && !tireLaCoque(c, cat) && !!shipOfCrew(combatants, c.id);
 }
 
 /** Nombre de servants EFFECTIFS qui tiennent le poste que `chef` sert, parmi `combatants` — entrée de
@@ -329,6 +334,55 @@ export function assignCrewFormation(
   return crewIds.map((_, i) => free[i] ?? findFreeTile(scene));
 }
 
+/** Jusqu'où se cherche la place d'une bête devant la proue, en cases. */
+const PORTEE_DU_HARNAIS = 8;
+
+/** Pose devant la proue de `hull`, au cap `cap`, chacune de `betes` qui le tirent : hors de la coque, au plus près d'elle, dans l'axe,
+ *  sur son terrain et à l'écart de tout corps (passagers de la mer exceptés, `isPassengerInBattle`) et de tout pont ; à défaut de
+ *  place à l'avant, le long du bord ; à défaut de son terrain, à l'eau ; sans aucune, ou autour d'une coque que rien ne borde d'eau, elle garde la sienne. Rend celles qui ont bougé. TOS 24 l.9-19 */
+function poserDevantLaProue(combatants: Combatant[], scene: Scene, hull: Combatant & { pos: Pt & { z?: number } }, betes: readonly Combatant[], cap: Dir8, cat: Catalogue): { mobile: Combatant; depart: NonNullable<Combatant['pos']> }[] {
+  const z = hull.pos.z ?? 0, { gx, gy } = DIR8_DELTA[cap], libre = scene.deplacement === 'libre';
+  const { flottaison } = provenanceDesNavires(scene, cat);
+  const posees = [...flottaison].flatMap(([cle, id]) => { const [x, y, zc] = cle.split(',').map(Number); return id === hull.id && zc === z ? [{ x, y }] : []; });
+  const coque = posees.length ? posees : footprintTiles(hull.pos, footprintN(hull, cat));
+  const mer = isMerScene(scene), aPlacer = new Set(betes);
+  const milieu = (cases: readonly Pt[]): Pt => ({ x: cases.reduce((s, c) => s + c.x, 0) / cases.length, y: cases.reduce((s, c) => s + c.y, 0) / cases.length });
+  const centre = milieu(coque);
+  const [x0, x1, y0, y1] = [Math.min(...coque.map((c) => c.x)), Math.max(...coque.map((c) => c.x)), Math.min(...coque.map((c) => c.y)), Math.max(...coque.map((c) => c.y))];
+  const bordeDEau = Array.from({ length: (x1 - x0 + 3) * (y1 - y0 + 3) }, (_, i) => ({ x: x0 - 1 + (i % (x1 - x0 + 3)), y: y0 - 1 + Math.floor(i / (x1 - x0 + 3)) }))
+    .some((c) => !flottaison.has(`${c.x},${c.y},${z}`) && dansLaZoneJouable(scene, c.x, c.y) && !isWalkable(scene, c.x, c.y, z, undefined, cat));
+  if (!bordeDEau && !libre) return [];
+  return betes.flatMap((bete) => {
+    const cote = footprintN(bete, cat), terrains = requiredTerrains(bete, cat), swim = terrains.length ? new Set(terrains) : undefined;
+    const gene = (c: Combatant): boolean => c.id !== hull.id && !aPlacer.has(c) && !isPassengerInBattle(c, combatants, mer, cat);
+    const blocked = casesTenues(combatants, gene);
+    const corps = libre ? corpsEnPlace(scene, combatants, (c) => c.id === hull.id || gene(c), cat) : [];
+    const horsDesPonts = (c: Pt): boolean => !flottaison.has(`${c.x},${c.y},${z}`) && tileAt(scene, c.x, c.y, z, cat) !== terrainDeCoque(cat);
+    const auxSiens = (p: Pt, cases: readonly Pt[]): boolean => cases.every((c) => horsDesPonts(c) && (!swim || swim.has(tileAt(scene, c.x, c.y, z, cat)))) && footFits(scene, p.x, p.y, z, { blocked, foot: cote, ...(swim ? { swim } : {}) }, cat);
+    const aLEau = (_: Pt, cases: readonly Pt[]): boolean => cases.every((c) => horsDesPonts(c) && dansLaZoneJouable(scene, c.x, c.y) && !estAbsent(tileAt(scene, c.x, c.y, z, cat)) && !blocked.has(tileKey(c.x, c.y, z)));
+    const enEspace = (p: Pt): boolean => espaceDeLaScene(scene, cat).pour(rayonDuCorps(bete, sceneMetresPerTile(scene), cat)).tient({ ...p, z }, corps);
+    const chercher = (tient: (p: Pt, cases: readonly Pt[]) => boolean): Pt | undefined => {
+      let place: { p: Pt; rang: number[] } | undefined;
+      for (let y = y0 - PORTEE_DU_HARNAIS - cote + 1; y <= y1 + PORTEE_DU_HARNAIS; y++) for (let x = x0 - PORTEE_DU_HARNAIS - cote + 1; x <= x1 + PORTEE_DU_HARNAIS; x++) {
+        const cases = footprintTiles({ x, y }, cote), m = milieu(cases);
+        const ecart = Math.min(...coque.map((c) => Math.max(x - c.x, c.x - (x + cote - 1), y - c.y, c.y - (y + cote - 1))));
+        if (ecart < 1) continue;
+        const devant = (m.x - centre.x) * gx + (m.y - centre.y) * gy;
+        const rang = [devant > 0 ? 0 : 1, ecart, Math.abs((m.x - centre.x) * gy - (m.y - centre.y) * gx), -devant];
+        const i = place ? rang.findIndex((r, j) => Math.abs(r - place!.rang[j]) > 1e-9) : 0;
+        if (i >= 0 && (!place || rang[i] < place.rang[i]) && tient({ x, y }, cases)) place = { p: { x, y }, rang };
+      }
+      return place?.p;
+    };
+    const p = libre ? chercher(enEspace) : chercher(auxSiens) ?? chercher(aLEau);
+    aPlacer.delete(bete);
+    const depart = bete.pos && { ...bete.pos };
+    if (!p) return [];
+    placeCombatant(bete, scene, pointDeCase(p.x, p.y, z), cat);
+    return depart && (depart.x !== p.x || depart.y !== p.y) ? [{ mobile: bete, depart }] : [];
+  });
+}
+
 /**
  * Auto-FORMATION runtime des servants d'un poste TERRESTRE crewé (#210 résidu — un engin de siège SPAWNÉ
  * n'importe où sur la carte reçoit sa formation, sans que le scénario/l'éditeur ait à précalculer
@@ -338,9 +392,19 @@ export function assignCrewFormation(
  * de la coque. Un servant à une position DISTINCTE de la coque (authorée à la main) n'est JAMAIS touché —
  * le placement d'AUTEUR prime toujours. Un servant qui tient une station à bord (`vehiculeDeBord`) y reste. Ne lit QUE `hull.postes[].crewIds` (postes terrestres, bélier/
  * baliste) — l'équipage de COQUE navale (`Combatant.crewIds`, MDG 14) est PASSAGER hors case propre,
- * hors du champ de cette fonction. Mute en place ; appelé une fois au spawn (`combatSlice.lancerLeCombat`).
+ * hors du champ de cette fonction, sauf les bêtes qui tirent un navire (`tireLaCoque`), posées devant sa proue
+ * (`poserDevantLaProue`) aux mêmes conditions ; `suivantes` : le navire qui vient de bouger, dont les seules bêtes reprennent leur
+ * place, où qu'elles soient. Mute en place ; rend les bêtes déplacées.
  */
-export function autoFormCrews(combatants: Combatant[], scene: Scene, facingOf?: (hull: Combatant) => Dir8 | undefined): void {
+export function autoFormCrews(combatants: Combatant[], scene: Scene, facingOf?: (hull: Combatant) => Dir8 | undefined, cat: Catalogue = catalogueDuProcessus(), suivantes?: Combatant): { mobile: Combatant; depart: NonNullable<Combatant['pos']> }[] {
+  const deplacees = (suivantes ? [suivantes] : combatants).flatMap((hull) => {
+    const { pos } = hull;
+    if (!pos || !hull.crewIds?.length || !entreeDe('vehicles', hull.creatureId, cat)?.ship) return [];
+    const betes = combatants.filter((c) => hull.crewIds!.includes(c.id) && tireLaCoque(c, cat) && !isOutOfAction(c, cat)
+      && (suivantes || !c.pos || (c.pos.x === pos.x && c.pos.y === pos.y)));
+    return betes.length ? poserDevantLaProue(combatants, scene, { ...hull, pos }, betes, facingOf?.(hull) ?? 'N', cat) : [];
+  });
+  if (suivantes) return deplacees;
   for (const hull of combatants) {
     if (!hull.pos || !hull.postes?.length) continue;
     for (const poste of hull.postes) {
@@ -357,6 +421,7 @@ export function autoFormCrews(combatants: Combatant[], scene: Scene, facingOf?: 
       });
     }
   }
+  return deplacees;
 }
 
 /**
@@ -512,11 +577,11 @@ export function rechargeDuTour(
 
 /** Postes qu'un `actor` peut REJOINDRE maintenant : ceux d'un emplacement/coque ADJACENT (empreinte, ≤ 1 case)
  *  dont il ne fait PAS DÉJÀ partie de l'équipage. Une pièce déjà servie reste « rejoignable » en SUPPORT (Arme
- *  d'équipe : on peut être plusieurs à servir) — `serveAtPoste` décide ensuite chef-vs-support. KIND-AGNOSTIQUE
- *  (héros/PNJ/ennemi) — SOURCE UNIQUE de la disponibilité « Servir cette pièce », consommée par l'affordance
+ *  d'équipe : on peut être plusieurs à servir) — `serveAtPoste` décide ensuite chef-vs-support ; aucun pour qui tire une
+ *  coque (`tireLaCoque`). KIND-AGNOSTIQUE (héros/PNJ/ennemi) — SOURCE UNIQUE de la disponibilité « Servir cette pièce », consommée par l'affordance
  *  JOUEUR ET l'énumération IA. PUR. */
-export function servablePostes(scene: Scene | null, actor: Combatant, combatants: Combatant[]): { hull: Combatant; poste: ShipPoste }[] {
-  if (!actor.pos || isOutOfAction(actor)) return [];
+export function servablePostes(scene: Scene | null, actor: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): { hull: Combatant; poste: ShipPoste }[] {
+  if (!actor.pos || isOutOfAction(actor) || tireLaCoque(actor, cat)) return [];
   const out: { hull: Combatant; poste: ShipPoste }[] = [];
   for (const hull of combatants) {
     if (!hull.postes?.length || !hull.pos || !auContact(scene, actor, hull)) continue;
@@ -529,9 +594,9 @@ export function servablePostes(scene: Scene | null, actor: Combatant, combatants
  *  1er poste servable de `hull` pour `actor`. `undefined` si `actor` sert déjà une pièce (parité hotbar
  *  `!mannedPoste`) ou si `hull` n'offre aucun poste servable. SOURCE UNIQUE consommée par l'affordance de
  *  survol, le commit de clic et le tooltip d'équipe. PUR. */
-export function serveTargetPoste(scene: Scene | null, actor: Combatant, hull: Combatant, combatants: Combatant[]): ShipPoste | undefined {
+export function serveTargetPoste(scene: Scene | null, actor: Combatant, hull: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): ShipPoste | undefined {
   if (actor.mannedPoste) return undefined;
-  return servablePostes(scene, actor, combatants).find((sp) => sp.hull.id === hull.id)?.poste;
+  return servablePostes(scene, actor, combatants, cat).find((sp) => sp.hull.id === hull.id)?.poste;
 }
 
 /**

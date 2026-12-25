@@ -379,7 +379,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
  */
 export function gesteAuTestDArme(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant, option: AttackOption): boolean {
   const battle = get().battle;
-  if (target.postes?.length && battle && serveTargetPoste(get().scene, active, target, battle.combatants)) return false;
+  if (target.postes?.length && battle && serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue)) return false;
   return option.targeting === 'melee';
 }
 
@@ -495,7 +495,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   // servi, renfort sinon) → réticule « Servir » ; le clic rejoint l'équipe (jamais une attaque futile sur l'engin
   // inerte). Prioritaire. SOURCE `serveTargetPoste` (= hotbar/IA). Le tooltip d'ÉQUIPE (IsoStage) montre le détail.
   if (target.postes?.length) {
-    const p = serveTargetPoste(get().scene, active, target, battle.combatants);
+    const p = serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue);
     if (!p) return { kind: 'none' };
     const join = isPosteManned(p, battle.combatants);
     return { kind: 'ok', line: 'solid', title: `${join ? 'Renfort' : 'Servir'} : ${p.item.label}`, skill: join ? "Renfort d'équipe" : 'Chef de pièce', base: 0, mod: 0, dmg: null };
@@ -667,7 +667,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // Pièce de siège : un clic REJOINT l'équipe (chef/renfort) au lieu d'attaquer l'engin inerte — MÊME chemin que le
   // bouton hotbar (`servirLePoste`) et l'IA (`serveAtPoste`). `serveTargetPoste` = source unique de la cible.
   if (target.postes?.length) {
-    const p = serveTargetPoste(get().scene, active, target, battle.combatants);
+    const p = serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue);
     if (p) { get().servirLePoste(p.item.uid); return; }
   }
   // ATTAQUE unifiée : l'`AttackOption` armée (`selectedAttack`, défaut 'arme' ; les modes

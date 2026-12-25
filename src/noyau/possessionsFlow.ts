@@ -23,7 +23,8 @@ import { cleDeDe, type DemandeDe } from '../engine/ops';
 import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
-import { actorIn, ecrireActeur, rencontreEngagee } from './monde/combatants';
+import { actorIn, ecrireActeur, ecrireLePorteur, rencontreEngagee } from './monde/combatants';
+import { tireLaCoque } from '../engine/shipCritical';
 import { cocherLaDotation } from '../engine/casesDeCarriere';
 import type { CampaignVessel, Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
@@ -379,6 +380,7 @@ export function sinistrerLesCoques(
       return coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source, { genre: 'noyade' }));
     }
     const applique = perdreLeNavireDeCampagne(get, set, c.vessel, source);
+    set((s) => ecrireLePorteur(s, s.possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, cat) ? [p.uid] : [])), (b) => ({ ...b, station: undefined })));
     return applique.length ? applique : [entreeDeDonnee({ category: 'vehicles', id: c.vessel.vehicleId }, { nature: 'coqueSinistree', nom })];
   });
 }
