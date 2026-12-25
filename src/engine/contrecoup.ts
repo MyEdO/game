@@ -88,6 +88,21 @@ export function suitesDuDe(
   return { tirages, ops: rangees.flatMap(({ ops, zone, source }) => (ops ? [{ ops, source, ...(zone ? { zone } : {}) }] : [])) };
 }
 
+/** `ops` sans les `points` premiers Points de Corruption qu'elles infligent, ni Influence corruptrice quand tous le sont, et ce qui
+ *  reste de `points`. TOS 27 l.33 ; TOS 28 l.12 */
+export function epargnerLaCorruption(ops: readonly GameOp[], points: number): { ops: GameOp[]; reste: number } {
+  let reste = points;
+  const dues = ops.flatMap((o): GameOp[] => {
+    if (o.op === 'corruptionExposure') return reste === Infinity ? [] : [o];
+    if (o.op !== 'corruption' || !reste || (typeof o.amount === 'number' && o.amount <= 0)) return [o];
+    if (reste === Infinity) return [];
+    const n = reste;
+    reste = typeof o.amount === 'number' ? Math.max(0, n - o.amount) : 0;
+    return [{ ...o, amount: typeof o.amount === 'number' ? Math.max(0, o.amount - n) : { minimum: 0, of: { sum: [o.amount, -n] } } }];
+  });
+  return { ops: dues, reste };
+}
+
 /** Les chiffres que portent `contrecoups`. */
 export const chiffresDesContrecoups = (contrecoups: readonly ContrecoupDuDomaine[]): PorteurDeChiffres[] =>
   contrecoups.flatMap(({ id, contrecoup }) => (contrecoup.chiffres ? [{ chiffres: contrecoup.chiffres, source: { kind: 'domaine', id } }] : []));

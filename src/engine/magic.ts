@@ -1637,6 +1637,9 @@ export function applyFullPower(res: CastResult): CastResult {
   return res.cast ? res : { ...res, cast: true, niRequired: undefined };
 }
 
+/** Les DR du Test au-delà du NI de `res`, négatifs en deçà. TOS 27 l.19 ; TOS 28 l.5 ; CCF 14 l.29 */
+export const margeSurLeNi = (res: Pick<CastResult, 'sl' | 'niRequired' | 'niDeReference'>): number => res.sl - (res.niRequired ?? res.niDeReference ?? 0);
+
 /** Le Sort inflige-t-il des Dégâts à sa cible : Projectile magique, Souffle, ou op de Blessures sur la cible. LDB 46 l.30 ;
  *  LDB 47 l.453 */
 export function sortInfligeDesDegats<E>(spell: SpellLike & { effects?: Flow<E> }): boolean {

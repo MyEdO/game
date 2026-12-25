@@ -45,7 +45,7 @@ import { domaineDuLancement } from '../engine/grimoire';
 import { chanceDeSurmenage, surmenageEncouru } from '../engine/surmenage';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
-import { effetDeLOption, prixDeLOption } from './codex/describe';
+import { effetDeLOption, nomDeLOption, prixDeLOption } from './codex/describe';
 import type { PendingCast } from './pendings';
 import { optionsPrises, type OptionDuLancement } from '../engine/optionsDuLancement';
 import { zoneNonPosee } from './targetingHolder';
@@ -62,6 +62,7 @@ import {
   castOvercastBudget,
   issueDuJetDIncantation,
   sortInfligeDesDegats,
+  margeSurLeNi,
   type CritChoice,
   type FormeDeZdE,
   type SpellLike,
@@ -242,8 +243,9 @@ export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxi
 }
 
 /** Ce qui refuse de tenir `cles` pour la liste des options de Surincantation prises : jet non lancé, lanceur d'un autre
- *  siège, zone déjà posée, option non offerte ou en double, condition non tenue d'une option qui s'ajoute, seconde zone ou
- *  second rebond, DR que les axes gardés ne laissent pas (`surincantationRejugee`). LDB 47 l.15-17 */
+ *  siège, zone déjà posée, option non offerte ou en double, seconde option ouverte par une marge, marge trop courte, condition
+ *  non tenue d'une option qui s'ajoute, seconde zone ou
+ *  second rebond, DR que les axes gardés ne laissent pas (`surincantationRejugee`). LDB 47 l.15-17 ; TOS 28 l.5 */
 export function refusDesOptionsDeSurincantation(s: EtatDIncantation, cles: readonly string[]): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const e = etatDeLaSurincantation(s, cat);
@@ -251,7 +253,9 @@ export function refusDesOptionsDeSurincantation(s: EtatDIncantation, cles: reado
   if (!influencesLocally(s, e.lanceur.id)) return { motif: 'jetFerme', fermeture: 'rangeeTemoin' };
   if (e.pc.zone?.center) return { motif: 'axeFerme' };
   const prises = optionsPrises(e.groupes, cles);
-  if (prises.length !== cles.length) return { motif: 'choixHorsBornes' };
+  const aLaMarge = e.groupes.flatMap(({ marge, options }) => (marge === undefined ? [] : options.filter((o) => prises.includes(o)).map(() => marge)));
+  if (prises.length !== cles.length || aLaMarge.length > 1) return { motif: 'choixHorsBornes' };
+  if (aLaMarge.some((marge) => margeSurLeNi(e.resultat) < marge)) return { motif: 'surincantationEpuisee' };
   const nouvelles = prises.filter((o) => !e.pc.optionsDeSurincantation?.includes(o.cle));
   const condition = e.groupes.find((g) => !g.ouvert && g.options.some((o) => nouvelles.includes(o)))?.condition;
   if (condition) return { motif: 'conditionDOptionNonTenue', condition };
@@ -328,7 +332,7 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
 
 /** L'option de Surincantation `o` en une ligne : son libellé, son coût, ce qu'elle fait et le prix de son groupe. LDB 47 l.17 */
 function libelleDeLOption(o: OptionDuLancement, prix: Parameters<typeof prixDeLOption>[0] | undefined, cat: Catalogue): string {
-  const option = t('codex.surincantation.option', { label: o.label, dr: o.dr });
+  const option = nomDeLOption(o);
   const effet = effetDeLOption(o, [], cat);
   return prix ? t('codex.surincantation.optionEffetEtPrix', { option, effet, prix: prixDeLOption(prix, [], cat) }) : t('codex.surincantation.optionEtEffet', { option, effet });
 }

@@ -447,7 +447,7 @@ export interface TriggerCtx {
   candidats?: readonly string[];
   /** Blessures que la victime reçoit de la touche (`OpsCtx.blessuresRecues`). CRB 086 l.262 */
   blessuresRecues?: number;
-  /** Indice de l'attaque naturelle d'une MANŒUVRE — alimente les Formula `{indiceOf}` (Dégâts en GameOp). */
+  /** Indice de l'attaque naturelle d'une MANŒUVRE, ou NI du Sort dont l'attribut se joue (TOS 28 l.11 ; CCF 14 l.29) — alimente les Formula `{indiceOf}` (Dégâts en GameOp). */
   indice?: number;
   /** Nombre de PIONS de l'État qui déclenche un `effects: onRoundEnd` — alimente les Formula `{stacks:'self'}`
    *  (Empoisonné « 1 PB/pion »). Posé par `fireConditionEffects`. */

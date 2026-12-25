@@ -2372,13 +2372,18 @@ function userLArmureSansPiece(c: Combatant, loc: HitLocation, cat: Catalogue): b
 }
 
 /** Rend un fait par pièce d'armure et par Localisation endommagées, par objet brisé à leur place, par Localisation usée d'une mutation ou d'un Trait,
- *  par arme portée entamée ou brisée. LDB 85 l.325, l.447 */
-export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDObjet[] {
+ *  par arme portée entamée ou brisée, et les `uids` des objets usés. LDB 85 l.325, l.447 ; TOS 27 l.42 */
+export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { faits: FaitDObjet[]; uids: string[] } {
   const faits: FaitDObjet[] = [];
+  const uids = new Set<string>();
   const locs = LOCALISATIONS_DE_COUP;
   const portees = locs.map((loc) => ({ loc, pieces: piecesPorteesA(c, loc, cat) }));
   for (const { loc, pieces } of portees) {
-    for (const piece of pieces) faits.push(subirLeDommage(c, piece, () => endommagerLaPieceA(c, piece, loc, cat), cat));
+    for (const piece of pieces) {
+      const fait = subirLeDommage(c, piece, () => endommagerLaPieceA(c, piece, loc, cat), cat);
+      faits.push(fait);
+      if (fait.issue === 'usee') uids.add(piece.uid);
+    }
   }
   const pieces = new Set(portees.flatMap((x) => x.pieces));
   const enSet = new Set((c.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));
@@ -2386,6 +2391,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
   for (const it of objets) {
     const issue = endommagerLObjetArme(it, cat);
     if (issue !== 'intacte') faits.push(faitDObjet(c, objetTenu(it), issue));
+    if (issue === 'usee') uids.add(it.uid);
   }
   for (const arme of c.weapons.filter((x) => estUneVraieArme(x) && !objetSourceDeLArme(c, x))) {
     const objet = objetTenu(arme);
@@ -2407,7 +2413,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
     }
   }
   if (pieces.size || objets.length || mutationUsee) recomputeLoadout(c, cat);
-  return faits;
+  return { faits, uids: [...uids] };
 }
 
 /** 1 Dégât à l'objet d'arme `it` (LDB 62 l.135, l.262). L'appelant re-dérive les armes tenues. */

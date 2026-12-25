@@ -3,9 +3,18 @@
  * options de Surincantation ; ce qu'un DOMAINE y ajoute. Lu par `spells.json`, `talents.json` et `domains.json`.
  */
 import { z } from 'zod';
-import { nommerChamps } from './meta';
+import { nommerChamps, nommerNoeud } from './meta';
 import { diceSpecSchema, enumNomme, formuleAuDRSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
-import { conditionSchema, executeesDe, flowSchema, flowTestSchema, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
+import {
+  conditionSchema,
+  effetDeclencheDeManoeuvreSchema,
+  executeesDe,
+  flowSchema,
+  flowTestSchema,
+  mecaniqueDe,
+  refuserLesLecturesDuDR,
+  type Condition,
+} from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { ref, refs } from './ref';
@@ -151,17 +160,23 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
 });
 
 /** Une option à prix fixe, prise une fois. `epreuve` : les valeurs du Sort que le lanceur ne change qu'en réussissant ce Test,
- *  jeté une fois pour tout le lancer. HEPG 42 l.95, l.247 */
+ *  jeté une fois pour tout le lancer. `epargne` : les Points de Corruption que le contrecoup du lancer n'inflige pas au
+ *  lanceur, ou `tout` ce contrecoup, tirages compris ; `attribut` : des effets que le Sort joue avec les attributs de son Domaine (`effetsDesAttributs`).
+ *  HEPG 42 l.95, l.247 ; TOS 27 l.33 ; TOS 28 l.5-15 */
 const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
-  dr: z.number().int().min(1),
+  dr: z.number().int().min(0),
   remplace: z.literal(true).optional(),
   sort: valeursDOptionSchema.optional(),
   epreuve: nommerChamps(z.strictObject({ test: flowTestSchema, sort: valeursDOptionSchema }), { test: { label: 'Test du lanceur' }, sort: { label: 'Valeurs du sort changées, à la réussite' } }).optional(),
   effects: effetsDeSortSchema.optional(),
+  epargne: z.union([nommerNoeud(z.number().int().min(1), { label: 'Points de Corruption' }), nommerNoeud(z.literal('tout'), { label: 'tout' })]).optional(),
+  attribut: z.array(effetDeclencheDeManoeuvreSchema).min(1).optional(),
 }).superRefine((v, ctx) => {
-  if (!v.sort && !v.epreuve && !v.effects) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), lui ajoute des effets (« effects »), ou les deux.' });
+  if (!v.sort && !v.epreuve && !v.effects && !v.epargne && !v.attribut) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), lui ajoute des effets (« effects », « attribut »), ou épargne son contrecoup au lanceur (« epargne »).' });
+  for (const [i, e] of (v.attribut ?? []).entries())
+    if (e.trigger !== 'onHit' && e.trigger !== 'onCastResolved') ctx.addIssue({ code: 'custom', path: ['attribut', i, 'trigger'], message: 'un attribut du sort joue à la touche (« onHit ») ou une fois le sort lancé (« onCastResolved »).' });
   if (!opsRetenues(v.effects, (n) => n.op === 'push' && n.direction === 'auChoix').next().done)
     ctx.addIssue({ code: 'custom', path: ['effects'], message: 'une option ne demande aucun cap au lanceur : écrire la direction de la poussée à la place de « auChoix ».' });
 }), {
@@ -172,6 +187,8 @@ const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   sort: { label: 'Valeurs du sort changées' },
   epreuve: { label: 'Sous un Test du lanceur' },
   effects: { label: 'Effets' },
+  epargne: { label: 'Épargne au lanceur', hint: 'Ce que le contrecoup de ce lancer ne lui inflige pas' },
+  attribut: { label: 'Effets d’attribut', hint: 'Joués avec l’attribut du Domaine' },
 });
 
 /** La feuille de Condition se lit-elle sur le seul lanceur (ou sur les règles de la partie) ? */
@@ -182,14 +199,19 @@ const seLitSurLeLanceur = (f: Condition): boolean => {
   return acteurs.length > 0 && acteurs.every((n) => n.who === 'caster');
 };
 
-/** Des options de même condition et de même prix. */
+/** Des options de même condition et de même prix. `marge` : les DR du Test au-delà du NI qui les ouvrent, une seule de toutes
+ *  celles-là par lancer ; `siDegats` : elles suivent un Sort qui inflige des Dégâts. TOS 28 l.5 */
 const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   condition: conditionSchema.optional(),
   prix: executeesDe().optional(),
   echelle: z.literal(true).optional(),
+  marge: z.number().int().min(1).optional(),
+  siDegats: z.literal(true).optional(),
   options: listeCle(optionDeSurincantationSchema, 'id').optional(),
 }).superRefine((v, ctx) => {
   if (!v.echelle && !v.options?.length) ctx.addIssue({ code: 'custom', message: 'un groupe ouvre au moins une option (« options ») ou l’échelle du sort (« echelle »).' });
+  if (v.marge === undefined) for (const [i, o] of (v.options ?? []).entries())
+    if (!o.dr) ctx.addIssue({ code: 'custom', path: ['options', i, 'dr'], message: 'une option gratuite s’ouvre à une marge de DR : écrire son coût, ou la « marge » de son groupe.' });
   if (v.condition) walkConditionLeaves(v.condition, (f) => {
     if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), jamais la cible ni la scène.` });
   });
@@ -199,6 +221,8 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   condition: { label: 'Condition', hint: 'Lue sur le lanceur' },
   prix: { label: 'Prix', hint: 'Opérations subies une fois par le lanceur dès qu’une option du groupe est prise' },
   echelle: { label: 'Gouverne l’échelle du sort', hint: 'Condition et prix valent aussi pour l’option « par +N DR » écrite dans les effets du sort' },
+  marge: { label: 'DR au-delà du NI', hint: 'Une seule des options ouvertes par une marge joue par lancer' },
+  siDegats: { label: 'Si le sort inflige des Dégâts' },
   options: { label: 'Options' },
 });
 

@@ -65,6 +65,15 @@ describe('schéma des options d’un Sort', () => {
     for (const dr of [0, 1.5]) expect(lire([{ options: [{ ...option('a'), dr }] }])).toHaveLength(1);
   });
 
+  it('admet l’option gratuite d’un groupe à marge, l’épargne et les effets d’attribut joués à la touche ou au lancer (TOS 28 l.5-15)', () => {
+    const attribut = (trigger: string) => ({ attribut: [{ trigger, on: 'soi', flow: ops('target', SOIN) }] });
+    const gratuite = (champs: object) => [{ marge: 3, siDegats: true, options: [{ ...option('a', champs), dr: 0 }] }];
+    expect(lire(gratuite({ epargne: 'tout' }))).toEqual([]);
+    for (const trigger of ['onHit', 'onCastResolved']) expect(lire(gratuite(attribut(trigger)))).toEqual([]);
+    refuse(gratuite(attribut('onTurnStart')), 'joue à la touche');
+    refuse([{ options: [{ ...option('a'), dr: 0 }] }], 'une option gratuite');
+  });
+
   it('refuse une condition qui se lit ailleurs que sur le lanceur, à toute profondeur', () => {
     const groupe = (condition: object) => [{ condition, options: [option('a')] }];
     const surLaCible = { ...AVEUGLE_AU_LANCEUR, subject: { who: 'target', condition: 'aveugle' } };

@@ -1034,8 +1034,8 @@ const DECLARATIONS_D_OPS = {
   tenirEnSelle: nommerChamps(z.strictObject({ op: z.literal('tenirEnSelle') }), { op: { label: "opération" } }),
   ralentirLaCharge: nommerChamps(z.strictObject({ op: z.literal('ralentirLaCharge') }), { op: { label: "opération" } }),
   quitterLaRencontre: nommerChamps(z.strictObject({ op: z.literal('quitterLaRencontre') }), { op: { label: "opération" } }),
-  /** Jouée par `applyMiscast` (`crochetDImparfaite`) sur la table de la partie (`miscastTableId`). ADE II 04 l.162 */
-  incantationImparfaite: nommerChamps(z.strictObject({ op: z.literal('incantationImparfaite'), gravite: enumNomme({ mineure: 'Mineure' }) }), { op: { label: "opération" }, gravite: { label: 'gravité' } }),
+  /** Jouée par `applyMiscast` (`crochetDImparfaite`) sur la table de la partie (`miscastTableId`). ADE II 04 l.162 ; TOS 27 l.19 */
+  incantationImparfaite: nommerChamps(z.strictObject({ op: z.literal('incantationImparfaite'), gravite: enumNomme({ mineure: 'Mineure', majeure: 'Majeure', complication: 'Complication' }) }), { op: { label: "opération" }, gravite: { label: 'gravité' } }),
   /** Le Tableau des Oups !, tiré pour l'arme en main sur le jet manqué de l'auteur (`crochetDeLOups`). HEPG 30 l.17 */
   oups: nommerChamps(z.strictObject({ op: z.literal('oups') }), { op: { label: "opération" } }),
   martyr: nommerChamps(z.strictObject({ op: z.literal('martyr') }), { op: { label: "opération" } }),
@@ -4703,6 +4703,10 @@ export const effectTriggerSchema = enumNomme({
   onAttackResolved: 'Après une attaque résolue',
   onCastResolved: 'Après une incantation résolue',
   onMiscast: 'Sur une Imparfaite',
+  /** Le Sort du PORTEUR vient d'être dissipé, à son lancer (`applyCast`) ou plus tard (`appliquerLaDissipation`). TOS 27 l.19 */
+  onSortDissipe: 'Quand son Sort est dissipé',
+  /** Le Rituel du PORTEUR finit sans être lancé (`poursuivreLeRituel`). TOS 27 l.19 */
+  onRituelRompu: 'Quand son Rituel est rompu',
   /** Le PORTEUR vient de gagner son Distraire contre la victime (`resolveDistraire`). LDB 10 l.364 ; CRB 021 l.199 */
   onDistraction: 'En distrayant un adversaire',
   /** La touche du PORTEUR en mode Battement vient de battre la lame de la victime (`hitModifiers`). CRB 021 l.63 */
@@ -5391,7 +5395,7 @@ function refuserLaZoneIncomplete(flow: Flow<unknown>, ctx: z.RefinementCtx): voi
 
 /** Les adversaires que l'auteur désigne une fois son Test réussi : au plus `nombre`, à `portee` mètres, Engagés avec lui ou en
  *  Ligne de Vue. HEPG 30 l.29-33, l.65-69 ; TOS 29 ; SWC 04 l.147 */
-const auChoixDeLAuteurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const auChoixDeLAuteurSchema = nommerChamps(z.strictObject({
   nombre: formuleAuDRSchema,
   portee: formuleAuDRSchema.optional(),
   engages: z.literal(true).optional(),
@@ -5401,7 +5405,7 @@ const auChoixDeLAuteurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   portee: { label: 'portée (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   engages: { label: 'Engagés avec l’auteur' },
   enVue: { label: 'en Ligne de Vue' },
-}), { raison: 'les adversaires que l’auteur d’une manœuvre désigne après son Test', ticket: 7492 });
+});
 export type AuChoixDeLAuteur = z.output<typeof auChoixDeLAuteurSchema>;
 
 function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodType<D>, cout: z.ZodType<C>, test: z.ZodType<T>, renvoi: z.ZodType<R>, parEngage: boolean) {
@@ -5425,15 +5429,15 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     }), { kind: { label: "type"  }, cout: { label: "coût" }, prix: { label: "prix" }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, alternative: { label: "une branche est due" }, oui: { label: "oui" }, non: { label: "non" } }), 'flow.choice.invite')),
   ] as const;
   // HEP 30 ; TOS 29
-  const parAdversaire = () => variante('Pour chaque adversaire', structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
+  const parAdversaire = () => variante('Pour chaque adversaire', marquerProduit(nommerChamps(z.strictObject({
     kind: z.literal('pourChaque'),
     qui: z.union([
       variante('Tous les Engagés', enumNomme({ engages: 'adversaires Engagés avec l’auteur' })),
-      variante('Au choix de l’auteur', structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({ auChoix: auChoixDeLAuteurSchema }), { auChoix: { label: 'au choix' } }), 'arbreDeFlow', 'flow.each.auChoix'), { raison: 'les adversaires que l’auteur d’une manœuvre désigne après son Test', ticket: 7492 })),
+      variante('Au choix de l’auteur', marquerProduit(nommerChamps(z.strictObject({ auChoix: auChoixDeLAuteurSchema }), { auChoix: { label: 'au choix' } }), 'arbreDeFlow', 'flow.each.auChoix')),
     ]),
     aPortee: z.literal(true).optional(),
     faire: renvoi,
-  }), { kind: { label: "type" }, qui: { label: "pour chacun des" }, aPortee: { label: "à portée de son arme" }, faire: { label: "faire" } }), 'arbreDeFlow', 'flow.each'), { raison: 'le Flow qu’une manœuvre rejoue contre chaque adversaire Engagé, ou que son auteur désigne', ticket: 7491 }));
+  }), { kind: { label: "type" }, qui: { label: "pour chacun des" }, aPortee: { label: "à portée de son arme" }, faire: { label: "faire" } }), 'arbreDeFlow', 'flow.each'));
   const toutes = () => z.discriminatedUnion('kind', [...communes, parAdversaire()]);
   return parEngage ? toutes() : z.discriminatedUnion('kind', communes) as unknown as ReturnType<typeof toutes>;
 }
@@ -5804,7 +5808,7 @@ type AuPeche<O> = O extends unknown ? { [K in keyof O]: FeuilleAuPeche<O[K]> } :
 
 /** Les régimes d'une rangée de contrecoup : le dénouement joue l'invocation et la poussée (`finishMiscast`,
  *  `noyau/combatFlow.ts`). CRB 070 l.192, l.202 */
-const REGIMES_DU_CONTRECOUP = { opsDuWalkerDeCombat: 'admis', poussees: 'admis', [DUREE_DE_LA_SOURCE]: 'admis' } as const satisfies Regimes;
+const REGIMES_DU_CONTRECOUP = { opsDuWalkerDeCombat: 'admis', poussees: 'admis', 'grantPsychTrait.envers': 'admis', [DUREE_DE_LA_SOURCE]: 'admis' } as const satisfies Regimes;
 /** Liste d'ops EXÉCUTÉE au dialecte du Péché (régime `formule: 'peche'`), portée par une rangée de `miscast.json`. LDB 40 l.46 */
 export const opsAuPecheSchema = executeesDe(mecaniqueDe({ formule: 'peche', ...REGIMES_DU_CONTRECOUP }).gameOp);
 /** Une op de rangée de contrecoup, le Péché lié (`lierLesOps`, `engine/miscast.ts`). */
@@ -5821,14 +5825,16 @@ export const dureeDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObjec
   durationHours: { label: 'en heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
 }), { raison: 'la durée d’une rangée de contrecoup : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7377 });
 
-/** L'aire autour du lanceur où jouent les opérations et le Test de la rangée. CRB 070 l.173, l.196, l.207, l.209 */
+/** L'aire autour du lanceur où jouent les opérations et le Test de la rangée. CRB 070 l.173, l.196, l.207, l.209 ; TOS 27 l.40, l.43 */
 export const autourDuLanceurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   radiusMeters: formulaSinSchema,
   centreCompris: z.literal(true).optional(),
+  onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
   siPersonne: executeesDe(gameOpSchema).optional(),
 }), {
   radiusMeters: { label: 'rayon en mètres', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   centreCompris: { label: 'lanceur compris' },
+  onlyGroups: { label: 'groupes concernés', hint: 'Vide : tous' },
   siPersonne: { label: 'opérations sur le lanceur si personne n’est à portée' },
 }), { raison: 'l’aire d’une rangée de contrecoup : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7377 });
 export const flowSchema: z.ZodType<FlowAuteur> = FERMEE.flow;
@@ -5916,9 +5922,9 @@ export const triggeredEffectSchema: SchemaDEffetDeclencheAuteur = mecaniqueDe(RE
 /** L'effet déclenché d'une manœuvre (`effetDeclencheHorsSourcesSchema`), dont l'auteur peut jeter le Test, et dont les ops de
  *  crochet se jouent par le walker de combat. #7491 #7526 */
 export const effetDeclencheDeManoeuvreSchema: ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDeManoeuvreAuteur>>> = mecaniqueDe(REGIMES_DE_MANOEUVRE).triggeredEffect;
-/** L'effet déclenché d'un Domaine, joué par `applyTriggeredEffects` hors de `effectSourcesOf` : ni zone
- *  ni attaque gratuite. #5676 */
-export const effetDeclencheHorsSourcesSchema: SchemaDEffetDeclencheHorsSourcesAuteur = FERMEE.triggeredEffect;
+/** L'effet déclenché d'un Domaine ou d'un Dieu, joué par `applyTriggeredEffects` hors de `effectSourcesOf` : ni zone
+ *  ni attaque gratuite, ses ops de crochet au walker de combat (`exercerSurLaCible`). #5676 ; TOS 27 l.19 */
+export const effetDeclencheHorsSourcesSchema: SchemaDEffetDeclencheHorsSourcesAuteur = mecaniqueDe({ opsDuWalkerDeCombat: 'admis' }).triggeredEffect;
 export const shipCrewHitSchema = FERMEE.shipCrewHit;
 export const shipCritEntrySchema = FERMEE.shipCritEntry;
 

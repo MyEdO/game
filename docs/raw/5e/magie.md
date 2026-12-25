@@ -811,11 +811,35 @@ Liste : `CRB 074 l.65-91`.
 
 > « When a Lore of Dark Magic Spell is dispelled, a Ritual interrupted without completion, or every time a Casting Test exceeds +4 SL above the Casting Number, roll for a Complication. » — `TOS 27 l.19`
 
+> « Only elves may take this Talent. Using rituals, sacrifice, and careful negotiation, the magic user has bargained with a dark entity to protect them from the worst effects of *Dhar* on their body and soul. They must continue to placate the entity, who hungers for their soul and demands ever more sacrifice with each passing year. When they cast Spells from the Lore of Dark Magic, they can invest any Overcast SL in protecting themself from Corruption, see **Sorceress Pacts** on page 64. Each time they take this Talent, they can make another pact. » — `TOS 27 l.33`
+
+> « Any target who takes damage from a Lore of Dark Magic Spell experiences the sorceress's spite. If the sorceress causes Damage and casts with 3+ SL over the CN, she can choose an additional effect based on her soul pacts. She may use these abilities in conjunction with Overcasting Effects. » — `TOS 28 l.5`
+
 - **Portée** : le Casting Test d'un Sort du Lore of Dark Magic, et tout Test de Channelling (*Dhar*), quel que soit le Lore qu'il sert.
 - **Miscast** : toujours Major, sauf Talent *Instinctive Diction* ; les ingrédients n'y font rien.
 - **8 aux unités** : un Major Miscast et 1 Point de Corruption, Talent ou non.
 - **Yenlui** : lancer un Sort du Lore pousse un elfe vers le Dark Yenlui (`HEPG 16`).
 - **Complications** : d100, huit rangées (`TOS 27 l.35-46`), quand un Sort du Lore est dissipé, un Rituel interrompu, ou quand un Casting Test dépasse le CN de plus de 4 SL.
 - **Soul Pact** (`TOS 27 l.21-33`) : réservé aux elfes, Max 4 ; le lanceur place des SL d'Overcast pour se garder de la Corruption, un pacte par prise du Talent.
+- **Effet de pacte** (`TOS 28 l.5-15`) : à 3 DR ou plus au-delà du CN et si le Sort inflige des Dégâts, un seul effet au choix parmi ceux des pactes tenus, en plus de l'Overcast.
+
+| 1d100 | Complication | Référence |
+|---|---|---|
+| 01–11 | « Tongues of enervating force lash the world, leaving desaturated, branching scars on everything within WPB yards. Flesh regains its colour over several days, but inanimate objects are now permanently grey. » | `TOS 27 l.39` |
+| 12–24 | « A sensation of wrongness suffuses the souls of all living creatures within WPB yards. They must make a **Challenging (+0) Cool** Test, if they fail by −1 SL or more, they now *Fear* the caster. Any other failure, they gain *Hatred* towards the caster. » | `TOS 27 l.40` |
+| 25–36 | « Gravity shifts and skews. Liquids drip upward, small objects levitate, and the ground and air within WPB yards roils and pulsates. Tests related to physical movement suffer a −1 SL penalty for 8 Rounds. » | `TOS 27 l.41` |
+| 37–48 | « The natural cohesion of the world comes undone, twisting matter into tendrils and fractal patterns. Characters must take a **Challenging (+0) Cool** Test or their Trappings take 1 Damage and deteriorate to gain a Flaw. Roll 1d10: / 1–3 Ugly / 4–7 Shoddy / 8–0 Unreliable » | `TOS 27 l.42` |
+| 49–61 | « Thick black ichor pours from the orifices of all living creatures within WPB x 2 yards. Affected Characters make Perception and Language tests at −2 SL for 2D10 Rounds. » | `TOS 27 l.43` |
+| 62–74 | « The clashing energies disperse and leave a single dominant wind of magic for 1d10 Rounds. Only Spells from that Lore can be cast. » | `TOS 27 l.44` |
+| 75–87 | « Imps of Chaos flicker in and out of existence for 8 Rounds. They whisper sweet promises and terrible threats, penalising all Tests within WPB yards of the sorceress by −2 SL. This does not affect creatures with the *Undead* Trait. » | `TOS 27 l.45` |
+| 88–00 | « A shard of warpstone takes root in the world, clinging to reality like tar. The area within WPB yards of the shard becomes a source malign magical power (+2 SL to all Casting or Channelling Tests for the Lore of Dark Magic) and exposes all in the area to Major Corruption each Round they stay in the area of effect. » | `TOS 27 l.46` |
+
+| Pacte | Effet | Référence |
+|---|---|---|
+| Hekarti | « Spiteful Conjuration. Inflict an additional hit to the Body Hit Location with Damage equal to the base CN of the spell that ignores Armour Points. …or… » | `TOS 28 l.11` |
+| Hekarti | « Syphon Harm. Cancels Miscasts and Corruption gain. » | `TOS 28 l.12` |
+| Daemon of Slaanesh | « Object of Desire. The caster chooses 3 Characters within WPB yards who must take a Hard (−20) Cool Test. Those who fail are enchanted by the charm and beauty of the caster. For 2d10 Rounds, if they make any hostile actions against the caster, they must first pass a Hard (−20) Cool Test or receive the Surprised Condition. » | `TOS 28 l.13` |
+| Daemon of Tzeentch | « Reality Warp. Roll on the Minor Miscast Table, inflicting results on any one Character within WPB yards other than the caster. » | `TOS 28 l.14` |
+| Unaligned Daemon | « Infernal Influence. Caster gains the Daemonic 8+ Trait until the next Round. » | `TOS 28 l.15` |
 
 **Implémente :** [État calculé](../implemente.generated.md#5emagiedark-magic-corruption-complications-et-pactes)

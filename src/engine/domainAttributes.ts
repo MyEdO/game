@@ -51,10 +51,11 @@ export function domainMissileMods(
 }
 
 /** Les effets déclenchés des attributs que porte `spell` lancé par `caster` : celui de son Domaine (`domains.json › effects`)
- *  et celui de son Dieu Sombre (`gods.json › effects`, `dieuDuLancement`), chacun sous sa source. CRB 071 ; CRB 074.
+ *  et celui de son Dieu Sombre (`gods.json › effects`, `dieuDuLancement`), chacun sous sa source, puis ceux des options
+ *  prises (`attributs`). CRB 071 ; CRB 074 ; TOS 28 l.5.
  *  Le gating (cible adverse / vivante / mort-vivante / résistance par Talent) vit dans les Conditions Flow
  *  `relation`/`has`. Appliqués par le dispatcher `noyau/triggeredEffects` (walker `runPureFlowLines`, `noyau/combat/flowEval`). */
-export function effetsDesAttributs(caster: Combatant, spell: SpellDomainRef & { id?: string }, cat: Catalogue = catalogueDuProcessus()): TriggeredEffect[] {
+export function effetsDesAttributs(caster: Combatant, spell: SpellDomainRef & { id?: string; attributs?: readonly TriggeredEffect[] }, cat: Catalogue = catalogueDuProcessus()): TriggeredEffect[] {
   // `DomainData.effects` est typé avec la feuille `Effect` complète (couche state, pour l'éditeur de
   // Flow partagé) ; un rider de Domaine ne porte JAMAIS de transition/dialogue (que des `GameOp`), donc
   // le rétrécir à la feuille `EffectOp` engine-pure est SAIN (signature publique du moteur = pure, #8).
@@ -64,6 +65,7 @@ export function effetsDesAttributs(caster: Combatant, spell: SpellDomainRef & { 
   return [
     ...(domaine ? sous(domaine.effects, { kind: 'domaine', id: domaine.id }) : []),
     ...(dieu ? sous(dieu.effects, { kind: 'dieu', id: dieu.id }) : []),
+    ...(spell.attributs ?? []),
   ];
 }
 

@@ -86,7 +86,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onCombatEnd: 'À la fin du combat', onRoundEnd: 'À la fin du Round', onTurnStart: 'Au début de son tour',
     onTurnEnd: 'À la fin de son tour', onHorloge: 'À intervalle régulier', onWake: 'Au réveil', onReveilDuDormeur: 'Réveillé de force',
     onAttackResolved: 'Après une attaque résolue', onCastResolved: 'Après une incantation résolue',
-    onMiscast: 'Sur une Imparfaite', onDistraction: 'En distrayant un adversaire',
+    onMiscast: 'Sur une Imparfaite', onSortDissipe: 'Quand son Sort est dissipé', onRituelRompu: 'Quand son Rituel est rompu', onDistraction: 'En distrayant un adversaire',
     onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',
     onDesarmement: 'En désarmant un adversaire', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onOwnTestFailed: 'En échouant à un Test', onOwnTestPassed: 'En réussissant un Test',

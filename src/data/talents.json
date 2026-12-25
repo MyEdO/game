@@ -16507,6 +16507,234 @@
     ]
   },
   {
+    "id": "pacte-d-ame",
+    "type": "talents",
+    "label": "Pacte d’âme",
+    "max": 4,
+    "test": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "talent-soul-pact",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2839447cdef6659b"
+        }
+      ]
+    },
+    "specs": [
+      {
+        "id": "hekarti",
+        "label": "Hekarti"
+      },
+      {
+        "id": "demon-de-slaanesh",
+        "label": "Démon de Slaanesh"
+      },
+      {
+        "id": "demon-de-tzeentch",
+        "label": "Démon de Tzeentch"
+      },
+      {
+        "id": "demon-sans-allegeance",
+        "label": "Démon sans allégeance"
+      }
+    ],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 63,
+      "note": "TOS 27 l.29-33 ; TOS 28 l.5-15"
+    },
+    "when": {
+      "kind": "has",
+      "who": "caster",
+      "what": "group",
+      "ref": {
+        "id": "elfe"
+      }
+    },
+    "refus": {
+      "texte": "Seul un elfe peut lier son âme par un tel pacte.",
+      "adapteDe": {
+        "book": "temple-of-spite",
+        "page": 63,
+        "note": "TOS 27 l.33"
+      }
+    },
+    "surincantation": {
+      "domaine": {
+        "id": "dhar"
+      },
+      "groupes": [
+        {
+          "options": [
+            {
+              "id": "proteger-son-ame",
+              "label": "Protéger son âme",
+              "dr": 1,
+              "epargne": 1
+            },
+            {
+              "id": "proteger-son-ame-encore",
+              "label": "Protéger son âme davantage",
+              "dr": 1,
+              "epargne": 1
+            }
+          ]
+        },
+        {
+          "condition": {
+            "kind": "has",
+            "who": "caster",
+            "what": "talent",
+            "ref": {
+              "id": "pacte-d-ame",
+              "spec": "hekarti"
+            }
+          },
+          "marge": 3,
+          "siDegats": true,
+          "options": [
+            {
+              "id": "conjuration-vengeresse",
+              "label": "Conjuration vengeresse",
+              "dr": 0,
+              "attribut": [
+                {
+                  "trigger": "onHit",
+                  "on": "victime",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "indiceOf": true
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": true,
+                          "localisation": "corps",
+                          "min": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "siphon-du-mal",
+              "label": "Siphon du mal",
+              "dr": 0,
+              "epargne": "tout"
+            }
+          ]
+        },
+        {
+          "condition": {
+            "kind": "has",
+            "who": "caster",
+            "what": "talent",
+            "ref": {
+              "id": "pacte-d-ame",
+              "spec": "demon-de-tzeentch"
+            }
+          },
+          "marge": 3,
+          "siDegats": true,
+          "options": [
+            {
+              "id": "torsion-du-reel",
+              "label": "Torsion du réel",
+              "dr": 0,
+              "attribut": [
+                {
+                  "trigger": "onCastResolved",
+                  "on": "soi",
+                  "flow": {
+                    "kind": "pourChaque",
+                    "qui": {
+                      "auChoix": {
+                        "nombre": 1,
+                        "portee": {
+                          "bonusOf": "force-mentale"
+                        }
+                      }
+                    },
+                    "faire": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "incantationImparfaite",
+                            "gravite": "mineure"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "condition": {
+            "kind": "has",
+            "who": "caster",
+            "what": "talent",
+            "ref": {
+              "id": "pacte-d-ame",
+              "spec": "demon-sans-allegeance"
+            }
+          },
+          "marge": 3,
+          "siDegats": true,
+          "options": [
+            {
+              "id": "influence-infernale",
+              "label": "Influence infernale",
+              "dr": 0,
+              "attribut": [
+                {
+                  "trigger": "onCastResolved",
+                  "on": "soi",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "demoniaque",
+                            "value": 8
+                          },
+                          "durationRounds": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "maison": "Le livre ne chiffre pas ce que rachètent les DR investis contre la Corruption (TOS 27 l.33) : 1 DR, le pas de Surincantation de la 5e, épargne 1 Point de ce lancer, deux fois au plus : celui du 8 et celui de la table. La Torsion du réel frappe un adversaire. Valeurs révisables."
+  },
+  {
     "id": "benediction-de-lileath",
     "type": "talents",
     "label": "Bénédiction de Lileath",

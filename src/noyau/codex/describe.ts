@@ -173,14 +173,20 @@ export function spellFlowSection(flow: Flow | undefined, etats: readonly EtatDec
   return rows.length ? { title, layout: 'list', rows } : null;
 }
 
+/** Une option de Surincantation et ce qu'elle coûte. LDB 47 l.17 ; TOS 28 l.5 */
+export const nomDeLOption = ({ label, dr }: Pick<OptionDuLancement, 'label' | 'dr'>): string =>
+  (dr ? t('codex.surincantation.option', { label, dr }) : label);
+
 /** Ce qu'une option de Surincantation change et joue, sur une ligne. LDB 47 l.17 */
-export const effetDeLOption = ({ remplace, sort, effects }: Pick<OptionDuLancement, 'remplace' | 'sort' | 'effects'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
+export const effetDeLOption = ({ remplace, sort, effects, epargne, attribut }: Pick<OptionDuLancement, 'remplace' | 'sort' | 'effects' | 'epargne' | 'attribut'>, etats: readonly EtatDeclare[], cat: Catalogue): string => [
   remplace && t('codex.surincantation.remplace'),
   sort?.range && t('codex.surincantation.portee', { v: formatSpellRange(sort.range) }),
   sort?.target && t('codex.surincantation.cible', { v: formatSpellTarget(sort.target) }),
   sort?.duration && t('codex.surincantation.duree', { v: formatSpellDuration(sort.duration) }),
   sort?.damage !== undefined && t('codex.surincantation.degats', { v: sort.damage }),
   effects && humanizeFlow(effects, etats, cat),
+  epargne && (epargne === 'tout' ? t('codex.surincantation.epargneTout') : t('codex.surincantation.epargne', { n: epargne })),
+  ...(attribut ?? []).map((e) => humanizeFlow(e.flow, etats, cat)),
 ].filter(Boolean).join(' ; ');
 
 /** Le prix d'un groupe d'options, subi par le lanceur. LDB 47 l.17 */
@@ -191,12 +197,13 @@ export const prixDeLOption = (prix: GameOp[], etats: readonly EtatDeclare[], cat
  *  DR, ce qu'elle change et ce qu'elle joue. LDB 47 l.17 */
 export function surincantationSection(groupes: EntreeDuDataset<'spells'>['surincantation'], etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
   if (!groupes?.length) return null;
-  const rows = groupes.flatMap(({ condition, prix, echelle, options }): CodexRow[] => [
+  const rows = groupes.flatMap(({ condition, prix, echelle, marge, siDegats, options }): CodexRow[] => [
     ...(condition ? [{ t: 'sub', label: t('codex.describe.si', { v: humanizeCondition(condition, etats, false, cat) }) } as const] : []),
+    ...(marge ? [{ t: 'text', text: t(siDegats ? 'codex.surincantation.margeEtDegats' : 'codex.surincantation.marge', { dr: marge }) } as const] : []),
     ...(prix ? [{ t: 'kv', k: t('codex.surincantation.prix'), v: prixDeLOption(prix, etats, cat) } as const] : []),
     ...(echelle ? [{ t: 'text', text: t('codex.surincantation.echelle') } as const] : []),
     ...(options ?? []).map((option) => ({
-      t: 'kv', k: t('codex.surincantation.option', { label: option.label, dr: option.dr }), v: effetDeLOption(option, etats, cat),
+      t: 'kv', k: nomDeLOption(option), v: effetDeLOption(option, etats, cat),
     } as const)),
   ]);
   return { title: t('codex.surincantation.titre'), layout: 'list', rows };

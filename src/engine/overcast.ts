@@ -9,7 +9,7 @@
 
 import type { SpellData } from '../data';
 import type { GameOp, PerSL } from './ops';
-import { opsRetenues } from './flowCore';
+import { opsRetenues, type TriggeredEffect } from './flowCore';
 import { murDuSort, type SpellRange, type SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
 import type * as surincantation from '../data/schemas/defs/surincantation';
@@ -66,9 +66,10 @@ export interface OvercastSpell {
 }
 
 /** Ce qu'un Sort sous option garde de sa description : les valeurs imprimées que ses options changent, absent sans option
- *  prise. LDB 47 l.15 */
+ *  prise, et les effets d'attribut de ses options (`effetsDesAttributs`). LDB 47 l.15 ; TOS 28 l.5 */
 export interface AuxValeursInitiales {
   initiales?: Required<Pick<OvercastSpell, 'range' | 'target' | 'duration'>>;
+  attributs?: readonly TriggeredEffect[];
 }
 
 /** Les échelles et les paliers que l'option du Sort paie (`de: 'option'`), ceux des tables qu'il tire compris. */

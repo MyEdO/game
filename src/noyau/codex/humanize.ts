@@ -1084,7 +1084,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     ].join('');
     case 'interruptFocus': return t(o.sansContrecoup ? 'codex.op.focalisationPerdue' : 'codex.op.focalisationInterrompue');
     case 'oups': return t('codex.op.maladresse');
-    case 'incantationImparfaite': return t('codex.op.incantationImparfaite');
+    case 'incantationImparfaite': return t(`codex.op.incantationImparfaite.${o.gravite}`);
     case 'breakBlade': return t('codex.op.lameBrisee');
     case 'desarconner': return t('codex.op.desarconner');
     case 'tenirEnSelle': return t('codex.op.tenirEnSelle');

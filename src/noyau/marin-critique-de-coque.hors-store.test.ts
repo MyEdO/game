@@ -119,7 +119,7 @@ describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé
     const attendu = evaluateMissile(mage, structuredClone(marin), sort, mres).woundsLost ?? 0;
     expect(attendu).toBeGreaterThan(0);
     expect(mres.woundsLost ?? 0).not.toBe(attendu);
-    const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: mage.id, de: mage.id, targetId: nav.id, spell: sort, mres, zoneTalentMod: 0, critWound: false, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0 } };
+    const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: mage.id, de: mage.id, targetId: nav.id, spell: sort, mres, margeSurLeNi: 0, zoneTalentMod: 0, critWound: false, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0 } };
     critiqueDEquipage(1, mage, nav, marin, coup);
     expect(enJeu('marin').wounds.current).toBe(40 - attendu);
   });

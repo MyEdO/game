@@ -80,7 +80,7 @@ export const remplacementDeTableSchema = <T extends z.ZodType<readonly string[]>
   });
 
 /** La gravité d'un tirage. LDB 46 l.34, l.58 ; LDB 40 l.54 */
-export const graviteSchema = enumNomme({ mineure: 'mineure', majeure: 'majeure', colere: 'Colère des dieux' } satisfies Record<MiscastSeverity, string>);
+export const graviteSchema = enumNomme({ mineure: 'mineure', majeure: 'majeure', colere: 'Colère des dieux', complication: 'Complication magique' } satisfies Record<MiscastSeverity, string>);
 
 /** La relance qu'une rangée prescrit : `fois` jets (1) sur la table de `gravite` (celle en cours), dont chaque dé effectif
  *  d'au moins `relancerDes` se relance ; `sansRemplacement`, la table qui relance n'en remplace plus aucune pour ces jets ni

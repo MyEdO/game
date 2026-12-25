@@ -874,6 +874,8 @@ export interface ToucheDeProjectile {
   targetId: string;
   spell: SortJoue;
   mres: CastResult & Partial<MissileResult>;
+  /** Les DR du Test au-delà du NI. TOS 28 l.5 ; CCF 14 l.29 */
+  margeSurLeNi: number;
   /** Modificateur de DR du TALENT de la zone du lancement. Une cible touchée HORS de cette zone
    *  (rebond d'« Attaques en chaîne ») est SA propre zone : elle porte alors son propre Talent. */
   zoneTalentMod: number;
@@ -1046,6 +1048,8 @@ export interface SortSurLaCible {
   roll: number;
   /** DR du Sort tel que le subit la cible (`drDuSortContre`). */
   sl: number;
+  /** Les DR du Test au-delà du NI. TOS 28 l.5 ; CCF 14 l.29 */
+  margeSurLeNi: number;
   /** Marge de DR de l'opposition perdue par la cible (`opposedOutcome`). */
   marge?: number;
   duree: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'>;
@@ -1178,6 +1182,8 @@ export interface PendingMiscastStep {
   tirageGarde?: true;
   /** Points de Corruption que chaque jet coûte au lanceur (`contrecoup.corruptionParTirage`). LDB 49 l.5 */
   corruptionParTirage?: number;
+  /** Points de Corruption que le jet n'inflige pas au lanceur, sur ceux du jet d'abord, puis sur ceux de la rangée (`epargne`). TOS 27 l.33 */
+  epargneDeCorruption?: number;
   /** Ceux qui subissent le tirage, le même pour tous ; absent : le lanceur seul. EDOC 13 l.232 */
   sujets?: string[];
   suppressReveal?: boolean;

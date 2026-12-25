@@ -764,6 +764,10 @@ Les sorts marqués **ZdE** affectent tous les individus à l'intérieur de ce **
 
 > **Verbatim** (`EDOC 13 l.230`) : « Lorsque vous lancez des Sorts avec *Dhar*, des Surincantations se produisent pour chaque +1 DR obtenu au-dessus du Niveau d'Incantation du Sort, et non pour chaque +2 DR. »
 
+> **Verbatim** (`CCF 14 l.29`) : « Any target who takes damage from a Lore of Dark Magic spell experiences the sorceress's vicious spite. In addition to Overcasting, any success with 3+ SL over the CN inflicts 2 x SL additional hits to the Body Hit Location with Damage equal to the base CN of the spell that ignores Armour Points. »
+
+- **Attribut du Lore of Dark Magic** (`CCF 14 l.29`, VO) : une cible blessée, à 3 DR ou plus au-delà du NI, reçoit au Corps 2 × ces DR touches de plus, chacune aux Dégâts du NI, sans PA. Le livre ne dit pas quel « SL » se double : lu comme les DR au-delà du NI (maison, révisable).
+
 **Influence maléfique de Tzeentch** (`EDOC 13 l.250-258`) : dans une zone qu'il influence, un résultat contenant un 9 en Incantation ou en Focalisation coûte une Incantation imparfaite mineure et donne *Empreint de Magie* (+1 DR aux Sorts lancés à Bonus de Force Mentale mètres, une fois par lancement) jusqu'au début du prochain tour ; 99, une Incantation imparfaite majeure et une Horreur rose à 1d10 mètres.
 
 **Option : Sorts du Chaos** (`EDOC 13 l.293-295`) : les ingrédients n'y protègent de rien ; tout double en Focalisation ou en Langue (Magick) fait perdre 1 Augmentation hors de la Carrière actuelle, à défaut un Talent d'une autre Carrière, à défaut 1d10 Intelligence.

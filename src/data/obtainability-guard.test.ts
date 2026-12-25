@@ -54,12 +54,13 @@ import { idDeFixture } from './idDeFixture.testkit';
  *
  * #7492 : `danse-de-l-epee` (HEPG 30) et `dons-de-khaine` (TOS 29), Talents d'une école et d'un culte dont les Carrières
  * ne sont pas au catalogue (HEPG 28, #7494) ; leurs listes (`ouvrirDesTalents`) s'obtiennent par eux → 0 → 2.
+ * `pacte-d-ame` (TOS 27 l.29-33), Talent des sorcières druchii, dont la Carrière n'est pas au catalogue non plus → 2 → 3.
  *
  * Toute RÉGRESSION (compte qui grimpe sans nouveau `codexOnly` justifié) fait échouer la garde ; une
  * baisse (contenu réellement câblé) doit ABAISSER ce nombre ici — jamais l'inverse.
  */
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const BASELINE = { talents: 2, spells: 0 };
+const BASELINE = { talents: 3, spells: 0 };
 
 describe('chemins d’obtention d’un niveau alternatif', () => {
   const { etude, autre, variante, livre } = lignesDeTest();

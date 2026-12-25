@@ -1943,7 +1943,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   //  Le marquage des Blessures au total (`blessuresAuTotal`, #3060) y descend : la liste qui porte
   //  l'`attrMod` couvre ses descentes.
   const blessuresAuTotal = ctx.blessuresAuTotal ?? (ops.some((o) => o.op === 'attrMod' && o.attr === 'wounds' && o.auTotal) ? true : undefined);
-  let uidsEnJeu: readonly string[] = [ctx.objet ?? []].flat();
+  let uidsEnJeu: readonly string[] | undefined = ctx.objet === undefined ? undefined : [ctx.objet].flat();
   let lot: readonly string[] = [];
   const mettreEnJeu = (uids: readonly string[]): void => { uidsEnJeu = uids; ctx.onDon?.(uids); };
   const imbrique = (extra?: Partial<OpsCtx>): OpsCtx => ({ ...ctx, blessuresAuTotal, objet: uidsEnJeu, onDon: mettreEnJeu, des: undefined, ...extra, catalogue: cat });
@@ -1960,10 +1960,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
     if (!d) throw new Error(`op « ${ops[rang]?.op} » : dé « ${champ} » non DÉCLARÉ (DES_DUNE_OP) — la porte ne peut pas l'ouvrir, et il tomberait en silence.`);
     return deTombe(ctx, cleDeDe(rang, champ));
   };
-  const objetsEnJeu = (): ItemInstance[] => (target.items ?? []).filter((it) => uidsEnJeu.includes(it.uid));
+  const objetsEnJeu = (): ItemInstance[] => (target.items ?? []).filter((it) => uidsEnJeu?.includes(it.uid));
   const auMoinsUnObjetEnJeu = (op: string): [ItemInstance, ...ItemInstance[]] => {
     const [premier, ...autres] = objetsEnJeu();
-    return [garanti(premier, uidsEnJeu[0] ?? op, 'objet en jeu'), ...autres];
+    return [garanti(premier, uidsEnJeu?.[0] ?? op, 'objet en jeu'), ...autres];
   };
   lotDOps: for (const [iOp, o] of ops.entries()) {
     if (o.op !== 'giveTrapping') lot = [];
@@ -2174,8 +2174,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         }
         const list = [...(target.psychState ?? [])];
         const type = o.type.id;
+        // LDB 21 l.25 ; TOS 27 l.40
+        const sourceId = o.sourceId ?? (psychResolution(type, cat).mode === 'etendu' && ctx.auteurId ? ctx.auteurId : undefined);
         const cible = o.cible === undefined ? undefined : cibleDeRef(o.cible);
-        const at = rangDeLaPose(list, o);
+        const at = rangDeLaPose(list, { ...o, sourceId });
         const avant = at >= 0 && isPsychAfflictionActive(list[at], cat);
         const precedente: Partial<(typeof list)[number]> = at >= 0 ? list[at] : {};
         const { calmeDR: _calmeDR, surmontee: _surmontee, fromTest: _fromTest, ...gardee } = precedente;
@@ -2184,7 +2186,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...gardee,
           type,
           ...(cible !== undefined ? { cible } : {}),
-          ...(o.sourceId != null ? { sourceId: o.sourceId } : {}),
+          ...(sourceId != null ? { sourceId } : {}),
           ...(o.cause != null ? { cause: o.cause.id } : {}),
           ...(o.indice != null ? { indice: Math.max(0, formuleDuCtx(o.indice, sujets, ctx)) } : {}),
           ...(o.calmeDR != null ? { calmeDR: Math.max(0, formuleDuCtx(o.calmeDR, sujets, ctx)) } : {}),
@@ -2381,6 +2383,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'poserDesQualites': {
+        if (uidsEnJeu && !uidsEnJeu.length) break;
         const enJeu = auMoinsUnObjetEnJeu(o.op);
         if (estOpAChoix(o)) {
           const options = qualitesAuChoix(o.auChoix, enJeu[0], cat).map((id) => ({ key: id, label: libelleDeRef('qualities', { id }, undefined, cat) }));
@@ -2837,7 +2840,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         endommager(target, damageLeatherArmour(target, cat)!); // `opSansObjet` : un cuir à user
         break;
       case 'damageWornGear': {
-        for (const fait of endommagerLEquipementPorte(target, cat)) endommager(target, fait);
+        const { faits, uids } = endommagerLEquipementPorte(target, cat);
+        for (const fait of faits) endommager(target, fait);
+        mettreEnJeu(uids);
         break;
       }
       case 'suppressPsych': {

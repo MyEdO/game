@@ -110,6 +110,7 @@ export interface SortEnAttente {
   centre: Pt;
   spell: SpellData;
   res: CastResult;
+  margeSurLeNi: number;
   critWound: boolean;
   overcastDamageSteps: number;
   overcastDurationSteps: number;

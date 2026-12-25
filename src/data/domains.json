@@ -1967,6 +1967,35 @@
       "composantSansEffet": true,
       "corruptionParTirage": 1
     },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "relation",
+            "who": "target",
+            "is": "adversaire"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "hemorragique"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
     "focalisation": [
       "dhar"
@@ -2037,6 +2066,12 @@
         "book": "temple-of-spite",
         "page": 63,
         "note": "TOS 27 l.11-13"
+      },
+      {
+        "book": "corsairs-of-captain-flariel",
+        "page": 8,
+        "note": "CCF 14 l.29",
+        "quote": "Any target who takes damage from a Lore of Dark Magic spell experiences the sorceress's vicious spite."
       }
     ],
     "famille": "chaos",
@@ -2097,6 +2132,77 @@
         }
       ]
     },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              },
+              {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 3
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "times": {
+                      "of": {
+                        "times": {
+                          "of": {
+                            "sl": true
+                          },
+                          "factor": 2
+                        }
+                      },
+                      "factor": {
+                        "minimum": 1,
+                        "of": {
+                          "sum": [
+                            {
+                              "indiceOf": true
+                            },
+                            {
+                              "times": {
+                                "of": {
+                                  "surLaCible": {
+                                    "bonusOf": "endurance"
+                                  }
+                                },
+                                "factor": -1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true,
+                  "localisation": "corps"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
     "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident. Type de Souffle, lecture révisable de LDB 47 l.509 (#3060, #7056) : celui de la Sorcellerie et de la Nécromancie, qui canalisent Dhar. Contrecoup (EDOC 13 l.228-232), lectures révisables : le 88 joue à la place du 8 et du double qu’il contient ; un composant utilisé allège le tirage pour toute la zone, l’Influence corruptrice restant due ; l’échelle qu’un Sort imprime garde son intervalle, seul le pas de Surincantation tombe à 1 DR. En 5e (TOS 27 l.13), un 88 raté tire deux fois : la Maladresse et le 8.",
     "variants": [
       {
@@ -2140,7 +2246,68 @@
               "imparfaite": "majeure"
             }
           ]
-        }
+        },
+        "effects": [
+          {
+            "trigger": "onSortDissipe",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "incantationImparfaite",
+                    "gravite": "complication"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trigger": "onRituelRompu",
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "incantationImparfaite",
+                    "gravite": "complication"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trigger": "onCastResolved",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 5
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "incantationImparfaite",
+                      "gravite": "complication"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
       }
     ]
   },
