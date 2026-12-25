@@ -64,6 +64,8 @@ export interface ItemCapabilities {
   disarmImmune?: boolean;
   /** Objet lancé détruit, qui ne tombe pas au sol (`appliquerLaTouche`, `noyau/combatFlow.ts`). #4330 */
   detruitAuLancer?: boolean;
+  /** Employé contre une porte ou un mur, il en vient à bout (`enfoncerUnePorte.ts`). VDM 03 l.752 */
+  dissoutLObstacle?: boolean;
   /** Armure de monture, portée par la bête et jamais équipée par une dotation (`harnacher`, `noyau/mount.ts`). AA 09 l.184 ; ADE I 07 l.66 ; #4135 */
   armureDeMonture?: boolean;
   /** Arme à corde séparable (Lance-harpon, ADE II 02 l.720 : « Si la corde est séparée de la flèche, la
@@ -78,7 +80,7 @@ export interface ItemCapabilities {
   /** Ce que l'objet a perdu ne se répare pas (`engine/repair.ts`). TOS 20 l.9 */
   irreparable?: boolean;
 }
-export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'atoutsPayants' | 'qualitesHorsArme' | 'contre' | 'groups' | 'gatedByRule' | 'avantagesDuModele' | 'remplace' | 'valeurDeRevente' | 'horsCommerce' | 'consequences' | 'aliment' | 'lassitude' | 'reutilisable' | 'doses' | 'dosesParUsage' | 'permanentAuNiemeUsage' | 'payeDuMouvement' | 'roundsDeTraitement' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'outillage' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations' | 'fabrication'> {
+export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'atoutsPayants' | 'qualitesHorsArme' | 'contre' | 'groups' | 'gatedByRule' | 'avantagesDuModele' | 'remplace' | 'valeurDeRevente' | 'clientele' | 'horsCommerce' | 'consequences' | 'aliment' | 'lassitude' | 'reutilisable' | 'doses' | 'dosesParUsage' | 'permanentAuNiemeUsage' | 'payeDuMouvement' | 'roundsDeTraitement' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'refraction' | 'outillage' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations' | 'fabrication'> {
   /** id STABLE (slug du libellé) — cible des `TrappingRef`, robuste au renommage. */
   id: string;
   label: string;

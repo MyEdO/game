@@ -1,0 +1,62 @@
+/** Le Bouton Brûlant de Katarina Briesach (MyEdO/game#7699) : son toucher met le feu sans blesser, et il corrompt qui le porte.
+ *  ACE 11 l.86-100 */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { attackTestOf } from '../engine/combat';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import type { Combatant, SkillInstance } from '../engine/types';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
+import { applyAttackResult, resolveAttack } from './combatFlow';
+import type { BattleState } from './etat';
+import { emptyScene } from './monde/scene';
+
+const BOUTON = 'bouton-brulant';
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc({ graine: 7699 }); });
+
+/** Katarina et son bouton, en main ou au fond du sac. */
+function porteur(equipped = true): Combatant {
+  const h = combattantDeTest({
+    id: 'katarina', label: 'Katarina', kind: 'heros', wounds: blessuresDeBase(20), pos: { x: 4, y: 4 }, characteristics: { 'capacite-de-combat': 55, force: 45 } as Combatant['characteristics'],
+    skills: [{ id: 'corps-a-corps', spec: 'bagarre', characteristic: 'capacite-de-combat', advances: 40 } as SkillInstance], items: [{ ...itemFromTrappingById(BOUTON, idsDeTest)!, equipped }],
+  });
+  if (equipped) recomputeLoadout(h);
+  return h;
+}
+
+describe('le Bouton Brûlant (ACE 11 l.100)', () => {
+  it('touche par un Test opposé de Corps à corps (Bagarre) : un État En flammes, aucune Blessure', () => {
+    const [h, e] = [porteur(), combattantDeTest({ id: 'e', label: 'E', kind: 'ennemi', important: true, wounds: blessuresDeBase(20), pos: { x: 5, y: 4 }, characteristics: { 'capacite-de-combat': 5, agilite: 5, endurance: 30 } as Combatant['characteristics'] })];
+    const arme = h.weapons.find((w) => w.trappingId === BOUTON) ?? h.weapons[0];
+    expect(attackTestOf(h, arme, 'melee', { cat: catalogueDuProcessus() })).toMatchObject({ skill: { id: 'corps-a-corps', spec: 'bagarre' } });
+    banc.setState({ battle: { combatants: [h, e], order: [h.id, e.id], baseOrder: [h.id, e.id], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState, mode: 'battle', scene: emptyScene('s', 10, 10), party: [h] });
+    const cible = () => banc.getState().battle!.combatants.find((c) => c.id === 'e')!;
+    let res = resolveAttack(banc.getState, h, cible(), arme)!.res;
+    for (let i = 0; i < 30 && (!res.hit || res.critical); i++) res = resolveAttack(banc.getState, h, cible(), arme)!.res;
+    expect(res.hit, 'une touche sans Coup Critique').toBe(true);
+    applyAttackResult(banc.getState, banc.setState, h, cible(), arme, res);
+    draineCascade(banc.getState);
+    expect([cible().wounds.current, cible().conditions?.find((c) => c.id === 'en-flammes')?.value]).toEqual([20, 1]);
+  });
+
+  it.each([[true, ['mineure']], [false, []]])('au doigt ou en main %j, un jour l’expose à %j', (equipped, niveaux) => {
+    const h = porteur(equipped);
+    banc.setState({ party: [h] });
+    const { gameTime } = banc.getState();
+    banc.setState({ lastUpkeepDay: dayIndex(gameTime), lastNightDay: dayIndex(gameTime) });
+    banc.getState().avancerLHorloge(MINUTES_PER_DAY);
+    const s = banc.getState();
+    expect([s.pendingCorruption, ...s.corruptionQueue].flatMap((p) => (p?.heroId === h.id && 'level' in p ? [p.level] : []))).toEqual(niveaux);
+  });
+
+  it('se lit au Compendium, aux mains de Katarina', () => {
+    const cat = catalogueDuProcessus();
+    expect(entreeDe('trappings', BOUTON, cat)?.descRef).toBeDefined();
+    expect(entreeDe('creatures', 'katarina-briesach', cat)?.trappings).toContainEqual({ id: BOUTON });
+  });
+});

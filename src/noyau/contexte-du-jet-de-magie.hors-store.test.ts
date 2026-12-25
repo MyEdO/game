@@ -282,7 +282,7 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
     const pas = new Map<string, { apres: Combatant; cle: string }[]>();
     const jets = Array.from({ length: 100 }, (_, i) => resolveFocus(w, sort, deFixe(i + 1), undefined, atSea, 0, {}, {}, cat));
     const depuis = (c: Combatant) => jets.map((jet) => {
-      const { dr, malepierreConsumed } = drDuJetDeFocalisation(c, sort, { success: jet.success, sl: jet.sl ?? 0 }, atSea, cat);
+      const { dr, malepierreConsumed } = drDuJetDeFocalisation(c, sort, { success: jet.success, sl: jet.sl ?? 0 }, atSea, {}, cat);
       const { total } = progresDeFocalisation(sort, { ...jet, dr }, c, ni, cat);
       const apres = { ...c, items: c.items?.map((it) => ({ ...it })), focus: { spell: sort.id, dr: jet.isCritical ? focusCriticalDR(c, total, ni, cat) : total } };
       consumeMalepierre(apres, malepierreConsumed, cat);

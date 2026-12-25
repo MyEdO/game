@@ -47,7 +47,7 @@ export function candidatsDuGroupe<V extends VoieDuTest = VoieDuTest>(
     const v = typeof voies === 'function' ? voies(actor) : voies;
     return sontDesVoies(v) ? v : [{ test: v } as V];
   };
-  const valeurSeule = (c: Combatant, test: SujetDuJet): number => (c === opts.impose ? opts.valeurEtrangere : undefined) ?? testValue(c, test, opts.sense, cat) + (opts.extraMod?.(c) ?? 0);
+  const valeurSeule = (c: Combatant, test: SujetDuJet): number => (c === opts.impose ? opts.valeurEtrangere : undefined) ?? testValue(c, { ...test, contexte: opts.contexte, menace: opts.menace }, opts.sense, cat) + (opts.extraMod?.(c) ?? 0);
   const chance = (c: Combatant, v: V): number => {
     const valeur = valeurSeule(c, v.test) + (v.surLaCible ?? []).reduce((n, l) => n + l.value, 0);
     return valeur + gainDuSolde(c, v, valeur, opts, cat);

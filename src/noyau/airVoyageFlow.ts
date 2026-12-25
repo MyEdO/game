@@ -386,7 +386,7 @@ function ouvrirLaTranche(get: Get, set: Set): SuiteDeVol {
   if (revueDue(get) === undefined) return tenirLaTranche(get, set);
   const guet = altitude > 0 && tempeteEnVue(windForce, windDir, catalogue) ? monoStep({
     id: idDEtape(get, 'volGuet'), kind: 'volGuet', label: t('air.guet'), icon: 'interface/attention', difficulty: navigationAerienne(catalogue).guet.difficulty,
-    groupe: { membres: equipageApte(party) }, test: { skill: { id: 'perception' } }, stake: enjeu('vol-guet', catalogue),
+    groupe: { membres: equipageApte(party) }, test: { skill: { id: 'perception' } }, contexte: 'objetsEloignes', stake: enjeu('vol-guet', catalogue),
   }, catalogue) : undefined;
   return suspendre(guet ?? etapeDeRevue(get, 'volRevueDuVent'));
 }

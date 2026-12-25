@@ -37,6 +37,7 @@ import { cibleCodex, porteurDeLaManoeuvre } from '../../data/schemas/catalogue/r
 import type { FoyerDeRegle, SourceRef, SpecsSource } from '../../data/schemas/grammaire/valeurs';
 import {
   availabilitySchema,
+  difficultySchema,
   capaciteDObjetSchema,
   drunkennessOutcomeSchema,
   conservationSchema,
@@ -127,7 +128,7 @@ import {
   fabriqueDuCatalogue,
   nomDeLOption,
   ouvrageFixeDe,
-  texteDesDR,
+  texteDeLOption,
 } from '../../engine/ouvrages';
 import { careersForSpecies, porteurDuDeDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette, tableOuverte, type DeDeTable, type PorteurDeDe } from '../../engine/tables';
@@ -697,16 +698,19 @@ const equipementDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>): str
 };
 
 /** Les DR du Test étendu de l'Activité `a`, `null` sans Test étendu. EDOC 08 l.161 ; LDB 23 l.76-95 ; LSS 42 l.17, l.50 */
-function valeurDuTestEtendu(a: EntreeDuDataset<'activities'>): string | null {
+function valeurDuTestEtendu(a: EntreeDuDataset<'activities'>, cat: Catalogue): string | null {
   if (a.extended) return a.extended.drPerStage === undefined ? tr('codex.fiche.reussiteParEtape') : tr('codex.fiche.drEtape', { drPerStage: a.extended.drPerStage });
   if (fabriqueDuCatalogue(a)) return tr('codex.fiche.drDuCatalogue');
   const o = ouvrageFixeDe(a);
-  return o ? tr(o.options ? 'codex.fiche.drDeLOuvrageAuxOptions' : 'codex.fiche.drDeLOuvrage', { dr: o.dr }) : null;
+  if (!o) return null;
+  if (o.dr === undefined) return tr('codex.fiche.unSeulTest');
+  const dr = tr(o.options?.some((g) => g.valeurs.some((v) => v.dr !== undefined || v.moitie)) ? 'codex.fiche.drDeLOuvrageAuxOptions' : 'codex.fiche.drDeLOuvrage', { dr: o.dr });
+  return o.prealable ? tr('codex.fiche.testPrealable', { difficulte: libelleDeDifficulte(o.prealable, coeurDeLaPartie(cat)), suite: dr }) : dr;
 }
 
-/** Les options du groupe `g` de l'ouvrage `o`, aux DR que chacune compte. LSS 42 l.17-41, l.50-73 */
+/** Les options du groupe `g` de l'ouvrage `o`, à ce que chacune demande. LSS 42 l.17-41, l.50-73 ; VDM 03 l.685-707 */
 function valeurDuGroupeDOptions(o: OuvrageFixe, g: GroupeDOptions, cat: Catalogue): string {
-  const options = g.valeurs.map((v) => [nomDeLOption(o, v, cat), texteDesDR(v)].filter(Boolean).join(' ')).join(' · ');
+  const options = g.valeurs.map((v) => [nomDeLOption(o, v, cat), texteDeLOption(v, cat)].filter(Boolean).join(' ')).join(' · ');
   return g.auPlus === undefined ? options : tr('codex.fiche.optionsAuPlus', { options, max: g.auPlus });
 }
 
@@ -2063,7 +2067,8 @@ const CODEX_SPECS = {
       const fixes = resolveQualities({ qualities: t.qualities.filter((q) => !auChoix.includes(q.id)), removedQualities: t.removedQualities, subType: t.subType?.id }, cat);
       return depuisEnveloppe(t, {
         sub: join(libelleDeValeur(trappingCategorieSchema, t.categorie), weaponGroupLabel(groupeDeLArme(t, cat), cat) || undefined),
-        meta: facts(fact(tr('codex.fiche.prix'), priceLabel(prixDeLaFiche(t, 1, cat) ?? t.price)), fact(tr('codex.fiche.enc2'), typeof t.enc === 'number' ? Math.max(0, encDeLObjet({ enc: t.enc, qualities: t.qualities }, cat)) : t.enc), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.loc), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact),
+        meta: facts(fact(tr('codex.fiche.prix'), priceLabel(prixDeLaFiche(t, 1, cat) ?? t.price)), fact(tr('codex.fiche.enc2'), typeof t.enc === 'number' ? Math.max(0, encDeLObjet({ enc: t.enc, qualities: t.qualities }, cat)) : t.enc), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.loc), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact,
+          fact(tr('codex.fiche.clientele'), t.clientele && tr('codex.fiche.clienteleTrouvee', { difficulte: libelleDeValeur(difficultySchema, t.clientele.difficulty), partout: t.clientele.partout ? tr('codex.fiche.clientelePartout') : '' }))),
         sections: sections(
           chips(tr('codex.fiche.qualites'), fixes.map((r) => idRefRow('qualities', r.id, undefined, qualityRefLabel(r.instance, cat), cat))),
           atoutsAuChoixSection(t, cat),
@@ -2810,8 +2815,11 @@ const CODEX_SPECS = {
           : null),
         fact(tr('codex.fiche.difficulte'), a.difficulty ? libelleDeDifficulte(a.difficulty, coeurDeLaPartie(cat)) : null),
         fact(tr('codex.fiche.activitesRequises'), a.endeavours && a.endeavours > 1 ? String(a.endeavours) : null),
-        fact(tr('codex.fiche.testEtendu'), valeurDuTestEtendu(a)),
-        ...[ouvrageFixeDe(a) ?? []].flat().flatMap((o) => (o.options ?? []).map((g) => fact(g.label, valeurDuGroupeDOptions(o, g, cat)))),
+        fact(tr('codex.fiche.testEtendu'), valeurDuTestEtendu(a, cat)),
+        ...[ouvrageFixeDe(a) ?? []].flat().flatMap((o) => [
+          fact(tr('codex.fiche.rendement'), o.rendement ? tr('codex.fiche.rendementParDR', { parDR: o.rendement.parDR, max: o.rendement.max }) : null),
+          ...(o.options ?? []).map((g) => fact(g.label, valeurDuGroupeDOptions(o, g, cat))),
+        ]),
       ),
       sections: sections(
         chips(tr('codex.fiche.testsAuChoixListe'), testsDeLActivite(a).flatMap((t) => (t.skill ? [idRefRow('skills', t.skill.id, t.skill.spec, undefined, cat)] : charRefRows([t.characteristic])))),

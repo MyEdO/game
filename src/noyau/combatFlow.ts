@@ -423,6 +423,7 @@ import {
   auDomaineDeFocalisation,
   focalisationTestee,
   focalisationValue,
+  auVentDuLieu,
   drDuJetDeFocalisation,
   critiqueEtMaladresseDeFocalisation,
   entreeDeFocalisation,
@@ -1067,7 +1068,7 @@ import {
   circonstancesDuGroupe,
 } from './meteoDuLieu';
 import { sousSaMagie } from '../engine/magieDesObjets';
-import type { MagicEnvironment } from '../engine/magicEnvironment';
+import { sousLePrisme, type MagicEnvironment } from '../engine/magicEnvironment';
 import { magieDuLieu, sceneDuLieu } from './magieDuLieu';
 import {
   weatherRangedUseless,
@@ -6282,6 +6283,27 @@ function faitsPrevusDeLOups(s: Jeu, step: CascadeStep, cat: Catalogue): Applique
 /** La règle d'une Maladresse, cause du Mouvement ou de l'Action qu'elle fait perdre. LDB 14 l.27-28 */
 const OUPS = { kind: 'regle', id: 'maladresse-tableau-des-oups' } as const;
 
+const CLE_INCIDENT_EVITE = 'incident-evite';
+const INCIDENT_EVITE_KIND = 'incidentEvite';
+
+/** Ouvre le Test de Projectiles par lequel `c` ignore l'Incident de tir `reprise.maladresse`, quand son arme le permet
+ *  (`incidentDeTirEvitable`). RENVOIE s'il se joue. VDM 03 l.719 */
+function ouvrirLIncidentEvitable(get: Get, set: SetFn, c: Combatant, des: ReadonlyMap<string, number>, reprise: Extract<PendingCasseDArme['reprise'], { mode: 'oups' }>): boolean {
+  const { weapon, maladresse } = reprise;
+  const cat = get().catalogue;
+  const evitable = qualiteACapacite(weapon, 'incidentDeTirEvitable', cat);
+  const difficulty = evitable?.qualite.caps?.incidentDeTirEvitable;
+  if (!evitable || !difficulty || des.has(CLE_INCIDENT_EVITE) || !(estATirer(maladresse) ? maladresse.tableau === 'incidentDeTir' : maladresse.kind === 'misfire')) return false;
+  const step = monoStep({
+    id: idDansLaSequence(get, INCIDENT_EVITE_KIND), kind: INCIDENT_EVITE_KIND, label: tr('fenetre.incidentEvite', { weapon: weapon.label }), actor: c,
+    ligne: { test: attackTestOf(c, weapon, 'distance', { cat }) }, difficulty,
+    stake: derivedStake({ kind: 'qualite', id: evitable.qualite.id }, cat),
+  }, cat);
+  if (!step) return false;
+  pushStep(set, { ...step, casse: { des: [...des], reprise } }, revealPurpose('sequence', false));
+  return true;
+}
+
 /**
  * Applique l'effet du Tableau des Oups ! au combattant `c` (mute + journalise). LDB 14 l.21-30.
  *
@@ -6293,9 +6315,12 @@ const OUPS = { kind: 'regle', id: 'maladresse-tableau-des-oups' } as const;
  */
 export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, maladresse: Maladresse, des: Map<string, number> = new Map(), coup?: QueueDuCoup): typeof MAIN_RENDUE | { faits: FaitDObjet[] } {
   const { catalogue } = get();
+  const reprise = { mode: 'oups' as const, actorId: c.id, weapon, maladresse, ...(coup ? { coup } : {}) };
+  if (ouvrirLIncidentEvitable(get, set, c, des, reprise)) return MAIN_RENDUE;
+  if (des.get(CLE_INCIDENT_EVITE)) return { faits: [] };
   const [reste] = desDeLaMaladresse(get(), c, weapon, maladresse, des, catalogue);
   if (reste) {
-    ouvrirDeDeCasse(set, c, reste, { des: [...des], reprise: { mode: 'oups', actorId: c.id, weapon, maladresse, ...(coup ? { coup } : {}) } }, catalogue);
+    ouvrirDeDeCasse(set, c, reste, { des: [...des], reprise }, catalogue);
     return MAIN_RENDUE;
   }
   const r = garanti(oupsTire(maladresse, des, catalogue), c.id, 'tirage de la Maladresse');
@@ -11617,7 +11642,7 @@ export function castContextMods(
   const ward = wardLine?.value ?? 0;
   const sortDuDomaine = auDomaineDuLancement(caster, spell, cat); // LRCC 23 l.105
   const domain = domainCastBonus(s, caster, sortDuDomaine, cat);
-  const env = domainEnvironmentBonus(sortDuDomaine, sceneDuLieu(s)?.environment, opts?.kind ?? 'incantation', cat);
+  const env = domainEnvironmentBonus(sousLePrisme(sortDuDomaine, magieDuLieu(s)), sceneDuLieu(s)?.environment, opts?.kind ?? 'incantation', cat);
   // La ligne de Domaine (attribut ET environnement) porte SON Domaine en référence : c'est lui, pas une
   // règle générique, qui décrit le bonus (Aqshy/Ghyran — LDB 48 l.203/690).
   const dref = sortDuDomaine.domainId ? { category: 'domains', id: sortDuDomaine.domainId.id } : undefined;
@@ -13817,7 +13842,7 @@ export function jetNaturelDeFocalisation(
   const env = magieDuLieu(s);
   return {
     sea: seaMagicContext(s), env, mods: vents ? [...ctx.mods, vents] : ctx.mods, extraMod: ctx.total + (vents?.value ?? 0),
-    sources: sourcesDeFocalisation(lanceur, spell, { environment: sceneDuLieu(s)?.environment, dominantWinds: env.dominantWinds }, cat),
+    sources: sourcesDeFocalisation(lanceur, spell, { ...env, environment: sceneDuLieu(s)?.environment }, cat),
   };
 }
 
@@ -13874,7 +13899,7 @@ export function poserLeDomaineDeFocalisation(get: Get, set: SetFn, domaine: stri
 function critiqueDeLaFocalisation(s: Jeu, step: Pick<CascadeStep, 'id' | 'actorId' | 'meta'> & { result: CascadeRoll }, cat: Catalogue): Pick<FocusResult, 'isCritical' | 'isFumble'> {
   const caster = garanti(actorIn(s, step.actorId ?? ''), step.id, 'lanceur de la Focalisation');
   const { roll, success } = step.result;
-  return critiqueEtMaladresseDeFocalisation({ roll, success, isDouble: isDoubleRoll(roll) }, auDomaineDuLancement(caster, sortDeLaFocalisation(step, cat), cat), seaMagicContext(s).atSea, cat);
+  return critiqueEtMaladresseDeFocalisation({ roll, success, isDouble: isDoubleRoll(roll) }, auVentDuLieu(caster, sortDeLaFocalisation(step, cat), magieDuLieu(s), cat), seaMagicContext(s).atSea, cat);
 }
 
 /** Applique le Round de Focalisation jeté `step` : son DR (`drDuJetDeFocalisation`), cumulé à la réserve du lanceur
@@ -13889,7 +13914,7 @@ function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { res
   const ni = garanti(step.extendedDrTarget, step.id, 'NI du Sort focalisé');
   const atSea = seaMagicContext(get()).atSea;
   const { roll, success, sl } = step.result;
-  const { dr, malepierreConsumed } = drDuJetDeFocalisation(caster, spell, { success, sl }, atSea, cat);
+  const { dr, malepierreConsumed } = drDuJetDeFocalisation(caster, spell, { success, sl }, atSea, magieDuLieu(get()), cat);
   const { isCritical, isFumble } = critiqueDeLaFocalisation(get(), step, cat);
   const res: FocusResult = { dr, success, isCritical, isFumble, roll, target: step.result.target, sl };
   const { total, echoue } = progresDeFocalisation(spell, res, caster, ni, cat);
@@ -13905,7 +13930,7 @@ function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { res
   const perte = isFumble ? perteDeFocalisation(cat) : undefined;
   let propre = isFumble && !perte ? tableDeMaladresseDeFocalisation(cat) : null;
   if (isCritical && focalisationCritiqueImparfaite(cat)) {
-    const seaMajeure = domainSeaFocusCritMiscastMajeure(spell, atSea, cat);
+    const seaMajeure = domainSeaFocusCritMiscastMajeure(auVentDuLieu(caster, spell, magieDuLieu(get()), cat), atSea, cat);
     const par = sourceDeLaCapacite(caster, 'focusNoMiscastOnDouble', cat);
     if (par) propre = seaMajeure ? 'mineure' : null; // MDG 02 l.186
     else propre = seaMajeure ? 'majeure' : 'mineure';
@@ -15141,21 +15166,32 @@ const appliquerLeDeDeLaCasse: CascadeApplier = (get, set, step, porteur) => {
     nePeutPasDifferer(applyBladeTrap(get, set, defenseur, casse.reprise.bt, casse.reprise.net, des), 'reprise du dé de Sauvegarde Solide (Piège-lame)');
     return;
   }
-  const c = porteurParId(get(), casse.reprise.actorId);
+  return reprendreLesOups(get, set, step, casse.reprise, des);
+};
+
+/** Rejoue la Maladresse `reprise` avec les dés `des` de sa grappe, puis, appliquée, l'après-coup du coup. LDB 14 l.21-34 */
+function reprendreLesOups(get: Get, set: SetFn, step: CascadeStep, reprise: Extract<PendingCasseDArme['reprise'], { mode: 'oups' }>, des: Map<string, number>): ReturnType<CascadeApplier> {
+  const c = porteurParId(get(), reprise.actorId);
   if (!c) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-  const issue = applyOups(get, set, c, casse.reprise.weapon, casse.reprise.maladresse, des, casse.reprise.coup);
+  const issue = applyOups(get, set, c, reprise.weapon, reprise.maladresse, des, reprise.coup);
   // Les faits se nomment avant l'après-coup : il clôt parfois la série, et son membre d'équipage avec elle.
   const applique = issue === MAIN_RENDUE ? [] : entreesDesFaits(get(), issue.faits);
   // La Maladresse appliquée, l'APRÈS-COUP du coup reprend au temps que le dé avait suspendu.
   // Rien ne suit que la conclusion du dé de casse : un après-coup qui tient la main emporte sa queue.
-  if (issue !== MAIN_RENDUE && casse.reprise.coup) jouerFlowEntier(jouerLApresCoup(get, set, casse.reprise.coup) ? MAIN_RENDUE : undefined);
+  if (issue !== MAIN_RENDUE && reprise.coup) jouerFlowEntier(jouerLApresCoup(get, set, reprise.coup) ? MAIN_RENDUE : undefined);
   // La reprise a journalisé ces faits à son application (`applyOups`) : `dejaDites`.
   return applique.length ? { applique, dejaDites: true } : undefined;
+}
+
+/** Le Test qui ignore un Incident de tir est jeté : la Maladresse se rejoue avec son issue. VDM 03 l.719 */
+const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
+  if (step.casse?.reprise.mode !== 'oups' || !estJete(step.result)) return;
+  return reprendreLesOups(get, set, step, step.casse.reprise, new Map(step.casse.des).set(CLE_INCIDENT_EVITE, step.result.success ? 1 : 0));
 };
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'mouvementDeFuite', 'sauvegarde', 'absorption', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', 'dureeDuSort', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
+  'mouvementDeFuite', 'sauvegarde', 'absorption', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'dureeDuSort', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
   'corruptionDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition',
   'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'reductionDImparfaite', 'saisieEnLAir', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
@@ -15473,6 +15509,7 @@ export const TABLES = {
     casseDArme: appliquerLeDeDeLaCasse,
     toucheDeMaladresse: appliquerLeDeDeLaCasse,
     jetDeMaladresse: appliquerLeDeDeLaCasse,
+    [INCIDENT_EVITE_KIND]: appliquerLIncidentEvite,
     /** Le dé de direction de la Dispersion est tombé : la rangée qui décale ouvre le dé de distance, sinon ce qui tombe se
      *  pose ; le dé de distance tombé, borné au plafond, pose ce qui tombe. LDB 14 l.142-151 ; CRB 021 l.195 */
     dispersionDe: (get, set, step) => {

@@ -294,7 +294,7 @@ const etapeDeFocalisation = () => banc.getState().pendingCascade?.participants.f
 const focusOf = (hero: Combatant) => {
   const r = etapeDeFocalisation()?.result;
   if (!estJete(r)) throw new Error('Focalisation non jetée');
-  return { roll: r.roll, success: r.success, dr: drDuJetDeFocalisation(hero, findSpellById(FOCUS_SPELL)!, r, false).dr };
+  return { roll: r.roll, success: r.success, dr: drDuJetDeFocalisation(hero, findSpellById(FOCUS_SPELL)!, r, false, {}).dr };
 };
 
 describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {

@@ -138,7 +138,7 @@ describe('les cordes à l’ouverture (MSRC 14 l.159)', () => {
     for (let i = 0; i < 20 && vues.length < 3; i++) {
       const res = frapper(de('corde-l1'), undefined, arme);
       if (!res.hit) continue;
-      expect(res.woundsLost).toBe(degatsDEnfoncement(heros(), arme, res.netSL, 3));
+      expect(res.woundsLost).toBe(degatsDEnfoncement(heros(), arme, res.netSL, 3, 99));
       vues.push(res.woundsLost);
       if (!inBattleId(banc.getState().battle, 'corde-l1')) break;
     }

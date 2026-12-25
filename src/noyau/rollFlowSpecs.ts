@@ -806,6 +806,10 @@ const roll3Die = <Slot extends PendingBase & { result?: ({ roll: number; sl: num
   teste,
 } as NonNullable<RollFlowSpec<P, Slot>['die']>);
 
+/** Le coup que porte à la porte `p` le jet `t` de `actor`, à la rangée `r`. EDO 11 l.91-95 */
+const coupDEnfoncement = (s: Jeu & Partial<CatalogueDeLaPartie>, r: ForceDoorParticipant, actor: Combatant, p: PendingForceDoor, t: TestResult): Pick<ForceDoorParticipant, 'result'> =>
+  ({ result: { ...cibleMesuree(t), roll: t.roll, sl: t.sl, damage: degatsDEnfoncement(actor, armeDEnfoncement(actor, r, catalogueDu(s)), t.sl, p.doorBE, p.doorB) } });
+
 /** Issue du Test de scène `p` depuis son issue d'avant l'outil `avant` : les lignes de l'outil du porteur (`p.itemUid`) à
  *  tout Test (`lignesDuTestALObjet`, ADE II 04 l.168) et au Test raté au seuil (`lignesDuTestRateALObjet`, LDB 60 l.22,
  *  l.58), puis le seuil `requireSL` (`auDRRequis`). SOURCE UNIQUE de l'issue d'un dé (`issueDuDeDuTest`) et de la Chance. */
@@ -1613,14 +1617,17 @@ export const FLOWS = paresseux({
   enfoncerLaPorte: () => makeRollFlow<PendingForceDoor, ForceDoorParticipant>({
     key: 'pendingForceDoor',
     clotures: { valider: 'toujours', annuler: 'toujours' },
-    die: roll3Die<ForceDoorParticipant, PendingForceDoor>((s, r, actor) => actor && testDEnfoncement(actor, armeDEnfoncement(actor, r), catalogueDu(s))),
+    die: {
+      ...roll3Die<ForceDoorParticipant, PendingForceDoor>((s, r, actor) => actor && testDEnfoncement(actor, armeDEnfoncement(actor, r, catalogueDu(s)), catalogueDu(s))),
+      write: (s, r, actor, _get, tr) => (actor && s.pendingForceDoor ? coupDEnfoncement(s, r, actor, s.pendingForceDoor, tr) : {}),
+    },
     multi: { slots: (p) => p.participants, idOf: (r) => r.id, replace: (p, parts) => ({ ...p, participants: parts }) },
     rolled: (r) => !!r.result,
     actor: (s, r) => porteurParId(s, r.id),
     resolve: (s, r, actor, _get, forced, p) => {
       if (!actor || !p) return null;
-      const arme = armeDEnfoncement(actor, r);
       const cat = catalogueDu(s);
+      const arme = armeDEnfoncement(actor, r, cat);
       const value = valeurDEnfoncement(actor, arme, cat);
       const jet: JetDeTest = { porteur: actor.id, teste: testDEnfoncement(actor, arme, cat) };
       if (forced) {
@@ -1628,19 +1635,18 @@ export const FLOWS = paresseux({
         const cible = cibleDuTest(value);
         const die = bestForcedRoll(value);
         const f = forcedTR(jet, die, cible, { plancher: 1 }, undefined, undefined, cat);
-        return { result: { ...cibleMesuree(f), roll: f.roll, sl: f.sl, damage: degatsDEnfoncement(actor, arme, f.sl, p.doorBE) } };
+        return coupDEnfoncement(s, r, actor, p, f);
       }
-      const t = rollTest(jet, value, 'intermediaire', battleRng());
-      return { result: { ...cibleMesuree(t), roll: t.roll, sl: t.sl, damage: degatsDEnfoncement(actor, arme, t.sl, p.doorBE) } };
+      return coupDEnfoncement(s, r, actor, p, rollTest(jet, value, 'intermediaire', battleRng()));
     },
     outcome: (r) => cleanRollOutcome(r.result), // d100 propre réussi (LDB 12 l.25-28)
     caps: { forcer: true },
     bonus: {
       // Chance « +1 DR » : +1 au DR → +1 dégât (avant réduction par le BE).
-      derive: (_s, r, actor, p) => {
+      derive: (s, r, actor, p) => {
         if (!r.result || !p) return null;
         const t = bumpSL(r.result);
-        return { result: { ...t, damage: degatsDEnfoncement(actor, armeDEnfoncement(actor, r), t.sl, p.doorBE) } };
+        return { result: { ...t, damage: degatsDEnfoncement(actor, armeDEnfoncement(actor, r, catalogueDu(s)), t.sl, p.doorBE, p.doorB) } };
       },
     },
   }),

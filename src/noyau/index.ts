@@ -188,7 +188,7 @@ export { penalitesEnVigueur } from '../engine/wearPenalty';
 export { consommableDe, isConsumable } from '../engine/consumables';
 export { effectiveWeaponDamage } from '../engine/weaponDamage';
 export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
-export { armourCastDRPenalty, priestCult } from '../engine/magic';
+export { armourCastDRPenalty, priestCult, ventDuDomaine } from '../engine/magic';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { formatDiseaseTime, sansEcheance } from '../engine/disease';
 export { corruptionThreshold } from '../engine/corruption';

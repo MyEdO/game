@@ -10946,7 +10946,10 @@
           }
         ]
       }
-    ]
+    ],
+    "clientele": {
+      "difficulty": "tresDifficile"
+    }
   },
   {
     "id": "binette",
@@ -11463,7 +11466,10 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "clientele": {
+      "difficulty": "difficile"
+    }
   },
   {
     "id": "necessaire-antipoison",
@@ -11805,6 +11811,9 @@
           }
         ]
       }
+    },
+    "clientele": {
+      "difficulty": "complexe"
     }
   },
   {
@@ -12307,7 +12316,29 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 20,
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ],
+        "contexte": "objetsEloignes"
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "vents-de-la-magie",
+        "page": 52,
+        "note": "VDM 03 l.732"
+      }
+    ]
   },
   {
     "id": "loupe",
@@ -12319,18 +12350,25 @@
       "id": "outils-et-necessaires"
     },
     "enc": 0,
-    "availability": null,
+    "availability": "exotique",
     "reach": null,
     "loc": null,
     "pa": null,
     "damage": null,
     "qualities": [],
-    "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2206) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22).",
+    "price": {
+      "gold": 1,
+      "silver": 1,
+      "brass": 6
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet (LDB 08 l.2206) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22) ; prix, Disponibilité et Difficulté de trouver un client sur le miroir à main, que VDM 03 l.681 fabrique du même Test.",
     "source": {
       "book": "livre-de-base",
       "page": 88,
       "note": "LDB 08 l.2206"
+    },
+    "clientele": {
+      "difficulty": "difficile"
     }
   },
   {
@@ -34195,6 +34233,93 @@
     "matiere": "metal"
   },
   {
+    "id": "bouton-brulant",
+    "type": "trappings",
+    "label": "Bouton Brûlant",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "bagarre"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": "Personnelle",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "aucun": true
+    },
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 216,
+      "note": "ACE 11 l.98-100"
+    },
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bouton-brulant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ff21600a2e42a581"
+        }
+      ]
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "mineure"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "Toucher sa cible est une attaque du bouton, sans Dégâts : sans résistance possible, comme sous la surprise, elle brûle sans opposition. Le livre ne dit pas à quel rythme le bouton corrompt : une Exposition Mineure par jour où il est porté ou tenu, le rythme du Bâton enchanté qui attire Dhar. Valeur maison révisable.",
+    "shape": {
+      "id": "poing"
+    }
+  },
+  {
     "id": "anneau-d-opsianon",
     "type": "trappings",
     "label": "Anneau d'Opsianon",
@@ -37875,29 +38000,40 @@
     "enc": 1,
     "availability": "exotique",
     "price": {
-      "gold": 2,
+      "gold": 3,
       "silver": 0,
       "brass": 0
     },
     "source": {
-      "book": "deft-steps-light-fingers",
-      "page": 33,
-      "note": "DSLF 030 l.62"
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.728, l.705"
     },
     "descRef": {
-      "book": "deft-steps-light-fingers",
-      "ch": "030",
+      "book": "vents-de-la-magie",
+      "ch": "03",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "periscope",
+          "sec": "produits-alchimiques",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 0,
-          "sum": "11b7ba499cffda06"
+          "b0": 8,
+          "b1": 8,
+          "sum": "33e87d612597e37c"
         }
       ]
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 33,
+        "quote": "Periscope"
+      }
+    ],
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "maison": "Encombrement et Disponibilité de DSLF 030 l.62, que la table des Produits alchimiques (VDM 03 l.705) ne donne pas."
   },
   {
     "id": "mummit-d-acier",
@@ -50994,5 +51130,1129 @@
       "page": 6,
       "note": "SWC 02 l.43"
     }
+  },
+  {
+    "id": "demi-kilo-d-argent",
+    "type": "trappings",
+    "label": "Demi-kilo d’argent",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "facile",
+      "partout": true
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 50,
+      "note": "VDM 03 l.663, l.691"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "isoler-des-elements-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4dade96837279f49"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.691) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "vessie-de-gaz-porteur",
+    "type": "trappings",
+    "label": "Vessie de gaz porteur",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 6,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.692, l.712"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "aa3099aa8a22b659"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.692) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "tonnelet-de-poudre-noire",
+    "type": "trappings",
+    "label": "Tonnelet de poudre noire",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 8,
+      "brass": 0
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "poire-de-poudre-noire"
+            },
+            "count": 144,
+            "aLUnite": true
+          }
+        ]
+      }
+    },
+    "clientele": {
+      "difficulty": "intermediaire"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.693, l.714"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "24cf79b360c71ed6"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.693) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client. L’ouvrir remplit douze poires de douze tirs, balles comprises, que personne ne rachète : le livre ne chiffre pas les balles."
+  },
+  {
+    "id": "tonnelet-de-poudre-noire-amelioree",
+    "type": "trappings",
+    "label": "Tonnelet de poudre noire améliorée",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "poire-de-poudre-noire-amelioree"
+            },
+            "count": 144,
+            "aLUnite": true
+          }
+        ]
+      }
+    },
+    "clientele": {
+      "difficulty": "complexe"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.694, l.716-719"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "cee37e84faac643b"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.694) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client. L’ouvrir remplit douze poires de douze munitions, que personne ne rachète."
+  },
+  {
+    "id": "teinture-verte-ou-jaune",
+    "type": "trappings",
+    "label": "Fiole de teinture verte ou jaune",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "complexe"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.724, l.696"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "b97b9baaf64409fb"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.696) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "teinture-rouge-ou-bleue",
+    "type": "trappings",
+    "label": "Fiole de teinture rouge ou bleue",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 2,
+      "brass": 6
+    },
+    "clientele": {
+      "difficulty": "difficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.724, l.697"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "b97b9baaf64409fb"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.697) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "teinture-pourpre-ou-violette",
+    "type": "trappings",
+    "label": "Fiole de teinture pourpre ou violette",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.724, l.698"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "b97b9baaf64409fb"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.698) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "aimant",
+    "type": "trappings",
+    "label": "Aimant",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 3,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "difficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 50,
+      "note": "VDM 03 l.677, l.700"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-magnetisme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "10bb6744d635b2c1"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.700) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "boussole-aimantee",
+    "type": "trappings",
+    "label": "Boussole aimantée",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "orientation"
+        },
+        "bonus": 2
+      }
+    ],
+    "clientele": {
+      "difficulty": "difficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.722, l.701"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "cd10b207b6a61e8a"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.701) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client. Son nom la distingue de la boussole rudimentaire de Mort sur le Reik (MDG)."
+  },
+  {
+    "id": "prisme",
+    "type": "trappings",
+    "label": "Prisme",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.730, l.702"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "f6b5aedb67b68b5e"
+        }
+      ]
+    },
+    "maison": "La table des Produits alchimiques (VDM 03 l.702) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "liquide-caustique",
+    "type": "trappings",
+    "label": "Fiole de liquide caustique",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "explosifs"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "range": {
+      "bf": 1
+    },
+    "damage": {
+      "literal": "Spécial"
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 4
+      },
+      {
+        "id": "dangereuse"
+      }
+    ],
+    "capabilities": {
+      "detruitAuLancer": true
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 3
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 0,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "clientele": {
+      "difficulty": "complexe"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 50,
+      "note": "VDM 03 l.673, l.699"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-substances-caustiques-ou-corrosives",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "20ccab95bb129254"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.186, l.196"
+        },
+        "qualities": [
+          {
+            "id": "a-explosion",
+            "value": 4
+          },
+          {
+            "id": "inflige-en-flammes"
+          },
+          {
+            "id": "dangereuse"
+          }
+        ],
+        "damage": {
+          "plusBF": false,
+          "flat": 8
+        },
+        "onHitEffects": []
+      }
+    ],
+    "maison": "La table des Produits alchimiques (VDM 03 l.699) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+  },
+  {
+    "id": "al-kahest",
+    "type": "trappings",
+    "label": "Fiole d’Al-kahest",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "explosifs"
+    },
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "range": {
+      "bf": 1
+    },
+    "damage": {
+      "literal": "Spécial"
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 4
+      },
+      {
+        "id": "dangereuse"
+      }
+    ],
+    "capabilities": {
+      "detruitAuLancer": true,
+      "dissoutLObstacle": true
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "price": {
+      "gold": 52,
+      "silver": 10,
+      "brass": 0
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 5,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 52,
+      "note": "VDM 03 l.750-752"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "al-kahest",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "961358769bb04171"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.186, l.196"
+        },
+        "damage": {
+          "plusBF": false,
+          "flat": 8
+        }
+      }
+    ],
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.742, l.750). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Étalé avec précision (VDM 03 l.752), il fait céder la porte ou le mur qu’un héros enfonce ; lancé en combat, il brûle qui il touche et n’ouvre pas un rempart."
+  },
+  {
+    "id": "poire-de-poudre-noire",
+    "type": "trappings",
+    "label": "Poire de poudre noire",
+    "accord": "feminin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "enc": 0,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "availability": null,
+    "price": null,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.693"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.148"
+        },
+        "damage": null
+      }
+    ],
+    "maison": "Douze tirs d’un tonnelet de poudre noire (VDM 03 l.693), chargés comme Balle et Poudre (LDB 62) : sans prix, le livre ne vend que le tonnelet."
+  },
+  {
+    "id": "poire-de-poudre-noire-amelioree",
+    "type": "trappings",
+    "label": "Poire de poudre noire améliorée",
+    "accord": "feminin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "enc": 0,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "recharge",
+        "majoration": -1
+      },
+      {
+        "id": "poudre-noire-amelioree"
+      }
+    ],
+    "availability": null,
+    "price": null,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.694, l.716-719"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.148"
+        },
+        "damage": null
+      }
+    ],
+    "maison": "Douze munitions d’un tonnelet de poudre noire améliorée (VDM 03 l.694), chargées comme Balle et Poudre (LDB 62) : sans prix, le livre ne vend que le tonnelet."
+  },
+  {
+    "id": "poudre-alchimique-de-leonardo",
+    "type": "trappings",
+    "label": "Poudre alchimique de Leonardo",
+    "accord": "feminin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "enc": 0,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 3
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "availability": "exotique",
+    "price": {
+      "gold": 15,
+      "silver": 0,
+      "brass": 0
+    },
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 53,
+      "note": "VDM 03 l.757-759"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poudre-alchimique-de-leonardo",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "02555f34e3d5234b"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 302,
+          "note": "CRB 086 l.148"
+        },
+        "damage": {
+          "plusBF": false,
+          "flat": 2
+        }
+      }
+    ],
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.742, l.757). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables."
+  },
+  {
+    "id": "bombe-de-leonardo",
+    "type": "trappings",
+    "label": "Bombe de Leonardo",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "explosifs"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "range": {
+      "bf": 1
+    },
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 14
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 5
+      },
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "percutante"
+      }
+    ],
+    "price": {
+      "gold": 15,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 53,
+      "note": "VDM 03 l.757-759"
+    },
+    "shape": {
+      "id": "bombe"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "capabilities": {
+      "detruitAuLancer": true
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.185, l.196"
+        },
+        "qualities": [
+          {
+            "id": "a-explosion",
+            "value": 5
+          },
+          {
+            "id": "inflige-assourdi"
+          },
+          {
+            "id": "dangereuse"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poudre-alchimique-de-leonardo",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "02555f34e3d5234b"
+        }
+      ]
+    },
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.742, l.757). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. La bombe est celle du Livre de base, ses Dégâts portés de 12 à 14."
+  },
+  {
+    "id": "boussole-d-argent-meteorique",
+    "type": "trappings",
+    "label": "Boussole d’argent météorique",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 50,
+      "silver": 0,
+      "brass": 0
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 2,
+        "unite": "dr",
+        "skills": [
+          {
+            "id": "orientation"
+          }
+        ],
+        "contexte": "lieuxMagiques"
+      }
+    ],
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 53,
+      "note": "VDM 03 l.763-767"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "boussole-d-argent-meteorique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f2109926214cac29"
+        }
+      ]
+    },
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.742, l.763). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Ses 2 DR vont au Test d’Orientation dont la scène dit qu’il localise un lieu magique."
+  },
+  {
+    "id": "prisme-de-pouvoir",
+    "type": "trappings",
+    "label": "Prisme de pouvoir",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+    },
+    "refraction": [
+      {
+        "voie": "attirer",
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "complexe"
+        },
+        "drCible": 5,
+        "de": {
+          "id": "dhar"
+        }
+      },
+      {
+        "voie": "alterer",
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "tresDifficile"
+        },
+        "drCible": 20
+      }
+    ],
+    "clientele": {
+      "difficulty": "tresDifficile"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 53,
+      "note": "VDM 03 l.771-789"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "prisme-de-pouvoir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 9,
+          "sum": "4738aee08004fde9"
+        }
+      ]
+    },
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.742, l.773). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Le prisme sert le Vent de son porteur, contre celui que le lieu favorise le plus. Le livre ne dit pas combien de temps il agit : tant que le groupe reste au lieu, le porteur le reprenant en partant. Un morceau de malepierre (VDM 03 l.781) ne vaut pas source de Dhar : le livre n’y donne de DR qu’à celui qui s’en tient assez près pour qu’il le corrompe, ce que la malepierre fait déjà sans prisme."
   }
 ]

@@ -106,7 +106,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   changerDeCarriere: 'invité', designerLeCreneau: 'invité', acheterLaComposante: 'invité', prendreDansSesPoches: 'invité', ecrireLHistorique: 'invité', tirerLaDestinee: 'invité', tirerSurLaFiche: 'invité',
   suivreLePlanDuHeros: 'invité',
   rompreLaFaveur: 'invité', creerLaPanoplie: 'invité', supprimerLaPanoplie: 'invité', garnirLaPanoplie: 'invité',
-  equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', ecrireLeParchemin: 'invité', nourrirLObjet: 'invité', libererLOccupant: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',
+  equiperLObjet: 'invité', rangerLObjet: 'invité', verserLaDose: 'invité', ecrireLeParchemin: 'invité', poserLePrisme: 'invité', nourrirLObjet: 'invité', libererLOccupant: 'invité', transmettreLObjet: 'invité', poserLApparence: 'invité',
   designerLObjet: 'invité', entrainerLaProthese: 'invité', evaluerLObjet: 'invité', reparerParLeMetier: 'invité',
   reparerLeMecanisme: 'invité', forcerLeMecanisme: 'invité',
   cederLaPossession: 'invité', renommerLaPossession: 'invité', recupererLaPossession: 'invité',

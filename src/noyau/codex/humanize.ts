@@ -30,6 +30,7 @@ import { graviteSchema } from '../../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../../data/schemas/grammaire/contacts';
 import { donneDuTalentSchema } from '../../data/schemas/defs/talents';
 import {
+  settlementSchema,
   armeAdverseSchema,
   magieDeLArmeSchema,
   porteeDAssautSchema,
@@ -1115,7 +1116,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         + cibleLisible(o.cible && { pick: 1, table: o.cible }) + terme;
     }
     case 'confisquer': return t(o.tout ? 'codex.op.confisquer.tout' : 'codex.op.confisquer');
-    case 'ecouler': return t('codex.op.ecouler', { pourcent: humanizeFormula(o.pourcent, cat) });
+    case 'ecouler': {
+      const pourcent = humanizeFormula(o.pourcent, cat);
+      return o.clientele ? t('codex.op.ecouler.clientele', { pourcent, taille: libelleDeValeur(settlementSchema, o.clientele) }) : t('codex.op.ecouler', { pourcent });
+    }
     case 'dette': return t('codex.op.dette', { montant: typeof o.montant === 'number' ? formatMoney(fromBrass(o.montant)) : t('codex.op.argent.enSous', { valeur: humanizeFormula(o.montant, cat), s: plural(o.montant, '', 's') }) });
     case 'identiteDEmprunt': return (o.statut ? t('codex.op.identiteDEmprunt', { statut: libelleDuStatut(o.statut) }) : t('codex.op.identiteDEmprunt.auChoix')) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'delit': return !o.gravite ? t('codex.op.delit.prison') : t(`codex.op.delit${o.contrebande ? '.contrebande' : ''}${o.flagrant ? '.flagrant' : ''}`, { gravite: libelleDeValeur(graviteSchema, o.gravite).toLowerCase() });

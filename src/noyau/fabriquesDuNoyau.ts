@@ -41,6 +41,7 @@ import {
 } from './massBattleFlow';
 import { creerActionsDesFaveurs } from './favorFlow';
 import { creerActionsDeLEcriture } from './ecritureDeParchemin';
+import { creerActionsDuPrisme } from './prismeDePouvoir';
 import { creerActionsDeLObjetPrevu } from './objetPrevu';
 import { creerActionsDuGroupe } from './partyFlow';
 import {
@@ -253,6 +254,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'allie'
   | 'allies'
   | 'alors'
+  | 'alterer'
   | 'alternative'
   | 'ambition'
   | 'ameliorer'
@@ -300,6 +302,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'attenuation'
   | 'attenue'
   | 'atterrissage'
+  | 'attirer'
   | 'attitude'
   | 'attribut'
   | 'au'
@@ -414,6 +417,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'classe'
   | 'classes'
   | 'cle'
+  | 'clientele'
   | 'clore'
   | 'close'
   | 'cloture'
@@ -1107,6 +1111,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'prevention'
   | 'priere'
   | 'prise'
+  | 'prisme'
   | 'prison'
   | 'privation'
   | 'prix'
@@ -1695,6 +1700,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLEquipage(get, set),
     ...creerActionsDesTestsDeScene(get, set),
     ...creerActionsDeLEcriture(get, set),
+    ...creerActionsDuPrisme(get, set),
     ...creerActionsDuJournal(get, set),
     ...creerActionsDuReseau(get, set),
     ...creerActionsDuContenuDuProjet(get, set),

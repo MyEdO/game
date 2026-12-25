@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref, refs, specDe } from './ref';
-import { conservationSchema, genreDArmeSchema, matiereDArmureSchema, moneySchema, preparationSchema } from './valeurs';
+import { conservationSchema, genreDArmeSchema, matiereDArmureSchema, difficultySchema, moneySchema, preparationSchema } from './valeurs';
 
 /** Le composant essentiel : des unités de pièces d'une des créatures, ou d'une créature de leur genre. ZI 13 l.761 */
 const composantSchema = nommerChamps(z.strictObject({
@@ -76,3 +76,9 @@ const formeDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject(
 
 /** Les formes de préparation. ZI 13 l.443-468 */
 export const preparationsSchema = z.partialRecord(preparationSchema, formeDePreparationSchema);
+
+/** Qui achète à l'artisan un de ses produits à son prix : la Difficulté du Test qui trouve l'acheteur, et s'il se trouve à
+ *  peu près n'importe où. VDM 03 l.683-707 */
+export const clienteleSchema = structureDuDomaine(nommerChamps(z.strictObject({ difficulty: difficultySchema, partout: z.literal(true).optional() }), {
+  difficulty: { label: 'Difficulté' }, partout: { label: 'N’importe où', hint: 'Sans la Taille du lieu que demande l’Activité' },
+}), { raison: 'la clientèle d’un produit d’artisan : seule sa fiche la déclare', ticket: 7701 });

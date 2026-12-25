@@ -8,6 +8,8 @@
  * que le verbe applique. Lecteur PUR, lu par la fiche de personnage et par les
  * hôtes du noyau (`hote/ecran.ts`). Prendre un set d'armes (`prendreLaPanoplie`) s'offre par `gesteDeLaPanoplie`.
  */
+import { refractionDObjetSchema } from '../data/schemas/grammaire/mecanique';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -51,6 +53,7 @@ import { refusDInventaire } from './verrousDeFiche';
 import { dosesAVerser, refusDeDesignation, refusDePorter, refusDeVerser, refusEmplacementDeMain } from './partyFlow';
 import { entretienDeLObjet, occupantDeLObjet } from '../engine/magieDesObjets';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
+import { refusDeRefracter, type UsageDuPrisme } from './prismeDePouvoir';
 import { refusDEvaluation } from './merchantFlow';
 import { refusDeReparerParLeMetier } from './reparationFlow';
 import { refusDeForcerLeMecanisme, refusDeReparerLeMecanisme } from './usureDArmure';
@@ -98,8 +101,9 @@ export interface GestesDeLObjet {
   /** Tout objet : le poser au sol, à la case du groupe. */
   poser: GesteFermable;
   /** Un consommable d'un héros (`consommableDe`) : l'utiliser, ou le dépecer (`depece`, `seDepece`), ou chacun de ses usages
-   *  (`usagesAuChoix`) ; un objet qui s'ouvre sur un Test de soin (`testDeSoinDe`) : ouvrir l'infirmerie. MSRC 04 l.77-93 ; LDB 67 l.13 */
-  utiliser: (GesteFermable & { depece: boolean }) | GesteAChoix<UsageVise> | null;
+   *  (`usagesAuChoix`) ; un objet qui s'ouvre sur un Test de soin (`testDeSoinDe`) : ouvrir l'infirmerie ; un prisme de pouvoir : chacun de
+   *  ses usages (`refusDeRefracter`). MSRC 04 l.77-93 ; LDB 67 l.13 ; VDM 03 l.773 */
+  utiliser: (GesteFermable & { depece: boolean }) | GesteAChoix<UsageVise | UsageDuPrisme['voie']> | null;
   /** Un parchemin d'un héros (`parcheminDe`) : chaque membre du groupe sur qui son Sort se lance. ADE II 04 l.420 */
   lire: GesteAChoix<Combatant> | null;
   /** Un support vierge d'un héros (`ecritureSur`) : chaque Sort qu'il peut y lier (`sortsLiables`) ; un écrit à achever :
@@ -169,6 +173,7 @@ export function gestesDeLObjet(
   const parchemin = hero && parcheminDe(it, resoudre);
   const lectures = parchemin ? s.party.map((cible) => ({ cible, ...gesteDIncantation(s, hero.id, parchemin.sort, cible.id, uid)! })) : [];
   const inconnu = hero && it.identified === false;
+  const prisme = hero && it.identified !== false ? entreeDe('trappings', it.trappingId, cat)?.refraction : undefined;
   const vierge = hero && ecritureSur(it, cat);
   const aAchever = hero && it.ebauche ? entreeDe('spells', it.spec, cat) : undefined;
   const inscription = hero && aAchever ? gesteDIncantation(s, hero.id, aAchever.id, hero.id, uid) : null;
@@ -183,7 +188,8 @@ export function gestesDeLObjet(
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
     donner: porteurs.length ? { refus: verrou ?? retenu, choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), geste: { verbe: 'transmettreLObjet', args: [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid] } })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
-    utiliser: !hero ? null : consommable ? utiliser(hero, consommable) : usage && testDeSoinDe(usage) ? { ...sur('ouvrirLeMedecin', [], refusDeSoins(s)), depece: false } : null,
+    utiliser: !hero ? null : prisme ? { refus: verrou, choix: prisme.map((u) => ({ cible: u.voie, libelle: libelleDeValeur(refractionDObjetSchema.shape.voie, u.voie), ...sur('poserLePrisme', [uid, u.voie], refusDeRefracter(s, hero, u)) })) }
+      : consommable ? utiliser(hero, consommable) : usage && testDeSoinDe(usage) ? { ...sur('ouvrirLeMedecin', [], refusDeSoins(s)), depece: false } : null,
     lire: parchemin ? {
       refus: verrou ?? (lectures.some((l) => !l.refus) ? null : lectures.find((l) => l.cible.id === hero.id)?.refus ?? null),
       choix: lectures.filter((l) => !l.refus).map(({ cible, geste }) => ({ cible, libelle: nomDe(cible), geste })),

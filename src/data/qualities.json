@@ -8932,5 +8932,34 @@
         }
       }
     ]
+  },
+  {
+    "id": "poudre-noire-amelioree",
+    "type": "qualities",
+    "label": "Poudre noire améliorée",
+    "polarite": "atout",
+    "subType": "arme",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.716-719"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "produits-alchimiques",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "cee37e84faac643b"
+        }
+      ]
+    },
+    "capabilities": {
+      "incidentDeTirEvitable": "intermediaire"
+    }
   }
 ]

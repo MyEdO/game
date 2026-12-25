@@ -150,8 +150,8 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
  *    (`jouerLesFinsDEffet`), qui prime sur celle du consommable qui pose l'effet ;
  *  - il vit dans le `flow` d'une op `rachat` → la porte de qui se remet d'un effet porté (`jouerLeRachat`) ;
  *  - une de ses branches porte une durée tirée par la scène (`pendantJours`) → la porte du Flow de scène (`runFlow`) ;
- *  - il EST le Flow bu d'une possession (chemin `.consumable…`, hors greffe d'arme `onHitEffects` et hors effet
- *    déclenché qu'il pose, `effects[…]`) →
+ *  - il EST le Flow bu d'une possession (chemin `.consumable…`, hors greffe d'arme `onHitEffects`, hors effet
+ *    déclenché qu'il pose, `effects[…]`, et hors manœuvre qu'il offre, `manoeuvreOfferte`) →
  *    la porte du consommable (`utiliserLObjet`, ou, sous un choix du buveur (`sousUnChoix`), son Flow joué de la
  *    branche prise, `runConsumable`) ;
  *  - il se joue au lancer même d'un Sort, hors de toute op qui le reporterait (`auLancerDuSort`) → la porte du lancer
@@ -168,7 +168,7 @@ function porteDe(n: Noeud): Porte {
   if (sousLeFlowDe(n, 'atExpiry')) return 'expiration';
   if (sousLeFlowDe(n, 'rachat')) return 'rachat';
   if (aDureeDeScene(n.node.reussite) || aDureeDeScene(n.node.echec)) return 'scene';
-  if (/^\.consumable/.test(n.chemin) && !/onHitEffects|\.effects\[/.test(n.chemin)) return 'consommable';
+  if (/^\.consumable/.test(n.chemin) && !/onHitEffects|\.effects\[/.test(n.chemin) && !sousLeFlowDe(n, 'manoeuvreOfferte')) return 'consommable';
   if (auLancerDuSort(n)) return 'lancer';
   return 'generale';
 }

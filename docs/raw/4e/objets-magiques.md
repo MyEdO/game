@@ -35,6 +35,7 @@
 - [Utiliser des grimoires — VDM 12](#utiliser-des-grimoires--vdm-12)
 - [Exemples de grimoires — VDM 12](#exemples-de-grimoires--vdm-12)
 - [Objets maudits — VDM 12](#objets-maudits--vdm-12)
+- [Le Bouton Brûlant — ACE 11](#le-bouton-brûlant--ace-11)
 - [Objets magiques tirés d'un monstre — ZI 13](#objets-magiques-tirés-dun-monstre--zi-13)
 - [Armes et munitions tirées d'un monstre — ZI 13](#armes-et-munitions-tirées-dun-monstre--zi-13)
 - [Forger une rune — DPG 21, DPG 32, DPG 33, DPG 26](#forger-une-rune--dpg-21-dpg-32-dpg-33-dpg-26)
@@ -1685,6 +1686,24 @@ Table : effectTables/vdm-maladie-coups-de-poing-maudits
 > « L'apparition est soudaine, en 1 ou 2 jours, et le plus souvent dans un cadre public ou social où sa fulgurance est source d'embarras ou d'humiliation. Contrairement aux maladies d'origine naturelle, celles engendrées par cette malédiction se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante. À chaque utilisation de l'Atout *Empaleuse* des coups-de-poing au cours d'un combat, faites un lancer dans le tableau suivant : » — `VDM 12 l.918`
 
 Tables et profils : `VDM 12 l.798`, `VDM 12 l.829`, `VDM 12 l.837`, `VDM 12 l.920-926`.
+
+---
+
+## Le Bouton Brûlant — ACE 11
+
+### Règle
+
+#### Les objets maudits › Le Bouton Brûlant
+
+**Un bouton d'argent, aux mains d'une guerrière de Slaanesh.** (ACE 11 l.82, ACE 11 l.96)
+
+- **Toucher sa cible** lui donne 1 État *En flammes*. (ACE 11 l.100)
+- **En combat, ou si elle résiste** : Test opposé de Corps à corps (Bagarre), en général contre Corps à corps ou Esquive. (ACE 11 l.100)
+- **Le porter** t'expose à une Corruption Mineure. (ACE 11 l.100)
+
+### Preuves
+
+> « Le porteur de ce bouton argenté peut infliger +1 État *En flammes* à sa cible rien qu'en la touchant. Si le porteur est en combat, ou si la cible résiste, il doit faire un Test opposé de **Corps à corps (Bagarre)** (généralement opposé à la Compétence Corps à corps ou Esquive de la cible). Le bouton est une source de Corruption Mineure. » — `ACE 11 l.100`
 
 ---
 

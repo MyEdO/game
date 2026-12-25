@@ -25,6 +25,7 @@ import {
   lieuDuHeros,
   tailleDuLieu,
   villeDuLieu,
+  type MapPlace,
 } from './worldMap';
 import { trouveDans } from '../engine/milieux';
 import { avecLaBenediction, enFonction, etablissementsBatis, laisseLaBenediction, litLaBenediction, structuresVacantes } from '../engine/croissances';
@@ -35,7 +36,7 @@ import { fretDuLieu } from './etatsDesLieux';
 import { nomDeLaSourceDeSpecs } from '../engine/traits/dispatch';
 import { facteurDePrixALaNaissance } from '../engine/size';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
-import { settlementSchema, type SpecsSource } from '../data/schemas/grammaire/valeurs';
+import { settlementSchema, type Settlement, type SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   capacitesMagiques,
@@ -76,6 +77,7 @@ import {
   refusDAcces,
   walkFlow,
   type Condition,
+  type ConditionCtx,
   type Flow,
   tableQuiRemplace,
 } from '../engine/flowCore';
@@ -271,6 +273,10 @@ import {
   coteDeLOuvrage,
   fabriqueDuCatalogue,
   optionsPrises,
+  activitesDeLOuvrage,
+  difficulteDeLOuvrage,
+  materiauxDeLOuvrage,
+  optionsRetenues,
   ouvrageFixeDe,
   ouvragesPoursuivis,
 } from '../engine/ouvrages';
@@ -997,8 +1003,8 @@ export function sansLOption(c: CompositionDActivite, cle: string): CompositionDA
 export interface OptionOfferte { cle: string; groupe: GroupeDOptions; valeur: ValeurDOption; refus: RaisonDuRefus | null }
 
 /** Les options que `h` peut encore prendre (`aPrendre`) et quitter (`aQuitter`) en commençant l'ouvrage `o` que compose `c`, et les
- *  DR à réunir sous celles qu'il a prises. LSS 42 l.17-41, l.50-73 */
-export function optionsOffertes(s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>): { aPrendre: OptionOfferte[]; aQuitter: OptionOfferte[]; dr: number } {
+ *  DR à réunir sous celles qu'il a prises, `null` d'un ouvrage qu'un seul Test achève. LSS 42 l.17-41, l.50-73 ; VDM 03 l.665-681 */
+export function optionsOffertes(s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>): { aPrendre: OptionOfferte[]; aQuitter: OptionOfferte[]; dr: number | null } {
   const prises = optionsDuChantier(s, h, o, c);
   const offertes = (o.options ?? []).flatMap((groupe) => {
     const tenues = garanti(prises.find((x) => x.groupe === groupe.id), groupe.id, 'groupe d’options').valeurs;
@@ -1009,21 +1015,27 @@ export function optionsOffertes(s: EtatDInterlude, h: Combatant, o: OuvrageFixe,
   });
   return {
     aPrendre: offertes.filter((x) => !x.tenue && !x.complet), aQuitter: offertes.filter((x) => x.tenue && x.groupe.auPlus !== undefined),
-    dr: coteDeLOuvrage(o.dr, prises.flatMap(({ valeurs }) => valeurs)),
+    dr: o.dr === undefined ? null : coteDeLOuvrage(o.dr, prises.flatMap(({ valeurs }) => valeurs)),
   };
 }
 
 /** Refus d'engager ou de poursuivre (`chantier`) l'ouvrage à DR fixe `o` de `def` : le Métier qu'exige son outillage
  *  (`refusDuMetier`) ; à l'engagement, son accès, hors de tout lieu ce qui se mène sur place, une option qui ne s'ouvre pas à `h`,
- *  puis des matériaux hors de sa bourse. LSS 42 l.15-73 */
+ *  les Activités de son premier Test
+ *  (`activitesDeLOuvrage`), puis des matériaux hors de sa bourse. LSS 42 l.15-73 ; VDM 03 l.685-707 */
 function refusDeLOuvrageFixe(s: EtatDInterlude & EtatDuMarche, h: Combatant, def: ActivityDef, o: OuvrageFixe, chantier: Chantier | undefined, c: CompositionDActivite): RaisonDuRefus | null {
   const refus = o.outillage ? refusDuMetier(s, h, def, undefined) : null;
   if (refus || chantier) return refus;
   const ferme = refusDAccesDuPreneur(s, o, h);
   if (ferme) return ferme;
   if (o.surPlace && !lieuDuHeros(s, h.id)) return { motif: 'activiteDUnAutreLieu', activite: dataLabel(def.label) };
-  const fermee = optionsDuChantier(s, h, o, c).flatMap(({ valeurs }) => valeurs.flatMap((v) => refusDAccesDuPreneur(s, v, h) ?? []))[0];
-  return fermee ?? (o.materiaux ? refusDeBourse(h, fromBrass(coutDesMateriaux(s, toBrass(toMoney(o.materiaux)))), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout })) : null);
+  const prises = optionsDuChantier(s, h, o, c).flatMap(({ valeurs }) => valeurs);
+  const fermee = prises.flatMap((v) => refusDAccesDuPreneur(s, v, h) ?? [])[0];
+  if (fermee) return fermee;
+  const enPlus = activitesDeLOuvrage(prises) - 1;
+  const temps = enPlus ? refusDActivite(s, h.id, def.id, coutDeLActivite(s, h.id, def) + enPlus) : null;
+  const materiaux = materiauxDeLOuvrage(o, prises);
+  return temps ?? (materiaux ? refusDeBourse(h, fromBrass(coutDesMateriaux(s, materiaux)), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout })) : null);
 }
 
 /** Le Sort que porte l'ouvrage composé `c` (`porteUnSort`). ADE II 04 l.400 */
@@ -1075,6 +1087,13 @@ function meilleureVoie<V extends TestDesigne & { mods?: readonly ModLine[] }>(s:
   return maxBy(lues, ({ test, mods }) => mods.reduce((n, m) => n + m.value, testValue(h, test, undefined, catalogueDu(s))))?.item;
 }
 
+/** Le lieu `p` est-il au moins de la Taille `seuil` ? LDB 59 l.25 */
+function atteintLaTaille(p: MapPlace, seuil: Settlement, ctx: ConditionCtx, cat: Catalogue): boolean {
+  const taille = tailleDuLieu(p, ctx);
+  const rang = (x: Settlement) => settlementSchema.options.indexOf(x);
+  return taille !== undefined && rang(colonneDeLaTaille(taille, cat)) >= rang(seuil);
+}
+
 /** Le héros `h` accède-t-il à un atelier du Métier `metier` : le sien, où qu'il soit, ou, dans la ville où il se tient,
  *  celui d'un établissement bâti en fonction (`ateliers` de sa sorte), ou d'un lieu de la Taille que fixe la règle
  *  `atelier-a-la-taille` ; hors de tout lieu, l'atelier ne se juge pas. LDB 23 l.76 ; CRB 048 l.100 */
@@ -1084,12 +1103,10 @@ function atelierAccessible(s: EtatDInterlude, h: Combatant, metier: RefDesignee)
   const ctx = conditionCtxDe(s);
   const { monde } = ctx;
   if (!ici || !monde || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return true;
-  const rang = (taille: unknown) => settlementSchema.options.findIndex((x) => x === taille);
-  const seuil = rang(regle('atelier-a-la-taille', cat));
+  const seuil = settlementSchema.options.find((x) => x === regle('atelier-a-la-taille', cat));
   const sortes = collectionDuCatalogue('lieuxServices', cat).filter((x) => x.ateliers?.some((id) => sertLeMetier({ id }, 'atelier', metier, cat))).map((x) => x.id);
   return (s.worldMap?.places ?? []).filter((p) => memeVille(monde, p.id, ici.id)).some((p) => {
-    const taille = tailleDuLieu(p, ctx);
-    return (taille !== undefined && rang(colonneDeLaTaille(taille, cat)) >= seuil) || etablissementsBatis(p, sortes, cat).some((x) => enFonction(p, x, monde));
+    return (seuil !== undefined && atteintLaTaille(p, seuil, ctx, cat)) || etablissementsBatis(p, sortes, cat).some((x) => enFonction(p, x, monde));
   });
 }
 
@@ -1471,7 +1488,7 @@ export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDe
       : def.resolver === 'ritualFocus' ? collectionDuCatalogue('spells', cat).filter((spell) => spell.isRitual && (h.spells?.includes(spell.id) || (rituelJouable(spell) && canCastFromGrimoire(h, spell, cat)))).map((spell) => ({ spell }))
         : [],
     traitsPsy: retireUnTraitAuChoix(def) ? traitsPsyChoisissables(h) : [],
-    aEcouler: ecouleUnObjet(def) ? objetsAPrix(h, cat) : [],
+    aEcouler: objetsAEcouler(s, h, def),
   };
 }
 
@@ -1485,8 +1502,24 @@ function opsDuFlow(def: Pick<ActivityDef, 'flow'>): GameOp[] {
   if (def.flow) walkFlow(def.flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') ops.push(...n.effet.ops); });
   return ops;
 }
-/** Le Flow de `def` écoule-t-il un objet du preneur, que la composition choisit (`objet`) ? DSLF 040 l.11 */
-const ecouleUnObjet = (def: Pick<ActivityDef, 'flow'>): boolean => opsDuFlow(def).some((o) => o.op === 'ecouler');
+/** L'op par laquelle le Flow de `def` écoule un objet du preneur, que la composition choisit (`objet`). DSLF 040 l.11 ; VDM 03 l.683 */
+const opQuiEcoule = (def: Pick<ActivityDef, 'flow'>): Extract<GameOp, { op: 'ecouler' }> | undefined => opsDuFlow(def).flatMap((o) => (o.op === 'ecouler' ? [o] : []))[0];
+/** La clientèle de l'objet que la composition `c` de `def` vend à `h`, quand elle se cherche (`ecouler.clientele`). VDM 03 l.685 */
+export function clienteleVisee(h: Combatant, def: Pick<ActivityDef, 'flow'>, c: Pick<CompositionDActivite, 'cibles'>, cat: Catalogue): EntreeDuDataset<'trappings'>['clientele'] {
+  return opQuiEcoule(def)?.clientele ? entreeDe('trappings', (h.items ?? []).find((i) => i.uid === c.cibles.itemUid)?.trappingId, cat)?.clientele : undefined;
+}
+/** Les objets de `h` que `def` peut écouler : tous ceux qui ont un prix, ou les seuls dont la clientèle (`clientele`) se trouve là
+ *  où il se tient, à la Taille qu'elle demande ou n'importe où (`partout`). DSLF 040 l.11 ; VDM 03 l.683-685 */
+function objetsAEcouler(s: EtatDInterlude, h: Combatant, def: ActivityDef): ItemInstance[] {
+  const o = opQuiEcoule(def);
+  if (!o) return [];
+  const cat = catalogueDu(s);
+  const objets = objetsAPrix(h, cat);
+  if (!o.clientele) return objets;
+  const lieu = lieuDuHeros(s, h.id);
+  const grand = lieu !== undefined && atteintLaTaille(lieu, o.clientele, conditionCtxDe(s), cat);
+  return objets.filter((i) => { const c = entreeDe('trappings', i.trappingId, cat)?.clientele; return c !== undefined && (grand || c.partout === true); });
+}
 /** Le Flow de `def` joue-t-il une mise, que la composition choisit (`montant`) ? DSLF 040 l.17-19 */
 const joueUneMise = (def: Pick<ActivityDef, 'flow'>): boolean => opsDuFlow(def).some((o) => litLeTerme(o, 'mise'));
 /** Le Flow de `def` change-t-il le Statut d'un héros au choix (`vise`), dans un sens au choix (`sens`) ? DSLF 040 l.37 */
@@ -1532,7 +1565,7 @@ export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined, specia
 export interface ChoixDuFlow {
   batiment?: IdDeSorteDEtablissement; ouvrage?: { id: Id<'trapping'>; spec?: IdDeSort | IdDeGroupe; capacites: readonly Id<'quality'>[] }; benediction?: Id<'spell'>; dieu?: Id<'god'>; possession?: IdDePossessionDuCatalogue; montant?: number; taille?: number;
   entreprise?: ApportsDEntreprise; cible?: RefDeLieu; rejoint?: RefDeLieu; releve?: IdDeSource; contact?: IdDeSorteDeContact; objet?: ObjetCompose;
-  auNoir?: Pick<ReturnType<typeof objetsAuNoir>[number], 'id' | 'prix'>; ecoule?: IdDObjet; vise?: IdDeHeros; sens?: SensDuStatut; identite?: { statut: Status; region?: IdDeRegion };
+  auNoir?: Pick<ReturnType<typeof objetsAuNoir>[number], 'id' | 'prix'>; ecoule?: IdDObjet; clientele?: Difficulty; vise?: IdDeHeros; sens?: SensDuStatut; identite?: { statut: Status; region?: IdDeRegion };
   periode?: { mods: readonly { label: string; mod: number }[]; dr: number };
 }
 
@@ -1570,14 +1603,15 @@ const avecLeContactChoisi = <T>(v: T, contact: IdDeSorteDeContact): T => {
 export function flowDeLActivite(
   def: Pick<ActivityDef, 'id' | 'stake'> & { flow: FlowDeScene }, vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie, choix: ChoixDuFlow = {},
 ): FlowDeScene {
-  const { batiment, ouvrage: commande, benediction, dieu, possession, montant, taille, entreprise, cible, rejoint, releve, objet, periode, contact, auNoir, ecoule, vise: heroVise, sens, identite } = choix;
+  const { batiment, ouvrage: commande, benediction, dieu, possession, montant, taille, entreprise, cible, rejoint, releve, objet, periode, contact, auNoir, ecoule, clientele, vise: heroVise, sens, identite } = choix;
   const enjeu = def.stake ? activityStakeRef(def.id) : undefined;
   const ouvrage = specialisation?.ouvrage;
   const situation = [...(ouvrage?.difficulteDesIngredients ? [{ mod: ouvrage.difficulteDesIngredients, label: ouvrage.label }] : []), ...(periode?.mods ?? [])];
   return reecrireFlow(def.flow, (n): FlowDeScene => {
     if (n.kind === 'test') {
       const enjeue = poserEnjeu(n.test, enjeu);
-      const test = contact === undefined ? enjeue : avecLeContactChoisi(enjeue, contact);
+      const visee = clientele === undefined ? enjeue : { ...enjeue, difficulty: clientele };
+      const test = contact === undefined ? visee : avecLeContactChoisi(visee, contact);
       const lus = (test.modificateurs ?? []).flatMap((m) => (!litLeTerme(m.mod, 'tailleDuLieu') ? [m] : taille === undefined ? [] : [figerLeTerme(m, 'tailleDuLieu', taille)]));
       const modificateurs = [...lus, ...situation];
       const { modificateurs: _, ...sans } = test;
@@ -2166,12 +2200,13 @@ function refusDeReussiteSansObjet(h: Combatant, def: ActivityDef, opts: CiblesCh
  *  (`activiteOfferte` `auFamilier`) vise un familier créé du héros. VDM 02 l.783 */
 function refusDeCibleDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
   const cibles = ciblesDActivite(s, h, def);
+  const ecoule = opQuiEcoule(def);
   if (opsDeReussite(def)?.some((o) => o.op === 'activiteOfferte' && o.auFamilier)) {
     return refusDeCible(animauxDuHeros(s, h, { auFamilier: true }).map((p) => p.uid), opts.animalUid, { motif: 'aucunFamilierAAmeliorer', qui: nomDe(h) }, { motif: 'choixAFaire', choix: 'familier' }, choisie);
   }
   return refusDeCibleDuResolveur(s, h, def, cibles, opts, choisie)
     ?? (retireUnTraitAuChoix(def) ? refusDeCible(cibles.traitsPsy.map((x) => x.cle), opts.traitPsy, { motif: 'noPsychTrait', qui: nomDe(h) }, { motif: 'psychTraitNotTarget', qui: nomDe(h) }, choisie) : null)
-    ?? (ecouleUnObjet(def) ? refusDeCible(cibles.aEcouler.map((i) => i.uid), opts.itemUid, { motif: 'aucunObjetAEcouler', qui: nomDe(h) }, { motif: 'choixAFaire', choix: 'objet' }, choisie) : null);
+    ?? (ecoule ? refusDeCible(cibles.aEcouler.map((i) => i.uid), opts.itemUid, { motif: ecoule.clientele ? 'aucunProduitAVendreIci' : 'aucunObjetAEcouler', qui: nomDe(h) }, { motif: 'choixAFaire', choix: 'objet' }, choisie) : null);
 }
 
 function refusDeCibleDuResolveur(s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesDActivite, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
@@ -2655,19 +2690,28 @@ const voiesParTalent = (h: Combatant, parTalent: string | undefined, difficulty:
 const tientLeTestDeLEquipe = (s: Pick<EtatDInterlude, 'party'>, h: Combatant, chantier: Chantier | undefined): boolean =>
   chantier !== undefined && (!s.party.some(({ id }) => id === chantier.ouvrage.specialiste) ? (chantier.ouvrage.equipiers ?? []).some((id) => id !== h.id) : chantier.ouvrage.specialiste === h.id);
 
+/** La Difficulté qu'impose au Test de `h` l'ouvrage à DR fixe `o` de `def`, engagé (`chantier`) ou que compose sa période
+ *  (`difficulteDeLOuvrage`). VDM 03 l.665-681, l.736-789 */
+function difficulteDuTravail(s: EtatDInterlude, h: Combatant, def: ActivityDef, o: OuvrageFixe, chantier: Chantier | undefined): Difficulty | undefined {
+  if (chantier) return difficulteDeLOuvrage(o, optionsRetenues(o, chantier.ouvrage), chantier.ouvrage.aPreparer === true);
+  const c = s.interlude?.perHero[h.id]?.composition;
+  return difficulteDeLOuvrage(o, optionsDuChantier(s, h, o, c?.activite === def.id ? c : {}).flatMap(({ valeurs }) => valeurs), o.prealable !== undefined);
+}
+
 /** Voies du Test de l'ouvrage que `h` engage ou poursuit (`chantier`) par `def` : du Métier dont il a l'outillage
- *  (`metierDeLOuvrage`), à la Difficulté de l'objet qu'il fait, sinon celles de l'Activité et de son équipe ; `undefined` sans
- *  objet en cours ou sans Métier. LDB 23 l.76-95 ; LSS 42 l.17, l.50 */
+ *  (`metierDeLOuvrage`), à la Difficulté de l'objet qu'il fait, sinon celles de l'Activité et de son équipe, à celle du travail
+ *  (`difficulteDuTravail`) ; `undefined` sans objet en cours ou sans Métier. LDB 23 l.76-95 ; LSS 42 l.17, l.50 */
 function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chantier: Chantier | undefined): { voies?: VoieDActivite[]; mods?: ModLine[] } | undefined {
   const fixe = ouvrageFixeDe(def);
   const objet = chantier?.ouvrage.objet;
   if (!fixe && !objet) return undefined;
   if (!fixe || fixe.outillage) {
     const lu = metierDeLOuvrage(s, h, def, objet?.id, concoctionEnCours(s, h, def.id, objet));
-    return 'refus' in lu ? undefined : { voies: [{ test: { skill: lu.metier }, difficulty: objet?.difficulty }], mods: lu.mods };
+    return 'refus' in lu ? undefined : { voies: [{ test: { skill: lu.metier }, difficulty: objet?.difficulty ?? (fixe && difficulteDuTravail(s, h, def, fixe, chantier)) }], mods: lu.mods };
   }
+  const difficulty = difficulteDuTravail(s, h, def, fixe, chantier);
   const voie = tientLeTestDeLEquipe(s, h, chantier) ? fixe.equipe?.voie : undefined;
-  return voie ? { voies: [...testsDeLActivite(def).map((test) => ({ test })), { test: { skill: voie.skill }, difficulty: voie.difficulty }] } : {};
+  return { voies: [...testsDeLActivite(def).map((test) => ({ test, difficulty })), ...(voie ? [{ test: { skill: voie.skill }, difficulty: voie.difficulty }] : [])] };
 }
 
 /** Voies du Test d'Activité que son résolveur DÉRIVE du héros (`OUVERTURE` `derivee`), et les

@@ -18,6 +18,7 @@ import {
   coucheDArmureSchema,
   polariteSchema,
   specsSourceSchema,
+  difficultySchema,
 } from '../grammaire/valeurs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
@@ -71,6 +72,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansPenaliteDePortee: z.boolean().optional(),
   /** DPG 25 l.64 ; DPG 27 l.58 ; ADE I 08 l.99 */
   incidentDeTir: enumNomme({ doublePair: 'un double pair', doubleZero: '00 seulement', chaqueTir: 'chaque tir, réussi ou non', auLoin: 'toute Maladresse au-delà de la Portée moyenne' }).optional(),
+  /** VDM 03 l.719 */
+  incidentDeTirEvitable: difficultySchema.optional(),
   /** DPG 24 l.19 */
   explosionDeSalve: z.boolean().optional(),
   /** DPG 27 l.133 */
@@ -195,6 +198,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
   sansPenaliteDePortee: { label: 'Sans pénalité de portée', hint: 'Le tir ne subit pas la pénalité de sa bande de portée' },
   incidentDeTir: { label: 'Incident de Tir sur', hint: 'Les jets qui causent un Incident de Tir, à la place de ceux du Tableau des Oups !' },
+  incidentDeTirEvitable: { label: 'Incident de Tir évitable', hint: 'La Difficulté du Test de Projectiles qui ignore l’Incident de Tir' },
   pointage: { label: 'Pointage', hint: 'Le Test qui pointe l’arme avant chaque tir : raté, il pénalise le tir' },
   explosionDeSalve: { label: 'Explosion de toute la Salve', hint: 'Sous une table de l’Incident de Tir, un Incident sur 00 inflige autant de touches que la Salve restante, une au moins' },
   sansObservateur: { label: 'Modificateur sans observateur', hint: 'Ce que perd le tir quand aucun allié hors des servants ne voit la cible' },

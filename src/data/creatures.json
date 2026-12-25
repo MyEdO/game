@@ -10386,6 +10386,191 @@
     ]
   },
   {
+    "id": "katarina-briesach",
+    "type": "creatures",
+    "label": "Katarina Briesach",
+    "title": "Champion du Chaos (mutant)",
+    "named": true,
+    "folder": "Cultistes, les égarés et les damnés",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 216,
+      "note": "ACE 11 l.78-96"
+    },
+    "descRef": {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-culte-du-cadavre-exquis",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "ae87c4dc4d016fe5"
+        }
+      ]
+    },
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 45,
+      "agilite": 60,
+      "dexterite": 40,
+      "intelligence": 35,
+      "force-mentale": 55,
+      "sociabilite": 35,
+      "B": 21
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 4,
+        "arg": "bolas",
+        "range": 12
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "epee"
+      },
+      {
+        "id": "armure",
+        "value": 5
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "mutation",
+        "arg": "articulation-supplementaire-aux-jambes"
+      },
+      {
+        "id": "mutation",
+        "arg": "beaute-surnaturelle"
+      },
+      {
+        "id": "mutation",
+        "arg": "doigts-distendus"
+      },
+      {
+        "id": "perturbant"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 65
+      },
+      {
+        "id": "calme",
+        "value": 60
+      },
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "commandement",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 65,
+        "spec": "bagarre"
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 75,
+        "spec": "base"
+      },
+      {
+        "id": "discretion",
+        "value": 70,
+        "spec": "urbaine"
+      },
+      {
+        "id": "esquive",
+        "value": 65
+      },
+      {
+        "id": "intimidation",
+        "value": 50
+      },
+      {
+        "id": "projectiles",
+        "value": 75,
+        "spec": "lancer"
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "ambidextre",
+        "times": 2
+      },
+      {
+        "id": "battement"
+      },
+      {
+        "id": "desarmer"
+      },
+      {
+        "id": "destinee",
+        "spec": "Attention aux flammes de la passion"
+      },
+      {
+        "id": "dur-a-cuire"
+      },
+      {
+        "id": "maitrise-du-combat",
+        "times": 3
+      },
+      {
+        "id": "renversement"
+      },
+      {
+        "id": "souplesse-feline"
+      },
+      {
+        "id": "vigilance"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "bolas"
+      },
+      {
+        "id": "bouton-brulant"
+      },
+      {
+        "id": "epee"
+      }
+    ],
+    "spells": [],
+    "appearance": {
+      "species": "humain",
+      "tenue": "spadassin",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste",
+      "humain"
+    ]
+  },
+  {
     "id": "sanguinaire-de-khorne",
     "type": "creatures",
     "label": "Sanguinaire de Khorne",

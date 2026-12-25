@@ -34,11 +34,11 @@ import {
   drDuJetDeFocalisation,
   withCastTestDRMods,
   niSansFocalisation,
+  auVentDuLieu,
   type CastTestModsContext,
   type FocusResult,
   type SpellLike,
 } from '../engine/magic';
-import { auDomaineDuLancement } from '../engine/grimoire';
 import { cibleSoutenue } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -159,7 +159,7 @@ export function roundsDeFocalisationAttendus(
   const issues = new Map<string, { jet: { success: boolean; sl: number; roll: number }; critique: boolean; poids: number }>();
   for (let roll = 1; roll <= 100; roll++) {
     const adj = withCastTestDRMods(lanceur, 'focalisation', issueModulee(roll, cible, recue, undefined, policy, cat), { ...ctx, spell: sort }, cat);
-    const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auDomaineDuLancement(lanceur, sort, cat), atSea, cat);
+    const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auVentDuLieu(lanceur, sort, ctx.env, cat), atSea, cat);
     const cle = [adj.success, adj.sl, adj.isDouble, isCritical].join();
     const issue = issues.get(cle) ?? { jet: { success: adj.success, sl: adj.sl, roll }, critique: isCritical, poids: 0 };
     issue.poids += 1 / 100;
@@ -168,7 +168,7 @@ export function roundsDeFocalisationAttendus(
   // Un étage par quantité de malepierre restante : ce que chaque issue y ajoute, et les objets qu'elle y laisse.
   const malepierre = (items: Combatant['items']): number => (items ?? []).reduce((n, it) => n + (it.niReserve ?? it.niPerGram ?? 0), 0);
   const pasDeLEtage = (items: Combatant['items']) => [...issues.values()].map(({ jet, critique, poids }) => {
-    const { dr, malepierreConsumed } = drDuJetDeFocalisation({ ...lanceur, items }, sort, jet, atSea, cat);
+    const { dr, malepierreConsumed } = drDuJetDeFocalisation({ ...lanceur, items }, sort, jet, atSea, ctx.env, cat);
     const apres = { ...lanceur, items: malepierreConsumed ? items?.map((it) => ({ ...it })) : items };
     consumeMalepierre(apres, malepierreConsumed, cat);
     return { res: { ...jet, dr }, critique, poids, items: apres.items, etage: malepierre(apres.items) };

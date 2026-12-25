@@ -3,14 +3,15 @@
  * cote, leurs options et leur nom. LDB 23 l.76-102 ; CRB 048 l.98-127 ; LSS 42 l.15-73
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { libelleDeSpecSource } from '../data/schemas/catalogue/libelles';
 import type { BaremeDArtisanat, OuvrageFixe, ValeurDOption } from '../data/schemas/grammaire/ouvrage';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
 import type { ActivityDef } from './activities';
-import type { OuvrageEnCours } from './types';
+import { formatMoney, toBrass, toMoney } from './money';
+import { libelleDeDifficulte, type Difficulty, type OuvrageEnCours } from './types';
 
 /** Le barème d'Artisanat. LDB 23 l.76-95 ; CRB 048 l.100-127 */
 export const baremeDArtisanat = (cat: Catalogue = catalogueDuProcessus()): BaremeDArtisanat =>
@@ -45,10 +46,35 @@ export function optionsPrises(o: OuvrageFixe, choix: Readonly<Record<string, rea
   });
 }
 
-/** Le nom de l'option `v` d'un ouvrage `o` : le sien, sinon celui de sa Qualité ou de la spécialisation qu'elle donne. */
+/** Les options que retient l'ouvrage en cours `ouvrage` de travail `o`. */
+export const optionsRetenues = (o: OuvrageFixe, { options }: Pick<OuvrageEnCours, 'options'>): ValeurDOption[] =>
+  (o.options ?? []).flatMap((g) => g.valeurs.filter((v) => options?.[g.id]?.includes(v.id)));
+
+/** L'ouvrage se joue-t-il d'un seul Test, à réussir, plutôt qu'en DR à réunir ? VDM 03 l.665-681, l.736 */
+export const seJoueDUnTest = ({ cible, aPreparer }: Pick<OuvrageEnCours, 'cible' | 'aPreparer'>): boolean => aPreparer !== undefined || cible === 0;
+
+/** Les matériaux du travail `o` aux options `valeurs`, en sous. LSS 42 l.50 ; VDM 03 l.685-707 */
+export const materiauxDeLOuvrage = (o: OuvrageFixe, valeurs: readonly ValeurDOption[]): number =>
+  [o, ...valeurs].reduce((n, { materiaux }) => n + (materiaux ? toBrass(toMoney(materiaux)) : 0), 0);
+
+/** Les Activités que prend le premier Test d'un travail aux options `valeurs`. VDM 03 l.685-707 */
+export const activitesDeLOuvrage = (valeurs: readonly ValeurDOption[]): number => Math.max(1, ...valeurs.map((v) => v.activites ?? 1));
+
+/** La Difficulté que le travail `o` aux options `valeurs` impose à son Test, `aPreparer` compris ; `undefined`, celle de
+ *  l'Activité. VDM 03 l.665-681, l.736-789 */
+export const difficulteDeLOuvrage = (o: OuvrageFixe, valeurs: readonly ValeurDOption[], aPreparer: boolean): Difficulty | undefined =>
+  (aPreparer ? o.prealable : valeurs.find((v) => v.difficulty)?.difficulty);
+
+/** Les unités que donne un travail qui en rend `unites`, achevé d'un Test à `sl` DR : son `rendement`, arrondi au
+ *  défaut. VDM 03 l.665, l.671 */
+export const unitesRendues = (unites: number, rendement: OuvrageFixe['rendement'], sl: number): number =>
+  (rendement ? Math.floor(unites * (100 + Math.min(rendement.max, Math.max(0, sl) * rendement.parDR)) / 100) : unites);
+
+/** Le nom de l'option `v` d'un ouvrage `o` : le sien, sinon celui de sa Qualité, de l'objet ou de la spécialisation qu'elle donne. */
 export function nomDeLOption(o: OuvrageFixe, v: ValeurDOption, cat: Catalogue): string {
   if (v.label !== undefined) return v.label;
   if (v.qualite) return garanti(entreeDe('qualities', v.qualite.id, cat), v.id, 'Qualité de l’option').label;
+  if (v.donne) return garanti(entreeDe('trappings', v.donne.objet.id, cat), v.id, 'objet de l’option').label;
   const source = entreeDe('trappings', o.donne?.objet.id, cat)?.specsSource;
   return source && v.specialisation !== undefined ? libelleDeSpecSource(source, v.specialisation, cat) : v.id;
 }
@@ -57,6 +83,23 @@ export function nomDeLOption(o: OuvrageFixe, v: ValeurDOption, cat: Catalogue): 
 export const texteDesDR = ({ dr, moitie }: Pick<ValeurDOption, 'dr' | 'moitie'>): string =>
   (moitie ? t('ouvrage.dr.moitie') : dr ? t('ouvrage.dr.ecart', { dr: avecSigne(dr) }) : '');
 
-/** Le nom de l'ouvrage `o` : l'objet qu'il fabrique, sinon l'Activité qui le mène. */
-export const nomDeLOuvrage = (o: Pick<OuvrageEnCours, 'activite' | 'objet'>, cat: Catalogue): string =>
-  (o.objet ? garanti(entreeDe('trappings', o.objet.id, cat), o.objet.id, 'objet de l’ouvrage') : garanti(entreeDe('activities', o.activite, cat), o.activite, 'Activité de l’ouvrage')).label;
+/** Ce que l'option `v` demande : ses DR, sa Difficulté, ses matériaux et ses Activités ; vide, rien de plus. */
+export const texteDeLOption = (v: ValeurDOption, cat: Catalogue): string => [
+  texteDesDR(v),
+  v.difficulty ? libelleDeDifficulte(v.difficulty, coeurDeLaPartie(cat)) : '',
+  v.materiaux ? t('ouvrage.option.materiaux', { prix: formatMoney(toMoney(v.materiaux)) }) : '',
+  v.activites ? t('ouvrage.option.activites', { n: v.activites }) : '',
+].filter(Boolean).join(', ');
+
+/** L'objet que fait l'ouvrage `o`, du catalogue ou de l'option qu'il retient ; `undefined` d'un autre travail. */
+export function objetDeLOuvrageEnCours(o: Pick<OuvrageEnCours, 'activite' | 'objet' | 'options'>, cat: Catalogue): string | undefined {
+  if (o.objet) return o.objet.id;
+  const fixe = ouvrageFixeDe(garanti(entreeDe('activities', o.activite, cat), o.activite, 'Activité de l’ouvrage'));
+  return fixe && optionsRetenues(fixe, o).find((v) => v.donne)?.donne?.objet.id;
+}
+
+/** Le nom de l'ouvrage `o` : l'objet qu'il fait, sinon l'Activité qui le mène. */
+export function nomDeLOuvrage(o: Pick<OuvrageEnCours, 'activite' | 'objet' | 'options'>, cat: Catalogue): string {
+  const objet = objetDeLOuvrageEnCours(o, cat);
+  return (objet === undefined ? garanti(entreeDe('activities', o.activite, cat), o.activite, 'Activité de l’ouvrage') : garanti(entreeDe('trappings', objet, cat), objet, 'objet de l’ouvrage')).label;
+}
