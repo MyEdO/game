@@ -47,10 +47,11 @@ import { PAS_DE_LA_MER, decorDuPlan, merDuDecor, symboleDuMotif, traceDansLaMer,
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart, vivresDuTrajet, type DevisDeTrajet } from './travelFlow';
 import { sePrepare } from './previsionsDeTrajet';
+import { tractionDe, vehiculesDeRoute, vehiculeSurLaRoute } from './attelage';
 import { gesteDeGuetter, gesteDeMarcher } from './tourDeCampagne';
 import { condCtx } from './bourseFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
-import { partyFullyMounted } from '../engine/mountTravel';
+import { availableAllures, partyFullyMounted, type Allure } from '../engine/mountTravel';
 import { distanceDeRoute, prixParPassager, travelModeIcon, travelModeLabels, vehicleTravel, type Distance, type TravelMode } from '../engine/travel';
 import { rule } from '../engine/policy';
 import { chebyshev } from '../engine/grid';
@@ -58,7 +59,7 @@ import { fenetreDuJeu } from './combatAuto';
 import { couperLaTrace } from '../lib/couperLaTrace';
 import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { compagnieParId, effectifDeLaCompagnie, videeParLaMort } from './compagnies';
@@ -76,8 +77,9 @@ export function modeEnVue(mode: TravelMode): ModeEnVue {
  *  les jours de route que son devis prévoit (`null` : aucun plan, en mer, ou un pas dans la ville au tour de campagne),
  *  les jours de vivres du voyageur le moins pourvu quand ils ne les couvrent pas (`vivres`, `null` : ils suffisent), et,
  *  au tour de campagne, le prix du passage pour tous les voyageurs, ses péages compris (`prix`, `null` : aucun), s'ils les contournent (`contourne`) et l'ordre déjà reçu (`donne`) ;
- *  chaque classe de place qui s'y achète, de la moins chère à la plus chère (`classes`, vide au tour de campagne). */
-export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; contourne: boolean; donne: boolean; classes: ClasseDuTrajet[] }
+ *  chaque classe de place qui s'y achète, de la moins chère à la plus chère (`classes`, vide au tour de campagne) ;
+ *  d'un véhicule possédé, sa vitesse (`kmh`) et l'allure de son attelage (`allure`). #6875 */
+export interface ModeDuTrajet { mode: ModeEnVue; allure: Allure | null; kmh: number | null; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; contourne: boolean; donne: boolean; classes: ClasseDuTrajet[] }
 /** Une classe de place d'un passage : son id et son nom, son prix par tête, et le départ qui la prend. LDB 51 l.178 */
 export interface ClasseDuTrajet { id: string; nom: string; prix: Money; geste: GesteDuNoyau; refus: RaisonDuRefus | null }
 
@@ -265,10 +267,9 @@ export interface TenueEnVue { tenant: TenantEnVue | null; presentes: { id: Id<'f
 export interface CarteEnVue { nom: string; plan: PlanMisEnPage; trajets: TrajetEnVue[]; reprendre: GesteDuNoyau | null }
 
 /** Les modes qu'un trajet offre : les siens, et en selle quand il se fait à pied et que tout le groupe est monté
- *  (EDOC 07 l.140). */
-export function modesDuTrajet(modes: readonly TravelMode[], groupeMonte: boolean): readonly TravelMode[] {
-  const montureImplicite = groupeMonte && modes.includes('pied') && !modes.includes('monture');
-  return montureImplicite ? [...modes, 'monture'] : modes;
+ *  (EDOC 07 l.140), et chacun des `vehicules` du groupe sur cette même route (EDOC 07 l.229-249 ; #6875). */
+export function modesDuTrajet(modes: readonly TravelMode[], groupeMonte: boolean, vehicules: readonly TravelMode[] = []): readonly TravelMode[] {
+  return modes.includes('pied') ? [...new Set([...modes, ...(groupeMonte ? ['monture' as const] : []), ...vehicules])] : modes;
 }
 
 /** Chaque classe du passage `passage` sur `route` en `mode`, de la moins chère à la plus chère ; aucune sans place à acheter. */
@@ -287,24 +288,30 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
 export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
   const cat = catalogueDu(s);
   const groupeMonte = !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions);
+  const vehicules = s.tourDeCampagne ? [] : vehiculesDeRoute(s, cat).map((v) => v.vehicleId);
   return routesCliquables(map, ici.id, condCtx(() => s)).map(({ route }): TrajetEnVue => ({
     route: route.id,
     destination: otherEnd(route, ici.id),
     vers: garanti(placeById(map, otherEnd(route, ici.id)), route.id, 'destination du trajet').label,
     distance: distanceDeRoute(route.km, enMer(route, cat)),
     auberges: !!route.inns,
-    modes: modesDuTrajet(route.modes, groupeMonte).map((mode) => {
+    modes: modesDuTrajet(route.modes, groupeMonte, vehicules).flatMap((mode) => {
+      const mene = s.tourDeCampagne ? undefined : vehiculeSurLaRoute(s, route, mode, cat);
+      const allures = mene && regle('voyage-allures', cat) ? availableAllures(tractionDe(s, mene, cat).attelage.map((b) => b.profile)) : [];
+      return (allures.length ? allures : [undefined]).map((allure) => ({ mode, allure }));
+    }).map(({ mode, allure }) => {
+      const opts = allure && { allure };
       const ordre = s.tourDeCampagne && gesteDeMarcher(s, s.compagnieDuGroupe, route, ici.id, mode);
       const voyageurs = ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe';
-      const { plan, passage, peages, contourne, hours, etapes } = devisDeTrajet(s, voyageurs, route, ici.id, mode);
+      const { plan, passage, peages, contourne, hours, etapes, possede, kmh } = devisDeTrajet(s, voyageurs, route, ici.id, mode, opts);
       const jours = ordre?.surLeChamp ? null : plan?.days ?? null;
       const vivres = jours === null ? null : vivresDuTrajet(s, voyageurs, { route, jours, etapes }, mode, hours);
       const prix = (ordre && passage?.cost ? toBrass(passage.cost) : 0) + peages;
       return {
-        mode: modeEnVue(mode),
-        geste: !ordre?.donne && sePrepare({ ...s, catalogue: catalogueDu(s) }, route, mode, jours) ? { verbe: 'ouvrirLesPreparatifs', args: [route.id, mode] }
-          : ordre ? ordre.geste : { verbe: 'partirEnVoyage', args: [route.id, mode] },
-        refus: ordre ? ordre.refus : refusDeDepart(s, route.id, mode),
+        mode: modeEnVue(mode), allure: allure ?? null, kmh: possede ? kmh : null,
+        geste: !ordre?.donne && sePrepare({ ...s, catalogue: catalogueDu(s) }, route, mode, jours) ? { verbe: 'ouvrirLesPreparatifs', args: allure ? [route.id, mode, otherEnd(route, ici.id), allure] : [route.id, mode] }
+          : ordre ? ordre.geste : { verbe: 'partirEnVoyage', args: opts ? [route.id, mode, opts] : [route.id, mode] },
+        refus: ordre ? ordre.refus : refusDeDepart(s, route.id, mode, opts),
         jours,
         vivres: jours !== null && vivres !== null && vivres < jours ? vivres : null,
         prix: prix ? fromBrass(prix) : null,

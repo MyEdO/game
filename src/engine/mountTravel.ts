@@ -4,6 +4,9 @@
  * figure dans `montures.json` ; la journée en selle se joue dans `src/noyau/journeeEnSelle.ts`. #617 ; #618 ; #6408
  */
 import type { Combatant, LigneDeModificateur } from './types';
+import { effectiveMovement, type ChargeDeTrait } from './encumbrance';
+import { maxEncumbrance } from './items';
+import { effectiveSize, sizeGap, sizeVehicleEnc } from './size';
 import type { Possession } from './possession';
 import { possessionRideable, profilDeLaBete } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
@@ -38,8 +41,15 @@ export function mountProfileById(id: string, cat: Catalogue = catalogueDuProcess
 export function mountProfileForCreature(creatureId: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
   return montureParCreature(cat).get(creatureId);
 }
+/** Ce que la route lit d'une bête : son Mouvement, son Endurance, si elle trotte, et ce qu'elle porte. EDOC 07 l.103-130 */
+export type ProfilDeRoute = Pick<MountProfile, 'm' | 'e' | 'trot'> & Partial<Pick<MountProfile, 'encPortee'>>;
+
+/** Le profil de route de la bête `c` : sa ligne de `montures.json`, sinon sa fiche, qui ne trotte pas (`maison`). EDOC 07 l.103-130 */
+export const profilDeRoute = (c: Pick<Combatant, 'creatureId' | 'movement' | 'characteristics'>, cat: Catalogue): ProfilDeRoute =>
+  (c.creatureId ? mountProfileForCreature(c.creatureId, cat) : undefined) ?? { m: c.movement, e: c.characteristics.endurance, trot: false };
+
 /** Bonus d'Endurance d'un profil (dizaines de E). */
-export const mountBE = (p: MountProfile): number => Math.floor(p.e / 10);
+export const mountBE = (p: Pick<ProfilDeRoute, 'e'>): number => Math.floor(p.e / 10);
 
 /** Incidents de monte PERSISTANTS sur l'instance : l'id de l'incident (EDOC 07 l.157-174). */
 export type MountInjury = Id<'incidentDeMonte'>;
@@ -58,8 +68,8 @@ export function betesQuiPeuventLePorter(h: Combatant, possessions: Possession[],
     p.ownerId === h.id && p.nature === 'bete' && accepteUnCavalier(profilDeLaBete(p, cat), h, cat));
 }
 
-/** La bête `p` est-elle à l'attelage d'une coque (`tireLaCoque`) ? TOS 24 l.9 */
-const attelee = (p: Possession & { nature: 'bete' }, cat: Catalogue): boolean => tireLaCoque({ station: p.corps?.station }, cat);
+/** La bête `p` est-elle à l'attelage d'une coque (`tireLaCoque`) ou d'un véhicule possédé (`atteleeA`) ? TOS 24 l.9 ; EDOC 07 l.231-249 */
+const attelee = (p: Possession & { nature: 'bete' }, cat: Catalogue): boolean => p.atteleeA !== undefined || tireLaCoque({ station: p.corps?.station }, cat);
 
 /** Bêtes qui peuvent porter `h` (`betesQuiPeuventLePorter`), avec lui (`avec-son-proprietaire`), montables (`possessionRideable`)
  *  et dételées (`attelee`). */
@@ -117,29 +127,54 @@ export function partyFullyMounted(party: Combatant[], possessions: Possession[],
   return alive.length > 0 && alive.every((h) => !!heroMount(h, possessions, cat));
 }
 
-/** Allures praticables PAR LE GROUPE : le trot exige que TOUTES les bêtes trottent (l.121-130). */
-export function availableAllures(mounts: PartyMount[]): Allure[] {
-  if (!mounts.length) return [];
-  return mounts.every((m) => m.profile.trot) ? ['pas', 'trot', 'galop'] : ['pas', 'galop'];
+/** Allures praticables par des bêtes de profil `profils` : le trot exige que TOUTES trottent (l.121-130). */
+export function availableAllures(profils: readonly Pick<ProfilDeRoute, 'trot'>[]): Allure[] {
+  if (!profils.length) return [];
+  return profils.every((p) => p.trot) ? ['pas', 'trot', 'galop'] : ['pas', 'galop'];
 }
 
 /** Allure EFFECTIVE d'une bête : Perte d'un fer → « au pas jusqu'à ce que le fer ait été remplacé »
  *  (l.166) ; une bête qui ne trotte pas (l.121-130) reste au pas quand le groupe trotte. */
-function effectiveAllure(m: PartyMount, allure: Allure, cat: Catalogue): Allure {
-  const forced = mountIncidentEffects(m.possession.mountInjury, cat)?.forcedAllure; // allure imposée par la séquelle
+function effectiveAllure({ trot }: Pick<ProfilDeRoute, 'trot'>, sequelle: MountInjury | undefined, allure: Allure, cat: Catalogue): Allure {
+  const forced = mountIncidentEffects(sequelle, cat)?.forcedAllure; // allure imposée par la séquelle
   if (forced) return forced;
-  if (allure === 'trot' && !m.profile.trot) return 'pas';
+  if (allure === 'trot' && !trot) return 'pas';
   return allure;
 }
 
 /** Vitesse du groupe en selle (km/h) : la plus LENTE des montures à l'allure choisie (EDOC 07 l.140). */
 export function mountedSpeedKmh(mounts: PartyMount[], allure: Allure, cat: Catalogue = catalogueDuProcessus()): number {
   if (!mounts.length) return 0;
-  return Math.min(...mounts.map((m) => m.profile.m * ALLURE_KMH_PER_M[effectiveAllure(m, allure, cat)]));
+  return Math.min(...mounts.map((m) => m.profile.m * ALLURE_KMH_PER_M[effectiveAllure(m.profile, m.possession.mountInjury, allure, cat)]));
 }
 
+/** Une bête à l'attelage : son corps, son profil de route, sa séquelle de route, et sa `charge` de trait ; sans elle, la sienne
+ *  propre (`effectiveMovement`). SWC 05 l.13 */
+export interface BeteDeTrait { bete: Combatant; profile: ProfilDeRoute; sequelle?: MountInjury; charge?: ChargeDeTrait }
+
+/** L'attelage `betes`, chacune sous ce qu'elle porte (`portee`) et sa part de ce qu'il tire : la `part` du poids du
+ *  véhicule, de son chargement et de ses `gens`, chacun selon sa Taille, partagée entre elles. SWC 05 l.11-13 ; EDOC 07 l.249 */
+export function attelageCharge(betes: readonly (Omit<BeteDeTrait, 'charge'> & { portee: number })[], tire: { enc: number; chargement: number; gens: readonly Combatant[]; part: number }, cat: Catalogue): BeteDeTrait[] {
+  const poids = sizeVehicleEnc(cat);
+  const total = tire.gens.reduce((n, g) => n + poids[effectiveSize(g.size)], tire.enc + tire.chargement);
+  return betes.map(({ portee, ...b }) => ({ ...b, charge: { enc: portee + (total * tire.part) / betes.length, cap: b.profile.encPortee ?? maxEncumbrance(b.bete, cat) } }));
+}
+
+/** Le Mouvement de l'attelage `betes` : celui de sa bête la plus lente, sous sa charge ; 0 sans bête. EDOC 07 l.140 ; SWC 05 l.95 */
+export const mouvementDeLAttelage = (betes: readonly BeteDeTrait[], cat: Catalogue): number =>
+  (betes.length ? Math.min(...betes.map((b) => effectiveMovement(b.bete, cat, b.charge))) : 0);
+
+/** Vitesse de l'attelage `betes` (km/h) à l'allure choisie, celle de sa bête la plus lente. EDOC 07 l.140, l.229 */
+export const vitesseDeLAttelage = (betes: readonly BeteDeTrait[], allure: Allure, cat: Catalogue): number =>
+  (betes.length ? Math.min(...betes.map((b) => effectiveMovement(b.bete, cat, b.charge) * ALLURE_KMH_PER_M[effectiveAllure(b.profile, b.sequelle, allure, cat)])) : 0);
+
+/** La bête `p` est-elle trop petite pour l'attelage : sous la Taille Moyenne, sans ligne à `montures.json` (`maison`) ?
+ *  EDOC 07 l.103-130 */
+export const tropPetitePourTirer = (p: Possession & { nature: 'bete' }, cat: Catalogue): boolean =>
+  sizeGap(profilDeLaBete(p, cat).size, undefined, cat) < 0 && !('id' in p.ref && mountProfileForCreature(p.ref.id, cat));
+
 /** Endurance d'une allure, en heures (EDOC 07 l.142-144) : pas 12 h ; trot BE h ; galop ½ BE h. */
-export function allureEnduranceHours(p: MountProfile, allure: Allure): number {
+export function allureEnduranceHours(p: Pick<ProfilDeRoute, 'e'>, allure: Allure): number {
   if (allure === 'pas') return 12;
   return allure === 'trot' ? mountBE(p) : mountBE(p) / 2;
 }
@@ -160,10 +195,10 @@ export function lameLedCapKmh(party: Combatant[], possessions: Possession[], cat
   return cap;
 }
 
-/** Les heures en selle ENTAMÉES au-delà de l'endurance de `allure` pour `heures` chevauchées après `dejaFaites` le même jour.
+/** Les heures ENTAMÉES au-delà de l'endurance de `allure`, d'une bête en selle ou attelée, pour `heures` de route après `dejaFaites` le même jour.
  *  EDOC 07 l.142-146 ; #340 */
-export function heuresDeSurEndurance(mount: PartyMount, heures: number, allure: Allure, dejaFaites: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const endurance = allureEnduranceHours(mount.profile, effectiveAllure(mount, allure, cat));
+export function heuresDeSurEndurance(mount: { profile: ProfilDeRoute; possession: Pick<PartyMount['possession'], 'mountInjury'> }, heures: number, allure: Allure, dejaFaites: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const endurance = allureEnduranceHours(mount.profile, effectiveAllure(mount.profile, mount.possession.mountInjury, allure, cat));
   const enTrop = (duJour: number) => Math.max(0, Math.ceil(duJour - endurance - 1e-9));
   return enTrop(dejaFaites + heures) - enTrop(dejaFaites);
 }

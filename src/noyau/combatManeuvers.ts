@@ -59,6 +59,7 @@ import { effectiveSkillCharKey, hasSkillAdvance, meilleurTestDe, membreAuTest, t
 import { isOutOfAction, applyZeroWounds, stacks, COND, cannotDefend, effetActif } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { tetesDe } from '../engine/tetesMultiples';
+import type { Possession } from '../engine/possession';
 import { isBestial, maneuverPaidByMovement } from '../engine/traits/dispatch';
 import { sourceCombattant, vise } from '../engine/psychology';
 import { PSY } from '../engine/psych/registry';
@@ -743,21 +744,21 @@ function measureMeters(spec: ManeuverMeasure | null | undefined, ref: Combatant,
 }
 
 /** La route (`routeVers`) où la manœuvre `def`, au ciblage `surLaRoute`, mène à `c` le véhicule que conduit `attacker`. SWC 05 l.141 */
-function routeDeLaManoeuvre(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManeuverDef, c: Combatant, cat: Catalogue): ReturnType<typeof routeVers> {
+function routeDeLaManoeuvre(scene: Scene | null, battle: BattleState, possessions: Possession[], attacker: Combatant, def: ManeuverDef, c: Combatant, cat: Catalogue): ReturnType<typeof routeVers> {
   const coque = vehiculeDeBord(battle.combatants, attacker, cat);
   const vers = maneuverEffects(def).flatMap((e) => spellEffectOps(e.flow)).find((o) => o.op === 'avancerLaCoque' && o.vers);
-  return coque && vers?.op === 'avancerLaCoque' && vers.vers ? routeVers(scene, battle, coque, c, vers.vers, cat) : null;
+  return coque && vers?.op === 'avancerLaCoque' && vers.vers ? routeVers(scene, battle, possessions, coque, c, vers.vers, cat) : null;
 }
 
 /** Ce qui écarte `c` de la manœuvre `def` de `attacker` : la cible dont il est détourné (`detourneDe`) ; une cible non vivante quand elle n'en vise que de vivantes
  *  (`cibleVivante`) ; en mêlée, hors de contact (`distanceDeContact`) ; à distance ou de la pièce servie (`arme`), hors de sa Portée (`range`, en mètres depuis l'attaquant), ou hors de sa Ligne de Vue
  *  dégagée, `voile` et bord fermé (`bordQuiSepare`) compris⟧ ; hors de la route de son véhicule (`routeVers`).
  *  LDB 09 l.219 ; LDB 85 l.138 ; LDB 85 l.170 ; LDB 85 l.213 ; CRB 115 l.198 ; CRB 115 l.328 ; EW 19 l.66 */
-export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManoeuvreComposee, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | 'horsDeLaRoute' | null {
+export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: BattleState, voile: VoileDeVue, possessions: Possession[], attacker: Combatant, def: ManoeuvreComposee, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | 'horsDeLaRoute' | null {
   if (detourneDe(attacker, c, battle.combatants, cat)) return 'interdite';
   if (bordQuiSepare(battle.combatants, attacker, c, cat, def.arme)) return 'los';
   if (def.cibleVivante && !vivante(c, cat)) return 'interdite';
-  if (def.ciblage === 'surLaRoute') return routeDeLaManoeuvre(scene, battle, attacker, def, c, cat) ? null : 'horsDeLaRoute';
+  if (def.ciblage === 'surLaRoute') return routeDeLaManoeuvre(scene, battle, possessions, attacker, def, c, cat) ? null : 'horsDeLaRoute';
   if (def.ciblage === 'melee') return auContact(scene, attacker, c, cat) ? null : 'range';
   if ((def.ciblage !== 'distance' && def.arme === undefined) || !attacker.pos || !c.pos) return null;
   const portee = measureMeters(def.range, attacker, cat);
@@ -794,7 +795,7 @@ const casesDuTrajet = (battle: BattleState, attacker: Combatant, cat: Catalogue)
 /** Ce que la GÉOMÉTRIE d'une manœuvre résout (cibles affectées, centre de zone ou cible unique, rayon
  *  d'impact ou de population, route du véhicule jusqu'à la cible) — pure, lue par la résolution (`resolveManeuver`). `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
 interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number; route?: ReturnType<typeof routeVers> }
-export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManoeuvreComposee, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
+export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voile: VoileDeVue, possessions: Possession[], attacker: Combatant, def: ManoeuvreComposee, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
   const echelle = echelleDe(scene);
   // La pièce souffle du dehors de son porteur : ni lui, ni ceux de son bord fermé. EW 19 l.66
   const porteur = def.arme === undefined ? undefined : posteDeLaBataille(def.arme, battle.combatants)?.porteur;
@@ -807,7 +808,7 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
     const rangeTiles = porteeEnCases(measureMeters(def.range, attacker, cat) ?? bonus(effectiveChar(attacker, 'endurance', cat)), echelle);
     const visable = (c: Combatant) => alive(c) && !detourneDe(attacker, c, battle.combatants, cat);
     const foes = combatantsWithinRadius(scene, attacker.pos!, rangeTiles, battle.combatants, visable);
-    const aPortee = (c: Combatant) => (def.arme === undefined ? distanceEntre(echelle, attacker.pos!, c.pos!) <= rangeTiles : !refusDeCibleDeManoeuvre(scene, battle, voile, attacker, def, c, cat));
+    const aPortee = (c: Combatant) => (def.arme === undefined ? distanceEntre(echelle, attacker.pos!, c.pos!) <= rangeTiles : !refusDeCibleDeManoeuvre(scene, battle, voile, possessions, attacker, def, c, cat));
     const center = chosenTarget && visable(chosenTarget) && aPortee(chosenTarget)
       ? chosenTarget : foes[0] ?? null; // `foes` est trié par distance (combatantsWithinRadius) → le plus proche d'abord
     if (!center) return { affected: [], center: null };
@@ -822,22 +823,22 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
     // DÉSIGNENT le camp (Hurlement de la Bête indomptable, Middenheim 04 l.22). Les vivantes seules : `cibleVivante`.
     const radius = porteeEnCases(measureMeters(def.range, attacker, cat) ?? 0, echelle);
     const pop = def.ciblage === 'toutAutour' ? inPlay : alive;
-    const affected = combatantsWithinRadius(scene, attacker.pos!, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, voile, attacker, def, c, cat),
+    const affected = combatantsWithinRadius(scene, attacker.pos!, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, voile, possessions, attacker, def, c, cat),
       (_ancre, c) => distanceDeCombat(scene, attacker, c, cat));
     return { affected, center: null, radius };
   }
   if (def.ciblage === 'surLeTrajet') {
     const cases = casesDuTrajet(battle, attacker, cat);
     const corps = new Set(corpsDuCouple(battle, attacker).map((c) => c.id));
-    const affected = battle.combatants.filter((c) => !corps.has(c.id) && inPlay(c) && !refusDeCibleDeManoeuvre(scene, battle, voile, attacker, def, c, cat)
+    const affected = battle.combatants.filter((c) => !corps.has(c.id) && inPlay(c) && !refusDeCibleDeManoeuvre(scene, battle, voile, possessions, attacker, def, c, cat)
       && footprintTiles(c.pos!, footprintN(c, cat)).some((p) => cases.has(tileKey(p.x, p.y))));
     return { affected, center: null };
   }
   // melee / ranged : cible unique (clic joueur, ou la plus proche pour l'IA/auto) que la manœuvre atteint.
-  const atteinte = (c: Combatant) => alive(c) && !refusDeCibleDeManoeuvre(scene, battle, voile, attacker, def, c, cat);
+  const atteinte = (c: Combatant) => alive(c) && !refusDeCibleDeManoeuvre(scene, battle, voile, possessions, attacker, def, c, cat);
   const foes = battle.combatants.filter(atteinte);
   const tgt = chosenTarget && atteinte(chosenTarget) ? chosenTarget : foes.length ? nearest(foes) : null;
-  return { affected: tgt ? [tgt] : [], center: tgt, ...(tgt && def.ciblage === 'surLaRoute' ? { route: routeDeLaManoeuvre(scene, battle, attacker, def, tgt, cat) } : {}) };
+  return { affected: tgt ? [tgt] : [], center: tgt, ...(tgt && def.ciblage === 'surLaRoute' ? { route: routeDeLaManoeuvre(scene, battle, possessions, attacker, def, tgt, cat) } : {}) };
 }
 
 /** Les Rounds de la fumée que pose la manœuvre `def`, 0 sans fumée. LDB 85 l.329 ; CRB 070 l.453 ; CRB 115 l.48 */
@@ -847,8 +848,8 @@ const roundsDeLaFumee = (attacker: Combatant, def: ManoeuvreComposee, cat: Catal
 /** Ce que vaut la manœuvre de zone `def` centrée sur `cible` : le mal espéré de ses touches (`malDeLaManoeuvre`) sur les
  *  adversaires, moins celui sur les siens, chacun à la chance de gagner son Test opposé, et celui de sa fumée (`malDeLaFumee`), sans Test ; `undefined` si elle ne se centre pas
  *  sur `cible`. Lu par l'IA, du Trait comme du Sort. LDB 85 l.318-331 ; CRB 115 l.41 */
-export function valeurDeLaZone(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManoeuvreComposee, indice: number, cible: Combatant, cat: Catalogue): number | undefined {
-  const { affected, center } = ciblesDeManoeuvre(scene, battle, voile, attacker, def, cible, cat);
+export function valeurDeLaZone(scene: Scene | null, battle: BattleState, voile: VoileDeVue, possessions: Possession[], attacker: Combatant, def: ManoeuvreComposee, indice: number, cible: Combatant, cat: Catalogue): number | undefined {
+  const { affected, center } = ciblesDeManoeuvre(scene, battle, voile, possessions, attacker, def, cible, cat);
   if (center?.id !== cible.id) return undefined;
   const attaque = typeof def.stat === 'object' ? testValue(attacker, { skill: def.stat }, undefined, cat) : combatValue(attacker, def.stat === 'capacite-de-combat' ? 'melee' : 'distance', undefined, cat);
   const oppose = def.defense && def.defense !== 'resist' ? def.defense : undefined;
@@ -970,7 +971,7 @@ export function resolveManeuver(
 
   // Cibles AFFECTÉES (`ciblesDeManoeuvre`, la géométrie partagée avec l'affichage) + émissions propres
   // à la géométrie.
-  const { affected, center, blast, radius } = ciblesDeManoeuvre(get().scene, battle, voileDuLieu(get()), attacker, def, chosenTarget, cat);
+  const { affected, center, blast, radius } = ciblesDeManoeuvre(get().scene, battle, voileDuLieu(get()), get().possessions, attacker, def, chosenTarget, cat);
   if (def.ciblage === 'zone') {
     if (!center) { flushLog(); return false; }
     faceTarget(center); // le centre de la zone = ce que l'attaquant vise (cliqué, ou recentré sur le plus proche)

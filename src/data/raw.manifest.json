@@ -372,13 +372,6 @@
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
   },
   {
-    "id": "4e/chars#vehicules-et-profil-d-un-char",
-    "type": "raw.manifest",
-    "label": "Véhicules et profil d’un char",
-    "ticket": "#7491",
-    "bloque": "Reste le dixième d’Encombrement que se partage l’attelage (SWC 05 l.13), au voyage."
-  },
-  {
     "id": "4e/chars#chars-volants-et-chars-de-mer",
     "type": "raw.manifest",
     "label": "Chars volants et chars de mer",

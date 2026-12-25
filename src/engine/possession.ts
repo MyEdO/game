@@ -75,6 +75,7 @@ export type Possession = PossessionCommon &
         mountInjury?: MountInjury; // EDOC 07 Incidents de Monte
         convalescente?: string; // la rangée qui la garde au lieu jusqu'à l'intermède suivant (`incidentDeBete.convalescence`), LSS 41 l.45
         sansCavalier?: true; // LDB 85 l.112, #4804
+        atteleeA?: string; // uid du véhicule possédé qu'elle tire (`betesAttelees`), EDOC 07 l.231-249 ; #6875
         learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
         valeursDesTraitsAppris?: Record<string, number>; // LDB 85 l.106 ; CRB 115 l.338
         jeune?: true; // ADE3 69 l.5-13
@@ -234,7 +235,7 @@ function traitsPsyAcquis(c: Pick<Combatant, 'traits' | 'psychTraits' | 'activeEf
   return reposes.reduce<PsychTrait[]>((reste, pt) => sansLeTraitPsy(reste, pt) ?? reste, (c.psychTraits ?? []).filter((x) => x.src?.kind !== 'mutation'));
 }
 
-/** La bête `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite ; ses Blessures
+/** La bête `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite et dételée (SWC 05 l.161) ; ses Blessures
  *  courantes, absentes au maximum du profil, et son corps (`CHAMPS_DU_CORPS_DE_LA_BETE`), réduit aux champs qui portent
  *  une valeur ; née en Personnage, ses champs de Personnage aussi (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels ;
  *  qui tient son sac (`tientSonSac`), ses objets. Seul écrivain de la bête depuis sa projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 */
@@ -246,11 +247,11 @@ export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pic
     ...(estNeeEnPersonnage(p) ? CHAMPS_DU_PERSONNAGE_DE_LA_BETE.filter((k) => porte[k] !== undefined) : []),
   ], (k) => structuredClone(porte[k])) as CorpsDeLaBete;
   const blessures = c.wounds.current < c.wounds.max ? c.wounds.current : undefined;
-  const { blessures: _b, corps: _c, ...reste } = p;
+  const { blessures: _b, corps: _c, atteleeA, ...reste } = p;
   const suivante: Possession & { nature: 'bete' } = {
     ...reste,
     ...(tientSonSac(p, cat) ? { items: structuredClone(c.items ?? []) } : {}),
-    ...(c.dead ? { destroyed: true } : {}),
+    ...(c.dead ? { destroyed: true } : atteleeA !== undefined ? { atteleeA } : {}),
     ...(blessures !== undefined ? { blessures } : {}),
     ...(Object.keys(corps).length ? { corps } : {}),
   };

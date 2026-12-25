@@ -243,7 +243,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     }
     // Une catégorie choisie à l'Index le referme ; son geste se joue ensuite, et sa vue le redessine.
     if (codex && (ev.target as Element).closest('[data-piece="index-du-compendium"] .categories [data-jeu]')) codex.tenue.index = false;
-    // Le dossier d'un bien tient pressé ce qui s'y ouvre (un transfert, la liste d'embarquement, le nom en saisie) ; le
+    // Le dossier d'un bien tient pressé ce qui s'y ouvre (un transfert, une liste de porteurs, le nom en saisie) ; le
     // presser de nouveau le referme.
     const ouvre = fiche && (ev.target as Element).closest<HTMLElement>('[data-zone="fiche.objet"] [data-a="presse"]');
     if (fiche && ouvre) {

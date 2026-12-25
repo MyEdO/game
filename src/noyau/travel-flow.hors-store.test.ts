@@ -951,13 +951,14 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     const etapes = draineEtapes(get, 60, (e) => des[e.kind]).filter((e) => e.kind.startsWith('rythmeForceATerreBete'));
     return { etapes, entrees: get().journal.slice(avant) };
   }
-  /** Ce que chaque bête perd, dans l'ordre du journal : son genre et sa valeur. */
-  const pertesDesBetes = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'fait' && e.nom === t('step.beteDeLAttelage') && (e.fait.genre === 'etat' || e.fait.genre === 'blessures') ? [[e.fait.genre, e.fait.valeur]] : []));
+  /** Ce que chaque bête du transporteur perd, dans l'ordre du journal : son genre et sa valeur. #6875 */
+  const pertesDesBetes = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'fait' && ['attelage-1', 'attelage-2'].includes(e.fait.cible) && (e.fait.genre === 'etat' || e.fait.genre === 'blessures') ? [[e.fait.genre, e.fait.valeur]] : []));
 
   it.each([
     ['réussite', 5, []], ['échec', 50, [['etat', 1]]], ['Échec Impressionnant', 90, [['etat', 2]]],
   ] as const)('%s d’une bête repassée au pas : un Test du monde par bête, posé, puis ses États (l.229, l.253)', (_nom, d100, attendu) => {
     const { etapes, entrees } = repasserAuPas(d100);
+    expect(etapes.map((e) => e.meta?.beteLiee), 'chacune la sienne').toEqual(['attelage-1', 'attelage-2']);
     expect(etapes.map((e) => [e.kind, e.worldOwner, e.target])).toEqual([['rythmeForceATerreBete', true, 45], ['rythmeForceATerreBete', true, 45]]);
     expect(entrees, 'le retour au pas').toContainEqual(expect.objectContaining({ sorte: 'geste', geste: { verbe: 'repasserAuPas' } }));
     expect(pertesDesBetes(entrees)).toEqual([...attendu, ...attendu]);

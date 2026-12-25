@@ -218,7 +218,7 @@ describe('un jet contre tous ceux d’alentour', () => {
     expect(n).toBeGreaterThan(1);
     const atteint = (x: number, y: number) => {
       H[0].pos = { x, y };
-      return ciblesDeManoeuvre(null, g().battle!, SANS_VOILE, E[0], MANOEUVRES.autour as never, undefined, g().catalogue).affected.some((c) => c.id === H[0].id);
+      return ciblesDeManoeuvre(null, g().battle!, SANS_VOILE, [], E[0], MANOEUVRES.autour as never, undefined, g().catalogue).affected.some((c) => c.id === H[0].id);
     };
     expect([atteint(9, 9), atteint(10 + n, 10), atteint(10, 10 + n), atteint(10 + n, 10 + n)]).toEqual([true, true, true, true]);
     expect(atteint(10 + n + 2, 10)).toBe(false);

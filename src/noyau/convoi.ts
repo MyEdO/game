@@ -54,7 +54,7 @@ function vehiculesCharges(s: Jeu, id: IdDeCompagnie, cat: Catalogue): { atteles:
   for (const p of partyLandPossessions(vueDeLaCompagnie(s, id))) {
     if (p.nature !== 'vehicule' || !p.cargo?.length) continue;
     const fiche = entreeDe('vehicles', p.vehicleId, cat);
-    if (fiche?.traction?.part === undefined) { total.atteles++; continue; }
+    if (fiche?.traction?.par !== 'porteurs') { total.atteles++; continue; }
     total.porteurs += fiche.traction.min;
     total.charge += fiche.traction.part * ((fiche.enc ?? 0) + cargoTotalEnc(p.cargo));
   }

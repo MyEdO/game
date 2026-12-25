@@ -195,6 +195,7 @@ import {
   jaugesTenues,
   palierDeLaJauge,
   shipOfCrew,
+  allureLabel,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne, enScore } from '../lib/avecSigne';
@@ -839,9 +840,12 @@ function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   ];
 }
 
-/** Le mode `m` d'un trajet en clair : son nom, ses jours de route, les vivres qui y manquent et le prix de son passage. */
+/** Le nom du mode `m` d'un trajet, et l'allure de l'attelage qui le fait. */
+const nomDuMode = (m: TrajetEnVue['modes'][number]): string => (m.allure === null ? m.mode.nom : t('ecran.carte.allure', { mode: m.mode.nom, allure: allureLabel(m.allure).toLowerCase() }));
+
+/** Le mode `m` d'un trajet en clair : son nom (`nomDuMode`), la vitesse d'un véhicule possédé, ses jours de route, les vivres qui y manquent et le prix de son passage. */
 export const libelleDuMode = (m: TrajetEnVue['modes'][number]): string =>
-  [m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), ...(m.jours !== null && m.vivres !== null ? [t('wm.vivres', { dispo: m.vivres, requis: m.jours })] : []), ...(m.prix ? [formatMoney(m.prix)] : []), ...(m.contourne ? [t('ecran.carte.contourne')] : [])].join(' · ');
+  [m.jours === null ? nomDuMode(m) : t('ecran.carte.mode', { mode: nomDuMode(m), jours: m.jours }), ...(m.kmh ? [t('ecran.bien.kmh', { kmh: m.kmh.toLocaleString('fr') })] : []), ...(m.jours !== null && m.vivres !== null ? [t('wm.vivres', { dispo: m.vivres, requis: m.jours })] : []), ...(m.prix ? [formatMoney(m.prix)] : []), ...(m.contourne ? [t('ecran.carte.contourne')] : [])].join(' · ');
 
 /** Le départ d'un trajet, un choix (`id` : la route) titré de sa longueur : chacun de ses modes (`libelleDuMode`), pressé
  *  quand son ordre est déjà donné, fermé avec sa raison (`trajetEnEntite`), puis le guet de sa route ; au kit, le lieu où
@@ -849,8 +853,8 @@ export const libelleDuMode = (m: TrajetEnVue['modes'][number]): string =>
 const departDuTrajet = (tr: TrajetEnVue, cat: Catalogue): Choix => ({
   type: 'choix', id: tr.route, ton: 'neutre', focus: false, refus: null, libelle: libelleDeDistance(tr.distance),
   valeurs: [...tr.modes.map((m) => ({
-    ...boutonDeGeste(m.mode.id, libelleDuMode(m), m.geste, humanizeRefus(m.refus, cat), m.donne),
-    sur: tr.destination, dessin: m.mode.icone, couple: { rubrique: m.mode.nom, valeur: dureeDuMode(tr, m) },
+    ...boutonDeGeste(m.allure === null || m.allure === 'pas' ? m.mode.id : `${m.mode.id}/${m.allure}`, libelleDuMode(m), m.geste, humanizeRefus(m.refus, cat), m.donne),
+    sur: tr.destination, dessin: m.mode.icone, couple: { rubrique: nomDuMode(m), valeur: dureeDuMode(tr, m) },
     ...(m.prix && { prix: formatMoney(m.prix) }),
     ...(m.classes.length && { classes: m.classes.map((c) => ({ ...boutonDeGeste(c.id, c.nom, c.geste, humanizeRefus(c.refus, cat)), prix: formatMoney(c.prix) })) }),
   })), ...(tr.guet ? [{ ...boutonDeGeste('guet', t('ecran.carte.guet'), tr.guet.geste, humanizeRefus(tr.guet.refus, cat), tr.guet.donne), sur: tr.destination, dessin: 'scenario/embuscade' }] : [])],
