@@ -1375,6 +1375,7 @@ import {
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import {
   rollStep,
+  surfaceDuChoix,
   surfaceOf,
   surfaceRow,
   monoStep,
@@ -2941,7 +2942,7 @@ export function poursuivreLesFrappes(get: Get, set: SetFn, file: FileDeFrappes):
     const corps = f.cibles.length > 1 ? corpsAPortee(get, frappeur, f, enJeu) : enJeu;
     if (!corps.length) continue;
     const avant = comptePorteursDeSuite(get());
-    if (corps.length > 1 && surfaceOf(get, frappeur.id)) {
+    if (corps.length > 1 && surfaceDuChoix(get, frappeur.id)) {
       pushChoice(set, (index) => ({
         id: `${CORPS_A_FRAPPER_KIND}-${frappeur.id}-${index}`, kind: CORPS_A_FRAPPER_KIND, actorId: frappeur.id, icon: 'action/attaque-gratuite',
         label: dataLabel(f.label), options: corps.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: corps[0].id, meta: { frappe: f, differeLaSuite: true },
@@ -7707,7 +7708,7 @@ function suitesDeLaLangue(get: Get, attacker: Combatant, tgt: Combatant): SuiteD
  *  préférence de l'IA, jouée en ligne. LDB 85 l.213 ; CRB 115 l.328 */
 function offrirLaSuiteDeLaLangue(get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant): EntreeDuJournal[] {
   const suites = suitesDeLaLangue(get, attacker, tgt);
-  if (!surfaceOf(get, attacker.id)) return jouerLaSuiteDeLaLangue(get, set, attacker, def.kind, tgt, suites[0]);
+  if (!surfaceDuChoix(get, attacker.id)) return jouerLaSuiteDeLaLangue(get, set, attacker, def.kind, tgt, suites[0]);
   pushChoice(set, (index) => ({
     id: `suite-de-la-langue-${attacker.id}-${index}`, kind: 'suiteDeLaLangue', actorId: attacker.id, icon: 'etat/empetre',
     label: dataLabel(def.label), options: suites.map((key) => ({ key, label: tr(`opt.suiteDeLaLangue.${key}`) })),

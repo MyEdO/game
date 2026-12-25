@@ -129,7 +129,8 @@ describe('la dispense d’un Test contre un Point de Chance', () => {
     expect([etats(H), reluDans(g, H).fortune]).toEqual([['empoisonne'], 1]);
   });
 
-  const jouerPourE = (def: object) => lesDesA(5, 99, () => jouerLaManoeuvre(g, banc.setState, E, { def: def as never, indice: 0 }, null, 0, E));
+  const jouerPour = (c: Combatant, def: object) => lesDesA(5, 99, () => jouerLaManoeuvre(g, banc.setState, c, { def: def as never, indice: 0 }, null, 0, c));
+  const jouerPourE = (def: object) => jouerPour(E, def);
 
   it('d’office, un ennemi paie sa Chance quand le oui vaut mieux que le Test, et la garde sinon', () => {
     jouerPourE(DONS.pire);
@@ -147,9 +148,9 @@ describe('la dispense d’un Test contre un Point de Chance', () => {
     expect([etats(E), forceEnPlus(E), reluDans(g, E).fortune]).toEqual([['assourdi'], 0, reste]);
   });
 
-  it('d’office, un héros en cadence rapide joue le Test, sa Chance gardée à son joueur', () => {
-    setCadence('rapide');
-    lesDesA(5, 99, () => g().manoeuvrerSurSoi(DONS.meilleur.id));
+  it('d’office, un héros en cadence Auto joue le Test, sa Chance gardée à son joueur', () => {
+    setCadence('auto');
+    jouerPour(H, DONS.meilleur);
     expect([genres(), etats(H), forceEnPlus(H), reluDans(g, H).fortune]).toEqual([[], ['assourdi'], 0, 2]);
   });
 

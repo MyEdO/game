@@ -3043,7 +3043,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const ph = get().pendingHeal;
         if (!ph) return;
         if (refuseSi(get, set, () => refusDuTestDuSoin(get(), test))) return;
-        const soigneur = garanti(actorIn(get(), ph.healerId), ph.healerId, 'soigneur combattant');
+        const soigneur = garanti(porteurParId(get(), ph.healerId), ph.healerId, 'soigneur du Test');
         const patient = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du soin');
         set({ pendingHeal: { ...ph, ...soinDuTest(get(), soigneur, test, ph.mode, patient, ph.support, parametresDuSoin(get(), ph).remede) } });
       },

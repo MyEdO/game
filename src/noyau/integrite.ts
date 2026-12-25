@@ -46,7 +46,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { combatantsWithinRadius } from './monde/combatGeometry';
-import { buildBand, choiceStep, displayStep, idDansLaSequence, surfaceOf, tableStep } from './rollSeam';
+import { buildBand, choiceStep, displayStep, idDansLaSequence, surfaceDuChoix, tableStep } from './rollSeam';
 import { offreDesOptions, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -149,7 +149,7 @@ function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulem
 /** Offre à chacun de `restants` qui a du Destin et un siège de fuir l'effondrement, l'un après l'autre, puis fait tomber le
  *  plafond sur ceux qui n'ont pas fui (hors `epargnes`). LSS 38 l.106 */
 function offrirLaFuite(get: Get, set: Set, regle: string, restants: readonly string[], epargnes: readonly string[]): void {
-  const rang = restants.findIndex((id) => (presents(get()).find((c) => c.id === id)?.fate ?? 0) > 0 && surfaceOf(get, id));
+  const rang = restants.findIndex((id) => (presents(get()).find((c) => c.id === id)?.fate ?? 0) > 0 && surfaceDuChoix(get, id));
   if (rang < 0) { effondrer(get, set, regle, epargnes); return; }
   const { options } = offreDesOptions(ouiOuNon(undefined).map((option) => ({ option })), get().catalogue);
   pushStep(set, (index) => choiceStep({

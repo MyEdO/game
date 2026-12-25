@@ -153,8 +153,8 @@ describe('la Motivation ruineuse (GMB 30 l.129-131)', () => {
     }
   });
 
-  it.each(['rapide', 'auto'] as const)('en cadence « %s », personne ne prend la Corruption pour le joueur', (cadence) => {
-    suivre(0, true, cadence);
+  it('en cadence automatique, personne ne prend la Corruption pour le joueur', () => {
+    suivre(0, true, 'auto');
     expect([banc.getState().pendingCascade, heros().resolve, heros().corruption]).toEqual([null, 1, 0]);
   });
 
@@ -169,9 +169,9 @@ describe('la Motivation ruineuse (GMB 30 l.129-131)', () => {
     return { offerts, resolve, corruption, enVol: banc.getState().pendingCascade };
   };
 
-  it('en combat, l’échange s’offre à l’ouverture et le combat reprend ; en cadence rapide ou automatique, il n’est pas pris', () => {
-    expect(ouvrirLeCombat('manuel')).toEqual({ offerts: 1, resolve: 2, corruption: 1, enVol: null });
-    for (const cadence of ['rapide', 'auto'] as const) expect(ouvrirLeCombat(cadence), cadence).toMatchObject({ offerts: 0, resolve: 1, corruption: 0 });
+  it('en combat, l’échange s’offre à l’ouverture et le combat reprend, en cadence rapide aussi ; en cadence automatique, il n’est pas pris', () => {
+    for (const cadence of ['manuel', 'rapide'] as const) expect(ouvrirLeCombat(cadence), cadence).toEqual({ offerts: 1, resolve: 2, corruption: 1, enVol: null });
+    expect(ouvrirLeCombat('auto')).toMatchObject({ offerts: 0, resolve: 1, corruption: 0 });
   });
 });
 

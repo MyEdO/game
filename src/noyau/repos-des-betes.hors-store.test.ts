@@ -132,6 +132,7 @@ describe('état de corps d’une bête hors combat (#6143)', () => {
     const bete = mule(h.id, { blessures: 5, corps: { conditions: [{ id: 'hemorragique', value: 1 }] } });
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [bete] } });
     jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 2, banc.getState().gameTime + 2);
+    expect(draineEtapes(banc.getState).map((e) => [e.kind, e.actorId]), 'son maître peut la soigner à chaque Round').toEqual([['soinDuRound', 'pos-mule'], ['soinDuRound', 'pos-mule']]);
     expect(corpsDe(banc.getState().possessions)?.blessures).toBe(3);
   });
 

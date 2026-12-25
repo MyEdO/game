@@ -17,6 +17,7 @@ import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import type { Cadence } from '../engine/cadence';
 import { hasCondition, poserLEtat } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
@@ -68,8 +69,10 @@ const egout = (score: number | null): Scene => ({
 
 interface Combat { banc: Banc; de: (id: string) => Combatant; score: () => number | undefined; risquer: (acte: ActeDeRisque, de: number, auteur?: string) => void }
 /** Le combat de `combattants` dans l'égout au score `score`, au tour du premier. */
-function ouvrir(score: number | null, ...combattants: Combatant[]): Combat {
-  const banc = ouvrirLeBanc({ catalogue: CAT });
+function ouvrir(score: number | null, ...combattants: Combatant[]): Combat { return ouvrirSous('manuel', score, ...combattants); }
+/** Le même, sous la `cadence`. */
+function ouvrirSous(cadence: Cadence, score: number | null, ...combattants: Combatant[]): Combat {
+  const banc = ouvrirLeBanc({ catalogue: CAT, cadence });
   const ids = combattants.map((c) => c.id);
   const battle = { combatants: combattants, order: ids, baseOrder: ids, turn: 0, round: 1, acted: false, action: null, movementUsed: 0,
     movedPreAction: false, reachable: new Map(), log: [], over: null, zones: [] } as unknown as BattleState;
@@ -224,6 +227,21 @@ describe('l’effondrement (LSS 38 l.102-106)', () => {
     const bande = avanceJusquAuGenre(banc.getState, 'perilDegagement');
     expect([de('h').fate, de('h').outOfRencontre ?? null, perdues(de('h'))]).toEqual([1, expect.anything(), 0]);
     expect(bande.participants?.map((r) => r.id)).toEqual(['v', 'e']);
+  });
+
+  /** MUTATION : `surfaceDuChoix` égal à `surfaceOf` (`noyau/rollSeam.ts`) — rouge en Rapide. */
+  it.each([['rapide', 'perilFuite'], ['auto', undefined]] as const)('cadence %s : la fuite au Destin attend le joueur, sauf en Auto (#7854)', (cadence, attendu) => {
+    const { banc, de } = ouvrirSous(cadence, 10, mk('h', 1, { fate: 2 }), mk('v', 3), mk('e', 5, { kind: 'ennemi', aiControlled: true }));
+    des(100);
+    const vues = new Set<string>();
+    const fin = banc.subscribe((s) => s.pendingCascade?.participants.forEach((p) => vues.add(p.kind)));
+    risquerLeLieu(banc.getState, banc.setState, de('h'), { actes: ['secousse'], taille: 'moyenne' });
+    banc.jusquA((s) => s.pendingCascade?.participants[s.pendingCascade.cursor]?.kind === 'perilFuite' || de('h').wounds.current < 30);
+    banc.jusquA(() => false, 5);
+    fin();
+    const p = banc.getState().pendingCascade;
+    if (attendu) expect([p?.participants[p.cursor].kind, p?.participants[p.cursor].chosen]).toEqual([attendu, undefined]);
+    else expect([vues.has('perilFuite'), perdues(de('h')) > 0]).toEqual([false, true]);
   });
 
   it('hors de combat, il tombe sur le groupe', () => {

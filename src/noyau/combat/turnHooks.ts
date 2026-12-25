@@ -8,9 +8,10 @@ import { nomDe } from '../../engine/nom';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { idDansLaSequence, surfaceOf, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
+import { idDansLaSequence, surfaceDuChoix, surfaceOf, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
 import type { CombatHookCtx } from '../combatHooks';
 import type { BuiltCascadeStep } from '../stepBrand';
+import type { CascadeStep } from '../pendings';
 import { battleRng } from '../battleRng';
 import { ev, prolonger } from '../combatLog';
 import {
@@ -187,8 +188,8 @@ function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Appliqu
 // porteur, cadence-aware :
 //  - porteur SURFACÉ (`surfaceOf`) → étape de cascade `testDAgir` INFLUENÇABLE ; sur un échec, l'applier INSÈRE
 //    l'étape de CHOIX `choixDAgir`, dont l'issue s'applique sur la battle COURANTE (le tour vient de commencer) ;
-//  - personne ne le tient → jet inline ; sur un échec, l'Action est gardée (choix de l'IA), le Mouvement perdu,
-//    replié par `ouvrirLeTour` dans le budget du tour.
+//  - sinon → jet inline ; sur un échec, le même choix au porteur que tient un siège hors cadence Auto (`surfaceDuChoix`),
+//    l'Action gardée (choix de l'IA) et le Mouvement perdu, replié par `ouvrirLeTour` dans le budget du tour, pour tout autre.
 // ============================================================================================
 
 export interface ActGateOutcome { loseMovement: boolean; lines: EntreeDuJournal[] }
@@ -212,12 +213,15 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
   const etat = get();
   const cat = catalogueDu(etat);
   if (isOutOfAction(c, cat) || !etat.battle) return out;
-  if (effetsAgissants(c).some((e) => e.mouvementOuAction)) {
-    const choix = surfaceOf(get, c.id) && choixDAgir(c.id);
-    if (choix) pushChoice(set, choix);
+  const trancher = () => {
+    if (surfaceDuChoix(get, c.id)) pushChoice(set, choixDAgir(c.id));
     else out.loseMovement = true;
+  };
+  if (effetsAgissants(c).some((e) => e.mouvementOuAction)) {
+    trancher();
     return out;
   }
+  let rate = false;
   const gates = effetsAgissants(c).filter((e) => e.testDAgir);
   const chars = [...new Set(gates.map((e) => e.testDAgir!.characteristic))];
   for (const char of chars) {
@@ -243,10 +247,11 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
     const base = rawCombatTestBase(c, teste, undefined, cat);
     const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: { entite: src } } : {}) } as const;
     out.lines.push(...rollSansPilote(get, c, teste, base, 'intermediaire', battleRng(), (res) => {
-      if (!res.success) out.loseMovement = true;
+      if (!res.success) rate = true;
       return [{ sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success, contexte: { id: 'testDAgir' } }];
     }, { modifier: combatTestPenalty(c, { characteristic: char }, cat) }));
   }
+  if (rate) trancher();
   return out;
 }
 
@@ -263,10 +268,11 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique: a };
     },
-    // Étape `testDAgir` (porteur surfacé) : succès → rien à restreindre ; échec → étape de CHOIX insérée.
-    testDAgir: (_get, _set, step, hero) => {
+    // Étape `testDAgir` (porteur surfacé) : le dernier Test joué, un échec parmi eux insère l'étape de CHOIX.
+    testDAgir: (_get, _set, step, hero, { steps, index }) => {
       if (!hero || !step.result) return;
-      if (step.result.success) return {};
+      const siens = (st: CascadeStep) => st.kind === 'testDAgir' && st.actorId === hero.id;
+      if (steps.slice(index + 1).some(siens) || (step.result.success && !steps.slice(0, index).some((st) => siens(st) && st.result && !st.result.success))) return {};
       const choix = choiceStep(choixDAgir(hero.id));
       // LDB 71 l.35 ; VDM 08 l.344
       return choix ? { insert: [choix] } : {};

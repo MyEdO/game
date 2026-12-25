@@ -28,10 +28,11 @@ import { refusHorsDEtatDAgir } from './refusDuTour';
 import {
   jouerLaSequence,
   openSequence,
+  surfaceDuChoix,
   surfaceOf,
   idDansLaSequence,
 } from './rollSeam';
-import { soignerDOffice } from './medicFlow';
+import { offrirLeSoinDuRound, soignerDOffice } from './medicFlow';
 import { attendSonDestin } from './combat/hitModifiers';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { t } from '../i18n';
@@ -88,7 +89,9 @@ export interface RepriseEntretienDesRounds {
   roundActif: boolean;
   /** Ceux qui ont déjà agi dans le Round en cours : un soin, ou leur propre État retiré (`etatQueSonActionRetire`). MyEdO/game#7415 */
   soigneurs?: string[];
-  /** Le porteur `index` a eu son soin d'office du Round, dont un dé, ou celui de sa purge, a rendu la main. */
+  /** Ceux dont l'Action du Round ira à leur propre État (`occupes`), à la main rendue. MyEdO/game#7854 */
+  retenus?: string[];
+  /** Le porteur `index` a eu son soin du Round, d'office ou offert, dont l'étape, ou celle de sa purge, a rendu la main. */
   soigne?: true;
   entretien?: EntretienDuPorteur;
 }
@@ -107,6 +110,15 @@ function infligeDesDegats({ effet }: EffetDEtatEnFinDeRound): boolean {
  *  (`leverLEffetDurable`) ou dit sa conduite hors des Rounds de combat (Condition `roundDeCombat`). #1877 ; #6156 */
 function joueSansPeril({ effet }: EffetDEtatEnFinDeRound): boolean {
   return flowHasTest(effet.flow) || flowPorteUneOp(effet.flow, (op) => op.op === 'leverLEffetDurable') || flowLitLaCondition(effet.flow, 'roundDeCombat');
+}
+
+/** Le Round ouvre-t-il à `c` le Test de sortie d'un État qu'un soin retire, dont la fenêtre offre ce soin
+ *  (`fenetreDesSoinsDuRound`) ? MyEdO/game#7415 */
+function sonTestOffreLeSoin(get: Get, c: Combatant): boolean {
+  const { catalogue } = get();
+  return surfaceOf(get, c.id) && effetsDEtatEnFinDeRound(c, catalogue).some(({ effet: { flow, source } }) =>
+    source?.kind === 'etat' && entreeDe('etats', source.id, catalogue)?.retireParSoins && flowHasTest(flow)
+    && spellOps(flow, 'target').some((op) => op.op === 'removeCondition' && op.id?.id === source.id));
 }
 
 /** Le premier État qui blesse `c` en fin de Round (`pionsQuiBlessent`) et que son Action retire par un Test : aucun pour qui
@@ -232,7 +244,10 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       }
     }
     const instant = instantDuRound({ rounds, fin: finDesRounds });
-    const enCours = (suite: Pick<RepriseEntretienDesRounds, 'index' | 'soigne' | 'entretien'>): RepriseEntretienDesRounds => ({ rounds, fin: finDesRounds, porteurs, roundActif, ...(soigneurs.length ? { soigneurs } : {}), ...suite });
+    const enCours = (suite: Pick<RepriseEntretienDesRounds, 'index' | 'soigne' | 'entretien'>): RepriseEntretienDesRounds => {
+      const retenus = occupes(get, porteurs).filter((id) => !soigneurs.includes(id));
+      return { rounds, fin: finDesRounds, porteurs, roundActif, ...(soigneurs.length ? { soigneurs } : {}), ...(retenus.length ? { retenus } : {}), ...suite };
+    };
     for (; index < porteurs.length; index++, soigne = undefined, entretien = undefined) {
       const p = porteurs[index];
       const debout = porteurDesRounds(get, p);
@@ -270,8 +285,9 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         delete c.perteDeFinDeRound; // CRB 042 l.13
         const avant = comptePorteursDeSuite(get());
         const prisAuRound = (): string[] => [...soigneurs, ...occupes(get, porteurs)];
-        const soigneur = soigne || surfaceOf(get, c.id) ? undefined : soignerDOffice(get, set, c, prisAuRound);
+        const soigneur = soigne || surfaceDuChoix(get, c.id) ? undefined : soignerDOffice(get, set, c, prisAuRound);
         if (soigneur) soigneurs = [...soigneurs, soigneur];
+        else if (!soigne && !sonTestOffreLeSoin(get, c)) offrirLeSoinDuRound(get, set, c, prisAuRound);
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));
         direLEntretien(get, set, c, purgerLHorlogeAuRound(get, set, c, instant));
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));
