@@ -69,6 +69,7 @@ import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../
 import {
   degatsDuProjectileContre,
   sousLeNiContre,
+  entreeDIncantation,
   type IncantationDuProjectile,
   sousLaResistance,
 } from '../engine/magic';
@@ -818,15 +819,17 @@ export function resolveManeuver(
   // Trace orientée du Round (LDB 85 l.383, `agressifEnvers`) — MÊME garde qu'aux deux sites de `applyAttackResult` :
   // jamais contre un objet INANIMÉ (il n'a ni psychologie ni Engagement).
   for (const t of affected) if (!isInanimate(t)) markAttacked(attacker, t);
-  // LDB 46 l.24 ; LDB 85 l.302. Une cible du lancement a sa ligne à l'Incantation (`applyCast`).
+  // LDB 46 l.24 ; LDB 85 l.302 ; CRB 115 l.174. Une cible du lancement a sa ligne à l'Incantation (`applyCast`).
   if (projectile) {
-    const resistance = sousLaResistance(projectile, affected, garanti(entreeDe('spells', projectile.sort.id, cat), projectile.sort.id, 'Sort du Souffle'), cat);
+    const spell = garanti(entreeDe('spells', projectile.sort.id, cat), projectile.sort.id, 'Sort du Souffle');
+    const resistance = sousLaResistance(projectile, affected, spell, cat);
     incantation = resistance.res;
     lines.push(...resistance.lignes);
+    if (!incantation.cast && incantation.niRequired === undefined) lines.push(entreeDIncantation(attacker, spell, { id: 'echec' }));
   }
   const atteintes = incantation ? affected.filter((tgt) => {
     const sous = sousLeNiContre(incantation, tgt, cat);
-    if (!sous) return true;
+    if (!sous) return incantation.cast;
     if (!projectile?.cibles.includes(tgt.id)) lines.push(entreeDeSansObjet(nomDe(tgt), { motif: 'sortSousLeNi', sort: incantation.sort.id, ...sous }));
     return false;
   }) : affected;
