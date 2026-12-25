@@ -7,7 +7,8 @@
  *  mènent à la partie du groupe (`joueurDeCampagne`), « Observer le monde » à cette carte, dont chaque tour et chaque geste
  *  écrit la sauvegarde automatique avec son suivi (`SuiviDeLaCampagne`). Feuille : `pageDeCampagne.css`. MyEdO/game#7160 */
 import { domainesDeLaPartie } from '../../src/hote/domaines';
-import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
+import type { RencontreAMarquer } from './compagnies';
+import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import type { Visite } from './immersion';
 import { joueurDeCampagne } from './joueurDeCampagne';
@@ -24,10 +25,9 @@ import { monterLeGabarit } from '../kit/gabarits';
 import { esc, plaque } from '../kit/kit';
 import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { ligneDeListe, puce } from '../kit/listes';
-import { compagniesDeLaRencontre, dansLaChronique, endroitDeLaRencontre, type PartieDeCampagne } from '../../src/hote/partieDeCampagne';
+import { dansLaChronique, rencontresDuTour, type PartieDeCampagne, type RencontreDite } from '../../src/hote/partieDeCampagne';
 import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
-import type { RencontreJouee } from '../../src/hote/tour';
 import type { IssueDuCombat } from '../../src/hote/combat';
 import { motifsDesPlans, type Appel } from '../../src/hote/elements';
 import { jeuDuClic } from '../kit/elements';
@@ -38,7 +38,7 @@ export type { Visite } from './immersion';
 
 /** Une rencontre jouée au tour `numero`, au lieu `nom` (`ou`), entre les camps `camps` ; `combat` : son rang parmi les
  *  combats de la session, que l'on revoit ; `null` depuis une sauvegarde, qui n'en garde pas le déroulé. */
-interface RencontreDuTour { numero: number; ou: ReturnType<typeof endroitDeLaRencontre>['ou']; nom: string; camps: string; combat: number | null }
+interface RencontreDuTour extends Omit<RencontreDite, 'combat'> { numero: number; combat: number | null }
 /** La chronique du tour `numero` : ses faits que la chronique garde (`dansLaChronique`), rédigés (`redigerLEntree`). */
 interface ChroniqueDuTour { numero: number; faits: string[] }
 /** Ce qu'une page de campagne garde de sa partie hors de l'état du noyau : sa chronique et ses rencontres. */
@@ -53,9 +53,10 @@ function lireLeSuivi(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, 
   return lu?.date === date ? lu.suivi as SuiviDeLaCampagne : null;
 }
 
-/** La rencontre `r` à marquer sur la carte, et le geste qui la revoit. */
-const rencontreDeLaCarte = (r: RencontreDuTour & { combat: number }): RencontreDeLaCarte => ({
-  ou: r.ou, apercu: { nom: `Rencontre à ${r.nom}`, nature: `Tour ${r.numero}`, texte: r.camps }, attrs: `data-revoir="${r.combat}"`, geste: 'Revoir le combat',
+/** La rencontre `r` à marquer sur la carte, et le geste qui la revoit si la session l'a jouée. */
+const rencontreDeLaCarte = (r: RencontreDuTour): RencontreAMarquer => ({
+  ou: r.ou, apercu: { nom: `Rencontre à ${r.nom}`, nature: `Tour ${r.numero}`, texte: r.camps },
+  ...(r.combat === null ? {} : { revoir: { attrs: `data-revoir="${r.combat}"`, geste: 'Revoir le combat' } }),
 });
 
 /** La liste des rencontres `rencontres`, la dernière en tête, chacune que l'on revoit si la session l'a jouée. */
@@ -65,7 +66,7 @@ const listeDesRencontres = (rencontres: readonly RencontreDuTour[]): string =>
       marque: puce(), nom: esc(`Tour ${r.numero} · ${r.nom}`), precision: esc(r.camps),
       ...(r.combat === null ? {} : { fin: plaque('Revoir le combat', `data-revoir="${r.combat}"`, { taille: 'petite' }) }),
     })).reverse().join('')
-    : '<p class="aucune">Aucune rencontre jouée.</p>'}</div>`;
+    : '<p class="aucune">Aucune rencontre.</p>'}</div>`;
 
 /** La chronique des tours `tours`, le dernier en tête, chacun ses faits rédigés (`redigerLEntree`). */
 const chronique = (tours: readonly ChroniqueDuTour[]): string =>
@@ -110,7 +111,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharg
       titre: { nom: titre, sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}`, icone: dessinDeLIcone('expedition/cartographie') },
       monde: p.monde!,
       motifs: motifsDesPlans(),
-      rencontres: rencontres.flatMap(({ combat, ...r }) => (combat !== null && r.numero === numero - 1 ? [rencontreDeLaCarte({ ...r, combat })] : [])),
+      rencontres: rencontres.filter((r) => r.numero === numero - 1).map(rencontreDeLaCarte),
       panneaux: [
         { id: 'lieux', nom: 'Lieux et colonies', icone: dessinDeLIcone('scenario/port'), contenu: { domaines, entree: 'lieux' }, aGauche: true },
         { id: 'etablissements', nom: 'Établissements et entreprises', icone: dessinDeLIcone('ressource/bourse'), contenu: { domaines, entree: 'etablissements' } },
@@ -127,17 +128,19 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie, recharg
     rendu: { modele: modele(), combats: [], garder: null },
     tourSuivant: () => {
       const numero = o.partie.etat().tourDeCampagne!.numero;
-      let jouees: RencontreJouee[] = [];
+      const jouees: IssueDuCombat[] = [];
       refus = null;
       try {
         const tour = jouerLeTour(o);
-        jouees = tour.rencontres;
+        for (const { combat, ...r } of rencontresDuTour(tour)) {
+          rencontres.push({ numero, ...r, combat: combat && combats++ });
+          if (combat) jouees.push(combat);
+        }
         tours.push({ numero, faits: tour.journal.filter(dansLaChronique).flatMap((e) => redigerLEntree(e) ?? []) });
       } catch (e) {
         refus = e instanceof Error ? e.message : String(e);
       }
-      for (const jouee of jouees) rencontres.push({ numero, ...endroitDeLaRencontre(o, jouee), camps: compagniesDeLaRencontre(jouee), combat: combats++ });
-      return { modele: modele(), combats: jouees.map((j) => j.combat), garder: refus === null ? garder() : null };
+      return { modele: modele(), combats: jouees, garder: refus === null ? garder() : null };
     },
     jouer: (appel) => {
       jouerLAppel(o.partie, appel);

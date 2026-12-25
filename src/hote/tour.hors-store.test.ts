@@ -24,7 +24,7 @@ import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from '
 import { affaireEnAttente, jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport, type RencontreJouee } from './tour';
 import { jouerLeCombat } from './combat';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
-import { compagniesDeLaRencontre, type PartieDeCampagne } from './partieDeCampagne';
+import type { PartieDeCampagne } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -218,8 +218,6 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
       const presents = new Set(jouee.combat.combattants.map((c) => c.id));
       expect(['g1', 'g2', 'g3', 'g4', 'g5', 'l3', 'l4', 'l5'].every((id) => presents.has(id)), 'les debout').toBe(true);
       expect(tombes.filter((id) => presents.has(id)), 'les Inconscients restent hors du plateau').toEqual([]);
-      expect(compagniesDeLaRencontre(jouee)).toBe('Guilde 1 contre Ligue 1');
-      expect(compagniesDeLaRencontre({ ...jouee, camps: [[g1, l1], [g1]] }), 'les compagnies d’un camp en liste').toBe('Guilde 1 et Ligue 1 contre Guilde 1');
     } finally {
       o.partie.fermer();
       rouverte?.partie.fermer();

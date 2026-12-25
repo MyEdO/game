@@ -14,8 +14,8 @@ const [LANCIERS, GARDE, COLONNE] = MONDE.compagnies;
 const MARQUES: MarquesDesCompagnies = {
   apercu: (c) => ({ nom: c.nom }), choisie: null, emblemes: MOTIFS.emblemes,
   rencontres: [
-    { ou: { lieu: 'gue' }, apercu: { nom: 'Rencontre au gué' }, attrs: 'data-revoir="0"' },
-    { ou: { entre: ['gue', 'tour'] }, apercu: { nom: 'Rencontre en chemin' }, attrs: 'data-revoir="1"' },
+    { ou: { lieu: 'gue' }, apercu: { nom: 'Rencontre au gué' }, revoir: { attrs: 'data-revoir="0"', geste: 'Revoir' } },
+    { ou: { entre: ['gue', 'tour'] }, apercu: { nom: 'Rencontre en chemin' }, revoir: { attrs: 'data-revoir="1"', geste: 'Revoir' } },
   ],
 };
 /** Le calque dessiné au niveau `niveau`, aux marques `m`, dans un `<svg>` du document. */

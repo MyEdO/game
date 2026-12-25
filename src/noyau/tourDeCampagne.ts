@@ -110,6 +110,7 @@ import {
   type DevisDeTrajet,
 } from './travelFlow';
 import {
+  metaDesVoyageurs,
   etatInitialDEtape,
   heuresDuJour,
   heuresMarchees,
@@ -2470,17 +2471,19 @@ function ouvrirLaBataille(get: Get, rencontre: Extract<RencontreDuTour, { camps:
 
 /** Ouvre le Round de bataille `round` de la première rencontre en attente, `puissances` celle de chaque camp : le Test
  *  spectaculaire de Puissance de chacun, sous la solde de ses troupes (`lignesDeLaSolde`), par la porte des jets (`openSequence`), que
- *  l'applier de l'escarmouche conclut à l'étape du camp 1. ADE II 08 l.56, l.120-124 */
+ *  l'applier de l'escarmouche conclut à l'étape du camp 1. Aux dés du monde (`rencontreAuxDesDuMonde`), chaque étape nomme une compagnie de son camp
+ *  (`metaDesVoyageurs`) et se joue d'office. ADE II 08 l.56, l.120-124 ; MyEdO/game#5982 */
 function ouvrirLeRound(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, round: number, puissances: readonly [number, number]): void {
   const s = get();
   const cat = catalogueDu(s);
   const stake = derivedStake(REGLE_DE_L_ESCARMOUCHE, cat);
+  const auxDes = rencontreAuxDesDuMonde(s);
   const steps = ([0, 1] as const).map((camp) => {
     const compagnies = dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom)));
     return garanti(monoStep({
     id: `escarmouche-${rencontre.fait}-${round}-${camp}`, kind: 'escarmoucheDeRencontre',
     label: compagnies, rollLabel: libelleDuTeste({ puissance: true }, cat),
-    difficulty: 'intermediaire', stake, monde: compagnies, ligne: { valeur: puissances[camp], surLaCible: lignesDeLaSolde(s, rencontre.camps[camp]) }, teste: { puissance: true }, meta: { roundDeBataille: round },
+    difficulty: 'intermediaire', stake, monde: compagnies, ligne: { valeur: puissances[camp], surLaCible: lignesDeLaSolde(s, rencontre.camps[camp]) }, teste: { puissance: true }, meta: { roundDeBataille: round, ...(auxDes && metaDesVoyageurs({ compagnie: rencontre.camps[camp][0] })) },
   }, cat), camp, 'Test de Puissance de l’escarmouche');
   });
   openSequence(get, set, { title: t('mbf.testSpectaculaire'), purpose: 'test', steps });
