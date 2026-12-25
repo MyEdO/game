@@ -241,7 +241,7 @@ describe('Chaque prise joue la clause', () => {
     const { qui } = auCombat();
     const duree = (...o: string[]) => effectiveSpellOf({ spellId: 'flamme-inextinguible', optionsDeSurincantation: o.map((x) => `spells:flamme-inextinguible:${x}` as const) }, qui('l'), CAT)!.duration;
     const bfm = { bonusOf: 'force-mentale' };
-    expect(sort('flamme-inextinguible').surincantation![0].options.map((o) => [o.id, o.dr, o.chaque])).toEqual([['jours', 2, undefined], ['semaines', 4, undefined], ['mois', 6, undefined]]);
+    expect(sort('flamme-inextinguible').surincantation![0]!.options!.map((o) => [o.id, o.dr, o.chaque])).toEqual([['jours', 2, undefined], ['semaines', 4, undefined], ['mois', 6, undefined]]);
     expect([duree(), duree('jours'), duree('semaines'), duree('mois')]).toEqual([
       { kind: 'clock', value: bfm, unit: 'hours' }, { kind: 'clock', value: bfm, unit: 'days' },
       { kind: 'clock', value: { times: { of: bfm, factor: 8 } }, unit: 'days' }, { kind: 'clock', value: { times: { of: bfm, factor: 33 } }, unit: 'days' },

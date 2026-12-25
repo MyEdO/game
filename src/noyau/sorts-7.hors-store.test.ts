@@ -33,7 +33,8 @@ import { testValue } from '../engine/skills';
 import { dailyFoodUpkeep } from '../engine/provisions';
 import { idDeLaStructure, structureCombatant } from '../engine/structures';
 import { drFixe } from '../engine/tests.testkit';
-import type { AttackResult, Combatant, ItemInstance, Weapon } from '../engine/types';
+import type { AttackResult } from '../engine/combat';
+import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { applyOps, charDRBonusOf, skillDRBonusLines } from '../engine/ops';
 import { campOf } from '../engine/relations';
 import { sonParvient } from '../engine/voix';
@@ -123,7 +124,7 @@ function tester(b: Banc, skill: string, de: number, auChoix = false): number {
   imposerLesD100(de);
   b.getState().jetLancer('test');
   const sl = b.getState().pendingTest!.sl!;
-  b.getState().fenetreValider('test');
+  b.getState().jetValider('test');
   return sl;
 }
 const scene = () => { const b = ouvrir('4e', [mage({ fortune: 0 })], {}, false); b.setState({ cadence: 'manuel' } as never); return b; };
@@ -268,7 +269,7 @@ describe('Ranald, le Trompeur et le Protecteur (DSLF 022, DSLF 024)', () => {
 
 describe('Taal (DSLF 079)', () => {
   it('Secousse de Taal : 1d10 + DR Dégâts aux constructions de la zone, leur Bonus d’Endurance déduit', () => {
-    const mur = { x: 9, y: 5, side: 'E', door: true, structure: 'porte' } as never as Scene['walls'][number];
+    const mur = { x: 9, y: 5, side: 'E', door: true, structure: 'porte' } as never as NonNullable<Scene['walls']>[number];
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 10)], { walls: [mur] } as never);
     const id = idDeLaStructure(mur);
     b.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, { ...structureCombatant(entreeDe('structures', 'porte', cat(b))!, id, cat(b)), pos: { x: 9, y: 5 }, structureEdge: { x: 9, y: 5, side: 'E', z: 0 } } as Combatant] } }));

@@ -9,7 +9,7 @@ import { findSpellById, spells, type SpellData } from '../data';
 import { bonusDe } from '../engine/characteristics';
 import { toucheParLIncantation } from '../engine/magic';
 import { detourneDe, markAttacked } from '../engine/engagement';
-import { elanDe } from '../engine/elan';
+import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
@@ -18,7 +18,14 @@ import { actionGate, offresDeLActif } from './actionRegistry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import {
-  advanceTurn, buildAiInput, castTargetBlock, cleaveTargets, firedAttackBlock, resolveAttack, runEnemyAI,
+  advanceTurn,
+  buildAiInput,
+  castTargetBlock,
+  cleaveTargets,
+  firedAttackBlock,
+  resolveAttack,
+  runEnemyAI,
+  jouerLInfluence,
 } from './combatFlow';
 import { ciblesDeManoeuvre, freeAttackTargetOk, refusDeCibleDeManoeuvre } from './combatManeuvers';
 import { voileDuLieu } from './meteoDuLieu';
@@ -31,7 +38,7 @@ import { tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { ciblesDeLaMonture } from './mount';
 import { cibleImposee } from './refusDuTour';
-import { deDeCombat } from './ouvertureDuTour.testkit';
+import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -71,9 +78,19 @@ describe('Emprise sur les animaux en combat', () => {
     const ctx = { scene: s.scene, active: vif(c), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue, state: s };
     return offresDeLActif(ctx).some((o) => o.actionId === EMPRISE) ? actionGate(EMPRISE, { ...ctx, args: { targetId: cible.id } }).ok : undefined;
   };
+  /** Ce que refuse l'Emprise offerte à `c`, aucune cible désignée. */
+  const raison = (c: Combatant) => {
+    const s = banc.getState();
+    return actionGate(EMPRISE, { scene: s.scene, active: vif(c), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue, state: s }).reason;
+  };
   const auTourDe = (c: Combatant): void => {
     banc.setState({ battle: { ...bataille(), turn: bataille().order.indexOf(c.id), acted: false, action: null, movementUsed: 0 }, refus: null });
   };
+  function unRound(H: Combatant): void {
+    franchirLeRound(banc, bataille().order);
+    lancerLeRoundDu(banc);
+    auTourDe(H);
+  }
   /** Le tour de `E`, que l'IA conduit, joué jusqu'à une fenêtre ou la main passée ; rend ceux qu'il a attaqués. */
   function tourDeLIA(E: Combatant): string[] {
     auTourDe(E);
@@ -127,11 +144,29 @@ describe('Emprise sur les animaux en combat', () => {
       expect([bataille().round, estDetourne(bete, H)]).toEqual([2, false]);
     });
 
-    it('4e : raté, rien', () => {
-      const { H: [H], E: [bete] } = combat([herosDeLElan()], 1);
+    it('4e : raté, aucune bête n’en est plus détournée, l’Avantage est perdu, et l’Emprise n’a plus d’incidence', () => {
+      const { H: [H], E: [bete, autre] } = combat([herosDeLElan()], 2);
+      jouerLInfluence(banc.getState, bataille(), vif(H), EMPRISE, [vif(autre)], 'gagne');
+      poserLElan(vif(H), 2);
+      expect(estDetourne(autre, H)).toBe(true);
       imposerLesD100(1, 96);
       influencer(bete.id);
-      expect([estDetourne(bete, H), elanDe(vif(H))]).toEqual([false, 0]);
+      expect([estDetourne(bete, H), estDetourne(autre, H), elanDe(vif(H)), elanDe(vif(bete))]).toEqual([false, false, 0, 1]);
+      auTourDe(H);
+      expect(raison(H)).toEqual({ motif: 'influencePerdue' });
+    });
+
+    it('4e : arrêtée un Round entier, l’Emprise n’a plus d’incidence', () => {
+      const { H: [H], E: [bete] } = combat([herosDeLElan()], 1);
+      imposerLesD100(96, 1);
+      influencer(bete.id);
+      vi.restoreAllMocks();
+      unRound(H);
+      expect(raison(H), 'le Round suivant, elle se répète').toBeUndefined();
+      unRound(H);
+      expect(raison(H)).toEqual({ motif: 'influencePerdue' });
+      banc.getState().tenterDIntimider(EMPRISE, bete.id);
+      expect(banc.getState().pendingCascade).toBeNull();
     });
 
     it('4e : un siège invité la joue sur son héros', () => {

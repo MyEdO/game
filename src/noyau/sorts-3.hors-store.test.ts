@@ -260,7 +260,7 @@ describe('Ghur, le Domaine de la Bête', () => {
   it('Appeler une monture : le lanceur monte le sanglier de sa Langue (Magick) (VDM 11 l.257)', () => {
     const b = ouvrir('4e', [mage({ skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }] } as never), loin()]);
     lancer(b, 'appeler-une-monture');
-    expect([invoques(b).map((c) => c.creatureId), testValue(lu(b, 'mage'), { skill: { id: 'chevaucher', spec: 'sanglier' } } as never, cat(b))]).toEqual([['sanglier'], 70]);
+    expect([invoques(b).map((c) => c.creatureId), testValue(lu(b, 'mage'), { skill: { id: 'chevaucher', spec: 'sanglier' } } as never, undefined, cat(b))]).toEqual([['sanglier'], 70]);
   });
   it('Malédiction d’Anraheir : −2 et −20 dans la zone, −1 et −10 à qui la quitte, et la monture s’enfuit (VDM 11 l.374)', () => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 12, { movement: 4 } as never), pion('cheval', 'ennemi', 13, traits('dresse-monture')), pion('h', 'heros', 11)]);

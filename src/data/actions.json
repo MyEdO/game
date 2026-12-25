@@ -1436,7 +1436,7 @@
     "icon": "drapeau/peur",
     "surface": "situation",
     "gate": [
-      "action-libre",
+      "action-libre-hors-frenesie",
       "adversaire-a-intimider"
     ],
     "run": "tenterDIntimider",
@@ -1473,7 +1473,7 @@
     "icon": "drapeau/peur",
     "surface": "situation",
     "gate": [
-      "action-libre",
+      "action-libre-hors-frenesie",
       "dressage-en-combat",
       "animal-a-dresser"
     ],
@@ -1498,8 +1498,9 @@
     "icon": "voyage/dresse",
     "surface": "situation",
     "gate": [
-      "action-libre",
+      "action-libre-hors-frenesie",
       "emprise-en-combat",
+      "influence-ouverte",
       "animal-a-influencer"
     ],
     "run": "tenterDIntimider",
@@ -1513,6 +1514,32 @@
       "book": "livre-de-base",
       "page": 122,
       "note": "LDB 09 l.217-219"
+    },
+    "rendu": null
+  },
+  {
+    "id": "charmer",
+    "type": "actions",
+    "label": "Charmer",
+    "icon": "journal/dialogue",
+    "surface": "situation",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "charme-en-combat",
+      "influence-ouverte",
+      "adversaire-a-charmer"
+    ],
+    "run": "tenterDIntimider",
+    "coutAction": "action",
+    "rule": {
+      "id": "charme-en-combat",
+      "type": "regle"
+    },
+    "maison": "Un seul Test opposé, contre le Calme le plus proche de la moyenne des adversaires sensibles en vue et à portée de voix (LDB 09 l.91) ; il touche jusqu’à Bonus de Sociabilité + DR d’entre eux, multiplié par Orateur (LDB 09 l.93), la plus faible Force Mentale d’abord, puis les plus proches. Une égalité parfaite ne change rien (LDB 12 l.160). L’IA ne l’emploie ni en Action ni en défense. La cible favorable, au Test incontesté (LDB 09 l.101), est sans objet entre adversaires. Un adversaire déjà détourné de l’auteur n’est pas visé.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 119,
+      "note": "LDB 09 l.101-108"
     },
     "rendu": null
   },
