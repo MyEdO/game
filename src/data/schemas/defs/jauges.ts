@@ -10,7 +10,7 @@ import { document } from '../grammaire/document';
 import { listeCle } from '../grammaire/collection-cle';
 import { circonstanceDuLieuSchema, facteurDeJaugeSchema } from '../grammaire/jauge';
 import { mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique';
-import { DECLENCHEURS_HORS_COMBAT, flowPorteUneOp, isFlowNode, type EffectOp, type Flow } from '../../../engine/flowCore';
+import { flowPorteUneOp, isFlowNode, type EffectOp, type Flow } from '../../../engine/flowCore';
 import { palierDeJaugeSchema } from '../grammaire/palierDeJauge';
 import { libelleDeValeur } from '../grammaire/meta';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
@@ -81,9 +81,9 @@ const doc = document(
       }
       if (porteur === 'vehicule' && !surete) ctx.addIssue({ code: 'custom', path: ['surete'], message: 'La réserve d’un véhicule dit sa plage sûre.' });
       if (surete && surete.min > surete.max) ctx.addIssue({ code: 'custom', path: ['surete'], message: 'Le minimum dépasse le maximum.' });
-      effects?.forEach(({ trigger, on, flow }, i) => {
+      effects?.forEach(({ on, flow }, i) => {
         if (!isFlowNode(flow) || !flowPorteUneOp(flow as Flow<EffectOp>, (o) => o.op === 'shipCritical')) return;
-        if (porteur !== 'vehicule' || on !== 'soi' || (DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger)) ctx.addIssue({ code: 'custom', path: ['effects', i], message: 'Un Critique de coque s’ouvre sur le véhicule qui tient la jauge, en combat : « on: soi ».' });
+        if (porteur !== 'vehicule' || on !== 'soi') ctx.addIssue({ code: 'custom', path: ['effects', i], message: 'Un Critique de coque s’ouvre sur le véhicule qui tient la jauge, en combat : « on: soi ».' });
       });
       if (revueA && !cadence) ctx.addIssue({ code: 'custom', path: ['revueA'], message: 'Sans recalcul périodique, un facteur joue aussitôt : rien n’est à revoir.' });
       if (uneFois && cadence) ctx.addIssue({ code: 'custom', path: ['uneFois'], message: 'Une jauge à recalcul périodique rejoue ses facteurs : « une seule fois » ne s’y combine pas.' });

@@ -9,6 +9,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { inFireArc } from './fireArc';
 import { mannedPosteWeapon, loadWeapon, lacherLArme, selectedAmmo, unloadWeapon, weaponWithAmmo, type TrappingResolver } from '../../engine/items';
 import { hasWeaponGroupSkill } from '../../engine/combat';
+import { isVehicle } from '../../engine/coque';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import { exposedCrew, stationOuverte, tireLaCoque } from '../../engine/shipCritical';
 import { canTakeAction, isOutOfAction } from '../../engine/conditions';
@@ -144,10 +145,10 @@ export function vehiculeDeBord<C extends CorpsABord>(combatants: readonly C[], c
   return bord && !entreeDe('vehicles', bord.creatureId, cat)?.ponts ? bord : undefined;
 }
 
-/** Le véhicule de `c` parmi `combatants` (`vehiculeDeBord`), `corps` : tous ceux qui y tiennent une station, `c` compris,
+/** Le véhicule de `c` parmi `combatants` (`vehiculeDeBord`), ou `c` s'il en est un, `corps` : tous ceux qui y tiennent une station, `c` compris,
  *  `betes` : ceux d'entre eux qui le tirent (`tireLaCoque`), et `gens` : les autres. SWC 05 l.107, l.131-134 */
 export function bordDe(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): { vehicule: Combatant; corps: Combatant[]; gens: Combatant[]; betes: Combatant[] } | undefined {
-  const vehicule = vehiculeDeBord(combatants, c, cat);
+  const vehicule = isVehicle(c) ? c : vehiculeDeBord(combatants, c, cat);
   const corps = vehicule && combatants.filter((x) => vehiculeDeBord(combatants, x, cat)?.id === vehicule.id);
   return corps && { vehicule, corps, gens: corps.filter((x) => !tireLaCoque(x, cat)), betes: corps.filter((x) => tireLaCoque(x, cat)) };
 }

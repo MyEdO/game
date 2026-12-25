@@ -19,7 +19,7 @@ import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
-import { attelageComplet, routeVers } from './conduiteDeCoque';
+import { attelageComplet, marcheDe, routeDuTrace, routeVers } from './conduiteDeCoque';
 import { bordQuiSepare, posteDeLaBataille, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { etatAZeroTenu } from '../engine/shipBuild';
@@ -346,7 +346,7 @@ export function poserLeDelai(get: Get, c: Combatant, def: ManeuverDef): void {
   if (def.delaiHeures) suspendSource(c, sourceDeLaManoeuvre(def), { scale: 'clock', until: get().gameTime + def.delaiHeures * 60 }, def.label);
 }
 
-/** L'op `o` conduit-elle un véhicule attelé ? SWC 05 l.103-111 */
+/** L'op `o` conduit-elle un véhicule ? SWC 05 l.103-111 ; EW 18 l.31-35 */
 const seConduitPar = (o: GameOp): boolean => o.op === 'avancerLaCoque' || o.op === 'conduire';
 
 /** Toutes les branches d'un nœud, d'où naissent tous les chemins d'un Flow (`issuesDuFlow`). */
@@ -357,11 +357,17 @@ const toutesLesBranches = (n: NoeudABranches): BrancheOuverte[] =>
 const issuesDesEffets = (effets: ReturnType<typeof maneuverEffects>): GameOp[][] =>
   issuesDuFlow({ kind: 'sequence', etapes: effets.map((e) => e.flow) }, toutesLesBranches).map((i) => i.feuilles.flatMap((f) => f.effet.ops));
 
+/** L'engin que `c` mène par la manœuvre `def`, et sa marche (`marcheDe`) ; `undefined` quand elle ne trace aucune route. EW 18 l.31-35 */
+export function enginMene(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue): { coque: Combatant; marche: NonNullable<ReturnType<typeof marcheDe>> } | undefined {
+  const coque = vehiculeDeBord(battle.combatants, c, cat), marche = marcheDe(coque, cat);
+  return coque && marche && issuesDesEffets(maneuverEffects(def)).some((ops) => ops.some((o) => o.op === 'avancerLaCoque')) ? { coque, marche } : undefined;
+}
+
 /** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
  *  (`conditionLockCtx`) et l'Engagement où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
- *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`refusDuPrix`) ; elle conduit un véhicule hors d'usage (`vehiculeHorsDUsage`) ou dont un État ferme la conduite (`etatQuiFerme`) ; elle conduit une épave ou touche à sa réserve (`refusDeLEpave`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`), ou frappe du choc d'un véhicule qui n'en a pas (`vehicles.json › choc`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
- *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 ; SWC 05 l.141 */
-export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+ *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`refusDuPrix`) ; elle conduit un véhicule hors d'usage (`vehiculeHorsDUsage`) ou dont un État ferme la conduite (`etatQuiFerme`) ; elle conduit une épave ou touche à sa réserve (`refusDeLEpave`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`), ou frappe du choc d'un véhicule qui n'en a pas (`vehicles.json › choc`) ; elle mène un engin (`enginMene`) déjà avancé, dont la réserve ne paie pas chaque point de `trace`, ou qu'elle ne peut pas suivre (`routeDuTrace`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
+ *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 ; SWC 05 l.141 ; EW 18 l.31-35 */
+export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus(), trace = ''): RaisonDuRefus | null {
   if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), engaged: battle.engageAuDebutDuTour === c.id }, cat))
     return { motif: 'manoeuvreFermee', manoeuvre: dataLabel(def.label), condition: def.ouverte };
   const delai = suspensionDe(c, sourceDeLaManoeuvre(def))?.duration;
@@ -377,6 +383,12 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
   if (servie?.coque.servisCeRound?.includes(servie.station.id)) return { motif: 'stationDejaServie', station: dataLabel(servie.station.label) };
   const cher = def.cout && refusDuPrix(coque, def.cout, cat);
   if (cher) return cher;
+  const engin = enginMene(battle, c, def, cat);
+  if (engin?.coque.conduite?.avanceAuRound === battle.round) return { motif: 'vehiculeDejaAvance' };
+  const route = engin && routeDuTrace(scene, battle, engin.coque, trace, cat);
+  if (route === null || (trace && !engin)) return { motif: 'sansCandidatDuContexte' };
+  const pas = engin && refusDuPrix(engin.coque, { en: engin.marche.reserve, points: Math.max(1, route!.points) }, cat);
+  if (pas) return pas;
   if (def.ciblage === 'surLaRoute') {
     if (!coque || !attelageComplet(battle, coque, cat)) return { motif: 'attelageIncomplet' };
     if (!entreeDe('vehicles', coque.creatureId, cat)?.choc && issuesDesEffets(maneuverEffects(def)).some((ops) => ops.some((o) => o.op === 'grantFreeAttack' && o.weapon === 'choc'))) return { motif: 'vehiculeSansChoc' };
@@ -389,7 +401,7 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
 /** `c` peut-il jouer la manœuvre sur soi `def` dans `battle` ? Son Avantage en paie le prix (`avantageDebite`), une
  *  gratuite sans prix lui reste ce tour (`gratuitesRestantes`), et une de ses issues au moins (`issuesDuFlow`) n'a que des ops
  *  avec objet : aucune sans objet pour qui la reçoit, lui ou son véhicule (`opSansObjet`), la Cible de chaque pose psychologique ayant un membre en action, une au moins des ops de conduite d'un véhicule attelé
- *  (`attelageComplet`) y changeant quelque chose, ou qu'il ne se conduit plus, que `refusDeLaManoeuvre` dit. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
+ *  (`attelageComplet`) y changeant quelque chose, ou menant un engin que meut sa réserve (`enginMene`), ou qu'il ne se conduit plus, que `refusDeLaManoeuvre` dit. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
 export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (avantageDebite(battle, c, def) == null) return false;
   if (def.activation === 'free' && def.coutEnAvantage === 0 && gratuitesRestantes(c, { def }) === 0) return false; // LDB 85 l.237
@@ -403,7 +415,7 @@ export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: M
   const lancee = seDeplace(coque), fermee = vehiculeHorsDUsage(coque, cat) || !!etatQuiFerme(coque, cat);
   const seConduit = (ops: readonly GameOp[]): boolean => {
     const conduites = ops.filter(seConduitPar);
-    return !conduites.length || fermee || (attele && conduites.some((o) => (o.op === 'conduire' && (o.virage || o.allure || o.ecart || (lancee && o.arret)))
+    return !conduites.length || fermee || !!enginMene(battle, c, def, cat) || (attele && conduites.some((o) => (o.op === 'conduire' && (o.virage || o.allure || o.ecart || (lancee && o.arret)))
       || (o.op === 'avancerLaCoque' && lancee && coque!.conduite!.avanceAuRound !== battle.round)));
   };
   const jouees = issuesDesEffets(effets).filter((ops) => ops.length);

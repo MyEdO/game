@@ -85,6 +85,7 @@ import {
   flowHasImpureOp,
   flowHasOpADe,
   flowJeteParLAuteur,
+  flowPorteUneOp,
   isEffectOp,
   isFlowNode,
   opsRetenues,
@@ -2638,15 +2639,17 @@ const DECLARATIONS_D_OPS = {
       if (poste && !entreeDe('lieuxServices', poste.sorte.id, cat())?.marques?.some((m) => m.id === poste.id && m.poste)) ctx.addIssue({ code: 'custom', path: ['poste', 'id'], message: `« ${poste.id} » n’est pas un poste de la sorte ${poste.sorte.id}.` });
     };
   }), { op: { label: "opération"  }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countPerSL: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, camp: { label: "camp" }, cercle: { label: "cercle d’invocation" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" } }),
-  /** Le véhicule de l'auteur avance de son allure, le long de son cap (`avancerLaCoque`, `noyau/conduiteDeCoque.ts`) ; `vers`
-   *  le vire et le mène jusqu'à la cible, `reste` finit cette avance : une manœuvre sur la route du véhicule les porte
-   *  (`defs/maneuvers.ts`). SWC 05 l.101-105, l.141 */
+  /** Le véhicule de l'auteur, ou la coque elle-même, avance de son allure, le long de son cap, ou joue le tracé que paie sa réserve
+   *  (`avancerLaCoque`, `noyau/conduiteDeCoque.ts`) ; `vers` le vire et le mène jusqu'à la cible, `reste` finit cette avance : une
+   *  manœuvre sur la route du véhicule les porte (`defs/maneuvers.ts`) ; `direction` le lance tout droit, de toute sa réserve, au
+   *  cap de ce rang (1 : nord, puis dans le sens horaire). SWC 05 l.101-105, l.141 ; EW 17 l.20 ; EW 18 l.31-35 */
   avancerLaCoque: declarerPayload({
     op: z.literal('avancerLaCoque'),
     vers: reserve(enumNomme({ contact: 'au contact de la cible', flanc: 'au flanc de la cible' }).optional()),
     reste: reserve(z.literal(true).optional()),
-  }, { op: { label: "opération" }, vers: { label: "jusqu’à" }, reste: { label: "finir l’avance commencée" } },
-  z.refine((o) => o.vers === undefined || !o.reste, 'avancerLaCoque : « vers » commence une avance, « reste » la finit : l’un ou l’autre.')),
+    direction: formulaSchema.optional(),
+  }, { op: { label: "opération" }, vers: { label: "jusqu’à" }, reste: { label: "finir l’avance commencée" }, direction: { label: "course folle : rang du cap", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } },
+  z.refine((o) => [o.vers, o.reste, o.direction].filter((x) => x !== undefined).length <= 1, 'avancerLaCoque : « vers » commence une avance, « reste » la finit, « direction » la subit : un seul.')),
   /** L'auteur change à la conduite de son véhicule UNE chose parmi celles que l'op admet, ou, à `allure: 'changer'`, son cap et
    *  son allure ensemble (`conduire`, `noyau/conduiteDeCoque.ts`). SWC 05 l.105-111 */
   conduire: nommerChamps(z.strictObject({
@@ -5516,6 +5519,10 @@ function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) {
       if (ferme && v.on.auHasard) ctx.addIssue({ code: 'custom', path: ['on', 'auHasard'], message: `cible au hasard ${ferme}` });
     }
     if (!isFlowNode(arbre)) return;
+    // EW 17 l.20 ; EW 18 l.13
+    if (flowPorteUneOp(arbre, (o) => o.op === 'shipCritical')
+      && (!(v.on === 'soi' || v.on === 'sonVehicule' || (typeof v.on === 'object' && 'station' in v.on && v.on.vacante)) || (DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger)))
+      ctx.addIssue({ code: 'custom', path: ['on'], message: 'Un Critique de coque s’ouvre en combat, sur un véhicule : le porteur, celui où il est à bord, ou celui dont une station est vacante.' });
     if (flowJeteParLAuteur(arbre) && !viseAuPlusUn(v.on))
       ctx.addIssue({ code: 'custom', path: ['on'], message: '`jeteur` : l’auteur jette un Test contre une seule cible, jamais sous un `on` qui en rend plusieurs.' });
     if (enFile && flowHasFreeAttack(arbre, true) && !viseAuPlusUn(v.on))

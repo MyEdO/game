@@ -950,7 +950,7 @@ import { capEnCombat, provenanceDesNavires, vientDeFace } from './planDeNavire';
 import { ouvrirLUsure } from './usureDArmure';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { manoeuvrerParLeBarreur, viragesAdmis } from './shipManeuver';
-import { armeDeChoc, avancerLesCoquesLancees, prixDeLAllure } from './conduiteDeCoque';
+import { armeDeChoc, avancerLesCoquesLancees, prixDeLAllure, traceVers } from './conduiteDeCoque';
 import { auPasEnCombat } from './problemeDeVehicule';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachineCrew';
@@ -1134,7 +1134,7 @@ import {
   ouvrirLesDes,
   ouvrirLesEcheances,
   jouerFlowEntier,
-  jouerDesOps,
+  payerDeLaReserve,
   jouerLesClotures,
   lierLaSuite,
   rendreALEquipage,
@@ -1218,6 +1218,7 @@ import {
   refusDeCibleDeManoeuvre,
   valeurDeLaZone,
   refusDeLaPiece,
+  enginMene,
 } from './combatManeuvers';
 import type { ArgumentsDuReglage } from './reglagesDuJet';
 import { sansCorps, type HostJet } from './slotsDeJet';
@@ -7327,10 +7328,6 @@ function lacherLaCible(get: Get, set: SetFn, porteur: Combatant, cible: Combatan
   return [entreeDeGeste({ id: porteur.id, nom: nomDe(porteur) }, { verbe: 'lacherPrise', cible: { id: cible.id, nom: nomDe(cible) } }), ...retrait];
 }
 
-/** Prend `cout` à la réserve de `coque`, au nom de `auteur`. EW 16 l.17-31 ; EW 19 l.7 */
-const payerDeLaReserve = (get: Get, set: SetFn, auteur: Combatant, coque: Combatant, { en, points }: NonNullable<ShipPoste['cout']>): Applique =>
-  jouerDesOps(get, set, coque, [{ op: 'jauge', jauge: { id: jaugeDuCatalogue(en.id, get().catalogue).id }, delta: -points }], { idNeuf: get().forgerUnId, auteurId: auteur.id, caster: auteur });
-
 /** Le tir de la pièce `poste` par `tireur` : compté pour ce Round (`unParRound`), et son prix pris à la réserve de son
  *  porteur. EW 16 l.29 ; EW 19 l.5-7 */
 function servirLeTir(get: Get, set: SetFn, tireur: Combatant, { item, unParRound, cout }: ShipPoste): Applique {
@@ -8652,12 +8649,16 @@ function prendreUnePlaceUtile(get: Get, c: Combatant): void {
   if (vide) jouerSousLePiloteIA(get, c, (a) => a.prendreLaStation(vide.vehicule.id, vide.station.id));
 }
 
+/** Le prix que les pièces prêtes et servies de `coque` prendront à sa réserve `jauge` en tirant ce Round. EW 16 l.17-31 */
+const prixDesPiecesPretes = ({ combatants }: BattleState, coque: Combatant, jauge: string, cat: Catalogue): number =>
+  (coque.postes ?? []).filter((p) => p.cout?.en.id === jauge && p.loaded !== false && isPosteManned(p, combatants) && !refusDeLaPiece(combatants, p.item.uid, cat))
+    .reduce((n, p) => n + p.cout!.points, 0);
+
 /** Le geste `def` de `c` laisse-t-il à la réserve de son véhicule de quoi tirer ses pièces prêtes et servies ? EW 16 l.17-31 */
 function laisseDeQuoiTirer(battle: BattleState, c: Combatant, { cout }: ManeuverDef, cat: Catalogue): boolean {
   const coque = cout && vehiculeDeBord(battle.combatants, c, cat);
-  if (!cout || !coque) return true;
-  const pretes = (coque.postes ?? []).filter((p) => p.cout?.en.id === cout.en.id && p.loaded !== false && isPosteManned(p, battle.combatants) && !refusDeLaPiece(battle.combatants, p.item.uid, cat));
-  return !pretes.length || etatDeLaJauge(coque.jauges, jaugeDuCatalogue(cout.en.id, cat)).score - cout.points >= pretes.reduce((n, p) => n + p.cout!.points, 0);
+  const prix = cout && coque ? prixDesPiecesPretes(battle, coque, cout.en.id, cat) : 0;
+  return !cout || !coque || !prix || etatDeLaJauge(coque.jauges, jaugeDuCatalogue(cout.en.id, cat)).score - cout.points >= prix;
 }
 
 /** La zone que le Désengagement réussi de `enemy`, Engagé, lui ouvrira avec son Move de fuite (`moveDeFuiteDe`) ; aucune
@@ -8792,6 +8793,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     manoeuvresSurSoiOffertes: selfManeuversOf(traitsPortes(enemy, get().catalogue), get().catalogue).length
       ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() })
         .flatMap((o) => (o.gate.ok && o.args.maneuverId && !manoeuvreAuChoixDuJoueur(entreeDe('maneuvers', o.args.maneuverId, get().catalogue))
+          && !enginMene(battle, enemy, garanti(entreeDe('maneuvers', o.args.maneuverId, get().catalogue), o.args.maneuverId, 'manœuvre offerte'), get().catalogue)
           && laisseDeQuoiTirer(battle, enemy, garanti(entreeDe('maneuvers', o.args.maneuverId, get().catalogue), o.args.maneuverId, 'manœuvre offerte'), get().catalogue) ? [o.args.maneuverId] : []))
       : [],
     structures: assiege(battle, enemy) ? cibles : undefined,
@@ -13753,6 +13755,14 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
     if (combatAdvanceBlocked(get())) return;
     if (!rienNaBouge(get, enemy, avant)) return armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
   }
+  // Il mène son engin vers l'adversaire : le tracé montré, puis engagé. EW 18 l.31-35
+  const marche = marcheVoulue(get, enemy, heroes);
+  if (marche) {
+    const avant = etatDuGeste(get, enemy);
+    for (let clic = 0; clic < 2; clic++) jouerSousLePiloteIA(get, enemy, (a) => a.manoeuvrerSurSoi(marche.id, marche.trace));
+    if (combatAdvanceBlocked(get())) return;
+    if (!rienNaBouge(get, enemy, avant)) return armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
+  }
   // Combat monté (LDB 14 l.175-187) : un PNJ à pied, non Engagé, au Mouvement encore entier, adjacent à une monture
   // libre de son camp, l'enfourche par le geste du joueur (`monterEnSelle`), qui consomme son Mouvement. Le groupe
   // choisit sa monture hors combat (#4804).
@@ -14393,6 +14403,20 @@ function arretVoulu(get: Get, conducteur: Combatant): string | undefined {
   const porte = (def: ManeuverDef, pred: (op: GameOp) => boolean): boolean => maneuverEffects(def).some((e) => flowPorteUneOp(e.flow, pred));
   return selfManeuversOf(traitsPortes(conducteur, cat), cat)
     .find((def) => offertes.includes(def.id) && porte(def, (o) => o.op === 'conduire' && !!o.arret) && !porte(def, (o) => o.op === 'avancerLaCoque'))?.id;
+}
+
+/** La manœuvre offerte par laquelle `conducteur` mène son engin, et le tracé qui l'approche de `cibles` (`traceVers`) en gardant le prix de
+ *  ses pièces prêtes (`prixDesPiecesPretes`) ; `undefined` sans route utile. EW 18 l.31-35 ; EW 19 l.7 */
+function marcheVoulue(get: Get, conducteur: Combatant, cibles: readonly Combatant[]): { id: string; trace: string } | undefined {
+  const s = get(), { battle, catalogue: cat } = s;
+  if (!battle || !conducteur.station) return undefined;
+  for (const def of selfManeuversOf(traitsPortes(conducteur, cat), cat)) {
+    const engin = enginMene(battle, conducteur, def, cat);
+    if (!engin || !offresDeLActif({ active: conducteur, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).some((o) => o.gate.ok && o.args.maneuverId === def.id)) continue;
+    const trace = traceVers(s.scene, battle, engin.coque, cibles, engin.marche.points - prixDesPiecesPretes(battle, engin.coque, engin.marche.reserve.id, cat), cat);
+    if (trace) return { id: def.id, trace };
+  }
+  return undefined;
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */

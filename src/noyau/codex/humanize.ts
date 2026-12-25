@@ -1060,7 +1060,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'interruptFocus': return t(o.sansContrecoup ? 'codex.op.focalisationPerdue' : 'codex.op.focalisationInterrompue');
     case 'incantationImparfaite': return t('codex.op.incantationImparfaite');
     case 'breakBlade': return t('codex.op.lameBrisee');
-    case 'avancerLaCoque': return t(o.vers ? `codex.op.avancerLaCoque.${o.vers}` as const : o.reste ? 'codex.op.avancerLaCoque.reste' : 'codex.op.avancerLaCoque');
+    case 'avancerLaCoque': return o.direction !== undefined ? t('codex.op.avancerLaCoque.direction', { rang: humanizeFormula(o.direction, cat) }) : t(o.vers ? `codex.op.avancerLaCoque.${o.vers}` as const : o.reste ? 'codex.op.avancerLaCoque.reste' : 'codex.op.avancerLaCoque');
     case 'conduire': return t(o.allure === 'changer' ? 'codex.op.conduire.changer' : 'codex.op.conduire', { choix: [
       o.virage ? t('codex.op.conduire.virage', { n: o.virage }) : '', o.allure === 'accelerer' ? t('codex.op.conduire.accelerer') : '', o.ecart ? t('codex.op.conduire.ecart') : '', o.arret ? t('codex.op.conduire.arret') : '',
     ].filter(Boolean).join(t('codex.op.conduire.ou')) });

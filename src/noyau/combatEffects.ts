@@ -75,6 +75,7 @@ import {
   Combatant,
   type Difficulty,
   type DiseaseExposure,
+  type ShipPoste,
   type EffectSource,
   type ModificateursDuTest,
   type ModLine,
@@ -203,7 +204,7 @@ import { ambitionDuNarratif, documentDuNarratif, indiceDuNarratif, objetDuNarrat
 import { revealClue, discreditClue } from './monde/clues';
 import { jaugeDuMoral, scoreDuMoral } from '../engine/crewMorale';
 import { etatAZeroTenu } from '../engine/shipBuild';
-import { etatDeLaJauge, jaugesNeuves, jaugesTenues, sureteDe } from '../engine/jauges';
+import { etatDeLaJauge, jaugeDuCatalogue, jaugesNeuves, jaugesTenues, sureteDe } from '../engine/jauges';
 import { emitCombatEvent } from './combatEvents';
 import {
   varierLaJaugeDuNavire,
@@ -1074,6 +1075,10 @@ export function jouerDesOps(get: Get, set: SetFn, cible: Combatant, ops: readonl
   const issue = applyLeafOps(get, set, cible, { type: 'ops', ops: [...ops] }, base);
   return issue === MAIN_RENDUE ? [] : issue;
 }
+
+/** Prend `cout` à la réserve de `coque`, au nom de `auteur`. EW 16 l.17-31 ; EW 18 l.31 ; EW 19 l.7 */
+export const payerDeLaReserve = (get: Get, set: SetFn, auteur: Combatant, coque: Combatant, { en, points }: NonNullable<ShipPoste['cout']>): EntreeDuJournal[] =>
+  jouerDesOps(get, set, coque, [{ op: 'jauge', jauge: { id: jaugeDuCatalogue(en.id, get().catalogue).id }, delta: -points }], { idNeuf: get().forgerUnId, auteurId: auteur.id, caster: auteur });
 
 /** L'acteur `c` relu de l'état quand une op de `ops` s'est jouée sur les héros visés, dont le geste écrit un acteur neuf
  *  (`ecrireActeur`) ; `c` sinon. */

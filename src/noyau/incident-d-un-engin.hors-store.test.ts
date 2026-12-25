@@ -66,14 +66,14 @@ poserLeDataset('traits', (l) => [...l,
   { id: 'vannes-de-test', type: 'traits', label: 'Vannes', grantsManeuvers: ['souffler-de-test', 'vider-de-test', 'payer-de-test'].map((id) => ({ id })), source: SOURCE },
   { id: 'leviers-de-test', type: 'traits', label: 'Leviers', grantsManeuvers: [{ id: 'mener-de-test' }], source: SOURCE },
 ] as never);
-poserLeDataset('stations', (l) => [...l.map((s) => (s.id === 'conduite' ? { ...s, passive: [{ op: 'grantTrait', trait: { id: 'leviers-de-test' } }] } : s)),
+poserLeDataset('stations', (l) => [...l.map((s) => (s.id === 'locomotion' ? { ...s, passive: [{ op: 'grantTrait', trait: { id: 'leviers-de-test' } }] } : s)),
   { id: 'vannes-de-test', type: 'stations', label: 'Vannes', desc: 'Fixture.', source: SOURCE, passive: [{ op: 'grantTrait', trait: { id: 'vannes-de-test' } }] },
 ] as never);
 poserLeDataset('vehicles', (l) => {
   const { vues: _vues, sommetDesVues: _sommet, traction: _traction, manoeuvre: _manoeuvre, propulsions: _propulsions, reserve: _reserve, ...charrette } = l.find((v) => v.id === 'charrette')! as unknown as Record<string, unknown>;
   const place = (id: string, nombre: number, bord: string) => ({ station: { id }, nombre, bord: { id: bord } });
   const engin = (id: string, plus: object) => ({ ...charrette, id, label: id, hull: { char: { endurance: 80, B: 80 }, bodyShape: 'vehicule' }, bords: [{ id: 'dedans', places: 9, ferme: true }, { id: 'dessus', places: 3 }],
-    stations: [place('conduite', 1, 'dedans'), place('chaudiere', 1, 'dedans'), place('tir', 3, 'dedans'), place('vannes-de-test', 2, 'dedans'), place('trappe', 2, 'dessus')], ...plus });
+    stations: [place('locomotion', 1, 'dedans'), place('chaudiere', 1, 'dedans'), place('tir', 3, 'dedans'), place('vannes-de-test', 2, 'dedans'), place('trappe', 2, 'dessus')], ...plus });
   return [...l, engin('tank-de-test', { reserve: { id: VAPEUR }, tableDeCoque: { id: 'engin-a-vapeur' } }), engin('manege-de-test', { tableDeCoque: { id: 'manege-de-test' } })] as never;
 });
 
@@ -99,7 +99,7 @@ const homme = (id: string, station?: string, x = 5, y = 10): SceneEntity => ({
   statblock: { type: 'statblock', label: 'Homme', char: { M: 4, B: 90, initiative: 30, endurance: 10, force: 30, agilite: 30, 'capacite-de-tir': 40 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', value: 60 }] },
 }) as unknown as SceneEntity;
 /** Ceux de l'engin : quatre dedans, un sur le toit. */
-const EQUIPAGE = [['cocher', 'conduite'], ['chauffeur', 'chaudiere'], ['canonnier', 'tir'], ['vannier', 'vannes-de-test'], ['guetteur', 'trappe']] as const;
+const EQUIPAGE = [['cocher', 'locomotion'], ['chauffeur', 'chaudiere'], ['canonnier', 'tir'], ['vannier', 'vannes-de-test'], ['guetteur', 'trappe']] as const;
 interface Mise { type?: string; pieces?: string[]; equipage?: readonly (readonly [string, string])[] }
 /** Le combat au tour de `h0`, au contact de l'engin ennemi (réserve `n`), son équipage à bord. */
 function lancer(n: number, { type = 'tank-de-test', pieces = [], equipage = EQUIPAGE }: Mise = {}): void {
@@ -210,9 +210,9 @@ describe('la réserve hors de sa plage l’ouvre (EW 18 l.13)', () => {
     finir([1]);
     expect(tombes()).toEqual(['engin-emballement']);
     franchirLeRound(banc, ['h0']);
-    finir([75, 1]);
-    expect(tombes()).toEqual(['engin-emballement', 'engin-emballement']);
-    expect(relances()).toEqual(['engin-piece-hors-service']);
+    finir([75, 1, 50]);
+    expect(tombes()).toEqual(['engin-emballement', 'engin-surchauffe']);
+    expect(relances()).toEqual(['engin-piece-hors-service', 'engin-emballement']);
   });
   it('dans la plage : aucun', () => {
     lancer(9);
@@ -237,7 +237,7 @@ describe('les six incidents (EW 17 l.7-40)', () => {
     incident(de, 4, undefined, { pieces: ['canon-de-test'] });
     expect([tombes(), lu('char').critEntriesSuffered ?? []]).toEqual([[rangee], []]);
   });
-  it('Emballement : l’engin ne se mène plus, jusqu’à un Test réussi au poste de conduite ; nul n’est blessé', () => {
+  it('Emballement : l’engin ne se mène plus, jusqu’à un Test réussi au poste de locomotion ; nul n’est blessé', () => {
     incident(1);
     expect(touches()).toEqual([]);
     expect(refusDe('cocher', 'mener-de-test')).toEqual({ motif: 'vehiculeArrete', etat: 'Emballement' });
@@ -300,7 +300,7 @@ describe('les six incidents (EW 17 l.7-40)', () => {
     finir([75, 94, 50]);
     expect([relances(), tombes().slice(-1)]).toEqual([['engin-piece-hors-service', 'engin-piece-hors-service'], ['engin-surchauffe']]);
   });
-  it('Immobilisé : 1d10 à la conduite et à la chaudière ; tant qu’il tient, 01-24 et 95-99 se relancent', () => {
+  it('Immobilisé : 1d10 à la locomotion et à la chaudière ; tant qu’il tient, 01-24 et 95-99 se relancent', () => {
     incident(95, 6);
     expect(EQUIPAGE.map(([id]) => pertes(id))).toEqual([5, 5, 0, 0, 0]);
     expect(refusDe('cocher', 'mener-de-test')).toEqual({ motif: 'vehiculeHorsDUsage' });
@@ -401,5 +401,5 @@ it('les schémas refusent une table sans fin, un seuil vide et un Critique hors 
   expect(fautes(tablesSchema, { ...TABLE_DU_MANEGE, critiqueSurBlessures: {} })).toHaveLength(1);
   const { desc: _desc, ...jauge } = entreeDe('jauges', VAPEUR, cat())! as unknown as { desc?: string; effects: object[] };
   expect(fautes(jaugesSchema, jauge)).toEqual([]);
-  expect(fautes(jaugesSchema, { ...jauge, effects: [{ ...jauge.effects[0], on: 'aBord' }] })).toEqual(['Un Critique de coque s’ouvre sur le véhicule qui tient la jauge, en combat : « on: soi ».']);
+  expect(fautes(jaugesSchema, { ...jauge, effects: [{ ...jauge.effects[0], on: 'aBord' }] })).toContain('Un Critique de coque s’ouvre sur le véhicule qui tient la jauge, en combat : « on: soi ».');
 });

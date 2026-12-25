@@ -20,7 +20,6 @@ import {
   refuserLesDes,
   REGIMES_DES_EFFETS_DECLENCHES,
   retireParSoinsSchema,
-  triggeredEffectSchema,
 } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
@@ -72,7 +71,7 @@ const doc = document(
     localisation: ref('localisationDeCoque').optional(),
     /** CRB 042 l.15-29 */
     condition: z.literal(true).optional(),
-    effects: z.array(triggeredEffectSchema).optional(),
+    effects: z.array(mecaniqueDe({ ...REGIMES_DES_EFFETS_DECLENCHES, critiquesDeCoque: 'admis' }).triggeredEffect).optional(),
     gating: gatingDeStatutSchema.optional(),
     severity: z.number().optional(),
     aiThreat: z.number().optional(),

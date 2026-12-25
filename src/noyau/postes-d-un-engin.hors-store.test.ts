@@ -330,7 +330,7 @@ describe('reprise et table à plusieurs', () => {
   });
   it('chaque siège prend son poste, et lui seul', () => {
     lancer(9, { heros: ['banc-de-test', 'banc-de-test'] });
-    banc.setState((s) => ({ net: { ...s.net, mode: 'host', mySeat: 0, seats: [0, 1, 2].map((id) => ({ id, label: `S${id}`, connected: true })), heroSeat: { h0: 1, h1: 2 }, ownership: { h0: 1, h1: 2 } } }) as never);
+    banc.setState((s) => ({ net: { ...s.net, mode: 'hote', mySeat: 0, seats: [0, 1, 2].map((id) => ({ id, label: `S${id}`, connected: true })), heroSeat: { h0: 1, h1: 2 }, ownership: { h0: 1, h1: 2 } } }) as never);
     appliquerLIntentionDUnSiege(g, 2, 'servirLePoste', [uid()]);
     expect(lu('h0').station).toBe('banc-de-test');
     appliquerLIntentionDUnSiege(g, 1, 'servirLePoste', [uid()]);

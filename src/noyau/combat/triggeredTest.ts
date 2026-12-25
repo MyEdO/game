@@ -119,7 +119,7 @@ import {
 } from '../../engine/flowCore';
 import { issuesSelonLaTaille } from '../../engine/combat';
 import { jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
-import { avancerLaCoque, conduire } from '../conduiteDeCoque';
+import { avancerLaCoque, conduire, peutCourir } from '../conduiteDeCoque';
 import { subirUnProbleme } from '../problemeDeVehicule';
 import { drDuCritiqueDeNavire } from '../../engine/shipCritical';
 import { combatConditionCtx, runPureFlowLines } from './flowEval';
@@ -855,6 +855,12 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       // choix du conducteur, surfacé, ou les dés et l'épreuve d'un problème retiennent celles-ci, les ops de conduite qui
       // suivent et la suite. SWC 05 l.95, l.103-105
       for (const [rang, op] of node.effet.ops.entries()) {
+        // La course d'un engin tire sa direction à la porte avant de se jouer. EW 17 l.20
+        if (op.op === 'avancerLaCoque' && typeof op.direction === 'object') {
+          const ops = [...(peutCourir(ctx.get(), unit) ? [{ ...op, direction: { tire: 'direction', de: op.direction } }] : []), ...node.effet.ops.slice(rang + 1)];
+          runCombatFlow({ ...vivant }, { kind: 'sequence', etapes: [...(ops.length ? [{ ...node, effet: { ...node.effet, ops } }] : []), ...reste().etapes] });
+          return FIN_DU_FLOW;
+        }
         if (op.op === 'avancerLaCoque') avancerLaCoque(ctx.get, ctx.set, unit, op, vivant.target);
         else if ((op.op === 'conduire' && conduire(ctx.get, ctx.set, unit, op)) || (op.op === 'subirUnProbleme' && subirUnProbleme(ctx.get, ctx.set, unit, op))) {
           const suivantes = node.effet.ops.filter((o, i) => i > rang || (o.op !== 'avancerLaCoque' && o.op !== 'conduire' && o.op !== 'subirUnProbleme'));

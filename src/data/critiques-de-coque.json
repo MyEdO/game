@@ -1950,13 +1950,27 @@
           ]
         },
         "relanceSi": {
-          "kind": "compare",
-          "subject": {
-            "who": "target",
-            "condition": "vehicule-hors-d-usage"
-          },
-          "op": ">=",
-          "value": 1
+          "kind": "any",
+          "of": [
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "vehicule-hors-d-usage"
+              },
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "emballement"
+              },
+              "op": ">=",
+              "value": 1
+            }
+          ]
         },
         "ops": [
           {
@@ -2156,7 +2170,7 @@
         "crewHit": {
           "crewTarget": {
             "stations": [
-              "conduite",
+              "locomotion",
               "chaudiere"
             ]
           },

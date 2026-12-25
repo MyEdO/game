@@ -3645,17 +3645,84 @@
         "den": 1
       }
     ],
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": {
+          "station": {
+            "id": "locomotion"
+          },
+          "vacante": true
+        },
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "shipCritical",
+                    "location": "aleatoire",
+                    "count": {
+                      "minimum": 0,
+                      "of": {
+                        "sum": [
+                          1,
+                          {
+                            "times": {
+                              "of": {
+                                "minimum": 0,
+                                "of": {
+                                  "reserve": "score"
+                                }
+                              },
+                              "factor": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "avancerLaCoque",
+                    "direction": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 8
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
     "recover": {
       "skill": {
         "id": "conduite-d-attelage"
       },
       "difficulty": "intermediaire",
       "stations": [
-        "conduite"
+        "locomotion"
       ],
       "enjeu": "Test de Conduite Intermédiaire (+0) : le véhicule obéit de nouveau à son conducteur.",
       "form": "descripteur"
-    }
+    },
+    "maison": "EW 17 l.20 laisse au MJ la direction : un dé la tire parmi les huit caps, et l’engin y va tout droit. Sans conducteur en fin de Round, il s’emballe là, même si un conducteur parti l’a vu courir dans ce Round. Un engin déjà emballé ne s’emballe pas davantage : l’incident se relance."
   },
   {
     "id": "fuite-de-vapeur",

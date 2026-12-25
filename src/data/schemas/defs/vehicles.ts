@@ -15,7 +15,7 @@ import {
   profilDeTractionSchema,
 } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { BORDS_DU_VEHICULE, bordDuVehiculeSchema, stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
+import { BORDS_DU_VEHICULE, bordDuVehiculeSchema, marcheDuVehiculeSchema, stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
@@ -122,6 +122,8 @@ const doc = document(
     bords: listeCle(bordDuVehiculeSchema, 'id', { min: { taille: 1, message: 'au moins un bord' } }).optional(),
     /** EW 18 l.7-15 */
     reserve: ref('jauge', undefined, 'vehicule').optional(),
+    /** EW 18 l.31-35 */
+    marche: marcheDuVehiculeSchema.optional(),
     /** MDG 12 l.50 ; SWC 05 l.45 */
     manoeuvre: z.number().int().optional(),
     /** SWC 05 l.19-29, l.73-77 */
@@ -181,6 +183,7 @@ const doc = document(
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
     bords: { label: 'Places à bord', hint: 'Combien de personnes de Taille Moyenne ou moins tiennent à l’intérieur et à l’extérieur ; vide : sans limite' },
     reserve: { label: 'Réserve', hint: 'La jauge que ses servants montent et descendent, et dont ses gestes se paient', inverseCodex: true },
+    marche: { label: 'Marche', hint: 'Ce que son conducteur parcourt pour chaque point de sa réserve ; vide : elle ne se paie pas ainsi' },
     manoeuvre: { label: 'Manœuvrabilité', hint: 'Le DR du véhicule aux Tests de qui le manœuvre ; exigé d’un navire' },
     choc: { label: 'Choc', hint: 'Les Dégâts qu’il inflige à ce qu’il heurte ; le Mouvement y est celui de son Tour, 2 mètres pour 1', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     hull: {
@@ -222,6 +225,9 @@ const doc = document(
           }
         }
         refuserLesVues({ id, vues, sommetDesVues }, hull?.footprint ?? 1, ctx);
+        const { marche, reserve } = v as { marche?: unknown; reserve?: unknown };
+        if (marche && !reserve) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : une marche sans la réserve qui la paie` });
+        if (marche && propulsions) ctx.addIssue({ code: 'custom', path: ['marche'], message: `${id} : un véhicule que meut sa réserve n’a pas d’autre propulsion` });
         if (navire && !propulsions) ctx.addIssue({ code: 'custom', path: ['propulsions'], message: `${id} : navire sans propulsion` });
         if (navire && manoeuvre === undefined) ctx.addIssue({ code: 'custom', path: ['manoeuvre'], message: `${id} : navire sans Manœuvrabilité` });
         voies.forEach(({ voie }, i) => {

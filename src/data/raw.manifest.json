@@ -388,13 +388,6 @@
     "bloque": "Restent la charge transportée (EW 16 l.17) et le tank lui-même, qui n’est pas au catalogue des véhicules ; les places d’un bord et la Taille qui y monte sont jouées."
   },
   {
-    "id": "4e/tank-a-vapeur#systemes-d-un-tank",
-    "type": "raw.manifest",
-    "label": "Systèmes d’un tank",
-    "ticket": "#7491",
-    "bloque": "Reste la locomotion (EW 16 l.23) ; la chaudière, l’armement, leur geste unique par Round, la recharge à plusieurs et le Mouvement que prend un changement de place sont joués."
-  },
-  {
     "id": "4e/tank-a-vapeur#points-de-vapeur",
     "type": "raw.manifest",
     "label": "Points de Vapeur",
@@ -406,7 +399,7 @@
     "type": "raw.manifest",
     "label": "Marche d’un tank en combat",
     "ticket": "#7491",
-    "bloque": "Reste tout le topic : aucune marche ne se paie en Points de Vapeur."
+    "bloque": "Restent l’attaque de qui se trouve sur la route, ennemi ou allié (EW 18 l.37-41), et les clôtures, murs et feuillages que le tank abattrait sans ralentir (l.35), au jugement du MJ : aucun décor ne se détruit ainsi. La marche payée en Points de Vapeur, ses virages, son recul et le terrain qui gêne sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#route-d-un-tank",
@@ -420,7 +413,7 @@
     "type": "raw.manifest",
     "label": "Incidents d’un tank",
     "ticket": "#7491",
-    "bloque": "Restent la marche forcée d’un tank emballé et l’incident qu’elle tire à 0 point (EW 17 l.20), le mille à l’heure que Fuite et Surchauffe retirent en route (l.24, l.28), et la réparation de chaque incident hors combat ; la table, ses six effets, leurs victimes et leurs relances sont joués."
+    "bloque": "Restent le mille à l’heure que Fuite et Surchauffe retirent en route (EW 17 l.24, l.28), et la réparation de chaque incident hors combat ; la table, ses six effets, leurs victimes, leurs relances et la course d’un tank emballé sont joués."
   },
   {
     "id": "4e/tank-a-vapeur#armes-d-un-tank",
