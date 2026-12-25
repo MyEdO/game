@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/touche.gd" id="2_touche"]
 
 [node name="CaseLibre" type="VBoxContainer"]
-custom_minimum_size = Vector2(67, 0)
+custom_minimum_size = Vector2(67, 56)
 mouse_filter = 2
 theme_type_variation = &"PileDOffre"
 
@@ -13,6 +13,11 @@ custom_minimum_size = Vector2(38, 38)
 size_flags_horizontal = 4
 mouse_filter = 2
 theme_type_variation = &"CaseLibre"
+
+[node name="texte" type="Node" parent="Cadre"]
+script = ExtResource("1_liaison")
+champ = "texte"
+propriete = &"accessibility_name"
 
 [node name="Rang" type="Control" parent="Cadre"]
 anchors_preset = 0
@@ -43,12 +48,3 @@ vertical_alignment = 1
 script = ExtResource("2_touche")
 champ = "touche"
 cacher_si_nul = true
-
-[node name="Libelle" type="Label" parent="."]
-theme_type_variation = &"NomDOffre"
-horizontal_alignment = 1
-text_overrun_behavior = 2
-
-[node name="texte" type="Node" parent="Libelle"]
-script = ExtResource("1_liaison")
-champ = "texte"

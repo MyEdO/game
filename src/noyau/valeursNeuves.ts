@@ -184,6 +184,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'retirerLIvresse': return { op: 'retirerLIvresse' };
     case 'consacrerLeCorps': return { op: 'consacrerLeCorps', domaine: { id: '' } };
     case 'sinMod': return { op: 'sinMod', amount: 1 };
+    case 'penitenceAchevee': return { op: 'penitenceAchevee' };
+    case 'augmentationsPerdues': return { op: 'augmentationsPerdues', skill: { id: '' } };
+    case 'difficulteEnversLesFideles': return { op: 'difficulteEnversLesFideles', difficulty: 'tresDifficile' };
     case 'corruptionExposure': return { op: 'corruptionExposure', level: 'mineure' };
     case 'castPenalty': return { op: 'castPenalty', mod: -10 };
     case 'money': return { op: 'money', montant: { brass: 1 } };
@@ -289,6 +292,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'sansVoix': return { op: 'sansVoix' };
     case 'etatRetenu': return { op: 'etatRetenu', etat: { id: '' } };
     case 'rachat': return { op: 'rachat', minutes: 10, flow: noeudTestNeuf() };
+    case 'gardeDesCommandements': return { op: 'gardeDesCommandements', flow: noeudTestNeuf() };
     case 'fermerLeRachat': return { op: 'fermerLeRachat' };
     case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, severity: 'grave' };
     case 'attenuateSymptom': return { op: 'attenuateSymptom', disease: { id: '' }, symptom: { id: '' } };

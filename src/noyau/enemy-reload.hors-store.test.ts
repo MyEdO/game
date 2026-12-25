@@ -14,6 +14,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
@@ -82,7 +83,7 @@ describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)',
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as unknown as BattleState;
     banc.setState({ battle, mode: 'battle' });
-    applyAttackResult(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], hitResult);
+    applyAttackResult(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], hitResult, { suite: { passe: PASSE } });
     const e = banc.getState().battle!.combatants.find((c) => c.id === enemy.id)!;
     expect(rangedOf(e).loaded).toBe(false); // Recharge 1 → déchargé, exactement comme le héros
   });

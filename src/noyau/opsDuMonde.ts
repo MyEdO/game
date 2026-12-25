@@ -7,6 +7,8 @@
  * terrestre en cours (`GESTES_DU_TRAJET`) se jouent sans référent.
  * MDG 15 l.245-247, l.252, l.255, l.258, l.262 ; LDB 22 ; LDB 75 l.11
  */
+import { renseignerSurLaCible } from './cibleDesignee';
+import { preterUnTalent } from './pretDeTalent';
 import type { Get, Set } from './flowTypes';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Combatant } from '../engine/types';
@@ -43,6 +45,8 @@ import {
   type OpDesLieux,
   type OpDuTrajet,
   estOpDeLExpert,
+  estOpDeRenseignement,
+  estOpDePretDeTalent,
   estOpDesContacts,
   estOpDesAmbitions,
 } from '../engine/ops';
@@ -408,6 +412,8 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return [];
   }
   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
+  if (estOpDePretDeTalent(o)) return ctx.heros().flatMap((id) => preterUnTalent(get, set, o, id, ctx));
+  if (estOpDeRenseignement(o)) return ctx.heros().flatMap((id) => renseignerSurLaCible(get(), o, id));
   if (estOpDeLExpert(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, { ...ctx, heros: () => [id] }, connaitreUnExpert(get, set, o, id, ctx)));
   if (estOpDesAmbitions(o)) return jouerLOpDesAmbitions(get, set, o, ctx.heros());
   if (estOpDeRangeeDeTable(o)) {

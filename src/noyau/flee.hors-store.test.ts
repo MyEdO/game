@@ -16,6 +16,7 @@ import { modalOwnerOf } from './modalArbiter';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { jetDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
+import { fuirSousLeCoup, PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -106,7 +107,7 @@ describe('Fuite intégrée à la modale (store)', () => {
     banc.setState({
       battle: { ...b },
       pendingDisengage: {
-        moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null,
+        moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'fuir', coup: PASSE, atk: null, def: null, result: null,
         fuir: {
           participants: [
             { id: E.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 4, woundsLost: 4, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
@@ -178,7 +179,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
     fuyard.wounds = blessuresDeBase(60, 60, fuyard); // survit au Critique
     banc.setState({ battle: { ...banc.getState().battle! } });
 
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    fuirSousLeCoup(banc.getState);
     const pd = banc.getState().pendingDisengage!;
     expect(pd.phase).toBe('fuir');
     const bs = fleeBackstab(pd)!;
@@ -210,6 +211,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
       pendingDisengage: {
         ...pd,
         phase: 'fuir',
+        coup: PASSE,
         fuir: {
           participants: [
             { id: frappeur.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 5, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
@@ -233,7 +235,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
   it('symétrie du surfaçage : le slot du coup dans le dos suit SON frappeur (humain → interactif, IA → témoin)', () => {
     // (a) frappeur HÉROS (piloté-humain) : son jet est interactif et N'EST PAS auto-roulé.
     const { fuyard } = duelHeros(5);
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    fuirSousLeCoup(banc.getState);
     const bsA = fleeBackstab(banc.getState().pendingDisengage!)!;
     expect(bsA.interactive).toBe(true);
     expect(bsA.result).toBeNull(); // en attente du frappeur — aucun jet roulé en silence
@@ -251,7 +253,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
       battle: { ...b },
       pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'choix', atk: null, def: null, result: null },
     });
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    fuirSousLeCoup(banc.getState);
     const pdB = banc.getState().pendingDisengage!;
     expect(fleeBackstab(pdB)!.interactive).toBe(false);
     expect(fleeBackstab(pdB)!.result).toBeTruthy(); // témoin auto-roulé
@@ -279,7 +281,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
     });
     const before = live(E1.id).wounds.current;
 
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    fuirSousLeCoup(banc.getState);
 
     expect(banc.getState().pendingDisengage).toBeNull(); // rien qui traîne
     expect(live(E1.id).wounds.current).toBeLessThan(before); // le coup dans le dos a bien été appliqué
@@ -321,7 +323,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
     let restitutions = 0;
     const unsub = banc.subscribe((st, prev) => { if (prev.battle?.acted === true && st.battle?.acted === false) restitutions++; });
     try {
-      banc.getState().jetRegler('desengagement', 'fuir', true);
+      fuirSousLeCoup(banc.getState);
       const bs = fleeBackstab(banc.getState().pendingDisengage!)!;
       banc.getState().jetLancer('fuite', bs.id);
       expect(fleeBackstab(banc.getState().pendingDisengage!)!.result!.hit, 'pré-requis : le coup dans le dos touche').toBe(true);
@@ -365,7 +367,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
       battle: { ...b, turn: b.order.indexOf(fuyard.id), acted: false },
       pendingDisengage: { moverId: fuyard.id, foeId: E.id, canSacrifice: false, phase: 'choix', atk: null, def: null, result: null },
     });
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    fuirSousLeCoup(banc.getState);
     const pd = banc.getState().pendingDisengage!;
     expect(fleeBackstab(pd)!.interactive, 'pré-requis : le frappeur est conduit par l’IA').toBe(false);
     expect(fleeBackstab(pd)!.result!.cleave, 'pré-requis : la touche d’un plus grand pose le balayage').toBe(true);
@@ -392,6 +394,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
       pendingDisengage: {
         ...pd,
         phase: 'fuir',
+        coup: PASSE,
         fuir: {
           participants: [
             { id: frappeur.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 33, netSL: 2, location: 'corps', critLocation: 'corps', damage: 6, woundsLost: 6, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
@@ -432,7 +435,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
     fuyard.wounds = blessuresDeBase(40, 40, fuyard);
     banc.setState({ battle: { ...banc.getState().battle! } });
 
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    fuirSousLeCoup(banc.getState);
     const bs = fleeBackstab(banc.getState().pendingDisengage!)!;
     banc.getState().jetLancer('fuite', bs.id);
     const res = fleeBackstab(banc.getState().pendingDisengage!)!.result!;
@@ -454,7 +457,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
       net: { ...banc.getState().net, mode: 'hote', mySeat: 0, ownership: { [frappeur.id]: 1 } },
       pendingCascade: cascadeDeTest([{ id: 'disengage', kind: 'desengagement', jet: 'desengagement', actorId: fuyard.id }], { title: 'Se désengager', icon: 'action/se-desengager', purpose: 'combat' }),
     });
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    fuirSousLeCoup(banc.getState);
     const st = banc.getState();
 
     // Les deux rangées sont INTERACTIVES (acteurs joués), le coup dans le dos n'est PAS auto-roulé.
@@ -488,7 +491,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
       pendingDisengage: { moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'choix', atk: null, def: null, result: null },
     });
 
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    fuirSousLeCoup(banc.getState);
 
     const pdB = banc.getState().pendingDisengage!;
     expect(fleeBackstab(pdB)!.interactive).toBe(false);

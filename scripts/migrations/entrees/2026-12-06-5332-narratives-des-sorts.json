@@ -13,8 +13,31 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Bénédiction de Conscience : Votre cible doit réussir un Test de **Force Mentale Accessible (+20)** pour briser n'importe quel Commandement de votre divinité."
+                  "op": "gardeDesCommandements",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "force-mentale",
+                      "difficulty": "accessible"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "loseTurn",
+                            "what": "action"
+                          }
+                        ]
+                      }
+                    }
+                  }
                 }
               ]
             }

@@ -92,6 +92,7 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
   if (tok.movementOnly && !isMovementSkill(q.skill?.id, cat)) return false;
   if (tok.activite != null && tok.activite !== q.activite) return false;
   if (tok.sort != null && tok.sort !== q.sort) return false;
+  if (tok.cible && !q.concerne?.(tok.cible.designee)) return false;
   return sujetCouvert(c, tok, q, cat);
 }
 
@@ -130,16 +131,16 @@ export const ajouteAuTest = (tok: Pick<JetonDInversion, 'dr' | 'de'>): boolean =
 export const apportsAuProchainTest = (c: Combatant, q: ReverseQuery, entame: boolean, cat: Catalogue): ActiveEffect[] =>
   effetsAgissants(c).filter((e) => e.reverseToken && ajouteAuTest(e.reverseToken) && !!e.reverseToken.entame === entame && tokenMatches(c, e.reverseToken, q, cat));
 
-/** Rang d'un jeton : l'illimité d'abord (rien ne se brûle), puis contexte, Compétence, Spécialisation. */
+/** Rang d'un jeton : l'illimité d'abord (rien ne se brûle), puis contexte ou cible, Compétence, Spécialisation. */
 function specificite(tok: JetonDInversion): number {
-  return (tok.illimite ? 8 : 0) + (tok.contexte != null ? 4 : 0) + (tok.skill != null || tok.characteristic != null || tok.competenceDeGain ? 2 : 0) + (tok.skill?.spec != null ? 1 : 0);
+  return (tok.illimite ? 8 : 0) + (tok.contexte != null || tok.cible ? 4 : 0) + (tok.skill != null || tok.characteristic != null || tok.competenceDeGain ? 2 : 0) + (tok.skill?.spec != null ? 1 : 0);
 }
 
 /** Un jeton d'inversion et celui qui le porte. */
 export interface JetonPorte { porteur: Combatant; effet: ActiveEffect }
 
 /** Le jeton qui couvre le Test `q` de `c`, porté par lui ou cessible par l'un de ses alliés (`ReverseQuery.allies`), les
- *  siens d'abord — le PLUS SPÉCIFIQUE : un jeton générique (« Observer une cible ») ne se brûle pas là où un jeton
+ *  siens d'abord — le PLUS SPÉCIFIQUE : un jeton générique (« tout Test ») ne se brûle pas là où un jeton
  *  taillé pour ce Test s'applique ; `unique` : à usage unique seulement. Lustria 88 l.60 */
 function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue, unique = false): JetonPorte | undefined {
   let best: JetonPorte | undefined;

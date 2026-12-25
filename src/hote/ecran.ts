@@ -126,6 +126,9 @@ import {
   banqueDInterlude,
   type LieuDInterlude,
   porteurParId,
+  agressionDe,
+  atteintsDuCoup,
+  faitsDeLaPratique,
   locationLabel,
   refLabel,
   nomDeLObjetOuvre,
@@ -236,7 +239,7 @@ import { textesDuChapitre, zonesDuChapitre, type ZonesDuChapitre } from './chapi
 import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import { apercuDuRenvoyable, sensDeLaDate, sensDuCalendrier } from './ficheDePnj';
-import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
+import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, trahison, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import { listesDeGarnitures, nomDePastille, viderLeRapide } from './rapides';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
@@ -1113,6 +1116,8 @@ const CATEGORIE_DE_L_AXE: Readonly<Partial<Record<string, string>>> = { activite
 function gestesDActiviteDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogue }, h: NonNullable<Projection['interlude']>['heros'][number]): Element[] {
   const cat = catalogueDu(etat);
   const apercu = (categorie: string | undefined, id: unknown, nom: string) => (categorie && typeof id === 'string' ? apercuDuRenvoyable(renvoyable(categorie, id, nom, cat), cat) : undefined);
+  const heros = porteurParId(etat, h.id);
+  const composition = etat.interlude?.perHero[h.id]?.composition;
   const aSonLieu = (id: string, forces: ReturnType<typeof forcesAPreparer> = null) => ({ dessin: entreeDe('activities', id, cat)?.icon, ...lieuDUneActivite(etat, h.id, id, forces) });
   return [
     ...h.composition.map((c): Choix | Formulaire => c.quantite || c.texte ? formulaireDuNoyau(
@@ -1124,10 +1129,11 @@ function gestesDActiviteDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogu
       type: typeDuChoix(c.valeurs.length), id: c.axe, ton: 'neutre', libelle: c.libelle, focus: false, refus: null,
       valeurs: c.valeurs.map((v, i) => ({
         ...boutonDeGeste(`${c.axe}/${i}`, avecCout(v.libelle, v.cout), v.geste, humanizeRefus(v.refus, cat), v.choisie), apercu: apercu(CATEGORIE_DE_L_AXE[c.axe], v.geste.args[2], v.libelle),
+        ...(c.axe === 'activite' && typeof v.geste.args[2] === 'string' ? { detail: trahison(etat, heros, [{ trigger: 'onActivite', activite: v.geste.args[2] }]) } : {}),
         ...(c.axe === 'activite' ? aSonLieu(String(v.geste.args[2])) : {}),
       })),
     })),
-    ...(h.pratiquer ? [boutonDuNoyau('pratiquer', { ...h.pratiquer, libelle: avecCout(h.pratiquer.libelle, h.pratiquer.cout) }, cat)] : []),
+    ...(h.pratiquer ? [{ ...boutonDuNoyau('pratiquer', { ...h.pratiquer, libelle: avecCout(h.pratiquer.libelle, h.pratiquer.cout) }, cat), detail: heros && composition ? trahison(etat, heros, faitsDeLaPratique(heros, composition, cat)) : null }] : []),
     ...h.activites.map((a): Bouton | Choix => {
       const fiche = { apercu: apercu('activities', a.activite, a.libelle) };
       return a.cible
@@ -2013,7 +2019,7 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'mortSuspendue': return puce(`${cle}/mortSuspendue/${i}`, t('ecran.mortSuspendue'), null, null, ton);
     case 'presence': return puce(`${cle}/presence/${f.raison}/${i}`, t(`ecran.presence.${f.raison}`), null, null, ton);
     case 'reserve': return puce(`${cle}/reserve/${f.champ}/${i}`, t(RESERVES[f.champ].libelle), avecSigne(f.valeur), null, ton);
-    case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.peche'), avecSigne(f.valeur), null, ton);
+    case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.fiche.pointsDePeche'), avecSigne(f.valeur), null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
     case 'activites': return puce(`${cle}/activites/${i}`, t('ecran.activites'), avecSigne(f.valeur), null, ton);
     case 'ouvrage': return puce(`${cle}/ouvrage/${f.etape}/${i}`, 'ouvrage' in f ? nomDeLObjetOuvre(f.ouvrage) : refLabel('activities', f.activite),
@@ -2142,13 +2148,14 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
 /** La ligne de l'aperçu du premier clic : le Mouvement qu'il coûte, ou la cible qu'il vise (`nomEnVue`), ouverte sur
  *  les Blessures de la cible en vue (`porteurEnVue`) en jauge, l'arme et le jet d'attaque qu'il prépare (`apercuDuPreview`) : son Test, le
  *  nombre à atteindre, ses modificateurs et la composition de sa cible (`jetDuDuel`), avant le dé, ses Dégâts
- *  (`AttackPreview.dmg`), ce que la cible y opposera (`defenseAttendueDe`), et l'élan qu'une Charge gagne (`chargeAdvantage`, `libelleDElan`) en note ; `null` sans aperçu. */
+ *  (`AttackPreview.dmg`), ce que la cible y opposera (`defenseAttendueDe`), l'élan qu'une Charge gagne (`chargeAdvantage`, `libelleDElan`) en note, et
+ *  ce que l'attaque coûterait à un prêtre qu'elle ferait pécher (`trahison`) ; `null` sans aperçu. */
 function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Ligne | null {
   const a = c.apercu;
   if (!a) return null;
-  if (a.cout !== null) return ligne('apercu', t('ecran.apercu', { cout: estContinue(echelleDe(etat.scene)) ? distanceEnMots(a.cout, echelleDe(etat.scene)) : a.cout }));
+  const cout = a.cout === null ? null : t('ecran.apercu', { cout: estContinue(echelleDe(etat.scene)) ? distanceEnMots(a.cout, echelleDe(etat.scene)) : a.cout });
   const cible = a.cible === null ? null : nomEnVue(etat, a.cible);
-  if (!cible) return null;
+  if (!cible) return cout === null ? null : ligne('apercu', cout);
   const attaque = apercuDuPreview(() => etat);
   const actif = c.actif && porteurParId(etat, c.actif.id);
   const sujet = attaque && actif && attackTestOf(actif, attaque.weapon, attaque.kind, { cat: catalogueDu(etat) });
@@ -2157,16 +2164,20 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
     cible: attaque.target, jet: null, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources, composition: attaque,
   });
   const visee = a.cible !== null && porteurEnVue(etat, a.cible) ? porteurParId(etat, a.cible) : null;
+  const victime = a.cible === null ? undefined : porteurParId(etat, a.cible);
+  const atteints = !victime ? [] : attaque && actif ? atteintsDuCoup(() => etat, actif, victime, attaque.weapon, { dansLeTas: etat.battle?.stances?.[actif.id]?.dansLeTas }) : [victime];
+  const infraction = trahison(etat, actif ?? undefined, atteints.map(agressionDe));
   const opposee = visee && attaque && actif ? defenseAttendueDe(etat, actif, visee, attaque.weapon) : undefined;
   const preview = etat.battle?.preview;
   const charge = preview?.kind === 'charge' ? preview.adv : 0;
   return {
-    ...ligne('apercu', t('ecran.apercu.cible', { cible })),
-    ...(page ? { page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: cible, elements: [
+    ...ligne('apercu', cout ?? t('ecran.apercu.cible', { cible }), 'neutre', infraction),
+    ...(page || infraction ? { page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: cible, elements: [
       ...(visee ? [jauge('blessures', t('ecran.jauge.blessures'), [visee.wounds.current, visee.wounds.max])] : []),
-      ligne('arme', attaque.weapon.label), page, puce('degats', t('ecran.degats'), avecSigne(attaque.dmg)),
+      ...(attaque && page ? [ligne('arme', attaque.weapon.label), page, puce('degats', t('ecran.degats'), avecSigne(attaque.dmg))] : []),
       ...(opposee ? [puce('oppose', t('ecran.apercu.oppose', { cible }), opposee.label)] : []),
       ...(charge ? [ligne('note', t('ecran.apercu.charge', { gain: libelleDElan('fragmentDeGain', { n: charge }, catalogueDu(etat)) }))] : []),
+      ...(infraction ? [ligne('infraction', infraction, 'alerte')] : []),
     ] } } : {}),
   };
 }
@@ -2215,10 +2226,11 @@ function partDuTour(e: (typeof ACTIONS)[number]['coutAction'], valeurs: Bouton[]
   };
 }
 
-/** La fin du tour d'un combat en cours dont la barre n'est pas ouverte : fermée de la `raison` de la barre, sans suite. */
-function finDuTourFermee(raison: string): Choix {
+/** Le tour d'un combat en cours dont la barre n'est pas ouverte : les `sorties` du ciblage que la carte tient, et la fin du
+ *  tour fermée de la `raison` de la barre, sans suite. */
+function tourTenu(raison: string, sorties: Bouton[]): Choix {
   const fin = actionDeLOffre('fin-de-tour');
-  return partDuTour('aucun', [{
+  return partDuTour('aucun', [...sorties, {
     type: 'bouton', id: fin.id, libelle: fin.label, jeu: { suite: [] }, presse: false, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[fin.id] ?? null, refus: raison, icone: fin.icon,
     place: PLACE_DE_LA_SURFACE[fin.surface],
   }]);
@@ -2236,10 +2248,12 @@ function finDuTourFermee(raison: string): Choix {
  *  pas projetée. Une offre sans geste, dont la case attend un paramètre que seule la console choisit, n'a pas de bouton.
  *  Chaque offre porte la place de la barre où se dessine son action (`PLACE_DE_LA_SURFACE`), et le candidat d'une
  *  pastille du champ l'entité qui le porte (`sur`).
- *  Hors de la barre ouverte, un combat en cours ne porte que la fin du tour fermée (`finDuTourFermee`). */
+ *  Hors de la barre ouverte, un combat en cours ne porte que les sorties du ciblage que la carte
+ *  tient et la fin du tour fermée (`tourTenu`). */
 function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Choix[] {
   const cat = catalogueDu(etat);
-  if (c.offres === null) return c.fin === null && c.barre.raison !== null ? [finDuTourFermee(humanizeRefus(c.barre.raison, cat))] : [];
+  const raison = c.fin === null && c.barre.raison !== null ? humanizeRefus(c.barre.raison, cat) : null;
+  if (c.offres === null) return raison === null ? [] : [tourTenu(raison, [])];
   const barre = etatDeLaBarre(etat);
   const items = barre.forme === 'ouverte' ? barre.active.items ?? [] : [];
   const offres = c.offres.liste.filter((o) => o.geste || o.candidats.some((k) => k.geste));
@@ -2255,6 +2269,7 @@ function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comba
     type: 'bouton', id: o.id, libelle: action(o).label, jeu: jeuDe(garanti(o.geste, o.id, 'geste de l’offre')), presse: o.armee, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[o.id] ?? null, refus: humanizeRefus(o.refus, cat), icone: action(o).icon,
     apercu: apercuDeLAction(action(o)), ...place(o),
   });
+  if (raison !== null) return [tourTenu(raison, offres.map(bouton))];
   const pageDuCandidat = (o: (typeof offres)[number], k: (typeof offres)[number]['candidats'][number]): Pick<Bouton, 'page' | 'detail'> => {
     if (k.ctx.spellId && barre.forme === 'ouverte') return ficheDuSort(etat, barre.active, k.ctx.spellId, action(o).coutAction, cat);
     const munition = k.ctx.ammoUid && items.find((i) => i.uid === k.ctx.ammoUid);

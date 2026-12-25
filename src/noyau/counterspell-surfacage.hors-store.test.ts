@@ -74,7 +74,7 @@ describe('#1028 — Contre-sort : la POSSESSION décide du surfaçage, jamais le
     banc.getState().ensemencerLeTirage(3);
     const { H, E } = setup();
     net({ gmSeat: 0 });
-    castSpell(banc.getState, banc.setState, H, E, 'flechette');
+    castSpell(banc.getState, banc.setState, H, E, 'flechette', null);
     banc.getState().jetLancer('incantation');
     banc.getState().jetValider('incantation');
     expect(auCurseur(), 'le MJ déclare au lieu d’un chant d’office').toMatchObject({ kind: 'declaration-de-contre-sort', actorId: E.id });
@@ -149,7 +149,7 @@ describe('#1028 — Contre-sort : la POSSESSION décide du surfaçage, jamais le
     net({ mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { [h2.id]: 1 }, slots: [0, 1, 0, 0] } as Partial<Jeu['net']>);
     expect(counterspellCandidates(banc.getState().battle, banc.getState().scene, (c) => voileDuLieu(banc.getState(), c), E, H, banc.getState().catalogue).map((c) => c.id))
       .toEqual(expect.arrayContaining([H.id, h2.id]));
-    castSpell(banc.getState, banc.setState, E, H, 'carreau'); // lanceur IA : jet figé, « Valider » à la table
+    castSpell(banc.getState, banc.setState, E, H, 'carreau', null); // lanceur IA : jet figé, « Valider » à la table
     banc.getState().jetValider('incantation');
     const declarants: (string | undefined)[] = [];
     for (let k = 0; k < 2 && auCurseur().kind === 'declaration-de-contre-sort'; k++) {

@@ -13,6 +13,7 @@ import { drainer, erreurDe, ficheDuHeros, sectionDeLaFiche, suiteDe, table, enFo
 import { type Suite } from './pont';
 import { clicDuCombattant } from '../../../src/hote/projection';
 import type { Bouton, Choix, Entite, Jeu, Puce } from '../../../src/hote/elements';
+import { nu } from '../../../src/hote/ficheDePnj';
 import type { ZonesDuCompendium } from '../../../src/hote/compendium';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
@@ -117,7 +118,7 @@ describe('la fiche d’un porteur par le pont', () => {
     expect(descDe(findTalentById('magie-des-arcanes')).startsWith(arcanes.replace(/…$/, '')), 'une description longue : son premier paragraphe, coupé au mot').toBe(true);
     expect(arcanes.length <= 300 && !arcanes.includes('\n'), 'qui se lit d’un coup d’œil').toBe(true);
     const flechette = puces(s, 'sorts').find((p) => p.libelle === 'Fléchette');
-    expect(flechette?.detail, 'un sort se nomme ; sa description au survol').toBe(findSpellById('flechette')?.desc);
+    expect(flechette?.detail, 'un sort se nomme ; sa description au survol').toBe(nu(findSpellById('flechette')!.desc!));
     expect(ouvertSur(flechette!.jeu), 'pressé, il s’ouvre au volet, d’où le Compendium s’ouvre sur son entrée').toBe('Fléchette');
     expect(s.vue.zones['fiche.source'], 'un héros n’a pas de profil sourcé').toEqual([]);
 

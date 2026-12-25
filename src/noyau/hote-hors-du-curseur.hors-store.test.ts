@@ -28,6 +28,7 @@ import type { AttackResult } from '../engine/combat';
 import type { BatchParticipant, CascadeStepMeta } from './pendings';
 import type { Weapon } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const SORT = sortDeTest('sort-hors-du-curseur', { label: 'Sort hors du curseur' });
 poserLesSorts(SORT);
@@ -87,7 +88,7 @@ describe('#6586 — un hôte dans une séquence suspendue n’a pas la main', ()
     const battle = { combatants: [e, h], order: ['e', 'h'], baseOrder: ['e', 'h'], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
     banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingDefense: null, pendingAttack: null, pendingCascade: null, suspendedCascades: [] });
-    expect(maybeOpenDefense(g, banc.setState, e, h, epee, undefined), 'prémisse : la défense du héros s’ouvre').toBe(true);
+    expect(maybeOpenDefense(g, banc.setState, e, h, epee, { passe: PASSE }), 'prémisse : la défense du héros s’ouvre').toBe(true);
     g().jetLancer('defense');
     const jet = g().pendingDefense!.result;
     expect(jet, 'prémisse : la défense est lancée').toBeTruthy();
@@ -116,7 +117,7 @@ describe('#6586 — une étape-hôte au curseur reste jouable', () => {
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
     banc.setState({ battle, mode: 'battle', scene: testScene(), pendingAttack: null, pendingCascade: null, pendingCleave: null, pendingDualStrike: null });
     openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, 'Attaque', 'action/attaquer');
-    banc.setState({ pendingAttack: { ...g().pendingAttack!, result: touche(), defenseEnv: { parade: [], esquive: [] } } });
+    banc.setState({ pendingAttack: { passe: PASSE, ...g().pendingAttack!, result: touche(), defenseEnv: { parade: [], esquive: [] } } });
     g().jetValider('attaque');
     expect(g().pendingCleave?.attackerId, 'prémisse : le balayage est ouvert').toBe('h');
     const cible = g().battle!.combatants.find((c) => c.kind === 'ennemi' && !g().pendingCleave!.hitIds.includes(c.id))!;

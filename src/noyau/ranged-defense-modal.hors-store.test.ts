@@ -11,6 +11,7 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -43,7 +44,7 @@ function setup(heroWeapons: Weapon[], enemyPos: { x: number; y: number }, enemyW
 describe('maybeOpenDefense — tir sur un héros (T3)', () => {
   it('héros à bouclier Protectrice 2+, tir à distance moyenne → modale (Parade, arme = bouclier)', () => {
     const { enemy, hero } = setup([sword, shield], { x: 10, y: 0 }); // 10 tuiles : pas bout portant
-    expect(maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0])).toBe(true);
+    expect(maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
     const pd = banc.getState().pendingDefense!;
     expect(pd.weapon.type).toBe('distance');
     expect(pd.modes).toEqual(['parade']);
@@ -54,13 +55,13 @@ describe('maybeOpenDefense — tir sur un héros (T3)', () => {
 
   it('héros nu, tir à distance moyenne → PAS de modale (tir non opposable → false)', () => {
     const { enemy, hero } = setup([sword], { x: 10, y: 0 });
-    expect(maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0])).toBe(false);
+    expect(maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(false);
     expect(banc.getState().pendingDefense).toBeNull();
   });
 
   it('héros nu, tir à Bout Portant (1 tuile) → modale (Esquive)', () => {
     const { enemy, hero } = setup([sword], { x: 1, y: 0 });
-    expect(maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0])).toBe(true);
+    expect(maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], { passe: PASSE })).toBe(true);
     expect(banc.getState().pendingDefense!.modes).toContain('esquive');
   });
 });
@@ -70,7 +71,7 @@ describe('le coup de l’IA résout son arme une fois : tireur à profil [mêlé
 
   it('doAttack : le tir sur un héros à bouclier ouvre la fenêtre de défense AU TIR', () => {
     const { enemy, hero } = setup([sword, shield], { x: 10, y: 0 }, [sword, arc]);
-    expect(doAttack(banc.getState, banc.setState, enemy, hero)).toBe(MAIN_RENDUE);
+    expect(doAttack(banc.getState, banc.setState, PASSE, enemy, hero)).toBe(MAIN_RENDUE);
     expect(banc.getState().pendingDefense!.weapon.type).toBe('distance');
   });
 

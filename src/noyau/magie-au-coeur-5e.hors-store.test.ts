@@ -41,6 +41,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { garanti } from '../lib/garanti';
 import { rollLine } from './ligneDeJet';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -72,7 +73,7 @@ const sort = (id: string, cat: Catalogue = g().catalogue) => garanti(entreeDe('s
 const reussi = (sl: number, over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 21, target: 80, sl: drFixe(sl), isCritical: false, isFumble: false, ...over });
 const lancer = (id: string, cibles: Combatant[], res = reussi(6), options: PendingCast['optionsDeSurincantation'] = undefined) => {
   const joue = garanti(effectiveSpellOf({ spellId: id, optionsDeSurincantation: options }, vivant('w'), g().catalogue), id, 'sort joué');
-  applyCast(banc.getState, banc.setState, vivant('w'), cibles, joue, res, !!joue.missile, undefined, { optionsDeSurincantation: options });
+  applyCast(banc.getState, banc.setState, PASSE, vivant('w'), cibles, joue, res, !!joue.missile, undefined, { optionsDeSurincantation: options });
 };
 const effets = (c: Combatant) => (c.activeEffects ?? []).flatMap((e) => (e.effectId ? [e.effectId] : []));
 /** Le DR que la fiche de `c` apporte au Test `teste`. */
@@ -116,7 +117,7 @@ describe('la Résistance à la Magie au Test d’Incantation (CRB 115 l.174 ; CR
     const centre = { x: 12, y: 10 };
     const [, a, b] = auCombat(mage(), pion('a', RESISTANTS), pion('b', TALENTUEUX));
     const comete = garanti(effectiveSpellOf({ spellId: 'comete-de-cassandora' }, vivant('w'), g().catalogue), 'comete-de-cassandora', 'sort joué');
-    applyCast(banc.getState, banc.setState, vivant('w'), [], comete, reussi(6, { niRequired: 4 }), true, undefined, { pose: { centre, cases: [centre] } });
+    applyCast(banc.getState, banc.setState, PASSE, vivant('w'), [], comete, reussi(6, { niRequired: 4 }), true, undefined, { pose: { centre, cases: [centre] } });
     const reductions = (l: ReturnType<typeof journal>) => l.flatMap((e) => (e.sorte === 'etapeDuSort' && e.etape.etape === 'resistanceALaMagie' ? [e.etape.reduction] : []));
     expect(reductions(journal())).toEqual([]);
     const impact = garanti(g().battle!.zones?.[0]?.impact, 'comete-de-cassandora', 'impact');

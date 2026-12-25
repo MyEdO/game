@@ -50,11 +50,15 @@ signal geste(jeu: Dictionary)
 			_garder_les_derniers()
 
 const META := &"element"
+## La clé d'un intertitre de groupe (`cle`) commence ainsi : dans un flux, il tient seul sa rangée.
+const INTERTITRE := "ligne/groupe/"
 
 var _pieds_attendus: Array[WeakRef] = []
 
 
 func _ready() -> void:
+	if get_parent() is HFlowContainer:
+		(get_parent() as Control).resized.connect(_etendre_les_intertitres)
 	var fautes := PackedStringArray()
 	if not (Noyau.CHAMPS if _imbriquee() else Noyau.SOURCES).has(source):
 		fautes.append("source inconnue « %s »" % source)
@@ -120,6 +124,7 @@ func montrer(elements: Array) -> void:
 			if nom != null:
 				nom.visible = false
 		dernier = noeud
+	_etendre_les_intertitres()
 	if not ajout:
 		for cle in dessines:
 			if not gardes.has(cle):
@@ -134,6 +139,16 @@ func montrer(elements: Array) -> void:
 	if conteneur.get_parent() is TabContainer:
 		var pages := conteneur.get_parent() as TabContainer
 		pages.set_tab_hidden(pages.get_tab_idx_from_control(conteneur as Control), not conteneur.get_children().any(func(n: Node) -> bool: return n.has_meta(META)))
+
+
+## Chaque intertitre (`INTERTITRE`) d'un flux à la largeur de sa rangée (`MiseEnPage.largeur_d_intertitre`).
+func _etendre_les_intertitres() -> void:
+	var flux := get_parent() as HFlowContainer
+	if flux == null:
+		return
+	for n in flux.get_children():
+		if n.has_meta(META) and str(n.get_meta(META)).begins_with(INTERTITRE):
+			(n as Control).custom_minimum_size.x = MiseEnPage.largeur_d_intertitre(flux.size.x)
 
 
 ## Les seuls `derniers` composants dessinés montrés, tous sans `derniers`, le dernier montré par le défilement qui les

@@ -15,6 +15,7 @@ import { hasCondition } from '../../engine/conditions';
 import type { Combatant, HitLocation } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { drFixe } from '../../engine/tests.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -58,7 +59,7 @@ const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCrit
 
 /** Lance le Projectile de fixture sur `cible`, touche forcée à `lieu`, et draine la porte. */
 function lancer(mage: Combatant, cible: Combatant, lieu: HitLocation, spell = projectileDuBras()): void {
-  applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, cr, lieu), true, undefined, undefined);
+  applyCast(banc.getState, banc.setState, PASSE, mage, [cible], spell, evaluateMissile(mage, cible, spell, cr, lieu), true, undefined, undefined);
   draineCascade(banc.getState);
 }
 

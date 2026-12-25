@@ -68,7 +68,7 @@ import { collectionDuCatalogue, type EntreeDuDataset } from '../../data/schemas/
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc, catalogueDuJeu5e } from '../banc.testkit';
 import { especeDApparence } from '../../engine/authoringAppearance';
-import { pettySpellQuota, probeHero, draftFromHero, withStar, type CreatorDraft } from './brouillon';
+import { choixDeSortsDuBrouillon, probeHero, draftFromHero, withStar, type CreatorDraft } from './brouillon';
 import {
   baseDEspece,
   speciesSkillDefaults,
@@ -81,7 +81,6 @@ import { dotationsDuHeros, emplacementsDeDotation } from '../../engine/trappingC
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { careerSkillAdditions } from '../../engine/talentEffects';
-import { magieMineureOuverte } from '../../engine/grimoire';
 import { careersForSpecies, offreDuJet } from '../../data/schemas/catalogue/carrieresAleatoires';
 
 const catDeBase = catalogueDeTest(livreDe(catalogueDuBanc()));
@@ -821,17 +820,17 @@ describe('Magie mineure à la création (LDB 10 l.715) — BFM sorts inclus au T
 
   it('quota = BFM final ; l\'étape 4 exige EXACTEMENT ce nombre de sorts', () => {
     const d = sorcererDraft();
-    const quota = pettySpellQuota(d, cat);
+    const quota = choixDeSortsDuBrouillon(d, cat)[0].quota;
     expect(quota).toBeGreaterThan(0);
-    expect(validateStep(d, 'skills', cat)).toEqual({ motif: 'sortsDeMagieMineure', n: quota, actuel: 0 });
-    expect(validateStep({ ...d, pettySpells: minorsOf(quota) }, 'skills', cat)).toBeNull();
-    expect(validateStep({ ...d, pettySpells: minorsOf(quota - 1) }, 'skills', cat)).toEqual({ motif: 'sortsDeMagieMineure', n: quota, actuel: quota - 1 });
+    expect(validateStep(d, 'skills', cat)).toEqual({ motif: 'sortsAChoisir', liste: 'Magie mineure', n: quota, actuel: 0 });
+    expect(validateStep({ ...d, sortsChoisis: minorsOf(quota) }, 'skills', cat)).toBeNull();
+    expect(validateStep({ ...d, sortsChoisis: minorsOf(quota - 1) }, 'skills', cat)).toEqual({ motif: 'sortsAChoisir', liste: 'Magie mineure', n: quota, actuel: quota - 1 });
   });
 
   it('buildHero mémorise les sorts choisis (0 PX — inclus au Talent)', () => {
     const d = sorcererDraft();
-    const picks = minorsOf(pettySpellQuota(d, cat));
-    const hero = buildHero({ ...d, pettySpells: picks }, idsDeTest, 'h-petty', cat);
+    const picks = minorsOf(choixDeSortsDuBrouillon(d, cat)[0].quota);
+    const hero = buildHero({ ...d, sortsChoisis: picks }, idsDeTest, 'h-petty', cat);
     for (const m of picks) expect(hero.spells).toContain(m);
     expect(hero.xp).toBe(xpTotal(d, cat)); // rien payé
   });
@@ -839,18 +838,18 @@ describe('Magie mineure à la création (LDB 10 l.715) — BFM sorts inclus au T
   it('quota du brouillon = quota du héros bâti, sous chaque signe astral (ADE II 03 l.38 ; LDB 10 l.715)', () => {
     for (const { id } of stars) for (let fm = 0; fm < 10; fm++) {
       const d = { ...withStar(sorcererDraft(), id), charAdvancesAlloc: { 'force-mentale': fm } };
-      const hero = buildHero({ ...d, pettySpells: magieMineureOuverte(probeHero(d, true, true, cat), cat) }, idsDeTest, 'h-petty', cat);
-      expect(hero.spells, `${id}, FM +${fm}`).toHaveLength(pettySpellQuota(d, cat));
+      const hero = buildHero({ ...d, sortsChoisis: [...choixDeSortsDuBrouillon(d, cat)[0].offerts] }, idsDeTest, 'h-petty', cat);
+      expect(hero.spells, `${id}, FM +${fm}`).toHaveLength(choixDeSortsDuBrouillon(d, cat)[0].quota);
     }
   });
 
   it('sans le Talent : quota 0, aucune exigence à l\'étape 4', () => {
-    expect(pettySpellQuota(readyDraft(), cat)).toBe(0);
+    expect(choixDeSortsDuBrouillon(readyDraft(), cat)).toEqual([]);
     expect(validateStep(readyDraft(), 'skills', cat)).toBeNull();
   });
 
   /** Talent « +5 FM » (Imperturbable, LDB 10) au quota : verrouille la source UNIQUE des +5 de
-   *  talent (`caracDeProfil`, jamais une boucle manuelle re-implémentée dans `pettySpellQuota`).
+   *  talent (`caracDeProfil`, jamais une relecture à la main).
    *  Humains (Tiléens) portent le choix « Imperturbable ou Affable » (Affable = Sociabilité, témoin
    *  neutre) ; BFM figé en `repartition` pour franchir la décade sans dépendre du tirage. */
   it('talent « +5 FM » (Imperturbable) : quota supérieur au témoin sans bonus de FM', () => {
@@ -872,8 +871,8 @@ describe('Magie mineure à la création (LDB 10 l.715) — BFM sorts inclus au T
         careerTalent: { id: 'magie-mineure' },
       };
     };
-    const withImperturbable = pettySpellQuota(tileenSorcererDraft('imperturbable'), cat);
-    const withoutFmBonus = pettySpellQuota(tileenSorcererDraft('affable'), cat);
+    const withImperturbable = choixDeSortsDuBrouillon(tileenSorcererDraft('imperturbable'), cat)[0].quota;
+    const withoutFmBonus = choixDeSortsDuBrouillon(tileenSorcererDraft('affable'), cat)[0].quota;
     expect(withImperturbable).toBe(withoutFmBonus + 1);
   });
 });

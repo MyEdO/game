@@ -30,7 +30,7 @@ function optionsDuHeros4e(carriere: string, graine: number) {
   const { identite } = identiteDuProfil(PROFILS.find((x) => x.id === carriere)!, JEU_4E);
   return {
     idNeuf: fabriqueLocale(`v${graine}`), speciesId: 'humains-reiklander', careerId: carriere, label: carriere, seed: graine, careerTalent: identite.talent,
-    ...(identite.sortsMineurs ? { pettySpells: [...identite.sortsMineurs] } : {}),
+    ...(identite.sortsMineurs ? { sortsChoisis: [...identite.sortsMineurs] } : {}),
   };
 }
 

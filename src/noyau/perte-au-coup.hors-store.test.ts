@@ -18,6 +18,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { applyAttackResult, applyCast } from './combatFlow';
 import { emptyScene } from './monde/scene';
+import { PASSE } from './laissezPasser.testkit';
 
 const FAROUCHE = {
   id: 'farouche-de-test', type: 'traits', label: 'Farouche', source: sourceDuCoeur('4e'),
@@ -48,7 +49,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
 
   it.each([[3, 1], [0, 0]] as const)('un coup d’arme à %i Blessures le joue %i fois', (blessures, fois) => {
     const { banc, cible, attaquant, cat, lu } = duel();
-    applyAttackResult(banc.getState, banc.setState, attaquant, cible, LAME, coup(blessures));
+    applyAttackResult(banc.getState, banc.setState, attaquant, cible, LAME, coup(blessures), { suite: { passe: PASSE } });
     expect([12 - lu().wounds.current, stacks(lu(), 'brise', cat)]).toEqual([blessures, fois]);
   });
 
@@ -56,7 +57,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     const { banc, cible, attaquant, cat, lu } = duel();
     const sort = garanti(entreeDe('spells', 'carreau', cat), 'carreau', 'Sort');
     const incantation: CastResult = { cast: true, roll: 56, target: 90, sl: drFixe(4), isCritical: false, isFumble: false };
-    applyCast(banc.getState, banc.setState, attaquant, [cible], sort, evaluateMissile(attaquant, cible, sort, incantation, undefined, undefined, cat), true);
+    applyCast(banc.getState, banc.setState, PASSE, attaquant, [cible], sort, evaluateMissile(attaquant, cible, sort, incantation, undefined, undefined, cat), true);
     draineEtapes(banc.getState, 10, poseSurDeNonTombe(99));
     expect(lu().wounds.current).toBeLessThan(12);
     expect(stacks(lu(), 'brise', cat)).toBe(1);

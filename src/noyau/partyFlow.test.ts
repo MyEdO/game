@@ -40,7 +40,7 @@ const objetParId = (id: string) => entreeDe('trappings', id, CAT);
 function makeHarness(party: Combatant[], possessions: Possession[] = [], catalogue = CAT) {
   const entrees: EntreeDuJournal[] = [];
   const ecrireAuJournal: JeuDuNoyau['ecrireAuJournal'] = (entree) => { const rang = entrees.length; entrees.push(...[entree].flat()); return rang; };
-  let state = { party, compagnies, compagnieDuGroupe, detenus, possessions, catalogue, campaignNarratif: emptyNarratif(), ecrireAuJournal } as unknown as JeuDuNoyau;
+  let state = { party, compagnies, compagnieDuGroupe, detenus, pnjsHeberges: [], possessions, catalogue, campaignNarratif: emptyNarratif(), ecrireAuJournal } as unknown as JeuDuNoyau;
   const get: Get = () => state;
   const set: Set = (p) => { state = { ...state, ...(typeof p === 'function' ? p(state) : p) }; };
   const recomposer = (nouveau: Catalogue) => { state = { ...state, catalogue: nouveau }; };

@@ -13,7 +13,7 @@ import { contexteDeChangement } from './depenseDePx';
 import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { pettySpellQuotaFor } from '../engine/creation';
+import { choixDeSorts } from '../engine/sortsDuPnj';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { especesOffertes, newDraft } from './creation/brouillon';
 import type { Livre } from '../data/schemas/catalogue/composition';
@@ -111,6 +111,6 @@ describe('la carrière choisie hors table (voie A)', () => {
     const [mage] = engage(profil(recrue(CHOISIE, PLAN_DU_MAGE)));
     const sorts = mage.spells ?? [];
     expect(sorts.slice(0, SORTS_DU_PLAN.length)).toEqual(SORTS_DU_PLAN.map(({ id }) => id));
-    expect(sorts).toHaveLength(pettySpellQuotaFor(mage, CATALOGUE));
+    expect(sorts).toHaveLength(choixDeSorts(mage, sorts, CATALOGUE)[0].quota);
   });
 });

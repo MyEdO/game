@@ -33,7 +33,8 @@ func _make_custom_tooltip(texte: String) -> Object:
 	return bulle
 
 
-## La fenêtre de la bulle sans le fond du thème (sa pointe dépasse son corps), posée au-dessus du contrôle.
+## La fenêtre de la bulle sans le fond du thème (sa pointe dépasse son corps), posée au-dessus du contrôle ; centrée,
+## elle tient dans la largeur de l'écran et sa pointe reste au milieu du contrôle.
 func _poser(bulle: Control) -> void:
 	var fenetre := bulle.get_window()
 	fenetre.theme_type_variation = &"BulleAPointe"
@@ -46,4 +47,8 @@ func _poser(bulle: Control) -> void:
 		fenetre.position = Vector2i(MiseEnPage.bulle_au_dessus_a_droite(coin, fenetre.size.x, fenetre.size.y))
 	else:
 		var haut := Vector2(get_global_rect().get_center().x, get_global_rect().position.y)
-		fenetre.position = Vector2i(MiseEnPage.bulle_au_dessus(haut, fenetre.size.x, fenetre.size.y))
+		var coin := MiseEnPage.bulle_au_dessus(haut, fenetre.size.x, fenetre.size.y)
+		var x := MiseEnPage.bulle_dans_l_ecran(coin.x, fenetre.size.x, get_viewport_rect().size.x)
+		var pointe := bulle.get_node("Queue/Pointe") as Control
+		pointe.position.x = MiseEnPage.pointe_de_bulle(pointe.position.x, coin.x, x)
+		fenetre.position = Vector2i(Vector2(x, coin.y))

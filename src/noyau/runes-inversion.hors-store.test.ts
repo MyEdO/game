@@ -28,6 +28,7 @@ import { emptyScene } from './monde/scene';
 import { DEUX_JETS, monoStep, openSequence } from './rollSeam';
 import { FLOWS } from './rollFlowSpecs';
 import { soldeAttendu } from './soldeDuJet';
+import { PASSE } from './laissezPasser.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 
 const CATS = { '4e': catalogueAvec({}, { regles: {}, coeur: '4e' }), '5e': catalogueAvec({}, { regles: {}, coeur: '5e' }) } as const;
@@ -93,7 +94,7 @@ describe('le jet de l’arme', () => {
         const c = ennemi('e', 1, null, { groups: [groupe] });
         const res: AttackResult = { ...resolveMelee(a, c, a.weapons[0], desEnSuite([11], { ensuite: 50 }), { defense: 'aucune', location: 'corps' }, CATS[coeur]), critical: true, critLocation: 'corps' };
         const banc = auCombat(coeur, [a, c], 28);
-        applyAttackResult(banc.getState, banc.setState, a, c, a.weapons[0], res);
+        applyAttackResult(banc.getState, banc.setState, a, c, a.weapons[0], res, { suite: { passe: PASSE } });
         return banc.getState().pendingCascade?.participants.find((e) => e.kind === DEUX_JETS)?.deuxJets?.jets.map((j) => j.roll);
       };
       expect([critique(visee), critique(visee, rune), critique(autre, rune)]).toEqual([undefined, [28, 82], undefined]);
