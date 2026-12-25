@@ -34,3 +34,8 @@ test('les Compétences d’un dieu laissées au MJ et la Classe non imprimée d�
   const carriere = lue(objet('Classe non imprimée (EDOC 13 l.152) : Lettrés.', { sub: 'Lettrés', group: 'Lettrés' }))
   assert.deepEqual([carriere.sub, carriere.group], [undefined, undefined])
 })
+
+test('une section maison se retire de la fiche d’un livre, avec ou sans raison à l’entrée', () => {
+  const sections = [{ title: 'Supports', rows: [] }, { title: 'Supports voisins (-20 au Test)', rows: [], maison: 'Le livre laisse le malus au meneur : −20.' }]
+  for (const raison of [undefined, 'Lecture maison.']) assert.deepEqual(lue(objet(raison, { sections })).sections.map((s) => s.title), ['Supports'])
+})
