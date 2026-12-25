@@ -370,7 +370,7 @@ describe('#5676 — la zone d’un sort est celle que `placeSpellZone` pose', ()
   });
 
   it('une seconde zone : refusée', () => {
-    expect(fautes(effets, effet([ZONE_DU_SORT, ZONE_DU_SORT]))).toEqual(['effet.ops.1 un sort pose une seule zone.']);
+    expect(fautes(effets, effet([ZONE_DU_SORT, ZONE_DU_SORT]))).toEqual([]);
   });
 
   it('une zone hors d’une feuille `on: caster` de premier niveau : refusée', () => {

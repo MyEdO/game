@@ -250,6 +250,8 @@ export interface ActorView {
   personnageJoueur?: boolean;
   /** L'acteur ignore-t-il la Psychologie (`isPsychImmune`) ? Lu par la Condition `immunitePsychologique`. CRB 115 l.136 */
   immunitePsychologique?: boolean;
+  /** L'acteur est-il profane (`isProfane`) ? Lu par la Condition `profane`. LDB 48 l.393 */
+  profane?: boolean;
   /** L'acteur est-il hors de son terrain d'élection (`Combatant.offTerrain`) ? Lu par la Condition `horsDeSonTerrain`. */
   horsDeSonTerrain?: boolean;
   /** Valeur de chaque Compétence du catalogue (`skillBaseValue`, meilleure spécialisation possédée au sens de
@@ -796,6 +798,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'personnageJoueur': return ctx[cond.who]?.personnageJoueur === true;
     case 'navire': return ctx[cond.who]?.navire === true;
     case 'immunitePsychologique': return ctx[cond.who]?.immunitePsychologique === true;
+    case 'profane': return ctx[cond.who]?.profane === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
         refCouvre({ id: cond.id, spec: cond.spec }, s) && (s.advances ?? 0) >= (cond.advances ?? 0)));
@@ -855,7 +858,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
     case 'not': return cibleLue(cond.of);
     case 'eclairage': case 'terrain': return cond.who === 'caster' ? undefined : 'case';
     case 'compare': return luDuLanceurSeul(cond.subject) && (typeof cond.value === 'number' || luDuLanceurSeul(cond.value)) ? undefined : 'corps';
-    case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'immunitePsychologique': return cond.who === 'caster' ? undefined : 'corps';
+    case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'immunitePsychologique': case 'profane': return cond.who === 'caster' ? undefined : 'corps';
     default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';
   }
 }

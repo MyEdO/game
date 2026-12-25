@@ -45,13 +45,18 @@ export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEff
 /** Le Trait `traitId` de `c` est-il suspendu par un passif qu'un autre porteur lui projette (op `traitSuspendu`) ?
  *  TNP 23 l.25 */
 export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes'>, traitId: string): boolean {
-  return (c.passifsProjetes ?? []).some(({ op }) => op.op === 'traitSuspendu' && op.trait.id === traitId);
+  return passifsRecus(c).some(({ op }) => op.op === 'traitSuspendu' && op.trait.id === traitId);
 }
 
 /** Les passifs que `c` tient sous Condition : ceux de chaque `tantQue` que la projection lui dit tenu (`passifsProjetes`,
  *  `src/noyau/transitionDuJeu.ts`), chacun à la source du `tantQue`. */
 export const passifsSousCondition = (c: { readonly passifsProjetes?: readonly PassiveMod[] }): PassiveMod[] =>
   (c.passifsProjetes ?? []).flatMap((m) => (m.op.op === 'tantQue' ? m.op.passive.map((op) => ({ ...m, op })) : []));
+
+/** Tous les passifs que la projection sert à `c`, ceux d'un `tantQue` tenu compris : pour qui ne lit pas `passiveMods`, qui porte
+ *  déjà ces derniers. */
+export const passifsRecus = (c: { readonly passifsProjetes?: readonly PassiveMod[] }): PassiveMod[] =>
+  [...(c.passifsProjetes ?? []).filter((m) => m.op.op !== 'tantQue'), ...passifsSousCondition(c)];
 
 /** Ce qu'un effet actif dit de sa source et de celle qu'il suspend. */
 export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | 'suppressedCondition' | 'source' | 'spell' | 'sourceSpellId'>>;

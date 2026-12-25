@@ -10239,34 +10239,41 @@
                   },
                   "de": "option"
                 },
-                "onCross": [
-                  {
-                    "op": "wounds",
-                    "amount": {
-                      "sum": [
-                        {
-                          "bonusOf": "force-mentale"
+                "onCross": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "sum": [
+                            {
+                              "bonusOf": "force-mentale"
+                            },
+                            {
+                              "bonusOf": "force-mentale"
+                            }
+                          ]
                         },
-                        {
-                          "bonusOf": "force-mentale"
+                        "perSL": {
+                          "every": 1,
+                          "amount": 1,
+                          "de": "incantation"
+                        },
+                        "ignoreTB": false,
+                        "ignoreAP": false
+                      },
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "en-flammes"
                         }
-                      ]
-                    },
-                    "perSL": {
-                      "every": 1,
-                      "amount": 1,
-                      "de": "incantation"
-                    },
-                    "ignoreTB": false,
-                    "ignoreAP": false
-                  },
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "en-flammes"
-                    }
+                      }
+                    ]
                   }
-                ]
+                }
               }
             ]
           }
@@ -10326,29 +10333,36 @@
                       },
                       "de": "option"
                     },
-                    "onCross": [
-                      {
-                        "op": "wounds",
-                        "amount": {
-                          "sum": [
-                            {
-                              "bonusOf": "force-mentale"
+                    "onCross": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                {
+                                  "bonusOf": "force-mentale"
+                                },
+                                {
+                                  "bonusOf": "force-mentale"
+                                }
+                              ]
                             },
-                            {
-                              "bonusOf": "force-mentale"
+                            "ignoreTB": false,
+                            "ignoreAP": false
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
                             }
-                          ]
-                        },
-                        "ignoreTB": false,
-                        "ignoreAP": false
-                      },
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "en-flammes"
-                        }
+                          }
+                        ]
                       }
-                    ]
+                    }
                   }
                 ]
               }
@@ -10394,27 +10408,34 @@
                     "lengthMeters": {
                       "bonusOf": "force-mentale"
                     },
-                    "onCross": [
-                      {
-                        "op": "wounds",
-                        "amount": {
-                          "sum": [
-                            {
-                              "bonusOf": "force-mentale"
+                    "onCross": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                {
+                                  "bonusOf": "force-mentale"
+                                },
+                                4
+                              ]
                             },
-                            4
-                          ]
-                        },
-                        "ignoreTB": false,
-                        "ignoreAP": false
-                      },
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "en-flammes"
-                        }
+                            "ignoreTB": false,
+                            "ignoreAP": false
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            }
+                          }
+                        ]
                       }
-                    ]
+                    }
                   }
                 ]
               }
@@ -12208,8 +12229,11 @@
               {
                 "op": "zone",
                 "shape": "disc",
-                "barrier": true,
-                "gate": "profane",
+                "barriere": {},
+                "qui": {
+                  "kind": "profane",
+                  "who": "target"
+                },
                 "noCorruption": true,
                 "perRound": {
                   "kind": "effet",
@@ -15835,43 +15859,57 @@
               {
                 "op": "zone",
                 "shape": "disc",
-                "onCross": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "hemorragique"
-                    }
+                "onCross": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "agilite",
+                    "difficulty": "difficile",
+                    "label": "Forêt d'épines",
+                    "gate": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "talent",
+                        "ref": {
+                          "id": "magie-des-arcanes",
+                          "spec": "vie"
+                        }
+                      }
+                    },
+                    "menace": "magie"
                   },
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "empetre"
-                    },
-                    "escapeStrength": {
-                      "charOf": "force-mentale"
-                    },
-                    "durationRounds": {
-                      "bonusOf": "force-mentale"
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "hemorragique"
+                          }
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "empetre"
+                          },
+                          "escapeStrength": {
+                            "charOf": "force-mentale"
+                          },
+                          "durationRounds": {
+                            "bonusOf": "force-mentale"
+                          }
+                        }
+                      ]
                     }
                   }
-                ],
-                "crossTest": {
-                  "characteristic": "agilite",
-                  "difficulty": "difficile",
-                  "label": "Forêt d'épines",
-                  "gate": {
-                    "kind": "not",
-                    "of": {
-                      "kind": "has",
-                      "who": "target",
-                      "what": "talent",
-                      "ref": {
-                        "id": "magie-des-arcanes",
-                        "spec": "vie"
-                      }
-                    }
-                  },
-                  "menace": "magie"
                 }
               }
             ]
@@ -15926,45 +15964,59 @@
                   {
                     "op": "zone",
                     "shape": "disc",
-                    "onCross": [
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "hemorragique"
-                        }
+                    "onCross": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "athletisme"
+                        },
+                        "difficulty": "difficile",
+                        "label": "Forest of Thorns",
+                        "gate": {
+                          "kind": "not",
+                          "of": {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "talent",
+                            "ref": {
+                              "id": "magie-des-arcanes",
+                              "spec": "vie"
+                            }
+                          }
+                        },
+                        "menace": "magie"
                       },
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "empetre"
-                        },
-                        "escapeStrength": {
-                          "charOf": "force-mentale"
-                        },
-                        "durationRounds": {
-                          "bonusOf": "force-mentale"
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "hemorragique"
+                              }
+                            },
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "empetre"
+                              },
+                              "escapeStrength": {
+                                "charOf": "force-mentale"
+                              },
+                              "durationRounds": {
+                                "bonusOf": "force-mentale"
+                              }
+                            }
+                          ]
                         }
                       }
-                    ],
-                    "crossTest": {
-                      "skill": {
-                        "id": "athletisme"
-                      },
-                      "difficulty": "difficile",
-                      "label": "Forest of Thorns",
-                      "gate": {
-                        "kind": "not",
-                        "of": {
-                          "kind": "has",
-                          "who": "target",
-                          "what": "talent",
-                          "ref": {
-                            "id": "magie-des-arcanes",
-                            "spec": "vie"
-                          }
-                        }
-                      },
-                      "menace": "magie"
                     }
                   }
                 ]
@@ -19170,11 +19222,18 @@
             "op": "zone",
             "shape": "disc",
             "radiusMeters": 0.5,
-            "onCross": [
-              {
-                "op": "kill"
+            "onCross": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "kill"
+                  }
+                ]
               }
-            ],
+            },
             "duLanceur": {
               "kind": "si",
               "condition": {
@@ -19327,7 +19386,14 @@
                 }
               }
             },
-            "gate": "vivant"
+            "qui": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "vivant"
+              }
+            }
           }
         ]
       }
@@ -19347,11 +19413,18 @@
             "op": "zone",
             "shape": "disc",
             "radiusMeters": 0.5,
-            "onCross": [
-              {
-                "op": "kill"
+            "onCross": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "kill"
+                  }
+                ]
               }
-            ],
+            },
             "duLanceur": {
               "kind": "si",
               "condition": {
@@ -19488,7 +19561,14 @@
                 }
               }
             },
-            "gate": "vivant",
+            "qui": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "vivant"
+              }
+            },
             "durationRounds": {
               "bonusOf": "force-mentale"
             }
@@ -34330,19 +34410,33 @@
               {
                 "op": "zone",
                 "shape": "disc",
-                "onCross": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "hemorragique"
+                "onCross": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "agilite",
+                    "difficulty": "intermediaire",
+                    "label": "Cri de guerre du Druide",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "hemorragique"
+                          }
+                        }
+                      ]
                     }
                   }
-                ],
-                "crossTest": {
-                  "characteristic": "agilite",
-                  "difficulty": "intermediaire",
-                  "label": "Cri de guerre du Druide",
-                  "menace": "magie"
                 }
               }
             ]
@@ -42206,7 +42300,7 @@
               {
                 "op": "zone",
                 "shape": "disc",
-                "barrier": true,
+                "barriere": {},
                 "expulse": true
               }
             ]
@@ -52739,39 +52833,53 @@
               {
                 "op": "zone",
                 "shape": "disc",
-                "onCross": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "a-terre"
-                    }
-                  }
-                ],
-                "crossTest": {
-                  "skill": {
-                    "id": "perception"
-                  },
-                  "difficulty": "intermediaire",
-                  "label": "Linceul de nuit",
-                  "gate": {
-                    "kind": "not",
-                    "of": {
-                      "kind": "any",
-                      "of": [
-                        {
-                          "kind": "has",
-                          "who": "target",
-                          "what": "talent",
-                          "ref": {
-                            "id": "vision-nocturne"
+                "onCross": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "perception"
+                    },
+                    "difficulty": "intermediaire",
+                    "label": "Linceul de nuit",
+                    "gate": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "talent",
+                            "ref": {
+                              "id": "vision-nocturne"
+                            }
+                          },
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "trait",
+                            "ref": {
+                              "id": "vision-nocturne"
+                            }
                           }
-                        },
+                        ]
+                      }
+                    }
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
                         {
-                          "kind": "has",
-                          "who": "target",
-                          "what": "trait",
-                          "ref": {
-                            "id": "vision-nocturne"
+                          "op": "condition",
+                          "id": {
+                            "id": "a-terre"
                           }
                         }
                       ]

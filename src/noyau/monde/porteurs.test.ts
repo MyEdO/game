@@ -33,7 +33,7 @@ describe('sourcesEnVue — les combattants en Ligne de Vue du porteur', () => {
     const { w, h, tiles, walls } = parseWalledAscii(OUVERT, 'plancher', {});
     const plaine = { ...emptyScene('scene-test', w, h), layers: [{ z: 0, tiles }], walls } as unknown as Scene;
     const loin = combattantDeTest({ id: 'l', pos: { x: 3, y: 0 } });
-    const sous = (zone: object) => ({ combatants: [porteur, loin], zones: [{ label: 'Z', tiles: [{ x: 1, y: 0 }, { x: 2, y: 0 }], rounds: 2, ...zone }] }) as unknown as BattleState;
+    const sous = (zone: object) => ({ combatants: [porteur, loin], zones: [{ label: 'Z', tiles: [{ x: 1, y: 0 }, { x: 2, y: 0 }], duration: { scale: 'rounds', left: 2 }, ...zone }] }) as unknown as BattleState;
     expect([...sourcesEnVue(sous({ blocksLoS: true }), plaine, porteur)]).toEqual([]);
     expect([...sourcesEnVue(sous({}), plaine, porteur)].map((c) => c.id)).toEqual(['l']);
   });

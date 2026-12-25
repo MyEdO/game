@@ -281,7 +281,7 @@ export type ZoneArea = z.infer<typeof zoneAreaSchema>;
 /** ZONE D'EFFET authorée (piège/hasard/aura environnementale). Payload = `GameOp[]` partagé avec les
  *  zones de Sort (vocabulaire unique, appliqué par `applyOps`). `onCross` se déclenche à la TRAVERSÉE
  *  (une case du chemin est dans l'aire), `perRound` au franchissement de Round pour qui STATIONNE dedans.
- *  Tous les champs mécaniques (`onCross`/`perRound`/`crossTest`/`barrier`/`blocksLoS`) sont OPTIONNELS —
+ *  Tous les champs mécaniques (`onCross`/`perRound`/`crossTest`/`barriere`/`blocksLoS`) sont OPTIONNELS —
  *  une zone `{id,label,area}` sans aucun d'eux est DESCRIPTIVE (nom de pièce, #782) : inerte au combat,
  *  affichée seulement (`isDescriptiveZone`).
  *  RESTE MANUSCRIT : `tiles` NOMME `Pt` (`noyau/monde/path`), là où le schéma compose `ptSchema` — divergence NOMINALE seule,
@@ -300,14 +300,12 @@ export interface SceneEffectZone {
   blocksLoS?: boolean;
   onCross?: z.output<typeof sceneEffectZoneSchema.shape.onCross>;
   perRound?: z.output<typeof sceneEffectZoneSchema.shape.perRound>;
-  /** GATE de Test à la traversée (cf. `BattleZone.crossTest`, zones.ts) — même sémantique pour une
-   *  zone authorée (piège/hasard de scène). */
+  /** Le Test de traversée, dont l'échec joue `onCross` (`sceneZonesToBattle`). */
   crossTest?: z.output<typeof sceneEffectZoneSchema.shape.crossTest>;
-  /** BARRIÈRE infranchissable : aucune créature ne peut PÉNÉTRER dans l'aire (mur magique, cercle de
-   *  ward). `blockGroups` vide/absent = bloque TOUT le monde ; sinon ne bloque que les créatures dont
-   *  un Groupe correspond (ids, ex. `['demon', 'mort-vivant']` = barrière sacrée, profanes tenus à l'écart —
-   *  Protection de Phâ / Octogramme). Une créature DÉJÀ à l'intérieur peut sortir, pas re-rentrer. */
-  barrier?: { blockGroups?: string[] };
+  /** Son bord arrête qui veut entrer, et sortir sous `deuxSens` (cf. `BattleZone.barriere`). */
+  barriere?: z.output<typeof sceneEffectZoneSchema.shape.barriere>;
+  /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
+  qui?: z.output<typeof sceneEffectZoneSchema.shape.qui>;
   /** Étage de la zone — défaut 0 (plan de combat). Les zones DESCRIPTIVES de pièce portent le z de leur
    *  étage pour l'affichage/atteignabilité par niveau ; le combat (2D) l'ignore. */
   z?: number;
@@ -321,7 +319,7 @@ export interface SceneEffectZone {
  *  UNIQUE (#782) partagé par `sceneZonesToBattle` (zones.ts) et le calque de zones de l'éditeur
  *  (`EditorCanvas`, le SEUL rendu qui affiche le nom d'une pièce). */
 export function isDescriptiveZone(ez: SceneEffectZone): boolean {
-  return !ez.onCross && !ez.perRound && !ez.crossTest && !ez.barrier && !ez.blocksLoS;
+  return !ez.onCross && !ez.perRound && !ez.crossTest && !ez.barriere && !ez.blocksLoS;
 }
 
 /** RESTE MANUSCRIT : le SEAM diverge en OPTIONALITÉ. `sceneSchema` voit le document AVANT

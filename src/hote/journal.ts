@@ -232,7 +232,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
       if (e.issue === 'deplacee') return e.deplacement
         ? t('journal.zone.deplacee', { zone: libelleDeLaSource(e.zone), cap: libelleDeValeur(dir8Schema, e.deplacement.cap), metres: e.deplacement.metres })
         : t('journal.zone.surPlace', { zone: libelleDeLaSource(e.zone) });
-      return t('journal.zone.posee', { zone: libelleDeLaSource(e.zone), rounds: e.rounds, vue: e.bloqueLaVue ? t('journal.zone.bloqueLaVue') : '' });
+      return t(e.duree ? 'journal.zone.posee' : 'journal.zone.posee.sansFin', { zone: libelleDeLaSource(e.zone), duree: e.duree ? texteDeDuree(e.duree) : '', vue: e.bloqueLaVue ? t('journal.zone.bloqueLaVue') : '' });
     case 'geste': return texteDuGeste(e.acteur, e.geste);
     case 'etapeDuSort': return texteDeLEtapeDuSort(e.etape);
     case 'jalon': return texteDuJalon(e.jalon);

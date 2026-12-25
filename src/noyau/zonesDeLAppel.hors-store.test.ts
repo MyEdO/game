@@ -144,7 +144,7 @@ describe('une fumée lancée en vue (#3950)', () => {
     resolveManeuver(get, set, atk, souffleDuType(findManeuverById('souffle')!, 'fumee'), 0, null, 0, cible);
     expect(zones[0].tiles, 'témoin : un souffle de 5 × 5 cases').toHaveLength(25);
     const [fumee] = get().battle!.zones!;
-    const cachee = { label: 'Fumée', tiles: [{ x: 12, y: 5 }, { x: 13, y: 5 }], rounds: 2, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } };
+    const cachee = { label: 'Fumée', tiles: [{ x: 12, y: 5 }, { x: 13, y: 5 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } };
     banc.setState({ battle: { ...get().battle!, zones: [fumee, cachee] } } as never);
     const etat = banc.getState() as unknown as Jeu;
     const vue = (c: { x: number; y: number }) => caseEnVue(etat, c);
@@ -162,23 +162,23 @@ describe('les zones qui durent telles que le groupe les voit (#3834, #3950)', ()
     const cases = [{ x: 4, y: 3 }, { x: 5, y: 3 }, { x: 6, y: 3 }];
     const sort = findSpellById('mur-de-feu')!;
     poser([
-      { label: 'Mur', tiles: cases, rounds: 3, source: { kind: 'sort', id: sort.id } },
-      { label: 'Fumée', tiles: cases, rounds: 2, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } },
-      { label: 'Piège', tiles: cases, rounds: 1, permanent: true },
-      { label: 'Fumée', tiles: cases, rounds: 2, rendu: { id: 'souffle-de-fumee' } },
+      { label: 'Mur', tiles: cases, duration: { scale: 'rounds', left: 3 }, source: { kind: 'sort', id: sort.id } },
+      { label: 'Fumée', tiles: cases, duration: { scale: 'rounds', left: 2 }, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } },
+      { label: 'Piège', tiles: cases, duration: { scale: 'permanent' } },
+      { label: 'Fumée', tiles: cases, duration: { scale: 'rounds', left: 2 }, rendu: { id: 'souffle-de-fumee' } },
     ]);
     const [feu, fumee, seconde] = vues();
     expect(feu).toMatchObject({ cases, centre: { x: 5, y: 3 }, couleur: findDomainById(sort.domainId!.id)!.couleur, visuel: 'nappe-de-flammes', boucle: { id: 'crepitement' } });
     expect(fumee).toMatchObject({ visuel: 'nuage', boucle: null });
     expect(seconde.cle, 'deux zones au même rendu et au même centre gardent chacune sa clé').not.toBe(fumee.cle);
-    poser([{ label: 'Piège', tiles: cases, rounds: 1 }]);
+    poser([{ label: 'Piège', tiles: cases, duration: { scale: 'rounds', left: 1 } }]);
     expect(vues()).toEqual([]);
   });
 
   it('réduite à ses cases vues : en partie derrière un mur, puis entière le mur ôté, sous la même clé ; hors de vue, absente', () => {
     monterLeCombat([mk('h', 'heros', 3, 5)], murEn(6));
     const cases = [4, 5, 6, 7, 8].map((x) => ({ x, y: 5 }));
-    const mur = { label: 'Mur', tiles: cases, rounds: 3, source: { kind: 'sort', id: 'mur-de-feu' } };
+    const mur = { label: 'Mur', tiles: cases, duration: { scale: 'rounds', left: 3 }, source: { kind: 'sort', id: 'mur-de-feu' } };
     poser([mur]);
     const [partielle] = vues();
     expect(partielle).toMatchObject({ cases: cases.slice(0, 3), centre: { x: 5, y: 5 } });
@@ -193,9 +193,9 @@ describe('les zones qui durent telles que le groupe les voit (#3834, #3950)', ()
 
   it('une fumée derrière un mur plein ne se montre pas, ni le feu dessous, ni la zone d’un appel lancé là ; devant le mur, entière', () => {
     monterLeCombat([mk('h', 'heros', 3, 5), mk('e', 'ennemi', 8, 12)], murEn(5));
-    const derriere = { label: 'Fumée', tiles: rect([6, 7, 8], [4, 5, 6]), rounds: 2, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } };
-    const feu = { label: 'Feu', tiles: [{ x: 7, y: 5 }], rounds: 2, rendu: { id: 'souffle-de-feu' } };
-    const devant = { label: 'Fumée', tiles: rect([4, 5], [7, 8, 9]), rounds: 2, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } };
+    const derriere = { label: 'Fumée', tiles: rect([6, 7, 8], [4, 5, 6]), duration: { scale: 'rounds', left: 2 }, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } };
+    const feu = { label: 'Feu', tiles: [{ x: 7, y: 5 }], duration: { scale: 'rounds', left: 2 }, rendu: { id: 'souffle-de-feu' } };
+    const devant = { label: 'Fumée', tiles: rect([4, 5], [7, 8, 9]), duration: { scale: 'rounds', left: 2 }, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } };
     poser([derriere, feu, devant]);
     const etat = banc.getState() as unknown as Jeu;
     expect(rect([5], [4, 5, 6]).every((c) => caseEnVue(etat, c)), 'témoin : le pied du mur, côté du groupe, est vu').toBe(true);

@@ -37,7 +37,7 @@ const EMPETRE = { kind: 'parCeSort', etat: { id: 'empetre' } };
 const palier = (dr) => ({ cond: { kind: 'slThreshold', op: '>=', value: dr, de: 'incantation' }, crans: -dr });
 const mur = (degatsDuMur) => suite(ops('caster', {
   op: 'zone', shape: 'wall', lengthMeters: BFM, lengthPerSL: { every: 2, formule: BFM, de: 'option' },
-  onCross: [degatsDuMur, etat('en-flammes')],
+  onCross: ops('target', degatsDuMur, etat('en-flammes')),
 }));
 
 /** La forme d'après de chaque Sort, lue de son entrée. */
@@ -102,7 +102,7 @@ const AVANT = {
   'blizzard-ardent-d-ygethmor': (s) => s.effects.etapes[1]?.kind === 'test',
   'sang-bouillant': (s) => /"op":"perRound"/.test(JSON.stringify(s.effects)),
   'bourbier-d-abattement': (s) => s.effects.etapes[1]?.kind === 'test',
-  'mur-de-feu': (s) => isDeepStrictEqual(s.effects.etapes[0].effet.ops[0].onCross[0].amount, BFM),
+  'mur-de-feu': (s) => isDeepStrictEqual(s.effects.etapes[0].effet.ops[0].onCross[0]?.amount, BFM),
   'fouet-de-slaanesh': (s) => s.effects.etapes[1]?.test.difficultyBy.length === 5,
   'bete-indomptee': (s) => !/"op":"effetsDeclenches"/.test(JSON.stringify(s.effects)),
 };

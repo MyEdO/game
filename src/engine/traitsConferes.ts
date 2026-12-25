@@ -11,7 +11,7 @@ import type { OpPassive } from './ops';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import type { CodexTarget } from './ruleRefs';
 import type { TraitInstance } from './statEntry';
-import { passifsSousCondition } from './suspension';
+import { passifsRecus } from './suspension';
 import { traitsConferes } from './traitOctroye';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type EffectSource, type EffectSourceKind } from './types';
 
@@ -29,7 +29,7 @@ function provenance(src: CodexTarget | undefined): EffectSource | undefined {
 /** Les passifs prêtés à `c`, chacun sous son donneur : ceux de ses objets, puis ceux qu'on lui projette. */
 const prets = (c: Combatant, cat: Catalogue): { donneur: string; src: EffectSource | undefined; op: OpPassive }[] => [
   ...passifsDesObjetsPortes(c, cat).flatMap(({ objet, src, ops }) => ops.map((op) => ({ donneur: objet.uid, src, op }))),
-  ...[...(c.passifsProjetes ?? []), ...passifsSousCondition(c)].map(({ op, src, de }) => ({ donneur: de ?? c.id, src: provenance(src), op })),
+  ...passifsRecus(c).map(({ op, src, de }) => ({ donneur: de ?? c.id, src: provenance(src), op })),
 ];
 
 /** Les Traits prêtés à `c`, sauf ceux qu'il a en propre à l'identique et ceux qu'un donneur précédent confère déjà. PUR. */

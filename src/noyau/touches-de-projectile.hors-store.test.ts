@@ -327,7 +327,7 @@ describe.each([['5e', COMETE_AUX_DES], ['4e', COMETE_FIXE]] as const)('`impactDi
   }
   /** Franchit une fin de Round, sa cascade jouée au dé `test` du lanceur et aux dés `des` de la dispersion. */
   function finDeRound(banc: Banc, poser: PoseDe = () => null): string[] {
-    banc.setState((s) => ({ battle: { ...s.battle!, zones: decayZones(s.battle!.zones ?? []).zones } }) as never);
+    banc.setState((s) => ({ battle: { ...s.battle!, zones: decayZones(s.battle!.zones, s.gameTime).zones } }) as never);
     openRoundEndCascade(banc.getState, banc.setState);
     return draineCascade(banc.getState, 60, poser);
   }

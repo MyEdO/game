@@ -92,7 +92,7 @@ export function invoquerLesVortex(get: Get, set: SetFn, lanceur: Combatant, zone
     battle.zones = [...(battle.zones ?? []), neuve];
     const { cap } = meilleurCap({ ...lanceur, pos: garanti(lanceur.pos, lanceur.id, 'case du lanceur') }, vortex.lancer.spell, vortex.mouvement, vortex.rayon,
       battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue)), get().scene, { landProb: 1, refEnemy: null, horizon: 1, catalogue: get().catalogue }, get().catalogue);
-    if (n === 0) lignes.push(entreeDeZone(neuve, 'posee'));
+    if (n === 0) lignes.push(entreeDeZone(neuve, 'posee', get().gameTime));
     if (!pilote) { lignes.push(...lancerVers(get, set, id, cap)); continue; }
     pushChoice(set, (i) => ({
       id: `vortexCap-${id}-${i}`, kind: 'vortexCap', actorId: lanceur.id, icon: 'navigation/des', label: t('step.vortex.cap', { sort: dataLabel(zone.label) }),

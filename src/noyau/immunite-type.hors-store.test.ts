@@ -27,7 +27,7 @@ import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalo
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { evaluateMissile, type CastResult } from '../engine/magic';
-import { spellOps } from '../engine/flowCore';
+import { EMPTY_FLOW, spellOps, type FlowTest } from '../engine/flowCore';
 import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -49,7 +49,7 @@ const SORT = { type: 'spells', ecole: 'Magie des Arcanes', subType: 'Feu', cn: 6
 /** Projectile magique du Domaine du Feu : Dégâts +4, En flammes. */
 const PROJECTILE_DU_FEU = { ...SORT, id: 'projectile-du-feu-de-test', label: 'Projectile du Feu de test', duration: { kind: 'instant' }, missile: true, damage: 4, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } }] } } as unknown as Sort;
 /** Mur du Domaine du Feu : sa traversée blesse et enflamme. */
-const MUR_DU_FEU = { ...SORT, id: 'mur-du-feu-de-test', label: 'Mur du Feu de test', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'wall', lengthMeters: 2, onCross: [{ op: 'wounds', amount: { bonusOf: 'force-mentale' }, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'en-flammes' } }] }] } }] } } as unknown as Sort;
+const MUR_DU_FEU = { ...SORT, id: 'mur-du-feu-de-test', label: 'Mur du Feu de test', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'wall', lengthMeters: 2, onCross: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: { bonusOf: 'force-mentale' }, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'en-flammes' } }] } } }] } }] } } as unknown as Sort;
 /** Brasier du Domaine du Feu : ses occupants brûlent au Round. */
 const BRASIER_DU_FEU = { ...SORT, id: 'brasier-du-feu-de-test', label: 'Brasier du Feu de test', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: surLOccupant({ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: false, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } }) }] } }] } } as unknown as Sort;
 const LIVRE = livreDe(catalogueDuBanc());
@@ -222,8 +222,11 @@ describe('Immunité (Magie flamboyante) — Domaine du Feu (ZI 08 l.28)', () => 
 function zoneDuSort(s: Sort, tiles: Pt[]): BattleZone {
   const op = structuredClone(spellOps(s.effects, 'caster').find((o) => o.op === 'zone')); // #2097
   if (op?.op !== 'zone') throw new Error(`${s.id} : pas d'op zone`);
-  return { label: s.label, tiles, rounds: 3, onCross: op.onCross, perRound: op.perRound, source: { kind: 'sort', id: s.id }, domainId: structuredClone(s.domainId), casterId: 'lanceur' };
+  return { label: s.label, tiles, duration: { scale: 'rounds', left: 3 }, onCross: op.onCross, perRound: op.perRound, source: { kind: 'sort', id: s.id }, domainId: structuredClone(s.domainId), casterId: 'lanceur' };
 }
+
+/** La zone `z` dont le Test `test` garde la traversée. */
+const gardee = (test: FlowTest, z: BattleZone): BattleZone => ({ ...z, onCross: { kind: 'test', test, reussite: EMPTY_FLOW, echec: z.onCross ?? EMPTY_FLOW } });
 
 /** Le combattant `id` sur `pos`, porteur de `traits`. */
 const creature = (id: string, pos: Pt, traits: Combatant['traits']): Combatant => combattantDeTest({ id, kind: 'ennemi', pos, traits, wounds: blessuresDeBase(20) });
@@ -266,7 +269,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const { E } = setup();
     E.traits = immunites('feu', FLAMBOYANCE.id);
     const case_ = { x: 12, y: 10 };
-    banc.getState().battle!.zones = [{ ...zoneDuSort(MUR_DU_FEU, [case_]), crossTest: { characteristic: 'agilite', difficulty: 'difficile', label: MUR_DU_FEU.label } }];
+    banc.getState().battle!.zones = [gardee({ characteristic: 'agilite', difficulty: 'difficile', label: MUR_DU_FEU.label }, zoneDuSort(MUR_DU_FEU, [case_]))];
     const avant = E.wounds.current;
     applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), [case_]);
     draineCascade(banc.getState);
@@ -279,7 +282,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const { E } = setup();
     E.traits = immunites('poison');
     const case_ = { x: 12, y: 10 };
-    banc.getState().battle!.zones = [{ ...zoneDuSort(MUR_DU_FEU, [case_]), crossTest: { characteristic: 'agilite', difficulty: 'difficile', label: MUR_DU_FEU.label } }];
+    banc.getState().battle!.zones = [gardee({ characteristic: 'agilite', difficulty: 'difficile', label: MUR_DU_FEU.label }, zoneDuSort(MUR_DU_FEU, [case_]))];
     applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), [case_]);
     draineCascade(banc.getState);
     expect(hasCondition(vivant(E.id), COND.enFlammes)).toBe(true);

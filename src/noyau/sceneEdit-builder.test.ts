@@ -111,7 +111,7 @@ describe('édition de scène — zone d’effet : presentation/id (#841 FU-B, le
     expect(zone.onCross).toBeUndefined();
     expect(zone.perRound).toBeUndefined();
     expect(zone.crossTest).toBeUndefined();
-    expect(zone.barrier).toBeUndefined();
+    expect(zone.barriere).toBeUndefined();
     expect(zone.blocksLoS).toBeUndefined();
     expect(isRoomZone(zone)).toBe(true);
     expect(JSON.parse(JSON.stringify(scene)).effectZones[0].presentation).toBe('interior'); // survit au JSON

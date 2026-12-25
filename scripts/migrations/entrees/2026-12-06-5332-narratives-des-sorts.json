@@ -3531,43 +3531,57 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "onCross": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "hemorragique"
-                      }
+                  "onCross": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "agilite",
+                      "difficulty": "difficile",
+                      "label": "Forêt d'épines",
+                      "gate": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "talent",
+                          "ref": {
+                            "id": "magie-des-arcanes",
+                            "spec": "vie"
+                          }
+                        }
+                      },
+                      "menace": "magie"
                     },
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "empetre"
-                      },
-                      "escapeStrength": {
-                        "charOf": "force-mentale"
-                      },
-                      "durationRounds": {
-                        "bonusOf": "force-mentale"
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "hemorragique"
+                            }
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "empetre"
+                            },
+                            "escapeStrength": {
+                              "charOf": "force-mentale"
+                            },
+                            "durationRounds": {
+                              "bonusOf": "force-mentale"
+                            }
+                          }
+                        ]
                       }
                     }
-                  ],
-                  "crossTest": {
-                    "characteristic": "agilite",
-                    "difficulty": "difficile",
-                    "label": "Forêt d'épines",
-                    "gate": {
-                      "kind": "not",
-                      "of": {
-                        "kind": "has",
-                        "who": "target",
-                        "what": "talent",
-                        "ref": {
-                          "id": "magie-des-arcanes",
-                          "spec": "vie"
-                        }
-                      }
-                    },
-                    "menace": "magie"
                   }
                 }
               ]
@@ -4956,11 +4970,18 @@
               "op": "zone",
               "shape": "disc",
               "radiusMeters": 0.5,
-              "onCross": [
-                {
-                  "op": "kill"
+              "onCross": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "kill"
+                    }
+                  ]
                 }
-              ],
+              },
               "duLanceur": {
                 "kind": "si",
                 "condition": {
@@ -5113,7 +5134,14 @@
                   }
                 }
               },
-              "gate": "vivant"
+              "qui": {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "vivant"
+                }
+              }
             }
           ]
         }
@@ -10387,19 +10415,33 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "onCross": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "hemorragique"
+                  "onCross": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "agilite",
+                      "difficulty": "intermediaire",
+                      "label": "Cri de guerre du Druide",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "hemorragique"
+                            }
+                          }
+                        ]
                       }
                     }
-                  ],
-                  "crossTest": {
-                    "characteristic": "agilite",
-                    "difficulty": "intermediaire",
-                    "label": "Cri de guerre du Druide",
-                    "menace": "magie"
                   }
                 }
               ]
@@ -14407,7 +14449,7 @@
                 {
                   "op": "zone",
                   "shape": "disc",
-                  "barrier": true,
+                  "barriere": {},
                   "expulse": true
                 }
               ]

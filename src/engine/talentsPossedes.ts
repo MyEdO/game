@@ -8,7 +8,7 @@ import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { passifsDesObjetsPortes, type PassifsDObjet } from './passifsDObjet';
-import { sourceSuspended, effetsAgissants, parLancement, passifsSousCondition } from './suspension';
+import { sourceSuspended, effetsAgissants, parLancement, passifsRecus } from './suspension';
 import type { SujetDuJet, TestVise } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
@@ -133,7 +133,7 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
   const own = effetsAgissants(c).some((e) => e.formeEntiere) ? [] : c.talents ?? []; // VDM 11 l.459
   const granted: Octroi[] = [];
   const desObjets = passifsDesObjetsPortes(c, cat);
-  const parLesAuras = [...(c.passifsProjetes ?? []), ...passifsSousCondition(c)].flatMap(({ op }): Octroi[] => (op.op === 'grantTalent' ? [{ ...op.talent, ...(typeof op.enPlus === 'number' ? { enPlus: op.enPlus } : {}) }] : []));
+  const parLesAuras = passifsRecus(c).flatMap(({ op }): Octroi[] => (op.op === 'grantTalent' ? [{ ...op.talent, ...(typeof op.enPlus === 'number' ? { enPlus: op.enPlus } : {}) }] : []));
   const parUnPassif = talentsSuspendusParUnPassif(c, desObjets, cat);
   const suspendu = (id: string): boolean => sourceSuspended(c, { category: 'talents', id }) || parUnPassif.has(id);
   const parLesTalents = talentGrantedTalents(own.filter((t) => !suspendu(t.talentId)), cat);
@@ -196,7 +196,7 @@ export function matchApplies(
 export function niveauxAuDR(c: Combatant, q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue): LigneDeDR[] {
   const acquis = (t: TalentInstance): boolean => (c.talents ?? []).some((a) => a.talentId === t.talentId && memeSpecialisation(a.spec, t.spec));
   const octroyeParUneAura = (t: TalentInstance): boolean =>
-    !!c.passifsProjetes?.some(({ op }) => op.op === 'grantTalent' && op.talent.id === t.talentId && memeSpecialisation(op.talent.spec, t.spec));
+    passifsRecus(c).some(({ op }) => op.op === 'grantTalent' && op.talent.id === t.talentId && memeSpecialisation(op.talent.spec, t.spec));
   return effectiveTalents(c, cat)
     .filter((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => !m.donne && matchApplies(m, c, t, q, whenHolds, cat)))
     .map((t) => ({ label: refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat), dr: t.times + (acquis(t) && octroyeParUneAura(t) ? 1 : 0), famille: 'jet', ref: { category: 'talents', id: t.talentId } }));

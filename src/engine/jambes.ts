@@ -3,6 +3,7 @@
 import type { Combatant, HitLocation, Trauma } from './types';
 import type { PassiveMod } from './ops';
 import { prosthesisCancels } from './bras';
+import { passifsRecus } from './suspension';
 
 function piedPerdu(t: Trauma): boolean {
   return t.atteinte === 'pied';
@@ -17,7 +18,7 @@ function membresInferieurs(c: Combatant, aspect: 'movement' | 'all'): Trauma[] {
 }
 
 /** Un passif projeté ferme-t-il l’Esquive de `c` (op `esquiveInterdite`) ? LSS 38 l.17 */
-export const esquiveInterdite = (c: Combatant): boolean => !!c.passifsProjetes?.some((m) => m.op.op === 'esquiveInterdite');
+export const esquiveInterdite = (c: Combatant): boolean => passifsRecus(c).some((m) => m.op.op === 'esquiveInterdite');
 
 /** L’Esquive de `c` échoue : une jambe inutilisable sans compensation, ou un passif projeté qui la ferme
  * (`esquiveInterdite`). */

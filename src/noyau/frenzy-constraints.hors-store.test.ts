@@ -47,7 +47,7 @@ describe('Frénésie héros — cible imposée et déplacement contraint', () =>
     const { H, E2 } = setup();
     const b = banc.getState().battle!;
     b.combatants.find((c) => c.id === E2.id)!.pos = { x: 6, y: 13 };
-    banc.setState({ battle: { ...b, zones: [{ label: 'Fumée', tiles: [{ x: 7, y: 10 }], rounds: 2, blocksLoS: true } as never] } });
+    banc.setState({ battle: { ...b, zones: [{ label: 'Fumée', tiles: [{ x: 7, y: 10 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true } as never] } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(cibleImposee(banc.getState(), h, banc.getState().catalogue)?.id).toBe(E2.id);
   });

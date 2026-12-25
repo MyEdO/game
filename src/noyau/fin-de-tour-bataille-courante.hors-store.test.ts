@@ -5,6 +5,7 @@ import { FIN } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
 import { ouvrirLeBanc } from './banc.testkit';
 import { advanceTurn, etatDeTourNeuf } from './combatFlow';
+import { traverseeGardee } from './monde/zones.testkit';
 import { emptyScene } from './monde/scene';
 
 const ARRIVEE = { x: 7, y: 5 };
@@ -35,8 +36,8 @@ function franchir(fin: 'round' | 'tour sauté') {
       ...etatDeTourNeuf(), combatants: [h, suivant, e, absent], order, baseOrder: [...order], turn: order.indexOf(h.id),
       round: 1, log: [], over: null,
       zones: [
-        { label: 'Seuil', tiles: [{ x: 6, y: 5 }], rounds: 3, casterId: h.id, crossTest: { characteristic: 'agilite', difficulty: 'intermediaire' } },
-        { label: 'Fossé', tiles: [ARRIVEE], rounds: 3, casterId: h.id, crossTest: { characteristic: 'force', difficulty: 'intermediaire' } },
+        { label: 'Seuil', tiles: [{ x: 6, y: 5 }], duration: { scale: 'rounds', left: 3 }, casterId: h.id, onCross: traverseeGardee({ characteristic: 'agilite', difficulty: 'intermediaire' }) },
+        { label: 'Fossé', tiles: [ARRIVEE], duration: { scale: 'rounds', left: 3 }, casterId: h.id, onCross: traverseeGardee({ characteristic: 'force', difficulty: 'intermediaire' }) },
       ],
     },
   });

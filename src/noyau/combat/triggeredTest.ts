@@ -148,7 +148,7 @@ import {
   groupeDe,
 } from '../combatEffects';
 import { ev, journaliser, type CombatEvent } from '../combatLog';
-import { reposerLeSuspendu } from '../combatPlacement';
+import { poursuivreLeFranchissement, reposerLeSuspendu } from '../combatPlacement';
 import type { PriseDeZone } from '../monde/zones';
 import { refuserGeste } from '../refusVisible';
 import {
@@ -332,6 +332,12 @@ export function applyTriggeredTestBranch(
   c: Combatant, issue: IssueDeTest, branches: { onSuccess: Flow; onFail: Flow },
   exec: { get: Get; set: SetFn; opsCtx?: ExecCtx['opsCtx']; freeAttack?: ExecCtx['freeAttack']; piegeALame?: ExecCtx['piegeALame'] },
 ): EntreeDuJournal[] {
+  const franchissement = exec.opsCtx?.franchissement;
+  if (franchissement) {
+    const lignes = applyTriggeredTestBranch(c, issue, branches, { ...exec, opsCtx: { ...exec.opsCtx, franchissement: undefined } });
+    poursuivreLeFranchissement(exec.get, exec.set, franchissement, issue.reussi);
+    return lignes;
+  }
   const branch = issue.reussi ? branches.onSuccess : branches.onFail;
   // Référent des Formules (« votre Force Mentale » — Forêt d'épines LDB 48 l.749) : le LANCEUR d'origine
   // (`exec.opsCtx.caster`) quand il est connu (zone de Sort posée par un tiers), sinon `c` lui-même
@@ -998,7 +1004,11 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const surface = surfaceOf(ctx.get, c.id);
   const ft = surface ? declare : surLaVoieRetenue(c, declare, cc, whenHolds, cat);
   const decision = resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat });
-  if (!decision.joue) { playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack); return; }
+  if (!decision.joue) {
+    if (oc.franchissement) poursuivreLeFranchissement(ctx.get, ctx.set, oc.franchissement, true);
+    playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack);
+    return;
+  }
   const opp = ft.opposed;
   // Valeur TESTÉE du jet INLINE (le squelette d'étape, lui, vient du monteur canonique) — pénalité d'État
   // comptée UNE seule fois (RAW : −10 d'Empoisonné/Sonné/… au Test, LDB 16, pas deux) :

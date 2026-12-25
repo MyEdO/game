@@ -581,7 +581,7 @@
     "label": "INSTANCIABLE_PAR_ID/DECLARABLE_PAR_UN_PORTEUR/CIBLE_D_APPARTENANCE",
     "fichier": "src/data/schemas/grammaire/sousListes.ts",
     "concept": "sous-listes marquées déclarées UNE fois (module feuille sans import) : les trappings que le moteur instancie par leur seul id ; les Groupes qu'un porteur déclare, jokers `matchesAll`, relatifs `relatif` et composites `inclut` exclus ; les Groupes qu'une Cible d'appartenance lit sans porteur de Trait psy, relatifs exclus",
-    "perimetre": "feuilles `idDe`/`refs` des trappings instanciés (op et Effet `giveTrapping`, `grantWeapon.form`, `merchants.curated`), `itemFromTrappingById`, `trappingsInstanciables` ; champs de Groupe d'un porteur (`grantGroups`, `CustomStatblock.groups`, `FlowTest.vsGroups`) ; Cibles d'appartenance (`onlyGroups`, `exceptGroups`, `blockGroups`, `inclut`, Condition `has`)",
+    "perimetre": "feuilles `idDe`/`refs` des trappings instanciés (op et Effet `giveTrapping`, `grantWeapon.form`, `merchants.curated`), `itemFromTrappingById`, `trappingsInstanciables` ; champs de Groupe d'un porteur (`grantGroups`, `CustomStatblock.groups`, `FlowTest.vsGroups`) ; Cibles d'appartenance (`onlyGroups`, `exceptGroups`, `inclut`, Condition `has`)",
     "verrou": "src/data/trappings-instanciables.test.ts, src/data/schemas/grammaire/refs-groupe.test.ts"
   },
   {

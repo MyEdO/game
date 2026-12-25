@@ -37,7 +37,7 @@ import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { auteurDeLEffet, cleDeDe, type DemandeDe, type OpsCtx } from '../engine/ops';
+import { auteurDeLEffet, cleDeDe, ctxDeLaDuree, type DemandeDe, type OpsCtx } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { libelleDeLEntite } from './codex/humanize';
@@ -340,7 +340,7 @@ function effectsOf(actor: Combatant, resolveTrapping: TrappingResolver, weapon: 
 /** Ce que l'effet actif `e` transmet à ce que ses effets déclenchés posent : sa durée restante et le Sort qui l'a posé.
  *  LDB 46 l.119, l.160 */
 export const sortDeLEffet = ({ duration, spell, sourceSpellId }: ActiveEffect): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpell' | 'sourceSpellId'> => ({
-  ...(duration.scale === 'rounds' ? { defaultDurationRounds: duration.left } : duration.scale === 'clock' ? { defaultUntilTime: duration.until } : duration.scale === 'permanent' ? {} : { defaultDuree: { ...duration } }),
+  ...ctxDeLaDuree(duration),
   ...(spell ? { sourceSpell: spell } : {}), ...(sourceSpellId ? { sourceSpellId } : {}),
 });
 
