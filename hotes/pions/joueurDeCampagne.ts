@@ -15,7 +15,9 @@ import {
   enScene,
   groupeEnScene,
   jourDeRoute,
+  joursDeVivres,
   marcheEnScene,
+  precisionsDuDepart,
   sansChemin,
   type SujetDeConversation,
 } from '../../src/hote/enScene';
@@ -45,8 +47,6 @@ import { monterLeVoile } from './voile';
 
 /** La partie n'a pas pu s'écrire au stockage de la page. */
 const EN_MEMOIRE = 'Sauvegarde en mémoire uniquement, jusqu’au rechargement.';
-
-const joursDeRoute = (n: number): string => (n > 1 ? `${n} jours de route` : 'Un jour de route');
 
 /** Ce que dure au moins (ms) un à-coup d'un calcul long du tour : entre deux images de la page à l'écran, ou d'une page
  *  cachée, que le navigateur ne réveille qu'une fois par seconde. */
@@ -121,6 +121,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     let aborde: string | null = null;
     // Le sujet qu'il aborde avec qui traite ; tout geste joué en revient.
     let sujet: SujetDeConversation | null = null;
+    // Le chapitre clos que le joueur a lu : `undefined` tant que la page n'a montré aucune scène, qui tient pour lu celui qu'elle trouve.
+    let chapitreLu: string | null | undefined;
     /** Le groupe est-il arrivé à la case `pos`, sans que rien ne l'ait retenu en chemin ? */
     const arrive = (pos: { x: number; y: number }): boolean => {
       const s = etat();
@@ -333,7 +335,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           partir: (lieu) => {
             const d = departEnScene(s, lieu);
             return d ? plaque(esc(d.geste), `data-partir="${esc(lieu)}"`, { armee: true, fermee: d.refus !== null, titre: esc(d.refus ?? '') })
-              + glose({ texte: esc(d.refus ?? [d.surLeChamp ? 'Dans la ville' : joursDeRoute(d.jours), ...(d.prix ? [d.prix] : [])].join(' · ')) }) : '';
+              + glose({ texte: esc(d.refus ?? [...(d.surLeChamp ? ['Dans la ville'] : []), ...precisionsDuDepart({ ...d, vivres: null })].join(' · ')) }) : '';
           },
         };
         montrerLaCarte(compagnie, true);
@@ -353,7 +355,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           posee({ type: 'repos', refus: null });
           grandeScene.enFond({ compagnie: {
             membres, choisi: choisi.id, refus, outils: [fermer],
-            bagages: [bourse, ...(vivres === null ? [] : [t('ecran.enScene.vivres', { jours: vivres })])],
+            bagages: [bourse, ...(vivres === null ? [] : [joursDeVivres(vivres)])],
             gestes: [
               { ...COMMANDES.fiche, nom: 'Sa fiche', attrs: joue({ fiche: { porteur: choisi.id } }) },
               ...(Object.keys(PLAQUES_DU_LIEU) as PageDuLieu[]).flatMap((p, i) => (pagesDuLieu[p]({}) ? [{ touche: 'TGV'[i], nom: t(PLAQUES_DU_LIEU[p]), attrs: `data-page-du-lieu="${p}"` }] : [])),
@@ -371,7 +373,10 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       if (dialogue || !disposition) posee({ type: 'repos', refus: null, menu: menuDeLaPage(stockage, projet, s, (jeu) => 'quitter' in jeu) });
       else posee({ type: 'panneau', refus, disposition, duJet, monde: null, zones: { ...vue, 'journal.lignes': [] }, surLaCarte: true });
       const { depart, aborder } = v.but ?? {};
+      const clos = v.chapitre?.id ?? null;
+      if (chapitreLu === undefined || clos === null) chapitreLu = clos;
       grandeScene.montrer(s, {
+        chapitre: clos !== chapitreLu && !dialogue && !disposition ? { titre: t('ecran.enScene.chapitre'), faites: v.chapitre!.faites, suite: { ...COMMANDES.agir, nom: t('ecran.enScene.poursuivre'), attrs: `data-chapitre-lu="${esc(clos!)}"` } } : null,
         scene: { ...v, conversation: v.conversation && conversationParSujet(v.conversation, sujet) },
         outils: [
           ...(v.captif ? [] : [{ ...COMMANDES.carte, attrs: 'data-ouvrir="carte"' }]),
@@ -384,7 +389,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         pied: v.captif ? [] : [
           { ...COMMANDES.nuit, attrs: 'data-geste="nuit"' },
         ],
-        mener: depart ? { ...COMMANDES.agir, nom: depart.geste, attrs: `data-partir="${esc(depart.lieu)}"`, fermee: depart.refus, precisions: [depart.surLeChamp ? null : joursDeRoute(depart.jours), depart.surLeChamp || depart.vivres === null ? null : t('ecran.enScene.vivres', { jours: depart.vivres }), depart.prix].filter((x) => x !== null) }
+        mener: depart ? { ...COMMANDES.agir, nom: depart.geste, attrs: `data-partir="${esc(depart.lieu)}"`, fermee: depart.refus, precisions: precisionsDuDepart(depart) }
           : aborder ? { ...COMMANDES.agir, nom: aborder.geste, attrs: joue(aborder.jeu), precisions: [] }
             : v.captif ? { ...COMMANDES.agir, nom: t('ecran.enScene.captivite'), attrs: 'data-interlude', precisions: [] } : null,
         nouvelles: sansRepetition(journal.slice(depuis).filter(deScene)).map((l) => l.texte).filter((texte) => !v.but || !texte.endsWith(v.but.titre)).slice(-3),
@@ -661,6 +666,11 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       const dit = cible.closest<HTMLElement>('[data-sujet]');
       if (dit) {
         sujet = (dit.dataset.sujet || null) as SujetDeConversation | null;
+        return rendre();
+      }
+      const lu = cible.closest<HTMLElement>('[data-chapitre-lu]')?.dataset.chapitreLu;
+      if (lu !== undefined) {
+        chapitreLu = lu;
         return rendre();
       }
       const aOuvrir = cible.closest<HTMLElement>('[data-ouvrir]')?.dataset.ouvrir;

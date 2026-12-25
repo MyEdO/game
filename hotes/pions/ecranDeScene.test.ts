@@ -57,7 +57,7 @@ function aLEcran() {
     const de = banc.getState().partyPos.x;
     banc.setState({ partyPos: { x, y: 5 } });
     const chemin = Array.from({ length: Math.abs(x - de) + 1 }, (_, i) => ({ x: de + i * Math.sign(x - de), y: 5, z: 0 }));
-    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, outils: [], equipe: [], pied: [], mener: null, fenetre, nouvelles: [], refus: null }, chemin);
+    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, outils: [], equipe: [], pied: [], mener: null, fenetre, nouvelles: [], refus: null, chapitre: null }, chemin);
   };
   montrer(2);
   const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-heros')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };

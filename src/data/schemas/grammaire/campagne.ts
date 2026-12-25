@@ -175,6 +175,14 @@ export const exempleDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamp
   raison: 'l’Ambition toute faite d’une sorte, que seul leur catalogue compose', ticket: 7492,
 });
 
+/** Le récit que la campagne donne à une rangée de table tirée, par l'id stable de la rangée (`rangeesNommees`), unique dans la
+ *  liste : l'hôte le dit quand le dé y tombe. MyEdO/game#7827 */
+export const recitDeRangeeSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
+  rangee: z.string().min(1, 'rangée vide.'),
+}), { rangee: { label: 'rangée', texte: { regime: 'technique' } } }), 'narratif.recits[].prose'), {
+  raison: 'le récit d’une rangée tirée, que seul le narratif du paquet compose', ticket: 7827,
+});
+
 /** Métacaractères Markdown refusés dans un texte d'identité : il est substitué dans une prose AVANT son parse. */
 const METACARACTERES_MARKDOWN = /[\\`*_[\]<>#|~]/;
 const sansMarkdown = (sujet: string) => z.string().regex(/\S/, `${sujet} vide.`).refine((t) => !METACARACTERES_MARKDOWN.test(t), `${sujet} : métacaractère Markdown refusé (\\ \` * _ [ ] < > # | ~).`);

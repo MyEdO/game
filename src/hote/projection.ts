@@ -762,9 +762,9 @@ export function piecesDessineesPortees(portee: PorteeDeComposition | null | unde
   return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle));
 }
 
-/** Les données d’apparence d’un combattant pour les hôtes, sous le catalogue `cat`. */
-export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Pick<CombattantProjete, 'portee' | 'forme'> {
-  return { portee: porteeDuCombattant(c, cat), forme: formeDuCombattant(c, cat) };
+/** Les données d’apparence d’un combattant pour les hôtes, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
+export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): Pick<CombattantProjete, 'portee' | 'forme'> {
+  return { portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
 }
 
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
@@ -788,7 +788,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     horsCombat: horsCombat(c) || horsCombat(corps),
     horsDAction: isOutOfAction(c, cat) || isOutOfAction(corps, cat),
     sorti: !!c.outOfRencontre && !corps.dead,
-    ...apparenceDuCombattant(corps, cat),
+    ...apparenceDuCombattant(corps, cat, !!etat.battle),
     vehicule,
     vue: vehicule && vueDuVehicule(vehicule, cat),
     empreinte: footprintN(c, cat),

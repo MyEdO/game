@@ -96,6 +96,8 @@ export interface EnScene {
   bourse: string;
   /** L'Ambition en cours du meneur, puis de la partie ; `null` sans elle. */
   ambition: string | null;
+  /** L'Ambition dont tout ce que la campagne raconte est joué (`chapitreClos`) ; `null` sans elle. */
+  chapitre: { id: string; faites: string[] } | null;
   /** L'objectif en tête de la pile, son récit, et ce qui y mène : le départ vers son lieu, ou, sur place, qui aborder ; `null` : nulle part. */
   but: { titre: string; texte: string; ou: string | null; depart: DepartEnScene | null; aborder: { geste: string; jeu: JeuDeLHote } | null } | null;
   /** Les membres du groupe, leurs Blessures restantes sur leur total, leurs États. */
@@ -115,6 +117,19 @@ export interface SortieEnScene { pos: { x: number; y: number; z: number }; nom: 
 
 /** Ce que coûte de gagner un lieu : le mot de son `geste`, sa première marche (`jeu`), qui passe par le lieu voisin `par`, les jours que tiennent les `vivres` du groupe (`null` : nul n'y a faim), et si tout le chemin tient dans la ville (`surLeChamp`). */
 export interface DepartEnScene { lieu: string; par: string; geste: string; jours: number; vivres: number | null; prix: string | null; surLeChamp: boolean; refus: string | null; jeu: JeuDeLHote }
+
+/** Les vivres du groupe, en jours. */
+export const joursDeVivres = (jours: number): string => (jours > 1 ? t('ecran.enScene.vivres', { jours }) : t(jours === 1 ? 'ecran.enScene.vivresPourUn' : 'ecran.enScene.sansVivres'));
+
+/** Ce que demande un départ : les jours de route, le prix du passage, et les vivres que porte le groupe. */
+export function precisionsDuDepart(d: Pick<DepartEnScene, 'jours' | 'prix' | 'surLeChamp' | 'vivres'>): string[] {
+  const route = d.jours > 1 ? t('ecran.enScene.route', { jours: d.jours }) : t('ecran.enScene.routePourUn');
+  return [
+    ...(d.surLeChamp ? [] : [route]),
+    ...(d.prix ? [t('ecran.enScene.prixDuPassage', { prix: d.prix })] : []),
+    ...(d.surLeChamp || d.vivres === null ? [] : [joursDeVivres(d.vivres)]),
+  ];
+}
 
 /** Les chances du plus apte des héros debout au Test `test`, en pour cent ; `null` quand nul Test ne s'annonce, que
  *  l'interlocuteur le jette ou que nul héros ne peut le tenter. */
@@ -324,6 +339,11 @@ export function groupeEnScene(s: Partie): { membres: MarcheurEnScene[]; bourse: 
   };
 }
 
+/** L'Ambition tenue, sans lieu où aller pour elle, dont il ne reste que la dernière étape, que rien en jeu ne franchit (sans `quand`), et ses étapes faites. */
+function chapitreClos({ ambition, enPile, soldees }: ReturnType<typeof ambitionsDuPorteur>[number]): EnScene['chapitre'] {
+  return soldees.length && enPile.length === 1 && !enPile[0].quand ? { id: ambition.id, faites: soldees.flatMap((e) => e.desc ?? []) } : null;
+}
+
 /** Le groupe dans sa scène, face à `aborde` quand il a abordé une compagnie de passage ou un établissement ; `null` hors de
  *  toute scène ou en combat. */
 export function enScene(s: Partie, aborde: string | null = null): EnScene | null {
@@ -358,6 +378,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     moment: dayPhase(s.gameTime, cat).id,
     bourse: formatMoney(bourseDeLaCompagnie(s, s.compagnieDuGroupe)),
     ambition: tenues[0]?.ambition.titre ?? null,
+    chapitre: tenues[0] && !but?.vers ? chapitreClos(tenues[0]) : null,
     but: geole ? { titre: t('ecran.enScene.captif'), texte: texteDeLaGeole(s, geole), ou: null, depart: null, aborder: null } : but ? {
       titre: but.titre, texte: but.text,
       ou: s.worldMap?.places.find((p) => p.id === but.vers?.lieu.id)?.label ?? null,
@@ -368,7 +389,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     equipe: (geole ? detenusDuGroupe(s).map((d) => d.heros) : libres).map(membreEnScene),
     porteurs: [...porteurs, ...passage],
     sorties: geole || s.site ? [] : sortiesEnScene(s),
-    conversation: suspendue ? abordeEnScene(s, aborde, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur, replique: conversation.replique ?? '', reponses: conversation.reponses.map((r) => reponseEnScene(s, r, cat)) },
+    conversation: suspendue ? abordeEnScene(s, aborde, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur, replique: conversation.replique ?? '', reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
     captif: geole !== undefined,
   };
 }

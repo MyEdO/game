@@ -22,6 +22,8 @@ export interface VueDeLaGrandeScene {
   pied: readonly OutilDeScene[];
   /** Ce qui mène au but : le départ vers son lieu, ce qu'il coûte, ou, sur place, qui aborder. */
   mener: (OutilDeScene & { precisions: readonly string[] }) | null;
+  /** La fin d'un chapitre, le temps qu'on la lise : son titre, ce que le groupe a fait, le geste qui la ferme. */
+  chapitre: { titre: string; faites: readonly string[]; suite: OutilDeScene } | null;
   /** Une fenêtre tient le pied de l'écran : le groupe, le lieu et les outils s'effacent. */
   fenetre: boolean;
   /** Ce qui vient d'arriver, la plus neuve en dernier. */
@@ -72,9 +74,18 @@ const conversation = ({ orateur, replique: dit, reponses }: NonNullable<EnScene[
   <div class="gs-reponses">${reponses.map(reponse).join('')}</div>
 </section>`;
 
+/** La page qui clôt un chapitre : l'Ambition, ce qui la suit, et ses étapes faites. */
+const finDeChapitre = ({ ambition, but }: EnScene, { titre, faites, suite }: NonNullable<VueDeLaGrandeScene['chapitre']>): string => `<section class="gs-chapitre" aria-label="${esc(titre)}">
+  <div class="gs-page"><i class="gs-rayure"></i>${ambition ? `<div class="gs-ambition">${esc(ambition)}</div>` : ''}<h1>${esc(titre)}</h1>
+  ${but ? `<div class="gs-replique">${replique(but.texte)}</div>` : ''}
+  <ul>${faites.map((f) => `<li>${enLigne(f)}</li>`).join('')}</ul>
+  <button type="button" class="gs-aller" ${suite.attrs} data-touche="${esc(suite.touche)}">${touche(suite.touche)}<span>${esc(suite.nom)}</span></button></div>
+</section>`;
+
 export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
   const { scene, outils, equipe, pied, nouvelles, refus } = v;
   const parle = scene.conversation;
+  if (v.chapitre) return `<div class="gs-chrome parle">${finDeChapitre(scene, v.chapitre)}</div>`;
   const libre = !parle && !v.fenetre;
   return `<div class="gs-chrome${parle ? ' parle' : ''}">
     ${v.fenetre ? '' : filDeLHistoire(scene, libre ? v.mener : null)}

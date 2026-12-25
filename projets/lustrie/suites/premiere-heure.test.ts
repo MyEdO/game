@@ -326,6 +326,7 @@ describe('la première heure à Skeggi', () => {
     ['cast-away-salle', 'deserteur', 'r-reve', 'd2'],
   ];
   const ESCALIER: Pas = ['skeggi-pahuax', 'gisella', 'r-escalier'];
+  const LE_RACONTER: Pas = ['chez-remedios', 'remedios', 'r1'];
   const REGRET: readonly Pas[] = [
     ['skeggi-corpse-reef', 'ragnhild', 'r1', 'r1'],
     ['skeggi-corpse-reef', 'eirik', 'e3', 'r1'],
@@ -340,19 +341,22 @@ describe('la première heure à Skeggi', () => {
     ['le culte du palais, dénoncé à la garde', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-kings-hill', 'gerd', 'r-medaille', 'r1']]],
     ['le culte du palais, tu contre l’or du conseiller', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-kings-hill', 'harl', 's1', 'r1']]],
     ['le culte du palais, vendu à l’agent de Harald', 'envie_nom', 'le-culte', [...CULTE.slice(0, 2), ['eureka', 'sverri', 'r1', 'r1', 'r9'], ...CULTE.slice(2), ['eureka', 'sverri', 'v1', 'r9']]],
-    ['la voix du rêve, à qui l’on dit son nom', 'envie_secret', 'la-source', [...REVE, [...ESCALIER, 'r1', 'p5', 'r1', 'v1', 'r1']]],
-    ['la voix du rêve, brisée par la fiole du prêtre', 'envie_secret', 'la-source', [...REVE, ['lits-de-gudrun', 'matias', 'm2', 'r1', 'r9'], [...ESCALIER, 'r1', 'p5', 'r1', 'v3', 'r1']]],
-    ['la voix du rêve, brisée à la main', 'envie_secret', 'la-source', [...REVE, [...ESCALIER, 'r1', 'p5', 'r1', 'v4', 'r1']]],
+    ['la voix du rêve, à qui l’on dit son nom', 'envie_secret', 'la-source', [...REVE, [...ESCALIER, 'r1', 'p5', 'r1', 'v1', 'r1'], LE_RACONTER]],
+    ['la voix du rêve, brisée par la fiole du prêtre', 'envie_secret', 'la-source', [...REVE, ['lits-de-gudrun', 'matias', 'm2', 'r1', 'r9'], [...ESCALIER, 'r1', 'p5', 'r1', 'v3', 'r1'], LE_RACONTER]],
+    ['la voix du rêve, brisée à la main', 'envie_secret', 'la-source', [...REVE, [...ESCALIER, 'r1', 'p5', 'r1', 'v4', 'r1'], LE_RACONTER]],
     ['le navire noir, ses chaînes ouvertes', 'envie_rentrer', 'la-coque-noire', [...REGRET, ENCHAINE, [...LA_NUIT, 'c1', 'r1']]],
     ['le navire noir, brûlé', 'envie_rentrer', 'la-coque-noire', [...REGRET, ['skeggi-quartier-des-marchands', 'thrund', 'r-regret', 't2'], [...LA_NUIT, 'c2', 'r1']]],
     ['le navire noir, son livre volé', 'envie_rentrer', 'la-coque-noire', [...REGRET, ENCHAINE, [...LA_NUIT, 'c3', 'r1']]],
   ] as const satisfies readonly (readonly [string, string, string, readonly Pas[]])[])('%s : l’Ambition avance étape par étape jusqu’au prochain chapitre', (_, envie, ambition, pas) => {
     avec(PRETS[0].id, (j, s) => {
       const { parler, franchies } = conteur(j, s, envie);
+      expect(enScene(s())!.chapitre, 'tant que quelqu’un attend, rien n’est fini').toBeNull();
       for (const [scene, dialogue, ...reponses] of pas) parler(scene, dialogue, ...reponses);
       expect(s().dialogue, 'chacun a dit ce qu’il avait à dire').toBeFalsy();
       const etapes = PAQUET.narratif!.ambitions.find((a) => a.id === ambition)!.etapes;
       expect(franchies(ambition), 'toutes les étapes, sauf celle du prochain chapitre').toBe(etapes.length - 1);
+      const { chapitre } = enScene(s())!;
+      expect([chapitre?.id, chapitre?.faites.length], 'la page de fin s’ouvre, une ligne par étape franchie').toEqual([ambition, etapes.length - 1]);
       expect(s().objectives.length, 'un objectif mène plus loin').toBeGreaterThan(0);
     });
   });

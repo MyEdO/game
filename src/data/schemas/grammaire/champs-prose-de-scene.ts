@@ -3,6 +3,7 @@ export const PROSES_NOMMEES = {
   'narratif.ouverture.pitch': { champ: 'pitch', label: 'texte', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'narratif.indices[].stades[].prose': { champ: 'prose', label: 'texte', regime: 'narration', presence: 'optionnel', porteur: 'folio' },
   'narratif.documents[].prose': { champ: 'prose', label: 'texte', regime: 'document', presence: 'requis', porteur: 'folio' },
+  'narratif.recits[].prose': { champ: 'prose', label: 'récit', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'massBattle.terrain': { champ: 'terrain', label: 'terrain', regime: 'narration', presence: 'optionnel', porteur: 'folio' },
   'scenes[].startMessage.texte': { champ: 'texte', label: 'message d’introduction', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'acces.refus.texte': { champ: 'texte', label: 'raison du refus', regime: 'narration', presence: 'requis', porteur: 'folio' },

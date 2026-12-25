@@ -30,12 +30,13 @@ import {
   withCareer,
   withSpecies,
 } from '../../../src/noyau';
-import { COND, pionsPortes } from '../../../src/engine/conditions';
+import { COND, isOutOfAction, pionsPortes } from '../../../src/engine/conditions';
 import { BANDAGES } from '../../../src/engine/healing';
-import { compagnieParId, effectifDeLaCompagnie, membresDebout, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
+import { compagnieParId, effectifDeLaCompagnie, membresDebout, placeDuHeros, positionDuGroupe, reserveDuHeros } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { cheminVers } from '../../../src/noyau/tourDeCampagne';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
+import { griefsDuMonde } from '../../../src/noyau/griefs';
 import { catalogueDeLaPartie } from '../../../src/hote/contenu';
 import type { Geste } from '../../../src/hote/geste';
 import { RATION } from '../colons';
@@ -113,10 +114,16 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
 
     const ouverts = (fouilles: ReturnType<typeof poursuitesEnVue>) => fouilles.flatMap((f) => f.gestes)
       .filter(({ geste, refus }) => !refus && !refusDuSiege(etat(), { type: geste.verbe, args: geste.args }));
-    const fouillesDuPilleur = () => (contrat() || pionsPortes(placeDuHeros(etat(), h)!.heros, COND.extenue) >= EXTENUATION ? [] : siteEnVue(etat())?.fouilles ?? []);
-    for (let visites = 0, aPahuax = false; !aPahuax || !contrat(); visites++) {
-      if (visites === EXPEDITIONS) throw new Error('aucun contrat né de l’expédition');
-      for (let n = 0; n < TOURS && !r.affaire; n++) tour();
+    /** Il porte lui-même un objet pris à la cité-temple : le contrat que la prise ouvre tient tant qu'il le garde. */
+    const butin = () => griefsDuMonde(etat()).some((g) => g.porteur === h);
+    const fouillesDuPilleur = () => (butin() || pionsPortes(placeDuHeros(etat(), h)!.heros, COND.extenue) >= EXTENUATION ? [] : siteEnVue(etat())?.fouilles ?? []);
+    /** Le pilleur de nouveau à son compte : les siens sont morts ou l'ont laissé. */
+    const seul = () => etat().compagnieDuGroupe !== employeur && reserveDuHeros(etat(), h)?.compagnie !== employeur && !(r.affaire && 'visite' in r.affaire);
+    const debout = () => { const { heros } = placeDuHeros(etat(), h)!; return !isOutOfAction(heros, etat().catalogue); };
+    for (let visites = 0, aPahuax = false; !aPahuax || !butin(); visites++) {
+      if (visites === EXPEDITIONS) throw new Error('aucun butin de l’expédition');
+      for (let n = 0; n < TOURS && !r.affaire && !seul(); n++) tour();
+      if (seul()) break;
       if (!r.affaire || !('visite' in r.affaire)) throw new Error('aucune visite');
       const ici = r.affaire.visite === PAHUAX;
       aPahuax ||= ici;
@@ -129,8 +136,10 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
       jouer('quitterLeSite');
       jouer(RENDRE_LA_VISITE);
     }
-    for (let n = 0; n < TOURS && compagnieParId(etat(), employeur)?.position?.lieu !== PLAYA; n++) tour();
-    jouer('changerDeCompagnie', h, etat().compagnieDuGroupe);
+    if (!seul()) {
+      for (let n = 0; n < TOURS && !seul() && !(debout() && compagnieParId(etat(), employeur)?.position?.lieu === PLAYA); n++) tour();
+      if (!seul()) jouer('changerDeCompagnie', h, etat().compagnieDuGroupe);
+    }
     for (let n = 0; n < TOURS && !membresDebout(etat(), etat().compagnieDuGroupe).length; n++) tour();
     allerA(STOCKADE);
     const offert = contrat();

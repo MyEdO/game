@@ -90,7 +90,7 @@
     "stades": [
      {
       "id": "debut",
-      "prose": "Le navire noir s’appelle le *Regret*. Il attend au large de Skeggi et attaque tous ceux qui partent pour le Vieux Monde. Eirik, le cousin de Ragnhild, a été prisonnier à bord."
+      "prose": "Le navire noir s’appelle le Regret. Il attend au large de Skeggi et attaque tous ceux qui partent pour le Vieux Monde. Eirik, le cousin de Ragnhild, a été prisonnier à bord."
      }
     ]
    }
@@ -532,7 +532,7 @@
    {
     "id": "la-coque-noire",
     "titre": "Le navire noir",
-    "desc": "Le *Regret* attaque tous les navires qui partent pour le Vieux Monde. Tant qu’il sera là, vous ne rentrerez pas chez vous.",
+    "desc": "Le Regret attaque tous les navires qui partent pour le Vieux Monde. Tant qu’il sera là, vous ne rentrerez pas chez vous.",
     "etapes": [
      {
       "id": "la-coque-noire-temoin",
@@ -560,7 +560,7 @@
      },
      {
       "id": "la-coque-noire-choix",
-      "desc": "Monter sur le *Regret*, la nuit où il vient.",
+      "desc": "Monter sur le Regret, la nuit où il vient.",
       "quand": {
        "kind": "flag",
        "expr": "regret_choisi"
@@ -1040,7 +1040,97 @@
    }
   ],
   "clotures": [],
-  "documents": []
+  "documents": [],
+  "recits": [
+   {
+    "rangee": "migration-de-lezards-tonnerre",
+    "prose": "Le sol tremble. Un lézard-tonnerre traverse la piste, plus haut que les arbres, et il ne regarde pas où il pose les pattes. Poussez-vous, vite."
+   },
+   {
+    "rangee": "pieges-des-hommes-lezards",
+    "prose": "Quelqu’un a tendu une corde au ras du sol. Il y en a d’autres sous les feuilles, avec des pieux au bout. Regardez bien où vous marchez."
+   },
+   {
+    "rangee": "predateurs-a-l-affut",
+    "prose": "Des bêtes vous suivent depuis ce matin. Maintenant elles sont devant vous aussi. Si vous n’arrivez pas à les calmer, elles attaquent."
+   },
+   {
+    "rangee": "crues-subites",
+    "prose": "Il a plu en amont. La rivière déborde d’un coup et l’eau vous arrive à la taille, puis aux épaules. Il faut nager ou s’accrocher."
+   },
+   {
+    "rangee": "mal-nauseabond",
+    "prose": "L’eau d’hier avait un drôle de goût. Ce matin, plusieurs d’entre vous vomissent. Reste à savoir qui l’a attrapé."
+   },
+   {
+    "rangee": "vivres-gates",
+    "prose": "Vous ouvrez les sacs de vivres et l’odeur vous fait reculer. Tout a moisi. Il faudra chasser ou avoir faim."
+   },
+   {
+    "rangee": "terre-avide",
+    "prose": "Le sol cède sous vos pieds : des sables mouvants. Pour en sortir, il faudra peut-être abandonner du matériel."
+   },
+   {
+    "rangee": "malediction-magique",
+    "prose": "Vous entendez des voix entre les arbres, et elles connaissent vos noms. Elles vous disent de courir. Tenez bon."
+   },
+   {
+    "rangee": "pistes-mouvantes",
+    "prose": "La piste que vous suiviez n’est plus là. Des arbres ont poussé en travers pendant la nuit. Sans un autre passage, vous perdez une journée."
+   },
+   {
+    "rangee": "nuage-de-spores",
+    "prose": "Un nuage jaune sort des champignons et vient sur vous. Retenez votre souffle : ceux qui en respirent deviennent fous de rage."
+   },
+   {
+    "rangee": "nuee-d-insectes",
+    "prose": "Les moucherons sont partout, dans les yeux, dans la bouche, sous les vêtements. Ça dure depuis des heures. Tout le monde est à bout."
+   },
+   {
+    "rangee": "eruption-volcanique",
+    "prose": "Une montagne explose au loin. La cendre tombe comme de la neige et l’air vous empoisonne. Il faut tenir jusqu’à ce qu’on puisse respirer de nouveau."
+   },
+   {
+    "rangee": "mauvais-presages",
+    "prose": "Trois corps sont assis autour d’un autel de pierre. Des explorateurs, comme vous. Quelqu’un les a mis là pour qu’on les voie."
+   },
+   {
+    "rangee": "protections-de-desorientation",
+    "prose": "Vous repassez devant le même arbre pour la troisième fois. Quelque chose ici vous empêche d’avancer droit. Gardez la tête froide."
+   },
+   {
+    "rangee": "greement-arrache",
+    "prose": "Un coup de vent arrache les cordages. La voile claque dans le vide : le bateau n’avance plus."
+   },
+   {
+    "rangee": "gouvernail-brise",
+    "prose": "Le gouvernail casse net. En regardant de près, on voit des coups de lame dans le bois."
+   },
+   {
+    "rangee": "machoires-claquantes",
+    "prose": "Quelque chose attrape une rame et la coupe en deux. Vous voyez une grande gueule repartir sous l’eau."
+   },
+   {
+    "rangee": "hauts-fonds-traitres",
+    "prose": "Le fond remonte d’un coup. La coque racle le sable et le bateau s’arrête."
+   },
+   {
+    "rangee": "rapides-de-la-riviere",
+    "prose": "Le courant accélère et il y a des rochers devant. Accrochez-vous."
+   },
+   {
+    "rangee": "bome-folle",
+    "prose": "Le vent tourne et la bôme traverse le pont à hauteur de tête. Baissez-vous !"
+   },
+   {
+    "rangee": "debris-genants",
+    "prose": "Un arbre mort barre la rivière, avec les restes d’un bateau coincés dedans. Il faut passer à côté."
+   },
+   {
+    "rangee": "vent-contraire",
+    "prose": "Le vent souffle en face. Il faut ranger la voile et ramer."
+   }
+  ]
  },
  "scenes": [
   {
@@ -6145,11 +6235,19 @@
       "id": "humain"
      },
      "carrieres": {
-      "marchand-5e": 3
+      "bourgeois-5e": 4
      },
      "appearance": {
       "species": "humains-reiklander",
-      "sex": "F"
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-cramoisi"
+       },
+       "vet2": {
+        "id": "tissu-anthracite"
+       }
+      }
      },
      "dialogueId": {
       "id": "aldegonde"
@@ -7419,7 +7517,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le cimeterre est à Huatl",
-             "desc": "Le fourreau a parlé : la lame est à Huatl, loin derrière Pahuax. La route s’ouvrira au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Aldegonde Brask a le fourreau. Vous avez tenu parole, alors elle paiera votre expédition. La lame, elle, est toujours à Huatl, loin derrière Pahuax : ce sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -7482,7 +7580,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le cimeterre est à Huatl",
-             "desc": "Le fourreau a parlé : la lame est à Huatl, loin derrière Pahuax. La route s’ouvrira au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Vous avez gardé le fourreau et perdu la confiance d’Aldegonde Brask. Tout le port le saura demain. La lame, elle, est toujours à Huatl, loin derrière Pahuax : ce sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -7580,7 +7678,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le cimeterre est à Huatl",
-             "desc": "Le fourreau a parlé : la lame est à Huatl, loin derrière Pahuax. La route s’ouvrira au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Aldegonde Brask a le fourreau, et vous avez de quoi vivre deux ans. La lame, elle, est toujours à Huatl, loin derrière Pahuax : ce sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -7636,7 +7734,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le cimeterre est à Huatl",
-             "desc": "Le fourreau a parlé : la lame est à Huatl, loin derrière Pahuax. La route s’ouvrira au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Vous avez gardé le fourreau. À Skeggi, on tue pour moins que ça. La lame, elle, est toujours à Huatl, loin derrière Pahuax : ce sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -12584,11 +12682,15 @@
         {
          "id": "r3",
          "label": "« Quelqu’un joue aux dés, ce soir ? »",
-         "note": "Une partie de dés, pour de l’argent",
+         "note": "Une partie de dés, une pistole la mise",
          "flow": {
           "kind": "effet",
           "effet": {
-           "type": "openTavernGames"
+           "type": "openTavernGames",
+           "jeu": {
+            "id": "al-zahr",
+            "stakeBrass": 12
+           }
           }
          }
         },
@@ -12893,7 +12995,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le roi prie le Chaos",
-             "desc": "Vous savez ce qui se passe au palais, et le roi est puissant. Il faudra des alliés pour le chasser : ce sera au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Harald Whyrlass a la médaille. À partir de demain, le roi fera ce qu’il lui dit, et le culte est toujours là. Le roi, lui, prie toujours le Chaos : le chasser sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -13005,7 +13107,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le roi prie le Chaos",
-             "desc": "Vous savez ce qui se passe au palais, et le roi est puissant. Il faudra des alliés pour le chasser : ce sera au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Harald Whyrlass a la médaille. À partir de demain, le roi fera ce qu’il lui dit, et le culte est toujours là. Le roi, lui, prie toujours le Chaos : le chasser sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -15343,7 +15445,7 @@
      "nodes": [
       {
        "id": "accueil",
-       "desc": "*Une vieille femme est assise près d’un tas de pierres plus haut que trois hommes. Elle vous tend un caillou.*\n\n« Toi, tu viens d’arriver. Tiens. Ici, chaque nouveau pose une pierre et dit pourquoi il est venu. C’est la coutume depuis Eriksson. Alors ? Pourquoi es-tu venu à Skeggi ? »",
+       "desc": "*Une vieille femme est assise près d’un tas de pierres plus haut que trois hommes. Elle vous tend un caillou.*\n\n« Toi, tu viens d’arriver. Tiens. Ici, chaque nouveau pose une pierre et dit ce qu’il est venu chercher. C’est la coutume depuis Eriksson. Alors ? Qu’est-ce que tu viens chercher à Skeggi ? »",
        "choices": [
         {
          "id": "r1",
@@ -16749,7 +16851,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le roi prie le Chaos",
-             "desc": "Vous savez ce qui se passe au palais, et le roi est puissant. Il faudra des alliés pour le chasser : ce sera au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Sigrun parle à trente personnes de confiance, une par une, sans bruit. Le palais ne se doute de rien. Le roi, lui, prie toujours le Chaos : le chasser sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -36776,7 +36878,7 @@
       },
       {
        "id": "piste-rentrer",
-       "desc": "*Elle vous attendait.*\n\n« J’ai du nouveau, et c’est mauvais. Plus aucun navire ne part pour le Vieux Monde. Le navire noir attend au large, et il en a pris trois cette année. On connaît son nom, maintenant : le *Regret*. »",
+       "desc": "*Elle vous attendait.*\n\n« J’ai du nouveau, et c’est mauvais. Plus aucun navire ne part pour le Vieux Monde. Le navire noir attend au large, et il en a pris trois cette année. On connaît son nom, maintenant : le Regret. »",
        "choices": [
         {
          "id": "r-metier-ici",
@@ -37901,7 +38003,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Couler le Regret",
-             "desc": "Le *Regret* s’est enfui, mais il reviendra. Pour le couler, il faudra un vrai navire et un équipage : ce sera au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Quarante personnes sont libres grâce à vous. Le Regret ne peut plus avancer, mais la femme en noir a retenu votre visage. Le couler sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -37957,7 +38059,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Couler le Regret",
-             "desc": "Le *Regret* s’est enfui, mais il reviendra. Pour le couler, il faudra un vrai navire et un équipage : ce sera au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Le Regret est parti en flammes vers le large. Tous les prisonniers ne sont pas sortis. Le couler sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -38032,7 +38134,7 @@
                "type": "setObjective",
                "id": "la-suite",
                "titre": "Couler le Regret",
-               "desc": "Le *Regret* s’est enfui, mais il reviendra. Pour le couler, il faudra un vrai navire et un équipage : ce sera au prochain chapitre. En attendant, il reste du travail à Skeggi."
+               "desc": "Vous avez le livre du Regret et le nom de ceux qui le paient à Skeggi. Les prisonniers sont restés à bord. Le couler sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
               }
              }
             ]
@@ -40039,7 +40141,7 @@
                "type": "setObjective",
                "id": "le-regret",
                "titre": "Monter à bord",
-               "desc": "Le *Regret* vient dans trois nuits. Trouver comment monter à bord : avec la machine de Thrund, le nain du quartier des Marchands, dans la barque de Runa, ou parmi les prisonniers, avec Osric.",
+               "desc": "Le Regret vient dans trois nuits. Trouver comment monter à bord : avec la machine de Thrund, le nain du quartier des Marchands, dans la barque de Runa, ou parmi les prisonniers, avec Osric.",
                "vers": {
                 "lieu": {
                  "id": "quartier-des-marchands"
@@ -40088,7 +40190,7 @@
              "type": "setObjective",
              "id": "le-regret",
              "titre": "Monter à bord",
-             "desc": "Le *Regret* vient dans trois nuits. Trouver comment monter à bord : avec la machine de Thrund, le nain du quartier des Marchands, dans la barque de Runa, ou parmi les prisonniers, avec Osric.",
+             "desc": "Le Regret vient dans trois nuits. Trouver comment monter à bord : avec la machine de Thrund, le nain du quartier des Marchands, dans la barque de Runa, ou parmi les prisonniers, avec Osric.",
              "vers": {
               "lieu": {
                "id": "quartier-des-marchands"
@@ -43621,7 +43723,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "La route de Huatl",
-             "desc": "Celui qui parle dans votre rêve est à Huatl, loin derrière Pahuax. La route s’ouvrira au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "La voix du rêve connaît votre nom, et vous savez maintenant d’où elle parle. Celui qui parle est à Huatl, loin derrière Pahuax : ce sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -43672,7 +43774,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "La route de Huatl",
-             "desc": "Celui qui parle dans votre rêve est à Huatl, loin derrière Pahuax. La route s’ouvrira au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Vous avez menti à la voix du rêve. Elle finira par s’en rendre compte. Celui qui parle est à Huatl, loin derrière Pahuax : ce sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -43723,7 +43825,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "La route de Huatl",
-             "desc": "Celui qui parle dans votre rêve est à Huatl, loin derrière Pahuax. La route s’ouvrira au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Vous avez fait taire la voix du rêve, au moins cette nuit. Celui qui parle est à Huatl, loin derrière Pahuax : ce sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -45813,7 +45915,12 @@
      },
      "appearance": {
       "species": "humains-reiklander",
-      "sex": "M"
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-bleu-gris"
+       }
+      }
      },
      "dialogueId": {
       "id": "anselm"
@@ -54497,7 +54604,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le roi prie le Chaos",
-             "desc": "Vous savez ce qui se passe au palais, et le roi est puissant. Il faudra des alliés pour le chasser : ce sera au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Harl est enchaîné à Chain Rock et la foule crie votre nom. Le roi est venu vous dire merci. Il sait que c’est vous. Le roi, lui, prie toujours le Chaos : le chasser sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -55418,7 +55525,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le roi prie le Chaos",
-             "desc": "Vous savez ce qui se passe au palais, et le roi est puissant. Il faudra des alliés pour le chasser : ce sera au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Harl a repris sa médaille et vous doit tout. Vous avez maintenant une oreille au palais. Le roi, lui, prie toujours le Chaos : le chasser sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -66867,11 +66974,15 @@
         {
          "id": "r1",
          "label": "Jouer aux dés.",
-         "note": "Vous pouvez perdre votre mise",
+         "note": "Une pistole la mise, et vous pouvez la perdre",
          "flow": {
           "kind": "effet",
           "effet": {
-           "type": "openTavernGames"
+           "type": "openTavernGames",
+           "jeu": {
+            "id": "al-zahr",
+            "stakeBrass": 12
+           }
           }
          }
         },
@@ -67950,7 +68061,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le cimeterre est à Huatl",
-             "desc": "Le fourreau a parlé : la lame est à Huatl, loin derrière Pahuax. La route s’ouvrira au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Veit a le fourreau. Lise sera libre demain, et ils ne l’oublieront pas. La lame, elle, est toujours à Huatl, loin derrière Pahuax : ce sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -81473,7 +81584,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le cimeterre est à Huatl",
-             "desc": "Le fourreau a parlé : la lame est à Huatl, loin derrière Pahuax. La route s’ouvrira au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Le fourreau est rendu aux hommes-lézards. Oxitla vous laissera passer sur ses terres. La lame, elle, est toujours à Huatl, loin derrière Pahuax : ce sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
@@ -81657,7 +81768,7 @@
              "type": "setObjective",
              "id": "la-suite",
              "titre": "Le cimeterre est à Huatl",
-             "desc": "Le fourreau a parlé : la lame est à Huatl, loin derrière Pahuax. La route s’ouvrira au prochain chapitre. En attendant, il reste du travail à Skeggi."
+             "desc": "Le fourreau est rendu aux hommes-lézards. Oxitla vous laissera passer sur ses terres. La lame, elle, est toujours à Huatl, loin derrière Pahuax : ce sera le prochain chapitre. Il reste du travail à Skeggi en attendant."
             }
            }
           ]
