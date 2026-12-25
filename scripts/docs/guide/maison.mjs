@@ -24,6 +24,9 @@ function selonSonLivre(e) {
   }
 }
 
+/** Une fiche sans les sections qui portent leur propre raison maison, héritée d'une autre entrée. */
+const sansSectionMaison = (e) => (e.sections?.some((s) => s.maison) ? { ...e, sections: e.sections.filter((s) => !s.maison) } : e)
+
 /** Le Compendium tel que les livres l'écrivent, sans les entrées ni les valeurs maison. PURE. */
 export const sansMaison = (compendium) => Object.fromEntries(Object.entries(compendium).map(([edition, categories]) => [edition,
-  Object.fromEntries(Object.entries(categories).map(([categorie, entrees]) => [categorie, entrees.flatMap((e) => (e.maison === undefined ? [e] : horsDesLivres(e) ? [] : [selonSonLivre(e)]))]))]))
+  Object.fromEntries(Object.entries(categories).map(([categorie, entrees]) => [categorie, entrees.flatMap((e) => (e.maison === undefined ? [e] : horsDesLivres(e) ? [] : [selonSonLivre(e)]).map(sansSectionMaison))]))]))
