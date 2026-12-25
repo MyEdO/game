@@ -28,7 +28,13 @@ interface IntrigueDePaquet {
 
 const HEROS = 'intrigant';
 
-/** Le banc du paquet à son départ, le groupe réduit à l'intrigant. */
+/** Joue les étapes ouvertes, la persuasion par Charme, sans contrecoup ni complication, puis relit les objectifs. */
+function jouerLaSuite(banc: Banc): void {
+  draineEtapes(banc.getState, 40, (e) => (e.kind === 'contrecoupDIntrigue' ? 100 : e.kind === 'complicationDIntrigue' ? 1 : undefined), parLaVoie('charme'));
+  relireLesConditionsDEtat(banc.getState, banc.setState);
+}
+
+/** Le banc du paquet à son départ, son ouverture jouée (`jouerLaSuite`), le groupe réduit à l'intrigant. */
 function ouvrirAuLieu({ campagne, profils, catalogue, coeur, carriere }: IntrigueDePaquet): Banc {
   const banc = ouvrirLeBanc({ graine: 7489, desFixes: true, etat: { profilsDeCompagnie: profils }, ...(catalogue ? { catalogue } : {}) });
   const heros = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: carriere, label: 'Intrigant', seed: 7489, id: HEROS }, banc.getState().catalogue);
@@ -39,12 +45,6 @@ function ouvrirAuLieu({ campagne, profils, catalogue, coeur, carriere }: Intrigu
   expect(poserLaCampagne(banc.getState, campagneDuJeu(campagne))).toBeNull();
   draineCascade(banc.getState, 200, poseSansEffet);
   return banc;
-}
-
-/** Joue les étapes ouvertes, la persuasion par Charme, sans contrecoup ni complication, puis relit les objectifs. */
-function jouerLaSuite(banc: Banc): void {
-  draineEtapes(banc.getState, 40, (e) => (e.kind === 'contrecoupDIntrigue' ? 100 : e.kind === 'complicationDIntrigue' ? 1 : undefined), parLaVoie('charme'));
-  relireLesConditionsDEtat(banc.getState, banc.setState);
 }
 
 /** L'intrigue `x` offerte par son paquet : menée à bien, elle paie et se ferme ; démasquée, elle échoue et se ferme ; aucune

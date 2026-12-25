@@ -1,7 +1,7 @@
 /** Le socle du tour manuel, posé par l'hôte sous le plateau vivant. MyEdO/game#5236, #5742, #5209 */
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
-import { aLaPlace, auxPlaces, CADRES, fenetreDuBas, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
+import { aLaPlace, auxPlaces, CADRES, fenetreDuBas, menuDeGestes, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
 import {
   eprouve,
   quiJette,
@@ -815,6 +815,9 @@ const LETTRES_DE_LA_CARTE = 90;
 /** Le texte que la place du centre tient, en lettres : cinq lignes. */
 const LETTRES_DU_CENTRE = 160;
 
+/** Le nom du menu où se replient, sous un jet, les réglages que la fenêtre ne place pas. */
+const AUTRES_MOYENS = 'Autres moyens';
+
 /** Le nombre de cartes de choix que la fenêtre place (`fenetre/carte-<k>`). */
 const CARTES_DE_LA_FENETRE = 3;
 
@@ -857,7 +860,11 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
   // Au-delà, un seul choix, que rien ne vise, tient au large en liste paginée.
   const [pagine] = !enCartes && offerts.length === 1 && !de('droite').length ? offerts : [];
   const choisis = enCartes ? offerts : pagine ? [pagine] : [];
-  const restes = dessinerLesElements([...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e)), d);
+  const horsPlace = [...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e));
+  // Sous un jet, ce qui se règle à côté du dé se replie : la fenêtre reste à son Test.
+  const replies = testeurALaPlace ? horsPlace.filter((e) => (z[reglages] ?? []).some((r) => r === e)) : [];
+  const restes = dessinerLesElements(horsPlace.filter((e) => !replies.includes(e)), d)
+    + (replies.length ? menuDeGestes(AUTRES_MOYENS, dessinerLesElements(replies, d)) : '');
   const tombe = testeurALaPlace?.type === 'jet' && testeurALaPlace.verdict !== null;
   const droite = A_DROITE.map(html).join('') + restes;
   const sort = de('sort').flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : [])).join(separateur());

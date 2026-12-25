@@ -22,10 +22,15 @@ theme_type_variation = &"TitreDuRuban"
 script = ExtResource("1_liaison")
 champ = "libelle"
 
-[node name="Rangee" type="HBoxContainer" parent="."]
+[node name="Defilement" type="ScrollContainer" parent="."]
+horizontal_scroll_mode = 4
+vertical_scroll_mode = 0
+
+[node name="Rangee" type="HBoxContainer" parent="Defilement"]
+size_flags_horizontal = 3
 theme_type_variation = &"RangeeDePlaques"
 
-[node name="Zone" type="Node" parent="Rangee"]
+[node name="Zone" type="Node" parent="Defilement/Rangee"]
 script = ExtResource("2_zone")
 source = "valeurs"
 formes = PackedStringArray("bouton:plaque")

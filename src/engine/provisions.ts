@@ -381,10 +381,14 @@ export function rationsPour(c: Combatant, jours: number, cat: Catalogue): number
   return Math.ceil(repas * traitConsumptionFactor(c, cat));
 }
 
+/** Ceux qui mangent sans ration (`nourrisAuSite`), par leur id. */
+type Nourris = Pick<ReadonlySet<string>, 'has'>;
+const PERSONNE: Nourris = new Set();
+
 /** Les rations qui manquent à chacun des vivants de `membres` pour `jours` jours, ce que les autres sacs ont de trop servi
- *  d'abord à leur table. LDB 18 l.338 ; MyEdO/game#7827 */
-export function manquesDeVivres(membres: readonly Combatant[], jours: number, cat: Catalogue): Map<Combatant, number> {
-  const comptes = membres.filter((h) => !h.dead).map((h) => ({ h, manque: rationsPour(h, jours, cat) - rationCount(h) }));
+ *  d'abord à leur table, ceux des `nourris` compris. LDB 18 l.338 ; MyEdO/game#7827 */
+export function manquesDeVivres(membres: readonly Combatant[], jours: number, cat: Catalogue, nourris: Nourris = PERSONNE): Map<Combatant, number> {
+  const comptes = membres.filter((h) => !h.dead).map((h) => ({ h, manque: (nourris.has(h.id) ? 0 : rationsPour(h, jours, cat)) - rationCount(h) }));
   let enTrop = comptes.reduce((n, { manque }) => n + Math.max(0, -manque), 0);
   return new Map(comptes.flatMap(({ h, manque }) => {
     if (manque <= 0) return [];
@@ -394,12 +398,11 @@ export function manquesDeVivres(membres: readonly Combatant[], jours: number, ca
   }));
 }
 
-/** Les jours que les vivants de `membres` tiennent à leur table (`manquesDeVivres`) ; `Infinity` : nul n'a faim. LDB 18 l.338 */
-export function joursALaTable(membres: readonly Combatant[], cat: Catalogue): number {
-  const affames = membres.filter((h) => !h.dead && rationsPour(h, 3, cat) > 0);
-  if (!affames.length) return Infinity;
+/** Les jours que les vivants de `membres` tiennent à leur table (`manquesDeVivres`), les `nourris` sans y manger ; `Infinity` : nul n'a faim. LDB 18 l.338 */
+export function joursALaTable(membres: readonly Combatant[], cat: Catalogue, nourris: Nourris = PERSONNE): number {
+  if (!membres.some((h) => !h.dead && !nourris.has(h.id) && rationsPour(h, 3, cat) > 0)) return Infinity;
   let jours = 0;
-  while (!aCourtDeVivres(affames, jours + 1, cat).length) jours++;
+  while (!manquesDeVivres(membres, jours + 1, cat, nourris).size) jours++;
   return jours;
 }
 
@@ -563,9 +566,9 @@ export function retirerDuVivre(lots: readonly LotDeVivres[], vivre: Id<'trapping
   return lots.map((l) => ({ ...l, rations: l.rations - (pris.get(l) ?? 0) })).filter((l) => l.rations > 0);
 }
 
-/** Ce que des bouches ont mangé de la cale (`mangerLaCale`) : lots restants, jours-homme manquants, et le repas de
- *  chaque jour, dans l'ordre (`RepasDuJour` : le vivre qui a nourri seul toutes les bouches, absent si mêlé ou à court). */
-export interface RepasDeLaCale { lots: LotDeVivres[]; manque: number; repas: (Id<'trapping'> | undefined)[] }
+/** Ce que des bouches ont mangé de la cale (`mangerLaCale`) : lots restants, jours-homme manquants, le dernier jour
+ *  passé sans une ration (`aJeun`), et le repas de chaque jour, dans l'ordre (`RepasDuJour` : le vivre qui a nourri seul toutes les bouches, absent si mêlé ou à court). */
+export interface RepasDeLaCale { lots: LotDeVivres[]; manque: number; aJeun: boolean; repas: (Id<'trapping'> | undefined)[] }
 
 /** Le repas qui fait le jour d'un porteur : le vivre qui l'a nourri en entier, `'repas'` pour un repas pris
  *  (auberge, hôte : `feedFromMeal`), absent s'il n'a pas mangé ou a mêlé plusieurs vivres. */
@@ -599,7 +602,7 @@ export function lassitudeDuJour(c: Pick<Combatant, 'regimeDeBord'>, cat: Catalog
   return lassitude && seul.jours === lassitude.apresJours + 1 ? lassitude : undefined;
 }
 
-/** MDG 14 l.166, l.171, l.238, l.263 */
+/** MDG 14 l.166, l.171, l.179, l.238, l.263 */
 export function mangerLaCale(
   lots: readonly LotDeVivres[],
   bouches: number,
@@ -611,6 +614,7 @@ export function mangerLaCale(
   const rang = (l: LotDeVivres) => vivres.findIndex(({ id }) => id === l.vivre);
   const cale = [...lots].sort((a, b) => rang(a) - rang(b) || a.entre - b.entre).map((l) => ({ ...l }));
   let manque = 0;
+  let aJeun = false;
   const repas: RepasDeLaCale['repas'] = [];
   for (let k = 0; k < jours; k++) {
     const jour = now + k * MINUTES_PER_DAY;
@@ -625,9 +629,10 @@ export function mangerLaCale(
       manges.add(l.vivre);
     }
     manque += reste;
+    aJeun = reste > 0 && reste === bouches;
     repas.push(reste === 0 && manges.size === 1 ? [...manges][0] : undefined);
   }
-  return { lots: cale.filter((l) => l.rations > 0), manque, repas };
+  return { lots: cale.filter((l) => l.rations > 0), manque, aJeun, repas };
 }
 
 /** MDG 14 l.238, l.263 */

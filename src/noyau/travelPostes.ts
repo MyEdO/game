@@ -431,10 +431,19 @@ function postesOfferts(hero: Combatant, gibier: readonly string[], activites: re
   });
 }
 
+/** Les familles des rôles de marche : trouver à manger, exercer une Compétence, aider le groupe à avancer. */
+export type FamilleDeRole = 'marche' | 'vivres' | 'exercice';
+const familleDuRole = (def: ActivityDef): FamilleDeRole => (def.freeSkill ? 'exercice' : def.fourrage ? 'vivres' : 'marche');
+/** Ce que rapporte l'Activité `def`, hors de son échec, selon son enjeu. */
+function effetDuRole(def: ActivityDef | undefined): string | null {
+  const enjeu = def?.stake;
+  return (typeof enjeu === 'string' ? enjeu : enjeu?.find((e) => e.genre !== 'echec')?.effet) ?? null;
+}
+
 /** Un membre du groupe et le rôle de marche qu'il tiendra sur la route (`Combatant.travelRole`) : ceux qui s'offrent à
- *  lui, la `competence` qu'il y pratique, le sien `tenu`, le premier sans rôle épinglé, le sien au mieux
+ *  lui, chacun à sa `famille` (`null` : le premier), l'`effet` qu'il en attend, la `competence` qu'il y pratique, le sien `tenu`, le premier sans rôle épinglé, le sien au mieux
  *  (`defaultTravelRole`), et celui qu'il prend à court de vivres (`stageAssignmentFromRoles`). MyEdO/game#7024 ; MyEdO/game#7616 */
-export interface MarcheurEnVue { id: IdDeHeros; nom: string; roles: (GesteFermable & { id: string; libelle: string; competence: string | null; tenu: boolean })[] }
+export interface MarcheurEnVue { id: IdDeHeros; nom: string; roles: (GesteFermable & { id: string; libelle: string; famille: FamilleDeRole | null; effet: string | null; competence: string | null; tenu: boolean })[] }
 
 /** Les routes de terre et de fleuve qui partent du lieu du groupe, à tout mode : celles que son trajet peut prendre. */
 function routesAuDepart(s: Jeu & Partial<CatalogueDeLaPartie>): { route: IdDeRoute }[] {
@@ -468,13 +477,14 @@ export function marcheursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): MarcheurE
     const activite = auMieux ? activityById(auMieux, cat)!.label : t('tp.roleSans');
     const libelleAuMieux = aJeun !== undefined && aJeun !== auMieux ? t('tp.roleAuMieuxAJeun', { activite, fourrage: activityById(aJeun, cat)!.label })
       : auMieux ? t('tp.roleAuMieux', { activite }) : activite;
+    const pris = aJeun ?? auMieux;
     const role = (poste: StagePosting | null) => ({ geste: { verbe: 'affecterAuRoleDeMarche', args: [hero.id, poste] } satisfies GesteDuNoyau, tenu: poste ? !!tenu && cleDuPoste(tenu) === cleDuPoste(poste) : !tenu });
     return {
       id: hero.id, nom: nomDe(hero),
       roles: [
-        { id: 'au-mieux', libelle: libelleAuMieux, competence: null, refus: null, ...role(null) },
+        { id: 'au-mieux', libelle: libelleAuMieux, famille: null, effet: pris ? effetDuRole(activityById(pris, cat)) : null, competence: null, refus: null, ...role(null) },
         ...postesOfferts(hero, gibier, activites, cat).filter(({ poste, refus }) => (!poste.freeSkill && poste.gibier === undefined) || refus === null).map(({ poste, label, refus }) => ({
-          id: cleDuPoste(poste), libelle: label, competence: poste.freeSkill ? refLabel('skills', poste.freeSkill, undefined, cat) : null, refus, ...role(poste),
+          id: cleDuPoste(poste), libelle: label, famille: familleDuRole(activityById(poste.activityId, cat)!), effet: effetDuRole(activityById(poste.activityId, cat)), competence: poste.freeSkill ? refLabel('skills', poste.freeSkill, undefined, cat) : null, refus, ...role(poste),
         })),
       ],
     };

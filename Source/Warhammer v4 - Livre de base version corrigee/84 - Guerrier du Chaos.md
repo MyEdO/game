@@ -6,10 +6,17 @@
 
 Alors que la plupart des guerriers du Chaos sont des maraudeurs couverts de gloire venant des régions loin au nord, quelques cultistes privilégiés peuvent se voir attribuer une armure du Chaos par les Dieux Sombres, leur conférant une grande puissance, avec obligation de ne jamais l'ôter du reste de leur vie. Comme peu de guerriers les surpassent, et qu'aucun chevalier n'est mieux protégé, leur espérance de vie demeure très longue.
 
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 55 | 30 | 45 | 45 | 45 | 55 | 30  | 35  | 55 | 25  | 17 |
+
+**Traits :** Arme +8, Armure 5, Champion, Corruption (Mineure)
+
+**Facultatif :** Belliqueux, Corruption mentale, Frénésie, Lanceur de Sorts (Chaos), Maladie, Mutation, Perturbant
+
  *« Dans le Nord redouté se trouve le plus grand danger. Il est le fruit d'un autre lieu, d'un autre temps, nous attaquant à cause des erreurs et de la malchance de dieux morts depuis longtemps. Il agrippe avidement notre monde, frémissant d'impatience, envoyant des hordes parmi les plus belliqueuses et envieuses : nos propres parents, les tribus de l'Homme. »*
 
 — Phitzer, Sorcière wissenlander
-
 
 # <span id="page-336-0" data-folio="335"></span>**Démons, les armées baragouinantes**
 
@@ -36,7 +43,6 @@ Comme toutes les créatures du Prince de la Souffrance et du Plaisir, les démon
 | 4 | 60 | 50 | 40 | 30 | 65 | 60 | 35  | 30  | 70 | 45  | 17 |
 
 **Traits :** Arme +9, Champion, Corruption (Modérée), Démoniaque 8+, Instable, Perturbant, Peur 2, Vision nocturne
-
 
 # <span id="page-337-0" data-folio="336"></span>**Princes démons**
 
@@ -69,7 +75,6 @@ Conscients de la position délicate qu'ils occupent, se régalant dans les entra
 *« J'en ai pas vu. Y avait pas d'hommes-rats, vous entendez ? Juste de la malchance. Wilbur a glissé et il est tombé, c'est tout. Il était imprudent, est tombé d'une échelle sur son propre couteau. Dix fois. Juste de la malchance. »*
 
 – Kristiana Fellger, Égoutier à la retraite
-
 
 # <span id="page-338-0" data-folio="337"></span>**Guerrier des clans**
 

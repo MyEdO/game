@@ -4,10 +4,10 @@
  * aborde, un glisser déplace la vue, la molette la rapproche, une touche joue le geste qui la porte (`data-touche`). Le
  * groupe marche le long de son chemin, la vue avec lui ; ce qui l'attend s'ouvre quand il arrive.
  */
+import { precisionsDuDepart } from '../../src/hote/enScene';
 import { plateauEnVue, terrainDeLaScene, terrainEnVue } from '../../src/hote/projection';
 import type { Appel, Jeu } from '../../src/hote/elements';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { t } from '../../src/i18n';
 import { garanti } from '../../src/lib/garanti';
 import type { DessinsDeLHote } from '../kit/elements';
 import type { VueDeLaCompagnie } from '../kit/compagnieDeScene';
@@ -285,7 +285,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       };
       seuils = [
         ...offertes.map(({ nom, pos, depart }) => {
-          const bouton = pastille(nom, [depart.surLeChamp ? null : t('ecran.enScene.route', { jours: depart.jours }), depart.prix].filter(Boolean).join(' · '), depart.refus ?? depart.geste);
+          const bouton = pastille(nom, precisionsDuDepart({ ...depart, vivres: null }).join(' · '), depart.refus ?? depart.geste);
           bouton.dataset.partir = depart.lieu;
           if (depart.refus !== null) bouton.setAttribute('aria-disabled', 'true');
           const { px, py } = placeDuPion(sol!, pos.x, pos.y, 1, pos.z);

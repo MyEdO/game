@@ -159,6 +159,7 @@ import {
 } from './worldMap';
 import type { Warning } from './validateScene';
 import { emptyStatblock, ficheDeHerosDuPretire } from '../data/schemas/catalogue/valeursNeuves';
+import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { partDeLaFiche, type FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
 import { especeDeLaFiche, refusDeLaFiche } from '../engine/heroDeFiche';
 import { poseDeLaVariante, variantesDeLEspece, type ReferenceDeVariante } from '../engine/character';
@@ -1508,6 +1509,24 @@ const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur
   heroStart: { champs: () => [] },
 };
 
+/** Les choix que le narratif `narratif` pose à ses récits de rangée, chaque rangée de table (`rangeesNommees`) sans autre
+ *  récit, par son nom : la liste absente et le rang qui suit le dernier, un récit neuf à ce nom ; d'un récit, sa rangée ;
+ *  `undefined` d'un autre chemin. MyEdO/game#7827 */
+function choixDesRecits(narratif: NarratifBlock, chemin: readonly Segment[], { catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
+  const recits = narratif.recits ?? [];
+  const [cle, rang, champ, ...reste] = chemin;
+  if (cle !== 'recits' || reste.length || (champ !== undefined && champ !== 'rangee')) return undefined;
+  const neuf = champ === undefined;
+  if (neuf && (rang === undefined ? narratif.recits !== undefined : rang !== recits.length)) return undefined;
+  return rangeesNommees(catalogue)
+    .filter(({ rangee }) => !recits.some((r, i) => r.rangee === rangee.id && (neuf || i !== rang)))
+    .map(({ rangee }) => {
+      const libelle = rangee.label ?? rangee.id;
+      const recit = { rangee: rangee.id, prose: libelle };
+      return { valeur: !neuf ? rangee.id : rang === undefined ? [recit] : recit, libelle, refus: null };
+    });
+}
+
 /** Les formulaires tirés du schéma, par sorte de porteur (`FormulaireDuPorteur`). D'une zone d'effet, son Test de
  *  traversée, ses effets à la traversée et à chaque Round, son rendu tant qu'elle dure (#3834), et les groupes qu'elle
  *  bloque quand elle barre le passage (`barrier`) ; d'un déclencheur, sa
@@ -1558,7 +1577,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
   ...formulairesDesRegistres as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> },
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },
-  narratif: { acces: { document: 'narratif' }, schema: narratifSchema, portee: 'narratif', champs: () => [['ouverture']] },
+  narratif: { acces: { document: 'narratif' }, schema: narratifSchema, portee: 'narratif', champs: () => [['ouverture'], ['recits']], choix: choixDesRecits },
 };
 
 /** Le porteur de formulaire que la sélection `sel` désigne, le document `document` ouvert où la scène d'identifiant

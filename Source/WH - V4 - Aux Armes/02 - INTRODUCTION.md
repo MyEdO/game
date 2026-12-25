@@ -443,6 +443,8 @@ La découverte d'anciens relevés peut également engendrer des aventures, et le
 
 ## **FRONTIÈRES GÊNANTES**
 
+- Jack Corbin le Pourri et ses onze membres d'équipage ont conclu un pacte selon lequel ils ne retourneront pas à leur trésor enfoui tant que toute la compagnie ne sera pas d'accord. Il a besoin d'un cartographe capable de copier les éléments de la carte maîtresse de façon à ce que tous les morceaux soient présents pour trouver le trésor. Bien entendu, une fois les cartes terminées, Jack le Pourri voudra s'assurer que personne ne reste en vie s'il connaît l'ensemble du tableau.
+
 - N'importe qui peut prétendre avoir civilisé un bout de terre dans les Principautés frontalières. Mais pour s'y imposer en tant que noble, il faut prouver ses dires en dressant une carte précise, même si l'on n'a pas pris la peine de s'y débarrasser de tous les peaux-vertes et autres monstres. Une expédition cartographique musclée pourrait faire d'une pierre deux coups.
 
 <span id="page-20-0" data-folio="18"></span>

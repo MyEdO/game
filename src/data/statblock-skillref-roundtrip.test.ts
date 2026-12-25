@@ -70,7 +70,7 @@ describe('saisie de Compétences et de Talents au format livre', () => {
   ];
   it.each(competences)('%s', (texte, ref) => expect(parseSkillRef(texte, lireId, lireSpec, cat)).toEqual(ref));
 
-  // LDB 10 l.17 ; ZI 01 l.287
+  // LDB 10 l.17 ; ZI 01 l.309
   const talents: [string, TalentRef][] = [
     ['Geste', { id: 'geste' }],
     ['Geste 3', { id: 'geste', times: 3 }],

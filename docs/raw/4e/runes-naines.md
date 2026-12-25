@@ -758,7 +758,7 @@ Sept runes gravées sur des objets nommés, avec un effet et sans aucun DR (moti
 
 ## Runes nommées par les livres VF
 
-**Source :** MDG 06 l.245-263, EER 010 l.539-541, EER 084 l.447-453, ACE 05 l.708, LRCC 71 l.25-31, MDG 01 l.63, MDG 06 l.173, ADE I 04 l.125, ADE I 05 l.347, ADE I 05 l.390, ADE I 05 l.410-414, ACE 08 l.30, ACE 08 l.53
+**Source :** MDG 06 l.247-265, EER 010 l.539-541, EER 084 l.447-453, ACE 05 l.708, LRCC 71 l.25-31, MDG 01 l.63, MDG 06 l.175, ADE I 04 l.125, ADE I 05 l.349, ADE I 05 l.390, ADE I 05 l.410-414, ACE 08 l.30, ACE 08 l.53
 
 ### Règle
 
@@ -769,7 +769,7 @@ Sept runes gravées sur des objets nommés, avec un effet et sans aucun DR (moti
 | Rune de Vitesse | = |
 | Rune de Frappe | = |
 
-(MDG 06 l.249-255)
+(MDG 06 l.251-257)
 
 | Rune | DR pour la graver |
 |---|---|
@@ -792,7 +792,7 @@ Sept runes gravées sur des objets nommés, avec un effet et sans aucun DR (moti
 | Rune de Clairvoyance | = |
 | Rune de Vision Lointaine | = |
 
-(MDG 06 l.257-263)
+(MDG 06 l.259-265)
 
 #### Les runes › Que plus personne ne sait graver
 
@@ -807,10 +807,10 @@ Aucun livre VF ne donne de DR ni de règle de gravure (motif cherché dans les l
 
 | Rune VF | Rune VO | Effet VF | Écart avec DPG | Réf |
 |---|---|---|---|---|
-| Rune de Vitesse | *Rune of Speed* | +10 en Initiative quand le porteur attaque avec l'arme | DPG : tant que l'arme est portée en combat (DPG 34 l.65) | MDG 06 l.249-251 |
-| Rune de Frappe | *Rune of Striking* | +10 en Capacité de Combat quand le porteur attaque avec l'arme | DPG : +10 à la Compétence de Corps à corps (DPG 34 l.71) | MDG 06 l.253-255 |
-| Rune de Clairvoyance | *Rune of Clear Sight* | voir à travers brouillard et brume ; les brumes magiques restent opaques et se teintent de vert | DPG : pas de teinte verte (DPG 34 l.183) | MDG 06 l.257-259 |
-| Rune de Vision Lointaine | *Rune of Far Sight* | vue jusqu'à un mille et demi, ligne de vue libre | DPG : 1 mile (DPG 34 l.195) | MDG 06 l.261-263 |
+| Rune de Vitesse | *Rune of Speed* | +10 en Initiative quand le porteur attaque avec l'arme | DPG : tant que l'arme est portée en combat (DPG 34 l.65) | MDG 06 l.251-253 |
+| Rune de Frappe | *Rune of Striking* | +10 en Capacité de Combat quand le porteur attaque avec l'arme | DPG : +10 à la Compétence de Corps à corps (DPG 34 l.71) | MDG 06 l.255-257 |
+| Rune de Clairvoyance | *Rune of Clear Sight* | voir à travers brouillard et brume ; les brumes magiques restent opaques et se teintent de vert | DPG : pas de teinte verte (DPG 34 l.183) | MDG 06 l.259-261 |
+| Rune de Vision Lointaine | *Rune of Far Sight* | vue jusqu'à un mille et demi, ligne de vue libre | DPG : 1 mile (DPG 34 l.195) | MDG 06 l.263-265 |
 | Rune de Feu | *Rune of Fire* | toute cible touchée reçoit 1 État *En flammes* | DPG : cible blessée ; éclairage et attaque à distance en plus (DPG 34 l.39) | EER 010 l.541, EER 084 l.451 |
 | Rune maîtresse d'Alaric le Fou | *Master Rune of Alaric the Mad* | ni Bonus d'Endurance ni PA ne réduisent les Dégâts ; le Trait Protection s'applique | DPG : le Bonus d'Endurance s'applique (DPG 34 l.79) | ACE 05 l.708 |
 | Rune de découpe | *Rune of Cleaving* | +5 Dégâts au lieu de +4 | aucun sur les Dégâts : +1 (DPG 34 l.15) ; l'épée VF ignore en plus les PA qui ne sont pas de gromril | LRCC 71 l.31 |
@@ -824,7 +824,7 @@ Aucun livre VF ne donne de DR ni de règle de gravure (motif cherché dans les l
 
 **Ambiguïté.** La phrase sur les PA a pour sujet *Elle*, la rune ou la lame (LRCC 71 l.31). Deux *Runes of Cleaving* ne donnent que +2 Dégâts en LSS 51 l.45, et ignorer des PA y est le fait de la *Rune of Cutting* : le pouvoir se lit comme propre à l'épée von Haffenhof.
 
-**Même rune, nommée sans règle.** Rune de Tuevermine, *Verminkill* (ADE I 05 l.390, ACE 08 l.53) ; Rune de Verrouillage, *Locking* (ADE I 05 l.410) ; Rune de Détection des Ennemis, *Enemy Detection* (ADE I 05 l.414, MDG 06 l.173) ; rune maîtresse de bannissement du Chaos, *Expel Chaos* (MDG 01 l.63) ; Rune de Lumière, *Rune of Light* de LSS (ADE I 05 l.347, ACE 08 l.30). Leur effet se prend dans DPG, sauf la dernière, qui n'y a pas d'entrée ; ADE I 05 l.347 lui donne la lumière d'une lanterne. À Kazad Ungorhafnaz, la lueur de la Détection des Ennemis change de couleur selon le peuple (MDG 06 l.173), quand DPG la dit cramoisie (DPG 34 l.295).
+**Même rune, nommée sans règle.** Rune de Tuevermine, *Verminkill* (ADE I 05 l.390, ACE 08 l.53) ; Rune de Verrouillage, *Locking* (ADE I 05 l.410) ; Rune de Détection des Ennemis, *Enemy Detection* (ADE I 05 l.414, MDG 06 l.175) ; rune maîtresse de bannissement du Chaos, *Expel Chaos* (MDG 01 l.63) ; Rune de Lumière, *Rune of Light* de LSS (ADE I 05 l.349, ACE 08 l.30). Leur effet se prend dans DPG, sauf la dernière, qui n'y a pas d'entrée ; ADE I 05 l.349 lui donne la lumière d'une lanterne. À Kazad Ungorhafnaz, la lueur de la Détection des Ennemis change de couleur selon le peuple (MDG 06 l.175), quand DPG la dit cramoisie (DPG 34 l.295).
 
 **Runes VF distinctes**, malgré un nom proche :
 
@@ -844,7 +844,7 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 ## Lectures maison
 
-**Source :** DPG 10 l.15, DPG 21 l.145, DPG 26 l.43, DPG 32 l.17, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.53, DPG 34 l.85, DPG 34 l.91, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.189, DPG 34 l.195, DPG 34 l.207, DPG 34 l.219, DPG 34 l.231, DPG 34 l.243, DPG 34 l.255, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.301, DPG 34 l.307, DPG 34 l.313, DPG 34 l.325, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.425, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, DPG 33 l.51, DPG 33 l.60, EER 084 l.450, EER 084 l.453, LDB 10 l.765, LDB 10 l.1026, LDB 60 l.30, LDB 46 l.156, LSS 25 l.37, MDG 06 l.263, MSRC 13 l.95
+**Source :** DPG 10 l.15, DPG 21 l.145, DPG 26 l.43, DPG 32 l.17, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.53, DPG 34 l.85, DPG 34 l.91, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.189, DPG 34 l.195, DPG 34 l.207, DPG 34 l.219, DPG 34 l.231, DPG 34 l.243, DPG 34 l.255, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.301, DPG 34 l.307, DPG 34 l.313, DPG 34 l.325, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.425, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, DPG 33 l.51, DPG 33 l.60, EER 084 l.450, EER 084 l.453, LDB 10 l.765, LDB 10 l.1026, LDB 60 l.30, LDB 46 l.156, LSS 25 l.37, MDG 06 l.265, MSRC 13 l.95
 
 Quarante-sept points que les livres ne règlent pas, décidés pour le jeu les 2026-12-23 et 2026-12-24 (#7464), chacun révisable.
 
@@ -911,7 +911,7 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 
 **26. La machine cachée** (*maison*). Elle ne peut être ni vue, ni visée, ni prise pour cible d'un sort par l'autre camp. Son premier tir la montre pour le reste de la rencontre, touché ou manqué (DPG 34 l.425).
 
-**27. La vue au loin** (*maison*). Elle suit les distances de la VF, un mille et demi, deux et quatre milles, le mille compté 1 600 m (MDG 06 l.263). Elle demande une pleine lumière et une Ligne de Vue (DPG 34 l.195).
+**27. La vue au loin** (*maison*). Elle suit les distances de la VF, un mille et demi, deux et quatre milles, le mille compté 1 600 m (MDG 06 l.265). Elle demande une pleine lumière et une Ligne de Vue (DPG 34 l.195).
 
 **28. Profaner les morts** (*maison*). C'est prendre le bien d'un vaincu, ou réussir un sort du Domaine de la Nécromancie. Celui qui reçoit le butin prend les flammes. Dépecer une bête et fouiller un corps de décor n'en sont pas (DPG 34 l.313).
 
