@@ -479,9 +479,9 @@ export type DefenseMode = 'parade' | 'esquive' | 'social';
 /** Les modes qui défendent une attaque : Parade et Esquive, hors substitution sociale. */
 export type ModeDeDefenseArmee = Exclude<DefenseMode, 'social'>;
 /** Les lignes de contexte d'une défense, par mode (`defenseEnv`) : figées à la création de l'attente, lues par
- *  `defenseModifiers` pour le mode choisi. `sansAllonge` : l'attaquant ignore la règle de l'arme plus longue.
- *  LDB 14 l.79, l.184 ; CRB 024 l.31 ; CRB 021 l.336 */
-export type LignesDeDefense = Record<ModeDeDefenseArmee, LigneDeModificateur[]> & { sansAllonge?: true };
+ *  `defenseModifiers` pour le mode choisi. `sansAllonge` : l'attaquant ignore la règle de l'arme plus longue ;
+ *  `autrePartie` : l'attaquant. LDB 14 l.79, l.184 ; LDB 43 l.204 ; CRB 024 l.31 ; CRB 021 l.336 */
+export type LignesDeDefense = Record<ModeDeDefenseArmee, LigneDeModificateur[]> & { sansAllonge?: true } & Pick<EtatTestCtx, 'autrePartie'>;
 /** Descripteur d'une défense par substitution sociale : valeur de Test de la Compétence substituée
  *  (`base`) + son libellé d'affichage (`label`, ex. « Intimidation »). Thread depuis la couche état. */
 export interface DefenseSub { base: number; label: string }
@@ -1234,7 +1234,7 @@ export function defenseModifiers(
 ): ModificateursDuTest {
   const out: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(out, advantageModLine(defender, cat));
-  const etat: EtatTestCtx = { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined, characteristic: defenseTestChar(mode) ?? undefined };
+  const etat: EtatTestCtx = { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined, characteristic: defenseTestChar(mode) ?? undefined, autrePartie: defenseEnv?.autrePartie };
   out.mods.push(...conditionModLines(defender, etat, cat));
   verser(out, ...drDesEffets(defender, etat, cat));
   if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...drPassifs(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat));

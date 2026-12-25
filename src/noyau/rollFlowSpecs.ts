@@ -1420,7 +1420,7 @@ export const FLOWS = paresseux({
       if (!actor || !pcCast || !pco) return null;
       const castT = castTestOf(pcCast, catalogueDu(s)); // l'incantation figée = l'« attaquant » de l'opposition
       const jet: JetDeTest = { porteur: actor.id, teste: pco.test, enDefense: true, ...contexteDuJet(pco) };
-      const oppVal = testValue(actor, pco.test, undefined, catalogueDu(s));
+      const oppVal = testValue(actor, { ...pco.test, ...contexteDuJet(pco), autrePartie: s.pendingCast?.casterId }, undefined, catalogueDu(s));
       // LDB 09 l.17 ; LDB 12 l.160.
       const oppBase = skillBaseValue(actor, sujetEmploye(actor, pco.test, catalogueDu(s)), catalogueDu(s));
       if (forced?.decidee) {

@@ -1594,9 +1594,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'augmentWeapon' && attendUnArgument(op)) {
     return { ...op, ...(op.addQualities ? { addQualities: remplir(op.addQualities) } : {}), ...(op.removeQualities ? { removeQualities: remplir(op.removeQualities) } : {}) };
   }
-  if (op.op === 'grantReverseToken' && attendUnArgument(op)) {
+  if (op.op === 'testMod' && attendUnArgument(op)) {
     if (arg === undefined) return null;
-    return { ...op, ...(op.competences ? { competences: remplir(op.competences) } : {}), ...(op.domaines ? { domaines: remplir(op.domaines) } : {}) };
+    return { ...op, ...(op.skills ? { skills: remplir(op.skills.map((r) => r.id)).map((id) => ({ id })) } : {}), ...(op.domains ? { domains: remplir(op.domains) } : {}) };
   }
   if (op.op === 'grantTalent' && op.talent.choix === true && arg !== undefined) return { ...op, talent: { id: op.talent.id, spec: arg } };
   if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
@@ -1620,7 +1620,7 @@ export const attendUnArgument = (op: GameOp): boolean =>
   op.op === 'freeReroll' ? !!op.competences?.includes(ARG_TEMPLATE)
       : op.op === 'augmentWeapon' ? op.objet === ARG_TEMPLATE || [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
       : op.op === 'objetPerdu' ? op.objet === ARG_TEMPLATE
-      : op.op === 'grantReverseToken' ? [op.competences, op.domaines].some((ids) => (ids as readonly string[] | undefined)?.includes(ARG_TEMPLATE))
+      : op.op === 'testMod' ? !!op.skills?.some(designeLArgument) || !!op.domains?.includes(ARG_TEMPLATE)
       : op.op === 'giveTrapping' ? op.aChoisir === true
         : op.op === 'grantTalent' && op.talent.choix === true;
 

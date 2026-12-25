@@ -916,7 +916,7 @@ function surLeDR(
 ): LigneDeDR[] {
   const c = porteurDuJet(s, { porteur: qui ?? null });
   const jet = x.teste && !('puissance' in x.teste) ? { ...x, teste: x.teste, cadre: x.cadreDuTest } : null;
-  const duPorteur = c && jet ? drDuPorteur(c, jet, !!x.combat, partieDuPorteur(s, c, jet, r !== null), cat).toute : [];
+  const duPorteur = c && jet ? drDuPorteur(c, jet, !!x.combat, partieDuPorteur(s, c, jet), cat).toute : [];
   const compte = r ? r.drDeSequelle ?? 0 : null;
   return [
     ...drDeLaDifficulte(x.difficulty, cat),

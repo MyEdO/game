@@ -295,33 +295,34 @@ export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible, ori
 
 let modulateur: ModulateurDesJets | undefined;
 
-/** Le dé de la relance qu'un tiers impose au Test réussi `jet`, `undefined` sans relance. Le noyau le pose
- *  (`brancherLeJeu`). Absent ⇒ aucune. LDB 48 l.197 */
-export type RelanceDUnTiers = (jet: JetDeTest) => number | undefined;
+/** Le dé qui relance aussitôt le Test `jet` d'issue `rendu` : celle qu'un tiers impose à une réussite, ou la relance gratuite
+ *  d'un porteur sans siège humain après un échec ; `undefined` sans relance. Le noyau le pose (`brancherLeJeu`). Absent ⇒
+ *  aucune. LDB 48 l.197 ; LDB 41 l.64 */
+export type RelanceAuDe = (jet: JetDeTest, rendu: TestResult) => number | undefined;
 
-let relanceDUnTiers: RelanceDUnTiers | undefined;
-let relancesDeTiers = 0;
+let relanceAuDe: RelanceAuDe | undefined;
+let relancesAuDe = 0;
 
-/** Pose la relance d'un tiers et REND la précédente, au patron de `poserLObservateurDesJets`. */
-export function poserLaRelanceDUnTiers(fn: RelanceDUnTiers | undefined): RelanceDUnTiers | undefined {
-  const precedente = relanceDUnTiers;
-  relanceDUnTiers = fn;
+/** Pose la relance au dé et REND la précédente, au patron de `poserLObservateurDesJets`. */
+export function poserLaRelanceAuDe(fn: RelanceAuDe | undefined): RelanceAuDe | undefined {
+  const precedente = relanceAuDe;
+  relanceAuDe = fn;
   return precedente;
 }
 
-/** Joue `fn` et dit si un tiers y a imposé une relance. LDB 12 l.40 */
-export function suivreLaRelanceDUnTiers<T>(fn: () => T): { valeur: T; relance: boolean } {
-  const avant = relancesDeTiers;
+/** Joue `fn` et dit si une relance y a été jouée au dé (`RelanceAuDe`). LDB 12 l.40 */
+export function suivreLaRelanceAuDe<T>(fn: () => T): { valeur: T; relance: boolean } {
+  const avant = relancesAuDe;
   const valeur = fn();
-  return { valeur, relance: relancesDeTiers > avant };
+  return { valeur, relance: relancesAuDe > avant };
 }
 
-/** Le jet neuf `rendu` de `jet`, ou ce qu'en fait la relance qu'un tiers lui impose, `rejouer` le jugeant au dé neuf, contre la même cible ; un
+/** Le jet neuf `rendu` de `jet`, ou ce qu'en fait sa relance au dé (`RelanceAuDe`), `rejouer` le jugeant au dé neuf, contre la même cible ; un
  *  Test relancé ne se relance pas. LDB 12 l.40 ; LDB 48 l.197 */
-function sousLaRelanceDUnTiers(jet: JetDeTest, rendu: TestResult, rejouer: (de: number, meme: Cible) => TestResult): TestResult {
-  const de = enRelance || !rendu.success ? undefined : relanceDUnTiers?.(jet);
+function sousLaRelanceAuDe(jet: JetDeTest, rendu: TestResult, rejouer: (de: number, meme: Cible) => TestResult): TestResult {
+  const de = enRelance ? undefined : relanceAuDe?.(jet, rendu);
   if (de === undefined) return rendu;
-  relancesDeTiers += 1;
+  relancesAuDe += 1;
   return relancer(() => rejouer(de, cibleDe({ ...rendu, drDAvantage: undefined })));
 }
 
@@ -366,17 +367,21 @@ function sousLesPartsDuPorteur(jet: JetDeTest, cible: Cible): { cible: Cible; ra
 export function jeterLeDe(
   jet: JetDeTest, roll: number, cible: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
-  return sousLaRelanceDUnTiers(jet, jugerLeDe(jet, roll, cible, base, policy, cat), (de, meme) => jugerLeDe(jet, de, meme, base, policy, cat));
+  return sousLaRelanceAuDe(jet, jugerLeDe(jet, roll, cible, base, policy, cat), (de, meme) => jugerLeDe(jet, de, meme, base, policy, cat));
 }
 
-/** Le dé `roll` de `jeterLeDe`, avant la relance qu'un tiers impose. */
+/** La `cible` de `jet` avec les sources de la portée de son porteur (`avecLaSourceDuPorteur`). */
+const sousLesSourcesDuPorteur = (jet: JetDeTest, cible: Cible): Cible =>
+  sourcesDuPorteur.filter((p) => p.porteur === jet.porteur).reduce((c, { source }) => {
+    const s = typeof source === 'function' ? source(jet, c) : source;
+    return s ? avecSource(c, s) : c;
+  }, cible);
+
+/** Le dé `roll` de `jeterLeDe`, avant sa relance au dé. */
 function jugerLeDe(
   jet: JetDeTest, roll: number, cibleDuJet: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
-  const cible = sourcesDuPorteur.filter((p) => p.porteur === jet.porteur).reduce((c, { source }) => {
-    const s = typeof source === 'function' ? source(jet, c) : source;
-    return s ? avecSource(c, s) : c;
-  }, cibleDuJet);
+  const cible = sousLesSourcesDuPorteur(jet, cibleDuJet);
   const m = modulateur?.(jet, roll, cible, enRelance ? { relance: true } : {});
   const prise = { ...(m && m.roll !== roll ? { deNaturel: roll } : {}), ...(m?.solde ? { soldeDAvantage: m.solde } : {}) };
   if (m?.reussite !== undefined) return observer(jet, { ...reussiteForcee(jet, 1, m.cible ?? cible, { impose: m.reussite }, base, policy, cat), dOffice: true });
@@ -626,33 +631,33 @@ function issueAuCoeur5e(r: number, target: number, cible: Cible, policy: TestPol
 }
 
 /** Ce qu'un jet neuf reçoit de son porteur, hors de sa cible : le solde net de ses sources d'Avantage et de Désavantage,
- *  ses modificateurs de DR, ceux d'une seule réussite, et les points de d100 que ses effets ajoutent au dé (`de`). CRB 024 l.50-54 ;
- *  LDB 10 l.19 ; VDM 07 l.445 */
-export interface ModulationDuJet { readonly solde: number; readonly dr: number; readonly reussite?: number; readonly de?: number }
-
-/** Le dé `roll` sous les points de d100 `de` d'un effet du porteur. */
-export const deModifie = (roll: number, de = 0): number => Math.min(100, Math.max(1, roll + de));
+ *  ses modificateurs de DR, ceux d'une seule réussite, et le Test jeté deux fois. CRB 024 l.50-54 ; LDB 10 l.19 ; VDM 07 l.422 */
+export interface ModulationDuJet extends Readonly<Pick<ReturnType<LectureDuPorteur>, 'deuxJets'>> { readonly solde: number; readonly dr: number; readonly reussite?: number }
 
 /** L'issue du dé `roll` contre `cible`, modulé comme `jeterLeDe` le module (`moduleParLeSolde`), sans porteur ni
  *  observateur : l'atome des probabilités et des espérances. CRB 024 l.50-63 */
 export function issueModulee(
   roll: number, cible: Cible, modulation: ModulationDuJet, base: number | undefined, policy: TestPolicy, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
-  const m = moduleParLeSolde(deModifie(roll, modulation.de), cible, modulation.solde, policy);
+  const m = moduleParLeSolde(roll, cible, modulation.solde, policy);
   return evaluateTest(m.roll, fabriquerCible({ ...cible, dr: cible.dr + m.dr + modulation.dr, reussite: cible.reussite + (modulation.reussite ?? 0) }), base, policy, cat);
 }
 
 /** La probabilité de réussir un Test de cible `cible` (avant bornage) au DR exigé `requis` (`auDRRequis`) : la part des
  *  cent jets que `evaluateTest` réussit, bandes automatiques comprises (LDB 12 l.28), chacun modulé (`issueModulee`) par
- *  la modulation reçue, ou par les seules sources de la cible. CRB 024 l.50-54 */
+ *  la modulation reçue, ou par les seules sources de la cible, et pesé par le nombre de paires qui le gardent quand le
+ *  Test se jette deux fois (`jeterLeD100`). CRB 024 l.50-54 ; VDM 07 l.422 */
 export function probabiliteDeReussite(
   cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-  { solde = soldeDesSources(cible.sources), dr = 0, de = 0 }: Partial<ModulationDuJet> = {}, requis = 0,
+  { solde = soldeDesSources(cible.sources), dr = 0, deuxJets }: Partial<ModulationDuJet> = {}, requis = 0,
 ): number {
   const p = policy ?? getTestPolicy(cat);
-  let reussis = 0;
-  for (let r = 1; r <= 100; r++) if (auDRRequis(issueModulee(r, cible, { solde, dr, de }, undefined, p, cat), requis)) reussis++;
-  return reussis / 100;
+  const des = Array.from({ length: 100 }, (_, i) => i + 1);
+  const reussis = des.filter((r) => auDRRequis(issueModulee(r, cible, { solde, dr }, undefined, p, cat), requis));
+  if (!deuxJets) return reussis.length / 100;
+  const rangs = des.map((r) => rangDeLIssue(evaluateTest(r, cible, undefined, p, cat)));
+  const paires = (r: number): number => rangs.reduce((n, x) => n + (x >= rangs[r - 1] ? 1 : 0) + (x > rangs[r - 1] ? 1 : 0), 0);
+  return reussis.reduce((n, r) => n + paires(r), 0) / 10000;
 }
 
 /** La `Cible` que mesure `t`, ses modificateurs de DR au total `dr`. */
@@ -675,8 +680,7 @@ export function seuilDeReussite(m: { target: number; drComptes?: number }, polic
 export function seuilModule(cible: Cible, modulation: ModulationDuJet, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const p = policy ?? getTestPolicy(cat);
   const { dr } = moduleParLeSolde(100, cible, modulation.solde, p);
-  const seuil = seuilDeReussite({ target: clampTarget(cible, p, cat).target, drComptes: cible.dr + dr + modulation.dr }, p, cat);
-  return Math.min(100, Math.max(0, seuil - (modulation.de ?? 0)));
+  return seuilDeReussite({ target: clampTarget(cible, p, cat).target, drComptes: cible.dr + dr + modulation.dr }, p, cat);
 }
 
 /** La `Cible` d'un jet POSÉ, telle que son constructeur l'a mesurée (`evaluateTest`, `forcedTR`), modificateurs de DR
@@ -792,7 +796,7 @@ export function jeterLeCombine(
 ): TestResult {
   const lire = (de: number): TestResult => combinerLesTests(jugerLeDe(jet1, de, target1, undefined, policy, cat), jugerLeDe(jet2, de, target2, undefined, policy, cat));
   const rendu = lire(roll);
-  return rendu.secondeLecture?.success ? sousLaRelanceDUnTiers(jet1, rendu, lire) : rendu;
+  return rendu.secondeLecture?.success ? sousLaRelanceAuDe(jet1, rendu, lire) : rendu;
 }
 
 /** L'issue `a` d'un Test combiné, qui porte sa seconde lecture `b` du même dé. LDB 12 l.206 */
@@ -951,7 +955,7 @@ export function bumpSL<T extends Omit<JetPose, 'success'> & { success?: Verdict;
 export function forcedTR(
   jet: JetDeTest, roll: number, cible: Cible, dr: { plancher: number } | { impose: number }, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
-  if (forceSansDe) modulateur?.(jet, roll, cible, { forcee: true });
+  if (forceSansDe) modulateur?.(jet, roll, sousLesSourcesDuPorteur(jet, cible), { forcee: true });
   return observer(jet, reussiteForcee(jet, roll, cible, dr, base, policy, cat));
 }
 

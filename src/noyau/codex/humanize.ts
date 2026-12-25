@@ -23,7 +23,6 @@ import { estContinue, sceneMetresPerTile, type Echelle } from '../../geometry/gr
 import { libelleEffet, type Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, NoeudDeRepartition, PartySelector } from '../../engine/flowCore';
 import type { CastingNumberMod, CastingNumberScope } from '../../engine/castingNumber';
-import { ajouteAuTest } from '../../engine/reverseToken';
 import type { PhenomenonScope } from '../../data/arcanePhenomena';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { graviteSchema } from '../../data/schemas/grammaire/justice';
@@ -1009,13 +1008,6 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         : o.skill ? refLabel('skills', o.skill, undefined, cat) : o.competenceDeGain ? t('codex.op.jetonDInversion.gain') : o.characteristic ? t('codex.op.jetonDInversion.car', { car: deElide(CHAR_LABELS[o.characteristic]) }) : t(o.contexte ? 'codex.op.jetonDInversion.tout' : 'codex.op.jetonDInversion.cible');
       const sort = o.sort ? t('codex.op.jetonDInversion.sort', { sort: refLabel('spells', o.sort, undefined, cat) }) : o.deLaBenediction ? t('codex.op.jetonDInversion.benediction') : '';
       const contexte = `${o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : ''}${sort}`;
-      if (ajouteAuTest(o)) {
-        const nommer = (ids: readonly string[], dataset: 'skills' | 'domains', aChoisir: string) => ids.map((id) => (designeLArgument({ id }) ? aChoisir : refLabel(dataset, { id }, undefined, cat))).join(t('codex.et'));
-        const vise = o.competences ? nommer(o.competences, 'skills', t('codex.op.prochainTest.competenceChoisie')) : quoi;
-        const domaine = !o.domaines ? '' : t('codex.op.prochainTest.domaine', { domaine: nommer(o.domaines, 'domains', t('codex.op.prochainTest.domaineChoisi')) });
-        return [...(o.dr !== undefined ? [t('codex.op.prochainTest.dr', { n: avecSigne(o.dr), quoi: vise, contexte, domaine })] : []),
-          ...(o.de !== undefined ? [t('codex.op.prochainTest.de', { n: avecSigne(o.de), quoi: vise, contexte, domaine })] : [])].join(', ');
-      }
       if (o.sens) {
         return t(o.sens === 'avantage' ? 'codex.op.avantageDeTest' : 'codex.op.desavantageDeTest', {
           quoi, contexte, fois: t(o.illimite ? 'op.inversionIllimitee' : 'op.inversionUneFois'),
@@ -1179,7 +1171,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const phrase = o.characteristic
         ? t(perte ? 'codex.op.modificateurDeTest.car.subit' : 'codex.op.modificateurDeTest.car.gagne', { mod, car: deElide(CHAR_LABELS[o.characteristic]), main })
         : t(perte ? 'codex.op.modificateurDeTest.subit' : 'codex.op.modificateurDeTest.gagne', { mod, main });
-      const deLaCompetence = (r: NonNullable<typeof o.skills>[number]) => deElide(refLabel('skills', r, undefined, cat));
+      const deLaCompetence = (r: NonNullable<typeof o.skills>[number]) => deElide(designeLArgument(r) ? t('codex.op.modificateurDeTest.competenceChoisie') : refLabel('skills', r, undefined, cat));
       const vises = [
         ...(o.skills ? [` ${o.skills.map(deLaCompetence).join(t('codex.ou'))}`] : []),
         ...(o.movementOnly ? [t('codex.op.modificateurDeTest.mouvement')] : []),
@@ -1190,7 +1182,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       ].join('');
       const terrain = !o.terrain ? '' : 'id' in o.terrain ? t('codex.op.modificateurDeTest.terrain', { terrain: refLabel('terrainsDElection', o.terrain, undefined, cat) }) : t('codex.op.modificateurDeTest.terrainDuTrait');
       const contre = [...(o.psych ?? []).map((id) => refLabel('psychologies', { id }, undefined, cat)), ...(o.groupes ?? []).map((id) => refLabel('groups', { id }, undefined, cat)), ...(o.groupesAdverses ? [t('codex.op.modificateurDeTest.adversaires')] : [])];
-      const domaines = o.domains ? t('codex.op.modificateurDeTest.domaine', { noms: o.domains.map((id) => refLabel('domains', { id }, undefined, cat)).join(t('codex.ou')) }) : '';
+      const domaines = o.domains ? t('codex.op.modificateurDeTest.domaine', { noms: o.domains.map((id) => (designeLArgument({ id }) ? t('codex.op.modificateurDeTest.domaineChoisi') : refLabel('domains', { id }, undefined, cat))).join(t('codex.ou')) }) : '';
       const contexte = o.saufContexte ? t('codex.op.modificateurDeTest.exclusion', { contexte: libelleDeValeur(contexteDeTestSchema, o.saufContexte) })
         : o.contexte && !o.psych ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}${domaines}` : '';
       return `${phrase}${vises}${contexte}${terrain}${contre.length ? t('codex.op.modificateurDeTest.contre', { traits: contre.join(t('codex.ou')) }) : ''}${o.menace ? t('codex.op.modificateurDeTest.menace', { menace: specLabel('talents', 'resistance', o.menace, cat) }) : ''}${o.quand ? t('codex.op.modificateurDeTest.condition', { condition: humanizeCondition(o.quand, [], false, cat) }) : ''}${o.perSL ? ` (${humanizePerSL(o.perSL)})` : ''}${usageDit(o)}${echeance(o, cat)}${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;

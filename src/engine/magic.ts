@@ -901,16 +901,17 @@ export function consignerLaPriere(c: PorteurDePrieres, spellId: string, cibleIds
  * Durée d'un sort à l'échelle de l'HORLOGE (LDB 47), en minutes à partir de `now`, depuis la durée
  * STRUCTURÉE : `{clock}` (« 1 heure », « (Bonus de FM) jours »…) résolu contre le lanceur au DR `sl` du lancer, `{untilDawn}`
  * (« Jusqu'au lever du soleil » = prochaine aube ; à l'aube pile, un cycle entier), `{prochaineFete}` (VDM 11 l.446). `de` : le dé tombé de la durée. Null pour les autres
- * échelles (Rounds / Instantané / Spécial) — l'appelant n'invente RIEN. Zéro parsing de chaîne.
+ * échelles (Rounds / Instantané / Spécial) — l'appelant n'invente RIEN. Zéro parsing de chaîne. `fois` : la durée répétée,
+ * dans son unité. LDB 47 l.15
  */
-export function durationClockMinutes(duration: SpellDuration | null | undefined, caster: Combatant, now: number, sl: number, cat: Catalogue = catalogueDuProcessus(), de?: number): number | null {
+export function durationClockMinutes(duration: SpellDuration | null | undefined, caster: Combatant, now: number, sl: number, cat: Catalogue = catalogueDuProcessus(), de?: number, fois = 1): number | null {
   if (!duration) return null;
   if (duration.kind === 'untilDawn') {
-    return minutesJusquALAube(now, cat);
+    return minutesJusquALAube(now, cat) * fois;
   }
-  if (duration.kind === 'prochaineFete') return minutesJusquALaFete(now, duration.fetes, cat);
+  if (duration.kind === 'prochaineFete') return minutesJusquALaFete(now, duration.fetes, cat) * fois;
   if (duration.kind !== 'clock') return null;
-  const n = valeurAuDR(duration.value, caster, { issue: issueDeMarge(sl), drDIncantation: sl }, cat) * (duration.de ? garanti(de, duration.kind, 'dé de la durée') : 1);
+  const n = valeurAuDR(duration.value, caster, { issue: issueDeMarge(sl), drDIncantation: sl }, cat) * (duration.de ? garanti(de, duration.kind, 'dé de la durée') : 1) * fois;
   switch (duration.unit) {
     case 'minutes': return n;
     case 'hours': return n * 60;

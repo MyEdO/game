@@ -99,7 +99,7 @@ describe('Le choix se fait au lancer, une fois', () => {
     expect(ids).not.toContain(`competence/${avancee[1].id}`);
     jouer('methode-essai-erreur', 'c', 'competence/calme', 2);
     expect(qui('c').activeEffects).toEqual([
-      expect.objectContaining({ reverseToken: { competences: ['calme'], dr: 2 } }), expect.objectContaining({ freeReroll: true, competencesDeRelance: ['calme'] }),
+      expect.objectContaining({ passive: [{ op: 'testMod', amount: 2, unite: 'dr', skills: [{ id: 'calme' }], usage: 'prochain' }] }), expect.objectContaining({ freeReroll: true, competencesDeRelance: ['calme'] }),
     ]);
   });
 

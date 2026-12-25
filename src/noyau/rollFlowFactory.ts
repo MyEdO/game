@@ -42,7 +42,7 @@ import { prendreLUsageDeSeance } from '../engine/usagesDeSeance';
 import type { MenaceId } from '../engine/menace';
 import { changeLIssue, issuesOffertes, type SourceDUsage } from '../engine/issueDeSeance';
 import { consommerLaRelance, relanceGratuite, type JetARelancer } from '../engine/activeFlags';
-import { finDEffet, modificateurAuChoix, removeActiveEffects } from '../engine/conditions';
+import { finDEffet, modificateurAuChoix } from '../engine/conditions';
 import { cadenceAuto } from '../engine/cadence';
 import { d100, type DiceSpec } from '../engine/dice';
 import { battleRng } from './battleRng';
@@ -89,7 +89,8 @@ import {
   deciderLeTest,
   type IssueDecidee,
   type VerdictDuJet,
-  suivreLaRelanceDUnTiers,
+  suivreLaRelanceAuDe,
+  jeterLeD100,
 } from '../engine/tests';
 import {
   applyReverse,
@@ -647,7 +648,7 @@ function opRoll<P extends PendingBase>(
   rolled: boolean, resolveNormal: () => Partial<P> | null, commit: Commit<P>,
 ): void {
   if (fermetureDuLancer(rolled)) return;
-  const { valeur: patch, relance } = suivreLaRelanceDUnTiers(resolveNormal);
+  const { valeur: patch, relance } = suivreLaRelanceAuDe(resolveNormal);
   if (patch) commit(patch, relance ? { rerolled: true } : undefined);
 }
 
@@ -695,6 +696,21 @@ export function relanceDeLIA(get: Get, set: Set, jet: JetDeTest): number | undef
   if (!c || !porteur || !effectivelyHostile(c, porteur) || (tenuParUnHumain(s, c.id) && !cadenceAuto())) return undefined;
   depenserLaChance(c, get, set, (depense) => depense());
   return d100(battleRng());
+}
+
+/** Le dé de la relance gratuite que le porteur sans siège humain de `jet`, raté en `rendu`, joue aussitôt
+ *  (`relanceDuJet`), le pire de deux si elle est trompeuse ; `undefined` : aucune, ou une qui coûte. Politique maison.
+ *  LDB 41 l.64 ; LDB 23 l.118 ; PDTC 35 l.13 ; LDB 12 l.40 */
+export function relanceGratuiteDeLIA(get: Get, set: Set, jet: JetDeTest, rendu: TestResult): number | undefined {
+  const s = get();
+  const c = jet.porteur === null || rendu.forcee ? null : porteurParId(s, jet.porteur);
+  if (!c || tenuParUnHumain(s, c.id)) return undefined;
+  const gratuite = relanceDuJet(c, { teste: jet.teste, psych: jet.psych, ...(jet.attaque ? { attaque: { manquee: true } } : {}) }, true);
+  if (!gratuite || gratuite.regimeDeRelance?.cout) return undefined;
+  if (consommerLaRelance(c, gratuite)) journaliser(get, set, [finDEffet(c, gratuite)], 'information', { actorId: c.id });
+  const de = () => jeterLeD100(jet, cibleDe(rendu), battleRng(), s.catalogue);
+  const premier = de();
+  return gratuite.relanceTrompeuse ? Math.max(premier, de()) : premier;
 }
 
 /** Chance « +1 DR » (LDB 17 l.24). */
@@ -1131,7 +1147,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         }
       : () => spec.resolve(s, loc.slot, actor, get, {}, p);
     const reserve = garanti(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)).forcerLaReussite?.reserve, actor.id, 'réserve du forçage');
-    return opForceSuccess(actor, reserve, () => auChefDeGuerre(get, loc.slot, actor, () => forcerLeJet(s, loc.slot, resolveForced)), get, set, loc.commit);
+    return opForceSuccess(actor, reserve, () => auChefDeGuerre(get, loc.slot, actor, () => sousLesPrises(s, loc.slot, p, get, () => forcerLeJet(s, loc.slot, resolveForced))), get, set, loc.commit);
   };
   const handlers: RollFlowHandlers = {
     fermetures(get, pid) {
@@ -1227,7 +1243,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const s = get(); const p = pendingJouable(s); if (!p) return;
       if (spec.onRoll) {
         if (fermetureDuLancer(jetPose(p, s))) return;
-        const { relance } = suivreLaRelanceDUnTiers(() => sousLesPrises(s, p as unknown as Slot, p, get, () => spec.onRoll!(get, set, p)));
+        const { relance } = suivreLaRelanceAuDe(() => sousLesPrises(s, p as unknown as Slot, p, get, () => spec.onRoll!(get, set, p)));
         const pose = relance && pendingOf(get());
         if (pose) locate(set, get, pose, pid)?.commit({}, { rerolled: true });
         return;
@@ -1262,10 +1278,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const fermee = fermetureDuModificateur(s, p, loc.slot, actor);
       if (fermee || !actor) { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: fermee ?? 'sansActeur' }); return; }
       const jet = garanti(jetDuDe(s, loc.slot, actor, p), actor.id, 'Test du bonus joué');
-      const { effet, source } = garanti(modificateurAuChoix(actor, jet, s.catalogue), actor.id, 'bonus au choix du porteur');
-      const portes: Applique = [];
-      loc.commit({ modificateurJoue: source } as Partial<Slot>, { touch: true, depense: () => removeActiveEffects(actor, (e) => e === effet, portes, s.catalogue) });
-      get().ecrireAuJournal([finDEffet(actor, effet), ...portes]);
+      const { source } = garanti(modificateurAuChoix(actor, jet, s.catalogue), actor.id, 'bonus au choix du porteur');
+      loc.commit({ modificateurJoue: source } as Partial<Slot>, { touch: true });
     },
     prisesEnAttente(get, pid) {
       const s = get(); const p = pendingOf(s); if (!p) return null;

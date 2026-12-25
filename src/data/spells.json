@@ -10625,9 +10625,9 @@
                             },
                             "ignoreTB": false,
                             "ignoreAP": false,
-                        "typeDeDegats": {
-                          "id": "feu"
-                        }
+                            "typeDeDegats": {
+                              "id": "feu"
+                            }
                           },
                           {
                             "op": "condition",
@@ -33892,11 +33892,15 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "grantReverseToken",
-                      "competences": [
-                        "$arg"
+                      "op": "testMod",
+                      "amount": 2,
+                      "unite": "dr",
+                      "skills": [
+                        {
+                          "id": "$arg"
+                        }
                       ],
-                      "dr": 2
+                      "usage": "prochain"
                     }
                   ]
                 }
@@ -34093,16 +34097,14 @@
                           "on": "target",
                           "ops": [
                             {
-                              "op": "grantReverseToken",
-                              "skill": {
-                                "id": "langue",
-                                "spec": "magick"
-                              },
+                              "op": "testMod",
+                              "amount": 1,
+                              "unite": "dr",
                               "contexte": "incantation",
-                              "domaines": [
+                              "domains": [
                                 "$arg"
                               ],
-                              "dr": 1,
+                              "usage": "prochain",
                               "durationRounds": 2
                             }
                           ]
@@ -36912,11 +36914,14 @@
                   "on": "caster",
                   "ops": [
                     {
-                      "op": "grantReverseToken",
-                      "competences": [
-                        "$arg"
+                      "op": "testMod",
+                      "amount": 10,
+                      "skills": [
+                        {
+                          "id": "$arg"
+                        }
                       ],
-                      "de": -10
+                      "usage": "prochain"
                     }
                   ]
                 }
@@ -36935,11 +36940,14 @@
                   "on": "caster",
                   "ops": [
                     {
-                      "op": "grantReverseToken",
-                      "competences": [
-                        "$arg"
+                      "op": "testMod",
+                      "amount": -10,
+                      "skills": [
+                        {
+                          "id": "$arg"
+                        }
                       ],
-                      "de": 10
+                      "usage": "prochain"
                     }
                   ]
                 }

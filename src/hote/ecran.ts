@@ -128,6 +128,8 @@ import {
   lieuDeLActivite,
   banqueDInterlude,
   type LieuDInterlude,
+  acteursEnJeu,
+  chanceDisponible,
   porteurParId,
   locationLabel,
   refLabel,
@@ -2132,7 +2134,7 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
       ...etatsEnPuces(actif.etats, cat),
     ],
     ...(arme.length ? { arme } : {}),
-    reserves: reservesDuPorteur(porteur, 'test'),
+    reserves: reservesDuPorteur(porteur, 'test', chanceDisponible(porteur, acteursEnJeu(etat))),
     ...(recharge && vers ? {
       charge: jauge('charge', t('ecran.jauge.charge'), [reloadProgressOf(recharge.porteur, recharge.arme), seuilDeRecharge(recharge.porteur, vers, cat).seuil]),
     } : {}),
@@ -2689,7 +2691,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     'fenetre.etape': etape.length ? [ligne('etape', etape.join(t('ecran.separateur')))] : [],
     'fenetre.corps': corps.map((e) => {
       const porteur = e.type === 'jet' && e.combattant !== null && testeurs.has(e.combattant) ? porteurParId(etat, e.combattant) : undefined;
-      return porteur ? { ...e, reserves: reservesDuPorteur(porteur, 'test') } : e;
+      return porteur ? { ...e, reserves: reservesDuPorteur(porteur, 'test', chanceDisponible(porteur, acteursEnJeu(etat))) } : e;
     }),
     'fenetre.reglages': enReglage.map((g) => testeursEnVue(etat, g)),
     ...infirmerie(etat, enReglage),

@@ -485,10 +485,12 @@ export {
   capDuGroupe,
   casesDuGroupe,
   meneurDuMonde,
+  acteursEnJeu,
   porteurParId,
   actorIn,
   aAgiCeRound,
 } from './monde/combatants';
+export { chanceDisponible } from './reserveCommune';
 export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
 export { assoirALaPlace, ECRITURES_DES_PORTEURS, retraitOffert, type PatchDeZone } from './sceneEdit';
 export { toneOf, type CombatEvent } from './combatLog';

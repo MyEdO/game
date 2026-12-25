@@ -28,6 +28,7 @@ import { nomDe } from '../engine/nom';
 import { incomingAttackLines } from '../engine/ops';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
 import { ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
+import { ancreDeLaZdE } from '../engine/spellRange';
 import { cibleSansVue } from '../engine/sequellesDuTest';
 import { sizeGap } from '../engine/size';
 import { effectiveSkillCharKey, peutTenter, type SujetContextualise, type TestDesigne } from '../engine/skills';
@@ -199,7 +200,7 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
   const lanceur = garanti(actorIn(enIncantation, pc.casterId), pc.casterId, 'lanceur');
   const spell = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort'); // LDB 47 l.21
   const cibles = ciblesDeLIncantation(enIncantation, pc, spell);
-  garanti(cibles[0], pc.targetId, 'cible du sort');
+  if (ancreDeLaZdE(spell) === undefined) garanti(cibles[0], pc.targetId, 'cible du sort');
   const exposees = castAfterCrit(lance, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.resisted) : [];
   for (const cible of battle ? exposees : []) {
     if (pc.contacts?.[cible.id]) continue;

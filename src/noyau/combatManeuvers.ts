@@ -20,7 +20,8 @@ import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
-import { contexteDeQuiSOppose, rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { contexteDeQuiSOppose } from '../engine/decisionDuTest';
+import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { gacherLaVisee } from './visee';
 import {
   comptePorteursDeSuite,

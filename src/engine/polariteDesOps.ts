@@ -78,7 +78,6 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'severiteSubie': return op.amount < 0;
     case 'paliersDeCharge': return !!op.aucun;
     case 'gainMultiplie': return !!op.soin;
-    case 'grantReverseToken': return (op.dr ?? 0) > 0 || (op.de ?? 0) < 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
     case 'testMod': return montantSigne({ amount: op.amount }, cat) > 0;
     case 'diseaseTestMod': return op.amount > 0;
@@ -119,7 +118,6 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;
     case 'charMod': return montantSigne({ amount: op.mod }, cat) < 0;
     case 'paliersDeCharge': return !op.aucun;
-    case 'grantReverseToken': return (op.dr ?? 0) < 0 || (op.de ?? 0) > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;
     case 'testMod': return montantSigne({ amount: op.amount }, cat) < 0;
     case 'diseaseTestMod': return op.amount < 0;
