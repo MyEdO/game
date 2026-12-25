@@ -459,6 +459,9 @@ import {
   type OptionDuLancement,
 } from '../engine/optionsDuLancement';
 import { optionDesignee } from '../engine/optionsDuChoix';
+import type { ObjetVise } from '../engine/items';
+import { caseDuRegard } from './visionState';
+import { aPorteeDe } from './monde/exploreNav';
 import { slBonus, valeurSansTirage, valeurAuDR, type DrsDuCtx } from '../engine/formule';
 import {
   aUnePasseDuLanceur,
@@ -660,7 +663,7 @@ import {
 } from '../engine/items';
 import { objetsDuSort } from '../engine/objetsDuSort';
 import type { FormuleSansTirage } from '../engine/ops';
-import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
+import { crochetDuSol, porteurDuLot, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
 import { payerLesVictoires } from './paieDesAmbitions';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { bouclierDeLaDefense, casesDeLaPoussee, payerLaReaction, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
@@ -8048,7 +8051,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
   if (horsDeLaCible) return { reason: 'cible-invalide', refus: horsDeLaCible };
   const detourne = toucheParLIncantation(spell) ? refusDuDetourne(get, caster, target) : null;
   if (detourne) return { reason: 'cible-invalide', refus: detourne };
-  if (spell.cibleObjet && !objetsDuSort(caster, target, spell, undefined, cat).length) return { reason: 'cible-invalide', refus: { motif: 'sansObjetVise', sort: { id: spell.id } } };
+  if (spell.cibleObjet && !objetsQueViseLeSort(s, caster, target, spell, undefined).length) return { reason: 'cible-invalide', refus: { motif: 'sansObjetVise', sort: { id: spell.id } } };
   if (!s.battle || !caster.pos || !target.pos || caster.id === target.id) return null;
   const range = porteeAvecSesOptions(caster, spell, echelleDe(s.scene), cat);
   if (range != null && distanceDeCombat(s.scene, caster, target, cat) > range)
@@ -8570,6 +8573,19 @@ const optionsDePortee = (caster: Combatant, spell: SortJoue, cat: Catalogue): Op
 function porteeAvecSesOptions(caster: Combatant, spell: SortJoue, echelle: Echelle, cat: Catalogue): number | null {
   const portees = [spell, ...optionsDePortee(caster, spell, cat).map((o) => choixDuLanceur(spell, {}, [o]))].map((s) => porteeDuSort(caster, s, echelle, cat));
   return portees.some((p) => p === null) ? null : Math.max(...portees.map(Number));
+}
+
+/** Les objets que vise `spell` de `caster` sur `cible` (`objetsDuSort`), et ceux du sol à sa portée quand le lanceur se prend pour cible
+ *  (`cibleObjet.sol`). MyEdO/game#6255 */
+export function objetsQueViseLeSort(s: JeuAvecCatalogue, caster: Combatant, cible: Combatant, spell: SortJoue, drs: DrsDuCtx | undefined): ObjetVise[] {
+  const cat = catalogueDu(s);
+  const surLaCible = objetsDuSort(caster, cible, spell, drs, cat);
+  const { scene, objetsAuSol } = s;
+  const depuis = caseDuRegard(s, caster);
+  if (!spell.cibleObjet?.sol || caster.id !== cible.id || !scene || !depuis) return surLaCible;
+  const portee = porteeAvecSesOptions(caster, spell, echelleDe(scene), cat);
+  const auSol = scene.entities.filter((e) => objetsAuSol[e.id] && (portee === null ? aPorteeDe(scene, depuis, e, cat) : distanceEntre(echelleDe(scene), depuis, e.pos) <= portee));
+  return [...surLaCible, ...auSol.flatMap((e) => objetsDuSort(caster, porteurDuLot(caster, objetsAuSol[e.id]), spell, drs, cat).map((o): ObjetVise => ({ ...o, lieu: 'sol' })))];
 }
 
 /** Aucun pas de Surincantation : la forme initiale d'une ZdE. */
@@ -9579,7 +9595,7 @@ export function jouerLeSortLance(get: Get, set: SetFn, caster: Combatant, target
   const centreDirect = centreDirectDeLaZone(spell, caster, target);
   const lignes = cibleAdmise
     ? runCastFlow(get, set, target, caster, spellFlowFor(spell.effects, 'target'),
-      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell, objetVise: objetsDuSort(caster, target, spell, { issue: issueDeMarge(sl), drDIncantation: sl, drDOption: 0 }, get().catalogue)[0]?.uid }))
+      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell, objetVise: objetsQueViseLeSort(get(), caster, target, spell, { issue: issueDeMarge(sl), drDIncantation: sl, drDOption: 0 })[0]?.uid }))
     : [];
   if (aUnePasseDuLanceur(spell.effects)) {
     lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'),
@@ -10111,7 +10127,7 @@ export function applyCast(
   const drDuLancer = res.sl;
   /** L'objet de `t` que vise le sort : le choisi, sinon le premier. CRB 071 l.444 */
   const objetsVises = new Map(targets.map((t) => {
-    const possibles = objetsDuSort(caster, t, spell, { issue: issueDeMarge(drDuLancer), drDIncantation: drDuLancer, drDOption }, get().catalogue);
+    const possibles = objetsQueViseLeSort(get(), caster, t, spell, { issue: issueDeMarge(drDuLancer), drDIncantation: drDuLancer, drDOption });
     return [t.id, possibles.find((o) => o.uid === extras?.objetsVises?.[t.id]) ?? possibles[0]];
   }));
   const objetDe = (t: Combatant): { objetVise?: string } => {

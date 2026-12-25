@@ -236,7 +236,8 @@ export function porteurDeLaFiche(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
   return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id, accueilDuGroupe(s)) : undefined;
 }
 
-function predictionDeLaFiche(destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {
+/** La prédiction `destinee` : son texte, et la rangée tirée qui la porte. */
+export function predictionDeLaFiche(destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {
   const { nature } = destinee;
   if (nature !== 'table') return { nature, texte: destinee.texte, ligne: null };
   const rangee = rangeesNommees(cat).find((r) => r.rangee.id === destinee.rangee)?.rangee;

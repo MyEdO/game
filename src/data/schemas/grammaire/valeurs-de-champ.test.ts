@@ -280,6 +280,7 @@ const NOMMES = [
   'corps|least|membreAttaquant|jambe',
   // `armeAdverseSchema` (#6026) : ce qui touche le porteur, lu par la Condition `armeAdverse`.
   'corps|metal|leather|chaos|peau',
+  'corruption|motivation|destinee|intention',
   // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`, ou que varie l'op `gainResource`.
   'fortune|fate|determination|resilience|perteDeResilience',
   // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
@@ -625,6 +626,7 @@ const NOMMES = [
   domaineDuChaosSchema.options.join('|'),
   // `natureDeMentionSchema` (`grammaire/valeurs.ts`, #4053) : la nature d'une mention de dotation.
   'personne|bete|vehicule|immeuble|titre|intangible',
+  'personne|presences|objet|indice',
   // `topUpAdvantage.amount` (`grammaire/mecanique.ts`, `ouReserve`) : le gabarit d'instance `INDICE_TEMPLATE`
   // (`engine/flowCore`), réservé à côté de la formule et nommé « valeur de l'indice ».
   '$indice',

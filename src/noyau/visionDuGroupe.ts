@@ -171,6 +171,10 @@ export function pnjDeSceneEnVue(etat: Jeu, id: string): Combatant | undefined {
   return entiteEnVue(etat, id) && pnjDeSceneHorsRencontre(etat, id, accueilDuGroupe(etat));
 }
 
+/** Les PNJ de la scène hors rencontre que le groupe connaît (`pnjDeSceneEnVue`). */
+export const pnjsEnVue = (etat: Jeu): Combatant[] =>
+  (etat.scene?.entities ?? []).flatMap((e) => (e.kind === 'personnage' && pnjDeSceneEnVue(etat, e.id)) || []);
+
 /** Le nom du porteur `id` tel que le groupe le connaît : son `label` s'il est en vue (`porteurEnVue`), sinon le nom
  *  neutre `vision.horsDeVue` ; sans porteur, celui de l'employé d'une Entreprise (`nomDeLAidant`) ou de l'entité de la scène qu'il connaît (`nomDEntite`), sinon `null`.
  *  Une bête possédée se nomme par le registre (`possessionLabel`), jamais par sa projection : `projeterLaBete` nomme sa

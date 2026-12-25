@@ -46,7 +46,7 @@ import {
 import { getTestPolicy } from './testPolicy';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitCapability } from './traits/dispatch';
-import { isHeld, itemCapability } from './capabilities';
+import { isHeld, itemCapability, objetsAuMonde } from './capabilities';
 import { porteeDuContact, type SortDeContact } from './sortDeContact';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import {
@@ -1809,8 +1809,8 @@ export function malepierreCharge(chargesRemaining: number, dr: number, ratePerDR
  *  masque plus indéfiniment une seconde pierre intacte portée par le même combattant. `undefined` =
  *  aucun objet de ce type porté, ou tous épuisés. */
 export function malepierreItemOf(c: Combatant): ItemInstance | undefined {
-  return (c.items ?? []).find((it) => {
-    if (it.destroyed || it.horsDuMonde) return false;
+  return objetsAuMonde(c).find((it) => {
+    if (it.destroyed) return false;
     const reserve = it.niReserve ?? it.niPerGram;
     return reserve != null && reserve > 0;
   });

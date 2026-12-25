@@ -91,6 +91,8 @@ export {
   type CampDuJet,
   type ContexteDuJet,
   type Designe,
+  type FaitRevele,
+  type IntentionRevelee,
   type EntreeDuCoup,
   type EntreeDuJournal,
   type RaisonDuRefus,
@@ -451,7 +453,7 @@ export { zoneEnPose } from './targetingHolder';
 export { solDuTour, validTargets, type CheminVise, type SolDuTour, type ZoneVisee } from './targeting';
 export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
-export { quiTientLaMain, withActingSeat } from './netOwnership';
+export { ownsLocal, quiTientLaMain, withActingSeat } from './netOwnership';
 export {
   fermerLeSiege,
   offreDuRoleDeMJ,
@@ -1159,3 +1161,4 @@ export { taverneEnVue } from './tavernFlow';
 export { enCourse, roleDansLaPoursuite } from './coureurs';
 export { pursuitOf } from './pursuitFlow';
 export { courseEnPointsOf, ecartAuPlusProche, type CourseEnPoints } from './poursuiteComplexe';
+export { presencesRevelees, type PresenceRevelee } from './revelation';

@@ -39,6 +39,8 @@ import {
   tonDuFait,
   type ContexteDuJet,
   type Designe,
+  type FaitRevele,
+  type IntentionRevelee,
   type DureeDuFait,
   type EntreeDuCoup,
   type EntreeDuJournal,
@@ -101,7 +103,7 @@ import {
   type SeaWeather,
   type WindDirection,
   estLeMJ,
-  type Jeu,
+  ownsLocal,
 } from '../noyau/index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { graviteSchema } from '../data/schemas/grammaire/justice';
@@ -158,12 +160,19 @@ export function redigerLEntree(e: EntreeDuJournal): string | null {
   return texte !== null && e.rattache ? t('journal.rattache', { texte }) : texte;
 }
 
-/** La phrase de l'entrée `e` pour le siège local de `s` : `null` sans texte, ou réservée au MJ (`auMJ`) quand il ne l'est pas. */
-export const texteAuSiege = (e: EntreeDuJournal, s: Pick<Jeu, 'net'>): string | null => (e.auMJ && !estLeMJ(s) ? null : redigerLEntree(e));
+/** Ce qu'il faut de l'état pour savoir ce que lit son siège local. */
+type EtatDuSiege = Parameters<typeof ownsLocal>[0];
+
+/** Le siège local de `s` lit-il l'entrée `e` : réservée au MJ (`auMJ`), il l'est ; au siège d'un porteur (`auSiegeDe`), il le tient. */
+export const seLitAuSiege = (e: EntreeDuJournal, s: EtatDuSiege): boolean =>
+  !(e.auMJ && !estLeMJ(s)) && !(e.auSiegeDe !== undefined && !ownsLocal(s, e.auSiegeDe));
+
+/** La phrase de l'entrée `e` pour le siège local de `s` : `null` sans texte, ou quand il ne la lit pas (`seLitAuSiege`). */
+export const texteAuSiege = (e: EntreeDuJournal, s: EtatDuSiege): string | null => (seLitAuSiege(e, s) ? redigerLEntree(e) : null);
 
 /** Le texte de l'entrée `e` au journal que lit le siège local de `s` (`texteAuSiege`) : `null` aussi quand elle est arrivée
  *  loin du groupe (`ailleurs`). MyEdO/game#7574 */
-export const texteAuJournal = (e: EntreeDuJournal, s: Pick<Jeu, 'net'>): string | null => (e.ailleurs ? null : texteAuSiege(e, s));
+export const texteAuJournal = (e: EntreeDuJournal, s: EtatDuSiege): string | null => (e.ailleurs ? null : texteAuSiege(e, s));
 
 /** La phrase d'une entrée sans la marque de son rattachement : celle qu'un hôte range sous l'entrée qu'elle détaille. */
 export function redigerSansRattache(e: EntreeDuJournal): string | null {
@@ -233,6 +242,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
         ? t('journal.zone.deplacee', { zone: libelleDeLaSource(e.zone), cap: libelleDeValeur(dir8Schema, e.deplacement.cap), metres: e.deplacement.metres })
         : t('journal.zone.surPlace', { zone: libelleDeLaSource(e.zone) });
       return t('journal.zone.posee', { zone: libelleDeLaSource(e.zone), rounds: e.rounds, vue: e.bloqueLaVue ? t('journal.zone.bloqueLaVue') : '' });
+    case 'revelation': return texteDeLaRevelation(e.revele);
     case 'geste': return texteDuGeste(e.acteur, e.geste);
     case 'etapeDuSort': return texteDeLEtapeDuSort(e.etape);
     case 'jalon': return texteDuJalon(e.jalon);
@@ -251,6 +261,26 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
       roll: e.roll,
       total: lectureDuTotal(e, e.total),
     });
+  }
+}
+
+/** Ce que dit l'intention `i` de `nom`. */
+function texteDeLIntention(nom: string, i: IntentionRevelee): string {
+  if (i.nature === 'camp') return t(i.hostile ? 'journal.revelation.intention.hostile' : 'journal.revelation.intention.sansHostilite', { nom });
+  if (i.nature === 'but') return t('journal.revelation.intention.but', { nom, but: t(`lieu.but.${i.but}`), lieu: i.lieu });
+  return t(i.nature === 'attaque' ? 'journal.revelation.intention.attaque' : 'journal.revelation.intention.rien', { nom });
+}
+
+/** La phrase de ce que l'op `reveler` dit au lanceur. */
+function texteDeLaRevelation(r: FaitRevele): string {
+  switch (r.quoi) {
+    case 'corruption': return t('journal.revelation.corruption', { nom: r.nom, points: r.points, s: pluriel(r.points) });
+    case 'motivation': return r.motivation === undefined ? t('journal.revelation.motivation.aucune', { nom: r.nom }) : t('journal.revelation.motivation', { nom: r.nom, motivation: refLabel('motivations', { id: r.motivation }) });
+    case 'destinee': return r.prediction === undefined ? t('journal.revelation.destinee.aucune', { nom: r.nom }) : t('journal.revelation.destinee', { nom: r.nom, prediction: r.prediction });
+    case 'intention': return texteDeLIntention(r.nom, r.intention);
+    case 'presences': return r.noms.length ? t('journal.revelation.presences', { n: r.metres, noms: r.noms.join(', ') }) : t('journal.revelation.presences.aucune', { n: r.metres });
+    case 'objetSansSecret': return t('journal.revelation.objetSansSecret');
+    case 'aucunIndice': return t('journal.revelation.aucunIndice');
   }
 }
 
@@ -1152,7 +1182,7 @@ export function texteDuVentDuFleuve({ force, direction }: { force: string; direc
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': case 'differe': return tonDuFait(e.fait);
-    case 'plaie': return 'neutre';
+    case 'plaie': case 'revelation': return 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'dePose': case 'lotDeDes': case 'usageDeSeance': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'repasDuTalent': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
     case 'chirurgie': return 'neutre';

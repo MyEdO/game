@@ -5,6 +5,7 @@
  * pour les seules clés de cette table, et un hôte (`argumentsDuVerbe`, `src/hote/geste.ts`) refuse un id que la table ne
  * rend pas. Un genre neuf : un alias et une entrée ici, rien dans l'hôte.
  */
+import { pnjsEnVue } from './visionDuGroupe';
 import type { Jeu } from './etat';
 import type { ActionId } from '../data';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -375,7 +376,7 @@ const lesCombattants = (s: Jeu) => avecLaBataille(s, s.battle ? s.party : [...s.
 /** Les porteurs des objets et des panoplies : les combattants, et hors combat la réserve de la compagnie du groupe
  *  (`herosHorsScene`). */
 const lesPorteurs = (s: Jeu) => avecLaBataille(s, herosHorsScene(s));
-const lesCiblesDeSort = (s: JeuDesDesignations) => [...lesCombattants(s), ...betesHorsRencontre(s)];
+const lesCiblesDeSort = (s: JeuDesDesignations) => [...lesCombattants(s), ...betesHorsRencontre(s), ...pnjsEnVue(s)];
 const combattants = (s: Jeu): string[] => ids(lesCombattants(s));
 const nomDeCombattant = (s: Jeu): Nommer => parLabel(lesCombattants(s));
 /** Le nom d'une créature vaincue (`pendingVictory.defeated`) : celui de son groupe en vue s'il en a un, sinon celui de

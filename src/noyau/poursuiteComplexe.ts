@@ -4,6 +4,7 @@
  * semer un adversaire, en jeter un sur la route des siens, et s'épuiser. Les règles pures vivent chez
  * `engine/courseComplexe.ts`. AA 10 l.306-434 ; MyEdO/game#451
  */
+import { objetsAuMonde } from '../engine/capabilities';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -454,7 +455,7 @@ function etapesDuRattrapage(get: Get, p: CourseEnPoints): (BuiltCascadeStep | un
 
 /** Les objets de `h` dont la règle fait un Obstacle. AA 10 l.367-370 */
 const objetsALacher = (s: JeuLu, h: Combatant): ItemInstance[] =>
-  (h.items ?? []).filter((i) => i.trappingId !== undefined && regleLue(s).obstacles.some((o) => o.objets?.some((id) => id === i.trappingId)));
+  objetsAuMonde(h).filter((i) => i.trappingId !== undefined && regleLue(s).obstacles.some((o) => o.objets?.some((id) => id === i.trappingId)));
 
 /** La Difficulté de trouver sur place de quoi faire un Obstacle, `undefined` où c'est impossible. AA 10 l.367-374 */
 const trouverUnObstacle = (s: JeuLu, p: CourseEnPoints): Difficulty | undefined => environnementDe(regleLue(s), milieux(s, p), catalogueDu(s)).trouver;

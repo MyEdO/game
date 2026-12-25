@@ -3,6 +3,7 @@
  * `noyau/favorFlow.ts`) et l'écran d'interlude les lisent, sans que l'un importe l'autre.
  * Le geste applique le verdict en tête (`refuseSi`) ; l'écran le lit sans le recalculer.
  */
+import { objetsAuMonde } from '../engine/capabilities';
 import {
   placeDuHeros,
   positionDuGroupe,
@@ -940,7 +941,7 @@ function atelierAccessible(s: EtatDInterlude, h: Combatant, metier: RefDesignee)
   const ici = lieuDuHeros(s, h.id);
   const ctx = conditionCtxDe(s);
   const { monde } = ctx;
-  if (!ici || !monde || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return true;
+  if (!ici || !monde || objetsAuMonde(h).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return true;
   const rang = (taille: unknown) => settlementSchema.options.findIndex((x) => x === taille);
   const seuil = rang(regle('atelier-a-la-taille', cat));
   const sortes = collectionDuCatalogue('lieuxServices', cat).filter((x) => x.ateliers?.some((id) => sertLeMetier({ id }, 'atelier', metier, cat))).map((x) => x.id);
@@ -980,7 +981,7 @@ export function metierDeLOuvrage(
     const voie = maxBy(admis.filter((v) => v.metier === skill.spec), (v) => v.mod ?? 0)?.item;
     return voie ? [{ skill, mods: voie.mod ? [modDeLaPreparation(voie.mod, cat)] : [] }] : [];
   }) : connus;
-  const outilles = appris.filter(({ skill }) => deLEntreprise(skill) || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', skill, cat)));
+  const outilles = appris.filter(({ skill }) => deLEntreprise(skill) || objetsAuMonde(h).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', skill, cat)));
   const retenu = meilleureVoie(s, h, outilles.filter(({ skill }) => concoction !== undefined || deLEntreprise(skill) || atelierAccessible(s, h, skill)));
   if (retenu) return { metier: retenu.test.skill, mods: retenu.mods, materiauxOfferts: siens?.materiauxOfferts === true && deLEntreprise(retenu.test.skill) };
   const sansAtelier = meilleureVoie(s, h, outilles);
@@ -1081,12 +1082,12 @@ const refusDesComposants = (h: Combatant, ouvrage: string, composants: readonly 
 
 /** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 */
 export const ingredientsDeLaSeance = (h: Pick<Combatant, 'items'>, cat: Catalogue): ItemInstance[] =>
-  (h.items ?? []).filter((piece) => cransDeLIngredient(piece, cat) !== undefined);
+  objetsAuMonde(h).filter((piece) => cransDeLIngredient(piece, cat) !== undefined);
 
 /** La Difficulté du Savoir (Magie) d'une séance où `h` verse l'`ingredient`, ou aucun. ADE II 04 l.94, l.98 */
 export function difficulteDuSavoir(h: Pick<Combatant, 'items'>, ingredient: string | undefined, cat: Catalogue): Difficulty {
   const { difficulty } = testDeRegle('creation-d-artefact', 'enchanter', cat);
-  const piece = (h.items ?? []).find((i) => i.uid === ingredient);
+  const piece = objetsAuMonde(h).find((i) => i.uid === ingredient);
   return piece ? easeDifficulty(difficulty, cransDeLIngredient(piece, cat) ?? 0) : difficulty;
 }
 
@@ -1312,13 +1313,13 @@ export interface CiblesDActivite {
 
 export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDef): CiblesDActivite {
   const cat = catalogueDu(s);
-  const items = h.items ?? [];
+  const items = objetsAuMonde(h);
   const armes = items.filter((i) => i.kind === 'melee' || i.kind === 'distance');
   return {
     armes: def.armeAuChoix ? armes : def.resolver === 'masterWeapon'
       ? armes.filter((i) => i.requiresMastery && i.trappingId && !(h.masteredWeapons ?? []).includes(i.trappingId))
       : [],
-    artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? (placeDuHeros(s, possessionEnJeu(s, h.id)?.ownerId ?? h.id)?.heros.items ?? []).filter((i) => i.identified === false) : [],
+    artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? objetsAuMonde(placeDuHeros(s, possessionEnJeu(s, h.id)?.ownerId ?? h.id)?.heros).filter((i) => i.identified === false) : [],
     armures: def.resolver === 'reparationDArmure'
       ? items.flatMap((item) => [{ cle: cleDuTravail(item.uid, false), item }, { cle: cleDuTravail(item.uid, true), item, pour: h }].filter((x) => reparationParUnHeros(item, cat, x.pour) !== undefined))
       : [],

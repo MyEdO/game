@@ -1,3 +1,4 @@
+import { joueLObjetVise } from '../../../engine/faitsDOp';
 import { nommerChamps } from '../grammaire/meta';
 /**
  * Schéma de `spells.json`, d'où dérivent `SpellData` (`src/data/index.ts`), `SpellRange`/`SpellTarget`
@@ -187,9 +188,6 @@ const champs = {
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
 export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'surincantation', 'contactALaMain'] as const;
 
-/** L'op joue-t-elle l'objet que vise le sort ? */
-const surLObjetVise = (n: { op?: unknown; tirage?: unknown }): boolean => n.op === 'reparerUnObjet' || (n.op === 'objetPerdu' && n.tirage === 'vise');
-
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
 
@@ -264,7 +262,7 @@ const doc = document(
         }
         const { cibleObjet } = v as { cibleObjet?: unknown };
         for (const forme of [e, ...(e.variants ?? [])]) {
-          if (cibleObjet === undefined && !opsRetenues(forme.effects, surLObjetVise).next().done) ctx.addIssue({ code: 'custom', path: ['cibleObjet'], message: 'une op qui joue l’objet visé exige le filtre des objets visés (« cibleObjet »).' });
+          if (cibleObjet === undefined && !opsRetenues(forme.effects, joueLObjetVise).next().done) ctx.addIssue({ code: 'custom', path: ['cibleObjet'], message: 'une op qui joue l’objet visé exige le filtre des objets visés (« cibleObjet »).' });
         }
         const { ritual, descRef } = v as { ritual?: z.output<typeof ritualSchema>; descRef?: unknown };
         for (const rubrique of ['components', 'conditions', 'sacrifices', 'consequences'] as const) {

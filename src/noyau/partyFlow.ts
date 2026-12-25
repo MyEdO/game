@@ -57,6 +57,7 @@ import {
   unitesDeLObjet,
   domaineDeLObjet,
   seLieAUnDomaine,
+  objetEtContenu,
   refusDOter,
   refusDuMecanisme,
 } from '../engine/items';
@@ -483,8 +484,8 @@ function retirerDuHorsDuMonde(get: Get, set: Set, uid: string, porteurId: string
   let msg: EntreeDuJournal | null = null;
   set((s: Jeu & Partial<CatalogueDeLaPartie>) => ecrireActeur(s, porteurId, (h) => {
     const clone: Combatant = structuredClone(h);
-    for (const i of clone.items ?? []) if (i.uid === uid || i.inside === uid) delete i.horsDuMonde;
     const it = clone.items?.find((i) => i.uid === uid);
+    if (it) for (const i of objetEtContenu(clone, it)) delete i.horsDuMonde;
     if (it) msg = entreeDeGeste({ id: clone.id, nom: nomDe(clone) }, { verbe: 'sortir', objet: objetTenu(it) });
     recomputeLoadout(clone, catalogueDu(s));
     return clone;

@@ -4,6 +4,7 @@
  * renoncer. L'Incantation aboutie joue les effets du Sort (`applyCast`) ; toute autre fin, ses conséquences
  * (`SpellData.echec`). VDM 02 l.361-393, l.497-533, l.777
  */
+import { objetsAuMonde } from '../engine/capabilities';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { SpellData } from '../data';
@@ -174,7 +175,7 @@ const IDEE = 'idee';
  *  Bourse n'en est pas un. VDM 02 l.501 */
 function receptaclesDe(lanceur: Combatant, cat: Catalogue): { objet: ItemInstance; n: number }[] {
   const sortes = new Map<string, { objet: ItemInstance; n: number }>();
-  const objets = (lanceur.items ?? []).filter((i) => !i.destroyed && !i.horsDuMonde && i.money === undefined);
+  const objets = objetsAuMonde(lanceur).filter((i) => !i.destroyed && i.money === undefined);
   const rang = (i: ItemInstance): number => (i.equipped ? 1 : 0);
   const prix = (i: ItemInstance): number => valeurDeLObjet(i, cat) / unitesDeLObjet(i);
   for (const objet of objets.sort((a, b) => rang(a) - rang(b) || prix(a) - prix(b))) {

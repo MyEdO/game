@@ -137,6 +137,8 @@ import { dejaCompte, etatDeLaJauge, jaugeDuCatalogue, passifsDesJaugesDuPersonna
 import { catalogueDu } from './catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
+import { objetsAuMonde } from './capabilities';
+import { TIME_COST } from './timeCost';
 import { tableTotale } from '../lib/tableTotale';
 import {
   entreeDeFait,
@@ -236,6 +238,8 @@ import {
   type TrappingResolver,
   valeurDeLObjet,
   maintenirLesPieces,
+  objetEtContenu,
+  quitterLePort,
 } from './items';
 import { ecrireLeGrimoire, type ChampDuGrimoire } from './grimoire';
 import { degatsSubis, reprendreLObjet } from './repair';
@@ -1216,6 +1220,9 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/lienDeLaBete.crochetDuLien`) : LIE la bête possédée `cible`, ou lui fait perdre un
    *  Trait appris, ou crée le familier de `cible`, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. #7465 */
   onBetePossedee?: (cible: Combatant, op: Extract<GameOp, { op: 'lierLaBete' | 'naitreLeFamilier' | 'desapprendreLeTrait' }>, ctx: OpsCtx) => EntreeDuJournal[];
+  /** Branché par la couche state (`noyau/revelation.crochetDeRevelation`) : rend ce que `op` révèle de `cible` au lanceur, `quantite`
+   *  étant son rayon en mètres ou son nombre d'indices. Sans crochet (moteur pur), l'op ne dit rien. #6255 */
+  onRevelation?: (cible: Combatant, op: Extract<GameOp, { op: 'reveler' }>, quantite: number, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combatFlow.crochetDuCavalier`) : joue le Flow d'`auCavalier` sur le cavalier de `cible`, ou
    *  jette `cible` de sa monture. Sans crochet (moteur pur), l'op reste inerte. VDM 11 l.263 */
   onCavalier?: (op: Extract<GameOp, { op: 'auCavalier' | 'desarconner' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
@@ -1469,7 +1476,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as co
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
+export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onRevelation', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -1593,7 +1600,7 @@ export type RaisonSansObjet =
   | { op: 'leverLEffetDurable'; sort: string }
   /** Aucun cuir ; ou aucun Point d'Armure à perdre à `loc`, `null` sans touche. */
   | { op: 'damageArmour'; loc?: HitLocation | null }
-  | { op: 'objetPerdu' | 'reparerUnObjet' | 'augmentWeapon' | 'taillerLObjet' | 'suppressPsych' | 'deitySkillMod' | 'interruptFocus' }
+  | { op: 'objetPerdu' | 'reparerUnObjet' | 'prixFeint' | 'horsDuMonde' | 'augmentWeapon' | 'taillerLObjet' | 'suppressPsych' | 'deitySkillMod' | 'interruptFocus' }
   /** Aucun Sort lancé que la cible connaisse, ou dont elle ait le Talent. CRB 070 l.193, l.208 */
   | { op: 'oublierLeSort' | 'suppressTalents' }
   /** Talent au Maxi, que seul un octroi permanent rend bloquant. */
@@ -1850,6 +1857,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       const uids = ctx.objet === undefined ? undefined : [ctx.objet].flat();
       return !uids || c.items?.some((it) => uids.includes(it.uid) && (!!o.qualite || !!it.destroyed || degatsSubis(it) > 0)) ? null : { op: 'reparerUnObjet' };
     }
+    case 'prixFeint': case 'horsDuMonde': return [ctx.objet ?? []].flat().length ? null : { op: o.op };
     case 'taillerLObjet': return !o.armures || armuresARajuster(c, o).length ? null : { op: 'taillerLObjet' };
     case 'suppressPsych':
       return c.psychTraits?.length || effectivePsychTraits(c, cat).length || isFrenzyCapable(c, cat) ? null : { op: 'suppressPsych' };
@@ -1892,7 +1900,7 @@ export const sourceDuCtx = (ctx: Pick<OpsCtx, 'source' | 'sourceSpellId'>): Effe
 /** Les objets que l'op `objetPerdu` `o` prend à `c`, `lire` rendant la face de son dé. CRB 047 l.69 ; LDB 22 l.107 ; Lustria 83 l.120 ; ADE II 04 l.160 */
 function objetsPerdus(c: Combatant, o: Extract<GameOp, { op: 'objetPerdu' }>, lire: () => number, cat: Catalogue): ItemInstance[] {
   if (o.tirage === 'vise') return [];
-  if (o.tirage === 'reclames') return (c.items ?? []).filter((it) => !it.horsDuMonde && griefsDeLObjet(it, cat).some((g) => g.peuple.id === o.peuple?.id));
+  if (o.tirage === 'reclames') return objetsAuMonde(c).filter((it) => griefsDeLObjet(it, cat).some((g) => g.peuple.id === o.peuple?.id));
   if (o.tirage === 'plusLourds') return objetsADelester(c, garanti(o.encGarde, o.tirage, 'Encombrement gardé'), cat);
   if (o.tirage === 'plusPrecieux') return [objetLePlusPrecieux(c, cat)].filter((i) => i !== undefined);
   const objets = objetsAuTirage(c, o.parmi, cat);
@@ -2441,6 +2449,28 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         recomputeLoadout(target, cat);
         break;
       }
+      case 'prixFeint':
+      case 'horsDuMonde': {
+        const duree = durationFromOp(o, ctx, sujets);
+        const maintenant = ctx.now ?? 0;
+        const jusquA = duree.scale === 'clock' ? duree.until : duree.scale === 'rounds' ? maintenant + duree.left * TIME_COST.combatRound : undefined;
+        const echeance = jusquA === undefined ? {} : { jusquA };
+        for (const objet of objetsEnJeu()) {
+          const dureeDuSort: Duration = jusquA === undefined ? duree : { scale: 'clock', until: jusquA };
+          if (o.op === 'prixFeint') {
+            const facteur = Math.max(0, formuleDuCtx(o.facteur, sujets, ctx));
+            objet.prixFeint = { facteur, ...echeance };
+            appliquer({ op: o.op, facteur }, dureeDuSort, objetTenu(objet));
+          } else {
+            const sort = garanti(ctx.sourceSpellId, o.op, 'sort qui range l’objet');
+            for (const it of objetEtContenu(target, objet)) it.horsDuMonde = { sort, ...echeance };
+            quitterLePort(target, objet);
+            appliquer({ op: o.op }, dureeDuSort, objetTenu(objet));
+          }
+        }
+        recomputeLoadout(target, cat);
+        break;
+      }
       case 'poserDesQualites': {
         const enJeu = auMoinsUnObjetEnJeu(o.op);
         if (estOpAChoix(o)) {
@@ -2484,7 +2514,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'confisquer': {
-        const objets = o.tout ? (target.items ?? []).filter((i) => i.money === undefined && !i.horsDuMonde) : [objetLePlusPrecieux(target, cat)].filter((i) => i !== undefined);
+        const objets = o.tout ? objetsAuMonde(target).filter((i) => i.money === undefined) : [objetLePlusPrecieux(target, cat)].filter((i) => i !== undefined);
         const bourse = bourseBrass(target);
         if (bourse > 0) { setBourseBrass(target, 0, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -bourse)); }
         retirerLesUnites(target, prisesEntieres(target, objets), sortie, sourceDuLot(ctx), cat);
@@ -3382,6 +3412,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'desapprendreLeTrait':
         lines.push(...(ctx.onBetePossedee?.(target, o, ctx) ?? []));
         break;
+      case 'reveler': {
+        const quantite = Math.max(0, formuleDuCtx(o.radiusMeters ?? o.nombre ?? 1, sujets, ctx));
+        const duree = durationFromCtx(ctx);
+        if (o.quoi === 'presences' && duree.scale !== 'permanent') {
+          target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ ...structuredClone(o), radiusMeters: quantite }], ...(source ? { source } : {}) }];
+        }
+        lines.push(...(ctx.onRevelation?.(target, o, quantite, ctx) ?? []));
+        break;
+      }
       case 'auCavalier':
         lines.push(...(ctx.onCavalier?.(o, target, ctx) ?? []));
         break;

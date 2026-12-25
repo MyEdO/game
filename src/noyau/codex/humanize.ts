@@ -66,6 +66,7 @@ import {
   type TirageDeCible,
   zoneShapeSchema,
   gateDeZoneSchema,
+  champsRevelesSchema,
 } from '../../data/schemas/grammaire/mecanique';
 import {
   avecLArgument,
@@ -862,6 +863,16 @@ const montantEnMonnaie = (brass: Formula, cat: Catalogue): { valeur: string; not
 /** La valeur seule d'un montant (`montantEnMonnaie`). */
 const montantEnSous = (brass: Formula, cat: Catalogue): string => montantEnMonnaie(brass, cat).valeur;
 
+/** Ce que l'op `reveler` dit au lanceur. */
+function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): string {
+  switch (o.quoi) {
+    case 'personne': return t('codex.op.reveler.personne', { champs: listeEt((o.champs ?? []).map((c) => libelleDeValeur(champsRevelesSchema, c))) });
+    case 'presences': return t(o.parmi ? 'codex.op.reveler.presences.parmi' : 'codex.op.reveler.presences', { n: humanizeFormula(o.radiusMeters ?? 0, cat), condition: o.parmi ? humanizeCondition(o.parmi, [], false, cat) : '' });
+    case 'objet': return t('codex.op.reveler.objet');
+    case 'indice': return t('codex.op.reveler.indice', { n: humanizeFormula(o.nombre ?? 1, cat) });
+  }
+}
+
 /** Rendu joueur des opérations. Chaque branche produit le texte de sa propre opération. */
 export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDuProcessus()): string {
   switch (o.op) {
@@ -1555,6 +1566,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'depotsDIntermede': return t('codex.op.depotsDIntermede', { pct: avecSigne(o.pct) }) + porteeDIntermede(o);
     case 'activitesDIntermede': return t('codex.op.activitesDIntermede', { n: avecSigne(o.delta) }) + porteeDIntermede(o);
     case 'planquePillee': return t('codex.op.planquePillee') + (o.objetSousLeButin !== undefined ? t('codex.op.planquePillee.objet', { seuil: montantEnSous(o.objetSousLeButin, cat) }) : '');
+    case 'prixFeint': return t('codex.op.prixFeint', { n: humanizeFormula(o.facteur, cat), duree: pendant(o, cat) });
+    case 'horsDuMonde': return t('codex.op.horsDuMonde', { duree: pendant(o, cat) });
+    case 'reveler': return revelation(o, cat);
     case 'reparerUnObjet': return o.qualite ? t('codex.op.reparerUnObjet', { qualite: refLabel('qualities', o.qualite, undefined, cat) }) : t('codex.op.reparerUnObjet.etat');
     case 'argentParEchelon': return t('codex.op.argentParEchelon', { sommes: o.parEchelon.map((p) => t('codex.op.argentParEchelon.echelon', { montant: formatMoney(toMoney(p.montant)), echelon: libelleDEchelon(p.echelon) })).join(t('codex.op.argentParEchelon.choix')) }) + (o.aLaCloture ? t('codex.op.auDebutDeLAventure') : '');
     case 'px': return t('codex.op.px', { n: humanizeFormula(o.amount, cat) });
@@ -1827,7 +1841,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'entrerEnCarriere': return t('op.carriereDejaSuivie', { name });
     case 'damageArmour': return r.loc ? t('op.sansArmureAUser', { name, loc: HIT_LOCATION_LABELS[r.loc] }) : t(r.loc === null ? 'op.paSansLocalisation' : 'op.sansCuirAPourrir', { name });
     case 'taillerLObjet': return t('op.sansArmureARajuster', { name });
-    case 'objetPerdu': case 'reparerUnObjet': return t('op.sansObjetVise', { name });
+    case 'objetPerdu': case 'reparerUnObjet': case 'prixFeint': case 'horsDuMonde': return t('op.sansObjetVise', { name });
     case 'suppressPsych': return t('op.sansPsychologieASuspendre', { name });
     case 'interruptFocus': return t('op.sansFocalisationAInterrompre', { name });
     case 'deitySkillMod': return t('op.modificateurDeCompetenceDivine.sansListe', { name });

@@ -20,7 +20,6 @@ import { isOutOfAction } from '../engine/conditions';
 import { armesDuContact, testDuContact } from '../engine/sortDeContact';
 import { reachTiles } from '../engine/engagement';
 import { objetViseDOffice, unarmedWeapon } from '../engine/items';
-import { objetsDuSort } from '../engine/objetsDuSort';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
@@ -51,6 +50,7 @@ import {
   ecrireLaMaladresse,
   effectiveSpellOf,
   ligneDeDefense,
+  objetsQueViseLeSort,
   testMaladroit,
 } from './combatFlow';
 import { bestDefenseMode } from './combatManeuvers';
@@ -170,7 +170,7 @@ function etapeDeLocalisation(get: Get, pc: PendingCast, caster: Combatant, cible
  *  premier (`objetsDuSort`). `undefined` sans objet. CRB 071 l.444 */
 function etapeDeLObjet(get: Get, pc: PendingCast, caster: Combatant, cible: Combatant, spell: SortEffectif, res: CastResult): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const objets = objetsDuSort(caster, cible, spell, { issue: issueDeMarge(res.sl), drDIncantation: res.sl, drDOption: pc.overcast?.option ?? 0 }, cat);
+  const objets = objetsQueViseLeSort(get(), caster, cible, spell, { issue: issueDeMarge(res.sl), drDIncantation: res.sl, drDOption: pc.overcast?.option ?? 0 });
   if (!objets.length) return undefined;
   const abattue = pc.missile && evaluateMissile(caster, cible, spell, res, undefined, undefined, cat).defenderDefeated === true;
   return choiceStep({

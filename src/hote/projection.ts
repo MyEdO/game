@@ -191,6 +191,8 @@ import {
   fabriqueLocale,
   type RaisonDuRefus,
   lanceurDeLaCorde,
+  presencesRevelees,
+  type PresenceRevelee,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -646,6 +648,8 @@ export interface Projection {
   /** Ce que le groupe peut jouer hors combat, chaque geste prêt à jouer (`gestesDExploration`), avec ou sans scène ;
    *  `null` en combat. */
   gestes: { liste: GesteDExploration[]; enPlus: number } | null;
+  /** Les êtres que des sorts en cours révèlent au siège local (`presencesRevelees`), au combat comme hors de lui. */
+  presences: PresenceRevelee[];
   /** Le plateau d'exploration, `null` en combat ou sans scène. */
   exploration: null | {
     /** La case du groupe, son étage quand la scène en a plusieurs, son cap (`capDuGroupe`). */
@@ -1321,6 +1325,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
         }
       : null,
     gestes: b ? null : tranche(gestesDExploration(etat), bornes.gestes),
+    presences: presencesRevelees({ ...etat, catalogue: cat }),
     exploration: b || !etat.scene
       ? null
       : {
