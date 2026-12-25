@@ -1285,6 +1285,31 @@
     }
   },
   {
+    "id": "emprise-en-combat",
+    "type": "regles",
+    "label": "Emprise sur les animaux en combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "emprise-sur-les-animaux-fm-de-base",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9dada7399fe0242c"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 122,
+      "note": "LDB 09 l.217-219"
+    },
+    "ciblesDetournees": true
+  },
+  {
     "id": "sur-la-defensive",
     "type": "regles",
     "label": "Sur la défensive",
@@ -7982,6 +8007,14 @@
       "page": 237,
       "note": "LDB 46 l.150-152"
     },
+    "rangees": [
+      {
+        "id": "tenue-inappropriee",
+        "label": "Tenue inappropriée au Vent",
+        "dr": -1,
+        "famille": "jet"
+      }
+    ],
     "variants": [
       {
         "when": {

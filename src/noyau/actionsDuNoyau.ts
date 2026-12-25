@@ -46,7 +46,7 @@ import type {
   IdDOffreDeCargaison,
   IdDeDepot,
   IdDeSort,
-  IdDeSortAApprendre,
+  IdDeDomaine,
   IdDePanoplie,
   IdDeGarniture,
   IdDeCondition,
@@ -87,6 +87,7 @@ import type {
   IdDeSiege,
   IdDeVoix,
   IdDIssue,
+  IdDeSortAApprendre,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
@@ -392,8 +393,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Le membre `membreId` suit son plan conseillé, PX et objets de l'étal de son lieu, jusqu'au premier refus
    *  (`delegationDuPlan.ts`). MyEdO/game#5601 */
   suivreLePlanDuHeros: (membreId: IdDeMembre) => void;
-  /** Lie un composant d'incantation à lier à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
-  designerLeComposant: (uid: IdDObjet, spellId: IdDeSort) => void;
+  /** Lie un composant d'incantation à lier à un Sort d'Arcane/Domaine connu, ou un objet de sorcier à un Domaine pratiqué.
+   *  LDB 46 l.113 ; VDM 12 l.23, l.48 ; CRB 099 l.9 */
+  designerLObjet: (uid: IdDObjet, designe: IdDeSort | IdDeDomaine) => void;
   /** Écrit la Motivation ou la Destinée d'un héros hors combat (LDB 05) — persisté en save + roster. */
   ecrireLHistorique: (membreId: IdDeMembre, patch: { motivation?: IdDeMotivation; destinee?: TexteLibre }) => void;
   /** Tire la prédiction d'un héros à la table de son Talent. LDB 10 l.315 ; CRB 021 l.203 */

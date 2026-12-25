@@ -90,7 +90,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['jardin-de-cadavres', 'EERC 64 — `effects` AUTHORÉ (onSlain → op `summon` 3d10 zombies, crochetsDInvocation) ; les zombies rejoignent le camp du colosse, « toute créature vivante » reste en desc'],
   ['vigueur-mortuaire', 'aura : Instable suspendu chez les morts-vivants à portée (op `traitSuspendu`, `noyau/monde/auras.ts`)'],
   ['glas-des-morts', 'aura : +20 aux incantations de Nécromancie à portée (op `testMod`, `castingValue`)'],
-  ['brasero-de-malefeu', 'aura : −20 au Savoir (Magie) à portée (op `skillMod`, `passiveSkillParts`)'],
+  ['brasero-de-malefeu', 'aura : −20 au Savoir (Magie) à portée (op `skillMod`, `skillModParts`)'],
   // Désespoir (VDM 09 l.280) : mécanique AUTHORÉE en `effects`, comme Venin/Constricteur — le
   // déclencheur d'HORLOGE `onWake` est dispatché par `fireWakeTriggers` (noyau/clockHooks, bus-owned),
   // cadencé par `runDailyUpkeep` le jour d'une nuit JOUÉE.

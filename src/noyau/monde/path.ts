@@ -720,7 +720,7 @@ export const sensDepuis = (from: Pt, target: Pt, echelle?: Echelle): { gx: numbe
 };
 
 /** Où s'arrête un corps projeté : sa place, les cases (au déplacement libre les unités) parcourues, ce qu'il heurte, son
- *  chemin tel que le lisent les zones traversées (`crossZones`) : les cases où il entre, étage compris, au déplacement libre
+ *  chemin tel que le lisent les zones traversées (`priseDeLaTraversee`) : les cases où il entre, étage compris, au déplacement libre
  *  les points de sa ligne, départ compris ; `chute`, les mètres dont il tombe au bout. */
 interface Projection { dest: Pt; parcouru: number; heurte: 'obstacle' | 'occupant' | null; chemin: Pt[]; chute?: number }
 

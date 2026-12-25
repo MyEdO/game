@@ -99,7 +99,7 @@ describe('les barèmes du CRB', () => {
   });
 
   it('Witch! ne lit pas de grimoire (CRB 070 l.123)', () => {
-    const items = [objetDeTest('grimoire')];
+    const items = [objetDeTest('grimoire', { sortsEcrits: [FEU[0]] })];
     const lit = (talents: [string, string?][]) => canCastFromGrimoire(lanceur(talents, [], { items }), donnee(FEU[0]), CAT);
     expect([lit([[ARCANES, 'feu']]), lit([[SORCIER]])]).toEqual([true, false]);
   });

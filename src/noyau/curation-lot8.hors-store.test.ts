@@ -40,9 +40,8 @@ describe('désambiguïsation et classification', () => {
     const choc = findSpellById('choc')!; // Magie mineure
     expect(spellSupportOf(choc)).toBe('mecanique');
     const lumiere = findSpellById('lumiere')!;
-    // Lumière émet une VRAIE lumière (op `light` → brouillard de guerre) : volet mécanique +
-    // la narration de modulation bougie↔lanterne (Test de Focalisation, non modélisé, arbitrage MJ) → partiel.
-    expect(spellSupportOf(lumiere)).toBe('partiel');
+    // LDB 47 l.192 : la luminosité au choix du lanceur, son Test de Focalisation compris.
+    expect(spellSupportOf(lumiere)).toBe('mecanique');
     // Cautériser : mécanique (heal/removeCondition/preventInfection/Inconscient sur −6 DR) + un volet
     // « arbitrage MJ » (le hurlement de douleur). Le Test interne est un nœud Flow `test` :
     // sa narration vit dans la branche `fail`, visible par `spellEffectOps` → la classification reflète
@@ -50,7 +49,7 @@ describe('désambiguïsation et classification', () => {
     const cauteriser = findSpellById('cauteriser')!;
     expect(spellSupportOf(cauteriser)).toBe('partiel');
     const couronne = findSpellById('couronne-de-flammes')!;
-    expect(spellSupportOf(couronne)).toBe('partiel');
+    expect(spellSupportOf(couronne)).toBe('mecanique');
   });
 });
 

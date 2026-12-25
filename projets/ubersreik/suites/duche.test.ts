@@ -34,6 +34,7 @@ import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { tientSonPoste, type EmploiEnArmes } from '../../../src/noyau/gardeEnVue';
 import { contenu, ubersreik } from '../contenu';
 import habitants from '../releve/habitants.json';
+import { modeles } from '../releve/habitants/index.json';
 import { demarrer } from '../page';
 import { jouerLeTour, ouvrir as ouvrirLaPartie, partie, recharger, sauver } from '../partie';
 import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
@@ -210,6 +211,15 @@ describe('les vies du duché', () => {
       if (!emploi.chef) rangs.set(cle, rang + 1);
       expect(tientSonPoste(banc.getState(), emploi, rang), id).toBe(true);
     }
+  });
+
+  it('chaque habitant de la ville s’habille : une pièce au plus de chaque groupe de son modèle, une des groupes obligatoires (MyEdO/game#7264)', () => {
+    const fautes = (habitants as { id: string; modele: string; pieces: string[] }[]).flatMap(({ id, modele, pieces }) =>
+      modeles.find((m) => m.id === modele)!.groupesDePieces.flatMap((g: { pieces: string[]; obligatoire?: boolean }) => {
+        const portees = pieces.filter((p) => g.pieces.includes(p));
+        return portees.length > 1 || (g.obligatoire && !portees.length) ? [`${id} : ${portees.join(' + ') || `rien parmi ${g.pieces.join(', ')}`}`] : [];
+      }));
+    expect(fautes).toEqual([]);
   });
 
   /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine `graine`, avec ses `machines` ou sans. */

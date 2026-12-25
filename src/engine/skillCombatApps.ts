@@ -17,6 +17,7 @@ import type { Combatant } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bonusDe } from './characteristics';
+import { competencesTenues } from './competencesTenues';
 import { skillBaseValue, possesses, sujetEmploye } from './skills';
 import { sousPeur } from './psychology';
 import { passiveMods } from './trauma';
@@ -54,7 +55,7 @@ export function fearsBy(foe: Combatant, self: Combatant, cause?: string): boolea
 export function combatSubstitute(self: Combatant, foe: Combatant, role: 'defense' | 'attaque', cat: Catalogue = catalogueDuProcessus()): { skillId: string; value: number } | null {
   let best: { skillId: string; value: number } | null = null;
   const remplacees = passiveMods(self, cat).flatMap(({ op }) => (op.op === 'competenceALaPlace' ? op.tests.flatMap((x) => x.skill ?? []) : [])); // VDM 13 l.481
-  for (const inst of [...(self.skills ?? []), ...remplacees]) {
+  for (const inst of [...competencesTenues(self), ...remplacees]) {
     const sub = entreeDe('skills', inst.id, cat)?.combatSubstitute;
     if (!sub || (sub.role !== 'lesDeux' && sub.role !== role)) continue;
     if (!possesses(self, { id: inst.id }, cat)) continue;

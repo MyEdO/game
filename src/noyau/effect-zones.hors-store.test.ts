@@ -14,13 +14,20 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Scene } from './monde/scene';
 import {
-  zoneAreaTiles, sceneZonesToBattle, decayZones, barrierTilesFor, type BattleZone,
+  zoneAreaTiles,
+  sceneZonesToBattle,
+  decayZones,
+  barrierTilesFor,
+  type BattleZone,
 } from './monde/zones';
 import { occupied } from './monde/combatGeometry';
 import type { BattleState } from './etat';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { passerUnRoundDansLesZones, traverserLesZones } from './monde/zones.testkit';
+import {
+  passerUnRoundDansLesZones,
+  traverserLesZones,
+} from './monde/zones.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

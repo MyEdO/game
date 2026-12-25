@@ -237,6 +237,7 @@ describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB
         banc.actions.jetLancer('activite');
         banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(1) } }));
         banc.actions.jetValider('activite');
+        tomberLesDes(banc.getState);
         expect(actorStatus(lui(banc)), `Income ${i + 1}`).toEqual({ tier: 'bronze', standing: 2 });
         banc.actions.fenetreValider('interlude');
       }

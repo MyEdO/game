@@ -111,7 +111,7 @@ import { signalDuPortSchema } from '../data/schemas/defs/naval-ports';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { avecSigne, enScore } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
-import { exposureLevelSchema } from '../data/schemas/grammaire/valeurs';
+import { dir8Schema, exposureLevelSchema } from '../data/schemas/grammaire/valeurs';
 
 /** Le libellé d'une perte du prochain tour (`MarqueDEtat.perte`). */
 const LIBELLE_DE_LA_PERTE = { tour: 'fx.perte.tour', action: 'fx.perte.action', mouvement: 'fx.perte.mouvement' } as const satisfies Record<NonNullable<MarqueDEtat['perte']>, MsgKey>;
@@ -232,9 +232,13 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'refus': return humanizeRefus(e.raison);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
     case 'narration': return e.nombre === undefined ? e.texte : t('op.nombreNarratif', { text: e.texte, n: e.nombre });
-    case 'zone': return e.issue === 'dissipee'
-      ? t('journal.zone.dissipee', { zone: libelleDeLaSource(e.zone) })
-      : t('journal.zone.posee', { zone: libelleDeLaSource(e.zone), rounds: e.rounds, vue: e.bloqueLaVue ? t('journal.zone.bloqueLaVue') : '' });
+    case 'zone':
+      if (e.issue === 'dissipee') return t('journal.zone.dissipee', { zone: libelleDeLaSource(e.zone) });
+      if (e.issue === 'tombee') return t('journal.zone.tombee', { zone: libelleDeLaSource(e.zone) });
+      if (e.issue === 'deplacee') return e.deplacement
+        ? t('journal.zone.deplacee', { zone: libelleDeLaSource(e.zone), cap: libelleDeValeur(dir8Schema, e.deplacement.cap), metres: e.deplacement.metres })
+        : t('journal.zone.surPlace', { zone: libelleDeLaSource(e.zone) });
+      return t('journal.zone.posee', { zone: libelleDeLaSource(e.zone), rounds: e.rounds, vue: e.bloqueLaVue ? t('journal.zone.bloqueLaVue') : '' });
     case 'geste': return texteDuGeste(e.acteur, e.geste);
     case 'etapeDuSort': return texteDeLEtapeDuSort(e.etape);
     case 'jalon': return texteDuJalon(e.jalon);
@@ -1385,6 +1389,7 @@ function texteDeDesignation(d: Extract<FaitApplique, { genre: 'designation' }>['
   switch (d.quoi) {
     case 'creneau': return t('journal.designation.creneau', { name, label: 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent) });
     case 'composant': return t('journal.designation.composant', { name, objet: d.objet.nom, spell: refLabel('spells', d.sort) });
+    case 'domaine': return t('journal.designation.domaine', { name, objet: d.objet.nom, domaine: refLabel('domains', d.domaine) });
     case 'personne': return t('journal.designation.personne', { name, personne: d.personne.nom, src: nomDeSource({ label: source }) });
     case 'nom': return t('journal.designation.nom', { name, nom: d.nom });
   }

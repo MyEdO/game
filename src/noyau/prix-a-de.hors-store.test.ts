@@ -13,7 +13,6 @@ import { MAIN_RENDUE, jouerFlowEntier, runFlow } from './combatEffects';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
-import { ouiOuNon } from './rollSeam';
 import { garanti } from '../lib/garanti';
 import type { Flow } from '../engine/flowCore';
 import type { Jeu } from './etat';
@@ -21,11 +20,7 @@ import type { Jeu } from './etat';
 const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } as never });
 const INVITE = 'Payer la rançon';
 /** `choix` à prix lié 2d10 × 240 sc, payé par le groupe ; « oui » pose `X`, « non » pose `Y`. */
-const FLOW: Flow = {
-  kind: 'choix', invite: INVITE,
-  prix: { montant: { brass: { tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } } }, payeur: 'groupe' },
-  oui: drapeau('X'), non: drapeau('Y'),
-};
+const FLOW: Flow = { kind: 'choix', invite: INVITE, options: [{ id: 'oui', label: 'Oui', prix: { montant: { brass: { tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } } }, payeur: 'groupe' }, flow: drapeau('X') }, { id: 'non', label: 'Non', flow: drapeau('Y') }] };
 /** Le prix au dé posé à 7. */
 const PRIX = 7 * 240;
 
@@ -61,7 +56,7 @@ describe('le prix lié d’un `choix` (MyEdO/game#5489)', () => {
   it('(b) le dé posé à 7, le choix s’offre au montant tiré', () => {
     const { banc } = lance({ a: 5000, b: 0 });
     poserLeDe(banc, 7);
-    expect(etapes(banc).filter((e) => e.kind === 'choixDeFlux')).toEqual([{ kind: 'choixDeFlux', worldOwner: undefined, spec: undefined, label: INVITE, options: ouiOuNon(formatMoney(fromBrass(PRIX))).map((o) => [o.key, o.label]), chosen: undefined }]);
+    expect(etapes(banc).filter((e) => e.kind === 'choixDeFlux')).toEqual([{ kind: 'choixDeFlux', worldOwner: undefined, spec: undefined, label: INVITE, options: [['oui', `Oui (${formatMoney(fromBrass(PRIX))})`], ['non', 'Non']], chosen: undefined }]);
   });
 
   it('(c) « oui » débite le montant tiré et joue sa branche', () => {

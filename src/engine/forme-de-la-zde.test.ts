@@ -30,10 +30,15 @@ describe('formeDeLaZdE : l’axe Zone multiplie la dimension que nomme la Cible'
     expect(forme(target, { zone: 0, range: 1 })).toEqual({ kind: 'ligne', largeur: 1, longueur: 12 });
   });
 
+  it('le diamètre suit les pas de Zone', () => {
+    const target: SpellTarget = { kind: 'area', span: 'radius', meters: 4 };
+    expect([0, 1].map((pas) => zdeDiameterMeters({ target }, LANCEUR, pas))).toEqual([8, 16]);
+  });
+
   it('une ligne n’a pas de diamètre ; sa visée se borne à sa longueur, même sous Portée « Vous »', () => {
     const target: SpellTarget = { kind: 'area', span: 'ligne-longueur', meters: { charOf: 'force-mentale' }, largeur: 1 };
     const ligne = forme(target, { zone: 0, range: 0 }, { kind: 'self' });
-    expect([zdeDiameterMeters(target, LANCEUR), ligne, porteeDeLaVisee(ligne, { range: { kind: 'self' } }, LANCEUR, 0, MPT)])
+    expect([zdeDiameterMeters({ target }, LANCEUR, 0), ligne, porteeDeLaVisee(ligne, { range: { kind: 'self' } }, LANCEUR, 0, MPT)])
       .toEqual([null, { kind: 'ligne', largeur: 1, longueur: 20 }, 20]);
   });
 });

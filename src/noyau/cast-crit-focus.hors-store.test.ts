@@ -103,7 +103,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
     expect(banc.getState().pendingCascade?.title).toBe('Incantation'); // étape jet:'incantation' au curseur 0
     banc.getState().jetValider('incantation');
     const c = banc.getState().pendingCascade;
-    expect(banc.getState().pendingCast).toBeNull(); // le JET est clos (CastModal disparaît)
+    expect(banc.getState().pendingCast).toBeNull(); // le JET est clos (sa fenêtre disparaît)
     expect(c).toBeTruthy(); // la cascade reste OUVERTE : la conséquence s'y joue
     expect(c!.title).toBe('Incantation'); // MÊME cascade (pas une « Conséquences » neuve) = le fold
     expect(c!.cursor).toBe(1); // curseur avancé au-delà de l'étape cast (cursor 0)

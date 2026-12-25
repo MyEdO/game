@@ -1,6 +1,6 @@
 /**
  * Surincantation jugée par le NOYAU (#3059) : ce qu'un hôte sans écran (hôte texte, invité) envoie à
- * les réglages de Surincantation (`cast.surincantation*`) passent par la même règle que ce que la modale propose (`overcastAxesFor`,
+ * les réglages de Surincantation (`incantation.surincantation…`) passent par la même règle que ce que la modale propose (`overcastAxesFor`,
  * `castOvercastBudget`). Le jet se pose par ses coutures : `jetLancer('incantation')`, puis `jetImposerLeResultat('incantation')`.
  * Axes : `LDB 47 l.15`, `l.17`, `l.27`, `l.28` ; `LDB 41 l.21-27` ; `LDB 42 l.11` ; `VDM 02 l.199`.
  * Budget : `LDB 47 l.17`, `l.21` ; `LDB 46 l.31`, `l.156`. Décision #3059 (issuecomment-6452965421).

@@ -136,7 +136,8 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
   if (f.kind === 'si') { opsDesBranches(f.alors, out); opsDesBranches(f.sinon, out); return out; }
   if (f.kind === 'test') { opsDesBranches(f.reussite, out); opsDesBranches(f.echec, out); return out; }
   if (f.kind === 'pourChaque') return opsDesBranches(f.faire, out);
-  opsDesBranches(f.oui, out); opsDesBranches(f.non, out);
+  if (f.kind === 'repartition') return opsDesBranches(f.effets, out);
+  for (const o of f.options) if (o.flow) opsDesBranches(o.flow, out);
   return out;
 }
 
@@ -153,9 +154,11 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
  *    déclenché qu'il pose, `effects[…]`) →
  *    la porte du consommable (`utiliserLObjet`, ou, sous un choix du buveur (`sousUnChoix`), son Flow joué de la
  *    branche prise, `runConsumable`) ;
+ *  - il se joue au lancer même d'un Sort, hors de toute op qui le reporterait (`auLancerDuSort`) → la porte du lancer
+ *    (`runCastFlow`, qui confie le Flow à `runCombatFlow`) ;
  *  - sinon la porte générale des effets déclenchés (`routeTriggeredTest`).
  */
-type Porte = 'maladie' | 'bande' | 'expiration' | 'rachat' | 'scene' | 'consommable' | 'generale';
+type Porte = 'maladie' | 'bande' | 'expiration' | 'rachat' | 'scene' | 'consommable' | 'lancer' | 'generale';
 /** La branche `f` a-t-elle une feuille à durée tirée par la scène ? */
 const aDureeDeScene = (f: Flow | undefined): boolean => !!f && !walkFlow(f, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.pendantJours !== undefined ? 'stop' : undefined));
 function porteDe(n: Noeud): Porte {
@@ -166,7 +169,13 @@ function porteDe(n: Noeud): Porte {
   if (sousLeFlowDe(n, 'rachat')) return 'rachat';
   if (aDureeDeScene(n.node.reussite) || aDureeDeScene(n.node.echec)) return 'scene';
   if (/^\.consumable/.test(n.chemin) && !/onHitEffects|\.effects\[/.test(n.chemin)) return 'consommable';
+  if (auLancerDuSort(n)) return 'lancer';
   return 'generale';
+}
+
+/** Le nœud est-il dans le Flow du Sort sans être dans une op ? */
+function auLancerDuSort(n: Noeud): boolean {
+  return n.source?.kind === 'sort' && ![...descenteVers(n)].some(({ o }) => typeof (o as { op?: unknown }).op === 'string');
 }
 
 /** Le nœud vit-il dans le `flow` d'une op `op` ? Lu en descendant son `chemin` dans son entrée. #6043 */
@@ -206,7 +215,7 @@ function noeudDeLaPrise(n: Noeud): Noeud {
   return { ...n, node };
 }
 /** Le nœud vit-il dans la branche d'un `choix` ? */
-const sousUnChoix = (n: Noeud): boolean => /\.(oui|non)\b/.test(n.chemin);
+const sousUnChoix = (n: Noeud): boolean => /\.options\[\d+]\.flow\b/.test(n.chemin);
 
 /** Ce qu'exigent du sujet les `si` au-dessus du nœud, lu en descendant son `chemin` dans son entrée : la Compétence d'une
  *  préparation, l'effet encore actif d'un objet déjà pris. */
@@ -227,6 +236,14 @@ function exigencesDuNoeud(n: Noeud): { skills: Combatant['skills']; activeEffect
  *  `poses` = les porteurs que la porte a dû ajouter au décor (coque), à exclure du diff. */
 type Jouee = { jouee: boolean; poses: readonly string[] };
 
+/** La Durée du Sort porteur dans l'échelle qu'il imprime, comme `dureeDuLancer` la pose (`noyau/combatFlow.ts`) ; un Sort sans
+ *  durée chiffrée n'en pose aucune. */
+function dureeDuSort(n: Noeud): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'> {
+  const echelle = (n.entree as { duration?: { kind: string } | null }).duration?.kind;
+  if (echelle === 'rounds') return { defaultDurationRounds: 2 };
+  return echelle === 'clock' ? { defaultUntilTime: get().gameTime + 60 } : {};
+}
+
 /** Le DÉCOR et l'`OpsCtx` de la porte d'un nœud — UNE écriture, lue par la porte ET par l'oracle.
  *  L'ENTITÉ PORTEUSE voyage avec le nœud, comme chez tout producteur réel (`effectSourcesOf`,
  *  `runCastFlow`) : c'est d'elle que le nœud — et un second Test enfoui dans sa branche — dérive
@@ -241,8 +258,8 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
  *  que vise la composition. */
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
-  // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
-  const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}) };
+  // du Test d'Incantation et la Durée que son producteur pose (`ctxDuLancer`, #5363).
+  const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { auteurId: get().party[2].id, drDIncantation: 2, drDOption: 2, ...dureeDuSort(n) } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   if (!opsRetenues(ops, (o) => estOpDIntermede(o as unknown as GameOp)).next().done) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });
@@ -270,6 +287,16 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
     party: [...get().party.map((c) => (c.id === 'h3' ? { ...c, station } : c)), coque()] as never,
   });
   return { opsCtx: { ...opsCtx, hull: coque() }, poses: ['coque'] };
+}
+
+/** La porte REND son étape de cascade (`testDeclenche`) : résultat injecté, comme pour une bande, puis joué. */
+function imposerLIssue(issue: boolean): void {
+  const p = get().pendingCascade;
+  const etape = p?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === 'h3' && !s.result);
+  if (!p || !etape) throw new Error(`porte sans étape \`testDeclenche\` : l’issue n’a pas pu être imposée (pendingTest : ${get().pendingTest ? 'ouvert' : 'aucun'})`);
+  set({ pendingCascade: { ...p, participants: p.participants.map((s) => (s === etape
+    ? { ...s, result: { roll: issue ? 1 : 99, target: s.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)) } } : s)) } });
+  draineCascade(get);
 }
 
 /** Joue le nœud par SA porte, l'issue IMPOSÉE quand la porte la rend (étape de bande) ; `branchesVides`
@@ -310,13 +337,14 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
       if (!resoudreFlowTest(node.test, { cc: combatConditionCtx(sujet, opsCtx), sujet }).joue) return { jouee: false, poses };
       const echu: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'permanent' }, flowAtExpiry: node as ActiveEffect['flowAtExpiry'], ...(n.source ? { source: n.source } : {}) };
       journaliser(get, set, jouerLesFinsDEffet(get, set, sujet, [echu]), 'etat', { actorId: 'h3' });
-      // La porte REND son étape de cascade (`testDeclenche`) : résultat injecté, comme pour une bande.
-      const p = get().pendingCascade;
-      const etape = p?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === 'h3' && !s.result);
-      if (!p || !etape) throw new Error(`porte \`expiration\` sans étape \`testDeclenche\` : l’issue n’a pas pu être imposée (pendingTest : ${get().pendingTest ? 'ouvert' : 'aucun'})`);
-      set({ pendingCascade: { ...p, participants: p.participants.map((s) => (s === etape
-        ? { ...s, result: { roll: issue ? 1 : 99, target: s.target!, success: verdictFixe(issue), sl: drFixe(slDe(issue)) } } : s)) } });
-      draineCascade(get);
+      imposerLIssue(issue);
+      return { jouee: true, poses };
+    }
+    case 'lancer': {
+      const node = branchesVides ? { ...n.node, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } : n.node;
+      if (!resoudreFlowTest(node.test, { cc: combatConditionCtx(sujet, opsCtx), sujet }).joue) return { jouee: false, poses };
+      runCombatFlow({ get, set, target: sujet, caster: sujet, label: n.entryId, opsCtx }, node);
+      imposerLIssue(issue);
       return { jouee: true, poses };
     }
     case 'rachat': {

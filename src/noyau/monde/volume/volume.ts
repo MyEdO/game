@@ -816,7 +816,7 @@ export function couronnesDuMonde(scene: Scene, cat: Catalogue = catalogueDuProce
     const murs = aretesHorsDesNavires(vue, cat).flatMap((seg) => {
       const apparence = edgeAppearance(facades.get(edgeKey(seg)), seg, cat);
       if (!apparence.parapet || (seg.side !== 'N' && seg.side !== 'E')) return [];
-      if (seg.structure && !apparence.door && structureIsDown(vue, seg)) return [];
+      if (!apparence.door && structureIsDown(vue, seg)) return [];
       return [{ seg, arete: { x: seg.x, y: seg.y, side: seg.side, baseH: sommetDuMur(vue, seg, apparence, cat), apparence, dedans: 0 as const } }];
     });
     const faces = couronnesDesParcours(murs.map((m) => m.arete), sceneMetresPerTile(vue));

@@ -47,7 +47,7 @@ const POISONNEUR = { id: 'metier', spec: 'empoisonneur' } as const;
 const CAT: Catalogue = (() => {
   const livre = livreDe(catalogueDuJeu5e());
   return catalogueDeTest({
-    ...livre, coeur: '5e',
+    ...livre,
     'trappings.json': [...(livre['trappings.json'] ?? []),
       objet(POISON, { consumableDuration: { hours: 4 }, consumable: resistePuis(feuille(MALUS)) as Objet['consumable'] }),
       objet(AUTRE, { consumableDuration: { hours: 4 }, consumable: resistePuis(feuille(MALUS)) as Objet['consumable'] }),

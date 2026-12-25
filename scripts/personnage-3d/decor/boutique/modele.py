@@ -211,7 +211,135 @@ def poteau(D, G, pieces, a):
             geometrie.rampante(bois, sous + axe * (s * x0) - HAUT * z0, sous + axe * (s * x1) - HAUT * (z1 - 0.02), du, dv, I["arete"], "bois")
 
 
-BATIR = {"poteau-de-halle": poteau, "alambic": alambic, "etagere-a-fioles": fioles, "etagere-a-tissus": tissus, "mur-de-masques": masques, "presentoir-d-expedition": expedition, "pile-de-sacs": sacs}
+def chevalet(D, G, pieces, a):
+    """Le chevalet de menu d'après `CHEVALET`, deux faces pareilles."""
+    C, bois = D["CHEVALET"], pieces["bois"]
+    du, dv = C["montant"]
+    for dehors in (FRONT, -FRONT):
+        lat = X if dehors == FRONT else -X
+        pied, tete = (dehors * y + HAUT * z for y, z in (C["pied"], C["tete"]))
+        pente = (tete - pied).normalized()
+        n = lat.cross(pente) if lat.cross(pente).dot(dehors) > 0 else pente.cross(lat)
+        lieu = lambda x, part, haut=0.0: pied.lerp(tete, part) + lat * x + n * (C["fond"] + haut)
+        for x in (du - C["demi"], C["demi"] - du):
+            planche(bois, pied + lat * x + HAUT * 0.01, tete + lat * x, lat, n, du, dv, D["ARETE"], "bois")
+        for part in C["traverses"]:
+            planche(bois, lieu(-C["demi"], part), lieu(C["demi"], part), pente, n, du, dv * 0.8, D["ARETE"], "bois")
+        bas, haut = C["traverses"]
+        planche(pieces["nuit"], lieu(0, bas, -C["fond"]), lieu(0, haut, -C["fond"]), lat, n, C["demi"] - du, C["fond"], 0.001, "nuit")
+        for x, part, demi in C["craie"]:
+            planche(pieces["ecru"], lieu(x - demi, part, 0.002), lieu(x + demi, part, 0.002), pente, n, 0.011, 0.003, 0.001, "ecru")
+        x, part, r = C["plat"]
+        tournee(pieces["ecru"], lieu(x, part), lieu(x, part, 0.016), lat, pente, r, ((0.0, 0.8), (0.7, 1.0), (1.0, 0.94)), 18, "ecru")
+        x, part, r, demi = C["volaille"]
+        tournee(pieces["croute"], lieu(x - demi, part, 0.03), lieu(x + demi, part, 0.03), pente, n, r, D["VOLAILLE"], 10, "croute")
+        for x, part in C["pilons"]:
+            tournee(pieces["croute"], lieu(x * 0.5, part - 0.06, 0.05), lieu(x, part, 0.035), *geometrie.normales((lieu(x, part) - lieu(x * 0.5, part - 0.06)).normalized()), 0.032, D["VOLAILLE"], 7, "croute")
+        for mat, fruits in (("vert", C["choux"]), ("rouge", C["pommes"])):
+            for x, part, r in fruits:
+                tournee(pieces[mat], lieu(x, part, 0.01), lieu(x, part, 0.01 + r * 1.4), lat, pente, r, D["FRUIT"], 8, mat)
+
+
+def livre(pieces, c, dos, travers, haut, mat):
+    """Un livre de centre `c` : son dos à `-dos`, ses demi-côtés le long de `dos`, de `travers` et de `haut`, l'épaisseur."""
+    plat = 1 - 0.004 / haut.length
+    coupe = ((1, 1), (-1, 1), (-1, -1), (1, -1), (1, -plat), (-0.94, -plat), (-0.94, plat), (1, plat))
+    pages = ((0.93, plat), (-0.94, plat), (-0.94, -plat), (0.93, -plat))
+    for nom, contour, part in ((mat, coupe, 1.0), ("papier", pages, 0.95)):
+        coque(pieces[nom], [[c + travers * (s * part) + dos * x + haut * z for x, z in contour] for s in (-1, 1)], nom)
+
+
+def brin(m, depart, bout, large, mat):
+    """Un brin de `depart` à `bout` : une tige, une feuille au ventre large de `large`, sa pointe."""
+    axe = bout - depart
+    n, b = geometrie.normales(axe.normalized())
+    coque(m, [[depart + axe * t + n * (large * r), depart + axe * t + b * (large * r * 0.5), depart + axe * t - n * (large * r), depart + axe * t - b * (large * r * 0.5)]
+              for t, r in ((0.0, 0.25), (0.35, 0.3), (0.62, 1.0))], mat, bout)
+
+
+def eventaire(D, G, pieces, a):
+    """L'éventaire d'après `EVENTAIRE` et sa fiche d'`EVENTAIRES`."""
+    V, E, P, bois = D["EVENTAIRE"], D["EVENTAIRES"][G.id], G.primitives, pieces["bois"]
+    for rang in (V["plateau"], *V["montants"], V["perche"], V["gradin"]):
+        piece(bois, P[rang], D["ARETE"], "bois")
+    k, (kx, ky, kz) = pave(P[V["pied"]])
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            q = Vector((k.x + sx * (kx / 2 - 0.03), k.y + sy * (ky / 2 - 0.03), 0))
+            planche(bois, q, q + HAUT * (kz + 0.005), X, Y, 0.028, 0.028, 0.006, "bois")
+    d, (dx, _, dz) = pave(P[V["drap"]])
+    coque(pieces["drap"], [geometrie.onde(d + HAUT * (dz * (0.5 - t)), X, FRONT, dx / 2, 0.008, V["creux"] * t, V["plis"], 0.3, 6, V["plis"], dz * 0.08 * t * -HAUT)
+                           for t in (0.02, 0.5, 0.92)], "drap")
+    bas, haut, perche = ((c, c.z + cotes[2] / 2) for c, cotes in (pave(P[V[rang]]) for rang in ("plateau", "gradin", "perche")))
+    lieu = lambda sol, x, y: Vector((sol[0].x + x, sol[0].y, sol[1])) + FRONT * y
+    couvertures = E.get("couvertures")
+    for x0, x1 in E.get("rayons", ()):
+        x = x0
+        while x < x1 - 0.05:
+            e, h = a.uniform(0.014, 0.027), a.uniform(0.095, 0.125)
+            livre(pieces, lieu(haut, x + e, 0.01) + HAUT * h, -FRONT * a.uniform(0.07, 0.085), HAUT * h, X * e, a.choice(couvertures))
+            x += 2 * e + 0.002
+    for x, y, nombre in E.get("piles", ()):
+        q = lieu(bas, x, y)
+        for _ in range(nombre):
+            e, u = a.uniform(0.015, 0.027), autour(X, Y, a.uniform(-0.3, 0.3))
+            livre(pieces, q + HAUT * e, u * a.uniform(0.075, 0.09), HAUT.cross(u) * a.uniform(0.1, 0.12), HAUT * e, a.choice(couvertures))
+            q = q + HAUT * (2 * e + 0.001)
+    for x, y in E.get("ouverts", ()):
+        q = lieu(bas, x, y) + HAUT * 0.012
+        planche(pieces["brun"], q - X * 0.15, q + X * 0.15, Y, HAUT, 0.1, 0.006, 0.002, "brun")
+        for s in (-1, 1):
+            coque(pieces["papier"], [[q + X * (s * u) + Y * v + HAUT * w for u, w in ((0.0, 0.004), (0.14, 0.004), (0.14, 0.014), (0.08, 0.03), (0.03, 0.034), (0.0, 0.02))] for v in (-0.092, 0.092)], "papier")
+    for x, y in E.get("plumes", ()):
+        q = lieu(bas, x, y)
+        fiole(D, pieces, "pot", "gres", q, 0.036, 0.06)
+        for t in (-0.5, 0.35):
+            brin(pieces["plume"], q + HAUT * 0.04, q + HAUT * 0.26 + X * (0.12 * t) - FRONT * 0.03, 0.018, "plume")
+    B = V["botte"]
+    for x, mat in E.get("bottes", ()):
+        tete = Vector((perche[0].x + x, perche[0].y, perche[1] - 0.03))
+        noeud = tete - HAUT * a.uniform(1.0, 1.6) * B["corde"]
+        fil(pieces["corde"], tete, noeud, 0.004, 4, "corde")
+        tournee(pieces["corde"], noeud - HAUT * 0.026, noeud - HAUT * 0.01, X, Y, 0.017, ((0.0, 0.9), (0.5, 1.1), (1.0, 0.9)), 6, "corde")
+        for i in range(B["brins"]):
+            t, long = 2.4 * i, a.uniform(*B["long"])
+            brin(pieces[mat], noeud + autour(X, Y, t) * 0.008, noeud - HAUT * long + autour(X, Y * 0.7, t) * (long * B["ouvert"] * a.uniform(0.3, 1.0)), B["large"], mat)
+    for x, y, mat in E.get("touffes", ()):
+        for i in range(12):
+            q = lieu(bas, x + a.uniform(-0.05, 0.05), y + a.uniform(-0.03, 0.03)) + HAUT * a.uniform(0.012, 0.045)
+            u = autour(X, FRONT, a.uniform(0.6, 1.5)) * a.uniform(0.09, 0.12)
+            brin(pieces[mat], q - u, q + u, B["large"] * 0.9, mat)
+        q = lieu(bas, x, y - 0.03) + HAUT * 0.03
+        tournee(pieces["corde"], q - FRONT * 0.012, q + FRONT * 0.012, X, HAUT, 0.036, ((0.0, 0.95), (1.0, 0.95)), 8, "corde")
+    M = V["amulette"]
+    for x, mat in E.get("amulettes", ()):
+        tete = Vector((perche[0].x + x, perche[0].y, perche[1] - 0.03))
+        c, r = tete - HAUT * a.uniform(*M["corde"]), M["rayon"] * a.uniform(0.75, 1.0)
+        fil(pieces["corde"], tete, c, 0.003, 4, "corde")
+        pans = a.choice((3, 5, 12))
+        contour = [c - HAUT * r + autour(X, HAUT, math.pi / 2 + math.pi * i / pans) * (r if pans == 12 or i % 2 == 0 else r * 0.5) for i in range(2 * pans)]
+        decoupee(pieces[mat], contour, FRONT, (-0.005, 0.005), 0.002, mat)
+    demi, long, creux = V["feuillet"]
+    for x in E.get("feuillets", ()):
+        q, h = Vector((perche[0].x + x, perche[0].y, perche[1] - 0.045)) + FRONT * 0.012, long * a.uniform(0.8, 1.0)
+        coque(pieces["papier"], [[q + X * (demi * u) - HAUT * (h * s) + FRONT * (creux * 3 * s * s + e) for u, e in ((-1, 0.0), (1, 0.0), (1, 0.002), (-1, 0.002))] for s in (0.0, 0.5, 1.0)], "papier")
+        for s, part in ((0.18, 0.55), (0.45, 0.75), (0.6, 0.75), (0.75, 0.6)):
+            planche(pieces["brun"], q + X * (-demi * part) - HAUT * (h * s) + FRONT * (creux * 3 * s * s + 0.003), q + X * (demi * part) - HAUT * (h * s) + FRONT * (creux * 3 * s * s + 0.003), HAUT, FRONT, 0.02 if s < 0.2 else 0.006, 0.002, 0.0005, "brun")
+    for x, y, r, h in E.get("cierges", ()):
+        q = lieu(haut if y < 0 else bas, x, 0.0 if y < 0 else y)
+        tournee(pieces["cire"], q, q + HAUT * h, X, Y, r, ((0.0, 1.25), (0.06, 1.0), (0.9, 0.95), (1.0, 0.7)), 9, "cire")
+        fil(pieces["corde"], q + HAUT * (h - 0.004), q + HAUT * (h + 0.016), 0.003, 4, "corde")
+    for x, y, r in E.get("boules", ()):
+        q = lieu(bas, x, y)
+        tournee(pieces["or"], q, q + HAUT * (r * 0.5), X, Y, r * 0.8, ((0.0, 1.0), (0.3, 0.7), (0.7, 0.6), (1.0, 0.85)), 12, "or")
+        c = q + HAUT * (r * 1.3)
+        tournee(pieces["vert"], c - HAUT * r, c + HAUT * r, X, Y, r, tuple(((1 - math.cos(math.pi * i / 8)) / 2, max(0.05, math.sin(math.pi * i / 8))) for i in range(9)), 14, "vert")
+    for sol, rang in ((bas, "fioles"), (haut, "fioles_hautes")):
+        for forme, mat, x, y, r, h in E.get(rang, ()):
+            fiole(D, pieces, forme, mat, lieu(sol, x, y), r, h)
+
+
+BATIR = {**dict.fromkeys(("eventaire-de-livres", "eventaire-d-herbes", "eventaire-de-curiosites"), eventaire), "chevalet-de-menu": chevalet, "poteau-de-halle": poteau, "alambic": alambic, "etagere-a-fioles": fioles, "etagere-a-tissus": tissus, "mur-de-masques": masques, "presentoir-d-expedition": expedition, "pile-de-sacs": sacs}
 
 
 def construire(D, id_):
