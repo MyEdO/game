@@ -4,6 +4,7 @@
  *  le projet qu'elle nomme ; chacun s'aborde et chaque échoppe s'ouvre. MyEdO/game#7827 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
+import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { enScene } from '../../../src/hote/enScene';
 import type { Jeu } from '../../../src/hote/elements';
 import { entreeDe, flowFromEffects, intentionDuClicDExploration, paquetDuJeu, porteursEnVue } from '../../../src/noyau';
@@ -219,19 +220,140 @@ describe('la première heure à Skeggi', () => {
     expect([...classes].filter((c) => !reconnues.includes(c))).toEqual([]);
   });
 
-  it.each(PRETS.map((p) => [p.nom, p.id] as const))('%s : après sa première affaire, quelqu’un reconnaît son métier, et le niveau suivant de sa Carrière s’ouvre', (_, id) => {
+  /** Joue l'histoire à la main : `parler` ouvre un dialogue dans sa scène et y répond ; `franchies` compte les étapes de l'Ambition. */
+  function conteur(j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat'], envie: string) {
+    const prendre = () => {
+      for (const { uid } of s().pendingLoot?.gear ?? []) j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['butin', 'ligne', uid, s().party[0].id] } as never);
+      if (s().pendingLoot) j.o.partie.envoyer({ type: 'fenetreFermer', args: ['butin'] } as never);
+    };
+    const flow = (...effets: Effect[]) => {
+      j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects(effets) });
+      prendre();
+    };
+    const parler = (scene: string, dialogue: string, ...reponses: readonly string[]) => {
+      j.o.partie.entrer({ scene: PAQUET.scenes.find((x) => x.id === scene)! });
+      flow({ type: 'startDialogue', dialogue: { id: dialogue } });
+      for (const r of reponses) repondre(r);
+    };
+    const repondre = (r: string) => {
+      expect(enScene(s())!.conversation?.reponses.map((x) => x.id), `${s().dialogue?.dialogueId} : on peut y répondre ${r}`).toContain(r);
+      j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['dialogue', 'reponse', r] } as never);
+      prendre();
+      jouerLesGestesAttendus(j.o, [], {}, (e) => (e.pendingCascade ? null : true));
+    };
+    /** Répond ce qui reste à dire, jusqu'à ce que chacun se taise. */
+    const clore = () => {
+      for (let i = 0; i < 5 && enScene(s())!.conversation; i++) repondre(enScene(s())!.conversation!.reponses.slice(-1)[0].id);
+      expect(enScene(s())!.conversation).toBeNull();
+    };
+    j.commencer(() => {}, j.origines().find((x) => !x.refus)!.id);
+    flow({ type: 'setFlag', flag: 'connu_a_skeggi' }, { type: 'setFlag', flag: envie }, { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 9600 }, groupe: true }] });
+    return { parler, repondre, clore, franchies: (ambition: string) => s().etapesFranchies.filter((e) => e.id.startsWith(`${ambition}-`)).length };
+  }
+
+  it.each(PRETS.flatMap((p) => (['a', 'b'] as const).map((choix) => [p.nom, choix, p.id] as const)))('%s, réponse %s : l’affaire de son métier se confie, se règle et se dit, puis le niveau suivant de sa Carrière s’ouvre', (_, choix, id) => {
     avec(id, (j, s) => {
-      j.commencer(() => {}, j.origines().find((x) => !x.refus)!.id);
-      j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'setFlag', flag: 'connu_a_skeggi' }]) });
+      const { parler, repondre, clore } = conteur(j, s, 'envie_riche');
       const { career, careerLevel } = s().party[0];
       const classe = entreeDe('careers', career, s().catalogue)!.class.id;
-      const [scene, dialogue, noeud, choix] = PAQUET.scenes.flatMap((sc) => sc.dialogues.flatMap((d) => d.nodes.flatMap((n) => n.choices.map((c) => [sc, d, n, c] as const))))
-        .find(([, , , c]) => new RegExp(`"ouvrirLePassage","classes":\\[[^\\]]*"${classe}"`).test(JSON.stringify(c.flow ?? null)))!;
-      j.o.partie.entrer({ scene });
-      j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'startDialogue', dialogue: { id: dialogue.id } }]) });
-      expect(enScene(s())!.conversation, `${noeud.id} : on se parle`).toBeTruthy();
-      j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['dialogue', 'reponse', choix.id] } as never);
+      const aux = (cle: string) => PAQUET.scenes.flatMap((sc) => sc.dialogues.flatMap((d) => (d.nodes.some((n) => n.choices.some((c) => c.id === cle && JSON.stringify(c).includes(classe))) ? [[sc.id, d.id] as const] : [])))[0];
+      const but = () => s().objectives.find((o) => o.id === `le-metier-${classe}`)?.titre;
+      const [chef, ici] = [aux('r-metier'), aux('r-metier-ici')];
+      parler(...chef, 'r-metier', 'r1');
+      const confie = but();
+      expect(confie, 'le travail est au carnet').toBeTruthy();
+      expect(s().party[0].passagesOuverts ?? {}).toEqual({});
+      parler(...ici, 'r-metier-ici');
+      if (!enScene(s())!.conversation!.reponses.some((r) => r.id === choix)) repondre('r1');
+      repondre(choix);
+      clore();
+      expect(but(), 'reste à le dire').not.toBe(confie);
+      parler(...chef, `r-metier-${choix}`);
+      expect(but()).toBeUndefined();
       expect(s().party[0].passagesOuverts).toEqual({ [career!]: careerLevel! + 1 });
+    });
+  });
+
+  it('chaque étape d’une Ambition que l’histoire franchit a quelqu’un, quelque part, qui la franchit', () => {
+    const poses = new Set<string>();
+    JSON.parse(JSON.stringify(PAQUET.scenes), (_, x) => {
+      if (x?.type === 'setFlag') poses.add(x.flag);
+      return x;
+    });
+    const attendus = PAQUET.narratif!.ambitions.flatMap((a) => a.etapes.flatMap((e) => (e.quand?.kind === 'flag' ? e.quand.expr.split(',').map((f) => [e.id, f]) : [])));
+    expect(attendus.length).toBeGreaterThan(1);
+    expect(attendus.filter(([, f]) => !poses.has(f))).toEqual([]);
+  });
+
+  /** Chaque fin du fourreau : ce qu'on répond à Aldegonde, si l'on aide Veit, puis à qui l'on donne le fourreau. */
+  it.each([
+    ['rendu à la négociante qui l’attend', 'r1', false, ['comptoir-du-negociant', 'aldegonde', 'r1'], 0],
+    ['vendu à la négociante', 'r2', false, ['comptoir-du-negociant', 'aldegonde', 'r1'], 0],
+    ['gardé', 'r2', false, ['comptoir-du-negociant', 'aldegonde', 'r2'], 3],
+    ['donné au coursier pour sa sœur', 'r2', true, ['la-dent-d-or', 'veit', 'r1'], 0],
+    ['rendu à l’homme-lézard', 'r1', false, ['skeggi-camp-des-skinks', 'oxitla', 'r-or'], 0],
+  ] as const)('le Cimeterre, son fourreau %s : l’Ambition avance étape par étape jusqu’au prochain chapitre', (_, accord, aide, fin, restent) => {
+    avec(PRETS[0].id, (j, s) => {
+      const { parler, franchies } = conteur(j, s, 'envie_riche');
+      const morceaux = () => s().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === 'morceau-de-fourreau').reduce((n, i) => n + (i.qty ?? 1), 0);
+      parler('comptoir-du-negociant', 'aldegonde', 'r1', 'r1', accord, 'r1');
+      if (aide) parler('la-dent-d-or', 'veit', 'r1', 'r1', 'r1');
+      parler('la-dent-d-or', 'solveig', 'r-gage', 'g1');
+      expect(franchies('le-cimeterre')).toBe(1);
+      parler('skeggi-pahuax', 'gisella', 'r-cale', 'c1');
+      expect([franchies('le-cimeterre'), morceaux()]).toEqual([2, 3]);
+      parler('chez-anselm', 'anselm', 'r1', 'a', 'r1');
+      expect(franchies('le-cimeterre')).toBe(3);
+      parler(fin[0], fin[1], fin[2]);
+      expect([franchies('le-cimeterre'), morceaux()]).toEqual([4, restent]);
+      expect(s().objectives.map((o) => o.id)).toContain('le-cimeterre-lame');
+      expect(s().objectives.map((o) => o.id)).not.toContain('le-fourreau');
+    });
+  });
+
+  type Pas = readonly [scene: string, dialogue: string, ...reponses: string[]];
+  const CULTE: readonly Pas[] = [
+    ['skeggi-tour-d-eriksson', 'sigrun', 'r1', 'r1', 'r1'],
+    ['skeggi-kings-hill', 'silemon', 'r2', 'r1', 'r1'],
+    ['skeggi-kings-hill', 'gerd', 'r-boite', 'b2'],
+    ['skeggi-kings-hill', 'dagny', 'r1', 'r1'],
+    ['la-cahute-d-asa', 'asa', 'r1', 'r1', 'r9'],
+  ];
+  const REVE: readonly Pas[] = [
+    ['chez-remedios', 'remedios', 'r1', 'r1', 'r1'],
+    ['lits-de-gudrun', 'pensionnaire', 'e2'],
+    ['skeggi-taudis', 'kari', 'r-reve', 'k2'],
+    ['cast-away-salle', 'deserteur', 'r-reve', 'd2'],
+  ];
+  const ESCALIER: Pas = ['skeggi-pahuax', 'gisella', 'r-escalier'];
+  const REGRET: readonly Pas[] = [
+    ['skeggi-corpse-reef', 'ragnhild', 'r1', 'r1'],
+    ['skeggi-corpse-reef', 'eirik', 'e3', 'r1'],
+    ['skeggi-kedja-nes', 'osric', 'r-regret', 'r1', 'r9'],
+  ];
+  const ENCHAINE: Pas = ['skeggi-kedja-nes', 'osric', 'r-place', 'r1'];
+  const LA_NUIT: Pas = ['skeggi-corpse-reef', 'ragnhild', 'r1', 'r1'];
+
+  /** Chaque fin des trois autres grandes Ambitions, sans un seul jet : ce qu'on y répond, puis l'objectif du prochain chapitre. */
+  it.each([
+    ['le culte du palais, dit à Sigrun', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-tour-d-eriksson', 'sigrun', 'r1', 'r1']]],
+    ['le culte du palais, dénoncé à la garde', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-kings-hill', 'gerd', 'r-medaille', 'r1']]],
+    ['le culte du palais, tu contre l’or du conseiller', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-kings-hill', 'harl', 's1', 'r1']]],
+    ['le culte du palais, vendu à l’agent de Harald', 'envie_nom', 'le-culte', [...CULTE.slice(0, 2), ['eureka', 'sverri', 'r1', 'r1', 'r9'], ...CULTE.slice(2), ['eureka', 'sverri', 'v1', 'r9']]],
+    ['la voix du rêve, à qui l’on dit son nom', 'envie_secret', 'la-source', [...REVE, [...ESCALIER, 'r1', 'p5', 'r1', 'v1', 'r1']]],
+    ['la voix du rêve, brisée par la fiole du prêtre', 'envie_secret', 'la-source', [...REVE, ['lits-de-gudrun', 'matias', 'm2', 'r1', 'r9'], [...ESCALIER, 'r1', 'p5', 'r1', 'v3', 'r1']]],
+    ['la voix du rêve, brisée à la main', 'envie_secret', 'la-source', [...REVE, [...ESCALIER, 'r1', 'p5', 'r1', 'v4', 'r1']]],
+    ['le navire noir, ses chaînes ouvertes', 'envie_rentrer', 'la-coque-noire', [...REGRET, ENCHAINE, [...LA_NUIT, 'c1', 'r1']]],
+    ['le navire noir, brûlé', 'envie_rentrer', 'la-coque-noire', [...REGRET, ['skeggi-quartier-des-marchands', 'thrund', 'r-regret', 't2'], [...LA_NUIT, 'c2', 'r1']]],
+    ['le navire noir, son livre volé', 'envie_rentrer', 'la-coque-noire', [...REGRET, ENCHAINE, [...LA_NUIT, 'c3', 'r1']]],
+  ] as const satisfies readonly (readonly [string, string, string, readonly Pas[]])[])('%s : l’Ambition avance étape par étape jusqu’au prochain chapitre', (_, envie, ambition, pas) => {
+    avec(PRETS[0].id, (j, s) => {
+      const { parler, franchies } = conteur(j, s, envie);
+      for (const [scene, dialogue, ...reponses] of pas) parler(scene, dialogue, ...reponses);
+      expect(s().dialogue, 'chacun a dit ce qu’il avait à dire').toBeFalsy();
+      const etapes = PAQUET.narratif!.ambitions.find((a) => a.id === ambition)!.etapes;
+      expect(franchies(ambition), 'toutes les étapes, sauf celle du prochain chapitre').toBe(etapes.length - 1);
+      expect(s().objectives.length, 'un objectif mène plus loin').toBeGreaterThan(0);
     });
   });
 });

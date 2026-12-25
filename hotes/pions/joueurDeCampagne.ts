@@ -160,7 +160,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     let calculDu = false;
     /** Le tour en cours sur la carte du monde `monde`, sur la compagnie `suivie` : en route, ou le lieu qu'elle tient, les
      *  héros `heros` au socle, le journal, le geste `quitter` de l'employeur qu'elle est, et le tour suivant, fermé tant
-     *  que la `sequence` du tour se joue. */
+     *  que la `sequence` du tour se joue. En route dans une histoire, seules les compagnies en marche s'y voient. */
     const surLaCarte = (monde: EcranDeLaCarte['monde'], suivie: string, heros: readonly Entite[], sequence: boolean, quitter: Entite | undefined): EcranDeLaCarte => {
       const ou = monde.compagnies.find((c) => c.id === suivie)?.ou;
       const nomDe = (id: string) => monde.lieux.find((l) => l.id === id)?.nom ?? '';
@@ -172,7 +172,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           nom: lieuEnVue ?? (voyage ? t('ecran.enScene.enRoute', { lieu: nomDe(voyage.vers) }) : 'En route'),
           sous: quandDuMonde(etat().gameTime), marque: voyage ? t('ecran.enScene.jourDeRoute', jourDeRoute(etat(), voyage)) : `${enHistoire() ? 'Semaine' : 'Tour'} ${etat().tourDeCampagne!.numero}`, icone: dessinDeLIcone('expedition/cartographie'),
         },
-        monde, motifs: motifsDesPlans(), rencontres: [], socle: cartesDesHeros(heros, dessins),
+        monde: voyage ? { ...monde, compagnies: monde.compagnies.filter((c) => 'marche' in c.ou) } : monde, motifs: motifsDesPlans(), rencontres: [], socle: cartesDesHeros(heros, dessins),
         panneaux: [...(employeur ? [{
           id: 'employeur', nom: employeur.label, icone: dessinDeLIcone('expedition/cartographie'),
           contenu: quitter ? dessinerLesElements(quitter.elements, dessins) : glose({ texte: 'Vous pourrez la quitter à son prochain arrêt.' }),
@@ -473,7 +473,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
           return quitter();
         }
         poserLeCoup(joueur.sansJoueur(panneau, table()));
-        if (enHistoire() && commencee && !visite && !panneau) poserLeCoup(joueur.enRoute(panneau));
+        if (enHistoire() && commencee && !visite && !panneau) poserLeCoup(joueur.sansDecision(panneau));
         if (etat().battle) {
           balade?.controle.fermer();
           grandeScene.cacher();

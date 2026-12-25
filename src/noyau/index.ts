@@ -922,7 +922,7 @@ export type { AfficheEnVue } from './recrutement';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
-export { marcheursEnVue } from './travelPostes';
+export { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
 export {
   avitaillementEnVue,
   escaleEnVue,

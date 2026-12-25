@@ -184,10 +184,23 @@
 .gs-ordres > :is(h2, p, .gs-outils) { margin: 0 calc(36 * var(--u)); }
 .gs-ordres h2 { font-size: calc(46 * var(--u)); }
 .gs-ordres > p { margin-top: calc(6 * var(--u)); font: 700 calc(20 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); }
-.gs-roles { min-height: 0; margin: calc(12 * var(--u)) 0 calc(22 * var(--u)); overflow: auto; pointer-events: auto; scrollbar-width: thin; }
-.gs-chrome .gs-role { display: flex; justify-content: space-between; align-items: baseline; gap: calc(16 * var(--u)); width: 100%; padding: calc(10 * var(--u)) calc(36 * var(--u)); font-size: calc(23 * var(--u)); }
-.gs-role em { font: 700 calc(18 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-ordres h3 { margin: calc(22 * var(--u)) calc(36 * var(--u)) 0; font: 700 calc(20 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-tenu { margin: calc(10 * var(--u)) 0 0; padding: calc(14 * var(--u)) calc(36 * var(--u)); background: var(--gs-voile); }
+.gs-tenu b { font-size: calc(26 * var(--u)); }
+.gs-ordres :is(.gs-tenu p, .gs-famille p, .gs-role small) { margin: calc(2 * var(--u)) 0 0; font: 400 calc(19 * var(--u))/1.35 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-ordres .gs-tenu p { color: #ffe9df; }
+.gs-roles { min-height: 0; margin: calc(6 * var(--u)) 0 calc(22 * var(--u)); overflow: auto; pointer-events: auto; scrollbar-width: thin; }
+.gs-famille summary { display: flex; justify-content: space-between; align-items: baseline; padding: calc(12 * var(--u)) calc(36 * var(--u)); font-size: calc(25 * var(--u)); cursor: pointer; list-style: none; }
+.gs-famille summary::before { content: "›"; width: calc(24 * var(--u)); color: var(--gs-or); }
+.gs-famille[open] summary::before { content: "⌄"; }
+.gs-famille summary span { flex: 1; }
+.gs-famille summary em { font: 700 calc(18 * var(--u)) "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-famille summary:hover { background: #c23b2a80; }
+.gs-ordres .gs-famille p { margin: 0 calc(36 * var(--u)) calc(8 * var(--u)) calc(60 * var(--u)); }
+.gs-chrome .gs-role { display: block; width: 100%; padding: calc(9 * var(--u)) calc(36 * var(--u)) calc(9 * var(--u)) calc(60 * var(--u)); font-size: calc(23 * var(--u)); }
+.gs-roles > .gs-role { padding-left: calc(36 * var(--u)); }
+.gs-role small { display: block; }
 .gs-role:not([aria-disabled="true"]):hover { background: #c23b2a80; }
 .gs-role.choisi { background: var(--gs-voile); }
-.gs-role.choisi em { color: #ffe9df; }
+.gs-role.choisi small { color: #ffe9df; }
 .gs-role[aria-disabled="true"] { color: #8d9892; }

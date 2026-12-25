@@ -216,7 +216,7 @@ describe('rien de vide ni sans objet pour une bête', () => {
     try {
       const sections = (porteur: string) => zonesDeLEtat(etat(), ouverte(porteur))['fiche.sections'];
       const deLaBete = sections(UID);
-      expect(deLaBete.map((e) => e.id)).toEqual(['section/attaques', 'section/armure', 'section/traits', 'section/competences', 'section/talents']);
+      expect(deLaBete.map((e) => e.id)).toEqual(['section/attaques', 'section/armure', 'section/traits', 'section/competences', 'section/talents', 'section/parcours']);
       expect(deLaBete.filter((e) => !e.elements.length)).toEqual([]);
       expect(sections(maitre.id).map((e) => e.id), 'témoin : ce que montre le maître').toEqual(expect.arrayContaining(['section/sorts', 'section/possessions']));
       const sansObjet = (porteur: string) => idsDeLaFiche(etat(), porteur, 'carriere').filter((id) => /^(bourse|panoplies|faveurs|main-secondaire|sort\/.*|classe\/.*)$/.test(id));

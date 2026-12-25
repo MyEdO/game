@@ -19,6 +19,7 @@ import {
   effetsDeLAppel,
   effectiveTarget,
   effectifDeLaCompagnie,
+  employeurDuGroupe,
   enVille,
   formatMoney,
   fromBrass,
@@ -50,6 +51,7 @@ import {
   type FouilleEnVue,
   type GesteDuService,
   type Jeu,
+  type MarcheurEnVue,
   type Pt,
   type TestAnnonce,
 } from '../noyau/index';
@@ -169,7 +171,7 @@ function abordeEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScen
   if (compagnie) return {
     orateur: { id: aborde, nom: nomEnVue(s, aborde) ?? compagnie.nom },
     replique: [`*${t('ecran.enScene.compagnie', { nom: compagnie.nom, suite: t(compagnie.effectif > 1 ? 'ecran.enScene.suite' : 'ecran.enScene.seul', { n: compagnie.effectif - 1, s: pluriel(compagnie.effectif - 1) }) })}*`,
-      t(compagnie.but === null ? 'ecran.enScene.passage' : `ecran.enScene.but.${compagnie.but}`)].join('\n\n'),
+      t(employeurDuGroupe(s)?.id === compagnie.id ? 'ecran.enScene.rejointe' : compagnie.but === null ? 'ecran.enScene.passage' : `ecran.enScene.but.${compagnie.but}`)].join('\n\n'),
     reponses: [...compagnie.gestes.flatMap((g) => reponsesDuService(s, g, cat)), laisser],
   };
   const tenancier = s.scene?.entities.find((e) => e.id === aborde);
@@ -273,8 +275,8 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
 /** Le héros `h` au pied de l'écran : ses Blessures et ses États. */
 const membreEnScene = (h: Combatant): EnScene['equipe'][number] => ({ id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))) });
 
-/** Un membre du groupe en route : ce qu'il est, et les rôles de marche qui s'offrent à lui (`marcheursEnVue`). */
-export interface MarcheurEnScene { id: string; nom: string; qui: string | null; vie: [courant: number, max: number]; etats: string[]; roles: { id: string; libelle: string; competence: string | null; tenu: boolean; refus: string | null; jeu: JeuDeLHote }[] }
+/** Un membre du groupe en route : ce qu'il est, et les rôles de marche qui s'offrent à lui (`marcheursEnVue`), chacun sous sa `famille`, ce qu'il rapporte en `effet`. */
+export interface MarcheurEnScene { id: string; nom: string; qui: string | null; vie: [courant: number, max: number]; etats: string[]; roles: { id: string; libelle: string; famille: MarcheurEnVue['roles'][number]['famille']; effet: string | null; competence: string | null; tenu: boolean; refus: string | null; jeu: JeuDeLHote }[] }
 
 /** Le groupe et ce qu'il emporte : ses membres libres, sa bourse, les jours que tiennent ses vivres (`null` : nul n'y a faim). */
 export function groupeEnScene(s: Partie): { membres: MarcheurEnScene[]; bourse: string; vivres: number | null } {
@@ -285,7 +287,7 @@ export function groupeEnScene(s: Partie): { membres: MarcheurEnScene[]; bourse: 
   return {
     membres: membres.map((h) => ({
       ...membreEnScene(h), qui: careerLabelFor(h) || null,
-      roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, competence, tenu, refus, geste }) => ({ id, libelle, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
+      roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, famille, effet, competence, tenu, refus, geste }) => ({ id, libelle, famille, effet, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
     })),
     bourse: formatMoney(bourseDeLaCompagnie(s, s.compagnieDuGroupe)), vivres: Number.isFinite(vivres) ? vivres : null,
   };

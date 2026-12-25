@@ -185,7 +185,8 @@ const JUSTICE_DE_SKEGGI = {
  *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
  *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, le livre de Skeggi (`LIVRE_DE_SKEGGI`) et sa justice (`JUSTICE_DE_SKEGGI`), avec le voyage par
  *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), un trajet durant sa distance à sa vitesse (EDOC 08 l.9 ;
- *  valeur d'adaptation MyEdO/game#7616), et le niveau de Carrière reconnu en jeu (`avancement-reconnu-en-jeu`,
+ *  valeur d'adaptation MyEdO/game#7616), les jeux de taverne d'un seul Test (`jeux-de-taverne-rapides`, NADJ 16
+ *  l.9-11), et le niveau de Carrière reconnu en jeu (`avancement-reconnu-en-jeu`,
  *  MyEdO/game#7827) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   id: 'lustrie-skeggi',
@@ -194,7 +195,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: JUSTICE_DE_SKEGGI, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } } } },
+  composition: { regles: { 'voyage-etapes': true, 'avancement-reconnu-en-jeu': true, 'jeux-de-taverne': true, 'jeux-de-taverne-rapides': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: JUSTICE_DE_SKEGGI, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } } } },
   tailleDuGroupe: 4,
   campagnes: [paquet],
   scenarios: [],

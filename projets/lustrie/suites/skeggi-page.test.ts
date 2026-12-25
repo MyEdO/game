@@ -50,9 +50,9 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
 
   it('le tableau de la place s’aborde dans la scène : la chasse dit son poseur, son montant et son délai ; prise, elle s’inscrit au carnet, et le tableau ne la propose plus (MyEdO/game#7827)', () => aLaTour(({ page, $, clic, catalogue: cat, gameTime }) => {
     const chasse = OFFRES.find((o) => o.id === 'chasse')!;
-    const annonce = () => [...page.querySelectorAll<HTMLElement>('.gs-reponse')].find((r) => texteDe(r).includes(chasse.label)) ?? null;
+    const annonce = () => [...page.querySelectorAll<HTMLElement>('.gs-reponse')].find((r) => texteDe(r)!.includes(chasse.label!)) ?? null;
     clic('[data-id="panneau-1"]');
-    expect(texteDe(annonce())!.toLowerCase()).toContain(entreeDe('factions', 'bande-du-sterk', cat)!.label.toLowerCase());
+    expect(texteDe(annonce())!.toLowerCase()).toContain(String(entreeDe('factions', 'bande-du-sterk', cat)!.label).toLowerCase());
     for (const texte of [t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) {
       expect(texteDe(annonce())).toContain(texte);
     }

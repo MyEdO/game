@@ -47,7 +47,7 @@ const [PLAYA, STOCKADE, PAHUAX] = ['playa', 'stockade', 'pahuax'];
 const EMPLOYEUR = 'defricheurs-du-cap';
 /** Le contrat que la prise faite à la cité-temple ouvre au Stockade. */
 const CONTRAT = 'garde';
-const AMBITION = { id: 'tresor-de-pahuax', etape: 'site-atteint' };
+const AMBITION = { id: 'percer-le-secret', etape: 'percer-le-secret-site-atteint' };
 /** Ce qu'il emporte : de quoi manger, s'abriter et se faire panser jusqu'au retour. */
 const PAQUETAGE = [[RATION, 12], ['tente', 1], [BANDAGES, 6], ['cataplasme-de-guerison', 3]].map(([id, n]) => ({ ref: { id }, n }));
 /** Ses règles : le voyage sans Étapes, dont les hasards ont leurs suites et tuent un voyageur seul à presque toute graine. */
