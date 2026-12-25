@@ -31,7 +31,6 @@ import {
   lieuDuHeros,
   atteintLaColonne,
   villeDuLieu,
-  type MapPlace,
 } from './worldMap';
 import { trouveDans } from '../engine/milieux';
 import { avecLaBenediction, enFonction, etablissementsBatis, laisseLaBenediction, litLaBenediction, structuresVacantes } from '../engine/croissances';
@@ -89,7 +88,6 @@ import {
   refusDAcces,
   walkFlow,
   type Condition,
-  type ConditionCtx,
   type Flow,
   tableQuiRemplace,
 } from '../engine/flowCore';

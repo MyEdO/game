@@ -83,7 +83,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: perte, woundsLost: perte,
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
-    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res);
+    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res, { suite: { passe: PASSE } });
     const over = checkBattleOver(banc.getState, banc.setState);
     draineCascade(banc.getState);
     expect([over, banc.getState().battle!.over]).toEqual(perte > 3 ? [true, 'defaite'] : [false, null]);
