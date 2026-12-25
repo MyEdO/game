@@ -137,9 +137,9 @@ export function quorumAtteint(s: Pick<Jeu, 'party' | 'net'>, readyBySeat: Record
 interface RetourDuSiege {
   get: Get;
   refuser: (raison: RaisonDuRefus) => void;
-  /** Le PILOTE IA (#5042) : l'IA joue le geste d'un combattant qu'elle conduit (`aiDriven`), par le verbe du joueur.
+  /** Le PILOTE IA (#5042) : l'IA joue le geste de ce combattant qu'elle conduit (`aiDriven`), ou du monde (`WORLD_STEP_OWNER`), par le verbe du joueur.
    *  Posé par le tour de l'IA au siège qui le tient (`siegeDe`), jamais par le transport (`appliquerLIntentionDUnSiege`). */
-  pilote?: 'ia';
+  pilote?: string;
 }
 
 let actionDuSiege: { siege: number; retour?: RetourDuSiege } | null = null;
@@ -159,10 +159,14 @@ export function withActingSeat<T>(seat: number, fn: () => T, retour?: RetourDuSi
   }
 }
 
-/** Le PILOTE IA (`RetourDuSiege.pilote`) joue-t-il MAINTENANT le geste du siège agissant (`withActingSeat`) ? #5042 */
-export function piloteIAAgit(): boolean {
-  return actionDuSiege?.retour?.pilote === 'ia';
+/** Le PILOTE IA (`RetourDuSiege.pilote`) joue-t-il MAINTENANT le geste du siège agissant (`withActingSeat`), et celui de `acteurId` s'il est donné ? #5042 */
+export function piloteIAAgit(acteurId?: string): boolean {
+  const pilote = actionDuSiege?.retour?.pilote;
+  return pilote !== undefined && (acteurId === undefined || pilote === acteurId);
 }
+
+/** Le porteur `porteurId` est-il le monde, dont le pilote IA joue MAINTENANT le geste (`piloteIAAgit`) ? MyEdO/game#7625 */
+export const piloteTientLeMonde = (porteurId: string | undefined): boolean => porteurId === WORLD_STEP_OWNER && piloteIAAgit(WORLD_STEP_OWNER);
 
 /** Un tirage du monde se montre-t-il à la table, ou tombe-t-il en silence ? Un siège MJ est présent et le pilote IA ne joue
  *  pas le geste (`piloteIAAgit`). #273 ; MyEdO/game#5214 ; MyEdO/game#7472 */
@@ -490,6 +494,8 @@ const PAR_LA_COMPAGNIE_ARG0: Route = {
   },
   sujets: (_s, [c]) => [idArg(c)],
 };
+/** Le siège qui tient le héros du 2ᵉ argument (`seatOwns`), sa compagnie (1ᵉʳ argument) et lui en sujets. */
+const PAR_LE_HEROS_ARG1: Route = { rule: (s, seat, args) => seatOwns(s, seat, idArg(args[1])), sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] };
 /** Le geste de composition sur le héros du 1ᵉʳ argument, tranché par son corps (`TOUJOURS`). */
 const COMPOSITION_PAR_ARG0: Route = { ...TOUJOURS, sujets: PAR_ARG0.sujets };
 /** Le porteur de l'objet désigné par le 1ᵉʳ argument, lu dans l'état (`porteurDeLObjet`). */
@@ -587,15 +593,15 @@ const routeJet = (jet: JetOwnerRef, depense: boolean): Route => ({
  *  (`estVerbeDeFenetre` : l'annulation et la clôture). */
 const depenseDuPorteur = (verbe: RollVerb): boolean => verbe !== 'lancer' && !estVerbeDeFenetre(verbe);
 
-/** La rangée (`pid`) d'un geste de jet : son dernier argument (`VerbesDeJet` : après le dé posé de `jetImposerLeResultat`). */
-const rangeeDuGeste = (verbe: RollVerb, args: unknown[]): string | undefined => idArg(args[verbe === 'imposerLeResultat' ? 2 : 1]);
+/** La rangée (`pid`) d'un geste de jet : son dernier argument (`VerbesDeJet` : après le dé posé de `jetImposerLeResultat`, l'issue de `jetDeciderLIssue`). */
+const rangeeDuGeste = (verbe: RollVerb, args: unknown[]): string | undefined => idArg(args[verbe === 'imposerLeResultat' || verbe === 'deciderLIssue' ? 2 : 1]);
 
 /**
  * Possession d'un geste de jet `verbe`, d'après le flux qu'il vise (1ᵉʳ argument) — un flux qui ne l'accepte pas :
  * personne.
  *  - flux MONO : le porteur du jet (`routeJet`) ; un porteur non combattant : le repli universel pour le lancer et les
  *    verbes de fenêtre, personne pour un verbe qui dépense (`depenseDuPorteur`) ;
- *  - Résistance et inversion d'une étape de `cascade` : l'acteur de l'étape (`acteurDEtape`) ;
+ *  - issue décidée et inversion d'une étape de `cascade` : l'acteur de l'étape (`acteurDEtape`) ;
  *  - flux MULTI dont la rangée porte SON acteur (`pidIsActor`) : le propriétaire de ce combattant ; le jet sans
  *    rangée (« Tout lancer », `rangeeFacultative`) : tout siège, il ne lance que les rangées du siège qui agit
  *    (`lancerSansRangee`, `influencesLocally`) ; un verbe de
@@ -608,7 +614,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
     if (!fluxAccepte(flux, verbe)) return false;
     const w: FlowVerbs = FLOW_VERBS[flux];
     if (w.kind === 'mono') return routeJet(w.jetOwner, depenseDuPorteur(verbe)).rule(s, seat, args);
-    if (flux === 'cascade' && (verbe === 'resister' || verbe === 'inverser' || verbe === 'jouerSansMalus')) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
+    if (flux === 'cascade' && (verbe === 'deciderLIssue' || verbe === 'inverser' || verbe === 'jouerSansMalus')) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
     if (!w.pidIsActor || estVerbeDeFenetre(verbe)) return null;
     const rangee = rangeeDuGeste(verbe, args);
     if (rangee === undefined && rangeeFacultative(flux, verbe)) return true;
@@ -684,6 +690,7 @@ const ROUTE_DU_CHOIX: Route = {
 /** Les sujets de chaque verbe de la classe `monde`. MyEdO/game#5214 */
 const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLaCarte: null,
+  ouvrirLesPreparatifs: null,
   changerDeCadre: null,
   ouvrirLeLieu: null,
   prendreLOffre: (_s, args) => [idArg(args[2])],
@@ -743,12 +750,12 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // nouveauté vue par le siège qui l'émet, lu au transport (`decidingSeat`).
     ['epinglerLIndice', TOUJOURS],
     ['marquerLesIndices', TOUJOURS],
-    // L'Ambition d'un héros (2ᵉ argument) se choisit au siège qui le tient, celle du groupe au siège du monde.
+    // L'Ambition d'un héros (2ᵉ argument) se choisit, et son étape se déclare, au siège qui le tient, celles du groupe au siège du monde.
     // MyEdO/game#7315
-    ['fixerLAmbition', {
+    ...(['fixerLAmbition', 'declarerLEtape'] as const).map((verbe) => [verbe, {
       rule: (s, seat, args) => (args[1] === undefined ? ROUTE_DU_MONDE.rule(s, seat, args) : seatOwns(s, seat, idArg(args[1]))),
       sujets: (_s, args) => [idArg(args[1])],
-    }],
+    }] satisfies EntreeDeRoute),
     // L'infirmerie s'ouvre au siège du monde, et au Test de sortie d'un État (`testDeSortie`), à celui de son porteur
     // (1ᵉʳ argument). MyEdO/game#7415
     ['ouvrirLeMedecin', {
@@ -769,7 +776,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
     // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
     ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
-    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
+    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, ses captifs et les siens, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
     // (MyEdO/game#5221).
     ['ordonner', PAR_LA_COMPAGNIE_ARG0],
     ['affecterDesHommes', PAR_LA_COMPAGNIE_ARG0],
@@ -777,6 +784,19 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['indemniserLesHabitants', PAR_LA_COMPAGNIE_ARG0],
     ['prendreLePoste', PAR_LA_COMPAGNIE_ARG0],
     ['quitterLeCommandement', PAR_LA_COMPAGNIE_ARG0],
+    ['deciderDuCaptif', PAR_LA_COMPAGNIE_ARG0],
+    ['echangerDesCaptifs', PAR_LA_COMPAGNIE_ARG0],
+    ['racheterLeSien', PAR_LA_COMPAGNIE_ARG0],
+    ['tenterLEvasion', PAR_LA_COMPAGNIE_ARG0],
+    ['traiterAvecLeChef', PAR_LA_COMPAGNIE_ARG0],
+    ['proposerUnAccord', PAR_LA_COMPAGNIE_ARG0],
+    ['traiterAvecUneFaction', PAR_LA_COMPAGNIE_ARG0],
+    // Un héros au conseil d'une ville : le siège qui le tient. EERC 102 l.17
+    ['peserSurUneVoix', PAR_LE_HEROS_ARG1],
+    ['parlerAuConseil', PAR_LE_HEROS_ARG1],
+    ['voterAuConseil', PAR_LE_HEROS_ARG1],
+    ['briguerUnSiege', PAR_LE_HEROS_ARG1],
+    ['proposerUneAffaire', PAR_LE_HEROS_ARG1],
     // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu, sa fouille
     // d'un site (Lustria 84 l.44).
     ['affecterAuRang', PAR_ARG0],
@@ -799,6 +819,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     }],
     // Les gestes d'un LANCEUR, en combat comme hors combat : le siège du lanceur (1ᵉʳ argument).
     ['incanterLeSort', PAR_ARG0],
+    ['incanterEnActionGratuite', PAR_ARG0],
     ['focaliserLeSort', PAR_ARG0],
     ['quitterLaFocalisation', PAR_ARG0],
     // Celui qui se remet d'un État ou d'un effet (1ᵉʳ argument).
@@ -817,13 +838,13 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['embarquer', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
     ...([
       'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'quitterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
-      'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'rompreLaFaveur', 'creerLaPanoplie',
-      'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'renommerLaPossession', 'remiserLaPossession',
+      'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'tirerLaDestinee', 'tirerSurLaFiche', 'rompreLaFaveur', 'creerLaPanoplie',
+      'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'garnirLEmplacement', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession',
       'suivreLePlanDuHeros',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
-      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'nourrirLObjet', 'libererLOccupant', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',
+      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'nourrirLObjet', 'libererLOccupant', 'poserLApparence', 'designerLObjet', 'entrainerLaProthese', 'transmettreLObjet',
       'reparerParLeMetier', 'reparerLeMecanisme', 'forcerLeMecanisme',
     ] as const).map((a) => [a, PAR_PORTEUR_DE_L_OBJET] as const),
     // L'évaluation d'un objet porté : son porteur ; d'une ligne de butin en fenêtre de partage (à tous), tout siège, le

@@ -122,20 +122,19 @@ type MilieuDuPrototype = {
   emblemes: ReturnType<typeof texturesDEmblemes>;
 };
 
-/** Ce que `patina` ajoute à une matière : la façade peinte (lueur des fenêtres), le
- *  bois (son grain délavé) ou la pierre. */
-type Patine = 'facade' | 'bois' | 'pierre';
+/** Ce que `patina` ajoute à une matière : le bois (son grain délavé) ou la pierre. */
+type Patine = 'bois' | 'pierre';
 /** Les matières texturées de `patina` (`optics.js`) : leur relief en bosse, leur patine, et la surface du volume dont elles prennent les images, à défaut de celles du prototype. */
 const PATINES: Readonly<Record<string, { profondeur: number; patine: Patine; images?: string }>> = {
-  facades: { profondeur: 0.085, patine: 'facade' },
   stone: { profondeur: 0.19, patine: 'pierre' }, brick: { profondeur: 0.16, patine: 'pierre' }, roof: { profondeur: 0.18, patine: 'pierre' },
   lime: { profondeur: 0.08, patine: 'pierre' }, fieldstone: { profondeur: 1.04, patine: 'pierre' }, clay: { profondeur: 0.88, patine: 'pierre' }, mortar: { profondeur: 0.9, patine: 'pierre' },
   ashlar: { profondeur: 0.4, patine: 'pierre', images: 'structure--mur-de-chateau' },
+  platre: { profondeur: 0.12, patine: 'pierre', images: 'prop--albatre' },
   oak: { profondeur: 0.09, patine: 'bois' }, door: { profondeur: 0.11, patine: 'bois' }, ash: { profondeur: 0.84, patine: 'bois' }, worn: { profondeur: 0.8, patine: 'bois' },
 };
 
 /** La matière `nom` du prototype d'Ubersreik (`city.js`, `patina`, `joinery`, `foliage`), ses cartes lues sous leur nom
- *  du prototype (`<nom>.webp`, `<nom>N.webp`, `<nom>A.webp`, `facades.png`), sans répétition, `enseigne-peinte:<texte>` la toile de `fascia` (`joinery.js`), `embleme:<id>` l'emblème `id` de la
+ *  du prototype (`<nom>.webp`, `<nom>N.webp`, `<nom>A.webp`), sans répétition, `enseigne-peinte:<texte>` la toile de `fascia` (`joinery.js`), `embleme:<id>` l'emblème `id` de la
  *  garde-robe (`texturesDEmblemes`) ; aucune si `nom` n'en est pas une. */
 async function matiereDuPrototype(nom: string, lire: ReturnType<typeof texturesServies>, milieu: MilieuDuPrototype): Promise<Material | null> {
   const carte = async (fichier: string, couleur: boolean, lecture = lire) => {
@@ -171,7 +170,7 @@ async function matiereDuPrototype(nom: string, lire: ReturnType<typeof texturesS
   const texturee = PATINES[nom];
   if (!texturee) return null;
   const { profondeur, patine, images } = texturee;
-  const [albedo, normale, arm] = images ? [`${images}.neutre.jpg`, `${images}.normale.jpg`] : patine === 'facade' ? ['facades.png'] : [`${nom}.webp`, `${nom}N.webp`, `${nom}A.webp`];
+  const [albedo, normale, arm] = images ? [`${images}.neutre.jpg`, `${images}.normale.jpg`] : [`${nom}.webp`, `${nom}N.webp`, `${nom}A.webp`];
   const [map, relief, surface] = await Promise.all([carte(albedo, true), normale ? carte(normale, false) : null, arm ? carte(arm, false) : null]);
   const m = new MeshStandardMaterial({ name: nom, map, bumpMap: relief ? null : map, normalMap: relief, normalScale: new Vector2().setScalar(images ? profondeur : 0.97), bumpScale: profondeur, roughness: 0.82, vertexColors: true, side: DoubleSide });
   patina(m, patine, { surface }, milieu.atmosphere, origine);
@@ -305,30 +304,6 @@ function patina(m: MeshStandardMaterial, patine: Patine, cartes: { surface: Text
          roughnessFactor=clamp(.36+.61*reliefPack.g-wet*.12*expositionAuCiel(site-origine),.56,.98);`,
         );
     }
-    if (patine === 'facade')
-      s.fragmentShader = s.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `
-        vec2 g=fract(vMapUv*2.);
-        // Position des vitrages dans les quatre façades de l’atlas.
-        bool upper=g.y>.438;
-        vec2 center=upper?vec2(.526+.274*clamp(floor((g.x-.526)/.274+.5),-1.,1.),g.y>.747?.883:.619):vec2(.681,.268);
-        vec2 pane=(g-center)/(upper?vec2(.115,.126):vec2(.292,.169))+.5;
-        float frame=min(min(pane.x,1.-pane.x),min(pane.y,1.-pane.y));
-        float lightMask=smoothstep(.0,.08,frame);
-        vec3 pigment=texture2D(map,vMapUv).rgb;
-        lightMask*=.52*(1.-smoothstep(.059,.16,dot(pigment,vec3(.27,.58,.15))));
-        float span=dot(site,wallAxis);
-        float building=dot(site,vec3(-wallAxis.z,0.,wallAxis.x));
-        float shade=.5+.3*sin(building*1.17+span*.43)+.19*cos(site.y*1.59+building*3.);
-        vec2 leadUV=vec2(span*1.37+site.y,span*1.37-site.y)*21.;
-        float lace=sin(leadUV.x)*sin(leadUV.y)*(1.-smoothstep(.42,2.7,length(fwidth(leadUV))));
-        float glow=smoothstep(.67,.96,shade+.305*night)*(.032+night*.96);
-        vec2 lead=abs(fract(pane*vec2(4.,5.))-.5);
-        float lattice=1.-.94*smoothstep(.422,.491,max(lead.x,lead.y));
-        outgoingLight+=vec3(1.,.423,.092)*lightMask*glow*lattice*(.18+age*.99)*(.7+.3*lace)*(.98+.048*sin(clock*3.+76.*shade));
-        #include <opaque_fragment>`,
-      );
   };
 }
 

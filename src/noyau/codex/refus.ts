@@ -3,15 +3,15 @@
 import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus } from '../../engine/journal';
 import { formatImperial, formatJourImperial, MINUTES_PER_DAY } from '../../engine/clock';
 import { estActeDuCorps } from '../../engine/healing';
-import { focusWindLabel } from '../../engine/magic';
+import { ventDuDomaine } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
-import { formatMoney } from '../../engine/money';
+import { formatMoney, libelleDuStatut } from '../../engine/money';
 import { libelleDePsy } from '../../engine/psych/ciblage';
 import { CHAR_LABELS } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { careerLabelFor, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
+import { careerLabelFor, ouListe, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { reserveVarieeSchema } from '../../data/schemas/grammaire/mecanique';
@@ -70,10 +70,9 @@ function cibleDeProgression(quoi: RefusDuMotif<'progressionRefusee'>['quoi'], ca
   return quoi.kind === 'caracteristique' ? CHAR_LABELS[quoi.char] : refLabel('skills', quoi.competence, undefined, cat);
 }
 
-/** Le Vent du sort que `r` empêche de focaliser, nommé ; absent d'un sort sans Vent. */
+/** Les Vents qui canaliseraient le sort que `r` empêche de focaliser, nommés ; aucun d'un sort sans Domaine. */
 function ventRefuse(r: RefusDuMotif<'noFocusSkill'>, cat: Catalogue) {
-  const sort = entreeDe('spells', r.sort.id, cat);
-  return sort && focusWindLabel(sort, cat);
+  return r.canaux?.map((d) => ventDuDomaine(d, cat)).join(', ');
 }
 
 /** La clé du texte d'un refus, seul endroit qui la compose : `refus.<motif>`, ou `refus.<motif>.<valeur>` quand une valeur
@@ -118,7 +117,6 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'binomeAuBouclier': return { bouclier: r.bouclier };
     case 'elanInsuffisant': return { cout: r.cout, qui: r.qui, avantage: r.avantage };
     case 'bordeeNoArc': return { navire: r.navire, cote: t(`bord.${r.cote}`) };
-    case 'armeIndisponible': return { qui: r.qui, arme: r.arme, n: r.rounds, s: pluriel(r.rounds) };
     case 'tirHorsArc': return { arme: r.arme, cote: t(`bord.${r.cote}`) };
     case 'rachatFerme': return { quand: formatImperial(r.rouvre, cat) };
     case 'bourseInsuffisante': return { cout: formatMoney(r.cout) };
@@ -128,6 +126,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'repartitionDesPoints': case 'sellRefused': case 'barterRefused': case 'craftRefused': case 'orderRefused': return { raison: humanizeRefus(r.raison, cat) };
     case 'choixAFaire': case 'creationInachevee': return {};
     case 'reussiteSansObjet': return { sansObjet: humanizeSansObjet(r.sansObjet, r.qui, cat), activite: r.activite };
+    case 'possessionRequiseManquante': return { qui: r.qui, objets: ouListe(r.objets.map((o) => refLabel('trappings', o, undefined, cat))) };
     case 'incomeBlocked': return { qui: r.qui, evenement: libelleDeLEvenement(r.evenement, cat) };
     case 'sourceInterdite': return { source: r.source, evenement: libelleDeLEvenement(r.evenement, cat) };
     case 'apportHorsBourse': case 'reputationPurseKo': case 'craftMaterialsKo': case 'bourseDuPayeurInsuffisante':
@@ -137,11 +136,11 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'apportMinimal': return { minimum: formatMoney(r.minimum) };
     case 'mecenatMin': return { min: formatMoney(r.min) };
     case 'outilManquant': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat) };
-    case 'craftBusy': return { qui: r.qui, ouvrage: refLabel('trappings', r.ouvrage, undefined, cat) };
     case 'equipementInconnu': case 'artefactSansTarif': case 'inventionSansRecette': case 'ouvrageHorsDuRegistre': case 'artefactSansCeGroupe': return { objet: refLabel('trappings', r.objet, undefined, cat) };
     case 'reserveInsuffisante': return { qui: r.qui, reserve: libelleDeValeur(reserveVarieeSchema, r.reserve), n: r.n, stock: r.stock };
     case 'orderInShops': return { objet: r.objet, disponibilite: libelleDeValeur(availabilitySchema, r.disponibilite) };
-    case 'rituelNoFormula': return { sort: refLabel('spells', r.sort, undefined, cat), formule: entreeDe('spells', r.sort.id, cat)?.ritual?.cnFrom ?? '?' };
+    case 'rituelNoFormula':
+    case 'sortDejaActif': return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'composantRequis': return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'composantTropCher': return { sort: refLabel('spells', r.sort, undefined, cat), cout: formatMoney(r.cout) };
     case 'ecartDeTailleImpayable': case 'ecartDeTailleIrremboursable': return { objet: r.objet, cout: formatMoney(r.cout) };
@@ -155,6 +154,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'advancedSkillOutOfCareer': case 'skillNotAcquirable': return { qui: r.qui, competence: refLabel('skills', r.competence, undefined, cat) };
     case 'sansOutils': case 'sansAtelier': return { qui: r.qui, metier: refLabel('skills', r.metier, undefined, cat) };
     case 'metierHorsDeLOuvrage': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), metiers: r.metiers.map((m) => refLabel('skills', m, undefined, cat)).join(', ') };
+    case 'matiereManquante': return { objet: refLabel('trappings', r.objet, undefined, cat), matiere: refLabel('trappings', r.matiere, undefined, cat), qui: r.qui };
     case 'composantManquant': return {
       qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), n: r.unites, s: pluriel(r.unites),
       creatures: r.creatures.map((c) => refLabel('creatures', { id: c }, undefined, cat)).join(t('refus.composantManquant.ou')),
@@ -190,6 +190,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'rituelBeteDejaLiee': case 'rituelBeteSansTrait': return { animal: r.animal, trait: refLabel('traits', r.trait, undefined, cat) };
     case 'traitContraireAuFamilier': return { trait: refLabel('traits', r.trait, undefined, cat), familier: refLabel('creatures', r.creature, undefined, cat) };
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
+    case 'domaineNonPratique': return { qui: r.qui, domaine: refLabel('domains', r.domaine, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
     case 'corpsConsacre': case 'sortDejaConnu': case 'rituelSansBete': case 'rituelSansFamilier': case 'rituelDUnFamilier': case 'sortInapprenable': case 'sortInconnuDuMaitre': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'supportSansCeSort': case 'spellUnknown':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
@@ -199,6 +200,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
     case 'leveeAuPlafond':
     case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
+    case 'statutTropBas': return { statut: libelleDuStatut(r.statut) };
+    case 'siegeDUneAutreClasse': return { classes: r.classes.map((id) => refLabel('classes', { id }, undefined, cat)).join(', ') };
     case 'travailFini': return { travail: refLabel('massBattleTravaux', r.travail, undefined, cat) };
     case 'equipeComplete': return { travail: refLabel('massBattleTravaux', r.travail, undefined, cat), places: r.places };
     case 'posteRefuseDeServir': return { poste: t(`tour.poste.${r.poste}`) };
@@ -223,7 +226,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'bourseSousPlancher': return { plancher: formatMoney(r.plancher) };
     case 'venteAuLieuDAchat': case 'venteSansAcheteur':
       return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat), jour: formatJourImperial(r.jour * MINUTES_PER_DAY, cat) };
-    case 'bradageRefuse': case 'dumpRefused': case 'cargaisonIllicite': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
+    case 'bradageRefuse': case 'dumpRefused': case 'carburantHorsVente': case 'cargaisonIllicite': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
     case 'vivreHorsVente': return { vivre: refLabel('trappings', r.vivre, undefined, cat) };
     case 'upgradeIsTrait': case 'upgradeNoPrice': case 'upgradeEmbedded': case 'upgradeNeedsShipyard':
       return { amelioration: refLabel('navalTraits', r.amelioration, undefined, cat) };
@@ -231,16 +234,19 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       return { jeu: refLabel('tavernGames', r.jeu, undefined, cat) };
     case 'coequipierSansProfil': return { jeu: refLabel('tavernGames', r.jeu, undefined, cat), profil: refLabel('creatures', r.profil, undefined, cat) };
     case 'parcoursSansTalent': return { talent: refLabel('talents', r.talent, undefined, cat) };
+    case 'protectionInterdite': return { qui: r.qui, carriere: refLabel('careers', r.carriere, undefined, cat) };
     case 'carriereAProlonger': return { carriere: refLabel('careers', r.carriere, undefined, cat), niveau: r.niveau };
     case 'incompatible': return { avec: refLabel({ talent: 'talents', trait: 'traits', skill: 'skills' }[r.avec.type], r.avec, undefined, cat) };
-    case 'prevDomain': return { domain: refLabel('domains', r.domain, undefined, cat), advances: r.advances, known: r.known };
+    case 'conditionsManquantes': return { texte: r.texte, manque: r.manque.map((c) => humanizeCondition(c, [], true, cat)).join(t('refus.conditionsManquantes.puis')) };
+    case 'plafondDeFocalisation': return { domaine: refLabel('domains', r.domaine, undefined, cat), n: r.augmentations };
+    case 'prevDomain': return { domain: refLabel('domains', r.domain, undefined, cat), augmentations: r.augmentations ? t('refus.prevDomain.augmentations', { advances: r.advances, augmentations: r.augmentations }) : '', known: r.known, sorts: r.sorts };
     case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
     case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue':
     case 'rangeeInconnue': case 'indiceInconnu': case 'jeuInconnu':
-    case 'carriereInconnue': case 'especeInconnue': case 'enginInconnu':
+    case 'carriereInconnue': case 'especeInconnue': case 'enginInconnu': case 'vehiculeInconnu':
       return { id: r.id };
     case 'equipeSansPoste': case 'leveeFactionInconnue': case 'leveeProfilInconnu': case 'leveeRythmeNonEntier': case 'leveePlafondNonEntier':
     case 'reponseActiviteInconnue': case 'reponseProfilInconnu': case 'routeSansPlateau': case 'billetASuite':
@@ -253,6 +259,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'baremePosteFixe': case 'baremeHorsFourchette': case 'ordresPoids':
       return r;
     case 'valeurNonConforme': return { id: r.id, valeur: r.valeur };
+    case 'gabaritsRefuses': return { id: r.id, fautes: r.fautes.join(' ') };
     case 'membreHorsReserve': return { id: r.id, compagnie: r.compagnie };
     case 'autreEtape': return { vise: r.vise, etape: r.etape, id: r.id, attendu: t(`cascade.attend.${r.attendu}`) };
     case 'pasCetteInteraction': return { etape: r.etape, id: r.id, attendu: t(`cascade.attend.${r.attendu}`), sert: t(`cascade.attend.${r.sert}`) };

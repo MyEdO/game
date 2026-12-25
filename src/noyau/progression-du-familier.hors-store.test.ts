@@ -9,7 +9,7 @@ import { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { createHero } from '../engine/character';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -58,7 +58,7 @@ function banc({ regle = true, careerLevel = 1, coeur = '4e' as Coeur } = {}) {
   const fiche = collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
   const lien = collectionDuCatalogue('traits', cat).find((t) => t.capabilities?.corruptionPartagee)!.id;
   const nue: Bete = { uid: UID, nature: 'bete', ownerId: maitre.id, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: fiche.id }, learnedTraits: [lien] };
-  const nee = naitreEnPersonnage(nue, choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), desDuTest, cat);
+  const nee = naitreEnPersonnage(nue, choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), sourceDeLaGraine, cat);
   b.setState({ party: [maitre, autre], possessions: [{ ...nee, corps: { ...nee.corps, xp: 100_000, careerLevel } }], battle: null, journal: [] });
   const g = b.getState;
   const bete = () => porteurParId(g(), UID)!;

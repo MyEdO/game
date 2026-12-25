@@ -44,7 +44,7 @@ const MANOEUVRES = {
   exigee: technique('exigee-de-test', { effects: effets(test({ characteristic: 'agilite', requireSL: 2 }, ops([etat('empoisonne')]), {
     kind: 'sequence', etapes: [ops([etat('assourdi')]), { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -6 }, alors: ops([etat('aveugle')]) }],
   }), 'soi') }),
-  penalisee: technique('penalisee-de-test', { effects: effets(test({ characteristic: 'agilite', bonusSL: -1 },
+  penalisee: technique('penalisee-de-test', { effects: effets(test({ characteristic: 'agilite', bonusSL: [{ dr: -1 }] },
     { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 0 }, alors: ops([etat('empoisonne')]), sinon: ops([etat('assourdi')]) }), 'soi') }),
   don: technique('don-de-test', { ...marquee, effects: effets(test({ characteristic: 'agilite' }, ops([{ op: 'grantTrait', trait: { id: 'moisson-de-test' }, durationRounds: 1 }])), 'soi') }),
   touche: figure('touche-de-test', test(AUTEUR, blessures(DIX_PLUS_DR), ops([etat('assourdi')])), { coutEnAvantage: 1 }),
@@ -58,7 +58,7 @@ const MANOEUVRES = {
   faible: figure('faible-de-test', test({ ...AUTEUR, requireSL: 6 }, ops([etat('assourdi')]))),
   sansTest: figure('sans-test-de-test', ops([etat('assourdi')])),
   tiree: figure('tiree-de-test', ops([etat('assourdi')]), { stat: 'capacite-de-tir', defense: 'esquive' }),
-  auChoix: technique('au-choix-de-test', { effects: effets({ kind: 'choix', invite: 'Payer', cout: { en: 'avantage', points: 1 }, oui: ops([{ op: 'heal', amount: 5 }]), non: ops([{ op: 'removeCondition', id: { id: 'sonne' } }]) }, 'soi') }),
+  auChoix: technique('au-choix-de-test', { effects: effets({ kind: 'choix', invite: 'Payer', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 1 }, flow: ops([{ op: 'heal', amount: 5 }]) }, { id: 'non', label: 'Non', flow: ops([{ op: 'removeCondition', id: { id: 'sonne' } }]) }] }, 'soi') }),
 };
 poserLeDataset('maneuvers', (livre) => [...livre, ...Object.values(MANOEUVRES)] as never);
 poserLeDataset('traits', (livre) => [...livre, ...[
@@ -194,8 +194,9 @@ describe('une figure sur autrui que son auteur jette', () => {
     figurer(MANOEUVRES.touche);
     expect(etapes().map((s) => [s.kind, s.actorId])).toEqual([['testDeclenche', H.id]]);
     expect([elanDe(reluDans(g, H)), g().battle!.acted]).toEqual([2, true]);
+    // Les 2 Avantages gardés valent +20 au Test de combat de l'auteur. LDB 14 l.215
     jouerLEtape(4);
-    expect([perdues(E), perdues(H)]).toEqual([15, 0]);
+    expect([perdues(E), perdues(H)]).toEqual([17, 0]);
   });
 
   it('ratée, son suivi touche la cible et le Test raté est celui de l’auteur', () => {

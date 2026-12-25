@@ -18,6 +18,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { possesses } from './skills';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { TAILLES_DU_BANC } from './tailles.testkit';
 import { nomDe } from './nom';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -33,6 +34,7 @@ const variante = (when: VarianteDEtat['when'], champs: Partial<VarianteDEtat>): 
  *  celle du soin magique d'une Structure, au cœur `coeur`. */
 const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e' = '4e'): Catalogue => composer({
   ...AUX_ARMES_DE_TEST,
+  'sizes.json': TAILLES_DU_BANC,
   'skills.json': [{ id: HEAL_SKILL, type: 'skills', label: 'Guérison', characteristic: 'intelligence', acces: 'avancee', source }],
   'etats.json': [
     etat('hemorragique', {
@@ -51,6 +53,7 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e
     etat('a-terre', { nonCumulable: true }),
     etat('extenue'),
     etat('munition-logee', { blessureRetenueParPion: true, retireParSoins: { libelle: 'Retirer une munition', difficulty: 'intermediaire', perSL: { every: 1, amount: 0 } } }),
+    etat('harpon-barbele', { retireParSoins: { libelle: 'Arracher un harpon barbelé', difficulty: 'difficile', perSL: { every: 1, amount: 0 }, blessures: 1 } }),
   ],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', ref: 'AA 10 l.134',
@@ -224,7 +227,7 @@ describe('engine/healing — calculs DR (purs)', () => {
 
   it('Empoisonné 4e : le Test de Guérison d’un autre que le patient en retire 1 + 1 par DR (LDB 16 l.76)', () => {
     const patient = hero({ id: 'p', conditions: [{ id: 'empoisonne', value: 4 }] });
-    resolveSoinDEtat(patient, 'empoisonne', 2, true, { test: 'guerison', bandages: false }, cat, 3);
+    resolveSoinDEtat(patient, 'empoisonne', 2, true, { test: 'guerison', bandages: false }, cat, 3, auxDes(desDuTest, cat), 0);
     expect(patient.conditions.find((c) => c.id === 'empoisonne')?.value).toBe(1);
   });
 
@@ -278,9 +281,18 @@ describe('engine/healing — mutateurs', () => {
     expect(lignes.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' ? [e.source?.entite] : []))).toEqual([{ kind: 'trait', id: 'regeneration' }]);
   });
 
+  it('resolveSoinDEtat : un pion retiré coûte les Blessures que l’État déclare, un échec aucune (TOS 19 l.60)', () => {
+    const t = hero({ id: 't', wounds: blessuresDeBase(12), conditions: [{ id: 'harpon-barbele', value: 1 }] });
+    const pv = t.wounds.current;
+    resolveSoinDEtat(t, 'harpon-barbele', -1, false, { test: 'guerison', bandages: false }, cat, 3, auxDes(desDuTest, cat), 0);
+    expect([stacks(t, 'harpon-barbele', cat), t.wounds.current]).toEqual([1, pv]);
+    resolveSoinDEtat(t, 'harpon-barbele', 2, true, { test: 'guerison', bandages: false }, cat, 3, auxDes(desDuTest, cat), 0);
+    expect([stacks(t, 'harpon-barbele', cat), t.wounds.current]).toEqual([0, pv - 1]);
+  });
+
   it('resolveSoinDEtat : retire les pions ; Exténué quand le dernier part (LDB 16 l.109)', () => {
     const t = hero({ id: 't', conditions: [{ id: 'hemorragique', value: 2 }] });
-    resolveSoinDEtat(t, 'hemorragique', 1, true, { test: 'guerison', bandages: false }, cat, 0); // 1+1 = 2 pions retirés
+    resolveSoinDEtat(t, 'hemorragique', 1, true, { test: 'guerison', bandages: false }, cat, 0, auxDes(desDuTest, cat), 0); // 1+1 = 2 pions retirés
     expect(t.conditions.find((c) => c.id === 'hemorragique')).toBeUndefined();
     expect(t.conditions.find((c) => c.id === 'extenue')).toBeTruthy();
   });
@@ -341,12 +353,12 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
     expect([0, 1, 3].map((dr) => pionsRetiresParSoins(munition, dr, 9, true, G, cat))).toEqual([1, 1, 1]);
     expect(pionsRetiresParSoins(munition, 3, 9, false, G, cat)).toBe(0);
     const t = hero({ id: 't', conditions: [{ id: 'munition-logee', value: 2 }] });
-    expect(resolveSoinDEtat(t, 'munition-logee', 3, true, G, cat, 3)).toEqual([entreeDeFait(t, { genre: 'etat', cible: 't', camp: campOf(t), id: 'munition-logee', valeur: -1 })]);
+    expect(resolveSoinDEtat(t, 'munition-logee', 3, true, G, cat, 3, auxDes(desDuTest, cat), 0)).toEqual([entreeDeFait(t, { genre: 'etat', cible: 't', camp: campOf(t), id: 'munition-logee', valeur: -1 })]);
     expect(stacks(t, 'munition-logee', cat)).toBe(1);
-    expect(resolveSoinDEtat(t, 'munition-logee', 0, false, G, cat, 3)).toEqual([]);
+    expect(resolveSoinDEtat(t, 'munition-logee', 0, false, G, cat, 3, auxDes(desDuTest, cat), 0)).toEqual([]);
     expect(stacks(t, 'munition-logee', cat)).toBe(1);
     const t2 = hero({ id: 't2', conditions: [] });
-    expect(resolveSoinDEtat(t2, 'munition-logee', 3, true, G, cat, 3)).toEqual([{ sorte: 'sansObjet', nom: nomDe(t2), raison: { op: 'removeCondition', etat: 'munition-logee' } }]);
+    expect(resolveSoinDEtat(t2, 'munition-logee', 3, true, G, cat, 3, auxDes(desDuTest, cat), 0)).toEqual([{ sorte: 'sansObjet', nom: nomDe(t2), raison: { op: 'removeCondition', etat: 'munition-logee' } }]);
   });
 });
 

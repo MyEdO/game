@@ -80,7 +80,7 @@ describe('les chances dites sont celles du dé', () => {
     expect(J.acheterUnPas(e, h.c.id, achat).refus).toBeNull();
     const apres = mesurer(e.heros(h.c.id)!.c);
     expect(effet.tests.find((t) => t.attaque)!.chances).toEqual({ avant: avant.attaque, apres: apres.attaque });
-    expect(ligne(nomDeCompetence(intimidation.skill)).chances).toEqual({ avant: avant.intimidation, apres: apres.intimidation });
+    expect(ligne(nomDeCompetence(intimidation.skill, cat)).chances).toEqual({ avant: avant.intimidation, apres: apres.intimidation });
     expect(avant.intimidation).toBeGreaterThan(valeurAvant);
   });
 });

@@ -1,8 +1,8 @@
 """La campagne (#6477) : un GLB par décor de `DECORS`, bâti dans l'enveloppe convexe des primitives de sa recette
 (`gabarit.py`), dont il lit les cotes (`geometrie.pave`, `geometrie.rond`, `geometrie.bouts`) et où `Gabarit.rentrer`
 ramène le sommet qui en sortirait. Chaque pièce est une coque close : une motte bosselée, ses anneaux ovales en dôme
-(`motte`) ; une grume, son écorce bosselée et la coupe du bois à chaque bout (`grume`) ; une pièce fuselée, ses
-sections ovales le long d'un fil (`fuselee`) ; une étoffe froncée, une étoffe qui ondule, une pièce tournée, une pièce
+(`motte`) ; une grume, son écorce bosselée et la coupe du bois à chaque bout (`grume`) ; une pièce fuselée, une
+bête, une étoffe froncée, une étoffe qui ondule, une pièce tournée, une pièce
 profilée, un fil, une tête de clou, ceux de `geometrie` ; un tube de `maille`. Chaque matériau du décor est un nœud à
 son nom. L'aléa est semé des codes de caractères de l'id du décor : deux constructions rendent les mêmes octets."""
 import math
@@ -10,8 +10,8 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (ANGLES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, apotheme, bosselee, bossue, bouts, cadre, cap,
-                       clou, coque, fil, froncee, onde, pave, profile, rond, tourne, tournee)
+from geometrie import (ANGLES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, apotheme, bete, bosselee, bossue, bouts, cadre,
+                       cap, clou, coque, fil, froncee, fuselee, onde, pave, profile, rond, tourne, tournee)
 from maille import tube
 
 DECORS = ("epouvantail", "haie-vive", "tronc-couche", "tas-de-bois", "bruyere", "oie", "poule", "meule-de-foin",
@@ -45,20 +45,6 @@ def couchee(primitive):
     debut, fin, u, w, rayon = bouts(primitive)
     pose = HAUT * (apotheme(primitive) - rayon)
     return debut + pose, fin + pose, u, w, apotheme(primitive)
-
-
-def fuselee(m, points, rayons, cotes, mat, pointe=None):
-    """Une pièce fuselée le long de `points`, ses sections ovales de `rayons` [(en travers, sur l'horizontale normale
-    au fil ; dans le plan vertical du fil)], fermée à plat, ou en cône vers `pointe`."""
-    dernier = len(points) - 1
-    anneaux = []
-    for i, (p, (ru, rv)) in enumerate(zip(points, rayons)):
-        t = (points[min(i + 1, dernier)] - points[max(i - 1, 0)] if dernier else pointe - p).normalized()
-        u = (Y - t * Y.dot(t)).normalized()
-        v = u.cross(t)
-        anneaux.append([p + u * (ru * math.cos(2 * math.pi * j / cotes)) + v * (rv * math.sin(2 * math.pi * j / cotes))
-                        for j in range(cotes)])
-    coque(m, anneaux, mat, pointe)
 
 
 def epouvantail(D, G, pieces, a):
@@ -314,19 +300,6 @@ def charbon(D, G, pieces, a):
                  rayon * a.uniform(*B["grosseur"]) / B["reduit"] ** rang, "charbon")
 
 
-def bete(m, boite, B, mat):
-    """Une bête pendue dans la `boite` de la recette d'après `B` : ses pièces fuselées (`fuselee`), leurs positions en
-    demi-côtés de la boîte (`geometrie.cadre`), leurs rayons en demi-largeurs d'elle, les pièces `paires` de chaque
-    côté."""
-    _, (large, _, _) = pave(boite)
-    lieu = cadre(boite, 1)
-    for nom, (stations, pointe) in B["pieces"].items():
-        for cote in COTES if nom in B["paires"] else (1,):
-            fuselee(m, [lieu((x, cote * y, z)) for (x, y, z), _, _ in stations],
-                    [(ru * large / 2, rv * large / 2) for _, ru, rv in stations], B["cotes"], mat,
-                    pointe and lieu((pointe[0], cote * pointe[1], pointe[2])))
-
-
 def gibier(D, G, pieces, a):
     """Du gibier pendu d'après `GIBIER` : deux perches et leur traverse ; un chevreuil, un lièvre et un faisan, la tête en
     bas, chacun à sa corde."""
@@ -337,7 +310,8 @@ def gibier(D, G, pieces, a):
     t, (lx, _, lz) = pave(G.primitives[B["traverse"]])
     fil(bois, t - X * (lx / 2), t + X * (lx / 2), lz / 2, cotes)
     for rang, mat, forme in B["betes"]:
-        bete(pieces[mat], G.primitives[rang], D[forme], mat)
+        boite = G.primitives[rang]
+        bete(pieces[mat], cadre(boite, 1), pave(boite)[1][0] / 2, D[forme], mat)
     for rang in B["cordes"]:
         tourne(pieces["corde"], G.primitives[rang], CYLINDRE, B["cotes_corde"], "corde", ancrage)
 

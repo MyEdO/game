@@ -130,6 +130,8 @@ var niveau := 0
 const FAMILLE_DES_SYMBOLES := "motif"
 const FAMILLE_DU_DECOR := "decor"
 const NOMS := preload("res://art/noms_de_carte.tres")
+## Les voies (`TraitDuPlan.voie`) dont la route se trace en tirets.
+const VOIES_EN_TIRETS := ["air"]
 ## La part de la largeur d'un nom où le noyau l'ancre (`Etiquette.ancre`).
 const PART_DE_L_ANCRE := {debut = 0.0, milieu = 0.5, fin = 1.0}
 ## Le rang de dessin du calque passé dessus, après celui de tout composant du plan.
@@ -179,7 +181,7 @@ func _draw() -> void:
 	if surligne != "":
 		draw_texture_rect(_au_cadre("surligne", surligne), _cadre_du_plan(), false)
 	for t in traits:
-		draw_polyline(_trace(t), _couleur(t.ton), get_theme_constant(&"epaisseur", &"Plan"), true)
+		_dessiner_le_trait(t)
 	for p in points:
 		if p.has("symbole"):
 			var famille := _famille()
@@ -200,6 +202,20 @@ func _draw() -> void:
 		draw_string(texte.police, texte.origine, texte.texte, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.corps, texte.couleur)
 	if esquisse != null:
 		_dessiner_l_esquisse()
+
+
+## Le trait `t` par les sommets de sa `trace`, à son ton : plein, ou en tirets sur une voie de
+## `VOIES_EN_TIRETS`.
+func _dessiner_le_trait(t: Dictionary) -> void:
+	var sommets := _trace(t)
+	var epaisseur := get_theme_constant(&"epaisseur", &"Plan")
+	if t.get("voie") not in VOIES_EN_TIRETS:
+		draw_polyline(sommets, _couleur(t.ton), epaisseur, true)
+		return
+	var depart := sommets[0]
+	for sommet in sommets.slice(1):
+		draw_dashed_line(depart, sommet, _couleur(t.ton), epaisseur, MiseEnPage.tiret_du_trait(epaisseur), true, true)
+		depart = sommet
 
 
 ## La sortie du point `p` posé au bord du plan en `vers`, au ton du point (`_fleche_de_la_sortie`). MyEdO/game#7024
@@ -353,23 +369,29 @@ func _armes(p: Dictionary) -> Dictionary:
 	return rects
 
 
-## Le pion de chaque compagnie au niveau montré : d'abord le trajet qui reste à chaque compagnie en marche, de son pied
-## au lieu qu'elle vise, en tirets à sa teinte sur un sous-trait de parchemin, fléché ; puis chaque écu à sa teinte,
+## Le pion de chaque compagnie au niveau montré : d'abord le trajet qui reste à chaque compagnie en marche, de son pied,
+## par chaque sommet de sa route (`reste`), au lieu qu'elle vise, en tirets à sa teinte sur un sous-trait de parchemin, fléché ; puis chaque écu à sa teinte,
 ## marqué de son effectif, sous l'emblème de sa faction sur son disque quand elle en a un, aux proportions du pion
 ## (`heraldique.pion` du catalogue).
 func _dessiner_les_pions() -> void:
 	var police := NOMS.get_font(&"font", &"Pion")
 	var forme: Dictionary = _famille().heraldique.pion
 	for pion in pions:
-		if pion.vers == null:
+		if pion.reste.is_empty():
 			continue
 		var l := _largeur_du_pion(pion)
-		var pied := _pied(pion)
-		var vers := _au_plan(float(pion.vers.x), float(pion.vers.y))
+		var sommets := PackedVector2Array([_pied(pion)])
+		for q in pion.reste:
+			sommets.append(_au_plan(float(q.x), float(q.y)))
 		var teinte := _teinte(pion.teinte)
-		draw_line(pied, vers, Color(_teinte("carte-parchemin"), 0.75), 6.0, true)
-		draw_dashed_line(pied, vers, teinte, 3.0, MiseEnPage.tiret_du_trajet(l), true, true)
-		var pointe := PackedVector2Array([vers, MiseEnPage.aile_de_la_fleche(vers, pied.x, pied.y, l, 1.0), MiseEnPage.aile_de_la_fleche(vers, pied.x, pied.y, l, -1.0)])
+		draw_polyline(sommets, Color(_teinte("carte-parchemin"), 0.75), 6.0, true)
+		var de := sommets[0]
+		var vers := sommets[0]
+		for sommet in sommets.slice(1):
+			de = vers
+			vers = sommet
+			draw_dashed_line(de, vers, teinte, 3.0, MiseEnPage.tiret_du_trajet(l), true, true)
+		var pointe := PackedVector2Array([vers, MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, 1.0), MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, -1.0)])
 		draw_colored_polygon(pointe, teinte)
 	for pion in pions:
 		var l := _largeur_du_pion(pion)

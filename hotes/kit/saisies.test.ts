@@ -59,6 +59,19 @@ describe('la liste à choisir', () => {
     expect(deroulant().querySelector('.fiche-de-liste .fiche-objet')!.textContent).toBe('arc-court');
   });
 
+  it('le doigt ne survole pas : la liste défilée garde sa place jusqu’au choix (MyEdO/game#7796)', () => {
+    monter();
+    const pointeur = (pointerType: string) => document.body.dispatchEvent(Object.assign(new Event('pointerover', { bubbles: true }), { pointerType }));
+    taper('arc');
+    const colonne = deroulant().querySelector('.colonne')!;
+    pointeur('touch');
+    survoler(deroulant().querySelectorAll('.entree')[1]);
+    expect(deroulant().querySelector('.colonne')).toBe(colonne);
+    pointeur('mouse');
+    survoler(deroulant().querySelectorAll('.entree')[1]);
+    expect(deroulant().querySelector('.colonne')).not.toBe(colonne);
+  });
+
   it('la frappe filtre à plat, chaque mot sans accents, sous les en-têtes des groupes', () => {
     monter();
     taper('ARMES  epe');
@@ -69,6 +82,8 @@ describe('la liste à choisir', () => {
     expect([...deroulant().querySelectorAll('.en-tete')].map((e) => e.textContent)).toEqual(['Armes › Arcs']);
     taper('elfique');
     expect(colonnes()).toEqual([['Arc court']]);
+    taper('arc de l’elfique');
+    expect(colonnes(), 'les mots de liaison ne comptent pas').toEqual([['Arc court']]);
     taper('licorne');
     expect(deroulant().querySelector('.aucun')!.textContent).toBe('Aucun résultat');
   });
@@ -147,20 +162,39 @@ describe('la liste à choisir', () => {
     expect(deroulant().querySelector('.fiche-de-liste')!.textContent).toBe('2');
   });
 
+  const rect = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
+  const pose = (panneau: HTMLElement) => (['left', 'top', 'height', 'maxHeight'] as const).map((k) => panneau.style[k]);
+
   it('déroulée, elle se pose hors de ce qui défile, dans le repère de ce qui la contient, au-dessus de son champ s’il n’y a pas la place dessous ; ce qui défile hors d’elle la replie', () => {
     const liste = monter();
-    const rect = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height }) as DOMRect;
     liste.querySelector<HTMLElement>('.tete')!.getBoundingClientRect = () => rect(300, innerHeight - 68, 172, 24);
     const panneau = deroulant();
     Object.defineProperty(panneau, 'offsetWidth', { value: 270 });
     panneau.getBoundingClientRect = () => rect(100, 50, 540, 200);
     champ().click();
-    expect([panneau.style.left, panneau.style.top], 'au-dessus du champ, dans le repère à l’échelle 2 dont le coin est en (100, 50)')
-      .toEqual(['100px', `${(innerHeight - 68 - 4 - 200 - 50) / 2}px`]);
+    const haut = Math.min(400, (innerHeight - 68 - 12) / 2);
+    expect(pose(panneau).slice(1), 'au-dessus du champ, dans le repère à l’échelle 2 dont le coin est en (100, 50)')
+      .toEqual([`${(innerHeight - 68 - 4 - 2 * haut - 50) / 2}px`, `${haut}px`, `${haut}px`]);
     panneau.querySelector('.colonne')!.dispatchEvent(new Event('scroll'));
     expect(panneau.hidden, 'ses colonnes défilent sans la replier').toBe(false);
     document.querySelector('main')!.dispatchEvent(new Event('scroll'));
     expect(panneau.hidden, 'ce qui défile hors d’elle la replie').toBe(true);
+  });
+
+  it('ouvrir un groupe ou une fiche ne déplace pas la liste déroulée, dessous comme dessus, même quand elle grandit', () => {
+    for (const haut of [40, 420, innerHeight - 68]) {
+      const liste = monter();
+      liste.querySelector<HTMLElement>('.tete')!.getBoundingClientRect = () => rect(500, haut, 300, 24);
+      const panneau = deroulant();
+      panneau.getBoundingClientRect = () => rect(0, 0, 650 + 270 * panneau.querySelectorAll('.colonne').length, 98 + 150 * panneau.querySelectorAll('.colonne').length);
+      champ().click();
+      const ouverte = pose(panneau);
+      const largeurs = ['--colonne', '--fiche'].map((v) => panneau.style.getPropertyValue(v));
+      survoler(panneau.querySelector('.ligne-groupe')!);
+      survoler(panneau.querySelectorAll('.colonne')[1].querySelector('.ligne-groupe')!);
+      survoler(panneau.querySelector('.entree[data-k="arc-court"]')!);
+      expect([colonnes().length, pose(panneau), ['--colonne', '--fiche'].map((v) => panneau.style.getPropertyValue(v))], `champ à ${haut}`).toEqual([3, ouverte, largeurs]);
+    }
   });
 
   it('la case à cocher porte ses attributs sur la case native, cochée ou non, avec son libellé', () => {

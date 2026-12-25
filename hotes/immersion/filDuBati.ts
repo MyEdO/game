@@ -1,13 +1,13 @@
-/** Un fil de fond de `batiEnFond.ts` : sa construction ne garde du noyau que l'atelier du bâti (`construire-une-page.mjs`). #7374 */
-import { atelierDuMorceau, type MorceauDeBati } from '../../src/noyau/index';
+/** Un fil de fond de `batiEnFond.ts` : il ne charge du noyau que l'atelier du bâti, par sa propre porte (`COUCHES`), sans
+ *  les données de règles. MyEdO/game#7374 */
+import { atelierDuMorceau } from '../../src/noyau/monde/bati/atelierDuMonde';
+import type { MorceauDeBati } from '../../src/noyau/index';
 import type { ReponseDeBati } from './batiEnFond';
+import { tamponsDesLots } from './tampons';
 
-const repondre = (reponse: ReponseDeBati, transfert: Transferable[] = []) => postMessage(reponse, { transfer: transfert });
-
+const repondre = (reponse: ReponseDeBati, transfer: ArrayBuffer[] = []) => postMessage(reponse, { transfer });
 const fil = globalThis as { addEventListener?: (type: 'message', ecouteur: (message: MessageEvent<MorceauDeBati>) => void) => void };
-fil.addEventListener?.('message', ({ data }) => {
-  const bati = atelierDuMorceau(data, (part) => repondre({ part }));
-  const lots = [...bati.lots, ...bati.portes.flatMap((p) => p.vantail ?? [])];
-  const tampons = lots.flatMap((l) => [l.positions, l.normales, l.couleurs, l.uv, l.indices, ...(l.usures ? [l.usures] : [])].map((t) => t.buffer as ArrayBuffer));
-  repondre({ bati }, [...new Set(tampons)]);
+fil.addEventListener?.('message', ({ data: morceau }) => {
+  const bati = atelierDuMorceau(morceau, (part) => repondre({ part }));
+  repondre({ bati }, tamponsDesLots([...bati.lots, ...bati.portes.flatMap((p) => p.vantail ?? [])]));
 });

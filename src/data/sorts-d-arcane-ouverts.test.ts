@@ -1,6 +1,6 @@
 /**
  * Garde de donnée : tout Sort d'Arcane ordinaire déclare ce qui l'ouvre — son Domaine (`domainId`), un Domaine qui le
- * liste (`extraSpells`) ou `commun` (LDB 47 l.309 ; VDM 02 l.268-270 ; LRCC 23 l.105) ; un Sort commun n'a ni Domaine
+ * liste (`extraSpells`), ses Vents (`vents`) ou `commun` (LDB 47 l.309 ; VDM 02 l.268-270 ; LRCC 23 l.105, l.283) ; un Sort commun n'a ni Domaine
  * ni rubriques de Rituel, refusé au schéma. MyEdO/game#5868
  */
 import { describe, expect, it } from 'vitest';
@@ -12,15 +12,16 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 /** Sorts qu'aucune liste vérifiable au Source autorisé n'ouvre : seuls les profils qui les impriment les connaissent. */
 const SANS_LISTE_VERIFIABLE: Readonly<Record<string, string>> = {
   'algues-cruelles': 'HCVM p.503, livre fan sans texte au dépôt : aucun Domaine imprimé',
+  'carreau-de-la-mort-ardente': 'Salzenmund 56 l.71 : le Carreau que lance un sceptre, qui ne s’apprend pas',
   'vague-scelerate': 'HCVM p.503, livre fan sans texte au dépôt : aucun Domaine imprimé',
 };
 
 describe('Sorts d’Arcane : ce qui les ouvre se déclare', () => {
   const cat = catalogueDuProcessus();
-  it('tout Sort d’Arcane ordinaire a un Domaine, est listé par un Domaine, est commun, ou est nommé sans liste vérifiable', () => {
+  it('tout Sort d’Arcane ordinaire a un Domaine, est listé par un Domaine, est commun, a plusieurs Vents, ou est nommé sans liste vérifiable', () => {
     const listes = new Set(collectionDuCatalogue('domains', cat).flatMap((d) => d.extraSpells ?? []));
     const muets = collectionDuCatalogue('spells', cat)
-      .filter((s) => s.family === 'arcane' && !s.ritual && !s.domainId && !s.commun && !listes.has(s.id) && !(s.id in SANS_LISTE_VERIFIABLE))
+      .filter((s) => s.family === 'arcane' && !s.ritual && !s.domainId && !s.commun && !s.vents && !listes.has(s.id) && !(s.id in SANS_LISTE_VERIFIABLE))
       .map((s) => s.id);
     expect(muets).toEqual([]);
   });
@@ -29,7 +30,7 @@ describe('Sorts d’Arcane : ce qui les ouvre se déclare', () => {
     const sort = {
       id: 'sort-commun-de-test', type: 'spells', label: 'Sort commun de test', ecole: 'Magie des Arcanes', subType: null,
       family: 'arcane', commun: true, cn: 1, range: null, target: null, duration: null, desc: 'Sort de test.',
-      source: { book: 'livre-de-base', page: 1 },
+      source: { book: 'guide-frenchy', page: 1 },
     };
     expect(parserSousCatalogue(entree, sort, cat).success).toBe(true);
     const r = parserSousCatalogue(entree, { ...sort, domainId: { id: 'feu' } }, cat);

@@ -52,6 +52,7 @@ import {
   terrainsDElection,
   lisieres,
   profilsDeVoyage,
+  reseauRoutier,
   generateurs,
   methodesDIntrigue,
   plansDeCarriere,
@@ -114,6 +115,7 @@ import {
   disponibilite,
   recolte,
   riverNavigation,
+  airNavigation,
   seaCargo,
   crewMorale,
   landCargo,
@@ -129,6 +131,8 @@ import {
   doctrines,
   lieuxServices,
   croissances,
+  affairesDeVille,
+  accords,
   artefacts,
   astres,
   jauges,
@@ -238,7 +242,7 @@ const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, generateurs, croissances, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures, methodesDIntrigue,
+  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, reseauRoutier, generateurs, croissances, affairesDeVille, accords, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures, methodesDIntrigue,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -355,6 +359,8 @@ const OBJECTS = {
   recolte,
   // #422 : Navigation fluviale (MSRC 7) — fiche de règle UNIQUE, même patron.
   riverNavigation,
+  // EER 014 l.7-45 : fiche de règle UNIQUE, même patron.
+  airNavigation,
   // #3433 : règles de négoce maritime (MDG 15) et terrestre (MSRC 13) — fiches de règle UNIQUES, même patron.
   seaCargo, landCargo,
   // #7473 : règles de la contrebande (Salzenmund 69, 71) — fiche de règle UNIQUE, même patron.

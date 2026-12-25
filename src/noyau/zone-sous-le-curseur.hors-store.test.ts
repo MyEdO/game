@@ -12,6 +12,7 @@ import { spawnEnemy } from './monde/spawn';
 import type { Combatant } from '../engine/types';
 import { discTiles } from './monde/zones';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 
@@ -31,7 +32,7 @@ function poser(fm: number, battle: Record<string, unknown> = {}): Combatant {
   const w = herosDeScenario(idsDeTest, 'sorcier');
   w.pos = { x: 2, y: 0 };
   w.characteristics['force-mentale'] = fm;
-  const e = spawnEnemy({ ref: 'humain' }, 'e-1', { x: 16, y: 0 });
+  const e = spawnEnemy({ ref: 'humain' }, 'e-1', { x: 16, y: 0 }, sourceDeLaGraine);
   banc.setState({
     mode: 'battle', scene: wallScene(), party: [], pendingCast: null, pendingSiegeAim: null,
     battle: {
@@ -53,11 +54,11 @@ describe('zoneSousLeCurseur — zone en pose (pilonnage)', () => {
     expect(sous(8, 0)).toEqual({ cases: discTiles({ x: 8, y: 0 }, 2), valide: false });
   });
 
-  it('sans cap de portée, seule la Ligne de Vue compte', () => {
+  it('sans cap de portée, tout point vaut, même hors de vue (AA 10 l.169 ; DPG 27 l.38)', () => {
     const w = poser(40, { action: null, selectedSpellId: null });
     banc.setState({ pendingSiegeAim: { gunnerId: w.id, weaponUid: 'canon', radius: 1, rangeTiles: null } });
     expect(sous(16, 0)).toEqual({ cases: discTiles({ x: 16, y: 0 }, 1), valide: true });
-    expect(sous(16, 4)).toEqual({ cases: discTiles({ x: 16, y: 4 }, 1), valide: false });
+    expect(sous(16, 4)).toEqual({ cases: discTiles({ x: 16, y: 4 }, 1), valide: true });
   });
 });
 

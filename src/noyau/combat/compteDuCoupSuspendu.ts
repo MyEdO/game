@@ -1,5 +1,5 @@
 /**
- * LE COMPTE d'un coup suspendu, PUR : arme, Projectile magique ou coup du marin, relu sur la cible intacte. Lu par
+ * LE COMPTE d'un coup suspendu, PUR : arme, Projectile magique ou touche sans jet propre, relu sur la cible intacte. Lu par
  * l'application (`combatFlow`) et par la décision de l'automate (`combatAuto`, module feuille qui n'importe rien de
  * `combatFlow`).
  */
@@ -15,6 +15,7 @@ import { critiquesDuCoup, estUnCoupCritique, jeuDeCritique, type CauseCoupCritiq
 import { evaluateMissile } from '../../engine/magic';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { garanti } from '../../lib/garanti';
 import type { CoupSuspendu, ToucheDeProjectile } from '../pendings';
 
 /** Cause du Coup Critique d'une touche de Projectile. LDB 46 l.30. */
@@ -46,11 +47,11 @@ function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Com
   };
 }
 
-/** Le compte d'un coup suspendu après `n` Déviations, relu sur la cible intacte : arme, Projectile, ou coup du marin
- *  (MDG 13 l.584). Sous `usee`, chacune a usé sa pièce (`apresDeviations`). */
-export function recompteurDuCoup(attaquant: Combatant, cible: Combatant, coup: CoupSuspendu, cat: Catalogue): (n: number, usee?: boolean) => CompteDuCoup {
-  const touche = coup.mode === 'marin' ? coup.coupDuMarin : coup;
+/** Le compte d'un coup suspendu après `n` Déviations, relu sur la cible intacte : arme, Projectile, ou touche sans jet propre,
+ *  sans `attaquant` quand elle n'a pas d'auteur (MDG 13 l.584 ; MDG 12 l.349-352). Sous `usee`, chacune a usé sa pièce (`apresDeviations`). */
+export function recompteurDuCoup(attaquant: Combatant | undefined, cible: Combatant, coup: CoupSuspendu, cat: Catalogue): (n: number, usee?: boolean) => CompteDuCoup {
+  const touche = coup.mode === 'sansJet' ? coup.sansJet : coup;
   return touche.mode === 'melee'
     ? (n, usee) => compteDuCoup(touche.res, touche.weapon, attaquant, cible, n, cat, usee)
-    : (n, usee = false) => compterLesCritiquesDuProjectile(touche.touche, attaquant, cible, n, cat, usee);
+    : (n, usee = false) => compterLesCritiquesDuProjectile(touche.touche, garanti(attaquant, cible.id, 'lanceur du Projectile magique'), cible, n, cat, usee);
 }

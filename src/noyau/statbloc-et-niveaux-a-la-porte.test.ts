@@ -15,6 +15,7 @@ import { locationLabel } from '../engine/types';
 import type { CreatureData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 const source = { book: 'livre-de-base' as const, page: 1 };
 const espece = (id: string) => idDeFixtureSousCatalogue('species', id, undefined, catalogueDeTest({}));
@@ -74,14 +75,14 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
     profil('bete-de-la-fixture', traitsImprimes, 14, QUADRUPEDE)]);
   /** La fiche du personnage, hors de ce qui nomme sa créature du Bestiaire. */
   const fiche = (ent: SceneEntity) => {
-    const { profil: _profil, source: _source, ...reste } = ficheDuCombattant(ficheDuPersonnage(ent, () => undefined)!, () => undefined)!;
+    const { profil: _profil, source: _source, ...reste } = ficheDuCombattant(ficheDuPersonnage(ent, () => undefined, sourceDeLaGraine)!, () => undefined)!;
     return reste;
   };
   const personnage = (creature: string): SceneEntity => ({ kind: 'personnage', id: `pnj-${creature}`, pos: { x: 1, y: 1 }, creature: { id: creature } });
 
   it.each(['profil-de-la-fixture', 'nuee-de-la-fixture', 'bete-de-la-fixture'])('%s : Trait à modificateur de profil, case « – », mutation imprimée, dotation, espèce, Compétence au choix', (id) => {
     const ent = personnage(id);
-    const copie = statblockDeLaCreature(entreeDe('creatures', id, catalogueDuProcessus())!, ent.id);
+    const copie = statblockDeLaCreature(entreeDe('creatures', id, catalogueDuProcessus())!, ent.id, sourceDeLaGraine);
     expect(parserSousCatalogue(customStatblockSchema, copie, catalogueDuProcessus()).error?.issues).toBeUndefined();
     expect(fiche({ ...ent, statblock: copie })).toEqual(fiche(ent));
   });
@@ -103,7 +104,7 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
         { note: 'swap' as const, label: 'Octroi de la fixture', remove: [], grant: [{ characteristic: 'agilite' as const, value: 10 }, { id: 'competence-a-specialites-de-la-fixture', spec: 'specialite-b', value: 5 }] }],
     };
     const ent: SceneEntity = { ...personnage('bete-de-la-fixture'), combat };
-    const copie = statblockDeLaCreature(entreeDe('creatures', 'bete-de-la-fixture', catalogueDuProcessus())!, ent.id);
+    const copie = statblockDeLaCreature(entreeDe('creatures', 'bete-de-la-fixture', catalogueDuProcessus())!, ent.id, sourceDeLaGraine);
     const duProfil = fiche(ent);
     expect(fiche({ ...ent, statblock: copie })).toEqual(duProfil);
     expect(duProfil.competences.map((c) => [c.id, c.valeur])).toContainEqual(['competence-d-auteur-de-la-fixture', 80]);

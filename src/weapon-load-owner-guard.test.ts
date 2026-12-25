@@ -3,7 +3,7 @@
  * et deux armes à distance gèrent chacune leur rechargement et leur munition (LDB 62 l.335 pour le Test
  * étendu, l.229/231 pour le chargeur À répétition).
  *
- * L'état de charge (`loaded`, `loadedAmmoUid`, `reloadProgress`, `chambered`, `ammoUid`, `indisponible`) vit dans un
+ * L'état de charge (`loaded`, `loadedAmmoUid`, `reloadProgress`, `chambered`, `ammoUid`) vit dans un
  * REGISTRE résolu par `engine/weaponLoad.loadRegister` (objet possédé > instance d'arme > pièce servie).
  * Une affectation DIRECTE hors des deux ÉCRIVAINS (`loadWeapon`/`unloadWeapon`, `engine/items.ts`) écrit
  * à côté du registre : l'état posé est perdu au prochain re-dérivage du set, ou reste sur un porteur que
@@ -24,7 +24,7 @@ import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 
 /** Champs de l'état de charge — mêmes noms sur `Weapon`, `ItemInstance` et `ShipPoste`. */
-export const LOAD_FIELDS = ['loaded', 'loadedAmmoUid', 'reloadProgress', 'chambered', 'ammoUid', 'indisponible'] as const;
+export const LOAD_FIELDS = ['loaded', 'loadedAmmoUid', 'reloadProgress', 'chambered', 'ammoUid'] as const;
 
 /** Fichiers de PRODUCTION exempts : les propriétaires de l'état de charge, et eux seuls. */
 export const OWNER_FILES = ['src/engine/items.ts', 'src/engine/weaponLoad.ts'];

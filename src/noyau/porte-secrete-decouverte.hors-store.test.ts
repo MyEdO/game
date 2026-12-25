@@ -16,6 +16,7 @@ import { t } from '../i18n';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { draineEtapes } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -77,6 +78,7 @@ describe('porte secrète — découverte à l’approche', () => {
     const pt = banc.getState().pendingTest!;
     expect(pt.sujet?.skill?.id).toBe('perception');
     expect(pt.difficulty).toBe('complexe');
+    expect(pt.contexte, 'la fouille d’un détail (LDB 67 l.7)').toBe('detailsPrecis');
     expect(pt.label).toBe(t('eff.porteSecreteTest'));
     expect(pt.support?.bonus).toBeGreaterThan(0); // LDB 12 l.189
     expect(pt.roll).toBeNull();
@@ -168,6 +170,7 @@ describe('porte secrète — combat : aucune découverte', () => {
     banc.setState({ party: [heros()[0]] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const sc = plan();

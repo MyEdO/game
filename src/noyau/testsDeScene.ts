@@ -4,7 +4,7 @@ import { entreeDeCompte } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { objetTenu } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
-import { jouerLIssueDuTest } from './triggeredEffects';
+import { jouerLIssueChoisie, jouerLIssueDuTest } from './triggeredEffects';
 import { touchActors } from './combatOrParty';
 import { evDuGeste, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
@@ -14,7 +14,7 @@ import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { issueDeTest } from '../engine/issueDeTest';
 import { issueAgregee } from '../engine/tests';
 import { t } from '../i18n';
-import { poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
+import { issueDecideeDe, poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
@@ -32,6 +32,7 @@ import { reprendreTestSubi } from './combat/triggeredTest';
 import { avecLesParticipants, EMPTY_FLOW } from '../engine/flowCore';
 import { contexteDuJet, type JetDeTest } from '../engine/tests';
 import { garanti } from '../lib/garanti';
+import { diviseurDeReparation } from '../engine/repair';
 import { designeGaranti } from './ligneDeJet';
 import type { Cloture, PendingExtendedTest } from './pendings';
 import type { Get, Set } from './flowTypes';
@@ -99,7 +100,8 @@ const entreeDuTestEtendu = (p: PendingExtendedTest, total: number) =>
   ({ sorte: 'etendu', test: 'scene', objet: dataLabel(p.label), cumul: total, cible: p.drCible }) as const;
 
 /** Clôt le Test étendu `p` à son cumul `total` : son journal, le drapeau de sa réussite, son issue de domaine, puis le
- *  temps de ses `rounds` Rounds joués (`minutesParRound`). LDB 12 l.170-185 */
+ *  temps de ses `rounds` Rounds joués (`minutesParRound`), celui d'une réparation à l'allure du meneur
+ *  (`diviseurDeReparation`). LDB 12 l.170-185 ; CRB 021 l.688 */
 function fermerLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest, { total, done, rounds, echoue }: { total: number; done: boolean; rounds: number; echoue: boolean }): void {
   sortirDeLHote(get, set, { pendingExtendedTest: null }, () => {
     const avant = comptePorteursDeSuite(get());
@@ -111,7 +113,7 @@ function fermerLeTestEtendu(get: Get, set: Set, p: PendingExtendedTest, { total,
       const out = applier?.(get, set, p, total, done);
       for (const l of out?.applique ? recapDe(out.applique) : []) get().ecrireAuJournal(l.entree);
     }
-    if (p.minutesParRound) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: rounds * p.minutesParRound }]);
+    if (p.minutesParRound) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: rounds * p.minutesParRound / (p.contexte === 'reparation' ? diviseurDeReparation(garanti(porteurParId(get(), p.actorId), p.actorId, 'meneur du Test étendu'), p.skill, get().catalogue) : 1) }]);
   });
 }
 
@@ -136,6 +138,11 @@ export const TABLES = {
       const fired = jouerLIssueDuTest(get, actorId, { reussi, sl, jet, set });
       journaliser(get, set, fired, 'etat', { actorId, extra: drainPendingLog(get, set) });
       set(touchActors(get(), [actorId]));
+    },
+    issueChoisie: (get, set, c) => {
+      const fired = jouerLIssueChoisie(get, set, c.actorId, c.de);
+      journaliser(get, set, fired, 'etat', { actorId: c.actorId, extra: drainPendingLog(get, set) });
+      set(touchActors(get()));
     },
   },
 } satisfies FragmentDeTables;
@@ -232,6 +239,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         //    Test ; celle d'un sous-Test d'issue (`issueTue`) se tait. MSRC 16 l.152 ; LDB 17 l.81
         const jet: JetDeTest = { porteur: pt.actorId, teste: designeGaranti(pt.sujet, pt.label), ...contexteDuJet(pt) };
         const clotures: Cloture[] = pt.issueTue ? [] : [{ verbe: 'issueDuTest', actorId: pt.actorId, reussi: pt.success, sl: pt.sl, jet }];
+        clotures.push(...issueDecideeDe(pt.actorId, pt));
         cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : signal, clotures);
       });
     },

@@ -5,7 +5,16 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast, applyMiscast, buildAiInput, effectiveSpellOf, etapeDeFocalisation, jetNaturelDIncantation, refusDuLancer } from './combatFlow';
+import {
+  applyCast,
+  applyMiscast,
+  buildAiInput,
+  effectiveSpellOf,
+  etapeDeFocalisation,
+  jetNaturelDIncantation,
+  refusDuLancer,
+  toucherLesCouverts,
+} from './combatFlow';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { interludeCatalog } from './interludeFlow';
@@ -101,6 +110,19 @@ describe('la Résistance à la Magie au Test d’Incantation (CRB 115 l.174 ; CR
     expect(dites).toHaveLength(1);
     expect(dites[0]).toMatchObject({ etape: { reduction: 3 } });
     expect(new Set([a, b, c].map((x) => vivant(x.id).wounds.current)), 'le Sort retombe sous son NI pour les trois').toEqual(new Set([60]));
+  });
+
+  it('un impact différé la compte à sa chute, une fois pour ceux qu’il couvre, pas à sa pose', () => {
+    const centre = { x: 12, y: 10 };
+    const [, a, b] = auCombat(mage(), pion('a', RESISTANTS), pion('b', TALENTUEUX));
+    const comete = garanti(effectiveSpellOf({ spellId: 'comete-de-cassandora' }, vivant('w'), g().catalogue), 'comete-de-cassandora', 'sort joué');
+    applyCast(banc.getState, banc.setState, vivant('w'), [], comete, reussi(6, { niRequired: 4 }), true, undefined, { pose: { centre, cases: [centre] } });
+    const reductions = (l: ReturnType<typeof journal>) => l.flatMap((e) => (e.sorte === 'etapeDuSort' && e.etape.etape === 'resistanceALaMagie' ? [e.etape.reduction] : []));
+    expect(reductions(journal())).toEqual([]);
+    const impact = garanti(g().battle!.zones?.[0]?.impact, 'comete-de-cassandora', 'impact');
+    expect(impact.lancer.res.sl).toEqual(drFixe(6));
+    expect(reductions(toucherLesCouverts(banc.getState, banc.setState, vivant('w'), impact.lancer, [a, b]))).toEqual([3]);
+    expect([a, b].map((c) => vivant(c.id).wounds.current), 'le Sort retombe sous son NI pour les deux').toEqual([60, 60]);
   });
 
   it('Focaliser et porter la Résistance s’excluent, dans les deux sens', () => {

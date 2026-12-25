@@ -12,12 +12,12 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { hasTalent } from '../engine/magic';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
-import { campDuJet, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeRefus } from '../engine/journal';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
-import { t } from '../i18n';
+import { draineEtapes } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,14 +35,14 @@ function laypersonSurePray(advances = 200): Combatant {
 
 afterEach(() => seedBattleRng(1));
 
-/** Le d100 de la prière de `p` sans Prière (seuil 1) imposé à `de` : l'entrée de son jet. */
-function prierAuDe(de: number): { p: Combatant; jet: EntreeDuJournal } {
+/** Joue la prière d'un priant sans Prière (seuil 1), son d100 tombé sur `de` ; rend ce que ses étapes montrent. */
+function prierAuDe(de: number): unknown[] {
   reglerLaPartie('priere-petites', true);
   const p = laypersonSurePray(0);
   banc.setState({ party: [p], journal: [] });
   poserBattleRng(deDeLaPartie(deFixe(de)));
   applyEffects(banc.getState, banc.setState, [{ type: 'petitePriere', heroId: p.id, reward }]);
-  return { p, jet: { sorte: 'jet', camp: campDuJet(nomDe(p), { libelle: t('eff.petitePriereLabel') }, { roll: de, target: 1 }), reussi: de <= 1, contexte: { id: 'petitePriere' } } };
+  return draineEtapes(banc.getState).map((e) => ({ kind: e.kind, spec: e.de?.spec, auMJ: e.de?.auMJ }));
 }
 
 
@@ -53,16 +53,14 @@ describe('Petites Prières (LDB 25) — effet de scène', () => {
     banc.setState({ party: [p], journal: [] });
     banc.getState().ensemencerLeTirage(1);
     applyEffects(banc.getState, banc.setState, [{ type: 'petitePriere', heroId: p.id, reward }]);
-    expect(banc.getState().party[0].xp).toBe(50); // reward (op px) exécuté
+    draineEtapes(banc.getState);
+    expect(banc.getState().party[0].xp).toBe(50);
   });
 
-  it('le d100 au journal : à 01 le jet exaucé ouvre la récompense ; à 50 le jet sans réponse, rien d’autre (LDB 25 l.24)', () => {
-    const exaucee = prierAuDe(1);
-    expect(banc.getState().journal[0], 'le jet d’abord, au contexte qui dit l’issue').toEqual(exaucee.jet);
-    expect(banc.getState().party[0].xp, 'puis la récompense').toBe(50);
-    const muette = prierAuDe(50);
-    expect(banc.getState().journal, 'le jet seul').toEqual([muette.jet]);
-    expect(banc.getState().party[0].xp).toBe(0);
+  it('un d100 que le MJ seul lit : à 01 il ouvre la récompense, à 50 rien d’autre (LDB 25 l.24)', () => {
+    const leDe = [{ kind: 'effetDe', spec: { n: 1, sides: 100 }, auMJ: true }];
+    expect([prierAuDe(1), banc.getState().party[0].xp]).toEqual([leDe, 50]);
+    expect([prierAuDe(50), banc.getState().party[0].xp, banc.getState().journal]).toEqual([leDe, 0, []]);
   });
 
   it('option désactivée : aucun effet (rien n’est joué)', () => {

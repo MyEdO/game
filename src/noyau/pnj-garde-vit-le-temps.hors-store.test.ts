@@ -39,7 +39,7 @@ const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 /** La Fièvre de fixture : une maladie dont la fin de Durée se joue par un Test. */
 const FIEVRE = {
   id: 'fievre-de-fixture', type: 'maladies', label: 'Fièvre de fixture', desc: '', contractDifficulty: 'facile',
-  incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [], source: SOURCE,
+  incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptomId: 'persistant', difficulty: 'facile' }], source: SOURCE,
 } as const;
 /** La Plaie de fixture : un État qui fait perdre 1 Blessure à chaque fin de Round. */
 const PLAIE = {
@@ -78,7 +78,7 @@ function garder(changer: (c: Combatant) => void): void {
 }
 const blesser = (n: number) => (c: Combatant): void => { applyOps(c, [{ op: 'wounds', amount: n, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId }); };
 /** La Fièvre en fin de Durée dans l'heure. */
-const fievreFinissante = (c: Combatant): void => { c.diseases = [{ id: FIEVRE.id, symptoms: [], phase: 'active', minutesLeft: 60, durationMinutes: MINUTES_PER_DAY, persistDifficulty: 'facile' } satisfies Disease]; };
+const fievreFinissante = (c: Combatant): void => { c.diseases = [{ id: FIEVRE.id, symptoms: [...FIEVRE.symptoms], phase: 'active', minutesLeft: 60, durationMinutes: MINUTES_PER_DAY, persistDifficulty: 'facile' } satisfies Disease]; };
 /** La cible du Test de récupération de `c` : Résistance Accessible (+20). LDB 18 l.296 */
 const cibleDeRecuperation = (c: Combatant): number => clampTarget(cibleDuTest(testValue(c, { skill: { id: 'resistance' } }) + modificateurDeDifficulte('accessible', '4e'))).target;
 const be = (c: Combatant): number => bonus(effectiveChar(c, 'endurance'));
@@ -90,6 +90,7 @@ describe('la nuit de la sœur gardée blessée : son Test de récupération, une
     const avant = soeur();
     imposerLesD100(cibleDeRecuperation(avant));
     sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
+    draineCascade(s);
     expect(soeur().wounds.current).toBe(avant.wounds.current + be(avant));
     expect(faitsDe(s().journal)).toContainEqual({ genre: 'blessures', cible: avant.id, camp: campOf(avant), valeur: be(avant) });
     expect(s().pnjsHeberges).toEqual([]);
@@ -156,7 +157,7 @@ describe('les Rounds écoulés de la sœur gardée', () => {
     imposerLesD100(13);
     s().avancerLeTemps(TIME_COST.combatRound);
     expect(s().fichesDesPnj).toEqual([]);
-    s().entrerDansLaScene(sceneDeLaSoeur());
+    s().quitterLaScene(CHEZ_LA_SOEUR);
     expect(s().scene?.entities.map((e) => e.id)).toEqual([depart().id, 'brute']);
     expect(ficheDuPnjDeScene(s(), 'soeur', null)).toBeUndefined();
   });
@@ -206,10 +207,11 @@ describe('l’hébergement et ses sorties', () => {
     monte(AVEC_MJ);
     garder((c) => { blesser(11)(c); fievreFinissante(c); });
     s().avancerLeTemps(MINUTES_PER_DAY);
-    expect(s().pendingCascade?.participants.map((st) => st.kind)).toEqual(['maladie-persistance', 'recuperation']);
+    expect(s().pendingCascade?.participants.map((st) => st.kind)).toEqual(['maladie-persistance']);
     avanceEtapeCascade(s, () => 1);
-    expect(s().pnjsHeberges.map((h) => h.fiche.id)).toEqual(['soeur']);
     expect(soeur().diseases).toEqual([]);
+    expect(s().pendingCascade?.participants.map((st) => st.kind)).toEqual(['recuperation']);
+    expect(s().pnjsHeberges.map((h) => h.fiche.id)).toEqual(['soeur']);
     draineCascade(s, 50, () => 1);
     expect(auRegistre()?.diseases).toEqual([]);
   });

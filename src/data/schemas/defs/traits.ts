@@ -13,10 +13,12 @@ import {
 } from '../grammaire/valeurs';
 import { tableTotale } from '../../../lib/tableTotale';
 
-import { idDe, ref, refs } from '../grammaire/ref';
+import { idDe, ref, refOuSpec, refs } from '../grammaire/ref';
 import { incompatibleSchema, metaDIncompatible } from '../grammaire/reference';
 import { disciplineDeChasseSchema, harmonieSchema } from '../grammaire/dressage';
+import { tetesMultiplesSchema } from '../grammaire/porteursDUnTrait';
 import { etatSansDegatsSchema } from '../grammaire/etatSansDegats';
+import { seuleGuerisonSchema } from '../grammaire/seuleGuerison';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { document, exigerLesProvenances } from '../grammaire/document';
@@ -52,6 +54,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   etatsDeSourceMagique: refs('etat').optional(),
   /** VDM 13 l.548-550 */
   soinMagiqueSeul: z.boolean().optional(),
+  /** LDB 85 l.421 ; CRB 115 l.366 ; CRB 108 l.395, l.403 */
+  seuleGuerison: seuleGuerisonSchema.optional(),
   /** VDM 13 l.554 */
   sansSubsistance: z.boolean().optional(),
   /** VDM 13 l.501 */
@@ -85,11 +89,15 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   wardSave: z.boolean().optional(),
   /** Le mot-clé des coups que sa sauvegarde ne peut ignorer. CRB 115 l.88 */
   wardSaveUnlessKeyword: motCleDAttaqueSchema.optional(),
+  /** Les Traits dont un porteur Engagé avec celui-ci lui ôte ses sauvegardes de Trait. TOS 17 l.35 */
+  wardSaveLostToEngaged: refs('trait', { min: 1 }).optional(),
   /** Le Type que nomme l'argument de l'instance. LDB 85 l.174 */
   damageImmunityByArg: z.boolean().optional(),
   /** Ces Types, quel que soit l'argument de l'instance. CRB 040 l.23 */
   damageImmunity: refs('damageType').optional(),
   spellDomainImmunity: ref('domain').optional(),
+  /** RM 06 l.119-121 */
+  spellImmunity: z.boolean().optional(),
   /** LDB 85 */
   counterOnDefenseWin: z.boolean().optional(),
   counterRequiresFastParry: z.boolean().optional(),
@@ -133,6 +141,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   monture: z.boolean().optional(),
   /** CRB 115 l.354 ; CRB 036 l.242 */
   montureDeGuerre: z.boolean().optional(),
+  /** DPG 26 l.21 */
+  monturePasPressee: z.boolean().optional(),
   /** AA 09 l.86 */
   chargeDeChoc: z.boolean().optional(),
   /** ADE II 8 l.296 */
@@ -156,10 +166,14 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   encumbranceFactor: z.number().optional(),
   /** ADE II 2 l.751 */
   consumptionFactor: z.number().optional(),
-  /** ADE II 2 l.771 */
+  /** La Caractéristique d'un Test de lancement, et la Compétence du seul Test où elle vaut, ou que le Trait de Prière
+   *  permet de tenter. ADE II 2 l.771 ; Salzenmund 59 l.95 ; LDB 85 l.53-55, l.231-233 */
   castingChar: charKeySchema.optional(),
+  castingSkill: refOuSpec('skill').optional(),
   /** ADE II 2 l.769 */
   castingHunger: z.boolean().optional(),
+  /** TOS 15 l.251 ; CRB 115 l.154 */
+  tetesMultiples: tetesMultiplesSchema.optional(),
 }), {
   bonusWoundsBE: { label: 'Bonus de Blessures par Bonus d’Endurance' },
   bonusWoundsBFM: { label: 'Bonus de Force Mentale aux Blessures', hint: 'Ajouté quand les Blessures de la Taille se calculent sur des Bonus sans celui de Force Mentale' },
@@ -167,6 +181,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   lienDeVie: { label: 'Vie liée à son propriétaire', hint: 'La mort de l’un vaut un Trauma à l’autre ; la bête survit à son propriétaire' },
   etatsDeSourceMagique: { label: 'États de source magique seule', hint: 'États que seuls un Sort, un objet magique ou une créature magique posent au porteur ; ses maladies et ses plaies infectées suivent la même règle' },
   soinMagiqueSeul: { label: 'Soigné par la seule magie', hint: 'Ni la Guérison, ni un remède ordinaire, ni une Prière ne soignent le porteur ; le repos le guérit' },
+  seuleGuerison: { label: 'Seule guérison des Blessures', hint: 'Le porteur ne regagne de Blessures que par cette attaque, ou par l’un des Traits exceptés' },
   sansSubsistance: { label: 'Sans nourriture ni eau' },
   encombrementDouble: { label: 'Encombrement doublé', hint: 'Tout objet pèse double au porteur, sauf magique ou né avec lui' },
   etatSansDegats: { label: 'État sans Dégâts', hint: 'État dont les Dégâts épargnent le porteur d’un Talent, sauf d’une source magique hors d’un Domaine' },
@@ -180,9 +195,11 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   undead: { label: 'Mort-vivant' },
   wardSave: { label: 'Sauvegarde de protection' },
   wardSaveUnlessKeyword: { label: 'Sauvegarde sauf contre un coup' },
+  wardSaveLostToEngaged: { label: 'Sauvegarde perdue au contact', hint: 'Tant que le porteur est Engagé avec un porteur de l’un de ces Traits, les sauvegardes de ses propres Traits ne jouent plus' },
   damageImmunityByArg: { label: 'Immunité au Type de l’argument' },
   damageImmunity: { label: 'Immunité aux Dégâts' },
   spellDomainImmunity: { label: 'Immunité aux domaines magiques' },
+  spellImmunity: { label: 'Immunité à tout Sort' },
   counterOnDefenseWin: { label: 'Riposte après défense réussie' },
   counterRequiresFastParry: { label: 'Riposte avec parade rapide' },
   counterDeclaredPerLevel: { label: 'Riposte déclarée, plafond par Niveau' },
@@ -210,6 +227,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   skittishMount: { label: 'Monture craintive' },
   monture: { label: 'Accepte un cavalier' },
   montureDeGuerre: { label: 'Monture de guerre', hint: 'Monture menée au combat sans Désavantage' },
+  monturePasPressee: { label: 'Course fermée au cavalier', hint: 'Le Test de Chevaucher ne la fait pas courir' },
   chargeDeChoc: { label: 'Charge de choc', hint: 'Sa Charge montée renverse les créatures plus petites sur son passage' },
   structResistant: { label: 'Structure résistante' },
   structImpenetrable: { label: 'Structure impénétrable' },
@@ -223,8 +241,10 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   wakelessBite: { label: 'Morsure sans réveil' },
   encumbranceFactor: { label: 'Facteur d’Encombrement' },
   consumptionFactor: { label: 'Facteur de consommation' },
-  castingChar: { label: 'Caractéristique d’incantation' },
+  castingChar: { label: 'Caractéristique d’incantation', hint: 'Celle que teste le lancement à la place de la Caractéristique de sa Compétence' },
+  castingSkill: { label: 'Compétence d’incantation', hint: 'La Compétence du Test que change la Caractéristique d’incantation, ou que le Trait de Prière permet de tenter ; vide, tout Test de lancement' },
   castingHunger: { label: 'Faim à l’incantation' },
+  tetesMultiples: { label: 'Têtes multiples', hint: 'L’Indice du Trait compte les têtes' },
 });
 
 /** Drapeaux de CAPACITÉ IRRÉDUCTIBLES d'un trait (LDB 85) — décisions d'IA/psychologie, règles de

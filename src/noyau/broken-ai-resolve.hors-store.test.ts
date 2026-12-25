@@ -9,6 +9,7 @@ import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,7 +68,7 @@ describe('IA Brisé — dispatch : la dépense retire l\'État puis une vraie ac
   beforeEach(() => { clearAiTurnLog(); banc.setState({ battle: null, party: [] }); });
 
   it('ennemi Brisé+Détermination, Engagé → depenserLaDetermination retire le Brisé (−1 Détermination), action réelle dispatchée', () => {
-    const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 5, y: 5 });
+    const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 5, y: 5 }, sourceDeLaGraine);
     e.kind = 'ennemi';
     projeterLesEtats(e, [{ id: 'brise', value: 1 }]);
     e.resolve = 1;

@@ -27,10 +27,12 @@ import type {
   IdDePlaieDeLOperation,
   IdDeQualiteDArtisanat,
   IdDeReponseDeDialogue,
+  IdDeChantier,
   IdDEntrainement,
-  IdDeTalent,
+  IdDOptionDOuvrage,
   IdDeTalentAApprendre,
   IdDeSort,
+  IdDeSortAApprendre,
   IdDeTireurRapide,
   IdDeTraitPsyPorte,
   IdDeTravail,
@@ -56,8 +58,12 @@ import type {
   IdDeDisciplineDeDressage,
   IdDeCompagnie,
   IdDePossessionDuCatalogue,
+  IdDAffiche,
+  IdDeCandidat,
+  IdDePreparatif,
   IdDeSorteDeContact,
   IdDeGroupe,
+  IdDeTalent,
 } from './designations';
 import type { SensDuStatut } from '../engine/social';
 import type { RefusDeLaDette } from './entreprises';
@@ -198,10 +204,17 @@ export interface ChoixDesFenetres {
     ajouterLaQualite: IdDeQualiteDArtisanat;
     /** LDB 23 l.95 */
     retirerLaQualite: IdDeQualiteDArtisanat;
+    /** LDB 23 l.102 ; CRB 048 l.127 : l'ouvrage à poursuivre, ou un nouveau. */
+    chantier: IdDeChantier;
+    /** LDB 23 l.102 : l'ouvrage que le héros abandonne. */
+    abandonner: IdDeChantier;
+    /** LSS 42 l.17-41, l.55-73 : une option de l'ouvrage à commencer. */
+    ajouterLOption: IdDOptionDOuvrage;
+    retirerLOption: IdDOptionDOuvrage;
     /** L'arme à maîtriser ou l'artefact à étudier. */
     objet: IdDObjet | IdDeTravail;
     /** Le sort à mémoriser. */
-    sort: IdDeSort;
+    sort: IdDeSortAApprendre;
     /** ADE II 04 l.468 : le Groupe que vise l'artefact à créer. */
     groupe: IdDeGroupe;
     /** Le Trait psychologique à éliminer. */
@@ -264,6 +277,20 @@ export interface ChoixDesFenetres {
     /** ADE II 08 l.309 : la ligne de la table choisie ; `null` : le dé la tire. */
     alea: IdDAleaDeBataille | null;
   };
+  preparatifs: {
+    /** Ce qui manque d'un préparatif, ou de tous, acheté aux étals du lieu. MyEdO/game#5602 */
+    acheter: IdDePreparatif;
+    /** L'argent gardé au cas où, en sous de cuivre. MyEdO/game#5602 */
+    epargne: number;
+    /** Le poste de la route que nul ne tient, à pourvoir, ou `null` : le matériel. MyEdO/game#5602 */
+    poste: IdDActivite | null;
+    /** Qui l'on engage à ce poste, à gages. LDB 75 l.5 ; MyEdO/game#5602 */
+    engager: IdDeCandidat;
+    /** Les gages que l'affiche offre, en sous de cuivre par semaine. MyEdO/game#5602 */
+    paie: number;
+    /** L'affiche posée, ou retirée. EDO 01 l.204-218 ; MyEdO/game#5602 */
+    epingler: boolean;
+  };
   port: ChoixDuMarche;
   marcheDeTerre: ChoixDuMarche;
   ecranDuLieu: {
@@ -273,6 +300,12 @@ export interface ChoixDesFenetres {
     jouer: IdDeCompagnie;
     /** La compagnie avec laquelle le groupe part (`rejoindreLaCompagnie`). */
     rejoindre: IdDeCompagnie;
+    /** L'affiche d'une compagnie à laquelle le groupe répond (`repondreALAffiche`). MyEdO/game#5602 */
+    engager: IdDAffiche;
+    /** L'affiche que propose une compagnie au groupe, déclinée (`declinerLaProposition`). MyEdO/game#7781 */
+    refuser: IdDAffiche;
+    /** Le groupe se dit prêt à partir à gages, ou ne l'est plus (`seDirePret`). MyEdO/game#7781 */
+    offrir: boolean;
     /** La compagnie que le groupe quitte (`quitterLaCompagnie`). */
     quitter: IdDeCompagnie;
   };
@@ -366,6 +399,7 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
+    chantier: duHeros, abandonner: duHeros, ajouterLOption: duHeros, retirerLOption: duHeros,
     objet: duHeros, sort: duHeros, groupe: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, vise: duHeros, sens: duHeros, identite: duHeros, parTalent: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
     associe: duHeros, ingredient: duHeros, apport: duHeros, creancier: duHeros, competence: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
   },
@@ -373,7 +407,8 @@ export const CHOIX_DES_FENETRES = {
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.
   port: marche,
   marcheDeTerre: marche,
-  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, quitter: reprenableParLeMonde },
+  preparatifs: { acheter: figeParLeMonde, epargne: reprenableParLeMonde, poste: reprenableParLeMonde, engager: figeParLeMonde, paie: reprenableParLeMonde, epingler: reprenableParLeMonde },
+  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, engager: reprenableParLeMonde, refuser: reprenableParLeMonde, offrir: reprenableParLeMonde, quitter: reprenableParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };
 

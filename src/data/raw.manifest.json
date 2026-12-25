@@ -54,7 +54,7 @@
     "id": "4e/magie#magie-noire-dhar",
     "type": "raw.manifest",
     "label": "Magie Noire (Dhar)",
-    "ticket": "#517"
+    "ticket": "#7702"
   },
   {
     "id": "4e/magie#magie-elfique-qhaysh",
@@ -114,6 +114,36 @@
     "ticket": "#1825"
   },
   {
+    "id": "5e/economie",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Économie : monnaie, marché, marchandage & main-d'œuvre",
+    "ticket": "#1825"
+  },
+  {
+    "id": "5e/intrigue",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Larcins & Subterfuges (vol, discrétion, jeu, pièges)",
+    "ticket": "#1825"
+  },
+  {
+    "id": "5e/social",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Interactions sociales (influence, beuverie, mensonge)",
+    "ticket": "#1825"
+  },
+  {
+    "id": "5e/competences",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Caractéristiques, Compétences & Talents",
+    "ticket": "#1825"
+  },
+  {
+    "id": "5e/enquete",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Enquête, Recherche & Pistage",
+    "ticket": "#1825"
+  },
+  {
     "id": "5e/tests",
     "type": "raw.manifest",
     "label": "Atlas RAW — Tests & Success Levels (SL)",
@@ -162,12 +192,14 @@
     "id": "4e/activites#activites-de-guerrier-aa-annexe-ii",
     "type": "raw.manifest",
     "label": "Activités de Guerrier — AA Annexe II",
+    "ticket": "#7696",
     "bloque": "Tir parfait de Fanmaris (AA 12 l.9), Défense de Leitdorf (AA 12 l.28-30) et Méthode Alcatani (AA 12 l.41-43) : leur bénéfice « pour la prochaine aventure » n'est pas appliqué — aucune manœuvre de combat déclarée une fois par aventure (Tir parfait, attaque opposée de Leitdorf) ni octroi temporaire de rangs de Coude-à-coude à d'autres Personnages ; l'Activité se joue et se consomme sans effet"
   },
   {
     "id": "4e/combat#autres-options",
     "type": "raw.manifest",
     "label": "Autres options",
+    "ticket": "#7697",
     "bloque": "Rassemblement : l'aide d'un Personnage à Guérison (Test de Guérison Intermédiaire (+0) qui soigne des Blessures supplémentaires aux autres) et les potions de guérison ou autres possessions (ADE II 08 l.122) : aucun site ne les résout, seul le Test de Résistance du Personnage se joue (`openMassBattleRally`)"
   },
   {
@@ -200,6 +232,7 @@
     "id": "4e/equipement#chambre-commune-voleurs",
     "type": "raw.manifest",
     "label": "Chambre commune — voleurs",
+    "ticket": "#7698",
     "bloque": "LDB 66 l.26 ne chiffre ni Test ni effet : jouer la méfiance des voleurs de la chambre commune demande un arbitrage de règle (règle 7 d'AGENTS.md), non tranché."
   },
   {
@@ -220,8 +253,8 @@
     "id": "4e/lustrie#activites-lustriennes-new-endeavours",
     "type": "raw.manifest",
     "label": "Activités lustriennes (New Endeavours)",
-    "ticket": "#6498",
-    "bloque": "Lustria 88 l.68 : la borne de 3 Étapes des vivres d'une expédition de jungle, et Lustria 88 l.60 : Patrolling the Border sur une Rencontre de jungle, attendent les Étapes d'expédition (#6498) ; Lustria 88 l.35, l.60 : le bateau construit en voyage fluvial et Patrolling the Border sur une Rencontre fluviale attendent le voyage fluvial (#6516)."
+    "ticket": "#6516",
+    "bloque": "Lustria 88 l.35, l.60 : le bateau construit en voyage fluvial et Patrolling the Border sur une Rencontre fluviale attendent le voyage fluvial (#6516)."
   },
   {
     "id": "4e/lustrie",
@@ -257,6 +290,20 @@
     "bloque": "Non joués : le Mouvement du bateau (Lustria 83 l.15) et les barques à rames sans voile (l.16)."
   },
   {
+    "id": "4e/lustrie#expedition-dans-la-jungle-meteo",
+    "type": "raw.manifest",
+    "label": "Expédition dans la jungle : Météo",
+    "ticket": "#6498",
+    "bloque": "Non joués : la mauvaise humeur des Averses, sans valeur (l.52), et les sons sous un cri qu’elle couvre (l.56), le jeu ne graduant pas la force d’un son."
+  },
+  {
+    "id": "4e/lustrie#expedition-dans-la-jungle-activites-de-voyage-endeavours",
+    "type": "raw.manifest",
+    "label": "Expédition dans la jungle : Activités de voyage (Endeavours)",
+    "ticket": "#6516",
+    "bloque": "Non joués : Repair a Boat (Lustria 83 l.96), qui attend le voyage fluvial (#6516), et les Activités d’entre deux aventures que le MJ peut admettre en route (l.100)."
+  },
+  {
     "id": "4e/lustrie#expedition-dans-la-jungle-rencontres",
     "type": "raw.manifest",
     "label": "Expédition dans la jungle : Rencontres",
@@ -269,20 +316,6 @@
     "label": "Expédition dans la jungle : voyage fluvial et bateaux",
     "ticket": "#6516",
     "bloque": "Rangées tirées au choix du joueur sur une Étape en bateau, sans effet joué : Lustria 83 l.139-146 ; une descente de rivière en bateau propre n’ouvre aucune Étape, ni jungle ni rivière (#6598)."
-  },
-  {
-    "id": "4e/entreprises#evenements-d-entreprise-table-d100",
-    "type": "raw.manifest",
-    "label": "Événements d'Entreprise (table d100)",
-    "ticket": "#5481",
-    "bloque": "Lot F : les rangées 06-08 et 92-94, et la part d’une Possession de 11-13 et 67-69 (ADE3 09 l.17-19, l.25-27, l.97-99, l.129-131) lisent une Possession que les niveaux ne posent pas encore ; la Compétence que gagne un employé en 67-69 attend un employé à profil : prose et `ops: []` pour 06-08, 67-69 et 92-94. La perte des Possessions de 01-02 et 52-54 (ADE3 09 l.11, l.79) attend le même lot."
-  },
-  {
-    "id": "4e/entreprises#format-d-une-fiche-d-entreprise",
-    "type": "raw.manifest",
-    "label": "Format d'une fiche d'Entreprise",
-    "ticket": "#5481",
-    "bloque": "Lot F : l’Événement alternatif 2 du Temple (ADE3 13 l.31) lit le dieu que fixe la consécration (ADE3 13 l.19) et accorde la Bénédiction pour la prochaine aventure : prose et `ops: []`. Les améliorations au choix d’une Expansion et leurs gens attendent les Possessions du même lot : gardes (ADE3 12 l.27, 16 l.25), hommes d’armes (14 l.27), tailleur, valets et régiment (17 l.27). Omission documentée : le +20 aux Tests sociaux envers « the grateful lay-person » de l’Événement alternatif 1 du Temple (ADE3 13 l.29) vise un PNJ que choisit le MJ, sans entité en jeu."
   },
   {
     "id": "4e/chasse#chasse-noble-a-noble-pursuit",
@@ -402,41 +435,6 @@
     "bloque": "Restent le Test du conducteur à la mort d’une bête et sa table (SWC 05 l.163-174) : le véhicule s’arrête, sans Test ni Dégâts."
   },
   {
-    "id": "4e/artillerie-naine#equipe-et-competence-d-une-piece-naine",
-    "type": "raw.manifest",
-    "label": "Équipe et Compétence d'une pièce naine",
-    "ticket": "#7491",
-    "bloque": "Reste le −10 par servant présent sans la Compétence (DPG 27 l.7) : seul le servant qui manque pèse, par « Arme d’équipe »."
-  },
-  {
-    "id": "4e/artillerie-naine#canon-de-campagne-et-canon-tempest",
-    "type": "raw.manifest",
-    "label": "Canon de campagne et canon Tempest",
-    "ticket": "#7491",
-    "bloque": "Restent au catalogue le canon de campagne et le Tempest (DPG 27 l.26, l.103) ; l’incident sur le seul double pair est joué par le canon des Barbe-de-Bronze."
-  },
-  {
-    "id": "4e/artillerie-naine#pieces-de-campagne-profils-et-regles-propres",
-    "type": "raw.manifest",
-    "label": "Pièces de campagne : profils et règles propres",
-    "ticket": "#7491",
-    "bloque": "Restent les pièces de la table (DPG 27 l.23-36), le tir indirect et son repéreur (l.38, l.54), le tir forcé du canon à flammes (l.42) et la recharge doublée d’un servant seul (l.50, l.80)."
-  },
-  {
-    "id": "4e/artillerie-naine#armes-installees-a-bord-ou-en-fortification",
-    "type": "raw.manifest",
-    "label": "Armes installées à bord ou en fortification",
-    "ticket": "#7491",
-    "bloque": "Restent les armes de la table hors Breaker (DPG 27 l.101-111), le pointage du Thunder (l.133) et les bombes larguées et leur rebond (l.115, l.117)."
-  },
-  {
-    "id": "4e/artillerie-naine#torpille-et-ses-incidents",
-    "type": "raw.manifest",
-    "label": "Torpille et ses incidents",
-    "ticket": "#7491",
-    "bloque": "Reste tout le topic : ni la torpille ni son tube ne sont au catalogue ; sa table (DPG 30 l.165-167) demande un nouvel essai sans recharge, un coup qui touche sans exploser et une minuterie de 2d3 Rounds à désamorcer."
-  },
-  {
     "id": "4e/tank-a-vapeur#places-et-charge-d-un-tank",
     "type": "raw.manifest",
     "label": "Places et charge d’un tank",
@@ -533,6 +531,176 @@
     "label": "Pression sur la coque",
     "ticket": "#7491",
     "bloque": "Une coque joue un Test d’Endurance à cadence d’horloge ; restent l’effet sous la profondeur du véhicule et ses paliers maison (lot 18-3), et les Tests de Voile et de Métier qui anticipent la limite (lot 18-4)."
+  },
+  {
+    "id": "4e/elfes#sanctuaires-et-pretres-elfes",
+    "type": "raw.manifest",
+    "label": "Sanctuaires et prêtres elfes",
+    "ticket": "#7492",
+    "bloque": "HEPG 44 l.195 et l.209-228 : ni Incantation renforcée au sanctuaire de son dieu, ni Carrières de prêtre elfe (Niveaux 3 à 5 depuis le Mage de Niveau 2), ni sacrifices, ni préceptes"
+  },
+  {
+    "id": "4e/elfes#tor-koruali-crimes-peines-et-gemmes-ataraciques",
+    "type": "raw.manifest",
+    "label": "Tor Koruali : crimes, peines et gemmes ataraciques",
+    "bloque": "contenu de scénario (barème et gemme propres à une ville, SWC 03 l.62-70) : il entre avec l’adaptation de Tor Koruali, aucune règle à implémenter"
+  },
+  {
+    "id": "4e/elfes#tor-koruali-intrigue-et-facteurs-de-pression",
+    "type": "raw.manifest",
+    "label": "Tor Koruali : intrigue et facteurs de pression",
+    "bloque": "contenu de scénario (les leviers de sept nobles nommés, SWC 03 l.316-374) : ils entrent avec l’adaptation de Tor Koruali, aux intrigues de ses objectifs, aucune règle à implémenter"
+  },
+  {
+    "id": "4e/elfes#armes-nommees-des-princes-de-cothique",
+    "type": "raw.manifest",
+    "label": "Armes nommées des princes de Cothique",
+    "bloque": "contenu de scénario (quatre armes de PNJ nommés, SWC 03 l.280-284, l.639-643, l.775-777, l.799-801) : elles entrent avec l’adaptation de leur ville, aucune règle à implémenter"
+  },
+  {
+    "id": "4e/elfes#vin-de-mirk-et-poisson-des-reves",
+    "type": "raw.manifest",
+    "label": "Vin de mirk et poisson des rêves",
+    "bloque": "contenu de scénario (un vin et une sauce servis dans deux maisons de Tor Koruali, SWC 03 l.932, l.1472) : ils entrent avec l’adaptation de la ville"
+  },
+  {
+    "id": "4e/elfes#peste-debilitante-crippling-plague",
+    "type": "raw.manifest",
+    "label": "Peste débilitante (Crippling Plague)",
+    "bloque": "contenu de scénario (la peste du complot de Shadowblade, SWC 04 l.85-93) : elle entre avec l’adaptation de ce scénario"
+  },
+  {
+    "id": "4e/elfes#shadowblade-armes-venin-et-potions",
+    "type": "raw.manifest",
+    "label": "Shadowblade : armes, venin et potions",
+    "bloque": "contenu de scénario (PNJ nommé, sa potion et son artefact, SWC 04 l.101-127) : ils entrent avec l’adaptation de ce scénario"
+  },
+  {
+    "id": "4e/elfes#chars-profils-et-allure",
+    "type": "raw.manifest",
+    "label": "Chars : profils et allure",
+    "ticket": "#7491",
+    "bloque": "SWC 05 l.19-45 : aucun des cinq chars au catalogue, ni malus de Conduite selon l'allure"
+  },
+  {
+    "id": "4e/elfes#chars-attaques-recues-et-choc",
+    "type": "raw.manifest",
+    "label": "Chars : attaques reçues et choc",
+    "ticket": "#7491",
+    "bloque": "SWC 05 l.49-83 : tir visé d'un emplacement de char, choc au Mouvement parcouru et faux de roue, sans char au catalogue pour les jouer"
+  },
+  {
+    "id": "4e/elfes#chars-man-uvres-du-conducteur",
+    "type": "raw.manifest",
+    "label": "Chars : manœuvres du conducteur",
+    "ticket": "#7491",
+    "bloque": "SWC 05 l.91-141 : actions du conducteur, table du Test de Manœuvre, *Trample and Crush* et *Hit and Run*, sans char au catalogue pour les jouer"
+  },
+  {
+    "id": "4e/elfes#chars-plate-forme-de-combat-et-mort-d-un-attelage",
+    "type": "raw.manifest",
+    "label": "Chars : plate-forme de combat et mort d'un attelage",
+    "ticket": "#7491",
+    "bloque": "SWC 05 l.157-174 : bénéfices de la plate-forme et table de la mort d'une bête d'attelage, sans char au catalogue pour les jouer"
+  },
+  {
+    "id": "4e/elfes#navire-corbeau-et-equipage-du-raptor-s-talon-4e",
+    "type": "raw.manifest",
+    "label": "Navire corbeau et équipage du Raptor's Talon (4e)",
+    "bloque": "contenu de scénario (équipage nommé du Raptor's Talon, CCF 16 l.9) : il entre avec l’adaptation de ce scénario ; le navire est à `vehicles.json › navire-corbeau`"
+  },
+  {
+    "id": "5e/elfes-noirs#aborder-le-temple-of-spite",
+    "type": "raw.manifest",
+    "label": "Aborder le Temple of Spite",
+    "bloque": "contenu de scénario (approche de l’arche, TOS 10 l.9-19) : il entre avec l’adaptation du lieu, aucune règle à implémenter"
+  },
+  {
+    "id": "5e/elfes-noirs#rencontres-et-reactions-a-bord",
+    "type": "raw.manifest",
+    "label": "Rencontres et réactions à bord",
+    "bloque": "contenu de scénario (tables de rencontre de l’arche, TOS 10 l.47-69) : elles entrent avec l’adaptation du lieu, aucune règle à implémenter"
+  },
+  {
+    "id": "5e/elfes-noirs#evenements-a-bord-1d100",
+    "type": "raw.manifest",
+    "label": "Événements à bord (1d100)",
+    "bloque": "contenu de scénario (table d’événements de l’arche, TOS 10 l.103-124) : elle entre avec l’adaptation du lieu, aucune règle à implémenter"
+  },
+  {
+    "id": "5e/elfes-noirs#chars-des-elfes-noirs",
+    "type": "raw.manifest",
+    "label": "Chars des Elfes noirs",
+    "ticket": "#7491",
+    "bloque": "TOS 24 l.27-30 : ni le char Fouetteur ni le char à sang-froid au catalogue"
+  },
+  {
+    "id": "5e/elfes-noirs#navires-tires-par-une-bete",
+    "type": "raw.manifest",
+    "label": "Navires tirés par une bête",
+    "ticket": "#7491",
+    "bloque": "TOS 24 l.11, l.43-47 : ni le Trait Bête captive ni les trois navires au catalogue"
+  },
+  {
+    "id": "5e/elfes-noirs#epine-de-verre-agents-et-espions",
+    "type": "raw.manifest",
+    "label": "Épine de Verre : agents et espions",
+    "bloque": "contenu de scénario (PNJ nommés et homme de main, TOS 33 l.104-248) : ils entrent avec l’adaptation du lieu, aucune règle à implémenter"
+  },
+  {
+    "id": "4e/aeronefs#s-ecraser",
+    "type": "raw.manifest",
+    "label": "S'écraser",
+    "ticket": "#7421"
+  },
+  {
+    "id": "4e/aeronefs#vent-tres-fort-de-cote-ou-de-face",
+    "type": "raw.manifest",
+    "label": "Vent très fort de côté ou de face",
+    "ticket": "#7421",
+    "bloque": "Non joué : le Coup Critique à une Localisation du dirigeable après un Test raté (EER 014 l.29)."
+  },
+  {
+    "id": "4e/aeronefs#localisations-d-un-dirigeable",
+    "type": "raw.manifest",
+    "label": "Localisations d'un dirigeable",
+    "ticket": "#7421",
+    "bloque": "Non joué : la Localisation touchée selon le côté de l'attaque (EER 014 l.49-58), qui attend la visée d'une partie de véhicule (#7491)."
+  },
+  {
+    "id": "4e/aeronefs#critiques-d-un-dirigeable",
+    "type": "raw.manifest",
+    "label": "Critiques d'un dirigeable",
+    "ticket": "#7421",
+    "bloque": "Non joués : les Coups Critiques de la Coque, du Pont, du Moteur et du Ballon (EER 014 l.62-66, l.83-93, l.99, l.103)."
+  },
+  {
+    "id": "4e/aeronefs#incendie-a-bord-d-un-dirigeable",
+    "type": "raw.manifest",
+    "label": "Incendie à bord d'un dirigeable",
+    "ticket": "#7421",
+    "bloque": "Non joués : le feu, son évolution et son extinction (EER 014 l.68-79, l.95, l.99, l.105)."
+  },
+  {
+    "id": "4e/aeronefs#reparer-un-aeronef",
+    "type": "raw.manifest",
+    "label": "Réparer un aéronef",
+    "ticket": "#7421",
+    "bloque": "Non jouées : la réparation d'un Coup Critique (EER 014 l.115) et la réparation de fortune (DPG 28 l.25)."
+  },
+  {
+    "id": "4e/aeronefs#gyrocopteres-pointe-de-vitesse-et-variantes",
+    "type": "raw.manifest",
+    "label": "Gyrocoptères : pointe de vitesse et variantes",
+    "ticket": "#7421",
+    "bloque": "Non jouées : la pointe de vitesse au combat et les variantes « rapide » et « Pack Mule » (DPG 29 l.54-60)."
+  },
+  {
+    "id": "4e/aeronefs#bombes-aeriennes",
+    "type": "raw.manifest",
+    "label": "Bombes aériennes",
+    "ticket": "#7421",
+    "bloque": "Non joué : le largage de bombes depuis un appareil en vol (DPG 29 l.68-70)."
   },
   {
     "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",

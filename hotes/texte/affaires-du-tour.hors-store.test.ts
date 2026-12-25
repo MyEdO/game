@@ -7,7 +7,7 @@
  * Lustria 84 l.9-51 ; Lustria 85 l.27.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { fermerLaTable, table, verbe } from './hote.testkit';
+import { fermerLaTable, fermerLesFenetres, table, verbe } from './hote.testkit';
 import {
   fermerLaPartie,
   jouerUnGeste,
@@ -20,23 +20,22 @@ import {
 } from './partieTexte';
 import { RENDRE_LA_VISITE } from './outils';
 import { catalogueDeLaPartie, type ContenuDUnJeu } from '../../src/hote/contenu';
-import { choisirSansJoueur } from '../../src/hote/rencontre';
-import { fenetreADessiner } from '../../src/hote/gestes';
-import { appelDuGeste } from '../../src/hote/elements';
 import type { Geste } from '../../src/hote/geste';
 import type { JeuOuvert } from '../../src/hote/partie';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import paquetDeTest from '../../src/scenes/fixtures/paquet-de-test.json';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
-import { jeuAccompagne, poserLeBancDeLExpedition } from '../../src/bancDeLExpedition.testkit';
+import { enManque, jeuAccompagne, poserLeBancDeLExpedition } from '../../src/bancDeLExpedition.testkit';
 import { CONQUERANTS, sceneDu } from '../../src/noyau/tourDeCampagne.testkit';
 import { COMPTOIR, FOUILLES, RANGEES, RUINES, carteAuSite } from '../../src/noyau/sites.testkit';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../../src/engine/factionsDeTest.testkit';
-import { campagneDuPaquet, fenetreDuJeu } from '../../src/noyau';
+import { campagneDuPaquet } from '../../src/noyau';
 import { activeCombatant } from '../../src/noyau/combatFlow';
 import { heros } from '../../src/noyau/herosDeRencontre.testkit';
 import { placesOffertes } from '../../src/noyau/creation/engagement';
+import { metierDeLEngage } from '../../src/noyau/creation/engagement.testkit';
+import { garnison } from '../../src/bancDeLaGarde.testkit';
 import { t } from '../../src/i18n';
 import type { WorldMap } from '../../src/noyau/worldMap';
 
@@ -47,16 +46,16 @@ afterEach(fermerLaTable);
 /** Les teneurs : sans ordres, la compagnie de l'IA tient son lieu. */
 const { ordres: _ordres, ...TENEURS } = CONQUERANTS;
 const ACCOMPAGNE = jeuAccompagne();
-const JEU = { ...ACCOMPAGNE, profilsDeCompagnie: { ...ACCOMPAGNE.profilsDeCompagnie, conquerants: CONQUERANTS, teneurs: TENEURS } } satisfies Partial<JeuOuvert>;
+const JEU = { ...ACCOMPAGNE, profilsDeCompagnie: { ...ACCOMPAGNE.profilsDeCompagnie, conquerants: enManque(CONQUERANTS), teneurs: TENEURS } } satisfies Partial<JeuOuvert>;
 
 /** La carte du comptoir, d'où part la compagnie de la guilde sous le profil `profil`, et des ruines à la rangée profanée,
- *  tenues par les Gardes de la ligue si `gardees`. */
+ *  tenues par les Gardes de la ligue si `gardees`. Le comptoir n'a qu'un homme à donner : il en manque un à la compagnie. */
 function carteDe(profil: string, gardees: boolean): WorldMap {
   const { places: [comptoir, ruines], ...carte } = carteAuSite({ rangee: RANGEES.profanee });
   return {
     ...carte,
     places: [
-      { ...comptoir, compagnies: [{ label: 'Employeurs', profil, faction: { id: GUILDE } }] },
+      { ...comptoir, effectif: garnison(1), compagnies: [{ label: 'Employeurs', profil, faction: { id: GUILDE } }] },
       gardees ? { ...ruines, tenant: { faction: { id: LIGUE } }, compagnies: [{ label: 'Gardes', profil: 'teneurs', faction: { id: LIGUE } }] } : ruines,
     ],
   };
@@ -65,7 +64,7 @@ function carteDe(profil: string, gardees: boolean): WorldMap {
 /** Le scénario `id` sur la carte `worldMap` : `r1` seul au groupe, chaque lieu et la route à leur scène. */
 const scenarioSur = (id: string, worldMap: WorldMap): TestScenario => ({
   id, order: 0, category: 'scenarios', icon: 'scenario/voyage', title: id, tests: 'les affaires du tour à l’hôte texte', partyNote: 'Un héros',
-  construire: () => ({ party: [heros('r1', 60, [])], scene: sceneDu(COMPTOIR), extraScenes: [sceneDu(RUINES), sceneDu('route')], worldMap }),
+  construire: () => ({ party: [heros('r1', 60, [], { career: metierDeLEngage() })], scene: sceneDu(COMPTOIR), extraScenes: [sceneDu(RUINES), sceneDu('route')], worldMap }),
 });
 const VISITE = scenarioSur('visite-du-tour', carteDe('explorateurs', false));
 const RENCONTRE = scenarioSur('rencontre-du-tour', carteDe('conquerants', true));
@@ -78,20 +77,6 @@ const CONTENU = { ...contenuDuCommun, scenarios: SCENARIOS, campagnes: [CAMPAGNE
 const CATALOGUE = catalogueDeLaPartie(CONTENU.scenarios);
 
 const geste = (type: string, ...args: unknown[]): Geste => ({ type, args });
-
-/** Joue sur `r` le geste attendu de chaque fenêtre, ou son choix sans joueur, ou son premier geste ouvert, jusqu'au repos. */
-function fermerLesFenetres(r: PartieRejouee): void {
-  for (;;) {
-    const e = r.partie.etat();
-    const tenue = fenetreDuJeu(e);
-    if (!tenue) return;
-    const gestes = fenetreADessiner(e)?.gestes ?? [];
-    const attendu = gestes.find((g) => g.attendu);
-    const suite = attendu ? appelDuGeste(attendu) : choisirSansJoueur(tenue, e) ?? gestes.filter((g) => g.ouvert && !g.reglage && !g.aChoisir).map(appelDuGeste)[0];
-    if (!suite) throw new Error(`la fenêtre ${tenue.cle} n’offre aucun geste`);
-    jouerUnGeste(r, suite as Geste);
-  }
-}
 
 /** La partie neuve du scénario `sc`, à la cadence `cadence` : `r1` mis en réserve, détaché auprès des Employeurs s'il
  *  `accompagne`, renvoyé sinon. */
@@ -137,6 +122,10 @@ describe('les affaires du tour à l’hôte texte (MyEdO/game#7230)', () => {
       jouerUnGeste(r, geste('entrerAuSite'));
       fermerLesFenetres(r);
       expect(() => jouerUnGeste(r, geste(RENDRE_LA_VISITE)), 'le site ouvert').toThrow(t('hote.refus.visiteEnCours'));
+      const compagnon = r.partie.etat().party.find((h) => h.id !== 'r1')!;
+      const avant = [r.gestes.length, r.journal.length, r.reprises.length];
+      expect(() => jouerUnGeste(r, geste('fouillerLeSite', compagnon.id, FOUILLES.sansTest)), 'un membre de l’IA, en cadence auto').toThrow(t('refus.tenueParLIA', { compagnie: 'Employeurs' }));
+      expect([r.gestes.length, r.journal.length, r.reprises.length], 'le geste refusé ne s’écrit pas').toEqual(avant);
       seRejoue(r);
       jouerUnGeste(r, geste('fouillerLeSite', 'r1', FOUILLES.sansTest));
       fermerLesFenetres(r);

@@ -14,7 +14,20 @@
       "arcaneMark": "vdm-marques-arcaniques-feu"
     },
     "wind": "Aqshy",
-    "desc": "Domaine du Feu (Aqshy). Vous pouvez infliger +1 État Enflammé à quiconque ciblé par des Sorts du Domaine du Feu, à moins qu'il ne possède également le Talent Magie des Arcanes (Feu). Chaque État Enflammé situé à une distance en mètres égale à votre Bonus de Force Mentale ajoute +10 aux tentatives de Focalisation ou d'Incantation avec Aqshy.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-du-feu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "75ddcbe36f8ac03a"
+        }
+      ]
+    },
     "familiers": [
       "familier-de-combat",
       "familier-de-pouvoir",
@@ -25,7 +38,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 48
+      "page": 247
     },
     "alsoIn": [
       {
@@ -183,7 +196,20 @@
       "arcaneMark": "vdm-marques-arcaniques-lumiere"
     },
     "wind": "Hysh",
-    "desc": "Domaine de la Lumière (Hysh). Vous pouvez infliger un État Aveuglé aux cibles des Sorts du Domaine de la Lumière, à moins qu'ils ne possèdent le Talent Magie des Arcanes (Lumière). Si une cible possède les Traits Démoniaque ou Mort-vivant, les Sorts infligent une frappe supplémentaire avec un nombre de Dégâts égal à votre Bonus d'Intelligence qui ignore le Bonus d'Endurance et les PA.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-lumiere",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f3a81b841bdbd4c9"
+        }
+      ]
+    },
     "familiers": [
       "familier-de-combat",
       "familier-de-pouvoir",
@@ -194,7 +220,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 48
+      "page": 248
     },
     "alsoIn": [
       {
@@ -432,7 +458,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.300) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.302) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine.",
     "variants": [
       {
         "when": {
@@ -464,7 +490,20 @@
       "arcaneMark": "vdm-marques-arcaniques-mort"
     },
     "wind": "Shyish",
-    "desc": "Domaine de la Mort (Shyish). Vous pouvez assigner +1 État Exténué à chaque cible vivante affectée par un Sort de ce Domaine. Une cible peut n'avoir qu'un seul État Exténué gagné de cette façon à la fois.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-mort",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "43b44d46b6332ef9"
+        }
+      ]
+    },
     "familiers": [
       "familier-de-combat",
       "familier-de-pouvoir",
@@ -475,7 +514,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 48
+      "page": 250
     },
     "effects": [
       {
@@ -755,7 +794,20 @@
       "arcaneMark": "vdm-marques-arcaniques-vie"
     },
     "wind": "Ghyran",
-    "desc": "Domaine de la Vie (Ghyran). Bonus de +10 pour Incanter ou Focaliser dans un environnement rural ou sauvage. Les créatures vivantes (sans les Traits Démoniaque ou Mort-vivant) ciblées se voient retirer tous les États Exténué et Hémorragique, après que tous les autres effets ont été appliqués. Les créatures avec le Trait Mort-vivant subissent à l'inverse un nombre de Dégâts égal à votre Bonus de Force Mentale, ignorant le Bonus d'Endurance et les PA.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-vie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f72ebcaf6071fc36"
+        }
+      ]
+    },
     "familiers": [
       "familier-de-combat",
       "familier-de-pouvoir",
@@ -766,7 +818,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 48
+      "page": 253
     },
     "alsoIn": [
       {
@@ -1185,7 +1237,20 @@
       "arcaneMark": "vdm-marques-arcaniques-cieux"
     },
     "wind": "Azyr",
-    "desc": "Domaine des Cieux (Azyr). Les Sorts infligeant des Dégâts ignorent les PA des armures en métal, et se dirigent vers toutes les autres cibles dans les 2 mètres, à l'exception de ceux possédant le Talent Magie des Arcanes (Cieux), infligeant un nombre de Dégâts égal à votre Bonus de Force Mentale, traités comme un Projectile magique.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-des-cieux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c2c8d8a6fe54d073"
+        }
+      ]
+    },
     "effects": [
       {
         "trigger": "onHit",
@@ -1208,21 +1273,68 @@
             }
           },
           "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": {
-                    "bonusOf": "force-mentale"
-                  },
-                  "ignoreTB": false,
-                  "ignoreAP": false,
-                  "bypassArmour": "metal"
-                }
-              ]
+            "kind": "si",
+            "condition": {
+              "kind": "regle",
+              "regle": {
+                "id": "magie-vdm-incantation"
+              },
+              "valeur": true
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "sum": [
+                        {
+                          "bonusOf": "force-mentale"
+                        },
+                        {
+                          "bonusOf": "force-mentale"
+                        }
+                      ]
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "bypassArmour": "metal"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "sum": [
+                        {
+                          "bonusOf": "force-mentale"
+                        },
+                        {
+                          "bonusOf": "force-mentale"
+                        }
+                      ]
+                    },
+                    "perSL": {
+                      "every": 1,
+                      "amount": 1,
+                      "de": "incantation"
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "bypassArmour": "metal"
+                  }
+                ]
+              }
             }
           }
         }
@@ -1238,7 +1350,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 48
+      "page": 246
     },
     "alsoIn": [
       {
@@ -1317,7 +1429,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.104).",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.106).",
     "variants": [
       {
         "when": {
@@ -1358,7 +1470,20 @@
       "arcaneMark": "vdm-marques-arcaniques-metal"
     },
     "wind": "Chamon",
-    "desc": "Domaine du Métal (Chamon). Les Sorts infligeant des Dégâts ignorent les PA des armures métalliques, et infligent un bonus de Dégâts égal au nombre de PA de l'armure métallique portée à n'importe quelle Localisation frappée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-du-metal",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d7ff7a5278f76b2f"
+        }
+      ]
+    },
     "familiers": [
       "familier-de-combat",
       "familier-de-pouvoir",
@@ -1369,7 +1494,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 48
+      "page": 249
     },
     "alsoIn": [
       {
@@ -1444,6 +1569,9 @@
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Chamon s’attache aux substances métalliques et frappe ceux qui s’enveloppent de métal (LDB 48 l.397-399) ; le Corrosif endommage l’équipement porté.",
+    "armureIgnoree": [
+      "metal"
+    ],
     "variants": [
       {
         "when": {
@@ -1475,7 +1603,20 @@
       "arcaneMark": "vdm-marques-arcaniques-ombres"
     },
     "wind": "Ulgu",
-    "desc": "Domaine des Ombres (Ulgu). Les Sorts lancés depuis le Domaine des Ombres ignorent tous les PA non magiques.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-des-ombres",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "0943a85480dafaa5"
+        }
+      ]
+    },
     "familiers": [
       "familier-de-combat",
       "familier-de-pouvoir",
@@ -1486,7 +1627,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 48
+      "page": 251
     },
     "alsoIn": [
       {
@@ -1684,7 +1825,20 @@
       "arcaneMark": "vdm-marques-arcaniques-bete"
     },
     "wind": "Ghur",
-    "desc": "Domaine de la Bête (Ghur). Chaque fois que vous lancez avec succès un Sort du Domaine de la Bête, vous pouvez aussi gagner le Trait de créature Peur 1 pour les 1d10 prochains Rounds.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-bete",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a32570fce5dfa247"
+        }
+      ]
+    },
     "familiers": [
       "familier-de-combat",
       "familier-de-pouvoir",
@@ -1695,7 +1849,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 48
+      "page": 245
     },
     "casterOps": [
       {
@@ -1868,6 +2022,9 @@
     "extraSpells": [
       "peau-d-ecorce-et-d-os"
     ],
+    "armureIgnoree": [
+      "leather"
+    ],
     "variants": [
       {
         "when": {
@@ -1912,12 +2069,30 @@
     "onlyGroups": [
       "ogre"
     ],
-    "desc": "Parfois appelé Gastromancie ou simplement Magie des Entrailles, le Domaine de la Gueule n’est disponible que pour les ogres (voir la Carrière Boucher Ogre). Cette magie met en avant une faim intense, des festins sanglants et une énergie effrénée. Chaque fois qu’un boucher ogre réussit à lancer un sort du Domaine de la Gueule, l’offrande qu’il consomme peut lui permettre de restaurer sa propre santé. Lancez 1d10. Si le résultat est un 10, ou s’il est égal ou supérieur au NI du sort lancé, sans modification de Focalisation et sans utiliser un Grimoire, le Boucher récupère un nombre de Blessures égal au NI non modifié du sort.\n\n**Composants :** les ogres se servent de restes ensanglantés pour alimenter leur magie. Elles sont généralement issues d’animaux et plus elles sont fraîches, mieux la magie opère. Il peut s’agir de morceaux de viande saignants, de bile provenant de l’estomac de créatures étranges, de la moelle de bêtes imposantes ou de la graisse séchée d’animaux domestiques, comme des cochons ou des vaches.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-gueule",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "53c2ee1c6647d6cd"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 32
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Magie des Entrailles met en avant une faim intense (ADE II 02 l.776) ; le Corrosif est celui des sucs."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Magie des Entrailles met en avant une faim intense (ADE II 02 l.776) ; le Corrosif est celui des sucs.",
+    "focalisation": [
+      "cieux",
+      "bete",
+      "mort"
+    ]
   },
   {
     "id": "sorcellerie",
@@ -1953,7 +2128,7 @@
     },
     "sorcery": true,
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
-    "focalisePar": [
+    "focalisation": [
       "dhar"
     ],
     "variants": [
@@ -2049,7 +2224,7 @@
       "page": 256
     },
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Nécromancie use de corps en décomposition, la plus infecte des Magies (LDB 50 l.61). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
-    "focalisePar": [
+    "focalisation": [
       "dhar"
     ],
     "variants": [
@@ -2106,7 +2281,7 @@
       "page": 256
     },
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la description de la Démonologie (LDB 50 l.9) n’appuie aucun Type ; le Froid, premier Type de la liste (LDB 85 l.324). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
-    "focalisePar": [
+    "focalisation": [
       "dhar"
     ],
     "variants": [
@@ -2255,6 +2430,9 @@
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181).",
+    "focalisation": [
+      "dhar"
+    ],
     "variants": [
       {
         "when": {
@@ -2323,6 +2501,9 @@
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283).",
+    "focalisation": [
+      "dhar"
+    ],
     "variants": [
       {
         "when": {
@@ -2391,6 +2572,9 @@
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11).",
+    "focalisation": [
+      "dhar"
+    ],
     "variants": [
       {
         "when": {
@@ -2524,6 +2708,182 @@
           ]
         }
       }
-    ]
+    ],
+    "wind": "Qhaysh",
+    "plafondDeFocalisation": [
+      "feu",
+      "cieux",
+      "metal",
+      "bete",
+      "vie",
+      "lumiere",
+      "mort",
+      "ombres"
+    ],
+    "ventsAffaiblis": [
+      {
+        "des": 2,
+        "dr": 1
+      },
+      {
+        "des": 5,
+        "dr": 2
+      }
+    ],
+    "sansComposant": true,
+    "surmenage": {
+      "onlyGroups": [
+        "elfe"
+      ],
+      "franchise": {
+        "bonusOf": "force-mentale"
+      },
+      "temporaire": {
+        "kind": "choix",
+        "invite": "Un point de Chance écarte le surmenage",
+        "options": [
+          {
+            "id": "oui",
+            "label": "Oui",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "gainResource",
+                    "resource": "fortune",
+                    "amount": -1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "non",
+            "label": "Non",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "blocked": true,
+                    "days": {
+                      "tire": "jours",
+                      "de": {
+                        "rolled": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "definitif": {
+        "kind": "choix",
+        "invite": "Un point de Destin écarte le surmenage définitif",
+        "options": [
+          {
+            "id": "oui",
+            "label": "Oui",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "gainResource",
+                    "resource": "fate",
+                    "amount": -1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "non",
+            "label": "Non",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "blocked": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "marque": {
+        "kind": "choix",
+        "invite": "Un point de Chance écarte le surmenage",
+        "options": [
+          {
+            "id": "oui",
+            "label": "Oui",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "gainResource",
+                    "resource": "fortune",
+                    "amount": -1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "non",
+            "label": "Non",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "blocked": true,
+                    "days": {
+                      "tire": "jours",
+                      "de": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 84,
+        "quote": "You cast High Magic spells with the usual verbal requirement, however, material ingredients provide no safety benefits for High Magic spells."
+      }
+    ],
+    "maison": "Vents affaiblis : −1 DR dès 2 des 8 Vents en malus, −2 DR dès 5, bonus en miroir, là où HEPG 38 l.7 laisse la valeur au MJ. Le dé de surmenage se jette après la résolution du Sort (HEPG 39 l.15), réactions comprises. Le lanceur choisit de le racheter au moment où il tombe."
   }
 ]

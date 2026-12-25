@@ -6,6 +6,7 @@
 import type { Combatant } from '../../engine/types';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { FicheDeHeros } from '../../engine/heroDeFiche';
+import { ecrireLesGrimoires } from '../../engine/grimoire';
 import { heroDeFiche } from '../../engine/heroDeFiche';
 
 export const HEROS_DE_SCENARIO = {
@@ -22,7 +23,6 @@ export const HEROS_DE_SCENARIO = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: "proteger-les-faibles",
     apparence: { sex: "M" },
   },
@@ -39,7 +39,6 @@ export const HEROS_DE_SCENARIO = {
     spells: [],
     fate: 1,
     resilience: 3,
-    xp: 0,
     motivation: "un-bon-combat",
     apparence: { sex: "M" },
   },
@@ -56,7 +55,6 @@ export const HEROS_DE_SCENARIO = {
     spells: ["flechette", "choc", "alerte"],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: "connaissance",
     apparence: { sex: "F" },
   },
@@ -73,7 +71,6 @@ export const HEROS_DE_SCENARIO = {
     spells: ["benediction-de-bataille", "benediction-de-courage", "benediction-de-droiture", "benediction-de-puissance", "benediction-de-protection", "benediction-de-vigueur"],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: "sigmar",
     apparence: { sex: "M" },
   },
@@ -90,7 +87,6 @@ export const HEROS_DE_SCENARIO = {
     spells: [],
     fate: 1,
     resilience: 1,
-    xp: 0,
     motivation: "explorer",
     apparence: { sex: "M" },
   },
@@ -107,7 +103,6 @@ export const HEROS_DE_SCENARIO = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: "connaissance",
     apparence: { sex: "F" },
   },
@@ -124,7 +119,6 @@ export const HEROS_DE_SCENARIO = {
     spells: [],
     fate: 2,
     resilience: 3,
-    xp: 0,
     motivation: "curieux",
     apparence: { sex: "M" },
   },
@@ -141,7 +135,6 @@ export const HEROS_DE_SCENARIO = {
     spells: [],
     fate: 4,
     resilience: 2,
-    xp: 0,
     motivation: "sigmar",
     apparence: { sex: "M" },
   },
@@ -155,7 +148,11 @@ const ORDRE = ['soldat', 'tueur', 'sorcier', 'pretre', 'chasseur', 'apothicaire'
 export const idDuHerosDeScenario = (role: RoleDeScenario): string => HEROS_DE_SCENARIO[role].id;
 
 /** Le héros de scénario `role`, copie fraîche. */
-export const herosDeScenario = (idNeuf: FabriqueDId, role: RoleDeScenario): Combatant => heroDeFiche(HEROS_DE_SCENARIO[role], idNeuf);
+export function herosDeScenario(idNeuf: FabriqueDId, role: RoleDeScenario): Combatant {
+  const heros = heroDeFiche(HEROS_DE_SCENARIO[role], idNeuf);
+  ecrireLesGrimoires(heros);
+  return heros;
+}
 
 /** Les héros de scénario `roles`, dans l'ordre des arguments. */
 export const groupeDeScenario = (idNeuf: FabriqueDId, ...roles: RoleDeScenario[]): Combatant[] => roles.map((r) => herosDeScenario(idNeuf, r));

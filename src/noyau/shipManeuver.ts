@@ -8,29 +8,26 @@
  *
  * M et Man du navire se lisent sur sa fiche de véhicule (`shipManeuverParams`), pas sur le Combattant-coque.
  */
-import { entreeDeRefus, type RefusNonTentable } from '../engine/journal';
+import { entreeDeRefus } from '../engine/journal';
 import {
-  rollTest,
   forcedTR,
-  easeDifficulty,
   bestForcedRoll,
   ECHEC_SANS_JET,
-  ligneSansJet,
   type EchecSansJet,
+  type JetTente,
   cibleDe,
   cibleMesuree,
   bumpSL,
-  drCompte,
 } from '../engine/tests';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { controlsCombatant } from './netOwnership';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
-import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
+import { contenanceDuNavire, navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, occupantsExposes, propulsionAvarieeDuNavire, tireLaCoque } from '../engine/shipCritical';
-import { crewRoleValue, crewRoleTestMods, jetDuRole, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
+import { crewRoleValue, crewRoleTestMods, capToSuccesMinime, crewTestSuccess, difficulteDuRole, jetDuRole } from '../engine/crewMorale';
 import { autoFormCrews, emettreLaFormation, placementPenalty, translaterFormation, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -48,19 +45,18 @@ import type { CrewRoleData } from '../data';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { profilNavalDe, estNavire, procedureDeLaVoie, voieEnVigueur } from '../engine/coque';
+import { estNavire, procedureDeLaVoie, voieEnVigueur } from '../engine/coque';
 import { riverDriftKm } from '../engine/riverNavigation';
 import { navigationDuNavire, propulsionEnJeu } from './shipCrew';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { RNG } from '../engine/dice';
-import type { Combatant, Difficulty } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';
 import type { PairedSense } from '../engine/ops';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
+import type { ShipManeuverParticipant } from './pendings';
 
-import type { CrewRoleRoll, ShipManeuverParticipant } from './pendings';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';
 import { evDuGeste, journaliser } from './combatLog';
@@ -89,30 +85,6 @@ import { openRoll, testeurDOffice } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 
-/** Jet d'UN contributeur à son rôle : Test de la compétence du rôle (MDG 14). PUR (RNG injecté). Rend la LIGNE
- *  de la rangée — le jet, ou `ligneSansJet` avec le refus nommé (LDB 09 l.30 ; #2588 Q1). `null` si le
- *  rôle est inconnu. La valeur suit `crewRoleValue` (meilleure compétence du rôle pour ce marin) ;
- *  la porte lit les DR du marin au contexte du Test d'équipage (`jetDuRole`). MDG 09 l.54
- *  `sense` (optionnel) : sens narratif du Test précis (Vigie du phare, MDG 13 l.337) — transmis à `crewRoleValue`. */
-export function rollCrewRole(
-  crew: Combatant, roleId: string, navigation: RefDesignee, rng: RNG, cumul = false, sense: PairedSense | undefined = undefined,
-  navire: Pick<Combatant, 'critEntriesSuffered' | 'conditions'> | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): { result: CrewRoleRoll; refus?: RefusNonTentable } | null {
-  const role = entreeDe('crewRoles', roleId, cat);
-  if (!role) return null;
-  const rv = crewRoleValue(crew, role, navigation, sense, cat);
-  if (rv.refus != null) return ligneSansJet(rv.refus);
-  const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
-  const t = rollTest(jetDuRole(crew, rv.used), rv.value, difficulteDuRole(cumul), rng, surCible);
-  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(navire, rv.used, cat)));
-  return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
-}
-
-/** Difficulté du Test d'un rôle ; `cumul` : marin engagé dans un autre Test d'équipage ce Round — MDG 14 l.53. */
-function difficulteDuRole(cumul: boolean): Difficulty {
-  return cumul ? easeDifficulty('intermediaire', -2) : 'intermediaire';
-}
-
 function ligneDuRoleTentable(crew: Combatant, role: CrewRoleData, valeur: number, navigation: RefDesignee, cumul: boolean, sense: PairedSense | undefined, cat: Catalogue): RollLineParts {
   return rollLine({ actor: crew, difficulty: difficulteDuRole(cumul), valeur, surLaCible: crewRoleTestMods(crew, role, navigation, sense, cat) }, cat);
 }
@@ -129,7 +101,7 @@ export function ligneDuRole(crew: Combatant, p: Pick<ShipManeuverParticipant, 'r
 export function forceCrewRole(
   crew: Combatant, roleId: string, navigation: RefDesignee, cumul = false, sense: PairedSense | undefined = undefined,
   navire: Pick<Combatant, 'critEntriesSuffered' | 'conditions'> | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): Exclude<CrewRoleRoll, EchecSansJet> | null {
+): Exclude<JetTente, EchecSansJet> | null {
   const role = entreeDe('crewRoles', roleId, cat);
   if (!role) return null;
   const rv = crewRoleValue(crew, role, navigation, sense, cat);
@@ -138,7 +110,7 @@ export function forceCrewRole(
   // POLICY-AWARE (`bestForcedRoll` : standard → 01 = DR max ; Fast DR → dé le plus haut, LDB 12 l.102) —
   // un 01 en dur DONNERAIT DR 0 en Fast DR (dizaines du jet).
   // La cible passe par le MONTEUR, donc par `clampTarget` — le MÊME écrêtage que `rollTest` applique
-  // au jumeau qui roule (`rollCrewRole`, ci-dessus). Effet MESURÉ aux bornes seulement : une valeur
+  // au jumeau qui roule (`rollCrewRole`). Effet MESURÉ aux bornes seulement : une valeur
   // de rôle à 110 rend DR 9 (cible 99), pas DR 11. Alignement VOULU : les deux
   // voies d'un même Test — roulé et forcé par Résilience — ne peuvent pas jetter sur deux cibles.
   const ligne = ligneDuRoleTentable(crew, role, rv.value, navigation, cumul, sense, cat);
@@ -159,7 +131,7 @@ export function forceCrewRole(
  *  + flag `essential` — Cascade `CascadeStep.participants`) : NON convergentes VOLONTAIREMENT, deux pendings
  *  de forme différente (#351). */
 export function maneuverCrewTotal(
-  participants: { roleId: string; result: CrewRoleRoll | null }[],
+  participants: { roleId: string; result: JetTente | null }[],
   essentialRoleId: string | undefined,
   undercrew: { dr: number; capSuccesMinime: boolean } | undefined = undefined,
   extraDR = 0,
@@ -209,19 +181,19 @@ export interface ManeuverParams {
   competence: RefDesignee;
 }
 export function shipManeuverParams(ship: Combatant, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string): ManeuverParams {
-  const vd = profilNavalDe(ship, cat);
+  const contenance = contenanceDuNavire(ship.creatureId, ship.upgrades, cat);
   const { m: baseM, competence, avarie } = garanti(
     propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voie, ship, retenue, cat),
     ship.creatureId, 'propulsion du navire',
   );
   // Répartition des pièces (MDG 12 l.432-433) : un bord surchargé pénalise −1/−2 M, Man ET DR de Navigation
   // (trois colonnes RAW DISTINCTES → cumulées). Sans Contenance connue → aucune pénalité.
-  const place = vd?.capacity
-    ? placementPenalty((ship.postes ?? []).flatMap((p) => (p.side ? [{ side: p.side, weight: p.item.enc }] : [])), vd.capacity)
+  const place = contenance
+    ? placementPenalty((ship.postes ?? []).flatMap((p) => (p.side ? [{ side: p.side, weight: p.item.enc }] : [])), contenance)
     : { m: 0, man: 0, navDR: 0 };
   // SURCHARGE de la cale (MDG 12 l.70-75, DISTINCT du déséquilibre de bord) : −1/−2/−3 M ET DR Manœuvre par
   // palier d'Encombrement supplémentaire (`ship.cargoEnc` recopié de `CampaignVessel.cargo`). Cumulée aux autres.
-  const overload = vd?.capacity ? cargoOverload(ship.cargoEnc ?? 0, vd.capacity, cat) : null;
+  const overload = contenance ? cargoOverload(ship.cargoEnc ?? 0, contenance, procedureDeLaVoie(voie, cat), cat) : null;
   // « Lissage » → op `moveMod` (M +1, l.293) ; « Peu maniable » → op `skillDRBonus` (Voile/Ramer, −1/niveau,
   // l.173, DISTINCT du Man) — lus en GameOp (`naval-traits.json`, langue unique) sur Traits+Améliorations.
   // #221 : op `skillDRBonus` ciblée par `testType` (ex. « manoeuvre ») — agnostique de skillId, cumulée.
@@ -426,7 +398,7 @@ export function porterLaCoque(get: Get, set: Set, id: string, vers: PoseDemandee
   const arrivee: Scene = { ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, pos: { x: vers.pos.x, y: vers.pos.y }, facing: vers.facing } : e)) };
   set({ scene: arrivee });
   placeCombatant(hull, arrivee, hull.pos!, cat);
-  if (traverse && !isOutOfAction(traverse, cat)) degagerDeDessous(get, hull, traverse);
+  if (traverse && !isOutOfAction(traverse, cat)) degagerDeDessous(get, set, hull, traverse);
   for (const c of [hull, ...gens]) for (const f of adversairesEngages({ active: c, battle }, cat)) {
     if (!gens.includes(f) && !auContact(arrivee, hull, f, cat)) desengagerLeCouple(battle, c, f);
   }

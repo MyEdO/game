@@ -5,10 +5,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { applyOps, charDRBonusOf } from '../engine/ops';
-import { testStatePenalty, poserLEtat } from '../engine/conditions';
-import { crewRoleValue, crewTestModOf } from '../engine/crewMorale';
+import { drDesEffets, testStatePenalty, poserLEtat } from '../engine/conditions';
+import { testValue, testValueParts } from '../engine/skills';
+import { contexteDeBord } from './monde/shipPostes';
+import { crewRoleValue, crewTestModOf, rollCrewRole } from '../engine/crewMorale';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { rollCrewRole } from './shipManeuver';
 import { endShanty, applyShantyToCrew, quartIndex, QUART_MINUTES } from './shipCrew';
 import { makeRNG } from '../engine/dice';
 import { deFixe } from '../engine/dice.testkit';
@@ -184,6 +185,7 @@ describe('« Suivez le capitaine » : captainOps sur le SEUL titulaire du rôle 
     });
     applyShantyToCrew(banc.getState, hull, capitaine, 'suivez-le-capitaine', 2);
     expect((capitaine.activeEffects ?? []).some((e) => e.testMod === 20 && e.testModChar === 'sociabilite')).toBe(true);
+    expect((capitaine.activeEffects ?? []).map((e) => e.testModContexte)).toEqual(['equipage']);
     expect((mousse.activeEffects ?? []).length).toBe(0);
     expect(entreeDe('seaShanties', 'suivez-le-capitaine', catalogue())!.captainOps).toBeTruthy();
   });
@@ -201,6 +203,35 @@ describe('« Suivez le capitaine » : captainOps sur le SEUL titulaire du rôle 
     expect(lignes.filter((e) => e.sorte === 'sansObjet')).toEqual([
       { sorte: 'sansObjet', nom: entreeDe('seaShanties', 'suivez-le-capitaine', catalogue())!.label, raison: { motif: 'roleSansTitulaire', role: 'capitaine' } },
     ]);
+  });
+});
+
+describe('un bonus de chanson ne joue que dans sa circonstance (MDG 09 l.240-252)', () => {
+  const COMMANDEMENT = { skill: { id: 'commandement' } } as const;
+  const chanter = (c: Combatant, ops: object[]): Combatant => { applyOps(c, ops as never, { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', defaultUntilTime: 100 }); return c; };
+  const officier = () => mk('cap', { skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 20 } as SkillInstance] });
+
+  it('+20 de Sociabilité envers l’équipage, apaisement compris ; rien envers un autre', () => {
+    const c = chanter(officier(), [{ op: 'testMod', amount: 20, characteristic: 'sociabilite', contexte: 'equipage' }]);
+    const valeur = (contexte?: 'equipage' | 'apaiserLEquipage') => testValue(c, { ...COMMANDEMENT, contexte }, undefined, catalogue());
+    expect([valeur(), valeur('equipage'), valeur('apaiserLEquipage')]).toEqual([50, 70, 70]);
+    for (const contexte of [undefined, 'equipage'] as const) {
+      const parts = testValueParts(c, { ...COMMANDEMENT, contexte }, undefined, catalogue()).reduce((n, l) => n + l.value, 0);
+      expect(50 + parts).toBe(valeur(contexte));
+    }
+    expect(crewRoleValue(c, entreeDe('crewRoles', 'capitaine', catalogue())!, navigation(), undefined, catalogue()).value).toBe(70);
+  });
+
+  it('+1 DR à l’apaisement seul, +20 contre l’endormissement seul', () => {
+    const c = chanter(officier(), [{ op: 'testMod', amount: 1, unite: 'dr', contexte: 'apaiserLEquipage' }, { op: 'testMod', amount: 20, contexte: 'endormissement' }]);
+    expect((['apaiserLEquipage', 'equipage', undefined] as const).map((contexte) => drDesEffets(c, { contexte }, catalogue()).map((l) => l.dr))).toEqual([[1], [], []]);
+    expect((['endormissement', undefined] as const).map((contexte) => testValue(c, { characteristic: 'endurance', contexte }, undefined, catalogue()))).toEqual([50, 30]);
+  });
+
+  it('le Test se dit envers l’équipage quand la même coque porte les deux', () => {
+    const bord = [mk('ship', { crewIds: ['cap', 'marin'] }), officier(), marin(), mk('passant')];
+    expect(contexteDeBord(bord, 'cap', 'marin', 'equipage')).toEqual({ contexte: 'equipage' });
+    expect([contexteDeBord(bord, 'cap', 'passant', 'equipage'), contexteDeBord(bord, 'passant', 'cap', 'equipage')]).toEqual([{}, {}]);
   });
 });
 

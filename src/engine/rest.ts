@@ -10,44 +10,45 @@
  *
  * #T3 (cascade d'horloge) : la PROGRESSION des maladies (LDB 20 — incubation/durée en jours
  * CALENDAIRES) et la CONVALESCENCE des traumas (LDB 18 l.222)
- * ne dépendent PAS du sommeil : elles sont décomptées par l'entretien quotidien (`noyau/upkeep.ts`,
- * sur franchissement de jour, quel que soit le chemin — avancerLeTemps, repos, voyage). `restRecovery`
- * ne garde que ce qui dépend du SOMMEIL. `dailyDiseaseUpkeep` (ci-dessous) reste dans ce module
- * (pur) car il réconcilie les États DÉRIVÉS des passifs de maladie (`syncDerivedConditions`), ce qui
+ * ne dépendent PAS du sommeil : la première suit chaque pas d'horloge (`vivreLesMaladiesDeLaFiche`) et son cycle le minuit
+ * (`dailyDiseaseUpkeep`), la seconde l'entretien quotidien (`noyau/upkeep.ts`, sur franchissement de jour, quel que soit le
+ * chemin — avancerLeTemps, repos, voyage). `nuitDuDormeur` ne garde que ce qui dépend du SOMMEIL. Les maladies d'une fiche
+ * restent dans ce module (pur) car il réconcilie les États DÉRIVÉS des passifs de maladie (`syncDerivedConditions`), ce qui
  * importe `conditions` — interdit dans `disease.ts` (cycle d'import via characteristics).
  */
 import { CATEGORY_BY_SOURCE_KIND, Combatant, UpkeepDeferTest, type Difficulty } from './types';
-import { RNG } from './dice';
-import { rollTest, type TestResult } from './tests';
+import type { IssueDeTest } from './issueDeTest';
 import { effectiveChar, bonus } from './characteristics';
-import { testValue, type TestDesigne } from './skills';
+import { type TestDesigne } from './skills';
 import {
-  epuiserLesRoundsHorsCombat,
   retirerLEtat,
   reprendreConnaissance,
   stacks,
   hasCondition,
-  nightmareCheck,
   syncDerivedConditions,
   derivedStacks,
   COND,
   TEST_DES_CAUCHEMARS,
+  perteSansCritique,
 } from './conditions';
-import { type Applique, entreeDeFait } from './faits';
+import type { GameOp, OpsCtx } from './ops';
+import { type Applique } from './faits';
 import {
   activeSymptoms,
   contractDiseaseOnce,
   cycleDeFiche,
   cycleDuSymptome,
-  tickDisease,
   diseaseBlesseCount,
   applyDiseasePersist,
   entreeDeDureeDeMaladie,
   guerison,
   idsDuNoeud,
+  journeeDesMaladies,
   maladieDeclaree,
   poserLeTemps,
+  rejouerLAttente,
   sansEcheance,
+  vivreLesMaladies,
   type CycleDeFiche,
   type Disease,
   type OuvreurDeTemps,
@@ -56,8 +57,7 @@ import {
 import { dawnMinute, MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
 import { momentDeLaRecuperation, regimeDesBlessures } from './regimeDesBlessures';
-import { applyHealWounds, cappedHealAmount, soinBloqueAZero } from './healing';
-import { campOf } from './relations';
+import { applyHealWounds, cappedHealAmount, guerisonReservee, soinBloqueAZero } from './healing';
 import { guerisonEnPlus } from './combatFeatures/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -66,7 +66,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
 import { garanti } from '../lib/garanti';
-import { entreeDeSansObjet, type EntreeDuJournal, type IssueSansFenetre, type SourceDuFait } from './journal';
+import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
 
 /** Le Test de récupération de la nuit, tel que le jet d'office, l'étape de cascade et le Test différé d'un PNJ gardé le
  *  lisent : son enjeu de nuit, son libellé, la compétence testée et sa Difficulté, que le remède de la journée `jour` de `c`
@@ -81,50 +81,45 @@ function unstable(c: Combatant, cat: Catalogue): boolean {
 }
 
 /** Le motif d'un repos qui ne rend aucune Blessure (`rest.refus.<motif>`). */
-export type MotifDeRefusDeRecuperation = 'instable' | 'soinBloque' | 'prive';
+export type MotifDeRefusDeRecuperation = 'instable' | 'soinBloque' | 'prive' | 'guerisonReservee';
 
 /** Pourquoi le repos ne rend à `c` aucune Blessure : États à stabiliser (`unstable`), soin bloqué à 0
- *  Blessure (`soinBloqueAZero`), privation (`isDeprived`) ; `null` sinon. Verdict de `needsRecoveryRoll`,
+ *  Blessure (`soinBloqueAZero`), guérison réservée (`guerisonReservee`), privation (`isDeprived`) ; `null` sinon. Verdict de `needsRecoveryRoll`,
  *  du soin d'`applyRecoveryDay` et des alertes du repos en vue. LDB 16 l.74, l.105 ; LDB 18 l.338 */
 export function refusDeRecuperation(c: Combatant, cat: Catalogue = catalogueDuProcessus()): MotifDeRefusDeRecuperation | null {
   if (unstable(c, cat)) return 'instable';
   if (soinBloqueAZero(c, cat)) return 'soinBloque';
+  if (guerisonReservee(c, undefined, cat)) return 'guerisonReservee';
   return isDeprived(c) ? 'prive' : null;
 }
 
 /** L'entrée qu'une nuit écrit pour un dormeur que le repos ne soigne pas (`refusDeRecuperation`) ; `null` s'il
- *  récupère. Partagée par la nuit d'un bloc (`restRecovery`) et la nuit en cascade (`nuitDuDormeur`). */
+ *  récupère. */
 function entreeSansRecuperation(c: Combatant, cat: Catalogue): EntreeDuJournal | null {
   if (c.dead || c.outOfRencontre) return null;
   const cause = refusDeRecuperation(c, cat);
   return cause ? entreeDeSansObjet(nomDe(c), { motif: 'sansRecuperation', cause }) : null;
 }
 
-/**
- * UNE journée de maladie (LDB 20) pour `c` — appelée par l'entretien quotidien (#T3) à CHAQUE
- * franchissement de jour (repos OU PAS) : fait avancer incubation/durée (`tickDisease`), applique les
- * soins d'un soignant (LDB 09 l.265 ; CRB 039 l.201) sur une Durée qui court ce jour-là (MDG 14 l.232), puis réconcilie
- * les États PORTÉS par les passifs des symptômes (Malaise → Exténué l.188, Fièvre (Grave) → Inconscient
- * l.170) — SOCLE `syncDerivedConditions`, jamais un delta de compte par symptôme —, joue le cycle quotidien des symptômes
- * octroyés sans maladie (`cycleDuSymptome`), et diffère le Test de chaque fin de symptôme due (`finsDeSymptome`,
- * LDB 20 l.163 ; CRB 039 l.197).
- * Mute `c`, renvoie le journal.
- */
-export function dailyDiseaseUpkeep(
-  c: Combatant, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest, caredFor = false,
-  peutDeclarer: CycleDeFiche['peutDeclarer'] = undefined, cat: Catalogue = catalogueDuProcessus(),
+/** Le cycle des maladies de la fiche `c` (`cycleDeFiche`), à son Bonus d'Endurance. */
+const cycleDe = (c: Combatant, defer: UpkeepDeferTest, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
+  perdre: NonNullable<OpsCtx['onPerteHorsCoup']>): CycleDeFiche =>
+  cycleDeFiche(c, defer, () => bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat, perdre);
+
+/** Le temps de `depuis` à `jusqua`, en minutes d'horloge, vécu par les maladies de la fiche `c` (`vivreLesMaladies`), Tests de fin
+ *  différés à `defer`, puis ses États portés réconciliés et le Test de chaque fin de symptôme due (`finsDeSymptome`) différé.
+ *  Mute `c`, rend le journal. LDB 20 l.10-14, l.163, l.170, l.188 ; CRB 039 l.197 */
+export function vivreLesMaladiesDeLaFiche(
+  c: Combatant, { depuis, jusqua }: { depuis: number; jusqua: number }, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
+  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): EntreeDuJournal[] {
   if (c.dead) return [];
-  const log: EntreeDuJournal[] = [];
-  if (c.diseases?.length) {
-    log.push(...tickDisease(c, MINUTES_PER_DAY, ouvrir, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat, caredFor));
-    log.push(...syncDerivedConditions(c, cat));
-  }
-  // CRB 040 l.7 ; CRB 039 l.195
-  const contracter = (maladie: string) => { log.push(...contractDiseaseOnce(c, maladie, ouvrir, undefined, cat)); return true; };
-  for (const s of activeSymptoms(c)) if ('effet' in s.origine) cycleDuSymptome(c, s, contracter, log, defer, cat);
+  const log = c.diseases?.length
+    ? [...vivreLesMaladies(c, depuis, jusqua, ouvrir, cycleDe(c, defer, peutDeclarer, cat, perdre), cat), ...syncDerivedConditions(c, cat)] : [];
   // LDB 20 l.163 ; CRB 039 l.197
-  for (const fin of c.finsDeSymptome ?? []) {
+  const fins = c.finsDeSymptome ?? [];
+  c.finsDeSymptome = undefined;
+  for (const fin of fins) {
     const noeud = garanti(entreeDe('symptoms', fin.symptome, cat)?.aLaFin, fin.symptome, 'Test à la fin du symptôme');
     defer({
       kind: 'maladie-fin-de-symptome',
@@ -134,7 +129,30 @@ export function dailyDiseaseUpkeep(
       meta: { source: fin.source, symptomId: fin.symptome },
     });
   }
-  c.finsDeSymptome = undefined;
+  return log;
+}
+
+/**
+ * Le `minuit` des maladies (LDB 20) de `c`, appelé par l'entretien quotidien (#T3) à CHAQUE franchissement de jour (repos OU
+ * PAS) : leur cycle du jour, soin d'un soignant compris (`journeeDesMaladies`, LDB 09 l.265 ; CRB 039 l.201), celui des symptômes
+ * octroyés sans maladie (`cycleDuSymptome`), puis leur vie de ce minuit à `jusqua` (`vivreLesMaladies`) ; les États PORTÉS par
+ * les passifs des symptômes (Malaise → Exténué l.188, Fièvre (Grave) → Inconscient l.170) se réconcilient par le SOCLE
+ * `syncDerivedConditions`, jamais un delta de compte par symptôme. Mute `c`, renvoie le journal.
+ */
+export function dailyDiseaseUpkeep(
+  c: Combatant, { minuit, jusqua }: { minuit: number; jusqua: number }, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest, caredFor = false,
+  peutDeclarer: CycleDeFiche['peutDeclarer'] = undefined, cat: Catalogue = catalogueDuProcessus(),
+  perdre: NonNullable<OpsCtx['onPerteHorsCoup']> = perteSansCritique(cat),
+): EntreeDuJournal[] {
+  if (c.dead) return [];
+  // MSRC 16 l.138
+  if (c.residualDiseaseTestMod) c.residualDiseaseTestMod = c.residualDiseaseTestMod - 1 || undefined;
+  const log = c.diseases?.length
+    ? [...journeeDesMaladies(c, minuit, caredFor, ouvrir, cycleDe(c, defer, peutDeclarer, cat, perdre), cat), ...syncDerivedConditions(c, cat)] : [];
+  // CRB 040 l.7 ; CRB 039 l.195
+  const contracter: Parameters<typeof cycleDuSymptome>[2] = (maladie, temps) => { log.push(...contractDiseaseOnce(c, maladie, ouvrir, temps, cat)); };
+  for (const s of activeSymptoms(c)) if ('effet' in s.origine) cycleDuSymptome(c, s, contracter, log, defer, cat, perdre);
+  log.push(...vivreLesMaladiesDeLaFiche(c, { depuis: minuit, jusqua }, ouvrir, defer, peutDeclarer, cat, perdre));
   return log;
 }
 
@@ -142,28 +160,31 @@ export function dailyDiseaseUpkeep(
  *  différés à `defer`, puis ses États portés réconciliés. Mute `c`, renvoie le journal. LDB 20 l.10-14, l.170, l.188 */
 export function poserLeTempsDeLaFiche(
   c: Combatant, maladieId: string, sur: TempsDu['sur'], total: number, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
-  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
+  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): EntreeDuJournal[] {
-  const log = poserLeTemps(c, maladieId, sur, total, ouvrir, cycleDeFiche(c, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat), cat);
+  const log = poserLeTemps(c, maladieId, sur, total, ouvrir, cycleDe(c, defer, peutDeclarer, cat, perdre), cat);
   log.push(...syncDerivedConditions(c, cat));
   return log;
 }
 
 /**
- * FIN d'une infection persistante (`LDB 20 l.200`) : la résolution du Test de fin (`applyDiseasePersist`)
- * ET la réconciliation des États PORTÉS par les passifs de ses symptômes qu'elle entraîne (l.188 :
- * maladie guérie → l'Exténué du Malaise part). SOURCE UNIQUE des deux gestes — l'applier de nuit
- * (`noyau/restFlow.ts`) comme tout autre appelant passent par ici, jamais par la moitié.
+ * L'issue `issue` du Test de fin de Durée de la maladie `diseaseName` de `c` : elle se résout (`applyDiseasePersist`), `jouer`
+ * applique les ops qu'elle rend, la maladie qui reste vit ce qui l'attendait (`rejouerLAttente`), ses temps à `ouvrir` et ses Tests
+ * à `defer`, puis les États portés par les symptômes se réconcilient (`syncDerivedConditions`). Mute `c`, rend le journal.
+ * LDB 20 l.188, l.200 ; MDG 14 l.220
  *
  * Le foyer est CE module et non `disease.ts` : la réconciliation lit `conditions`, que `disease.ts` ne
  * peut pas importer (cycle mesuré `conditions` → `trauma` → `disease`).
  */
 export function applyDiseaseEnd(
-  c: Combatant, diseaseName: string, success: boolean, sl: number, ouvrir: OuvreurDeTemps, cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, diseaseName: string, issue: IssueDeTest, jouer: (ops: GameOp[]) => Applique, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
+  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): EntreeDuJournal[] {
-  const log = applyDiseasePersist(c, diseaseName, success, sl, ouvrir, cat);
-  log.push(...syncDerivedConditions(c, cat));
-  return log;
+  const { applique, ops } = applyDiseasePersist(c, diseaseName, issue, ouvrir, cat, perdre);
+  return [
+    ...applique, ...(ops.length ? jouer(ops) : []),
+    ...rejouerLAttente(c, diseaseName, ouvrir, cycleDe(c, defer, peutDeclarer, cat, perdre), cat), ...syncDerivedConditions(c, cat),
+  ];
 }
 
 /** Les maladies portées que guérirait `cureDiseases`, la seule `disease` quand elle est nommée ; une séquelle a déjà guéri.
@@ -191,8 +212,8 @@ export function cureDiseases(
 export interface OptionsDeBenediction { disease?: string; once?: boolean }
 
 /** La maladie ACTIVE à Durée décomptée que raccourcirait `blessDiseaseDuration`, ou `undefined`. LDB 41 l.84 ; MSR 08 l.74 */
-export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}, cat: Catalogue = catalogueDuProcessus()): Disease | undefined {
-  return (c.diseases ?? []).find((d) => d.phase === 'active' && !d.tempsDus && !sansEcheance(d.id, cat)
+export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}): Disease | undefined {
+  return (c.diseases ?? []).find((d) => d.phase === 'active' && !d.tempsDus && !sansEcheance(d)
     && (!opts.disease || d.id === opts.disease)
     && (!opts.once || !d.convalescenceBlessed));
 }
@@ -205,13 +226,6 @@ export function blessDiseaseDuration(c: Combatant, dz: Disease, days: number, on
   dz.minutesLeft = Math.min(avant, Math.max(MINUTES_PER_DAY, avant - Math.max(0, days) * MINUTES_PER_DAY));
   const jours = dz.minutesLeft === avant ? 0 : Math.max(1, Math.round((avant - dz.minutesLeft) / MINUTES_PER_DAY));
   return [entreeDeDureeDeMaladie(c, dz.id, jours ? -jours : 0)];
-}
-
-/** Jet d'une nuit (bilan structuré de la modale de Repos) : récupération ou cauchemars. */
-export interface RestRoll extends Pick<TestResult, 'target' | 'roll' | 'sl' | 'success'> {
-  kind: 'recuperation' | 'cauchemar';
-  difficulty: Difficulty;
-  base: number;
 }
 
 /** Un héros doit-il lancer le Test de récupération à son échéance (CRB 038 l.13, LDB 18 l.296) ? (Non si mort/éjecté, refusé par
@@ -278,7 +292,7 @@ function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean }
  * En 5e, un `jour` à `blessuresARecuperer` applique les PB à la validation du Test de fin de journée (CRB 038 l.13). Sans
  * elles, seule la nuit fait son œuvre (CRB 042 l.93-95, l.135). En 4e, le sommeil comprend le Test de récupération — ou
  * `null` si aucun jet n'était requis (LDB 16 l.92 ; LDB 18 l.296, l.28 ; LDB 20 l.145). Mute `c` et émet les faits dans
- * `a`. Partagé par `restRecovery` (eager) et l'applicateur de cascade « recuperation » — zéro duplication.
+ * `a`.
  */
 export function applyRecoveryDay(
   c: Combatant, recoveryRoll: { sl: number; success: boolean } | null, a: Applique, cat: Catalogue = catalogueDuProcessus(),
@@ -326,58 +340,4 @@ export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: Journ
   }
   if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: { ...TEST_DES_CAUCHEMARS, contexte: 'etat' }, difficulty: 'facile' });
   return lignes;
-}
-
-/** Les nuits de `c`, une par journée de `journees`, celle qui finit avec elle
- *  (`journeesDeRepos`) : chaque nuit, le Test de récupération et sa conséquence (`applyRecoveryDay`), puis les
- *  cauchemars, l'issue de chaque Test après sa conséquence (`issueDe`) ; les Rounds d'une journée passent entre deux nuits.
- *  Rend le journal, jour par jour ; `bilan` reçoit les jets et les constats du séjour, dont un seul fait de Blessures pour
- *  tout le gain et le réveil. */
-export function restRecovery(
-  c: Combatant, rng: RNG, issueDe: IssueSansFenetre, journees: readonly JourneeVecue[] = [{ jour: 0 }], bilan: { jets: RestRoll[]; constats: EntreeDuJournal[] } | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): EntreeDuJournal[] {
-  if (c.dead || c.outOfRencontre) return []; // un mort / éjecté ne se repose pas
-  const journal: EntreeDuJournal[] = [];
-  const dire = (sans: EntreeDuJournal) => {
-    journal.push(sans);
-    bilan?.constats.push(sans);
-  };
-  // LDB 16 l.105
-  if (unstable(c, cat)) {
-    dire(garanti(entreeSansRecuperation(c, cat), c.id, 'dormeur à stabiliser'));
-    return journal;
-  }
-
-  const startPB = c.wounds.current;
-  const sejour: EntreeDuJournal[] = [];
-
-  for (const [rang, journee] of journees.entries()) {
-    // LDB 18 l.296
-    let roll: TestResult | null = null;
-    const recuperation = testDeRecuperation(c, journee.jour);
-    const sortie: Applique = rang > 0 ? epuiserLesRoundsHorsCombat(c, cat) : [];
-    if (momentDeLaRecuperation(cat) === 'apresLeSommeil' && needsRecoveryRoll(c, cat)) {
-      const base = testValue(c, recuperation.test, undefined, cat);
-      roll = rollTest({ porteur: c.id, teste: recuperation.test }, base, recuperation.difficulty, rng, 0, undefined, cat);
-      bilan?.jets.push({ kind: 'recuperation', difficulty: recuperation.difficulty, base, target: roll.target, roll: roll.roll, sl: roll.sl, success: roll.success });
-    }
-    applyRecoveryDay(c, roll, sortie, cat, { journeesDeRepos: journeesDeRepos(c, journee, cat) });
-    if (roll) sortie.push(...issueDe(c, recuperation.test, roll));
-    if (c.nightmares) {
-      const out: { base: number; result: import('./tests').TestResult }[] = [];
-      sortie.push(...nightmareCheck(c, testValue(c, { ...TEST_DES_CAUCHEMARS, contexte: 'etat' }, undefined, cat), rng, issueDe, out, cat)); // LDB 21 l.95
-      for (const o of out) bilan?.jets.push({ kind: 'cauchemar', difficulty: 'facile', base: o.base, target: o.result.target, roll: o.result.roll, sl: o.result.sl, success: o.result.success });
-    }
-    sejour.push(...sortie.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat'
-      && ((e.fait.id === COND.inconscient && e.fait.valeur < 0) || e.fait.id === COND.extenue)));
-    journal.push(...sortie);
-  }
-
-  const healed = c.wounds.current - startPB;
-  if (healed > 0) bilan?.constats.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: healed }));
-  bilan?.constats.push(...sejour);
-  const sans = entreeSansRecuperation(c, cat);
-  if (sans) dire(sans);
-  return journal;
 }

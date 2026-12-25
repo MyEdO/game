@@ -28,7 +28,9 @@ import type { Applique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { t } from '../../i18n';
 import { battleRng } from '../battleRng';
+import { entiteDAction } from '../combatLog';
 import { oppositionDeLEtape } from '../cascade';
 import { applyLeafOps, MAIN_RENDUE } from '../combatEffects';
 import type { Get, Set } from '../flowTypes';
@@ -43,11 +45,12 @@ import {
 import { jetSansPorteur } from '../testSansFenetre';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
+import { crochetsDeBlessure } from './perteHorsCoup';
 import { rollFrozenOpposedAttacker } from './triggeredTest';
 import { garanti } from '../../lib/garanti';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { actionDuVerbe, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Le Test de l'entrave : Force contre Force. LDB 16 l.66 */
 const FORCE = { characteristic: 'force' } as const satisfies TestDesigne;
@@ -163,7 +166,7 @@ export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, 
     ...(!tentative.success && entrave?.entangleOnFail ? [{ op: 'condition' as const, id: { id: etat }, value: 1, ...imposee }] : []),
   ];
   return ops.length ? retirerParLeTest(get, set, porteur, etat, ops, {
-    idNeuf: forgerUnId, caster: porteur, auteurId: sourceId, catalogue, source: geste, now: get().gameTime,
+    idNeuf: forgerUnId, caster: porteur, auteurId: sourceId, catalogue, source: geste, now: get().gameTime, ...crochetsDeBlessure(get, set),
     ...(tentative.success ? { issue: issueDeMarge(Math.max(0, tentative.netSL)) } : {}),
   }) : [];
 }
@@ -185,13 +188,13 @@ function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step:
   return [entree];
 }
 
-/** L'étape du Test qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
+/** L'étape du Test d'`acteur` qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
  *  de l'entrave s'y fige à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. `equipage` : qui teste
  *  pour un véhicule, sous les Précipitations `pont`, un Test chacun, ou un seul Test du groupe quand il est étendu ; `undefined` si nul ne peut le tenter.
  *  LDB 16 l.66, l.84 ; LDB 12 l.160, l.166 ; MDG 13 l.185, l.491, l.676 ; LDB 09 l.30 */
 export function etapeDeRecuperation(
   get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta' | 'annulable'>,
-  equipage?: { membres: readonly Combatant[]; pont?: string },
+  { acteur = porteur, equipage }: { acteur?: Combatant; equipage?: { membres: readonly Combatant[]; pont?: string } } = {},
 ): BuiltCascadeStep | undefined {
   const { battle } = get();
   const cat = get().catalogue;
@@ -210,16 +213,24 @@ export function etapeDeRecuperation(
   }
   const entrave = rt.opposition;
   const source = entrave?.jet.porteur ? garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave') : undefined;
-  const selonLaTaille = source && issuesSelonLaTaille(source, corpsQuiForce(battle, porteur), cat);
+  const selonLaTaille = source && issuesSelonLaTaille(source, corpsQuiForce(battle, acteur), cat);
   const aT = entrave && (entrave.value !== undefined
     ? { ...jetSansPorteur(get, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
     : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), cat));
   return monoStep({
-    ...carte, actor: porteur, ligne: { test: { ...rt.teste, contexte: 'etat' } }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),
+    ...carte, actor: acteur, ligne: { test: { ...rt.teste, contexte: 'etat' } }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),
     ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
     meta: { ...carte.meta, etat, ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true, ...(selonLaTaille ? { selonLaTaille } : {}) } } : {}) },
   }, cat);
 }
+
+/** L'étape de l'Action par laquelle `porteur` retire son État `etat` (`etapeDeRecuperation`), d'id `id`, au combat comme aux
+ *  Rounds hors combat. LDB 16 l.66, l.84 */
+export const etapeDeLiberation = (get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'meta' | 'annulable'>): BuiltCascadeStep | undefined =>
+  etapeDeRecuperation(get, porteur, etat, {
+    ...carte, kind: 'liberation', label: t('fenetre.recuperation'),
+    meta: { ...carte.meta, source: entiteDAction(actionDuVerbe(get().catalogue, 'seRemettre', etat)) },
+  });
 
 /** Ce que l'étape jetée `step` (`etapeDeRecuperation`) retire à `porteur`, au verdict du DR requis (`auDRRequis`) et aux DR
  *  nets de l'opposition (`oppositionDeLEtape`). LDB 16 l.66, l.84 ; ZI 02 l.176 */

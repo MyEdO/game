@@ -9,6 +9,8 @@
  * Type (`breath-types.json`).
  */
 import { libelleDesPAIgnores, type ArmourBypass } from './armourBypass';
+import { activeSymptoms } from './passifsDeMaladie';
+import { traitsPortes } from './talentsPossedes';
 import { traitLisible } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -59,6 +61,8 @@ export interface CreatureAttack {
   bonus: number;
   /** L'Indice `bonus` inclut déjà le BF du porteur (`TraitData.bfInclus`), lu par `freeAttackWeapon`. */
   bfInclus?: true;
+  /** `TraitInstance.talentsInclus`, lu par `freeAttackWeapon`. */
+  talentsInclus?: number;
   /** Alias explicite de `bonus` pour la résolution de Dégâts (`{indiceOf}`) — l'Indice de la manœuvre. */
   indice: number;
   /** Comment l'attaque se déclenche (dérivé de `def.activation`). */
@@ -78,6 +82,10 @@ export interface CreatureAttack {
   perTentacle?: boolean;
   /** Nombre porté EN TÊTE du trait (« 8 Tentacules +9 » → 8). */
   count?: number;
+  /** Les Atouts et Défauts que l'instance donne à l'attaque (`profilDArme.qualites`). ZI 05 l.357 ; SWC 06 l.19 */
+  qualites?: NonNullable<TraitInstance['profilDArme']>['qualites'];
+  /** La valeur de Test que l'instance imprime pour l'attaque (`profilDArme.valeur`). TOS 15 l.57, l.157-159 */
+  valeur?: number;
   /** Aspect/Type entre parenthèses (Souffle : Feu/Froid/… ; affiché au feed). */
   type?: string;
   /** Les ajustements d'arme de l'instance du Trait (`TraitPose.profilDArme`), lus par `freeAttackWeapon`. LDB 85 l.9 */
@@ -174,7 +182,7 @@ export function souffleDuType(
     : degats);
   const effets = (base.effects ?? []).map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' && n.effet.ops.some((o) => o.op === 'wounds')
     ? sousTest(feuilleTypee({ ...n, effet: n.effet }, [
-      { ops: n.effet.ops.map((o) => (o.op === 'wounds' && bypass ? { ...o, ...(bypass === 'all' ? { ignoreAP: true } : { bypassArmour: bypass }) } : o)), typeDeDegats: type?.typeDeDegats },
+      { ops: n.effet.ops.map((o) => (o.op === 'wounds' ? { ...o, ...(bypass === 'all' ? { ignoreAP: true } : bypass ? { bypassArmour: bypass } : {}), ...(type?.typeDeDegats ? { typeDeDegats: type.typeDeDegats } : {}) } : o)), typeDeDegats: type?.typeDeDegats },
       ...regles.map((r) => ({ ops: opsDeLaRegle(r, difficulte), effets: r === eprouve ? undefined : r.effets, typeDeDegats: r.typeDeDegats })),
     ]))
     : n)) }));
@@ -221,7 +229,10 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
         ...(inst.count != null ? { count: inst.count } : {}),
         ...(def.ciblage === 'zone' ? { aoe: true } : {}), ...(def.magic ? { magic: true } : {}),
         ...(def.kind === 'tentacules' ? { perTentacle: true } : {}),
+        ...(inst.profilDArme?.qualites ? { qualites: inst.profilDArme.qualites } : {}),
+        ...(inst.profilDArme?.valeur !== undefined ? { valeur: inst.profilDArme.valeur } : {}),
         ...(inst.value != null && trait.bfInclus ? { bfInclus: true as const } : {}),
+        ...(inst.talentsInclus ? { talentsInclus: inst.talentsInclus } : {}),
         ...(inst.profilDArme ? { profilDArme: inst.profilDArme } : {}),
       });
     }
@@ -279,9 +290,13 @@ export function armeDesTentacules(c: Pick<Combatant, 'weapons'>, a: CreatureAtta
 // Capacités SUR SOI (ciblage:'soi') — transformation/mue/auto-buff octroyées par un trait
 // ---------------------------------------------------------------------------
 
-/** Manœuvres SUR SOI (`ciblage:'soi'`) octroyées par `traits` (Métamorphose humain↔hybride de
- *  l'Enfant d'Ulric…), chacune une fois. SÉPARÉ de `creatureAttacks` (orienté attaque : une manœuvre par trait). PUR. */
-export function selfManeuversOf(traits: TraitList, cat: Catalogue = catalogueDuProcessus()): ManeuverDef[] {
-  const ids = new Set(traits.flatMap((tr) => (entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []).map((r) => r.id)));
-  return [...ids].flatMap((id) => entreeDe('maneuvers', id, cat) ?? []).filter((def) => def.ciblage === 'soi');
+/** Manœuvres SUR SOI (`ciblage:'soi'`) octroyées par les Traits portés et les symptômes actifs de `c` (Métamorphose
+ *  humain↔hybride de l'Enfant d'Ulric ; FOH 48 l.23), chacune une fois. SÉPARÉ de `creatureAttacks` (orienté attaque : une
+ *  manœuvre par trait). PUR. */
+export function selfManeuversOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ManeuverDef[] {
+  const octrois = [
+    ...traitsPortes(c, cat).flatMap((tr) => entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []),
+    ...activeSymptoms(c).flatMap((s) => entreeDe('symptoms', s.inst.symptomId, cat)?.grantsManeuvers ?? []),
+  ];
+  return [...new Set(octrois.map((r) => r.id))].flatMap((id) => entreeDe('maneuvers', id, cat) ?? []).filter((def) => def.ciblage === 'soi');
 }

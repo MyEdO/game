@@ -2,6 +2,7 @@
  * Schéma de `damage-types.json` — registre des Types que nomme le Trait Immunité (`src/data/index.ts`,
  * `DamageTypeData`) : argument du Trait et valeur de la Condition `has … what:'immunity'`. LDB 85 l.174
  */
+import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
 
@@ -14,9 +15,12 @@ const doc = document(
   {
     /** VDM 13 l.24, l.61 ; ZI 08 l.28 */
     domaine: ref('domain').optional(),
+    /** LDB 85 l.59, l.298 ; CRB 115 l.23, l.202 */
+    deFeu: z.literal(true).optional(),
   },
   {
     domaine: { label: 'Domaine', hint: 'L’Immunité à ce Type rend le porteur insensible aux effets des Sorts de ce Domaine' },
+    deFeu: { label: 'De feu', hint: 'Les Blessures de ce Type ne se régénèrent pas' },
   },
   {
     codex: {

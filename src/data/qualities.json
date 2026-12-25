@@ -145,6 +145,16 @@
                         "op": "condition",
                         "id": {
                           "id": "brise"
+                        },
+                        "value": {
+                          "sum": [
+                            1,
+                            {
+                              "niveauDuTalent": {
+                                "id": "crache-dragon"
+                              }
+                            }
+                          ]
                         }
                       }
                     ]
@@ -205,6 +215,16 @@
                     "op": "condition",
                     "id": {
                       "id": "brise"
+                    },
+                    "value": {
+                      "sum": [
+                        1,
+                        {
+                          "niveauDuTalent": {
+                            "id": "crache-dragon"
+                          }
+                        }
+                      ]
                     }
                   }
                 ]
@@ -309,6 +329,16 @@
                     "op": "condition",
                     "id": {
                       "id": "sonne"
+                    },
+                    "value": {
+                      "sum": [
+                        1,
+                        {
+                          "niveauDuTalent": {
+                            "id": "cogneur"
+                          }
+                        }
+                      ]
                     }
                   }
                 ]
@@ -384,6 +414,16 @@
                       "op": "condition",
                       "id": {
                         "id": "sonne"
+                      },
+                      "value": {
+                        "sum": [
+                          1,
+                          {
+                            "niveauDuTalent": {
+                              "id": "cogneur"
+                            }
+                          }
+                        ]
                       }
                     }
                   ]
@@ -613,18 +653,55 @@
               }
             },
             "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
                   {
-                    "op": "condition",
-                    "id": {
-                      "id": "munition-logee"
+                    "kind": "has",
+                    "who": "caster",
+                    "what": "talent",
+                    "ref": {
+                      "id": "harponneur"
+                    }
+                  },
+                  {
+                    "kind": "armeDuGroupe",
+                    "groupe": {
+                      "id": "arbalete"
                     }
                   }
                 ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "carreau-de-harponneur"
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "munition-logee"
+                      }
+                    }
+                  ]
+                }
               }
             }
           }
@@ -1789,43 +1866,55 @@
           "kind": "choix",
           "invite": "Renverser",
           "icon": "etat/a-terre",
-          "cout": {
-            "en": "avantage",
-            "points": 2
-          },
-          "oui": {
-            "kind": "test",
-            "test": {
-              "characteristic": "force",
-              "skill": {
-                "id": "athletisme"
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "cout": {
+                "en": "avantage",
+                "points": 2
               },
-              "opposed": {
-                "attacker": "force",
-                "attackerSkill": "athletisme",
-                "attackerLabel": "Force/Athlétisme"
-              }
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "a-terre"
-                    }
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "force",
+                  "skill": {
+                    "id": "athletisme"
+                  },
+                  "opposed": {
+                    "attacker": "force",
+                    "attackerSkill": {
+                      "id": "athletisme"
+                    },
+                    "attackerLabel": "Force/Athlétisme"
                   }
-                ]
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "a-terre"
+                        }
+                      }
+                    ]
+                  }
+                }
               }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         }
       }
     ],
@@ -1889,25 +1978,35 @@
               "kind": "choix",
               "invite": "Ouvrir la plaie",
               "icon": "etat/hemorragique",
-              "cout": {
-                "en": "avantage",
-                "points": "$indice"
-              },
-              "oui": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "hemorragique"
-                      }
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Oui",
+                  "cout": {
+                    "en": "avantage",
+                    "points": "$indice"
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "hemorragique"
+                          }
+                        }
+                      ]
                     }
-                  ]
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Non"
                 }
-              }
+              ]
             }
           ]
         }
@@ -1973,7 +2072,9 @@
       "page": 126
     },
     "capabilities": {
-      "salvo": -10
+      "salvo": {
+        "parTirSuivant": -10
+      }
     }
   },
   {
@@ -4043,7 +4144,8 @@
                   "op": "contractDisease",
                   "disease": {
                     "id": "blessure-purulente"
-                  }
+                  },
+                  "incubation": "instant"
                 }
               ]
             }
@@ -4983,6 +5085,14 @@
       "book": "lustria",
       "page": 89,
       "note": "Lustria 38 l.31"
+    },
+    "indice": {
+      "label": "Indice"
+    },
+    "capabilities": {
+      "salvo": {
+        "degats": -4
+      }
     }
   },
   {
@@ -5185,16 +5295,14 @@
       "note": "DPG 27 l.58"
     },
     "capabilities": {
-      "incidentDeTir": {
-        "jets": "doublesPairs"
-      }
+      "incidentDeTir": "doublePair"
     },
     "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.58) : le nom est maison."
   },
   {
-    "id": "artillerie-naine",
+    "id": "incident-en-surcharge",
     "type": "qualities",
-    "label": "Artillerie naine",
+    "label": "Incident en surcharge",
     "polarite": "defaut",
     "subType": "arme",
     "descRef": {
@@ -5205,77 +5313,178 @@
           "kind": "blocs",
           "sec": "misfires",
           "secOcc": 1,
-          "b0": 0,
-          "b1": 1,
-          "sum": "e3073efc1c292fe7"
+          "b0": 5,
+          "b1": 5,
+          "sum": "3cd851e183b1dcee"
         }
       ]
     },
     "source": {
       "book": "guide-des-nains",
-      "page": 98,
-      "note": "DPG 27 l.9-18"
+      "page": 99,
+      "note": "DPG 27 l.42"
     },
     "capabilities": {
-      "incidentDeTir": {
-        "jets": "doubles",
-        "table": {
-          "die": {
-            "n": 1,
-            "sides": 100
-          },
-          "entries": [
-            {
-              "id": "tir-qui-ne-part-pas",
-              "min": 1,
-              "max": 45,
-              "label": "The weapon fails to fire. The weapon can be cleared and reloaded in 1d3 rounds.",
-              "indisponible": {
-                "n": 1,
-                "sides": 3
-              },
-              "source": {
-                "book": "guide-des-nains",
-                "page": 98,
-                "note": "DPG 27 l.16"
-              }
-            },
-            {
-              "id": "long-feu",
-              "min": 46,
-              "max": 85,
-              "label": "Hang fire. The weapon fails to fire as above, but there is a 50% chance it will fire in the next round.",
-              "indisponible": {
-                "n": 1,
-                "sides": 3
-              },
-              "retard": 50,
-              "source": {
-                "book": "guide-des-nains",
-                "page": 98,
-                "note": "DPG 27 l.17"
-              }
-            },
-            {
-              "id": "explosion-sur-l-equipe",
-              "min": 86,
-              "max": 100,
-              "label": "Catastrophe! The weapon explodes, dealing its maximum damage to the crew.",
-              "explosion": {
-                "dr": "maximum",
-                "touche": "equipe"
-              },
-              "source": {
-                "book": "guide-des-nains",
-                "page": 98,
-                "note": "DPG 27 l.18"
-              }
-            }
-          ]
+      "incidentDeTir": "auLoin"
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.42) : le nom est maison."
+  },
+  {
+    "id": "visee-mecanique",
+    "type": "qualities",
+    "label": "Visée mécanique",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thunder-cannon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "43e1649f49f68e20"
         }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 104,
+      "note": "DPG 27 l.133"
+    },
+    "capabilities": {
+      "pointage": {
+        "competence": {
+          "id": "metier",
+          "spec": "ingenierie"
+        },
+        "difficulty": "intermediaire",
+        "parDR": -10
       }
     },
-    "maison": "Le livre donne la règle à toute l’artillerie naine sans la nommer (DPG 27 l.11) : le nom est maison."
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.133) : le nom est maison. Le tireur joue lui-même le Test des mécanismes, avant chaque tir."
+  },
+  {
+    "id": "tir-observe",
+    "type": "qualities",
+    "label": "Tir observé",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mortar",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6665fd8dbf4207ea"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 100,
+      "note": "DPG 27 l.54"
+    },
+    "capabilities": {
+      "sansObservateur": -20
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.54) : le nom est maison. La cible hors de vue, la pénalité du tir indirect (DPG 27 l.38) prend sa place et l’observateur y apporte son Soutien : les deux ne se cumulent pas."
+  },
+  {
+    "id": "incident-sur-double-zero",
+    "type": "qualities",
+    "label": "Incident sur double zéro",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarf-ammunition",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d2aac4534cde415a"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 94,
+      "note": "DPG 25 l.64"
+    },
+    "capabilities": {
+      "incidentDeTir": "doubleZero"
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 25 l.64) : le nom est maison."
+  },
+  {
+    "id": "explosion-de-salve",
+    "type": "qualities",
+    "label": "Explosion de Salve",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "salvo-rating",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "3095f1dec2208c89"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 92,
+      "note": "DPG 24 l.19"
+    },
+    "capabilities": {
+      "explosionDeSalve": true
+    },
+    "maison": "Le livre décrit l’effet sans le nommer, pour les seules armes naines à Salve (DPG 24 l.19) : le nom est maison. Il se joue sous la règle « Incidents de Tir du Dwarf Player’s Guide », où il prend la place de la table des Incidents par Salve d’Aux Armes (AA 10 l.264)."
+  },
+  {
+    "id": "explose-a-chaque-tir",
+    "type": "qualities",
+    "label": "Explose à chaque tir",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cartouche-drac-de-feu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7d9a5a3b57e6785c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.99"
+    },
+    "capabilities": {
+      "incidentDeTir": "chaqueTir"
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (ADE I 08 l.99) : le nom est maison."
   },
   {
     "id": "sans-penalite-de-portee",
@@ -6385,7 +6594,7 @@
     "type": "qualities",
     "label": "Armure offerte",
     "polarite": "atout",
-    "subType": "objet",
+    "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "04",
@@ -7736,6 +7945,162 @@
     ]
   },
   {
+    "id": "ithilmar",
+    "type": "qualities",
+    "label": "Ithilmar",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "8f604cde31ff4913"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.68-76"
+    },
+    "capabilities": {
+      "encDelta": -2,
+      "encTransporteMin": 1,
+      "facteurDePrix": 8
+    }
+  },
+  {
+    "id": "armure-draconique",
+    "type": "qualities",
+    "label": "Armure draconique",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 11,
+          "sum": "71150b31d324f97a"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 35,
+      "note": "HEPG 09 l.78-89, l.68"
+    },
+    "capabilities": {
+      "facteurDePrix": 32,
+      "resisteAuxDegats": [
+        "feu",
+        "magie-flamboyante"
+      ]
+    }
+  },
+  {
+    "id": "trait-barbele",
+    "type": "qualities",
+    "label": "Trait barbelé",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-weapon-quality-barbed-bolt",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dba5f074428b36ff"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 19 l.58-60"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "esquive"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    }
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "harpon-barbele"
+                    }
+                  },
+                  {
+                    "op": "push",
+                    "meters": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "direction": "lanceur"
+                  },
+                  {
+                    "op": "wounds",
+                    "amount": 1,
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "min": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "maison": "La victime est traînée d’un trait vers le tireur, 1d10 yards lus en mètres, à l’allure du pas : 1 Dégât (EIS Companion 07 l.165-172), au moins 1 Blessure."
+  },
+  {
     "id": "huile-contre-les-corps-morts",
     "type": "qualities",
     "label": "Huile contre les corps morts",
@@ -8166,5 +8531,406 @@
     "boisson": {
       "gueuleDeBoisEnJours": true
     }
+  },
+  {
+    "id": "bois-du-bosquet-eternel",
+    "type": "qualities",
+    "label": "Bois du Bosquet éternel",
+    "polarite": "atout",
+    "subType": null,
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "ed74ca75554c56a6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.186"
+    },
+    "confere": [
+      {
+        "id": "solide",
+        "value": 4
+      }
+    ],
+    "matiere": {
+      "groupes": [
+        "armes-d-hast",
+        "arc"
+      ],
+      "objet": {
+        "id": "baton-du-bosquet-eternel"
+      },
+      "dr": -4
+    },
+    "maison": "Un bâton par ouvrage, quel que soit l’Encombrement de l’arme : le livre n’en dit pas la quantité (HEPG 09 l.186)."
+  },
+  {
+    "id": "arachneenne",
+    "type": "qualities",
+    "label": "Arachnéenne",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spiderborn-40-to-80",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9269fcdc3b81c389"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 15,
+      "note": "RM 05 l.231-233"
+    },
+    "indice": {
+      "label": "Force"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empetre"
+                },
+                "value": 1,
+                "escapeStrength": "$indice"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "magic": true,
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "gardee",
+    "type": "qualities",
+    "label": "Gardée",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "warded-7-to-9",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "39b3e6c6b9992443"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 15,
+      "note": "RM 05 l.235-237"
+    },
+    "indice": {
+      "label": "Indice"
+    },
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "protection"
+        },
+        "indice": "$indice"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "anti-magie",
+    "type": "qualities",
+    "label": "Anti-magie",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "31",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "for-want-of-a-nail",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "27c20ea8d5ba84df"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 96,
+      "note": "RM 31 l.33"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "poserLaSequelle",
+                  "trauma": {
+                    "id": "balle-anti-magie-logee"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "passive": [
+      {
+        "op": "armourPierce",
+        "amount": 0,
+        "bypass": "magic"
+      }
+    ]
+  },
+  {
+    "id": "jet-de-vapeur",
+    "type": "qualities",
+    "label": "Jet de vapeur",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "steam-gun",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "58c997bd93984832"
+        }
+      ]
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.66"
+    },
+    "passive": [
+      {
+        "op": "armourPierce",
+        "amount": 0,
+        "bypass": "all"
+      }
+    ],
+    "capabilities": {
+      "jet": true,
+      "sansAvantage": true,
+      "beats": [
+        "a-poudre-noire",
+        "devastatrice"
+      ]
+    }
+  },
+  {
+    "id": "marque-du-mutin",
+    "type": "qualities",
+    "label": "Marque du mutin",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "skeleton-crew",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "weapon-enc-range-damage-qualities-and",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "c8082d2a827426c3"
+        }
+      ]
+    },
+    "source": {
+      "book": "skeleton-crew",
+      "page": 22,
+      "note": "SKC 23 l.67"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "marque-du-mutin",
+                    "mutation": {
+                      "id": "pensees-envieuses"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "venin-d-araignee",
+    "type": "qualities",
+    "label": "Venin d’araignée",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spider-venom-arrows",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7cc7c0eba97cbfce"
+        }
+      ]
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 29,
+      "note": "TT 04 l.221"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "characteristic": "endurance",
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire",
+                "menace": "poison"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "empoisonne"
+                      },
+                      "value": 1
+                    },
+                    {
+                      "op": "effetDurable",
+                      "effet": "venin-qui-endort"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
   }
 ]

@@ -26,7 +26,7 @@ const competence = (id: string, label: string, book: string, coeur?: '4e' | '5e'
 const CAT = catalogueDeTest({
   'books.json': [livre('livre-de-test', 'LDT'), livre('autre-livre', 'AL')],
   'characteristics.json': [{ id: 'force', type: 'characteristics', label: 'Force', desc: 'Caractéristique de fixture.', abr: 'F', nature: 'roll', source: { book: 'livre-de-test', page: 1 } }],
-  'talents.json': [{ id: 'negociateur', type: 'talents', label: 'Négociateur', desc: 'Talent de test.', source: { book: 'livre-de-test', page: 1 }, max: 1, test: { raw: 'Calibrage', matches: [{ skill: { id: 'calibrage' } }] } }],
+  'talents.json': [{ id: 'negociateur', type: 'talents', label: 'Négociateur', desc: 'Talent de test.', source: { book: 'livre-de-test', page: 1 }, max: 1, test: { raw: 'Calibrage', matches: [{ skill: { id: 'calibrage' }, donne: 'drParNiveau' }] } }],
   [fichierDesCompetences]: [
     competence('calibrage', 'Calibrage', 'livre-de-test'), competence('arrimage', 'Arrimage', 'livre-de-test'),
     competence('marchandage', 'Marchandage', 'autre-livre', '4e'), competence('marchandage-5e', 'Marchandage (5e)', 'autre-livre', '5e'),
@@ -44,11 +44,11 @@ describe('les zones du Compendium', () => {
   });
 
   it('la recherche : ses résultats par catégorie, chacun suivi ; le filtre de livre reste, ses cochées filtrent les résultats', () => {
-    const z = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'ar' }));
+    const z = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'ma' }));
     expect(z['compendium.liste'].map((c) => [c.id, valeurs(c)])).toEqual([['resultats/skills', [['Arrimage', 'LDT'], ['Marchandage', 'AL']]]]);
     expect(z['compendium.liste'][0].valeurs[1].jeu).toEqual({ compendium: { geste: 'suivre', categorie: 'skills', id: 'marchandage' } });
     expect(z['compendium.recherche'].map((e) => e.id)).toEqual(['recherche', 'facette/book']);
-    const cochee = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'ar' }, { geste: 'facette', cle: 'book', valeur: 'AL' }));
+    const cochee = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'ma' }, { geste: 'facette', cle: 'book', valeur: 'AL' }));
     expect(cochee['compendium.liste'].map((c) => [c.id, valeurs(c)])).toEqual([['resultats/skills', [['Marchandage', 'AL']]]]);
   });
 

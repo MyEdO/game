@@ -11,15 +11,16 @@ import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { candidatsDuSlot, designationsFor, refKey, skillSlots } from '../engine/careerSlots';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { createHero } from '../engine/character';
-import { dispellableSpellsOn } from '../engine/dispel';
+import { sortsDissipables } from './combatFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { canauxDuDomaine, itemFromTrappingById } from '../engine/items';
 import { focusSkillFor } from '../engine/magic';
 import { estNeeEnPersonnage, type Possession } from '../engine/possession';
 import { garanti } from '../lib/garanti';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
+import { nourri } from '../engine/privation.testkit';
+import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import { clore, pratiquer } from './interlude.testkit';
 import { laBeteHorsRencontre } from './monde/spawn';
 import type { CascadeStep } from './pendings';
@@ -48,7 +49,7 @@ function ouvrir(o: { domaines?: string[]; chaos?: string; interlude?: boolean; s
   h.characteristics = { ...h.characteristics, intelligence: 60, 'force-mentale': 60 };
   h.skills = [
     ...h.skills.filter((s) => s.id !== 'focalisation' && s.id !== 'langue'),
-    ...[...domaines, ...(o.chaos ? ['dhar'] : [])].map((spec) => ({ id: 'focalisation', spec, characteristic: 'force-mentale' as const, advances: 35 })),
+    ...[...new Set([...domaines.flatMap((d) => canauxDuDomaine(d)), ...(o.chaos ? ['dhar'] : [])])].map((spec) => ({ id: 'focalisation', spec, characteristic: 'force-mentale' as const, advances: 35 })),
     { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 },
   ];
   h.talents = [
@@ -56,10 +57,11 @@ function ouvrir(o: { domaines?: string[]; chaos?: string; interlude?: boolean; s
     ...(o.chaos ? [{ talentId: 'magie-du-chaos', spec: o.chaos, times: 1 }] : []),
   ];
   h.spells = o.sorts ?? [RITUEL];
-  h.items = (o.objets ?? [OBJET]).map((x) => garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'));
+  h.items = (o.objets ?? [OBJET]).map((x) => ({ ...garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'), ...(x === 'grimoire' ? { sortsEcrits: [RITUEL] } : {}) }));
   Object.assign(h, { fate: 2, resilience: 2 });
-  const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [h] } });
+  const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [nourri(h)] } });
   banc.actions.lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   banc.setState({ possessions: Array.from({ length: o.familiers ?? 0 }, (_, i): Possession => (
     { uid: `ancien-${i}`, nature: 'bete', ownerId: h.id, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: COMBAT } })) });
   if (o.interlude) {
@@ -101,7 +103,7 @@ const commencer = (b: Banc, ...sacrifices: string[]) => {
   for (const cle of sacrifices) { expect(genre(b)).toBe('choixDeclenche'); jouer(b, cle); }
   expect(genre(b)).toBe('tourDuRituel');
 };
-const [BLESSURE, DESTIN, RESILIENCE] = ['oui', 'non.oui', 'non.non'];
+const [BLESSURE, DESTIN, RESILIENCE] = ['blessures', 'destin', 'resilience'];
 const incanter = (b: Banc, de = REUSSI) => {
   jouer(b, 'incanter');
   b.actions.jetLancer('incantation');
@@ -162,6 +164,9 @@ describe('le titre de la fenêtre', () => {
     let choix = 0;
     for (; genre(b) === 'choixDeNaissance'; choix++) { expect(titre()).toBe(naissance); jouer(b, etape(b)!.defaultChoice!); }
     expect(choix).toBeGreaterThan(3);
+    let des = 0;
+    for (; genre(b) === 'naissance'; des++) { expect(titre()).toBe(naissance); jouer(b); }
+    expect(des).toBeGreaterThan(9);
     expect([b.getState().pendingCascade, b.getState().suspendedCascades]).toEqual([null, []]);
   });
 });
@@ -183,7 +188,7 @@ describe('les choix d’avant paiement', () => {
     lancer(b);
     choisir(b, SORTS);
     commencer(b, DESTIN);
-    expect(Object.values(aboutir(b).corps!.careerSlotChoices![SORTS])).toEqual(expect.arrayContaining([refKey('focalisation', 'demonologie'), refKey('magie-des-arcanes', 'demonologie')]));
+    expect(Object.values(aboutir(b).corps!.careerSlotChoices![SORTS])).toEqual(expect.arrayContaining([refKey('focalisation', 'dhar'), refKey('magie-des-arcanes', 'demonologie')]));
   });
 
   it('plusieurs Domaines : celui qui admet la catégorie se choisit, un seul ne se demande pas (VDM 13 l.384)', () => {
@@ -368,7 +373,7 @@ describe('le sacrifice (VDM 02 l.507, l.513)', () => {
     const { b } = payes([BLESSURE]);
     const max = mage(b).wounds.max;
     aboutir(b);
-    expect(dispellableSpellsOn(b.getState().party).map((d) => d.spellId)).toEqual([]);
+    expect(sortsDissipables(b.getState()).map((d) => d.spellId)).toEqual([]);
     b.actions.dissiperLeSort(mage(b).id, RITUEL, mage(b).id);
     draineCascade(b.getState);
     expect(mage(b).wounds.max).toBe(max);
@@ -432,7 +437,7 @@ describe('la Focalisation du familier est celle que lisent les sorts de son Doma
     for (const x of c.skills.filter((s) => s.id === 'focalisation')) expect(focusSkillFor({ ...c, skills: [x] }, sort)).toBe(x);
     const slots = skillSlots(levelsForCareer(c.career!, cat), 1, cat).filter((s) => s.options.some((o) => o.optionId === 'focalisation'));
     expect(slots).toHaveLength(categorie === COMBAT ? 0 : 1);
-    const cle = refKey('focalisation', domaine);
+    const cle = refKey('focalisation', canauxDuDomaine(domaine, cat)[0]);
     const { [slots[0]?.key]: designee } = designationsFor(c, c.career!, cat);
     if (categorie === SORTS) expect([candidatsDuSlot(slots[0], cat).includes(cle), designee]).toEqual([true, cle]);
     else expect(designee).toBeUndefined();

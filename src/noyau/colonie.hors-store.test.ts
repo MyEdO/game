@@ -151,12 +151,12 @@ const fret = (enc: number): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 
 const ABATTAGE: Flow = {
   kind: 'sequence', etapes: [
     fret(10),
-    { kind: 'choix', invite: 'Double quart', oui: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: fret(10), echec: { kind: 'sequence', etapes: [
+    { kind: 'choix', invite: 'Double quart', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: fret(10), echec: { kind: 'sequence', etapes: [
       { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }] } },
       { kind: 'si', condition: { kind: 'all', of: [{ kind: 'slThreshold', op: '<=', value: -4 }, { kind: 'regle', regle: { id: idDeFixtureSousCatalogue('regleOptionnelle', REGLE, undefined, DES_IDS) }, valeur: true }] },
         alors: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'exposeDisease', disease: { id: idDeFixtureSousCatalogue('maladie', MALADIE, undefined, DES_IDS) } }] } } },
-    ] } } },
-    { kind: 'choix', invite: 'Équipe', oui: { kind: 'test', test: { skill: { id: 'commandement' }, difficulty: 'accessible' }, reussite: fret(20), echec: fret(10) } },
+    ] } } }, { id: 'non', label: 'Non' }] },
+    { kind: 'choix', invite: 'Équipe', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'test', test: { skill: { id: 'commandement' }, difficulty: 'accessible' }, reussite: fret(20), echec: fret(10) } }, { id: 'non', label: 'Non' }] },
   ],
 };
 

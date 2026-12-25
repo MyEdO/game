@@ -46,7 +46,7 @@ describe('émissions du coup encaissé hors bataille (#3984)', () => {
     expect(hasCondition(H, 'empoisonne')).toBe(true);
   });
 
-  it('porteur d’un retrait du jeu réduit à 0 PB et Inconscient par un verbe de la partie : banni (`onSlain`) : LDB 85 l.98', () => {
+  it('porteur d’un retrait du jeu réduit à 0 PB et Inconscient par un verbe de la partie : banni (`onZeroWounds`) : LDB 85 l.98', () => {
     const { banc, H } = horsBataille(testScene());
     const demon = heroDuDuel();
     demon.id = 'demon';

@@ -11,7 +11,6 @@ import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
 import { hasCondition } from '../../engine/conditions';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { applyTriggeredEffects } from '../triggeredEffects';
 import { imposerLesD100 } from '../battleRng.testkit';
 import type { TriggeredEffect } from '../../engine/flowCore';
@@ -81,7 +80,7 @@ describe('Test de donnée à DR exigé (`FlowTest.requireSL`) : la branche suit 
 });
 
 /** Le Test de Force à DR +3 exigé et DR +2 accordé au jeteur : le d100 75 (DR +1) l'atteint. */
-const BONUS: FlowTest = { ...TEST, bonusSL: 2 };
+const BONUS: FlowTest = { ...TEST, bonusSL: [{ dr: 2, label: 'Bonus de la fixture' }] };
 /** La branche `reussite` du Test : elle pose l'État de la fixture sur son porteur. */
 const REUSSITE = ECHEC;
 
@@ -89,7 +88,7 @@ describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à
   afterEach(() => { vi.restoreAllMocks(); });
 
   it('la ligne du bonus renvoie à la fiche du foyer de l’enjeu du Test', () => {
-    expect(surLeDRDuJeteur(BONUS, undefined, null, catalogueDuProcessus()).surLeDR).toEqual([expect.objectContaining({ dr: 2, ref: { category: 'etats', id: MARQUE } })]);
+    expect(surLeDRDuJeteur(BONUS, { flags: {}, gameTime: 0 }, CAT).surLeDR).toEqual([expect.objectContaining({ dr: 2, label: 'Bonus de la fixture', ref: { category: 'etats', id: MARQUE } })]);
   });
 
   it('Test de scène (`openSkillTest`) : DR +1 et +2 accordés atteignent le DR exigé, branche réussite', () => {
@@ -127,6 +126,7 @@ describe('Test opposé : la branche lit le DR net et la Maladresse du jet propre
 
   /** Le Test opposé des deux camps à Force 50, le porteur au dé `sien`, l'attaquant au dé `autre`, par la `voie`. */
   function marqueApres(voie: 'étape' | 'bande' | 'sans fenêtre', sien: number, autre: number, branches: { reussite: Flow; echec: Flow }): boolean {
+    vi.restoreAllMocks();
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     for (const c of [H, E]) c.characteristics.force = 50;
     const [porteur, adverse] = voie === 'sans fenêtre' ? [E, H] : [H, E];

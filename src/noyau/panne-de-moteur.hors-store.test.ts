@@ -323,6 +323,16 @@ describe('la fuite brûle la personne au moteur, l’explosion tout le compartim
     expect(get().journal.flatMap((e) => (e.sorte === 'critiqueDeNavire' ? [e.critique.localisation] : []))).toEqual(touchees);
   });
 
+  it('l’explosion : la Blessure critique de la personne se joue avant le Critique de la coque', () => {
+    ouvrir();
+    set({ party: get().party.map((h) => (h.id === INGENIEUR ? { ...h, wounds: { ...h.wounds, current: 1 } } : h)) });
+    partir('mer');
+    subirLesCritiques(banc, { coqueId: coque().id, file: [{ id: 'moteur' }] }, { critique: 99, rangee: 9 });
+    const joues: [string, string | undefined][] = [];
+    for (let i = 0; i < 20 && courante() && !joues.some(([genre]) => genre === 'critiqueDeNavire'); i++) { joues.push([courante()!.kind, courante()!.actorId]); avanceEtapeCascade(get, (st) => (st.de ? 9 : 98)); }
+    expect([joues[0], joues[joues.length - 1]]).toEqual([['critique', INGENIEUR], ['critiqueDeNavire', undefined]]);
+  });
+
   it('le moteur détruit se rachète au chantier', () => {
     ouvrir();
     subir('mer', 99);

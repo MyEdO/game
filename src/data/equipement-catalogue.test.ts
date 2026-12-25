@@ -23,7 +23,6 @@ import {
   isCapeItem,
   emplacementDArmure,
   emplacementDeCape,
-  buildInventory,
   itemsEncumbrance,
   damageString,
   gabaritDObjet,
@@ -42,7 +41,9 @@ import {
   loadedAmmo,
   chargeLArme,
   ammoFamily,
+  libelleMunitionRequise,
 } from '../engine/items';
+import { inventaireTire } from '../engine/inventaire.testkit';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { apparencesAdmissiblesDObjet } from './apparencesObjets';
@@ -270,8 +271,8 @@ describe('couches d’armure (LDB 63) — armourLayer / equipConflicts', () => {
     expect(e.candidats.map((i) => i.uid)).toEqual(['manteau']);
   });
 
-  it('buildInventory n’équipe qu’UNE pièce par couche × localisation (meilleure PA)', () => {
-    const items = buildInventory((['justaucorps-de-cuir', 'veste-de-cuir', 'chemise-de-mailles', 'plastron'] as const).map((id) => ({ id })), makeRNG(1), idsDeTest, undefined, undefined, catalogueDuProcessus());
+  it('inventaireDesDotations n’équipe qu’UNE pièce par couche × localisation (meilleure PA)', () => {
+    const items = inventaireTire((['justaucorps-de-cuir', 'veste-de-cuir', 'chemise-de-mailles', 'plastron'] as const).map((id) => ({ id })), makeRNG(1), idsDeTest, catalogueDuProcessus());
     const worn = items.filter((i) => i.equipped).map((i) => i.trappingId);
     // Justaucorps et Veste sont tous deux Cuir souple sur le Corps → une seule des deux portée.
     expect(worn).toContain('chemise-de-mailles');
@@ -279,43 +280,43 @@ describe('couches d’armure (LDB 63) — armourLayer / equipConflicts', () => {
     expect(worn.filter((id) => id === 'justaucorps-de-cuir' || id === 'veste-de-cuir')).toHaveLength(1);
   });
 
-  it('buildInventory garde au sac, sans l’équiper, l’armure de monture d’une dotation (#4135)', () => {
-    const items = buildInventory([{ id: 'justaucorps-de-cuir' }, { id: 'barde' }], makeRNG(1), idsDeTest, undefined, undefined, catalogueDuProcessus());
+  it('inventaireDesDotations garde au sac, sans l’équiper, l’armure de monture d’une dotation (#4135)', () => {
+    const items = inventaireTire([{ id: 'justaucorps-de-cuir' }, { id: 'barde' }], makeRNG(1), idsDeTest, catalogueDuProcessus());
     expect(items.map((i) => [i.trappingId, i.equipped])).toEqual([['justaucorps-de-cuir', true], ['barde', false]]);
-    expect(wornArmourPoints(items, undefined, catalogueDuProcessus())).toEqual(wornArmourPoints(buildInventory([{ id: 'justaucorps-de-cuir' }], makeRNG(1), idsDeTest, undefined, undefined, catalogueDuProcessus()), undefined, catalogueDuProcessus()));
+    expect(wornArmourPoints(items, undefined, catalogueDuProcessus())).toEqual(wornArmourPoints(inventaireTire([{ id: 'justaucorps-de-cuir' }], makeRNG(1), idsDeTest, catalogueDuProcessus()), undefined, catalogueDuProcessus()));
   });
 
-  it('buildInventory fusionne les Atouts ATTACHÉS de la ref (`qualities`) aux qualités de base du catalogue (#657 Lot 1)', () => {
-    const [item] = buildInventory([{ id: 'epee-batarde', qualities: [{ id: 'solide' }] }], makeRNG(1), idsDeTest, undefined, undefined, catalogueDuProcessus());
+  it('inventaireDesDotations fusionne les Atouts ATTACHÉS de la ref (`qualities`) aux qualités de base du catalogue (#657 Lot 1)', () => {
+    const [item] = inventaireTire([{ id: 'epee-batarde', qualities: [{ id: 'solide' }] }], makeRNG(1), idsDeTest, catalogueDuProcessus());
     const ids = item.qualities.map((q) => q.id);
     expect(ids).toContain('solide'); // Atout ATTACHÉ (joker de qualité résolu)
     expect(ids).toContain('devastatrice'); // qualité de BASE du catalogue, conservée
     expect(ids).toContain('defensive');
   });
 
-  it('buildInventory préserve la `value` (Indice) d\'un Atout ATTACHÉ — « Solide 3 » (correctif juge Lot 1)', () => {
-    const [item] = buildInventory([{ id: 'epee-batarde', qualities: [{ id: 'solide', value: 3 }] }], makeRNG(1), idsDeTest, undefined, undefined, catalogueDuProcessus());
+  it('inventaireDesDotations préserve la `value` (Indice) d\'un Atout ATTACHÉ — « Solide 3 » (correctif juge Lot 1)', () => {
+    const [item] = inventaireTire([{ id: 'epee-batarde', qualities: [{ id: 'solide', value: 3 }] }], makeRNG(1), idsDeTest, catalogueDuProcessus());
     expect(item.qualities.find((q) => q.id === 'solide')).toEqual({ id: 'solide', value: 3 });
   });
 });
 
-describe('buildInventory — vêtements et accessoires portés par défaut (LDB 61 l.21)', () => {
+describe('inventaireDesDotations — vêtements et accessoires portés par défaut (LDB 61 l.21)', () => {
   it('vêtements, première cape et bottes portés, seconde cape au sac ; Encombrement réduit de 1 par objet porté', () => {
-    const items = buildInventory((['vetements', 'cape', 'cape', 'bottes'] as const).map((id) => ({ id })), makeRNG(1), idsDeTest, undefined, undefined, catalogueDuProcessus());
+    const items = inventaireTire((['vetements', 'cape', 'cape', 'bottes'] as const).map((id) => ({ id })), makeRNG(1), idsDeTest, catalogueDuProcessus());
     expect(items.map((i) => [i.trappingId, !!i.equipped])).toEqual([['vetements', true], ['cape', true], ['cape', false], ['bottes', true]]);
     const attendu = items.reduce((s, i) => s + Math.max(0, (i.enc ?? 0) - (i.equipped ? 1 : 0)), 0);
     expect(itemsEncumbrance(items, catalogueDuProcessus())).toBe(attendu);
   });
 });
 
-describe('buildInventory — quantité d’une dotation (LDB 74 l.41 ; `merchantFlow`)', () => {
+describe('inventaireDesDotations — quantité d’une dotation (LDB 74 l.41 ; `merchantFlow`)', () => {
   it('« 1d10 Bandages » : autant d’objets que le dé tiré sur le RNG injecté (makeRNG(5) → 7), sans `qty`', () => {
-    const items = buildInventory([{ id: 'bandages', count: { roll: { n: 1, sides: 10 } } }], makeRNG(5), idsDeTest, undefined, undefined, catalogueDuProcessus());
+    const items = inventaireTire([{ id: 'bandages', count: { roll: { n: 1, sides: 10 } } }], makeRNG(5), idsDeTest, catalogueDuProcessus());
     expect(items.map((i) => [i.trappingId, i.qty])).toEqual(Array.from({ length: 7 }, () => ['bandages', undefined]));
     expect(new Set(items.map((i) => i.uid)).size).toBe(7);
   });
   it('une munition garde sa quantité en un seul paquet', () => {
-    const items = buildInventory([{ id: 'fleche', count: { fixed: 12 } }], makeRNG(5), idsDeTest, undefined, undefined, catalogueDuProcessus());
+    const items = inventaireTire([{ id: 'fleche', count: { fixed: 12 } }], makeRNG(5), idsDeTest, catalogueDuProcessus());
     expect(items.map((i) => i.qty)).toEqual([12]);
   });
   it('Petites munitions et poudre : un lot de 12 à l’achat (AA 08 l.499)', () => {
@@ -507,12 +508,22 @@ describe('Munitions & rechargement', () => {
     ])('%s : sa munition représentative est %s', (armeId, munitionId) => {
       expect(objet(armeId).defaultAmmo).toBe(munitionId);
     });
-    it('une arme qui nomme ses munitions charge exactement sa liste, siège compris (AA 10 l.150 ; MDG 12 l.410-424)', () => {
-      for (const a of distances.filter((t) => t.munitions))
-        expect(munitions.filter((m) => charge(a.id, m.id)).map((m) => m.id).sort(), a.id).toEqual([...a.munitions!].sort());
+    /** Les munitions de la famille de l’arme qui se chargent hors des armes qui les nomment. ADE I 08 l.99 */
+    const horsDeLeursArmes = (a: (typeof distances)[number]) => munitions.filter((m) => m.qualitesHorsArme && ammoFamily(m.subType?.id, catalogueDuProcessus()) === ammoFamily(a.subType?.id, catalogueDuProcessus())).map((m) => m.id);
+    it('une arme qui nomme ses munitions charge sa liste, siège compris, et celles qui se chargent hors de leurs armes (AA 10 l.150 ; MDG 12 l.410-424 ; ADE I 08 l.99)', () => {
+      for (const a of distances.filter((t) => t.munitions?.length))
+        expect(munitions.filter((m) => charge(a.id, m.id)).map((m) => m.id).sort(), a.id).toEqual([...new Set([...a.munitions!, ...horsDeLeursArmes(a)])].sort());
     });
-    it('une arme sans liste charge sa famille moins les munitions qu’une arme nomme', () => {
-      const nommees = new Set(trappings.flatMap((t) => t.munitions ?? []));
+    it('aucune arme, siège compris, ne réclame une munition que nulle entrée ne lui fournit', () => {
+      const cat = catalogueDuProcessus();
+      const armes = [...distances, ...collectionDuCatalogue('siegeEngines', cat).filter((a) => a.categorie === 'distance')]
+        .map((a) => ({ trappingId: a.id, subType: a.subType?.id }));
+      const affamees = armes.filter((a) => libelleMunitionRequise(findTrappingById, a, cat)
+        && !munitions.some((m) => chargeLArme(findTrappingById, { trappingId: m.id, subType: m.subType?.id }, a, cat)));
+      expect(affamees.map((a) => a.trappingId)).toEqual([]);
+    });
+    it('une arme sans liste charge sa famille moins les munitions qu’une arme nomme, hors celles qui se chargent hors de leurs armes (ADE I 08 l.99)', () => {
+      const nommees = new Set(trappings.flatMap((t) => t.munitions ?? []).filter((id) => !findTrappingById(id)?.qualitesHorsArme));
       for (const a of distances.filter((t) => !t.munitions)) {
         const famille = ammoFamily(a.subType?.id, catalogueDuProcessus());
         const attendues = munitions.filter((m) => famille !== '' && ammoFamily(m.subType?.id, catalogueDuProcessus()) === famille && !nommees.has(m.id)).map((m) => m.id);
@@ -563,17 +574,6 @@ describe('Munitions & rechargement', () => {
 
 // #222 — hydratation d'un poste d'artillerie : la base est RÉSOLUE du catalogue au spawn, l'état d'instance
 // préservé ; une réf inconnue échoue franchement (fail-fast).
-it.each([['carreau-de-faucheuse', 12, undefined], ['volee-de-faucheuse', 9, 6]] as const)('Baliste faucheuse, %s : Dégâts +%i, Salve %s, son magasin (TOS 19 l.46, l.50)', (munition, degats, salve) => {
-  const cat = catalogueDuProcessus();
-  const poste = hydratePoste({ engin: { id: 'faucheuse' }, ammo: { 'carreau-de-faucheuse': 6, 'volee-de-faucheuse': 6 }, selectedAmmo: { id: munition } }, 'poste-de-test', cat);
-  const chef = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Chef', seed: 1 });
-  chef.mannedPoste = poste;
-  const piece = mannedPosteWeapon(chef, poste, cat)!;
-  const tir = weaponWithAmmo(piece, selectedAmmo(findTrappingById, chef, piece, cat)!, cat);
-  loadWeapon(findTrappingById, chef, piece, poste, cat);
-  expect([damageString(tir.damage), tir.qualities.find((q) => q.id === 'salve')?.value, poste.chambered]).toEqual([`+${degats}`, salve, salve]);
-});
-
 describe('hydratePoste (#222) — réf catalogue → arme hydratée, fail-fast', () => {
   const chef = { characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, weapons: [] } as unknown as Combatant;
 

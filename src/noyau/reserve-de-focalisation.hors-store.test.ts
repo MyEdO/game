@@ -67,7 +67,7 @@ describe('réserve de Focalisation — focaliser puis lancer un autre sort du m�
     const w = sorciere();
     banc.setState({ party: [w] });
     focaliserJusquA(banc.getState, w.id, PETIT.id, 2);
-    expect(banc.getState().party.find((h) => h.id === w.id)!.focus).toEqual({ spell: PETIT.id, dr: 2 });
+    expect(banc.getState().party.find((h) => h.id === w.id)!.focus).toEqual({ spell: PETIT.id, domaine: DOMAINE_A.id, dr: 2 });
 
     banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId: GRAND.id, missile: false, result: null } });
     banc.getState().jetLancer('incantation');
@@ -233,7 +233,7 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
     const w = sorciere();
     w.talents = [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id as never, times: 1 }];
     w.spells = (w.spells ?? []).filter((s) => s !== GRAND.id);
-    w.items = [...(w.items ?? []), { uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 1, equipped: false } as ItemInstance];
+    w.items = [...(w.items ?? []), { uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: [GRAND.id, DE_ZONE.id, SUR_SOI.id], qualities: [], enc: 1, equipped: false } as ItemInstance];
     w.items.push({ uid: 'epee', label: 'Épée de test', kind: 'melee', hands: 1, qualities: [], enc: 1, equipped: true } as ItemInstance);
     Object.assign(w, { loadouts: [{ id: 'arme', main: 'epee' }, { id: 'vide' }], activeLoadoutId: 'arme' });
     return w;
@@ -353,7 +353,7 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
 
   it('les emplacements rapides ne se garnissent pas d’un Sort lu au grimoire', () => {
     const w = materialiserLaBarre({ ...lectrice(), barre: undefined }, () => undefined);
-    const cles = Object.values(w.barre?.capacites ?? {}).map((e) => e?.cle);
+    const cles = Object.values(w.barre?.rangs ?? {}).map((e) => e?.cle);
     expect(cles).toContain(`sort-${PETIT.id}`);
     expect(cles).not.toContain(`sort-${GRAND.id}`);
   });

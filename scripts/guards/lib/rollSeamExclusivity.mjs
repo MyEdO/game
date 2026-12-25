@@ -29,7 +29,7 @@ import { ast, analyserCorpus, avecAnalyse } from './dialecte.mjs';
 //      lue sur la seule instruction, elle blanchit ce Test et un Test OPPOSÉ maison entier.
 //
 // ANGLE MORT de (M) : le critère est celui de la CONSOMMATION IMMÉDIATE. Un dé dont le
-// résultat transite par un appel intermédiaire (`mutationKindFor(roll)`, `petitePriereAnswered(roll,
+// résultat transite par un appel intermédiaire (`mutationKindFor(roll)`, `issueDuDe(roll,
 // seuil)`) reste une violation — resserrement délibéré : la forme relâchée blanchirait aussi le jet
 // de l'ADVERSAIRE d'un Test opposé passé à sa fabrique.
 //
@@ -302,7 +302,7 @@ function estAppelDeDe(node) {
  * LA CLÔTURE SUIT TOUT APPEL DU MOTEUR, export compris. Une fonction compte si elle appelle une
  * primitive de dé (`AMORCE_DES`) ou un `.int(` DANS SON CORPS, **ou** une fonction du moteur qui
  * compte : helper module-local comme export
- * (`creation.tirerLesDetails` → `rollAge` → `roll`).
+ * (`critical.resolveCritique` → `lancerDuTableau` → `rollDice`).
  * Raison : la garde ne scanne pas le moteur (règle 3), le dé d'un export qu'un autre export compose
  * n'a donc qu'UN site visible, l'appel consommateur de l'export composé. S'arrêter à l'export appelé
  * effaçait ce dé du compte, et regrouper des tirages derrière un export faisait baisser le stock sans

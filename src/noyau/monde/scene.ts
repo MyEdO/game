@@ -214,6 +214,8 @@ export interface SceneEntity {
     charAdvances?: Partial<Record<import('../../engine/types').CharKey, number>>;
     /** Gabarits de créature appliqués au profil au spawn, et leurs choix (`refusDesGabarits`). CRB 113 ; MyEdO/game#6005 */
     gabarits?: import('../../data/schemas/grammaire/gabaritDeCreature').GabaritApplique[];
+    /** Ses emplacements rapides au début du combat, recopiés sur son combattant (`Combatant.barre`). MyEdO/game#7796 */
+    barre?: import('../../engine/types').DispositionConsole;
     /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. `false`/absent = PNJ visible
      *  qui devient hostile au déclenchement. */
     hiddenUntilCombat?: boolean;
@@ -470,10 +472,10 @@ export const CHAMPS_DU_PLAN = [
   'dimensions', 'metresPerTile', 'reliefDefaults', 'layers', 'walls', 'entities', 'flags', 'effectZones', 'zoneJouable',
 ] as const satisfies readonly (keyof Scene)[];
 
-/** Les champs de la scène que lit son volume (`volumeDuMonde`, `src/noyau/monde/volume/volume.ts`) : ceux du plan, et
- *  l'architecture, les emprises, leurs bâtiments et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
+/** Les champs de la scène que lit son volume (`volumeDuMonde`, `src/noyau/monde/volume/volume.ts`) : ceux du plan, son
+ *  déplacement, et l'architecture, les emprises, leurs bâtiments et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
  *  (`SceneDuVolume`), sa projection et les dépendances de son mémo en sont tirés. */
-export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'batiments', 'emprises', 'roofDefaults'] as const;
+export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'batiments', 'deplacement', 'emprises', 'roofDefaults'] as const;
 
 /** Les champs de la scène que lisent ses nappes de toit (`resolveNappes`, `buildRoofs`), corps et emprises, et ses couronnes
  *  (`couronnesDuMonde`, `src/noyau/monde/volume/volume.ts`) : le type de leur vue (`SceneDesToits`,
@@ -988,8 +990,8 @@ export function structureDownKey(x: number, y: number, side: WallSide, z = 0): s
 /** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, porte secrète révélée et tentée, structure abattue. */
 export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: WallSide, z?: number) => string)[] = [doorKey, secretKey, secretTenteKey, structureDownKey];
 
-/** La structure de cette arête est-elle ABATTUE ? Flag runtime override ; absent = intacte (false). Une
- *  structure abattue ne bloque plus ni la vue ni le passage (la brèche est ouverte). */
+/** Cette arête, à Structure ou nue, est-elle ABATTUE ? Flag runtime override ; absent = intacte (false). Une
+ *  arête abattue ne bloque plus ni la vue ni le passage (la brèche est ouverte). */
 export function structureIsDown(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   return scene.flags?.[structureDownKey(seg.x, seg.y, seg.side, seg.z ?? 0)] === true;
 }
@@ -1001,10 +1003,10 @@ export function structureAt(scene: Pick<Scene, 'walls'>, x: number, y: number, s
   return aretesA(scene, x, y, side, z).find((w) => !!w.structure);
 }
 
-/** Pose l'état ABATTU/INTACT d'une structure d'arête (flag runtime) — renvoie une NOUVELLE Scène. No-op
- *  (même réf) si aucune structure n'est posée sur l'arête. PUR. */
+/** Pose l'état ABATTU/INTACT d'une arête, à Structure ou nue (flag runtime) — renvoie une NOUVELLE Scène. No-op
+ *  (même réf) sans segment sur l'arête. PUR. */
 export function setStructureDown<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, down: boolean): S {
-  if (!structureAt(scene, x, y, side, z)) return scene;
+  if (!aretesA(scene, x, y, side, z).length) return scene;
   return { ...scene, flags: { ...scene.flags, [structureDownKey(x, y, side, z)]: down } };
 }
 
@@ -1037,11 +1039,11 @@ export function setTileCollapsed<S extends Pick<Scene, 'flags'>>(scene: S, x: nu
 }
 
 /** Une arête est-elle OUVERTE (ne bloque NI passage NI vue) ? Prédicat CANONIQUE unique des deux modes
- *  d'ouverture : porte ouverte OU structure abattue. Sinon l'arête bloque (mur plein, porte fermée,
+ *  d'ouverture : porte ouverte OU arête abattue. Sinon l'arête bloque (mur plein, porte fermée,
  *  porte secrète masquée, structure intacte). `wallBetween` (franchissabilité) s'y branche directement ; la TRANSPARENCE passe
  *  par `areteOcculte`, qui compose ce prédicat avec l'opacité déclarée de la Structure. */
 export function wallIsOpen(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
-  return (porteEnJeu(scene, seg) && doorIsOpen(scene, seg)) || (!!seg.structure && structureIsDown(scene, seg));
+  return (porteEnJeu(scene, seg) && doorIsOpen(scene, seg)) || structureIsDown(scene, seg);
 }
 
 /** Le segment `seg` porte-t-il une échelle (`climb`, LDB 15 l.55) ? */

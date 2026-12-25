@@ -6,7 +6,7 @@ Sources au dépôt : trois écrans de `sources/maquettes/`, chacun la liste de s
 `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) : `halle` (`halle-achat`, `halle-vente`, et `la-main`, la halle vue d'un invité, au compte rendu de `outils.md`), `marchandage` (`marchandage-avant-le-de`,
 `marchandage`) et `port` (`port`, `port-negoce`, `port-achat`, `port-chantier`, `port-recrutement`,
-`port-recrutement-surcharge`, `port-avitaillement`). Le kit les dessine sur les zones de l'hôte (`src/hote/commerce.ts`,
+`port-recrutement-surcharge`, `port-avitaillement`), et `tenir-un-lieu` et `gouverner-une-ville` (sections du même nom). Le kit les dessine sur les zones de l'hôte (`src/hote/commerce.ts`,
 `src/hote/arrivee.ts`) : gabarits `commerce` (`hotes/kit/commerce.ts`) et `escale` (`hotes/kit/escale.ts`, le port vu comme
 un lieu et les trois arrivées de `voyage.md`), l'achat et la vente composés par `sources/maquettes/negoce.ts` ; le Marchandage
 est la fenêtre du jet du kit (`hotes/kit/tour.ts`) à la place du groupe. Les décors de la halle et du quai et la carte du
@@ -15,7 +15,8 @@ Premières maquettes : chaque « choix à valider » attend l'utilisateur.
 - À valider (#4585) : la page d'un service garde au pied de son corps une place fixe (`page/pied`, 50 de haut),
   vide quand rien n'y va ; les bourses du groupe y tiennent en une rangée de cinq cases : chaque héros par son
   portrait et sa part, ce que sa bourse contient au survol, le −/+ autour du portrait de la part réglée, puis le
-  total des parts ; le corps raccourci d'autant dans tous les états.
+  total des parts ; le corps raccourci d'autant dans tous les états, sauf sur une page à cinq voies ou plus où rien ne se paie
+  (`page/corps-sans-pied`, #7791).
 - À valider (#4585) : pour tenir dans ce corps, une voie de la page (vente, travail du chantier, soin) montre son
   nom, son Test et son prix, ce qu'elle fait au survol ; le seuil de la recherche d’acheteur passe dans son Test (« Acheteur ≤ 60, puis Marchandage ») ;
   la phrase qui explique une quantité ou une ligne passe au survol de son libellé (la part minimale du négociant,
@@ -178,6 +179,34 @@ bandeau de jet opposé est celui du combat.
 - À valider : les jours de vivres que l'achat donne à l'équipage ne sont pas montrés (aucun lecteur ne les sert) ;
   l'Encombrement des vivres dans la cale non montré.
 - À valider (#4585) : la cale du port dit ses vivres et son eau douce sur une ligne.
+
+## tenir-un-lieu (2026-12-24, #7672)
+- Le lieu dont le groupe voit les hommes, au gabarit `commerce` : `sources/maquettes/tenir-un-lieu.ts`, cinq états validés
+  le 2026-12-24 (`../validees.json`). `lieu-hommes` : les hommes par poste, ceux que l'on mobilise ou que l'on laisse, leur
+  solde ; `lieu-travaux` : les travaux de défense et leur équipe ; `lieu-chefs` : un chef par poste, qui prend ou quitte sa
+  place ; `lieu-habitants` : ce que la semaine fait à la Popularité, l'indemnité ; `lieu-vu-du-dehors` : le lieu qu'un autre commande.
+- Le décor `champ` est celui de la bataille de masse (`decorDeLaBataille`, `hotes/kit/bataille.ts`).
+- Zones : `src/hote/lieuTenu.ts`, sur `src/noyau/lieuTenuEnVue.ts`. Verbes : `affecterDesHommes`, `prendreLePoste`,
+  `quitterLeCommandement`, `indemniserLesHabitants`.
+- RAW : travaux EERC 103 l.11-41 ; corvée EERC 104 l.25 ; habitants EERC 108 l.5-39.
+
+## gouverner-une-ville (2026-12-24, #7769)
+- La ville dont le groupe voit le conseil, au gabarit `commerce` : `sources/maquettes/gouverner-une-ville.ts`, quatre états
+  validés le 2026-12-24 (`../validees.json`). `conseil-qui-vote` : l'affaire à trancher, ses issues et leurs voix ;
+  `seigneur-sous-influence` : les voix du conseil et les cinq façons de peser sur l'une d'elles, une par ligne (#7791) ; `charge-a-prendre` : les sièges, celui
+  qu'un héros brigue ; `ville-que-l-on-gouverne` : l'humeur, la caisse, et les règles qu'un élu propose de changer.
+- Le décor `salle` est celui des soins entre héros, la salle qui recule derrière eux.
+- Zones : `src/hote/villeGouvernee.ts`, sur `src/noyau/villeEnVue.ts`. Verbes : `src/noyau/siegerEnVille.ts`.
+- « Écarter la rivale » attend l'intrigue (#7489).
+- RAW : EERC 100 l.63 ; LDB 09 l.91-93 ; MCLB 02 l.2304 ; MSR 04 l.303-307 ; EDOC 05 l.238-240 ; EDO 10 l.23-39.
+
+## prisonniers (2026-12-24, #7707)
+- Les captifs que garde le groupe et les siens aux mains d'un autre, au gabarit `commerce` : `sources/maquettes/prisonniers.ts`, trois
+  états validés le 2026-12-24 (`../validees.json`). `un-chef-captif` : un officier, sa garde, et ses cinq sorts, une ligne chacun ;
+  `une-troupe-rendue` : vingt soldats mal gardés, que l'on enrôle ; `un-des-votres-pris` : payer, échanger, ou s'évader.
+- Une voie fermée dit son refus à la place de ce qu'elle demande.
+- Zones : `src/hote/prisonniers.ts`, sur `src/noyau/captifsEnVue.ts`. Verbes : `src/noyau/sortDesCaptifs.ts`.
+- RAW : LDB 09 l.124 ; LDB 18 l.46 ; DSLF 086 l.11 ; DSLF 095 l.5-15.
 
 ## Non dessiné
 - L'achat à l'échoppe (acte individuel, payé par l'acheteur, #3004) n'a pas d'image dans cette famille.

@@ -1,9 +1,11 @@
-/** Les postes épinglés, distincts des affectations automatiques au moment du Test. MDG 13 à 15, MyEdO/game#5236. */
+/** Les postes épinglés, distincts des affectations automatiques au moment du Test ; un aéronef n'a que ses stations.
+ *  MDG 13 à 15 ; EER 014 l.7, MyEdO/game#5236. */
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { ActivityDef } from '../engine/activities';
+import { estUnAeronef } from '../engine/airNavigation';
 import { catalogueDu } from '../engine/catalogueDu';
 import { commerceDOpportunite } from '../engine/seaVoyage';
 import { scoreDuMoral } from '../engine/crewMorale';
@@ -54,7 +56,8 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   const stations = ouvertes.filter((x) => !x.posee);
   const attelages = ouvertes.filter((x) => tireLaCoque({ station: x.id }, cat));
   const essentiels = (id: string) => collectionDuCatalogue('crewTestTypes', cat).filter((x) => x.essential.id === id).map((x) => dataLabel(x.label, x.id));
-  const roles = collectionDuCatalogue('crewRoles', cat).map((r) => ({
+  const enVol = estUnAeronef(v.vehicleId, cat);
+  const roles = enVol ? [] : collectionDuCatalogue('crewRoles', cat).map((r) => ({
     id: r.id, label: r.label, desc: r.desc, icone: r.icon, essentiel: essentiels(r.id),
     competence: r.skills.map((c) => refLabel('skills', c, undefined, cat)).join(' / '),
   }));
@@ -73,7 +76,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   const { crew: marins, troupe } = shipboardSouls(s);
   return {
     catalogue: cat, nom: nomDuNavire(v, cat), marins, troupe,
-    coque, immobile, journee, encLibre: encLibreNominale(s, cat), moral: scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
+    coque, immobile, journee, encLibre: encLibreNominale(s, cat), moral: enVol ? null : scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
     // DPG 30 l.117
     reserve: jauge?.surete ? { libelle: jauge.label, score: etatDeLaJauge(v.jauges, jauge).score, surete: jauge.surete, bas: palierDeLaJauge(jauge, jauge.surete.min - 1)?.label } : null,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),

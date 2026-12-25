@@ -10,9 +10,11 @@ import { sizeGap, type SizeCategory } from './size';
 import { actorStatus } from './social';
 import { etatDeLaJauge, jaugesTenues } from './jauges';
 import { garanti } from '../lib/garanti';
+import { niveauDuTalent } from './talentsPossedes';
 import { formatDice, type DiceSpec } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
+import type { FormuleParDR } from '../data/schemas/grammaire/mecanique';
 import type { Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
 
 /** Le champ du contexte où se lit chaque DR du lancer qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
@@ -28,13 +30,13 @@ export type LectureDeCarac = (k: CharKey) => number;
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
  *  récompense (`bareme`), sa Corruption (`corruption`), ses doses du jour (`dosesDuJour`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`), son Mouvement (`mouvement`),
- *  ses crans de Taille sous une autre (`cransSousLaTaille`), son Standing (`standing`), pour un véhicule sa réserve (`reserve`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
+ *  ses crans de Taille sous une autre (`cransSousLaTaille`), le niveau de ses Talents (`niveauDuTalent`), son Standing (`standing`), pour un véhicule sa réserve (`reserve`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites ; pour une op, les Dégâts du coup
  *  qui la cause (`degatsDuCoup`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
   bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; dosesDuJour?: (objet: string) => number; paPortes?: () => number; paDuBouclier?: () => number; mouvement?: () => number;
-  cransSousLaTaille?: (taille: SizeCategory) => number; standing?: () => number;
+  cransSousLaTaille?: (taille: SizeCategory) => number; niveauDuTalent?: (id: string) => number; standing?: () => number;
   degatsDuCoup?: () => number; reserve?: (quoi: 'score' | 'marge') => number;
   cible?: Referent;
 }
@@ -58,6 +60,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   paDuBouclier: () => paDuBouclier(ref, cat),
   mouvement: () => effectiveMovement(ref, cat),
   cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, ref.size, cat)),
+  niveauDuTalent: (id) => niveauDuTalent(ref, id, cat),
   standing: () => actorStatus(ref, cat).standing,
   reserve: (quoi) => {
     const jauge = jaugesTenues(ref, cat).find((j) => j.porteur === 'vehicule');
@@ -108,6 +111,7 @@ export function evaluer<J>(
   if ('paDuBouclier' in f) return ref.paDuBouclier?.() ?? 0;
   if ('mouvement' in f) return ref.mouvement?.() ?? 0;
   if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
+  if ('niveauDuTalent' in f) return ref.niveauDuTalent?.(f.niveauDuTalent.id) ?? 0;
   if ('tailleDuLieu' in f || 'mise' in f) return 0;
   if ('reserve' in f) return ref.reserve?.(f.reserve) ?? 0;
   if ('standing' in f) return ref.standing?.() ?? 0;
@@ -234,6 +238,10 @@ export function slBonus(drs: DrsDuCtx, p?: PerSL): number {
   return Math.floor(compte / Math.max(1, p.every)) * p.amount;
 }
 
+/** La quantité que `q` ajoute au DR qu'elle lit dans `drs`, sa formule lue contre `ref` ; 0 sans elle. LDB 47 l.17, l.479, l.519 ; VDM 06 l.427 */
+export function quantiteParDR(q: FormuleParDR | undefined, drs: DrsDuCtx, ref: Combatant | Referent, cat: Catalogue = catalogueDuProcessus()): number {
+  return q ? slBonus(drs, { every: q.every, amount: 1, de: q.de }) * Math.max(0, valeurSansTirage(q.formule, ref, cat)) : 0;
+}
 /** La plus petite des deux formules `a` et `b`. */
 export const auPlus = (a: Formula, b: Formula): Formula =>
   ({ sum: [b, { times: { of: { minimum: 0, of: { sum: [b, { times: { of: a, factor: -1 } }] } }, factor: -1 } }] });

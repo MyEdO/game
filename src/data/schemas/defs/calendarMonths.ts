@@ -15,8 +15,10 @@ const doc = document(
   famille,
   {
     days: z.number(),
+    labelNain: z.string().min(1).optional(),
   },
   {
+    labelNain: { label: 'Nom nain', hint: 'Nom du calendrier nain', texte: { regime: 'designation' } },
     days: { label: 'Nombre de jours', hint: 'Nombre de jours du mois' },
   },
   {

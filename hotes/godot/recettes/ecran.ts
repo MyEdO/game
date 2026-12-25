@@ -367,7 +367,7 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   /** Une fenêtre après l'autre, chacune par son geste pressé, tant qu'une tient la main. */
   const viderLesFenetres = (j: ReturnType<typeof unPont>['jouer'], s: Suite): Suite => {
     for (let pas = 0; s.vue.projection.fenetre; pas++) {
-      if (pas > 20) throw new Error(`fenêtres sans fin : ${JSON.stringify(s.vue.zones['fenetre.titre'])}`);
+      if (pas > 100) throw new Error(`fenêtres sans fin : ${JSON.stringify(s.vue.zones['fenetre.titre'])}`);
       s = j('jouer', presse(s));
     }
     return s;

@@ -23,7 +23,7 @@
 
 **Implémente :** [État calculé](../implemente.generated.md#4esubmersibleprofil-d-un-submersible)
 
-**Voir aussi :** [Canon Breaker](artillerie-naine.md#canon-breaker), [Torpille et ses incidents](artillerie-naine.md#torpille-et-ses-incidents)
+**Voir aussi :** [Artillerie naine](combat.md#artillerie-naine--dpg-27), [Véhicules à vapeur nains](deplacement.md#véhicules-à-vapeur-nains--dpg-21-28-à-30)
 
 ---
 

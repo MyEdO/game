@@ -9,11 +9,12 @@ import type { Stockage } from '../../src/lib/stockage';
 import { t } from '../../src/i18n';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
-  effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
+  effectifDeLaCompagnie, emptyNarratif, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
   intentionDeCreationDeCompagnie, isOutOfAction, refusDEngager, snapshotSave,
   type AdversaireDuCombat, type Coeur, type Combatant, type JeuDuNoyau, type Jeu as Partie, type CreatorDraft, type EntreeDeLEngagement, type ResultatDeLAppel, type SaveGame,
   humanizeRefus,
 } from '../../src/noyau';
+import { sceneDuPaquet } from './contenu';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
  *  (MyEdO/game#5197, MyEdO/game#5250), aucun contenu de projet, la succession d'un patron mort, son meilleur Homme
@@ -24,7 +25,7 @@ import {
  *  CRB 102 l.19 ; LDB 76 l.45 */
 export const JEU: JeuOuvert & JeuQuiSauvegarde = {
   id: 'malepierre',
-  tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false, tientUneReserve: true,
+  tailleDuGroupe: 15, formatDuContenu: null, successionDuPatron: { skill: { id: 'commandement' } }, offreLesPretires: false,
   richesseDeDepartDeCompagnie: { gold: 100, silver: 0, brass: 0 }, profilsDeCompagnie: {}, reglageDuTour: null, composition: { coeur: '5e', regles: { 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true, 'groupe-evanoui-se-reveille': true } },
 };
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
@@ -33,9 +34,12 @@ const sansPersistance = (): void => {};
 /** La partie au groupe `o` tenue par l'hôte, sans ligne de journal écrite. */
 const tenue = (o: Pick<PartieDeLHote, 'partie' | 'jetons'>): PartieDeLHote => ({ partie: o.partie, jetons: o.jetons, lignes: 0, jour: null });
 
-/** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), à la cadence et
- *  aux dés fixés des préférences (`entreesDuJeu`). */
-export const ouvrir = (graine: number, coeur?: Coeur): PartieDeLHote => tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), JEU, sansPersistance));
+/** Une partie neuve sur les scènes du paquet, dont l'état se garde d'une visite à l'autre, aux dés de la graine
+ *  `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), à la cadence et aux dés fixés des préférences
+ *  (`entreesDuJeu`). */
+export const ouvrir = (graine: number, coeur?: Coeur): PartieDeLHote => tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), JEU, sansPersistance, 0, {
+  campaignDoc: { scenes: [sceneDuPaquet('bourg'), sceneDuPaquet('ruines')], startSceneId: 'bourg', narratif: emptyNarratif(), projet: null },
+}));
 
 /** La sauvegarde de la partie `o`, datée de `date`. */
 export const sauver = (o: PartieDeLHote, date: string): SaveGame => snapshotSave(o.partie.etat(), date);

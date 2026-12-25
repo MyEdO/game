@@ -7,31 +7,40 @@ import { describe, expect, it } from 'vitest';
 import { rouvrirLaSauvegarde, type PartieAuGroupe } from '../hote/partie';
 import { auSiege } from '../hote/geste.testkit';
 import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
-import { MINUTES_PER_DAY } from '../engine/clock';
 import { nombreDHommes, presenceDuGuet } from '../engine/effectifs';
-import { fromBrass, PA_PER_SC, toBrass } from '../engine/money';
-import { withBourseMoney } from '../engine/bourse';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
-import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import { PA_PER_SC, toBrass } from '../engine/money';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
 import { poserLObservateurDesJets } from '../engine/tests';
 import { draineCascade } from './cascade.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
-import { heros } from './herosDeRencontre.testkit';
 import { gardeDuLieu, hommesDuLieuEntier, refusDAffecter, type Affectation } from './garde';
 import { refusDIndemniser } from './humeurDesLieux';
 import { puissanceDesTravaux } from './travauxDuLieu';
-import { RESUMEES, SOLDAT, auLieu, enSaison, faits, garnison, guet, noms, partie, sousLesFactionsDeTest, tour, veille } from '../bancDeLaGarde.testkit';
+import {
+  RESUMEES,
+  SOLDAT,
+  auLieu,
+  deJours,
+  enSaison,
+  faits,
+  fermer,
+  garnison,
+  groupeDe,
+  guet,
+  milice,
+  noms,
+  partie,
+  sousLesFactionsDeTest,
+  tenue,
+  tour,
+} from '../bancDeLaGarde.testkit';
 import { A, B, C, D, REGLAGE, jeu, jouerLesOps, ordonnerAuSiege, poserSous } from './tourDeCampagne.testkit';
 
 sousLesFactionsDeTest();
 
 const DOUVES = 'remplir-les-douves', PORTES = 'condamner-les-portes', FAUBOURGS = 'raser-les-faubourgs';
 const POPULARITE = 'popularite';
-const milice = (nombre: number, reste: EffectifDuLieu = {}): EffectifDuLieu => ({ ...reste, milice: [{ id: SOLDAT, nombre }] });
-const deJours = (n: number) => jeu({ ...REGLAGE, duree: n * MINUTES_PER_DAY, rencontres: 'resumees' });
-const groupeDe = (o: PartieAuGroupe) => o.partie.etat().compagnieDuGroupe;
 const equipe = (o: PartieAuGroupe, lieu: IdDeLieu, travail: string) => nombreDHommes(o.partie.etat().postesDesLieux[lieu]?.travaux?.[travail]?.equipe);
 const journees = (o: PartieAuGroupe, lieu: IdDeLieu, travail: string) => o.partie.etat().postesDesLieux[lieu]?.travaux?.[travail]?.journees;
 const popularite = (o: PartieAuGroupe, lieu: IdDeLieu) => o.partie.etat().postesDesLieux[lieu]?.jauges?.[POPULARITE];
@@ -40,21 +49,6 @@ const poste = (lieu: IdDeLieu, p: 'garnison' | 'guet' | 'milice' = 'milice'): Bo
 const au = (travail: string, lieu: IdDeLieu = A, p: 'garnison' | 'guet' | 'milice' = 'milice'): Bout => ({ lieu, poste: p, travail: travail as never });
 const affecter = (o: PartieAuGroupe, nombre: number, de: Bout, vers: Bout) => auSiege(o, 'affecterDesHommes', [groupeDe(o), { profil: SOLDAT, nombre, de, vers }]);
 const refus = (o: PartieAuGroupe, nombre: number, de: Bout, vers: Bout, s: Jeu = o.partie.etat()) => refusDAffecter(s as never, groupeDe(o), { profil: SOLDAT, nombre, de, vers })?.motif;
-/** L'été, la partie où le groupe tient A, clos, et B, ouvert ; un meneur à la bourse de `bourse` sous, s'il y en a. */
-function tenue(effectif: EffectifDuLieu, sous = deJours(1), bourse = 0): PartieAuGroupe {
-  const o = enSaison(partie({ [A]: effectif, [B]: milice(5, guet(1)) }, { sous, enceintes: [A], guets: { [A]: veille(4), [B]: veille(1) }, party: bourse > 0 ? [withBourseMoney(heros('meneur', 40, []), fromBrass(bourse), idsDeTest)] : [] }), 'ete', sous);
-  jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: A } } } as never,
-    ...[A, B].map((l) => ({ op: 'changerDeTenant', lieu: { lieu: { id: l } }, tenant: { compagnie: { id: groupeDe(o) } } }) as never));
-  o.partie.etat().ouvrirLeLieu();
-  return o;
-}
-const fermer = (o: PartieAuGroupe, f: () => void) => {
-  try {
-    f();
-  } finally {
-    o.partie.fermer();
-  }
-};
 
 describe('les travaux de défense d’un lieu clos (EERC 103 l.13)', () => {
   it('des hommes y vont de leur poste, y font une journée par jour et y reviennent ; fini, le travail compte au siège', () => {

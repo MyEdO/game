@@ -2,6 +2,7 @@
  * Attributs de Domaine (LDB 48, intros des 8 Couleurs — L14). Citations dans domainAttributes.ts.
  */
 import { elanFixe } from './elan.testkit';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { sommeDesModificateursDR, type Combatant, type ItemInstance } from './types';
@@ -19,7 +20,11 @@ import {
   domainWindDR,
   effetsDesAttributs,
 } from './domainAttributes';
-import { castTestDRModsInconditionnels, resolveCasting, castLandProbability } from './magic';
+import {
+  resolveCasting,
+  castLandProbability,
+  castTestDRModsInconditionnels,
+} from './magic';
 import { resolveFocus } from './focalisation.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -294,7 +299,7 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
     const parTaille = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
     const cat = catalogueDeTest({
       ...livreDe(CATALOGUE),
-      'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, footprintSide: parTaille },
+      'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, footprintSide: parTaille },
     });
     const get = (() => ({ battle: { combatants: all }, catalogue: cat })) as unknown as Get;
     applyTriggeredEffects(get, caster, effetsDesAttributs(caster, { domainId: { id: 'cieux' } }, cat), 'onHit', { victim });

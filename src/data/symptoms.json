@@ -124,13 +124,15 @@
         "onTick": null,
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-2"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -263,6 +265,7 @@
         "onTick": null,
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
@@ -279,7 +282,8 @@
           "contracteSiRate": {
             "id": "blessure-purulente"
           }
-        }
+        },
+        "grantsManeuvers": null
       }
     ]
   },
@@ -437,13 +441,15 @@
         "onTick": null,
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-3"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -618,13 +624,15 @@
           }
         },
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-1"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -722,7 +730,7 @@
           "condition": {
             "kind": "slThreshold",
             "op": "<=",
-            "value": -6
+            "value": "stupefiant"
           },
           "alors": {
             "kind": "effet",
@@ -965,7 +973,8 @@
                     "op": "contractDisease",
                     "disease": {
                       "id": "blessure-purulente"
-                    }
+                    },
+                    "incubation": "instant"
                   }
                 ],
                 "on": "target"
@@ -1062,13 +1071,15 @@
             ]
           }
         },
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-3"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -1112,7 +1123,8 @@
                 "op": "contractDisease",
                 "disease": {
                   "id": "blessure-purulente"
-                }
+                },
+                "incubation": "instant"
               }
             ],
             "on": "target"
@@ -1160,15 +1172,19 @@
         "onTick": null,
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": {
-          "infectionDePlaie": true
+          "infectionDePlaie": {
+            "id": "blessure-purulente"
+          }
         },
         "groupeDeRemede": {
           "id": "groupe-1"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -1303,13 +1319,15 @@
         },
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-3"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -1331,13 +1349,184 @@
         }
       ]
     },
-    "capabilities": {
-      "endTest": true
+    "persistance": {
+      "kind": "si",
+      "condition": {
+        "kind": "slThreshold",
+        "op": "<=",
+        "value": -6
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "contractDisease",
+              "disease": {
+                "id": "infection-du-sang"
+              },
+              "incubation": "instant"
+            }
+          ],
+          "on": "target"
+        }
+      },
+      "sinon": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": -2
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "disease": {
+                  "id": "blessure-purulente"
+                },
+                "incubation": "instant"
+              }
+            ],
+            "on": "target"
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "contractDisease",
+                "duration": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  },
+                  "unit": "days"
+                },
+                "contraction": false
+              }
+            ],
+            "on": "target"
+          }
+        }
+      }
     },
     "source": {
       "book": "livre-de-base",
       "page": 189
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "20",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "persistant",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "106f5ce9ff3d0514"
+            }
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 189,
+          "note": "LDB 20 l.200 ; CRB 024 l.97-108"
+        },
+        "passive": null,
+        "passiveBySeverity": null,
+        "effects": null,
+        "onTick": null,
+        "aLaFin": null,
+        "perteLocalisee": null,
+        "persistance": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": "<=",
+            "value": -5
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "contractDisease",
+                  "disease": {
+                    "id": "infection-du-sang"
+                  },
+                  "incubation": "instant"
+                }
+              ],
+              "on": "target"
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -1
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "contractDisease",
+                    "disease": {
+                      "id": "blessure-purulente"
+                    },
+                    "incubation": "instant"
+                  }
+                ],
+                "on": "target"
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "contractDisease",
+                    "duration": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "unit": "days"
+                    },
+                    "contraction": false
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "visiblePassive": null,
+        "visibleLocations": null,
+        "capabilities": null,
+        "groupeDeRemede": null,
+        "incision": null,
+        "grantsManeuvers": null
+      }
+    ]
   },
   {
     "id": "malaise",
@@ -1426,13 +1615,15 @@
         "onTick": null,
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-1"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -1560,13 +1751,15 @@
         "onTick": null,
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-1"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -1656,6 +1849,7 @@
         },
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": {
@@ -1664,7 +1858,8 @@
         "groupeDeRemede": {
           "id": "groupe-2"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -1720,13 +1915,15 @@
         },
         "aLaFin": null,
         "perteLocalisee": null,
+        "persistance": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null,
         "groupeDeRemede": {
           "id": "groupe-2"
         },
-        "incision": null
+        "incision": null,
+        "grantsManeuvers": null
       }
     ]
   },
@@ -2183,6 +2380,127 @@
       "book": "mort-sur-le-reik",
       "page": 69,
       "note": "MSR 08 l.68"
+    }
+  },
+  {
+    "id": "ecoulement-oculaire",
+    "type": "symptoms",
+    "label": "Écoulement oculaire",
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ocular-discharge",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "da3f91d98122d590"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "aveugle"
+        },
+        "value": 1
+      }
+    ],
+    "passiveBySeverity": {
+      "moderee": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "aveugle"
+          },
+          "value": 2
+        }
+      ],
+      "grave": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "aveugle"
+          },
+          "value": 3
+        }
+      ]
+    },
+    "grantsManeuvers": [
+      {
+        "id": "s-essuyer-les-yeux"
+      }
+    ],
+    "capabilities": {
+      "contagious": true
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.21-23"
+    }
+  },
+  {
+    "id": "rancoeur-bilieuse",
+    "type": "symptoms",
+    "label": "Rancœur bilieuse",
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "treatment",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a112a3d706f80f16"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "grantPsychTrait",
+        "psychType": {
+          "id": "prejuge"
+        },
+        "cible": {
+          "id": "elfe"
+        }
+      }
+    ],
+    "passiveBySeverity": {
+      "moderee": [
+        {
+          "op": "grantPsychTrait",
+          "psychType": {
+            "id": "animosite"
+          },
+          "cible": {
+            "id": "elfe"
+          }
+        }
+      ],
+      "grave": [
+        {
+          "op": "grantPsychTrait",
+          "psychType": {
+            "id": "haine"
+          },
+          "cible": {
+            "id": "elfe"
+          }
+        }
+      ]
+    },
+    "maison": "Le livre ne nomme pas la Cible du Trait : ici les Elfes, que les rumeurs du fléau accusent.",
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.33"
     }
   }
 ]

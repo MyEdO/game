@@ -68,8 +68,8 @@ function partie(jeuOuvert: JeuOuvert, cadence: 'auto' | 'manuel' = 'auto', party
     if ('puissance' in jet.teste) jets.push({ cible: resultat.target, dr: resultat.sl });
     precedent?.(jet, resultat, origine);
   });
-  const moduleur: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible) => {
-    const rendu = moduleur?.(jet, roll, cible);
+  const moduleur: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible, origine) => {
+    const rendu = moduleur?.(jet, roll, cible, origine);
     if ('puissance' in jet.teste) modules.push(rendu);
     return rendu;
   });
@@ -78,12 +78,14 @@ function partie(jeuOuvert: JeuOuvert, cadence: 'auto' | 'manuel' = 'auto', party
 
 const issues = (o: PartieAuGroupe) => faitsDuTour(o).filter((f) => f.genre === 'issue');
 
-/** Les membres de la compagnie `id` frappés par l'escarmouche : morts, ou sauvés par le Destin, qu'ils ont dépensé. */
-function frappes(o: PartieAuGroupe, id: string, destinAvant: ReadonlyMap<string, number>): string[] {
-  return effectifDeLaCompagnie(o.partie.etat(), id).filter((h) => h.dead || (h.fate ?? 0) < destinAvant.get(h.id)!).map((h) => h.id);
+/** Combien de membres de la compagnie `id` l'escarmouche a frappés, de ceux que `avant` relève : morts, sauvés par le Destin qu'ils ont dépensé, ou à terre et
+ *  pris par le vainqueur. */
+function frappes(o: PartieAuGroupe, id: string, avant: ReadonlyMap<string, ReadonlyMap<string, number>>): number {
+  const apres = new Map(effectifDeLaCompagnie(o.partie.etat(), id).map((h) => [h.id, h.dead ? -1 : h.fate ?? 0]));
+  return [...avant.get(id)!].filter(([h, destin]) => (apres.get(h) ?? -1) < destin).length;
 }
 const destins = (o: PartieAuGroupe, ids: readonly string[]) =>
-  new Map(ids.flatMap((id) => effectifDeLaCompagnie(o.partie.etat(), id).map((h) => [h.id, h.fate ?? 0] as const)));
+  new Map(ids.map((id) => [id, new Map(effectifDeLaCompagnie(o.partie.etat(), id).map((h) => [h.id, h.fate ?? 0]))]));
 
 /** Les membres frappés attendus d'un camp de `n` membres debout, au Test `soi` et au Test adverse `autre` : la part de sa
  *  Puissance perdue, arrondie au plus proche (règle maison de la fiche). ADE II 08 l.120 */
@@ -118,7 +120,7 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
       expect(modules, 'le modulateur du jeu voit chaque Test de Puissance, sans fiche à moduler').toEqual([undefined, undefined]);
       const [jg, jl] = jets;
       expect(attendus(3, jg, jl) + attendus(3, jl, jg), 'à cette graine, le Round frappe').toBeGreaterThan(0);
-      expect([frappes(o, g, avant).length, frappes(o, l, avant).length], 'la part de Puissance perdue frappe la même part des membres debout').toEqual([attendus(3, jg, jl), attendus(3, jl, jg)]);
+      expect([frappes(o, g, avant), frappes(o, l, avant)], 'la part de Puissance perdue frappe la même part des membres debout').toEqual([attendus(3, jg, jl), attendus(3, jl, jg)]);
       const [rg, rl] = [restante(jg, jl), restante(jl, jg)];
       const issue = rg === rl ? null : rg > rl ? 'Guilde' : 'Ligue';
       const [fait] = issues(o);
@@ -234,7 +236,7 @@ function deuxRencontresALaSuite(cadence: 'auto' | 'manuel'): void {
     expect(jets, 'deux Tests par rencontre').toHaveLength(4);
     const [dg, dl, eg, el] = jets;
     expect(Math.min(attendus(3, dg, dl) + attendus(3, dl, dg), attendus(3, eg, el) + attendus(3, el, eg)), 'à cette graine, chaque Round frappe').toBeGreaterThan(0);
-    expect([d.g, d.l, e.g, e.l].map((id) => frappes(o, id, avant).length), 'chaque camp frappé selon ses deux Tests')
+    expect([d.g, d.l, e.g, e.l].map((id) => frappes(o, id, avant)), 'chaque camp frappé selon ses deux Tests')
       .toEqual([attendus(3, dg, dl), attendus(3, dl, dg), attendus(3, eg, el), attendus(3, el, eg)]);
     expect(issues(o).map((f) => f.genre === 'issue' && 'lieu' in f && f.lieu.id), 'deux issues, dans l’ordre des rencontres').toEqual([LIEUX[3], E]);
   } finally {

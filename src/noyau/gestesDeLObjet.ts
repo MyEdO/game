@@ -1,7 +1,7 @@
 /**
  * LES GESTES D'UN OBJET (#3328) — ce qu'un porteur peut faire d'un de ses objets depuis sa fiche, chaque geste écrit en
  * verbe du noyau, et ce qui le ferme maintenant : le porter (`equiperLObjet`), le tenir dans une main du set désigné ou actif
- * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), y verser une dose de poison (`verserLaDose`), le nourrir chaque matin (`nourrirLObjet`), libérer son occupant (`libererLOccupant`), le donner à un porteur à ses côtés
+ * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), y verser une dose de poison (`verserLaDose`), lier un objet de sorcier à un Domaine ou un composant à un Sort (`designerLObjet`), le nourrir chaque matin (`nourrirLObjet`), libérer son occupant (`libererLOccupant`), le donner à un porteur à ses côtés
  * (`transmettreLObjet`), le poser au sol (`poserLObjet`), l'utiliser (`utiliserLObjet`), lancer le Sort qu'on y lit (`incanterLeSort`), y écrire un Sort (`ecrireLeParchemin`, puis `incanterLeSort` sur l'écrit à achever), l'évaluer ou le détecter (`evaluerLObjet`), le réparer
  * soi-même ou l'ajuster à son porteur (`reparerParLeMetier`), en réparer ou en forcer le mécanisme bloqué (`reparerLeMecanisme`,
  * `forcerLeMecanisme`), en ouvrir ou fermer la visière (`basculerLaVisiere`). Chaque refus est le verdict
@@ -26,10 +26,13 @@ import {
   refusDOter,
   refusDuMecanisme,
   visiereEstOuverte,
+  estLieAUnDomaine,
   seMetEnUsage,
 } from '../engine/items';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
 import { reparationParUnHeros } from '../engine/repair';
+import { domainesPratiques } from '../engine/grimoire';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import {
   attendUnPoison,
   consommableDe,
@@ -45,7 +48,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { carriersColocated } from '../engine/cargo';
 import { resolveCarrier, porteurLocalise, type Carrier } from './monde/carrier';
 import { refusDInventaire } from './verrousDeFiche';
-import { dosesAVerser, refusDePorter, refusDeVerser, refusEmplacementDeMain } from './partyFlow';
+import { dosesAVerser, refusDeDesignation, refusDePorter, refusDeVerser, refusEmplacementDeMain } from './partyFlow';
 import { entretienDeLObjet, occupantDeLObjet } from '../engine/magieDesObjets';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
 import { refusDEvaluation } from './merchantFlow';
@@ -81,6 +84,9 @@ export interface GestesDeLObjet {
   ranger: GesteAChoix<ItemInstance> | null;
   /** Un solvant d'un héros qui attend son poison (`attendUnPoison`) : chacune des doses qu'il porte (`dosesAVerser`). ZI 13 l.548 */
   verser: GesteAChoix<ItemInstance> | null;
+  /** Un objet de sorcier d'un héros qui pratique un autre Domaine que celui auquel il est lié : chacun d'eux ; un composant à
+   *  lier : chacun des Sorts connus du héros qui en prennent un (`refusDeDesignation`). VDM 12 l.23, l.48 ; CRB 099 l.9 ; LDB 46 l.113 */
+  lier: GesteAChoix<string> | null;
   /** Un objet d'un héros qui prend des Blessures chaque matin (`entretienDeLObjet`) : s'il est nourri. ADE II 04 l.172 */
   nourrir: (GesteFermable & { nourri: boolean }) | null;
   /** Un objet d'un héros qui retient un occupant (`occupantDeLObjet`). ADE II 04 l.179 */
@@ -103,7 +109,7 @@ export interface GestesDeLObjet {
   evaluer: GesteFermable | null;
   /** Un objet non identifié d'un héros, jamais détecté (LDB 10 l.336). */
   detecter: GesteFermable | null;
-  /** Une armure abîmée qu'un héros sait réparer (`reparationParUnHeros`). LDB 63 l.66 */
+  /** Une arme ou une armure abîmée qu'un héros sait réparer (`reparationParUnHeros`). LDB 62 l.135 ; LDB 63 l.66 ; CRB 031 l.17, l.21 */
   reparer: GesteFermable | null;
   /** Une armure qui va mal au héros qui la porte, qu'un héros sait lui ajuster (`reparationParUnHeros`). ADE3 22 l.27 */
   ajuster: GesteFermable | null;
@@ -156,6 +162,10 @@ export function gestesDeLObjet(
       return { cible: id, libelle: libelleDeLUsage(id, cat), ...sur('utiliserLObjet', [uid, id], refusDeConsommer(s, h, it, garanti(consommableDe(it, resoudre, cat, vise), id, 'usage de l’objet'), vise)) };
     }) };
   };
+  const liens = !hero ? null : estLieAUnDomaine(it, cat)
+    ? { collection: 'domains' as const, ids: domainesPratiques(hero, cat).filter((d) => d !== it.spec) }
+    : { collection: 'spells' as const, ids: hero.spells ?? [] };
+  const aLier = liens?.ids.filter((id) => !refusDeDesignation(hero!, uid, id, cat)) ?? [];
   const parchemin = hero && parcheminDe(it, resoudre);
   const lectures = parchemin ? s.party.map((cible) => ({ cible, ...gesteDIncantation(s, hero.id, parchemin.sort, cible.id, uid)! })) : [];
   const inconnu = hero && it.identified === false;
@@ -167,6 +177,7 @@ export function gestesDeLObjet(
     mains: set ? { set: set.id, main: main('main'), secondaire: main('secondaire') } : null,
     ranger: contenants.length ? { refus: verrou ?? retenu, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
+    lier: liens && aLier.length ? { refus: verrou, choix: aLier.map((id) => ({ cible: id, libelle: refLabel(liens.collection, { id }, undefined, cat), geste: { verbe: 'designerLObjet', args: [uid, id] } })) } : null,
     nourrir: hero && it.identified !== false && entretienDeLObjet(it, cat) ? { ...sur('nourrirLObjet', [uid, !it.aNourrir]), nourri: it.aNourrir === true } : null,
     liberer: hero && it.identified !== false && occupantDeLObjet(it, cat) ? sur('libererLOccupant', [uid], refusHorsDEtatDAgir(hero, cat)) : null,
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,

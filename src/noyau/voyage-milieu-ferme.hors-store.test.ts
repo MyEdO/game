@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, naitreDOffice, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -265,6 +265,7 @@ describe('le Test de chacun compte les réussites, et la poursuite de la route s
   it('la rencontre attend un adversaire : ceux qui ont rattrapé le groupe l’y affrontent', () => {
     courir('affronter', 'adversaire');
     get().fenetreFermer('recitDeVoyage');
+    naitreDOffice(get);
     const enJeu = garanti(get().battle, 'embuscade', 'combat').combatants.filter((c) => c.kind !== 'heros');
     expect(enJeu.map((c) => c.creatureId)).toEqual([POURSUIVANT, POURSUIVANT, POURSUIVANT]);
   });
@@ -282,8 +283,10 @@ describe.each(MILIEUX)('$nom qui menace ruine : le maladroit s’épuise ou ébr
     kind: 'test', test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', chacun: 'pourSoi', stake: { key: { dataset: 'voyage', kind: 'etape-tunnel-delabre' } } },
     reussite: { kind: 'sequence', etapes: [] },
     echec: {
-      kind: 'choix', invite: 'S’épuiser ?', oui: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
-      non: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'perilDuLieu', acte: 'traversee', plus: 2 }] } },
+      kind: 'choix', invite: 'S’épuiser ?', options: [
+        { id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } },
+        { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'perilDuLieu', acte: 'traversee', plus: 2 }] } } },
+      ],
     },
   } satisfies Variante['epreuve'];
   const maladroit: PoseDe = (etape, rangee) => (rangee && etape.kind === 'testDeChacun' ? (rangee.id === 'a' ? 98 : 5) : undefined);

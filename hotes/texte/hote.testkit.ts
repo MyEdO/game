@@ -7,6 +7,12 @@
 import { creerHote, type Disque, type EntreesDeLire, type EntreesDeNouvelle, type GesteDeLAgent, type Reponse } from './serveur';
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import type { JeuOuvert } from '../../src/hote/partie';
+import { jouerUnGeste, type PartieRejouee } from './partieTexte';
+import { choisirSansJoueur } from '../../src/hote/rencontre';
+import { fenetreADessiner } from '../../src/hote/gestes';
+import { appelDuGeste } from '../../src/hote/elements';
+import type { Geste } from '../../src/hote/geste';
+import { fenetreDuJeu } from '../../src/noyau';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 
 /** Le nom de la partie d'une table. */
@@ -50,17 +56,46 @@ export function table(texte?: string, scenarios: ContenuDUnJeu['scenarios'] = []
   };
 }
 
-/** Une partie neuve de `scenario` (graine 7), ses `gestes` joués un par un, chacun appliqué. */
+/** Joue sur `t` le départage de l'Initiative qui ouvre le combat, s'il tient la main : chaque dé à jeter que dit la vue,
+ *  puis l'étape ; `lue` reçoit chaque réponse. */
+export function departagerLInitiative(t: ReturnType<typeof table>, lue: (nom: string, r: Reponse) => void = reussie): void {
+  for (let vue = t.lire('vue').texte; /étape \S+ departageDAgilite/.test(vue); vue = t.lire('vue').texte) {
+    for (const [, id] of vue.matchAll(/(\S+) Agilité à\s+jeter/g)) lue('jetLancer', t.jouer(verbe('jetLancer', 'cascadeEnBande', id)));
+    lue('jetValider', t.jouer(verbe('jetValider', 'cascade')));
+  }
+}
+
+function reussie(nom: string, r: Reponse): void {
+  if (r.erreur) throw new Error(`${nom} : ${r.texte}`);
+}
+
+/** Une partie neuve de `scenario` (graine 7), l'Initiative départagée, ses `gestes` joués un par un, chacun appliqué. */
 export function partie(scenario: string, ...gestes: GesteDeLAgent[]) {
   const t = table();
-  const n = t.nouvelle(scenario, { graine: 7 });
-  if (n.erreur) throw new Error(n.texte);
-  for (const g of gestes) {
-    const r = t.jouer(g);
-    if (r.erreur) throw new Error(`${JSON.stringify(g)} : ${r.texte}`);
-  }
+  reussie(scenario, t.nouvelle(scenario, { graine: 7 }));
+  departagerLInitiative(t);
+  for (const g of gestes) reussie(JSON.stringify(g), t.jouer(g));
   return t;
 }
 
 /** Un verbe du noyau, ses arguments. */
 export const verbe = (nom: string, ...args: unknown[]): GesteDeLAgent => ({ verbe: nom, args });
+
+/** Joue sur `r` le geste attendu de chaque fenêtre, ou son choix sans joueur, ou son premier geste ouvert, jusqu'au repos ;
+ *  un Point de Destin s'y dépense pour survivre, ou pour éviter le coup d'avant les Dégâts. LDB 17 l.29-32 */
+export function fermerLesFenetres(r: PartieRejouee): void {
+  for (;;) {
+    const e = r.partie.etat();
+    const tenue = fenetreDuJeu(e);
+    if (!tenue) return;
+    if (e.pendingFateSave && tenue.cle === 'destin') {
+      jouerUnGeste(r, { type: 'fenetreChoisir', args: ['destin', 'issue', e.pendingFateSave.source === 'avantLesDegats' ? 'eviter' : 'survivre'] });
+      continue;
+    }
+    const gestes = fenetreADessiner(e)?.gestes ?? [];
+    const attendu = gestes.find((g) => g.attendu);
+    const suite = attendu ? appelDuGeste(attendu) : choisirSansJoueur(tenue, e) ?? gestes.filter((g) => g.ouvert && !g.reglage && !g.aChoisir).map(appelDuGeste)[0];
+    if (!suite) throw new Error(`la fenêtre ${tenue.cle} n’offre aucun geste`);
+    jouerUnGeste(r, suite as Geste);
+  }
+}

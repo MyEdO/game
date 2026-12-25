@@ -18,7 +18,7 @@ import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
-  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, defenseEnv, refusDeLApercu,
+  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, tourbillonOffert, defenseEnv, refusDeLApercu,
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
@@ -65,7 +65,7 @@ import { itemCapability } from '../engine/capabilities';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
 import { retraitsDits } from '../engine/weaponDamage';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
+import { atoutsAChoisir } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
 import { libelleDuJet, libelleDuReglage } from './libelles';
@@ -155,6 +155,8 @@ export interface FenetreDAttaque {
   /** La feinte, offerte avant le jet (`feinteDuCoupEnAttente`), `null` sinon. CRB 021 l.262 */
   feinte: BasculeNommee | null;
   empoigner: BasculeNommee | null;
+  /** Le tourbillon, offert avant le jet (`tourbillonOffert`), `null` sinon. DPG 21 l.203 */
+  tourbillon: BasculeNommee | null;
   /** Pourquoi aucun jet n'est possible (`refusDeLApercu` : ligne de vue, temps, portée), `null` sinon. */
   bloque: RaisonDuRefus | null;
   /** La ligne de l'attaquant : le jet tombé, ou l'aperçu à jeter ; `null` quand le coup est bloqué ou que le jet
@@ -251,14 +253,16 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const tasSansObjet = !pa.dansLeTas && tasALaConsole && !!raisonTas;
   // ADE II 02 l.720
   const objetSource = objetSourceDeLArme(attaquant, arme);
+  const atouts = atoutsAChoisir(attaquant, arme, cat);
   const corde = !res && tir && heros && !!objetSource && itemCapability(objetSource, 'ropeMode');
   // LDB 18 l.30 ; AA 07 l.59, l.61
-  const retenir = !res && heros && peutRetenirSesCoups(arme, cat);
+  const retenir = !res && heros && !s.battle?.coupsRetenus && peutRetenirSesCoups(arme, cat);
   // LDB 14 l.159
   const empoigne = !res && arme.type === 'melee' && isUnarmed(arme) && heros && peutEtreEmpoigne(cible);
   const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege, emplacement: pa.emplacement }) : null;
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
+  const tourbillon = !res && heros ? tourbillonOffert(s) : undefined;
   const annonce = res ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte.id, cat) : undefined);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
@@ -289,8 +293,11 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
           return { valeur: w.uid!, libelle: penalite ? t('attaque.armeSecondaire', { arme: w.label, penalite: montantAffiche(penalite) }) : w.label };
         }))
       : null,
-    choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined
-      ? choix('atoutOptionnel', arme.atoutOptionnel, atoutsOptionnelsDe(arme, cat).map((q) => ({ valeur: q.id, libelle: qualityRefLabel(q, cat) })))
+    choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined && atouts.length > 1
+      ? choix('atoutOptionnel', arme.atoutOptionnel, atouts.map(({ id, qualite, payant }) => ({
+          valeur: id,
+          libelle: !qualite ? t('attaque.sansAtoutPayant') : payant ? t('attaque.atoutPayant', { atout: qualityRefLabel(qualite, cat) }) : qualityRefLabel(qualite, cat),
+        })))
       : null,
     localisation: lieux.length
       ? choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard') }, ...lieux.map(optionDuLieu)])
@@ -328,6 +335,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       : null,
     feinte: feinte ? bascule('feinte', !!pa.feinte, null) : null,
     empoigner: empoigne ? bascule('empoigner', !!pa.grapple, pa.grapple ? t('attaque.empoigner.note') : null) : null,
+    tourbillon: tourbillon === undefined ? null : bascule('tourbillon', !!pa.tourbillon, t('attaque.tourbillon.note', { prix: tourbillon })),
     bloque,
     jet: res
       ? (res.attackerDetail ? { d: res.attackerDetail } : null)

@@ -44,7 +44,7 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'dialogues[].nodes[].desc': { schema: dialogueNodeSchema, nu: { id: 'n', choices: [], desc: 'Texte.' } },
   'stake.authored': { schema: authoredStakeSchema, nu: { authored: 'Texte.' } },
   'narrative.text': { schema: OP_DEFS.narrative, nu: { op: 'narrative', text: 'Texte.' } },
-  'flow.choice.invite': { schema: (() => { let choix: z.ZodType | undefined; descendre([sceneFlowSchema], ({ noeud }) => { if (declarationProseNommee(noeud) === PROSES_NOMMEES['flow.choice.invite']) choix = noeud as z.ZodType; }); return choix!; })(), nu: { kind: 'choix', invite: 'Texte.', oui: { kind: 'sequence', etapes: [] } } },
+  'flow.choice.invite': { schema: (() => { let choix: z.ZodType | undefined; descendre([sceneFlowSchema], ({ noeud }) => { if (declarationProseNommee(noeud) === PROSES_NOMMEES['flow.choice.invite']) choix = noeud as z.ZodType; }); return choix!; })(), nu: { kind: 'choix', invite: 'Texte.', options: [{ id: 'oui', label: 'Oui' }, { id: 'non', label: 'Non' }] } },
 };
 
 describe('prose nommée — déclaration et provenance locales', () => {
@@ -138,10 +138,10 @@ describe('prose nommée — déclaration et provenance locales', () => {
     expect(trouves).toBe(1);
   });
   it('un choix sourcé ne source ni le journal ni la narration maison de ses branches', () => {
-    const flow = { kind: 'choix', invite: 'Entrer ?', source: SOURCE,
-      oui: { kind: 'effet', effet: { type: 'journal', desc: 'Journal maison.' } },
-      non: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', text: 'Narration maison.' }] } },
-    };
+    const flow = { kind: 'choix', invite: 'Entrer ?', source: SOURCE, options: [
+      { id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'journal', desc: 'Journal maison.' } } },
+      { id: 'non', label: 'Non', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', text: 'Narration maison.' }] } } },
+    ] };
     expect(parserSousCatalogue(sceneFlowSchema, flow, catalogueDuProcessus()).error?.issues).toBeUndefined();
     const trouves: string[] = [];
     coDescendre(sceneFlowSchema, flow, p => {

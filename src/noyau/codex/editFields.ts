@@ -454,11 +454,15 @@ function lireUnion(noeud: object, cat: Catalogue): UnionDuNoeud | undefined {
 
 /** La variante de l'union `u` où se lit la valeur `valeur` : celle de son discriminant (absent : la variante de clé
  *  vide), que sa co-descente ouvre (`ouverts`) ; d'une union sans discriminant, la première, dans l'ordre du parse,
- *  dont la valeur a la forme (`aLaFormeDe`), sinon dont elle porte les clés (`formeDeLaValeur`) : une saisie en cours au fond
- *  de la valeur ne lui retire pas sa variante ; `undefined` sans elle. */
+ *  dont la valeur a la forme (`aLaFormeDe`), sinon la seule que dessinent ses clés (`formeDeLaValeur`) ; `undefined` sans elle. */
 export function varianteCourante(u: UnionDuNoeud, valeur: unknown): VarianteDuNoeud | undefined {
   if (valeur === null || valeur === undefined) return undefined;
-  if (u.discriminant === '') return u.variantes.find((v) => aLaFormeDe(v.noeud, valeur)) ?? u.variantes.find((v) => formeDeLaValeur(v.noeud, valeur) !== undefined);
+  if (u.discriminant === '') {
+    const formee = u.variantes.find((v) => aLaFormeDe(v.noeud, valeur));
+    if (formee) return formee;
+    const dessinees = u.variantes.filter((v) => formeDeLaValeur(v.noeud, valeur) !== undefined);
+    return dessinees.length === 1 ? dessinees[0] : undefined;
+  }
   if (typeof valeur !== 'object') return undefined;
   const lu = (valeur as Record<string, unknown>)[u.discriminant] ?? '';
   const ouvertes = ouverts([u.noeud], valeur);

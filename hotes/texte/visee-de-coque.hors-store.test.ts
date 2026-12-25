@@ -65,6 +65,15 @@ describe('viser une charrette par l’hôte texte', () => {
       expect(r.erreur, r.texte).toBeNull();
       return r;
     };
+    const cascade = () => lireLeTexte(t.fichier(), (s) => s.pendingCascade?.participants[s.pendingCascade.cursor] ?? null);
+    const jouerLesEtapes = () => {
+      for (let e = cascade(), n = 0; e; e = cascade(), n++) {
+        expect(n, 'la suite d’étapes se referme').toBeLessThan(20);
+        if (e.de && !e.de.result) jouer(verbe('jetLancer', 'cascadeTirage'));
+        jouer(verbe('jetValider', 'cascade'));
+      }
+    };
+    jouerLesEtapes();
     jouer(verbe('fenetreValider', 'debutDuRound'));
     const { x, y } = lireLeTexte(t.fichier(), (s) => s.battle!.combatants.find((c) => c.id === COQUE)!.pos!);
     jouer(verbe('cliquerLaCase', { x, y }, COQUE, { confirm: true }));
@@ -76,12 +85,7 @@ describe('viser une charrette par l’hôte texte', () => {
     jouer(verbe('jetRegler', 'attaque', 'localisation', 'roues'));
     expect(lireLeTexte(t.fichier(), (s) => s.pendingAttack)).toMatchObject({ emplacement: 'roues', location: null });
     jouer(verbe('jetLancer', 'attaque'), verbe('jetImposerLeResultat', 'attaque', 11), verbe('jetValider', 'attaque'));
-    const cascade = () => lireLeTexte(t.fichier(), (s) => s.pendingCascade?.participants[s.pendingCascade.cursor] ?? null);
-    for (let e = cascade(), n = 0; e; e = cascade(), n++) {
-      expect(n, 'la suite du coup se referme').toBeLessThan(10);
-      if (e.de && !e.de.result) jouer(verbe('jetLancer', 'cascadeTirage'));
-      jouer(verbe('jetValider', 'cascade'));
-    }
+    jouerLesEtapes();
     const { coque, occupant } = lireLeTexte(t.fichier(), (s) => {
       const de = (id: string) => s.battle!.combatants.find((c) => c.id === id)!;
       return { coque: de(COQUE), occupant: de(OCCUPANT) };

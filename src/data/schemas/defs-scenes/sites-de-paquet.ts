@@ -99,8 +99,9 @@ function sitesDeFlow(flow: Flow<unknown>, chemin: Chemin, ou: Ou, out: Sortie): 
       case 'effet': return sitesDEffet(noeud.effet, [...ici, 'effet'], ou, out);
       case 'si': return pousseCondition(out, noeud.condition, [...ici, 'condition'], ou);
       case 'test': return sitesDeTest(noeud.test, [...ici, 'test'], ou, out);
+      case 'choix': return noeud.options.forEach((o, i) => pousseCondition(out, o.quand, [...ici, 'options', i, 'quand'], ou));
+      case 'repartition': return pousseCondition(out, noeud.parmi, [...ici, 'parmi'], ou);
       case 'sequence':
-      case 'choix':
       case 'pourChaque':
       case 'quantite':
         return;

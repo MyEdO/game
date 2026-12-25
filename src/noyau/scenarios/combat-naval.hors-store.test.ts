@@ -18,6 +18,7 @@ import type { BattleState } from '../../noyau/etat';
 import type { Combatant } from '../../engine/types';
 import { presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { poserLesNavires, provenanceDesNavires, pontsAuContact } from '../planDeNavire';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const CAT = catalogueDuBanc();
 
@@ -42,7 +43,7 @@ const EQUIPAGE = ['pirate-1', 'pirate-2', 'jaego-roth'];
  *  `combatSlice` spawne au démarrage (`ficheDEntite`). */
 function spawnRoster(): Combatant[] {
   const ids = [COGUE, BARGE, ...EQUIPAGE];
-  return scenConstruit.scene.entities.filter((e) => ids.includes(e.id)).map((e) => ficheDEntite(e, presetPnjById));
+  return scenConstruit.scene.entities.filter((e) => ids.includes(e.id)).map((e) => ficheDEntite(e, presetPnjById, sourceDeLaGraine));
 }
 
 /** La Scène compilée par `buildScene(MapSpec)` : la mer, les deux navires posés par leurs ponts, l'équipage sur le pont

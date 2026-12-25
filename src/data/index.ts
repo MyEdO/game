@@ -30,7 +30,7 @@ import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { trappingsInstanciables as trappingsInstanciablesSousCatalogue } from './schemas/catalogue/trappingsInstanciables';
 import { premierOffert } from './schemas/catalogue/semences';
 import * as objetsSousCatalogue from './schemas/catalogue/objets';
-import { cibleCodex, traitProjectingManeuver as traitProjectingManeuverSousCatalogue } from './schemas/catalogue/references';
+import { cibleCodex, type PorteurDeManoeuvre, porteurDeLaManoeuvre as porteurDeLaManoeuvreSousCatalogue } from './schemas/catalogue/references';
 import * as porteursSousCatalogue from './schemas/catalogue/porteurs';
 import type { SkillRef, TalentRef } from './schemas/catalogue/refFormatLivre';
 import type { BrancheDeDotation } from './schemas/catalogue/objets';
@@ -158,9 +158,12 @@ import type * as localisationsDeCoqueDef from './schemas/defs/localisations-de-c
 import type * as tablesDeCoqueDef from './schemas/defs/tables-de-coque';
 import type * as critiquesDeCoqueDef from './schemas/defs/critiques-de-coque';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
+import type * as reseauRoutierDef from './schemas/defs/reseau-routier';
 import type * as generateursDef from './schemas/defs/generateurs';
 import type * as methodesDIntrigueDef from './schemas/defs/methodes-d-intrigue';
 import type * as croissancesDef from './schemas/defs/croissances';
+import type * as affairesDeVilleDef from './schemas/defs/affaires-de-ville';
+import type * as accordsDef from './schemas/defs/accords';
 import type * as artefactsDef from './schemas/defs/artefacts';
 import type * as astresDef from './schemas/defs/astres';
 import type * as jaugesDef from './schemas/defs/jauges';
@@ -178,6 +181,7 @@ import type * as characteristicsDef from './schemas/defs/characteristics';
 import type * as seaWeatherDef from './schemas/defs/sea-weather';
 import type * as shipConstructionDef from './schemas/defs/ship-construction';
 import type * as riverNavigationDef from './schemas/defs/river-navigation';
+import type * as airNavigationDef from './schemas/defs/air-navigation';
 import type * as axesDef from './schemas/defs/axes';
 import type * as calendarMonthsDef from './schemas/defs/calendarMonths';
 import type * as calendarIntercalaryDef from './schemas/defs/calendarIntercalary';
@@ -291,9 +295,12 @@ import tablesDeCoqueJson from './tables-de-coque.json';
 import critiquesDeCoqueJson from './critiques-de-coque.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
+import reseauRoutierJson from './reseau-routier.json';
 import generateursJson from './generateurs.json';
 import methodesDIntrigueJson from './methodes-d-intrigue.json';
 import croissancesJson from './croissances.json';
+import affairesDeVilleJson from './affaires-de-ville.json';
+import accordsJson from './accords.json';
 import artefactsJson from './artefacts.json';
 import astresJson from './astres.json';
 import jaugesJson from './jauges.json';
@@ -347,6 +354,7 @@ import seaEventsJson from './sea-events.json';
 import seaWeatherJson from './sea-weather.json';
 import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
+import airNavigationJson from './air-navigation.json';
 import seaCargoJson from './sea-cargo.json';
 import crewMoraleJson from './crew-morale.json';
 import landCargoJson from './land-cargo.json';
@@ -490,7 +498,8 @@ const STAKE_ENTRY_POOLS = {
   imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
-  // Le temps d'Étape qui porte l'épreuve de traversée (`epreuve`) : le foyer de son enjeu. EDOC 08 l.86 ; LSS 35 l.65
+  // Le temps d'Étape qui porte le Test de son épreuve ou de sa suite (`epreuve`, `consequence`) : le foyer de son enjeu.
+  // EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56
   weatherConditions: (id) => entreeDe('weatherConditions', id, catalogueDuProcessus()) !== undefined,
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
@@ -508,8 +517,8 @@ function poolDeLaCategorie(categorie: string): PoolDEntrees | undefined {
 }
 
 /** Catégorie de l'ENTRÉE d'un `kind` — TABLE DES PORTES vers le foyer de la règle (`categorieDeLEntreeDeLEnjeu`).
- *  (a) DÉCLARATIVE : l'enjeu `kind` de `stakes.json` déclare `entryCategory`, ou le `kind` est de la famille
- *      maladie ; sa catégorie est la même à chaque tirage — porte par défaut, elle PRIME sur les suivantes.
+ *  (a) DÉCLARATIVE : l'enjeu `kind` de `stakes.json` déclare `entryCategory`, la même à chaque tirage — porte par
+ *      défaut, elle PRIME sur les suivantes.
  *  (b) DYNAMIQUE BORNÉE : le producteur fournit `key.entryCategory`, valide seulement si la catégorie
  *      a un pool (`categorieAPool`) — pour un `kind` jouant sur N catégories connues au tirage
  *      (les Critiques par localisation).
@@ -974,6 +983,8 @@ export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
 
 /** MSRC 07 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);
+/** EER 014 l.7-45 */
+export const airNavigation = datasetDe<typeof airNavigationDef>(airNavigationJson);
 
 /** Règles de négoce (#3433) : MDG 15 maritime, MSRC 13 terrestre — lues par `engine/seaVoyage.ts`,
  *  `engine/landCargo.ts` et `engine/cargo.ts`. */
@@ -1176,12 +1187,18 @@ export const critiquesDeCoque = datasetDe<typeof critiquesDeCoqueDef>(critiquesD
 export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 /** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */
 export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
+/** Le réseau routier : relais, compagnies de diligences, péages et patrouilles (`reseau-routier.json`, MyEdO/game#7624). */
+export const reseauRoutier = datasetDe<typeof reseauRoutierDef>(reseauRoutierJson);
 /** Les générateurs composés (`generateurs.json`, MyEdO/game#7489). */
 export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
 /** Les méthodes d'intrigue (`methodes-d-intrigue.json`). HEPG 51 */
 export const methodesDIntrigue = datasetDe<typeof methodesDIntrigueDef>(methodesDIntrigueJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
+/** Les affaires d'une ville (`affaires-de-ville.json`, MyEdO/game#7769). */
+export const affairesDeVille = datasetDe<typeof affairesDeVilleDef>(affairesDeVilleJson);
+/** Les accords entre factions (`accords.json`, MyEdO/game#7712). */
+export const accords = datasetDe<typeof accordsDef>(accordsJson);
 /** Les genres d'artefact magique (`artefacts.json`, MyEdO/game#738). */
 export const artefacts = datasetDe<typeof artefactsDef>(artefactsJson);
 /** Les astres d'où un objet magique tire sa puissance (`astres.json`, MyEdO/game#738). */
@@ -1306,11 +1323,10 @@ export function psychologyLabel(id: string): PlayerText {
 /** ids d'États du catalogue, dans l'ordre du dataset — vue VIVANTE (`memoParVersion`), reconstruite
  *  après une édition au Codex. */
 export const conditionIds = memoParVersion('etats', () => etats.map((e) => e.id));
-const especeParId = indexParId('species', species);
 /** Résout une Espèce par son `id` STABLE (slug du libellé) — réf runtime/données (Combatant.species,
  *  pregens, draft). Le libellé ne sert qu'à l'affichage. */
 export function findSpeciesById(id: string | undefined): SpeciesData | undefined {
-  return especeParId(id);
+  return id === undefined ? undefined : entreeDe('species', id, catalogueDuProcessus());
 }
 /** La création du livre de base 5e de chaque espèce du CRB, keyée par l'id de son espèce (`especesCrb.json`). CRB 008-012 */
 export const especesCrb = datasetDe<typeof especesCrbDef>(especesCrbJson);
@@ -1347,10 +1363,9 @@ export function taillesDeLaRace(race: string): import('../engine/size').SizeCate
 export function careersForSpecies(sp: SpeciesData, ignoreRestrictions = false): CareerData[] {
   return carrieresSousCatalogue.careersForSpecies(sp, ignoreRestrictions, catalogueDuProcessus());
 }
-const carriereParId = indexParId('careers', careers);
 /** Résout une Carrière par son `id` STABLE. Le libellé ne sert qu'à l'affichage. */
 export function findCareerById(id: string | undefined): CareerData | undefined {
-  return carriereParId(id);
+  return id === undefined ? undefined : entreeDe('careers', id, catalogueDuProcessus());
 }
 export function entryKey(e: Record<string, unknown>): PlayerText {
   return entryKeySousCatalogue(e, catalogueDuProcessus());
@@ -1495,8 +1510,8 @@ export function findSpellById(id: string): SpellData | undefined {
 export function findManeuverById(id: string): ManeuverDef | undefined {
   return entreeDe('maneuvers', id, catalogueDuProcessus());
 }
-export function traitProjectingManeuver(id: string): TraitData | undefined {
-  return traitProjectingManeuverSousCatalogue(id, catalogueDuProcessus());
+export function porteurDeLaManoeuvre(id: string): PorteurDeManoeuvre | undefined {
+  return porteurDeLaManoeuvreSousCatalogue(id, catalogueDuProcessus());
 }
 /** Résout un Culte/Dieu par son id STABLE (« sigmar »), sous sa forme EFFECTIVE (`composer`). */
 export function findGodById(id: string): GodData | undefined {
@@ -1509,7 +1524,7 @@ export function godLabel(id: string): PlayerText {
 /** Ids des cultes À BÉNÉDICTIONS, triés — DÉRIVÉ de la donnée (choix de culte du joker
  *  « Béni (Au choix) » à la création/avancement). Les fiches de SAVEUR (dieux nains/elfes/halflings,
  *  provinciaux, Puissances de la Ruine) n'accordent ni Bénédictions ni Miracles (LDB 37 l.17,
- *  LDB 36 l.9) → exclues de tout choix de Prière. */
+ *  LDB 36 l.9, LDB 38 l.9) → exclues de tout choix de Prière. */
 export const cultIds = memoParVersion('gods', (): string[] => gods.filter((g) => g.blessings.length > 0).map((g) => g.id).sort());
 /** Les six Bénédictions d'un culte, IDS de sort (le runtime/grimoire compare par id ; l'UI résout en
  *  libellé). Culte inconnu → []. */
@@ -1538,7 +1553,7 @@ export function chaosSpellsOf(god: string): string[] {
  *  Une ref `{id}` peut aussi porter des Atouts d'objet ATTACHÉS (`qualities`, ex. Fabrication LDB
  *  ch.60 « Solide »/« Raffiné »/« Léger »/« Pratique ») ou un EMPLACEMENT « Atouts au choix »
  *  (`qualityChoice`, sa classe de qualité, LDB 60 l.7 ; LDB 60 l.11) — résolu par `resolveTrappingChoices` en `qualities`
- *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
+ *  (#657 Lot 1, moteur fondation — matérialisé par `inventaireDesDotations`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
 export type { Somme, TrappingRef };
 export { estMention } from './schemas/catalogue/objets';

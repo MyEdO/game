@@ -32,6 +32,7 @@ import { presetDuNarratif } from '../../../src/noyau/monde/resolveursDuNarratif'
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
+import { sourceSansDe } from '../../../src/noyau/rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -181,7 +182,7 @@ describe('(b) prix des paliers par passager (EDO 01 l.142 ; LDB 59 l.43 ; LDB 10
 describe('(c) un seul Test de Marchandage par billet', () => {
   it('le vendeur est Gunnar et Hultz, au Marchandage de leur fiche ; après conclusion, le billet ne se remarchande plus', () => {
     aBord();
-    const gunnar = pnjAuPreset('edo-gunnar-et-hultz', 'probe', presetPnjById)!;
+    const gunnar = pnjAuPreset('edo-gunnar-et-hultz', 'probe', presetPnjById, sourceSansDe)!;
     const etape = ouvrirLeMarchandage(1);
     const vendeur = etape.meta?.opposed;
     expect(vendeur?.attackerName).toBe('Gunnar et Hultz');

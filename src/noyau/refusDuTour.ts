@@ -14,15 +14,18 @@ import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
 import { canTakeAction, conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { effetsAgissants } from '../engine/suspension';
+import { hasCapability } from '../engine/capabilities';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
-import { prayerForActionBy } from '../engine/magic';
+import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/magic';
+import { niDIncantationLibre } from '../engine/combatFeatures/dispatch';
+import { isFrenzied } from '../engine/psychology';
+import { spendableAdvantage } from './combat/advantagePool';
 import {
   mountMovement,
   refusDuMouvement,
   sansTourPropre,
-  mountOf,
   actionDeLaMonturePrise,
   courtSansAction,
 } from './mount';
@@ -98,6 +101,25 @@ export function refusPriereImposee(c: Combatant): RaisonDuRefus | null {
   return source ? { motif: 'priereImposee', qui: nomDe(c), source: dataLabel(source) } : null;
 }
 
+/** Un Test de magie est clos ce Tour : l'actif a incanté en Action gratuite ; `spell`, une Prière, reste ouvert.
+ *  CRB 021 l.728 */
+export function refusDeMagieDuTour(battle: Pick<BattleState, 'magieDuTour'>, spell?: SpellLike): RaisonDuRefus | null {
+  return battle.magieDuTour === 'libre' && !(spell && castInfoIsPrayer(spell)) ? { motif: 'magieDuTourClose' } : null;
+}
+
+/** `spell` est-il de ceux que `c` incante en Action gratuite : ni Prière ni Rituel, d'un NI au plus celui de sa capacité ?
+ *  CRB 021 l.728 */
+export const sIncanteEnActionGratuite = (c: Combatant, spell: SpellLike & { isRitual?: boolean }, cat: Catalogue): boolean =>
+  !castInfoIsPrayer(spell) && !spell.isRitual && (spell.cn ?? 0) <= niDIncantationLibre(c, cat) && niDIncantationLibre(c, cat) > 0;
+
+/** Verdict UNIQUE de l'incantation de `spell` par `c` en Action gratuite : l'offre, le geste et l'IA. CRB 021 l.728 */
+export function refusDIncantationLibre(battle: BattleState, c: Combatant, spell: SpellLike & { isRitual?: boolean }, cat: Catalogue): RaisonDuRefus | null {
+  if (!sIncanteEnActionGratuite(c, spell, cat)) return { motif: 'sortHorsDeLActionGratuite', ni: niDIncantationLibre(c, cat) };
+  if (battle.magieDuTour) return { motif: 'magieDuTourClose' };
+  if (isFrenzied(c)) return { motif: 'frenzyOnly' };
+  return refusHorsDAction(c, cat) ?? (spendableAdvantage(battle, c) > 0 ? null : { motif: 'noMomentum' });
+}
+
 /** Une coque n'a pas de corps de fantassin (`engine/vehicle.ts`). */
 export function refusCoque(c: Combatant): RaisonDuRefus | null {
   return isVehicle(c) ? { motif: 'hullHasNoBody' } : null;
@@ -161,9 +183,11 @@ export function refusRampe(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return conditionGating(c, cat).movement === 'crawl' ? { motif: 'prone' } : null;
 }
 
-/** Un trait interdit la Course (`hasNoRun`, Rampant : MSRC 15 l.171). */
-export function refusSansCourse(c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return hasNoRun(c.traits, cat) ? { motif: 'cannotRun' } : null;
+/** Un trait interdit la Course, celui du corps qui court, la monture d'un cavalier (`hasNoRun`, Rampant : MSRC 15 l.171), ou celui de la monture que son
+ *  cavalier ne presse pas (`monturePasPressee`, DPG 26 l.21). */
+export function refusSansCourse(roster: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  const monture = c.mountId ? roster.find((m) => m.id === c.mountId) : undefined;
+  return hasNoRun((monture ?? c).traits, cat) || (monture && hasCapability(monture, 'monturePasPressee', cat)) ? { motif: 'cannotRun' } : null;
 }
 
 /** Le porteur est en binôme au bouclier (`bouclierDuBinome`) : ni Course ni Fuite volontaires, sauf fuite forcée par un
@@ -177,7 +201,7 @@ export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'co
 /** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), et du corps qui court, sa monture s'il est
  *  monté, hors de l'économie du Tour ; `gratuite` : elle ne prend pas l'Action qu'une Prière imposée retient. */
 function refusDeCourseDuPorteur(battle: BattleState, c: Combatant, gratuite: boolean, cat: Catalogue): RaisonDuRefus | null {
-  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSansCourse(mountOf(battle, c) ?? c, cat);
+  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSansCourse(battle.combatants, c, cat);
 }
 
 /** Une Course gratuite a déjà été courue ce Tour : une seule par Tour (`maison`, action `course`). CRB 034 l.39 */

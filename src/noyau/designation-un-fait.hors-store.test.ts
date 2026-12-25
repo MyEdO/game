@@ -66,13 +66,13 @@ describe('l’emplacement de carrière au choix désigné (LDB 09 l.34-44 ; CRB 
 });
 
 describe('le composant à lier lié à un Sort (LDB 46 l.113)', () => {
-  /** MUTATION : `sort` omis du fait (`designerLeComposant`, `partyFlow.ts`) — rouge. */
-  it('C11 — `designerLeComposant(uid, S)` : `[E(designation composant)]`', () => {
+  /** MUTATION : `sort` omis du fait (`designerLObjet`, `partyFlow.ts`) — rouge. */
+  it('C11 — `designerLObjet(uid, S)` : `[E(designation composant)]`', () => {
     const objet = itemFromTrappingById(COMPOSANT, idsDeTest, undefined, undefined, CATALOGUE)!;
     const h = heros({ spells: [SORT], items: [objet] });
     banc.setState({ party: [h] });
     const entrees = capterLesEntrees(banc);
-    banc.getState().designerLeComposant(objet.uid, SORT);
+    banc.getState().designerLObjet(objet.uid, SORT);
     expect(entrees).toEqual([entreeDeFait(h, { genre: 'designation', cible: 'h1', camp: 'groupe', valeur: 0, designe: { quoi: 'composant', objet: objetTenu(objet), sort: { id: SORT } } })]);
   });
 });

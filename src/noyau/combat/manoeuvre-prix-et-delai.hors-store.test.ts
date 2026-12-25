@@ -22,6 +22,7 @@ import { imposerLesD100, lesDesA } from '../battleRng.testkit';
 import { combatReduit, donnerUnTourNeuf, reluDans } from '../combatDeTest.testkit';
 import { availableAttacks, ciblesDeManoeuvre } from '../combatManeuvers';
 import { cliquerSurLeCombattant } from '../combatOrParty';
+import { SANS_VOILE } from '../monde/lineOfSight';
 import { humanizeRefus } from '../codex/refus';
 import { footprintN } from '../monde/footprint';
 import { mountMovement } from '../mount';
@@ -40,7 +41,7 @@ const MANOEUVRES = {
   melee: manoeuvre('ruade-de-test', { kind: 'morsure', ciblage: 'melee', damage: { plus: 2 }, effects: [], mouvement: 'entier' }),
   zone: manoeuvre('jet-de-test', { ...FLOT, ciblage: 'zone', range: { plus: 20 }, blast: { plus: 2 }, mouvement: 'entier' }),
   autour: manoeuvre('flot-de-test', { ...FLOT, ciblage: 'toutAutour', mouvement: 'entier', delaiHeures: 12 }),
-  engagee: manoeuvre('hargne-de-test', { ouverte: { kind: 'engaged' } }),
+  engagee: manoeuvre('hargne-de-test', { ouverte: { kind: 'engaged', auDebutDuTour: true } }),
 };
 poserLeDataset('maneuvers', (livre) => [...livre, ...Object.values(MANOEUVRES)] as never);
 poserLeDataset('traits', (livre) => [...livre, ...Object.values(MANOEUVRES).map((m) => ({ id: `trait-${m.id}`, type: 'traits', label: m.id, grantsManeuvers: [{ id: m.id }], source: SOURCE }))] as never);
@@ -217,7 +218,7 @@ describe('un jet contre tous ceux d’alentour', () => {
     expect(n).toBeGreaterThan(1);
     const atteint = (x: number, y: number) => {
       H[0].pos = { x, y };
-      return ciblesDeManoeuvre(null, g().battle!, E[0], MANOEUVRES.autour as never, undefined, g().catalogue).affected.some((c) => c.id === H[0].id);
+      return ciblesDeManoeuvre(null, g().battle!, SANS_VOILE, E[0], MANOEUVRES.autour as never, undefined, g().catalogue).affected.some((c) => c.id === H[0].id);
     };
     expect([atteint(9, 9), atteint(10 + n, 10), atteint(10, 10 + n), atteint(10 + n, 10 + n)]).toEqual([true, true, true, true]);
     expect(atteint(10 + n + 2, 10)).toBe(false);

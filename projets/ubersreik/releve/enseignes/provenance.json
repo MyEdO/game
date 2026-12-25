@@ -268,5 +268,53 @@
     "licence": "dessin fait pour l'utilisateur (#7264)",
     "traitement": "aucun : SVG écrit à la main",
     "sha256": "6324d1b013c82597f06c636acfe11531667cf2c36d7c80f95f5e4832f106c04a"
+  },
+  "metier-cle.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-24 ; enseigne de métier du quartier des Artisans",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "c80399bb4295c977643fc08484b0db3db13fe6fed137f16646099ea0df92099d"
+  },
+  "metier-saucisse.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-24 ; enseigne de métier du quartier des Artisans",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "2e932aea3351c959dd69a3a540e1a215d1cb3557bdcbb57aa63b739d0704fe09"
+  },
+  "ecu-a-la-couronne.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-25 ; écu de porte d'une grande maison de Morgenseite",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "9899b325d09613be1234c84c336bd63ee7c58705ada28a3ac060aea24eea1ed3"
+  },
+  "ecu-au-soleil.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-25 ; écu de porte d'une grande maison de Morgenseite",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "5e1c8b8208d505e5927080bee2b34ae8f3e7c12081d961225842996b41cf8a8e"
+  },
+  "ecu-aux-epees.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-25 ; écu de porte d'une grande maison de Morgenseite",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "e9dac71970367397a9b389feba91259a26f82735059e900678774c75ce7fa383"
+  },
+  "metier-livre.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-25 ; enseigne de métier du Chemin du Magicien : un livre ouvert, libraires",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "0742bdec348e4f04f40d6465703564a4bebbc11378465e4e277b0c3cf4598cbf"
+  },
+  "metier-astres.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-25 ; enseigne de métier du Chemin du Magicien : la lune et les étoiles, objets ésotériques",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "899f003b62b761fdde8d2a7294f8f0373c79dfe49f6b3185bcc6a2e5ae628226"
+  },
+  "metier-herbes.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-25 ; enseigne de métier du Chemin du Magicien : une botte d’herbes, herboristes",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "74bbb36634a98ccfe037f4452a914405fff0a16b53a30bdaba40fa587e7d1fb6"
   }
 }

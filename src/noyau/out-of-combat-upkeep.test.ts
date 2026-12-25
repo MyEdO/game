@@ -1,5 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
+import { auxDes } from '../engine/maladie.testkit';
 import { hasCondition, poserLEtat, retirerLEtat, setConditionGainedHook, stacks } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import { resolveSoinDEtat } from '../engine/healing';
@@ -13,9 +14,12 @@ import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { CascadeStep } from './pendings';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { deuxCompagnies } from './compagnies.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { initialNet } from './etat';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
@@ -89,6 +93,21 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(stacks(porteur(banc, c), 'extenue')).toBe(1);
   });
 
+  it('un membre d’une compagnie que personne ne mène : les dés de la Blessure critique que son poison lui vaut tombent d’office, et le temps va à son terme (CRB 037 l.45 ; MyEdO/game#6612)', () => {
+    const blesses = Array.from({ length: 12 }, (_, graine) => {
+      const membre = mk({ id: 'membre', current: 1, endurance: 20, conditions: [{ id: 'empoisonne', value: 3 }] });
+      const banc = ouvrirLeBanc({ graine: graine + 1, catalogue: catalogueDuJeu5e() });
+      banc.setState({ party: [mk({ id: 'meneur' })] });
+      const { candidats } = deuxCompagnies(banc.getState);
+      banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === candidats ? { ...c, position: { lieu: lieuDeTest('ici') }, reserve: [{ heros: membre, lieu: null }] } : c)) }));
+      const debut = banc.getState().gameTime;
+      avancer(banc, 30);
+      expect([banc.getState().pendingCascade, banc.getState().gameTime - debut], `graine ${graine + 1}`).toEqual([null, 30 * TIME_COST.combatRound]);
+      return banc.getState().compagnies.find((c) => c.id === candidats)!.reserve[0].heros;
+    });
+    expect(blesses.some((h) => h.traumas?.some((sequelle) => sequelle.recoveryDays)), 'prémisse : une séquelle à échéance tirée').toBe(true);
+  });
+
   it('Inconscient et Empoisonné : le Test de récupération est porté par le héros (LDB 16 l.76)', () => {
     const c = mk({ current: 8, conditions: [{ id: 'empoisonne', value: 1 }, { id: 'inconscient', value: 1 }] });
     const banc = decor([c]);
@@ -97,6 +116,40 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     jouer(banc, 5);
     expect(hasCondition(porteur(banc, c), 'empoisonne')).toBe(false);
     expect(hasCondition(porteur(banc, c), 'extenue')).toBe(true);
+  });
+
+  it.each([['échoué : il meurt', 98, true], ['réussi : il vit', 5, false]] as const)(
+    'Inconscient et Empoisonné au cœur 4e : au bout de son Bonus d’Endurance en Rounds, un Test de Résistance à la Difficulté du poison, %s (LDB 16 l.74)', (_issue, de, meurt) => {
+      const c = mk({ endurance: 35, conditions: [{ id: 'inconscient', value: 1 }] });
+      poserLEtat(c, 'empoisonne', 1, catalogueDuBanc(), { auteur: null, pose: { difficulte: 'accessible' } });
+      const banc = decor([c]);
+      const testsDuRound = () => draineEtapes(banc.getState, 1, () => 98).length;
+      avancer(banc);
+      expect(testsDuRound()).toBe(1);
+      expect(banc.getState().pendingCascade).toBeNull();
+      avancer(banc);
+      expect(testsDuRound()).toBe(1);
+      expect(banc.getState().pendingCascade).toBeNull();
+      avancer(banc);
+      expect(testsDuRound()).toBe(1);
+      expect(testOuvert(banc, c, 'resistance')).toMatchObject({ difficulty: 'accessible' });
+      expect(porteur(banc, c).dead).toBeFalsy();
+      jouer(banc, de);
+      expect(!!porteur(banc, c).dead).toBe(meurt);
+      expect(banc.getState().pendingCascade).toBeNull();
+    });
+
+  it('Empoisonné sans être Inconscient : aucun Test de mort au Round de son Bonus d’Endurance (LDB 16 l.74)', () => {
+    const c = mk({ endurance: 35 });
+    poserLEtat(c, 'empoisonne', 1, catalogueDuBanc(), { auteur: null });
+    const banc = decor([c]);
+    for (let round = 1; round <= 3; round++) {
+      avancer(banc);
+      testOuvert(banc, c, 'resistance');
+      jouer(banc, 98);
+      expect(banc.getState().pendingCascade).toBeNull();
+    }
+    expect(porteur(banc, c).dead).toBeFalsy();
   });
 
   it('Épaule luxée : le Sonné d’Aide Médicale n’ouvre aucun Test à l’horloge (LDB 18 l.120)', () => {
@@ -229,8 +282,8 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     avancer(banc, 480);
     const sequence = banc.getState().pendingCascade!;
     expect(sequence.participants[sequence.cursor]).toMatchObject({ kind: 'sortProlongeChoix', actorId: c.id });
-    expect(banc.getState().gameTime).toBe(t0 + 480 * TIME_COST.combatRound);
     avanceEtapeCascade(banc.getState, undefined, () => 'non');
+    expect(banc.getState().gameTime).toBe(t0 + 480 * TIME_COST.combatRound);
     expect(porteur(banc, c).activeEffects).toEqual([]);
     expect(banc.getState().pendingCascade).toBeNull();
   });
@@ -273,19 +326,18 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(stacks(porteur(banc, c), 'inconscient')).toBe(1);
   });
 
-  it.each([1, 0])('hémorragie mortelle : le sort du héros dépend de sa réserve de Destin (%s)', (fate) => {
+  it.each([1, 0])('hémorragie mortelle : à %s Point de Destin, la mort attend le choix du joueur, ou frappe (LDB 17 l.29)', (fate) => {
     const c = mk({ current: 3, conditions: [{ id: 'hemorragique', value: 3 }], fate });
-    const banc = decor([c], { graine: 7 });
+    const banc = decor([c]);
     avancer(banc);
+    jouer(banc, 1);
     const apres = porteur(banc, c);
-    expect(Boolean(apres.dead)).toBe(fate === 0);
-    expect(apres.fate).toBe(0);
-    if (fate) expect(apres.wounds.current).toBeGreaterThanOrEqual(1);
+    expect([Boolean(apres.dead), apres.mortEnSuspens?.cause.genre, apres.fate]).toEqual(fate ? [false, 'hemorragie', 1] : [true, undefined, 0]);
   });
 
   it('des Premiers Secours retirent Hémorragique, évitant la mort (LDB 09 l.261 ; LDB 16 l.107-109)', () => {
     const c = mk({ current: 3, conditions: [{ id: 'hemorragique', value: 3 }] });
-    resolveSoinDEtat(c, 'hemorragique', 2, true, { test: 'guerison', bandages: false }, catalogueDuProcessus(), 0);
+    resolveSoinDEtat(c, 'hemorragique', 2, true, { test: 'guerison', bandages: false }, catalogueDuProcessus(), 0, auxDes(battleRng()), 0);
     const banc = decor([c], { graine: 7 });
     avancer(banc);
     expect(porteur(banc, c).dead).toBeFalsy();
@@ -299,7 +351,7 @@ type PorteursDuRejeu = { party: Combatant[]; gardees?: Combatant[]; gameTime?: n
 /** #6400 : `minutes` d'un pas, puis minute par minute, chacune sur un banc neuf de même graine, chaque Test d'entretien
  *  réussi au d100 de 10. Rend, pour chaque rejeu, ce qui doit être égal (`egal` : porteurs du groupe et fiches gardées,
  *  journal capté, étapes drainées, réactions aux États, graine, heure) et le pas de chaque réaction (`pasDesReactions`). */
-function deuxRejeux(catalogue: Catalogue, porteurs: (cat: Catalogue) => PorteursDuRejeu, minutes: number) {
+function deuxRejeux(catalogue: Catalogue, porteurs: (cat: Catalogue) => PorteursDuRejeu, minutes: number, de: (e: CascadeStep) => number) {
   const rejouer = (pas: number[]) => {
     const { party, gardees, gameTime } = porteurs(catalogue);
     const banc = ouvrirLeBanc({ graine: 1, desFixes: true, catalogue, etat: { party, ...(gameTime === undefined ? {} : { gameTime }) } });
@@ -318,7 +370,7 @@ function deuxRejeux(catalogue: Catalogue, porteurs: (cat: Catalogue) => Porteurs
       for (const m of pas) {
         n += m;
         banc.getState().avancerLeTemps(m * TIME_COST.combatRound);
-        etapes.push(...draineEtapes(banc.getState, 50, () => 10).map((e) => e.kind));
+        etapes.push(...draineEtapes(banc.getState, 50, de).map((e) => e.kind));
       }
     } finally {
       setConditionGainedHook(precedent);
@@ -340,8 +392,8 @@ describe.each([
   ['aa', () => catalogueDuBanc({ 'combat-aa-blessures': 'aa' })],
   ['crb', () => catalogueDuJeu5e()],
 ] as const)('#6400 — N minutes d’un pas valent N pas d’une minute (%s)', (regime, catalogueDuRegime) => {
-  const oracle = (porteurs: (cat: Catalogue) => PorteursDuRejeu, minutes: number) => {
-    const { dUnPas, parMinute } = deuxRejeux(catalogueDuRegime(), porteurs, minutes);
+  const oracle = (porteurs: (cat: Catalogue) => PorteursDuRejeu, minutes: number, de: (e: CascadeStep) => number = () => 10) => {
+    const { dUnPas, parMinute } = deuxRejeux(catalogueDuRegime(), porteurs, minutes, de);
     expect(dUnPas.egal).toEqual(parMinute.egal);
     return { ...dUnPas.egal, pasDesReactions: parMinute.pasDesReactions };
   };
@@ -372,7 +424,7 @@ describe.each([
   });
 
   it('Hémorragique à 0 Blessure : rien n’est sauté, les dés tombent aux mêmes Rounds (LDB 16 l.105 ; AA 07 l.5-7 ; CRB 042 l.53-55)', () => {
-    const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] })] }), 10);
+    const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] }), mk({ id: 'debout' })] }), 10, (e) => (e.kind === 'agonie' ? 98 : 10));
     expect(jets(r).length + r.etapes.length).toBeGreaterThan(1);
   });
 

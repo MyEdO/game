@@ -46,11 +46,10 @@ const catalogue = catalogueAvec({
         alors: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'effetDurable', effet: 'sang-frais', durationHours: 1 }] } },
       } }],
       consumable: { kind: 'si', condition: { kind: 'effetDurable', id: 'sang-frais' }, sinon: eau, alors: {
-        kind: 'choix', invite: 'Boire le sang ?', non: eau,
-        oui: { kind: 'sequence', etapes: [
+        kind: 'choix', invite: 'Boire le sang ?', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'sequence', etapes: [
           { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'px', amount: 100 }, { op: 'corruption', amount: 1 }] } },
           { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } },
-        ] },
+        ] } }, { id: 'non', label: 'Non', flow: eau }],
       } },
       dose: 'jour', reutilisable: true,
     }),

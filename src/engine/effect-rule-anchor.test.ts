@@ -39,8 +39,9 @@ const ANCHOR = /\bsource\b|sourceSpellId|effectId|sourceSpell\b/;
 
 /** Un `OpsCtx` RELAYÉ depuis l'appelant — le site n'est pas l'origine de l'effet, il ne peut pas l'ancrer.
  *  `imbrique(…)` est LA dérivation du ctx relayé pour les ops imbriquées (`engine/ops.ts`, un seul site
- *  de définition) : elle n'ôte que le drapeau de rejeu, l'ancrage y descend intact. */
-const FORWARDED = /\bctx\b|Ctx\b|\binner\b|\bimbrique\(/;
+ *  de définition) : elle n'ôte que le drapeau de rejeu, l'ancrage y descend intact. `ctxDuPoseur(…)` relaie la `source` que
+ *  le poseur d'une zone y a gravée (`noyau/monde/zones.ts`). */
+const FORWARDED = /\bctx\b|Ctx\b|\binner\b|\bimbrique\(|\bctxDuPoseur\(/;
 
 /** Arguments de premier niveau d'un appel dont `(` commence à `open` — chaînes et imbrications sautées. */
 function callArgs(src: string, open: number): string[] {
@@ -136,7 +137,7 @@ function unanchoredCallsites(): Callsite[] {
  */
 const BASELINE: string[] = [
   'engine/shipCritical.ts | crit.ops | { idNeuf, crew, auteurId: auteur, catalogue: cat, now, ...(des ? { des } : {}) }', // ops d'un critique de navire (équipage)
-  "engine/shipCritical.ts | garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque') | { idNeuf, auteurId: auteur, catalogue: cat }", // éclats d'un critique de navire
+  "engine/shipCritical.ts | garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque') | { idNeuf, auteurId: auteur, catalogue: cat, ...crochets }", // éclats d'un critique de navire
 ];
 
 describe('ancrage de règle des ActiveEffect posés', () => {

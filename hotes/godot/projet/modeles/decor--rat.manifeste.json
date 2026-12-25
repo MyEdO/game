@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "rat"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "poil",
+      "palette": "corps",
+      "matiere": "prop--crin"
+    },
+    {
+      "nom": "truffe",
+      "palette": "accent",
+      "matiere": "prop--ombre"
+    },
+    {
+      "nom": "peau",
+      "palette": "vet1",
+      "matiere": "prop--peau-morte"
+    }
+  ],
+  "glb": {
+    "sha256": "d4895d7d608c66f352cd94f0d7061d0669ad589f4293591a6f8dbd69bda4d42d",
+    "octets": 14832
+  }
+}

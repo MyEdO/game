@@ -33,7 +33,11 @@ import type { Combatant } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { drFixe } from '../engine/tests.testkit';
 import { texteRedige } from '../hote/journal.testkit';
-import { passerUnRoundDansLesZones, traverserLesZones } from './monde/zones.testkit';
+import {
+  surLOccupant,
+  passerUnRoundDansLesZones,
+  traverserLesZones,
+} from './monde/zones.testkit';
 
 type Sort = EntreeDuDataset<'spells'>;
 const SOURCE = { book: 'livre-de-test', page: 1 };
@@ -47,7 +51,7 @@ const PROJECTILE_DU_FEU = { ...SORT, id: 'projectile-du-feu-de-test', label: 'Pr
 /** Mur du Domaine du Feu : sa traversée blesse et enflamme. */
 const MUR_DU_FEU = { ...SORT, id: 'mur-du-feu-de-test', label: 'Mur du Feu de test', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'wall', lengthMeters: 2, onCross: [{ op: 'wounds', amount: { bonusOf: 'force-mentale' }, ignoreTB: false, ignoreAP: false }, { op: 'condition', id: { id: 'en-flammes' } }] }] } }] } } as unknown as Sort;
 /** Brasier du Domaine du Feu : ses occupants brûlent au Round. */
-const BRASIER_DU_FEU = { ...SORT, id: 'brasier-du-feu-de-test', label: 'Brasier du Feu de test', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: [{ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: false, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } }] }] } }] } } as unknown as Sort;
+const BRASIER_DU_FEU = { ...SORT, id: 'brasier-du-feu-de-test', label: 'Brasier du Feu de test', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: surLOccupant({ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: false, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } }) }] } }] } } as unknown as Sort;
 const LIVRE = livreDe(catalogueDuBanc());
 const CAT = catalogueDeTest({
   ...LIVRE,
@@ -236,7 +240,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const expose = exposeAuDomaine({ x: 0, y: 0 });
     const avant = { immunise: immunise.wounds.current, expose: expose.wounds.current };
     expect(traverserLesZones(mur, immunise, [{ x: 1, y: 0 }], lanceur, makeRNG(1), CAT))
-      .toEqual([{ sorte: 'sansObjet', nom: nomDe(immunise), raison: { motif: 'immuniteAuDomaine', sort: MUR_DU_FEU.id } }]);
+      .toEqual([{ sorte: 'sansObjet', nom: nomDe(immunise), raison: { motif: 'immuniteAuxSorts', sort: MUR_DU_FEU.id } }]);
     traverserLesZones(mur, expose, [{ x: 1, y: 0 }], lanceur, makeRNG(1), CAT);
     expect(immunise.wounds.current).toBe(avant.immunise);
     expect(hasCondition(immunise, COND.enFlammes)).toBe(false);

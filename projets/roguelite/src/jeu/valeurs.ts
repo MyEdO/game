@@ -49,7 +49,7 @@ const candidatsDuPalier = (palier: number, carrieres?: string): Apport =>
 /** Les actes que l'hospice vend, et leur tarif en CO à chaque palier : `null`, l'hospice ne le
  *  pratique pas à ce palier ; 0, il est gratuit. Valeurs d'adaptation, MyEdO/game#4963, MyEdO/game#5122. */
 export const TARIFS_DE_L_HOSPICE = {
-  blessures: [null, 6, 3, 0], hemorragique: [null, 6, 3, 0], 'munition-logee': [null, 6, 3, 0], traumatisme: [null, 20, 20, 10], chirurgie: [null, null, 60, 30],
+  blessures: [null, 6, 3, 0], hemorragique: [null, 6, 3, 0], 'munition-logee': [null, 6, 3, 0], aideMedicale: [null, 6, 3, 0], traumatisme: [null, 20, 20, 10], chirurgie: [null, null, 60, 30],
 } as const satisfies Partial<Record<HealMode, readonly (number | null)[]>>;
 export type ActeDeLHospice = keyof typeof TARIFS_DE_L_HOSPICE;
 /** Les actes que le chirurgien pratique : l'opération, et entre deux passes l'arrêt de l'Hémorragie et le soin des
@@ -202,7 +202,7 @@ export const voieDe = (carriere: string | undefined, c: Combatant, cat: Catalogu
   const p = profil(carriere, cat);
   const dieu = p?.dieux ? dieuDe(c) : undefined;
   const v = dieu ? { talent: 'invocation' as const, spec: dieu } : p?.voie;
-  return p && v && carriere ? { ...v, nom: nomDeTalent({ id: v.talent, spec: v.spec }), sorts: sortsDuPlan({ career: carriere, planDeCarriere: p.id }, v.talent, v.spec, cat) } : undefined;
+  return p && v && carriere ? { ...v, nom: nomDeTalent({ id: v.talent, spec: v.spec }, cat), sorts: sortsDuPlan({ career: carriere, planDeCarriere: p.id }, v.talent, v.spec, cat) } : undefined;
 };
 /** L'identité et la devise du profil `p` sous le cœur de `cat` (`Profil.parCoeur`). */
 export const identiteDuProfil = (p: Profil, cat: Catalogue): { identite: Identite; devise: string } => {

@@ -34,6 +34,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { entiteDeLaLigne } from './combatLog';
 import { fixtureText } from '../i18n/fixtureText';
 import { texteRedige } from '../hote/journal.testkit';
+import { naitreDOffice } from './cascade.testkit';
 
 /** Les textes que l'hôte rédige des entrées que l'appel `r` écrit au journal. */
 const textesDeLAppel = (r: ResultatDeLAppel): string[] => entreesDeLAppel(r).map(texteRedige);
@@ -47,6 +48,7 @@ const emis = ({ evenements }: ResultatDeLAppel) => evenements.flatMap((e) => (e.
 function duel(garder: (etat: EtatDeJeu, duel: ReturnType<typeof auContact>) => EtatDeJeu = (e) => e) {
   const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
   expect(emis(ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' }))).toContain('arrivee_en_scene');
+  naitreDOffice(() => ouverture.etat());
   ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
   const garde = ouverture.etat();
   ouverture.fermer();
@@ -257,6 +259,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
     scene.walls = [{ x: 1, y: 1, side: 'N', door: true, closed: true }];
     const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
     ouverture.lancer({ party: [heroDuDuel()], scene, projet: null });
+    naitreDOffice(() => ouverture.etat());
     const garde = { ...ouverture.etat(), partyPos: { x: 1, y: 1 } };
     ouverture.fermer();
     for (const mode of ['local', 'hote'] as const) {
@@ -489,10 +492,12 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     for (const scene of [{ ...testScene(), startMessage: { texte } }, testScene()]) {
       const [lancee, avancee, relancee] = chezLHote(etatInitialDuJeu(), (hote, diffuser) => {
         hote.lancer({ party: [heroDuDuel()], scene, projet: null });
+        naitreDOffice(() => hote.etat());
         diffuser();
         hote.etat().avancerLeTemps(60);
         diffuser();
         hote.lancer({ party: [heroDuDuel()], scene, projet: null });
+        naitreDOffice(() => hote.etat());
         diffuser();
       });
       invite((partie) => {
@@ -500,7 +505,7 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
         partie.recevoir(avancee);
         const recu = partie.recevoir(relancee);
         expect(recu.neuve, 'témoin : l’instantané relancé n’est pas `neuve`').toBe(true);
-        expect(textesDeLAppel(recu)).toEqual(scene.startMessage ? [texte] : []);
+        expect(entreesDeLAppel(recu).filter((e) => !e.ailleurs).map(texteRedige)).toEqual(scene.startMessage ? [texte] : []);
         expect(textesDeLAppel(partie.relever())).toEqual([]);
       });
     }
@@ -511,10 +516,15 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     let garde = etatInitialDuJeu();
     const [avant, premier, second] = chezLHote(garde, (hote, diffuser) => {
       hote.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null });
+      naitreDOffice(() => hote.etat());
       diffuser();
+      hote.etat().ensemencerLeTirage(7);
       hote.lancer(lancement);
+      naitreDOffice(() => hote.etat());
       diffuser();
+      hote.etat().ensemencerLeTirage(7);
       hote.lancer(lancement);
+      naitreDOffice(() => hote.etat());
       diffuser();
       hote.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
       garde = hote.etat();

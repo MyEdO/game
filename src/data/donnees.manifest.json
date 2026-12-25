@@ -471,6 +471,18 @@
         },
         {
           "files": [
+            "affaires-de-ville.json"
+          ],
+          "desc": "Affaires d'une ville (`quand` : ce qui en fait naître une au lieu ; `issues` : ce que son gouvernement tranche, chacune à ses thèmes, son coût et ses effets ; `sinon` : ce qui vaut sans décision) ; toute ville gouvernée (`MapPlace.gouvernement`) y puise"
+        },
+        {
+          "files": [
+            "accords.json"
+          ],
+          "desc": "Accords entre factions, ou d'une faction et d'une compagnie de joueur (`cran` : ce qu'elles sont l'une pour l'autre tant qu'il court ; `rupture` : où sa trahison les fait tomber ; `entente` : ce qu'il demande ; `redevable`, `mariage`, `fief` : ce qu'il coûte et ouvre) ; désignés par `ref('accord')` depuis l'état de la partie"
+        },
+        {
+          "files": [
             "milieux.json"
           ],
           "desc": "Milieux où poussent herbes et ingrédients (`parent` : le milieu plus large qui le contient ; `motif` : le motif de zone qui le dessine) ; désignés par `ref('milieu')` depuis les herbes, les potions, les régions de la carte et son décor"
@@ -570,7 +582,7 @@
           "files": [
             "reseau-routier.json"
           ],
-          "desc": "Réseau routier impérial (EDOC 3 & 6) : classes de route du décret de 2453 et leurs largeurs, auberges relais et espacement des étapes, compagnies de diligences nommées, postes de péage (tarif par jambe, espacement) et effectifs de patrouille — données de CALIBRATION d'une `MapRoute` (`inns`/`billets`/`speed`), aucune extension du vocabulaire de route"
+          "desc": "Réseau routier impérial (EDOC 3 & 6) : classes de route du décret de 2453 et leurs largeurs, auberges relais et espacement des étapes, compagnies de diligences nommées, postes de péage de route et de fleuve (tarif par jambe ou au mètre, espacement), droit d'entrée des villes et effectifs de patrouille — une route désigne ses péages (`MapRoute.peage`), un lieu son octroi (`MapPlace.octroi`), lus par `src/noyau/peages.ts`"
         },
         {
           "files": [
@@ -664,6 +676,12 @@
             "river-perils.json"
           ],
           "desc": "Navigation · périls fluviaux"
+        },
+        {
+          "files": [
+            "air-navigation.json"
+          ],
+          "desc": "Navigation aérienne"
         }
       ]
     },

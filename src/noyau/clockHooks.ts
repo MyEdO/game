@@ -13,6 +13,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { porteurParId } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { navireVise } from './navireOps';
+import { attendSonDestin } from './combat/hitModifiers';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
@@ -114,7 +115,7 @@ function echeancesDuPorteur(get: Get, h: Combatant, minutes: number): EcheanceDH
  *  leurs sources. Se lit avant que l'horloge avance. */
 export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
   releverLesCadences(get);
-  return porteursDeLHorloge(get).filter((h) => !h.dead).flatMap((h) => echeancesDuPorteur(get, h, minutes)).sort((a, b) => a.minute - b.minute);
+  return porteursDeLHorloge(get).filter((h) => !h.dead && !attendSonDestin(get(), h)).flatMap((h) => echeancesDuPorteur(get, h, minutes)).sort((a, b) => a.minute - b.minute);
 }
 
 type JeuAuCatalogue = Jeu & Partial<CatalogueDeLaPartie>;
@@ -200,7 +201,7 @@ export function fireWakeTriggers(get: Get, porteurs: readonly Combatant[]): { en
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   for (const h of porteurs) {
-    if (h.dead) continue;
+    if (h.dead || attendSonDestin(get(), h)) continue;
     if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
     lines.push(...fireTriggers(get, h, 'onWake', {}).map((entree) => ({ entree, actorId: h.id })));
   }

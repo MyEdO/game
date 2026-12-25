@@ -19,12 +19,17 @@ import { evalCondition, type ConditionCtx } from './flowCore';
 import type { Condition } from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { conditionCondCtxSchema } from '../data/schemas/grammaire/campagne';
+import type { Attitude } from '../data/schemas/grammaire/faction';
+import { scoreDeLAttitude } from './entente';
 import { etablissementDeTest, lieuDeTest } from './lieuDeTest.testkit';
 import { catalogueDesFactions, factionDeTest, GUILDE, LIGUE } from './factionsDeTest.testkit';
 
 const BOURG = lieuDeTest('bourg');
 const AUBERGE = etablissementDeTest('auberge');
 const CONFRERIE = factionDeTest('confrerie');
+
+/** L'entente au milieu du palier de l'attitude `a`. */
+const pose = (a: Attitude) => ({ score: scoreDeLAttitude(a, catalogueDesFactions()), depuis: 0 });
 
 const CARTE: CarteTenue = {
   places: [{
@@ -35,7 +40,7 @@ const CARTE: CarteTenue = {
   }],
 };
 
-const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementEchange: {}, mecenes: {}, enInterlude: false, rangeesTirees: [], contenanceAFlot: 0, blocus: {}, jungle: {}, intrigues: [], faveursDues: [], continentDe: () => undefined, entreprises: {}, detenteursDuGrief: () => [], membresVivants: () => 0, valeurDeLaFaction: () => 0, naturesIllicites: () => [], cargaisonCouverte: () => false, villeDuLieu: () => undefined };
+const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, ententes: {}, reputations: {}, accords: [], cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementEchange: {}, mecenes: {}, enInterlude: false, rangeesTirees: [], contenanceAFlot: 0, blocus: {}, jungle: {}, intrigues: [], faveurs: [], continentDe: () => undefined, terreTenue: () => false, entreprises: {}, detenteursDuGrief: () => [], membresVivants: () => 0, valeurDeLaFaction: () => 0, naturesIllicites: () => [], cargaisonCouverte: () => false, villeDuLieu: () => undefined };
 
 describe('`factionsPresentes` — les présences déclarées du nœud désigné, lui seul', () => {
   it('le lieu rend ses présences, l’établissement les siennes', () => {
@@ -106,19 +111,19 @@ describe('`lieuDeLaFaction` — un établissement que tient la faction, ou une f
   });
 
   it('le tenant d’auteur d’un établissement', () => {
-    expect(lieuDeLaFaction(hameau({ faction: { id: GUILDE } }), GUILDE, HAMEAU)).toBe(true);
-    expect(lieuDeLaFaction(hameau(), GUILDE, HAMEAU)).toBe(false);
+    expect(lieuDeLaFaction(hameau({ faction: { id: GUILDE } }), { faction: GUILDE }, HAMEAU)).toBe(true);
+    expect(lieuDeLaFaction(hameau(), { faction: GUILDE }, HAMEAU)).toBe(false);
   });
 
   it('le tenant posé d’un établissement', () => {
     const monde = { ...hameau(), tenants: { [cleDuNoeud({ lieu: HAMEAU, etablissement: COMPTOIR })]: { faction: { id: LIGUE } } } };
-    expect(lieuDeLaFaction(monde, LIGUE, HAMEAU)).toBe(true);
-    expect(lieuDeLaFaction(monde, GUILDE, HAMEAU)).toBe(false);
+    expect(lieuDeLaFaction(monde, { faction: LIGUE }, HAMEAU)).toBe(true);
+    expect(lieuDeLaFaction(monde, { faction: GUILDE }, HAMEAU)).toBe(false);
   });
 
   it('une faction qui la tient pour alliée tient l’établissement', () => {
-    const monde = { ...hameau({ faction: { id: GUILDE } }), attitudes: { [GUILDE]: { [LIGUE]: 'allie' as const } } };
-    expect(lieuDeLaFaction(monde, LIGUE, HAMEAU)).toBe(true);
+    const monde = { ...hameau({ faction: { id: GUILDE } }), ententes: { [GUILDE]: { [LIGUE]: pose('allie') } } };
+    expect(lieuDeLaFaction(monde, { faction: LIGUE }, HAMEAU)).toBe(true);
   });
 });
 
@@ -137,7 +142,7 @@ describe('`attitudeEnvers` — l’attitude posée, sinon la relation du catalog
   });
 
   it('l’attitude posée en partie prime sur le catalogue, dans son seul sens', () => {
-    const monde = { ...MONDE, attitudes: { [GUILDE]: { [LIGUE]: 'allie' as const } } };
+    const monde = { ...MONDE, ententes: { [GUILDE]: { [LIGUE]: pose('allie') } } };
     expect(attitudeEnvers(monde, GUILDE, LIGUE)).toBe('allie');
     expect(attitudeEnvers(monde, LIGUE, GUILDE)).toBe('neutre');
   });
@@ -145,17 +150,17 @@ describe('`attitudeEnvers` — l’attitude posée, sinon la relation du catalog
 
 describe('`cranEntre` — le plus grave des deux sens, dans l’ordre des crans (MyEdO/game#7191)', () => {
   it('le cran déclaré dans un seul sens vaut pour la paire, dans les deux ordres', () => {
-    expect([cranEntre(MONDE, GUILDE, LIGUE), cranEntre(MONDE, LIGUE, GUILDE)]).toEqual(['hostile', 'hostile']);
+    expect([cranEntre(MONDE, { faction: GUILDE }, { faction: LIGUE }), cranEntre(MONDE, { faction: LIGUE }, { faction: GUILDE })]).toEqual(['hostile', 'hostile']);
   });
 
   it('deux sens différents rendent le plus grave : allié et rival, rival ; hostile et en guerre, en guerre ; sans relation, neutre', () => {
-    const avec = (ab: 'allie' | 'neutre' | 'rival' | 'hostile' | 'guerre', ba: typeof ab) => ({ ...MONDE, attitudes: { [GUILDE]: { [LIGUE]: ab }, [LIGUE]: { [GUILDE]: ba } } });
+    const avec = (ab: 'allie' | 'neutre' | 'rival' | 'hostile' | 'guerre', ba: typeof ab) => ({ ...MONDE, ententes: { [GUILDE]: { [LIGUE]: pose(ab) }, [LIGUE]: { [GUILDE]: pose(ba) } } });
     expect([
-      cranEntre(avec('allie', 'rival'), GUILDE, LIGUE),
-      cranEntre(avec('guerre', 'hostile'), LIGUE, GUILDE),
-      cranEntre(avec('allie', 'allie'), GUILDE, LIGUE),
-      cranEntre(avec('rival', 'neutre'), LIGUE, GUILDE),
-      cranEntre(MONDE, GUILDE, CONFRERIE),
+      cranEntre(avec('allie', 'rival'), { faction: GUILDE }, { faction: LIGUE }),
+      cranEntre(avec('guerre', 'hostile'), { faction: LIGUE }, { faction: GUILDE }),
+      cranEntre(avec('allie', 'allie'), { faction: GUILDE }, { faction: LIGUE }),
+      cranEntre(avec('rival', 'neutre'), { faction: LIGUE }, { faction: GUILDE }),
+      cranEntre(MONDE, { faction: GUILDE }, { faction: CONFRERIE }),
     ]).toEqual(['rival', 'guerre', 'allie', 'rival', 'neutre']);
   });
 });
@@ -212,7 +217,7 @@ describe('Conditions de campagne — `evalCondition` sur la vue du monde (`Condi
     const [h1, h2, h3] = ['un', 'deux', 'trois'].map((id) => ({ id: lieuDeTest(id) }));
     const tenu = (lieu: { id: typeof BOURG }, faction: typeof GUILDE) => ({ [cleDuNoeud({ lieu: lieu.id })]: { faction: { id: faction } } });
     const juge = (tenants: MondeEnLecture['tenants'], valeurs: Partial<Record<typeof GUILDE, number>> = {}) => (c: { min: number } | { enTete: true }, faction = GUILDE) =>
-      evalCondition({ kind: 'lieuxTenus', faction: { id: faction }, ...c }, { ...ctx, monde: { ...MONDE, worldMap: { places: [...CARTE.places, h1, h2, h3] }, tenants, attitudes: { [LIGUE]: { [GUILDE]: 'allie' } }, valeurDeLaFaction: (f) => valeurs[f] ?? 0 } }, MONDE.cat);
+      evalCondition({ kind: 'lieuxTenus', faction: { id: faction }, ...c }, { ...ctx, monde: { ...MONDE, worldMap: { places: [...CARTE.places, h1, h2, h3] }, tenants, ententes: { [LIGUE]: { [GUILDE]: pose('allie') } }, valeurDeLaFaction: (f) => valeurs[f] ?? 0 } }, MONDE.cat);
     const etablissement = { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { faction: { id: GUILDE } } };
     const deux = juge({ ...etablissement, ...tenu(h1, GUILDE), ...tenu(h2, LIGUE) });
     expect([deux({ min: 2 }), deux({ min: 3 }), deux({ min: 1 }, LIGUE), deux({ min: 2 }, LIGUE)]).toEqual([true, false, true, false]);

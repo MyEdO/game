@@ -15,6 +15,7 @@ import { qualityArmourBypasses } from './qualities/dispatch';
 import { applyEnchants, improvisedProfile } from './weaponDamage';
 import { findCreatureById } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 /** Profil de créature de fixture : seuls son Endurance et son Trait Armure comptent ici. */
 const cible = (armure: TraitInstance): Combatant =>
@@ -23,7 +24,7 @@ const cible = (armure: TraitInstance): Combatant =>
     char: { M: 4, 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30, B: 15 },
     traits: [armure], optionals: [], skills: [], talents: [], trappings: [], spells: [],
     source: { book: 'livre-de-base', page: 0 }, appearance: { species: 'humains-reiklander' },
-  }, 'fixture', { x: 0, y: 0 });
+  }, 'fixture', sourceDeLaGraine, { x: 0, y: 0 });
 
 const MAILLES: TraitInstance = { id: 'armure', parLocalisation: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, matiere: 'metal' };
 const PEAU: TraitInstance = { id: 'armure', arg: 'Peau', value: 3, matiere: 'peau' };
@@ -65,7 +66,7 @@ describe('la malelame à deux mains porte l’Atout Zzap ! (LRCC 21 l.73 ; ZI 13
   });
 
   it('s’additionne à l’ignorance de PA d’un enchantement, sans être écrasée', () => {
-    expect(qualityArmourBypasses(applyEnchants(malelameADeuxMains(), [{ id: 'e', bypass: 2 }]))).toEqual(['metal']);
+    expect(qualityArmourBypasses(applyEnchants(malelameADeuxMains(), [{ bypass: 2 }]))).toEqual(['metal']);
   });
 
   it('usée jusqu’à l’Arme improvisée, elle perd sa décharge et ses effets à la touche (LDB 62 l.135)', () => {
@@ -81,7 +82,7 @@ describe('la malelame à deux mains porte l’Atout Zzap ! (LRCC 21 l.73 ; ZI 13
 
 /** L'arme du Trait À distance « Malelame » +7 (48) du technomage, lue sur le statbloc réel apparu (ZI 13 l.222). */
 const decharge = (): Weapon => {
-  const technomage = creatureToCombatant(findCreatureById('technomage-du-clan-skryre')!, 'technomage', { x: 0, y: 0 });
+  const technomage = creatureToCombatant(findCreatureById('technomage-du-clan-skryre')!, 'technomage', sourceDeLaGraine, { x: 0, y: 0 });
   const trait = technomage.traits!.find((t) => t.id === 'a-distance' && t.value === 7)!;
   return weaponFromTrait(trait, undefined, undefined, catalogueDuProcessus())!;
 };

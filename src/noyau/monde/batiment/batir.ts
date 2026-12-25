@@ -13,7 +13,13 @@ import type { PorteDuBati } from '../bati/portesDuBati';
 import { RAYON_DE_L_OEIL_M } from '../relief';
 import { boutsDeVolee, dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe, type Paroi, type PlanDuBatiment, type Point, type VoleeDuPlan } from './plan';
 
-export const TEINTES = { mortar: 0xe7d5b9, worn: 0xa87f58, stone: 0xb9afa1 } as const;
+/** Le parement d'un mur du dedans : sa matière du volume et sa teinte. */
+export const PAREMENTS: Readonly<Record<PlanDuBatiment['matiere'], { mat: string; teinte: number }>> = {
+  mortar: { mat: 'mortar', teinte: 0xe7d5b9 }, worn: { mat: 'worn', teinte: 0xa87f58 }, stone: { mat: 'stone', teinte: 0xb9afa1 },
+  platre: { mat: 'platre', teinte: 0xeadfc8 }, lambris: { mat: 'platre', teinte: 0xe3d6ba },
+};
+/** Le lambris d'un mur : sa hauteur, le pas de ses montants (m) et ses teintes de chêne. */
+export const LAMBRIS = { hauteurM: 1.02, pasM: 0.62, montantM: 0.08, panneau: 0x7d5534, cadre: 0x64432a } as const;
 /** Le revêtement d'un sol : sa matière, sa teinte, et les mètres que couvre une fois la matière sur chaque axe. */
 interface Revetement { mat: string; teinte: number; pas: readonly [number, number] }
 const PLANCHER_DE_BOIS: Revetement = { mat: 'worn', teinte: 0xb28b62, pas: [2.8, 2.8] };
@@ -47,19 +53,30 @@ function selon(a: AtelierDeBati, p: Point, q: Point) {
 }
 
 /** Une cloison entre deux poteaux, qui ferment ses angles. */
-function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafond, baies, matiere: mat = 'mortar' }: Paroi) {
-  const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, teinte = TEINTES[mat], pierre = mat === 'stone', bois = 'oak', brun = 0x6b4a30;
+function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafond, baies, matiere = 'mortar' }: Paroi) {
+  const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, { mat, teinte } = PAREMENTS[matiere], pierre = matiere === 'stone', bois = 'oak', brun = 0x6b4a30;
   const pan = (debut: number, fin: number, sol: number, tete: number) => {
     if (fin - debut > 0.01 && tete - sol > 0.01) a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep, mat, teinte);
   };
   const lisse = (debut: number, fin: number, y: number, h: number) => {
     if (fin - debut > 0.01) a.box((debut + fin) / 2, y, 0, fin - debut, h, ep + 0.024, bois, brun);
   };
+  /** Le lambris du mur plein de `debut` à `fin`, jusqu'à la cote `tete` au plus. */
+  const lambrisser = (debut: number, fin: number, tete = haut) => {
+    const cime = Math.min(tete, bas + LAMBRIS.hauteurM);
+    if (matiere !== 'lambris' || fin - debut < 0.02) return;
+    a.box((debut + fin) / 2, (bas + cime) / 2, 0, fin - debut, cime - bas, ep + 0.012, bois, LAMBRIS.panneau);
+    const travees = Math.max(1, Math.round((fin - debut) / LAMBRIS.pasM)), pas = (fin - debut) / travees;
+    for (let i = 1; i < travees; i++) a.box(debut + i * pas, (bas + cime) / 2, 0, LAMBRIS.montantM, cime - bas, ep + 0.024, bois, LAMBRIS.cadre);
+    a.box((debut + fin) / 2, cime, 0, fin - debut, 0.06, ep + 0.05, bois, LAMBRIS.cadre);
+  };
   const percees = [...baies].sort((m, n) => m.debut - n.debut);
   let debut = 0;
   for (const { debut: g, fin: d, bas: seuil, haut: linteau } of percees) {
     pan(debut, g, bas, haut);
+    lambrisser(debut, g - 0.09);
     pan(g, d, bas, bas + seuil);
+    lambrisser(g, d, bas + seuil);
     pan(g, d, bas + linteau, haut);
     if (!pierre) lisse(debut, g - 0.09, bas + 0.07, 0.14);
     for (const u of [g - 0.045, d + 0.045]) a.box(u, bas + linteau / 2, 0, 0.09, linteau, ep + 0.03, bois, brun);
@@ -67,6 +84,7 @@ function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafo
     debut = d;
   }
   pan(debut, l, bas, haut);
+  lambrisser(debut ? debut + 0.09 : 0, l);
   const poteau = pierre ? { cote: ep, mat, teinte } : { cote: ep + 0.036, mat: bois, teinte: brun };
   for (const u of [0, l]) a.box(u, (bas + haut) / 2, 0, poteau.cote, haut - bas, poteau.cote, poteau.mat, poteau.teinte);
   if (pierre) return;
@@ -133,10 +151,10 @@ function volee(a: AtelierDeBati, { troncons, largeur, pierre }: VoleeDuPlan, mur
     if (pierre) {
       for (let i = 0; i < marches; i++) {
         const y = bas + (i + 1) * pas, ep = Math.min(y - bas, pas + 0.08);
-        a.box((i + 0.5) * giron, y - ep / 2, 0, giron, ep, largeur, 'stone', TEINTES.stone);
+        a.box((i + 0.5) * giron, y - ep / 2, 0, giron, ep, largeur, 'stone', PAREMENTS.stone.teinte);
       }
       for (const z of [-r + 0.05, r - 0.05]) {
-        a.rod([0, bas, z], [l, haut - pas, z], 0.19, 0.16, TEINTES.stone, 'stone');
+        a.rod([0, bas, z], [l, haut - pas, z], 0.19, 0.16, PAREMENTS.stone.teinte, 'stone');
         if (!longe(auPlan(l / 2, z), pente(l / 2) + 1)) rampeDeFer(a, { x: 0, y: z }, { x: l, y: z }, bas, haut);
       }
       continue;

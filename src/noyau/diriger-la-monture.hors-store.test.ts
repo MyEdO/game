@@ -17,6 +17,7 @@ import { offresDeLActif } from './actionRegistry';
 import { refusDeCourse } from './refusDuTour';
 import { actionDeLaMonturePrise, ciblesDeLaMonture, mountUp, sansTourPropre } from './mount';
 import { seedBattleRng } from './battleRng';
+import { sourceDeLaGraine } from './rollSeam';
 
 const EPEE = { uid: 'ep', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const CENTRE = { x: 10, y: 10 };
@@ -31,15 +32,15 @@ const relire = () => { [cavalier, monture, premier, second] = banc.getState().ba
 /** Le couple au contact de `premier` et de `second`, au tour du cavalier. */
 function selle({ traits = [], emerite = false, camp = 'heros' as 'heros' | 'ennemi', loin = false, monteALOrdre = false }: { traits?: string[]; emerite?: boolean; camp?: 'heros' | 'ennemi'; loin?: boolean; monteALOrdre?: boolean } = {}) {
   const heros = tousLesHerosDeScenario(idsDeTest);
-  cavalier = camp === 'heros' ? heros[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, undefined, cat);
+  cavalier = camp === 'heros' ? heros[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, sourceDeLaGraine, undefined, cat);
   cavalier.pos = { ...CENTRE };
   cavalier.weapons = [EPEE];
   cavalier.talents = (emerite ? [{ talentId: 'cavalier-emerite', times: 1 }] : []) as never;
   cavalier.skills = [...cavalier.skills.filter((s) => s.id !== 'chevaucher'), { id: 'chevaucher', spec: 'cheval', advances: 30 }] as never;
-  monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', CENTRE, undefined, cat);
+  monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', CENTRE, sourceDeLaGraine, undefined, cat);
   monture.kind = cavalier.kind;
   monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, ...traits.map((id) => ({ id }))];
-  const adverses = camp === 'heros' ? ['premier', 'second'].map((id) => spawnEnemy({ ref: 'humain' }, id, CENTRE, undefined, cat)) : heros.slice(0, 2);
+  const adverses = camp === 'heros' ? ['premier', 'second'].map((id) => spawnEnemy({ ref: 'humain' }, id, CENTRE, sourceDeLaGraine, undefined, cat)) : heros.slice(0, 2);
   [premier, second] = adverses;
   premier.pos = { x: CENTRE.x + (loin ? 9 : 2), y: CENTRE.y };
   second.pos = { x: CENTRE.x + (loin ? 9 : 2), y: CENTRE.y + 1 };

@@ -175,8 +175,8 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
   });
 });
 
-/** Inventaire des effets déclenchés de la donnée qui accordent une attaque gratuite — scan du livre de test, sans le prédicat,
- *  moins les manœuvres, dont la file joue les frappes (`poursuivreLesFrappes`). */
+/** Inventaire des effets déclenchés de la donnée qui accordent une attaque gratuite, ceux d'une manœuvre
+ *  exceptés (`combat/frappes-de-manoeuvre.hors-store.test.ts`) — scan du livre de test, sans le prédicat. */
 function effetsAGratuiteDeLaDonnee(): { ou: string; eff: EffetDuTrait }[] {
   const out: { ou: string; eff: EffetDuTrait }[] = [];
   const parcourir = (n: unknown, ou: string): void => {
@@ -231,6 +231,7 @@ function scene(qui: Porteur) {
   const { H, E } = setup();
   const [porteur, tiers] = qui === 'ennemi' ? [E, H] : [H, E];
   poserLElan(porteur, 3);
+  porteur.fortune = 3;
   porteur.characteristics.initiative = 99;
   return { porteur, tiers };
 }
@@ -262,7 +263,7 @@ describe('#3159 — classe : le bus ne joue aucun Flow à attaque gratuite, reso
       expect(empetre(tiers.id) + empetre(porteur.id)).toBe(0);
       const trigger = DECLENCHEURS_D_ATTAQUE_GRATUITE.find((d) => d === eff.trigger);
       expect(trigger, 'la grammaire n’admet une attaque gratuite qu’aux déclencheurs de resolveFreeAttacks').toBeDefined();
-      resolveFreeAttacks(banc.getState, banc.setState, porteur, trigger!, tiers, { weapon, attackType });
+      resolveFreeAttacks(banc.getState, banc.setState, porteur, trigger!, tiers, { weapon, attackType, conditionName: eff.condition });
       for (let i = 0; i < 4 && etapeCourante()?.kind === 'choixDeclenche'; i++) avanceEtapeCascade(banc.getState, undefined, () => 'oui');
       if (etapeCourante()?.kind === 'testDeclenche') avanceEtapeCascade(banc.getState);
       expect(imputees(porteur.id, tiers.id)).toBeLessThanOrEqual(1);

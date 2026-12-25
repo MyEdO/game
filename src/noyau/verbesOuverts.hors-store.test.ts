@@ -5,7 +5,7 @@
  * (`FermetureDuJet`). Le duel est celui de `combatDeTest.testkit.ts`, ses pendings posés comme `jetsEnVue`.
  */
 import { describe, it, expect } from 'vitest';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   VERBE_DE_REGLAGE,
   creerPartie,
@@ -47,6 +47,7 @@ const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return compose
 function leDuel() {
   const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
   ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+  for (const type of ['jetLancer', 'fenetreFermer'] as const) ouverture.envoyer({ type, args: ['cascade'] }); // les dés de naissance des Mutants, à leur graine
   ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
   const garde = ouverture.etat();
   ouverture.fermer();
@@ -163,10 +164,10 @@ describe('fermeturesDeLaFenetre — une étape-jet de combat n’ouvre que ce qu
     const avantLeJet = ['arme', 'atoutOptionnel', 'deuxArmes', 'empoigner', 'localisation', 'retenirSesCoups', 'sansLaCorde'].map((r) => `jetRegler@attaque#${r}`);
     const avant = verbes(enEtape('attaque', { pendingAttack: attaque() }), true);
     expect(avant.ouverts).toEqual(avantLeJet);
-    expect(avant.fermes).toEqual({ 'jetRegler@attaque#feinte': 'nonOffert', 'jetRegler@attaque#localisationDuCritique': 'jetNonLance' });
+    expect(avant.fermes).toEqual({ 'jetRegler@attaque#feinte': 'nonOffert', 'jetRegler@attaque#localisationDuCritique': 'jetNonLance', 'jetRegler@attaque#tourbillon': 'nonOffert' });
     const apres = verbes(enEtape('attaque', { pendingAttack: attaque(COUP) }), true);
     expect(apres.ouverts).toEqual(['jetRegler@attaque#localisationDuCritique']);
-    expect(apres.fermes).toEqual(tableTotale([...avantLeJet, 'jetRegler@attaque#feinte'].sort(), () => 'jetLance'));
+    expect(apres.fermes).toEqual(tableTotale([...avantLeJet, 'jetRegler@attaque#feinte', 'jetRegler@attaque#tourbillon'].sort(), () => 'jetLance'));
     const lance = verbes(enEtape('incantation', { pendingCast: incantation(true, true) }), true);
     expect(lance.ouverts, 'LDB 46 l.26-32 ; LDB 47 l.15-17').toEqual(expect.arrayContaining(['jetRegler@incantation#effetCritique', 'jetRegler@incantation#surincantationDuree', 'jetRegler@incantation#ciblesSupplementaires']));
     expect(lance.fermes).toMatchObject({ 'jetRegler@incantation#discret': 'jetLance' });
@@ -233,7 +234,7 @@ describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)
         range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
         desc: '', source: { book: 'livre-de-base', page: 221 },
       }],
-      'reglesOptionnelles.json': [{
+      'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
         id: 'priere-conviction', type: 'reglesOptionnelles', label: 'Voix du témoin', group: 'Prières',
         ref: 'LDB 40 l.42', kind: 'flag', default: false,
       }],

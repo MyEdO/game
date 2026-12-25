@@ -7,7 +7,15 @@
  */
 import type { RaisonDuRefus } from './journal';
 import { Combatant, ItemInstance, type EffectSource } from './types';
-import { avecLArgument, reecrireFlow, reecrireLesOps, type Flow, type EffectOp, walkFlow } from './flowCore';
+import {
+  avecLArgument,
+  parOption,
+  type Flow,
+  type EffectOp,
+  walkFlow,
+  reecrireFlow,
+  reecrireLesOps,
+} from './flowCore';
 import type { Formula, GameOp } from './ops';
 import { type OpPassive } from './ops';
 import { ficheDObjetPorte, isWearable, type TrappingResolver } from './items';
@@ -189,6 +197,25 @@ function avecLesParticularites(flow: Flow, qualites: ItemInstance['qualities'] |
   } : n));
 }
 
+/** Compte sur `c` un usage par défaut de l'objet de fiche `t`, de clé `cle` (`cleDeDose`), quand ses effets deviennent
+ *  permanents. TOS 21 l.23 */
+export function compterLUsage(c: Pick<Combatant, 'usagesComptes'>, cle: string, t: Pick<TrappingData, 'permanentAuNiemeUsage'> | undefined): void {
+  if (t?.permanentAuNiemeUsage) c.usagesComptes = { ...c.usagesComptes, [cle]: (c.usagesComptes?.[cle] ?? 0) + 1 };
+}
+
+/** L'usage de clé `cle` que `c` vient de prendre est-il de ceux dont les effets ne passent plus ? TOS 21 l.23 */
+export const usagePermanent = (c: Pick<Combatant, 'usagesComptes'>, cle: string, t: Pick<TrappingData, 'permanentAuNiemeUsage'> | undefined): boolean =>
+  t?.permanentAuNiemeUsage !== undefined && (c.usagesComptes?.[cle] ?? 0) >= t.permanentAuNiemeUsage;
+
+/** Prend une dose de `item` : son unité est-elle épuisée ? Sans `doses`, un usage l'épuise. HEPG 09 l.152 */
+export function epuiserUneDose(item: Pick<ItemInstance, 'trappingId' | 'dosesPrises'>, resolveTrapping: TrappingResolver): boolean {
+  const doses = ficheDObjetPorte(item, resolveTrapping)?.doses ?? 1;
+  const prises = (item.dosesPrises ?? 0) + 1;
+  if (prises < doses) item.dosesPrises = prises;
+  else delete item.dosesPrises;
+  return prises >= doses;
+}
+
 /** Compte sur `c` une dose de plus de l'objet `id` ce jour. MSRC 04 l.148, l.171, l.241 */
 export function compterLaDose(c: PorteurDeDoses, id: string): void {
   c.dosesDuJour = { ...c.dosesDuJour, [id]: (c.dosesDuJour?.[id] ?? 0) + 1 };
@@ -218,7 +245,7 @@ export function consommableDe(
 
 /** Les ops qui soignent aussitôt qui les reçoit. */
 const OPS_CURATIVES: ReadonlySet<GameOp['op']> = new Set<GameOp['op']>([
-  'heal', 'removeCondition', 'aideMedicale', 'preventInfection', 'cureDisease', 'reduceDiseaseDays', 'suppressSymptom', 'leverLEffetDurable',
+  'heal', 'removeCondition', 'aideMedicale', 'preventInfection', 'cureDisease', 'reduceDiseaseDays', 'suppressSymptom', 'attenuateSymptom', 'remedeDeMaladie', 'leverLEffetDurable',
 ]);
 
 /** Les usages de la fiche `t` qu'un soigneur administre à un patient, dans l'ordre de la fiche : ceux qui portent une op
@@ -290,6 +317,10 @@ export function objetChargeDe<N extends OpPassive['op']>(
   return undefined;
 }
 
+/** L'usage de l'objet se paie-t-il du Mouvement du Tour. DPG 26 l.31 */
+export const usagePayeDuMouvement = (item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean =>
+  !!ficheDObjetPorte(item, resolveTrapping)?.payeDuMouvement;
+
 /** L'objet est-il un gibier, que son usage dépèce ? DSLF 124 l.7-24 */
 export const seDepece = (item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean =>
   ficheDObjetPorte(item, resolveTrapping)?.gibier !== undefined;
@@ -321,9 +352,10 @@ export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number
       case 'sequence': return { kind: 'sequence', etapes: f.etapes.map(bake) };
       case 'si': return { kind: 'si', condition: f.condition, alors: bake(f.alors), ...(f.sinon ? { sinon: bake(f.sinon) } : {}) };
       case 'test': return { kind: 'test', test: structuredClone(f.test), reussite: bake(f.reussite), echec: bake(f.echec) };
-      case 'choix': return { kind: 'choix', invite: f.invite, ...(f.cout ? { cout: f.cout } : {}), ...(f.prix ? { prix: f.prix } : {}), ...(f.icon ? { icon: f.icon } : {}), ...(f.alternative ? { alternative: f.alternative } : {}), oui: bake(f.oui), ...(f.non ? { non: bake(f.non) } : {}) };
+      case 'choix': return parOption(f, bake);
       case 'pourChaque': return { ...f, faire: bake(f.faire) };
       case 'quantite': return { ...f, puis: bake(f.puis) };
+      case 'repartition': return f.effets ? { ...f, effets: bake(f.effets) } : f;
     }
   };
   return bake(flow);

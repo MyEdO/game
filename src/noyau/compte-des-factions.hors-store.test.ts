@@ -22,7 +22,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { engage } from './creation/engagement.testkit';
 import { conditionCtxDe } from './bourseFlow';
 import { draineCascade } from './cascade.testkit';
-import { effectifDeLaCompagnie, membreParId } from './compagnies';
+import { effectifDeLaCompagnie } from './compagnies';
 import { valeurDeLaBande } from './valeurDuCombattant';
 import { rapportDeLaRencontre, refusDuReglageDuTour, type RapportDeRencontre, type ReglageDuTour } from './tourDeCampagne';
 import {
@@ -57,7 +57,7 @@ const VICTOIRE = [
 ] as const satisfies ReglageDuTour['victoire'];
 
 /** Le jeu du tour sous le réglage `reglage`, à réserve. */
-const jeuAReserve = (reglage: ReglageDuTour) => ({ ...jeu(reglage), tientUneReserve: true });
+const jeuAReserve = (reglage: ReglageDuTour) => ({ ...jeu(reglage) });
 
 /** Joue `corps` sur une partie du tour sous le réglage `reglage`, le groupe vide, aux dés de `graine`, puis la
  *  ferme. */
@@ -74,10 +74,10 @@ function surUnePartie(reglage: ReglageDuTour, corps: (o: PartieAuGroupe) => void
 const vraie = (o: PartieAuGroupe, c: Condition) => evalCondition(c, conditionCtxDe(o.partie.etat()), o.partie.etat().catalogue);
 const tenir = (o: PartieAuGroupe, lieu: string, faction: typeof GUILDE | null) =>
   jouerLesOps(o, { op: 'changerDeTenant', lieu: { lieu: { id: lieu } }, tenant: faction && { faction: { id: faction } } } as never);
-/** Tue le héros `id` par l'op `kill` d'un Flow à son nom, rejouée tant que son Destin le sauve. */
+/** Tue le héros `id`, son Destin épuisé, par l'op `kill` d'un Flow à son nom. */
 function tuer(id: string): void {
   const { get, set } = garanti(jeuBranche(), id, 'partie branchée');
-  while (!membreParId(get(), id)!.dead) jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'kill' }] } }, 'Mort', { heroId: id }));
+  jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'gainResource', resource: 'fate', amount: -10 }, { op: 'kill' }] } }, 'Mort', { heroId: id }));
 }
 const membres = (o: PartieAuGroupe, id: string) => effectifDeLaCompagnie(o.partie.etat(), id);
 const px = (o: PartieAuGroupe, id: string) => membres(o, id).map((h) => h.xp ?? 0);
@@ -185,6 +185,7 @@ describe('les PX d’une victoire (`ReglageDuTour.victoire`)', () => {
       o.partie.etat().ouvrirLeLieu();
       for (const id of [g, groupe]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
       auSiege(o, 'resoudreLeTour');
+      draineCascade(o.partie.etat); // LDB 09 l.554 : le camp de la réserve
       expect(o.partie.etat().tourDeCampagne!.rencontres, 'témoin : le groupe au camp 0').toMatchObject([{ camps: [[groupe], [g]] }]);
       const avant = [groupe, g].map((id) => px(o, id));
       rendre(o, issue);

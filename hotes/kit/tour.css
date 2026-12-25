@@ -69,6 +69,14 @@
 #liste .fond{background:none;box-shadow:none;padding:6px 8px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px}
 #liste .rub{padding:0 2px 1px}
 #liste .plaque{flex:none}
+#liste.garniture{left:calc(50% - 480px + 24px)}
+#liste.garniture .fond{max-height:470px}
+#liste.garniture .rub{display:flex;align-items:center;justify-content:space-between}
+#liste.garniture .defile{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:2px 4px}
+#liste.garniture .glose{white-space:pre-line}
+@media (max-width:899px){#liste.garniture .fond{max-height:44vh}}
+#rapides [data-a=garnir]{cursor:pointer}
+#rapides [data-a=garnir]:hover>div{color:var(--or-eclat)}
 #rapides .case-r{width:51px;display:flex;flex-direction:column;align-items:center;gap:3px}
 #rapides .case-r .plaque{flex:none;width:44px}
 #rapides .case-r .numero{position:absolute;left:-7px;top:-7px}
@@ -164,6 +172,8 @@
   .scene-fixe:has(> #barre) > #fin > .rubrique { padding: 2px 8px; border-radius: 3px; background: var(--ombre-forte); }
   /* le journal entier prend la place du round et de l'ordre */
   .scene-fixe:has(> #journal-entier) > :is(#round, #ordre) { display: none; }
+  /* le journal entier tient dans ce que le chrome du combat montre, sous le rond qui le referme */
+  #journal-entier .defile { max-height: max(76px, calc(48dvh - 230px)); }
   #ordre [data-place], #barre :is(#etat, #gestes, #rapides, #tour-outils, .place), :is(#apercu-sort, #apercu-cible) .apercu {
     position: static !important; width: auto !important; height: auto !important;
   }
@@ -172,9 +182,10 @@
   #barre:has(> .onglets) > .fond { padding-top: 42px; }
   #barre #rapides { margin-top: 10px; gap: 12px 0; justify-content: space-between; }
   #barre #rapides .case-r { width: 49px; }
+  #rapides .case-r > .rubrique { max-width: 49px; white-space: normal; hyphens: auto; text-align: center; line-height: 12px; letter-spacing: 0; }
   #barre #gestes > .defile { display: contents; }
-  .scene-fixe:has(> #barre) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
-  .scene-fixe:has(> #barre) > * { grid-column: 1 / -1; }
+  .scene-fixe:has(> #barre) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; --rang: 1 / -1; }
+  .scene-fixe > * { grid-column: var(--rang, auto); }
   .scene-fixe > #actif-portrait { grid-area: 1 / 1; margin: 0 0 10px 16px; }
   .scene-fixe > #actif-nom { grid-area: 1 / 2; margin: 0 0 10px; text-align: left; }
   #actif-nom :is(.a, .nom-propre) { white-space: normal; }

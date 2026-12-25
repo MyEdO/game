@@ -11,6 +11,8 @@ import { couleurHexSchema, emblemeSchema, enumNomme, plageEntiereSchema, plageSc
 import { variante } from './mecanique';
 import { ref } from './ref';
 import { contourSimpleSchema } from './decor';
+import { champsDesValeursDeMonument, libellesDesValeursDeMonument } from './monument';
+import { encombrementDePorte, estHabillageDeMur, seRecouvrent, type HabillageDeMur } from './encombrementDesAjouts';
 import { structureDuDomaine } from './interne/domaine';
 import { aireOrientee, contourSeCroise, normalesDeCoupe } from '../../../geometry/contour';
 import { planDuPan, tDuPlan } from '../../../geometry/planDePan';
@@ -89,6 +91,9 @@ function ecartAuPlan(sommets: readonly { u: number; v: number; t: number }[], pl
   return Math.max(...sommets.map((s) => rise * Math.abs(s.t - tDuPlan(plan, s.u, s.v)))) / Math.hypot(1, rise * plan[1], rise * plan[2]);
 }
 
+/** La figure dorée qui coiffe un pilier de pierre ou une tourelle. */
+const couronnementSchema = enumNomme({ boule: 'Boule dorée', griffon: 'Griffon doré' });
+
 export const tourelleDeToitSchema = nommerChamps(z.strictObject({
   x: z.number(), y: z.number(),
   rayonM: z.number().min(0.5),
@@ -97,13 +102,17 @@ export const tourelleDeToitSchema = nommerChamps(z.strictObject({
   coiffe: enumNomme({ poivriere: 'Poivrière', coupole: 'Coupole', cheminee: 'Grande cheminée ronde' }).optional(),
   couleurDeCoiffe: couleurHexSchema.optional(),
   recourbee: z.boolean().optional(),
-}), {
+  couronnement: couronnementSchema.optional(),
+  lacetDeLaFigure: z.number().optional(),
+}).refine((t) => t.lacetDeLaFigure === undefined || t.couronnement !== undefined, { path: ['lacetDeLaFigure'], message: 'Le lacet oriente la figure d’un sommet couronné.' }), {
   x: { label: "abscisse du centre en cases" }, y: { label: "ordonnée du centre en cases" },
   rayonM: { label: "rayon du fût en mètres" }, futM: { label: "hauteur du fût au-dessus du mur en mètres" },
   flecheM: { label: "hauteur de la flèche en mètres" },
   coiffe: { label: "forme de la coiffe" },
-  couleurDeCoiffe: { label: "couleur des bardeaux de la poivrière", texte: { regime: 'technique' } },
+  couleurDeCoiffe: { label: "couleur des bardeaux de la poivrière ou du métal de la coupole", texte: { regime: 'technique' } },
   recourbee: { label: "pointe recourbée" },
+  couronnement: { label: "figure au sommet" },
+  lacetDeLaFigure: { label: "lacet de la figure en degrés, 0 au nord, 90 à l’est" },
 });
 
 /** Point du plan relevé, en mètres : les coordonnées du centre d'un repère. */
@@ -147,6 +156,8 @@ export const quaiSchema = nommerChamps(z.strictObject({
   arriere: { label: 'arrière du quai côté terre, dans le même sens que le bord' },
 });
 
+/** Les deux rampes d'un pont de pierre et le plat de ses grandes arches (`profilDuPont`). */
+const PORTEE_D_UN_PONT_M = 140;
 const champsDuPonton = {
   passerelle: z.array(pointDuReleveSchema).min(2).superRefine((axe, ctx) => {
     const coupe = normalesDeCoupe(axe.map(({ x, z }) => ({ x, y: z })));
@@ -163,14 +174,26 @@ const libellesDuPonton = {
   largeurM: { label: 'largeur de la passerelle en mètres', neuve: 2.4 },
 };
 const pontonSchema = nommerChamps(z.strictObject(champsDuPonton), libellesDuPonton);
+/** La barque d'un ponton, qui va de son bout libre à celui du ponton `vers`. */
+const traverseeSchema = nommerChamps(z.strictObject({ vers: z.string().min(1), vehicule: ref('vehicle') }), {
+  vers: { label: 'identifiant du ponton où elle mène', texte: { regime: 'technique' } },
+  vehicule: { label: 'embarcation', texte: { regime: 'technique' } },
+});
 export const pontonLibreSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   ...champsDuPonton,
   hauteurM: z.number().positive().optional(),
+  pont: z.literal(true).optional(),
+  traversee: traverseeSchema.optional(),
+}).superRefine(({ passerelle: [a, b], passerelle: { length }, largeurM, hauteurM, pont }, ctx) => {
+  if (!pont || (length === 2 && hauteurM && largeurM >= 10 && Math.hypot(b.x - a.x, b.z - a.z) >= PORTEE_D_UN_PONT_M)) return;
+  ctx.addIssue({ code: 'custom', path: ['pont'], message: `Un pont de pierre va d'un point à un autre, à ${PORTEE_D_UN_PONT_M} m au moins, large de 10 m au moins, et dit sa hauteur.` });
 }), {
   id: { label: 'identifiant du ponton', texte: { regime: 'technique' } },
   ...libellesDuPonton,
   hauteurM: { label: 'hauteur du tablier au-dessus de la rue en mètres' },
+  pont: { label: 'pont de pierre, ses rampes d’un bout à l’autre' },
+  traversee: { label: 'traversée en barque depuis son bout libre' },
 });
 
 const tourDeTreuilSchema = nommerChamps(z.strictObject({
@@ -195,13 +218,15 @@ export type ModeleDeCadre = z.infer<typeof modeleDeCadreSchema>;
 export const MODELES_D_APPLIQUE = {
   ancre: 'Ancre de fer en S', crane: 'Crâne cloué', toile: 'Toile déchirée', cordage: 'Rouleau de cordage', barreaux: 'Barreaux', planches: 'Planches clouées',
   vitreBrisee: 'Vitre brisée', lierre: 'Lierre', breche: 'Enduit tombé, briques nues', fissure: 'Fissure', levage: 'Potence de levage à poulie',
+  feuillage: 'Volutes de feuilles sculptées', tronc: 'Pilier sculpté dans un tronc', guirlande: 'Guirlande de fleurs et d’herbes',
+  contrefort: 'Contrefort de pierre', colonne: 'Colonne de pierre', arcature: 'Frise d’arcs sur corbeaux', fronton: 'Fronton sculpté', comete: 'Comète de Sigmar dorée',
 } as const;
 const modeleDAppliqueSchema = enumNomme(MODELES_D_APPLIQUE);
 export type ModeleDApplique = z.infer<typeof modeleDAppliqueSchema>;
 const modeleDeTraverseSchema = enumNomme({ poutre: 'Poutre qui étrésillonne', corde: 'Corde tendue', linge: 'Corde à linge' });
 export type ModeleDeTraverse = z.infer<typeof modeleDeTraverseSchema>;
-/** Les appliques qui couvrent ce qu'elles usent ou condamnent. */
-const APPLIQUES_COUVRANTES: ReadonlySet<ModeleDApplique> = new Set(['barreaux', 'planches', 'vitreBrisee', 'lierre', 'breche', 'fissure']);
+/** Ce qui remplit l'ossature de bois d'un mur. */
+const remplissageSchema = enumNomme({ mortar: 'Enduit', fieldstone: 'Moellons', clay: 'Terre', worn: 'Planches' });
 
 /** Les valeurs d'une maison marchande, qui ne dépendent pas de son contour : ce qu'un modèle de bâtiment porte et
  *  copie (`modeles-de-batiment.json`, `creerEmprise`). */
@@ -220,7 +245,10 @@ export const champsDesValeursDeMaison = {
   cheminee: z.boolean(),
   rive: z.boolean().optional(),
   sansFenetres: z.boolean().optional(),
-  ossatureBois: enumNomme({ mortar: 'Enduit', fieldstone: 'Moellons', clay: 'Terre', worn: 'Planches' }).optional(),
+  ossatureBois: remplissageSchema.optional(),
+  mursDeNiveau: z.array(nommerChamps(z.strictObject({ niveau: z.number().int().nonnegative(), remplissage: remplissageSchema, teinte: couleurHexSchema }), {
+    niveau: { label: 'niveau (0 pour le rez-de-chaussée)' }, remplissage: { label: 'remplissage' }, teinte: { label: 'teinte', neuve: '#94755a', texte: { regime: 'technique' } },
+  })).min(1).optional(),
   motifDOssature: enumNomme({ croixDeSaintAndre: 'Croix de Saint-André' }).optional(),
   soubassementM: z.number().positive().optional(),
   lucarnes: enumNomme({ hautesPointues: 'Hautes et pointues', rampantes: 'Rampantes, sous un seul pan' }).optional(),
@@ -235,8 +263,9 @@ export const champsDesValeursDeMaison = {
   suie: degreDUsureSchema.optional(),
   mousse: degreDUsureSchema.optional(),
   escalier: enumNomme({ tournante: 'Volées tournantes', vis: 'Vis' }).optional(),
+  couronne: enumNomme({ machicoulis: 'Créneaux sur mâchicoulis', hourd: 'Hourd de bois sous un toit évasé' }).optional(),
 };
-const libellesDesValeursDeMaison: MetaDesChamps<typeof champsDesValeursDeMaison> = { genre: { label: "genre de maison" }, floors: { label: "étages" }, story: { label: "hauteur d’étage", neuve: 3.2 }, h: { label: "hauteur", neuve: 6.72 }, rise: { label: "relèvement du toit", neuve: 1.72 }, couleurDuToit: { label: "couleur du toit", neuve: '#41444b', texte: { regime: 'technique' } }, couverture: { label: "couverture" }, girouette: { label: "girouette" }, enduit: { label: "enduit", neuve: '#afa08a', texte: { regime: 'technique' } }, pierre: { label: "pierre", neuve: '#999183', texte: { regime: 'technique' } }, style: { label: "style de façade" }, cheminee: { label: "cheminée" }, rive: { label: "en bord de rive" }, sansFenetres: { label: "sans fenêtres" }, ossatureBois: { label: "remplissage de l’ossature en bois" }, motifDOssature: { label: "motif de l’ossature en bois" }, soubassementM: { label: "hauteur du soubassement en pierre (m)" }, lucarnes: { label: "lucarnes imposées" }, fenetres: { label: "modèle des fenêtres" }, auvents: { label: "modèle des auvents" }, faitage: { label: "ornement du faîtage" }, rives: { label: "rives du toit" }, affaissement: { label: "affaissement du faîte" }, cheminees: { label: "modèle des cheminées" }, appuis: { label: "appuis des étages" }, toitRapiece: { label: "toit rapiécé de planches" }, suie: { label: "suie sur les murs et le toit" }, mousse: { label: "mousse sur le toit" }, escalier: { label: "forme imposée à l’escalier" } };
+const libellesDesValeursDeMaison: MetaDesChamps<typeof champsDesValeursDeMaison> = { genre: { label: "genre de maison" }, floors: { label: "étages" }, story: { label: "hauteur d’étage", neuve: 3.2 }, h: { label: "hauteur", neuve: 6.72 }, rise: { label: "relèvement du toit", neuve: 1.72 }, couleurDuToit: { label: "couleur du toit", neuve: '#41444b', texte: { regime: 'technique' } }, couverture: { label: "couverture" }, girouette: { label: "girouette" }, enduit: { label: "enduit", neuve: '#afa08a', texte: { regime: 'technique' } }, pierre: { label: "pierre", neuve: '#999183', texte: { regime: 'technique' } }, style: { label: "style de façade" }, cheminee: { label: "cheminée" }, rive: { label: "en bord de rive" }, sansFenetres: { label: "sans fenêtres" }, ossatureBois: { label: "remplissage de l’ossature en bois" }, mursDeNiveau: { label: "murs propres à un niveau" }, motifDOssature: { label: "motif de l’ossature en bois" }, soubassementM: { label: "hauteur du soubassement en pierre (m)" }, lucarnes: { label: "lucarnes imposées" }, fenetres: { label: "modèle des fenêtres" }, auvents: { label: "modèle des auvents" }, faitage: { label: "ornement du faîtage" }, rives: { label: "rives du toit" }, affaissement: { label: "affaissement du faîte" }, cheminees: { label: "modèle des cheminées" }, appuis: { label: "appuis des étages" }, toitRapiece: { label: "toit rapiécé de planches" }, suie: { label: "suie sur les murs et le toit" }, mousse: { label: "mousse sur le toit" }, escalier: { label: "forme imposée à l’escalier" }, couronne: { label: "tête de la tour" } };
 
 /** Les champs d'une maison marchande propres à son contour ou à ses liaisons dans la ville : jamais copiés d'un modèle.
  *  Une clé des deux formes ne compile pas. */
@@ -246,18 +275,25 @@ const champsDuContour = {
   toit: toitDEmpriseSchema.optional(),
   tourelles: z.array(tourelleDeToitSchema).optional(),
   tourDeTreuil: tourDeTreuilSchema.optional(),
-  courtineVers: z.string().min(1).optional(),
-  coudeDeCourtine: pointDuReleveSchema.optional(),
-  passageVoute: z.boolean().optional(),
+  courtines: z.array(nommerChamps(z.strictObject({
+    vers: z.string().min(1), coude: pointDuReleveSchema.optional(), passageVoute: z.boolean().optional(), sansRonde: z.boolean().optional(),
+  }), {
+    vers: { label: 'tour reliée', texte: { regime: 'technique' } }, coude: { label: 'coude' }, passageVoute: { label: 'passage voûté' },
+    sansRonde: { label: 'chemin de ronde fermé aux deux tours' },
+  })).min(1).optional(),
   niveauDeRonde: z.number().int().positive().optional(),
+  devers: nommerChamps(z.strictObject({ lacet: z.number().min(0).lt(360), auFaiteM: z.number().positive() }), {
+    lacet: { label: 'côté où elle penche, en degrés, 0 au nord, 90 à l’est' }, auFaiteM: { label: 'écart au sommet (m)', neuve: 1.5 },
+  }).optional(),
   ponton: pontonSchema.optional(),
   fenetresManuelles: z.boolean().optional(),
   retraitsDeNiveau: z.array(nommerChamps(z.strictObject({
     niveau: z.number().int().nonnegative(), cote: rangDeCoteSchema,
-    retraitM: z.number().refine((m) => m !== 0, 'Le retrait doit être non nul.'),
+    retraitM: z.number().refine((m) => m !== 0, 'Le retrait doit être non nul.'), biaisM: z.number().optional(),
   }), {
     niveau: { label: 'niveau (0 pour le rez-de-chaussée)' }, cote: { label: 'côté' },
     retraitM: { label: 'retrait en mètres (positif vers l’intérieur, négatif vers l’extérieur)', neuve: -1.54 },
+    biaisM: { label: 'biais en mètres (ce qui s’ajoute au retrait d’un bout à l’autre du côté)', neuve: 0.3 },
   })).optional(),
   visExterieure: nommerChamps(z.strictObject({
     rapportSommet: z.number().positive().max(1), cote: rangDeCoteSchema, niveau: z.number().int().positive(),
@@ -267,14 +303,14 @@ const champsDuContour = {
     departDeg: { label: 'angle de départ en degrés' }, toursComplets: { label: 'tours complets' }, largeurM: { label: 'largeur en mètres', neuve: 1.48 },
   }).optional(),
 } satisfies Record<string, z.ZodType> & Partial<Record<keyof typeof champsDesValeursDeMaison, never>>;
-const libellesDuContour: MetaDesChamps<typeof champsDuContour> = { aile: { label: "aile" }, gabarit: { label: "gabarit" }, toit: { label: "toit" }, tourelles: { label: "tourelles de toit" }, tourDeTreuil: { label: "tour de treuil" }, courtineVers: { label: "identifiant de la tour reliée par la courtine", texte: { regime: "technique" } }, coudeDeCourtine: { label: "coude de la courtine" }, passageVoute: { label: "passage voûté sous la courtine" }, niveauDeRonde: { label: "étage du chemin de ronde" }, ponton: { label: "ponton" }, retraitsDeNiveau: { label: "retraits de façade par niveau" }, fenetresManuelles: { label: "fenêtres tracées uniquement" }, visExterieure: { label: "escalier extérieur en vis" } };
+const libellesDuContour: MetaDesChamps<typeof champsDuContour> = { aile: { label: "aile" }, gabarit: { label: "gabarit" }, toit: { label: "toit" }, tourelles: { label: "tourelles de toit" }, tourDeTreuil: { label: "tour de treuil" }, courtines: { label: "courtines vers les tours voisines" }, niveauDeRonde: { label: "étage du chemin de ronde" }, devers: { label: "dévers au-dessus de sa ronde" }, ponton: { label: "ponton" }, retraitsDeNiveau: { label: "retraits de façade par niveau" }, fenetresManuelles: { label: "fenêtres tracées uniquement" }, visExterieure: { label: "escalier extérieur en vis" } };
 
 /** Les valeurs d'une clôture, qui ne dépendent ni de sa nature ni de ses liaisons. */
 export const champsDesValeursDeCloture = {
   h: z.number().positive(),
   pierre: couleurHexSchema,
   bois: couleurHexSchema.optional(),
-  couronnement: enumNomme({ boule: 'Boule dorée', griffon: 'Griffon doré' }).optional(),
+  couronnement: couronnementSchema.optional(),
   blason: couleurHexSchema.optional(),
 };
 const libellesDesValeursDeCloture: MetaDesChamps<typeof champsDesValeursDeCloture> = {
@@ -283,25 +319,14 @@ const libellesDesValeursDeCloture: MetaDesChamps<typeof champsDesValeursDeClotur
   couronnement: { label: 'couronnement du pilier' }, blason: { label: 'champ de l’écu du pilier', texte: { regime: 'technique' } },
 };
 
-/** Bâtisseur d'une emprise et ses paramètres résolus au relevé : `merchantHouse` du POC et son annexe, `house` et
- *  ses tirages et ceux de `houseRoof`, ou un modèle de décor (`prop`) posé au repère de l'emprise. */
+/** Bâtisseur d'une emprise et ses paramètres résolus au relevé : `merchantHouse` du POC et son annexe, un modèle de décor (`prop`) posé au repère de l'emprise, une clôture ou un monument
+ *  fait de volumes (`grammaire/monument.ts`). */
 const batisseurSchema = z.discriminatedUnion('type', [
   variante('Maison marchande', nommerChamps(z.strictObject({
     type: z.literal('maisonMarchande'),
     ...champsDesValeursDeMaison,
     ...champsDuContour,
   }), { type: { label: "type" }, ...libellesDesValeursDeMaison, ...libellesDuContour })),
-  variante('Maison de lieu', nommerChamps(z.strictObject({
-    type: z.literal('maisonDeLieu'),
-    h: z.number().positive(),
-    style: z.number().int().min(0).max(3),
-    boutique: z.boolean(),
-    enduit: couleurHexSchema,
-    rise: z.number().positive(),
-    couleurDuToit: couleurHexSchema,
-    cheminee: z.boolean(),
-    chantierDesGuildes: z.boolean(),
-  }), { type: { label: "type" }, h: { label: "hauteur", neuve: 6.72 }, style: { label: "style de façade" }, boutique: { label: "boutique" }, enduit: { label: "enduit", texte: { regime: 'technique' } }, rise: { label: "relèvement du toit", neuve: 1.72 }, couleurDuToit: { label: "couleur du toit", texte: { regime: 'technique' } }, cheminee: { label: "cheminée" }, chantierDesGuildes: { label: "chantier des guildes" } })),
   variante('Modèle', nommerChamps(z.strictObject({
     type: z.literal('modele'),
     prop: ref('prop'),
@@ -327,7 +352,8 @@ const batisseurSchema = z.discriminatedUnion('type', [
       parvis: { label: 'parvis pavé' },
     }).optional(),
   }), { type: { label: 'type' }, nature: { label: 'nature' }, ...libellesDesValeursDeCloture, portailVers: { label: 'portail à deux vantaux' } })),
-], { error: (faute) => `bâtisseur inconnu « ${String((faute.input as { type?: unknown } | undefined)?.type)} » : maisonMarchande, maisonDeLieu, modele ou cloture` });
+  variante('Monument', nommerChamps(z.strictObject({ type: z.literal('monument'), ...champsDesValeursDeMonument }), { type: { label: 'type' }, ...libellesDesValeursDeMonument })),
+], { error: (faute) => `bâtisseur inconnu « ${String((faute.input as { type?: unknown } | undefined)?.type)} » : maisonMarchande, modele, cloture ou monument` });
 
 export const MODELES_DE_PORTE = {
   cintree: 'Arc de pierre', linteau: 'Linteau de bois', coupee: 'Coupée en deux', vitree: 'Vitrée', panneaux: 'À panneaux', cloutee: 'Cloutée', naine: 'Naine', fortune: 'De fortune',
@@ -338,37 +364,32 @@ export const MODELES_DE_PORTAIL = { lames: 'En lames', croix: 'À croix', pannea
 const modeleDePortailSchema = enumNomme(MODELES_DE_PORTAIL);
 export type ModeleDePortail = z.infer<typeof modeleDePortailSchema>;
 
-/** Ce que le dormant d'une porte couvre du mur (m) : de chaque côté du passage, et au-dessus. */
-const DORMANTS: Readonly<Record<ModeleDePorte, { cote: number; dessus: number }>> = {
-  cintree: { cote: 0.32, dessus: 0.36 }, linteau: { cote: 0.27, dessus: 0.24 }, coupee: { cote: 0.26, dessus: 0.21 }, vitree: { cote: 0.23, dessus: 0.22 },
-  panneaux: { cote: 0.44, dessus: 1.11 }, cloutee: { cote: 0.37, dessus: 0.4 }, naine: { cote: 0.4, dessus: 0.42 }, fortune: { cote: 0.25, dessus: 0.19 },
-};
-/** L'encombrement d'une porte sur son mur, dormant compris : sa demi-largeur et son sommet (m). */
-export const encombrementDePorte = ({ modele, largeur, hauteur }: { modele: ModeleDePorte; largeur: number; hauteur: number }) =>
-  ({ demi: largeur / 2 + DORMANTS[modele].cote, haut: hauteur + DORMANTS[modele].dessus });
+const voletsDeFenetreSchema = enumNomme({ ouverts: 'Ouverts', clos: 'Clos' });
+export type VoletsDeFenetre = z.infer<typeof voletsDeFenetreSchema>;
+
 /** Ajout propre à une emprise, en mètres : `box`, `windowAt`, `lantern`, `shutter`, `awning`, `fascia` (`joinery.js`),
  *  `banner` (`city.js`) et les parties de `site(48)` (`guilds.js`) du POC. Avec `cote`, il se pose au repère de ce côté,
  *  celui de `dressLanes` ; sans, au repère de l'emprise. Une variante par `type`, nommée par lui. */
 const variantesDAjout = {
   boite: variante('Boîte', nommerChamps(z.strictObject({
     type: z.literal('boite'), cote: rangDeCoteSchema.optional(), x: z.number(), y: z.number(), z: z.number(), w: z.number().positive(), h: z.number().positive(), d: z.number().positive(),
-    matiere: enumNomme({ stone: 'Pierre' }), couleur: couleurHexSchema,
+    matiere: enumNomme({ stone: 'Pierre', ashlar: 'Pierre de taille', oak: 'Chêne', worn: 'Planches' }), couleur: couleurHexSchema,
     acces: nommerChamps(z.strictObject({
-      niveau: z.number().int().positive(), largeurM: z.number().min(1.4), hauteurM: z.number().min(2.35),
+      niveau: z.number().int().positive(), largeurM: z.number().min(0.85), hauteurM: z.number().min(1.9),
     }), { niveau: { label: "étage" }, largeurM: { label: "largeur du passage (m)" }, hauteurM: { label: "hauteur du passage (m)" } }).optional(),
-  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose" }, z: { label: "profondeur de pose" }, w: { label: "largeur", neuve: 0.105 }, h: { label: "hauteur", neuve: 0.21 }, d: { label: "profondeur", neuve: 0.105 }, matiere: { label: "matière" }, couleur: { label: "couleur", neuve: '#817c73', texte: { regime: 'technique' } }, acces: { label: "accès au balcon" } })),
+  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 1.5 }, z: { label: "profondeur de pose", neuve: 0.05 }, w: { label: "largeur", neuve: 0.105 }, h: { label: "hauteur", neuve: 0.21 }, d: { label: "profondeur", neuve: 0.105 }, matiere: { label: "matière" }, couleur: { label: "couleur", neuve: '#817c73', texte: { regime: 'technique' } }, acces: { label: "accès au balcon" } })),
   porte: variante('Porte', nommerChamps(z.strictObject({
     type: z.literal('porteDeFacade'), modele: modeleDePorteSchema, cote: rangDeCoteSchema.optional(), x: z.number(), z: z.number(),
     largeur: z.number().positive(), hauteur: z.number().positive(), couleur: couleurHexSchema, teinte: couleurHexSchema,
-  }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse" }, z: { label: "profondeur de pose" }, largeur: { label: "largeur", neuve: 1.31 }, hauteur: { label: "hauteur", neuve: 2.1 }, couleur: { label: "couleur de la pierre", neuve: '#999183', texte: { regime: 'technique' } }, teinte: { label: "teinte du bois", neuve: '#68462e', texte: { regime: 'technique' } } })),
+  }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse" }, z: { label: "profondeur de pose", neuve: 0.1 }, largeur: { label: "largeur", neuve: 1.31 }, hauteur: { label: "hauteur", neuve: 2.1 }, couleur: { label: "couleur de la pierre", neuve: '#999183', texte: { regime: 'technique' } }, teinte: { label: "teinte du bois", neuve: '#68462e', texte: { regime: 'technique' } } })),
   portail: variante('Portail à deux vantaux', nommerChamps(z.strictObject({
     type: z.literal('portail'), cote: rangDeCoteSchema, x: z.number(), largeur: z.number().positive(), hauteur: z.number().positive(),
     teinte: couleurHexSchema, modele: modeleDePortailSchema.optional(), treuil: z.boolean().optional(), ouverteAuDepart: z.boolean().optional(),
   }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse" }, largeur: { label: "largeur", neuve: 2.84 }, hauteur: { label: "hauteur", neuve: 2.85 }, teinte: { label: "teinte du bois", neuve: '#6a4930', texte: { regime: 'technique' } }, treuil: { label: "treuil" }, ouverteAuDepart: { label: "ouverte au départ" } })),
   fenetre: variante('Fenêtre', nommerChamps(z.strictObject({
     type: z.literal('fenetre'), cote: rangDeCoteSchema, x: z.number(), y: z.number(), z: z.number(), w: z.number().positive(), h: z.number().positive(),
-    couleur: couleurHexSchema, graine: z.number().int().nonnegative(), volets: z.boolean(), cintree: z.boolean().optional(),
-  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose" }, z: { label: "profondeur de pose" }, w: { label: "largeur", neuve: 0.45 }, h: { label: "hauteur", neuve: 1.26 }, couleur: { label: "couleur", neuve: '#584333', texte: { regime: 'technique' } }, graine: { label: "graine" }, volets: { label: "volets" }, cintree: { label: "plein cintre" } })),
+    couleur: couleurHexSchema, graine: z.number().int().nonnegative(), volets: voletsDeFenetreSchema.optional(), cintree: z.boolean().optional(),
+  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 1.5 }, z: { label: "profondeur de pose", neuve: 0.06 }, w: { label: "largeur", neuve: 0.45 }, h: { label: "hauteur", neuve: 1.26 }, couleur: { label: "couleur", neuve: '#584333', texte: { regime: 'technique' } }, graine: { label: "graine" }, volets: { label: "volets" }, cintree: { label: "plein cintre" } })),
   mascaron: variante('Mascaron', nommerChamps(z.strictObject({
     type: z.literal('mascaron'), cote: rangDeCoteSchema, x: z.number(), y: z.number(), z: z.number(), w: z.number().positive(), h: z.number().positive(),
     couleur: couleurHexSchema, expression: enumNomme({ comedie: 'Comédie', tragedie: 'Tragédie' }),
@@ -376,7 +397,7 @@ const variantesDAjout = {
   applique: variante('Applique', nommerChamps(z.strictObject({
     type: z.literal('applique'), modele: modeleDAppliqueSchema, cote: rangDeCoteSchema, x: z.number(), y: z.number(), z: z.number(),
     w: z.number().positive(), h: z.number().positive(), graine: z.number().int().nonnegative(),
-  }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse du centre" }, y: { label: "hauteur du centre", neuve: 2.8 }, z: { label: "profondeur de pose" }, w: { label: "largeur", neuve: 0.6 }, h: { label: "hauteur", neuve: 0.8 }, graine: { label: "graine" } })),
+  }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse du centre" }, y: { label: "hauteur du centre", neuve: 2.8 }, z: { label: "profondeur de pose", neuve: 0.06 }, w: { label: "largeur", neuve: 0.6 }, h: { label: "hauteur", neuve: 0.8 }, graine: { label: "graine" } })),
   etai: variante('Étai', nommerChamps(z.strictObject({
     type: z.literal('etai'), cote: rangDeCoteSchema, x: z.number(), z: z.number(), hauteur: z.number().min(1), portee: z.number().positive(),
   }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, z: { label: "profondeur de pose" }, hauteur: { label: "hauteur d’appui", neuve: 3 }, portee: { label: "écart du pied au mur", neuve: 1.1 } })),
@@ -394,28 +415,28 @@ const variantesDAjout = {
   }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse du centre" }, portee: { label: "distance au mur d’en face", neuve: 3 }, profondeur: { label: "longueur du passage", neuve: 4 }, hauteur: { label: "hauteur sous la voûte", neuve: 3.1 }, logis: { label: "hauteur du logis", neuve: 2.8 }, graine: { label: "graine" } })),
   lanterne: variante('Lanterne', nommerChamps(z.strictObject({
     type: z.literal('lanterne'), modele: modeleDeLanterneSchema.optional(), cote: rangDeCoteSchema, x: z.number(), y: z.number(), z: z.number(),
-  }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose" }, z: { label: "profondeur de pose" } })),
+  }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 2.2 }, z: { label: "profondeur de pose", neuve: 0.1 } })),
   volet: variante('Volet', nommerChamps(z.strictObject({
     type: z.literal('volet'), cote: rangDeCoteSchema.optional(), x: z.number(), y: z.number(), z: z.number(), w: z.number().positive(), h: z.number().positive(),
-  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose" }, z: { label: "profondeur de pose" }, w: { label: "largeur", neuve: 0.45 }, h: { label: "hauteur", neuve: 1.26 } })),
+  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 1.5 }, z: { label: "profondeur de pose", neuve: 0.06 }, w: { label: "largeur", neuve: 0.45 }, h: { label: "hauteur", neuve: 1.26 } })),
   auvent: variante('Auvent', nommerChamps(z.strictObject({
     type: z.literal('auvent'), cote: rangDeCoteSchema.optional(), x: z.number(), y: z.number(), z: z.number(), w: z.number().positive(), couleur: couleurHexSchema,
-  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose" }, z: { label: "profondeur de pose" }, w: { label: "largeur", neuve: 3.04 }, couleur: { label: "couleur", neuve: '#674131', texte: { regime: 'technique' } } })),
+  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 2.75 }, z: { label: "profondeur de pose", neuve: 0.12 }, w: { label: "largeur", neuve: 3.04 }, couleur: { label: "couleur", neuve: '#674131', texte: { regime: 'technique' } } })),
   enseignePeinte: variante('Enseigne peinte', nommerChamps(z.strictObject({
     type: z.literal('enseignePeinte'), cote: rangDeCoteSchema.optional(), x: z.number(), y: z.number(), z: z.number(), w: z.number().positive(), h: z.number().positive(),
     texte: z.string().min(1), couleur: couleurHexSchema, cadre: modeleDeCadreSchema.optional(),
-  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose" }, z: { label: "profondeur de pose" }, w: { label: "largeur", neuve: 1.32 }, h: { label: "hauteur", neuve: 0.54 }, texte: { label: "inscription", neuve: 'À LA FEUILLE D’OR', texte: { regime: "designation" } }, couleur: { label: "couleur", neuve: '#583522', texte: { regime: 'technique' } }, cadre: { label: "cadre" } })),
+  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 3.26 }, z: { label: "profondeur de pose", neuve: 0.18 }, w: { label: "largeur", neuve: 1.32 }, h: { label: "hauteur", neuve: 0.54 }, texte: { label: "inscription", neuve: 'À LA FEUILLE D’OR', texte: { regime: "designation" } }, couleur: { label: "couleur", neuve: '#583522', texte: { regime: 'technique' } }, cadre: { label: "cadre" } })),
   enseigneSuspendue: variante('Enseigne suspendue', nommerChamps(z.strictObject({
     type: z.literal('enseigneSuspendue'), cote: rangDeCoteSchema, x: z.number(), y: z.number(), z: z.number(), w: z.number().positive(), h: z.number().positive(),
     image: fichierEnseigneSchema,
     montage: enumNomme({ potence: 'Potence en fer', applique: 'En applique' }).optional(),
-  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "bas de l’enseigne" }, z: { label: "écart de l’attache au mur" }, w: { label: "largeur de l’image", neuve: 1.41 }, h: { label: "hauteur", neuve: 0.615 }, image: { label: "fichier WebP ou SVG", neuve: 'chat-de-cuivre.svg', texte: { regime: "technique" } }, montage: { label: "montage" } })),
+  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "bas de l’enseigne", neuve: 3.55 }, z: { label: "écart de l’attache au mur", neuve: 0.72 }, w: { label: "largeur de l’image", neuve: 1.41 }, h: { label: "hauteur", neuve: 0.615 }, image: { label: "fichier WebP ou SVG", neuve: 'chat-de-cuivre.svg', texte: { regime: "technique" } }, montage: { label: "montage" } })),
   banniereMurale: variante('Bannière murale', nommerChamps(z.strictObject({
     type: z.literal('banniereMurale'), cote: rangDeCoteSchema.optional(), x: z.number(), y: z.number(), z: z.number(), w: z.number().positive(), h: z.number().positive(),
     embleme: emblemeSchema, couleur: couleurHexSchema,
     decoupe: enumNomme({ pointe: 'En pointe', queueDAronde: 'En queue d’aronde', effrangee: 'Effrangée' }),
     tailleDeLEmbleme: z.number().positive(), orle: enumNomme({ complet: 'Sur tout le tour', bas: 'Au bas seulement' }).optional(),
-  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose" }, z: { label: "profondeur de pose" }, w: { label: "largeur", neuve: 0.845 }, h: { label: "hauteur", neuve: 2.724 }, embleme: { label: "emblème" }, couleur: { label: "couleur de l’étoffe", neuve: '#182b48', texte: { regime: 'technique' } }, decoupe: { label: "découpe" }, tailleDeLEmbleme: { label: "taille de l’emblème", neuve: 0.78, hint: "Le côté de l’emblème, en mètres, centré à 45 % de la hauteur" }, orle: { label: "orle d’or" } })),
+  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose", neuve: 3.9 }, z: { label: "profondeur de pose", neuve: 0.12 }, w: { label: "largeur", neuve: 0.845 }, h: { label: "hauteur", neuve: 2.724 }, embleme: { label: "emblème" }, couleur: { label: "couleur de l’étoffe", neuve: '#182b48', texte: { regime: 'technique' } }, decoupe: { label: "découpe" }, tailleDeLEmbleme: { label: "taille de l’emblème", neuve: 0.78, hint: "Le côté de l’emblème, en mètres, centré à 45 % de la hauteur" }, orle: { label: "orle d’or" } })),
   partiesDuChantier: variante('Parties du chantier', nommerChamps(z.strictObject({
     type: z.literal('partiesDuChantier'), cote: rangDeCoteSchema.optional(),
     parties: z.array(enumNomme({ etude: 'Étude', accesGauche: 'Accès gauche', accesDroit: 'Accès droit', etageNeuf: 'Étage neuf', echafaudage: 'Échafaudage' })).min(1),
@@ -427,61 +448,11 @@ type VarianteDAjout = (typeof variantesDAjout)[keyof typeof variantesDAjout];
 const enumererLesTypesDAjout = (types: readonly string[]): string => `${types.slice(0, -1).join(', ')} ou ${types[types.length - 1]}`;
 export const ajoutDEmpriseSchema = z.discriminatedUnion('type', Object.values(variantesDAjout) as [VarianteDAjout, ...VarianteDAjout[]], { error: (faute) => `ajout inconnu « ${String((faute.input as { type?: unknown } | undefined)?.type)} » : ${enumererLesTypesDAjout(Object.keys(variantesDAjout))}` });
 
-type AjoutDEmprise = z.infer<typeof ajoutDEmpriseSchema>;
-/** Les ajouts plaqués à un mur, qui ne peuvent s'y recouvrir. */
-export type HabillageDeMur = Extract<AjoutDEmprise, { type: 'porteDeFacade' | 'portail' | 'fenetre' | 'volet' | 'lanterne' | 'auvent' | 'enseignePeinte' | 'enseigneSuspendue' | 'banniereMurale' | 'mascaron' | 'etai' | 'cabane' | 'traverse' | 'passageCouvert' }> | (Extract<AjoutDEmprise, { type: 'applique' }> & { modele: 'ancre' | 'crane' | 'toile' | 'cordage' });
-export const estHabillageDeMur = (a: AjoutDEmprise): a is HabillageDeMur => a.type !== 'boite' && a.type !== 'partiesDuChantier' && !(a.type === 'applique' && APPLIQUES_COUVRANTES.has(a.modele));
-/** Ce que l'entourage d'une fenêtre couvre du mur au-delà d'elle (m). */
-const ENTOURAGES: Readonly<Record<ModeleDeFenetre, { cote: number; dessous: number; dessus: number }>> = {
-  abritee: { cote: 0.34, dessous: 0.2275, dessus: 0.55 }, breteche: { cote: 0.38, dessous: 1.15, dessus: 0.55 },
-  pignon: { cote: 0.36, dessous: 0.2275, dessus: 0.95 }, balcon: { cote: 0.42, dessous: 0.92, dessus: 0.105 }, fronton: { cote: 0.31, dessous: 0.2275, dessus: 0.65 },
-};
-/** La toile d'un auvent, au droit du dormant qui sort le plus du mur, sous son point de pose (m). */
-const TOMBEE_AU_DORMANT_M = 0.27;
-/** La place de `a` sur son mur (m) : du `bas` au `haut`, à `demi` de part et d'autre de son abscisse, `decalage` près. Le
- *  modèle des fenêtres et celui des auvents sont ceux de sa maison. */
-export function encombrementDHabillage(a: HabillageDeMur, { fenetres, auvents }: { fenetres?: ModeleDeFenetre; auvents?: 'bardeaux' }): { bas: number; haut: number; demi: number; decalage?: number } {
-  switch (a.type) {
-    case 'enseignePeinte': return a.cadre === 'volutes'
-      ? { bas: a.y - a.h / 2 - 0.12, haut: a.y + a.h / 2 + 0.72, demi: a.w / 2 + 0.36 }
-      : a.cadre === 'fronton'
-      ? { bas: a.y - a.h / 2 - 0.24, haut: a.y + a.h / 2 + Math.min(0.55, a.w * 0.2) + 0.41, demi: a.w / 2 + 0.25 }
-      : { bas: a.y - a.h / 2 - 0.089, haut: a.y + a.h / 2 + 0.089, demi: a.w / 2 + 0.095 };
-    case 'enseigneSuspendue': {
-      const traverse = a.y + 0.955 * a.h;
-      if (!a.montage) return { bas: a.y, haut: a.y + a.h, demi: 0.0625 };
-      const applique = a.montage === 'applique', portee = applique ? a.z - 0.025 : a.z + a.w + 0.045;
-      const haut = traverse + Math.min(0.42, 0.4 * Math.max(0, portee)) + 0.08;
-      return applique
-        ? { bas: a.y, haut: Math.max(haut, a.y + a.h), demi: Math.max(a.w / 2 + 0.04, 0.36 * a.w + 0.0625) }
-        : { bas: traverse - 0.08, haut, demi: 0.0625, decalage: -0.032 };
-    }
-    case 'portail': return { bas: 0, haut: a.hauteur + 0.243, demi: a.largeur / 2 + 0.29 };
-    case 'porteDeFacade': return { bas: 0, ...encombrementDePorte(a) };
-    case 'volet': case 'mascaron': case 'applique': return { bas: a.y - a.h / 2, haut: a.y + a.h / 2, demi: a.w / 2 };
-    case 'etai': return { bas: 0, haut: a.hauteur + 0.45, demi: 0.21 };
-    case 'traverse': return { bas: a.y - 0.2, haut: a.y + 0.2, demi: 0.15 };
-    case 'passageCouvert': return { bas: 0, haut: a.hauteur + a.logis + 0.5, demi: a.profondeur / 2 + 0.3 };
-    case 'cabane': return { bas: a.y - 0.95 * a.d - 0.1, haut: a.y + a.h + 0.55 * a.d + 0.15, demi: a.w / 2 + 0.2 };
-    case 'lanterne': return a.modele === 'cage' ? { bas: a.y - 0.37, haut: a.y + 0.81, demi: 0.26 }
-      : a.modele === 'fleuron' ? { bas: a.y - 0.34, haut: a.y + 0.72, demi: 0.22 } : { bas: a.y - 0.27, haut: a.y + 0.6, demi: 0.15 };
-    case 'auvent': return auvents ? { bas: a.y - 1.27, haut: a.y + 0.05, demi: a.w / 2 + 0.03 } : { bas: a.y - TOMBEE_AU_DORMANT_M, haut: a.y, demi: a.w / 2 };
-    case 'banniereMurale': return { bas: a.y - a.h, haut: a.y + 0.1, demi: a.w / 2 + 0.29 };
-    case 'fenetre': {
-      const volet = a.volets && fenetres !== 'breteche' ? 0.067 + Math.min(a.w / 2 + 0.05, 0.65) : 0;
-      const { cote, dessous, dessus } = fenetres ? ENTOURAGES[fenetres] : { cote: 0.2175, dessous: 0.2275, dessus: 0.105 };
-      return { bas: a.y - a.h / 2 - dessous, haut: a.y + a.h / 2 + dessus, demi: a.w / 2 + Math.max(cote, volet) };
-    }
-  }
-}
 const NOMS_DES_HABILLAGES: Readonly<Record<HabillageDeMur['type'], string>> = {
   porteDeFacade: 'une porte', portail: 'un portail', fenetre: 'une fenêtre', volet: 'un volet', lanterne: 'une lanterne', auvent: 'un auvent',
   enseignePeinte: 'une enseigne', enseigneSuspendue: 'une enseigne', banniereMurale: 'une bannière', mascaron: 'un mascaron', applique: 'une applique',
   etai: 'un étai', cabane: 'une cabane', traverse: 'une traverse', passageCouvert: 'un logis sur passage',
 };
-/** Le recouvrement (m) toléré, dans chaque sens, entre deux habillages. */
-const RECOUVREMENT_M = 0.05;
-
 /** EMPRISE d'une scène : un volume bâti clos, polygonal, qu'on ne parcourt pas (son intérieur est une autre scène). Son
  *  `contour` est en cases, fractionnaire, dans le repère de la scène (case (x, y) centrée sur (x·mpc, y·mpc)) ; son `style`,
  *  le type de bâtiment qui porte sa recette ; sa `graine`, le tirage des variantes de la recette. Les surcharges, absentes
@@ -547,16 +518,27 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
       paires.add(paire);
     });
   }
-  if (bati?.type === 'maisonMarchande' && bati.passageVoute && (!bati.courtineVers || bati.coudeDeCourtine || bati.tourDeTreuil))
-    ctx.addIssue({ code: 'custom', path: ['batisseur', 'passageVoute'], message: 'Un passage voûté exige une courtine droite, sans tour de treuil.' });
+  const courtines = bati?.type === 'maisonMarchande' ? bati.courtines ?? [] : [], passages = courtines.filter((c) => c.passageVoute);
+  if (new Set(courtines.map((c) => c.vers)).size < courtines.length)
+    ctx.addIssue({ code: 'custom', path: ['batisseur', 'courtines'], message: 'Deux courtines rejoignent la même tour.' });
+  if (bati?.type === 'maisonMarchande' && passages.length && (passages.length > 1 || passages[0].coude || bati.tourDeTreuil))
+    ctx.addIssue({ code: 'custom', path: ['batisseur', 'courtines'], message: 'Une tour porte un seul passage voûté, sous une courtine droite, et n’est pas une tour de treuil.' });
   if (bati?.type === 'maisonMarchande' && bati.niveauDeRonde !== undefined && bati.niveauDeRonde >= bati.floors)
     ctx.addIssue({ code: 'custom', path: ['batisseur', 'niveauDeRonde'], message: 'Le chemin de ronde doit rejoindre un étage existant.' });
-  if (bati?.type === 'maisonMarchande' && bati.passageVoute && (bati.niveauDeRonde ?? bati.floors - 1) * bati.story <= 6.85)
-    ctx.addIssue({ code: 'custom', path: ['batisseur', 'passageVoute'], message: 'Le chemin de ronde doit être à plus de 6,85 m du sol pour couvrir un passage voûté.' });
+  if (bati?.type === 'maisonMarchande' && passages.length && (bati.niveauDeRonde ?? bati.floors - 1) * bati.story <= 6.85)
+    ctx.addIssue({ code: 'custom', path: ['batisseur', 'courtines'], message: 'Le chemin de ronde doit être à plus de 6,85 m du sol pour couvrir un passage voûté.' });
   if (bati?.type === 'maisonMarchande' && bati.soubassementM !== undefined && (!bati.ossatureBois || bati.soubassementM > bati.h))
     ctx.addIssue({ code: 'custom', path: ['batisseur', 'soubassementM'], message: 'Le soubassement en pierre exige une ossature en bois et ne peut dépasser la hauteur du mur.' });
   if (bati?.type === 'maisonMarchande' && bati.motifDOssature && !bati.ossatureBois)
     ctx.addIssue({ code: 'custom', path: ['batisseur', 'motifDOssature'], message: 'Le motif de l’ossature exige une ossature en bois.' });
+  if (bati?.type === 'maisonMarchande' && bati.mursDeNiveau) {
+    const chemin = ['batisseur', 'mursDeNiveau'];
+    if (!bati.ossatureBois) ctx.addIssue({ code: 'custom', path: chemin, message: 'Des murs propres à un niveau exigent une ossature en bois.' });
+    bati.mursDeNiveau.forEach(({ niveau }, i, murs) => {
+      if (niveau >= bati.floors) ctx.addIssue({ code: 'custom', path: [...chemin, i, 'niveau'], message: `Le niveau ${niveau} dépasse les ${bati.floors} niveaux de la maison.` });
+      if (murs.findIndex((m) => m.niveau === niveau) < i) ctx.addIssue({ code: 'custom', path: [...chemin, i, 'niveau'], message: `Le niveau ${niveau} a déjà ses murs.` });
+    });
+  }
   if (bati?.type === 'maisonMarchande' && bati.lucarnes && bati.sansFenetres)
     ctx.addIssue({ code: 'custom', path: ['batisseur', 'lucarnes'], message: 'Une maison sans fenêtres ne porte pas de lucarnes imposées.' });
   if (bati?.type === 'maisonMarchande' && bati.visExterieure) {
@@ -576,16 +558,10 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
       refuser('Seules les portes entièrement comprises dans le rez-de-chaussée sont admises sur la tour.');
   }
   if (bati?.type === 'maisonMarchande') {
-    const niveau = (y: number) => bati.retraitsDeNiveau?.length ? Math.max(0, Math.min(bati.floors - 1, Math.floor(y / bati.story))) : 0;
-    const poses = (emprise.ajouts ?? []).flatMap((a, i) => estHabillageDeMur(a) && a.cote !== undefined ? [{ a, i, e: encombrementDHabillage(a, bati) }] : []);
-    poses.forEach(({ a, i, e }, k) => {
-      for (const autre of poses.slice(0, k)) {
-        const b = autre.a, f = autre.e;
-        if (a.cote !== b.cote || niveau('y' in a ? a.y : 0) !== niveau('y' in b ? b.y : 0)) continue;
-        const largeur = e.demi + f.demi - Math.abs(a.x + (e.decalage ?? 0) - b.x - (f.decalage ?? 0));
-        if (largeur > RECOUVREMENT_M && Math.min(e.haut, f.haut) - Math.max(e.bas, f.bas) > RECOUVREMENT_M)
-          ctx.addIssue({ code: 'custom', path: ['ajouts', i], message: `L’ajout ${i} (${NOMS_DES_HABILLAGES[a.type]}) recouvre l’ajout ${autre.i} (${NOMS_DES_HABILLAGES[b.type]}) sur le côté ${a.cote}.` });
-      }
+    const poses = (emprise.ajouts ?? []).flatMap((a, i) => estHabillageDeMur(a) ? [{ a, i }] : []);
+    poses.forEach(({ a, i }, k) => {
+      for (const { a: b, i: rang } of poses.slice(0, k)) if (seRecouvrent(a, b, bati))
+        ctx.addIssue({ code: 'custom', path: ['ajouts', i], message: `L’ajout ${i} (${NOMS_DES_HABILLAGES[a.type]}) recouvre l’ajout ${rang} (${NOMS_DES_HABILLAGES[b.type]}) sur le côté ${a.cote}.` });
     });
   }
   const chantierDuCote = new Map<number, number>(), ajoutDeLaPartie = new Map<string, number>();
@@ -629,13 +605,8 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
     }
     if (ajout.cote === undefined) {
       if (emprise.batisseur?.type === 'maisonMarchande') ctx.addIssue({ code: 'custom', path: ['ajouts', i], message: `ajout ${i} (${ajout.type}) sans côté : une maison marchande pose ses ajouts au repère d’un côté` });
-    } else {
-      if (emprise.batisseur?.type === 'maisonDeLieu') ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'cote'], message: `ajout ${i} (${ajout.type}) au côté ${ajout.cote} : une maison de lieu pose ses ajouts à son repère` });
-      if (aveugles.has(ajout.cote)) ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'cote'], message: `ajout ${i} (${ajout.type}) au côté aveugle ${ajout.cote}` });
-    }
-    if ((ajout.type === 'enseignePeinte' || ajout.type === 'banniereMurale') && emprise.batisseur?.type === 'maisonDeLieu') ctx.addIssue({ code: 'custom', path: ['ajouts', i], message: `${ajout.type === 'enseignePeinte' ? 'enseigne peinte' : 'bannière murale'} ${i} sur une maison de lieu, qui ne pose que ses boîtes, portes, volets et auvents` });
+    } else if (aveugles.has(ajout.cote)) ctx.addIssue({ code: 'custom', path: ['ajouts', i, 'cote'], message: `ajout ${i} (${ajout.type}) au côté aveugle ${ajout.cote}` });
     if (ajout.type !== 'partiesDuChantier') return;
-    if (emprise.batisseur?.type === 'maisonDeLieu') ctx.addIssue({ code: 'custom', path: ['ajouts', i], message: `parties du chantier ${i} sur une maison de lieu, qui pose le chantier par \`chantierDesGuildes\`` });
     if (ajout.cote !== undefined) {
       const autre = chantierDuCote.get(ajout.cote);
       if (autre === undefined) chantierDuCote.set(ajout.cote, i);
@@ -657,6 +628,8 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
       if (ecart > 1e-6) ctx.addIssue({ code: 'custom', path: ['batisseur', 'toit', 'pans', i], message: `pan ${i} non plan : un sommet s'écarte de ${ecart} m du plan des autres` });
     });
   }
+  if (bati?.type === 'monument' && emprise.ajouts?.length)
+    ctx.addIssue({ code: 'custom', path: ['ajouts'], message: 'Un monument se compose de ses volumes et ne reçoit pas d’ajouts de façade.' });
   if (bati?.type === 'cloture') {
     if (bati.bois) {
       if (bati.nature === 'muret')

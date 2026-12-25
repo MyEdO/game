@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
-import { draineCascade } from '../../../src/noyau/cascade.testkit';
+import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour } from '../../../src/noyau/equipes.testkit';
 import { activiteDuVerbe } from '../../../src/noyau/verdictsDInterlude';
@@ -30,6 +30,7 @@ const BANDIT = 'hors-la-loi';
 function ouvrir(graine = 7): Banc {
   const banc = ouvrirLeBanc({ graine, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   const h = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: BANDIT, label: 'Bandit', seed: 1, careerLevel: 4 }), careerLevel: 2, xp: 5000 };
+  Object.assign(h, withBourseMoney(h, fromBrass(4800), idsDeTest)); // de quoi payer son gîte jusqu'au dernier interlude
   banc.actions.fixerLeGroupe([h]);
   expect(poserLaCampagne(banc.getState, campagneDuJeu(chroniques))).toBeNull();
   banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));
@@ -77,7 +78,7 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
   });
 
   it('il forme la sienne, en fait un fief et monte Roi des bandits, et le perd s’il le délaisse', () => {
-    const banc = ouvrir(2); // le chef voisin perd son Test opposé
+    const banc = ouvrir(10); // le chef voisin perd son Test opposé
     const etat = () => [bande(banc, RUINE)?.niveau, bande(banc, RUINE)?.marques?.map((m) => m.id) ?? []];
     interludeAuLieu(banc, RUINE, 3);
     expect(monter(banc, 3)).toBe(2);
@@ -134,6 +135,7 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
     clore(banc);
     expect([lui(banc).casier?.gravite, lui(banc).casier?.mandats?.length]).toEqual(['grave', 1]);
     banc.actions.lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     banc.actions.lancerLeCombat('enc-mutants');
     draineCascade(banc.getState);
     const { combatants } = banc.getState().battle!;
@@ -161,7 +163,7 @@ describe('la bande d’un héros sur les routes (MyEdO/game#7728)', () => {
 
 describe('les brigands de Chroniques (MyEdO/game#7467)', () => {
   it('guettent une route et y tendent une embuscade à qui passe', () => {
-    const o = ouvrirLaPartie(2);
+    const o = ouvrirLaPartie(8);
     try {
       const embuscades = () => o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'embuscade' ? [fait] : []));
       for (let jour = 0; jour < 12 && !embuscades().length; jour++) jouerLeTour(o);

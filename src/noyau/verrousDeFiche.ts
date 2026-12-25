@@ -20,6 +20,10 @@ export const refusDInventaire: VerdictDeGeste = (s) => (s.battle ? { motif: 'inv
  *  fermés en combat), sans appui au Source — le geste écrit pourtant les deux copies (`ecrireActeur`). */
 export const refusDuBackground: VerdictDeGeste = (s) => (s.battle ? { motif: 'backgroundInCombat' } : null);
 
+/** Refus de tirer au sort sur la fiche : celui du background, ou une séquence de jets déjà ouverte. */
+export const refusDuTirageDeFiche = (s: Pick<Jeu, 'battle' | 'pendingCascade'>): RaisonDuRefus | null =>
+  refusDuBackground(s) ?? (s.pendingCascade ? { motif: 'mainTenue' } : null);
+
 /** Refus d'une dépense de PX : la raison affichée, ou `null`. LDB 05 l.907 */
 export const refusDepensePx: VerdictDeGeste = (s) => (s.battle ? { motif: 'xpInCombat' } : null);
 

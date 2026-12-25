@@ -32,6 +32,29 @@
 
 **Source :** LDB 05 l.342-402 (descriptions individuelles) ; LDB 05 l.331 (moyenne humaine = 30).
 
+### Règle
+
+#### Caractéristiques › À quoi elles servent
+
+| Caractéristique | Elle sert à |
+|---|---|
+| Capacité de Combat (CC) | Te battre au corps à corps, armé ou à mains nues |
+| Capacité de Tir (CT) | Tirer et lancer |
+| Force (F) | Faire mal au corps à corps, porter, nager, grimper |
+| Endurance (E) | Encaisser, supporter la fatigue et le poison |
+| Initiative (I) | Réagir vite, agir avant les autres, remarquer les choses |
+| Agilité (Ag) | Courir, monter à cheval, te cacher, esquiver |
+| Dextérité (Dex) | Fabriquer, jouer d'un instrument, faire les poches |
+| Intelligence (Int) | Soigner, évaluer, savoir, lancer des sorts |
+| Force Mentale (FM) | Tenir bon contre la peur et les pressions |
+| Sociabilité (Soc) | Convaincre, commander, prier |
+
+(LDB 05 l.345-402)
+
+**30 est la moyenne humaine.** Plus de 40, tu es doué. Plus de 60, c'est rare. (LDB 05 l.331)
+
+### Preuves
+
 > « La moyenne humaine pour ces Attributs est de 30. Ceux qui sont doués, ou bien entraînés, peuvent
 > obtenir des scores supérieurs à 40 ; seuls les plus dévoués et expérimentés obtiendront des scores
 > supérieurs à 60. » — LDB 05 l.331
@@ -91,6 +114,14 @@ La génération des valeurs (étapes 1–3, échanges, 100 Points) est décrite 
 ## Bonus de Caractéristique
 
 **Source :** LDB 05 l.405-408.
+
+### Règle
+
+#### Caractéristiques › Le Bonus
+
+**C'est le chiffre des dizaines.** Force 39 : Bonus de Force 3. Force Mentale 51 : Bonus de 5. (LDB 05 l.406-408)
+
+### Preuves
 
 > « Le premier chiffre de la "dizaine" de chaque Caractéristique correspond à sa valeur de "bonus".
 > Les Bonus de Caractéristique sont utilisés de différentes façons dans l'ensemble des règles, en
@@ -264,7 +295,7 @@ Module secondaire : **`src/engine/size.ts`**
 
 | Fonction | RAW couvert |
 |----------|-------------|
-| `woundsForSize(bf, be, bfm, size)` | Tableau Blessures × Taille — LDB 85 l.391-406 |
+| `woundsForSize(bonusDe, size, cat)` | Tableau Blessures × Taille, lu de `sizes.json` (`blessures`, `blessuresDeTaille`) — LDB 85 l.391-406 |
 | `tailleCourante(c)` | Taille du moment : dernier Trait Taille accordé par un effet actif, sinon la Taille de naissance — LDB 85 l.342-344, LDB 48 l.23 |
 | `resizeBySteps(chars, steps)` | +1 cat. Taille → +10 F, +10 E, −5 Ag — LDB 85 l.339-340 |
 | `partDeTaille` | ×N Dégâts si attaquant > N catégories, Dévastatrice (+1 cat), Percutante (+2 cat) — LDB 85 l.360-361 |
@@ -284,4 +315,4 @@ Type de données : **`src/engine/types.ts`**
 
 2. **Mouvement non modélisé comme Caractéristique :** M est un attribut de `Combatant` (`c.movement`), séparé du record `Characteristics`. Les effets le modifiant utilisent `moveMod` (pas `charMod`) — cohérent RAW car M ∉ CharKey et ne possède pas de Bonus de Caractéristique.
 
-3. **Blessures dynamiques :** `effectiveMaxWounds` lit le profil effectif courant ; seul l'écart du livre (B imprimé − formule) est posé à la naissance. Lectures recommandées, révisables : le facteur × 5 d'une Nuée s'applique à la formule et à l'écart du livre (les Blessures d'une créature type), pas aux `attrMod` de Blessures posés sur la nuée ; une Nuée facultative ou de statbloc multiplie le B de la créature type, une Nuée imprimée (ZI 02 l.138-140 : B et CC marqués *) a déjà ses B et CC de nuée ; un porteur dont le courant remonte au-dessus de 0 sous une forme réduite a soldé la part de ses Points perdus sous 0, et une nouvelle chute à 0 ne la ramène pas (LDB 48 l.27 ne dit rien d'un soin sous la forme) ; un Trait Nuée accordé multiplie par 5 la formule du porteur ; Endurant sur une créature Minuscule ajoute son BE à 1.
+3. **Blessures dynamiques :** `effectiveMaxWounds` lit le profil effectif courant ; seul l'écart du livre (B imprimé − formule) est posé à la naissance. Lectures recommandées, révisables : le facteur × 5 d'une Nuée s'applique à la formule et à l'écart du livre (les Blessures d'une créature type), pas aux `attrMod` de Blessures posés sur la nuée ; une Nuée facultative ou de statbloc multiplie le B de la créature type, une Nuée imprimée (ZI 02 l.140-142 : B et CC marqués *) a déjà ses B et CC de nuée ; un porteur dont le courant remonte au-dessus de 0 sous une forme réduite a soldé la part de ses Points perdus sous 0, et une nouvelle chute à 0 ne la ramène pas (LDB 48 l.27 ne dit rien d'un soin sous la forme) ; un Trait Nuée accordé multiplie par 5 la formule du porteur ; Endurant sur une créature Minuscule ajoute son BE à 1.

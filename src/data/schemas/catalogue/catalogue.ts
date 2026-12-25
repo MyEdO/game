@@ -9,6 +9,7 @@ import { suivreLeChemin } from '../grammaire/cle-d-espace';
 import { entreeEffective, remplacerLesChamps, type LectureDeRegle, type VarianteReglee } from '../../../engine/variantes';
 import type { OptionalRule, RegleOptionnelleId, RuleValue } from '../../../engine/policy';
 import type { Coeur } from '../../../engine/modeleDeProgression';
+import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { estObjet } from '../../../lib/objet.mjs';
 import { t } from '../../../i18n';
 import type { Livre, LivreJuge, ModificationsJugees } from './composition';
@@ -70,9 +71,15 @@ export function entreeDeLaCollection<E extends { readonly id: string }>(
 
 /** L'entrée `id` du dataset `cle` de `cat`, `undefined` si aucune. */
 export function entreeDe<K extends CleDeListe>(cle: K, id: string | null | undefined, cat: Catalogue): EntreeDuDataset<K> | undefined {
-  const collection: readonly EntreeDuDataset<K>[] = collectionDuCatalogue(cle, cat);
-  return entreeDeLaCollection(collection, id, cat);
+  if (id == null) return undefined;
+  const index = indexDuCatalogue(cat);
+  let entrees = index.get(cle);
+  if (!entrees) index.set(cle, entrees = new Map((collectionDuCatalogue(cle, cat) as readonly EntreeDuDataset<K>[]).map((e) => [e.id, e])));
+  return entrees.get(id) as EntreeDuDataset<K> | undefined;
 }
+
+/** L'index par `id` de chaque dataset-liste lu dans un catalogue. */
+const indexDuCatalogue = memoParIdentite((_cat: Catalogue) => new Map<CleDeListe, ReadonlyMap<string, unknown>>());
 
 const bibliotheques = new WeakMap<Catalogue, Readonly<Record<string, unknown>>>();
 

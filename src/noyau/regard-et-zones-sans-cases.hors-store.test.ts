@@ -22,7 +22,14 @@ import { applyZoneCrossings } from './combatPlacement';
 import type { BattleState } from './etat';
 import { moveEnv } from './monde/combatGeometry';
 import { bornesDeLaScene, espaceDeLaScene, pointDeChute } from './monde/espaceDeLaScene';
-import { corpsInterposes, couvertDuCoup, lineOfSightCover, pointVise, smokeZone } from './monde/lineOfSight';
+import {
+  corpsInterposes,
+  couvertDuCoup,
+  lineOfSightCover,
+  pointVise,
+  SANS_VOILE,
+  smokeZone,
+} from './monde/lineOfSight';
 import { baieDeLaPorte, cat, en, M, maison, villeDe } from '../scenes/fixtures/villeDEssai.testkit';
 import { basculerLaPorteBatie, emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { positionPosee } from './monde/spawn';
@@ -33,7 +40,7 @@ import { computeStateVisible, exploreAvec, type VisionInput } from './visionStat
 const libre = (s: Scene): Scene => ({ ...s, deplacement: 'libre', encounters: testScene().encounters });
 const bati = (...args: Parameters<typeof villeDe>) => libre(villeDe(...args));
 type Lieu = { x: number; y: number; z?: number };
-const vue = (scene: Scene, de: Lieu, vers: Lieu, corps: Lieu[] = []) => lineOfSightCover(scene, de, vers, corps, [], cat);
+const vue = (scene: Scene, de: Lieu, vers: Lieu, corps: Lieu[] = []) => lineOfSightCover(scene, de, vers, corps, SANS_VOILE, cat);
 const vues = (scene: Scene, de: Lieu, ...vers: Lieu[]) => vers.map((v) => { const { blocked, cover } = vue(scene, de, v); return blocked ? 'cachée' : cover; });
 const decor = (id: string, p: Lieu): SceneEntity => ({ id: `d-${id}`, kind: 'prop', pos: { x: p.x, y: p.y }, decor: { id } }) as SceneEntity;
 const pose = (scene: Scene, p: Lieu, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ ...over, pos: positionPosee(scene, p, cat) } as Partial<Combatant>);
@@ -81,7 +88,7 @@ describe('le regard', () => {
       const e = maison(id, contour, [2]);
       return { ...e, batisseur: { ...e.batisseur!, floors: 3, story: 3.4, h: 10.2, ...plus } as typeof e.batisseur };
     };
-    const scene = bati([tour('ouest', [10, 10, 17, 17], { courtineVers: 'est' }), tour('est', [35, 10, 42, 17])]);
+    const scene = bati([tour('ouest', [10, 10, 17, 17], { courtines: [{ vers: 'est' }] }), tour('est', [35, 10, 42, 17])]);
     const ronde = en(26, 12.4, 2), pres = en(26, 4), rue = en(26, 1), derriere = en(26, 20);
     expect(vues(scene, ronde, rue, pres, derriere)).toEqual(['none', 'moyenne', 'cachée']);
     expect(vue(scene, rue, ronde)).toEqual({ blocked: false, cover: 'totale' });
@@ -102,7 +109,7 @@ describe('le regard', () => {
 
   it('un corps interposé couvre sans arrêter, ni celui qui se tient là', () => {
     const scene = bati([]), de = en(5, 5), vers = en(15, 5);
-    const corps = (x: number, y: number) => corpsInterposes(scene, [pose(scene, en(x, y))], cat);
+    const corps = (x: number, y: number) => corpsInterposes([pose(scene, en(x, y))]);
     expect([corps(14, 5), corps(14, 6), corps(15, 5), corps(5, 5)].map((c) => vue(scene, de, vers, c))).toEqual([
       { blocked: false, cover: 'imparfaite' }, { blocked: false, cover: 'none' }, { blocked: false, cover: 'none' }, { blocked: false, cover: 'none' },
     ]);
@@ -111,7 +118,7 @@ describe('le regard', () => {
   it('vise le corps à sa Taille, et juge de même le coup', () => {
     const scene = bati([maison('m', M_10_20)]), geant = pose(scene, en(12, 8.8), { size: 'monstrueuse' });
     const voit = () => true;
-    expect(pointVise(scene, en(5, 5), geant, voit, cat)).toMatchObject({ rayonM: 2.2 });
+    expect(pointVise(scene, { ...en(5, 5), size: 'moyenne' }, geant, voit, cat)).toMatchObject({ size: 'monstrueuse' });
     const homme = pose(scene, en(9.4, 9.4)), derriere = pose(scene, en(10.7, 9.6));
     expect(couvertDuCoup(scene, { pos: homme.pos! }, { pos: derriere.pos! }, () => 'imparfaite', cat)).toBe('none');
     expect(couvertDuCoup(scene, { pos: pose(scene, en(9.6, 11)).pos! }, { pos: pose(scene, en(10.5, 9.6)).pos! }, () => 'imparfaite', cat)).toBe('totale');
@@ -119,7 +126,7 @@ describe('le regard', () => {
 
   it('s’arrête à la fumée, traversée, dedans ou devant', () => {
     const scene = bati([]), nuage = smokeZone(en(10, 5), en(20, 5), 1.5, true, echelleDe(scene));
-    const los = (de: Lieu, vers: Lieu) => lineOfSightCover(scene, de, vers, [], nuage, cat).blocked;
+    const los = (de: Lieu, vers: Lieu) => lineOfSightCover(scene, de, vers, [], { fumee: nuage }, cat).blocked;
     expect([los(en(20, 0), en(20, 10)), los(en(20, 5), en(20, 10)), los(en(20, 10), en(20, 5)), los(en(15, 0), en(15, 10)), los(en(25, 0), en(25, 10)), los(en(8, 0), en(8, 10))])
       .toEqual([true, true, true, true, false, false]);
   });
@@ -130,7 +137,7 @@ describe('les zones', () => {
   const scene = bati([maison('m', M_10_20)]), echelle = echelleDe(scene);
   it('un disque ne prend pas la diagonale de son carré, ni l’étage du dessus', () => {
     const cases = casesDeLaZdE({ kind: 'disque', rayon: 1.5 }, en(0, 0), en(15, 13), undefined, echelle);
-    const dans = (p: Lieu) => casesCouvrent(cases, p, scene, cat);
+    const dans = (p: Lieu) => casesCouvrent(cases, { pos: p }, scene, cat);
     expect([en(18, 13), en(18.01, 13), en(17, 15), en(17.2, 15.2), en(15, 13, 1)].map(dans)).toEqual([true, false, true, false, false]);
     expect(discTiles({ x: 0, y: 0 }, 1)).toHaveLength(9);
     expect(clampZoneTiles(discTiles(en(-20, -20), 1, 0, echelle), scene.dimensions)).toHaveLength(1);
@@ -138,17 +145,30 @@ describe('les zones', () => {
 
   it('une ligne a la largeur et la longueur de son sort, et part devant le lanceur', () => {
     const cases = casesDeLaZdE({ kind: 'ligne', longueur: 5, largeur: 1 }, en(0, 5), en(3, 5), undefined, echelle);
-    expect([en(0, 5), en(1, 5.9), en(1, 6.1), en(10, 5), en(10.1, 5)].map((p) => casesCouvrent(cases, p, scene, cat))).toEqual([false, true, false, true, false]);
+    expect([en(0, 5), en(1, 5.9), en(1, 6.1), en(10, 5), en(10.1, 5)].map((p) => casesCouvrent(cases, { pos: p }, scene, cat))).toEqual([false, true, false, true, false]);
   });
 
   it('le mur de feu, épais d’un mètre, brûle qui le traverse sans s’y arrêter', () => {
     const mur = zone(wallTiles(en(0, 5), en(5, 5), 2, undefined, echelle));
-    expect([en(5, 5), en(5.4, 6.9), en(5.6, 5), en(5, 7.1)].map((p) => casesCouvrent(mur.tiles, p, scene, cat))).toEqual([true, true, false, false]);
-    const traverse = (...path: Lieu[]) => zoneTraversee(mur, path, scene, cat);
+    expect([en(5, 5), en(5.4, 6.9), en(5.6, 5), en(5, 7.1)].map((p) => casesCouvrent(mur.tiles, { pos: p }, scene, cat))).toEqual([true, true, false, false]);
+    const traverse = (...path: Lieu[]) => zoneTraversee(mur, {}, path, scene, cat);
     expect([traverse(en(3, 5), en(7, 5)), traverse(en(3, 8), en(7, 8)), traverse(en(3, 4), en(3, 6)), traverse(en(7, 5))]).toEqual([true, false, false, false]);
     // De biais, le mur reste d'équerre sur l'axe du lanceur.
     const biais = wallTiles(en(0, 0), en(6, 3), 2, undefined, echelle);
-    expect([en(6 - 0.8, 3 + 1.6), en(6 + 0.8, 3 + 1.6)].map((p) => casesCouvrent(biais, p, scene, cat))).toEqual([true, false]);
+    expect([en(6 - 0.8, 3 + 1.6), en(6 + 0.8, 3 + 1.6)].map((p) => casesCouvrent(biais, { pos: p }, scene, cat))).toEqual([true, false]);
+  });
+
+  it('un grand corps est pris quand son bord y est, à l’arrêt comme en chemin, jamais au départ de sa propre ligne (LDB 47 l.28)', () => {
+    // Un corps monstrueux dépasse celui d'un homme de 1,84 m.
+    const [homme, geant] = [{}, { size: 'monstrueuse' }] as const;
+    const pris = (tiles: BattleZone['tiles'], ...p: Lieu[]) => p.map((pos) => [homme, geant].map((c) => casesCouvrent(tiles, { ...c, pos }, scene, cat)));
+    expect(pris(discTiles(en(5, 5), 1, 0, echelle), en(6.9, 5), en(8.8, 5), en(8.9, 5))).toEqual([[true, true], [false, true], [false, false]]);
+    const ligne = casesDeLaZdE({ kind: 'ligne', longueur: 5, largeur: 1 }, en(5, 5), en(8, 5), undefined, echelle);
+    expect(pris(ligne, en(5, 5), en(4, 5), en(10, 7.8), en(10, 7.9), en(16.8, 5), en(16.8, 7.8)))
+      .toEqual([[false, false], [false, true], [false, true], [false, false], [false, true], [false, false]]);
+    const mur = zone(wallTiles(en(0, 5), en(5, 5), 2, undefined, echelle)), disque = zone(discTiles(en(5, 5), 1, 0, echelle));
+    const longe = (z: BattleZone, y: number) => [homme, geant].map((c) => zoneTraversee(z, c, [en(-5, y), en(15, y)], scene, cat));
+    expect([longe(mur, 8), longe(mur, 9), longe(disque, 8.8), longe(disque, 8.9)]).toEqual([[false, true], [false, false], [false, true], [false, false]]);
   });
 
   it('un trajet au pied des marches traverse deux murs sans s’y arrêter : il subit l’un et teste l’autre', () => {

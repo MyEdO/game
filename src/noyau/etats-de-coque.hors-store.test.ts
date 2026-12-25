@@ -158,9 +158,9 @@ it('le barreur du fleuve en subit le DR ; sans État, sa barre est inchangée (M
       party: [{ ...barreur, skills: [...barreur.skills.filter((s) => s.id !== 'voile'), { id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 40 }] }, ...autres],
     });
     set({ travelPlan: garanti(planDeDescente(get, FLEUVE.id, lieuDeTest('A'), lieuDeTest('B'), FLEUVE, 'barge-fluviale'), FLEUVE.id, 'descente') });
-    return garanti(buildRiverDayCascade(get, set, FLEUVE).steps.find((s) => s.kind === 'fleuveNavigation'), FLEUVE.id, 'Navigation').meta?.modificateurDR;
+    return garanti(buildRiverDayCascade(get, set, FLEUVE).steps.find((s) => s.kind === 'fleuveNavigation'), FLEUVE.id, 'Navigation').modsDR?.map(({ dr }) => dr) ?? [];
   };
-  expect([navigation(), navigation([pion(LOURD)])]).toEqual([undefined, -1]);
+  expect([navigation(), navigation([pion(LOURD)])]).toEqual([[], [-1]]);
 });
 
 describe('au gré du courant (MSRC 07 l.38, l.78-82)', () => {

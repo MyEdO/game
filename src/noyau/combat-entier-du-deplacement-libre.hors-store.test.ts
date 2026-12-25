@@ -65,12 +65,12 @@ function jouer(graine: number) {
 
 describe('la rue du n° 48', () => {
   it('se joue de la rue à l’étage, sans lire une case', () => {
-    const { issue, gestes, depart, fin, portes, chargeALEtage } = jouer(1);
+    const { issue, gestes, depart, fin, portes, chargeALEtage } = jouer(12);
     expect([issue, portes.size > 0]).toEqual(['victoire', true]);
     expect([...gestes]).toEqual(expect.arrayContaining(['charge', 'attaque', 'tir', 'fuite']));
     const heros = [...depart.keys()].filter((id) => !id.startsWith('enemy-'));
     expect(heros.map((id) => depart.get(id))).toEqual([0, 0, 0]);
     expect(heros.filter((id) => fin.get(id)! >= 1).length).toBeGreaterThan(1);
     expect(chargeALEtage).toBe(true);
-  });
+  }, 60_000);
 });

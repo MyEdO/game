@@ -11,7 +11,7 @@ import { testValue, type TestDesigne } from '../engine/skills';
 import { tireLaCoque } from '../engine/shipCritical';
 import { hasCondition, isOutOfAction, rentrerDansLaRencontre } from '../engine/conditions';
 import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
-import { constaterDeces } from '../engine/fortune';
+import { fateSaveOrDie } from '../engine/fortune';
 import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
@@ -45,7 +45,7 @@ const NATATION: TestDesigne = { skill: SUJET_NATATION.skill };
 // LDB 18 l.344-346
 export type IssueDuNaufrage =
   | { issue: 'inconscient' }
-  | { issue: 'nage' | 'noye'; test: { roll: number; target: number; sl: number; difficulty: Difficulty } };
+  | { issue: 'nage' | 'emporte'; test: { roll: number; target: number; sl: number; difficulty: Difficulty } };
 
 /** Le document d'un naufrage (MDG 13 l.674) : ses FAITS, les noms vus gelés à l'écriture (`nomDe`), que l'hôte
  *  rédige. `rivage` : le lieu où les rescapés s'échouent, `null` sans carte. */
@@ -138,7 +138,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
     if (isOutOfAction({ ...h, outOfRencontre: false })) {
       inconscients.push(h.id);
       const noye = { ...h };
-      constaterDeces(noye, { genre: 'noyade' }, null, noyades);
+      fateSaveOrDie(noye, { genre: 'noyade' }, null, false, noyades, cat);
       return noye;
     }
     swimmerIds.push(h.id);
@@ -176,7 +176,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
           contexte: { id: 'naufrage' },
         }];
         nages.push({ id: h.id, roll: tr.roll, target: tr.target, sl: tr.sl, success: tr.success });
-        if (tr.success) rentrerDansLaRencontre(h); else constaterDeces(h, { genre: 'noyade' }, null, suite);
+        if (tr.success) rentrerDansLaRencontre(h); else fateSaveOrDie(h, { genre: 'noyade' }, null, false, suite, cat);
         return suite;
       }));
     }
@@ -216,7 +216,7 @@ function finishShipwreck(get: Get, set: Set, naufrage: NaufrageEnCours, nages: N
   const shore = naufrage.rivage;
   const heros = get().party.flatMap((h): DocumentDeNaufrage['heros'] => {
     const nage = nages.find((n) => n.id === h.id);
-    if (nage) return [{ id: h.id, nom: nomDe(h), issue: nage.success ? 'nage' : 'noye', test: { roll: nage.roll, target: nage.target, sl: nage.sl, difficulty } }];
+    if (nage) return [{ id: h.id, nom: nomDe(h), issue: nage.success ? 'nage' : 'emporte', test: { roll: nage.roll, target: nage.target, sl: nage.sl, difficulty } }];
     return naufrage.inconscients.includes(h.id) ? [{ id: h.id, nom: nomDe(h), issue: 'inconscient' }] : [];
   });
   const rescapes = heros.filter((h) => h.issue === 'nage').map(({ id, nom }) => ({ id, nom }));
@@ -246,7 +246,7 @@ export const TABLES = {
       const cat = get().catalogue;
       const diff = regle('mer-naufrage-natation', cat);
       const a: Applique = coulerLesPossessions(get, set, [hero.id]);
-      if (step.result.success) rentrerDansLaRencontre(hero); else constaterDeces(hero, { genre: 'noyade' }, null, a);
+      if (step.result.success) rentrerDansLaRencontre(hero); else fateSaveOrDie(hero, { genre: 'noyade' }, null, false, a, cat);
       set({ party: [...get().party] });
       if (ctx.steps.slice(ctx.index + 1).some((s) => s.kind === step.kind)) return { applique: a };
       const m = step.meta ?? {};

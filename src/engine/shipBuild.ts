@@ -44,7 +44,7 @@ type InstallBareme = NavalInstall['installation'];
 type InstallBand = Exclude<InstallBareme, 'modele'>['bands'][number];
 
 /** Une propulsion d'un navire sur une voie : son entrée, M, Compétence de Navigation, gréement (colonne de
- *  Localisation, MDG 13), équipage minimum (É). */
+ *  Localisation, MDG 13), équipage minimum (É), carburant. */
 export interface PropulsionDuNavire {
   propulsion: EntreeDuDataset<'propulsions'>;
   m: number;
@@ -52,6 +52,8 @@ export interface PropulsionDuNavire {
   rig: ShipRig | null;
   /** MDG 12 l.41 ; apportée par un Trait : celui de la première de conception (#2853, lecture 2). */
   crew: number;
+  /** EER 014 l.43 ; DPG 29 l.52, l.66 */
+  carburant?: Extract<NonNullable<VehicleData['propulsions']>[number], { carburant?: unknown }>['carburant'];
 }
 
 /** Gréement des propulsions de CONCEPTION d'un véhicule, deux colonnes ensemble = `mixte` (MDG 13 l.568-582) ; `null` =
@@ -87,9 +89,10 @@ export function propulsionsDuNavire(
   const mDeLaVoie = vehicule.voies.find((v) => v.voie.id === voie)?.m;
   const conception = vehicule.propulsions.flatMap((p): PropulsionDuNavire[] => {
     const { propulsion: { id }, m, crew, spec } = p;
+    const carburant = 'carburant' in p ? p.carburant : undefined;
     if (m === undefined || crew === undefined) return [];
     const propulsion = garanti(entreeDe('propulsions', id, cat), id, 'propulsion');
-    return [{ propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew }];
+    return [{ propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew, ...(carburant ? { carburant } : {}) }];
   });
   const apportees = navalTraitsDe(vehicleId, upgrades, cat).flatMap((ref): PropulsionDuNavire[] => {
     const apport = entreeDe('navalTraits', ref.id, cat)?.apporte;

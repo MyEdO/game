@@ -47,6 +47,9 @@ describe('specs curées — résolution', () => {
     const caster = hero({ id: 'c' }); // Soc 42 → BSoc 4
     const target = hero();
     castVia(spell, caster, target);
+    expect(target.wounds.current).toBe(6);
+    const [differee] = spellOps(spell.effects, 'target').filter((o) => o.op === 'delayed');
+    applyOps(target, differee.ops, { idNeuf: idsDeTest, caster, auteurId: caster.id });
     expect(target.wounds.current).toBe(10); // 6 + 4
   });
 

@@ -39,7 +39,7 @@ const sous = (etat: string, vrai: boolean) => ({ kind: 'compare' as const, subje
 const horloge = <F>(minutes: number, on: 'soi' | 'aBord' | 'sonVehicule', flow: F) => ({ trigger: 'onHorloge' as const, tousLes: { minutes }, on, flow });
 const ops = <O>(...liste: O[]) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: liste } });
 const deplacer = (id: string, delta: number) => ops({ op: 'jauge' as const, jauge: { id }, delta });
-/** Sous l'eau, sans air : l'étouffement jusqu'à la minute suivante (`suffocation-tick` passe après le décompte des Rounds), puis l'air de la minute ; à l'air libre, l'air rendu. */
+/** Sous l'eau, sans air : l'étouffement jusqu'à la minute suivante (les Rounds d'une attente passent avant l'horloge, `suffocation-tick` après leur décompte), puis l'air de la minute ; à l'air libre, l'air rendu. */
 const respirer = (id: string, parMinute: number, enSurface: number) => [
   horloge(1, 'aBord', { kind: 'si' as const, condition: { kind: 'all' as const, of: [sous(IMMERGE, true), { kind: 'compare' as const, subject: { who: 'caster' as const, jauge: { id } }, op: '<=' as const, value: 0 }] },
     alors: ops({ op: 'suffocate' as const, durationRounds: 2 }) }),
@@ -133,15 +133,15 @@ describe('l’air d’une coque suit l’horloge (DPG 30 l.115-117)', () => {
     expect([heure(), air(trajet().jauges), air(get().vessel!.jauges), ...pertes()]).toEqual([minutes, reste, reste, perdues, perdues]);
   });
 
-  it('l’attente s’arrête à l’épuisement ; la 61e minute étouffe les gens du bord, une Blessure par Round, et l’air libre les rend', () => {
+  it('l’attente s’arrête à l’épuisement ; l’air manque à la 61e minute, une Blessure par Round écoulé sans lui, et l’air libre les rend', () => {
     appareiller();
     marquer(IMMERGE);
     passer(120);
     expect([heure(), ...pertes()]).toEqual([60, 0, 0]);
     passer(1);
-    expect([heure(), ...pertes()]).toEqual([61, 1, 1]);
+    expect([heure(), ...pertes()]).toEqual([61, 0, 0]);
     passer(2);
-    expect([heure(), ...pertes()]).toEqual([63, 3, 3]);
+    expect([heure(), ...pertes()]).toEqual([63, 2, 2]);
     marquer(IMMERGE, false);
     passer(3);
     expect([air(trajet().jauges), ...pertes(), get().party.some((h) => h.activeEffects?.some((e) => e.suffocates))]).toEqual([1, 3, 3, false]);
@@ -200,6 +200,9 @@ describe('en bataille, le Round compte sa minute, une fois', () => {
 });
 
 describe('la traversée s’arrête à l’épuisement et rend la main', () => {
+  // Sans Point de Destin : la mort d'un héros qui en tient un attend son choix.
+  beforeEach(() => set({ party: get().party.map((h) => ({ ...h, fate: 0 })) }));
+
   /** Une traversée immergée, dix heures de mer devant elle. */
   const traverser = (): void => {
     appareiller(false);
@@ -253,13 +256,15 @@ describe('sous la profondeur sûre, la coque craque (DPG 30 l.119)', () => {
   it('au-dessus, aucun Test ; en bataille, la cadence du trajet continue', () => {
     armer(NEF);
     appareiller(false);
+    set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
     lesDesA(5, 96, () => {
-      set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
       passer(30);
       expect(trajet().wounds.current).toBe(300);
       marquer(TROP_PROFOND);
       passer(8);
-      combattre();
+    });
+    combattre();
+    lesDesA(5, 96, () => {
       passerLeRound();
       expect(enBataille().wounds.current).toBe(300);
       passerLeRound();
@@ -275,8 +280,8 @@ it('relue, la partie garde l’air, ses cadences et la suite', () => {
   const relu = ouvrirLeBanc({ catalogue: CAT });
   chargerSurLeBanc(relu, sauverLeBanc(banc));
   relu.setState({ catalogue: CAT });
-  const suites = [banc, relu].map((b) => { banc = b; passer(30); passer(1); return [heure(), air(trajet().jauges), air(get().vessel!.jauges), ...pertes()]; });
-  expect(suites).toEqual([[61, 0, 0, 1, 1], [61, 0, 0, 1, 1]]);
+  const suites = [banc, relu].map((b) => { banc = b; passer(30); passer(2); return [heure(), air(trajet().jauges), air(get().vessel!.jauges), ...pertes()]; });
+  expect(suites).toEqual([[62, 0, 0, 1, 1], [62, 0, 0, 1, 1]]);
 });
 
 it('à plusieurs sièges, le même temps joue la même suite', () => {
@@ -285,8 +290,8 @@ it('à plusieurs sièges, le même temps joue la même suite', () => {
   appareiller();
   marquer(IMMERGE);
   passer(120);
-  passer(1);
-  expect([heure(), air(trajet().jauges), ...pertes()]).toEqual([61, 0, 1, 1]);
+  passer(2);
+  expect([heure(), air(trajet().jauges), ...pertes()]).toEqual([62, 0, 1, 1]);
 });
 
 it('un navire sans réserve ne reçoit ni jauge ni cadence, et l’horloge n’y coupe rien', () => {

@@ -133,7 +133,6 @@
         "severity": 30,
         "aiThreat": 2,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -240,7 +239,6 @@
         "severity": 75,
         "aiThreat": 3,
         "perStack": null,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": true,
         "recover": null,
@@ -312,7 +310,6 @@
         "severity": 75,
         "aiThreat": 3,
         "perStack": null,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": true,
         "recover": null,
@@ -486,7 +483,6 @@
         "severity": 65,
         "aiThreat": 4,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -801,7 +797,6 @@
         "severity": 70,
         "aiThreat": null,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": true,
         "nonCumulable": null,
         "recover": null,
@@ -912,7 +907,6 @@
         "severity": 60,
         "aiThreat": 5,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": {
@@ -965,6 +959,7 @@
       "book": "livre-de-base",
       "page": 168
     },
+    "maison": "Inconscient et empoisonné : le Bonus d’Endurance en Rounds se compte depuis que les deux États sont réunis, et le Test de Résistance revient à chaque échéance tant qu’ils durent (LDB 16 l.74 ; même lecture que CRB 042 l.103).",
     "persistsAfterCombat": true,
     "aLaSortie": [
       {
@@ -972,6 +967,10 @@
         "id": {
           "id": "extenue"
         }
+      },
+      {
+        "op": "leverLEffetDurable",
+        "effet": "venin-qui-endort"
       }
     ],
     "passive": [
@@ -1012,6 +1011,46 @@
         "trigger": "onRoundEnd",
         "on": "soi",
         "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "effetDurable",
+                "id": "venin-qui-endort"
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "woundsCurrent"
+                },
+                "op": "<=",
+                "value": 0
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "inconscient"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "flow": {
           "kind": "test",
           "test": {
             "skill": {
@@ -1020,7 +1059,8 @@
             "difficulty": "intermediaire",
             "label": "Résistance à l’Empoisonné",
             "contexte": "poison",
-            "argDifficulty": true
+            "argDifficulty": true,
+            "menace": "poison"
           },
           "reussite": {
             "kind": "effet",
@@ -1045,6 +1085,62 @@
           "echec": {
             "kind": "sequence",
             "etapes": []
+          }
+        }
+      },
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "tousLes": {
+          "bonusOf": "endurance"
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "label": "Empoisonné et Inconscient",
+            "argDifficulty": true,
+            "gate": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "condition": "inconscient"
+                  },
+                  "op": ">",
+                  "value": 0
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "effetDurable",
+                    "id": "venin-qui-endort"
+                  }
+                }
+              ]
+            },
+            "menace": "poison"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "kill"
+                }
+              ]
+            }
           }
         }
       }
@@ -1078,7 +1174,7 @@
           "page": 186,
           "note": "CRB 042 l.99-105"
         },
-        "maison": "Difficulté des Tests d’Endurance et de Guérison : celle du poison quand il en porte une, sinon Intermédiaire (+0 DR) (CRB 042 l.105 ; lecture A17 de #6165). Inconscient : le Test d’Endurance revient tous les Bonus d’Endurance Rounds comptés depuis la pose, son échec tue (CRB 042 l.103 ; lecture A18). La Blessure critique d’une perte au-delà de 0 Blessure va au Corps (CRB 038 l.9 ; par analogie avec CRB 042 l.41 ; lecture A19).",
+        "maison": "Difficulté des Tests d’Endurance et de Guérison : celle du poison quand il en porte une, sinon Intermédiaire (+0 DR) (CRB 042 l.105 ; lecture A17 de #6165). Inconscient : le Test d’Endurance revient tous les Bonus d’Endurance Rounds comptés depuis que les deux États sont réunis, son échec tue (CRB 042 l.103 ; lecture A18). La Blessure critique d’une perte au-delà de 0 Blessure va au Corps (CRB 038 l.9 ; par analogie avec CRB 042 l.41 ; lecture A19).",
         "passive": [
           {
             "op": "testMod",
@@ -1106,6 +1202,46 @@
                     "ignoreAP": true
                   }
                 ]
+              }
+            }
+          },
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "effetDurable",
+                    "id": "venin-qui-endort"
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "woundsCurrent"
+                    },
+                    "op": "<=",
+                    "value": 0
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "inconscient"
+                      }
+                    }
+                  ]
+                }
               }
             }
           },
@@ -1167,13 +1303,25 @@
                 "label": "Empoisonné et Inconscient",
                 "argDifficulty": true,
                 "gate": {
-                  "kind": "compare",
-                  "subject": {
-                    "who": "target",
-                    "condition": "inconscient"
-                  },
-                  "op": ">",
-                  "value": 0
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "inconscient"
+                      },
+                      "op": ">",
+                      "value": 0
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "effetDurable",
+                        "id": "venin-qui-endort"
+                      }
+                    }
+                  ]
                 },
                 "menace": "poison"
               },
@@ -1200,7 +1348,6 @@
         "severity": 55,
         "aiThreat": 4,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -1226,6 +1373,10 @@
             "id": {
               "id": "extenue"
             }
+          },
+          {
+            "op": "leverLEffetDurable",
+            "effet": "venin-qui-endort"
           }
         ],
         "revientSiSaCauseTient": null,
@@ -1383,7 +1534,6 @@
         "severity": 58,
         "aiThreat": 5,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": {
@@ -1491,7 +1641,6 @@
         "severity": 20,
         "aiThreat": null,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -1577,14 +1726,14 @@
                   "stacks": "self"
                 },
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "jusquAZero": true
               }
             ]
           }
         }
       }
     ],
-    "stacksReducedBy": "bleedIgnore",
     "icon": "etat/hemorragique",
     "severity": 52,
     "aiThreat": 4,
@@ -1648,7 +1797,6 @@
         "severity": 52,
         "aiThreat": 4,
         "perStack": true,
-        "stacksReducedBy": "bleedIgnore",
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -1716,7 +1864,8 @@
                       "stacks": "self"
                     },
                     "ignoreTB": true,
-                    "ignoreAP": true
+                    "ignoreAP": true,
+                    "jusquAZero": true
                   }
                 ]
               }
@@ -1727,7 +1876,6 @@
         "severity": 52,
         "aiThreat": 4,
         "perStack": true,
-        "stacksReducedBy": "bleedIgnore",
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -1844,7 +1992,6 @@
         "severity": 100,
         "aiThreat": 8,
         "perStack": null,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": true,
         "recover": null,
@@ -2135,7 +2282,6 @@
         "severity": 80,
         "aiThreat": 6,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -2320,7 +2466,6 @@
         "severity": 40,
         "aiThreat": 4,
         "perStack": null,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": true,
         "recover": null,
@@ -2631,43 +2776,55 @@
       "page": 124
     },
     "desc": "Le navire est alourdi par l'eau embarquée (Inondation ≥ moitié de l'Endurance, MDG 13) : −1 M et −1 DR à tous les Tests de Navigation, jusqu'à ce que la voie d'eau soit réparée et la cale écopée.",
-    "marqueCouleur": "#8a7a6a",
-    "persistsAfterCombat": true,
     "passive": [
       {
         "op": "moveMod",
         "mod": -1
       },
       {
-        "op": "skillDRBonus",
-        "skill": {
-          "id": "voile"
-        },
-        "bonus": -1
-      },
-      {
-        "op": "skillDRBonus",
-        "skill": {
-          "id": "ramer"
-        },
-        "bonus": -1
-      },
-      {
-        "op": "skillDRBonus",
-        "skill": {
-          "id": "metier",
-          "spec": "ingenieur"
-        },
-        "bonus": -1
-      },
-      {
-        "op": "skillDRBonus",
-        "skill": {
-          "id": "dressage"
-        },
-        "bonus": -1
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr"
       }
-    ]
+    ],
+    "marqueCouleur": "#8a7a6a",
+    "persistsAfterCombat": true
+  },
+  {
+    "id": "encrasse",
+    "type": "etats",
+    "label": "Encrassé",
+    "source": {
+      "book": "sylvania",
+      "page": 23,
+      "note": "SYL 09 l.137"
+    },
+    "descRef": {
+      "book": "sylvania",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "sylvania-river-travel-events-table",
+          "secOcc": 1,
+          "row": "2",
+          "col": "Result",
+          "sum": "65e64827b9b716bc"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -1
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr"
+      }
+    ],
+    "marqueCouleur": "#6f7a4a"
   },
   {
     "id": "naufrage",
@@ -3467,6 +3624,9 @@
         }
       ]
     },
+    "gating": {
+      "movement": "none"
+    },
     "marqueCouleur": "#6a4a3a",
     "nonCumulable": true
   },
@@ -3560,7 +3720,6 @@
         "severity": null,
         "aiThreat": null,
         "perStack": null,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -3585,6 +3744,49 @@
         "grantGroups": null,
         "typeDeDegats": null,
         "localisation": null
+      }
+    ]
+  },
+  {
+    "id": "carreau-de-harponneur",
+    "type": "etats",
+    "label": "Carreau de Harponneur logé",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 81,
+      "note": "DPG 21 l.109"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-ballistic-skill-bonus",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 1,
+          "sum": "a1b23a2b3b249fea"
+        }
+      ]
+    },
+    "persistsAfterCombat": true,
+    "retireParSoins": {
+      "libelle": "Retirer une munition",
+      "difficulty": "intermediaire",
+      "perSL": {
+        "every": 1,
+        "amount": 0
+      }
+    },
+    "marqueCouleur": "#909090",
+    "blessureRetenueParPion": true,
+    "perStack": true,
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -1,
+        "plancher": 1
       }
     ]
   },
@@ -3767,5 +3969,41 @@
         "den": 1
       }
     ]
+  },
+  {
+    "id": "harpon-barbele",
+    "type": "etats",
+    "label": "Harpon barbelé logé",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 19 l.58-60"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-weapon-quality-barbed-bolt",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dba5f074428b36ff"
+        }
+      ]
+    },
+    "persistsAfterCombat": true,
+    "retireParSoins": {
+      "libelle": "Arracher un harpon barbelé",
+      "difficulty": "difficile",
+      "perSL": {
+        "every": 1,
+        "amount": 0
+      },
+      "blessures": 1
+    },
+    "marqueCouleur": "#909090",
+    "maison": "Le livre ne nomme pas la Compétence du Test : la Guérison, comme pour toute munition logée (CRB 086 l.234)."
   }
 ]

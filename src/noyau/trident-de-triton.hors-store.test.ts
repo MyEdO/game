@@ -6,6 +6,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { buildActorView } from '../engine/actorView';
 import { evalCondition } from '../engine/flowCore';
 import { stacks } from '../engine/conditions';
+import { effectiveMovement } from '../engine/encumbrance';
+import { totalEncumbrance } from '../engine/items';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
@@ -15,6 +17,7 @@ import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { emptyScene } from './monde/scene';
 import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -24,14 +27,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * arbitrage du 2026-11-15, #4202 ; MDG 13 l.584.
  */
 const triton = (): Combatant => {
-  const t = spawnEnemy({ ref: 'triton' }, 'tri', { x: 5, y: 5 });
+  const t = spawnEnemy({ ref: 'triton' }, 'tri', { x: 5, y: 5 }, sourceDeLaGraine);
   t.label = 'Triton';
   return t;
 };
 const trident = (t: Combatant): Weapon => t.weapons!.find((w) => w.trappingId === 'trident-de-triton')!;
 /** Une cogue à Endurance 1 : ses Tests d'Endurance échouent hors réussite automatique. */
 const cogue = (): Combatant => {
-  const c = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 6, y: 5 });
+  const c = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 6, y: 5 }, sourceDeLaGraine);
   c.characteristics.endurance = 1;
   return c;
 };
@@ -128,5 +131,16 @@ describe('Condition `navire` (#4202)', () => {
     const armee = humain('a', 'Armée');
     armee.bodyShape = 'army';
     expect(navire(armee)).toBe(false);
+  });
+});
+
+describe('Encombrement du trident (MDG 16 l.325 ; LDB 61 l.35-40 ; #7836)', () => {
+  it('Triton se déplace de son Mouvement imprimé ; un autre qui le ramasse ne bouge plus, un autre objet aussi lourd arrête Triton', () => {
+    const t = triton();
+    const arme = t.items!.find((i) => i.trappingId === 'trident-de-triton')!;
+    const h = humain('h', 'H');
+    expect([totalEncumbrance(t), effectiveMovement(t)]).toEqual([250, 10]);
+    expect(effectiveMovement({ ...h, items: [arme] })).toBe(0);
+    expect(effectiveMovement({ ...t, items: [...t.items!, { ...arme, uid: 'ramasse', possessionDeDepart: undefined }] })).toBe(0);
   });
 });

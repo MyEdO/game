@@ -51,7 +51,7 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
     ...(jour === null ? [] : [puce('jour', t('ecran.bord.jour'), String(jour))]),
     puce('marins', t('ecran.bord.marins'), String(b.marins), b.troupe ? t('ecran.bord.troupe', { n: b.troupe }) : null),
     { ...puce('coque', t('ecran.escale.coque'), `${b.coque.current} / ${b.coque.max}`), part: b.coque.current / Math.max(1, b.coque.max) },
-    { ...puce('moral', t('ecran.bord.moral'), String(b.moral)), part: b.moral / MORAL_ENTIER },
+    ...(b.moral === null ? [] : [{ ...puce('moral', t('ecran.bord.moral'), String(b.moral)), part: b.moral / MORAL_ENTIER }]),
     ...b.betes.filter((x) => x.tire).map((x) => puce('bete/' + x.id, x.nom, x.enEtat ? `${x.blessures.current} / ${x.blessures.max}` : t('ecran.issue.horsDeCombat'), t('ecran.bord.tireLeNavire'), x.enEtat ? 'neutre' : 'alerte')),
     ...(b.reserve === null ? [] : [puce('reserve', b.reserve.libelle, t('ecran.jauge', { courant: b.reserve.score, max: b.reserve.surete.max }),
       b.reserve.bas ? t('ecran.reserve.auBas', { score: b.reserve.surete.min - 1, palier: b.reserve.bas }) : null,
@@ -84,7 +84,7 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
       })),
     ] : [
       ...b.roles.flatMap((r) => [{ ...poste(r.id, r.label), detail: r.desc ?? null, apercu: apercuDuRole(r), dessin: r.icone, exige: r.competence }, ligne('competence/' + r.id, r.competence)]),
-      { ...poste(b.repos.id, b.repos.label), dessin: b.repos.icon, exige: t('ecran.bord.aucunRole') }, poste(null, t('ecran.bord.automatique')),
+      ...(b.roles.length ? [{ ...poste(b.repos.id, b.repos.label), dessin: b.repos.icon, exige: t('ecran.bord.aucunRole') }, poste(null, t('ecran.bord.automatique'))] : []),
       ...b.stations.map((s) => ({ ...poste(s.id, s.label, true), detail: s.desc ?? null })),
       poste(null, t('ecran.bord.sansStation'), true),
     ];

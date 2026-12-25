@@ -45,7 +45,7 @@ import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './c
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { estSoignable, estUneOuverture, ouvertureDuSoin } from './soin';
 import { libelleDuSoin } from './jetsEnVue';
-import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
+import type { DispellableSpell } from '../engine/dispel';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
@@ -70,7 +70,7 @@ import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polari
 import { campOf, type Relation } from '../engine/relations';
 import { corpsQuiPorte, depenserLeMouvement, segmentJoue, prendreToutLeMouvement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
-import { detenteurDuCiblage } from './targetingHolder';
+import { designationOuverte, detenteurDuCiblage } from './targetingHolder';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { ouvrirLEtape } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -87,6 +87,7 @@ import {
   previewAttack,
   previewCast,
   firedAttackBlock,
+  refusDuDetourne,
   outOfSightTargetIds,
   castOutOfSightTargetIds,
   retenuParLaPeur,
@@ -108,14 +109,19 @@ import {
   difficultyOf,
   activeCombatant,
   castTargetBlock,
-  effectiveSpellOf,
+  castTargetSightBlocked,
   declarerLaCharge,
   frappePiloteeEnAttente,
   poserLeTeleporte,
   jouerLaManoeuvreSansTest,
   type AttackPreview,
   type AttackPlan,
+  sortsDissipables,
+  piecesQuiTirent,
+  effectiveSpellOf,
 } from './combatFlow';
+import { voileDuLieu } from './meteoDuLieu';
+import { pointDeVueDe } from './monde/lineOfSight';
 import {
   selectedAttackOption,
   freeAttackTargetOk,
@@ -146,8 +152,8 @@ export type HoverTargeting =
    *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible
    *  (LDB 21 l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
    *  d'une attaque qui coûte l'Action, l'Action dépensée ; `tirEmpecheParLeTemps` = le temps rend l'arme inutilisable
-   *  (`AttackPreview.blocked` à `'temps'`) ; `sans-soin-de-combat` = mode Soin armé : allié soignable à portée, mais
-   *  aucun soin de combat ne s'offre (`ouvertureDuSoin`). */
+   *  (`AttackPreview.blocked` à `'temps'`) ; `sans-soin-de-combat` = mode Soin armé, allié soignable à portée, mais aucun
+   *  soin de combat ne s'offre (`ouvertureDuSoin`). */
   | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' | 'sans-soin-de-combat' }
   | {
       kind: 'ok';
@@ -283,28 +289,40 @@ function effetParRelation(flow: EntreeDuDataset<'spells'>['effects']): boolean {
 // Affordances (réticule au survol)
 // ───────────────────────────────────────────────────────────────────────────
 
+/** Les pièces de `ship` qui tirent au bord `side` (`piecesQuiTirent`) et dont la vue atteint `target` : celle de leur chef
+ *  posté en état d'agir, sinon celle de la coque. PUR. LDB 13 l.114 ; EDOC 08 l.76, l.82 */
+function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side'], target: Combatant): ShipPoste[] {
+  const { battle } = get();
+  const cat = catalogueDu(get());
+  return piecesQuiTirent(get, ship, side).filter((p) => {
+    const chef = p.crewIds?.length ? inBattleId(battle, p.crewIds[0]) : undefined;
+    const tireur = chef?.pos && !chef.outOfRencontre && !isOutOfAction(chef, cat) ? chef : ship;
+    return !castTargetSightBlocked(get, pointDeVueDe(tireur, tireur.pos!), target);
+  });
+}
+
 /**
  * BORDÉE — les pièces du bord `side` (à défaut, celui qui porte) qui tirent sur cette cible, ou ce qui EMPÊCHE la volée.
  * MESURE UNIQUE du survol, du commit (`ouvrirLaBordee`, `tirerLaBordee`), de la volée et de l'IA de coque : chaque pièce
  * chargée du bord à sa portée (`porteeDeLaPiece`), dans les bandes de `portee-d-une-arme`. LDB 62 l.198-206 ; MDG 14 l.128
  */
 export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side: FireArc = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos!, target.pos!)):
-  { postes: ShipPoste[] } | { reason: 'arc' | 'range' | 'armeIndisponible'; refus: RaisonDuRefus } {
+  { postes: ShipPoste[] } | { reason: 'arc' | 'range' | 'los' | 'tirEmpecheParLeTemps'; refus: RaisonDuRefus } {
   const s = get();
   const cat = catalogueDu(s);
-  const chargees = bearingPostes(ship, side);
-  if (!chargees.length) {
-    const piece = ship.postes?.find((p) => p.side === side && p.indisponible); // DPG 27 l.16
-    return piece ? { reason: 'armeIndisponible', refus: { motif: 'armeIndisponible', qui: nomDe(ship), arme: dataLabel(piece.item.label), rounds: piece.indisponible!.rounds } }
-      : { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
-  }
+  const chargees = bearingPostes(ship, side); // MDG 12 l.401
+  if (!chargees.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
+  const quiTirent = piecesQuiTirent(get, ship, side);
+  if (!quiTirent.length) return { reason: 'tirEmpecheParLeTemps', refus: { motif: 'tirEmpecheParLeTemps', arme: dataLabel(chargees[0]!.item.label) } };
+  const voient = piecesQuiVoient(get, ship, side, target);
   const crew = (s.battle?.combatants ?? []).filter((c) => ship.crewIds?.includes(c.id));
   const distance = distanceDeCombat(s.scene, ship, target, cat);
-  const postes = chargees.filter((p) => {
+  const postes = (voient.length ? voient : quiTirent).filter((p) => {
     const portee = porteeDeLaPiece(ship, p, crew, { merScale: isMerScene(s.scene) }, cat);
     return !portee || rangeBandId(distance, portee, sceneMetresPerTile(s.scene), cat) != null;
   });
-  return postes.length ? { postes } : { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
+  if (!postes.length) return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
+  return voient.length ? { postes } : { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
 }
 
 /** Mode BORDÉE (navire) : le bord qui porte est dérivé de la cible (`targetArc`) ; réticule si une pièce
@@ -427,7 +445,7 @@ export type RefusDAttaque = { reason: Extract<HoverTargeting, { kind: 'invalid' 
  * Verdict UNIQUE de l'attaque du mode ATTAQUE : `attackAffordance` le rend en `invalid`, `attackClickCommit`
  * le lit en tête. `plan` = celui de l'approche-puis-frappe (`attackPlan`), `null` pour une option qui ne
  * frappe pas (zone, Au contact, Empoignade). `approche` = la Charge armée par l'intention du clic (`chargeArmee`).
- * LDB 13 l.114 ; LDB 16 l.52 ; LDB 16 l.125 ; LDB 21 l.33 ; LDB 40 l.74 ; LDB 85 l.237 ; spec HUD § 2026-08-19.
+ * LDB 09 l.219 ; LDB 13 l.114 ; LDB 16 l.52 ; LDB 16 l.125 ; LDB 21 l.33 ; LDB 40 l.74 ; LDB 85 l.237 ; spec HUD § 2026-08-19.
  */
 export function refusDAttaque(get: Get, active: Combatant, target: Combatant, option: AttackOption, plan: AttackPlan | null, { approche }: { approche: boolean }): RefusDAttaque | null {
   const s = get();
@@ -441,12 +459,14 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   // Action. LDB 14 l.161
   const horsDAgir = option.targeting === 'grapple' ? refusVerrouDAction(active, cat) : refusHorsDEtatDAgir(active, cat) ?? refusVerrouDAction(active, cat) ?? (option.cost.action ? refusPriereImposee(active) : null);
   if (horsDAgir) return { reason: 'hors-d-etat', raison: horsDAgir };
+  const detourne = option.targeting === 'grapple' ? null : refusDuDetourne(get, active, target);
+  if (detourne) return { reason: detourne.motif, raison: detourne };
   const ft = isFrenzied(active) ? frenzyTarget(get, active) : null;
   if (ft && ft.id !== target.id) return { reason: 'frenesie-cible', raison: { motif: 'frenzyMustAttack', qui: nomDe(active), cible: nomDe(ft) } };
   if (option.freeManeuverId && !freeAttackTargetOk(s.scene, battle, active, option.freeManeuverId, target, cat)) {
     return { reason: 'cible-gratuite', raison: { motif: 'cibleGratuiteInterdite', qui: nomDe(target), attaque: dataLabel(option.label) } };
   }
-  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, active, option.def, target, cat);
+  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s), active, option.def, target, cat);
   if (horsDAtteinte) {
     return { reason: horsDAtteinte === 'horsDeLaRoute' ? 'range' : horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : horsDAtteinte === 'horsDeLaRoute' ? { motif: 'horsDeLaRoute', qui: nomDe(target) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
@@ -516,7 +536,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(intentionLocale(get)) });
   if (refus) return { kind: 'invalid', reason: refus.reason };
   if (option.targeting === 'zone') { // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
-    const route = option.def && ciblesDeManoeuvre(s.scene, battle, active, option.def, target, cat).route;
+    const route = option.def && ciblesDeManoeuvre(s.scene, battle, voileDuLieu(get()), active, option.def, target, cat).route;
     return { kind: 'ok', line: route ? 'solid' : 'dashed', title: option.label, ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null, ...(route ? { path: route.chemin } : {}) };
   }
   if (option.targeting === 'aucontact') // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps, pas une frappe
@@ -570,13 +590,10 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(ouverture.test, cat, null, ouverture.mode), base: 0, mod: 0, dmg: null };
 }
 
-/** Sorts permanents dissipables PORTÉS par un combattant donné (regroupés par (sort, lanceur) —
- *  `dispellableSpellsOn` les rend déjà groupés, `carriers` dit qui en porte les effets). PUR :
+/** Sorts dissipables (`sortsDissipables`) dont un combattant donné est un support (`carriers`). PUR :
  *  source unique du mode de ciblage ET du panneau-paramètre de la console. */
 export function dispellableOnCarrier(get: Get<Jeu>, carrierId: string): DispellableSpell[] {
-  const battle = get().battle;
-  if (!battle) return [];
-  return dispellableSpellsOn(battle.combatants).filter((d) => d.carriers.includes(carrierId));
+  return !get().battle ? [] : sortsDissipables(get()).filter((d) => d.carriers.includes(carrierId));
 }
 
 /** Mode DISSIPATION (LDB 46 l.158-162) : la cible du clic est le PORTEUR du Sort, jamais un
@@ -687,7 +704,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (option.targeting === 'aucontact') return get().ouvrirLAuContact(target.id);
   // Empoignade (LDB 14 l.161) : action de Test opposé de Force entre deux Empoignés → flux dédié.
   if (option.targeting === 'grapple') return get().ouvrirLEmpoignade(target.id, option.kind);
-  const route = option.def && ciblesDeManoeuvre(scene, battle, active, option.def, target, cat).route;
+  const route = option.def && ciblesDeManoeuvre(scene, battle, voileDuLieu(get()), active, option.def, target, cat).route;
   if (option.targeting === 'zone' && !route) return lancerLaManoeuvre(get, set, active, option, target);
   // === MÊLÉE : approche-puis-frappe (le SEUL exécuteur charge/moveAttack du jeu) ===
   const apercu = route ? apercuDeLaRoute(get, active, id, route) : !plan || plan.kind === 'bloque' ? null : plan.kind === 'attaque' ? { kind: plan.kind, targetId: id } : { ...plan, targetId: id };
@@ -805,9 +822,9 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
   if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
-  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid)) return;
+  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.
-  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid);
+  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid, undefined, battle.sortLibre);
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -826,8 +843,8 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
  *  Sort non-zone : clic-sol sans effet en mode cast. */
 function castCommitTile(get: Get, set: Set, active: Combatant, _pt: Pt): void {
   const battle = get().battle;
-  if (battle && battle.action === 'incantation' && battle.selectedSpellId && !battle.acted && !get().pendingCast) {
-    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid);
+  if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) {
+    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre);
   }
 }
 
@@ -903,6 +920,9 @@ const OVERCAST_MODE = {
   },
   commitCombatant: (get, _set, _active, id) => { get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(get().pendingCast?.extraTargetIds, id)); },
 } satisfies TargetingMode;
+/** Les adversaires que l'étape de désignation ouverte offre (`designationOuverte`). */
+const adversairesEnOption = (get: Get<Jeu>): Combatant[] =>
+  (designationOuverte(get())?.options ?? []).flatMap((o) => { const c = inBattleId(get().battle, o.key); return c ? [c] : []; });
 const CLEAVE_MODE = {
   id: 'frappeMortelle', label: 'Frappe Mortelle', consigne: 'consigne.frappeMortelle', affordance: cleaveAffordance, anneauCandidats: 'hostile',
   candidates: (get) => ciblesDuBalayage(get()),
@@ -912,6 +932,15 @@ const DUAL_MODE = {
   id: 'deuxArmes', label: 'Des deux armes', consigne: 'consigne.deuxArmes', affordance: dualAffordance, anneauCandidats: 'hostile',
   candidates: (get) => ciblesDeLaDoubleFrappe(get()),
   commitCombatant: (get, _set, _active, id) => { get().frapperDeLaSecondeArme(id); },
+} satisfies TargetingMode;
+const DESIGNATION_MODE = {
+  id: 'designation', label: 'Adversaire à désigner', consigne: 'consigne.designation', anneauCandidats: 'hostile',
+  affordance: (get, _active, target) => (adversairesEnOption(get).some((c) => c.id === target.id) ? { kind: 'ok', line: 'dashed', title: 'Désigner', base: 0, mod: 0, dmg: null } : { kind: 'none' }),
+  candidates: (get) => adversairesEnOption(get),
+  commitCombatant: (get, _set, _active, id) => {
+    const etape = designationOuverte(get());
+    if (etape?.options?.some((o) => o.key === id)) get().jetRegler('cascade', 'choix', id, etape.id);
+  },
 } satisfies TargetingMode;
 const TELEPORT_MODE = {
   id: 'teleportation', label: 'Téléportation', consigne: 'consigne.teleportation',
@@ -956,7 +985,7 @@ export const TILE_MODES: readonly TileTargetingMode[] = [TELEPORT_MODE, PUSH_MOD
  *  L'aiguilleur ci-dessous garde SA priorité : cette table ne décide de rien. */
 const MODE_PAR_ID: { readonly [M in IdDeModeDeCiblage]: TargetingMode & { readonly id: M } } = {
   attaque: ATTACK_MODE, incantation: CAST_MODE, bordee: BATTERY_MODE, soins: HEAL_MODE, dissipation: DISPEL_MODE,
-  surincantation: OVERCAST_MODE, frappeMortelle: CLEAVE_MODE, deuxArmes: DUAL_MODE, teleportation: TELEPORT_MODE,
+  surincantation: OVERCAST_MODE, frappeMortelle: CLEAVE_MODE, deuxArmes: DUAL_MODE, designation: DESIGNATION_MODE, teleportation: TELEPORT_MODE,
   poussee: PUSH_MODE, poseDeLaZone: PLACING_MODE,
 };
 
@@ -983,7 +1012,7 @@ export function ciblesHorsDeVue(get: Get): globalThis.Set<string> {
 /**
  * Aiguilleur UNIQUE — extrait factuellement des priorités de `cliquerLeCombattant`/`hoverAim` :
  *   pendingCleave > pendingDualStrike > pendingCast.pickingTargets (Surincantation) >
- *   zoneEnPose (cast-zone OU siège) > battle.action ∈ {cast, heal, dispel, battery, teleport} > attack.
+ *   designationOuverte > zoneEnPose (cast-zone OU siège) > battle.action ∈ {cast, heal, dispel, battery, teleport} > attack.
  * `battle.action` (string) et les `pending*` RESTENT l'état sous-jacent (ils gatent aussi mouvement/
  * fin de tour ailleurs) — on n'en DÉRIVE que le mode de ciblage.
  * La TÊTE de cette priorité (les fenêtres qui DÉTIENNENT le ciblage) est la projection de
@@ -997,6 +1026,7 @@ export function currentTargetingMode(get: Get<Jeu>): TargetingMode {
     case 'pendingCleave': return CLEAVE_MODE;
     case 'pendingDualStrike': return DUAL_MODE;
     case 'surincantation': return OVERCAST_MODE;
+    case 'designation': return DESIGNATION_MODE;
     case 'zone': return PLACING_MODE;
     case undefined: break;
     default: return d satisfies never;

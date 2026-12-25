@@ -23,6 +23,11 @@ describe('champDuSol', () => {
     expect([[-5, 5], [22, 5], [-20, 5]].map(([x, z]) => lire(x, z).terrain)).toEqual(['pave', 'pave', 'herbe']);
   });
 
+  it('garde le terrain de la ville au milieu d’une place, à plus de treize mètres de ses murs', () => {
+    const lire = champ([rectangle(0, 0, 60, 5), rectangle(0, 5, 5, 55), rectangle(55, 5, 60, 55), rectangle(0, 55, 25, 60), rectangle(35, 55, 60, 60)]);
+    expect([[30, 30], [30, 57], [30, 80]].map(([x, z]) => lire(x, z).terrain)).toEqual(['pave', 'pave', 'herbe']);
+  });
+
   it('laisse à la terre du lieu une cour close et le passage étroit qui y mène, pas une rue ni une cour ouverte', () => {
     const cour = (porte: number) => champ([rectangle(0, 0, 30, 5), rectangle(0, 5, 5, 25), rectangle(25, 5, 30, 25), rectangle(0, 25, 15 - porte / 2, 30), rectangle(15 + porte / 2, 25, 30, 30)]);
     const terrains = (porte: number) => [[15, 15], [15, 27], [15, 34], [-2, 15]].map(([x, z]) => cour(porte)(x, z).terrain);

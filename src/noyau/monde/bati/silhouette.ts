@@ -1,6 +1,6 @@
 /**
- * La silhouette d'une maison marchande : ses pans creusés à rives retroussées, son faîte affaissé, ses cheminées coudées et
- * ses flèches à la pointe recourbée. Le comble se bâtit droit ; ses pièces se déforment ensuite, chaque point selon sa place
+ * La silhouette d'une maison marchande : ses pans creusés à rives retroussées, son faîte affaissé, ses cheminées coudées,
+ * ses flèches à la pointe recourbée et son dévers. Le comble se bâtit droit ; ses pièces se déforment ensuite, chaque point selon sa place
  * au plan : ce que le toit porte le suit, et deux faces voisines restent jointes. MyEdO/game#7652
  */
 import { carreDeLaDistanceAuSegment, coupeSelonLEcart, dansLeContour } from '../../../geometry/contour';
@@ -39,7 +39,7 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
   if (maison?.type !== 'maisonMarchande') return undefined;
   const pointues = (maison.tourelles ?? []).filter((t) => t.recourbee);
   const coudees = maison.cheminees === 'coudees' ? sorties : [];
-  if (!maison.rives && !maison.affaissement && !pointues.length && !coudees.length) return undefined;
+  if (!maison.rives && !maison.affaissement && !maison.devers && !pointues.length && !coudees.length) return undefined;
   const { ring, repere, comble } = lotDe(e, scene), { h, rise } = maison, m = sceneMetresPerTile(scene), o = scene.origineDuReleve!;
   const ca = Math.cos(repere.a), sa = Math.sin(repere.a), anneau = ring.map(([x, y]) => ({ x, y }));
   const plancher = h - PIED_DE_RIVE_M;
@@ -78,8 +78,15 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
   const cheminee = (x: number, y: number, z: number) => cheminees.find((c) => y > c.pied - 0.02 && Math.hypot(x - c.x, z - c.z) < COUDE.rayonM);
   const fleches = tours.filter((t) => t.recourbee).map((t, i) => ({ ...t.centre, pied: h + t.futM, r: t.rayonM, haut: t.flecheM, angle: e.graine * 2.4 + i * 1.9 }));
 
-  /** Où va le point `p`. */
-  const deplacer = ([x, y, z]: PointDeBati): PointDeBati => {
+  /** Où une maison penchée quitte l'aplomb : à l'étage qui surmonte sa ronde, sinon au sol. */
+  const charniere = maison.niveauDeRonde === undefined ? 0 : (maison.niveauDeRonde + 1) * maison.story, { devers } = maison;
+  const pencher = (p: PointDeBati): PointDeBati => {
+    if (!devers || p[1] <= charniere) return p;
+    const d = devers.auFaiteM * (p[1] - charniere) / (h + rise - charniere), a = devers.lacet * Math.PI / 180;
+    return [p[0] + d * Math.sin(a), p[1], p[2] - d * Math.cos(a)];
+  };
+  /** Où va le point `p`, la maison d'aplomb. */
+  const plierLe = ([x, y, z]: PointDeBati): PointDeBati => {
     const c = cheminee(x, y, z);
     if (c) {
       const v = Math.max(0, y - c.pied), d = COUDE.dessous * Math.min(v, COUDE.hautM) + COUDE.dessus * Math.max(0, v - COUDE.hautM);
@@ -93,7 +100,7 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
     return [x, y + affaisse(x, y, z), z];
   };
   /** Où se coupe une face : le rang d'une des valeurs d'un sommet (sa cote, sa montée ou son avance le long du faîte) et ses niveaux. */
-  const coupes = (pts: readonly PointDeBati[]): [number, readonly number[]][] => {
+  const coupesDuPli = (pts: readonly PointDeBati[]): [number, readonly number[]][] => {
     const haut = Math.max(...pts.map((p) => p[1])), [x, , z] = pts[0];
     if (haut < plancher) return [];
     const c = cheminees.find((k) => haut > k.pied && Math.hypot(x - k.x, z - k.z) < COUDE.rayonM), f = fleches.find((k) => haut > k.pied && Math.hypot(x - k.x, z - k.y) < k.r * 1.3);
@@ -102,7 +109,8 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
     if (!(maison.rives || creux) || haut <= h + 0.02 || pts.every((p) => Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1], p[2] - pts[0][2]) < FACE_ENTIERE_M) || pts.every(([u, , v]) => !montee(auLot(u, v)))) return [];
     return [[1, [plancher]] as [number, readonly number[]], ...(maison.rives ? [[MONTEE, COUPES_DU_PAN] as [number, readonly number[]]] : []), ...(creux ? [[AVANCE, COUPES_DU_FAITE] as [number, readonly number[]]] : [])];
   };
-  return { plancher, deplacer, coupes, valeurs: ([x, , z]: PointDeBati) => { const p = auLot(x, z); return [montee(p), leLong(p)]; } };
+  const coupes = (pts: readonly PointDeBati[]) => [...(devers ? [[1, [charniere]] as [number, readonly number[]]] : []), ...coupesDuPli(pts)];
+  return { plancher: devers ? Math.min(plancher, charniere) : plancher, deplacer: (p: PointDeBati) => pencher(plierLe(p)), coupes, valeurs: ([x, , z]: PointDeBati) => { const p = auLot(x, z); return [montee(p), leLong(p)]; } };
 }
 type Deformation = NonNullable<ReturnType<typeof deformationDe>>;
 

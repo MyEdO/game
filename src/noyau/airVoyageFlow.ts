@@ -1,0 +1,746 @@
+/** Le voyage en aéronef : le navire de campagne, sur une route de la voie de procédure `air`. EER 014 l.7-45 ; DPG 21 l.31-33 ; DPG 29 l.21-66 */
+import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
+import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
+import type { StakeRef } from '../data';
+import type { IconId } from '../data/schemas/icons';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import {
+  autonomie, carburantBrule, deuxSensPossibles, effetDuVentEnVol, forceApresLaBascule, issueDuVolRate, kmDeLaTranche, lignesDeDRDuPilote,
+  navigationAerienne, prochaineRevueDuVent, tempeteEnVue, type EffetDuVentEnVol,
+} from '../engine/airNavigation';
+import { catalogueDu } from '../engine/catalogueDu';
+import { cargoTotalEnc, removeCargo } from '../engine/cargo';
+import { dawnMinute, duskMinute, isTravelDaylight, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
+import { type Applique } from '../engine/faits';
+import { entreeDeDonnee, type RaisonDuRefus } from '../engine/journal';
+import { navigationFluviale } from '../engine/riverNavigation';
+import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
+import { avarieDeLaPropulsion, mApresAvarie } from '../engine/shipCritical';
+import { possesses, refusPersonneNePeutTenter } from '../engine/skills';
+import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
+import { ECHEC_SANS_JET } from '../engine/tests';
+import type { TravelMode } from '../engine/travel';
+import type { Combatant, Difficulty } from '../engine/types';
+import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
+import { garanti } from '../lib/garanti';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import { faitsDeCargaison, persistCarriersCargo, surchargeDuNavireDeCampagne } from './carriers';
+import { jouerLaJournee, type TableStepDef } from './cascade';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { Jeu } from './etat';
+import type { Get, Set } from './flowTypes';
+import { equipageApte } from './monde/combatants';
+import { checkPartyWiped } from './partyWipe';
+import type { CascadeStep, CascadeStepMeta, PendingCascade } from './pendings';
+import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
+import { accosterLeTrajet, lignesDuJour, trajetDuPlan } from './riverVoyageFlow';
+import { choiceStep, dieStep, monoStep, tableStep, testeurDOffice } from './rollSeam';
+import { damageVesselHull, openSeaHalt, voyageShip } from './seaVoyageFlow';
+import { nombreDInscrits } from './shipCrew';
+import type { BuiltCascadeStep } from './stepBrand';
+import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
+import { avancerLeTrajet, type TravelPlan, type TravelRecapDay } from './travelFlow';
+import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee, type VoyageCadence } from './voyageCadence';
+import type { MapRoute } from './worldMap';
+
+/** Ce que le pilote fait d'un vent Très fort de côté ou contraire. EER 014 l.29 */
+export type TempeteEnVol = 'tenir' | 'fuir';
+
+/** Une tranche de vol, d'une revue du vent à la suivante. EER 014 l.13 */
+export interface TrancheDeVol {
+  /** Heure de jeu (`gameTime`) de son début, et ses minutes. */
+  debut: number;
+  minutes: number;
+  vent: { force: string; direction: RiverWindDirId };
+  /** Absente : la tranche se passe au sol, à l'arrêt ou en remorque (`km`). */
+  propulsion?: Id<'propulsion'>;
+  /** Négatifs quand la tempête éloigne l'appareil de son but. */
+  km: number;
+  tempete?: TempeteEnVol;
+}
+
+/** Instantané d'un jour de vol clos. */
+export interface AirRecapChrome {
+  tranches: TrancheDeVol[];
+  /** Ce que le jour a brûlé dans la cale et ce qu'il y reste, en Enc ; absent sans propulsion à cargaison. EER 014 l.43 */
+  carburant?: { cargaison: Id<'cargo'>; brule: number; reste: number };
+  /** En pieds, 0 au sol. EER 014 l.11, l.45 */
+  altitude: number;
+}
+
+/** État AÉRIEN d'un TravelPlan : il persiste avec le plan. */
+export interface AirVoyageState {
+  windForce: string;
+  windDir: RiverWindDirId;
+  /** En pieds, 0 au sol. EER 014 l.11, l.45 */
+  altitude: number;
+  /** Minutes de marche de la propulsion à carburant depuis le départ (`carburantBrule`, `autonomie`). EER 014 l.43 */
+  minutesDeMarche: number;
+  tempete?: TempeteEnVol;
+  /** Heure de jeu de la dernière revue du vent tirée ; absente tant que le vent du départ ne l'est pas. EER 014 l.13 */
+  revue?: number;
+  /** Heure de jeu où s'est achevé le dernier jour de vol clos, que l'horloge ne rejoint qu'au bout de la halte. */
+  jusqua?: number;
+  /** La propulsion en marche. */
+  propulsion?: Id<'propulsion'>;
+  /** Le jour de vol en cours, posé à son ouverture (`ouvrirLeJour`), effacé à sa clôture (`continueAirDayAfterCascade`). */
+  jour?: JourDeVol;
+  /** La journée close, figée pendant les Tests de santé du trajet (`avancerLeTrajet`). */
+  pendingFinish?: TravelRecapDay;
+}
+
+/** Le jour de vol en cours. */
+interface JourDeVol {
+  /** Heures de jeu de son début, de la fin de ses vols, de l'aube qui l'achève, et du début de la tranche ouverte. */
+  debut: number;
+  fin: number;
+  aube: number;
+  heure: number;
+  kmFrom: number;
+  tranches: TrancheDeVol[];
+  /** Minutes au sol que coûte encore un décollage raté, avant l'envol. DPG 29 l.21 */
+  retard: number;
+  /** Le décollage retardé s'achève au premier vent qui le permet, sans nouveau Test. DPG 29 l.21 */
+  pret?: true;
+  /** Enc brûlé depuis le début du jour, de la marchandise `cargaison`. EER 014 l.43 */
+  carburant?: { cargaison: Id<'cargo'>; brule: number };
+  /** Le guetteur a-t-il vu venir la revue du vent en cours ? EER 014 l.13 */
+  guet?: boolean;
+  /** La propulsion se choisit à la prochaine occasion : première tranche du jour, ou vent changé. */
+  choisir: boolean;
+  /** Ce qui est tranché jusqu'à la prochaine revue du vent : la part du vent sur la vitesse, ou la tempête tenue. */
+  allure?: { pourcentage: number } | { tenir: true };
+}
+
+/** Pourquoi l'appareil se pose. */
+type MotifDAtterrissage = 'arrivee' | 'enRoute' | 'dansLaTempete';
+
+/** Ce qu'une suite de vol dit, et l'étape qui la suspend. */
+interface SuiteDeVol { applique: Applique; insert: BuiltCascadeStep[] }
+
+const suspendre = (step: BuiltCascadeStep): SuiteDeVol => ({ applique: [], insert: [step] });
+const direPuis = (applique: Applique, suite: SuiteDeVol): SuiteDeVol => ({ applique: [...applique, ...suite.applique], insert: suite.insert });
+
+// ── L'appareil et ses pilotes ────────────────────────────────────────────────────────────────────
+
+type EtatDuVol = Jeu & Partial<CatalogueDeLaPartie>;
+/** Une propulsion qui marche, à son Mouvement après avarie, et ses minutes de marche restantes. */
+type PropulsionPrete = PropulsionDuNavire & { minutes: number };
+
+/** Les propulsions du navire de campagne que n'arrête ni avarie ni soute vide après `marche` minutes, chacune à ses
+ *  minutes de marche. EER 014 l.43 ; MDG 13 l.751-756. PUR. */
+function propulsionsPretes(s: EtatDuVol, marche: number, facteur = 1): PropulsionPrete[] {
+  const { vessel } = s;
+  if (!vessel) return [];
+  const cat = catalogueDu(s);
+  const coque = voyageShip(() => s, premiereVoie(vessel.vehicleId, cat))?.hull;
+  return propulsionsDuNavire(vessel.vehicleId, vessel.upgrades, premiereVoie(vessel.vehicleId, cat), cat).flatMap((p) => {
+    const avarie = avarieDeLaPropulsion(p.propulsion, coque, cat);
+    const soute = p.carburant?.cargaison ? cargoTotalEnc(vessel.cargo ?? [], p.carburant.cargaison.cargaison.id) : 0;
+    const minutes = Math.floor(autonomie(p.carburant, marche, soute) / facteur);
+    const m = mApresAvarie(p.m, avarie);
+    return avarie.bloque || m <= 0 || minutes < 1 ? [] : [{ ...p, m, minutes }];
+  });
+}
+
+/** La Compétence de pilote du navire de campagne. EER 014 l.7 */
+function competenceDuPilote(s: EtatDuVol): RefDesignee {
+  const { vessel } = s;
+  const cat = catalogueDu(s);
+  return garanti(propulsionsDuNavire(vessel?.vehicleId, vessel?.upgrades, premiereVoie(vessel?.vehicleId, cat), cat)[0], vessel?.vehicleId, 'propulsion de l’aéronef').competence;
+}
+
+/** Les héros aptes qui savent piloter le navire de campagne. EER 014 l.7 */
+const pilotesCapables = (s: EtatDuVol): Combatant[] =>
+  equipageApte(s.party).filter((h) => possesses(h, competenceDuPilote(s), catalogueDu(s)));
+
+/** Les pilotes se relaient-ils jour et nuit (`heuresParPilote`) ? */
+export const volDeNuit = (s: EtatDuVol): boolean =>
+  pilotesCapables(s).length * navigationAerienne(catalogueDu(s)).heuresParPilote.heures * 60 >= MINUTES_PER_DAY;
+
+/** Le refus de prendre l'air avec le navire de campagne au lieu `fromId` sur `route` en `mode` ; `null` : il décolle.
+ *  EER 014 l.7, l.37, l.41-43 ; DPG 28 l.19 ; DPG 29 l.29-36. PUR. */
+export function refusDePrendreLAir(s: EtatDuVol, route: MapRoute, fromId: IdDeLieu, mode: TravelMode): RaisonDuRefus | null {
+  const { vessel } = s;
+  if (!vessel) return { motif: 'sansNavire' };
+  if (vessel.vehicleId !== mode || vessel.escale !== fromId) return { motif: 'pasAQuai' };
+  const cat = catalogueDu(s);
+  const fiche = garanti(entreeDe('vehicles', vessel.vehicleId, cat), vessel.vehicleId, 'fiche de l’aéronef');
+  if (!pilotesCapables(s).length) return refusPersonneNePeutTenter({ skill: competenceDuPilote(s) });
+  const inscrits = nombreDInscrits(vessel);
+  const aBord = equipageApte(s.party).length + inscrits;
+  const minimum = fiche.ship?.crew ?? 0;
+  if (aBord < minimum) return { motif: 'equipageSousLeMinimum', n: aBord, minimum };
+  const places = (fiche.stations ?? []).reduce((n, { nombre }) => n + (nombre ?? Infinity), 0);
+  if (places > 0 && s.party.filter((h) => !h.dead).length + inscrits > places) return { motif: 'equipageComplet' };
+  const surcharge = surchargeDuNavireDeCampagne(s, cat);
+  if (!surcharge.canSail) return { motif: 'caleSurchargee', pct: Math.round(surcharge.ratioPct) };
+  const pretes = propulsionsPretes(s, 0);
+  if (!pretes.length) return { motif: 'immobile' };
+  const portee = Math.max(...pretes.map((p) => (p.minutes / 60) * p.m));
+  return portee >= route.km ? null : { motif: 'autonomieTropCourte', distance: route.km, autonomie: Math.floor(portee) };
+}
+
+/** L'aéronef de campagne sur sa route, sa vitesse et ses heures de vol par jour, hors de tout refus. EER 014 l.35, l.41-43 ; PUR. */
+export function devisDeVol(s: EtatDuVol, route: MapRoute, mode: TravelMode): { coque: Combatant; kmh: number; heures: number } | null {
+  const cat = catalogueDu(s);
+  if (procedureDeLaVoie(route.voie?.id, cat) !== 'air' || s.vessel?.vehicleId !== mode) return null;
+  const coque = voyageShip(() => s, route.voie?.id)?.hull;
+  if (!coque) return null;
+  return {
+    coque, kmh: Math.max(0, ...propulsionsPretes(s, 0).map((p) => p.m)),
+    heures: volDeNuit(s) ? MINUTES_PER_DAY / 60 : navigationAerienne(cat).heuresParPilote.heures,
+  };
+}
+
+/** Le plan d'un vol au départ : au sol, le vent encore à tirer. EER 014 l.13 */
+export function buildAirPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu, route: MapRoute, mode: TravelMode, opts: { cadence?: VoyageCadence } = {}): TravelPlan | null {
+  const etat = get();
+  const devis = devisDeVol(etat, route, mode);
+  if (!devis) return null;
+  const { windForces, windDirections } = navigationFluviale(etat.catalogue);
+  return {
+    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: devis.heures, km: route.km, kmDone: 0, interrupted: false,
+    orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
+    vehicle: devis.coque,
+    air: { windForce: windForces.entries[0].id, windDir: windDirections.entries[0].id, altitude: 0, minutesDeMarche: 0 },
+  };
+}
+
+// ── État du vol ──────────────────────────────────────────────────────────────────────────────────
+
+const leVol = (get: Get): AirVoyageState => garanti(get().travelPlan?.air, get().travelPlan?.routeId, 'vol en cours');
+const leJour = (get: Get): JourDeVol => garanti(leVol(get).jour, get().travelPlan?.routeId, 'jour de vol en cours');
+
+function patchVol(get: Get, set: Set, patch: Partial<AirVoyageState>): void {
+  set({ travelPlan: { ...get().travelPlan!, air: { ...leVol(get), ...patch } } });
+}
+const patchJour = (get: Get, set: Set, patch: Partial<JourDeVol>): void => patchVol(get, set, { jour: { ...leJour(get), ...patch } });
+
+const effetDuVent = (get: Get): EffetDuVentEnVol => effetDuVentEnVol(leVol(get).windForce, leVol(get).windDir, get().catalogue);
+
+/** La fin de la tranche ouverte : la revue du vent qui suit, ou la fin du jour. EER 014 l.13 */
+const finDeLaTranche = (get: Get): number => Math.min(prochaineRevueDuVent(leJour(get).heure, get().catalogue), leJour(get).fin);
+
+// ── Étapes ───────────────────────────────────────────────────────────────────────────────────────
+
+interface EtapeDeVol { kind: GenreDEtape; label: PlayerText; icon: IconId; difficulty: Difficulty; stake: StakeRef; meta?: CascadeStepMeta }
+
+const idDEtape = (get: Get, kind: string): string => `${kind}-${leVol(get).jour?.heure ?? get().gameTime}`;
+
+/** Un Test du pilote, à ses lignes de DR (`lignesDeDRDuPilote`) ; `undefined` si personne ne peut tenter. EER 014 l.7 */
+function etapeDePilotage(get: Get, spec: EtapeDeVol): BuiltCascadeStep | undefined {
+  const s = get();
+  const cat = s.catalogue;
+  const vehicleId = garanti(s.vessel, s.travelPlan?.routeId, 'navire de campagne en vol').vehicleId;
+  const surcharge = surchargeDuNavireDeCampagne(s, cat);
+  return monoStep({
+    ...spec, id: idDEtape(get, spec.kind), groupe: { membres: equipageApte(s.party) }, test: { skill: competenceDuPilote(s) },
+    ligne: { surLeDR: (pilote) => lignesDeDRDuPilote(pilote, vehicleId, surcharge, cat) },
+  }, cat);
+}
+
+/** L'issue d'un Test du pilote, à ses DR (`pilotage.drAuMoins`) ; personne à la barre, un échec sans jet.
+ *  `roll`, le dé raté, `null` sans lui. */
+function issueDuPilote(get: Get, step?: CascadeStep): { reussi: boolean; sl: number; roll: number | null } {
+  const { success, sl, roll = null } = step?.result ?? { ...ECHEC_SANS_JET, roll: null };
+  return { reussi: success && sl >= navigationAerienne(get().catalogue).pilotage.drAuMoins, sl, roll: success ? null : roll };
+}
+
+/** Qui tranche les choix du vol : le pilote d'office, à défaut le premier du groupe. EER 014 l.7 */
+const decideur = (get: Get): string => {
+  const { party, catalogue } = get();
+  return (testeurDOffice({ membres: equipageApte(party) }, { skill: competenceDuPilote(get()) }, 'role', catalogue)?.actor ?? party[0]).id;
+};
+
+const enjeu = (id: string, cat: Catalogue, values?: Record<string, string | number>): StakeRef => stakeRef('voyage', id, values && { values }, cat);
+
+// ── Vent ─────────────────────────────────────────────────────────────────────────────────────────
+
+const VENTS = { volVentForce: 'windForces', volVentDirection: 'windDirections' } as const;
+const libelleDuVent = { volVentForce: 'air.ventForce', volVentDirection: 'air.ventDirection' } as const;
+
+type RangeeDuVent = { id: string; min: number; max: number; label: string };
+const tableDuVent = (label: string, die: TableStepDef['die'], entrees: readonly RangeeDuVent[]): TableStepDef => ({
+  label, die, rows: entrees.map(({ id, min, max, label: nom }) => ({ id, min, max, label: nom })),
+  lines: (de) => [findTableEntry<RangeeDuVent>([...entrees], de).label],
+});
+
+/** Les rangées d'une revue du vent, puis celles du sens où il change : `change` et `forcit` disent ce qu'en fait le vol. EER 014 l.13 */
+function rangeesDeRevue(cat: Catalogue) {
+  const { windForces, windTickThreshold: seuil } = navigationFluviale(cat);
+  const die = deDeLaTableTiree(windForces);
+  return {
+    die,
+    revue: [
+      { id: 'change', change: true, min: seuil, max: seuil, label: t('air.vent.change') }, { id: 'tient', change: false, min: seuil + 1, max: die.sides, label: t('air.vent.tient') },
+    ],
+    sens: [
+      { id: 'forcit', forcit: true, min: 1, max: die.sides / 2, label: t('air.vent.forcit') }, { id: 'faiblit', forcit: false, min: die.sides / 2 + 1, max: die.sides, label: t('air.vent.faiblit') },
+    ],
+  };
+}
+
+/** Les tables du vent, keyées par leur genre d'étape : sa force et sa direction au départ, puis ce qu'une revue y change et
+ *  dans quel sens ; aucune sur un catalogue sans vents. EER 014 l.13 ; MSRC 07 l.21-33 */
+const tablesDuVent = memoParIdentite((cat: Catalogue) => {
+  const fleuve = cat['river-navigation.json'];
+  if (!fleuve) return new Map<string, TableStepDef>();
+  const { die, revue, sens } = rangeesDeRevue(cat);
+  return new Map<string, TableStepDef>([
+    ...(Object.keys(VENTS) as (keyof typeof VENTS)[]).map((genre): [string, TableStepDef] => {
+      const table = fleuve[VENTS[genre]];
+      return [genre, tableDuVent(t(libelleDuVent[genre]), deDeLaTableTiree(table), table.entries)];
+    }),
+    ['volRevueDuVent', tableDuVent(t('air.revueDuVent'), die, revue)],
+    ['volSensDuVent', tableDuVent(t('air.revueDuVent'), die, sens)],
+  ]);
+});
+
+const etapeDuVent = (get: Get, genre: keyof typeof VENTS): BuiltCascadeStep =>
+  garanti(tableStep({
+    id: idDEtape(get, genre), kind: genre, label: t(libelleDuVent[genre]), icon: 'nautique/vent', worldOwner: true, table: { tableId: genre },
+    stake: enjeu(genre === 'volVentForce' ? 'vol-vent-force' : 'vol-vent-direction', get().catalogue),
+  }), genre, 'étape du vent');
+
+/** La plus ancienne revue du vent due à l'ouverture de la tranche ; `undefined` : aucune. EER 014 l.13 */
+function revueDue(get: Get): number | undefined {
+  const revue = prochaineRevueDuVent(garanti(leVol(get).revue, get().travelPlan?.routeId, 'vent du départ'), get().catalogue);
+  return revue <= leJour(get).heure ? revue : undefined;
+}
+
+const etapeDeRevue = (get: Get, genre: 'volRevueDuVent' | 'volSensDuVent'): BuiltCascadeStep =>
+  garanti(tableStep({
+    id: `${genre}-${revueDue(get)}`, kind: genre, label: t('air.revueDuVent'), icon: 'nautique/vent', worldOwner: true, table: { tableId: genre },
+    stake: enjeu('vol-revue-du-vent', get().catalogue),
+  }), genre, 'étape de la revue du vent');
+
+/** Clôt la revue due, sur un vent qui tient (`forcit` absent) ou qui change d'un cran, puis mène à la suivante ou à ce que
+ *  l'appareil fait de la tranche ; le guetteur qui a vu venir une tempête laisse se poser avant elle. EER 014 l.13, l.29 */
+function apresLaRevue(get: Get, set: Set, forcit?: boolean): SuiteDeVol {
+  const { catalogue } = get();
+  const change = forcit !== undefined;
+  patchVol(get, set, { revue: revueDue(get), ...(change ? { windForce: forceApresLaBascule(leVol(get).windForce, forcit, catalogue) } : {}) });
+  patchJour(get, set, { allure: undefined, choisir: leJour(get).choisir || change });
+  const vent = change ? direLeVent(get) : [];
+  if (revueDue(get) !== undefined) return direPuis(vent, suspendre(etapeDeRevue(get, 'volRevueDuVent')));
+  const { guet } = leJour(get);
+  patchJour(get, set, { guet: undefined });
+  return direPuis(vent, guet && effetDuVent(get).tempete ? suspendre(choixDuGuetteur(get)) : tenirLaTranche(get, set));
+}
+
+/** EER 014 l.29 */
+const choixDuGuetteur = (get: Get): BuiltCascadeStep => garanti(choiceStep({
+  id: idDEtape(get, 'volTempeteAvant'), kind: 'volTempeteAvant', icon: 'interface/attention', actorId: decideur(get), label: t('air.tempeteAnnoncee'),
+  options: [
+    { key: 'sePoser', label: t('air.sePoserAvant'), detail: t('air.detailSePoserAvant') },
+    { key: 'continuer', label: t('air.continuer'), detail: t('air.detailContinuer') },
+  ],
+  defaultChoice: 'sePoser',
+}), 'volTempeteAvant', 'choix du guetteur');
+
+const direLeVent = (get: Get): Applique =>
+  [entreeDeDonnee({ category: 'airNavigation', id: 'airNavigation' }, { nature: 'ventDuFleuve', force: leVol(get).windForce, direction: leVol(get).windDir })];
+
+// ── Le jour, tranche à tranche ───────────────────────────────────────────────────────────────────
+
+/** Résout UN jour de vol puis suspend sur la halte, ou arrive. Reprise au matin par `continueTravelAfterNight`. */
+export function runAirDays(get: Get, set: Set): void {
+  const plan = get().travelPlan;
+  if (!plan?.air || plan.interrupted || get().pendingRest || get().pendingCascade) return;
+  if (!trajetDuPlan(get)) { set({ travelPlan: null }); return; }
+  const { applique, insert } = ouvrirLeJour(get, set);
+  if (applique.length) get().ecrireAuJournal([...applique]);
+  if (insert.length) return void jouerLaJournee(get, set, insert, { title: t('air.titreDeLaJournee'), purpose: 'travelDay' }, traverseeCommandee(get()));
+  if (!checkPartyWiped(get, set)) continueAirDayAfterCascade(get, set);
+}
+
+/** Ouvre le jour de vol, là où le précédent s'est achevé : il vole jusqu'à la prochaine aube quand deux pilotes se
+ *  relaient, sinon les heures d'un seul, de jour. */
+function ouvrirLeJour(get: Get, set: Set): SuiteDeVol {
+  const { gameTime, catalogue, travelPlan } = get();
+  const debut = Math.max(gameTime, leVol(get).jusqua ?? gameTime);
+  const aube = debut + (minutesUntilNext(debut, dawnMinute(catalogue)) || MINUTES_PER_DAY);
+  const quart = isTravelDaylight(debut, catalogue)
+    ? Math.min(minutesUntilNext(debut, duskMinute(catalogue)), navigationAerienne(catalogue).heuresParPilote.heures * 60) : 0;
+  const jour: JourDeVol = {
+    debut, heure: debut, fin: volDeNuit(get()) ? aube : debut + quart, aube,
+    kmFrom: travelPlan!.kmDone, tranches: [], retard: 0, choisir: true,
+  };
+  patchVol(get, set, { jour });
+  return leVol(get).revue === undefined ? suspendre(etapeDuVent(get, 'volVentForce')) : ouvrirLaTranche(get, set);
+}
+
+/** Ouvre la tranche à l'heure du jour : la revue du vent quand elle est due, le guet d'abord si elle peut lever une
+ *  tempête sur l'appareil en vol, puis ce que l'appareil fait de la tranche. EER 014 l.13, l.29 */
+function ouvrirLaTranche(get: Get, set: Set): SuiteDeVol {
+  const { heure, fin, aube } = leJour(get);
+  const { altitude, windForce, windDir } = leVol(get);
+  const { party, catalogue, travelPlan } = get();
+  if (heure >= aube || (altitude === 0 && (heure >= fin || estArrive(travelPlan!)))) return { applique: [], insert: [] };
+  if (revueDue(get) === undefined) return tenirLaTranche(get, set);
+  const guet = altitude > 0 && tempeteEnVue(windForce, windDir, catalogue) ? monoStep({
+    id: idDEtape(get, 'volGuet'), kind: 'volGuet', label: t('air.guet'), icon: 'interface/attention', difficulty: navigationAerienne(catalogue).guet.difficulty,
+    groupe: { membres: equipageApte(party) }, test: { skill: { id: 'perception' } }, stake: enjeu('vol-guet', catalogue),
+  }, catalogue) : undefined;
+  return suspendre(guet ?? etapeDeRevue(get, 'volRevueDuVent'));
+}
+
+/** Ce que l'appareil fait de la tranche sous le vent qui souffle. EER 014 l.28-29 ; DPG 29 l.21 */
+function tenirLaTranche(get: Get, set: Set): SuiteDeVol {
+  const { altitude, minutesDeMarche } = leVol(get);
+  const { retard, pret, allure, heure, fin } = leJour(get);
+  const effet = effetDuVent(get);
+  const pilote = pilotesCapables(get()).length > 0;
+  if (altitude === 0) {
+    const reste = finDeLaTranche(get) - heure;
+    if (!pilote || !propulsionsPretes(get(), minutesDeMarche).length) return remorquer(get, set, reste);
+    if (retard > 0) {
+      const attente = Math.min(retard, reste);
+      cloreLaTranche(get, set, { minutes: attente, km: 0 });
+      patchJour(get, set, { retard: retard - attente, ...(retard === attente ? { pret: true } : {}) });
+      return ouvrirLaTranche(get, set);
+    }
+    if (effet.tempete) {
+      cloreLaTranche(get, set, { minutes: reste, km: 0 });
+      return ouvrirLaTranche(get, set);
+    }
+    if (!pret) return decoller(get, set);
+    patchJour(get, set, { pret: undefined });
+    prendreSonAltitude(get, set);
+    return tenirLaTranche(get, set);
+  }
+  if (!pilote) return sePoser(get, set, 'enRoute');
+  if (heure >= fin) return sePoser(get, set, effet.tempete ? 'dansLaTempete' : 'enRoute');
+  if (allure) return voler(get, set);
+  if (!effet.tempete) {
+    patchVol(get, set, { tempete: undefined });
+    prendreSonAltitude(get, set);
+    return choisirLaPropulsion(get, set);
+  }
+  return suspendre(choixDeTempete(get));
+}
+
+const prendreSonAltitude = (get: Get, set: Set): void => patchVol(get, set, { altitude: navigationAerienne(get().catalogue).altitudeDeCroisiere });
+
+/** Le groupe tire au sol l'appareil sans pilote ou sans propulsion, vers son but, au plus `reste` minutes. */
+function remorquer(get: Get, set: Set, reste: number): SuiteDeVol {
+  const { party, catalogue, travelPlan } = get();
+  const { kmh, heuresParJour } = navigationAerienne(catalogue).remorquage;
+  const dejaTire = leJour(get).tranches.reduce((n, tr) => n + (!tr.propulsion && tr.km > 0 ? tr.minutes : 0), 0);
+  const aFaire = travelPlan!.km - travelPlan!.kmDone;
+  const jusquAuBut = Math.ceil((aFaire / kmh) * 60);
+  const minutes = equipageApte(party).length ? Math.min(reste, heuresParJour * 60 - dejaTire, jusquAuBut) : 0;
+  if (minutes > 0) cloreLaTranche(get, set, { minutes, km: minutes === jusquAuBut ? aFaire : (kmh * minutes) / 60 });
+  else cloreLaTranche(get, set, { minutes: reste, km: 0 });
+  return ouvrirLaTranche(get, set);
+}
+
+/** Clôt un morceau de tranche : seul écrivain des km, du charbon et des minutes de marche. `aLEcart` : le recul allonge la
+ *  route au lieu de ramener vers le départ. EER 014 l.11-29 */
+function cloreLaTranche(get: Get, set: Set, { minutes, km, propulsion, facteur = 1, aLEcart = false }: {
+  minutes: number; km: number; propulsion?: PropulsionPrete; facteur?: number; aLEcart?: boolean;
+}): Applique {
+  const vol = leVol(get);
+  const jour = leJour(get);
+  const plan = get().travelPlan!;
+  const tranche: TrancheDeVol = {
+    debut: jour.heure, minutes, vent: { force: vol.windForce, direction: vol.windDir }, km,
+    ...(propulsion ? { propulsion: propulsion.propulsion.id } : {}), ...(propulsion && vol.tempete ? { tempete: vol.tempete } : {}),
+  };
+  const marche = propulsion?.carburant ? minutes * facteur : 0;
+  const brule = carburantBrule(propulsion?.carburant, vol.minutesDeMarche, marche);
+  const cargaison = propulsion?.carburant?.cargaison?.cargaison.id;
+  set({ travelPlan: aLEcart ? { ...plan, km: plan.km - km } : { ...plan, kmDone: plan.kmDone + km } });
+  patchVol(get, set, { minutesDeMarche: vol.minutesDeMarche + marche, ...(propulsion ? { propulsion: propulsion.propulsion.id } : {}) });
+  patchJour(get, set, {
+    heure: jour.heure + minutes, tranches: [...jour.tranches, tranche],
+    ...(cargaison ? { carburant: { cargaison, brule: (jour.carburant?.brule ?? 0) + brule } } : {}),
+  });
+  if (!cargaison || brule <= 0) return [];
+  const vessel = garanti(get().vessel, plan.routeId, 'navire de campagne en vol');
+  const cargo = removeCargo(vessel.cargo ?? [], cargaison, brule).lots;
+  set(persistCarriersCargo(get(), [{ carrierId: vessel.uid, cargo }]));
+  return faitsDeCargaison(get(), vessel.uid, [{ cargoId: cargaison, enc: -brule }], cargoTotalEnc(cargo, cargaison), { libelle: dataLabel(propulsion!.propulsion.label) });
+}
+
+// ── Décoller, se poser ───────────────────────────────────────────────────────────────────────────
+
+function decoller(get: Get, set: Set): SuiteDeVol {
+  const { catalogue } = get();
+  const step = etapeDePilotage(get, {
+    kind: 'volDecollage', label: t('air.decollage'), icon: 'nautique/vent', difficulty: navigationAerienne(catalogue).decollageEtAtterrissage.difficulty,
+    stake: enjeu('vol-decollage', catalogue),
+  });
+  return step ? suspendre(step) : apresLeDecollage(get, set);
+}
+
+/** DPG 29 l.21 */
+function apresLeDecollage(get: Get, set: Set, step?: CascadeStep): SuiteDeVol {
+  const issue = issueDuPilote(get, step);
+  if (issue.reussi) {
+    prendreSonAltitude(get, set);
+    return ouvrirLaTranche(get, set);
+  }
+  const { heures, degatsDeCoque } = issueDuVolRate(issue, get().catalogue);
+  patchJour(get, set, { retard: heures * 60 });
+  return degatsDeCoque ? suspendre(etapeDeCoque(get, degatsDeCoque)) : ouvrirLaTranche(get, set);
+}
+
+/** Les Dégâts de coque d'un Échec stupéfiant. DPG 29 l.21 */
+const etapeDeCoque = (get: Get, { n, sides }: { n: number; sides: number }): BuiltCascadeStep =>
+  garanti(dieStep({
+    id: idDEtape(get, 'volDegats'), kind: 'volDegats', label: t('air.coqueAbimee'), icon: 'interface/attention', worldOwner: true,
+    spec: { n, sides },
+  }), 'volDegats', 'dé des Dégâts de coque');
+
+function sePoser(get: Get, set: Set, motif: MotifDAtterrissage): SuiteDeVol {
+  const { catalogue } = get();
+  const step = etapeDePilotage(get, {
+    kind: 'volAtterrissage', label: t('air.atterrissage'), icon: 'nautique/vent', difficulty: navigationAerienne(catalogue).decollageEtAtterrissage.difficulty,
+    stake: enjeu(motif === 'dansLaTempete' ? 'vol-atterrissage-dans-la-tempete' : 'vol-atterrissage', catalogue), meta: { motifDAtterrissage: motif },
+  });
+  return step ? suspendre(step) : apresLAtterrissage(get, set, motif);
+}
+
+/** DPG 29 l.21 ; EER 014 l.29 */
+function apresLAtterrissage(get: Get, set: Set, motif: MotifDAtterrissage, step?: CascadeStep): SuiteDeVol {
+  const issue = issueDuPilote(get, step);
+  const { heure, fin, aube } = leJour(get);
+  if (!issue.reussi && motif === 'dansLaTempete') {
+    if (heure >= fin) patchJour(get, set, { fin: prochaineRevueDuVent(heure, get().catalogue) });
+    return tenirLAir(get, set);
+  }
+  patchVol(get, set, { altitude: 0, tempete: undefined });
+  patchJour(get, set, { allure: undefined });
+  if (issue.reussi) return ouvrirLaTranche(get, set);
+  const { heures, degatsDeCoque } = issueDuVolRate(issue, get().catalogue);
+  const minutes = motif === 'arrivee' ? heures * 60 : Math.min(heures * 60, aube - heure);
+  if (minutes > 0) cloreLaTranche(get, set, { minutes, km: 0 });
+  return degatsDeCoque ? suspendre(etapeDeCoque(get, degatsDeCoque)) : ouvrirLaTranche(get, set);
+}
+
+// ── Voler ────────────────────────────────────────────────────────────────────────────────────────
+
+/** La propulsion par défaut des `pretes` : la première qui couvre la tranche, sinon celle qui dure le plus. EER 014 l.41-43 */
+const parDefaut = (pretes: readonly PropulsionPrete[], minutes: number): PropulsionPrete =>
+  pretes.find((p) => p.minutes >= minutes) ?? pretes.reduce((a, b) => (b.minutes > a.minutes ? b : a));
+
+function choisirLaPropulsion(get: Get, set: Set): SuiteDeVol {
+  const pretes = propulsionsPretes(get(), leVol(get).minutesDeMarche);
+  if (!pretes.length) return sePoser(get, set, 'enRoute');
+  const defaut = parDefaut(pretes, finDeLaTranche(get) - leJour(get).heure);
+  if (leJour(get).choisir && pretes.length > 1) return suspendre(garanti(choiceStep({
+    id: idDEtape(get, 'volPropulsion'), kind: 'volPropulsion', icon: 'voyage/navire-a-voile', actorId: decideur(get), label: t('air.propulsion'),
+    options: pretes.map((p) => ({
+      key: p.propulsion.id, label: dataLabel(p.propulsion.label),
+      detail: Number.isFinite(p.minutes) ? t('air.propulsionACarburant', { m: p.m, heures: Math.floor(p.minutes / 60) }) : t('air.propulsionSansCarburant', { m: p.m }),
+    })),
+    defaultChoice: defaut.propulsion.id,
+  }), 'volPropulsion', 'choix de propulsion'));
+  const enMarche = pretes.find((p) => p.propulsion.id === leVol(get).propulsion);
+  return louvoyer(get, set, leJour(get).choisir ? defaut.propulsion.id : (enMarche ?? defaut).propulsion.id);
+}
+
+/** EER 014 l.28 */
+function louvoyer(get: Get, set: Set, propulsion: Id<'propulsion'>): SuiteDeVol {
+  patchVol(get, set, { propulsion });
+  patchJour(get, set, { choisir: false });
+  const { catalogue } = get();
+  const { louvoyage, pourcentage = 0 } = effetDuVent(get);
+  const step = louvoyage ? etapeDePilotage(get, {
+    kind: 'volVirementDeBord', label: t('air.louvoyage'), icon: 'nautique/louvoyage', difficulty: navigationAerienne(catalogue).louvoyage.difficulty,
+    stake: enjeu('vol-louvoyage', catalogue, { pourcentageDuVent: pourcentage }),
+  }) : undefined;
+  if (step) return suspendre(step);
+  patchJour(get, set, { allure: { pourcentage: louvoyage ? 0 : pourcentage } });
+  return voler(get, set);
+}
+
+/** Joue la tranche à l'allure tranchée, jusqu'à sa fin, à l'arrivée ou à la soute vide. EER 014 l.11-45 */
+function voler(get: Get, set: Set): SuiteDeVol {
+  const { minutesDeMarche, tempete, propulsion: enMarche } = leVol(get);
+  const { heure, allure } = leJour(get);
+  const plan = get().travelPlan!;
+  const tenir = !!allure && 'tenir' in allure;
+  const facteur = tenir ? navigationAerienne(get().catalogue).tempete.facteurDeCarburant : 1;
+  const pretes = propulsionsPretes(get(), minutesDeMarche, facteur);
+  if (!pretes.length) return sePoser(get, set, 'enRoute');
+  const reste = finDeLaTranche(get) - heure;
+  const propulsion = pretes.find((p) => p.propulsion.id === enMarche) ?? parDefaut(pretes, reste);
+  const minutes = Math.min(reste, propulsion.minutes);
+  const pourcentage = allure && 'pourcentage' in allure ? allure.pourcentage : 0;
+  const parcourus = tenir ? 0 : kmDeLaTranche(propulsion.m, minutes / 60, pourcentage);
+  if (tempete === 'fuir') {
+    const aLEcart = effetDuVent(get).tempete === 'ecart';
+    return direPuis(cloreLaTranche(get, set, { minutes, km: -(aLEcart ? parcourus : Math.min(plan.kmDone, parcourus)), propulsion, facteur, aLEcart }), ouvrirLaTranche(get, set));
+  }
+  const aFaire = plan.km - plan.kmDone;
+  if (parcourus < aFaire) return direPuis(cloreLaTranche(get, set, { minutes, km: parcourus, propulsion, facteur }), ouvrirLaTranche(get, set));
+  const jusquAuBut = Math.ceil((aFaire / kmDeLaTranche(propulsion.m, 1, pourcentage)) * 60);
+  return direPuis(cloreLaTranche(get, set, { minutes: Math.min(minutes, jusquAuBut), km: aFaire, propulsion, facteur }), sePoser(get, set, 'arrivee'));
+}
+
+// ── Tempête ──────────────────────────────────────────────────────────────────────────────────────
+
+/** EER 014 l.29 */
+const choixDeTempete = (get: Get): BuiltCascadeStep => garanti(choiceStep({
+  id: idDEtape(get, 'volTempete'), kind: 'volTempete', icon: 'interface/attention', actorId: decideur(get), label: t('air.tempete'),
+  options: [
+    { key: 'sePoser', label: t('air.sePoser'), detail: t('air.detailSePoser') },
+    { key: 'tenir', label: t('air.tenir'), detail: t('air.detailTenir') },
+    { key: 'fuir', label: t('air.fuir'), detail: t('air.detailFuir') },
+  ],
+  defaultChoice: 'sePoser',
+}), 'volTempete', 'choix de tempête');
+
+function tenirLAir(get: Get, set: Set): SuiteDeVol {
+  const { catalogue } = get();
+  const step = etapeDePilotage(get, {
+    kind: 'volTenirLAir', label: t('air.tenirLAir'), icon: 'nautique/vent', difficulty: navigationAerienne(catalogue).tenirLAir.difficulty,
+    stake: enjeu('vol-tenir-l-air', catalogue),
+  });
+  return step ? suspendre(step) : apresAvoirTenu(get, set);
+}
+
+function apresAvoirTenu(get: Get, set: Set, step?: CascadeStep): SuiteDeVol {
+  patchVol(get, set, { tempete: 'tenir' });
+  patchJour(get, set, { allure: { tenir: true } });
+  if (issueDuPilote(get, step).reussi) return voler(get, set);
+  const { n, sides } = navigationAerienne(get().catalogue).tempete.altitudePerdue.dice;
+  return suspendre(garanti(dieStep({
+    id: idDEtape(get, 'volHauteurPerdue'), kind: 'volHauteurPerdue', label: t('air.altitudePerdue'), icon: 'nautique/vent', worldOwner: true, spec: { n, sides },
+  }), 'volHauteurPerdue', 'dé de l’altitude perdue'));
+}
+
+/** Ce que coûte un Test de tempête manqué : les `pieds` perdus. EER 014 l.29 */
+function subirLaTempete(get: Get, set: Set, pieds: number): void {
+  patchVol(get, set, { altitude: Math.max(1, leVol(get).altitude - pieds) });
+}
+
+/** Le vent emporte l'appareil, à la part d'un vent arrière de sa force. EER 014 l.29 */
+function fuir(get: Get, set: Set): SuiteDeVol {
+  patchVol(get, set, { tempete: 'fuir' });
+  patchJour(get, set, { allure: { pourcentage: effetDuVentEnVol(leVol(get).windForce, 'arriere', get().catalogue).pourcentage ?? 0 } });
+  return voler(get, set);
+}
+
+// ── Clôture du jour ──────────────────────────────────────────────────────────────────────────────
+
+/** Les minutes que le trajet fait avancer : le vol réel, la nuit restant à la halte (`openSeaHalt`), qui mène à l'aube. */
+function minutesDuJour(jour: JourDeVol, maintenant: number, arrive: boolean, cat: Catalogue): number {
+  const soir = isTravelDaylight(jour.debut, cat) ? jour.debut + minutesUntilNext(jour.debut, duskMinute(cat)) : jour.debut;
+  return Math.max(0, (arrive ? jour.heure : Math.min(jour.heure, soir)) - maintenant);
+}
+
+const estArrive = (plan: TravelPlan): boolean => plan.km - plan.kmDone < 1e-9;
+
+/** Clôture de la cascade du jour (`travelDay`) : fige la journée, avance l'horloge des heures volées, puis la halte ou
+ *  l'arrivée après les Tests de santé du trajet. `done` : la cascade close, absente quand le jour n'a eu aucune étape. */
+export function continueAirDayAfterCascade(get: Get, set: Set, done?: PendingCascade): void {
+  const plan = get().travelPlan;
+  const jour = plan?.air?.jour;
+  if (!plan?.air || !jour) return;
+  const { vessel, catalogue, gameTime } = get();
+  const recap: TravelRecapDay = {
+    kmFrom: jour.kmFrom, kmTo: plan.kmDone, hours: (jour.heure - jour.debut) / 60, lines: lignesDuJour(done),
+    air: {
+      tranches: jour.tranches, altitude: plan.air.altitude,
+      ...(jour.carburant ? { carburant: { ...jour.carburant, reste: cargoTotalEnc(vessel?.cargo ?? [], jour.carburant.cargaison) } } : {}),
+    },
+  };
+  patchVol(get, set, { jour: undefined, pendingFinish: recap, jusqua: jour.heure });
+  const sante = avancerLeTrajet(get, minutesDuJour(jour, gameTime, estArrive(plan), catalogue), 'air');
+  if (sante.length) return void jouerLaJournee(get, set, sante, { title: t('air.titreDeLaJournee'), purpose: 'airHealth' }, traverseeCommandee(get()));
+  continueAirDayAfterHealth(get, set);
+}
+
+/** Reprise après les Tests de santé du trajet (`airHealth`), dont la cascade close `done` verse ses lignes au jour. */
+export function continueAirDayAfterHealth(get: Get, set: Set, done?: PendingCascade): void {
+  const plan = get().travelPlan;
+  const fige = plan?.air?.pendingFinish;
+  const trajet = trajetDuPlan(get);
+  if (!plan?.air || !fige) return;
+  if (!trajet) { set({ travelPlan: null }); return; }
+  const jour: TravelRecapDay = { ...fige, lines: [...fige.lines, ...lignesDuJour(done)] };
+  patchVol(get, set, { pendingFinish: undefined });
+  if (estArrive(plan)) return accosterLeTrajet(get, set, trajet.to, [jour], 'air');
+  if (plan.air.altitude > 0) return openSeaHalt(get, set, jour);
+  ouvrirLeRepos(get, set, { places: { ...placesOfKind('camp'), bord: true }, lieu: routeLieu(plan), travelHalt: true, travelDay: jour });
+}
+
+// ── Appliers ─────────────────────────────────────────────────────────────────────────────────────
+
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = [
+  'volVentForce', 'volVentDirection', 'volGuet', 'volRevueDuVent', 'volSensDuVent', 'volTempeteAvant', 'volDecollage', 'volAtterrissage', 'volDegats', 'volPropulsion', 'volVirementDeBord',
+  'volTempete', 'volTenirLAir', 'volHauteurPerdue',
+] as const;
+
+const motifDe = (step: CascadeStep): MotifDAtterrissage | undefined => step.meta?.motifDAtterrissage as MotifDAtterrissage | undefined;
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    volVentForce: (get, set, step) => {
+      const force = step.table?.result?.id;
+      if (!force) return;
+      patchVol(get, set, { windForce: force });
+      return suspendre(etapeDuVent(get, 'volVentDirection'));
+    },
+    volVentDirection: (get, set, step) => {
+      const direction = step.table?.result?.id;
+      if (!direction) return;
+      patchVol(get, set, { windDir: direction as RiverWindDirId, revue: leJour(get).heure });
+      return direPuis(direLeVent(get), ouvrirLaTranche(get, set));
+    },
+    /** EER 014 l.13 */
+    volGuet: (get, set, step) => {
+      if (!step.result) return;
+      patchJour(get, set, { guet: step.result.success });
+      return suspendre(etapeDeRevue(get, 'volRevueDuVent'));
+    },
+    volRevueDuVent: (get, set, step) => {
+      const tiree = step.table?.result;
+      if (!tiree) return;
+      const { catalogue } = get();
+      if (!findTableEntry(rangeesDeRevue(catalogue).revue, tiree.die).change) return apresLaRevue(get, set);
+      return deuxSensPossibles(leVol(get).windForce, catalogue) ? suspendre(etapeDeRevue(get, 'volSensDuVent')) : apresLaRevue(get, set, true);
+    },
+    volSensDuVent: (get, set, step) => (step.table?.result ? apresLaRevue(get, set, findTableEntry(rangeesDeRevue(get().catalogue).sens, step.table.result.die).forcit) : undefined),
+    volTempeteAvant: (get, set, step) => (step.chosen === 'sePoser' ? sePoser(get, set, 'enRoute') : tenirLaTranche(get, set)),
+    volDecollage: (get, set, step) => (step.result ? apresLeDecollage(get, set, step) : undefined),
+    volAtterrissage: (get, set, step) => (step.result ? apresLAtterrissage(get, set, garanti(motifDe(step), step.id, 'motif d’atterrissage'), step) : undefined),
+    /** DPG 29 l.21 */
+    volDegats: (get, set, step) => {
+      const degats = step.de?.result?.total;
+      if (degats === undefined) return;
+      const coque = garanti(get().travelPlan?.vehicle, step.id, 'coque du vol');
+      return direPuis(damageVesselHull(get, set, coque, degats, { label: t('air.coqueAbimee') }), ouvrirLaTranche(get, set));
+    },
+    volPropulsion: (get, set, step) => (step.chosen ? louvoyer(get, set, step.chosen as Id<'propulsion'>) : undefined),
+    /** EER 014 l.28 */
+    volVirementDeBord: (get, set, step) => {
+      if (!step.result) return;
+      const { reussi } = issueDuPilote(get, step);
+      const pourcentage = reussi ? effetDuVent(get).pourcentage ?? 0 : 0;
+      patchJour(get, set, { allure: { pourcentage } });
+      return voler(get, set);
+    },
+    volTempete: (get, set, step) => (step.chosen === 'fuir' ? fuir(get, set) : step.chosen === 'tenir' ? tenirLAir(get, set) : sePoser(get, set, 'dansLaTempete')),
+    volTenirLAir: (get, set, step) => (step.result ? apresAvoirTenu(get, set, step) : undefined),
+    /** EER 014 l.29 */
+    volHauteurPerdue: (get, set, step) => {
+      const pieds = step.de?.result?.total;
+      if (pieds === undefined) return;
+      subirLaTempete(get, set, pieds);
+      return voler(get, set);
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  famillesTirables: [tablesDuVent],
+} satisfies FragmentDeTables;

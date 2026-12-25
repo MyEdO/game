@@ -35,13 +35,18 @@ describe('le contexte `etat` (DPG 19 l.103)', () => {
     expect(contexte(rien, { kind: 'test', test: {}, reussite: rien, echec: ops(pose) })).toBeUndefined();
   });
 
+  it('un échec qui pose Empêtré est un Test pour éviter Empêtré (VDM 11 l.475)', () => {
+    const empetre = { op: 'condition', id: { id: 'empetre' } };
+    expect([contexte(rien, ops(empetre)), contexte(ops(empetre), rien), contexte(rien, ops(empetre, 'caster')), contexte(ops({ ...empetre, op: 'removeCondition' }), rien)]).toEqual(['empetre', undefined, undefined, 'etat']);
+  });
+
   it('un contexte déclaré reste', () => {
     expect(contexte(rien, ops(pose), 'poison')).toBe('poison');
   });
 
-  it('le +10 pèse sous ce contexte, et sous celui d’un poison à éliminer, rien ailleurs', () => {
+  it('le +10 pèse sous ce contexte, et sous celui de l’État Brisé ou d’un poison à éliminer, rien ailleurs', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
     applyOps(c, [{ op: 'grantTrait', trait: { id: 'garde-d-etat' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
-    expect([{ contexte: 'etat' as const }, {}, { contexte: 'poison' as const }].map((q) => combatTestPenalty(c, { skill: 'resistance', ...q }, cat))).toEqual([10, 0, 10]);
+    expect([{ contexte: 'etat' as const }, {}, { contexte: 'poison' as const }, { contexte: 'etatBrise' as const }, { contexte: 'tenirSaPlace' as const }].map((q) => combatTestPenalty(c, { skill: 'resistance', ...q }, cat))).toEqual([10, 0, 10, 10, 0]);
   });
 });

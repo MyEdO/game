@@ -35,7 +35,7 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 /** Un Sort d'Arcane commun qui pose une zone à demeure sur sa cible. */
 const BRASIER_COMMUN = sortDeTest('brasier-commun', {
   commun: true, duration: { kind: 'rounds', value: 3 },
-  effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: [{ op: 'wounds', amount: 1 }] }] } },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1 }] } } }] } },
 } as Partial<SpellData>);
 poserLesSorts(BRASIER_COMMUN);
 
@@ -255,7 +255,7 @@ describe('la zone d’un sort commun garde le Domaine de son lanceur', () => {
       return { zone, ghur: combattantDeTest({ traits: [{ id: 'manifestation-de-ghur' }] }) };
     };
     const bete = poser('bete');
-    expect(zoneSansEffetSur(bete.zone, bete.ghur)).toEqual({ motif: 'immuniteAuDomaine', sort: BRASIER_COMMUN.id });
+    expect(zoneSansEffetSur(bete.zone, bete.ghur)).toEqual({ motif: 'immuniteAuxSorts', sort: BRASIER_COMMUN.id });
     expect(zonesQuiDurentEnVue(etat())).toEqual([expect.objectContaining({ couleur: couleurDe('bete') })]);
     const feu = poser('feu');
     expect(zoneSansEffetSur(feu.zone, feu.ghur)).toBeNull();

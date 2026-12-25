@@ -1,21 +1,25 @@
-/** CRB 038 l.260+272+280 ; CRB 021 l.25 ; CRB 036 l.170 ; #6164 */
+/** LDB 18 l.243, l.263 ; LDB 10 l.50 ; CRB 038 l.260+272+280 ; CRB 021 l.25 ; CRB 036 l.170 ; #6164 ; #7595 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { penaliteDeMainSecondaire } from '../engine/combat';
-import type { Trauma } from '../engine/types';
+import { avecSequelles, permanentAmputations } from '../engine/trauma';
+import { montantDe, type Trauma } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { entrainementDeLaMain } from './depenseDePx';
 import { nomDe } from '../engine/nom';
 import { buildAdvancementView } from './monde/advancement';
 import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from './partyFlow';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
+import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
 
 const source = { book: 'livre-de-base', page: 1 };
 const ambidextre = 'habile-des-deux-mains-de-test';
-function catalogue(coeur: '4e' | '5e', aa = false) {
+const mainTranchee = 'main-tranchee-de-test';
+function catalogue(coeur: '4e' | '5e', aa = false, perLevel = 0) {
   const livre = {
+    'sizes.json': TAILLES_DU_BANC,
     'reglesOptionnelles.json': [
       ...REGLES_DES_FLUX,
       { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', ref: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
@@ -29,8 +33,12 @@ function catalogue(coeur: '4e' | '5e', aa = false) {
     }],
     'talents.json': [{
       id: ambidextre, type: 'talents', label: 'Talent de test', max: 1, test: null, source,
-      combat: { offHandPenalty: { perLevel: 0, zeroAt: 1 } },
+      combat: { offHandPenalty: { perLevel, zeroAt: perLevel ? 2 : 1 } },
     }],
+    'traumas.json': [
+      { id: mainTranchee, type: 'traumas', label: 'Main de test', amputation: true, effetCrb: { atteinte: 'main' }, desc: '', source },
+      { id: 'doigt-tranche-de-test', type: 'traumas', label: 'Doigt de test', amputation: true, effetCrb: { atteinte: 'doigts' }, desc: '', source },
+    ],
   } satisfies LivreDeTest;
   return composer(aa ? { ...livre, ...AUX_ARMES_DE_TEST } : livre, {
     coeur, regles: aa ? { 'combat-aa-blessures': 'aa' } : {},
@@ -90,10 +98,47 @@ describe('Rééducation après perte de la main principale', () => {
     expect(entrainementDeLaMain(heros(doigts), cat)).toBeNull();
   });
 
-  it.each([['4e', false], ['4e', true], ['5e', true]] as const)('ne propose ni ne compte le rachat en %s avec AA=%s', (coeur, aa) => {
-    const autre = catalogue(coeur, aa);
-    const h = heros({ ...perte, reeducationMainSecondaire: 1 });
-    expect(entrainementDeLaMain(h, autre)).toBeNull();
-    expect(penaliteDeMainSecondaire(h, autre)).toMatchObject(coeur === '4e' ? { value: -20 } : { dr: -2 });
+  it.each([['4e', false, 'value', 5, 4], ['4e', true, 'value', 5, 4], ['5e', true, 'dr', 1, 2]] as const)(
+    'une main perdue sous le régime du LDB, cœur %s, Aux Armes %s : chaque rang de 100 PX allège tout Test d’Arme, jusqu’à lever le malus', (coeur, aa, colonne, pas, rangs) => {
+      const cat = catalogue(coeur, aa);
+      const h = combattantDeTest({ id: 'h', kind: 'heros', xp: 1000, traumas: avecSequelles([], permanentAmputations([mainTranchee], 'brasD', 1, cat)) });
+      expect(h.traumas?.[0]?.atteinte, 'la séquelle ne porte pas l’atteinte du CRB').toBeUndefined();
+      const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], battle: null } });
+      const porteur = () => banc.getState().party[0]!;
+      const offre = () => buildAdvancementView(banc.getState(), porteur()).mainSecondaire;
+      const malus = () => (['melee', 'parade', 'distance'] as const).map((mode) => {
+        const l = penaliteDeMainSecondaire(porteur(), cat, mode);
+        return l ? montantDe(l) : 0;
+      });
+      for (let rang = 1; rang <= rangs; rang++) {
+        const reste = (rangs - rang + 1) * -pas;
+        expect(malus()).toEqual([reste, reste, reste]);
+        expect(penaliteDeMainSecondaire(porteur(), cat)).toHaveProperty(colonne);
+        expect(offre()).toEqual({ geste, cout: 100, rang, refus: null });
+        banc.getState().entrainerLaMainSecondaire('h');
+        const lue = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), '2512-01-01')), null, cat);
+        if (typeof lue === 'string') throw new Error(lue);
+        banc.setState(chargerLaSave(lue, cat).etat);
+        expect(porteur().traumas?.[0]?.reeducationMainSecondaire).toBe(rang);
+      }
+      expect(malus()).toEqual([0, 0, 0]);
+      expect(offre()).toBeNull();
+      banc.getState().entrainerLaMainSecondaire('h');
+      expect(porteur().xp).toBe(1000 - 100 * rangs);
+    });
+
+  it('le Talent qui allège déjà le malus réduit d’autant les rangs offerts', () => {
+    const cat = catalogue('4e', false, 10);
+    const traumas = avecSequelles([], permanentAmputations([mainTranchee], 'brasD', 1, cat));
+    const h = combattantDeTest({ id: 'h', kind: 'heros', xp: 1000, traumas, talents: [{ talentId: ambidextre, times: 1 }] });
+    expect(simulerAchatsDeProgression(ouvrirLeBanc({ catalogue: cat, etat: { party: [h], battle: null } }).getState(), h, [geste, geste, geste]).couts).toEqual([100, 100]);
+  });
+
+  it('sous le régime du LDB, ni les doigts perdus ni la main secondaire perdue n’ouvrent le rachat', () => {
+    const cat = catalogue('4e');
+    const de = (id: string, bras: 'brasG' | 'brasD') => combattantDeTest({ id: 'h', kind: 'heros', xp: 1000, traumas: avecSequelles([], permanentAmputations([id], bras, 1, cat)) });
+    expect(entrainementDeLaMain(de(mainTranchee, 'brasD'), cat)?.rang).toBe(1);
+    expect(entrainementDeLaMain(de(mainTranchee, 'brasG'), cat)).toBeNull();
+    expect(entrainementDeLaMain(de('doigt-tranche-de-test', 'brasD'), cat)).toBeNull();
   });
 });

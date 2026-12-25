@@ -68,12 +68,13 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     expect(creuses, 'enjeu renvoyant à une fiche d’Activité SANS desc verbatim — le ⓘ n’ouvrirait sur aucune règle').toEqual([]);
     // Les foyers DÉPORTÉS mesurés : l'Augure, dont la règle jouée est la table des Symboles ; chaque fouille d'une rangée
     // de site, dont la règle jouée est la table des défenses et du butin (Lustria 84 l.40-51) ; la réparation d'une
-    // armure, dont la règle est au livre en VO seule (ADE3 24 l.26-30) ; l'issue que désigne une règle ;
+    // armure, dont la règle est au livre en VO seule (ADE3 24 l.26-30) ; les postes d'un convoi, tenus par qui s'engage (LDB 75 l.5) ; l'issue que désigne une règle ;
     // l'Activité de fourrage qui tient sa règle de l'option « Trouver de la nourriture et des herbes » (LDB 09 l.558-565).
     const fouilles = new Set(rangeesDesSites.flatMap((r) => r.fouilles));
+    const convois = ACTIVITIES.filter((a) => a.convoi).map((a) => `${a.id} → regle:mercenaires`);
     const fourrages = ACTIVITIES.filter((a) => a.fourrage && a.rule).map((a) => `${a.id} → regle:trouver-de-la-nourriture`);
     expect(ACTIVITIES.flatMap((a) => (a.rule ? [`${a.id} → ${a.rule.type}:${a.rule.id}`] : [])).sort())
-      .toEqual(['augure → regle:tableau-augure', 'reparer-une-armure → regle:reparer-une-armure-en-activite', ...fourrages, ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`), ...[...ISSUES_DE_REGLE].map(([id, regle]) => `${id} → regle:${regle}`)].sort());
+      .toEqual(['augure → regle:tableau-augure', 'reparer-une-armure → regle:reparer-une-armure-en-activite', ...convois, ...fourrages, ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`), ...[...ISSUES_DE_REGLE].map(([id, regle]) => `${id} → regle:${regle}`)].sort());
   });
 
   it('FAIL-CLOSED : la porte refuse une Activité sans enjeu et un id inconnu', () => {
@@ -83,12 +84,11 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     expect(() => activityStakeRef('id-qui-n-existe-pas')).toThrow(/aucune entrée d'enjeu/);
   });
 
-  it('FAIL-CLOSED : le prédicat de jet voit les 5 formes, et ne voit pas une Activité sans Test', () => {
+  it('FAIL-CLOSED : le prédicat de jet voit les 4 formes, et ne voit pas une Activité sans Test', () => {
     expect(activityRolls({ tests: [{ skill: { id: 'ragot' } }] })).toBe(true);
     expect(activityRolls({ tests: [{ characteristic: 'intelligence' }] })).toBe(true);
     expect(activityRolls({ freeSkill: [{ id: 'orientation' }] })).toBe(true);
     expect(activityRolls({ resolver: 'income', difficulty: 'accessible' })).toBe(true); // compétence dérivée du héros
-    expect(activityRolls({ resolver: 'craftExtended' })).toBe(true); // Difficulté portée par l'ouvrage
     // Une compétence dérivée sans Difficulté déclarée ne lance pas : Raise Reputation (CRB 048 l.188).
     expect(activityRolls({ resolver: 'reputation' })).toBe(false);
     // Un résolveur QUELCONQUE ne suffit pas : seuls ceux qui DÉRIVENT la compétence comptent

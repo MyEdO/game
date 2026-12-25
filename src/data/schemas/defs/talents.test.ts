@@ -37,3 +37,10 @@ describe('talents.json — `TestMatch` : un seul régime de spécialisation', ()
     expect(result.error!.issues.map((issue) => issue.message).join('\n')).toMatch(message);
   });
 });
+
+describe('talents.json — le prix des Sorts (LDB 10 l.680-686, l.714)', () => {
+  it.each(['magie-mineure', 'magie-des-arcanes'])('« %s » sans son prix est refusé', (id) => {
+    const sansPrix = TALENTS.map((t) => (t.id === id ? { ...t, combat: { ...(t as { combat?: object }).combat, apprentissage: undefined } } : t));
+    expect(JSON.stringify(parserSousCatalogue(schema, sansPrix, catalogueDuProcessus()).error?.issues)).toMatch(/donne le prix de ses Sorts/);
+  });
+});

@@ -41,7 +41,7 @@ import { laBeteEnJeu } from './monde/combatants';
 import { provenanceDesNavires } from './planDeNavire';
 import { auContact, footprintN, footprintTiles } from './monde/footprint';
 import { servablePostes, stationTenue, vehiculeDeBord } from './monde/shipPostes';
-import { mostArmedSide } from './monde/shipBattery';
+import { mostArmedSide, postesPretsAFaireFeu } from './monde/shipBattery';
 import { targetArc } from './monde/fireArc';
 import { echelleDe } from '../geometry/grid';
 import { compagnonsDuHeros } from '../engine/mountTravel';
@@ -228,10 +228,10 @@ describe('la forteresse sombre avec sa bête (TOS 24 l.19)', () => {
   it('en mer, elle coule', () => {
     armer(HOWDAH);
     appareiller();
-    expect(aCoule(get)).toBe(false);
+    expect(aCoule(get())).toBe(false);
     tuer('b1');
     finDuGeste();
-    expect([aCoule(get), etats()]).toEqual([true, ['betes-perdues', 'naufrage']]);
+    expect([aCoule(get()), etats()]).toEqual([true, ['betes-perdues', 'naufrage']]);
   });
 
   it('dételée sans mort, elle s’arrête sans couler', () => {
@@ -239,7 +239,7 @@ describe('la forteresse sombre avec sa bête (TOS 24 l.19)', () => {
     appareiller();
     get().affecterALaStation('b1' as never, null);
     finDuGeste();
-    expect([aCoule(get), etats()]).toEqual([false, ['betes-perdues']]);
+    expect([aCoule(get()), etats()]).toEqual([false, ['betes-perdues']]);
   });
 
   it('en bataille, elle sombre avec son bord', () => {
@@ -282,7 +282,7 @@ describe('les trois navires de Temple of Spite', () => {
     expect(propulsionEnJeu(get, coque())).toMatchObject({ m, crew, competence: { id: 'dressage', spec: 'monstres-marins' }, avarie: { bloque: false } });
     tuer('b1');
     finDuGeste();
-    expect([propulsionEnJeu(get, coque()).avarie.bloque, aCoule(get)]).toEqual([true, sombre]);
+    expect([propulsionEnJeu(get, coque()).avarie.bloque, aCoule(get())]).toEqual([true, sombre]);
   });
 });
 
@@ -367,13 +367,14 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     const heros = get().party[0], arme = { ...garanti(en(heros.id).weapons[0], heros.id, 'arme'), qualities: [{ id: 'explosion', value: 3 }] };
     const [explosion] = resolveQualities(arme, CAT);
     const victimes = areaTargets(get().scene, get().battle!.combatants, echelleDe(get().scene), () => [en('b1'), en(heros.id)])(explosion)(
-      { attacker: en(heros.id), primaryTarget: c, weapon: arme, damage: 5, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 2 }, CAT);
+      { primaryTarget: c }, CAT);
     expect([en('b1').wounds.current, victimes.map((v) => v.id)]).toEqual([en('b1').wounds.max, [heros.id]]);
   });
 
   it('un Critique à l’Équipage tombe sur un marin, jamais sur elle', () => {
     armer(NEF, [jeune()]);
     const c = combattre();
+    draineCascade(get);
     c.crewIds = ['b1', get().party[0].id];
     const tireur = en('corsaire'), weapon = garanti(tireur.weapons[0], tireur.id, 'arme');
     const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 43, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
@@ -519,7 +520,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     const [h, b, d] = [en('coque-ennemie').pos!, en('leviathan').pos!, DIR8_DELTA[capEnCombat(get(), 'coque-ennemie')!]];
     expect(gestes().map((g) => g.verbe)).toContain('surgir');
     expect((b.x + 1 - h.x) * d.gx + (b.y + 1 - h.y) * d.gy).toBeGreaterThan(0);
-    expect(targetArc(capEnCombat(get(), 'coque-ennemie')!, h, en('coque-campagne').pos!), 'son bord le plus armé en batterie').toBe(mostArmedSide(en('coque-ennemie')));
+    expect(targetArc(capEnCombat(get(), 'coque-ennemie')!, h, en('coque-campagne').pos!), 'son bord le plus armé en batterie').toBe(mostArmedSide(postesPretsAFaireFeu(en('coque-ennemie'))));
     expect(servablePostes(get().scene, en('leviathan'), get().battle!.combatants, CAT)).toEqual([]);
   });
 

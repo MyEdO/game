@@ -328,7 +328,7 @@ describe('les échéances franchies pendant un combat', () => {
 describe('un objet de campagne à cadence quotidienne', () => {
   it.each([
     ['testDeclenche', testPuis(perte(4))],
-    ['choixDeclenche', { kind: 'choix', invite: 'Boire ?', oui: perte(4) }],
+    ['choixDeclenche', { kind: 'choix', invite: 'Boire ?', options: [{ id: 'oui', label: 'Oui', flow: perte(4) }, { id: 'non', label: 'Non' }] }],
   ])('%s : ses fenêtres l’une après l’autre, puis l’entretien', (fenetre, flow) => {
     const banc = ouvrirLeBanc();
     const objet = objetDeCampagne({

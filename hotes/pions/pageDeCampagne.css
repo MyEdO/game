@@ -41,12 +41,14 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
   .ecran-de-la-carte .mini-carte { width: 140px; height: 90px; }
   .ecran-de-la-carte :is(.ronds-du-zoom, .vues-de-la-carte) { grid-area: plan; place-self: end; }
   .ecran-de-la-carte .scene-fixe > .vues-de-la-carte { margin-right: 56px; }
+  .ecran-de-la-carte .ronds-de-la-carte > [data-geste] { display: none; }
+  .ecran-de-la-carte .vues-de-la-carte > [data-geste] { display: block; }
   .ecran-de-la-carte .place-cadre:has(> .panneau-de-la-carte) { grid-area: plan; padding-block: 12px 4px; }
   .ecran-de-la-carte .scene-fixe:has(.panneau-de-la-carte, .panneau-a-gauche) > :is(.ronds-du-zoom, .vues-de-la-carte, .place-cadre:has(> .mini-carte)) { display: none; }
   .ecran-de-la-carte .gauche-de-la-carte { display: contents; }
   .ecran-de-la-carte .panneau-a-gauche { grid-area: plan; margin-block: 12px 4px; }
   .ecran-de-la-carte .scene-fixe:has(.panneau-de-la-carte) .panneau-a-gauche { display: none; }
-  .ecran-de-la-carte .avertissement-de-la-carte { grid-area: avis; }
+  .ecran-de-la-carte .avertissement-de-la-carte { position: static; grid-area: avis; }
   .ecran-de-la-carte .scene-fixe:has(.avertissement-de-la-carte) {
     grid-template-rows: minmax(76px, auto) auto minmax(0, 1fr) 52px 122px;
     grid-template-areas: "titre ronds" "avis avis" "plan plan" "appel appel" "socle socle";

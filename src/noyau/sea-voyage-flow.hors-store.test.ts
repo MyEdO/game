@@ -1,4 +1,4 @@
-import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, ecouler } from '../engine/maladie.testkit';
 import { etatDeLaJauge } from '../engine/jauges';
 import { jaugeDuMoral } from '../engine/crewMorale';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -108,6 +108,7 @@ import {
   poseLeMaximum,
   tomberLesDes,
   TESTE_DE_TEST,
+  jouerLInitiative,
 } from './cascade.testkit';
 import { attendreLEvenementDePort } from './evenementDePort.testkit';
 import { jetsEnVue } from './jetsEnVue';
@@ -148,7 +149,7 @@ import { lireLePorteur } from './soldeDuJet';
 import { poserLeSiegeMJ, seatOwns } from './sieges';
 import type { CampaignVessel, NetState } from './etat';
 import { modalOwnerOf } from './modalArbiter';
-import { avancerLesMaladies, contagiousDiseases, contractDisease } from '../engine/disease';
+import { contagiousDiseases, contractDisease } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
 import { cibleDe, ECHEC_SANS_JET, estJete, evaluateTest, cibleDuTest } from '../engine/tests';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -197,6 +198,11 @@ const reperesDe = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) =
  */
 
 let banc: Banc;
+
+/** Trois héros à l'Agilité distincte : l'ordre d'Initiative d'un abordage ne demande aucun départage. LDB 13 l.31 */
+const troisHeros = (): Combatant[] => tousLesHerosDeScenario(idsDeTest).slice(0, 3)
+  .map((h, i) => ({ ...h, characteristics: { ...h.characteristics, agilite: h.characteristics.agilite + i } }));
+
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
 beforeEach(() => {
   banc = ouvrirLeBanc();
@@ -257,7 +263,7 @@ const combatPeril: WorldMap = {
 function freshState() {
   seedBattleRng(1); // jour 1 navigable → le Test de Progression se joue
   set({
-    party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
+    party: troisHeros(),
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null,
     worldMap: carteDeMer,
@@ -406,7 +412,7 @@ describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 14 l.208)', () => {
   it('la journée détaillée expose les PJ à l’équipage jusqu’au crépuscule avant la halte', () => {
     const debut = get().gameTime + 30;
     const minutes = minutesUntilNext(debut, duskMinute());
-    const verole = contractDisease('verole-urticante', { incubation: 0, duration: 5 })!;
+    const verole = contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!;
     set({ gameTime: debut, vessel: { ...get().vessel!, porteurDeLEquipage: { diseases: [verole] } } });
     const pjs = get().party.map((h) => h.id).sort();
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
@@ -421,7 +427,7 @@ describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 14 l.208)', () => {
 
   it('l’équipage contracte au début des 24 h du dernier jour détaillé et sort d’incubation à quai', () => {
     const debut = get().gameTime;
-    const verole = contractDisease('verole-urticante', { incubation: 0, duration: 5 })!;
+    const verole = contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!;
     const [source, ...compagnons] = get().party;
     const party = [{ ...source, diseases: [verole] }, ...compagnons.map((pj) => ({ ...pj, maladiesSurvecues: [verole.id] }))];
     set({ party, worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], km: 1 }] } });
@@ -504,7 +510,7 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
   it('un Dégât de coque en cours de traversée se lit IDENTIQUEMENT sur vessel (damageVesselHull)', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     set({ travelPlan: plan });
-    damageVesselHull(get, set, get().travelPlan!.vehicle!, 8, { label: 'Écueil' });
+    damageVesselHull(get, set, get().travelPlan!.vehicle!, 12, { label: 'Écueil' });
     expect(get().vessel!.wounds!.current).toBe(get().travelPlan!.vehicle!.wounds.current);
     expect(get().vessel!.wounds!.current).toBe(plan.vehicle!.wounds.max - 8);
     healVesselHull(get, set, get().travelPlan!.vehicle!, 3, { label: 'Calfatage' });
@@ -537,7 +543,7 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
   it('la journée close ne porte que le DELTA de coque ; après un soin, la coque vive suit et la chronique du jour clos garde son delta', () => {
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     const hull0 = get().travelPlan!.vehicle!.wounds.current;
-    damageVesselHull(get, set, get().travelPlan!.vehicle!, 10, { label: 'Écueil' });
+    damageVesselHull(get, set, get().travelPlan!.vehicle!, 14, { label: 'Écueil' });
     for (let i = 0; i < 30 && !get().pendingRest; i++) {
       if (!get().pendingCascade) break;
       stepCascade();
@@ -1795,7 +1801,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
   function freshAmbush(worldMap: WorldMap = abordageMap, scene = abordageScene()) {
     seedBattleRng(1); // RNG semé : le jour joué directement à l'étape 'equipage-embuscade' ne tire AUCUN événement de bord
     set({
-      party: tousLesHerosDeScenario(idsDeTest).slice(0, 3), battle: null, travelPlan: null, travelRecap: null,
+      party: troisHeros(), battle: null, travelPlan: null, travelRecap: null,
       pendingRest: null, pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
       vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] }, journal: [],
     } as never);
@@ -2012,7 +2018,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
   const JOUR_CLOS_RELEVE = [
     { id: 'mer-equipage-progression-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine ★', icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 1, success: verdictFixe(true), sl: drFixe(3), difficulty: 'intermediaire' }, tone: 'reussite', group: 'Tests de Navigation pour la progression du bateau', stake: { key: { dataset: 'voyage', kind: 'equipage-progression' } } },
     { id: 'mer-equipage-embuscade-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Vigie ★', icon: 'voyage/ancre', d: { label: 'Perception', base: 37, modifier: 0, target: 37, roll: 53, success: verdictFixe(false), sl: drFixe(-2), difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests de Perception', stake: { key: { dataset: 'voyage', kind: 'equipage-embuscade' } } },
-    { id: 'mer-equipage-orientation-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine', icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 29, success: verdictFixe(true), sl: drFixe(1), difficulty: 'intermediaire' }, tone: 'reussite', group: 'Tests d\'Orientation', stake: { key: { dataset: 'voyage', kind: 'equipage-orientation' } } },
+    { id: 'mer-equipage-orientation-0-sorcier-de-test-0', actorId: 'sorcier-de-test', label: 'Capitaine', icon: 'voyage/ancre', d: { label: 'Commandement', base: 34, modifier: 0, target: 34, roll: 99, success: verdictFixe(false), sl: drFixe(-6), difficulty: 'intermediaire' }, tone: 'echec', group: 'Tests d\'Orientation', stake: { key: { dataset: 'voyage', kind: 'equipage-orientation' } } },
   ];
 
   /**
@@ -2394,7 +2400,8 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(get().lastUpkeepDay).toBe(0);
     expect(get().pendingShoreLeave).toBeNull();
     expect(porteur().wounds.current).toBe(blessures - 1);
-    expect(get().travelPlan?.sea?.tempsEnMer?.repriseApresEffet).toBe(get().gameTime);
+    expect(get().travelPlan?.sea?.tempsEnMer?.repriseApresEffet).toBe(debut + 7 * MINUTES_PER_DAY);
+    expect(get().gameTime).toBe(debut);
 
     imposerLesD100(5);
     stepCascade();
@@ -2710,7 +2717,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       set({ party: get().party.map((h) => ({ ...h, items: rations(10) })), vessel: { ...get().vessel!, ...benign, provisions: cale({}) } });
       get().partirEnVoyage('r1', 'mer', { fast: true });
       driveFast();
-      draineEtapes(get, 200);
+      draineEtapes(get, 200, (etape) => (etape.kind === 'faim' ? 1 : undefined));
       expect(get().travelPlan).toBeNull();
       expect(sacs()).toEqual([10, 10, 10]);
       expect(get().party.map((h) => h.hunger?.days)).toEqual([7, 7, 7]);
@@ -2841,7 +2848,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
 
     it('jour par jour, un départ de nuit ne joue pas l’entretien en route : la halte le joue, soins du soignant compris (LDB 09 ; #4453)', () => {
       const [malade, soignant, ...autres] = get().party;
-      const maladie = contractDisease('pneumonie', { incubation: 0, duration: 40 })!;
+      const maladie = contractDisease('pneumonie', { incubation: 'instant', duration: enJours(40) })!;
       const reste = maladie.minutesLeft;
       set({
         gameTime: 22 * 60,
@@ -2858,7 +2865,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       expect(get().lastUpkeepDay, 'aucun entretien en route').toBe(0);
       get().fenetreValider('repos');
       expect(get().lastUpkeepDay).toBe(2);
-      expect(get().party[0].diseases![0].minutesLeft, 'deux jours de maladie, chacun soigné').toBe(reste - 4 * MINUTES_PER_DAY);
+      expect(get().party[0].diseases![0].minutesLeft, 'le temps écoulé, et deux jours soignés').toBe(reste - (get().gameTime - 22 * 60) - 2 * MINUTES_PER_DAY);
     });
   });
 
@@ -2913,7 +2920,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
   beforeEach(() => {
     seedBattleRng(1);
     set({
-      party: tousLesHerosDeScenario(idsDeTest).slice(0, 3), battle: null, travelPlan: null, travelRecap: null,
+      party: troisHeros(), battle: null, travelPlan: null, travelRecap: null,
       pendingRest: null, pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
       vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] }, journal: [],
     } as never);
@@ -2955,10 +2962,11 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
   it.each([0, 23])('rapide interrompu : les 121 min contagieuses commencent à H+%i, après l’abordage', (heuresAvantSymptomes) => {
     const rng = makeRNG(3);
     const verole = maladieAuxDes('verole-urticante', rng, heuresAvantSymptomes === 0
-      ? { incubation: 0, duration: 1 }
-      : { incubation: 1, duration: 121 / MINUTES_PER_DAY })!;
+      ? { incubation: 'instant', duration: enJours(1) }
+      : { incubation: enJours(1), duration: enJours(121 / MINUTES_PER_DAY) })!;
     const equipage = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros' as const, diseases: [verole] };
-    avancerLesMaladies(equipage, MINUTES_PER_DAY - (heuresAvantSymptomes * 60 || 121), auxDes(rng));
+    ecouler(equipage, MINUTES_PER_DAY - (heuresAvantSymptomes * 60 || 121), auxDes(rng));
+    delete verole.vecueJusqua;
     set({
       // Personne ne soigne à bord : LDB 09 l.265.
       party: get().party.map((h) => ({ ...h, skills: (h.skills ?? []).filter((s) => s.id !== 'guerison') })),
@@ -3569,7 +3577,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     enMer.items = [...(enMer.items ?? []), itemFromTrappingById(BISCUITS, idsDeTest)!];
     get().avancerLeTemps(MINUTES_PER_DAY);
     // LDB 09 l.265 ; MDG 14 l.232
-    expect(aLAuberge.diseases![0].minutesLeft).toBe(avant - 2 * MINUTES_PER_DAY);
+    expect(aLAuberge.diseases![0].minutesLeft).toBe(avant - MINUTES_PER_DAY - (get().gameTime % MINUTES_PER_DAY));
     expect(enMer.diseases![0].minutesLeft).toBe(avant);
   });
 
@@ -3955,7 +3963,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
     continueSeaDayAfterCascade(get, set);
   }
   const bandeDuTonneau = (kind: GenreDeCascade) => get().pendingCascade!.participants.find((s) => s.kind === kind)!;
-  const actif = (id: string) => maladieAuxDes(id, makeRNG(1), { incubation: 0 })!;
+  const actif = (id: string) => maladieAuxDes(id, makeRNG(1), { incubation: 'instant' })!;
 
   /** Joue la rangée `pid` au verbe, d100 imposé, puis valide la bande. */
   function jouerLaRangee(pid: string, de: number): void {
@@ -4090,7 +4098,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     expect(perte).toBeLessThan(0);
     expect(j).toEqual([{
       sorte: 'fait', nom: nomDe(coque), source: { libelle: findSeaHazard('iceberg')!.label },
-      fait: { genre: 'blessures', cible: get().vessel!.uid, camp: 'groupe', valeur: perte, mitigation: 'sans' },
+      fait: { genre: 'blessures', cible: get().vessel!.uid, camp: 'groupe', valeur: perte, mitigation: { be: 'deduit', pa: 'touches' } },
     }]);
     expect(get().vessel!.cargo).toEqual(cargo);
   });
@@ -4474,9 +4482,9 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     const plan = planWithSea();
     plan.vehicle!.wounds.current = plan.vehicle!.wounds.max;
     const before = plan.vehicle!.wounds.current;
-    apply('mer-survitesse', -5, false, { overspeedDamage: 1 }); // ligne M+5 : 1+X, X=5 → 6
-    expect(get().travelPlan!.vehicle!.wounds.current).toBe(before - 6);
-    expect(get().vessel!.wounds!.current).toBe(before - 6); // persisté (#296)
+    apply('mer-survitesse', -5, false, { overspeedDamage: 1 }); // ligne M+5 : 1+X, X=5 → 6, moins le BE 4 de la coque
+    expect(get().travelPlan!.vehicle!.wounds.current).toBe(before - 2);
+    expect(get().vessel!.wounds!.current).toBe(before - 2); // persisté (#296)
   });
 
   it('applier mer-survitesse : succès → aucun Dégât', () => {
@@ -4699,6 +4707,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
   });
 
   it('sous ORDRES COMMANDÉS : aucune fenêtre d’Exposition — la journée va d’un trait jusqu’à la halte', () => {
+    set({ party: get().party.map((h) => ({ ...h, wounds: blessuresDeBase(200) })) });
     glacialDay();
     set({ travelPlan: { ...get().travelPlan!, orders: { cadence: 'commande' } } });
     continueSeaDayAfterCascade(get, set);
@@ -5314,7 +5323,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   it('Ouragan nommé d’avance : la bande du coup à l’équipage (MDG 13 l.763) se joue dans le Test de l’événement, ouvert sous le jour en vol, que la pile rend ensuite à sa Progression', () => {
     seedBattleRng(1);
     setDesFixes(true);
-    set({ party: get().party.map((h) => ({ ...h, station: 'greement', skills: (h.skills ?? []).filter((s) => s.id !== 'voile') })) } as never);
+    // Un héros reste debout après l'Ouragan : le groupe demeure viable jusqu'à la halte. LDB 18 l.15
+    set({ party: get().party.map((h, i) => ({ ...h, ...(i === 0 ? { wounds: blessuresDeBase(200) } : {}), station: 'greement', skills: (h.skills ?? []).filter((s) => s.id !== 'voile') })) } as never);
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'ouragan' } } } as never);
     runSeaDay(get, set);
@@ -5450,7 +5460,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
 
   /** Ce que l'équipage de PJ devient au Test de l'événement du jour, avant sa Progression. */
   const CHUTES = {
-    'tous à 0 Blessure, À terre': (h: Combatant) => ({ ...h, wounds: { ...h.wounds, current: 0 } }),
+    'tous sauf un à 0 Blessure, À terre': (h: Combatant, i: number) => (i > 0 ? { ...h, wounds: { ...h.wounds, current: 0 } } : h),
     'un seul à 0 Blessure, les autres debout': (h: Combatant, i: number) => (i === 0 ? { ...h, wounds: { ...h.wounds, current: 0 } } : h),
   } as const;
   it('Ouragan NATUREL où l’équipage de PJ tombe à 0 Blessure, À terre, sans être hors de combat : il tient ses rôles, joue la Progression du jour, et l’Orientation suit (MDG 14 l.39, MDG 13 l.66, LDB 18 l.15)', () => {
@@ -5528,6 +5538,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       expect(etapeAuSlot(), `la sommation tient le slot (${cadence})`).toBe('merPiratesSommation');
       unPas(undefined, combattre);
       expect(get().battle, `prémisse (${cadence}) : « combattre » ouvre l’abordage`).toBeTruthy();
+      jouerLInitiative(get);
       expect(pile(), `le jour sous la carte d’abordage (${cadence})`).toEqual(['travelDay', 'affichage']);
       const battle = get().battle!;
       for (const c of battle.combatants) if (c.kind === 'ennemi') c.dead = true;
@@ -5618,7 +5629,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     monterLeJour(1, 'jourParJour', { forcedEventId: id }, 99);
     const debut = get().gameTime + 30;
     const duree = minutesUntilNext(debut, duskMinute());
-    const maladie = contractDisease(contagieuse, { incubation: 0, duration: 5 }, get().catalogue)!;
+    const maladie = contractDisease(contagieuse, { incubation: 'instant', duration: enJours(5) }, get().catalogue)!;
     const [pretre, ...compagnons] = get().party;
     set({
       gameTime: debut,
@@ -5759,7 +5770,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   });
 
   it('une séquence `test` close sous la halte, en mer, ne bâtit aucune journée (nœud `choix` d’un Flow)', () => {
-    const choix = { kind: 'choix', invite: 'Payer', oui: { kind: 'effet', effet: { type: 'setFlag', flag: 'oui', value: true } }, non: EMPTY_FLOW } as never;
+    const choix = { kind: 'choix', invite: 'Payer', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'oui', value: true } } }, { id: 'non', label: 'Non' }] } as never;
     for (const cadence of CADENCES) {
       freshState();
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence })!;
@@ -5788,7 +5799,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   });
 
   it('une séquence `test` close pendant le combat naval, ennemis hors de combat : le combat se conclut, aucune journée bâtie', () => {
-    const choix = { kind: 'choix', invite: 'Payer', oui: { kind: 'effet', effet: { type: 'setFlag', flag: 'oui', value: true } }, non: EMPTY_FLOW } as never;
+    const choix = { kind: 'choix', invite: 'Payer', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'oui', value: true } } }, { id: 'non', label: 'Non' }] } as never;
     for (const cadence of CADENCES) {
       jourOuLaTableTire('puissant-monstre-marin', cadence);
       expect(get().battle, `prémisse (${cadence}) : le Puissant monstre marin ouvre le combat`).toBeTruthy();
@@ -5927,7 +5938,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   const quitteLaMer: FlowDeScene = { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'branche' } }, { kind: 'effet', effet: { type: 'transition', scene: { id: 'ilot' } } }] };
   const NOEUDS_QUI_QUITTENT: { noeud: string; reward: FlowDeScene }[] = [
     { noeud: 'test', reward: { kind: 'test', test: { characteristic: 'force' }, reussite: quitteLaMer, echec: quitteLaMer } },
-    { noeud: 'choix', reward: { kind: 'choix', invite: 'Prier encore', oui: quitteLaMer, non: quitteLaMer } },
+    { noeud: 'choix', reward: { kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: quitteLaMer }, { id: 'non', label: 'Non', flow: quitteLaMer }] } },
     { noeud: 'si', reward: { kind: 'si', condition: { kind: 'always' }, alors: quitteLaMer } },
   ];
   for (const cadence of CADENCES) for (const { noeud, reward } of NOEUDS_QUI_QUITTENT) it(`cadence ${cadence}, péril d’auteur dont le nœud \`${noeud}\` change de scène dans sa branche : comme la transition au premier niveau, le voyage s’interrompt, le péril restant tombe, le jour se dénoue une fois (#4115)`, () => {
@@ -6209,7 +6220,7 @@ describe('l’événement de bord tombe le jour où son compteur arrive à zéro
   /** Les délais tirés au monde, dans l'ordre. */
   const delaisTires = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'de' && e.libelle === t('step.seaNextEvent') ? [e.total] : []));
 
-  it.each([{ graine: 1, tirage: 5 }, { graine: 5, tirage: 1 }])('après un événement, le délai suivant, tiré le lendemain, le pose autant de jours plus tard (graine $graine : $tirage)', ({ graine, tirage }) => {
+  it.each([{ graine: 1, tirage: 5 }, { graine: 6, tirage: 1 }])('après un événement, le délai suivant, tiré le lendemain, le pose autant de jours plus tard (graine $graine : $tirage)', ({ graine, tirage }) => {
     // Le groupe tient la traversée sans vivres : LDB 18 l.15, l.342.
     set({ party: get().party.map((h) => blessuresSurLeProfil({ ...h, wounds: blessuresDeBase(40) })) });
     appareiller(2, 1);
@@ -6245,7 +6256,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
   const auGreement = (critique: number): DesDuCritiqueDeNavire => ({ localisation: 15, critique });
 
   function jouerLaJourneeAvecCritique(des?: DesDuCritiqueDeNavire, {
-    reparer = false, tempete = false, equipage = false, critiquesAvant = [] as readonly number[], observer = () => {},
+    reparer = false, tempete = false, equipage = false, critiquesAvant = [] as readonly number[], sombre = false, observer = () => {},
   } = {}) {
     const [barreur, ...compagnons] = get().party;
     set({
@@ -6307,6 +6318,11 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
       );
       banc.reprendreTout();
     }
+    if (sombre) {
+      expect(get().travelPlan).toBeNull();
+      expect(get().journal.slice(-1)).toMatchObject([{ sorte: 'jalon', jalon: { flux: 'voyage', moment: 'naufrage' } }]);
+      return { m, milles: 0, dr };
+    }
     const trajet = get().travelPlan!;
     expect(trajet.sea!.daysAtSea).toBe(1);
     if (m === 0) expect(trajet.km, 'un jour immobile n’allonge pas la route (MDG 13 l.311)').toBe(plan.km);
@@ -6322,7 +6338,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
     });
     get().reparerLeNavire();
     expect(get().vessel!.criticals).toEqual([]);
-    set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 3) });
+    set({ party: troisHeros() });
     seedBattleRng(1);
     expect(jouerLaJourneeAvecCritique()).toEqual({ m: 5, milles: 90, dr: 0 });
   }
@@ -6438,14 +6454,19 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
     expect(get().travelPlan!.log![0].sea!.progression).toEqual({ cause: 'affale', derive: 23, vent: 1 });
   });
 
-  it('Coque 8 : la Voie d’eau touche la coque en voyage', () => {
+  it('Coque 8 : la Voie d’eau touche la coque en voyage, et nul à bord ne la rebouche : le navire coule (MDG 13 l.672-676)', () => {
     const avant = get().party.map((h) => h.wounds.current);
-    jouerLaJourneeAvecCritique({ localisation: 50, critique: 8 });
-    expect(stacks(get().travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);
+    let touchee: string | undefined;
+    const observer = () => {
+      if (touchee || !get().travelPlan?.vehicle?.conditions.some(({ id }) => id === 'voie-d-eau')) return;
+      expect(stacks(get().travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);
+      touchee = JSON.stringify(snapshotSave(get(), '2026-11-28T00:00:00Z'));
+    };
+    jouerLaJourneeAvecCritique({ localisation: 50, critique: 8 }, { sombre: true, observer });
     expect(get().party.some((h, i) => h.wounds.current < avant[i])).toBe(true);
     const critique = get().vessel!.criticals![0];
     expect(noteDuCritiqueDeNavire(critique)).toContain("Voie d'eau 1");
-    const lue = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-28T00:00:00Z')), null);
+    const lue = lireSave(garanti(touchee, 'voie-d-eau', 'coque percée'), null);
     if (typeof lue === 'string') throw new Error(lue);
     const { etat } = chargerLaSave(lue);
     expect(stacks(etat.travelPlan!.vehicle!, 'voie-d-eau')).toBe(1);

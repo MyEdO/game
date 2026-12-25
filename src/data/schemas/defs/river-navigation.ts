@@ -10,7 +10,7 @@ export const file = 'river-navigation.json';
 export const famille = 'config';
 
 /** MSRC 7 l.25-33 */
-const riverWindDirId = z.enum(['arriere', 'cote', 'contraire']);
+export const riverWindDirId = z.enum(['arriere', 'cote', 'contraire']);
 export type RiverWindDirId = z.output<typeof riverWindDirId>;
 
 /** Rangée d'une table de tirage par fourchette, d'id `id`. */

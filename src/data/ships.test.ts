@@ -8,6 +8,7 @@ import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { joursDeMer, mDeCroisiere, refusDAppareiller } from '../noyau/seaVoyageFlow';
 
 /** MDG 12 l.86-103 */
 const EXEMPLES_DE_BATEAUX = [
@@ -103,7 +104,7 @@ describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisati
   const frappeEquipage = (id: string) => entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage === true;
 
   it('chaque voie cite sa table (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94 ; EDOC 07 l.200)', () => {
-    expect(voiesDeDeplacement.map((v) => [v.id, v.tableDeCoque?.id])).toEqual([['terrestre', 'vehicule-a-quatre-roues'], ['fluvial', 'navire-fluvial'], ['maritime', 'navire']]);
+    expect(voiesDeDeplacement.map((v) => [v.id, v.tableDeCoque?.id])).toEqual([['terrestre', 'vehicule-a-quatre-roues'], ['fluvial', 'navire-fluvial'], ['maritime', 'navire'], ['aerien', undefined]]);
   });
 
   it('toute localisation d’un tirage a son document, l’Équipage aucun (MDG 13 l.584)', () => {
@@ -152,5 +153,29 @@ describe('Tarifs de pose des améliorations (MDG 12 l.195-364)', () => {
   it('Embarcation de bord : coût « du modèle » → null (résolu par l’appelant, l.268)', () => {
     const emb = findNavalTrait('embarcation-de-bord')!.install!;
     expect(installCost(emb, 35).gold).toBeNull();
+  });
+});
+
+describe('Navires des Hauts elfes (HEPG 11 l.37-44 ; HEPG 13 l.11-15)', () => {
+  it.each([
+    // [navire, équipage, M, hommes à la voile, Manœuvre, longueur, Endurance, Blessures, contenance, jours pour 1 000 milles]
+    ['navire-dragon', 80, 12, 30, 2, 55, 75, 260, 600, 5],
+    ['navire-aigle', 45, 12, 15, 2, 45, 75, 175, 350, 5],
+    ['navire-epervier', 20, 10, 10, 3, 35, 65, 110, 100, 6],
+    ['faucon-sanglant', 18, 11, 8, 3, 30, 60, 90, 75, 6],
+    ['navire-faucon', 15, 9, 8, 2, 25, 55, 80, 50, 7],
+    ['albatros', 75, 10, 30, 1, 50, 65, 200, 700, 6],
+    ['aigle-royal', 20, 8, 10, 1, 40, 65, 150, 450, 7],
+    ['torda', 4, 6, 2, 1, 20, 40, 65, 50, 10],
+  ] as const)('%s : profil imprimé, appareille et tient sa vitesse', (id, crew, m, voiliers, manoeuvre, lengthM, endurance, B, capacity, jours) => {
+    const navire = findVehicleById(id)!;
+    expect(navire.ship).toMatchObject({ crew, lengthM, capacity });
+    expect(navire.manoeuvre).toBe(manoeuvre);
+    expect(navire.hull!.char).toEqual({ endurance, B });
+    expect(navire.propulsions).toEqual([expect.objectContaining({ m, crew: voiliers })]);
+    const enRoute = { vehicleId: id };
+    expect(refusDAppareiller(enRoute, capacity)).toBeNull();
+    expect(mDeCroisiere(enRoute)).toBe(m);
+    expect(joursDeMer(1000, mDeCroisiere(enRoute))).toBe(jours);
   });
 });

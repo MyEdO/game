@@ -30,8 +30,8 @@ function baseCombatant(over: Partial<Combatant> = {}): Combatant {
 }
 
 describe('persistence — classement RAW des États', () => {
-  it('classe les États persistants (LDB 16-États ; Munition logée LDB 62 l.250)', () => {
-    for (const id of ['hemorragique', 'empoisonne', 'en-flammes', 'extenue', 'brise', 'inconscient', 'munition-logee']) {
+  it('classe les États persistants (LDB 16-États ; Munition logée LDB 62 l.250 ; Carreau de Harponneur DPG 21 l.109)', () => {
+    for (const id of ['hemorragique', 'empoisonne', 'en-flammes', 'extenue', 'brise', 'inconscient', 'munition-logee', 'carreau-de-harponneur', 'harpon-barbele']) {
       expect(isPersistentCondition(id, cat), id).toBe(true);
     }
   });
@@ -49,7 +49,7 @@ describe('persistence — classement RAW des États', () => {
     // Les États d'une coque : MDG 13 l.651, l.670-676 ; MSRC 07 l.72-105 ; de son moteur : MDG 12 l.324-349 ; MSRC 12 l.255-264 ; de ses bêtes : TOS 24 l.11.
     const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
     expect(declares).toEqual([
-      'besmirched', 'brise', 'empoisonne', 'en-flammes', 'extenue', 'hemorragique', 'inconscient', 'munition-logee', 'panique',
+      'besmirched', 'brise', 'carreau-de-harponneur', 'empoisonne', 'en-flammes', 'extenue', 'harpon-barbele', 'hemorragique', 'inconscient', 'munition-logee', 'panique',
       'en-flammes-navire', 'voie-d-eau', 'inondation', 'alourdi', 'naufrage', 'derive', 'gouvernail-brise', 'echoue', 'empetre-navire', 'hors-de-controle', 'chavire', 'reparation-temporaire',
       'charbon-humide', 'foyer-noye', 'moteur-a-reparer', 'moteur-a-reparer-fluvial', 'moteur-qui-broute', 'moteur-qui-broute-fluvial', 'moteur-qui-refroidit', 'pression-perdue', 'pression-qui-remonte', 'reservoir-rompu', 'reservoir-rompu-fluvial',
       'betes-perdues',

@@ -30,6 +30,8 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { voileDuLieu } from './meteoDuLieu';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -212,13 +214,13 @@ describe('Famille défense, telle qu’avant #1463 : fin à la chute (LDB 21 l.7
     C.dead = false;
     C.pos = { x: 12, y: 9 };
     for (const o of [A, B, C]) o.groups = ['criminel'];
-    const menace = spawnEnemy({ ref: 'mutant' }, 'menace', { x: 11, y: 11 });
+    const menace = spawnEnemy({ ref: 'mutant' }, 'menace', { x: 11, y: 11 }, sourceDeLaGraine);
     banc.getState().battle!.combatants.push(menace);
     menace.engagedWith = [A.id];
     A.engagedWith = [menace.id];
     H.psychTraits = [{ type: 'camaraderie', cible: ciblePsy.groupe('criminel') }];
     const b = banc.getState().battle!;
-    const declenche = targetedTrigger(live(H.id), sourcesPsyEnVue(b, banc.getState().scene!, live(H.id), (v) => !isOutOfAction(v), objetDuNarratif(banc.getState().campaignNarratif)));
+    const declenche = targetedTrigger(live(H.id), sourcesPsyEnVue(b, banc.getState().scene!, voileDuLieu(banc.getState()), live(H.id), (v) => !isOutOfAction(v), objetDuNarratif(banc.getState().campaignNarratif)));
     expect(declenche).toMatchObject({ type: 'camaraderie', sourceId: A.id });
     applyOps(live(H.id), psychBranchOps({ kind: declenche!.type, cible: declenche!.cible, sourceId: declenche!.sourceId, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest });
     expect(isAfflictionActive(etat(H, 'camaraderie')!)).toBe(true);

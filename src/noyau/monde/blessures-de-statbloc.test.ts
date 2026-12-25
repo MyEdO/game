@@ -5,6 +5,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { statblockToCombatant } from './spawn';
 import { datasetArray, resetData, setDataset } from '../../data/overrides';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const TRAIT = 'trait-de-test';
 
@@ -24,12 +25,12 @@ const statbloc = (B?: number, avecTrait = true) => ({
 describe('statbloc : `attrMod` de Blessures d’un Trait', () => {
   it('B explicite : le maximum et le courant valent B, le Trait n’y ajoute rien', () => {
     poserLeTrait();
-    expect(statblockToCombatant(statbloc(20), 'f', { x: 0, y: 0 }).wounds).toMatchObject({ max: 20, current: 20 });
+    expect(statblockToCombatant(statbloc(20), 'f', sourceDeLaGraine, { x: 0, y: 0 }).wounds).toMatchObject({ max: 20, current: 20 });
   });
 
   it('sans B : la formule, plus l’`attrMod` du Trait, au maximum comme au courant', () => {
     poserLeTrait();
-    const nu = statblockToCombatant(statbloc(undefined, false), 'f', { x: 0, y: 0 }).wounds.max;
-    expect(statblockToCombatant(statbloc(), 'f', { x: 0, y: 0 }).wounds).toMatchObject({ max: nu + 3, current: nu + 3 });
+    const nu = statblockToCombatant(statbloc(undefined, false), 'f', sourceDeLaGraine, { x: 0, y: 0 }).wounds.max;
+    expect(statblockToCombatant(statbloc(), 'f', sourceDeLaGraine, { x: 0, y: 0 }).wounds).toMatchObject({ max: nu + 3, current: nu + 3 });
   });
 });

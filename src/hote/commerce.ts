@@ -2,9 +2,10 @@
  * LE COMMERCE EN ZONES (#4411, #7160) : la halle, le port et ses services aux zones que le gabarit `commerce` du kit dessine
  * (`commerce.services`, `commerce.rumeur`, `exploration.lieu`), sur le marché ouvert ou resté ouvert sous la séquence qui en
  * règle l'achat, et la fenêtre de son jet (`fenetreDuCombat`). Ce que le joueur prépare à quai avant de le jouer (des
- * recrues, des vivres) est tenu par sa page (`TenueAuCommerce`) et chiffré par le noyau (`escaleEnVue`). Lecteur PUR.
+ * recrues, des vivres) est tenu par sa page (`TenueAuCommerce`) et chiffré par le noyau (`escaleEnVue`, `avitaillementEnVue`). Lecteur PUR.
  */
 import {
+  avitaillementEnVue,
   catalogueDu,
   escaleEnVue,
   fenetreDuJeu,
@@ -14,6 +15,7 @@ import {
   partsDuGroupe,
   type CompositionAQuai,
   type Catalogue,
+  type GesteFermable,
   type IconId,
   type Jeu,
   type MarcheEnVue,
@@ -23,8 +25,25 @@ import { avecSigne } from '../lib/avecSigne';
 import { deElide, t } from '../i18n';
 import { pucesDeContrebande, type ZonesDeLEcran } from './ecran';
 import {
-  bouton, boutonDeGeste, boutonDuNoyau, choix, entite, formulaireDuNoyau, jauge, ligne, puce, puceDeBourse, saisieDeValeurs,
-  type Bouton, type Curseur, type Element, type Entite, type Jauge, type Jeu as JeuDeLElement, type Puce,
+  bouton,
+  boutonDeGeste,
+  boutonDuNoyau,
+  choix,
+  entite,
+  formulaireDuNoyau,
+  jauge,
+  ligne,
+  puce,
+  puceDeBourse,
+  saisieDeValeurs,
+  type Bouton,
+  type Curseur,
+  type Element,
+  type Entite,
+  type Jauge,
+  type Jeu as JeuDeLElement,
+  type Puce,
+  type Choix,
 } from './elements';
 import { fenetreDuCombat } from './fenetreDeCombat';
 import type { FenetreADessiner } from './gestes';
@@ -39,10 +58,16 @@ type Lot = MarcheEnVue['cargaison'][number]['lots'][number];
 type Porteur = MarcheEnVue['porteurs'][number];
 
 /** Ce que la page du commerce tient hors de la partie : le service ouvert, la chose montrée, la voie prise, ce qui se prépare à
- *  quai, le choix retenu avant de se jouer. */
-export interface TenueAuCommerce extends Omit<CompositionAQuai, 'embauche'> { service?: string; choisi?: string; voie?: string; recrues?: number; retenue?: string }
+ *  quai ou au lieu tenu (`./lieuTenu`), le choix retenu avant de se jouer, ce que les autres services du conseil reprennent (`sujet`). */
+export interface TenueAuCommerce extends Omit<CompositionAQuai, 'embauche'> { service?: string; choisi?: string; voie?: string; recrues?: number; hommes?: number; retenue?: string; sujet?: { choisi?: string | undefined; voie?: string | undefined } }
 
-/** Le verbe d'un réglage que la page tient (`TenueAuCommerce`) : `recrues`, `tonneaux`, ou les rations du vivre nommé. */
+/** La tenue `tenue` à l'ouverture du service `service` : l'affaire que l'on quitte et sa décision restent le `sujet` des autres (`./villeGouvernee`). */
+export const auService = ({ service: avant, choisi, voie, sujet }: TenueAuCommerce, service: string): TenueAuCommerce => {
+  const reste = avant === undefined || avant === 'affaires' ? { choisi, voie } : sujet;
+  return { service, ...(service === 'affaires' ? reste : {}), ...(reste ? { sujet: reste } : {}) };
+};
+
+/** Le verbe d'un réglage que la page tient (`TenueAuCommerce`) : `recrues`, `hommes`, `tonneaux`, ou les rations du vivre, l'Enc du carburant nommé. */
 export const PREPARER = 'preparerAQuai';
 
 /** La tenue `tenue` après le réglage `jeu` ; `null` : il se joue dans la partie. */
@@ -50,14 +75,28 @@ export function preparerAQuai(tenue: TenueAuCommerce, jeu: JeuDeLElement): Tenue
   if (!('type' in jeu) || jeu.type !== PREPARER) return null;
   const [quoi, ...reste] = jeu.args;
   const nombre = Number(reste[reste.length - 1]);
-  return quoi === 'vivres' ? { ...tenue, vivres: { ...tenue.vivres, [String(reste[0])]: nombre } } : { ...tenue, [String(quoi)]: nombre };
+  return quoi === 'vivres' || quoi === 'carburants' ? { ...tenue, [quoi]: { ...tenue[quoi], [String(reste[0])]: nombre } } : { ...tenue, [String(quoi)]: nombre };
 }
 
 const enc = (n: number) => t('ecran.marche.enc', { enc: n });
-const page = (nom: string, titre: string, sous: string, elements: Element[], note?: string): Entite =>
+/** La page d'un service : son ruban `titre`, son nom, sous lui `sous`, ses `elements`, la `note` de ses gestes. */
+export const page = (nom: string, titre: string, sous: string, elements: Element[], note?: string): Entite =>
   entite('page', nom, [ligne('titre', titre), ligne('sous', sous), ...(note ? [ligne('note', note)] : []), ...elements]);
-const avecIcone = <E extends Entite | Bouton | Puce>(e: E, icone: IconId | undefined): E => (icone ? { ...e, icone } : e);
-const curseur = (id: string, libelle: string, [valeur, min, max]: [number, number, number], jeu: { type: string; args: unknown[] }, plus: Partial<Curseur> = {}): Curseur =>
+/** `e` au dessin `icone`, s'il en a un. */
+export const avecIcone = <E extends Entite | Bouton | Puce>(e: E, icone: IconId | undefined): E => (icone ? { ...e, icone } : e);
+/** Une voie : ce que l'on fait, son dessin, ce qu'elle demande, sa `condition` dite même quand elle se ferme, ce qu'elle rapporte ou coûte, et ce qui la ferme s'il se dit autrement que son refus ;
+ *  `grave` : on ne la met jamais en avant. */
+export interface Voie { id: string; nom: string; dessin: IconId; geste: GesteFermable; exige: string; condition?: string; prix: string; aide?: string; ferme?: string; grave?: true }
+/** Les voies `voies`, la première que rien ne ferme mise en avant, hors des voies `grave` ; à défaut, la première s'il en est une. */
+export function voiesDuNoyau(libelle: string, voies: readonly Voie[], cat: Catalogue): Choix {
+  const premiere = voies.find((v) => !v.grave && v.geste.refus === null && v.ferme === undefined) ?? (voies.some((v) => v.grave) ? voies[0] : undefined);
+  return choix('voies', libelle, voies.map((v): Bouton => {
+    const refus = v.ferme ?? (v.geste.refus && humanizeRefus(v.geste.refus, cat));
+    return { ...boutonDuNoyau(v.id, { ...v.geste, libelle: v.nom }, cat), refus, presse: v === premiere, dessin: v.dessin, exige: v.condition ?? refus ?? v.exige, prix: v.prix, detail: v.aide ?? v.exige };
+  }));
+}
+/** Un nombre à régler, de `min` à `max` ; `jeu`, le geste qui le retient. */
+export const curseur = (id: string, libelle: string, [valeur, min, max]: [number, number, number], jeu: { type: string; args: unknown[] }, plus: Partial<Curseur> = {}): Curseur =>
   ({ type: 'curseur', id, ton: 'neutre', libelle, valeur, min, max, pas: 1, verbe: jeu.type, arguments: jeu.args, refus: null, ...plus });
 
 /** La charge d'un porteur, sa place libre en texte ; `ajout`, ce que l'achat y mettrait. */
@@ -224,27 +263,29 @@ function recrutement(etat: Partie, tenue: TenueAuCommerce, bord: Escale): Pick<E
 /** Les rations et les tonneaux qu'un achat embarque au plus, d'un réglage. */
 const PROVISIONS_AU_PLUS = 999;
 
-/** L'avitaillement : les vivres et l'eau que l'on prépare, leur devis, ce que chacun en paie. */
-function avitaillement(etat: Partie, tenue: TenueAuCommerce, bord: Escale, cale: Porteur | undefined): Pick<Entite, 'elements' | 'page'> {
+/** L'avitaillement du navire `vessel` : les vivres, l'eau et le carburant que l'on prépare, leur devis, ce que chacun en paie. */
+function avitaillement(etat: Partie, tenue: TenueAuCommerce, vessel: NonNullable<Partie['vessel']>, cale: Porteur | undefined): Pick<Entite, 'elements' | 'page'> {
   const cat = catalogueDu(etat);
-  const a = (escaleEnVue(etat, { vivres: tenue.vivres, tonneaux: tenue.tonneaux }) ?? bord).avitaillement;
-  const { devis } = a, quantites: Readonly<Record<string, number | undefined>> = tenue.vivres ?? {};
-  const provision = (id: string, nom: string, sous: string | null, prix: string, nombre: number, args: string[]) =>
-    entite(`vivres/${id}`, nom, [...(sous ? [ligne('sous', sous)] : []), puce('prix', t('ecran.marche.prix'), prix), curseur('nombre', nom, [nombre, 0, PROVISIONS_AU_PLUS], { type: PREPARER, args })]);
-  const nomDe = (id: string) => a.vivres.find((v) => v.id === id)?.nom ?? id;
+  const a = avitaillementEnVue(etat, vessel, tenue);
+  const { devis } = a, quantites: Readonly<Record<string, number | undefined>> = tenue.vivres ?? {}, pleins: Readonly<Record<string, number | undefined>> = tenue.carburants ?? {};
+  const provision = (id: string, nom: string, sous: string | null, prix: string, nombre: number, args: string[], max = PROVISIONS_AU_PLUS) =>
+    entite(`vivres/${id}`, nom, [...(sous ? [ligne('sous', sous)] : []), puce('prix', t('ecran.marche.prix'), prix), curseur('nombre', nom, [nombre, 0, max], { type: PREPARER, args })]);
+  const nomDe = (id: string) => [...a.vivres, ...a.carburants].find((v) => v.id === id)?.nom ?? id;
   const enCale = [a.rations !== null && t('ecran.commerce.rations', { n: a.rations }), a.eau && t('ecran.commerce.litres', { n: a.eau.reserve })].filter(Boolean).join(t('ecran.separateur'));
+  const vendu = t(!a.eau && !a.vivres.length && a.carburants.length ? 'ecran.escale.carburant' : 'ecran.commerce.vivresEtEau');
   return {
     elements: [
-      avecIcone(entite('avitailleur', t('ecran.commerce.avitailleur'), [ligne('sous', t('ecran.commerce.vivresEtEau'))]), 'objet/tonneau'),
-      navire(bord.nom, [...(enCale ? [puce('vivres', t('ecran.commerce.vivres'), enCale)] : []), ...(cale ? [charge(cale)] : [])]),
+      avecIcone(entite('avitailleur', t('ecran.commerce.avitailleur'), [ligne('sous', vendu)]), 'objet/tonneau'),
+      navire(a.nom, [...(enCale ? [puce('vivres', t('ecran.commerce.vivres'), enCale)] : []), ...a.carburants.map((c) => puce(`carburant/${c.id}`, t('ecran.escale.carburantEnCale', { nom: c.nom }), enc(c.enCale))), ...(cale ? [charge(cale)] : [])]),
     ],
-    page: page(t('ecran.commerce.vivresEtEau'), t('ecran.commerce.lAvitaillement'), t('ecran.commerce.enComposition'), [
+    page: page(vendu, t('ecran.commerce.lAvitaillement'), t('ecran.commerce.enComposition'), [
       ...a.vivres.map((v) => provision(v.id, v.nom, null, formatMoney(v.prix), quantites[v.id] ?? 0, ['vivres', v.id])),
       ...(a.eau ? [provision('eau', t('ecran.commerce.tonneau'), t('ecran.commerce.tonneauDe', { n: a.eau.litres }), formatMoney(a.eau.prix), tenue.tonneaux ?? 0, ['tonneaux'])] : []),
+      ...a.carburants.map((c) => provision(c.id, c.nom, null, t('ecran.marche.parEnc', { prix: formatMoney(c.prix) }), pleins[c.id] ?? 0, ['carburants', c.id], c.max)),
       ...devis.lignes.map((l) => puce(l.id, nomDe(l.id), formatMoney(l.montant), t('ecran.commerce.nombreA', { n: l.nombre, prix: formatMoney(l.prix) }))),
       ...(devis.eau ? [puce('eau', t('ecran.commerce.eau'), formatMoney(devis.eau.montant), t('ecran.commerce.nombreA', { n: devis.eau.nombre, prix: formatMoney(devis.eau.prix) }))] : []),
       puce('total', t('ecran.commerce.devis'), formatMoney(devis.total)), ...(devis.refus ? [] : parts(partsDuGroupe(etat, devis.total), formatMoney(devis.total))),
-      bouton('avitailler', t('ecran.escale.avitailler'), { type: NOM_DE_VERBE.avitaillerLeNavire, args: [quantites, tenue.tonneaux ?? 0] }, false, humanizeRefus(a.refus ?? devis.refus, cat)),
+      bouton('avitailler', t('ecran.escale.avitailler'), { type: NOM_DE_VERBE.avitaillerLeNavire, args: [quantites, tenue.tonneaux ?? 0, ...(a.carburants.length ? [pleins] : [])] }, false, humanizeRefus(a.refus ?? devis.refus, cat)),
     ]),
   };
 }
@@ -273,10 +314,11 @@ export function zonesDuCommerce(etat: Partie, p: Projection, fenetre: FenetreADe
     : e.elements.some((x) => x.id === `lot/${objet.lot}`) ? [{ ...e, elements: e.elements.filter((x) => x.type !== 'entite' || x.id === `lot/${objet.lot}`) }] : []));
   const ouvert = traite.length ? { ...auMarche, elements: traite } : auMarche;
   const bord = cle === 'port' && !duJet ? escaleEnVue(etat) : null;
-  const contenu = { negoce: ouvert, ...(bord ? { chantier: chantier(etat, bord, tenue), recrutement: recrutement(etat, tenue, bord), avitaillement: avitaillement(etat, tenue, bord, m.porteurs[0]) } : {}) };
-  const services = cle === 'port'
-    ? Object.entries(SERVICES_DU_PORT).map(([id, icone]): Entite => ({ ...entite(id, t(`ecran.commerce.service.${id as keyof typeof SERVICES_DU_PORT}`), []), icone, ...(contenu as Partial<Record<string, Pick<Entite, 'elements' | 'page'>>>)[id] }))
-    : [avecIcone({ ...entite('negoce', t('ecran.commerce.service.negoce'), []), ...ouvert }, SERVICES_DU_PORT.negoce)];
+  const auQuai = etat.vessel && !duJet && (cle === 'port' || avitaillementEnVue(etat, etat.vessel).carburants.length) ? etat.vessel : null;
+  const contenu = { negoce: ouvert, ...(bord ? { chantier: chantier(etat, bord, tenue), recrutement: recrutement(etat, tenue, bord) } : {}),
+    ...(auQuai ? { avitaillement: avitaillement(etat, tenue, auQuai, m.porteurs.find((c) => c.id === auQuai.uid)) } : {}) };
+  const services = Object.entries(SERVICES_DU_PORT).filter(([id]) => cle === 'port' || id in contenu)
+    .map(([id, icone]): Entite => ({ ...entite(id, t(`ecran.commerce.service.${id as keyof typeof SERVICES_DU_PORT}`), []), icone, ...(contenu as Partial<Record<string, Pick<Entite, 'elements' | 'page'>>>)[id] }));
   const rumeurs = [[t('ecran.marche.production'), m.production], [t('ecran.marche.demande'), m.demande]] as const;
   return {
     'exploration.lieu': [avecIcone(entite('lieu', t(cle === 'port' ? 'ecran.commerce.lePort' : 'ecran.commerce.laHalle'), [

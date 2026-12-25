@@ -3,6 +3,7 @@
  * Contre-sort, la Dissipation étendue, le NI et les chances que lit l'IA. EER 040 l.15 ; EER 084 l.7-423 ; VDM 14 l.353 ;
  * LDB 46 l.22-24, l.130-132, l.156-162 ; LDB 17 l.23-24, l.68
  */
+import { canauxDuDomaine } from '../engine/items';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -71,7 +72,7 @@ const mage = (id: string, kind: Combatant['kind'] = 'heros', domaine = 'bete'): 
   id, label: id, kind, characteristics: { intelligence: 60, 'force-mentale': 60, sociabilite: 60 }, resilience: 3, fortune: 5,
   skills: [
     { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 },
-    { id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 10 },
+    { id: 'focalisation', spec: canauxDuDomaine(domaine)[0], characteristic: 'force-mentale', advances: 10 },
     { id: 'priere', characteristic: 'sociabilite', advances: 10 },
   ],
   talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }, { talentId: 'beni', spec: 'sigmar', times: 1 }],
@@ -227,16 +228,15 @@ describe('les DR propres au Test se lisent à l’écran', () => {
     };
     const nus = aChaqueDe(NUE, mage('m'));
     const jets = aChaqueDe(CHATEAU_DE_GHUR, mageEnArmure());
-    /** Au 5e, le DR d'un Talent entre dans la cible, à la réussite comme à l'échec. CRB 024 l.61 */
-    const DU_PORTEUR = coeur === '5e' ? [['Diction instinctive', 1]] : [];
+    // Au 5e, Diction instinctive ne donne aucun DR. CRB 021 l.344
     const A_LA_REUSSITE: [string, number][] = [...(coeur === '4e' ? [['Diction instinctive', 1] as [string, number]] : []), ['Empreint de *Ghur*', 1]];
-    expect(jets[0].avant).toEqual([...DU_PORTEUR, ...DU_LIEU, ...A_LA_REUSSITE.map(([nom, dr]) => [`${nom}, si le Test réussit`, dr])]);
+    expect(jets[0].avant).toEqual([...DU_LIEU, ...A_LA_REUSSITE.map(([nom, dr]) => [`${nom}, si le Test réussit`, dr])]);
     expect(nus.every((n) => n.avant.length === 0 && n.apres.length === 0), 'prémisse : sans armure ni lieu, aucune ligne').toBe(true);
     for (const [i, { apres, somme, jet }] of jets.entries()) {
       // Au 5e, un double borne le DR au palier Stupéfiant, lignes comptées. CRB 024 l.43-48
       if (coeur === '4e' || !isDoubleRoll(i + 1)) expect(jet.dr, `dé ${i + 1}`).toBe(garanti(nus[i].jet.dr, 'm', 'DR du dé') + somme);
       else expect(Math.abs(garanti(jet.dr, 'm', 'DR affiché')), `double ${i + 1}`).toBeGreaterThanOrEqual(STUPEFIANT);
-      expect(apres, `dé ${i + 1}`).toEqual([...DU_PORTEUR, ...DU_LIEU, ...(jet.reussi ? A_LA_REUSSITE : [])]);
+      expect(apres, `dé ${i + 1}`).toEqual([...DU_LIEU, ...(jet.reussi ? A_LA_REUSSITE : [])]);
     }
     expect(new Set(jets.map(({ jet }) => jet.reussi)), 'prémisse : réussites et échecs').toEqual(new Set([true, false]));
   }, 60_000);

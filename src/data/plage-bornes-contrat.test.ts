@@ -79,6 +79,7 @@ const POSITIONS_OUVERTES = [
   'sea-events.json::.fastVoyage.entries[]', 'sea-navigation.json::.orientation.changementDeCap.entries[]',
   'sea-navigation.json::.orientation.reperes[]', 'sea-navigation.json::.phares.voirLaLumiere[]',
   'sea-navigation.json::.poursuite.drDeltas[]', 'sea-navigation.json::.vitesseMax.table[]',
+  'sea-navigation.json::.zones[].reperes[]',
   'ship-construction.json::.standard[].lengthM', 'sites.json::.entries[]', 'structure-criticals.json::.entries[]', 'tables.json::[].entries[]',
   'tavernGames.json::[].table[]', 'weather.json::.seasons[].entries[]',
 ];
@@ -211,10 +212,11 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     expect(M.paires['min,max'], 'la population à deux bornes a disparu : la sonde ne mesure plus rien.').toBeGreaterThan(0);
   });
 
-  it('A — ce qui reste encodé par la BORNE HAUTE SEULE est INVENTORIÉ : les rangs maximaux de `talents.json`, et rien d’autre', () => {
-    const RANGS_MAXIMAUX = ['talents.json[]', 'talents.json[].variants[]'];
+  it('A — ce qui reste encodé par la BORNE HAUTE SEULE est INVENTORIÉ : les nombres de prises de `talents.json` et des options de Surincantation, le plafond d’une quantité comptée par DR, et rien d’autre', () => {
+    const RANGS_MAXIMAUX = ['talents.json[]', 'talents.json[].variants[]', 'spells.json[].surincantation[].options[]', 'spells.json[].surincantation[].options[].effects.effet.ops[]', 'spells.json[].effects.etapes[].effet.ops[]'];
     // Un RANG maximal n'est PAS une fourchette : `talents.json › max` est le nombre de fois qu'un
-    // Talent peut être pris (`null` = sans limite, `{bonusOf}` = un Bonus de Caractéristique).
+    // Talent peut être pris (`null` = sans limite, `{bonusOf}` = un Bonus de Caractéristique), celui
+    // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'une op le plafond de la quantité que ses DR font croître.
     // Aucun d100 ne le traverse — il n'a pas de borne basse à porter.
     expect(
       [...new Set(M.borneHauteSeule.map((s) => `${s.doc}${s.chemin}`))].filter((c) => !RANGS_MAXIMAUX.includes(c)),
@@ -239,7 +241,8 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     ).toEqual([]);
     const positions = paires.filter((p) => p.bornes.every((b) => bornesOuvertes.has(b))).map((p) => p.site).sort();
     expect(positions, 'les positions qui composent `plageOuverteSchema` ont changé : chacune se nomme ici.').toEqual(POSITIONS_OUVERTES);
-    const positionsAdmises = new Set(positions);
+    // Le chemin d'une donnée ne nomme pas la branche d'union que porte celui du schéma.
+    const positionsAdmises = new Set(positions.map((p) => p.replace(/\|[^.[]*$/, '')));
     expect(
       // Une variante republie les champs de tête de son entrée : sa bande est à la position de l'entrée.
       [...new Set(M.bandesOuvertes.map((s) => `${s.doc}::${s.chemin.replace('[].variants[]', '[]')}`))].filter((site) => !positionsAdmises.has(site)),
