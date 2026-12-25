@@ -488,13 +488,14 @@ static func defilement_publie(defilement: ScrollContainer) -> Dictionary:
 	}
 
 
-## Si `point` de `controle` se voit à travers chaque défilement qui le contient.
+## Si `point` de `controle` se voit à travers chaque défilement qui le découpe : un contrôle `top_level` échappe à ceux
+## de ses ancêtres.
 static func a_l_ecran(controle: Control, point: Vector2) -> bool:
-	var parent := controle.get_parent()
-	while parent != null:
-		if parent is ScrollContainer and not (parent as ScrollContainer).get_global_rect().has_point(point):
+	var noeud: Node = controle
+	while noeud != null and not (noeud is Control and (noeud as Control).top_level):
+		noeud = noeud.get_parent()
+		if noeud is ScrollContainer and not (noeud as ScrollContainer).get_global_rect().has_point(point):
 			return false
-		parent = parent.get_parent()
 	return true
 
 
