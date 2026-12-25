@@ -115,6 +115,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/inanimate.ts', 'Entités inanimées (véhicules, structures)'],
   ['src/engine/integrite.ts', 'Intégrité d’un lieu : palier, table des risques, dégradation'],
   ['src/engine/items.ts', 'Objets, possessions'],
+  ['src/engine/objetsDuSort.ts', "Magie : objets qu'un sort vise sur une cible"],
   ['src/engine/fauteDeDonnee.ts', "Faute d'une donnée d'auteur, en données, et sa phrase"],
   ['src/engine/sortDeContact.ts', 'Sort de Contact : portée et Test pour toucher sa cible'],
   ['src/engine/contrebande.ts', "Contrebande : la nature dont un lot répond là où il est, ses papiers déduits"],
