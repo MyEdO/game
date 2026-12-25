@@ -2459,8 +2459,19 @@
                   }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Bouf 'crâne : Ceux qui connaissaient l'ancien propriétaire de la tête dévorée doivent se soumettre à tous les Tests de Calme avec une pénalité de -20 pour résister à la Peur."
+                  "op": "aura",
+                  "rangeMeters": 1000,
+                  "affects": "ennemis",
+                  "passive": [
+                    {
+                      "op": "testMod",
+                      "amount": -20,
+                      "contexte": "psych",
+                      "psych": [
+                        "peur"
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -2484,43 +2495,378 @@
     "avant": "33fe7abe97800a5f",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "par": "cible",
+        "invite": "Accepter la soif de sang ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "grantTrait",
-                  "trait": {
-                    "id": "vampirique"
+            "id": "accepter",
+            "label": "L’accepter",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onHit",
+                        "on": "soi",
+                        "attackType": "melee",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "woundsDealt",
+                            "op": ">",
+                            "value": 0
+                          },
+                          "alors": {
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "lifeSteal",
+                                      "num": 1,
+                                      "den": 1
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "not",
+                                  "of": {
+                                    "kind": "has",
+                                    "who": "target",
+                                    "what": "group",
+                                    "ref": {
+                                      "id": "ogre"
+                                    }
+                                  }
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "atExpiry",
+                                        "effet": "sang-bouillant",
+                                        "flow": {
+                                          "kind": "test",
+                                          "test": {
+                                            "skill": {
+                                              "id": "calme"
+                                            },
+                                            "difficulty": "intermediaire"
+                                          },
+                                          "reussite": {
+                                            "kind": "sequence",
+                                            "etapes": []
+                                          },
+                                          "echec": {
+                                            "kind": "effet",
+                                            "effet": {
+                                              "type": "ops",
+                                              "on": "target",
+                                              "ops": [
+                                                {
+                                                  "op": "condition",
+                                                  "id": {
+                                                    "id": "sonne"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onHit",
+                        "on": "victime",
+                        "attackType": "melee",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "all",
+                            "of": [
+                              {
+                                "kind": "woundsDealt",
+                                "op": ">",
+                                "value": 0
+                              },
+                              {
+                                "kind": "any",
+                                "of": [
+                                  {
+                                    "kind": "has",
+                                    "who": "target",
+                                    "what": "trait",
+                                    "ref": {
+                                      "id": "infecte"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "target",
+                                    "what": "trait",
+                                    "ref": {
+                                      "id": "maladie"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "kind": "not",
+                                "of": {
+                                  "kind": "has",
+                                  "who": "caster",
+                                  "what": "group",
+                                  "ref": {
+                                    "id": "ogre"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "effetDurable",
+                                  "effet": "purulence",
+                                  "passive": [
+                                    {
+                                      "op": "testMod",
+                                      "amount": -30,
+                                      "menace": "maladie"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
                   }
+                ]
+              }
+            }
+          },
+          {
+            "id": "resister",
+            "label": "Y résister",
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "resistance"
                 },
-                {
-                  "op": "narrative",
-                  "text": "Festin des Damnés : La cible n'a pas besoin de mordre ses adversaires pour bénéficier des avantages de ce Trait, il lui suffit de les blesser au corps à corps. Elle peut également bénéficier de soins provenant d'autres sources."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Festin des Damnés : Si une créature souhaite résister à ce sort, elle peut tenter un Test de **Résistance Difficile (-20)** pour en ignorer les effets."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Festin des Damnés : Lorsque le sort prend fin, les non-ogres qui ont blessé au moins un adversaire au corps à corps tandis qu'ils étaient sous l'effet du sort doivent réussir un Test de **Calme Intermédiaire (+0)** ou gagner l'État *Assommé*."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Festin des Damnés : De plus, s'ils blessent un adversaire qui possède les Traits de créature Infecté ou Maladie, tout Test effectué pour en éviter les effets négatifs subit une pénalité de -30."
+                "difficulty": "difficile",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetsDeclenches",
+                      "effects": [
+                        {
+                          "trigger": "onHit",
+                          "on": "soi",
+                          "attackType": "melee",
+                          "flow": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "woundsDealt",
+                              "op": ">",
+                              "value": 0
+                            },
+                            "alors": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "caster",
+                                    "ops": [
+                                      {
+                                        "op": "lifeSteal",
+                                        "num": 1,
+                                        "den": 1
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "not",
+                                    "of": {
+                                      "kind": "has",
+                                      "who": "target",
+                                      "what": "group",
+                                      "ref": {
+                                        "id": "ogre"
+                                      }
+                                    }
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "atExpiry",
+                                          "effet": "sang-bouillant",
+                                          "flow": {
+                                            "kind": "test",
+                                            "test": {
+                                              "skill": {
+                                                "id": "calme"
+                                              },
+                                              "difficulty": "intermediaire"
+                                            },
+                                            "reussite": {
+                                              "kind": "sequence",
+                                              "etapes": []
+                                            },
+                                            "echec": {
+                                              "kind": "effet",
+                                              "effet": {
+                                                "type": "ops",
+                                                "on": "target",
+                                                "ops": [
+                                                  {
+                                                    "op": "condition",
+                                                    "id": {
+                                                      "id": "sonne"
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "trigger": "onHit",
+                          "on": "victime",
+                          "attackType": "melee",
+                          "flow": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "all",
+                              "of": [
+                                {
+                                  "kind": "woundsDealt",
+                                  "op": ">",
+                                  "value": 0
+                                },
+                                {
+                                  "kind": "any",
+                                  "of": [
+                                    {
+                                      "kind": "has",
+                                      "who": "target",
+                                      "what": "trait",
+                                      "ref": {
+                                        "id": "infecte"
+                                      }
+                                    },
+                                    {
+                                      "kind": "has",
+                                      "who": "target",
+                                      "what": "trait",
+                                      "ref": {
+                                        "id": "maladie"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "kind": "not",
+                                  "of": {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "group",
+                                    "ref": {
+                                      "id": "ogre"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "effetDurable",
+                                    "effet": "purulence",
+                                    "passive": [
+                                      {
+                                        "op": "testMod",
+                                        "amount": -30,
+                                        "menace": "maladie"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
-              ]
+              }
             }
           }
         ]
       },
       "desc": "Vous trempez votre lame favorite dans le sang d'un ennemi fraîchement tombé, ce qui vous donne plus de puissance et éveille la soif de sang chez vos alliés. Toutes les créatures de votre choix dans la Zone d'Effet gagnent le Trait de Créature Vampirique (**WFJDR** p. 343) pour la durée de ce sort. La cible n'a pas besoin de mordre ses adversaires pour bénéficier des avantages de ce Trait, il lui suffit de les blesser au corps à corps. Elle peut également bénéficier de soins provenant d'autres sources. Si une créature souhaite résister à ce sort, elle peut tenter un Test de **Résistance Difficile (-20)** pour en ignorer les effets.\n\nPendant la durée de ce sort, le sang des ennemis jaillit vers les personnes affectées, coulant le long de leurs lames, sur leurs bras et dans leurs bouches. Les ogres ne sont pas gênés par cet effet (la plupart s'en délectent), mais les autres créatures trouvent généralement cette situation fort déstabilisante. Lorsque le sort prend fin, les non-ogres qui ont blessé au moins un adversaire au corps à corps tandis qu'ils étaient sous l'effet du sort doivent réussir un Test de **Calme Intermédiaire (+0)** ou gagner l'État *Assommé*. De plus, s'ils blessent un adversaire qui possède les Traits de créature Infecté ou Maladie, tout Test effectué pour en éviter les effets négatifs subit une pénalité de -30.",
-      "maison": "Valeur maison : les créatures choisies dans la Zone d'Effet sont le lanceur et ses alliés ; aucune ne souhaite résister (ADE2 02 l.808), #5332.",
+      "maison": "Valeur maison : les créatures choisies dans la Zone d’Effet sont le lanceur et ses alliés (ADE2 02 l.808), #5332.",
       "target": {
         "kind": "area",
         "span": "diameter",
@@ -2731,22 +3077,21 @@
     "avant": "09a3eeba6bb164da",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Goûtemort : En consommant une partie d'un cadavre, vous apprenez quand et comment la créature est morte."
-                }
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "reveler",
+              "quoi": "mort",
+              "champs": [
+                "cause",
+                "date"
               ]
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -2781,7 +3126,8 @@
                     "perSL": {
                       "every": 1,
                       "amount": -1
-                    }
+                    },
+                    "localisationAuHasard": true
                   }
                 ]
               }
@@ -2796,7 +3142,8 @@
                     "op": "wounds",
                     "amount": 10,
                     "ignoreTB": false,
-                    "ignoreAP": false
+                    "ignoreAP": false,
+                    "localisationAuHasard": true
                   },
                   {
                     "op": "condition",
@@ -2836,7 +3183,8 @@
                                   "op": "wounds",
                                   "amount": 10,
                                   "ignoreTB": false,
-                                  "ignoreAP": false
+                                  "ignoreAP": false,
+                                  "localisationAuHasard": true
                                 }
                               ]
                             }
@@ -2846,8 +3194,32 @@
                     ]
                   },
                   {
-                    "op": "narrative",
-                    "text": "La Gueule : Si une créature se trouve à l'intérieur de la Gueule à ce moment précis, elle subit immédiatement une Blessure Critique à un emplacement choisi au hasard."
+                    "op": "atExpiry",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "condition": "empetre"
+                        },
+                        "op": ">=",
+                        "value": 1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "blessureCritique",
+                              "lieu": "aleatoire"
+                            }
+                          ]
+                        }
+                      }
+                    }
                   }
                 ]
               }
@@ -8459,26 +8831,27 @@
     "avant": "f2428bf68fce99a9",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "testMod",
+              "amount": 10,
+              "skills": [
                 {
-                  "op": "narrative",
-                  "text": "Commander la Légion : Vous pouvez donner un ordre à n'importe quel allié dans votre ligne de vue."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Commander la Légion : Tout Test de Commandement que vous effectuez en conséquence bénéficie d'un bonus de +10."
+                  "id": "commandement"
                 }
-              ]
+              ],
+              "usage": "prochain"
+            },
+            {
+              "op": "narrative",
+              "text": "Commander la Légion : Vous pouvez donner un ordre à n'importe quel allié dans votre ligne de vue."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -8487,22 +8860,16 @@
     "avant": "1f2b5391949b5e40",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "En Bon Ordre : Tant que le Miracle est actif, n'importe lequel de vos alliés peut rompre le combat sans permettre à l'ennemi de gagner 1 Avantage et de porter une attaque gratuite (voir Fuite en page 165 de **WFJDR**)."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "fuiteSansRiposte"
             }
-          }
-        ]
+          ]
+        }
       },
       "desc": "Sachant que la situation est désespérée, vous priez pour que vos forces ne subissent pas une déroute désastreuse. Tant que le Miracle est actif, n'importe lequel de vos alliés peut rompre le combat sans permettre à l'ennemi de gagner 1 Avantage et de porter une attaque gratuite (voir Fuite en page 165 de **WFJDR**)."
     }
@@ -8599,30 +8966,25 @@
               }
             },
             "flow": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "grantTalent",
-                        "talent": {
-                          "id": "sans-peur",
-                          "choix": true
-                        },
-                        "enPlus": 1
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "Dévotion de la Vierge Guerrière : Cet ennemi peut être soit un individu en particulier, soit une espèce en particulier."
-                      }
-                    ]
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "sans-peur",
+                      "choix": true
+                    },
+                    "enPlus": 1
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Dévotion de la Vierge Guerrière : un individu en particulier"
                   }
-                }
-              ]
+                ]
+              }
             }
           }
         ]
@@ -8634,9 +8996,22 @@
           "charOf": "force-mentale"
         },
         "affects": {
-          "kind": "relation",
-          "who": "target",
-          "is": "allie"
+          "kind": "all",
+          "of": [
+            {
+              "kind": "relation",
+              "who": "target",
+              "is": "allie"
+            },
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "myrmidien"
+              }
+            }
+          ]
         }
       }
     }
@@ -8646,26 +9021,25 @@
     "avant": "49ef1f7b597aa157",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Fureur Vengeresse : Tant que le Miracle est actif, vous devez Charger et attaquer l'ennemi impénitent le plus proche."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Fureur Vengeresse : Vous pouvez relancer tous les jets de Compétence Corps à Corps que vous effectuez tant que le Miracle est actif."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "tourImpose",
+              "geste": "attaquer",
+              "parmi": "adversaires"
+            },
+            {
+              "op": "freeReroll",
+              "competences": [
+                "corps-a-corps"
+              ],
+              "cadence": "illimitee"
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -22262,14 +22636,37 @@
                       }
                     }
                   },
+                  "localisation": "corps",
                   "ignoreTB": false,
                   "ignoreAP": true
-                },
-                {
-                  "op": "narrative",
-                  "text": "In addition, one of the target's magic items (randomly determined) is destroyed if you pass a **Challenging (+0) Willpower** Test."
                 }
               ]
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire",
+              "jeteur": "auteur"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "objetPerdu",
+                    "tirage": "auHasard",
+                    "parmi": "magiques"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
             }
           }
         ]

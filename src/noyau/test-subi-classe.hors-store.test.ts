@@ -78,7 +78,7 @@ function decor(): Combatant {
  *  l'instantané se prend AVANT la porte, qui peut jouer INLINE — le comparé doit donc ignorer ses
  *  ajouts, pas l'inverse. */
 const lesAutres = (exclus: readonly string[] = []): string =>
-  JSON.stringify(get().party.filter((c) => c.id !== 'h3' && !exclus.includes(c.id)).map(({ passifsProjetes: _aura, ...c }) => c)).replace(/\b(it|lo)-\d+\b/g, '$1-#');
+  JSON.stringify(get().party.filter((c) => c.id !== 'h3' && !exclus.includes(c.id)).map(({ passifsProjetes: _aura, attackedThisRound: _trace, ...c }) => c)).replace(/\b(it|lo)-\d+\b/g, '$1-#');
 
 /** Ce qu'une branche a pu PRODUIRE sur le sujet : sa fiche, plus les dépôts qu'une op peut faire
  *  ailleurs dans l'état (effet programmé, drapeau, intermède, fenêtre ouverte). Le JOURNAL en est exclu : la
@@ -261,7 +261,7 @@ function dureeDuSort(n: Noeud): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultU
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit son lanceur, le DR
   // du Test d'Incantation et la Durée que son producteur pose (`ctxDuLancer`, #5363).
-  const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), alliesAuContact: releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { auteurId: 'h1', drDIncantation: 2, drDOption: 2, ...dureeDuSort(n) } : {}) };
+  const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), alliesAuContact: releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { source: { ...n.source, lancer: { parId: 'h1', dr: 2 } }, auteurId: 'h1', drDIncantation: 2, drDOption: 2, ...dureeDuSort(n) } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   if (!opsRetenues(ops, (o) => estOpDIntermede(o as unknown as GameOp)).next().done) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });

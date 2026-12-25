@@ -125,6 +125,9 @@ function noeudsTest(f: unknown, out: NoeudTest[] = []): NoeudTest[] {
   return out;
 }
 
+/** Le Flow joue-t-il un `test` d'emblée, sans Condition ni effet à armer ? */
+const joueUnTest = (f: Flow | undefined): boolean => f?.kind === 'test' || (f?.kind === 'sequence' && f.etapes.some(joueUnTest));
+
 /** L'ENTITÉ PORTEUSE du sort d'où vient le nœud — tout producteur réel la passe à la porte, et un
  *  Test enfoui dans une branche en dérive son enjeu. */
 function sourceDuSort(node: NoeudTest): EffectSource {
@@ -245,10 +248,10 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
   });
 
   it('T5 — Test IMBRIQUÉ dans la branche : la 2ᵉ suspension s’ouvre sur le SUJET, meta sérialisable', () => {
-    // Le nœud de `spells.json` dont la branche porte elle-même un `test` (trouvé par sa forme).
+    // Le nœud de `spells.json` dont l'échec joue lui-même un `test` (trouvé par sa forme).
     const node = spells
       .flatMap((sp) => noeudsTest(sp.effects))
-      .find((n) => noeudsTest(n.echec).length > 0 || noeudsTest(n.reussite).length > 0)!;
+      .find((n) => joueUnTest(n.echec))!;
     expect(node, 'aucun nœud de sort à Test imbriqué — le scan a glissé').toBeTruthy();
     const sujet = decor();
     routeTriggeredTest(get, set, sujet, heros('h4'), node, { auteurId: null, idNeuf: idsDeTest, label: 'Sort à second jet', source: sourceDuSort(node) });
