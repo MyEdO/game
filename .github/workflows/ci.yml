@@ -5,6 +5,7 @@ on:
     branches: ['chantier/**', 'feat/**']
   merge_group:
     types: [checks_requested]
+  workflow_dispatch:
 
 # `main` n'avance que par la FILE DE FUSION (#2178, scripts/ops/ruleset-main.mjs) : ses checks requis
 # se jouent sur le commit de file (`merge_group`), qui est le sha poussé sur `main` — aucun run sur
@@ -34,13 +35,18 @@ on:
 # l'entrée en file tant qu'elle n'est pas verte. Un job matrice (`suite`) sauté ne déplie pas sa matrice : ses
 # checks requis, nommés par partie, manquent à la tête de la PR jusqu'à ce que `suite.yml` les y pose.
 #
+# L'ESSAI (`workflow_dispatch`, #5041) : `gh api -X POST repos/MyEdO/game/actions/workflows/ci.yml/dispatches -f ref=<branche>` joue sur la tête d'une branche tous les
+# jobs de file sauf `suite`, que `suite.yml` joue sur la PR, et `branche`, dont un check sauté masquerait le rouge du push.
+# Un lot s'y prouve pendant que sa suite tourne, au lieu de se faire éjecter de la file. Sa course a son propre groupe :
+# elle n'annule pas celle du push.
+#
 # LE MÊME ARBRE NE SE REJOUE PAS (#5041) : quand le commit de file a l'arbre de la tête de la PR (`arbreDeLaTete`,
 # scripts/gates/classerPush.mjs), les gates que cette tête a déjà jouées pour entrer en file (`gatesDeLaTete`)
 # y sont SAUTÉES par le prologue, comme celles d'un push qu'elles ne lisent pas.
 # Un rouge hors de ce sous-ensemble se découvre en file, qui éjecte la PR (`causeDEjection`,
 # scripts/ops/etapesDuTrain.mjs).
 concurrency:
-  group: ci-${{ toJSON(github.event.merge_group.head_commit.message || github.ref) }}
+  group: ci-${{ github.event_name == 'workflow_dispatch' && 'essai-' || '' }}${{ toJSON(github.event.merge_group.head_commit.message || github.ref) }}
   cancel-in-progress: true
 
 # UN JOB VÉRIFIANT = UN GROUPE de gates qui tourne en PARALLÈLE des autres (#2178) ; le rejeu local
@@ -92,7 +98,7 @@ jobs:
   # `actions: read`. Sa base est la base commune avec `origin/main`, que `fetch-depth: 0` porte.
   branche:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'push' }}
+    if: ${{ github.event_name != 'merge_group' }}
     timeout-minutes: 30
     permissions:
       actions: read
@@ -145,7 +151,7 @@ jobs:
   # Les LECTEURS de docs/ et docs/raw/.
   docs:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
       - id: depot
@@ -194,7 +200,7 @@ jobs:
   # `docs` (`LANE_LOCALE_DE_JOB`).
   docs-tests:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
       - id: depot
@@ -228,7 +234,7 @@ jobs:
   # `noyau:chargement` se joue ici pour répartir la durée de la course de file entre les jobs (#3412, #5037).
   types:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     permissions:
       contents: read
@@ -282,7 +288,7 @@ jobs:
   # `godot:coop` (#3009) : le relay local (`server/` installé pour lui seul) et la coop jouée par deux processus Godot.
   godot:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
       - id: depot
@@ -319,7 +325,7 @@ jobs:
   # écran virtuel et le rendu logiciel de Mesa ; Forward+ se joue au canari (`godot-rendus-forward`, #5037).
   godot-rendus:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     env:
       # Deux fils de rastérisation Mesa par recette, deux recettes de front sur quatre vCPU.
@@ -355,7 +361,7 @@ jobs:
   # (`projets/jeu-de-role/godot.ts`), puis les jeux de son lot (`projets/jeu-de-role/recettes/lot.mjs`), en natif.
   jeu-de-role-recette:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
       - id: depot
@@ -387,7 +393,7 @@ jobs:
   # (`lot-de-recettes.mjs --natif`), sans export ni navigateur ; `canari.yml` joue le lot natif entier.
   godot-recette:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
       - id: depot
@@ -425,7 +431,7 @@ jobs:
   # `dist/ubersreik/`, de même, après elle, qui joue chaque fois qu'elle joue (son `lit` contient le sien, ECRIT_LU).
   roguelite-recette:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
       - id: depot
@@ -490,7 +496,7 @@ jobs:
   # (#7007), se joue au canari (`canari.yml`, #5041).
   lustrie-recette:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
       - id: depot
@@ -530,7 +536,7 @@ jobs:
   # l'histoire, elle n'est jamais sautée.
   types-hooks:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
       - id: depot
@@ -565,7 +571,7 @@ jobs:
   # file entre les jobs (#3412).
   corpus:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
       - id: depot
@@ -603,7 +609,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partie: [1, 2, 3]
+        partie: [1, 2, 3, 4, 5, 6]
     env:
       WFRP_TEST_PARTIE: ${{ matrix.partie }}/${{ strategy.job-total }}
     steps:
@@ -648,7 +654,7 @@ jobs:
   # ne se cache pas.
   migrations:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'merge_group' }}
+    if: ${{ github.event_name != 'push' }}
     timeout-minutes: 30
     steps:
       - id: depot
