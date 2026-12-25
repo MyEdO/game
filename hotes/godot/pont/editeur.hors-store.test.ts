@@ -47,6 +47,7 @@ import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { CIBLE_D_APPARTENANCE } from '../../../src/data/schemas/grammaire/sousListes';
 import { VOCABULAIRES } from '../../../src/data/schemas/grammaire/vocabulaires';
 import type { Fragment } from '../../../src/data/schemas/source/decoupe';
+import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
 
 interface Edition {
   vue: { zones: ZonesDeLEditeur; couche: number };
@@ -1310,9 +1311,9 @@ describe('l’éditeur de carte par le pont, le combat et l’ameublement', () =
     for (const edition of [{ geste: 'relancer', etape: 'niveau' }, { geste: 'tirer', generateur: 'absent' }]) expect(erreurDe(appel('editer', { edition })).categorie, JSON.stringify(edition)).toBe('validation');
 
     const tire = presser(pose, 'tirage/tirer/pnj-de-l-empire');
-    expect(etapes(tire).map((l) => l.split(' : ')[0])).toEqual(['Espèce', 'Carrière', 'Niveau', 'Sexe']);
+    expect(etapes(tire).map((l) => l.split(' : ')[0])).toEqual(['Espèce', 'Carrière', 'Niveau', 'Sexe', 'Trait de caractère', 'Motivation', 'Ambition', 'Manie']);
     const relance = presser(tire, 'tirage/etape/niveau/relancer');
-    expect(etapes(relance).map((l, i) => l === etapes(tire)[i]), 'le Niveau seul change').toEqual([true, true, false, true]);
+    expect(etapes(relance).map((l, i) => l === etapes(tire)[i]), 'le Niveau seul change').toEqual([true, true, false, true, true, true, true, true]);
     const fige = presser(relance, 'tirage/figer');
     expect(etapes(fige)).toEqual([]);
     expect(erreurDe(appel('editer', { edition: { geste: 'relancer', etape: 'niveau' } })).categorie).toBe('validation');
@@ -1520,7 +1521,7 @@ describe('l’éditeur de carte par le pont, l’inspecteur d’arête', () => {
     expect(inspecte('arete/suspendu')).toMatchObject({ texte: 'Chute si l’on se suspend d’abord : 0.5 m' });
 
     e = presser(boutonDe(e, 'arete/supprimer'));
-    expect(e.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => !id.startsWith('scene/') && !/^valeur\/(startMessage|magie|origineDuReleve|fleuve|quais|pontons|batiments|emprises|courbesDeNiveau|terrasses|montees|sols)/.test(id) && !['nommer', 'identifier', 'decrire', 'drapeau'].includes(id)), 'l’arête supprimée, l’inspecteur de la scène').toEqual([]);
+    expect(e.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => !id.startsWith('scene/') && !/^valeur\/(startMessage|magie|origineDuReleve|fleuve|quais|pontons|batiments|emprises|milieux|provenanceDesMilieux|courbesDeNiveau|terrasses|montees|sols)/.test(id) && !['nommer', 'identifier', 'decrire', 'drapeau'].includes(id)), 'l’arête supprimée, l’inspecteur de la scène').toEqual([]);
   });
 });
 
@@ -2301,7 +2302,7 @@ describe('le retrait d’un champ que son objet exige, par le pont (#3606)', () 
   const scene = {
     ...emptyScene('retrait', 6, 6),
     dialogues: [{ id: 'dlg-flux', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une porte close.', choices: [{ id: 'choix1', label: 'Entrer', flow: FLUX }] }] }],
-    entities: [{ id: 'ombre', kind: 'personnage', pos: { x: 1, y: 1 }, creature: { id: 'l-ombre-du-fleuve' }, statblock: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, 'ombre') }],
+    entities: [{ id: 'ombre', kind: 'personnage', pos: { x: 1, y: 1 }, creature: { id: 'l-ombre-du-fleuve' }, statblock: statblockDeLaCreature(findCreatureById('l-ombre-du-fleuve')!, 'ombre', sourceDeLaGraine) }],
     effectZones: [{ id: 'z-porte', label: 'Pont-levis', area: { kind: 'rect', x: 3, y: 1, w: 1, h: 1 }, crossTest: { skill: { id: 'athletisme' }, difficulty: 'intermediaire', gate: { kind: 'flag', expr: 'pont_baisse' } } }],
   };
   const projet = { ...servi, scenes: [scene, ...servi.scenes] };

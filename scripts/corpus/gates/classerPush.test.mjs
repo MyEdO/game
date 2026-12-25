@@ -24,7 +24,7 @@ const sautables = gatesSautables({ gates, ecritLu: ECRIT_LU })
 // ce fichier. La mesure `lit` est déclarative ; ce cas la confronte au CODE ATTEINT.
 //
 // Un DOCUMENT de donnée importé (`src/data/**.json`, `src/scenes/**.json`) n'est pas du code : sa prose qui
-// cite `CLAUDE.md` (`src/data/river-criticals.json`) ne lit aucun fichier ; un autre `.json` de la fermeture
+// cite `CLAUDE.md` (`src/data/critiques-de-coque.json`) ne lit aucun fichier ; un autre `.json` de la fermeture
 // (configuration) reste jugé.
 // ANGLES MORTS, dits : le grain est la LIGNE d'un module local, et le corpus vient de la fermeture
 // transitive d'imports de `ecrivainsAtteints.mjs` — un chemin CONSTRUIT dynamiquement (`join(base,

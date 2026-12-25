@@ -15,6 +15,7 @@ import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { poserLeNiveau } from './hameau.testkit';
 import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
 import { contractDisease } from '../../../../src/engine/disease';
+import { enJours } from '../../../../src/engine/maladie.testkit';
 import { t } from '../../../../src/i18n';
 import { COND, DESIGNATIONS, hasCondition, limiteDeCritiques, reserveDuHeros } from '../../../../src/noyau';
 import { humanizeRefus } from '../noyau';
@@ -79,7 +80,7 @@ describe('l’Auberge relais', () => {
       const malade = e.roster.find((h) => h.c.id !== soigneur.c.id)!;
       const ids = [soigneur.c.id, malade.c.id];
       const arrivees = ids.map((id) => lieu(e, id)!.depuis);
-      malade.c.diseases = [contractDisease('infection-mineure', { incubation: 0, duration: 6 })!];
+      malade.c.diseases = [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!];
       const restant = () => e.heros(malade.c.id)!.c.diseases![0].minutesLeft;
       const minuit = (dayIndex(e.etat.gameTime) + 1) * MINUTES_PER_DAY;
       e.etat.avancerLHorloge(minuit - e.etat.gameTime);
@@ -93,7 +94,7 @@ describe('l’Auberge relais', () => {
       const avant = restant();
       expect(ameliorer(e, 'relais')).toBeNull();
       jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, MINUTES_PER_DAY / 2)]);
-      expect(restant()).toBe(avant - 2 * MINUTES_PER_DAY);
+      expect(restant()).toBe(avant - MINUTES_PER_DAY / 2 - MINUTES_PER_DAY);
       expect(ids.map((id) => lieu(e, id)!.depuis)).toEqual(arrivees);
 
       const relue = relireLaPartie(e);
@@ -370,7 +371,7 @@ describe('le soin de l’hospice', () => {
     try {
       expect(refus).toBeNull();
       const opere = e.heros(id)!.c;
-      expect(e.journal.join(' '), 'le chirurgien opère, pas la sœur').toMatch(/Chirurgien opère /);
+      expect(e.journal.join(' '), 'le chirurgien opère, pas la sœur').toMatch(/Chirurgien (opère|achève l'opération)/);
       expect(opere.traumas?.some((x) => x.needsSurgery), 'la plaie réparée').toBe(false);
       expect(hasCondition(opere, COND.hemorragique), 'aucune Hémorragie laissée au séjour').toBe(false);
       expect(e.heros(id)!.sejour?.ou).toBe('hospice');

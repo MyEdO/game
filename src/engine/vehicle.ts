@@ -5,13 +5,14 @@
  * exactement comme une créature (langue UNIQUE `GameOp`/`applyOps`). Les montures restent, elles, des
  * créatures (`creatures.json`) ; ce module ne couvre que les coques inertes (chariots, barges, navires).
  *
- * Tables de Localisation/Critiques de la coque (`hull.locationTable`/`criticalTable`) : lues par `./shipCritical`.
+ * Tables de Localisation/Critiques de la coque (`voies-de-deplacement.json`) : lues par `./shipCritical`.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
   Combatant,
   DIFFICULTE_PAR_DEFAUT,
+  AuthoredShipPoste,
   VehicleData,
   type Difficulty,
   type LigneDeModificateur,
@@ -20,22 +21,22 @@ import { ligneDeRegle } from './reglesChiffrees';
 import { RNG, d10 } from './dice';
 import { inanimateCombatant } from './inanimate';
 import { rollTest, isImpressiveFailure, isAstoundingFailure, type JetDeTest, type TestResult } from './tests';
-import { COND } from './conditions';
+import { bonus } from './characteristics';
 import { getTestPolicy } from './testPolicy';
-import type { MilieuDeNavigation } from './shipBuild';
 import type { TestDesigne } from './skills';
 
-export type CombatantAvecMilieuNaval = Combatant & {
-  /** MSRC 07 l.48-58, l.72-94 ; MDG 13 l.571-582, l.656-664. */
-  milieuNaval?: MilieuDeNavigation;
+/** Une coque qui fait un trajet. */
+export type CombatantEnVoie = Combatant & {
+  /** La voie du trajet qu'elle fait (`voies-de-deplacement.json`). MSRC 07 l.48-58, l.72-94 ; MDG 13 l.571-582, l.656-664. */
+  voie?: string;
 };
 
 /** Adaptateur de `inanimateCombatant` (builder UNIQUE des objets inanimés) pour une coque de véhicule
  *  depuis sa facette `hull` (Endurance + Blessures). `undefined` si le véhicule n'a pas de profil de coque
  *  (transports sans entité à PV). */
 export function vehicleCombatant(
-  v: VehicleData, id = `vehicle-${v.id}`, milieuNaval: MilieuDeNavigation | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): CombatantAvecMilieuNaval | undefined {
+  v: VehicleData, id = `vehicle-${v.id}`, voie: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): CombatantEnVoie | undefined {
   if (!v.hull) return undefined;
   const coque = inanimateCombatant({
     id,
@@ -45,8 +46,12 @@ export function vehicleCombatant(
     hull: { e: v.hull.char.endurance, woundsB: v.hull.char.B },
     footprint: v.hull.footprint, // EMPREINTE de grille (côté N×N) autorée — découplée de la Taille créature
   }, cat);
-  return v.ship && milieuNaval ? { ...coque, milieuNaval } : coque;
+  return voie ? { ...coque, voie } : coque;
 }
+
+/** L'artillerie de conception du véhicule `v`, une entrée par pièce. HEPG 11 l.52-76 ; TOS 23 l.9-17 */
+export const postesDeSerie = (v: VehicleData): AuthoredShipPoste[] | undefined =>
+  v.postes?.flatMap(({ nombre, ...poste }) => Array.from({ length: nombre }, () => poste));
 
 // ── RÉPARATION DES VÉHICULES (EDOC 07 l.349-355) ──────────────────────────────────────
 
@@ -98,21 +103,6 @@ export function repairVehicleAttempt(p: VehicleRepairParams): VehicleRepairResul
 
 // ── COURSE FORCÉE D'UN ATTELAGE (EDOC 07 l.229, l.253) ────────────────────────────────
 
-export interface ForcedPaceAnimal {
-  /** Valeur TESTÉE de Résistance de la bête. */
-  valeurResistance: number;
-  /** Bonus d'Endurance de la bête, réducteur des Blessures de EDOC 07 l.253. */
-  be?: number;
-}
-
-export interface ForcedPaceAnimalOutcome {
-  resistance: TestResult;
-  /** États octroyés, par id STABLE (`COND.extenue`) — un élément par pion. */
-  etats: string[];
-  /** Blessures à infliger à la bête (EDOC 07 l.253), 0 hors Échec Stupéfiant. */
-  blessures: number;
-}
-
 /**
  * Ligne NOMMÉE du modificateur du Test de Conduite d'attelage au kilomètre courant, liée à sa fiche ;
  * `null` au premier kilomètre — EDOC 07 l.229. SOURCE UNIQUE : toute surface qui annonce ou qui roule ce
@@ -124,31 +114,22 @@ export function ligneAllureForcee(kmDejaCourus: number | undefined = 0, cat: Cat
 
 /** Le jet de Résistance d'une bête de trait, sans fiche de combattant. EDOC 07 l.229 */
 export const RESISTANCE_DE_LA_BETE: TestDesigne = { skill: { id: 'resistance' } };
-const JET_DE_LA_BETE: JetDeTest = { porteur: null, teste: RESISTANCE_DE_LA_BETE };
 
 /** EDOC 07 l.229 */
 export const DIFFICULTE_DE_LA_BETE: Difficulty = 'intermediaire';
 
-/**
- * Le Test de Résistance d'UNE bête de l'attelage, une fois le conducteur en échec — EDOC 07 l.229 :
- * « chacun doit réussir un Test de Résistance Intermédiaire (+0) ou acquérir un État *Exténué* », et
- * EDOC 07 l.253 : « Un Échec Impressionnant ou pire sur n'importe quel Test de Résistance d'un animal
- * impose un État *Exténué* supplémentaire, et un Échec Stupéfiant coûte à la bête 1d10 Blessures en
- * plus (modifié par le Bonus d'Endurance, avec un minimum de 1). »
- *
- * PUR : RNG injecté, aucun État posé (les ids sont RENDUS).
- */
-export function forcedPaceBeastCheck(a: ForcedPaceAnimal, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ForcedPaceAnimalOutcome {
-  const resistance = rollTest(JET_DE_LA_BETE, a.valeurResistance, DIFFICULTE_DE_LA_BETE, rng, 0, undefined, cat);
-  const etats: string[] = [];
-  if (!resistance.success) etats.push(COND.extenue);
+/** Ce que coûte à une bête repassée au pas son Test de Résistance `jet` : ses États Exténué, et si elle perd des
+ *  Blessures. EDOC 07 l.229, l.253 */
+export function epreuveDeLaBete(jet: Pick<TestResult, 'success' | 'sl'>, cat: Catalogue = catalogueDuProcessus()): { etats: number; blesse: boolean } {
   const { paliers } = getTestPolicy(cat);
-  if (isImpressiveFailure(resistance.success, resistance.sl, paliers)) etats.push(COND.extenue);
-  const blessures = isAstoundingFailure(resistance.success, resistance.sl, paliers)
-    ? Math.max(1, d10(rng) - (a.be ?? 0))
-    : 0;
-  return { resistance, etats, blessures };
+  return {
+    etats: jet.success ? 0 : isImpressiveFailure(jet.success, jet.sl, paliers) ? 2 : 1,
+    blesse: isAstoundingFailure(jet.success, jet.sl, paliers),
+  };
 }
+
+/** Les Blessures que perd la bête d'Endurance `endurance`, son dé tombé à `de`. EDOC 07 l.253 */
+export const blessuresDeLaBete = (de: number, endurance: number): number => Math.max(1, de - bonus(endurance));
 
 /** La Difficulté du Test de Conduite d'attelage d'un kilomètre au pas de course. EDOC 07 l.229 */
 export const DIFFICULTE_DE_L_ALLURE_FORCEE: Difficulty = 'intermediaire';

@@ -5,7 +5,7 @@
  */
 import { expect } from 'vitest';
 import { BORNES, caracteresAuPlus, type Commande } from './vue';
-import { verbe, type table } from './hote.testkit';
+import { departagerLInitiative, verbe, type table } from './hote.testkit';
 import type { Reponse } from './serveur';
 
 /** Le texte d'une réponse tient ses bornes : lignes, largeur de chaque ligne, caractères. */
@@ -21,6 +21,7 @@ export function tientSesBornes(nom: string, commande: Commande, r: Reponse, erre
  *  journal d'un tour de combat tiennent leurs bornes. */
 export function lesBornesDuCombat(t: ReturnType<typeof table>, scenario: string): void {
   tientSesBornes('nouvelle', 'nouvelle', t.nouvelle(scenario, { graine: 7 }));
+  departagerLInitiative(t, (nom, r) => tientSesBornes(nom, 'jouer', r));
   tientSesBornes('fenetreValider', 'jouer', t.jouer(verbe('fenetreValider', 'debutDuRound')));
   const vue = t.lire('vue');
   tientSesBornes('vue', 'vue', vue);

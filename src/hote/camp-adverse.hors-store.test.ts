@@ -24,6 +24,7 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave, type SaveG
 import { deuxCompagnies } from '../noyau/compagnies.testkit';
 import { effectifDeLaCompagnie, herosPlaces, placeDuHeros } from '../noyau/compagnies';
 import { actorIn } from '../noyau/monde/combatants';
+import { SANS_DEROUTE } from '../noyau/banc.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
@@ -38,7 +39,7 @@ import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import type { WorldMap } from '../noyau/worldMap';
 import type { GameOp } from '../engine/ops';
 
-const ENTREES = { graine: 7, regles: {}, cadence: 'auto', desFixes: false } as const;
+const ENTREES = { graine: 7, regles: SANS_DEROUTE, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 12;
 /** Le jeu ouvert, qui écrit et relit ses sauvegardes : douze héros au groupe, sans format de contenu. */
 const JEU = { id: 'jeu-du-camp-adverse', tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
@@ -50,7 +51,7 @@ const PILOTES: ProfilDeCompagnie = {
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);
 
 /** La lisière en plein jour : les rencontres `bataille` et `souillee`, dont l'adversaire s'ancre au point d'entrée
- *  `adverse`, la seconde avec un mutant corrompu, et la rencontre `gobelins`, sans adversaire. */
+ *  `adverse`, la seconde avec un mutant corrompu qui tient plus d'un round, et la rencontre `gobelins`, sans adversaire. */
 function lisiere(): Scene {
   const adversaire = { id: 'adverse' };
   return buildScene({
@@ -59,7 +60,7 @@ function lisiere(): Scene {
     encounters: [
       { id: 'bataille', adversaire },
       { id: 'gobelins', enemies: [{ creature: { id: 'jeune-gobelin' }, pos: { x: 22, y: 14 } }] },
-      { id: 'souillee', adversaire, enemies: [{ statblock: { type: 'statblock', char: {}, label: 'Mutant', traits: [{ id: 'corruption', arg: 'mineure' }] }, pos: { x: 22, y: 14 } }] },
+      { id: 'souillee', adversaire, enemies: [{ statblock: { type: 'statblock', char: { B: 200 }, label: 'Mutant', traits: [{ id: 'corruption', arg: 'mineure' }] }, pos: { x: 22, y: 14 } }] },
     ],
   });
 }
@@ -139,7 +140,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     try {
       const destinAvant = effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === 'c1')!.fate!;
       expect(destinAvant, 'le membre n’a pas de Destin à dépenser').toBeGreaterThan(0);
-      const entree = partie.entrer({ scene: lisiere(), combat: { rencontre: 'souillee', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1', 'c2'] }] } } });
+      const entree = partie.entrer({ scene: lisiere(), combat: { rencontre: 'souillee', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1', 'c2', 'c3', 'c4', 'c5'] }] } } });
       // Le journal de combat, seule surface de la bande de fin de combat jouée d'office, se lit tant que le combat est ouvert.
       const journalDeCombat = new Map<string, EntreeDuJournal>();
       const issue = jouerLaRencontre(rouverte, [entree], { ecouter: () => { for (const e of partie.etat().battle?.log ?? []) journalDeCombat.set(JSON.stringify(e.entree), e.entree); } });

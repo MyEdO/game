@@ -61,10 +61,10 @@ import { conclureLaPrise, nomDeLOffreVisee, offreAuNegoce, refusDeLOffre, type P
 import { OCCUPER_LE_TOUR, refusDOrdonner } from './tourDeCampagne';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
-import { rollMerchantOpposition, rollMerchantSkill } from '../engine/seaVoyage';
 import { fromBrass, type Money } from '../engine/money';
 import type { Applique } from '../engine/faits';
-import { battleRng } from './battleRng';
+import type { PlayerText } from '../i18n/playerText';
+import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import { ouvrirLEtape, testeurDOffice } from './rollSeam';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
@@ -79,6 +79,7 @@ import {
   porteurDuChoix,
   refusDuNegoce,
   sansMarchander,
+  opposantMaritime,
   sansMarchandeur,
   type IssueDuNegoce,
   type PrixAu,
@@ -271,15 +272,28 @@ export function offresDInterlude(s: EtatDesServices, compagnie?: IdDeCompagnie):
     etablissement.offres.filter((offre) => offre.when && exigeLInterlude(offre.when)).map((offre) => ({ etablissement, offre })));
 }
 
-/** Le Flow `flow` de l'offre de l'établissement `etablissement`, chaque effet `ouvrirLEtablissement` tourné vers lui, et vers
- *  la compagnie `compagnie` qui la prend quand elle est donnée ; chaque Test enjeué à la sorte de l'établissement. Immuable.
- *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 */
-export function avecLEtablissement(flow: Flow, etablissement: { id: string; kind: string }, cat: Catalogue, compagnie?: IdDeCompagnie): Flow {
+/** L'id du lieu dont la compagnie `compagnie`, celle du groupe par défaut, prend une offre. */
+const lieuDeLaPrise = (s: EtatDesServices, compagnie: IdDeCompagnie | undefined): IdDeLieu =>
+  garanti(lieuDuGroupe(s, compagnie), 'offre', 'lieu de l’établissement').id;
+
+/** Le Flow `flow` de l'offre de l'établissement `etablissement` du lieu `lieu`, chaque effet `ouvrirLEtablissement`,
+ *  `engagerAGages`, et `engendrer` à `relance` sans `lieu`, tourné vers lui, et les deux premiers vers la compagnie `compagnie`
+ *  qui la prend quand elle est donnée ; chaque Test enjeué à la sorte de l'établissement. Immuable.
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 ; MyEdO/game#7489 */
+export function avecLEtablissement(flow: Flow, lieu: IdDeLieu, etablissement: { id: string; kind: string }, cat: Catalogue, compagnie?: IdDeCompagnie): Flow {
+  const id = idDEtablissementSchema.parse(etablissement.id);
+  const noeud = { lieu: { id: lieu }, etablissement: { id } };
+  const preneuse = compagnie === undefined ? {} : { compagnie: { id: compagnie } };
   const enjeu = combatStakeRef('offre-test', { entryId: etablissement.kind }, cat);
   return reecrireFlow(flow, (n) => {
     if (n.kind === 'test') return { ...n, test: poserEnjeu(n.test, enjeu) };
-    if (n.kind !== 'effet' || n.effet.type !== 'ouvrirLEtablissement') return n;
-    return { ...n, effet: { ...n.effet, etablissement: { id: idDEtablissementSchema.parse(etablissement.id) }, ...(compagnie === undefined ? {} : { compagnie: { id: compagnie } }) } };
+    if (n.kind !== 'effet') return n;
+    switch (n.effet.type) {
+      case 'ouvrirLEtablissement': return { ...n, effet: { ...n.effet, etablissement: { id }, ...preneuse } };
+      case 'engagerAGages': return { ...n, effet: { ...n.effet, lieu: noeud, ...preneuse } };
+      case 'engendrer': return n.effet.relance && !n.effet.lieu ? { ...n, effet: { ...n.effet, lieu: noeud } } : n;
+      default: return n;
+    }
   });
 }
 
@@ -397,7 +411,7 @@ export function refusDeLOffreDuService(s: Jeu & Partial<CatalogueDeLaPartie>, et
   if (tenant !== undefined && !vivants.some((h) => h.id === tenant)) return { motif: 'tenantAbsent', qui: dataLabel(svc.label) };
   const preneur = tenant !== undefined ? vivants.find((h) => h.id === tenant) : compagnie === undefined ? undefined : vivants[0];
   if (!offre || offreTenue(s, offre, preneur)) return { motif: 'offreAbsente', action: nomDeLOffreVisee(svc.offres, offreId) };
-  const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc, catalogueDu(s), compagnie), pct);
+  const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, lieuDeLaPrise(s, compagnie), svc, catalogueDu(s), compagnie), pct);
   return (offre.prendLeTour ? refusDOrdonner(s, compagnie ?? s.compagnieDuGroupe, OCCUPER_LE_TOUR) : null) ?? refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
 
@@ -424,7 +438,7 @@ export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: str
 
 /** L'identité de la prise d'une offre d'établissement, que l'étape de son Marchandage porte et que sa conclusion
  *  résout de nouveau (`priseDuService`). */
-interface IdentiteDeLaPrise { etablissement: string; offre: string; compagnie?: IdDeCompagnie }
+export interface IdentiteDeLaPrise { etablissement: string; offre: string; compagnie?: IdDeCompagnie }
 
 /** La prise de l'offre `id.offre` de l'établissement `id.etablissement` pour la compagnie `id.compagnie`, résolue sur
  *  l'état `s`, que `refusDeLOffreDuService` a laissée passer : l'offre, son Flow tourné vers l'établissement
@@ -434,7 +448,7 @@ function priseDuService(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdentiteDeLaP
   const offre = garanti(svc.offres.find((o) => o.id === id.offre), id.offre, 'offre de l’établissement');
   const tenant = tenantDuBien(s, svc, id.compagnie);
   return {
-    offre, flow: avecLEtablissement(offre.flow, svc, catalogueDu(s), id.compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [],
+    offre, flow: avecLEtablissement(offre.flow, lieuDeLaPrise(s, id.compagnie), svc, catalogueDu(s), id.compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [],
     ...(id.compagnie === undefined ? {} : { compagnie: id.compagnie }), ...(tenant === undefined ? {} : { preneur: { heroId: tenant } }),
   };
 }
@@ -523,28 +537,43 @@ export function devisMarchandeDuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, step
 }
 
 /** Prend l'offre d'établissement de la prise `id` : sans `negoce`, au prix écrit (`conclureLaPrise`) ; sans marchandeur
- *  parmi les héros de la compagnie qui la prend, au prix écrit, dit ; sinon l'opposition d'un marchand de MDG figée à
- *  l'ouverture, puis le choix du marchandeur, qui marchande ou prend au prix écrit (`etapeDAchat` à l'achat,
- *  `etapeDeConclusion` à la vente). Lustria 86 l.40, l.52 ; MDG 15 l.335, l.337, l.385 ; LDB 59 l.43 */
+ *  parmi les héros de la compagnie qui la prend, au prix écrit, dit ; sinon par les dés d'un marchand de MDG
+ *  (`genererLOffreDuLieu`). Lustria 86 l.40, l.52 */
 function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void {
   const prise = priseDuService(get(), id);
   const sens = prise.offre.negoce;
   if (!sens) return conclureLaPrise(get, set, prise, 0);
-  const cat = catalogueDu(get());
-  const best = testeurDOffice({ membres: marchandeursDe(get(), id), sansSoutien: true }, MARCHANDAGE, 'decideur', cat);
-  // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
-  const marchand = rollMerchantSkill(false, battleRng(), cat);
-  if (!best) {
+  if (!marchandeurDeLaPrise(get(), id)) {
     const applique = conclureAuNegoce(get, set, id, sens, sansMarchandeur());
     if (applique.length) get().ecrireAuJournal(applique);
     return;
   }
-  const opposition = { merchantNegotiator: marchand.negotiator, opposed: oppositionDuMarchand(rollMerchantOpposition(marchand.value, battleRng()), t(sens === 'achat' ? 'cargo.leMarchand' : 'cargo.lAcheteur')) };
-  const issue = sansMarchander(best.actor);
+  ouvrirLeLot(get, set, { cible: 'offreDuLieu', ...id }, libelleDuMarchand(sens));
+}
+
+const libelleDuMarchand = (sens: SensDuPrix): PlayerText => t(sens === 'achat' ? 'cargo.leMarchand' : 'cargo.lAcheteur');
+
+/** Le héros de la compagnie qui marchande la prise `id` ; `undefined` : personne ne le peut. */
+const marchandeurDeLaPrise = (s: EtatDeLEtal, id: IdentiteDeLaPrise): Combatant | undefined =>
+  testeurDOffice({ membres: marchandeursDe(s, id), sansSoutien: true }, MARCHANDAGE, 'decideur', s.catalogue)?.actor;
+
+/** Les dés du marchand de l'offre `id`, puis le choix du marchandeur, qui marchande ou prend au prix écrit (`etapeDAchat` à
+ *  l'achat, `etapeDeConclusion` à la vente). MDG 15 l.335, l.337, l.385 ; LDB 59 l.43 */
+function genererLOffreDuLieu(s: EtatDeLEtal, { etablissement, offre, compagnie }: IdentiteDeLaPrise, tirer: TirerAuLot): RenduDuLot {
+  const id: IdentiteDeLaPrise = { etablissement, offre, ...(compagnie === undefined ? {} : { compagnie }) };
+  const sens = garanti(priseDuService(s, id).offre.negoce, offre, 'offre qui se marchande');
+  const { label, jet, negociateur } = opposantMaritime(false, libelleDuMarchand(sens), tirer, s.catalogue);
+  return { poser: (get, set) => ouvrirLeNegoceDeLaPrise(get, set, id, sens, { merchantNegotiator: negociateur, opposed: oppositionDuMarchand(jet, label) }) };
+}
+
+function ouvrirLeNegoceDeLaPrise(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensDuPrix, opposition: CascadeStepMeta): void {
+  const prise = priseDuService(get(), id);
+  const marchandeur = garanti(marchandeurDeLaPrise(get(), id), id.offre, 'marchandeur de la prise');
+  const issue = sansMarchander(marchandeur);
   const decision = decisionDeLaPrise(get(), id, sens, issue);
   const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');
   ouvrirLEtape(get, set, sens === 'achat'
-    ? etapeDAchat(OFFRE_ACHAT_CHOIX, best.actor, { ...id, ...opposition }, plein)
+    ? etapeDAchat(OFFRE_ACHAT_CHOIX, marchandeur, { ...id, ...opposition }, plein)
     : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), prise.libelle);
 }
 
@@ -590,6 +619,7 @@ export const TABLES = {
     [OFFRE_ACHAT_MARCHANDAGE]: (s, step) => annonceDuMarchandage(s, step, 'achat'),
     [OFFRE_VENTE_MARCHANDAGE]: (s, step) => annonceDuMarchandage(s, step, 'vente'),
   } satisfies PartDeTable<'annonces', readonly [typeof OFFRE_ACHAT_MARCHANDAGE, typeof OFFRE_VENTE_MARCHANDAGE]>,
+  generateursDEtal: { offreDuLieu: { gen: genererLOffreDuLieu } },
 } satisfies FragmentDeTables;
 
 /** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie

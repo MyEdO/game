@@ -8,7 +8,14 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
 import { draineCascade } from './cascade.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DE_GUERISON, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  catalogueDeTest,
+  MAINS_NUES_DE_TEST,
+  REGLES_DE_GUERISON,
+  type LivreDeTest,
+  REGLES_DE_MAGIE,
+  TABLES_DE_SURINCANTATION,
+} from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LOCALISATION_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { depense, reserve } from '../data/catalogueAvec.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -28,6 +35,7 @@ import type { AttackResult } from '../engine/combat';
 import type { Weapon } from '../engine/types';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
 import type { PendingTest } from './pendings';
+import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 
 const EPEE = 'epee-de-la-fixture-6998';
 const DAGUE = 'dague-de-la-fixture-6998';
@@ -41,6 +49,7 @@ const arme = (id: string, categorie: 'melee' | 'distance'): ArmeDuBanc => ({
 } as ArmeDuBanc);
 
 const catalogue = catalogueDeTest({
+  'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
     { type: 'reglesOptionnelles', id: 'combat-sur-la-defensive', label: 'Sur la Défensive', ref: 'LDB 13 l.118', group: 'Combat', kind: 'flag', default: true },
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond d’Avantage en BI', ref: 'LDB 14 l.197', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
@@ -52,7 +61,8 @@ const catalogue = catalogueDeTest({
     { type: 'reglesOptionnelles', id: 'combat-frappe-mortelle', label: 'Frappe Mortelle', ref: 'LDB 14 l.9', group: 'Combat', kind: 'flag', default: false },
     { type: 'reglesOptionnelles', id: 'magie-vdm-incantation', label: 'Incantation révisée', ref: 'VDM 02 l.5-7', group: 'Magie', kind: 'flag', default: false },
   ],
-  'regles.json': [...REGLES_DE_GUERISON,
+  'surincantation.json': TABLES_DE_SURINCANTATION,
+  'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_MAGIE,
     { id: 'course', type: 'regles', label: 'Course', desc: 'Course de fixture.', source: SOURCE,
       tests: [{ id: 'courir', label: 'Course', source: SOURCE, test: { skill: { id: 'athletisme' }, difficulty: 'accessible' } }] },
   ],
@@ -62,7 +72,7 @@ const catalogue = catalogueDeTest({
     { id: 'critique-localisation', type: 'stakes', cascade: 'combat', label: 'Localisation', template: 'Localisation de fixture.', form: 'descripteur', source: SOURCE },
     { id: 'critique-ligne-test', type: 'stakes', cascade: 'combat', label: 'Test de blessure', template: 'Critique de fixture.', form: 'descripteur', entryFromSource: true, source: SOURCE },
   ],
-  'localisation.json': { ...LOCALISATION_DU_COMBAT, personnage: { shapes: { humanoide: [{ min: 1, max: 100, loc: 'corps' }] } } },
+  'localisation.json': { ...LOCALISATION_DU_COMBAT, shapes: { humanoide: [{ min: 1, max: 100, loc: 'corps' }] } },
   'terrains.json': LIVRE_DE_SCENE['terrains.json'],
   'criticals.json': [{
     id: 'criticals-ldb-corps', type: 'criticals', jeu: 'ldb', localisation: 'corps', label: 'Table de la fixture', source: SOURCE, die: { n: 1, sides: 100 },
@@ -332,7 +342,7 @@ describe('franchir et briser disent leur geste (C9, C9b ; LDB 85 l.160-162 ; LDB
   });
 
   it('briser l’Empoignade : le geste qui vise le partenaire, puis l’Empêtré retiré', () => {
-    const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 2 }, advantage: elanFixe(2), conditions: [{ id: 'empetre', value: 1, sourceId: 'f' }] });
+    const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 2 }, advantage: elanFixe(2), conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'f' } }] }] });
     const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 3, y: 2 } });
     setGrapple(h, f);
     poser(banc, [h, f], 'h');

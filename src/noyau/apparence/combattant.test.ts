@@ -12,6 +12,7 @@ import type { PorteurDeFiche } from '../../engine/statblock';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant, FireArc, ItemInstance, ShipPoste } from '../../engine/types';
 import { formeDuCombattant, porteeDuCombattant, vehiculeDuCombattant } from './combattant';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const ESPECE_JOUABLE = 'combattant-espece-jouable';
 const ESPECE_ANIMALE = 'combattant-espece-animale';
@@ -150,10 +151,10 @@ const cat = catalogueDeTest({
   'vehicles.json': [
     {
       id: COQUE, type: 'vehicles', label: 'Coque de test', source: SOURCE,
-      hull: { char: { endurance: 40, B: 40 }, bodyShape: 'vehicule', propulsion: 'maritime', footprint: 4 },
+      hull: { char: { endurance: 40, B: 40 }, bodyShape: 'vehicule', footprint: 4 }, voies: [{ voie: { id: 'maritime' } }],
       ship: { crew: 1, manoeuvre: 1, lengthM: 4, capacity: 1, traits: [] },
     },
-    { id: BILLET, type: 'vehicles', label: 'Passage de test', travel: { movement: 3, classes: [] }, source: SOURCE },
+    { id: BILLET, type: 'vehicles', label: 'Passage de test', travel: { movement: 3, classes: [] }, voies: [{ voie: { id: 'terrestre' } }], source: SOURCE },
   ],
   'siege-engines.json': [{
     id: ENGIN, type: 'siege-engines', label: 'Engin de test', categorie: 'distance', subType: { id: ENGINS },
@@ -449,7 +450,7 @@ describe('porteeDuCombattant', () => {
   });
 
   describe('les créatures du Bestiaire cuirassées par leur Trait Armure (#6487)', () => {
-    const piecesDe = (ref: string) => porteeDuCombattant(spawnEnemy({ ref }, ref, { x: 0, y: 0 }))!.portees.filter((p) => p.cle.champ === 'piece');
+    const piecesDe = (ref: string) => porteeDuCombattant(spawnEnemy({ ref }, ref, { x: 0, y: 0 }, sourceDeLaGraine))!.portees.filter((p) => p.cle.champ === 'piece');
 
     it('le chef de guerre du Chaos porte les pièces de chacun des trappings que décrit son Trait, au Groupe de chacun', () => {
       const decrits = entreeDe('creatures', 'guerrier-du-chaos-chef-de-guerre', catalogueDuProcessus())!.trappings.flatMap((r) => ('decritLeTraitArmure' in r ? [r.id] : []));

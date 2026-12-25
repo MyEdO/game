@@ -26,6 +26,7 @@ import { entreeDeFait } from '../engine/faits';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { redigerLEntree } from '../hote/journal';
+import { lesDesA } from './battleRng.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -40,8 +41,6 @@ const traitAccorde = (porteur: Combatant, type: string, cible: CiblePsy) => entr
  * Acquisition de Traits psychologiques — ADE II Annexe I « Troubles psychologiques » (règle facultative
  * `psycho-acquisition-optionnelle`). Vérifie le CÂBLAGE d'état (le noyau pur `ciblesDAnimositeAcquise`/`ciblesDePhobieDuNoir`
  * est testé dans engine/animosite-acquise.test et engine/phobie-du-noir.test) : dépense de Destin → Animosité/Haine ; persistance des Traits acquis.
- * Graines d100 (cf. combat/bleed-death.hors-store.test) : seedBattleRng(1) → 1ᵉʳ jet > 30 (Calme FM 30 ÉCHOUE → acquisition) ;
- * seedBattleRng(7) → 1ᵉʳ jet ≤ 10 (Calme RÉUSSIT → aucun Trait).
  */
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
@@ -64,6 +63,14 @@ function setBattle(combatants: Combatant[], fateSave: ReturnType<typeof banc.get
   banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test'), gameTime: 12 * 60, pendingCascade: null, pendingFateSave: fateSave });
 }
 
+/** Le héros dépense son Destin ; son Test de Calme, s'il y en a un, tombe sur `de`. */
+function survivre(de: number): void {
+  lesDesA(1, de, () => {
+    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    if (banc.getState().pendingCascade?.participants[0].kind === 'calmeDAnimosite') avanceEtapeCascade(banc.getState);
+  });
+}
+
 /** Le tueur `e1`, aux Groupes déclarés `groups`. */
 const adversaire = (groups: string[]) => hero({ id: 'e1', label: 'Brigand de Reikland', kind: 'ennemi', fate: 0, groups } as Partial<Combatant>);
 
@@ -75,23 +82,20 @@ describe('#62 — Animosité & Haine sur dépense de Destin (choix `destin.issue
 
   it('règle ON + Calme ÉCHOUE → Animosité envers la Cible ; un 2ᵉ échec même Cible → Haine (remplace)', () => {
     setBattle([hero(), skaven()], { heroId: 'h1', source: 'hit', cause, avantLeCoup: hero() });
-    seedBattleRng(1); // Calme (FM 30) échoue
-    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    survivre(96);
     let got = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(got.psychTraits).toEqual([{ type: 'animosite', cible: ciblePsy.groupe('skaven') }]);
 
     // Deuxième frôlement de la mort face aux mêmes Skavens → l'Animosité devient une Haine.
     setBattle([got, skaven()], { heroId: 'h1', source: 'hit', cause, avantLeCoup: instantaneAvantLeCoup(got) });
-    seedBattleRng(1);
-    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    survivre(96);
     got = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(got.psychTraits).toEqual([{ type: 'haine', cible: ciblePsy.groupe('skaven') }]); // Animosité remplacée, pas doublée
   });
 
   it('règle ON + Calme RÉUSSIT → aucun Trait acquis', () => {
     setBattle([hero(), skaven()], { heroId: 'h1', source: 'hit', cause, avantLeCoup: hero() });
-    seedBattleRng(7); // Calme (FM 30) réussit
-    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    survivre(1);
     const got = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(got.psychTraits ?? []).toEqual([]);
   });
@@ -99,16 +103,14 @@ describe('#62 — Animosité & Haine sur dépense de Destin (choix `destin.issue
   it('règle OFF → aucune acquisition même sur échec de Calme', () => {
     reglerLAcquisition(false);
     setBattle([hero(), skaven()], { heroId: 'h1', source: 'hit', cause, avantLeCoup: hero() });
-    seedBattleRng(1);
-    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    survivre(96);
     const got = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(got.psychTraits ?? []).toEqual([]);
   });
 
   it('mort lente (source slow, sans tueur) → pas d’Animosité (perte de sang, aucun individu)', () => {
     setBattle([hero()], { heroId: 'h1', source: 'slow', cause: { genre: 'hemorragie' } });
-    seedBattleRng(1);
-    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    survivre(96);
     const got = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
     expect(got.psychTraits ?? []).toEqual([]);
   });
@@ -122,12 +124,11 @@ describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath �
     const h = hero({ label: 'Hardi', groups: ['humain'], ...p });
     setBattle([h, foe], null);
     finalizeHeroDeath(banc.getState, banc.setState, h, instantaneAvantLeCoup(h), [], foe);
-    seedBattleRng(1); // Calme (FM 30) échoue
-    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    survivre(96);
   };
   const traitsDuHeros = () => banc.getState().battle!.combatants.find((c) => c.id === 'h1')!.psychTraits ?? [];
 
-  it('une seule Cible : posée d’office, sans étape', () => {
+  it('une seule Cible : posée au Calme raté, sans étape de choix', () => {
     frolerLaMort(adversaire(['skaven']));
     expect(banc.getState().pendingCascade).toBeNull();
     expect(traitsDuHeros()).toEqual([{ type: 'animosite', cible: ciblePsy.groupe('skaven') }]);
@@ -346,7 +347,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir hors combat (Terreur d’auteur `i
   it('une Terreur causée par un PNJ de la scène mémorise ses Groupes perçus', () => {
     const scene = { ...emptyScene('scene-banshee', 20, 20), entities: [{ id: 'banshee-1', kind: 'personnage', creature: { id: 'banshee' }, pos: { x: 5, y: 5 } }] } as never;
     banc.setState({ battle: null, mode: 'exploration', journal: [], pendingCascade: null, scene, party: [hero({ label: 'Hardi', characteristics: { ...CHARS, 'force-mentale': 90 }, terreursSubies: [] })] });
-    const [banshee] = sceneFearSources(banc.getState());
+    const [banshee] = sceneFearSources(banc.getState(), null);
     const groupes = groupesPercus(banshee, banc.getState().catalogue);
     expect(groupes.length).toBeGreaterThan(0);
     const decl = { kind: 'terreur' as const, sourceId: banshee.id, sourceName: nomDe(banshee), indice: 1 };

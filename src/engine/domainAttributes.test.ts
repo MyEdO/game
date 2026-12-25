@@ -2,6 +2,7 @@
  * Attributs de Domaine (LDB 48, intros des 8 Couleurs — L14). Citations dans domainAttributes.ts.
  */
 import { elanFixe } from './elan.testkit';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { sommeDesModificateursDR, type Combatant, type ItemInstance } from './types';
@@ -10,7 +11,6 @@ import {
   hasArcaneTalent,
   metalAPAt,
   domainMissileMods,
-  domainOnHitEffects,
   flowDuDomaine,
   domainSeaFocalisationDR,
   domainSeaFocalisationDoubled,
@@ -18,11 +18,12 @@ import {
   domainSeaIncantationDR,
   domainSeaWidensCritFumble,
   domainWindDR,
+  effetsDesAttributs,
 } from './domainAttributes';
 import { castTestDRModsInconditionnels, resolveCasting, castLandProbability } from './magic';
 import { resolveFocus } from './focalisation.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { evaluateMissile } from './magic';
 import { hasCondition, stacks } from './conditions';
@@ -132,7 +133,7 @@ const CATALOGUE = catalogueDeTest({
  *  les vues d'acteur du lanceur/cible). `caster` adverse = camp ≠ (hero vs enemy). `domainId` = id STABLE. */
 const applyDomain = (caster: Combatant, target: Combatant, domainId: string): Applique => {
   const lines: Applique = [];
-  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CATALOGUE }));
+  for (const eff of effetsDesAttributs(caster, { domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CATALOGUE }));
   return lines;
 };
 
@@ -294,10 +295,10 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
     const parTaille = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
     const cat = catalogueDeTest({
       ...livreDe(CATALOGUE),
-      'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, footprintSide: parTaille },
+      'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, footprintSide: parTaille },
     });
     const get = (() => ({ battle: { combatants: all }, catalogue: cat })) as unknown as Get;
-    applyTriggeredEffects(get, caster, domainOnHitEffects({ domainId: { id: 'cieux' } }, cat), 'onHit', { victim });
+    applyTriggeredEffects(get, caster, effetsDesAttributs(caster, { domainId: { id: 'cieux' } }, cat), 'onHit', { victim });
 
     expect(nearMail.wounds.current).toBe(10);   // 12 − 2 : métal percé
     expect(nearLeather.wounds.current).toBe(12); // armure non-métal intacte
@@ -480,6 +481,7 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
 
 describe('Ruine — +1 DR aux Tests d’Initiative et d’Agilité pendant 1d10 Rounds, un seul jet (LRCC 23 l.183) — MyEdO/game#5888', () => {
   const RUINE = catalogueDeTest({
+    'reglesOptionnelles.json': REGLES_DES_FLUX,
     'domains.json': [{
       id: 'ruine', type: 'domains', label: 'Domaine de la Ruine de test',
       casterOps: [

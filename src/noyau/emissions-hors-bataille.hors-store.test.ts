@@ -34,7 +34,7 @@ describe('émissions du coup encaissé hors bataille (#3984)', () => {
   it('l’Empêtré posé par le Fouet a l’assaillant pour source : le Test opposé pour se libérer la nomme : LDB 16 l.66 ; #5347', () => {
     const { banc, H, E } = horsBataille(testScene());
     frapper(banc, E, H, [23, 95], armeDeTest('fouet'));
-    expect(H.conditions.find((c) => c.id === 'empetre')?.sourceId).toBe(E.id);
+    expect(H.conditions.find((c) => c.id === 'empetre')?.pionsLies?.[0].entrave?.sourceId).toBe(E.id);
     expect(resolveRecoverTest(H, 'empetre', { combatants: [E] })?.opposition?.label).toBe(nomDe(E));
   });
 
@@ -46,7 +46,7 @@ describe('émissions du coup encaissé hors bataille (#3984)', () => {
     expect(hasCondition(H, 'empoisonne')).toBe(true);
   });
 
-  it('porteur d’un retrait du jeu réduit à 0 PB et Inconscient par un verbe de la partie : banni (`onSlain`) : LDB 85 l.98', () => {
+  it('porteur d’un retrait du jeu réduit à 0 PB et Inconscient par un verbe de la partie : banni (`onZeroWounds`) : LDB 85 l.98', () => {
     const { banc, H } = horsBataille(testScene());
     const demon = heroDuDuel();
     demon.id = 'demon';

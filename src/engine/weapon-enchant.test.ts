@@ -2,7 +2,7 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { effectiveWeaponDamage } from './weaponDamage';
-import { recomputeLoadout, itemFromGive } from './items';
+import { mainsNuesDe, recomputeLoadout, itemFromGive } from './items';
 import type { TrappingData } from '../data';
 import { estMagique } from './qualities/dispatch';
 import { applyOps, opSansObjet, type GameOp } from './ops';
@@ -122,6 +122,16 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
     expect(heldEnchants(c)).toBeUndefined(); // enchant retiré de l'objet
   });
 
+  it.each([['épée', 4], ['lourde', 9]] as const)('les Dégâts de l’enchantement remplacent ceux de l’arme (%s), le bonus s’y ajoute : CRB 071 l.195', (_nom, flat) => {
+    const c = wielder({ ...weaponItem('w', 'Épée'), damage: { plusBF: true, flat } } as never);
+    applyOps(c, [{ op: 'augmentWeapon', damage: 6 }], { auteurId: null, idNeuf: idsDeTest, label: 'Lame', defaultDurationRounds: 1 });
+    expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + 6);
+    applyOps(c, [{ op: 'augmentWeapon', damageBonus: 2 }], { auteurId: null, idNeuf: idsDeTest, label: 'Autre', defaultDurationRounds: 1 });
+    expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + 6 + 2);
+    endOfRound(c, idsDeTest);
+    expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + flat);
+  });
+
   it('Épée de justice : bypass « all » lie l’ÉPÉE tenue (requiresWeapon) ; un marteau tenu → fizzle', async () => {
     const { woundsFromHit } = await import('./combat');
     const c = wielder({ ...itemFromGive({ trappingId: 'arme-simple' }, idsDeTest), uid: 'w' });
@@ -205,4 +215,18 @@ describe('augmentWeapon — doses d’un même poison sur une lame (CRB 040 l.11
     expect(heldEnchants(c)).toHaveLength(2);
     expect(testsDe(c).map((t) => t.doses)).toEqual([undefined, undefined]);
   });
+});
+
+it('un Talent qui altère les armes chiffre la sévérité de ses Critiques sur son porteur', () => {
+  const cat = catalogueDeTest({
+    'trappings.json': [MAINS_NUES_DE_TEST],
+    'talents.json': [{
+      id: 'main-funeste-de-test', label: 'Main funeste', type: 'talents', max: 1, test: null,
+      source: { book: 'livre-de-base', page: 144 },
+      passive: [{ op: 'augmentWeapon', severiteDesCritiques: { bonusOf: 'sociabilite' } }],
+    }],
+  });
+  const c = dummy({ talents: [{ talentId: 'main-funeste-de-test', times: 1 }] });
+  recomputeLoadout(c, cat);
+  expect(mainsNuesDe(c, cat).severiteDesCritiques).toBe(4);
 });

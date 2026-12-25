@@ -2,9 +2,9 @@
  *  par sa seule observation de l'état avant/après. */
 import { blessuresReconciliees } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
-import { synchroniserLaMagieDesObjets, type CirconstancesDeLaMagie } from '../engine/magieDesObjets';
+import { synchroniserLaMagieDesObjets } from '../engine/magieDesObjets';
 import { combattantsReecrits, type ChampAuxCombattants } from './combattantsDeLEtat';
-import { isIndoor } from './monde/scene';
+import { circonstancesDuGroupe } from './meteoDuLieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { releaseRecomposedRanks } from './monde/seating';
@@ -18,6 +18,7 @@ import { passifsDuSeulPorteur } from './tenebres';
 import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { maxBy } from '../engine/pick';
 import { tableTotale } from '../lib/tableTotale';
+import { sansSesGages } from '../engine/gages';
 import { testValue } from '../engine/skills';
 import { estLieeAuMaitre } from '../engine/possession';
 import { apresLeReport, ecrireActeur } from './monde/combatants';
@@ -26,7 +27,7 @@ import { siegeDuHeros } from './sieges';
 import { passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
 import type { PassiveMod } from '../engine/ops';
-import { passifsDuPersonnel } from './entreprises';
+import { passifsDesAvantages, passifsDuPersonnel } from './entreprises';
 import type { Combatant } from '../engine/types';
 
 /**
@@ -51,7 +52,7 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
 }
 
 /** Ce que lit la projection des passifs (`passifsProjetesSuivis`). */
-const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'lightLevel', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'ravitaillementEchange', 'detenus'] as const satisfies readonly (keyof EtatDeJeu)[];
+const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'lightLevel', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'interlude', 'ravitaillementEchange', 'detenus'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /**
  * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.388-398) : une écriture qui change l'heure,
@@ -76,16 +77,12 @@ function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
   }) as Partial<EtatDeJeu>;
 }
 
-/** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 04 l.167 */
-const circonstancesDuGroupe = (s: EtatDeJeu): CirconstancesDeLaMagie =>
-  ({ gameTime: s.gameTime, pleinAir: (s.travelPlan !== null && !s.battle) || !s.scene || !isIndoor(s.scene) });
-
 /**
  * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace une de ses entrées (`ENTREES_DES_PASSIFS`) reprojette
  * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
  * (déplacement, lancer, dissipation, fin de Round), et les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202),
- * du voyage (`passifsDuVoyage` ; LSS 35 l.55), du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76) et des
- * passages (`passifsDesPassages` ; LSS 38 l.13-27). En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
+ * du voyage (`passifsDuVoyage` ; LSS 35 l.55), du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76), des
+ * passages (`passifsDesPassages` ; LSS 38 l.13-27) et des avantages d'une Entreprise (`passifsDesAvantages` ; ADE3 10 à 19). En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
  * copier son tableau `combatants` (à la différence de `touchActors`), que si un passif a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
@@ -96,16 +93,18 @@ const circonstancesDuGroupe = (s: EtatDeJeu): CirconstancesDeLaMagie =>
 function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   if (ENTREES_DES_PASSIFS.every((k) => s[k] === prev[k])) return {};
   const { battle, possessions } = s;
-  const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s)];
+  const cat = catalogueDu(s);
+  const desAvantages = passifsDesAvantages(s);
+  const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s), desAvantages];
   const voulusPour = (c: Combatant, ...places: readonly ReadonlyMap<string, PassiveMod[]>[]): Combatant['passifsProjetes'] => {
     const projetes = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
     return projetes.length ? projetes : undefined;
   };
-  const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
+  const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => (!voulus && !c.passifsProjetes) || JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
   let change = false;
   if (battle) {
-    const auras = aurasDuCombat(s.scene, battle.combatants, possessions);
-    const desPassages = passifsDesPassages(s.scene, battle.combatants);
+    const auras = aurasDuCombat(s.scene, battle.combatants, possessions, cat);
+    const desPassages = passifsDesPassages(s.scene, battle.combatants, cat);
     for (const c of battle.combatants) {
       const voulus = voulusPour(c, auras, desPassages);
       if (memes(c, voulus)) continue;
@@ -113,7 +112,6 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
       change = true;
     }
   }
-  const cat = catalogueDu(s);
   const enFile = new Set(apresLeReport(s) ? [] : battle?.combatants.map((c) => c.id));
   const libres = new Set(herosPlaces(s).filter((h) => !enFile.has(h.id)).map((h) => h.id));
   // Hors rencontre, une aura n'unit qu'un maître et ses bêtes liées (`aurasDuCombat`) : un héros se projette sans les autres.
@@ -121,11 +119,12 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     const siennes = possessions.filter((p) => p.ownerId === c.id);
     const betes = siennes.flatMap((p) =>
       (!enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat) ? [tablesPosees().projeterLaBeteHorsRencontre(p, cat)] : []));
-    return aurasDuCombat(null, [c, ...betes].map((x) => ({ ...x, pos: undefined })), siennes);
+    return aurasDuCombat(null, betes.length ? [c, ...betes].map((x) => ({ ...x, pos: undefined })) : [c], siennes, cat);
   };
   const duPersonnel = passifsDuPersonnel(s);
-  const memeAide = JSON.stringify([...duPersonnel]) === JSON.stringify([...passifsDuPersonnel(prev)]);
-  // Sans navire et à même aide du personnel, l'écriture d'un héros ou d'une compagnie ne touche que les passifs de ceux qu'elle remplace.
+  const memeProjection = (a: ReadonlyMap<string, PassiveMod[]>, b: ReadonlyMap<string, PassiveMod[]>): boolean => JSON.stringify([...a]) === JSON.stringify([...b]);
+  const memeAide = memeProjection(duPersonnel, passifsDuPersonnel(prev)) && memeProjection(desAvantages, passifsDesAvantages(prev));
+  // Sans navire et à même aide des Entreprises, l'écriture d'un héros ou d'une compagnie ne touche que les passifs de ceux qu'elle remplace.
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {
     if (!libres.has(c.id)) return c;
     const voulus = voulusPour(c, seul(c), duPersonnel);
@@ -210,8 +209,8 @@ function prisesSansPorteur(prev: EtatDeJeu, s: EtatDeJeu): Partial<Pick<EtatDeJe
  *  - le patron qui a quitté sa place (renvoyé, remplacé sous un autre id) n'a plus d'Hommes de main : chacun reprend le
  *    siège que son patron tenait (`net.ownership` de `prev`) ;
  *  - sous la succession que le jeu déclare (`successionDuPatron`), le patron mort n'en a plus : son meilleur Homme de
- *    main vivant pour ce critère (`testValue`, l'ordre des héros placés départageant) lui succède à son siège, et les
- *    autres le prennent pour patron. Sans déclaration, le patron mort garde ses Hommes de main.
+ *    main vivant pour ce critère (`testValue`, l'ordre des héros placés départageant) lui succède à son siège, son contrat
+ *    fini (`sansSesGages`), et les autres le prennent pour patron. Sans déclaration, le patron mort garde ses Hommes de main.
  *  La succession se lit sur l'état, jamais sur la différence avec `prev` : une mort s'écrit en place sur le héros placé
  *  (`touchActors`), que `prev` porte déjà. LDB 75 l.11 ; MyEdO/game#5276 */
 function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
@@ -219,6 +218,7 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null
   const places = herosPlaces(s);
   const ownership = { ...s.net.ownership };
   const patrons = new Map<string, string | undefined>();
+  const successeurs = new Set<string>();
   for (const h of places.filter((x) => x.patron !== undefined && !placeDuHeros(s, x.patron))) {
     ownership[h.id] = siegeDuHeros(prev.net, h);
     patrons.set(h.id, undefined);
@@ -230,12 +230,14 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null
     if (!successeur) continue;
     ownership[successeur.id] = siegeDuHeros(s.net, mort);
     for (const h of hommes) patrons.set(h.id, h === successeur ? undefined : successeur.id);
+    successeurs.add(successeur.id);
   }
   if (!patrons.size) return null;
   return {
     ...ecrireActeur(s, [...patrons.keys()], ({ patron: _ancien, ...h }) => {
       const patron = patrons.get(h.id);
-      return patron === undefined ? h : { ...h, patron };
+      const place = successeurs.has(h.id) ? sansSesGages(h) : h;
+      return patron === undefined ? place : { ...place, patron };
     }),
     net: { ...s.net, ownership },
   };

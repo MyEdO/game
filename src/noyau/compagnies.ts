@@ -6,7 +6,7 @@
 import type { Combatant } from '../engine/types';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
-import type { Compagnie, Jeu, MembreDeLaReserve, PorteurDObjectif } from './etat';
+import type { Compagnie, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -244,13 +244,14 @@ export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compag
   return undefined;
 }
 
-/** La compagnie `c` se tient-elle au monde : posée (`position`), ou en route sur un trajet du tour (`TourDeCampagne.trajets`) ?
- *  Plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15 ; MyEdO/game#5585 */
-export const compagnieAuMonde = (s: Pick<Jeu, 'tourDeCampagne'>, c: Compagnie): boolean =>
-  c.position !== null || !!s.tourDeCampagne?.trajets[c.id];
+/** La compagnie `c` se tient-elle au monde : posée (`position`), en route sur un trajet du tour (`TourDeCampagne.trajets`), ou,
+ *  celle du groupe, sur le sien hors tour (`travelPlan`) ? Plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15, § 3.17 ;
+ *  MyEdO/game#5585, MyEdO/game#5859 */
+export const compagnieAuMonde = (s: Pick<Jeu, 'tourDeCampagne' | 'travelPlan' | 'compagnieDuGroupe'>, c: Compagnie): boolean =>
+  c.position !== null || !!s.tourDeCampagne?.trajets[c.id] || (c.id === s.compagnieDuGroupe && s.travelPlan !== null);
 
 /** LDB 18 l.296 ; LDB 18 l.338-342 ; LDB 66 l.12-16 ; MyEdO/game#5585 */
-export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'>): MembreDeLaReserve[] {
+export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'>): MembreDeLaReserve[] {
   return [
     ...reserveDuGroupe(s),
     ...s.compagnies.flatMap((c) => (c.id === s.compagnieDuGroupe ? []
@@ -263,8 +264,8 @@ export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnie
 const indexDeLaReserveSoumise = memoParIdentiteEtDeps<readonly Compagnie[], ReadonlyMap<string, MembreDeLaReserve>>();
 
 /** Le membre de la réserve soumise à l'entretien dont le héros a l'id `id`, `undefined` si aucun. MyEdO/game#5982 */
-export function membreSoumisALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'>, id: string): MembreDeLaReserve | undefined {
-  return indexDeLaReserveSoumise(s.compagnies, [s.compagnieDuGroupe, s.tourDeCampagne], () =>
+export function membreSoumisALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'>, id: string): MembreDeLaReserve | undefined {
+  return indexDeLaReserveSoumise(s.compagnies, [s.compagnieDuGroupe, s.tourDeCampagne, s.travelPlan !== null], () =>
     new Map([...reserveSoumiseALEntretien(s)].reverse().map((m) => [m.heros.id, m]))).get(id);
 }
 
@@ -316,6 +317,10 @@ export function placeDuHeros(s: EtatDesPlaces, id: string): PlaceDuHeros | undef
   return detenu && { ou: 'geole', compagnie: detenu.compagnie, heros: detenu.heros };
 }
 
+/** La place du porteur `id` : celle du héros (`placeDuHeros`), ou, pour une possession, celle de son propriétaire. LDB 75 l.11 ; #7726 */
+export const placeDuPorteur = (s: EtatDesPlaces & Pick<Jeu, 'possessions'>, id: string): PlaceDuHeros | undefined =>
+  placeDuHeros(s, s.possessions.find((p) => p.uid === id)?.ownerId ?? id);
+
 /** Les Hommes de main du héros `patron` : les héros placés (`herosPlaces`) dont il est le patron.
  *  LDB 75 l.11, CRB 101 l.17 */
 export const hommesDeMainDe = (s: EtatDesPlaces, patron: string): Combatant[] => herosPlaces(s).filter((h) => h.patron === patron);
@@ -339,6 +344,10 @@ export function porteurDuFlow(s: EtatDesCompagniesEtPlaces, porteurId: string | 
   return compagnie === undefined || compagnie === s.compagnieDuGroupe ? undefined : { compagnie };
 }
 
+/** La compagnie qui porte l'objectif `o`, celle du groupe pour la partie. */
+export const compagnieDeLObjectif = (s: Pick<Jeu, 'compagnieDuGroupe'>, o: Pick<Objective, 'porteur'>): IdDeCompagnie =>
+  (o.porteur && 'compagnie' in o.porteur ? o.porteur.compagnie : s.compagnieDuGroupe);
+
 /** La compagnie avec laquelle voyage la possession `p` qui suit son propriétaire (`avec-son-proprietaire`) : celle de la
  *  place de son propriétaire (`placeDuHeros`), `undefined` s'il n'en a pas. MyEdO/game#5474 */
 export function compagnieDeLaPossession(s: EtatDesCompagniesEtPlaces, p: Possession): IdDeCompagnie | undefined {
@@ -346,19 +355,36 @@ export function compagnieDeLaPossession(s: EtatDesCompagniesEtPlaces, p: Possess
   return place && compagnieDeLaPlace(s, place);
 }
 
+/** L'hôte intact sur lequel `p` est embarquée. */
+export function hoteDe(p: Possession, s: Pick<Jeu, 'possessions'>): Possession | undefined {
+  const l = p.location;
+  return l.kind === 'embarquee' ? s.possessions.find((h) => h.uid === l.hostUid && !h.destroyed) : undefined;
+}
+
+/** La possession dont le lieu est celui de `p`, intacte : elle-même, ou le premier hôte (`hoteDe`) qui n'est pas embarqué ;
+ *  `undefined` : détruite, ou à bord de rien. #6144 */
+export function possessionQuiPorte(s: Pick<Jeu, 'possessions'>, p: Possession): Possession | undefined {
+  const vus = new Set<string>();
+  let porteuse: Possession | undefined = p.destroyed ? undefined : p;
+  while (porteuse?.location.kind === 'embarquee' && !vus.has(porteuse.uid)) {
+    vus.add(porteuse.uid);
+    porteuse = hoteDe(porteuse, s);
+  }
+  return porteuse?.location.kind === 'embarquee' ? undefined : porteuse;
+}
+
 /** La possession `p`, intacte, est-elle là où est la compagnie `compagnie`, par défaut celle du groupe ? Avec elle
  *  (`compagnieDeLaPossession`), à sa position, ou embarquée sur un hôte qui l'est lui-même. Verdict UNIQUE de la présence
  *  d'une possession auprès d'une compagnie : gestes de possession (`refusDAcces`) et bêtes hors rencontre
  *  (`betesHorsRencontre`). #6144 ; MyEdO/game#7127 */
 export function possessionLaOuEstLeGroupe(
-  s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessions'>, p: Possession, compagnie: IdDeCompagnie = s.compagnieDuGroupe, vus: ReadonlySet<string> = new Set(),
+  s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessions'>, p: Possession, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): boolean {
-  if (p.destroyed || vus.has(p.uid)) return false;
-  const l = p.location;
-  if (l.kind === 'avec-son-proprietaire') return compagnieDeLaPossession(s, p) === compagnie;
-  if (l.kind === 'au-lieu') return l.ref.lieu === compagnieParId(s, compagnie)?.position?.lieu;
-  const hote = s.possessions.find((h) => h.uid === l.hostUid);
-  return !!hote && possessionLaOuEstLeGroupe(s, hote, compagnie, new Set([...vus, p.uid]));
+  const porteuse = possessionQuiPorte(s, p);
+  if (!porteuse) return false;
+  return porteuse.location.kind === 'au-lieu'
+    ? porteuse.location.ref.lieu === compagnieParId(s, compagnie)?.position?.lieu
+    : compagnieDeLaPossession(s, porteuse) === compagnie;
 }
 
 /** La faction dont `c` est membre : celle de la compagnie de sa place pour un héros placé (`placeDuHeros`), sinon la
@@ -424,7 +450,7 @@ export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'ente
  *  tenue (`compagnieDeTenue`) du héros `id` ou du propriétaire de la possession `id`. MyEdO/game#5214 ; MyEdO/game#7015 */
 export function compagnieTenante(s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessions'>, id: string): Compagnie | undefined {
   const tenante = (c: Compagnie | undefined) => (c?.pilotage ? c : undefined);
-  const place = placeDuHeros(s, s.possessions.find((p) => p.uid === id)?.ownerId ?? id);
+  const place = placeDuPorteur(s, id);
   return tenante(compagnieParId(s, id)) ?? (place && tenante(compagnieParId(s, compagnieDeTenue(s, place))));
 }
 

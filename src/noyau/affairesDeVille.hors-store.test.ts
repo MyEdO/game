@@ -33,7 +33,8 @@ import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { intentAllowedFor } from './netOwnership';
 import { etapeCourante, trancher } from './cargaison.testkit';
-import { mettreLeMJ, ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc } from './banc.testkit';
+import { reactionAuStatutDe } from '../engine/social';
 import { dispenseAuConseil, etapeDeLaVoix, oppositionAuConseil, refusDeBriguer, refusDePeser, refusDeProposer } from './siegerEnVille';
 import { A, B, jouerLesOps } from './tourDeCampagne.testkit';
 import { heros } from './herosDeRencontre.testkit';
@@ -366,6 +367,23 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
     }
     expect([...genres, etapeCourante(get).kind]).toEqual(['voix-percee', 'voix-percee', 'voix-a-vendre']);
     expect(get().villes[A].percees).toEqual({ temple: { integrite: 'pliable', revenu: 15 * 12 } });
+  });
+
+  it('la Réaction au Statut tombe au monde avant le Test de la voix, qui la lit (LDB 08 l.38-46)', () => {
+    const o = beauParleur({ affaires });
+    const banc = fermer(o, () => ouvrirLeBanc({ desFixes: true, catalogue: catalogueDuBanc({ 'social-reaction-au-statut': true }), etat: Object.fromEntries(Object.entries(etat(o)).filter(([cle, v]) => typeof v !== 'function' && cle !== 'catalogue')) }));
+    const get = banc.getState;
+    const jet = { deliberation: IMPOT, voix: 'temple', issue: 'impot-bas', facon: 'charme' } as const;
+    for (const face of [1, 2]) {
+      banc.setState({ pendingCascade: null });
+      get().peserSurUneVoix(groupeDe(o) as never, 'elu' as never, IMPOT as never, 'temple' as never, 'impot-bas' as never, 'charme');
+      const de = etapeCourante(get);
+      expect(de).toMatchObject({ kind: 'voix-reaction', worldOwner: true });
+      get().jetLancer('cascadeTirage', de.id);
+      get().jetImposerLeResultat('cascadeTirage', face, de.id);
+      get().jetValider('cascade');
+      expect(etapeCourante(get)).toMatchObject({ kind: 'voix', target: etapeDeLaVoix(get(), A, ELU, get().party[0], jet, undefined, reactionAuStatutDe(face, get().catalogue)).target });
+    }
   });
 
   it('au cœur 5e, le Suborneur est dispensé du Test, et toute salle s’oppose de son Calme (CRB 021 l.93 ; CRB 028 l.36)', () => {

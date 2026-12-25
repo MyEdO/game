@@ -9,7 +9,6 @@ import { effectiveChar } from '../engine/characteristics';
 import { initiativeEnCombat } from '../engine/combat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { combatTestPenalty } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
 import { recomputeLoadout } from '../engine/items';
 import { difficulteDeLaGardeParFM } from '../engine/ops';
 import { fearSourceFor, isFrenzied, psychImmuneToFrom, sourceCombattant } from '../engine/psychology';
@@ -18,7 +17,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { woundsFromHit } from '../engine/woundsCalc';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { etatDeTourNeuf } from './combatFlow';
-import { rollInitiative } from './combatSetup';
+import { initiativeDue } from './combatSetup';
 import { wastesAction } from './endTurnGuard';
 import { emptyScene } from './monde/scene';
 import { fireTriggers } from './triggeredEffects';
@@ -26,7 +25,7 @@ import { fireTriggers } from './triggeredEffects';
 const qualite = (id: string, champs: object) => ({ ...qualiteDeFixture(id, {}), subType: 'arme', ...champs });
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });
 const PEUR = 'effrayant-fx';
-const livre = {
+const auCoeur = (coeur: '4e' | '5e') => catalogueAvec({
   'qualities.json': [
     qualite('prompte-fx', {}),
     qualite('vive-fx', { selonLObjet: [
@@ -46,11 +45,11 @@ const livre = {
     qualite('changeante-fx', { effects: [{ trigger: 'onRoundStart', on: 'soi', flow: ops({ op: 'augmentWeapon', auChoix: ['prompte-fx', 'lourde-fx'], durationRounds: 1 }) }] }),
     qualite('fleau-fx', { specsSource: 'groupesDAppartenance', passive: [{ op: 'multiplieLesBlessures', facteur: 2, envers: { id: '$arg' } }] }),
     qualite('plus-un-fx', { passive: [{ op: 'weaponDamageMod', flat: 1 }] }),
-  ],
-  'talents.json': [{ id: PEUR, type: 'talents', label: PEUR, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: { book: 'livre-de-base', page: 1 }, combat: { causesFear: true } }],
-} as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
-const CAT_4E = catalogueAvec(livre, { regles: {}, coeur: '4e' });
-const CAT_5E = catalogueAvec(livre, { regles: {}, coeur: '5e' });
+  ] as never,
+  'talents.json': [{ id: PEUR, type: 'talents', label: PEUR, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: { book: 'livre-de-base', page: 1 }, combat: { causesFear: true } }] as never,
+}, { regles: {}, coeur }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
+const CAT_4E = auCoeur('4e');
+const CAT_5E = auCoeur('5e');
 const COEURS: [string, Catalogue][] = [['4e', CAT_4E], ['5e', CAT_5E]];
 
 const arme = (uid: string, kind: 'melee' | 'distance', ...ids: string[]): ItemInstance =>
@@ -73,14 +72,17 @@ describe.each(COEURS)('ce que la Qualité donne selon le type de l’arme (ADE I
   });
   it('à distance : +10 à la Caractéristique d’Initiative en combat, rien hors du combat', () => {
     const [nu, arc] = [porteur(cat, arme('arc', 'distance')), porteur(cat, arme('arc', 'distance', 'vive-fx'))];
-    expect(initiativeEnCombat(arc, cat) - initiativeEnCombat(nu, cat)).toBe(10);
+    expect(initiativeEnCombat(arc, [], cat) - initiativeEnCombat(nu, [], cat)).toBe(10);
     expect(effectiveChar(arc, 'initiative', cat)).toBe(effectiveChar(nu, 'initiative', cat));
   });
 });
 
-it('l’Initiative tirée au cœur 4e compte l’ajout de l’arme (LDB 13 l.29)', () => {
-  const tirer = (...ids: string[]) => rollInitiative(porteur(CAT_4E, arme('arc', 'distance', ...ids)), makeRNG(3), CAT_4E);
-  expect(tirer('vive-fx') - tirer()).toBe(10);
+it('l’Initiative de combat au cœur 4e compte l’ajout de l’arme (LDB 13 l.29)', () => {
+  const valeur = (...ids: string[]) => {
+    const due = initiativeDue(porteur(CAT_4E, arme('arc', 'distance', ...ids)), [], CAT_4E);
+    return due.par === 'valeur' ? due.valeur : NaN;
+  };
+  expect(valeur('vive-fx') - valeur()).toBe(10);
 });
 
 describe.each(COEURS)('utilisateur et porteur (ADE II 04 l.212), cœur %s', (_nom, cat) => {

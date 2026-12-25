@@ -1,3 +1,4 @@
+import { sourceInterlocuteur } from './psychology';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { socialPsychMod, socialPsychLabel, isSocialTest, socialPsychLines } from './skills';
@@ -26,41 +27,41 @@ function mk(opts: Partial<Combatant>): Combatant {
 describe('socialPsychMod — pénalités de Sociabilité psy (LDB 21, P3)', () => {
   it('Animosité POSSÉDÉE (trait), non testée → −20 « contenu » (hors combat : pas d’affliction, l.22)', () => {
     const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] });
-    expect(socialPsychMod(tester, ['elfe', 'soldat'], cat)).toBe(-20);
-    expect(socialPsychMod(tester, ['humain'], cat)).toBe(0); // hors groupe
+    expect(socialPsychMod(tester, sourceInterlocuteur(['elfe', 'soldat']), cat)).toBe(-20);
+    expect(socialPsychMod(tester, sourceInterlocuteur(['humain']), cat)).toBe(0); // hors groupe
   });
   it('Animosité ACTIVE (Test de Psy ÉCHOUÉ) → 0 : compulsion d’attaque, PAS le malus social contenu (LDB 21 l.21)', () => {
     const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }], psychState: [{ type: 'animosite', cible: ciblePsy.groupe('elfe'), active: true }] });
-    expect(socialPsychMod(tester, ['elfe'], cat)).toBe(0);
+    expect(socialPsychMod(tester, sourceInterlocuteur(['elfe']), cat)).toBe(0);
   });
   it('Animosité RÉSISTÉE (Test de Psy RÉUSSI, active:false) → −20 : c’est précisément l’effet du succès (LDB 21 l.19)', () => {
     const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }], psychState: [{ type: 'animosite', cible: ciblePsy.groupe('elfe'), active: false }] });
-    expect(socialPsychMod(tester, ['elfe'], cat)).toBe(-20);
+    expect(socialPsychMod(tester, sourceInterlocuteur(['elfe']), cat)).toBe(-20);
   });
   it('Préjugé (trait possédé) vs le groupe → −10 (l.43-52)', () => {
     const tester = mk({ psychTraits: [{ type: 'prejuge', cible: ciblePsy.groupe('nain') }] });
-    expect(socialPsychMod(tester, ['nain'], cat)).toBe(-10);
-    expect(socialPsychMod(tester, ['elfe'], cat)).toBe(0);
+    expect(socialPsychMod(tester, sourceInterlocuteur(['nain']), cat)).toBe(-10);
+    expect(socialPsychMod(tester, sourceInterlocuteur(['elfe']), cat)).toBe(0);
   });
   it('Animosité + Préjugé cumulent (−30)', () => {
     const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('peau-verte') }, { type: 'prejuge', cible: ciblePsy.groupe('peau-verte') }] });
-    expect(socialPsychMod(tester, ['peau-verte'], cat)).toBe(-30);
+    expect(socialPsychMod(tester, sourceInterlocuteur(['peau-verte']), cat)).toBe(-30);
   });
   it('ignoreAnimosity (« meilleur ami ») : le malus contenu d’Animosité/Préjugé DISPARAÎT tant que l’effet dure', () => {
     const tester = mk({
       psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('peau-verte') }, { type: 'prejuge', cible: ciblePsy.groupe('peau-verte') }],
       activeEffects: [{ label: 'Ivresse', bonus: 0, duration: { scale: 'permanent' }, ignoreAnimosity: true }],
     });
-    expect(socialPsychMod(tester, ['peau-verte'], cat)).toBe(0);
+    expect(socialPsychMod(tester, sourceInterlocuteur(['peau-verte']), cat)).toBe(0);
   });
   it('effet EXPIRÉ (activeEffects vide) → le malus contenu revient', () => {
     const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('peau-verte') }], activeEffects: [] });
-    expect(socialPsychMod(tester, ['peau-verte'], cat)).toBe(-20);
+    expect(socialPsychMod(tester, sourceInterlocuteur(['peau-verte']), cat)).toBe(-20);
   });
   it('socialPsychLabel : libellé lisible du malus (ou undefined)', () => {
-    expect(socialPsychLabel(mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] }), ['elfe'], cat)).toBe('Animosité −20');
-    expect(socialPsychLabel(mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('peau-verte') }, { type: 'prejuge', cible: ciblePsy.groupe('peau-verte') }] }), ['peau-verte'], cat)).toBe('Animosité −20 · Préjugé −10');
-    expect(socialPsychLabel(mk({}), ['elfe'], cat)).toBeUndefined();
+    expect(socialPsychLabel(mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] }), sourceInterlocuteur(['elfe']), cat)).toBe('Animosité −20');
+    expect(socialPsychLabel(mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('peau-verte') }, { type: 'prejuge', cible: ciblePsy.groupe('peau-verte') }] }), sourceInterlocuteur(['peau-verte']), cat)).toBe('Animosité −20 · Préjugé −10');
+    expect(socialPsychLabel(mk({}), sourceInterlocuteur(['elfe']), cat)).toBeUndefined();
   });
 });
 
@@ -80,7 +81,7 @@ describe('candidatsDuGroupe — modificateur par acteur (sélection avec malus p
   it('choisit le membre dont la valeur EFFECTIVE (avec malus) est la meilleure', () => {
     const a = mk({ id: 'a', label: 'A', characteristics: { sociabilite: 50 } as never, psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] }); // 50 − 20 = 30
     const b = mk({ id: 'b', label: 'B', characteristics: { sociabilite: 40 } as never }); // 40, pas de malus
-    const mod = (c: Combatant) => socialPsychMod(c, ['elfe'], cat);
+    const mod = (c: Combatant) => socialPsychMod(c, sourceInterlocuteur(['elfe']), cat);
     const best = candidatsDuGroupe([a, b], { characteristic: 'sociabilite' }, { extraMod: mod }, cat)?.propose;
     expect(best?.actor.id).toBe('b'); // B (40) > A (30 après malus) malgré la Soc brute plus basse
     expect(best?.valeur).toBe(40);
@@ -93,7 +94,7 @@ it('nomme et applique le malus social que déclare le catalogue reçu', () => {
   const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] });
 
   expect([a, b, a].map((sous) => {
-    const [ligne] = socialPsychLines(tester, ['elfe'], sous);
-    return [socialPsychMod(tester, ['elfe'], sous), ligne.label, ligne.value];
+    const [ligne] = socialPsychLines(tester, sourceInterlocuteur(['elfe']), sous);
+    return [socialPsychMod(tester, sourceInterlocuteur(['elfe']), sous), ligne.label, ligne.value];
   })).toEqual([[-7, 'Animosité du Nord', -7], [-13, 'Animosité du Sud', -13], [-7, 'Animosité du Nord', -7]]);
 });

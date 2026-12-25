@@ -6,6 +6,7 @@ import { statblockToCombatant } from './monde/spawn';
 import { resolveMelee } from '../engine/combat';
 import { makeRNG } from '../engine/dice';
 import type { CustomStatblock } from '../engine/statblock';
+import { sourceDeLaGraine } from './rollSeam';
 
 const profil = (label: string): CustomStatblock => ({
   type: 'statblock', label,
@@ -14,8 +15,8 @@ const profil = (label: string): CustomStatblock => ({
 
 describe('créature sans Trait d’arme — Mains nues', () => {
   it('BF 3, jet 63 sous 95 (DR 3) : 6 Dégâts', () => {
-    const brute = statblockToCombatant(profil('Brute'), 'brute', { x: 0, y: 0 });
-    const cible = statblockToCombatant(profil('Cible'), 'cible', { x: 1, y: 0 });
+    const brute = statblockToCombatant(profil('Brute'), 'brute', sourceDeLaGraine, { x: 0, y: 0 });
+    const cible = statblockToCombatant(profil('Cible'), 'cible', sourceDeLaGraine, { x: 1, y: 0 });
     const [poings] = brute.weapons;
     expect(poings.builtinId).toBe('mains-nues');
     const res = resolveMelee(brute, cible, poings, makeRNG(1), { defense: 'aucune' });

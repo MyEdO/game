@@ -16,9 +16,12 @@ import {
   talentSlots,
   talentSlotsUpTo,
   type EmplacementsDuNiveau,
+  incompatibiliteDe,
+  refusDeLaPrise,
 } from './careerSlots';
+import { retirerTalent } from './acquisitionTalents';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import {
   ligneDuHeros,
   niveauVise,
@@ -28,10 +31,15 @@ import {
 } from '../data/schemas/catalogue/porteurs';
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { prixRemise } from './talentEffects';
 import type { RaisonDuRefus } from './journal';
-import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { prixFixeDUneAugmentation } from './combatFeatures/dispatch';
+import { retenirLeSort } from './grimoire';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
+import { recomputeLoadout, talentAltereLesArmes } from './items';
+import { prixDuTalentOuvert } from './talentEffects';
 
 /** La Caractéristique `char` est-elle de la carrière (`careerChars`, cumul des niveaux ≤ courant) ? LDB 07 l.41-43,
  *  l.91 ; CRB 018 l.43 */
@@ -79,14 +87,31 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: Raison
 /** SEUL chiffrage public de la PROCHAINE Augmentation de `cible` pour `hero`, sur la table de son modèle. Hors carrière,
  *  le coût est multiplié par le coefficient du modèle ; `discount` : remise de Talent en carrière (LDB 10). Au-delà
  *  d'une table fermée, d'une Caractéristique inexistante (`caracteristiqueInexistante`) ou d'une Compétence interdite à
- *  l'espèce (`interditALEspece`), l'Augmentation est refusée.
- *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 */
+ *  l'espèce (`interditALEspece`) ou que le héros ne peut apprendre (`incompatibiliteDe`), ou au plafond de la
+ *  Focalisation qui réunit des Vents (`plafondDeFocalisation`), l'Augmentation est refusée ; le prix fixe d'un Talent (`prixFixeDUneAugmentation`) vaut partout.
+ *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 ; CRB 021 l.382, l.394 ; HEPG 38 l.9 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
   if (cible.kind === 'competence' && interditALEspece(hero, 'skill', cible.competence, cat)) return { ok: false, raison: { motif: 'interditALEspece' } };
+  const avec = cible.kind === 'competence' ? incompatibiliteDe(hero, { type: 'skill', id: cible.competence.id }, cat) : null;
+  if (avec) return { ok: false, raison: { motif: 'incompatible', avec } };
+  if (cible.kind === 'competence') {
+    const plafond = plafondDeFocalisation(hero, cible.competence, cat);
+    if (plafond && augmentationsAchetees(hero, cible) + modeleDe(hero).pas > plafond.augmentations) return { ok: false, raison: { motif: 'plafondDeFocalisation', ...plafond } };
+  }
   const base = prixDeLAugmentation(hero, cible.kind, augmentationsAchetees(hero, cible), cat);
   if (base === undefined) return { ok: false, raison: { motif: 'tableEpuisee' } };
+  const fixe = cible.kind === 'competence' ? prixFixeDUneAugmentation(hero, cible.competence, cat) : undefined;
+  if (fixe !== undefined) return { ok: true, cout: fixe };
   return { ok: true, cout: inCareer ? Math.max(1, base - discount) : base * modeleDe(hero).horsCarriere.coefficient };
+}
+
+/** La plus faible des Focalisations que réunit le Domaine de `competence` (`domains.plafondDeFocalisation`), qui en borne les
+ *  Augmentations chez `hero` ; `undefined` hors d'une telle Focalisation. HEPG 38 l.9 */
+function plafondDeFocalisation(hero: Combatant, competence: RefDesignee, cat: Catalogue): { domaine: { id: string }; augmentations: number } | undefined {
+  const vents = refCouvre({ id: 'focalisation', spec: competence.spec }, competence) ? entreeDe('domains', competence.spec, cat)?.plafondDeFocalisation : undefined;
+  return vents?.map((id) => ({ domaine: { id }, augmentations: augmentationsAchetees(hero, { kind: 'competence', competence: { id: 'focalisation', spec: id } }) }))
+    .reduce((faible, v) => (v.augmentations < faible.augmentations ? v : faible));
 }
 
 /** Le prix en carrière de l'Augmentation de rang `rang` (0 : la première) d'une Caractéristique ou d'une Compétence, sur la
@@ -98,10 +123,10 @@ export function prixDeLAugmentation(hero: Pick<Combatant, 'progression'>, kind: 
   return kind === 'caracteristique' ? table[i].coutCarac : table[i].coutCompetence;
 }
 
-/** Coût en PX de la prochaine prise du Talent (`talentId`, `spec`) par `hero` (`talentAcquisitions`). LDB 07 l.105,
- *  l.156 ; CRB 045 l.60 */
+/** Coût en PX de la prochaine prise du Talent (`talentId`, `spec`) par `hero` : celui de la liste qui le lui vend
+ *  (`prixDuTalentOuvert`), sinon selon ses prises (`talentAcquisitions`). LDB 07 l.105, l.156 ; CRB 045 l.60 */
 export function coutDuTalent(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return prixDuTalent(hero, talentAcquisitions(hero, talentId, spec, cat));
+  return prixDuTalentOuvert(hero, { id: talentId, spec }, cat) ?? prixRemise(hero, prixDuTalent(hero, talentAcquisitions(hero, talentId, spec, cat)), (o) => !!o.talents?.some((id) => id === talentId), cat);
 }
 
 /** Le prix en PX d'une prise de Talent quand `prises` sont déjà faites, au modèle de `hero`. LDB 07 l.105 ; CRB 045 l.60 */
@@ -154,25 +179,36 @@ export function buySkillAdvance(hero: Combatant, ref: RefDesignee, inCareer = tr
 }
 
 /** Achète UNE prise du Talent (`talentId`, `spec`), identité stable résolue par l'appelant, si les PX suffisent ; le
- *  hors-carrière est jugé par l'appelant, le Maxi par `acquerirTalent`. LDB 07 l.93, l.105 ; LDB 10 l.18 */
+ *  hors-carrière est jugé par l'appelant, la prise par `refusDeLaPrise`. LDB 07 l.93, l.105 ; LDB 10 l.18 ; CRB 021 l.394 */
 export function buyTalent(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): AdvanceResult {
   const cost = coutDuTalent(hero, talentId, spec, cat);
   if ((hero.xp ?? 0) < cost) return { ok: false, cost, reason: { motif: 'pxInsuffisants' } };
-  if (!acquerirTalent(hero, { id: talentId, spec }, cat)) return { ok: false, cost, reason: { motif: 'talentMax' } };
+  const refus = refusDeLaPrise(hero, { id: talentId, spec }, cat);
+  if (refus) return { ok: false, cost, reason: refus };
+  acquerirTalent(hero, { id: talentId, spec }, cat);
   hero.xp = (hero.xp ?? 0) - cost;
+  if (talentAltereLesArmes(talentId, cat)) recomputeLoadout(hero, cat);
   return { ok: true, cost };
 }
 
-/** CRB 038 l.280. La dépense du rang offert et son inscription sur la séquelle sont indissociables. */
-export function acheterLaReeducation(hero: Combatant, perte: NonNullable<Combatant['traumas']>[number], rang: 1 | 2, cost: number): void {
+/** LDB 18 l.263 ; CRB 038 l.280. La dépense du rang offert et son inscription sur la séquelle sont indissociables. */
+export function acheterLaReeducation(hero: Combatant, perte: NonNullable<Combatant['traumas']>[number], rang: NonNullable<typeof perte.reeducationMainSecondaire>, cost: number): void {
   hero.traumas = hero.traumas?.map((t) => t === perte ? { ...t, reeducationMainSecondaire: rang } : t);
   hero.xp = (hero.xp ?? 0) - cost;
 }
 
-/** Mémorise le sort `spellId` contre `cost` PX, prix et refus jugés par l'appelant. Mute le héros. LDB 46 l.20 */
-export function buySpell(hero: Combatant, spellId: string, cost: number): void {
+/** Retire UNE prise du Talent (`talentId`, `spec`) contre `cost` PX, prix et refus jugés par l'appelant. Mute le héros.
+ *  CRB 021 l.171 */
+export function quitterUnePrise(hero: Combatant, talentId: string, spec: string | undefined, cost: number): void {
+  retirerTalent(hero, { id: talentId, spec });
   hero.xp = (hero.xp ?? 0) - cost;
-  hero.spells = [...(hero.spells ?? []), spellId];
+}
+
+/** Mémorise le sort `spell`, sous `domaine` s'il se retient sous un Domaine (`retenirLeSort`), contre `cost` PX, prix et
+ *  refus jugés par l'appelant. Mute le héros. LDB 46 l.20 ; HEPG 35 l.27 */
+export function buySpell(hero: Combatant, spell: EntreeDuDataset<'spells'>, domaine: string | undefined, cost: number, cat: Catalogue = catalogueDuProcessus()): void {
+  hero.xp = (hero.xp ?? 0) - cost;
+  retenirLeSort(hero, spell, domaine, cat);
 }
 
 // ── Changer de Carrière (LDB 07 l.111-140) ──
@@ -302,8 +338,12 @@ export function prolongementManquant(hero: Combatant, careerId: string, cat: Cat
   const premier = premierNiveau(careerId, cat)?.level;
   if (!prolonge || premier === undefined) return undefined;
   const niveau = premier - 1;
-  const atteint = carrieresAtteintes(hero)[prolonge] ?? 0;
-  return atteint >= niveau && niveauAcheve(hero, prolonge, niveau, cat) ? undefined : { carriere: { id: prolonge }, niveau };
+  return rangAcheve(hero, prolonge, niveau, cat) ? undefined : { carriere: { id: prolonge }, niveau };
+}
+
+/** `hero` a-t-il atteint et achevé (`niveauAcheve`) le rang `rang` de la carrière `careerId` ? #7492 ; HEPG 35 l.41 */
+export function rangAcheve(hero: Combatant, careerId: string, rang: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return (carrieresAtteintes(hero)[careerId] ?? 0) >= rang && niveauAcheve(hero, careerId, rang, cat);
 }
 
 /** Coût en PX d'un changement de Carrière de `hero`, niveau courant validé ou non (`completed`), vers une carrière de
@@ -327,6 +367,9 @@ export interface CareerChangeContext {
   especeFermee?: boolean;
   /** Le premier Niveau de la Carrière cible ; absent : 1. */
   premierNiveau?: number;
+  /** Le Talent que le parcours de la Carrière cible devrait donner au héros pour qu'il y entre (`parcoursManquant`).
+   *  CRB 021 l.171 */
+  parcours?: { id: string };
   /** Ce qui manque à `hero` pour entrer dans une Carrière cible qui en prolonge une autre (`prolongementManquant`). */
   prolongement?: RangDeCarriere;
   /** L'entrée visée n'est pas celle que le héros tient au Niveau cible. */
@@ -338,7 +381,7 @@ export interface CareerChangeContext {
 /** Valide et chiffre un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : même Carrière, Niveau
  *  suivant ou autre entrée du même Niveau, le Niveau courant validé ou sous le premier (coût du passage), Niveau inférieur si le modèle
  *  l'ouvre, saut sur règle optionnelle ; autre Carrière, premier Niveau, ou le même Niveau de la Classe sur règle
- *  optionnelle. LDB 07 l.118, l.135-148 ; CRB 048 l.45, l.72 ; #7492 */
+ *  optionnelle. LDB 07 l.118, l.135-148 ; CRB 048 l.45, l.72 ; CRB 021 l.171 ; #7492 */
 export function validateCareerChange(
   hero: Combatant,
   newCareer: string,
@@ -361,6 +404,7 @@ export function validateCareerChange(
     return { ok: false, cost: base, reason: { motif: 'jumpNeedsGm' } };
   }
   if (ctx.especeFermee) return { ok: false, cost: base, reason: { motif: 'especeFermee' } };
+  if (ctx.parcours) return { ok: false, cost: base, reason: { motif: 'parcoursSansTalent', talent: ctx.parcours } };
   if (ctx.prolongement) return { ok: false, cost: base, reason: { motif: 'carriereAProlonger', ...ctx.prolongement } };
   if (newLevel === (ctx.premierNiveau ?? 1)) return { ok: true, cost: coutDuChangement(hero, ctx.completed, ctx.sameClass) };
   if (ctx.gmJump && ctx.sameClass && ctx.completed && newLevel === cur) return { ok: true, cost: base };
@@ -377,6 +421,10 @@ export function mentorBlocks(inCareer: boolean, policyOn: boolean, hasMentor: bo
 export function carrieresAtteintes(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>): Readonly<Record<string, number>> {
   return hero.careerHistory ?? (hero.career ? { [hero.career]: hero.careerLevel ?? 1 } : {});
 }
+
+/** La Carrière, présente ou passée, qui interdit à `hero` toute armure et tout bouclier, sous sa règle. DPG 20 l.231-237 */
+export const carriereSansProtection = (hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, cat: Catalogue): string | undefined =>
+  Object.keys(carrieresAtteintes(hero)).find((id) => { const r = entreeDe('careers', id, cat)?.sansProtection; return !!r && regleActive(r.id, cat); });
 
 /** Le Niveau `level` de `career` est-il atteint par `hero` pour la première fois ? EDOC 13 l.143 */
 export function niveauNeuf(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, career: string, level: number): boolean {

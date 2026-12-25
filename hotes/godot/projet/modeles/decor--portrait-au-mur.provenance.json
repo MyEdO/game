@@ -1,0 +1,13 @@
+{
+  "model": "decor--portrait-au-mur.glb",
+  "model_sha256": "2fb2134f686e7c56dff24dbf0163301ee6746a21a62dfd3105987739af7d4196",
+  "importe_le": "2026-12-24",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

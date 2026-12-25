@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { marchandisesDe, rollSeasonalCargo, tableDesCargaisons } from './cargo';
-import { deFixe, deSelonLaPlage } from './dice.testkit';
+import { auxDes, deFixe, deSelonLaPlage } from './dice.testkit';
 import { facesDuDe, deDeLaTableTiree } from './tables';
 
 const source = { book: 'livre-fixture', page: 1 } as const;
@@ -33,15 +33,15 @@ const cat = catalogueDeTest({ 'cargoes.json': cargaisons, 'cargaisons-aleatoires
 
 describe('rollSeasonalCargo — la colonne de la voie et de la saison, à son dé', () => {
   it('voie mer, printemps : un jet de 3 rend les Céréales du catalogue de test', () => {
-    expect(rollSeasonalCargo('mer', 'printemps', deFixe(3), cat).id).toBe('cereales');
+    expect(rollSeasonalCargo('mer', 'printemps', auxDes(deFixe(3)), cat).id).toBe('cereales');
   });
 
   it('chaque borne de rangée rend la marchandise de la colonne', () => {
     const { voie, saison, entries } = tableDeTest;
     expect(tableDesCargaisons(voie, saison, cat).id).toBe(tableDeTest.id);
     for (const rangée of entries) {
-      expect(rollSeasonalCargo(voie, saison, deFixe(rangée.min), cat).id).toBe(rangée.id);
-      expect(rollSeasonalCargo(voie, saison, deFixe(rangée.max), cat).id).toBe(rangée.id);
+      expect(rollSeasonalCargo(voie, saison, auxDes(deFixe(rangée.min)), cat).id).toBe(rangée.id);
+      expect(rollSeasonalCargo(voie, saison, auxDes(deFixe(rangée.max)), cat).id).toBe(rangée.id);
     }
   });
 
@@ -50,17 +50,17 @@ describe('rollSeasonalCargo — la colonne de la voie et de la saison, à son d�
       'cargoes.json': cargaisons,
       'cargaisons-aleatoires.json': [{ ...tableDeTest, entries: tableDeTest.entries.filter((rangée) => rangée.id !== 'armes') }],
     });
-    expect(rollSeasonalCargo('mer', 'printemps', deFixe(6), cat).id).toBe('armes');
-    expect(rollSeasonalCargo('mer', 'printemps', deFixe(5), avecTrou).id).toBe('cereales');
-    expect(rollSeasonalCargo('mer', 'printemps', deFixe(9), avecTrou).id).toBe('produits-de-luxe-mer');
-    expect(rollSeasonalCargo('mer', 'printemps', deFixe(100), avecTrou).id).toBe('pieces-detachees-de-navire');
-    expect(() => rollSeasonalCargo('mer', 'printemps', deFixe(6), avecTrou)).toThrow('[rangée de table] « 6 » introuvable');
+    expect(rollSeasonalCargo('mer', 'printemps', auxDes(deFixe(6)), cat).id).toBe('armes');
+    expect(rollSeasonalCargo('mer', 'printemps', auxDes(deFixe(5)), avecTrou).id).toBe('cereales');
+    expect(rollSeasonalCargo('mer', 'printemps', auxDes(deFixe(9)), avecTrou).id).toBe('produits-de-luxe-mer');
+    expect(rollSeasonalCargo('mer', 'printemps', auxDes(deFixe(100)), avecTrou).id).toBe('pieces-detachees-de-navire');
+    expect(() => rollSeasonalCargo('mer', 'printemps', auxDes(deFixe(6)), avecTrou)).toThrow('[rangée de table] « 6 » introuvable');
   });
 
   it('le dé lancé est celui du document : la plage tirée finit sur sa face la plus haute', () => {
     const hautes: number[] = [];
     const rng = deSelonLaPlage((_min, max) => (hautes.push(max), max));
-    expect(rollSeasonalCargo('mer', 'printemps', rng, cat).id).toBe('pieces-detachees-de-navire');
+    expect(rollSeasonalCargo('mer', 'printemps', auxDes(rng), cat).id).toBe('pieces-detachees-de-navire');
     expect(hautes).toEqual([facesDuDe(deDeLaTableTiree(tableDeTest))]);
   });
 
@@ -72,7 +72,7 @@ describe('rollSeasonalCargo — la colonne de la voie et de la saison, à son d�
         entries: tableDeTest.entries.map((r) => r.min === 1 ? { ...r, id: 'armes' } : r),
       }],
     });
-    const tirer = (catalogue: typeof cat) => rollSeasonalCargo('mer', 'printemps', deFixe(3), catalogue);
+    const tirer = (catalogue: typeof cat) => rollSeasonalCargo('mer', 'printemps', auxDes(deFixe(3)), catalogue);
     expect(tirer(cat)).toMatchObject({ id: 'cereales', label: 'Céréales' });
     expect(tirer(autre)).toMatchObject({ id: 'armes', label: 'Armes du second livre' });
     expect(tirer(cat)).toMatchObject({ id: 'cereales', label: 'Céréales' });

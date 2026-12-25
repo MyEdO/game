@@ -5,7 +5,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { findActionById } from '../data/index';
 import { actionGate } from './actionRegistry';
-import { openAttackCascade, previewAttack, STANCE_BLOCK } from './combatFlow';
+import { attackEnv, openAttackCascade, previewAttack, STANCE_BLOCK } from './combatFlow';
 import type { Combatant } from '../engine/types';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -107,6 +107,18 @@ describe('G5 — posture de tir pré-armée (`battle.stances`)', () => {
     const ligne = (p: typeof vMobile) => ligneDe([...p.mods, ...(p.difficultyParts ?? [])], refDeRegle('tir-en-mouvement'));
     expect(ligne(vMobile)?.value).toBe(-10);
     expect(ligne(vImmobile), 'posture armée : plus aucune ligne « Tir en bougeant »').toBeUndefined();
+  });
+
+  it('la créature ailée qui garde son Mouvement tire en vol, à −20 ; posée ou Casse-cou, non (LDB 85 l.439 ; DPG 21 l.161)', () => {
+    const { H, E } = setup();
+    const enVol = (o: Partial<Combatant>, tirImmobile = false) => {
+      const tireur = { ...H, ...o };
+      const ligne = ligneDe(attackEnv(banc.getState, tireur, E, H.weapons[0], { tirImmobile }).env, refDeRegle('tir-en-vol'));
+      return ligne && 'value' in ligne ? ligne.value : undefined;
+    };
+    const ailes = { traits: [{ id: 'vol', value: 30 }] };
+    const casseCou = { talents: [{ talentId: 'casse-cou', times: 1 }] };
+    expect([enVol({}), enVol(ailes), enVol(ailes, true), enVol({ ...ailes, ...casseCou })]).toEqual([undefined, -20, undefined, undefined]);
   });
 
   it('une posture PÉRIMÉE (Mouvement entamé depuis) ne se recopie pas dans le jet', () => {

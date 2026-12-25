@@ -4,14 +4,15 @@ import { nomDe } from '../engine/nom';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { rollCrewRole } from './shipManeuver';
+import { rollCrewRole } from '../engine/crewMorale';
 import { makeRNG } from '../engine/dice';
 import { jete } from '../engine/tests.testkit';
 import { rangeBandName, toucheAuJetPose } from '../engine/combat';
 import { sceneMetresPerTile } from '../geometry/grid';
 import type { TravelPlan } from './travelFlow';
 import { etatInitialDuJeu } from './etat';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import { propulsionsDuNavire } from '../engine/shipBuild';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combatFlow';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
@@ -22,8 +23,8 @@ import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engi
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
-const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 // ── Flux JOUABLE (noyau) : Test d'équipage MULTI des Artilleurs → volée sur la coque (jumeau de la manœuvre). ──
 const gunnerPJ = (): Combatant =>
@@ -205,6 +206,7 @@ describe('bordée à munition à AIRE — balaie l’équipage exposé du navire
   it('Tir de zone → la coque encaisse ET jusqu’à Indice marins exposés sont touchés', () => {
     const crew = [sailor('m1'), sailor('m2'), sailor('m3')];
     setupNaval(aireePoste([{ id: 'tir-de-zone', value: 2 }]), crewedHull(['m1', 'm2', 'm3']), crew);
+    draineCascade(banc.getState);
     const after = banc.getState().battle!.combatants;
     expect(after.find((c) => c.id === 'target')!.wounds.current).toBeLessThan(90); // coque touchée
     const touched = ['m1', 'm2', 'm3'].filter((id) => after.find((c) => c.id === id)!.wounds.current < 6).length;
@@ -214,6 +216,7 @@ describe('bordée à munition à AIRE — balaie l’équipage exposé du navire
   it('Explosion → TOUT l’équipage exposé est pris dans le souffle', () => {
     const crew = [sailor('m1'), sailor('m2'), sailor('m3')];
     setupNaval(aireePoste([{ id: 'a-explosion', value: 4 }]), crewedHull(['m1', 'm2', 'm3']), crew);
+    draineCascade(banc.getState);
     const after = banc.getState().battle!.combatants;
     expect(['m1', 'm2', 'm3'].every((id) => after.find((c) => c.id === id)!.wounds.current < 6)).toBe(true);
   });
@@ -231,6 +234,7 @@ describe('bordée à munition à AIRE — balaie l’équipage exposé du navire
     // Atout onHit générique : pose « en-flammes » sur la victime (chemin fireTriggers, pas de pose bespoke).
     const onHit = [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 1 }] } } }];
     setupNaval(aireePoste([{ id: 'tir-de-zone', value: 2 }], onHit), crewedHull(['m1', 'm2']), crew);
+    draineCascade(banc.getState);
     const after = banc.getState().battle!.combatants;
     const hull = after.find((c) => c.id === 'target')!;
     expect((hull.conditions ?? []).some((c) => c.id === 'en-flammes-navire')).toBe(true); // État appliqué à la coque par l'onHit générique en bordée
@@ -283,11 +287,11 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     expect(banc.getState().battle!.acted, 'la bordée ne consomme pas l’Action du navire (MDG 14 l.37)').toBe(false);
   });
 
-  it('chariot : un double inflige des Blessures, et son Critique se dit « pas un navire » (EDOC 07 l.334)', () => {
+  it('chariot : un double inflige des Blessures, et son Critique se dit sans table', () => {
     const ship = monter(chariot());
     expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs(ship, 33) })).toBe(false);
     expect(cible().wounds.current).toBeLessThan(90);
-    expect(critiquesDites()).toEqual(['Chariot est un véhicule, pas un navire : il ne subit pas de Blessure Critique.']);
+    expect(critiquesDites()).toEqual(['Chariot n’a pas de table de Critiques : il ne subit pas de Blessure critique.']);
   });
 
   it('suspension : un coup qui ouvre une sauvegarde suspend, le coup suivant attend sa fermeture', () => {
@@ -314,6 +318,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     banc.getState().ouvrirLaBordee('ship', 'target');
     banc.getState().jetLancer('tirDeBatterie', 'gunner');
     banc.getState().jetValider('tirDeBatterie');
+    draineCascade(banc.getState);
     expect(cible().wounds.current).toBeLessThan(90);
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'm1')!.wounds.current).toBeLessThan(6);
   });

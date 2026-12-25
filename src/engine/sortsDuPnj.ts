@@ -1,16 +1,24 @@
 /**
  * LES SORTS D'UN PNJ (#3715) : ceux que l'auteur choisit (`SceneEntity.combat.spells`), puis ce que les Talents de
- * lanceur donnent d'office au nombre que le livre chiffre, tiré sur une graine stable, l'id du porteur : Magie mineure
- * (LDB 10 l.714), Invocation (LDB 10 l.625), Magie du Chaos (LDB 10 l.704-708, listes EDOC 13 l.262). Magie des
- * Arcanes et les Traits Lanceur de Sorts et Miracles (LDB 85 l.207, l.233) n'en chiffrent aucun : arbitrage du
+ * lanceur donnent d'office au nombre que le livre chiffre (`apprentissage.offerts`), tiré sur le flux de l'id du
+ * porteur : LDB 10 l.625, l.704-708, l.714 ; EDOC 13 l.262 ; CRB 021 l.31, l.117, l.348, l.468, l.744. Un Talent qui n'en
+ * offre aucun et les Traits Lanceur de Sorts et Miracles (LDB 85 l.207, l.233) n'en chiffrent pas : arbitrage du
  * 2026-11-08 au ticket #3715. Une liste imprimée au profil fait foi.
  */
 import type { ActiveEffect, Combatant } from './types';
 import { profilDuPorteur, type PorteurDeFiche } from './statblock';
-import { arcaneDomainsOf, casterTalents, ouvertAuxGroupes, talentOuvre, type CasterTalent } from './grimoire';
+import {
+  arcaneDomainsOf,
+  casterTalents,
+  talentOuvre,
+  type CasterTalent,
+  sortAccessible,
+  sortDeLEdition,
+  canaliseSesVents,
+} from './grimoire';
 import { groupesDe } from './groups';
 import { pettySpellQuotaFor } from './creation';
-import { hashSeed, makeRNG } from './dice';
+import type { SourceDeDes } from './dice';
 import { sameInstance } from './grantedTraits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -18,11 +26,13 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { TraitInstance } from './statEntry';
 import { traitLisible } from './traits/dispatch';
+import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import type { RaisonDuRefus } from './journal';
 import { quotasDesGabarits, sortsConnusDesGabarits } from './gabaritsDeCreature';
 import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import { effetsAgissants } from './suspension';
+import { opsDuPorteur } from './trauma';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -34,6 +44,8 @@ export interface ListeDeSorts {
   cle: string;
   /** Absent : l'auteur en choisit autant qu'il veut, rien n'est tiré. */
   quota?: number;
+  /** L'auteur en choisit autant qu'il veut ; `quota` n'est que ce qui se tire sans ses choix. */
+  libre?: true;
   admet: (sp: SpellData) => boolean;
 }
 
@@ -49,23 +61,23 @@ export function sortsImprimes(p: PorteurDeFiche | undefined, cat: Catalogue = ca
   return imprimes?.length ? imprimes : undefined;
 }
 
-/** Le quota d'un Talent de lanceur de `c` : le Bonus de Force Mentale pour Magie mineure, un Miracle pour Invocation,
- *  un Sort par prise de Magie du Chaos ; ceux des `quotas` d'un gabarit pour Magie mineure, un Domaine nommé et un Domaine. */
-function quotaDuTalent(c: Combatant, { kind, niveau, spec }: CasterTalent, cat: Catalogue, quotas: QuotasDeSorts | undefined): number | undefined {
+/** Le nombre de Sorts qu'un Talent de lanceur de `c` donne d'office : ceux qu'il offre (`apprentissage.offerts`), à chaque
+ *  prise s'ils en valent une ; ceux des `quotas` d'un gabarit pour Magie mineure, un Domaine nommé et un Domaine.
+ *  LDB 10 l.625, l.704-708, l.714 ; CRB 021 l.31, l.117, l.348, l.468, l.744 */
+function quotaDuTalent(c: Combatant, { kind, niveau, spec, apprentissage }: CasterTalent, cat: Catalogue, quotas: QuotasDeSorts | undefined): number | undefined {
   if (quotas && kind === 'mineure') return quotas.mineure;
   const nomme = kind === 'arcane' ? quotas?.parDomaine?.find((q) => q.domaine.id === spec) : undefined;
   if (nomme) return nomme.nombre;
-  if (quotas && (kind === 'arcane' || kind === 'chaos')) return quotas.domaine;
+  if (quotas && !apprentissage?.domaines && (kind === 'arcane' || kind === 'chaos')) return quotas.domaine;
   if (kind === 'mineure') return pettySpellQuotaFor(c, cat);
-  if (kind === 'invocation') return 1;
-  if (kind === 'chaos') return niveau;
-  return undefined;
+  const offerts = apprentissage?.offerts;
+  return typeof offerts === 'number' && offerts > 0 ? offerts * (apprentissage?.unePrise ? niveau : 1) : undefined;
 }
 
 /** Le sort `sp` est-il de la liste que les `quotas` d'un gabarit comptent au Talent `ct` : les seuls sorts d'un Domaine
  *  nommé, les seuls sorts d'Arcane communs d'un Talent sans Domaine. TNP 07 l.19 ; TNP 08 l.19 */
 function admisParLesQuotas(ct: CasterTalent, sp: SpellData, cat: Catalogue, quotas: QuotasDeSorts | undefined): boolean {
-  if (!quotas || ct.kind !== 'arcane') return true;
+  if (!quotas || ct.kind !== 'arcane' || ct.apprentissage?.domaines) return true;
   if (ct.spec === undefined) return sp.commun === true;
   return !quotas.parDomaine?.some((q) => q.domaine.id === ct.spec) || arcaneDomainsOf(sp, cat)?.includes(ct.spec) === true;
 }
@@ -79,7 +91,7 @@ function ouvertureDuDomaine(tr: TraitInstance, cat: Catalogue): ListeDeSorts['ad
 }
 
 function domainesDuSort(sp: SpellData, cat: Catalogue): readonly string[] {
-  if (sp.family === 'arcane') return arcaneDomainsOf(sp, cat) ?? [];
+  if (sp.family === 'arcane') return sp.vents ? [] : arcaneDomainsOf(sp, cat) ?? [];
   if (sp.family !== 'chaos') return [];
   return collectionDuCatalogue('gods', cat).flatMap((dieu) => dieu.chaosSpells?.includes(sp.id) ? [dieu.id] : []);
 }
@@ -108,33 +120,41 @@ export function sortsConnus(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   });
   if (!domaines.length) return connus;
   const offerts = collectionDuCatalogue('spells', cat)
-    .filter((sp) => !sp.ritual && domaines.some((admet) => admet(sp)))
+    .filter((sp) => !sp.ritual && sortDeLEdition(sp, cat) && domaines.some((admet) => admet(sp)))
     .map((sp) => sp.id);
   return [...new Set([...connus, ...offerts])];
 }
 
-/** Les sorts que les effets `sortOuvert` de `c` lui ouvrent, avec leur modificateur s'il les connaît et la divinité sous
- *  laquelle il les prie. Lustria 86 l.82 ; #6733 */
-export function sortsOuverts(c: Combatant): NonNullable<ActiveEffect['sortOuvert']>[] {
-  return effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : []));
+/** Les sorts que les effets et les passifs `sortOuvert` de `c`, les siens et ceux qu'on lui projette, lui ouvrent, avec leur modificateur s'il les connaît et la
+ *  divinité sous laquelle il les prie. Lustria 86 l.82 ; Salzenmund 59 l.95 ; #6733 */
+export function sortsOuverts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): NonNullable<ActiveEffect['sortOuvert']>[] {
+  return [
+    ...effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : [])),
+    ...[...opsDuPorteur(c, 'sortOuvert', cat), ...(c.passifsProjetes ?? []).flatMap(({ op }) => (op.op === 'sortOuvert' ? [op] : []))].flatMap((o) => (o.spell ? [{ spell: o.spell.id, ...(o.mod === undefined ? {} : { mod: o.mod }), ...(o.dieu ? { dieu: o.dieu.id } : {}) }] : [])),
+  ];
 }
 
 /** Les sorts que `c` lance : ceux qu'il connaît (`sortsConnus`) et ceux qu'un effet lui ouvre (`sortsOuverts`). */
 export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return [...new Set([...sortsConnus(c, cat), ...sortsOuverts(c).map((o) => o.spell)])];
+  return [...new Set([...sortsConnus(c, cat), ...sortsOuverts(c, cat).map((o) => o.spell)])];
 }
+
+/** La clé de la liste de sorts d'un Talent de lanceur (`listesDeSorts`). */
+export const cleDeLaListe = (t: Pick<CasterTalent, 'talentId' | 'spec'>): string => `${t.talentId}:${t.spec ?? ''}`;
 
 /** Les listes de sorts que les Talents de lanceur (`casterTalents`) et les Traits Lanceur de Sorts (`spellcaster`) ou
  *  d'une famille d'incantation (`castingKind`, l'`arg` en spécialisation) ouvrent à `c`, sous les listes propres de
- *  ses Groupes (`ouvertAuxGroupes`). Un quota exclut les Rituels. */
+ *  ses Groupes (`sortAccessible`). Un quota exclut les Rituels. */
 export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessus(), quotas?: QuotasDeSorts): ListeDeSorts[] {
   const parTalent = casterTalents(c, cat).map((ct): ListeDeSorts => {
     const quota = quotaDuTalent(c, ct, cat, quotas);
+    const libre = !quotas && ct.kind === 'arcane';
     return {
       libelle: refLabel('talents', { id: ct.talentId, spec: ct.spec }, undefined, cat),
-      cle: `${ct.talentId}:${ct.spec ?? ''}`,
+      cle: cleDeLaListe(ct),
       ...(quota === undefined ? {} : { quota }),
-      admet: (sp) => talentOuvre(ct, sp, cat) && admisParLesQuotas(ct, sp, cat, quotas) && (quota === undefined || !sp.ritual),
+      ...(libre ? { libre } : {}),
+      admet: (sp) => talentOuvre(ct, sp, cat) && admisParLesQuotas(ct, sp, cat, quotas) && (quota === undefined || libre || !sp.ritual),
     };
   });
   const temporaires = traitsOctroyesTemporairement(c);
@@ -151,10 +171,10 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
     return admet ? [{ libelle, cle: `${tr.id}:${tr.arg ?? ''}`, admet }] : [];
   });
   const groupes = groupesDe(c, cat);
-  return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => ouvertAuxGroupes(groupes, sp, cat) && l.admet(sp) }));
+  return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => sortAccessible(groupes, sp, cat) && canaliseSesVents(c, sp, cat) && l.admet(sp) }));
 }
 
-/** Les choix `choisis` répartis sur les listes `listes` : chacun sur une liste sans quota qui l'admet, sinon sur la
+/** Les choix `choisis` répartis sur les listes `listes` : chacun sur une liste sans quota ou `libre` qui l'admet, sinon sur la
  *  première qui l'admet sous son quota. `pris`, le nombre de choix par liste ; `admis`, les choix placés ; `refus`, la
  *  raison du premier choix qu'aucune ne prend. */
 function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], cat: Catalogue): { pris: number[]; admis: string[]; refus?: RaisonDuRefus } {
@@ -164,7 +184,7 @@ function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], c
   for (const id of choisis) {
     const sp = entreeDe('spells', id, cat);
     const ouvertes = sp ? listes.flatMap((l, i) => (l.admet(sp) ? [i] : [])) : [];
-    const i = ouvertes.find((k) => listes[k].quota === undefined) ?? ouvertes.find((k) => pris[k] < listes[k].quota!);
+    const i = ouvertes.find((k) => listes[k].quota === undefined || listes[k].libre) ?? ouvertes.find((k) => pris[k] < listes[k].quota!);
     if (i !== undefined) {
       pris[i]++;
       admis.push(id);
@@ -190,20 +210,28 @@ export function refusDesSortsChoisis(c: Combatant, choisis: readonly string[], c
   return repartir(listesDeSorts(c, cat, quotasDesGabarits(gabarits, cat)), connus, cat).refus;
 }
 
+/** Le flux de dés où se tirent les sorts de la liste de clé `cle` du porteur `id`. */
+export const fluxDesSorts = (id: string, cle: string): string => `sorts:${id}:${cle}`;
+
 /** Les sorts du PNJ `c` : ceux qu'imprime son profil (`sortsImprimes`), tels quels ; sinon ses sorts déjà connus
  *  (Bénédictions de Béni, `applyTalentAcquisition`), puis les choix admis de `choisis` (`refusDesSortsChoisis`), puis,
  *  pour chaque liste à quota, ce que les choix y laissent, tiré parmi les sorts qu'elle admet et qu'il ne connaît pas,
- *  sur la graine de l'id de `c`. */
-export function sortsDuPnj(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus(), quotas?: QuotasDeSorts): string[] {
+ *  sur le flux `sorts:<id>:<cle>` de `des` (`fluxDesSorts`) ; `pour` : la seule liste, par sa clé, qui se tire. */
+export function sortsDuPnj(c: Combatant, choisis: readonly string[], des: SourceDeDes, cat: Catalogue = catalogueDuProcessus(), quotas?: QuotasDeSorts, pour?: string): string[] {
   const connus = [...(c.spells ?? [])];
   if (sortsImprimes(c.porteurDeFiche, cat)) return connus;
   const listes = listesDeSorts(c, cat, quotas);
   const { pris, admis } = repartir(listes, choisis, cat);
   for (const id of admis) if (!connus.includes(id)) connus.push(id);
   listes.forEach((l, i) => {
-    const rng = makeRNG(hashSeed(`sorts:${c.id}:${l.cle}`));
-    const offerts = collectionDuCatalogue('spells', cat).filter((sp) => l.admet(sp) && !connus.includes(sp.id)).map((sp) => sp.id);
-    for (let n = (l.quota ?? 0) - pris[i]; n > 0 && offerts.length; n--) connus.push(...offerts.splice(rng.int(0, offerts.length - 1), 1));
+    if (pour !== undefined && l.cle !== pour) return;
+    const flux = des(fluxDesSorts(c.id, l.cle));
+    const offerts = collectionDuCatalogue('spells', cat).filter((sp) => l.admet(sp) && !sp.ritual && !connus.includes(sp.id)).map((sp) => sp.id);
+    for (let n = (l.quota ?? 0) - pris[i]; n > 0 && offerts.length; n--) {
+      const tire = flux.parmi(offerts, t('pnj.de.sort', { liste: l.libelle }))!;
+      offerts.splice(offerts.indexOf(tire), 1);
+      connus.push(tire);
+    }
   });
   return connus;
 }

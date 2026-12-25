@@ -36,11 +36,15 @@ import type { Combatant, HitLocation, LigneDeModificateur, ModificateursDuTest, 
 import { estLigneDeDR } from '../engine/types';
 import type { RegleChiffree } from '../engine/ruleRefs';
 import { buildActorView } from '../engine/actorView';
+import { tailleDuHeros } from '../engine/character';
 import { evalCondition, type ActorView, type Condition, type TriggeredEffect } from '../engine/flowCore';
 
 const CAT_5E = catalogueDuJeu5e();
 const CAT_4E = catalogueDuBanc();
 const objet = (cat: Catalogue) => (id: string | null | undefined) => entreeDe('trappings', id, cat);
+
+/** La Taille d'un Halfling, celle de son Talent sous `cat`. LDB 10 l.939-943 ; CRB 115 l.212 */
+const tailleDuHalfling = (cat: Catalogue): SizeCategory => tailleDuHeros([{ talentId: 'petit' }], undefined, cat);
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 100, qualities: [], uid: 'arc' } as Weapon;
 const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'epee', hand: 'main', hands: 1 } as Weapon;
@@ -90,7 +94,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     const m = attaque(tireur, mk('c', 25), ARC, { location: 'tete' });
     expect([drDe(m, 'viser'), drDe(m, 'viser-une-localisation')]).toEqual([1, -2]);
     const enMarche = mk('h', 5, { kind: 'heros' });
-    const get = (() => ({ scene: scene(), battle: { combatants: [enMarche, mk('c', 25)], movementUsed: 2 }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
+    const get = (() => ({ scene: scene(), battle: { combatants: [enMarche, mk('c', 25)], order: ['h', 'c'], turn: 0, movementUsed: 2, movedPreAction: true }, facing: {}, gameTime: 12 * 60, catalogue: CAT_5E })) as unknown as Get;
     expect(attackEnv(get, enMarche, mk('c', 25), ARC).env.find((l) => l.ref?.id === 'tir-en-mouvement')).toMatchObject({ dr: -1 });
   });
 
@@ -101,8 +105,10 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
     expect(taille('monstrueuse')).toBe(2);
     expect(taille('monstrueuse', 'enorme'), 'Monstrueuse, absolue').toBe(2);
     expect(taille('tresPetite')).toBe(-1);
-    expect(taille('moyenne', 'petite'), 'un Halfling tire sur un Humain : même cran').toBeUndefined();
-    expect(taille('petite'), 'un Humain tire sur un Halfling : même cran').toBeUndefined();
+    expect([taille('petite'), taille('moyenne', 'petite')], 'Small contre Average (CRB 105 l.73)').toEqual([-1, 1]);
+    expect(taille('tresPetite', 'petite'), 'Très petite et Petite : Small toutes deux').toBeUndefined();
+    const halfling = tailleDuHalfling(CAT_5E);
+    expect([taille('moyenne', halfling), taille(halfling)], 'Halfling et Humain : même cran').toEqual([undefined, undefined]);
   });
 
   it('le couvert de la scène : une seule ligne, −1, au tir seulement ; À terre n’est pas un couvert (CRB 036 l.159)', () => {
@@ -226,7 +232,7 @@ describe('la table des modificateurs d’attaque en mêlée, au cœur 5e (CRB 03
     setEngaged(reluDans(banc.getState, H), reluDans(banc.getState, E));
     const h = reluDans(banc.getState, H);
     h.talents = [...(h.talents ?? []), { talentId: 'battement', times: 1 }];
-    h.size = 'petite';
+    h.size = tailleDuHalfling(CAT_5E);
     reluDans(banc.getState, E).size = 'moyenne';
     const s = banc.getState();
     const offre = offresDeLActif({ scene: s.scene, active: h, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s }).find((o) => o.actionId === 'battement-de-lame');
@@ -269,17 +275,17 @@ describe('la Taille de deux acteurs se compare au cran du cœur (CRB 115 l.206-2
   };
   const vue = (c: Combatant, cat: Catalogue): ActorView => buildActorView(c, cat)!;
   const humain = mk('humain', 5);
-  const halfelin = mk('halfelin', 6, { size: 'petite' });
+  const halfelin = (cat: Catalogue) => mk('halfelin', 6, { size: tailleDuHalfling(cat) });
 
   it('Tueur : un humain qui charge un halfelin n’est pas plus grand sous 5e, il l’est à l’échelle du 4e', () => {
     const tueur = conditionDe(entreeDe('talents', 'tueur', CAT_5E));
-    const plusGrand = (cat: Catalogue) => evalCondition(tueur, { flags: {}, gameTime: 0, target: vue(humain, cat), caster: vue(halfelin, cat) });
+    const plusGrand = (cat: Catalogue) => evalCondition(tueur, { flags: {}, gameTime: 0, target: vue(humain, cat), caster: vue(halfelin(cat), cat) });
     expect([plusGrand(CAT_5E), plusGrand(CAT_4E)]).toEqual([false, true]);
   });
 
   it('Attaque caudale qui blesse : un halfelin n’est pas plus petit qu’un humain sous 5e, il l’est sous 4e', () => {
     const plusPetite = (cat: Catalogue) =>
-      evalCondition(conditionDe(entreeDe('maneuvers', 'caudale', cat)), { flags: {}, gameTime: 0, woundsDealt: 1, target: vue(halfelin, cat), caster: vue(humain, cat) });
+      evalCondition(conditionDe(entreeDe('maneuvers', 'caudale', cat)), { flags: {}, gameTime: 0, woundsDealt: 1, target: vue(halfelin(cat), cat), caster: vue(humain, cat) });
     expect([plusPetite(CAT_5E), plusPetite(CAT_4E)]).toEqual([false, true]);
   });
 });
@@ -327,8 +333,8 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     expect(deLaRegle(env(CAT_4E, cMelee, EPEE), 'cible-dissimulee')).toEqual([]);
   });
 
-  it('la source de l’obscurité fait le jet : 19 devient 91, et l’Advantage du groupe l’annule (CRB 024 l.50-54 ; CRB 036 l.199)', () => {
-    ouvrirLeBanc({ catalogue: CAT_5E });
+  it('la source de l’obscurité fait le jet : 19 devient 91, et l’Advantage du groupe l’annule (CRB 024 l.50-63 ; CRB 036 l.199)', () => {
+    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     const t = mk('t', 5, { kind: 'heros', weapons: [ARC] });
     const c = mk('c', 15);
     const autour = [[14, 5], [16, 5], [15, 4], [15, 6], [14, 4]].map(([x, y], i) => mk(`g${i}`, x, { pos: { x, y } }));
@@ -339,6 +345,10 @@ describe('les circonstances à source, au cœur 5e (CRB 024 l.31 ; CRB 035 l.49 
     expect([groupe.res.hit, groupe.res.attackerRoll, !!groupe.victim], 'une source pour une : 19 touche, au hasard dans le groupe').toEqual([true, 19, true]);
     expect(groupe.res.attackerDetail?.sources?.map((s) => s.cause).sort(), 'le détail de la touche déviée garde ses sources')
       .toEqual(['regles/cible-dissimulee/obscurite', 'regles/tirer-dans-le-tas/groupe']);
+    const inspire = { ...t, activeEffects: [{ label: 'DR', bonus: 0, duration: { scale: 'rounds', left: 9 }, drBonus: [{ skill: { id: 'projectiles' }, bonus: 1 }] }] } as Combatant;
+    banc.setState({ battle: null, party: [inspire] });
+    expect(tirer(etat(CAT_5E, [inspire, c, ...autour], NUIT, tenebres), inspire, c, 19, true).res.attackerDetail!.sl, 'la touche déviée garde le DR du tireur')
+      .toBe(groupe.res.attackerDetail!.sl + 1);
   });
 
   it('le tir dans la mêlée : toute cible Engagée au 5e, une cible Engagée avec un allié du tireur au 4e (CRB 036 l.203 ; LDB 14 l.116)', () => {

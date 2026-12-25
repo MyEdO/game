@@ -14,6 +14,7 @@ import { spawnEnemy } from './monde/spawn';
 import { zoneCovers } from './monde/zones';
 import type { Pt } from './monde/path';
 import { composerLeJeu } from '../hote/catalogue';
+import { sourceDeLaGraine } from './rollSeam';
 
 const foret = findSpellById('foret-d-epines')!;
 const feu = findSpellById('grands-feux-d-u-zhul')!;
@@ -51,12 +52,12 @@ function ouvrir(sort: Pick<EntreeVivante<SpellData>, 'id'>, { dissipation = fals
   const allie = herosDeScenario(idsDeTest, 'sorcier');
   allie.id = 'allie';
   allie.pos = { x: 4, y: 5, z: 1 };
-  const ennemi = spawnEnemy({ ref: 'humain' }, 'ennemi', { ...bord });
+  const ennemi = spawnEnemy({ ref: 'humain' }, 'ennemi', { ...bord }, sourceDeLaGraine);
   ennemi.wounds = blessuresDeBase(45, 45, ennemi);
   ennemi.skills = dissipation ? [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 100 }] : [];
-  const sousLeBord = spawnEnemy({ ref: 'humain' }, 'ennemi-en-bas', { ...bord, z: 0 });
+  const sousLeBord = spawnEnemy({ ref: 'humain' }, 'ennemi-en-bas', { ...bord, z: 0 }, sourceDeLaGraine);
   sousLeBord.skills = [];
-  const neutre = spawnEnemy({ ref: 'humain' }, 'neutre', { x: 10, y: 5, z: 1 });
+  const neutre = spawnEnemy({ ref: 'humain' }, 'neutre', { x: 10, y: 5, z: 1 }, sourceDeLaGraine);
   neutre.kind = 'pnj';
   neutre.skills = [];
 

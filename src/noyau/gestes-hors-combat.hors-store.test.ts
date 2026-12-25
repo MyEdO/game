@@ -44,7 +44,7 @@ import { blessuresReconciliees } from '../engine/characteristics';
 import type { SceneEntity } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { dayIndex } from '../engine/clock';
 import { nomDe } from '../engine/nom';
 import { caracDeProfil } from '../engine/characteristics';
@@ -465,6 +465,7 @@ describe('VERBE_DE_VALIDATION — la validation d’une fenêtre, désignée san
     const partie = creerPartie(etatInitialDuJeu(), ENTREES);
     try {
       partie.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+      naitreDOffice(() => partie.etat());
       const fenetre = fenetreDuJeu(partie.etat() as never)!;
       const validation = fenetre.gestes.find((g) => g.verbe === VERBE_DE_VALIDATION)!;
       expect(validation.fenetre).toBe(fenetre.cle);
@@ -493,6 +494,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
     const place = arena({ id: 'place', label: 'Place' });
     try {
       partie.lancer({ party, scene: { ...place, entities: [...place.entities, ...entites], ...(rest ? { rest } : {}) }, projet: null });
+      naitreDOffice(() => partie.etat());
       jouer(partie);
     } finally {
       partie.fermer();
@@ -522,6 +524,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
     const partie = creerPartie(etatInitialDuJeu(), ENTREES);
     try {
       partie.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+      naitreDOffice(() => partie.etat());
       const heure = partie.etat().gameTime;
       for (const offre of [gesteDuRepos(partie.etat()), gesteDeLaisserPasserLeTemps(partie.etat(), MINUTES_PER_DAY)]) {
         expect(offre.refus, 'l’offre ne refuse pas').toBeTruthy();
@@ -570,9 +573,9 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
     }, [soeur(false)]);
   });
 
-  it('une nuit à l’hospice, veillé par un personnage de la scène : la maladie perd deux jours (LDB 09 l.265)', () => {
+  it('une nuit à l’hospice, veillé par un personnage de la scène : la maladie perd le temps de la nuit et un jour de soins (LDB 09 l.265)', () => {
     surLaPlace([malade()], (partie) => {
-      const duree = dureeDe(partie);
+      const [heure, duree] = [partie.etat().gameTime, dureeDe(partie)];
       jouer(partie, gesteDuRepos(partie.etat()).geste);
       expect(partie.etat().pendingRest?.places.maison).toBe(true);
       for (let n = 0; n < 50 && fenetreDuJeu(partie.etat() as never); n++) {
@@ -581,7 +584,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
         partie.envoyer({ type: validation.verbe, args: [validation.fenetre] } as unknown as Intention);
       }
       expect(fenetreDuJeu(partie.etat() as never), 'la nuit n’est pas réglée jusqu’au bout').toBeFalsy();
-      expect(dureeDe(partie)).toBe(duree - 2 * MINUTES_PER_DAY);
+      expect(dureeDe(partie)).toBe(duree - (partie.etat().gameTime - heure) - MINUTES_PER_DAY);
     }, [soeur(true)], { maison: true });
   });
 
@@ -598,7 +601,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
         { id: lieuDeTest('pa'), label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'hospice' } },
         { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'place' } },
       ],
-      routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km, modes: [mode], perilDie: 0, ...(mode === 'mer' ? { sea: true, seaHeading: 'est' as const } : {}) }],
+      routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km, modes: [mode], perilDie: 0, ...(mode === 'mer' ? { voie: { id: 'maritime' as const }, seaHeading: 'est' as const } : {}) }],
     };
     banc.setState({ party });
     banc.getState().chargerLeProjet({ scenes: [place, { ...hospice, entities: [...hospice.entities, soeur(true)] }], entryId: entree, worldMap: carte, projet: null });
@@ -611,6 +614,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
   it('entré à l’hospice en cours de journée : le jour partiel n’est pas veillé, le jour complet l’est (LDB 09 l.265)', () => {
     const { banc, duree, unJour } = projetDeLHospice([malade()], 'place');
     banc.getState().quitterLaScene('hospice');
+    naitreDOffice(banc.getState);
     expect(banc.getState().enSceneDepuis).toBe(banc.getState().gameTime);
     const d0 = duree();
     unJour();
@@ -621,17 +625,18 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
 
   it('les jours rattrapés d’avant l’entrée à l’hospice ne sont pas veillés', () => {
     const { banc, duree, unJour } = projetDeLHospice([malade()], 'place');
-    banc.setState({ lastUpkeepDay: banc.getState().lastUpkeepDay - 2 });
-    banc.getState().quitterLaScene('hospice');
     const d0 = duree();
+    banc.getState().avancerLHorloge(2 * MINUTES_PER_DAY);
+    banc.getState().quitterLaScene('hospice');
+    naitreDOffice(banc.getState);
     unJour();
     expect(duree()).toBe(d0 - 3 * MINUTES_PER_DAY);
   });
 
-  it('parti de l’hospice sur la route : le groupe ne s’y tient plus, la maladie ne perd qu’un jour par jour de route', () => {
+  it('parti de l’hospice sur la route : le groupe ne s’y tient plus, la maladie ne perd que le temps écoulé', () => {
     const { banc, duree } = projetDeLHospice([malade()], 'hospice', 40);
     expect(banc.getState().enSceneDepuis).not.toBeNull();
-    const [d0, jour] = [duree(), dayIndex(banc.getState().gameTime)];
+    const [d0, t0, jour] = [duree(), banc.getState().gameTime, dayIndex(banc.getState().gameTime)];
     banc.getState().partirEnVoyage('r1', 'pied');
     expect(banc.getState().enSceneDepuis).toBeNull();
     draineCascade(banc.getState);
@@ -639,7 +644,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
     banc.getState().fenetreValider('repos');
     draineCascade(banc.getState);
     expect(dayIndex(banc.getState().gameTime) - jour, 'la nuit au camp franchit un jour').toBe(1);
-    expect(duree()).toBe(d0 - MINUTES_PER_DAY);
+    expect(duree()).toBe(d0 - (banc.getState().gameTime - t0));
   });
 
   it('parti de l’hospice en traversée rapide : le groupe ne s’y tient plus, la maladie ne perd qu’un jour par jour de mer', () => {
@@ -655,14 +660,15 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
     expect(duree()).toBe(d0 - jours * MINUTES_PER_DAY);
   });
 
-  it('entré à l’hospice en pleine route : la scène traversée ne tient pas le groupe, la maladie ne perd qu’un jour par jour de route', () => {
+  it('entré à l’hospice en pleine route : la scène traversée ne tient pas le groupe, la maladie ne perd que le temps écoulé', () => {
     const { banc, duree } = projetDeLHospice([malade()], 'place', 200);
     banc.getState().partirEnVoyage('r1', 'pied');
     banc.getState().quitterLaScene('hospice');
+    naitreDOffice(banc.getState);
     expect(banc.getState().travelPlan, 'le groupe n’est plus en route').toBeTruthy();
     expect(banc.getState().scene?.id).toBe('hospice');
     expect(banc.getState().enSceneDepuis).toBeNull();
-    const [d0, jour] = [duree(), dayIndex(banc.getState().gameTime)];
+    const [d0, t0, jour] = [duree(), banc.getState().gameTime, dayIndex(banc.getState().gameTime)];
     for (let n = 0; n < 4 && banc.getState().travelPlan; n++) {
       draineCascade(banc.getState);
       if (banc.getState().pendingRest) banc.getState().fenetreValider('repos');
@@ -670,7 +676,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
     }
     const jours = dayIndex(banc.getState().gameTime) - jour;
     expect(jours, 'la route franchit au moins un jour').toBeGreaterThan(0);
-    expect(duree()).toBe(d0 - jours * MINUTES_PER_DAY);
+    expect(duree()).toBe(d0 - (banc.getState().gameTime - t0));
   });
 
   it('revenu au lieu de l’hospice sans être entré ailleurs, « Explorer » l’y tient de nouveau : le jour complet est veillé (LDB 09 l.265)', () => {

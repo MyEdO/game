@@ -26,6 +26,8 @@ import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
 import { actorStatus, statutTenu } from '../engine/social';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { t } from '../i18n';
 import { faitsDe } from '../engine/faits';
 import { testScene } from '../scenes/test-fixture';
 import { buildScene } from './mapSpec';
@@ -33,13 +35,18 @@ import type { EntreesDuBanc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
 import type { IdDeCompagnie } from './designations';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import { draineCascade } from './cascade.testkit';
+import {
+  draineCascade,
+  naitreDOffice,
+  jouerLInitiative,
+} from './cascade.testkit';
+import { faitsDesGagesPayes } from './bourseFlow';
 import { laisserLesSedentaires } from './gages';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import { lesDesA } from './battleRng.testkit';
+import { lesDesA, imposerLesD100 } from './battleRng.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { texteAuJournal } from '../hote/journal';
@@ -107,6 +114,8 @@ describe('l’embauche à gages', () => {
     expect(total(banc, ['b1', 'b2'])).toBe(avant - hebdo(banc, 'm'));
     expect(toBrass(bourseDeLaCompagnie(s, bande))).toBe(total(banc, ['b1', 'b2', 'm']));
     expect(faitsDeGages(banc)).toEqual([expect.objectContaining({ cible: 'm', valeur: hebdo(banc, 'm') })]);
+    const [verse, recu] = banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' ? [[e.source?.libelle, Math.sign(e.fait.valeur)]] : [])).slice(-2);
+    expect([verse, recu], 'la bourse débitée et celle du salarié disent pourquoi elles bougent').toEqual([[t('ecran.gages'), -1], [t('ecran.gages'), 1]]);
   });
 });
 
@@ -134,6 +143,11 @@ function transfert(options?: OptionsDeRecrutement, vider = false) {
 }
 
 const bourseDans = (s: Parameters<typeof placeDuHeros>[0], id: string) => toBrass(bourseOf(placeDuHeros(s, id)!.heros));
+
+it('des gages nuls ne se disent pas : ni bourse débitée, ni paie impayée (MyEdO/game#7160)', () => {
+  const s = ouvrirLeBanc(ENTREES).getState();
+  expect(faitsDesGagesPayes(s, {}, combattantDeTest({ id: 'm', label: 'Mercenaire' }), fromBrass(0))).toEqual([]);
+});
 
 describe('le passage à gages d’un candidat (`changerDeCompagnie`, MyEdO/game#5874, MyEdO/game#5236)', () => {
   it('à gages : la Bande lui paie sa première semaine d’avance, il la reçoit sans rien payer', () => {
@@ -386,9 +400,11 @@ function rencontre(dangereuse: boolean, avant: (banc: Banc) => void = () => {}) 
   const scene = testScene();
   if (dangereuse) scene.encounters[0]!.dangereuse = true;
   banc.getState().lancerLaScene(scene);
+  naitreDOffice(banc.getState);
   avecMercenaire(banc, ['b1']);
   avant(banc);
   banc.getState().lancerLeCombat('enc-mutants');
+  jouerLInitiative(banc.getState);
   return banc;
 }
 
@@ -630,9 +646,11 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
   const enRencontre = (d100: number, employeur = true) => {
     const { banc } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     lesDesA(1, d100, () => avecMercenaire(banc, ['b1']));
     if (!employeur) banc.setState((s) => ({ party: s.party.filter((h) => h.id !== 'b1') }));
     banc.getState().lancerLeCombat('enc-mutants');
+    jouerLInitiative(banc.getState);
     return banc;
   };
 
@@ -649,8 +667,10 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
   it('deux tire-au-flanc : un ordre à chacun', () => {
     const { banc } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     lesDesA(1, 73, () => { avecMercenaire(banc, ['b1']); banc.getState().recruterLeHeros(engage('n'), undefined, { aGages: true }); });
     banc.getState().lancerLeCombat('enc-mutants');
+    jouerLInitiative(banc.getState);
     const ordres = etapesDe(banc).filter((e) => e.kind === 'ordreALEngage');
     expect(ordres.map((e) => e.meta?.choiceTargetId)).toEqual(['m', 'n']);
     expect(new Set(ordres.map((e) => e.id)).size).toBe(2);
@@ -661,7 +681,11 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
       const { banc, pillards } = bandeDeLIA(d100);
       banc.getState().recruterLeHeros(engage('b1'));
       banc.getState().lancerLaScene(clairiere());
-      lesDesA(10, 100, () => banc.getState().lancerLeCombat('duel', undefined, { camps: { adverses: [{ compagnie: pillards, membres }] } }));
+      // Les trois premiers d100 départagent l'Initiative, les suivants tombent à 100.
+      imposerLesD100(10, 50, 90, ...Array<number>(40).fill(100));
+      banc.getState().lancerLeCombat('duel', undefined, { camps: { adverses: [{ compagnie: pillards, membres }] } });
+      jouerLInitiative(banc.getState);
+      vi.restoreAllMocks();
       return banc;
     };
     expect([malus(adverse(96, ['chef', 'm'])), malus(adverse(96, ['m']))]).toEqual([[], BACLE]);

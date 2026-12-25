@@ -48,6 +48,35 @@ describe('la fenêtre de combat du kit', () => {
     expect(jeuDuClic(avec.querySelector('#rapides [data-id="confirmer"]')!)).toEqual(geste.jeu);
   });
 
+  it('un nom composé compte entier au corps d’un rang de l’ordre, qui n’a que deux lignes (MyEdO/game#7160)', () => {
+    const gitz: Entite = { type: 'entite', id: 'gitz', nom: 'Gitz Ventre-Creux', ton: 'echec', elements: [] };
+    const page = poser(tourDeCombat({ ...zones, 'combat.ordre': [gitz] }, dessins));
+    expect(page.querySelector<HTMLElement>('#ordre [data-entite]')!.style.getPropertyValue('--lettres')).toBe('12');
+  });
+
+  it('un emplacement libre se presse pour se garnir, une case pleine s’ouvre au clic droit ; ce qu’on y range se lit en groupes, l’occupant pressé (MyEdO/game#7778)', () => {
+    const plein = { ...geste, id: 'rapide/0', focus: false, detail: 'Fléchette', refus: 'l’Action est prise' };
+    const garnir = (n: number) => ({ suite: [], n }) as unknown as Bouton['jeu'];
+    const garniture = {
+      type: 'entite', id: 'rapide/1', nom: 'Emplacement 2', ton: 'neutre', elements: [
+        ligne('rapide/1/occupant', 'Sa fiche'), { ...geste, id: 'rapide/1/vider', libelle: 'Vider la case', jeu: garnir(0) },
+        choix('rapide/1/incantation', 'Lancer ce sort', [{ ...geste, id: 'a', libelle: 'Alerte', presse: true, jeu: garnir(1) }, { ...geste, id: 'b', libelle: 'Choc', detail: 'Déjà en 3', refus: 'l’Action est prise', jeu: garnir(2) }]),
+      ],
+    } satisfies Entite;
+    const page = poser(tourDeCombat({ 'combat.actif': [{ type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] }], 'combat.rapides': [plein, ligne('rapide/1', 'Libre')] }, dessins, { garniture }));
+    expect([...page.querySelectorAll<HTMLElement>('#rapides [data-menu]')].map((c) => c.dataset.menu)).toEqual(['rapide/0', 'rapide/1']);
+    const libre = page.querySelector<HTMLButtonElement>('#rapides [data-a="garnir"]')!;
+    expect([libre.dataset.id, libre.disabled, libre.getAttribute('aria-label'), libre.parentElement!.textContent], 'sans mot').toEqual(['rapide/1', false, 'Case 2, libre', '2']);
+    expect([...page.querySelectorAll('#liste .rub')].map((r) => r.textContent)).toEqual(['Emplacement 2', 'Lancer ce sort']);
+    expect(page.querySelector('#liste .glose')?.textContent).toBe('Sa fiche');
+    expect([...page.querySelectorAll('#liste [data-jeu]')].map((b) => [b.textContent, b.classList.contains('armee'), jeuDuClic(b)])).toEqual([
+      ['Vider la case', false, garnir(0)], ['Alerte', true, garnir(1)], ['Choc', false, garnir(2)],
+    ]);
+    const refusee = [...page.querySelectorAll<HTMLButtonElement>('#liste [data-jeu]')][2];
+    expect([refusee.disabled, refusee.classList.contains('fermee'), refusee.dataset.bulle], 'refusé à cet instant, il se range').toEqual([false, true, 'l’Action est prise\nDéjà en 3']);
+    expect(page.querySelector('#liste [data-a="garnir"]')?.getAttribute('data-id'), 'la croix le referme').toBe('rapide/1');
+  });
+
   it('la fin du tour armée par un premier geste le dit en bulle à son rond, et rien d’autre de l’avis', () => {
     const fin = { ...geste, id: 'fin-de-tour', libelle: 'Fin de tour', place: 'fin' as const };
     const avis = [ligne('raison', 'une fenêtre tient la main', 'alerte'), ligne('finDeTourArmee', 'Finir quand même ?', 'alerte')];
@@ -99,6 +128,13 @@ describe('la fenêtre de combat du kit', () => {
     const duTour = pieces(monterLeGabarit('combat', { ...zones, ...chrome }, dessins));
     expect(duTour.every((p) => p !== null), 'le tour pose le round, l’ordre et le journal').toBe(true);
     expect(pieces(monterLeGabarit('fenetreDeCombat', { ...zones, ...chrome }, dessins))).toEqual(duTour);
+  });
+
+  it('la date du journal dit au survol ce qu’elle nomme, le journal replié ou ouvert', () => {
+    const jour: Ligne = { ...ligne('journal/jour/1', 'Wellentag · 33 Jahrdrung', 'alerte'), apercu: { nom: 'Jahrdrung', texte: 'Le mois.' } };
+    const z = { ...zones, 'journal.titre': [{ type: 'entite' as const, id: 'journal', nom: 'Journal', ton: 'neutre' as const, elements: [] }], 'journal.lignes': [jour, ligne('l1', 'Mira frappe.')] };
+    for (const pressee of [undefined, 'journal'])
+      expect([...poser(tourDeCombat(z, dessins, { pressee })).querySelectorAll<HTMLElement>('.defile [data-apercu]')].map((e) => e.textContent), pressee ?? 'replié').toEqual(['Wellentag · 33 Jahrdrung']);
   });
 
   it('un État de l’actif se joue par l’offre qui s’y ancre (place `etat`, `sur`), l’autre reste une mention', () => {
@@ -627,6 +663,16 @@ describe('la fenêtre place par place', () => {
     const camp = page.querySelector('[data-place="fenetre/gauche"] .camp')!;
     expect(camp.querySelector('.sous-titre')?.textContent).toBe('Mortier');
     expect(camp.querySelector(':scope > div > .etiquette')?.textContent).toBe('1 Point de Destin');
+  });
+
+  it('ne redit ni le titre ni le Test : une étape, une ligne, un enjeu ou un poste qui les répète tombe (#7160)', () => {
+    const { texte: nom } = titre, enjeu: Entite = { type: 'entite', id: 'enjeu', ton: 'neutre', nom, elements: [puce('echec', 'Échec', 'un État')] };
+    const page = poser(monterLeGabarit('fenetreDeCombat', {
+      ...zones, 'fenetre.etape': [ligne('etape', `${nom} (${jet.libelle})`)],
+      'fenetre.corps': [{ ...jet, verdict: null, resultat: null, dr: null, poste: { nom, enjeux: [] } }, ligne('sujet', nom), ligne('phrase', jet.libelle), enjeu],
+    }, dessins));
+    const occurrences = (mot: string) => page.querySelector('#jet')!.textContent!.split(mot).length - 1;
+    expect([occurrences(nom), occurrences(jet.libelle), occurrences('Ce que le Test décide')]).toEqual([1, 1, 1]);
   });
 
   it('dessine à droite, à la suite des camps, ce que sa table ne place pas', () => {

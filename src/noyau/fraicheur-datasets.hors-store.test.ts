@@ -50,7 +50,7 @@ import { STAKES, flowStakeRef, combatStakeRef, resolveStake, seaShanties, maladi
 import { traitLabelById } from '../engine/traits/dispatch';
 import { versionDuDataset } from '../data/versionDataset';
 import type { EntreeVivante } from '../data/schemas/datasets';
-import { deFixe } from '../engine/dice.testkit';
+import { auxDes, deFixe } from '../engine/dice.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 
 const TRAITS_LIVRES = [...traits];
@@ -262,8 +262,8 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
       banc.recomposerSurLaBase();
       setDataset('cargaisonsAleatoires', datasetArray('cargaisonsAleatoires').map((t) => (t.voie === voie && t.saison === 'ete' ? { ...t, entries: [{ ...t.entries[0], id: id as (typeof t.entries)[number]['id'], min: 1, max: 100 }] } : t)));
       banc.recomposerSurLaBase();
-      expect(rollSeasonalCargo(voie, 'ete', deFixe(37)).label).toBe(`Cargo ${voie} QC`);
-      expect(rollSeasonalCargo(voie, 'hiver', deFixe(37)).id).not.toBe(id);
+      expect(rollSeasonalCargo(voie, 'ete', auxDes(deFixe(37))).label).toBe(`Cargo ${voie} QC`);
+      expect(rollSeasonalCargo(voie, 'hiver', auxDes(deFixe(37))).id).not.toBe(id);
     }
   });
 
@@ -350,7 +350,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
 
   it('la fiche Disponibilité & Troc ÉDITÉE : `rollAvailability`, `barterRatio` et `colonneDeLaTaille` la lisent', () => {
     const fiche = structuredClone(datasetObject('disponibilite'));
-    expect(rollAvailability('limitee', 'village', deFixe(1)).test!.target).toBe(30);
+    expect(rollAvailability('limitee', 'village', auxDes(deFixe(1))).test!.target).toBe(30);
     expect(barterRatio('commune', 'exotique')).toEqual({ give: 8, get: 1 });
     expect(colonneDeLaTaille(2)).toBe('village');
     setObjectDataset('disponibilite', {
@@ -360,7 +360,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
       barterRatios: fiche.barterRatios.map((r) => (r.give === 'commune' ? { ...r, ratios: { ...r.ratios, exotique: { give: 9, get: 1 } } } : r)),
     });
     banc.recomposerSurLaBase();
-    expect(rollAvailability('limitee', 'village', deFixe(1)).test!.target).toBe(77);
+    expect(rollAvailability('limitee', 'village', auxDes(deFixe(1))).test!.target).toBe(77);
     expect(barterRatio('commune', 'exotique')).toEqual({ give: 9, get: 1 });
     expect(colonneDeLaTaille(2)).toBe('ville');
   });
@@ -421,7 +421,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   it('le prix par point d’Enc des cargaisons terrestres suit l’unité éditée, y compris pour le vin', () => {
     const rng = deFixe(6);
     const metal = findCargoById('metal')!;
-    const lireLesPrix = () => [cargoBasePrice(metal, 'automne', rng), rollWineQuality(rng).price];
+    const lireLesPrix = () => [cargoBasePrice(metal, 'automne', auxDes(rng)), rollWineQuality(auxDes(rng)).price];
     const avant = lireLesPrix();
     const fiche = structuredClone(datasetObject('landCargo'));
     setObjectDataset('landCargo', {
@@ -435,7 +435,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const rng = deFixe(6);
     const bois = findCargoById('bois-mer')!;
     const vin = findCargoById('vin')!;
-    const lireLesPrix = () => [cargoBasePrice(bois, 'ete', rng), cargoBasePrice(vin, 'ete', rng)];
+    const lireLesPrix = () => [cargoBasePrice(bois, 'ete', auxDes(rng)), cargoBasePrice(vin, 'ete', auxDes(rng))];
     const avant = lireLesPrix();
     const fiche = structuredClone(datasetObject('seaCargo'));
     setObjectDataset('seaCargo', {
@@ -448,7 +448,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   it('les règles de négoce maritime ÉDITÉES (#3433) : plafond de surcharge et bandes du Prix d’offre servis NEUFS', () => {
     const fiche = structuredClone(datasetObject('seaCargo'));
     const port = { taille: 1, richesse: 1, production: [] };
-    expect(overloadMaxEnc(100)).toBe(fiche.surcharge.pctPlafond);
+    expect(overloadMaxEnc(100, 'mer')).toBe(fiche.surcharge.pctPlafond);
     expect(offerPricePct(port, 'x')).toBe(100 + fiche.vente.prixDOffre.find((b) => b.min === 2)!.pct);
     setObjectDataset('seaCargo', {
       ...fiche,
@@ -456,18 +456,18 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
       vente: { ...fiche.vente, prixDOffre: fiche.vente.prixDOffre.map((b) => (b.min === 2 ? { ...b, pct: -33 } : b)) },
     });
     banc.recomposerSurLaBase();
-    expect(overloadMaxEnc(100)).toBe(175);
+    expect(overloadMaxEnc(100, 'mer')).toBe(175);
     expect(offerPricePct(port, 'x')).toBe(67);
   });
 
   it('les règles de négoce terrestre ÉDITÉES (#3433) : lot minimal, surcoût partiel et dés du marchand servis NEUFS', () => {
     const fiche = structuredClone(datasetObject('landCargo'));
     const { d10, plus } = fiche.achat.competenceDuMarchand;
-    expect(rollMerchantSkill(deFixe(1))).toBe(d10 + plus);
+    expect(rollMerchantSkill(auxDes(deFixe(1)))).toBe(d10 + plus);
     setObjectDataset('landCargo', { ...fiche, achat: { ...fiche.achat, encMin: 20, pctSurcoutPartiel: 15, competenceDuMarchand: { d10: d10 + 1, plus } } });
     banc.recomposerSurLaBase();
     expect(minCargoEnc()).toBe(20);
     expect(partialSurchargePct()).toBe(15);
-    expect(rollMerchantSkill(deFixe(1))).toBe(d10 + 1 + plus);
+    expect(rollMerchantSkill(auxDes(deFixe(1)))).toBe(d10 + 1 + plus);
   });
 });

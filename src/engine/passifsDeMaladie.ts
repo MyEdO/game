@@ -1,3 +1,4 @@
+import { cibleDeRef } from './psych/ciblage';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { DiseaseSymptom } from '../data/schemas/defs/maladies';
@@ -28,8 +29,11 @@ function symptomPassive(symptome: EntreeDuDataset<'symptoms'>, severity: Disease
   return out;
 }
 
-/** Deux ops de magnitude visent-elles la MÊME Caractéristique (palier ABSOLU, `symptomPassive`) ? */
+/** L'op `b` d'un palier remplace-t-elle `a` (palier ABSOLU, `symptomPassive`) : magnitude de la même Caractéristique, pions du
+ *  même État, Trait psychologique de la même Cible ? LDB 20 l.157 ; FOH 48 l.23, l.33 */
 function memeCible(a: GameOp, b: GameOp): boolean {
+  if (a.op === 'condition') return b.op === 'condition' && a.id.id === b.id.id;
+  if (a.op === 'grantPsychTrait') return b.op === 'grantPsychTrait' && (a.cible && cibleDeRef(a.cible)) === (b.cible && cibleDeRef(b.cible));
   return (a.op === 'testMod' || a.op === 'charMod') && a.op === b.op && a.characteristic != null && a.characteristic === (b as typeof a).characteristic;
 }
 
@@ -42,6 +46,10 @@ export const srcSymptome = (symptomId: string): CodexTarget => ({ category: 'sym
 export function symptomSuppressed(c: PorteurDEffets, symptomId: string): boolean {
   return sourceSuspended(c, srcSymptome(symptomId));
 }
+
+/** La plus grave de deux gravités, l'absence comprise. LDB 20 l.159 */
+export const plusGrave = (a: DiseaseSymptom['severity'], b: DiseaseSymptom['severity']): DiseaseSymptom['severity'] =>
+  [a, b].includes('grave') ? 'grave' : a ?? b;
 
 const ECHELON_INFERIEUR: Record<'moderee' | 'grave', 'moderee' | undefined> = { grave: 'moderee', moderee: undefined };
 
@@ -70,6 +78,7 @@ type PorteurDeSymptomes = PorteurDEffets & { readonly diseases?: readonly Diseas
 /** Instances de symptôme ACTIVES et NON suspendues du porteur, de toute origine : PORTE UNIQUE de leur lecture (passifs,
  *  capacités, effets déclenchés, cycle quotidien, `blocksHealing`). LDB 20 l.12-14 ; LDB 72 l.28 ; CRB 040 l.7 ; CRB 039 l.153 */
 export function activeSymptoms(c: PorteurDeSymptomes): SymptomeActif[] {
+  if (!c.diseases?.length && !c.activeEffects?.length) return [];
   const deMaladies = (c.diseases ?? []).filter(maladieDeclaree).flatMap((maladie) => maladie.symptoms.filter((inst) => !inst.incise).map((inst) => ({ inst, origine: { maladie } })));
   const dEffets = effetsAgissants(c).flatMap((effet) => (effet.grantedSymptom ? [{ inst: effet.grantedSymptom, origine: { effet } }] : []));
   return [...deMaladies, ...dEffets].filter((s) => !symptomSuppressed(c, s.inst.symptomId));

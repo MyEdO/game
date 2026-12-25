@@ -267,15 +267,15 @@ describe('les Obstacles (AA 10 l.355-406)', () => {
     vers('ouvrier-sur-une-echelle');
     round({ dr: (e) => (e.kind === 'courseRound' ? 0 : -1), adverse: () => -3 });
     const [passant] = course().figurants;
-    expect(course().fiches?.find((f) => f.id === passant)?.creatureId).toBe('citadin');
-    expect(banc.getState().journal.some((e) => e.sorte === 'jet' && e.camp.nom === 'Citadin')).toBe(true);
+    expect(course().fiches?.find((f) => f.id === passant)?.creatureId).toBe('jeune-citadin');
+    expect(banc.getState().journal.some((e) => e.sorte === 'jet' && e.camp.nom === 'Jeune Citadin')).toBe(true);
   });
 
   it('les sables mouvants resserrent leur étreinte chaque Round, puis étouffent qui perd son calme', () => {
     vers('sables-mouvants');
     round({ dr: (e) => (e.kind === 'courseRound' ? 0 : -1), adverse: () => -3 });
     expect(course().enlises).toEqual({ a: { rangee: 'sables-mouvants', rounds: 0 } });
-    const force = () => acteur('a').conditions.find((c) => c.id === COND.empetre)?.escapeStrength ?? 0;
+    const force = () => acteur('a').conditions.find((c) => c.id === COND.empetre)?.pionsLies?.[0]?.entrave?.escapeStrength ?? 0;
     const avant = force();
     expect(avant).toBeGreaterThanOrEqual(21);
     resserrerLEtreinte(acteur('a'), COND.empetre, 80);

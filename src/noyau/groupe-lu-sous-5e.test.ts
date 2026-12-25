@@ -23,6 +23,7 @@ import { t as tr } from '../i18n';
 import { codexLookupById } from './codex/registry';
 import { catalogueDuBanc } from './banc.testkit';
 import { competencesDesignees } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 
 const BANC = catalogueDuBanc();
 const DOCUMENTS = bibliothequeDe(BANC);
@@ -49,7 +50,7 @@ const LIVRE: LivreDeTest = {
     { id: CIBLE, type: 'weaponGroups', label: 'Groupe cible de test', kind: 'weapon', combat: 'melee', source, variants: [{ when: { rule: idDeFixtureSousCatalogue('regleOptionnelle', 'combat-aa-armement', undefined, BANC) }, source, manieAussi: { base: {} } }] },
   ],
   'trappings.json': [...trappings, { ...modele, id: ARME, label: 'Arme du Groupe lu de test', subType: { id: LU }, variants: undefined }],
-  'creatures.json': [...creatures, { ...creatures[0]!, id: CREATURE, label: 'Créature de test', skills: [{ id: 'corps-a-corps', spec: CIBLE, value: 80 }, { id: 'corps-a-corps', spec: LU, value: 75 }] }],
+  'creatures.json': [...creatures, { ...creatures[0]!, id: CREATURE, label: 'Créature de test', variants: undefined, skills: [{ id: 'corps-a-corps', spec: CIBLE, value: 80 }, { id: 'corps-a-corps', spec: LU, value: 75 }] }],
   'careerLevels.json': [...niveaux, { ...niveaux[0]!, id: NIVEAU, skills: [{ id: 'corps-a-corps', spec: LU }] }],
   'creatureTemplates.json': [
     ...((DOCUMENTS['creatureTemplates.json'] as LivreDeTest['creatureTemplates.json']) ?? []),
@@ -105,9 +106,9 @@ describe('les armes du Groupe lu sont du Groupe cible au cœur 5e', () => {
 describe('les spécialisations du Groupe lu se désignent sous le Groupe cible', () => {
   it('un profil du bestiaire n’en garde qu’une instance, à la valeur imprimée la plus haute', () => {
     const imprime = (lu: number, cible: number) => [{ id: 'corps-a-corps', spec: LU, value: lu }, { id: 'corps-a-corps', spec: CIBLE, value: cible }] as never;
-    expect(competencesDesignees(imprime(75, 80), 'x', C5)).toEqual([{ id: 'corps-a-corps', spec: CIBLE, value: 80 }]);
-    expect(competencesDesignees(imprime(90, 70), 'x', C5)).toEqual([{ id: 'corps-a-corps', spec: CIBLE, value: 90 }]);
-    expect(competencesDesignees(imprime(75, 80), 'x', C4)).toEqual([{ id: 'corps-a-corps', spec: LU, value: 75 }, { id: 'corps-a-corps', spec: CIBLE, value: 80 }]);
+    expect(competencesDesignees(imprime(75, 80), 'x', sourceDeLaGraine, C5)).toEqual([{ id: 'corps-a-corps', spec: CIBLE, value: 80 }]);
+    expect(competencesDesignees(imprime(90, 70), 'x', sourceDeLaGraine, C5)).toEqual([{ id: 'corps-a-corps', spec: CIBLE, value: 90 }]);
+    expect(competencesDesignees(imprime(75, 80), 'x', sourceDeLaGraine, C4)).toEqual([{ id: 'corps-a-corps', spec: LU, value: 75 }, { id: 'corps-a-corps', spec: CIBLE, value: 80 }]);
   });
 
   it('la fiche du Codex d’un profil en garde une instance, à la valeur imprimée la plus haute ; celle d’un niveau de carrière nomme le Groupe cible', () => {

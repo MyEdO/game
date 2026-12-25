@@ -67,7 +67,7 @@ function sansActivite(): { banc: Banc; heroId: string } {
 /** L'empreinte de ce qu'un geste d'Activité peut changer. */
 const empreinte = (banc: Banc) => {
   const s = banc.getState();
-  return JSON.stringify([s.interlude, s.bank, s.favors, s.pendingOrders, s.pendingActivity, s.party.map((h) => [h.items, h.xp, h.skills, h.craft])]);
+  return JSON.stringify([s.interlude, s.bank, s.favors, s.pendingOrders, s.pendingActivity, s.party.map((h) => [h.items, h.xp, h.skills, h.ouvrages])]);
 };
 
 /** Les gestes qui CONSOMMENT une Activité, par leur intention. */
@@ -115,13 +115,13 @@ describe('refusDuTirage — un geste qui ne consomme pas d’Activité', () => {
   it('pratiquer l’Artisanat : engager un Artisanat reste PERMIS sans Activité restante (LDB 23 l.76)', () => {
     const { banc, heroId } = sansActivite();
     pratiquer(banc.getState, heroId, 'craft', { ouvrage: 'dague' });
-    expect(banc.getState().party[0].craft?.trappingId).toBe('dague');
+    expect(banc.getState().party[0].ouvrages?.map((o) => o.objet?.id)).toEqual(['dague']);
   });
 
   it('pratiquer l’Artisanat : pendant le tirage, rien ne s’engage et le refus se dit', () => {
     const { banc, heroId } = enTirage();
     expect(ditParLeGeste(banc, () => pratiquer(banc.getState, heroId, 'craft', { ouvrage: 'dague' }))).toEqual({ journal: [], refus: TIRAGE_EN_ATTENTE });
-    expect(banc.getState().party[0].craft).toBeUndefined();
+    expect(banc.getState().party[0].ouvrages).toBeUndefined();
   });
 
   it('retirerDeLaBanque (planque) : retirer reste PERMIS sans Activité restante (LDB 23 l.170)', () => {

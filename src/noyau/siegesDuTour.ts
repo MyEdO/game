@@ -58,7 +58,7 @@ import {
 import { passerALaFaction } from './priseDuLieu';
 import { chasserLaGarnison } from './prisonniers';
 import { refuserGeste } from './refusVisible';
-import { monoStep, openSequence } from './rollSeam';
+import { monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
 import { soldeDuJour } from './soldeDesTroupes';
 import { refusDAgir } from './sortDesCaptifs';
 import { jetSansPorteur } from './testSansFenetre';
@@ -154,7 +154,7 @@ function capitaine(s: EnJeu, { lieu, garde }: PlaceAssiegee): { heros: Combatant
   const heros = chef?.heros && s.compagnies.filter((c) => c.position?.lieu === lieu).flatMap((c) => membresDebout(s, c.id)).find((h) => h.id === chef.heros!.id);
   if (heros) return { heros, joue: true };
   const ref = chef && !chef.heros && chef.vacantDepuis === undefined ? chef.id : garanti(troupesDe(auxPostes(garde.effectif!, ['garnison']))[0] ?? troupesDe(garde.effectif)[0], lieu, 'homme de la garde').id;
-  return { heros: spawnEnemy({ ref }, `capitaine-${lieu}`, undefined, undefined, catalogueDu(s)), joue: false };
+  return { heros: spawnEnemy({ ref }, `capitaine-${lieu}`, undefined, sourceDeLaGraine, undefined, catalogueDu(s)), joue: false };
 }
 
 /** Le Test qui retient la garnison affamée du lieu `lieu` (`JOURS_SANS_VIVRES`) : réussi, elle tient autant de jours que son DR `sl` ; raté, elle se rend prisonnière à qui en fait,

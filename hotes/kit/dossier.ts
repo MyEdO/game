@@ -49,13 +49,16 @@ const MOTS_DE_LA_FORME: Partial<Record<string, typeof MOTS_DU_BIEN>> = { navire:
 /** Les mots du dossier que les éléments ne portent pas. */
 const MOTS = {
   enc: 'Enc', aBord: 'Enc à bord', seTrouve: 'Se trouve',
-  sur: 'sur', place: 'de place', embarquerSur: 'Embarquer sur', navires: 'les navires du groupe qui ont la place', saCharge: 'et sa charge', annuler: 'Annuler',
+  sur: 'sur', place: 'de place', deplacer: 'Déplacer', deplacerVers: 'Déplacer vers', embarquerSur: 'Embarquer sur', navires: 'les navires du groupe qui ont la place', saCharge: 'et sa charge', annuler: 'Annuler',
 };
 
 /** L'élément de type `type` et d'id `id` parmi `els`. */
 const elementDe = <T extends Element>(els: readonly Element[], type: T['type'], id: string): T | undefined =>
   els.find((e): e is T => e.type === type && e.id === id);
 const puceDe = (els: readonly Element[], id: string) => elementDe<Puce>(els, 'puce', id);
+
+/** La rubrique et la valeur que `p` écrit : son `couple`, sinon les siennes. */
+const ecrite = (p: Puce | undefined) => p?.couple ?? { rubrique: p?.libelle ?? '', valeur: p?.valeur ?? '' };
 
 /** La forme du dessin de `els` : la clé de sa silhouette et de son buste, par son icône `figure/<forme>`. */
 const formeDe = (els: readonly Element[]) => els.find((e): e is Icone => e.type === 'icone' && e.id.startsWith('figure/'));
@@ -101,12 +104,12 @@ function identite(bien: Entite, infos: Entite, renommer: Formulaire | undefined,
   const modele = modeleDuBien(els, bien.nom);
   const lignes = [
     ...(modele ? [esc(modele)] : []),
-    `${esc(puceDe(els, 'nature')?.libelle ?? '')}${proprietaire?.valeur ? ` ${de(esc(proprietaire.valeur))}` : ''}`,
+    `${esc(ecrite(puceDe(els, 'nature')).rubrique)}${proprietaire?.valeur ? ` ${de(esc(proprietaire.valeur))}` : ''}`,
     [puceDe(els, 'longueur')?.libelle, puceDe(els, 'prix')?.valeur].filter(Boolean).map(esc).join(separateur()),
     ...(renommer ? [`<div class="renommer${saisie ? ' en-saisie' : ''}">${rond(d.icone('interface/editer'), esc(renommer.libelle), `${designe('formulaire', renommer.id)} data-a="presse" aria-pressed="${saisie}"`, 'menu', { arme: saisie })}<span class="rubrique">${esc(renommer.libelle)}</span></div>`] : []),
   ];
   const tete = `<div class="tete">${busteDe(els, d, 'affiche')}<div class="q">${nom({ texte: saisie && renommer ? enSaisie(renommer) : esc(bien.nom), taille: 'grand', cle: 'nom' })}${lignes.map((l) => `<div class="l">${l}</div>`).join('')}</div></div>`;
-  const compteurs = (infos.compteurs ?? []).map((c) => `<div class="reserve">${disque(Number(c.valeur), { taille: 'grand' })}${rubrique({ texte: esc(c.libelle) })}</div>`).join('');
+  const compteurs = (infos.compteurs ?? []).map((c) => `<div class="reserve">${disque(esc(c.valeur ?? ''), { taille: 'grand' })}${rubrique({ texte: esc(c.libelle) })}</div>`).join('');
   return cadreA(CADRES.identite, auxPlaces('identite', {
     tete, mesures: els.filter((e): e is Jauge => e.type === 'jauge').slice(0, 2).map(mesureDe).join(''),
     reserves: `${filet({ fondu: true, losange: true })}<div class="reserves">${compteurs}</div>`,
@@ -166,8 +169,8 @@ function transfert(lot: Entite, f: Formulaire, mots: typeof MOTS_DU_BIEN, d: Des
   })}<input type="hidden" value="${q.valeur}" min="${q.min}" max="${q.max}">`) : '';
   // la place restante de la destination : la même jauge `charge` que le total à bord (plan du lot 2 de MyEdO/game#7160, V7)
   const bornes = [`${MOTS.sur} ${esc(puceDe(lot.elements, 'enc')?.valeur ?? '')}`, ...(charge ? [`${charge.max - charge.courant} ${MOTS.place}`] : [])].join(separateur());
-  return `${filet()}${rubrique({ texte: esc(q?.libelle ?? f.libelle), note: mots.porteurs })}<div class="cartes">${cartes}
-      <form class="quantite" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map((c) => (c === q ? quantite : saisie(c))).join('')}<span class="rubrique">${bornes}</span>${plaque(esc(f.libelle), 'data-a="formulaire"', { armee: true, fermee: !!f.refus })}</form></div>`;
+  return `${filet()}${rubrique({ texte: MOTS.deplacerVers, note: mots.porteurs })}<div class="cartes">${cartes}
+      <form class="quantite" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map((c) => (c === q ? quantite : saisie(c))).join('')}<span class="rubrique">${bornes}</span>${plaque(MOTS.deplacer, 'data-a="formulaire"', { armee: true, fermee: !!f.refus })}</form></div>`;
 }
 
 /** Les biens à bord (`abord`) : leur total sur la capacité de la cale (le `max` de la jauge `charge` de l'identité), puis
@@ -200,10 +203,10 @@ function embarquer(l: Choix, bien: Entite, infos: readonly Element[], d: Dessins
         <div class="quantite"><span class="rubrique">${esc(bien.nom)} ${MOTS.saCharge}${separateur()}${esc(puceDe(infos, 'place')?.valeur ?? '')} ${MOTS.enc}</span>${choisi ? plaque(`${MOTS.embarquerSur} ${esc(choisi.libelle)}`, gesteDuBouton(choisi), { armee: true }) : ''}</div></div>`;
 }
 
-/** L'abandon ouvert : son titre, ce qu'il coûte, le geste qui le confirme ; `annuler` rouvre l'état du bien. */
+/** L'abandon ouvert (le contenu dont la `page` est le volet qu'il laisse lire) : son titre, ce qu'il coûte, le geste qui le confirme ; `annuler` rouvre l'état du bien. */
 const abandon = (a: Entite, annuler: Bouton | undefined) => {
   const confirmer = a.elements.find((e): e is Bouton => e.type === 'bouton');
-  const lignes = a.elements.filter((e): e is Ligne => e.type === 'ligne').map((l) => `<p class="livre">${esc(l.texte)}</p>`).join('');
+  const lignes = a.elements.filter((e): e is Ligne => e.type === 'ligne').map((l) => `<p class="prose livre">${esc(l.texte)}</p>`).join('');
   return `${filet()}${rubrique({ texte: esc(a.nom) })}${lignes}<div class="plaques">${confirmer ? plaque(esc(confirmer.libelle), gesteDuBouton(confirmer), { armee: true, fermee: !!confirmer.refus }) : ''}${plaque(MOTS.annuler, annuler ? joue(annuler.jeu) : '')}</div>`;
 };
 
@@ -212,7 +215,7 @@ const abandon = (a: Entite, annuler: Bouton | undefined) => {
 function contenu(els: readonly Element[], cale: Jauge | undefined, mots: typeof MOTS_DU_BIEN, pressee: string, d: DessinsDeLHote): string {
   const blocs: string[] = [];
   const puces: Puce[] = [];
-  const etats = () => { if (puces.length) blocs.push(`<div class="etats">${puces.splice(0).map((p) => `<div class="etat-n"><span class="rubrique">${esc(p.libelle)}</span><b class="chiffres">${esc(p.valeur ?? '')}</b></div>`).join('')}</div>`); };
+  const etats = () => { if (puces.length) blocs.push(`<div class="etats">${puces.splice(0).map(ecrite).map((p) => `<div class="etat-n"><span class="rubrique">${esc(p.rubrique)}</span><b class="chiffres">${esc(p.valeur)}</b></div>`).join('')}</div>`); };
   const lots = els.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('lot/'));
   for (const e of els) {
     if (e.type === 'puce') { puces.push(e); continue; }
@@ -246,17 +249,17 @@ export function dossier(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { press
   const infos = partie('identite') ?? { type: 'entite', id: 'identite', ton: 'neutre', nom: bien.nom, elements: [] };
   const gestes = partie('gestes')?.elements ?? [];
   const volets = (partie('volets')?.elements ?? []).filter((e): e is Bouton => e.type === 'bouton');
-  const ouvert = volets.find((v) => v.presse);
-  const ouverts = partie('contenu')?.elements ?? [];
+  const lu = partie('contenu'), abandonne = lu?.page ? lu : undefined;
+  const ouvert = volets.find((v) => v.presse) ?? (abandonne && volets.find((v) => v.id === `volet/${abandonne.page!.id}`));
+  const ouverts = (lu?.page ?? lu)?.elements ?? [];
   const jauges = infos.elements.filter((e): e is Jauge => e.type === 'jauge');
   const cale = jauges.find((j) => j.id === 'charge');
   const enTete = ouvert?.id === 'volet/charge' ? jauges.slice(2).map(mesureDe).join('') : '';
   const surLEtat = ouvert?.id === 'volet/etat';
   const plaques = gestes.filter((g) => g.type === 'bouton' || g.type === 'liste');
   const liste = gestes.find((g): g is Choix => g.type === 'liste' && g.id === pressee);
-  const abandonne = ouverts.find((e): e is Entite => e.type === 'entite' && e.id === 'abandon');
   const mots = MOTS_DE_LA_FORME[formeDe(infos.elements)?.id.slice('figure/'.length) ?? ''] ?? MOTS_DU_BIEN;
-  const blocs = enTete + contenu(ouverts.filter((e) => e !== abandonne), cale, mots, pressee, d)
+  const blocs = enTete + contenu(ouverts, cale, mots, pressee, d)
     + (surLEtat && plaques.length ? lieu(infos.elements, gestes, pressee) : '')
     + (liste ? embarquer(liste, bien, infos.elements, d) : '')
     + (abandonne ? abandon(abandonne, volets.find((v) => v.id === 'volet/etat')) : '');

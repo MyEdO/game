@@ -44,7 +44,7 @@ const MISCAST = 'miscast.json';
 // Champs d'une `GameOp` typés `Formula` (ou `number`, qui passe `isValidFormula`) — au minimum amount/count.
 const FORMULA_FIELDS = [
   'amount', 'count', 'value', 'durationRounds', 'escapeStrength', 'escapeThreshold', 'struggleDamage', 'radius', 'damage', 'meters',
-  'maxBounces', 'hopMeters', 'delayDays', 'radiusMeters', 'lengthMeters', 'bonus', 'indice', 'mod',
+  'maxBounces', 'hopMeters', 'delayDays', 'delayRounds', 'radiusMeters', 'lengthMeters', 'bonus', 'indice', 'mod',
   'rounds', 'minutes', 'hours', 'days',
   // Extensions #50 : États à durée d'horloge (op `condition`) + ops différées (op `delayed`).
   'durationMinutes', 'durationHours', 'afterMinutes', 'afterHours', 'afterDays', 'forMinutes', 'forHours', 'forDays',
@@ -200,9 +200,9 @@ describe('États portés par un canal PASSIF — la fenêtre de Détermination e
     expect(fautifs, 'fenêtre de Détermination non déclarable').toEqual([]);
   });
 
-  it('le scan VOIT les porteurs du RAW (Fièvre Grave l.170 → Inconscient, Malaise l.188 → Exténué, Blight CRB 039 l.147 → Inconscient)', () => {
+  it('le scan VOIT les porteurs du RAW (Fièvre Grave l.170 → Inconscient, Malaise l.188 → Exténué, Blight CRB 039 l.147 → Inconscient, Ocular Discharge FOH 48 l.23 → Aveuglé)', () => {
     const vus = porteurs.filter((p) => p.file === 'symptoms.json').map((p) => `${p.id}→${p.cond}`).sort();
-    expect(vus).toEqual(['fievre→inconscient', 'malaise→extenue', 'toxine→inconscient']);
+    expect(vus).toEqual(['ecoulement-oculaire→aveugle', 'ecoulement-oculaire→aveugle', 'ecoulement-oculaire→aveugle', 'fievre→inconscient', 'malaise→extenue', 'toxine→inconscient']);
     expect(porteurs.find((p) => p.id === 'malaise')!.window, 'le verrou de l.188 n’est plus en donnée').toBe('none');
     expect(porteurs.find((p) => p.id === 'fievre')!.window).toEqual({ scale: 'clock', minutes: { rule: 'maladie-conscience-determination-minutes' } });
   });

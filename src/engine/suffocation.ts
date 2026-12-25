@@ -82,7 +82,7 @@ export function suffocationTick(c: Combatant, cat: Catalogue = catalogueDuProces
   }
   const lines: EntreeDuJournal[] = [];
   if (c.wounds.current > 0) {
-    loseWounds(c, 1, null, lines, 'sans', cat, undefined, { libelle: t('suff.libelle') });
+    loseWounds(c, 1, null, lines, 'sans', cat, undefined, { libelle: t('suff.libelle') }); // LDB 18 l.346
     if (c.wounds.current > 0) return lines;
   }
   const reste = c.suffocationCountdown == null ? perdreConnaissance(c, lines, bonus(effectiveChar(c, 'endurance', cat)), cat) : (c.suffocationCountdown -= 1);

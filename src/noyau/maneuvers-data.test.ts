@@ -20,7 +20,7 @@ import { spellOps } from '../engine/flowCore';
 import { applyOps, cleDeDe } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { buildWeapon, emptyArmour, itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { armourPhysiqueAt, sourceDuTraitA } from '../engine/armourBypass';
+import { armourPhysiqueAt, sourcesDuTraitA } from '../engine/armourBypass';
 import type { Combatant } from '../engine/types';
 import type { ManeuverDef } from '../data';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -89,7 +89,7 @@ describe('manœuvres = donnée éditable (GameOp)', () => {
 /** LDB 85 l.320-329 ; EDOC 13 l.237 ; MDG 16 l.226 ; LDB 16 l.70 */
 describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type', () => {
   const TYPES: EntreeVivante<BreathTypeData>[] = [
-    { id: 'perce-fixture', type: 'breath-types', label: 'Perce', ignoreAP: true, etat: idDeFixture('etat', 'empoisonne'), rendu: { id: idDeFixture('rendu', 'souffle') } },
+    { id: 'perce-fixture', type: 'breath-types', label: 'Perce', bypass: 'all', etat: idDeFixture('etat', 'empoisonne'), rendu: { id: idDeFixture('rendu', 'souffle') } },
     { id: 'etourdit-fixture', type: 'breath-types', label: 'Étourdit', etat: idDeFixture('etat', 'sonne'), rendu: { id: idDeFixture('rendu', 'souffle') } },
     { id: 'compose-fixture', type: 'breath-types', label: 'Perce et Étourdit', types: [{ id: idDeFixture('breathType', 'perce-fixture') }, { id: idDeFixture('breathType', 'etourdit-fixture') }], rendu: { id: idDeFixture('rendu', 'souffle') } },
     { id: 'glace-fixture', type: 'breath-types', label: 'Glace', etat: idDeFixture('etat', 'sonne'), trancheDeBlessures: 5, rendu: { id: idDeFixture('rendu', 'souffle') } },
@@ -157,7 +157,7 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
     applyTriggeredEffects(get, mk({ id: 'a' }), souffle('ronge-fixture').effects ?? [], 'onHit',
       { victim: e, indice: 15 });
     expect(cotte.usure).toEqual({ corps: 1 });
-    expect(sourceDuTraitA(e, 'corps')?.pa).toBe(1);
+    expect(sourcesDuTraitA(e, 'corps').map((s) => s.pa)).toEqual([1]);
     recomputeLoadout(e);
     expect(armourPhysiqueAt(e, 'corps')).toBe(2);
   });
@@ -170,7 +170,7 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
     expect(enjeu('ronge-fixture')).toContain('toutes les Armures et Armes portées subissent 1 Dégât');
   });
   it('la Difficulté du Trait est celle de l’État que le Souffle pose', () => {
-    expect(cond(frappe('perce-fixture', 'difficile'), 'empoisonne')?.difficulte).toBe('difficile');
-    expect(cond(frappe('perce-fixture'), 'empoisonne')?.difficulte).toBeUndefined();
+    expect(cond(frappe('perce-fixture', 'difficile'), 'empoisonne')?.pionsLies?.[0].difficulte).toBe('difficile');
+    expect(cond(frappe('perce-fixture'), 'empoisonne')?.pionsLies?.[0].difficulte).toBeUndefined();
   });
 });

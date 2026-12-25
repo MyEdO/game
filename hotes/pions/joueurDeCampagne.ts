@@ -127,6 +127,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     /** Pourquoi la visite ne se quitte pas : le site ouvert, ou dont la rangée ne se connaît qu'à l'entrée. */
     const refusDeRepartir = (): string | null => (visite ? refusDeRendreLaVisite(etat(), visite.visite) : null);
     const rendre = () => {
+      section.setAttribute('aria-busy', String(calculDu));
       const s = etat();
       const { lieu, disposition, monde, commerce, pagesDuLieu, duJet, zones: vue } = vueDeGestion(table(), panneau, () => null);
       const { ici, employeur } = groupeALaTable(table());
@@ -187,7 +188,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       const recu = auLieu ? gainsDuGroupe(s, recus.flatMap((r) => r.journal)).map((e) =>
         noteDuLieu(dessins, 'Reçu', nomDuKit({ texte: esc(e.nom), taille: 'petit' }) + dessinerLesElements(e.elements, dessins))).join('') : '';
       recusDits ||= auLieu || !sequence;
-      if (!commencee && !panneau) return afficher({
+      // Les dés d'un héros qui vient d'entrer au groupe tiennent la main, devant la page qui le compose (#7589).
+      if (!commencee && !panneau && !sequence) return afficher({
         type: 'gestion', refus, zones: { ...zones, 'groupe.avis': [...retirees, ...zones['groupe.avis']] },
         depart: abandon ? { nom: joueur.depart, desc: 'Abandonner la préparation du groupe ?', attend: true, gestes: [{ id: 'continuer', libelle: 'Continuer', refus: null }, { id: 'abandonner', libelle: 'Abandonner', refus: null, icone: 'interface/sortir' }] }
           : { nom: joueur.depart, desc: sortie.aide, gestes: [{ id: 'commencer', libelle: 'Commencer', refus: joueur.refusDuDepart() }] },
@@ -269,7 +271,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const calculer = (agir: () => Iterator<void, void> | void) => {
       let travail: Iterator<void, void> | void;
       calculDu = true;
-      rendre();
+      if (section.getAttribute('aria-busy') !== 'true') rendre();
       const suivre = () => {
         const fin = typeof Worker === 'undefined' ? Infinity : performance.now() + A_COUP_MS[document.visibilityState];
         let suite: (() => void) | null = null;

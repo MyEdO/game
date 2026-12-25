@@ -62,10 +62,10 @@ describe('les dés d’une Blessure critique', () => {
   });
 });
 
-it('un contrecoup : la rangée révélée, puis sa durée à son dé. LDB 46 l.55-75', () => {
+it('un contrecoup : sa durée à son dé, puis la rangée révélée. LDB 46 l.55-75', () => {
   const s = situation();
   applyMiscast(s.get, s.banc.setState, s.lu(), 'mineure');
   const etapes = draineEtapes(s.get, 20, (e) => (e.table && !e.table.result ? 73 : e.de && !e.de.result ? 5 : undefined));
-  expect(etapes.map((e) => e.kind)).toEqual(['tableDIncantationImparfaite', 'incantationImparfaite', 'operationsDe']);
-  expect(s.lu().castPenalties).toMatchObject([{ skill: 'langue', mod: -10 }]);
+  expect(etapes.map((e) => e.kind)).toEqual(['tableDIncantationImparfaite', 'valeurLieeDe', 'incantationImparfaite']);
+  expect(s.lu().activeEffects).toMatchObject([{ duration: { scale: 'rounds', left: 5 }, passive: [{ op: 'skillMod', skill: { id: 'langue' }, mod: -10 }] }]);
 });

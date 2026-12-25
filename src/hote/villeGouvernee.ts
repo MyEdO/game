@@ -5,7 +5,7 @@
  */
 import {
   catalogueDu,
-  formatDice,
+  formatEffetSigne,
   formatMoney,
   fromBrass,
   humanizeRefus,
@@ -46,7 +46,7 @@ const argent = (sous: number) => formatMoney(fromBrass(Math.abs(Math.round(sous)
 function effets({ cout, effets: e, sinon, oppose }: Issue): string {
   const dits = [
     cout ? t('ecran.gouverner.coute', { prix: argent(cout) }) : null,
-    e?.humeur ? t('ecran.gouverner.humeur', { jauge: e.humeur.jauge, effet: `${e.humeur.effet.sign < 0 ? '−' : '+'}${formatDice(e.humeur.effet.dice)}` }) : null,
+    e?.humeur ? t('ecran.gouverner.humeur', { jauge: e.humeur.jauge, effet: formatEffetSigne(e.humeur.effet) }) : null,
     e?.impot ? t(`ecran.gouverner.impot.${e.impot}`) : null,
     e?.guet ? t('ecran.gouverner.guet', { n: avecSigne(e.guet) }) : null,
     e?.corvee ? t('ecran.gouverner.corvee') : null,

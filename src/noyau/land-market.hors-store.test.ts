@@ -96,6 +96,13 @@ function marchanderAuDe(d100: number): void {
   banc.reprendreLesEnAttente();
 }
 
+/** Ouvre la halle, valide les dés de son étal, puis joue le Ragot qui le suit. */
+function entrerALaHalle(): void {
+  get().ouvrirLeMarche();
+  if (get().pendingEtalLot) get().jetValider('etalLot');
+  draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
+}
+
 /** Vend le lot désigné et JOUE la fenêtre du dé de monde (#1426) : « Lancer », puis les maillons
  *  différés (mise à prix, Marchandage) que la continuation enchaîne. */
 function vendre(lotId: string): void {
@@ -108,7 +115,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
 
   it('ouvrirLeMarche génère des offres d’achat (disponibilité 2 temps + Taille de cargaison)', () => {
     seedBattleRng(3);
-    get().ouvrirLeMarche();
+    entrerALaHalle();
     const lm = get().landMarket;
     expect(lm).toBeTruthy();
     expect(lm!.offers.length).toBeGreaterThan(0);
@@ -118,7 +125,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
 
   it('l’achat de cargaison débite la bourse et charge le porteur de convoi (Possession.cargo)', () => {
     seedBattleRng(3);
-    get().ouvrirLeMarche();
+    entrerALaHalle();
     const offer = get().landMarket!.offers[0];
     const before = partyMoneyTotal(get).gold;
     acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, Math.min(30, offer.enc)); // ≤ Contenance 80
@@ -133,7 +140,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
   it('l’achat de cargaison charge le porteur DÉSIGNÉ, jamais un autre porteur du groupe', () => {
     banc.setState({ possessions: [...get().possessions, dili(get().party[0].id, 'convoi-2')] } as never);
     seedBattleRng(3);
-    get().ouvrirLeMarche();
+    entrerALaHalle();
     const offer = get().landMarket!.offers[0];
     acheterAuMarche(get, 'marcheDeTerre', 'convoi-2', offer.cargoId, Math.min(30, offer.enc));
     draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
@@ -144,10 +151,10 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
   it('l’achat de cargaison REFUSE au-delà de la Contenance du porteur (plafond réel, #327)', () => {
     freshState(true); // Contenance 80
     seedBattleRng(3);
-    get().ouvrirLeMarche();
-    const offer = get().landMarket!.offers[0];
+    entrerALaHalle();
+    const offer = get().landMarket!.offers.find((o) => o.enc > 80)!;
     const before = partyMoneyTotal(get).gold;
-    acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, 200); // > 80 → refusé
+    acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, offer.enc); // > 80 → refusé
     expect(carrierCargo().length).toBe(0);
     expect(partyMoneyTotal(get).gold).toBe(before);
     expect(get().refus?.raison).toEqual({ motif: 'contenance', porteur: 'Diligence', libre: 80, capacite: 80 });
@@ -156,7 +163,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
   it('l’achat de cargaison REFUSE si le groupe n’a AUCUN porteur (bête/véhicule/navire)', () => {
     freshState(false); // aucun porteur
     seedBattleRng(3);
-    get().ouvrirLeMarche();
+    entrerALaHalle();
     const offer = get().landMarket!.offers[0];
     const before = partyMoneyTotal(get).gold;
     expect(acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, 20), 'aucun porteur à désigner').toEqual({ motif: 'choixFerme' });
@@ -231,7 +238,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
 
   it('l’achat de cargaison REFUSE un lot de moins de minCargoEnc (l.131)', () => {
     seedBattleRng(3);
-    get().ouvrirLeMarche();
+    entrerALaHalle();
     const offer = get().landMarket!.offers[0];
     const before = partyMoneyTotal(get).gold;
     acheterAuMarche(get, 'marcheDeTerre', CARRIER_ID, offer.cargoId, 5); // < 10 Enc → refusé
@@ -248,9 +255,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const tirer = rng.int;
     rng.int = (_min, max) => max === 10 ? 6 : 5;
     try {
-      get().ouvrirLeMarche();
-      get().jetValider('etalLot');
-      draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
+      entrerALaHalle();
       expect(get().landMarket?.offers.find((o) => o.cargoId === id)?.basePrice).toBe(0.3);
       expect(marcheEnVue(get())?.offres.find((o) => o.id === id)?.qualite).toBeNull();
       const save = exporterLaSauvegarde(snapshotSave(get(), '2026-11-21T00:00:00.000Z'));
@@ -283,9 +288,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
     const tirer = rng.int;
     rng.int = (_min, max) => max === 10 ? 6 : 5;
     try {
-      get().ouvrirLeMarche();
-      get().jetValider('etalLot');
-      draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
+      entrerALaHalle();
     } finally {
       rng.int = tirer;
     }
@@ -334,7 +337,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
 
   it('chaque candidat à l’Évaluation du vin jette à sa propre Difficulté : désigner l’évaluateur la change (MSRC 13 l.95)', () => {
     seedBattleRng(3);
-    get().ouvrirLeMarche();
+    entrerALaHalle();
     const wine = get().landMarket!.offers.find((o) => o.wine)!;
     const sansCes = (h: Combatant) => h.skills.filter((sk) => sk.id !== 'evaluation' && sk.id !== 'resistance-a-l-alcool');
     const [a, b] = get().party;
@@ -352,7 +355,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
 
   it('personne qui puisse tenter l’Évaluation (LDB 09 l.30) : evaluerLeVin dit le refus NOMMÉ, aucun Test ouvert', () => {
     seedBattleRng(3);
-    get().ouvrirLeMarche();
+    entrerALaHalle();
     const wine = get().landMarket!.offers.find((o) => o.wine)!;
     set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((sk) => sk.id !== 'evaluation') })) });
     get().evaluerLeVin(wine.cargoId);

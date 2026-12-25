@@ -2,13 +2,14 @@
  * Les fenêtres du bâti, au repère d'un côté, la rue en +z : `windowAt` de `joinery` du POC d'Ubersreik (`joinery.js`), son
  * plein cintre, et ce qu'un modèle (`MODELES_DE_FENETRE`, `data/schemas/grammaire/bati.ts`) bâtit autour. MyEdO/game#7652
  */
-import type { ModeleDeFenetre } from '../../../data/schemas/grammaire/bati';
+import type { ModeleDeFenetre, VoletsDeFenetre } from '../../../data/schemas/grammaire/bati';
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { poseDesBardeaux } from './garnitures';
+import { menuiserieDeVantail } from './modelesDePorte';
 
-const BOIS = 0x875b3e, SOMBRE = 0x523726, PALE = 0xc6ac88, OR = 0xc28b46, ARDOISE = 0x4c6a68;
+const BOIS = 0x875b3e, SOMBRE = 0x523726, PALE = 0xc6ac88, BLONDE = 0xe8dcc0, OR = 0xc28b46, ARDOISE = 0x4c6a68;
 const COTES = [-1, 1];
-const { PI, sin, cos } = Math;
+const { PI, sin, cos, sqrt } = Math;
 
 export const DEBORD_APPUI = 0.435 / 2;
 const RETOMBEE = 0.196, EPAISSEUR = 0.063;
@@ -21,11 +22,11 @@ const AVANCEE_M = 0.42;
 export const fenetreDuRez = (modele?: ModeleDeFenetre) => modele === 'breteche' || modele === 'balcon' ? undefined : modele;
 
 /** Pose une fenêtre de centre (`x`, `y`) au plan `z`, son `paint` aux volets, bâtie selon `modele`. */
-export type PoseDeFenetre = (x: number, y: number, z: number, w: number, h: number, paint: number, seed?: number, open?: boolean, modele?: ModeleDeFenetre) => void;
+export type PoseDeFenetre = (x: number, y: number, z: number, w: number, h: number, paint: number, seed: number, volets: VoletsDeFenetre | undefined, modele?: ModeleDeFenetre) => void;
 
 export function poseDesFenetres(atelier: AtelierDeBati) {
   const { box, face, panel } = atelier;
-  const bardeaux = poseDesBardeaux(atelier);
+  const bardeaux = poseDesBardeaux(atelier), { bloc } = menuiserieDeVantail(atelier);
   const rod = (a: PointDeBati, b: PointDeBati, w: number, d: number, color = BOIS, mat = 'ash') => atelier.rod(a, b, w, d, color, mat);
 
   /** Ce que chaque modèle bâtit autour de sa fenêtre ; rend le plan où elle se pose. */
@@ -85,6 +86,18 @@ export function poseDesFenetres(atelier: AtelierDeBati) {
       for (let i = 1; i < n; i++) box(x - demi + (2 * demi * i) / n, (sol + main) / 2, plan, 0.05, main - sol, 0.05, 'ash', bois);
       return z;
     },
+    fronton(x, y, z, w, h, _paint, seed) {
+      const haut = y + h / 2 + 0.12, demi = w / 2 + 0.2, pierre = patine(BLONDE, 0.96 + 0.06 * sin(seed)), moulure = patine(BLONDE, 1.06);
+      for (const s of COTES) box(x + s * (w / 2 + 0.17), y, z + 0.07, 0.16, h + 0.24, 0.16, 'ashlar', pierre);
+      box(x, haut + 0.07, z + 0.09, 2 * demi + 0.06, 0.14, 0.2, 'ashlar', pierre);
+      box(x, haut + 0.17, z + 0.12, 2 * demi + 0.2, 0.06, 0.28, 'ashlar', moulure);
+      // Le fronton, triangulaire ou en segment d'arc.
+      const pied = haut + 0.2, L = demi + 0.08, fleche = 0.26, n = seed % 2 ? 6 : 2;
+      const dos = Array.from({ length: n + 1 }, (_, i): [number, number] => { const t = 1 - (2 * i) / n; return [x + t * L, pied + fleche * (n === 2 ? 1 - Math.abs(t) : 1 - t * t)]; });
+      bloc(dos, z, z + 0.12, 'ashlar', pierre);
+      for (let i = 0; i < n; i++) rod([dos[i][0], dos[i][1] + 0.03, z + 0.11], [dos[i + 1][0], dos[i + 1][1] + 0.03, z + 0.11], 0.07, 0.26, moulure, 'ashlar');
+      return z;
+    },
   };
 
   function vitreCintree(a: number, b: number, front: number, radius: number, wh: number, glow: number, timber: number) {
@@ -103,7 +116,7 @@ export function poseDesFenetres(atelier: AtelierDeBati) {
 
   const couleurDeVitre = (seed: number) => seed % 4 === 0 ? 0x51483e : 0xffcb88;
 
-  function fenetreCintree(x: number, y: number, z: number, w: number, h: number, paint: number, seed = 1, open = true, modele?: ModeleDeFenetre) {
+  function fenetreCintree(x: number, y: number, z: number, w: number, h: number, paint: number, seed: number, volets: VoletsDeFenetre | undefined, modele?: ModeleDeFenetre) {
     if (modele) z = ENTOURAGES[modele](x, y, z, w, h, paint, seed);
     const rayon = w / 2, bas = y - h / 2, jambage = h - rayon, milieu = bas + jambage / 2;
     vitreCintree(x, bas, z + 0.053, rayon, h, couleurDeVitre(seed), paint);
@@ -112,10 +125,10 @@ export function poseDesFenetres(atelier: AtelierDeBati) {
       box(x, milieu + s * jambage / 2, z + 0.142, w + 0.18, 0.094, 0.16, 'ash', paint);
     }
     box(x, milieu, z + 0.167, 0.078, jambage, 0.111, 'ash', paint);
-    appuiEtVolets(x, milieu, z, w, jambage, paint, seed, open && modele !== 'breteche');
+    appuiEtVolets(x, milieu, z, w, jambage, paint, seed, modele === 'breteche' ? undefined : volets, rayon);
   }
 
-  function windowAt(x: number, y: number, z: number, w: number, h: number, paint: number, seed = 1, open = true, modele?: ModeleDeFenetre) {
+  function windowAt(x: number, y: number, z: number, w: number, h: number, paint: number, seed: number, volets: VoletsDeFenetre | undefined, modele?: ModeleDeFenetre) {
     if (modele) z = ENTOURAGES[modele](x, y, z, w, h, paint, seed);
     const t = w / 2, l = h / 2;
     box(x, y, z + 0.04, w + 0.21, h + 2 * DEBORD_LINTEAU, 0.12, 'ash', SOMBRE);
@@ -131,27 +144,29 @@ export function poseDesFenetres(atelier: AtelierDeBati) {
       box(x, y + l * s, z + 0.21, w + 0.186, 0.032, 0.062, 'ash', 0xb08a5e);
     }
     box(x, y + 0.166 * h, z + 0.139, w + 0.04, 0.066, 0.132, 'ash', SOMBRE);
-    appuiEtVolets(x, y, z, w, h, paint, seed, open && modele !== 'breteche');
+    appuiEtVolets(x, y, z, w, h, paint, seed, modele === 'breteche' ? undefined : volets);
   }
 
-  function appuiEtVolets(x: number, y: number, z: number, w: number, h: number, paint: number, seed: number, open: boolean) {
-    const t = w / 2, l = h / 2;
+  /** L'appui d'une fenêtre et ses `volets` : clos, ils se rabattent sur la baie, jusqu'à l'arc de rayon `cintre` qui la couvre. */
+  function appuiEtVolets(x: number, y: number, z: number, w: number, h: number, paint: number, seed: number, volets?: VoletsDeFenetre, cintre = 0) {
+    const t = w / 2, l = h / 2, clos = volets === 'clos';
     box(x, y - l - 0.11, z + 0.132, w + 2 * DEBORD_APPUI, 0.142, 0.456, 'stone', PALE);
     box(x, y - l - RETOMBEE, z + 0.106, w + 0.286, EPAISSEUR, 0.323, 'stone', 0xd9c4a4);
-    if (!open) return;
+    if (!volets) return;
     for (const s of COTES) {
-      const theta = 0.15 + 0.36 * (0.5 + 0.5 * sin(seed * 19 + s * 1.7)), breadth = Math.min(t + 0.05, 0.65);
-      const point = (u: number, v: number, o = 0): PointDeBati => [
+      const theta = 0.15 + 0.36 * (0.5 + 0.5 * sin(seed * 19 + s * 1.7)), breadth = clos ? t + 0.06 : Math.min(t + 0.05, 0.65);
+      const point = (u: number, v: number, o = 0): PointDeBati => clos ? [x + s * (t + 0.067 - u), y + v, z + 0.262 + o] : [
         x + s * (t + 0.067 + u * cos(theta) - o * sin(theta)),
         y + v,
         z + 0.15 + u * sin(theta) + o * cos(theta),
       ];
+      const haut = (u: number) => l + (clos && cintre ? sqrt(Math.max(0, cintre ** 2 - (t + 0.067 - u) ** 2)) : 0);
       for (let j = 0; j < 4; j++) {
         const u = ((j + 0.5) * breadth) / 4;
         const hue = patine(paint, 0.93 + 0.085 * sin(j * 4 + s * seed));
-        const a = point(u, -l), b = point(u, l);
-        const A = point(u - breadth * 0.12, -l), B = point(u + breadth * 0.12, -l), C = point(u + breadth * 0.12, l), D = point(u - breadth * 0.12, l);
-        face('ash', hue, [A, B, C, D], breadth * 0.24, h * 0.65);
+        const a = point(u, -l), b = point(u, haut(u)), g = u - breadth * 0.12, d = u + breadth * 0.12;
+        const planche = [point(g, -l), point(d, -l), point(d, haut(d)), point(g, haut(g))];
+        face('ash', hue, clos && s > 0 ? planche.reverse() : planche, breadth * 0.24, h * 0.65);
         if (j === 3) rod(a, b, breadth * 0.22, 0.054, paint);
       }
       for (const v of [-l + 0.148, l - 0.148]) {

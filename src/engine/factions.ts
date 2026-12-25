@@ -19,6 +19,7 @@ import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type 
 import type { LieuAGuet } from './effectifs';
 import type { VueDesFaveurs } from './favor';
 import type { RefDeContact } from './contacts';
+import type { IntrigueEnLecture } from './intrigues';
 
 /** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
 export interface NoeudTenu {
@@ -78,7 +79,7 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   /** Les ids des rangées d'Événement que les héros ont tirées cet interlude. LSS 41 l.9 */
   readonly rangeesTirees: readonly string[];
   readonly contenanceAFlot: number;
-  readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>>; readonly dette?: { readonly niveauSuspendu?: true } }>>>;
+  readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>>; readonly dette?: { readonly niveauSuspendu?: true }; readonly dernieresPrises?: readonly { readonly heroId: string; readonly source: string }[] }>>>;
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
   /** Le nombre des membres vivants de toutes les compagnies de la faction, groupe engagé et réserves compris. */
   readonly membresVivants: (faction: Id<'faction'>) => number;
@@ -87,12 +88,16 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   /** Les natures dont répondent les lots que le groupe transporte (`lotsIllicites`, `noyau/carriers.ts`) ; aucune pour une
    *  autre compagnie. Salzenmund 69 l.35-46 */
   readonly naturesIllicites: () => readonly string[];
+  /** La terre de ce lieu est-elle tenue par des lignées nobles (`Region.terreTenue`) ? ADE3 17 l.49-53 */
+  readonly terreTenue: (lieu: IdDeLieu) => boolean;
   /** Les lots illicites du groupe sont-ils cachés sous des licites (`cargaisonCouverte`, `noyau/carriers.ts`). Salzenmund 71 l.49 */
   readonly cargaisonCouverte: () => boolean;
   /** La région à plan la plus proche du lieu (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
   readonly villeDuLieu: (lieu: IdDeLieu) => string | undefined;
   /** Le Contact dont l'évolution se joue (`InterludeState.contactEnJeu`), lu par la Condition `contact`. DSLF 053 l.9 */
   readonly contactEnJeu?: RefDeContact;
+  /** Les intrigues ouvertes de la compagnie évaluée. HEPG 51 */
+  readonly intrigues: readonly IntrigueEnLecture[];
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
 }

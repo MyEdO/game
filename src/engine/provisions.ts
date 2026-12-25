@@ -20,7 +20,7 @@ import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catal
 import { garanti } from '../lib/garanti';
 import {
   effetActif,
-  loseWounds,
+  perteSansCritique,
   reconcilierLesBlessures,
   removeActiveEffects,
   syncDerivedConditions,
@@ -29,7 +29,7 @@ import {
 import { suspendSource } from './suspension';
 import { qualitesQuiServent } from './pieceDArmure';
 import { valeurSansTirage } from './formule';
-import type { OpPassive } from './ops';
+import type { OpPassive, OpsCtx } from './ops';
 import { perdreLaBase } from './perteDeBase';
 import { fateSaveOrDie } from './fortune';
 import { chuteSansCritique, deDePrivation, degatsDePrivation, penaliteDEchec } from './passifsDePrivation';
@@ -37,6 +37,7 @@ import { dayIndex, MINUTES_PER_DAY } from './clock';
 import { ligneDeRegle } from './reglesChiffrees';
 import { momentDeLaRecuperation } from './regimeDesBlessures';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { TrappingData } from '../data/schemas/trappings.types';
 import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
@@ -234,10 +235,10 @@ export const deDuProchainEchec = (c: Combatant, besoin: Besoin): DiceSpec | null
 
 /** Un Test de `besoin` de `c` à son issue : `true` réussi, `false` raté, `impose` pour l'échec d'un jour que l'aventure
  *  impose. `de` est le dé que l'échec demande (`deDuProchainEchec`), déjà tombé. La pénalité et la chute sont celles de la
- *  Faim et Soif (`penaliteDEchec`, `chuteSansCritique`). Rend `perdLEndurance` quand la faim fait tomber à zéro : la perte
+ *  Faim et Soif (`penaliteDEchec`, `chuteSansCritique`) ; hors d'elle, `perdre` retire les Blessures. Rend `perdLEndurance` quand la faim fait tomber à zéro : la perte
  *  a son dé (`perdreLEndurance`). LDB 18 l.338-342 ; CRB 037 l.63-67 */
 export function appliquerLeTestDePrivation(
-  c: Combatant, besoin: Besoin, issue: boolean | 'impose', de: number | null, cat: Catalogue = catalogueDuProcessus(),
+  c: Combatant, besoin: Besoin, issue: boolean | 'impose', de: number | null, cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): { log: Applique; perdLEndurance?: true } {
   const log: Applique = [];
   if (c.dead) return { log };
@@ -247,7 +248,7 @@ export function appliquerLeTestDePrivation(
   // Une journée écoulée est une épreuve de soif, même dans un lot différé.
   if (besoin === 'soif' && c.thirst?.joursAvantMort != null && --c.thirst.joursAvantMort <= 0) {
     mourirDeSoif(c, log, cat);
-    if (c.dead) return { log };
+    if (c.dead || c.mortEnSuspens) return { log };
   }
   // Une récupération en fin de jour réserve le rang du Test dès sa mise en file, avant le jour suivant.
   if (momentDeLaRecuperation(cat) !== 'finDuJour' || issue === 'impose') etat.tests++;
@@ -261,8 +262,9 @@ export function appliquerLeTestDePrivation(
   reconcilierLesBlessures(c, consequences, cat);
   const fait = faitDePrivation(c, besoin, degats ? { valeur: 1, aggrave: true } : { valeur: 1 });
   if (penaliteDEchec('faim-et-soif', cat) === 'desavantage') fait.desavantage = true;
-  const perte = degats ? loseWounds(c, degats, null, consequences, { pa: 'ignores', be: 'deduit' }, cat) : 0;
-  const aZero = perte > 0 && !c.wounds.current && !c.dead && chuteSansCritique('faim-et-soif', cat);
+  const sansCritique = chuteSansCritique('faim-et-soif', cat);
+  const perte = degats ? (sansCritique ? perteSansCritique(cat) : perdre)(c, { blessures: degats, lieu: 'corps', auteur: null, mitigation: { pa: 'ignores', be: 'deduit' } }, consequences) : 0;
+  const aZero = sansCritique && perte > 0 && !c.wounds.current && !c.dead;
   if (aZero && besoin === 'soif' && c.thirst && c.thirst.joursAvantMort == null) {
     fait.joursAvantMort = c.thirst.joursAvantMort = be;
     if (!be) mourirDeSoif(c, consequences, cat);
@@ -449,6 +451,9 @@ export interface LotDeVivres { vivre: Id<'trapping'>; entre: number; rations: nu
 /** Quantités de vivres demandées, en jours-homme par vivre (commande d'avitaillement). MDG 14 l.248-252 */
 export type QuantitesDeVivres = Partial<Record<Id<'trapping'>, number>>;
 
+/** Quantités de carburant demandées, en Enc par marchandise (commande d'avitaillement). EER 014 l.43 */
+export type QuantitesDeCarburant = Partial<Record<Id<'cargo'>, number>>;
+
 /** Total des rations (jours-homme) de la cale, tous vivres et lots confondus. */
 export function rationsDeCale(lots: readonly LotDeVivres[] | undefined): number {
   return (lots ?? []).reduce((s, l) => s + l.rations, 0);
@@ -513,7 +518,16 @@ export function noterLeRepas(
     joursSansVivreFrais: frais ? 0 : (r?.joursSansVivreFrais ?? 0) + 1,
     joursDeSoupe: frais ? 0 : (r?.joursDeSoupe ?? 0) + (soupe ? 1 : 0),
     ...(auFrais ? { minutesAuFrais: auFrais } : {}),
+    ...(repas !== undefined && repas !== 'repas' && entreeDe('trappings', repas, cat)?.lassitude
+      ? { vivreSeul: { vivre: repas, jours: r?.vivreSeul?.vivre === repas ? r.vivreSeul.jours + 1 : 1 } } : {}),
   };
+}
+
+/** La lassitude du vivre dont `c` se nourrit seul, le jour où elle le menace ; `undefined` les autres jours. SYL 16 l.72 */
+export function lassitudeDuJour(c: Pick<Combatant, 'regimeDeBord'>, cat: Catalogue): TrappingData['lassitude'] {
+  const seul = c.regimeDeBord?.vivreSeul;
+  const lassitude = seul && entreeDe('trappings', seul.vivre, cat)?.lassitude;
+  return lassitude && seul.jours === lassitude.apresJours + 1 ? lassitude : undefined;
 }
 
 /** MDG 14 l.166, l.171, l.238, l.263 */

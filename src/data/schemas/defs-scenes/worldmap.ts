@@ -21,7 +21,7 @@ import { siteDuLieuSchema } from '../grammaire/sites';
 import { ligneeDeRegion, regionSchema, villeDe, villesParentesDe } from '../grammaire/region';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
-import { tirageDuGenerateurSchema } from '../grammaire/generateur';
+import { tirageDEtablissementSchema } from '../grammaire/generateur';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../grammaire/faction';
 import {
   LIEUX_DE_LA_CARTE,
@@ -31,14 +31,15 @@ import {
   provenancesDeRouteSchema,
   travelModeSchema,
 } from '../grammaire/route';
-import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, type PorteeLocale } from '../grammaire/ref';
+import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, specDe, type PorteeLocale } from '../grammaire/ref';
+import { TALENT_D_ETIQUETTE } from '../../../engine/ruleRefs';
 import { refuserLesIndividus } from '../grammaire/reference';
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
 import { traficSchema } from '../grammaire/contrebande';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { couvreSchema, PORTEES_DE_LA_SCENE, SCENES_DU_PROJET } from './communs';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
-import { apportDuNiveau, litLaBenediction } from '../../../engine/croissances';
+import { apportDuNiveau, litLaBenediction, seConsacre } from '../../../engine/croissances';
 import { signalDuPortSchema } from '../defs/naval-ports';
 import { idDeLieuSchema, idDEtablissementSchema } from '../grammaire/lieu';
 import type { IdDEtablissement } from '../../../lib/idDeLieu';
@@ -122,6 +123,9 @@ export const niveauAtteintSchema = z.number().int().min(1);
  *  son niveau, sur une sorte dont le niveau en apporte (Lustria 87 l.127) ;
  *  `tirage` : le tirage du générateur dont il est né (`etablissementTire`, `src/noyau/generateur.ts`, MyEdO/game#7489) ;
  *  `echelon` : l'Échelon des gens qu'il sert, que lit l'écart d'un acteur avec le lieu (LDB 08 l.9) ;
+ *  `savoirVivre` : l'étiquette qu'on y parle, la spécialisation du Talent Savoir-vivre qui manque au visiteur (GMB 33 l.25) ;
+ *  `habitue` : la Condition, jugée sur le visiteur, sous laquelle l'écart n'y compte plus (GMB 33 l.33) ; `accueil` : la table
+ *  d'accueil qui y remplace celle de la règle (`TABLE_D_ACCUEIL`) ;
  *  `when`/`refus` : son accès réservé (`champsDAcces`) ; `bienDeHeros` : réservé au bien d'un héros, sans tenant d'auteur,
  *  que la partie donne au héros dont une mention désigne sa sorte (`poserLesBiensDuHeros`). #4277 ; MyEdO/game#5474 ;
  *  MyEdO/game#5484 */
@@ -132,6 +136,9 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   niveau: niveauAtteintSchema.optional(),
   ravitaillementEnPlus: z.literal(1).optional(),
   echelon: echelonDeStatutSchema.optional(),
+  savoirVivre: specDe('talent', TALENT_D_ETIQUETTE).optional(),
+  habitue: conditionCondCtxSchema.optional(),
+  accueil: ref('table', undefined, 'accueil').optional(),
   benediction: ref('spell').optional(),
   dieu: ref('god').optional(),
   rest: reposDAubergeSchema.optional(),
@@ -140,13 +147,16 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   bienDeHeros: z.literal(true).optional(),
   presences: refs('faction').optional(),
   offres: offresDEtablissementSchema.optional(),
-  tirage: tirageDuGenerateurSchema.optional(),
+  tirage: tirageDEtablissementSchema.optional(),
   /** Une prison notoire : la table des issues de l'évasion (`ActivityDef.evasion.table`) qui y remplace celle de l'Activité.
    *  DSLF 095 l.19-27 */
   evasion: ref('table', undefined, 'parValeur').optional(),
   ...champsDAcces,
 }).superRefine((service, ctx) => {
   refuserLAccesMuet(service, ctx, 'un établissement');
+  for (const champ of ['savoirVivre', 'habitue', 'accueil'] as const) {
+    if (service[champ] !== undefined && service.echelon === undefined) ctx.addIssue({ code: 'custom', path: [champ], message: 'l’accueil d’un établissement se mesure à l’Échelon de ses gens (« echelon »), qui manque.' });
+  }
   if (service.bienDeHeros && service.tenant) ctx.addIssue({ code: 'custom', path: ['tenant'], message: 'un établissement réservé au bien d’un héros n’a pas de tenant d’auteur : la partie le donne au héros.' });
 }), (lire) => {
   const cat = lire.catalogueLu('serviceDeLieu', 'spell', 'god');
@@ -158,7 +168,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
     const benediction = fauteDeLaBenediction(service, cat());
     if (benediction) ctx.addIssue({ code: 'custom', path: [benediction.champ], message: benediction.message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, tirage: { label: "tirage du générateur" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, savoirVivre: { label: "étiquette du lieu" , texte: { regime: "technique"} }, habitue: { label: "on l’y connaît" }, accueil: { label: "table d’accueil" , texte: { regime: "technique"} }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, tirage: { label: "tirage du générateur" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
@@ -175,7 +185,7 @@ export function fauteDuRavitaillementEnPlus(service: { kind: { id: string }; niv
 }
 
 /** La faute de la Bénédiction d'un établissement ou de sa divinité, au champ qui la porte : l'une absente sur une sorte
- *  qui la lit (`litLaBenediction`), posée sur une autre, une Bénédiction d'une autre famille que les Bénédictions (`beni`)
+ *  qui la lit (`litLaBenediction`), posée sur une autre qui ne se consacre pas (`seConsacre`), une Bénédiction d'une autre famille que les Bénédictions (`beni`)
  *  ou hors de celles de sa divinité (`gods.json › blessings`) ; `null` sans faute. Lustria 86 l.82 ; #6733 */
 export function fauteDeLaBenediction(
   service: { kind: { id: string }; benediction?: { id: string }; dieu?: { id: string } },
@@ -185,7 +195,7 @@ export function fauteDeLaBenediction(
   for (const champ of ['benediction', 'dieu'] as const) {
     const nom = champ === 'benediction' ? 'Bénédiction' : 'divinité';
     if (lue && !service[champ]) return { champ, message: `${nom} : la sorte « ${service.kind.id} » en lit une, l’établissement la choisit.` };
-    if (!lue && service[champ]) return { champ, message: `${nom} : la sorte « ${service.kind.id} » n’en lit aucune.` };
+    if (!lue && service[champ] && !seConsacre(service.kind.id, cat)) return { champ, message: `${nom} : la sorte « ${service.kind.id} » n’en lit aucune.` };
   }
   if (!service.benediction || !service.dieu) return null;
   if (entreeDe('spells', service.benediction.id, cat)?.family !== 'beni') return { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.` };
@@ -362,7 +372,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   a: ref(LIEUX_DE_LA_CARTE),
   b: ref(LIEUX_DE_LA_CARTE),
   from: ref(LIEUX_DE_LA_CARTE).optional(),
-  /** Distance en kilomètres (`LDB 51 l.178`) — en MILLES sur une route `sea`. */
+  /** Distance en kilomètres (`LDB 51 l.178`) — en MILLES sur une voie de procédure `mer`. */
   km: z.number(),
   /** Nombre d'Étapes de base du trajet (`EDOC 8 l.23`, `l.40`), valeur de scénario ; absent, la règle `voyage-etapes-km-par-etape`. */
   etapes: z.number().int().min(1).optional(),
@@ -382,11 +392,9 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   inns: z.boolean().optional(),
   /** La région la plus interne que traverse la route : celle de ses haltes et de sa météo (`regionDe`). MyEdO/game#5490 */
   region: ref(REGIONS_DE_LA_CARTE).optional(),
-  /** Route MARITIME (`MDG 13-15`) : se voyage sur le navire de campagne, `km` en MILLES. */
-  sea: z.boolean().optional(),
+  /** La voie de la route ; sans elle, la route se voyage à la procédure `route`. MSRC 07 l.11-17 ; MDG 13 l.9 */
+  voie: ref('voieDeDeplacement').optional(),
   seaHeading: windDirectionSchema.optional(),
-  /** Route FLUVIALE JOUÉE (`MSRC 7`) : la descente se joue jour par jour en mode `barge`. */
-  river: z.boolean().optional(),
   /** Route HORS-PISTE : à travers champs, plus lente (`WorldMapParams.offRoadSpeedFactor`), jamais tracée sur la carte mais
    *  offerte parmi les trajets. Décision de l'utilisateur, 2026-12-03, MyEdO/game#5702 (commentaire 7374605946) : « Chaque lieu
    *  est relié au plus proche à travers champs, plus lentement ; la carte ne dessine rien, le trajet apparaît quand on choisit
@@ -419,7 +427,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     for (const [mode, billet] of Object.entries(route.billets ?? {}))
       for (const message of fautesDuBillet(route, mode, billet, cat())) ctx.addIssue({ code: 'custom', path: ['billets', mode], message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, sea: { label: "mer" }, seaHeading: { label: "cap en mer"  }, river: { label: "fleuve" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, voie: { label: "voie" }, seaHeading: { label: "cap en mer"  }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
 
 /** `WorldMapParams` — réglages RAW de voyage au niveau CARTE, tous paramétrables. */
 export const worldMapParamsSchema = nommerChamps(z.strictObject({

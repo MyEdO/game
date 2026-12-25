@@ -63,6 +63,7 @@ export const REPORT_DE_COMBATTANT = {
   patron: PERSISTE, // LDB 75 l.11
   gages: PERSISTE, // LDB 75 l.5
   conscience: PERSISTE, // AA 09 l.450-471
+  tirages: PERSISTE, // GMB 36 l.154-209 ; GMI 01 l.38-64
   species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, niveauxPris: PERSISTE, offrandeAuNiveau: PERSISTE,
   offTerrain: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), inert: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
@@ -73,7 +74,7 @@ export const REPORT_DE_COMBATTANT = {
   mountable: PERSISTE,
   mountId: rencontre(REGLE), // LDB 14 l.175-187
   riderId: rencontre(REGLE), // LDB 14 l.175-187
-  rangDeCombat: PERSISTE, travelRole: PERSISTE, shipRole: PERSISTE, shipStation: PERSISTE,
+  rangDeCombat: PERSISTE, travelRole: PERSISTE, shipRole: PERSISTE, station: PERSISTE,
   pendingFreeAttacks: rencontre(TOUR), chargedThisTurn: rencontre(TOUR), chargeAvecAvantage: rencontre(TOUR),
   approachMoves: rencontre(REGLE), // LDB 21 l.27
   freeAttacksThisTurn: rencontre(TOUR),
@@ -85,13 +86,13 @@ export const REPORT_DE_COMBATTANT = {
   conditions: { sort: 'etats-persistants' },
   weapons: rencontre(DERIVE), armour: rencontre(DERIVE), items: PERSISTE, encumbrance: rencontre(DERIVE),
   skills: PERSISTE, talents: PERSISTE, loadouts: PERSISTE, activeLoadoutId: PERSISTE, barre: PERSISTE,
-  spells: PERSISTE, sinPoints: PERSISTE, dernierPeche: PERSISTE, masteredWeapons: PERSISTE, echecsDApprentissage: PERSISTE, expertConnu: PERSISTE, casier: PERSISTE, revenusInterditsAux: PERSISTE, contacts: PERSISTE, // CRB 048 l.88 ; DSLF 085 l.11 ; Salzenmund 71 l.96 ; DSLF 050 l.5
+  spells: PERSISTE, sortsParDomaine: PERSISTE, sinPoints: PERSISTE, dernierPeche: PERSISTE, masteredWeapons: PERSISTE, echecsDApprentissage: PERSISTE, expertConnu: PERSISTE, casier: PERSISTE, revenusInterditsAux: PERSISTE, contacts: PERSISTE, // CRB 048 l.88 ; DSLF 085 l.11 ; Salzenmund 71 l.96 ; DSLF 050 l.5
   castPenalties: PERSISTE,
   activeEffects: PERSISTE, // LDB 46 l.93, CRB 070 l.27
   focus: rencontre('Focalisation en cours d’une incantation de la rencontre'),
   traitement: rencontre('estampille au Round de la rencontre'), // LDB 67 l.13 ; CRB 091 l.9
   dispel: rencontre('cumul du Test étendu de Dissipation mené pendant la rencontre'), // LDB 46 l.158-162
-  craft: PERSISTE, movement: PERSISTE,
+  ouvrages: PERSISTE, movement: PERSISTE,
   fate: PERSISTE, destinee: PERSISTE, fortune: PERSISTE, resilience: PERSISTE, resolve: PERSISTE, fortuneDeBase: PERSISTE, usagesDeSeance: PERSISTE,
   motivation: PERSISTE, mentions: PERSISTE, entrepriseDeDepart: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
   tookCriticalThisFight: rencontre(REGLE, false), // LDB 20 l.90
@@ -104,6 +105,7 @@ export const REPORT_DE_COMBATTANT = {
   blessuresDExposition: PERSISTE, // MSRC 04 l.213
   recuperationsEnAttente: PERSISTE, // CRB 038 l.13, Tests reportés (#253)
   etapeDeRepos: PERSISTE, // EDOC 08 l.176
+  guerisonDuJour: PERSISTE, // MSRC 04 l.279, l.303
   plaieOuverte: PERSISTE, infectionsDePlaie: PERSISTE, // CRB 038 l.31, CRB 039 l.175
   diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
   diseaseExposure: rencontre(REGLE), // LDB 20 l.25
@@ -112,7 +114,7 @@ export const REPORT_DE_COMBATTANT = {
   loseNextMovement: rencontre(REGLE), // LDB 14 l.27
   actLastNextRound: rencontre(REGLE), // LDB 14 l.25
   roundsAtZero: rencontre(TOUR, 0),
-  hemorragieFatale: PERSISTE, // CRB 042 l.55
+  mortEnSuspens: PERSISTE, // LDB 17 l.29 ; CRB 042 l.55
   roundsAvantMortParCritiques: PERSISTE, // CRB 038 l.92
   suffocationCountdown: rencontre(REGLE), // LDB 18 l.346
   breathHoldSeconds: rencontre(REGLE), // LDB 18 l.346
@@ -125,11 +127,16 @@ export const REPORT_DE_COMBATTANT = {
   premiersDeLAube: PERSISTE, // RM 48 l.153
   prieresDeRencontre: { sort: true, entree: {} }, // LDB 41 l.17
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
+  usagesComptes: PERSISTE, // TOS 21 l.23
+  dosesDuJour: PERSISTE, // MSRC 04 l.148, l.171, l.241
   dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
+  zeroNotifie: { sort: true, raison: SUIT_LA_BASCULE },
   misHorsDeCombatPar: rencontre('auteur de la mise hors de combat, lu par le balayage de la rencontre'),
+  dernierCoup: rencontre('dernier coup d’arme encaissé, lu par le balayage de la rencontre'),
   misHorsDeCombat: { sort: true, entree: [] }, // #5347
   cadavresRencontres: rencontre(REGLE, []), // LDB 85 l.17 ; #5576
+  corpsConsacre: PERSISTE, // LDB 42 l.110 ; CRB 067 l.93
   outOfRencontre: rencontre(REGLE), // LDB 17 l.31
   exitReason: rencontre(REGLE), // LDB 17 l.31
   summon: rencontre('invocation liée à la rencontre (`summonFlow`)'),
@@ -137,11 +144,11 @@ export const REPORT_DE_COMBATTANT = {
   modeDeTouche: rencontre(REGLE), // LDB 62 l.272-274 ; CRB 021 l.63
   passifsProjetes: rencontre(REGLE), // LDB 85 l.262
   jauges: PERSISTE,
-  xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,
+  xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,
   progression: PERSISTE, casesDeCarriere: PERSISTE,
   pos: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
   gainedAdvThisRound: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
-  defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR),
+  defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
   envWeather: rencontre(REGLE), // EDOC 8 l.82
   envPrecipitation: rencontre(REGLE), // MDG 13 l.185
   engagedWith: rencontre(RELATION, []), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
@@ -213,7 +220,7 @@ export function ficheSousLaGardee(h: Combatant, c: Readonly<Combatant>, cat: Cat
 
 /** Couture d'ENTRÉE (`lancerLeCombat`) : le combattant né du héros du groupe, selon `REPORT_DE_COMBATTANT`, ses États
  *  de rencontre purgés (`purgerLesEtats`), leurs sorties émises dans `a`, sans réaction de combat, et marqué déjà notifié
- *  s'il entre hors de combat ou mort (`slainNotified`, `mortNotifiee`). Copie défensive ; la position reste à poser par
+ *  s'il entre hors de combat, mort ou à 0 Blessure (`slainNotified`, `mortNotifiee`, `zeroNotifie`). Copie défensive ; la position reste à poser par
  *  l'appelant. */
 export function entreeEnRencontre(h: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const c = structuredClone(h);
@@ -228,6 +235,7 @@ export function entreeEnRencontre(h: Combatant, a: Applique, cat: Catalogue = ca
   // #5347 : une mise hors de combat d'avant la rencontre n'en est pas une de la rencontre.
   if (isOutOfAction(c, cat)) c.slainNotified = true; else delete c.slainNotified;
   if (c.dead) c.mortNotifiee = true; else delete c.mortNotifiee;
+  if (c.wounds.current <= 0) c.zeroNotifie = true; else delete c.zeroNotifie;
   return c;
 }
 

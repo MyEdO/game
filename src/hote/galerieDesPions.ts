@@ -5,7 +5,7 @@
  * que l'hôte projette (`apparenceDuCombattant`). Montée par `hotes/pions/galerie.ts`, et avec chaque décor du catalogue
  * sur sa case par la planche avant/après (`hotes/pions/avantApres.ts`, #6428).
  */
-import { arena, catalogueDu, ficheDEntite, niveauxProlonges, premierNiveau, type Catalogue, type SceneEntity } from '../noyau';
+import { arena, catalogueDu, ficheDEntite, niveauxProlonges, premierNiveau, sourceDeLaGraine, type Catalogue, type SceneEntity } from '../noyau';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { apparenceDuCombattant, terrainDeLaScene, type TerrainEnVue } from './projection';
 
@@ -34,7 +34,7 @@ const SEXES = [['M', 'homme'], ['F', 'femme']] as const;
 
 /** Le pion de l'entité de scène `ent`, un personnage sans case. */
 const pion = (id: string, libelle: string, ent: Omit<SceneEntity, 'id' | 'kind' | 'pos'>, cat: Catalogue): PionDeLaGalerie =>
-  ({ id, libelle, apparence: apparenceDuCombattant(ficheDEntite({ id: `galerie-${id}`, kind: 'personnage', pos: { x: 0, y: 0 }, ...ent }, () => undefined, undefined, cat), cat) });
+  ({ id, libelle, apparence: apparenceDuCombattant(ficheDEntite({ id: `galerie-${id}`, kind: 'personnage', pos: { x: 0, y: 0 }, ...ent }, () => undefined, sourceDeLaGraine, undefined, cat), cat) });
 
 /** `entrees` groupées par la clé que `cle` leur donne, dans l'ordre de leur première apparition. */
 function grouper<T>(entrees: readonly T[], cle: (e: T) => string): [string, T[]][] {

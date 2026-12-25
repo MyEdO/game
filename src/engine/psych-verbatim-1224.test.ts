@@ -22,8 +22,7 @@ import {
   targetedTrigger,
   targetCausedSourcesFor,
   psychBranchOps,
-  sourceCombattant,
-} from './psychology';
+  sourceCombattant, sourceInterlocuteur } from './psychology';
 import { socialPsychMod, socialPsychLabel } from './skills';
 import { findPsychologyById } from '../data';
 import type { Combatant } from './types';
@@ -137,8 +136,8 @@ describe('#1224 écart 4 — la pénalité SUR SUCCÈS vit en DONNÉE (LDB 21 l.
       psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('homme-bete') }],
       psychState: [{ type: 'animosite', cible: ciblePsy.groupe('homme-bete'), active: false }],
     });
-    expect(socialPsychMod(contenu, ['homme-bete'])).toBe(-20);
-    expect(socialPsychLabel(contenu, ['homme-bete'])).toBe('Animosité −20');
+    expect(socialPsychMod(contenu, sourceInterlocuteur(['homme-bete']))).toBe(-20);
+    expect(socialPsychLabel(contenu, sourceInterlocuteur(['homme-bete']))).toBe('Animosité −20');
   });
 
   it('cumul Animosité + Préjugé, et DISPARITION dès que l’affliction devient ACTIVE (compulsion, LDB 21 l.21)', () => {
@@ -146,9 +145,9 @@ describe('#1224 écart 4 — la pénalité SUR SUCCÈS vit en DONNÉE (LDB 21 l.
       psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('homme-bete') }, { type: 'prejuge', cible: ciblePsy.groupe('homme-bete') }],
       psychState: [],
     });
-    expect(socialPsychMod(deux, ['homme-bete'])).toBe(-30);
-    expect(socialPsychLabel(deux, ['homme-bete'])).toBe('Animosité −20 · Préjugé −10');
+    expect(socialPsychMod(deux, sourceInterlocuteur(['homme-bete']))).toBe(-30);
+    expect(socialPsychLabel(deux, sourceInterlocuteur(['homme-bete']))).toBe('Animosité −20 · Préjugé −10');
     deux.psychState = [{ type: 'animosite', cible: ciblePsy.groupe('homme-bete'), active: true }];
-    expect(socialPsychMod(deux, ['homme-bete']), 'sous compulsion : plus de malus « contenu »').toBe(-10);
+    expect(socialPsychMod(deux, sourceInterlocuteur(['homme-bete'])), 'sous compulsion : plus de malus « contenu »').toBe(-10);
   });
 });

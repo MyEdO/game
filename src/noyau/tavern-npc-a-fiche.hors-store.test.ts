@@ -37,6 +37,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import type { PresetPnj } from '../data/schemas/defs-scenes/narratif';
 import type { SceneEntity } from './monde/scene';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -75,8 +76,8 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
   it('sa valeur de jeu est DÉRIVÉE de sa fiche : deux PNJ aux avances de Pari différentes ne jouent pas la même', () => {
     poseScene([pnjDeScene('pnj-fort', 'Plantule', 70), pnjDeScene('pnj-faible', 'Un quidam', 30)]);
     const jeu = findTavernGameById('dominos')!;
-    const fort = sceneNpc(get().scene, 'pnj-fort', presetPnjById)!;
-    const faible = sceneNpc(get().scene, 'pnj-faible', presetPnjById)!;
+    const fort = sceneNpc(get().scene, 'pnj-fort', presetPnjById, sourceDeLaGraine)!;
+    const faible = sceneNpc(get().scene, 'pnj-faible', presetPnjById, sourceDeLaGraine)!;
 
     expect(tavernGameValue(fort, jeu)).toBe(tavernGameValue(faible, jeu) + 40);
     // …et surtout : ce ne sont PAS des valeurs de table, ce sont des lectures de fiche.
@@ -93,7 +94,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     const seq = activeSequence<{ opponentValue: number; opponentName: string; opponentId?: string }>(get)!;
     expect(seq.chargeUtile.opponentId).toBe('pnj-plantule');
     expect(seq.chargeUtile.opponentName).toBe('Plantule');
-    expect(seq.chargeUtile.opponentValue).toBe(tavernGameValue(sceneNpc(get().scene, 'pnj-plantule', presetPnjById)!, jeu));
+    expect(seq.chargeUtile.opponentValue).toBe(tavernGameValue(sceneNpc(get().scene, 'pnj-plantule', presetPnjById, sourceDeLaGraine)!, jeu));
     expect(seq.chargeUtile.opponentValue).toBe(55);
   });
 
@@ -238,7 +239,7 @@ describe('#1279 S4-b — le PNJ authoré par PRESET (forme réelle de la campagn
       battle: null, sequence: null, pendingCascade: null,
     });
 
-    const joueur = sceneNpc(get().scene, 'npc-joueur', presetPnjById);
+    const joueur = sceneNpc(get().scene, 'npc-joueur', presetPnjById, sourceDeLaGraine);
     expect(joueur, 'le preset doit se résoudre en fiche').toBeTruthy();
     expect(joueur!.label).toBe('Joueur de dominos');
     expect(tavernGameValue(joueur!, findTavernGameById('dominos')!)).toBe(50);
@@ -274,7 +275,7 @@ describe('L2 #1548 — le PNJ de taverne RENOMMÉ garde son nom', () => {
   it('l’offre de la salle porte le nom de l’ENTITÉ, pas le libellé de sa fiche', () => {
     poseScene([pnjRenomme('pnj-gerta', 'Gerta la Rusée', 'Batelière', { id: 'dominos', stakeBrass: 12 })]);
 
-    expect(sceneNpc(get().scene, 'pnj-gerta', presetPnjById)!.label).toBe('Gerta la Rusée');
+    expect(sceneNpc(get().scene, 'pnj-gerta', presetPnjById, sourceDeLaGraine)!.label).toBe('Gerta la Rusée');
     expect(tavernNpcOffers(get().scene, presetPnjById)[0]).toMatchObject({ id: 'pnj-gerta', label: 'Gerta la Rusée' });
   });
 
@@ -292,12 +293,11 @@ describe('L2 #1548 — le PNJ de taverne RENOMMÉ garde son nom', () => {
 
 /**
  * LES TROIS LECTURES ÉLARGIES (`tavernActor`) — sans elles, un adversaire de SCÈNE n'est pas trouvé
- * dans `party`, la manche retombe sur le montage MONO à jet adverse figé, et le PNJ à fiche perd sa
- * rangée. La sonde mesure la RANGÉE, pas la valeur : c'est elle que le repli faisait disparaître.
+ * dans `party`, et la manche le joue en figurant, sans sa fiche ni son siège.
  */
 describe('#1279 S4-b — l’adversaire de scène GARDE sa rangée dans la manche', () => {
   
-  it('la manche ouvre une BANDE à deux rangées (challenger + PNJ), jamais un mono à jet figé', () => {
+  it('la manche ouvre une BANDE à deux rangées (challenger + PNJ)', () => {
     poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55)]);
     const challenger = get().party[0]!;
 

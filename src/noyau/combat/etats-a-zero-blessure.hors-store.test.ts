@@ -86,7 +86,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
 
   it('chute : le fait de la chute, puis la perte réelle, puis les faits de ses États, une fois chacun (LDB 15 l.80, l.84 ; MDG 13 l.684)', () => {
     const g = gobelinSaignant();
-    g.shipStation = 'greement' as never;
+    g.station = 'greement' as never;
     const coque = combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', upgrades: [{ id: 'nid-de-pie' }] });
     const des = new Map([[cleDeDe(0, 'hauteur'), 6], [cleDeDe(0, 'degats'), 9]]);
     expect(applyOps(g, [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as never], { auteurId: null, idNeuf: idsDeTest, hull: coque, des }).map(donneeDe))
@@ -132,6 +132,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     const h = combattant({ id: 'h1', label: 'Hardi', kind: 'heros', wounds: blessuresDeBase(15, 2), advantage: elanFixe(2), weapons: [PISTOLET] });
     combat([h, combattant({ id: 'e1', label: 'Brigand', kind: 'ennemi', pos: { x: 5, y: 0 } } as Partial<Combatant>)]);
     applyOups(banc.getState, banc.setState, h, PISTOLET, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 88, kind: 'misfire', label: 'Incident de Tir', explosion: { dr: 8 } }, new Map([['sauvegarde', 1], ['casse', 1]]));
+    draineCascade(banc.getState);
     const journal = banc.getState().battle!.log.map((l) => l.entree);
     const iPerte = journal.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures');
     expect(faitsDe(journal).filter((f) => f.genre === 'blessures'), 'la perte réelle, une fois').toEqual([{ genre: 'blessures', cible: h.id, camp: 'groupe', valeur: -2 }]);
@@ -164,7 +165,7 @@ describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par so
     banc.getState().jetValider('chirurgie');
     expect(avanceEtapeCascade(banc.getState)).toBe('blessuresDeChirurgie');
     expect(banc.getState().party.find((c) => c.id === 'p')!.conditions.find((c) => c.id === 'hemorragique')?.value, '1 porté, 1 de la passe, 2 de la Blessure critique').toBe(4);
-    expect(banc.getState().journal.slice(1).map(donneeDe), 'après la ligne du dé imposé : la passe, ses États, la Critique de l’excédent (corps, 50), le Round').toEqual([
+    expect(banc.getState().journal.slice(1).map(donneeDe), 'après la ligne du dé imposé : la passe, ses États, la Critique de l’excédent (corps, 50)').toEqual([
       { sorte: 'etendu', test: 'chirurgie', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 7 },
       faitDEtat('p', 'hemorragique'),
       faitDePerte('p', 1, 'sans'),
@@ -172,7 +173,8 @@ describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par so
       faitDEtat('p', 'inconscient'),
       { localisation: 'corps', forme: 'humanoide', rangee: { category: critEntryCodexCategory('corps', 'ldb'), id: 'chairs-dechirees' }, mortelle: false },
       faitDEtat('p', 'hemorragique', 2),
-      { sorte: 'jet', camp: { nom: 'Patient', roll: 50, cible: 40, sujet: { libelle: 'Agonie (Hémorragique)' } }, contexte: { id: 'hemorragie' }, reussi: false },
     ]);
+    const suite = banc.getState().pendingCascade;
+    expect(suite?.participants[suite.cursor], 'LDB 16 l.105 : le dé d’agonie attend à la porte').toMatchObject({ kind: 'agonie', actorId: 'p', de: { spec: { n: 1, sides: 100 } }, meta: { seuilDAgonie: 40 } });
   });
 });

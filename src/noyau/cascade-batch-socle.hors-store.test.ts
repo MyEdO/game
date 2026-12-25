@@ -142,7 +142,7 @@ describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1016-1020)', () => {
       title: 'Contagion', purpose: 'test',
       steps: [band('bande-menace', [row(h1.id, { menace: 'maladie' }), row(h2.id, { menace: 'maladie' })], { menace: 'maladie' })],
     });
-    banc.getState().jetResister('cascadeEnBande', h1.id);
+    banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', h1.id);
     const st = banc.getState().pendingCascade!.participants[0];
     expect(st.participants![0].result).toEqual({ roll: 1, target: 50, sl: bonus(43), success: true, forcee: true });
     expect(st.participants![1].result).toBeNull();
@@ -155,7 +155,7 @@ describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1016-1020)', () => {
     banc.setState({ party: [h1] });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-nue2': spyApplier([], () => null) } });
     startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [band('bande-nue2', [row(h1.id)])] });
-    banc.getState().jetResister('cascadeEnBande', h1.id);
+    banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', h1.id);
     expect(banc.getState().pendingCascade!.participants[0].participants![0].result).toBeNull();
     expect(banc.getState().party[0].usagesDeSeance).toBeUndefined();
   });
@@ -166,7 +166,7 @@ describe('bande d’un Test tagué MENACE — la construction n’est plus refus
     const attaquant = bandHero('e1'); const d1 = bandHero('h1'); const d2 = bandHero('h2');
     const ft: FlowTest = {
       skill: { id: 'resistance' }, menace: 'maladie',
-      opposed: { attacker: 'endurance', attackerSkill: 'resistance' },
+      opposed: { attacker: 'endurance', attackerSkill: { id: 'resistance' } },
     };
     const step = frozenOpposedBatchStep(
       [d1, d2], ft, { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW }, EMPTY_FLOW, attaquant,

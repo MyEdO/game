@@ -1107,6 +1107,142 @@
                 "tier": "bronze",
                 "standing": 4
               }
+            },
+            {
+              "id": "coursiers-livraisons-a-cheval",
+              "label": "Livraisons à cheval",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "chevaucher"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              },
+              "exige": [
+                {
+                  "type": "creature",
+                  "id": "cheval"
+                },
+                {
+                  "type": "creature",
+                  "id": "cheval-de-monte"
+                },
+                {
+                  "type": "creature",
+                  "id": "cheval-de-trait"
+                },
+                {
+                  "type": "creature",
+                  "id": "cheval-de-guerre-leger"
+                },
+                {
+                  "type": "creature",
+                  "id": "coursier"
+                },
+                {
+                  "type": "creature",
+                  "id": "destrier"
+                },
+                {
+                  "type": "creature",
+                  "id": "destrier-cheval-de-guerre-lourd"
+                },
+                {
+                  "type": "creature",
+                  "id": "poney"
+                }
+              ]
+            },
+            {
+              "id": "coursiers-livraisons-en-chariot",
+              "label": "Livraisons en chariot",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "conduite-d-attelage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 2
+              },
+              "exige": [
+                {
+                  "type": "vehicle",
+                  "id": "chariot-leger"
+                },
+                {
+                  "type": "vehicle",
+                  "id": "chariot-moyen"
+                },
+                {
+                  "type": "vehicle",
+                  "id": "chariot-lourd"
+                },
+                {
+                  "type": "vehicle",
+                  "id": "charrette"
+                }
+              ]
+            },
+            {
+              "id": "coursiers-livraisons-en-barque",
+              "label": "Livraisons en barque",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "ramer"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 2
+              },
+              "exige": [
+                {
+                  "type": "vehicle",
+                  "id": "barque-fluviale"
+                },
+                {
+                  "type": "vehicle",
+                  "id": "esquif"
+                },
+                {
+                  "type": "vehicle",
+                  "id": "coracle"
+                }
+              ]
+            },
+            {
+              "id": "coursiers-livraisons-en-bateau",
+              "label": "Livraisons en bateau fluvial",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "voile"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 3
+              },
+              "exige": [
+                {
+                  "type": "vehicle",
+                  "id": "barge-fluviale"
+                },
+                {
+                  "type": "vehicle",
+                  "id": "grande-barge"
+                }
+              ]
             }
           ]
         },
@@ -1118,7 +1254,25 @@
           "book": "archives-de-l-empire-3",
           "page": 12,
           "note": "ADE3 10 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 10 l.15 ; ADE3 06 l.40, l.46"
-        }
+        },
+        "amenagements": [
+          {
+            "id": "transport",
+            "parmi": [
+              "cheval-de-monte",
+              "barque",
+              "vieil-attelage",
+              "bateau-qui-fuit"
+            ]
+          },
+          {
+            "id": "territoire",
+            "parmi": [
+              "territoire-local",
+              "territoire-provincial"
+            ]
+          }
+        ]
       },
       {
         "cout": {
@@ -1141,6 +1295,17 @@
             "id": "coursiers",
             "nombre": 2
           }
+        ],
+        "amenagements": [
+          {
+            "id": "transport-de-plus",
+            "parmi": [
+              "chevaux-de-monte",
+              "barques",
+              "attelage",
+              "bateau"
+            ]
+          }
         ]
       },
       {
@@ -1154,7 +1319,9 @@
           "releveAuChoix": {
             "tier": "argent",
             "standing": 5
-          }
+          },
+          "sousGarde": true,
+          "entretien": true
         },
         "credit": {
           "minimum": 2400,
@@ -1219,6 +1386,23 @@
           {
             "id": "employes-du-depot",
             "nombre": 2
+          }
+        ],
+        "amenagements": [
+          {
+            "id": "transport-du-reseau",
+            "parmi": [
+              "chariot-de-plus",
+              "bateau-de-plus"
+            ]
+          },
+          {
+            "id": "territoire",
+            "parmi": [
+              "grand-territoire-local",
+              "grand-territoire-provincial",
+              "grand-territoire"
+            ]
           }
         ]
       }
@@ -1313,9 +1497,344 @@
         "poste": {
           "conscience": true
         }
+      },
+      {
+        "id": "cheval-de-monte",
+        "label": "Un cheval de monte",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-monte"
+            }
+          }
+        ]
+      },
+      {
+        "id": "barque",
+        "label": "Une barque",
+        "biens": [
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "barque-fluviale"
+            }
+          }
+        ]
+      },
+      {
+        "id": "vieil-attelage",
+        "label": "Un cheval de trait et un vieux chariot",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-trait"
+            }
+          },
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "chariot-moyen"
+            },
+            "qualite": {
+              "id": "peu-fiable"
+            }
+          }
+        ]
+      },
+      {
+        "id": "bateau-qui-fuit",
+        "label": "Un bateau fluvial qui fuit",
+        "biens": [
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "barge-fluviale"
+            },
+            "qualite": {
+              "id": "peu-fiable"
+            }
+          }
+        ]
+      },
+      {
+        "id": "chevaux-de-monte",
+        "label": "Un cheval de monte par investisseur",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-monte"
+            },
+            "parInvestisseur": true
+          }
+        ]
+      },
+      {
+        "id": "barques",
+        "label": "Une barque par investisseur",
+        "biens": [
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "barque-fluviale"
+            },
+            "parInvestisseur": true
+          }
+        ]
+      },
+      {
+        "id": "attelage",
+        "label": "Un cheval de trait et un chariot",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-trait"
+            }
+          },
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "chariot-moyen"
+            }
+          }
+        ]
+      },
+      {
+        "id": "bateau",
+        "label": "Un bateau fluvial",
+        "biens": [
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "barge-fluviale"
+            }
+          }
+        ]
+      },
+      {
+        "id": "chariot-de-plus",
+        "label": "Un chariot de plus",
+        "biens": [
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "chariot-moyen"
+            }
+          }
+        ]
+      },
+      {
+        "id": "bateau-de-plus",
+        "label": "Un bateau fluvial de plus",
+        "biens": [
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "barge-fluviale"
+            }
+          }
+        ]
+      },
+      {
+        "id": "territoire-local",
+        "label": "Territoire : une ville ou quelques villages",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "territoire",
+              "gagnant": true,
+              "ou": "localite",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 40,
+                  "skills": [
+                    {
+                      "id": "orientation"
+                    },
+                    {
+                      "id": "conduite-d-attelage"
+                    },
+                    {
+                      "id": "ramer"
+                    },
+                    {
+                      "id": "voile"
+                    },
+                    {
+                      "id": "chevaucher"
+                    },
+                    {
+                      "id": "survie-en-exterieur"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "territoire-provincial",
+        "label": "Territoire : une province",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "territoire",
+              "gagnant": true,
+              "ou": "province",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 20,
+                  "skills": [
+                    {
+                      "id": "orientation"
+                    },
+                    {
+                      "id": "conduite-d-attelage"
+                    },
+                    {
+                      "id": "ramer"
+                    },
+                    {
+                      "id": "voile"
+                    },
+                    {
+                      "id": "chevaucher"
+                    },
+                    {
+                      "id": "survie-en-exterieur"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "grand-territoire-local",
+        "label": "Territoire : une ville ou quelques villages, au plus près",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "territoire",
+              "gagnant": true,
+              "ou": "localite",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 60,
+                  "skills": [
+                    {
+                      "id": "orientation"
+                    },
+                    {
+                      "id": "conduite-d-attelage"
+                    },
+                    {
+                      "id": "ramer"
+                    },
+                    {
+                      "id": "voile"
+                    },
+                    {
+                      "id": "chevaucher"
+                    },
+                    {
+                      "id": "survie-en-exterieur"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "grand-territoire-provincial",
+        "label": "Territoire : une province, au plus près",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "territoire",
+              "gagnant": true,
+              "ou": "province",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 40,
+                  "skills": [
+                    {
+                      "id": "orientation"
+                    },
+                    {
+                      "id": "conduite-d-attelage"
+                    },
+                    {
+                      "id": "ramer"
+                    },
+                    {
+                      "id": "voile"
+                    },
+                    {
+                      "id": "chevaucher"
+                    },
+                    {
+                      "id": "survie-en-exterieur"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "grand-territoire",
+        "label": "Territoire : une grande province",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "territoire",
+              "gagnant": true,
+              "ou": "grande-province",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 20,
+                  "skills": [
+                    {
+                      "id": "orientation"
+                    },
+                    {
+                      "id": "conduite-d-attelage"
+                    },
+                    {
+                      "id": "ramer"
+                    },
+                    {
+                      "id": "voile"
+                    },
+                    {
+                      "id": "chevaucher"
+                    },
+                    {
+                      "id": "survie-en-exterieur"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
       }
     ],
-    "maison": "Personnel (ADE3 10 l.23-27) : le livre laisse au quatrième niveau le nombre de coursiers, six de plus."
+    "maison": "Personnel (ADE3 10 l.23-27) : le livre laisse au quatrième niveau le nombre de coursiers, six de plus. Livraisons (ADE3 10 l.15-17) : la monture, le véhicule ou le bateau qui en sert une est un bien de l’Entreprise ou d’un de ses investisseurs, laissé ou non au dépôt, en état, et chacun ne sert qu’un héros par interlude. Territoire (ADE3 10 l.21, l.27) : il se choisit à la fondation et se rechoisit au quatrième niveau ; « travel or navigate » se lit Orientation, Conduite d’attelage, Ramer, Voile, Chevaucher et Survie en extérieur. Un vieux véhicule ou un bateau qui fuit donne −10 au Test de gain qu’il sert. Le dépôt du troisième niveau met les biens à l’abri du vol et les répare à chaque interlude. Le secret des colis (ADE3 10 l.25) est une accroche d’aventure. Valeurs maison révisables."
   },
   {
     "id": "entreprise-atelier",
@@ -1393,7 +1912,15 @@
           "page": 13,
           "note": "ADE3 11 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 11 l.15, l.19 ; ADE3 06 l.40, l.46"
         },
-        "maison": "ADE3 11 l.19 ne dit ni où ni pour qui valent les avantages de l’atelier : dans toute la ville de l’établissement, pour chacun de ses investisseurs, et ses matériaux pour un Artisanat ordinaire seul, ni un artefact ni une invention. Valeur maison révisable."
+        "maison": "ADE3 11 l.19 ne dit ni où ni pour qui valent les avantages de l’atelier : dans toute la ville de l’établissement, pour chacun de ses investisseurs, et ses matériaux pour un Artisanat ordinaire seul, ni un artefact ni une invention. Valeur maison révisable.",
+        "amenagements": [
+          {
+            "id": "dotation",
+            "parmi": [
+              "outillage"
+            ]
+          }
+        ]
       },
       {
         "cout": {
@@ -1466,7 +1993,18 @@
             ],
             "bonus": 20
           }
-        }
+        },
+        "amenagements": [
+          {
+            "id": "essor",
+            "parmi": [
+              "place-louee",
+              "nouvel-atelier",
+              "devanture",
+              "outils-fins"
+            ]
+          }
+        ]
       },
       {
         "cout": {
@@ -1512,6 +2050,17 @@
           {
             "id": "apprentis",
             "nombre": 6
+          }
+        ],
+        "amenagements": [
+          {
+            "id": "essor-de-la-guilde",
+            "parmi": [
+              "place-louee",
+              "nouvel-atelier",
+              "devanture",
+              "outils-fins"
+            ]
           }
         ]
       }
@@ -1626,9 +2175,95 @@
           "conscience": true,
           "promu": "apprentis"
         }
+      },
+      {
+        "id": "outillage",
+        "label": "Outils et licence de Guilde",
+        "biens": [
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "outils-professionnels"
+            }
+          },
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "licence-de-guilde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "place-louee",
+        "label": "Place louée à d’autres artisans",
+        "apporte": {
+          "sources": [
+            {
+              "id": "atelier-place-louee",
+              "label": "Location de place à d’autres artisans",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "nouvel-atelier",
+        "label": "Atelier d’un nouveau Métier",
+        "apporte": {
+          "atelier": {
+            "competences": [
+              "metier"
+            ],
+            "mod": 20,
+            "materiauxOfferts": [
+              "metier"
+            ]
+          }
+        }
+      },
+      {
+        "id": "devanture",
+        "label": "Devanture",
+        "apporte": {
+          "releves": [
+            {
+              "id": "atelier-production-de-masse",
+              "statut": {
+                "tier": "argent",
+                "standing": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "outils-fins",
+        "label": "Outils fins",
+        "apporte": {
+          "releves": [
+            {
+              "id": "atelier-commande-unique",
+              "statut": {
+                "tier": "argent",
+                "standing": 4
+              }
+            }
+          ]
+        }
       }
     ],
-    "maison": "Personnel (ADE3 11 l.21-25) : le livre laisse au quatrième niveau le nombre des nouveaux apprentis, six. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs."
+    "maison": "Personnel (ADE3 11 l.21-25) : le livre laisse au quatrième niveau le nombre des nouveaux apprentis, six. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs. La signature et les manuels (ADE3 11 l.17) ne valent rien en jeu."
   },
   {
     "id": "entreprise-bande",
@@ -1839,6 +2474,17 @@
             "id": "recrues",
             "nombre": 12
           }
+        ],
+        "amenagements": [
+          {
+            "id": "repaire",
+            "parmi": [
+              "repaire-mouvant",
+              "chambre-forte",
+              "facade",
+              "armurerie"
+            ]
+          }
         ]
       },
       {
@@ -1892,6 +2538,17 @@
           {
             "id": "informateurs",
             "nombre": 5
+          }
+        ],
+        "amenagements": [
+          {
+            "id": "repaire-du-caid",
+            "parmi": [
+              "repaire-mouvant",
+              "chambre-forte",
+              "facade",
+              "armurerie"
+            ]
           }
         ]
       }
@@ -2056,9 +2713,243 @@
         "id": "informateurs",
         "label": "Informateurs",
         "poste": {}
+      },
+      {
+        "id": "gardes",
+        "label": "Gardes du repaire",
+        "poste": {}
+      },
+      {
+        "id": "caid",
+        "label": "Caïd reconnu"
+      },
+      {
+        "id": "repaire-mouvant",
+        "label": "Repaire qui change sans cesse de place",
+        "apporte": {
+          "sousGarde": true
+        }
+      },
+      {
+        "id": "chambre-forte",
+        "label": "Chambre forte",
+        "apporte": {
+          "planque": 1
+        }
+      },
+      {
+        "id": "facade",
+        "label": "Façade légale",
+        "apporte": {
+          "sources": [
+            {
+              "id": "bande-facade",
+              "label": "Façade légale",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "armurerie",
+        "label": "Armurerie et deux gardes",
+        "apporte": {
+          "sousGarde": true
+        },
+        "gens": [
+          {
+            "id": "gardes",
+            "nombre": 2
+          }
+        ]
+      },
+      {
+        "id": "informateurs-ecoutes",
+        "label": "Informateurs écoutés",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        }
       }
     ],
-    "maison": "Personnel (ADE3 12 l.21-31) : douze recrues, autant de membres, trois chefs subalternes et cinq informateurs, dont le livre ne dit pas le nombre ; un seul aide à la fois (« if the circumstances are right »), aux Tests des Sources du gang, hors Corps à corps. Aucun ne tire de Conscience professionnelle : ce ne sont pas des salariés. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs."
+    "maison": "Personnel (ADE3 12 l.21-31) : douze recrues, autant de membres, trois chefs subalternes et cinq informateurs, dont le livre ne dit pas le nombre ; un seul aide à la fois (« if the circumstances are right »), aux Tests des Sources du gang, hors Corps à corps. Aucun ne tire de Conscience professionnelle : ce ne sont pas des salariés. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs. Repaire (ADE3 12 l.27) : un lieu mouvant ou une armurerie gardée met les biens à l’abri du vol. Le Talent Criminel (l.19) se prend au repaire, une fois par héros ; le Talent Caïd (l.29), une fois par Bande. Les signes de reconnaissance et la langue codée (l.17, l.21) ne valent rien en jeu, et la taille du territoire (l.23-29) est de l’histoire. Ses informateurs valent une fois par interlude l’Activité Dernières nouvelles, offerte à un investisseur.",
+    "offres": [
+      {
+        "id": "vie-de-crime",
+        "label": "Embrasser la vie de crime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "criminel"
+                }
+              },
+              {
+                "op": "effetDurable",
+                "effet": "vie-de-crime"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "gereUneEntreprise",
+              "sorte": {
+                "id": "entreprise-bande"
+              },
+              "investi": 240
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "vie-de-crime"
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Le Talent Criminel s’offre une seule fois, à qui a versé au moins une couronne d’or dans la Bande."
+        }
+      },
+      {
+        "id": "devenir-caid",
+        "label": "Devenir le Caïd",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "caid"
+                }
+              },
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "entreprise-bande"
+                },
+                "marque": "caid"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "gereUneEntreprise",
+              "niveau": 4,
+              "sorte": {
+                "id": "entreprise-bande"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "gereUneEntreprise",
+                "sorte": {
+                  "id": "entreprise-bande"
+                },
+                "marque": {
+                  "id": "caid"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Le Talent Caïd s’offre à un seul héros, dans une Bande au dernier niveau."
+        }
+      },
+      {
+        "id": "ecouter-ses-informateurs",
+        "label": "Écouter ses informateurs",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "activiteOfferte",
+                "activites": [
+                  "dernieres-nouvelles",
+                  "dernieres-nouvelles-5e"
+                ]
+              },
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "entreprise-bande"
+                },
+                "marque": "informateurs-ecoutes"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "gereUneEntreprise",
+              "niveau": 4,
+              "sorte": {
+                "id": "entreprise-bande"
+              },
+              "employes": true
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "gereUneEntreprise",
+                "sorte": {
+                  "id": "entreprise-bande"
+                },
+                "marque": {
+                  "id": "informateurs-ecoutes"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Les informateurs de l’Entreprise servent une fois par interlude, à ses investisseurs."
+        }
+      }
+    ]
   },
   {
     "id": "entreprise-temple",
@@ -2131,6 +3022,204 @@
                 "standing": 1
               }
             }
+          ],
+          "avantages": [
+            {
+              "id": "priere",
+              "tous": true,
+              "ou": "enceinte",
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 20,
+                  "skills": [
+                    {
+                      "id": "priere"
+                    }
+                  ]
+                },
+                {
+                  "op": "competenceDeBase",
+                  "skill": {
+                    "id": "priere"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "visions",
+              "ou": "enceinte",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "visions-sacrees"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "talent-de-manann",
+              "ou": "enceinte",
+              "dieu": {
+                "id": "manann"
+              },
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "commandant-emerite"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "talent-de-morr",
+              "ou": "enceinte",
+              "dieu": {
+                "id": "morr"
+              },
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "sans-peur",
+                    "spec": "mort-vivant"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "talent-de-myrmidia",
+              "ou": "enceinte",
+              "dieu": {
+                "id": "myrmidia"
+              },
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "seigneur-de-guerre"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "talent-de-ranald",
+              "ou": "enceinte",
+              "dieu": {
+                "id": "ranald"
+              },
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "tricheur"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "talent-de-rhya",
+              "ou": "enceinte",
+              "dieu": {
+                "id": "rhya"
+              },
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "affinite-avec-les-animaux"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "talent-de-shallya",
+              "ou": "enceinte",
+              "dieu": {
+                "id": "shallya"
+              },
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "chirurgie"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "talent-de-sigmar",
+              "ou": "enceinte",
+              "dieu": {
+                "id": "sigmar"
+              },
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "volonte-de-fer"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "talent-de-taal",
+              "ou": "enceinte",
+              "dieu": {
+                "id": "taal"
+              },
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "affinite-avec-les-animaux"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "talent-de-ulric",
+              "ou": "enceinte",
+              "dieu": {
+                "id": "ulric"
+              },
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "assaut-feroce"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "talent-de-verena",
+              "ou": "enceinte",
+              "dieu": {
+                "id": "verena"
+              },
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "tour-des-souvenirs"
+                  }
+                }
+              ]
+            }
           ]
         },
         "credit": {
@@ -2141,7 +3230,19 @@
           "book": "archives-de-l-empire-3",
           "page": 17,
           "note": "ADE3 13 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 13 l.15 ; ADE3 06 l.40, l.46"
-        }
+        },
+        "amenagements": [
+          {
+            "id": "dieu",
+            "consacre": "dieu"
+          },
+          {
+            "id": "dotation",
+            "parmi": [
+              "ornements"
+            ]
+          }
+        ]
       },
       {
         "cout": {
@@ -2169,7 +3270,15 @@
           "book": "archives-de-l-empire-3",
           "page": 17,
           "note": "ADE3 13 l.21 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "amenagements": [
+          {
+            "id": "relique",
+            "parmi": [
+              "relique"
+            ]
+          }
+        ]
       },
       {
         "cout": {
@@ -2187,6 +3296,19 @@
                 "standing": 3
               }
             }
+          ],
+          "avantages": [
+            {
+              "id": "benediction",
+              "tous": true,
+              "ou": "enceinte",
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "sortOuvert"
+                }
+              ]
+            }
           ]
         },
         "credit": {
@@ -2202,6 +3324,20 @@
           {
             "id": "pretres",
             "nombre": 5
+          }
+        ],
+        "amenagements": [
+          {
+            "id": "essor",
+            "parmi": [
+              "bibliotheque",
+              "atelier",
+              "fortifications"
+            ]
+          },
+          {
+            "id": "benediction",
+            "consacre": "benediction"
           }
         ]
       },
@@ -2221,7 +3357,22 @@
                 "standing": 2
               }
             }
-          ]
+          ],
+          "avantages": [
+            {
+              "id": "miracle",
+              "tous": true,
+              "ou": "enceinte",
+              "sansRival": true,
+              "ops": [
+                {
+                  "op": "sortOuvert",
+                  "duMiracle": true
+                }
+              ]
+            }
+          ],
+          "sousGarde": true
         },
         "credit": {
           "minimum": 9600,
@@ -2231,7 +3382,13 @@
           "book": "archives-de-l-empire-3",
           "page": 17,
           "note": "ADE3 13 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "amenagements": [
+          {
+            "id": "miracle",
+            "consacre": "miracle"
+          }
+        ]
       }
     ],
     "creanciers": [
@@ -2299,7 +3456,17 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "graceDuCulte",
+            "skill": {
+              "id": "priere"
+            },
+            "talent": {
+              "id": "beni"
+            }
+          }
+        ]
       }
     ],
     "marques": [
@@ -2314,9 +3481,76 @@
         "id": "pretres",
         "label": "Prêtres subalternes",
         "poste": {}
+      },
+      {
+        "id": "ornements",
+        "label": "Symbole religieux et robes",
+        "biens": [
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "symbole-religieux"
+            }
+          },
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "robes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "relique",
+        "label": "Relique sacrée",
+        "biens": [
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "relique-sacree"
+            }
+          }
+        ]
+      },
+      {
+        "id": "bibliotheque",
+        "label": "Bibliothèque de textes sacrés",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "bibliotheque",
+              "ou": "enceinte",
+              "modDActivite": {
+                "activites": [
+                  "recherche-de-savoir",
+                  "recherche-de-savoir-5e"
+                ],
+                "mod": 10
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "atelier",
+        "label": "Atelier d’un Métier",
+        "apporte": {
+          "atelier": {
+            "competences": [
+              "metier"
+            ]
+          }
+        }
+      },
+      {
+        "id": "fortifications",
+        "label": "Fortifications",
+        "apporte": {
+          "sousGarde": true
+        }
       }
     ],
-    "maison": "Personnel (ADE3 13 l.23) : cinq prêtres pour « a handful ». Seul le serviteur embauché par un Événement tire une Conscience professionnelle."
+    "maison": "Personnel (ADE3 13 l.23) : cinq prêtres pour « a handful ». Seul le serviteur embauché par un Événement tire une Conscience professionnelle. Enceinte (ADE3 13 l.19, l.41-54) : le lieu de la carte où il s’élève ; ses dons vont à qui n’a ni les Bénédictions ni les Miracles d’un autre dieu, le Talent du dieu à ses seuls investisseurs. L’Affinité avec les animaux de Rhya ou de Taal vaut pour toute bête, le Talent n’ayant pas en jeu de part sauvage ou domestique. La bibliothèque donne +10 à la Recherche de savoir faite sur place ; les fortifications, et la foule des fidèles du quatrième niveau, mettent les biens à l’abri du vol. La voix au conseil du culte (l.27) est de l’histoire. Le +20 aux Tests sociaux envers « the grateful lay-person » (l.29) vise un passant que choisit le MJ et qu’aucune entité ne porte : il ne vaut rien en jeu. Valeurs maison révisables."
   },
   {
     "id": "entreprise-ordre",
@@ -2383,6 +3617,37 @@
                 "standing": 4
               }
             }
+          ],
+          "avantages": [
+            {
+              "id": "prestige",
+              "investi": 240,
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 20,
+                  "skills": [
+                    {
+                      "id": "commandement"
+                    }
+                  ],
+                  "groupes": [
+                    "garde",
+                    "soldat",
+                    "chevalier",
+                    "noble",
+                    "bailli",
+                    "juriste",
+                    "miliciens",
+                    "patrouilleurs-fluviaux",
+                    "patrouilleurs-routiers",
+                    "sigmarite",
+                    "ulricain",
+                    "marchands"
+                  ]
+                }
+              ]
+            }
           ]
         },
         "credit": {
@@ -2393,7 +3658,25 @@
           "book": "archives-de-l-empire-3",
           "page": 19,
           "note": "ADE3 14 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 14 l.15 ; ADE3 06 l.40, l.46"
-        }
+        },
+        "amenagements": [
+          {
+            "id": "regle",
+            "parmi": [
+              "ordre-seculier",
+              "ordre-templier",
+              "soleil-ardent",
+              "chevaliers-griffons",
+              "loups-blancs"
+            ]
+          },
+          {
+            "id": "dotation",
+            "parmi": [
+              "etendard"
+            ]
+          }
+        ]
       },
       {
         "cout": {
@@ -2434,6 +3717,14 @@
           {
             "id": "chevaliers",
             "nombre": 3
+          }
+        ],
+        "amenagements": [
+          {
+            "id": "destriers",
+            "parmi": [
+              "destriers"
+            ]
           }
         ]
       },
@@ -2485,6 +3776,17 @@
             "id": "chevaliers",
             "nombre": 9
           }
+        ],
+        "amenagements": [
+          {
+            "id": "essor",
+            "parmi": [
+              "bibliotheque",
+              "atelier",
+              "defenses",
+              "garnison"
+            ]
+          }
         ]
       },
       {
@@ -2498,7 +3800,8 @@
           "releveAuChoix": {
             "tier": "or",
             "standing": 4
-          }
+          },
+          "sousGarde": true
         },
         "credit": {
           "minimum": 9600,
@@ -2513,6 +3816,16 @@
           {
             "id": "chevaliers",
             "nombre": 21
+          }
+        ],
+        "amenagements": [
+          {
+            "id": "tresor",
+            "parmi": [
+              "arme-du-tresor",
+              "armure-du-tresor",
+              "talisman-du-tresor"
+            ]
           }
         ]
       }
@@ -2613,9 +3926,208 @@
         "id": "chevaliers",
         "label": "Chevaliers",
         "poste": {}
+      },
+      {
+        "id": "hommes-d-armes",
+        "label": "Hommes d’armes",
+        "poste": {}
+      },
+      {
+        "id": "etendard",
+        "label": "Étendard de l’Ordre",
+        "biens": [
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "etendard"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ordre-seculier",
+        "label": "Ordre séculier",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "talent-de-l-ordre",
+              "investi": 240,
+              "ops": [
+                {
+                  "op": "grantCareerTalent",
+                  "talent": {
+                    "id": "guerrier-ne"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "ordre-templier",
+        "label": "Ordre templier",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "talent-de-l-ordre",
+              "investi": 240,
+              "ops": [
+                {
+                  "op": "grantCareerTalent",
+                  "talent": {
+                    "id": "visions-sacrees"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "soleil-ardent",
+        "label": "Ordre du Soleil ardent",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "talent-de-l-ordre",
+              "investi": 240,
+              "ops": [
+                {
+                  "op": "grantCareerTalent",
+                  "talent": {
+                    "id": "seigneur-de-guerre"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "chevaliers-griffons",
+        "label": "Ordre des Chevaliers Griffons",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "talent-de-l-ordre",
+              "investi": 240,
+              "ops": [
+                {
+                  "op": "grantCareerTalent",
+                  "talent": {
+                    "id": "affinite-avec-les-animaux"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "loups-blancs",
+        "label": "Ordre des Loups blancs",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "talent-de-l-ordre",
+              "investi": 240,
+              "ops": [
+                {
+                  "op": "grantCareerTalent",
+                  "talent": {
+                    "id": "assaut-feroce"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "destriers",
+        "label": "Deux destriers bardés",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "destrier-cheval-de-guerre-lourd"
+            },
+            "nombre": 2,
+            "porte": [
+              "selle-et-harnais",
+              "barde"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bibliotheque",
+        "label": "Bibliothèque",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "bibliotheque",
+              "ou": "enceinte",
+              "modDActivite": {
+                "activites": [
+                  "recherche-de-savoir",
+                  "recherche-de-savoir-5e"
+                ],
+                "mod": 10
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "atelier",
+        "label": "Atelier d’un Métier",
+        "apporte": {
+          "atelier": {
+            "competences": [
+              "metier"
+            ]
+          }
+        }
+      },
+      {
+        "id": "defenses",
+        "label": "Défenses",
+        "apporte": {
+          "sousGarde": true
+        }
+      },
+      {
+        "id": "garnison",
+        "label": "Garnison d’hommes d’armes",
+        "apporte": {
+          "sousGarde": true
+        },
+        "gens": [
+          {
+            "id": "hommes-d-armes",
+            "nombre": 20
+          }
+        ]
+      },
+      {
+        "id": "arme-du-tresor",
+        "label": "Arme magique",
+        "rangee": "artefact-trouve-arme"
+      },
+      {
+        "id": "armure-du-tresor",
+        "label": "Armure magique",
+        "rangee": "artefact-trouve-armure"
+      },
+      {
+        "id": "talisman-du-tresor",
+        "label": "Talisman magique",
+        "rangee": "artefact-trouve-talisman"
       }
     ],
-    "maison": "Personnel (ADE3 14 l.23-29) : les suites des chevaliers ne se comptent pas ; l’Assistance du seul chevalier qui garde la maison vaut aux Tests des Sources de l’Ordre, hors Corps à corps. Seul le serviteur embauché par un Événement tire une Conscience professionnelle. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs."
+    "maison": "Personnel (ADE3 14 l.23-29) : les suites des chevaliers ne se comptent pas ; l’Assistance du seul chevalier qui garde la maison vaut aux Tests des Sources de l’Ordre, hors Corps à corps. Seul le serviteur embauché par un Événement tire une Conscience professionnelle. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs. Loyaux sujets de l’Empire (ADE3 14 l.19) : ses soldats, gardes, miliciens et patrouilleurs, ses chevaliers et ses nobles, ses baillis et ses juristes, ses marchands, les fidèles de Sigmar et d’Ulric. Le dieu d’un ordre templier (l.21) et les devoirs envers un ordre établi (l.49-73) sont de l’histoire. Vingt hommes d’armes pour « a platoon » (l.27) ; eux, les défenses et l’enceinte du quatrième niveau mettent les biens à l’abri du vol. L’objet magique (l.29) reste à qui le reçoit ; aucun étendard magique n’est au catalogue hors la Bannière de Carroburg, unique. La bibliothèque donne +10 à la Recherche de savoir faite sur place. Le Cercle intérieur (l.29) est un titre. Valeurs maison révisables."
   },
   {
     "id": "entreprise-taverne",
@@ -2683,6 +4195,19 @@
                 "standing": 4
               }
             }
+          ],
+          "avantages": [
+            {
+              "id": "habitue",
+              "ops": [
+                {
+                  "op": "grantCareerSkill",
+                  "skill": {
+                    "id": "resistance-a-l-alcool"
+                  }
+                }
+              ]
+            }
           ]
         },
         "credit": {
@@ -2693,7 +4218,15 @@
           "book": "archives-de-l-empire-3",
           "page": 21,
           "note": "ADE3 15 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 15 l.15 ; ADE3 06 l.40, l.46"
-        }
+        },
+        "amenagements": [
+          {
+            "id": "dotation",
+            "parmi": [
+              "cave"
+            ]
+          }
+        ]
       },
       {
         "cout": {
@@ -2730,6 +4263,14 @@
             "id": "palefrenier",
             "nombre": 1
           }
+        ],
+        "amenagements": [
+          {
+            "id": "ecurie",
+            "parmi": [
+              "monture"
+            ]
+          }
         ]
       },
       {
@@ -2743,7 +4284,8 @@
           "releveAuChoix": {
             "tier": "argent",
             "standing": 3
-          }
+          },
+          "sousGarde": true
         },
         "credit": {
           "minimum": 2400,
@@ -2753,7 +4295,15 @@
           "book": "archives-de-l-empire-3",
           "page": 21,
           "note": "ADE3 15 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "amenagements": [
+          {
+            "id": "comptoir",
+            "parmi": [
+              "tromblon"
+            ]
+          }
+        ]
       },
       {
         "cout": {
@@ -2806,6 +4356,14 @@
           {
             "id": "cocher",
             "nombre": 1
+          }
+        ],
+        "amenagements": [
+          {
+            "id": "relais",
+            "parmi": [
+              "diligence"
+            ]
           }
         ]
       }
@@ -2902,8 +4460,195 @@
         "poste": {
           "conscience": true
         }
+      },
+      {
+        "id": "cave",
+        "label": "Tonnelet de bière",
+        "biens": [
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "biere-tonnelet"
+            }
+          }
+        ]
+      },
+      {
+        "id": "monture",
+        "label": "Un cheval de monte et sa selle",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-monte"
+            },
+            "porte": [
+              "selle-et-harnais"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tromblon",
+        "label": "Tromblon derrière le comptoir",
+        "biens": [
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "tromblon"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diligence",
+        "label": "Une diligence et deux chevaux de trait",
+        "biens": [
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "diligence"
+            }
+          },
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-trait"
+            },
+            "nombre": 2
+          }
+        ]
+      },
+      {
+        "id": "informateurs-ecoutes",
+        "label": "Informateurs écoutés",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        }
       }
-    ]
+    ],
+    "offres": [
+      {
+        "id": "partir-ivre-mort",
+        "label": "Partir ivre mort",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "depart-ivre-mort",
+                "pourLaProchaineAventure": "jusquALaFin"
+              },
+              {
+                "op": "intoxicate",
+                "ivre": true,
+                "durationHours": 10,
+                "pourLaProchaineAventure": "pendant"
+              },
+              {
+                "op": "gainResource",
+                "resource": "fortune",
+                "amount": 1,
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "gereUneEntreprise",
+              "sorte": {
+                "id": "entreprise-taverne"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "depart-ivre-mort"
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Seul un investisseur de la Taverne y prépare, à l’interlude, un départ ivre mort, une fois par aventure."
+        }
+      },
+      {
+        "id": "ecouter-ses-informateurs",
+        "label": "Écouter ses informateurs",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "activiteOfferte",
+                "activites": [
+                  "dernieres-nouvelles",
+                  "dernieres-nouvelles-5e"
+                ]
+              },
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "entreprise-taverne"
+                },
+                "marque": "informateurs-ecoutes"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "gereUneEntreprise",
+              "niveau": 4,
+              "sorte": {
+                "id": "entreprise-taverne"
+              },
+              "employes": true
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "gereUneEntreprise",
+                "sorte": {
+                  "id": "entreprise-taverne"
+                },
+                "marque": {
+                  "id": "informateurs-ecoutes"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Les informateurs de l’Entreprise servent une fois par interlude, à ses investisseurs."
+        }
+      }
+    ],
+    "maison": "Un habitué (ADE3 15 l.19) est un de ses investisseurs. Qui part ivre mort commence l’aventure sous le Tableau d’Ivresse, un Point de Chance en plus, même au-delà de son maximum. Les barricades du troisième niveau mettent les biens à l’abri du vol ; la diligence du quatrième vient avec deux chevaux de trait. Ses informateurs valent une fois par interlude l’Activité Dernières nouvelles, offerte à un investisseur. Valeurs maison révisables."
   },
   {
     "id": "entreprise-etal",
@@ -2955,6 +4700,37 @@
                 "standing": 5
               }
             }
+          ],
+          "avantages": [
+            {
+              "id": "marchandage",
+              "gagnant": [
+                "etal-biens-courants"
+              ],
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 20,
+                  "skills": [
+                    {
+                      "id": "marchandage"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "disponibilite",
+              "gagnant": [
+                "etal-biens-specialises"
+              ],
+              "ops": [
+                {
+                  "op": "disponibilite",
+                  "mod": 20
+                }
+              ]
+            }
           ]
         },
         "credit": {
@@ -2965,7 +4741,15 @@
           "book": "archives-de-l-empire-3",
           "page": 23,
           "note": "ADE3 16 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 16 l.15 ; ADE3 06 l.40, l.46"
-        }
+        },
+        "amenagements": [
+          {
+            "id": "dotation",
+            "parmi": [
+              "etal-bache"
+            ]
+          }
+        ]
       },
       {
         "cout": {
@@ -2993,6 +4777,15 @@
           {
             "id": "commis",
             "nombre": 2
+          }
+        ],
+        "amenagements": [
+          {
+            "id": "chambre",
+            "parmi": [
+              "logement",
+              "chambre-louee"
+            ]
           }
         ]
       },
@@ -3023,6 +4816,16 @@
             "id": "commis",
             "nombre": 7
           }
+        ],
+        "amenagements": [
+          {
+            "id": "essor",
+            "parmi": [
+              "atelier",
+              "attelage",
+              "entrepot"
+            ]
+          }
         ]
       },
       {
@@ -3049,7 +4852,8 @@
                 "standing": 5
               }
             }
-          ]
+          ],
+          "sousGarde": true
         },
         "credit": {
           "minimum": 4800,
@@ -3068,6 +4872,16 @@
           {
             "id": "gardes",
             "nombre": 5
+          }
+        ],
+        "amenagements": [
+          {
+            "id": "essor-de-la-place",
+            "parmi": [
+              "atelier",
+              "attelage",
+              "entrepot"
+            ]
           }
         ]
       }
@@ -3152,9 +4966,278 @@
         "poste": {
           "conscience": true
         }
+      },
+      {
+        "id": "etal-bache",
+        "label": "Étal bâché, boulier et coffre",
+        "biens": [
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "bache-de-toile"
+            }
+          },
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "boulier"
+            }
+          },
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "coffre"
+            }
+          },
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "licence-de-guilde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "logement",
+        "label": "Logement au-dessus de la boutique",
+        "apporte": {
+          "rest": {
+            "quality": "normale"
+          }
+        }
+      },
+      {
+        "id": "chambre-louee",
+        "label": "Chambre louée",
+        "apporte": {
+          "sources": [
+            {
+              "id": "etal-chambre-louee",
+              "label": "Location de la chambre",
+              "tests": [
+                {
+                  "skill": {
+                    "id": "marchandage"
+                  }
+                }
+              ],
+              "statut": {
+                "tier": "argent",
+                "standing": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "atelier",
+        "label": "Atelier d’un Métier",
+        "apporte": {
+          "atelier": {
+            "competences": [
+              "metier"
+            ]
+          }
+        }
+      },
+      {
+        "id": "attelage",
+        "label": "Un cheval de trait et un chariot",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-trait"
+            }
+          },
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "chariot-moyen"
+            }
+          }
+        ]
+      },
+      {
+        "id": "entrepot",
+        "label": "Entrepôt gardé",
+        "apporte": {
+          "sousGarde": true
+        },
+        "gens": [
+          {
+            "id": "gardes",
+            "nombre": 1
+          }
+        ]
+      },
+      {
+        "id": "informateurs-ecoutes",
+        "label": "Informateurs écoutés",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        }
       }
     ],
-    "maison": "Personnel (ADE3 16 l.21-27) : cinq commis de plus pour « another handful », cinq gardes pour l’équipe du quatrième niveau."
+    "maison": "Personnel (ADE3 16 l.21-27) : cinq commis de plus pour « another handful », cinq gardes pour l’équipe du quatrième niveau. La Faveur promise aux marchands (ADE3 16 l.19) est mineure. Le logement (ADE3 16 l.23) offre à ses investisseurs lit et table comme chez soi. L’entrepôt, son garde et l’équipe du quatrième niveau mettent les biens à l’abri du vol ; l’achat en gros (l.25) est de l’histoire. Ses informateurs valent une fois par interlude l’Activité Dernières nouvelles, offerte à un investisseur. Valeurs maison révisables.",
+    "offres": [
+      {
+        "id": "promettre-une-faveur",
+        "label": "Promettre une Faveur aux marchands",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "faveurAcquise",
+                "level": "mineure",
+                "sens": "due"
+              },
+              {
+                "op": "effetDurable",
+                "effet": "marchandage-d-office",
+                "passive": [
+                  {
+                    "op": "reussiteDOffice",
+                    "skills": [
+                      "marchandage"
+                    ]
+                  }
+                ],
+                "pourLaProchaineAventure": "jusquALaFin"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "regle",
+              "regle": {
+                "id": "marchandage-contre-faveur"
+              },
+              "valeur": true
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "interlude"
+              }
+            },
+            {
+              "kind": "gereUneEntreprise",
+              "sorte": {
+                "id": "entreprise-etal"
+              },
+              "gagnant": "etal-biens-courants"
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "marchandage-d-office"
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Cette promesse vaut une fois par aventure, à qui a pris au dernier interlude ses Revenus par la vente de biens courants."
+        }
+      },
+      {
+        "id": "dormir",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "repos"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        },
+        "when": {
+          "kind": "gereUneEntreprise",
+          "sorte": {
+            "id": "entreprise-etal"
+          },
+          "marque": {
+            "id": "logement"
+          }
+        },
+        "refus": {
+          "texte": "Le logement au-dessus de la boutique est à ses investisseurs."
+        }
+      },
+      {
+        "id": "ecouter-ses-informateurs",
+        "label": "Écouter ses informateurs",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "activiteOfferte",
+                "activites": [
+                  "dernieres-nouvelles",
+                  "dernieres-nouvelles-5e"
+                ]
+              },
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "entreprise-etal"
+                },
+                "marque": "informateurs-ecoutes"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "gereUneEntreprise",
+              "niveau": 4,
+              "sorte": {
+                "id": "entreprise-etal"
+              },
+              "employes": true
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "gereUneEntreprise",
+                "sorte": {
+                  "id": "entreprise-etal"
+                },
+                "marque": {
+                  "id": "informateurs-ecoutes"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Les informateurs de l’Entreprise servent une fois par interlude, à ses investisseurs."
+        }
+      }
+    ]
   },
   {
     "id": "entreprise-domaine",
@@ -3206,6 +5289,17 @@
                 "standing": 3
               }
             }
+          ],
+          "avantages": [
+            {
+              "id": "rang",
+              "investi": 6,
+              "ops": [
+                {
+                  "op": "statutDouble"
+                }
+              ]
+            }
           ]
         },
         "credit": {
@@ -3216,7 +5310,37 @@
           "book": "archives-de-l-empire-3",
           "page": 25,
           "note": "ADE3 17 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 17 l.15 ; ADE3 06 l.40, l.46"
-        }
+        },
+        "prerequis": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "not",
+              "of": {
+                "kind": "terreTenue"
+              }
+            },
+            {
+              "kind": "talent",
+              "id": "noblesse"
+            },
+            {
+              "kind": "faveurDue",
+              "niveaux": [
+                "importante"
+              ],
+              "auHeros": true
+            }
+          ]
+        },
+        "amenagements": [
+          {
+            "id": "dotation",
+            "parmi": [
+              "outillage"
+            ]
+          }
+        ]
       },
       {
         "cout": {
@@ -3274,6 +5398,14 @@
             "id": "voisins",
             "nombre": 5
           }
+        ],
+        "amenagements": [
+          {
+            "id": "ecurie-du-domaine",
+            "parmi": [
+              "monture"
+            ]
+          }
         ]
       },
       {
@@ -3320,6 +5452,21 @@
             "id": "serfs",
             "nombre": 200
           }
+        ],
+        "amenagements": [
+          {
+            "id": "train-de-vie",
+            "nombre": 3,
+            "parmi": [
+              "bibliotheque",
+              "atelier",
+              "garde-robe",
+              "ecurie",
+              "remise",
+              "hangar-a-bateaux",
+              "caserne"
+            ]
+          }
         ]
       },
       {
@@ -3348,7 +5495,26 @@
           "book": "archives-de-l-empire-3",
           "page": 25,
           "note": "ADE3 17 l.29 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "amenagements": [
+          {
+            "id": "faste",
+            "nombre": 2,
+            "parmi": [
+              "bibliotheque",
+              "atelier",
+              "garde-robe",
+              "ecurie",
+              "remise",
+              "hangar-a-bateaux",
+              "caserne",
+              "menagerie"
+            ],
+            "seuls": [
+              "menagerie"
+            ]
+          }
+        ]
       }
     ],
     "creanciers": [
@@ -3452,9 +5618,204 @@
         "id": "serfs",
         "label": "Serfs",
         "poste": {}
+      },
+      {
+        "id": "tailleur",
+        "label": "Tailleur",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "valets",
+        "label": "Valets",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "hommes-d-armes",
+        "label": "Hommes d’armes",
+        "poste": {}
+      },
+      {
+        "id": "capitaine",
+        "label": "Capitaine",
+        "poste": {}
+      },
+      {
+        "id": "outillage",
+        "label": "Outils de sa charge",
+        "biens": [
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "outils-professionnels"
+            }
+          }
+        ]
+      },
+      {
+        "id": "monture",
+        "label": "Un cheval de monte, sa selle et son harnais",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-monte"
+            },
+            "porte": [
+              "selle-et-harnais"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bibliotheque",
+        "label": "Bibliothèque",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "bibliotheque",
+              "ou": "enceinte",
+              "modDActivite": {
+                "activites": [
+                  "recherche-de-savoir",
+                  "recherche-de-savoir-5e"
+                ],
+                "mod": 10
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "atelier",
+        "label": "Atelier d’un Métier",
+        "apporte": {
+          "atelier": {
+            "competences": [
+              "metier"
+            ]
+          }
+        }
+      },
+      {
+        "id": "garde-robe",
+        "label": "Garde-robe et tailleur",
+        "biens": [
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "costume-de-cour"
+            },
+            "nombre": 3
+          }
+        ],
+        "gens": [
+          {
+            "id": "tailleur",
+            "nombre": 1
+          }
+        ]
+      },
+      {
+        "id": "ecurie",
+        "label": "Écurie de six chevaux",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-monte"
+            },
+            "nombre": 6,
+            "porte": [
+              "selle-et-harnais"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "remise",
+        "label": "Deux diligences, leurs chevaux et leurs valets",
+        "biens": [
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "diligence"
+            },
+            "nombre": 2
+          },
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-trait"
+            },
+            "nombre": 4
+          }
+        ],
+        "gens": [
+          {
+            "id": "valets",
+            "nombre": 2
+          }
+        ]
+      },
+      {
+        "id": "hangar-a-bateaux",
+        "label": "Hangar et bateau de plaisance",
+        "biens": [
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "barge-fluviale"
+            }
+          }
+        ]
+      },
+      {
+        "id": "caserne",
+        "label": "Caserne, régiment et capitaine",
+        "apporte": {
+          "sousGarde": true
+        },
+        "gens": [
+          {
+            "id": "hommes-d-armes",
+            "nombre": 50
+          },
+          {
+            "id": "capitaine",
+            "nombre": 1
+          }
+        ]
+      },
+      {
+        "id": "menagerie",
+        "label": "Ménagerie de monstres",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "ours"
+            }
+          },
+          {
+            "modele": {
+              "type": "creature",
+              "id": "loup-geant"
+            }
+          },
+          {
+            "modele": {
+              "type": "creature",
+              "id": "singe"
+            }
+          }
+        ]
       }
     ],
-    "maison": "Personnel (ADE3 17 l.21-27) : cinq voisins, dont le livre ne dit pas le nombre ; un seul aide à la fois (« begrudging »), aux Tests des premières Sources du Domaine. Seul le serviteur embauché par un Événement tire une Conscience professionnelle. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs."
+    "maison": "Personnel (ADE3 17 l.21-27) : cinq voisins, dont le livre ne dit pas le nombre ; un seul aide à la fois (« begrudging »), aux Tests des premières Sources du Domaine. Seul le serviteur embauché par un Événement tire une Conscience professionnelle. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs. En terre tenue par la noblesse (ADE3 17 l.49-53), un Domaine se fonde par qui a le Talent Noblesse, ou à qui un grand doit une Faveur Importante. La garde-robe compte trois habits de cour ; le bateau de plaisance est une barge fluviale ; la remise, quatre chevaux de trait et deux valets ; la caserne, cinquante hommes d’armes et leur capitaine, qui mettent les biens à l’abri du vol ; la ménagerie, un ours, un loup géant et un singe. La bibliothèque donne +10 à la Recherche de savoir faite sur place. Les soldats dus à l’électeur (l.27) sont une accroche d’aventure. Valeurs maison révisables."
   },
   {
     "id": "entreprise-troupe",
@@ -3466,7 +5827,7 @@
       "page": 27,
       "note": "ADE3 18 l.5-31"
     },
-    "maison": "Personnel (ADE3 18 l.21) : l’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs, aux Tests de son art.",
+    "maison": "Personnel (ADE3 18 l.21) : l’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs, aux Tests de son art. L’art de la Troupe (ADE3 18 l.19) se choisit une fois par héros. La scène spectaculaire donne +20, les coulisses +10 et leurs costumes raffinés, aux Tests de Divertissement, de Représentation et de Musicien faits dans la salle ; les trois bêtes dressées sont un chien, un singe et un ours. Le chariot qui se déplie en scène (l.23) est de l’histoire. Valeurs maison révisables.",
     "niveaux": [
       {
         "cout": {
@@ -3552,7 +5913,15 @@
           "book": "archives-de-l-empire-3",
           "page": 27,
           "note": "ADE3 18 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 18 l.15 ; ADE3 06 l.40, l.46"
-        }
+        },
+        "amenagements": [
+          {
+            "id": "dotation",
+            "parmi": [
+              "roulotte"
+            ]
+          }
+        ]
       },
       {
         "cout": {
@@ -3647,6 +6016,14 @@
             "id": "doublures",
             "nombre": 5
           }
+        ],
+        "amenagements": [
+          {
+            "id": "loges",
+            "parmi": [
+              "loges"
+            ]
+          }
         ]
       },
       {
@@ -3694,7 +6071,18 @@
           "book": "archives-de-l-empire-3",
           "page": 27,
           "note": "ADE3 18 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "amenagements": [
+          {
+            "id": "salle",
+            "parmi": [
+              "scene-spectaculaire",
+              "coulisses",
+              "atelier",
+              "betes-dressees"
+            ]
+          }
+        ]
       }
     ],
     "creanciers": [
@@ -3770,6 +6158,301 @@
         "poste": {
           "conscience": true
         }
+      },
+      {
+        "id": "roulotte",
+        "label": "Un cheval de trait, un chariot, un costume et un instrument",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-trait"
+            }
+          },
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "chariot-moyen"
+            }
+          },
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "costume"
+            },
+            "qualite": {
+              "id": "laid"
+            }
+          },
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "instrument"
+            },
+            "qualite": {
+              "id": "peu-fiable"
+            }
+          }
+        ]
+      },
+      {
+        "id": "loges",
+        "label": "Loges bien fournies",
+        "biens": [
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "costume"
+            },
+            "nombre": 2
+          },
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "instrument"
+            }
+          }
+        ]
+      },
+      {
+        "id": "scene-spectaculaire",
+        "label": "Scène spectaculaire",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "scene-spectaculaire",
+              "ou": "enceinte",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 20,
+                  "skills": [
+                    {
+                      "id": "divertissement"
+                    },
+                    {
+                      "id": "representation"
+                    },
+                    {
+                      "id": "musicien"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "coulisses",
+        "label": "Coulisses agrandies",
+        "apporte": {
+          "avantages": [
+            {
+              "id": "coulisses",
+              "ou": "enceinte",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 10,
+                  "skills": [
+                    {
+                      "id": "divertissement"
+                    },
+                    {
+                      "id": "representation"
+                    },
+                    {
+                      "id": "musicien"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "biens": [
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "costume"
+            },
+            "nombre": 3,
+            "qualite": {
+              "id": "raffine"
+            }
+          },
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "instrument"
+            },
+            "nombre": 2,
+            "qualite": {
+              "id": "raffine"
+            }
+          }
+        ]
+      },
+      {
+        "id": "atelier",
+        "label": "Atelier d’accessoires",
+        "apporte": {
+          "atelier": {
+            "competences": [
+              "metier"
+            ]
+          }
+        }
+      },
+      {
+        "id": "betes-dressees",
+        "label": "Trois bêtes dressées",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "chien"
+            },
+            "dresse": [
+              "dresse-dompte",
+              "dresse-divertir"
+            ]
+          },
+          {
+            "modele": {
+              "type": "creature",
+              "id": "singe"
+            },
+            "dresse": [
+              "dresse-dompte",
+              "dresse-divertir"
+            ]
+          },
+          {
+            "modele": {
+              "type": "creature",
+              "id": "ours"
+            },
+            "dresse": [
+              "dresse-dompte",
+              "dresse-divertir"
+            ]
+          }
+        ]
+      }
+    ],
+    "offres": [
+      {
+        "id": "repeter-avec-la-troupe",
+        "label": "Prendre Représentation et Musicien pour Compétences de Base",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "art-de-la-troupe",
+                "passive": [
+                  {
+                    "op": "competenceDeBase",
+                    "skill": {
+                      "id": "representation"
+                    }
+                  },
+                  {
+                    "op": "competenceDeBase",
+                    "skill": {
+                      "id": "musicien"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "gereUneEntreprise",
+              "sorte": {
+                "id": "entreprise-troupe"
+              },
+              "investi": 6
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "effetDurable",
+                "id": "art-de-la-troupe"
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "L’art de la Troupe s’apprend une seule fois, à qui a versé au moins six sous de cuivre."
+        }
+      },
+      {
+        "id": "entrer-dans-l-art-de-la-troupe",
+        "label": "Prendre une Spécialisation de l’art dans sa Carrière",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "competenceAuChoix",
+                "skills": [
+                  "divertissement",
+                  "representation",
+                  "musicien"
+                ],
+                "effet": "art-de-la-troupe"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "gereUneEntreprise",
+                  "sorte": {
+                    "id": "entreprise-troupe"
+                  },
+                  "investi": 6
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "effetDurable",
+                    "id": "art-de-la-troupe"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "refus": {
+          "texte": "L’art de la Troupe s’apprend une seule fois, à l’interlude, à qui a versé au moins six sous de cuivre."
+        }
       }
     ]
   },
@@ -3840,6 +6523,75 @@
                 "standing": 4
               }
             }
+          ],
+          "avantages": [
+            {
+              "id": "erudition",
+              "investi": 12,
+              "modDActivite": {
+                "activites": [
+                  "recherche-de-savoir",
+                  "recherche-de-savoir-5e"
+                ],
+                "mod": 20
+              }
+            }
+          ],
+          "auGain": [
+            {
+              "when": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "effetDurable",
+                      "id": "lettre-de-l-edition"
+                    }
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "talent",
+                      "id": "lire-ecrire"
+                    }
+                  }
+                ]
+              },
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "lire-ecrire"
+                  }
+                },
+                {
+                  "op": "effetDurable",
+                  "effet": "lettre-de-l-edition"
+                }
+              ]
+            },
+            {
+              "when": {
+                "kind": "not",
+                "of": {
+                  "kind": "effetDurable",
+                  "id": "lettre-de-l-edition"
+                }
+              },
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "lecture-rapide"
+                  }
+                },
+                {
+                  "op": "effetDurable",
+                  "effet": "lettre-de-l-edition"
+                }
+              ]
+            }
           ]
         },
         "credit": {
@@ -3850,7 +6602,15 @@
           "book": "archives-de-l-empire-3",
           "page": 29,
           "note": "ADE3 19 l.9, l.11 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 19 l.15 ; ADE3 06 l.40, l.46"
-        }
+        },
+        "amenagements": [
+          {
+            "id": "dotation",
+            "parmi": [
+              "cabinet"
+            ]
+          }
+        ]
       },
       {
         "cout": {
@@ -3912,6 +6672,14 @@
             "id": "commis",
             "nombre": 3
           }
+        ],
+        "amenagements": [
+          {
+            "id": "ecurie",
+            "parmi": [
+              "monture"
+            ]
+          }
         ]
       },
       {
@@ -3962,6 +6730,14 @@
           {
             "id": "informateurs",
             "nombre": 5
+          }
+        ],
+        "amenagements": [
+          {
+            "id": "livraisons",
+            "parmi": [
+              "attelage"
+            ]
           }
         ]
       },
@@ -4171,9 +6947,200 @@
         "poste": {
           "conscience": true
         }
+      },
+      {
+        "id": "cabinet",
+        "label": "Nécessaire d’écriture et livre",
+        "biens": [
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "necessaire-d-ecriture"
+            }
+          },
+          {
+            "modele": {
+              "type": "trapping",
+              "id": "livre"
+            }
+          }
+        ]
+      },
+      {
+        "id": "monture",
+        "label": "Un cheval de monte, sa selle et son harnais",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-monte"
+            },
+            "porte": [
+              "selle-et-harnais"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "attelage",
+        "label": "Un cheval de trait et un chariot",
+        "biens": [
+          {
+            "modele": {
+              "type": "creature",
+              "id": "cheval-de-trait"
+            }
+          },
+          {
+            "modele": {
+              "type": "vehicle",
+              "id": "chariot-moyen"
+            }
+          }
+        ]
+      },
+      {
+        "id": "commis-en-recherche",
+        "label": "Commis envoyés en recherche",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        }
+      },
+      {
+        "id": "informateurs-ecoutes",
+        "label": "Informateurs écoutés",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        }
       }
     ],
-    "maison": "Personnel (ADE3 19 l.21-25) : cinq informateurs pour le réseau, dont le livre ne dit pas le nombre. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs."
+    "maison": "Personnel (ADE3 19 l.21-25) : cinq informateurs pour le réseau, dont le livre ne dit pas le nombre. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs. Les commis (ADE3 19 l.21) font une fois par interlude, sans Activité dépensée, la Recherche de savoir d’un investisseur. La petite bibliothèque (l.17) entre dans le +20 de la Maison d’édition. La presse et ses caractères ne s’emportent pas. Une Source inventée garde son Statut quand l’Expansion relève les autres (l.21). Ses informateurs valent une fois par interlude l’Activité Dernières nouvelles, offerte à un investisseur. Valeurs maison révisables.",
+    "offres": [
+      {
+        "id": "envoyer-ses-commis-en-recherche",
+        "label": "Envoyer ses commis en recherche",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "activiteOfferte",
+                "activites": [
+                  "recherche-de-savoir",
+                  "recherche-de-savoir-5e"
+                ]
+              },
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "entreprise-edition"
+                },
+                "marque": "commis-en-recherche"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "gereUneEntreprise",
+              "niveau": 2,
+              "sorte": {
+                "id": "entreprise-edition"
+              },
+              "employes": true
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "gereUneEntreprise",
+                "sorte": {
+                  "id": "entreprise-edition"
+                },
+                "marque": {
+                  "id": "commis-en-recherche"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Les commis de la Maison d’édition cherchent une fois par interlude, pour un de ses investisseurs."
+        }
+      },
+      {
+        "id": "ecouter-ses-informateurs",
+        "label": "Écouter ses informateurs",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "activiteOfferte",
+                "activites": [
+                  "dernieres-nouvelles",
+                  "dernieres-nouvelles-5e"
+                ]
+              },
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "entreprise-edition"
+                },
+                "marque": "informateurs-ecoutes"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "interlude"
+            },
+            {
+              "kind": "gereUneEntreprise",
+              "niveau": 3,
+              "sorte": {
+                "id": "entreprise-edition"
+              },
+              "employes": true
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "gereUneEntreprise",
+                "sorte": {
+                  "id": "entreprise-edition"
+                },
+                "marque": {
+                  "id": "informateurs-ecoutes"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Les informateurs de l’Entreprise servent une fois par interlude, à ses investisseurs."
+        }
+      }
+    ]
   },
   {
     "id": "gang",
@@ -6751,5 +9718,317 @@
       "page": 125,
       "note": "Salzenmund 65 l.25-27"
     }
+  },
+  {
+    "id": "culte-de-khaine",
+    "type": "lieux-services",
+    "label": "Culte de Khaine",
+    "icon": "foi/chapelle",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114,
+      "note": "HEPG 49 l.45"
+    },
+    "maison": "Le livre ne dit ni où se tient le rituel ni ce que vaut un second avant la fin du premier : un lieu de culte que place l’auteur de la carte, et un effet qui remplace le précédent sans s’y ajouter. « La faction ou l’espèce adverse » est le Groupe que portent le plus d’adversaires debout.",
+    "offres": [
+      {
+        "id": "priere-rituelle-a-khaine",
+        "label": "Prendre part au rituel de Khaine",
+        "flow": {
+          "kind": "choix",
+          "invite": "Prendre part au rituel de Khaine",
+          "chacunParmi": [
+            "elfe"
+          ],
+          "oui": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "priere"
+                  },
+                  "difficulty": "accessible"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "effetsDeclenches",
+                        "effet": "ferveur-rituelle",
+                        "effects": [
+                          {
+                            "trigger": "onCombatStart",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "gainResource",
+                                    "resource": "determination",
+                                    "amount": 1,
+                                    "finDeRencontre": true
+                                  },
+                                  {
+                                    "op": "gainAdvantage",
+                                    "amount": 1
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "pendantJours": 1
+                  }
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "intermediaire"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "frenesie"
+                        }
+                      },
+                      {
+                        "op": "effetsDeclenches",
+                        "effet": "fureur-rituelle",
+                        "effects": [
+                          {
+                            "trigger": "onEtatPsychologique",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "test",
+                              "test": {
+                                "stake": {
+                                  "key": {
+                                    "dataset": "flux",
+                                    "kind": "fureur-rituelle"
+                                  }
+                                },
+                                "skill": {
+                                  "id": "calme"
+                                },
+                                "difficulty": "accessible"
+                              },
+                              "reussite": {
+                                "kind": "sequence",
+                                "etapes": []
+                              },
+                              "echec": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "grantPsychTrait",
+                                      "psychType": {
+                                        "id": "haine"
+                                      },
+                                      "groupeAdverse": true
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "psych": "frenesie"
+                          }
+                        ]
+                      }
+                    ],
+                    "pendantJours": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "race",
+              "id": "haut-elfe"
+            },
+            {
+              "kind": "race",
+              "id": "elfe-sylvain"
+            },
+            {
+              "kind": "race",
+              "id": "elfe-noir"
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Seuls des Elfes prennent part à ce rituel."
+        }
+      }
+    ]
+  },
+  {
+    "id": "culte-d-atharti",
+    "type": "lieux-services",
+    "label": "Culte d’Atharti",
+    "icon": "foi/chapelle",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
+    },
+    "maison": "Le livre ne dit pas où se tient la prière rituelle : un lieu de culte que place l’auteur de la carte. Un gain écarté l’est avant le Test de seuil ; un échec ne se pare pas une seconde fois.",
+    "offres": [
+      {
+        "id": "priere-rituelle-a-atharti",
+        "label": "Prendre part au rituel d’Atharti",
+        "flow": {
+          "kind": "choix",
+          "invite": "Prendre part au rituel d’Atharti",
+          "chacunParmi": [
+            "elfe"
+          ],
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "parade": {
+                    "align": "slaanesh",
+                    "skill": {
+                      "id": "priere"
+                    },
+                    "difficulty": "intermediaire",
+                    "aggravee": true
+                  }
+                }
+              ],
+              "pendantJours": 1
+            }
+          }
+        },
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "race",
+              "id": "haut-elfe"
+            },
+            {
+              "kind": "race",
+              "id": "elfe-sylvain"
+            },
+            {
+              "kind": "race",
+              "id": "elfe-noir"
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Seuls des Elfes prennent part à ce rituel."
+        }
+      }
+    ]
+  },
+  {
+    "id": "tunnel",
+    "type": "lieux-services",
+    "label": "Tunnel",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 64,
+      "note": "LSS 42 l.13-44"
+    },
+    "icon": "objet/marteau",
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "source": {
+          "book": "lords-of-stone-and-steel",
+          "page": 64,
+          "note": "LSS 42 l.13-44"
+        }
+      }
+    ],
+    "bienDeHeros": true,
+    "marques": [
+      {
+        "id": "boyau",
+        "label": "Boyau"
+      },
+      {
+        "id": "passage-bas",
+        "label": "Passage bas"
+      },
+      {
+        "id": "grande-caverne",
+        "label": "Grande caverne"
+      },
+      {
+        "id": "noir-complet",
+        "label": "Noir complet"
+      },
+      {
+        "id": "lueur-lointaine",
+        "label": "Lueur lointaine"
+      },
+      {
+        "id": "eclaire",
+        "label": "Éclairé"
+      },
+      {
+        "id": "fragile",
+        "label": "Fragile"
+      },
+      {
+        "id": "use",
+        "label": "Usé"
+      },
+      {
+        "id": "solide",
+        "label": "Solide"
+      },
+      {
+        "id": "secret",
+        "label": "Secret"
+      }
+    ]
   }
 ]

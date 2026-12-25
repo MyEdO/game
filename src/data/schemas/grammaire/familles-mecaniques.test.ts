@@ -25,7 +25,7 @@ const carriereAChoix = { op: 'grantCareerSkill', skill: { id: 'art', choix: true
 
 describe('familles mécaniques — régime des champs à choix, portée à la racine du porteur', () => {
   it('les champs à choix sont DÉRIVÉS des déclarations d’op', () => {
-    expect([...CHAMPS_A_CHOIX].sort()).toEqual(['grantCareerSkill.skill', 'grantCareerTalent.talent', 'grantTalent.talent']);
+    expect([...CHAMPS_A_CHOIX].sort()).toEqual(['competenceDeBase.skill', 'grantCareerSkill.skill', 'grantCareerTalent.talent', 'grantTalent.talent']);
   });
 
   it('`grantCareerSkill` à `choix` : REFUSÉ par la famille fermée, ADMIS à la racine de `talents.passive`', () => {
@@ -56,7 +56,7 @@ const effetPortant = (op: unknown) => [{ trigger: 'onHorloge', tousLes: { jours:
 
 describe('champ RÉSERVÉ au porteur — `charMod.min`, plancher de mutation (EDO 11 l.190 ; #1853)', () => {
   it('les champs réservés sont DÉRIVÉS des déclarations d’op ; `charMod` est typé', () => {
-    expect([...CHAMPS_RESERVES].sort()).toEqual(['charMod.min', 'ecouler.objet', 'endPsych.cause', 'endPsych.instance', 'endPsych.sourceId', 'grantPsychTrait.durationHours', 'grantPsychTrait.durationWeeks', 'grantPsychTrait.envers', 'grantPsychTrait.resistanceSiAmis', 'grantTrait.choix', 'identiteDEmprunt.region', 'identiteDEmprunt.statut', 'money.groupe', 'testMod.groupesAdverses']);
+    expect([...CHAMPS_RESERVES].sort()).toEqual(['charMod.min', 'ecouler.objet', 'endPsych.cause', 'endPsych.instance', 'endPsych.sourceId', 'grantFreeAttack.bonusDegats', 'grantFreeAttack.contre', 'grantFreeAttack.enCharge', 'grantFreeAttack.frappeurs', 'grantFreeAttack.qualites', 'grantFreeAttack.sansAction', 'grantFreeAttack.surLeJetDeLAuteur', 'grantPsychTrait.durationHours', 'grantPsychTrait.durationWeeks', 'grantPsychTrait.envers', 'grantPsychTrait.groupeAdverse', 'grantPsychTrait.remplacant', 'grantPsychTrait.resistanceSiAmis', 'grantTrait.choix', 'identiteDEmprunt.region', 'identiteDEmprunt.statut', 'money.groupe', 'testMod.groupesAdverses', 'testMod.terrain']);
     expect(OPS_NON_TYPEES).not.toContain('charMod');
     expect(gameOpSchema.safeParse({ ...sansPlancher, champInvente: 1 }).success).toBe(false);
   });

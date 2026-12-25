@@ -9,7 +9,7 @@ import { schema } from './vehicles';
 /** Un plan d'épreuve de 2 × 1 cases : une cale à 0,5 m sous la flottaison, un pont à 0,8 m au-dessus. */
 const PONTS: [string[], Record<string, number>] = [['+ + +\n a a\n+ + +', '+ + +\n b b\n+ + +'], { a: -0.5, b: 0.8 }];
 const dessin = (viewBox: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path d="M0,0L10,10"/></svg>`;
-const juge = (entree: Record<string, unknown>) => () => jugerSousCatalogue(catalogueDuProcessus(), () => schema.parse([{ id: 'x', type: 'vehicles', label: 'Navire d’épreuve', maison: 'navire d’épreuve', ...entree }]));
+const juge = (entree: Record<string, unknown>) => () => jugerSousCatalogue(catalogueDuProcessus(), () => schema.parse([{ id: 'x', type: 'vehicles', label: 'Navire d’épreuve', maison: 'navire d’épreuve', voies: [{ voie: { id: 'terrestre' } }], ...entree }]));
 
 describe('le dessin de la coque d’un navire à ponts (`vehicles.json › dessins`)', () => {
   it('a pour cadre le losange du plan vu de trois quarts, origine au centre à la flottaison, haussé jusqu’au pont le plus bas au-dessus de la cale', () => {
@@ -36,8 +36,8 @@ describe('le dessin du véhicule entier (`vehicles.json › vues`)', () => {
   it('accepte les dessins S et N au cadre de son empreinte avec leur sommet, refuse un dessin hors de ce cadre, un cap ou un sommet manquant', () => {
     const [une, deux] = [dessin('-90 -200 180 220'), dessin('-180 -400 360 440')];
     expect(juge({ vues: { S: une, N: une }, sommetDesVues: -120 }), 'sans empreinte déclarée, une case').not.toThrow();
-    expect(juge({ hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule', propulsion: 'terrestre', footprint: 2 }, vues: { S: deux, N: deux }, sommetDesVues: -300 })).not.toThrow();
-    expect(juge({ hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule', propulsion: 'terrestre', footprint: 2 }, vues: { S: deux, N: une }, sommetDesVues: -300 })).toThrow(/cap N porte le viewBox « -90 -200 180 220 », « -180 -400 360 440 » attendu/);
+    expect(juge({ hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule', footprint: 2 }, vues: { S: deux, N: deux }, sommetDesVues: -300 })).not.toThrow();
+    expect(juge({ hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule', footprint: 2 }, vues: { S: deux, N: une }, sommetDesVues: -300 })).toThrow(/cap N porte le viewBox « -90 -200 180 220 », « -180 -400 360 440 » attendu/);
     expect(juge({ vues: { N: une }, sommetDesVues: -120 })).toThrow(/vues/);
     expect(juge({ vues: { S: une, N: une } })).toThrow(/sommet/);
     expect(juge({ sommetDesVues: -120 })).toThrow(/sommet/);

@@ -4,7 +4,7 @@
  "label": "Skeggi et Pahuax",
  "icon": "scenario/voyage",
  "versionContenu": 1,
- "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; la rumeur de Huatl au Cast Away, la carte de Huatl chez le cartographe du quartier des Étrangers, son prix, son vol et son brouillon, MyEdO/game#7312 ; les trois Ambitions personnelles et leurs seuils, MyEdO/game#7315 ; les levées de Défricheurs des deux premières semaines posées au départ à la Playa, au plafond de leur levée, MyEdO/game#7007, deux compagnies pour le Cap, MyEdO/game#7210, deux pour la Baie, MyEdO/game#7007 ; la maisonnée du sterk posée au départ à la tour d’Eriksson, où la bande du sterk paie la chasse au butin, à deux mois, le temps d’un aller de la tour à Pahuax, MyEdO/game#7210 ; la garde du Stockade, offerte par la Dodvakt dès qu’un pillage de la cité-temple est connu, précaution d’adaptation (Lustria 85 l.27, l.51 ; Lustria 18 l.13), sept jours tenus, 2 CO, une fois par compagnie, MyEdO/game#7216 ; les quartiers et repères de Skeggi d’après la clé du plan de Lustria 47, leurs symboles, leurs plateaux et leurs rues, le Highholt fermé comme le Haut Siège de la côte, MyEdO/game#7024 ; les chefs de poste des trois Vakts, sans nom, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
+ "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; la rumeur de Huatl au Cast Away, la carte de Huatl chez le cartographe du quartier des Étrangers, son prix, son vol et son brouillon, MyEdO/game#7312 ; les trois Ambitions personnelles et leurs seuils, MyEdO/game#7315 ; les levées de Défricheurs des deux premières semaines posées au départ à la Playa, au plafond de leur levée, MyEdO/game#7007, deux compagnies pour le Cap, MyEdO/game#7210, deux pour la Baie, MyEdO/game#7007 ; la maisonnée du sterk posée au départ à la tour d’Eriksson, où la bande du sterk paie la chasse au butin, à deux mois, le temps d’un aller de la tour à Pahuax, MyEdO/game#7210 ; la garde du Stockade, offerte par la Dodvakt dès qu’un pillage de la cité-temple est connu, précaution d’adaptation (Lustria 85 l.27, l.51 ; Lustria 18 l.13), sept jours tenus, 2 CO, une fois par compagnie, MyEdO/game#7216 ; les quartiers et repères de Skeggi d’après la clé du plan de Lustria 47, leurs symboles, leurs plateaux et leurs rues, le Highholt fermé comme le Haut Siège de la côte, MyEdO/game#7024 ; l’intrigue du roi Adella pour la garde de la montée, ses leviers et ses 2 CO (Lustria 18 l.49-53 ; Lustria 21 l.99), MyEdO/game#7489 ; les chefs de poste des trois Vakts, sans nom, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
  "narratif": {
   "affaires": [
    {
@@ -27,7 +27,14 @@
     ]
    }
   ],
-  "presetsPnj": [],
+  "presetsPnj": [
+   {
+    "id": "roi-adella",
+    "base": {
+     "id": "adella-aux-mille-bouches"
+    }
+   }
+  ],
   "objets": [
    {
     "id": "carte-de-huatl",
@@ -39767,6 +39774,27 @@
           "indiceId": "rumeur-de-huatl"
          }
         }
+       },
+       {
+        "id": "se-renseigner",
+        "label": "Faire parler le Cast Away du roi",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "se-renseigner"
+          },
+          "objectif": "garde-de-la-montee"
+         }
+        },
+        "when": {
+         "kind": "intrigue",
+         "objectif": "garde-de-la-montee"
+        },
+        "refus": {
+         "texte": "Vous n’avez aucune affaire avec le roi Adella."
+        }
        }
       ]
      }
@@ -40183,6 +40211,154 @@
         "page": 210
        }
       }
+     },
+     {
+      "id": "montee-du-highholt",
+      "kind": {
+       "id": "place"
+      },
+      "label": "La montée du Highholt",
+      "when": {
+       "kind": "flag",
+       "expr": "!garde_de_la_montee_jouee"
+      },
+      "refus": {
+       "texte": "Le roi Adella a tranché : la montée du Highholt n’a plus rien pour vous."
+      },
+      "offres": [
+       {
+        "id": "briguer-la-garde",
+        "label": "Briguer la garde de la montée",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "setObjective",
+          "id": "garde-de-la-montee",
+          "titre": "La garde de la montée",
+          "desc": "Les conseillers du roi Adella courent chaque matin jusqu’au Highholt, entre les pièges : amenez-la à confier leur garde à votre compagnie, pour 2 couronnes d’or. Observez-la sur la montée, faites parler le Cast Away, puis plaidez votre cause.",
+          "quand": {
+           "kind": "intrigue",
+           "objectif": "garde-de-la-montee",
+           "adhesion": {
+            "id": "interet-passager"
+           }
+          },
+          "montantAuSolde": {
+           "brass": 480
+          },
+          "auSolde": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "sessionEnd"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "garde_de_la_montee_jouee"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "journal",
+              "desc": "Adella vous confie la garde de la montée, et vous paie la saison d’avance."
+             }
+            }
+           ]
+          },
+          "intrigue": {
+           "methode": {
+            "id": "intrigue"
+           },
+           "cible": {
+            "presetId": "roi-adella"
+           },
+           "complexite": {
+            "id": "moderee"
+           },
+           "leviers": [
+            {
+             "id": "cherche-un-ami"
+            },
+            {
+             "id": "cherche-a-se-distraire"
+            },
+            {
+             "id": "poltronne",
+             "inverse": true
+            }
+           ],
+           "demasque": {
+            "kind": "sequence",
+            "etapes": [
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "setFlag",
+               "flag": "garde_de_la_montee_jouee"
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "journal",
+               "desc": "Les bouches d’Adella répètent votre manège à toute la cour : la montée vous est fermée."
+              }
+             }
+            ]
+           }
+          }
+         }
+        }
+       },
+       {
+        "id": "observer",
+        "label": "Observer le roi sur la montée",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "observer"
+          },
+          "objectif": "garde-de-la-montee"
+         }
+        }
+       },
+       {
+        "id": "persuader",
+        "label": "Plaider votre cause auprès du roi",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "persuader"
+          },
+          "objectif": "garde-de-la-montee"
+         }
+        }
+       },
+       {
+        "id": "sonder",
+        "label": "Lire la réponse du roi",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "sonder"
+          },
+          "objectif": "garde-de-la-montee"
+         }
+        }
+       }
+      ]
      }
     ],
     "tenant": {
@@ -41377,6 +41553,10 @@
       "note": "Lignes 9 à 17"
      }
     },
+    "etendue": "grande-province",
+    "provenanceDeLEtendue": {
+     "maison": "tout un continent"
+    },
     "contour": [
      {
       "x": 0,
@@ -41459,6 +41639,10 @@
       "page": 46,
       "note": "Lustria 21 l.9, l.49, l.79 ; Lustria 18 l.13"
      }
+    },
+    "etendue": "localite",
+    "provenanceDeLEtendue": {
+     "maison": "une ville"
     },
     "contour": [
      {
@@ -49953,6 +50137,10 @@
     "presences": [
      "reseau-skink-d-hexoatl"
     ],
+    "etendue": "province",
+    "provenanceDeLEtendue": {
+     "maison": "les terres d’une cité-temple, valeur d’adaptation"
+    },
     "contour": [
      {
       "x": 36,

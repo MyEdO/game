@@ -4,8 +4,15 @@
  * professionnelle tirée. HOW 02 l.17 ; HOW 09 l.7-11 ; LDB 23 l.5, l.199-211 ; AA 09 l.450-471
  */
 import { describe, expect, it } from 'vitest';
-import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
+import { texteRedige } from '../hote/journal.testkit';
+import {
+  catalogueDuBanc,
+  catalogueDuJeu5e,
+  ouvrirLeBanc,
+  type Banc,
+  mettreLeMJ,
+} from './banc.testkit';
+import { avanceEtapeCascade, draineCascade, poseSansEffet, poseSurDeNonTombe } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
 import type { CascadeStep } from './pendings';
 import { BOURSE, PRIX, auMercenaire, bourse, differe, drapeau, jouer, journal, participant, tirerSansEffet } from './interlude.testkit';
@@ -15,6 +22,8 @@ import { emptyScene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { EFFECT_HANDLERS } from './combatEffects';
 import { pnjSansCase } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
+import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { testValue } from '../engine/skills';
 import { modificateurDeDifficulte } from '../engine/types';
 import { entreeDeRefus } from '../engine/journal';
@@ -78,11 +87,30 @@ describe('le Test de l’exécutant', () => {
     const jets = [VOLEUR, ESPION].map((executant) => ({ executant, etape: jeter(engager(confiee('observer-une-cible', executant)), 50) }));
     expect(jets.map(({ etape }) => etape.difficulty)).toEqual(['intermediaire', 'complexe']);
     for (const { executant: { profil, carriere, niveau }, etape } of jets) {
-      const fiche = pnjSansCase({ ref: profil.id, parcours: { carrieres: { [carriere.id]: niveau } } }, 'temoin', 'Témoin', CAT);
+      const fiche = pnjSansCase({ ref: profil.id, parcours: { carrieres: { [carriere.id]: niveau } } }, 'temoin', 'Témoin', sourceDeLaGraine, CAT);
       expect(etape.target).toBe(testValue(fiche, { skill: { id: 'perception' } }, undefined, CAT) + modificateurDeDifficulte(etape.difficulty!, '4e'));
       expect(etape.label).toContain(carriere.id === 'voleur' ? 'Voleur' : 'Espion');
       expect(etape.stake).toBeDefined();
     }
+  });
+
+  it('ses dés de fiche tombent à la porte avant son jet (#7589)', () => {
+    const banc = auMercenaire(differe(effet(confiee())));
+    banc.getState().jouerAction('mercenaire', 'engager');
+    const avant = desFixes();
+    setDesFixes(true);
+    try {
+      banc.actions.ouvrirLInterlude(3);
+      const vues: (string | undefined)[] = [];
+      const enTete = () => banc.getState().pendingCascade?.participants[banc.getState().pendingCascade!.cursor];
+      while (enTete()?.kind !== 'activiteConfiee' && vues.length < 80) { vues.push(enTete()?.kind); avanceEtapeCascade(banc.getState); }
+      expect([vues.filter((k) => k === 'naissance'), enTete()?.kind]).toEqual([['naissance'], 'activiteConfiee']);
+      banc.getState().jetImposerLeResultat('cascade', 2, enTete()!.id);
+      expect(enTete()?.result).toMatchObject({ roll: 2, success: true });
+      banc.getState().jetValider('cascade');
+    } finally { setDesFixes(avant); }
+    tirerSansEffet(banc.getState);
+    expect(jetons(banc)).toEqual([0, 1]);
   });
 
   it('une sauvegarde relue entre le jet et la fin de sa conséquence la finit une seule fois, puis la suite du Flow', () => {
@@ -96,6 +124,36 @@ describe('le Test de l’exécutant', () => {
     expect(etapes.filter((k) => k === 'activiteConfiee' || k === 'choixDeFlux')).toEqual(['choixDeFlux']);
     expect(relu.getState().flags).toMatchObject({ trahi: true, apres: true });
     expect([relu.getState().interlude?.phase, relu.getState().pendingOrders]).toEqual(['activities', []]);
+  });
+});
+
+describe('sous le cœur 5e, l’exécutant nommé par une carrière du LDB', () => {
+  it('jette sur la fiche de sa jumelle du CRB', () => {
+    const etape = jeter(engager(confiee('observer-une-cible-5e', VOLEUR), '5e'), 50);
+    const cat = catalogueDuJeu5e();
+    const cible = (carriere: string) => testValue(pnjSansCase({ ref: 'humain', parcours: { carrieres: { [carriere]: 1 } } }, 'temoin', 'Témoin', sourceDeLaGraine, cat), { skill: { id: 'perception' } }, undefined, cat);
+    expect(cible('voleur-5e'), 'témoin : les deux fiches diffèrent').not.toBe(cible('voleur'));
+    expect(etape.target).toBe(cible('voleur-5e') + modificateurDeDifficulte(etape.difficulty!, '5e'));
+  });
+});
+
+describe('le Test secret confié (LDB 23 l.118)', () => {
+  it('se tire sans fenêtre, une ligne « jet caché » au journal ; l’employeur connaît l’expert, réussi ou raté', () => {
+    const issues = [1, 99].map((roll) => {
+      const banc = engager(confiee('consulter-un-expert'));
+      const genres: (string | undefined)[] = [];
+      while (banc.getState().pendingCascade && genres.length < 40) {
+        genres.push(banc.getState().pendingCascade!.participants.find((e) => e.kind === 'activiteConfiee')?.kind);
+        lesDesA(1, roll, () => avanceEtapeCascade(banc.getState, (e) => (e.kind === 'operationsDuMondeDe' ? poseSurDeNonTombe(1)(e) : poseSansEffet(e))));
+      }
+      expect(genres.filter(Boolean), 'aucune étape de Test').toEqual([]);
+      const employeur = banc.getState().party.find((h) => h.id === 'b')!;
+      return { expert: employeur.expertConnu, trompe: !!employeur.activeEffects?.some((e) => e.relanceTrompeuse), caches: banc.getState().journal.map((e) => texteRedige(e)).filter((x) => x.includes('jet caché')) };
+    });
+    expect(issues.map((i) => i.trompe)).toEqual([false, true]);
+    expect(issues[0].caches).toHaveLength(1);
+    expect([issues[1].caches, issues[1].expert]).toEqual([issues[0].caches, { ...issues[0].expert, trompeur: true }]);
+    expect(issues[0].expert?.carriere.id).toBe('herboriste');
   });
 });
 
@@ -245,6 +303,7 @@ describe('la validation de scène', () => {
     ['à établissement choisi', confiee('rejoindre-un-gang'), /demande un choix/],
     ['qui développe l’établissement du preneur', confiee('agrandir-son-gang'), /demande un choix/],
     ['au revers qui porte un Test', confiee('observer-une-cible', VOLEUR, { kind: 'si', condition: { kind: 'maladresse' }, alors: JET }), /revers.*Test/],
+    ['à Test secret, au revers qui en lirait l’issue', confiee('consulter-un-expert', VOLEUR, MALADRESSE), /revers.*Test secret/],
   ])('Activité %s : faute', (_nom, e, faute) => {
     expect(erreurs(e)).toContainEqual(expect.stringMatching(faute));
   });

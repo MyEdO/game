@@ -6,7 +6,16 @@ import type { Intention } from './partie';
 import type { Combatant } from '../engine/types';
 import type { IdDeCompagnie } from './designations';
 import { estMembreHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
-import { compagnieDeTenue, compagnieParId, compagnieTenante, detachesDeLaCompagnie, effectifDeLaCompagnie, placeDuHeros, refusDeLaTenue } from './compagnies';
+import {
+  compagnieDeTenue,
+  compagnieParId,
+  compagnieTenante,
+  detachesDeLaCompagnie,
+  effectifDeLaCompagnie,
+  placeDuHeros,
+  placeDuPorteur,
+  refusDeLaTenue,
+} from './compagnies';
 import { WORLD_STEP_OWNER } from './pendings';
 import { participantDuSiege, participantsConnus, sansParticipantDuSiege, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { t } from '../i18n';
@@ -45,7 +54,7 @@ export function nomDuSiege(net: Pick<NetState, 'seatNames'>, seat: number): NomD
 /** Un siège de la table tel qu'il se montre : son nom, s'il est le siège local, s'il se reconnecte. */
 export interface SiegeDeLaTable {
   seat: number;
-  nom: string;
+  nom: NomDeDonnee;
   moi: boolean;
   absent: boolean;
 }
@@ -232,19 +241,27 @@ export function rattacherLeParticipant(s: ParticipantsAssis, id: IdParticipantDe
 }
 
 /** Un siège de la table, ou personne (`siege: null` : l'IA du rôle MJ, le siège du monde d'une compagnie), tel qu'une
- *  offre le propose : son nom, s'il tient déjà la chose offerte, et l'intention qui la lui attribue. */
+ *  offre le propose : son nom (`null` : l'IA du rôle MJ), s'il tient déjà la chose offerte, et l'intention qui la lui attribue. */
 export interface ChoixDeSiege {
   siege: number | null;
-  nom: string;
+  nom: NomDeDonnee | null;
   tenu: boolean;
   intention: Intention;
 }
 
-/** Ce qui s'attribue à un siège : un héros du groupe, un emplacement vide, le rôle MJ, une compagnie ; un choix par
- *  siège de la table (`siegesDeLaTable`), l'IA pour le rôle MJ, le siège du monde pour une compagnie. */
+/** Ce qui s'attribue à un siège : un héros du groupe ou une compagnie, son nom ; un emplacement vide, son rang ; un
+ *  participant de la campagne ; le rôle MJ. */
+export type ObjetDeSiege =
+  | { sorte: 'heros' | 'compagnie'; nom: string }
+  | { sorte: 'emplacement'; rang: number }
+  | { sorte: 'participant'; participant: IdParticipantDeCampagne; nom: string }
+  | { sorte: 'mj' };
+
+/** L'attribution offerte de `objet` : un choix par siège de la table (`siegesDeLaTable`), l'IA pour le rôle MJ, le siège
+ *  du monde pour une compagnie. */
 export interface SiegeOffert {
   id: `heros/${string}` | `emplacement/${number}` | `participant/${number}` | 'mj' | `compagnie/${IdDeCompagnie}`;
-  nom: string;
+  objet: ObjetDeSiege;
   choix: ChoixDeSiege[];
 }
 
@@ -255,12 +272,12 @@ export type TableDesSieges = Pick<Jeu, 'net' | 'party' | 'tailleDuGroupe' | 'par
  *  (`siegesOfferts`) comme à la page d'une partie solo ; sans choix chez un invité, qui ne le pose pas
  *  (`poserLeSiegeMJ`). #3009, #6563 */
 export function offreDuRoleDeMJ(net: NetState): SiegeOffert {
-  const choix = (siege: number | null, nom: string): ChoixDeSiege =>
+  const choix = (siege: number | null, nom: NomDeDonnee | null): ChoixDeSiege =>
     ({ siege, nom, tenu: net.gmSeat === (siege ?? undefined), intention: { type: 'affecterLeSiegeMJ', args: [siege] } });
   return {
     id: 'mj',
-    nom: t('ecran.salon.mj'),
-    choix: net.mode === 'invite' ? [] : [choix(null, t('ecran.salon.ia')), ...siegesDeLaTable(net).map(({ seat, nom }) => choix(seat, nom))],
+    objet: { sorte: 'mj' },
+    choix: net.mode === 'invite' ? [] : [choix(null, null), ...siegesDeLaTable(net).map(({ seat, nom }) => choix(seat, nom))],
   };
 }
 
@@ -277,12 +294,12 @@ export function siegesOfferts(s: TableDesSieges): SiegeOffert[] {
   return [
     ...s.party.filter((h) => h.patron === undefined).map((h): SiegeOffert => ({
       id: `heros/${h.id}`,
-      nom: h.label,
+      objet: { sorte: 'heros', nom: h.label },
       choix: parSiege((seat) => siegeDuHeros(s.net, h) === seat, (seat) => ({ type: 'affecterLeHerosAuSiege', args: [h.id, seat] })),
     })),
     ...emplacementsDuGroupe(s).flatMap((e): SiegeOffert[] => (e.heroId !== null ? [] : [{
       id: `emplacement/${e.rang}`,
-      nom: t('party.slot.adventurer', { n: e.rang + 1 }),
+      objet: { sorte: 'emplacement', rang: e.rang },
       choix: parSiege((seat) => e.siege === seat, (seat) => ({ type: 'affecterLEmplacementAuSiege', args: [e.rang, seat] })),
     }])),
     offreDuRoleDeMJ(s.net),
@@ -293,11 +310,11 @@ export function siegesOfferts(s: TableDesSieges): SiegeOffert[] {
         tenu: participantDuSiege(s, siege) === p.id,
         intention: { type: 'affecterLeParticipantAuSiege', args: [p.id, siege] },
       }));
-      return choix.length ? [{ id: `participant/${p.id}`, nom: t('coop.participant.offre', { id: p.id, nom: p.nom }), choix }] : [];
+      return choix.length ? [{ id: `participant/${p.id}`, objet: { sorte: 'participant', participant: p.id, nom: p.nom }, choix }] : [];
     }),
     ...s.compagnies.filter((c) => refusDAttribuerLaCompagnie(s, c.id, null) === null).map((c): SiegeOffert => ({
       id: `compagnie/${c.id}`,
-      nom: c.label,
+      objet: { sorte: 'compagnie', nom: c.label },
       choix: [
         { siege: null, nom: nomDuSiege(s.net, monde), tenu: s.net.siegesDesCompagnies[c.id] === undefined, intention: { type: 'affecterLaCompagnieAuSiege', args: [c.id, null] } },
         ...parSiege((seat) => s.net.siegesDesCompagnies[c.id] === seat, (seat) => ({ type: 'affecterLaCompagnieAuSiege', args: [c.id, seat] }))
@@ -342,14 +359,13 @@ export function conduitParLeSiegeDuMonde(s: Pick<Jeu, 'battle' | 'net' | 'compag
 type TenueDesCombattants = Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 
 /** Le siège qui possède ce combattant : une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
- *  (LDB 75 l.11) ; un héros placé (`placeDuHeros`) que tient la compagnie du groupe (`compagnieDeTenue`) au sien
+ *  (LDB 75 l.11) ; un héros placé (`placeDuPorteur`) que tient la compagnie du groupe (`compagnieDeTenue`) au sien
  *  (`siegeDuHeros`), que tient une autre compagnie au siège de celle-ci (`siegeDeLaCompagnie`, MyEdO/game#5221,
  *  MyEdO/game#7015) ; personne, ou ce que personne ne possède (PNJ, équipage), au siège du monde (#5287). */
 export function siegeDe(s: TenueDesCombattants, combatantId: string | undefined): number {
   if (!combatantId || conduitParLeSiegeDuMonde(s, combatantId)) return worldSeat(s);
-  const proprietaire = possessionEnJeu(s, combatantId)?.ownerId ?? combatantId;
-  const place = placeDuHeros(s, proprietaire);
-  if (!place) return s.net.ownership[proprietaire] ?? worldSeat(s);
+  const place = placeDuPorteur(s, combatantId);
+  if (!place) return s.net.ownership[possessionEnJeu(s, combatantId)?.ownerId ?? combatantId] ?? worldSeat(s);
   const compagnie = compagnieDeTenue(s, place);
   return compagnie === s.compagnieDuGroupe ? siegeDuHeros(s.net, place.heros) : siegeDeLaCompagnie(s, compagnie);
 }
@@ -373,7 +389,7 @@ export function seatOwns(s: TenueDesCombattants, seat: number, combatantId: stri
  * déclarations de Contre-sort comprises (#1028).
  */
 export function jetSurfaced(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'heros') return !c.aiControlled && !(estMembreHorsGroupe(s, c.id) && compagnieDeTenue(s, placeDuHeros(s, c.id)!) !== s.compagnieDuGroupe) && !compagnieTenante(s, c.id);
+  if (c.kind === 'heros') return !c.aiControlled && !(estMembreHorsGroupe(s, c.id) && compagnieDeTenue(s, placeDuPorteur(s, c.id)!) !== s.compagnieDuGroupe) && !compagnieTenante(s, c.id);
   if (c.kind === 'ennemi') return s.net.gmSeat != null && !compagnieTenante(s, c.id);
   return false;
 }

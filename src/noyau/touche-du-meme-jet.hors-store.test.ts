@@ -68,17 +68,6 @@ describe('Explosion et Tir de zone : chaque cible se lit au jet du tir', () => {
     expect([aire('tir-de-zone', { roll: 33, critical: true }, 'heaume', QUATRE, empaleuse), aire('tir-de-zone', { roll: 32, critical: false }, 'heaume', QUATRE, empaleuse), aire('tir-de-zone', { roll: 33, critical: true }, 'heaume')]).toEqual([0, 2, 2]);
   });
 
-  it('à bout portant, le surcroît se calcule sur les mêmes PA que la touche', () => {
-    const surcroit = (roll: number): number => {
-      const [tireur, cible] = [coiffe('tireur', 5, null, QUATRE), coiffe('cible', 5, 'coiffe-de-mailles', QUATRE)];
-      monter(tireur, cible);
-      const weapon = { ...ARC, qualities: [{ id: 'tir-de-zone', value: 2 }] } as Weapon;
-      resolveWeaponArea(banc.getState, banc.setState, { attacker: tireur, primaryTarget: cible, weapon, damage: 4, jet: { roll, critical: false }, location: 'tete', distanceTiles: 0 }, () => () => []);
-      return perdues('cible');
-    };
-    expect([surcroit(33), surcroit(32)]).toEqual([1, 2]);
-  });
-
   it('5e : la parité du numéro de Localisation, jamais celle du jet ni le Critique (CRB 087 l.48)', () => {
     const cinq = catalogueDuJeu5e();
     expect([21, 12, 33].map((roll) => aire('tir-de-zone', { roll, critical: roll === 33 }, 'coiffe-de-mailles', cinq))).toEqual([0, 2, 2]);

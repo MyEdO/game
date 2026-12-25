@@ -4,10 +4,8 @@ import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { COEURS_DE_REGLES } from '../../src/hote/partie';
 import { chargerLesPreferences } from '../../src/hote/preferences';
-import { jouerUnReglage } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { fenetreADessiner } from '../../src/hote/gestes';
-import { jouerLeJeu, jouerLeResultat, journalRelu, lignesSuivantes, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, jouerLeReglage, jouerLeResultat, journalRelu, lignesSuivantes, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { avisDeRemplacement, sauvegardable, type AnySlot } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
@@ -193,7 +191,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
       agir(() => jeu);
       if (enJeu || !aJouer()) page = ouverte;
     }
-  }), (reglage) => tenter(() => void jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, o.partie)));
+  }), (reglage) => tenter(() => { lignes.push(...(jouerLeReglage(o, stockage, reglage, panneau)?.journal ?? [])); }));
 
   /** La partie ouvre-t-elle quelque chose à jouer : une fenêtre, un panneau de l'hôte ou la création d'un héros. */
   function aJouer() {

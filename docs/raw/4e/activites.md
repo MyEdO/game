@@ -32,16 +32,16 @@
   - [Amélioration Elfique / Prestige Elfique](#amélioration-elfique--prestige-elfique)
 - [Activités Répandues (LDB 23)](#activités-répandues-ldb-23)
   - [Apprentissage Particulier](#apprentissage-particulier)
-  - [Artisanat](#artisanat)
   - [Changement de Carrière](#changement-de-carrière)
-  - [Consulter Un Expert](#consulter-un-expert)
   - [Dressage](#dressage)
   - [Entraînement](#entraînement)
   - [Faites-moi une Faveur !](#faites-moi-une-faveur-)
-  - [Invention !](#invention-)
   - [Opérations Bancaires](#opérations-bancaires)
-  - [Passer Commande](#passer-commande)
   - [Revenus](#revenus)
+- [Artisanat](#artisanat)
+- [Consulter Un Expert](#consulter-un-expert)
+- [Invention !](#invention-)
+- [Passer Commande](#passer-commande)
 - [Activités de Classe (LDB 23)](#activités-de-classe-ldb-23)
   - [Dernières Nouvelles (Itinérants, Riverains)](#dernières-nouvelles-itinérants-riverains)
   - [Entraînement au Combat (Guerriers, Itinérants)](#entraînement-au-combat-guerriers-itinérants)
@@ -76,6 +76,19 @@
 
 **Source :** LDB 22 l.3-5, LDB 23 l.1-11.
 
+### Règle
+
+#### Le déroulé › Les étapes de l'intermède
+
+Tout ce chapitre est facultatif. (LDB 21 l.110)
+
+1. **Tire un événement** : 1d100 par Personnage. (LDB 22 l.5)
+2. **Dépense ton argent.** Le MJ dit ce que tu peux acheter. (LDB 23 l.15)
+3. **Choisis tes Activités** : une par semaine, trois au plus, même si l'attente dure des années. (LDB 23 l.5)
+4. **Ce qui te reste d'argent disparaît**, sauf ce que tu as mis de côté ou gagné avec une Activité. (LDB 23 l.15, LDB 23 l.19)
+
+### Preuves
+
 > « Cela peut prendre plusieurs séances de jeu, mais finalement toutes les aventures s'achèvent. Vous
 > pouvez alors passer plusieurs semaines durant lesquelles votre Personnage n'a plus rien à faire avant
 > le début de la prochaine aventure. »
@@ -96,6 +109,14 @@ Séquence obligatoire :
 ## Tableau des Événements (d100)
 
 **Source :** LDB 22 l.11-135.
+
+### Règle
+
+#### Les événements › Ton événement
+
+Table : effectTables/tableau-des-evenements <!-- 4e -->
+
+### Preuves
 
 Lancer **1d100** par Personnage. Certains événements n'affectent que le Personnage tirant, d'autres le groupe entier.
 
@@ -255,6 +276,17 @@ Valeur maison (MyEdO/game#7618) : un Test de Compétence sociale est un Test de 
 
 **Source :** LDB 23 l.14-19.
 
+### Règle
+
+#### L'argent › Tout disparaît
+
+**À la fin de tes Activités, il ne te reste rien** de l'argent de la dernière aventure. À toi de raconter où il est passé. (LDB 23 l.15, LDB 23 l.17)
+
+- **Pour en garder** : l'Activité *Opérations bancaires*. (LDB 23 l.19)
+- **Pour en avoir à la prochaine aventure** : l'Activité *Revenus*. Elle paie après que le reste a disparu. (LDB 23 l.19, LDB 23 l.191)
+
+### Preuves
+
 > « Après avoir effectué un lancer sur le Tableau des Événements, vous pouvez dépenser l'argent avec
 > lequel vous avez terminé la dernière aventure. […] tout l'argent restant à votre Personnage est
 > considéré dépensé. En totalité. »
@@ -270,6 +302,18 @@ Implémenté sous la règle optionnelle maison `argent-a-gaspiller`, désactivé
 ## Devoirs et Responsabilités
 
 **Source :** LDB 23 l.22-56.
+
+### Règle
+
+#### Les devoirs › Aux niveaux 3 et 4 de ta Carrière
+
+**Prends l'Activité *Revenus***, ou tu descends d'un niveau. Tu gardes tes Augmentations, mais ton Statut baisse. Pour remonter, il faut payer les PX de nouveau. (LDB 23 l.33, LDB 23 l.35, LDB 23 l.37)
+
+#### Les devoirs › Elfes
+
+**Une Activité part toujours** à garder le contact avec les tiens, si l'attente dure trois semaines ou plus. (LDB 23 l.56)
+
+### Preuves
 
 Les Personnages peuvent **perdre des Activités** à cause de leur Carrière, Statut ou race.
 
@@ -307,6 +351,72 @@ Les Personnages **elfes** doivent entreprendre **1 Activité** supplémentaire p
 
 **Source :** LDB 23 l.59-250.
 
+### Règle
+
+#### Argent et réputation › Revenus
+
+**Travaille à ton métier.** Fais un Test Accessible (+20) de la Compétence en italique au premier niveau de ta Carrière. (LDB 08 l.110, LDB 08 l.120, LDB 23 l.191)
+
+| Statut | Gain, par point de Standing |
+|---|---|
+| Bronze | 2d10 sous |
+| Argent | 1d10 pistoles |
+| Or | 1 CO |
+
+(LDB 08 l.114-118)
+
+Raté, tu gagnes la moitié. À −6 DR ou pire, rien. (LDB 08 l.110)
+
+#### Argent et réputation › Opérations bancaires
+
+**À la banque**, à partir du Statut Argent. Choisis un taux de 1 à 10 %, ou lance 1d10. (LDB 23 l.168)
+
+- **Pour retirer**, il faut une autre Activité *Opérations bancaires*, tout de suite ou plus tard. (LDB 23 l.168)
+- **Lance alors 1d100.** Au taux ou en dessous, la banque a fait faillite et tu perds tout. Au-dessus, tu reprends ta mise et les intérêts. (LDB 23 l.168)
+
+**Dans une planque**, pour tous. Pas d'intérêts, et tu la vides sans Activité avant une aventure. Lance 1d100 : à 10 ou moins, on t'a tout volé. (LDB 23 l.170)
+
+#### Apprendre › Entraînement
+
+**Une Augmentation hors de ta Carrière**, avec un tuteur. En plus des PX, paie-le : (LDB 23 l.134)
+
+- **Caractéristique ou Compétence de base** : autant de sous que de PX, et 1d10 sous. (LDB 23 l.136)
+- **Compétence avancée** : le double. (LDB 23 l.136)
+
+Un tuteur rare se trouve avec *Consulter un expert*. Pour un savoir interdit, il voudra une Faveur Importante. (LDB 23 l.153)
+
+#### Apprendre › Apprentissage particulier
+
+**Un Talent hors de ta Carrière**, avec un tuteur. (LDB 23 l.68, LDB 23 l.70)
+
+- **Prix** : les PX du Talent, et 2d10 pistoles par tranche de 100 PX. (LDB 23 l.72)
+- **Test Difficile (−20)** de la Caractéristique ou de la Compétence la plus proche du Talent. (LDB 23 l.72)
+- **Raté**, les PX et l'argent sont perdus. Tu gagnes +10 par échec si tu réessaies une autre fois. (LDB 23 l.68, LDB 23 l.72)
+
+#### Dresser › Dressage
+
+**Une nouvelle aptitude pour ton animal**, prise dans le Trait *Dressé* : Test de Dressage Accessible (+20). (LDB 23 l.130)
+
+#### Apprendre › Changement de Carrière
+
+**N'importe quel niveau qui colle à ton histoire**, avec l'accord du MJ. Gratuit si ton niveau est fini, 100 PX sinon. (LDB 23 l.108)
+
+#### Les Faveurs › Ce que tu dois
+
+On te demande souvent une Faveur au lieu d'argent, à rendre plus tard. (LDB 23 l.141, LDB 23 l.143)
+
+| Faveur | Ce qu'elle demande | Pour s'en acquitter |
+|---|---|---|
+| Mineure | Quelques heures | Une Activité, si le MJ est d'accord |
+| Majeure | Jusqu'à plusieurs semaines, avec des risques | Deux Activités de suite ou plus, si le MJ est d'accord |
+| Importante | Des mois, au péril de ta vie | Une aventure entière |
+
+(LDB 23 l.147-151)
+
+**La refuser** fait baisser ton Statut de 1, si cela se sait. Et la personne peut se venger. (LDB 23 l.141)
+
+### Preuves
+
 > « Vous pouvez entreprendre un maximum d'une Activité par semaine, et vous pouvez tenter un **maximum
 > de trois Activités** au total, et ce, quelle que soit la durée de la période entre deux aventures. »
 > — LDB 23 l.5.
@@ -332,41 +442,6 @@ Apprendre un Talent **en dehors de sa Carrière**, avec un tuteur. Nécessite un
 
 ---
 
-### Artisanat
-
-**Source :** LDB 23 l.75-103.
-
-Créer de l'équipement du Guide de l'équipement (LDB 11) si le Personnage possède la Compétence Métier appropriée, avec outils et atelier adéquats.
-
-**Matériaux :** coûtent **un quart du prix** de l'équipement (à acheter avant l'Activité — LDB 23 l.76).
-
-**Test étendu de Métier** — Difficulté selon Disponibilité :
-
-| Disponibilité | Difficulté |
-|---------------|------------|
-| Commune | Accessible (+20) |
-| Limitée | Intermédiaire (+0) |
-| Rare | Complexe (−10) |
-| Exotique | Très difficile (−30) |
-
-**DR requis** selon prix courant :
-
-| Prix courant | DR |
-|--------------|----|
-| Bronze | 5 |
-| Argent | 10 |
-| Or | 15+ |
-
-**Modificateurs de DR :**
-- Chaque **Défaut** diminue de moitié le nombre de DR requis.
-- Chaque **Atout** ajoute +5 (ajouté **après** avoir appliqué les Défauts).
-
-Chaque Activité *Artisanat* = un lancer de Test étendu. Le travail inachevé se conserve.
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesartisanat)
-
----
-
 ### Changement de Carrière
 
 **Source :** LDB 23 l.105-108.
@@ -378,23 +453,6 @@ Avec accord du MJ :
 Le temps illustre présentations, pots-de-vin, licences, etc.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactiviteschangement-de-carriere)
-
----
-
-### Consulter Un Expert
-
-**Source :** LDB 23 l.111-126.
-
-En deux étapes :
-
-1. **Localiser l'expert :** Test **Ragot Intermédiaire (+0)** (Difficulté selon taille de la ville). Succès = expert qualifié trouvé. Échec = charlatan local.
-2. **Consulter :** le convvaincre peut demander un Test **Charme**, un don au Temple de Verena, ou une Faveur (Mineure à Importante selon la difficulté du sujet).
-
-Sur succès d'une consultation de savoir : gagne une **Relance Experte** (utilisable uniquement pour un Test lié à ce savoir, avant la fin de la prochaine aventure).
-
-Une relation établie avec un expert = consultable gratuitement (sans Activité) lors des futurs interludes.
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesconsulter-un-expert)
 
 ---
 
@@ -440,22 +498,6 @@ Système transversal aux Activités : une **Faveur** est un engagement futur acc
 
 ---
 
-### Invention !
-
-**Source :** LDB 23 l.154-162.
-
-En deux étapes :
-
-**1. Planifier :** décider quels équipements combiner. Test **Métier (Ingénieur)** — Difficulté selon l'extravagance (MJ). Succès → DR obtenus = bonus DR à la phase Construction.
-
-**2. Construire :** via *Artisanat* ou *Passer commande*.
-- *Artisanat* : Test Très difficile (−30) ; matériaux = 2× le prix courant des équipements à combiner ; Disponibilité = celle de l'équipement le plus limité.
-- *Passer commande* : trouver d'abord un expert (*Consulter un expert*) ; coût = 6× le prix courant des équipements à combiner.
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesinvention)
-
----
-
 ### Opérations Bancaires
 
 **Source :** LDB 23 l.165-176.
@@ -475,22 +517,6 @@ Permettent de **sauver des fonds** pour la prochaine aventure (sinon perdus selo
 > *Exemple verbatim* — « Gerhard décide de placer son argent dans la prestigieuse banque privée Bent, Crooke & Scarper. Le MJ lance 1d10 avec un résultat de 6. Gerhard gagnera 6 % d'intérêts sur son placement (12 pistoles d'argent), et la banque fera faillite s'il fait 6 ou moins en lançant le d100 quand il tentera d'effectuer un retrait. »
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesoperations-bancaires)
-
----
-
-### Passer Commande
-
-**Source :** LDB 23 l.179-184.
-
-Acquérir des objets de rareté **Exotique** (ou très spécialisés, jamais en stock). Nécessite connaître un fournisseur — sinon, faire d'abord *Consulter un expert*.
-
-**Coût :** prix de l'objet à la commande.
-
-**Délai :** l'objet est livré **après la prochaine aventure** (= au début de l'interlude suivant, LDB 23 l.182).
-
-Un seul objet Exotique par Activité *Passer commande*.
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitespasser-commande)
 
 ---
 
@@ -517,13 +543,266 @@ Test de Compétence de Carrière :
 
 Les Personnages aux Niveaux 3-4 qui entreprennent *Revenus* **maintiennent automatiquement leur Statut** (voir *Avec le pouvoir*).
 
+Un Courtisan démasqué dans une intrigue n’en prend plus tant que sa réputation reste entachée (HEPG 52 l.13) : voir [Conclusion et démasquage](intrigue.md#conclusion-et-démasquage-is-the-intrigue-concluded).
+
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesrevenus)
+
+---
+
+## Artisanat
+
+**Source :** LDB 23 l.75-103.
+
+### Règle
+
+#### Fabriquer soi-même › Ce qu'il faut
+
+- **La Compétence Métier** qui convient à l'objet. (LDB 23 l.76)
+- **Les outils du métier** : 3 CO. (LDB 23 l.76, LDB 69 l.10)
+- **Un atelier** où travailler. Le tien coûte 80 CO. (LDB 23 l.76, LDB 69 l.9)
+- **Les matières premières**, achetées avant de commencer : en général un quart du prix de l'objet. Selon ce que tu fabriques, le MJ peut changer ce prix. (LDB 23 l.76)
+
+#### Fabriquer soi-même › Le Test
+
+1. **Prends l'Activité *Artisanat*.** Chacune donne un jet. (LDB 23 l.102)
+2. **Fais un Test étendu de Métier.** Le MJ fixe sa Difficulté, le plus souvent d'après la Disponibilité de l'objet : (LDB 23 l.78)
+
+| Disponibilité | Difficulté |
+|---|---|
+| Commune | Accessible (+20) |
+| Limitée | Intermédiaire (+0) |
+| Rare | Complexe (−10) |
+| Exotique | Très difficile (−30) |
+
+(LDB 23 l.80-85)
+
+3. **Cumule les DR** jusqu'au total, que le MJ fixe d'après le prix de l'objet : (LDB 23 l.87)
+
+| Prix en | DR à réunir |
+|---|---|
+| Bronze | 5 |
+| Argent | 10 |
+| Or | 15 ou plus |
+
+(LDB 23 l.89-93)
+
+**Avec des Défauts et des Atouts** : chaque Défaut divise ce total par deux, puis chaque Atout ajoute 5. (LDB 23 l.95)
+
+**Pas fini ?** Garde l'ouvrage chez toi, ou emporte-le en aventure si c'est possible. (LDB 23 l.102)
+
+#### Fabriquer soi-même › En pleine aventure
+
+**Avec du temps, de quoi travailler et la Compétence**, pas de Test : tu fais ton métier. (LDB 09 l.354)
+
+**Test de Métier** si tu te presses, si les conditions sont mauvaises, ou si tu veux inventer ou soigner l'ouvrage. (LDB 09 l.354)
+
+C'est souvent un Test étendu. Le total de DR et le temps suivent l'ampleur de l'ouvrage. (LDB 09 l.356)
+
+#### Fabriquer soi-même › Sans atelier, sans matières premières
+
+**Concocter** : une Activité *Artisanat* gratuite, sans atelier, pour une potion ou un remède d'apothicaire. (LDB 10 l.241) <!-- id: concocter -->
+
+**Concocter** : une Activité *Artisanat* ou *Brasser une potion* gratuite, sans atelier ni laboratoire, avec Métier (Apothicaire) ou Métier (Alchimiste). (VDM 12 l.421) <!-- 4e --> <!-- remplace: concocter -->
+
+**Un atelier d'artisan en entreprise** : les matières premières ne coûtent rien pour le Métier choisi, sauf pour une invention. (ADE3 11 l.19)
+
+### Preuves
+
+Créer de l'équipement du Guide de l'équipement (LDB 11) si le Personnage possède la Compétence Métier appropriée, avec outils et atelier adéquats.
+
+**Matériaux :** coûtent **un quart du prix** de l'équipement (à acheter avant l'Activité — LDB 23 l.76).
+
+**Test étendu de Métier** — Difficulté selon Disponibilité :
+
+| Disponibilité | Difficulté |
+|---------------|------------|
+| Commune | Accessible (+20) |
+| Limitée | Intermédiaire (+0) |
+| Rare | Complexe (−10) |
+| Exotique | Très difficile (−30) |
+
+**DR requis** selon prix courant :
+
+| Prix courant | DR |
+|--------------|----|
+| Bronze | 5 |
+| Argent | 10 |
+| Or | 15+ |
+
+**Modificateurs de DR :**
+- Chaque **Défaut** diminue de moitié le nombre de DR requis.
+- Chaque **Atout** ajoute +5 (ajouté **après** avoir appliqué les Défauts).
+
+Chaque Activité *Artisanat* = un lancer de Test étendu. Le travail inachevé se conserve.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesartisanat)
+
+---
+
+## Consulter Un Expert
+
+**Source :** LDB 23 l.111-126.
+
+### Règle
+
+#### Faire faire › Trouver qui sait le faire
+
+**Tu connais déjà quelqu'un** : pas besoin de le chercher, si le MJ est d'accord. (LDB 23 l.118)
+
+1. **Prends l'Activité *Consulter un expert*.** Test de Ragot (+0), selon la taille du lieu. (LDB 23 l.118)
+2. **Raté** : tu tombes sur un prétendu spécialiste, et le MJ décide de ce que valent ses conseils. (LDB 23 l.118)
+3. **Réussi : décide-le à te recevoir**, par un Test de Charme, un don, ou une Faveur plus ou moins grande à rendre un jour. (LDB 23 l.120)
+
+### Preuves
+
+En deux étapes :
+
+1. **Localiser l'expert :** Test **Ragot Intermédiaire (+0)** (Difficulté selon taille de la ville). Succès = expert qualifié trouvé. Échec = charlatan local.
+2. **Consulter :** le convaincre peut demander un Test **Charme**, un don au Temple de Verena, ou une Faveur (Mineure à Importante selon la difficulté du sujet).
+
+Sur succès d'une consultation de savoir : gagne une **Relance Experte** (utilisable uniquement pour un Test lié à ce savoir, avant la fin de la prochaine aventure).
+
+Une relation établie avec un expert = consultable gratuitement (sans Activité) lors des futurs interludes.
+
+> « Le Personnage peut bien sûr refuser de traiter avec une source aussi douteuse, mais vous ne saurez jamais si vous avez trouvé la perle rare. » — LDB 23 l.118
+
+**Lecture du jeu.** Le Test de Ragot se tire caché : le journal dit « jet caché », sans dé ni issue, et rien ne le relance. Réussi ou raté, il fait connaître un expert nommé, avec un métier et une Relance experte. Celle d'un beau parleur trompe : elle garde le pire de deux dés, sans le dire, et il trompe encore à chaque consultation. L'expert connu se consulte ensuite sans dépenser d'Activité (`LDB 23 l.126`) ; en chercher un autre redemande le Test et l'Activité, et le nouveau prend la place du précédent. « Engager votre expert » le fait entrer au groupe, à gages → [`economie.md`](economie.md#mercenaires--paie-au-statut-et-paie-double-du-danger).
+
+**[au MJ]** Valeurs maison. Le livre donne « carte blanche » au MJ sur le conseil du beau parleur (`LDB 23 l.118`) : c'est la relance trompeuse, et il ouvre comme un vrai les Activités qui exigent un expert. Qui l'on trouve se tire à 1d4 plus la taille du lieu, de 1 pour un hameau à 4 pour une grande ville : jusqu'à 4 un herboriste, 5 ou 6 un apothicaire, au-delà un érudit, tous de troisième Niveau (table `experts`). L'expert ne demande rien pour parler (`LDB 23 l.120`).
+
+**Omission documentée.** Le Magister des Collèges de Magie (`LDB 23 l.122`) n'est pas dans la table : ses sorts ne se tirent pas. L'Érudit de Verena y est l'Érudit, aucune Carrière ne portant ce métier.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesconsulter-un-expert)
+
+---
+
+## Invention !
+
+**Source :** LDB 23 l.154-162.
+
+### Règle
+
+#### Inventer › Le plan
+
+1. **Choisis les objets à combiner** : deux pistolets pour un pistolet à répétition, des pigeons et des bombes pour des pigeons-bombardiers. (LDB 23 l.157)
+2. **Dépense 1 Activité** et fais un Test de Métier (Ingénieur). Le MJ fixe la Difficulté selon l'extravagance. (LDB 23 l.157)
+3. **Réussi** : le plan est prêt. Chaque DR donne +1 DR à la construction. (LDB 23 l.157)
+
+#### Inventer › La construction
+
+**De tes mains**, par *Artisanat* : Test Très difficile (−30), et le total de DR habituel. Il faut la Compétence de chaque objet combiné. Les matières premières coûtent deux fois le prix de tous ces objets, avec la Disponibilité du plus rare. (LDB 23 l.159)
+
+**Par un autre**, par *Passer commande* : six fois le prix de tous ces objets. Il faut sans doute chercher un expert avant. (LDB 23 l.159, LDB 23 l.162)
+
+**Ce que fait l'invention** : le MJ en fixe les règles. (LDB 23 l.162)
+
+### Preuves
+
+En deux étapes :
+
+**1. Planifier :** décider quels équipements combiner. Test **Métier (Ingénieur)** — Difficulté selon l'extravagance (MJ). Succès → DR obtenus = bonus DR à la phase Construction.
+
+**2. Construire :** via *Artisanat* ou *Passer commande*.
+- *Artisanat* : Test Très difficile (−30) ; matériaux = 2× le prix courant des équipements à combiner ; Disponibilité = celle de l'équipement le plus limité.
+- *Passer commande* : trouver d'abord un expert (*Consulter un expert*) ; coût = 6× le prix courant des équipements à combiner.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesinvention)
+
+---
+
+## Passer Commande
+
+**Source :** LDB 23 l.179-184.
+
+### Règle
+
+#### Faire faire › Commander
+
+**Pour un objet Exotique ou très spécial**, qui n'est jamais en stock. (LDB 23 l.180, LDB 23 l.182)
+
+1. **Trouve un fournisseur** capable de l'avoir ou de le fabriquer. (LDB 23 l.182, LDB 23 l.184)
+2. **Prends l'Activité *Passer commande*** et paie. Un seul objet Exotique par Activité. (LDB 23 l.182)
+3. **L'objet t'attend** après ta prochaine aventure. (LDB 23 l.182)
+
+**Plus rare encore** (commande spéciale à la Guilde des Ingénieurs, poison virulent, objet ensorcelé) : au moins deux Activités *Passer commande* de suite, avec l'accord du MJ. Le prix va de très élevé à faramineux. Il peut y falloir une Faveur, ou une aventure entière. (LDB 23 l.100)
+
+### Preuves
+
+Acquérir des objets de rareté **Exotique** (ou très spécialisés, jamais en stock). Nécessite connaître un fournisseur — sinon, faire d'abord *Consulter un expert*.
+
+**Coût :** prix de l'objet à la commande.
+
+**Délai :** l'objet est livré **après la prochaine aventure** (= au début de l'interlude suivant, LDB 23 l.182).
+
+Un seul objet Exotique par Activité *Passer commande*.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitespasser-commande)
 
 ---
 
 ## Activités de Classe (LDB 23)
 
 **Source :** LDB 23 l.196-250.
+
+### Règle
+
+#### Argent et réputation › Réputation
+
+**Pour les Citadins, les Courtisans et les Lettrés.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+
+Dépense le plus que *Revenus* pourrait te rapporter : 40 sous si tu gagnes 4d10 sous. Puis fais un Test Intermédiaire (+0) de la Compétence qui te fait gagner de l'argent. (LDB 23 l.230, LDB 23 l.234)
+
+| DR | Ton Standing, pendant la prochaine aventure |
+|---|---|
+| +6 ou plus | +2 |
+| Réussi | +1 |
+| Raté | Rien |
+| −6 ou moins | −1 |
+
+(LDB 23 l.234)
+
+#### Se renseigner et agir › Dernières nouvelles
+
+**Pour les Itinérants et les Riverains.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+
+Test de Ragot Intermédiaire (+0). Réussi, une rumeur intéressante, et une de plus par DR. À −4 DR ou pire, une fausse que tu crois vraie. (LDB 23 l.201, LDB 23 l.203)
+
+#### Se renseigner et agir › Observer une cible
+
+**Pour les Roublards.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+
+Test de Perception Intermédiaire (+0). Réussi, tu peux inverser les dés d'un Test contre cette cible pendant la prochaine aventure. Le MJ te donne aussi des informations selon tes DR, vraies ou fausses. (LDB 23 l.213, LDB 23 l.218)
+
+#### Se renseigner et agir › Recherche de savoir
+
+**Pour les Lettrés.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+
+Il faut une bibliothèque, des archives ou un temple de Verena. Test de Savoir Accessible (+20) sur le sujet, ou d'Intelligence Complexe (−10) si tu n'as pas ce Savoir et que tu sais lire. (LDB 23 l.222, LDB 23 l.224, LDB 23 l.226)
+
+- **Réussi** : une information utile ou cachée, et une de plus par DR. (LDB 23 l.226)
+- **À −4 DR ou pire** : une fausse, que tu crois vraie. (LDB 23 l.226)
+
+#### Se renseigner et agir › Semer la dissension
+
+**Pour les Citadins et les Ruraux.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+
+Deux Activités pour monter les gens contre quelqu'un, un groupe ou une institution. Pour un Agitateur, elles comptent aussi comme *Revenus*. (LDB 23 l.238, LDB 23 l.240)
+
+1. **Test de Ragot Accessible (+20)** pour savoir qui compte en ville. (LDB 23 l.242)
+2. **Test de Charme**, selon la cible : Facile (+40) contre un noble cruel, Difficile (−20) contre un hospice de Shallya. (LDB 23 l.242)
+3. **À la prochaine aventure**, un Test de Charme rassemble la foule contre elle. Le MJ fixe sa Difficulté. (LDB 23 l.244)
+
+- **Réussi** : la foule insulte la cible et lui jette des légumes. À +4 DR ou plus, elle peut lyncher ou incendier. (LDB 23 l.246)
+- **Raté** : personne ne bouge, et la cible peut l'apprendre. (LDB 23 l.246)
+- **Contre une autre cible**, le Test est plus dur de deux crans. (LDB 23 l.248)
+
+#### Se battre › Entraînement au combat
+
+**Pour les Guerriers et les Itinérants.** Pour les autres, ses Tests sont plus durs d'un cran. (LDB 23 l.197)
+
+Test Intermédiaire (+0) d'une Compétence de Corps à corps ou de Projectiles. Réussi, tu peux inverser les dés d'un Test de cette Compétence pendant la prochaine aventure. Tu peux la prendre plusieurs fois. (LDB 23 l.207, LDB 23 l.209)
+
+### Preuves
 
 Hors Classe spécifiée : Difficulté +1 Niveau (Difficile au lieu de Complexe, etc. — LDB 23 l.197).
 
@@ -631,6 +910,69 @@ Créer des troubles sociaux contre un individu, groupe ou institution. Requiert 
 
 **Source :** AA 12 l.5-144 (Annexe II — Activités de Guerrier).
 
+### Règle
+
+#### Se battre › Tir parfait de Fanmaris
+
+Test de Projectiles (Arc) Complexe (−10). Réussi, une fois pendant la prochaine aventure, après un Round à viser, ton tir gagne tout ce que ses DR permettent : (AA 12 l.9)
+
+| DR du tir | Il gagne |
+|---|---|
+| +1 | Tu choisis la Localisation |
+| +2 à +3 | Perforante. Si l'arme l'est déjà, 2 Dégâts de plus |
+| +4 à +5 | Un Coup Critique |
+| +6 | Dévastatrice. Si l'arme l'est déjà, Percutante |
+
+(AA 12 l.11-16)
+
+**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
+
+#### Se battre › Défense de Leitdorf
+
+Test de Corps à corps Complexe (−10). Réussi, une fois pendant la prochaine aventure, après au moins un Round Engagé, attaque à −10. L'adversaire se défend sans ses Talents ni ses Augmentations. (AA 12 l.28, AA 12 l.30)
+
+- **Tu gagnes** : tu subis aussi 1d10 Dégâts, sans compter ton armure. (AA 12 l.30)
+- **Il gagne** : il t'inflige un Coup Critique. (AA 12 l.30)
+
+**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
+
+#### Se battre › Méthode Alcatani
+
+Il faut *Coude-à-coude* 2. Test de Commandement Complexe (−10). Par DR, un Personnage gagne un rang de *Coude-à-coude* pour la prochaine aventure, sans dépasser le tien. *Exaltant* multiplie leur nombre. (AA 12 l.35, AA 12 l.41, AA 12 l.43)
+
+**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
+
+#### Argent et réputation › Vendre tes aventures
+
+Test de Charme Complexe (−10), ou de Divertissement (Narration) Intermédiaire (+0). Réussi, 2d10 pistoles, et tu peux inverser les dés d'un Test de Charme ou de Narration pendant la prochaine aventure. (AA 12 l.49)
+
+**Jamais Guerrier ?** Ses Tests sont plus durs d'un cran. (AA 12 l.5)
+
+#### Faire faire › Remaniement du contremaître
+
+**Un objet de qualité, contre une mission dangereuse.** (AA 12 l.53)
+
+1. **Choisis une Possession et ses Atouts.** Prix final de 20 CO au plus, sauf avis du MJ. (AA 12 l.55)
+2. **Test de Ragot Intermédiaire (+0)** pour trouver qui te confiera la mission. (AA 12 l.57)
+3. **Test de Corps à corps ou de Projectiles Complexe (−10).** Tu as l'objet dans tous les cas, et une Blessure critique au hasard. Ton armure ne peut pas la dévier. (AA 12 l.59)
+
+- **Réussi** : retire 20 au jet de la Blessure critique, 01 au moins. (AA 12 l.59)
+- **Raté** : ajoute-lui le prix de l'objet en CO. (AA 12 l.59)
+
+**La mission au hasard**, en trois jets. D'abord, où aller : (AA 12 l.66)
+
+Table : effectTables/contremaitre-lieu
+
+Puis quoi trouver : (AA 12 l.66)
+
+Table : effectTables/contremaitre-objectif
+
+Et pour qui : (AA 12 l.66)
+
+Table : effectTables/contremaitre-personnalite
+
+### Preuves
+
 > « N'importe quel Personnage peut tenter ces Activités, mais s'il n'a jamais appartenu à la Classe des
 > Guerriers, la Difficulté de tous les Tests qu'il effectue monte d'un Niveau. »
 
@@ -704,6 +1046,17 @@ Note sur les Revenus en voyage : l'Activité *Revenus* (LDB 23) n'est **pas adap
 
 **Source :** ADE II 09 l.32-33.
 
+### Règle
+
+#### Gagner ou perdre un Trait › Convalescence
+
+**Une Activité entre deux aventures**, dans un hospice, un temple ou un monastère. Fais un Test de Calme Très Difficile (−30), plus facile si les soins sont bons. (ADE II 9 l.29, ADE II 9 l.33)
+
+- **Réussi** : retire un Trait Psychologique de ton choix. (ADE II 9 l.33)
+- **Raté** : à ta prochaine aventure, tu peux inverser un Test de Calme fait pour résister à ce Trait. (ADE II 9 l.33)
+
+### Preuves
+
 Requiert accès à un lieu de repos (hospice, monastère, temple). Contexte : surmonter un Trauma Psychologique.
 
 **Test :** Calme Très Difficile (−30) (Difficulté réductible selon qualité des soins).
@@ -718,6 +1071,28 @@ Requiert accès à un lieu de repos (hospice, monastère, temple). Contexte : su
 ## Identifier un artefact magique — ADE II 04
 
 **Source :** ADE II 04 l.39-52.
+
+### Règle
+
+#### Trouver un objet magique › L'identifier
+
+- **Avec le Talent *Détection d'artefact*** : touche l'objet et fais un Test d'Intuition. (ADE II 04 l.41)
+- **Sinon** : une semaine par essai, en général dans un laboratoire ou une bonne bibliothèque, et un Test de Savoir (Magie) Intermédiaire (+0). (ADE II 04 l.41)
+
+| DR | Ce que tu apprends |
+|---|---|
+| +6 ou plus | Tout, Particularités comprises |
+| +4 à +5 | Ce que c'est, et s'il a des Particularités. Le MJ peut en taire les détails |
+| +2 à +3 | Ce que c'est, et ses Particularités visibles |
+| +0 à +1 | Ce que c'est, et une Particularité cachée |
+| −0 à −1 | Rien, mais tu le sais. Tu vois ses Particularités évidentes |
+| −2 à −3 | Tu le prends pour un objet du même genre. Tu vois ses Particularités évidentes |
+| −4 à −5 | Pareil, et tu lui crois une Particularité qu'il n'a pas |
+| −6 ou moins | Pareil, et tu lui en crois deux ou plus |
+
+(ADE II 04 l.43-52)
+
+### Preuves
 
 > « Pour identifier un artefact magique, un Personnage doit effectuer un Test de **Savoir (Magie) Intermédiaire (+0)** et consulter le tableau suivant. » — `ADE II 04 l.41`
 
@@ -740,224 +1115,6 @@ Table des résultats (`ADE II 04 l.43-52`) :
 
 ---
 
-## Trouver un artefact magique — ADE II 04
-
-**Source :** ADE II 04 l.17-36.
-
-> « Le MJ peut décider du type d'objets magiques découverts par les Personnages, mais s'il préfère générer un objet aléatoirement, il peut le faire à l'aide de ce tableau. » — `ADE II 04 l.21`
-
-Tableau de génération, coûts et temps de création (`ADE II 04 l.23-36`) :
-
-| d100 | Résultat | Coût de fabrication | Temps de création | Réf |
-|---|---|---|---|---|
-| 01–43 | Une arme magique | (Coût de l'arme) × 50 (par capacité) | 2 mois | `ADE II 04 l.27` |
-| 44–45 | Une flèche magique | (Coût des flèches) × 30 | 2 semaines pour 6 flèches | `ADE II 04 l.28` |
-| 46–51 | Une armure magique | (Coût de l'armure) × 50 (par capacité) | 4 mois | `ADE II 04 l.29` |
-| 52–55 | Un bouclier magique | (Coût du bouclier) × 50 (par capacité) | 4 mois | `ADE II 04 l.30` |
-| 56–60 | Un parchemin | NI de sort × 10 | 1 semaine | `ADE II 04 l.31` |
-| 61–65 | Une baguette | NI de sort × 50 | 3 semaines | `ADE II 04 l.32` |
-| 66–70 | Un bâton | – | 4 semaines | `ADE II 04 l.33` |
-| 71–89 | Un anneau | NI de sort × 200 | 4 semaines | `ADE II 04 l.34` |
-| 90–97 | Un talisman | – | 8 semaines | `ADE II 04 l.35` |
-| 98–00 | Un objet insolite | – | – | `ADE II 04 l.36` |
-
-**Voir aussi** : [Identifier un artefact magique](#identifier-un-artefact-magique--ade-ii-04), [Commander un artefact magique](#commander-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](#particularités-et-malédictions--ade-ii-04), [Armes magiques](combat.md).
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitestrouver-un-artefact-magique-ade-ii-04)
-
----
-
-## Commander un artefact magique — ADE II 04
-
-**Source :** ADE II 04 l.54-87.
-
-> « Les Personnages peuvent également obtenir des artefacts magiques en passant commande auprès d'un sorcier ou d'un maître des runes expérimenté. L'avantage de cette démarche pour le Personnage est d'avoir son mot à dire lors de sa création et peut prévoir les atouts du produit fini. » — `ADE II 04 l.56`
-
-> « Par exemple, les Personnages à la recherche de quelqu'un pour fabriquer une épée magique doivent trouver un sorcier expérimenté avec des compétences de forgeron. » — `ADE II 04 l.58`
-
-> « il faut respecter le prix demandé par le fabricant, mais des notions approximatives du coût sont proposées dans le tableau ci-après. » — `ADE II 04 l.69`
-
-> « Notez que les objets hautement personnalisés tels que les bâtons, les talismans et les objets insolites sont plus difficiles à commander, et le prix sera celui du créateur, forcément très élevé, et pas forcément qu'en couronnes d'or. » — `ADE II 04 l.71`
-
-> « Les artisans réputés sont fiers de leur travail et ne fabriqueront des objets qu'avec les Atouts Raffiné et Solide (**WFJDR**, page 292). Notez que cela augmente considérablement le prix de l'objet. » — `ADE II 04 l.79`
-
-> « Les Personnages peuvent commander un objet selon les règles des Activités, mais sa fabrication prendra au moins le double du temps habituel. » — `ADE II 04 l.83`
-
-> « Dans ce cas, les Activités *Consulter un expert* et *Passer commande* (**WFJDR**, pages 197 et 199) doivent avoir été complétées avant d'essayer de fabriquer l'objet. » — `ADE II 04 l.85`
-
-> « Une fois que vous avez trouvé un expert et convenu d'un prix, vous pouvez passer à la section *Le produit fini* à la page suivante. » — `ADE II 04 l.87`
-
-Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
-
-**Voir aussi** : [Trouver un artefact magique](#trouver-un-artefact-magique--ade-ii-04), [Fabriquer un artefact magique](#fabriquer-un-artefact-magique--ade-ii-04).
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitescommander-un-artefact-magique-ade-ii-04)
-
----
-
-## Fabriquer un artefact magique — ADE II 04
-
-**Source :** ADE II 04 l.90-115 ; ZI 13 l.437-468, l.761, l.864-884.
-
-> « Un Personnage avec les Compétences requises peut essayer de créer un artefact magique lui-même à l'aide de l'Activité *Artisanat*. » — `ADE II 04 l.92`
-
-> « Lors de l'utilisation de l'Activité *Artisanat*, la création d'un objet magique nécessite généralement 20 DR au Test étendu (**WFJDR**, page 196). Lors de la fabrication d'un objet nécessitant une autre Compétence Métier, comme une lame magique nécessitant Métier (Forgeron), le sorcier concerné doit effectuer un Test de **Savoir (Magie) Très Difficile (–30)** et un Test de **Métier** approprié avec une Difficulté déterminée par la rareté de l'objet à créer. Par exemple, les Armes simples sont Courantes et nécessitent donc un Test de **Métier Accessible (+20)**. » — `ADE II 04 l.94`
-
-> « Il est acceptable pour un sorcier de collaborer avec un artisan qui lui convient pour la création d'un artefact en se concentrant chacun sur sa propre spécialité. Toutefois, dans ce cas, les deux Personnages doivent passer une Activité *Artisanat* à travailler ensemble. » — `ADE II 04 l.96`
-
-> « Une fois que le Personnage a effectué les deux Tests, ajoutez uniquement le DR du résultat le plus faible au total pour le Test étendu. Quand vous avez atteint 20 DR, l'objet est prêt. La Difficulté du Test de Savoir (Magie) peut être réduite en récupérant des ingrédients particulièrement obscurs et exotiques : de la bile d'estomac de géant, une peau de razorgor, etc. » — `ADE II 04 l.98`
-
-> « La création d'un objet magique nécessite de commencer avec les matériaux bruts. Il est impossible d'enchanter une pièce d'armure ou une arme existante de façon permanente, car la magie doit s'imprégner dans l'objet au cours du processus de fabrication. » — `ADE II 04 l.100`
-
-**Le produit fini** (`ADE II 04 l.102-115`) :
-
-> « À la fin du processus, l'artisan doit effectuer deux Tests : un Test de **Savoir (Magie) Intermédiaire (+0)** et un Test de **Métier Intermédiaire (+0)**. Calculez le DR total et consultez le tableau suivant. » — `ADE II 04 l.104`
-
-| DR | Résultat | Conséquences | Réf |
-|---|---|---|---|
-| +6 ou plus | Succès Stupéfiant | L'objet est une véritable œuvre d'art et possède l'Atout d'objet Incassable. | `ADE II 04 l.108` |
-| +4 à +5 | Succès Impressionnant | Un objet d'excellente qualité est créé sans complications. Ajoutez un Atout d'objet de votre choix (WFJDR, page 292). | `ADE II 04 l.109` |
-| +2 à +3 | Succès | L'objet est créé sans complications. | `ADE II 04 l.110` |
-| 0 à +1 | Succès Minime | L'objet est fabriqué sans défaut, mais le processus prend bien plus longtemps que prévu. La fabrication de l'artefact requiert 50 % de temps supplémentaire. | `ADE II 04 l.111` |
-| 0 à -1 | Échec Minime | L'objet est fabriqué, mais possède une Particularité ou une Malédiction. Lancez un dé sur le Tableau Particularités et Malédictions (page 56). Si le résultat indique que l'objet n'a pas d'effet ou a été fabriqué avec des runes naines, relancez le dé en ajoutant +40 au total pour déterminer le résultat. | `ADE II 04 l.112` |
-| -2 à -3 | Échec | L'objet possède deux Particularités ou Malédictions. Effectuez deux lancers sur le Tableau Particularités et Malédictions, en ajoutant +40 au total pour déterminer le résultat. En outre, l'objet présente des défauts. Ajoutez un Défaut d'objet de votre choix (WFJDR, page 292). | `ADE II 04 l.113` |
-| -4 à -5 | Échec Impressionnant | Le travail est bâclé et l'artefact obtenu est inutile. Le Sorcier doit tout recommencer. | `ADE II 04 l.114` |
-| -6 ou moins | Échec Stupéfiant | La création de l'artefact tourne mal. L'objet libère une puissante explosion magique, entraînant un choc semblable à celui d'une bombe (WFJDR, page 295). | `ADE II 04 l.115` |
-
-**Les composants d'un ouvrage** (Zoo impérial) :
-
-- `ZI 13 l.437-468` : Métiers et modificateurs des potions, des onguents et des poisons ; durée de chaque préparation selon l'état de son composant (potion : un an, six mois, un mois ; onguent : un mois, un mois, une semaine ; crue : composant Frais, un jour ou deux).
-- `ZI 13 l.386-405` : degrés de conservation d'une pièce, le Test et le matériel qui la conservent, ce qu'elle devient avec les jours et ce que vaut chaque état (`recolte.json`).
-- `ZI 13 l.407` : le sort *Conservation* garde 1 à 2 points d'Encombrement de pièces à l'état Conservé sans limite de temps (`spells.json`, op `piecesMaintenues`).
-- `ZI 13 l.459-462` : une préparation crue ne demande aucune Compétence ; une pièce Fraîche se prend telle quelle (`usageBrutDe`).
-- `ZI 13 l.763-773`, `ZI 13 l.808-818`, `ZI 13 l.855` : les matières d'ouvrage, écailles de léviathan pour des plates et trempe au sang de dragon (`qualities.json`, `matiere`).
-- `ZI 13 l.278-385` : rareté et dangerosité des pièces de créature. Valeurs maison pour ce que le tableau n'imprime pas : une variante prend la rareté de son espèce, un monstre nommé est Unique, une autre espèce reçoit une rareté par comparaison (`creatures.json`), et la dangerosité se lit sur la valeur du profil (1 200, 8 000 et 16 000 PX, `recolte.json`). Ne se récoltent pas : les gens, peaux-vertes, skavens, hommes-bêtes, hommes-lézards, animaux domestiques et familiers, démons, morts-vivants éthérés et êtres sans chair.
-- `ZI 13 l.761` : composants que fournissent les Personnages.
-- `ZI 13 l.864-884` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
-
-**Voir aussi** : [Commander un artefact magique](#commander-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](#particularités-et-malédictions--ade-ii-04), [Artisanat](#artisanat).
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesfabriquer-un-artefact-magique-ade-ii-04)
-
----
-
-## Tableau de créature aléatoire — ADE II 04
-
-**Source :** ADE II 04 l.118-133.
-
-> « De nombreux effets magiques s'appliquent uniquement à un type de Créature spécifique. Lors de la détermination d'une créature précise pour ces effets magiques, effectuez un lancer sur le tableau ci-dessous. » — `ADE II 04 l.120`
-
-| d100 | Résultat | Réf |
-|---|---|---|
-| 0–19 | Gobelins et snotlings | `ADE II 04 l.124` |
-| 20–29 | Orcs | `ADE II 04 l.125` |
-| 30–32 | Démons de Tzeentch | `ADE II 04 l.126` |
-| 33–35 | Démons de Nurgle | `ADE II 04 l.127` |
-| 36–38 | Démons de Khorne | `ADE II 04 l.128` |
-| 39–40 | Démons de Slaanesh | `ADE II 04 l.129` |
-| 41–55 | Démons (Tous) | `ADE II 04 l.130` |
-| 56-58 | Hommes-bêtes | `ADE II 04 l.131` |
-| 59-62 | Squelettes et zombies | `ADE II 04 l.124` |
-| 63-65 | Morts-vivants éthérés | `ADE II 04 l.125` |
-| 66-69 | Skavens et leurs infâmes semblables | `ADE II 04 l.126` |
-| 70-73 | Vampires | `ADE II 04 l.127` |
-| 74-75 | Hommes-lézards | `ADE II 04 l.128` |
-| 76-78 | Trolls | `ADE II 04 l.129` |
-| 79-81 | Humains | `ADE II 04 l.130` |
-| 82 | Halflings | `ADE II 04 l.131` |
-| 83 | Ogres | `ADE II 04 l.124` |
-| 84 | Nains | `ADE II 04 l.125` |
-| 85 | Elfes | `ADE II 04 l.126` |
-| 86 | Géants | `ADE II 04 l.127` |
-| 87-88 | Farfadets, dryades, lémures, hommes arbres | `ADE II 04 l.128` |
-| 89-90 | Bêtes* | `ADE II 04 l.129` |
-| 91 | Araignées | `ADE II 04 l.130` |
-| 92 | Mutants | `ADE II 04 l.131` |
-| 93 | Véritables fidèles** | `ADE II 04 l.124` |
-| 94 | Lanceurs de sorts*** | `ADE II 04 l.125` |
-| 95 | Araignées géantes | `ADE II 04 l.126` |
-| 96 | Manticores, chimères | `ADE II 04 l.127` |
-| 97 | Pégases | `ADE II 04 l.128` |
-| 98 | Griffons, hippogriffes, demigriffons | `ADE II 04 l.129` |
-| 99 | Dragons | `ADE II 04 l.130` |
-| 00 | Jabberslythes | `ADE II 04 l.131` |
-
-> « \*Créatures avec le Trait Bestial \*\*Créatures avec les Talents Béni ou Invocation \*\*\*Créatures avec les Talents Magie des Arcanes, Magie mineure ou Sorcier ! ou le Trait Lanceur de sorts. » — `ADE II 04 l.133`
-
-**Voir aussi** : [Particularités et Malédictions](#particularités-et-malédictions--ade-ii-04), [Trait Haine et Groupes](psychologie.md).
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitestableau-de-creature-aleatoire-ade-ii-04)
-
----
-
-## Artefacts nommés — ADE II 04
-
-**Source :** ADE II 04 l.135-147.
-
-**Égorgeuse** :
-> « Une Égorgeuse ignore les PA d'une armure ayant le Défaut Points faibles. Sinon, cette arme fonctionne comme une Rapière normale. » — `ADE II 04 l.139`
-
-**Maille silencieuse** :
-> « La Pénalité de Discrétion de -10 habituellement imposée aux pièces d'armure de maille ne s'applique pas. Cependant, les sorts utilisés pour créer cette armure ne sont pas tout à fait au point, et ceux qui portent la Coiffe ne peuvent s'exprimer qu'en chuchotant. » — `ADE II 04 l.143`
-
-**Massue brise-tibias** :
-> « Les Blessures Critiques infligées par cette arme sur les jambes d'un adversaire bénéficient d'un bonus de +20 au lancer sur la Table des Critiques. Sinon, la massue fonctionne comme une Arme simple normale. » — `ADE II 04 l.147`
-
-**Voir aussi** : [Trouver un artefact magique](#trouver-un-artefact-magique--ade-ii-04).
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesartefacts-nommes-ade-ii-04)
-
----
-
-## Particularités et Malédictions — ADE II 04
-
-**Source :** ADE II 04 l.150-183.
-
-> « Lors de la génération aléatoire d'un artefact, le MJ doit lancer discrètement un dé pour savoir si l'objet a une Particularité ou une Malédiction. Les Particularités et les Malédictions ne s'appliquent pas aux parchemins, et, suivant une longue tradition (disons par courtoisie professionnelle), la plupart des bâtons ne sont pas maudits. » — `ADE II 04 l.154`
-
-| d100 | Effet | Réf |
-|---|---|---|
-| 01–20 | L'artefact n'a pas de Particularité ou de Malédiction. | `ADE II 04 l.158` |
-| 21–35 | L'artefact émet une lueur turquoise étrange dès qu'il est utilisé. L'objet a été forgé avec l'aide de rites miraculeux accomplis par un prêtre de l'un des dieux de l'Empire. Choisissez le dieu en gardant à l'esprit le tempérament de la divinité. Par exemple, Shallya n'aide jamais à la fabrication d'une arme. Les effets magiques ne fonctionnent que si l'utilisateur respecte d'abord les exigences du dieu (WFJDR, Chapitre 7) pendant au moins 32 jours consécutifs. | `ADE II 04 l.159` |
-| 36–40 | L'effet est obtenu grâce à des runes gravées par un maître des runes nain. L'objet n'a aucun effet négatif, et bénéficie des Atouts d'objet Solide et Raffiné. Cependant, il est probable que le nain qui a fabriqué cet artefact souhaite le récupérer et considère le porteur comme un voleur. L'artefact émet un faible bourdonnement constant. Cet effet augmente la Difficulté des Tests de Discrétion du porteur d'un niveau, et finit par agacer. | `ADE II 04 l.160` |
-| 41–45 | L'artefact ne fonctionne que si son utilisateur prononce un mot précis. Le mot en question dépend du MJ, et l'apprendre peut demander du temps et des efforts au Personnage. | `ADE II 04 l.161` |
-| 46–50 | Les Vents de Magie sont étroitement liés à cet artefact. Chaque fois qu'il est utilisé, le porteur doit effectuer un Test de Focalisation Très Facile (+60). S'il échoue, le porteur doit effectuer un lancer sur le Tableau des Incantations Imparfaites (WFJDR, page 234), car les Vents s'échappent de l'artefact. Les Personnages sans la Compétence Focalisation Mineures échouent automatiquement à ce Test. | `ADE II 04 l.162` |
-| 51–63 | L'effet a été produit à l'aide d'un enchantement temporaire sur l'objet, la magie utilisée était instable ou la durée de vie utile de l'objet touche à sa fin. Après 1d100 jours, les capacités magiques de l'objet disparaissent. | `ADE II 04 l.163` |
-| 64–69 | L'artefact puise dans l'énergie du porteur pour une partie de sa force. Ce dernier a anormalement faim, et doit manger le double de la quantité normale de nourriture, sous peine de subir un État Exténué permanent tant qu'il porte l'objet. | `ADE II 04 l.164` |
-| 70–75 | L'effet provient de ciselures sinistres, de fétiches grossiers ou de grotesques gravures sur os de baleines. Cet objet cauchemardesque peut effrayer les gens superstitieux et attirer les soupçons indésirables des Répurgateurs. Cet artefact possède le Défaut Laid. | `ADE II 04 l.165` |
-| 76–78 | Une pincée de poussière de malepierre a été utilisée pour la création de cet artefact. Ce dernier est une source de Corruption mineure (WFJDR, page 182). | `ADE II 04 l.166` |
-| 79–80 | L'objet tire sa puissance de la lumière du soleil ou de l'une des lunes. Il ne fonctionne que pendant la journée ou la nuit, et ne peut pas être utilisé en intérieur ou sous terre. Lancez 1d10 pour déterminer l'astre : 1–6 le soleil, 7–9 Mannslieb, 10 Morrslieb. | `ADE II 04 l.167` |
-| 81–84 | L'artefact a été créé par un ermite qui refuse le contact avec quiconque et dont la nature solitaire a légèrement affecté l'objet. Les Tests impliquant cet objet lorsque d'autres personnes sont présentes subissent -1 DR, tandis que ceux effectués dans la solitude bénéficient de +1 DR. | `ADE II 04 l.168` |
-| 85–89 | L'objet puise sa force dans la vitalité de son utilisateur. Chaque fois qu'il est utilisé, son utilisateur doit effectuer un Test de Résistance Intermédiaire (+0). S'il échoue, il subit un État Exténué. | `ADE II 04 l.169` |
-| 90–93 | L'individu ayant fabriqué cet objet avait beau être un puissant lanceur de sorts, il était piètre artisan. Cet artefact possède le Défaut Peu fiable. | `ADE II 04 l.170` |
-| 94–97 | L'objet est entouré d'énergies sauvages. Une créature ou un Personnage avec le Talent Seconde vue peut voir l'objet aussi clairement qu'un phare, même s'il est rangé dans un fourreau ou un sac à dos. Le porteur ne peut pas espérer se cacher de ceux dotés de Seconde vue. | `ADE II 04 l.171` |
-| 98–99 | L'objet est vampirique. Tous les matins, il doit être enduit du sang de l'utilisateur jusqu'à satiété (équivalent à une Blessure) pour que ses effets magiques persistent. Si l'objet devient inactif, l'équivalent en sang de trois Blessures de l'utilisateur est nécessaire pour le réactiver. | `ADE II 04 l.172` |
-| 100 | L'objet tire sa puissance d'un farfadet capturé, piégé à l'intérieur d'un ornement imposant ou d'un énorme pommeau. Il est retenu prisonnier par magie, mais peut effectuer un Test de Crochetage Difficile (-20) avec une Dex de 58 une fois par jour. S'il réussit, il prend temporairement le contrôle. Il est toujours piégé physiquement à l'intérieur de l'artefact, mais un bruit métallique se fait entendre tandis qu'il lutte contre ses liens. Au cours des 24 prochaines heures, il peut essayer de lancer trois sorts du Domaine de la Vie à avec une FM de 47. Il choisit les sorts les plus gênants susceptibles d'humilier le porteur (comme soigner un adversaire pendant le combat). Les farfadets sont capricieux et cruels ; s'il est libéré, il peut décider de tourmenter ses sauveurs. | `ADE II 04 l.179` |
-| 101–111 | L'énergie magique est faiblement liée à l'artefact. Chaque fois qu'il est utilisé, le porteur doit effectuer un Test de Focalisation Accessible (+20). S'il échoue, le porteur doit effectuer un lancer sur le Tableau des Incantations Imparfaites Mineures (WFJDR, page 234), car la magie sauvage s'évapore. Les Personnages sans la Compétence Focalisation échouent automatiquement ce Test. | `ADE II 04 l.180` |
-| 112–129 | L'objet est entouré d'énergie magique. Si quelqu'un lance un sort dans un rayon de 10 mètres du porteur, cette personne subit les Vents Tourbillonnants (WFJDR, page 238). | `ADE II 04 l.181` |
-| 130–137 | L'énergie magique est à peine liée à l'artefact. Chaque fois qu'il est utilisé, le porteur doit effectuer un Test de Focalisation Intermédiaire (+0). S'il échoue, le porteur doit effectuer un lancer sur le Tableau des Incantations Imparfaites Mineures (WFJDR, page 234), car la magie sauvage s'évapore. Les Personnages sans la Compétence Focalisation échouent automatiquement ce Test. | `ADE II 04 l.182` |
-| 138–140 | Un gros morceau de malepierre a été utilisé pour la création de cet artefact. Ce dernier est une source de Corruption Modérée (WFJDR, page 182). | `ADE II 04 l.183` |
-
-**Voir aussi** : [Fabriquer un artefact magique](#fabriquer-un-artefact-magique--ade-ii-04), [Tableau de créature aléatoire](#tableau-de-créature-aléatoire--ade-ii-04), [Identifier un artefact magique](#identifier-un-artefact-magique--ade-ii-04).
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesparticularites-et-maledictions-ade-ii-04)
-
----
-
-## Enchantements temporaires — ADE II 04
-
-**Source :** ADE II 04 l.289-297.
-
-> « Le MJ doit choisir les situations pouvant entraîner un enchantement temporaire sur un objet. À titre indicatif, de tels enchantements ne durent généralement pas plus de 1d100 jours et sont rarement aussi puissants que leur version définitive. Pour déterminer les effets d'un enchantement temporaire, effectuez un lancer sur le tableau associé, mais divisez résultat du dé par deux. L'effet ne dure que 1d100 jours. » — `ADE II 04 l.293`
-
-> « Il obtient 82. Normalement, sa hache recevrait l'effet De mort languissante. Cependant, le résultat est divisé et tombe à 41 : une lame robuste. » — `ADE II 04 l.295`
-
-**Voir aussi** : [Trouver un artefact magique](#trouver-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](#particularités-et-malédictions--ade-ii-04).
-
-**Implémente :** [État calculé](../implemente.generated.md#4eactivitesenchantements-temporaires-ade-ii-04)
-
----
-
 ## Règles optionnelles connexes
 
 | Règle | Source | Flag / Note |
@@ -976,6 +1133,7 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 - [`maladies.md`](maladies.md) — Flux Sanglant (événement 53-56).
 - [`destin.md`](destin.md) — Points de Chance, Points de Destin.
 - [`psychologie.md`](psychologie.md) — Traits Psychologiques, Trauma (lien Convalescence).
+- [`intrigue.md`](intrigue.md) — Activités d’intrigue : observer, se renseigner, persuader, calomnier, redorer sa réputation (HEPG 51, SWC 07).
 - [`deplacement.md`](deplacement.md) — Étapes de voyage (Activités EDOC).
 
 ---
@@ -1122,6 +1280,18 @@ Les cinq Activités : *Pénitence*, *Entraînement avec une arme inhabituelle*, 
 
 **Source :** ACE 12 l.9-15.
 
+### Règle
+
+#### Péché et Colère des dieux › Pénitence entre deux aventures
+
+**Pour perdre des Points de Péché**, après un pèlerinage. Test de Prière Accessible (+20) : (ACE 12 l.13, ACE 12 l.15)
+
+- **Réussi** : 1 Point de Péché en moins, ou 2 à +4 DR ou plus. (ACE 12 l.15)
+- **Raté** : Exténué, le premier jour de la prochaine aventure. (ACE 12 l.15)
+- **Maladresse** : lance plutôt sur la table de la Colère des dieux. (ACE 12 l.15)
+
+### Preuves
+
 Pèlerinage à Altdorf (ou parcours des chemins saints si déjà sur place) pour se défaire de Points de Péché accumulés.
 
 > « Après un pèlerinage adéquat, faites un Test de **Prière Accessible (+20)**. Si vous réussissez, enlevez 1 point de Péché, ou 2 sur un Succès Impressionnant (+4 DR) ou mieux. Si vous échouez ce Test, vous subissez 1 État *Exténué* le premier jour de votre prochaine aventure : vous souffrez d'une fatigue physique et spirituelle. Si vous faites une Maladresse sur le jet, réalisez un Test sur le Tableau de la Colère des Dieux (**WFJDR**, p. 218) à la place. » — `ACE 12 l.15`
@@ -1141,6 +1311,14 @@ Pèlerinage à Altdorf (ou parcours des chemins saints si déjà sur place) pour
 
 **Source :** ACE 12 l.17-21.
 
+### Règle
+
+#### Se battre › Arme inhabituelle
+
+**Pour maîtriser une arme très particulière.** Test de Corps à corps ou de Projectiles Complexe (−10), selon l'arme. Raté, tu réessaieras après la prochaine aventure. (ACE 12 l.19, ACE 12 l.21)
+
+### Preuves
+
 Maîtriser une arme trop singulière pour un usage immédiat (ex. l'arme de Harald l'Infâme) exige un entraînement dédié.
 
 > « Après ce difficile entraînement, faites un Test de **Corps à corps** ou de **Projectiles Complexe (−10)** selon la spécialisation de l'arme que vous tentez de maîtriser. Si le Test réussit, vous avez maîtrisé l'arme. Si vous échouez, le Personnage devra attendre le prochain moment de pause après une aventure pour recommencer. » — `ACE 12 l.21`
@@ -1156,6 +1334,23 @@ Maîtriser une arme trop singulière pour un usage immédiat (ex. l'arme de Hara
 ## Tester des objets magiques (ACE)
 
 **Source :** ACE 12 l.23-42.
+
+### Règle
+
+#### Trouver un objet magique › Comprendre comment il marche
+
+**Quand il lui faut un code, un geste ou une énigme** : Test de Recherche Complexe (−10). (ACE 12 l.27, ACE 12 l.29)
+
+| DR | Ce que tu apprends |
+|---|---|
+| +4 ou plus | Tout ce qu'il peut faire, et ses dangers |
+| +0 à +3 | Sa fonction principale, et comment l'activer |
+| −0 à −3 | Rien d'utile |
+| −4 ou moins | Rien, et un Test contre une Exposition mineure à la Corruption |
+
+(ACE 12 l.33-42)
+
+### Preuves
 
 Étudier un artefact magique dont l'activation n'est pas évidente (code secret, geste, énigme), via la Compétence Recherche — risqué en cas d'échec sévère.
 
@@ -1179,6 +1374,25 @@ Table des résultats (`ACE 12 l.31-42`) :
 ## Mécénat (ACE)
 
 **Source :** ACE 12 l.45-49, ACE 12 l.57-65 (table).
+
+### Règle
+
+#### Argent et réputation › Mécénat
+
+**Payer un auteur de théâtre**, au lieu de placer ton argent. Une Activité *Opérations bancaires* pour donner 5 CO ou plus, une autre pour les reprendre. Fais alors un Test d'Évaluation Intermédiaire (+0) : (ACE 12 l.49)
+
+| DR | Ce que tu récupères | Et à la prochaine aventure |
+|---|---|---|
+| +6 ou plus | Ta mise et 20 % | Inverse les dés de tous tes Tests de Sociabilité avec un amateur de théâtre |
+| +3 à +5 | Ta mise | Inverse les dés d'un Test de Sociabilité avec un amateur d'art |
+| +0 à +2 | La moitié | Inverse les dés d'un Test de Sociabilité avec un amateur d'art |
+| −0 à −2 | Rien | |
+| −3 à −5 | Rien | Un noble offensé veut te provoquer en duel |
+| −6 ou moins | Rien | Un inspecteur du fisc ou un répurgateur te surveille |
+
+(ACE 12 l.57-65)
+
+### Preuves
 
 Variante d'Opération Bancaire (ch.23) pratiquée à Altdorf : sponsoriser un dramaturge prometteur plutôt qu'épargner.
 
@@ -1205,6 +1419,14 @@ Table des résultats (`ACE 12 l.57-65`) :
 
 **Source :** ACE 12 l.51-55, ACE 12 l.67.
 
+### Règle
+
+#### Se renseigner et agir › Recherche universitaire
+
+**Au Collège de magie**, pour apprendre un sort moins cher. Test de Recherche Intermédiaire (+0) : chaque DR retire 100 PX à son prix, qui reste de 100 PX au moins. Achète-le tout de suite. Inutile tant que tu connais moins de sorts que ton Bonus d'Intelligence. (ACE 12 l.53, ACE 12 l.55, ACE 12 l.67)
+
+### Preuves
+
 Consultation des bibliothèques/laboratoires d'un Collège de Magie à Altdorf pour mémoriser un sort à moindre coût.
 
 > « Une fois au Collège, réalisez un Test de **Recherche Intermédiaire (+0)**. Chaque +DR vous permet de mémoriser un sort pour 100PX de moins que son prix normal (pour un minimum de 100PX). Pour bénéficier de cette réduction, vous devez acheter le sort immédiatement. » — `ACE 12 l.55`
@@ -1217,3 +1439,4 @@ Consultation des bibliothèques/laboratoires d'un Collège de Magie à Altdorf p
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesrecherche-universitaire-ace)
 
+---

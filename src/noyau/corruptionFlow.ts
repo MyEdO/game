@@ -17,6 +17,7 @@
  *  - Effets d'éditeur : `corruptionExposure` joue l'op `corruptionExposure` (`crochetsDeCorruption`) ; gain direct
  *    via l'Effet générique `ops` (op `corruption` + champ `align` optionnel).
  */
+import { effetsAgissants } from '../engine/suspension';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -30,13 +31,14 @@ import {
   corruptionThresholdExceeded,
   corruptionEaseSteps,
   corruptionGain,
+  paradeDeLaCorruption,
   easeExposure,
   recoitLaCorruption,
   mutationLimitExceeded,
   limitesDeMutation,
   tablesDeCiblesDe,
   type ChaosAlign,
-  type ExposureLevel,
+  type FaveurDuPacte,
   type Mutation,
 } from '../engine/corruption';
 import {
@@ -45,6 +47,7 @@ import {
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { collectionDuCatalogue, depenseOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { TABLES_DE_CIBLES } from '../data/schemas/catalogue/obsessions';
@@ -62,9 +65,10 @@ import { placeDuHeros } from './compagnies';
 import { detruireLaPossession } from './possessionsFlow';
 import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
-import type { OpsCtx, SourceDExposition } from '../engine/ops';
+import { estJete } from '../engine/tests';
+import { applyOps, type OpsCtx, type SourceDExposition } from '../engine/ops';
 import { partageLaCorruption } from '../engine/possession';
-import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
+import { type Applique, type FaitDeCorruption, type FaitDeReserve, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { pushReveal } from './combatEffects';
@@ -72,7 +76,7 @@ import { jouerLeGainDeCorruption } from './triggeredEffects';
 import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
 import { tenuParUnHumain } from './sieges';
-import { gardeDeDeuxJets, plusHaut, tableStep, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
+import { gardeDeDeuxJets, monoStep, plusHaut, tableStep, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
 import { rollSansPilote } from './testSansFenetre';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
@@ -96,8 +100,8 @@ export function testDExposition(nature: NatureDInfluence, difficulty: Difficulty
 
 /** Le pending du Test d'EXPOSITION que pose le crochet (`crochetsDeCorruption`) : nature imposée par la
  *  source (`natureFixee`), ou indéterminée — le joueur tranche, la modale part de `NATURES_D_INFLUENCE[0]`. */
-function expositionPending(heroId: string, level: PendingCorruption['level'], nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, cat: Catalogue): PendingCorruption {
-  return { heroId, level, ...testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat), natureFixee: nature != null, difficulteFixee: difficulty, menace: 'corruption' };
+function expositionPending(heroId: string, { niveau, surEchec, mutation, align }: ExpositionDue, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, cat: Catalogue): PendingCorruption {
+  return { heroId, level: niveau, ...(surEchec === undefined ? {} : { surEchec }), ...(mutation && { mutation }), ...(align ? { align } : {}), ...testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat), natureFixee: nature != null, difficulteFixee: difficulty, menace: 'corruption' };
 }
 
 /**
@@ -170,31 +174,34 @@ export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 
       if (!recoitLaCorruption(cible, cat)) return [];
       const lies = liesParLaCorruption(get(), cible);
       const dus = lies.length ? new Set(testsDusParLesLies(get, set, cible, lies, source)) : new Set([cible.id]);
-      return [cible, ...lies].filter((c) => dus.has(c.id)).flatMap((c) => exposerSousAbri(get, set, c, source.niveau, nature, difficulty));
+      return [cible, ...lies].filter((c) => dus.has(c.id)).flatMap((c) => exposerSousAbri(get, set, c, source, nature, difficulty));
     },
   };
 }
 
-/** L'Exposition de `c` au niveau `niveau` de la source, que son abri atténue (`corruptionEaseSteps`) : son Test, ou le fait
+/** Ce qu'une source d'Exposition coûte à qui la subit : son niveau, les Points en plus d'un échec, la mutation qu'impose le seuil, sa Puissance. */
+type ExpositionDue = Pick<SourceDExposition, 'niveau' | 'surEchec' | 'mutation' | 'align'>;
+
+/** L'Exposition de `c` au niveau de la source, que son abri atténue (`corruptionEaseSteps`) : son Test, ou le fait
  *  de sa protection quand l'abri l'annule. VDM 05 l.269 */
-function exposerSousAbri(get: Get, set: Set, c: Combatant, niveau: ExposureLevel, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined): EntreeDuJournal[] {
-  const level = easeExposure(niveau, corruptionEaseSteps(c));
-  if (level) return ouvrirLExposition(get, set, c, level, nature, difficulty);
+function exposerSousAbri(get: Get, set: Set, c: Combatant, { niveau: impose, ...due }: ExpositionDue, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined): EntreeDuJournal[] {
+  const niveau = easeExposure(impose, corruptionEaseSteps(c));
+  if (niveau) return ouvrirLExposition(get, set, c, { ...due, niveau }, nature, difficulty);
   return [entreeDeFait(c, { genre: 'corruption', cible: c.id, camp: campOf(c), valeur: 0, contre: 'protection' })];
 }
 
-/** Le Test d'Exposition de `cible` au niveau `level` : sa modale s'il est tenu par un siège humain, sinon joué par la porte
+/** Le Test d'Exposition de `cible` à `due` : sa modale s'il est tenu par un siège humain, sinon joué par la porte
  *  sans pilote. LDB 19 l.29 */
-function ouvrirLExposition(get: Get, set: Set, cible: Combatant, level: ExposureLevel, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined): EntreeDuJournal[] {
+function ouvrirLExposition(get: Get, set: Set, cible: Combatant, due: ExpositionDue, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   if (tenuParUnHumain(get(), cible.id)) {
-    poseCorruptionPending(get, set, expositionPending(cible.id, level, nature, difficulty, cat));
-    return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: level })];
+    poseCorruptionPending(get, set, expositionPending(cible.id, due, nature, difficulty, cat));
+    return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: due.niveau })];
   }
   const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
   return rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
     { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
-    ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl, cat)),
+    ...denouementDExposition(get, set, cible, corruptionGain(due.niveau, tst.success, tst.sl, cat, due.surEchec), due.align, due.mutation),
   ]);
 }
 
@@ -228,15 +235,15 @@ function testsDusParLesLies(get: Get, set: Set, cible: Combatant, lies: readonly
 /** DÉNOUEMENT d'un Test d'Exposition joué : les `gain` Points dus (`corruptionGain`), puis le seuil
  *  (`gainCorruption`). Partagé par la modale (`resolveCorruptionPending`) et le Test sans siège. LDB 19 l.35 ;
  *  LDB 19 l.48 ; LDB 19 l.58 */
-function denouementDExposition(get: Get, set: Set, hero: Combatant, gain: number, align?: ChaosAlign): EntreeDuJournal[] {
+function denouementDExposition(get: Get, set: Set, hero: Combatant, gain: number, align?: ChaosAlign, mutation?: Id<'mutation'>): EntreeDuJournal[] {
   if (gain <= 0) return [];
-  return gainCorruption(get, set, hero, gain, align);
+  return gainCorruption(get, set, hero, gain, align, mutation);
 }
 
-/** Les Points que doit le Test d'Exposition jeté de la fenêtre `pc` (`corruptionGain`) ; 0 pour un Test de seuil.
+/** Les Points que doit le Test d'Exposition (`corruptionGain`) jeté de la fenêtre `pc` ; 0 pour un Test de seuil.
  *  LDB 19 l.35 ; LDB 19 l.48 ; LDB 19 l.58 */
 export function gainDeLExposition(pc: PendingCorruption, cat: Catalogue): number {
-  return pc.kind === 'seuil' || pc.roll == null ? 0 : corruptionGain(pc.level ?? 'mineure', !!pc.success, pc.sl ?? 0, cat);
+  return pc.kind === 'seuil' || pc.roll == null ? 0 : corruptionGain(pc.level ?? 'mineure', !!pc.success, pc.sl ?? 0, cat, pc.surEchec);
 }
 
 /** Le fait du gain de `n` Points de Corruption par `hero` sur l'état `s`, sans rien appliquer : aucun pour qui ne la
@@ -252,13 +259,54 @@ export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle' | 'scene'>, hero: C
   return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: n, total: (hero.corruption ?? 0) + n };
 }
 
+/** Le genre de l'étape où un personnage pare un gain de Corruption. HEPG 48 l.33 */
+export const PARADE_DE_LA_CORRUPTION = 'paradeDeLaCorruption';
+
+/**
+ * LA PORTE UNIQUE d'un gain de `n` Points de Corruption liés à `align` par `hero` : la parade qu'il peut tenter
+ * (`paradeDeLaCorruption`) s'ouvre d'abord à son étape, et rien ne s'écrit avant son verdict (applier
+ * `PARADE_DE_LA_CORRUPTION`) ; sans parade, le gain est reçu (`recevoirLaCorruption`). HEPG 48 l.33
+ */
+export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, align?: ChaosAlign, mutation?: Id<'mutation'>): Applique {
+  const { catalogue: cat } = get();
+  const fait = faitDuGainDeCorruption(get(), hero, n, cat);
+  const parade = fait && !('contre' in fait) && n > 0 ? paradeDeLaCorruption(hero, align, cat) : undefined;
+  if (!parade) return recevoirLaCorruption(get, set, hero, n, align, mutation);
+  const { skill, difficulty, aggravee } = parade;
+  pushStep(set, (index) => monoStep({
+    id: `${PARADE_DE_LA_CORRUPTION}-${hero.id}-${index}`, kind: PARADE_DE_LA_CORRUPTION, actor: hero, icon: 'navigation/mutation',
+    difficulty, ligne: { test: { skill } }, label: t('step.paradeDeLaCorruption'),
+    stake: combatStakeRef(aggravee ? 'combat-parade-de-corruption-aggravee' : 'combat-parade-de-corruption', { values: { gain: n } }, cat),
+    meta: { gainPare: { n, ...(align ? { align } : {}), ...(mutation && { mutation }), ...(aggravee ? { aggravee } : {}) } },
+  }, cat), mutationPurpose(get));
+  return [];
+}
+
+/** Paie d'un Point de Corruption la relance d'un Sombre Pacte par `hero` ; sous la faveur `faveur`, le Point vient de sa
+ *  Puissance, et les effets qu'elle laisse se posent. LDB 19 l.17 ; HEPG 48 l.29 */
+export function payerLePacte(get: Get, set: Set, hero: Combatant, faveur: FaveurDuPacte | undefined): Applique {
+  const { catalogue: cat, forgerUnId } = get();
+  const sortie = gainCorruption(get, set, hero, 1, faveur?.align);
+  if (faveur) sortie.push(...applyOps(hero, [{ op: 'effetsDeclenches', effet: faveur.effet, effects: faveur.effects }], {
+    catalogue: cat, idNeuf: forgerUnId, auteurId: hero.id, source: { kind: 'regle', id: faveur.regle }, now: get().gameTime,
+  }));
+  return sortie;
+}
+
+/** La Chance que `depense` retire à `hero` sous l'effet `fortuneCorruptrice` lui donne autant de Points de Corruption, au
+ *  journal. Appelée après chaque dépense. CRB 070 l.203 */
+export function corrompreParLaChance(get: Get, set: Set, hero: Combatant, depense: FaitDeReserve | null): void {
+  if (!depense || depense.champ !== 'fortune' || depense.valeur >= 0 || !effetsAgissants(hero).some((e) => e.fortuneCorruptrice)) return;
+  journaliser(get, set, gainCorruption(get, set, hero, -depense.valeur), 'information', { actorId: hero.id });
+}
+
 /**
  * Ajoute `n` Points de Corruption à `hero`, applique seuil → mutation → limites.
  * Mute le héros EN PLACE (l'appelant pousse le patch de re-rendu) et renvoie les
- * lignes de journal et le fait de Corruption. La révélation (dés du Test/de la table) est poussée en étape d'AFFICHAGE de
+ * lignes de journal et le fait de Corruption. `mutation`, celle qu'impose l'échec du Test de seuil (SYL 35 l.97). La révélation (dés du Test/de la table) est poussée en étape d'AFFICHAGE de
  * la séquence en cours (`pushReveal` — jet SUBI, montré puis acquitté).
  */
-export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, align?: ChaosAlign): Applique {
+function recevoirLaCorruption(get: Get, set: Set, hero: Combatant, n: number, align: ChaosAlign | undefined, mutation: Id<'mutation'> | undefined): Applique {
   const sortie: Applique = [];
   const s = get();
   const cat = s.catalogue;
@@ -284,7 +332,7 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
     lines.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: hero.id, nom: nomDe(hero) }, test: 'seuil', sujet }));
     // `menace: 'mutation'` : l'échec du Test de seuil fait MUTER (LDB 19 l.70) → c'est le Test qui « résiste
     // à la Mutation » du talent Résistance (Menace), LDB 10 l.1016-1020.
-    const seuil: PendingCorruption = { heroId: hero.id, kind: 'seuil', test, align, menace: 'mutation' };
+    const seuil: PendingCorruption = { heroId: hero.id, kind: 'seuil', test, align, ...(mutation && { mutation }), menace: 'mutation' };
     poseCorruptionPending(get, set, seuil);
     return sortie;
   }
@@ -293,7 +341,7 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   // renoncement. Le Test est donc jeté ici et la mutation appliquée d'office.
   lines.push(...rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
     { sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success },
-    ...(tst.success ? [] : applyMutation(get, set, hero, align)),
+    ...(tst.success ? [] : applyMutation(get, set, hero, align, undefined, mutation)),
   ]));
   return sortie;
 }
@@ -392,10 +440,10 @@ function natureStep(get: Get, table: ReturnType<typeof natureDeMutationDe>, hero
 }
 
 /** La spec de l'étape à table du Tableau de Corruption `tableId` pour le porteur `porteurId`, de genre `kind` : celle de
- *  la mutation d'un héros (`mutationTable`, sa charge `mutation`) comme celle de la mutation d'une variante d'espèce
- *  (`creationEnCours.ts`, #6048), que leurs appliers lisent par la ligne tirée (`mutationOfRow`, `mutationSubTableFor`). */
+ *  la mutation d'un héros (`mutationTable`, sa charge `mutation`) comme celle de la mutation d'une variante d'espèce ou
+ *  d'une option de création (`meta`, `creationEnCours.ts`, #6048), que leurs appliers lisent par la ligne tirée (`mutationOfRow`, `mutationSubTableFor`). */
 function mutationTableSpec(
-  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue,
+  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue, meta?: TableSpec['meta'],
 ): TableSpec {
   return {
     id: `mutation-table-${tableId}-${porteurId}`,
@@ -403,15 +451,16 @@ function mutationTableSpec(
     label: stepDetail(t('step.mutation'), mutationTablePlayerLabel(tableId, cat)),
     table: { tableId },
     ...(mutation ? { mutation: { ...mutation, tableId } } : {}),
+    ...(meta ? { meta } : {}),
     stake: combatStakeRef('mutation-tableau', undefined, cat),
   };
 }
 
 /** L'étape à table de `mutationTableSpec`, tirée une fois. */
 export function mutationTableStep(
-  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue,
+  kind: GenreDEtape, porteurId: string, tableId: string, mutation: PendingMutationStep | undefined, cat: Catalogue, meta?: TableSpec['meta'],
 ): BuiltCascadeStep | undefined {
-  return tableStep(mutationTableSpec(kind, porteurId, tableId, mutation, cat));
+  return tableStep(mutationTableSpec(kind, porteurId, tableId, mutation, cat, meta));
 }
 
 /** L'étape à table de la mutation du héros, par `etapeDeMutation`. */
@@ -419,7 +468,7 @@ function mutationTableDuHeros(get: Get, hero: Combatant, tableId: string, ctx: P
   return etapeDeMutation(get, hero, mutationTableSpec('mutationTable', hero.id, tableId, ctx, get().catalogue));
 }
 
-/** L'étape à table de la Cible n° `ctx.cibles.length` que tire la mutation atteinte (`ctx.ligne`). EDOC 12 l.217, l.241 */
+/** L'étape à table de la Cible n° `ctx.cibles.length` que tire la mutation atteinte (`ctx.ligne`). EDOC 12 l.217, l.234 */
 function cibleStep(get: Get, hero: Combatant, table: TableDeCibles, ctx: PendingMutationStep): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   return etapeDeMutation(get, hero, {
@@ -432,7 +481,7 @@ function cibleStep(get: Get, hero: Combatant, table: TableDeCibles, ctx: Pending
   });
 }
 
-/** La mutation `m` atteinte, ses `cibles` tirées : l'étape de sa Cible suivante, sinon son attache. EDOC 12 l.217, l.241 */
+/** La mutation `m` atteinte, ses `cibles` tirées : l'étape de sa Cible suivante, sinon son attache. EDOC 12 l.217, l.234 */
 function suiteDeLaMutation(get: Get, set: Set, hero: Combatant, m: Mutation, ctx: PendingMutationStep, cibles: string[]): { insert: BuiltCascadeStep[] } | { applique: EntreeDuJournal[] } | undefined {
   const table = tablesDeCiblesDe(m)[cibles.length];
   if (table) {
@@ -471,8 +520,8 @@ function jetQuiEpargne(franchit: readonly [boolean, boolean], get: Get, etape: T
 /** Applique la MUTATION (l.82-91) : −BFM Points, d100 corps/esprit par espèce, tirage sur le
  *  Tableau de Corruption physique/mentale, effets dérivés, puis LIMITES (l.87) → damné. Rend le fait du débit, aucun
  *  s'il ne retire rien. L'alignement `align` de la source vise les deux tables ; `colonnes`, la table de chaque nature
- *  qu'elle désigne. EDOC 13 l.143 */
-export function applyMutation(get: Get, set: Set, hero: Combatant, align?: ChaosAlign, colonnes?: ColonnesDeMutation): EntreeDuJournal[] {
+ *  qu'elle désigne ; `imposee`, la mutation qui vient sans dé. EDOC 13 l.143 ; SYL 35 l.97 */
+export function applyMutation(get: Get, set: Set, hero: Combatant, align?: ChaosAlign, colonnes?: ColonnesDeMutation, imposee?: Id<'mutation'>): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   if (!recoitLaCorruption(hero, cat)) return [];
   const table = natureDeMutationDe(hero.species, cat);
@@ -481,6 +530,8 @@ export function applyMutation(get: Get, set: Set, hero: Combatant, align?: Chaos
   // mutation) que la séquence en cours exclut.
   const avant = hero.corruption ?? 0;
   hero.corruption = Math.max(0, avant - bonus(effectiveChar(hero, 'force-mentale', cat)));
+  const debit = hero.corruption === avant ? [] : [entreeDeFait(hero, { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: hero.corruption - avant, total: hero.corruption })];
+  if (imposee) return [...debit, ...finishMutation(get, set, hero, mutationOfRow(imposee, undefined, cat), [])];
   // Les dés de la mutation sont des étapes à TABLE CHAÎNÉES, poussées NON RÉSOLUES (#1426) : chaque
   // ligne tirée insère la suivante (appliers `mutationNature`/`mutationTable`), et AUCUNE mutation
   // n'est attachée avant que le DERNIER dé ne tombe (parité avec l'offre de Déviation). Ce qu'il
@@ -488,7 +539,7 @@ export function applyMutation(get: Get, set: Set, hero: Combatant, align?: Chaos
   // qui tient la victime, résolution d'office si nul siège ne la tient — l'option « Dés fixés » n'y
   // ajoute que la POSE. Les dés tombent au RANG de leur étape, jamais tous à l'appel.
   pushStep(set, (index) => natureStep(get, table, hero, align, colonnes, index, cat), mutationPurpose(get));
-  return hero.corruption === avant ? [] : [entreeDeFait(hero, { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: hero.corruption - avant, total: hero.corruption })];
+  return debit;
 }
 
 /** Le genre du dé de la mutation à l'entrée d'un Niveau de carrière. EDOC 13 l.143 */
@@ -548,7 +599,7 @@ export function resolveRenounce(get: Get, set: Set, renounce: boolean): void {
     if (fait) lines.push(entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') }));
     pushReveal(get, set, { kind: 'mutation', title: t('cor.renounceTitle'), lines: [], subjectId: hero.id }, { faits: fait ? [fait] : [] });
   } else {
-    lines.push(...applyMutation(get, set, hero, pr.align));
+    lines.push(...applyMutation(get, set, hero, pr.align, undefined, pr.mutation));
   }
   set({ ...touchActors(get()) });
   journaliser(get, set, lines, 'information', { actorId: hero.id });
@@ -589,14 +640,14 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
   if (pc.kind === 'seuil') {
     const renier = !!depenseOfferteDe('resilience', 'je-te-renie', get().catalogue);
     if (!pc.success && renier && valeurDeLaReserve(hero, 'perteDeResilience') > 0) {
-      set({ pendingRenounce: { heroId: hero.id, testRoll: pc.roll, testTarget: pc.target ?? 0, align: pc.align } });
+      set({ pendingRenounce: { heroId: hero.id, testRoll: pc.roll, testTarget: pc.target ?? 0, align: pc.align, ...(pc.mutation && { mutation: pc.mutation }) } });
     } else if (!pc.success) {
-      for (const l of applyMutation(get, set, hero, pc.align)) get().ecrireAuJournal(l);
+      for (const l of applyMutation(get, set, hero, pc.align, undefined, pc.mutation)) get().ecrireAuJournal(l);
     }
     set({ ...touchActors(get()) });
     return;
   }
-  for (const l of denouementDExposition(get, set, hero, gainDeLExposition(pc, get().catalogue), pc.align)) get().ecrireAuJournal(l);
+  for (const l of denouementDExposition(get, set, hero, gainDeLExposition(pc, get().catalogue), pc.align, pc.mutation)) get().ecrireAuJournal(l);
   set({ ...touchActors(get()) });
 }
 
@@ -630,7 +681,7 @@ export function reglagesDeCorruption(get: Get, set: Set): Pick<CorpsDesReglages,
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['mutationNature', 'mutationTable', 'mutationCible', MUTATION_DE_CARRIERE] as const;
+export const GENRES_D_ETAPE = ['mutationNature', 'mutationTable', 'mutationCible', MUTATION_DE_CARRIERE, PARADE_DE_LA_CORRUPTION] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -663,13 +714,21 @@ export const TABLES = {
       return suiteDeLaMutation(get, set, hero, m, { ...ctx, ligne: { id: rolled.id, roll: rolled.roll } }, []);
     },
     /** ÉTAPE de CIBLE : la LIGNE tirée (`result.id`) est la Cible d'un Trait que la mutation atteinte octroie ; la
-     *  suivante est INSÉRÉE, ou la mutation attachée. EDOC 12 l.217, l.241 */
+     *  suivante est INSÉRÉE, ou la mutation attachée. EDOC 12 l.217, l.234 */
     mutationCible: (get, set, step, hero) => {
       const { catalogue: cat } = get();
       const ctx = step.mutation;
       const rolled = step.table?.result;
       if (!ctx?.ligne || !rolled || !hero || !recoitLaCorruption(hero, cat)) return;
       return suiteDeLaMutation(get, set, hero, mutationOfRow(ctx.ligne.id, ctx.ligne.roll, cat), ctx, [...(ctx.cibles ?? []), rolled.id]);
+    },
+    /** Le verdict d'une parade : réussie, le gain est écarté ; ratée, il est reçu, ses DR d'échec en plus quand elle s'aggrave.
+     *  HEPG 48 l.33 */
+    [PARADE_DE_LA_CORRUPTION]: (get, set, step, hero) => {
+      const pare = step.meta?.gainPare;
+      if (!pare || !hero || !estJete(step.result)) return;
+      if (step.result.success) return { applique: [entreeDeFait(hero, { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: 0, contre: 'protection' })] };
+      return { applique: recevoirLaCorruption(get, set, hero, pare.n + (pare.aggravee ? Math.max(0, -step.result.sl) : 0), pare.align, pare.mutation) };
     },
     /** Le dé de la mutation à l'entrée d'un Niveau : sa réussite ouvre la séquence de mutation. EDOC 13 l.143 */
     [MUTATION_DE_CARRIERE]: (get, set, step, hero) => {

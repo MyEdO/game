@@ -215,6 +215,8 @@ import {
   idsDuBatiment,
   integritesDeLieu,
   type SorteDeDocument,
+  sourceDeLaGraine,
+  procedureDeLaVoie,
 } from '../noyau/index';
 import { pluriel, t, type MsgKey } from '../i18n';
 import { libelleDuStatut } from '../noyau/index';
@@ -564,8 +566,9 @@ export interface ZonesDeLEditeur {
    * porte ou si sa fiche ouvre une liste de sorts sans imprimer les siens, ses sorts choisis (`combat.spells`) ; son
    * profil personnalisé (`statblock`), champ par champ ; puis sa contrepartie d'amateur des arts (`amateur`), son
    * marchand (`merchant`), son jeu de taverne (`tavernGame`), sa veille des malades (`veilleLesMalades`), son
-   * importance (`important`), son apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par emplacement de palette, son
-   * animation (`anim`) et, d'une coque, son véhicule (`vehicule`), ses Améliorations (`upgrades`) et ses postes (`postes`),
+   * importance (`important`), son apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par
+   * emplacement de palette, son animation (`anim`) et, d'une coque, son véhicule (`vehicule`), ses Améliorations
+   * (`upgrades`) et ses postes (`postes`), et, d'un membre d'équipage, sa station (`station`),
    * au contexte de sa fiche (`choixDuChamp`) : un preset, chacun de ceux que le narratif déclare, par son nom (toute référence narrative
    * offre les entrées du registre qu'elle désigne, `entreesNarratives`) ; un dialogue, chacun de ceux que sa scène
    * déclare (`dialoguesDeLaScene`) ; un poste neuf ou la pièce d'un poste, chaque engin de siège (`siegeEngines`), un
@@ -953,7 +956,7 @@ function ligneDeLArete(s: SessionDEdition): Ligne[] {
 /** Le nom de l'entité `ent` de la scène éditée de `s` : celui que l'auteur lui donne, celui de sa fiche
  *  (`nomDEntite`), ou sa sorte. */
 const nomALEcran = (s: SessionDEdition, ent: Scene['entities'][number]): string =>
-  nomDEntite(ent, presetDuNarratif(projetEdite(s).narratif), s.catalogue) ?? t(`ecran.editeur.entite.${ent.kind}`);
+  nomDEntite(ent, presetDuNarratif(projetEdite(s).narratif), sourceDeLaGraine, s.catalogue) ?? t(`ecran.editeur.entite.${ent.kind}`);
 
 /** L'entrée sélectionnée de la session `s` : son nom et sa case, `undefined` hors d'une entrée sélectionnée. */
 function entreeDeLaSelection(s: SessionDEdition): { nom: string; x: number; y: number; z: number } | undefined {
@@ -1323,7 +1326,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
     const talents = p.talentsDeCarriere?.[id] ?? [];
     const competences = p.competencesDeCarriere?.[id] ?? [];
     const slots = skillSlots(levels, niveau, cat);
-    const { designations } = designationsDeCarriere(id, niveau, competences, cat);
+    const { designations } = designationsDeCarriere(levels, niveau, competences, cat);
     const sans = <T>(table: Readonly<Record<string, T>> | undefined, cle: string) => Object.fromEntries(Object.entries(table ?? {}).filter(([c]) => c !== cle));
     return [
       choix(cle, t(id === actuelle?.id ? 'ecran.editeur.carriere.actuelle' : 'ecran.editeur.carriere', { carriere: entreeDe('careers', id, cat)!.label }), [
@@ -1992,8 +1995,8 @@ function boutonsDesCouchages(prefixe: string, couchages: ReturnType<typeof couch
  *  chacun nommé avec son type, le bouton qui le retire, refusé avec sa raison (`{ geste: 'supprimer', element }`,
  *  `refusDeRetrait`), et, s'il héberge, chaque couchage qu'il vend, à retirer, et le choix de celui à ajouter
  *  (`couchagesDeLEtablissement`), son tirage (`elementsDuTirage`), et le formulaire qui change l'identifiant de chacune de ses offres, adressée par lui
- *  (`identifiantsDesElements`), puis un bouton par type d'établissement (`typesDEtablissement`, `{ geste: 'ajouterEtablissement',
- *  kind }`) ; puis le formulaire qui change l'identifiant de chaque siège de son gouvernement. #3606 #4277 #5476 */
+ *  (`identifiantsDesElements`), chaque siège de son gouvernement, puis un bouton par type d'établissement (`typesDEtablissement`, `{ geste: 'ajouterEtablissement',
+ *  kind }`). #3606 #4277 #5476 */
 function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choix | Ligne | Bouton | Formulaire)[] {
   const plan = planDuLieuOuvert(s);
   const ouvert = plan?.lieu.id === lieu.id;
@@ -2020,8 +2023,8 @@ function propresDuLieu(s: SessionDEdition, lieu: DonneeDuPorteur['lieu']): (Choi
         ...identifiantsDesElements('offre', (e.offres ?? []).map((o) => o.id), (id) => t('ecran.editeur.offre.identifier', { id }), e.id),
       ];
     }),
-    choix('lieu/etablissement/ajouter', t('ecran.editeur.lieu.etablissement.ajouter'), types.map((sv) => boutonDEdition(`lieu/etablissement/ajouter/${sv.id}`, sv.label, { geste: 'ajouterEtablissement', kind: sv.id })), 'liste'),
     ...identifiantsDesElements('siege', (lieu.gouvernement?.sieges ?? []).map((x) => x.id), (id) => t('ecran.editeur.siege.identifier', { id })),
+    choix('lieu/etablissement/ajouter', t('ecran.editeur.lieu.etablissement.ajouter'), types.map((sv) => boutonDEdition(`lieu/etablissement/ajouter/${sv.id}`, sv.label, { geste: 'ajouterEtablissement', kind: sv.id })), 'liste'),
   ];
 }
 
@@ -2671,7 +2674,7 @@ export function reperesDuPlan(s: SessionDEdition) {
   const carte = s.document === 'carte' && projetEdite(s).worldMap;
   if (!carte) return {};
   const { places, routes, label, id } = carte;
-  return { titre: label || id, routes, taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
+  return { titre: label || id, routes: routes.map((r) => ({ ...r, mer: procedureDeLaVoie(r.voie?.id) === 'mer' })), taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
 }
 
 /** Les zones natives du placement ; le projet y ajoute le titre, la sortie et l'inspecteur du pion choisi. */

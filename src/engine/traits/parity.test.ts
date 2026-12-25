@@ -18,6 +18,11 @@ import type { TraitInstance } from '../statEntry';
 
 // Traits dont la mécanique vit AILLEURS que dans les helpers de `dispatch` (la raison est documentée).
 const COUVERT_AILLEURS = new Map<string, string>([
+  ['harmonise-a-la-magie', 'SWC 06 l.79 : ses effets sont rangés avec les Vents tourbillonnants, que tire `tirerLesVents`'],
+  // Marques d'un Round posées par `grantTrait`, lues par la Condition `has` de l'ouverture et du DR des Dons (TOS 29 l.9).
+  ['sang-verse-pour-khaine', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
+  ['mise-a-mort-pour-khaine', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
+  ['don-de-khaine-invoque', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
   // Environnement aquatique (MSRC 15 l.137-139 / MDG 16 l.14-19 / LDB 85 l.19-21) — op passive `offTerrainMod` (terrain d’election `eau`) :
   // (1) le drapeau positionnel `Combatant.offTerrain`, re-derive par `placeCombatant` selon la tuile, module le M
   // (encumbrance) et le DR de TOUS les Tests (combat/magic/rollFlowSpecs) hors de l’eau ; (2) `eau` est TRAVERSABLE en
@@ -56,7 +61,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['salive-anticoagulante', 'Hémorragique sur Morsure — `effects` AUTHORÉ (condition hemorragique, fireTriggers onHit)'],
   ['hallucinogene', 'aura 2 m au début du Round → Test de FM → Sonné — `effects` AUTHORÉ (déclencheur onRoundStart near, fireTriggers)'],
   ['forme-de-guerriere-naiade', 'socle Peur 2 + Armure 2 à onCombatStart (grantTrait, `effects`) ; les 4 aspects tournants restent en desc (choix par Round = hook IA à câbler)'],
-  ['capricieux', 'DR d’un Test de Sociabilité ENVERS la créature ±d10 (MSRC 15 l.151) MÉCANISÉ : modulateur `vsCapricieux` du Test social → `tirerLeCapricieux` (delta de DR de la table `capricieux.json`, tirée UNE fois dans `openSkillTest`, appliqué au DR du Test résolu par `FLOWS.test`) ; authoré sur le Test d’un dialogue mené avec la créature, comme vsGroups (Animosité) / vsStatus (Statut) le sont (le contexte social de l’interlocuteur est authoré, pas auto-injecté depuis l’entité)'],
+  ['capricieux', 'DR d’un Test de Sociabilité ENVERS la créature ±d10 (MSRC 15 l.151) MÉCANISÉ : modulateur `vsCapricieux` du Test social → `drDuCapricieux` (delta de DR de la table `capricieux.json`, son d10 tiré UNE fois par Test, appliqué au DR du Test résolu par `FLOWS.test`) ; authoré sur le Test d’un dialogue mené avec la créature, comme vsGroups (Animosité) / vsStatus (Statut) le sont (le contexte social de l’interlocuteur est authoré, pas auto-injecté depuis l’entité)'],
   // Psychologie — engine/psychology.ts (parsePsychTraits)
   ['peur', 'causesPeur (parsePsychTraits)'],
   ['terreur', 'causesTerreur (parsePsychTraits)'],
@@ -68,6 +73,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['amour', 'trait psy ciblé (parsePsychTraits)'],
   ['camaraderie', 'trait psy ciblé (parsePsychTraits)'],
   ['phobie', 'trait psy ciblé ≈ Peur 1 (parsePsychTraits)'],
+  ['longue-barbe', '+10 aux Tests qui évitent ou retirent un État (op `testMod`, contexte `etat`) ; Standing +1, Or 1 au moins, auprès des Nains (op `statusMod`)'],
   ['immunite-psychologique', 'psychImmune (parsePsychTraits)'],
   // Afflictions transmises — engine/disease.ts + noyau/corruptionFlow.ts
   ['maladie', 'contraction post-combat (disease.ts — Lot D) ; arg = la maladie (rats/skavens : fievre-du-rongeur)'],
@@ -76,7 +82,11 @@ const COUVERT_AILLEURS = new Map<string, string>([
   // Reconstitution différée — op `scheduleRespawn` du Flow `onSlain` : programme la ré-invocation à
   // gameTime + d10 j (file scheduledEffects, horloge) ; fireScheduledEffects → applySummon ; précautions = cancelFlag.
   ['gardien-eternel', 'reconstitution d10 j si tué (op scheduleRespawn onDeath → crochet onReconstitution, d10 à la porte → fireScheduledEffects/applySummon ; précautions = cancelFlag), #19'],
+  ['renaissance-du-phenix', 'SWC 83 — `effects` AUTHORÉ (onDeath → Test de Langue (Magick) au DR 2 → op `scheduleRespawn` à `delayRounds` 2d10 et `blessures` 1d10 + 1d10 par DR)'],
+  ['foulee-montagnes-marecages', 'TOS 47 — `passive` : deux `skillDRBonus` bornés aux `milieux` montagne et marais, lus au site du combat'],
   ['trepas-dangereux', 'EERC 63 — `effects` AUTHORÉ (onDeath, 3 m autour du porteur → Test d’Esquive → op `wounds` 2d10, BE et PA déduits, minimum 1, fireTriggers)'],
+  ['coeur-cloue', 'FOB 15 — `effects` AUTHORÉ (onCritSubi au corps → op `banish`)'],
+  ['neant', 'RM 06 — `passive` (op `castPenalty` bloquante), `capabilities.spellImmunity`, aura (op `castingNumberMod`)'],
   ['jardin-de-cadavres', 'EERC 64 — `effects` AUTHORÉ (onSlain → op `summon` 3d10 zombies, crochetsDInvocation) ; les zombies rejoignent le camp du colosse, « toute créature vivante » reste en desc'],
   ['vigueur-mortuaire', 'aura : Instable suspendu chez les morts-vivants à portée (op `traitSuspendu`, `noyau/monde/auras.ts`)'],
   ['glas-des-morts', 'aura : +20 aux incantations de Nécromancie à portée (op `testMod`, `castingValue`)'],
@@ -91,10 +101,12 @@ const COUVERT_AILLEURS = new Map<string, string>([
   // Porteurs de Groupe (#3045) : le Trait octroie son Groupe, le reste de la discipline reste narratif.
   ['beni', 'Groupe `religion` (capabilities.grantGroups, lu par groupesDe) ; Bénédictions de PNJ sans liste de prières dans la donnée'],
   ['dresse-monture', 'Groupe `animaux-domestiques` (groupesDe) ; capacité `monture` (LDB 85 l.112 ; AA 09 l.23), lue par `accepteUnCavalier` : possession, `canMount`, `ridesEntityId`'],
-  ['dresse-cavalerie-de-choc', 'Groupe `animaux-domestiques` (groupesDe) ; charge en bon ordre (Aux Armes, formations) non modélisée'],
+  ['pavois-porte', 'capacités `monture`, `montureDeGuerre` et `monturePasPressee`, lues par `accepteUnCavalier`, `montureNonDressee` et `refusSansCourse` ; aura de la règle `prestige-du-pavois`'],
+  ['dresse-cavalerie-de-choc', 'Groupe `animaux-domestiques` (groupesDe) ; capacité `chargeDeChoc` (AA 09 l.86-90), lue par `ouvrirLaChargeDeChoc` : renverse les plus petits sur le passage de la Charge'],
   ['dresse-rapporteur', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (rapport)'],
   ['dresse-revenir-a-la-maison', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (retour au bercail)'],
   ['dresse-trait', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (animal de trait, LDB 85 l.118)'],
+  ['condamnation', 'Salzenmund 59 l.95 : `sortOuvert` (`sortsOuverts`) et `castingChar` sur la Prière (`castingCharKey`)'],
   // Disciplines de chasse (DSLF 126 l.45-59, DSLF 127 l.33-41) : apprises par l’Activité Dressage à leur Difficulté (`disciplineDeChasse`, `ciblesDeDressage`, `voiesDuTest`).
   ['dresse-creuser', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (creuser sur ordre)'],
   ['dresse-au-pied', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (rappel au pied)'],
@@ -105,12 +117,12 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['dresse-chasse-au-vol', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (chasse (Effort de chasse))'],
   ['dresse-tournoyer', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (tournoyer)'],
   ['dresse-retour-au-poing', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (retour au poing)'],
-  ['compagnon-duperie', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-divination', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-perception', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-resilience', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-discretion', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-transformation', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
+  ['compagnon-duperie', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-divination', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-perception', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-resilience', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-discretion', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-transformation', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
 ]);
 
 // Journal/MJ EN CONSCIENCE : pas d'effet moteur câblable sans système support — la desc (verbatim)
@@ -201,6 +213,8 @@ const DISPATCH = new Set<string>([
   'toile', 'vision-nocturne', 'vol',
   // Gabarits de Troll (TT 10 l.153, l.167, l.181, l.227) : `effects` (onHit conféré, onCombatStart/onTurnEnd) et `passive` (`jetDeTraitDivise`).
   'vomi-corrupteur', 'regeneration-pourrie', 'pas-une-butte', 'sage-des-eaux',
+  // `wardSaveLostToEngaged`, lu par `seuilsDeSauvegarde`. TOS 17 l.35
+  'proie-du-prince-noir',
   // Bestiaire non officiel, formes d'`intelligent` et `toile` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
   'studieux-bno', 'enflammee',
   // Atouts de STRUCTURE de siège (ADE II 8) : capabilities `structResistant`/`structImpenetrable`
@@ -214,6 +228,11 @@ const DISPATCH = new Set<string>([
   // exemption dissipation STRUCTURELLE), `grantCareerTalent` ×10 (achats hors-Carrière au tarif normal
   // — `talentEffects.careerTalentAdditions`, étendu aux Traits).
   'marque-de-khorne',
+  // HEPG 49 l.23 : `capabilities.frenzyCapable` et `charMod` passifs.
+  'aeskhaine',
+  // Bêtes d'Ulthuan (SWC 06 l.79-111 ; TOS 15 l.251) : `testMod` sous contexte d'Exposition, manœuvre et `effects`,
+  // capacités `monture` et `tetesMultiples`.
+  'vulnerable-au-froid', 'vulnerable-a-la-chaleur', 'sillage-de-feu', 'aura-de-gel', 'porteur-sans-dressage', 'tetes-multiples',
   // Marque de Tzeentch (EDOC 13 l.522-524) : `capabilities.psychType:'animosite'`+`psychCible:'nurgle'`
   // (Animosité fixe, parsePsychTraits — la réciproque Nurgle→porteur est le MÊME canal `targetedTrigger`,
   // posée côté statblocs Nurgle) + `grantGroups:['tzeentch']` + `passive` : `grantTalent` (Savoir-vivre
@@ -234,6 +253,8 @@ const DISPATCH = new Set<string>([
   // canal que Furtif, lu par le collecteur `skillDRBonus` (ops.ts) que la couche de Test générique
   // applique (`rollFlowSpecs`, spec `test`). Dispatché (passive en donnée).
   'pisteur',
+  // Démarche assurée (CRB 115 l.292) : `passive` = `testMod.terrain`, gate `drPassifs` (`engine/conditions.ts`).
+  'demarche-assuree',
   // Grimpant (LDB 85 l.160-162) : capabilities `autoClimb` + `climbFullSpeed` (donnée), lues par
   // `hasAutoClimb`/`hasClimbFullSpeed` (`traits/dispatch.ts`) → traversée verticale du pathing
   // (`path.climbTraverseFor`), coût de Mouvement plein (`franchirLArete`, `noyau/gesteDArete.ts`) et décision d'IA
@@ -258,6 +279,9 @@ const DISPATCH = new Set<string>([
   // Facilement confus (ADE3 90 l.35-37) : `effects` onCombatStart (Test d’Intelligence Facile → Sonné) et onTurnStart
   // (Test d’Intelligence Facile → retire 1 Sonné). Dispatché comme tout `effects`.
   'facilement-confus',
+  // Danse de l'épée (HEPG 30) et Dons de Khaine (TOS 29) : `grantsManeuvers`, une manœuvre par technique. Dispatchés.
+  'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
+  'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
   // Familier lié (ADE3 70 l.47, l.49 ; ADE3 68 l.9, l.35) : `effects` onDeath et onMortDuMaitre, capabilities
   // `corruptionPartagee`, `lienAuMaitre` et `lienDeVie` (`partageLaCorruption`, `estLieeAuMaitre`, `partageLaVie`,
   // `engine/possession.ts`), `bonusWoundsBFM` (`blessuresDesBonus`, `engine/characteristics.ts`).
@@ -272,6 +296,8 @@ const DISPATCH = new Set<string>([
   'sans-bras', 'sans-parole',
   // Mâchoires distensibles (LSS 53 l.35) : `effects` onHit (Empêtré à la Force de la créature). Dispatché comme tout `effects`.
   'machoires-distensibles',
+  // Obsession (HEPG 17 l.40-42) : `passive` issueDeSeance, `effects` au choix de l'issue et à l'horloge.
+  'obsession',
 ]);
 
 /** Livres fan dont un Trait propre sans champ de mécanique reste au catalogue par son seul texte : fiche

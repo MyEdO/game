@@ -47,7 +47,7 @@ import {
   type TestDeSoin,
 } from '../engine/healing';
 import type { Flow } from '../engine/flowCore';
-import { surgeryTraumas, recoverableTraumas } from '../engine/trauma';
+import { extractionDe, surgeryTraumas, recoverableTraumas } from '../engine/trauma';
 import type { Money } from '../engine/money';
 import { refusDuMontant } from './bourseFlow';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -233,7 +233,7 @@ const plaiesDeLActe = (patient: Combatant, act: ActeOperatoire): Trauma[] =>
   (act === 'reeducation' ? recoverableTraumas(patient) : surgeryTraumas(patient));
 
 /** L'état où l'infirmerie trouve ses patients : la compagnie du groupe et les bêtes qui le suivent. */
-export type EtatDesPatients = EtatDeConsommation & Pick<Jeu, 'possessions' | 'detenus' | 'battle' | 'scene' | 'partyPos'>;
+export type EtatDesPatients = EtatDeConsommation & Pick<Jeu, 'possessions' | 'detenus' | 'tourDeCampagne' | 'battle' | 'scene' | 'partyPos'>;
 
 /** Le patient `id` de l'infirmerie : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251), ou une bête qui suit le
  *  groupe (#6145). */
@@ -383,8 +383,8 @@ export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pic
   const patient = patientDe(s, patientId);
   if (!patient) return { motif: 'patientIntrouvable' };
   const remede = aUnRemede(s, patient);
-  if (!isHealable(patient, catalogueDu(s), remede)) return actesDeSoin(catalogueDu(s)).map((act) => raisonDeModeDeSoin(patient, act, catalogueDu(s), remede)).find((r) => r?.motif === 'soinMagiqueSeul')
-    ?? { motif: 'rienASoigner', qui: nomDe(patient) }; // VDM 13 l.548
+  if (!isHealable(patient, catalogueDu(s), remede)) return actesDeSoin(catalogueDu(s)).map((act) => raisonDeModeDeSoin(patient, act, catalogueDu(s), remede)).find((r) => r?.motif === 'soinMagiqueSeul' || r?.motif === 'guerisonReservee')
+    ?? { motif: 'rienASoigner', qui: nomDe(patient) }; // VDM 13 l.548 ; CRB 115 l.366
   const infirmerie = { ...s, medic: { ...tenue, patientId }, pendingSurgery: null };
   const refus = actesDeSoin(catalogueDu(s)).filter((act) => besoinDuMode(patient, act, catalogueDu(s), remede)).map((act) => refusDeLActeALInfirmerie(infirmerie, act));
   return refus.includes(null) ? null : refus[0];
@@ -447,12 +447,12 @@ export function passeDeLOperation(s: EtatDesPatients & Pick<Jeu, 'medic'>): Pend
   };
 }
 
-/** LDB 10 l.184 ; LDB 18 l.120/179 */
+/** LDB 10 l.184 ; LDB 18 l.120/179 ; RM 31 l.33 */
 export function cibleDeLOperation(
   s: EtatDesPatients, p: Pick<PendingHeal, 'targetId' | 'plaie'>, kind: ActeOperatoire, cat: Catalogue,
 ): number | undefined {
-  if (kind === 'chirurgie') return regleActive('chirurgie-dr-cible', cat);
   const patient = garanti(patientDe(s, p.targetId), p.targetId, 'patient de l’opération');
+  if (kind === 'chirurgie') return extractionDe(patient, p.plaie, cat)?.drCible ?? regleActive('chirurgie-dr-cible', cat);
   const aReeduquer = recoverableTraumas(patient);
   return garanti(aReeduquer.find((x) => x.uid === p.plaie) ?? aReeduquer[0], patient.id, 'membre à rééduquer').drCible;
 }

@@ -1,0 +1,100 @@
+[
+  {
+    "id": "terrestre",
+    "type": "voies-de-deplacement",
+    "label": "Terrestre",
+    "source": {
+      "book": "livre-de-base",
+      "page": 262,
+      "note": "LDB 51 l.178-189"
+    },
+    "procedure": "route",
+    "tableDeCoque": {
+      "id": "vehicule-a-quatre-roues"
+    },
+    "decor": {
+      "relief": [
+        "relief-montagnes",
+        "brume-haute",
+        "relief-collines",
+        "brume-basse",
+        "relief-lisiere",
+        "relief-route"
+      ],
+      "avant": [
+        "avant-foret"
+      ]
+    }
+  },
+  {
+    "id": "fluvial",
+    "type": "voies-de-deplacement",
+    "label": "Fluviale",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 07 l.11-17, l.48-58, l.72-94"
+    },
+    "procedure": "fleuve",
+    "tableDeCoque": {
+      "id": "navire-fluvial"
+    },
+    "decor": {
+      "relief": [
+        "relief-fleuve",
+        "brume-basse"
+      ],
+      "avant": [],
+      "equipage": "barge"
+    }
+  },
+  {
+    "id": "maritime",
+    "type": "voies-de-deplacement",
+    "label": "Maritime",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 103,
+      "note": "MDG 13 l.13, l.568-582, l.656-699"
+    },
+    "procedure": "mer",
+    "tableDeCoque": {
+      "id": "navire"
+    },
+    "decor": {
+      "relief": [
+        "relief-mer",
+        "brume-basse"
+      ],
+      "avant": [],
+      "equipage": "navire"
+    }
+  },
+  {
+    "id": "aerien",
+    "type": "voies-de-deplacement",
+    "label": "Aérienne",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.11"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 107,
+        "quote": "Skycraft"
+      }
+    ],
+    "procedure": "air",
+    "decor": {
+      "relief": [
+        "relief-montagnes",
+        "brume-haute",
+        "relief-collines",
+        "brume-basse"
+      ],
+      "avant": []
+    }
+  }
+]

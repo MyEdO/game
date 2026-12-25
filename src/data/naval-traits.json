@@ -339,7 +339,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 98
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -411,9 +411,30 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 98
     },
-    "desc": "Le Blindage ne peut être installé que sur des chantiers navals spécialisés et nécessite les compétences de forgerons et de constructeurs de navires experts en la matière. Ajouter le blindage prend deux semaines pour les navires Petits à Moyens et un mois pour les navires plus grands que Moyens.\n\nLe blindage d'un vaisseau fonctionne à peu près comme l'armure d'un personnage. Les Dégâts des coups qui touchent la Coque sont réduits d'un nombre de points égal aux PA, puis d'un nombre de points égal au BE. Contrairement à une armure personnelle, le Blindage d'un navire ne peut pas être sacrifié pour éviter les Blessures Critiques.\n\n**Fer :** la Coque bénéficie de 2 PA ; si le vaisseau devient Sali (voir page 105), les plaques de fer rouillent au point de devenir inutiles et les PA sont retirés."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blindage",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "68fffab65d300eb1"
+        },
+        {
+          "kind": "blocs",
+          "sec": "blindage",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "22865430866f2c25"
+        }
+      ]
+    }
   },
   {
     "id": "cabine-de-luxe",
@@ -752,6 +773,14 @@
     "label": "Propulsion à vapeur",
     "icon": "feu/flamme",
     "kind": "amelioration",
+    "apporte": {
+      "propulsion": {
+        "id": "vapeur"
+      },
+      "m": {
+        "maritime": 4
+      }
+    },
     "install": {
       "installation": {
         "bands": [
@@ -1170,7 +1199,9 @@
       }
     ],
     "install": {
-      "milieu": "fluvial",
+      "voie": {
+        "id": "fluvial"
+      },
       "installation": {
         "per": "10m",
         "bands": [
@@ -1645,6 +1676,189 @@
           "b0": 2,
           "b1": 2,
           "sum": "9a16ad664786189b"
+        }
+      ]
+    }
+  },
+  {
+    "id": "eperon-lame-dragon",
+    "type": "naval-traits",
+    "label": "Éperon à lame-dragon",
+    "icon": "action/enfoncer",
+    "kind": "amelioration",
+    "ram": {
+      "ic": 20,
+      "ap": 15
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 40,
+      "note": "HEPG 11 l.62"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dragonblade-ram",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cb97fbea7f6c1a13"
+        }
+      ]
+    }
+  },
+  {
+    "id": "voiles-elfiques",
+    "type": "naval-traits",
+    "label": "Voiles elfiques",
+    "icon": "nautique/vent",
+    "kind": "amelioration",
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": 1
+      }
+    ],
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "maxLengthM": 35,
+            "value": 20
+          },
+          {
+            "maxLengthM": null,
+            "value": 120
+          }
+        ]
+      },
+      "weightEnc": {
+        "bands": [
+          {
+            "maxLengthM": 35,
+            "value": 10
+          },
+          {
+            "maxLengthM": null,
+            "value": 60
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 58,
+      "note": "SWC 03 l.1142-1148"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elven-sails",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "ba32203172d09292"
+        }
+      ]
+    },
+    "maison": "Les navires du High Elf Player’s Guide en sont gréés d’office : leur Mouvement imprimé les compte déjà, ils ne portent donc pas l’Amélioration (SWC 03 l.1148)."
+  },
+  {
+    "id": "balancier",
+    "type": "naval-traits",
+    "label": "Balancier",
+    "icon": "nautique/coque",
+    "kind": "amelioration",
+    "capacityPct": 25,
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "maxLengthM": 20,
+            "value": 2
+          },
+          {
+            "maxLengthM": 50,
+            "value": 200
+          },
+          {
+            "maxLengthM": null,
+            "value": 600
+          }
+        ]
+      },
+      "weightEnc": {
+        "bands": [
+          {
+            "maxLengthM": 20,
+            "value": 15
+          },
+          {
+            "maxLengthM": 50,
+            "value": 150
+          },
+          {
+            "maxLengthM": null,
+            "value": 350
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 58,
+      "note": "SWC 03 l.1150-1154"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outrigger",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "985020f31e84a4f2"
+        }
+      ]
+    },
+    "maison": "Le livre donne un prix et un poids aux Tailles Minuscule à Très petite, puis Moyenne à Grande, puis Énorme à Monstrueuse : la Taille Petite n’y figure pas. Elle suit la première tranche, le balancier stabilisant les petites embarcations (SWC 03 l.1152-1154)."
+  },
+  {
+    "id": "a-demi-reel",
+    "type": "naval-traits",
+    "label": "À demi réel",
+    "icon": "objet/bouclier",
+    "kind": "trait",
+    "sauvegarde": {
+      "faces": 10,
+      "sens": "auPlus",
+      "indice": 6,
+      "contre": "nonMagique"
+    },
+    "source": {
+      "book": "skeleton-crew",
+      "page": 21,
+      "note": "SKC 23 l.33"
+    },
+    "descRef": {
+      "book": "skeleton-crew",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-shadewraith",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "08847bf2447dc4a7"
         }
       ]
     }

@@ -2,7 +2,7 @@
 /** L'écran « Prisonniers » à la partie joueur : la plaque du lieu l'ouvre quand le groupe garde des captifs ; il en relâche, tente d'en enrôler, et rachète un des siens ;
  *  son retour rend le lieu. MyEdO/game#7707 */
 import { afterEach, expect, it } from 'vitest';
-import { partieJoueurA } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { partieJoueurA, recruterUnPretire } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { demarrer } from '../page';
@@ -14,7 +14,7 @@ const SAUVEGARDE = 'wfrp4.save.chroniques-joueur.auto';
 it('à Kemperbad, sans captif nulle plaque ; ceux du groupe s’enrôlent ou se relâchent, le sien se rachète', () => {
   const stockage = stockageEnMemoire();
   const { page, $, clic } = partieJoueurA(demarrer, 'Kemperbad', stockage);
-  for (let n = 0; n < 2; n++) clic('[data-jeu*="recruterLeHeros"]:enabled');
+  for (let n = 0; n < 2; n++) recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
   expect($('[data-page-du-lieu=garder]')).toBeNull();
   page.remove();

@@ -12,6 +12,7 @@ import { areGrappling } from '../engine/grapple';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -40,7 +41,7 @@ function input(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnIn
 /** Empoigné = `grapplingWith` + État *Empêtré* (les DEUX posés ensemble par `GRAPPLE.init`, LDB 14 l.159). */
 function grappled(e: Combatant, hId: string): void {
   e.grapplingWith = [hId];
-  projeterLesEtats(e, [{ id: 'empetre', value: 1, sourceId: hId }]);
+  projeterLesEtats(e, [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: hId } }] }]);
 }
 
 describe('IA — Empoignade : agir quand on est Empoigné (LDB 14 l.161)', () => {
@@ -73,7 +74,7 @@ describe('IA — Empoignade : agir quand on est Empoigné (LDB 14 l.161)', () =>
   });
 
   it('Empêtré SANS lien d’Empoignade (filet/sort) → recover empetre : la garde ne capture QUE `grapplingWith`', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, sourceId: 'h' }] }); // pas de grapplingWith
+    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] }); // pas de grapplingWith
     const h = mk('h', 'heros', { x: 9, y: 9 });
     const a = chooseEnemyAction(input(e, [h], { movement: 0 }));
     expect(a).toEqual({ kind: 'liberation', state: 'empetre' });
@@ -88,10 +89,10 @@ describe('IA Empoignade — dispatch (runEnemyAI) : l’Empoigné LUTTE, le tire
 
   /** Arène à 2 combattants adjacents (e Engagé/Empoigné avec h), tour sur `e`. */
   function arena(): { e: Combatant; h: Combatant } {
-    const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 5, y: 5 });
+    const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 5, y: 5 }, sourceDeLaGraine);
     e.kind = 'ennemi'; e.movement = 4; e.engagedWith = ['h'];
     e.grapplingWith = ['h'];
-    projeterLesEtats(e, [{ id: 'empetre', value: 1, sourceId: 'h' }]);
+    projeterLesEtats(e, [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }]);
     const h = herosDeScenario(idsDeTest, 'sorcier');
     h.id = 'h'; h.pos = { x: 6, y: 5 }; h.engagedWith = ['e']; poserLElan(h, 0);
     h.grapplingWith = ['e']; h.wounds = blessuresDeBase(30, 30, h);

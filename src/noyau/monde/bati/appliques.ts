@@ -1,17 +1,19 @@
 /**
  * Ce que les façades du Reikland portent d'usé ou de cloué, au repère d'un côté, la rue en +z : ancres de fer, crânes,
- * barreaux, planches condamnant une ouverture, vitres brisées, toiles déchirées, cordages, lierre, enduit tombé, fissures et potences de levage ;
+ * barreaux, planches condamnant une ouverture, vitres brisées, toiles déchirées, cordages, lierre, enduit tombé, fissures, potences de levage,
+ * volutes et piliers sculptés, guirlandes d'herbes ;
  * les étais qui épaulent un mur, et les cabanes qui s'y accrochent. MyEdO/game#7652
  */
 import type { ModeleDApplique, ModeleDeTraverse } from '../../../data/schemas/grammaire/bati';
 import { seedStream } from '../../../lib/hash';
 import { patine, trianglesDeLaFace, type AtelierDeBati, type PointDeBati } from './atelier';
 import { poseDesBardeaux } from './garnitures';
+import { tailleDePierre, type OuvrageDePierre, type PlaceAuMur } from './pierreDeTaille';
 
 const { PI, sin, cos, max, min, round } = Math;
 const FER = 0x2f2a27, OS = 0xcfc3a4, NUIT = 0x15110f, PLANCHE = 0x8a7357, LIN = 0x9c8f78;
 type Coin = [number, number];
-interface Place { x: number; y: number; z: number; w: number; h: number; graine: number }
+interface Place extends PlaceAuMur { graine: number }
 
 /** Un contour rond et irrégulier de `n` points, de demi-axes `a` et `b`. */
 const tache = (n: number, a: number, b: number, de: () => number): Coin[] => Array.from({ length: n }, (_, i) => {
@@ -21,10 +23,11 @@ const tache = (n: number, a: number, b: number, de: () => number): Coin[] => Arr
 
 export function poseDesAppliques(atelier: AtelierDeBati) {
   const { box, face, rod } = atelier;
-  /** Un aplat de contour quelconque, par triangles : une baie peut en couper n'importe quelle part. */
-  const aplat = (mat: string, teinte: number, contour: readonly Coin[], x: number, y: number, z: number, maille: number) => {
+  /** Un aplat de contour quelconque, par triangles : une baie peut en couper n'importe quelle part. Son image se répète sur
+   *  le mur ; `milieu` : le point de l'image au centre de l'aplat, pour une image qui ne se répète pas. */
+  const aplat = (mat: string, teinte: number, contour: readonly Coin[], x: number, y: number, z: number, maille: number, milieu: Coin = [x / maille, y / maille]) => {
     const pts = contour.map(([u, v]): PointDeBati => [x + u, y + v, z]);
-    for (const tri of trianglesDeLaFace(pts)) face(mat, teinte, tri.map((i) => pts[i]), 1, 1, 0, 0, tri.map((i) => [pts[i][0] / maille, pts[i][1] / maille]));
+    for (const tri of trianglesDeLaFace(pts)) face(mat, teinte, tri.map((i) => pts[i]), 1, 1, 0, 0, tri.map((i) => [milieu[0] + contour[i][0] / maille, milieu[1] + contour[i][1] / maille]));
   };
 
   const bardeaux = poseDesBardeaux(atelier);
@@ -48,7 +51,8 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
     }
   }
 
-  const MODELES: Readonly<Record<ModeleDApplique, (p: Place) => void>> = {
+  const MODELES: Readonly<Record<ModeleDApplique, (p: Place & OuvrageDePierre) => void>> = {
+    ...tailleDePierre(atelier),
     cordage({ x, y, z, w, h }) {
       const chanvre = 0xa58c62;
       box(x, y + h / 2, z + 0.06, 0.07, 0.07, 0.16, 'iron', FER);
@@ -125,7 +129,7 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
       const de = seedStream(graine), n = max(3, round(w * h / 0.55));
       for (let i = 0; i < n; i++) {
         const v = (i + 0.5) / n, u = (de() - 0.5) * (1 - 0.55 * v), a = 0.34 + 0.3 * de();
-        aplat('ivy', patine(0xe2c893, 0.72 + 0.4 * de()), tache(8, a, a * 0.9, de), x + u * w, y - h / 2 + v * h, z + 0.05 + 0.05 * de(), 1.29);
+        aplat('ivy', patine(0xe2c893, 0.72 + 0.4 * de()), tache(8, a, a * 0.9, de), x + u * w, y - h / 2 + v * h, z + 0.05 + 0.05 * de(), 2.4, [0.42 + 0.16 * de(), 0.38 + 0.2 * de()]);
       }
     },
     breche({ x, y, z, w, h, graine }) {
@@ -156,6 +160,50 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
       rod([x, pied, poulie + 0.09], [x, pied - 0.12, poulie + 0.12], 0.035, 0.035, FER, 'iron');
       rod([x, pied - 0.12, poulie + 0.12], [x, pied - 0.18, poulie + 0.03], 0.035, 0.035, FER, 'iron');
       rod([x, pied - 0.18, poulie + 0.03], [x, pied - 0.08, poulie - 0.03], 0.03, 0.03, FER, 'iron');
+    },
+    feuillage({ x, y, z, w, h, graine }) {
+      // Une tige qui ondule d'un bout à l'autre, une volute dans chaque creux et ses feuilles.
+      const de = seedStream(graine), n = max(1, round(w / (0.95 * h))), pas = w / n, r = min(pas * 0.42, h * 0.34), bois = 0x8f6a40;
+      const tige = Array.from({ length: 8 * n + 1 }, (_, i): PointDeBati => [x + (w - 0.06) * (i / (8 * n) - 0.5), y + 0.36 * h * cos((i * PI) / 8), z + 0.05]);
+      brin(tige, () => 0.07, 0.07, 'oak', patine(bois, 0.82));
+      const feuille = (cx: number, cy: number, a: number, l: number, teinte: number) => {
+        const bout = (k: number, s: number): Coin => [k * l * cos(a) - s * 0.24 * l * sin(a), k * l * sin(a) + s * 0.24 * l * cos(a)], cote = (c: Coin): PointDeBati => [cx + c[0], cy + c[1], z + 0.06];
+        const nervure: PointDeBati[] = [[cx, cy, z + 0.1], [cx + 0.5 * l * cos(a), cy + 0.5 * l * sin(a), z + 0.13], cote(bout(1, 0))];
+        face('oak', teinte, [nervure[0], cote(bout(0.45, -1)), nervure[2], nervure[1]], 0.2, 0.1);
+        face('oak', patine(teinte, 0.86), [nervure[0], nervure[1], nervure[2], cote(bout(0.45, 1))], 0.2, 0.1);
+      };
+      for (let k = 0; k < n; k++) {
+        const s = k % 2 ? 1 : -1, cx = x + pas * (k + 0.5 - n / 2), cy = y + s * 0.08 * h, a0 = (s * PI) / 2;
+        brin(Array.from({ length: 15 }, (_, i): PointDeBati => { const a = a0 - (s * i * PI) / 5, q = r * (1 - i / 17); return [cx + q * cos(a), cy + q * sin(a), z + 0.06]; }), (i) => 0.075 - 0.0025 * i, 0.09, 'oak', bois);
+        for (let i = 0; i < 5; i++) { const a = a0 + s * (0.6 + i * 1.15), l = r * (0.42 + 0.14 * de()); feuille(cx + 0.72 * r * cos(a), cy + 0.72 * r * sin(a), a - s * 0.7, l, patine(bois, 0.95 + 0.2 * de())); }
+      }
+    },
+    tronc({ x, y, z, w, h, graine }) {
+      // Un demi-fût engagé dans le mur : la patte évasée, le fût cannelé d'un ruban, la couronne de feuilles.
+      const de = seedStream(graine), bois = 0x7d5b38, bas = y - h / 2, r = w * 0.36, n = 10, anneaux = 13;
+      const rayon = (v: number) => r * (1 + 0.36 * max(0, 1 - v / 0.12) ** 2 + 0.34 * max(0, (v - 0.86) / 0.14));
+      const p = (k: number, i: number): PointDeBati => { const v = k / anneaux, a = (PI * i) / n, q = rayon(v) * (i % 2 ? 0.93 : 1.03); return [x + q * cos(a), bas + h * v, z + 0.92 * q * sin(a)]; };
+      for (let k = 0; k < anneaux; k++) for (let i = 0; i < n; i++)
+        face('oak', patine(bois, (i % 2 ? 0.86 : 1) * (0.94 + 0.1 * de())), [p(k, i + 1), p(k, i), p(k + 1, i), p(k + 1, i + 1)], w / n, h / anneaux);
+      face('oak', bois, [...Array.from({ length: n + 1 }, (_, i) => p(anneaux, i))].reverse(), 0.4, 0.4);
+      const ruban = (t: number): PointDeBati => { const a = PI * (0.5 - 0.42 * cos(t * PI * 5)), v = 0.14 + 0.7 * t, q = rayon(v) * 1.05; return [x + q * cos(a), bas + h * v, z + 0.92 * q * sin(a)]; };
+      for (let i = 0; i < 40; i++) rod(ruban(i / 40), ruban((i + 1) / 40), 0.055, 0.05, patine(bois, 1.25), 'oak');
+      for (let i = 0; i <= 6; i++) {
+        const a = (PI * (i + 0.5)) / 7, q = rayon(0.9), l = 0.09 * h, au = (k: number, e: number, d = 0): PointDeBati => [x + (q + e) * cos(a + d), bas + h * 0.86 + k * l, z + 0.92 * (q + e) * sin(a + d)];
+        face('oak', patine(bois, 1.3), [au(0, 0.02), au(0.55, 0.06, -0.2), au(1, 0.05), au(0.55, 0.06, 0.2)].reverse(), 0.2, 0.2);
+      }
+    },
+    guirlande({ x, y, z, w, h, graine }) {
+      // Une corde qui pend entre deux clous, et ses bouquets la tête en bas.
+      const de = seedStream(graine), haut = y + h / 2 - 0.05, fleche = min(0.3 * h, 0.12 * w), n = max(3, round(w / 0.24));
+      const au = (t: number): PointDeBati => [x + (w - 0.12) * (t - 0.5), haut - 4 * fleche * t * (1 - t), z + 0.07];
+      brin(Array.from({ length: 9 }, (_, i) => au(i / 8)), () => 0.03, 0.03, 'worn', 0xa58c62);
+      for (const t of [0, 1]) box(au(t)[0], au(t)[1], z + 0.05, 0.05, 0.05, 0.12, 'iron', FER);
+      for (let k = 0; k < n; k++) {
+        const [u, v] = au((k + 0.5) / n), l = min(0.42, h - fleche - 0.1) * (0.7 + 0.3 * de()), a = min(0.11, (0.42 * w) / n), herbe = [0x6f7f45, 0x5c6b3a, 0x82884f][Math.floor(3 * de())], fleur = [0x8d5f9c, 0xc9a23e, 0xb0483f, 0xd8cfb8][Math.floor(4 * de())];
+        const q = (i: number, k2: number): PointDeBati => { const b = (PI * i) / 5, m = [0.025, 0.7 * a, a, 0.55 * a][k2]; return [u + m * cos(b), v - l * [0.02, 0.45, 0.8, 1][k2], z + 0.06 + m * sin(b)]; };
+        for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) face('lime', patine(j === 2 ? fleur : j && i % 2 ? fleur : herbe, 0.8 + 0.35 * de()), [q(i, j + 1), q(i, j), q(i + 1, j), q(i + 1, j + 1)].reverse(), 0.1, 0.1);
+      }
     },
   };
   /** Un étai du sol au mur, à `hauteur` d'appui et à `portee` devant : sa semelle, son bois et la planche qu'il épaule. */
@@ -218,5 +266,5 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
       d += l + 0.12 + 0.35 * de();
     }
   }
-  return { cabane, traverse, applique: (modele: ModeleDApplique, p: Place) => MODELES[modele](p), etai };
+  return { cabane, traverse, applique: (modele: ModeleDApplique, p: Place & OuvrageDePierre) => MODELES[modele](p), etai };
 }

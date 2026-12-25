@@ -7,7 +7,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDIncantation, refusDuChoixCritique, refusDeLaForme, refusDuPasDeSurincantation, refusDeLaPose, refusDuReglage } from './fenetreDIncantation';
@@ -183,10 +183,10 @@ describe('forme d’arme invoquée et ton de la Prière : le verbe refuse ce que
     expect(vue.forme!.options.map((o) => o.valeur)).toEqual(conjureFormOptions(L, banc.getState().catalogue).map((f) => f.weapon));
     expect(refusDeLaForme(banc.getState(), 'corde')).toBeTruthy();
     banc.getState().jetRegler('incantation', 'formeConjuree', 'corde');
-    expect(banc.getState().pendingCast!.conjureForm).toBeUndefined();
+    expect(banc.getState().pendingCast!.formeChoisie).toBeUndefined();
     const offerte = vue.forme!.options[vue.forme!.options.length - 1].valeur as string;
     banc.getState().jetRegler('incantation', 'formeConjuree', offerte);
-    expect(banc.getState().pendingCast!.conjureForm?.weapon).toBe(offerte);
+    expect(banc.getState().pendingCast!.formeChoisie).toBe(offerte);
   });
 
   it('un Sort n’a pas de ton de Prière : le ton discret refusé, comme la fenêtre le dit (LDB 40 l.42)', () => {
@@ -204,6 +204,7 @@ function enCombat(banc: Banc) {
   h.spells = ['explosion', 'carreau'];
   banc.setState({ party: [h] });
   banc.getState().lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
   const b = banc.getState().battle!;

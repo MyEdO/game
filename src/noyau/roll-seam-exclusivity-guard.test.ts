@@ -411,10 +411,10 @@ describe('garde-fou « rng vivant → résolveur moteur » — un flux state/** 
 
   it('zéro faux positif : une primitive roll*/valeur (testValue/effectiveChar) voisine d’un battleRng() sur une AUTRE ligne ne matche pas', () => {
     const clean = [
-      "import { rollTavernTest } from '../engine/tavernGame';",
+      "import { rollTest } from '../engine/tests';",
       "import { battleRng } from '../noyau/battleRng';",
       "const v = testValue(hero, { skill: { id: 'pari' } });",
-      "const opponentTR = rollTavernTest(jetAdverse, opponentValue, battleRng());",
+      "const opponentTR = rollTest(jetAdverse, opponentValue, 'intermediaire', battleRng());",
     ].join('\n');
     expect(scanBattleRngEngineLeak('src/state/x.ts', clean, contexte()).length).toBe(0);
   });
@@ -895,8 +895,6 @@ const ETAPE_A_LA_MAIN_STOCK: Record<string, number> = {
   'src/noyau/restFlow.ts': 1, // `deferredUpkeepSteps` : `montee` recopie base/target/mods/clamped de la
   // ligne que `rollStep` a montée AU MOMENT DÛ (`differe`, `upkeep.ts`). Le scanner est TEXTUEL : il ne voit pas
   // cette provenance, il compte le littéral — la raison la dit.
-  // MONTAGES à la main — dette RÉELLE restante hors combat, à router par `rollStep`
-  'src/engine/rest.ts': 2, // bilan EAGER de la modale de Repos (2 collectes)
 };
 const TOTAL_ETAPES = Object.values(ETAPE_A_LA_MAIN_STOCK).reduce((s, n) => s + n, 0);
 
@@ -1125,14 +1123,14 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
       ['d100', "import { d100 } from '../engine/dice';\nexport function f(rng) { return d100(rng); }\n"],
       ['d10', "import { d10 } from '../engine/dice';\nexport function f(rng) { return d10(rng); }\n"],
       ['rollDice', "import { rollDice } from '../engine/dice';\nexport function f(rng) { return rollDice({ n: 2, sides: 10 }, rng); }\n"],
-      ['tirer', "import { tirer } from '../engine/dice';\nexport function f(rng) { return tirer({ dice: { n: 2, sides: 10, plus: 3 } }, rng); }\n"],
+      ['tirerUn', "import { tirerUn } from '../engine/dice';\nexport function f(rng) { return tirerUn(['a', 'b'], rng); }\n"],
     ];
     const vus = cas.map(([nom, src]) => [nom, scanDesHorsPorte('src/state/faux.ts', src, desRollers()).length] as const);
-    expect(vus, 'chaque primitive de dé compte pour UN site').toEqual([['d100', 1], ['d10', 1], ['rollDice', 1], ['tirer', 1]]);
+    expect(vus, 'chaque primitive de dé compte pour UN site').toEqual([['d100', 1], ['d10', 1], ['rollDice', 1], ['tirerUn', 1]]);
     // Le garde d'exclusivité, lui, est aveugle à trois des quatre (et blanchit même le `d100` nu, qui
     // n'est ni consommé en seuil ni en table ici : il le compte comme forgeage de Test).
     const exclusivite = cas.map(([nom, src]) => [nom, scanRollSeamExclusivity('src/state/faux.ts', src).length] as const);
-    expect(exclusivite).toEqual([['d100', 1], ['d10', 0], ['rollDice', 0], ['tirer', 0]]);
+    expect(exclusivite).toEqual([['d100', 1], ['d10', 0], ['rollDice', 0], ['tirerUn', 0]]);
   });
 
   it('AMORCE COMPLÈTE : tout export de `src/engine/dice.ts` qui tire un dé est une primitive de `AMORCE_DES`', () => {
@@ -1164,9 +1162,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
 
   /**
    * MORSURE DE LA COMPOSITION — le dé ne tombe pas dans le corps de l'export appelé, mais derrière un
-   * helper MODULE-LOCAL (`merchantFlow.rollStock` → `fullStock` → `rollDice`) ou derrière un AUTRE
-   * export du moteur (`creation.tirerLesDetails` → `rollAge`, `pnjDeCarriere.argentDuPnj` →
-   * `statusIncome`, d'un module à l'autre). Le moteur n'est pas scanné : l'appel consommateur de
+   * helper MODULE-LOCAL ou derrière un AUTRE export du moteur (`critical.resolveCritique` → `lancerDuTableau`). Le moteur n'est pas scanné : l'appel consommateur de
    * l'export composé est le seul site où ce dé se voit (#3725).
    */
   it('MORSURE : un export qui compose un export tireur entre dans la clôture, et son appelant consommateur est compté', () => {
@@ -1212,18 +1208,16 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
 
   /**
    * CRITÈRE DU `.int(` — un dé porte SA PLAGE (`RNG.int(min, max)`, `src/engine/dice.ts`), un
-   * `.int()` de schéma zod ne porte rien et ne tire rien. Les deux formes réelles du dépôt sont
-   * reprises à l'octet : `rollInitiative` (`src/noyau/combatSetup.ts`, `rng.int(1, 10)` d'Initiative) et
-   * `lotEnregistreur` (`src/noyau/monde/etalLot.ts`, `base.int(min, max)` de peuplement d'étal) restent VUS ;
+   * `.int()` de schéma zod ne porte rien et ne tire rien. Un `rng.int(1, 10)` et un RNG sous un autre nom restent VUS ;
    * la forme zod de `sourceRefSchema` (`src/data/schemas/grammaire/valeurs.ts`) ne compte pas.
    */
   it('CRITÈRE : un `.int()` de schéma zod n’est pas un dé, un `.int(min, max)` de RNG en est un', () => {
     const zod = "import { z } from 'zod';\nexport const s = z.strictObject({ n: z.number().int().min(1), m: z.number().int().positive() });\n";
     expect(scanDesHorsPorte('src/data/schemas/faux.ts', zod, desRollers()), 'un validateur d’entier ne tire aucun dé').toEqual([]);
     const initiative = 'export function ordre(c, rng) { return rng.int(1, 10) + bonus(c); }\n';
-    expect(scanDesHorsPorte('src/state/x.ts', initiative, desRollers()).map((s) => s.name), 'forme de `rollInitiative` (combatSetup.ts)').toEqual(['rng.int']);
+    expect(scanDesHorsPorte('src/state/x.ts', initiative, desRollers()).map((s) => s.name), 'un d10 nu ajouté à un bonus').toEqual(['rng.int']);
     const etal = 'export function lot(base, min, max) { return base.int(min, max); }\n';
-    expect(scanDesHorsPorte('src/state/x.ts', etal, desRollers()).map((s) => s.name), 'forme d’etalLot.ts:60').toEqual(['rng.int']);
+    expect(scanDesHorsPorte('src/state/x.ts', etal, desRollers()).map((s) => s.name), 'un RNG sous un autre nom').toEqual(['rng.int']);
     const battle = 'export function victime(crowd) { return crowd[battleRng().int(0, crowd.length - 1)]; }\n';
     expect(scanDesHorsPorte('src/state/x.ts', battle, desRollers()).map((s) => s.name), 'forme de combatFlow.ts:797').toEqual(['rng.int']);
   });
@@ -1593,14 +1587,15 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combatFlow.ts accorderLAttaqueGratuite',
       'src/noyau/combatFlow.ts attaqueDeLaSerie',
       'src/noyau/combatFlow.ts autoCleave',
+      'src/noyau/combatFlow.ts commencerLaSerieSubie',
       'src/noyau/combatFlow.ts frapperDeLaSecondeParLaMachine',
       'src/noyau/combatFlow.ts jouerLApresCoup',
       'src/noyau/combatFlow.ts jouerLaFrappePassive',
       'src/noyau/combatFlow.ts jouerLaSuiteDuCoup',
       'src/noyau/combatFlow.ts jouerLaVolee',
       'src/noyau/combatFlow.ts jouerLeTirRapide',
+      'src/noyau/combatFlow.ts jouerLeTourbillon',
       'src/noyau/combatFlow.ts jouerLesTirsDeBordee',
-      'src/noyau/combatFlow.ts ouvrirLaSerieSubie',
       'src/noyau/combatFlow.ts poursuivreLaSerie',
       'src/noyau/combatFlow.ts resumeCleaveChain',
       'src/noyau/combatFlow.ts runCleaveChain',

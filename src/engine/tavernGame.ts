@@ -1,6 +1,5 @@
 /** NADJ 16 l.9-11 */
-import { d100, RNG } from './dice';
-import { cibleDuTest, jeterLeCombine, jeterLeDe, resolveOpposed, easeDifficulty, bumpSL, TestResult, type Cible, type JetDeTest } from './tests';
+import { resolveOpposed, easeDifficulty, bumpSL, TestResult } from './tests';
 import { Difficulty, type Combatant } from './types';
 import { hasTalent } from './magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -66,25 +65,6 @@ export const TAVERN_TEST_DIFFICULTY: Difficulty = 'intermediaire';
 /** DR d'une manche, plafonné par `drCap` sur une réussite (Boules : « Le DR maximal est de 6 DR »). */
 export function roundSL(t: TestResult, cap?: number): number {
   return cap != null && t.success ? Math.min(t.sl, cap) : t.sl;
-}
-
-/**
- * Roule UN côté (Intermédiaire (+0)) — PRIMITIVE `roll*` (convention du dépôt : `roll*` = un seul jet,
- * jamais une décision de confrontation ; cf. `rollMerchantOpposition`/`rollTest`). Utilisée par
- * l'APPLIER (`noyau/tavernFlow.ts`, POST-COMMIT du jet du joueur déjà surfacé par `openRoll`) pour
- * rouler le côté ADVERSAIRE (« l'adversaire roule côté monde » — jamais le côté joueur, qui passe par
- * le seam). N'accepte QU'un rng — ne décide rien (#370).
- * `value` d'un adversaire ABSTRAIT est déjà la valeur NUE de la table : elle se pose en grandeur de
- * départage (LDB 12 l.160). Un adversaire INCARNÉ (héros) a une valeur de Test fondue — son porteur
- * (`noyau/tavernFlow.ts`) réécrit alors `base` à l'accesseur canon. `cible` : celle du Test, Difficulté, Avantage et
- * sources d'Avantage de la cible comprises (`avecSource`). `second` : la seconde lecture d'un Test combiné, jetée sur le
- * même dé (`jeterLeCombine`, LDB 12 l.206 ; NADJ 16 l.90).
- */
-export function rollTavernTest(
-  jet: JetDeTest, value: number, rng: RNG, cible: Cible = cibleDuTest(value, TAVERN_TEST_DIFFICULTY), second?: { jet: JetDeTest; cible: Cible },
-): TestResult {
-  const roll = d100(rng);
-  return { ...(second ? jeterLeCombine(jet, second.jet, roll, cible, second.cible).a : jeterLeDe(jet, roll, cible)), base: value };
 }
 
 /** Issue d'UNE manche entre deux `TestResult` DÉJÀ roulés — PUR (aucun rng, aucune décision de

@@ -37,7 +37,7 @@ import { conclureLaPrise } from './interactionsDExploration';
 import { offreDEtablissementSchema } from '../data/schemas/grammaire/offre';
 import { lesDesA } from './battleRng.testkit';
 import { jetsEnVue } from './jetsEnVue';
-import { etapeCourante, marchander, poserLeDeDuMarchandeur, prixEnVue, trancher } from './cargaison.testkit';
+import { etapeCourante, marchander, poserLeDeDuMarchandeur, prixEnVue, trancher, validerLeLotDeDes } from './cargaison.testkit';
 import { echoppesDInterlude } from './interludeFlow';
 import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
@@ -47,7 +47,7 @@ import { refusDuMarche } from './landMarketFlow';
 import { autrePortAuHasard, currentPort, refusDuPort } from './portFlow';
 import { openPortAt } from './seaVoyageFlow';
 import { quaiDuGroupe } from './worldMap';
-import { desEnSuite } from '../engine/dice.testkit';
+import { auxDes, deMin } from '../engine/dice.testkit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -118,7 +118,7 @@ const LIVRE = {
     { id: PORT, type: 'lieux-services', label: 'Port de fixture', niveaux: [niveau(150, -1, RAVITAILLE)], offres: OFFRES_DU_PORT },
     { id: AUBERGE, type: 'lieux-services', label: 'Auberge de fixture', hebergement: true, niveaux: [niveau(150, -1, RAVITAILLE)] },
   ],
-  'vehicles.json': [{ id: COQUE, type: 'vehicles', label: 'Coque de fixture', ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 30, oars: { m: 3, crew: 4 }, traits: [] }, source }],
+  'vehicles.json': [{ id: COQUE, type: 'vehicles', label: 'Coque de fixture', ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 30, traits: [] }, voies: [{ voie: { id: 'maritime' } }], propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 4 }], source }],
   'croissances.json': [{
     id: CROISSANCE, type: 'croissances', label: 'Colonie de fixture', source,
     commerce: { kind: 'etablissements', sortes: [PORT], min: 1, enFonction: true },
@@ -477,7 +477,7 @@ describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.
   it('le Port vacant n’est ni une cible de Demande ni un quai ; son port se refuse sans lever', () => {
     const dePort = (banc: Banc) => {
       const s = banc.getState();
-      return [autrePortAuHasard(banc.getState, desEnSuite([0], { boucle: true, borne: true }))?.id ?? null, quaiDuGroupe(s, { vehicleId: COQUE }, conditionCtxDe(s), s.catalogue), refusDuPort(s)];
+      return [autrePortAuHasard(s, auxDes(deMin))?.id ?? null, quaiDuGroupe(s, { vehicleId: COQUE }, conditionCtxDe(s), s.catalogue), refusDuPort(s)];
     };
     expect([dePort(vacant()), dePort(enFonction())]).toEqual([[null, {}, { motif: 'sansPort' }], [ICI, { escale: ICI }, { motif: 'sansNavire' }]]);
   });
@@ -554,7 +554,10 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
       [`${port}/exporter-du-bois`, { verbe: 'prendreLOffre', args: [port, 'exporter-du-bois'] }],
       [`${port}/exporter-du-ravitaillement`, { verbe: 'prendreLOffre', args: [port, 'exporter-du-ravitaillement'] }],
     ]]);
-    lesDesA(1, 100, () => banc.getState().prendreLOffre(port, 'importer-du-bois'));
+    lesDesA(1, 100, () => {
+      banc.getState().prendreLOffre(port, 'importer-du-bois');
+      validerLeLotDeDes(banc.getState);
+    });
     expect([etapeCourante(banc.getState).kind, banc.getState().interlude!.phase], 'le choix de marchander s’ouvre sur les achats').toEqual(['offre-achat-choix', 'achats']);
     expect(marchander(banc.getState).kind).toBe('offre-achat-marchandage');
     poserLeDeDuMarchandeur(banc.getState, 1);
@@ -568,6 +571,7 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
     const banc = colonie(21);
     const port = portIci(banc).id;
     banc.getState().prendreLOffre(port, 'exporter-du-bois');
+    validerLeLotDeDes(banc.getState);
     expect([boisIci(banc), banc.getState().refus?.raison]).toEqual([30, COMMERCE_REFUSE]);
   });
 });
@@ -587,7 +591,10 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
   const PERDU = { marchand: 1, colon: 100 };
   /** Prend l'offre `offreId` du port par le verbe, le d100 du marchand à `marchand` : rend l'étape de choix ouverte. */
   function ouvrir(banc: Banc, offreId: string, marchand: number): ReturnType<typeof etapeCourante> {
-    lesDesA(1, marchand, () => banc.getState().prendreLOffre(portIci(banc).id, offreId));
+    lesDesA(1, marchand, () => {
+      banc.getState().prendreLOffre(portIci(banc).id, offreId);
+      validerLeLotDeDes(banc.getState);
+    });
     return etapeCourante(banc.getState);
   }
   /** Ouvre l'offre `offreId`, choisit « Marchander » et jette le Marchandage au d100 `issue.colon` sans le valider. Rend
@@ -688,6 +695,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     const banc = colonie({ inconscient: true });
     const avant = bourseDuColon(banc);
     banc.getState().prendreLOffre(portIci(banc).id, 'importer-du-bois');
+    validerLeLotDeDes(banc.getState);
     expect([banc.getState().pendingCascade, avant - bourseDuColon(banc), boisIci(banc)]).toEqual([null, 2400, 40]);
     expect(banc.getState().journal, 'personne ne peut marchander : le refus le dit').toContainEqual(entreeDeRefus(refusPersonneNePeutTenter(MARCHANDAGE)));
   });

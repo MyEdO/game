@@ -4,13 +4,21 @@
  * soin / buff marginal / contrôle / invocation / défaut signé) + escompte d'opposition. PUR, déterministe.
  */
 import { elanFixe } from '../../engine/elan.testkit';
+import { BLESSURES_DU_BANC } from '../../engine/tailles.testkit';
 import { describe, it, expect } from 'vitest';
 import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
 import { attackModifiers } from '../../engine/combat';
 import { bibliothequeDe, composer, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  catalogueDeTest,
+  idDeFixtureSousCatalogue,
+  livreDe,
+  REGLES_DE_MAGIE,
+  TABLES_DE_SURINCANTATION,
+} from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   cloneSousLesOps,
+  expectedSpellOutput,
   opValue,
   oppositionDiscount,
   hitProbability,
@@ -20,6 +28,7 @@ import {
 } from './aiSpellValue';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
+import { REGLES_D_INCANTATION } from '../../engine/catalogueIncantation.testkit';
 import type { GameOp } from '../../engine/ops';
 import { t } from '../../i18n';
 import type { Combatant, Weapon } from '../../engine/types';
@@ -38,9 +47,9 @@ const CAT = catalogueDeTest({
   'trappings.json': LIVRE_DES_ASSISES['trappings.json'].filter((entree) => entree.id === 'mains-nues'),
   'sizes.json': {
     id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du score',
-    cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES,
+    blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, footprintSide: TAILLES,
   },
-  'reglesOptionnelles.json': REGLES_DU_COMBAT,
+  'reglesOptionnelles.json': [...REGLES_DU_COMBAT, ...REGLES_D_INCANTATION],
   'etats.json': [
     ...ETATS_DU_COMBAT,
     { ...ETAT, id: CONTROLE, label: 'Contrôle de test', aiThreat: 6 },
@@ -48,7 +57,8 @@ const CAT = catalogueDeTest({
     { ...ETAT, id: 'munition-logee', label: 'Munition logée' },
     { ...ETAT, id: 'extenue', label: 'Exténué de test', perStack: true, passive: [{ op: 'testMod', amount: -10 }] },
   ],
-  'regles.json': [{
+  'surincantation.json': TABLES_DE_SURINCANTATION,
+  'regles.json': [...REGLES_DE_MAGIE, {
     id: 'main-secondaire', type: 'regles', label: 'Main secondaire de test', desc: '', source: { book: 'core-rulebook-5e', page: 166 },
     rangees: [
       { id: 'main-secondaire', label: 'Main du test', dr: -2, famille: 'circonstance' },
@@ -247,4 +257,13 @@ it('le clone conserve la limite de pions de son propre catalogue', () => {
   } finally {
     brancherLeCatalogue(avant ? () => avant : null);
   }
+});
+
+describe('expectedSpellOutput — Projectile magique (LDB 46 l.101 ; CRB 070 l.31, l.77)', () => {
+  it('le DR moyen pèse sur l’espérance au Livre de base, jamais au cœur 5e, faute de DR versé', () => {
+    const projectile = { id: idDeFixtureSousCatalogue('spell', 'projectile-du-score', undefined, CAT), type: 'spells', label: 'Projectile', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: SOURCE, missile: true, damage: 5 } satisfies SpellData;
+    const L = combatant(); // BFM 4
+    expect(expectedSpellOutput(L, null, projectile, CAT_5E)).toBe(5 + 4);
+    expect(expectedSpellOutput(L, null, projectile, CAT)).toBeGreaterThan(5 + 4);
+  });
 });

@@ -2,11 +2,13 @@
  * LA FICHE DE HÉROS D'UN BROUILLON DE CRÉATION (MyEdO/game#5744) : la part mécanique (`ficheDeHerosSchema`) du héros que
  * le brouillon bâtit (`buildHero`), porté le long d'un parcours de carrière par les achats de progression du noyau.
  */
-import { buildHero, draftSpecies, ID_D_APERCU, withCareerTalentSpec, type CreatorDraft } from './brouillon';
+import { buildHero, draftSpecies, ID_D_APERCU, prisesDuBrouillon, withCareerTalentSpec, type CreatorDraft } from './brouillon';
 import { poseDeLaVariante, talentDeLaTaille, type ReferenceDeVariante } from '../../engine/character';
 import { buildAdvancementView } from '../monde/advancement';
 import { divinitesDeLaCarriere, diviniteDuTalentDePriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau, type SelectionDuJeu } from '../monde/planDuNiveau';
+import { sourceDeLaGraine } from '../rollSeam';
 import { simulerAchatsDeProgression } from '../partyFlow';
+import { referenceDeLaPrise, type ReferenceDOption } from '../../engine/optionsDeCreation';
 import { prolongementManquant } from '../../engine/advancement';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
 import { unitesDeLObjet } from '../../engine/items';
@@ -61,8 +63,8 @@ function possessionsDe(c: Combatant, cat: Catalogue): unknown[] {
 
 /** La fiche de héros du héros `c` au parcours `carrieres` et à la variante d'espèce `variante` : ses Initiales
  *  (`caracInitiale`), sans les Traits de sa variante, que la fiche écrit à part ; le Talent de Taille de la variante
- *  (`talentDeLaTaille`) n'est pas écrit, la variante en est la seule source (#6003). */
-function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], variante: { ref: ReferenceDeVariante; talentDeTaille?: string } | undefined, cat: Catalogue): FicheDeHerosEcrite {
+ *  (`talentDeLaTaille`) n'est pas écrit, la variante en est la seule source (#6003) ; ses options de création `options`. */
+function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], variante: { ref: ReferenceDeVariante; talentDeTaille?: string } | undefined, options: readonly ReferenceDOption[], cat: Catalogue): FicheDeHerosEcrite {
   const charAdvances = c.charAdvances ?? {};
   const sansTraits = { ...c, liveTraits: [] };
   const talents = c.talents.flatMap((t) => {
@@ -78,9 +80,11 @@ function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], 
     talents: talents.map(({ talentId, spec, times }) => ({ id: talentId, ...(spec ? { spec } : {}), times })),
     trappings: possessionsDe(c, cat),
     spells: c.spells ?? [],
+    ...(c.sortsParDomaine ? { sortsParDomaine: c.sortsParDomaine } : {}),
     fate: c.fate ?? 0,
     resilience: c.resilience ?? 0,
     ...(variante ? { variante: variante.ref } : {}),
+    ...(options.length ? { options } : {}),
   }, cat);
   if (!lu.success) throw new Error(`Fiche du brouillon : ${lu.error.message}`);
   return lu.data;
@@ -102,13 +106,13 @@ export function ficheDeHerosDuBrouillon(
   const idNeuf: FabriqueDId = fabriqueLocale(ID_D_APERCU);
   let c = buildHero(d, idNeuf, ID_D_APERCU, cat);
   for (const [rang, [carriere, niveau]] of etapes.entries()) {
-    c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, cat, selection);
-    if (etapes.slice(rang + 1).some(([suivante]) => prolongementManquant(c, suivante, cat)?.carriere.id === carriere)) c = porterAuNiveau(c, niveau, idNeuf, cat, selection, true);
+    c = porterAuNiveau(rang ? prendreLaCarriere(c, carriere, cat) : c, niveau, idNeuf, sourceDeLaGraine, cat, selection);
+    if (etapes.slice(rang + 1).some(([suivante]) => prolongementManquant(c, suivante, cat)?.carriere.id === carriere)) c = porterAuNiveau(c, niveau, idNeuf, sourceDeLaGraine, cat, selection, true);
   }
   const sp = draftSpecies(d, cat);
   const pose = d.variante && sp ? poseDeLaVariante(sp, d.variante, cat) : undefined;
   const talentDeTaille = pose && talentDeLaTaille(pose, cat);
-  return ficheDuHeros(c, carrieres, d.variante ? { ref: d.variante, ...(talentDeTaille ? { talentDeTaille } : {}) } : undefined, cat);
+  return ficheDuHeros(c, carrieres, d.variante ? { ref: d.variante, ...(talentDeTaille ? { talentDeTaille } : {}) } : undefined, prisesDuBrouillon(d, cat).map(referenceDeLaPrise), cat);
 }
 
 /** La divinité du brouillon `d` que porte son Talent de carrière, s'il est un Talent de Prière (`estUnTalentDePriere`). */

@@ -151,7 +151,7 @@ describe('l’accueil de la colonie de Lustrie', () => {
   });
 
   it('une compagnie à terre sur la route : la fenêtre dit la déroute et sa suite, « Continuer » la ramène au comptoir', () => {
-    const partie = ouvrirLaPartie(12);
+    const partie = ouvrirLaPartie(4);
     const { passer, choisir } = pilote(partie);
     choisir('terres-des-cendres');
     passer();

@@ -78,10 +78,11 @@ describe('NI — la nature Rituel mord sur les modificateurs de la donnée commi
 
   it('le grimoire quadruple le NI d’un Rituel là où il double celui d’un Sort', async () => {
     const { castingNumberOf } = await import('../engine/magic');
-    const { GRIMOIRE_NI_MODS } = await import('../engine/grimoire');
+    const { politiqueDIncantation } = await import('../engine/politiqueDIncantation');
+    const auGrimoire = politiqueDIncantation('niDuGrimoire', catalogueDuProcessus());
     const r = spells.find((s) => s.id === 'creer-une-pierre-de-pouvoir')!;
-    expect(castingNumberOf(r, {}, GRIMOIRE_NI_MODS)).toBe(r.cn! * 4);
-    expect(castingNumberOf({ ...r, isRitual: false }, {}, GRIMOIRE_NI_MODS)).toBe(r.cn! * 2);
+    expect(castingNumberOf(r, {}, auGrimoire)).toBe(r.cn! * 4);
+    expect(castingNumberOf({ ...r, isRitual: false }, {}, auGrimoire)).toBe(r.cn! * 2);
   });
 });
 
@@ -92,7 +93,7 @@ describe('NI — la nature Rituel mord sur les modificateurs de la donnée commi
  */
 describe('Type — la LISTE de Domaines admis gouverne qui peut y prendre part', () => {
   it('les Huit Vents sont DÉRIVÉS de `domains.json`, jamais recopiés à la main', () => {
-    const vents = domains.filter((d) => d.wind && d.id !== 'dhar').map((d) => d.id).sort();
+    const vents = domains.filter((d) => d.wind && !d.plafondDeFocalisation && d.id !== 'dhar').map((d) => d.id).sort();
     expect(vents.length).toBe(8);
     for (const id of ['creer-une-pierre-de-pouvoir', 'impregner-un-baton', 'lier-un-esprit-a-une-pierre-de-pouvoir']) {
       expect([...rituel(id).ritual!.domains!].sort(), id).toEqual(vents);

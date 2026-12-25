@@ -13,6 +13,7 @@ import { refusDeSpec } from '../../data/schemas/catalogue/ids';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { refCouvre, memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import { acquerirTalent } from '../../engine/careerSlots';
+import { sortDeLEdition } from '../../engine/grimoire';
 import { contexteDeNaissanceDObjet, itemFromTrappingById, recomputeLoadout } from '../../engine/items';
 import { CHAR_KEYS, type Combatant, type CharKey, type SkillInstance, type ItemInstance } from '../../engine/types';
 import { blessuresPosees } from '../../engine/characteristics';
@@ -50,7 +51,7 @@ export function addTalents(c: Combatant, refs: RefDesignee[], cat: Catalogue): v
 /** IDS des sorts d'une famille (`family`), et, pour l'Arcane, de ses Domaines (`domainId`, `null` : les sorts sans
  *  Domaine) — `c.spells` = ids (console → findSpellById). */
 export const spellsOf = (cat: Catalogue, family: string, domaines?: (string | null)[]): string[] =>
-  collectionDuCatalogue('spells', cat).filter((s) => s.family === family && (!domaines || domaines.includes(s.domainId?.id ?? null))).map((s) => s.id);
+  collectionDuCatalogue('spells', cat).filter((s) => s.family === family && sortDeLEdition(s, cat) && (!domaines || domaines.includes(s.domainId?.id ?? null))).map((s) => s.id);
 
 /** Prêtre COMPLET d'un culte, bâti sur un pré-tiré prêtre neuf (ses objets aux ids de `idNeuf`) : Prière +
  *  Béni/Invocation (Culte) + TOUTES ses Bénédictions ET Miracles. */

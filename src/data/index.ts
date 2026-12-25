@@ -30,7 +30,7 @@ import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { trappingsInstanciables as trappingsInstanciablesSousCatalogue } from './schemas/catalogue/trappingsInstanciables';
 import { premierOffert } from './schemas/catalogue/semences';
 import * as objetsSousCatalogue from './schemas/catalogue/objets';
-import { cibleCodex, traitProjectingManeuver as traitProjectingManeuverSousCatalogue } from './schemas/catalogue/references';
+import { cibleCodex, type PorteurDeManoeuvre, porteurDeLaManoeuvre as porteurDeLaManoeuvreSousCatalogue } from './schemas/catalogue/references';
 import * as porteursSousCatalogue from './schemas/catalogue/porteurs';
 import type { SkillRef, TalentRef } from './schemas/catalogue/refFormatLivre';
 import type { BrancheDeDotation } from './schemas/catalogue/objets';
@@ -136,7 +136,7 @@ import type * as recolteDef from './schemas/defs/recolte';
 import type * as navalPortsDef from './schemas/defs/naval-ports';
 import type * as navalTraitsDef from './schemas/defs/naval-traits';
 import type * as lieuxServicesDef from './schemas/defs/lieux-services';
-import type * as shipStationsDef from './schemas/defs/ship-stations';
+import type * as stationsDef from './schemas/defs/stations';
 import type * as crewRolesDef from './schemas/defs/crew-roles';
 import type * as groupsDef from './schemas/defs/groups';
 import type * as weaponGroupsDef from './schemas/defs/weaponGroups';
@@ -150,9 +150,16 @@ import type * as astrologyDef from './schemas/defs/astrology';
 import type * as locationsDef from './schemas/defs/locations';
 import type * as factionsDef from './schemas/defs/factions';
 import type * as milieuxDef from './schemas/defs/milieux';
+import type * as terrainsDElectionDef from './schemas/defs/terrains-d-election';
 import type * as lisieresDef from './schemas/defs/lisieres';
+import type * as propulsionsDef from './schemas/defs/propulsions';
+import type * as voiesDeDeplacementDef from './schemas/defs/voies-de-deplacement';
+import type * as localisationsDeCoqueDef from './schemas/defs/localisations-de-coque';
+import type * as tablesDeCoqueDef from './schemas/defs/tables-de-coque';
+import type * as critiquesDeCoqueDef from './schemas/defs/critiques-de-coque';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as generateursDef from './schemas/defs/generateurs';
+import type * as methodesDIntrigueDef from './schemas/defs/methodes-d-intrigue';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as affairesDeVilleDef from './schemas/defs/affaires-de-ville';
 import type * as accordsDef from './schemas/defs/accords';
@@ -173,6 +180,7 @@ import type * as characteristicsDef from './schemas/defs/characteristics';
 import type * as seaWeatherDef from './schemas/defs/sea-weather';
 import type * as shipConstructionDef from './schemas/defs/ship-construction';
 import type * as riverNavigationDef from './schemas/defs/river-navigation';
+import type * as airNavigationDef from './schemas/defs/air-navigation';
 import type * as axesDef from './schemas/defs/axes';
 import type * as calendarMonthsDef from './schemas/defs/calendarMonths';
 import type * as calendarIntercalaryDef from './schemas/defs/calendarIntercalary';
@@ -212,6 +220,7 @@ import type * as couleurDesYeux from './schemas/defs/eyes';
 import type * as couleurDesCheveux from './schemas/defs/hairs';
 import type * as tableauDesOups from './schemas/defs/oups';
 import type * as tableDesTalentsAleatoires from './schemas/defs/talents-aleatoires';
+import type * as optionsDeCreationDef from './schemas/defs/options-de-creation';
 import * as carrieresSousCatalogue from './schemas/catalogue/carrieresAleatoires';
 import * as creationSousCatalogue from './schemas/catalogue/creation';
 import type * as tableDesCarrieresAleatoires from './schemas/defs/carrieres-aleatoires';
@@ -245,7 +254,7 @@ import lieuxServicesJson from './lieux-services.json';
 import seaShantiesJson from './sea-shanties.json';
 import crewRolesJson from './crew-roles.json';
 import crewTestTypesJson from './crew-test-types.json';
-import shipStationsJson from './ship-stations.json';
+import stationsJson from './stations.json';
 import weaponGroupsJson from './weaponGroups.json';
 import qualitySubtypesJson from './qualitySubtypes.json';
 import qualityTypesJson from './qualityTypes.json';
@@ -277,9 +286,16 @@ import astrologyJson from './astrology.json';
 import locationsJson from './locations.json';
 import factionsJson from './factions.json';
 import milieuxJson from './milieux.json';
+import terrainsDElectionJson from './terrains-d-election.json';
+import propulsionsJson from './propulsions.json';
+import voiesDeDeplacementJson from './voies-de-deplacement.json';
+import localisationsDeCoqueJson from './localisations-de-coque.json';
+import tablesDeCoqueJson from './tables-de-coque.json';
+import critiquesDeCoqueJson from './critiques-de-coque.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
 import generateursJson from './generateurs.json';
+import methodesDIntrigueJson from './methodes-d-intrigue.json';
 import croissancesJson from './croissances.json';
 import affairesDeVilleJson from './affaires-de-ville.json';
 import accordsJson from './accords.json';
@@ -306,6 +322,7 @@ import godsJson from './gods.json';
 import pregensJson from './pregens.json';
 import oupsJson from './oups.json';
 import talentsAleatoiresJson from './talents-aleatoires.json';
+import optionsDeCreationJson from './options-de-creation.json';
 import carrieresAleatoiresJson from './carrieres-aleatoires.json';
 import especesAleatoiresJson from './especes-aleatoires.json';
 import mutationNatureJson from './mutation-nature.json';
@@ -336,6 +353,7 @@ import steamBreakdownJson from './steam-breakdown.json';
 import seaWeatherJson from './sea-weather.json';
 import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
+import airNavigationJson from './air-navigation.json';
 import seaCargoJson from './sea-cargo.json';
 import crewMoraleJson from './crew-morale.json';
 import landCargoJson from './land-cargo.json';
@@ -464,13 +482,18 @@ const STAKE_ENTRY_POOLS = {
   motivations: (id) => motivations.some((m) => m.id === id),
   sortesDAmbition: (id) => sortesDAmbition.some((s) => s.id === id),
   jauges: (id) => jauges.some((j) => j.id === id),
+  optionsDeCreation: (id) => optionsDeCreation.some((o) => o.id === id),
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
+  // L'attribut d'un Dieu Sombre (`effects`, source `dieu`) : sa fiche porte la règle. CRB 074
+  gods: (id) => findGodById(id) !== undefined,
   // La COMPÉTENCE testée est le foyer quand le jet n'existe que par elle (cumuler l'Avantage :
   // Intuition/Savoir/Survie/Prière portent chacune SA phrase de combat, LDB 09).
   skills: (id) => !!byId('skill', id),
   // La RANGÉE tirée d'une table d'effets (rangée à `id`) : le foyer du Test qu'elle exige (`consequence`).
   effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
+  // La RANGÉE tirée d'une table de Critiques de coque : le foyer du coup à l'équipage (`crewHit.test`). MSRC 07 l.78
+  rangeesDeCritiqueDeCoque: (id) => critiquesDeCoque.some((d) => d.entries.some((r) => r.id === id)),
   // La RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux.
   imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
@@ -479,8 +502,11 @@ const STAKE_ENTRY_POOLS = {
   weatherConditions: (id) => entreeDe('weatherConditions', id, catalogueDuProcessus()) !== undefined,
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
+  stations: (id) => !!findStation(id),
   // La sorte d'établissement dont l'offre porte le Test : le foyer de son enjeu. MyEdO/game#7472
   lieuxServices: (id) => lieuxServices.some((s) => s.id === id),
+  // La méthode d'intrigue dont un acte se joue : sa fiche porte ses issues. HEPG 51
+  methodesDIntrigue: (id) => methodesDIntrigue.some((m) => m.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
@@ -490,8 +516,8 @@ function poolDeLaCategorie(categorie: string): PoolDEntrees | undefined {
 }
 
 /** Catégorie de l'ENTRÉE d'un `kind` — TABLE DES PORTES vers le foyer de la règle (`categorieDeLEntreeDeLEnjeu`).
- *  (a) DÉCLARATIVE : l'enjeu `kind` de `stakes.json` déclare `entryCategory`, ou le `kind` est de la famille
- *      maladie ; sa catégorie est la même à chaque tirage — porte par défaut, elle PRIME sur les suivantes.
+ *  (a) DÉCLARATIVE : l'enjeu `kind` de `stakes.json` déclare `entryCategory`, la même à chaque tirage — porte par
+ *      défaut, elle PRIME sur les suivantes.
  *  (b) DYNAMIQUE BORNÉE : le producteur fournit `key.entryCategory`, valide seulement si la catégorie
  *      a un pool (`categorieAPool`) — pour un `kind` jouant sur N catégories connues au tirage
  *      (les Critiques par localisation).
@@ -903,7 +929,7 @@ export const matieresDe = <D extends MaterialDomain>(domain: D): MatiereDe<D>[] 
  *  s'importer l'une l'autre. Lecture VIVANTE, comme `matieresDe`. */
 export const matieresCouvrantes = (): RoofMaterialDef[] => matieresDe('roof').filter((m) => m.couverture);
 
-/** Les tables de Localisation des coups (`localisation.json`) : personnage par forme de corps, navire, navire fluvial. */
+/** Les tables de Localisation des coups (`localisation.json`), par forme de corps. */
 export const tablesDeLocalisation = datasetDe<typeof localisationDef>(localisationJson);
 /** Lumière, visibilité et météo des regards Godot. */
 export const ambiance = datasetDe<typeof ambianceDef>(ambianceJson);
@@ -950,7 +976,7 @@ export const seaPerils = datasetDe<typeof seaPerilsDef>(seaPerilsJson);
 export type SeaWeatherData = DatasetDe<typeof seaWeatherDef>;
 export const seaWeather = datasetDe<typeof seaWeatherDef>(seaWeatherJson);
 export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstructionJson);
-/** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-263), lus par `engine/seaVoyage.ts`. */
+/** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-262), lus par `engine/seaVoyage.ts`. */
 export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
 export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
 /** Le tableau PANNE DE VAPEUR (MDG 12 l.313-352), lu par `engine/shipBuild.ts`. */
@@ -959,6 +985,8 @@ export const STEAM_BREAKDOWNS: SteamBreakdownEntry[] = rangeesDe<typeof steamBre
 
 /** MSRC 07 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);
+/** EER 014 l.7-45 */
+export const airNavigation = datasetDe<typeof airNavigationDef>(airNavigationJson);
 
 /** Règles de négoce (#3433) : MDG 15 maritime, MSRC 13 terrestre — lues par `engine/seaVoyage.ts`,
  *  `engine/landCargo.ts` et `engine/cargo.ts`. */
@@ -992,13 +1020,12 @@ export type CrewRoleData = EntreeDe<typeof crewRolesDef>;
 /** Type de Test d'équipage — MDG 14. Sa `rule` ADRESSE le passage MDG 14 (`cibleCodex`) ; l'ENJEU AFFICHÉ
  *  est le descripteur d'EFFET du `kind` joué (`stakes.json`, cascade `voyage`, `voyageStakeRef`). */
 export type CrewTestTypeData = DatasetDe<typeof crewTestTypesDef>['types'][number];
-/** PRÉSENCE à bord que les livres NOMMENT (`ship-stations.json`) — seule cible de
- *  `ShipCrewHit.crewTarget.stations` et de l'épinglage `Combatant.shipStation`. `requiresTrait` gate
- *  la station sur un Trait naval de la coque (`cale` — MSRC 07 l.94 ; `nid-de-pie` — MDG 12 l.299). */
-export type ShipStationData = EntreeDe<typeof shipStationsDef>;
-export const shipStations = datasetDe<typeof shipStationsDef>(shipStationsJson);
-const stationParId = indexParId('shipStations', shipStations);
-export const findShipStation: (id: string) => ShipStationData | undefined = stationParId;
+/** Station à bord d'un véhicule (`stations.json`) : cible de `ShipCrewHit.crewTarget.stations`, de
+ *  `vehicles.json › stations` et de `Combatant.station`. */
+export type StationData = EntreeDe<typeof stationsDef>;
+export const stations = datasetDe<typeof stationsDef>(stationsJson);
+const stationParId = indexParId('stations', stations);
+export const findStation: (id: string) => StationData | undefined = stationParId;
 export const crewRoles = datasetDe<typeof crewRolesDef>(crewRolesJson);
 const roleEquipageParId = indexParId('crewRoles', crewRoles);
 export const findCrewRoleById: (id: string) => CrewRoleData | undefined = roleEquipageParId;
@@ -1053,14 +1080,10 @@ export const findCouleurById = (id: string, cat: Catalogue = catalogueDuProcessu
  *  projectile, post-incantation). Le RUNTIME résout par `id` STABLE (= `SpellData.domainId.id`, cf.
  *  `findDomainById`). */
 export const domains = datasetDe<typeof domainsDef>(domainsJson);
-/** Index des Domaines par `id` STABLE — lookup RUNTIME indépendant de la langue (sort→domaine). */
-const domaineParId = indexParId('domains', domains);
-export const findDomainById: (id: string | null | undefined) => DomainData | undefined = domaineParId;
-/** Index des Domaines par `wind` (Vent de Magie) — résout un Vent (Ghur, Aqshy, Dhar…) vers son Domaine.
- *  SOURCE de la Compétence Focalisation (spécialisée par Vent) : un `focalisation.spec` porte l'id du
- *  Domaine et AFFICHE le Vent ; ce lookup fait l'inverse (authoring/migration Vent → id). */
-const domaineParVent = indexParChamp('domains', domains, (d) => d.wind);
-export const findDomainByWind: (wind: string | null | undefined) => DomainData | undefined = domaineParVent;
+/** Le Domaine `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
+export function findDomainById(id: string | null | undefined): DomainData | undefined {
+  return entreeDe('domains', id, catalogueDuProcessus());
+}
 /** Un axe du catalogue `axes.json` (#409) — vue TS de son schéma zod. */
 export type AxisData = EntreeDe<typeof axesDef>;
 /** Catalogue des axes de forces/faiblesses (mécanique MAISON, #409) : socle de base (`core`) +
@@ -1150,12 +1173,26 @@ export const locations: LocationData[] = datasetDe<typeof locationsDef>(location
 export const factions = datasetDe<typeof factionsDef>(factionsJson);
 /** Les milieux où poussent herbes et ingrédients (`milieux.json`, MyEdO/game#5491). */
 export const milieux = datasetDe<typeof milieuxDef>(milieuxJson);
+/** Les terrains d'élection d'un Talent ou d'un Trait de marcheur (`terrains-d-election.json`). */
+export const terrainsDElection = datasetDe<typeof terrainsDElectionDef>(terrainsDElectionJson);
+/** Ce qui meut un véhicule (`propulsions.json`, #7491). */
+export const propulsions = datasetDe<typeof propulsionsDef>(propulsionsJson);
+/** Ce qui porte un trajet et une coque (`voies-de-deplacement.json`, #7491). */
+export const voiesDeDeplacement = datasetDe<typeof voiesDeDeplacementDef>(voiesDeDeplacementJson);
+/** Où porte un coup sur une coque (`localisations-de-coque.json`, #7491). */
+export const localisationsDeCoque = datasetDe<typeof localisationsDeCoqueDef>(localisationsDeCoqueJson);
+/** Les tables qui tirent la localisation d'un coup sur une coque (`tables-de-coque.json`, #7491). */
+export const tablesDeCoque = datasetDe<typeof tablesDeCoqueDef>(tablesDeCoqueJson);
+/** Les Critiques de chaque localisation de coque (`critiques-de-coque.json`, #7491). */
+export const critiquesDeCoque = datasetDe<typeof critiquesDeCoqueDef>(critiquesDeCoqueJson);
 /** Les lisières qu'une scène déclare autour de sa zone jouable (`lisieres.json`, MyEdO/game#6459). */
 export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 /** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */
 export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
 /** Les générateurs composés (`generateurs.json`, MyEdO/game#7489). */
 export const generateurs = datasetDe<typeof generateursDef>(generateursJson);
+/** Les méthodes d'intrigue (`methodes-d-intrigue.json`). HEPG 51 */
+export const methodesDIntrigue = datasetDe<typeof methodesDIntrigueDef>(methodesDIntrigueJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
 /** Les affaires d'une ville (`affaires-de-ville.json`, MyEdO/game#7769). */
@@ -1211,6 +1248,8 @@ export const pregens = datasetDe<typeof pregensDef>(pregensJson);
 export type PregenDef = EntreeDe<typeof pregensDef>;
 /** Tableau des Oups ! (LDB Maladresses) — app-owned éditable ; consommé par `oups.ts` (même référence). */
 export const oups = rangeesDe<typeof tableauDesOups>(oupsJson);
+/** Ce que la création offre en plus de ses étapes. DPG 19 l.95 ; HEPG 19 l.13 ; HEPG 20 l.5 */
+export const optionsDeCreation = datasetDe<typeof optionsDeCreationDef>(optionsDeCreationJson);
 /** Les documents du Tableau des Talents aléatoires (LDB 05 l.514-531), patron `mutationTables` : le dé est
  *  un champ de l'entrée-document — app-owned éditable au Codex (`setDataset`), même référence. */
 export const talentsAleatoires = datasetDe<typeof tableDesTalentsAleatoires>(talentsAleatoiresJson);
@@ -1284,11 +1323,10 @@ export function psychologyLabel(id: string): PlayerText {
 /** ids d'États du catalogue, dans l'ordre du dataset — vue VIVANTE (`memoParVersion`), reconstruite
  *  après une édition au Codex. */
 export const conditionIds = memoParVersion('etats', () => etats.map((e) => e.id));
-const especeParId = indexParId('species', species);
 /** Résout une Espèce par son `id` STABLE (slug du libellé) — réf runtime/données (Combatant.species,
  *  pregens, draft). Le libellé ne sert qu'à l'affichage. */
 export function findSpeciesById(id: string | undefined): SpeciesData | undefined {
-  return especeParId(id);
+  return id === undefined ? undefined : entreeDe('species', id, catalogueDuProcessus());
 }
 /** La création du livre de base 5e de chaque espèce du CRB, keyée par l'id de son espèce (`especesCrb.json`). CRB 008-012 */
 export const especesCrb = datasetDe<typeof especesCrbDef>(especesCrbJson);
@@ -1325,10 +1363,9 @@ export function taillesDeLaRace(race: string): import('../engine/size').SizeCate
 export function careersForSpecies(sp: SpeciesData, ignoreRestrictions = false): CareerData[] {
   return carrieresSousCatalogue.careersForSpecies(sp, ignoreRestrictions, catalogueDuProcessus());
 }
-const carriereParId = indexParId('careers', careers);
 /** Résout une Carrière par son `id` STABLE. Le libellé ne sert qu'à l'affichage. */
 export function findCareerById(id: string | undefined): CareerData | undefined {
-  return carriereParId(id);
+  return id === undefined ? undefined : entreeDe('careers', id, catalogueDuProcessus());
 }
 export function entryKey(e: Record<string, unknown>): PlayerText {
   return entryKeySousCatalogue(e, catalogueDuProcessus());
@@ -1421,10 +1458,9 @@ export function groupesLabel(ids: readonly string[]): PlayerText {
  *  (`engine/creatureAttacks.ts`). Registre SSOT (`breath-types.json`). LDB 85 l.322-329 ; EDOC 13 l.237 */
 export type BreathTypeData = EntreeDe<typeof breathTypesDef>;
 export const breathTypes = datasetDe<typeof breathTypesDef>(breathTypesJson);
-const typeSouffleParId = indexParId('breathTypes', breathTypes);
-/** Résout un Type de Souffle par son `id` STABLE. */
+/** Le Type de Souffle `id` (id STABLE) du catalogue du processus, sous sa forme effective (`composer`). */
 export function findBreathTypeById(id: string | null | undefined): BreathTypeData | undefined {
-  return typeSouffleParId(id);
+  return entreeDe('breathTypes', id, catalogueDuProcessus());
 }
 /** Type de Dégâts ignoré par le Trait Immunité (LDB 85 : « poison, magiques ou électriques ») — argument du
  *  Trait Immunité (multi-valeurs) ET valeur de la Condition `has … what:'immunity'` (Venin (Poison)…). Registre SSOT
@@ -1474,13 +1510,12 @@ export function findSpellById(id: string): SpellData | undefined {
 export function findManeuverById(id: string): ManeuverDef | undefined {
   return entreeDe('maneuvers', id, catalogueDuProcessus());
 }
-export function traitProjectingManeuver(id: string): TraitData | undefined {
-  return traitProjectingManeuverSousCatalogue(id, catalogueDuProcessus());
+export function porteurDeLaManoeuvre(id: string): PorteurDeManoeuvre | undefined {
+  return porteurDeLaManoeuvreSousCatalogue(id, catalogueDuProcessus());
 }
-const dieuParId = indexParId('gods', gods);
-/** Résout un Culte/Dieu par son id STABLE (« sigmar »). */
+/** Résout un Culte/Dieu par son id STABLE (« sigmar »), sous sa forme EFFECTIVE (`composer`). */
 export function findGodById(id: string): GodData | undefined {
-  return dieuParId(id);
+  return entreeDe('gods', id, catalogueDuProcessus());
 }
 /** Libellé affiché d'un Culte/Dieu (id → « Sigmar ») ; id inconnu → l'id lui-même. */
 export function godLabel(id: string): PlayerText {
@@ -1489,7 +1524,7 @@ export function godLabel(id: string): PlayerText {
 /** Ids des cultes À BÉNÉDICTIONS, triés — DÉRIVÉ de la donnée (choix de culte du joker
  *  « Béni (Au choix) » à la création/avancement). Les fiches de SAVEUR (dieux nains/elfes/halflings,
  *  provinciaux, Puissances de la Ruine) n'accordent ni Bénédictions ni Miracles (LDB 37 l.17,
- *  LDB 36 l.9) → exclues de tout choix de Prière. */
+ *  LDB 36 l.9, LDB 38 l.9) → exclues de tout choix de Prière. */
 export const cultIds = memoParVersion('gods', (): string[] => gods.filter((g) => g.blessings.length > 0).map((g) => g.id).sort());
 /** Les six Bénédictions d'un culte, IDS de sort (le runtime/grimoire compare par id ; l'UI résout en
  *  libellé). Culte inconnu → []. */
@@ -1518,7 +1553,7 @@ export function chaosSpellsOf(god: string): string[] {
  *  Une ref `{id}` peut aussi porter des Atouts d'objet ATTACHÉS (`qualities`, ex. Fabrication LDB
  *  ch.60 « Solide »/« Raffiné »/« Léger »/« Pratique ») ou un EMPLACEMENT « Atouts au choix »
  *  (`qualityChoice`, sa classe de qualité, LDB 60 l.7 ; LDB 60 l.11) — résolu par `resolveTrappingChoices` en `qualities`
- *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
+ *  (#657 Lot 1, moteur fondation — matérialisé par `inventaireDesDotations`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
 export type { Somme, TrappingRef };
 export { estMention } from './schemas/catalogue/objets';

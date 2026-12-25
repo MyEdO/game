@@ -122,6 +122,7 @@ describe('opSansObjet rend la raison typée, op par op', () => {
     ['vierge', { op: 'sinMod', amount: -2 }, { op: 'sinMod' }],
     ['vierge', { op: 'cureDisease' }, { op: 'cureDisease' }],
     ['vierge', { op: 'cureCriticalWound' }, { op: 'cureCriticalWound' }],
+    ['vierge', { op: 'convalescenceAbregee', lesions: ['fracture'], jours: 1 }, { op: 'convalescenceAbregee' }],
     ['vierge', { op: 'reduceDiseaseDays', days: 1 }, { op: 'reduceDiseaseDays' }],
     ['vierge', { op: 'reduceDiseaseDays', days: 1, disease: { id: 'infection-mineure' }, oncePerDisease: true }, { op: 'reduceDiseaseDays', ciblee: true, benie: true }],
     ['maladeAuDernierJour', { op: 'reduceDiseaseDays', days: 1 }, (c) => ({ genre: 'dureeDeMaladie', cible: c.id, camp: 'groupe', id: 'infection-mineure', valeur: 0 })],

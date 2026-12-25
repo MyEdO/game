@@ -18,18 +18,13 @@
  * Tout est PARAMÉTRABLE par la donnée (carte du monde / route, éditeur) ; les défauts ci-dessous
  * sont les valeurs RAW citées, ou des choix documentés quand le canon est muet.
  */
-import { nomDe } from './nom';
 import type { IconId } from '../data/schemas/icons';
 import { Combatant } from './types';
 import type { Possession } from './possession';
-import { RNG } from './dice';
-import { rollTest, testDetail } from './tests';
-import { testValue } from './skills';
 import { poserLEtat } from './conditions';
 import type { Applique } from './faits';
 import { encumbrancePenalties } from './encumbrance';
 import { qualiteACapacite } from './qualities/dispatch';
-import { testDeRegle } from './reglesChiffrees';
 import { slowestMovement } from './movement';
 import { Money, fromBrass } from './money';
 import { bargainPct, NEGOTIATOR_PCT, type BargainOutcome } from './bargain';
@@ -40,13 +35,11 @@ import {
 import { VehicleData } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { optionsDuNoeud } from '../data/schemas/grammaire/meta';
 import { modesDeVoyageReservesSchema, type travelModeSchema } from '../data/schemas/grammaire/route';
 import type { z } from 'zod';
 import { t } from '../i18n';
-import { campDuJet, type EntreeDuJournal, type IssueSansFenetre } from './journal';
 
 /** Transports payants RAW (LDB 51 l.180-189) = véhicules dotés d'une facette `travel` (passage payant). */
 const transportsPayants = memoParIdentite((cat: Catalogue): VehicleData[] =>
@@ -75,10 +68,10 @@ export const travelModeLabels = (cat: Catalogue = catalogueDuProcessus()): Recor
 /** Une distance exacte et son unité. */
 export interface Distance { valeur: number; unite: 'km' | 'milles' }
 
-/** Distance d'une route : une route `sea` (mode `'mer'`) porte ses MILLES dans le même champ `km`
+/** Distance d'une route : une route de procédure `mer` porte ses MILLES dans le même champ `km`
  *  (MDG 13/15 l.57-78, en-tête de `src/noyau/seaVoyageFlow.ts`). Source UNIQUE de l'unité. */
-export function distanceDeRoute(km: number, sea: boolean | undefined): Distance {
-  return { valeur: km, unite: sea ? 'milles' : 'km' };
+export function distanceDeRoute(km: number, enMer: boolean): Distance {
+  return { valeur: km, unite: enMer ? 'milles' : 'km' };
 }
 
 /** « <valeur arrondie> <unité traduite> », sous le kilomètre en mètres, à la cinquantaine : seule composition du texte
@@ -222,41 +215,9 @@ export function transportCost(tarif: TarifDePassage, classeId: string, parts: re
   return fromBrass(Math.ceil((prixParPassager(tarif, classeId, issue) * pourCent) / 100));
 }
 
-/** Résultat STRUCTURÉ de la marche forcée : le jet s'affiche en RollLine (recap de voyage),
- *  l'entrée au journal — même donnée, deux présentations. */
-export interface ForcedMarchResult {
-  entree: EntreeDuJournal;
-  /** Les faits de l'échec, vide sur un succès (`applyForcedMarch`). */
-  applique: Applique;
-  /** Ce que l'issue du Test a joué (`IssueSansFenetre`). */
-  issue: EntreeDuJournal[];
-  /** Détail du Test pour la ligne de jet (base + mod = cible · d100 · DR). */
-  d: ReturnType<typeof testDetail>;
-}
-
-/** Le RÉSULTAT d'un Test de marche forcée, séparé du jet pour le différer en cascade : les faits de l'échec. Mute `c`.
- *  Partagé par `forcedMarchTest` (eager) et l'applicateur de cascade « marche-forcee ». LDB 51 l.195 ; LDB 61 l.33 */
+/** Le RÉSULTAT d'un Test de marche forcée : les faits de l'échec. Mute `c`. LDB 51 l.195 ; LDB 61 l.33 */
 export function applyForcedMarch(c: Combatant, success: boolean, cat: Catalogue = catalogueDuProcessus()): Applique {
   return success ? [] : poserLEtat(c, 'extenue', 1, cat);
-}
-
-/** Le Test de marche forcée du jour de `c` (`testDeRegle`), roulé sur `rng`, ses faits (`applyForcedMarch`), et
- *  son issue (`issueDe`). Mute `c` ; null = mort. LDB 51 l.195 */
-export function forcedMarchTest(c: Combatant, rng: RNG, issueDe: IssueSansFenetre, cat: Catalogue = catalogueDuProcessus()): ForcedMarchResult | null {
-  if (c.dead) return null;
-  const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
-  const base = testValue(c, { skill: test.skill }, undefined, cat);
-  const sujet = { teste: { skill: test.skill }, difficulte: test.difficulty };
-  const tr = rollTest({ porteur: c.id, teste: sujet.teste }, base, sujet.difficulte, rng);
-  const d = testDetail(refLabel('skills', test.skill, undefined, cat), base, tr, sujet.difficulte);
-  const applique = applyForcedMarch(c, tr.success, cat);
-  const issue = issueDe(c, sujet.teste, tr);
-  // Test résolu SANS fenêtre (jour de marche) : le journal est sa seule surface.
-  const entree: EntreeDuJournal = {
-    sorte: 'jet', camp: campDuJet(nomDe(c), sujet, tr), reussi: tr.success,
-    contexte: { id: 'marcheForcee' },
-  };
-  return { entree, applique, issue, d };
 }
 
 /** Fatigue d'Encombrement d'une journée de voyage à pied (`travelFatigue`) : États Exténué selon le palier de

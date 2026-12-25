@@ -142,6 +142,7 @@ import {
   paquetDisqueDuJeu,
   type Livre,
   humanizeRefus,
+  sourceDeLaGraine,
 } from '../../../src/noyau/index';
 import {
   ErreurDeGeste,
@@ -707,10 +708,10 @@ export interface MarqueServie extends MarqueDEtat {
 /** La marque `m` telle que le pont la sert (`MarqueServie`). */
 const servirLaMarque = (m: MarqueDEtat): MarqueServie => ({ ...m, texte: texteDeLaMarque(m) });
 
-/** Le remplaçant de la réponse en JSON : un élément qui porte un aperçu sans détail reçoit pour détail, que Godot montre
+/** Le remplaçant de la réponse en JSON : un élément à `detail` nul qui porte un aperçu reçoit pour détail, que Godot montre
  *  au survol (`projet/scripts/bulle.gd`), le résumé du texte de son aperçu (`resume`), sa seule source. */
 export const bulleDeLApercu = (_cle: string, v: unknown): unknown => {
-  if (!v || typeof v !== 'object' || !('apercu' in v) || ('detail' in v && v.detail)) return v;
+  if (!v || typeof v !== 'object' || !('apercu' in v) || !('detail' in v) || v.detail) return v;
   const detail = resume((v.apercu as Apercu | undefined)?.texte ?? null);
   return detail ? { ...v, detail } : v;
 };
@@ -877,6 +878,8 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   tirerUnBrouillon: partie.tirerUnBrouillon,
   leverLeBrouillon: partie.leverLeBrouillon,
   leverLeTirage: partie.leverLeTirage,
+  leverUneRecrue: partie.leverUneRecrue,
+  leverLeDeDuPlan: partie.leverLeDeDuPlan,
   recomposer: partie.recomposer,
   reprendreLaCadence: () => verser(partie.reprendreLaCadence()),
   envoyer: (intention) => verser(partie.envoyer(intention)),
@@ -1957,7 +1960,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         id: 'atelier', kind: 'personnage', ...(pieces.includes(definition) ? { engin: { id: definition } } : { vehicule: { id: definition } }), pos: { x: 0, y: 0 }, appearance,
         postes: (postes as { definition: string; bord: FireArc }[]).map(({ definition, bord }) => ({ engin: { id: definition }, side: bord })),
         upgrades: (ameliorations as string[]).map((id) => ({ id })),
-      }, () => undefined);
+      }, () => undefined, sourceDeLaGraine);
       const vehicule = vehiculeDuCombattant(fiche, undefined, cat)!;
       const manifeste = servis.manifestes[servis.modeles.vehicules[vehicule.definition]];
       const enVigueur = postesEnVigueur(manifeste, vehicule.ameliorations) ?? {};

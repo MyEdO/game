@@ -12,7 +12,16 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { datasetArray } from '../data/overrides';
 import { tableTotale } from '../lib/tableTotale';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
-import { ciblesAPulsion, effectivePsychTraits, parsePsychTraits, peurTerreurFromSize, psychBranchOps, psychImmuneToFrom, sourceCombattant } from './psychology';
+import {
+  ciblesAPulsion,
+  effectivePsychTraits,
+  parsePsychTraits,
+  peurTerreurFromSize,
+  psychBranchOps,
+  psychImmuneToFrom,
+  sourceCombattant,
+  sourceInterlocuteur,
+} from './psychology';
 import { modificateursSociauxPsy, testSocialInterdit } from './skills';
 import { applyOps, incomingAttackLines } from './ops';
 import { elanApresGain, elanDe } from './elan';
@@ -27,6 +36,7 @@ import { issueDeMarge } from './issueDeTest';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import type { Combatant, Weapon } from './types';
 import type { PsychAffliction } from './psychology';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 const VARIANTE_VIDE = tableTotale(CHAMPS_DE_PSY.filter((k) => !ENVELOPPE.includes(k)), () => null);
@@ -68,7 +78,7 @@ const TRAITS = [
 /** Les États de la fixture, offerts aux deux cœurs (un supplément). */
 const ETATS = livre['etats.json'].map((e) => ({ ...e, source: { book: SUPPLEMENT, page: 1 } }));
 const CRANS = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 2, grande: 3, enorme: 4, monstrueuse: 5 };
-const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, footprintSide: CRANS };
+const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, footprintSide: CRANS };
 
 const sous = (coeur: '4e' | '5e'): Catalogue => composer(
   { ...livre, 'books.json': BIBLIOTHEQUE['books.json'], 'psychology.json': PSYS, 'traits.json': TRAITS, 'etats.json': ETATS, 'sizes.json': TAILLES },
@@ -155,7 +165,7 @@ describe('Taille (CRB 115 l.234 ; lecture A45 de #6165)', () => {
 });
 
 describe('Frenzy (CRB 041 l.31)', () => {
-  const arme = { type: 'melee' } as Weapon;
+  const arme = { type: 'melee', damage: { plusBF: true, flat: 4 } } as Weapon;
   const du = { charge: false, visee: false, avantage: false };
   it('+1 Dégât aux attaques de corps à corps, sans toucher au Bonus de Force ; au 4e, +1 Bonus de Force (LDB 21 l.33)', () => {
     const c = porteur({ psychState: [{ type: 'frenesie' }] });
@@ -194,17 +204,17 @@ describe('Hatred : aucun Test social avec le groupe (CRB 041 l.37 ; LDB 21 l.39)
   const haineux = () => porteur({ psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('skaven') }] });
   it('le Trait possédé interdit le Test de Sociabilité avec un membre du groupe, et lui seul', () => {
     const animeux = porteur({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('skaven') }] });
-    expect([testSocialInterdit(haineux(), ['skaven'], CRB), testSocialInterdit(haineux(), ['nain'], CRB), testSocialInterdit(animeux, ['skaven'], CRB)]).toEqual([true, false, false]);
+    expect([testSocialInterdit(haineux(), sourceInterlocuteur(['skaven']), CRB), testSocialInterdit(haineux(), sourceInterlocuteur(['nain']), CRB), testSocialInterdit(animeux, sourceInterlocuteur(['skaven']), CRB)]).toEqual([true, false, false]);
   });
   it('témoin 4e : la même interdiction (LDB 21 l.39)', () => {
-    expect(testSocialInterdit(haineux(), ['skaven'], LDB)).toBe(true);
+    expect(testSocialInterdit(haineux(), sourceInterlocuteur(['skaven']), LDB)).toBe(true);
   });
 });
 
 describe('Animosity : Tests de Sociabilité envers le groupe, par unité (CRB 041 l.17 ; CRB 115 l.15 ; lecture A49 de #6165)', () => {
   const unites = (active: boolean, cat: Catalogue, groupes = ['skaven']) => {
     const c = porteur({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('skaven') }], psychState: active ? [{ type: 'animosite', cible: ciblePsy.groupe('skaven'), active: true }] : [] });
-    const m = modificateursSociauxPsy(c, groupes, cat);
+    const m = modificateursSociauxPsy(c, sourceInterlocuteur(groupes), cat);
     return [...m.mods.map((l) => `v${l.value}`), ...m.modsDR.map((l) => `dr${l.dr}`), ...m.sources.map((l) => l.sens)];
   };
   it('possédé : un Désavantage ; affliction active : plus +1 DR ; hors du groupe, rien', () => {

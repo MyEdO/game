@@ -1,4 +1,4 @@
-import { SANS_ISSUE } from './journal.testkit';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -8,19 +8,16 @@ import {
   echoirLesEffets,
   echuAHorloge,
   isConditionLocked,
-  nightmareCheck,
   peutEntrerEnFrenesie,
   reposerLesEffetsActifs,
   soinDeDetermination,
   tickDurations,
   poserLEtat,
 } from './conditions';
-import { deFixe } from './dice.testkit';
 import { grantTrait } from './grantedTraits';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
 import type { TraitInstance } from './statEntry';
-import type { TestResult } from './tests';
 import type { ActiveEffect, Combatant } from './types';
 
 const groupe = 'groupe-du-verrou';
@@ -41,7 +38,7 @@ function livre(membre: NonNullable<GroupeDeTest['inclut']>[number], resolveHeals
     ...LIVRE_DE_LA_PSYCHOLOGIE,
     'sizes.json': {
       id: 'sizes', type: 'sizes', label: 'Tailles de test', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' },
-      cranCRB: tailles, compteAuSurnombre: tailles, shipboardEnc: tailles, footprintSide: tailles,
+      blessures: BLESSURES_DU_BANC, cranCRB: tailles, compteAuSurnombre: tailles, shipboardEnc: tailles, footprintSide: tailles,
     },
     'groups.json': [
       ...LIVRE_DE_LA_PSYCHOLOGIE['groups.json'], { id: groupe, type: 'groups', label: 'Groupe du verrou', inclut: [membre] },
@@ -114,18 +111,6 @@ it('plafonne le soin de Détermination en lisant la munition logée sous le mêm
 it('lit la capacité d’entrer en Frénésie dans le catalogue du porteur', () => {
   const porteur = combattantDeTest({ traits: [{ id: traitDeFrenesie }] });
   expect(catalogues.map((cat) => peutEntrerEnFrenesie(porteur, cat))).toEqual([false, true, false]);
-});
-
-it('joue le cauchemar avec la politique de jet du catalogue du porteur', () => {
-  const jet = (cat: Catalogue) => {
-    const porteur = combattantDeTest();
-    const sortie: { base: number; result: TestResult }[] = [];
-    nightmareCheck(porteur, 35, deFixe(65), SANS_ISSUE, sortie, cat);
-    const { base, result } = sortie[0];
-    expect([base, result.roll]).toEqual([35, 65]);
-    return [result.target, result.drComptes ?? 0, result.success];
-  };
-  expect(catalogues.map(jet)).toEqual([[75, 0, true], [35, 4, true], [75, 0, true]]);
 });
 
 const accorde: TraitInstance = { id: traitAccorde, value: 3, uid: 'trait-sauvegarde' };

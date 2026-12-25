@@ -13,8 +13,8 @@ import { elanDe } from './elan';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tableTotale } from '../lib/tableTotale';
-import { type Combatant, CHAR_KEYS } from './types';
-import { effectiveChar } from './characteristics';
+import type { Combatant } from './types';
+import { caracteristiquesEffectives } from './characteristics';
 import { etatDeLaJauge, jaugesTenues } from './jauges';
 import { SIZE_ORDER, cranDeTaille, effectiveSize } from './size';
 import { campOf, estUnHeros } from './relations';
@@ -31,16 +31,9 @@ import { possesses, skillBaseValue } from './skills';
 import { sourcesDArmureA } from './armourBypass';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
+import { weaponIdentity } from './items';
 import { effetsAgissants } from './suspension';
-
-/** Pose le champ `cle` de la vue en PARESSEUX : `calcul` ne tourne qu'au premier accès, puis se mémoïse.
- *  La vue se rebâtit à CHAQUE évaluation de Condition, et ces champs ne sont lus que par une famille.
- *  `enumerable` : la vue reste copiable à plat (`{...vue}`) sans perdre le champ. */
-function paresseux<K extends keyof ActorView>(vue: ActorView, cle: K, calcul: () => ActorView[K]): void {
-  let memo: { v: ActorView[K] } | undefined;
-  Object.defineProperty(vue, cle, { get: () => (memo ??= { v: calcul() }).v, enumerable: true, configurable: true });
-}
-
+import { champParesseux } from '../lib/paresseux';
 
 /** Vue d'un combattant pour les Conditions d'acteur (`compare`/`relation`/`has`/`capability`) : PB +
  *  Taille/Avantage + camp + appartenances (Groupes/Talents/Traits) + valeur d'États par nom + niveau des
@@ -53,31 +46,36 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     cranDeTaille: cranDeTaille(c.size, cat),
     advantage: elanDe(c), camp: campOf(c),
     groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c.traits, cat),
+    armes: c.weapons.map(weaponIdentity),
     conditions: Object.fromEntries((c.conditions ?? []).map((x) => [x.id, x.value ?? 1])), capabilities: aggregateCapabilities(c, cat),
     ...(chaosDomain ? { chaosDomain } : {}),
     // États psy ACTIFS : ni un trait ciblé RÉSISTÉ (`active:false`), ni une Peur surmontée. LDB 21 l.25
     psych: (c.psychState ?? []).filter((p) => (p.type === PSY.peur ? sousPeur(p) : p.active !== false)).map((p) => p.type),
-    chars: tableTotale(CHAR_KEYS, (k) => effectiveChar(c, k, cat)),
+    chars: caracteristiquesEffectives(c, cat),
     navire: estNavire(c, cat),
     personnageJoueur: estUnHeros(c),
     horsDeSonTerrain: c.offTerrain === true,
+    ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),
   };
-  paresseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
+  champParesseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
-  paresseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));
-  paresseux(vue, 'immunitePsychologique', () => isPsychImmune(c, undefined, cat)); // CRB 115 l.136
+  champParesseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));
+  champParesseux(vue, 'immunitePsychologique', () => isPsychImmune(c, undefined, cat)); // CRB 115 l.136
   // La meilleure spécialisation POSSÉDÉE de chaque Compétence, 0 sans aucune. LDB 09 l.17, l.25, l.30
-  paresseux(vue, 'competences', () => tableTotale(collectionDuCatalogue('skills', cat).map((s) => s.id), (id) => {
+  champParesseux(vue, 'competences', () => tableTotale(collectionDuCatalogue('skills', cat).map((s) => s.id), (id) => {
     const instances = c.skills.filter((s) => s.id === id);
     const designees = instances.length > 0 ? instances.map((s) => ({ id, spec: s.spec })) : [{ id }];
-    return Math.max(0, ...designees.filter((r) => possesses(c, r, cat)).map((r) => skillBaseValue(c, { skill: r }, cat)));
+    return Math.max(0, ...designees.filter((r) => possesses(c, r, cat)).map((r) => skillBaseValue(c, { skill: r }, cat, (k) => vue.chars[k])));
   }));
-  paresseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
-  paresseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
-  paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
-  paresseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
-  paresseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
+  champParesseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
+  champParesseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
+  champParesseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
+  champParesseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
+  champParesseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
+  vue.blessuresCritiques = c.criticalWounds ?? 0;
+  if (c.initiative !== undefined) vue.initiativeDeCombat = c.initiative;
   if (c.details?.age !== undefined) vue.age = c.details.age;
+  if (c.fate !== undefined) vue.destin = c.fate;
   if (c.career) vue.statut = (devant) => actorStatus(c, cat, devant);
   return vue;
 }

@@ -3,7 +3,12 @@ import { z } from 'zod';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
-import { raffinementDeCatalogue, ref } from './ref';
+import {
+  raffinementDeCatalogue,
+  ref,
+  idDe,
+} from './ref';
+import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { effetSigneSchema, enumNomme, sourceRefSchema } from './valeurs';
 
 export const facteurDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -11,12 +16,18 @@ export const facteurDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObje
   label: z.string().min(1),
   effect: effetSigneSchema,
   groupe: z.string().min(1).optional(),
+  /** SWC 03 l.418 */
+  aBord: structureDuDomaine(nommerChamps(z.strictObject({ groupe: ref(idDe('groupe', CIBLE_D_APPARTENANCE, { nue: true })), min: z.number().int().min(1) }), {
+    groupe: { label: 'Groupe' },
+    min: { label: 'Effectif minimal' },
+  }), { raison: 'un groupe compté à bord : seul un facteur de jauge le demande', ticket: 7494 }).optional(),
   source: sourceRefSchema,
 }), {
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
   effect: { label: 'Effet' },
   groupe: { label: 'Groupe non cumulatif', texte: { regime: 'technique' } },
+  aBord: { label: 'Compté tant qu’il y a, à bord' },
   source: { label: 'Source' },
 }), { raison: 'ce qui déplace une jauge : seul le catalogue des jauges (`jauges.json`) déclare des facteurs', ticket: 7488 });
 

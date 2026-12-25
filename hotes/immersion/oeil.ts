@@ -60,10 +60,10 @@ export function glisserLePas(dx: number, dy: number, essayer: (dx: number, dy: n
 
 /** L'œil `camera` mené sur `element` : glisser ou capturer au clic, marcher et tourner au clavier à chaque image (`avancer`), à la
  *  hauteur que `hauteur` donne à son point (en cases, continu) sur la couche `z`, gardée hors des cases de la couche. Où un
- *  plan de bâtiment porte, `dedans` donne la place de l'œil au bout du pas (mètres de la scène), ou `null` s'il l'arrête. */
+ *  plan de bâtiment porte, `dedans` donne la place de l'œil au bout du pas (mètres de la scène), ou `null` s'il l'arrête. Sous `porte`, l'œil est mené d'ailleurs : il regarde sans marcher. */
 export function menerLOeil(camera: PerspectiveCamera, element: HTMLElement, mpc: number, z: number, hauteur: (x: number, y: number, z: number) => number | null,
   passage: (de: VueDeLOeil['case'], vers: VueDeLOeil['case']) => boolean, actionner?: (clic?: PointerEvent) => boolean,
-  escaliers?: ReturnType<typeof suivreLesEscaliers>, dedans?: (x: number, z: number) => { x: number; y: number; z: number } | null | undefined) {
+  escaliers?: ReturnType<typeof suivreLesEscaliers>, dedans?: (x: number, z: number) => { x: number; y: number; z: number } | null | undefined, porte?: () => boolean) {
   const document = element.ownerDocument;
   const sourisCaptive = () => document.pointerLockElement === element;
   const tenues = new Set<string>();
@@ -155,6 +155,7 @@ export function menerLOeil(camera: PerspectiveCamera, element: HTMLElement, mpc:
       if (sens) regarder(sens * ROTATION_RAD_S * dt, 0);
       const tourner = regardModifie;
       regardModifie = false;
+      if (porte?.()) return true;
       const surMarche = escaliers?.avancer(dt, avant, course);
       if (surMarche !== undefined) return surMarche || tourner;
       const norme = Math.hypot(droite, avant);

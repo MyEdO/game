@@ -55,6 +55,7 @@
   #frise .reste{position:static;width:auto}
   #evenement .vignette{width:96px;height:96px;margin-bottom:8px}
   #evenement .tete{flex-wrap:wrap;padding-right:60px}
+  #evenement .defile{margin-block:8px 12px}
   #evenement .choix{flex-direction:column;height:auto;margin-block:8px}
   #evenement .plaque.carte{display:flex;height:auto;min-height:76px;max-width:none;flex:none}
   #evenement .plaque.carte>div{flex:1;height:auto}

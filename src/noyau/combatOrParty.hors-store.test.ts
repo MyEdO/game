@@ -81,5 +81,12 @@ describe('combatOrParty — base des actions joueur combat ⇄ hors combat', () 
       expect(patch.compagnies?.[1]).toBe(autre);
       expect(touchActors(state({ compagnies: [sienne, autre] })).compagnies?.[1], 'sans borne, toutes').not.toBe(autre);
     });
+    it('bornée à un porteur → les détenus gardent leur objet, sauf celui qu’elle nomme (#5982)', () => {
+      const geole = ['a', 'b'].map((id) => ({ heros: c(id) })) as unknown as Jeu['detenus'];
+      const detenusSous = (qui?: readonly string[]) => touchActors(state({ detenus: geole }), qui).detenus;
+      expect(detenusSous(['ailleurs'])).toBe(geole);
+      expect(detenusSous(['a'])?.map((d, i) => d === geole[i])).toEqual([false, true]);
+      expect(detenusSous()?.map((d, i) => d === geole[i]), 'sans borne, tous').toEqual([false, false]);
+    });
   });
 });

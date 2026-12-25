@@ -3,7 +3,9 @@ import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, ItemInstance, 
 import type { TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import { armourBypassCategorieSchema, type MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import { coucheDeLaMatiere, matieresDoublees } from '../data/schemas/catalogue/objets';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { paParMatiereA, wornArmourPoints } from './items';
 import { piecesPorteesA } from './pieceDArmure';
 import { bouclierQuiCompte, estUnObjetMagique, resolveQualities } from './qualities/dispatch';
@@ -11,11 +13,9 @@ import { LOCALISATIONS_DE_COUP } from './localisations';
 import { effetsAgissants } from './suspension';
 export type { ArmourBypass };
 
-/** LDB 85 l.37-39 */
-export const armureDuTrait = (
-  traits: readonly TraitInstance[] | undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-): TraitInstance | undefined => traits?.find((t) => entreeDe('traits', t.id, cat)?.parLocalisation);
+/** L'instance `t` est-elle celle d'un Trait à PA (`parLocalisation` au catalogue) ? LDB 85 l.37-39 */
+export const estUnTraitDArmure = (t: Pick<TraitInstance, 'id'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  !!entreeDe('traits', t.id, cat)?.parLocalisation;
 
 /** LDB 46 l.150 ; #1463 */
 export interface SourceDArmure { pa: number; matiere: MatiereDArmure | undefined; portee: boolean }
@@ -23,8 +23,7 @@ export interface SourceDArmure { pa: number; matiere: MatiereDArmure | undefined
 /** LDB 63 l.13 ; LDB 85 l.39 ; CRB 087 l.89 ; #1463 ; #6986 */
 export function sourcesDArmureA(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): SourceDArmure[] {
   const pieces = piecesPorteesA(c, loc, cat).flatMap((i) => paParMatiereA(i, loc, cat).map((p): SourceDArmure => ({ ...p, portee: true })));
-  const trait = sourceDuTraitA(c, loc, cat);
-  return trait ? [...pieces, trait] : pieces;
+  return [...pieces, ...sourcesDuTraitA(c, loc, cat).filter((s) => s.pa > 0)];
 }
 
 /** Les PA du bouclier qui compte pour `c` (`bouclierQuiCompte`), 0 sans lui. CRB 021 l.592 ; CRB 087 l.34 */
@@ -36,22 +35,40 @@ export function paDuBouclier(c: Pick<Combatant, 'weapons' | 'bouclierAFrappe' | 
  *  portée (`SourceDArmure.portee`). Lustria 53 l.73 ; LDB 85 l.39 */
 export function paPortes(c: Pick<Combatant, 'armour' | 'traits'>, cat: Catalogue = catalogueDuProcessus()): number {
   return LOCALISATIONS_DE_COUP.reduce((n, loc) => {
-    const trait = sourceDuTraitA(c, loc, cat);
-    return n + (c.armour?.[loc] ?? 0) + (trait?.portee ? trait.pa : 0);
+    const portees = sourcesDuTraitA(c, loc, cat).filter((s) => s.portee);
+    return n + (c.armour?.[loc] ?? 0) + sommeDesPA(portees);
   }, 0);
 }
 
-/** LDB 85 l.39 ; #1463 */
-export function sourceDuTraitA(
+/** La somme des PA de `sources`. */
+export const sommeDesPA = (sources: readonly SourceDArmure[]): number => sources.reduce((n, s) => n + s.pa, 0);
+
+/** Une couche d'armure de Trait à une Localisation : l'instance qui la donne, et sa source. */
+interface CoucheDeTrait { trait: TraitInstance; source: SourceDArmure }
+
+/** Les couches que les Traits de `c` donnent à `loc`, de l'extérieure à l'intérieure, la peau la dernière : une par matière,
+ *  la plus haute ; de deux armures de tout le corps dont l'une double l'autre (`matieresDoublees`), la plus haute seule.
+ *  LDB 63 l.74 ; LDB 85 l.39 ; CRB 087 l.26, l.89 ; CRB 106 l.107-111 ; #7378 */
+function couchesDeTraitA(c: Pick<Combatant, 'traits'>, loc: HitLocation, cat: Catalogue): CoucheDeTrait[] {
+  const couches: CoucheDeTrait[] = [];
+  const rang = ({ matiere, portee }: SourceDArmure): number => (portee ? coucheDeLaMatiere(matiere!, cat) : matiere === undefined ? -1 : -2);
+  const doublee = (a: CoucheDeTrait, b: CoucheDeTrait): boolean => !a.trait.parLocalisation && !b.trait.parLocalisation
+    && a.source.matiere !== undefined && b.source.matiere !== undefined && matieresDoublees(b.source.matiere, cat).has(a.source.matiere);
+  const candidates = (c.traits ?? []).filter((t) => estUnTraitDArmure(t, cat)).map((trait): CoucheDeTrait => ({
+    trait, source: { pa: paNetsDuTrait(trait, loc), matiere: trait.matiere, portee: trait.matiere !== undefined && trait.matiere !== 'peau' },
+  })).sort((a, b) => b.source.pa - a.source.pa || rang(b.source) - rang(a.source));
+  for (const x of candidates) {
+    if (!couches.some((y) => y.source.matiere === x.source.matiere || doublee(x, y) || doublee(y, x))) couches.push(x);
+  }
+  return couches.sort((a, b) => rang(b.source) - rang(a.source));
+}
+
+/** Les sources d'armure des Traits de `c` à `loc` (`couchesDeTraitA`). LDB 85 l.39 ; #1463 */
+export const sourcesDuTraitA = (
   c: Pick<Combatant, 'traits'>,
   loc: HitLocation,
   cat: Catalogue = catalogueDuProcessus(),
-): SourceDArmure | undefined {
-  const trait = armureDuTrait(c.traits, cat);
-  if (!trait) return undefined;
-  const pa = paNetsDuTrait(trait, loc);
-  return { pa, matiere: trait.matiere, portee: trait.matiere !== undefined && trait.matiere !== 'peau' };
-}
+): SourceDArmure[] => couchesDeTraitA(c, loc, cat).map((x) => x.source);
 
 function paNetsDuTrait(trait: TraitInstance, loc: HitLocation): number {
   const indice = trait.parLocalisation?.[loc] ?? trait.value ?? 0;
@@ -64,26 +81,23 @@ export function armourPhysiqueAt(
   loc: HitLocation,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return (c.armour?.[loc] ?? 0) + (sourceDuTraitA(c, loc, cat)?.pa ?? 0);
+  return (c.armour?.[loc] ?? 0) + sommeDesPA(sourcesDuTraitA(c, loc, cat));
 }
 
-/** LDB 63 l.19, l.30 ; LDB 85 l.39. */
-export function userLePADuTrait(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const traits = c.traits ?? [];
-  const trait = armureDuTrait(traits, cat);
-  if (!trait || paNetsDuTrait(trait, loc) <= 0) return false;
-  const index = traits.indexOf(trait);
+/** Use d'un PA la couche de Trait la plus extérieure de `c` à `loc` à qui il en reste, de matière `matiere` si l'appelant en
+ *  désigne une ; faux sans elle. LDB 63 l.19, l.30 ; LDB 85 l.39 */
+export function userLePADuTrait(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus(), matiere?: MatiereDArmure): boolean {
+  const trait = couchesDeTraitA(c, loc, cat).find(({ source: s }) => s.pa > 0 && (matiere === undefined || s.matiere === matiere))?.trait;
+  if (!trait) return false;
   const use = { ...trait, usure: { ...trait.usure, [loc]: (trait.usure?.[loc] ?? 0) + 1 } };
-  c.traits = [...traits.slice(0, index), use, ...traits.slice(index + 1)];
+  c.traits = c.traits?.map((t) => (t === trait ? use : t));
   return true;
 }
 
 /** Somme des PA à `loc` dont la matière CONNUE satisfait `pred` ; une matière inconnue n'est retenue par aucun
  *  lecteur. */
 function typedAPAt(c: Combatant, loc: HitLocation, pred: (m: MatiereDArmure) => boolean, cat: Catalogue): number {
-  return sourcesDArmureA(c, loc, cat)
-    .filter((s) => s.matiere !== undefined && pred(s.matiere))
-    .reduce((n, s) => n + s.pa, 0);
+  return sommeDesPA(sourcesDArmureA(c, loc, cat).filter((s) => s.matiere !== undefined && pred(s.matiere)));
 }
 
 /** PA MÉTALLIQUES à `loc`. */
@@ -103,12 +117,16 @@ export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque
 const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>
   Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apAll ?? 0), 0));
 
+/** Les PA que `bypass` ignore, en clair : un nombre, ou une matière. */
+export const libelleDesPAIgnores = (bypass: ArmourBypass): string =>
+  (typeof bypass === 'number' ? String(bypass) : libelleDeValeur(armourBypassCategorieSchema, bypass));
+
 /** Les PA à `loc` des pièces portées que retient `garde`, comptés avec leur couche. */
 const paDesPieces = (c: Combatant, loc: HitLocation, garde: (i: ItemInstance) => boolean, cat: Catalogue): number =>
   wornArmourPoints(piecesPorteesA(c, loc, cat).filter(garde), undefined, cat)[loc];
 
 /** Points de PA IGNORÉS par `bypass` à la Localisation `loc`, bornés à `totalAP` (jamais négatif) ; `paMagiquesDuCoup`, ceux
- *  d'un bouclier magique que le coup oppose. ADE II 04 l.139, l.349, l.385 */
+ *  d'un bouclier magique que le coup oppose. ADE II 04 l.139, l.349, l.385 ; RM 31 l.33 */
 export function bypassedAP(
   target: Combatant,
   loc: HitLocation,
@@ -122,7 +140,10 @@ export function bypassedAP(
   if (bypass === 'all') return totalAP;
   if (typeof bypass === 'number') return Math.min(totalAP, Math.max(0, bypass));
   if (bypass === 'metal') return Math.min(totalAP, metalAPAt(target, loc, cat));
-  if (bypass === 'nonMagic') return Math.max(0, totalAP - magicAPOf(target, attaque) - paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) - paMagiquesDuCoup);
+  if (bypass === 'nonMagic' || bypass === 'magic') {
+    const magiques = Math.min(totalAP, magicAPOf(target, attaque) + paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) + paMagiquesDuCoup);
+    return bypass === 'magic' ? magiques : totalAP - magiques;
+  }
   // ADE II 04 l.139
   if (bypass === 'pointsFaibles') return Math.min(totalAP, paDesPieces(target, loc, (i) => resolveQualities(i, cat).some((q) => q.caps?.apIgnoredOnImpaleCrit), cat));
   // LDB 62 l.270

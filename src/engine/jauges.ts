@@ -163,6 +163,12 @@ export function compterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: Facte
   return duGroupe.length && !apres.delta ? { etat: apres.etat, sansObjet: 'depasse' } : apres;
 }
 
+/** Retire de `etat` l'effet obtenu du `facteur` compté d'une jauge `uneFois`, qui peut de nouveau compter. SWC 03 l.418 */
+export function decompterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge): { etat: EtatDeJauge; delta: number } {
+  const { [facteur.id]: obtenu = 0, ...reste } = etat.appliques ?? {};
+  return varier({ ...etat, appliques: reste }, jauge, -obtenu);
+}
+
 /** Le recalcul ouvert d'une jauge à `cadence` : son état, notes vidées ; ses facteurs sans dé, chacun son effet et le score
  *  arrêté qu'atteint leur somme ; puis `acquis`, cette somme, et les facteurs dont l'effet se tire encore, dans l'ordre. */
 export interface Recalcul {

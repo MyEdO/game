@@ -1,5 +1,5 @@
 /** L'anneau qui lance son Sort sans Test : son issue à +0 DR, sa recharge, ses Expositions. ADE II 04 l.418, l.459-467 ;
- *  LDB 46 l.101, l.156 ; MyEdO/game#742 */
+ *  LDB 46 l.101, l.156 ; SHP 06 l.23 ; MyEdO/game#742 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -18,6 +18,7 @@ import { fenetreDIncantation } from './fenetreDIncantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { jetsEnVue } from './jetsEnVue';
 import { emptyScene } from './monde/scene';
+import { sourceDeLaGraine } from './rollSeam';
 import { spawnEnemy } from './monde/spawn';
 import { FLOWS } from './rollFlowSpecs';
 import { fermeturesDuFlux } from './verbesOuverts';
@@ -35,6 +36,7 @@ const SORT_NOIR = 'sort-noir-de-test';
 const PROJECTILE = 'projectile-de-test';
 const ANNEAU = 'anneau-a-sort-de-test';
 const RUBIS = 'anneau-a-trois-sorts-de-test';
+const OBSCUR = 'anneau-obscur-de-test';
 const ECORCE = 'ecorce-de-test';
 const TABLE = 'table-des-sorts-de-test';
 const EXPOSE = { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'moderee' }] } } };
@@ -48,6 +50,7 @@ const CAT = catalogueAvec({
   'trappings.json': [
     bijou(ANNEAU, { specsSource: 'sorts', lecture: { sansTest: true, effets: EXPOSE }, recharge: { heures: 24 } }),
     bijou(RUBIS, { lecture: { sansTest: true, sort: { id: PROJECTILE } }, recharge: { heures: 24, usages: 3 } }),
+    bijou(OBSCUR, { lecture: { sansTest: true, sort: { id: SORT }, condition: { kind: 'not', of: { kind: 'astreVisible', astre: { id: 'soleil' } } }, imparfaite: 'mineure' }, recharge: { heures: 24 } }),
     bijou(ECORCE, { specsSource: 'groupesDAppartenance' }),
   ],
   'tables.json': [{
@@ -70,7 +73,7 @@ const offre = (h: Combatant, item: ItemInstance) => gestesDeLObjet(etat(), h.id,
 /** `h` à son tour, face à un ennemi à deux cases. */
 function auCombat(h: Combatant) {
   h.pos = { x: 5, y: 5 };
-  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 7, y: 5 });
+  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 7, y: 5 }, sourceDeLaGraine);
   e.skills = [];
   const order = [h.id, e.id];
   const battle: BattleState = {
@@ -143,6 +146,27 @@ describe('l’anneau de sort', () => {
     };
     expect(joue(SORT)).toBeNull();
     expect(joue(SORT_NOIR)).toBe('moderee');
+  });
+});
+
+describe('l’anneau à l’ombre du soleil (SHP 06 l.23)', () => {
+  const [MIDI, MINUIT] = [12 * 60, 0];
+  const poser = (gameTime: number, ambiance: 'interieur' | 'exterieur') => {
+    const a = objet(OBSCUR);
+    const h = porteur(a);
+    banc.setState({ party: [h], gameTime, scene: { ...emptyScene('s', 5, 5), ambiance } });
+    return { a, h };
+  };
+  it.each([[MIDI, 'exterieur', false], [MIDI, 'interieur', true], [MINUIT, 'exterieur', true]] as const)('à la minute %i, %s : il sert, %s', (gameTime, ambiance, sert) => {
+    const { a, h } = poser(gameTime, ambiance);
+    expect(offre(h, a).refus?.motif).toBe(sert ? undefined : 'conditionDOptionNonTenue');
+  });
+  it('chaque usage appelle une Incantation Imparfaite mineure', () => {
+    const { a, h } = poser(MINUIT, 'exterieur');
+    vise(h, a, SORT);
+    expect(etat().pendingCast!.result).toMatchObject({ cast: true, sansTest: true });
+    etat().jetValider('incantation');
+    expect(etat().pendingCascade?.participants.map((p) => p.kind)).toEqual(['incantation', 'tableDIncantationImparfaite']);
   });
 });
 

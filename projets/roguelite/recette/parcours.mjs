@@ -57,7 +57,7 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
     await p.mouse.move(0, 0); await image(p, '6-retour-hameau', l);
     if (l === 1280) {
       const carte = await p.$eval('.socle-compagnie .carte.retrait', (c) => ({ sejour: c.querySelector('.libelle-valeur.mesure')?.textContent ?? '', marque: !!c.querySelector('.au-portrait > .medaillon'), vie: !!c.querySelector('.jauge.cire') }));
-      constater(carte.sejour.includes('Hospice') && carte.sejour.includes('3 j') && carte.marque && !carte.vie, `8 : la carte du héros à l’hospice porte la marque du bâtiment et ses jours restants, sans barre de vie (${carte.sejour})`);
+      constater(carte.sejour.includes('Hospice') && /3\sj/.test(carte.sejour) && carte.marque && !carte.vie, `8 : la carte du héros à l’hospice porte la marque du bâtiment et ses jours restants, sans barre de vie (${carte.sejour})`);
     }
     await clic(p, 'button[data-a="batiment"][data-id="hospice"]'); await image(p, '6-chapelle', l);
     await clic(p, '[data-a="fermer-panneau"]'); await clic(p, 'button[data-a="batiment"][data-id="cartographe"]'); await clic(p, '[data-a="preparer"]');

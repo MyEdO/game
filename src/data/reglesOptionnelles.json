@@ -350,6 +350,47 @@
     "hint": "Applique les profils réimprimés dans Aux Armes. Désactivé, utilise les profils du Livre de base."
   },
   {
+    "id": "armement-nain-dpg",
+    "type": "reglesOptionnelles",
+    "label": "Profils des armes naines (Dwarf Player’s Guide)",
+    "ref": "DPG 25 l.11",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 92
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "reprojetteEquipement": true,
+    "hint": "Applique aux armes naines les profils du Dwarf Player’s Guide, qui remplacent ceux des Archives de l’Empire I. Désactivé, utilise ceux des Archives de l’Empire I. Activé par défaut, comme le demande le livre."
+  },
+  {
+    "id": "incidents-de-tir-dpg",
+    "type": "reglesOptionnelles",
+    "label": "Incidents de Tir du Dwarf Player’s Guide",
+    "ref": "DPG 27 l.11-18 ; DPG 24 l.9, l.19",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 98
+    },
+    "coeur": "4e",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Toute Maladresse sur un double, avec une arme à poudre, d’Ingénierie ou explosive, se tire à la table du Dwarf Player’s Guide : l’arme s’enraye, fait long feu ou explose. Une arme d’équipe qui explose touche chacun de ses servants à une Localisation tirée au hasard. Sur 00, une arme naine à Salve explose d’office, une touche par tir qu’il lui reste. Sur un long feu, une chance sur deux laisse le coup en chambre pour le Round suivant, sans munition de plus. Désactivé, l’Incident de Tir suit le livre de règles de la partie."
+  },
+  {
+    "id": "prestige-du-pavois",
+    "type": "reglesOptionnelles",
+    "label": "Prestige du pavois",
+    "ref": "DPG 26 l.23",
+    "maison": "DPG 26 l.23 laisse au Meneur un bonus aux Tests de Perception, de Commandement et d’autres Compétences : +10 aux deux Compétences nommées.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Le guerrier juché sur une plate-forme de pavois gagne +10 à ses Tests de Perception et de Commandement. Désactivé, elle ne donne que sa hauteur."
+  },
+  {
     "id": "combat-tir-dans-la-melee",
     "type": "reglesOptionnelles",
     "label": "Tir dans un corps à corps",
@@ -488,6 +529,17 @@
     ]
   },
   {
+    "id": "groupe-evanoui-se-reveille",
+    "type": "reglesOptionnelles",
+    "label": "Le groupe évanoui se réveille (maison)",
+    "ref": "LDB 16 l.117 / CRB 042 l.135",
+    "maison": "« In most cases, you wake up after a few hours of sleep » (CRB 042 l.135) : aucun livre ne dit perdu un groupe dont plus personne ne tient debout. Par défaut, il l’est hors d’un combat comme au combat, l’exploration demandant un héros debout ; un jeu qui mène le temps sans exploration active cette règle (MyEdO/game#7160).",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Hors d’un combat, la partie continue tant qu’un héros évanoui peut se réveiller. Elle finit quand chacun est mort, damné, ou à 0 Blessure et privé de vivres."
+  },
+  {
     "id": "combat-mort-subite-deces",
     "type": "reglesOptionnelles",
     "label": "Décès en cas de Mort Subite",
@@ -553,15 +605,17 @@
     "coeur": "4e",
     "options": [
       "fixed-i",
+      "test-i",
       "roll-i",
       "roll-bi"
     ],
     "libelles": {
       "fixed-i": "Initiative",
+      "test-i": "DR d’un Test d’Initiative",
       "roll-i": "1d10 + I",
       "roll-bi": "1d10 + BI + BAg"
     },
-    "hint": "« Initiative » (défaut) : les combattants sont classés selon leur Initiative, sans dé, et gardent leur ordre d’un Round à l’autre. « 1d10 + I » ajoute un dé à l’Initiative. « 1d10 + BI + BAg » ajoute un dé au Bonus d’Initiative et au Bonus d’Agilité."
+    "hint": "« Initiative » (défaut) : les combattants sont classés selon leur Initiative, sans dé, et gardent leur ordre d’un Round à l’autre. « DR d’un Test d’Initiative » : chacun fait un Test d’Initiative, le plus haut DR agit en premier. « 1d10 + I » ajoute un dé à l’Initiative. « 1d10 + BI + BAg » ajoute un dé au Bonus d’Initiative et au Bonus d’Agilité."
   },
   {
     "id": "combat-relancer-initiative",
@@ -712,6 +766,31 @@
     "default": true,
     "coeur": "5e",
     "hint": "Une monture non dressée pour la guerre, Engagée, fuit à son tour avec son cavalier."
+  },
+  {
+    "id": "monture-sans-cavalier-s-eloigne",
+    "type": "reglesOptionnelles",
+    "label": "La monture sans cavalier s’éloigne",
+    "ref": "AA 09 l.116",
+    "maison": "Le livre laisse au MJ d’autoriser l’animal à remarquer que son cavalier est tombé, et de dire ce qu’il fait ensuite : « Généralement, elle va s’arrêter quelques minutes plus tard » (AA 09 l.116). Par défaut, une monture debout dont le cavalier tombe fait le Test de Perception Accessible (+20) : réussi, elle s’arrête et reste en jeu ; raté, elle s’éloigne et sort de la rencontre.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "La monture dont le cavalier vient de tomber le remarque et reste, ou s’éloigne du combat."
+  },
+  {
+    "id": "combat-localisation-quadrupedes",
+    "type": "reglesOptionnelles",
+    "label": "Localisation des coups sur un quadrupède",
+    "ref": "AA 09 l.94",
+    "source": {
+      "book": "aux-armes",
+      "page": 107
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un coup porté à un animal à quatre pattes se lit sur son propre tableau : Tête 01-16, Corps 17-56, pattes au-delà. Sinon, sur celui de l’humanoïde."
   },
   {
     "id": "encercle-seuil-espace-clos",
@@ -992,6 +1071,21 @@
     "hint": "Étape optionnelle ADE II : un signe astral (1d100, +25 PX si le tirage est gardé) qui modifie les attributs de départ ou octroie un Talent, plus l’ascendant et les demeures célestes (flavor). Désactiver retire l’étape du créateur."
   },
   {
+    "id": "creation-taille-au-de-en-plus",
+    "type": "reglesOptionnelles",
+    "label": "Taille des humains au dé en plus",
+    "ref": "LDB 05 l.724",
+    "source": {
+      "book": "livre-de-base",
+      "page": 39
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Si vous voulez une taille vraiment aléatoire pour les humains, si l'un des dés obtient un 10, lancez un dé supplémentaire et ajoutez le résultat à la hauteur totale."
+  },
+  {
     "id": "facultatifs-a-la-creation",
     "type": "reglesOptionnelles",
     "label": "Variantes d’espèce à la création",
@@ -1041,6 +1135,62 @@
     "max": 16,
     "step": 1,
     "hint": "Points retirés aux 100 Points de la répartition pour chaque Caractéristique que l’espèce n’a pas. Par défaut 10 : une espèce à neuf Caractéristiques répartit 90 Points."
+  },
+  {
+    "id": "creation-longue-barbe",
+    "type": "reglesOptionnelles",
+    "label": "Longue Barbe",
+    "ref": "DPG 19 l.95-105",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 50
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Nain d’au moins 120 ans peut devenir une Longue Barbe : à la création contre 1 Point de Destin et 1 Point de Chance, ou en jeu à la place d’un Point de Destin accordé en récompense. Désactivé par défaut."
+  },
+  {
+    "id": "creation-elfe-ancien",
+    "type": "reglesOptionnelles",
+    "label": "Elfe ancien",
+    "ref": "HEPG 20 l.5-26",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 52
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Haut Elfe peut être né à une époque révolue : il y gagne des Augmentations par époque vécue et en porte les fardeaux. Son Test de Calme hebdomadaire se joue avec la règle « Yenlui ». Désactivé par défaut."
+  },
+  {
+    "id": "creation-sang-d-aenarion",
+    "type": "reglesOptionnelles",
+    "label": "Sang d’Aenarion",
+    "ref": "HEPG 19 l.13-38",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Haut Elfe peut tirer au d100 s’il descend d’Aenarion : 5 % pour un noble, 1 % sinon. Son Test de Calme hebdomadaire se joue avec la règle « Yenlui ». Désactivé par défaut."
+  },
+  {
+    "id": "creation-sang-d-aenarion-au-choix",
+    "type": "reglesOptionnelles",
+    "label": "Sang d’Aenarion au choix",
+    "ref": "HEPG 19 l.13",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Avec la règle « Sang d’Aenarion », l’ascendance se choisit sans jet. Désactivé par défaut."
   },
   {
     "id": "marche-mode",
@@ -1727,6 +1877,7 @@
     "group": "Magie",
     "kind": "mode",
     "default": "off",
+    "coeur": "4e",
     "options": [
       "off",
       "scene",
@@ -1806,6 +1957,7 @@
     "group": "Magie",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Les Sorts de Sorcellerie appliquent les règles de ce Domaine (LDB 49) : +1 Point de Corruption à chaque jet d’Incantation Imparfaite et possibilité d’infliger l’État Hémorragique à la cible. Sans les ingrédients requis, une Incantation Imparfaite Mineure est systématique. Ces ingrédients coûtent le Niveau d’Incantation en sous de cuivre. L’option est désactivée par défaut."
   },
   {
@@ -1820,6 +1972,7 @@
     "group": "Magie",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Les Vents de Magie révisent les règles d’incantation du Livre de base : « Elles remplacent celles du Livre de Règles de WFJDR » (VDM 02 l.5), « Bien entendu, vous êtes libre d’utiliser celles que vous souhaitez » (l.7). Activé : les Dégâts d’un Projectile magique valent Dégâts du Sort + Bonus de Force Mentale du lanceur, sans le DR du Test d’Incantation (l.68) ; « Puissance totale », sur une Incantation Critique, ajoute le chiffre des dizaines du lancer d’Incantation au DR pour obtenir une Surincantation (l.55) ; les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie (l.218-263) — dont la rangée « Marqué par la Magie », qui tire sur les Marques arcaniques du Vent du lanceur, ou relance sur le tableau Majeur si sa tradition n’en a pas ; la Surincantation suit le Tableau de Surincantation par palier de DR (l.194-215), les DR au-delà du NI étant dépensables un par un ; près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure — Majeure si une Mineure était déjà due (l.157-159) ; et le Sorcier du Chaos (Talent Magie du Chaos) ignore les armures du Chaos pour « Repousser les Vents » (VDM 02 l.169) ; la Focalisation amasse une réserve d’énergie du Vent canalisé, « Chaque DR obtenu de cette manière réduit le NI d'un Sort de 1, jusqu'à un minimum de 0 », pour tout Sort de ce Vent (l.131-133) ; dépenser son Action à autre chose avec une réserve en cours est une Interruption (l.139), qu’une Action en début de tour évite en évacuant l’énergie (l.141). Désactivé par défaut (règles du Livre de base)."
   },
   {
@@ -1931,10 +2084,39 @@
     "hint": "Activée, quand le personnage d’un joueur meurt au combat, son joueur dit si sa mort est héroïque. Les compagnons qui l’ont vue gagnent alors +20 à leurs Tests de Psychologie face aux mêmes Groupes d’ennemis, pour toujours. Plusieurs souvenirs face au même ennemi ne s’ajoutent pas. Désactivée, la mort d’un compagnon ne laisse rien."
   },
   {
+    "id": "motivations-ruineuses",
+    "type": "reglesOptionnelles",
+    "label": "Motivations ruineuses",
+    "ref": "GMB 30 l.129-131",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 14
+    },
+    "group": "Corruption",
+    "coeur": "4e",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activée, quand un héros suit une Motivation que le livre dit ruineuse (Changement, Débauche, Trouver l’espoir, Un bon combat), son joueur peut prendre un Point de Détermination de plus contre un Point de Corruption. Désactivée, ces Motivations rendent la même Détermination que les autres."
+  },
+  {
+    "id": "tables-de-personnage",
+    "type": "reglesOptionnelles",
+    "label": "Caractères et liens tirés au sort",
+    "ref": "GMB 36 l.154-209 ; GMI 01 l.38-64",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 23
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activée, la fiche d’un héros du groupe propose de tirer son trait de caractère et sa manie, puis un lien avec un compagnon. Rien n’y change les règles. Désactivée, la fiche ne le propose pas ; ce qui est déjà tiré y reste."
+  },
+  {
     "id": "yenlui",
     "type": "reglesOptionnelles",
     "label": "Yenlui",
-    "ref": "HEPG 16 l.15-74",
+    "ref": "HEPG 16 l.15-74 ; HEPG 17 l.3-48 ; HEPG 18 l.3-28",
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 46
@@ -1942,7 +2124,105 @@
     "group": "Psychologie",
     "kind": "flag",
     "default": false,
-    "hint": "Chaque elfe tient son équilibre entre l’ombre et la lumière ; hors d’équilibre, des Tests et des Incantations perdent des DR. En 5e, l’elfe ne doit plus d’Activité à son équilibre pendant l’interlude."
+    "hint": "Chaque elfe tient son équilibre entre l’ombre et la lumière ; hors d’équilibre, des Tests et des Incantations perdent des DR. En 5e, l’elfe ne doit plus d’Activité à son équilibre pendant l’interlude. Il peut faire de son Ambition à long terme une Obsession, et un haut-elfe suivre un rêve prémonitoire."
+  },
+  {
+    "id": "priere-a-khaine",
+    "type": "reglesOptionnelles",
+    "label": "Prière à Khaine",
+    "ref": "HEPG 49 l.45",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114
+    },
+    "group": "Psychologie",
+    "kind": "flag",
+    "default": false,
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "soi",
+        "optional": true,
+        "flow": {
+          "kind": "test",
+          "test": {
+            "label": "Invoquer Khaine",
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire",
+            "onlyGroups": [
+              "elfe"
+            ],
+            "gate": {
+              "kind": "has",
+              "who": "target",
+              "what": "skill",
+              "ref": {
+                "id": "priere"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "gainResource",
+                      "resource": "determination",
+                      "amount": 1,
+                      "finDeRencontre": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "accessible"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantPsychTrait",
+                        "psychType": {
+                          "id": "animosite"
+                        },
+                        "groupeAdverse": true,
+                        "remplacant": {
+                          "id": "haine"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "hint": "Activée, un elfe qui connaît la Prière peut invoquer Khaine au début d’un combat : une Détermination de plus pour ce combat, au risque d’une Animosité envers les adversaires, puis d’une Haine. Désactivée, personne ne l’invoque."
   },
   {
     "id": "chirurgie-dr-cible",
@@ -1982,6 +2262,20 @@
       "off": "Aucune"
     },
     "hint": "« Toutes » (défaut) applique toutes les expositions du Livre de base. « Situationnelles » écarte les Infections Mineures après une Blessure critique et conserve les effets Infecté et Maladie, par exemple pour les Skavens et Nurgle. « Aucune » désactive la contraction, la progression et la contagion des maladies."
+  },
+  {
+    "id": "maladie-contact-heures",
+    "type": "reglesOptionnelles",
+    "label": "Contagion par contact : heures de vie commune par Test",
+    "ref": "MSR 08 l.72",
+    "maison": "Les livres font tester « après un contact rapproché » (MSR 08 l.72), « contact is made » (Lustria 79 l.13, l.134 ; CRB 039 l.85) ou « lors d’un contact physique avec un individu infecté (à raison de 1 Test par heure d’exposition) » (EDO 11 l.113), sans dire combien de contacts fait une vie commune. Valeur maison, révisable : un jour de vie commune vaut un contact rapproché, donc un Test, et une heure de contact physique pour la Fièvre Cérébrale Pourpre.",
+    "group": "Maladies",
+    "kind": "param",
+    "default": 24,
+    "min": 1,
+    "max": 168,
+    "step": 1,
+    "hint": "Heures passées au même lieu qu’un porteur de Poux, de Fièvre Cérébrale Pourpre ou d’une autre maladie qui passe par contact, pour chaque Test de Contraction."
   },
   {
     "id": "maladie-conscience-determination-minutes",
@@ -2235,9 +2529,9 @@
   {
     "id": "campement-difficulte",
     "type": "reglesOptionnelles",
-    "label": "Camp d’une compagnie : Difficulté du Test de Survie en extérieur",
+    "label": "Camp : Difficulté du Test de Survie en extérieur",
     "ref": "LDB 09 l.554",
-    "maison": "LDB 09 l.554 modifie le Test du camp « par la rudesse des conditions » (Intermédiaire (+0) sous la pluie, Difficile (-20) dans une tempête) et laisse au MJ la suite d’un Échec Stupéfiant. Sans météo au lieu d’une compagnie, Difficulté maison, défaut Accessible (+20), plus douce que la pluie ; l’Échec Stupéfiant n’a pas d’autre effet que l’échec.",
+    "maison": "LDB 09 l.554 modifie le Test du camp « par la rudesse des conditions » (Intermédiaire (+0) sous la pluie, Difficile (-20) dans une tempête) et laisse au MJ la suite d’un Échec Stupéfiant. Par temps clément, ou sans météo au lieu d’une compagnie, Difficulté maison, défaut Accessible (+20), plus douce que la pluie ; l’Échec Stupéfiant n’a pas d’autre effet que l’échec.",
     "group": "Voyage",
     "kind": "mode",
     "default": "accessible",
@@ -2250,7 +2544,7 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "À chaque aube, une compagnie au monde autre que celle du groupe campe : chacun de ses membres sans logement qui peut tenter et qu’aucun DR n’a pourvu fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien (LDB 09 l.554). Un succès procure une ration au testeur, plus une par DR (en 5e, par DR au-delà du premier, CRB 030 l.25) à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
+    "hint": "À chaque nuit de camp du groupe, et à chaque aube d’une compagnie au monde, chacun des campeurs qui peut tenter et qu’aucun DR n’a pourvu fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien (LDB 09 l.554). Un succès procure un abri et une ration au testeur, plus une par DR (en 5e, par DR au-delà du premier, CRB 030 l.25) à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
   },
   {
     "id": "fourrage-outils",
@@ -2351,6 +2645,17 @@
     "hint": "Livrer un marin au tribut de Stromfels fait compter le facteur « Les circonstances à bord vont très certainement susciter le déplaisir de Manann » (–2d10) une fois, au recalcul hebdomadaire du Moral qui suit ; deux tributs dans la même semaine ne le comptent qu'une fois. Désactiver : le tribut ne suscite aucun facteur."
   },
   {
+    "id": "mer-retards-de-cap-cumules",
+    "type": "reglesOptionnelles",
+    "label": "Cumuler les retards du Changement de cap",
+    "ref": "MDG 13 l.328-329",
+    "maison": "MDG 13 l.328-329 ajoute 10 % ou 25 % « au temps que prendra le bateau pour atteindre sa prochaine destination voulue » sans dire ce que fait un second retard sur la même traversée ; l.311 laisse au MJ la fréquence du Test d'Orientation. Joués chaque jour et cumulés, ces retards rendent une longue traversée sans fin : défaut maison = le retard le plus lourd tiré sur la traversée compte seul.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "hint": "« Ajoutez 10 % » ou « 25 % au temps que prendra le navire pour atteindre sa prochaine destination voulue » : par défaut, seul le retard le plus lourd de la traversée compte. Activer : chaque retard tiré s'ajoute aux précédents, et une longue traversée menée par un Navigateur moyen peut ne jamais finir."
+  },
+  {
     "id": "exposition-tests-nuit-difficile",
     "type": "reglesOptionnelles",
     "label": "Exposition : Tests par nuit (difficile)",
@@ -2385,7 +2690,7 @@
     "group": "Voyage",
     "kind": "flag",
     "default": true,
-    "hint": "LDB 74 l.62 ne prête à la Tente AUCUN effet sur l’Exposition (seul le Sac de couchage a un bonus chiffré, +20 au Test de Froid, LDB 74 l.60) : cette annulation est une convenance maison. Désactiver : une Tente ne compte plus comme abri automatique (retombe sur l’abri de fortune, Survie en extérieur)."
+    "hint": "LDB 74 l.62 ne prête à la Tente AUCUN effet sur l’Exposition (seul le Sac de couchage a un bonus chiffré, +20 au Test de Froid, LDB 74 l.60) : cette annulation est une convenance maison. Désactiver : une Tente n’abrite plus personne, et seul le Test de Survie en extérieur du camp abrite de l’Exposition (LDB 09 l.554)."
   },
   {
     "id": "exposition-dissipation-heures",
@@ -2622,8 +2927,8 @@
     "id": "pirate-pillage-pct",
     "type": "reglesOptionnelles",
     "label": "Cogue pirate — pillage de la cale en cas de soumission (%)",
-    "ref": "MDG 15 l.171-173",
-    "maison": "MDG 15 l.171-173 décrit l’extorsion de la Cogue pirate (« prendre ce qu’ils veulent ») sans chiffrer la part pillée (décision du 11 juillet 2026).",
+    "ref": "MDG 15 l.148",
+    "maison": "MDG 15 l.148 décrit l’extorsion de la Cogue pirate (« prendre ce qu’ils veulent ») sans chiffrer la part pillée (décision du 11 juillet 2026).",
     "group": "Voyage",
     "kind": "param",
     "default": 100,
@@ -2636,8 +2941,8 @@
     "id": "abordage-taille-de-vague",
     "type": "reglesOptionnelles",
     "label": "Abordage — nombre d’assaillants qui montent à bord",
-    "ref": "MDG 15 l.150/171",
-    "maison": "MDG 15 l.150/171 chiffre l’équipage du navire hostile sans chiffrer la VAGUE qui monte à bord : nombre maison (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
+    "ref": "MDG 15 l.142/148",
+    "maison": "MDG 15 l.142/148 chiffre l’équipage du navire hostile sans chiffrer la VAGUE qui monte à bord : nombre maison (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
     "group": "Voyage",
     "kind": "param",
     "default": 5,
@@ -2650,8 +2955,8 @@
     "id": "cible-vulnerable-pct",
     "type": "reglesOptionnelles",
     "label": "Navire hostile — seuil de cible vulnérable (% de notre effectif)",
-    "ref": "MDG 15 l.150/171",
-    "maison": "MDG 15 l.150/171 : le navire hostile n’attaque que s’il juge sa cible vulnérable, sans chiffrer ce jugement : comparaison maison de l’effectif et des grands canons (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
+    "ref": "MDG 15 l.142/148",
+    "maison": "MDG 15 l.142/148 : le navire hostile n’attaque que s’il juge sa cible vulnérable, sans chiffrer ce jugement : comparaison maison de l’effectif et des grands canons (consigne utilisateur du 2026-11-07 : « N attends pas les arbitrages, met ce qui te semble juste »).",
     "group": "Voyage",
     "kind": "param",
     "default": 100,
@@ -2939,5 +3244,107 @@
     "default": true,
     "hint": "Entre deux aventures, dans un lieu que tiennent les Royaumes nains, le groupe tire après les Événements l’humeur des Nains, que ses Rancunes réglées ou perdues améliorent ou gâtent. Désactivée : aucun tirage.",
     "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
+  },
+  {
+    "id": "marchandage-contre-faveur",
+    "type": "reglesOptionnelles",
+    "label": "Marchandage contre une Faveur",
+    "ref": "ADE3 16 l.19",
+    "group": "Entre deux aventures",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un héros qui a pris ses Revenus par la vente de biens courants d’un Étal peut y promettre une Faveur mineure : il réussit d’office ses Tests de Marchandage jusqu’à l’interlude suivant. Désactivée : il garde son seul bonus au Marchandage.",
+    "maison": "ADE3 16 l.19 laisse au MJ d’ouvrir cette voie (« GMs may alternately allow ») : elle est ouverte, au choix du joueur. Valeur maison révisable."
+  },
+  {
+    "id": "pertes-d-entreprise",
+    "type": "reglesOptionnelles",
+    "label": "Biens d’Entreprise perdus en aventure",
+    "ref": "ADE3 06 l.42",
+    "group": "Entre deux aventures",
+    "kind": "param",
+    "default": 3,
+    "min": 0,
+    "max": 10,
+    "hint": "Combien de bêtes, véhicules ou objets une Entreprise peut perdre en aventure avant que le Statut de ses Sources de revenu baisse d’un rang, pour de bon. 0 : ses pertes ne lui coûtent rien.",
+    "maison": "ADE3 06 l.42 laisse au MJ de baisser le Statut d’une Entreprise qui perd souvent ses biens (« regularly lose Trappings ») sans chiffrer ce que veut dire souvent. Trois biens et un rang sont des valeurs maison révisables."
+  },
+  {
+    "id": "carrieres-naines-dpg",
+    "type": "reglesOptionnelles",
+    "label": "Carrières naines du Dwarf Player’s Guide",
+    "ref": "DPG 19 l.107 ; DPG 20 l.630, l.688",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": true,
+    "hint": "Les Nains tirent leur carrière au tableau de leur forteresse d’origine, et le Brise-fer et le Patrouilleur des karak prennent les niveaux du Dwarf Player’s Guide, qui remplacent ceux du Compagnon du Rat Cornu et des Archives de l’Empire I. Un Nain peut aussi échanger les armes, la munition et la monture de ses dotations, et les Compétences d’armes de sa carrière, contre celles du livre. Désactivé, les Nains tirent au tableau du Livre de base et ces deux carrières gardent leurs premiers niveaux. Activé par défaut, comme le demande le livre."
+  },
+  {
+    "id": "carrieres-d-ulthuan-hepg",
+    "type": "reglesOptionnelles",
+    "label": "Carrières d’Ulthuan du High Elf Player’s Guide",
+    "ref": "HEPG 26 l.5",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 60
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un Haut elfe né dans l’un des royaumes d’Ulthuan exerce onze Carrières du Livre de base et le Cavalier léger d’Aux Armes comme on les exerce chez lui : des Compétences, des Talents et des possessions en remplacent d’autres, et le Standing du Saltimbanque, comme celui de l’Intendant des royaumes extérieurs, monte d’un point. Désactivé, il les exerce comme un Elfe du Vieux Monde. Activé par défaut, comme le demande le livre."
+  },
+  {
+    "id": "possessions-requises",
+    "type": "reglesOptionnelles",
+    "label": "Possessions requises par la carrière",
+    "ref": "DPG 20 l.25",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 54
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un niveau de carrière qui exige des possessions ferme les Revenus au héros qui ne les a plus, jusqu’à ce qu’il les retrouve, les répare ou les rachète. Le livre laisse au MJ de rétrograder ce héros : le jeu ne le fait jamais. Désactivé, un héros prend ses Revenus sans elles."
+  },
+  {
+    "id": "criminel-nain-chez-les-siens",
+    "type": "reglesOptionnelles",
+    "label": "Criminel nain rangé chez les siens",
+    "ref": "DPG 20 l.53",
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Le Talent Criminel d’un Nain reste sans effet chez les Nains : pas d’argent en plus dans leurs forteresses, pas de Statut perdu devant eux. Désactivé, le Talent joue partout.",
+    "maison": "Le livre laisse ce choix à chaque Nain quand il prend le Talent (« they can choose ») : la table le fait une fois pour tous."
+  },
+  {
+    "id": "tueur-sans-protection",
+    "type": "reglesOptionnelles",
+    "label": "Tueur sans armure ni bouclier",
+    "ref": "DPG 20 l.231-237",
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Qui a prononcé le Serment de Tueur ne porte plus ni armure ni bouclier, même passé à une autre carrière. Il peut encore en transporter, pour les vendre ou les donner. Désactivé, un Tueur s’équipe comme il l’entend.",
+    "maison": "Le livre interdit de les porter ou de les emporter au combat (« wear or carry protective wargear ») : le jeu refuse de les mettre et de les tenir, pas de les transporter."
+  },
+  {
+    "id": "betes-d-ulthuan-swc",
+    "type": "reglesOptionnelles",
+    "label": "Profils des bêtes d’Ulthuan (Sea Wardens of Cothique)",
+    "ref": "SWC 06 l.13-37 ; SWC 03 l.849-857",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 81
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Donne au Lion de Guerre de Chrace, au Grand Aigle et au Roc vifplume les profils de Sea Wardens of Cothique. Désactivé, garde ceux du Zoo impérial et de Lustria."
   }
 ]

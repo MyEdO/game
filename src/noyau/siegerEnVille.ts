@@ -16,7 +16,8 @@ import { DIFFICULTE_PAR_DEFAUT, type Combatant, type EffectSource } from '../eng
 import { SEIGNEUR, type Gouvernement, type Siege } from '../data/schemas/grammaire/gouvernement';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { deDeReactionAuStatut } from '../data/schemas/catalogue/social';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -26,17 +27,18 @@ import { nomDe } from '../engine/nom';
 import { auditoireGagne, foisLeRevenu, INTEGRITE, integriteDe } from '../engine/persuasion';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { entreeDeSansObjet } from '../engine/journal';
-import { statusMeets, statutTenu, type IssueDeReaction } from '../engine/social';
+import { reactionAuStatutDe, statusMeets, statutTenu, type IssueDeReaction } from '../engine/social';
 import { findTableEntry } from '../engine/tables';
 import { talentQuiDispense, testSansOpposition } from '../engine/talentsPossedes';
 import { cibleBrute, easeDifficulty, estJete, evaluateTest, palierDuJet } from '../engine/tests';
 import { enPieces, formatMoney, gainDeStatut, toBrass, type Status } from '../engine/money';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { battleRng } from './battleRng';
 import { metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
 import { oppositionDeLEtape } from './cascade';
-import { lignesDuStatut, reactionDuTest } from './combatEffects';
+import { lignesDuStatut, reactionAuStatutActive } from './combatEffects';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
 import { deEnSilence, dieStep, idDansLaSequence, monoStep, openChoice, openSequence, ouiOuNon } from './rollSeam';
@@ -223,7 +225,7 @@ export function oppositionAuConseil(s: VilleEnJeu, lieu: IdDeLieu, g: Gouverneme
   const { salle, test: { opposed, siReticente, skill, contexte } } = rencontre(s, lieu, g, p);
   if (!opposed || (siReticente && !salle.some((x) => x.penche !== undefined))) return null;
   if (testSansOpposition(heros, { skill, contexte }, conditionsTenues(s), catalogueDu(s))) return null;
-  return opposed.attackerSkill ? { valeur: VALEURS_D_UN_NOTABLE.competence, test: { skill: { id: opposed.attackerSkill } } }
+  return opposed.attackerSkill ? { valeur: VALEURS_D_UN_NOTABLE.competence, test: { skill: opposed.attackerSkill } }
     : { valeur: VALEURS_D_UN_NOTABLE.caracteristique, test: { characteristic: opposed.attacker } };
 }
 
@@ -263,10 +265,21 @@ function tenterDeConvaincre(get: Get, set: Set, la: Extract<AuConseil, { lieu: u
     if (talent && !dit) s.ecrireAuJournal([entreeDeSansObjet(nomDe(heros), { motif: 'dispenseDuTest', talent })]);
     if (talent || dit) return percerLaVoix(get, set, { ...la, ...p }, true);
   }
+  const cat = catalogueDu(s);
+  const deLaReaction = reactionAuStatutActive(rencontre(s, lieu, g, p).face, cat) ? dieStep({
+    id: idDansLaSequence(get, `voix-reaction-${lieu}-${p.voix ?? p.facon}`, 'test'), kind: 'voix-reaction', worldOwner: true, icon: 'navigation/des',
+    label: t('step.reactionAuStatut'), spec: deDeReactionAuStatut(cat), stake: stakeRef('flux', 'reaction-de-l-interlocuteur', undefined, cat),
+    meta: { lieu, deliberation: p.deliberation, decision: p.issue, facon: p.facon, heroId: heros.id, ...(p.voix === null ? {} : { voix: p.voix }) },
+  }) : undefined;
+  openSequence(get, set, { title: dataLabel(g.label), purpose: 'test', steps: [deLaReaction ?? etapeOpposee(get, la, p)] });
+}
+
+/** Le Test de la persuasion `p`, le jet qui s'y oppose tombé. LDB 12 l.160 */
+function etapeOpposee(get: Get, { lieu, g, heros }: Pick<Approche, 'lieu' | 'g' | 'heros'>, p: Persuasion, reaction?: IssueDeReaction) {
+  const s = get();
   const oppose = oppositionAuConseil(s, lieu, g, heros, p);
-  const contre = oppose && { test: oppose.test, aT: { ...jetSansPorteur(get, oppose.test, oppose.valeur, DIFFICULTE_PAR_DEFAUT, battleRng()), base: oppose.valeur } };
-  const reaction = reactionDuTest(rencontre(s, lieu, g, p).face, catalogueDu(s));
-  openSequence(get, set, { title: dataLabel(g.label), purpose: 'test', steps: [etapeDeLaVoix(s, lieu, g, heros, p, contre ?? undefined, reaction)] });
+  const contre = oppose ? { test: oppose.test, aT: { ...jetSansPorteur(get, oppose.test, oppose.valeur, DIFFICULTE_PAR_DEFAUT, battleRng()), base: oppose.valeur } } : undefined;
+  return etapeDeLaVoix(s, lieu, g, heros, p, contre, reaction);
 }
 
 /** Les verbes d'un héros au conseil d'une ville. */
@@ -316,7 +329,7 @@ const ouvrirLeScrutin = (get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, si
 /** Les voix `voix` essuient une tentative de plus ; `hostiles` : elles n'écoutent plus. EERC 100 l.63 */
 const lasser = (get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, voix: readonly string[], hostiles = false): void =>
   ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, tentatives: { ...v.tentatives,
-    ...Object.fromEntries(voix.map((x) => [x, hostiles ? TENTATIVES_AVANT_L_HOSTILITE : Math.min(TENTATIVES_AVANT_L_HOSTILITE, (v.tentatives?.[x] ?? 0) + 1)])) } }));
+    ...tableTotale(voix, (x) => hostiles ? TENTATIVES_AVANT_L_HOSTILITE : Math.min(TENTATIVES_AVANT_L_HOSTILITE, (v.tentatives?.[x] ?? 0) + 1)) } }));
 
 /** Un héros devant la voix `voix`, absente devant toute la salle, et ce qu'il y défend. */
 interface Approche { lieu: IdDeLieu; g: Gouvernement; heros: Combatant; deliberation: string; issue: string; voix?: string | undefined }
@@ -470,13 +483,22 @@ export function pourvoirLeSiege(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernem
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['voix', 'voix-percee', 'voix-a-vendre'] as const;
+export const GENRES_D_ETAPE = ['voix', 'voix-reaction', 'voix-percee', 'voix-a-vendre'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
     /** Le Test qui pèse sur une voix d'un conseil, ou sur toutes. EERC 100 l.63 ; LDB 09 l.91-93, l.541 */
     voix: (get, set, step) => gagnerLaVoix(get, set, step),
+    /** La Réaction au Statut de la voix ou de la salle, puis le Test qui s'y mesure. LDB 08 l.38-46 */
+    'voix-reaction': (get, _set, step) => {
+      const la = persuasionDe(get, step);
+      if (!la) return;
+      const { deliberation, issue, voix } = la;
+      const facon = step.meta?.facon as Persuasion['facon'];
+      const reaction = reactionAuStatutDe(garanti(step.de?.result, step.id, 'dé tombé').total, get().catalogue);
+      return { insert: [etapeOpposee(get, la, voix === undefined ? { deliberation, issue, voix: null, facon: 'discours' } : { deliberation, issue, voix, facon: facon as FaconDePeser }, reaction)] };
+    },
     /** Le dé de l'intégrité ou du revenu d'une voix, jeté par le MJ. DSLF 096 l.7-18 */
     'voix-percee': (get, set, { id, de, meta, ...step }) => {
       const la = persuasionDe(get, { id, meta, ...step });

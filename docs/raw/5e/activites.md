@@ -21,6 +21,13 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [Nombre d'Endeavours et ce qui le modifie](#nombre-dendeavours-et-ce-qui-le-modifie)
 - [Duties & Responsibilities — Burdens of Power, Elves and Yenlui](#duties--responsibilities--burdens-of-power-elves-and-yenlui)
 - [Common Endeavours](#common-endeavours)
+- [Commission](#commission)
+- [Consult an Expert](#consult-an-expert)
+- [Crafting](#crafting)
+- [Invent!](#invent)
+- [CUNNING CRAFTS — fabriquer pendant une aventure](#cunning-crafts--fabriquer-pendant-une-aventure)
+- [Making Medicine — préparer un remède](#making-medicine--préparer-un-remède)
+- [Concocting Poison — préparer un poison](#concocting-poison--préparer-un-poison)
 - [Encadrés : CUSTOM GEAR, HARDLY WORKING, DO ME A FAVOUR!](#encadrés--custom-gear-hardly-working-do-me-a-favour)
 
 ---
@@ -34,6 +41,20 @@ Le chapitre décrit les événements entre deux aventures et les activités du t
 Le même paragraphe recommande de ne pas transformer Events et Endeavours en petites séances de jeu de rôle (`CRB 044 l.15`). C'est un conseil de table, sans mécanique.
 
 ## DURING DOWNTIME — le déroulé
+
+### Règle
+
+#### Le déroulé › Les étapes de l'intermède
+
+1. **Récupère toutes tes Blessures.** (CRB 044 l.19)
+2. **Dépense tes PX.** (CRB 044 l.20)
+3. **Le MJ tire un événement régional**, pour tout le groupe. (CRB 044 l.21, CRB 046 l.5)
+4. **Tire ton événement** : 1d100 par Personnage. (CRB 044 l.22, CRB 047 l.5)
+5. **Fais tes achats.** (CRB 044 l.23)
+6. **Choisis tes Activités** : une par semaine, trois au plus. (CRB 044 l.24, CRB 048 l.5)
+7. **Ce qui te reste d'argent disparaît**, sauf ce que tu as mis de côté ou gagné avec une Activité. (CRB 044 l.25)
+
+### Preuves
 
 Liste du livre, dans l'ordre (`CRB 044 l.17-26`) :
 
@@ -59,6 +80,16 @@ Les PX se dépensent entre deux aventures (`CRB 045 l.5`). Le changement de carr
 Le reste du chapitre 045 (table **ADVANCEMENT XP COSTS**, Talents, cases) est porté par [`avancement.md`](avancement.md) et n'est pas recopié ici.
 
 ## REGIONAL EVENTS — table d100
+
+### Règle
+
+#### Les événements › L'événement régional
+
+**Le MJ le tire une fois**, ou en choisit un qui sert la prochaine aventure. (CRB 046 l.5)
+
+Table : effectTables/evenements-regionaux <!-- 5e -->
+
+### Preuves
 
 > « The GM should roll once on the Regional Event table to determine what's going on in the local area during the Characters' downtime. If there is some important event, local festival or misfortune, or a prominent piece of gossip doing the rounds that will be important to a future adventure, the GM can substitute that instead of rolling. » — `CRB 046 l.5`
 
@@ -97,6 +128,14 @@ Le reste du chapitre 045 (table **ADVANCEMENT XP COSTS**, Talents, cases) est po
 
 ## CHARACTER EVENTS — table d100
 
+### Règle
+
+#### Les événements › Ton événement
+
+Table : effectTables/evenements-de-personnage <!-- 5e -->
+
+### Preuves
+
 > « Each player rolls d100 on the Character Events table to determine what's been happening to their Character during the Downtime. » — `CRB 047 l.5`
 
 | d100 | Titre (verbatim) | Effet mécanique | Réf | Au MJ |
@@ -126,6 +165,17 @@ Le reste du chapitre 045 (table **ADVANCEMENT XP COSTS**, Talents, cases) est po
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitescharacter-events-table-d100)
 
 ## MONEY TO BURN
+
+### Règle
+
+#### L'argent › Tout disparaît
+
+**À la fin de tes Activités, il ne te reste rien** de l'argent de la dernière aventure. À toi de raconter où il est passé. (CRB 047 l.93)
+
+- **Pour en garder** : l'Activité *Opérations bancaires*. (CRB 047 l.93)
+- **Pour en avoir à la prochaine aventure** : l'Activité *Revenus*. Elle paie après que le reste a disparu. (CRB 047 l.93, CRB 048 l.155)
+
+### Preuves
 
 L'argent de l'aventure se dépense après le tirage des Character Events. À la fin des Endeavours, tout ce qui reste est réputé dépensé (`CRB 047 l.93`).
 
@@ -160,6 +210,23 @@ Ce qui modifie le nombre ou le coût :
 
 ## Duties & Responsibilities — Burdens of Power, Elves and Yenlui
 
+### Règle
+
+#### Les devoirs › Au dernier niveau de ta Carrière
+
+**Sans l'Activité *Revenus***, fais quand même son Test. Réussi, tu ne perds et ne gagnes rien. Raté, tu perds 1 Standing pour de bon. (CRB 048 l.19)
+
+- **Chaque *Revenus*** t'en rend 1, jusqu'au maximum de ton niveau. (CRB 048 l.19)
+- **À 0**, tu redescends au niveau 3. Tu gardes tes Augmentations, mais ton Statut baisse. Pour remonter, il faut payer les PX de nouveau. (CRB 048 l.21, CRB 048 l.23, CRB 048 l.25)
+
+#### Les devoirs › Elfes
+
+**Une Activité part toujours** à méditer et à prier pour garder ton équilibre. (CRB 048 l.35)
+
+Sauf si vous jouez avec les règles du *High Elf Player's Guide* sur cet équilibre. (CRB 048 l.37)
+
+### Preuves
+
 **Burdens of Power.** Au plus haut niveau de sa carrière, sans *Income*, on fait quand même l'Earning Test (`CRB 048 l.19`). Réussite : rien perdu, rien gagné. Échec : « your Standing permanently decreases by 1 within your current Status Tier ». Chaque *Income* pris plus tard rend 1 de Standing, jusqu'au maximum du niveau (`CRB 048 l.19`). Les conséquences d'un Standing à 0 (descente d'un niveau, PX pour reprendre le niveau) sont dans [`avancement.md`](avancement.md#perte-dun-niveau-et-reprise) (`CRB 048 l.21-25`).
 
 > « If you have reached the highest Level of your Career and do not take the *Income* Endeavour — representing the time spent attending to the demands of your position — you must still make the Earning Test (see *Income*, page 199). » — `CRB 048 l.19`
@@ -173,6 +240,94 @@ Exception : avec les règles du ***High Elf Players Guide***, l'elfe n'a pas à 
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitesduties-responsibilities-burdens-of-power-elves-and-yenlui)
 
 ## Common Endeavours
+
+### Règle
+
+#### Argent et réputation › Revenus
+
+**Travaille à ton métier.** Fais un Test Accessible (+2 DR) de la Compétence en gras et en italique au premier niveau de ta Carrière. (CRB 048 l.143)
+
+| Statut | Gain, par point de Standing |
+|---|---|
+| Bronze | 2d10 sous |
+| Argent | 1d10 pistoles |
+| Or | 1 CO |
+
+(CRB 048 l.147-151)
+
+- **Raté** : la moitié, arrondie à l'inférieur. (CRB 048 l.153)
+- **Sans cette Activité**, tu commences la prochaine aventure avec une seule pièce : 1 sou, 1 pistole ou 1 CO, selon ton Échelon. (CRB 048 l.176)
+
+#### Argent et réputation › Opérations bancaires
+
+**À la banque**, à partir du Statut Argent. Choisis un taux de 1 à 10 %, ou lance 1d10. (CRB 048 l.57, CRB 048 l.58)
+
+- **Pour retirer**, il faut une autre Activité *Opérations bancaires*, tout de suite ou plus tard. (CRB 048 l.59)
+- **Lance alors 1d100.** Au taux ou en dessous, le placement a échoué et tu perds tout. Au-dessus, tu reprends ta mise et les intérêts. (CRB 048 l.59)
+
+**Dans une planque**, pour tous. Pas d'intérêts, et tu la vides sans Activité avant une aventure. Lance 1d100 : à 10 ou moins, on t'a tout volé. (CRB 048 l.63, CRB 048 l.64)
+
+#### Argent et réputation › Réputation
+
+**Dépense le plus que *Revenus* pourrait te rapporter** : 40 sous si tu gagnes 4d10 sous. Tu as 1 Standing de plus jusqu'à la prochaine pause entre deux aventures, sauf si ta réputation en prend un coup. (CRB 048 l.188)
+
+#### Apprendre › Avancement de Carrière
+
+**Monter d'un niveau** : 100 PX, une fois tes cases cochées. (CRB 048 l.45)
+
+#### Apprendre › Changement de Carrière
+
+**100 PX** dans ta Classe, 200 PX vers une autre, avec l'accord du MJ. (CRB 048 l.72)
+
+#### Apprendre › Entraînement
+
+**Une Augmentation hors de ta Carrière**, avec un tuteur. En plus des PX, paie-le : (CRB 048 l.216)
+
+- **Caractéristique ou Compétence de base** : autant de sous que de PX. (CRB 048 l.216)
+- **Compétence avancée** : le double. (CRB 048 l.216)
+
+Un tuteur rare se trouve avec *Consulter un expert*. Pour un savoir interdit, il voudra souvent une Faveur Importante. (CRB 048 l.218, CRB 048 l.220)
+
+#### Apprendre › Apprentissage particulier
+
+**Un Talent hors de ta Carrière**, au premier rang seulement, avec un tuteur. Prix : ses PX et 4d10 pistoles. (CRB 048 l.224, CRB 048 l.226)
+
+#### Dresser › Dressage
+
+**Une nouvelle aptitude pour ton animal**, prise dans le Trait *Dressé* : Test de Dressage Accessible (+2 DR). (CRB 048 l.49)
+
+#### Se renseigner et agir › Dernières nouvelles
+
+Test de Ragot Intermédiaire (+0 DR). Réussi, une rumeur, plus juste et plus détaillée selon tes DR. À −3 DR ou pire, une fausse que tu crois vraie. (CRB 048 l.182)
+
+#### Se renseigner et agir › Observer une cible
+
+Test de Perception Intermédiaire (+0 DR). Réussi, tu as un Avantage sur un Test contre cette cible pendant la prochaine aventure. Le MJ te donne aussi des informations selon tes DR, vraies ou fausses. (CRB 048 l.212)
+
+#### Se renseigner et agir › Recherche de savoir
+
+Il faut une bibliothèque, des archives ou un temple de Verena. Test de Recherche Accessible (+2 DR) : (CRB 048 l.192, CRB 048 l.194)
+
+- **Réussi** : une information utile ou cachée, et une de plus par DR. (CRB 048 l.194)
+- **À −3 DR ou pire** : une fausse, que tu crois vraie. (CRB 048 l.194)
+
+#### Se renseigner et agir › Semer la dissension
+
+**Deux Activités** pour monter les gens contre quelqu'un, un groupe ou une institution. Pour un Agitateur, elles comptent aussi comme *Revenus*. (CRB 048 l.131)
+
+1. **Test de Ragot Accessible (+2 DR)** pour savoir qui compte en ville. (CRB 048 l.133)
+2. **Test de Charme**, selon la cible : Facile (+4 DR) contre un noble détesté, Difficile (−2 DR) contre un hospice de Shallya. (CRB 048 l.133)
+3. **À la prochaine aventure**, un Test de Charme rassemble la foule contre elle. Le MJ fixe sa Difficulté. (CRB 048 l.135)
+
+- **Réussi** : la foule insulte et menace la cible. À +3 DR ou plus, cela peut tourner à l'émeute ou à l'incendie. (CRB 048 l.135)
+- **Raté** : personne ne bouge. Un gros échec peut alerter la cible. (CRB 048 l.135)
+- **Contre une autre cible**, le Test est plus dur de deux crans. (CRB 048 l.137)
+
+#### Se battre › Entraînement au combat
+
+Relance un Test de Corps à corps ou de Projectiles pendant la prochaine aventure. Tu peux la prendre plusieurs fois. (CRB 048 l.76)
+
+### Preuves
 
 Coût : le livre ne chiffre pas le coût de chaque Endeavour. On en choisit une par semaine (`CRB 048 l.5`). Ci-dessous, le coût 1 est la lecture de `l.5` ; un coût que le texte chiffre est dit avec sa réf.
 
@@ -229,53 +384,6 @@ Levy fait compter un *Income* de Warrior comme *Combat Training* (`CRB 046 l.49`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitescombat-training)
 
-### Commission
-
-Coût : 1 par objet Exotic. Il faut trouver un artisan ou un fournisseur, par *Consult an Expert* si l'on n'a pas de contact. On commande et on paie le coût de l'objet ; il est prêt après la prochaine aventure (`CRB 048 l.82`). Aucun Test.
-
-> « Each *Commission* Endeavour allows you to order one Exotic item. Additional items require additional *Commission* Endeavours. » — `CRB 048 l.84`
-
-Objets plus inhabituels : voir **CUSTOM GEAR** dans les encadrés.
-
-**Implémente :** [État calculé](../implemente.generated.md#5eactivitescommission)
-
-### Consult an Expert
-
-Coût : 1. Sert à préparer une autre Endeavour (*Commission*, *Training*, *Unusual Learning*) ou à obtenir un savoir (`CRB 048 l.88`). Test **Challenging (+0 SL) Gossip** pour trouver l'expert, sauf si on en connaît déjà un. Réussite : un vrai expert. Échec : « the loudest self-proclaimed authority in the area » (`CRB 048 l.90`). L'expert peut demander un paiement ou des Favours (`CRB 048 l.92`). Pour un savoir, on gagne un **Expert Reroll** valable avant la fin de la prochaine aventure (`CRB 048 l.96`).
-
-> « If you use this Endeavour to gain knowledge, rather than support another Endeavour, you also gain an Expert Reroll (record this on your Character Sheet). You may use this reroll once on a Test directly related to the knowledge you gained before the end of your next adventure. » — `CRB 048 l.96`
-
-**[au MJ]** « the quality of their advice is up to the GM » (`l.90`) ; « The GM determines what, if anything, the expert demands. » (`l.92`).
-
-**Implémente :** [État calculé](../implemente.generated.md#5eactivitesconsult-an-expert)
-
-### Crafting
-
-Coût : 1 jet de Test étendu par Endeavour (`CRB 048 l.127`). Conditions : les Trade Skills adéquates, des Trade Tools, des matières premières et un atelier. Les matières premières coûtent en général un quart du prix (`CRB 048 l.100`). Test étendu de Trade (`CRB 048 l.102`) :
-
-| Availability | Difficulty |
-|---|---|
-| Common | Average (+2 SL) |
-| Scarce | Challenging (+0 SL) |
-| Rare | Difficult (-1 SL) |
-| Exotic | Very Hard (-3 SL) |
-
-— `CRB 048 l.104-111`
-
-| List Price | SL |
-|---|---|
-| Brass | 5 |
-| Silver | 10 |
-| Gold | 15+ |
-
-— `CRB 048 l.113-119`
-
-> « The SL required is further modified by the Qualities or Flaws you work into the Trapping. Each Flaw halves the SL required, and each Quality adds +5 (worked out after halving for Flaws). Each Endeavour you spend Crafting allows you to make one roll towards your Extended Test. » — `CRB 048 l.127`
-
-Le travail inachevé se garde (`CRB 048 l.127`). Les lignes `CRB 048 l.125-127`, qui portent sur le Test de *Crafting*, sont imprimées **après** l'encadré **CUSTOM GEAR** (`l.121-123`). Artisan Caravan : +2 SL (`CRB 046 l.29`).
-
-**[au MJ]** « (or anything else the GM allows) » (`l.100`) ; « with a Difficulty set by the GM, typically using the Trapping's Availability as a loose guide » (`l.102`) ; « The number of SL required to succeed at the Test is also set by the GM » (`l.125`).
-
 ### Foment Dissent
 
 Coût : **2 Endeavours** (`CRB 048 l.131`). Compte comme *Income* pour un Agitator. Power Vacuum le réduit à 1 (`CRB 046 l.65`) ; Travelling Players ajoute +1 (`CRB 046 l.53`). D'abord un Test **Average (+2 SL) Gossip**, puis un Test de Charm dont la Difficulté suit l'impopularité de la cible : de Easy (+4 SL) à Hard (-2 SL) dans les exemples. Si l'un des deux échoue, l'Endeavour échoue (`CRB 048 l.133`). Réussite : pendant la prochaine aventure, un Test de Charm pour soulever une foule (`CRB 048 l.135`). Pour retourner la foule contre une autre cible dans la même aventure, le Test est plus dur de deux niveaux (`CRB 048 l.137`). Riots donne Advantage sur les Tests liés (`CRB 046 l.97`).
@@ -283,38 +391,6 @@ Coût : **2 Endeavours** (`CRB 048 l.131`). Compte comme *Income* pour un Agitat
 > « If successful, you can attempt a Charm Test during your next adventure to rally a mob against your chosen target. The GM sets the Difficulty according to the circumstances. On a success, an angry crowd gathers to heckle, threaten, and harass the target. An Impressive or Astounding Success may spark a riot or even an attempted burning. Failure means the crowd refuses to act, while a particularly bad failure may alert the target or their supporters. » — `CRB 048 l.135`
 
 **[au MJ]** Difficulté du second Charm (`l.133`, fixée par l'impopularité, sans barème hors exemples) ; « The GM sets the Difficulty according to the circumstances » (`l.135`) ; les suites « may spark » et « may alert » (`l.135`).
-
-### Income
-
-Coût : 1. Test **Average (+2 SL)** de l'***Earning Skill*** du premier niveau de la carrière ; le gain dépend du **Status** du niveau courant (`CRB 048 l.143`).
-
-**Lacune de procédure** : CRB 021 l.236 (« When Earning during play or performing an *Income* Endeavour ») et CRB 021 l.736 (« either during play or performing an *Income* Endeavour ») nomment un gain pendant le jeu sans en donner la procédure. Valeur maison (MyEdO/game#7129) : au tour de campagne, l'ordre `travailler` joue ce Test d'*Income* une fois par semaine travaillée, hors de tout Downtime (ni plafond d'Endeavours, ni *Money to Burn*, ni *Burdens of Power*, ni *Hardly Working*).
-
-| Status Tier | Income |
-|---|---|
-| Brass | 2d10 brass pennies per Standing Level |
-| Silver | 1d10 silver shillings per Standing Level |
-| Gold | 1 gold crown per Standing Level |
-
-— `CRB 048 l.145-151`
-
-> « On a failure, work is scarce, expenses mount, or some new tax eats into your wages. Roll your earnings as normal, but halve the amount received, rounding down. » — `CRB 048 l.153`
-
-Le gain arrive après la perte de l'argent de l'aventure passée (`CRB 048 l.155`). Exemple du livre : Brass 3, 6d10, 34 divisé par deux = 17 (`CRB 048 l.157`). Modificateurs d'Events : `CRB 046 l.33`, `l.37`, `l.41`, `l.49`, `l.69`, `l.73`, `l.77`, `l.81`, `l.89`, `l.97`, `l.101` ; `CRB 047 l.25`. Sans *Income* : **HARDLY WORKING** ; au dernier niveau : **Burdens of Power**.
-
-**Sous une identité d'emprunt** — le Talent *Secret Identity* vaut aussi pour *Banking* et *Income* : « you can even adopt this persona for the purpose of carrying out *Banking* and *Income* Endeavours, however, in the case of an *Income* Endeavour, you must take a **Challenging (+0 SL) Earning** Test with either Entertain (Acting) or the chosen Career's normal Earning Skill » (`CRB 021 l.576`). Le gain se compte au **Status** de la Carrière choisie, au Niveau que le Personnage tient dans la sienne (valeur maison, MyEdO/game#7628). **[au MJ]** « If the Earning Test fails, the ruse is exposed, with consequences determined by the GM. » : l'échec n'ôte que la moitié du gain, comme à tout *Income* (valeur maison, MyEdO/game#7628). *Bribery* ou *Evaluate* sous le Talent *Embezzle* (`CRB 021 l.576`) ne s'y jouent pas : ce Talent n'a pas d'effet en jeu. « treated as having the Class and Status » (`CRB 021 l.574`) : les événements d'interlude visent la Classe du Personnage lui-même, non celle de son masque (valeur maison, MyEdO/game#7628).
-
-### Invent!
-
-Coût : 1 pour **Plan**, puis l'Endeavour de **Build** (*Crafting* ou *Commission*) (`CRB 048 l.163-167`).
-
-- **Plan** : Test de Trade (Engineer). Réussite : les plans sont faits, et chaque SL donne +1 SL au Build (`CRB 048 l.165`).
-- **Build par Crafting** : il faut les Skills de chaque composant. « The Crafting Test is always Very Hard (–3 SL), modified by any bonus gained from the Plan stage. » Matières : deux fois le prix cumulé des Trappings, à l'Availability du composant le plus rare (`CRB 048 l.169`).
-- **Build par Commission** : *Consult an Expert* peut être nécessaire. « the work costs six times the combined listed price of the Trappings » (`CRB 048 l.170`).
-
-**[au MJ]** « The exact effects of any invention are ultimately determined by the GM. » (`l.161`) ; Difficulté du Plan « determined by the GM according to how ambitious or outlandish the invention is » (`l.165`) ; « The GM has the final say on the rules and capabilities of every invention. » (`l.172`).
-
-**Implémente :** [État calculé](../implemente.generated.md#5eactivitesinvent)
 
 ### The Latest News
 
@@ -354,7 +430,379 @@ Coût : 1. Une Skill ou une Characteristic hors carrière : coût en XP, plus un
 
 Coût : 1. Premier niveau d'un Talent hors carrière, jamais un niveau supplémentaire (`CRB 048 l.224`). Tuteur à 4d10 silver shillings, en plus du coût habituel en PX (`CRB 048 l.226`). Détail : [`avancement.md`](avancement.md#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur). Unusual Mercenaries : −20 % pour les Talents martiaux (`CRB 046 l.13`).
 
+## Commission
+
+### Règle
+
+#### Faire faire › Commander
+
+**Pour un objet Exotique ou sur mesure**, qu'aucune boutique ne vend. (CRB 048 l.80)
+
+1. **Trouve un artisan ou un fournisseur** capable de l'avoir ou de le fabriquer. (CRB 048 l.82)
+2. **Prends l'Activité *Passer commande*** et paie. Un seul objet Exotique par Activité. (CRB 048 l.82, CRB 048 l.84)
+3. **L'objet t'attend** après ta prochaine aventure. (CRB 048 l.82)
+
+**Plus rare encore** (commande spéciale à la Guilde des Ingénieurs, poison virulent, objet ensorcelé) : au moins deux Activités *Passer commande* de suite, avec l'accord du MJ. Le prix va de très élevé à faramineux. Il peut y falloir une Faveur, ou une aventure entière. (CRB 048 l.123)
+
+### Preuves
+
+Coût : 1 par objet Exotic. Il faut trouver un artisan ou un fournisseur, par *Consult an Expert* si l'on n'a pas de contact. On commande et on paie le coût de l'objet ; il est prêt après la prochaine aventure (`CRB 048 l.82`). Aucun Test.
+
+> « Each *Commission* Endeavour allows you to order one Exotic item. Additional items require additional *Commission* Endeavours. » — `CRB 048 l.84`
+
+Objets plus inhabituels : voir **CUSTOM GEAR** dans les encadrés.
+
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitescommission)
+
+---
+
+## Consult an Expert
+
+### Règle
+
+#### Faire faire › Trouver qui sait le faire
+
+**Tu connais déjà quelqu'un** : pas besoin de le chercher. (CRB 048 l.90)
+
+1. **Prends l'Activité *Consulter un expert*.** Test de Ragot (+0 DR). (CRB 048 l.90)
+2. **Raté** : tu tombes sur le plus bruyant des prétendus spécialistes, et le MJ décide de ce que valent ses conseils. (CRB 048 l.90)
+3. **Réussi : il se fait payer**, en argent ou en Faveurs à rendre un jour. Le MJ dit ce qu'il demande. (CRB 048 l.92)
+
+**Tu ne voulais qu'un renseignement** : en plus, tu gagnes une relance, pour un seul Test lié à ce que tu as appris, avant la fin de la prochaine aventure. (CRB 048 l.96)
+
+### Preuves
+
+Coût : 1. Sert à préparer une autre Endeavour (*Commission*, *Training*, *Unusual Learning*) ou à obtenir un savoir (`CRB 048 l.88`). Test **Challenging (+0 SL) Gossip** pour trouver l'expert, sauf si on en connaît déjà un. Réussite : un vrai expert. Échec : « the loudest self-proclaimed authority in the area » (`CRB 048 l.90`). L'expert peut demander un paiement ou des Favours (`CRB 048 l.92`). Pour un savoir, on gagne un **Expert Reroll** valable avant la fin de la prochaine aventure (`CRB 048 l.96`).
+
+> « If you use this Endeavour to gain knowledge, rather than support another Endeavour, you also gain an Expert Reroll (record this on your Character Sheet). You may use this reroll once on a Test directly related to the knowledge you gained before the end of your next adventure. » — `CRB 048 l.96`
+
+**[au MJ]** « the quality of their advice is up to the GM » (`l.90`) ; « The GM determines what, if anything, the expert demands. » (`l.92`).
+
+**Lecture du jeu.** Le Test, la table des experts et la relance trompeuse sont ceux de la 4e ([`../4e/activites.md`](../4e/activites.md#consulter-un-expert)). Vrai ou faux, l'expert demande une Minor Favour à chaque consultation, et le consulter coûte 1 Endeavour même quand on le connaît. Un beau parleur consulté de nouveau trompe encore, sans que rien le dise (`CRB 048 l.90`). En chercher un autre redemande le Test ; « Engager votre expert » le fait entrer au groupe à ses gages de la semaine, sans Endeavour (`CRB 101 l.5`, `l.13`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitesconsult-an-expert)
+
+---
+
+## Crafting
+
+### Règle
+
+#### Fabriquer soi-même › Ce qu'il faut
+
+- **La Compétence Métier** qui convient à l'objet. (CRB 048 l.100)
+- **Les outils du métier** : 3 CO. (CRB 048 l.100, CRB 093 l.11)
+- **Un atelier** où travailler. Le tien coûte 80 CO. (CRB 048 l.100, CRB 093 l.12)
+- **Les matières premières** : en général un quart du prix de l'objet. (CRB 048 l.100)
+
+#### Fabriquer soi-même › Le Test
+
+1. **Prends l'Activité *Artisanat*.** Chacune donne un jet. (CRB 048 l.127)
+2. **Fais un Test étendu de Métier.** Le MJ fixe sa Difficulté, le plus souvent d'après la Disponibilité de l'objet : (CRB 048 l.102)
+
+| Disponibilité | Difficulté |
+|---|---|
+| Commune | Accessible (+2 DR) |
+| Limitée | Intermédiaire (+0 DR) |
+| Rare | Complexe (−1 DR) |
+| Exotique | Très difficile (−3 DR) |
+
+(CRB 048 l.106-111)
+
+3. **Cumule les DR** jusqu'au total, que le MJ fixe d'après le prix de l'objet : (CRB 048 l.125)
+
+| Prix en | DR à réunir |
+|---|---|
+| Bronze | 5 |
+| Argent | 10 |
+| Or | 15 ou plus |
+
+(CRB 048 l.115-119)
+
+**Avec des Défauts et des Atouts** : chaque Défaut divise ce total par deux, puis chaque Atout ajoute 5. (CRB 048 l.127)
+
+**Pas fini ?** Garde l'ouvrage chez toi, ou emporte-le en aventure si c'est possible. (CRB 048 l.127)
+
+#### Fabriquer soi-même › Sans atelier, sans matières premières
+
+**Concocter** : une fois par séance, une Activité *Artisanat* gratuite et sans atelier, avec Métier (Apothicaire), (Herboriste) ou (Empoisonneur). Il faut quand même les outils et les matières premières. Ce que tu prépares se perd au début de l'intermède suivant, fini ou non. (CRB 021 l.149)
+
+### Preuves
+
+Coût : 1 jet de Test étendu par Endeavour (`CRB 048 l.127`). Conditions : les Trade Skills adéquates, des Trade Tools, des matières premières et un atelier. Les matières premières coûtent en général un quart du prix (`CRB 048 l.100`). Test étendu de Trade (`CRB 048 l.102`) :
+
+| Availability | Difficulty |
+|---|---|
+| Common | Average (+2 SL) |
+| Scarce | Challenging (+0 SL) |
+| Rare | Difficult (-1 SL) |
+| Exotic | Very Hard (-3 SL) |
+
+— `CRB 048 l.104-111`
+
+| List Price | SL |
+|---|---|
+| Brass | 5 |
+| Silver | 10 |
+| Gold | 15+ |
+
+— `CRB 048 l.113-119`
+
+> « The SL required is further modified by the Qualities or Flaws you work into the Trapping. Each Flaw halves the SL required, and each Quality adds +5 (worked out after halving for Flaws). Each Endeavour you spend Crafting allows you to make one roll towards your Extended Test. » — `CRB 048 l.127`
+
+Le travail inachevé se garde (`CRB 048 l.127`). Les lignes `CRB 048 l.125-127`, qui portent sur le Test de *Crafting*, sont imprimées **après** l'encadré **CUSTOM GEAR** (`l.121-123`). Artisan Caravan : +2 SL (`CRB 046 l.29`).
+
+**[au MJ]** « (or anything else the GM allows) » (`l.100`) ; « with a Difficulty set by the GM, typically using the Trapping's Availability as a loose guide » (`l.102`) ; « The number of SL required to succeed at the Test is also set by the GM » (`l.125`).
+
+**Talents qui changent l'ouvrage**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Concoct* | « You may make a free *Crafting* Endeavour each session to use Trade (Apothecary, Herbalist, or Poisoner) without the need for a Workshop. Trade Tools and raw materials are still required. Due to the rushed nature of the creation, it expires at the start of the next Downtime, regardless of whether the item has been completed or not. » | `CRB 021 l.149` |
+| *Pharmacist* | « When creating an alchemical remedy (see page 154), you produce an additional dose. » | `CRB 021 l.482` |
+
+**Arbitrages maison** (révisables, #7376) :
+
+- *Concoct* : l'ouvrage est un objet du groupe des herbes et potions ou des drogues et poisons ; l'Endeavour offert se prend à l'engagement, une fois par séance ; s'il ne suffit pas, le reste exige un atelier. L'ouvrage, achevé ou non, se perd à l'ouverture de l'intermède suivant.
+- *Pharmacist* : l'« alchemical remedy » est un objet du groupe des herbes et potions fait par *Trade (Apothecary)*.
+
+---
+
+## Invent!
+
+### Règle
+
+#### Inventer › Le plan
+
+1. **Choisis les objets à combiner** : deux pistolets pour un pistolet à répétition, des pigeons et des bombes pour des pigeons-bombardiers. (CRB 048 l.161)
+2. **Dépense 1 Activité** et fais un Test de Métier (Ingénieur). Le MJ fixe la Difficulté selon l'extravagance. (CRB 048 l.165)
+3. **Réussi** : le plan est prêt. Chaque DR donne +1 DR à la construction. (CRB 048 l.165)
+
+#### Inventer › La construction
+
+**De tes mains**, par *Artisanat* : Test Très difficile (−3 DR). Il faut la Compétence de chaque objet combiné. Les matières premières coûtent deux fois le prix de tous ces objets, avec la Disponibilité du plus rare. (CRB 048 l.169)
+
+**Par un autre**, par *Passer commande* : six fois le prix de tous ces objets. Il faut parfois chercher un expert avant. (CRB 048 l.170)
+
+**Ce que fait l'invention** : le MJ en fixe les règles. (CRB 048 l.161, CRB 048 l.172)
+
+### Preuves
+
+Coût : 1 pour **Plan**, puis l'Endeavour de **Build** (*Crafting* ou *Commission*) (`CRB 048 l.163-167`).
+
+- **Plan** : Test de Trade (Engineer). Réussite : les plans sont faits, et chaque SL donne +1 SL au Build (`CRB 048 l.165`).
+- **Build par Crafting** : il faut les Skills de chaque composant. « The Crafting Test is always Very Hard (–3 SL), modified by any bonus gained from the Plan stage. » Matières : deux fois le prix cumulé des Trappings, à l'Availability du composant le plus rare (`CRB 048 l.169`).
+- **Build par Commission** : *Consult an Expert* peut être nécessaire. « the work costs six times the combined listed price of the Trappings » (`CRB 048 l.170`).
+
+**[au MJ]** « The exact effects of any invention are ultimately determined by the GM. » (`l.161`) ; Difficulté du Plan « determined by the GM according to how ambitious or outlandish the invention is » (`l.165`) ; « The GM has the final say on the rules and capabilities of every invention. » (`l.172`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5eactivitesinvent)
+
+---
+
+## Income
+
+### Règle
+
+#### La faire tourner › Revenus
+
+Le Test est Accessible (+2 DR). Raté, le gain est divisé par deux, arrondi à l'inférieur. (CRB 048 l.143, CRB 048 l.153)
+
+| Statut | Gain, par point de Statut |
+|---|---|
+| Bronze | 2d10 sous |
+| Argent | 1d10 pistoles |
+| Or | 1 CO |
+
+(CRB 048 l.147-151)
+
+### Preuves
+
+Coût : 1. Test **Average (+2 SL)** de l'***Earning Skill*** du premier niveau de la carrière ; le gain dépend du **Status** du niveau courant (`CRB 048 l.143`).
+
+**Lacune de procédure** : CRB 021 l.236 (« When Earning during play or performing an *Income* Endeavour ») et CRB 021 l.736 (« either during play or performing an *Income* Endeavour ») nomment un gain pendant le jeu sans en donner la procédure. Valeur maison (MyEdO/game#7129) : au tour de campagne, l'ordre `travailler` joue ce Test d'*Income* une fois par semaine travaillée, hors de tout Downtime (ni plafond d'Endeavours, ni *Money to Burn*, ni *Burdens of Power*, ni *Hardly Working*).
+
+| Status Tier | Income |
+|---|---|
+| Brass | 2d10 brass pennies per Standing Level |
+| Silver | 1d10 silver shillings per Standing Level |
+| Gold | 1 gold crown per Standing Level |
+
+— `CRB 048 l.145-151`
+
+> « On a failure, work is scarce, expenses mount, or some new tax eats into your wages. Roll your earnings as normal, but halve the amount received, rounding down. » — `CRB 048 l.153`
+
+Le gain arrive après la perte de l'argent de l'aventure passée (`CRB 048 l.155`). Exemple du livre : Brass 3, 6d10, 34 divisé par deux = 17 (`CRB 048 l.157`). Modificateurs d'Events : `CRB 046 l.33`, `l.37`, `l.41`, `l.49`, `l.69`, `l.73`, `l.77`, `l.81`, `l.89`, `l.97`, `l.101` ; `CRB 047 l.25`. Sans *Income* : **HARDLY WORKING** ; au dernier niveau : **Burdens of Power**.
+
+**Sous une identité d'emprunt** — le Talent *Secret Identity* vaut aussi pour *Banking* et *Income* : « you can even adopt this persona for the purpose of carrying out *Banking* and *Income* Endeavours, however, in the case of an *Income* Endeavour, you must take a **Challenging (+0 SL) Earning** Test with either Entertain (Acting) or the chosen Career's normal Earning Skill » (`CRB 021 l.576`). Le gain se compte au **Status** de la Carrière choisie, au Niveau que le Personnage tient dans la sienne (valeur maison, MyEdO/game#7628). **[au MJ]** « If the Earning Test fails, the ruse is exposed, with consequences determined by the GM. » : l'échec n'ôte que la moitié du gain, comme à tout *Income* (valeur maison, MyEdO/game#7628). « If you have the *Embezzle* Talent, you can use Bribery or Evaluate instead if you are embezzling. » (`CRB 021 l.576`). « during this period you are treated as having the Class and Status of the chosen Career » (`CRB 021 l.574`) : les événements régionaux qui visent *Banking* ou *Income* se lisent à la Classe de la Carrière choisie.
+
+**Talents qui changent ce que rapporte la Carrière**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Criminal* | « When you successfully use the *Income* Endeavour to earn coin from a criminal enterprise of any kind, double the resulting coin. » | `CRB 021 l.169` |
+| *Embezzle* | « When Earning during play or performing an *Income* Endeavour, you can embezzle funds, by using Bribery or Evaluate in place of your normal Earning Skill. » | `CRB 021 l.236` |
+| *Embezzle* | « If you do this, a successful Test indicates that you have doubled your money. On a failure, irregularities are discovered and you have to spend time and resources covering up your misdeeds: you earn no money whatsoever. » | `CRB 021 l.238` |
+| *Panhandle* | « You gain Advantage on Charm Tests while begging, including those made during an *Income* Endeavour. » | `CRB 021 l.460` |
+| *Wealthy* | « For the purpose of securing money through your Career, either during play or performing an *Income* Endeavour, you obtain 1 additional gold crown. You may take this Talent a second time, allowing you to secure 3 additional gold crowns instead. » | `CRB 021 l.736` |
+
+**Arbitrages maison** (révisables, #7376) :
+
+- *Criminal* : la « criminal enterprise » est une Carrière dont le parcours donne ce Talent, celle de l'identité d'emprunt comprise.
+- Les multiplications se composent, puis les couronnes s'ajoutent ; un gain nul le reste. Le gain d'une Source d'Entreprise ou d'une Activité au Statut propre n'est pas celui de la Carrière.
+- *Panhandle* : mendie la Carrière de mendiant, à son Test de gain.
+
+## CUNNING CRAFTS — fabriquer pendant une aventure
+
+### Règle
+
+#### Fabriquer soi-même › En pleine aventure
+
+**Vite fait, faute de mieux** : un Test de Métier suffit en général. Le MJ fixe la Difficulté selon l'objet, et dit ce qui est possible avec le temps et les matériaux du moment. (CRB 031 l.9)
+
+- **Une lame simple**, dans un atelier bien équipé : Métier (Forgeron) (+2 DR). (CRB 031 l.9)
+- **Un petit radeau**, avec ce qu'on ramasse sur la berge : Métier (Construction de bateaux) (−3 DR). (CRB 031 l.9)
+
+**Si l'aventure en laisse le temps**, le MJ peut accorder une Activité *Artisanat* entière. (CRB 031 l.7)
+
+### Preuves
+
+> « Smiths, artisans, and others who make their living by creating things for others can use the *Income* Endeavour (page 199) to reflect their typical business operations. Creating particular items, such as a sword, armour, or wagon, can be handled via the *Crafting* Endeavour (page 198). If there is enough time during an adventure, the GM can allow a character to undertake a *Crafting* Endeavour during play if they wish. » — `CRB 031 l.7`
+
+> « During an adventure, characters may wish to quickly create something they desperately need that they either cannot afford or find. An appropriate Trade Test, with a difficulty set by the complexity of the item being created, is usually sufficient. As most items take time and resources to create, the GM should rule on what is reasonable in a given situation. A skilled character in a well equipped workshop could reasonably create a simple blade with an Average **(+2 SL) Trade (Smith)** Test, while a **Very Hard (-3 SL) Trade (Shipwright)** Test would be required to lash together a small raft just from materials gathered at the river's edge. » — `CRB 031 l.9`
+
+---
+
+## Making Medicine — préparer un remède
+
+### Règle
+
+#### Trouver des herbes › Cueillir
+
+**Test étendu de Savoir (Herbes) (+2 DR)**, un par heure, jusqu'au total de la saison. (CRB 031 l.33)
+
+| Saison | DR à réunir |
+|---|---|
+| Hiver (18 Kaldzeit au 16 Nachhexen) | 20 |
+| Printemps (17 Nachhexen au 17 Sigmarzeit) | 10 |
+| Été (18 Sigmarzeit au 16 Nachgeheim) | 5 |
+| Automne (17 Nachgeheim au 17 Kaldzeit) | 10 |
+
+(CRB 031 l.41-46)
+
+**Les acheter**, dans bien des villages et quelques villes : 5 sous par DR qu'il aurait fallu. (CRB 031 l.35)
+
+#### Préparer un remède › À l'herbe ou à l'alambic
+
+**Un remède soulage un Symptôme**, que tu choisis avant de le préparer. (CRB 031 l.50, CRB 031 l.54)
+
+- **À base d'herbes** : Test de Métier (Herboriste), environ 15 minutes, 1 dose. Se garde un mois. (CRB 031 l.50)
+- **D'apothicaire** : Test de Métier (Apothicaire), 1 dose par DR et au moins 1 si tu réussis. Se garde un an. Les ingrédients s'achètent, au prix du tableau. Ils ne se cueillent pas. (CRB 031 l.37, CRB 031 l.54)
+
+| Symptôme | Prix | Apothicaire | Herboriste |
+|---|---|---|---|
+| Malaise, Nausée, Démangeaisons, Infection | 5/– | +2 DR | +2 DR |
+| Toux et éternuements, Fièvre, Flux | 10/– | +0 DR | −1 DR |
+| Toxine, Bubons, Convulsions, Gangrène | 1 CO | −1 DR | −2 DR |
+
+(CRB 031 l.60-64)
+
+**En vendre sans licence de guilde** peut coûter une amende, ou des coups. (CRB 031 l.56)
+
+#### Préparer un remède › Ce qu'il vaut
+
+Le DR de ton Test de Métier dit ce que fait le remède. (CRB 031 l.72)
+
+| DR | Résultat |
+|---|---|
+| +6 ou plus, ou Critique | Le Symptôme disparaît pendant autant de jours que le Bonus d'Endurance |
+| +1 à +5 | Le Symptôme disparaît pendant 24 heures |
+| +0 | Pareil, avec un effet gênant : hoquet, langue verte |
+| −0 | Inutile. Si le malade rate un Test de Calme (+2 DR), il y croit et oublie le Symptôme 2d10 heures |
+| −1 à −5 | Aucun effet |
+| −6 ou moins, ou Maladresse | Aucun effet, et le malade fait un Test contre la Courante Galopante |
+
+(CRB 031 l.76-83)
+
+### Preuves
+
+> « You can find appropriate herbs out in the wild if you pass an **Extended Average (+2 SL) Lore (Herbs)** Test. Each Test represents an hour of searching and the required SL on the Test depends on the time of year. » — `CRB 031 l.33`
+
+> « In many villages and a few towns, you may buy herbal ingredients at a rate of 5 pennies for each SL that would have been required to find them yourself. » — `CRB 031 l.35`
+
+> « Unlike creating a herbal remedy, the ingredients for alchemical preparations are produced through painstaking processes and must be purchased rather than found. The typical costs for a given treatment are provided on the Remedy Creation Difficulty table. » — `CRB 031 l.37`
+
+> « Make a Trade (Herbalist) Test to create 1 dose of a herbal remedy. The difficulty depends on the symptoms of the disease to be treated. This takes around 15 minutes. Each dose remains effective for a month. » — `CRB 031 l.50`
+
+> « Make a Trade (Apothecary) Test, with the difficulty determined by the symptoms to be treated. A successful Test produces one dose per SL, to a minimum of one. Doses remain effective for a year. » — `CRB 031 l.54`
+
+> « Selling any such cures without the proper guild license can carry stiff penalties, varying from fines to beatings, depending on the disposition of local guilds and practitioners. » — `CRB 031 l.56`
+
+Tables : LOCATING HERBS FOR REMEDIES `CRB 031 l.39-46`, REMEDY CREATION DIFFICULTY `CRB 031 l.58-64`, REMEDY EFFECTIVENESS `CRB 031 l.74-83`.
+
+---
+
+## Concocting Poison — préparer un poison
+
+### Règle
+
+#### Préparer un poison › Le Test
+
+1. **Réunis les ingrédients**, comme pour un remède : Savoir (Herbes), Savoir (Chimie) ou Ragot, selon la source du poison. Le lotus noir ne peut que s'acheter. (CRB 031 l.70, CRB 031 l.90-91)
+2. **Fais un Test de Métier (Empoisonneur)**, à la Difficulté du Test qui résiste à ce poison. (CRB 031 l.70)
+3. **Réussi** : 1 dose d'un poison d'herbes, ou ton Bonus de Dextérité en doses d'un poison de chimiste. (CRB 031 l.70)
+4. **Raté** : les ingrédients sont perdus. (CRB 031 l.70)
+
+#### Les poisons › Sur une arme
+
+- **Lotus noir (sève)**, dès 1 Blessure subie : Test de Résistance (−1 DR), ou 2 États *Empoisonné*, et 1 de plus par DR d'échec. (CRB 031 l.91)
+- **Crachat d'araignée** (Chimie), dès 1 Blessure subie : Test de Résistance (+0 DR), ou 1 État *Empoisonné*. (CRB 031 l.97)
+
+#### Les poisons › Dans un verre ou un plat
+
+- **Racine-vipère** (Herbes) : Test de Résistance (+0 DR), ou, pendant autant d'heures que les DR d'échec, tu es ivre mort, avec 1 État *Sonné* par DR d'échec. (CRB 031 l.89)
+- **Dent-de-démon** (Herbes) : Test de Résistance (−2 DR), ou Convulsions et Fièvre pendant 2d10 heures. (CRB 031 l.92)
+- **Bile de nain** (Herbes) : Test de Résistance (+0 DR), ou Malaise et Nausée pendant 2d10 heures. (CRB 031 l.93)
+- **Poison à rats** (Chimie) : Test de Résistance (−1 DR), ou *Souillé* et 2 États *Empoisonné*. (CRB 031 l.95)
+- **Schlafenkraut** (Herbes) : Test de Résistance (−1 DR), ou 1 État *Exténué*, et 1 de plus par DR d'échec. Au-delà de ton Bonus d'Endurance, tu t'endors profondément. (CRB 031 l.96)
+- **Mystracine** (Herbes) : Test de Résistance (+6 DR). Pendant 2d10 heures, 1 État *Aveuglé* et +2 DR aux Tests de Psychologie. Sur une Maladresse, tu es plutôt ivre mort, avec 2 États *Aveuglé* et 2 États *Assourdi*. (CRB 031 l.98)
+
+#### Les poisons › Dans l'air ou sur la peau
+
+- **Lotus noir (feuilles)**, respiré : Test de Résistance (−1 DR), ou 2 États *Sonné*, et 1 de plus par DR d'échec. (CRB 031 l.90)
+- **Juck** (Herbes), sur la peau : Test de Résistance (+2 DR), ou Démangeaisons pendant 40 minutes, plus 10 par DR d'échec. (CRB 031 l.94)
+
+### Preuves
+
+> « There is a massive variety of venoms, toxins, sedatives, irritants, and other poisons that can be concocted from chemicals, derived from plants, or extracted from animals. The **Selection of Poisons** presents some of the more common varieties. » — `CRB 031 l.68`
+
+> « Concocting a poison is similar to concocting a remedy, involving the same Lore Skills (or Gossip) to find ingredients (marked in the Source column), ingredient costs, and creation time based on the ingredients. A Simple Trade (Poisoner) Test makes 1 dose of herbal poison or Dexterity Bonus doses of alchemical poison; the Difficulty is the same as the Test to resist it. Failure wastes the ingredients. » — `CRB 031 l.70`
+
+> « When you make the Trade Test, refer to the following table for the results. » — `CRB 031 l.72`
+
+Table SELECTION OF POISONS : `CRB 031 l.85-98`.
+
+---
+
 ## Encadrés : CUSTOM GEAR, HARDLY WORKING, DO ME A FAVOUR!
+
+### Règle
+
+#### Les Faveurs › Ce que tu dois
+
+On te demande souvent une Faveur au lieu d'argent, à rendre plus tard. (CRB 048 l.198)
+
+| Faveur | Ce qu'elle demande | Pour s'en acquitter |
+|---|---|---|
+| Mineure | Quelques heures | Une Activité, si le MJ est d'accord |
+| Majeure | Jusqu'à plusieurs semaines, avec des risques | Deux Activités de suite ou plus, si le MJ est d'accord |
+| Importante | Des mois, au péril de ta vie | Une aventure entière |
+
+(CRB 048 l.202-204)
+
+**La refuser** te fait perdre un Échelon de Statut. Et la personne peut se venger. (CRB 048 l.206)
+
+### Preuves
 
 **CUSTOM GEAR** (`CRB 048 l.121-123`) : au moins deux *Commission* consécutives pour des objets plus inhabituels. Prix de « 'very high' to 'staggering' », Favours ou aventure possibles. **[au MJ]** « With a GM's permission » (`l.123`), et aucun prix chiffré.
 
@@ -379,6 +827,6 @@ Refuser une Favour due : « No-one trusts oath breakers, meaning your Status is 
 - [`avancement.md`](avancement.md) — dépense de PX, *Advance Career*, *Change Career*, perte de niveau, *Training*, *Unusual Learning*
 - [`tests.md`](tests.md) — Fortune (Character Events qui modifient le maximum ou interdisent la dépense), Reroll, Advantage
 - [`carrieres.md`](carrieres.md) — Classes, Status, Standing, Earning Skill
-- aire `maladies` (fiche à extraire) — Bloody Flux (`CRB 046 l.93`)
+- fiche [`maladies`](maladies.md) — Bloody Flux (`CRB 046 l.93`)
 - aire `talents` (fiche à extraire) — *Doomed* (`CRB 047 l.53`)
 - aire `economie` (fiche à extraire) — Availability, Herbs and Draughts, Poisons

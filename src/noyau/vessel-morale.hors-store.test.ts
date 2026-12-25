@@ -1,4 +1,4 @@
-import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -158,7 +158,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
   function uneSemaineMalade(maladie: string, incubation: number): void {
     const [pj] = banc.getState().party;
     banc.setState({
-      party: [{ ...pj, diseases: [contractDisease(maladie, { incubation, duration: 30 })!] }],
+      party: [{ ...pj, diseases: [contractDisease(maladie, { incubation: enJours(incubation), duration: enJours(30) })!] }],
       vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest() },
     });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
@@ -233,7 +233,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
     const e = equipage()!;
     if (incubationJours === undefined) applyContraction(e.porteur, maladie, false, auxDes(makeRNG(1)), 0);
-    else e.porteur.diseases = [maladieAuxDes(maladie, makeRNG(1), { incubation: incubationJours })!];
+    else e.porteur.diseases = [maladieAuxDes(maladie, makeRNG(1), { incubation: enJours(incubationJours) })!];
     e.ecrire();
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     jouerLEntretien();
@@ -568,7 +568,7 @@ describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — se
   });
 });
 
-it('une perte anonyme prend les marins à intervalle égal depuis le rang tombé, chacun une fois (MDG 14 l.293-302 ; MDG 15 l.202, l.245)', () => {
+it('une perte anonyme prend les marins à intervalle égal depuis le rang tombé, chacun une fois (MDG 14 l.293-302 ; MDG 15 l.161, l.245)', () => {
   const vessel = {
     uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(),
     crew: [{ roleId: 'timonier', count: 2 }], recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }],

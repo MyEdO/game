@@ -24,7 +24,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition, avecLaReserve, avecLaRouteFinie } from './compagnies';
 import { milieuxAuSite, nourrisAuSite } from './milieuxDeLaCarte';
 import { carteEcrite } from './worldMap';
-import { devisDeTrajet } from './travelFlow';
+import { baseHoursPerDay, vivresDuTrajet } from './travelFlow';
 import { creditBourse } from './bourseFlow';
 import { nourrisDuJour, runDailyUpkeep, type DeferredUpkeepTest } from './upkeep';
 import { epreuvesDeFaimDeLEtape } from './travelPostes';
@@ -33,11 +33,11 @@ import { heuresDuJour } from './voyageursDuTrajet';
 import type { Jeu } from './etat';
 import type { TrajetDuTour } from './tourDeCampagne';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { talentTestSLBonus } from '../engine/magic';
 import { evalCondition } from '../engine/flowCore';
 import { defricheurs, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { REGLAGE } from './tourDeCampagne.testkit';
 import { RANGEES, carteAuSite } from './sites.testkit';
+import { talentTestSLBonus } from '../engine/drDuPorteur.testkit';
 
 const source = { book: 'livre-de-base', page: 142 };
 const ARC = 'arc-de-fixture';
@@ -56,7 +56,7 @@ const talent = (id: string, op: object) => ({
 const catalogue = (coeur: Coeur, regles: Composition['regles'] = {}) => catalogueAvec({
   'milieux.json': [
     ...LIVRE_DES_MILIEUX['milieux.json'],
-    { type: 'milieux', id: RIVIERE, label: 'Rivière', source, voie: 'fluvial' }, { type: 'milieux', id: MER, label: 'Mer', source, voie: 'maritime' },
+    { type: 'milieux', id: RIVIERE, label: 'Rivière', source, voie: { id: 'fluvial' } }, { type: 'milieux', id: MER, label: 'Mer', source, voie: { id: 'maritime' } },
   ],
   'trappings.json': [objet(ARC), objet(CANNE)],
   'talents.json': [talent(CHASSEUR, { milieux: [FORET], outils: [ARC], enRoute: true }), talent(PECHEUR, { milieux: [PRAIRIE, RIVIERE, MER], outils: [CANNE] })],
@@ -74,9 +74,9 @@ const CARTE = carteEcrite({
   ],
   places: [lieu('camp', 0, 'sylve'), lieu('etang', 10, 'pres'), lieu('ponton', 20, 'lisiere'), lieu('jetee', 30, 'lisiere'), lieu('amont', 40, 'sylve'), lieu('aval', 50, 'sylve')],
   routes: [
-    route('court', 'camp', 'etang', 'sylve', { km: 12 }), route('long', 'camp', 'etang', 'sylve', { km: 32 }), route('ruisseau', 'etang', 'ponton', 'lisiere', { km: 12, river: true, modes: ['pied', 'barge-fluviale'] }),
-    route('pre-court', 'camp', 'etang', 'pres', { km: 12 }), route('nocturne', 'camp', 'etang', 'sylve', { km: 24 }), route('fleuve', 'amont', 'aval', 'sylve', { km: 5, river: true, modes: ['barge-fluviale'] }),
-    route('chenal', 'ponton', 'jetee', 'lisiere', { sea: true, modes: ['mer'] }),
+    route('court', 'camp', 'etang', 'sylve', { km: 12 }), route('long', 'camp', 'etang', 'sylve', { km: 32 }), route('ruisseau', 'etang', 'ponton', 'lisiere', { km: 12, voie: { id: 'fluvial' }, modes: ['pied', 'barge-fluviale'] }),
+    route('pre-court', 'camp', 'etang', 'pres', { km: 12 }), route('nocturne', 'camp', 'etang', 'sylve', { km: 24 }), route('fleuve', 'amont', 'aval', 'sylve', { km: 5, voie: { id: 'fluvial' }, modes: ['barge-fluviale'] }),
+    route('chenal', 'ponton', 'jetee', 'lisiere', { voie: { id: 'maritime' }, modes: ['mer'] }),
     route('sentier', 'camp', 'etang', 'sylve'), route('gue', 'camp', 'etang', 'pres'), route('faubourg', 'camp', 'etang', 'lisiere')],
 });
 const TRAJET = { fromPlaceId: lieuDeTest('camp'), toPlaceId: lieuDeTest('etang'), mode: 'pied', hoursPerDay: 6, km: 200, kmDone: 10, interrupted: false } as const;
@@ -107,7 +107,7 @@ function banc(voyageurs: Voyageur[], { coeur = '4e', ou = { route: 'sentier' }, 
 function journee(voyageurs: Voyageur[], options: Journee = {}) {
   const b = banc(voyageurs, options);
   const differes: DeferredUpkeepTest[] = [];
-  const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: (x) => differes.push(x), onContagion: () => {} }).map(({ entree }) => entree).filter((e) => e.sorte === 'repasDuTalent');
+  const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: (x) => differes.push(x), onContagion: () => {}, onCamp: () => {} }).map(({ entree }) => entree).filter((e) => e.sorte === 'repasDuTalent');
   const { party } = b.getState();
   return { rations: party.map((h) => rationCount(h)), faim: party.filter((h) => (h.hunger?.days ?? 0) > 0).map((h) => h.id), dit };
 }
@@ -180,7 +180,7 @@ describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
       greta.activeEffects = [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: true }];
     } });
     b.setState((s) => ({ compagnies: avecLaReserve(s.compagnies, s.compagnieDuGroupe, () => [{ heros: voyageur(bouche('Rolf', 1), '4e'), lieu: null }]) }));
-    const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: () => {}, onContagion: () => {} }).map(({ entree }) => entree).filter((e) => e.sorte === 'repasDuTalent');
+    const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} }).map(({ entree }) => entree).filter((e) => e.sorte === 'repasDuTalent');
     const { party, compagnies } = b.getState();
     expect([...party, ...compagnies.flatMap((c) => c.reserve.map(({ heros }) => heros))].map((h) => [h.id, rationCount(h), h.hunger?.days ?? 0])).toEqual([['Greta', 0, 0], ['Bert', 0, 0], ['Rolf', 1, 0]]);
     expect(dit).toEqual([repas('Greta', false, 'Rolf')]);
@@ -191,10 +191,10 @@ describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
   });
 });
 
-describe('le devis du trajet (`devisDeTrajet`)', () => {
+describe('les vivres du trajet (`vivresDuTrajet`)', () => {
   const vivres = (voyageurs: Voyageur[], trajet: string) => {
     const s = banc(voyageurs, { ou: { lieu: 'camp' } }).getState();
-    return devisDeTrajet(s, 'groupe', garanti(CARTE.routes.find((r) => r.id === trajet), trajet, 'route'), lieuDeTest('camp'), 'pied').vivres;
+    return vivresDuTrajet(s, 'groupe', garanti(CARTE.routes.find((r) => r.id === trajet), trajet, 'route'), 'pied', baseHoursPerDay(garanti(s.worldMap, 'carte', 'carte du banc')));
   };
   it('compte les vivres de ceux que le Talent ne nourrit pas, quand toute la route est de son terrain', () => {
     const groupe = [chasseur(), bouche('Bert', 1), bouche('Carl', 3)];
@@ -328,7 +328,7 @@ describe('les deux Talents livrés, au catalogue livré', () => {
   const carte = carteEcrite({
     id: 'livree', label: 'Livrée', regions: [terre('bois', 'foret-temperee'), terre('cimes', 'montagne')] as never,
     places: [lieu('camp', 0, 'bois'), lieu('etang', 10, 'cimes')],
-    routes: [route('bois', 'camp', 'etang', 'bois'), route('cimes', 'camp', 'etang', 'cimes'), route('fleuve', 'camp', 'etang', 'cimes', { river: true }), route('large', 'camp', 'etang', 'cimes', { sea: true })],
+    routes: [route('bois', 'camp', 'etang', 'bois'), route('cimes', 'camp', 'etang', 'cimes'), route('fleuve', 'camp', 'etang', 'cimes', { voie: { id: 'fluvial' } }), route('large', 'camp', 'etang', 'cimes', { voie: { id: 'maritime' } })],
   });
   const suivants = ['a', 'b', 'c'].map((id) => combattantDeTest({ id, label: id, kind: 'heros' }));
 
@@ -341,7 +341,7 @@ describe('les deux Talents livrés, au catalogue livré', () => {
     const points = [{ x: 10, y: 0 }, { x: 12, y: 0 }, { x: 12, y: 40 }];
     const dessinee = { ...carte, decor: { poses: [], zones: motif === 'eau/lac' ? [{ id: 'eau', motif, contour: points, graine: 1 }] : [], traces: motif === 'eau/riviere' ? [{ id: 'eau', motif, points }] : [] } };
     const nourris = (c: typeof carte, id: string) => nourrisAuSite(c, [{ lieu: lieuDeTest(id) }], [livre('pecheur', 'canne-a-peche'), ...suivants], { marcheForcee: false, partout: true }, cat).size;
-    const seche = { ...dessinee, routes: carte.routes.filter((r) => !r.river && !r.sea) };
+    const seche = { ...dessinee, routes: carte.routes.filter((r) => !r.voie) };
     expect([nourris(seche, 'etang'), nourris(seche, 'camp'), nourris({ ...seche, decor: undefined }, 'etang')]).toEqual([3, 0, 0]);
   });
 

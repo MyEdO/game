@@ -1,9 +1,10 @@
 ## La disposition de la fenêtre (#3328) : la scène d'éditeur, sans script, qui range les zones de la fenêtre qui tient
 ## la main. Celle que la vue nomme (`vue.disposition`, `res://ecrans/<disposition>.tscn`) quand elle existe, sinon la
 ## générique (`GENERIQUE`) ; elle s'instancie juste après ce nœud, au-dessus du round, de l'ordre (`Hud`), du meuble de
-## l'actif (`Actif`) et de la fin du tour (`Tour`), sous le dialogue et le groupe, et remplace la précédente ; un bandeau
-## de jet (groupe `BANDEAU`) s'instancie dans le poste de l'actif (`Actif`), à la place du meuble. En combat, la
-## générique se pose en bas au centre, au-dessus du meuble de l'actif quand il se montre, à sa place sinon.
+## l'actif (`Actif`), de la fin du tour (`Tour`) et du groupe à composer (`Groupe`), sous le dialogue, et remplace la
+## précédente ; un bandeau de jet (groupe `BANDEAU`) s'instancie dans le poste de l'actif (`Actif`), à la place du
+## meuble. En combat, la générique se pose en bas au centre, au-dessus du meuble de l'actif quand il se montre, à sa
+## place sinon.
 class_name Disposition
 extends Node
 
@@ -105,7 +106,8 @@ extends Node
 ## de la carte (`voyage/titre`, en `rubrique`) sur la carte du trajet (`voyage/carte`, en `carteDuVoyage` : chaque
 ## lieu, le départ et l'arrivée nommés, le groupe sur sa route) ; à droite le récit : le
 ## titre de ce qui tient la journée, le journal de la partie, ses dernières lignes au pied et le reste au défilement, les jets qu'aucun
-## héros ne jette (`jets/`), le choix de sa cadence (`voyage/cadence`), puis ses gestes ; au pied les km qui restent
+## héros ne jette (`jets/`), le choix de sa cadence (`voyage/cadence`), sur un navire ce que le jour a fait (`mer/`,
+## `fleuve/`, `air/`) et son bord (`bord/`) au défilement, puis ses gestes ; au pied les km qui restent
 ## avant l'arrivée, le chiffre et son unité (`voyage/reste`, en `reste`)
 ## sur la frise (`voyage/frise`, en `frise`, chaque point en `etapeDeFrise` : le départ, chaque nuit passée en route à
 ## son km sous son croissant, le groupe, l'arrivée).

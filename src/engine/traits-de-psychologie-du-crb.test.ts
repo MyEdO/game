@@ -20,12 +20,12 @@ import { sourcesDAvantage, retirerLEtat } from './conditions';
 import { effectiveChar } from './characteristics';
 import { applyOps, type GameOp } from './ops';
 import { idsDeTest } from './idsDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { elanFixe } from './elan.testkit';
 import { evalCondition } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import type { Combatant } from './types';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 const VARIANTE_VIDE = tableTotale(CHAMPS_DE_PSY.filter((k) => !ENVELOPPE.includes(k)), () => null);
@@ -81,7 +81,7 @@ const ETATS = [...livre['etats.json'], { id: 'surpris', type: 'etats', label: 'S
 
 
 const CRANS = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 2, grande: 3, enorme: 4, monstrueuse: 5 };
-const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, footprintSide: CRANS };
+const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, footprintSide: CRANS };
 
 const sous = (coeur: '4e' | '5e'): Catalogue => composer(
   {
@@ -158,7 +158,7 @@ describe('Fearless (Enemy) (CRB 021 l.258 ; lecture A43 de #6165)', () => {
   });
 });
 
-const ctx = (cat: Catalogue) => ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+const ctx = (cat: Catalogue) => ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest });
 /** Les pions de l'État visé par `op` que porte `c` après l'avoir joué. */
 const jouer = (c: Combatant, op: Extract<GameOp, { op: 'condition' | 'removeCondition' }>, cat: Catalogue) => { applyOps(c, [op], ctx(cat)); return c.conditions.find((x) => x.id === op.id?.id)?.value ?? 0; };
 

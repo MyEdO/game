@@ -8,7 +8,6 @@ import {
   libelleDeCarac,
   maniement,
   progression,
-  suivreLePlan,
   toBrass, humanizeRefus,
 } from '../noyau';
 import { createHero } from '../../../../src/engine/character';
@@ -92,6 +91,16 @@ describe('un seul écran de progression', () => {
     expect(apercuDe(bouton).texte.split('\n')).toContain(`Calme de ${avant} à ${apres} : +${ecart} % de chances`);
   });
 
+  it('l’aperçu d’un Talent qui donne l’Avantage sans bouger la valeur dit l’écart de chances seul (Menaçant 5e, Intimidation)', () => {
+    const { e, h } = salle();
+    h.c.career = 'hors-la-loi-5e';
+    h.c.careerLevel = 1;
+    const i = J.offresDeCarriere(e, h).talents.findIndex((t) => t.ref.id === 'menacant');
+    expect(i).toBeGreaterThanOrEqual(0);
+    const bouton = rendre(progressionDuHeros(e, h)).match(new RegExp(`<button[^>]*data-a="talent"[^>]*data-i="${i}"[^>]*>`))![0];
+    expect(apercuDe(bouton).texte).toMatch(/^Intimidation : \+\d+ % de chances$/m);
+  });
+
   it('sous la 4e, un Talent qui ne change aucune valeur de combat n’a pas d’aperçu sur sa plaque (Tireur de précision sans arme à distance)', () => {
     /** La plaque du Tireur de précision d'un Soldat qui ne l'a pas pris, à la première graine qui en tire un. */
     const plaque = (graine: number): { e: J.PartieDuRoguelite; h: J.Heros; bouton: string } => {
@@ -134,13 +143,13 @@ describe('un seul écran de progression', () => {
     const membre = () => e.heros(h.c.id)!;
     const augs = () => membre().c.charAdvances?.[cible] ?? 0;
     while (augs() % 5 !== 2) expect(J.acheter(e, h.c.id, K)).toBeNull();
-    const entame = J.pasDe(membre(), K)!;
+    const entame = J.pasDe(e, membre(), K)!;
     expect(entame.fois).toBe(3);
     const html = rendre(progressionDuHeros(e, membre()));
     expect(boutonDuPas(html, cible).libelle).toBe(`+3 · ${entame.prix} PX`);
-    expect(apercuDe(html.match(/<div class="plan"[^>]*>/)![0]).texte.split('\n')).toContain(`${libelleDeCarac(cible).abr} +3 · ${entame.prix} PX`);
+    expect(apercuDe(html.match(/<div class="plan"[^>]*>/)![0]).texte.split('\n')).toContain(`${libelleDeCarac(cible, e.etat.catalogue).abr} +3 · ${entame.prix} PX`);
     expect(J.acheterUnPas(e, h.c.id, K).refus).toBeNull();
-    const plein = J.pasDe(membre(), K)!;
+    const plein = J.pasDe(e, membre(), K)!;
     expect(plein.fois).toBe(5);
     expect(boutonDuPas(rendre(progressionDuHeros(e, membre())), cible).libelle).toBe(`+5 · ${plein.prix} PX`);
   });
@@ -154,7 +163,7 @@ describe('« Suivre le plan » et l’équipement du plan (MyEdO/game#5601)', ()
     J.ameliorer(e, 'salle');
     const { id } = J.recrue(e, J.PROFILS.find((p) => p.id === 'soldat')!).c;
     const membre = () => e.heros(id)!;
-    const suivre = () => suivreLePlan(J.canalDAchat(e, id), id, J.selectionDuRoguelite(e, membre()));
+    const suivre = () => J.suivreLePlanDuHeros(e, id);
     membre().c.xp = 5000;
     suivre();
     J.ameliorer(e, 'forge');
@@ -193,7 +202,7 @@ describe('le panneau d’exigences suit le modèle de progression du héros', ()
     e.etat.fixerLeGroupe([...e.etat.party, alchimiste4eAvecMetiers(10, createHero).c]);
     const h = e.heros(e.etat.party[e.etat.party.length - 1].id)!;
     const html = rendre(progressionDuHeros(e, h));
-    expect(progression(h.c).conditions).toContainEqual(expect.objectContaining({ genre: 'competences', n: 6, sur: 8 }));
+    expect(progression(h.c, e.etat.catalogue).conditions).toContainEqual(expect.objectContaining({ genre: 'competences', n: 6, sur: 8 }));
     expect(html).toContain('8 Compétences à +10</span><span class="cpt chiffres">6 / 8</span>');
     expect(html.match(/<button[^>]*data-a="niveau"[^>]*>/)![0]).toContain(' disabled');
   });
@@ -203,7 +212,7 @@ describe('le panneau d’exigences suit le modèle de progression du héros', ()
     const html = rendre(progressionDuHeros(e, h));
     expect(html).toContain(`<span>Cases de carrière cochées</span><span class="cpt chiffres">${casesDuNiveau(h.c, h.c.career!, 1)} / 10</span>`);
     expect(html).toContain(`<span class="points chiffres">+${h.c.charAdvances?.['capacite-de-combat'] ?? 0}</span>`);
-    const pas = J.pasDe(h, { genre: 'carac', id: 'capacite-de-combat' })!;
+    const pas = J.pasDe(e, h, { genre: 'carac', id: 'capacite-de-combat' })!;
     expect(pas).toMatchObject({ fois: 1, points: 5 });
     expect(boutonDuPas(html, 'capacite-de-combat').libelle).toBe(`+5 · ${pas.prix} PX`);
   });

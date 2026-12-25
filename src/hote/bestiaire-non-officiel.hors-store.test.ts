@@ -15,6 +15,7 @@ import type { Combatant } from '../noyau/index';
 import { ouvrirLeLancement } from './partie';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { jouerLaRencontre } from './rencontre';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const LIVRE = 'bestiaire-non-officiel';
 const DU_LIVRE = creatures.filter((c) => c.source.book === LIVRE);
@@ -58,7 +59,7 @@ describe('Bestiaire non officiel, livre de la base commune (#4916)', () => {
     }
     for (const c of DU_LIVRE) {
       expect(c.source.page, c.id).toBeGreaterThan(0);
-      const combattant = creatureToCombatant(c, `bno-${c.id}`, ORIGINE);
+      const combattant = creatureToCombatant(c, `bno-${c.id}`, sourceDeLaGraine, ORIGINE);
       expect(combattant.wounds.max, c.id).toBeGreaterThan(0);
     }
   });

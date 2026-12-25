@@ -74,11 +74,11 @@ const SOURCE_LDB = { book: 'livre-de-base', page: 341 };
 const SOURCE_EDOC = { book: 'ennemi-dans-l-ombre-compagnon', page: 78 };
 const aLaTouche = (ops) => ({ trigger: 'onHit', on: 'victime', flow: { kind: 'do', effect: { type: 'ops', on: 'target', ops } } });
 const REGLES = {
-  feu: { ignoreAP: true, etat: 'en-flammes' },
+  feu: { bypass: 'all', etat: 'en-flammes' },
   froid: { etat: 'sonne' },
   corrosif: { endommageLEquipement: true },
-  electrique: { ignoreAP: true, etat: 'sonne' },
-  poison: { ignoreAP: true, etat: 'empoisonne' },
+  electrique: { bypass: 'all', etat: 'sonne' },
+  poison: { bypass: 'all', etat: 'empoisonne' },
   fumee: { fumee: true },
 };
 /** Les six manœuvres `souffle-<Type>` d'avant, à l'empreinte de leur forme d'avant. */
@@ -154,12 +154,12 @@ const lecture = (vent) => `Type de Souffle, lecture révisable de LDB 47 l.509 (
 /** Domaine → son Type de Souffle (`id`), sa raison (`maison`), et le `breathType` imprimé de sa forme d'avant. */
 const SOUFFLES_DES_DOMAINES = {
   feu: { breathType: 'Feu', id: 'feu', maison: lecture('le Feu se manifeste par des flammes vives et une chaleur intense (LDB 48 l.203).') },
-  cieux: { breathType: 'Électrique', id: 'electrique', maison: lecture('les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.104).') },
+  cieux: { breathType: 'Électrique', id: 'electrique', maison: lecture('les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.106).') },
   metal: { breathType: 'Corrosif', id: 'corrosif', maison: lecture('Chamon s’attache aux substances métalliques et frappe ceux qui s’enveloppent de métal (LDB 48 l.397-399) ; le Corrosif endommage l’équipement porté.') },
   ombres: { breathType: 'Fumée', id: 'fumee', maison: lecture('les Sorts des Ombres enveloppent le lanceur d’ombres et de volutes de fumée (LDB 48 l.588).') },
   bete: { id: 'froid', maison: lecture('Ghur reflète une férocité primitive et glaciale (LDB 48 l.9).') },
   mort: { id: 'froid', maison: lecture('les cibles de la Mort demeurent affaiblies et léthargiques (LDB 48 l.501) ; le Froid les Sonne.') },
-  lumiere: { id: 'electrique', maison: lecture('la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.300) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine.') },
+  lumiere: { id: 'electrique', maison: lecture('la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.302) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine.') },
   vie: { id: 'poison', maison: lecture('Ghyran se manifeste par des vignes, des sous-bois et des phénomènes naturels (LDB 48 l.688) ; le Poison est le seul Type végétal.') },
   'magie-naturelle': { id: 'poison', maison: lecture('les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796).') },
   'magie-du-marais-de-mona': { id: 'poison', maison: lecture('Mòna erre dans les marais en quête de champignons vénéneux (VDM 15 l.240).') },

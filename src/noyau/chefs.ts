@@ -61,7 +61,7 @@ import {
 import { spawnEnemy } from './monde/spawn';
 import { passerALaFaction } from './priseDuLieu';
 import { refuserGeste } from './refusVisible';
-import { monoStep, openSequence } from './rollSeam';
+import { monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
 import { soldeDuJour } from './soldeDesTroupes';
 import { jouerLOpDeLaTenue } from './tenueFlow';
 import { jetSansPorteur } from './testSansFenetre';
@@ -105,7 +105,7 @@ interface Camp { readonly faction?: Id<'faction'>; readonly compagnie?: IdDeComp
 
 /** Le chef `ref` en fiche : celui qui mène sa compagnie, ou un homme du profil de son poste. PUR. */
 const enFiche = (s: EnJeu, ref: RefDeChef): Combatant =>
-  ('compagnie' in ref ? chefDeLaCompagnie(compagnieParId(s, ref.compagnie)!)! : spawnEnemy({ ref: chefDuPoste(s, ref.lieu, ref.poste)!.id }, ref.poste, undefined, undefined, s.catalogue));
+  ('compagnie' in ref ? chefDeLaCompagnie(compagnieParId(s, ref.compagnie)!)! : spawnEnemy({ ref: chefDuPoste(s, ref.lieu, ref.poste)!.id }, ref.poste, undefined, sourceDeLaGraine, undefined, s.catalogue));
 
 /** Les hommes que commande le chef `ref` : ceux de son poste, hors de la milice, qui ne quitte pas son lieu, ou de sa compagnie, en nombre. PUR. */
 function sesHommes(s: EnJeu, ref: RefDeChef): EffectifDuLieu {

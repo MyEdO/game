@@ -49,7 +49,7 @@ import {
   rendreLaLiberte,
 } from './prisonniers';
 import { refuserGeste } from './refusVisible';
-import { monoStep, openSequence } from './rollSeam';
+import { monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
 import { jetSansPorteur } from './testSansFenetre';
 import { evadeursPossibles } from './verdictsDInterlude';
 import { juger } from './viesDesChefs';
@@ -171,7 +171,7 @@ function noterLEssai(get: Get, set: SetFn, id: string): void {
 export function epreuveDEnrolement(s: EnJeu, compagnie: IdDeCompagnie, c: Captif) {
   const cat = catalogueDu(s);
   const [enroler, refuser] = (['enroler', 'refuser'] as const).map((cle) => testDeRegle(REGLE_DES_PRISONNIERS.id, cle, cat));
-  const oppose = c.detenu?.heros ?? spawnEnemy({ ref: troupesDe(c.lot!.hommes)[0].id }, c.id, undefined, undefined, cat);
+  const oppose = c.detenu?.heros ?? spawnEnemy({ ref: troupesDe(c.lot!.hommes)[0].id }, c.id, undefined, sourceDeLaGraine, undefined, cat);
   return {
     refuser, base: testValue(oppose, { skill: refuser.skill }, undefined, cat),
     etape: garanti(monoStep({

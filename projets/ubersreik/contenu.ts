@@ -25,13 +25,16 @@ const creatures = (n: number, ref: FicheDeRecrue['ref'], carrieres?: NonNullable
 const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere']): Recrue[] =>
   Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
 
+/** Les ordres d'un profil. */
+type Ordres = NonNullable<ProfilsDeCompagnie[string]['ordres']>;
+
 /** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
  *  de `portee` km, par défaut d'un kilomètre, la traversée de la ville, huit heures de marche par jour, un repli sous la
- *  moitié de son effectif, et ni chasse ni conquête où elle n'aligne pas deux des siens pour trois adversaires. Valeur
+ *  moitié de son effectif, et ni chasse ni conquête où elle n'aligne pas deux des siens pour trois adversaires, sauf ce que `propres` y change. Valeur
  *  d'adaptation MyEdO/game#5994, MyEdO/game#6081, MyEdO/game#7553, MyEdO/game#7566 */
-const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[], portee = 1): ProfilsDeCompagnie[string] => ({
+const profil = (buts: Ordres['buts'], liste: readonly Recrue[], portee = 1, propres: Partial<Ordres> = {}): ProfilsDeCompagnie[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3 },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3, ...propres },
 });
 
 /** La portée, en km, d'une compagnie du duché : la journée de route d'un coureur de routes, la demi-journée d'une garde
@@ -53,18 +56,19 @@ const armee = (n: number): ProfilsDeCompagnie[string] => {
 };
 
 /** Les profils de la ville, un par puissance, chacun des membres que le livre d'Ubersreik de la Boîte d'initiation lui
- *  donne : la patrouille du Guet d'un sergent et de trois hommes, les gangs du Baron de voyous et d'un voleur, les
+ *  donne : la patrouille du Guet d'un sergent et de trois hommes, les gangs du Baron de voyous et d'un voleur, leurs contrebandiers (« Dunkelfeucht »), les
  *  rançonneurs Havrebas halflings, les Doigts Crochus, voleurs et prêtre de Ranald. Le Guet chasse et défend, les gangs
  *  vivent de leurs délits, conquièrent et chassent, les Doigts Crochus tiennent leur tripot. Chaque recrue porte la
  *  carrière de son rôle : le sergent Sergent de la Milice, l'homme du Guet Milicien, le voyou et le halfling
- *  Coupe-jarret, le racketteur Rançonneur, le voleur Voleur, le voleur aguerri Maître voleur, le prêtre de Ranald
+ *  Coupe-jarret, le racketteur Rançonneur, le voleur Voleur, le contrebandier Contrebandier, le voleur aguerri Maître voleur, le prêtre de Ranald
  *  Prêtre-voleur. Les chasseurs de primes vivent des avis du tableau de la Marktplatz (DSLF 104 l.43-65), et le recherché,
  *  un voleur qui a son nom sur l'avis, se terre, sans but. Valeur
  *  d'adaptation MyEdO/game#5993 (passages cités), MyEdO/game#5994, MyEdO/game#6083, MyEdO/game#7420,
- *  MyEdO/game#7467 */
+ *  MyEdO/game#7467, MyEdO/game#7495 */
 const PROFILS_DE_LA_VILLE: ProfilsDeCompagnie = {
   'patrouille-du-guet': profil({ chasser: 1, defendre: 0.6 }, [...creatures(1, 'sergent-du-guet', { milicien: 3 }), ...creatures(3, 'homme-du-guet', { milicien: 2 })]),
   'bande-du-baron': profil({ sevir: 1.5, conquerir: 1, chasser: 0.6 }, [...creatures(3, 'voyou', { ranconneur: 1 }), ...creatures(1, 'voleur', { voleur: 2 })]),
+  contrebandiers: profil({ sevir: 1.5, defendre: 0.8 }, creatures(3, 'contrebandier', { contrebandier: 2 })),
   'bande-havrebas': profil({ sevir: 1.5, conquerir: 1, chasser: 0.6 }, [...creatures(2, 'halfling', { ranconneur: 1 }), ...creatures(2, 'racketteur', { ranconneur: 2 })]),
   'doigts-crochus': profil({ sevir: 1, defendre: 0.8 }, [...creatures(2, 'voleur', { voleur: 2 }), ...creatures(1, 'voleur-aguerri', { voleur: 3 }), ...creatures(1, 'pretre-voleur-de-ranald-niveau-2', { 'pretre-voleur': 2 })]),
   'chasseurs-de-primes': profil({ servir: 1 }, creatures(2, 'chasseur-de-primes-dslf', { 'chasseur-de-primes': 2 })),
@@ -75,7 +79,8 @@ const PROFILS_DE_LA_VILLE: ProfilsDeCompagnie = {
  *  brigands, les gobelins de la Mort Rampante, la harde ; la troupe qu'un seigneur ou l'armée met en campagne, six, huit ou douze
  *  soldats à sa tête et trente, cent ou deux cents en nombre (`troupe`), pris à une garnison qui en compte deux cents au plus, trois à quatre
  *  cents, ou mille (`MapPlace.effectif` ; BI, « La province d'Ubersreik », table des garnisons) ; les veneurs du graf Steirlich, qui chassent les bandits sur ses terres (BI, « Les Duchés de Grauwerk et
- *  de Karstadt ») ; un bélier au régiment et à la forte troupe. Valeur d'adaptation MyEdO/game#7553, MyEdO/game#7632, MyEdO/game#7672 */
+ *  de Karstadt ») ; un bélier au régiment et à la forte troupe ; les morts sans repos du Pilier solitaire (BI, « Le Comté du Val de la
+ *  Veuve »), qui ne se replient jamais. Valeur d'adaptation MyEdO/game#7553, MyEdO/game#7632, MyEdO/game#7672, MyEdO/game#7495 */
 const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
   'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier'), PORTEE.route),
   troupe: { ...profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief), troupe: 30 },
@@ -85,6 +90,7 @@ const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
   brigands: profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')], PORTEE.route),
   gobelins: profil(CHASSEUR, creatures(6, 'gobelin-des-forets'), PORTEE.route),
   harde: profil(GARDIEN, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')], PORTEE.fief),
+  'morts-sans-repos': profil(CHASSEUR, [...creatures(4, 'zombie'), ...creatures(2, 'squelette')], PORTEE.fief, { seuilDeRepli: undefined }),
 };
 
 /** Les équipes des repaires des héros, à deux : les gros bras d'un gang vivent de leurs délits en ville, les hors-la-loi d'une
@@ -102,7 +108,7 @@ const PROFILS: ProfilsDeCompagnie = { ...PROFILS_DE_LA_VILLE, ...PROFILS_DU_DUCH
  *  mandat tiré (DSLF 104 l.67-90). Valeur d'adaptation MyEdO/game#6081, MyEdO/game#7467 */
 const LEVEES_DE_LA_VILLE: NonNullable<ReglageDuTour['levees']> = {
   'guet-d-ubersreik': { profil: 'patrouille-du-guet', label: 'Levée du Guet', rythme: { semaines: 2 }, plafond: 4 },
-  'gangs-du-baron': { profil: 'bande-du-baron', label: 'Levée du Baron', rythme: { semaines: 1 }, plafond: 3 },
+  'gangs-du-baron': { profil: 'bande-du-baron', label: 'Levée du Baron', rythme: { semaines: 1 }, plafond: 4 },
   'clan-havrebas': { profil: 'bande-havrebas', label: 'Levée des Havrebas', rythme: { semaines: 1 }, plafond: 3 },
   'doigts-crochus': { profil: 'doigts-crochus', label: 'Levée des Doigts Crochus', rythme: { semaines: 2 }, plafond: 2 },
   'chasseurs-de-primes': { profil: 'chasseurs-de-primes', label: 'Chasseurs de primes', rythme: { semaines: 2 }, plafond: 1 },
@@ -113,8 +119,8 @@ const LEVEES_DE_LA_VILLE: NonNullable<ReglageDuTour['levees']> = {
 };
 
 /** La levée de chaque faction qui a des compagnies de départ au duché, sous le profil de celles-ci, au plafond de celles-ci
- *  plus une, la harde seule : les gardiens chaque quinzaine, les pillards chaque semaine ; l'armée en a deux au plus, ses
- *  garnisons tenant leurs lieux. Valeur d'adaptation MyEdO/game#7553, MyEdO/game#7672 */
+ *  plus une, la harde seule, les morts du Pilier toutes les trois semaines : les gardiens chaque quinzaine, les pillards chaque semaine ; l'armée en a deux au plus, ses
+ *  garnisons tenant leurs lieux. Valeur d'adaptation MyEdO/game#7553, MyEdO/game#7672, MyEdO/game#7495 */
 const LEVEES_DU_DUCHE: NonNullable<ReglageDuTour['levees']> = {
   'service-imperial-des-patrouilleurs-routiers': { profil: 'patrouille-routiere', label: 'Levée de la patrouille routière', rythme: { semaines: 2 }, plafond: 3 },
   'armee-reguliere-du-reikland': { profil: 'troupe', label: 'Levée de l’armée', rythme: { semaines: 2 }, plafond: 2 },
@@ -126,6 +132,7 @@ const LEVEES_DU_DUCHE: NonNullable<ReglageDuTour['levees']> = {
   bandits: { profil: 'brigands', label: 'Levée des brigands', rythme: { semaines: 1 }, plafond: 3 },
   'gobelins-des-forets': { profil: 'gobelins', label: 'Levée de la Mort Rampante', rythme: { semaines: 1 }, plafond: 3 },
   'hommes-betes': { profil: 'harde', label: 'Levée de la harde', rythme: { semaines: 1 }, plafond: 1 },
+  'morts-sans-repos': { profil: 'morts-sans-repos', label: 'Morts sans repos', rythme: { semaines: 3 }, plafond: 2 },
 };
 
 const LEVEES: NonNullable<ReglageDuTour['levees']> = { ...LEVEES_DE_LA_VILLE, ...LEVEES_DU_DUCHE };

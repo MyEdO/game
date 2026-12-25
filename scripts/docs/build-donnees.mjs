@@ -341,7 +341,7 @@ function rendu() {
     "  nommant le document).",
     "- `rangee` — schéma d'une RANGÉE : la fabrique pose alors `entries` sur l'entrée, avec sa méta FR",
     "  (`META_CHARGE`). Admissible dans toute famille — la charge est orthogonale à l'emballage.",
-    "- `deDeTirage` — le document porte un DÉ de tirage : la fabrique pose `die` (requis, méta FR comprise).",
+    "- `deDeTirage` — le document porte un DÉ de tirage : la fabrique pose `die` (requis, méta FR comprise ; `'facultatif'` : omissible).",
     "  Exige `rangee` ; un def à rangées ne redéclare NI `entries` NI `die` dans ses `champs`.",
     "",
     "**Les 4 exports plats du contrat `gen`** : tout def qui appelle `document(` exporte `file`, `schema`,",

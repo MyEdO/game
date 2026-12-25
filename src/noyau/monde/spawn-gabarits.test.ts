@@ -8,20 +8,24 @@
  */
 import { describe, it, expect } from 'vitest';
 import { spawnEnemy, statblockDeLaCreature } from './spawn';
+import { ficheDEntite } from './sceneNpc';
+import type { SceneEntity } from './scene';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
+import { armourPhysiqueAt } from '../../engine/armourBypass';
 import { forceDuPorteur } from '../../engine/characteristics';
 import { listesDeSorts, refusDesSortsChoisis } from '../../engine/sortsDuPnj';
-import { quotasDesGabarits } from '../../engine/gabaritsDeCreature';
+import { libelleDeLOption, quotasDesGabarits } from '../../engine/gabaritsDeCreature';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { tableTotale } from '../../lib/tableTotale';
 import { weaponFromTrait } from '../../engine/creatureEquip';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { CHAR_KEYS, type Combatant } from '../../engine/types';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const documents = livreDe(catalogueDuBanc());
 const CRB = { book: 'core-rulebook-5e', page: 353 } as const;
@@ -86,6 +90,10 @@ const GABARITS = [
   /** TT 09 l.48-50, Butcher : le Chaman (TT 03 l.457) aux bonus d'Intelligence et d'Endurance échangés, E +15, I +15, Dex +10, Int +5, FM +15 */
   { id: 'boucher-de-test', label: 'Boucher ogre', source: TT, caracteristiques: chars([0, 0, 0, 15, 15, 0, 10, 5, 15, 0].map((n) => n || undefined!)),
     competences: [g(5, { id: 'focalisation', choix: true })], retireTraits: ['armure'], seulement: ['ogre-de-test'] },
+  /** TOS 17 l.93-119, CCF 06 l.5-17 : une option qui donne un Talent, une variante qui republie Caractéristiques et options */
+  { id: 'chevalier-de-test', label: 'Chevalier', source: TT, caracteristiques: { force: 10, endurance: 10 }, talents: [{ id: 'vigilance' }],
+    options: [{ id: 'cavalier', talents: [{ id: 'acrobaties-equestres' }] }],
+    variants: [{ when: { coeur: '5e' }, source: CRB, caracteristiques: { force: 20 }, options: [{ id: 'fantassin', talents: [{ id: 'endurci' }] }] }] },
   ...GABARITS_DE_TROLL,
   /** TNP 14 l.11-15 ; TNP 12 l.7 */
   { id: 'monture-relevee-de-test', label: 'Monture relevée', source: TNP, caracteristiques: chars([0, 0, 0, 0, -25, -20, 0, 0, 0, 0]), caracteristiquesFixees: { intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
@@ -172,7 +180,7 @@ const cat = catalogueDeTest(livre);
 
 /** Les gabarits de fixture `gabarits`, au type de l'entité (ids hors de l'union générée). */
 const fixtures = (gabarits: readonly { id: string; choix?: object }[]): GabaritApplique[] => gabarits as never;
-const spawn = (ref: string, gabarits: readonly { id: string; choix?: object }[]) => spawnEnemy({ ref }, `${ref}-1`, undefined, { gabarits: fixtures(gabarits) }, cat);
+const spawn = (ref: string, gabarits: readonly { id: string; choix?: object }[]) => spawnEnemy({ ref, gabarits: fixtures(gabarits) }, `${ref}-1`, undefined, sourceDeLaGraine, undefined, cat);
 const profil = (c: Combatant) => CHAR_KEYS.map((k) => c.characteristics[k]);
 const valeur = (c: Combatant, id: string, spec?: string) => {
   const s = c.skills.find((x) => x.id === id && (x.spec ?? undefined) === spec)!;
@@ -226,15 +234,14 @@ describe('gabarit de créature — preuve d’instance CRB 114 (Ungrakk’s Bray
 
 describe('gabarit de créature — preuve d’instance TT 03 l.345-359 (Night Goblin Chief)', () => {
   it('Gobelin de la Nuit + Chef, aux écarts de l’exemple près : FM +25 (exemple +15), Corps à corps +15 (exemple +20)', () => {
-    const c = spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, {
-      gabarits: fixtures([{ id: 'chef-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'armes-d-hast' }], dotations: { [adresseDeCreation.dotation([1])]: 1 } } }]),
-    }, cat);
+    const c = spawnEnemy({
+      ref: GOBELIN.id, gabarits: fixtures([{ id: 'chef-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'armes-d-hast' }], dotations: { [adresseDeCreation.dotation([1])]: 1 } } }]),
+    }, 'n1', undefined, sourceDeLaGraine, undefined, cat);
     expect(profil(c)).toEqual([50, 45, 45, 45, 55, 55, 30, 35, 43, 30]);
     expect(c.wounds.max).toBe(16);
     expect(['esquive', 'intimidation', 'intuition', 'commandement', 'perception'].map((id) => valeur(c, id))).toEqual([70, 60, 70, 45, 65]);
     expect([valeur(c, 'savoir', 'guerre'), valeur(c, 'calme'), valeur(c, 'corps-a-corps', 'base')]).toEqual([45, 58, 65]);
-    expect(c.traits!.some((t) => t.id === 'armure')).toBe(false);
-    expect(c.armour.corps).toBe(3);
+    expect([armourPhysiqueAt(c, 'corps', cat), armourPhysiqueAt(c, 'jambeG', cat)]).toEqual([3, 1]);
   });
 });
 
@@ -245,10 +252,9 @@ describe('gabarit de créature — Traits, dotations, refus', () => {
     expect(c.traits!.map((t) => t.id)).toEqual(['arme']);
   });
 
-  it('une armure dotée remplace le Trait Armure, sans double compte (LDB 85 l.39)', () => {
+  it('une armure dotée remplace le Trait Armure là où elle couvre, sans double compte (LDB 85 l.39 ; #7798)', () => {
     const c = spawn(GOBELIN.id, [{ id: 'soldat-de-test', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }] } }]);
-    expect(c.traits!.some((t) => t.id === 'armure')).toBe(false);
-    expect(c.armour.corps).toBe(1);
+    expect([armourPhysiqueAt(c, 'corps', cat), armourPhysiqueAt(c, 'jambeG', cat)]).toEqual([1, 1]);
     expect((c.items ?? []).map((o) => o.trappingId)).toEqual(expect.arrayContaining(['arme-simple', 'veste-de-cuir', 'bouclier', 'lance']));
   });
 
@@ -371,12 +377,29 @@ describe('gabarits de Troll (TT 10 l.95-227)', () => {
 });
 
 
+describe('gabarit de créature — option à Talents et variante de cœur (TOS 17 l.93-119 ; CCF 06)', () => {
+  const chevalier = (options: string[], sous: typeof cat) => spawnEnemy({ ref: GOR.id, gabarits: fixtures([{ id: 'chevalier-de-test', choix: { options } }]) }, 'gor-1', undefined, sourceDeLaGraine, undefined, sous);
+  const relever = (c: Combatant) => [c.characteristics.force, c.characteristics.endurance, c.talents.map((t) => t.talentId)];
+
+  it('le Talent de l’option naît avec elle, et seulement prise', () => {
+    expect(relever(chevalier([], cat))).toEqual([45, 50, ['vigilance']]);
+    expect(relever(chevalier(['cavalier'], cat))).toEqual([45, 50, ['vigilance', 'acrobaties-equestres']]);
+    expect(libelleDeLOption(entreeDe('creatureTemplates', 'chevalier-de-test', cat)!.options![0], cat)).toBe('Acrobaties équestres');
+  });
+
+  it('au cœur 5e, la variante republie ses Caractéristiques et ses options, et garde les Talents de l’entrée', () => {
+    const cinquieme = catalogueDeTest({ ...livre, coeur: '5e' } as never);
+    expect(relever(chevalier(['fantassin'], cinquieme))).toEqual([55, 40, ['vigilance', 'endurci']]);
+    expect(() => chevalier(['cavalier'], cinquieme)).toThrow(/cavalier/);
+  });
+});
+
 describe('gabarit du Troll du Chaos — Bénédiction des Dieux sombres (TT 10 l.153)', () => {
   const CHAOS = fixtures([{ id: 'chaos-de-test' }]);
   /** Le Troll sous ce gabarit, au catalogue `sous`, par le chemin de la créature et par celui du statbloc. */
   const lesDeuxChemins = (sous: typeof cat) => [
-    spawnEnemy({ ref: TROLL.id }, 'troll-1', undefined, { gabarits: CHAOS }, sous),
-    spawnEnemy({ statblock: statblockDeLaCreature(TROLL as never, 'troll-2', sous) }, 'troll-2', undefined, { gabarits: CHAOS }, sous),
+    spawnEnemy({ ref: TROLL.id, gabarits: CHAOS }, 'troll-1', undefined, sourceDeLaGraine, undefined, sous),
+    spawnEnemy({ statblock: statblockDeLaCreature(TROLL as never, 'troll-2', sourceDeLaGraine, sous), gabarits: CHAOS }, 'troll-2', undefined, sourceDeLaGraine, undefined, sous),
   ];
   const mutationsDesDeuxChemins = (sous: typeof cat) => lesDeuxChemins(sous).map((c) => (c.mutations ?? []).map((m) => m.id));
   const sousLaRegle = (mode: string) => catalogueDeTest({ ...livre, regles: { 'corruption-tables-edoc': mode } });
@@ -398,7 +421,7 @@ describe('gabarit du Troll du Chaos — Bénédiction des Dieux sombres (TT 10 l
 
   it('une Mutation sans alignement tire au Tableau du Livre de base, quelle que soit la règle (EDOC 12 l.58)', () => {
     const sous = sousLaRegle('nurgle');
-    const mutant = spawnEnemy({ ref: MUTANT.id }, 'mutant-1', undefined, undefined, sous);
+    const mutant = spawnEnemy({ ref: MUTANT.id }, 'mutant-1', undefined, sourceDeLaGraine, undefined, sous);
     expect((mutant.mutations ?? []).map((m) => m.id)).toEqual([MUTATION_DU_TABLEAU.physique]);
   });
 
@@ -422,7 +445,7 @@ describe('gabarit de monture morte-vivante (TNP 12 l.7 ; TNP 14 l.5-15)', () => 
 
   it('sous des Caractéristiques aléatoires (LDB 77 l.108), aucune ne passe sous 0', () => {
     for (let graine = 0; graine < 20; graine++) {
-      const c = spawnEnemy({ ref: ZOMBIE_MONTE.id }, 'n1', undefined, { gabarits: fixtures(RELEVEE), randomChars: true, graineDuTirage: graine }, cat);
+      const c = spawnEnemy({ ref: ZOMBIE_MONTE.id, gabarits: fixtures(RELEVEE) }, 'n1', undefined, sourceDeLaGraine, { randomChars: true, graineDuTirage: graine }, cat);
       expect(Math.min(...profil(c))).toBeGreaterThanOrEqual(0);
     }
   });
@@ -460,12 +483,12 @@ describe('Blessures d’un mort-vivant sous gabarit (LDB 85 l.142)', () => {
 
   it('un gabarit qui repose le Fabriqué imprimé ne change pas les Blessures', () => {
     expect(spawn(SQUELETTE.id, [{ id: 'refabrique-de-test' }]).wounds.max).toBe(12);
-    const statbloc = statblockDeLaCreature(SQUELETTE as never, 'n1', cat);
-    expect(spawnEnemy({ statblock: statbloc }, 'n1', undefined, { gabarits: fixtures([{ id: 'refabrique-de-test' }]) }, cat).wounds.max).toBe(12);
+    const statbloc = statblockDeLaCreature(SQUELETTE as never, 'n1', sourceDeLaGraine, cat);
+    expect(spawnEnemy({ statblock: statbloc, gabarits: fixtures([{ id: 'refabrique-de-test' }]) }, 'n1', undefined, sourceDeLaGraine, undefined, cat).wounds.max).toBe(12);
   });
 
   it('sans gabarit, le Fabriqué garde son B imprimé', () => {
-    expect([SQUELETTE, ZOMBIE].map((x) => spawnEnemy({ ref: x.id }, 'x', undefined, undefined, cat).wounds.max)).toEqual([12, 12]);
+    expect([SQUELETTE, ZOMBIE].map((x) => spawnEnemy({ ref: x.id }, 'x', undefined, sourceDeLaGraine, undefined, cat).wounds.max)).toEqual([12, 12]);
   });
 });
 
@@ -492,6 +515,15 @@ describe('gabarits de lanceur aux sorts par Domaine (TNP 07 l.19 ; TNP 08 l.19)'
   });
 });
 
+describe('l’individu garde les gabarits de sa fiche (LDB 76 l.11 ; #1882)', () => {
+  it('une entité de scène à gabarits renaît de son porteur au même profil', () => {
+    const entite = { id: 'e', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: ZOMBIE.id }, combat: { gabarits: fixtures([{ id: 'champion-revenant-de-test' }]) } } as unknown as SceneEntity;
+    const c = ficheDEntite(entite, () => undefined, sourceDeLaGraine, undefined, cat);
+    expect(profil(c)).not.toEqual(profil(spawn(ZOMBIE.id, [])));
+    expect(profil(spawnEnemy(c.porteurDeFiche!, 'e2', undefined, sourceDeLaGraine, undefined, cat))).toEqual(profil(c));
+  });
+});
+
 describe('Trait remplacé (WBM 14 l.5 ; TNP 23 l.31-33)', () => {
   const armure = (c: Combatant) => c.traits!.filter((t) => t.id === 'armure').map((t) => [t.value, t.matiere]);
   it('le gabarit retire l’Armure imprimée, son option pose la sienne à la place', () => {
@@ -501,7 +533,13 @@ describe('Trait remplacé (WBM 14 l.5 ; TNP 23 l.31-33)', () => {
   });
 
   it('la note « swap » pose un Trait à la place du retiré', () => {
-    const c = spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, { optionals: [{ note: 'swap', label: 'Territorial à la place de l’Armure', remove: ['armure'], grant: [], ajouteTraits: [{ id: 'territorial' }] }] }, cat);
+    const c = spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, sourceDeLaGraine, { optionals: [{ note: 'swap', label: 'Territorial à la place de l’Armure', remove: ['armure'], grant: [], ajouteTraits: [{ id: 'territorial' }] }] }, cat);
     expect(c.traits!.map((t) => t.id).sort()).toEqual(['arme', 'territorial']);
+  });
+
+  it('la note « swap » pose un Talent facultatif (SYL 19 l.39)', () => {
+    const talents = (optionals?: Parameters<typeof spawnEnemy>[4]) => spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, sourceDeLaGraine, optionals, cat).talents!.map((t) => t.talentId);
+    const sans = talents();
+    expect(talents({ optionals: [{ note: 'swap', label: 'Sixième sens', remove: [], grant: [], ajouteTalents: [{ id: 'sixieme-sens' }] }] })).toEqual([...sans, 'sixieme-sens']);
   });
 });

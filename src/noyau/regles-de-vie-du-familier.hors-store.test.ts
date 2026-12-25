@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { pionsQuiBlessent, retirerLEtat } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, totalEncumbrance } from '../engine/items';
 import { bourseInstanceOf, bourseOf } from '../engine/bourse';
@@ -31,6 +31,7 @@ import { choixDuMarchand, devisDeTroc, type DemandeDeTroc, type MerchantState } 
 import { refusDuRituel } from './rituelFlow';
 import { sourcesDEtats } from './triggeredEffects';
 import { purgeAdventureEffects } from './upkeep';
+import { naitreDOffice } from './cascade.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -45,7 +46,7 @@ const beteDe = (id: string, plus: Partial<Bete> = {}): Bete =>
   ({ uid: 'pos-7', nature: 'bete', ownerId: 'maitre', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id }, ...plus }) as Bete;
 const nee = (id: string, plus: Partial<Bete> = {}, armes?: string[], ne: { domaine: string } = FEU): Bete => {
   const p = beteDe(id, plus);
-  return naitreEnPersonnage(p, { ...choixProposes(p, cat, ne), ...(armes ? { armes } : {}) }, desDuTest, cat, ne);
+  return naitreEnPersonnage(p, { ...choixProposes(p, cat, ne), ...(armes ? { armes } : {}) }, sourceDeLaGraine, cat, ne);
 };
 const projete = (p: Bete) => projeterLaBete(p, undefined, cat);
 /** Le groupe : un maître et ses bêtes. */
@@ -53,6 +54,7 @@ function ouvrir(...betes: Bete[]): { banc: Banc; maitre: string } {
   const maitre = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Mage', seed: 1 }), items: [] as ItemInstance[], loadouts: [] };
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [maitre] } });
   banc.actions.lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   banc.setState({ possessions: betes.map((p) => ({ ...p, ownerId: maitre.id })) });
   return { banc, maitre: maitre.id };
 }

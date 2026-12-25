@@ -24,7 +24,7 @@ import { progressionModeSchema } from './naval-progression';
 import { missileBypassSchema } from './domains';
 import { waterAppliesToSchema, waterTableSchema } from './water-exposure';
 import { rigSchema } from './vehicles';
-import { posteSideSchema } from '../defs-scenes/scene';
+import { posteSideSchema } from '../grammaire/valeurs';
 import { attackKindSchema } from '../grammaire/valeurs';
 import { trappingCategorieSchema } from './trappings';
 import { critTableSchema } from '../grammaire/valeurs';
@@ -88,7 +88,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['maneuvers.kind', attackKindSchema, {
     arme: 'Arme / griffes', morsure: 'Morsure', caudale: 'Attaque caudale', cornes: 'Cornes',
     souffle: 'Souffle', vomi: 'Vomissement', tentacules: 'Tentacules', etreinte: 'Étreinte',
-    regard: 'Regard pétrifiant', langue: 'Langue préhensile', hurlement: 'Hurlement', pietinement: 'Piétinement',
+    regard: 'Regard pétrifiant', langue: 'Langue préhensile', hurlement: 'Hurlement', pietinement: 'Piétinement', technique: 'Technique',
   }],
   ['trappings.categorie', trappingCategorieSchema, {
     melee: 'Armes de mêlée', distance: 'Armes à distance', ammunition: 'Munitions',

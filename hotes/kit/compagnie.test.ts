@@ -2,7 +2,7 @@
 /** La compagnie à composer : d'où viennent les recrues, ceux de la salle et les gestes du visé, la campagne à lancer, le
  *  groupe et ses places libres. MyEdO/game#7160, #4411 */
 import { expect, it } from 'vitest';
-import type { Entite } from '../../src/hote/elements';
+import type { Bouton, Entite } from '../../src/hote/elements';
 import { bouton, choix, entite, jauge, ligne, portrait, puce } from '../godot/cibles/propositions/sources/maquettes/elements';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
@@ -146,4 +146,18 @@ it('le cartouche dit la compagnie, puis ses places et sa bourse à leur ligne', 
   const compagnie = ZONES['groupe.titre']![0] as Entite;
   const page = poser({ 'groupe.titre': [{ ...compagnie, elements: [...compagnie.elements, puce('bourse', 'Bourse', '12/–')] }] });
   expect([...page.querySelectorAll('#titre .sous-titre')].map((e) => e.textContent)).toEqual(['Composer le groupe', '2 sur 4 · Bourse 12/–']);
+});
+
+it('un voyageur à gages dit ce qu’il demande sous son nom, le pré-tiré ne demande rien (MyEdO/game#7169)', () => {
+  const kurt = entite('candidat/kurt', 'Kurt', [ligne('fiche', 'Humain · Batelier'), puce('gages', 'Gages', '1 CO'), bouton('engager/kurt', 'Engager · 1 CO', { type: 'changerDeCompagnie', args: ['kurt'] })]);
+  const dits = (o: Parameters<typeof poser>[1]) => [...poser({ 'groupe.candidats': [kurt] }, o).querySelectorAll('.recrue .etat')].map((e) => e.textContent);
+  expect(dits({ provenance: 'groupe.candidats' })).toEqual(['Gages 1 CO']);
+  expect(dits({})).toEqual([]);
+});
+
+it('« Modifier », sur la case d’un membre, ouvre la création sur lui (MyEdO/game#7167)', () => {
+  const ouvrir: Bouton['jeu'] = { creation: { geste: 'ouvrir', args: ['lena'] } };
+  const page = poser({ 'groupe.heros': [entite('heros/lena', 'Lena', [bouton('modifier/lena', 'Modifier', ouvrir)])] });
+  const geste = page.querySelector<HTMLButtonElement>('.gestes-de-la-case button')!;
+  expect([geste.textContent, JSON.parse(geste.dataset.jeu!)]).toEqual(['Modifier', ouvrir]);
 });

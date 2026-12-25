@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroDuDuel } from './combatDeTest.testkit';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, jouerLInitiative } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { seedBattleRng } from './battleRng';
 import { attacherLaMutation } from '../engine/items';
@@ -46,8 +46,9 @@ describe('Round 1 : la Surprise se joue avant la pause (embuscade, héros manuel
     const { scene, party } = scenario.construire(idsDeTest, CAT);
     banc.setState({ screen: 'campaign', party });
     g().lancerLaScene(scene);
-    deDeCombat(100);
     g().lancerLeCombat('enc-mutants');
+    jouerLInitiative(g);
+    deDeCombat(100);
     expect(g().pendingCascade?.participants.map((p) => p.kind)).toEqual(['testDeclencheEnBande']);
     expect(g().pendingCascade?.roundBoundary).toBe(true);
     expect(g().pendingRoundStart).toBeNull();
@@ -73,8 +74,9 @@ describe('Round 1 : la Surprise se joue avant la pause (embuscade, héros manuel
     attacherLaMutation(party[0], mutationById('cretin')!, [], []);
     banc.setState({ screen: 'campaign', party: [party[0]] });
     g().lancerLaScene(scene);
-    deDeCombat(100);
     g().lancerLeCombat('enc-mutants');
+    jouerLInitiative(g);
+    deDeCombat(100);
     expect(g().pendingCascade?.participants.map((p) => [p.kind, p.actorId === party[0].id || p.participants?.some((r) => r.id === party[0].id)])).toEqual([
       ['testDeclencheEnBande', true],
       ['testDeclenche', true],

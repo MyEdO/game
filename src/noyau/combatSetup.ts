@@ -1,54 +1,56 @@
 /**
- * Mise en place d'un combat — MODULE FEUILLE (n'importe RIEN de combatFlow ; combatFlow le ré-exporte) : l'Initiative
- * d'ouverture et l'ordre qu'elle donne.
+ * L'Initiative de combat et l'ordre qu'elle donne, à l'ouverture et à sa relance. MODULE FEUILLE : n'importe rien de
+ * combatFlow.
  */
 import type { Combatant } from '../engine/types';
-import type { RNG } from '../engine/dice';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bonus, caracDeProfil, effectiveChar } from '../engine/characteristics';
 import { talentInitiativeBonus } from '../engine/combatFeatures/dispatch';
-import { rule } from '../engine/policy';
-import { initiativeEnCombat, initiativeOrder } from '../engine/combat';
+import { bonusDInitiativeDeLArme, comparerEn4e, initiativeEnCombat } from '../engine/combat';
 import { strikesLast } from '../engine/qualities/dispatch';
 import { isPassengerInBattle } from './monde/shipPostes';
 import { isControlledMount } from './mount';
 
-/** Initiative d'un combattant à l'ouverture d'un combat au cœur 4e, selon `combat-methode-initiative`, Combat instinctif
- *  compris (`talentInitiativeBonus`). LDB 13 l.29, l.40 ; LDB 10 (Combat instinctif) */
-export function rollInitiative(c: Combatant, rng: RNG, cat: Catalogue): number {
-  const talent = talentInitiativeBonus(c, cat);
-  const initiative = initiativeEnCombat(c, cat);
-  switch (rule('combat-methode-initiative')) {
+/** Ce que l'Initiative de combat d'un combattant demande : un d10 et son modificateur, un Test dont le DR classe et ce que
+ *  le combat ajoute à son Initiative, ou une valeur sans dé. */
+export type InitiativeDue = { par: 'de'; mod: number } | { par: 'test'; ajout: number } | { par: 'valeur'; valeur: number };
+
+/** L'Initiative de combat de `c` parmi `tous`, selon le cœur et `combat-methode-initiative`, Combat instinctif
+ *  (`talentInitiativeBonus`) et arme (`bonusDInitiativeDeLArme`) compris. LDB 13 l.29, l.37-41 ; LDB 10 l.216 ;
+ *  CRB 033 l.29 ; CRB 086 l.224 */
+export function initiativeDue(c: Combatant, tous: readonly Combatant[], cat: Catalogue): InitiativeDue {
+  const enCombat = initiativeEnCombat(c, tous, cat);
+  if (coeurDeLaPartie(cat) === '5e') return { par: 'de', mod: bonus(enCombat) + bonusDInitiativeDeLArme(c, cat) };
+  const initiative = enCombat + talentInitiativeBonus(c, cat);
+  switch (regle('combat-methode-initiative', cat)) {
     case 'fixed-i':
-      return initiative + talent;
+      return { par: 'valeur', valeur: initiative };
+    case 'test-i':
+      return { par: 'test', ajout: initiative - caracDeProfil(c, 'initiative', cat) };
     case 'roll-bi':
-      return rng.int(1, 10) + bonus(initiative) + bonus(effectiveChar(c, 'agilite', cat)) + talent;
+      return { par: 'de', mod: bonus(initiative) + bonus(effectiveChar(c, 'agilite', cat)) };
     default: // 'roll-i'
-      return initiative + rng.int(1, 10) + talent;
+      return { par: 'de', mod: initiative };
   }
 }
 
-/** Le départage d'un ordre d'Initiative : les combattants, Initiative déjà fixée, dans l'ordre où ils agissent. */
-export type Departage = (all: readonly Combatant[], cat: Catalogue) => Combatant[];
-
-/** Le départage du cœur 4e (`initiativeOrder`) : Initiative, puis Agilité, puis un Test d'Agilité tiré par `rng`.
- *  LDB 13 l.31 */
-export const departageEn4e = (rng: RNG): Departage => (all, cat) => initiativeOrder([...all], rng, cat);
-
 /** L'ordre de deux combattants au cœur 5e : Initiative de combat décroissante, puis Initiative décroissante ; `0` pour une
  *  égalité exacte, que tranche un Test d'Initiative opposé. CRB 033 l.29 */
-export const comparerEn5e = (a: Combatant, b: Combatant, cat: Catalogue): number =>
-  (b.initiative ?? 0) - (a.initiative ?? 0) || initiativeEnCombat(b, cat) - initiativeEnCombat(a, cat);
+const comparerEn5e = (a: Combatant, b: Combatant, tous: readonly Combatant[], cat: Catalogue): number =>
+  (b.initiative ?? 0) - (a.initiative ?? 0) || initiativeEnCombat(b, tous, cat) - initiativeEnCombat(a, tous, cat);
 
-/** Le départage du cœur 5e (`comparerEn5e`) : une égalité exacte garde l'ordre d'entrée. CRB 033 l.29 */
-export const departageEn5e: Departage = (all, cat) => [...all].sort((a, b) => comparerEn5e(a, b, cat));
+/** L'ordre de deux combattants, Initiative déjà fixée, selon le cœur ; `0` pour une égalité exacte, que tranche un Test
+ *  opposé. LDB 13 l.31 ; CRB 033 l.29 */
+export const comparerLInitiative = (a: Combatant, b: Combatant, tous: readonly Combatant[], cat: Catalogue): number =>
+  (coeurDeLaPartie(cat) === '5e' ? comparerEn5e(a, b, tous, cat) : comparerEn4e(a, b, cat));
 
 /**
- * Ordre d'Initiative (`battle.order`) des combattants triés par `departage` (celui du cœur 4e par défaut, tiré par `rng`), les porteurs d'arme Lente en dernier, sans les
- * PASSAGERS de coque à l'échelle MER (`isPassengerInBattle`) ni les montures sans tour propre (`isControlledMount`), qui
- * restent dans `battle.combatants`. LDB 62 l.331 ; MDG 14 ; LDB 14 l.182 ; CRB 115 l.274
+ * Ordre d'Initiative (`battle.order`) des combattants (`comparerLInitiative`, une égalité exacte gardant l'ordre d'entrée),
+ * les porteurs d'arme Lente en dernier, sans les PASSAGERS de coque à l'échelle MER (`isPassengerInBattle`) ni les montures
+ * sans tour propre (`isControlledMount`), qui restent dans `battle.combatants`. LDB 62 l.331 ; MDG 14 ; LDB 14 l.182 ;
+ * CRB 115 l.274
  */
-export function combatOrder(all: Combatant[], merScale: boolean, rng: RNG, cat: Catalogue, departage: Departage = departageEn4e(rng)): string[] {
-  const ordered = departage(all, cat).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c, cat));
-  return [...ordered.filter((c) => !strikesLast(c.weapons)), ...ordered.filter((c) => strikesLast(c.weapons))].map((c) => c.id);
+export function combatOrder(all: Combatant[], merScale: boolean, cat: Catalogue): string[] {
+  const ordered = [...all].sort((a, b) => comparerLInitiative(a, b, all, cat)).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c, cat));
+  return [...ordered.filter((c) => !strikesLast(c, cat)), ...ordered.filter((c) => strikesLast(c, cat))].map((c) => c.id);
 }

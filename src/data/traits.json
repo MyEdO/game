@@ -253,27 +253,41 @@
             "trigger": "onKill",
             "on": "soi",
             "flow": {
-              "kind": "test",
-              "test": {
-                "skill": {
-                  "id": "calme"
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "victime",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
+                }
+              },
+              "alors": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "accessible"
                 },
-                "difficulty": "accessible"
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "loseTurn"
-                    }
-                  ]
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "loseTurn"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -348,6 +362,56 @@
         "bonus": {
           "bonusOf": "agilite"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "amphibious",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c04feb7e36cb1ebd"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.11"
+        },
+        "passive": [
+          {
+            "op": "offTerrainMod",
+            "terrain": {
+              "id": "eau"
+            }
+          },
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "natation"
+            }
+          },
+          {
+            "op": "testMod",
+            "skills": [
+              {
+                "id": "natation"
+              }
+            ],
+            "amount": 1,
+            "unite": "dr"
+          }
+        ]
       }
     ]
   },
@@ -453,6 +517,32 @@
         ],
         "bonus": {
           "bonusOf": "agilite"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
         }
       }
     ]
@@ -630,7 +720,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice au-delà du BF ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tail",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b5fe2ac20c0a4801"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.312"
+        }
+      }
+    ]
   },
   {
     "id": "belliqueux",
@@ -723,8 +839,47 @@
     "capabilities": {
       "grantGroups": [
         "religion"
-      ]
-    }
+      ],
+      "castingKind": "beni",
+      "castingSkill": {
+        "id": "priere"
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "blessed-deity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a6a58103392b21ca"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.33"
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "priere"
+            },
+            "augmentations": 10
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "bestial",
@@ -732,7 +887,6 @@
     "label": "Bestial",
     "icon": "scenario/bestiaire",
     "desc": "La créature ne possède ni pensée, ni langage rationnel. Elle a peur du feu et gagne l'État Brisé si elle est touchée par ce dernier. En défense, elle peut seulement utiliser la Compétence Esquive. Si elle perd plus de la moitié de ses Blessures, elle tente de fuir à moins qu'elle ne protège son petit ou qu'elle soit acculée ou encore qu'elle possède le Trait de créature Territorial. Dans ce cas, elle entre en Frénésie (voir Psychologie dans le Chapitre 5 : Règles à la page 190). Pas de caractéristique de Social.",
-    "nonTransferable": true,
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -790,7 +944,60 @@
         }
       }
     ],
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.23"
+        },
+        "effects": [
+          {
+            "trigger": "onWoundLoss",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "typeDesDegats",
+                    "is": {
+                      "id": "feu"
+                    }
+                  },
+                  {
+                    "kind": "typeDesDegats",
+                    "is": {
+                      "id": "magie-flamboyante"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "brise"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "bond",
@@ -862,7 +1069,34 @@
         "mod": -1
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "champion",
@@ -1066,7 +1300,34 @@
         "mod": 10
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "cornes",
@@ -1110,7 +1371,45 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice au-delà du BF ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "horns",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "22f2e95862fe8801"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.130"
+        },
+        "passive": [
+          {
+            "op": "grantNaturalWeapon",
+            "label": "Cornes",
+            "attackKind": "cornes",
+            "subType": {
+              "id": "bagarre"
+            },
+            "damage": 4,
+            "plusBF": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "corruption",
@@ -1257,30 +1556,18 @@
     ],
     "effects": [
       {
-        "trigger": "onSlain",
+        "trigger": "onZeroWounds",
         "on": "soi",
         "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "compare",
-            "subject": {
-              "who": "target",
-              "field": "woundsCurrent"
-            },
-            "op": "<=",
-            "value": 0
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "banish"
-                }
-              ]
-            }
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "banish"
+              }
+            ]
           }
         }
       }
@@ -1756,15 +2043,77 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "prerequisDeDressage": {
+      "id": "dresse-guerre"
+    },
     "source": {
       "book": "aux-armes",
       "page": 107
     },
     "capabilities": {
+      "chargeDeChoc": true,
       "grantGroups": [
         "animaux-domestiques"
       ]
     }
+  },
+  {
+    "id": "pavois-porte",
+    "type": "traits",
+    "label": "Pavois porté",
+    "icon": "voyage/en-selle",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shield-platform",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "1cc268aa82cf1ec1"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 26 l.19-23"
+    },
+    "capabilities": {
+      "monture": true,
+      "montureDeGuerre": true,
+      "monturePasPressee": true
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "prestige-du-pavois"
+        },
+        "aura": {
+          "rangeMeters": 0,
+          "affects": "allies",
+          "passive": [
+            {
+              "op": "skillMod",
+              "skill": {
+                "id": "perception"
+              },
+              "mod": 10
+            },
+            {
+              "op": "skillMod",
+              "skill": {
+                "id": "commandement"
+              },
+              "mod": 10
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "effraye",
@@ -1863,7 +2212,34 @@
         "mod": 20
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "endurant",
@@ -1891,7 +2267,34 @@
     "capabilities": {
       "bonusWoundsBE": true
     },
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "capabilities": {}
+      }
+    ]
   },
   {
     "id": "entete",
@@ -2295,6 +2698,42 @@
           "bonusOf": "agilite"
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "stealthy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fad43034876cab41"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 361,
+          "note": "CRB 115 l.288"
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "discretion",
+              "spec": "rurale"
+            },
+            "augmentations": 10
+          }
+        ]
+      }
     ]
   },
   {
@@ -2336,7 +2775,34 @@
         "mod": -5
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "grimpant",
@@ -3070,7 +3536,34 @@
         "mod": 10
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "lanceur-de-sorts",
@@ -3109,7 +3602,51 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Talent de Magie, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "spellcaster-various",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e563e4066c97e441"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 361,
+          "note": "CRB 115 l.280"
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "langue",
+              "spec": "magick"
+            },
+            "augmentations": 10
+          },
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "focalisation",
+              "choix": true
+            },
+            "augmentations": 10
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "langue-prehensile",
@@ -3191,7 +3728,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 340
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        }
+      }
+    ]
   },
   {
     "id": "magique",
@@ -3367,7 +3930,34 @@
         "mod": 10
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "miracles",
@@ -3393,12 +3983,50 @@
       "page": 340
     },
     "capabilities": {
-      "castingKind": "invocation"
+      "castingKind": "invocation",
+      "castingSkill": {
+        "id": "priere"
+      }
     },
     "alsoIn": [
       {
         "book": "zoo-imperial",
         "page": 137
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "miracles-deity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "de06ed32ae63e415"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.182"
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "priere"
+            },
+            "augmentations": 10
+          }
+        ]
       }
     ]
   },
@@ -3444,7 +4072,45 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice au-delà du BF ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bite",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ca94b494b4bcb5e1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.27"
+        },
+        "passive": [
+          {
+            "op": "grantNaturalWeapon",
+            "label": "Morsure",
+            "attackKind": "morsure",
+            "subType": {
+              "id": "bagarre"
+            },
+            "damage": 0,
+            "plusBF": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "mort-vivant",
@@ -3729,6 +4395,40 @@
         "mode": "distance",
         "amount": 40
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "swarm",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6db3db3a684e8345"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.308"
+        },
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": 4,
+            "unite": "dr"
+          }
+        ]
+      }
     ]
   },
   {
@@ -3833,7 +4533,45 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : deux Talents, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "distracting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b092fa5fea953e9c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.96"
+        },
+        "aura": {
+          "rangeChar": "endurance",
+          "affects": "tous",
+          "cibleVivante": true,
+          "passive": [
+            {
+              "op": "testMod",
+              "amount": -2,
+              "unite": "dr"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "peur",
@@ -3933,6 +4671,41 @@
         "bonus": {
           "bonusOf": "initiative"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tracker",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a0af8042755b1bf9"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.332"
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "pistage"
+            },
+            "augmentations": 10
+          }
+        ]
       }
     ]
   },
@@ -4151,7 +4924,34 @@
         "mod": 1
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "regard-petrifiant",
@@ -4229,6 +5029,7 @@
       "book": "livre-de-base",
       "page": 341
     },
+    "maison": "un soin ordinaire rend d'abord les Blessures que le feu n'a pas prises : LDB 85 l.298 et CRB 115 l.202 ne disent pas lesquelles se rendent les premières",
     "effects": [
       {
         "trigger": "onRoundStart",
@@ -4261,7 +5062,8 @@
                           "op": "heal",
                           "amount": {
                             "rolled": true
-                          }
+                          },
+                          "saufLeFeu": true
                         }
                       ]
                     },
@@ -4270,7 +5072,8 @@
                       "ops": [
                         {
                           "op": "cureCriticalWound",
-                          "count": 1
+                          "count": 1,
+                          "regeneration": true
                         }
                       ]
                     }
@@ -4294,14 +5097,8 @@
                       "ops": [
                         {
                           "op": "heal",
-                          "amount": 1
-                        },
-                        {
-                          "op": "removeCondition",
-                          "id": {
-                            "id": "inconscient"
-                          },
-                          "value": 99
+                          "amount": 1,
+                          "saufLeFeu": true
                         }
                       ]
                     },
@@ -4310,7 +5107,8 @@
                       "ops": [
                         {
                           "op": "cureCriticalWound",
-                          "count": 1
+                          "count": 1,
+                          "regeneration": true
                         }
                       ]
                     }
@@ -4328,7 +5126,19 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : 1d10 Blessures par Round (moyenne 5,5) au prix d’un Point de Blessure de la part Blessures, arrondi ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.202"
+        }
+      }
+    ]
   },
   {
     "id": "resistance-a-la-magie",
@@ -4367,7 +5177,70 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Talent Résistance à la Magie, −2 DR par prise, première prise (LDB 07 l.105), par point d’Indice (−1 DR) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magic-resistance",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "336b16ca8f97b317"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.174"
+        },
+        "passive": [
+          {
+            "op": "incomingSpellDRMod",
+            "amount": -3,
+            "auTest": true
+          }
+        ],
+        "incompatible": [
+          {
+            "id": "focalisation",
+            "type": "skill"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "type": "talent"
+          },
+          {
+            "id": "beni",
+            "type": "talent"
+          },
+          {
+            "id": "magie-du-chaos",
+            "type": "talent"
+          },
+          {
+            "id": "invocation",
+            "type": "talent"
+          },
+          {
+            "id": "magie-mineure",
+            "type": "talent"
+          },
+          {
+            "id": "sorcier",
+            "type": "talent"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "ruse",
@@ -4408,7 +5281,34 @@
         "mod": 10
       }
     ],
-    "standard": true
+    "standard": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "passive": []
+      }
+    ]
   },
   {
     "id": "sang-corrosif",
@@ -4464,7 +5364,63 @@
         }
       }
     ],
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "corrosive-blood",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b605ae508ecf5247"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.74"
+        },
+        "effects": [
+          {
+            "trigger": "onWoundLoss",
+            "on": "engages",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "tire": "sang-corrosif",
+                      "de": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "se-cabrer",
@@ -4801,7 +5757,46 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice au-delà du BF ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tentacles",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "53bc337ba2cd1912"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.316"
+        },
+        "passive": [
+          {
+            "op": "grantNaturalWeapon",
+            "label": "Tentacule",
+            "attackKind": "tentacules",
+            "subType": {
+              "id": "bagarre"
+            },
+            "damage": 0,
+            "plusBF": true,
+            "bare": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "terreur",
@@ -5026,6 +6021,7 @@
       "book": "livre-de-base",
       "page": 343
     },
+    "maison": "Régénération rend aussi ses Blessures au Vampirique (`seuleGuerison.saufDe`) : CRB 108 l.395 et l.403 donnent les deux Traits au même profil, que le Vampirique lu seul rendrait sans objet ; ses Blessures critiques guérissent comme celles des autres, le livre ne réservant que les Blessures (LDB 85 l.421 ; CRB 115 l.366)",
     "effects": [
       {
         "trigger": "onHit",
@@ -5061,9 +6057,29 @@
     "capabilities": {
       "grantGroups": [
         "vampires"
-      ]
+      ],
+      "seuleGuerison": {
+        "maneuver": {
+          "id": "morsure"
+        },
+        "saufDe": [
+          "regeneration"
+        ]
+      }
     },
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.366"
+        }
+      }
+    ]
   },
   {
     "id": "venin",
@@ -5505,7 +6521,20 @@
     "id": "feu-de-tzeentch",
     "type": "traits",
     "label": "Feu de Tzeentch",
-    "desc": "La créature est enveloppée du feu de Tzeentch qui s’échappe fréquemment du bout des doigts, de la bouche ou des yeux brûlants. Toutes les créatures du même type (par exemple, toutes les horreurs roses ou toutes les horreurs bleues) à proximité mettent leur pouvoir en commun. Une horreur est choisie pour être le focaliseur (Lanceur), et peut lancer 1 Sort de Tzeentch pendant son tour. Les horreurs roses lancent le Sort Feu rose de Tzeentch ; les autres créatures lancent le Sort Feu bleu de Tzeentch. Chaque créature supplémentaire du même type possédant le Feu de Tzeentch ajoute +1 DR, jusqu’à un maximum de +9 DR.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-de-creature-le-feu-de-tzeentch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8b975d54eb267245"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 84
@@ -7119,6 +8148,10 @@
       "encumbranceFactor": 2,
       "consumptionFactor": 2,
       "castingChar": "endurance",
+      "castingSkill": {
+        "id": "langue",
+        "spec": "magick"
+      },
       "castingHunger": true
     }
   },
@@ -9763,6 +10796,598 @@
     "rendu": null
   },
   {
+    "id": "harmonise-a-la-magie",
+    "type": "traits",
+    "label": "Harmonisé à la magie",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-swirling-winds-and-phoenixes",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "d5d025d2b8252007"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 83,
+      "note": "SWC 06 l.79"
+    }
+  },
+  {
+    "id": "vulnerable-au-froid",
+    "type": "traits",
+    "label": "Vulnérable au froid",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-swirling-winds-and-phoenixes",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "679dd0908d4c2b4f"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 83,
+      "note": "SWC 06 l.81"
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -4,
+        "unite": "dr",
+        "contexte": "froid"
+      }
+    ]
+  },
+  {
+    "id": "vulnerable-a-la-chaleur",
+    "type": "traits",
+    "label": "Vulnérable à la chaleur",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "frostheart-phoenix",
+          "secOcc": 2,
+          "b0": 2,
+          "b1": 2,
+          "sum": "310056a55519f646"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 84,
+      "note": "SWC 06 l.107"
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -4,
+        "unite": "dr",
+        "contexte": "chaleur"
+      }
+    ]
+  },
+  {
+    "id": "sillage-de-feu",
+    "type": "traits",
+    "label": "Sillage de feu",
+    "maison": "Le cavalier, que le livre dit souffrir de la chaleur, prend un état En flammes à chaque fin de Round.",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-swirling-winds-and-phoenixes",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "4eb766b894d4dc61"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 83,
+      "note": "SWC 06 l.83"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "pluie-de-braises"
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "attackType": "melee",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onHitTaken",
+        "on": "victime",
+        "attackType": "melee",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "armeAdverse",
+            "is": "corps"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "en-flammes"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onRoundEnd",
+        "on": "cavalier",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "renaissance-du-phenix",
+    "type": "traits",
+    "label": "Renaissance du phénix",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-swirling-winds-and-phoenixes",
+          "secOcc": 1,
+          "b0": 5,
+          "finSec": "cn-2-range-you-target-you-duration-instant",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "5eff056351bcbb30"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 83,
+      "note": "SWC 06 l.85"
+    },
+    "maison": "Le brasier brûle sur 2 m et met En flammes qui s’y tient ou le traverse. Les vents pèsent sur l’incantation par « Harmonisé à la magie ». Valeurs maison révisables.",
+    "effects": [
+      {
+        "trigger": "onDeath",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "langue",
+              "spec": "magick"
+            },
+            "difficulty": "intermediaire",
+            "requireSL": 2,
+            "contexte": "incantation"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "scheduleRespawn",
+                  "creature": {
+                    "id": "self"
+                  },
+                  "delayRounds": {
+                    "dice": {
+                      "n": 2,
+                      "sides": 10
+                    }
+                  },
+                  "blessures": {
+                    "de": {
+                      "n": 1,
+                      "sides": 10
+                    },
+                    "desParDR": 1
+                  },
+                  "foyer": {
+                    "radiusMeters": 2,
+                    "etat": {
+                      "id": "en-flammes"
+                    },
+                    "rendu": {
+                      "id": "sort-de-feu"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "aura-de-gel",
+    "type": "traits",
+    "label": "Aura de gel",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "frostheart-phoenix",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "dea3f2b3abb13e46"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 84,
+      "note": "SWC 06 l.109"
+    },
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": {
+          "near": "soi",
+          "radiusMeters": 2
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "contexte": "froid"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "echecDExposition",
+                  "volet": "froid"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "porteur-sans-dressage",
+    "type": "traits",
+    "label": "Porteur sans dressage",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "frostheart-phoenix",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 4,
+          "sum": "cc3bbb00138599d9"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 84,
+      "note": "SWC 06 l.111"
+    },
+    "capabilities": {
+      "monture": true
+    }
+  },
+  {
+    "id": "tetes-multiples",
+    "type": "traits",
+    "label": "Têtes multiples",
+    "indice": {
+      "label": "Têtes"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "creature-trait-many-heads-number",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fa5795705af6f877"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 47,
+      "note": "TOS 15 l.251"
+    },
+    "capabilities": {
+      "tetesMultiples": {
+        "manoeuvres": [
+          "morsure",
+          "cornes",
+          "langue-prehensile"
+        ],
+        "etats": [
+          "sonne",
+          "inconscient"
+        ]
+      }
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "perception"
+        },
+        "indiceMin": 2,
+        "bonus": 2
+      }
+    ]
+  },
+  {
+    "id": "foulee-montagnes-marecages",
+    "type": "traits",
+    "label": "Foulée (montagnes, marécages)",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "war-hydra",
+          "secOcc": 1,
+          "b0": 17,
+          "b1": 17,
+          "sum": "80072fbeda199ef1"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 47,
+      "note": "TOS 15 l.241"
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "athletisme"
+        },
+        "milieux": [
+          "montagne",
+          "marais"
+        ],
+        "bonus": 1
+      },
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "discretion"
+        },
+        "milieux": [
+          "montagne",
+          "marais"
+        ],
+        "bonus": 1
+      }
+    ]
+  },
+  {
+    "id": "aeskhaine",
+    "type": "traits",
+    "label": "Aeskhaine",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "madness-of-khaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "29f34b5aee456969"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 113,
+      "note": "HEPG 49 l.23"
+    },
+    "capabilities": {
+      "frenzyCapable": true
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "intelligence",
+        "mod": -20
+      },
+      {
+        "op": "charMod",
+        "characteristic": "force-mentale",
+        "mod": -20
+      },
+      {
+        "op": "charMod",
+        "characteristic": "sociabilite",
+        "mod": -20
+      }
+    ]
+  },
+  {
+    "id": "demarche-assuree",
+    "type": "traits",
+    "label": "Démarche assurée",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "115",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "striding-gait-terrain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e071344cb177db9d"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 361,
+      "note": "CRB 115 l.292"
+    },
+    "specsSource": "terrainsDElection",
+    "passive": [
+      {
+        "op": "testMod",
+        "skills": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "discretion"
+          }
+        ],
+        "amount": 1,
+        "unite": "dr",
+        "terrain": {
+          "choix": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "longue-barbe",
+    "type": "traits",
+    "label": "Longue Barbe",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 50,
+      "note": "DPG 19 l.101-103"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "longbeards",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "c3a51eb7ea726fe0"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "statusMod",
+        "amount": 1,
+        "groupes": [
+          "nain"
+        ],
+        "plancher": {
+          "tier": "or",
+          "standing": 1
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 10,
+        "contexte": "etat"
+      }
+    ]
+  },
+  {
     "id": "vigueur-mortuaire",
     "type": "traits",
     "label": "Vigueur mortuaire",
@@ -9875,6 +11500,36 @@
     }
   },
   {
+    "id": "proie-du-prince-noir",
+    "type": "traits",
+    "label": "Proie du Prince Noir",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "doomfire-warlock",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "1fc0019b823359f6"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 52,
+      "note": "TOS 17 l.35"
+    },
+    "capabilities": {
+      "wardSaveLostToEngaged": [
+        "marque-de-slaanesh"
+      ]
+    },
+    "maison": "Le livre ne nomme que la Protection 8+ : toute sauvegarde de Trait du porteur est perdue."
+  },
+  {
     "id": "pacte-rompu",
     "type": "traits",
     "label": "Pacte rompu",
@@ -9932,5 +11587,972 @@
       }
     ],
     "rendu": null
+  },
+  {
+    "id": "envol-du-phenix",
+    "type": "traits",
+    "label": "Envol du Phénix",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-1",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "811b949d15d9c5ee"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 68,
+      "note": "HEPG 30 l.29-33"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "envol-du-phenix"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "voie-du-soleil",
+    "type": "traits",
+    "label": "Voie du Soleil",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-1",
+          "secOcc": 3,
+          "b0": 0,
+          "b1": 0,
+          "sum": "73a731c75b18f304"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 68,
+      "note": "HEPG 30 l.35-39"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "voie-du-soleil"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "voie-du-givre",
+    "type": "traits",
+    "label": "Voie du Givre",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-1",
+          "secOcc": 4,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4fe966d1692ed950"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.41-45"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "voie-du-givre"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "voie-de-la-tempete",
+    "type": "traits",
+    "label": "Voie de la Tempête",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-1",
+          "secOcc": 5,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fada29cdb22337e6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.47-51"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "voie-de-la-tempete"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "voie-de-la-pluie",
+    "type": "traits",
+    "label": "Voie de la Pluie",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-2",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ec7415f4cd87fbf7"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.53-57"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "voie-de-la-pluie"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "ombres-de-loec",
+    "type": "traits",
+    "label": "Ombres de Loec",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-2",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7219b040712c1ff7"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.59-63"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "ombres-de-loec"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "voie-du-faucon",
+    "type": "traits",
+    "label": "Voie du Faucon",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-3",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "669e7f214e9c104e"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.65-69"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "voie-du-faucon"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "voie-des-eaux-vives",
+    "type": "traits",
+    "label": "Voie des Eaux vives",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "path-of-falling-water-sl-3-final-stroke-of-the-master",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2205e9d5010f3ac0"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.71-73"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "voie-des-eaux-vives"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "coup-final-du-maitre",
+    "type": "traits",
+    "label": "Coup final du Maître",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-4",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d8e6c8a3fca24f1e"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 69,
+      "note": "HEPG 30 l.71-77"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "coup-final-du-maitre"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "sang-verse-pour-khaine",
+    "type": "traits",
+    "label": "Sang versé pour Khaine",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "talent-gifts-of-khaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5bd8b6d43a527d67"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.7-11"
+    },
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "mise-a-mort-pour-khaine",
+    "type": "traits",
+    "label": "Mise à mort pour Khaine",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "talent-gifts-of-khaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5bd8b6d43a527d67"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.7-11"
+    },
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "don-de-khaine-invoque",
+    "type": "traits",
+    "label": "Don de Khaine invoqué",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "talent-gifts-of-khaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5bd8b6d43a527d67"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.7-11"
+    },
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "cri-de-guerre-de-khaine",
+    "type": "traits",
+    "label": "Cri de guerre de Khaine",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cry-of-war-requires-4-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "df7d4000c163fdb9"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.13-15"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "cri-de-guerre-de-khaine"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "danse-funeste-de-khaine",
+    "type": "traits",
+    "label": "Danse funeste de Khaine",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dance-of-doom-requires-1-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f103c20d0ded9e5e"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.17-19"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "danse-funeste-de-khaine"
+      }
+    ],
+    "horsDeLaCreation": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dance-of-doom",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ded490005ac033b5"
+            }
+          ]
+        },
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 75,
+          "note": "SWC 04 l.141-143"
+        }
+      }
+    ]
+  },
+  {
+    "id": "dague-de-khaine",
+    "type": "traits",
+    "label": "Dague de Khaine",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dagger-of-khaine-requires-1-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "498d5fd06fc8969b"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.21-23"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "dague-de-khaine"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "tourment-eternel-de-khaine",
+    "type": "traits",
+    "label": "Tourment éternel de Khaine",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eternal-torment-requires-3-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5f1c53ec3d681227"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.25-27"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "tourment-eternel-de-khaine"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "main-de-khaine",
+    "type": "traits",
+    "label": "Main de Khaine",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hand-of-khaine-requires-1-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0d43c25e154f0785"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.29-31"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "main-de-khaine"
+      }
+    ],
+    "horsDeLaCreation": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "hand-of-khaine",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d774eea9e8355eb4"
+            }
+          ]
+        },
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 75,
+          "note": "SWC 04 l.145-147"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lame-cachee-de-khaine",
+    "type": "traits",
+    "label": "Lame cachée de Khaine",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hidden-blade-requires-2-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "104290ae593555b3"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.33-35"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "lame-cachee-de-khaine"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "dard-de-khaine",
+    "type": "traits",
+    "label": "Dard de Khaine",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sting-in-the-tail-requires-2-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "322fde9409fd071f"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.37-39"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "dard-de-khaine"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "toucher-de-khaine",
+    "type": "traits",
+    "label": "Toucher de Khaine",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "touch-of-khaine-requires-2-sl",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "24c13439a53fcb12"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 68,
+      "note": "TOS 29 l.41-43"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "toucher-de-khaine"
+      }
+    ],
+    "horsDeLaCreation": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "touch-of-khaine",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a7bbbccb70ad2d78"
+            }
+          ]
+        },
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 75,
+          "note": "SWC 04 l.149-151"
+        }
+      }
+    ]
+  },
+  {
+    "id": "coeur-cloue",
+    "type": "traits",
+    "label": "Cœur cloué",
+    "descRef": {
+      "book": "feast-of-blood",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-scarecrows",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "910760f437fa296b"
+        }
+      ]
+    },
+    "source": {
+      "book": "feast-of-blood",
+      "page": 9,
+      "note": "FOB 15 l.9"
+    },
+    "rendu": null,
+    "effects": [
+      {
+        "trigger": "onCritSubi",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "location",
+            "is": "corps"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "banish"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "neant",
+    "type": "traits",
+    "label": "Néant",
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-creature-trait-null",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "99ddf7a63c66e025"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 20,
+      "note": "RM 06 l.119-121"
+    },
+    "passive": [
+      {
+        "op": "castPenalty",
+        "skill": {
+          "id": "langue"
+        },
+        "blocked": true
+      },
+      {
+        "op": "castPenalty",
+        "skill": {
+          "id": "focalisation"
+        },
+        "blocked": true
+      }
+    ],
+    "capabilities": {
+      "spellImmunity": true
+    },
+    "aura": {
+      "rangeMeters": 10,
+      "affects": "chacun",
+      "passive": [
+        {
+          "op": "castingNumberMod",
+          "modificateur": {
+            "multiply": 2,
+            "min": 4,
+            "source": {
+              "book": "reikland-miscellanea",
+              "page": 20,
+              "note": "RM 06 l.121"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "obsession",
+    "type": "traits",
+    "label": "Obsession",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-rules-of-obsession",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "benefits-of-obsession",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "9c86a93d2d0479dc"
+        },
+        {
+          "kind": "blocs",
+          "sec": "negative-effects-of-obsession",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "95f43c461ff6afd3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 48,
+      "note": "HEPG 17 l.11-21, l.40-42"
+    },
+    "maison": "Le livre laisse au meneur le choix du Test que l’Obsession compromet (HEPG 17 l.42) : ici, le prochain Test du porteur après en avoir tiré bénéfice, quand son yenlui n’est pas clair. En yenlui sombre, il en subit un de plus par semaine, même sans en tirer bénéfice (HEPG 17 l.17). Valeur maison révisable.",
+    "passive": [
+      {
+        "op": "issueDeSeance",
+        "issues": [
+          "reussite",
+          "echec"
+        ],
+        "contexte": "psych",
+        "moment": "toutMoment"
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onIssueChoisie",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": "<=",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -2,
+                  "unite": "dr",
+                  "effet": "test-compromis"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": "==",
+            "value": -1
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -2,
+                  "unite": "dr",
+                  "effet": "test-compromis"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onOwnTestPassed",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "test-compromis"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onOwnTestFailed",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "test-compromis"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "condamnation",
+    "type": "traits",
+    "label": "Condamnation",
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "59",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "despair-template",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "baa15190196f5b85"
+        }
+      ]
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 116,
+      "note": "Salzenmund 59 l.95"
+    },
+    "passive": [
+      {
+        "op": "sortOuvert",
+        "spell": {
+          "id": "condamne"
+        },
+        "dieu": {
+          "id": "morr"
+        }
+      }
+    ],
+    "capabilities": {
+      "castingChar": "force-mentale",
+      "castingSkill": {
+        "id": "priere"
+      }
+    }
   }
 ]

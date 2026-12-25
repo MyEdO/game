@@ -4,16 +4,16 @@ import type { Duration } from './duration';
 import type { Flow } from './flowCore';
 import { reecrireFlow, reecrireLesOps } from './flowCore';
 import type { ParticulariteDeBoisson } from '../data/schemas/grammaire/boisson';
-import { findTableEntry } from './tables';
+import { findTableEntry, tableOuverte } from './tables';
 import type { GameOp } from './ops';
-import { poserLEtat } from './conditions';
+import { finDEffet, poserLEtat, removeActiveEffects } from './conditions';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
 import { datasetDe } from '../data/schemas/datasets';
 import type * as ivresse from '../data/schemas/defs/drunkenness';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { bonus, effectiveChar } from './characteristics';
 import type { DiceSpec } from './dice';
@@ -23,6 +23,7 @@ export { DRUNK_CARACS, alcoholFailures, drunkCharPenalties, porteurDIvresse } fr
 
 /** Id des ActiveEffect d'ivresse : l'effet `ivre` et ce que posent sa rangée et `tantQuIvre`, d'une même échéance. */
 export const EFFET_D_IVRESSE = 'ivresse';
+const estDeLIvresse = (e: ActiveEffect): boolean => e.effectId === EFFET_D_IVRESSE;
 
 /** CRB 028 l.212 ; CRB 024 l.108 */
 const ECHEC_RETENTISSANT = -5;
@@ -36,13 +37,21 @@ type DrunkEntry = RangeeDe<typeof ivresse>;
 /** Le Tableau d'Ivresse du cœur de `cat` (`drunkenness.json`, sa variante effective). */
 const tableauDIvresse = (cat: Catalogue) => datasetDe<typeof ivresse>(garanti(cat['drunkenness.json'], 'drunkenness.json', 'document drunkenness.json'));
 
-/** La rangée `id` du Tableau d'Ivresse au catalogue `cat`. */
-export function rangeeDIvresse(id: string, cat: Catalogue = catalogueDuProcessus()): DrunkEntry {
-  return garanti(entreeDe('drunkenness', id, cat), id, 'rangée du Tableau d’Ivresse');
+/** La table que tire le verre `o` : celle qu'il nomme (`tables.json`), sinon le Tableau d'Ivresse. HEPG 09 l.139 */
+function tableDuVerre(o: VerreBu, cat: Catalogue): { de: DiceSpec; rangees: readonly RangeeDuVerre[] } {
+  if (!o.table) return { de: deDeTirageDe<typeof ivresse>(tableauDIvresse(cat)), rangees: rangeesDe<typeof ivresse>(tableauDIvresse(cat)) };
+  const table = garanti(entreeDe('effectTables', o.table.id, cat), o.table.id, 'table d’ivresse');
+  return { de: garanti(table.die, table.id, 'dé de la table'), rangees: tableOuverte(table.entries) };
 }
 
-/** Le dé du Tableau d'Ivresse de `cat`, copié : la porte le pose dans l'étape qu'elle ouvre. */
-export const deDuTableauDIvresse = (cat: Catalogue): DiceSpec => ({ ...deDeTirageDe<typeof ivresse>(tableauDIvresse(cat)) });
+/** La rangée d'ivresse `id` au catalogue `cat` : du Tableau d'Ivresse, sinon d'une table que nomme un verre. HEPG 09 l.139 */
+export function rangeeDIvresse(id: string, cat: Catalogue = catalogueDuProcessus()): Pick<DrunkEntry, 'desc' | 'label'> {
+  const r = garanti(entreeDe('drunkenness', id, cat) ?? collectionDuCatalogue('effectTables', cat).flatMap((x) => x.entries).find((r) => r.id === id), id, 'rangée d’ivresse');
+  return { desc: r.desc, label: garanti(r.label, id, 'libellé de la rangée d’ivresse') };
+}
+
+/** Le dé de la table que tire le verre `o` (`tableDuVerre`), copié : la porte le pose dans l'étape qu'elle ouvre. */
+export const deDuTableauDIvresse = (o: VerreBu, cat: Catalogue): DiceSpec => ({ ...tableDuVerre(o, cat).de });
 
 /** Ivre : une rangée du Tableau d'Ivresse tirée tient sur `c`. */
 export function isDrunk(c: Combatant): boolean {
@@ -54,9 +63,12 @@ export function aDessouler(c: Combatant): boolean {
   return porteurDIvresse(c)?.duration.scale === 'permanent';
 }
 
-/** Ce que dit l'op `intoxicate` du verre : Ivre d'emblée (`ivre`), ou bu à un Test d'alcool réussi (`reussi`), et les
- *  particularités de la boisson (`boissons`). */
-type VerreBu = Pick<Extract<GameOp, { op: 'intoxicate' }>, 'ivre' | 'reussi' | 'boissons'>;
+/** Ce que dit l'op `intoxicate` du verre : Ivre d'emblée (`ivre`), ou bu à un Test d'alcool réussi (`reussi`), les
+ *  particularités de la boisson (`boissons`), et la table qu'il tire (`table`). */
+type VerreBu = Pick<Extract<GameOp, { op: 'intoxicate' }>, 'ivre' | 'reussi' | 'boissons' | 'table'>;
+
+/** Une rangée que tire un verre, du Tableau d'Ivresse ou de la table qu'il nomme. */
+type RangeeDuVerre = { readonly id?: string; readonly min: number; readonly max: number; readonly ops?: readonly GameOp[]; readonly outcome?: DrunkEntry['outcome'] };
 
 /** Une particularité, l'id et le libellé de la Qualité qui la porte. */
 type ParticulariteBue = ParticulariteDeBoisson & { id: string; label: string };
@@ -110,7 +122,7 @@ const plusTardive = (a: Duration, b: Duration): Duration =>
 
 /** Pose l'échéance `d` sur chaque effet d'ivresse de `c` : l'effet `ivre` et ce qui vit sous lui finissent ensemble. */
 function fixerLEcheanceDIvresse(c: Combatant, d: Duration): void {
-  for (const e of c.activeEffects ?? []) if (e.effectId === EFFET_D_IVRESSE) e.duration = d;
+  for (const e of c.activeEffects ?? []) if (estDeLIvresse(e)) e.duration = d;
 }
 
 /** Les échecs que le verre raté `o` compte en plus ou en moins à chaque Caractéristique, ajoutés à `avant`. LSS 42 l.67-71 */
@@ -153,7 +165,8 @@ export function boire(
   if (!verreQuiCompte(k, o, coeur5e)) return undefined;
   const avant = porteurDIvresse(c);
   const tableau = tableauDIvresse(cat);
-  const rangee = tireLeTableau(c, o, q.sl, cat) ? findTableEntry(rangeesDe<typeof ivresse>(tableau), q.de()) : undefined;
+  const rangee = tireLeTableau(c, o, q.sl, cat) ? findTableEntry(tableDuVerre(o, cat).rangees, q.de()) : undefined;
+  const rangeeId = rangee && garanti(rangee.id, tableau.label, 'id de la rangée d’ivresse');
   if (!o.ivre && !o.reussi && coeur5e) a.push(...poserLEtat(c, 'extenue', 1, cat));
   const echeance: Duration = o.ivre ? garanti(q.duree, 'intoxicate', 'durée de l’Ivre d’emblée')
     : coeur5e ? { scale: 'clock', until: q.now + HEURES_APRES_BOIRE * 60 } : { scale: 'permanent' };
@@ -170,13 +183,13 @@ export function boire(
   const boissons = [...new Set([...(etat.boissons ?? []), ...(o.boissons ?? [])])];
   if (boissons.length) etat.boissons = boissons;
   if (!o.ivre && !coeur5e) delete porteur.flowAtExpiry;
-  if (rangee) etat.rangee = rangee.id;
+  if (rangeeId) etat.rangee = rangeeId;
   if (rangee && !o.ivre && coeur5e) porteur.flowAtExpiry = gueuleDeBoisDe(structuredClone(tableau.gueuleDeBois), etat.boissons, cat);
   const fait = { genre: 'ivresse', cible: c.id, camp: campOf(c) } as const;
-  if (!o.ivre && !coeur5e) a.push(entreeDeFait(c, { ...fait, valeur: 1, total: etat.echecs, malus: malusDIvresse(c), ...(rangee ? { ivre: rangee.id } : {}) }));
-  else if (rangee) a.push(entreeDeFait(c, { ...fait, valeur: 0, ivre: rangee.id }));
+  if (!o.ivre && !coeur5e) a.push(entreeDeFait(c, { ...fait, valeur: 1, total: etat.echecs, malus: malusDIvresse(c), ...(rangeeId ? { ivre: rangeeId } : {}) }));
+  else if (rangeeId) a.push(entreeDeFait(c, { ...fait, valeur: 0, ivre: rangeeId }));
   const ignorees = particularitesDe(o.boissons, cat).flatMap((p) => p.issuesIgnorees ?? []);
-  return { ops: rangee && !ignorees.includes(rangee.outcome) ? rangee.ops ?? [] : [], duree: porteur.duration };
+  return { ops: rangee && !ignorees.some((issue) => issue === rangee.outcome) ? rangee.ops ?? [] : [], duree: porteur.duration };
 }
 
 /** 1ᵉʳ Test du dessoûlage de `c`, de DR `dr`, à la minute `now` : l'échéance de son ivresse et sa gueule de bois ; rend
@@ -188,4 +201,12 @@ export function dessouler(c: Combatant, now: number, dr: number, cat: Catalogue 
   fixerLEcheanceDIvresse(c, { scale: 'clock', until: now + minutes });
   porteur.flowAtExpiry = gueuleDeBoisDe(structuredClone(tableauDIvresse(cat).gueuleDeBois), porteur.ivre?.boissons, cat);
   return [entreeDeFait(c, { genre: 'ivresse', cible: c.id, camp: campOf(c), valeur: -1, duree: { minutes } })];
+}
+
+/** Les effets de l'alcool quittent `c`, sans gueule de bois, leurs faits versés à `a`. Mute `c`. CRB 071 l.408 */
+export function retirerLIvresse(c: Combatant, a: Applique, cat: Catalogue): void {
+  const porteur = porteurDIvresse(c);
+  if (!porteur) return;
+  removeActiveEffects(c, estDeLIvresse, a, cat);
+  a.push(finDEffet(c, porteur));
 }

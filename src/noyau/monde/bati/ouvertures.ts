@@ -3,14 +3,15 @@ import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { contourRecule } from '../../../geometry/contour';
 import type { Scene } from '../scene';
 import { appliquer, emprisesDuBati, EPS, normaleDehors, planAuNiveau, type Emprise3, type PlanDeCoupe } from './angles';
-import { plancherPerce, SOL_DE_PIERRE, TEINTES } from '../batiment/batir';
+import { LAMBRIS, PAREMENTS, plancherPerce, SOL_DE_PIERRE } from '../batiment/batir';
 import { entrePoints, type PlanDuBatiment, type Point } from '../batiment/plan';
 import { atelierDeBati, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { NB_PANS_CINTRE } from './charniere';
 import { escalierEnBois, tremie } from './escalierEnBois';
 import { coteDuPalier, type EscalierDeTour, type EscalierDuBati } from './escaliersDuBati';
 import { couleur, type NiveauDeFacade, type Plan } from './lot';
-import { panDeBois, type MaisonMarchande } from './maison';
+import type { MaisonMarchande } from './comble';
+import { panDeBois } from './maison';
 import type { PorteDuBati } from './portesDuBati';
 import { type BaieDeRonde, HAUTEUR_DE_BAIE_M } from './ronde';
 import { largeurDeBaie, profilDeTour } from './visExterieure';
@@ -184,70 +185,75 @@ function plancher(a: AtelierDeBati, id: string, anneau: Plan[], escalier?: Escal
   };
 }
 
-/** Joint entre deux contours parallèles. Un signe positif indique une saillie du niveau supérieur. */
+/** Joint entre les contours de deux niveaux. L'écart d'un côté, à chacun de ses bouts, est positif où le niveau supérieur est en
+ *  saillie ; un côté qui en change reste nu. */
 function raccord(a: AtelierDeBati, bas: Emprise3, haut: Emprise3, y: number, toiture: number, perce?: EscalierDuBati | Point[][]) {
   const n = bas.anneau.length;
   const ecarts = bas.anneau.map(([x, z], j) => {
-    const [nx, , nz] = normaleDehors(bas, j), [u, v] = haut.anneau[j];
-    return (u - x) * nx + (v - z) * nz;
+    const k = (j + 1) % n, [nx, , nz] = normaleDehors(bas, j), [u, v] = haut.anneau[j], [U, V] = haut.anneau[k], [X, Z] = bas.anneau[k];
+    return { debut: (u - x) * nx + (v - z) * nz, fin: (U - X) * nx + (V - Z) * nz };
   });
   a.rattacher(bas.id, null, 'masse');
-  if (ecarts.some((d) => d < -EPS)) {
+  if (ecarts.some((d) => Math.min(d.debut, d.fin) < -EPS)) {
     if (Array.isArray(perce)) plancherPerce(a, bas.anneau.map(([x, z]) => ({ x, y: z })), y - 0.035, perce);
     else plancher(a, bas.id, bas.anneau, perce)(y - 0.035, true);
   }
   const bois = (points: PointDeBati[], largeur: number, hauteur: number) =>
     a.face('oak', 0x59402c, bas.sens > 0 ? points.reverse() : points, largeur / 2, hauteur / 2);
   ecarts.forEach((d, j) => {
-    if (Math.abs(d) <= EPS) return;
+    if (d.debut * d.fin <= 0 || Math.max(Math.abs(d.debut), Math.abs(d.fin)) <= EPS) return;
     const k = (j + 1) % n, precedent = (j + n - 1) % n;
     const [x, z] = bas.anneau[j], [X, Z] = bas.anneau[k];
     const longueur = Math.hypot(X - x, Z - z), ux = (X - x) / longueur, uz = (Z - z) / longueur;
     a.base(x, z, Math.atan2(uz, ux));
     const u = ([p, q]: Plan) => (p - x) * ux + (q - z) * uz;
-    const gauche = u(haut.anneau[j]), droite = u(haut.anneau[k]), v = -bas.sens * d;
-    if (d > 0) {
-      if (d < 0.12) return;
+    const gauche = u(haut.anneau[j]), droite = u(haut.anneau[k]);
+    /** L'écart du côté voisin `i` au sommet partagé. */
+    const voisin = (i: number) => i === precedent ? ecarts[i].fin : ecarts[i].debut;
+    if (d.debut > 0) {
+      if (Math.max(d.debut, d.fin) < 0.12) return;
       const debut = Math.max(0, gauche), fin = Math.min(longueur, droite);
-      const poutre = (i: number, pied: number, tete: number) => {
-        const t = 0.105 / Math.max(d, ecarts[i]);
+      const poutre = (i: number, pied: number, tete: number, saillie: number) => {
+        const t = 0.105 / Math.max(saillie, voisin(i), 0.12), v = -bas.sens * saillie;
         const nez: PointDeBati = [tete, y - 0.19, v];
         const fond: PointDeBati = [tete + (pied - tete) * t, y - 0.19, v * (1 - t)];
         const dessus: PointDeBati = [tete, y, v], dos: PointDeBati = [fond[0], y, fond[2]];
-        if (ecarts[i] < 0.12) bois(i === precedent ? [dessus, dos, fond, nez] : [nez, fond, dos, dessus], 0.105, 0.19);
+        if (voisin(i) < 0.12) bois(i === precedent ? [dessus, dos, fond, nez] : [nez, fond, dos, dessus], 0.105, 0.19);
         return { nez, fond, dessus, dos };
       };
-      const g = poutre(precedent, 0, gauche), f = poutre(k, longueur, droite);
+      const g = poutre(precedent, 0, gauche, d.debut), f = poutre(k, longueur, droite, d.fin);
       bois([g.nez, f.nez, f.dessus, g.dessus], droite - gauche, 0.19);
       bois([f.fond, g.fond, g.dos, f.dos], droite - gauche, 0.19);
       bois([g.fond, f.fond, f.nez, g.nez], droite - gauche, 0.105);
       const nombre = Math.max(1, Math.ceil((fin - debut) / 0.85));
       if (fin - debut > 0.25) for (let i = 0; i < nombre; i++) {
         const centre = debut + (i + 0.5) * (fin - debut) / nombre;
-        a.box(centre, y - 0.105, v / 2, 0.135, 0.2, d + 0.2, 'oak', 0x765034);
+        const saillie = d.debut + (d.fin - d.debut) * centre / longueur;
+        a.box(centre, y - 0.105, -bas.sens * saillie / 2, 0.135, 0.2, saillie + 0.2, 'oak', 0x765034);
       }
       return;
     }
 
     // Deux versants voisins partagent l’arêtier. À une inversion de saillie, le raccord s’arrête au croisement des murs.
-    const hauteur = (i: number) => 0.075 + Math.min(0.52, 0.46 * (ecarts[i] < -EPS ? Math.min(-d, -ecarts[i]) : -d));
-    function rive(i: number, pied: number, tete: number) {
-      if (ecarts[i] > EPS) {
+    const hauteur = (i: number, retrait: number) => 0.075 + Math.min(0.52, 0.46 * (voisin(i) < -EPS ? Math.min(retrait, -voisin(i)) : retrait));
+    function rive(i: number, pied: number, tete: number, ecart: number) {
+      const v = -bas.sens * ecart;
+      if (voisin(i) > EPS) {
         const [nx, , nz] = normaleDehors(bas, i);
         const denominateur = nx * ux + nz * uz;
         const angleSaillant = (i === precedent ? -1 : 1) * denominateur > 0;
-        if (angleSaillant) tete -= ecarts[i] / denominateur;
-        else pied += ecarts[i] / denominateur;
+        if (angleSaillant) tete -= voisin(i) / denominateur;
+        else pied += voisin(i) / denominateur;
       }
       const fond: PointDeBati = [pied, y, 0], egout: PointDeBati = [pied, y + 0.055, 0];
-      const solin: PointDeBati = [tete, y + hauteur(i), v];
-      if (ecarts[i] >= -EPS) {
+      const solin: PointDeBati = [tete, y + hauteur(i, -ecart), v];
+      if (voisin(i) >= -EPS) {
         const joue: PointDeBati[] = [fond, egout, solin, [tete, y, v]];
-        bois(i === precedent ? joue : joue.reverse(), 0.4, -d);
+        bois(i === precedent ? joue : joue.reverse(), 0.4, -ecart);
       }
       return { fond, egout, solin };
     }
-    const g = rive(precedent, 0, gauche), f = rive(k, longueur, droite);
+    const g = rive(precedent, 0, gauche, d.debut), f = rive(k, longueur, droite, d.fin);
     const pente = [g.egout, f.egout, f.solin, g.solin];
     if (bas.sens > 0) pente.reverse();
     a.face('roof', toiture, pente, 1, 1, 0, 0, pente.map(([s, h, t]) => [s / 3.3, Math.hypot(h - y - 0.055, t) / 3.3]));
@@ -303,7 +309,16 @@ function doublure(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, matier
       a.panel('stone', 0xb9afa1, longueur / 2, story, 0, longueur, e.h - story, longueur / 3, (e.h - story) / 3, fil);
       continue;
     }
-    a.panel(matiere, TEINTES[matiere], longueur / 2, bas, 0, longueur, haut - bas, longueur / 3, (haut - bas) / 3, fil);
+    const { mat, teinte } = PAREMENTS[matiere];
+    a.panel(mat, teinte, longueur / 2, bas, 0, longueur, haut - bas, longueur / 3, (haut - bas) / 3, fil);
+    if ('cote' in bord && matiere === 'lambris') {
+      const travees = Math.max(1, Math.round(longueur / LAMBRIS.pasM)), etages = tranche ? [bas] : Array.from({ length: maison.floors }, (_, n) => n * story);
+      for (const pied of etages) {
+        a.panel('oak', LAMBRIS.panneau, longueur / 2, pied, 0.01, longueur, LAMBRIS.hauteurM, longueur / 2, LAMBRIS.hauteurM / 2);
+        for (let i = 1; i < travees; i++) a.panel('oak', LAMBRIS.cadre, i * longueur / travees, pied, 0.018, LAMBRIS.montantM, LAMBRIS.hauteurM, 0.04, LAMBRIS.hauteurM / 2);
+        a.panel('oak', LAMBRIS.cadre, longueur / 2, pied + LAMBRIS.hauteurM - 0.03, 0.026, longueur, 0.06, longueur / 2, 0.03);
+      }
+    }
     if ('cote' in bord && matiere !== 'stone') {
       a.panel('oak', 0x805a3b, longueur / 2, bas, 0.012, longueur, 0.21, longueur / 2, 0.105);
       a.panel('ash', 0x734e34, longueur / 2, (tranche ? haut : story) - 0.19, 0.012, longueur, 0.19, longueur / 2, 0.095);
@@ -377,14 +392,8 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
       continue;
     }
     const mat = p.faces[0]?.mat;
-    if (p.vantail || p.ornement || mat === 'door' || mat === 'fenetrePeinte' || (p.seuil && !seuilsVisibles.has(p.seuil))) continue;
-    if (mat === 'facades') {
-      if (m.ossature) continue;
-      const faces = p.faces.map((f) => ({
-        ...f, mat: 'mortar', uv: f.pts.map(([x, y, z]): [number, number] => [abscisse(m, x, z) / 3, y / 3]),
-      }));
-      m.pieces.push({ ...p, faces });
-    } else m.pieces.push(p);
+    if (p.vantail || p.ornement || mat === 'door' || mat === 'baie' || (p.seuil && !seuilsVisibles.has(p.seuil))) continue;
+    m.pieces.push(p);
     for (const f of p.faces) if (f.mat === 'lattice') vitre(m, f.pts);
   }
   for (const p of portes) {
@@ -402,7 +411,7 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
         return abscisse(m, x, y);
       };
       const u = au(debut), v = au(fin), gauche = Math.min(u, v), droite = Math.max(u, v);
-      m.baies.push(balcon ? baieDeBalcon(gauche, droite, sol + bas, haut) : { devant: 0.16, contour: [[gauche, sol + bas], [droite, sol + bas], [droite, sol + haut], [gauche, sol + haut]] });
+      m.baies.push(balcon && !m.ossature ? baieDeBalcon(gauche, droite, sol + bas, haut) : { devant: 0.16, contour: [[gauche, sol + bas], [droite, sol + bas], [droite, sol + haut], [gauche, sol + haut]] });
     }
   });
   for (const [id, tour] of tours) {

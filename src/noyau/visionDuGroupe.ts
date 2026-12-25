@@ -6,6 +6,7 @@
  */
 import type { Combatant } from '../engine/types';
 import type { Visibility } from '../data/schemas/ambiance.types';
+import { accueilDuGroupe } from './accueil';
 import { nomDeLAidant } from './entreprises';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -35,6 +36,7 @@ import { RAYON_DE_L_OEIL_M } from './monde/relief';
 import { coquesDeLaScene, estPoseParSesPonts, type CoqueDeLaScene } from './planDeNavire';
 import { garanti } from '../lib/garanti';
 import { computeStateVisible, duCampDuGroupe, type VisionInput } from './visionState';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** La tranche d'état que lisent les lecteurs : les entrées de la vue du groupe et la mémoire de carte. */
 export type EntreesDeLaConnaissance = VisionInput & Pick<EtatDeJeu, 'explored'>;
@@ -146,9 +148,9 @@ export function nomObserve(c: Combatant): NomDeDonnee {
 const entiteEnVue = (etat: Jeu, id: string): SceneEntity | undefined =>
   etat.scene?.entities.find((e) => e.id === id && entiteConnue(etat, e));
 
-/** Le PNJ de la scène `id` hors rencontre (`pnjDeSceneHorsRencontre`) que le groupe connaît (`entiteEnVue`). */
+/** Le PNJ de la scène `id` hors rencontre (`pnjDeSceneHorsRencontre`) que le groupe connaît (`entiteEnVue`), sous l'accueil fait au groupe. */
 export function pnjDeSceneEnVue(etat: Jeu, id: string): Combatant | undefined {
-  return entiteEnVue(etat, id) && pnjDeSceneHorsRencontre(etat, id);
+  return entiteEnVue(etat, id) && pnjDeSceneHorsRencontre(etat, id, accueilDuGroupe(etat));
 }
 
 /** Le nom du porteur `id` tel que le groupe le connaît : son `label` s'il est en vue (`porteurEnVue`), sinon le nom
@@ -166,7 +168,7 @@ export function nomEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): 
   if (employe) return employe;
   const entite = entiteEnVue(etat, id);
   // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` — l'entité de la scène que le groupe connaît.
-  return (entite && nomDEntite(entite, presetDuNarratif(etat.campaignNarratif), catalogueDu(etat)) as NomDeDonnee) || null;
+  return (entite && nomDEntite(entite, presetDuNarratif(etat.campaignNarratif), sourceDeLaGraine, catalogueDu(etat)) as NomDeDonnee) || null;
 }
 
 /** Le nom du membre `h` de la compagnie du groupe : `nomEnVue`, sinon, en réserve, son nom (`nomObserve`).
@@ -209,7 +211,7 @@ export function memoriserLesPersonnesVues(etat: EtatDesPersonnesVues): EtatDeJeu
     const cat = etat.catalogue ?? catalogueDuProcessus();
     for (const e of scene.entities) {
       if (e.kind !== 'personnage' || !entiteConnue(etat, e)) continue;
-      const nom = nomDEntite(e, presetDe, cat);
+      const nom = nomDEntite(e, presetDe, sourceDeLaGraine, cat);
       if (nom !== undefined) noter(e.id, dataLabel(nom));
     }
   }

@@ -1,24 +1,25 @@
 /**
- * Le DÉLAI d'une maladie : dés et unité de son Incubation, de sa Durée et de sa prolongation à la ré-exposition ; la Durée
- * admet aussi « jusqu'au traitement » ; l'épreuve qu'elle tire au dé. LDB 20 l.10-14 ; MSR 08 l.74 ; EDOC 08 l.122.
+ * La Durée d'une maladie, délai (`delaiDeMaladieSchema`) ou « jusqu'au traitement » ; ses phases ; l'épreuve qu'elle tire au
+ * dé ; l'incision d'un symptôme. LDB 20 l.13 ; MSR 08 l.74 ; Lustria 79 l.17-19, l.111-126 ; CRB 039 l.153.
  *
  * Structure du domaine (`structureDuDomaine`) : le document des maladies seul la compose.
  */
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
-import { diceSpecSchema, ecartsDuDeDeLaTable, enumNomme, plageEntiereSchema } from './valeurs';
+import {
+  delaiDeMaladieSchema,
+  ecartsDuDeDeLaTable,
+  enumNomme,
+  plageEntiereSchema,
+  critTableSchema,
+  difficultySchema,
+  symptomSeveritySchema,
+} from './valeurs';
 import { tableTiree } from './document';
-import { ref, refs } from './ref';
-import { porteurDeTestFixe, testFixeSchema } from './mecanique';
+import { idDe, ref, refs } from './ref';
+import { executeesDe, hasConditionSchema, porteurDeTestFixe, testFixeSchema } from './mecanique';
+import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
 import { structureDuDomaine } from './interne/domaine';
-
-/** Délai d'une maladie, en dés et unité. LDB 20 l.10-14 */
-export const delaiDeMaladieSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  dice: diceSpecSchema,
-  unit: enumNomme({ weeks: 'Semaines', days: 'Jours', hours: 'Heures', minutes: 'Minutes' }),
-}), { dice: { label: 'dés' }, unit: { label: 'unité' } }), {
-  raison: 'le délai d’une maladie, que seul le document des maladies compose', ticket: 6280,
-});
 
 /** Durée d'une maladie : un délai, ou jusqu'à son traitement. MSR 08 l.74 ; LDB 20 l.13 */
 export const dureeDeMaladieSchema = z.union([
@@ -58,4 +59,63 @@ export const incisionSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(
   contracteSiRate: { label: 'Maladie d’une incision ratée' },
 }), {
   raison: 'l’incision des Bubons, que seul le document des symptômes compose', ticket: 7370,
+});
+
+/** LDB 20 */
+export const diseaseSymptomSchema = nommerChamps(z.strictObject({
+  symptomId: idDe('symptome'),
+  severity: symptomSeveritySchema.optional(),
+  difficulty: difficultySchema.optional(),
+  spec: z.string().optional(),
+  /** Lustria 79 l.105 */
+  localisation: critTableSchema.optional(),
+  /** LSS 61 l.109 */
+  epargne: hasConditionSchema.optional(),
+}), {
+  symptomId: { label: 'symptôme' },
+  severity: { label: 'gravité' },
+  difficulty: { label: 'difficulté' },
+  spec: { label: 'spécialisation' },
+  localisation: { label: 'Localisation imposée' },
+  epargne: { label: 'Épargne', hint: 'Le porteur qui répond à cette Condition ne subit pas ce symptôme' },
+});
+
+/** FOH 48 l.7, l.15 */
+export const selonLePorteurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  porteur: hasConditionSchema,
+  contractDifficulty: difficultySchema,
+  symptoms: z.array(diseaseSymptomSchema).min(1),
+}), {
+  porteur: { label: 'Porteur' },
+  contractDifficulty: { label: 'Difficulté de contraction' },
+  symptoms: { label: 'Symptômes' },
+}), {
+  raison: 'la maladie telle que la subit un porteur désigné, que seul le document des maladies compose', ticket: 7495,
+});
+
+/** FOH 48 l.17, l.33 */
+export const prolongationSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  fois: z.number().int().min(1),
+  /** Un remède aux suites l'écarte (`remedeDeMaladie`). FOH 48 l.29 */
+  evitable: z.literal(true).optional(),
+  ops: executeesDe(),
+}), {
+  fois: { label: 'Prolongation', hint: 'La première suit la Durée initiale' },
+  evitable: { label: 'Évitable', hint: 'Un remède aux suites l’épargne' },
+  ops: { label: 'Opérations' },
+}).superRefine((v, ctx) => {
+  if (!v.ops.every(estOpDuCycleCertain)) ctx.addIssue({ code: 'custom', path: ['ops'], message: 'une prolongation n’applique que des ops de conséquence certaine.' });
+}), {
+  raison: 'ce que coûte la prolongation d’une maladie, que seul le document des maladies compose', ticket: 7495,
+});
+
+/** La lassitude d'un vivre : mangé seul plus de `apresJours` jours de suite, sa chance de rendre malade. SYL 16 l.72 */
+export const lassitudeDuVivreSchema = nommerChamps(z.strictObject({
+  apresJours: z.number().int().min(1),
+  chance: z.number().int().min(1).max(100),
+  maladie: ref('maladie'),
+}), {
+  apresJours: { label: 'Jours de suite sans risque' },
+  chance: { label: 'Chance (%)', hint: 'Tirée le jour suivant' },
+  maladie: { label: 'Maladie' },
 });

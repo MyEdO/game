@@ -36,8 +36,8 @@ const bourse = (o: PartieAuGroupe) => toBrass(bourseOf(etat(o).party[0]));
 const suites = (o: PartieAuGroupe) => faits(o, 'accord').map((f) => f.suite);
 
 /** Le groupe en A, un meneur riche de 100 couronnes et `hommes` soldats, face à la guilde, qui tient B et C, et à la ligue, qui tient D ; `patch` pose le reste. */
-function face({ hommes = 20, guilde = 5, ligue = 5 }: { hommes?: number; guilde?: number; ligue?: number } = {}, patch: (o: PartieAuGroupe, s: Jeu) => Partial<Jeu> = () => ({})): PartieAuGroupe {
-  const avant = partie({ [B]: garnison(guilde), [C]: garnison(2), [D]: garnison(ligue) }, { tenants: { [D]: LIGUE, [A]: LIGUE }, party: [withBourseMoney(heros('meneur', 40, []), fromBrass(100 * 240), idsDeTest)] });
+function face({ hommes = 20, guilde = 5, ligue = 5, graine }: { hommes?: number; guilde?: number; ligue?: number; graine?: number } = {}, patch: (o: PartieAuGroupe, s: Jeu) => Partial<Jeu> = () => ({})): PartieAuGroupe {
+  const avant = partie({ [B]: garnison(guilde), [C]: garnison(2), [D]: garnison(ligue) }, { ...(graine === undefined ? {} : { graine }), tenants: { [D]: LIGUE, [A]: LIGUE }, party: [withBourseMoney(heros('meneur', 40, []), fromBrass(100 * 240), idsDeTest)] });
   return rouverteAuLieu(avant, (s) => {
     const pose = { ...s, compagnies: s.compagnies.map((c) => (c.id === groupeDe(avant) ? { ...c, position: { lieu: A as never }, effectif: garnison(hommes) } : c)) };
     return { compagnies: pose.compagnies, ...patch(avant, pose) };
@@ -194,8 +194,8 @@ describe('les factions de l’ordinateur', () => {
   });
 
   it('en vingt semaines, nul accord ne tourne en boucle, et moins d’un sur quatre est trahi', () => {
-    const vingtSemaines = (guilde: number, ligue: number, deLaGuilde: number, deLaLigue: number) => {
-      let o = face({ hommes: 1, guilde, ligue }, (_o, s) => ({ ententes: { [GUILDE]: { [LIGUE]: { score: deLaGuilde, depuis: s.gameTime } }, [LIGUE]: { [GUILDE]: { score: deLaLigue, depuis: s.gameTime } } } }) as never);
+    const vingtSemaines = (graine: number | undefined, guilde: number, ligue: number, deLaGuilde: number, deLaLigue: number) => {
+      let o = face({ hommes: 1, guilde, ligue, graine }, (_o, s) => ({ ententes: { [GUILDE]: { [LIGUE]: { score: deLaGuilde, depuis: s.gameTime } }, [LIGUE]: { [GUILDE]: { score: deLaLigue, depuis: s.gameTime } } } }) as never);
       const { party } = etat(o);
       const vus = Array.from({ length: 20 }, (_, semaine) => {
         tour(o, groupeDe(o));
@@ -206,7 +206,7 @@ describe('les factions de l’ordinateur', () => {
       o.partie.fermer();
       return vus;
     };
-    const mondes = [vingtSemaines(20, 60, 20, 30), vingtSemaines(60, 5, 70, 30), vingtSemaines(20, 20, 75, 75)];
+    const mondes = [undefined, 3, 6].flatMap((graine) => [vingtSemaines(graine, 20, 60, 20, 30), vingtSemaines(graine, 60, 5, 70, 30), vingtSemaines(graine, 20, 20, 75, 75)]);
     const combien = (suite: string) => mondes.flat().filter((f) => f.suite === suite).length;
     expect([combien('conclu') > mondes.length, combien('trahi') > 0, combien('trahi') * 4 < combien('conclu')]).toEqual([true, true, true]);
     for (const conclus of mondes.map((m) => m.filter((f) => f.suite === 'conclu').map((f) => f.semaine))) {

@@ -49,7 +49,7 @@ poserLesSorts(SORT);
 
 /** Les Talents et les Traits que lit le Contre-sort, déclarés par la suite : le Talent d'Arcanes dont la spécialisation est
  *  le Domaine (`combat.castingKind`, `arcaneDomainOf`), le Talent lié à Langue (Magick) (`test.matches`,
- *  `talentTestSLBonus`, LDB 10 l.19), le Trait qui porte la Caractéristique d'incantation (`capabilities.castingChar`,
+ *  `niveauxAuDR`, LDB 10 l.19), le Trait qui porte la Caractéristique d'incantation (`capabilities.castingChar`,
  *  `castingCharKey`, ADE II 2 l.771) et le Trait de lanceur (`capabilities.spellcaster`, `knowsCastingSkill`, LDB 85 l.205-207). Composé à l'ouverture du banc, après la pose des Sorts de la suite. */
 const ARCANES = 'magie-des-arcanes-de-test';
 const TALENT_LIE = 'talent-lie-a-la-langue-magick-de-test';
@@ -70,7 +70,7 @@ const catalogueDeLaSuite = () => catalogueAvec({
   ],
   'traits.json': [
     { id: INCANTATION_PAR_L_ENDURANCE, type: 'traits', label: 'Incantation par l’Endurance de test',
-      source: { book: 'archives-de-l-empire-2', page: 31 }, capabilities: { castingChar: 'endurance' } },
+      source: { book: 'archives-de-l-empire-2', page: 31 }, capabilities: { castingChar: 'endurance', castingSkill: { id: 'langue', spec: 'magick' } } },
     { id: LANCEUR_DE_SORTS, type: 'traits', label: 'Lanceur de Sorts de test', source: { book: 'livre-de-base', page: 340 },
       capabilities: { spellcaster: true } },
   ],

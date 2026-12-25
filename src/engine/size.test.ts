@@ -6,8 +6,8 @@ import {
   effectiveSize,
   sizeGap,
   parseSizeLabel,
-  sizeDamageMultiplier,
-  sizeGrantedQualities,
+  partDeTaille,
+  frappeMortelleDeTaille,
   forceOpposedOutcome,
   woundsForSize,
   stepSize,
@@ -15,7 +15,10 @@ import {
   sizeFromProfile,
   type SizeCategory,
 } from './size';
-import type { Characteristics } from './types';
+import { BLESSURES_DU_BANC, sousLesTaillesDuCoup } from './tailles.testkit';
+import type { CharKey, Characteristics } from './types';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { composer } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const CAT = catalogueDuProcessus();
@@ -47,10 +50,10 @@ describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.151-170)', () => {
       Object.fromEntries(Object.entries(SIZE_ORDER).map(([taille, rang]) => [taille, base + rang])) as Record<SizeCategory, number>;
     const catalogueDesTailles = (aBord: number) => catalogueDeTest({
       'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Barèmes du témoin', source: { book: 'livre-de-base' },
-        cranCRB: barre(0), compteAuSurnombre: barre(0), shipboardEnc: barre(aBord), footprintSide: barre(1) },
+        blessures: BLESSURES_DU_BANC, cranCRB: barre(0), compteAuSurnombre: barre(0), shipboardEnc: barre(aBord), footprintSide: barre(1) },
     });
     for (const aBord of [2, 40]) expect(sizeShipboardEnc(catalogueDesTailles(aBord)).petite).toBe(aBord + SIZE_ORDER.petite);
-    expect(() => sizeShipboardEnc(catalogueDeTest({}))).toThrow('sizes.json');
+    expect(() => sizeShipboardEnc(composer({}, { regles: {} }))).toThrow('sizes.json');
   });
   it('Taille effective par défaut = Moyenne (standard implicite, LDB 14 l.128)', () => {
     expect(effectiveSize(undefined)).toBe('moyenne');
@@ -76,17 +79,24 @@ describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.151-170)', () => {
 });
 
 describe('Taille en combat (T2/T3/T4) — LDB 85 l.293-352', () => {
-  it('sizeDamageMultiplier : ×1 si ≤ +1 cat, ×N si ≥ +2', () => {
-    expect(sizeDamageMultiplier('moyenne', 'moyenne', CAT)).toBe(1);
-    expect(sizeDamageMultiplier('grande', 'moyenne', CAT)).toBe(1); // +1 cat → ×1 (no-op)
-    expect(sizeDamageMultiplier('enorme', 'moyenne', CAT)).toBe(2); // +2 → ×2
-    expect(sizeDamageMultiplier('monstrueuse', 'moyenne', CAT)).toBe(3); // +3 → ×3
-    expect(sizeDamageMultiplier('petite', 'moyenne', CAT)).toBe(1); // plus petit → ×1
+  const part = (coeur: '5e' | undefined, taille: SizeCategory, cible: SizeCategory, normal = true) => partDeTaille(taille, cible, { bf: 4, normal }, sousLesTaillesDuCoup(CAT, coeur));
+  it('4e : ×N et Atouts selon l’écart, coup normal ou non (LDB 85 l.360-361)', () => {
+    const rien = { multiplicateur: 1, ajout: 0, atouts: [] };
+    for (const normal of [true, false]) {
+      expect([part(undefined, 'petite', 'moyenne', normal), part(undefined, 'moyenne', 'moyenne', normal), part(undefined, 'grande', 'moyenne', normal), part(undefined, 'enorme', 'moyenne', normal), part(undefined, 'monstrueuse', 'moyenne', normal)]).toEqual([
+        rien, rien, { ...rien, atouts: ['devastatrice'] },
+        { multiplicateur: 2, ajout: 0, atouts: ['devastatrice', 'percutante'] }, { multiplicateur: 3, ajout: 0, atouts: ['devastatrice', 'percutante'] },
+      ]);
+    }
   });
-  it('sizeGrantedQualities : ∅ / Dévastatrice / Dévastatrice+Percutante (cumul)', () => {
-    expect(sizeGrantedQualities('moyenne', 'moyenne', CAT)).toEqual([]);
-    expect(sizeGrantedQualities('grande', 'moyenne', CAT)).toEqual(['devastatrice']); // ids stables
-    expect(sizeGrantedQualities('enorme', 'moyenne', CAT)).toEqual(['devastatrice', 'percutante']);
+  it('5e : le Bonus de Force selon la seule Taille du frappeur, au seul coup normal (CRB 115 l.220-226)', () => {
+    const ajouts = (cible: SizeCategory, normal = true) => (['petite', 'moyenne', 'grande', 'enorme', 'monstrueuse'] as const).map((t) => part('5e', t, cible, normal));
+    const dit = (...n: number[]) => n.map((ajout) => ({ multiplicateur: 1, ajout, atouts: [] }));
+    expect([ajouts('moyenne'), ajouts('monstrueuse'), ajouts('moyenne', false)]).toEqual([dit(0, 0, 4, 4, 8), dit(0, 0, 4, 4, 8), dit(0, 0, 0, 0, 0)]);
+  });
+  it('la Frappe mortelle : un écart ou une Nuée au 4e (LDB 85 l.253, l.362), jamais au 5e (CRB 115 l.218-226, l.308)', () => {
+    const active = (coeur: '5e' | undefined) => [{ size: 'grande' as const }, { size: 'moyenne' as const }, { swarm: true }].map((a) => frappeMortelleDeTaille(a, 'moyenne', sousLesTaillesDuCoup(CAT, coeur)));
+    expect([active(undefined), active('5e')]).toEqual([[true, false, true], [false, false, false]]);
   });
   it('forceOpposedOutcome : autoWin / needCrit / normal', () => {
     expect(forceOpposedOutcome('enorme', 'moyenne', CAT)).toBe('autoWin'); // a ≥ +2 cat
@@ -95,13 +105,14 @@ describe('Taille en combat (T2/T3/T4) — LDB 85 l.293-352', () => {
     expect(forceOpposedOutcome('petite', 'grande', CAT)).toBe('needCrit'); // a plus petit → doit un Critique
   });
   it('woundsForSize : table par catégorie (BF=3, BE=4, BFM=3 → Moyenne 14)', () => {
-    expect(woundsForSize(3, 4, 3, 'moyenne')).toBe(14);
-    expect(woundsForSize(3, 4, 3, 'petite')).toBe(11); // 2·BE+BFM
-    expect(woundsForSize(3, 4, 3, 'tresPetite')).toBe(4); // BE
-    expect(woundsForSize(3, 4, 3, 'minuscule')).toBe(1);
-    expect(woundsForSize(3, 4, 3, 'grande')).toBe(28); // ×2
-    expect(woundsForSize(3, 4, 3, 'enorme')).toBe(56); // ×4
-    expect(woundsForSize(3, 4, 3, 'monstrueuse')).toBe(112); // ×8
+    const BONUS = (k: CharKey) => (k === 'endurance' ? 4 : 3);
+    expect(woundsForSize(BONUS, 'moyenne', CAT)).toBe(14);
+    expect(woundsForSize(BONUS, 'petite', CAT)).toBe(11); // 2·BE+BFM
+    expect(woundsForSize(BONUS, 'tresPetite', CAT)).toBe(4); // BE
+    expect(woundsForSize(BONUS, 'minuscule', CAT)).toBe(1);
+    expect(woundsForSize(BONUS, 'grande', CAT)).toBe(28); // ×2
+    expect(woundsForSize(BONUS, 'enorme', CAT)).toBe(56); // ×4
+    expect(woundsForSize(BONUS, 'monstrueuse', CAT)).toBe(112); // ×8
   });
 });
 
@@ -125,5 +136,14 @@ describe('Agrandir/Réduire — « Utiliser les Tailles » (LDB 85 l.340)', () =
     expect(down1.force).toBe(20);
     expect(down1.agilite).toBe(35); // +5
     expect(resizeBySteps(base, 0)).toEqual(base); // no-op
+  });
+  it('woundsForSize au cœur 5e : sous Moyenne, 2 × BE seul, au moins 1 (CRB 115 l.268-272)', () => {
+    const cat5 = composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' });
+    const tailles = Object.keys(SIZE_ORDER) as SizeCategory[];
+    const de = (be: number) => (k: CharKey) => (k === 'endurance' ? be : 3);
+    const table = (be: number) => tailles.map((taille) => woundsForSize(de(be), taille, cat5));
+    expect(table(4)).toEqual([8, 8, 8, 14, 28, 56, 112]);
+    expect(table(0)).toEqual([1, 1, 1, 6, 12, 24, 48]);
+    expect(tailles.map((taille) => woundsForSize(de(0), taille, CAT))).toEqual([1, 0, 3, 6, 12, 24, 48]);
   });
 });

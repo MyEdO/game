@@ -1,0 +1,113 @@
+[
+  {
+    "id": "equipage",
+    "type": "localisations-de-coque",
+    "label": "équipage",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.573-584"
+    },
+    "frappeEquipage": true
+  },
+  {
+    "id": "avirons",
+    "type": "localisations-de-coque",
+    "label": "avirons",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.573-582"
+    }
+  },
+  {
+    "id": "greement",
+    "type": "localisations-de-coque",
+    "label": "gréement",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.573-582"
+    }
+  },
+  {
+    "id": "coque",
+    "type": "localisations-de-coque",
+    "label": "coque",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.573-582"
+    }
+  },
+  {
+    "id": "equipements",
+    "type": "localisations-de-coque",
+    "label": "équipements",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.573-582"
+    }
+  },
+  {
+    "id": "cargaison",
+    "type": "localisations-de-coque",
+    "label": "cargaison",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.573-582"
+    }
+  },
+  {
+    "id": "gouvernail",
+    "type": "localisations-de-coque",
+    "label": "gouvernail",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.50-58"
+    }
+  },
+  {
+    "id": "superstructure",
+    "type": "localisations-de-coque",
+    "label": "superstructure",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.50-58"
+    }
+  },
+  {
+    "id": "harnachement",
+    "type": "localisations-de-coque",
+    "label": "harnachement",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 29,
+      "note": "EDOC 07 l.336-338"
+    }
+  },
+  {
+    "id": "roues",
+    "type": "localisations-de-coque",
+    "label": "roues",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.341-343"
+    }
+  },
+  {
+    "id": "chargement",
+    "type": "localisations-de-coque",
+    "label": "sièges/chargement",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.345-347"
+    }
+  }
+]

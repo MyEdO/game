@@ -77,6 +77,11 @@ const CAPACITES_DE_TRAIT = { plage: 'indice', parLocalisation: 'parLocalisation'
 type CapaciteDuTrait = keyof typeof CAPACITES_DE_TRAIT;
 const CHAMPS_A_CAPACITE = Object.keys(CAPACITES_DE_TRAIT) as CapaciteDuTrait[];
 
+/** Les Talents et les Compétences que l'entrée ferme à son porteur, et qui la lui ferment, dans les deux sens
+ *  (`incompatibiliteDe`, `engine/acquisitionTalents.ts`). CRB 021 l.394 ; CRB 115 l.174 */
+export const incompatibleSchema = z.array(nommerNoeud(refTypee(enumNomme({ talent: 'Talent', skill: 'Compétence' })), { label: 'Talent ou Compétence' })).min(1);
+export const metaDIncompatible = { label: 'Incompatible avec', hint: 'Talents et Compétences que son porteur ne peut acquérir, et dont le porteur ne peut acquérir celui-ci' } as const;
+
 /** LDB 09 l.200-202 ; CRB 020 l.61-65 */
 export const specialisationDeDressageSchema = specDe('skill', 'dressage');
 
@@ -97,6 +102,8 @@ export function refusDeCapaciteDeTrait(id: string, champ: CapaciteDuTrait, admet
 /** Joker d'un `arg` de Trait d'un statbloc RAW (« Animosité (un au choix) », « Peur (Au choix) ») : il
  *  désigne un choix, jamais une entrée du registre. */
 export const ARG_JOKER = /^(un |une |deux )?au choix$/i;
+/** Combien de Précisions l'`arg` d'un Trait laisse à choisir (`ARG_JOKER`). */
+export const choixDeLArg = (arg: string | undefined): 0 | 1 | 2 => (!ARG_JOKER.test(arg ?? '') ? 0 : /^deux /i.test(arg!) ? 2 : 1);
 
 /**
  * Refus de l'`arg` `arg` sur le Trait `id` quand `refusDeSpec` le refuse parce qu'il ne résout aucune entrée
@@ -189,17 +196,15 @@ export const gibierSchema = nommerChamps(z.strictObject({
 });
 
 /** Une pénalité de port d'armure à une Compétence, d'une pièce ou de son type d'armure : en pourcentage (`valeur`) ou
- *  en DR (`dr`), comptée par pièce, ou une fois par type porté (`parType`). LDB 63 l.12, l.92 ; CRB 087 l.15, l.85 */
+ *  en DR (`dr`). LDB 63 l.12, l.92 ; CRB 087 l.15, l.85 */
 export const penaliteDePortSchema = nommerChamps(
   z.strictObject({
     competence: ref('skill'),
     valeur: z.number().int().negative().optional(),
     dr: z.number().int().negative().optional(),
-    parType: z.literal(true).optional(),
   }).refine((p) => (p.valeur === undefined) !== (p.dr === undefined), { message: 'une pénalité de port porte une valeur ou un DR, un seul des deux' }),
   {
     competence: { label: 'Compétence' }, valeur: { label: 'Pénalité', hint: 'En pourcentage' }, dr: { label: 'Pénalité en DR' },
-    parType: { label: 'Par type d’armure', hint: 'Comptée une fois par type d’armure porté, quel que soit le nombre de pièces' },
   },
 );
 
@@ -211,6 +216,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   ajusteeAuPorteur: z.literal(true).optional(),
   groupesDeManiement: refs('weaponGroup', { sousListe: 'melee', min: 1 }).optional(),
   sansSpecialisation: z.literal(true).optional(),
+  valeur: z.number().int().positive().optional(),
 }).refine((p) => Object.values(p).some((v) => v !== undefined), {
   message: 'Indiquer au moins un écart au profil de l’arme.',
 }), {
@@ -220,6 +226,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   ajusteeAuPorteur: { label: 'Ajustée au porteur' },
   groupesDeManiement: { label: 'Groupes de maniement alternatifs' },
   sansSpecialisation: { label: 'Compétence sans spécialisation imprimée' },
+  valeur: { label: 'Valeur du Test d’attaque', hint: 'Celle que la fiche imprime pour cette attaque, à la place de sa Compétence de combat' },
 });
 
 /** Les clés qui disent la valeur d'un Trait posé : une seule par pose. AA 09 l.184 ; ZI 13 l.31 */
@@ -253,7 +260,7 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
     if (t.alignement !== undefined && !entreeDe('traits', t.id, cat())?.capabilities?.mutationAtSpawn)
       ctx.addIssue({ code: 'custom', path: ['alignement'], message: `Trait « ${t.id} » : sa def ne déclare pas « mutationAtSpawn » — « alignement » ne s'y pose pas.` });
     if (t.profilDArme !== undefined) {
-      if (!armant)
+      if (!armant && !entreeDe('traits', t.id, cat())?.attaque)
         ctx.addIssue({ code: 'custom', path: ['profilDArme'], message: 'Ce Trait ne définit pas de profil d’arme.' });
       else if (source === 'weaponsRanged') {
         if (t.profilDArme.allonge !== undefined)
@@ -360,25 +367,6 @@ const swapGrantSchema = z.union([
  *  TT 03 l.485-487 ; MyEdO/game#6005 */
 export const traitsRetiresSchema = z.array(idDe('trait', undefined, { nue: true }));
 
-/** La note « swap » (`OptionalSwap`, `engine/statEntry.ts`, en dérive) d'un statbloc (Grand Loup ZI 1 l.229, Griffon ZI) : son
- *  `label` source VERBATIM et ses champs d'application. Composée par les `optionals` du Bestiaire (`defs/creatures.ts`)
- *  et par ceux d'une entité de scène (`defs-scenes/scene.ts`). */
-export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
-  note: z.literal('swap'),
-  label: z.string(),
-  remove: traitsRetiresSchema,
-  /** Un ou plusieurs octrois (Vouivre ZI : 4 — 3 caractéristiques + 1 compétence). */
-  grant: listeSansCle(z.array(swapGrantSchema)),
-  /** Les Traits que la note pose à la place des retirés. TNP 23 l.31-33 */
-  ajouteTraits: listeSansCle(z.array(traitInstanceSchema)).optional(),
-  size: sizeCategorySchema.optional(),
-  wounds: z.number().optional(),
-}), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, ajouteTraits: { label: "Traits posés" }, size: { label: "Taille" }, wounds: { label: "Blessures" } }), { label: 'remplacement de Traits' });
-
-/** Le Trait posé du statbloc d'une SCÈNE : la Cible d'un Trait psy y est aussi un individu (`@id`,
- *  EDOC 11 l.648), dont `validateScene` juge l'existence. #3045 */
-export const traitPoseDeSceneSchema = poseDeTrait('scene');
-
 /** `TalentRef` (`src/data/index.ts`) — référence au catalogue (`idDe`) + niveau facultatif (« Maîtrise du combat 2 »).
  *  Porte UNIQUE de la forme `{id, spec?, times?}` : `creatures`, le statbloc de scène et le profil de
  *  PNJ embarqué en dépendent. `refusDeSpec` juge sa spécialisation. Un Talent sans catalogue peut
@@ -395,6 +383,27 @@ export const talentRefSchema = nommerChamps(affinerAvecCatalogues(z.strictObject
     ctx.addIssue({ code: 'custom', path: ['spec'], message: specialisations.message(r.id, r.spec, refus, false) });
   };
 }), { id: { label: "identifiant" }, spec: { label: "spécialisation" }, times: { label: "multiplicateur" } });
+
+/** La note « swap » (`OptionalSwap`, `engine/statEntry.ts`, en dérive) d'un statbloc (Grand Loup ZI 1 l.229, Griffon ZI) : son
+ *  `label` source VERBATIM et ses champs d'application. Composée par les `optionals` du Bestiaire (`defs/creatures.ts`)
+ *  et par ceux d'une entité de scène (`defs-scenes/scene.ts`). */
+export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
+  note: z.literal('swap'),
+  label: z.string(),
+  remove: traitsRetiresSchema,
+  /** Un ou plusieurs octrois (Vouivre ZI : 4 — 3 caractéristiques + 1 compétence). */
+  grant: listeSansCle(z.array(swapGrantSchema)),
+  /** Les Traits que la note pose à la place des retirés. TNP 23 l.31-33 */
+  ajouteTraits: listeSansCle(z.array(traitInstanceSchema)).optional(),
+  /** Les Talents facultatifs de la note. SYL 19 l.39 */
+  ajouteTalents: listeSansCle(z.array(talentRefSchema)).optional(),
+  size: sizeCategorySchema.optional(),
+  wounds: z.number().optional(),
+}), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, ajouteTraits: { label: "Traits posés" }, ajouteTalents: { label: "Talents posés" }, size: { label: "Taille" }, wounds: { label: "Blessures" } }), { label: 'remplacement de Traits' });
+
+/** Le Trait posé du statbloc d'une SCÈNE : la Cible d'un Trait psy y est aussi un individu (`@id`,
+ *  EDOC 11 l.648), dont `validateScene` juge l'existence. #3045 */
+export const traitPoseDeSceneSchema = poseDeTrait('scene');
 
 /** `NavalTraitRef` (`src/data/index.ts`) — Trait ou Amélioration de navire (MDG 12), + Indice éventuel. Son
  *  foyer est `naval-traits.json`, jamais `traits.json` : `traitInstanceSchema` ouvrirait les Traits de
@@ -573,11 +582,11 @@ export type DotationDeMention = z.infer<typeof dotationDeMentionSchema>;
 export const dotationDeTexteSchema = nommerNoeud(nommerChamps(z.strictObject({ text: z.string(), count: countSpecSchema.optional() }), { text: { label: "texte" }, count: { label: "nombre" } }), { label: 'ligne de texte' });
 
 /** Un objet de l'inventaire d'auteur d'un personnage de scène : vrai s'il le porte, ou son port, le nombre d'exemplaires
- *  qu'il en tient et la somme que l'objet tient (`ItemInstance.money`, celle de la Bourse) ; le nombre d'une munition
+ *  qu'il en tient, zéro pour celui de sa fiche que l'auteur lui retire, et la somme que l'objet tient (`ItemInstance.money`, celle de la Bourse) ; le nombre d'une munition
  *  compte ses unités. MyEdO/game#5816 */
 export const objetDAuteurSchema = z.union([
   nommerNoeud(z.boolean(), { nom: 'porté', label: 'porté seulement' }),
-  structureDuDomaine(nommerChamps(z.strictObject({ porte: z.literal(true).optional(), nombre: z.number().int().min(1).optional(), money: moneySchema.optional() }), {
+  structureDuDomaine(nommerChamps(z.strictObject({ porte: z.literal(true).optional(), nombre: z.number().int().nonnegative().optional(), money: moneySchema.optional() }), {
     porte: { label: 'porté' }, nombre: { label: 'nombre d’exemplaires' }, money: { label: 'somme tenue' },
   }, { label: 'avec nombre ou somme' }), { raison: 'l’objet tenu par un personnage de scène, dont seul l’inventaire d’auteur de l’entité porte le port, le nombre et la somme', ticket: 5816 }),
 ]);
@@ -642,6 +651,18 @@ export const dotationSansTexteSchema: z.ZodType<DotationSansTexte> = formesDeDot
  *  objet, que le pool de son trapping (`specsSource`) ne juge pas ; seul l'objet donné (`objetDonneSpecialisableSchema`)
  *  y désigne une entrée de ce pool. */
 export type TrappingRef = FormeDeDotation | Parmi<1, FormeDeDotation | LotDeDotation>;
+/** Un échange de dotations : ce qu'il vise (des objets, les armes de Groupes, des bêtes), et ce que le joueur peut
+ *  recevoir à la place, une arme et sa munition en lot. DPG 20 l.31-43 */
+export const echangeDeDotationSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  objets: refs('trapping', { min: 1 }).optional(),
+  groupes: refs('weaponGroup', { min: 1 }).optional(),
+  betes: refs('creature', { min: 1 }).optional(),
+  contre: listeSansCle(z.array(z.union([objetDeCatalogueSansApparence, lotDeDotationSchema], { error: messageDeFormes })).min(1)),
+}).refine((e) => e.objets || e.groupes || e.betes, { message: 'un échange vise des objets, des Groupes d’armes ou des bêtes.' }), {
+  objets: { label: 'objets échangés' }, groupes: { label: 'Groupes d’armes échangés' }, betes: { label: 'bêtes échangées' }, contre: { label: 'contre' },
+}, { label: 'échange de dotation' }), { raison: 'l’échange qu’une race offre sur les dotations d’une carrière, que seule la race déclare', ticket: 7493 });
+export type EchangeDeDotation = z.infer<typeof echangeDeDotationSchema>;
+
 const autresFormesDesPossessions = [
   dotationDeTexteSchema, dotationDeMentionSchema, dotationDePossessionSchema, sommeSchema, jokerDeDotationSchema,
 ];

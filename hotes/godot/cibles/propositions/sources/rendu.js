@@ -337,8 +337,7 @@
     poserLesPlaces();
     g.tracer?.(etat);
     await document.fonts.ready;
-    /* le nom du cartouche tient sur sa ligne dans le rect du cartouche : sa police se réduit, jamais sa largeur ne croît */
-    document.querySelectorAll('#titre .n').forEach((n) => { for (let t = parseFloat(getComputedStyle(n).fontSize); n.scrollWidth > n.clientWidth && t > 20; t -= 1) n.style.fontSize = `${t - 1}px`; });
+    Kit.serrerLesTitres(document);
     globalThis.RAPPORT_DU_RENDU = {};
   })().catch((e) => { globalThis.RAPPORT_DU_RENDU = { erreur: String(e) }; throw e; });
 }

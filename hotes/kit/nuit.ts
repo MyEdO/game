@@ -19,12 +19,13 @@ import {
   plaqueDuFormulaire,
   saisie,
   saisieALaPlace,
+  texteSurvole,
   type DessinsDeLHote,
 } from './elements';
 import { bourse, cartouche } from './figures';
 import type { Gabarit } from './gabarits';
 import { cadre, esc, moinsPlus, picto, plaque, retour, rond } from './kit';
-import { auxSeparateurs, filet } from './listes';
+import { auxSeparateurs, filet, separateur } from './listes';
 import { sceau } from './marques';
 import { segments } from './saisies';
 import { poste, recitDeLaScene } from './scene';
@@ -217,7 +218,7 @@ function partie(z: Zones, tenue: TenueDeLaNuit, avis: string, d: DessinsDeLHote)
 export function nuit(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', jeux = false, ...tenue }: TenueDeLaNuit & { avis?: string; decor?: string; jeux?: boolean } = {}): string {
   const corps = z['fenetre.corps'] ?? [], couches = de(corps, 'paysage').find((e) => e.id === 'scene/paysage')?.paysage ?? [];
   const nomme = (z['fenetre.titre'] ?? []).map((l) => l.texte).join(' · '), moment = ligneDe(corps, 'scene/moment');
-  const date = ['scene/jour', 'scene/date'].flatMap((id) => ligneDe(corps, id)?.texte ?? []).join(' · '), ciel = de(corps, 'puce').find((p) => p.id === 'scene/ciel');
+  const date = ['scene/jour', 'scene/date'].flatMap((id) => { const l = ligneDe(corps, id); return l ? [texteSurvole(l)] : []; }).join(separateur()), ciel = de(corps, 'puce').find((p) => p.id === 'scene/ciel');
   const aTable = jeux || corps.some((e) => e.id.startsWith('taverne/jeu/'));
   const gauche = servicesDeLaMaison(corps, d) || maison(corps, moment, d);
   const fermer = de(z['fenetre.gestes'] ?? [], 'bouton').find((b) => b.id.startsWith('fenetreFermer'));
@@ -227,7 +228,7 @@ export function nuit(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', jeux 
     nom: nomme, classe: NUIT.classe, decor: decor || d.paysage(couches),
     cadres: [
       cartoucheAuTitre({ icone: d.icone(couches.includes('halte-feu') ? 'temps/nuit' : 'repos/lit'), nom: esc(nomme), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"',
-        sous: [auxSeparateurs(date), ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, 'var(--creme-2)') : ''} ${esc(ciel.libelle)}`] : [])] }),
+        sous: [date, ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, 'var(--creme-2)') : ''} ${esc(ciel.libelle)}`] : [])] }),
       moment && !gauche ? recitDeLaScene({ sur: moment.detail ?? '', textes: [moment.texte] }) : '',
       gauche, soiree(corps, aTable ? 'table' : 'salle', d), friseDuTrajet(corps),
       aTable ? partie(z, tenue, avis, d) : dortoir(z, avis, d),

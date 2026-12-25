@@ -149,7 +149,7 @@ bandeau de jet opposé est celui du combat.
   voie choisie armée, les parts (2 CO chacun), « Réparer la coque ».
 - Verbes : `reparerLeNavire()`, `reparerParLeGroupe()`, `carenerLeNavire()`, `installerLAmelioration(traitId, units?)`.
 - RAW : réparation 1 CO par Blessure, 1d10 heures MDG 13 l.643 ; par le groupe, Charpentier −10 MDG 13 l.641,
-  pièces détachées MDG 15 l.306 ; Salissures MDG 13 l.144-159 ; Améliorations MDG 12 l.195-364 ; pose MDG 15 l.255.
+  pièces détachées MDG 15 l.306 ; Salissures MDG 13 l.144-159 ; Améliorations MDG 12 l.195-364 ; pose MDG 15 l.254.
   Code : `src/noyau/seaVoyageFlow.ts` (`devisDeChantier`, `reparerAuPort`, `reparerParLeGroupe`,
   `portCareenVessel`, `installerLAmelioration`).
 - À valider : une voie à la fois, pas de devis cumulé ; la durée de pose (1d10 jours) et le Métier 50 du constructeur

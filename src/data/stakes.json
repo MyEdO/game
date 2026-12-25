@@ -258,7 +258,8 @@
       "id": "symptomes-des-maladies",
       "type": "regle"
     },
-    "form": "descripteur"
+    "form": "descripteur",
+    "entryCategory": "symptoms"
   },
   {
     "id": "localisation-de-maladie",
@@ -320,7 +321,8 @@
           "note": "CRB 039 l.181"
         }
       }
-    ]
+    ],
+    "entryCategory": "symptoms"
   },
   {
     "id": "maladie-persistance",
@@ -337,7 +339,8 @@
     "rule": {
       "id": "symptomes-des-maladies",
       "type": "regle"
-    }
+    },
+    "entryCategory": "symptoms"
   },
   {
     "id": "maladie-fin-de-duree",
@@ -402,7 +405,8 @@
           "note": "CRB 039 l.197"
         }
       }
-    ]
+    ],
+    "entryCategory": "symptoms"
   },
   {
     "id": "protection-du-soignant",
@@ -440,16 +444,30 @@
     "type": "stakes",
     "label": "Contagion",
     "cascade": "nuit",
-    "template": "Tout Personnage se trouvant dans votre environnement immédiat s'expose à la maladie dont vous êtes porteur et doit effectuer un Test pour en éviter la Contraction une fois par heure entamée d'exposition.",
-    "form": "verbatim",
+    "template": "Échec : la maladie est contractée — incubation, puis ses symptômes. Réussite : aucune infection.",
+    "form": "descripteur",
     "source": {
       "book": "livre-de-base",
-      "page": 189,
-      "note": "LDB 20 l.206"
+      "page": 186,
+      "note": "LDB 20 l.11"
+    },
+    "entryCategory": "maladies"
+  },
+  {
+    "id": "risque-de-maladie",
+    "type": "stakes",
+    "label": "Risque de maladie",
+    "cascade": "nuit",
+    "template": "Au pourcentage annoncé ou moins, le Personnage contracte la maladie. Au-dessus, il n’a rien.",
+    "form": "descripteur",
+    "source": {
+      "book": "sylvania",
+      "page": 32,
+      "note": "SYL 16 l.72"
     },
     "rule": {
-      "id": "touxEternuements",
-      "type": "symptome"
+      "id": "symptomes-des-maladies",
+      "type": "regle"
     }
   },
   {
@@ -514,6 +532,23 @@
         }
       }
     ]
+  },
+  {
+    "id": "fureur-rituelle",
+    "type": "stakes",
+    "label": "Fureur de Khaine",
+    "cascade": "flux",
+    "template": "Raté : la Haine du Groupe adverse.",
+    "form": "descripteur",
+    "rule": {
+      "id": "invocation-de-khaine",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114,
+      "note": "HEPG 49 l.45"
+    }
   },
   {
     "id": "animal-neglige",
@@ -1052,6 +1087,40 @@
     }
   },
   {
+    "id": "equipage-zone-de-mer",
+    "type": "stakes",
+    "label": "Traversée de la zone",
+    "cascade": "voyage",
+    "template": "Le total de DR se lit à la table de la zone : arrivée hâtée, passage tenu, attente avant un nouveau Test, sortie loin de la route, ou retour au point d’entrée.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-orientation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 6,
+      "note": "SWC 02 l.49-67"
+    }
+  },
+  {
+    "id": "mer-zone-prealable",
+    "type": "stakes",
+    "label": "Lecture de la zone",
+    "cascade": "voyage",
+    "template": "Réussi : +{dr} DR au Test de la zone aujourd’hui.",
+    "form": "descripteur",
+    "rule": {
+      "id": "savoir",
+      "type": "skill"
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 6,
+      "note": "SWC 02 l.43, l.54"
+    }
+  },
+  {
     "id": "equipage-phare",
     "type": "stakes",
     "label": "Signal du port",
@@ -1150,7 +1219,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 131,
-      "note": "MDG 15 l.144-145"
+      "note": "MDG 15 l.139"
     }
   },
   {
@@ -1185,6 +1254,23 @@
       "book": "mer-des-griffes",
       "page": 109,
       "note": "MDG 13 l.354-370"
+    }
+  },
+  {
+    "id": "mer-voile-du-poursuivant",
+    "type": "stakes",
+    "label": "Voile du poursuivant",
+    "cascade": "voyage",
+    "template": "Le DR du navire hostile décide du terrain qu'il reprend.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 109,
+      "note": "MDG 13 l.376"
     }
   },
   {
@@ -1566,7 +1652,7 @@
     "type": "stakes",
     "label": "Attelage à l'allure forcée",
     "cascade": "voyage",
-    "template": "Échec : les animaux repassent au pas et chacun teste sa Résistance ou gagne un État Exténué — Échec Impressionnant ou pire de la bête : un État Exténué supplémentaire ; Échec Stupéfiant de la bête : 1d10 Blessures en plus (modifiées par le Bonus d'Endurance, minimum 1). Échec Stupéfiant (−6 DR) du conducteur : tirage sur les Problèmes de véhicule.",
+    "template": "Échec : les animaux repassent au pas et chacun teste sa Résistance. Échec Stupéfiant (−6 DR) du conducteur : tirage sur les Problèmes de véhicule.",
     "form": "descripteur",
     "rule": {
       "id": "conduite-d-attelage",
@@ -1575,7 +1661,24 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 27,
-      "note": "EDOC 07 l.229 (Test par kilomètre, −10 par km déjà couru, Résistance des bêtes) et l.253 (Échec Stupéfiant du conducteur ; aggravation des Échecs de Résistance des bêtes)"
+      "note": "EDOC 07 l.229 (Test par kilomètre, −10 par km déjà couru, Résistance des bêtes) et l.253 (Échec Stupéfiant du conducteur)"
+    }
+  },
+  {
+    "id": "route-bete-au-pas",
+    "type": "stakes",
+    "label": "Bête d'attelage repassée au pas",
+    "cascade": "voyage",
+    "template": "Échec : un État Exténué, un de plus sur un Échec Impressionnant ou pire. Échec Stupéfiant : 1d10 Blessures en plus (modifiées par le Bonus d'Endurance, minimum 1).",
+    "form": "descripteur",
+    "rule": {
+      "id": "resistance",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 27,
+      "note": "EDOC 07 l.229 (Résistance des bêtes repassées au pas) et l.253 (aggravation de leurs Échecs)"
     }
   },
   {
@@ -1745,7 +1848,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 132,
-      "note": "MDG 15 l.197-198 (albatros, −2d10/−1d10) et l.230-232 (feu bleu, +2d10/+1d10)"
+      "note": "MDG 15 l.157 (albatros, −2d10/−1d10) et l.173 (feu bleu, +2d10/+1d10)"
     }
   },
   {
@@ -1762,7 +1865,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.258"
+      "note": "MDG 15 l.257"
     }
   },
   {
@@ -1779,7 +1882,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.259"
+      "note": "MDG 15 l.258"
     }
   },
   {
@@ -1881,7 +1984,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.89 (règle) ; tableau l.132-189"
+      "note": "MDG 15 l.89 (règle) ; tableau l.132-154"
     }
   },
   {
@@ -1898,7 +2001,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.129 (règle) ; tableau l.239-263"
+      "note": "MDG 15 l.129 (règle) ; tableau l.239-262"
     }
   },
   {
@@ -2035,6 +2138,23 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.45-49"
+    }
+  },
+  {
+    "id": "desengagement-poursuivre",
+    "type": "stakes",
+    "label": "Désengagement — poursuivre",
+    "cascade": "flux",
+    "template": "Réussite : vous quittez tous vos autres adversaires et faites un Mouvement vers celui qui s’est désengagé. Échec : vous restez sur place.",
+    "form": "descripteur",
+    "rule": {
+      "id": "desengagement",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 124,
+      "note": "CRB 021 l.510"
     }
   },
   {
@@ -2225,6 +2345,23 @@
     }
   },
   {
+    "id": "pointage-test",
+    "type": "stakes",
+    "label": "Pointage",
+    "cascade": "flux",
+    "template": "Réussi : le tir part sans pénalité. Raté : il part, avec −10 par DR d’échec.",
+    "form": "descripteur",
+    "rule": {
+      "id": "visee-mecanique",
+      "type": "quality"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 104,
+      "note": "DPG 27 l.133"
+    }
+  },
+  {
     "id": "mer-panne-de-vapeur",
     "type": "stakes",
     "label": "Panne de Vapeur",
@@ -2306,7 +2443,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643 ; MDG 15 l.255"
+      "note": "MDG 13 l.641-643 ; MDG 15 l.254"
     }
   },
   {
@@ -2324,6 +2461,159 @@
       "book": "mer-des-griffes",
       "page": 99,
       "note": "Panne de Vapeur, MDG 12 l.324-349"
+    }
+  },
+  {
+    "id": "vol-vent-force",
+    "type": "stakes",
+    "label": "Force du vent",
+    "cascade": "voyage",
+    "template": "Fixe la vitesse de l’appareil et décide s’il peut décoller.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    },
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-vent-direction",
+    "type": "stakes",
+    "label": "Direction du vent",
+    "cascade": "voyage",
+    "template": "Arrière, le vent pousse ; contraire, il freine ; de côté, il demande un louvoyage.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    },
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-revue-du-vent",
+    "type": "stakes",
+    "label": "Revue du vent",
+    "cascade": "voyage",
+    "template": "Le vent tient, ou change d’un cran.",
+    "form": "descripteur",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 07 l.21"
+    },
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-guet",
+    "type": "stakes",
+    "label": "Guet du ciel",
+    "cascade": "voyage",
+    "template": "Réussi : si la tempête se lève, l’appareil peut se poser avant qu’elle ne le touche.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    },
+    "rule": {
+      "id": "perception",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-decollage",
+    "type": "stakes",
+    "label": "Décollage",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.31"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-atterrissage",
+    "type": "stakes",
+    "label": "Atterrissage",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.31"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-atterrissage-dans-la-tempete",
+    "type": "stakes",
+    "label": "Atterrissage dans la tempête",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : l’appareil reste en vol et doit tenir l’air.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.29"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-louvoyage",
+    "type": "stakes",
+    "label": "Louvoyage en vol",
+    "cascade": "voyage",
+    "template": "Réussi : +{pourcentageDuVent} % de vitesse ; échec ou DR négatif : +0 %.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.28"
+    },
+    "rule": {
+      "id": "navigation-louvoyage",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-tenir-l-air",
+    "type": "stakes",
+    "label": "Tenir l’air",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : l’appareil perd de l’altitude.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.29"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
     }
   },
   {
@@ -2409,6 +2699,23 @@
       "book": "livre-de-base",
       "page": 133,
       "note": "LDB 10 l.103"
+    }
+  },
+  {
+    "id": "impact-differe-test",
+    "type": "stakes",
+    "label": "Guider l’impact d’un sort",
+    "cascade": "flux",
+    "template": "Réussi : le lanceur déplace l’impact, d’autant plus loin que son DR est haut ; raté : l’impact dévie au hasard, d’autant plus loin que son DR est bas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "comete-de-cassandora",
+      "type": "spell"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 247,
+      "note": "LDB 48 l.147-149"
     }
   },
   {
@@ -2510,6 +2817,23 @@
     }
   },
   {
+    "id": "chirurgie-extraction",
+    "type": "stakes",
+    "label": "Extraction d’un corps étranger — une passe",
+    "cascade": "flux",
+    "template": "Test étendu de Guérison : le DR cumule vers {drCible}, une demi-heure par passe, sans aucun dégât pour le patient. Cible atteinte : le corps étranger est retiré. Arrêter : le cumul est perdu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "chirurgie",
+      "type": "talent"
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 96,
+      "note": "RM 31 l.33"
+    }
+  },
+  {
     "id": "evaluation-evaluer",
     "type": "stakes",
     "label": "Évaluation",
@@ -2595,6 +2919,23 @@
     }
   },
   {
+    "id": "reparation-d-arme",
+    "type": "stakes",
+    "label": "Réparation d’une arme",
+    "cascade": "flux",
+    "template": "Chaque Test prend une heure et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible ou à l’arrêt, chaque tranche entière de 5 DR répare un point de Dégâts de l’arme. Les heures passées comptent, même sans réparation.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-une-arme-par-le-metier",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 153,
+      "note": "CRB 031 l.17"
+    }
+  },
+  {
     "id": "reparation-d-armure",
     "type": "stakes",
     "label": "Réparation ou ajustement d’une armure",
@@ -2609,7 +2950,22 @@
       "book": "archives-de-l-empire-3",
       "page": 35,
       "note": "ADE3 24 l.17-24"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Réparation d’une armure",
+        "template": "Chaque Test prend une heure et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible ou à l’arrêt, chaque tranche entière de 5 DR rend 1 PA à l’armure. Les heures passées comptent, même sans PA.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 153,
+          "note": "CRB 031 l.21"
+        }
+      }
+    ]
   },
   {
     "id": "perception-detecter",
@@ -2746,6 +3102,74 @@
     }
   },
   {
+    "id": "acquisition-animosite-test",
+    "type": "stakes",
+    "label": "Avoir frôlé la mort",
+    "cascade": "flux",
+    "template": "Échec : une Animosité envers ce qui a failli vous tuer, une Haine si vous l'aviez déjà.",
+    "form": "descripteur",
+    "rule": {
+      "id": "calme",
+      "type": "skill"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 92,
+      "note": "ADE II 09 l.15"
+    }
+  },
+  {
+    "id": "acquisition-trauma-test",
+    "type": "stakes",
+    "label": "Ambition anéantie",
+    "cascade": "flux",
+    "template": "Échec : un Trauma psychologique, un Trait à choisir.",
+    "form": "descripteur",
+    "rule": {
+      "id": "calme",
+      "type": "skill"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 92,
+      "note": "ADE II 09 l.21"
+    }
+  },
+  {
+    "id": "reaction-de-l-interlocuteur",
+    "type": "stakes",
+    "label": "Réaction au Statut",
+    "cascade": "flux",
+    "template": "1-2 : l'interlocuteur ignore le Statut. 9-10 : ses opinions extrêmes changent le Test de 10.",
+    "form": "descripteur",
+    "rule": {
+      "id": "statut",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 50,
+      "note": "LDB 08 l.38-46"
+    }
+  },
+  {
+    "id": "capricieux",
+    "type": "stakes",
+    "label": "Humeur capricieuse",
+    "cascade": "flux",
+    "template": "L'humeur de la créature change le DR du Test, de -2 à +2.",
+    "form": "descripteur",
+    "rule": {
+      "id": "sociabilite",
+      "type": "characteristic"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 90,
+      "note": "MSRC 15 l.149-159"
+    }
+  },
+  {
     "id": "etal-lot",
     "type": "stakes",
     "label": "Les dés de l’étal",
@@ -2791,6 +3215,40 @@
       "book": "livre-de-base",
       "page": 182,
       "note": "LDB 19 l.27-29"
+    }
+  },
+  {
+    "id": "combat-parade-de-corruption",
+    "type": "stakes",
+    "label": "Parade d’un gain de Corruption",
+    "cascade": "combat",
+    "template": "Réussi : {gain} point(s) de Corruption écarté(s). Raté : gagné(s).",
+    "form": "descripteur",
+    "rule": {
+      "id": "invocation-d-atharti",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
+    }
+  },
+  {
+    "id": "combat-parade-de-corruption-aggravee",
+    "type": "stakes",
+    "label": "Parade risquée d’un gain de Corruption",
+    "cascade": "combat",
+    "template": "Réussi : {gain} point(s) de Corruption écarté(s). Raté : gagné(s), et autant de plus que de DR d’échec.",
+    "form": "descripteur",
+    "rule": {
+      "id": "invocation-d-atharti",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
     }
   },
   {
@@ -2879,6 +3337,23 @@
     }
   },
   {
+    "id": "combat-agonie",
+    "type": "stakes",
+    "label": "Agonie",
+    "cascade": "combat",
+    "template": "Jusqu'à 10 par État Hémorragique : la mort. Un double vous fait perdre un État Hémorragique.",
+    "form": "descripteur",
+    "rule": {
+      "id": "hemorragique",
+      "type": "etat"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 169,
+      "note": "LDB 16 l.105 ; AA 07 l.7"
+    }
+  },
+  {
     "id": "combat-crb-hemorragie",
     "type": "stakes",
     "label": "Perte de sang",
@@ -2893,6 +3368,23 @@
       "book": "core-rulebook-5e",
       "page": 185,
       "note": "CRB 042 l.53-55"
+    }
+  },
+  {
+    "id": "combat-crb-agonie",
+    "type": "stakes",
+    "label": "Agonie",
+    "cascade": "combat",
+    "template": "Jusqu'au nombre de vos États Hémorragique : la mort. Un 10 vous fait perdre un État Hémorragique.",
+    "form": "descripteur",
+    "rule": {
+      "id": "hemorragique",
+      "type": "etat"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 185,
+      "note": "CRB 042 l.55"
     }
   },
   {
@@ -2921,6 +3413,23 @@
       "book": "livre-de-base",
       "page": 85,
       "note": "LDB 85"
+    }
+  },
+  {
+    "id": "esquive-du-jet",
+    "type": "stakes",
+    "label": "Esquive d’un jet",
+    "cascade": "combat",
+    "template": "Test opposé d’Esquive contre le tir — vous l’emportez : le jet vous manque. Le tireur l’emporte : le jet vous touche, d’autant plus fort que sa marge de DR est grande.",
+    "form": "descripteur",
+    "rule": {
+      "id": "esquive",
+      "type": "skill"
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.66"
     }
   },
   {
@@ -3183,9 +3692,9 @@
   {
     "id": "navire-localisation",
     "type": "stakes",
-    "label": "Localisation d’un Critique de navire",
+    "label": "Localisation d’un Critique de véhicule",
     "cascade": "combat",
-    "template": "Un d100 tire la Localisation du navire que le Critique endommage, dans la colonne de son gréement.",
+    "template": "Un d100 tire la Localisation du véhicule que le Critique endommage.",
     "form": "descripteur",
     "rule": {
       "id": "critiques-de-bateau",
@@ -3200,9 +3709,9 @@
   {
     "id": "navire-critique",
     "type": "stakes",
-    "label": "Critique de navire",
+    "label": "Critique de véhicule",
     "cascade": "combat",
-    "template": "Un d10 sur le tableau des Critiques de la Localisation : la ligne tirée dit l’avarie du navire et ce qu’elle fait subir à son équipage.",
+    "template": "Un dé sur le tableau des Critiques de la Localisation : la ligne tirée dit l’avarie du véhicule et ce qu’elle fait subir à ceux qu’il porte.",
     "form": "descripteur",
     "rule": {
       "id": "critiques-de-bateau",
@@ -3255,6 +3764,23 @@
       "book": "aux-armes",
       "page": 120,
       "note": "AA 10 l.114"
+    }
+  },
+  {
+    "id": "vents-reperes",
+    "type": "stakes",
+    "label": "Vents repérés",
+    "cascade": "combat",
+    "template": "Réussite : la force des Vents vous est connue, à vous et à votre camp.",
+    "form": "descripteur",
+    "rule": {
+      "id": "seconde-vue",
+      "type": "talent"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 238,
+      "note": "LDB 46 l.181"
     }
   },
   {
@@ -3555,7 +4081,22 @@
       "book": "livre-de-base",
       "page": 166,
       "note": "LDB 15 l.76 (Saut), l.80-84 (Chute)"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Saut",
+        "template": "Réussite, au DR que demande la distance : le gouffre est franchi. Sinon, vous manquez le bord et tombez — {metres} m de chute, 3 Dégâts par mètre, réduits par le seul Bonus d’Endurance (PA ignorés) ; si les Blessures perdues le dépassent, un Test de Résistance raté vous met À Terre, avec un Coup critique à la jambe.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 156,
+          "note": "CRB 032 l.21, l.39 (Saut) ; CRB 037 l.45 (Chute)"
+        }
+      }
+    ]
   },
   {
     "id": "embuscade-reperer",
@@ -3570,6 +4111,38 @@
       "book": "livre-de-base",
       "page": 157,
       "note": "LDB 13 l.67"
+    }
+  },
+  {
+    "id": "initiative-test-dr",
+    "type": "stakes",
+    "label": "Initiative — Test d’Initiative",
+    "cascade": "combat",
+    "template": "Le DR obtenu donne l’ordre du combat, du plus haut au plus bas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "initiative",
+      "type": "characteristic"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 156,
+      "note": "LDB 13 l.39"
+    }
+  },
+  {
+    "id": "initiative-test-agilite",
+    "type": "stakes",
+    "label": "Égalité d’Initiative — Test d’Agilité opposé",
+    "cascade": "combat",
+    "rule": {
+      "id": "tests-opposes",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 156,
+      "note": "LDB 13 l.31"
     }
   },
   {
@@ -3617,6 +4190,37 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 46 l.144"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Réussite : votre concentration tient, la réserve de DR reste acquise. Échec : vous perdez 1d10 DR de votre réserve et vous subissez une Incantation Imparfaite Mineure, +10 au jet par DR perdu.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 l.65"
+        }
+      }
+    ]
+  },
+  {
+    "id": "focalisation-gardee",
+    "type": "stakes",
+    "label": "Focalisation suspendue",
+    "cascade": "combat",
+    "template": "Réussite : vous gardez la réserve de DR de votre Focalisation. Échec : elle est perdue.",
+    "form": "descripteur",
+    "rule": {
+      "id": "garde-de-la-focalisation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 236,
+      "note": "CRB 070 l.59"
     }
   },
   {
@@ -4237,6 +4841,20 @@
     }
   },
   {
+    "id": "intrigue",
+    "type": "stakes",
+    "label": "Intrigue",
+    "cascade": "flux",
+    "template": "Le DR final dit comment la cible reçoit l’acte : ce qu’elle en pense, ce que l’intrigant apprend, ou s’il est démasqué.",
+    "form": "descripteur",
+    "entryCategory": "methodesDIntrigue",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 122,
+      "note": "HEPG 51 l.151-219"
+    }
+  },
+  {
     "id": "variante-de-carriere",
     "type": "stakes",
     "label": "Jet optionnel de la carrière",
@@ -4290,6 +4908,34 @@
       "book": "archives-de-l-empire-2",
       "page": 50,
       "note": "ADE II 03 l.496, l.514"
+    }
+  },
+  {
+    "id": "piege-a-reperer",
+    "type": "stakes",
+    "label": "Piège — le repérer",
+    "cascade": "flux",
+    "template": "Réussi : le Personnage voit le piège avant de le déclencher. Échec : le piège se déclenche.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "salzenmund",
+      "page": 130,
+      "note": "Salzenmund 67 l.87-91"
+    }
+  },
+  {
+    "id": "piege-a-eviter",
+    "type": "stakes",
+    "label": "Piège — lui échapper",
+    "cascade": "flux",
+    "template": "Réussi : le Personnage échappe au piège déclenché. Échec : le piège le prend.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "salzenmund",
+      "page": 130,
+      "note": "Salzenmund 67 l.87-91"
     }
   },
   {
@@ -4646,6 +5292,125 @@
       "book": "reikland-miscellanea",
       "page": 130,
       "note": "RM 48 l.433"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-terre-corrompue",
+    "type": "stakes",
+    "label": "Terre corrompue — résister à la malepierre",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage emporte la malepierre sans dommage. Échec : il gagne 1 point de Corruption.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 20,
+      "note": "SYL 09 l.71"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-observateur",
+    "type": "stakes",
+    "label": "Observateur — surprendre le rôdeur",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage prend le voleur sur le fait. Échec : un petit objet a quitté son paquetage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 23,
+      "note": "SYL 09 l.143"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-le-gibet",
+    "type": "stakes",
+    "label": "La victime du gibet — la morsure",
+    "cascade": "voyage",
+    "template": "Réussi : la morsure reste sans suite. Échec : la plaie s’infecte, une Blessure purulente.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 25,
+      "note": "SYL 10 l.36"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-esprits-maudits",
+    "type": "stakes",
+    "label": "Esprits maudits — surveiller son paquetage",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage prend le voleur sur le fait. Échec : un petit objet a quitté son paquetage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 27,
+      "note": "SYL 11 l.39"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-tapis-de-tritons",
+    "type": "stakes",
+    "label": "Créatures des marais — passer sans les toucher",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage traverse sans frôler les tritons. Échec : il gagne 1 point de Corruption.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 27,
+      "note": "SYL 11 l.41"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-ils-voient",
+    "type": "stakes",
+    "label": "Ils voient — soutenir le regard",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage détourne les yeux à temps. Échec : il subit une exposition mineure à la Corruption.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 27,
+      "note": "SYL 11 l.42"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-lumiere-des-profondeurs",
+    "type": "stakes",
+    "label": "Lumière des profondeurs — rester à bord",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage repousse les mains spectrales. Échec : elles l’entraînent par-dessus bord.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 23,
+      "note": "SYL 09 l.145"
     }
   }
 ]

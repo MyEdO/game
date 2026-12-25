@@ -352,6 +352,17 @@
     "folder": "Cadre de campagne"
   },
   {
+    "id": "gm-screen-individual-pages",
+    "type": "books",
+    "label": "GM Screen Individual Pages",
+    "abbr": "GMI",
+    "dir": "Source/GM Screen Individual Pages",
+    "pdf": "GM Screen Individual Pages.pdf",
+    "language": "VO",
+    "folder": "Cadre de campagne",
+    "sansFolio": true
+  },
+  {
     "id": "hirelings-of-the-old-world",
     "type": "books",
     "label": "Hirelings of the Old World",

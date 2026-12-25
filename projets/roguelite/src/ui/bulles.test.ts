@@ -5,6 +5,7 @@ import { gesteDeTalent, installerLesBulles } from '../../../../hotes/pions/avent
 import { achat } from './pieces';
 import { entreeDe } from '../../../../src/data/schemas/catalogue/catalogue';
 import { JEU_DU_ROGUELITE } from '../noyau';
+import { texteDe } from '../../../../src/lib/insecables.testkit';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 
 beforeAll(installerLesBulles);
@@ -33,8 +34,8 @@ describe('le texte du livre dans un aperçu', () => {
   it('rend le tableau de « Magie des Arcanes » en table, ses en-têtes et ses rangées, sans barre de Markdown', () => {
     const apercu = survoler(rendre(achat({ verbe: 'Apprendre', prix: 200, avoir: 900, commande: gesteDeTalent({ nom: 'Magie des Arcanes', texte: entreeDe('talents', 'magie-des-arcanes', composerLeJeu(JEU_DU_ROGUELITE.composition))!.desc }) })));
     const table = apercu.querySelector('.corps-apercu table')!;
-    expect([...table.querySelectorAll('thead th')].map((c) => c.textContent)).toEqual(['Nbre de Sorts actuellement connus', 'Coût en PX pour un nouveau sort']);
-    expect([...table.querySelectorAll('tbody tr')][0].textContent).toBe('Bonus d\'Intelligence x 1100 PX');
+    expect([...table.querySelectorAll('thead th')].map((c) => c.textContent)).toEqual(['Number of Spells currently known', 'XP Cost for a new Spell']);
+    expect(texteDe(table.querySelector('tbody tr'))).toBe('Up to 5100 XP');
     expect(apercu.textContent).not.toContain('|');
   });
 });

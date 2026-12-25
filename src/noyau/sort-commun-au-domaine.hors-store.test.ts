@@ -25,7 +25,7 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bus, EVT } from './bus';
 import { draineCascade } from './cascade.testkit';
-import { applyCast, applyFocusInterruption } from './combatFlow';
+import { applyCast, applyFocusInterruption, domaineDuContrecoup } from './combatFlow';
 import { effetsDeLAppel, zonesQuiDurentEnVue } from './effetsDeLAppel';
 import type { Jeu } from './etat';
 import { zoneSansEffetSur } from './monde/zones';
@@ -154,7 +154,8 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
 });
 
 /** Les contrecoups que le jeu met à la table, chacun avec son contexte. */
-const contrecoups = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.incantationImparfaite ? [e.incantationImparfaite] : []));
+const contrecoups = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.incantationImparfaite ? [{ ...e.incantationImparfaite, domaine: domaineDuContrecoup(lanceurDe(e.incantationImparfaite.casterId), e.incantationImparfaite, banc.getState().catalogue) }] : []));
+const lanceurDe = (id: string) => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!;
 const vivant = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const couleurDe = (domaine: string) => findDomainById(domaine)!.couleur;
 const etat = () => banc.getState() as unknown as Jeu;
@@ -187,7 +188,7 @@ describe('l’application d’un sort commun lit le Domaine de son lanceur', () 
   it('Sorcellerie : Imparfaite Mineure et Corruption, sauf composant (LDB 49 l.5)', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'magie-sorcellerie': true }) });
     lancer(duel('sorcellerie'), 'carreau');
-    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domainId: 'sorcellerie', sorceryCorruption: true })]);
+    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domaine: 'sorcellerie', sorceryCorruption: true })]);
     banc.abandonner();
     const muni = duel('sorcellerie');
     muni.mage.items = [objetDeTest('composant-d-incantation', { sortLie: 'carreau' })];
@@ -199,7 +200,7 @@ describe('l’application d’un sort commun lit le Domaine de son lanceur', () 
 
   it('le contrecoup d’une Incantation critique est celui du Domaine du lanceur', () => {
     lancer(duel('lumiere'), 'chute', { ...lance, roll: 11, isCritical: true });
-    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domainId: 'lumiere' })]);
+    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domaine: 'lumiere' })]);
   });
 });
 
@@ -218,7 +219,7 @@ describe('la Focalisation d’un sort commun lit le Domaine de son lanceur', () 
     banc.getState().jetLancer('cascade', id);
     banc.getState().jetImposerLeResultat('cascade', de, id);
     banc.getState().jetValider('cascade');
-    return contrecoups().map(({ severity, domainId }) => [severity, domainId]);
+    return contrecoups().map(({ severity, domaine }) => [severity, domaine]);
   }
 
   it('critique : son contrecoup est celui du Domaine ; en mer, Majeur pour la Vie (MDG 02 l.186)', () => {
@@ -240,7 +241,7 @@ describe('la Focalisation d’un sort commun lit le Domaine de son lanceur', () 
     const { mage } = duel('lumiere');
     mage.focus = { spell: 'carreau', dr: 2 };
     applyFocusInterruption(banc.getState, banc.setState, mage);
-    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domainId: 'lumiere' })]);
+    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domaine: 'lumiere' })]);
   });
 });
 
@@ -254,7 +255,7 @@ describe('la zone d’un sort commun garde le Domaine de son lanceur', () => {
       return { zone, ghur: combattantDeTest({ traits: [{ id: 'manifestation-de-ghur' }] }) };
     };
     const bete = poser('bete');
-    expect(zoneSansEffetSur(bete.zone, bete.ghur)).toEqual({ motif: 'immuniteAuDomaine', sort: BRASIER_COMMUN.id });
+    expect(zoneSansEffetSur(bete.zone, bete.ghur)).toEqual({ motif: 'immuniteAuxSorts', sort: BRASIER_COMMUN.id });
     expect(zonesQuiDurentEnVue(etat())).toEqual([expect.objectContaining({ couleur: couleurDe('bete') })]);
     const feu = poser('feu');
     expect(zoneSansEffetSur(feu.zone, feu.ghur)).toBeNull();

@@ -2,15 +2,15 @@
  * Naissance d'un familier en Personnage : les Caractéristiques de son espèce, ses Compétences, ses Talents et ses
  * réserves de départ, écrits sur sa Possession de nature `bete`. ADE3 68 l.5-41 ; VDM 13 l.401-440 ; #7465
  */
-import type { Combatant, SkillInstance } from './types';
+import { CHAR_LABELS, type Combatant, type SkillInstance } from './types';
 import { designateSlot, parseRefKey, refKey, skillSlots, talentSlotsUpTo } from './careerSlots';
 import {
   augmenterLaCompetence, poolDuJoker, rollCharacteristics, skillCharacteristicById, speciesSkillDefaults, variationDEspece,
 } from './character';
 import { doterLePorteur } from './bourse';
-import { rollDice, type RNG } from './dice';
+import { totalDuDe, type SourceDeDes } from './dice';
 import { estDisponibiliteTestee } from './disponibilite';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, resoudreLesDotations } from './items';
+import { canauxDuDomaine, contexteDeNaissanceDObjet, itemFromTrappingById, resoudreLesDotations } from './items';
 import { estNeeEnPersonnage, profilDeLaBete, type Possession } from './possession';
 import { sizeFromTraits, type SizeCategory } from './size';
 import { isOptionalNote } from './statEntry';
@@ -21,8 +21,10 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { competencesLuesSous } from '../data/schemas/catalogue/ids';
 import { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { trappingRefLabel } from '../data/schemas/catalogue/libelles';
 import { estDotationDObjet } from '../data/schemas/catalogue/objets';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 
 type Bete = Possession & { nature: 'bete' };
@@ -103,8 +105,12 @@ function exigerLesChoix(quoi: 'skill' | 'talent', choisis: readonly RefDesignee[
   if (fautif) throw new Error(`Naissance du familier : « ${refKey(fautif.id, fautif.spec)} » n'est pas offert, ou l'est déjà pris (ADE3 68 l.41 ; VDM 13 l.424).`);
 }
 
-/** L'entrée `id` se spécialise-t-elle par Domaine : Focalisation, Magie des Arcanes ? Les deux portent l'id du Domaine
- *  (`focusSpecOf`, `engine/magic.ts`). */
+/** La spécialisation de l'entrée `quoi` sous le Domaine `domaine` : pour la Focalisation, le Vent qui le canalise
+ *  (`canauxDuDomaine`). LDB 50 l.43 */
+const specDuDomaine = (quoi: 'skill' | 'talent', domaine: string, cat: Catalogue): string =>
+  (quoi === 'skill' ? canauxDuDomaine(domaine, cat)[0] : domaine);
+
+/** L'entrée `id` se spécialise-t-elle par Domaine : Focalisation, Magie des Arcanes ? */
 function parDomaine(quoi: 'skill' | 'talent', id: string | undefined, cat: Catalogue): boolean {
   const source = entreeDe(quoi === 'skill' ? 'skills' : 'talents', id, cat)?.specsSource;
   return source === 'winds' || source === 'arcaneDomains';
@@ -116,7 +122,7 @@ function sousLeDomaine<A extends Emplacement>(quoi: 'skill' | 'talent', emplacem
   const { empreinte } = garanti(entreeDe('domains', domaine, cat), domaine, 'Domaine de création');
   const empreintes = collectionDuCatalogue('domains', cat).flatMap((d) => d.empreinte ?? []);
   return emplacements.flatMap((a): (A | RefDesignee)[] => {
-    if ('id' in a && a.choix != null && parDomaine(quoi, a.id, cat)) return [{ id: a.id, spec: domaine }];
+    if ('id' in a && a.choix != null && parDomaine(quoi, a.id, cat)) return [{ id: a.id, spec: specDuDomaine(quoi, domaine, cat) }];
     if (quoi === 'skill' || !refsDe(quoi, a, cat).every((r) => empreintes.some((e) => memeRef(e, r)))) return [a];
     return empreinte ? [empreinte] : [];
   });
@@ -129,7 +135,7 @@ function designerLeDomaine(porteur: Combatant, carriere: string, domaine: string
   const dernier = Math.max(...niveaux.map((n) => n.level));
   const slots = [...skillSlots(niveaux, dernier, cat), ...talentSlotsUpTo(niveaux, dernier, cat)];
   for (const slot of slots.filter((x) => x.needsChoice))
-    for (const o of slot.options) if (o.optionId && parDomaine(slot.kind, o.optionId, cat)) designateSlot(porteur, carriere, slot, o.optionId, domaine, slots, cat);
+    for (const o of slot.options) if (o.optionId && parDomaine(slot.kind, o.optionId, cat)) designateSlot(porteur, carriere, slot, o.optionId, specDuDomaine(slot.kind, domaine, cat), slots, cat);
 }
 
 /** L'espèce de naissance de la bête `bete`, sous le Domaine de sa `creation` (`sousLeDomaine`), et sa fiche du
@@ -249,8 +255,8 @@ export function choixDesEmplacements(bete: Bete, pris: readonly string[], cat: C
   };
 }
 
-/** La bête `bete` née en Personnage sous l'espèce de sa fiche (`especeDeNaissance`), aux `choix` du joueur, tirée sur
- *  `rng` : Caractéristiques figées (`charsRolled`), sans le tirage de ses Traits appris (`valeursDesTraitsAppris`) que le
+/** La bête `bete` née en Personnage sous l'espèce de sa fiche (`especeDeNaissance`), aux `choix` du joueur, aux dés
+ *  du flux `personnage:<uid>` de `des` : Caractéristiques figées (`charsRolled`), sans le tirage de ses Traits appris (`valeursDesTraitsAppris`) que le
  *  tableau de l'espèce remplace, Compétences, Talents, aucun sort (VDM 13 l.284), Destin, Résilience et leurs réserves pleines. Sa progression est
  *  celle de la 4e (`cleDeProgression`, `progression` absente), l'édition de sa carrière, quel que soit son maître (maison). Elle entre au
  *  Niveau 1 de la seule carrière ouverte à son espèce (`careersForSpecies`). Refuse une bête sans espèce de naissance ou
@@ -260,7 +266,7 @@ export function choixDesEmplacements(bete: Bete, pris: readonly string[], cat: C
  *  ses armes quand l'espèce les laisse choisir (`armesDeNaissance`), et ses `armes` naissent dans ses `items`, Possessions
  *  de départ. PURE.
  *  ADE3 68 l.5-41 ; ADE3 72 ; VDM 13 l.382-386, l.401-440, l.495-501 ; LDB 85 l.393-401 */
-export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, rng: RNG, cat: Catalogue = catalogueDuProcessus(), creation?: CreationDuFamilier): Bete {
+export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus(), creation?: CreationDuFamilier): Bete {
   if (estNeeEnPersonnage(bete)) throw new Error(`Naissance du familier : « ${bete.uid} » est déjà un Personnage (ADE3 68 l.5).`);
   const { fiche, espece } = naissanceDe(bete, cat, creation);
   const quotas = quotasDe(espece);
@@ -277,7 +283,8 @@ export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, rng: RNG
   const carrieres = careersForSpecies(espece, false, cat);
   if (carrieres.length !== 1) throw new Error(`Naissance du familier : ${carrieres.length} carrières ouvertes à « ${espece.id} », une attendue (ADE3 72).`);
 
-  const charsRolled = rollCharacteristics(espece, rng, '4e');
+  const flux = des(`personnage:${bete.uid}`);
+  const charsRolled = rollCharacteristics(espece, (de, k) => totalDuDe(de, flux(de, dataLabel(CHAR_LABELS[k]))), '4e');
   const skills: SkillInstance[] = [];
   for (const r of choix.plus5) augmenterLaCompetence(skills, r, 5, cat, espece.id);
   for (const r of choix.plus3) augmenterLaCompetence(skills, r, 3, cat, espece.id);
@@ -307,7 +314,7 @@ export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, rng: RNG
   const contexte = contexteDeNaissanceDObjet(porteur, cat);
   let n = 0;
   const uidNeuf = () => `${bete.uid}-depart-${++n}`;
-  const dotees = doterLePorteur(resoudreLesDotations(fiche.trappings.filter(estDotationDObjet), (de) => rollDice(de, rng)), uidNeuf, contexte, undefined, cat).items
+  const dotees = doterLePorteur(resoudreLesDotations(fiche.trappings.filter(estDotationDObjet), (de, ref) => totalDuDe(de, flux(de, trappingRefLabel(ref, cat)))), uidNeuf, contexte, undefined, cat).items
     .filter((i) => !espece.armesDeNaissance || (i.kind !== 'melee' && i.kind !== 'distance'));
   const armes = (choix.armes ?? []).map((id) => garanti(itemFromTrappingById(id, uidNeuf, undefined, contexte, cat), id, 'arme de naissance'));
   const valeurs = Object.entries(bete.valeursDesTraitsAppris ?? {}).filter(([id]) => !entreeDe('traits', id, cat)?.bonusDeCaracteristiqueAppris);

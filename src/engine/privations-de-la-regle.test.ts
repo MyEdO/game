@@ -5,6 +5,7 @@ import { REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, type LivreDeTest } from '..
 import { blesseDeTest, combattantDeTest } from './combattantDeTest.testkit';
 import { d10, makeRNG } from './dice';
 import { applyExposureFailure, perilDExposition } from './exposure';
+import { perteSansCritique } from './conditions';
 import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { faitsDe } from './faits';
 import type { Coeur } from './modeleDeProgression';
@@ -47,11 +48,11 @@ const rng = () => makeRNG(1);
  *  du Test suivant de soif. */
 function privations(cat: Cat) {
   const gele = heros();
-  applyExposureFailure(gele, 1, d10(rng()), 'froid', 0, cat);
+  applyExposureFailure(gele, 1, d10(rng()), 'froid', 0, cat, perteSansCritique(cat));
   const affame = heros();
   const faim = faitsDe(testDePrivation(affame, 'faim', false, rng(), cat).log).find((f) => f.genre === 'privation');
   const transi = blesseDeTest(1, { kind: 'heros' });
-  applyExposureFailure(transi, 3, d10(rng()), 'froid', 0, cat);
+  applyExposureFailure(transi, 3, d10(rng()), 'froid', 0, cat, perteSansCritique(cat));
   const assoiffe = blesseDeTest(1, { kind: 'heros', thirst: { days: 1, tests: 1, failures: 1 } });
   testDePrivation(assoiffe, 'soif', false, rng(), cat);
   return {

@@ -57,6 +57,7 @@ import { jouerPourLIA } from './cascade';
 import { WORLD_STEP_OWNER } from './pendings';
 import { ecrireActeur } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 import { designeLeLieu, ecrireLaCarte, lieuxParDistance, placeById } from './worldMap';
 import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
 import { applyVesselCrewLoss } from './shipCrew';
@@ -206,9 +207,9 @@ export function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: Homme
   return true;
 }
 
-/** Les hommes en nombre des compagnies `ids` de `s`, un combattant de chaque profil et combien il en vaut. */
+/** Les hommes en nombre des compagnies `ids` de `s`, un combattant de chaque profil aux faces de sa graine, et combien il en vaut. */
 export const hommesEnNombre = (s: Pick<Jeu, 'compagnies'>, ids: readonly IdDeCompagnie[], cat: Catalogue): { homme: Combatant; nombre: number }[] =>
-  ids.flatMap((id) => troupesDe(compagnieParId(s, id)?.effectif)).map(({ id: ref, nombre }) => ({ homme: spawnEnemy({ ref }, ref, undefined, undefined, cat), nombre }));
+  ids.flatMap((id) => troupesDe(compagnieParId(s, id)?.effectif)).map(({ id: ref, nombre }) => ({ homme: spawnEnemy({ ref }, ref, undefined, sourceDeLaGraine, undefined, cat), nombre }));
 
 /** Engage en fiches, au siège du monde, les hommes en nombre de chaque compagnie de `camps`, si aucun des deux camps ne passe
  *  `HOMMES_AU_PLATEAU` ni n'est celui du groupe à la tête d'hommes en nombre, qui n'ont pas de place parmi ses héros ; un homme que le recrutement refuse y reste en nombre. */

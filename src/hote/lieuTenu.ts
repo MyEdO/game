@@ -6,14 +6,15 @@
 import {
   catalogueDu,
   formatDice,
+  formatEffetSigne,
   formatMoney,
   humanizeRefus,
-  libelleDeDifficulte,
-  coeurDeLaPartie,
   lieuTenuEnVue,
   type Catalogue,
   type IconId,
   type Jeu,
+  libelleDeDifficulte,
+  coeurDeLaPartie,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { enTete, listeEt, pluriel, t } from '../i18n';
@@ -26,13 +27,11 @@ type Partie = Jeu & { readonly catalogue?: Catalogue };
 type Lieu = NonNullable<ReturnType<typeof lieuTenuEnVue>>;
 type Poste = Lieu['postes'][number];
 type Fermable = Lieu['indemniser'];
-type Effet = Lieu['humeurs'][number]['facteurs'][number]['effet'];
 type Service = Pick<Entite, 'elements' | 'page'>;
 
 /** Les services du lieu à tenir, leur dessin. */
 const SERVICES = { hommes: 'objet/bouclier', travaux: 'objet/marteau', chefs: 'objet/couronne', habitants: 'scenario/village' } as const satisfies Record<string, IconId>;
 const DESSINS_DES_POSTES: Record<Poste['poste'], IconId> = { garnison: 'objet/bouclier', guet: 'interface/oeil', milice: 'scenario/village' };
-const DESSINS_DES_TRAVAUX: Partial<Record<string, IconId>> = { 'condamner-les-portes': 'interface/verrou', 'raser-les-faubourgs': 'objet/marteau', 'remplir-les-douves': 'meteo/pluie' };
 
 /** Le verbe qui referme le lieu tenu et rend l'écran du lieu, que la page joue elle-même. */
 const QUITTER = 'quitterLeLieuTenu';
@@ -41,7 +40,6 @@ export const quitteLeLieuTenu = (jeu: object): boolean => 'type' in jeu && jeu.t
 
 const nombre = (n: number) => n.toLocaleString('fr');
 const compte = (cle: 'hommes' | 'jours' | 'compte' | 'aFaire', n: number) => t(`ecran.lieuTenu.${cle}`, { n: nombre(n), s: pluriel(n) });
-const effet = ({ sign, dice }: Effet) => `${sign < 0 ? '−' : '+'}${formatDice(dice)}`;
 /** Le nom d'une faction en tête d'une fiche, sans son article. */
 export const sansArticle = (nom: string) => enTete(nom.replace(/^(?:L['’]|Les? |La )/u, ''));
 
@@ -82,13 +80,13 @@ export function zonesDuLieuTenu(etat: Partie, tenue: TenueAuCommerce): Partial<Z
   const { commandes } = lieu;
   const pied = commandes.length ? t('ecran.lieuTenu.commande', { postes: listeEt(commandes.map((p) => t(`tour.poste.${p}`))), lieu: lieu.nom })
     : lieu.enPropre ? t('ecran.lieuTenu.tient', { lieu: lieu.nom })
-      : lieu.tenant ? t(/^Les /.test(lieu.tenant) ? 'ecran.lieuTenu.tenus' : 'ecran.lieuTenu.tenu', { tenant: lieu.tenant }) : t('ecran.lieuTenu.sansTenant');
+      : lieu.tenant ? t('ecran.lieuTenu.tenant', { tenant: lieu.tenant }) : t('ecran.lieuTenu.sansTenant');
   const siens = lieu.postes.flatMap(({ poste, chef }) => (chef?.heros !== undefined && commandes.includes(poste) ? [avecIcone(puce(chef.heros, t('ecran.lieuTenu.chef', { poste: t(`tour.poste.${poste}`) }), null), 'objet/couronne')] : []));
   return {
     'exploration.lieu': [avecIcone(entite('lieu', lieu.nom, [
       ligne('sous', sousDuLieu(lieu)), ligne('services', t('ecran.lieuTenu.tenir')), ligne('pied', pied), ...siens,
     ]), 'scenario/siege')],
-    'commerce.services': (Object.keys(SERVICES) as (keyof typeof SERVICES)[]).flatMap((id) => (contenu[id] ? [avecIcone({ ...entite(id, t(`ecran.lieuTenu.service.${id}`), []), ...contenu[id] }, SERVICES[id])] : [])),
+    'commerce.services': (Object.entries(SERVICES) as [keyof typeof SERVICES, IconId][]).flatMap(([id, icone]) => (contenu[id] ? [{ ...entite(id, t(`ecran.lieuTenu.service.${id}`), []), icone, ...contenu[id] }] : [])),
     'commerce.rumeur': [], 'commerce.main': [], 'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [],
     'fenetre.gestes': [quitterLeLieu(t('ecran.lieuTenu.quitter'))],
   };
@@ -131,7 +129,7 @@ function lesTravaux(lieu: Lieu, x: NonNullable<Lieu['travaux']>, geste: Geste): 
   const voie = (o: typeof x.ouvrages[number]): Bouton => {
     const puissance = avecSigne(o.puissance);
     return {
-      ...geste(o.id, o.nom, o.affecter, o.choisi && x.ecart === 0 ? t('ecran.lieuTenu.equipeEnPlace') : undefined), presse: o.choisi, dessin: DESSINS_DES_TRAVAUX[o.id] ?? SERVICES.travaux, prix: puissance,
+      ...geste(o.id, o.nom, o.affecter, o.choisi && x.ecart === 0 ? t('ecran.lieuTenu.equipeEnPlace') : undefined), presse: o.choisi, dessin: o.icone, prix: puissance,
       exige: o.reste <= 0 ? t('ecran.lieuTenu.fini', { n: nombre(o.journees) })
         : [compte('aFaire', o.reste), ...(o.parJour === null ? [] : [t('ecran.lieuTenu.parJour', { n: nombre(o.parJour) })]), ...(o.mecontente ? [t('ecran.lieuTenu.mecontente')] : [])].join(t('ecran.separateur')),
       detail: o.reste <= 0 ? null : o.mecontente ? t('ecran.lieuTenu.effetMecontente', { puissance: String(o.puissance), de: formatDice(o.mecontente.effet.dice), jauge: o.mecontente.jauge }) : t('ecran.lieuTenu.effet', { puissance: String(o.puissance) }),
@@ -221,7 +219,7 @@ function lesHabitants(lieu: Lieu, geste: Geste): Service {
       ...lieu.humeurs.map((h) => avecIcone(entite(`humeur/${h.id}`, t('ecran.lieuTenu.humeur'), [ligne('sous', h.palier ?? ''), jauge(h.id, h.nom, [h.score, h.max])]), SERVICES.habitants)), ...guet,
     ],
     page: page(lieu.nom, t('ecran.lieuTenu.service.habitants'), t('ecran.lieuTenu.cetteSemaine'), [
-      ...lieu.humeurs.flatMap((h): Element[] => [...h.facteurs.map((f) => puce(f.id, f.nom, effet(f.effet))), ...(h.indemnite ? [puce(h.indemnite.id, t('ecran.lieuTenu.siIndemnises'), effet(h.indemnite.effet))] : [])]),
+      ...lieu.humeurs.flatMap((h): Element[] => [...h.facteurs.map((f) => puce(f.id, f.nom, formatEffetSigne(f.effet))), ...(h.indemnite ? [puce(h.indemnite.id, t('ecran.lieuTenu.siIndemnises'), formatEffetSigne(h.indemnite.effet))] : [])]),
       ...seuils.map(dire),
       geste('indemniser', t('ecran.lieuTenu.indemniser', { prix: formatMoney(lieu.indemniser.prix) }), lieu.indemniser),
     ], premiere && t('ecran.lieuTenu.noteDesHabitants', { jauge: premiere.nom })),

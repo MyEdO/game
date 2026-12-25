@@ -67,7 +67,7 @@ it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte 
 }, 60_000);
 
 it('guide vers le relais puis propose une autre activité', () => {
-  const o = ouvrir(7);
+  const o = ouvrir(11);
   const { passer, agir } = pilote(o);
   try {
     passer(() => o.partie.etat().interlude?.phase === 'activities');
@@ -95,7 +95,7 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
 }, 60_000);
 
 it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se réveille', () => {
-  const o = ouvrir(15);
+  const o = ouvrir(29);
   const { passer, choisir } = pilote(o);
   try {
     choisir('terres-des-cendres');
@@ -117,7 +117,7 @@ it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se 
 }, 60_000);
 
 it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagnie sans la recréer', () => {
-  const o = ouvrir(12);
+  const o = ouvrir(20);
   const { passer, choisir } = pilote(o);
   try {
     const ids = o.partie.etat().party.map((h) => h.id);
@@ -262,18 +262,23 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
 }, 60_000);
 
 it.each([
-  ['terres-des-cendres', 'victoire', 2],
-  ['bassins-de-jade', 'fuite', 5],
-])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue, graine) => {
+  ['terres-des-cendres', 'victoire', 2, 40],
+  ['bassins-de-jade', 'fuite', 9, -10],
+])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue, graine, renfort) => {
   const o = ouvrir(graine);
   const etat = o.partie.etat;
   const cadence = preferenceDef('combat-cadence')!;
   const avant = cadence.get();
   try {
-    const { choisir, passer } = pilote(o);
+    const { choisir, passer, agir } = pilote(o);
     choisir(lieu);
     choisir('entrerAuSite');
     passer();
+    agir(o.partie.jouerLeFlowDeScene({
+      label: 'Le groupe à la force que l’issue demande',
+      flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: (['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance'] as const)
+        .map((characteristic) => ({ op: 'charMod' as const, characteristic, mod: renfort, durationHours: 24 })) }]),
+    }));
     const id = etat().prochainId;
     const combat = cycle(o).commandes.find((c) => c.id === 'affronterLeMaitre');
     expect(combat?.refus).toBeNull();

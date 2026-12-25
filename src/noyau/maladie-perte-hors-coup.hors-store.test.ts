@@ -5,6 +5,7 @@ import { idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/sch
 import { blesseDeTest } from '../engine/combattantDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { contractDisease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
@@ -36,7 +37,7 @@ describe('au cœur 5e, la perte de Blessures d’un Test quotidien de maladie ra
       id: 'h', kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 30 },
       skills: [{ id: 'resistance', advances: 0, characteristic: 'endurance' }],
     });
-    h.diseases = [garanti(contractDisease(maladie.id, { incubation: 0, duration: 10 }, catalogue), maladie.id, 'maladie du banc')];
+    h.diseases = [garanti(contractDisease(maladie.id, { incubation: 'instant', duration: enJours(10) }, catalogue), maladie.id, 'maladie du banc')];
     const banc = ouvrirLeBanc({ catalogue, desFixes: true, etat: { party: [h] } });
     const get = banc.getState;
     get().avancerLeTemps(MINUTES_PER_DAY);

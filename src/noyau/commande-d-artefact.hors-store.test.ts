@@ -5,8 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { clore, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
-import { draineCascade, type ChoisitCle } from './cascade.testkit';
+import { clore, pratiquer, tirerSansEffet, type Composee, expertDeTest } from './interlude.testkit';
+import { draineCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { avecLaPosition } from './compagnies';
 import { seedBattleRng } from './battleRng';
@@ -17,6 +17,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
+import { desFixes, setDesFixes } from '../engine/fixedDie';
 import type { Combatant } from '../engine/types';
 
 const PLAIES = 'de-plaies-atroces';
@@ -30,7 +31,7 @@ const COEURS: Coeur[] = [QUATRE, { coeur: '5e', activite: 'equipement-sur-mesure
 
 function client(id: string, coeur: Coeur['coeur'], or = 5000): Combatant {
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 738 }), { gold: or, silver: 0, brass: 0 }, idsDeTest);
-  return { ...h, id, expertConnu: true, ...(coeur === '5e' ? { progression: coeur } : {}) };
+  return { ...h, id, expertConnu: expertDeTest(), ...(coeur === '5e' ? { progression: coeur } : {}) };
 }
 const catalogueDe = (coeur: Coeur['coeur']) => (coeur === '5e' ? { catalogue: catalogueDuJeu5e() } : {});
 
@@ -235,6 +236,25 @@ describe('la livraison (ADE II 04 l.102-115)', () => {
     ]);
     expect(banc.getState().party.some((h) => tests.some((e) => e.actorId === h.id))).toBe(false);
     expect(tests.every((e) => e.target! > 40)).toBe(true);
+  });
+
+  it('les dés de leurs fiches se tirent à la commande : une face posée fait la Spécialité de l’artisan (#7589)', () => {
+    const metierLivre = (poser: PoseDe) => {
+      const banc = interludeDe('4e', client('A', '4e'));
+      const avant = desFixes();
+      setDesFixes(true);
+      try {
+        commander(banc, QUATRE);
+        expect(banc.getState().pendingCascade?.participants[0]).toMatchObject({ kind: 'naissance', worldOwner: true });
+        draineCascade(banc.getState, 80, poser);
+      } finally { setDesFixes(avant); }
+      clore(banc);
+      passer(banc, 13);
+      ouvrir(banc, 1);
+      return banc.getState().pendingCascade!.participants.filter((e) => e.kind === 'produitFini').map((e) => e.teste)[1];
+    };
+    const [graine, posee] = [metierLivre(() => undefined), metierLivre((e) => (e.meta?.opsDeCle && String(e.meta.opsDeCle).includes('-artisan:') && String(e.meta.opsDeCle).includes('competences') ? 1 : undefined))];
+    expect(posee).not.toEqual(graine);
   });
 
   const choix = (cle: string): ChoisitCle => (e) => (e.kind === 'choixDOp' ? cle : undefined);

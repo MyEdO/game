@@ -11,13 +11,18 @@ import type { SpellDuration } from './spellDuration';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 
-/** Mesure → prose : `6` → « 6 », `{charOf}` → « (Force Mentale) », `{bonusOf}` → « (Bonus de Force Mentale) ». */
-function fmtMeasure(f: Formula): string {
+/** Une mesure en mots, sans ses parenthèses ; une moitié se lit « ÷ 2 ». */
+function motsDeLaMesure(f: Formula): string {
   if (typeof f === 'number') return String(f);
   if ('bonusOf' in f) return t('spellFmt.bonusOf', { char: CHAR_LABELS[f.bonusOf] });
-  if ('charOf' in f) return t('spellFmt.charOf', { char: CHAR_LABELS[f.charOf] });
-  return '?'; // dés/rolled/indiceOf n'apparaissent pas en portée/cible
+  if ('charOf' in f) return CHAR_LABELS[f.charOf];
+  if ('sl' in f) return t('spellFmt.dr');
+  if ('sum' in f) return f.sum.map(motsDeLaMesure).join(' + ');
+  if ('times' in f) return f.times.factor === 0.5 ? `${motsDeLaMesure(f.times.of)} ÷ 2` : `${motsDeLaMesure(f.times.of)} × ${motsDeLaMesure(f.times.factor)}`;
+  return '?'; // dés/rolled/indiceOf n'apparaissent pas en portée/cible/durée
 }
+/** Mesure → prose : `6` → « 6 », `{charOf}` → « (Force Mentale) », `{bonusOf}` → « (Bonus de Force Mentale) ». */
+const fmtMeasure = (f: Formula): string => (typeof f === 'number' ? String(f) : t('spellFmt.mesure', { mesure: motsDeLaMesure(f) }));
 
 /** « mètre(s) » / « kilomètre(s) » selon le pluriel (littéral 1 = singulier). */
 function unitWord(f: Formula, unit: 'm' | 'km'): string {
@@ -46,9 +51,10 @@ function formatZdE(zde: Extract<SpellTarget, { kind: 'area' }>): string {
 export function formatSpellTarget(t2: SpellTarget): string {
   switch (t2.kind) {
     case 'self': return t('spellFmt.self');
-    case 'count': return typeof t2.n === 'number'
-      ? (t2.n === 1 ? t('spellFmt.oneTarget') : t('spellFmt.targets', { n: t2.n }))
-      : t('spellFmt.targets', { n: fmtMeasure(t2.n) });
+    case 'count': {
+      const cibles = t2.n === 1 ? t('spellFmt.oneTarget') : t('spellFmt.targets', { n: fmtMeasure(t2.n) });
+      return t2.maximum ? t('spellFmt.maximum', { cibles }) : cibles;
+    }
     case 'area': return formatZdE(t2);
     case 'bete': case 'special': return t2.text;
   }

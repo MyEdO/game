@@ -3,7 +3,7 @@
     "id": "pnj-de-l-empire",
     "type": "generateurs",
     "label": "PNJ de l’Empire",
-    "maison": "Composition d’adaptation (MyEdO/game#7489) : le Tableau des Races aléatoires et celui des Classes et Carrières aléatoires, écrits pour un héros, tirent ici un PNJ de carrière (EDO 11 l.17-21) ; son Niveau et son sexe se tirent sur des tables maison.",
+    "maison": "Composition d’adaptation (MyEdO/game#7489) : le Tableau des Races aléatoires et celui des Classes et Carrières aléatoires, écrits pour un héros, tirent ici un PNJ de carrière (EDO 11 l.17-21) ; son Niveau et son sexe se tirent sur des tables maison ; ses traits de caractère viennent de l’écran du meneur (GMI 01 l.38-64), dont le trait et la manie se voient, la motivation et l’ambition se cachent.",
     "source": {
       "book": "livre-de-base",
       "page": 24,
@@ -52,6 +52,50 @@
             "type": "table"
           }
         }
+      },
+      {
+        "id": "trait",
+        "label": "Trait de caractère",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "caractere-trait",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "motivation",
+        "label": "Motivation",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "caractere-motivation",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "ambition",
+        "label": "Ambition",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "caractere-ambition",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "manie",
+        "label": "Manie",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "caractere-manie",
+            "type": "table"
+          }
+        }
       }
     ],
     "sortie": {
@@ -81,14 +125,18 @@
           "pnj-sexe-masculin": "M",
           "pnj-sexe-feminin": "F"
         }
-      }
+      },
+      "vues": [
+        "trait",
+        "manie"
+      ]
     }
   },
   {
     "id": "taverne-du-vieux-monde",
     "type": "generateurs",
     "label": "Taverne",
-    "maison": "Composition d’adaptation (MyEdO/game#7489) : TAV laisse au MJ l’ordre des tables, le nombre de groupes de clients (deux ici) et la particularité, facultative au livre (TAV 08 l.5) et toujours tirée ici. Le personnel, les boissons, la nourriture et le couchage se tirent chacun à part ; « and roll again » ajoute un seul second plat, ou une seule seconde capacité. La soirée passée dure quatre heures.",
+    "maison": "Composition d’adaptation (MyEdO/game#7489) : TAV laisse au MJ l’ordre des tables, le nombre de groupes de clients (deux ici) et la particularité, facultative au livre (TAV 08 l.5) et toujours tirée ici. Le personnel, les boissons, la nourriture et le couchage se tirent chacun à part ; « and roll again » ajoute un seul second plat, ou une seule seconde capacité. La soirée passée dure quatre heures. Se louent l’ogre et, valeur maison, les clients seuls que rien n’attache : le braconnier, le coupe-bourse, sous le métier qu’il se donne, le guérisseur et le baladin ; au premier Niveau pour un métier de Bronze, au deuxième sinon. Attendre d’autres clients prend quatre heures. L’ogre engagé garde les gages de son Statut et ne déserte pas ; le sorcier patenté ne se loue pas.",
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 4,
@@ -1565,6 +1613,30 @@
           }
         },
         {
+          "id": "attendre-d-autres-clients",
+          "label": "Attendre d’autres clients",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "engendrer",
+              "generateur": {
+                "id": "taverne-du-vieux-monde"
+              },
+              "relance": [
+                "premiers-clients",
+                "premiers-criminels",
+                "premiers-exotiques",
+                "seconds-clients",
+                "seconds-criminels",
+                "seconds-exotiques"
+              ]
+            }
+          },
+          "temps": {
+            "minutes": 240
+          }
+        },
+        {
           "id": "jouer-bete-tailleurs-bronze",
           "label": "Jouer à la Bête parmi les Tailleurs",
           "flow": {
@@ -2534,6 +2606,28 @@
           }
         },
         {
+          "id": "engager-clients-baladin",
+          "label": "Engager le baladin",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "engagerAGages",
+              "personne": {
+                "profil": {
+                  "id": "humain"
+                },
+                "carriere": {
+                  "id": "saltimbanque"
+                },
+                "niveau": 1
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
           "id": "parler-clients-gros-joueurs",
           "label": "Parler aux joueurs de cartes qui misent gros",
           "flow": {
@@ -2636,6 +2730,28 @@
           }
         },
         {
+          "id": "engager-criminel-braconnier",
+          "label": "Engager l’homme au gibier",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "engagerAGages",
+              "personne": {
+                "profil": {
+                  "id": "humain"
+                },
+                "carriere": {
+                  "id": "braconnier"
+                },
+                "niveau": 1
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
           "id": "parler-criminel-receleur",
           "label": "Parler au vendeur de bijoux",
           "flow": {
@@ -2701,6 +2817,28 @@
             "minutes": {
               "rule": "auberge-recueillir-informations-minutes"
             }
+          }
+        },
+        {
+          "id": "engager-criminel-coupe-bourse",
+          "label": "Engager le client solitaire, qui se dit débardeur",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "engagerAGages",
+              "personne": {
+                "profil": {
+                  "id": "humain"
+                },
+                "carriere": {
+                  "id": "voleur"
+                },
+                "niveau": 1
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
           }
         },
         {
@@ -2925,6 +3063,28 @@
           }
         },
         {
+          "id": "engager-exotique-guerisseur",
+          "label": "Engager le guérisseur",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "engagerAGages",
+              "personne": {
+                "profil": {
+                  "id": "humain"
+                },
+                "carriere": {
+                  "id": "medecin"
+                },
+                "niveau": 2
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
+          }
+        },
+        {
           "id": "parler-exotique-pretre-de-sigmar",
           "label": "Parler au prêtre de Sigmar",
           "flow": {
@@ -3024,6 +3184,28 @@
             "minutes": {
               "rule": "auberge-recueillir-informations-minutes"
             }
+          }
+        },
+        {
+          "id": "engager-taverne-exotique-ogre",
+          "label": "Engager l’ogre",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "engagerAGages",
+              "personne": {
+                "profil": {
+                  "id": "ogre"
+                },
+                "carriere": {
+                  "id": "mangeur-d-hommes"
+                },
+                "niveau": 2
+              }
+            }
+          },
+          "temps": {
+            "minutes": 0
           }
         },
         {
@@ -5408,37 +5590,44 @@
           "parRangee": {
             "rang-de-ville-bronze": {
               "offres": [
-                "passer-la-soiree"
+                "passer-la-soiree",
+                "attendre-d-autres-clients"
               ]
             },
             "rang-de-campagne-bronze": {
               "offres": [
-                "passer-la-soiree"
+                "passer-la-soiree",
+                "attendre-d-autres-clients"
               ]
             },
             "rang-de-ville-argent": {
               "offres": [
-                "passer-la-soiree"
+                "passer-la-soiree",
+                "attendre-d-autres-clients"
               ]
             },
             "rang-de-campagne-argent": {
               "offres": [
-                "passer-la-soiree"
+                "passer-la-soiree",
+                "attendre-d-autres-clients"
               ]
             },
             "rang-de-relais-argent": {
               "offres": [
-                "passer-la-soiree"
+                "passer-la-soiree",
+                "attendre-d-autres-clients"
               ]
             },
             "rang-de-ville-or": {
               "offres": [
-                "passer-la-soiree"
+                "passer-la-soiree",
+                "attendre-d-autres-clients"
               ]
             },
             "rang-de-campagne-or": {
               "offres": [
-                "passer-la-soiree"
+                "passer-la-soiree",
+                "attendre-d-autres-clients"
               ]
             }
           }
@@ -5543,7 +5732,8 @@
             },
             "clients-baladin": {
               "offres": [
-                "parler-clients-baladin"
+                "parler-clients-baladin",
+                "engager-clients-baladin"
               ]
             },
             "clients-gros-joueurs": {
@@ -5580,7 +5770,8 @@
             },
             "criminel-braconnier": {
               "offres": [
-                "parler-criminel-braconnier"
+                "parler-criminel-braconnier",
+                "engager-criminel-braconnier"
               ]
             },
             "criminel-receleur": {
@@ -5600,7 +5791,8 @@
             },
             "criminel-coupe-bourse": {
               "offres": [
-                "parler-criminel-coupe-bourse"
+                "parler-criminel-coupe-bourse",
+                "engager-criminel-coupe-bourse"
               ]
             },
             "criminel-chef-de-bande": {
@@ -5672,7 +5864,8 @@
             },
             "exotique-guerisseur": {
               "offres": [
-                "parler-exotique-guerisseur"
+                "parler-exotique-guerisseur",
+                "engager-exotique-guerisseur"
               ]
             },
             "exotique-pretre-de-sigmar": {
@@ -5807,7 +6000,8 @@
             },
             "clients-baladin": {
               "offres": [
-                "parler-clients-baladin"
+                "parler-clients-baladin",
+                "engager-clients-baladin"
               ]
             },
             "clients-gros-joueurs": {
@@ -5844,7 +6038,8 @@
             },
             "criminel-braconnier": {
               "offres": [
-                "parler-criminel-braconnier"
+                "parler-criminel-braconnier",
+                "engager-criminel-braconnier"
               ]
             },
             "criminel-receleur": {
@@ -5864,7 +6059,8 @@
             },
             "criminel-coupe-bourse": {
               "offres": [
-                "parler-criminel-coupe-bourse"
+                "parler-criminel-coupe-bourse",
+                "engager-criminel-coupe-bourse"
               ]
             },
             "criminel-chef-de-bande": {
@@ -5936,7 +6132,8 @@
             },
             "exotique-guerisseur": {
               "offres": [
-                "parler-exotique-guerisseur"
+                "parler-exotique-guerisseur",
+                "engager-exotique-guerisseur"
               ]
             },
             "exotique-pretre-de-sigmar": {
@@ -5976,6 +6173,11 @@
             "id": "particularite-exotique"
           },
           "parRangee": {
+            "taverne-exotique-ogre": {
+              "offres": [
+                "engager-taverne-exotique-ogre"
+              ]
+            },
             "taverne-exotique-magicienne-sans-licence": {
               "offres": [
                 "parler-taverne-exotique-magicienne-sans-licence"
@@ -5984,6 +6186,143 @@
           }
         }
       ]
+    }
+  },
+  {
+    "id": "emploi",
+    "type": "generateurs",
+    "label": "Un emploi",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 19,
+      "note": "GMB 36 l.47-152"
+    },
+    "etapes": [
+      {
+        "id": "qui",
+        "label": "Qui",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "emploi-qui",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "couverture",
+        "label": "Déguisé en",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "emploi-qui",
+            "type": "table"
+          }
+        },
+        "si": {
+          "etape": {
+            "id": "qui"
+          },
+          "rangees": [
+            "emploi-qui-espion-deguise"
+          ]
+        }
+      },
+      {
+        "id": "quoi",
+        "label": "Quoi",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "emploi-quoi",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "pourquoi",
+        "label": "Pourquoi",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "emploi-pourquoi",
+            "type": "table"
+          }
+        }
+      }
+    ],
+    "sortie": {
+      "genre": "affaire"
+    }
+  },
+  {
+    "id": "caractere",
+    "type": "generateurs",
+    "label": "Caractère",
+    "source": {
+      "book": "gm-screen-individual-pages",
+      "note": "GMI 01 l.38-64"
+    },
+    "maison": "Le livre tire quatre colonnes ; un héros choisit lui-même sa Motivation (LDB 05 l.431-443) et ses Ambitions (LDB 05 l.793-841), le jeu ne tire que son trait et sa manie.",
+    "etapes": [
+      {
+        "id": "trait",
+        "label": "Trait de caractère",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "caractere-trait",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "manie",
+        "label": "Manie",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "caractere-manie",
+            "type": "table"
+          }
+        }
+      }
+    ],
+    "sortie": {
+      "genre": "heros",
+      "regle": {
+        "id": "tables-de-personnage"
+      }
+    }
+  },
+  {
+    "id": "lien",
+    "type": "generateurs",
+    "label": "Lien",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 23,
+      "note": "GMB 36 l.154-209"
+    },
+    "etapes": [
+      {
+        "id": "lien",
+        "label": "Lien",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "liens-entre-personnages",
+            "type": "table"
+          }
+        }
+      }
+    ],
+    "sortie": {
+      "genre": "heros",
+      "avec": true,
+      "regle": {
+        "id": "tables-de-personnage"
+      }
     }
   }
 ]

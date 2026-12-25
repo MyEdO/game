@@ -6,7 +6,6 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { fromBrass, toBrass } from '../engine/money';
@@ -95,6 +94,49 @@ describe('Destinée (CRB 021 l.203)', () => {
     banc.actions.fixerLaDestinee('h', PRECEDENTE.texte, true);
     chargerSurLeBanc(banc, sauverLeBanc(banc));
     expect(banc.getState().party[0].destinee).toEqual(PRECEDENTE);
+  });
+});
+
+describe('tirer sa prédiction (LDB 10 l.315 ; CRB 021 l.203)', () => {
+  it.each([
+    [undefined, 'destinee', 'tableau-des-destinees'],
+    ['5e', TALENT, TABLE],
+  ] as const)('un héros au cœur %s tire à la table de son Talent, la garde sur sa fiche et ne retire pas', (progression, talentId, tableId) => {
+    const h = combattantDeTest({ id: 'h', kind: 'heros', progression, talents: [{ talentId, times: 1 }] });
+    const banc = ouvrirLeBanc({ etat: { party: [h] } });
+    const tirer = () => ficheDuPorteur(banc.getState(), 'h')?.destinee?.tirer;
+    expect(tirer()).toEqual({ geste: { verbe: 'tirerLaDestinee', args: ['h'] }, refus: null });
+    banc.actions.tirerLaDestinee('h');
+    const etapes = draineEtapes(banc.getState, 5, () => 7);
+    expect(etapes.map((e) => e.table?.tableId)).toEqual([tableId]);
+    const rangee = findEffectTableById(tableId).entries.find((r) => r.min <= 7 && 7 <= r.max)!;
+    expect(banc.getState().party[0].destinee).toEqual({ nature: 'table', rangee: rangee.id });
+    expect(ficheDuPorteur(banc.getState(), 'h')?.destinee?.prediction?.texte).toBe(rangee.desc);
+    expect(tirer()).toBeNull();
+    banc.actions.tirerLaDestinee('h');
+    expect([banc.getState().refus?.raison, banc.getState().pendingCascade]).toEqual([{ motif: 'destineeFixee' }, null]);
+  });
+
+  it('un second tirage demandé avant que le premier ne tombe est refusé ; la Destinée tirée va au roster de l’hôte', () => {
+    const persistes: unknown[] = [];
+    const h = combattantDeTest({ id: 'h', kind: 'heros', talents: [{ talentId: 'destinee', times: 1 }] });
+    const banc = ouvrirLeBanc({ etat: { party: [h] }, persisterLeHeros: ({ id, destinee }) => persistes.push([id, destinee]) });
+    banc.actions.tirerLaDestinee('h');
+    expect(ficheDuPorteur(banc.getState(), 'h')?.destinee?.tirer?.refus).toEqual({ motif: 'mainTenue' });
+    banc.actions.tirerLaDestinee('h');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'mainTenue' });
+    expect(draineEtapes(banc.getState, 5, () => 7)).toHaveLength(1);
+    expect(persistes).toEqual([['h', banc.getState().party[0].destinee]]);
+  });
+
+  it('la Destinée que nomme son Talent est déjà la sienne ; sans le Talent, rien ne se tire', () => {
+    const nomme = combattantDeTest({ id: 'h', kind: 'heros', talents: [{ talentId: 'destinee', times: 1, spec: PRECEDENTE.texte }] });
+    const sans = combattantDeTest({ id: 's', kind: 'heros' });
+    const banc = ouvrirLeBanc({ etat: { party: [nomme, sans] } });
+    expect(ficheDuPorteur(banc.getState(), 'h')?.destinee).toMatchObject({ prediction: PRECEDENTE, tirer: null, proposer: null });
+    expect(ficheDuPorteur(banc.getState(), 's')?.destinee).toBeUndefined();
+    banc.actions.tirerLaDestinee('s');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'inapteALaDestinee' });
   });
 });
 
@@ -189,7 +231,7 @@ describe('La porte d’une table d’effets à rangées identifiées', () => {
       entries: [{ id: 'fx-table-d-issues-unique', min: 1, max: 6, label: 'Issue unique', ops: [] }],
     }] });
     const op: GameOp = { op: 'rollTable', table: { id }, mod: 1, drAjoute: 'negatif', extraRollsPerStep: 1 };
-    const ctx = { idNeuf: idsDeTest, rng: deFixe(1), auteurId: null, catalogue, issue: issueDeMarge(-2), overcastDurationSteps: 3, chosenTableRolls: 1 };
+    const ctx = { idNeuf: idsDeTest, auteurId: null, catalogue, issue: issueDeMarge(-2), overcastDurationSteps: 3, chosenTableRolls: 1 };
     const demandes = demandesDeDes([op], combattantDeTest(), ctx);
     expect(demandes.map((d) => d.table)).toEqual(Array.from({ length: 2 }, () => ({ tableId: id, mod: 3, enjeu })));
     expect(new Set(demandes.map((d) => d.cle)).size).toBe(2);

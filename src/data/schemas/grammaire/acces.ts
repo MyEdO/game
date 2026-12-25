@@ -6,10 +6,13 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { proseNommee } from './prose';
-import { conditionCondCtxSchema } from './campagne';
+import { conditionCondCtxSchema, conditionDuPorteurSchema } from './campagne';
 
-/** `refus` d'un accès réservé : la raison du refus dite au joueur. */
-export const refusDAccesSchema = proseNommee(nommerChamps(z.strictObject({}), {}), 'acces.refus.texte');
+/** `refus` d'un accès réservé : la raison du refus dite au joueur ; `cas`, celle de chaque cause que sa Condition
+ *  reconnaît, la première vraie avant la raison commune (`refusDAcces`, `engine/flowCore.ts`). HEPG 52 l.13 ; DSLF 104 l.89-90 */
+export const refusDAccesSchema = proseNommee(nommerChamps(z.strictObject({
+  cas: z.array(proseNommee(nommerChamps(z.strictObject({ when: conditionCondCtxSchema }), { when: { label: 'condition' } }), 'acces.refus.texte')).min(1).optional(),
+}), { cas: { label: 'raison par cause', hint: 'La première dont la condition est vraie remplace la raison du refus' } }), 'acces.refus.texte');
 
 /** Les champs d'un accès réservé, que la route et l'établissement composent : absent, `when` laisse le porteur ouvert. */
 export const champsDAcces = {
@@ -17,8 +20,11 @@ export const champsDAcces = {
   refus: refusDAccesSchema.optional(),
 };
 
+/** L'accès réservé d'une entrée que prend un héros, jugé sur lui seul (`champsDAcces`). HEPG 38 l.15, l.21 */
+export const champsDAccesDuPorteur = { ...champsDAcces, when: conditionDuPorteurSchema.optional() };
+
 /** Les libellés des champs d'un accès réservé (`champsDAcces`). */
-export const META_DE_L_ACCES = { when: { label: 'condition' }, refus: { label: 'refus' } } as const;
+export const META_DE_L_ACCES = { when: { label: 'Condition' }, refus: { label: 'Refus' } } as const;
 
 /** Refuse un accès réservé muet : `when` posé sans `refus`, le joueur ne saurait pas pourquoi `porteur` lui est fermé ; `cles`,
  *  les champs qui les portent. */

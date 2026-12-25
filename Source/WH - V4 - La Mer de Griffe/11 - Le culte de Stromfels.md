@@ -1,6 +1,6 @@
-*Folio 89+*
+*Folio 88+*
 
-# LE CULTE DE STROMFELS • **L'adoration proscrite et sanglante du dieu des prédateurs**
+# <span id="page-91-0" data-folio="88"></span>LE CULTE DE STROMFELS • **L'adoration proscrite et sanglante du dieu des prédateurs**
 
 **Siège du pouvoir :** Les suivants de Stromfels ne reconnaissent pas réellement de hiérarchie, mais Casa Squallo, un temple de Myrmidia reconverti à Sartosa, est le lieu de culte le plus vaste.
 
@@ -163,12 +163,12 @@ Vous proclamez que Stromfels est le véritable Seigneur des mers et que les supe
 
 #### FAIRE FI DE L'HUMEUR DE MANANN ?
 
-| Résultat du<br>d10 | Effet                                                                                                                                                                  |
-|--------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 1 à 4              | Stromfels triomphe ! Tant que le Miracle fait effet,<br>considérez que l'Humeur de Manann est de 0.                                                                    |
-| 5 à 8              | Stromfels s'élève ! Lancez 5d10. Le résultat peut être<br>ajouté à l'Humeur de Manann si elle est actuellement<br>négative, ou en être soustrait si elle est positive. |
-| 9                  | Pas d'effet. L'Humeur de Manann est calculée<br>normalement.                                                                                                           |
-| 10 ou plus         | Manann est provoqué ! Lancez 5d10. Soustrayez le<br>résultat de l'Humeur de Manann.                                                                                    |
+| Résultat du d10 | Effet |
+|---|---|
+| 1 à 4 | Stromfels triomphe ! Tant que le Miracle fait effet, considérez que l'Humeur de Manann est de 0. |
+| 5 à 8 | Stromfels s'élève ! Lancez 5d10. Le résultat peut être ajouté à l'Humeur de Manann si elle est actuellement négative, ou en être soustrait si elle est positive. |
+| 9 | Pas d'effet. L'Humeur de Manann est calculée normalement. |
+| 10 ou plus | Manann est provoqué ! Lancez 5d10. Soustrayez le résultat de l'Humeur de Manann. |
 
 # **Flairer le sang**
 

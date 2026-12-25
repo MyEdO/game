@@ -20,12 +20,29 @@ const HABITANT = JSON.stringify({
   animations: ['marche', 'repos'].map((name) => ({ name, channels: [], samplers: [] })),
 });
 
+/** Une barque de trois sommets et de 4 m, proue vers +Z, et le listage qui la sert au passeur. */
+const LISTAGE = JSON.stringify({ manifestes: { barque: { categorie: 'vehicule', cle: { definition: 'barque-fluviale' }, liaison: { mode: 'rigide' }, glb: { sha256: '0' }, surfaces: [] } } });
+function barque(): Uint8Array<ArrayBuffer> {
+  const points = new Uint8Array(new Float32Array([-0.6, 0, -2, 0.6, 0, -2, 0, 0.5, 2]).buffer);
+  const contenu = JSON.stringify({
+    asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 0 } }] }],
+    accessors: [{ bufferView: 0, componentType: 5126, count: 3, type: 'VEC3', min: [-0.6, 0, -2], max: [0.6, 0.5, 2] }],
+    bufferViews: [{ buffer: 0, byteLength: points.length }], buffers: [{ byteLength: points.length }],
+  });
+  const json = new TextEncoder().encode(contenu.padEnd(4 * Math.ceil(contenu.length / 4))), glb = new Uint8Array(28 + json.length + points.length);
+  new Uint32Array(glb.buffer, 0, 5).set([0x46546c67, 2, glb.length, json.length, 0x4e4f534a]);
+  glb.set(json, 20);
+  new Uint32Array(glb.buffer, 20 + json.length, 2).set([points.length, 0x004e4942]);
+  glb.set(points, 28 + json.length);
+  return glb;
+}
+
 const page = poserLaPageDeLImmersion();
 beforeEach(() => { vie = new AbortController(); });
 afterEach(() => vie.abort());
 
 /** Ouvre la visite de la ville dont `fichiers` sont servis, tout autre fichier absent. */
-async function visiter(fichiers: Record<string, string>, scenario: string, vue: string, adresse?: string, auPoste?: Visite['auPoste']) {
+async function visiter(fichiers: Parameters<typeof page.servir>[0], scenario: string, vue: string, adresse?: string, auPoste?: Visite['auPoste']) {
   page.servir(fichiers);
   const racine = document.createElement('main');
   document.body.append(racine);
@@ -159,12 +176,18 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
 
 type Emprise = { id: string; contour: { x: number; y: number }[] };
 
-/** La ville d'Ubersreik réduite au bâti à moins de 14 m d'une arrivée, un bâtiment toujours entier : tout ce qu'une arrivée,
- *  cherchée à 12 m au plus, puis trois pas peuvent rencontrer. */
-function bordsDesArrivees() {
+type Adresses = typeof adresses;
+/** Les adresses du nord au sud, en quatre visites : chacune ne bâtit que les abords des siennes. */
+const PAR_VISITE = Math.ceil(adresses.length / 4);
+const duNordAuSud = [...adresses].sort((a, b) => a.arrivee.z - b.arrivee.z);
+const visitees = [0, 1, 2, 3].map((i): Adresses => duNordAuSud.slice(i * PAR_VISITE, (i + 1) * PAR_VISITE));
+
+/** La ville d'Ubersreik réduite au bâti à moins de 14 m d'une arrivée de `siennes`, un bâtiment toujours entier : tout ce
+ *  qu'une arrivée, cherchée à 12 m au plus, puis trois pas peuvent rencontrer. */
+function bordsDesArrivees(siennes: Adresses) {
   const ville = JSON.parse(lire('src/scenes/villes/ubersreik.json'));
   const { x: x0, z: z0 } = ville.scene.origineDuReleve;
-  const points = adresses.map(({ arrivee: { x, z } }) => ({ x: (x - x0) / 2, y: (z - z0) / 2 }));
+  const points = siennes.map(({ arrivee: { x, z } }) => ({ x: (x - x0) / 2, y: (z - z0) / 2 }));
   for (const secteur of ville.secteurs) {
     const pres = ({ contour }: Emprise) => points.some((p) =>
       dansLeContour(p, contour) || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < 7 ** 2));
@@ -177,26 +200,28 @@ function bordsDesArrivees() {
 }
 
 describe('Ubersreik', () => {
-  it('chaque adresse pose le visiteur en un point libre d’où il avance', async () => {
+  it.each(visitees.map((siennes) => [siennes[0].id, siennes[siennes.length - 1].id, siennes] as const))('de %s à %s, chaque adresse pose le visiteur en un point libre d’où il avance', async (_premiere, _derniere, siennes) => {
     const releve = (f: string) => [`ville/releve/${f}`, lire(`projets/ubersreik/releve/${f}`)] as const;
     const v = await visiter({
-      'ville/ville.json': bordsDesArrivees(),
-      'ville/adresses.json': JSON.stringify(adresses),
+      'ville/ville.json': bordsDesArrivees(siennes),
+      'ville/adresses.json': JSON.stringify(siennes),
       'ville/panoramas.json': lire('projets/ubersreik/panoramas.json'),
       'vues/rue-du-48.json': lire('hotes/pions/immersion/vues/rue-du-48.json'),
       ...Object.fromEntries([releve('eau.json'), releve('climat.json')]),
       'ville/releve/vehicules.json': '[]',
       'ville/releve/habitants.json': '[]',
+      'modeles/listage.json': LISTAGE,
+      'modeles/barque.glb?v=0': barque(),
     }, 'rue-du-48', 'face-48');
     expect(v.marcher(), 'l’accueil aux Marchands').toBe(true);
     vi.mocked(console.warn).mockClear();
-    const figees = adresses.filter(({ id }) => {
+    const figees = siennes.filter(({ id }) => {
       v.rejoindre(id);
       return !v.marcher();
     });
     expect(figees.map(({ id }) => id)).toEqual([]);
     expect(vi.mocked(console.warn).mock.calls.flat().filter((avis) => String(avis).startsWith('Arrivée sans point libre'))).toEqual([]);
-  }, 300_000);
+  }, 180_000);
 
   it('l’arrivée déclarée d’un quartier prime sur ses adresses ; les autres quartiers gardent la leur', () => {
     const arrivee = (lieu: string) => visites.get(lieu)?.adresse;

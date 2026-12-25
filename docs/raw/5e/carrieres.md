@@ -147,6 +147,44 @@ Cinq dotations des listes du CRB n'ont pas de jumelle dans la donnée v4 :
 
 ## Statut et Tests sociaux
 
+### Règle
+
+#### Ton Statut › Échelon et Standing
+
+**Un Échelon et un chiffre.** Argent 3, par exemple : Échelon Argent, Standing 3. Il vient de ton niveau de Carrière. (CRB 028 l.19, CRB 028 l.25)
+
+| Échelon | Qui |
+|---|---|
+| Or | Dirigeants, leurs conseillers, gens riches |
+| Argent | Artisans, marchands, métiers qualifiés |
+| Bronze | Paysans, métiers modestes, criminels |
+
+(CRB 028 l.21-23)
+
+**À Échelon égal**, on s'incline devant le meilleur Standing. Il a rarement un effet sur les Tests. (CRB 028 l.84)
+
+**Il change** avec ta Carrière, quand tu perds les Possessions qui vont avec, ou quand le MJ le décide après un événement. (CRB 028 l.70)
+
+#### Ton Statut › Sur les Tests
+
+| Test | Effet |
+|---|---|
+| Charme, Ragot et la plupart des Tests de Sociabilité | −1 DR par Échelon d'écart, vers le haut comme vers le bas |
+| Intimidation | Un Avantage pour l'Échelon Or face à un Statut plus bas. Pas en pleine nature, ni une fois que l'on se bat |
+| Commandement | Un Avantage face à un Statut plus bas |
+
+(CRB 028 l.78-82)
+
+#### Train de vie › Tenir ton rang
+
+**Garde au moins une Possession de ton niveau de Carrière.** Sinon, on te traite selon le plus haut niveau dont tu as encore les Possessions. (CRB 018 l.81, CRB 028 l.66)
+
+#### Train de vie › Gagner de l'argent
+
+**Avec l'Activité *Revenus***, entre deux aventures. (CRB 028 l.76)
+
+### Preuves
+
 | Compétence | Effet | Source |
 |---|---|---|
 | *Charm*, *Gossip* et la plupart des autres Tests de *Fellowship* | −1 SL par Échelon d'écart, dans un sens comme dans l'autre | `CRB 028 l.78` |
@@ -155,6 +193,18 @@ Cinq dotations des listes du CRB n'ont pas de jumelle dans la donnée v4 :
 | *Standing* | Rarement un effet mécanique | `CRB 028 l.84` |
 
 Implémenté en donnée : la variante 5e de la règle `statut` de `regles.json`, une rangée par effet, lue sur l'interlocuteur que le Test déclare (`vsStatus`).
+
+**Talents qui changent le Statut compté**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Noble Blood* | « Assuming you are dressed appropriately, you are always considered to be at least one Status Tier higher than others unless they also have the *Noble Blood* Talent, where Status is compared as normal. » | `CRB 021 l.440` |
+| *Supportive* | « You not only ignore the penalty to using Charm on those of a higher Status Tier, but also gain Advantage on Charm Tests made to ingratiate yourself with those of higher Status. » | `CRB 021 l.672` |
+
+**Arbitrages maison** (révisables, #7376) :
+
+- *Noble Blood* : le Statut compté est l'Échelon au-dessus de l'interlocuteur, *Gold* au plus, et l'écart reste d'un Échelon au moins face à un *Gold*. Qui est du Groupe `noble` porte le Talent. La tenue ne se vérifie pas : le jeu tient le porteur pour vêtu à son rang.
+- *Supportive* : tout Test de *Charm* face à un Échelon supérieur compte pour « made to ingratiate yourself ».
 
 Lectures maison, révisables à la revue du module :
 

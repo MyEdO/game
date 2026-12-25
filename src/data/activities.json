@@ -990,15 +990,48 @@
     "when": {
       "kind": "not",
       "of": {
-        "kind": "effetDurable",
-        "id": "camp-menace"
+        "kind": "any",
+        "of": [
+          {
+            "kind": "effetDurable",
+            "id": "camp-menace"
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "effetDurable",
+                "id": "reputation-entachee"
+              },
+              {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "courtisans"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "refus": {
-      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "cas": [
+        {
+          "when": {
+            "kind": "effetDurable",
+            "id": "camp-menace"
+          },
+          "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+          "adapteDe": {
+            "book": "deft-steps-light-fingers",
+            "page": 100
+          }
+        }
+      ],
+      "texte": "Une intrigue éventée vous a coûté le respect de vos pairs : redorez votre réputation avant de reprendre vos Revenus.",
       "adapteDe": {
-        "book": "deft-steps-light-fingers",
-        "page": 100
+        "book": "guide-des-hauts-elfes",
+        "page": 125
       }
     }
   },
@@ -1062,15 +1095,48 @@
     "when": {
       "kind": "not",
       "of": {
-        "kind": "effetDurable",
-        "id": "camp-menace"
+        "kind": "any",
+        "of": [
+          {
+            "kind": "effetDurable",
+            "id": "camp-menace"
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "effetDurable",
+                "id": "reputation-entachee"
+              },
+              {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "courtisans"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "refus": {
-      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "cas": [
+        {
+          "when": {
+            "kind": "effetDurable",
+            "id": "camp-menace"
+          },
+          "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+          "adapteDe": {
+            "book": "deft-steps-light-fingers",
+            "page": 100
+          }
+        }
+      ],
+      "texte": "Une intrigue éventée vous a coûté le respect de vos pairs : redorez votre réputation avant de reprendre vos Revenus.",
       "adapteDe": {
-        "book": "deft-steps-light-fingers",
-        "page": 100
+        "book": "guide-des-hauts-elfes",
+        "page": 125
       }
     }
   },
@@ -1097,7 +1163,6 @@
         "difficulty": "intermediaire"
       }
     ],
-    "resolver": "craftExtended",
     "descRef": {
       "book": "livre-de-base",
       "ch": "23",
@@ -1119,7 +1184,10 @@
         "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total de l'ouvrage ; à la cible atteinte, l'équipement est fabriqué avec ses Atouts et ses Défauts. Le travail inachevé se conserve."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "ouvrage": {
+      "cote": "bareme"
+    }
   },
   {
     "id": "craft-5e",
@@ -1167,7 +1235,6 @@
         "difficulty": "intermediaire"
       }
     ],
-    "resolver": "craftExtended",
     "stake": [
       {
         "genre": "etendu",
@@ -1175,7 +1242,10 @@
         "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total de l'ouvrage ; à la cible atteinte, l'équipement est fabriqué avec ses Atouts et ses Défauts. Le travail inachevé se conserve."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "ouvrage": {
+      "cote": "bareme"
+    }
   },
   {
     "id": "learn",
@@ -4013,22 +4083,43 @@
         "kind": "expertConnu"
       },
       "alors": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "heros",
-          "ops": [
-            {
-              "op": "freeReroll",
-              "competences": [
-                "savoir"
-              ],
-              "pourLaProchaineAventure": "jusquALaFin"
-            },
-            {
-              "op": "expertTrouve"
-            }
-          ]
+        "kind": "si",
+        "condition": {
+          "kind": "expertConnu",
+          "trompeur": true
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "freeReroll",
+                "competences": [
+                  "savoir"
+                ],
+                "trompeuse": true,
+                "pourLaProchaineAventure": "jusquALaFin"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "freeReroll",
+                "competences": [
+                  "savoir"
+                ],
+                "pourLaProchaineAventure": "jusquALaFin"
+              }
+            ]
+          }
         }
       },
       "sinon": {
@@ -4062,7 +4153,8 @@
               },
               "label": "Taille du lieu"
             }
-          ]
+          ],
+          "secret": true
         },
         "reussite": {
           "kind": "effet",
@@ -4084,8 +4176,25 @@
           }
         },
         "echec": {
-          "kind": "sequence",
-          "etapes": []
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "freeReroll",
+                "competences": [
+                  "savoir"
+                ],
+                "trompeuse": true,
+                "pourLaProchaineAventure": "jusquALaFin"
+              },
+              {
+                "op": "expertTrouve",
+                "trompeur": true
+              }
+            ]
+          }
         }
       }
     },
@@ -4093,12 +4202,17 @@
       "activites": 1
     },
     "consultationLibre": true,
-    "maison": "Consulter un expert (LDB 23 l.118-124) : un échec ne donne ni expert ni conseil (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés », l.118) ; l’expert trouvé s’entretient avec le héros sans autre Test ni Faveur (« En fonction de ce que vous souhaitez savoir », l.120) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.124) jusqu’à la fin de la prochaine aventure.",
+    "maison": "Consulter un expert (LDB 23 l.118-126) : le Test se tire caché et les deux issues se présentent de même (« vous ne saurez jamais si vous avez trouvé la perle rare », l.118) ; à l’échec, seule la relance trompe, le pire de deux dés (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés »), et le beau parleur ouvre comme un vrai les Activités qui exigent un expert. Consulté de nouveau, il trompe encore, sans que rien le dise. Qui l’on trouve se tire sur la table des experts, à la taille du lieu. L’expert trouvé s’entretient avec le héros sans autre Test ni Faveur (« En fonction de ce que vous souhaitez savoir », l.120) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.124) jusqu’à la fin de la prochaine aventure.",
     "stake": [
       {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure."
+        "genre": "regle",
+        "titre": "Test caché",
+        "effet": "le Test se jette sans que tu en voies le dé ni l’issue."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert",
+        "effet": "tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
       },
       {
         "genre": "regle",
@@ -4107,6 +4221,183 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "chercher-un-autre-expert",
+    "type": "activities",
+    "label": "Chercher un autre expert",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consulter-un-expert",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "bfd66035e0e787ac"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.110-126"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "when": {
+      "kind": "expertConnu"
+    },
+    "refus": {
+      "texte": "Il faut déjà connaître un expert pour en chercher un autre.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 197
+      }
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire",
+        "modificateurs": [
+          {
+            "when": {
+              "kind": "regle",
+              "regle": {
+                "id": "ragot-selon-la-taille"
+              },
+              "valeur": true
+            },
+            "mod": {
+              "times": {
+                "of": {
+                  "sum": [
+                    {
+                      "tailleDuLieu": true
+                    },
+                    -2
+                  ]
+                },
+                "factor": 10
+              }
+            },
+            "label": "Taille du lieu"
+          }
+        ],
+        "secret": true
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "freeReroll",
+              "competences": [
+                "savoir"
+              ],
+              "pourLaProchaineAventure": "jusquALaFin"
+            },
+            {
+              "op": "expertTrouve"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "freeReroll",
+              "competences": [
+                "savoir"
+              ],
+              "trompeuse": true,
+              "pourLaProchaineAventure": "jusquALaFin"
+            },
+            {
+              "op": "expertTrouve",
+              "trompeur": true
+            }
+          ]
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "maison": "Chercher un autre expert (LDB 23 l.118-126) : le livre ne dit pas comment changer d’expert. La recherche se mène au même Test et au même temps que la première, et le héros n’en connaît qu’un, le dernier. Le Test caché, le beau parleur et le tirage de l’expert sont ceux de « Consulter un expert ».",
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "Test caché",
+        "effet": "le Test se jette sans que tu en voies le dé ni l’issue."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert",
+        "effet": "tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert précédent",
+        "effet": "le nouveau prend sa place."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "engager-votre-expert",
+    "type": "activities",
+    "label": "Engager votre expert",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "75",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mercenaires",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7e0707ba366426dd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 309,
+      "note": "LDB 75 l.5-7"
+    },
+    "icon": "interface/ajouter",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "engagerAGages",
+        "personne": "expert"
+      }
+    },
+    "temps": {
+      "activites": 0
+    },
+    "maison": "Engager votre expert (LDB 75 l.5-7 : « Vous pouvez engager n’importe quelle Carrière avec l’accord du MJ ») : l’accord est acquis pour l’expert que le héros connaît, sans dépenser d’Activité. Il entre au groupe à ses gages de la semaine, la première d’avance."
   },
   {
     "id": "consulter-un-expert-5e",
@@ -4147,22 +4438,43 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "freeReroll",
-                  "competences": [
-                    "savoir"
-                  ],
-                  "pourLaProchaineAventure": "jusquALaFin"
-                },
-                {
-                  "op": "expertTrouve"
-                }
-              ]
+            "kind": "si",
+            "condition": {
+              "kind": "expertConnu",
+              "trompeur": true
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "freeReroll",
+                    "competences": [
+                      "savoir"
+                    ],
+                    "trompeuse": true,
+                    "pourLaProchaineAventure": "jusquALaFin"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "freeReroll",
+                    "competences": [
+                      "savoir"
+                    ],
+                    "pourLaProchaineAventure": "jusquALaFin"
+                  }
+                ]
+              }
             }
           },
           {
@@ -4211,7 +4523,8 @@
               },
               "label": "Taille du lieu"
             }
-          ]
+          ],
+          "secret": true
         },
         "reussite": {
           "kind": "sequence",
@@ -4252,19 +4565,59 @@
         },
         "echec": {
           "kind": "sequence",
-          "etapes": []
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "freeReroll",
+                    "competences": [
+                      "savoir"
+                    ],
+                    "trompeuse": true,
+                    "pourLaProchaineAventure": "jusquALaFin"
+                  },
+                  {
+                    "op": "expertTrouve",
+                    "trompeur": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "grantFavor",
+                "level": "mineure",
+                "owedTo": "l’expert consulté",
+                "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
+                "adapteDe": {
+                  "book": "core-rulebook-5e",
+                  "page": 197
+                }
+              }
+            }
+          ]
         }
       }
     },
     "temps": {
       "activites": 1
     },
-    "maison": "Consulter un expert (CRB 048 l.86-96) : un échec ne donne ni expert ni conseil (« the quality of their advice is up to the GM », l.90) ; l'expert trouvé demande une Faveur Mineure à chaque consultation (« The GM determines what, if anything, the expert demands », l.92) ; la consultation donne à la fois le contact et l'Expert Reroll, valable sur un Test de Savoir (le « Test directly related to the knowledge », l.96) jusqu'à la fin de la prochaine aventure.",
+    "maison": "Consulter un expert (CRB 048 l.86-96) : le Test se tire caché et les deux issues se présentent de même, car l’échec donne « the loudest self-proclaimed authority in the area » (l.90) ; seule sa relance trompe, le pire de deux dés (« the quality of their advice is up to the GM »), et il ouvre comme un vrai les Activités qui exigent un expert. Consulté de nouveau, il trompe encore, sans que rien le dise. Qui l’on trouve se tire sur la table des experts, à la taille du lieu. L’expert trouvé demande une Faveur Mineure à chaque consultation (« The GM determines what, if anything, the expert demands », l.92) ; la consultation donne à la fois le contact et l’Expert Reroll, valable sur un Test de Savoir (le « Test directly related to the knowledge », l.96) jusqu’à la fin de la prochaine aventure.",
     "stake": [
       {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "tu connais un expert, tu lui dois une Faveur Mineure, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure."
+        "genre": "regle",
+        "titre": "Test caché",
+        "effet": "le Test se jette sans que tu en voies le dé ni l’issue."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert",
+        "effet": "tu connais un expert, tu lui dois une Faveur Mineure, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
       },
       {
         "genre": "regle",
@@ -4273,6 +4626,219 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "chercher-un-autre-expert-5e",
+    "type": "activities",
+    "label": "Chercher un autre expert",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consult-an-expert",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "72774f5188e93a70"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 197,
+      "note": "CRB 048 l.86-96"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "when": {
+      "kind": "expertConnu"
+    },
+    "refus": {
+      "texte": "Il faut déjà connaître un expert pour en chercher un autre.",
+      "adapteDe": {
+        "book": "core-rulebook-5e",
+        "page": 197
+      }
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire",
+        "modificateurs": [
+          {
+            "when": {
+              "kind": "regle",
+              "regle": {
+                "id": "ragot-selon-la-taille"
+              },
+              "valeur": true
+            },
+            "mod": {
+              "times": {
+                "of": {
+                  "sum": [
+                    {
+                      "tailleDuLieu": true
+                    },
+                    -2
+                  ]
+                },
+                "factor": 10
+              }
+            },
+            "label": "Taille du lieu"
+          }
+        ],
+        "secret": true
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "freeReroll",
+                  "competences": [
+                    "savoir"
+                  ],
+                  "pourLaProchaineAventure": "jusquALaFin"
+                },
+                {
+                  "op": "expertTrouve"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "grantFavor",
+              "level": "mineure",
+              "owedTo": "l’expert consulté",
+              "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
+              "adapteDe": {
+                "book": "core-rulebook-5e",
+                "page": 197
+              }
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "freeReroll",
+                  "competences": [
+                    "savoir"
+                  ],
+                  "trompeuse": true,
+                  "pourLaProchaineAventure": "jusquALaFin"
+                },
+                {
+                  "op": "expertTrouve",
+                  "trompeur": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "grantFavor",
+              "level": "mineure",
+              "owedTo": "l’expert consulté",
+              "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
+              "adapteDe": {
+                "book": "core-rulebook-5e",
+                "page": 197
+              }
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "maison": "Chercher un autre expert (CRB 048 l.86-96) : le livre ne dit pas comment changer d’expert. La recherche se mène au même Test et au même temps que la première, et le héros n’en connaît qu’un, le dernier. Le Test caché, le beau parleur et le tirage de l’expert sont ceux de « Consulter un expert ».",
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "Test caché",
+        "effet": "le Test se jette sans que tu en voies le dé ni l’issue."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert",
+        "effet": "tu connais un expert, tu lui dois une Faveur Mineure, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert précédent",
+        "effet": "le nouveau prend sa place."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "engager-votre-expert-5e",
+    "type": "activities",
+    "label": "Engager votre expert",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "101",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hirelings",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "21f506448f2fa309"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 317,
+      "note": "CRB 101 l.5, l.13"
+    },
+    "icon": "interface/ajouter",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "engagerAGages",
+        "personne": "expert"
+      }
+    },
+    "temps": {
+      "activites": 0
+    },
+    "maison": "Engager votre expert (CRB 101 l.5-13 : « You can hire any Career with GM permission ») : l’accord est acquis pour l’expert que le héros connaît, sans dépenser d’Activité. Il entre au groupe à ses gages de la semaine, la première d’avance."
   },
   {
     "id": "passer-commande",
@@ -6937,7 +7503,7 @@
         "condition": {
           "kind": "slThreshold",
           "op": "<=",
-          "value": -6
+          "value": "stupefiant"
         },
         "alors": {
           "kind": "sequence",
@@ -7234,7 +7800,7 @@
             "condition": {
               "kind": "slThreshold",
               "op": "<=",
-              "value": -6
+              "value": "stupefiant"
             },
             "alors": {
               "kind": "effet",
@@ -8465,6 +9031,337 @@
         "genre": "echec",
         "titre": "Échec",
         "effet": "la rumeur produit l’effet inverse, d’un Standing tous les 2 DR négatifs ; à −4 DR ou pire, ta réputation de colporteur te vaut −10 en Charme et en Ragot à la prochaine aventure."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "intrigue-observer",
+    "type": "activities",
+    "label": "Intrigue : observer la cible",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intrigue-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c9de4f69db3d0b26"
+        },
+        {
+          "kind": "blocs",
+          "sec": "common-forms-of-leverage",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7c51aaa9071bff08"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 123,
+      "note": "HEPG 51 l.170-172"
+    },
+    "icon": "interface/oeil",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "place"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "intriguer",
+        "acte": {
+          "id": "observer"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
+    "id": "intrigue-se-renseigner",
+    "type": "activities",
+    "label": "Intrigue : se renseigner sur la cible",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intrigue-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c9de4f69db3d0b26"
+        },
+        {
+          "kind": "blocs",
+          "sec": "common-forms-of-leverage",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7c51aaa9071bff08"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 123,
+      "note": "HEPG 51 l.170-172"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "intriguer",
+        "acte": {
+          "id": "se-renseigner"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
+    "id": "intrigue-persuader",
+    "type": "activities",
+    "label": "Intrigue : persuader la cible",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intrigue-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "step-4-the-persuasion-test",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "9f2145363eed1ead"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 123,
+      "note": "HEPG 51 l.170-172"
+    },
+    "icon": "journal/dialogue",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "demeure"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "intriguer",
+        "acte": {
+          "id": "persuader"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
+    "id": "calomnier",
+    "type": "activities",
+    "label": "Calomnier la cible d’une intrigue",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cast-aspersions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "db6dcae027381823"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 91,
+      "note": "SWC 07 l.169-177"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "intriguer",
+        "acte": {
+          "id": "calomnier"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "maison": "La calomnie vise la cible d’une intrigue ouverte. Son Test reste Accessible : ni agents de la cible pour s’y opposer (SWC 07 l.173), ni rumeur extravagante à Difficulté relevée (SWC 07 l.175)."
+  },
+  {
+    "id": "redorer-sa-reputation",
+    "type": "activities",
+    "label": "Redorer sa réputation",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "repair-reputation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "291567a3c88ac334"
+        },
+        {
+          "kind": "blocs",
+          "sec": "repair-reputation",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "0afda84a0c59a16d"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 91,
+      "note": "SWC 07 l.179-189"
+    },
+    "icon": "caracteristique/soc",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "demeure"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "charme"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "intimidation"
+            }
+          },
+          {
+            "skill": {
+              "id": "commandement"
+            }
+          },
+          {
+            "skill": {
+              "id": "subornation"
+            }
+          }
+        ],
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "leverLEffetDurable",
+              "effet": "reputation-entachee"
+            },
+            {
+              "op": "effetDurable",
+              "effet": "reputation-redoree",
+              "durationHours": 24
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "effetDurable",
+          "id": "reputation-entachee"
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "effetDurable",
+            "id": "reputation-redoree"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "cas": [
+        {
+          "when": {
+            "kind": "effetDurable",
+            "id": "reputation-redoree"
+          },
+          "texte": "Vous avez déjà redoré votre réputation : attendez le prochain interlude.",
+          "adapteDe": {
+            "book": "sea-wardens-of-cothique",
+            "page": 91
+          }
+        }
+      ],
+      "texte": "Votre réputation n’est pas entachée : rien n’est à redorer.",
+      "adapteDe": {
+        "book": "sea-wardens-of-cothique",
+        "page": 91
+      }
+    },
+    "maison": "Le héros choisit entre les quatre Compétences que le livre nomme ; la Compétence de revenu de sa carrière, laissée au jugement du MJ (SWC 07 l.185), n’est pas offerte. La réussite lève la réputation entachée, sans donner de bonne réputation à faire valoir. Une seule réussite par interlude (SWC 07 l.189) : la marque qu’elle laisse dure vingt-quatre heures, plus que ses Activités, moins que son repos de clôture. Redorer la réputation d’autrui (SWC 07 l.187) n’est pas joué.",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "ta réputation n’est plus entachée : tes intrigues ne perdent plus de DR, et un Courtisan retrouve ses Revenus."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "elle le reste ; une autre Activité permet de réessayer."
       }
     ],
     "stakeForm": "descripteur"
@@ -10649,6 +11546,52 @@
     }
   },
   {
+    "id": "nouveau-numero",
+    "type": "activities",
+    "label": "Créer un nouveau numéro",
+    "icon": "scenario/opera",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 27,
+      "note": "ADE3 18 l.19"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "fois": 3,
+            "parLEntreprise": true,
+            "investisseurs": true
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "gereUneEntreprise",
+      "sorte": {
+        "id": "entreprise-troupe"
+      }
+    },
+    "refus": {
+      "texte": "Seul un héros d’une Troupe de spectacle lui crée un numéro.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 27
+      }
+    }
+  },
+  {
     "id": "debaucher-chez-un-concurrent",
     "type": "activities",
     "label": "Débaucher chez un concurrent",
@@ -11571,28 +12514,30 @@
           "difficulty": "intermediaire",
           "opposed": {
             "attacker": "force-mentale",
-            "attackerSkill": "calme",
+            "attackerSkill": {
+              "id": "calme"
+            },
             "adversaire": {
               "id": "chef-de-hors-la-loi-dslf"
-            },
-            "bonus": [
-              {
-                "when": {
-                  "kind": "etablissements",
-                  "sortes": [
-                    "bande-de-hors-la-loi"
-                  ],
-                  "min": 1,
-                  "duHeros": true,
-                  "marque": {
-                    "id": "bon-camp"
-                  }
-                },
-                "dr": 2,
-                "label": "Camp bien tenu"
-              }
-            ]
-          }
+            }
+          },
+          "bonusSL": [
+            {
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "bande-de-hors-la-loi"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "bon-camp"
+                }
+              },
+              "dr": 2,
+              "label": "Camp bien tenu"
+            }
+          ]
         },
         "reussite": {
           "kind": "effet",
@@ -11617,7 +12562,9 @@
           "difficulty": "intermediaire",
           "opposed": {
             "attacker": "force-mentale",
-            "attackerSkill": "calme",
+            "attackerSkill": {
+              "id": "calme"
+            },
             "adversaire": {
               "id": "chef-de-hors-la-loi-dslf"
             }
@@ -15517,7 +16464,10 @@
                     },
                     "ignoreTB": false,
                     "ignoreAP": false,
-                    "localisationAuHasard": true
+                    "localisationAuHasard": true,
+                    "typeDeDegats": {
+                      "id": "feu"
+                    }
                   }
                 ]
               }
@@ -15575,7 +16525,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Concoct Drakefire (LSS 42 l.75-79) : l’accès à un laboratoire est celui que le héros porte ; les réparations du laboratoire après l’explosion (« probably ») tiennent en récit."
+    "maison": "Concoct Drakefire (LSS 42 l.75-79) : l’accès à un laboratoire est celui que le héros porte ; les réparations du laboratoire après l’explosion (« probably ») tiennent en récit ; ses Dégâts sont de feu : le liquide s'embrase à l'air (« ignited by the air », l.77)."
   },
   {
     "id": "prospecter",
@@ -16814,5 +17764,1574 @@
       }
     },
     "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
+  },
+  {
+    "id": "rituel-de-purification",
+    "type": "activities",
+    "label": "Rituel de purification",
+    "icon": "ressource/determination",
+    "contexts": [
+      "interlude"
+    ],
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-1",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c456639d6fd7711c"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 68,
+      "note": "HEPG 30 l.23-27"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "corps-a-corps",
+          "spec": "deux-mains"
+        },
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": "<=",
+              "value": -1
+            },
+            "difficulty": "tresDifficile"
+          }
+        ],
+        "requireSL": 1
+      },
+      "reussite": {
+        "kind": "choix",
+        "invite": "Accomplir le Rituel au lever du soleil, vers le Clair (sinon : au coucher, vers le Sombre)",
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "yenlui"
+                },
+                "delta": {
+                  "sign": 1,
+                  "dice": {
+                    "n": 0,
+                    "sides": 10,
+                    "plus": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "yenlui"
+                },
+                "delta": {
+                  "sign": -1,
+                  "dice": {
+                    "n": 0,
+                    "sides": 10,
+                    "plus": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "1 DR",
+        "effet": "ton yenlui monte d’un pas vers le Clair, ou descend d’un pas vers le Sombre."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le yenlui garde son état."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "talent",
+          "id": "danse-de-l-epee"
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "grande-epee-de-hoeth"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un danseur de l’épée accomplit ce Rituel, sa grande épée de Hoeth en main.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 68
+      }
+    },
+    "maison": "Le Rituel se joue en Activité, d’un pas de yenlui ; le joueur choisit l’aube ou le couchant (HEPG 30 l.5, l.27). Hors combat, l’échec ne coûte ni Avantage ni jet au Tableau des Oups ! (HEPG 30 l.17). Valeur maison révisable."
+  },
+  {
+    "id": "se-defaire-de-son-obsession",
+    "type": "activities",
+    "label": "Se défaire de son Obsession",
+    "icon": "ressource/determination",
+    "contexts": [
+      "interlude"
+    ],
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "resolving-obsessions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4008443fb2333ae0"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 49,
+      "note": "HEPG 17 l.46-48"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "calme"
+        },
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "abandonnerLAmbition",
+              "sorte": {
+                "id": "obsession"
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "has",
+      "who": "target",
+      "what": "trait",
+      "ref": {
+        "id": "obsession"
+      }
+    },
+    "refus": {
+      "texte": "Seul un elfe en proie à une Obsession peut s’en défaire.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 49
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "votre Obsession est abandonnée."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "votre Obsession demeure."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le livre laisse le meneur dire ce qu’il en coûte d’abandonner une Obsession (HEPG 17 l.48) : ici, une Activité et un Test de Calme Complexe (-10). Valeur maison révisable."
+  },
+  {
+    "id": "cueillir-pour-la-magie-naturelle",
+    "type": "activities",
+    "label": "Cueillir les composants de la Magie naturelle",
+    "icon": "magie/composante",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-magie-naturelle",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "518e8e0be80758c6"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 254,
+      "note": "LDB 48 l.796"
+    },
+    "service": {
+      "id": "apothicairerie"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "savoir",
+          "spec": "herbes"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "composant-d-incantation"
+              },
+              "count": 1,
+              "perSL": {
+                "every": 1,
+                "amount": 1
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "talent",
+      "id": "magie-des-arcanes",
+      "spec": "magie-naturelle"
+    },
+    "refus": {
+      "texte": "Seul qui pratique la Magie naturelle sait préparer ces composants.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 254
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un composant, et un de plus par DR, à lier chacun à un Sort."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun composant."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le livre compte deux heures de travail, sans dire ce qu’elles coûtent entre deux aventures : une Activité, comme les autres cueillettes. Au cœur 4e, la Difficulté suit la Disponibilité des herbes (LDB 09 l.565) : Commune, les composants se trouvant « facilement » (LDB 48 l.796). Valeurs maison révisables.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "072",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "lore-of-hedgecraft",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "51ea50a0b97fe07d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 255,
+          "note": "CRB 072 l.11"
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "folklore"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "composant-d-incantation"
+                  },
+                  "count": 1,
+                  "perSL": {
+                    "every": 1,
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "cueillir-pour-la-sorcellerie",
+    "type": "activities",
+    "label": "Cueillir les composants de la Sorcellerie",
+    "icon": "magie/composante",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-sorcellerie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "849bad3c8e4105cd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 255,
+      "note": "LDB 49 l.5"
+    },
+    "service": {
+      "id": "apothicairerie"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "composant-d-incantation"
+              },
+              "count": 1,
+              "perSL": {
+                "every": 1,
+                "amount": 1
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "talent",
+      "id": "magie-des-arcanes",
+      "spec": "sorcellerie"
+    },
+    "refus": {
+      "texte": "Seul qui pratique la Sorcellerie sait trouver ces composants.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 255
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un composant, et un de plus par DR, à lier chacun à un Sort."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun composant."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le livre compte deux heures de travail, sans dire ce qu’elles coûtent entre deux aventures : une Activité, comme les autres cueillettes. Au cœur 4e, il laisse la Difficulté aux circonstances (LDB 09 l.560) : Intermédiaire, comme l’Approvisionnement. Valeurs maison révisables.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "072",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "lore-of-witchcraft",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0dcd467ee5f579a1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 256,
+          "note": "CRB 072 l.81"
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "herbes"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "survie-en-exterieur"
+                },
+                "difficulty": "accessible"
+              },
+              {
+                "skill": {
+                  "id": "piegeage"
+                },
+                "difficulty": "accessible"
+              }
+            ],
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "composant-d-incantation"
+                  },
+                  "count": 1,
+                  "perSL": {
+                    "every": 1,
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "brasser-un-brassin",
+    "type": "activities",
+    "label": "Brasser sa bière",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brew-batch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "1ac7cc3c4d0d7fe7"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 65,
+      "note": "LSS 42 l.46-73"
+    },
+    "maison": "LSS 42 l.50 ne dit pas ce que donne un brassin : huit pintes, dont ses 6 sous d’ingrédients sont le quart du prix (LDB 23 l.76), à celui de la Bière du Livre de base. La force va d’Intermédiaire (+0) à Très difficile (−30), sans DR de plus. La brasserie est l’atelier que donne la taille du lieu. Valeurs maison révisables.",
+    "icon": "objet/tonneau",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "brasseur"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "ouvrage": {
+      "cote": "fixe",
+      "dr": 5,
+      "materiaux": {
+        "brass": 6
+      },
+      "outillage": true,
+      "donne": {
+        "objet": {
+          "id": "biere-de-brassin"
+        },
+        "unites": 8
+      },
+      "options": [
+        {
+          "id": "force",
+          "label": "Force",
+          "valeurs": [
+            {
+              "id": "intermediaire",
+              "specialisation": "intermediaire"
+            },
+            {
+              "id": "complexe",
+              "specialisation": "complexe"
+            },
+            {
+              "id": "difficile",
+              "specialisation": "difficile"
+            },
+            {
+              "id": "tresDifficile",
+              "specialisation": "tresDifficile"
+            }
+          ]
+        },
+        {
+          "id": "particularites",
+          "label": "Particularités",
+          "auPlus": 3,
+          "valeurs": [
+            {
+              "id": "exaltante",
+              "dr": 2,
+              "qualite": {
+                "id": "brassee-exaltante"
+              }
+            },
+            {
+              "id": "reparatrice",
+              "dr": 4,
+              "qualite": {
+                "id": "brassee-reparatrice"
+              }
+            },
+            {
+              "id": "fortifiante",
+              "dr": 6,
+              "qualite": {
+                "id": "brassee-fortifiante"
+              }
+            },
+            {
+              "id": "vivifiante",
+              "dr": 2,
+              "qualite": {
+                "id": "brassee-vivifiante"
+              }
+            },
+            {
+              "id": "stabilisante",
+              "dr": 2,
+              "qualite": {
+                "id": "brassee-stabilisante"
+              }
+            },
+            {
+              "id": "clemente",
+              "dr": 4,
+              "qualite": {
+                "id": "brassee-clemente"
+              }
+            },
+            {
+              "id": "punitive",
+              "dr": -4,
+              "qualite": {
+                "id": "brassee-punitive"
+              }
+            },
+            {
+              "id": "indigeste",
+              "dr": -4,
+              "qualite": {
+                "id": "brassee-indigeste"
+              }
+            },
+            {
+              "id": "ruineuse",
+              "dr": -4,
+              "qualite": {
+                "id": "brassee-ruineuse"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total du brassin ; à la cible atteinte, la bière est prête, à la force et aux particularités choisies. Le brassin inachevé se conserve."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "id": "nain",
+      "kind": "race"
+    },
+    "refus": {
+      "texte": "Seul un Nain connaît ces recettes de brassage.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 65
+      }
+    }
+  },
+  {
+    "id": "creuser-un-tunnel",
+    "type": "activities",
+    "label": "Creuser un tunnel",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "advance-underground",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "fc1cd3047491e07d"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 64,
+      "note": "LSS 42 l.13-44"
+    },
+    "maison": "LSS 42 l.20-41 ouvre deux DR sans les fermer (« 20+ », « +5 or more ») : ils valent 20 et 5. La moitié d’un ouvrage court s’arrondit au supérieur et se prend avant le DR du secret. Un héros tient un seul tunnel par ville, et la grande caverne se réserve à qui a le Métier (Ingénieur). Le premier équipier à passer le Test de Savoir (Géologie), un autre y ayant déjà travaillé, le garde tant qu’il est du groupe (LSS 42 l.17). Les mineurs sont ceux des mines du groupe dans la même ville, un seul tunnel chacun, s’il a eu une séance cet interlude (LSS 42 l.44). Valeurs maison révisables.",
+    "icon": "objet/marteau",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "ouvrage": {
+      "cote": "fixe",
+      "dr": 0,
+      "surPlace": true,
+      "acheve": {
+        "kind": "effet",
+        "effet": {
+          "type": "batir",
+          "sorte": {
+            "id": "tunnel"
+          }
+        }
+      },
+      "options": [
+        {
+          "id": "espace",
+          "label": "Espace",
+          "valeurs": [
+            {
+              "id": "boyau",
+              "label": "Boyau",
+              "dr": 5,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "boyau"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            },
+            {
+              "id": "passage-bas",
+              "label": "Passage bas",
+              "dr": 10,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "passage-bas"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            },
+            {
+              "id": "grande-caverne",
+              "label": "Grande caverne",
+              "dr": 20,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "grande-caverne"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              },
+              "when": {
+                "id": "metier",
+                "spec": "ingenieur",
+                "kind": "skill",
+                "advances": 1
+              },
+              "refus": {
+                "texte": "Seules les machines à vapeur d’un ingénieur ouvrent un tunnel de cette ampleur.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "visibilite",
+          "label": "Visibilité",
+          "valeurs": [
+            {
+              "id": "noir-complet",
+              "label": "Noir complet",
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "noir-complet"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            },
+            {
+              "id": "lueur-lointaine",
+              "label": "Lueur lointaine",
+              "dr": 5,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "lueur-lointaine"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            },
+            {
+              "id": "eclaire",
+              "label": "Éclairé",
+              "dr": 10,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "eclaire"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "integrite",
+          "label": "Intégrité",
+          "valeurs": [
+            {
+              "id": "fragile",
+              "label": "Fragile",
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "fragile"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            },
+            {
+              "id": "use",
+              "label": "Usé",
+              "dr": 5,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "use"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            },
+            {
+              "id": "solide",
+              "label": "Solide",
+              "dr": 10,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "solide"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "etendue",
+          "label": "Étendue",
+          "valeurs": [
+            {
+              "id": "ordinaire",
+              "label": "Ordinaire"
+            },
+            {
+              "id": "courte",
+              "label": "Courte ou peu profonde",
+              "moitie": true
+            },
+            {
+              "id": "longue",
+              "label": "Très longue",
+              "dr": 5
+            }
+          ]
+        },
+        {
+          "id": "discretion",
+          "label": "Discrétion",
+          "valeurs": [
+            {
+              "id": "aucune",
+              "label": "Aucune"
+            },
+            {
+              "id": "secret",
+              "label": "Dans le plus grand secret",
+              "dr": 5,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "secret"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "equipe": {
+        "voie": {
+          "skill": {
+            "id": "savoir",
+            "spec": "geologie"
+          },
+          "difficulty": "accessible"
+        },
+        "aide": {
+          "sorte": {
+            "id": "mine"
+          },
+          "marque": "mineurs"
+        }
+      },
+      "when": {
+        "kind": "not",
+        "of": {
+          "kind": "etablissements",
+          "sortes": [
+            "tunnel"
+          ],
+          "min": 1,
+          "duHeros": true
+        }
+      },
+      "refus": {
+        "texte": "Vous tenez déjà un tunnel dans cette ville : renforcez-le ou sapez-le.",
+        "adapteDe": {
+          "book": "lords-of-stone-and-steel",
+          "page": 64
+        }
+      }
+    },
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total du chantier ; à la cible atteinte, le tunnel est ouvert. Le chantier inachevé se conserve."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "id": "nain",
+      "kind": "race"
+    },
+    "refus": {
+      "texte": "Seul un Nain sait mener un tel chantier.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 64
+      }
+    }
+  },
+  {
+    "id": "reprendre-un-tunnel",
+    "type": "activities",
+    "label": "Renforcer ou saper un tunnel",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "success-levels-required-to-complete-a-tunnel",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "c6f1981bd2967076"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 64,
+      "note": "LSS 42 l.42-44"
+    },
+    "maison": "LSS 42 l.42 ne chiffre que l’Intégrité perdue, sans DR. Étayer coûte l’écart entre les deux Intégrités (LSS 42 l.33-36), et l’espace du tunnel compte dans les deux cas. Un héros ne reprend que son propre tunnel. L’équipe et les mineurs suivent les mêmes règles que pour en creuser un. Valeurs maison révisables.",
+    "icon": "voyage/reparer",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "ouvrage": {
+      "cote": "fixe",
+      "dr": 0,
+      "surPlace": true,
+      "options": [
+        {
+          "id": "espace",
+          "label": "Espace",
+          "valeurs": [
+            {
+              "id": "boyau",
+              "label": "Boyau",
+              "dr": 5,
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "boyau"
+                }
+              },
+              "refus": {
+                "texte": "Votre tunnel n’a pas cette ampleur.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            },
+            {
+              "id": "passage-bas",
+              "label": "Passage bas",
+              "dr": 10,
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "passage-bas"
+                }
+              },
+              "refus": {
+                "texte": "Votre tunnel n’a pas cette ampleur.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            },
+            {
+              "id": "grande-caverne",
+              "label": "Grande caverne",
+              "dr": 20,
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "grande-caverne"
+                }
+              },
+              "refus": {
+                "texte": "Votre tunnel n’a pas cette ampleur.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "integrite",
+          "label": "Intégrité",
+          "valeurs": [
+            {
+              "id": "etayer-use",
+              "label": "Étayer jusqu’à Usé",
+              "dr": 5,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marques": [
+                        "fragile"
+                      ]
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "use"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              },
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "fragile"
+                }
+              },
+              "refus": {
+                "texte": "Seul un tunnel fragile s’étaye jusque-là.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            },
+            {
+              "id": "etayer-solide",
+              "label": "Étayer de Fragile à Solide",
+              "dr": 10,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marques": [
+                        "fragile"
+                      ]
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "solide"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              },
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "fragile"
+                }
+              },
+              "refus": {
+                "texte": "Votre tunnel n’est pas fragile.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            },
+            {
+              "id": "consolider",
+              "label": "Étayer d’Usé à Solide",
+              "dr": 5,
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marques": [
+                        "use"
+                      ]
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "solide"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              },
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "use"
+                }
+              },
+              "refus": {
+                "texte": "Votre tunnel n’est pas usé.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            },
+            {
+              "id": "saper-use",
+              "label": "Saper jusqu’à Usé",
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marques": [
+                        "solide"
+                      ]
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "use"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              },
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "tunnel"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "solide"
+                }
+              },
+              "refus": {
+                "texte": "Seul un tunnel solide se sape jusque-là.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            },
+            {
+              "id": "saper-fragile",
+              "label": "Saper jusqu’à Fragile",
+              "acheve": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marques": [
+                        "use",
+                        "solide"
+                      ]
+                    },
+                    {
+                      "op": "marquer",
+                      "sorte": {
+                        "id": "tunnel"
+                      },
+                      "marque": "fragile"
+                    }
+                  ],
+                  "on": "heros"
+                }
+              },
+              "when": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "tunnel"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "use"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "tunnel"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "solide"
+                    }
+                  }
+                ]
+              },
+              "refus": {
+                "texte": "Votre tunnel est déjà fragile.",
+                "adapteDe": {
+                  "book": "lords-of-stone-and-steel",
+                  "page": 64
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "etendue",
+          "label": "Étendue",
+          "valeurs": [
+            {
+              "id": "ordinaire",
+              "label": "Ordinaire"
+            },
+            {
+              "id": "courte",
+              "label": "Courte ou peu profonde",
+              "moitie": true
+            },
+            {
+              "id": "longue",
+              "label": "Très longue",
+              "dr": 5
+            }
+          ]
+        },
+        {
+          "id": "discretion",
+          "label": "Discrétion",
+          "valeurs": [
+            {
+              "id": "aucune",
+              "label": "Aucune"
+            },
+            {
+              "id": "secret",
+              "label": "Dans le plus grand secret",
+              "dr": 5
+            }
+          ]
+        }
+      ],
+      "equipe": {
+        "voie": {
+          "skill": {
+            "id": "savoir",
+            "spec": "geologie"
+          },
+          "difficulty": "accessible"
+        },
+        "aide": {
+          "sorte": {
+            "id": "mine"
+          },
+          "marque": "mineurs"
+        }
+      },
+      "when": {
+        "kind": "etablissements",
+        "sortes": [
+          "tunnel"
+        ],
+        "min": 1,
+        "duHeros": true
+      },
+      "refus": {
+        "texte": "Vous ne tenez aucun tunnel dans cette ville.",
+        "adapteDe": {
+          "book": "lords-of-stone-and-steel",
+          "page": 64
+        }
+      }
+    },
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test étendu",
+        "effet": "les DR du lancer s'ajoutent (ou se retranchent) au total du chantier ; à la cible atteinte, le tunnel prend l'Intégrité voulue. Le chantier inachevé se conserve."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "id": "nain",
+      "kind": "race"
+    },
+    "refus": {
+      "texte": "Seul un Nain sait mener un tel chantier.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 64
+      }
+    }
   }
 ]

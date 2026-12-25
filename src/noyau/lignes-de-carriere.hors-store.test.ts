@@ -20,6 +20,7 @@ import { porterAuParcours, refusDuParcours, type ParcoursDeCarriere } from '../e
 import { perdreUnStanding, statutTenu } from '../engine/social';
 import { CHAR_KEYS, type Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
+import { sourceDeLaGraine } from './rollSeam';
 
 const { etude, suite, autre, variante, livre } = lignesDeTest();
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
@@ -262,7 +263,7 @@ describe('PNJ et fiche dans les deux carrières', () => {
 
   it('le PNJ reçoit +5 par niveau atteint, les Compétences prolongées depuis le premier niveau de la seconde', () => {
     const c = combattantDeTest({ id: 'pnj' });
-    porterAuParcours(c, PARCOURS, CAT);
+    porterAuParcours(c, PARCOURS, sourceDeLaGraine, CAT);
     const avances = (n: string) => c.skills.find((s) => s.id === `ligne-${n}`)?.advances;
     expect(['a', 'h', 'j', 'n', 'p', 'q', 'l'].map(avances)).toEqual([20, 20, 15, 10, 10, 5, undefined]);
     // CC : première marque des deux carrières ; Agilité : hors des niveaux atteints de `etude`.

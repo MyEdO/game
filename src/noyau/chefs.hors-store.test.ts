@@ -2,6 +2,7 @@
  * DES CHEFS QUI ONT UNE VIE (MyEdO/game#7711) : ce qu'un chef retient de ce qu'on lui fait, quand il s'en va et avec qui, ce qu'une compagnie
  * obtient de lui, et l'ambition d'un poste vacant.
  */
+import { tableTotale } from '../lib/tableTotale';
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from '../hote/partie';
 import { auSiege } from '../hote/geste.testkit';
@@ -296,7 +297,7 @@ describe('l’équilibre, à graine', () => {
     for (const graine of [1, 2]) {
       const o = partie({ [A]: milice(6, garnison(12)), [B]: garnison(10), [C]: garnison(8), [D]: garnison(12) }, {
         sous: SEMAINE, graine, tenants: { [C]: LIGUE, [D]: LIGUE },
-        chefs: Object.fromEntries([A, B, C, D].map((l) => [l, { garnison: CHEF(`Chef de ${l}`) }])),
+        chefs: tableTotale([A, B, C, D], (l) => ({ garnison: CHEF(`Chef de ${l}`) })),
       });
       poserSous(o, 'Ligue', noms(4, 'l'), D, LIGUE, 'conquerants');
       poserSous(o, 'Guilde', noms(4, 'g'), A, GUILDE, 'conquerants');

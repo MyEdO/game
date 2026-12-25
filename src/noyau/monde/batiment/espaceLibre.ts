@@ -27,9 +27,9 @@ export const ENJAMBEE_M = 0.45;
 const PAS_M = 0.1;
 /** L'écart (m) sous lequel un pied est au plancher, et non sur une marche. */
 export const PIED_A_PLAT_M = 0.05;
-/** Le côté (m) d'une cellule où se rangent les bâtiments et leurs pleins. */
+/** Le côté (m) d'une cellule où se rangent les bâtiments. */
 const CELLULE_M = 16;
-/** Le côté (m) d'une maille où se rangent les parois, les planchers et les montées d'un bâtiment. */
+/** Le côté (m) d'une maille où se rangent les pleins, et les parois, les planchers et les montées d'un bâtiment. */
 const MAILLE_M = 1;
 
 export interface MilieuDesBatiments {
@@ -41,8 +41,10 @@ export interface MilieuDesBatiments {
   comble?: (plancher: PlancherDuPlan) => Pick<Comble, 'hauteurLibre' | 'trajetDegage'> | undefined;
   /** Le sol hors des bâtiments, `null` où l'on n'entre pas. */
   dehors?: (p: Point, y: number) => number | null;
+  /** La voie d'un pont qui passe au-dessus d'un bâtiment. */
+  tablier?: (p: Point, y: number) => number | undefined;
   /** Ce qui, hors des plans, laisse passer un corps au rez : la rue, ses décors, ses maisons sans plan. */
-  passeAuRez?: (de: Point, vers: Point) => boolean;
+  passeAuRez?: (de: Point, vers: Point, y: number) => boolean;
   /** Le rayon (m) du corps. */
   rayonM?: number;
 }
@@ -73,7 +75,7 @@ export function pleinDe({ a, b, epaisseur, baies, bas }: Paroi, y: number, ouver
   return pleins;
 }
 
-export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacles = [], comble, dehors, passeAuRez, rayonM = RAYON_DE_L_OEIL_M }: MilieuDesBatiments) {
+export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacles = [], comble, dehors, tablier, passeAuRez, rayonM = RAYON_DE_L_OEIL_M }: MilieuDesBatiments) {
   const lieux = plans.map((plan) => {
     const troncons = plan.volees.flatMap((v) => v.troncons), contourDe = (c: PlancherDuPlan) => [c.contour, ...(c.tourelles ?? [])].flat();
     const indexer = () => ({
@@ -85,7 +87,7 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
     return [boiteDe([...plan.planchers.flatMap(contourDe), ...troncons.flatMap((t) => t.contour)], 2 * rayonM), { ...plan, troncons, pres: () => index ??= indexer() }] as const;
   });
   const unLieu = indexDeBoites(lieux, CELLULE_M);
-  const unPlein = indexDeBoites(obstacles.map((o) => [boiteDe(o.contour, rayonM), o] as const), CELLULE_M);
+  const unPlein = indexDeBoites(obstacles.map((o) => [boiteDe(o.contour, rayonM), o] as const), MAILLE_M);
   const autour = (de: Point, vers = de) => {
     const pres: typeof lieux[number][1][] = [];
     unLieu(de, vers, (l) => { pres.push(l); return false; });
@@ -108,10 +110,8 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
       });
       unTroncon(p, p, (t) => { if (dansLeContour(p, t.contour)) surfaces.push(pente(t, p)); return false; });
     }
-    if (!dedans) {
-      const h = dehors ? dehors(p, y) : null;
-      if (h !== null) surfaces.push(h);
-    }
+    const h = dedans ? tablier?.(p, y) : dehors?.(p, y);
+    if (h != null) surfaces.push(h);
     for (const h of surfaces) if (Math.abs(h - y) <= ENJAMBEE_M && (ici === null || h > ici)) ici = h;
     if (ici === null) return null;
     const pied = ici;
@@ -122,7 +122,7 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
   function passe(de: Point, vers: Point, y: number): boolean {
     const tete = y + EYE_H, r2 = rayonM ** 2;
     if (unPlein(de, vers, (o) => o.bas < tete && o.haut > y + ENJAMBEE_M && toucheLeBati(o.contour, r2, de, vers))) return false;
-    if (passeAuRez && (Math.abs(y) < ENJAMBEE_M || !touche(de, vers)) && !passeAuRez(de, vers)) return false;
+    if (passeAuRez && (Math.abs(y) < ENJAMBEE_M || !touche(de, vers)) && !passeAuRez(de, vers, y)) return false;
     return !autour(de, vers).map((l) => l.pres()).some(({ unPlancher, uneParoi, unTroncon }) =>
       unPlancher(vers, vers, (c) => !!c.tourelles && Math.abs(c.sol - y) <= PIED_A_PLAT_M && surLePlancher(vers, c)
         && !(comble?.(c)?.trajetDegage?.(de, vers, HAUTEUR_DE_TETE_M) ?? true))

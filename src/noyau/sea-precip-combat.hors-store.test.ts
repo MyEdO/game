@@ -2,8 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { previewAttack } from './combatFlow';
-import { rollCrewRole } from './shipManeuver';
-import { crewRoleTestMods, resolveCrewTestByRoles } from '../engine/crewMorale';
+import { crewRoleTestMods, resolveCrewTestByRoles, rollCrewRole } from '../engine/crewMorale';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { findCrewRoleById } from '../data';
@@ -12,14 +11,15 @@ import { lignesDe } from '../engine/modLine.testkit';
 import type { Combatant, ModLine, Weapon } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import type { TravelPlan } from './travelFlow';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import { propulsionsDuNavire } from '../engine/shipBuild';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { desEnSuite } from '../engine/dice.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
-const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 /** MDG 13 l.185-200 · LDB 62 l.180 */
 const PISTOLET = { label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] } as unknown as Weapon;

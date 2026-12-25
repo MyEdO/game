@@ -16,6 +16,7 @@
  * que le 5e offre (`entreeDeLEdition`).
  */
 import { describe, expect, it } from 'vitest';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 import {
   careerLevels,
   careers,
@@ -37,7 +38,7 @@ import {
 } from './schemas/catalogue/catalogue';
 import type { JokerDArme } from './schemas/catalogue/objets';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
-import { desDuTest } from '../engine/dice.testkit';
+import { auxDes, desDuTest } from '../engine/dice.testkit';
 import { possessionLabel } from '../engine/possession';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
 import { dotationsDuPnj, emplacementsDeDotation, libelleDeLaValeur, resolveTrappingChoices, valeursDeLEmplacement } from '../engine/trappingChoices';
@@ -188,11 +189,11 @@ describe('choix de dotation dans le corpus', () => {
     const octroyes = valeursDeLEmplacement(piece, { size: 'moyenne' }, cat).map((index) => {
       const resolues = resolveTrappingChoices(dotations, { [piece.adresse]: index }, cat).map(({ ref }) => ref);
       expect(resolues).toContainEqual({ label: 'Affût', nature: 'vehicule' });
-      const possessions = possessionGrantsFromRefs(resolues, 'artilleur', desDuTest).filter((p) => p.nature === 'engin');
+      const possessions = possessionGrantsFromRefs(resolues, 'artilleur', auxDes(desDuTest), 0, catalogueDuBanc()).filter((p) => p.nature === 'engin');
       expect(possessions).toHaveLength(1);
       const [p] = possessions;
       expect(p).toMatchObject({ ownerId: 'artilleur', items: [] });
-      expect(possessionLabel({ ...p, uid: 'piece' })).toBe(findSiegeEngineById(p.trappingId)?.label);
+      expect(possessionLabel(p)).toBe(findSiegeEngineById(p.trappingId)?.label);
       return p.trappingId;
     });
     expect(octroyes).toEqual(choixAA);

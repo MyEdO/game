@@ -18,7 +18,7 @@ import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
-  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, defenseEnv, refusDeLApercu,
+  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, tourbillonOffert, defenseEnv, refusDeLApercu,
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
@@ -49,18 +49,23 @@ import {
   localisationDuCoup,
   penaliteDeMainSecondaire,
   substitutionJetee,
+  type SubstitutionJetee,
   localisationRelanceeDe,
 } from '../engine/combat';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { isUnarmed } from '../engine/items';
 import { isInanimate } from '../engine/structures';
+import { isVehicle } from '../engine/coque';
+import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
+import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
+import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import { peutEtreEmpoigne } from '../engine/grapple';
 import { itemCapability } from '../engine/capabilities';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
 import { retraitsDits } from '../engine/weaponDamage';
-import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
+import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { atoutsAChoisir } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
 import { libelleDuJet, libelleDuReglage } from './libelles';
@@ -81,6 +86,23 @@ const [tete, brasG, brasD, corps, jambeG, jambeD] = LOCALISATIONS_DE_COUP;
 /** Les 6 localisations dans l'ordre des fenêtres de coup : la liste du moteur, permutée. */
 export const LOCALISATIONS_A_L_ECRAN: readonly HitLocation[] = [tete, corps, brasD, brasG, jambeD, jambeG];
 
+/** Un lieu qu'une attaque peut viser : la Localisation d'un corps, ou l'emplacement d'une coque. */
+type LieuVisable = { location: HitLocation; emplacement?: undefined } | { location?: undefined; emplacement: EntreeDuDataset<'localisationsDeCoque'>['id'] };
+
+/** Les lieux qu'une attaque peut viser sur `cible` : les Localisations d'un corps, ou les emplacements dont la table de la
+ *  coque écrit les Critiques, à la colonne de sa propulsion quand elle se tire ; aucun sur un autre objet inanimé ni sur
+ *  l'équipage. LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 */
+export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVisable[] {
+  if (!isInanimate(cible)) return LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
+  const table = isVehicle(cible) ? tableDeLaCoque(cible, cat) : undefined;
+  if (!table) return [];
+  const vehicule = entreeDe('vehicles', cible.creatureId, cat);
+  const tirage = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null);
+  const tirees = table.tirage && ((tirage && tablesDeLocalisationDeNavire(cat).get(tirage)?.rows) || []);
+  return documentsDeCritiques(cat).filter(({ document: { tables, localisation: { id } } }) =>
+    tables.some((t) => t === table.id) && (!tirees || tirees.some((r) => r.id === id)) && !entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage,
+  ).map(({ document }) => ({ emplacement: document.localisation.id }));
+}
 
 /** Une posture de tir, AFFICHÉE en lecture seule (son contrôle vit dans la console, spec HUD §1a G5) : armée sur ce
  *  coup, armée à la console mais sans objet sur ce coup, ou non armée. */
@@ -123,7 +145,7 @@ export interface FenetreDAttaque {
   deuxArmes: BasculeNommee | null;
   choixDArme: ChoixNomme | null;
   choixDAtout: ChoixNomme | null;
-  localisation: ChoixNomme<HitLocation> | null;
+  localisation: ChoixNomme | null;
   tirDansLeTas: PostureDeTir | null;
   tirImmobile: PostureDeTir | null;
   sansLaCorde: BasculeNommee | null;
@@ -133,6 +155,8 @@ export interface FenetreDAttaque {
   /** La feinte, offerte avant le jet (`feinteDuCoupEnAttente`), `null` sinon. CRB 021 l.262 */
   feinte: BasculeNommee | null;
   empoigner: BasculeNommee | null;
+  /** Le tourbillon, offert avant le jet (`tourbillonOffert`), `null` sinon. DPG 21 l.203 */
+  tourbillon: BasculeNommee | null;
   /** Pourquoi aucun jet n'est possible (`refusDeLApercu` : ligne de vue, temps, portée), `null` sinon. */
   bloque: RaisonDuRefus | null;
   /** La ligne de l'attaquant : le jet tombé, ou l'aperçu à jeter ; `null` quand le coup est bloqué ou que le jet
@@ -175,6 +199,21 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
     : { category: 'characteristics', id: test.characteristic, label };
 }
 
+/** La défense que `cible` opposera au coup de `arme` que `attaquant` prépare (`previewDefense`, ses lignes de contexte
+ *  comprises), `sub` la Compétence qu'une feinte lui impose ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 */
+export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): ReturnType<typeof previewDefense> | undefined {
+  const cat = catalogueDu(s);
+  const auTir = arme.type === 'distance'
+    ? bestRangedDefense(objetDuNarratif(s.campaignNarratif, cat), attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
+      true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
+    : undefined;
+  if (arme.type === 'distance' ? !auTir : isInanimate(cible)) return undefined;
+  return previewDefense(cible, {
+    ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(sub && { sub }),
+    defenseEnv: defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat)),
+  }, cat);
+}
+
 /** La fenêtre d'attaque ouverte (`pendingAttack`), `null` sans attaque en attente. PUR. */
 export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDAttaque | null {
   const pa = s.pendingAttack;
@@ -187,7 +226,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const cat = catalogueDu(s);
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   const arme = attackWeaponOf(resolveTrapping, s.scene, battle, attaquant, cible, pa, cat);
-  const armeTenue = !pa.freeKind;
+  const armeTenue = !pa.freeManeuverId;
   const intitule = armeTenue ? libelleDuJet('attaque') : arme.label;
   const res = pa.result;
   const jete = !!res;
@@ -207,43 +246,36 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const bonusDuTas = crowdMod(auContact.length, cat);
   // LDB 14 l.70 ; l.106 ; l.116
   const immobileALaConsole = !!battle.stances?.[attaquant.id]?.tirImmobile;
-  const raisonImmobile = !res && tir ? heldGroundStanceBlock(battle, attaquant, echelleDe(s.scene), arme) : null;
+  const raisonImmobile = !res && tir ? heldGroundStanceBlock(battle, attaquant, echelleDe(s.scene), arme, cat) : null;
   const immobileSansObjet = !pa.tirImmobile && immobileALaConsole && !!raisonImmobile;
   const tasALaConsole = !!battle.stances?.[attaquant.id]?.dansLeTas;
   const raisonTas = !res && tir ? intoCrowdStanceBlock(s.scene, battle, attaquant, arme, cible, cat) : null;
   const tasSansObjet = !pa.dansLeTas && tasALaConsole && !!raisonTas;
   // ADE II 02 l.720
   const objetSource = objetSourceDeLArme(attaquant, arme);
+  const atouts = atoutsAChoisir(attaquant, arme, cat);
   const corde = !res && tir && heros && !!objetSource && itemCapability(objetSource, 'ropeMode');
   // LDB 18 l.30 ; AA 07 l.59, l.61
   const retenir = !res && heros && !s.battle?.coupsRetenus && peutRetenirSesCoups(arme, cat);
   // LDB 14 l.159
   const empoigne = !res && arme.type === 'melee' && isUnarmed(arme) && heros && peutEtreEmpoigne(cible);
-  const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege }) : null;
-  // LDB 13 l.135
-  const defenseAuTir = !res && tir
-    ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
-      true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
-    : undefined;
-  // Les lignes de contexte de la défense, avant le jet seulement : après lui, la ligne résolue les porte.
-  const lignesDeDefense = res ? undefined : defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: defenseAuTir?.parryWeapon?.uid }, cat));
+  const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege, emplacement: pa.emplacement }) : null;
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
-  const annonce = res
-    ? undefined
-    : tir
-      ? (defenseAuTir ? previewDefense(cible, { mode: defenseAuTir.mode, parryWeapon: defenseAuTir.parryWeapon, vsWeapon: arme, defenseEnv: lignesDeDefense }, cat) : undefined)
-      : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, defenseEnv: lignesDeDefense, ...(feinte && pa.feinte ? { sub: substitutionJetee(cible, feinte.id, cat) } : {}) }, cat);
+  const tourbillon = !res && heros ? tourbillonOffert(s) : undefined;
+  const annonce = res ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte.id, cat) : undefined);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
   const bloque = apercu && refusDeLApercu(apercu);
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });
-  const visee = localisationDuCoup(attaquant, arme, pa.location) ?? null;
-  const localisations = (l: HitLocation): { valeur: HitLocation; libelle: string } => {
-    const viser = ligneDeLocalisationVisee(attaquant, cible, arme, l, apercu?.soldeAttendu, cat);
-    return { valeur: l, libelle: viser ? t('attaque.lieuVise', { lieu: locationLabel(l, cible.bodyShape), montant: montantAffiche(viser) }) : locationLabel(l, cible.bodyShape) };
+  const lieux = res ? [] : lieuxVisables(cible, cat);
+  const visee = pa.emplacement ?? (isInanimate(cible) ? null : localisationDuCoup(attaquant, arme, pa.location) ?? null);
+  const optionDuLieu = ({ location, emplacement }: LieuVisable): ChoixNomme['options'][number] => {
+    const lieu = location ? locationLabel(location, cible.bodyShape) : refLabel('localisationsDeCoque', { id: emplacement }, undefined, cat);
+    const viser = ligneDeLocalisationVisee(attaquant, cible, arme, location ?? emplacement, apercu?.soldeAttendu, cat);
+    return { valeur: location ?? emplacement, libelle: viser ? t('attaque.lieuVise', { lieu, montant: montantAffiche(viser) }) : lieu };
   };
 
   return {
@@ -261,12 +293,15 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
           return { valeur: w.uid!, libelle: penalite ? t('attaque.armeSecondaire', { arme: w.label, penalite: montantAffiche(penalite) }) : w.label };
         }))
       : null,
-    choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined
-      ? choix('atoutOptionnel', arme.atoutOptionnel, atoutsOptionnelsDe(arme, cat).map((q) => ({ valeur: q.id, libelle: qualityRefLabel(q, cat) })))
+    choixDAtout: !res && !pa.weapon && arme.uid && arme.atoutOptionnel !== undefined && atouts.length > 1
+      ? choix('atoutOptionnel', arme.atoutOptionnel, atouts.map(({ id, qualite, payant }) => ({
+          valeur: id,
+          libelle: !qualite ? t('attaque.sansAtoutPayant') : payant ? t('attaque.atoutPayant', { atout: qualityRefLabel(qualite, cat) }) : qualityRefLabel(qualite, cat),
+        })))
       : null,
-    localisation: res || isInanimate(cible)
-      ? null
-      : choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard') }, ...LOCALISATIONS_A_L_ECRAN.map(localisations)]),
+    localisation: lieux.length
+      ? choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard') }, ...lieux.map(optionDuLieu)])
+      : null,
     tirDansLeTas: !res && tir && (!!pa.dansLeTas || !raisonTas || tasSansObjet)
       ? {
           armee: !!pa.dansLeTas,
@@ -300,6 +335,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       : null,
     feinte: feinte ? bascule('feinte', !!pa.feinte, null) : null,
     empoigner: empoigne ? bascule('empoigner', !!pa.grapple, pa.grapple ? t('attaque.empoigner.note') : null) : null,
+    tourbillon: tourbillon === undefined ? null : bascule('tourbillon', !!pa.tourbillon, t('attaque.tourbillon.note', { prix: tourbillon })),
     bloque,
     jet: res
       ? (res.attackerDetail ? { d: res.attackerDetail } : null)

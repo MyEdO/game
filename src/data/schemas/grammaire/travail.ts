@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { facteurDuneJaugeDeLieuSchema } from './jauge';
 import { nommerChamps } from './meta';
-import { maisonSchema, sourceRefSchema } from './valeurs';
+import { idDIconeSchema, maisonSchema, sourceRefSchema } from './valeurs';
 
 /** Ses journées de travail, le plus de bras qu'il occupe par jour, ce qu'il ajoute à la Puissance de qui y soutient un siège, et le
  *  facteur d'une jauge de lieu que son achèvement note. EERC 103 l.11-15, l.39 ; EERC 104 l.25 */
@@ -11,6 +11,7 @@ export const travailDeDefenseSchema = structureDuDomaine(nommerChamps(z.strictOb
   id: z.string(),
   label: z.string(),
   ouvrage: z.string(),
+  icon: idDIconeSchema,
   journees: z.int().positive(),
   parJour: z.int().positive().optional(),
   puissance: z.int(),
@@ -21,6 +22,7 @@ export const travailDeDefenseSchema = structureDuDomaine(nommerChamps(z.strictOb
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
   ouvrage: { label: 'ouvrage', hint: 'Ce que le travail laisse, entamé ou fini : « Portes condamnées »' },
+  icon: { label: 'Icône' },
   journees: { label: 'journées de travail', hint: 'Un homme y fait une journée par jour' },
   parJour: { label: 'bras au plus', hint: 'Vide : autant qu’on veut' },
   puissance: { label: 'Puissance au siège' },

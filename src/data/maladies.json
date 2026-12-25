@@ -164,7 +164,10 @@
         "traitement": "complexe",
         "maison": "Contraction : CRB 039 l.63 dit Average (+2 SL), le Trait Infected (CRB 115, p.359) et les dix profils des ch. 105 à 108 disent Easy (+4 SL) ; le spécifique l’emporte sur le général. Traitement : CRB 039 l.67 dit « Until cured » sans Difficulté ; Complexe (−1 DR), celle de l’Infection d’une plaie (CRB 038 l.31), révisable.",
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null,
+        "selonLePorteur": null,
+        "prolongations": null
       }
     ]
   },
@@ -270,7 +273,10 @@
         "maison": "CRB 039 l.37-47 : le CRB ne donne pas de Test de contraction ; difficulté maison reprise du LDB 20 (Très facile), révisable.",
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null,
+        "selonLePorteur": null,
+        "prolongations": null
       }
     ]
   },
@@ -392,7 +398,10 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null,
+        "selonLePorteur": null,
+        "prolongations": null
       }
     ]
   },
@@ -523,7 +532,10 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null,
+        "selonLePorteur": null,
+        "prolongations": null
       }
     ]
   },
@@ -652,7 +664,10 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null,
+        "selonLePorteur": null,
+        "prolongations": null
       }
     ]
   },
@@ -777,7 +792,10 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null,
+        "selonLePorteur": null,
+        "prolongations": null
       }
     ]
   },
@@ -889,7 +907,10 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null,
+        "selonLePorteur": null,
+        "prolongations": null
       }
     ]
   },
@@ -1001,7 +1022,10 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": true,
+        "selonLePorteur": null,
+        "prolongations": null
       }
     ]
   },
@@ -1112,7 +1136,10 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null,
+        "selonLePorteur": null,
+        "prolongations": null
       }
     ]
   },
@@ -1224,7 +1251,10 @@
         "endTestDifficulty": "accessible",
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null,
+        "selonLePorteur": null,
+        "prolongations": null
       }
     ]
   },
@@ -1335,7 +1365,10 @@
         "endTestDifficulty": "accessible",
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null,
+        "selonLePorteur": null,
+        "prolongations": null
       }
     ]
   },
@@ -1563,7 +1596,8 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 145
-    }
+    },
+    "contagionParContact": true
   },
   {
     "id": "verole-cerebrale-a-taches-vertes",
@@ -2114,7 +2148,8 @@
       "book": "mort-sur-le-reik",
       "page": 69,
       "note": "MSR 08 l.68"
-    }
+    },
+    "contagionParContact": true
   },
   {
     "id": "fievre-bilieuse",
@@ -2184,7 +2219,8 @@
           "malaise"
         ]
       }
-    ]
+    ],
+    "contagionParContact": true
   },
   {
     "id": "toux-etouffante",
@@ -2303,7 +2339,8 @@
       "ref": {
         "id": "a-sang-froid"
       }
-    }
+    },
+    "contagionParContact": true
   },
   {
     "id": "brouillard-des-pensees",
@@ -2550,5 +2587,290 @@
       }
     ],
     "apresGuerison": "immunite"
+  },
+  {
+    "id": "fievre-des-yeux-suintants",
+    "type": "maladies",
+    "label": "Fièvre des yeux suintants",
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rules",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "duration-1d10-4-days",
+          "finSecOcc": 1,
+          "b1": 2,
+          "sum": "08b8f4fff5ae1930"
+        }
+      ]
+    },
+    "contractDifficulty": "accessible",
+    "incubation": {
+      "dice": {
+        "n": 4,
+        "sides": 10
+      },
+      "unit": "hours"
+    },
+    "duration": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "plus": 4
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "ecoulement-oculaire",
+        "severity": "moderee"
+      },
+      {
+        "symptomId": "fievre"
+      },
+      {
+        "symptomId": "persistant",
+        "difficulty": "accessible"
+      }
+    ],
+    "selonLePorteur": [
+      {
+        "porteur": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "nain"
+          }
+        },
+        "contractDifficulty": "intermediaire",
+        "symptoms": [
+          {
+            "symptomId": "ecoulement-oculaire",
+            "severity": "grave"
+          },
+          {
+            "symptomId": "fievre"
+          },
+          {
+            "symptomId": "persistant",
+            "difficulty": "intermediaire"
+          },
+          {
+            "symptomId": "toxine",
+            "severity": "moderee"
+          }
+        ]
+      },
+      {
+        "porteur": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "elfe"
+          }
+        },
+        "contractDifficulty": "facile",
+        "symptoms": [
+          {
+            "symptomId": "ecoulement-oculaire"
+          },
+          {
+            "symptomId": "persistant",
+            "difficulty": "facile"
+          }
+        ]
+      }
+    ],
+    "prolongations": [
+      {
+        "fois": 2,
+        "evitable": true,
+        "ops": [
+          {
+            "op": "charDamage",
+            "characteristic": "endurance",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "epargne": {
+      "kind": "has",
+      "who": "target",
+      "what": "group",
+      "ref": {
+        "id": "gobelins-et-snotlings"
+      }
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.5-17 ; gobelins épargnés : FOH 36 l.13"
+    },
+    "maison": "Le contact direct avec le pus, plus dur de 20, est une exposition de scène au décalage de Difficulté."
+  },
+  {
+    "id": "peste-bilieuse",
+    "type": "maladies",
+    "label": "Peste bilieuse",
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "treatment",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a112a3d706f80f16"
+        }
+      ]
+    },
+    "contractDifficulty": "accessible",
+    "incubation": {
+      "dice": {
+        "n": 4,
+        "sides": 10
+      },
+      "unit": "hours"
+    },
+    "duration": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "plus": 4
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "ecoulement-oculaire",
+        "severity": "moderee"
+      },
+      {
+        "symptomId": "fievre"
+      },
+      {
+        "symptomId": "persistant",
+        "difficulty": "accessible"
+      },
+      {
+        "symptomId": "rancoeur-bilieuse"
+      }
+    ],
+    "selonLePorteur": [
+      {
+        "porteur": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "nain"
+          }
+        },
+        "contractDifficulty": "intermediaire",
+        "symptoms": [
+          {
+            "symptomId": "ecoulement-oculaire",
+            "severity": "grave"
+          },
+          {
+            "symptomId": "fievre"
+          },
+          {
+            "symptomId": "persistant",
+            "difficulty": "intermediaire"
+          },
+          {
+            "symptomId": "toxine",
+            "severity": "moderee"
+          },
+          {
+            "symptomId": "rancoeur-bilieuse"
+          }
+        ]
+      },
+      {
+        "porteur": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "elfe"
+          }
+        },
+        "contractDifficulty": "facile",
+        "symptoms": [
+          {
+            "symptomId": "ecoulement-oculaire"
+          },
+          {
+            "symptomId": "persistant",
+            "difficulty": "facile"
+          },
+          {
+            "symptomId": "rancoeur-bilieuse"
+          }
+        ]
+      }
+    ],
+    "prolongations": [
+      {
+        "fois": 1,
+        "ops": [
+          {
+            "op": "aggravateSymptom",
+            "symptom": {
+              "id": "rancoeur-bilieuse"
+            },
+            "severity": "moderee"
+          }
+        ]
+      },
+      {
+        "fois": 2,
+        "ops": [
+          {
+            "op": "aggravateSymptom",
+            "symptom": {
+              "id": "rancoeur-bilieuse"
+            },
+            "severity": "grave"
+          }
+        ]
+      },
+      {
+        "fois": 2,
+        "evitable": true,
+        "ops": [
+          {
+            "op": "charDamage",
+            "characteristic": "endurance",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "epargne": {
+      "kind": "has",
+      "who": "target",
+      "what": "group",
+      "ref": {
+        "id": "gobelins-et-snotlings"
+      }
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.33 ; gobelins épargnés : FOH 36 l.13"
+    },
+    "maison": "Le contact direct avec le pus, plus dur de 20, est une exposition de scène au décalage de Difficulté."
   }
 ]

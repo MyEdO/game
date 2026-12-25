@@ -70,7 +70,6 @@ import {
   porteurEnVue,
   pnjDeSceneEnVue,
   porteurParId,
-  placeDuHeros,
   voyageEnVue,
   carteEnVue,
   mondeEnVue,
@@ -511,7 +510,7 @@ export interface NappeAuSol { contour: Pt[]; z: number; couleur: string | null }
 export interface SolEnVue { nappes: NappeAuSol[]; vu(z: number): Iterable<PartVue> }
 
 /** Une offre de la vue : l'action, ses candidats ouverts comptés, son coût en mots, la part de l'économie du tour
- *  qu'elle prend (`ActionDef.coutAction`, son id), et pourquoi elle est fermée quand aucun candidat ne l'ouvre (`refus`,
+ *  qu'elle prend (`Offre.economie`, son id), et pourquoi elle est fermée quand aucun candidat ne l'ouvre (`refus`,
  *  la raison de son premier candidat ; `null` : ouverte). */
 export interface OffreEnVue {
   id: string;
@@ -693,14 +692,13 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
   return d && pretiresRetenus(d, [cat], () => heroDuPretire(d, fabriqueLocale(ID_D_APERCU), cat));
 };
 
-/** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), sinon un PNJ de la
- *  scène en vue (`pnjDeSceneEnVue`), sinon un héros
- *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris, sinon, à l'id de son aperçu
+/** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
+ *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
  *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
-  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? placeDuHeros(etat, id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 
@@ -1100,7 +1098,7 @@ function offresEnVue(etat: Jeu, offres: readonly Offre[]): OffreEnVue[] {
   const parId = new Map<string, OffreEnVue>();
   for (const o of offres) {
     const refus = o.gate.ok ? null : garanti(o.gate.reason, o.actionId, 'raison du refus de l’offre');
-    const vue = parId.get(o.actionId) ?? { id: o.actionId, n: 0, cout: o.cost, economie: o.def.coutAction, refus, armee: false, geste: null, candidats: [] };
+    const vue = parId.get(o.actionId) ?? { id: o.actionId, n: 0, cout: o.cost, economie: o.economie, refus, armee: false, geste: null, candidats: [] };
     const armee = offreArmee(etat, o.def, o.args);
     vue.armee ||= armee;
     if (Object.keys(o.args).length) {
@@ -1162,6 +1160,13 @@ export interface SolDuTourEnVue extends Pick<SolDuTour, 'portees'> {
   approcher(id: string): ViseeDuSol | null;
 }
 const MOTS_DE_L_ALLURE = { marche: 'ecran.sol.marche', course: 'ecran.sol.course', charge: 'ecran.sol.charge' } as const;
+
+/** Ce que coûte d'aller à la case `c`, dans les mots du sol : la marche ou la Course et sa distance ; la distance seule sous
+ *  une autre intention armée. */
+export function motsDeLaCase({ zone, cout }: CaseAtteignable): string {
+  const distance = distanceEnMots(cout);
+  return zone === 'marche' || zone === 'course' ? t(MOTS_DE_L_ALLURE[zone], { distance }) : distance;
+}
 
 /** La carte attend-elle un geste de l'actif du joueur : sa barre est ouverte (`etatDeLaBarre`), ou tenue par la zone qu'il
  *  pose (`zoneEnPose`) ? */
@@ -1265,7 +1270,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const tous = combattantsTries(etat);
   const engages = tous.filter((c) => c.id === actif?.id || c.engage);
   const autres = tous.filter((c) => c.id !== actif?.id && !c.engage);
-  const mvt = b && actif ? mouvementDuTour(b, actif, echelleDe(etat.scene)) : null;
+  const mvt = b && actif ? mouvementDuTour(b, actif, echelleDe(etat.scene), etat.catalogue) : null;
   const jets = jetsEnVue(etat);
   const incantationMasquee = jets.some((j) => j.flux === 'incantation' && j.lignes.some((l) => l.etat === 'masque'));
   const moment = dayPhase(etat.gameTime);

@@ -19,6 +19,7 @@ import { nomDe } from '../engine/nom';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { issue } from '../engine/tests.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -33,7 +34,7 @@ const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: false, 
 const sansDouble: TestResult = { roll: 6, target: 70, ...issue(5, true), isDouble: false };
 
 const coque = (vehicule: string, id: string, current: number): Combatant => {
-  const c = spawnEnemy({ vehicule }, id, { x: 9, y: 5 });
+  const c = spawnEnemy({ vehicule }, id, { x: 9, y: 5 }, sourceDeLaGraine);
   c.wounds = { ...c.wounds, current };
   return c;
 };
@@ -62,8 +63,8 @@ const vider = (): void => {
 };
 const enJeu = (id: string): Combatant | undefined => banc.getState().battle?.combatants.find((c) => c.id === id);
 const entrees = (): EntreeDuJournal[] => (banc.getState().battle?.log ?? []).map((e) => e.entree);
-/** L'entrée du Critique qu'un véhicule routier écarte (EDOC 07 l.334). */
-const critiqueEcartee = (c: Combatant): EntreeDuJournal => ({ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'critiqueEcartee', cause: 'vehiculeRoutier' } });
+/** L'entrée du Critique qu'une coque sans table écarte (EDOC 07 l.334). */
+const critiqueEcartee = (c: Combatant): EntreeDuJournal => ({ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'critiqueEcartee', cause: 'sansTable' } });
 
 describe('coup sur une coque à 0 Blessure', () => {
   beforeEach(() => { seedBattleRng(7); });

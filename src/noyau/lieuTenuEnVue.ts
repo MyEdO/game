@@ -133,7 +133,7 @@ function travaux(s: Partie, place: MapPlace, siennes: readonly TroupeEnVue[], { 
     ouvrages: catalogue.map((x) => {
       const facteur = x.mecontente && facteurDeLaJauge(jaugeDuCatalogue(x.mecontente.jauge.id, s.catalogue), x.mecontente.facteur.id);
       return {
-        id: x.id, nom: x.label, ouvrage: x.ouvrage, faites: x.faites, journees: x.journees, reste: x.reste, parJour: x.parJour ?? null, puissance: x.puissance,
+        id: x.id, nom: x.label, ouvrage: x.ouvrage, icone: x.icon, faites: x.faites, journees: x.journees, reste: x.reste, parJour: x.parJour ?? null, puissance: x.puissance,
         mecontente: x.mecontente && facteur ? { jauge: refLabel('jauges', x.mecontente.jauge, undefined, s.catalogue), effet: facteur.effect } : null,
         choisi: x === choisi, affecter: affecter(x, x === choisi ? cible : x.auTravail + 1),
       };

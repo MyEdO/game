@@ -49,6 +49,7 @@ import { ecrituresDesOutilsDeScene } from './ecrituresDesOutilsDeScene.testkit';
 import { manifesteDe } from '../scripts/source/prose-source-plugin.mjs';
 import { corpusForge } from './data/schemas/source/corpusForge.testkit';
 import type { Catalogue } from './data/schemas/catalogue/catalogue';
+import { catalogueAOptions, MOYEN, PEUPLE, RECENT } from './hote/optionDeCreation.testkit';
 import { catalogueAVariantes, ESPECE } from './hote/varianteDEspece.testkit';
 import { catalogueAvec } from './data/catalogueAvec.testkit';
 import { AUBERGE, LIVRE_DU_GENERATEUR, TAVERNE } from './data/schemas/defs/generateurDeTest.testkit';
@@ -253,6 +254,13 @@ function renommer(s: SessionDEdition, out: EcritureJouee[], vers?: string): Sess
 /** Les ids des formulaires de l'inspecteur de la session `s` qui changent un identifiant. */
 const formulairesDIdentifiant = (s: SessionDEdition): string[] => inspecteur(s)['editeur.inspecteur'].filter((e) => e.type === 'formulaire' && e.verbe === 'identifier').map((e) => e.id);
 
+/** L'id du premier de ces formulaires dont l'id commence par `prefixe`. */
+const premierFormulaire = (s: SessionDEdition, prefixe: string): string => {
+  const id = formulairesDIdentifiant(s).find((x) => x.startsWith(prefixe));
+  if (!id) throw new Error(`aucun formulaire ${prefixe}… dans l’inspecteur`);
+  return id;
+};
+
 /** La session `s` où chaque élément qu'un formulaire de son inspecteur renomme (`formulairesDIdentifiant`) est renommé
  *  (`identifier`) en son identifiant suffixé de `-joue`, du dernier au premier : l'élément qu'un parent adresse (la
  *  réponse, dans son nœud) se renomme avant lui. */
@@ -328,6 +336,16 @@ const A_DIALOGUE = { scene: 'scene-de-test-a', case: { x: 0, y: 3 }, branches: [
  *  leur ordre : sa mutation, que seul ce Facultatif offre, puis son Facultatif. #6003 */
 const A_VARIANTES = { heros: 'valeur/heros/ajouter', ajout: 'valeur/heros/variante/ajouter', branches: ['valeur/heros/variante/mutation', 'valeur/heros/variante/facultatif'] } as const;
 
+/** Le personnage créé façon PJ du prétiré à options de création, sous le catalogue de sa fixture (`catalogueAOptions`) :
+ *  chacune des options `voulues`, à une rangée que deux options portent, à une que porte une option qui en a d'autres, à
+ *  mutation, ajoutée (`ajout`), puis jouée à sa
+ *  branche. #7492 */
+const A_OPTIONS = {
+  ajout: 'valeur/heros/options/ajouter',
+  branche: 'valeur/heros/options/',
+  voulues: [(v: unknown) => estObjet(v) && v.rangee === RECENT, (v: unknown) => estObjet(v) && v.rangee === MOYEN, (v: unknown) => estObjet(v) && 'mutation' in v],
+} as const;
+
 /** Les branches d'un personnage qui choisit un preset de PNJ du narratif du projet de test (`presetId`). */
 const BRANCHES_DU_PRESET = ['valeur/presetId'];
 
@@ -376,6 +394,24 @@ const personnageDuDialogue = (): SessionDEdition => poserPersonnage(ajouter(pres
 /** La `COQUE`, sélectionnée. */
 const coqueChoisie = (): SessionDEdition => cliquer(presser(presser(projetDeTest(), `scenes/${COQUE.scene}`), 'outil/select'), COQUE.case.x, COQUE.case.y);
 
+/** Les branches du premier personnage que l'équipage de la `COQUE` offre, membre de celui-ci. */
+const BRANCHES_DU_BORD = ['valeur/station'] as const;
+/** Ce personnage, à bord et sélectionné. */
+function membreDeLaCoque(): SessionDEdition {
+  const coque = coqueChoisie();
+  const bouton = premierBouton(coque, 'equipage/');
+  const id = bouton.slice('equipage/'.length);
+  const aBord = sceneEditee(coque).entities.some((e) => e.id === selectionne(coque) && e.crewIds?.includes(id)) ? coque : presser(coque, bouton);
+  return jouer(aBord, { geste: 'selectionner', porteur: { sorte: 'entite', id } });
+}
+
+/** Un personnage de la première des `FICHES`, posé dans une scène neuve du projet de test ouvert sous `cat`, créé façon PJ
+ *  du prétiré de l'espèce `espece` (`A_VARIANTES.heros`). */
+function heroDeLEspece(cat: Catalogue, espece: string): SessionDEdition {
+  const posee = poserPersonnage(presser(ouvrir(paquetDuJeu(campagneDeTest), cat), 'scenes/ajouter'), FICHES[0][0], 5, 5);
+  return jouer(posee, gesteDuChoix(posee, A_VARIANTES.heros, (v) => estObjet(v) && estObjet(v.species) && v.species.id === espece));
+}
+
 /** L'ancre de la caraque à un cap qui tient dans la scène neuve de 20 × 15 cases. */
 const NAVIRE_NEUF = { x: 8, y: 6 } as const;
 
@@ -415,10 +451,10 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
  *  branche `effet` (`EFFET_DU_DECOR`), puis sur l'adresse de prose de l'un d'eux et sa cellule (`PROSE_DU_DECOR`),
  *  sur un personnage de
  *  la première des `FICHES` posé dans la scène `A_DIALOGUE`, et sur la coque
- *  `COQUE`, sélectionnée, sur chacun des `GABARITS` qu'elle reçoit, et sur un personnage de la première des `FICHES`
+ *  `COQUE`, sélectionnée, sur un membre de son équipage (`membreDeLaCoque`), sur chacun des `GABARITS` qu'elle reçoit, et sur un personnage de la première des `FICHES`
  *  posé dans une scène neuve du projet de test ouvert sous le catalogue de la variante (`catalogueAVariantes`), créé
- *  façon PJ (`A_VARIANTES`) ; chacun joué à son inspecteur (`jouerLInspecteur`), aux seules branches que donne sa
- *  constante (`FICHES`, `ENROLE`, `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`, `GABARITS`, `A_VARIANTES`), une écriture
+ *  façon PJ (`A_VARIANTES`), et sous celui des options de création (`A_OPTIONS`) ; chacun joué à son inspecteur (`jouerLInspecteur`), aux seules branches que donne sa
+ *  constante (`FICHES`, `ENROLE`, `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`, `GABARITS`, `A_VARIANTES`, `A_OPTIONS`), une écriture
  *  d'empreinte déjà jouée dans la partie ne s'y ajoutant pas. */
 export function ecrituresJouees(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
@@ -470,7 +506,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   const decor = jouerLInspecteur(cliquer(presser(presser(pnj, 'outil/prop'), `prop/${DECOR}`), 3, 3), out);
   const action = presser(decor, choixDeLInspecteur(decor, ACTION_DU_DECOR).valeurs[0].id);
   jouerLInspecteur(action, out);
-  identifier(action, inspecteur(action)['editeur.inspecteur'].find((e) => e.id.startsWith(ACTION_RENOMMEE.famille))!.id, ACTION_RENOMMEE.vers, out);
+  identifier(action, premierFormulaire(action, ACTION_RENOMMEE.famille), ACTION_RENOMMEE.vers, out);
   jouerLesVariantes(action, FLUX_DU_DECOR, out);
   const effet = jouer(action, gesteDuChoix(action, FLUX_DU_DECOR, (v) => estObjet(v) && v.kind === 'effet'));
   jouerLesVariantes(effet, EFFET_DU_DECOR, out);
@@ -480,10 +516,12 @@ export function ecrituresJouees(): EcritureJouee[] {
   out.push(...ecrituresDesReferencesDeScene());
   jouerLInspecteur(personnageDuDialogue(), out, A_DIALOGUE.branches);
   jouerLInspecteur(coqueChoisie(), out, COQUE.branches);
-  const posee = poserPersonnage(presser(ouvrir(paquetDuJeu(campagneDeTest), catalogueAVariantes(true)), 'scenes/ajouter'), FICHES[0][0], 5, 5);
-  const heros = jouer(posee, gesteDuChoix(posee, A_VARIANTES.heros, (v) => estObjet(v) && estObjet(v.species) && v.species.id === ESPECE));
+  jouerLInspecteur(membreDeLaCoque(), out, BRANCHES_DU_BORD);
+  const heros = heroDeLEspece(catalogueAVariantes(true), ESPECE);
   const variante = ecrire(heros, gesteDuChoix(heros, A_VARIANTES.ajout, (v) => estObjet(v) && 'mutation' in v), 'saisieChoix', out);
   A_VARIANTES.branches.reduce((x, branche) => jouerLInspecteur(x, out, [branche]), variante);
+  const aOptions = heroDeLEspece(catalogueAOptions(), PEUPLE);
+  for (const voulue of A_OPTIONS.voulues) jouerLInspecteur(ecrire(aOptions, gesteDuChoix(aOptions, A_OPTIONS.ajout, voulue), 'saisieChoix', out), out, [A_OPTIONS.branche]);
   return avecModele('scene', out);
 }
 
@@ -499,6 +537,7 @@ export function ecrituresDesPorteursSeuls(): EcritureJouee[] {
     [poserPersonnage(sceneNeuve(), FICHES[0][0], 5, 5), BRANCHES_DU_PRESET],
     [personnageDuDialogue(), A_DIALOGUE.branches],
     [coqueChoisie(), COQUE.branches],
+    [membreDeLaCoque(), BRANCHES_DU_BORD],
   ];
   return avecModele('scene', seuls.flatMap(([s, branches]) => {
     const out: EcritureJouee[] = [];
@@ -562,7 +601,7 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
     ['revealClue', ['indiceId', 'stade']],
     ['discreditClue', ['indiceId']],
     ['startPursuit', ['encounter']],
-    ['engendrer', ['entityId', 'des']],
+    ['engendrer', ['entityId', 'des', 'relance']],
   ] as const;
   for (const [type, chemins] of references) {
     const effet = jouer(flow, gesteDuChoix(flow, EFFET_DU_DECOR, (v) => estObjet(v) && v.type === type));
@@ -587,14 +626,16 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   return out;
 }
 
-/** Une clôture, puis le Test que joue le coup d'un objet, dont la condition lit la valeur d'un état énuméré réellement
- *  présent au narratif. */
+/** Une clôture, puis le Test que joue le coup d'un objet et le Sort qu'il lance sans Test, dont la condition lit la valeur
+ *  d'un état énuméré réellement présent au narratif. */
 function ecrituresDesEtatsLus(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   const narratif = presser(presser(narratifMisEnPlace(), 'document/scene'), 'document/narratif');
   const cloture = ajouter(narratif, 'clotures', out);
   jouerLEtatLu(cloture, 'valeur/when/', out);
-  jouerLeModificateur(presser(ajouter(narratif, 'objets', []), 'valeur/onHitEffects/ajouter'), 'valeur/onHitEffects/0/flow/', out);
+  const objet = ajouter(narratif, 'objets', []);
+  jouerLeModificateur(presser(objet, 'valeur/onHitEffects/ajouter'), 'valeur/onHitEffects/0/flow/', out);
+  jouerLEtatLu(jouer(objet, gesteDuChoix(objet, 'valeur/lecture/forme', (v) => estObjet(v) && 'sansTest' in v)), 'valeur/lecture/condition/', out);
   return out;
 }
 
@@ -615,9 +656,6 @@ function jouerLeModificateur(s: SessionDEdition, flux: string, out: EcritureJoue
 /** L'offre ajoutée au premier établissement d'un lieu, le choix de la branche de son flux et celui du type de l'Effet de
  *  sa branche `effet`, joués branche par branche (`jouerLesVariantes`), et le formulaire qui change son identifiant. */
 const OFFRE = { ajouter: 'valeur/services/0/offres/ajouter', identifier: 'identifier/offre/', offre: 'valeur/services/0/offres/', flux: 'valeur/services/0/offres/0/flow/kind', effet: 'valeur/services/0/offres/0/flow/effet/type', racine: 'valeur/services/0/offres/0/flow/' } as const;
-
-/** Le siège ajouté au gouvernement du lieu ouvert, et le préfixe d'id de ses champs et de son identifiant. */
-const SIEGE = { ajouter: 'valeur/gouvernement/sieges/ajouter', siege: 'valeur/gouvernement/sieges/0/', identifier: 'identifier/siege/' } as const;
 
 /** La péripétie ajoutée à une route, et le préfixe d'id de son premier Effet. */
 const PERIL = { ajouter: 'valeur/perils/ajouter/', effets: 'valeur/perils/0/effects/ajouter', effet: 'valeur/perils/0/effects/0/' } as const;
@@ -707,7 +745,7 @@ function ecrituresDuNiveau(out: EcritureJouee[]): void {
 
 /** Le tirage d'un établissement, que l'inspecteur n'offre que si un générateur rend sa sorte : le projet de test ouvert sous
  *  le livre de `TAVERNE`, une auberge de sa sorte ajoutée au premier lieu de la carte, tirée, chacune de ses étapes
- *  relancée. MyEdO/game#7489 */
+ *  relancée, puis ses étapes parties à l'inspecteur. MyEdO/game#7489 */
 function ecrituresDuTirage(out: EcritureJouee[]): void {
   const carte = presser(ouvrir(paquetDuJeu(campagneDeTest), catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [TAVERNE] })), 'document/carte');
   const lieu = presser(presser(carte, 'outil/select'), `logique/lieu/${projetEdite(carte).worldMap!.places[0].id}`);
@@ -717,6 +755,7 @@ function ecrituresDuTirage(out: EcritureJouee[]): void {
   const services = projetEdite(tiree).worldMap!.places[0].services!;
   for (const etape of Object.keys(services[services.length - 1].tirage!.des))
     consigner(tiree, `${tirage}/etape/${etape}/relancer`, ['services', services.length - 1, 'tirage', 'des', etape], out);
+  jouerLInspecteur(tiree, out, [`valeur/services/${services.length - 1}/tirage/parties`]);
 }
 
 /** Les écritures de la carte du monde du projet de test, son narratif mis en place (`narratifMisEnPlace`) :
@@ -724,7 +763,7 @@ function ecrituresDuTirage(out: EcritureJouee[]): void {
  *  (`ecrituresDesRegions`), avant les lieux et les routes qui s'y rangent ; un lieu posé à l'outil Lieu et un ajouté à la zone Logique, un point d'intérêt épinglé à
  *  son plan, deux auberges ajoutées au lieu, le point tourné vers la première, la seconde retirée, leur nom et leur repos joués à l'inspecteur ; une
  *  offre ajoutée à la première (`OFFRE`), chaque branche de son flux et chaque type de son Effet joués, les opérations d'un
- *  souffle joué dans leur propre partie, puis renommée (`identifier`) ; un siège ajouté à son gouvernement, joué puis renommé ; une route tirée à l'outil Chemin, un mode de transport, une péripétie dont le premier Effet joue chacun de
+ *  souffle joué dans leur propre partie, puis renommée (`identifier`) ; une route tirée à l'outil Chemin, un mode de transport, une péripétie dont le premier Effet joue chacun de
  *  ses types (`jouerLesVariantes`) et les charges de sa feuille `ops` (`jouerLesChargesDeLaFeuille`), chaque forme d'enjeu d'un Test étendu, l'adresse de prose d'un journal
  *  (`composerLAdresse`) ; une embuscade sur une scène à points d'entrée, chaque sens de la route ; une route que la
  *  zone Logique relie depuis un lieu ; la carte retirée puis rouverte ; son décor (`ecrituresDuDecor`). Chacun joué à son
@@ -762,6 +801,9 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   const neuf = selectionne(s);
   s = jouerLInspecteur(ajouter(presser(s, 'outil/select'), 'lieu', out), out);
   s = presser(presser(s, `logique/lieu/${neuf}`), 'lieu/plan');
+  const siege = presser(s, premierBouton(s, 'valeur/gouvernement/sieges/ajouter'));
+  jouerLInspecteur(siege, out, ['valeur/gouvernement/sieges/']);
+  identifier(siege, premierFormulaire(siege, 'identifier/siege/'), 'siege-joue', out);
   const sansPoi = s;
   s = jouer(jouer(presser(s, 'outil/epingler'), { geste: 'appui', point: point(30, 40) }), { geste: 'relache', point: point(30, 40) });
   const lieu = porteurDu(s, { sorte: 'lieu', id: neuf })!;
@@ -786,10 +828,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   jouerLInspecteur(souffleDOffre, opsDuSouffle, [`${OFFRE.effet.slice(0, -'type'.length)}ops/`]);
   out.push(...opsDuSouffle);
   jouerLesChargesEnContexte(souffleDOffre, `${OFFRE.effet.slice(0, -'type'.length)}ops/`, out);
-  identifier(offre, inspecteur(offre)['editeur.inspecteur'].find((e) => e.id.startsWith(OFFRE.identifier))!.id, 'offre-jouee', out);
-  const siege = presser(s, premierBouton(s, SIEGE.ajouter));
-  jouerLInspecteur(siege, out, [SIEGE.siege]);
-  identifier(siege, formulairesDIdentifiant(siege).find((id) => id.startsWith(SIEGE.identifier))!, 'siege-joue', out);
+  identifier(offre, premierFormulaire(offre, OFFRE.identifier), 'offre-jouee', out);
   s = presser(jouerLInspecteur(presser(presser(s, 'outil/select'), `logique/lieu/${neuf}`), out), 'lieu/plan');
   const tiree = presser(s, `logique/route/ajouter/${depart.id}`);
   s = cree(s, tiree, 'route', out);
@@ -978,13 +1017,16 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 /** La GARDE #841 de la racine `racine` de `RACINES`, à appeler dans le `describe` de son fichier : l'audit du dépôt, les
- *  écritures du banc `banc` comprises, sans aucun orphelin, et son périmètre d'au moins `plancher` champs, chaque cas
- *  borné à `delai` ms. Rend le programme du périmètre, les écritures et l'audit, partagés avec les autres cas du
+ *  écritures du banc `banc` comprises, sans aucun orphelin, et son périmètre d'au moins `plancher` champs. Le banc et
+ *  l'audit ont chacun leur cas, borné à `delai` ms : une machine lente ne coupe pas leur somme (#5041). Rend le programme du périmètre, les écritures et l'audit, partagés avec les autres cas du
  *  fichier. */
 export function garderLaRacine(racine: keyof typeof RACINES, banc: () => EcritureJouee[], { plancher, delai }: { plancher: number; delai: number }) {
   const perimetre = detenteur(() => programmeDuPerimetre(ROOT, Object.values(RACINES)), (session) => session.dispose());
   const ecritures = detenteur(banc);
   const audit = detenteur(() => auditerLEditabilite(ROOT, perimetre(), { racine: RACINES[racine], ecrituresJouees: ecritures() }));
+  it(`le banc de la racine ${racine} joue ses écritures`, { timeout: delai }, () => {
+    expect(ecritures().length).toBeGreaterThan(0);
+  });
   it(`aucun champ de la racine ${racine} n’est orphelin`, { timeout: delai }, () => {
     const orphelins = orphanFields(audit());
     // Rendu en TEXTE : l'échec NOMME les champs et leur `fichier:ligne`.

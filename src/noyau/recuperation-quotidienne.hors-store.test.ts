@@ -15,6 +15,7 @@ import { draineEtapes } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
 import { openCombatEndCascade } from './combatFlow';
 import { openRestNight, sleepParty, type PendingRest } from './restFlow';
+import { jetsDeCompetence } from '../engine/journal.testkit';
 
 const cat = catalogueDuJeu5e();
 const { regles: _regles, ...livre } = livreDe(cat);
@@ -35,11 +36,11 @@ function banc(depart: number, catalogue = cat) {
 }
 
 describe('Résistance en fin de journée', () => {
-  it.each([[true, false, 5], [true, true, 8], [false, false, 0], [false, true, 3]] as const)(
-    'succès %s, repos %s donne %i PB sans effacer les États de sommeil', (success, journeeDeRepos, gain) => {
+  it.each([[true, 0, 5], [true, 1, 8], [false, 0, 0], [false, 1, 3], [false, 2, 6]] as const)(
+    'succès %s, %i journée(s) de repos donnent %i PB sans effacer les États de sommeil', (success, journeesDeRepos, gain) => {
       const h = blesse();
       projeterLesEtats(h, [{ id: 'extenue', value: 1 }, { id: 'a-terre', value: 1 }]);
-      applyRecoveryDay(h, { success, sl: success ? 2 : -1 }, [], cat, { blessuresARecuperer: 10, journeeDeRepos });
+      applyRecoveryDay(h, { success, sl: success ? 2 : -1 }, [], cat, { blessuresARecuperer: 10, journeesDeRepos });
       expect(h.wounds.current).toBe(1 + gain);
       expect(h.conditions.map((c) => c.id)).toEqual(['extenue', 'a-terre']);
     },
@@ -62,7 +63,7 @@ describe('Résistance en fin de journée', () => {
     projeterLesEtats(h, [{ id: 'hemorragique', value: 2 }]);
     expect(needsRecoveryRoll(h, cat)).toBe(true);
     expect(needsRecoveryRoll(h, aa)).toBe(false);
-    applyRecoveryDay(h, { success: true, sl: 2 }, [], cat, { blessuresARecuperer: 1, journeeDeRepos: false });
+    applyRecoveryDay(h, { success: true, sl: 2 }, [], cat, { blessuresARecuperer: 1, journeesDeRepos: 0 });
     expect(h.wounds.current).toBe(2);
     expect(h.conditions.find((c) => c.id === 'hemorragique')?.value).toBe(1);
   });
@@ -91,8 +92,8 @@ describe('Résistance en fin de journée', () => {
 
   it('le sommeil d’office entre minuit et l’aube ne donne rien de plus', () => {
     const { get, set } = banc(1);
-    const bilan = sleepParty(get, set, 1, { fedDaily: 'offert' });
-    expect(bilan.filter((e) => e.reKind === 'recuperation')).toHaveLength(0);
+    sleepParty(get, set, 1, { fedDaily: 'offert' });
+    expect(jetsDeCompetence('resistance', get().journal)).toHaveLength(0);
     expect(get().party[0].wounds.current).toBe(1);
     expect(get().gameTime).toBe(aube);
   });
@@ -121,18 +122,18 @@ describe('Résistance en fin de journée', () => {
     const { get, set } = banc(aube);
     get().party[0].wounds.current = get().party[0].wounds.max - 1;
     lesDesA(5, 1, () => {
-      const bilan = sleepParty(get, set, 2, { fedDaily: 'offert' });
-      expect(bilan.filter((e) => e.reKind === 'recuperation')).toHaveLength(1);
+      sleepParty(get, set, 2, { fedDaily: 'offert' });
+      expect(draineEtapes(get, 40).map((e) => e.kind)).toEqual(['recuperation']);
     });
     expect(get().party[0].wounds.current).toBe(get().party[0].wounds.max);
     expect(get().gameTime).toBe(2 * minuit + aube);
   });
 
-  it('nuit d’office en deux jours, le bilan suit les seules clôtures utiles', () => {
+  it('nuit d’office en deux jours, le Test suit les seules clôtures utiles', () => {
     const { get, set } = banc(aube);
     lesDesA(5, 100, () => {
-      const bilan = sleepParty(get, set, 2, { fedDaily: 'offert' });
-      expect(bilan.filter((e) => e.reKind === 'recuperation')).toHaveLength(2);
+      sleepParty(get, set, 2, { fedDaily: 'offert' });
+      expect(draineEtapes(get, 40).filter((e) => e.kind === 'recuperation')).toHaveLength(2);
     });
     expect(get().gameTime).toBe(2 * minuit + aube);
     expect(get().party[0].wounds.current).toBe(7);
@@ -153,7 +154,7 @@ describe('Résistance en fin de journée', () => {
 
   it('distingue la journée travaillée du repos malgré le couvert d’interlude', () => {
     const { get, set } = banc(aube);
-    lesDesA(5, 100, () => { sleepParty(get, set, 1, { fedDaily: 'offert', travail: true }); });
+    lesDesA(5, 100, () => { sleepParty(get, set, 1, { fedDaily: 'offert', travail: true }); draineEtapes(get, 40); });
     expect(get().party[0].wounds.current).toBe(1);
     expect(get().gameTime).toBe(minuit + aube);
   });
@@ -258,8 +259,9 @@ describe('Résistance en fin de journée', () => {
     expect(get().party[0].conditions).toContainEqual(expect.objectContaining({ id: 'extenue', value: 1 }));
   });
 
-  it('une bête hors de la file de combat ne perd pas le soin au report', () => {
+  it('une bête hors de la file de combat, soignée par son maître engagé (AA 09 l.15), ne perd pas le soin au report', () => {
     const { get, set } = banc(minuit - 1, composer(livre, { coeur: '5e', regles: { 'voyage-privation-de-sommeil': false } }));
+    get().party[0].skills = [{ id: 'soin-aux-animaux', characteristic: 'intelligence', advances: 10 }];
     const combattant = structuredClone(get().party[0]);
     set({ possessions: [{ uid: 'pos-bete', nature: 'bete', ownerId: combattant.id, label: 'Marguerite', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'mule' }, blessures: 1 }],
       battle: { combatants: [combattant], order: ['h'], turn: 0, round: 1, log: [], over: null } as never });

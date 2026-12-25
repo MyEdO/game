@@ -2,7 +2,7 @@
 import { aireOrientee, dansLeContour } from '../../../geometry/contour';
 import { hash32, seedStream } from '../../../lib/hash';
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
-import type { MaisonMarchande } from './maison';
+import type { MaisonMarchande } from './comble';
 
 type Coin = [number, number];
 const PLANCHE = 0x8f7a5c;

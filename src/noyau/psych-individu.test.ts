@@ -6,7 +6,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  ciblesDePulsion, psychBranchOps, psychImmuneToFrom, sansCiblesPsyInconnues, targetedTrigger, vise, sourceCombattant,
+  ciblesDePulsion, psychBranchOps, psychImmuneToFrom, sansCiblesPsyInconnues, targetedTrigger, vise, sourceCombattant, sourceInterlocuteur,
 } from '../engine/psychology';
 import { psychDRAdjust } from '../engine/combat';
 import { applyOps } from '../engine/ops';
@@ -33,6 +33,7 @@ import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { sourceDeLaGraine } from './rollSeam';
 import { elanFixe } from '../engine/elan.testkit';
 
 /** Le texte brut des documents du catalogue, par chemin relatif (`../data/<file>`). */
@@ -110,7 +111,7 @@ describe('le combat : déclencheur, +1 DR, immunité', () => {
 
   it('malus social contenu : l’interlocuteur d’un Test social n’a pas d’id, un individu ne s’y applique pas', () => {
     const tester = mk('t', 'heros', { psychTraits: [{ type: contenu!.id, cible: ciblePsy.individu('p') }] });
-    expect(socialPsychMod(tester, [groupe.id])).toBe(0);
+    expect(socialPsychMod(tester, sourceInterlocuteur([groupe.id]))).toBe(0);
   });
 });
 
@@ -138,8 +139,8 @@ describe('le statbloc de scène à `@id` (EDOC 11 l.648), jusqu’à la rencontr
       { id: 'p', kind: 'personnage', pos: { x: 2, y: 1 }, statblock: { type: 'statblock', label: 'Nommé', char: {}, groups: [groupe.id] } },
     );
     const presetDe = presetDuNarratif(undefined);
-    const pnj = ficheDEntite(scene.entities[0], presetDe);
-    const nomme = ficheDEntite(scene.entities[1], presetDe);
+    const pnj = ficheDEntite(scene.entities[0], presetDe, sourceDeLaGraine);
+    const nomme = ficheDEntite(scene.entities[1], presetDe, sourceDeLaGraine);
     expect(encounterPsych(pnj, [sourceCombattant(nomme)])).toMatchObject({ sourceId: 'p', cible: ciblePsy.individu('p') });
     expect(encounterPsych(pnj, [sourceCombattant(mk('autre', 'heros', { groups: [groupe.id] }))])).toBeNull();
   });

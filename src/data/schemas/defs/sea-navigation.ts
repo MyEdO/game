@@ -1,37 +1,29 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 /** MDG 13 l.39-351 */
 import { z } from 'zod';
 import { document, tableTiree, type EnveloppeDocument } from '../grammaire/document';
 import { deDuParse, difficultySchema, ecartsDeCouverture, maisonSchema, plageOuverteSchema, sourceRefSchema, tirageSchema } from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
+import { zoneDeMerSchema } from '../grammaire/zoneDeMer';
+import { listeCle } from '../grammaire/collection-cle';
 import { facesDuDe } from '../../../engine/tables';
 import { totalDuDe } from '../../../engine/dice';
 
 export const file = 'sea-navigation.json';
 export const famille = 'config';
 
+/** Le texte d'une rangée : adressé au livre, ou écrit ici. */
+const PROSE: ContexteProse = { type: 'sea-navigation', exigeProse: true };
+
 const tableRange = plageOuverteSchema;
 
 const champs = {
-  workPeriodHours: nommerChamps(z.strictObject({ voile: z.number(), avirons: z.number(), source: sourceRefSchema }), { voile: { label: 'Voile' }, avirons: { label: 'Avirons' }, source: { label: 'Source' } }),
   epuisement: nommerChamps(z.strictObject({ difficulty: difficultySchema, forcedDifficulty: difficultySchema, source: sourceRefSchema }), {
     difficulty: { label: 'Difficulté' },
     forcedDifficulty: { label: 'Difficulté au rythme forcé' },
     source: { label: 'Source' },
   }),
-  forcerLeRythme: z.array(
-    nommerChamps(z.strictObject({
-      bonusM: z.number(),
-      voile: difficultySchema.optional(),
-      avirons: difficultySchema.optional(),
-      source: sourceRefSchema,
-    }), {
-      bonusM: { label: 'Bonus de Mouvement' },
-      voile: { label: 'Voile' },
-      avirons: { label: 'Avirons' },
-      source: { label: 'Source' },
-    }),
-  ),
   vitesseMax: nommerChamps(z.strictObject({
     safeBonus: z.number(),
     source: sourceRefSchema,
@@ -54,21 +46,20 @@ const champs = {
     weeklyTest: z.boolean(),
     source: sourceRefSchema,
     levels: z.array(
-      nommerChamps(z.strictObject({
+      nommerChamps(proseAdressable(z.strictObject({
         level: z.number(),
         manDR: z.number(),
         mMod: z.number(),
         navDR: z.number(),
         repairPctOfBase: z.number(),
-        desc: z.string(),
         source: sourceRefSchema,
-      }), {
+      }), PROSE), {
         level: { label: 'Niveau' },
         manDR: { label: 'DR de manœuvre' },
         mMod: { label: 'Modificateur de Mouvement' },
         navDR: { label: 'DR de Navigation' },
         repairPctOfBase: { label: 'Coût de réparation (% du prix de base)' },
-        desc: { label: 'Description' },
+        ...META_PROSE,
         source: { label: 'Source' },
       }),
     ),
@@ -81,14 +72,13 @@ const champs = {
     testsPerDay: z.number(),
     source: sourceRefSchema,
     reperes: z.array(
-      nommerChamps(tableRange.extend({
+      nommerChamps(proseAdressable(tableRange.extend({
         outcome: z.enum(['exact', 'correct', 'derive-mineure', 'derive', 'derive-majeure']),
-        desc: z.string(),
         source: sourceRefSchema,
-      }), {
+      }), PROSE), {
         ...metaDesChamps(tableRange, { exigees: true }),
         outcome: { label: 'Issue' },
-        desc: { label: 'Description' },
+        ...META_PROSE,
         source: { label: 'Source' },
       }),
     ),
@@ -96,18 +86,17 @@ const champs = {
     coteDeLaDerive: nommerChamps(z.strictObject({ tribordMax: z.number() }), { tribordMax: { label: 'Maximum vers tribord' } }),
     /** MDG 13 l.326 */
     changementDeCap: tableTiree(
-      nommerChamps(tableRange.extend({
+      nommerChamps(proseAdressable(tableRange.extend({
         /** ISSUE tirée du Changement de cap — même graphie que `reperes.outcome` ci-dessus, qui est
          *  déjà la forme du dépôt pour une issue de table. */
         outcome: z.enum(['aucun', 'retard', 'quart-de-tour', 'demi-tour']),
         delayPct: z.number().optional(),
-        desc: z.string(),
         source: sourceRefSchema,
-      }), {
+      }), PROSE), {
         ...metaDesChamps(tableRange, { exigees: true }),
         outcome: { label: 'Issue' },
         delayPct: { label: 'Retard (%)' },
-        desc: { label: 'Description' },
+        ...META_PROSE,
         source: { label: 'Source' },
       }),
     ),
@@ -119,6 +108,8 @@ const champs = {
     coteDeLaDerive: { label: 'Côté de dérive' },
     changementDeCap: { label: 'Changement de cap' },
   }),
+  /** SWC 02 l.35-67 */
+  zones: listeCle(zoneDeMerSchema, 'id'),
   phares: nommerChamps(z.strictObject({
     voirLaLumiere: z.array(nommerChamps(tableRange.extend({ difficulty: difficultySchema, source: sourceRefSchema }), { ...metaDesChamps(tableRange, { exigees: true }), difficulty: { label: 'Difficulté' }, source: { label: 'Source' } })),
     perilSpotBonus: z.number(),
@@ -217,15 +208,14 @@ const doc = document(
   famille,
   champs,
   {
-    workPeriodHours: { label: 'Période de travail', hint: "Durée d'un quart de voile/d'avirons avant relève" },
     epuisement: { label: 'Épuisement', hint: "Difficulté du Test d'Épuisement de l'équipage, normal et forcé" },
-    forcerLeRythme: { label: 'Forcer le rythme', hint: 'Difficulté du Test de Voile / de Rame à payer pour gagner ce bonus de Mouvement' },
     vitesseMax: {
       label: 'Vitesse maximum',
       hint: 'Seuil de vitesse sûre et, au-delà, table par BONUS DE VITESSE (M − M de conception) : Difficulté, périodicité, Dégâts',
     },
     salissures: { label: 'Salissures de coque', hint: 'Paliers d’encrassement — pénalités de manœuvre/Navigation et coût de nettoyage' },
     orientation: { label: 'Orientation', hint: 'Repères de route et Changement de cap : issues par fourchette de DR' },
+    zones: { label: 'Zones de mer', hint: 'Bandes de mer devant des ports, où un Test quotidien à table propre remplace celui d’Orientation' },
     phares: { label: 'Phares et clochers', hint: 'Portée de détection des phares, orientation par clocher' },
     longsVoyages: { label: 'Longs voyages', hint: 'Milles par jour et par point de Mouvement, progression par DR, vivres et eau achetés pour la cale' },
     poursuite: { label: 'Course-poursuite', hint: "Distances d'échappement, delta de DR, pénalité à faible Mouvement" },
@@ -244,6 +234,7 @@ const doc = document(
         const tables: [string[], Bande[], number | 'ouverte', number | 'ouverte'][] = [
           [['vitesseMax', 'table'], d.vitesseMax?.table ?? [], (d.vitesseMax?.safeBonus ?? 0) + 1, 'ouverte'],
           [['orientation', 'reperes'], d.orientation?.reperes ?? [], 'ouverte', 'ouverte'],
+          ...(d.zones ?? []).map((zone, i) => [['zones', String(i), 'reperes'], zone.reperes, 'ouverte', 'ouverte'] as [string[], Bande[], 'ouverte', 'ouverte']),
           [['poursuite', 'drDeltas'], d.poursuite?.drDeltas ?? [], 'ouverte', 'ouverte'],
           [['phares', 'voirLaLumiere'], d.phares?.voirLaLumiere ?? [], 'ouverte', 15],
           ...(cap && deDuCap ? [[['orientation', 'changementDeCap', 'entries'], cap.entries, totalDuDe(deDuCap, deDuCap.n), facesDuDe(deDuCap) + (d.orientation?.bonusDeDeriveMajeure ?? 0)] as [string[], Bande[], number, number]] : []),

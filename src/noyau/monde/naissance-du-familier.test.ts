@@ -11,7 +11,9 @@ import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { createHero } from '../../engine/character';
 import { randomSpeciesTable } from '../../engine/creation';
-import { deMax, deMin, desDuTest } from '../../engine/dice.testkit';
+import { desDuTest } from '../../engine/dice.testkit';
+import { neAuxFaces } from '../naissances.testkit';
+import { sourceDeLaGraine } from '../rollSeam';
 import { choixParDefaut, naitreEnPersonnage, type ChoixDeNaissance } from '../../engine/naissanceDuFamilier';
 import { grantPsychTrait } from '../../engine/grantedTraits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -49,8 +51,8 @@ const DOMPTAGE = collectionDuCatalogue('traits', cat).find((t) => t.bonusDeCarac
 const beteDe = (id: string, plus: Partial<Bete> = {}): Bete => ({
   uid: 'pos-familier', nature: 'bete', ownerId: 'maitre', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id }, ...plus,
 });
-const naitre = (f: (typeof FICHES)[number], plus: Partial<Bete> = {}, choix: Partial<ChoixDeNaissance> = {}, rng = desDuTest) =>
-  naitreEnPersonnage(beteDe(f.id, plus), { ...choixParDefaut(f.espece, cat), ...choix }, rng, cat);
+const naitre = (f: (typeof FICHES)[number], plus: Partial<Bete> = {}, choix: Partial<ChoixDeNaissance> = {}, des = sourceDeLaGraine) =>
+  naitreEnPersonnage(beteDe(f.id, plus), { ...choixParDefaut(f.espece, cat), ...choix }, des, cat);
 
 it('le catalogue porte des animaux à espèce de naissance, chacune hors de la création', () => {
   expect(FICHES.length).toBeGreaterThan(0);
@@ -106,8 +108,8 @@ describe.each(FICHES)('$id : naissance en Personnage', (f) => {
       const v = f.espece.baseChar[k];
       return v === null ? 0 : typeof v === 'object' ? v.des * face + v.fixe : NaN;
     });
-    expect(naitre(f, {}, {}, deMin).charsRolled).toEqual(attendu(1));
-    expect(naitre(f, {}, {}, deMax).charsRolled).toEqual(attendu(10));
+    expect(neAuxFaces(() => 1, (des) => naitre(f, {}, {}, des)).charsRolled).toEqual(attendu(1));
+    expect(neAuxFaces((sides) => sides, (des) => naitre(f, {}, {}, des)).charsRolled).toEqual(attendu(10));
   });
 
   it('a la Sociabilité de son tableau : le tirage du domptage ne s’y ajoute plus (l.25)', () => {
@@ -176,7 +178,7 @@ describe.each(FICHES)('$id : naissance en Personnage', (f) => {
       ['une Taille hors de la fiche', { taille: 'enorme' }],
     ];
     for (const [cas, choix] of refuses) expect(() => naitre(f, {}, choix), cas).toThrow(/Naissance du familier/);
-    expect(() => naitreEnPersonnage(naitre(f), d, desDuTest, cat)).toThrow(/déjà un Personnage/);
+    expect(() => naitreEnPersonnage(naitre(f), d, sourceDeLaGraine, cat)).toThrow(/déjà un Personnage/);
   });
 
   it('garde son Personnage de projection en écriture, et de sauvegarde en reprise', () => {
@@ -278,8 +280,8 @@ const VARIABLES = FICHES.flatMap((f) => f.fiche.optionals.flatMap((o) => {
 it('au moins une fiche offre une Taille facultative', () => expect(VARIABLES.length).toBeGreaterThan(0));
 
 it.each(VARIABLES)('$id à la Taille $taille : mêmes Caractéristiques, 2 × BE + BFM, sa Taille lue partout le BFM une seule fois même liée (l.33-37)', (f) => {
-  const nee = naitre(f, { learnedTraits: [LIEN] }, { taille: f.taille }, deMax);
-  expect(nee.charsRolled).toEqual(naitre(f, {}, {}, deMax).charsRolled);
+  const nee = neAuxFaces((sides) => sides, (des) => naitre(f, { learnedTraits: [LIEN] }, { taille: f.taille }, des));
+  expect(nee.charsRolled).toEqual(neAuxFaces((sides) => sides, (des) => naitre(f, {}, {}, des)).charsRolled);
   const c = projeterLaBete(nee, undefined, cat);
   const { endurance, 'force-mentale': fm } = c.characteristics;
   const endurant = f.fiche.traits.some((t) => entreeDe('traits', t.id, cat)?.capabilities?.bonusWoundsBE) ? 1 : 0;

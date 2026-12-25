@@ -20,10 +20,11 @@ import { nomDe } from '../engine/nom';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../engine/types';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { currentSeason } from '../engine/travelStages';
 import { contractDisease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { catalogueSousLesTempsDeTest, MALADIE_DE_TEST } from './meteoDuLieu.testkit';
 import { stacks } from '../engine/conditions';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
@@ -89,7 +90,7 @@ beforeEach(() => {
 /** Le d100 d'une rangée d'Exposition : `1` si elle tient, `100` si elle échoue, ou celui qu'on lui donne. */
 const issue = (tient: boolean | number): number => (typeof tient === 'number' ? tient : tient ? 1 : 100);
 
-/** Une nuit sous le temps `temps`, au camp (`camp`) ou à l'abri d'une maison : l'abri de fortune échoue, la vague
+/** Une nuit sous le temps `temps`, au camp (`camp`) ou à l'abri d'une maison : chaque Test du camp échoue, sa Résistance tient, la vague
  *  d'Exposition `n` tient si `vague(n)`. Rend les bandes d'Exposition traversées. */
 function nuit(temps: string, vague: (n: number) => boolean | number, camp = true): CascadeStep[] {
   const sc = emptyScene('scene-test', 10, 10);
@@ -99,7 +100,8 @@ function nuit(temps: string, vague: (n: number) => boolean | number, camp = true
   for (const h of get().party) get().fenetreChoisir('repos', 'pitance', 'rien', h.id);
   get().fenetreValider('repos');
   return draineEtapes(get, 60, (etape, rangee) => {
-    if (etape.kind === 'abri-de-fortune') return issue(false);
+    if (etape.kind === 'campement') return issue(false);
+    if (etape.kind === 'campement-resistance') return issue(true);
     return etape.kind === 'exposition-nocturne' && rangee ? issue(vague(Number(etape.meta?.wave ?? 0))) : undefined;
   }).filter((e) => e.kind === 'exposition-nocturne');
 }
@@ -207,7 +209,7 @@ describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la mala
     reglerLaPartie('voyage-attraper-froid', true);
     let jour = 0;
     while (!!entreeDe('weather', currentSeason(jour * MINUTES_PER_DAY, get().catalogue), get().catalogue)?.froide !== froide) jour++;
-    banc.setState({ gameTime: jour * MINUTES_PER_DAY + 8 * 60, travelPlan: null });
+    banc.setState({ gameTime: jour * MINUTES_PER_DAY + 8 * 60, lastUpkeepDay: jour, travelPlan: null });
   }
   const maladies = () => (get().party[0].diseases ?? []).map((d) => [d.id, d.durationMinutes / MINUTES_PER_DAY]);
 
@@ -222,7 +224,7 @@ describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la mala
   it('en saison chaude, le porteur de la maladie : sa durée se prolonge de la ré-exposition', () => {
     aUnJour(false);
     const porteur = heros('a');
-    porteur.diseases = [contractDisease(MALADIE_DE_TEST.id, { incubation: 0, duration: 1000 }, get().catalogue)!];
+    porteur.diseases = [contractDisease(MALADIE_DE_TEST.id, { incubation: 'instant', duration: enJours(1000) }, get().catalogue)!];
     banc.setState({ party: [porteur] });
     nuitDehors('pluie', (n) => n > 0);
     const [[id, jours]] = maladies();
@@ -391,7 +393,7 @@ describe('l’équipement qui protège d’une température, en donnée de son e
   const dehors = () => [equipe('a', [manteau('a')]), heros('b')];
   const sousTente = () => [equipe('a', [tente, manteau('a')]), heros('b')];
   for (const [temps, abri, groupe] of [
-    ['pluie', 'l’abri de fortune raté', dehors], ['pluie-diluvienne', 'l’abri de fortune raté', dehors], ['pluie-diluvienne', 'sous tente', sousTente],
+    ['pluie', 'camp raté', dehors], ['pluie-diluvienne', 'camp raté', dehors], ['pluie-diluvienne', 'sous tente', sousTente],
   ] as const) it(`la nuit sous ${temps}, ${abri}, ne lit pas l’équipement : option allumée ou non, les mêmes rangées, la ligne « Sans manteau » au héros qui n’en a pas`, () => {
     const rangeesDeLaNuit = (option: boolean) => {
       reglerLaPartie('voyage-attraper-froid', option);
@@ -423,7 +425,7 @@ describe('la nuit pendant une Étape lit la saison de l’Étape : la maladie de
     banc.recomposer(catalogueSousLesTempsDeTest(get().catalogue));
     reglerLaPartie('voyage-attraper-froid', true);
     banc.setState({ party: [heros('a')] });
-    banc.setState({ gameTime: jourChaud(), travelPlan: plan() as never });
+    banc.setState({ gameTime: jourChaud(), lastUpkeepDay: dayIndex(jourChaud()), travelPlan: plan() as never });
     nuitDehors('pluie', (n) => n > 0);
     expect(effetsDe('a', 'froid'), 'prémisse : l’échec s’applique').toEqual(FROID_1);
     expect((get().party[0].diseases ?? []).map((d) => d.id)).toEqual(maladie);

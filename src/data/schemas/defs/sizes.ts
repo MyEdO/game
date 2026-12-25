@@ -1,8 +1,10 @@
 import { nommerChamps } from '../grammaire/meta';
-/** CRB 115 l.206-216 ; CRB 115 l.246-252 ; MDG 12 l.25-33 ; LDB 15 l.12 */
+/** CRB 115 l.206-272 ; LDB 85 l.358-401 ; CRB 115 l.246-252 ; MDG 12 l.25-33 ; LDB 15 l.12 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { sizeCategorySchema } from '../grammaire/valeurs';
+import { blessuresDeTailleSchema } from '../grammaire/blessuresDeTaille';
+import { degatsDeTailleSchema } from '../grammaire/degatsDeTaille';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { marquerCollection, marqueDeRecord } from '../grammaire/collection-cle';
 import { versionDePossession } from '../grammaire/versionDePossession';
@@ -29,6 +31,9 @@ const sizeTable = nommerChamps(z.strictObject({
   monstrueuse: { label: 'Monstrueuse' },
 });
 
+/** Les champs qu'une variante de cœur republie. MyEdO/game#6741 */
+export const VARIANT_RESOLVED_FIELDS = ['source', 'blessures', 'degatsDeTaille'] as const;
+
 const doc = document(
   'sizes',
   famille,
@@ -38,6 +43,10 @@ const doc = document(
     compteAuSurnombre: z.record(sizeCategorySchema, z.number().int().min(1)),
     shipboardEnc: marquerCollection(sizeTable, marqueDeRecord()),
     footprintSide: marquerCollection(sizeTable, marqueDeRecord()),
+    /** LDB 85 l.391-401 ; CRB 115 l.262-272 */
+    blessures: blessuresDeTailleSchema,
+    /** Absent : la Taille n'ajoute aucun Dégât. LDB 85 l.358-362 ; CRB 115 l.218-226 */
+    degatsDeTaille: degatsDeTailleSchema.optional(),
     /** Absent : aucune Taille n'a de corps sur une scène au déplacement libre. LDB 15 l.12 */
     rayonM: z.partialRecord(sizeCategorySchema, z.number().positive()).optional(),
     /** PX que la Taille ajoute à la valeur d'un combattant (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). LDB 85 l.342 ; MyEdO/game#6609 */
@@ -56,6 +65,8 @@ const doc = document(
       label: "Côté d'empreinte",
       hint: 'Côté par défaut de l’empreinte de grille de cette Taille (barre chiffrée maison : le LDB ne donne que « 2, 4 ou même plus »)',
     },
+    blessures: { label: 'Blessures de Taille', hint: 'Les Blessures de base d’un être de cette Taille' },
+    degatsDeTaille: { label: 'Dégâts de Taille', hint: 'Ce que la Taille du frappeur ajoute à ses Dégâts de mêlée' },
     rayonM: { label: 'Rayon du corps', hint: 'En mètres, sur une scène au déplacement libre (barre chiffrée maison)' },
     valeur: { label: 'Valeur de la Taille', hint: 'PX ajoutés à la valeur d’un combattant de cette Taille, au-delà de ses Blessures ; vide : aucun' },
     provenanceDeLaValeur: { label: 'Provenance de la valeur' },
@@ -66,9 +77,11 @@ const doc = document(
     codex: { keys: ['sizes'] },
     edit: { object: 'unique' },
   },
+  { variantes: VARIANT_RESOLVED_FIELDS },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+export const cles = doc.cles;
 
 export const exposition = doc.exposition;

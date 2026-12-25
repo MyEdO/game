@@ -253,6 +253,30 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
     expect({ couvertes: a.couvertes, nonCouvertes: a.nonCouvertes, violations: a.violations }).toEqual({ couvertes: 1, nonCouvertes: {}, violations: [] });
   });
 
+  it('un sous-titre commun à deux Carrières cède au titre qui l’englobe', () => {
+    const avecEspece = (folio: number, titre: string) => {
+      const [tete, ...suite] = bloc(folio, titre, 'Schéma de progression');
+      return [tete, '', '#### Haut elfe', '', `Prose de ${titre}.`, ...suite];
+    };
+    const lignes = [...avecEspece(76, 'ARPENTEUR'), ...avecEspece(78, 'VEILLEUR')].join('\n');
+    const deuxCarrieres = livresForges({ [livreExtraitDe(LIVRE).dir]: { [CHAPITRE_FORGE]: lignes } });
+    try {
+      const ch = CHAPITRE_FORGE.slice(0, 2);
+      const lieux = [['geometre', 76, 1], ['guetteur', 78, 2]] as const;
+      const a = auditProgressionSchemas({
+        schemas: schemasDuSource(deuxCarrieres.lecteur).schemas,
+        careers: lieux.map(([id, page, secOcc]) => ({
+          id, label: id, source: { book: LIVRE, page }, descRef: { book: LIVRE, ch, parts: [{ kind: 'blocs', sec: 'haut-elfe', secOcc, b0: 0, b1: 0, sum: '' }] },
+        })),
+        careerLevels: lieux.flatMap(([id, page]) => NIVEAUX.map((characteristics, i) => ({ career: { id }, level: i + 1, source: { book: LIVRE, page }, characteristics }))),
+        lecteur: deuxCarrieres.lecteur,
+      });
+      expect({ couvertes: a.couvertes, ambigus: a.ambigus, folioEcarts: a.folioEcarts }).toEqual({ couvertes: 2, ambigus: [], folioEcarts: [] });
+    } finally {
+      deuxCarrieres.effacer();
+    }
+  });
+
   it('le folio DÉCLARÉ par careers.json est celui de la table au Source/ (#1640)', () => {
     expect(
       audit.folioEcarts.map((e) => `${e.career} (${e.book}) déclare p.${e.declare}, table au folio ${e.imprime}`),
@@ -266,6 +290,7 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
     // (son ancre `source`, ou un `alsoIn` : une Carrière CRB ancre sa prose dans le livre de sa jumelle).
     const parId = new Map(careers.map((c) => [c.id, c]));
     const desaccords = careerLevels.flatMap((l) => {
+      if (!l.career) return [];
       const c = parId.get(l.career.id);
       if (!c) return [`${l.id} : aucune Carrière « ${l.career.id} » dans careers.json`];
       const emplacements = [c.source, ...('alsoIn' in c ? (c.alsoIn ?? []) : [])];

@@ -1,8 +1,9 @@
 /** La Motivation reconnue en jeu : l'acte de sa donnée rend la Détermination de la règle `motivation`, une fois par
- *  période et, s'il compte par lieu, dans chaque lieu. LDB 05 l.431-443 ; LDB 17 l.79-83 ; CRB 116 l.35 */
+ *  période et, s'il compte par lieu, dans chaque lieu. LDB 05 l.431-443 ; LDB 17 l.79-83 ; CRB 116 l.35 ; GMB 30 l.129-131 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Cadence } from '../engine/cadence';
 import { echeancesFranchies, MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -10,13 +11,15 @@ import { lesDesA } from './battleRng.testkit';
 import { evalCondition, EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { resolveMax } from '../engine/talentEffects';
+import { cibleBrute, evaluateTest } from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
-import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { startCascade } from './cascade';
+import { draineEtapes, poseSansEffet } from './cascade.testkit';
 import { runFlow } from './combatEffects';
 import { commitPlacedZone } from './combatFlow';
 import { testFlow } from './monde/flow';
@@ -46,6 +49,14 @@ describe('l’acte reconnu (LDB 17 l.81-83)', () => {
     test('charme');
     expect(heros().resolve).toBe(0);
     test('ragot');
+    expect(heros().resolve).toBe(1);
+  });
+
+  it('« Trouver l’espoir » : l’action tentée malgré tout paie quand elle échoue (GMB 30 l.53)', () => {
+    seul({ motivation: 'trouver-l-espoir' });
+    test('ragot');
+    expect(heros().resolve).toBe(0);
+    test('ragot', false);
     expect(heros().resolve).toBe(1);
   });
 
@@ -116,6 +127,54 @@ describe('l’acte reconnu (LDB 17 l.81-83)', () => {
   });
 });
 
+describe('la Motivation ruineuse (GMB 30 l.129-131)', () => {
+  /** Le héros à la Motivation ruineuse « Débauche », sa Détermination à `resolve`, gagne un pari. */
+  const suivre = (resolve: number, active: boolean, cadence: Cadence = 'manuel') => {
+    banc = ouvrirLeBanc({ cadence, catalogue: catalogueDuBanc({ 'motivations-ruineuses': active }) });
+    seul({ motivation: 'debauche', resolve, corruption: 0 });
+    test('pari');
+  };
+  const choisir = (choix: 'oui' | 'non') => draineEtapes(banc.getState, 5, poseSansEffet, () => choix);
+
+  it('l’acte offre un Point de plus contre un Point de Corruption ; le joueur accepte ou non', () => {
+    suivre(0, true);
+    expect(heros().resolve, 'le Point de l’acte ne se paie pas').toBe(1);
+    expect(choisir('oui').map((e) => e.kind)).toEqual(['choixDeclenche']);
+    expect([heros().resolve, heros().corruption]).toEqual([2, 1]);
+    suivre(0, true);
+    choisir('non');
+    expect([heros().resolve, heros().corruption]).toEqual([1, 0]);
+  });
+
+  it('règle éteinte, ou réserve que l’acte remplit : aucun échange', () => {
+    for (const [resolve, active] of [[0, false], [2, true]] as const) {
+      suivre(resolve, active);
+      expect([banc.getState().pendingCascade, heros().resolve, heros().corruption]).toEqual([null, resolve + 1, 0]);
+    }
+  });
+
+  it.each(['rapide', 'auto'] as const)('en cadence « %s », personne ne prend la Corruption pour le joueur', (cadence) => {
+    suivre(0, true, cadence);
+    expect([banc.getState().pendingCascade, heros().resolve, heros().corruption]).toEqual([null, 1, 0]);
+  });
+
+  /** Le combat ouvert par un héros à la Motivation « Un bon combat » : sa Détermination et sa Corruption, et les choix offerts. */
+  const ouvrirLeCombat = (cadence: Cadence) => {
+    banc = ouvrirLeBanc({ cadence, catalogue: catalogueDuBanc({ 'motivations-ruineuses': true }) });
+    seul({ motivation: 'un-bon-combat', corruption: 0 });
+    banc.getState().lancerLaScene(testScene());
+    banc.getState().lancerLeCombat('enc-mutants');
+    const offerts = draineEtapes(banc.getState, 40, poseSansEffet, () => 'oui').filter((e) => e.kind === 'choixDeclenche').length;
+    const { resolve, corruption } = banc.getState().battle!.combatants.find((c) => c.id === heros().id)!;
+    return { offerts, resolve, corruption, enVol: banc.getState().pendingCascade };
+  };
+
+  it('en combat, l’échange s’offre à l’ouverture et le combat reprend ; en cadence rapide ou automatique, il n’est pas pris', () => {
+    expect(ouvrirLeCombat('manuel')).toEqual({ offerts: 1, resolve: 2, corruption: 1, enVol: null });
+    for (const cadence of ['rapide', 'auto'] as const) expect(ouvrirLeCombat(cadence), cadence).toMatchObject({ offerts: 0, resolve: 1, corruption: 0 });
+  });
+});
+
 describe('chaque Test joué dit son issue une fois, à sa clôture', () => {
   it('le Test étendu : un Round réussi paie à sa validation, l’abandon qui suit ne reprend rien, le Round suivant ne repaie pas le premier (LDB 12 l.174)', () => {
     seul({ motivation: 'rebelle' });
@@ -141,7 +200,7 @@ describe('chaque Test joué dit son issue une fois, à sa clôture', () => {
       startCascade(banc.getState, banc.setState, { title: 'Repérage', icon: 'navigation/des', purpose: 'test', steps: [{
         id: 'reperage', kind: cleDeFixture('sonde-muette'), actorId: h.id, icon: 'navigation/des', label: fixtureText('Repérage'), teste: { skill: { id: 'discretion' } }, base: 70, target: 70, difficulty: 'intermediaire', rollLabel: 'Discrétion',
         second: { label: 'Perception', teste: { skill: { id: 'perception' } }, base: cibleDePerception, target: cibleDePerception, difficulty: 'intermediaire' },
-        result: { roll: 52, target: 70, sl: drFixe(2), success: verdictFixe(true) },
+        result: { roll: 52, target: 70, sl: drFixe(2), success: verdictFixe(true), secondeLecture: evaluateTest(52, cibleBrute({ roll: 52, target: cibleDePerception })) },
       }] });
       banc.getState().jetValider('cascade');
       return heros().resolve;
