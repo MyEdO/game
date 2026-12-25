@@ -103,7 +103,9 @@ jobs:
     steps:
       - id: depot
         uses: actions/checkout@v7
-        timeout-minutes: 5
+        timeout-minutes: 1
+        env:
+          HTTPS_PROXY: http://10.255.255.1:3128
         continue-on-error: true
         with:
           fetch-depth: 0
