@@ -2433,7 +2433,7 @@ export function bankWithdraw(get: Get, set: Set, depotId: IdDeDepot): void {
     return;
   }
   if (dep.kind === 'investir') depenserDesActivites(get, set, dep.heroId, 1, { aBanque: true });
-  const h = herosDeLInterlude(get()).find((x) => x.id === dep.heroId);
+  const h = membreParId(get(), dep.heroId);
   if (dep.chartSecured && h?.items?.some((it) => it.trappingId === 'carte-marine')) {
     for (const l of solderLeDepot(get, set, dep, null)) get().ecrireAuJournal(l);
     return;
@@ -2447,7 +2447,7 @@ type DeBancaire = 'retrait' | 'faillite';
 /** Le d100 du dépôt `dep` en dé de MONDE : il le perd à `seuilDePerteBancaire` ou moins. LDB 23 l.168-170 ;
  *  CRB 048 l.59, l.64 */
 function etapeDuDeBancaire(get: Get, dep: BankDeposit, pour: DeBancaire): CascadeStep {
-  const h = herosDeLInterlude(get()).find((x) => x.id === dep.heroId);
+  const h = membreParId(get(), dep.heroId);
   return worldStep({
     id: idDansLaSequence(get, `de-bancaire-${dep.uid}`, INTERLUDE_PURPOSE),
     kind: DE_BANCAIRE, worldOwner: true,
@@ -2465,14 +2465,15 @@ function ouvrirLeDeBancaire(get: Get, set: Set, dep: BankDeposit, pour: DeBancai
 }
 
 /** Solde le dépôt `dep` sur le d100 `roll` (`null` : récupéré sans dé) : perdu sous son seuil, sinon rendu avec ses intérêts
- *  au déposant — après le gaspillage quand il participe à l'interlude ouvert. LDB 23 l.168-172 ; CRB 048 l.59, l.64 */
+ *  au déposant (`membreParId`) — après le gaspillage quand il participe à l'interlude ouvert, à sa place sinon.
+ *  LDB 23 l.168-172 ; CRB 048 l.59, l.64 ; MyEdO/game#7101 */
 function solderLeDepot(get: Get, set: Set, dep: BankDeposit, roll: number | null): EntreeDuJournal[] {
   if (dep.kind === 'mecenat') return [];
   const { bank, interlude } = get();
-  const h = garanti(herosDeLInterlude(get()).find((x) => x.id === dep.heroId), dep.heroId, 'déposant');
+  const h = garanti(membreParId(get(), dep.heroId), dep.heroId, 'déposant');
   const perdu = roll !== null && bankWithdrawOutcome(dep.kind, dep.rate, roll) === 'perdu';
   const payout = perdu ? 0 : bankPayout(dep.kind, dep.brass, dep.rate);
-  const st = interlude?.perHero[dep.heroId];
+  const st = herosDeLInterlude(get()).some((x) => x.id === dep.heroId) ? interlude?.perHero[dep.heroId] : undefined;
   const retrait = interlude && st && !perdu
     ? { ...interlude, perHero: { ...interlude.perHero, [dep.heroId]: { ...st, retraitsBrass: (st.retraitsBrass ?? 0) + payout } } }
     : undefined;
