@@ -237,7 +237,14 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: { demarrer: Demarrer;
     },
     /** Engage le premier chef prêt de la faction choisie. */
     prendreUnChef() { cliquer($('.joueur-de-campagne [data-id^="recruter/chef-pret/"]:enabled')); },
-    /** Engage `n` recrues parmi celles qui se présentent. */
-    engager(n: number) { for (let i = 0; i < n; i++) cliquer($('.joueur-de-campagne [data-id^="engager/"]:enabled')); },
+    /** Engage des recrues jusqu'à `n` membres de plus, celle qui part avec son avance remplacée, sa fuite dite. AA 09 l.465 */
+    engager(n: number) {
+      const membres = () => tous('.joueur-de-campagne .membre').length;
+      for (const but = membres() + n; membres() < but;) {
+        const avant = membres();
+        $('.joueur-de-campagne [data-id^="engager/"]:enabled')!.click();
+        expect($('.joueur-de-campagne .refus')?.textContent ?? null).toEqual(membres() === avant ? expect.stringMatching(/ a disparu avec l’argent reçu\.$/) : null);
+      }
+    },
   };
 }

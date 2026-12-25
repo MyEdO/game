@@ -200,7 +200,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     p.choisir('clan-eshin');
     p.prendreUnChef();
     p.$('.recrue:enabled')!.focus();
-    p.cliquer(document.activeElement as HTMLElement);
+    (document.activeElement as HTMLElement).click();
     expect(document.activeElement?.classList.contains('recrue'), 'le clavier reste aux recrues').toBe(true);
     const autre = ouvrirLaPage(stockageEnMemoire());
     autre.choisir(MORDHEIM);
