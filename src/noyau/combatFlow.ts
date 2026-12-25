@@ -37,6 +37,7 @@ import type {
   Perte,
   PertesDuMembre,
   PendingAttack,
+  SouffleAuPoint,
   CascadeTableDecl,
   CascadeTableDone,
   PendingMiscastStep,
@@ -104,7 +105,7 @@ import {
 import { TEMPO } from './monde/tempo';
 import { beatHold } from './combatDirector';
 import { programmer } from './plateforme';
-import { secteurDe, DELTA_DIR8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
+import { secteurDe, DELTA_DIR8, DIR8_DELTA, DIR8_ORDER, rotateDir8, type Dir8 } from '../geometry/dir8';
 import { setVesselHull, activeSeaPrecipitation, coqueDuNavireDeCampagne } from './seaVoyageFlow';
 import { visibilityTestDRMods } from '../engine/seaWeather';
 import { localisationDeLaCoque, tableDeLaCoque } from '../engine/shipBuild';
@@ -183,6 +184,7 @@ import {
   armeDeLaParadeOuDeLaMain,
   type SuiteDuMode,
   armeALaBandeDuTir,
+  degatsAuDR,
   rangeBandId,
   paireTenue,
   porteLaParade,
@@ -619,6 +621,7 @@ import {
   setCompatibleAvecSangle,
   weaponWithAmmo,
   loadedAmmo,
+  mannedPosteWeapon,
   porteeDeTir,
   unarmedWeapon,
   loadWeapon,
@@ -884,6 +887,7 @@ import {
   structureIsDown,
   climbEdgeBetween,
   type VictoryCondition,
+  dansLaZoneJouable,
 } from './monde/scene';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
 import { echelleDe, echelleDuFait, sceneMetresPerTile, type Echelle } from '../geometry/grid';
@@ -976,8 +980,17 @@ import { targetArc, headingToBear } from './monde/fireArc';
 import { avecLesCapsDuGeste } from './orientation';
 import { capEnCombat, provenanceDesNavires, provenanceDuCoup } from './planDeNavire';
 import { ouvrirLUsure } from './usureDArmure';
-import { bearingPostes, mostArmedSide } from './monde/shipBattery';
-import { distanceMaximaleEnVol, entreeDeManoeuvre, manoeuvrerParLeBarreur, mouvementEnVol, viragesAdmis } from './shipManeuver';
+import { bearingPostes, mostArmedSide, postesPretsAFaireFeu } from './monde/shipBattery';
+import {
+  casesDeLargage,
+  casesSousLAppareil,
+  distanceMaximaleEnVol,
+  entreeDeManoeuvre,
+  manoeuvrerParLeBarreur,
+  mouvementEnVol,
+  survole,
+  viragesAdmis,
+} from './shipManeuver';
 import { altitudeDuDecollage, appareilAuxCommandes, estMeneeParSonPilote, perteSansDanger, prendreLeMouvementDuPilote } from './airVoyageFlow';
 import { estUnAeronef } from '../engine/airNavigation';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
@@ -1033,7 +1046,7 @@ import {
   temperatureDef,
 } from '../engine/travelStages';
 import { exposureShelterFromTent, exposureTestCount, type ExposureKind, type ExposureSeverity } from '../engine/exposure';
-import { groupeAPoudre, isThrownWeapon, maniementRetenu, sansAugmentationDuGroupe } from '../engine/weaponGroup';
+import { groupeAPoudre, isThrownWeapon, maniementRetenu, sansAugmentationDuGroupe, seLargue } from '../engine/weaponGroup';
 import {
   distancesDeMarcheVers,
   moveReachFor,
@@ -1626,6 +1639,31 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
   return null;
 }
 
+/** Les pieds d'un yard, l'unité de la Portée d'une bombe larguée. DPG 27 l.115 */
+const PIEDS_PAR_YARD = 3;
+
+/** La hauteur d'où `c` largue, à l'unité de la Portée de sa pièce. DPG 27 l.115 */
+const hauteurDeLargage = (c: Pick<Combatant, 'altitude'>): number => (c.altitude ?? 0) / PIEDS_PAR_YARD;
+
+/** Ce qui empêche `tireur` de larguer la bombe de sa pièce `arme`, sur la case `pt` si elle est dite ; `null` pour une pièce
+ *  qui ne se largue pas. DPG 27 l.109-115 */
+export function refusDuLargage(s: JeuAvecCatalogue, tireur: Combatant, arme: Weapon, pt?: Pt): RaisonDuRefus | null {
+  const { scene, battle } = s;
+  const cat = catalogueDu(s);
+  if (!seLargue(arme, cat) || !scene || !battle || arme.uid === undefined) return null;
+  const servie = posteDeLaBataille(arme.uid, battle.combatants);
+  if (!servie) return null;
+  const { porteur: coque, poste } = servie;
+  if (!coque.altitude) return { motif: 'auSol', qui: nomDe(coque) };
+  const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
+  const enMain = { ...tireur, mannedPoste: poste };
+  const munition = libelleMunitionRequise(resolveTrapping, arme, cat);
+  if (munition !== undefined && !loadedAmmo(resolveTrapping, enMain, arme, cat)) return { motif: 'sansMunition', arme: dataLabel(arme.label), munition };
+  const portee = porteeDeTir(resolveTrapping, enMain, arme, cat);
+  if (portee == null || rangeBandId(hauteurDeLargage(coque), portee, 1, tireur, null, cat) == null) return { motif: 'largageTropHaut' };
+  return pt && !survole(scene, battle, coque, pt, cat) ? { motif: 'largageHorsDeLAppareil' } : null;
+}
+
 /** La victime d'un tir manqué par la seule ligne `penalite` du tir dans la mêlée : l'un des engagés `engages` de la cible
  *  que vise sa rangée (`AttackEnv.inMelee`), au hasard ; `null` quand le tir n'aurait pas touché sans elle. LDB 14 l.116 ;
  *  CRB 036 l.203 */
@@ -1865,6 +1903,13 @@ export function attackEnv(
     noir: ['noir', 'combat-rapproche-dans-le-noir', 'obscurite'],
   } as const)[eclairagePourLePorteur({ ...s, battle: enBataille ?? null }, attacker, attacker.pos ?? caseCible, caseCible, cat)]
     .map((cle) => ligneDeRegle('cible-dissimulee', cle, { canal }, cat));
+  const tempsQuiInterdit = (): boolean => !!temps && (weatherRangedUseless(temps, cat)
+    || (weatherPowderUseless(temps, cat) && groupeAPoudre(groupeDeLArme(weapon, cat), cat) && !enJet(weapon, cat)));
+  const enVol = () => (reglesIgnorees(attacker, weapon, cat).has('tir-en-vol') ? null : ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, cat));
+  if (seLargue(weapon, cat)) { // DPG 27 l.115
+    const lignes = [...lignesDuTestALObjet(weapon, () => groupesDesPresents(s, attacker), cat), temps && weatherAttackLine(temps, canal, cat), ...obscurite, enVol()];
+    return { env: lignes.filter((l): l is LigneDeModificateur => !!l), blocked: tempsQuiInterdit() ? 'temps' : null, inMelee: [], crowd: [], cm: null };
+  }
   // Le sol sous l'attaquant (`terrains.json › difficulte`), sur le canal de sa rangée : LDB 14 l.82 ; CRB 036 l.167.
   const caseAttaquant = attacker.pos ?? caseCible;
   const sol = terrainEntree(terrainSousLeCorps(scene, caseAttaquant, cat), cat)?.difficulte;
@@ -1902,8 +1947,7 @@ export function attackEnv(
     if (tourne && !peutTournerSaMonture(battle, attacker, echelleDe(scene), !!opts?.tirImmobile, cat)) return { env, blocked: 'horsDuTirEnSelle', inMelee: [], crowd: [], cm: null };
     // Temps du lieu (`meteoDuLieu`) : EDOC 8 l.76, l.82, l.127.
     if (temps) {
-      if (weatherRangedUseless(temps, cat)) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
-      if (weatherPowderUseless(temps, cat) && groupeAPoudre(groupeDeLArme(weapon, cat), cat) && !enJet(weapon, cat)) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
+      if (tempsQuiInterdit()) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
       poser(weatherAttackLine(temps, canal, cat));
     }
     // Commandant d'équipe (AA 13 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
@@ -1934,7 +1978,7 @@ export function attackEnv(
       ? (battle.movementUsed > 0 || (mountMovement(battle, attacker, echelleDe(scene), cat) > 0 && !opts?.tirImmobile))
       : battle.movementUsed > 0));
     if (mobileShot) poser(ligneDeRegle('tir-en-mouvement', 'tir-en-mouvement', undefined, cat));
-    if ((attacker.altitude || (mobileShot && mouvementDeVol(attacker, cat) != null)) && !reglesIgnorees(attacker, weapon, cat).has('tir-en-vol')) poser(ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, cat));
+    if (attacker.altitude || (mobileShot && mouvementDeVol(attacker, cat) != null)) poser(enVol());
     // Tir dans la mêlée : sa ligne, quand la cible a des engagés qui la font ; sans eux, ni pénalité NI tir dévié.
     // LDB 14 l.112-116 ; CRB 036 l.203
     const inMelee = engagesDuTirDansLaMelee(battle, attacker, target, cat);
@@ -2013,6 +2057,7 @@ export function distanceDeLAttaque(
   { scene, battle }: Pick<Jeu, 'scene' | 'battle'>,
   attacker: Combatant, target: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus(),
 ): number {
+  if (seLargue(weapon, cat)) return hauteurDeLargage(attacker) / sceneMetresPerTile(scene);
   const mesurer = weapon.type === 'distance' ? distanceDeCombat : distanceDeContact;
   return battle
     ? mesurer(scene, attackGeomOf(battle, attacker, weapon), combatGeomOf(battle, target), cat)
@@ -2099,7 +2144,7 @@ export function resolveAttack(
     const dist = distanceDeLAttaque(s, attacker, target, weapon, cat);
     // Les lignes de contexte de la défense que le jet lit, à l'arme avec laquelle il parera (`parryWeaponOf`), l'Esquive
     // fût-elle la meilleure défense ; rendues pour que l'attente les fige.
-    const auTir = bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, bouclierDuBinomeEnJeu(get(), target, cat), cat);
+    const auTir = seLargue(weapon, cat) ? undefined : bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, bouclierDuBinomeEnJeu(get(), target, cat), cat);
     const lignesDeDefense = defenseEnv(s, target, attacker, parryWeaponOf(target, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat));
     const modsDR = visibiliteDeLAttaque(get, weapon, dist * mpt, tirIndirect);
     // LDB 14 l.106
@@ -5205,7 +5250,8 @@ function appliquerLaTouche(
 function depenserLeTir(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: Pick<AttackResult, 'hit' | 'munition'>, log: EntreeDuJournal[]): DepenseDuTir {
   const { battle, catalogue: cat } = get();
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
-  const firedAmmo = weapon.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), attacker, weapon, cat) : undefined;
+  const compteSesCoups = weapon.type === 'distance' && (tireSesMunitions(attacker) || seLargue(weapon, cat));
+  const firedAmmo = compteSesCoups ? loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), attacker, weapon, cat) : undefined;
   // ADE I 08 l.80
   const atoutPaye = firedAmmo && battle && resolveQualities(weapon, cat).find((r) => r.id === atoutPayeDuCoup(weapon));
   const ciblesPayees = atoutPaye ? Math.min((firedAmmo.qty ?? 1) - 1, battleAreaTargets(get)(atoutPaye)({ primaryTarget: target }, cat).length) : undefined;
@@ -5214,9 +5260,9 @@ function depenserLeTir(get: Get, set: SetFn, attacker: Combatant, target: Combat
     const propre = attacker.weapons.find((w) => weapon.uid != null && w.uid === weapon.uid) ?? weapon;
     dechargerApresUsage(objetDuNarratif(get().campaignNarratif, cat), attacker, propre, attacker.mannedPoste?.item.uid === weapon.uid ? attacker.mannedPoste : undefined, get().battle?.combatants, cat);
   }
-  // Munition + Salve du tireur qui tire ses munitions (`tireSesMunitions`) ; `consumeAmmo` = source unique du décrément
+  // Munition + Salve du tireur qui tire ses munitions (`tireSesMunitions`), et toute bombe larguée ; `consumeAmmo` = source unique du décrément
   // (stock du poste servi OU inventaire).
-  if (weapon.type === 'distance' && tireSesMunitions(attacker)) {
+  if (compteSesCoups) {
     attacker.shotsThisTurn = (attacker.shotsThisTurn ?? 0) + 1; // Salve : compteur de tirs du tour (−10 cumulatif)
     if (firedAmmo && !res.hit && target.pos && estUnObjetMagique(firedAmmo, cat)) {
       ouvrirLaRecuperationDeMunition(get, set, attacker, { objet: { ...structuredClone(firedAmmo), uid: get().forgerUnId('it'), qty: 1 }, pos: { ...target.pos } });
@@ -5227,22 +5273,61 @@ function depenserLeTir(get: Get, set: SetFn, attacker: Combatant, target: Combat
   return { ...(firedAmmo ? { firedAmmo } : {}), ...(ciblesPayees !== undefined ? { ciblesPayees } : {}) };
 }
 
+/** Le souffle `s` de `attacker` sur la case `centre`. LDB 62 l.254 */
+const exploser = (get: Get, set: SetFn, attacker: Combatant, s: SouffleAuPoint, centre: Pt): EntreeDuJournal[] => resolveWeaponArea(get, set,
+  { attacker, weapon: s.arme, damage: s.degats, jet: s.jet, location: s.lieu, distanceTiles: s.distanceTiles, center: centre }, battleAreaTargets(get)).lines;
+
+/** Le souffle `s` éclate où la Dispersion le porte depuis la case `vers`, d'au plus la moitié de la hauteur de `attacker`.
+ *  LDB 14 l.142-151 ; DPG 27 l.115-117 */
+function disperserLeSouffle(set: SetFn, attacker: Combatant, s: SouffleAuPoint, vers: Pt, cat: Catalogue): void {
+  ouvrirLaDispersion(set, {
+    depuis: attacker.pos ?? vers, vers, distance: DISTANCE_DE_DISPERSION, unite: 'm', plafondM: hauteurDeLargage(attacker) / 2,
+    chute: { genre: 'explosion', ...s },
+  }, cat);
+}
+
+/** La bombe qui vient d'éclater en `centre` rebondit une fois, si sa pièce le dit (`rebond`). DPG 27 l.117 */
+function rebondir(get: Get, set: SetFn, attacker: Combatant, s: SouffleAuPoint, centre: Pt): void {
+  const { battle, catalogue: cat } = get();
+  const rebond = entreeDe('siegeEngines', s.arme.trappingId, cat)?.rebond;
+  if (rebond && !s.rebond && battle && !battle.over) disperserLeSouffle(set, attacker, { ...s, arme: armeSousLaConsequence(s.arme, rebond), rebond: true }, centre, cat);
+}
+
+/** Le souffle `s` éclate sur la case `land`, au bout de sa Dispersion ; le second n'a pas lieu quand la rangée `direction`
+ *  ne le décale pas. DPG 27 l.117 */
+function faireTomberLeSouffle(get: Get, set: SetFn, s: SouffleAuPoint, direction: number, land: Pt): void {
+  const cat = get().catalogue;
+  if (s.rebond && !rangeeADistance(rangeeDeDispersion(direction, cat))) return;
+  const attacker = porteurParId(get(), s.attaquantId);
+  if (!attacker) { journaliser(get, set, [entreeDeConsequencePerdue({ libelle: dataLabel(s.arme.label) }, 'cible')], 'tir'); return; }
+  if (!s.rebond) bus.emit(EVT.ANIM_FLOAT, { pos: land, text: tr('cf.dispersionFlottante'), kind: 'rate' });
+  journaliser(get, set, exploser(get, set, attacker, s, land), 'tir', { actorId: attacker.id });
+  set(touchActors(get()));
+  checkBattleOver(get, set);
+  rebondir(get, set, attacker, s, land);
+}
+
 /** PILONNAGE INDIRECT de la case `centre` par la pièce de `attacker`, le jet `res` porté contre `repere`, l'ennemi le plus
  *  proche de l'impact : l'aire touche sans touche directe ni Critique, le tir se dépense, et sa Maladresse se joue en
- *  après-coup. AA 10 l.169, l.171 ; LDB 62 l.254 ; LDB 14 l.19 */
+ *  après-coup. Une bombe larguée à côté explose où elle se disperse, sauf Incident de Tir. AA 10 l.169, l.171 ; LDB 62 l.254 ;
+ *  LDB 14 l.19 ; DPG 27 l.115-117 */
 export function pilonner(get: Get, set: SetFn, attacker: Combatant, repere: Combatant, weapon: Weapon, res: AttackResult, centre: Pt): void {
   const cat = get().catalogue;
   const lignes: EntreeDuJournal[] = [];
-  if (res.hit && res.damage != null) {
-    lignes.push(...resolveWeaponArea(get, set,
-      { attacker, weapon, damage: res.damage, jet: jetPourToucherDe(res), location: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, repere, cat), center: centre },
-      battleAreaTargets(get)).lines);
-  }
+  const touche = res.hit && res.damage != null;
+  const souffle: SouffleAuPoint = {
+    attaquantId: attacker.id, arme: structuredClone(weapon), degats: res.damage ?? degatsAuDR(attacker, weapon, res.attackerRoll, 0, cat), // #2097
+    jet: jetPourToucherDe(res), lieu: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, repere, cat),
+  };
+  const incident = incidentDuCoup(get(), attacker, repere, weapon, res);
+  if (touche) lignes.push(...exploser(get, set, attacker, souffle, centre));
   depenserLeTir(get, set, attacker, repere, weapon, res, lignes);
   set({ battle: { ...markActed(get, set), action: null, preview: null, log: prolonger(get(), get().battle!.log, evLines(lignes, 'tir', attacker.id)) } });
-  if (armeAPoudre(weapon, cat) && !estATirer(incidentDuCoup(get(), attacker, repere, weapon, res))) effrayerDuBruit(get, set, (entree, id) => journaliser(get, set, [entree], 'etat', { actorId: id }));
+  if (armeAPoudre(weapon, cat) && !estATirer(incident)) effrayerDuBruit(get, set, (entree, id) => journaliser(get, set, [entree], 'etat', { actorId: id }));
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
+  if (touche) rebondir(get, set, attacker, souffle, centre);
+  else if (seLargue(weapon, cat) && !incident) disperserLeSouffle(set, attacker, souffle, centre, cat);
   jouerFlowEntier(jouerLApresCoup(get, set, { attackerId: attacker.id, targetId: repere.id, weapon, res, suite: { enchainement: { mode: 'aucun' } }, depuis: APRES_COUP[0] }) ? MAIN_RENDUE : undefined);
 }
 
@@ -8722,6 +8807,8 @@ function poseDuSort(get: Get<JeuAvecCatalogue>, pt: PoseDeZone['centre']): PoseD
 export function placedZoneValidAt(get: Get<JeuAvecCatalogue>, pz: Pick<PlacingZone, 'source' | 'casterId' | 'rangeTiles' | 'aVue'>, pt: Pt): boolean {
   const caster = inBattleId(get().battle, pz.casterId);
   if (!caster?.pos) return false;
+  const piece = pz.source === 'siege' ? caster.weapons.find((w) => w.uid === get().pendingSiegeAim?.weaponUid) : undefined;
+  if (piece && refusDuLargage(get(), caster, piece, pt)) return false;
   if (pz.rangeTiles != null && distanceEntre(echelleDe(get().scene), caster.pos, pt) > pz.rangeTiles) return false;
   return !pz.aVue || !castSightBlocked(get, { ...caster.pos, altitude: caster.altitude }, pz.source === 'siege' ? pt : poseDuSort(get, pt));
 }
@@ -10581,6 +10668,10 @@ function faireTomber(get: Get, set: SetFn, d: DispersionDifferee, direction: num
     rejeterLOccupant(get, set, chute.occupantId, chute.teleportation, land);
     return;
   }
+  if (chute.genre === 'explosion') {
+    faireTomberLeSouffle(get, set, chute, direction, land);
+    return;
+  }
   const attacker = porteurParId(s, chute.attaquantId);
   const target = porteurParId(s, chute.cibleId);
   bus.emit(EVT.ANIM_FLOAT, { pos: land, text: tr('cf.dispersionFlottante'), kind: 'rate' });
@@ -12322,7 +12413,7 @@ export function enterRoundStartPause(get: Get, set: SetFn): void {
   const b = get().battle;
   if (!b || b.over) return;
   for (const c of b.combatants) if (c.shotsThisTurn) c.shotsThisTurn = 0; // Salve : compteur de tirs réinitialisé à chaque Round
-  const reset = { ...b, ...etatDeTourNeuf(), crewActed: {} }; // `crewActed` : par Round (`BattleState.crewActed`)
+  const reset = { ...b, ...etatDeTourNeuf(), crewActed: {}, survolees: {} }; // par Round (`BattleState.crewActed`, `survolees`)
   // Après le Round 1, les Rounds s'enchaînent sans pause en coop (sauf main levée) et en Auto-combat SOLO (l'IA joue
   // tout le groupe) ; le Round 1 garde sa pause (ready-check de la coop), comme le mode manuel/Rapide chaque Round.
   const enchaine = get().net.mode === 'local' ? cadenceAutoCombat() : !(b.handRaisedBy?.length);
@@ -13941,7 +14032,7 @@ const posteRangeM = (p: ShipPoste): number => (typeof p.item.range === 'number' 
 
 /** Portée maximale (m) des pièces CHARGÉES d'une coque, tous bords confondus. PUR. */
 function shipMaxPosteRange(ship: Combatant): number {
-  return Math.max(0, ...(ship.postes ?? []).filter((p) => p.loaded !== false).map(posteRangeM));
+  return Math.max(0, ...postesPretsAFaireFeu(ship).map(posteRangeM));
 }
 
 /** Clôt le tour d'une coque IA (readability : mêmes tenues que le tour ennemi). Ne progresse PAS si la bordée a
@@ -13950,13 +14041,80 @@ function endShipTurn(get: Get, set: SetFn, ship: Combatant, delay?: number): voi
   armerLaSuite(get, set, ship, { kind: 'poursuivre' }, delay ?? beatHold(get, 'enemyAdvance'));
 }
 
+/** Les pièces que `c`, leur premier servant, peut larguer d'où il est. DPG 27 l.109-115 */
+function bombesALarguer(get: Get, c: Combatant): Weapon[] {
+  const { scene, battle, catalogue: cat } = get();
+  return piecesDuChef(scene, c, battle?.combatants ?? []).flatMap(({ poste }) => {
+    const w = mannedPosteWeapon(c, poste, cat);
+    return w && seLargue(w, cat) && !refusDuLargage(get(), c, w) ? [w] : [];
+  });
+}
+
+/** Les combattants que prend le souffle de la pièce `w` de `tireur` sur la case `pt`. LDB 62 l.254 */
+function prisSousLaBombe(get: Get, tireur: Combatant, w: Weapon, pt: Pt): Combatant[] {
+  const { scene, battle, catalogue: cat, campaignNarratif } = get();
+  return combatantsWithinRadius(scene, pt, 0, siegeBlastRadiusTiles(objetDuNarratif(campaignNarratif, cat), tireur, w, scene, cat), battle?.combatants ?? [], (c) => !isOutOfAction(c, cat));
+}
+
+/** La case de `cases` où la bombe de `tireur` prend le plus d'adversaires et personne d'autre, la première à égalité, et leur nombre. DPG 27 l.115 */
+function meilleurLargage(get: Get, tireur: Combatant, w: Weapon, cases: readonly Pt[]): { pt: Pt; pris: number } | undefined {
+  const adverse = campOf(tireur) === 'hostile' ? 'groupe' : 'hostile';
+  const poses = cases.flatMap((pt) => {
+    const pris = prisSousLaBombe(get, tireur, w, pt);
+    return pris.length && pris.every((c) => campOf(c) === adverse) ? [{ pt, pris: pris.length }] : [];
+  });
+  return poses.length ? poses.reduce((a, b) => (b.pris > a.pris ? b : a)) : undefined;
+}
+
+/** Le virage et les cases que `coque` avance pour passer au-dessus du meilleur largage de `tireur` (`meilleurLargage`) sans
+ *  dépasser son Mouvement ; `undefined` s'il n'en atteint aucun. DPG 27 l.115 ; DPG 28 l.19 */
+function passageAuDessus(get: Get, coque: Combatant, tireur: Combatant, w: Weapon): { virage: number; cases: number } | undefined {
+  const { battle, scene, catalogue: cat } = get();
+  const { pos } = coque;
+  if (!battle || !scene || !pos) return undefined;
+  const cap = capEnCombat(get(), coque.id) ?? 'N';
+  const surPlace = meilleurLargage(get, tireur, w, casesDeLargage(scene, battle, coque, cat));
+  let mieux = surPlace && { virage: 0, cases: 0, pris: surPlace.pris };
+  for (const virage of viragesAdmis(scene, coque.id, cat)) {
+    const { gx, gy } = DIR8_DELTA[rotateDir8(cap, virage)];
+    for (let cases = 1; cases <= casesDansLaPortee(mouvementEnVol(get, coque), sceneMetresPerTile(scene)); cases++) {
+      const ancre = { ...pos, x: pos.x + gx * cases, y: pos.y + gy * cases };
+      if (!dansLaZoneJouable(scene, ancre.x, ancre.y)) break;
+      const pris = meilleurLargage(get, tireur, w, casesSousLAppareil(scene, coque, ancre, cat))?.pris ?? 0;
+      if (pris > (mieux?.pris ?? 0) || (mieux && pris === mieux.pris && cases < mieux.cases)) mieux = { virage, cases, pris };
+    }
+  }
+  return mieux;
+}
+
+/** `moi` largue sa bombe là où il est passé, si le souffle y prend un adversaire et personne d'autre ; rend `true` si le geste
+ *  est parti. DPG 27 l.115 */
+function larguerPourLIA(get: Get, set: SetFn, moi: Combatant): boolean {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !scene || battle.acted || !canTakeAction(moi, cat)) return false;
+  for (const w of bombesALarguer(get, moi)) {
+    const servie = w.uid === undefined ? undefined : posteDeLaBataille(w.uid, battle.combatants);
+    const largage = servie && meilleurLargage(get, moi, w, casesDeLargage(scene, battle, servie.porteur, cat));
+    if (!largage) continue;
+    jouerSousLePiloteIA(get, moi, (a) => {
+      if (moi.mannedPoste !== servie.poste || get().battle?.selectedAttack !== 'poste') a.armerLAttaque(moi.mannedPoste === servie.poste ? 'poste' : `poste:${w.uid}`);
+      commitPlacedZone(get, set, largage.pt);
+    });
+    if (!get().battle?.acted && !combatAdvanceBlocked(get())) continue;
+    armerLaSuite(get, set, moi, { kind: 'poursuivre' }, beatHold(get, 'postAttack'));
+    return true;
+  }
+  return false;
+}
+
 /** Le tour d'une coque que mène l'IA (`menerLaCoque`). */
 function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   endShipTurn(get, set, ship, menerLaCoque(get, set, ship, ship) ? TEMPO.aimTelegraph : undefined);
 }
 
-/** L'IA mène la coque `ship` au tour de `meneur`, elle-même ou le pilote d'un aéronef : sa bordée, sinon sa manœuvre, une pointe
- *  de vitesse quand sa cible est trop loin et qu'il vole assez haut (`perteSansDanger`). Rend `true` quand la bordée est partie. MDG 13 l.49-75 ; MDG 14 l.128 ; DPG 29 l.21, l.52-58 */
+/** L'IA mène la coque `ship` au tour de `meneur`, elle-même ou le pilote d'un aéronef : sa bordée, sinon sa manœuvre, qui
+ *  passe au-dessus du plus grand groupe d'adversaires tant qu'une bombe se largue (`passageAuDessus`), une pointe
+ *  de vitesse quand sa cible est trop loin et qu'il vole assez haut (`perteSansDanger`). Rend `true` quand la bordée est partie. MDG 13 l.49-75 ; MDG 14 l.128 ; DPG 27 l.115 ; DPG 29 l.21, l.52-58 */
 function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): boolean {
   const battle = get().battle!;
   const scene = get().scene!;
@@ -13970,7 +14128,14 @@ function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant):
   const surTerre = appareil && !isMerScene(scene);
   const targets = battle.combatants.filter((c) => campOf(c) === campAdverse && (surTerre || isVehicle(c)) && !isOutOfAction(c, cat) && c.pos);
   if (!ship.pos || !targets.length) return false;
-  const target = targets.reduce((a, b) => (distanceDeCombat(scene, ship, b, cat) < distanceDeCombat(scene, ship, a, cat) ? b : a));
+  const equipage = surTerre ? battle.combatants.filter((c) => ship.crewIds?.includes(c.id) && campOf(c) === campOf(ship) && !isOutOfAction(c, cat)) : [];
+  const auSol = targets.filter((c) => !c.altitude);
+  const [largueur] = auSol.length ? equipage.flatMap((c) => bombesALarguer(get, c).map((arme) => ({ c, arme }))) : [];
+  const passage = largueur && passageAuDessus(get, ship, largueur.c, largueur.arme);
+  if (passage?.cases === 0) return false;
+  const visees = largueur ? auSol : targets;
+  const groupe = (c: Combatant): number => (largueur ? prisSousLaBombe(get, largueur.c, largueur.arme, c.pos!).filter((x) => auSol.includes(x)).length : 0);
+  const target = visees.reduce((a, b) => (groupe(b) - groupe(a) || distanceDeCombat(scene, ship, a, cat) - distanceDeCombat(scene, ship, b, cat)) > 0 ? b : a);
   const mpt = sceneMetresPerTile(scene);
   const heading = capEnCombat(get(), ship.id) ?? 'N';
   const vers = directionDesCorps(scene, corpsDe(ship)!, corpsDe(target)!, get().catalogue);
@@ -13978,16 +14143,15 @@ function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant):
   // 1) Le bord qui porte (cap courant) est-il armé ET la cible à portée de ses pièces ? → FEU.
   const side = targetArc(heading, vers);
   const bearingRange = Math.max(0, ...bearingPostes(ship, side).map(posteRangeM));
-  if (bearingRange > 0 && distMetres <= bearingRange && get().tirerLaBordee(ship.id, target.id)) return true;
+  if (!largueur && bearingRange > 0 && distMetres <= bearingRange && get().tirerLaBordee(ship.id, target.id)) return true;
   if (estAmarree(battle, ship.id)) return false; // MSRC 14 l.161
-  const equipage = surTerre ? battle.combatants.filter((c) => ship.crewIds?.includes(c.id) && campOf(c) === campOf(ship) && !isOutOfAction(c, cat)) : [];
-  const porteeDeLEquipage = Math.max(0, ...equipage.flatMap((c) => c.weapons.filter((w) => w.type === 'distance').map((w) => porteeDeTir(objetDuNarratif(get().campaignNarratif, cat), c, w, cat) ?? 0)));
+  const porteeDeLEquipage = Math.max(0, ...equipage.flatMap((c) => c.weapons.filter((w) => w.type === 'distance' && !seLargue(w, cat)).map((w) => porteeDeTir(objetDuNarratif(get().campaignNarratif, cat), c, w, cat) ?? 0)));
   // 2) MANŒUVRE : aligner le bord le plus armé (si à portée) ou fermer la distance (hors portée).
   const primary = mostArmedSide(ship);
-  if (surTerre && !primary && distMetres <= Math.max(shipMaxPosteRange(ship), porteeDeLEquipage)) return false;
-  const inRange = shipMaxPosteRange(ship) > 0 && distMetres <= shipMaxPosteRange(ship);
+  if (surTerre && !largueur && !primary && distMetres <= Math.max(shipMaxPosteRange(ship), porteeDeLEquipage)) return false;
+  const inRange = !largueur && shipMaxPosteRange(ship) > 0 && distMetres <= shipMaxPosteRange(ship);
   const desired = inRange && primary ? headingToBear(primary, secteurDe(vers)) : secteurDe(vers);
-  const virage = shipTurnToward(viragesAdmis(scene, ship.id, get().catalogue), heading, desired);
+  const virage = passage?.virage ?? shipTurnToward(viragesAdmis(scene, ship.id, get().catalogue), heading, desired);
   if (!appareil) {
     manoeuvrerParLeBarreur(get, set, ship.id, virage);
     return false;
@@ -13995,7 +14159,7 @@ function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant):
   const { net, gameTime } = get();
   if (!actionGate(entreeDeManoeuvre(ship, cat), { active: meneur, battle, scene, netMode: net.mode, gameTime, catalogue: cat }).ok) return false;
   set({ battle: { ...battle, ...prendreLeMouvementDuPilote(battle, meneur, echelleDe(scene), cat) } });
-  const ecart = distMetres - Math.max(shipMaxPosteRange(ship), porteeDeLEquipage);
+  const ecart = passage ? passage.cases * mpt : distMetres - (largueur ? 0 : Math.max(shipMaxPosteRange(ship), porteeDeLEquipage));
   const voulue = ecart > 0 ? porteeEnCases(ecart, mpt) * mpt : 0;
   manoeuvrerParLeBarreur(get, set, ship.id, virage, Math.min(voulue, perteSansDanger(get, ship) ? distanceMaximaleEnVol(get, ship) : mouvementEnVol(get, ship)));
   return false;
@@ -14024,7 +14188,7 @@ function prendreSaPosture(get: Get, c: Combatant, cibles: readonly Combatant[]):
 function tenirUnePiecePrete(get: Get, c: Combatant, cibles: readonly Combatant[]): void {
   const { scene, battle, catalogue: cat } = get();
   if (!scene || !battle || !c.mannedPoste) return;
-  const prete = ({ hull, poste }: ReturnType<typeof piecesDuChef>[number]): boolean => poste.loaded !== false
+  const prete = ({ hull, poste }: ReturnType<typeof piecesDuChef>[number]): boolean => poste.loaded !== false && !seLargue(poste.item, cat)
     && cibles.some((f) => f.pos && mountedWeaponBears({ mountSide: poste.side }, capEnCombat(get(), hull.id), directionDesCorps(scene, corpsDe(hull)!, corpsDe(f)!, cat)));
   const pieces = piecesDuChef(scene, c, battle.combatants);
   const pretes = pieces.length > 1 ? pieces.filter(prete) : [];
@@ -14083,6 +14247,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   const servie = enemy.mannedPoste && assiege(battle, enemy) ? posteDeLaBataille(enemy.mannedPoste.item.uid, battle.combatants) : undefined;
   if (servie?.poste.item.kind === 'melee' && servie.porteur.pos && machineSansEmploi(battle, scene, servie.porteur.pos, heroes, get().catalogue)) jouerSousLePiloteIA(get, enemy, (a) => a.quitterLePoste());
   const moi = inBattleId(get().battle!, enemy.id) ?? enemy;
+  if (larguerPourLIA(get, set, moi)) return;
   tenirUnePiecePrete(get, moi, heroes);
   // Sélection de loadout (avant de bâtir l'entrée IA) : dégaine l'arme à distance hors de portée de mêlée,
   // l'arme de mêlée au contact — pour que `buildAiInput` voie le bon `weapons` (le tireur tire sa fronde).

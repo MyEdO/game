@@ -63,6 +63,7 @@ import { shipOfCrew } from './shipPostes';
 import { rangeBandId, canFireWhileEngaged } from '../../engine/combat';
 import { porteeDeTir, type TrappingResolver } from '../../engine/items';
 import { weaponLoaded } from '../../engine/weaponLoad';
+import { seLargue } from '../../engine/weaponGroup';
 import { structureImmune } from '../../engine/structures';
 import { effectiveChar } from '../../engine/characteristics';
 import {
@@ -763,7 +764,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const hasMeleeWeapon = enemy.weapons.some((w) => w.type === 'melee');
   // Chaque arme de tir TENUE (main principale ET secondaire) a sa charge : seules les armes prêtes tirent, et
   // l'IA ne recharge que si aucune ne l'est. LDB 62 l.335 ; #4835
-  const armesDeTir = hasRanged ? enemy.weapons.filter((w) => w.type === 'distance') : [];
+  const armesDeTir = hasRanged ? enemy.weapons.filter((w) => w.type === 'distance' && !seLargue(w, cat)) : [];
   const armesPretes = armesDeTir.filter((w) => weaponLoaded(enemy, w));
   const reloadNeeded = armesDeTir.length > 0 && armesPretes.length === 0;
 

@@ -108,6 +108,7 @@ import {
   maniementRetenu,
   opposeSansMainSecondaire,
   sansAugmentationDuGroupe,
+  seLargue,
   speDuGroupe,
   type ManiementRetenu,
 } from './weaponGroup';
@@ -1050,6 +1051,7 @@ export function attackModifiers(
   opts: AttackModOpts,
   cat: Catalogue = catalogueDuProcessus(),
 ): ModificateursDuTest {
+  if (seLargue(weapon, cat)) target = null; // DPG 27 l.115
   const out: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(out, advantageModLine(attacker, cat));
   const etat: EtatTestCtx = { skill: weapon.resolveChar ? undefined : weaponSkillId(opts.kind), characteristic: weapon.resolveChar ?? (opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat'), attaque: opts.kind };

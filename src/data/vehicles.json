@@ -5002,7 +5002,7 @@
         "quote": "the engine is primed with enough coal to last eight hours"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, DPG 29 l.66 dit seulement que le ballon de guerre vole bien plus haut. Sa pièce de série est le canon à vapeur, DPG 29 l.52-54. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, DPG 29 l.66 dit seulement que le ballon de guerre vole bien plus haut. Sa pièce de série est le canon à vapeur, DPG 29 l.52-54. Ses quatre bombes aériennes sont une valeur du jeu, DPG 29 l.54 dit « a small payload ». #7421",
     "purchase": {
       "price": {
         "gold": 250,
@@ -5047,6 +5047,14 @@
     "armement": [
       {
         "engin": {
+          "id": "ratelier-de-bombes-aeriennes"
+        },
+        "ammo": {
+          "bombe-aerienne": 4
+        }
+      },
+      {
+        "engin": {
           "id": "canon-a-vapeur-nain"
         }
       }
@@ -5078,7 +5086,7 @@
       "page": 108,
       "note": "DPG 29 l.32"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, celle du gyrocoptère. Sa pièce de série est la crépiteuse, DPG 29 l.56. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, celle du gyrocoptère. Sa pièce de série est la crépiteuse, DPG 29 l.56. Ses huit bombes vengeresses sont une valeur du jeu, DPG 29 l.56 dit seulement « racks ». #7421",
     "purchase": {
       "price": {
         "gold": 350,
@@ -5123,6 +5131,14 @@
     "armement": [
       {
         "engin": {
+          "id": "ratelier-de-bombes-vengeresses"
+        },
+        "ammo": {
+          "bombe-vengeresse": 8
+        }
+      },
+      {
+        "engin": {
           "id": "crepiteuse"
         }
       }
@@ -5154,7 +5170,7 @@
       "page": 109,
       "note": "DPG 29 l.54"
     },
-    "maison": "Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "maison": "Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. Ses quatre bombes aériennes sont celles du gyrocoptère. #7421",
     "purchase": {
       "price": {
         "gold": 250,
@@ -5199,6 +5215,14 @@
     "armement": [
       {
         "engin": {
+          "id": "ratelier-de-bombes-aeriennes"
+        },
+        "ammo": {
+          "bombe-aerienne": 4
+        }
+      },
+      {
+        "engin": {
           "id": "canon-a-soufre"
         }
       }
@@ -5230,7 +5254,7 @@
       "page": 109,
       "note": "DPG 29 l.54"
     },
-    "maison": "Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. #7421",
+    "maison": "Prix, Taille, manœuvrabilité, altitude maximum et autonomie sont ceux du gyrocoptère : le livre ne donne que ce qui change. Ses quatre bombes aériennes sont celles du gyrocoptère. #7421",
     "purchase": {
       "price": {
         "gold": 250,
@@ -5270,6 +5294,16 @@
           "id": "pont"
         },
         "nombre": 1
+      }
+    ],
+    "armement": [
+      {
+        "engin": {
+          "id": "ratelier-de-bombes-aeriennes"
+        },
+        "ammo": {
+          "bombe-aerienne": 4
+        }
       }
     ],
     "hull": {

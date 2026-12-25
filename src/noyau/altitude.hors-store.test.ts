@@ -94,12 +94,12 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE
 const HUMAIN = { type: 'statblock' as const, label: 'Aérostier', char: { initiative: 30, endurance: 30, force: 30, agilite: 30, 'capacite-de-tir': 40, 'capacite-de-combat': 40 } };
 const corps = (id: string, x: number, y: number, plus: Partial<SceneEntity> = {}): SceneEntity =>
   ({ id, kind: 'personnage', statblock: HUMAIN, label: id, pos: { x, y }, ...plus }) as SceneEntity;
-const ballon = (altitude?: number): SceneEntity =>
-  ({ id: 'ballon', kind: 'personnage', vehicule: { id: 'ballon-de-guerre' }, label: 'Ballon', pos: { x: 5, y: 5 }, facing: 'E', crewIds: ['p', 'q'], ...(altitude === undefined ? {} : { altitude }) }) as SceneEntity;
+const ballon = (altitude?: number, type = 'ballon-de-guerre'): SceneEntity =>
+  ({ id: 'ballon', kind: 'personnage', vehicule: { id: type }, label: 'Ballon', pos: { x: 5, y: 5 }, facing: 'E', crewIds: ['p', 'q'], ...(altitude === undefined ? {} : { altitude }) }) as SceneEntity;
 const AU_PONT = { station: { id: 'pont' } } as Partial<SceneEntity>;
-/** Le combat du groupe contre un ballon à `altitude`, `p` à sa station, `q` de l'équipage sans station, `s` au sol à côté. */
-function lancer(altitude?: number, side?: 'allie', membre: object = {}, avantLeCombat = () => {}): Combatant {
-  const entites = [ballon(altitude), corps('p', 5, 5, AU_PONT), corps('q', 6, 6), corps('s', 7, 5)];
+/** Le combat du groupe contre un appareil `type` à `altitude`, `p` à sa station, `q` de l'équipage sans station déclarée, `s` au sol à côté. */
+function lancer(altitude?: number, side?: 'allie', membre: object = {}, avantLeCombat = () => {}, type?: string): Combatant {
+  const entites = [ballon(altitude, type), corps('p', 5, 5, AU_PONT), corps('q', 6, 6), corps('s', 7, 5)];
   banc.setState({ party: [heroDuDuel()] });
   const scene = buildScene({
     id: 's', label: 'S', size: [60, 16], terrain: 'herbe', heroStart: { x: 12, y: 8 }, entities: [...entites, corps('adversaire', 50, 12)],
@@ -551,7 +551,7 @@ describe('sous l’appareil en vol, le sol est libre (LDB 85 l.437)', () => {
   });
 
   it('le corps en vol ne se dégage ni ne se compte ; ceux de son bord se gênent encore', () => {
-    const hero = lancer(90, 'allie');
+    const hero = lancer(90, 'allie', {}, undefined, 'gyrocoptere'); // une place : `q` n'est pas logé
     lu('q').size = 'petite';
     const lus = () => [env(hero).blocked.has('5,5'), env(hero).noStop!.has('6,6'), env(hero, 'libre').corps!.length, env(hero, 'libre').corpsTraverses!.length];
     expect(lus()).toEqual([false, false, 2, 0]);
@@ -561,7 +561,7 @@ describe('sous l’appareil en vol, le sol est libre (LDB 85 l.437)', () => {
   });
 
   it('un grand corps qui arrive dessous ne pousse personne du bord', () => {
-    lancer(90);
+    lancer(90, undefined, {}, undefined, 'gyrocoptere');
     const geant = { ...lu('s'), id: 'geant', size: 'grande', pos: { x: 6, y: 6 } } as Combatant;
     tous().push(geant);
     lu('s').pos = { x: 40, y: 12 };

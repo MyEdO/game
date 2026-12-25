@@ -659,8 +659,8 @@ describe('la pointe de vitesse. DPG 29 l.58', () => {
 
 describe('les variantes du gyrocoptère. DPG 29 l.54-60', () => {
   it.each([
-    ['gyrocoptere', ['canon-a-vapeur-nain'], 20, 40, 10], ['gyrobombardier', ['crepiteuse'], 15, 45, 20],
-    ['gyrocoptere-au-canon-a-soufre', ['canon-a-soufre'], 20, 40, 10], ['gyrocoptere-sans-canon', [], 25, 40, 10],
+    ['gyrocoptere', ['ratelier-de-bombes-aeriennes', 'canon-a-vapeur-nain'], 20, 40, 10], ['gyrobombardier', ['ratelier-de-bombes-vengeresses', 'crepiteuse'], 15, 45, 20],
+    ['gyrocoptere-au-canon-a-soufre', ['ratelier-de-bombes-aeriennes', 'canon-a-soufre'], 20, 40, 10], ['gyrocoptere-sans-canon', ['ratelier-de-bombes-aeriennes'], 25, 40, 10],
     ['gyrocoptere-rapide', [], 25, 5, 10], ['gyrocoptere-de-bat', [], 15, 40, 300],
     ['gyrocoptere-de-bat-arme', ['canon-a-vapeur-nain'], 15, 40, 250], ['gyrobombardier-de-ravitaillement', ['crepiteuse'], 15, 45, 60],
   ] as const)('%s entre en bataille avec ses pièces %j, son Mouvement de %i, son Endurance de %i, sa Contenance de %i', (vehicule, pieces, m, endurance, contenance) => {

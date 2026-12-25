@@ -28321,6 +28321,60 @@
     }
   },
   {
+    "id": "bombe-aerienne",
+    "type": "trappings",
+    "label": "Bombe aérienne",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 103,
+      "note": "DPG 27 l.110"
+    }
+  },
+  {
+    "id": "bombe-vengeresse",
+    "type": "trappings",
+    "label": "Bombe vengeresse",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 103,
+      "note": "DPG 27 l.111"
+    }
+  },
+  {
     "id": "bombe-incendiaire-mortier",
     "type": "trappings",
     "label": "Bombe incendiaire",

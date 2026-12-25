@@ -36,7 +36,7 @@ import { devisDAvitaillement } from './portFlow';
 
 const COQUE = 'enemy-e-0', CIBLE = 'enemy-e-1', PILOTE = 'enemy-e-2', SERVANT = 'enemy-e-3';
 const TIREUR = [{ id: 'projectiles', spec: 'ingenierie', value: 60 }, { id: 'projectiles', spec: 'poudre-noire', value: 60 }, { id: 'projectiles', spec: 'arbalete', value: 60 }];
-const ORGUE = 'canon-orgue-nain', VAPEUR = 'canon-a-vapeur-nain', BRISEUR = 'canon-briseur', BOULET = 'boulet-et-poudre' as Id<'trapping'>;
+const ORGUE = 'canon-orgue-nain', VAPEUR = 'canon-a-vapeur-nain', BRISEUR = 'canon-briseur', BOMBES = 'ratelier-de-bombes-aeriennes', BOULET = 'boulet-et-poudre' as Id<'trapping'>;
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -87,9 +87,10 @@ describe('l’armement de série (DPG 29 l.40, l.52-56)', () => {
   it('le gyrocoptère sans `postes` tire son canon à vapeur : le pilote, seul à bord, le sert', () => {
     commencer({ distance: 2 });
     aLui(PILOTE);
-    expect(pieces().map((o) => o.id)).toEqual(['poste']);
+    const [bombes, vapeur] = lu(COQUE).postes!;
+    expect(pieces().map((o) => o.id)).toEqual([`poste:${bombes.item.uid}`, 'poste']);
     tirer('poste');
-    expect([lu(COQUE).postes![0].item.trappingId, lu(COQUE).postes![0].loaded, g().battle!.acted]).toEqual([VAPEUR, false, true]);
+    expect([vapeur.item.trappingId, vapeur.loaded, bombes.item.trappingId, g().battle!.acted]).toEqual([VAPEUR, false, BOMBES, true]);
   });
 
   it('`postes: []` lui ôte la pièce ; une pièce authorée la remplace', () => {
@@ -127,7 +128,7 @@ describe('l’armement de série (DPG 29 l.40, l.52-56)', () => {
 
   it('la fiche du Codex la montre, son bord et ses munitions', () => {
     const rangees = (id: string) => codexLookupById('vehicles', id, BIBLIOTHEQUE, catalogueDuProcessus())!.sections!.find((s) => s.title === 'Armement')?.rows;
-    expect(rangees('gyrocoptere')).toEqual([expect.objectContaining({ t: 'ref', category: 'siegeEngines', id: VAPEUR })]);
+    expect(rangees('gyrocoptere')).toEqual([BOMBES, VAPEUR].map((id) => expect.objectContaining({ t: 'ref', category: 'siegeEngines', id })));
     expect(rangees('dirigeable-petit')!.map((r) => 'badge' in r && r.badge)).toEqual(Array(2).fill(expect.stringMatching(/^Proue.*10 /)));
     expect(rangees('ballon-de-guerre')).toBeUndefined();
   });
@@ -211,7 +212,7 @@ describe('l’IA et la pièce sans bord (DPG 29 l.52)', () => {
   /** Le tour du pilote, ses d100 à 11, jusqu'à `cond`. */
   const tourDeLIA = (cond: () => boolean): void => lesDesA(1, 11, () => { runEnemyAI(banc.getState, banc.setState, PILOTE); banc.jusquA(() => { draineCascade(banc.getState); return cond(); }); draineCascade(banc.getState); });
   it('le gyrocoptère ennemi vient à portée de vapeur et tire, puis recharge', () => {
-    commencer({ side: 'ennemi', distance: 10 });
+    commencer({ side: 'ennemi', distance: 10, postes: [{ engin: { id: VAPEUR }, crewIds: [PILOTE] }] });
     const piece = () => lu(COQUE).postes![0];
     const heros = g().battle!.combatants.find((c) => c.id === g().party[0].id)!;
     aLui(PILOTE);

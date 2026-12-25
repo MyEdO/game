@@ -37,6 +37,8 @@ import { deplacerLeNavire } from './monde/sceneInstance';
 import { decalage } from './translationDeLaScene';
 import type { CollisionShip } from '../engine/collision';
 import { inBattleId } from './monde/combatants';
+import type { Pt } from './monde/path';
+import { combatantAtTile } from './monde/combatGeometry';
 import { dansLaZoneJouable, type Scene } from './monde/scene';
 import { echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { casesDansLaPortee } from '../engine/grid';
@@ -66,13 +68,14 @@ import type { PendingShipManeuver, ShipManeuverParticipant } from './pendings';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';
 import { evDuGeste, journaliser } from './combatLog';
-import { footprintN, footprintsOverlap, porteParLaScene } from './monde/footprint';
+import { footprintN, footprintsOverlap, footprintTiles, porteParLaScene } from './monde/footprint';
 import { applyShipCollision } from './monde/shipCollision';
 import {
   CAPS_DES_PONTS,
   capEnCombat,
   deplacementDuNavire,
   estPoseParSesPonts,
+  provenanceDesNavires,
   refusDeLaPose,
   seMontreParLeMonde,
   zoneFrappee,
@@ -249,6 +252,28 @@ export const entreeDeManoeuvre = (ship: Pick<Combatant, 'creatureId'>, cat: Cata
 /** L'aéronef `coque` a-t-il fait sa manœuvre de ce Round (`applyShipManeuver`) ? DPG 28 l.19 */
 export const appareilAManoeuvre = (battle: Pick<BattleState, 'crewActed'>, coque: Combatant): boolean => !!battle.crewActed?.[coque.id]?.includes(coque.id);
 
+/** Les cases sous l'aéronef `coque` ancré en `ancre` : son empreinte, ou ses ponts s'il est posé par eux. DPG 27 l.115 */
+export function casesSousLAppareil(scene: Scene, coque: Combatant, ancre: Pt, cat: Catalogue): Pt[] {
+  if (!coque.surSesPonts || !coque.pos) return footprintTiles(ancre, footprintN(coque, cat)).map((p) => ({ ...ancre, ...p }));
+  const { pos } = coque;
+  const ponts = [...provenanceDesNavires(scene, cat).cases].flatMap(([cle, id]) => (id === coque.id ? [cle.split(',').map(Number)] : []));
+  return ponts.map(([x, y]) => ({ ...ancre, x: x + ancre.x - pos.x, y: y + ancre.y - pos.y }));
+}
+
+/** Les ancres d'où `coque` largue ce Round : la sienne, et celles de son passage. DPG 27 l.115 */
+const ancresDeLargage = (battle: Pick<BattleState, 'survolees'>, coque: Combatant): Pt[] =>
+  [...(coque.pos ? [coque.pos] : []), ...(battle.survolees?.[coque.id] ?? [])];
+
+/** Les cases où `coque` largue ce Round : sous elle, et là où elle est passée. DPG 27 l.115 */
+export const casesDeLargage = (scene: Scene, battle: Pick<BattleState, 'survolees'>, coque: Combatant, cat: Catalogue): Pt[] =>
+  ancresDeLargage(battle, coque).flatMap((ancre) => casesSousLAppareil(scene, coque, ancre, cat));
+
+/** `coque` est-elle au-dessus du point `pt`, ou y est-elle passée ce Round ? DPG 27 l.115 */
+export const survole = (scene: Scene, battle: Pick<BattleState, 'survolees'>, coque: Combatant, pt: Pt, cat: Catalogue): boolean =>
+  coque.surSesPonts
+    ? casesDeLargage(scene, battle, coque, cat).some((c) => c.x === pt.x && c.y === pt.y && (c.z ?? 0) === (pt.z ?? 0))
+    : ancresDeLargage(battle, coque).some((pos) => !!combatantAtTile(scene, [{ ...coque, pos }], pt.x, pt.y, pt.z, cat));
+
 /** Les mètres du Mouvement en vigueur de l'aéronef `coque`. DPG 28 l.19 */
 export function mouvementEnVol(get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant): number {
   const { travelPlan, catalogue: cat } = get();
@@ -305,7 +330,7 @@ export function issueDeLaManoeuvre(get: Parameters<typeof propulsionEnJeu>[0], s
 
 /** Applique une manœuvre : la réussite vire de `turnSteps` crans (`virerLeNavire`), et le navire avance le long de son cap
  *  dans tous les cas (`avancerLeNavire`), un aéronef d'au plus `distance` mètres, sa manœuvre du Round faite
- *  (`appareilAManoeuvre`). Une pointe de vitesse (`estUnePointe`) réussie avance de toute la `distance` ; ratée, elle avance
+ *  (`appareilAManoeuvre`), les cases qu'il quitte survolées (`BattleState.survolees`). Une pointe de vitesse (`estUnePointe`) réussie avance de toute la `distance` ; ratée, elle avance
  *  comme une autre manœuvre, et de loin, coûte de l'altitude (`altitudePerdue`). MDG 13 l.49-75, l.651 ; MSRC 7 l.117 ; DPG 28 l.19 ; DPG 29 l.54, l.58 */
 export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult, turnSteps: number, distance?: number): void {
   const { travelPlan, catalogue: cat } = get();
@@ -313,10 +338,18 @@ export function applyShipManeuver(get: Get, set: Set, shipId: string, result: Ma
   const pointe = estUnePointe(get, ship, distance);
   if (result.success) get().virerLeNavire(shipId, turnSteps);
   const metres = pointe && result.success ? distance : Math.min(distance ?? Infinity, metresParPoint(voieEnVigueur(ship, travelPlan, cat), cat) * result.movement);
-  get().avancerLeNavire(shipId, casesDansLaPortee(metres, sceneMetresPerTile(get().scene)));
+  const depart = structuredClone(inBattleId(get().battle, shipId)?.pos); // #2097
+  const cases = get().avancerLeNavire(shipId, casesDansLaPortee(metres, sceneMetresPerTile(get().scene)));
   if (pointe && !result.success && result.dr <= -navigationAerienne(cat).pointeDeVitesse.drDEchec)
     pousserPourLaCoque(get, set, shipId, {}, (commun, index) => altitudePerdue(get, ship, { ...commun, id: `altitude-perdue-pointe-${index}`, stake: stakeRef('combat', POINTE_DE_VITESSE, undefined, cat) }));
-  if (estUnAeronef(ship.creatureId, cat)) set((s) => ({ battle: s.battle && { ...s.battle, crewActed: withCrewActed(s.battle.crewActed, shipId, [shipId]) } }));
+  if (estUnAeronef(ship.creatureId, cat)) {
+    const { gx, gy } = DIR8_DELTA[capEnCombat(get(), shipId) ?? 'N'];
+    const passees = depart ? Array.from({ length: cases }, (_, i) => ({ ...depart, x: depart.x + gx * i, y: depart.y + gy * i })) : [];
+    set((s) => ({ battle: s.battle && {
+      ...s.battle, crewActed: withCrewActed(s.battle.crewActed, shipId, [shipId]),
+      survolees: { ...s.battle.survolees, [shipId]: [...(s.battle.survolees?.[shipId] ?? []), ...passees] },
+    } }));
+  }
   reparationTemporaireApresLaManoeuvre(get, set, ship);
 }
 

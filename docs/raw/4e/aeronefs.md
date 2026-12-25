@@ -403,10 +403,44 @@ prix compris, est celui du modèle (maison) :
 
 ## Bombes aériennes
 
-**Source :** DPG 29 l.68-70
+**Source :** DPG 27 l.109-117 ; DPG 29 l.54, l.56, l.66, l.68-70
+
+| Bombe | Prix | Enc | Disponibilité | Portée | Dégâts | Atouts et Défauts | Source |
+|---|---|---|---|---|---|---|---|
+| Aérienne | 3 CO | 1 | Rare | 50 | +10 | Explosion 3, Dangereuse, Percutante, Perforante | DPG 27 l.110 |
+| Vengeresse | 10 CO | 1 | Exotique | 50 | +10 | Explosion 6, Dangereuse, Percutante, Perforante | DPG 27 l.111 |
+
+Elles tombent sous l'appareil, et leur Portée est une hauteur :
+
+> « This weapon can only fire at targets directly below the vehicle. The weapon's Range denotes vertical distance, with shots beyond Extreme Range presumed to land far wide of the target. » — DPG 27 l.115
+
+> « Explosives installed in a vehicle's bomb racks may be fired at any point during a vehicle's Move, allowing the pilot to fly over a target, drop their payload, then continue their movement after if they wish. » — DPG 27 l.115
+
+La vengeresse rebondit :
+
+> « scatter the attack (**WFRP Core Rulebook**) as though it had missed, then inflict Damage a second time, this time with the *Blast 3* Quality. If the scatter roll is a 9 or 10, the bomb fails to bounce, and the second instance of Damage does not trigger. » — DPG 27 l.117
+
+Qui en porte :
+
+> « The craft's stabilisers are also fitted with a small payload of Aerial Bombs. » — DPG 29 l.54
+
+> « Most are equipped with bouncing, multi-explosive Grudgebuster Bomb racks, and a lighter Clattergun in place of the Gyrocopter's main weapon. » — DPG 29 l.56
+
+> « War Balloons are rarely heavily armed, but may carry a complement of Aerial Bombs, along with Handguns and Crossbows for the crew. » — DPG 29 l.66
+
+Le chapitre des aéronefs dit la Portée sans objet ; le tableau des pièces en donne une, en hauteur, et le jeu suit le tableau :
 
 > « As a dropped weapon, the bomb's range is irrelevant. Aerial bombs are smaller, however, and so do less damage. » — DPG 29 l.70
 
-Gyrocoptères et ballons de guerre en portent (DPG 29 l.70).
+**Lecture du jeu** (maison, révisable, #7421). Larguer est le tir de la pièce, à l'Action de son servant, sur une case que l'appareil
+couvre ou qu'il a survolée pendant le Round ; au sol, rien ne se largue. La hauteur, en yards (l'altitude en pieds, par trois), se lit
+aux bandes de Portée ordinaires ; au-delà d'Extrême, le largage se refuse. Ni la Taille, ni le couvert, ni une défense de la cible ne
+comptent : c'est une case qu'on vise. Le tir en vol et les servants manquants pèsent. Une bombe à côté explose là où la Dispersion la
+porte depuis la case visée, au plus à la moitié de la hauteur : 9 la fait tomber sous l'appareil, 10 sur la case visée. Un Incident
+de Tir remplace la Dispersion. Le second souffle d'une vengeresse part de la case où elle vient d'éclater, touche réussie ou non.
+
+De série, au choix du jeu : quatre bombes aériennes au gyrocoptère, au canon à soufre comme sans canon ; huit vengeresses au
+gyrobombardier. Un ballon de guerre ou un dirigeable en reçoit par la scène. L'adversaire compte ses bombes, passe au-dessus du plus
+grand groupe et ne largue que là où son souffle ne prend aucun des siens.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsbombes-aeriennes)

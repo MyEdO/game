@@ -23,6 +23,9 @@ export const isThrownWeapon = (
   w: Pick<Weapon, 'weaponGroup' | 'subType'>, cat: Catalogue = catalogueDuProcessus(),
 ): boolean => groupeLance(groupeDeLArme(w, cat), cat);
 
+/** La pièce `w` tombe-t-elle de l'appareil qui la porte, visée sur une case sous lui ? DPG 27 l.115 */
+export const seLargue = (w: Pick<Weapon, 'trappingId'>, cat: Catalogue): boolean => !!entreeDe('siegeEngines', w.trappingId, cat)?.largage;
+
 /** Spé `groupe` (id de Groupe d'arme) de `c`, ou `undefined` : instance d'une Compétence dont l'entrée puise ses Spés
  *  dans les Groupes d'armes du genre de combat de `groupe` (`specsSource`) : Corps à corps, ou Projectiles. */
 export function speDuGroupe(c: Pick<Combatant, 'skills'>, groupe: string, cat: Catalogue = catalogueDuProcessus()): SkillInstance | undefined {

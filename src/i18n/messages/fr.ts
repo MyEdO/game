@@ -3813,6 +3813,8 @@ export const fr = {
   'refus.bordeeSansNavire': '{navire} n’est pas un navire : il ne lâche pas de bordée.',
   'refus.tirArmeDeMelee': '{arme} n’est pas une arme à distance.',
   'refus.siegeSansCible': '{qui} ne voit aucune cible à pilonner dans ce secteur.',
+  'refus.largageTropHaut': 'Trop haut : une bombe larguée d’ici tomberait loin de sa cible.',
+  'refus.largageHorsDeLAppareil': 'Une bombe tombe sous l’appareil, ou là où il est passé pendant ce Round.',
   'refus.soinNonArme': 'Le Soin n’est pas armé.',
   'refus.patientHorsDeContact': '{qui} n’est pas au contact du soigneur.',
   'refus.objetNonConsommable': '{objet} ne s’utilise pas.',

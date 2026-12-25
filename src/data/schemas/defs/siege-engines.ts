@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { metaDesChamps } from '../grammaire/meta';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
+import { consequenceDeManiementSchema } from '../grammaire/reference';
 import { availabilitySchema, familleDEnginSchema, moneySchema } from '../grammaire/valeurs';
 import { champsDesVues, metaDesVues, refuserLesVues } from '../grammaire/vues';
 import { categorieDArmeSchema, lireLesGroupesDeSiege, profilDArmeDeCatalogueSchema } from './trappings';
@@ -22,6 +23,10 @@ const doc = document(
     famille: familleDEnginSchema.optional(),
     /** DPG 27 l.7 */
     malusParServant: z.literal(true).optional(),
+    /** DPG 27 l.115 */
+    largage: z.literal(true).optional(),
+    /** DPG 27 l.117 */
+    rebond: consequenceDeManiementSchema.optional(),
     enc: z.number().optional(),
     availability: availabilitySchema,
     price: moneySchema,
@@ -39,6 +44,8 @@ const doc = document(
     siegeFootprint: { label: 'Empreinte au sol' },
     famille: { label: 'Famille' },
     malusParServant: { label: 'Malus par servant manquant', hint: 'Chaque servant qui manque, ou sans la Compétence de la pièce, pèse sur le tir' },
+    largage: { label: 'Largage', hint: 'La pièce tombe sous l’appareil en vol, ou là où il est passé pendant ce Round ; sa Portée se mesure en hauteur' },
+    rebond: { label: 'Rebond', hint: 'La munition explose une seconde fois, au point d’une nouvelle Dispersion, l’arme ainsi modifiée' },
     enc: { label: 'Encombrement' },
     availability: { label: 'Disponibilité' },
     price: { label: 'Prix' },

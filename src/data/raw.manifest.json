@@ -332,13 +332,6 @@
     "bloque": "Non joué : le charbon que brûle le canon à vapeur (DPG 29 l.52, quatre heures au lieu de huit)."
   },
   {
-    "id": "4e/aeronefs#bombes-aeriennes",
-    "type": "raw.manifest",
-    "label": "Bombes aériennes",
-    "ticket": "#7421",
-    "bloque": "Non joué : le largage de bombes depuis un appareil en vol (DPG 29 l.68-70)."
-  },
-  {
     "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",
     "type": "raw.manifest",
     "label": "Suivre la réputation (Tracking Reputation)",

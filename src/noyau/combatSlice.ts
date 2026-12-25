@@ -4,7 +4,7 @@
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
 import { jouerLeLancer } from './contactDuSort';
-import { accorderLaStation, descendreDuBord, prendreStation, stationLibre, stationsAPrendre } from './stationABord';
+import { accorderLaStation, descendreDuBord, logerLEquipageEnVol, prendreStation, stationLibre, stationsAPrendre } from './stationABord';
 import { accueilDuGroupe } from './accueil';
 import type { IdDIntimidation } from './designations';
 import { ancreDeLaZdE } from '../engine/spellRange';
@@ -133,6 +133,7 @@ import {
   frenzyTarget,
   finishCombatEnd,
   pilonner,
+  refusDuLargage,
   siegeBlastRadiusTiles,
   startleOnStormAtCombatStart,
   stampEnvWeatherAtCombatStart,
@@ -1614,7 +1615,9 @@ export function createCombatSlice(get: Get, set: Set) {
         const opt = availableAttacks(get().scene, active, battle, get().catalogue).find((o) => o.id === armee);
         if (opt?.indirect && opt.weaponUid) {
           const w = active.weapons.find((x) => x.uid === opt.weaponUid);
-          if (w?.uid) set({ pendingSiegeAim: { gunnerId: active.id, weaponUid: w.uid, radius: siegeBlastRadiusTiles(objetDuNarratif(get().campaignNarratif, get().catalogue), active, w, get().scene, get().catalogue), rangeTiles: null } });
+          const refus = w && refusDuLargage(get(), active, w);
+          if (refus) refuserGeste(get, set, refus);
+          else if (w?.uid) set({ pendingSiegeAim: { gunnerId: active.id, weaponUid: w.uid, radius: siegeBlastRadiusTiles(objetDuNarratif(get().campaignNarratif, get().catalogue), active, w, get().scene, get().catalogue), rangeTiles: null } });
         }
       }
     },
@@ -2307,6 +2310,12 @@ export function createCombatSlice(get: Get, set: Set) {
       const { battle, pendingSiegeAim: sa } = get();
       if (!battle || battle.over || !sa) return;
       const gunner = inBattleId(battle, sa.gunnerId);
+      const piece = gunner?.weapons.find((w) => w.uid === sa.weaponUid);
+      const refus = gunner && piece && refusDuLargage(get(), gunner, piece, pt);
+      if (refus) {
+        if (controlsCombatant(get(), gunner)) refuserGeste(get, set, refus);
+        return;
+      }
       get().fenetreFermer('viseeDeSiege'); // referme le placeur — MÊME porte que la sortie d'interlude
       if (!gunner || isOutOfAction(gunner, get().catalogue) || !canTakeAction(gunner, get().catalogue) || battle.acted) return;
       const [aim] = combatantsWithinRadius(get().scene, pt, 0, sa.radius, battle.combatants, (c) => campOf(c) !== campOf(gunner) && !isOutOfAction(c, get().catalogue));
@@ -2516,7 +2525,9 @@ export function createCombatSlice(get: Get, set: Set) {
       // héros, ennemis, structures et montures — pour que la distance verticale et le −10 « en contrebas »
       // partent justes (RAFRAÎCHIE ensuite à chaque déplacement via `placeCombatant`).
       for (const c of all) if (c.pos) placeCombatant(c, scene, c.pos, cat);
-      for (const c of all) sortieALEntree.push(...accorderLaStation(all, c, { idNeuf: get().forgerUnId, catalogue: cat }));
+      const ctxDeStation = { idNeuf: get().forgerUnId, catalogue: cat };
+      for (const c of all) sortieALEntree.push(...accorderLaStation(all, c, ctxDeStation));
+      for (const v of all) sortieALEntree.push(...logerLEquipageEnVol(all, scene, v, ctxDeStation));
       // Surprise (LDB 13) : si l'encounter le déclare, le camp embusqué teste Perception vs Discrétion.
       // EDOC 08 l.157.
       const groupeProtege = enc.surprise === 'groupe'
