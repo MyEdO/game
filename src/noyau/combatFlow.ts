@@ -10629,7 +10629,8 @@ function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible:
   const lignes = jouerLesEffets(spellFlowFor(spell.effects, 'target'));
   // LDB 46 l.30 ; LDB 18 l.21
   if (avantLeCoup && cible.wounds.current < avantLeCoup.wounds.current) applyCoupCritiqueSec(get, set, cible, s.roll, 'incantation-critique', { attackerId: caster.id, weapon: spell.label, sourceSpellId: spell.id, source: sourceDuLancer(caster.id, spell, s.sl) }, lignes, caster, avantLeCoup);
-  lignes.push(...riderDesAttributs(get, set, caster, spell, cible, {
+  // Le Projectile qu'émet le Sort porte déjà le rider de sa touche. VDM 10 l.554
+  if (!spellOps(spell.effects, 'target').some((o) => o.op === 'wounds' && o.projectile)) lignes.push(...riderDesAttributs(get, set, caster, spell, cible, {
     drDIncantation: s.sl, location: hitLocationByShape(reverseRoll(s.roll), cible.bodyShape, get().catalogue),
     sort: () => ({ ...s.duree, sourceSpellId: spell.id, ...(s.sourceSpell ? { sourceSpell: s.sourceSpell } : {}) }),
   }));

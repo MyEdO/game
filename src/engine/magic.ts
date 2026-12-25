@@ -1110,7 +1110,7 @@ export interface CastTestModsContext {
    *  EER 040 l.15 ; EER 084 l.7-423 ; CRB 115 l.174 */
   env: MagieDuTest;
   /** Le Sort que ce Test dissipe. */
-  dissipe?: SpellLike;
+  dissipe?: SpellLike & Pick<SpellData, 'effects'>;
   difficulty?: Difficulty;
   /** Modificateur ponctuel du jet : LDB 43 l.145 ; LDB 48 l.203, l.690 ; LDB 46 l.179-190. */
   extraMod?: number;
@@ -1206,7 +1206,7 @@ export function lignesDuTestDeMagie(
     return [...castTestTalentDR(caster, skill, part, cat, canal ?? spell?.domainId?.id, kind === 'focalisation' ? undefined : kind), ...circonstances];
   }
   const armure = spell ? armourCastDRPenalty(caster, spell.vents ? undefined : spell.domainId?.id, undefined, cat) : 0;
-  const objet = ctx.dissipe && isMagicMissile(ctx.dissipe) ? drContreLesProjectilesMagiques(caster, cat) : undefined;
+  const objet = ctx.dissipe && (isMagicMissile(ctx.dissipe) || emetUnProjectile(ctx.dissipe)) ? drContreLesProjectilesMagiques(caster, cat) : undefined;
   const robe = !spell || castInfoIsPrayer(spell) ? undefined : robeDUnAutreDomaine(caster, cat);
   const regleDeLaRobe = robe && ligneDeRegle('objet-d-un-autre-domaine', 'domaine-non-pratique', undefined, cat);
   const horsDomaine = robe && regleDeLaRobe && estLigneDeDR(regleDeLaRobe)

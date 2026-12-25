@@ -44829,8 +44829,16 @@
             "on": "caster",
             "ops": [
               {
+                "op": "summon",
+                "creature": {
+                  "id": "chien-d-ombre"
+                },
+                "count": 2,
+                "camp": "lanceur"
+              },
+              {
                 "op": "narrative",
-                "text": "Parent sauvage de Zandox : Vous invoquez deux chiens de chasse faits d'ombres violettes. On ne peut pas les voir directement, mais un personnage qui réussit un Test de **Perception Difficile (−20)** peut brièvement les apercevoir sous forme de deux monstres bavants et aux crocs acérés. Lors de votre Round, les chiens peuvent attaquer des ennemis situés dans un rayon de 4 mètres. Leur Capacité de Combat est égale à 50 et ils ont le Trait *Arme (Morsure) +8*. Ils ne peuvent pas être attaqués ni obtenir d'Avantages."
+                "text": "Parent sauvage de Zandox : Lors de votre Round, les chiens peuvent attaquer des ennemis situés dans un rayon de 4 mètres."
               }
             ]
           }
@@ -45068,18 +45076,31 @@
             "on": "caster",
             "ops": [
               {
+                "op": "reveler",
+                "quoi": "mort",
+                "champs": [
+                  "espece",
+                  "date"
+                ],
+                "radiusMeters": {
+                  "times": {
+                    "of": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "factor": 0.5
+                  }
+                },
+                "nombre": 1
+              },
+              {
                 "op": "narrative",
-                "text": "Shyish à découvert : Vous prenez conscience de toutes les créatures mortes au cours du dernier mois dans la Zone d'Effet du Sort. Chaque +1 DR ajoute un mois à cet intervalle",
+                "text": "Shyish à découvert : Chaque +1 DR ajoute un mois à cet intervalle",
                 "nombre": 1,
                 "perSL": {
                   "every": 1,
                   "formule": 1,
                   "de": "option"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Shyish à découvert : Vous apprenez leur nombre, leur race et la date de leur mort, mais pas leur nom ni la manière dont elles sont décédées."
               }
             ]
           }
@@ -45154,23 +45175,113 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Que faire de l’esprit touché ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Télépathie : En passant par le plan des esprits, vous envoyez un message télépathique à un autre sorcier d'Améthyste. Le Sort *Âme emprisonnée* annule toute limite de portée. Essayer de communiquer avec d'autres personnes est difficile. Les Personnages qui reçoivent un message télépathique doivent réussir un Test d'**Intuition Intermédiaire (+0)** pour le comprendre."
+          "id": "envoyer",
+          "label": "Lui envoyer un message",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "intuition"
               },
-              {
-                "op": "narrative",
-                "text": "Télépathie : Autrement, ce Sort peut être employé pour lire les pensées superficielles d'un autre sorcier d'Améthyste. La cible peut effectuer un Tests d'**Intelligence Intermédiaire (+0)** pour se rendre compte de la tentative et, si elle la détecte, peut tenter un Test opposé de **Force Mentale** pour contrer votre intrusion."
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Télépathie : En passant par le plan des esprits, vous envoyez un message télépathique à un autre sorcier d'Améthyste."
+                  }
+                ]
               }
-            ]
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        },
+        {
+          "id": "lire",
+          "label": "Lire ses pensées superficielles",
+          "flow": {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "talent",
+              "ref": {
+                "id": "magie-des-arcanes",
+                "spec": "mort"
+              }
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "intelligence",
+                    "difficulty": "intermediaire",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "force-mentale",
+                      "difficulty": "intermediaire",
+                      "menace": "magie",
+                      "opposed": {
+                        "attacker": "force-mentale"
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "reveler",
+                            "quoi": "personne",
+                            "champs": [
+                              "intention"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "reveler",
+                          "quoi": "personne",
+                          "champs": [
+                            "intention"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -45235,8 +45346,9 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Vitesse de Lykos : La cible peut se déplacer de 100 mètres lors de son prochain tour et malgré cela effectuer une Action. Comme d'habitude, les obstacles et le terrain gênent le déplacement."
+                "op": "actionSupplementaire",
+                "quoi": "mouvement",
+                "metres": 100
               },
               {
                 "op": "narrative",
@@ -45333,8 +45445,8 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Allumer le feu : Tout ce qui se trouve à l'intérieur de la Zone d'Effet et qui est normalement ininflammable peut prendre feu, même l'eau ou la pierre."
+                "op": "feuDuDecor",
+                "geste": "allumer"
               }
             ]
           }
@@ -45459,6 +45571,39 @@
                       }
                     }
                   ]
+                },
+                "duLanceur": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "die": {
+                          "n": 1,
+                          "sides": 100
+                        },
+                        "entries": [
+                          {
+                            "min": 1,
+                            "max": 25,
+                            "ops": [
+                              {
+                                "op": "feuDuDecor",
+                                "geste": "allumer"
+                              }
+                            ]
+                          },
+                          {
+                            "min": 26,
+                            "max": 100,
+                            "ops": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
                 }
               }
             ]
@@ -45470,10 +45615,6 @@
             "type": "ops",
             "on": "caster",
             "ops": [
-              {
-                "op": "narrative",
-                "text": "Blizzard ardent d'Ygethmor : Les objets inflammables et les éléments du terrain dans la zone ont 25 % de chance de prendre feu à chaque tour."
-              },
               {
                 "op": "narrative",
                 "text": "Blizzard ardent d'Ygethmor : Seule une couverture totale permet de se protéger des effets du blizzard ardent."
@@ -45491,7 +45632,7 @@
       "id": "feu"
     },
     "family": "arcane",
-    "maison": "Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.353). Valeur maison révisable (#7548)."
+    "maison": "Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.353). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255)."
   },
   {
     "id": "cognat-de-l-atre",
@@ -45555,8 +45696,65 @@
             "on": "caster",
             "ops": [
               {
+                "op": "summon",
+                "creature": {
+                  "id": "elementaire-de-l-atre"
+                },
+                "count": 1,
+                "caracteristiques": {
+                  "capacite-de-combat": {
+                    "charOf": "force-mentale"
+                  }
+                },
+                "camp": "lanceur"
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onTurnStart",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "jusquALaFinDuTourDuPorteur": true,
+                            "effects": [
+                              {
+                                "trigger": "onCastResolved",
+                                "on": "invocation",
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "loseTurn"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
                 "op": "narrative",
-                "text": "Cognat de l'âtre : La valeur de Mouvement de l'élémentaire est égale à 3 et sa Capacité de Combat correspond à votre Force Mentale. Il effectue des attaques de Dégâts +6 et possède le Trait de créature *Peur (1)*. Il ne peut pas s'éloigner à plus de 12 mètres du feu et vous devez lui donner des ordres verbalement. Lorsque vous lancez un autre Sort ou que vous vous adressez à quelqu'un d'autre, il reste immobile. Il ne peut que se déplacer, attaquer et il ne gagne pas d'Avantages. S'il inflige des Dégâts à un opposant, celui-ci subit également un État *En flammes*. L'élémentaire ne peut être blessé qu'en l'arrosant avec de l'eau ; il est détruit si le volume est supérieur ou égal à celui d'une pinte (un demi-litre)."
+                "text": "Cognat de l'âtre : Il ne peut pas s'éloigner à plus de 12 mètres du feu et vous devez lui donner des ordres verbalement."
+              },
+              {
+                "op": "narrative",
+                "text": "Cognat de l'âtre : L'élémentaire ne peut être blessé qu'en l'arrosant avec de l'eau ; il est détruit si le volume est supérieur ou égal à celui d'une pinte (un demi-litre)."
               }
             ]
           }
@@ -45887,16 +46085,93 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Corps de feu : Les cibles qui essayent de vous attraper ou de vous empoigner subissent 8 + DR Dégâts et doivent réussir un Test de **Calme Difficile (−20)** à chaque Round ou lâcher prise. À chaque Round passé à Empoigner un adversaire, celui-ci reçoit 1 État *En flammes* et subit 8 + DR Dégâts supplémentaires."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onRoundStart",
+                    "on": "empoigne",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            }
+                          },
+                          {
+                            "op": "wounds",
+                            "amount": 8,
+                            "perSL": {
+                              "every": 1,
+                              "amount": 1,
+                              "de": "incantation"
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "typeDeDegats": {
+                              "id": "feu"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onHitTaken",
+                    "on": "victime",
+                    "attackType": "melee",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "woundsDealt",
+                        "op": ">",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "esquive"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "wounds",
+                                "amount": 3,
+                                "projectile": true,
+                                "ignoreTB": false,
+                                "ignoreAP": true
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "op": "narrative",
-                "text": "Corps de feu : Si vous êtes blessé lors d'un combat au corps à corps, votre sang asperge votre assaillant. Celui-ci doit réussir un Test d'**Esquive Intermédiaire (+0)** ou subir un *Projectile magique* de Dégâts +3 qui ignore les Points d'Armure."
+                "text": "Corps de feu : doivent réussir un Test de **Calme Difficile (−20)** à chaque Round ou lâcher prise."
               },
               {
                 "op": "narrative",
-                "text": "Corps de feu : Vos vêtements et vos possessions sont ignifugés, mais vous pouvez toujours être blessé par des attaques de feu."
+                "text": "Corps de feu : Vos vêtements et vos possessions sont ignifugés"
               }
             ]
           }
@@ -46050,12 +46325,75 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Épées sanguines : Vous invoquez une épée magique rouge qui flotte devant vous."
+                "op": "summon",
+                "creature": {
+                  "id": "epee-sanguine"
+                },
+                "count": 1,
+                "camp": "lanceur"
+              },
+              {
+                "op": "gesteOffert",
+                "sansEcheance": true,
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "guide-ses-lames"
+                        },
+                        "durationRounds": 1
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onTurnEnd",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "caster",
+                          "what": "trait",
+                          "ref": {
+                            "id": "guide-ses-lames"
+                          }
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "loseTurn"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "op": "narrative",
-                "text": "Épées sanguines : Lors de chaque Round suivant, vous pouvez dépenser votre action pour diriger les épées contre des cibles qui se trouvent à portée et en Ligne de vue. Une cible ne peut être attaquée que par une seule épée à la fois. Celles-ci possèdent le Trait de créature *Vol (20)*, frappent avec une Capacité de Combat égale à 60 et infligent 8 Dégâts avant de revenir rapidement vers vous. Les adversaires peuvent se défendre normalement contre elles. Les épées sont indestructibles, ne génèrent pas d'Avantages et peuvent être dissipées."
+                "text": "Épées sanguines : Une cible ne peut être attaquée que par une seule épée à la fois."
+              },
+              {
+                "op": "narrative",
+                "text": "Épées sanguines : avant de revenir rapidement vers vous."
               }
             ]
           }
@@ -46086,8 +46424,12 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Épées sanguines : vous permet d'en invoquer une supplémentaire (au maximum 6 épées)."
+                    "op": "summon",
+                    "creature": {
+                      "id": "epee-sanguine"
+                    },
+                    "count": 1,
+                    "camp": "lanceur"
                   }
                 ]
               }
@@ -46168,6 +46510,37 @@
                     "id": "sonne"
                   },
                   "value": 3
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onAttacked",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "removeCondition",
+                              "id": {
+                                "id": "sonne"
+                              },
+                              "all": true
+                            },
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "flamme-fascinante"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -46181,11 +46554,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "Flamme fascinante : Ciblez un feu dont la source n'est pas plus grande que celle d'une torche ; un personnage au hasard qui regarde dans sa direction"
-              },
-              {
-                "op": "narrative",
-                "text": "Flamme fascinante : Les personnages hypnotisés oublient tout ce qui se passe autour d'eux jusqu'à ce qu'ils retirent tous les États *Sonné* attribués par ce Sort. Attaquer une cible Sonnée les retire tous instantanément."
+                "text": "Flamme fascinante : Ciblez un feu dont la source n'est pas plus grande que celle d'une torche"
               }
             ]
           }
@@ -46250,8 +46619,10 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "1 feu"
+      "kind": "decor",
+      "quoi": [
+        "objet"
+      ]
     },
     "duration": {
       "kind": "clock",
@@ -46275,23 +46646,51 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Que faire du feu ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Flamme inextinguible : La cible peut avoir au maximum la taille d'un feu de camp"
-              },
-              {
-                "op": "narrative",
-                "text": "Flamme inextinguible : Autrement, vous pouvez lancer ce Sort pour éteindre n'importe quel feu d'une taille similaire."
-              }
-            ]
+          "id": "entretenir",
+          "label": "Le rendre inextinguible",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "feuDuDecor",
+                  "geste": "allumer",
+                  "max": 10
+                },
+                {
+                  "op": "narrative",
+                  "text": "Flamme inextinguible : Vous rendez inextinguible un feu normal."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Flamme inextinguible : Tant que le Sort dure, le feu ne consume pas de combustible."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "eteindre",
+          "label": "L’éteindre",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "feuDuDecor",
+                  "geste": "eteindre",
+                  "max": 10
+                }
+              ]
+            }
           }
         }
       ]
@@ -46362,7 +46761,7 @@
         ]
       }
     ],
-    "maison": "Un mois compte 33 jours, la longueur de dix des douze mois du calendrier impérial. Valeur maison révisable, #7548."
+    "maison": "Un mois compte 33 jours, la longueur de dix des douze mois du calendrier impérial. Valeur maison révisable, #7548. La taille d’un feu de camp se lit à sa lumière, 10 mètres au plus (`feu-camp`). Valeur maison révisable (#6255)."
   },
   {
     "id": "la-forge-de-tarnus",
@@ -46409,8 +46808,27 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "La Forge de Tarnus : Tant que ce Sort est actif, n'importe quel Test de Métier (Forgeron ou Armurier) gagne un bonus de +1 DR, y compris ceux effectués pour créer des Objets magiques (voir **Archives de l'Empire Vol. II**)."
+                "op": "zone",
+                "shape": "disc",
+                "radiusMeters": 4,
+                "passive": [
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "metier",
+                      "spec": "forgeron"
+                    },
+                    "bonus": 1
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "metier",
+                      "spec": "armurier"
+                    },
+                    "bonus": 1
+                  }
+                ]
               }
             ]
           }
@@ -46424,7 +46842,8 @@
     "domainId": {
       "id": "feu"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "La forge touchée sert à qui travaille à 4 mètres au plus du lanceur au moment du Sort. Valeur maison révisable (#6255)."
   },
   {
     "id": "fournaise-fletrissante",
@@ -46475,15 +46894,85 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "qui": {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "adversaire"
+                },
+                "perRound": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Fournaise flétrissante : Les cibles ennemies qui se trouvent à l'intérieur de la Zone d'Effet essayent de courir, charger ou fuir et reçoivent un État *Exténué* à chaque Round. Retirer l'armure et les vêtements élimine 1 État *Exténué* ainsi obtenu."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onWoundLoss",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "typeDesDegats",
+                        "is": {
+                          "id": "feu"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "en-flammes"
+                              }
+                            },
+                            {
+                              "op": "wounds",
+                              "amount": {
+                                "sl": "incantation"
+                              },
+                              "ignoreTB": true,
+                              "ignoreAP": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "op": "narrative",
-                "text": "Fournaise flétrissante : Les cibles que le feu touche (même une bougie) reçoivent automatiquement un État *En flammes* et subissent des Dégâts supplémentaires égaux aux +DR de votre Test d'Incantation de toutes les sources de feu."
+                "text": "Fournaise flétrissante : Retirer l'armure et les vêtements élimine 1 État *Exténué* ainsi obtenu."
               }
             ]
           }
@@ -46497,7 +46986,8 @@
     "domainId": {
       "id": "feu"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Est touché par le feu qui en perd des Blessures. L’Exténuation se prend à la fin de chaque Round, dès celui du lancer. Valeurs maison révisables (#6255)."
   },
   {
     "id": "gout-du-feu",
@@ -46535,27 +47025,61 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Que relever ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Goût du feu : Une marmite de nourriture devient extrêmement épicée. La manger exige de réussir un Test de **Résistance Facile (+40)** afin d'éviter des problèmes de digestion."
-              },
-              {
-                "op": "narrative",
-                "text": "Goût du feu : Une cruche d'1 litre de n'importe quel liquide se transforme en un alcool fort."
-              },
-              {
-                "op": "narrative",
-                "text": "Goût du feu : Une flasque d'1 demi-litre de n'importe quel liquide se transforme en une huile hautement inflammable, utilisée pour les lanternes."
-              }
-            ]
+          "id": "plat",
+          "label": "Une marmite de nourriture",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Goût du feu : Une marmite de nourriture devient extrêmement épicée. La manger exige de réussir un Test de **Résistance Facile (+40)** afin d'éviter des problèmes de digestion."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "alcool",
+          "label": "Une cruche de liquide",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "alcool-rude-verre"
+                  },
+                  "count": 10
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "huile",
+          "label": "Une flasque de liquide",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Goût du feu : Une flasque d'1 demi-litre de n'importe quel liquide se transforme en une huile hautement inflammable, utilisée pour les lanternes."
+                }
+              ]
+            }
           }
         }
       ]
@@ -46567,7 +47091,8 @@
     "domainId": {
       "id": "feu"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Un litre d’alcool fort vaut dix verres d’alcool rude (`alcool-rude-verre`). Valeur maison révisable (#6255)."
   },
   {
     "id": "sang-bouillant",
@@ -47007,8 +47532,9 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "area",
+      "span": "ligne-largeur",
+      "meters": 1
     },
     "duration": {
       "kind": "instant"
@@ -47027,11 +47553,111 @@
         }
       ]
     },
-    "missile": true,
-    "damage": 4,
     "effects": {
       "kind": "sequence",
       "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "intermediaire",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 0,
+                      "projectile": true,
+                      "ignoreTB": false,
+                      "ignoreAP": false
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "woundsDealt",
+                  "op": ">",
+                  "value": 0
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "beginPsych",
+                        "type": {
+                          "id": "peur"
+                        },
+                        "indice": 1,
+                        "source": "caster"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 4,
+                      "projectile": true,
+                      "ignoreTB": false,
+                      "ignoreAP": false
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "woundsDealt",
+                  "op": ">",
+                  "value": 0
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "beginPsych",
+                        "type": {
+                          "id": "peur"
+                        },
+                        "indice": 1,
+                        "source": "caster"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
         {
           "kind": "effet",
           "effet": {
@@ -47043,27 +47669,6 @@
                 "id": {
                   "id": "en-flammes"
                 }
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Tête enflammée : Elle vole en ligne droite en riant frénétiquement, frappant toutes les cibles sur son chemin, jusqu'à ce qu'elle atteigne la limite de la Portée du Sort."
-              },
-              {
-                "op": "narrative",
-                "text": "Tête enflammée : Les frappes sont des *Projectiles magiques* de Dégâts +4 (ou +0, si la cible réussit un Test d'**Esquive Intermédiaire (+0)**)."
-              },
-              {
-                "op": "narrative",
-                "text": "Tête enflammée : Les cibles qui ont perdu au moins 1 Blessure considèrent que vous possédez le Trait de créature *Peur 1*."
               }
             ]
           }
@@ -47131,8 +47736,19 @@
                 "camp": "lanceur"
               },
               {
-                "op": "narrative",
-                "text": "Appeler une monture : Vous bénéficiez temporairement de la Compétence Chevaucher appropriée dont la valeur est égale à celle de votre Compétence Langue (Magick)."
+                "op": "competenceALaPlace",
+                "skill": {
+                  "id": "langue",
+                  "spec": "magick"
+                },
+                "tests": [
+                  {
+                    "skill": {
+                      "id": "chevaucher",
+                      "spec": "sanglier"
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -47739,32 +48355,84 @@
             "is": "adversaire"
           },
           "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "moveMod",
-                  "mod": -2
-                },
-                {
-                  "op": "charMod",
-                  "characteristic": "capacite-de-combat",
-                  "mod": -20
-                },
-                {
-                  "op": "charMod",
-                  "characteristic": "capacite-de-tir",
-                  "mod": -20
-                },
-                {
-                  "op": "charMod",
-                  "characteristic": "agilite",
-                  "mod": -20
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "moveMod",
+                      "mod": -1
+                    },
+                    {
+                      "op": "charMod",
+                      "characteristic": "capacite-de-combat",
+                      "mod": -10
+                    },
+                    {
+                      "op": "charMod",
+                      "characteristic": "capacite-de-tir",
+                      "mod": -10
+                    },
+                    {
+                      "op": "charMod",
+                      "characteristic": "agilite",
+                      "mod": -10
+                    }
+                  ]
                 }
-              ]
-            }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "dresse-monture"
+                  }
+                },
+                "alors": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "intermediaire",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "effetDurable",
+                          "effet": "bete-en-fuite",
+                          "passive": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "brise"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         {
@@ -47774,12 +48442,70 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Malédiction d'Anraheir : Celles qui quittent la zone sont toujours suivies par ces petits esprits, mais ne subissent plus qu'un malus de −1 à leur Mouvement et −10 à ces Caractéristiques."
+                "op": "zone",
+                "shape": "disc",
+                "qui": {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "adversaire"
+                },
+                "passive": [
+                  {
+                    "op": "moveMod",
+                    "mod": -1
+                  },
+                  {
+                    "op": "charMod",
+                    "characteristic": "capacite-de-combat",
+                    "mod": -20
+                  },
+                  {
+                    "op": "charMod",
+                    "characteristic": "capacite-de-tir",
+                    "mod": -20
+                  },
+                  {
+                    "op": "charMod",
+                    "characteristic": "agilite",
+                    "mod": -20
+                  }
+                ],
+                "franchit": "entree",
+                "onCross": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "moveMod",
+                        "mod": -1
+                      },
+                      {
+                        "op": "charMod",
+                        "characteristic": "capacite-de-combat",
+                        "mod": -10,
+                        "sansCumul": true
+                      },
+                      {
+                        "op": "charMod",
+                        "characteristic": "capacite-de-tir",
+                        "mod": -10,
+                        "sansCumul": true
+                      },
+                      {
+                        "op": "charMod",
+                        "characteristic": "agilite",
+                        "mod": -10,
+                        "sansCumul": true
+                      }
+                    ]
+                  }
+                }
               },
               {
                 "op": "narrative",
-                "text": "Malédiction d'Anraheir : Les montures doivent réussir un Test de **Calme Intermédiaire (+0)** ou fuir jusqu'à ce qu'elles soient calmées par un Test de **Chevaucher Intermédiaire (+0)** réussi."
+                "text": "Malédiction d'Anraheir : fuir jusqu'à ce qu'elles soient calmées par un Test de **Chevaucher Intermédiaire (+0)** réussi."
               }
             ]
           }
@@ -47793,7 +48519,8 @@
     "domainId": {
       "id": "bete"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Une monture est une bête qui porte le Trait Dressé (Monture). Valeur maison révisable (#6255)."
   },
   {
     "id": "obstination-du-boeuf",
@@ -47858,8 +48585,11 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Obstination du bœuf : Ils n'ont pas besoin d'effectuer de Test de Peur ou de Terreur pendant la Durée du Sort."
+                "op": "immunitePsy",
+                "psych": [
+                  "peur",
+                  "terreur"
+                ]
               }
             ]
           }
@@ -47932,8 +48662,8 @@
                 "mod": -10
               },
               {
-                "op": "narrative",
-                "text": "Pelage d'hiver : Vous êtes immunisé contre l'Exposition au Froid et les résultats sur tous les Tableaux de Coups Critiques portés contre vous sont réduits de −10."
+                "op": "severiteSubie",
+                "amount": -10
               }
             ]
           }
@@ -48008,16 +48738,14 @@
               {
                 "op": "charMod",
                 "characteristic": "force",
-                "mod": 30
+                "mod": 30,
+                "max": 100
               },
               {
                 "op": "charMod",
                 "characteristic": "endurance",
-                "mod": 30
-              },
-              {
-                "op": "narrative",
-                "text": "Régiment monstrueux de Merciw : Dans la Zone d'Effet, ceux-ci reçoivent un bonus de +30 en Force ainsi qu'en Endurance jusqu'à atteindre au maximum 100."
+                "mod": 30,
+                "max": 100
               }
             ]
           }
@@ -48077,8 +48805,22 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Suivre le fumet : Vous gagnez +20 aux Tests de Perception et de Pistage qui dépendent de l'odorat, ce qui inclut les Tests de *Seconde vue* pour sentir la magie."
+                "op": "testMod",
+                "amount": 20,
+                "skills": [
+                  {
+                    "id": "perception"
+                  },
+                  {
+                    "id": "pistage"
+                  }
+                ],
+                "sense": "odorat"
+              },
+              {
+                "op": "testMod",
+                "amount": 20,
+                "contexte": "secondeVue"
               },
               {
                 "op": "narrative",
@@ -48168,16 +48910,61 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Transe ambrée : Vous transformez une cible en statue d'ambre transparent."
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "indestructible"
+                    }
                   },
                   {
-                    "op": "narrative",
-                    "text": "Transe ambrée : La statue ne peut pas être déplacée ou endommagée, pas même par la maladie ou des poisons, mais elle peut être soignée naturellement et magiquement. Le Sort prend fin si la statue est attaquée, mais le premier coup ne lui inflige pas de dégâts."
+                    "op": "moveScale",
+                    "num": 0,
+                    "den": 1
                   },
                   {
-                    "op": "narrative",
-                    "text": "Transe ambrée : Une cible volontaire peut entrer dans une période d'hibernation étendue qui dure une saison complète de 3 mois, jusqu'au prochain équinoxe ou solstice. Si vous lancez le Sort sur vous-même, il ne peut pas prendre fin prématurément, sauf si quelqu'un le dissipe ou vous attaque."
+                    "op": "noBreath"
+                  },
+                  {
+                    "op": "loseTurn"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onRoundStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "loseTurn"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onAttacked",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "sort": {
+                                  "id": "transe-ambree"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -48190,16 +48977,65 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Transe ambrée : Vous transformez une cible en statue d'ambre transparent."
+                  "op": "grantTrait",
+                  "trait": {
+                    "id": "indestructible"
+                  }
+                },
+                {
+                  "op": "moveScale",
+                  "num": 0,
+                  "den": 1
+                },
+                {
+                  "op": "noBreath"
+                },
+                {
+                  "op": "loseTurn"
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onRoundStart",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "loseTurn"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onAttacked",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "transe-ambree"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 },
                 {
                   "op": "narrative",
-                  "text": "Transe ambrée : La statue ne peut pas être déplacée ou endommagée, pas même par la maladie ou des poisons, mais elle peut être soignée naturellement et magiquement. Le Sort prend fin si la statue est attaquée, mais le premier coup ne lui inflige pas de dégâts."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transe ambrée : Une cible volontaire peut entrer dans une période d'hibernation étendue qui dure une saison complète de 3 mois, jusqu'au prochain équinoxe ou solstice. Si vous lancez le Sort sur vous-même, il ne peut pas prendre fin prématurément, sauf si quelqu'un le dissipe ou vous attaque."
+                  "text": "Transe ambrée : Une cible volontaire peut entrer dans une période d'hibernation étendue qui dure une saison complète de 3 mois, jusqu'au prochain équinoxe ou solstice."
                 }
               ]
             }
@@ -48596,15 +49432,20 @@
     "subType": "Bête",
     "cn": 2,
     "range": {
-      "kind": "special",
-      "text": "ZdE (Bonus de Force Mentale) mètres"
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
-      "kind": "instant"
+      "kind": "clock",
+      "value": 1,
+      "unit": "days"
     },
     "descRef": {
       "book": "vents-de-la-magie",
@@ -48631,25 +49472,13 @@
             "kind": "effet",
             "effet": {
               "type": "ops",
-              "on": "caster",
+              "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Vaporisation de musc : Aspergez un personnage ou un objet d'une odeur facilement identifiable. Les Tests effectués pour localiser la cible ont un bonus de +2 DR."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR",
-                  "nombre": 1,
-                  "perSL": {
-                    "every": 2,
-                    "formule": 1,
-                    "de": "option"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Vaporisation de musc : rien ne permet de s'en débarrasser."
+                  "op": "incomingTestMod",
+                  "amount": 2,
+                  "unite": "dr",
+                  "contexte": "localiser"
                 }
               ]
             }
@@ -48665,29 +49494,32 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Vaporisation de musc : Marquez une zone égale au maximum à votre Bonus de Force Mentale en mètres comme étant votre territoire",
-                  "nombre": {
-                    "bonusOf": "force-mentale"
+                  "op": "zone",
+                  "shape": "disc",
+                  "radiusMeters": {
+                    "times": {
+                      "of": {
+                        "bonusOf": "force-mentale"
+                      },
+                      "factor": 0.5
+                    }
+                  },
+                  "qui": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "animaux-sauvages"
+                    }
+                  },
+                  "barriere": {
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "accessible"
+                    }
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Vaporisation de musc : Les animaux sauvages ne peuvent entrer dans cette zone que s'ils sont affamés ou menacés et s'ils ont réussi un Test de **Calme Accessible (+20)**. Ceci ne décourage pas les monstres d'y pénétrer."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Vaporisation de musc : Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR",
-                  "nombre": 1,
-                  "perSL": {
-                    "every": 2,
-                    "formule": 1,
-                    "de": "option"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Vaporisation de musc : rien ne permet de s'en débarrasser."
                 }
               ]
             }
@@ -48702,7 +49534,23 @@
     "domainId": {
       "id": "bete"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "jour",
+            "label": "Un jour de plus",
+            "dr": 2,
+            "chaque": true,
+            "ajoute": {
+              "duree": 1
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "Un animal sauvage qui cherche à entrer dans le territoire est affamé ou menacé. Valeur maison révisable (#6255)."
   },
   {
     "id": "ver-fretillant",
@@ -48752,30 +49600,13 @@
             "on": "target",
             "ops": [
               {
-                "op": "condition",
-                "id": {
-                  "id": "empetre"
+                "op": "summon",
+                "creature": {
+                  "id": "ver-d-ambre"
                 },
-                "escapeStrength": 50,
-                "durationRounds": {
-                  "bonusOf": "force-mentale"
-                }
-              },
-              {
-                "op": "narrative",
-                "text": "Ver frétillant : Celle-ci est automatiquement *Empoignée* et reçoit +1 État *Empêtré* (**WFJDR**, page 163). Pour l'Empoignade, le ver a une Force de 50. S'il remporte le Test opposé de Force, il peut effectuer l'une des deux actions suivantes :"
-              },
-              {
-                "op": "narrative",
-                "text": "Ver frétillant : Ajouter +1 État *Empêtré* supplémentaire."
-              },
-              {
-                "op": "narrative",
-                "text": "Ver frétillant : Sécréter une enzyme gluante qui retire 1 Point d'Armure à toutes les localisations. Elle ne s'attaque qu'aux armures en cuir ou du même type. Les objets en cuir comme les bourses ou les sacs à dos sont également dissous."
-              },
-              {
-                "op": "narrative",
-                "text": "Ver frétillant : Le ver ne peut pas infliger de Dégâts avec l'Empoignade, pas plus qu'il ne peut être blessé. Le Sort prend fin si la cible se libère."
+                "count": 1,
+                "conduite": "soi",
+                "empoigne": true
               }
             ]
           }
@@ -48836,8 +49667,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Yeux de la meute : Elle peut alterner entre sa perspective et la vôtre autant qu'elle le souhaite et sans limites de portée. Votre Ligne de vue peut aider au lancement de certains Sorts comme Téléportation, mais la cible ne peut pas les lancer en passant par votre corps."
+                "op": "regardDepuis",
+                "corps": "lanceur"
               }
             ]
           }
@@ -48935,8 +49766,8 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "N'importe quelle bête des marais"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
       "kind": "clock",
@@ -48969,8 +49800,9 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Argile fertile : Pendant la Durée du Sort, elle se régénère du double de Points de Blessures qu'elle devrait normalement obtenir."
+                "op": "gainMultiplie",
+                "soin": true,
+                "facteur": 2
               }
             ]
           }
@@ -48981,7 +49813,29 @@
       "book": "vents-de-la-magie",
       "page": 26
     },
-    "family": "arcane"
+    "family": "arcane",
+    "conditionDeLancement": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "target",
+          "what": "trait",
+          "ref": {
+            "id": "fabrique"
+          }
+        },
+        {
+          "kind": "has",
+          "who": "target",
+          "what": "trait",
+          "ref": {
+            "id": "limicole"
+          }
+        }
+      ]
+    },
+    "maison": "Une bête des marais se reconnaît aux Traits Fabriqué et Limicole ; tout soin reçu est doublé, pas la seule Régénération. Valeurs maison révisables (#6255)."
   },
   {
     "id": "decrypter-une-malediction",
@@ -49026,11 +49880,11 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "caster",
+            "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Décrypter une malédiction : Si vous réussissez, il vous révèle ses secrets : le fait qu'il soit maudit, le détail de ses bienfaits et méfaits, et la manière dont la malédiction se déclenche."
+                "op": "reveler",
+                "quoi": "objet"
               }
             ]
           }
@@ -49039,7 +49893,8 @@
           "kind": "test",
           "test": {
             "characteristic": "intelligence",
-            "difficulty": "intermediaire"
+            "difficulty": "intermediaire",
+            "jeteur": "auteur"
           },
           "reussite": {
             "kind": "sequence",
@@ -49065,7 +49920,11 @@
       "book": "vents-de-la-magie",
       "page": 26
     },
-    "family": "arcane"
+    "family": "arcane",
+    "cibleObjet": {
+      "dans": "possessions",
+      "sol": true
+    }
   },
   {
     "id": "effondrement-de-fabrique",
@@ -49712,22 +50571,78 @@
                     "id": "extenue"
                   },
                   "carried": true
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onDeplacement",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "perception"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "a-terre"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "atExpiry",
+                  "surDissipation": true,
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "initiative",
+                      "difficulty": "facile",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "sonne"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
                 }
               ]
             }
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Brume mystique : Brume mystique a le même effet que le Sort du Domaine des *Ombres Miasme mystifiant* (page 112), même si Mòna le trouve plus facile à lancer comme le reflète son NI réduit."
-              }
-            ]
           }
         }
       ]
@@ -49759,8 +50674,11 @@
       }
     },
     "duration": {
-      "kind": "special",
-      "text": "(Bonus de Force Mentale) années"
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "years"
     },
     "descRef": {
       "book": "vents-de-la-magie",
@@ -49786,8 +50704,13 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "De la boue jusqu'au bout ! : Pour le lancer, vous devez vous trouver au bord d'un marais, un pied dans l'eau, l'autre sur la terre ferme. Le marais déborde de ses frontières, sur une distance égale à la Zone d'Effet."
+                "op": "zone",
+                "shape": "disc",
+                "sol": {
+                  "terrain": {
+                    "id": "boue"
+                  }
+                }
               }
             ]
           }
@@ -49801,7 +50724,15 @@
     "domainId": {
       "id": "magie-du-marais-de-mona"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "conditionDeLancement": {
+      "kind": "milieu",
+      "est": [
+        "marais",
+        "marais-tempere"
+      ]
+    },
+    "maison": "Le lanceur est au bord d’un marais dès que son lieu est de ce milieu, et le marais qui déborde est de la boue (`boue`). Valeurs maison révisables (#6255)."
   },
   {
     "id": "empreint-de-bruine",
@@ -49842,31 +50773,45 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "fimir"
+              }
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "facile",
+              "menace": "magie"
             },
-            "difficulty": "facile",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "extenue"
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    }
                   }
-                }
-              ]
+                ]
+              }
             }
           }
         },
@@ -49886,23 +50831,20 @@
                   "id": "feu"
                 },
                 "bonus": -2
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Empreint de bruine : Les fimirs trouvent ce genre d'atmosphère relaxante, mais les autres créatures doivent réussir un Test de **Résistance Facile (+40)** ou recevoir un État *Exténué*."
               },
               {
-                "op": "narrative",
-                "text": "Empreint de bruine : Les Tests effectués pour tirer avec des armes à poudre, lancer des Sorts du Domaine du Feu ou entrer en *Frénésie* subissent un malus de −2 DR tant que le crachin persiste."
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "projectiles",
+                  "spec": "poudre-noire"
+                },
+                "bonus": -2
+              },
+              {
+                "op": "testMod",
+                "amount": -2,
+                "unite": "dr",
+                "contexte": "frenesie"
               }
             ]
           }
@@ -49971,73 +50913,108 @@
               {
                 "op": "zone",
                 "shape": "disc",
-                "perRound": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "wounds",
-                        "amount": 2,
-                        "ignoreTB": false,
-                        "ignoreAP": false
+                "qui": {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "vivant"
                       }
-                    ]
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
-            },
-            "difficulty": "accessible",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "aveugle"
-                  }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "a-sang-froid"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "fabrique"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "vegetal"
+                        }
+                      }
+                    }
+                  ]
                 },
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "extenue"
-                  }
+                "perRound": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 2,
+                            "projectile": true,
+                            "ignoreTB": false,
+                            "ignoreAP": false
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "accessible",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "aveugle"
+                              }
+                            },
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
-              ]
-            }
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Piqûres de moustiques : La nuée s'en prend à toute créature à sang chaud dans la Zone d'Effet qui inflige +2 Dégâts à la fin du Round, considéré comme un Projectile magique."
-              },
-              {
-                "op": "narrative",
-                "text": "Piqûres de moustiques : Tant qu'elles demeurent dans la Zone d'Effet, toutes les créatures à sang chaud doivent réussir un Test de **Résistance Accessible (+20)** ou recevoir +1 État *Aveuglé* et un autre *Exténué*."
               }
             ]
           }
@@ -50051,7 +51028,8 @@
     "domainId": {
       "id": "magie-du-marais-de-mona"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "A le sang chaud tout vivant sans les Traits À sang-froid ni Fabriqué, et qui n’est pas un végétal. Le Test se joue à la fin de chaque Round, comme les Dégâts. Valeurs maison révisables (#6255)."
   },
   {
     "id": "tourner-en-rond",
@@ -50106,11 +51084,11 @@
                 "skill": {
                   "id": "orientation"
                 },
-                "bonus": -3
-              },
-              {
-                "op": "narrative",
-                "text": "Tourner en rond : Pour que ce Sort puisse fonctionner, la cible ne doit pas avoir conscience qu'il a été lancé. Si c'est le cas, pendant la Durée du Sort, la cible subit un malus de −3 DR à tous ses Tests d'Orientation effectués tant qu'elle se trouve dans l'enceinte d'un marais."
+                "bonus": -3,
+                "milieux": [
+                  "marais",
+                  "marais-tempere"
+                ]
               }
             ]
           }
@@ -50124,7 +51102,15 @@
     "domainId": {
       "id": "magie-du-marais-de-mona"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "conditionDeLancement": {
+      "kind": "not",
+      "of": {
+        "kind": "regarde",
+        "vers": "caster"
+      }
+    },
+    "maison": "N’a pas conscience du Sort la cible qui ne regarde pas le lanceur. Valeur maison révisable (#6255)."
   },
   {
     "id": "peau-d-ecorce-et-d-os",

@@ -135,7 +135,7 @@ describe('Le choix se fait au lancer, une fois', () => {
   it.each([
     ['l-appel-de-vanhel', ['action', 'mouvement'], 'actionSupplementaire'],
     ['plume-de-plomb', ['surcharger', 'alleger'], 'paliersDeCharge'],
-    ['vaporisation-de-musc', ['asperger', 'territoire'], 'narrative'],
+    ['vaporisation-de-musc', ['asperger', 'territoire'], 'incomingTestMod'],
   ])('%s : %j', (id, options, op) => {
     const e = sort(id).effects;
     expect(e?.kind === 'choix' && e.options.map((o) => o.id)).toEqual(options);

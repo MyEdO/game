@@ -633,7 +633,7 @@ export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[
  *  `noyau/combat/triggeredTest.ts`), ou la raison qui l'en laisse indemne. */
 export type PriseDeZone = {
   zone: BattleZone; cible: Combatant; caster?: Combatant; flow: Flow;
-  ctx: ReturnType<typeof ctxDuPoseur> & Pick<OpsCtx, 'drDOption' | 'centreDeZone' | 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpellId' | 'franchissement'>;
+  ctx: ReturnType<typeof ctxDuPoseur> & Pick<OpsCtx, 'drDOption' | 'centreDeZone' | 'casesDeZone' | 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpellId' | 'franchissement'>;
   sansEffet?: Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }>;
 };
 
@@ -680,7 +680,7 @@ export function prisesDuRound(
     !c.dead && !isOutOfAction(c, cat) && !tempsSuspendu(c) && dedans(c) && zoneTargets(z, c, caster, cat) && !zoneSansEffetSur(z, c, cat));
   return [
     ...(duLanceur && caster ? prises(duLanceur, [caster], {
-      ...(milieu ? { centreDeZone: milieu } : {}), ...ctxDeLaDuree(z.duration), ...(z.drDOption !== undefined ? { drDOption: z.drDOption } : {}),
+      ...(milieu ? { centreDeZone: milieu, casesDeZone: z.tiles } : {}), ...ctxDeLaDuree(z.duration), ...(z.drDOption !== undefined ? { drDOption: z.drDOption } : {}),
       ...(z.source?.kind === 'sort' ? { sourceSpellId: z.source.id } : {}),
     }) : []),
     ...(perRound ? prises(perRound, concernes((c) => zoneCovers(z, c, scene, cat))) : []),
